@@ -89,7 +89,7 @@ def main():
                             lines.append(f"TAKEN  {pid} by {c['h']}{dur}: {c['t']}")
                         elif o["s"] == "held" and c["s"] == "open":
                             lines.append(f"FREED  {pid} (was {o.get('h')}){' '+c['f'] if c['f'] else ''}: {c['t']}")
-                            if not c["f"]:
+                            if not c["f"] and o.get("h") != "mali":  # ignore parts we released ourselves
                                 actionable.append(pid)
                         elif c["s"] == "done":
                             lines.append(f"DONE   {pid} by {c.get('h') or o.get('h')}: {c['t']}")

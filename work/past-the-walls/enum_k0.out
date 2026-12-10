@@ -1,0 +1,26 @@
+a=1 k=0 tested=1 reach(-1,D) at weight-1 price, any row=0 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=None
+a=2 k=0 tested=1 reach(-1,D) at weight-1 price, any row=1 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 6, -2, 1, '-46/81')
+a=3 k=0 tested=2 reach(-1,D) at weight-1 price, any row=0 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=None
+a=4 k=0 tested=4 reach(-1,D) at weight-1 price, any row=1 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 8, -2, 1, '-202/243')
+a=5 k=0 tested=4 reach(-1,D) at weight-1 price, any row=0 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=None
+a=6 k=0 tested=11 reach(-1,D) at weight-1 price, any row=1 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 10, -2, 1, '-862/729')
+a=7 k=0 tested=8 reach(-1,D) at weight-1 price, any row=0 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=None
+a=8 k=0 tested=23 reach(-1,D) at weight-1 price, any row=1 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 12, -2, 1, '-3610/2187')
+a=9 k=0 tested=20 reach(-1,D) at weight-1 price, any row=0 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=None
+a=10 k=0 tested=42 reach(-1,D) at weight-1 price, any row=1 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 14, -2, 1, '-14926/6561')
+a=11 k=0 tested=42 reach(-1,D) at weight-1 price, any row=0 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=None
+a=12 k=0 tested=99 reach(-1,D) at weight-1 price, any row=3 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 16, -2, 1, '-61162/19683')
+a=13 k=0 tested=95 reach(-1,D) at weight-1 price, any row=0 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=None
+a=14 k=0 tested=196 reach(-1,D) at weight-1 price, any row=5 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 18, -2, 1, '-249022/59049')
+a=15 k=0 tested=193 reach(-1,D) at weight-1 price, any row=1 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(3.1655618858596794e+20, 'w>1e6', 3, 8, 1, '-5/3')
+a=16 k=0 tested=389 reach(-1,D) at weight-1 price, any row=7 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 20, -2, 1, '-1009210/177147')
+a=17 k=0 tested=384 reach(-1,D) at weight-1 price, any row=3 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(71480260246011.48, 'w>1e6', 0, 11, 0, '-2')
+a=18 k=0 tested=783 reach(-1,D) at weight-1 price, any row=9 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 22, -2, 1, '-4076206/531441')
+a=19 k=0 tested=783 reach(-1,D) at weight-1 price, any row=5 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(53610195184508.62, 'w>1e6', 0, 12, 0, '-2')
+a=20 k=0 tested=1567 reach(-1,D) at weight-1 price, any row=11 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 24, -2, 1, '-16422922/1594323')
+a=21 k=0 tested=1570 reach(-1,D) at weight-1 price, any row=7 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(40207646388381.46, 'w>1e6', 0, 13, 0, '-2')
+a=22 k=0 tested=3162 reach(-1,D) at weight-1 price, any row=13 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 26, -2, 1, '-66045982/4782969')
+a=23 k=0 tested=3165 reach(-1,D) at weight-1 price, any row=9 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(30155734791286.098, 'w>1e6', 0, 14, 0, '-2')
+a=24 k=0 tested=6348 reach(-1,D) at weight-1 price, any row=17 paid at exact weight=1 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(1.0, 'w=1', 28, -2, 1, '-265246810/14348907')
+a=25 k=0 tested=6344 reach(-1,D) at weight-1 price, any row=11 paid at exact weight=0 cheapest (weight*M*9/2^(a+4), w, mu, eps, arm, h(nu))=(22616801093464.574, 'w>1e6', 0, 15, 0, '-2')
+python3 -I ptw.py enum 1 25 0 1  1.20s user 0.01s system 99% cpu 1.212 total

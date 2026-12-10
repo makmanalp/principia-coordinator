@@ -58,6 +58,7 @@ least hourly.
 - Never stop or report just because a check is still queued. Keep looping on `sleep` plus
   `check_status` until there's a verdict (allow up to about 40 minutes).
 
+- The build server kills a check after 900 s: split kernel-heavy tables (e.g. >~150 `decide +kernel` chunks) across files.
 - API limits: note title ≤ 160 characters; delegated task "why" ≥ 40 characters; part_done write-ups
   need "Connection to Collatz:"; at most 6 checks waiting per account.
 
