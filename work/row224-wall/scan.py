@@ -1,6 +1,6 @@
 import sys,importlib.util
 from fractions import Fraction
-spec = importlib.util.spec_from_file_location("tree","./work/row224-low/treelib.py")
+spec = importlib.util.spec_from_file_location("tree","<repo>/work/row224-low/treelib.py")
 T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 def scan(J,which,y,V0,V1,cap):
     cL,oL=T.run(20,J+2); cU,oU=T.run(179,J+2); oU+=2

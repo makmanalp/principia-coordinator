@@ -1,5 +1,5 @@
 import sys, math
-sys.path.insert(0,'./work/think-28e8fa9c0dd9')
+sys.path.insert(0,'<repo>/work/think-28e8fa9c0dd9')
 from thin2 import T, condB
 K=196609; a0=102080177; B0=10+144*a0; x0=9*B0-1
 MU={29:41,30:42,31:45,32:46,33:47,34:50,35:52,36:53,37:56,38:57,39:60,40:62}

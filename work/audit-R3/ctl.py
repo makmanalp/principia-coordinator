@@ -1,6 +1,6 @@
 import sys,random
 sys.argv=sys.argv[:1]
-exec(open('./work/audit-R3/audit.py').read().split("rays=load")[0])
+exec(open('<repo>/work/audit-R3/audit.py').read().split("rays=load")[0])
 def bank_lit(B,Z):
     R=log2(B+1)+1; hits=[]
     for d in range(R):

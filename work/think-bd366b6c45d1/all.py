@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"./work/think-bd366b6c45d1")
+sys.path.insert(0,"<repo>/work/think-bd366b6c45d1")
 from inst import live0
 from nat2 import *
 sb,ss,pb,ps=rays[3447]

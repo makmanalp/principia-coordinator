@@ -1,5 +1,5 @@
 import sys,time
-sys.path.insert(0,"./work/think-bd366b6c45d1")
+sys.path.insert(0,"<repo>/work/think-bd366b6c45d1")
 from nat2 import *
 sys.setrecursionlimit(10000)
 q=25;j0=12461479;a0=15986735

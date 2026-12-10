@@ -1,7 +1,7 @@
 import json,sys,importlib.util,time,math,random
-spec = importlib.util.spec_from_file_location("tree","./work/row224-low/treelib.py")
+spec = importlib.util.spec_from_file_location("tree","<repo>/work/row224-low/treelib.py")
 T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
-d=json.load(open("./work/row224-low/f19.json"))
+d=json.load(open("<repo>/work/row224-low/f19.json"))
 J=d["J"];Vn=d["V_next"];lv=d["open_next"]
 V=Vn-1
 par=sorted(set(r%(18<<V) for r in lv))

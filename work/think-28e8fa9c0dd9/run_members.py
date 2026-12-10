@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,'./work/think-28e8fa9c0dd9')
+sys.path.insert(0,'<repo>/work/think-28e8fa9c0dd9')
 from members import *
 E=29; m=MU[E]; V=1209527
 allok=all(condB(x0,E,16*v,K,m) for v in range(1,V+1))

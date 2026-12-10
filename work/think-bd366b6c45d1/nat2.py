@@ -1,5 +1,5 @@
 import sys
-sys.path.insert(0,"./work/think-bd366b6c45d1")
+sys.path.insert(0,"<repo>/work/think-bd366b6c45d1")
 from nat import *
 K=196609
 def log2(n): return n.bit_length()-1

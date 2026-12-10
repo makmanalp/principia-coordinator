@@ -1,7 +1,7 @@
 import sys,random
-sys.path.insert(0,'./work/audit-R3')
+sys.path.insert(0,'<repo>/work/audit-R3')
 from decode import load
-rays=load('./work/audit-R3/lean/TriplingMersenneSupport.lean')
+rays=load('<repo>/work/audit-R3/lean/TriplingMersenneSupport.lean')
 def T(x): return x//2 if x%2==0 else (3*x+1)//2
 def it(x,n):
     for _ in range(n): x=T(x)

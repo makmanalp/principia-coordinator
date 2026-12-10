@@ -1,8 +1,8 @@
 import sys
 from fractions import Fraction as F
-W='./work/m-b2537d3dcaf6'
+W='<repo>/work/m-b2537d3dcaf6'
 sys.argv=[sys.argv[0],W]+sys.argv[1:]
-sys.path.insert(0,W); sys.path.insert(0,'./work/m-b2537d3dcaf6-halfwit')
+sys.path.insert(0,W); sys.path.insert(0,'<repo>/work/m-b2537d3dcaf6-halfwit')
 from fork import plain
 from points import cell
 u0,M=cell(F(-13,9),F(-40),400,120)

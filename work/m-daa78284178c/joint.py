@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'./work/m-daa78284178c')
+import sys; sys.path.insert(0,'<repo>/work/m-daa78284178c')
 import arm
 col={}
 arm.W=16

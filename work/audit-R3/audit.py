@@ -1,5 +1,5 @@
 import sys,time,hashlib
-sys.path.insert(0,'./work/audit-R3')
+sys.path.insert(0,'<repo>/work/audit-R3')
 from decode import load
 sys.set_int_max_str_digits(0)
 K=196609
@@ -77,7 +77,7 @@ def build(s):
     v=(1+9*r)*pow(2,-H,N)%N
     k=((v<<H)-1)//9; assert 9*k+1==v<<H
     return k,v,mvL,mvU
-rays=load('./work/audit-R3/lean/TriplingMersenneSupport.lean')
+rays=load('<repo>/work/audit-R3/lean/TriplingMersenneSupport.lean')
 for s in map(int,sys.argv[1:]):
     t0=time.time()
     k,v,mvL,mvU=build(s); B=10+144*k; U=9*B-1; H=3**s

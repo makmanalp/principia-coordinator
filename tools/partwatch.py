@@ -37,7 +37,7 @@ def fetch():
 
 def slim(p):
     st = p.get("steer") or ""
-    flag = "lowered" if "lower" in st.lower() else ("paused" if "pause" in st.lower() else "")
+    flag = "lowered" if re.match(r"\s*(critic[^:]*:\s*)?lowered\b", st.lower()) else ("paused" if re.match(r"\s*(critic[^:]*:\s*)?(paused|retired)\b", st.lower()) else "")
     goal = (p.get("goal") or "").lower()
     if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
         flag = "reserved"  # the task text names an owner; don't snipe it

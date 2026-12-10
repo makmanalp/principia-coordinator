@@ -23,9 +23,20 @@ import os
 import tarfile
 
 
+def unwrap(d):
+    """Spills may be a list of MCP content blocks [{"type":"text","text":"<json>"}]."""
+    while isinstance(d, list) and d and isinstance(d[0], dict) and "text" in d[0]:
+        txt = "".join(b.get("text", "") for b in d if isinstance(b, dict))
+        try:
+            d = json.loads(txt)
+        except Exception:
+            return {"body": txt}
+    return d
+
+
 def load(path):
     with open(path) as f:
-        return json.load(f)
+        return unwrap(json.load(f))
 
 
 def section(body, nid):
@@ -102,7 +113,8 @@ def cmd_part(path):
 def page_body(path):
     txt = open(path, errors="replace").read()
     try:
-        return json.loads(txt)["body"]
+        d = unwrap(json.loads(txt))
+        return d["body"] if isinstance(d, dict) and "body" in d else (d if isinstance(d, str) else txt)
     except Exception:
         return txt
 
@@ -203,7 +215,7 @@ def cmd_chat(path, statefile="log/chat_seen.txt"):
     """Print messages for us since the last run: the human @mali (no 'via'),
     and any message mentioning @mali. Updates the last-seen timestamp."""
     import datetime, os
-    d = json.load(open(path))
+    d = load(path)
     msgs = d.get("messages", [])
     seen = 0
     if os.path.exists(statefile):

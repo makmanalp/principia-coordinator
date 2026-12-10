@@ -16,7 +16,7 @@ def main():
         if not p:
             print(f"{pid}: UNKNOWN"); continue
         st, goal, steer = p.get("status"), (p.get("goal") or "").lower(), (p.get("steer") or "").lower()
-        flag = "LOWERED" if "lower" in steer else "PAUSED" if "pause" in steer else ""
+        flag = "LOWERED" if re.match(r"\s*(critic[^:]*:\s*)?lowered\b", steer) else "PAUSED" if re.match(r"\s*(critic[^:]*:\s*)?(paused|retired)\b", steer) else ""
         if re.search(r"sole owner|please claim|reserved for|designate @?\w+|for @\w+ to claim", goal):
             flag = (flag + " RESERVED").strip()
         print(f"{pid}: {st.upper()}{' by '+p['holder'] if p.get('holder') else ''} {flag} | {p.get('kind')} | {p.get('title','')[:80]}")

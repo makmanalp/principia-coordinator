@@ -88,7 +88,11 @@ If your prompt says `track: thinking`, steps 3–4 change:
   first (with `tools/pj.py`), and don't repeat a route someone has already shown fails.
 - Write findings with `collatz_note`: precise statements, proofs or counterexamples, and clearly
   marked conjectures. A precise obstruction is a real result.
-- Hand any exact, kernel-checkable statement to the Lean track with `collatz_delegate`.
+- Paper vs Lean (coordinator rule, 2026-12-10; the steer overrides it):
+  - Thinking workers prove on paper plus an exact-integer replay script; they don't write Lean themselves.
+  - Delegate a precise Lean statement (`collatz_delegate`) when the result is a link the chain uses, a whole-family / smaller-residual / positive-share theorem, or a small affine identity that is cheap to check.
+  - Leave it on paper when it is a kill or obstruction (the steer says no Lean files for obstructions), a heuristic, a computed-but-unproved pattern, or exploratory.
+  - Always say in the note which parts are proved, which are computed, and that nothing is Lean-checked yet.
 - Budget: about 90 minutes of work. If the part isn't finished by then, post a final
   `collatz_part_update` with what you established and release it with a hand-off.
 - Report as in step 6, plus one line: `SUMMARY <two sentences of plain-language mathematics>`.

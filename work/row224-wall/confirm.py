@@ -1,6 +1,6 @@
 import sys,importlib.util
 from fractions import Fraction as F
-spec = importlib.util.spec_from_file_location("tree","./work/row224-low/treelib.py")
+spec = importlib.util.spec_from_file_location("tree","<repo>/work/row224-low/treelib.py")
 T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 import os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); import limit
 def conf(J,which,V1):

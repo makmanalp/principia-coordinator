@@ -1,5 +1,5 @@
 import sys,random
-sys.path.insert(0,"./work/think-bd366b6c45d1")
+sys.path.insert(0,"<repo>/work/think-bd366b6c45d1")
 from nat2 import *
 q=25;x0=336459935;y0=431641847;j0=(x0-2)//27;a0=(y0-2)//27
 sb,ss,pb,ps=rays[3447]

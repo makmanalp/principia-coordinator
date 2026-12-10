@@ -239,7 +239,7 @@ def EF (B : ℕ) : Finset ℕ :=
   (Finset.range B).filter (fun c => 0 < c ∧ sparse Nat.size TriplingMersenneSupport.paperRequests c = true)
 
 theorem mem_EF {B c : ℕ} : c ∈ EF B ↔ E B c := by
-  simp only [EF, Finset.mem_filter, Finset.mem_range, E, TriplingMersenneSupport.S]
+  rw [EF, Finset.mem_filter, Finset.mem_range]
   constructor
   · rintro ⟨h1, h2, h3⟩
     exact ⟨h2, h3, h1⟩
