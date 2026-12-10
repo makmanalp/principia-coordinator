@@ -1,0 +1,18 @@
+occurring classes mod 243: {77: [1], 80: [1], 40: [1], 20: [3], 10: [2], 5: [4], 124: [3], 31: [4]}
+depth 0: mod 2^1 3^1 classes 6 uncovered 2 density 0.333333
+depth 1: mod 2^2 3^1 classes 4 uncovered 2 density 0.166667
+depth 2: mod 2^2 3^2 classes 6 uncovered 5 density 0.138889
+depth 3: mod 2^3 3^2 classes 10 uncovered 10 density 0.138889
+depth 4: mod 2^4 3^2 classes 20 uncovered 15 density 0.104167
+depth 5: mod 2^4 3^3 classes 45 uncovered 45 density 0.104167
+depth 6: mod 2^5 3^3 classes 90 uncovered 60 density 0.0694444
+depth 7: mod 2^5 3^4 classes 180 uncovered 172 density 0.066358
+depth 8: mod 2^6 3^4 classes 344 uncovered 299 density 0.0576775
+depth 9: mod 2^7 3^4 classes 598 uncovered 442 density 0.0426312
+depth 10: mod 2^7 3^5 classes 1326 uncovered 1306 density 0.0419882
+depth 11: mod 2^8 3^5 classes 2612 uncovered 1832 density 0.0294496
+depth 12: mod 2^8 3^6 classes 5496 uncovered 5167 density 0.0276867
+depth 13: mod 2^9 3^6 classes 10334 uncovered 8626 density 0.0231106
+depth 14: mod 2^10 3^6 classes 17252 uncovered 14316 density 0.0191776
+depth 15: mod 2^10 3^7 classes 42948 uncovered 39870 density 0.0178032
+too many classes; stop

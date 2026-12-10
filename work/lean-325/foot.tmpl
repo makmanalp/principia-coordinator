@@ -1,0 +1,30 @@
+
+/-! ## The relative theorem -/
+
+/-- Local form: `QS P B` at a (3;2,5) parent `B = 460 + 576 k` from `QS P c` at the three-row parents
+`c < 3641 B` and at the (3;2,5) parents `c < B`. -/
+theorem local_step {P : ℕ → Prop} (hp : ∀ n, P n ↔ P (shortcutStep n)) (k : ℕ)
+    (prof : ∀ c, 0 < c → inS c = true → c < 3641*(460+576*k) → QS P c)
+    (own : ∀ c, 0 < c → c % 576 = 460 → c < 460+576*k → QS P c) : QS P (460+576*k) :=
+  checkS_sound hp rootS 0 1 k acceptedS (by decide) (Nat.mod_one k) ⟨prof, own⟩
+
+/-- Row (3;2,5) from the three rows (2;2,4) (3;0,3) (3;1,4). -/
+theorem relative {P : ℕ → Prop} (hp : ∀ n, P n ↔ P (shortcutStep n))
+    (h : ∀ c, 0 < c → (c%288 = 244 ∨ c%144 = 91 ∨ c%288 = 82) →
+      (P c ↔ P (9*c-1))) :
+    ∀ k, P (460+576*k) ↔ P (9*(460+576*k)-1) := by
+  intro k
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    apply local_step hp k
+    · intro c pc hc _
+      apply h c pc
+      simp only [inS, Bool.or_eq_true, beq_iff_eq] at hc
+      omega
+    · intro c _ hc hlt
+      obtain ⟨j, rfl⟩ : ∃ j, c = 460 + 576*j := ⟨c/576, by omega⟩
+      exact ih j (by omega)
+
+#print axioms relative
+
+end CollatzConjecture.TriplingProfile325From3

@@ -1,0 +1,32 @@
+d=24 e=24 bound=3.55 first_nontower_a=None first_tower_a=None counts(a:non/tower/states) 0:0/0/81 1:0/0/85 2:0/0/294 3:0/0/326 4:0/0/410 5:0/0/596 6:0/0/1169 7:0/0/2234 8:0/0/5620 9:0/0/11125 10:0/0/23470 11:0/0/51080 12:0/0/113822 13:0/0/240929 14:0/0/516876 15:0/0/1106792
+d=24 e=22 bound=2.40 first_nontower_a=12 first_tower_a=14 counts(a:non/tower/states) 0:0/0/194 1:0/0/203 2:0/0/622 3:0/0/684 4:0/0/841 5:0/0/1220 6:0/0/2437 7:0/0/4484 8:0/0/11055 9:0/0/20541 10:0/0/41147 11:0/0/86231 12:2/0/185637 13:3/0/377571 14:6/2/783686 15:16/2/1629516
+    non-tower ('upper', 'EOEEEEEEEEEE', 'SSDSDSDSS', -3, 19)
+    non-tower ('upper', 'EEEEEEEEEEEE', 'SSDSDSDSS', -3, 18)
+    tower ('lower', 'EEOOEEEEEEEEEO', 'DDSDDSDSSSSSSDSSSSSSSSSSSSSSSSDDD', 19, 3)
+    tower ('lower', 'EEOOEEEEEEEEEO', 'DDSDDSDSSSSSSDSSSSSSSSSSSSSSSSSDDD', 20, 2)
+d=24 e=20 bound=1.24 first_nontower_a=10 first_tower_a=8 counts(a:non/tower/states) 0:0/0/365 1:0/0/383 2:0/0/1135 3:0/0/1263 4:0/0/1590 5:0/0/2440 6:0/0/5170 7:0/0/9480 8:0/2/22986 9:0/2/41333 10:2/2/76064 11:7/2/156563 12:20/2/308105 13:51/2/603637 14:106/12/1234303 15:270/12/2484679
+    non-tower ('upper', 'EOEEEOEEEE', 'SS', -8, 22)
+    non-tower ('upper', 'EEEEEOEEEE', 'SS', -8, 21)
+    tower ('lower', 'EEEEEEEO', 'DDSSSDSDSSSSSSSSSSSSSSSSDDD', 19, 3)
+    tower ('lower', 'EEEEEEEO', 'DDSSSDSDSSSSSSSSSSSSSSSSSDDD', 20, 2)
+d=24 e=19 bound=0.66 first_nontower_a=8 first_tower_a=8 counts(a:non/tower/states) 0:0/0/501 1:0/0/527 2:0/0/1501 3:0/0/1685 4:0/0/2163 5:0/0/3431 6:0/0/7530 7:0/0/13884 8:1/7/32536 9:1/7/59297 10:5/7/106953 11:18/7/217137 12:46/7/419113 13:134/7/805455 14:306/12/1580674 15:815/17/3128718
+    non-tower ('upper', 'EEEOEEEE', 'SSDSD', -3, 19)
+    tower ('lower', 'EEEEEEEO', 'DDSSSDSDSSSSSSSSSSSSSDDD', 16, 5)
+    tower ('interval', 'EEEEEEEO', 'DDSSSDSDSSSSSSSSSSSSSSSSS', 17, 1)
+d=36 e=36 bound=5.42 first_nontower_a=None first_tower_a=None counts(a:non/tower/states) 0:0/0/117 1:0/0/121 2:0/0/426 3:0/0/458 4:0/0/542 5:0/0/728 6:0/0/1301 7:0/0/2366 8:0/0/5992 9:0/0/11497 10:0/0/23842 11:0/0/51452 12:0/0/114194 13:0/0/241301 14:0/0/517752
+d=36 e=32 bound=3.11 first_nontower_a=None first_tower_a=8 counts(a:non/tower/states) 0:0/0/569 1:0/0/587 2:0/0/1783 3:0/0/1911 4:0/0/2238 5:0/0/3088 6:0/0/5818 7:0/0/10128 8:0/2/24858 9:0/2/43205 10:0/2/81426 11:0/2/162507 12:0/2/340099 13:0/2/653909 14:0/12/1300263
+    tower ('lower', 'EEEEEEEO', 'DDSSSDSDSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDD', 31, 3)
+    tower ('lower', 'EEEEEEEO', 'DDSSSDSDSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDD', 32, 2)
+d=36 e=28 bound=0.80 first_nontower_a=10 first_tower_a=0 counts(a:non/tower/states) 0:0/5/2041 1:0/5/2122 2:0/12/6437 3:0/12/7058 4:0/12/8627 5:0/12/12853 6:0/12/26670 7:0/12/47467 8:0/22/115377 9:0/22/200065 10:1/22/354488 11:3/22/700970 12:16/22/1304431 13:28/22/2479832 14:65/31/4675282
+    non-tower ('upper', 'EEEEEOEEEE', 'SS', -8, 29)
+    tower ('lower', '', 'SSSSSSSSSSSSSSSSSSSSSSSSSDDD', 28, 5)
+    tower ('interval', '', 'SSSSSSSSSSSSSSSSSSSSSSSSSSSSS', 29, 1)
+d=36 e=26 bound=-0.36 first_nontower_a=8 first_tower_a=0 counts(a:non/tower/states) 0:0/5/3621 1:0/5/3800 2:0/15/11351 3:0/15/12756 4:0/15/16212 5:0/15/25628 6:0/15/56798 7:0/15/103514 8:2/31/226063 9:4/31/428462 10:13/31/750695 11:31/31/1476582 12:92/31/2727855 13:207/31/4957179 14:573/36/9159376
+    non-tower ('lower', 'EEEEEEEE', 'S', -7, 27)
+    non-tower ('upper', 'EEEOEEEE', 'SSDSD', -3, 26)
+    tower ('lower', '', 'SSSSSSSSSSSSSSSSSSSSDDD', 23, 8)
+    tower ('interval', '', 'SSSSSSSSSSSSSSSSSSSSSSSS', 24, 4)
+d=48 e=48 bound=7.29 first_nontower_a=None first_tower_a=None counts(a:non/tower/states) 0:0/0/153 1:0/0/157 2:0/0/558 3:0/0/590 4:0/0/674 5:0/0/860 6:0/0/1433 7:0/0/2498 8:0/0/6364 9:0/0/11869 10:0/0/24214 11:0/0/51824 12:0/0/114566 13:0/0/241673 14:0/0/518628
+d=48 e=40 bound=2.67 first_nontower_a=None first_tower_a=0 counts(a:non/tower/states) 0:0/5/3001 1:0/5/3082 2:0/12/9473 3:0/12/10094 4:0/12/11663 5:0/12/15889 6:0/12/29706 7:0/12/50503 8:0/22/124461 9:0/22/209149 10:0/22/378617 11:0/22/725650 12:0/22/1466238 13:0/22/2640235 14:0/31/4934582
+    tower ('lower', '', 'SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSDDD', 40, 5)
+    tower ('interval', '', 'SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS', 41, 1)

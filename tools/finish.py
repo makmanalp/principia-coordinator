@@ -1,0 +1,92 @@
+"""One-shot bookkeeping for a finished worker. Workers run this as their LAST step, so the
+coordinator doesn't have to.
+
+usage:
+  python3 -I tools/finish.py <Worker> <track> <part|none> <outcome> "<one-line result>"
+      track: lean | thinking | exploration     outcome: landed | done | released | blocked
+
+It does, in order:
+  1. finds the worker's transcript (newest subagent transcript whose prompt says "WORKER <Worker>")
+     and logs tokens/cost/minutes to log/workers.jsonl (via tools/logrun.py; cost is near-final,
+     the worker's last turn is still being written);
+  2. appends one line to NOTES.md and to log/digest.md (the coordinator's unread digest);
+  3. removes the worker's row from log/active.md and its .claims/<part> folder;
+  4. commits (local only), retrying if another worker holds the git lock.
+"""
+import datetime, json, pathlib, subprocess, sys, time
+
+REPO = pathlib.Path(__file__).resolve().parent.parent
+SESSIONS = pathlib.Path.home() / ".claude" / "projects" / "-Users-mali-projects-principia-collatz"
+
+
+def find_agent(worker):
+    tag = f"WORKER {worker}"
+    hits = sorted(SESSIONS.glob("*/subagents/agent-*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in hits[:60]:
+        with open(p, errors="replace") as f:
+            for line in f:
+                try:
+                    d = json.loads(line)
+                except ValueError:
+                    continue
+                m = d.get("message") or {}
+                if m.get("role") != "user":
+                    continue
+                c = m.get("content")
+                text = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict))
+                if tag in text:
+                    return p.stem.removeprefix("agent-")
+                break  # only the first user message is the prompt
+    return None
+
+
+def git(*args):
+    for _ in range(10):
+        r = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True)
+        if r.returncode == 0 or "index.lock" not in r.stderr:
+            return r
+        time.sleep(2)
+    return r
+
+
+def main():
+    if len(sys.argv) != 6:
+        sys.exit(__doc__)
+    worker, track, part, outcome, result = sys.argv[1:]
+    now = datetime.datetime.now(datetime.timezone.utc)
+    agent = find_agent(worker)
+    cost = ""
+    if agent:
+        r = subprocess.run([sys.executable, "-I", str(REPO / "tools" / "logrun.py"), "add", agent, worker,
+                            track, part, outcome, result], capture_output=True, text=True)
+        if r.returncode != 0:
+            print("logrun failed:", r.stderr.strip()[:300])
+        else:
+            last = (REPO / "log" / "workers.jsonl").read_text().strip().splitlines()[-1]
+            try:
+                cost = f" (${json.loads(last).get('cost_usd', 0):.2f})"
+            except ValueError:
+                pass
+    else:
+        print(f"no transcript found for WORKER {worker}; logged to NOTES/digest only")
+    line = f"- {now:%Y-%m-%d} · {worker} ({track}) · {part} · {outcome}{cost} · {result}\n"
+    with open(REPO / "NOTES.md", "a") as f:
+        f.write(line)
+    with open(REPO / "log" / "digest.md", "a") as f:
+        f.write(f"{now:%H:%M} UTC {line[2:]}")
+    act = REPO / "log" / "active.md"
+    if act.exists():
+        act.write_text("".join(l for l in act.read_text().splitlines(True) if not l.startswith(f"| {worker} |")))
+    claim = REPO / ".claims" / part
+    if part != "none" and claim.is_dir():
+        try:
+            claim.rmdir()
+        except OSError:
+            pass
+    git("add", "-A", "NOTES.md", "log")
+    r = git("commit", "-qm", f"finish: {worker} {outcome} {part}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    print("finished:", line.strip(), "" if r.returncode == 0 else f"(commit: {r.stderr.strip()[:200]})")
+
+
+if __name__ == "__main__":
+    main()

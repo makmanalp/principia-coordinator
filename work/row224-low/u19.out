@@ -1,0 +1,8 @@
+J=19 V=11 cap=40 classes=328 closed=113 open=215 (exhausted 0) open_share=0.10498 total_closed=366 t=17s
+J=19 V=12 cap=40 classes=430 closed=155 open=275 (exhausted 0) open_share=0.06714 total_closed=521 t=42s
+J=19 V=13 cap=40 classes=550 closed=240 open=310 (exhausted 0) open_share=0.03784 total_closed=761 t=80s
+J=19 V=14 cap=40 classes=620 closed=251 open=369 (exhausted 0) open_share=0.02252 total_closed=1012 t=137s
+J=19 V=15 cap=40 classes=738 closed=321 open=417 (exhausted 0) open_share=0.01273 total_closed=1333 t=217s
+J=19 V=16 cap=40 classes=834 closed=362 open=472 (exhausted 0) open_share=0.00720 total_closed=1695 t=327s
+/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/multiprocessing/resource_tracker.py:475: UserWarning: resource_tracker: There appear to be 6 leaked semaphore objects to clean up at shutdown: {'/mp-888rj0xk', '/mp-_bj7zy30', '/mp-7us7f4zl', '/mp-gkonzsn6', '/mp-g3czdpsd', '/mp-3wnaomu6'}
+  warnings.warn(

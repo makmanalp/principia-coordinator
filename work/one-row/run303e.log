@@ -1,0 +1,8 @@
+start level 9 285 done 77 open lib 263
+level 10 417 done 47 open density 0.019097 searched 385 found 234 libhits(all kids) 0 lib 392 stuck 0 maxdepth 10 t=524
+level 11 496 done 28 open density 0.005160 searched 213 found 132 libhits(all kids) 22 lib 463 stuck 0 maxdepth 11 t=811
+level 12 545 done 17 open density 0.001455 searched 136 found 82 libhits(all kids) 4 lib 510 stuck 0 maxdepth 12 t=1013
+level 13 575 done 6 open density 0.000241 searched 83 found 59 libhits(all kids) 2 lib 540 stuck 0 maxdepth 13 t=1116
+level 14 590 done 1 open density 0.000012 searched 30 found 22 libhits(all kids) 0 lib 555 stuck 0 maxdepth 14 t=1152
+level 15 593 done 0 open density 0.000000 searched 4 found 2 libhits(all kids) 1 lib 557 stuck 0 maxdepth 0 t=1157
+WROTE h303_from224.tsv 593

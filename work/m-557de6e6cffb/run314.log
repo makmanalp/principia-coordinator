@@ -1,0 +1,30 @@
+0 done 2 open
+0 done 4 open
+0 done 8 open
+1 done 15 open
+2 done 43 open
+49 done 72 open
+110 done 124 open
+262 done 163 open
+479 done 204 open
+797 done 222 open
+1210 done 178 open
+1537 done 141 open
+1804 done 105 open
+2016 done 70 open
+2153 done 37 open
+2217 done 30 open
+2257 done 26 open
+2287 done 23 open
+2305 done 28 open
+2325 done 36 open
+2349 done 48 open
+2386 done 59 open
+2450 done 54 open
+2518 done 40 open
+Traceback (most recent call last):
+  File "/private/tmp/claude-501/s/990722999094/scratchpad/ninny/relsearch_no225.py", line 55, in <module>
+    assert c2 or c3,'depth caps reached at %r'%((k0,M),)
+           ^^^^^^^^
+AssertionError: depth caps reached at (108160808, 429981696)
+python3 relsearch_no225.py 314 224,303 c314_b2.tsv  2955.21s user 22.47s system 108% cpu 45:40.14 total

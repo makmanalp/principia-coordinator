@@ -1,0 +1,4 @@
+kept 373 to redo [(14292, 69984), (136461, 209952), (40221, 839808)]
+2 done 1 open
+5 done 0 open []
+python3 patch225.py 313 224,235,303,314,325  c313_no225.tsv  3.65s user 0.25s system 89% cpu 4.355 total

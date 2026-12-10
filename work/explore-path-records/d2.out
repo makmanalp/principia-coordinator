@@ -1,0 +1,25 @@
+S-hit B=32180410 arm=1 sup/B^2=0.068798
+S-hit B=70542298 arm=1 sup/B^2=0.067030
+RANGE 10000001 100000000 nB=625000 nS=102598
+j=0 all:L=0 U=0  S:L=0 U=0
+j=1 all:L=0 U=0  S:L=0 U=0
+j=2 all:L=0 U=0  S:L=0 U=0
+j=3 all:L=0 U=1  S:L=0 U=0
+j=4 all:L=0 U=3  S:L=0 U=2
+j=5 all:L=0 U=4  S:L=0 U=2
+j=6 all:L=0 U=14  S:L=0 U=10
+j=7 all:L=0 U=28  S:L=0 U=20
+j=8 all:L=0 U=51  S:L=0 U=40
+j=9 all:L=0 U=102  S:L=0 U=82
+j=10 all:L=0 U=193  S:L=0 U=160
+j=11 all:L=1 U=426  S:L=0 U=358
+j=12 all:L=3 U=857  S:L=0 U=719
+j=13 all:L=13 U=1700  S:L=2 U=1412
+j=14 all:L=33 U=3325  S:L=8 U=2782
+j=15 all:L=79 U=6610  S:L=18 U=5478
+j=16 all:L=148 U=13173  S:L=32 U=10713
+j=17 all:L=324 U=26467  S:L=80 U=20367
+j=18 all:L=636 U=53022  S:L=155 U=35449
+j=19 all:L=1280 U=106288  S:L=294 U=54360
+j=20 all:L=2515 U=209238  S:L=584 U=73426
+j=21 all:L=5041 U=360101  S:L=1194 U=87644

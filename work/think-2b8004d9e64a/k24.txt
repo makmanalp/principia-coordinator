@@ -1,0 +1,2 @@
+K=24 paid>=8 classes=8388608 served=100 (0.000012) down-only=100 (0.000012) served-if-line-j3-paid=608478 (0.072536)
+  lowest line (largest j) in line-0 component: j=0:0.42936 j=1:0.42936 j=2:0.06407 j=3:0.06407 j=4:0.00610 j=5:0.00610 j=6:0.00047 j=7:0.00047 j=8:0.00001 j=9:0.00001 

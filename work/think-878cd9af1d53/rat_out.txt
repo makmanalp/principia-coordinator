@@ -1,0 +1,134 @@
+1 cycles 4 components 2 boundary tested 2250 separated 0 first  comps [[-17, -5, -1], [1]]
+-1 cycles 4 components 2 boundary tested 2250 separated 0 first  comps [[-1], [1, 5, 17]]
+5 cycles 5 components 1 boundary tested 1800 separated 0 first  comps 
+-5 cycles 5 components 1 boundary tested 1800 separated 0 first  comps 
+7 cycles 1 components 1 boundary tested 1929 separated 0 first  comps 
+-7 cycles 1 components 1 boundary tested 1929 separated 0 first  comps 
+11 cycles 3 components 1 boundary tested 2046 separated 0 first  comps 
+-11 cycles 3 components 1 boundary tested 2046 separated 0 first  comps 
+13 cycles 9 components 1 boundary tested 2077 separated 0 first  comps 
+-13 cycles 9 components 1 boundary tested 2077 separated 0 first  comps 
+17 cycles 4 components 1 boundary tested 2118 separated 0 first  comps 
+-17 cycles 4 components 1 boundary tested 2118 separated 0 first  comps 
+19 cycles 2 components 1 boundary tested 2131 separated 0 first  comps 
+-19 cycles 2 components 1 boundary tested 2131 separated 0 first  comps 
+23 cycles 11 components 2 boundary tested 2153 separated 0 first  comps [[-4819, -3091, -2743, -2359, -2263, 5, 7], [-3743, -3415, -2963, 41]]
+-23 cycles 11 components 2 boundary tested 2153 separated 0 first  comps [[-41, 2963, 3415, 3743], [-7, -5, 2263, 2359, 2743, 3091, 4819]]
+25 cycles 3 components 1 boundary tested 1800 separated 0 first  comps 
+-25 cycles 3 components 1 boundary tested 1800 separated 0 first  comps 
+29 cycles 5 components 1 boundary tested 2172 separated 0 first  comps 
+-29 cycles 5 components 1 boundary tested 2172 separated 0 first  comps 
+31 cycles 2 components 1 boundary tested 2178 separated 0 first  comps 
+-31 cycles 2 components 1 boundary tested 2178 separated 0 first  comps 
+35 cycles 2 components 1 boundary tested 1544 separated 0 first  comps 
+-35 cycles 2 components 1 boundary tested 1544 separated 0 first  comps 
+37 cycles 3 components 1 boundary tested 2189 separated 0 first  comps 
+-37 cycles 3 components 1 boundary tested 2189 separated 0 first  comps 
+41 cycles 1 components 1 boundary tested 2195 separated 0 first  comps 
+-41 cycles 1 components 1 boundary tested 2195 separated 0 first  comps 
+43 cycles 1 components 1 boundary tested 2197 separated 0 first  comps 
+-43 cycles 1 components 1 boundary tested 2197 separated 0 first  comps 
+47 cycles 7 components 2 boundary tested 2202 separated 0 first  comps [[5, 73, 85], [25, 65, 89, 101]]
+-47 cycles 7 components 2 boundary tested 2202 separated 0 first  comps [[-101, -89, -65, -25], [-85, -73, -5]]
+49 cycles 2 components 1 boundary tested 1929 separated 0 first  comps 
+-49 cycles 2 components 1 boundary tested 1929 separated 0 first  comps 
+53 cycles 1 components 1 boundary tested 2208 separated 0 first  comps 
+-53 cycles 1 components 1 boundary tested 2208 separated 0 first  comps 
+55 cycles 3 components 1 boundary tested 1637 separated 0 first  comps 
+-55 cycles 3 components 1 boundary tested 1637 separated 0 first  comps 
+59 cycles 7 components 1 boundary tested 2213 separated 0 first  comps 
+-59 cycles 7 components 1 boundary tested 2213 separated 0 first  comps 
+61 cycles 2 components 1 boundary tested 2213 separated 0 first  comps 
+-61 cycles 2 components 1 boundary tested 2213 separated 0 first  comps 
+65 cycles 1 components 1 boundary tested 1663 separated 0 first  comps 
+-65 cycles 1 components 1 boundary tested 1663 separated 0 first  comps 
+67 cycles 1 components 1 boundary tested 2217 separated 0 first  comps 
+-67 cycles 1 components 1 boundary tested 2217 separated 0 first  comps 
+71 cycles 7 components 2 boundary tested 2219 separated 0 first  comps [[29, 2585, 2809, 3985, 4121], [31, 4409]]
+-71 cycles 7 components 2 boundary tested 2219 separated 0 first  comps [[-4409, -31], [-4121, -3985, -2809, -2585, -29]]
+73 cycles 3 components 2 boundary tested 2219 separated 0 first  comps [[5, 47], [19]]
+-73 cycles 3 components 2 boundary tested 2219 separated 0 first  comps [[-47, -5], [-19]]
+77 cycles 4 components 1 boundary tested 1754 separated 0 first  comps 
+-77 cycles 4 components 1 boundary tested 1754 separated 0 first  comps 
+79 cycles 4 components 1 boundary tested 2221 separated 0 first  comps 
+-79 cycles 4 components 1 boundary tested 2221 separated 0 first  comps 
+83 cycles 3 components 1 boundary tested 2223 separated 0 first  comps 
+-83 cycles 3 components 1 boundary tested 2223 separated 0 first  comps 
+85 cycles 2 components 1 boundary tested 1695 separated 0 first  comps 
+-85 cycles 2 components 1 boundary tested 1695 separated 0 first  comps 
+89 cycles 1 components 1 boundary tested 2225 separated 0 first  comps 
+-89 cycles 1 components 1 boundary tested 2225 separated 0 first  comps 
+91 cycles 3 components 1 boundary tested 1780 separated 0 first  comps 
+-91 cycles 3 components 1 boundary tested 1780 separated 0 first  comps 
+95 cycles 4 components 2 boundary tested 1706 separated 0 first  comps [[-511, 17, 23], [1]]
+-95 cycles 4 components 2 boundary tested 1706 separated 0 first  comps [[-23, -17, 511], [-1]]
+97 cycles 4 components 2 boundary tested 2227 separated 0 first  comps [[-625, 1], [-505, 13]]
+-97 cycles 4 components 2 boundary tested 2227 separated 0 first  comps [[-13, 505], [-1, 625]]
+101 cycles 7 components 1 boundary tested 2227 separated 0 first  comps 
+-101 cycles 7 components 1 boundary tested 2227 separated 0 first  comps 
+103 cycles 2 components 1 boundary tested 2227 separated 0 first  comps 
+-103 cycles 2 components 1 boundary tested 2227 separated 0 first  comps 
+107 cycles 1 components 1 boundary tested 2229 separated 0 first  comps 
+-107 cycles 1 components 1 boundary tested 2229 separated 0 first  comps 
+109 cycles 1 components 1 boundary tested 2229 separated 0 first  comps 
+-109 cycles 1 components 1 boundary tested 2229 separated 0 first  comps 
+113 cycles 2 components 1 boundary tested 2231 separated 0 first  comps 
+-113 cycles 2 components 1 boundary tested 2231 separated 0 first  comps 
+115 cycles 5 components 2 boundary tested 1721 separated 0 first  comps [[-251, -227, 13], [-211, 17]]
+-115 cycles 5 components 2 boundary tested 1721 separated 0 first  comps [[-17, 211], [-13, 227, 251]]
+119 cycles 6 components 2 boundary tested 1816 separated 0 first  comps [[-311, 11, 23], [1, 5, 125]]
+-119 cycles 6 components 2 boundary tested 1816 separated 0 first  comps [[-125, -5, -1], [-23, -11, 311]]
+121 cycles 4 components 1 boundary tested 2046 separated 0 first  comps 
+-121 cycles 4 components 1 boundary tested 2046 separated 0 first  comps 
+125 cycles 4 components 1 boundary tested 1800 separated 0 first  comps 
+-125 cycles 4 components 1 boundary tested 1800 separated 0 first  comps 
+127 cycles 2 components 1 boundary tested 2232 separated 0 first  comps 
+-127 cycles 2 components 1 boundary tested 2232 separated 0 first  comps 
+131 cycles 8 components 1 boundary tested 2233 separated 0 first  comps 
+-131 cycles 8 components 1 boundary tested 2233 separated 0 first  comps 
+133 cycles 2 components 1 boundary tested 1827 separated 0 first  comps 
+-133 cycles 2 components 1 boundary tested 1827 separated 0 first  comps 
+137 cycles 5 components 1 boundary tested 2233 separated 0 first  comps 
+-137 cycles 5 components 1 boundary tested 2233 separated 0 first  comps 
+139 cycles 36 components 1 boundary tested 2233 separated 0 first  comps 
+-139 cycles 36 components 1 boundary tested 2233 separated 0 first  comps 
+143 cycles 3 components 2 boundary tested 1889 separated 0 first  comps [[7], [17, 29]]
+-143 cycles 3 components 2 boundary tested 1889 separated 0 first  comps [[-29, -17], [-7]]
+145 cycles 5 components 2 boundary tested 1737 separated 0 first  comps [[-617, -241, 1, 47], [23]]
+-145 cycles 5 components 2 boundary tested 1737 separated 0 first  comps [[-47, -1, 241, 617], [-23]]
+149 cycles 2 components 1 boundary tested 2235 separated 0 first  comps 
+-149 cycles 2 components 1 boundary tested 2235 separated 0 first  comps 
+151 cycles 2 components 1 boundary tested 2235 separated 0 first  comps 
+-151 cycles 2 components 1 boundary tested 2235 separated 0 first  comps 
+155 cycles 1 components 1 boundary tested 1743 separated 0 first  comps 
+-155 cycles 1 components 1 boundary tested 1743 separated 0 first  comps 
+157 cycles 1 components 1 boundary tested 2235 separated 0 first  comps 
+-157 cycles 1 components 1 boundary tested 2235 separated 0 first  comps 
+161 cycles 4 components 2 boundary tested 1845 separated 0 first  comps [[11, 19, 79], [25]]
+-161 cycles 4 components 2 boundary tested 1845 separated 0 first  comps [[-79, -19, -11], [-25]]
+163 cycles 2 components 1 boundary tested 2237 separated 0 first  comps 
+-163 cycles 2 components 1 boundary tested 2237 separated 0 first  comps 
+167 cycles 3 components 2 boundary tested 2237 separated 0 first  comps [[13, 95], [127]]
+-167 cycles 3 components 2 boundary tested 2237 separated 0 first  comps [[-127], [-95, -13]]
+169 cycles 2 components 1 boundary tested 2078 separated 0 first  comps 
+-169 cycles 2 components 1 boundary tested 2078 separated 0 first  comps 
+173 cycles 2 components 1 boundary tested 2237 separated 0 first  comps 
+-173 cycles 2 components 1 boundary tested 2237 separated 0 first  comps 
+175 cycles 7 components 1 boundary tested 1543 separated 0 first  comps 
+-175 cycles 7 components 1 boundary tested 1543 separated 0 first  comps 
+179 cycles 2 components 1 boundary tested 2238 separated 0 first  comps 
+-179 cycles 2 components 1 boundary tested 2238 separated 0 first  comps 
+181 cycles 5 components 1 boundary tested 2238 separated 0 first  comps 
+-181 cycles 5 components 1 boundary tested 2238 separated 0 first  comps 
+185 cycles 2 components 1 boundary tested 1750 separated 0 first  comps 
+-185 cycles 2 components 1 boundary tested 1750 separated 0 first  comps 
+187 cycles 2 components 1 boundary tested 1926 separated 0 first  comps 
+-187 cycles 2 components 1 boundary tested 1926 separated 0 first  comps 
+191 cycles 3 components 2 boundary tested 2238 separated 0 first  comps [[47, 2405], [961]]
+-191 cycles 3 components 2 boundary tested 2238 separated 0 first  comps [[-2405, -47], [-961]]
+193 cycles 10 components 2 boundary tested 2238 separated 0 first  comps [[-6053, -6017, -5617, -3841, 5, 91], [-4897, -4817, 1, 31]]
+-193 cycles 10 components 2 boundary tested 2238 separated 0 first  comps [[-91, -5, 3841, 5617, 6017, 6053], [-31, -1, 4817, 4897]]
+197 cycles 1 components 1 boundary tested 2238 separated 0 first  comps 
+-197 cycles 1 components 1 boundary tested 2238 separated 0 first  comps 
+199 cycles 2 components 1 boundary tested 2238 separated 0 first  comps 
+-199 cycles 2 components 1 boundary tested 2238 separated 0 first  comps 

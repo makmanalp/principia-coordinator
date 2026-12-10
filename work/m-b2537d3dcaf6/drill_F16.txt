@@ -1,0 +1,10 @@
+0 60
+1 110 factor 1.833
+2 190 factor 1.727
+3 380 factor 2.000
+4 696 factor 1.832
+5 1205 factor 1.731
+6 2410 factor 2.000
+7 4411 factor 1.830
+8 8822 factor 2.000
+9 16445 factor 1.864

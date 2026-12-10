@@ -1,0 +1,7 @@
+OK target 303 (class 91 mod 144) from ['224']: 593 progressions partition k>=0, lcm of moduli 995328, 127546 letters, 3783 gates
+gate uses {'224': 3656, 'own': 127}
+max c/B {'224': 43694.15526235042, 'own': 0.9492233270033903}
+row: gates, with c/B>=1/152, with c/B>=1
+  224 [3656, 3650, 3560] max 142399252/3259 min 532/918667
+  own [127, 120, 0] max 258427/272251 min 2539/2924875
+spot OK 303_from_224.tsv 20000

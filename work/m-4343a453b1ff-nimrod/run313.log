@@ -1,0 +1,26 @@
+0 done 2 open
+0 done 4 open
+1 done 7 open
+4 done 12 open
+16 done 20 open
+36 done 29 open
+68 done 42 open
+131 done 53 open
+214 done 62 open
+325 done 61 open
+429 done 54 open
+531 done 39 open
+597 done 26 open
+636 done 19 open
+665 done 16 open
+688 done 11 open
+707 done 4 open
+713 done 2 open
+713 done 4 open
+715 done 6 open
+721 done 6 open
+Traceback (most recent call last):
+  File "./work/m-4343a453b1ff-nimrod/relsearch.py", line 55, in <module>
+    assert c2 or c3,'depth caps reached at %r'%((k0,M),)
+           ^^^^^^^^
+AssertionError: depth caps reached at (32961801, 35831808)

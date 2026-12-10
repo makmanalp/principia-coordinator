@@ -1,0 +1,2 @@
+E=29: condB holds for every v in 1..1209527: True
+E=29: request-0-live members with v<=1209527: 12894 ; of these v<60000: 749 ; max B bits 67

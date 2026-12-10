@@ -1,0 +1,12 @@
+E 41 mu 63 delta=mu-1.585E -1.98 Mmax 66 visited 113014
+E 42 mu 64 delta=mu-1.585E -2.57 Mmax 68 visited 116033
+E 43 mu 66 delta=mu-1.585E -2.15 Mmax 70 visited 167494
+E 44 mu 67 delta=mu-1.585E -2.74 Mmax 71 visited 172607
+E 45 mu 69 delta=mu-1.585E -2.32 Mmax 73 visited 252810
+E 46 mu 70 delta=mu-1.585E -2.91 Mmax 74 visited 256765
+E 47 mu 73 delta=mu-1.585E -1.49 Mmax 76 visited 557359
+E 48 mu 74 delta=mu-1.585E -2.08 Mmax 78 visited 566965
+E 49 mu 75 delta=mu-1.585E -2.66 Mmax 79 visited 603966
+E 50 mu 77 delta=mu-1.585E -2.25 Mmax 81 visited 905299
+E 51 mu 78 delta=mu-1.585E -2.83 Mmax 82 visited 967326
+E 52 mu 80 delta=mu-1.585E -2.42 Mmax 84 visited 1363661

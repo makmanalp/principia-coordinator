@@ -1,0 +1,10 @@
+J=18 V=0 classes=1 closed=0 open=1 (exhausted 1) total_closed=0 t=0s
+J=18 V=1 classes=2 closed=0 open=2 (exhausted 2) total_closed=0 t=0s
+J=18 V=2 classes=4 closed=0 open=4 (exhausted 3) total_closed=0 t=0s
+J=18 V=3 classes=8 closed=0 open=8 (exhausted 5) total_closed=0 t=1s
+J=18 V=4 classes=16 closed=0 open=16 (exhausted 7) total_closed=0 t=3s
+J=18 V=5 classes=32 closed=2 open=30 (exhausted 8) total_closed=2 t=10s
+J=18 V=6 classes=60 closed=4 open=56 (exhausted 4) total_closed=6 t=30s
+J=18 V=7 classes=112 closed=11 open=101 (exhausted 5) total_closed=17 t=74s
+J=18 V=8 classes=202 closed=21 open=181 (exhausted 5) total_closed=38 t=171s
+J=18 V=9 classes=362 closed=35 open=327 (exhausted 4) total_closed=73 t=409s

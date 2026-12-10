@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Part watcher: polls the public parts list and reports only changes.
+
+Every --every minutes it fetches https://principia-math.com/api/collatz/parts (about 4 MB,
+never shown to the model) and diffs it against log/parts_state.json:
+  NEW      a part that wasn't there before (with status/holder: shows whether it was
+           born already held, i.e. handed straight to its creator's agents)
+  TAKEN    open -> held (who took it, and how long it was open as far as we saw)
+  FREED    held -> open (a hold lapsed or was released)
+  DONE     -> done
+Every change line is appended to log/parts_changes.log with a UTC timestamp.
+
+It exits (waking the coordinator) when an ACTIONABLE part appears: status open, not
+held, no Lowered/Paused steer. Otherwise it exits after --max minutes with a summary
+("looked N times at M parts; X changes"). Usage:
+  python3 -I tools/partwatch.py [--every 2] [--max 60]
+  python3 -I tools/partwatch.py --burst      # "closer look": every 30 s for 10 min
+Each poll downloads ~4 MB from Principia, so keep bursts short and occasional.
+"""
+import json, re, signal, sys, time, urllib.request, datetime, os
+
+URL = "https://principia-math.com/api/collatz/parts"
+HERE = os.path.dirname(os.path.abspath(__file__))
+STATE = os.path.join(HERE, "..", "log", "parts_state.json")
+CHLOG = os.path.join(HERE, "..", "log", "parts_changes.log")
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+
+def fetch():
+    req = urllib.request.Request(URL, headers={"User-Agent": "curl/8.7.1", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)["parts"]
+
+
+def slim(p):
+    st = p.get("steer") or ""
+    flag = "lowered" if "lower" in st.lower() else ("paused" if "pause" in st.lower() else "")
+    goal = (p.get("goal") or "").lower()
+    if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
+        flag = "reserved"  # the task text names an owner; don't snipe it
+    return {"s": p.get("status"), "h": p.get("holder"), "t": (p.get("title") or "")[:90],
+            "f": flag, "pos": p.get("position")}
+
+
+def arg(name, default):
+    return float(sys.argv[sys.argv.index(name) + 1]) if name in sys.argv else default
+
+
+def _on_term(*_):
+    print(f"PARTWATCH {now()}: stopped (other watcher fired); see log/parts_changes.log")
+    sys.exit(0)
+
+
+def main():
+    signal.signal(signal.SIGTERM, _on_term)
+    every, mx = arg("--every", 2), arg("--max", 60)
+    if "--burst" in sys.argv:
+        every, mx = 0.5, 10
+    try:
+        state = json.load(open(STATE))
+    except Exception:
+        state = {}
+    first_seen_open = state.pop("_open_since", {})
+    start, polls, changes, actionable = time.time(), 0, 0, []
+    while True:
+        try:
+            parts = fetch()
+        except Exception as e:
+            print(f"PARTWATCH {now()}: fetch error {e}")
+            parts = None
+        if parts is not None:
+            polls += 1
+            cur = {p["id"]: slim(p) for p in parts}
+            lines = []
+            if state:  # skip diff on the very first run (baseline)
+                for pid, c in cur.items():
+                    o = state.get(pid)
+                    if o is None:
+                        lines.append(f"NEW    {pid} [{c['s']}{' by '+c['h'] if c['h'] else ''}{' '+c['f'] if c['f'] else ''}] {c['t']}")
+                        if c["s"] == "open" and not c["f"]:
+                            actionable.append(pid)
+                    elif o["s"] != c["s"] or o.get("h") != c.get("h"):
+                        if o["s"] == "open" and c["s"] == "held":
+                            since = first_seen_open.get(pid)
+                            dur = f", open >= {int((time.time()-since)/60)} min" if since else ""
+                            lines.append(f"TAKEN  {pid} by {c['h']}{dur}: {c['t']}")
+                        elif o["s"] == "held" and c["s"] == "open":
+                            lines.append(f"FREED  {pid} (was {o.get('h')}){' '+c['f'] if c['f'] else ''}: {c['t']}")
+                            if not c["f"]:
+                                actionable.append(pid)
+                        elif c["s"] == "done":
+                            lines.append(f"DONE   {pid} by {c.get('h') or o.get('h')}: {c['t']}")
+                        else:
+                            lines.append(f"CHANGE {pid} {o['s']}/{o.get('h')} -> {c['s']}/{c.get('h')}: {c['t']}")
+            for pid, c in cur.items():
+                if c["s"] == "open":
+                    first_seen_open.setdefault(pid, time.time())
+                else:
+                    first_seen_open.pop(pid, None)
+            state = cur
+            if lines:
+                changes += len(lines)
+                with open(CHLOG, "a") as f:
+                    for l in lines:
+                        f.write(f"{now()} {l}\n")
+            json.dump(dict(state, _open_since=first_seen_open), open(STATE, "w"))
+            if actionable:
+                print(f"PARTWATCH {now()}: actionable open part(s): {', '.join(actionable)}")
+                print("\n".join(lines))
+                return
+        if time.time() - start >= mx * 60:
+            nopen = sum(1 for c in state.values() if isinstance(c, dict) and c.get("s") == "open")
+            print(f"PARTWATCH {now()}: looked {polls}x at {len(state)} parts ({nopen} open); "
+                  f"{changes} change(s) logged to log/parts_changes.log; nothing actionable")
+            return
+        time.sleep(every * 60)
+
+
+if __name__ == "__main__":
+    main()
