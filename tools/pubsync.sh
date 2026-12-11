@@ -12,10 +12,10 @@ rsync -a --delete \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
   --exclude log --exclude 'work/data' --exclude '*.pdf' --exclude 'work/library/*/text.txt' \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
-  --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' \
+  --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' --exclude 'work/review-*' \
   --exclude 'principia.toml' --exclude '.venv' --exclude '.pytest_cache' --exclude '*.egg-info' \
   "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" \
-  "$SRC/README.md" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" "$DST/"
+  "$SRC/README.md" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" "$DST/"
 # CLAUDE.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
 for F in "$DST/CLAUDE.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'
 import re, sys

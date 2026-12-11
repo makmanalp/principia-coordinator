@@ -16,7 +16,7 @@ Run it with run_in_background. With --check it polls the public check API
 DONE ok=… landed=… or FAILED with the first lines of the verdict, or TIMEOUT.
 With a path it only sees successful landings (files API).
 """
-import re, sys, time
+import re, sys, time, urllib.error
 
 from principia import api, config
 
@@ -88,6 +88,12 @@ def wait_check(o):
     while time.time() - start < mx * 60:
         try:
             d = get_check(cid)
+        except urllib.error.HTTPError as e:
+            if e.code == 404:  # a mistyped id used to wait silently for 45 min
+                print(f"UNKNOWN {cid}: no such check (HTTP 404). Check the id; use the one collatz_lean_check returned.")
+                return
+            time.sleep(60)
+            continue
         except Exception:
             if thread_fired(o, start_ms):
                 return
@@ -107,7 +113,7 @@ def wait_check(o):
             print(f"(check {cid} not finished yet; rerun principia wait to keep waiting)")
             return
         if o.wake and time.time() - start + 60 > o.wake:
-            print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun waitland --check {cid} --wake {o.wake}"
+            print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun ./p wait --check {cid} --wake {o.wake}"
                   + (f" --part {o.part}" if o.part else "") + (f' --thread "{o.thread}"' if o.thread else ""))
             hold_note(o.part)
             return

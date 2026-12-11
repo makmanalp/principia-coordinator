@@ -215,7 +215,7 @@ def main(argv=None):
     start = time.time()
     while True:
         events = check(state)
-        json.dump(state, open(STATE, "w"))
+        paths.write_json(STATE, state)
         if events or time.time() - start >= mx * 60:
             print(f"WATCH {now()}: {len(events)} item(s)" if events else f"WATCH {now()}: heartbeat ({mx:.0f} min)")
             if events:

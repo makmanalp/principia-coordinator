@@ -3,17 +3,17 @@ fires, printing both outputs. One background task instead of two.
 
 Batching (default --batch 300): routine events (new/taken/freed parts of others, thread activity)
 are collected for up to BATCH seconds after the first one, re-launching the child watcher that
-fired, so the coordinator wakes about every 10 minutes instead of every minute. Urgent events wake
-at once: @mali mentions, human chat, maintainer posts, our own parts (OUR / PICKUP / cites our),
+fired, so the coordinator wakes about every 5 minutes instead of every minute. Urgent events wake
+at once: @<user> mentions, expiring holds, human chat, maintainer posts, our own parts (OUR / PICKUP / cites our),
 stale shells. --batch 0 restores the old wake-on-anything behavior.
 
 usage: principia watch [--chat-max 30] [--chat-every 1] [--part-every 2] [--batch 300]   (old path: python3 -I tools/watchall.py)
 """
 import subprocess, sys, time
 
-from principia import paths
+from principia import config, paths
 
-URGENT = ("@mali", "human chat", "maintainer post", "OUR part", "PICKUP", "cites our")
+URGENT = ("human chat", "maintainer post", "OUR part", "PICKUP", "cites our", "HOLD EXPIRING")
 
 
 def self_cmd(*args):
@@ -22,7 +22,7 @@ def self_cmd(*args):
 
 
 def is_urgent(text):
-    return any(m in text for m in URGENT)
+    return any(m in text for m in URGENT) or ("@" + config.get().user) in text
 
 
 def main(argv=None):

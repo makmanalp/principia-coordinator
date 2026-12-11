@@ -1,8 +1,8 @@
-"""Workers run this as their FIRST step: registers them in log/active.md (name, model, own agent
+"""Workers run this right after taking and claiming their part (collatz_next_step, mkdir .claims/<id>): registers them in log/active.md (name, model, own agent
 id, part), so the coordinator doesn't have to.
 
 usage: principia begin <Worker> <Opus|Fable|Sonnet> <part-id|"description">
-  (old path: python3 -I tools/begin.py <Worker> <Opus|Fable|Sonnet> <part-id|"description">
+  (old path: python3 -I tools/begin.py <Worker> <Opus|Fable|Sonnet> <part-id|"description">)
 """
 import sys
 
@@ -23,7 +23,7 @@ def main(argv=None):
     s = s.replace("|---|---|---|---|\n", "|---|---|---|---|\n" + row, 1)
     act.write_text(s)
     git("add", str(act))
-    git("commit", "-qm", f"begin: {worker} {part}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    git("commit", "-qm", f"begin: {worker} {part}")
     print("registered:", row.strip())
 
 

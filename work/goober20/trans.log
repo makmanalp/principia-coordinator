@@ -1,0 +1,7 @@
+RShield classes 7559
+CheapSix classes 7936
+books with cheap callers 867 gates 11155 t-classes 1821929 sum density (H1 share, before filters) 0.0007819616381076421
+exclusion classes (Cheap,Splice,Interior) 269 interior 71
+time 42.4 accepted callers 10739 of which in seed Shield 10739
+Transition closure adds (H1 share, new beyond seed Shield, after filters): 1.0764365188233506e-06 ; filtered by Checked/226: 8.097088858405731e-08
+top receipt classes (slope,const): [((2239488, 1770706), '3.86e-07'), ((746496, 443602), '1.29e-07'), ((2239488, 2019538), '8.57e-08'), ((6718464, 2766034), '8.57e-08'), ((6718464, 277714), '7.14e-08'), ((20155392, 5337298), '3.33e-08'), ((20155392, 18442450), '2.86e-08'), ((20155392, 3346642), '2.86e-08'), ((20155392, 8074450), '2.86e-08'), ((6718464, 1107154), '2.86e-08'), ((6718464, 2185426), '2.86e-08'), ((20155392, 12304594), '2.38e-08'), ((20155392, 5503186), '1.91e-08'), ((20155392, 16783570), '1.91e-08'), ((6718464, 3761362), '1.43e-08')]

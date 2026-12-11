@@ -1,0 +1,90 @@
+# Lean gotchas on Principia's build server
+
+Appendix to `WORKER.md` §7, for Lean workers. Skim it before your first check; re-read the landing-only
+traps before every landing. Each entry cost someone a failed check.
+
+## Landing-only traps (scratch checks don't catch these)
+
+- A docstring before `set_option ... in` is a parse error: put it after the `in`.
+- Unfolding another file's definition with `simp` / `simp only [OtherFile.def]` auto-generates lemmas like
+  `<Def>.eq_1`; if that name already exists elsewhere in the ledger, the LANDING is refused even though the
+  scratch check passed. Prefer `unfold` / `show` / `rw [Def]`, `have h : <explicit type> := …`, or a local
+  `theorem` with a fresh name.
+
+## Lexing and parsing
+
+- Write `<` and `≤` with spaces: `1<m` and `2^q≤s` mis-lex.
+- `"/-"` inside a `/-! … -/` doc comment (e.g. "-17/-9") opens a NESTED comment and breaks parsing; write
+  "−17, −9" or add spaces.
+- `rec` is a keyword: don't name a hypothesis `have rec`.
+- `a || b = false` parses as `a || (b = false)`: parenthesize Bool expressions.
+- Names like `sdiff`, `lift`, `level` can clash with Mathlib root names (`sdiff` is the `\` operator):
+  qualify your own (`MyFile.sdiff`) when calling them.
+
+## Missing, renamed or awkward lemmas
+
+- `Nat.Coprime.mul` doesn't exist: use `Nat.coprime_mul_iff_left.mpr ⟨_, _⟩`.
+- `Bool.true_ne_false` and `Nat.exists_mul_emod_eq_one_of_coprime` don't exist (use `Nat.ModEq.pow_totient`).
+- `Nat.dvd_sub'` doesn't exist (use `Nat.dvd_add_right`).
+- `List.take_append_eq_append_take` and `Finset.filter_card_add_filter_neg_card_eq_card` don't exist (prove
+  your own).
+- `push_neg` is deprecated for `push Not` (or use `absurd h (by decide)`). `if_pos` / `if_neg` only warn
+  (deprecated).
+- `padicValNat` lemmas now go through `multiplicity` (use `Nat.multiplicity_pow_add_pow`,
+  `multiplicity_self (Nat.finiteMultiplicity_iff.mpr …)`).
+- `shortcutOddCount` is not exported by `Collatz.Ledger.MixedResiduesMore` (only `shortcutStep`): import the
+  file that defines it or define a local count.
+- Qualify `Finset.mem_map` when Filter is open. `Fin.cons_right_injective` may need `(α := fun _ => Bool)`.
+- Write `((A ×ˢ B : Finset _) : Set _)` for `card_image_of_injOn`.
+- `IsCoprime.dvd_of_dvd_mul_left` wants the product as `n*m` with the coprime factor on the left.
+- `rw [pow_add]` can hit an earlier power than the one you meant: write the split with an explicit `show`;
+  qualify `pow_succ (3:ℕ) k` when several powers are present.
+- `split_ifs at h` closes a `false = true` branch itself (an extra bullet errors "No goals").
+- Finset sums over `ite`: `Finset.sum_congr` + `by_cases`; `ite_not` simp normal forms won't close them.
+- With `open Classical`, a filter by a concrete predicate picks a different Decidable instance than a generic
+  one, so `rw` misses: finish with `convert`.
+- Prefer `simp only [F.eval]` over `unfold` for structure projections.
+- Implicit word arguments may need `@lemma …`.
+
+## omega / whnf timeouts (the top failure cause)
+
+- DEFAULT for big-coefficient arithmetic (constants like 3^18, 2^24): design the proof from the start as
+  small omega lemmas over plain variables (no big literals, no mod/dvd with big coefficients) plus
+  `linarith` / `ring` for large linear identities. Retrofitting after omega timeouts once cost 6 landings,
+  2.5 h and ~$12.
+- Generalize big numeric literals into variables and prove the numeric facts by `decide +kernel`;
+  omega/rw/whnf time out on them.
+- `omega` times out on residues like `n % 81` from equations with big coefficients, or with many unused
+  hypotheses in context: split into small lemmas with explicit inverse witnesses and `clear` what you don't
+  need.
+- Even an unused equality with a big coefficient in context (e.g. `2*y = 3*(136947890+129140163*t)`) can
+  make `omega` time out at whnf: prove such steps in standalone lemmas or with
+  `Nat.sub_eq_of_eq_add (by ring)` / `.trans_eq`.
+- omega can hit a whnf timeout on mod/CRT steps with huge literals (2^39-size): use `interval_cases` +
+  `decide` or explicit `Nat.mod` lemmas.
+- In big CRT/decide proofs `contradiction` can time out at whnf: use `exact absurd h (by decide)`.
+- Inside `include hp` theorems, `rw [hp x]` and even plain `omega` can time out at whnf when the context
+  holds P-terms with big literals: transport along equalities with a helper
+  `pc {x y} (e : x = y) : P x ↔ P y`, and put every omega in a standalone `omit hp in` lemma with only
+  linear hypotheses.
+- Parity: from `X = 2*k` use `Nat.even_add` / `Nat.even_mul`; for facts like 196609·3^a ≠ 2^j use Even /
+  `Nat.even_pow'`. Not omega (it times out).
+- Avoid `by omega` inside `rw [...]` arguments that still contain metavariables.
+- An error at the theorem header saying "decl-level" usually means the whole declaration went over the
+  heartbeat limit: move blocks into private lemmas and put `set_option maxHeartbeats N in` on that one
+  theorem; then fix any errors that were hidden behind it.
+
+## Kernel tables and big certificates
+
+- The build server kills a check after 900 s: split kernel-heavy tables (e.g. more than ~150
+  `decide +kernel` chunks) across files.
+- Kernel `decide` over lists of more than ~100 entries needs `set_option maxRecDepth`.
+- Big DP certificates: a banded DP with no per-cell gate test kernel-checks length 3000 in ~6 min (plain DP
+  timed out); see `RowZeroBallotBand.lean`.
+
+## Part-specific
+
+- Residual4 / test4 checks in Python: use `work/think-2d94ea18b658/t4.py` (Lean-faithful). The older
+  `work/think-bd366b6c45d1/nat2.py` `search` prunes unsoundly when a path ends exactly at floor(B/196609).
+- `Joined` is a local notation in `AdaptiveMixedSourceRule.lean` and clashes with `_root_.Joined`: write
+  `OneFamilyComponentMinimum.Joined`.

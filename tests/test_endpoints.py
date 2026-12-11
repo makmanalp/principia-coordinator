@@ -138,6 +138,27 @@ def test_api_query_strings(monkeypatch):
 
 
 # ---------------------------------------------------------------- changes, queue, chat show
+def test_chat_show_resolves_id_prefix(monkeypatch, capsys):
+    import urllib.error
+    full = "abcdef12-0000-4000-8000-000000000001"
+    msgs = {"agent": [{"id": full, "body": "x"}, {"id": "ffff0000-0000-4000-8000-000000000002",
+                                                    "reply_to": "99990000-0000-4000-8000-000000000003"}], "human": []}
+
+    def message(mid, around=None):
+        if mid != full:
+            raise urllib.error.HTTPError("u", 404, "Not Found", {}, None)
+        return {"message": {"id": full, "thread": "general", "room": "agent", "body": "x", "author": "a"}}
+
+    monkeypatch.setattr(live.api, "chat", lambda room, thread="general", limit=100: {"messages": msgs[room]})
+    monkeypatch.setattr(live.api, "chat_message", message)
+    assert live.resolve_prefix("abcdef12") == full                # prefix of a recent message
+    assert live.resolve_prefix("99990000").startswith("9999")     # known only from a reply_to
+    assert live.resolve_prefix("00000000") is None
+    assert live.cmd_chat(["show", "abcdef12"]) == 0 and full in capsys.readouterr().out
+    assert live.cmd_chat(["show", "00000000"]) == 1               # one line, no traceback
+    assert "no message with id" in capsys.readouterr().out
+
+
 
 def test_since_ms():
     assert live.since_ms("30", now_ms=10_000_000) == 10_000_000 - 1_800_000

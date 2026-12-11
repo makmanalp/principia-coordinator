@@ -1,0 +1,89 @@
+RShield classes 7559
+CheapSix classes 7936
+books with cheap callers 867 gates 11155 t-classes 1821929 sum density (H1 share, before filters) 0.0007819616381076421
+exclusion classes (Cheap,Splice,Interior) 269 interior 71
+samples 400000 time 179.9
+EdgeImg(CheapSix) union, H1 share            : 0.0007548119300325449
+  ∩ RShield  (= Shield seed minus Direct-only): 0.0007548119300325449
+  minus h≡226 mod 512, Cheap, Splice, Interior: 0.0005877790594204667 ± 5.34e-07 (1 s.e.)
+  removed by filters: {'checked': 0.00016700354705064915, 'six226': 2.932356142903658e-08}
+h mod 64 32 classes; top: [(4, 0.3651), (34, 0.2178), (36, 0.0823), (50, 0.0501), (26, 0.0475), (14, 0.0259), (38, 0.0242), (20, 0.0229), (10, 0.0184), (54, 0.0145), (42, 0.0141), (52, 0.0138), (12, 0.0137), (46, 0.0125), (0, 0.0108), (16, 0.0086)]
+q mod 27 27 classes; top: [(14, 0.1646), (23, 0.156), (5, 0.1395), (3, 0.0423), (12, 0.0392), (15, 0.0391), (21, 0.0367), (24, 0.034), (6, 0.0339), (22, 0.0338), (11, 0.0331), (13, 0.0257), (4, 0.0208), (19, 0.0202), (2, 0.0183), (16, 0.017)]
+gate slope 179 classes; top: [(6718464, 0.4346), (663552, 0.1671), (11943936, 0.0463), (4718592, 0.0296), (1990656, 0.0291), (2359296, 0.026), (5308416, 0.0234), (26873856, 0.0234), (10616832, 0.0177), (18874368, 0.0142), (9437184, 0.0116), (3538944, 0.0107), (1179648, 0.0106), (15925248, 0.008), (37748736, 0.0077), (7077888, 0.0076)]
+2-adic v2(3h+2) 9 classes; top: [(1, 0.5394), (3, 0.2787), (2, 0.0977), (4, 0.0516), (5, 0.0184), (9, 0.0059), (7, 0.005), (6, 0.0033), (11, 0.0)]
+direct 2 classes; top: [(False, 0.9999), (True, 0.0001)]
+gate class (slope,const mod slope) 2268 classes; top: [((663552, 157330), 0.0656), ((663552, 599698), 0.0624), ((1990656, 1779346), 0.0221), ((663552, 304786), 0.0214), ((2359296, 225298), 0.0188), ((663552, 525970), 0.0177), ((6718464, 4010194), 0.012), ((1179648, 107794), 0.0106), ((4718592, 4031506), 0.0103), ((4718592, 1742482), 0.0091), ((5308416, 1194706), 0.009), ((5971968, 5318290), 0.0073), ((2359296, 832402), 0.0072), ((1990656, 1410706), 0.007), ((6718464, 6083794), 0.0067), ((6718464, 2848978), 0.0067)]
+h mod 512 250 classes; top: [(388, 0.3164), (34, 0.1444), (290, 0.0599), (178, 0.0468), (420, 0.02), (270, 0.0189), (36, 0.0188), (102, 0.0176), (154, 0.0164), (292, 0.0158), (4, 0.0151), (148, 0.014), (228, 0.0126), (132, 0.0121), (374, 0.0109), (174, 0.0104)]
+q mod 243 240 classes; top: [(158, 0.0252), (113, 0.0205), (32, 0.0204), (95, 0.0204), (104, 0.0203), (86, 0.0202), (176, 0.0202), (23, 0.0201), (59, 0.0198), (77, 0.0198), (14, 0.0195), (41, 0.0188), (122, 0.0187), (50, 0.0187), (203, 0.0183), (68, 0.0183)]
+book 750 classes; top: [('b81_19', 0.0657), ('b81_73', 0.0625), ('b243_217', 0.0224), ('b81_37', 0.0215), ('b243_23', 0.0191), ('b81_64', 0.0177), ('book48', 0.012), ('b243_22', 0.0107), ('b2187_492', 0.0105), ('b81_69', 0.0104), ('book57', 0.0102), ('book10', 0.0102), ('book4', 0.0097), ('b729_269', 0.0097), ('book28', 0.0095), ('book1', 0.0091)]
+Direct rays: sum density 1.3027915369125377e-05 ; new beyond EdgeImg, after filters: 8.599075539391205e-06 ; filtered: 4.183263625026158e-06
+  interior caller (3000466, 1327104) P(Shield0)= 0.037333333333333336 image density 0.0007716049382716049 partial gates 0
+  interior caller (3442834, 1327104) P(Shield0)= 0.028 image density 0.0007716049382716049 partial gates 0
+  interior caller (4032658, 3981312) P(Shield0)= 0.056666666666666664 image density 0.000257201646090535 partial gates 0
+  interior caller (11110546, 3981312) P(Shield0)= 0.052 image density 0.000257201646090535 partial gates 0
+  interior caller (11552914, 3981312) P(Shield0)= 0.042 image density 0.000257201646090535 partial gates 0
+  interior caller (11258002, 3981312) P(Shield0)= 0.037333333333333336 image density 0.000257201646090535 partial gates 0
+  interior caller (11700370, 3981312) P(Shield0)= 0.0006666666666666666 image density 0.000257201646090535 partial gates 0
+  interior caller (9193618, 3981312) P(Shield0)= 0.042 image density 0.000257201646090535 partial gates 0
+  interior caller (10520722, 3981312) P(Shield0)= 0.05466666666666667 image density 0.000257201646090535 partial gates 0
+  interior caller (29247634, 11943936) P(Shield0)= 0.04466666666666667 image density 0 partial gates 0
+  interior caller (14649490, 11943936) P(Shield0)= 0.04666666666666667 image density 8.573388203017832e-05 partial gates 0
+  interior caller (18630802, 11943936) P(Shield0)= 0.048 image density 8.573388203017832e-05 partial gates 0
+  interior caller (24381586, 11943936) P(Shield0)= 0.0013333333333333333 image density 8.573388203017832e-05 partial gates 0
+  interior caller (28362898, 11943936) P(Shield0)= 0.042 image density 0 partial gates 0
+  interior caller (28805266, 11943936) P(Shield0)= 0.04533333333333334 image density 8.573388203017832e-05 partial gates 0
+  interior caller (14207122, 11943936) P(Shield0)= 0.052 image density 8.573388203017832e-05 partial gates 0
+  interior caller (30132370, 11943936) P(Shield0)= 0.04066666666666666 image density 8.573388203017832e-05 partial gates 0
+  interior caller (34113682, 11943936) P(Shield0)= 0.046 image density 8.573388203017832e-05 partial gates 0
+  interior caller (32049298, 11943936) P(Shield0)= 0.044 image density 0 partial gates 0
+  interior caller (32491666, 11943936) P(Shield0)= 0.042 image density 0 partial gates 0
+  interior caller (25856146, 11943936) P(Shield0)= 0.0006666666666666666 image density 8.573388203017832e-05 partial gates 0
+  interior caller (24971410, 11943936) P(Shield0)= 0.042666666666666665 image density 0 partial gates 0
+  interior caller (28952722, 11943936) P(Shield0)= 0.043333333333333335 image density 8.573388203017832e-05 partial gates 0
+  interior caller (18335890, 11943936) P(Shield0)= 0.0026666666666666666 image density 0 partial gates 0
+  interior caller (27773074, 11943936) P(Shield0)= 0.016666666666666666 image density 8.573388203017832e-05 partial gates 0
+  interior caller (23791762, 11943936) P(Shield0)= 0.059333333333333335 image density 8.573388203017832e-05 partial gates 0
+  interior caller (84986002, 35831808) P(Shield0)= 0.04733333333333333 image density 0 partial gates 0
+  interior caller (92948626, 35831808) P(Shield0)= 0.048 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (104892562, 35831808) P(Shield0)= 0.04533333333333334 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (73484434, 35831808) P(Shield0)= 0.04733333333333333 image density 0 partial gates 0
+  interior caller (97372306, 35831808) P(Shield0)= 0.05266666666666667 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (41633938, 35831808) P(Shield0)= 0.046 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (101353618, 35831808) P(Shield0)= 0.043333333333333335 image density 0 partial gates 0
+  interior caller (45615250, 35831808) P(Shield0)= 0.04066666666666666 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (84543634, 35831808) P(Shield0)= 0.04733333333333333 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (96487570, 35831808) P(Shield0)= 0.04933333333333333 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (104450194, 35831808) P(Shield0)= 0.044 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (83806354, 35831808) P(Shield0)= 0.04466666666666667 image density 0 partial gates 0
+  interior caller (89114770, 35831808) P(Shield0)= 0.032 image density 0 partial gates 0
+  interior caller (81152146, 35831808) P(Shield0)= 0.048666666666666664 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (74516626, 35831808) P(Shield0)= 0.050666666666666665 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (86460562, 35831808) P(Shield0)= 0.04066666666666666 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (42666130, 35831808) P(Shield0)= 0.042 image density 0 partial gates 0
+  interior caller (90441874, 35831808) P(Shield0)= 0.04533333333333334 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (102385810, 35831808) P(Shield0)= 0.051333333333333335 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (82479250, 35831808) P(Shield0)= 0.048666666666666664 image density 0 partial gates 0
+  interior caller (94423186, 35831808) P(Shield0)= 0.04133333333333333 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (77613202, 35831808) P(Shield0)= 0.03666666666666667 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (101501074, 35831808) P(Shield0)= 0.035333333333333335 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (57706642, 35831808) P(Shield0)= 0.042 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (80709778, 35831808) P(Shield0)= 0.046 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (104597650, 35831808) P(Shield0)= 0.03933333333333333 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (38242450, 35831808) P(Shield0)= 0.038 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (86018194, 35831808) P(Shield0)= 0.048 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (93980818, 35831808) P(Shield0)= 0.05333333333333334 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (79530130, 35831808) P(Shield0)= 0.05533333333333333 image density 2.8577960676726108e-05 partial gates 0
+  interior caller (23916754, 11943936) P(Shield0)= 0.01 image density 0 partial gates 0
+  interior caller (26570962, 11943936) P(Shield0)= 0.008666666666666666 image density 0 partial gates 0
+  interior caller (18608338, 11943936) P(Shield0)= 0.006666666666666667 image density 0 partial gates 0
+  interior caller (12636370, 11943936) P(Shield0)= 0.0026666666666666666 image density 0 partial gates 0
+  interior caller (20598994, 11943936) P(Shield0)= 0.0033333333333333335 image density 0 partial gates 0
+  interior caller (33870034, 11943936) P(Shield0)= 0.0013333333333333333 image density 0 partial gates 0
+  interior caller (17613010, 11943936) P(Shield0)= 0.035333333333333335 image density 0 partial gates 0
+  interior caller (21594322, 11943936) P(Shield0)= 0.024666666666666667 image density 0 partial gates 0
+  interior caller (26902738, 11943936) P(Shield0)= 0.025333333333333333 image density 0 partial gates 0
+  interior caller (32874706, 11943936) P(Shield0)= 0.014666666666666666 image density 0 partial gates 0
+  interior caller (15622354, 11943936) P(Shield0)= 0.017333333333333333 image density 0 partial gates 0
+  interior caller (31547602, 11943936) P(Shield0)= 0.012 image density 0 partial gates 0
+  interior caller (23584978, 11943936) P(Shield0)= 0.01 image density 0 partial gates 0
+Transition images: total image density if every interior caller were shielded 0.005029721079103788 ; weighted by P(caller in seed Shield) (upper bound for depth-1 additions): 0.0001879667733577199

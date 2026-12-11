@@ -1,0 +1,15 @@
+RShield classes 7559
+CheapSix classes 7936
+books with cheap callers 867 gates 11155 t-classes 1821929 sum density (H1 share, before filters) 0.0007819616381076421
+exclusion classes (Cheap,Splice,Interior) 269 interior 71
+number of source lists per point: {1: 0.9889, 2: 0.011, 3: 0.0001}
+source families: [(['replace'], 0.9168), (['tickets'], 0.0742), (['replace', 'tickets'], 0.0034), (['SIXIMG'], 0.0032), (['EDGE'], 0.0018), (['SIXIMG', 'replace'], 0.0006), (['EDGE', 'tickets'], 0.0)]
+distinct source lists 588
+ top 10 lists carry fair share 0.6668
+ top 25 lists carry fair share 0.778
+ top 50 lists carry fair share 0.8504
+ top 100 lists carry fair share 0.9107
+ top 200 lists carry fair share 0.9613
+ top 400 lists carry fair share 0.9932
+top lists (fair share): [('replace729_92', 0.3766), ('replace729_335', 0.0885), ('replace243_119', 0.0367), ('replace729_547', 0.0357), ('tickets81_24', 0.0289), ('replace2187_2059', 0.0249), ('replace243_129', 0.024), ('replace729_65', 0.0199), ('replace729_227', 0.0164), ('replace729_515', 0.0151), ('replace729_713', 0.0143), ('tickets243_229', 0.0138), ('replace243_236', 0.0134), ('tickets81_37', 0.0078), ('replace243_126', 0.0072), ('tickets243_161', 0.0069), ('replace243_168', 0.0069), ('replace729_146', 0.0068), ('replace729_112', 0.0067), ('replace2187_1876', 0.0055), ('replace729_70', 0.0049), ('replace2187_76', 0.0043), ('replace243_158', 0.0043), ('replace243_127', 0.0042), ('replace243_71', 0.0042)]
+top exclusive: [('replace729_92', 0.3762), ('replace729_335', 0.0884), ('replace243_119', 0.0366), ('replace729_547', 0.0337), ('tickets81_24', 0.028), ('replace2187_2059', 0.0248), ('replace243_129', 0.0219), ('replace729_65', 0.0199), ('replace729_227', 0.0164), ('replace729_515', 0.0151), ('replace729_713', 0.0143), ('tickets243_229', 0.0138), ('replace243_236', 0.0134), ('tickets81_37', 0.0075), ('replace243_126', 0.0072)]

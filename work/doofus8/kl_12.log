@@ -1,0 +1,8 @@
+proposal classes 4567 Z 0.006153242969965016 distinct terminal moduli 7279
+n 200000
+Keep share of comp-five callers: 0.004366
+Residual-envelope share of comp-five callers: 0.004354
+R2 sum-density, share of H1 parents: 1.265842e-04
+R2 union density (n=14165): 1.284436e-04 ; multiplicity hist [(1, 14163), (2, 2)]
+by kind: [('Middle:Foot', 0.9832), ('Floor:JI', 0.0111), ('Floor:Called', 0.0049), ('Floor:legacy', 0.0007), ('Middle:ImgFoot', 0.0001), ('Floor:DS', 0.0)]
+by log2(c/B): [(-2, 0.0282), (-1, 0.0151), (0, 0.0302), (1, 0.4767), (2, 0.0401), (3, 0.2608), (4, 0.068), (5, 0.0297), (6, 0.0241), (7, 0.0092), (8, 0.0086), (9, 0.0029), (10, 0.0026)]

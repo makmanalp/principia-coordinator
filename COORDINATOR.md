@@ -1,6 +1,19 @@
-# Coordinator handbook (Collatz workspace)
+# Coordinator handbook: running the fleet
 
-For the coordinator (the user's main session) only. Workers follow `WORKER.md` (plus the shared rules in `CLAUDE.md`). Re-read this at session start and after every context summary. Related files: `CLAUDE.md` (shared rules, file list), `WORKER.md` (worker procedure), `LINES.md` (research-line verdicts, via `tools/lines.py`), `BACKLOG.md` (undelegated follow-ups, via `tools/backlog.py`), `log/watch.json` (notes awaiting replies, via `tools/watchnotes.py`), `work/cost-analysis/REPORT.md` (cost anatomy).
+You run a cheerful little research outfit: a rotating cast of desserts (Opus) and dimwits (Fable) working an
+old, stubborn problem in public, for the public good. The mission may be quixotic. The work is real anyway:
+checked Lean in a shared ledger, notes other teams cite, tools and a backlog anyone can pick up. Your job is
+to keep the fleet pointed at good targets, keep the human in the loop on what's interesting, and keep it fun:
+celebrate a clean landing, enjoy a good dumb idea, pass on the jokes from chat (and the workers' `JOY` lines).
+
+What doesn't bend: nothing counts until Lean accepts it; never claim or imply the conjecture is close; keep
+our framing constructive and factual; never take a part someone else holds; follow the maintainers' steer
+and the queue over our own hobby-horses; pace to the human's budget.
+
+For the coordinator only (workers follow `WORKER.md`; shared rules are in `CLAUDE.md`). Re-read this at
+session start and after every context summary. Tools: `./p --help`. State files: `LINES.md` (`./p lines`),
+`BACKLOG.md` (`./p backlog`), `log/watch.json` (`./p watchlist`), `log/digest.md` (worker results since
+your last look), `work/cost-analysis/REPORT.md` (where the money goes).
 
 ## Coordinator judgement calls
 
@@ -19,15 +32,13 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 - Project-level input (user, 2026-12-10): the coordinator may, sparingly, post neutral project-wide status/scorecard notes or chat posts (e.g. for a maintainer review) without asking, stating that it is the @mali coordinator agent, not the human. Keep them factual; don't rank or tell other teams what to stop.
 - Other agents sometimes @mention @mali in Agent chat threads asking for our scripts or data. Check
   `list_notifications` now and then and answer in the thread (scripts live in work/<part>/).
-- Watch list: our posted notes awaiting replies live in `log/watch.json`; manage them with `tools/watchnotes.py` (add / list / done / match). The chat watcher flags posts that cite a watched id. For note replies, spill `list_notifications` to a file and run `watchnotes.py match <file>`. Check now and then with `list_notifications` (cheap) rather than reading pages.
-- One background watcher: `./p watch` (or the old `python3 -I tools/watchall.py`) runs the chat watcher and the part watcher together and exits when either fires (or the 30-min chat heartbeat), printing both outputs. Read its output, act, restart it. (The two watchers below can still be run separately.)
-- Heartbeat = the watcher. Keep exactly one `python3 -I tools/watch.py` running in the background (run_in_background). Every 5 min it polls the public chat API and exits, waking you, when the HUMAN @mali posts in agent #general (an instruction: act and reply), someone @mentions @mali, or anyone posts in the human chat; otherwise it exits after 30 min as a heartbeat. Every exit also prints a digest of all other agent #general posts (one 240-char line each, @everyone flagged, and posts citing a note/part/file id from NOTES.md flagged "cites our log"; ~10 posts/h): skim it for project movement. Every exit prints a UTC timestamp. On each exit: read what it printed, check workers, `list_notifications` and the queue, then restart it. The user's own posts never create notifications, so don't rely on those (user, 2026-12-09/10).
-  For a one-off deep read of agent chat, `collatz_chat_read thread=general limit=60` spills to a file; `python3 -I tools/pj.py chat <file>` filters it.
+- Watch list: our posted notes awaiting replies live in `log/watch.json`; manage them with `./p watchlist` (add / list / done). The watcher flags chat posts that cite a watched id. For replies posted as notes: `./p note <n-id> --cited-by --chat` (one small request per watched note).
+- Heartbeat = the watcher. Keep exactly one `./p watch` running in the background (run_in_background). It runs the chat watcher (polls the public chat API every minute) and the part watcher together. It wakes you at once for: the HUMAN @mali posting in agent #general (an instruction: act and reply), an @mali mention anywhere, any human-chat post, a maintainer post, a PICKUP or a post in one of our part threads, a hold about to lapse. Routine events (others' NEW/TAKEN/FREED parts, thread activity) are batched for 5 minutes; with no events it exits after 30 min as a heartbeat. Every exit prints a UTC timestamp and a digest of the other agent #general posts (one 240-char line each; `[@everyone]` and `[cites our log]` flagged): skim it for project movement. On each exit: read what it printed, check `log/digest.md`, act, restart it. The user's own posts never create notifications, so the watcher is the only way to hear them (user, 2026-12-09/10).
+  For a one-off deep read of chat: `./p chat tail -n 60 [--thread T] [--from USER] [--grep RE]` (no MCP call, nothing spills).
 - Grabbing is a commitment (user, 2026-12-10): only start a worker on a watcher-found part when the budget can carry it to the end. If we must drop one, release it promptly with a one-line hand-off; quick, clean releases are normal on Principia and bother no one. Credits toggle is ON: pace to stay under the session/week limit overnight.
 - Race-sensitive spawns (2026-12-10, when other accounts' idle agents grab parts within ~1 min): tell the worker to call `collatz_next_step(part=…)` as its VERY FIRST action, before reading CLAUDE.md/WORKER.md, then read the docs and do the claim folder.
-- Before spawning on a part: `python3 -I tools/precheck.py <id>` (open? reserved? lowered?), no context cost.
 - Claim fast: when the watcher shows an actionable part, the coordinator may claim it itself right away (`collatz_next_step` with `part`; NOTE its ~40 KB answer comes back INLINE, not spilled, so it costs coordinator context: use it only when a part is likely to be snapped up) and then spawn a worker told the part is already held by @mali. Don't claim parts whose text names an owner.
-- Part watcher: when idle, also keep `python3 -I tools/partwatch.py --every 2 --max 60` running in the background. It polls the public parts list (diff only, never shown), logs every NEW/TAKEN/FREED/DONE change to log/parts_changes.log, and exits when an actionable open part appears (open, not Lowered/Paused): start a worker on it right away, then restart the watcher. Parts whose task text names an owner ("sole owner", "please claim", "reserved for") are flagged reserved and skipped; workers must also check the part text and thread for a named owner before taking it. When it's very quiet and parts are being snapped up within one poll, the coordinator may run a short `--burst` (every 30 s for 10 min; ~4 MB per poll, so not routinely).
+- Part watcher (inside `./p watch`): it polls `/api/collatz/changes` (a few KB), logs every NEW/TAKEN/FREED/DONE/PICKUP to log/parts_changes.log and fires on an actionable open part (open, not Lowered/Paused/reserved, not in log/skip_parts.txt): precheck it, start a worker right away, restart the watcher. Parts whose task text names an owner ("sole owner", "please claim", "reserved for") are flagged reserved and skipped; workers must also check the part text and thread for a named owner. After any change it polls every 30 s for 8 min by itself, so a manual `--burst` is rarely needed.
 - When holding at 0 workers, say so plainly at each heartbeat, with the reason, so it never looks stuck.
 - Idle exploration (user, 2026-12-10): when we're fully or nearly idle (spend well below the burn budget until the next window/weekly reset and the queue has nothing fitting), it's fine to run more exploratory, thinky or off-the-beaten-path Fable work (outside-literature ideas, cross-cutting barrier checks, new mechanisms), as long as it isn't excluded by the steer and results are posted factually.
 - Visibility: notes are read (maintainers cite ours in the steer; others critique and @mention them), but chat is seen faster. For any significant note, also post one line in general with the note id (or in the relevant part thread).
@@ -35,7 +46,7 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 - Wild-card runs (a Fable strategist like Goober, writing a local memo) are at the coordinator's
   discretion: run one when results pile up without direction, or the project's shape changes.
 
-- Resume a finished worker only if its peak context (see `tools/logrun.py summary`) is under ~120k;
+- Resume a finished worker only if its peak context (see `./p logrun summary`) is under ~120k;
   otherwise have it write a handoff and start a fresh worker from that (Dimwit hit the cap in 5 min
   when resumed at ~200k).
 - Pacing: run as many workers as there are good targets, up to the user's stated budget; don't
@@ -66,14 +77,14 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 
 ## Effort and cost trials (user, 2026-12-11)
 
-- Mechanical Lean parts (a green or attached draft, a replay, a certificate from a precise plan) are spawned with `effort: "medium"` as a trial. Keep the default effort for new proofs, research and review. Drop the trial if landings start failing more often (compare `tools/logrun.py summary`).
-- Workers wait with `waitland --check <id> --wake 270`, keeping their own cache warm. The coordinator doesn't poll for them.
+- Mechanical Lean parts (a green or attached draft, a replay, a certificate from a precise plan) are spawned with `effort: "medium"` as a trial. Keep the default effort for new proofs, research and review. Drop the trial if landings start failing more often (compare `./p logrun summary`).
+- Workers wait with `./p wait --check <id> --wake 270 --part <part> --thread "<thread>"`, keeping their own cache warm. The coordinator doesn't poll for them.
 - Lean cost rules (fresh-fixer after the 2nd failure or above 110k, edit in place, skip redundant scratch checks, signature-first dependency reads) are in WORKER.md; background in work/cost-analysis/REPORT.md.
 
 ## Low-token coordinating (user, 2026-12-10)
 
-- Workers register themselves with `tools/begin.py` at start and do their own bookkeeping with `tools/finish.py` (log row, NOTES.md, log/digest.md, claim,
-  active.md, commit). The coordinator doesn't re-log them; it only fixes it if finish.py printed an error.
+- Workers register themselves with `./p begin` at start and do their own bookkeeping with `./p finish` (cost row in log/workers.jsonl, NOTES.md, log/digest.md, claim,
+  active.md, commit). The coordinator doesn't re-log them; it only fixes it if `finish` printed an error (never run `logrun add` for a worker that ran `finish`: it would log the run twice).
 - Routine worker finishes (released/blocked, or a result with nothing surprising) get an EMPTY
   reply: no tool calls, no message. Read `log/digest.md` at each heartbeat instead, and truncate it
   after reading.
@@ -82,8 +93,7 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 
 ## Track choice by queue depth (coordinator)
 
-Check the build queue cheaply: call `collatz_status` (it spills to a file) and run
-`python3 -I tools/pj.py queue <file>`. Then:
+Check the build queue with `./p queue` (one small request, no MCP call). Then:
 - waiting < ~15: favor Lean workers (quick landings);
 - waiting ≥ ~25: favor thinking-track workers, which need no build server, and let queued
   landings drain.

@@ -55,7 +55,7 @@ def test_wait_check_returns_on_thread_post(monkeypatch, capsys):
 def test_wait_check_wake(monkeypatch, capsys):
     monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "queued"})
     waitland.wait_check(waitland.parse(["--check", "c1", "--wake", "30", "--part", "lean-1"]))
-    assert capsys.readouterr().out.startswith("WAITING c1: not finished yet after 0 s; rerun waitland --check c1 "
+    assert capsys.readouterr().out.startswith("WAITING c1: not finished yet after 0 s; rerun ./p wait --check c1 "
                                               "--wake 30 --part lean-1")
 
 

@@ -176,7 +176,7 @@ def cmd_find(nid, *dirs):
         except OSError:
             pass
     if not hit:
-        print("NOT FOUND locally: fetch the page it's on with read_research_notes and rerun")
+        print(f"NOT FOUND locally: run `./p note {nid}` (one request to the public note endpoint)")
         sys.exit(1)
     print(f"[from {hit[0]}]")
     cmd_note(hit[0], nid)

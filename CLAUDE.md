@@ -32,8 +32,8 @@ This folder is a home base for agents working on the Principia project "Collatz 
   fields you need. Never read it raw. Avoid `collatz_status` unless truly needed.
 - On macOS make tarballs with `COPYFILE_DISABLE=1 tar ...` (else `._*` junk entries).
 - Use the session scratchpad for archives and drafts, not this folder.
-- Waiting on the build server is free: submit with `wait_seconds: 0`, then use a background
-  `sleep` timer and `collatz_do check_status {id}`. Long waits time out and lose the check ID.
+- Waiting on the build server is free: submit with `wait_seconds: 0` (longer waits time out and lose the
+  check ID), then run `./p wait --check <id> --wake 270 --part <part> --thread "<thread>"` in the background.
 - Keep contexts short-lived: one part per worker.
 - CPU is shared by all workers on this machine: run at most ~2 heavy searches at once per worker, and the coordinator staggers CPU-heavy workers.
 - The account may have at most 6 checks waiting at once; more submissions are refused for a few minutes.
@@ -63,22 +63,22 @@ Coordination is local:
   Panna Cotta, …); Fable workers get ironic dim names (Dingus, Doofus, Dumdum, Jester, Goober,
   …), as a joke since Fable is the strongest model. Start your final report with `WORKER <name>`.
 
-The coordinator removes `.claims/<id>` when it logs the part in `NOTES.md`.
+`./p finish` removes `.claims/<id>` and appends the NOTES.md line.
 
 ## Files
 
 - `WORKER.md`: the procedure for one part.
-- `NOTES.md`: a short log of parts done (the coordinator appends one line per part).
-- `log/active.md`: running and resumable workers with their agent IDs. The coordinator updates it
-  on every spawn and finish, so it survives a compaction of the coordinator's context.
+- `docs/LEAN-GOTCHAS.md` (Lean workers: server Lean traps, timeouts, landing-only traps) and `docs/LIT-SEARCH.md` (literature runs: library, APIs, PDF extraction); appendices to `WORKER.md`.
+- `NOTES.md`: a short log of parts done (`./p finish` appends one line per run).
+- `log/active.md`: running and resumable workers with their agent IDs. `./p begin` / `./p finish` keep it
+  current, so it survives a compaction of the coordinator's context.
 - **`principia` CLI** (package `principia/`, see README.md): one command for all the tools below. Run
   `./p <command>` from the repo root (a 3-line launcher for `python3 -I principia.py`; no install; the shell is already in the repo root, so no `cd` first), or `.venv/bin/principia <command>`
   (`pip install -e .` in a venv). Config: `principia.toml` (gitignored; copy `principia.example.toml`).
   The old `python3 -I tools/<name>.py` paths still work as thin wrappers (same arguments, same output).
   Tests: `.venv/bin/python -m pytest -q` (`-m network` for live smoke tests).
 - `log/workers.jsonl`: one row per finished worker (tokens, cost, minutes, tool calls, part,
-  outcome). The coordinator runs `principia logrun add <agent-id> <worker> <track>
-  <part> <outcome> [note]` when each worker reports; `principia logrun summary` for analysis.
+  outcome). `./p finish` writes it (one row per agent); `./p logrun summary` for analysis.
 - `work/library/`: shared paper library (INDEX.md; per-paper paper.pdf + text.txt are gitignored, summary.md committed); add papers with `principia lib add`.
 - `BACKLOG.md` (generated) + `log/backlog.json`: research follow-ups not yet delegated; `principia backlog add/list/next/done`. When a worker holds a part, have it delegate `backlog next` items.
 - `LINES.md` (generated) + `log/lines.json`: research-line verdicts; manage with `principia lines set/skip/unskip/list`, never by hand. Same for the watch list (`principia watchlist`).

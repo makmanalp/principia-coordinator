@@ -28,6 +28,16 @@ DIGEST_MD = LOG / "digest.md"
 
 
 
+def write_json(path, obj):
+    """Write JSON atomically (tmp + rename): a watcher killed mid-write (watchall terminates the other child on
+    every wake) must not leave a truncated state file, which reads back as "first run" and skips messages."""
+    import json, os
+    tmp = str(path) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(obj, f)
+    os.replace(tmp, str(path))
+
+
 def sessions():
     """Claude Code transcripts of this project (begin/finish/logrun, pj find); from principia.toml."""
     from principia import config

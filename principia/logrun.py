@@ -3,7 +3,7 @@
 usage (principia logrun …; old path python3 -I tools/logrun.py …):
   python3 -I tools/logrun.py add <agent-id> <worker> <track> <part> <outcome> [note]
       outcome: landed | done | released | blocked
-  python3 -I tools/logrun.py summary
+  python3 -I tools/logrun.py summary [--last N | --all]   totals + the newest N rows (default 15)
 
 Tokens and cost come from ccusage (run against the worker's transcript alone), so caching and
 streamed duplicate entries are handled the way ccusage handles them. Cost is API-equivalent USD.
@@ -70,25 +70,39 @@ def add(agent_id, worker, track, part, outcome, note=""):
                cache_write=totals["cacheCreationTokens"], cache_read=totals["cacheReadTokens"],
                cost_usd=round(totals["totalCost"], 2), agent_id=agent_id)
     LOG.parent.mkdir(exist_ok=True)
-    with open(LOG, "a") as fh:
-        fh.write(json.dumps(row) + "\n")
+    # one row per agent: a second `add` (the coordinator re-logging, or a resumed worker finishing again)
+    # replaces the earlier row instead of double-counting its cost
+    old = [l for l in (LOG.read_text().splitlines() if LOG.exists() else []) if l.strip()]
+    keep = [l for l in old if json.loads(l).get("agent_id") != agent_id]
+    tmp = LOG.with_suffix(".jsonl.tmp")
+    tmp.write_text("".join(l + "\n" for l in keep) + json.dumps(row) + "\n")
+    os.replace(tmp, LOG)
     print(f"{worker}: {outcome} {part} · {mins} min · {tools} tools · peak {peak:,} · ${row['cost_usd']}")
 
 
-def summary():
-    rows = [json.loads(l) for l in open(LOG)] if LOG.exists() else []
+def summary(last=15):
+    """Totals by model/track/outcome plus the newest `last` rows (--all for every row: ~45 KB at 500 runs)."""
+    rows = [json.loads(l) for l in open(LOG) if l.strip()] if LOG.exists() else []
+    uniq = {}
+    for r in rows:  # older logs hold duplicate rows per agent: keep the latest
+        uniq[r.get("agent_id") or id(r)] = r
+    if len(uniq) < len(rows):
+        print(f"({len(rows) - len(uniq)} duplicate row(s) ignored)")
+    rows = list(uniq.values())
+    shown = rows if last is None else rows[-last:]
     print(f"{'worker':14} {'model':10} {'part':22} {'outcome':9} {'min':>6} {'tools':>5} {'peak':>8} {'$':>6}")
-    for r in rows:
+    for r in shown:
         model = ",".join(m.replace("claude-", "") for m in r["models"])
         print(f"{r['worker'][:14]:14} {model[:10]:10} {r['part'][:22]:22} {r['outcome']:9} "
               f"{r['minutes'] or 0:6} {r['tool_calls']:5} {r['peak_context']:8,} {r['cost_usd']:6.2f}")
     by = {}
     for r in rows:
-        k = (",".join(r["models"]), r["outcome"])
+        k = (",".join(r["models"]) + " " + r["track"], r["outcome"])
         n, c = by.get(k, (0, 0.0))
         by[k] = (n + 1, c + r["cost_usd"])
     for (m, o), (n, c) in sorted(by.items()):
-        print(f"  {m:20} {o:9} n={n}  total ${c:.2f}  avg ${c / n:.2f}")
+        print(f"  {m:32} {o:9} n={n}  total ${c:.2f}  avg ${c / n:.2f}")
+    print(f"  total: {len(rows)} run(s), ${sum(r['cost_usd'] for r in rows):.2f}")
 
 
 def main(argv=None):
@@ -96,7 +110,7 @@ def main(argv=None):
     if a[:1] == ["add"] and len(a) >= 6:
         add(*a[1:7])
     elif a[:1] == ["summary"]:
-        summary()
+        summary(None if "--all" in a else int(a[a.index("--last") + 1]) if "--last" in a else 15)
     else:
         sys.exit(__doc__)
 

@@ -5,7 +5,7 @@ or watcher copies, running longer than --min minutes (default 45). With --kill, 
 usage: principia stale [--min 45] [--kill]   (old path: python3 -I tools/stale.py)
 
 Common cause: `until ! pgrep -f "waitland.py --check X"` matches its own shell's command line, so it
-never exits. Workers should run waitland directly instead (see WORKER.md).
+never exits. Workers should use `./p wait --check <id> --wake 270` in the background instead (see WORKER.md §4).
 """
 import os, re, signal, subprocess, sys
 
@@ -31,6 +31,16 @@ def is_stuck(cmd, ppid, cwd=""):
                 or re.search(r"scratchpad/\S*poll\S*\.py|/poll\.py", cmd))
 
 
+def proc_cwd(pid):
+    """Working directory of another process (macOS/Linux lsof); "" when unknown."""
+    try:
+        out = subprocess.run(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"], capture_output=True, text=True,
+                             timeout=5).stdout
+        return next((l[1:] for l in out.splitlines() if l.startswith("n")), "")
+    except Exception:  # noqa: BLE001
+        return ""
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     mn = float(argv[argv.index("--min") + 1]) if "--min" in argv else 45
@@ -44,7 +54,12 @@ def main(argv=None):
         pid, ppid, et, cmd = int(m[1]), int(m[2]), m[3], m[4]
         if pid == me or "stale.py" in cmd or re.search(r"principia(?:\.py)? stale\b", cmd):
             continue
-        if is_stuck(cmd, ppid, os.getcwd()) and etime_min(et) >= mn:
+        if etime_min(et) < mn:
+            continue
+        # the loop test needs the candidate's OWN working directory: passing os.getcwd() (ours) made every
+        # `while …; sleep` loop on the machine match, and --kill would then hit unrelated shells
+        loop = ("until " in cmd or "while " in cmd) and "sleep" in cmd and "principia-collatz" not in cmd
+        if is_stuck(cmd, ppid, proc_cwd(pid) if loop else ""):
             lines.append((pid, et, cmd))
     for pid, et, cmd in lines:
         print(f"STALE pid {pid} up {et}: {' '.join(cmd.split())[-150:]}")

@@ -1,0 +1,6 @@
+[thinking] Price of the contraction helper at h*=-4 (n-2d98a48ea9 §4). For k=3 mod 6, k>=57, u=15 mod 16, h=2^k u-4, B=82+288h, c=(B-1070)/2:
+decide whether c is Open/Live and compare Row314MiddleRaise.weight at c and at B (coefficients of both; is B currently unpaid?). If price c > price B,
+find the least (j,i), 3^i<2^j, whose ratio beats it and re-measure the paid share. Why: no known chain to noDivergentOrbit/noNontrivialCycle beyond Paid clause 3 of Row314CommonRank.
+[lean] Land the family of n-2d98a48ea9 §1: for k=3 mod 6, k>=57, u%16=15: T^[k+9] B = T^[k+8] c and T^[k+7](9B-1) = T^[k+6](9c-1), with c=(B-1070)/2.
+Shape: lap lemmas for the cycles {-5,-7,-10} (8K-c -> 9K-c per 3 steps) and {-1} (2K-1 -> 3K-1), as in Row314DriftZeroFusion; then N=8 mod 16 => T^4 N = T^4(3N+8), N=2 mod 4 => T^2 N = T^2(3N+2).
+[thinking] Cell table and decay law for contraction helpers (n-2d98a48ea9 §3): per centre (14 even centres, h=-1 Floor balls with the mod-9 class kept, rational centres) and depth m, the measure of (k mod per*2^(m-2), u mod 2^m) classes with a helper; fit the unhelped share against depth.

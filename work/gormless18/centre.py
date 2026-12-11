@@ -57,11 +57,12 @@ def run(hs,UB,DM,J,NS,seed=5,klo=60,khi=120,verbose=True):
     while D<=DM:
         F=sum(1 for f,h in R if f is not None and f<=D)
         HU=sum(1 for f,h in R if not(f is not None and f<=D) and h is not None and h<=D)
-        out.append((D,round(F/NS,3),round(HU/NS,3)))
+        HA=sum(1 for f,h in R if h is not None and h<=D)
+        out.append((D,round(F/NS,3),round(HU/NS,3),round(HA/NS,3)))
         D*=2
     return out,hist
 if __name__=="__main__":
     DM=int(sys.argv[1]); NS=int(sys.argv[2]); J=int(sys.argv[3])
     for hs in map(int,sys.argv[4:]):
         out,hist=run(hs,DM+200,DM,J,NS)
-        print("h*=%d"%hs," (D, fused, helper-only):",out," top helper (j,i):",hist.most_common(6))
+        print("h*=%d"%hs," (D, fused, helper-only, helper-any):",out," top helper (j,i):",hist.most_common(6))

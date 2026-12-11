@@ -312,7 +312,7 @@ def test_19_done_and_failed(monkeypatch, capsys):
 def test_20_wake_prints_waiting(monkeypatch, capsys):
     monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "running"})
     waitland.main(["--check", "c9", "--wake", "45"])
-    assert capsys.readouterr().out == "WAITING c9: not finished yet after 0 s; rerun waitland --check c9 --wake 45\n"
+    assert capsys.readouterr().out == "WAITING c9: not finished yet after 0 s; rerun ./p wait --check c9 --wake 45\n"
 
 
 @pytest.mark.parametrize("left_min,due", [(15, True), (19.5, True), (25, False)])

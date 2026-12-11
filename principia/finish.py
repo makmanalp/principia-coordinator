@@ -14,7 +14,7 @@ It does, in order:
   3. removes the worker's row from log/active.md and its .claims/<part> folder;
   4. commits (local only), retrying if another worker holds the git lock.
 """
-import datetime, json, subprocess, sys, time
+import datetime, json, re, subprocess, sys, time
 
 from principia import paths
 
@@ -22,7 +22,7 @@ REPO = paths.ROOT
 
 
 def find_agent(worker):
-    tag = f"WORKER {worker}"
+    tag = re.compile(rf"WORKER {re.escape(worker)}(?![\w-])")  # "Dunce1" must not match "WORKER Dunce10" or "Dunce1-r2"
     hits = sorted(paths.sessions().glob("*/subagents/agent-*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
     for p in hits[:60]:
         with open(p, errors="replace") as f:
@@ -36,7 +36,7 @@ def find_agent(worker):
                     continue
                 c = m.get("content")
                 text = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict))
-                if tag in text:
+                if tag.search(text):
                     return p.stem.removeprefix("agent-")
                 break  # only the first user message is the prompt
     return None
@@ -87,7 +87,7 @@ def main(argv=None):
         except OSError:
             pass
     git("add", "-A", "NOTES.md", "log")
-    r = git("commit", "-qm", f"finish: {worker} {outcome} {part}\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>")
+    r = git("commit", "-qm", f"finish: {worker} {outcome} {part}")
     print("finished:", line.strip(), "" if r.returncode == 0 else f"(commit: {r.stderr.strip()[:200]})")
 
 

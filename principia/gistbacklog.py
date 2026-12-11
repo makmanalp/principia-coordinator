@@ -11,6 +11,7 @@ import tempfile
 
 GIST = "4e9f4b7d0e9c94216c1c2cd859edd4bf"
 FILE = "mali-research-backlog.md"
+LIVE = ("open", "in-progress", "taken")  # backlog.py `take` writes "in-progress" ("taken" kept for old data)
 NOTE = "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&note="
 
 
@@ -39,12 +40,12 @@ def render(items, now=None):
         "|---|---|---|---|",
     ]
     for x in rows:
-        if x.get("status") in ("open", "taken"):
-            t = cell(x["title"]) + (" (in progress)" if x.get("status") == "taken" else "")
+        if x.get("status") in LIVE:
+            t = cell(x["title"]) + (" (in progress)" if x.get("status") != "open" else "")
             out.append(f"| {x.get('prio','')} | {x.get('kind','')} | {t} | {link(x.get('src',''))} |")
     out += ["", "## Finished or handed off", "", "| prio | kind | task | source note | status |", "|---|---|---|---|---|"]
     for x in rows:
-        if x.get("status") not in ("open", "taken"):
+        if x.get("status") not in LIVE:
             st = cell(f"{x.get('status','')}: {x.get('resolved','')}")
             out.append(f"| {x.get('prio','')} | {x.get('kind','')} | {cell(x['title'])} | {link(x.get('src',''))} | {st} |")
     return "\n".join(out) + "\n"

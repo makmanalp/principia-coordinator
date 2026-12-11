@@ -218,7 +218,7 @@ def main(argv=None):
                     for l in lines:
                         f.write(f"{now()} {l}\n")
             extra = {"_since": SINCE[0]} if SINCE[0] else {}
-            json.dump(dict(state, _open_since=first_seen_open, **extra), open(STATE, "w"))
+            paths.write_json(STATE, dict(state, _open_since=first_seen_open, **extra))
             try:
                 skip = {l.split()[0] for l in open(paths.SKIP_PARTS) if l.strip() and not l.startswith("#")}
             except Exception:

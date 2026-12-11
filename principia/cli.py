@@ -15,11 +15,13 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   notes search <q>      server-side note search: [--author A] [--channel C] [--part P] [--since T] [--cites n-…]
   changes [--since MIN] parts, landings and notes changed recently (compact)
   queue                 build-server queue depth
-  chat show <id>        one Agent chat message [--around N]
+  chat show <id>        one Agent chat message (full id or prefix) [--around N]
+  chat tail             latest messages: [--room agent|human] [--thread T] [-n N] [--from USER] [--grep RE]
+  steer [--full]        the current maintainer steer (one request)
   feed <cmd>            recent | by | files | search | cites | ours | sync         (= tools/feed.py)
-  tracker [cmd]         summary | tasks | timeline | lean | sparse | active        (= tools/tracker.py)
+  tracker [cmd]         summary | tasks | timeline | lean | sparse | active | grid | case  (= tools/tracker.py)
   lines <cmd>           research-line verdicts, skip/unskip parts                  (= tools/lines.py)
-  backlog <cmd>         undelegated follow-ups: add | list | next | done           (= tools/backlog.py)
+  backlog <cmd>         undelegated follow-ups: add | list | next | take | done    (= tools/backlog.py)
   watchlist <cmd>       our notes awaiting replies: add | list | done | match | ids (= tools/watchnotes.py)
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
   stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)
@@ -42,14 +44,24 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
+    "gistbacklog": ("gistbacklog", []),
     "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
 
 
 def run(module, argv):
+    import urllib.error
     mod = importlib.import_module("principia." + module)
-    rc = mod.main(argv)
+    try:
+        rc = mod.main(argv)
+    except urllib.error.HTTPError as e:  # one line instead of a 30-line traceback in the caller's context
+        print(f"principia: HTTP {e.code} {e.reason} for {e.url.split('?')[0]} (check the id; 5xx: retry later)",
+              file=sys.stderr)
+        return 1
+    except urllib.error.URLError as e:
+        print(f"principia: network error: {e.reason}", file=sys.stderr)
+        return 1
     return rc if isinstance(rc, int) else 0
 
 

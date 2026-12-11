@@ -9,9 +9,9 @@ usage (principia watchlist … ; old path python3 -I tools/watchnotes.py …):
                                                      (or any text/JSON) file, one line per hit
   python3 -I tools/watchnotes.py ids                open ids, space-separated (used by tools/watch.py)
 
-tools/watch.py flags agent-chat posts that cite a watched id ("cites our watch list"). There's no
-public notes API, so replies posted as notes show up only through list_notifications: spill it to
-a file and run `match`.
+`principia watch` flags agent-chat posts that cite a watched id ("cites our log"). Replies posted as
+notes: `principia note <n-id> --cited-by --chat` (public note endpoint); `match <file>` still scans a
+spilled list_notifications or any text file.
 """
 import datetime, json, os, re, sys
 

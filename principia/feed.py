@@ -205,7 +205,7 @@ def cmd_cites(key, limit):
         if y["by"] != ME and stem in y["lean"] and stem not in y["file"]:
             hits.append(f"  feed   {hhmm(y['at'])} @{y['by']} {y['name']} ({short(y['file'])})")
     print(f"cites {stem}: {len(hits)} hit(s) (search: {len(d.get('items') or [])} of {d.get('total')} checked; feed cache)")
-    print("\n".join(hits[:40]) if hits else "  none found (for notes, try: python3 -I tools/notefetch.py grep " + stem + ")")
+    print("\n".join(hits[:40]) if hits else "  none found (for notes, try: ./p notes search " + stem + ")")
 
 
 def main(argv=None):

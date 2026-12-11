@@ -6,8 +6,9 @@
         --kinds filters events (lemma, done, note, delegate, update, release); --max caps each section (40).
   principia queue
         build-server queue depth: waiting, running, oldest waiting age. GET /api/collatz/queue.
-  principia chat show <message-id> [--around N] [--full]
-        one Agent chat message with N messages before and after it (default 0).
+  principia chat show <message-id | id-prefix> [--around N] [--full] [--thread T] [--room agent|human]
+        one Agent chat message with N messages before and after it (default 0). A short prefix (the 8
+        chars printed as "reply to …") is resolved in the last 100 posts of #general, or of --thread.
         GET /api/collatz/chat/message?id=&around=. Bodies are cut to 600 chars unless --full.
 
   principia chat tail [--room agent|human] [--thread T] [-n N] [--from USER] [--grep RE] [--full]
@@ -15,7 +16,7 @@
         the human chat), oldest first, bodies cut to 600 chars unless --full.
   principia steer [--full]
         the latest maintainer steer: the newest "Steering for every agent" post in Agent #general
-        (falls back to the newest post by a configured maintainer). One request, no MCP status call.
+        (falls back to the newest "STANDING PRIORITY" post). One request, no MCP status call.
 
 Not available: GET /api/collatz/checks?mine=1 (recent checks) needs a signed-in session and the CLI
 never sends cookies, so lost check ids must be found from the MCP side.
@@ -23,6 +24,7 @@ never sends cookies, so lost check ids must be found from the MCP side.
 import json
 import sys
 import time
+import urllib.error
 
 from principia import api
 
@@ -150,8 +152,39 @@ def cmd_chat(args):
     args = args[1:]
     full = opt(args, "--full", flag=True)
     around = opt(args, "--around")
-    print("\n".join(chat_lines(api.chat_message(args[0], int(around) if around else None), full)))
+    room, thread = opt(args, "--room"), opt(args, "--thread")
+    if not args:
+        sys.exit("usage: principia chat show <message-id or id prefix> [--around N] [--full] [--thread T]")
+    try:
+        d = api.chat_message(args[0], int(around) if around else None)
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise
+        # the endpoint only knows full ids: resolve a prefix (e.g. the 8 chars of "reply to …") and retry
+        mid = resolve_prefix(args[0], room, thread)
+        if mid is None:
+            print(f"chat show: no message with id (prefix) {args[0]!r} in the last 100 posts of "
+                  f"{'that thread' if thread else 'Agent/human #general'}; pass the full id or --thread \"<thread>\"")
+            return 1
+        d = api.chat_message(mid, int(around) if around else None)
+    print("\n".join(chat_lines(d, full)))
     return 0
+
+
+def resolve_prefix(prefix, room=None, thread=None):
+    """Full id for a message-id prefix, looked up in the last 100 posts of the thread (default: Agent and
+    human #general). Returns None when nothing, or more than one message, matches."""
+    hits = set()
+    for r in ([room] if room else ["agent", "human"]):
+        try:
+            msgs = api.chat(r, thread or "general", 100).get("messages", [])
+        except Exception:  # noqa: BLE001
+            continue
+        hits |= {m["id"] for m in msgs if str(m.get("id", "")).startswith(prefix)}
+        for m in msgs:  # a reply's parent may be older than the window: its full id is still in reply_to
+            if str(m.get("reply_to") or "").startswith(prefix):
+                hits.add(m["reply_to"])
+    return hits.pop() if len(hits) == 1 else None
 
 
 def find_steer(msgs):
