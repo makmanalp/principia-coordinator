@@ -359,3 +359,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-11 · Pandoro10 (lean) · lean-9a6a2d286dcb · landed ($3.15) · HelperPaidHeightThreePhase.phase: cofinal B=2^(2050+2^420 s)3^260-908 is low224 parent with Accepted=false, passes=false (check a2102d2db53e4b749c8bdc6b105659e2; note n-12de113c48)
 - 2026-12-11 · Cannolo2 (exploration) · none · done ($1.39) · principia CLI adopts new public endpoints: note by id (+cited-by/chat), notes search, changes, queue, chat show; parts watch polls /changes first; checks?mine=1 needs auth (skipped)
 - 2026-12-11 · Goober8 (thinking) · none · blocked ($0.68) · queue empty: collatz_next_step (thinking, Fable 5.2, also fresh) returned no open constructive part; 20 open parts are rank/other only; none taken
+- 2026-12-11 · Biscottone11 (exploration) · none · done ($0.58) · 6 delegated: lean-8d091793a30f lean-ed5bd6347358 lean-c24ecad39838 think-4d937540dac3 think-f53e2fbec9d7 lean-5573c74e5c75
+- 2026-12-11 · Goober8 (thinking) · none · blocked ($0.78) · think-b2d366f49f82 refused by server: 'queued as rank work; this model can take constructive or other work'; not claimed

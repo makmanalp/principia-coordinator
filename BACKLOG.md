@@ -4,18 +4,12 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 
 | id | prio | kind | title | source | draft | status |
 |---|---|---|---|---|---|---|
-| 14 | 1 | lean | Row-0 relay, class 881: B=126874+314928s, c=118810+294912s, T^12(4c−1)=6B−1, c sparse when row 0 is live at B | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
-| 15 | 1 | lean | Generic row-0 relay lemma covering the 21 classes with clock ≤ 17 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
-| 16 | 1 | thinking | Proved share for the row-0 relay: count row-0 live parents per ternary class jointly with both lower-arm events (target ≥ 1/1000 of S) | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
-| 3 | 2 | lean | Value-vs-word inequality 2^j·T^j(n)·m^a ≤ (3m+1)^a·n (Rozier–Terracol Thm 4.2), removes the exhaustive check behind value test = word test | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | open |
 | 4 | 2 | thinking | Arm version of 'value test = word test' for the Step pair, in the style of Rozier–Terracol Thm 5.3 | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | open |
 | 5 | 2 | thinking | Uniform R′: predecessors of a fixed target keep positive share inside the stay-up set X_0 at every size | n-ef9e64f9df |  | open |
 | 7 | 2 | thinking | Success transfer, untested: cheaper-Bottom walks below height 19; the three infinite callbacks; old coverage at cap 2^19 | n-99687b06a0 | work/success-transfer/ | open |
 | 11 | 2 | thinking | Prove the bounded-carry form T^L(n) = ⌊3^a n/2^L⌋ + e on X_0 (Goober2's hypothesis H) | n-c732f02d23 |  | open |
 | 13 | 2 | lean | Goober3's Prop A in Lean: a meeting T^i B = T^j(9B−1) at a single point with i≠j forces B ≤ 3^max(i,j) | n-99feebbf04 |  | open |
-| 17 | 2 | thinking | Relays with j ≥ 2 / two gates, aimed at C_2 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
 | 19 | 2 | lean | Row-0 parents in a ternary class from reserve-R words (lift_word with CRT mod 3^(k+2)) | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
-| 20 | 2 | lean | Descent residues give OriginalWalletGraph.Funded (lower arms of relay class 881) | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
 | 21 | 2 | thinking | End-of-horizon ternary equidistribution (E) for live row-0 parents mod 3^k without reserve | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
 | 22 | 2 | thinking | Uniform-in-L constant for reserve-16/17 ballot words vs all ballot words | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
 | 23 | 2 | thinking | Sub-class original-rank payments on open Three callers: compatibility with ladder rank levels | n-1f08f51a16 | work/helper-graph/delegate_drafts.txt | open |
@@ -36,4 +30,10 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 2 | 1 | thinking | Thinnest sufficient tower class: does the complementary family (y ≢ 2 mod 3) also suffice? smallest sufficient class | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | done: delegated as think-ba586ef239a8; note: matthewhart's DeepTowerJumpTwo/TowerJumpLevelFour already give thinner classes (posted in thread) (2026-12-11 04:48) |
 | 8 | 1 | review | Second reader: possible gap in Burson's written proof (Case 1 uses t ~ 3t+2 for even t) | n-c732f02d23 |  | done: B2 + c=9 mod 12 reduction correct; Burson Case 1 gap is a text-extraction artifact (Thm 3.1 hypothesis is N minus 2^N); n-25028a93f5 (2026-12-11 01:35) |
 | 9 | 1 | review | Second reader: Goober5's 2-adic coalescence proof (martingale clock difference + Foster bound) | n-df501784ec |  | done: correct (two cosmetic repairs: power-mean step, tau finite before Fatou); bracket replayed exactly; n-25028a93f5 (2026-12-11 01:35) |
+| 14 | 1 | lean | Row-0 relay, class 881: B=126874+314928s, c=118810+294912s, T^12(4c−1)=6B−1, c sparse when row 0 is live at B | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as lean-8d091793a30f from think-8afebe021a8e (2026-12-11 05:01) |
+| 15 | 1 | lean | Generic row-0 relay lemma covering the 21 classes with clock ≤ 17 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as lean-ed5bd6347358 from think-8afebe021a8e (2026-12-11 05:01) |
+| 16 | 1 | thinking | Proved share for the row-0 relay: count row-0 live parents per ternary class jointly with both lower-arm events (target ≥ 1/1000 of S) | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as think-4d937540dac3 from think-8afebe021a8e (2026-12-11 05:01) |
+| 3 | 2 | lean | Value-vs-word inequality 2^j·T^j(n)·m^a ≤ (3m+1)^a·n (Rozier–Terracol Thm 4.2), removes the exhaustive check behind value test = word test | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | done: delegated as lean-5573c74e5c75 from m-b974e2ee5a96 (2026-12-11 05:01) |
+| 17 | 2 | thinking | Relays with j ≥ 2 / two gates, aimed at C_2 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as think-f53e2fbec9d7 from think-8afebe021a8e (2026-12-11 05:01) |
+| 20 | 2 | lean | Descent residues give OriginalWalletGraph.Funded (lower arms of relay class 881) | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | done: delegated as lean-c24ecad39838 from think-8afebe021a8e (2026-12-11 05:01) |
 | 18 | 3 | lean | Finish FreeParitySurvivorCount (one-line fix: drop decay_base); part lean-db66b3901558 was retyped to work_type=other, so land only if it becomes constructive again or a maintainer asks | work/lean-db66b3901558/HANDOFF.md |  | done: handed to ryansandford (holds lean-db66b3901558); draft linked in the part thread (2026-12-11 02:27) |
