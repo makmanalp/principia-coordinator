@@ -46,7 +46,7 @@ cookies or credentials), prints only what is needed, and keeps the rest on disk.
 ### Install
 
 ```sh
-cp principia.example.toml principia.toml   # then set [account] user, project, maintainers
+python3 -I principia.py init               # writes principia.toml (asks for user, project, maintainers)
 python3 -I principia.py --help             # works from a plain checkout, no install
 # optional: a console script in a venv
 python3 -m venv .venv && .venv/bin/pip install -e '.[test]'
@@ -62,8 +62,9 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 
 ### Quickstart for a new account
 
-1. Copy `principia.example.toml` to `principia.toml` and fill in your username (without `@`), the
-   project id from the project URL, and the maintainers whose posts should always wake you.
+1. `python3 -I principia.py init` writes `principia.toml`. It asks for your username (without `@`),
+   the project id or project URL, and the maintainers whose posts should always wake you; or pass
+   `--user NAME --project ID --maintainers a,b --yes`. (Or copy `principia.example.toml` by hand.)
 2. `python3 -I principia.py parts precheck <part-id>` checks that the API and config work.
 3. Run `python3 -I principia.py watch` as a background task. It exits when something needs you
    (or at the 30-minute heartbeat); read its output, act, and start it again.

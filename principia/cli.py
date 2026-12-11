@@ -2,6 +2,7 @@
 
 usage: principia <command> [args...]      (or: python3 -I principia.py <command> ... from the repo root)
 
+  init                  create principia.toml for your account (asks, or --user/--project/--yes)
   watch                 chat + part watcher together, stale-shell check on exit   (= tools/watchall.py)
   chatwatch             chat watcher alone                                          (= tools/watch.py)
   parts watch           part watcher: diffs open/held parts, exits on an actionable one (= tools/partwatch.py)
@@ -32,7 +33,7 @@ import sys
 from principia import paths
 
 SIMPLE = {  # command -> (module, argv prefix)
-    "watch": ("watchall", []), "chatwatch": ("watch", []), "wait": ("waitland", []),
+    "init": ("init", []), "watch": ("watchall", []), "chatwatch": ("watch", []), "wait": ("waitland", []),
     "note": ("notefetch", ["note"]), "notes": ("notefetch", []), "feed": ("feed", []),
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
