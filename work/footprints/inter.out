@@ -1,0 +1,12 @@
+direct cells 46
+F1 share of even h 0.0179  F2 share of h=7mod8 0.0326
+F2 tiers Counter({94: 1033, 65: 183, 0: 88})
+gf22 F1 gate-free members 20 of 716
+gf22 F2 gate-free members 35 of 1304
+cells23_h12 F1 gate-free members 21 of 716
+cells23_h12 F2 gate-free members 37 of 1304
+D7 F1-reading: paid 0 of 716 {'form': 209, 'helper not comp5': 209}
+D7 F2-reading: paid 0 of 1304 {'form': 141, 'not in proved family': 48, 'caller 2^94 helper 2^128': 79, 'caller 2^0 helper 2^128': 7, 'caller 2^65 helper 2^128': 7}
+D6 book on F2: paid 1 of 1304 {'o1 caller 2^94 helper 2^128': 37, 'o1 caller 2^0 helper 2^128': 55, 'o26 caller 2^65 helper 2^94': 1, 'o1 caller 2^0 helper 2^30': 1, 'o1 caller 2^94 helper 2^30': 1}
+entries used {0: 1}
+D6 book reversed on F1: paid 1 of 716 {'helper 2^0': 1, 'helper 2^94': 1}

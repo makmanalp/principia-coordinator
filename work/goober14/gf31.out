@@ -1,0 +1,33 @@
+d= 0 m= 6 cells=        0 share=0.00000000 cum=0.00000000  num/2^0 cum-num=?
+d= 1 m= 7 cells=        0 share=0.00000000 cum=0.00000000  num/2^1 cum-num=?
+d= 2 m= 8 cells=        0 share=0.00000000 cum=0.00000000  num/2^2 cum-num=?
+d= 3 m= 9 cells=        0 share=0.00000000 cum=0.00000000  num/2^3 cum-num=?
+d= 4 m=10 cells=        0 share=0.00000000 cum=0.00000000  num/2^4 cum-num=?
+d= 5 m=11 cells=        0 share=0.00000000 cum=0.00000000  num/2^5 cum-num=?
+d= 6 m=12 cells=        0 share=0.00000000 cum=0.00000000  num/2^6 cum-num=?
+d= 7 m=13 cells=        0 share=0.00000000 cum=0.00000000  num/2^7 cum-num=?
+d= 8 m=14 cells=        0 share=0.00000000 cum=0.00000000  num/2^8 cum-num=?
+d= 9 m=15 cells=        0 share=0.00000000 cum=0.00000000  num/2^9 cum-num=?
+d=10 m=16 cells=        1 share=0.00097656 cum=0.00097656  num/2^10 cum-num=?
+d=11 m=17 cells=        1 share=0.00048828 cum=0.00146484  num/2^11 cum-num=?
+d=12 m=18 cells=        2 share=0.00048828 cum=0.00195312  num/2^12 cum-num=?
+d=13 m=19 cells=        7 share=0.00085449 cum=0.00280762  num/2^13 cum-num=?
+d=14 m=20 cells=       19 share=0.00115967 cum=0.00396729  num/2^14 cum-num=?
+d=15 m=21 cells=       39 share=0.00119019 cum=0.00515747  num/2^15 cum-num=?
+d=16 m=22 cells=       85 share=0.00129700 cum=0.00645447  num/2^16 cum-num=?
+d=17 m=23 cells=      186 share=0.00141907 cum=0.00787354  num/2^17 cum-num=?
+d=18 m=24 cells=      391 share=0.00149155 cum=0.00936508  num/2^18 cum-num=?
+d=19 m=25 cells=      826 share=0.00157547 cum=0.01094055  num/2^19 cum-num=?
+d=20 m=26 cells=     1724 share=0.00164413 cum=0.01258469  num/2^20 cum-num=?
+d=21 m=27 cells=     3597 share=0.00171518 cum=0.01429987  num/2^21 cum-num=?
+d=22 m=28 cells=     7457 share=0.00177789 cum=0.01607776  num/2^22 cum-num=?
+d=23 m=29 cells=    15172 share=0.00180864 cum=0.01788640  num/2^23 cum-num=?
+d=24 m=30 cells=    30970 share=0.00184596 cum=0.01973236  num/2^24 cum-num=?
+d=25 m=31 cells=    63111 share=0.00188085 cum=0.02161321  num/2^25 cum-num=?
+d=26 m=32 cells=   127601 share=0.00190140 cum=0.02351461  num/2^26 cum-num=?
+d=27 m=33 cells=   258115 share=0.00192311 cum=0.02543772  num/2^27 cum-num=?
+d=28 m=34 cells=   520440 share=0.00193879 cum=0.02737651  num/2^28 cum-num=?
+d=29 m=35 cells=  1046084 share=0.00194848 cum=0.02932499  num/2^29 cum-num=?
+d=30 m=36 cells=  2102962 share=0.00195854 cum=0.03128353  num/2^30 cum-num=?
+d=31 m=37 cells=  4214877 share=0.00196271 cum=0.03324623  num/2^31 cum-num=?
+EXACT 71395745 / 2^31

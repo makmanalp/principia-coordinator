@@ -1,0 +1,10 @@
+# level done: tried 1 closed 0 share 0.00000 open-final 0.00000 pending 2 levels [] t=0s
+# level done: tried 3 closed 0 share 0.00000 open-final 0.00000 pending 4 levels [] t=0s
+# level done: tried 7 closed 0 share 0.00000 open-final 0.00000 pending 8 levels [] t=0s
+# level done: tried 15 closed 0 share 0.00000 open-final 0.00000 pending 16 levels [] t=0s
+# level done: tried 31 closed 0 share 0.00000 open-final 0.00000 pending 32 levels [] t=1s
+# level done: tried 63 closed 0 share 0.00000 open-final 0.00000 pending 64 levels [] t=3s
+# level done: tried 127 closed 0 share 0.00000 open-final 0.00000 pending 128 levels [] t=6s
+# level done: tried 255 closed 0 share 0.00000 open-final 0.00000 pending 256 levels [] t=12s
+# level done: tried 511 closed 0 share 0.00000 open-final 0.00000 pending 512 levels [] t=26s
+# level done: tried 1023 closed 0 share 0.00000 open-final 0.00000 pending 1024 levels [] t=55s

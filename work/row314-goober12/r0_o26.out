@@ -1,0 +1,19 @@
+# level done: tried 1 closed 0 share 0.00000 open-final 0.00000 pending 2 levels [] t=0s
+# level done: tried 3 closed 0 share 0.00000 open-final 0.00000 pending 4 levels [] t=0s
+# level done: tried 7 closed 0 share 0.00000 open-final 0.00000 pending 8 levels [] t=0s
+# level done: tried 15 closed 0 share 0.00000 open-final 0.00000 pending 16 levels [] t=1s
+# level done: tried 31 closed 0 share 0.00000 open-final 0.00000 pending 32 levels [] t=2s
+# level done: tried 63 closed 0 share 0.00000 open-final 0.00000 pending 64 levels [] t=3s
+C 10 979 0 o26 | F15 | F15 | gates []
+# level done: tried 127 closed 1 share 0.01562 open-final 0.00000 pending 126 levels [(0, 0.015625)] t=7s
+C 11 1235 0 o26 | F16 O1 | F15 | gates []
+# level done: tried 253 closed 2 share 0.02344 open-final 0.00000 pending 250 levels [(0, 0.0234375)] t=16s
+C 12 339 0 o26 | F17 O1 | F16 | gates []
+C 12 2771 0 o26 | F16 | F17 E1 | gates []
+C 12 1459 0 o26 | F16 | F17 E1 | gates []
+# level done: tried 503 closed 5 share 0.03516 open-final 0.00000 pending 494 levels [(0, 0.03515625)] t=33s
+C 13 963 0 o26 | F18 O1 E2 | F15 | gates []
+C 13 4499 0 o26 | F18 | F18 | gates []
+C 13 3411 0 o26 | F18 O1 | F17 | gates []
+C 13 3795 0 o26 | F16 | F18 E2 | gates []
+C 13 4531 0 o26 | F16 | F18 E2 | gates []

@@ -1,0 +1,38 @@
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 104, in <module>
+    nt+=1; w=attempt(ci,seed,period,d,E,maxn,slack)
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 104, in <module>
+    nt+=1; w=attempt(ci,seed,period,d,E,maxn,slack)
+             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 86, in attempt
+    g=G(ci,seed,period,d,E); res=g.search(sl,mn)
+                                 ~~~~~~~~^^^^^^^
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 86, in attempt
+    g=G(ci,seed,period,d,E); res=g.search(sl,mn)
+                                 ~~~~~~~~^^^^^^^
+  File "/Users/mali/projects/principia-collatz/work/think-046038e8269f/meet.py", line 59, in search
+    for m,t in self.moves(s):
+               ~~~~~~~~~~^^^
+  File "/Users/mali/projects/principia-collatz/work/think-046038e8269f/meet.py", line 59, in search
+    for m,t in self.moves(s):
+               ~~~~~~~~~~^^^
+  File "/Users/mali/projects/principia-collatz/work/think-046038e8269f/meet.py", line 38, in moves
+    if self.site_ok(s): yield ('U',(i,c+2,9*e-1))
+       ~~~~~~~~~~~~^^^
+  File "/Users/mali/projects/principia-collatz/work/think-046038e8269f/meet.py", line 38, in moves
+    if self.site_ok(s): yield ('U',(i,c+2,9*e-1))
+       ~~~~~~~~~~~~^^^
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 45, in site_ok
+    return allowed(self.d,self.ci,self.r0,self.M,cname(classify(e,be)),e,be,self.E)
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 45, in site_ok
+    return allowed(self.d,self.ci,self.r0,self.M,cname(classify(e,be)),e,be,self.E)
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 31, in allowed
+    a=be<<d[cj]; b=M<<d[ci]
+      ~~^^~~~~~
+  File "/Users/mali/projects/principia-collatz/work/price-game-dunce4/pg.py", line 31, in allowed
+    a=be<<d[cj]; b=M<<d[ci]
+      ~~^^~~~~~
+ValueError: negative shift count
+ValueError: negative shift count

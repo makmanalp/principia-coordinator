@@ -34,6 +34,9 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 44 | 2 | review | Cadogan 2000 (Caribbean J. Math. Comput. Sci. 10, paper 2): does the proof of '3n+1 ~ 9n+4 for odd n implies Collatz' work one-way? It is the link M -> 2M+1 at M=5 mod 8, companion of G | n-844de3bbf2 |  | open |
 | 45 | 2 | lean | Extend LinkHelperClasses.Cert with Lambda-calls at n=5 mod 8 (certified Cadogan 3||c classes), instantiate on game3 output | n-993e288385 |  | open |
 | 46 | 2 | thinking | Certify Cadogan Lambda-classes deeper (p>=14, K=3) and feed back into the G game; branch v=1 mod 32 | n-993e288385 |  | open |
+| 48 | 2 | thinking | Does the gate-free share of row 314 (T^m(B)=T^m(9B-1), equal step count) tend to 1? exact residual set | n-2c5bc935c1 |  | open |
+| 49 | 2 | lean | Row314GateFreeCells: corollary vs Row314OwnThreeFourFive once landed; extend to d=18 (801 more cells, work/row314-gatefree/cells23_h12.json) | n-ff66fa1134 |  | open |
+| 50 | 2 | thinking | Row 314 stratified rank: re-run single-helper meet search with the tier menu (own-one sites in Foot, comp-five sites on Floor; c<2^35 B / 2^64 B); lib in work/footprints/lib2.py | n-3d867954bc |  | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |
@@ -49,4 +52,5 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 17 | 2 | thinking | Relays with j ≥ 2 / two gates, aimed at C_2 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as think-f53e2fbec9d7 from think-8afebe021a8e (2026-12-11 05:01) |
 | 20 | 2 | lean | Descent residues give OriginalWalletGraph.Funded (lower arms of relay class 881) | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | done: delegated as lean-c24ecad39838 from think-8afebe021a8e (2026-12-11 05:01) |
 | 39 | 2 | thinking | Link-rule helper game: add minimal-rank helpers and backward odd steps; seek parametric family in v=1 mod 32 (40% closed at depth 21) | n-047a5ec84a |  | in-progress: deusalter (06:44 UTC, m-f3191c395625 thread): enlarged moves + parametric v≡1 mod 32 on EG (2026-12-11 06:47) |
+| 47 | 2 | lean | Land rank-free gate-free row-314 cells (first h=979 mod 1024, T^15; all cells to m=23 from gf.py) | n-2c5bc935c1 |  | done: Row314GateFreeCells.lean landed, check fb5d69944cba (758 cells, heights 1-2, m<=22); n-ff66fa1134 (2026-12-11 11:16) |
 | 18 | 3 | lean | Finish FreeParitySurvivorCount (one-line fix: drop decay_base); part lean-db66b3901558 was retyped to work_type=other, so land only if it becomes constructive again or a maintainer asks | work/lean-db66b3901558/HANDOFF.md |  | done: handed to ryansandford (holds lean-db66b3901558); draft linked in the part thread (2026-12-11 02:27) |

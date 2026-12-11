@@ -1,0 +1,37 @@
+# 100 maxset 12
+# 200 maxset 12
+# 300 maxset 12
+# 400 maxset 12
+# 500 maxset 14
+# 600 maxset 18
+# 700 maxset 18
+# 800 maxset 18
+# 900 maxset 18
+# 1000 maxset 18
+# 1100 maxset 18
+# 1200 maxset 18
+# 1300 maxset 18
+# 1400 maxset 18
+# 1500 maxset 18
+N 1500 DMAX 1536 maxset 18
+d=  16 gatefree=0.0027 closed(gated)=0.0047 (+-0.0018)
+d=  20 gatefree=0.0113 closed(gated)=0.0140 (+-0.0030)
+d=  26 gatefree=0.0187 closed(gated)=0.0213 (+-0.0037)
+d=  31 gatefree=0.0267 closed(gated)=0.0313 (+-0.0045)
+d=  40 gatefree=0.0433 closed(gated)=0.0500 (+-0.0056)
+d=  50 gatefree=0.0687 closed(gated)=0.0807 (+-0.0070)
+d=  64 gatefree=0.0873 closed(gated)=0.1073 (+-0.0080)
+d=  80 gatefree=0.1160 closed(gated)=0.1393 (+-0.0089)
+d= 100 gatefree=0.1460 closed(gated)=0.1740 (+-0.0098)
+d= 128 gatefree=0.1880 closed(gated)=0.2273 (+-0.0108)
+d= 160 gatefree=0.2113 closed(gated)=0.2700 (+-0.0115)
+d= 200 gatefree=0.2387 closed(gated)=0.3147 (+-0.0120)
+d= 256 gatefree=0.2620 closed(gated)=0.3627 (+-0.0124)
+d= 320 gatefree=0.2913 closed(gated)=0.4227 (+-0.0128)
+d= 400 gatefree=0.3127 closed(gated)=0.4767 (+-0.0129)
+d= 512 gatefree=0.3400 closed(gated)=0.5593 (+-0.0128)
+d= 640 gatefree=0.3540 closed(gated)=0.6287 (+-0.0125)
+d= 800 gatefree=0.3667 closed(gated)=0.6887 (+-0.0120)
+d=1024 gatefree=0.3800 closed(gated)=0.7753 (+-0.0108)
+d=1280 gatefree=0.3853 closed(gated)=0.8360 (+-0.0096)
+d=1536 gatefree=0.3880 closed(gated)=0.8733 (+-0.0086)
