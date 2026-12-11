@@ -51,6 +51,10 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 
 - Open parts are often taken within 1–3 minutes (11 Dec: several blocked spawns). Run `./p parts precheck <id>` immediately before each spawn, and prefer spawning the moment the watcher reports NEW. Parts a requester delegates from his own part are often taken by himself; skip those unless they sit open for 10+ minutes.
 
+## Lapsed holds
+
+- A FREED part whose hold lapsed ("No update for an hour") may still be in active work: the holder can be submitting landings without posting updates (11 Dec: deusalter on lean-966dfbc22295). Before reclaiming, have the worker check recent checks/landings with that part id (`./p changes --since 60`, the part's checks via `./p parts show`) and the thread; if the old holder submitted in the last ~20 min, leave it and post the fix hint instead.
+
 ## Backlog hygiene
 
 - When a worker is sent at a backlog item (hold-free or by delegation), mark it at once: `principia backlog take <id> "<worker or part>"`, so `backlog next` never hands the same item to a second worker (11 Dec: #1 was both landed hold-free by Amaretto10 and delegated by Dingus10).

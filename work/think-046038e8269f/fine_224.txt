@@ -1,0 +1,48 @@
+39 1 tar 81000 meet nodes 442 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+39 10 tar 81000 meet nodes 440 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+39 19 tar 81000 meet nodes 450 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+38 1 tar 81000 meet nodes 440 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+38 10 tar 81000 meet nodes 438 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+38 19 tar 81000 meet nodes 448 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+37 1 tar 81000 meet nodes 422 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+37 10 tar 81000 meet nodes 420 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+37 19 tar 81000 meet nodes 430 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+36 1 tar 81000 meet nodes 368 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+36 10 tar 81000 meet nodes 366 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+36 19 tar 81000 meet nodes 376 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+35 1 tar 81000 meet nodes 366 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+35 10 tar 81000 meet nodes 364 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+35 19 tar 81000 meet nodes 374 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+34 1 tar 81000 meet nodes 348 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+34 10 tar 81000 meet nodes 346 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+34 19 tar 81000 meet nodes 356 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+33 1 tar 81000 meet nodes 262 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+33 10 tar 81000 meet nodes 260 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+33 19 tar 81000 meet nodes 270 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+32 1 tar 81000 meet nodes 260 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+32 10 tar 81000 meet nodes 258 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+32 19 tar 81000 meet nodes 268 | B: F31 O1 E3 O1 E2 U1 | 9B-1: F31 E2 O1 E2 O2
+31 1 tar 81000 NONE nodes 400000 minL [10.92, 29.53] wallet [False, False]
+31 10 tar 81000 meet nodes 4818 | B: F31 O1 E3 O1 E3 O1 E3 O4 E5 | 9B-1: F31 E2 O1 E2 O3 E2 O1 E1 O6 E2 O2 E3 O1 E2 O1 E1 O2 U1 F11
+31 19 tar 81000 NONE nodes 400000 minL [8.34, 29.53] wallet [False, False]
+30 1 tar 81000 NONE nodes 400000 minL [9.92, 28.53] wallet [False, False]
+30 10 tar 81000 NONE nodes 400000 minL [8.92, 28.53] wallet [False, False]
+30 19 tar 81000 NONE nodes 400000 minL [7.34, 28.53] wallet [False, False]
+29 1 tar 81000 NONE nodes 400000 minL [8.92, 27.94] wallet [False, False]
+29 10 tar 81000 NONE nodes 400000 minL [8.92, 27.94] wallet [False, False]
+29 19 tar 81000 NONE nodes 400000 minL [8.92, 27.94] wallet [False, False]
+28 1 tar 81000 NONE nodes 400000 minL [9.34, 28.53] wallet [False, False]
+28 10 tar 81000 NONE nodes 400000 minL [9.34, 28.53] wallet [False, False]
+28 19 tar 81000 NONE nodes 400000 minL [9.34, 28.53] wallet [False, False]
+27 1 tar 81000 NONE nodes 400000 minL [8.34, 27.94] wallet [False, False]
+27 10 tar 81000 NONE nodes 400000 minL [8.34, 27.94] wallet [False, False]
+27 19 tar 81000 NONE nodes 400000 minL [8.34, 27.94] wallet [False, False]
+26 1 tar 81000 NONE nodes 400000 minL [9.51, 27.6] wallet [False, False]
+26 10 tar 81000 NONE nodes 400000 minL [8.17, 27.6] wallet [False, False]
+26 19 tar 81000 NONE nodes 400000 minL [9.51, 27.6] wallet [False, False]
+25 1 tar 81000 NONE nodes 400000 minL [12.68, 26.6] wallet [False, False]
+25 10 tar 81000 NONE nodes 400000 minL [12.68, 26.6] wallet [False, False]
+25 19 tar 81000 NONE nodes 400000 minL [12.68, 26.6] wallet [False, False]
+24 1 tar 81000 NONE nodes 400000 minL [12.09, 25.6] wallet [False, False]
+24 10 tar 81000 NONE nodes 400000 minL [12.09, 25.6] wallet [False, False]
+24 19 tar 81000 NONE nodes 400000 minL [13.51, 25.6] wallet [False, False]
