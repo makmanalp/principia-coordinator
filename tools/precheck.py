@@ -20,7 +20,7 @@ def main():
         if re.search(r"sole owner|please claim|reserved for|designate @?\w+|for @\w+ to claim", goal):
             flag = (flag + " RESERVED").strip()
         if p.get("work_type") and p.get("work_type") != "constructive":
-            flag = (flag + f" WORKTYPE={p.get('work_type')} (not takeable by Opus/Fable)").strip()
+            flag = (flag + f" WORKTYPE={p.get('work_type')} (server still refuses Opus/Fable as of 11 Dec 02:20)").strip()
         print(f"{pid}: {st.upper()}{' by '+p['holder'] if p.get('holder') else ''} {flag} | {p.get('kind')} | {p.get('title','')[:80]}")
 
 

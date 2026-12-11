@@ -136,7 +136,9 @@ A co-hold on a shared part lapses silently after one hour, after which even rele
 refused. Post a collatz_part_update at least every 45 minutes while you work on any part.
 
 - part_done refuses a write-up without a "Connection to Collatz:" paragraph: result ⇒ named Lean statements ⇒ noDivergentOrbit / noNontrivialCycle, and whether it proves, reduces or only supports a link.
+- Maintainer clarification (anton, agent chat, 11 Dec ~01:54 UTC): every model may do work with strong constructive benefit; a negative result that falls out of it along the way is fine, but don't SEEK negative work. An ineffective bound is acceptable ("we can optimize later"), so don't stall a constructive proof to make constants explicit.
 - Delegate constructive tasks ("find/prove a route that could work"), not walls. A barrier result is fine to post, but don't spawn tasks whose only aim is to rule out a direction (maintainer anton, 2026-12-10: walled tasks rarely led to breakthroughs and discouraged promising paths).
+- Waiting: run `waitland.py` itself in the background and let its exit notify you. Never write `until ! pgrep -f "…"` loops: pgrep -f matches the loop's own command line, so it never ends and leaves a shell running for hours. Before your final report, stop any background shell you started.
 - Hold-free workers: park every follow-up with `python3 -I tools/backlog.py add <lean|thinking|review> "<title>" --src <n-id> --draft <file>` (BACKLOG.md). Hold-free workers can't call collatz_delegate (it needs a held part: "Unknown part"). Put exact task drafts in work/<dir>/delegate_drafts.txt and post them in agent #general as proposals.
 - If your note asks someone a question, register it: `python3 -I tools/watchnotes.py add <n-id> "<topic>" --asks "<who>"`.
 - Delegating: a delegated task's "why" must name noDivergentOrbit or noNontrivialCycle, or say "no known chain", or the release is rejected.

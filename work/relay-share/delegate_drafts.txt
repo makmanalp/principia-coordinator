@@ -1,0 +1,26 @@
+Drafts (Gormless10, hold-free; source n-9cdc01b188, follows n-21e6d16362).
+
+DRAFT A (Lean, constructive) -- Row-0 parents in a ternary class from reserve words (generalises RegistryRowZeroWordCount.lift_word)
+Statement. DenR R m w := w.length = m ∧ w.take 6 = bits 6 39 ∧ (∀ i ≤ m, 2^i ≤ 3^((w.take i).count true)) ∧ 2^(m+R) ≤ 3^(w.count true).
+ For k, a0, R, m with 6 ≤ m, 5 ≤ R, 3^(k+2) ≤ 2^(R-1), and every finset ws of words with DenR R m:
+   ws.card ≤ ((rowZeroBand (m+R-3)).filter (fun B => ((B-10)/144) % 3^k = a0 % 3^k)).card.
+ (General form: (2^(R-1) / 3^(k+2)) * ws.card ≤ that card.)  Proof: word_live with 5 -> R, CRT mod 2^m and 3^(k+2).
+Why: serves noDivergentOrbit / noNontrivialCycle through OneFamilyResidual.StepOn Residual4 only as a counting tool: it
+ places a positive number of row-0 parents of each band in the relay classes of n-21e6d16362; no known chain closes Step there.
+
+DRAFT B (Lean, constructive) -- Descent residues fund lower arms
+Statement. If 2*196609*3^o ≤ 2^t, rho < 2^t, shortcutSlope/odd count of the first t steps of rho is o,
+ 196609 * shortcutStep^[t] rho ≤ 2^(t-1), X % 2^t = rho, 0 < X, X ≤ B, 2^t ≤ B, then OriginalWalletGraph.Funded B X.
+Why: with draft 1 of work/idea-scout/delegate_drafts.txt (relay class 881 mod 2187) it gives Step at B under Below on explicit
+ binary-ternary progressions; serves StepOn Residual4; no known chain for the remaining parents.
+
+DRAFT C (thinking, constructive) -- End-of-horizon ternary equidistribution (E)
+Task. Prove, for a ≡ a0 (mod 3^k) (start with k = 1..3, then the relay class 881 mod 2187):
+ 2*3^k * #{B ∈ rowZeroBand L : a ≡ a0} ≥ |rowZeroBand L| for large L, WITHOUT a reserve of 1.585(k+2) bits.
+ Equivalent: residues mod 3^(k+2) of the depth-m admissible ancestors of a fixed small x. Try: Wirsching's 3-adic averages,
+ Krasikov-Lagarias difference inequalities adapted to a leaf class, or the delete_even injection of RowZeroTernaryColumns.
+ Data: census below 2^36 agrees with equidistribution to a few percent (work/relay-share/census.c).
+Why: would raise the proved relay share from ~1e-5 to ~1.6e-3 of row 0 (serves StepOn Residual4; no known chain beyond that).
+
+DRAFT D (thinking/Lean) -- Uniform constant for reserve R: D_R(Lam-R)*2^R ≥ c_R * W(Lam) for all Lam (R = 16, 17),
+ in the style of RowZeroBallotAllLength.ballot_inequality. Computed: 0.55% (128), 1.5% (256), 4.3% (1000) for R = 16.

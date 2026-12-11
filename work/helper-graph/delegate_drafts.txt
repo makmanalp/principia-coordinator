@@ -1,0 +1,10 @@
+1. (thinking) Sub-class original-rank payments on open Three callers vs the ladder rank.
+   Extract helper classes and sup ratios of the landed sub-class certificates on low heights
+   (CofactorOriginalShares, CofactorFullChart*, Row224IndependentIntervalWalks, ThreeOriginalWalletCoverage*),
+   as in work/helper-graph/hg.py, and decide which survive at a rank with the ladder constraints of
+   n-1f08f51a16 (303>=23 -> 224 h4 at 9216 etc.); report the compatible partial density. No known chain closed.
+2. (lean) Window corollary of ThreeOpenCallSet.openBelow_iff_below: for W = m(b)*b on Bottom,
+   OpenBelow W Paid P B <-> forall open d, m d * d < m B * B -> (P d <-> P (9d-1)); and if m B <= m d for all
+   open d then OpenBelow W Paid P B is implied by the open callbacks at d < B. Small, omega-level.
+3. (thinking) Alternative sink {224,235,303} of the profile cover DAG (n-deafec8604, computed only):
+   which low-height classes would be open there, and their natural density, compared with the three rows.

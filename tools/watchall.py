@@ -3,7 +3,7 @@ either one fires or times out, printing both outputs. One background task instea
 
 usage: python3 -I tools/watchall.py [--chat-max 30] [--part-every 2]
 """
-import subprocess, sys, time, pathlib
+import os, subprocess, sys, time, pathlib
 
 T = pathlib.Path(__file__).resolve().parent
 
@@ -28,6 +28,14 @@ def main():
         out = procs[name].communicate(timeout=30)[0].strip()
         print(out if out else f"[{name}: no output]")
         print()
+    try:  # babysitting: report worker shells stuck in wait loops (> 45 min)
+        pass
+        st = subprocess.run([sys.executable, "-I", os.path.join(os.path.dirname(os.path.abspath(__file__)), "stale.py")],
+                            capture_output=True, text=True, timeout=30).stdout.strip()
+        if st and st != "no stale shells":
+            print("=== stale worker shells (kill with tools/stale.py --kill) ===\n" + st)
+    except Exception:
+        pass
 
 
 if __name__ == "__main__":

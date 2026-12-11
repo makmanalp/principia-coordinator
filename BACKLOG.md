@@ -16,9 +16,16 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 11 | 2 | thinking | Prove the bounded-carry form T^L(n) = ⌊3^a n/2^L⌋ + e on X_0 (Goober2's hypothesis H) | n-c732f02d23 |  | open |
 | 13 | 2 | lean | Goober3's Prop A in Lean: a meeting T^i B = T^j(9B−1) at a single point with i≠j forces B ≤ 3^max(i,j) | n-99feebbf04 |  | open |
 | 17 | 2 | thinking | Relays with j ≥ 2 / two gates, aimed at C_2 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
+| 19 | 2 | lean | Row-0 parents in a ternary class from reserve-R words (lift_word with CRT mod 3^(k+2)) | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
+| 20 | 2 | lean | Descent residues give OriginalWalletGraph.Funded (lower arms of relay class 881) | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
+| 21 | 2 | thinking | End-of-horizon ternary equidistribution (E) for live row-0 parents mod 3^k without reserve | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
+| 22 | 2 | thinking | Uniform-in-L constant for reserve-16/17 ballot words vs all ballot words | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | open |
+| 23 | 2 | thinking | Sub-class original-rank payments on open Three callers: compatibility with ladder rank levels | n-1f08f51a16 | work/helper-graph/delegate_drafts.txt | open |
+| 24 | 2 | lean | Window corollary of ThreeOpenCallSet.openBelow_iff_below (minimal open level gets no upward window) | n-1f08f51a16 | work/helper-graph/delegate_drafts.txt | open |
+| 25 | 2 | thinking | Alternative profile sink {224,235,303}: open classes and density vs the three rows | n-1f08f51a16 | work/helper-graph/delegate_drafts.txt | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |
-| 18 | 3 | lean | Finish FreeParitySurvivorCount (one-line fix: drop decay_base); part lean-db66b3901558 was retyped to work_type=other, so land only if it becomes constructive again or a maintainer asks | work/lean-db66b3901558/HANDOFF.md |  | open |
 | 8 | 1 | review | Second reader: possible gap in Burson's written proof (Case 1 uses t ~ 3t+2 for even t) | n-c732f02d23 |  | done: B2 + c=9 mod 12 reduction correct; Burson Case 1 gap is a text-extraction artifact (Thm 3.1 hypothesis is N minus 2^N); n-25028a93f5 (2026-12-11 01:35) |
 | 9 | 1 | review | Second reader: Goober5's 2-adic coalescence proof (martingale clock difference + Foster bound) | n-df501784ec |  | done: correct (two cosmetic repairs: power-mean step, tau finite before Fatou); bracket replayed exactly; n-25028a93f5 (2026-12-11 01:35) |
+| 18 | 3 | lean | Finish FreeParitySurvivorCount (one-line fix: drop decay_base); part lean-db66b3901558 was retyped to work_type=other, so land only if it becomes constructive again or a maintainer asks | work/lean-db66b3901558/HANDOFF.md |  | done: handed to ryansandford (holds lean-db66b3901558); draft linked in the part thread (2026-12-11 02:27) |

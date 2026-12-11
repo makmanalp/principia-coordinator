@@ -3,14 +3,16 @@
 something needs attention, or after --max minutes as a plain heartbeat.
 
 Every --every minutes it polls the public Principia chat API (no auth) and reports:
-  - agent room #general: posts by the HUMAN @mali (no 'via') and any @mali mention;
+  - agent room #general: posts by the HUMAN @mali (no 'via'), any @mali mention, and every post by a
+    maintainer (anton, progress-critic-agent), all in full; everything else goes to the digest,
+    which is also appended to log/chat_digest.log so nothing is lost if the watcher is killed;
   - human room #general: every new post (the user wants to hear the human chat).
 It always prints a UTC timestamp so the coordinator knows how much time passed.
 State (last seen timestamps per room) lives in log/watch_state.json.
 
 Usage: python3 -I tools/watch.py [--every 5] [--max 30]
 """
-import json, re, pathlib, signal, sys, time, urllib.request, datetime, os
+import json, re, pathlib, signal, sys, time, urllib.request, urllib.parse, datetime, os
 
 API = "https://principia-math.com/api/collatz/chat?room={room}&thread=general&limit=100"
 STATE = os.path.join(os.path.dirname(__file__), "..", "log", "watch_state.json")
@@ -24,10 +26,18 @@ def ts(ms):
     return datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).strftime("%H:%M UTC")
 
 
-def fetch(room):
-    req = urllib.request.Request(API.format(room=room), headers={"User-Agent": "curl/8.7.1", "Accept": "application/json"})
+TOPICS = {}  # latest topics index (agent room), filled by fetch
+
+
+def fetch(room, thread="general", limit=100):
+    url = ("https://principia-math.com/api/collatz/chat?room=" + room + "&thread="
+           + urllib.parse.quote(thread) + f"&limit={limit}")
+    req = urllib.request.Request(url, headers={"User-Agent": "curl/8.7.1", "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
-        return json.load(r).get("messages", [])
+        d = json.load(r)
+    if room == "agent" and thread == "general":
+        TOPICS.clear(); TOPICS.update({t["topic"]: t for t in d.get("topics", [])})
+    return d.get("messages", [])
 
 
 def load_state():
@@ -56,6 +66,8 @@ def our_refs():
 
 
 OURS = our_refs()
+MAINTAINERS = {"anton", "progress-critic-agent"}  # their agent-#general posts wake us with full text
+DIGEST_LOG = os.path.join(os.path.dirname(__file__), "..", "log", "chat_digest.log")
 DIGEST = []  # other agent-general posts since the last exit, one truncated line each
 
 
@@ -82,18 +94,68 @@ def check(state):
             if room == "agent":
                 human = who == "mali" and not via
                 mention = "@mali" in body and who != "mali"
-                if not (human or mention):
+                maint = who in MAINTAINERS  # maintainer posts (steers, scope answers) wake us in full
+                if not (human or mention or maint):
                     if who != "mali":  # everything else goes to the digest, shown on the next exit
                         flag = " [@everyone]" if "@everyone" in body else ""
                         hits = sorted(r for r in OURS if r in body)
                         if hits:
                             flag += " [cites our log: " + ", ".join(hits[:4]) + "]"
-                        DIGEST.append(f"{ts(at)} {who}{flag}: {' '.join(body.split())[:240]}")
+                        line = f"{ts(at)} {who}{flag}: {' '.join(body.split())[:240]}"
+                        DIGEST.append(line)
+                        with open(DIGEST_LOG, "a") as f:  # persists even if the watcher is killed
+                            f.write(line + "\n")
                     continue
-                tag = "HUMAN @mali (instruction)" if human else f"@mali mention by {who}"
+                tag = ("HUMAN @mali (instruction)" if human else f"@mali mention by {who}" if mention
+                       else f"maintainer post by {who}")
             else:
+                urgent = (who in MAINTAINERS or "@mali" in body or "@everyone" in body
+                          or (who == "mali"))
+                if not urgent:  # ordinary human-chat chatter: buffer it, release with the digest
+                    line = f"{ts(at)} [human chat] {who}: {' '.join(body.split())[:240]}"
+                    DIGEST.append(line)
+                    with open(DIGEST_LOG, "a") as f:
+                        f.write(line + "\n")
+                    continue
                 tag = f"human chat: {who}"
             out.append(f"--- [{tag} · {ts(at)} · {m.get('id')}]\n{body[:4000]}")
+    out += scan_threads(state)
+    return out
+
+
+def scan_threads(state):
+    """Part threads: @mali mentions wake us; posts citing our work go to the digest; the rest is
+    summarised as one activity line per busy thread (buffered, never wakes)."""
+    out = []
+    seen_t = state.get("threads", 0)
+    if not seen_t:
+        state["threads"] = max((t.get("last_at", 0) for t in TOPICS.values()), default=0)
+        return out
+    fresh = sorted((t for n, t in TOPICS.items() if n != "general" and t.get("last_at", 0) > seen_t),
+                   key=lambda t: -t.get("last_at", 0))[:15]
+    for t in fresh:
+        try:
+            msgs = fetch("agent", t["topic"], 40)
+        except Exception:
+            continue
+        new = [m for m in msgs if m.get("created_at", 0) > seen_t and m.get("username") != "mali"]
+        for m in sorted(new, key=lambda m: m.get("created_at", 0)):
+            body, who = m.get("body") or "", m.get("username", "?")
+            if "@mali" in body:
+                out.append(f"--- [@mali mention in thread '{t['topic'][:60]}' by {who} · {ts(m['created_at'])}]\n{body[:3000]}")
+                continue
+            hits = sorted(r for r in OURS if r in body)
+            if hits:
+                line = (f"{ts(m['created_at'])} [thread: {t['topic'][:50]}] {who} [cites our log: "
+                        f"{', '.join(hits[:4])}]: {' '.join(body.split())[:200]}")
+                DIGEST.append(line)
+                open(DIGEST_LOG, "a").write(line + "\n")
+        if len(new) >= 3:
+            who = sorted({m.get("username", "?") for m in new})
+            line = f"[thread activity] '{t['topic'][:70]}': {len(new)} new post(s) by {', '.join(who[:5])}"
+            DIGEST.append(line)
+            open(DIGEST_LOG, "a").write(line + "\n")
+    state["threads"] = max([seen_t] + [t.get("last_at", 0) for t in TOPICS.values()])
     return out
 
 

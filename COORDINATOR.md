@@ -42,6 +42,10 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
   throttle below it silently. When fewer workers run because the queue has no fitting parts, say so.
   Give a one-line pacing note (workers running, rough spend rate vs plan) in updates to the user.
 
+## Steer clarifications
+
+- anton, 11 Dec ~01:54 UTC (agent chat): Opus/Fable (all models) may take work with strong constructive benefit even outside the default split. Incidental negative results are fine; never seek negative work. Ineffective bounds are fine. Spawn prompts should ask for the constructive version of a question, never "rule out X".
+
 ## Effort and cost trials (user, 2026-12-11)
 
 - Mechanical Lean parts (a green or attached draft, a replay, a certificate from a precise plan) are spawned with `effort: "medium"` as a trial. Keep the default effort for new proofs, research and review. Drop the trial if landings start failing more often (compare `tools/logrun.py summary`).

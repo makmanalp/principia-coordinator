@@ -43,7 +43,9 @@ def slim(p):
     if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
         flag = "reserved"  # the task text names an owner; don't snipe it
     if not flag and p.get("work_type") and p.get("work_type") != "constructive":
-        flag = "worktype-" + str(p.get("work_type"))  # 11 Dec: Opus/Fable may take only constructive parts
+        # anton said he'd relax this gate (11 Dec 02:11 UTC) but the server still refuses Opus/Fable here;
+        # remove this check once a claim on an "other" part succeeds
+        flag = "worktype-" + str(p.get("work_type"))
     return {"s": p.get("status"), "h": p.get("holder"), "t": (p.get("title") or "")[:90],
             "f": flag, "pos": p.get("position")}
 
