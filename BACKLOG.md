@@ -41,6 +41,7 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 56 | 2 | thinking | Row 314 return words by 3-adic depth: exact Z_3 measure covered by affordable whole-2-adic helper cells | n-ea9ccefd38 | work/doofus5/delegate_drafts.txt | open |
 | 57 | 2 | review | Recheck price of the mod 3^45 generic cell at the actual buyer; rerun generic search for odd Kept family | n-ea9ccefd38 | work/doofus5/delegate_drafts.txt | open |
 | 58 | 2 | thinking | Pumped return-word families: insert automaton loops (e.g. 8->16->8) after a gate prefix; self-similar 3-adic set per gate, Kept Middle first | n-163257e880 |  | open |
+| 63 | 2 | lean | Instantiate Row314AnchorCylinders.cut_paid_raise at E = Row314BuyerFootprints.Allowed L (Buyer remaining_iff) once BuyerFootprints builds | n-47b52c46f1 |  | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |

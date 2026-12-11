@@ -1,6 +1,6 @@
 **Serves.** noNontrivialCycle and noDivergentOrbit through `Row314IndependentSynchronized.open_steps_iff_remaining` and `Row314IntegerAnchorsIndependent.open_steps_iff_remaining` (n-8fd3453183). Lean landing of the two results in Doofus7's n-909602e7a7. Hold-free: no open part covers this.
 
-**Landed.** `Collatz/Community/Ledger/Row314AnchorCylinders.lean` (check CHECKID). Sorry-free, standard axioms. It imports the hosted `Row314IntegerAnchorsIndependent` and `Row314MiddleRaise`.
+**Landed.** `Collatz/Community/Ledger/Row314AnchorCylinders.lean` (check cd248c29bc2e49d192898d4fc4178a2b). Sorry-free, standard axioms. It imports the hosted `Row314IntegerAnchorsIndependent` and `Row314MiddleRaise`.
 
 **1. Floor is empty on the −17 and −9 cylinders (2-adic).**
 - `image_low_empty (b) : ¬Row314StratifiedPrice.Image LowDonors b`, because parent(4775+8192t) ≡ 64562 (mod 2^18) for every t.

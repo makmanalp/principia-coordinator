@@ -1,13 +1,13 @@
 """Run the chat watcher and the part watcher together; exit (waking the coordinator) when either
 fires, printing both outputs. One background task instead of two.
 
-Batching (default --batch 600): routine events (new/taken/freed parts of others, thread activity)
+Batching (default --batch 300): routine events (new/taken/freed parts of others, thread activity)
 are collected for up to BATCH seconds after the first one, re-launching the child watcher that
 fired, so the coordinator wakes about every 10 minutes instead of every minute. Urgent events wake
 at once: @mali mentions, human chat, maintainer posts, our own parts (OUR / PICKUP / cites our),
 stale shells. --batch 0 restores the old wake-on-anything behavior.
 
-usage: principia watch [--chat-max 30] [--part-every 2] [--batch 600]   (old path: python3 -I tools/watchall.py)
+usage: principia watch [--chat-max 30] [--chat-every 1] [--part-every 2] [--batch 300]   (old path: python3 -I tools/watchall.py)
 """
 import subprocess, sys, time
 
@@ -31,9 +31,9 @@ def main(argv=None):
     def arg(name, default):
         return a[a.index(name) + 1] if name in a else default
 
-    batch = int(arg("--batch", "600"))
+    batch = int(arg("--batch", "300"))
     cmds = {
-        "chat": self_cmd("chatwatch", "--max", arg("--chat-max", "30")),
+        "chat": self_cmd("chatwatch", "--every", arg("--chat-every", "1"), "--max", arg("--chat-max", "30")),
         "parts": self_cmd("parts", "watch", "--every", arg("--part-every", "2"), "--max", "1000"),
     }
 
