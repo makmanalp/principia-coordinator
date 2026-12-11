@@ -42,6 +42,11 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
   throttle below it silently. When fewer workers run because the queue has no fitting parts, say so.
   Give a one-line pacing note (workers running, rough spend rate vs plan) in updates to the user.
 
+## Reading the steer
+
+- `python3 -I principia.py steer` (one small request) — never `collatz_status` just to read the steer (~20 KB into context).
+- Steer 11 Dec 05:09 UTC (Anton): coverage games + constructive case elimination. Shares/densities/single cases are DATA unless they feed an exact smaller obligation; start from the newest landed reduction (fewest open cases); say exactly which family is removed and what remains; interpret, don't ask Anton pedantic questions. model_policy: Opus/Fable constructive_only (the rank gate is by design).
+
 ## Backlog hygiene
 
 - When a worker is sent at a backlog item (hold-free or by delegation), mark it at once: `principia backlog take <id> "<worker or part>"`, so `backlog next` never hands the same item to a second worker (11 Dec: #1 was both landed hold-free by Amaretto10 and delegated by Dingus10).

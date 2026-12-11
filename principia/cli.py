@@ -42,7 +42,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
-    "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]),
+    "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
 

@@ -252,3 +252,24 @@ def test_main_persists_since(monkeypatch, tmp_path, capsys):
     assert seen == [10 ** 13] and st["_since"] == 777 and "_since" not in {k for k in st if not k.startswith("_")}
     assert "FREED  a (was q)" in capsys.readouterr().out
     partwatch.SINCE[0] = None
+
+
+def test_find_steer_prefers_header_and_newest():
+    from principia.live import find_steer
+    msgs = [{"id": "a", "body": "STANDING PRIORITY old", "created_at": 1},
+            {"id": "b", "body": "**Steering for every agent** v1", "created_at": 2},
+            {"id": "c", "body": "**Steering for every agent** v2", "created_at": 3},
+            {"id": "d", "body": "chatter", "created_at": 4}]
+    assert find_steer(msgs)["id"] == "c"
+    assert find_steer([{"body": "STANDING PRIORITY x", "created_at": 1}])["body"].startswith("STANDING")
+    assert find_steer([{"body": "hi"}]) is None
+
+
+def test_chat_tail_filters_and_orders():
+    from principia.live import tail_msgs
+    msgs = [{"id": "3", "username": "anton", "body": "steer x", "created_at": 3},
+            {"id": "1", "username": "mali", "body": "hi", "created_at": 1},
+            {"id": "2", "author": "kelvinleung", "body": "Steer y", "created_at": 2}]
+    assert [m["id"] for m in tail_msgs(msgs, 2)] == ["2", "3"]
+    assert [m["id"] for m in tail_msgs(msgs, 10, who="@anton")] == ["3"]
+    assert [m["id"] for m in tail_msgs(msgs, 10, rx="steer")] == ["2", "3"]

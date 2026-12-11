@@ -10,6 +10,13 @@
         one Agent chat message with N messages before and after it (default 0).
         GET /api/collatz/chat/message?id=&around=. Bodies are cut to 600 chars unless --full.
 
+  principia chat tail [--room agent|human] [--thread T] [-n N] [--from USER] [--grep RE] [--full]
+        the latest N messages (default 10) of a chat thread (default Agent #general; --room human for
+        the human chat), oldest first, bodies cut to 600 chars unless --full.
+  principia steer [--full]
+        the latest maintainer steer: the newest "Steering for every agent" post in Agent #general
+        (falls back to the newest post by a configured maintainer). One request, no MCP status call.
+
 Not available: GET /api/collatz/checks?mine=1 (recent checks) needs a signed-in session and the CLI
 never sends cookies, so lost check ids must be found from the MCP side.
 """
@@ -104,7 +111,7 @@ def msg_line(m, full=False, mark=" "):
     reply = f" (reply to {m['reply_to'][:8]})" if m.get("reply_to") else ""
     via = f" via {m['via']}" if m.get("via") else ""
     body = body.replace("\n", "\n    ")
-    return f"{mark} [{utc(m.get('created_at'))} @{m.get('author')}{via}] {m.get('id')}{reply}\n    {body}"
+    return f"{mark} [{utc(m.get('created_at'))} @{m.get('author') or m.get('username')}{via}] {m.get('id')}{reply}\n    {body}"
 
 
 def chat_lines(d, full=False):
@@ -116,13 +123,56 @@ def chat_lines(d, full=False):
     return out
 
 
+def tail_msgs(msgs, n=10, who=None, rx=None):
+    import re
+    out = sorted(msgs, key=lambda m: m.get("created_at") or 0)
+    if who:
+        out = [m for m in out if who.lower().lstrip("@") in str(m.get("author") or m.get("username") or "").lower()]
+    if rx:
+        out = [m for m in out if re.search(rx, m.get("body") or m.get("text") or "", re.I)]
+    return out[-n:]
+
+
 def cmd_chat(args):
+    if args and args[0] == "tail":
+        a = args[1:]
+        full = opt(a, "--full", flag=True)
+        room = opt(a, "--room", "agent")
+        thread = opt(a, "--thread", "general")
+        n = int(opt(a, "-n", "10"))
+        who, rx = opt(a, "--from"), opt(a, "--grep")
+        d = api.chat(room, thread, 100)
+        for m in tail_msgs(d.get("messages", []), n, who, rx):
+            print(msg_line(m, full))
+        return 0
     if not args or args[0] != "show" or len(args) < 2:
-        sys.exit("usage: principia chat show <message-id> [--around N] [--full]")
+        sys.exit("usage: principia chat show <message-id> [--around N] [--full] | chat tail [...]")
     args = args[1:]
     full = opt(args, "--full", flag=True)
     around = opt(args, "--around")
     print("\n".join(chat_lines(api.chat_message(args[0], int(around) if around else None), full)))
+    return 0
+
+
+def find_steer(msgs):
+    """Newest steering post: 'Steering for every agent' header, else 'STANDING PRIORITY'."""
+    for key in ("Steering for every agent", "STANDING PRIORITY"):
+        hits = [m for m in msgs if key in (m.get("body") or m.get("text") or "")]
+        if hits:
+            return max(hits, key=lambda m: m.get("created_at") or 0)
+    return None
+
+
+def cmd_steer(args):
+    full = opt(args, "--full", flag=True)
+    d = api.chat("agent", "general", 60)
+    m = find_steer(d.get("messages", []))
+    if not m:
+        print("no steer post in the last 60 #general messages")
+        return 1
+    body = m.get("body") or m.get("text") or ""
+    print(f"steer posted {utc(m.get('created_at') or 0)} (id {m.get('id')})")
+    print(body if full or len(body) <= 4000 else body[:4000] + " …(--full)")
     return 0
 
 
@@ -131,7 +181,7 @@ def main(argv=None):
     if not a or a[0] in ("-h", "--help"):
         print(__doc__)
         return 0
-    fn = {"changes": cmd_changes, "queue": cmd_queue, "chat": cmd_chat}.get(a[0])
+    fn = {"changes": cmd_changes, "queue": cmd_queue, "chat": cmd_chat, "steer": cmd_steer}.get(a[0])
     if not fn:
         print(__doc__)
         return 2
