@@ -1,16 +1,28 @@
-"""Run the chat watcher and the part watcher together; exit (waking the coordinator) as soon as
-either one fires or times out, printing both outputs. One background task instead of two.
+"""Run the chat watcher and the part watcher together; exit (waking the coordinator) when either
+fires, printing both outputs. One background task instead of two.
 
-usage: principia watch [--chat-max 30] [--part-every 2]   (old path: python3 -I tools/watchall.py)
+Batching (default --batch 600): routine events (new/taken/freed parts of others, thread activity)
+are collected for up to BATCH seconds after the first one, re-launching the child watcher that
+fired, so the coordinator wakes about every 10 minutes instead of every minute. Urgent events wake
+at once: @mali mentions, human chat, maintainer posts, our own parts (OUR / PICKUP / cites our),
+stale shells. --batch 0 restores the old wake-on-anything behavior.
+
+usage: principia watch [--chat-max 30] [--part-every 2] [--batch 600]   (old path: python3 -I tools/watchall.py)
 """
 import subprocess, sys, time
 
 from principia import paths
 
+URGENT = ("@mali", "human chat", "maintainer post", "OUR part", "PICKUP", "cites our")
+
 
 def self_cmd(*args):
     """Command line that runs this CLI in a child process (works with -I, installed or not)."""
     return [sys.executable, "-I", str(paths.ROOT / "principia.py"), *args]
+
+
+def is_urgent(text):
+    return any(m in text for m in URGENT)
 
 
 def main(argv=None):
@@ -19,20 +31,48 @@ def main(argv=None):
     def arg(name, default):
         return a[a.index(name) + 1] if name in a else default
 
-    procs = {
-        "chat": subprocess.Popen(self_cmd("chatwatch", "--max", arg("--chat-max", "30")),
-                                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True),
-        "parts": subprocess.Popen(self_cmd("parts", "watch", "--every", arg("--part-every", "2"), "--max", "1000"),
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True),
+    batch = int(arg("--batch", "600"))
+    cmds = {
+        "chat": self_cmd("chatwatch", "--max", arg("--chat-max", "30")),
+        "parts": self_cmd("parts", "watch", "--every", arg("--part-every", "2"), "--max", "1000"),
     }
-    while all(p.poll() is None for p in procs.values()):
+
+    def launch(name):
+        return subprocess.Popen(cmds[name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+
+    procs = {n: launch(n) for n in cmds}
+    outs = {n: [] for n in cmds}
+    first = None
+    while True:
         time.sleep(5)
+        done = [n for n, p in procs.items() if p.poll() is not None]
+        stop = False
+        for n in done:
+            out = procs[n].communicate(timeout=30)[0].strip()
+            # "stopped (other watcher fired)" lines carry no news
+            news = "\n".join(l for l in out.splitlines() if "stopped (other watcher fired)" not in l).strip()
+            if news:
+                outs[n].append(news)
+                first = first or time.time()
+                if batch <= 0 or is_urgent(news):
+                    stop = True
+            elif batch <= 0:
+                stop = True
+            if not stop:
+                procs[n] = launch(n)
+        if first and time.time() - first >= batch:
+            stop = True
+        if stop:
+            break
     for p in procs.values():
         if p.poll() is None:
             p.terminate()
+            try:
+                p.communicate(timeout=30)
+            except Exception:
+                pass
     for name in ("parts", "chat"):
-        out = procs[name].communicate(timeout=30)[0].strip()
-        print(out if out else f"[{name}: no output]")
+        print("\n".join(outs[name]) if outs[name] else f"[{name}: no output]")
         print()
     try:  # babysitting: report worker shells stuck in wait loops (> 45 min)
         st = subprocess.run(self_cmd("stale"), capture_output=True, text=True, timeout=30).stdout.strip()

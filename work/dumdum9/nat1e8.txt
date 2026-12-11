@@ -1,0 +1,59 @@
+never h=0
+never h=3
+never h=5
+never h=14
+never h=17
+never h=23
+never h=24
+never h=25
+never h=27
+never h=32
+never h=38
+never h=39
+never h=40
+never h=41
+never h=42
+never h=44
+never h=48
+never h=49
+never h=50
+never h=52
+never h=55
+never h=56
+never h=57
+never h=59
+never h=60
+never h=62
+never h=67
+never h=71
+never h=72
+never h=73
+never h=75
+never h=80
+never h=83
+never h=84
+never h=87
+never h=88
+never h=89
+never h=90
+never h=92
+never h=94
+N=1000 never=418 (0.418000) comp5 49/125 own-even 202/500 maxmergeclock=225
+N=10000 never=4036 (0.403600) comp5 500/1250 own-even 2017/5000 maxmergeclock=336
+N=100000 never=39701 (0.397010) comp5 4955/12500 own-even 19910/50000 maxmergeclock=438
+N=1000000 never=383470 (0.383470) comp5 48167/125000 own-even 192106/500000 maxmergeclock=464
+N=10000000 never=3724296 (0.372430) comp5 462392/1250000 own-even 1870266/5000000 maxmergeclock=558
+N=100000000 never=36290911 (0.362909) comp5 4501894/12500000 own-even 18239866/50000000 maxmergeclock=695
+merge clock histogram (t in [2^b,2^(b+1))):
+ b=0 0
+ b=1 0
+ b=2 0
+ b=3 97656
+ b=4 6384532
+ b=5 9347180
+ b=6 10036398
+ b=7 33647068
+ b=8 4195806
+ b=9 449
+ b=10 0
+ b=11 0

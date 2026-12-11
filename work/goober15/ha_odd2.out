@@ -1,0 +1,81 @@
+== h0 -1 B0 -206 cyc(B0) -1 (1, 1) cyc(9B0-1) -136 (11, 7) direct gap (23, 17)
+   comp5 count 1 best log2(c/B)=2.245 c0= -974 (n,s)= (7, 3)
+   own1 count 7 best log2(c/B)=-1.095 c0= -926/9 (n,s)= (10, 7)
+   row244 count 15 best log2(c/B)=-4.245 c0= -12 (n,s)= (-9, -3)
+   t=0s
+== h0 -9 B0 -2510 cyc(B0) -10 (3, 2) cyc(9B0-1) -10 (3, 2) direct gap (-19, -14)
+   comp5/free count 1 best log2(c/B)=2.170 c0= -30058/3 (n,s)= (-1, -2)
+   own1/free count 5 best log2(c/B)=-0.585 c0= -15070/9 (n,s)= (1, 1)
+   row244/free count 1 best log2(c/B)=3.755 c0= -30060 (n,s)= (-1, -3)
+   t=1s
+== h0 -17 B0 -4814 cyc(B0) -136 (11, 7) cyc(9B0-1) -1 (1, 1) direct gap (-23, -21)
+   comp5 count 24 best log2(c/B)=-2.150 c0= -9790/9 (n,s)= (-18, -10)
+   own1 count 77 best log2(c/B)=-3.150 c0= -4894/9 (n,s)= (-19, -10)
+   row244 count 156 best log2(c/B)=-3.925 c0= -4268/9 (n,s)= (4, 5)
+   t=2s
+== h0 -33 B0 -9422 cyc(B0) -1 (1, 1) cyc(9B0-1) -10 (3, 2) direct gap (33, 21)
+   comp5 count 93 best log2(c/B)=-12.075 c0= -62/9 (n,s)= (-20, -5)
+   own1 count 361 best log2(c/B)=-8.095 c0= -1054/9 (n,s)= (3, 7)
+   row244 count 814 best log2(c/B)=-9.490 c0= -332/9 (n,s)= (-19, -6)
+   t=4s
+== h0 -73 B0 -20942 cyc(B0) -136 (11, 7) cyc(9B0-1) -1 (1, 1) direct gap (42, 20)
+   comp5 count 105 best log2(c/B)=-3.677 c0= -9790/9 (n,s)= (-75, -45)
+   own1 count 374 best log2(c/B)=-4.677 c0= -4894/9 (n,s)= (-76, -45)
+   row244 count 683 best log2(c/B)=-5.451 c0= -4268/9 (n,s)= (-53, -30)
+   t=9s
+== h0 -97 B0 -27854 cyc(B0) -1 (1, 1) cyc(9B0-1) -136 (11, 7) direct gap (23, 17)
+   comp5 count 102 best log2(c/B)=-7.075 c0= -206 (n,s)= (-15, -5)
+   own1 count 399 best log2(c/B)=-8.170 c0= -926/9 (n,s)= (-5, 2)
+   row244 count 918 best log2(c/B)=-11.320 c0= -12 (n,s)= (-24, -8)
+   t=15s
+== h0 -105 B0 -30158 cyc(B0) -1 (1, 1) cyc(9B0-1) -136 (11, 7) direct gap (15, 12)
+   comp5 count 120 best log2(c/B)=-6.356 c0= -1130/3 (n,s)= (-65, -37)
+   own1 count 445 best log2(c/B)=-7.771 c0= -1246/9 (n,s)= (-68, -38)
+   row244 count 1005 best log2(c/B)=-8.017 c0= -812/9 (n,s)= (-73, -41)
+   t=19s
+== h0 -113 B0 -32462 cyc(B0) -10 (3, 2) cyc(9B0-1) -1 (1, 1) direct gap (24, 11)
+   comp5 count 355 best log2(c/B)=-6.438 c0= -130622/9 (n,s)= (95, 64)
+   own1 count 1427 best log2(c/B)=-11.056 c0= -94/9 (n,s)= (-38, -17)
+   row244 count 3228 best log2(c/B)=-10.800 c0= -190468/3 (n,s)= (200, 133)
+   t=23s
+== h0 -145 B0 -41678 cyc(B0) -10 (3, 2) cyc(9B0-1) -1 (1, 1) direct gap (24, 11)
+   comp5 count 449 best log2(c/B)=-6.738 c0= -130622/9 (n,s)= (63, 44)
+   own1 count 1788 best log2(c/B)=-11.356 c0= -94/9 (n,s)= (-70, -37)
+   row244 count 4065 best log2(c/B)=-11.101 c0= -190468/3 (n,s)= (168, 113)
+   t=31s
+== h0 -153 B0 -43982 cyc(B0) -136 (11, 7) cyc(9B0-1) -10 (3, 2) direct gap (29, 14)
+   comp5 count 528 best log2(c/B)=-7.356 c0= -2110/9 (n,s)= (-66, -37)
+   own1 count 2061 best log2(c/B)=-10.356 c0= -286/9 (n,s)= (-69, -37)
+   row244 count 4750 best log2(c/B)=-7.546 c0= -740/3 (n,s)= (-44, -23)
+   t=37s
+== h0 -177 B0 -50894 cyc(B0) -1 (1, 1) cyc(9B0-1) -136 (11, 7) direct gap (69, 46)
+   comp5 count 189 best log2(c/B)=-7.660 c0= -1130/3 (n,s)= (-14, -4)
+   own1 count 704 best log2(c/B)=-9.075 c0= -1246/9 (n,s)= (-17, -5)
+   row244 count 1622 best log2(c/B)=-9.320 c0= -812/9 (n,s)= (-22, -8)
+   t=45s
+== h0 -185 B0 -53198 cyc(B0) -10 (3, 2) cyc(9B0-1) -1 (1, 1) direct gap (43, 23)
+   comp5 count 576 best log2(c/B)=-5.908 c0= -130622/9 (n,s)= (67, 46)
+   own1 count 2304 best log2(c/B)=-10.526 c0= -94/9 (n,s)= (-66, -35)
+   row244 count 5167 best log2(c/B)=-10.271 c0= -190468/3 (n,s)= (172, 115)
+   t=52s
+== h0 -193 B0 -55502 cyc(B0) -1 (1, 1) cyc(9B0-1) -10 (3, 2) direct gap (33, 21)
+   comp5 count 537 best log2(c/B)=-14.641 c0= -62/9 (n,s)= (-40, -16)
+   own1 count 2237 best log2(c/B)=-10.660 c0= -1054/9 (n,s)= (-17, -4)
+   row244 count 4749 best log2(c/B)=-12.056 c0= -332/9 (n,s)= (-39, -17)
+   t=59s
+== h0 -201 B0 -57806 cyc(B0) -1 (1, 1) cyc(9B0-1) -136 (11, 7) direct gap (23, 17)
+   comp5 count 208 best log2(c/B)=-8.131 c0= -206 (n,s)= (-43, -22)
+   own1 count 856 best log2(c/B)=-9.226 c0= -926/9 (n,s)= (-33, -15)
+   row244 count 1890 best log2(c/B)=-12.376 c0= -12 (n,s)= (-52, -25)
+   t=67s
+== h0 -217 B0 -62414 cyc(B0) -136 (11, 7) cyc(9B0-1) -136 (11, 7) direct gap (84, 51)
+   comp5/free count 62 best log2(c/B)=-3.056 c0= -67390/9 (n,s)= (-30, -17)
+   own1/free count 258 best log2(c/B)=-5.811 c0= -3338/3 (n,s)= (-28, -14)
+   row244/free count 849 best log2(c/B)=-6.471 c0= -6316/9 (n,s)= (-35, -18)
+   t=76s
+== h0 -225 B0 -64718 cyc(B0) -10 (3, 2) cyc(9B0-1) -1 (1, 1) direct gap (-14, -13)
+   comp5 count 703 best log2(c/B)=-10.950 c0= -695870/9 (n,s)= (184, 123)
+   own1 count 2796 best log2(c/B)=-14.415 c0= -94/9 (n,s)= (-16, -1)
+   row244 count 6344 best log2(c/B)=-14.159 c0= -190468/3 (n,s)= (222, 149)
+   t=84s
+== h0 -241 B0 -69326 cyc(B0) -1 (1, 1) cyc(9B0-1) -10 (3, 2) direct gap (14, 9)

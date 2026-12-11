@@ -1,0 +1,27 @@
+fwd 0 540 t 0
+fwd 5 2334 t 0
+fwd 10 6236 t 0
+fwd 15 11927 t 0
+fwd 20 16041 t 0
+fwd 25 12197 t 0
+fwd 30 6945 t 0
+fwd 35 3357 t 0
+fwd 40 1515 t 0
+fwd 45 610 t 0
+fwd 50 241 t 0
+fwd 55 88 t 0
+fwd 60 29 t 0
+fwd 65 8 t 0
+need sizes [340, 539, 801, 1126, 1509, 1887, 2295, 2814, 3491, 4331, 5264, 6221, 7206, 8232, 9336, 10602, 11906, 13199, 14306, 15233, 15826, 15969, 15678, 14985, 14065, 13021, 11936, 10803, 9597, 8417, 7345, 6283, 5266, 4355, 3494, 2754, 2120, 1590, 1180, 873, 625, 449, 326, 232, 176, 132, 99, 78, 58, 39, 30, 20, 14, 7, 5, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] t 1
+gate 0 words 62 cells 6 t 1
+gate 100 words 7103 cells 462 t 1
+gate 200 words 13971 cells 911 t 1
+gate 300 words 21740 cells 1424 t 1
+gate 400 words 28538 cells 1850 t 1
+gate 500 words 35672 cells 2308 t 1
+gate 600 words 43215 cells 2798 t 1
+gate 700 words 49286 cells 3187 t 1
+gate 800 words 57450 cells 3697 t 1
+gate 900 words 65181 cells 4219 t 1
+gate 1000 words 72274 cells 4695 t 1
+DONE words 73509 cells 4783 skipped n<20 0 t 1

@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/Users/mali/projects/principia-collatz/work/think-5763d544b76a/srch.py", line 138, in <module>
+    for rec in sorted(records): f.write(','.join(map(str,rec))+'\n')
+                                ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+OSError: [Errno 28] No space left on device
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/mali/projects/principia-collatz/work/think-5763d544b76a/srch.py", line 136, in <module>
+    with open(out+'.csv','w') as f:
+         ~~~~^^^^^^^^^^^^^^^^
+OSError: [Errno 28] No space left on device

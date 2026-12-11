@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<repo>/work/jester4/verify.py", line 60, in <module>
+    kk,x,r=best; lr,hp,n,s,free,kind,S,C,b3,a2=x
+    ^^^^^^
+TypeError: cannot unpack non-iterable NoneType object

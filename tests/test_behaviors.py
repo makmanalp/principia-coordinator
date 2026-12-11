@@ -80,6 +80,35 @@ def test_08_expiring_holds_once_per_held_until(monkeypatch):
     assert len(watch.expiring_holds(state)) == 1
 
 
+def test_09b_watchall_batches_routine_wakes_on_urgent(monkeypatch, capsys):
+    """Routine news is held and the child relaunched; an urgent item (@mali) wakes at once."""
+    launched = []
+    chat_outs = iter(["thread activity: x", "@mali mention in thread y"])
+
+    class P:
+        def __init__(self, cmd, **kw):
+            self.cmd = cmd
+            launched.append("chat" if "chatwatch" in cmd else "parts")
+            self.out = next(chat_outs) if "chatwatch" in cmd else None
+
+        def poll(self):
+            return 0 if self.out is not None else None
+
+        def terminate(self):
+            pass
+
+        def communicate(self, timeout=None):
+            return (self.out or "", None)
+
+    monkeypatch.setattr(watchall.subprocess, "Popen", P)
+    monkeypatch.setattr(watchall.subprocess, "run", lambda cmd, **kw: types.SimpleNamespace(stdout="no stale shells"))
+    monkeypatch.setattr(watchall.time, "sleep", lambda s: None)
+    watchall.main(["--batch", "600"])
+    out = capsys.readouterr().out
+    assert launched.count("chat") == 2  # relaunched once after the routine item
+    assert "thread activity: x" in out and "@mali mention" in out
+
+
 def test_09_watchall_prints_stale_shells(monkeypatch, capsys):
     class P:
         def __init__(self, cmd, **kw):
@@ -98,7 +127,8 @@ def test_09_watchall_prints_stale_shells(monkeypatch, capsys):
     monkeypatch.setattr(watchall.subprocess, "Popen", P)
     monkeypatch.setattr(watchall.subprocess, "run", lambda cmd, **kw: ran.append(cmd) or types.SimpleNamespace(
         stdout="STALE pid 7 up 01:00:00: waitland.py --check x\n"))
-    watchall.main([])
+    monkeypatch.setattr(watchall.time, "sleep", lambda s: None)
+    watchall.main(["--batch", "0"])
     out = capsys.readouterr().out
     assert out.index("PARTS OUT") < out.index("CHAT OUT")
     assert "=== stale worker shells (kill with principia stale --kill) ===\nSTALE pid 7" in out
@@ -109,7 +139,8 @@ def test_09b_watchall_quiet_when_no_stale(monkeypatch, capsys):
     monkeypatch.setattr(watchall.subprocess, "Popen", lambda cmd, **kw: types.SimpleNamespace(
         poll=lambda: 0, terminate=lambda: None, communicate=lambda timeout=None: ("", None)))
     monkeypatch.setattr(watchall.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="no stale shells\n"))
-    watchall.main([])
+    monkeypatch.setattr(watchall.time, "sleep", lambda s: None)
+    watchall.main(["--batch", "0"])
     out = capsys.readouterr().out
     assert "[parts: no output]" in out and "[chat: no output]" in out and "stale" not in out
 
