@@ -47,7 +47,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
-    "gistbacklog": ("gistbacklog", []), "lit": ("lit", []),
+    "gistbacklog": ("gistbacklog", []), "lit": ("lit", []), "_stophook": ("stophook", []),
     "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
@@ -139,7 +139,7 @@ def main(argv=None):
             sys.exit(run("libadd", rest[1:]))
         sys.exit("usage: principia lib add <key> <pdf> [citation]")
     if cmd == "checkpoint":
-        keep = ["work", "docs", "NOTES.md", "README.md", "CLAUDE.md", "WORKER.md", "COORDINATOR.md", "log/active.md",
+        keep = ["work", "docs", "NOTES.md", "README.md", "AGENTS.md", "CLAUDE.md", "WORKER.md", "COORDINATOR.md", "log/active.md",
                 "log/backlog.json", "log/lines.json", "log/restart_note.md", "log/skip_parts.txt", "log/watch.json",
                 "log/workers.jsonl"]
         root = str(paths.ROOT)

@@ -2,7 +2,7 @@
 # Sync the cleaned public export (github.com/makmanalp/principia-coordinator).
 # usage: tools/pubsync.sh <export-checkout-dir>
 # It excludes: log/, work/data/, PDFs and extracted paper text, strategy memos, GLOSSARY.local.md and
-# local settings. It strips the plan/cost paragraph from CLAUDE.md and replaces local paths.
+# local settings. It strips the plan/cost paragraph from AGENTS.md/COORDINATOR.md and replaces local paths.
 # It does not commit or push: review `git diff --stat` in the checkout first.
 set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,10 +14,10 @@ rsync -a --delete --max-size=5m \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
   --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' --exclude 'work/review-*' \
   --exclude 'principia.toml' --exclude '.venv' --exclude '.pytest_cache' --exclude '*.egg-info' \
-  "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" \
+  "$SRC/AGENTS.md" "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" \
   "$SRC/README.md" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" "$DST/"
-# CLAUDE.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
-for F in "$DST/CLAUDE.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'
+# AGENTS.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
+for F in "$DST/AGENTS.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'
 import re, sys
 p = sys.argv[1]; s = open(p).read()
 i = s.find("## Token cost and budget") if p.endswith("COORDINATOR.md") else s.find("- Token cost:")

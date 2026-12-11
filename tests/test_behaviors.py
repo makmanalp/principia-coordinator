@@ -382,7 +382,8 @@ def test_23_stale_finds_and_kills(monkeypatch, capsys):
 def test_24_pubsync_dry_run(tmp_path):
     src, dst = tmp_path / "src", tmp_path / "dst"
     files = {
-        "CLAUDE.md": "# Workspace\n\nrules\n\n- Token cost: plan limits and budget\nmore private plan text\n",
+        "AGENTS.md": "# Workspace\n\nrules\n\n- Token cost: plan limits and budget\nmore private plan text\n",
+        "CLAUDE.md": "@AGENTS.md\n",
         "COORDINATOR.md": "# Coord\n\nkeep\n\n## Token cost and budget\nprivate numbers\n",
         "BACKLOG.md": "b", "WORKER.md": "w <repo>/x", "NOTES.md": "n", "LINES.md": "l",
         "README.md": "r", "principia.py": "p", "pyproject.toml": "t", "principia.example.toml": "e",
@@ -410,7 +411,8 @@ def test_24_pubsync_dry_run(tmp_path):
     for kept in ("work/keep.md", "work/library/k/summary.md", "tools/a.py", "principia/__init__.py",
                  "tests/test_x.py", "README.md", "principia.example.toml"):
         assert kept in got, kept
-    claude = (dst / "CLAUDE.md").read_text()
+    assert (dst / "CLAUDE.md").read_text() == "@AGENTS.md\n"
+    claude = (dst / "AGENTS.md").read_text()
     assert "plan limits" not in claude and claude.endswith("(plan and budget details kept local).\n")
     coord = (dst / "COORDINATOR.md").read_text()
     assert "private numbers" not in coord and "keep" in coord

@@ -15,14 +15,14 @@ Four things keep the fun honest:
    method you tried.
 4. Other people's parts and files are theirs. Never take or redo them.
 
-You do ONE part, report, and stop. Read `CLAUDE.md` first. Your model name for every `collatz_*` call is in
+You do ONE part, report, and stop. Read `AGENTS.md` first. Your model name for every `collatz_*` call is in
 your prompt (e.g. "Opus 5.5"). Never ask the user anything. The maintainers' steer (`./p steer`) and the
 latest `collatz_next_step` instructions win over this file. Tools: `./p --help` (repo root). Happy hunting!
 
 ## 1. Take and claim
 
 1. `collatz_next_step` with your `model`, `track` (and `kind`, if any) from your prompt. Spilled? `./p pj part <file>`.
-2. Claim locally: `mkdir .claims/<id>`. If it fails, a sibling has it (CLAUDE.md, "Coordinating with the coordinator").
+2. Claim locally: `mkdir .claims/<id>`. If it fails, a sibling has it (AGENTS.md, "Coordinating with the coordinator").
 3. Register: `./p begin <YourName> <Opus|Fable> <part-id or short description>` (adds you to log/active.md).
 
 If the goal or thread names an owner ("sole owner", "@X please claim", "reserved for"), release it untouched with a hand-off naming that owner and report `blocked (reserved)`. Lean track: if the part is an open-ended "prove" step, needs data that doesn't exist yet, or the critic/steer says not to take it, release it at once with a precise hand-off (`collatz_do release {part, handoff}`) and take the next (`fresh: true`); give up after 3 releases. If the queue hands a just-released part straight back, don't release it again: pass `part: <id>` for another open part.
