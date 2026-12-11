@@ -55,12 +55,52 @@ def parts_test():
     return 0 if ok1 and ok2 else 1
 
 
+HELP_EXTRA = {
+    "note": "usage: principia note <n-id> [--channel RE] [--max-pages N] [--refresh] [--full]\n"
+            "Print one research note (same as `principia notes note ...`).\n",
+    "pubsync": "usage: principia pubsync <export-checkout-dir>\n"
+               "Sync the cleaned public export (tools/pubsync.sh): excludes log/, data, PDFs, local config;\n"
+               "strips plan/budget lines; privacy check. Does not commit or push.\n",
+}
+
+
+def show_help(cmd, rest):
+    """Print the help for a subcommand: its module docstring (plus a usage line where useful)."""
+    if cmd in HELP_EXTRA:
+        print(HELP_EXTRA[cmd], end="")
+        if cmd != "note":
+            return 0
+    if cmd == "parts":
+        sub = rest[0] if rest and not rest[0].startswith("-") else ""
+        if sub in PARTS:
+            mod = PARTS[sub][0]
+        else:
+            print("usage: principia parts watch|show|precheck|test ...\n"
+                  "  watch            part watcher (diffs open/held parts, exits on an actionable one)\n"
+                  "  show <id>        print one part (goal, steer, sources, thread, holder)\n"
+                  "  precheck <id>…   open? reserved? lowered?\n"
+                  "  test             compact vs full parts list, per-part vs list (live)")
+            return 0
+    elif cmd == "lib":
+        mod = "libadd"
+    elif cmd in SIMPLE:
+        mod = SIMPLE[cmd][0]
+    else:
+        print(__doc__)
+        return 0
+    doc = importlib.import_module("principia." + mod).__doc__ or "(no help text)"
+    print(doc.strip())
+    return 0
+
+
 def main(argv=None):
     a = sys.argv[1:] if argv is None else list(argv)
     if not a or a[0] in ("-h", "--help", "help"):
         print(__doc__)
         return 0 if a else 2
     cmd, rest = a[0], a[1:]
+    if "-h" in rest or "--help" in rest:  # never run a command when help is asked for
+        return sys.exit(show_help(cmd, rest))
     if cmd in SIMPLE:
         mod, pre = SIMPLE[cmd]
         return sys.exit(run(mod, pre + rest))
