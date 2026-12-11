@@ -1,0 +1,9 @@
+FAILED 0b4b32af9b8f45faa6a3543995c39da6 landed=False path=None after 4 min
+5 error(s).
+error
+error
+error
+error
+error
+Collatz/Scratch/J0b4b32af9b8f45faa6a3543995c39da6.lean:80:4: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (2400000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\nCollatz/Scratch/J0b4b32af9b8f45fa
+a6a3543995c39da6.lean:83:2: error: (deterministic) timeout at `«tactic execution»`, maximum number of heartbeats (2400000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\nCollatz/Scratch/J0b

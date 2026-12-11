@@ -1,0 +1,1 @@
+(.two (.leaf "A") (.two (.three (.leaf "BaabajAAA") (.three (.leaf "aaabajAAA") (.leaf "BaabaabajAAA") (.leaf "abb")) (.leaf "b")) (.leaf "BA")))

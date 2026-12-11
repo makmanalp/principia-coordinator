@@ -1,0 +1,16 @@
+p=1 new 0 direct 0 helper 0 open 2 share 0.00000 helper-share 0.00000 t=0s
+p=2 new 1 direct 1 helper 0 open 3 share 0.25000 helper-share 0.00000 t=0s
+p=3 new 1 direct 1 helper 0 open 5 share 0.37500 helper-share 0.00000 t=0s
+p=4 new 1 direct 1 helper 0 open 9 share 0.43750 helper-share 0.00000 t=0s
+p=5 new 1 direct 1 helper 0 open 17 share 0.46875 helper-share 0.00000 t=0s
+p=6 new 1 direct 1 helper 0 open 33 share 0.48438 helper-share 0.00000 t=0s
+p=7 new 1 direct 1 helper 0 open 65 share 0.49219 helper-share 0.00000 t=0s
+p=8 new 2 direct 2 helper 0 open 128 share 0.50000 helper-share 0.00000 t=0s
+p=9 new 5 direct 4 helper 1 open 251 share 0.50977 helper-share 0.00195 t=0s
+p=10 new 10 direct 7 helper 3 open 492 share 0.51953 helper-share 0.00488 t=0s
+p=11 new 19 direct 13 helper 6 open 965 share 0.52881 helper-share 0.00781 t=0s
+p=12 new 33 direct 21 helper 12 open 1897 share 0.53687 helper-share 0.01074 t=0s
+p=13 new 70 direct 35 helper 35 open 3724 share 0.54541 helper-share 0.01501 t=0s
+p=14 new 148 direct 63 helper 85 open 7300 share 0.55444 helper-share 0.02020 t=1s
+p=15 new 298 direct 107 helper 191 open 14302 share 0.56354 helper-share 0.02603 t=2s
+p=16 new 604 direct 188 helper 416 open 28000 share 0.57275 helper-share 0.03238 t=4s

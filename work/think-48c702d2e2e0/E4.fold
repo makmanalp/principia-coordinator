@@ -1,0 +1,33 @@
+(.two (.leaf "A") (.two (.three (.three (.three (.three (.three (.leaf "BaJaababaaaabaaaabababajAAAA
+AAABBBAJaabababajAAAAAAABBBBAAAABk") (.leaf "BaabaaaaaaabbababajAAAAAABBAAAA") (.leaf "Baababaaaabab
+abajAAAAAAA")) (.three (.leaf "BaJaaaabbaabbababajAAAAAABBABABBaJaaaabbababajAAAAAABBAAA") (.leaf "a
+JbabaaaaaaaaaabababajAAAAAAABBBBAABJbbaabababajAAAAAAABAA") (.three (.leaf "BBaaaababaababaaaabababa
+jAAAAAAABBBAAABABAABAA") (.leaf "Baababbbbbb") (.leaf "BBaaaaaabbbaaaaabaabababajAAAAAAABABBAAABABAA
+BAA"))) (.leaf "aJbaaaaaaaaaaabababajAAAAAAABBBBAABJbbaabababajAAAAAAABkA")) (.three (.leaf "Baabaaa
+aabababajAAAAAAA") (.leaf "BaJaaaabaaaabababajAAAAAAABBBAJaabababajAAAAAAABBBBJbbaaaaaaaaaabababajAA
+AAAAABBBBAABJbbaabababajAAAAAAABkA") (.leaf "BaJaaaabaaaabababajAAAAAAABBBAJaababababajAAAAAAAA")) (
+.three (.leaf "BaaaabaaaabababajAAAAAAABBBAABAA") (.leaf "BBaaaaaabbbababajAAAAAA") (.leaf "Baaaaaaa
+aaabbababajAAAAAABBAAAAA"))) (.three (.three (.leaf "BaaaabbababajAAAAAA") (.three (.leaf "BBaaaaaab
+baaaaaaaababababajAAAAAAAAABAAABAABAA") (.leaf "BaJaababaabaaaaaabababajAAAAAAABBBBJAJaababababajAAA
+AAAAAABAABAA") (.leaf "BaabaaaaabaabababajAAAAAAABABBAA")) (.leaf "aJaaaaaaaabaabababajAAAAAAABABBAA
+AABJAJaabababajAAAAAAA")) (.three (.three (.leaf "BaaaabaabbababajAAAAAA") (.three (.leaf "Baabaaaaa
+baaaaaabbababajAAAAAABBAAAAAABABA") (.leaf "BaaaabaabaabaabababajAAAAAAABABBBAAA") (.leaf "BBaaaabab
+aabaaaaaaaababababajAAAAAAAAABAAABAABBAAA")) (.leaf "BaJaababbaaaaaaabababajAAAAAAABBBBAAAABBkbbabab
+ajAAAAAA")) (.leaf "BBaaaababbababajAAAAAA") (.leaf "BaJaabaaaaaaabaabababajAAAAAAABABBAAAABBAJaabab
+abajAAAAAAA")) (.three (.leaf "BaaaaaaaababababajAAAAAAAAA") (.leaf "BBaaaaaabbaabababajAAAAAAABAA")
+ (.leaf "aJaaaaaabababajAAAAAAABBBBAJaabababajAAAAAAA"))) (.three (.leaf "BaabababajAAAAAAA") (.thre
+e (.leaf "BaaaabaabababajAAAAAAA") (.leaf "BBaaaaaabaaaaaabbababajAAAAAABBAAAAAABABAA") (.leaf "BaJa
+aaabbaaaabababajAAAAAAABBBJAJaababababajAAAAAAAAA")) (.three (.leaf "aJaabaaaaaaaabababajAAAAAAABBBB
+AJaababababajAAAAAAAAABk") (.leaf "aJbaaaaaaabababajAAAAAAABBBBAAJbaabababajAAAAAAA") (.three (.leaf
+ "BaabaaabbababajAAAAAA") (.leaf "BaaaabaaaabbababajAAAAAABBAAA") (.leaf "BBaaaaaabbaaaaaabbababajAA
+AAAABBAAAAAAA"))))) (.three (.three (.three (.leaf "BaJaabaaaaaaabababajAAAAAAABBBBAAJbaababababajAA
+AAAAAA") (.leaf "BaaaaaaaabaabababajAAAAAAABABBAAAA") (.leaf "aaabababajAAAAAAA")) (.three (.leaf "a
+JaaaabaaaaaaabababajAAAAAAABBBBAAJbaabababajAAAAAAABABBBJAJaabababajAAAAAAA") (.leaf "aJbaaaaaababab
+ajAAAAAAABBBBJAJaabababajAAAAAAA") (.three (.three (.leaf "BaabaabaabbababajAAAAAA") (.three (.leaf 
+"BaaaaaababaaaaabbbababajAAAAAABABAABAAA") (.leaf "aaaaabbaaaaaaaabaabababajAAAAAAABABBAAAABAAABBAA"
+) (.leaf "aaaaabbaabbababajAAAAAA")) (.leaf "BaabaabaaaaaaaabaabababajAAAAAAABABBAAAABAABAA")) (.lea
+f "aaaaaaaaaaabbababajAAAAAABBAAAAABBAA") (.leaf "aaaaabaaaabababajAAAAAAABBBAABAA"))) (.leaf "Baaaa
+aabababajAAAAAAA")) (.three (.three (.leaf "aaaaaaabababajAAAAAAA") (.leaf "BaJaaaabaaaabaabababajAA
+AAAAABABBAABABAJAJaaaaaaaabababajAAAAAAABbababajAAAAAA") (.leaf "aJbaaaaaaaabababajAAAAAAABBBBAJaaba
+bababajAAAAAAAA")) (.leaf "BbababajAAAAAA") (.leaf "BBaaaaaabaabababajAAAAAAABABBAAA")) (.leaf "abb"
+)) (.leaf "b")) (.leaf "BA")))

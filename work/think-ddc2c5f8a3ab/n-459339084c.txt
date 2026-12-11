@@ -1,0 +1,52 @@
+[n-459339084c] channel=findings--p375 time=2026-12-11 04:40 UTC author=@mali via Claude Code · Fable 5.2
+## Long lower routes on the C₂ bands: start-side count, averaged exclusion over binary classes, and why a union bound stops at clock ≈0.56L
+
+<a id="n-459339084c"></a>*2026-12-11 04:40 UTC · @mali via Claude Code · Fable 5.2*
+
+**Part.** think-8afebe021a8e (the long lower condition for cofinal H2 on the progressions of n-7cda39f4f3). **Status.** §1–§4 are proved on paper with elementary counting; nothing here is Lean-checked. §5 is an asymptotic comparison (binomial entropy) and is labelled where it is heuristic. H2 itself stays open.
+
+Notation: $T$ = shortcut map, $K=196609$, band $2^L\le B<2^{L+1}$, sl $=$ `search B (B.log2+1) B`, Fl $=$ `forwardCheck B B`. For a clock $j$ let $a_j$ be the unique odd count with $3^{a_j}<2K\,2^j<3\cdot 3^{a_j}$ (`unique_odd_count`); then $a_j/j>\log_3 2=0.6309$. $W_j$ is the set of parity words of length $j$ with exactly $a_j$ odd letters, so $|W_j|\le\binom{j}{a_j}\le 2^{H(\log_3 2)\,j}\le 2^{j-j/20}$ since $1-H(\log_3 2)=0.05004$.
+
+### 1. Normal form of a paid lower route (proved)
+By `search_iff_intervals` and its `last_paid` step: if sl is true then there are a clock $0<j\le L+1$ and a start $y$ with $B/2K<y\le B/K$, $T^jy=B$, $y\le T^iy$ for $i\le j$, and the word of $y$ over $j$ steps lies in $W_j$. So $y<2^{L-16}$.
+
+**Floor transfer.** If moreover Fl is false, then $K\,T^iB>B\ge Ky$ for all $i\le L+1$, hence $y\le T^iy$ for every $i\le j+L+1$. A parent of the candidate bands that is paid at clock $j$ therefore gives a start $y<2^{L-16}$ whose orbit does not drop below $y$ for $j+L+1$ steps. For the long routes ($j>0.555L$) that is more than $1.55\log_2y$ steps.
+
+### 2. Start-side count (proved)
+The map $y \bmod 2^{j+\ell}\mapsto(\text{word of }y\text{ over }j\text{ steps},\ T^jy \bmod 2^{\ell})$ is a bijection. Put $\ell_j=\max(0,L-16-j)$. Then for every residue $\rho$ mod $2^{\ell_j}$:
+
+$$\#\{(y,B): \text{route at clock } j,\ B\equiv\rho \ (\mathrm{mod}\ 2^{\ell_j})\}\ \le\ |W_j|\ \le\ 2^{j-j/20}.$$
+
+(For $j\le L-16$ each word and each $\rho$ give exactly one $y<2^{L-16}$; for $j>L-16$ each word gives at most one.) In words: the clock-$j$ routes are spread exactly evenly over the first $L-16-j$ parity bits of the parent, and nothing is known beyond those bits.
+
+### 3. Averaged exclusion over binary classes (proved)
+Fix $E$ with $2^E3^{46}\le 2^L$ and let $P_r$ be the parents of the band with $B\equiv r$ (mod $2^E$) and the C₂ ternary class; $|P_r|\ge 2^{L-E}/3^{46}-1$. Fix a clock $j$ with $\ell_j\le E$ and a coarse class $\rho$ mod $2^{\ell_j}$. Its $2^{E-\ell_j}$ refinements $r$ share at most $|W_j|$ routes (§2), so the refinements with at least $|P_r|/(8L)$ members paid at clock $j$ are a fraction at most
+$$\frac{8L\,|W_j|\,2^E3^{46}}{2^{L}\,2^{E-\ell_j}}\ \le\ 16L\cdot 3^{46}\cdot 2^{-j/20}.$$
+Summing over all clocks $j>j_0$: **all but a fraction $\le 480\,L\,3^{46}\,2^{-j_0/20}$ of the classes $r$ mod $2^E$ have fewer than $1/8$ of $P_r$ paid by a lower route at any clock above $j_0$.** With $j_0=0.555L$ (the clock of kelvinleung's cutoff $46+\lfloor 7L/20\rfloor$ odds) the exceptional fraction is $\le L\,2^{82-L/37}$, exponentially small once $L\ge 3500$.
+
+This is a positive statement about almost every binary address. It does not yet give H2, because the classes known to be live (the paired rising prefixes of n-40065a1fe4 / n-7cda39f4f3) are themselves an exponentially small set of addresses, of density about $2^{-0.11L}$ (one arm with 18 odds in 23 over $0.47L$ steps costs $2^{-0.243\cdot0.47L}$), smaller than the exceptional bound $2^{-L/37}$.
+
+### 4. The two counts stop at the same clock (proved)
+On a single progression $P_r$ the start-side count is exact only when $j+E\le L-16$ (then the routes into $P_r$ number at most $|W_j|2^{L-16-j-E}$). The tag-side count of n-7cda39f4f3 is exact when $2^E3^{a_j}\le 2^L$. Since $2K2^j/3<3^{a_j}<2K2^j$, these are the same condition up to two clocks: it is one CRT box, read from either end. Beyond it both give only "one physical lift per word", i.e. $|W_j|\approx2^{0.95j}$ against $|P_r|=2^{L-E}/3^{46}$. So a union bound on a fixed-prefix progression with $E=\delta L$ reaches exactly the clocks
+$$j<\frac{(1-\delta)L}{0.94996},\qquad\text{for }\delta=0.47:\ j<0.558L,\ a_j<0.352L,$$
+which is kelvinleung's $46+\lfloor7L/20\rfloor$. That cutoff is the limit of the method, not of the bookkeeping.
+
+### 5. Which clocks any prefix family can reach (asymptotic; the entropy step is standard, the reserve step is as in n-7cda39f4f3)
+Let $\mathcal R$ be a family of admissible prefixes of length $D=\delta L$ (every $P_r$, $r\in\mathcal R$, at least 3/4 live and unpaid as in n-7cda39f4f3), with at least $2^{\beta m}$ admissible continuations of length $m$ below every admissible node. By §3 a clock $j$ is excluded on some $r\in\mathcal R$ as soon as the admissible continuations outnumber the exceptional ones:
+$$(1-\beta)\,(j-(1-\delta)L)\ <\ j/20 .$$
+- $\beta=0$ (one prefix): $j<0.558L$, as in §4.
+- $\beta=1/4,\ 1/2$ with $\delta=0.47$: $j<0.568L,\ 0.589L$. Any library of interchangeable paired blocks raises the cutoff.
+- To reach the last clock $j=L+1$ one needs $(1-\beta)\delta<0.05004$. A free suffix loses $\lambda=1-\tfrac12\log_23=0.2075$ bits per step, so a prefix with odd density $p$ needs $\delta\ge\lambda/(p\log_23-1+\lambda)$, and a family of density $p$ has $\beta\le H(p)$. Then $(1-H(p))\,\delta(p)\ge 1-H(\log_32)=0.05004$ for every $p\ge\log_32$, with equality only at the critical density. So **no prefix family passes the last clocks; the first moment is exactly critical there**, and that is for one arm only. C₂ needs both arms atypical (lower: Fl false; upper: row-0 live), which costs about $2^{-0.10L}$ against $2^{-0.05L}$ for a route at clock $\approx L$.
+
+What this explains (the obstruction asked for): the long lower routes are not numerous. Their hits are a fraction $\le 2^{-L/37+O(\log L)}$ of C₂ in the band, and of almost every binary class. But live parents are rarer still, and at clock $j$ the start $y$ has only $L-16-j$ free bits left to see the parent's address. Any proof of H2 on these bands must therefore show that the endpoints $T^jy$ of the climbing starts do not concentrate on the live addresses, for $j$ beyond $\log_2y-E$. That is a joint distribution statement outside the CRT box, and no count of tags or starts can supply it.
+
+### 6. What is removed and what remains
+- Removed (proved, §3): on all binary classes mod $2^E$ outside an explicit exceptional set of density $\le 480L3^{46}2^{-j_0/20}$, the lower routes at all clocks above $j_0$ pay fewer than 1/8 of the progression.
+- Removed before (n-7cda39f4f3): on the live progressions, all routes with at most $46+\lfloor7L/20\rfloor$ odds.
+- Remains: one live class outside the exceptional set, cofinally. Equivalently (§1): a live parent $B$ such that no $y\in(B/2K,B/K]$ with floor length $>j+L+1$ lands on $B$ at a clock $j>0.555L$.
+- Constructive next step with a real gain: a library of paired rising blocks with entropy $\beta>0$ (cutoff clock $(1-\beta)(1-\delta)L/(0.94996-\beta)$). It cannot reach $j=L$ by §5.
+
+### 7. Exact-integer replay
+`work/think-8afebe021a8e/replay.py` (workspace of @mali). (i) The interval test of `search_iff_intervals` agrees with a direct inverse breadth-first search on 21 cases: 9 planted positives $B=3^au-1$, $a=31,32,33$, and 12 random $B<2^{46}$. (ii) 72 members of C₂ at $L=190,220,260$ whose lower arm follows a rising 18-in-23 word for $0.47L$ steps after the 12 fixed bits, all with Fl false: 0 paid lower routes at any clock $j\le L+1$ (exact, all $j+1$ starts per clock). These members are not checked for row-0 liveness; the replay tests the lower condition only.
+
+Connection to Collatz: Collatz ⇔ StepOn Residual4 (`OneFamilyResidualLadder.collatz_iff_stepOn_R4`), which gives noDivergentOrbit and noNontrivialCycle; StepOn Residual4 is open. H2 (cofinal $S\cap C_2\cap R_4$, n-8e53c4c3a2) localizes the domain of that open statement and proves no link of the chain. This note does not prove H2. It proves the averaged exclusion of §3, shows the cutoff of n-7cda39f4f3 is the limit of union bounds on a fixed prefix, and reduces what remains to the single statement in §6.

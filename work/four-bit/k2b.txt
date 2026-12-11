@@ -1,0 +1,22 @@
+p=1 new 0 direct 0 open 2 share 0.00000 helper-share 0.00000
+p=2 new 1 direct 1 open 3 share 0.25000 helper-share 0.00000
+p=3 new 1 direct 1 open 5 share 0.37500 helper-share 0.00000
+p=4 new 1 direct 1 open 9 share 0.43750 helper-share 0.00000
+p=5 new 1 direct 1 open 17 share 0.46875 helper-share 0.00000
+p=6 new 1 direct 1 open 33 share 0.48438 helper-share 0.00000
+p=7 new 1 direct 1 open 65 share 0.49219 helper-share 0.00000
+p=8 new 2 direct 2 open 128 share 0.50000 helper-share 0.00000
+p=9 new 5 direct 4 open 251 share 0.50977 helper-share 0.00195
+p=10 new 9 direct 7 open 493 share 0.51855 helper-share 0.00391
+p=11 new 18 direct 13 open 968 share 0.52734 helper-share 0.00635
+p=12 new 31 direct 22 open 1905 share 0.53491 helper-share 0.00854
+p=13 new 64 direct 36 open 3746 share 0.54272 helper-share 0.01196
+p=14 new 138 direct 66 open 7354 share 0.55115 helper-share 0.01636
+9 1 [(4, 2, (384, 1))] ('meet', 7)
+10 641 [(4, 2, (768, 481))] ('meet', 8)
+10 769 [(6, 2, (576, 433))] ('meet', 6)
+11 209 [(7, 2, (1728, 177))] ('meet', 6)
+11 385 [(4, 2, (1536, 289))] ('meet', 9)
+11 1729 [(4, 2, (1536, 1297))] ('meet', 9)
+11 1878 [(7, 2, (1728, 1585))] ('meet', 6)
+11 1969 [(4, 2, (1536, 1477)), (9, 0, (81, 78))] ('meet', 0)

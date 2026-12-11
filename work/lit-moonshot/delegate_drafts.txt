@@ -1,0 +1,14 @@
+Drafts from n-82c74555bf (Gormless14, 2026-12-11). Lead 1 Lean statement was delegated as lean-610f57f07a74.
+
+[thinking] Tower-jump ledger vs E_G: list the landed tower-jump classes (TowerJumpLevelThree/Four, DeepTowerJumpOne/Two) with c = 9w,
+ w in E_G-candidates (w = 2^a m, 3^a m = 1 mod 4, 3∤w); report the exact remaining set of w. Why: Collatz <= Forward <= link rule on E_G.
+
+[thinking] Halving edge in the link game: Q(2v) <-> Q(v) whenever v = 2^a m with 3^a m = 3 mod 4 (T^(a+4)(4v-1) = T^(a+5)(8v-1)).
+ Add as a free move to work/think-acddea96310f/game.py helper menus; rerun rows 224 h15-17, 303 h16, 314 h13-15.
+ Row 224: Q(244+288K) <-> Q(122+144K) for all K (T^3(9B/2-1) = T^4(9B-1)); check the price of class 122 mod 144 in ThreeSharedEndpointRank.W.
+
+[thinking] Four-place rotations, case 1: coset lemma (w is v^(k/g) altered on <= 2 residue classes mod g, letters there coded by <= 4 arcs)
+ + n-67b934572b (four stretches, >= 3 copies, empty gaps) => no four-place pair with s/g = ±1 mod k/g and all n_i >= 3. Write the proof; hand the coset lemma to Lean.
+
+[thinking] Four-place rotations, case 2 (few blocks, k/g < 12, e.g. w = u u' with two letters changed): use divisibility of the phase
+ difference by 2^S at the start and 3^L at the end of each common run, for all shifts s, 2s, ...; LP feasibility check first.

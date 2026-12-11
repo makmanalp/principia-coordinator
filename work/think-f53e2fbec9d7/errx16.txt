@@ -1,0 +1,13 @@
+n5479_j2 nodes 4001822 hits 0
+n5479_j3 nodes 3421521 hits 0
+n5479_j4 nodes 0 hits 0
+n5479_j5 nodes 18393484 hits 0
+n5479_j6 nodes 6041339 hits 0
+n5479_j7 nodes 5501431 hits 0
+n5479_j8 nodes 4368600 hits 0
+n5479_j9 nodes 5062201 hits 0
+n5479_j10 nodes 0 hits 0
+n5479_j11 nodes 28572816 hits 0
+n5479_j12 nodes 0 hits 0
+n5479_j13 nodes 22598925 hits 0
+n5479_j14 nodes 16179204 hits 0

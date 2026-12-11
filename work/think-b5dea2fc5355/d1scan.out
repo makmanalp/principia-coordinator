@@ -1,0 +1,31 @@
+H=3 S<=8 certs=2 cover_free_half=0.1111 cover_residual_half=0.1111 all=0.1111
+H=3 S<=12 certs=58 cover_free_half=0.2799 cover_residual_half=0.2798 all=0.2798
+H=3 S<=16 certs=996 cover_free_half=0.5250 cover_residual_half=0.5247 all=0.5248
+H=3 S<=20 certs=16680 cover_free_half=0.6975 cover_residual_half=0.6972 all=0.6973
+H=3 done in 6s; smallest certs: [(8, 4, 3, 17, 54), (8, 4, 3, 35, 54), (10, 4, 3, 17, 54), (10, 4, 3, 53, 54), (10, 4, 4, 25, 162), (10, 4, 4, 89, 162)]
+H=4 S<=8 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=4 S<=12 certs=18 cover_free_half=0.0741 cover_residual_half=0.0741 all=0.0741
+H=4 S<=16 certs=182 cover_free_half=0.1830 cover_residual_half=0.1831 all=0.1831
+H=4 S<=20 certs=3686 cover_free_half=0.3818 cover_residual_half=0.3824 all=0.3821
+H=4 done in 6s; smallest certs: [(11, 5, 4, 31, 162), (11, 5, 4, 85, 162), (11, 5, 5, 139, 486), (11, 5, 5, 301, 486), (11, 6, 5, 139, 486), (11, 6, 5, 223, 486)]
+H=5 S<=8 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=5 S<=12 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=5 S<=16 certs=56 cover_free_half=0.0315 cover_residual_half=0.0316 all=0.0316
+H=5 S<=20 certs=1090 cover_free_half=0.1680 cover_residual_half=0.1677 all=0.1678
+H=5 done in 6s; smallest certs: [(13, 6, 7, 1135, 4374), (13, 6, 7, 2593, 4374), (14, 6, 6, 655, 1458), (14, 6, 6, 1141, 1458), (14, 6, 7, 1627, 4374), (14, 6, 7, 3085, 4374)]
+H=6 S<=8 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=6 S<=12 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=6 S<=16 certs=28 cover_free_half=0.0080 cover_residual_half=0.0079 all=0.0079
+H=6 S<=20 certs=336 cover_free_half=0.0630 cover_residual_half=0.0631 all=0.0631
+H=6 done in 6s; smallest certs: [(13, 7, 6, 319, 1458), (13, 7, 6, 1291, 1458), (13, 8, 6, 319, 1458), (13, 8, 6, 1291, 1458), (14, 7, 6, 319, 1458), (14, 7, 6, 1291, 1458)]
+H=7 S<=8 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=7 S<=12 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=7 S<=16 certs=8 cover_free_half=0.0009 cover_residual_half=0.0009 all=0.0009
+H=7 S<=20 certs=92 cover_free_half=0.0132 cover_residual_half=0.0131 all=0.0131
+H=7 done in 6s; smallest certs: [(14, 8, 8, 1121, 13122), (14, 8, 8, 9869, 13122), (14, 9, 8, 1121, 13122), (14, 9, 8, 9869, 13122), (15, 8, 8, 1121, 13122), (15, 8, 8, 9869, 13122)]
+H=8 S<=8 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=8 S<=12 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=8 S<=16 certs=0 cover_free_half=0.0000 cover_residual_half=0.0000 all=0.0000
+H=8 S<=20 certs=36 cover_free_half=0.0008 cover_residual_half=0.0007 all=0.0007
+H=8 done in 6s; smallest certs: [(19, 9, 9, 10351, 39366), (19, 9, 9, 23473, 39366), (19, 9, 10, 28615, 118098), (19, 9, 10, 107347, 118098), (19, 10, 9, 10351, 39366), (19, 10, 9, 23473, 39366)]
+FINISHED

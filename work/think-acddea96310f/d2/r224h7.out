@@ -1,0 +1,7 @@
+leaf r=0: OPEN (nodes 4001)
+SCORE row 224 h 7 split 0: 0/1 closed; open residues [0]
+leaf r=0: OPEN (nodes 4001)
+leaf r=1: OPEN (nodes 4001)
+SCORE row 224 h 7 split 1: 0/2 closed; open residues [0, 1]
+leaf r=0: OPEN (nodes 4001)
+leaf r=1: OPEN (nodes 4001)

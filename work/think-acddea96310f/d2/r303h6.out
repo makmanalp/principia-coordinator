@@ -1,0 +1,19 @@
+leaf r=0: OPEN (nodes 4001)
+SCORE row 303 h 6 split 0: 0/1 closed; open residues [0]
+leaf r=0: OPEN (nodes 4001)
+leaf r=1: CLOSED 5 gates (nodes 1070) maxratio 2^('224', 4)> ('224', 4)> ('303', 5)> ('224', 4)> ('224', 4)>
+SCORE row 303 h 6 split 1: 1/2 closed; open residues [0]
+leaf r=0: OPEN (nodes 4001)
+leaf r=1: OPEN (nodes 4001)
+leaf r=2: OPEN (nodes 4001)
+leaf r=3: CLOSED 5 gates (nodes 1567) maxratio 2^('303', 5)> ('224', 4)> ('224', 4)> ('224', 4)> ('224', 4)>
+SCORE row 303 h 6 split 2: 1/4 closed; open residues [0, 1, 2]
+leaf r=0: OPEN (nodes 4001)
+leaf r=1: CLOSED 3 gates (nodes 3) maxratio 2^('224', 4)> ('224', 4)> ('224', 4)>
+leaf r=2: OPEN (nodes 4001)
+leaf r=3: CLOSED 4 gates (nodes 1124) maxratio 2^('224', 4)> ('224', 4)> ('303', 5)> ('224', 4)>
+leaf r=4: CLOSED 4 gates (nodes 1036) maxratio 2^('224', 3)> ('224', 6)> ('224', 6)> ('224', 3)>
+leaf r=5: CLOSED 3 gates (nodes 83) maxratio 2^('303', 5)> ('224', 4)> ('224', 6)>
+leaf r=6: CLOSED 4 gates (nodes 1946) maxratio 2^('224', 6)> ('303', 5)> ('224', 6)> ('314', 2, 6)>
+leaf r=7: CLOSED 4 gates (nodes 1056) maxratio 2^('224', 4)> ('224', 4)> ('224', 3)> ('224', 4)>
+SCORE row 303 h 6 split 3: 6/8 closed; open residues [0, 2]

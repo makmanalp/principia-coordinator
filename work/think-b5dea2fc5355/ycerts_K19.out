@@ -1,0 +1,16 @@
+k=6 classes=1 cumulative share of residual half=0.01562
+k=7 classes=2 cumulative share of residual half=0.03125
+k=8 classes=3 cumulative share of residual half=0.04297
+k=9 classes=6 cumulative share of residual half=0.05469
+k=10 classes=10 cumulative share of residual half=0.06445
+k=11 classes=17 cumulative share of residual half=0.07275
+k=12 classes=33 cumulative share of residual half=0.08081
+k=13 classes=59 cumulative share of residual half=0.08801
+k=14 classes=112 cumulative share of residual half=0.09485
+k=15 classes=218 cumulative share of residual half=0.10150
+k=16 classes=415 cumulative share of residual half=0.10783
+k=17 classes=790 cumulative share of residual half=0.11386
+k=18 classes=1522 cumulative share of residual half=0.11967
+k=19 classes=2941 cumulative share of residual half=0.12528
+certs 6129 replay instances 7290 failures 0
+FINISHED

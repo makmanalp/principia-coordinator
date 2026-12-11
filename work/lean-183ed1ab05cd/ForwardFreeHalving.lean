@@ -49,12 +49,10 @@ theorem iterate_pow_two (k : ℕ) : ∀ z : ℕ, 0 < z →
   | succ k ih =>
     intro z hz
     rw [Function.iterate_succ_apply]
-    have hpos : 0 < 2 ^ k * z := Nat.mul_pos (Nat.pos_pow_of_pos k (by norm_num)) hz
-    have e1 : 2 ^ (k + 1) * z - 1 = 2 * (2 ^ k * z) - 1 := by rw [pow_succ]; ring_nf
-    rw [e1, step_two_sub_one _ hpos]
-    have e2 : 3 * (2 ^ k * z) - 1 = 2 ^ k * (3 * z) - 1 := by ring_nf
-    rw [e2, ih (3 * z) (by omega)]
-    rw [pow_succ]; ring_nf
+    have hpos : 0 < 2 ^ k * z := Nat.mul_pos (pow_pos (by norm_num) k) hz
+    rw [show 2 ^ (k + 1) * z = 2 * (2 ^ k * z) by ring, step_two_sub_one _ hpos,
+      show 3 * (2 ^ k * z) = 2 ^ k * (3 * z) by ring, ih (3 * z) (by omega),
+      show 3 ^ k * (3 * z) = 3 ^ (k + 1) * z by ring]
 
 /-- From `c ≡ 3 (mod 4)`: `T^2 (c-1) = T^2 (3c-1)`. -/
 theorem two_meet (c : ℕ) (hc : c % 4 = 3) :
@@ -65,12 +63,14 @@ theorem two_meet (c : ℕ) (hc : c % 4 = 3) :
     show 3 * (4 * k + 3) - 1 = 2 * (2 * (3 * k + 2)) by omega, even_step', even_step']
 
 private theorem c_mod (a m : ℕ) (h : (3 ^ a * m) % 4 = 3) : (3 ^ (a + 2) * m) % 4 = 3 := by
-  rw [pow_add, show (3 : ℕ) ^ 2 = 9 by norm_num,
-    show 3 ^ a * 9 * m = 9 * (3 ^ a * m) by ring]
+  rw [show 3 ^ (a + 2) * m = 9 * (3 ^ a * m) by ring]
+  generalize 3 ^ a * m = x at h ⊢
   omega
 
-private theorem c_mod81 (a m : ℕ) (h : (3 ^ a * m) % 4 = 3) : (81 * (3 ^ (a + 2) * m)) % 4 = 3 := by
-  have := c_mod a m h
+private theorem c_mod81 (a m : ℕ) (h : (3 ^ a * m) % 4 = 3) :
+    (81 * (3 ^ (a + 2) * m)) % 4 = 3 := by
+  have h2 := c_mod a m h
+  generalize 3 ^ (a + 2) * m = x at h2 ⊢
   omega
 
 /-- Lower arms of `2v` and `v` meet, `v = 2^a m`. -/
@@ -78,49 +78,45 @@ theorem lower_meet {a m : ℕ} (hm : m % 2 = 1) (h : (3 ^ a * m) % 4 = 3) :
     shortcutStep^[a + 5] (4 * (2 * (2 ^ a * m)) - 1) =
       shortcutStep^[a + 4] (4 * (2 ^ a * m) - 1) := by
   have hm0 : 0 < m := by omega
-  have hv : 0 < 2 ^ a * m := Nat.mul_pos (Nat.pos_pow_of_pos a (by norm_num)) hm0
-  set c := 3 ^ (a + 2) * m with hcdef
+  have hv : 0 < 2 ^ a * m := Nat.mul_pos (pow_pos (by norm_num) a) hm0
   have hc := c_mod a m h
-  -- left side
   have L : shortcutStep^[a + 5] (4 * (2 * (2 ^ a * m)) - 1) =
-      shortcutStep^[2] (3 * c - 1) := by
+      shortcutStep^[2] (3 * (3 ^ (a + 2) * m) - 1) := by
     rw [show a + 5 = 2 + (a + 2) + 1 by omega, Function.iterate_add_apply,
       Function.iterate_add_apply, Function.iterate_one,
       ForwardThreeTransfer.lower_step _ hv,
-      show 4 * (3 * (2 ^ a * m)) - 1 = 2 ^ (a + 2) * (3 * m) - 1 by rw [pow_add]; ring_nf,
-      iterate_pow_two (a + 2) (3 * m) (by omega)]
-    congr 2
-    rw [hcdef]; ring
-  have R : shortcutStep^[a + 4] (4 * (2 ^ a * m) - 1) = shortcutStep^[2] (c - 1) := by
+      show 4 * (3 * (2 ^ a * m)) = 2 ^ (a + 2) * (3 * m) by ring,
+      iterate_pow_two (a + 2) (3 * m) (by omega),
+      show 3 ^ (a + 2) * (3 * m) = 3 * (3 ^ (a + 2) * m) by ring]
+  have R : shortcutStep^[a + 4] (4 * (2 ^ a * m) - 1) =
+      shortcutStep^[2] (3 ^ (a + 2) * m - 1) := by
     rw [show a + 4 = 2 + (a + 2) by omega, Function.iterate_add_apply,
-      show 4 * (2 ^ a * m) - 1 = 2 ^ (a + 2) * m - 1 by rw [pow_add]; ring_nf,
+      show 4 * (2 ^ a * m) = 2 ^ (a + 2) * m by ring,
       iterate_pow_two (a + 2) m hm0]
-  rw [L, R, two_meet c hc]
+  rw [L, R, two_meet _ hc]
 
 /-- Upper arms of `2v` and `v` meet, `v = 2^a m`. -/
 theorem upper_meet {a m : ℕ} (hm : m % 2 = 1) (h : (3 ^ a * m) % 4 = 3) :
     shortcutStep^[a + 9] (64 * (2 * (2 ^ a * m)) - 1) =
       shortcutStep^[a + 8] (64 * (2 ^ a * m) - 1) := by
   have hm0 : 0 < m := by omega
-  have hv : 0 < 2 ^ a * m := Nat.mul_pos (Nat.pos_pow_of_pos a (by norm_num)) hm0
-  set c := 81 * (3 ^ (a + 2) * m) with hcdef
+  have hv : 0 < 2 ^ a * m := Nat.mul_pos (pow_pos (by norm_num) a) hm0
   have hc := c_mod81 a m h
   have L : shortcutStep^[a + 9] (64 * (2 * (2 ^ a * m)) - 1) =
-      shortcutStep^[2] (3 * c - 1) := by
+      shortcutStep^[2] (3 * (81 * (3 ^ (a + 2) * m)) - 1) := by
     rw [show a + 9 = 2 + (a + 6) + 1 by omega, Function.iterate_add_apply,
       Function.iterate_add_apply, Function.iterate_one,
       ForwardThreeTransfer.upper_step _ hv,
-      show 64 * (3 * (2 ^ a * m)) - 1 = 2 ^ (a + 6) * (3 * m) - 1 by rw [pow_add]; ring_nf,
-      iterate_pow_two (a + 6) (3 * m) (by omega)]
-    congr 2
-    rw [hcdef, pow_add, pow_add]; ring
-  have R : shortcutStep^[a + 8] (64 * (2 ^ a * m) - 1) = shortcutStep^[2] (c - 1) := by
+      show 64 * (3 * (2 ^ a * m)) = 2 ^ (a + 6) * (3 * m) by ring,
+      iterate_pow_two (a + 6) (3 * m) (by omega),
+      show 3 ^ (a + 6) * (3 * m) = 3 * (81 * (3 ^ (a + 2) * m)) by ring]
+  have R : shortcutStep^[a + 8] (64 * (2 ^ a * m) - 1) =
+      shortcutStep^[2] (81 * (3 ^ (a + 2) * m) - 1) := by
     rw [show a + 8 = 2 + (a + 6) by omega, Function.iterate_add_apply,
-      show 64 * (2 ^ a * m) - 1 = 2 ^ (a + 6) * m - 1 by rw [pow_add]; ring_nf,
-      iterate_pow_two (a + 6) m hm0]
-    congr 2
-    rw [hcdef, pow_add, pow_add]; ring
-  rw [L, R, two_meet c hc]
+      show 64 * (2 ^ a * m) = 2 ^ (a + 6) * m by ring,
+      iterate_pow_two (a + 6) m hm0,
+      show 3 ^ (a + 6) * m = 81 * (3 ^ (a + 2) * m) by ring]
+  rw [L, R, two_meet _ hc]
 
 /-- For shortcut-invariant `P`, the rule at `2v` is the rule at `v = 2^a m`. -/
 theorem rule_iff_half {P : ℕ → Prop} (inv : ∀ n, P n ↔ P (shortcutStep n)) {a m : ℕ}
@@ -161,7 +157,7 @@ theorem forward_iff_on_E2 {P : ℕ → Prop} (inv : ∀ n, P n ↔ P (shortcutSt
           exact (ForwardOnE.merge_iff inv u t ht).mp h
         · by_cases hf : FreeHalf u
           · obtain ⟨a, m, hm, ham, rfl⟩ := hf
-            have hv : 0 < 2 ^ a * m := Nat.mul_pos (Nat.pos_pow_of_pos a (by norm_num)) (by omega)
+            have hv : 0 < 2 ^ a * m := Nat.mul_pos (pow_pos (by norm_num) a) (by omega)
             exact (rule_iff_half inv hm ham).mpr (ih (2 ^ a * m) (by omega) hv) h
           · push_neg at hmt
             exact rule u ⟨⟨hu, h3, hmt⟩, hf⟩ h

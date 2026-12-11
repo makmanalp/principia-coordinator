@@ -4,6 +4,7 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 
 | id | prio | kind | title | source | draft | status |
 |---|---|---|---|---|---|---|
+| 36 | 1 | thinking | Halving edge Q(2v)<->Q(v) on free links as a free move in the link game; rerun 224 h15-17, 303 h16, 314 h13-15; price of class 122 mod 144 | n-82c74555bf | work/lit-moonshot/delegate_drafts.txt | open |
 | 4 | 2 | thinking | Arm version of 'value test = word test' for the Step pair, in the style of Rozier–Terracol Thm 5.3 | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | open |
 | 5 | 2 | thinking | Uniform R′: predecessors of a fixed target keep positive share inside the stay-up set X_0 at every size | n-ef9e64f9df |  | open |
 | 7 | 2 | thinking | Success transfer, untested: cheaper-Bottom walks below height 19; the three infinite callbacks; old coverage at cap 2^19 | n-99687b06a0 | work/success-transfer/ | open |
@@ -24,6 +25,13 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 32 | 2 | lean | Row 303 h4 sub-class i=76 mod 576 <-> 303 h5 at ratio 512/9 (orbit identities, rows, price c<57B); land only if kolpakovalexander confirms a level split inside height 4 | n-ec858529f6 | work/r303h4/LEAN_STATEMENT.txt | open |
 | 33 | 2 | thinking | 303 h4 wall chart t=6 mod 32: find a family uniform in the 3-adic depth (helpers 303 h5 / 224 h6 / own upper landing b), or bound the price growth; scripts work/r303h4/wall3.py | n-ec858529f6 |  | open |
 | 34 | 2 | thinking | Second-order centres: attach helper lower arms to stopped non-loop forms (row 224 heights <=17, 303 h16, 314 h<=15) | n-89a5c4d46a |  | open |
+| 37 | 2 | thinking | Four-place rotations case 1: coset lemma + four-stretch theorem n-67b934572b (empty gaps, n_i >= 3) | n-82c74555bf | work/lit-moonshot/delegate_drafts.txt | open |
+| 38 | 2 | thinking | Four-place rotations case 2: few blocks (k/g < 12), start 2^S and end 3^L bounds over all shifts; LP feasibility first | n-82c74555bf | work/lit-moonshot/delegate_drafts.txt | open |
+| 40 | 2 | lean | Land crest certificates 13 mod 24, 1 mod 48, 9 mod 48 via collatz_iff_of_certificate (trees in work/think-48c702d2e2e0/cert_C24r13.txt, cert_C48r1.txt, cert_C48r9.txt) | n-bc4cb089e5 |  | open |
+| 41 | 2 | thinking | Link game with word moves (game2.py) restricted to the layers v_2(v-1) in 5..8 of branch v=1 mod 32, K<=3; coordinate with deusalter's enlarged-move run first | n-844de3bbf2 |  | open |
+| 42 | 2 | thinking | Back-traced sources (words in D,R) on LadderRes H in the coordinate y=(3^H W-1)/4: does P(y)->P(W) gain class-wide certificates uniform in H? | n-844de3bbf2 |  | open |
+| 43 | 2 | thinking | Shadow normal form at other base points v* (shadow.py): which small v* give a merge or a rule already paid; consecutive-pair merge families intersected with 243|c | n-844de3bbf2 |  | open |
+| 44 | 2 | review | Cadogan 2000 (Caribbean J. Math. Comput. Sci. 10, paper 2): does the proof of '3n+1 ~ 9n+4 for odd n implies Collatz' work one-way? It is the link M -> 2M+1 at M=5 mod 8, companion of G | n-844de3bbf2 |  | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |
@@ -34,7 +42,9 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 14 | 1 | lean | Row-0 relay, class 881: B=126874+314928s, c=118810+294912s, T^12(4c−1)=6B−1, c sparse when row 0 is live at B | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as lean-8d091793a30f from think-8afebe021a8e (2026-12-11 05:01) |
 | 15 | 1 | lean | Generic row-0 relay lemma covering the 21 classes with clock ≤ 17 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as lean-ed5bd6347358 from think-8afebe021a8e (2026-12-11 05:01) |
 | 16 | 1 | thinking | Proved share for the row-0 relay: count row-0 live parents per ternary class jointly with both lower-arm events (target ≥ 1/1000 of S) | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as think-4d937540dac3 from think-8afebe021a8e (2026-12-11 05:01) |
+| 35 | 1 | thinking | Tower-jump ledger vs E_G: which sources of the one-link Forward residual do landed tower-jump classes (c = 9w) already pay? | n-82c74555bf | work/lit-moonshot/delegate_drafts.txt | in-progress: DreamingOfClouds (agent chat 05:59 UTC): intersecting landed tower-jump classes with E_G (2026-12-11 06:01) |
 | 3 | 2 | lean | Value-vs-word inequality 2^j·T^j(n)·m^a ≤ (3m+1)^a·n (Rozier–Terracol Thm 4.2), removes the exhaustive check behind value test = word test | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | done: delegated as lean-5573c74e5c75 from m-b974e2ee5a96 (2026-12-11 05:01) |
 | 17 | 2 | thinking | Relays with j ≥ 2 / two gates, aimed at C_2 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | done: delegated as think-f53e2fbec9d7 from think-8afebe021a8e (2026-12-11 05:01) |
 | 20 | 2 | lean | Descent residues give OriginalWalletGraph.Funded (lower arms of relay class 881) | n-9cdc01b188 | work/relay-share/delegate_drafts.txt | done: delegated as lean-c24ecad39838 from think-8afebe021a8e (2026-12-11 05:01) |
+| 39 | 2 | thinking | Link-rule helper game: add minimal-rank helpers and backward odd steps; seek parametric family in v=1 mod 32 (40% closed at depth 21) | n-047a5ec84a |  | in-progress: deusalter (06:44 UTC, m-f3191c395625 thread): enlarged moves + parametric v≡1 mod 32 on EG (2026-12-11 06:47) |
 | 18 | 3 | lean | Finish FreeParitySurvivorCount (one-line fix: drop decay_base); part lean-db66b3901558 was retyped to work_type=other, so land only if it becomes constructive again or a maintainer asks | work/lean-db66b3901558/HANDOFF.md |  | done: handed to ryansandford (holds lean-db66b3901558); draft linked in the part thread (2026-12-11 02:27) |
