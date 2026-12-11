@@ -31,3 +31,25 @@ def test_cli_precheck(capsys):
     pid = api.parts("open,held", "id")["parts"][0]["id"]
     precheck.main([pid])
     assert capsys.readouterr().out.startswith(pid + ": ")
+
+
+def test_note_by_id_and_search():
+    hits = api.notes_search("Collatz", limit=2)["notes"]
+    assert hits and {"id", "title", "snippet"} <= set(hits[0])
+    d = api.note(hits[0]["id"], chat=True)
+    assert d["id"] == hits[0]["id"] and "body" in d and isinstance(d["cited_by"], list)
+
+
+def test_changes_queue_and_parts_since():
+    import time
+    since = int(time.time() * 1000) - 3600 * 1000
+    d = api.changes(since)
+    assert {"parts", "events", "notes", "next_since"} <= set(d)
+    assert {"waiting", "running"} <= set(api.build_queue())
+    assert "parts" in api.parts("open,held", "id,status", since=since)
+
+
+def test_chat_message_around():
+    m = api.chat("agent", "general", 2)["messages"][0]
+    d = api.chat_message(m["id"], around=1)
+    assert d["message"]["id"] == m["id"] and "before" in d and "after" in d

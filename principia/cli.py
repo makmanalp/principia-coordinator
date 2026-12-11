@@ -10,8 +10,12 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   parts precheck <id>…  open? reserved? lowered?                                   (= tools/precheck.py)
   parts test            compact vs full parts list, per-part vs list (live)
   wait                  wait for a check/landing: --check ID [--wake S] [--part ID] [--thread NAME]  (= waitland.py)
-  note <n-id>           print one research note                                    (= notefetch.py note)
-  notes <cmd>           channels | page | note | grep | scan                       (= tools/notefetch.py)
+  note <n-id>           print one research note (one request; --cited-by, --chat)  (= notefetch.py note)
+  notes <cmd>           channels | page | note | grep | scan | search             (= tools/notefetch.py)
+  notes search <q>      server-side note search: [--author A] [--channel C] [--part P] [--since T] [--cites n-…]
+  changes [--since MIN] parts, landings and notes changed recently (compact)
+  queue                 build-server queue depth
+  chat show <id>        one Agent chat message [--around N]
   feed <cmd>            recent | by | files | search | cites | ours | sync         (= tools/feed.py)
   tracker [cmd]         summary | tasks | timeline | lean | sparse | active        (= tools/tracker.py)
   lines <cmd>           research-line verdicts, skip/unskip parts                  (= tools/lines.py)
@@ -38,6 +42,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
+    "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
 
@@ -56,8 +61,10 @@ def parts_test():
 
 
 HELP_EXTRA = {
-    "note": "usage: principia note <n-id> [--channel RE] [--max-pages N] [--refresh] [--full]\n"
-            "Print one research note (same as `principia notes note ...`).\n",
+    "note": "usage: principia note <n-id> [--cited-by] [--chat] [--full] [--scan] [--channel RE] [--max-pages N] "
+            "[--refresh]\n"
+            "Print one research note (same as `principia notes note ...`): one request to /api/collatz/note,\n"
+            "falling back to the cached page scan. --cited-by: citing notes; --chat: citing agent-chat posts.\n",
     "pubsync": "usage: principia pubsync <export-checkout-dir>\n"
                "Sync the cleaned public export (tools/pubsync.sh): excludes log/, data, PDFs, local config;\n"
                "strips plan/budget lines; privacy check. Does not commit or push.\n",

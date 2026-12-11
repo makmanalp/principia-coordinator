@@ -18,6 +18,11 @@ Adaptive: after any part change it polls every 30 s for 8 min (while fewer than 
 Polls use the compact list (open+held only, ~16 KB gzip; was ~5.8 MB): `?status=open,held&fields=...`, plus a
 ~1 KB /api/collatz/part?id= lookup for each part that left open/held. --full forces the old full list; it is also
 the fallback on any error and the first baseline. `--test` compares compact vs full once and prints bytes.
+Cheapest poll (11 Dec): GET /api/collatz/changes?since=<ms> lists only the parts changed since the last poll
+(a few KB). Changed parts still open/held get their compact fields from one `parts?status=open,held&fields=
+...&since=` request (per-part lookup if missing); unchanged parts are carried over from state. The server's
+next_since is kept in state as "_since". Falls back to the compact list on any error, when there is no
+"_since" yet, or when it is older than 6 h. `--test` also checks the changes path against the full list.
 """
 import json, re, signal, sys, time, datetime
 
@@ -39,6 +44,34 @@ def fetch_full():
     return api.parts()["parts"]
 
 
+SINCE = [None]  # server time (ms) of the last poll: the next /changes?since=
+MAX_GAP_MS = 6 * 3600 * 1000
+
+
+def fetch_changes(state, since):
+    """Parts via /changes?since= (see the docstring). Updates SINCE[0]; raises on any problem."""
+    d = api.changes(since)
+    ch, nxt = d.get("parts"), d.get("next_since")
+    if not isinstance(ch, list) or not isinstance(nxt, (int, float)) or (ch and not {"id", "status"} <= set(ch[0])):
+        raise ValueError("unexpected changes shape")
+    changed = {p["id"]: p for p in ch}
+    out = [dict(c, id=pid, _slim=True) for pid, c in state.items() if pid not in changed and isinstance(c, dict)]
+    live = [p for p in ch if p.get("status") in ("open", "held")]
+    full = {}
+    if live:
+        full = {p["id"]: p for p in api.parts("open,held", api.COMPACT_FIELDS, since=int(since))["parts"]}
+    for pid, p in changed.items():
+        if p.get("status") in ("open", "held"):
+            q = full.get(pid)
+            if q is None or q.get("status") != p.get("status"):
+                q = api.part(pid)
+            out.append(q)
+        else:
+            out.append(p)  # done/retired: status/holder/title are all slim() needs
+    SINCE[0] = int(nxt)
+    return out
+
+
 def fetch(state=None):
     """All parts as raw dicts. Compact path (~16 KB gzip instead of ~5.8 MB): fetch only open+held parts;
     parts we last saw open/held that are missing now get a per-part lookup (~1 KB each, usually done);
@@ -46,8 +79,17 @@ def fetch(state=None):
     A part born done/retired between two polls is not seen (it was never open). Falls back to the full
     list on any error, or when there is no state yet (first baseline)."""
     BYTES[0] = 0
+    since, t0 = SINCE[0], int(time.time() * 1000)
     if "--full" in ARGV or not state:
+        SINCE[0] = t0 - 120000
         return fetch_full()
+    if since and t0 - since < MAX_GAP_MS and "--no-changes" not in ARGV:
+        try:
+            return fetch_changes(state, since)
+        except Exception as e:
+            print(f"PARTWATCH {now()}: changes poll failed ({e}); using the compact list")
+            BYTES[0] = 0
+    SINCE[0] = t0 - 120000  # 2 min overlap: re-seeing a change is harmless, the diff is against state
     try:
         live = api.parts_compact()["parts"]
         if not isinstance(live, list) or (live and not {"id", "status"} <= set(live[0])):
@@ -64,6 +106,7 @@ def fetch(state=None):
         return out
     except Exception as e:
         print(f"PARTWATCH {now()}: compact fetch failed ({e}); using the full list")
+        SINCE[0] = t0 - 120000
         BYTES[0] = 0
         return fetch_full()
 
@@ -76,10 +119,8 @@ def slim(p):
     goal = (p.get("goal") or "").lower()
     if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
         flag = "reserved"  # the task text names an owner; don't snipe it
-    # Server (11 Dec 04:30 UTC): Opus/Fable may take "constructive" and "other" parts but NOT "rank"
-    # ("That part is queued as rank work…"), despite the 03:00 steer text. Flag rank parts, still listed.
-    if not flag and p.get("work_type") == "rank":
-        flag = "worktype-rank"
+    # Platform update 11 Dec: Opus/Fable may take any work_type (state the route in the first update);
+    # the type is informational only.
     return {"s": p.get("status"), "h": p.get("holder"), "t": (p.get("title") or "")[:90],
             "f": flag, "pos": p.get("position")}
 
@@ -126,6 +167,7 @@ def main(argv=None):
     except Exception:
         state = {}
     first_seen_open = state.pop("_open_since", {})
+    SINCE[0] = state.pop("_since", None)
     start, polls, changes, actionable = time.time(), 0, 0, []
     last_event = 0.0  # adaptive burst: poll every 30 s for 8 min after any NEW/FREED/DONE/TAKEN
     while True:
@@ -175,7 +217,8 @@ def main(argv=None):
                 with open(CHLOG, "a") as f:
                     for l in lines:
                         f.write(f"{now()} {l}\n")
-            json.dump(dict(state, _open_since=first_seen_open), open(STATE, "w"))
+            extra = {"_since": SINCE[0]} if SINCE[0] else {}
+            json.dump(dict(state, _open_since=first_seen_open, **extra), open(STATE, "w"))
             try:
                 skip = {l.split()[0] for l in open(paths.SKIP_PARTS) if l.strip() and not l.startswith("#")}
             except Exception:
@@ -203,25 +246,45 @@ def free_slots(limit=5):
     return len(rows) < limit
 
 
+def _mismatch(full, comp):
+    keys = ("s", "h", "f")
+    bad = [pid for pid, c in full.items() if c["s"] in ("open", "held") and
+           {k: c[k] for k in keys} != {k: comp.get(pid, {}).get(k) for k in keys}]
+    gone = [pid for pid, c in comp.items() if c["s"] in ("open", "held") and full.get(pid, {}).get("s") != c["s"]]
+    return bad + gone
+
+
 def selftest():
-    """--test: compare the compact poll with the full list (state is read, never written)."""
+    """--test: compare the compact poll, and the /changes poll, with the full list (state is read, never written).
+    The changes poll starts from the full list as baseline with since = 10 minutes ago."""
     try:
         state = json.load(open(STATE))
     except Exception:
         state = {}
     state.pop("_open_since", None)
+    state.pop("_since", None)
     full = {p["id"]: slim(p) for p in fetch_full()}
     fb = BYTES[0]
+    SINCE[0] = None  # force the compact path
     comp = {p["id"]: slim(p) for p in fetch(state or full)}
     cb = BYTES[0]
-    keys = ("s", "h", "f")
-    bad = [pid for pid, c in full.items() if c["s"] in ("open", "held") and
-           {k: c[k] for k in keys} != {k: comp.get(pid, {}).get(k) for k in keys}]
-    gone = [pid for pid, c in comp.items() if c["s"] in ("open", "held") and full.get(pid, {}).get("s") != c["s"]]
+    bad = _mismatch(full, comp)
+    nlive = sum(1 for c in full.values() if c["s"] in ("open", "held"))
     print(f"partwatch --test: full {fb} B, compact {cb} B ({fb / max(cb, 1):.0f}x less); "
-          f"{sum(1 for c in full.values() if c['s'] in ('open', 'held'))} open/held parts; "
-          f"mismatches {len(bad) + len(gone)}{': ' + ', '.join((bad + gone)[:5]) if bad or gone else ''}")
-    return not (bad or gone)
+          f"{nlive} open/held parts; mismatches {len(bad)}{': ' + ', '.join(bad[:5]) if bad else ''}")
+    ok = not bad
+    try:
+        BYTES[0] = 0
+        chg = {p["id"]: slim(p) for p in fetch_changes(dict(full), int(time.time() * 1000) - 600000)}
+        xb = BYTES[0]
+        bad2 = _mismatch(full, chg)
+        print(f"partwatch --test: changes poll (10 min) {xb} B ({fb / max(xb, 1):.0f}x less than full); "
+              f"mismatches {len(bad2)}{': ' + ', '.join(bad2[:5]) if bad2 else ''}")
+        ok = ok and not bad2
+    except Exception as e:  # noqa: BLE001  (the watcher falls back to the compact list in that case)
+        print(f"partwatch --test: changes poll unavailable ({e}); the watcher falls back to the compact list")
+    SINCE[0] = None  # selftest never leaves a since behind
+    return ok
 
 
 if __name__ == "__main__":

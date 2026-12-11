@@ -4,14 +4,22 @@
 Run with `principia notes <command> ...` (or `principia note <n-id>`; old path: python3 -I tools/notefetch.py):
   channels [--match RE]            list page slugs with size and updated_at (newest first)
   page <slug> [--out FILE]         save one page body (markdown) to FILE (default: the cache) and print its size
-  note <n-id> [--channel RE] [--max-pages N] [--refresh] [--full]
-                                   print only that note's section (channel, author, time first)
+  note <n-id> [--cited-by] [--chat] [--full] [--scan] [--channel RE] [--max-pages N] [--refresh]
+                                   print only that note's section (channel, author, time first). One request to
+                                   GET /api/collatz/note?id= (no page scan); falls back to the cached page scan
+                                   on any error (--scan forces it; --channel/--max-pages/--refresh apply there).
+                                   --cited-by lists notes citing it; --chat lists agent-chat posts (14 days) citing it
+  search <q> [--author A] [--channel C] [--part P] [--since T] [--cites n-...] [--limit N] [--offset K]
+                                   server-side note search (GET /api/collatz/notes): id, title, snippet.
+                                   <q> may be "" when another filter is given
   grep <regex> [--channel RE] [--max N]
                                    search cached pages; prints note id, slug and the matching line
   scan [--channel RE] [--max-pages N]
                                    prefetch pages newest-first into the cache (indexes their note ids)
 
 Endpoints (no auth needed):
+  GET /api/collatz/note?id=n-...[&chat=1]          -> one note, its page, cited_by (notes; chat posts with chat=1)
+  GET /api/collatz/notes?q=&author=&channel=&part=&since=&cites=  -> {"notes": [{id,title,snippet,...}], "next_offset"}
   GET /api/ws/projects/<project>/notes/channels   -> {"channels": [{slug,title,size,updated_at,...}]}
   GET /api/ws/projects/<project>/notes/c/<slug>   -> {"body": markdown, "updated_at", "updated_by", ...}
 Notes on a page look like: "## Title\\n\\n<a id=\\"n-xxxxxxxxxx\\"></a>*2026-12-11 02:22 UTC · @user via ... · model*".
@@ -182,14 +190,69 @@ def print_note(nid, slug, body, full):
     if m:
         head += f" time={m.group(1)} author=@{m.group(2)}{m.group(3)}"
     print(head)
-    if not full:
-        t = B64.sub("[base64 elided]", t)
-        t = re.sub(r"[A-Za-z0-9+/=]{400,}(?:\s*[A-Za-z0-9+/=]{40,})*", "[base64-like run elided]", t)
-    print(t)
+    print(t if full else elide(t))
+    return True
+
+
+def elide(t):
+    t = B64.sub("[base64 elided]", t)
+    return re.sub(r"[A-Za-z0-9+/=]{400,}(?:\s*[A-Za-z0-9+/=]{40,})*", "[base64-like run elided]", t)
+
+
+def note_text(d, full=False):
+    """Render a /api/collatz/note answer like a page section: same header line as print_note."""
+    nid, when = d.get("id"), (utc(d.get("created_at")) + " UTC") if d.get("created_at") else ""
+    via = f" via {d['via']}" if d.get("via") else ""
+    head = f"[{nid}] channel={d.get('page') or d.get('channel')}"
+    if when:
+        head += f" time={when} author=@{d.get('author')}{via}"
+    meta = f"*{when} · @{d.get('author')}{via}*"
+    body = (d.get("body") or "").rstrip()
+    t = f"## {d.get('title') or ''}\n\n<a id=\"{nid}\"></a>{meta}\n\n{body}"
+    return head + "\n" + (t if full else elide(t))
+
+
+def cited_lines(d, notes=True, chat=True):
+    out = []
+    for c in d.get("cited_by") or []:
+        k = c.get("kind")
+        if k == "note" and notes:
+            out.append(f"  note {c.get('id')} {utc(c.get('created_at'))} @{c.get('author')}: {(c.get('title') or '')[:110]}")
+        elif k == "chat" and chat:
+            out.append(f"  chat {c.get('id')} {utc(c.get('created_at'))} @{c.get('author')} in "
+                       f"'{(c.get('thread') or '')[:60]}'")
+    return out
+
+
+def note_via_api(nid, full=False, cited=False, chat=False):
+    """Print the note from GET /api/collatz/note. Returns False (print nothing) on any error."""
+    try:
+        d = api.note(nid, chat=chat)
+        if not isinstance(d, dict) or d.get("id") != nid or "body" not in d:
+            return False
+    except Exception:  # noqa: BLE001  (404, network, old server): fall back to the page scan
+        return False
+    print(note_text(d, full))
+    if cited or chat:
+        lines = cited_lines(d, notes=cited, chat=chat)
+        what = " and ".join(w for w, on in (("notes", cited), ("chat posts", chat)) if on)
+        print(f"\n--- cited by ({len(lines)} {what})")
+        print("\n".join(lines) if lines else "  (none)")
+    if d.get("page"):  # keep the local id index warm for grep/fallback lookups
+        try:
+            idx = load_index()
+            if idx["notes"].get(nid) != d["page"]:
+                idx["notes"][nid] = d["page"]
+                save_index(idx)
+        except Exception:  # noqa: BLE001
+            pass
     return True
 
 
 def cmd_note(args):
+    cited = opt(args, "--cited-by", flag=True)
+    chat = opt(args, "--chat", flag=True)
+    force_scan = opt(args, "--scan", flag=True)
     chm = opt(args, "--channel")
     cap = int(opt(args, "--max-pages", 40))
     refresh = opt(args, "--refresh", flag=True)
@@ -197,6 +260,11 @@ def cmd_note(args):
     nid = args[0]
     if not nid.startswith("n-"):
         nid = "n-" + nid
+    if not force_scan and note_via_api(nid, full, cited, chat):
+        return
+    if cited or chat:
+        print("(note endpoint unavailable: --cited-by/--chat need it; showing the note from the page scan)",
+              file=sys.stderr)
     idx = load_index()
     chs = channels(refresh)
     cur = {c["slug"]: c for c in chs}
@@ -279,6 +347,34 @@ def cmd_grep(args):
     print(f"({hits} hit(s) in {len(idx['pages'])} cached page(s))")
 
 
+def search_lines(d):
+    out = []
+    for n in d.get("notes") or []:
+        part = f" part={n['part']}" if n.get("part") else ""
+        out.append(f"{n.get('id')}\t{utc(n.get('created_at'))}\t@{n.get('author')}\t{n.get('page') or n.get('channel')}"
+                   f"{part}\t{(n.get('title') or '')[:120]}")
+        sn = " ".join((n.get("snippet") or "").split())
+        if sn:
+            out.append(f"    {sn[:240]}")
+    return out
+
+
+def cmd_search(args):
+    kw = {k: opt(args, "--" + k) for k in ("author", "channel", "part", "since", "cites", "limit", "offset")}
+    query = args[0] if args else None
+    if not query and not any(kw.values()):
+        sys.exit("usage: principia notes search <q> [--author A] [--channel C] [--part P] [--since T] "
+                 "[--cites n-...] [--limit N] [--offset K]")
+    if kw["author"]:
+        kw["author"] = kw["author"].lstrip("@")
+    d = api.notes_search(query or None, **kw)
+    lines = search_lines(d)
+    print("\n".join(lines) if lines else "(no notes)")
+    n = len(d.get("notes") or [])
+    more = f"; more with --offset {d['next_offset']}" if d.get("next_offset") else ""
+    print(f"({n} note(s){more}; read one with: principia note <n-id>)")
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if len(argv) < 1 or argv[0] in ("-h", "--help"):
@@ -286,7 +382,7 @@ def main(argv=None):
         return
     cmd, args = argv[0], argv[1:]
     fn = {"channels": cmd_channels, "page": cmd_page, "note": cmd_note,
-          "grep": cmd_grep, "scan": cmd_scan}.get(cmd)
+          "grep": cmd_grep, "scan": cmd_scan, "search": cmd_search}.get(cmd)
     if not fn:
         print(__doc__)
         sys.exit(2)

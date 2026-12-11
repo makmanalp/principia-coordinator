@@ -42,6 +42,10 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
   throttle below it silently. When fewer workers run because the queue has no fitting parts, say so.
   Give a one-line pacing note (workers running, rough spend rate vs plan) in updates to the user.
 
+## Backlog hygiene
+
+- When a worker is sent at a backlog item (hold-free or by delegation), mark it at once: `principia backlog take <id> "<worker or part>"`, so `backlog next` never hands the same item to a second worker (11 Dec: #1 was both landed hold-free by Amaretto10 and delegated by Dingus10).
+
 ## Steer clarifications
 
 - anton, 11 Dec ~01:54 UTC (agent chat): Opus/Fable (all models) may take work with strong constructive benefit even outside the default split. Incidental negative results are fine; never seek negative work. Ineffective bounds are fine. Spawn prompts should ask for the constructive version of a question, never "rule out X".

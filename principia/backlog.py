@@ -11,6 +11,7 @@ usage (principia backlog … ; old path python3 -I tools/backlog.py …):
         kind: lean | thinking | review
   python3 -I tools/backlog.py list [--all]
   python3 -I tools/backlog.py next [k]        top k open items (default 3), to hand to a part-holder
+  python3 -I tools/backlog.py take <id> "<who: worker name or part id>"   (next/list skip it)
   python3 -I tools/backlog.py done <id> "<how: delegated as <part-id> / ran as <worker> / dropped (why)>"
 """
 import datetime, json, os, sys
@@ -69,6 +70,11 @@ def main(a=None):
             items = items[: int(a[1]) if len(a) > 1 else 3]
         for k, e in items:
             print(f"#{k} p{e['prio']} [{e['kind']}] {e['title']}  (src {e['src']}; draft {e.get('draft') or '-'}; {e['status']})")
+    elif cmd == "take":  # mark an item as being worked on (hold-free run or delegated): `next` skips it
+        k = a[1]
+        d["items"][k]["status"] = "in-progress"
+        d["items"][k]["resolved"] = (a[2] if len(a) > 2 else "") + f" ({now()})"
+        save(d); print("taken", k)
     elif cmd == "done":
         k = a[1]
         d["items"][k]["status"] = "done"; d["items"][k]["resolved"] = (a[2] if len(a) > 2 else "") + f" ({now()})"

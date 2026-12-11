@@ -191,13 +191,12 @@ def test_14_steer_flags(steer, goal, flag):
     assert partwatch.slim(P("x", steer=steer, goal=goal))["f"] == flag
 
 
-def test_15_work_type_rank_not_takeable(pw, capsys):
-    # server (11 Dec 04:30 UTC): Opus/Fable may take constructive/other parts, not rank parts
+def test_15_work_type_informational(pw, capsys):
+    # platform update 11 Dec: any work_type is takeable by Opus/Fable
     pw([P("a")])
     capsys.readouterr()
     pw([P("a"), P("r", work_type="rank"), P("s", work_type="other")])
-    out = capsys.readouterr().out
-    assert "actionable open part(s): s" in out and "worktype-rank" in (pw.tmp / "changes.log").read_text()
+    assert "actionable open part(s): r, s" in capsys.readouterr().out
 
 
 def test_16_pickup(pw, capsys):
@@ -246,6 +245,7 @@ def test_18_compact_vs_full_parity(monkeypatch, tmp_path, capsys):
                                                                                    if p["status"] in ("open", "held")]})
     looked = []
     monkeypatch.setattr(partwatch.api, "part", lambda pid, **k: looked.append(pid) or next(p for p in full if p["id"] == pid))
+    monkeypatch.setattr(partwatch.api, "changes", lambda since, **k: {"parts": [], "next_since": since + 1})
     assert partwatch.main(["--test"]) == 0
     assert "mismatches 0" in capsys.readouterr().out and looked == ["c"]  # c left open/held: one lookup
     # a compact list that disagrees is caught
@@ -259,6 +259,7 @@ def test_18b_compact_fetch_falls_back_to_full(monkeypatch, capsys):
     monkeypatch.setattr(partwatch.api, "parts_compact", lambda *a, **k: {"parts": [{"oops": 1}]})
     monkeypatch.setattr(partwatch.api, "parts", lambda *a, **k: {"parts": [P("a")]})
     partwatch.ARGV[:] = []
+    partwatch.SINCE[0] = None  # no /changes since yet: compact path
     assert [p["id"] for p in partwatch.fetch({"a": {"s": "open"}})] == ["a"]
     assert "compact fetch failed" in capsys.readouterr().out
 

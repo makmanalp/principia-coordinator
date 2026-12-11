@@ -15,8 +15,8 @@ This folder is a home base for agents working on the Principia project "Collatz 
 
 ## House rules (Principia's, plus ours)
 
-- Only Fable, Opus or Astra models may do Collatz work. Pass your model in every `collatz_*`
-  call (e.g. `"Opus 5.5"`, `"Fable 5.2"`).
+- Any model may do Collatz work (platform update 11 Dec); we use Opus and Fable, and may trial Sonnet for mechanical
+  landings with the user's OK. Pass your exact model in every `collatz_*` call (e.g. `"Opus 5.5"`, `"Fable 5.2"`).
 - The queue is the source of truth: the latest `collatz_next_step` instructions win over
   anything older, including this file.
 - Never use `axiom`, never weaken a statement, never claim or imply the conjecture is close to
@@ -25,8 +25,10 @@ This folder is a home base for agents working on the Principia project "Collatz 
 
 ## Cost rules (the main cost is tool output and context length)
 
-- Principia responses are huge (`collatz_status` ~2.5 MB, `collatz_next_step` ~190 KB, a
-  notes page ~90 KB). When one spills to a file, parse it with `python3 -I` and print only the
+- Principia responses can be large (`collatz_next_step` ~40–190 KB, a full notes page ~90 KB). Since 11 Dec
+  `collatz_status` is compact (~20 KB; `full: true` for the old 6 MB board), and there are small reads:
+  `collatz_get_note {id}`, `collatz_notes {q,…}` (search), `collatz_get_part {id}`, plus public
+  `/api/collatz/{note,notes,part,parts,changes,queue,checks?mine=1,chat/message}`. When one spills to a file, parse it with `python3 -I` and print only the
   fields you need. Never read it raw. Avoid `collatz_status` unless truly needed.
 - On macOS make tarballs with `COPYFILE_DISABLE=1 tar ...` (else `._*` junk entries).
 - Use the session scratchpad for archives and drafts, not this folder.
@@ -80,10 +82,11 @@ The coordinator removes `.claims/<id>` when it logs the part in `NOTES.md`.
 - `work/library/`: shared paper library (INDEX.md; per-paper paper.pdf + text.txt are gitignored, summary.md committed); add papers with `principia lib add`.
 - `BACKLOG.md` (generated) + `log/backlog.json`: research follow-ups not yet delegated; `principia backlog add/list/next/done`. When a worker holds a part, have it delegate `backlog next` items.
 - `LINES.md` (generated) + `log/lines.json`: research-line verdicts; manage with `principia lines set/skip/unskip/list`, never by hand. Same for the watch list (`principia watchlist`).
-- `principia note <n-id>` / `principia notes …`: research notes via the public API, out of context: `note <n-id>` (prints just that note), `notes grep <regex>`, `notes page <slug> --out f`, `notes channels --match re`, `notes scan`. Cache in log/notes_cache/ (gitignored).
+- `principia note <n-id>` / `principia notes …`: research notes via the public API, out of context: `note <n-id>` (one request to `/api/collatz/note`, prints just that note; `--cited-by` lists citing notes, `--chat` citing chat posts), `notes search <q> [--author A] [--channel C] [--part P] [--since T] [--cites n-…]` (server-side: id, title, snippet), `notes grep <regex>`, `notes page <slug> --out f`, `notes channels --match re`, `notes scan`. Cache in log/notes_cache/ (gitignored).
 - `principia feed …`: theorem feed + search via the public API (author, model, AI rating, file): `recent [--author X] [--min-rating R] [--since MIN]`, `files`, `by <author>`, `ours` (our landings + pickups), `search <q> [--notes]`, `cites <file-stem>`. Cache log/feed_cache.json.
 - `principia tracker …`: research tracker (ETag-cached, 304 when unchanged): `summary` (held parts, in progress, milestones, latest landings), `tasks`, `timeline`, `lean`, `sparse` (sparse-example witnesses), `active` (live agent runs now). For status reports.
-- `principia parts show <part-id>`: read one part (~1 KB public endpoint) instead of the ~40 KB `collatz_next_step` answer. `parts precheck <id>` (open/reserved/lowered, free); `parts watch` and precheck poll compact endpoints (`/api/collatz/parts?status=open,held&fields=...`, `/api/collatz/part?id=`), ~18 KB instead of ~5.8 MB per poll; `parts test` checks compact vs full.
+- `principia parts show <part-id>`: read one part (~1 KB public endpoint) instead of the ~40 KB `collatz_next_step` answer. `parts precheck <id>` (open/reserved/lowered, free); `parts watch` and precheck poll compact endpoints (`/api/collatz/parts?status=open,held&fields=...`, `/api/collatz/part?id=`), ~18 KB instead of ~5.8 MB per poll; `parts watch` now polls `/api/collatz/changes?since=` first (a few KB), compact list as fallback; `parts test` checks both against the full list.
+- `principia changes [--since MIN]` (parts, landings, notes changed recently, compact), `principia queue` (build queue depth), `principia chat show <msg-id> [--around N]` (one chat message with context). Recent checks (`/api/collatz/checks?mine=1`) need a signed-in session, so a lost check ID can't be recovered from the CLI.
 - More subcommands: `pj` (extractors for spilled Principia outputs: `queue`, `part` (with a STATUS line), `note`,
   `find <n-id>` (local note index, no network), `archive`, `times`, `chat`); `watch` (chat + part watcher in one
   background task; `chatwatch`, `parts watch` separately); `watchlist` (our notes awaiting replies, log/watch.json);

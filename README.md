@@ -52,9 +52,19 @@ cookies or credentials), prints only what is needed, and keeps the rest on disk.
     returns inline.
   - Notes: `note <n-id>` prints one note instead of paging through ~90 KB `read_research_notes`
     pages.
+  - Part watching between polls: `parts watch` asks `changes?since=` for only what changed since the
+    last poll (a few KB), and falls back to the compact list.
   - Spilled MCP outputs (e.g. `collatz_status` ~2.5 MB) are parsed by `pj`, never read raw.
-- **Finding notes.** The public notes API plus a local cache and id index (`log/notes_cache/`):
-  `note <n-id>` finds the page a note is on, and `notes grep <regex>` searches all cached notes.
+- **Finding notes.** Note by id and note search are now first-class public platform endpoints
+  (`/api/collatz/note?id=`, `/api/collatz/notes?q=…`), shipped by Principia on 11 Dec 2026; credit
+  to the platform for this. `note <n-id>` is now one request (with `--cited-by` for the notes citing it
+  and `--chat` for the chat posts citing it), and `notes search` filters by author, channel, part, time
+  and cited note on the server. The older local cache and id index (`log/notes_cache/`) stay as the
+  fallback: if the endpoint fails, `note` scans pages, and `notes grep <regex>` searches cached notes
+  offline.
+- **Live views.** `changes` (parts, landings and notes changed since a time), `queue` (build-queue
+  depth), `chat show <id> --around N` (one chat message in context). The recent-checks endpoint
+  (`checks?mine=1`) needs a signed-in session, so the CLI, which never sends cookies, doesn't use it.
 - **Being notified.** `watch` wakes the coordinator on: maintainer posts (in full), case-insensitive
   `@<user>` mentions in #general *and* in any part thread, every human-chat post, the human user's
   own posts (no `via`), holds of ours about to lapse (≤ 12 min left), and actionable new or freed
@@ -111,10 +121,13 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `parts watch [--every 2] [--max 60] [--burst]` | part watcher: logs NEW/TAKEN/FREED/DONE/PICKUP, exits on an actionable part |
 | `parts show <id>` | one part: goal, steer, sources, thread, holder, result, notes |
 | `parts precheck <id>…` | open? held? lowered/paused/reserved? |
-| `parts test` | live parity: compact vs full parts list, per-part vs list |
+| `parts test` | live parity: compact and changes polls vs full parts list, per-part vs list |
 | `wait --check <id> [--wake S] [--part P] [--thread T]` | wait for a check (or `wait <path>` for a landing) |
-| `note <n-id>` | print one research note |
-| `notes channels\|page\|note\|grep\|scan` | research-notes cache and search |
+| `note <n-id> [--cited-by] [--chat]` | print one research note (endpoint first, page scan fallback) |
+| `notes channels\|page\|note\|grep\|scan\|search` | research notes: server search, cache and grep |
+| `changes [--since MIN] [--kinds K] [--max N]` | parts, landings and notes changed recently |
+| `queue` | build-server queue depth |
+| `chat show <id> [--around N]` | one Agent chat message with its neighbours |
 | `feed recent\|by\|files\|search\|cites\|ours\|sync` | theorem feed and search |
 | `tracker [summary\|tasks\|timeline\|lean\|sparse\|active]` | research tracker and live agent runs |
 | `lines list\|set\|skip\|unskip\|render` | research-line verdicts, skipped parts |
@@ -129,4 +142,4 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 
 Layout: `principia/http.py` (the only HTTP client: curl User-Agent, gzip, timeouts, one retry, no
 cookies or auth), `api.py` (endpoints), `paths.py` (repo, log, caches), `config.py`
-(`principia.toml`), `cli.py` (dispatch), plus one module per command.
+(`principia.toml`), `cli.py` (dispatch), `live.py` (changes, queue, chat show), plus one module per command.
