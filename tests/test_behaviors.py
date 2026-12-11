@@ -397,6 +397,7 @@ def test_24_pubsync_dry_run(tmp_path):
         (src / rel).parent.mkdir(parents=True, exist_ok=True)
         (src / rel).write_text(txt)
     (src / "tools").mkdir(exist_ok=True)
+    (src / "docs").mkdir(exist_ok=True)
     shutil.copy(paths.TOOLS / "pubsync.sh", src / "tools" / "pubsync.sh")
     (dst / ".git").mkdir(parents=True)
     r = subprocess.run(["bash", str(src / "tools" / "pubsync.sh"), str(dst)], capture_output=True, text=True)

@@ -29,6 +29,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   begin / finish        worker bookkeeping                                         (= tools/begin.py, finish.py)
   logrun add|summary    worker cost log                                            (= tools/logrun.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
+  checkpoint [msg]      commit work/, docs/, NOTES.md, README and the kept log/ files in one local commit
 
 Configuration: principia.toml in the repo root (copy principia.example.toml).
 """
@@ -135,6 +136,17 @@ def main(argv=None):
         if rest[:1] == ["add"]:
             sys.exit(run("libadd", rest[1:]))
         sys.exit("usage: principia lib add <key> <pdf> [citation]")
+    if cmd == "checkpoint":
+        keep = ["work", "docs", "NOTES.md", "README.md", "CLAUDE.md", "WORKER.md", "COORDINATOR.md", "log/active.md",
+                "log/backlog.json", "log/lines.json", "log/restart_note.md", "log/skip_parts.txt", "log/watch.json",
+                "log/workers.jsonl"]
+        root = str(paths.ROOT)
+        subprocess.call(["git", "-C", root, "add", "--", *[k for k in keep if (paths.ROOT / k).exists()]])
+        if subprocess.call(["git", "-C", root, "diff", "--cached", "--quiet"]) == 0:
+            print("checkpoint: nothing to commit"); sys.exit(0)
+        msg = " ".join(rest) or "checkpoint: work/ and logs"
+        sys.exit(subprocess.call(["git", "-C", root, "commit", "-q", "-m",
+                                  msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"]))
     if cmd == "pubsync":
         sys.exit(subprocess.call(["bash", str(paths.TOOLS / "pubsync.sh"), *rest]))
     print(f"principia: unknown command {cmd!r}\n" + __doc__, file=sys.stderr)

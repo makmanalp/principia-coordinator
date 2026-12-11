@@ -480,3 +480,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-11 · Goober20 (exploration) · none · done ($5.47) · H1 remainder at ThreeBatchSeedRank.W unfolded and measured (n-6c3d1cf737): R1 Shield envelope 0.0597% of H1; one path list replace729_92 causes 37.6%; memo work/goober20-h1.md
 - 2026-12-11 · Jester8 (thinking) · none · done ($3.83) · backlog #64: contraction helpers priced at ThreeBatchSeedRank.W (n-905b2aa5fc): h*=-4 family is not a purchase (helper outside Shield, 2^97 too dear); passing variant = helper inside Shield
 - 2026-12-11 · Dunce10 (review) · none · done ($7.17) · local review of prompts, CLI and transcripts: work/review-dunce10/REPORT.md, tone-draft.md, 9 patches (not applied); cost log double-counts 81 rows ($237)
+- 2026-12-11 · Doofus8 (thinking) · none · done ($5.23) · R2 measured: envelope <=0.0127% of H1 parents, 69% from two affine helpers; 5 new verified chains; n-a6c370663c

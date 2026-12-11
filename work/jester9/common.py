@@ -19,20 +19,30 @@ if os.path.exists(_csf): CS=pickle.load(open(_csf,'rb'))
 else:
     CS=[sorted(shifted(_m.cheapsix,fc,fs,by=B1)) for (n,fc,fs,ns,l) in BOOK]
     pickle.dump(CS,open(_csf,'wb'))
+IDX=[]
+for cs in CS:
+    d={}
+    for (N,rho) in cs:
+        a=v(N,2); d.setdefault(a,{}).setdefault(rho%(1<<a),[]).append((N,rho))
+    IDX.append(d)
 @functools.lru_cache(maxsize=None)
 def fast_cheapedge(x0,xs):
     out=[]
     for bi,(n,fc,fs,ns,l) in enumerate(BOOK):
-        cs=CS[bi]
-        if not cs: continue
+        idx=IDX[bi]
+        if not idx: continue
         for g in booklist(ns,l):
             o=onray(x0,xs,g[0],g[1])
             if not o: continue
             (M,r),t0,ts=o
             assert t0>=B1
-            for (N,rho) in cs:
-                c=solve(t0,ts,rho,N)
-                if c: out.append((M*c[0],r+M*c[1]))
+            e=v(ts,2)
+            for a,d in idx.items():
+                if a<=e: cand=d.get(t0%(1<<a),())
+                else: cand=[c for k,lst in d.items() if (k-t0)%(1<<e)==0 for c in lst]
+                for (N,rho) in cand:
+                    c=solve(t0,ts,rho,N)
+                    if c: out.append((M*c[0],r+M*c[1]))
     return reduce_(out)
 _m.cheapedge=fast_cheapedge
 def sh(c,s,d=3): return shifted(shield,c,s,d)

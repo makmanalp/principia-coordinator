@@ -1,0 +1,15 @@
+positive candidate centres 11342 clock min/median (63, 2397394) 177 count clock<=60: 0 <=80: 69
+upper bound if all were full: sum 2^-(j-4) = 3.465240784386956e-18
+seeds with clock<=80: 69 with nonzero (2,1) both-share: 5 total share of H1 parents: 2.168e-19 12s
+  contrib 2.17e-19 h*=6050 clock 66 Shield share 1 both(2,1) 1
+  contrib 2.32e-24 h*=315546 clock 73 Shield share 0.01296 both(2,1) 0.001372
+  contrib 4.36e-25 h*=15145114 clock 77 Shield share 0.007316 both(2,1) 0.004115
+  contrib 7.26e-26 h*=314586 clock 78 Shield share 0.009602 both(2,1) 0.001372
+  contrib 2.42e-26 h*=28195098 clock 78 Shield share 0.02522 both(2,1) 0.0004572
+  contrib 0 h*=25679994 clock 78 Shield share 1.694e-05 both(2,1) 0
+  contrib 0 h*=25526770 clock 78 Shield share 1.882e-06 both(2,1) 0
+  contrib 0 h*=25449464 clock 78 Shield share 6.398e-05 both(2,1) 0
+  contrib 0 h*=25251110 clock 70 Shield share 0.004115 both(2,1) 0
+  contrib 0 h*=22821410 clock 76 Shield share 1.694e-05 both(2,1) 0
+  contrib 0 h*=16924158 clock 79 Shield share 1.694e-05 both(2,1) 0
+  contrib 0 h*=12754404 clock 77 Shield share 1.694e-05 both(2,1) 0

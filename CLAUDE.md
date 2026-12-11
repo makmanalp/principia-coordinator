@@ -92,4 +92,4 @@ Coordination is local:
   background task; `chatwatch`, `parts watch` separately); `watchlist` (our notes awaiting replies, log/watch.json);
   `begin` / `finish` (worker self-registration and bookkeeping); `wait` (background wait for a check or
   landing: `--check <id> --wake 270 --part <part> --thread "<part thread>"`); `stale` (stuck wait shells);
-  `logrun` (cost log); `pubsync` (public export). Use these instead of writing new parsers.
+  `logrun` (cost log); `checkpoint [msg]` (one local commit of work/, docs/ and the kept log files; run before `pubsync`); `pubsync` (public export). Use these instead of writing new parsers.

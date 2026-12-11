@@ -1,0 +1,13 @@
+100 mean Shield share inside pure gates 0.019302 ; points with share>0: 22 ; share=1: 1 ; gates hit 6 ; 5s
+200 mean Shield share inside pure gates 0.024548 ; points with share>0: 38 ; share=1: 3 ; gates hit 9 ; 13s
+300 mean Shield share inside pure gates 0.029013 ; points with share>0: 54 ; share=1: 5 ; gates hit 12 ; 19s
+400 mean Shield share inside pure gates 0.027398 ; points with share>0: 75 ; share=1: 5 ; gates hit 13 ; 24s
+500 mean Shield share inside pure gates 0.027427 ; points with share>0: 93 ; share=1: 5 ; gates hit 16 ; 38s
+600 mean Shield share inside pure gates 0.024632 ; points with share>0: 112 ; share=1: 5 ; gates hit 16 ; 47s
+700 mean Shield share inside pure gates 0.024946 ; points with share>0: 133 ; share=1: 5 ; gates hit 18 ; 53s
+800 mean Shield share inside pure gates 0.027651 ; points with share>0: 151 ; share=1: 6 ; gates hit 18 ; 59s
+900 mean Shield share inside pure gates 0.030623 ; points with share>0: 174 ; share=1: 6 ; gates hit 18 ; 68s
+1000 mean Shield share inside pure gates 0.030261 ; points with share>0: 200 ; share=1: 6 ; gates hit 18 ; 73s
+1100 mean Shield share inside pure gates 0.02754 ; points with share>0: 219 ; share=1: 6 ; gates hit 20 ; 83s
+1200 mean Shield share inside pure gates 0.027856 ; points with share>0: 238 ; share=1: 7 ; gates hit 23 ; 91s
+1300 mean Shield share inside pure gates 0.028885 ; points with share>0: 255 ; share=1: 9 ; gates hit 25 ; 98s

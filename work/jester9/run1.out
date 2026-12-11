@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<repo>/work/jester9/run1.py", line 15, in <module>
+    if not S3: nempty+=1
+    
+NameError: name '_m' is not defined

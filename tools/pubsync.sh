@@ -8,7 +8,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DST="$1"
 [ -d "$DST/.git" ] || { echo "not a git checkout: $DST"; exit 1; }
-rsync -a --delete \
+rsync -a --delete --max-size=5m \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
   --exclude log --exclude 'work/data' --exclude '*.pdf' --exclude 'work/library/*/text.txt' \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
