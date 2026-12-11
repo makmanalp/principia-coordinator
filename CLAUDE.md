@@ -72,7 +72,7 @@ The coordinator removes `.claims/<id>` when it logs the part in `NOTES.md`.
 - `log/active.md`: running and resumable workers with their agent IDs. The coordinator updates it
   on every spawn and finish, so it survives a compaction of the coordinator's context.
 - **`principia` CLI** (package `principia/`, see README.md): one command for all the tools below. Run
-  `python3 -I principia.py <command>` from the repo root (no install), or `.venv/bin/principia <command>`
+  `./p <command>` from the repo root (a 3-line launcher for `python3 -I principia.py`; no install; the shell is already in the repo root, so no `cd` first), or `.venv/bin/principia <command>`
   (`pip install -e .` in a venv). Config: `principia.toml` (gitignored; copy `principia.example.toml`).
   The old `python3 -I tools/<name>.py` paths still work as thin wrappers (same arguments, same output).
   Tests: `.venv/bin/python -m pytest -q` (`-m network` for live smoke tests).

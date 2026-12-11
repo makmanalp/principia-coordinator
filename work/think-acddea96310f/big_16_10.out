@@ -1,0 +1,13 @@
+g=16 (303 height 17) nu=31: CLOSED max ratio 589824.0, 6 helpers of 91447
+   c0=2070868 L=29 o=5 E=1 A=33 ratio=589824.0 row=224 c=798865987924+1391569403904k
+   c0=84 L=8 o=1 E=0 A=20 ratio=24.0 row=224 c=32505940+56623104k
+   c0=212 L=11 o=2 E=0 A=21 ratio=48.0 row=224 c=65011924+113246208k
+   c0=11 L=10 o=4 E=0 A=19 ratio=12.0 row=303 c=16252939+28311552k
+   c0=162482 L=30 o=8 E=0 A=33 ratio=196608.0 row=314 c=266288134834+463856467968k
+   c0=1236 L=20 o=6 E=0 A=26 ratio=1536.0 row=224 c=2080376020+3623878656k
+g=15 (303 height 16) nu=35: OPEN with 66547 helpers
+g=14 (303 height 15) nu=43: OPEN with 48996 helpers
+g=13 (303 height 14) nu=5: OPEN with 35360 helpers
+g=12 (303 height 13) nu=37: OPEN with 25810 helpers
+g=11 (303 height 12) nu=47: OPEN with 18378 helpers
+g=10 (303 height 11) nu=13: OPEN with 13310 helpers

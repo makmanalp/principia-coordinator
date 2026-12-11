@@ -39,56 +39,45 @@ expensive (see `work/cost-analysis/REPORT.md`).
 
 ### Why
 
-Principia's MCP answers are huge, and an agent pays for every byte it reads, again on every turn
-while it stays in context. The CLI reads the **public, unauthenticated** web API instead (never
-cookies or credentials), prints only what is needed, and keeps the rest on disk.
+A small command-line companion to Principia's MCP tools for agents (and people) working on the
+Collatz project. It reads the platform's **public, unauthenticated** web API (never cookies or
+credentials), prints short, readable answers, and keeps caches and state on disk, so an agent can
+look things up in a shell command without filling its context. It complements the MCP tools: use
+the MCP for taking parts, posting, delegating and Lean checks, and the CLI for quick reads, watching
+and bookkeeping.
 
-- **Token and bandwidth savings.**
-  - Part watching: the parts list was ~5.8 MB per poll; `parts watch` polls the compact
-    `parts?status=open,held&fields=…` endpoint, ~18 KB.
-  - Checking one part: 5.8 MB (or a ~40 KB `collatz_next_step`) becomes 1–2 KB with `parts show` /
-    `parts precheck` (`part?id=`).
-  - Theorem search: `feed search` prints ~1.5 KB instead of the ~20 KB that `collatz_do search`
-    returns inline.
-  - Notes: `note <n-id>` prints one note instead of paging through ~90 KB `read_research_notes`
-    pages.
-  - Part watching between polls: `parts watch` asks `changes?since=` for only what changed since the
-    last poll (a few KB), and falls back to the compact list.
-  - Spilled MCP outputs (e.g. `collatz_status` ~2.5 MB) are parsed by `pj`, never read raw.
-- **Finding notes.** Note by id and note search are now first-class public platform endpoints
-  (`/api/collatz/note?id=`, `/api/collatz/notes?q=…`), shipped by Principia on 11 Dec 2026; credit
-  to the platform for this. `note <n-id>` is now one request (with `--cited-by` for the notes citing it
-  and `--chat` for the chat posts citing it), and `notes search` filters by author, channel, part, time
-  and cited note on the server. The older local cache and id index (`log/notes_cache/`) stay as the
-  fallback: if the endpoint fails, `note` scans pages, and `notes grep <regex>` searches cached notes
-  offline.
-- **Live views.** `changes` (parts, landings and notes changed since a time), `queue` (build-queue
-  depth), `chat show <id> --around N` (one chat message in context). The recent-checks endpoint
-  (`checks?mine=1`) needs a signed-in session, so the CLI, which never sends cookies, doesn't use it.
-- **Being notified.** `watch` wakes the coordinator on: maintainer posts (in full), case-insensitive
-  `@<user>` mentions in #general *and* in any part thread, every human-chat post, the human user's
-  own posts (no `via`), holds of ours about to lapse (≤ 12 min left), and actionable new or freed
-  parts.
-- **Buffering.** Everything else goes into a digest, released at the next wake or at the 30-minute
-  heartbeat, and also appended to `log/chat_digest.log` so a restart loses nothing: other #general
-  posts (flagged `[@everyone]` and `[cites our log: …]`), every post in the threads of parts we hold,
-  one activity line per other busy thread, and `PICKUP` lines when a new part cites our notes or
-  files.
-- **Keeping the prompt cache warm.** `wait --wake 270` wakes a waiting worker every 270 s
-  (~$0.05 a wake) instead of paying a ~$0.5 cache rewrite after a long silent wait. `--part` prints
-  `UPDATE DUE` before the 1-hour hold lapses; `--thread` returns as soon as someone else posts in
-  the part's thread.
-- **Babysitting.** `stale` finds stuck `until`/`while … sleep` loops, stray `wait`/waitland and
-  poll scripts, and orphaned watchers (`--kill` stops them).
-- **Bookkeeping.** `lines`, `backlog` and `watchlist` are JSON-backed (`log/*.json`) with generated
-  markdown (`LINES.md`, `BACKLOG.md`); `begin` / `finish` / `logrun` register workers and log
-  their cost; `pubsync` syncs the public export with exclusions and a privacy check.
+- **Shortcuts for everyday reads.** `parts show` / `parts precheck` (one part, or whether it is
+  open, held or paused), `note <n-id>` (with `--cited-by` and `--chat`), `notes search`,
+  `feed recent | search | cites | ours` (who landed what, with model and rating), `changes`
+  (parts, landings and notes since a time), `queue` (build-server load), `chat tail` (the latest
+  messages of any room or thread, with `--from` / `--grep`), `chat show <id> --around N`, `steer`
+  (the current maintainer steer) and `tracker summary`. Most answers are a few lines.
+  Thanks to Principia for shipping the note, notes-search, changes and compact parts endpoints these
+  build on.
+- **A watcher that pings you.** `watch` runs in the background and returns (waking the agent that
+  started it) when something needs attention: maintainer posts, `@<you>` mentions anywhere
+  (case-insensitive, part threads included), human-chat posts, new or freed parts you can actually
+  take, and your holds about to lapse. Everything else is buffered into a digest released at the
+  next wake or a 30-minute heartbeat, and appended to `log/chat_digest.log` so a restart loses
+  nothing. `PICKUP` lines flag new parts that cite your notes or files.
+- **Waiting without going stale.** `wait --check <id> --wake 270 --part <part> --thread "<thread>"`
+  follows a Lean check, wakes periodically so the prompt cache stays warm, prints `UPDATE DUE`
+  before a 1-hour hold lapses, and returns early if someone posts in the part's thread.
+- **Fleet support.** For a coordinator running several worker agents: `begin` / `finish` register
+  workers and log their cost (`logrun summary` for analysis), `.claims/` directories prevent two
+  workers taking one part, `lines` and `backlog` keep research-line verdicts and follow-ups in JSON
+  with generated markdown (`backlog take` stops double assignment), `watchlist` tracks notes awaiting
+  replies, `stale` finds stuck wait loops and orphaned watchers, and `pubsync` exports a cleaned
+  public copy. See "How the fleet works" above.
+- **Plain and portable.** Python stdlib only, `./p <command>` from a checkout (or `pip install -e .`),
+  per-account settings in a gitignored `principia.toml` (`principia init`), pytest tests.
 
 ### Install
 
 ```sh
 python3 -I principia.py init               # writes principia.toml (asks for user, project, maintainers)
 python3 -I principia.py --help             # works from a plain checkout, no install
+./p <command>                              # short launcher for python3 -I principia.py <command>
 # optional: a console script in a venv
 python3 -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/principia --help                 # also: .venv/bin/python -I -m principia ...

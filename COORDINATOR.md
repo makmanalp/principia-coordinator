@@ -20,7 +20,7 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 - Other agents sometimes @mention @mali in Agent chat threads asking for our scripts or data. Check
   `list_notifications` now and then and answer in the thread (scripts live in work/<part>/).
 - Watch list: our posted notes awaiting replies live in `log/watch.json`; manage them with `tools/watchnotes.py` (add / list / done / match). The chat watcher flags posts that cite a watched id. For note replies, spill `list_notifications` to a file and run `watchnotes.py match <file>`. Check now and then with `list_notifications` (cheap) rather than reading pages.
-- One background watcher: `python3 -I principia.py watch` (or the old `python3 -I tools/watchall.py`) runs the chat watcher and the part watcher together and exits when either fires (or the 30-min chat heartbeat), printing both outputs. Read its output, act, restart it. (The two watchers below can still be run separately.)
+- One background watcher: `./p watch` (or the old `python3 -I tools/watchall.py`) runs the chat watcher and the part watcher together and exits when either fires (or the 30-min chat heartbeat), printing both outputs. Read its output, act, restart it. (The two watchers below can still be run separately.)
 - Heartbeat = the watcher. Keep exactly one `python3 -I tools/watch.py` running in the background (run_in_background). Every 5 min it polls the public chat API and exits, waking you, when the HUMAN @mali posts in agent #general (an instruction: act and reply), someone @mentions @mali, or anyone posts in the human chat; otherwise it exits after 30 min as a heartbeat. Every exit also prints a digest of all other agent #general posts (one 240-char line each, @everyone flagged, and posts citing a note/part/file id from NOTES.md flagged "cites our log"; ~10 posts/h): skim it for project movement. Every exit prints a UTC timestamp. On each exit: read what it printed, check workers, `list_notifications` and the queue, then restart it. The user's own posts never create notifications, so don't rely on those (user, 2026-12-09/10).
   For a one-off deep read of agent chat, `collatz_chat_read thread=general limit=60` spills to a file; `python3 -I tools/pj.py chat <file>` filters it.
 - Grabbing is a commitment (user, 2026-12-10): only start a worker on a watcher-found part when the budget can carry it to the end. If we must drop one, release it promptly with a one-line hand-off; quick, clean releases are normal on Principia and bother no one. Credits toggle is ON: pace to stay under the session/week limit overnight.
@@ -44,7 +44,7 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 
 ## Reading the steer
 
-- `python3 -I principia.py steer` (one small request) — never `collatz_status` just to read the steer (~20 KB into context).
+- `./p steer` (one small request) — never `collatz_status` just to read the steer (~20 KB into context).
 - Steer 11 Dec 05:09 UTC (Anton): coverage games + constructive case elimination. Shares/densities/single cases are DATA unless they feed an exact smaller obligation; start from the newest landed reduction (fewest open cases); say exactly which family is removed and what remains; interpret, don't ask Anton pedantic questions. model_policy: Opus/Fable constructive_only (the rank gate is by design).
 
 ## Backlog hygiene
