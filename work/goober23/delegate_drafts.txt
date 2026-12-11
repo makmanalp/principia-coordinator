@@ -1,0 +1,15 @@
+[lean] Pair-walk pump lemma: a state loop plus an exit word gives same-clock mergers for every repetition count
+
+Statement to formalize (constructive; work_type constructive).
+Pair-walk state (k,c), k : Int (or two naturals a,b as in n-87a4841548), c : Int, meaning y = 3^k x + c.
+step (k,c) e (e = parity bit of x), with f = (e + c) mod 2 the parity bit of y:
+  x' = (3^e x + e)/2,  y' = (3^f y + f)/2,  new state (k + f - e, (3^f c + f - 3^(k+f-e) e)/2).
+Lemma 1 (invariant): if y = 3^k x + c and x has parity e then y' = 3^(k') x' + c' with (k',c') = step (k,c) e.
+Lemma 2 (pump): if run s w = s for a bit word w (a loop at s), run s0 p = s and run s e = (0,0), then for every m and every x whose
+first |p| + m|w| + |e| parity bits are p w^m e:  T^n x = T^n y for n = |p| + m|w| + |e|, where y = 3^(k0) x + c0, s0 = (k0,c0).
+Instance for row 314: s0 = (2,-1), x = B = 82 + 288h, y = 9B - 1; gives Row314CommonRank `Merged`-type identities
+T^n B = T^n (9B-1) on the cylinders p w^m e for all m from one `decide`-size check of (p, w, e).
+Sources: work/moonshot5.md Test 1 (6336 loops, replay 774/774), n-87a4841548 (same recurrence), n-51c36f53ee (drift-zero cells),
+Row314DriftZeroFusion (the landed special case at h* = -2/3).
+Why: supports (does not prove) the measure side of the row-314 self-meeting cut used through Row314MiddleFootprints.open_steps_iff_remaining
+toward noDivergentOrbit / noNontrivialCycle; one schema replaces cell-by-cell landings. It does not discharge the guarded callbacks.
