@@ -1,0 +1,1 @@
+d=1091 cosets=1 cycles=2 T_d_fails=True | F1 2/20000 first nb=8891193 (11|77213) F2 0/2000 F3 1/2000 GEN 3/20000

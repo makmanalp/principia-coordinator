@@ -1,0 +1,6 @@
+HIT row 314 2^8/3^1 r=85.333 c=82 lo=('M', 5, 0, 8) up=None
+HIT row 303 2^10/3^2 r=113.778 c=91 lo=None up=('M', 4, 4, 14)
+HIT row 303 2^18/3^7 r=119.865 c=91 lo=None up=('M', 2, 1, 19)
+HIT row 303 2^21/3^9 r=106.546 c=91 lo=None up=('M', 3, 0, 21)
+HIT row 314 2^27/3^13 r=84.185 c=82 lo=('P', 5, 3, 30) up=('M', 5, 0, 27)
+TOTAL scanned 7146160, hits 5

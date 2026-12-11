@@ -4,7 +4,7 @@ Enumerate helpers (z,b), 1/9 <= b < 1/4, and classify x = 9z-1 by attractor labe
 from fractions import Fraction as Q
 from collections import Counter
 import sys
-A=S='/private/tmp/claude-501/s/990722999094/scratchpad/numpty/arch/'
+A=S='<scratch>/numpty/arch/'
 marks=[tuple(map(int,l.split())) for l in open(A+'mask.txt')]
 MK=[(m&-m,m//(m&-m),r) for m,r in marks]
 U=[int(l.split()[2]) for l in open(A+'mixed-cover-0-15-refined-2-160000.tsv') if l[0]=='U']

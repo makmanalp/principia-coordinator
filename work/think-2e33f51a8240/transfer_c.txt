@@ -1,0 +1,11 @@
+100741 n* 3 n*/d 0.000 exceptions 43692 base 25185 FAILS at [(7, 5107, 0), (19, 6187, 0), (31, 2515, 0)]
+101309 n* 3 n*/d 0.000 exceptions 40560 base 23376 FAILS at [(17, 107, 0), (23, 1135, 0), (135, 277, 0)]
+101747 n* 33 n*/d 0.000 exceptions 44157 base 25436 TRANSFER []
+102661 n* 3 n*/d 0.000 exceptions 40070 base 23088 FAILS at [(5, 487, 0), (7, 763, 0), (19, 1037, 0)]
+103651 n* 21 n*/d 0.000 exceptions 44973 base 25912 TRANSFER []
+104005 n* 3 n*/d 0.000 exceptions 31262 base 18000 FAILS at [(7, 871, 0), (13, 8017, 0), (17, 689, 0)]
+105031 n* 25 n*/d 0.000 exceptions 45591 base 26257 TRANSFER []
+105541 n* 3 n*/d 0.000 exceptions 45785 base 26385 FAILS at [(5, 577, 0), (7, 2435, 0), (11, 1585, 0)]
+105803 n* 55701 n*/d 0.526 exceptions 44412 base 25590 TRANSFER []
+{'mod4': 743, 'nstar_fail': 828, 'nstar_ok': 9}
+survivors of stage 2: 9 [(100741, 3), (101309, 3), (101747, 33), (102661, 3), (103651, 21), (104005, 3), (105031, 25), (105541, 3), (105803, 55701)]

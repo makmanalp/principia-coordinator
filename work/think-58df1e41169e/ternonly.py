@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,"/private/tmp/claude-501/s/990722999094/scratchpad/pillock")
+import sys; sys.path.insert(0,"<scratch>/pillock")
 from fin_fn import bfs
 cells=[0]
 for m in range(0,9):

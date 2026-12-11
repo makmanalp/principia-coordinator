@@ -1,0 +1,4 @@
+FAILED 887bdce096f846578b2ae01fbb1071c0 landed=False path=None after 1 min
+1 error(s).
+error
+Collatz/Scratch/J887bdce096f846578b2ae01fbb1071c0.lean:24:15: error(lean.unknownIdentifier): Unknown identifier `disjoint_filter_filter_neg`\nCZTHM\tScratchWW.idx_val\tpropext\tfalse\nCZTHM\tScratchWW.word_weight\tpropext,sorryAx,Classical.choice,Quot.sound\tfalse

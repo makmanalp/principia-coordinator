@@ -44,5 +44,5 @@ short. Fetch it only when the page is likely full, or accept the hit once.
 3. Landed in Lean vs private build vs paper, per piece.
 4. Any cycle among the relative reductions.
 
-Scripts: /private/tmp/claude-501/s/990722999094/scratchpad/row23.py, dep.py, recheck.py
+Scripts: <scratch>/row23.py, dep.py, recheck.py
 (scratchpad may be cleared).

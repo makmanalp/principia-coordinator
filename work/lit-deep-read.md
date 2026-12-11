@@ -115,3 +115,91 @@ priced covers fail, which would show the kill comes from the price and not from 
 - Applegate–Lagarias 1995 I and II, Math. Comp. 64, 411–426 and 427–438 (ams.org bot check).
 - Bernstein 1994 (cr.yp.to/papers/231.pdf) downloads, but its fonts do not extract to text; its
   statements above are taken from BL96 p.2.
+
+---
+
+## Appendix (Dolt2, Fable 5.2, hold-free, 2026-12-09): N1 and N2 computed; Applegate–Lagarias I
+
+All of this is exact rational computation (Python `Fraction`), not Lean, and not a proof of anything
+about the open statements. Scripts and outputs: `work/wall-point-checks/` (n1.py, n1batch2.py, n2.py,
+n2_a*_k*.out). They reuse Dunderpate's `ptw.py`/`ptw2.py`, Pillock's `lib314.close`, Nitwit's
+`treelib.helpers` and Gormless's `phiwalls.py` unchanged.
+
+### N1. The a = 22, V = 9 ladder chain at n* = −35555/3^21
+
+Recheck of the point (computed): 3^12·n* + 1 = 2^9·w with w ≡ 3 mod 4 (the closed half), U(n*) → −1,
+L(n*) → 1, B(n*) = −2365134953114/3^23 < 0.
+The ladder closes the class n = 143599 + 162·2^10·m (extra depth 1) with three helpers; n* is m* = −733445439274/3^25.
+
+| helper | form | slope/cap | h(n*) | fate of h | fate of 9h−1 |
+|---|---|---|---|---|---|
+| 0 | 903446790292 + 2^32·3^5·m (row 224) | 0.84 | ≈ +126.6 | 1 | 1 |
+| 1 | 1070751749554 + 2^37·3^2·m (row 314) | 1.00 | ≈ −1753.1 | 1 | 1 |
+| 2 | 451723394836 + 2^31·3^5·m (row 224) | 0.42 | −860163238316/3^20 ≈ −246.7 | −1 | 1 |
+
+**Result.** The prediction holds in the form "exactly one helper is ≤ 0 with arms of different fate"
+(helper 2). It is not the only non-positive helper: helper 1 is also ≤ 0 at n*, with both arms going to 1.
+Helper 2 is one of the 28 paid values that Dunderpate's price enumeration (`ptw2.enum_at`, k = 0)
+finds on the U root at n* (ratio 0.421875, μ = 20, ε = 1, arm 0).
+
+**Batch (computed).** Wall points built as in shellwalls.py (forced bits, ≤ j free bits, all ones), shells V ≥ 4,
+classes closed by the ladder within 5 extra levels: 72 points (a = 16: 10, a = 20: 15, a = 22: 32, a = 24: 15; j ≤ 8, 8, 9, 8).
+- Every one of the 72 chains has a helper with h ≤ 0 whose arms lie on different sides of −1
+  (one fate in {−1, −5, −17}, the other in {1, 0}). No positive helper has such arms. So the crossing lemma
+  is confirmed on these 72 chains, 0 exceptions.
+- **"Exactly one" is false in general.** Chains pass through other negative cycles: e.g. a = 22,
+  n = −193/3^16: fates 1 | (−5, 1) | (−1, −5), two fate-splitting helpers, one of them sign-crossing;
+  a = 16, n = −835/3^14: (1,−1), (0,−1), (0,−17), (−1,−17), four splitting helpers, three sign-crossing.
+  The correct statement is "an odd number of sign-crossing helpers, all ≤ 0" (which is what the lemma's proof gives).
+
+### N2. Price enumeration at the next −1 points
+
+Points p_j = (Φ(−m′) − 1)/2^(a+4), m′ = m + 2^(a+5)·j, j = 1..50 (m minimal, so p_0 = ν), each checked
+to have U → −1 and n odd. At every one of them L does not end at −1 (fates 1, a few 0), so all are wall points.
+`enum_at`: all helper values with an arm on the U root, any row, exact weights, price < cap; "ladder" = class of p_j closed
+by `lib314.close` within 7 extra levels, node cap 300.
+
+| a | k | points with ≥ 1 paid helper on the U root | class closed by ladder |
+|---|---|---|---|
+| 2 | 0 | 16/50 | 2 |
+| 2 | ≤ 2 | 27/50 | 2 |
+| 3 | 0 | **0/50** | 0 |
+| 4 | 0 | 26/50 | 3 |
+| 5 | 0 | 2/50 | 0 |
+| 8 | 0 | 11/50 | 1 |
+| 12 | 0 | 32/50 | 4 |
+| 16 | 0 | 33/50 | 16 |
+| 21 | 0 | 25/50 | 3 |
+| 22 | 0 | 33/50 | 23 |
+
+**Result.**
+- The prediction "paid helpers at most of them" holds at a = 4, 12, 16, 22 (about two thirds), half at a = 21,
+  and fails at a = 3 (none at all 50 points), a = 5 (2), a = 8 (11), a = 2 (16; 27 with k ≤ 2).
+- So an empty price enumeration is **not special to ν**: at a = 22, 17 of the 50 next −1 points have none either,
+  and all 17 are in the p_V-half of their shell (w ≡ −3^(−V) mod 4). In the other half every point has paid helpers
+  (23/23 at a = 22, 23/23 at a = 16), and 21 resp. 16 of those classes are closed by an explicit chain.
+  Of the 27 p_V-half points, 10 also have paid helpers at each of a = 16, 22 (2 closed at a = 22, 0 at a = 16).
+- Consistency: in all 500 point runs, no class closed by the ladder has an empty enumeration.
+- Reading: mixed fate at a point (P(−1) ↔ P(1)) does not obstruct; where the kill holds it is the price
+  enumeration that is empty, as Gormless's item 5 said. At even a ≥ 16 the empty enumerations follow the
+  p_V-half almost exactly; at small and odd heights they are the majority (a = 3: every point tested).
+- Limits: j ≤ 50 only; k = 0 except a = 2; a paid value is a necessary condition for a helper, not a closed class.
+
+### Applegate–Lagarias 1995 I (Math. Comp. 64, 411–426; pp. 1–7 read, §3 skimmed only)
+
+What it proves: for a ≢ 0 mod 3 the pruned tree of T-preimages of a to depth k depends only on a mod 3^(k+1);
+by exhaustive search for k ≤ 30 the number of leaves is between N⁻(k) and N⁺(k), with N⁻(30) = 2747 … giving
+(1.302053)^k ≤ n_k(a) ≤ (1.358386)^k for large k (Thm 1.1; average (4/3)^k), and Tables 2.1/2.2 give worst-case
+counts of leaves by number of odd steps (the minorant and majorant vectors w^∓(k)); Thm 1.2: π_a(x) > x^0.65.
+Is it a usable benchmark for the deep-slice kills? Only as a calibration of supply. Our enumeration at a wall
+point is a count of nodes of the backward tree of −1 with D halvings, restricted to a class mod 9 and mod 64 and a price cap;
+depths D ≤ 26 at a ≤ 22 are inside their k ≤ 30 range, and the tables give the worst-case number of integer
+candidates per odd-step count before the residue and price conditions. Two caveats make it indirect:
+(i) their bound is uniform in the root and blind to residues mod 2^6 and to sign, so it cannot see a wall and
+says nothing on whether an admissible class is hit; (ii) helper values at wall points lie in Z[1/3] with
+denominators up to 3^(2+k), where every node has two preimages and the mod-3 pruning that their search
+measures is replaced by our bound on ε. So it supports the same reading as N5 above (kills come from the
+price and residue conditions, not from thin trees), with numbers for k ≤ 30, but it does not give a threshold
+that a kill could be tested against.
+
+Posted as findings note n-692fa48f2f (2026-12-09).

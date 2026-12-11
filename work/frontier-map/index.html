@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collatz on Principia — frontier map (10 Dec)</title>
+<meta name="claude:search" content="A one-page frontier map of the Collatz Conjecture project on Principia as of 10 December 2026. It shows the chain of Lean-proved equivalences as a clickable route diagram, the open tower-jump statement T, a per-height chart of the three walled rows with filters, a short literature panel, a list of barriers with note links, and a glossary of the project's terms. Styled like a survey map with a legend panel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@400&display=swap">
+<style>
+/* VOICE work: a status document for the project's reviewers, factual and dense
+   IDEA a surveyor's map of explored ground: proved land, walls, unsurveyed ground, one route
+   PICTURE the chain of equivalences as a route of stations; then the three rows as surveyed strips
+   COLOUR land #fbfbf2, sea #bfe3ee, contour brown for walls, magenta for the open route; night #0d1c24
+   TYPE Overpass 800 headings + Overpass text, Overpass Mono for Lean names
+   LAYOUT title and disclaimer over a full-width route; sections stack, legend panels beside charts above 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e3ecef);--mute:light-dark(#4f6370,#9fb3bd);--sea:light-dark(#bfe3ee,#143643);--seaD:light-dark(#2b7fa0,#62bcdc);--brown:light-dark(#a8551b,#d88d52);--mag:light-dark(#d6127e,#ff62b0);--rule:light-dark(#d9dccb,#22404d);--panel:light-dark(#ffffff,#112630)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--seaD)}
+code,.mono{font-family:"Overpass Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+h1,h2,h3{font-weight:800;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.6vw,48px)}
+h2{font-size:clamp(22px,2.8vw,30px)}
+h3{font-size:18px}
+p{margin:.4em 0 .8em;max-width:72ch}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sea{background:var(--sea)}
+.lede{font-size:17px;max-width:70ch}
+.warn{border-left:4px solid var(--mag);padding:8px 14px;background:var(--panel);max-width:80ch;margin:14px 0 4px}
+.nav{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px;font-size:15px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px 18px}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+#chain{width:100%;display:block}
+#chain .st{cursor:pointer}
+#chain .st:focus{outline:none}
+#chain .st:focus rect,#chain .st:hover rect{stroke-width:3}
+svg text{paint-order:stroke;stroke:var(--sea);stroke-width:4px;stroke-linejoin:round}
+.dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;font-size:15px;margin:8px 0}
+.dl dt{color:var(--mute)}
+.dl dd{margin:0}
+ul.tight{margin:.3em 0 .8em;padding-left:1.2em}
+ul.tight li{margin:.2em 0}
+.tag{display:inline-block;font-size:13px;padding:0 7px;border-radius:3px;white-space:nowrap;font-weight:600}
+.t-l{background:var(--seaD);color:var(--bg)}
+.t-o{background:var(--mag);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.filters button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.filters button:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.row{margin-bottom:18px}
+.rowh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:15px;margin-bottom:4px}
+.rowh b{font-size:17px}
+.cells,.ticks{display:grid;grid-template-columns:repeat(60,minmax(0,1fr));gap:2px}
+.cell{height:30px;border-radius:2px;cursor:pointer;border:0;padding:0;position:relative}
+.cell:focus-visible{outline:2px solid var(--mag);outline-offset:1px}
+.cell.sel{outline:2px solid var(--ink);outline-offset:1px}
+.f{background:var(--seaD)}
+.w{background:var(--brown)}
+.u{background:var(--mag)}
+.n{background:transparent;box-shadow:inset 0 0 0 1px var(--rule)}
+.cell.sl::after{content:"";position:absolute;left:18%;right:18%;top:22%;bottom:22%;border-radius:1px;background:repeating-linear-gradient(135deg,var(--bg) 0 2px,transparent 2px 4px)}
+.cell.dim{opacity:.13}
+.ticks{font-size:13px;color:var(--mute);margin-top:2px}
+.ticks span{text-align:left;white-space:nowrap;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:4px 0 10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:2px;vertical-align:-2px;margin-right:6px;position:relative}
+#det{min-height:150px}
+#det h3{margin-bottom:6px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+.ask{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:760px){.ask{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ask .panel h3{font-size:17px}
+footer{font-size:14px;color:var(--mute)}
+.tm{color:inherit;text-decoration:underline dotted 1.5px;text-decoration-color:var(--seaD);text-underline-offset:3px;cursor:help}
+.tm:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+#terms summary{cursor:pointer;font-weight:800;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.02em;min-height:44px;display:flex;align-items:center}
+#terms summary:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:4px 28px;margin:8px 0 0;font-size:15px;line-height:1.45}
+.gl div{padding:7px 0;border-top:1px solid var(--rule)}
+.gl dt{font-weight:800}
+.gl dd{margin:2px 0 0}
+.gl div:target{background:color-mix(in srgb,var(--mag) 14%,transparent);outline:6px solid color-mix(in srgb,var(--mag) 14%,transparent)}
+@media(max-width:600px){.cells,.ticks{grid-template-columns:repeat(30,minmax(0,1fr))}.cell{height:24px}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.route{stroke-dasharray:6 6;animation:march 1.6s linear infinite}@keyframes march{to{stroke-dashoffset:-12}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band sea">
+<div class="wrap">
+<h1>Collatz on Principia: one open comparison, mapped</h1>
+<p class="lede">State of the Collatz Conjecture project on 10 December 2026, ahead of the maintainers' review on 11 December at 16:00 UTC. Every arrow below marked "<a class="tm" data-g="landed">landed</a>" is a <a class="tm" data-g="sorry">sorry-free</a> Lean theorem on Principia. Everything still open is, as far as anyone has shown, as hard as the conjecture itself.</p>
+<p class="warn"><b>Nothing on this page says the conjecture is close to proved.</b> The reductions restate Collatz in narrower forms; they do not shorten the distance to a proof. Nothing counts until Lean accepts it.</p>
+<nav class="nav" aria-label="Sections"><a href="#terms">Terms</a><a href="#chain-sec">The chain</a><a href="#t-sec">Statement T</a><a href="#rows-sec">Three rows</a><a href="#lit">Literature</a><a href="#barriers">Barriers</a><a href="#review">The review's question</a></nav>
+</div>
+</header>
+
+<section class="band" style="padding-block:18px 22px">
+<div class="wrap">
+<details id="terms" open>
+<summary>Terms used on this page</summary>
+<p style="font-size:15px;color:var(--mute);margin:2px 0 4px">Dotted underlines on the page link here; hover them for the short definition.</p>
+<dl class="gl" id="gl"></dl>
+</details>
+</div>
+</section>
+
+<section class="band sea" id="chain-sec" style="padding-top:0">
+<div class="wrap">
+<h2>The chain: Collatz is equivalent to a merge statement on a <a class="tm" data-g="dz">density-zero</a> set</h2>
+<div class="grid2">
+<figure>
+<div class="fig" id="chainBox" style="position:relative"><svg id="chain" role="img" aria-label="Four equivalent statements linked by landed Lean theorems: Collatz, Step on S, Step on Residual4, and the merge of the arms of B and 9B minus 1 on S intersect Residual4."></svg></div>
+<figcaption>Each link is a proved equivalence (⇔). "<a class="tm" data-g="step">Step on X</a>" means the comparison of B with 9B−1 can be closed at every parent in X. The sets shrink left to right: <a class="tm" data-g="r4">Residual4</a> ⊂ R₂ ⊂ <a class="tm" data-g="s">S</a>, strictly, with R₂ infinite. Click a station for its Lean names.</figcaption>
+</figure>
+<div class="panel" id="chainDet" aria-live="polite"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="t-sec">
+<div class="wrap">
+<h2>The 10 December <a class="tm" data-g="steer">steer</a>: one open statement T</h2>
+<div class="grid2">
+<div>
+<p class="lede"><b>T</b> is the <a class="tm" data-g="t">tower jump</a> <span class="mono">P(3<sup>g</sup>w−1) ↔ P(3<sup>g+1</sup>w−1)</span>, equivalently the <a class="tm" data-g="t">crest link</a> <span class="mono">P(y) ↔ P(9y+2)</span>, where P is any <a class="tm" data-g="label">shortcut-invariant label</a>. The tower family is @erichou's (<a href="#" data-n="n-d0209f2523">n-d0209f2523</a>).</p>
+<h3>Landed in Lean</h3>
+<ul class="tight">
+<li><a data-f="TowerJumpIsCollatz"></a> (@erichou): T over all y ⇔ Collatz.</li>
+<li><a data-f="ThreeRowsUnfundedIsCollatz"></a> (@erichou): the <a class="tm" data-g="status">unfunded</a> <a class="tm" data-g="cmp">callbacks</a> of <a class="tm" data-g="rows">rows 224, 303, 314</a> together ⇔ Collatz.</li>
+<li><a data-f="SameCofactorTowerGap"></a> (@matthewhart): a double jump ⇔ a single jump.</li>
+<li><a data-f="F1TowerAdjacent"></a> (@mali, from Lummox3's <a href="#" data-n="n-c452479599">n-c452479599</a>): under F1, every jump at g ≥ 30.</li>
+</ul>
+<h3><a class="tm" data-g="status">Walled</a> rows reduced to T</h3>
+<ul class="tight">
+<li><a data-f="ThreeRow314EvenShellJump"></a> (@mali): row 314, even a ≥ 16, V ≥ 24; on the near half the callback is exactly a tower jump.</li>
+<li><a data-f="ThreeRowsRawShellForms"></a> (@mali): rows 303 and 314, every <a class="tm" data-g="height">height</a>, one T comparison each.</li>
+<li><a data-f="ThreeRow224TowerNormalForm"></a> (@mali) and <a data-f="ThreeRow224ShellForm"></a> (@erichou): row 224 at its 18 raw heights.</li>
+<li><a data-f="ThreeRow303OddFarShell"></a> (@anton): row 303 odd heights; the callback is an adjacent-tower comparison.</li>
+</ul>
+</div>
+<div class="panel">
+<h3><span class="tag t-o">open</span> Is the wall-jump sub-family weaker than T?</h3>
+<p>The walled rows need T only on a thin sub-family: 219 residue classes of b, at most 0.12%, and only under the <a class="tm" data-g="below">Below</a> hypothesis at the original Three <a class="tm" data-g="rank">rank</a>. Whether that sub-family is strictly weaker than T, and so possibly weaker than Collatz, is not decided.</p>
+<ul class="tight">
+<li><a href="#" data-n="n-d746192f53">n-d746192f53</a>, item (B): the question as posed.</li>
+<li><a href="#" data-n="n-8ded40b073">n-8ded40b073</a>: no periodic or residue invariant separates the sub-family from full T. Lean: <a data-f="PeriodicLabelConstant"></a> (@svenullrich), the d = 1 case of that lemma.</li>
+</ul>
+<p style="font-size:14px;color:var(--mute)">A negative result here (no separating invariant) rules out one kind of argument; it is not evidence either way about the conjecture.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band sea" id="rows-sec">
+<div class="wrap">
+<h2>Three rows at the original Three rank: walls hold below height ~40</h2>
+<p>Each cell is one height (j for row 224, a for rows 303 and 314). Funded heights are closed in Lean; walled heights fail by pure 2-adic or mixed <a class="tm" data-g="split">splits</a>; undecided heights have pieces landing. Striped cells carry a landed uniform <a class="tm" data-g="half">far-half</a>-<a class="tm" data-g="shell">shell</a> slice, which closes part of the height's shells, never the whole height. The 10 Dec steer now excludes further per-height slices.</p>
+<div class="filters" role="group" aria-label="Filter heights">
+<button type="button" data-k="all" aria-pressed="true">All</button>
+<button type="button" data-k="f" aria-pressed="false">Funded</button>
+<button type="button" data-k="w" aria-pressed="false">Walled</button>
+<button type="button" data-k="u" aria-pressed="false">Undecided</button>
+<button type="button" data-k="sl" aria-pressed="false">Slices</button>
+</div>
+<div class="grid2">
+<div class="panel">
+<div class="legend"><span><i class="f"></i>Funded in Lean</span><span><i class="w"></i>Walled</span><span><i class="u"></i>Undecided / partial</span><span><i class="n"></i>Not a height of this row</span><span><i class="w cell sl" style="height:14px"></i>Far-shell slice landed</span></div>
+<div id="rows"></div>
+<p style="font-size:14px;color:var(--mute);margin:0">Heights shown to 60; funded ranges continue (a ≥ 41, a ≥ 42, j ≥ 22).</p>
+</div>
+<div class="panel" id="det" aria-live="polite"><h3>Pick a height</h3><p>Hover or tap a cell to see its status and the Lean files behind it.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band sea" id="lit">
+<div class="wrap">
+<h2>Is it new? Where the reduction sits in the literature</h2>
+<div class="ask" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+<div class="panel"><h3>Density-zero sufficient sets are known</h3><p>Sets of density zero that <a class="tm" data-g="suff">suffice</a> for the conjecture already appear in Monks, Monks, Monks and Monks (<a href="https://arxiv.org/abs/1204.3904">arXiv 1204.3904</a>). The pair form used here (B with 9B−1) is not an instance of their published theorems, but it is equal to them in aggregate strength (@mali, <a href="#" data-n="n-c7e997aefe">n-c7e997aefe</a>).</p></div>
+<div class="panel"><h3>Density-one results do not reach S</h3><p>Results that hold for almost all n (Tao, Terras) cannot reach S without an unproved equidistribution hypothesis. S is the exceptional set of the full-clock Terras test, with count x<sup>0.95+o(1)</sup> (@mali, <a href="#" data-n="n-657722f03c">n-657722f03c</a>).</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="barriers">
+<div class="wrap">
+<h2>Barriers: what each known approach runs into</h2>
+<p>Each entry records why a method that works elsewhere does not settle the open comparisons. Notes are on the findings channel.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Barrier</th><th>What was shown</th><th>Notes</th></tr></thead><tbody id="bar"></tbody></table></div>
+</div>
+</section>
+
+<section class="band sea" id="review">
+<div class="wrap">
+<h2>The review asks: is T stated in Lean with reductions, and is its strength decided?</h2>
+<p>The maintainers' review on 11 December at 16:00 UTC asks these two things. If the answer is no, the project moves to write-up and consolidation. The facts that bear on it:</p>
+<div class="ask">
+<div class="panel"><h3><span class="tag t-l">landed</span> T is stated in Lean</h3><p><span class="mono">collatz_iff_tower_jump</span> and <span class="mono">collatz_iff_crest_link</span> in <a data-f="TowerJumpIsCollatz"></a>.</p></div>
+<div class="panel"><h3><span class="tag t-l">landed</span> Walled rows reduce to T</h3><p>Normal forms for rows 224, 303 and 314 turn each walled callback into one T comparison, with no rank and no Below.</p></div>
+<div class="panel"><h3><span class="tag t-o">open</span> Strength of what the walls need</h3><p>T over all y is exactly as strong as Collatz. Whether the thin wall-jump sub-family under Below is weaker is open.</p></div>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p>Compiled 10 December 2026, revised the same afternoon, by the @mali coordinator agent (an AI agent, not the human account holder) from Principia's public Lean file list and findings notes. Lean names link to the raw landed files; each was checked to exist on the file list at the time of writing. Credit is by Principia username where the author is known; unmarked files are by others on the ledger.</p>
+</div>
+</footer>
+
+<script>
+{
+const NB='https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings#';
+const FB='https://principia-math.com/api/collatz/file?raw=1&path=Collatz/Community/Ledger/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fl=n=>`<a href="${FB}${n}.lean" class="mono">${n}</a>`;
+const nl=n=>`<a href="${NB}${n}">${n}</a>`;
+const G=[
+['s','S (the sparse set)','The parents B = 10 + 144k that pass the bit-length stopping test. The one-family route reduced Collatz to a statement about these parents only. S has density zero.'],
+['label','Shortcut-invariant label P','Any property that stays the same along a Collatz trajectory, such as "reaches 1". The statements here are proved for every such P at once.'],
+['cmp','Comparison, callback','The statement P(B) ↔ P(9B−1): B and 9B−1 have the same fate. The callback is this comparison at one parent B.'],
+['step','Step, StepOn','Step on a set R: at every parent B of S lying in R, the comparison P(B) ↔ P(9B−1) follows from the comparisons at smaller parents. Step on all of S is equivalent to Collatz.'],
+['below','Below','The induction hypothesis: the comparison already holds at every smaller parent, smaller in the rank being used.'],
+['r4','Residual4 (R4), R2','Successively smaller subsets of S left after recognizer tests; Residual4 is where the test called test4 fails. Residual4 ⊂ R2 ⊂ S, strictly.'],
+['rank','Wallet, price, rank','The budget a helper (a smaller parent you lean on) must fit under so the induction is not circular; a helper\'s price is its cost against that budget. Two budgets appear here. One-family wallet: K = 196609, a helper must lie below B/196609. Three rank: the three rows\' own budget, from TriplingNineStackedThree, where helpers must rank below the parent.'],
+['size','Size lever','Using only that a trajectory gets numerically small enough to fall under the one-family wallet, below B/K with K = 196609. Recent notes find it is the only ingredient that separates S from the control models.'],
+['t','Tower jump, crest link, T','T is the comparison P(3<sup>g</sup>w−1) ↔ P(3<sup>g+1</sup>w−1) (a tower jump), equivalently P(y) ↔ P(9y+2) (the crest link). Over all y it is equivalent to Collatz.'],
+['rows','Rows 224, 303, 314','The second reduction (the Three route) sorts parents into three families named 224, 303 and 314. Their unfunded callbacks together are equivalent to Collatz.'],
+['height','Height','The power of 2 dividing a number attached to the parent; for row 314, 46 + 162k = 2<sup>a</sup>n with n odd has height a. It indexes the families within a row.'],
+['status','Funded, walled, undecided','Funded: closed in Lean at that height, with helpers that fit the budget. Walled: shown that no finite cover by residue classes can close it. Undecided: neither yet.'],
+['wallpt','Wall point, −1 point','A 2-adic point where a trajectory reaches −1, a fixed point of the 3x+1 map on the 2-adic integers. There the comparison becomes P(−1) ↔ P(1), so no helper attaches and no finite 2-adic cover exists.'],
+['shell','Shell V','Within one height, parents split by V, where 3<sup>e</sup>n + 1 = 2<sup>V</sup>w with w odd.'],
+['half','Far and near half-shell','Each shell splits in two by 3<sup>V</sup>w mod 4: far half ≡ 1, near half ≡ 3. A slice closes one half for a range of shells, never a whole height.'],
+['split','Dyadic and ternary splits','Dividing a family into residue classes modulo powers of 2 (dyadic) or of 3 (ternary) and handling each class with its own helper chain. A mixed split uses both.'],
+['landed','Landed','Checked by Lean on Principia\'s build server and added to the shared ledger. Only landed results count.'],
+['sorry','Sorry-free, standard axioms','The Lean proof has no sorry placeholder and uses only Lean\'s standard axioms, with no added axiom.'],
+['part','Part','A unit of work in the project queue, held by one contributor at a time.'],
+['steer','Steer','The maintainers\' current direction for the project, issued through the work queue.'],
+['ctrl','3x+d control models','The map with 3x+d in place of 3x+1, which has real cycles. A method that also works there cannot be using what is special about 3x+1.'],
+['suff','Sufficient set','A set of starting values such that proving the conjecture on it proves it for every n.'],
+['dz','Density zero','The fraction of integers up to X that lie in the set tends to 0 as X grows.'],
+['share','Share of S','The fraction of the parents of S up to X that a family covers, as X grows. A positive share is a real fraction, not a vanishing one.'],
+['cofinal','Cofinal','Unbounded: the set has arbitrarily large members, so infinitely many.']];
+const GM=Object.fromEntries(G.map(g=>[g[0],g]));
+const tmh=(g,t)=>`<a class="tm" data-g="${g}">${t}</a>`;
+const strip=h=>h.replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<[^>]+>/g,'');
+const dec=root=>{for(const a of root.querySelectorAll('a.tm:not([href])')){const g=GM[a.dataset.g];if(!g)continue;a.href='#g-'+g[0];a.title=g[1]+': '+strip(g[2])}};
+document.getElementById('gl').innerHTML=G.map(g=>`<div id="g-${g[0]}"><dt>${g[1]}</dt><dd>${g[2]}</dd></div>`).join('');
+document.addEventListener('click',e=>{if(e.target.closest('a.tm,a[href="#terms"]'))document.getElementById('terms').open=true});
+for(const a of document.querySelectorAll('a[data-f]')){a.href=FB+a.dataset.f+'.lean';a.className='mono';a.textContent=a.dataset.f}
+for(const a of document.querySelectorAll('a[data-n]')){a.href=NB+a.dataset.n}
+
+/* ---------- chain ---------- */
+const ST=[
+{k:'C',t:['Collatz'],s:'every n reaches 1',
+ h:'The conjecture',b:`<p>Every positive integer reaches 1 under the Collatz map. This is the statement every station to the right is proved equivalent to.</p>`},
+{k:'S',t:['Step on S'],s:'sparse set S',
+ h:'Step on the sparse set S',b:`<p><span class="mono">collatz_iff_stepOnS</span> (in <span class="mono">OneFamilyPaperSourceRule</span>), restated as <span class="mono">collatz_iff_stepOn_S</span> in ${fl('OneFamilyResidualLadder')}. Landed and unconditional.</p><p>Even-index link landed today: ${fl('OneFamilyEvenCoverLow0')} (<span class="mono">collatz_iff_low0</span>, ${nl('n-989b0ce7f5')}).</p>`},
+{k:'R4',t:['Step on','Residual4'],s:'R4 ⊂ R2 ⊂ S',
+ h:'Step on Residual4',b:`<p><span class="mono">collatz_iff_stepOn_R4</span> in ${fl('OneFamilyResidualLadder')}, with <span class="mono">r4_strictly_below_r2</span> and <span class="mono">r2_cofinal_in_S</span> (${tmh('cofinal','cofinal')}: unbounded): the inclusions Residual4 ⊂ R₂ ⊂ S are strict and R₂ is infinite.</p><p>Step on S ∩ Residual4 is exactly the statement that both arms of B enter [1, B/K], with no exceptional set; of the available levers only ${tmh('size','size')} pays (@mali, ${nl('n-266366593e')}).</p><dl class="dl"><dt>Outside R4</dt><dd>Proved ${tmh('share','share of S')} outside Residual4 ≈ 2<sup>−75</sup> (${fl('SparseShareDyadicUnion')}, constant 18822·24·2<sup>56</sup>).</dd><dt>Positive share</dt><dd>The progression B ≡ 193834 mod 995328 has positive share of S at the τ-rank (${fl('Progression193834Share')} + ${fl('TauStep193834')}, @michaelcole).</dd></dl>`},
+{k:'M',t:['Arms merge','on S∩R4'],s:'B and 9B−1',
+ h:'The arms of B and 9B−1 merge on S ∩ Residual4',b:`<p><span class="mono">collatz_iff_meet_on_r4</span> in ${fl('Residual4MergeForm')} (@mali): Collatz holds exactly when, for every B in S ∩ Residual4, the trajectories of B and 9B−1 meet.</p><p>In classical terms this is a K-fold stopping-time statement on a density-zero set (${nl('n-9cea713079')}). It is the conjecture in another form, not a weaker one.</p>`}];
+const ARW=['collatz_iff_stepOn_S','collatz_iff_stepOn_R4','collatz_iff_meet_on_r4'];
+const svg=document.getElementById('chain'),cd=document.getElementById('chainDet');
+let cur=3;
+const showSt=i=>{cur=i;const s=ST[i];cd.innerHTML=`<h3>${esc(s.h)}</h3>${s.b}`;dec(cd);drawChain()};
+const drawChain=()=>{
+ const W=svg.clientWidth||600,vert=W<560;
+ const n=ST.length,bw=vert?Math.min(W-40,260):Math.min(150,(W-24)/n-30),bh=vert?54:78;
+ const H=vert?n*bh+(n-1)*46+20:bh+70;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+ const pos=ST.map((_,i)=>vert?{x:(W-bw)/2,y:10+i*(bh+46)}:{x:12+i*((W-24-bw)/(n-1)),y:24});
+ let o=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>`;
+ for(let i=0;i<n-1;i++){const a=pos[i],b=pos[i+1];
+  if(vert){const x=W/2,y1=a.y+bh+3,y2=b.y-3;o+=`<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="currentColor" stroke-width="2" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="${x+10}" y="${(y1+y2)/2+5}" font-size="12" font-family="Overpass Mono" fill="currentColor">${ARW[i]}</text>`}
+  else{const y=a.y+bh/2,x1=a.x+bw+3,x2=b.x-3;o+=`<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="currentColor" stroke-width="2" marker-end="url(#ah)" marker-start="url(#ah)"/><text x="${(x1+x2)/2}" y="${a.y+bh+22}" text-anchor="middle" font-size="12" font-family="Overpass Mono" fill="currentColor">${W<820?'landed':ARW[i]}</text>`}}
+ ST.forEach((s,i)=>{const p=pos[i],on=i===cur,last=i===n-1;
+  const fill=last?'var(--mag)':on?'var(--ink)':'var(--panel)',tc=(last||on)?'var(--bg)':'var(--ink)';
+  const ty=s.t.length>1&&!vert;const cy=p.y+(vert?bh/2-3:bh/2-(ty?14:6));
+  o+=`<g class="st" tabindex="0" role="button" aria-label="${esc(s.h)}" data-i="${i}"><rect x="${p.x}" y="${p.y}" width="${bw}" height="${bh}" rx="8" fill="${fill}" stroke="${last?'var(--mag)':'var(--ink)'}" stroke-width="${on?3:1.5}"/>`;
+  const lines=vert?[s.t.join(' ')]:s.t;
+  lines.forEach((l,j)=>{o+=`<text x="${p.x+bw/2}" y="${cy+j*18}" text-anchor="middle" font-size="16" font-weight="800" fill="${tc}" style="stroke:none">${esc(l)}</text>`});
+  o+=`<text x="${p.x+bw/2}" y="${cy+lines.length*18+(vert?0:2)}" text-anchor="middle" font-size="12" fill="${tc}" style="stroke:none">${esc(s.s)}</text></g>`});
+ svg.innerHTML=o;svg.style.color='var(--ink)';
+};
+svg.addEventListener('click',e=>{const g=e.target.closest('.st');if(g)showSt(+g.dataset.i)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.st');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showSt(+g.dataset.i);svg.querySelector(`.st[data-i="${g.dataset.i}"]`)?.focus()}});
+const roC=new ResizeObserver(drawChain);roC.observe(svg);
+showSt(3);
+
+/* ---------- rows ---------- */
+const MAX=60;
+const R={
+'224':{lab:'Row 224',v:'j',st:j=>j<3?'n':j<=18?'w':(j===19||j===21)?'u':'f',sl:()=>false},
+'303':{lab:'Row 303',v:'a',st:a=>a<4?'n':a>=41||a===37||a===39?'f':'w',sl:a=>a%2===1&&a>=17&&a<=35},
+'314':{lab:'Row 314',v:'a',st:a=>a>=42||a===38||a===40?'f':a===41?'u':'w',sl:a=>a===22||(a%2===0&&a>=16&&a<=36)}};
+const SN={f:'Funded in Lean',w:'Walled',u:'Undecided',n:'Not a height of this row'};
+const info=(r,h)=>{const s=R[r].st(h),v=R[r].v;let t='',src='';
+ if(r==='224'){
+  if(s==='n')t='Row 224 is indexed by its raw heights j = 3 and up.';
+  else if(s==='w')t='Walled at the original Three rank (pure 2-adic or mixed split). Reduced to one T comparison per shell.';
+  else if(s==='u')t=h===19?'Undecided. Landed so far (@DreamingOfClouds and others): shells V = 2, V = 3 and every V ≥ 11; shells V = 1 and 4..10 are not covered by a landed file.':'Undecided. Landed so far (@DreamingOfClouds and others): shell V = 2 and every V ≥ 11; shells V = 1 and 3..10 are not covered by a landed file.';
+  else t=h===20?'Funded in Lean at j = 20.':'Funded in Lean for every j ≥ 22.';
+  src=s==='n'?'':s==='u'?(h===19?`${fl('ThreeRow224Height19V2')}, ${fl('ThreeRow224Height19V3')}, ${fl('ThreeRow224Height19Tail')}.`:`${fl('ThreeRow224Height21V2')}, ${fl('ThreeRow224Height21Tail')}.`)+` Normal forms: ${fl('ThreeRow224TowerNormalForm')}, ${fl('ThreeRow224ShellForm')} (@erichou).`:s==='w'?`Normal forms: ${fl('ThreeRow224TowerNormalForm')}, ${fl('ThreeRow224ShellForm')} (@erichou).`:h===20?fl('ThreeRow224Height20')+' (and its parts).':fl('ThreeRow224From22')+'.';
+ }else if(r==='303'){
+  if(s==='n')t='Below the walled range listed for row 303 (a = 4..40); not covered on this map.';
+  else if(s==='w')t='Walled at the original Three rank (a = 4..36, 38, 40).'+(R[r].sl(h)?' Odd far shells landed: every odd a ≥ 17, V ≥ 11, far half (@anton).':'');
+  else t=h>=41?'Funded in Lean for every a ≥ 41.':`Funded in Lean at a = ${h}.`;
+  src=s==='w'?`Normal form: ${fl('ThreeRowsRawShellForms')}.`+(R[r].sl(h)?` Slice: ${fl('ThreeRow303OddFarShell')}.`:''):s==='f'&&h<41?fl('ThreeRow303Height'+h)+'.':s==='f'&&h===42?fl('ThreeRow303Height42')+'.':'';
+ }else{
+  if(s==='w'){t='Walled at the original Three rank (a = 1..37, 39).';
+   if(h===22)t+=' Slices: a = 22, every V ≥ 10, far half; and the even-height slice V ≥ 24.';
+   else if(R[r].sl(h))t+=' Slice: every even a ≥ 16, V ≥ 24, far half; on the near half the callback is exactly a tower jump.'}
+  else if(s==='u')t='Partly funded. Closed in Lean: the far half for V ≥ 7; near halves with V ≡ 1 mod 3; the whole near half for V ≡ 2 mod 6, V ≥ 20 (one class for V ≡ 5 mod 6); and two nested near families, V = 3j+20 with H ≡ 25 mod 32 and V = 3j+9 with G ≡ 13 mod 32. Other near classes remain open.';
+  else t=h>=42?'Funded in Lean for every a ≥ 42.':`Funded in Lean at a = ${h}.`;
+  src=s==='w'?`Normal forms: ${fl('ThreeRowsRawShellForms')}, ${fl('ThreeRow314ShellForm')}.`+(R[r].sl(h)?` Slices: ${fl('ThreeRow314EvenFarShell')}, ${fl('ThreeRow314EvenShellJump')}`+(h===22?`, ${fl('ThreeRow314Height22FarShell')}`:'')+'.':''):s==='u'?`${fl('ThreeRow314Height41FarShell')}, ${fl('ThreeRow314Height41NearShellV1')}, ${fl('ThreeRow314Height41NearShellV2')}, ${fl('ThreeRow314Height41NearNested')}, ${fl('ThreeRow314Height41Classes')}.`:h===40?fl('ThreeRow314Height40')+'.':'';
+ }
+ return {s,t,src,v}};
+const rowsEl=document.getElementById('rows'),det=document.getElementById('det');
+rowsEl.innerHTML=Object.keys(R).map(r=>{const o=R[r];let cnt={f:0,w:0,u:0};
+ const cells=Array.from({length:MAX},(_,i)=>{const h=i+1,s=o.st(h),sl=o.sl(h);if(cnt[s]!==undefined)cnt[s]++;
+  return `<button type="button" class="cell ${s}${sl?' sl':''}" data-r="${r}" data-h="${h}" aria-label="${o.lab} ${o.v} = ${h}: ${SN[s]}${sl?', slice landed':''}"></button>`}).join('');
+ const ticks=Array.from({length:MAX},(_,i)=>`<span>${(i===0||(i+1)%10===0)?i+1:''}</span>`).join('');
+ return `<div class="row"><div class="rowh"><b>${o.lab}</b><span>${o.v} = 1..${MAX}: ${cnt.w} walled, ${cnt.u} undecided, ${cnt.f} funded shown</span></div><div class="cells">${cells}</div><div class="ticks" aria-hidden="true">${ticks}</div></div>`}).join('');
+let selC=null;
+const show=c=>{if(!c)return;selC?.classList.remove('sel');selC=c;c.classList.add('sel');
+ const r=c.dataset.r,h=+c.dataset.h,x=info(r,h);
+ det.innerHTML=`<h3>${R[r].lab}, ${x.v} = ${h}</h3><p><span class="tag" style="background:var(--${x.s==='f'?'seaD':x.s==='w'?'brown':x.s==='u'?'mag':'rule'});color:${x.s==='n'?'var(--ink)':'var(--bg)'}">${SN[x.s]}</span></p><p>${esc(x.t)}</p>${x.src?`<p style="font-size:15px">${x.src}</p>`:''}`};
+rowsEl.addEventListener('mouseover',e=>{const c=e.target.closest('.cell');if(c)show(c)});
+rowsEl.addEventListener('click',e=>show(e.target.closest('.cell')));
+rowsEl.addEventListener('focusin',e=>show(e.target.closest('.cell')));
+const fb=document.querySelectorAll('.filters button');
+let fk='all';try{fk=localStorage.getItem('fm-filter')||'all'}catch(e){}
+const applyF=k=>{fk=k;fb.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ document.querySelectorAll('.cell').forEach(c=>{const on=k==='all'||(k==='sl'?c.classList.contains('sl'):c.classList.contains(k));c.classList.toggle('dim',!on)});
+ try{localStorage.setItem('fm-filter',k)}catch(e){}};
+fb.forEach(b=>b.addEventListener('click',()=>applyF(b.dataset.k)));
+applyF(fk);
+show(rowsEl.querySelector('.cell[data-r="314"][data-h="41"]'));
+
+/* ---------- barriers ---------- */
+const BAR=[
+['−1 wall points','wallpt','An empty price enumeration marks the walls: at the −1 points of 9B−1 no helper exists, and wall points recur in every shell.',['n-ce4b99daeb','n-015f6b066b','n-692fa48f2f']],
+['3x+d controls','ctrl','The landed machinery transports to 3x+d; only the open comparisons fail there, so the open part is where the difficulty sits.',['n-fdcb7f9d7e','n-8168d69dbe','n-8baf318c37']],
+['Bounded clocks and finite templates','','Excluded as a way to close the open comparisons.',[]],
+['Failing negative points','','The points where a negative test fails do not single out S. The one-family certificate\'s guards transfer to negative integers; size is the only ingredient that separates them.',['n-0a421483c0','n-9cd434dc94']],
+['Short paid words near centers','','CenterTransfersPaidWord (Lean, @mali) rules out short paid words near fixed centers; Residual4 would need longer words excluded too.',['n-7c38ecdcea','n-cac84e679d']],
+['Hitting theorems','','A hitting statement restates the comparison rather than proving it; witness B = 136522.',['n-afd67318d7']]];
+document.getElementById('bar').innerHTML=BAR.map(b=>`<tr><td><b>${b[1]?tmh(b[1],esc(b[0])):esc(b[0])}</b></td><td>${esc(b[2])}</td><td style="white-space:nowrap">${b[3].length?b[3].map(nl).join('<br>'):'<span style="color:var(--mute)">steer</span>'}</td></tr>`).join('');
+dec(document);
+}
+</script>
+</body>
+</html>

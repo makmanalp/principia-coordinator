@@ -1,0 +1,13 @@
+(RULES
+  f R -> R ,
+  t R -> w R ,
+  f z -> z f ,
+  f o -> z t ,
+  f w -> o f ,
+  t z -> o t ,
+  t o -> w f ,
+  t w -> w t ,
+  L1 z -> L1 t ,
+  L1 o -> L1 f f ,
+  L1 w -> L1 f t
+)

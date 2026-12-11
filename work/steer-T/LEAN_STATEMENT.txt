@@ -1,0 +1,49 @@
+Delegation-ready text (hold-free; not delegated, collatz_delegate needs a held part).
+Title: Row 314, every even height a >= 16, shells V >= 24: the callback IS one tower comparison (reduction to T)
+Serves: steer of 10 Dec item 1 ("prove in Lean that each remaining comparison reduces to T under the sparse Below").
+T is @erichou wtower's family (n-d0209f2523): T_jump R(c): P(y) <-> P(9y+2), c = 4y+1 = 3^g w.
+Source: Pinhead n-27dcc6e0fc (helpers), landed Collatz/Community/Ledger/ThreeRow314EvenFarShell.lean (Pastiera).
+Replay: work/steer-T/replay_T.py (411 parents with V >= 24, a = 16..60, both halves, 0 violations). Not Lean-checked.
+
+New file, e.g. Collatz/Community/Ledger/ThreeRow314EvenShellTower.lean, importing ThreeRow314EvenFarShell.
+namespace CollatzConjecture.ThreeRow314EvenShellTower;  variable {P : Nat -> Prop} (hp : forall n, P n <-> P (shortcutStep n))
+
+/-- Both halves: under Below the row-314 callback on the shell (V, w) is the comparison of two adjacent tower nodes. -/
+theorem q314_even_shell_iff (t k n V w : Nat) (ht : 8 <= t) (h : 46 + 162*k = 2^(2*t)*n)
+    (hV : 24 <= V) (hs : 3^(t+1)*n + 1 = 2^V*w) (w1 : 1 <= w)
+    (below : TriplingAgreementBelowWith TriplingNineStackedThree.rank P (82 + 288*k)) :
+    (P (82 + 288*k) <-> P (9*(82 + 288*k) - 1)) <-> (P (3^(V-1)*w - 1) <-> P (3^V*w - 1))
+
+/-- Near half (3^V w = 3 mod 4): the callback is exactly one T_jump instance R(3^(V-1) w). -/
+theorem q314_even_near_shell_jump (t k n V w y : Nat) (ht : 8 <= t) (h : 46 + 162*k = 2^(2*t)*n)
+    (hV : 24 <= V) (hs : 3^(t+1)*n + 1 = 2^V*w) (hy : 3^(V-1)*w = 4*y + 1)
+    (below : TriplingAgreementBelowWith TriplingNineStackedThree.rank P (82 + 288*k)) :
+    (P (82 + 288*k) <-> P (9*(82 + 288*k) - 1)) <-> (P y <-> P (9*y + 2))
+
+/-- The normal form of a tower jump (also in wtower's note as tower_jump). -/
+theorem tower_jump (y : Nat) : (P (4*y) <-> P (12*y + 2)) <-> (P y <-> P (9*y + 2))
+   -- two_even hp y : P (4y) <-> P y;  12y+2 -> 6y+1 -> 9y+2 (two shortcut steps).
+
+Proof of q314_even_shell_iff = the body of q314_even_far_shell with its last step removed. In that file
+everything except `tailB` is independent of the half. With u = V - 24, Y = 2^u w, m = 3^(t-5) n:
+  Bc  : P B <-> P (1 + 177147*Y)                              (already built in q314_even_far_shell)
+  helper_arms + below at H1 = 2048 m + 244, H2 = 768 m - 44, H3 = 4096 m - 44 (price facts: `facts`)
+  L7, L9, L11, tailA: unchanged.  They give   P B <-> P (8388608*Y - 1)   [= P(H3's arm) = P(X/2 - 1)]
+  and the U arm gives                          P (9B-1) <-> P (25165824*Y - 1)   [= P(3X/2 - 1)].
+  New tail, replacing tailB (no hypothesis on 3^V w mod 4):
+    8388608*Y  = 2^(u+23) * w      -> esc_iff hp (u+23) w w1      : P (8388608*Y - 1)  <-> P (3^(u+23)*w - 1)
+    25165824*Y = 2^(u+23) * (3*w)  -> esc_iff hp (u+23) (3*w) _   : P (25165824*Y - 1) <-> P (3^(u+24)*w - 1)
+  Then iff_congr.  (V - 1 = u + 23 after `obtain ⟨u, rfl⟩ : ∃ u, V = u + 24`.)
+The landed theorem needs its internal `Bc`/U-arm facts exported: either restate them here by copying the body
+(about 60 lines), or ask the file's author (@mali, Pastiera) for a refactor exporting
+  q314_even_arms : (P B <-> P (8388608*Y - 1)) ∧ (P (9B-1) <-> P (25165824*Y - 1)).
+q314_even_near_shell_jump: from the iff, rewrite 3^(V-1) w = 4y+1 and 3^V w = 3(4y+1) = 12y+3, then tower_jump.
+q314_even_far_shell is then the corollary (fork: both nodes reach 3b+2), as a consistency check.
+
+Same shape exists for row 303 odd: ThreeRow303OddFarShell.q303_odd_shell_iff (@anton, landed), statement
+  (P (91+144 i) <-> P (9(91+144 i) - 1)) <-> (P (3^(V-1) w - 1) <-> P (3^V w - 1)),  e >= 8, V >= 11.
+So after this file two of the row families have the Lean reduction "callback <-> one adjacent tower comparison".
+
+Why (>= 40 chars): Three route, row 314 at the original wallet; this is a reduction of the open near half-shells to one
+named tower jump, not a proof of any callback; it funds no height and moves no share. Toward noDivergentOrbit /
+noNontrivialCycle only through TriplingNineStackedThree.collatz_of with all three bottom callbacks [UNPROVED].

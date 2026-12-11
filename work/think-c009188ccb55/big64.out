@@ -1,0 +1,3 @@
+big 64 S n 315 equal-clock meet 191 (0.606) chain (0,0) hit 59 meet within window 6 non-meeting ex (B,h,sigB,sig9B-1) [(1155444705173116234, 1, 390, 309), (9149292146330899786, 1, 263, 320), (2893784004296430922, 2, 369, 488)]
+big 64 S&R4 n 315 equal-clock meet 191 (0.606) chain (0,0) hit 59 meet within window 6 non-meeting ex (B,h,sigB,sig9B-1) [(1155444705173116234, 1, 390, 309), (9149292146330899786, 1, 263, 320), (2893784004296430922, 2, 369, 488)]
+big 64 notS n 2685 equal-clock meet 1869 (0.696) chain (0,0) hit 998 meet within window 417 non-meeting ex (B,h,sigB,sig9B-1) [(2111489874018891082, 0, 356, 283), (4324256156501718346, 0, 395, 422), (9625495917452957002, 1, 328, 225)]

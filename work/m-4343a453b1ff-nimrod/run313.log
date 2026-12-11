@@ -20,7 +20,7 @@
 715 done 6 open
 721 done 6 open
 Traceback (most recent call last):
-  File "<repo>/work/m-4343a453b1ff-nimrod/relsearch.py", line 55, in <module>
+  File "/Users/mali/projects/principia-collatz/work/m-4343a453b1ff-nimrod/relsearch.py", line 55, in <module>
     assert c2 or c3,'depth caps reached at %r'%((k0,M),)
            ^^^^^^^^
 AssertionError: depth caps reached at (32961801, 35831808)

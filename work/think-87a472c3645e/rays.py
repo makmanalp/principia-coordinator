@@ -1,7 +1,7 @@
 import re,sys,json
 from fractions import Fraction as Fr
 from collections import Counter
-src=open('/private/tmp/claude-501/s/990722999094/scratchpad/TriplingMersenneSupport.lean').read()
+src=open('<scratch>/TriplingMersenneSupport.lean').read()
 def cb(name):
     m=re.search(r'def '+name+r' : Codebook := \[(.*?)\]\n\n',src,re.S)
     rows=re.findall(r'#\[(.*?)\]',m.group(1),re.S)

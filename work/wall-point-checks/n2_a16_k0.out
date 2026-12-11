@@ -1,0 +1,51 @@
+a=16 j=1 p=-5/59049 V=1 pV-half L->1 grade=8 tested=779 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=2 p=-13/177147 V=2 pV-half L->1 grade=8 tested=782 paid on U root=1 best=[(0.5068216323852539, 1, 0, 10, 0, '-10/3', '1')] class open (depth<=7, cap 300)
+a=16 j=3 p=-1/6561 V=1 closed-half L->0 grade=7 tested=1571 paid on U root=8 best=[(0.01171875, 1, 12, -1, 0, '-69706/19683', '-10/3')] class closed d=3 len=2 nonpos=[0, 1] split=[0]
+a=16 j=4 p=-35/531441 V=3 pV-half L->1 grade=8 tested=782 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=5 p=-23/177147 V=1 pV-half L->1 grade=7 tested=1564 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=6 p=-7/59049 V=2 closed-half L->1 grade=7 tested=1569 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-619162/177147', '-10/3')] class open (depth<=7, cap 300)
+a=16 j=7 p=-17/59049 V=1 closed-half L->1 grade=6 tested=3172 paid on U root=8 best=[(0.01171875, 1, 12, -1, 0, '-660122/177147', '-10/3')] class closed d=2 len=3 nonpos=[0, 1, 2] split=[0, 1, 2]
+a=16 j=8 p=-97/1594323 V=4 pV-half L->1 grade=8 tested=784 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=9 p=-61/531441 V=1 pV-half L->1 grade=7 tested=1570 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=10 p=-55/531441 V=2 pV-half L->1 grade=7 tested=1567 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=11 p=-43/177147 V=1 closed-half L->1 grade=6 tested=3173 paid on U root=8 best=[(0.01171875, 1, 12, -1, 0, '-1947598/531441', '-10/3')] class closed d=6 len=5 nonpos=[0, 1, 2, 3, 4] split=[0, 2, 3, 4]
+a=16 j=12 p=-17/177147 V=3 closed-half L->1 grade=7 tested=1566 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-1841102/531441', '-10/3')] class closed d=6 len=5 nonpos=[0, 1, 2, 3, 4] split=[1, 2, 3]
+a=16 j=13 p=-13/59049 V=1 pV-half L->1 grade=6 tested=3163 paid on U root=1 best=[(0.5068216323852539, 1, 0, 10, 0, '-12', '1')] class open (depth<=7, cap 300)
+a=16 j=14 p=-37/177147 V=2 closed-half L->1 grade=6 tested=3160 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-1923022/531441', '-10/3')] class open (depth<=7, cap 300)
+a=16 j=15 p=-11/19683 V=1 closed-half L->0 grade=5 tested=6351 paid on U root=9 best=[(0.01171875, 1, 12, -1, 0, '-241886/59049', '-10/3')] class closed d=2 len=3 nonpos=[0, 1, 2] split=[1, 2]
+a=16 j=16 p=-275/4782969 V=5 pV-half L->1 grade=8 tested=784 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=17 p=-167/1594323 V=1 pV-half L->1 grade=7 tested=1566 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=18 p=-149/1594323 V=2 pV-half L->1 grade=7 tested=1565 paid on U root=1 best=[(0.5068216323852539, 1, 0, 10, 0, '-122/27', '1')] class open (depth<=7, cap 300)
+a=16 j=19 p=-113/531441 V=1 closed-half L->1 grade=6 tested=3163 paid on U root=8 best=[(0.01171875, 1, 12, -1, 0, '-5777258/1594323', '-10/3')] class closed d=3 len=2 nonpos=[0, 1] split=[0]
+a=16 j=20 p=-137/1594323 V=3 pV-half L->1 grade=7 tested=1567 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=21 p=-101/531441 V=1 pV-half L->1 grade=6 tested=3167 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=22 p=-95/531441 V=2 closed-half L->1 grade=6 tested=3166 paid on U root=4 best=[(0.01171875, 1, 12, -1, 0, '-5703530/1594323', '-10/3')] class open (depth<=7, cap 300)
+a=16 j=23 p=-83/177147 V=1 closed-half L->1 grade=5 tested=6344 paid on U root=9 best=[(0.01171875, 1, 12, -1, 0, '-2111438/531441', '-10/3')] class closed d=2 len=3 nonpos=[0, 1, 2] split=[1]
+a=16 j=24 p=-43/531441 V=4 closed-half L->1 grade=7 tested=1568 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-5490538/1594323', '-10/3')] class closed d=3 len=4 nonpos=[0, 1, 2, 3] split=[0, 1]
+a=16 j=25 p=-31/177147 V=1 pV-half L->1 grade=6 tested=3160 paid on U root=1 best=[(0.75, 1, 18, -1, 0, '-25841164/531441', '-100/3')] class open (depth<=7, cap 300)
+a=16 j=26 p=-29/177147 V=2 pV-half L->1 grade=6 tested=3162 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=27 p=-25/59049 V=1 closed-half L->1 grade=5 tested=6349 paid on U root=11 best=[(0.01171875, 1, 12, -1, 0, '-692890/177147', '-10/3')] class closed d=4 len=5 nonpos=[3, 4] split=[3, 4]
+a=16 j=28 p=-83/531441 V=3 closed-half L->1 grade=6 tested=3161 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-5654378/1594323', '-10/3')] class open (depth<=7, cap 300)
+a=16 j=29 p=-71/177147 V=1 pV-half L->1 grade=5 tested=6350 paid on U root=2 best=[(0.16894054412841797, 1, 0, 9, 0, '-62/9', '1')] class open (depth<=7, cap 300)
+a=16 j=30 p=-23/59049 V=2 closed-half L->0 grade=5 tested=6346 paid on U root=4 best=[(0.01171875, 1, 12, -1, 0, '-684698/177147', '-10/3')] class closed d=5 len=5 nonpos=[0, 1, 2, 3, 4] split=[0, 1, 2]
+a=16 j=31 p=-65/59049 V=1 closed-half L->0 grade=4 tested=12744 paid on U root=14 best=[(0.01171875, 1, 12, -1, 0, '-856730/177147', '-10/3')] class closed d=2 len=3 nonpos=[0, 1, 2] split=[0, 1]
+a=16 j=32 p=-793/14348907 V=6 pV-half L->1 grade=8 tested=783 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=33 p=-469/4782969 V=1 pV-half L->1 grade=7 tested=1566 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=34 p=-415/4782969 V=2 pV-half L->1 grade=7 tested=1565 paid on U root=1 best=[(0.5068216323852539, 1, 0, 10, 0, '-334/81', '1')] class open (depth<=7, cap 300)
+a=16 j=35 p=-307/1594323 V=1 closed-half L->1 grade=6 tested=3165 paid on U root=8 best=[(0.01171875, 1, 12, -1, 0, '-17200702/4782969', '-10/3')] class closed d=3 len=2 nonpos=[0, 1] split=[0, 1]
+a=16 j=36 p=-379/4782969 V=3 pV-half L->1 grade=7 tested=1566 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=37 p=-271/1594323 V=1 pV-half L->1 grade=6 tested=3164 paid on U root=1 best=[(0.09502905607223511, 1, -4, 11, 0, '-13/9', '7/16')] class open (depth<=7, cap 300)
+a=16 j=38 p=-253/1594323 V=2 closed-half L->1 grade=6 tested=3166 paid on U root=4 best=[(0.01171875, 1, 12, -1, 0, '-16979518/4782969', '-10/3')] class closed d=6 len=1 nonpos=[0] split=[0]
+a=16 j=39 p=-217/531441 V=1 closed-half L->1 grade=5 tested=6354 paid on U root=8 best=[(0.01171875, 1, 12, -1, 0, '-6203242/1594323', '-10/3')] class closed d=2 len=3 nonpos=[0, 1, 2] split=[1, 2]
+a=16 j=40 p=-355/4782969 V=4 pV-half L->1 grade=7 tested=1568 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=41 p=-247/1594323 V=1 pV-half L->1 grade=6 tested=3160 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=42 p=-229/1594323 V=2 pV-half L->1 grade=6 tested=3158 paid on U root=0 best=[] class open (depth<=7, cap 300)
+a=16 j=43 p=-193/531441 V=1 closed-half L->1 grade=5 tested=6357 paid on U root=8 best=[(0.01171875, 1, 12, -1, 0, '-6104938/1594323', '-10/3')] class closed d=5 len=5 nonpos=[0, 1, 2, 3, 4] split=[0, 2, 3, 4]
+a=16 j=44 p=-217/1594323 V=3 closed-half L->1 grade=6 tested=3157 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-16832062/4782969', '-10/3')] class open (depth<=7, cap 300)
+a=16 j=45 p=-181/531441 V=1 pV-half L->1 grade=5 tested=6351 paid on U root=3 best=[(0.09502905607223511, 1, -4, 11, 0, '-10/3', '7/16')] class open (depth<=7, cap 300)
+a=16 j=46 p=-175/531441 V=2 closed-half L->1 grade=5 tested=6353 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-6031210/1594323', '-10/3')] class open (depth<=7, cap 300)
+a=16 j=47 p=-163/177147 V=1 closed-half L->1 grade=4 tested=12744 paid on U root=13 best=[(0.01171875, 1, 12, -1, 0, '-2439118/531441', '-10/3')] class closed d=2 len=3 nonpos=[0, 1, 2] split=[1, 2]
+a=16 j=48 p=-113/1594323 V=5 closed-half L->1 grade=7 tested=1564 paid on U root=3 best=[(0.01171875, 1, 12, -1, 0, '-16406078/4782969', '-10/3')] class open (depth<=7, cap 300)
+a=16 j=49 p=-77/531441 V=1 pV-half L->1 grade=6 tested=3159 paid on U root=2 best=[(0.19005811214447021, 1, -3, 11, 0, '-10/3', '-1/8')] class open (depth<=7, cap 300)
+a=16 j=50 p=-71/531441 V=2 pV-half L->1 grade=6 tested=3156 paid on U root=1 best=[(0.5068216323852539, 1, 0, 10, 0, '-62/9', '1')] class open (depth<=7, cap 300)
+SUMMARY a=16 k=0 j=1..50: points 50, wall points (L fate != -1) 50, of which with a paid helper on the U root 33, with class closed by the ladder 16

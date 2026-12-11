@@ -1,0 +1,69 @@
+a=16: 4934 distinct, 2340 seen at >=2 V
+a=16: 2340 candidates, 800 V-independent ladder edges
+a=16 V0<=17: 5 helpers
+   row 303: x = 2^18 3^-1 n + 305/3   x~('P', 2) P/M(7,16) steps 18+16;  9x-1~('P', 3) (4,11) steps 18+11
+   row 314: x = 2^6 3^6 n + 82   x~('P', 4) P/M(3,10) steps 6+10;  9x-1~('P', 3) (5,13) steps 6+13
+   row 303: x = 2^15 3^-2 n + 67/9   x~('P', 4) P/M(6,16) steps 15+16;  9x-1~('P', 6) (0,6) steps 15+6
+   row 224: x = 2^8 3^4 n + -44   x~('P', 6) P/M(0,6) steps 8+6;  9x-1~('M', -6) (1,7) steps 8+7
+   row 224: x = 2^12 3^3 n + -44   x~('M', 0) P/M(0,1) steps 12+1;  9x-1~('M', -6) (5,11) steps 12+11
+a=16 V0<=21: 3 helpers
+   row 303: x = 2^17 3^-1 n + 289/3   x~('P', 2) P/M(9,20) steps 17+20;  9x-1~('P', 6) (0,6) steps 17+6
+   row 224: x = 2^8 3^4 n + -44   x~('P', 6) P/M(0,6) steps 8+6;  9x-1~('M', -6) (1,7) steps 8+7
+   row 224: x = 2^12 3^3 n + -44   x~('M', 0) P/M(0,1) steps 12+1;  9x-1~('M', -6) (5,11) steps 12+11
+a=18: 10341 distinct, 4771 seen at >=2 V
+a=18: 4771 candidates, 1722 V-independent ladder edges
+a=18 V0<=18: 5 helpers
+   row 303: x = 2^20 3^-1 n + 305/3   x~('P', 2) P/M(6,14) steps 20+14;  9x-1~('P', 1) (8,17) steps 20+17
+   row 303: x = 2^16 3^1 n + 43   x~('P', 4) P/M(0,4) steps 16+4;  9x-1~('P', 1) (7,15) steps 16+15
+   row 303: x = 2^19 3^-1 n + 721/3   x~('P', 6) P/M(1,8) steps 19+8;  9x-1~('P', 4) (6,16) steps 19+16
+   row 224: x = 2^8 3^5 n + -44   x~('P', 6) P/M(0,6) steps 8+6;  9x-1~('M', -6) (1,7) steps 8+7
+   row 224: x = 2^12 3^4 n + -44   x~('M', 0) P/M(0,1) steps 12+1;  9x-1~('M', -6) (5,11) steps 12+11
+a=18 V0<=19: 4 helpers
+   row 303: x = 2^14 3^2 n + 91   x~('P', 2) P/M(8,18) steps 14+18;  9x-1~('P', 3) (6,15) steps 14+15
+   row 224: x = 2^21 3^-2 n + 532/9   x~('P', 6) P/M(0,6) steps 21+6;  9x-1~('P', 3) (2,7) steps 21+7
+   row 224: x = 2^8 3^5 n + -44   x~('P', 6) P/M(0,6) steps 8+6;  9x-1~('M', -6) (1,7) steps 8+7
+   row 224: x = 2^12 3^4 n + -44   x~('M', 0) P/M(0,1) steps 12+1;  9x-1~('M', -6) (5,11) steps 12+11
+a=18 V0<=25: 3 helpers
+   row 224: x = 2^11 3^4 n + 244   x~('P', 6) P/M(2,10) steps 11+10;  9x-1~('P', 2) (11,24) steps 11+24
+   row 224: x = 2^8 3^5 n + -44   x~('P', 6) P/M(0,6) steps 8+6;  9x-1~('M', -6) (1,7) steps 8+7
+   row 224: x = 2^12 3^4 n + -44   x~('M', 0) P/M(0,1) steps 12+1;  9x-1~('M', -6) (5,11) steps 12+11
+a=20: 9914 distinct, 4866 seen at >=2 V
+a=20: 4866 candidates, 1759 V-independent ladder edges
+a=20 V0<=14: 4 helpers
+   row 303: x = 2^23 3^-2 n + 451/9   x~('P', 3) P/M(2,7) steps 23+7;  9x-1~('P', 2) (3,8) steps 23+8
+   row 224: x = 2^21 3^-1 n + 316/3   x~('P', 8) P/M(2,12) steps 21+12;  9x-1~('P', 3) (5,13) steps 21+13
+   row 224: x = 2^17 3^1 n + -140   x~('M', -4) P/M(0,5) steps 17+5;  9x-1~('P', 8) (0,8) steps 17+8
+   row 224: x = 2^15 3^3 n + -44   x~('M', 0) P/M(1,2) steps 15+2;  9x-1~('M', -4) (3,8) steps 15+8
+a=20 V0<=17: 3 helpers
+   row 303: x = 2^21 3^-1 n + 289/3   x~('P', 2) P/M(7,16) steps 21+16;  9x-1~('P', 6) (0,6) steps 21+6
+   row 224: x = 2^20 3^0 n + -1260   x~('P', 6) P/M(0,6) steps 20+6;  9x-1~('M', -6) (0,7) steps 20+7
+   row 224: x = 2^12 3^5 n + -44   x~('M', 0) P/M(0,1) steps 12+1;  9x-1~('M', -6) (5,11) steps 12+11
+a=24: 114128 distinct, 22471 seen at >=2 V
+a=24: 22471 candidates, 4300 V-independent ladder edges
+a=24 V0<=8: 3 helpers
+   row 224: x = 2^23 3^1 n + 148   x~('P', 6) P/M(0,6) steps 23+6;  9x-1~('P', 2) (3,8) steps 23+8
+   row 224: x = 2^18 3^1 n + -236   x~('P', 6) P/M(0,6) steps 18+6;  9x-1~('P', 8) (0,8) steps 18+8
+   row 224: x = 2^25 3^-1 n + -1412/3   x~('M', 0) P/M(1,2) steps 25+2;  9x-1~('P', 8) (0,8) steps 25+8
+a=24 V0<=18: 2 helpers
+   row 314: x = 2^22 3^-1 n + 86/3   x~('P', 8) P/M(2,12) steps 22+12;  9x-1~('P', 2) (8,18) steps 22+18
+   row 224: x = 2^25 3^-1 n + -1412/3   x~('M', 0) P/M(1,2) steps 25+2;  9x-1~('P', 8) (0,8) steps 25+8
+a=26: 166462 distinct, 24817 seen at >=2 V
+a=26: 24817 candidates, 5364 V-independent ladder edges
+a=26 V0<=11: 5 helpers
+   row 303: x = 2^25 3^1 n + 283   x~('P', 2) P/M(4,10) steps 25+10;  9x-1~('P', 4) (2,8) steps 25+8
+   row 303: x = 2^25 3^1 n + 139   x~('P', 1) P/M(5,11) steps 25+11;  9x-1~('P', 4) (2,8) steps 25+8
+   row 303: x = 2^29 3^-2 n + 451/9   x~('P', 6) P/M(0,6) steps 29+6;  9x-1~('P', 1) (2,5) steps 29+5
+   row 303: x = 2^21 3^3 n + -1493   x~('P', 6) P/M(0,6) steps 21+6;  9x-1~('M', -8) (2,10) steps 21+10
+   row 224: x = 2^30 3^-2 n + -45196/9   x~('M', 0) P/M(0,1) steps 30+1;  9x-1~('M', -8) (1,9) steps 30+9
+a=26 V0<=12: 3 helpers
+   row 303: x = 2^25 3^1 n + 283   x~('P', 2) P/M(4,10) steps 25+10;  9x-1~('P', 4) (2,8) steps 25+8
+   row 224: x = 2^23 3^0 n + 20   x~('P', 8) P/M(2,12) steps 23+12;  9x-1~('P', 4) (2,8) steps 23+8
+   row 224: x = 2^26 3^-2 n + -1900/9   x~('M', 0) P/M(0,1) steps 26+1;  9x-1~('P', 8) (0,8) steps 26+8
+a=26 V0<=16: 2 helpers
+   row 314: x = 2^24 3^-1 n + 86/3   x~('P', 8) P/M(2,12) steps 24+12;  9x-1~('P', 2) (7,16) steps 24+16
+   row 224: x = 2^26 3^-2 n + -1900/9   x~('M', 0) P/M(0,1) steps 26+1;  9x-1~('P', 8) (0,8) steps 26+8
+a=28: 51349 distinct, 24662 seen at >=2 V
+a=28: 24662 candidates, 7982 V-independent ladder edges
+a=28 V0<=12: 2 helpers
+   row 224: x = 2^30 3^-1 n + 764/3   x~('P', 8) P/M(2,12) steps 30+12;  9x-1~('P', 2) (3,8) steps 30+8
+   row 224: x = 2^20 3^2 n + -44   x~('M', 0) P/M(1,2) steps 20+2;  9x-1~('P', 8) (0,8) steps 20+8

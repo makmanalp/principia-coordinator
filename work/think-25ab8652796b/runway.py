@@ -2,7 +2,7 @@
 r = 2^h m - 1, c = 2^e 3^(7t) m - 8 with e = h+3-11t.  Chain:
   r ~T~ 4r  -G(helper 4r)->  36r-1 ~T~ 9c-1  -R(helper c)->  c ~T~ r' = 2^(h-4t) m - 1 < r."""
 import random,sys
-A='/private/tmp/claude-501/s/990722999094/scratchpad/numpty/arch/'
+A='<scratch>/numpty/arch/'
 marks=[tuple(map(int,l.split())) for l in open(A+'mask.txt')]
 U=[int(l.split()[2]) for l in open(A+'mixed-cover-0-15-refined-2-160000.tsv') if l[0]=='U']
 T17=3**17

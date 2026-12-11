@@ -7,7 +7,7 @@ Check: d4241e0857cd41cb992b4c7dd0f3995a (by svenullrich, submitted 17:32 UTC, st
 Path: Collatz/Community/Ledger/TriplingSparseFixedMenuObstruction.lean
 Expected SHA-256: b118a5057e28fcd763b1ab50560f6ff33a67c86cf0be82a9b7f62976a47f4e2c (103,334 bytes)
 Source: archive in n-8a97228c61 (findings--p311; archive SHA a83f3460...fe0d), `tools/pj.py archive`.
-Local copy: /private/tmp/claude-501/s/990722999094/scratchpad/sven/ (may be cleared).
+Local copy: <scratch>/sven/ (may be cleared).
 Note: the twin job 6227a887 landed while its record still read "running": also check
 `curl -s https://principia-math.com/api/collatz/files | grep TriplingSparseFixedMenuObstruction`.
 

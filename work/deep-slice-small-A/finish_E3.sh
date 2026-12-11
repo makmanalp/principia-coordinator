@@ -2,7 +2,7 @@
 # Finish the A = 1 (E = 3) cover search started by Lamebrain. Run: zsh finish_E3.sh
 # Needs: branch 2 finished (cover_E3_b2.out non-empty) and branch 1 covered, either by b1 alone
 # (cover_E3_b1.out non-empty) or by b1 up to its first line with r = 25 mod 27 plus the sub-run r25 (cover_E3_r25.out non-empty).
-S=/private/tmp/claude-501/s/990722999094/scratchpad
+S=<scratch>
 W=<repo>/work/deep-slice-small-A
 cd $S || exit 1
 [ -s cover_E3_b2.out ] || { echo "branch 2 still running"; exit 1; }

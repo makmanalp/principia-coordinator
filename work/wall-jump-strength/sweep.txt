@@ -1,0 +1,266 @@
+d=1 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-1 cosets=1 cycles=3 T_d_fails=True | F1 804/3000 first nb=2019 (17|1) F2 122/300 F3 113/300 GEN 842/3000
+d=5 cosets=1 cycles=5 T_d_fails=True | F1 683/3000 first nb=111 (1|19) F2 107/300 F3 86/300 GEN 648/3000
+d=-5 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=7 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-7 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=11 cosets=1 cycles=2 T_d_fails=True | F1 396/3000 first nb=6951 (1|13) F2 61/300 F3 53/300 GEN 426/3000
+d=-11 cosets=1 cycles=2 T_d_fails=True | F1 331/3000 first nb=4713 (19|-1) F2 45/300 F3 60/300 GEN 332/3000
+d=13 cosets=1 cycles=9 T_d_fails=True | F1 644/3000 first nb=14577 (131|259) F2 110/300 F3 104/300 GEN 637/3000
+d=-13 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=17 cosets=1 cycles=2 T_d_fails=True | F1 569/3000 first nb=16707 (23|1) F2 96/300 F3 71/300 GEN 569/3000
+d=-17 cosets=1 cycles=3 T_d_fails=True | F1 296/3000 first nb=16827 (-1|73) F2 43/300 F3 35/300 GEN 271/3000
+d=19 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-19 cosets=1 cycles=2 T_d_fails=True | F1 282/3000 first nb=9201 (115|-5) F2 44/300 F3 38/300 GEN 282/3000
+d=23 cosets=2 cycles=3 T_d_fails=True | F1 115/3000 first nb=7509 (5|7) F2 25/300 F3 14/300 GEN 120/3000
+d=-23 cosets=2 cycles=11 T_d_fails=True | F1 73/3000 first nb=5613 (-5|2359) F2 14/300 F3 5/300 GEN 70/3000
+d=25 cosets=1 cycles=2 T_d_fails=True | F1 611/3000 first nb=12219 (17|7) F2 101/300 F3 82/300 GEN 611/3000
+d=-25 cosets=1 cycles=2 T_d_fails=True | F1 318/3000 first nb=9651 (113|-7) F2 44/300 F3 41/300 GEN 320/3000
+d=29 cosets=1 cycles=4 T_d_fails=True | F1 184/3000 first nb=21639 (1|11) F2 32/300 F3 27/300 GEN 181/3000
+d=-29 cosets=1 cycles=3 T_d_fails=True | F1 609/3000 first nb=231 (-11|-1) F2 101/300 F3 91/300 GEN 653/3000
+d=31 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-31 cosets=1 cycles=2 T_d_fails=True | F1 214/3000 first nb=27597 (95|-13) F2 35/300 F3 27/300 GEN 211/3000
+d=35 cosets=1 cycles=2 T_d_fails=True | F1 460/3000 first nb=5151 (17|13) F2 69/300 F3 57/300 GEN 449/3000
+d=-35 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=37 cosets=1 cycles=3 T_d_fails=True | F1 751/3000 first nb=5487 (19|23) F2 108/300 F3 112/300 GEN 725/3000
+d=-37 cosets=1 cycles=2 T_d_fails=True | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=41 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-41 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=43 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-43 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=47 cosets=2 cycles=7 T_d_fails=True | F1 629/3000 first nb=4251 (25|101) F2 95/300 F3 81/300 GEN 605/3000
+d=-47 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=49 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-49 cosets=1 cycles=2 T_d_fails=True | F1 194/3000 first nb=11451 (-25|65) F2 24/300 F3 32/300 GEN 172/3000
+d=53 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-53 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=55 cosets=1 cycles=3 T_d_fails=True | F1 716/3000 first nb=11427 (7|41) F2 108/300 F3 78/300 GEN 678/3000
+d=-55 cosets=1 cycles=2 T_d_fails=True | F1 415/3000 first nb=6069 (-7|-1) F2 65/300 F3 51/300 GEN 441/3000
+d=59 cosets=1 cycles=7 T_d_fails=True | F1 683/3000 first nb=3351 (133|1) F2 115/300 F3 106/300 GEN 643/3000
+d=-59 cosets=1 cycles=2 T_d_fails=True | F1 522/3000 first nb=31641 (-1|-133) F2 84/300 F3 79/300 GEN 547/3000
+d=61 cosets=1 cycles=2 T_d_fails=True | F1 152/3000 first nb=5145 (235|1) F2 11/300 F3 12/300 GEN 122/3000
+d=-61 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=65 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-65 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=67 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-67 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=71 cosets=2 cycles=7 T_d_fails=True | F1 70/3000 first nb=41817 (4409|31) F2 9/300 F3 14/300 GEN 94/3000
+d=-71 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=73 cosets=2 cycles=3 T_d_fails=True | F1 188/3000 first nb=15909 (5|47) F2 19/300 F3 29/300 GEN 152/3000
+d=-73 cosets=2 cycles=3 T_d_fails=True | F1 291/3000 first nb=19083 (-47|-5) F2 40/300 F3 51/300 GEN 294/3000
+d=77 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-77 cosets=1 cycles=4 T_d_fails=True | F1 132/3000 first nb=51945 (1165|-1) F2 19/300 F3 18/300 GEN 142/3000
+d=79 cosets=1 cycles=4 T_d_fails=True | F1 680/3000 first nb=3795 (7|1) F2 106/300 F3 91/300 GEN 688/3000
+d=-79 cosets=1 cycles=2 T_d_fails=True | F1 563/3000 first nb=2037 (-1|-7) F2 91/300 F3 83/300 GEN 605/3000
+d=83 cosets=1 cycles=3 T_d_fails=True | F1 585/3000 first nb=1551 (157|65) F2 106/300 F3 101/300 GEN 580/3000
+d=-83 cosets=1 cycles=2 T_d_fails=True | F1 271/3000 first nb=15945 (-109|-157) F2 55/300 F3 36/300 GEN 305/3000
+d=85 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-85 cosets=1 cycles=2 T_d_fails=True | F1 78/3000 first nb=126417 (293|-7) F2 7/300 F3 3/300 GEN 67/3000
+d=89 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-89 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=91 cosets=1 cycles=3 T_d_fails=True | F1 705/3000 first nb=2895 (59|1) F2 99/300 F3 110/300 GEN 712/3000
+d=-91 cosets=1 cycles=2 T_d_fails=True | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=95 cosets=2 cycles=3 T_d_fails=True | F1 286/3000 first nb=6483 (23|17) F2 42/300 F3 46/300 GEN 308/3000
+d=-95 cosets=2 cycles=4 T_d_fails=True | F1 302/3000 first nb=59127 (-17|-23) F2 41/300 F3 45/300 GEN 286/3000
+d=97 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-97 cosets=2 cycles=4 T_d_fails=True | F1 83/3000 first nb=42753 (-1|625) F2 13/300 F3 10/300 GEN 85/3000
+d=101 cosets=1 cycles=7 T_d_fails=True | F1 867/3000 first nb=201 (11|23) F2 144/300 F3 113/300 GEN 886/3000
+d=-101 cosets=1 cycles=7 T_d_fails=True | F1 960/3000 first nb=5631 (-11|-31) F2 142/300 F3 138/300 GEN 920/3000
+d=103 cosets=1 cycles=2 T_d_fails=True | F1 575/3000 first nb=537 (23|5) F2 99/300 F3 81/300 GEN 585/3000
+d=-103 cosets=1 cycles=2 T_d_fails=True | F1 582/3000 first nb=3837 (-23|-5) F2 87/300 F3 86/300 GEN 593/3000
+d=107 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-107 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=109 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-109 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=113 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-113 cosets=1 cycles=2 T_d_fails=True | F1 43/3000 first nb=127545 (769|-1) F2 3/300 F3 5/300 GEN 54/3000
+d=115 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-115 cosets=2 cycles=5 T_d_fails=True | F1 263/3000 first nb=9111 (-17|211) F2 48/300 F3 39/300 GEN 282/3000
+d=119 cosets=2 cycles=5 T_d_fails=True | F1 452/3000 first nb=11973 (125|1) F2 65/300 F3 61/300 GEN 438/3000
+d=-119 cosets=2 cycles=5 T_d_fails=True | F1 555/3000 first nb=1149 (-5|-1) F2 97/300 F3 95/300 GEN 584/3000
+d=121 cosets=1 cycles=2 T_d_fails=True | F1 595/3000 first nb=645 (19|5) F2 93/300 F3 74/300 GEN 561/3000
+d=-121 cosets=1 cycles=4 T_d_fails=True | F1 469/3000 first nb=18309 (-5|-19) F2 75/300 F3 81/300 GEN 488/3000
+d=125 cosets=1 cycles=4 T_d_fails=True | F1 359/3000 first nb=4233 (899|47) F2 66/300 F3 69/300 GEN 368/3000
+d=-125 cosets=1 cycles=2 T_d_fails=True | F1 235/3000 first nb=65751 (-47|-1) F2 35/300 F3 27/300 GEN 227/3000
+d=127 cosets=1 cycles=2 T_d_fails=True | F1 332/3000 first nb=195 (1|41) F2 48/300 F3 55/300 GEN 339/3000
+d=-127 cosets=1 cycles=2 T_d_fails=True | F1 451/3000 first nb=4179 (-1|-41) F2 68/300 F3 50/300 GEN 404/3000
+d=131 cosets=1 cycles=3 T_d_fails=True | F1 751/3000 first nb=3783 (17|23) F2 91/300 F3 99/300 GEN 768/3000
+d=-131 cosets=1 cycles=8 T_d_fails=True | F1 654/3000 first nb=18087 (-17|-23) F2 98/300 F3 107/300 GEN 626/3000
+d=133 cosets=1 cycles=2 T_d_fails=True | F1 284/3000 first nb=1203 (59|11) F2 43/300 F3 42/300 GEN 307/3000
+d=-133 cosets=1 cycles=2 T_d_fails=True | F1 243/3000 first nb=17751 (-59|-11) F2 51/300 F3 36/300 GEN 277/3000
+d=137 cosets=1 cycles=5 T_d_fails=True | F1 668/3000 first nb=3333 (503|1) F2 105/300 F3 92/300 GEN 632/3000
+d=-137 cosets=1 cycles=2 T_d_fails=True | F1 573/3000 first nb=2499 (-41|-1) F2 74/300 F3 84/300 GEN 631/3000
+d=139 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-139 cosets=1 cycles=36 T_d_fails=True | F1 284/3000 first nb=12369 (2795|-11) F2 56/300 F3 54/300 GEN 294/3000
+d=143 cosets=2 cycles=3 T_d_fails=True | F1 196/3000 first nb=7257 (17|29) F2 36/300 F3 33/300 GEN 208/3000
+d=-143 cosets=2 cycles=3 T_d_fails=True | F1 295/3000 first nb=84597 (-17|-29) F2 45/300 F3 33/300 GEN 256/3000
+d=145 cosets=2 cycles=3 T_d_fails=True | F1 161/3000 first nb=58623 (47|1) F2 24/300 F3 31/300 GEN 173/3000
+d=-145 cosets=2 cycles=5 T_d_fails=True | F1 327/3000 first nb=31773 (-47|-1) F2 61/300 F3 56/300 GEN 329/3000
+d=149 cosets=1 cycles=2 T_d_fails=True | F1 56/3000 first nb=8265 (667|19) F2 6/300 F3 7/300 GEN 28/3000
+d=-149 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=151 cosets=1 cycles=2 T_d_fails=True | F1 599/3000 first nb=2769 (41|113) F2 81/300 F3 61/300 GEN 545/3000
+d=-151 cosets=1 cycles=2 T_d_fails=True | F1 575/3000 first nb=1605 (-41|-113) F2 94/300 F3 73/300 GEN 610/3000
+d=155 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-155 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=157 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-157 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=161 cosets=2 cycles=4 T_d_fails=True | F1 335/3000 first nb=8823 (11|79) F2 42/300 F3 46/300 GEN 307/3000
+d=-161 cosets=2 cycles=4 T_d_fails=True | F1 346/3000 first nb=27627 (-19|-79) F2 62/300 F3 49/300 GEN 368/3000
+d=163 cosets=1 cycles=2 T_d_fails=True | F1 578/3000 first nb=9159 (11|17) F2 82/300 F3 66/300 GEN 614/3000
+d=-163 cosets=1 cycles=2 T_d_fails=True | F1 438/3000 first nb=2505 (-17|-11) F2 59/300 F3 50/300 GEN 435/3000
+d=167 cosets=2 cycles=3 T_d_fails=True | F1 154/3000 first nb=40449 (95|13) F2 15/300 F3 23/300 GEN 141/3000
+d=-167 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=169 cosets=1 cycles=2 T_d_fails=True | F1 527/3000 first nb=2877 (17|11) F2 83/300 F3 72/300 GEN 511/3000
+d=-169 cosets=1 cycles=2 T_d_fails=True | F1 508/3000 first nb=10245 (-11|-17) F2 85/300 F3 77/300 GEN 521/3000
+d=173 cosets=1 cycles=2 T_d_fails=True | F1 559/3000 first nb=10839 (37|7) F2 95/300 F3 79/300 GEN 534/3000
+d=-173 cosets=1 cycles=2 T_d_fails=True | F1 557/3000 first nb=3741 (-7|-37) F2 80/300 F3 70/300 GEN 531/3000
+d=175 cosets=1 cycles=7 T_d_fails=True | F1 887/3000 first nb=12633 (103|89) F2 152/300 F3 122/300 GEN 958/3000
+d=-175 cosets=1 cycles=5 T_d_fails=True | F1 742/3000 first nb=4863 (-53|-103) F2 124/300 F3 109/300 GEN 794/3000
+d=179 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-179 cosets=1 cycles=2 T_d_fails=True | F1 47/3000 first nb=157281 (211|-5) F2 6/300 F3 6/300 GEN 44/3000
+d=181 cosets=1 cycles=3 T_d_fails=True | F1 783/3000 first nb=6351 (55|11) F2 127/300 F3 105/300 GEN 779/3000
+d=-181 cosets=1 cycles=5 T_d_fails=True | F1 764/3000 first nb=3855 (-23|-11) F2 121/300 F3 118/300 GEN 742/3000
+d=185 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-185 cosets=1 cycles=2 T_d_fails=True | F1 30/3000 first nb=354561 (1273|-1) F2 6/300 F3 0/300 GEN 20/3000
+d=187 cosets=1 cycles=2 T_d_fails=True | F1 185/3000 first nb=5901 (43|5) F2 38/300 F3 17/300 GEN 201/3000
+d=-187 cosets=1 cycles=2 T_d_fails=True | F1 275/3000 first nb=14511 (-43|-5) F2 40/300 F3 45/300 GEN 271/3000
+d=191 cosets=2 cycles=3 T_d_fails=True | F1 19/3000 first nb=22611 (2405|47) F2 4/300 F3 4/300 GEN 24/3000
+d=-191 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=193 cosets=2 cycles=4 T_d_fails=True | F1 337/3000 first nb=1077 (1|31) F2 58/300 F3 59/300 GEN 345/3000
+d=-193 cosets=2 cycles=10 T_d_fails=True | F1 524/3000 first nb=10587 (-31|-1) F2 74/300 F3 82/300 GEN 500/3000
+d=197 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-197 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=199 cosets=1 cycles=2 T_d_fails=True | F1 256/3000 first nb=2085 (47|13) F2 44/300 F3 42/300 GEN 266/3000
+d=-199 cosets=1 cycles=2 T_d_fails=True | F1 278/3000 first nb=5205 (-47|-13) F2 37/300 F3 30/300 GEN 272/3000
+d=203 cosets=1 cycles=2 T_d_fails=True | F1 27/3000 first nb=116481 (43|1) F2 1/300 F3 3/300 GEN 13/3000
+d=-203 cosets=1 cycles=2 T_d_fails=True | F1 234/3000 first nb=23487 (-1|-43) F2 34/300 F3 38/300 GEN 207/3000
+d=205 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-205 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=209 cosets=1 cycles=4 T_d_fails=True | F1 509/3000 first nb=2307 (235|1) F2 76/300 F3 73/300 GEN 526/3000
+d=-209 cosets=1 cycles=3 T_d_fails=True | F1 585/3000 first nb=23937 (-175|-1) F2 96/300 F3 87/300 GEN 494/3000
+d=211 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-211 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=215 cosets=2 cycles=3 T_d_fails=True | F1 227/3000 first nb=14979 (31|1) F2 26/300 F3 34/300 GEN 224/3000
+d=-215 cosets=2 cycles=3 T_d_fails=True | F1 267/3000 first nb=15639 (-31|-1) F2 44/300 F3 34/300 GEN 266/3000
+d=217 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-217 cosets=2 cycles=11 T_d_fails=True | F1 283/3000 first nb=723 (-17|881) F2 39/300 F3 52/300 GEN 266/3000
+d=221 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-221 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=223 cosets=1 cycles=2 T_d_fails=True | F1 611/3000 first nb=285 (71|35) F2 80/300 F3 86/300 GEN 590/3000
+d=-223 cosets=1 cycles=2 T_d_fails=True | F1 535/3000 first nb=12837 (-71|-35) F2 75/300 F3 78/300 GEN 496/3000
+d=227 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-227 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=229 cosets=1 cycles=8 T_d_fails=True | F1 988/3000 first nb=10041 (47|37) F2 127/300 F3 124/300 GEN 963/3000
+d=-229 cosets=1 cycles=8 T_d_fails=True | F1 929/3000 first nb=165 (-7|-23) F2 142/300 F3 125/300 GEN 905/3000
+d=233 cosets=1 cycles=19 T_d_fails=True | F1 436/3000 first nb=1965 (919|5) F2 97/300 F3 80/300 GEN 455/3000
+d=-233 cosets=1 cycles=2 T_d_fails=True | F1 179/3000 first nb=9699 (-5|-919) F2 38/300 F3 28/300 GEN 194/3000
+d=235 cosets=2 cycles=3 T_d_fails=True | F1 274/3000 first nb=27087 (19|11) F2 38/300 F3 35/300 GEN 245/3000
+d=-235 cosets=2 cycles=3 T_d_fails=True | F1 252/3000 first nb=25401 (-19|-11) F2 36/300 F3 37/300 GEN 254/3000
+d=239 cosets=2 cycles=4 T_d_fails=True | F1 482/3000 first nb=5889 (113|1) F2 73/300 F3 62/300 GEN 492/3000
+d=-239 cosets=2 cycles=4 T_d_fails=True | F1 256/3000 first nb=4317 (-19|-13) F2 41/300 F3 28/300 GEN 276/3000
+d=241 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-241 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=245 cosets=1 cycles=2 T_d_fails=True | F1 153/3000 first nb=53553 (43|167) F2 28/300 F3 18/300 GEN 166/3000
+d=-245 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=247 cosets=3 cycles=6 T_d_fails=True | F1 177/3000 first nb=80133 (11|145) F2 20/300 F3 22/300 GEN 182/3000
+d=-247 cosets=3 cycles=5 T_d_fails=True | F1 246/3000 first nb=1515 (-11|-145) F2 33/300 F3 29/300 GEN 241/3000
+d=251 cosets=1 cycles=2 T_d_fails=True | F1 45/3000 first nb=7905 (91|1445) F2 9/300 F3 6/300 GEN 47/3000
+d=-251 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=253 cosets=2 cycles=3 T_d_fails=True | F1 43/3000 first nb=44691 (13|1) F2 6/300 F3 6/300 GEN 35/3000
+d=-253 cosets=2 cycles=3 T_d_fails=True | F1 110/3000 first nb=3423 (-13|-1) F2 12/300 F3 15/300 GEN 94/3000
+d=257 cosets=1 cycles=3 T_d_fails=True | F1 72/3000 first nb=1623 (635|1) F2 23/300 F3 14/300 GEN 116/3000
+d=-257 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=259 cosets=3 cycles=7 T_d_fails=True | F1 417/3000 first nb=1959 (107|113) F2 56/300 F3 53/300 GEN 435/3000
+d=-259 cosets=3 cycles=6 T_d_fails=True | F1 452/3000 first nb=3873 (-67|-29) F2 67/300 F3 50/300 GEN 447/3000
+d=263 cosets=2 cycles=3 T_d_fails=True | F1 161/3000 first nb=9921 (37|17) F2 15/300 F3 15/300 GEN 144/3000
+d=-263 cosets=2 cycles=3 T_d_fails=True | F1 167/3000 first nb=11949 (-17|-37) F2 30/300 F3 28/300 GEN 184/3000
+d=265 cosets=2 cycles=3 T_d_fails=True | F1 313/3000 first nb=24837 (49|67) F2 53/300 F3 36/300 GEN 338/3000
+d=-265 cosets=2 cycles=3 T_d_fails=True | F1 329/3000 first nb=4323 (-49|-67) F2 41/300 F3 49/300 GEN 289/3000
+d=269 cosets=1 cycles=18 T_d_fails=True | F1 720/3000 first nb=723 (227|331) F2 149/300 F3 135/300 GEN 710/3000
+d=-269 cosets=1 cycles=7 T_d_fails=True | F1 527/3000 first nb=735 (-331|-55) F2 110/300 F3 110/300 GEN 526/3000
+d=271 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-271 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=275 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-275 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=277 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-277 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=281 cosets=1 cycles=7 T_d_fails=True | F1 984/3000 first nb=4197 (19|41) F2 150/300 F3 132/300 GEN 1028/3000
+d=-281 cosets=1 cycles=6 T_d_fails=True | F1 965/3000 first nb=3093 (-25|-41) F2 140/300 F3 121/300 GEN 971/3000
+d=283 cosets=1 cycles=3 T_d_fails=True | F1 101/3000 first nb=11823 (53|5) F2 25/300 F3 16/300 GEN 105/3000
+d=-283 cosets=1 cycles=2 T_d_fails=True | F1 177/3000 first nb=23169 (-5|-53) F2 34/300 F3 29/300 GEN 192/3000
+d=287 cosets=2 cycles=6 T_d_fails=True | F1 619/3000 first nb=9579 (169|121) F2 83/300 F3 92/300 GEN 647/3000
+d=-287 cosets=2 cycles=5 T_d_fails=True | F1 544/3000 first nb=627 (-229|-121) F2 91/300 F3 68/300 GEN 556/3000
+d=289 cosets=1 cycles=2 T_d_fails=True | F1 127/3000 first nb=24495 (13|1) F2 22/300 F3 27/300 GEN 119/3000
+d=-289 cosets=1 cycles=2 T_d_fails=True | F1 247/3000 first nb=16329 (-13|-1) F2 53/300 F3 34/300 GEN 263/3000
+d=293 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-293 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=295 cosets=1 cycles=17 T_d_fails=True | F1 467/3000 first nb=22587 (1009|737) F2 103/300 F3 111/300 GEN 447/3000
+d=-295 cosets=1 cycles=3 T_d_fails=True | F1 332/3000 first nb=741 (-601|-281) F2 78/300 F3 79/300 GEN 337/3000
+d=299 cosets=2 cycles=3 T_d_fails=True | F1 302/3000 first nb=27633 (5|19) F2 51/300 F3 43/300 GEN 300/3000
+d=-299 cosets=2 cycles=3 T_d_fails=True | F1 253/3000 first nb=2985 (-19|-5) F2 40/300 F3 25/300 GEN 242/3000
+d=301 cosets=1 cycles=2 T_d_fails=True | F1 530/3000 first nb=16305 (19|67) F2 90/300 F3 80/300 GEN 538/3000
+d=-301 cosets=1 cycles=2 T_d_fails=True | F1 402/3000 first nb=12855 (-19|-67) F2 59/300 F3 52/300 GEN 346/3000
+d=305 cosets=1 cycles=3 T_d_fails=True | F1 693/3000 first nb=21351 (13|11) F2 100/300 F3 105/300 GEN 687/3000
+d=-305 cosets=1 cycles=3 T_d_fails=True | F1 647/3000 first nb=9267 (-7|-13) F2 96/300 F3 99/300 GEN 644/3000
+d=307 cosets=3 cycles=7 T_d_fails=True | F1 515/3000 first nb=4191 (293|41) F2 75/300 F3 71/300 GEN 520/3000
+d=-307 cosets=3 cycles=5 T_d_fails=True | F1 245/3000 first nb=20595 (-137|-5) F2 32/300 F3 34/300 GEN 236/3000
+d=311 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-311 cosets=2 cycles=134 T_d_fails=True | F1 144/3000 first nb=34503 (-13|40927) F2 28/300 F3 20/300 GEN 104/3000
+d=313 cosets=2 cycles=4 T_d_fails=True | F1 102/3000 first nb=62061 (35|11) F2 18/300 F3 9/300 GEN 120/3000
+d=-313 cosets=2 cycles=5 T_d_fails=True | F1 284/3000 first nb=2091 (-11|-35) F2 48/300 F3 29/300 GEN 295/3000
+d=317 cosets=1 cycles=2 T_d_fails=True | F1 200/3000 first nb=65649 (539|1) F2 42/300 F3 33/300 GEN 198/3000
+d=-317 cosets=1 cycles=2 T_d_fails=True | F1 120/3000 first nb=33495 (-539|-1) F2 19/300 F3 13/300 GEN 103/3000
+d=319 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-319 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=323 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-323 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=325 cosets=1 cycles=2 T_d_fails=True | F1 489/3000 first nb=20337 (127|83) F2 81/300 F3 59/300 GEN 472/3000
+d=-325 cosets=1 cycles=2 T_d_fails=True | F1 470/3000 first nb=8823 (-83|-127) F2 80/300 F3 66/300 GEN 491/3000
+d=329 cosets=2 cycles=4 T_d_fails=True | F1 149/3000 first nb=12261 (407|11) F2 14/300 F3 25/300 GEN 135/3000
+d=-329 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=331 cosets=1 cycles=2 T_d_fails=True | F1 307/3000 first nb=933 (31|13) F2 41/300 F3 45/300 GEN 306/3000
+d=-331 cosets=1 cycles=2 T_d_fails=True | F1 554/3000 first nb=4899 (-13|-31) F2 75/300 F3 75/300 GEN 528/3000
+d=335 cosets=2 cycles=3 T_d_fails=True | F1 296/3000 first nb=10353 (73|17) F2 35/300 F3 32/300 GEN 302/3000
+d=-335 cosets=2 cycles=3 T_d_fails=True | F1 294/3000 first nb=7143 (-73|-17) F2 43/300 F3 38/300 GEN 280/3000
+d=337 cosets=2 cycles=8 T_d_fails=True | F1 518/3000 first nb=483 (59|23) F2 82/300 F3 69/300 GEN 551/3000
+d=-337 cosets=2 cycles=7 T_d_fails=True | F1 473/3000 first nb=9723 (-227|-47) F2 69/300 F3 57/300 GEN 463/3000
+d=341 cosets=1 cycles=2 T_d_fails=True | F1 88/3000 first nb=123627 (647|1003) F2 12/300 F3 14/300 GEN 86/3000
+d=-341 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=343 cosets=1 cycles=3 T_d_fails=True | F1 478/3000 first nb=7323 (13|221) F2 94/300 F3 68/300 GEN 484/3000
+d=-343 cosets=1 cycles=2 T_d_fails=True | F1 348/3000 first nb=4341 (-13|-221) F2 51/300 F3 47/300 GEN 359/3000
+d=347 cosets=1 cycles=2 T_d_fails=True | F1 535/3000 first nb=5079 (5|7) F2 76/300 F3 64/300 GEN 541/3000
+d=-347 cosets=1 cycles=2 T_d_fails=True | F1 568/3000 first nb=6585 (-5|-7) F2 89/300 F3 92/300 GEN 561/3000
+d=349 cosets=1 cycles=2 T_d_fails=True | F1 313/3000 first nb=12705 (11|31) F2 41/300 F3 49/300 GEN 308/3000
+d=-349 cosets=1 cycles=2 T_d_fails=True | F1 500/3000 first nb=3333 (-11|-31) F2 56/300 F3 67/300 GEN 509/3000
+d=353 cosets=1 cycles=5 T_d_fails=True | F1 785/3000 first nb=255 (1|191) F2 142/300 F3 114/300 GEN 841/3000
+d=-353 cosets=1 cycles=5 T_d_fails=True | F1 810/3000 first nb=8493 (-191|-1) F2 134/300 F3 101/300 GEN 760/3000
+d=355 cosets=2 cycles=20 T_d_fails=True | F1 196/3000 first nb=42873 (1|49) F2 32/300 F3 25/300 GEN 186/3000
+d=-355 cosets=2 cycles=3 T_d_fails=True | F1 114/3000 first nb=11073 (-1|-49) F2 20/300 F3 19/300 GEN 133/3000
+d=359 cosets=2 cycles=11 T_d_fails=True | F1 766/3000 first nb=5637 (157|269) F2 111/300 F3 108/300 GEN 784/3000
+d=-359 cosets=2 cycles=8 T_d_fails=True | F1 579/3000 first nb=13317 (-109|-269) F2 85/300 F3 95/300 GEN 594/3000
+d=361 cosets=1 cycles=10 T_d_fails=True | F1 1003/3000 first nb=5973 (5|59) F2 165/300 F3 154/300 GEN 999/3000
+d=-361 cosets=1 cycles=9 T_d_fails=True | F1 913/3000 first nb=4233 (-35|-59) F2 160/300 F3 164/300 GEN 875/3000
+d=365 cosets=2 cycles=4 T_d_fails=True | F1 268/3000 first nb=3729 (41|127) F2 42/300 F3 35/300 GEN 283/3000
+d=-365 cosets=2 cycles=4 T_d_fails=True | F1 455/3000 first nb=2103 (-11|-13) F2 64/300 F3 55/300 GEN 409/3000
+d=367 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-367 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=371 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-371 cosets=1 cycles=2 T_d_fails=True | F1 32/3000 first nb=276657 (563|-25) F2 2/300 F3 1/300 GEN 24/3000
+d=373 cosets=1 cycles=2 T_d_fails=True | F1 443/3000 first nb=10905 (23|31) F2 64/300 F3 61/300 GEN 452/3000
+d=-373 cosets=1 cycles=2 T_d_fails=True | F1 542/3000 first nb=759 (-31|-23) F2 90/300 F3 73/300 GEN 559/3000
+d=377 cosets=1 cycles=2 T_d_fails=True | F1 285/3000 first nb=14493 (53|19) F2 52/300 F3 48/300 GEN 308/3000
+d=-377 cosets=1 cycles=2 T_d_fails=True | F1 256/3000 first nb=14667 (-53|-19) F2 59/300 F3 45/300 GEN 245/3000
+d=379 cosets=1 cycles=3 T_d_fails=True | F1 572/3000 first nb=8997 (35|41) F2 96/300 F3 87/300 GEN 589/3000
+d=-379 cosets=1 cycles=3 T_d_fails=True | F1 408/3000 first nb=5583 (-61|-41) F2 74/300 F3 64/300 GEN 425/3000
+d=383 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-383 cosets=2 cycles=2 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=385 cosets=2 cycles=3 T_d_fails=True | F1 243/3000 first nb=4173 (23|17) F2 41/300 F3 40/300 GEN 257/3000
+d=-385 cosets=2 cycles=7 T_d_fails=True | F1 192/3000 first nb=54147 (-23|-17) F2 33/300 F3 24/300 GEN 213/3000
+d=389 cosets=1 cycles=3 T_d_fails=True | F1 698/3000 first nb=7761 (59|37) F2 109/300 F3 84/300 GEN 680/3000
+d=-389 cosets=1 cycles=3 T_d_fails=True | F1 529/3000 first nb=3903 (-37|-59) F2 74/300 F3 79/300 GEN 538/3000
+d=391 cosets=2 cycles=4 T_d_fails=True | F1 303/3000 first nb=8097 (29|77) F2 50/300 F3 50/300 GEN 305/3000
+d=-391 cosets=2 cycles=4 T_d_fails=True | F1 276/3000 first nb=651 (-13|-77) F2 36/300 F3 46/300 GEN 281/3000
+d=395 cosets=1 cycles=5 T_d_fails=True | F1 856/3000 first nb=21 (29|47) F2 140/300 F3 125/300 GEN 844/3000
+d=-395 cosets=1 cycles=5 T_d_fails=True | F1 873/3000 first nb=14559 (-139|-29) F2 146/300 F3 126/300 GEN 944/3000
+d=397 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000
+d=-397 cosets=1 cycles=1 T_d_fails=False | F1 0/3000 F2 0/300 F3 0/300 GEN 0/3000

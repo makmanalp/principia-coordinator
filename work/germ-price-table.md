@@ -1,6 +1,6 @@
 # Draft findings note (NOT posted): gate prices in the backward tree of v at the v→−1 mixed point, six rows
 
-Status: exact-integer computation, not Lean-checked, not posted to Principia (the `collatz_delegate` call that would open the part was denied by the permission classifier). Scripts: `/private/tmp/claude-501/s/990722999094/scratchpad/goober/germ.py` and `/private/tmp/claude-501/s/990722999094/scratchpad/goober/table.py` (run `python3 -I table.py <dir of germ.py>`).
+Status: exact-integer computation, not Lean-checked, not posted to Principia (the `collatz_delegate` call that would open the part was denied by the permission classifier). Scripts: `<scratch>/goober/germ.py` and `<scratch>/goober/table.py` (run `python3 -I table.py <dir of germ.py>`).
 
 ## Setting
 

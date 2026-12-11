@@ -1,0 +1,13 @@
+centre 12052: k=20 o=4 | 9c-1=108467: k'=31 o'=9 | E=2: link X_{H-8} <-> X_{H-5} for H >= 30; helper row 224 height 6
+centre 7444: k=29 o=10 | 9c-1=66995: k'=32 o'=10 | E=2: link X_{H-5} <-> X_{H-4} for H >= 31; helper row 224 height 6
+centre 29524: k=31 o=10 | 9c-1=265715: k'=34 o'=10 | E=1: link X_{H-9} <-> X_{H-8} for H >= 33; helper row 224 height 4
+centre 7380: k=29 o=10 | 9c-1=66419: k'=32 o'=10 | E=0: link X_{H-9} <-> X_{H-8} for H >= 31; helper row 224 height 4
+class-free ladder identities (12052, 7444; E=2): 23700 exact instances, 0 failures
+303@23 (n = [4] mod 9): helpers [(12052, 30, 2), (29524, 33, 1)] give edges [(22, 25), (24, 25)] joining X22~X24 on 400 physical parents; max helper/source = 9216.0; 128*ratio = 1179648 -> M >= 2^21
+303@24 (n = [2] mod 9): helpers [(12052, 31, 2), (29524, 34, 1)] give edges [(23, 26), (25, 26)] joining X23~X25 on 400 physical parents; max helper/source = 9216.0; 128*ratio = 1179648 -> M >= 2^21
+303@25 (n = [1] mod 9): helpers [(12052, 32, 2), (7444, 31, 2)] give edges [(24, 27), (26, 27)] joining X24~X26 on 400 physical parents; max helper/source = 3456.0; 128*ratio = 442368 -> M >= 2^19
+303@26 (n = [5] mod 9): helpers [(12052, 33, 2), (7444, 32, 2)] give edges [(25, 28), (27, 28)] joining X25~X27 on 400 physical parents; max helper/source = 3456.0; 128*ratio = 442368 -> M >= 2^19
+314@22 (n = [4] mod 9): helpers [(12052, 30, 2), (7380, 34, 0)] give edges [(22, 25), (25, 26)] joining X22~X26 on 400 physical parents; max helper/source = 2304.0; 128*ratio = 294912 -> M >= 2^19
+314@23 (n = [2] mod 9): helpers [(12052, 31, 2), (7444, 31, 2)] give edges [(23, 26), (26, 27)] joining X23~X27 on 400 physical parents; max helper/source = 1296.0; 128*ratio = 165888 -> M >= 2^18
+314@24 (n = [1] mod 9): helpers [(12052, 32, 2), (7444, 32, 2)] give edges [(24, 27), (27, 28)] joining X24~X28 on 400 physical parents; max helper/source = 1296.0; 128*ratio = 165888 -> M >= 2^18
+314@25 (n = [5] mod 9): helpers [(12052, 33, 2), (7444, 33, 2)] give edges [(25, 28), (28, 29)] joining X25~X29 on 400 physical parents; max helper/source = 1296.0; 128*ratio = 165888 -> M >= 2^18

@@ -1,0 +1,5 @@
+FAILED ab0ad251295945c8b2feb49cabae94fc landed=False path=None after 0 min
+2 error(s).
+error
+error
+ $[$loc]?)\n```\nCollatz/Scratch/Jab0ad251295945c8b2feb49cabae94fc.lean:189:16: error(lean.unknownIdentifier): Unknown identifier `filter_card_add_filter_neg_card_eq_card`\nCollatz/Scratch/Jab0ad251295945c8b2feb49cabae94fc.lean:182:70: error: unsolved goals\nc : Bool → ℝ\nn : ℕ\nw : Fin (n + 1) → Bool\nhc : ∀ (i : Fin (n + 1)), c (w i) = if w i = true then c true else c false\n⊢ ↑(#

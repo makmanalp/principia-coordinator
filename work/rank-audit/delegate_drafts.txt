@@ -1,0 +1,21 @@
+Undelegated (collatz_delegate needs a held part). Source note n-f7556e211f.
+
+LEAN: "Rank transfer lemma and its instances for ThreeUniformLadderRank.W"
+New file ThreeRankTransfers.lean (imports ThreeUniformLadderRank, ThreeSaturated303ResidueRank).
+(1) below_of_ratio {W W' : N -> N} {P} {b p q} (hp : 0 < p) (hb : p * W b <= q * W' b)
+    (hc : forall c, 0 < c -> c % 9 = 1 -> q * W' c <= p * W c)
+    (below : TriplingAgreementBelowWith W' P b) : TriplingAgreementBelowWith W P b.
+With U := ThreeUniformLadderRank.W, R := residueRank, rank := TriplingNineStackedThree.rank:
+(2) uniform_to_residue: U b = R b -> Below R P b -> Below U P b   (needs R c <= U c for all c).
+(3) uniform_to_original: b = 244+288k, not 2^19 | 56+72k, k%12 != 9; or b = 91+144i, i%8 != 5:
+    Below rank P b -> Below U P b   (p=1, q=81; 81*rank c <= U c).
+(4) uniform_to_W303: b = 91+144i, 2^8 | 272+432i, not 2^27 | 272+432i:
+    Below W303 P b -> Below U P b   (p=384, q=122; 122*W303 c <= 384*U c).
+why: no known chain closed; bridge so payments at the newest rank count at older ranks by theorem.
+
+THINKING: "Rank synthesis for the Three route: a rank where low row-224 heights are not the bottom level"
+(a) extract per landed certificate the helper classes and size ratios rho(X,Y);
+(b) solve mu(Y)*rho(X,Y) < mu(X) (difference constraints) demanding a paid class strictly below
+    row 224 heights 3-18 by factor lambda; report best lambda or the forcing cycle;
+(c) if lambda > 1, search meetings using paid Bottom helpers in [b, lambda*b).
+why: no known chain closed; constructive route for the low-height Three callbacks.

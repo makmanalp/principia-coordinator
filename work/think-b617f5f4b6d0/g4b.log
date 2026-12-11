@@ -1,0 +1,13 @@
+level 1 stuck 1 rules 1
+level 2 stuck 1 rules 2
+level 3 stuck 2 rules 3
+level 4 stuck 4 rules 3
+level 5 stuck 6 rules 5
+level 6 stuck 15 rules 8
+level 7 stuck 20 rules 18
+level 8 stuck 30 rules 28
+level 9 stuck 90 rules 28
+level 10 stuck 118 rules 90
+level 11 stuck 154 rules 172
+level 12 stuck 188 rules 446
+level 13 stuck 137 rules 685

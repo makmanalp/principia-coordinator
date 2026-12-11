@@ -1,0 +1,16 @@
+level 1 stuck 1 rules 1
+level 2 stuck 1 rules 2
+level 3 stuck 2 rules 3
+level 4 stuck 4 rules 3
+level 5 stuck 6 rules 5
+level 6 stuck 15 rules 8
+level 7 stuck 15 rules 23
+level 8 stuck 19 rules 34
+level 9 stuck 44 rules 47
+level 10 stuck 45 rules 90
+level 11 stuck 39 rules 141
+level 12 stuck 34 rules 224
+level 13 stuck 18 rules 274
+level 14 stuck 8 rules 302
+level 15 stuck 0 rules 326
+STUCK []

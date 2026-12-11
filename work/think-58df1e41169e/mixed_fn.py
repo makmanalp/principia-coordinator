@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,"/private/tmp/claude-501/s/990722999094/scratchpad/pillock")
+import sys; sys.path.insert(0,"<scratch>/pillock")
 from g import *
 from germ import kstar
 def cell(u2,u3,n,m):

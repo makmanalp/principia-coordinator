@@ -1,0 +1,45 @@
+d=61  B* = 3058 (B*/d = 50.1, B*/n* = 17.47); arms: cyc(B)=235, cyc(9B-d)=1; surviving sources [12171]; failing bare gates passed before it: 0; gates scanned 22
+d=149  B* = 14594 (B*/d = 97.9, B*/n* = 36.95); arms: cyc(B)=667, cyc(9B-d)=19; surviving sources [49143, 58227]; failing bare gates passed before it: 1; gates scanned 101
+d=169  B* = 394 (B*/d = 2.3, B*/n* = 56.29); arms: cyc(B)=17, cyc(9B-d)=11; surviving sources [1203, 1407]; failing bare gates passed before it: 0; gates scanned 3
+d=251  B* = 2222 (B*/d = 8.9, B*/n* = 3.72); arms: cyc(B)=91, cyc(9B-d)=1445; surviving sources [8637]; failing bare gates passed before it: 0; gates scanned 15
+d=301  B* = 562 (B*/d = 1.9, B*/n* = 187.33); arms: cyc(B)=19, cyc(9B-d)=67; surviving sources [1947]; failing bare gates passed before it: 1; gates scanned 4
+d=341  B* = 2402 (B*/d = 7.0, B*/n* = 6.47); arms: cyc(B)=1003, cyc(9B-d)=647; surviving sources [171, 683, 7851, 9267]; failing bare gates passed before it: 0; gates scanned 17
+d=413  B* = 12338 (B*/d = 29.9, B*/n* = 23.96); arms: cyc(B)=979, cyc(9B-d)=5; surviving sources [48939]; failing bare gates passed before it: 0; gates scanned 85
+d=419  B* = 1022 (B*/d = 2.4, B*/n* = 1.83); arms: cyc(B)=41, cyc(9B-d)=1045; surviving sources [3669]; failing bare gates passed before it: 0; gates scanned 7
+d=635  B* = 11822 (B*/d = 18.6, B*/n* = 26.81); arms: cyc(B)=19, cyc(9B-d)=893; surviving sources [46653]; failing bare gates passed before it: 0; gates scanned 82
+d=731  B* = 830 (B*/d = 1.1, B*/n* = 166.00); arms: cyc(B)=35, cyc(9B-d)=275; surviving sources [2589]; failing bare gates passed before it: 0; gates scanned 6
+d=773  B* = 13202 (B*/d = 17.1, B*/n* = 77.20); arms: cyc(B)=515, cyc(9B-d)=31; surviving sources [52035]; failing bare gates passed before it: 1; gates scanned 91
+d=869  B* = 194 (B*/d = 0.2, B*/n* = 64.67); arms: cyc(B)=5, cyc(9B-d)=29; surviving sources [3]; failing bare gates passed before it: 0; gates scanned 1
+d=931  B* = 37678 (B*/d = 40.5, B*/n* = 7.85); arms: cyc(B)=23, cyc(9B-d)=9517; surviving sources [9885]; failing bare gates passed before it: 0; gates scanned 258
+d=1091  B* = 2138510 (B*/d = 1960.1, B*/n* = 27.70); arms: cyc(B)=11, cyc(9B-d)=77213; surviving sources [8552949]; failing bare gates passed before it: 1; gates scanned 14791
+d=1445  B* = 13442 (B*/d = 9.3, B*/n* = 37.44); arms: cyc(B)=359, cyc(9B-d)=41; surviving sources [52323]; failing bare gates passed before it: 0; gates scanned 92
+d=1699  B* = 99790 (B*/d = 58.7, B*/n* = 18.94); arms: cyc(B)=5269, cyc(9B-d)=23; surviving sources [335517, 397461]; failing bare gates passed before it: 1; gates scanned 688
+d=2891  B* = 1118 (B*/d = 0.4, B*/n* = 223.60); arms: cyc(B)=181, cyc(9B-d)=29; surviving sources [1581]; failing bare gates passed before it: 2; gates scanned 6
+d=3205  B* = 802 (B*/d = 0.3, B*/n* = 267.33); arms: cyc(B)=7, cyc(9B-d)=89; surviving sources [3]; failing bare gates passed before it: 1; gates scanned 4
+d=3283  B* = 5038 (B*/d = 1.5, B*/n* = 0.42); arms: cyc(B)=23, cyc(9B-d)=26945; surviving sources [5629, 16869]; failing bare gates passed before it: 0; gates scanned 24
+d=3307  B* = 2254 (B*/d = 0.7, B*/n* = 19.26); arms: cyc(B)=209, cyc(9B-d)=119; surviving sources [5709]; failing bare gates passed before it: 0; gates scanned 14
+d=3593  B* = 1802 (B*/d = 0.5, B*/n* = 0.79); arms: cyc(B)=5, cyc(9B-d)=8183; surviving sources [3615]; failing bare gates passed before it: 0; gates scanned 8
+d=3893  B* = 143762 (B*/d = 36.9, B*/n* = 19.50); arms: cyc(B)=47, cyc(9B-d)=7763; surviving sources [7371]; failing bare gates passed before it: 3; gates scanned 990
+d=4385  B* = 15194 (B*/d = 3.5, B*/n* = 8.16); arms: cyc(B)=19, cyc(9B-d)=14359; surviving sources [56391]; failing bare gates passed before it: 0; gates scanned 101
+d=4931  B* = 1358 (B*/d = 0.3, B*/n* = 79.88); arms: cyc(B)=23, cyc(9B-d)=17; surviving sources [501, 885]; failing bare gates passed before it: 4; gates scanned 6
+d=5339  B* = 1982 (B*/d = 0.4, B*/n* = 396.40); arms: cyc(B)=85, cyc(9B-d)=257; surviving sources [2589]; failing bare gates passed before it: 5; gates scanned 10
+d=7045  B* = 1762 (B*/d = 0.3, B*/n* = 587.33); arms: cyc(B)=341, cyc(9B-d)=59; surviving sources [3]; failing bare gates passed before it: 2; gates scanned 7
+d=7237  B* = 1810 (B*/d = 0.3, B*/n* = 603.33); arms: cyc(B)=125, cyc(9B-d)=119; surviving sources [3]; failing bare gates passed before it: 1; gates scanned 7
+d=8105  B* = 111578 (B*/d = 13.8, B*/n* = 106.57); arms: cyc(B)=10967, cyc(9B-d)=127; surviving sources [7383, 10967]; failing bare gates passed before it: 4; gates scanned 768
+d=8389  B* = 314866 (B*/d = 37.5, B*/n* = 10.48); arms: cyc(B)=49259, cyc(9B-d)=55; surviving sources [30043]; failing bare gates passed before it: 1; gates scanned 2157
+d=8941  B* = 6322 (B*/d = 0.7, B*/n* = 69.47); arms: cyc(B)=97, cyc(9B-d)=277; surviving sources [16347]; failing bare gates passed before it: 1; gates scanned 37
+d=9157  B* = 2290 (B*/d = 0.3, B*/n* = 763.33); arms: cyc(B)=31, cyc(9B-d)=35; surviving sources [3]; failing bare gates passed before it: 3; gates scanned 9
+d=9631  B* = 1332838 (B*/d = 138.4, B*/n* = 91.71); arms: cyc(B)=14533, cyc(9B-d)=7; surviving sources [4491105, 5321721]; failing bare gates passed before it: 2; gates scanned 9238
+d=10019  B* = 214958 (B*/d = 21.5, B*/n* = 22.86); arms: cyc(B)=11, cyc(9B-d)=20117; surviving sources [124785]; failing bare gates passed before it: 3; gates scanned 1478
+d=11437  B* = 24082 (B*/d = 2.1, B*/n* = 151.46); arms: cyc(B)=301, cyc(9B-d)=889; surviving sources [72699, 84891]; failing bare gates passed before it: 0; gates scanned 159
+d=12701  B* = 3746 (B*/d = 0.3, B*/n* = 249.73); arms: cyc(B)=305, cyc(9B-d)=23; surviving sources [2283]; failing bare gates passed before it: 0; gates scanned 17
+d=13811  B* = 661550 (B*/d = 47.9, B*/n* = 8.46); arms: cyc(B)=257, cyc(9B-d)=119237; surviving sources [388449]; failing bare gates passed before it: 1; gates scanned 4524
+d=13903  B* = 9286 (B*/d = 0.7, B*/n* = 11.77); arms: cyc(B)=131, cyc(9B-d)=9905; surviving sources [20913, 23241]; failing bare gates passed before it: 0; gates scanned 54
+d=14603  B* = 3758 (B*/d = 0.3, B*/n* = 751.60); arms: cyc(B)=835, cyc(9B-d)=61; surviving sources [429]; failing bare gates passed before it: 3; gates scanned 15
+d=15707  B* = 3710 (B*/d = 0.2, B*/n* = 742.00); arms: cyc(B)=155, cyc(9B-d)=73; surviving sources [741]; failing bare gates passed before it: 5; gates scanned 14
+d=15877  B* = 3970 (B*/d = 0.3, B*/n* = 1323.33); arms: cyc(B)=227, cyc(9B-d)=349; surviving sources [3]; failing bare gates passed before it: 5; gates scanned 16
+d=16381  B* = 32770 (B*/d = 2.0, B*/n* = 10923.33); arms: cyc(B)=1, cyc(9B-d)=23; surviving sources [3, 114699]; failing bare gates passed before it: 0; gates scanned 215
+d=16883  B* = 4526 (B*/d = 0.3, B*/n* = 137.15); arms: cyc(B)=967, cyc(9B-d)=5; surviving sources [1221]; failing bare gates passed before it: 2; gates scanned 19
+d=17021  B* = 188786 (B*/d = 11.1, B*/n* = 0.71); arms: cyc(B)=5, cyc(9B-d)=3831427; surviving sources [738123]; failing bare gates passed before it: 0; gates scanned 1094
+d=17867  B* = 6014 (B*/d = 0.3, B*/n* = 286.38); arms: cyc(B)=653, cyc(9B-d)=143; surviving sources [6189]; failing bare gates passed before it: 1; gates scanned 28
+d=19507  B* = 7870 (B*/d = 0.4, B*/n* = 84.62); arms: cyc(B)=41, cyc(9B-d)=22445; surviving sources [11973]; failing bare gates passed before it: 1; gates scanned 40

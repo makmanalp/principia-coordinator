@@ -1,0 +1,1 @@
+bits 64 sampled 20000 {'n': 365, 'direct': 8, 'hit': 22, 'pre': 22, 'complete': 0, 'complete_nodirect': 0, 'S': 367}

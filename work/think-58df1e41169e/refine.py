@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,"/private/tmp/claude-501/s/990722999094/scratchpad/pillock")
+import sys; sys.path.insert(0,"<scratch>/pillock")
 import sys,time
 from g import *
 n0=int(sys.argv[1]); n1=int(sys.argv[2]); cap=int(sys.argv[3])

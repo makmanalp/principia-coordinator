@@ -15,6 +15,7 @@ held, no Lowered/Paused steer. Otherwise it exits after --max minutes with a sum
 ("looked N times at M parts; X changes"). Usage:
   python3 -I tools/partwatch.py [--every 2] [--max 60]
   python3 -I tools/partwatch.py --burst      # "closer look": every 30 s for 10 min
+Adaptive: after any part change it polls every 30 s for 8 min (while fewer than 5 workers run), then back to --every.
 Each poll downloads ~4 MB from Principia, so keep bursts short and occasional.
 """
 import json, re, signal, sys, time, urllib.request, datetime, os
@@ -65,6 +66,7 @@ def main():
         state = {}
     first_seen_open = state.pop("_open_since", {})
     start, polls, changes, actionable = time.time(), 0, 0, []
+    last_event = 0.0  # adaptive burst: poll every 30 s for 8 min after any NEW/FREED/DONE/TAKEN
     while True:
         try:
             parts = fetch()
@@ -102,11 +104,17 @@ def main():
                     first_seen_open.pop(pid, None)
             state = cur
             if lines:
+                last_event = time.time()
                 changes += len(lines)
                 with open(CHLOG, "a") as f:
                     for l in lines:
                         f.write(f"{now()} {l}\n")
             json.dump(dict(state, _open_since=first_seen_open), open(STATE, "w"))
+            try:
+                skip = {l.split()[0] for l in open("log/skip_parts.txt") if l.strip() and not l.startswith("#")}
+            except Exception:
+                skip = set()
+            actionable = [a for a in actionable if a not in skip]
             if actionable:
                 print(f"PARTWATCH {now()}: actionable open part(s): {', '.join(actionable)}")
                 print("\n".join(lines))
@@ -116,7 +124,17 @@ def main():
             print(f"PARTWATCH {now()}: looked {polls}x at {len(state)} parts ({nopen} open); "
                   f"{changes} change(s) logged to log/parts_changes.log; nothing actionable")
             return
-        time.sleep(every * 60)
+        time.sleep(30 if (time.time() - last_event < 480 and free_slots()) else every * 60)
+
+
+def free_slots(limit=5):
+    """True when fewer than `limit` workers are registered as running in log/active.md."""
+    try:
+        txt = open("log/active.md").read().split("## Running", 1)[1].split("\n## ", 1)[0]
+    except Exception:
+        return True
+    rows = [l for l in txt.splitlines() if l.startswith("| ") and not l.startswith("| name") and not l.startswith("|---")]
+    return len(rows) < limit
 
 
 if __name__ == "__main__":

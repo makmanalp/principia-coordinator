@@ -1,0 +1,6 @@
+(a) center % 4096 = 3034 (C_2 needs 1370) -> disjoint (2-adic)
+    2-adic agreement depth of C_2 residue with -2/27: v2(27*1370+2) = 7
+(b) v3(32687*c2-5462) = 2 ; cylinder j needs D_j*B = A_j mod 3^(52j+64), which forces v3 = 4j+2 (j>=1: >=6) and, at j=0, 32*B = 5 mod 3^46
+    j=0 test: (32*c2-5) % 3^46 == 0 ? False
+(c) v3(32*c2-5) = 30 (late tower members need >= 39)
+    => C_2 is disjoint from every InputIndexedPaidReturn cylinder (j=0..13 checked directly; j>=1 excluded by v3=2).

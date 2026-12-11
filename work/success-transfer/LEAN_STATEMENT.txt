@@ -1,0 +1,24 @@
+Lean task (could not be delegated: collatz_delegate needs a held part). Source: findings n-99687b06a0.
+Title: Grade ladder on centre 12052: X_(H-8) <-> X_(H-5), and rows 303/314 three heights lower
+Reuse ThreeGradeLadder (affine_run, centre_one, centre_two, grade_transport), ThreeSourceNormalForms,
+ThreeOriginalPrices, ThreeUniformLadderRank (credit kolpakovalexander and the ladder authors).
+
+(1) ladder12052. For hp : forall n, P n <-> P (shortcutStep n), H n : Nat, 30 <= H:
+  (P (12052 + 2^H*3^2*n) <-> P (9*(12052 + 2^H*3^2*n) - 1)) <-> (P (1 + 2^(H-8)*n) <-> P (1 + 2^(H-5)*n)).
+  Data: shortcutStep^[20] 12052 = 1, oddc 20 12052 = 4; 9*12052-1 = 108467;
+        shortcutStep^[30] 108467 = 2, oddc 30 108467 = 8+1; shortcutStep^[31] 108467 = 1, oddc 31 108467 = 9.
+  centre_two at H = 30, centre_one for H >= 31 (as ladder7444).
+(2) Row facts: (12052 + 2^H*9*n) % 288 = 244, % 9 = 1 (H >= 5); = 244+288*k with 56+72*k = 3008 + 72*2^(H-5)*n,
+    so not 2^19 | 56+72*k (row 224, height 6).
+(3) Consumers: 272+432*i = 2^a*n, 25 <= a: Q(91+144*i) from gates at 12052 + 2^(a+7)*9*n and D a n
+      (X_(a-1)~X_(a+2), X_a~X_(a+1)... i.e. D (a+1) n gives X_(a+1)~X_(a+2); source X_(a-1)<->X_(a+1)).
+    46+162*h = 2^a*n, 23 <= a: Q(82+288*h) from gates at 12052 + 2^(a+8)*9*n and D (a+3) n
+      (X_a~X_(a+3), X_(a+3)~X_(a+4)).
+(4) Prices: 128*(12052 + 2^(a+7)*9*n) < 2^19*(91+144*i); 128*(12052 + 2^(a+8)*9*n) < 2^19*(82+288*h).
+(5) Target: analogue of ThreeUniformLadderRank.residue_agreement_iff_remaining with rank W' = W except cap 2^19,
+    303 expensive from 2^25 | 3*b-1, 314 expensive from 2^23 | 46+162*(b/288). Remaining clauses: not 2^25 | 272+432*i,
+    and 2^23 in place of 2^26 on 314. If re-proving imported coverage at the larger cap is heavy, land (1)-(4) alone.
+Why: reduces 303 heights 25-26 and 314 heights 23-25 to row-224 height-6 callbacks under a changed rank; with
+ThreeOpenHeightFamilies.collatz_of_openFamily the remaining callbacks imply noDivergentOrbit / noNontrivialCycle
+and stay open. Proves no open link.
+NOTE on (3) for 303: the chain is X_(a-1) ~ X_(a+2) [12052, H = a+7] and X_(a+1) ~ X_(a+2) [7444 ladder, grade a+1].

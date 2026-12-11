@@ -46,6 +46,12 @@ def our_refs():
     refs = set()
     for m in OURS_RE.finditer(txt):
         refs.add(m.group(1) or m.group(0))
+    try:
+        import json as _j
+        w = _j.load(open(pathlib.Path(__file__).resolve().parent.parent / 'log' / 'watch.json'))
+        refs |= {k for k, e in w.items() if e.get('status') == 'open'}
+    except Exception:
+        pass
     return {r for r in refs if len(r) >= 10}
 
 

@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,"/private/tmp/claude-501/s/990722999094/scratchpad/pillock")
+import sys; sys.path.insert(0,"<scratch>/pillock")
 from fractions import Fraction as Fr
 from collections import deque
 from g import *

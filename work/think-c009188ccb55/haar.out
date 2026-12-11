@@ -1,0 +1,15 @@
+2 hit 0 /2^2 = 0.000000 states 4 max d 4 (1-mu)*sqrt(n)=1.414
+4 hit 0 /2^4 = 0.000000 states 16 max d 5 (1-mu)*sqrt(n)=2.000
+6 hit 0 /2^6 = 0.000000 states 57 max d 7 (1-mu)*sqrt(n)=2.449
+8 hit 4 /2^8 = 0.015625 states 160 max d 8 (1-mu)*sqrt(n)=2.784
+10 hit 28 /2^10 = 0.027344 states 419 max d 10 (1-mu)*sqrt(n)=3.076
+12 hit 149 /2^12 = 0.036377 states 1012 max d 12 (1-mu)*sqrt(n)=3.338
+14 hit 724 /2^14 = 0.044189 states 2393 max d 14 (1-mu)*sqrt(n)=3.576
+16 hit 3353 /2^16 = 0.051163 states 5631 max d 16 (1-mu)*sqrt(n)=3.795
+18 hit 15106 /2^18 = 0.057625 states 13251 max d 18 (1-mu)*sqrt(n)=3.998
+20 hit 66839 /2^20 = 0.063743 states 31599 max d 20 (1-mu)*sqrt(n)=4.187
+22 hit 292097 /2^22 = 0.069641 states 75311 max d 22 (1-mu)*sqrt(n)=4.364
+24 hit 1264445 /2^24 = 0.075367 states 180621 max d 24 (1-mu)*sqrt(n)=4.530
+26 hit 5431022 /2^26 = 0.080929 states 432967 max d 26 (1-mu)*sqrt(n)=4.686
+28 hit 23175243 /2^28 = 0.086335 states 1042073 max d 28 (1-mu)*sqrt(n)=4.835
+30 hit 98342851 /2^30 = 0.091589 states 2515973 max d 30 (1-mu)*sqrt(n)=4.976
