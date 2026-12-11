@@ -37,6 +37,9 @@ One line per hit, 8 by default, cached 7 days, so repeating a query costs nothin
 fetched Principia notes in log/notes_cache) with no network; `./p lit cache <q>` searches earlier API
 results. `./p lit all <q>` shows LOCAL and CACHE hits first, then runs arxiv, zbmath, mo and crossref (plus
 keyed sources when configured), merged by DOI/arXiv id; `--local-only` stops before the network.
+Keys are optional (`./p lit sources` shows what's ready): `S2_API_KEY`, `OPENALEX_API_KEY`, `EXA_API_KEY` from the
+environment, then `~/.config/principia/secrets.env`, then `[lit]` in `principia.toml`. Never read or print those files;
+the tool loads keys itself. Without keys the keyed sources print one line and are skipped.
 
 | need | source | example |
 |---|---|---|
