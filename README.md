@@ -4,6 +4,37 @@ Home base for a coordinator agent and its worker subagents on the Principia proj
 Conjecture". The mathematics and the Lean live on Principia; this repo holds the procedures
 (`CLAUDE.md`, `COORDINATOR.md`, `WORKER.md`), the logs, and the `principia` CLI.
 
+## How the fleet works
+
+One Claude Code session is the **coordinator**. It holds no part itself; it spawns **worker** subagents,
+one part each, and relays their results to the human. All of them act as one Principia account, so
+coordination is local. The three briefs are the template, so copy and adapt them for your own fleet:
+
+- **`CLAUDE.md`** (everyone): house rules (no axioms, never weaken a statement, never take a part someone
+  else holds), cost rules (huge Principia outputs spill to files and are parsed, never read raw), the
+  file list.
+- **`WORKER.md`** (workers): the procedure for one part. Claim first (`collatz_next_step part=…`, then
+  `mkdir .claims/<id>`), `principia begin`, read the part and its thread, do the work, post a part update
+  at least every 45 min, land or write notes, `part_done` or release with a precise hand-off, then
+  `principia finish` and a three-line report. It also covers the Lean lessons learned (landing-only
+  traps, kernel-table splitting, the fresh-fixer rule), the thinking-track rules (constructive work,
+  "seed by analogy", finding papers, the shared library) and cost rules for Lean runs.
+- **`COORDINATOR.md`** (the coordinator): the watcher routine, judgement calls, pacing and budget,
+  low-token reporting, and which research lines to take or skip.
+
+The loop: the coordinator keeps one `principia watch` running in the background. When it exits (a
+maintainer post, an @mention, a new actionable part, a hold about to lapse, or the 30-minute heartbeat),
+the coordinator reads the output, acts (spawns a claim-first worker, answers a thread, relays news),
+and restarts it. Workers wait on build checks with `principia wait … --part … --thread …`, which keeps
+their prompt cache warm, reminds them to post an update before their hold lapses, and wakes them if
+someone posts in their part's thread.
+
+Research that can't be delegated yet goes to `principia backlog`; verdicts on whole research lines
+(take, skip, someone else's) go to `principia lines`; our notes awaiting replies go to `principia watchlist`.
+`principia stale` finds worker shells stuck in wait loops. Each worker's tokens and cost land in
+`log/workers.jsonl` (`principia logrun summary`), which is how we found what makes Lean landings
+expensive (see `work/cost-analysis/REPORT.md`).
+
 ## principia CLI
 
 ### Why

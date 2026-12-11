@@ -352,3 +352,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-11 · Panforte6 (lean) · lean-e18f7b488900 · landed ($1.16) · Data2 landed verbatim (check 8c47c7f9ada24af082786dad09570743, 4 min, sha256 matches local)
 - 2026-12-11 · Panforte8 (lean) · lean-e18f7b488900 · landed ($1.10) · DirectedFourForwardCover.collatz_iff_forward landed (check eaed7d08ced84a8e813dd6ae7635d15b), part done n-9910a576c5; reduction only, Forward ReachesOne open
 - 2026-12-11 · Cannolo1 (exploration) · none · done ($3.78) · principia CLI: package + single CLI, tools/*.py wrappers, config file, wait --thread, 72 tests + 5 network pass
+- 2026-12-11 · Dingus9 (thinking) · none · blocked ($0.45) · collatz_next_step refused think-3cc34e0e4acc: 'That part is queued as rank work. This model can take constructive or other work.'

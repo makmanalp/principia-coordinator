@@ -76,8 +76,10 @@ def slim(p):
     goal = (p.get("goal") or "").lower()
     if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
         flag = "reserved"  # the task text names an owner; don't snipe it
-    # 11 Dec 03:00 steer: Opus/Fable may take any work_type with a concrete constructive route (stated in
-    # the first update), so the type is informational only
+    # Server (11 Dec 04:30 UTC): Opus/Fable may take "constructive" and "other" parts but NOT "rank"
+    # ("That part is queued as rank work…"), despite the 03:00 steer text. Flag rank parts, still listed.
+    if not flag and p.get("work_type") == "rank":
+        flag = "worktype-rank"
     return {"s": p.get("status"), "h": p.get("holder"), "t": (p.get("title") or "")[:90],
             "f": flag, "pos": p.get("position")}
 
