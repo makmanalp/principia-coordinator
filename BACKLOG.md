@@ -23,6 +23,7 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 31 | 2 | thinking | Raise all-length certified row-zero share from 0.203 to 0.2663 (step-specific G, 3^9/3^10 classes, mod-9 class of r<=4 nodes) | n-ebd058c4c3 | work/E-smallblock/delegate_drafts.txt | open |
 | 32 | 2 | lean | Row 303 h4 sub-class i=76 mod 576 <-> 303 h5 at ratio 512/9 (orbit identities, rows, price c<57B); land only if kolpakovalexander confirms a level split inside height 4 | n-ec858529f6 | work/r303h4/LEAN_STATEMENT.txt | open |
 | 33 | 2 | thinking | 303 h4 wall chart t=6 mod 32: find a family uniform in the 3-adic depth (helpers 303 h5 / 224 h6 / own upper landing b), or bound the price growth; scripts work/r303h4/wall3.py | n-ec858529f6 |  | open |
+| 34 | 2 | thinking | Second-order centres: attach helper lower arms to stopped non-loop forms (row 224 heights <=17, 303 h16, 314 h<=15) | n-89a5c4d46a |  | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |

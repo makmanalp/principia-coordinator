@@ -1,0 +1,7 @@
+row 224 height 18: OK, 3 helpers, B=11534356+18874368k, k<3000, max level*c/B = 373249 < 2097152; helper classes [('224', 3), ('224', 4)]
+row 303 height 20: OK, 4 helpers, B=14330539+18874368k, k<3000, max level*c/B = 139968 < 2097152; helper classes [('224', 3), ('224', 7), ('303', 7), ('314', 1)]
+row 303 height 19: OK, 2 helpers, B=174763+9437184k, k<3000, max level*c/B = 373253 < 2097152; helper classes [('224', 6), ('303', 5)]
+row 303 height 18: OK, 5 helpers, B=2534059+4718592k, k<3000, max level*c/B = 746496 < 2097152; helper classes [('224', 3), ('224', 4), ('224', 7), ('303', 5)]
+row 314 height 19: OK, 6 helpers, B=122100850+150994944k, k<3000, max level*c/B = 52488 < 2097152; helper classes [('224', 3), ('224', 7), ('303', 7), ('314', 1)]
+row 314 height 18: OK, 4 helpers, B=8854642+75497472k, k<3000, max level*c/B = 139968 < 2097152; helper classes [('224', 3), ('224', 6), ('303', 5), ('303', 7)]
+row 314 height 17: OK, 5 helpers, B=27729010+37748736k, k<3000, max level*c/B = 279936 < 2097152; helper classes [('224', 4), ('303', 5), ('303', 7), ('314', 1)]

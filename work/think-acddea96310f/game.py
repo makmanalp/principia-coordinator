@@ -61,11 +61,11 @@ def run(row,h,TREE,Lmax,omax,slack,Emax=3,capM=None):
                 a=c0+2**A*3**E*nu; b=2**A*3**E*Mod
                 if not bottom(a): continue
                 ratio=b/Bb
+                if cls1(a)[0]==row and cls1(a)[1]>=h: continue
                 if capM is not None:
                     # strict price under the current W for every k (levels are k-uniform when A>=7; checked in replay)
                     lv=max(level(a+b*k) for k in range(24))
                     if not (lv*b<=capM*Bb and lv*a<capM*Ba): continue
-                    if cls1(a)[0]==row and cls1(a)[1]>=h: continue
                 helpers.append((ratio,c0,L,o,E,A,term(a,b),term(9*a-1,9*b),a,b))
     helpers.sort()
     par={}
