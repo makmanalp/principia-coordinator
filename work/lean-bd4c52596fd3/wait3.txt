@@ -1,0 +1,8 @@
+FAILED ba96d19ed7d2476cbd1f72aeb1cd1a04 landed=False path=None after 4 min
+3 error(s).
+error
+error
+error
+_̲e̲q̲_̲l̲e̲f̲t̲\nCollatz/Scratch/Jba96d19ed7d2476cbd1f72aeb1cd1a04.lean:387:2: error: unsolved goals\ncase pos\nc s : ℕ\nhs : Odd s\nn r : ℕ\na✝ : r < 2 ^ n\ne : Even (shortcutStep^[n] (c + s * r + 2 ^ n * s * 1)) ↔ (Even (shortcutStep^[n] (c + s * r)) ↔ Even 1)\ne2 : c + s * (r + 2 ^ n) = c + s * r + 2 ^ n * s * 1\nh1 : ¬Even 1\nhY : Even (shortcutStep^[n] (c + s * r))\nhX : ¬Even
+ r + 2 ^ n * s))\nCollatz/Scratch/Jba96d19ed7d2476cbd1f72aeb1cd1a04.lean:390:2: error: unsolved goals\ncase neg\nc s : ℕ\nhs : Odd s\nn r : ℕ\na✝ : r < 2 ^ n\ne : Even (shortcutStep^[n] (c + s * r + 2 ^ n * s * 1)) ↔ (Even (shortcutStep^[n] (c + s * r)) ↔ Even 1)\ne2 : c + s * (r + 2 ^ n) = c + s * r + 2 ^ n * s * 1\nh1 : ¬Even 1\nhY : ¬Even (shortcutStep^[n] (c + s * r))\nhX : Even
+dSimpArgs false`\nCollatz/Scratch/Jba96d19ed7d2476cbd1f72aeb1cd1a04.lean:398:9: error: unsolved goals\ncase zero\nx : ℕ\n⊢ (if Even x then 0 else 1) = if Even x then 0 else 1\n

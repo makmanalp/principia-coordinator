@@ -32,6 +32,8 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 42 | 2 | thinking | Back-traced sources (words in D,R) on LadderRes H in the coordinate y=(3^H W-1)/4: does P(y)->P(W) gain class-wide certificates uniform in H? | n-844de3bbf2 |  | open |
 | 43 | 2 | thinking | Shadow normal form at other base points v* (shadow.py): which small v* give a merge or a rule already paid; consecutive-pair merge families intersected with 243|c | n-844de3bbf2 |  | open |
 | 44 | 2 | review | Cadogan 2000 (Caribbean J. Math. Comput. Sci. 10, paper 2): does the proof of '3n+1 ~ 9n+4 for odd n implies Collatz' work one-way? It is the link M -> 2M+1 at M=5 mod 8, companion of G | n-844de3bbf2 |  | open |
+| 45 | 2 | lean | Extend LinkHelperClasses.Cert with Lambda-calls at n=5 mod 8 (certified Cadogan 3||c classes), instantiate on game3 output | n-993e288385 |  | open |
+| 46 | 2 | thinking | Certify Cadogan Lambda-classes deeper (p>=14, K=3) and feed back into the G game; branch v=1 mod 32 | n-993e288385 |  | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |

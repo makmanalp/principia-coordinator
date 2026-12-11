@@ -29,4 +29,4 @@ One row per paper. Check here before searching the web. Each folder has paper.pd
 | lagarias-bib-2000-2009 | Lagarias (2006/2012) | The 3x+1 problem: an annotated bibliography, II (2000-2009) | arXiv:math/0608208 | bibliography; survey | Prior-art lookup; Cadogan entries for the tower link | yes | skeleton |
 
 Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficient` is the 2012 paper (Monks 2006 is its ref [9]); `petojevic` is Petojević-Tamura 2026.
-| cadogan2000 | C. C. Cadogan, The 3x+1 problem: towards a solution, Caribbean J. Math. Comput. Sci. 10 (2000), paper 2 | yes | stub |
+| cadogan2000 | Cadogan (2000) | The 3x+1 problem: towards a solution | Caribbean J. Math. Comput. Sci. 10 (2000) paper 2 | coalescence; columns 2^a y-1; conditional | Conj 3.3 = crest link c = 9 mod 12 (TowerJumpMod3); one-way suffices; G = its 9|c subfamily; certified 3||c links add helper coverage (game3) | yes | read (Zabaione6) |

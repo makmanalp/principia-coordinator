@@ -1,0 +1,30 @@
+L p=0 closed 0 open 2 share(of u) 0.00000 t=0s
+L p=1 closed 0 open 4 share(of u) 0.00000 t=0s
+L p=2 closed 0 open 8 share(of u) 0.00000 t=0s
+L p=3 closed 0 open 16 share(of u) 0.00000 t=0s
+L p=4 closed 0 open 32 share(of u) 0.00000 t=0s
+L p=5 closed 1 open 63 share(of u) 0.01042 t=0s
+L p=6 closed 3 open 123 share(of u) 0.02604 t=0s
+L p=7 closed 9 open 237 share(of u) 0.04948 t=0s
+L p=8 closed 19 open 455 share(of u) 0.07422 t=1s
+L p=9 closed 45 open 865 share(of u) 0.10352 t=3s
+L p=10 closed 113 open 1617 share(of u) 0.14030 t=8s
+L p=11 closed 233 open 3001 share(of u) 0.17822 t=24s
+L p=12 closed 512 open 5490 share(of u) 0.21989 t=66s
+L p=13 closed 1012 open 9968 share(of u) 0.26107 t=180s
+G p=1 new 0 direct 0 helper 0 usingL 0 open 2 share 0.00000 helper-share 0.00000 t=180s
+G p=2 new 1 direct 1 helper 0 usingL 0 open 3 share 0.25000 helper-share 0.00000 t=180s
+G p=3 new 1 direct 1 helper 0 usingL 0 open 5 share 0.37500 helper-share 0.00000 t=180s
+G p=4 new 1 direct 1 helper 0 usingL 0 open 9 share 0.43750 helper-share 0.00000 t=180s
+G p=5 new 1 direct 1 helper 0 usingL 0 open 17 share 0.46875 helper-share 0.00000 t=180s
+G p=6 new 1 direct 1 helper 0 usingL 0 open 33 share 0.48438 helper-share 0.00000 t=180s
+G p=7 new 1 direct 1 helper 0 usingL 0 open 65 share 0.49219 helper-share 0.00000 t=180s
+G p=8 new 2 direct 2 helper 0 usingL 0 open 128 share 0.50000 helper-share 0.00000 t=180s
+G p=9 new 5 direct 4 helper 1 usingL 0 open 251 share 0.50977 helper-share 0.00195 t=180s
+G p=10 new 12 direct 7 helper 5 usingL 0 open 490 share 0.52148 helper-share 0.00684 t=181s
+G p=11 new 27 direct 13 helper 14 usingL 0 open 953 share 0.53467 helper-share 0.01367 t=182s
+G p=12 new 71 direct 21 helper 50 usingL 2 open 1835 share 0.55200 helper-share 0.02588 t=185s
+G p=13 new 171 direct 35 helper 136 usingL 13 open 3499 share 0.57288 helper-share 0.04248 t=193s
+G p=14 new 371 direct 63 helper 308 usingL 52 open 6627 share 0.59552 helper-share 0.06128 t=213s
+G p=15 new 779 direct 106 helper 673 usingL 124 open 12475 share 0.61929 helper-share 0.08182 t=266s
+G p=16 new 1558 direct 185 helper 1373 usingL 332 open 23392 share 0.64307 helper-share 0.10277 t=404s
