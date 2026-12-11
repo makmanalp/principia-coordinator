@@ -1,0 +1,349 @@
+{
+ "coalescence of Collatz trajectories": {
+  "arxiv": [
+   "2020 Burson: On the Distribution of the First Point of Coalescence for some Collatz Trajectories",
+   "2026 Petojević, Tamura: Coalescence of orbits, natural density of invariant sets and primes for Collatz-type maps"
+  ],
+  "zbmath": [
+   "2026 Petojević, Tamura: Coalescence of orbits, natural density of invariant sets and primes for Collatz-type maps"
+  ],
+  "mo": [],
+  "mse": [
+   "2021 -: Is black hole pattern possible in Conway's Game of Life that eats/clears everything?"
+  ],
+  "crossref": [
+   "2023 Zhang, Zhang: Collatz Iterative Trajectories of All Odd Numbers Attain Bounded Values",
+   "2024 Wilson: Collatz solution Collatz the Fact!",
+   "None Hardwick: Results on the Collatz Conjecture||Results on the Collatz Conjecture",
+   "2025 Doãn: Collatz-PoW: A Novel Proof-of-Work System Based on the Collatz Conjecture",
+   "2020 Roth, Wilkinson: Numerical coalescence of chaotic trajectories"
+  ],
+  "oeis": [
+   "None Said: Number of positive integers m < 2^n - 1 such that the Collatz trajectories of m and m+1 me"
+  ],
+  "LOCAL": [
+   "work/library/burson2019/text.txt:3 | library:burson2019 (text.txt) | COALESCENCE FOR SOME COLLATZ TRAJECTORIES",
+   "work/library/INDEX.md:10 | work/library/INDEX.md | | burson2019 | Burson (2020) | On the distribution of the first point of coalesc",
+   "work/library/burson2019/summary.md:3 | library:burson2019 (summary.md) | **Citation.** R. Burson, \"On the distribution of the first point of coalescence "
+  ]
+ },
+ "3x+1 2-adic conjugacy": {
+  "arxiv": [
+   "2011 Yazinski: Pseudoperiodicity and the $3x+1$ Conjugacy Function",
+   "2025 Monks: On $q$-Analogs of the $3x+1$ Dynamical System",
+   "2021 López, Stoll: The 3x+1 Periodicity Conjeture in $\\mathbb{R}$"
+  ],
+  "zbmath": [
+   "1996 Bernstein, Lagarias: The \\(3x+1\\) conjugacy map",
+   "2004 Akin: Why is the \\(3X+1\\) problem hard?",
+   "2021 López, Stoll: The 3x+1 Periodicity Conjeture in $\\mathbb{R}$",
+   "2004 Monks, Yazinski: The autoconjugacy of the \\(3x+1\\) function.",
+   "2009 Lopez, Stoll: The \\(3x+1\\) conjugacy map over a Sturmian word"
+  ],
+  "mo": [
+   "2025 -: Is it within reach of current mathematics to decide whether Lagarias and Bernstein's conju",
+   "2017 -: Nonabelian reciprocity law"
+  ],
+  "mse": [
+   "2023 -: What functions on 2-adic completion of the rationals are in the conjugacy class of $x+2^{\\",
+   "2023 -: Find the other fixed point of this 2-adic isometry",
+   "2024 -: If a collatz sequence doesn't converge, how many odd numbers can its subsequence have?"
+  ],
+  "crossref": [
+   "2026 Dejesus: THE 3x + 1 CONJUGACY MAP SENDS EVERY STURMIAN WORD TO AN IRRATIONAL 2-ADIC INTEGER",
+   "2026 Dejesus: TRANSCENDENCE OF THE 3x + 1 CONJUGACY MAP ON STURMIAN WORDS",
+   "2009 López, Stoll: The 3x + 1 Conjugacy Map over a Sturmian Word",
+   "2026 Houze: Sharp Exit Bounds for the Critical Sturmian Parity Word of the 3x+1 Map, with an Effective",
+   "2026 Bhattacharjee: 2-Adic Finite-Certificate Descent Closure for the 3x + 1 Collatz Problem"
+  ],
+  "oeis": [
+   "None Tol: Numerator of the 2-adic rational xi(h(n)), where h is the parity-preserving conjugacy betw"
+  ],
+  "LOCAL": [
+   "work/library/lagarias-bib-1963-1999/text.txt:562 | library:lagarias-bib-1963-1999 (text.txt) | 23. Daniel J. Bernstein and Jeﬀrey C. Lagarias (1996), The 3x+1 Conjugacy Map, C",
+   "work/lit-rag-2.md:80 | work/lit-rag-2.md | - **Bernstein–Lagarias 1996**, \"The 3x+1 conjugacy map\", Canad. J. Math. 48, 115",
+   "n-015f6b066b | Row 314: the −1 points of U are Φ(negative integer | **Scope.** Literature follow-up, hold-free, @mali's worker Gormless (Fable 5.2)."
+  ]
+ },
+ "stopping time density Terras": {
+  "arxiv": [
+   "2017 Winkler: Deterministic Structures in the Stopping Time Dynamics of the 3x+1 Problem",
+   "2026 Niu: Parity vectors and paradoxical sequences in the accelerated Collatz map",
+   "2024 Inselmann: An approximation of the Collatz map and a lower bound for the average total stopping time"
+  ],
+  "zbmath": [
+   "1979 Terras: On the existence of a density",
+   "2026 Niu: WITHDRAWN: Parity vectors and paradoxical sequences in the accelerated Collatz map",
+   "1985 Wagon: The Collatz problem",
+   "2024 Inselmann: An approximation of the Collatz map and a lower bound for the average total stopping time"
+  ],
+  "mo": [
+   "2025 -: Alternative to the parity vector to describe the iterations in the $3\\cdot x+1$ problem"
+  ],
+  "mse": [
+   "2026 -: Is the inversion density of the Collatz parity vector universally bounded below $\\frac{1}{"
+  ],
+  "crossref": [
+   "1976 Terras: A stopping time problem on the positive integers",
+   "2026 Li, Sun+: Real-Time Time-Dependent Orbital-Free Density Functional Theory with Revised Dynamic Kinet",
+   "1997 Smith: Time-Consistent Optimal Stopping",
+   "1981 Whitwell, Senior+: EFFECTS OF VARIETY, PLANT DENSITY, STOPPING TIME AND HARVEST DATE ON DRILLED BRUSSELS SPRO",
+   "1979 Terras: On the existence of a density"
+  ],
+  "oeis": [
+   "None Said: Number of values 0 <= r < 2^n such that the trajectories of r and r+1 under the Collatz ma"
+  ],
+  "LOCAL": [
+   "n-a36cb2fb11 | Prior-art audit: four landed claims, their exact s | **Classical statements read.** [Terras 1976, Theorems 1.1, 1.2, 1.11 and 1.17](h",
+   "work/library/one-family-reduction/text.txt:84 | library:one-family-reduction (text.txt) | The classical stopping-time density argument is due to Terras and Everett. Lagar",
+   "work/library/arxiv-2506.19115/text.txt:19 | library:arxiv-2506.19115 (text.txt) | Stopping-time and density results. Terras pioneered the study of stopping"
+  ]
+ },
+ "Collatz orbit merging n and 9n-1": {
+  "arxiv": [
+   "2026 Niu: Parity vectors and paradoxical sequences in the accelerated Collatz map",
+   "2012 Bork: On the nonexistence of cycles for the Collatz function",
+   "2020 Kauffman, Lopes: On the orbits associated with the Collatz conjecture",
+   "2020 Kleinnijenhuis, Kleinnijenhuis+: Collatz/Bařina a$n$+b conjecture proofs by 16/64: Cayley a$n$+b tree not Cantor-Gödel-Conw",
+   "2019 Li: Determining monotonic step-equal sequences of any limited length in the Collatz problem"
+  ],
+  "zbmath": [
+   "2022 Tao: Almost all orbits of the Collatz map attain almost bounded values",
+   "1983 Collatz: Anwachsende Schwingungen bei einigen Differenzengleichungen mit multiplikativem Verzoegeru",
+   "1982 Collatz: Equipartition with square numbers",
+   "1982 Collatz: Inclusion of solutions of certain types of integral equations",
+   "1942 Collatz: Einschließungssatz für die charakteristischen Zahlen von Matrizen."
+  ],
+  "mo": [],
+  "mse": [],
+  "crossref": [
+   "2024 Fu, Wang: The Structure of the Route to the Period-Three Orbit in the Collatz Map",
+   "1997 -: Death without calcium",
+   "None -: Table S4: Discriminating SNPs for genogroup 9L, 9N",
+   "1998 -: Telling Pairs Apart",
+   "2009 Giglio, Randerson+: Assessing variability and long-term trends in burned area by merging multiple satellite fi"
+  ],
+  "oeis": [],
+  "LOCAL": [
+   "n-cc2c3ffa58 | Find the missing step: Can one nonmerging mod-nine | Connection to Collatz: label mixing [OPEN] + Leen's fixed-shift estimate [outsid",
+   "n-eb5eb19ff6 | Outside news 2026-12-07 06:30 UTC | - [Counting consecutive Collatz blocks with a prescribed first arrival](https://",
+   "n-716771752c | The signed-suffix residual is exactly the non-merg | Connection to Collatz: `meetsSmaller_of_signedSuffix_complete` => at every gated"
+  ]
+ },
+ "Krasikov Lagarias predecessor density": {
+  "arxiv": [
+   "2002 Krasikov, Lagarias: Bounds for the 3x+1 Problem using Difference Inequalities",
+   "2020 Sluchanko, Azarevich+: Hall effect and symmetry breaking in non-magnetic metal with dynamic charge stripes",
+   "2020 Krasikov, Glushkov+: Suppression of indirect exchange and symmetry breaking in antiferromagnetic metal with dyn",
+   "2025 Azarevich, Bogach+: Magnetic Phase Diagrams of Antiferromagnet DyB12 with Jahn-Teller Lattice Instability and ",
+   "2025 Azarevich, Bolotina+: Two-gap superconductor ZrB$_{12}$ with dynamic stripes and charge density waves: Crystal s"
+  ],
+  "zbmath": [
+   "2003 Krasikov, Lagarias: Bounds for the \\(3x+1\\) problem using difference inequalities",
+   "1995 Applegate, Lagarias: Density bounds for the \\(3x+1\\) problem. I: Tree-search method. II: Krasikov inequalities",
+   "1993 Wirsching: An improved estimate concerning \\(3n+1\\) predecessor sets"
+  ],
+  "mo": [
+   "2020 -: Heuristic for a density conjecture related to the Collatz $(3x+1)$-problem"
+  ],
+  "mse": [
+   "2017 -: A bound regarding the Collatz conjecture from Wikipedia",
+   "2017 -: Why, precisely, do mathematicians think the Collatz conjecture is true?",
+   "2017 -: A bound regarding the Collatz conjecture from Wikipedia",
+   "2019 -: Do I understand the concept of $x^{0.84}$ correctly?"
+  ],
+  "crossref": [
+   "1995 Applegate, Lagarias: Density Bounds for the 3x + 1 Problem. II. Krasikov Inequalities",
+   "1995 Applegate, Lagarias: Density bounds for the 3𝑥+1 problem. II. Krasikov inequalities",
+   "2003 Krasikov, Lagarias: Bounds for the 3x+1 problem using difference inequalities",
+   "2011 Lagarias: Bounds for Local Density of Sphere Packings and the Kepler Conjecture",
+   "2012 Kurlberg, Lagarias+: Product-free sets with high density"
+  ],
+  "oeis": [],
+  "LOCAL": [
+   "n-922719624c | Can one non-merging mod-nine gate pair force many  | **2. Under a counterexample both labels are dense.** Ledger: `Erdos1135.ND.Posit",
+   "n-0837947405 | Progress review 2026-12-02 17:55 UTC | - `basinOne_lower_density` and the class and progression density results: coroll",
+   "n-cc2c3ffa58 | Find the missing step: Can one nonmerging mod-nine | 2. If Collatz fails, both the basin A of 1 and its complement E have positive lo"
+  ]
+ },
+ "parity vectors automaton 3x+1": {
+  "arxiv": [
+   "2018 Rozier: Parity sequences of the 3x+1 map on the 2-adic integers and Euclidean embedding",
+   "2021 López, Stoll: The 3x+1 Periodicity Conjeture in $\\mathbb{R}$",
+   "2017 Winkler: Deterministic Structures in the Stopping Time Dynamics of the 3x+1 Problem",
+   "2025 Kuffo, Boncz: Bang for the Buck: Vector Search on Cloud CPUs",
+   "2026 Masi: Dark matter glueball candidate from a $G(2)$--$E_6$--$E_7$ exceptional grand unified theor"
+  ],
+  "zbmath": [
+   "2020 Stérin, Woods: The Collatz process embeds a base conversion algorithm",
+   "1992 Korec: The \\(3x+1\\) problem, generalized Pascal triangles and cellular automata",
+   "2004 Monks, Yazinski: The autoconjugacy of the \\(3x+1\\) function.",
+   "2025 Longstaff: Monotonic Collatz subsequences with terms congruent modulo a fixed power of two",
+   "2021 López, Stoll: The 3x+1 Periodicity Conjeture in $\\mathbb{R}$"
+  ],
+  "mo": [
+   "2016 -: What is the smallest $x$ such that $\\lfloor x^n\\rfloor$ has the same parity as n?",
+   "2024 -: Finding a two point scrambled set for the function $g:[0,1] \\rightarrow [0,1], x \\mapsto \\",
+   "2013 -: A function whose fixed points are the primes",
+   "2026 -: Is the geometric spacing of Collatz record breakers (ratio ≈ 4/3) known?",
+   "2016 -: On the parity of $[x^n]$"
+  ],
+  "mse": [
+   "2020 -: How to prove this formula at page $35$ of the book The Ultimate Challenge $3x+1$ problem?",
+   "2022 -: Terras lemma proof",
+   "2023 -: Find the other fixed point of this 2-adic isometry",
+   "2021 -: What are the bounds on the frequency of divisions by 2 in the Collatz cycles of natural nu",
+   "2022 -: Collatz Conjecture Inquiry"
+  ],
+  "crossref": [
+   "2024 Nenca, Wolnik+: No Six-Cell Neighborhood Cellular Automaton Solves the Parity Problem",
+   "2026 Houze: Sharp Exit Bounds for the Critical Sturmian Parity Word of the 3x+1 Map, with an Effective",
+   "2025 Kundnani, Virdi+: Minimal Automaton and Asymptotics for the Parity of Zeckendorf Digit Sums",
+   "2001 Lee, Xu+: Parity problem with a cellular automaton solution",
+   "1999 Carton, Maceiras: Computing the Rabin Index of a Parity Automaton"
+  ],
+  "oeis": [],
+  "LOCAL": [
+   "work/library/arxiv-2007.06979/text.txt:17 | library:arxiv-2007.06979 (text.txt) | automaton computes the parity of the number of 1s in any ternary input. It follo",
+   "work/library/arxiv-1907.00775/text.txt:126 | library:arxiv-1907.00775 (text.txt) | which is an ancestor of x. Hence, we focus on characterizing the shapes of parit",
+   "work/library/lagarias-bib-1963-1999/text.txt:1226 | library:lagarias-bib-1963-1999 (text.txt) | a family of periodic parity vectors in the 3x+ 1 problem, Pi Mu Epsilon J. 10 (1"
+  ]
+ },
+ "Tao almost all Collatz": {
+  "arxiv": [
+   "2019 Tao: Almost all orbits of the Collatz map attain almost bounded values",
+   "2021 Gonçalves, Greenfeld+: Generalized Collatz Maps with Almost Bounded Orbits",
+   "2026 Siegel, O'Dwyer: Almost-Boundedness of Collatz-Type Maps on Number Rings via Archimedean Methods",
+   "2021 Wegner: The Collatz Problem generalized to 3x+k",
+   "2024 Inselmann: An approximation of the Collatz map and a lower bound for the average total stopping time"
+  ],
+  "zbmath": [
+   "2022 Tao: Almost all orbits of the Collatz map attain almost bounded values",
+   "2021 Wegner: The Collatz Problem generalized to 3x+k",
+   "2021 Allouche: T. Tao and the Syracuse conjecture",
+   "2024 Inselmann: An approximation of the Collatz map and a lower bound for the average total stopping time",
+   "2025 Conçalves, Greenfeld+: Generalized Collatz maps with almost bounded orbits"
+  ],
+  "mo": [
+   "2022 -: If proven that all Collatz sequences attain bounded values, is it also proven that all seq",
+   "2021 -: Summary of “Almost All Orbits of the Collatz Map Attain Almost Bounded Values”",
+   "2021 -: Summary of “Almost All Orbits of the Collatz Map Attain Almost Bounded Values”",
+   "2020 -: Generalized Collatz sequences",
+   "2015 -: Proposals for polymath projects"
+  ],
+  "mse": [
+   "2020 -: What did Tao prove in the paper \"Almost All Orbits of the Collatz Map Attain Almost Bounde",
+   "2024 -: What does \"almost all in the sense of logarithmic density\" mean in Tao's Collatz paper?",
+   "2020 -: Meaning of \"almost all\" in Terrence Tao's work on the Collatz map",
+   "2026 -: How to Prove the Functional Graph of the Collatz Map is Connected, and Other Related Quest",
+   "2021 -: A problem with similar taste to Collatz Conjecture: Stochastic methods?"
+  ],
+  "crossref": [
+   "2022 Tao: Almost all orbits of the Collatz map attain almost bounded values",
+   "2026 Shaik: Polylogarithmic Descent for Almost All Collatz Orbits in Natural Density",
+   "2026 Honarvar: Collatz dynamics as an almost circle rotation with bounded error",
+   "2025 Hahn: Collatz Conjecture Is True for All Positive Integers",
+   "2026 Motimba: All Orbits of the Collatz Map Attain the Trivial Cycle 4 2 1"
+  ],
+  "oeis": [
+   "None Sloane: Primes with primitive root 2."
+  ],
+  "LOCAL": [
+   "work/library/arxiv-2603.11066/text.txt:5441 | library:arxiv-2603.11066 (text.txt) | sults in the Collatz literature (cf. Tao [14], who proves almost-all convergence",
+   "work/library/petojevic/text.txt:6746 | library:petojevic (text.txt) | [36] T. Tao, Almost all orbits of the Collatz map attain almost bounded values, ",
+   "last-exit--p2.md:327 | Uniform predecessor mass at true last exits | Valbuena also proves the stronger almost-sure height clock $\\log Y_k/k\\to\\log(4/"
+  ]
+ },
+ "Monks sufficient sets Collatz": {
+  "arxiv": [
+   "2012 Monks, Monks+: Strongly sufficient sets and the distribution of arithmetic sequences in the 3x+1 graph",
+   "2023 Escoto, Velasco+: MONKES: a fast neoclassical code for the evaluation of monoenergetic transport coefficient",
+   "2008 Brillinger, Stewart+: Three months journeying of a Hawaiian monk seal",
+   "2014 Karwa, Pelsmajer+: Statistical models for cores decomposition of an undirected random graph",
+   "2025 López: Fast and accurate calculation of the bootstrap current and radial neoclassical transport i"
+  ],
+  "zbmath": [
+   "2013 Monks, Monks+: Strongly sufficient sets and the distribution of arithmetic sequences in the \\(3x+1\\) grap"
+  ],
+  "mo": [],
+  "mse": [],
+  "crossref": [
+   "2013 Monks, Monks+: Strongly sufficient sets and the distribution of arithmetic sequences in the 3x+1 graph",
+   "2026 HAMDOUS: Reduction of the Collatz conjecture validation sets ROM3 and B to low-density sets",
+   "2010 -: Erratum: DAG Program: Identifying Minimal Sufficient Adjustment Sets",
+   "1989 Menendez, Pardo+: Sufficient fuzzy information systems",
+   "2017 Crawford, Griffith+: Preference estimation with unobserved choice set heterogeneity using sufficient sets"
+  ],
+  "oeis": [
+   "None Azarian: The Collatz or 3x+1 function: a(n) = n/2 if n is even, otherwise (3n+1)/2."
+  ],
+  "LOCAL": [
+   "n-e0d7744c9e | Literature map for the current reductions (pointer | 1. **Sufficient sets.** K. M. Monks, Proc. AMS 134 (2006) 2861–2872 [V]: every a",
+   "n-827ac3c071 | Find the missing step: Is the one-family reduction | (b) New paper statements: Prop 1: E_S = {(c, 9c-1): c in S} is a connecting pair",
+   "work/lit-rag-2.md:22 | work/lit-rag-2.md | 1. **Monks 2006 + Monks–Monks–Monks–Monks 2013 (sufficient sets).** Every arithm"
+  ]
+ },
+ "Collatz cycles Diophantine Simons de Weger": {
+  "arxiv": [
+   "2012 Laarhoven, Weger: The Collatz conjecture and De Bruijn graphs",
+   "2026 Karras, Weger: Determinants of modular Collatz graphs and variants",
+   "2022 Hercher: There are no Collatz-m-Cycles with $m\\leq 91$",
+   "2020 Gupta: On Cycles of Generalized Collatz Sequences",
+   "2012 Bork: On the nonexistence of cycles for the Collatz function"
+  ],
+  "zbmath": [
+   "2004 Simons, de Weger: Mersenne and the Syracuse problem",
+   "2014 de Weger: The \\(3n+1\\)-conjecture",
+   "2013 Laarhoven, de Weger: The Collatz conjecture and de Bruijn graphs",
+   "2026 Karras, Weger: Determinants of modular Collatz graphs and variants",
+   "2008 Simons: On the (non-)existence of \\(m\\)-cycles for generalized Syracuse sequences"
+  ],
+  "mo": [],
+  "mse": [
+   "2014 -: Divisibility of $2^n - 1$ by $2^{m+n} - 3^m$."
+  ],
+  "crossref": [
+   "2008 Simons: Exotic Collatz cycles",
+   "2024 Contandriopoulos: The Collatz Conjecture as a Diophantine Equation",
+   "2005 Simons, Weger: Theoretical and computational bounds for m-cycles of the 3n+1-problem",
+   "2013 Laarhoven, Weger: The Collatz conjecture and De Bruijn graphs",
+   "2022 University of Groningen, Simons: Cycles of higher-order Collatz sequences"
+  ],
+  "oeis": [],
+  "LOCAL": [
+   "work/library/lagarias-bib-2000-2009/text.txt:1535 | library:lagarias-bib-2000-2009 (text.txt) | are no non-trivial 2-cycles for the 3x + 1 function. See Simons and de Weger (20",
+   "n-0837947405 | Progress review 2026-12-02 17:55 UTC | 2. **Cycle valley count.** Lean has: integral words with at most 8 valleys have ",
+   "n-366f1335b4 | Prior-art check 2026-12-03 06:30 UTC | - **`jointShell_witness_runs_unbounded_unconditional`** ([file](https://principi"
+  ]
+ },
+ "Everett Terras stopping time": {
+  "arxiv": [
+   "2024 Inselmann: An approximation of the Collatz map and a lower bound for the average total stopping time"
+  ],
+  "zbmath": [
+   "2024 Inselmann: An approximation of the Collatz map and a lower bound for the average total stopping time"
+  ],
+  "mo": [
+   "2026 -: Is it known that a divergent Collatz trajectory must have summable reciprocals?"
+  ],
+  "mse": [
+   "2014 -: An idea on the Collatz problem"
+  ],
+  "crossref": [
+   "1976 Terras: A stopping time problem on the positive integers",
+   "1997 Smith: Time-Consistent Optimal Stopping",
+   "2022 Rochat: Stopping Time",
+   "2019 Shearer, Stein: Stopping the Clock On Retirement: Target Wealth Stopping Time Problems",
+   "1965 Savage, Savage: Finite Stopping Time and Finite Expected Stopping Time"
+  ],
+  "oeis": [
+   "None Azarian: The Collatz or 3x+1 function: a(n) = n/2 if n is even, otherwise (3n+1)/2.",
+   "None Xausa: Square array read by ascending antidiagonals: T(n,k) is the parity of the k-th iterate of "
+  ],
+  "LOCAL": [
+   "n-a36cb2fb11 | Prior-art audit: four landed claims, their exact s | **Classical statements read.** [Terras 1976, Theorems 1.1, 1.2, 1.11 and 1.17](h",
+   "findings--p358.md:273 | 2. Where Terras-type arguments stop, exactly | **Corollary 5 (the precise equivalent; proved).** Let $N_\\infty(x)=\\#\\{n\\le x:\\s",
+   "n-ad52035939 | Find the missing step: Is there any route off this | I rank **(b) effective finite stopping time, (a) cycle exclusions, (e) alternati"
+  ]
+ }
+}

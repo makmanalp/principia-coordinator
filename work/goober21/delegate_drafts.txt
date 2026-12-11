@@ -1,0 +1,16 @@
+# Goober21 delegate drafts (src n-b092a90656)
+
+## 1 [lean, constructive] Row314DiscountedMerged: Merged cylinders on the R2 envelope + the (16B+2)/9 arm identity
+File Collatz/Community/Ledger/Row314DiscountedMerged.lean, importing Row314SelfTwinMerged (and Row314BatchPointed for the last lemma).
+- def terminals : List SelfTwinEntry := the 97 entries of work/goober21/entries_terminal_top.txt (own-height-one, D 15..25, kind 0)
+- def callers : List SelfTwinEntry := first 100 entries of work/goober21/entries_caller.txt (companion-five, kind 0)
+- checked: terminals.all SelfTwinEntry.valid = true, callers.all ... = true  (decide +kernel, as in Row314SelfTwinMergedD15)
+- theorem terminal_paid_every_rank {e} (mem : e ∈ terminals) (s : ℕ) : Merged (parent (e.h0+2^e.D*s)) ∧ ∀ W, Paid W (e.h0+2^e.D*s)   (selfTwin_exact_merged); same for callers
+- theorem helper_arms (t : ℕ) : shortcutStep^[8] (146+512*(7+8*t)) = shortcutStep^[4] (parent (7+8*t)) ∧ shortcutStep^[4] (9*(146+512*(7+8*t))-1) = 9*parent (7+8*t)+1
+- theorem helper_merged_iff (t : ℕ) : Merged (146+512*(7+8*t)) ↔ ∃ k, shortcutStep^[k] (parent (7+8*t)) = shortcutStep^[k] (9*parent (7+8*t)+1)
+- theorem merged_not_residual {h} : Merged (parent h) → ¬ Row314BatchPointed.Residual h   (Residual contains ¬Paid stock h; Merged is Paid's first clause)
+Why: footprint of the Batch-rank R2 callback (ThreeBatchSeedRank.Remaining, which is equivalent to noNontrivialCycle ∧ noDivergentOrbit by open_steps_iff): these classes leave Remaining on every rank; about 3% + 1.7% of the R2 envelope. It supports the measure accounting of that callback and proves no new link.
+
+## 2 [thinking, constructive] Self-twin towers on the heavy R2 classes
+For the heavy 2-adic classes of n-b092a90656 §3 (terminal classes of (16B+2)/9 and 8B+2: pair (x, 9x-8), x = 2099+2304t resp. 9443+10368t; caller classes of the top Foot classes of n-a6c370663c §5), find low-depth entries into the TwinPlus2 / TwinMinus1 states (SelfTwinEntry kinds 1..4). Each is an infinite tower of Merged classes by selfTwin_merged_infinite. Give the entries, the share of E2 each tower spans, and the summed tower measure.
+Why: R2 (Discounted callers) is one of the two callbacks left in ThreeBatchSeedRank.Remaining, equivalent to noNontrivialCycle ∧ noDivergentOrbit; Merged is the only Paid clause open to a Discounted caller, and finite lists stop near clock 30.

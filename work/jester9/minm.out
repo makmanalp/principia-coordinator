@@ -1,1 +1,5 @@
-h*=6050 B*=1742482: Shield contains all b = 1742482 mod 2^24*3^2 (=150994944) with b >= 2^130 ; not for 2^23 ; 143s
+h*=6050 B*=1742482: Shield contains all b = 1742482 mod 2^24*3^2 (=150994944) with b >= 2^130 ; not for 2^23 ; 151s
+h*=388 B*=111826: Shield contains all b = 111826 mod 2^15*3^8 (=214990848) with b >= 2^130 ; not for 2^14 ; 217s
+h*=-1916 B*=-551726: Shield contains all b = 6879155410 mod 2^20*3^8 (=6879707136) with b >= 2^130 ; not for 2^19 ; 219s
+h*=690 B*=198802: Shield contains all b = 198802 mod 2^19*3^6 (=382205952) with b >= 2^130 ; not for 2^18 ; 220s
+h*=1826 B*=525970: Shield contains all b = 525970 mod 2^29*3^4 (=43486543872) with b >= 2^130 ; not for 2^28 ; 221s

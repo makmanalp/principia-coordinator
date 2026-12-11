@@ -46,7 +46,7 @@ Post `collatz_part_update` (Goal / Did / Result / Next) when you start, then at 
 
 ## 4. Background, waiting, context
 
-- Environment: macOS, shared with other workers. No `timeout`, `numpy`, `pypdf` or `pdftotext`; don't Read PDFs. Foreground `sleep` is blocked by the harness.
+- Environment: macOS, shared with other workers. No `timeout`, `numpy`, `pypdf` or `pdftotext`; don't Read PDFs. Foreground `sleep` is blocked by the harness. Your own `python3 -I` jobs show as "Python -I" in ps, so `pgrep -f "python3 -I"` misses them; track PIDs yourself (`echo $!`).
 - Anything that may run over ~3 minutes (searches, enumerations, replays) runs with Bash `run_in_background: true`, writes progress to a file in your work dir, and has a time cap. Meanwhile read, draft the note or Lean statement; kill it if the coordinator redirects you. At most ~2 heavy jobs at once.
 - Checks: submit with `wait_seconds: 0` (never more: the client times out and the check ID is lost), then wait in the background with `./p wait --check <id> --wake 270 --part <part> --thread "<part thread>"` (thread = the `thread:` line of `./p parts show <part>`). Rerun it on each `WAITING` line; it ends with DONE / FAILED + verdict, TIMEOUT after 45 min, `UPDATE DUE` near the 1-hour lapse, or early with a post in your part's thread. Keep 270 s: the prompt cache expires at 5 min. Scratch checks take 2–10 min, landings 10–40 min. Never stop or report just because a check is queued. "Already waiting": don't resubmit, wait.
 - Never `pkill -f` / `killall` (kill only your own jobs, by PID or task id); never `until ! pgrep -f …` loops (they match themselves and never end). Before your final report, stop any background shell you started.

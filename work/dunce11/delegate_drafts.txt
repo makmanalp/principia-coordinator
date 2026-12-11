@@ -1,0 +1,12 @@
+[1] lean (rank/constructive): Row 314 detour lemma and shortened chains for CompFiveGraph nodes 87 and 97
+Statement A: theorem eight_two {x : ℕ} (hx : x % 4 = 2) : shortcutStep^[5] (8*x+2) = 9 * shortcutStep^[2] x - 1.
+Statement B: for each of the Foot subclasses listed in the note (start with B ≡ 29378098 mod 2^18·3^5 on node 87 and B ≡ 8144434 mod 2^18·3^5 on node 97), the AffineHelperChain.Chain literal given there satisfies Chain.Valid (decide +kernel). Generator: work/dunce11/chain.py (build + lean).
+Why: removes the dense terminal (16B+2)/9 from about 16% of the Discounted (R2) envelope at ThreeBatchSeedRank.W without adding a helper; it supports the H1 remainder of residue_agreement_iff_remaining, which is the route to noDivergentOrbit / noNontrivialCycle. It reduces the remaining set; it proves no link.
+
+[2] thinking (constructive): graph-wide detour deletion in Row314CompFiveGraph
+For every selector cell with weight in E2 (317 cells, n-a6c370663c), restrict the node's path to each Foot subclass, compute the running endpoints at full clocks and delete every hop between two equal endpoints (work/dunce11/loops.py does this for one node). Report the E2 share removed per relation; first targets: the other ten cells of c=(16B+2)/9 and the 273 cells of c=8B+2.
+Why: each deleted hop removes Discounted terminals (R2 callers) for free, shrinking the H1 remainder of ThreeBatchSeedRank on the route to noDivergentOrbit / noNontrivialCycle; supports only.
+
+[3] thinking (constructive): variable-clock family for y ~ 9y-1 at y = 62+216h
+Find and prove the family of classes of h (h ≡ 7 mod 8, h ≡ 1 mod 9) on which T^i(y) = T^j(9y-1), y = T^2(B) = 62+216h. Computed counts on node 87's cell: 1, 3, 7, 15, 31, 63, 128, 261, 531 of 2^k classes for k = 2..10. Method: the 3x+2 lemma as in n-ed98ea5edc §2.
+Why: with T^5(8B+2) = 9T^2(B)-1 this turns the deletion of hops 1-2 into a theorem on about half of every cell; it shrinks the R2 part of the H1 remainder at ThreeBatchSeedRank (route to noDivergentOrbit / noNontrivialCycle); supports only.

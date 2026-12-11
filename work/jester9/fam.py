@@ -14,7 +14,9 @@ def pre(c3,j,i):
         else:
             # D*3^i = 2^j d mod 3^E ; D=9x : 9*3^i x = 2^j d mod 3^E
             rhs=(d*pow(2,j,m))%m
-            if E<=2+i: out.append((1,0)); continue
+            if E<=2+i:
+                if d==0: out.append((1,0))
+                continue
             if rhs%(9*3**i): continue
             out.append((3**(E-2-i),(rhs//(9*3**i))%3**(E-2-i)))
     return reduce_(out)

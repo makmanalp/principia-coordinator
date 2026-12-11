@@ -16,7 +16,8 @@ Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a 
    math/0608208 (2000–2009). Search them for a keyword before going wider.
 4. Web: WebSearch in "standard" mode first; "extended" only for niche or very recent items (e.g. 2025–26
    preprints). Send several queries in one turn.
-5. APIs that work without login (send a generic User-Agent, never the user's details):
+5. `./p lit` (see "Search sources" below) wraps the APIs; the raw endpoints, if you need them
+   (send a generic User-Agent, never the user's details):
    - arXiv: `http://export.arxiv.org/api/query?search_query=all:collatz+AND+all:<term>&max_results=20`;
      PDFs at `https://arxiv.org/pdf/<id>`.
    - Semantic Scholar:
@@ -28,6 +29,35 @@ Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a 
 Google Scholar, ResearchGate and Academia block scripts; don't scrape them. For a paywalled or unreachable
 paper, put the exact citation in your report's NOTE line: the user can download it, and the coordinator
 will pass on the path.
+
+## Search sources (`./p lit`)
+
+One line per hit, 8 by default, cached 7 days, so repeating a query costs nothing. Local first:
+`./p lit local <q>` greps our own corpus (library summaries and paper texts, work/ memos and fetched Lean,
+fetched Principia notes in log/notes_cache) with no network; `./p lit cache <q>` searches earlier API
+results. `./p lit all <q>` shows LOCAL and CACHE hits first, then runs arxiv, zbmath, mo and crossref (plus
+keyed sources when configured), merged by DOI/arXiv id; `--local-only` stops before the network.
+
+| need | source | example |
+|---|---|---|
+| classic literature (1970s–2000s, journals, surveys) | `zbmath` with an MSC filter (11B83 = Collatz/3x+1; also 11B37, 37A45, 37P20) | `./p lit zbmath "stopping time" --msc 11B83` |
+| recent preprints, abstracts | `arxiv` (`ti:`, `au:`, `abs:`, `cat:` prefixes work) | `./p lit arxiv 'au:Krasikov AND ti:3x'` |
+| "papers like this one", who cites it | `s2 --recs <arXiv:id\|DOI:..>`, `s2 --cites <id>`, `openalex --cites <W-id>` (keys) | `./p lit s2 --recs arXiv:1909.03562` |
+| a phrase inside papers' full text | `s2 --snippets` (key) | `./p lit s2 --snippets "Krasikov-Lagarias"` |
+| folklore, "is this known?", heuristics | `mo` (MathOverflow), then `mse` | `./p lit mo "collatz 2-adic conjugacy"` |
+| an integer sequence you computed | `oeis` (terms, or words); Cloudflare sometimes blocks it: use WebFetch then | `./p lit oeis "0,1,7,2,5,8,16,3,19"` |
+| DOI / exact bibliographic data | `crossref` (noisy for topics: many 2025–26 "proofs") | `./p lit crossref "Monks sufficient sets"` |
+| a Mathlib lemma by its shape | `loogle` (names and type patterns, not prose) | `./p lit loogle "Nat.Prime, Nat.factorial"` |
+| a Mathlib lemma described in words | `leansearch` (paced: one call per 10 s) | `./p lit leansearch "2-adic valuation of a product"` |
+| broad semantic search | `exa` (key) | `./p lit exa "coalescence of Collatz trajectories"` |
+
+For an author whose title words you don't know, use field syntax: `./p lit zbmath "au:Everett" --msc 11B83`
+finds Everett 1977, which no keyword query does. arxiv/zbmath/SE first require every word; on no hits they
+retry once relaxed around the first capitalised or numeric word, so put the topic word first ("Collatz
+cycles Simons de Weger", not "Simons ... Collatz"). Crossref matches any word: add "Collatz" or "3x+1".
+Names of people and classic theorems work best in `zbmath`/`arxiv`; long natural-language queries work
+best in `mo`, `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no key configured" line
+(`--anon` tries s2/openalex on the shared anonymous pool).
 
 ## Downloads and extraction
 

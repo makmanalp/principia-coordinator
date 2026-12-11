@@ -24,6 +24,8 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   backlog <cmd>         undelegated follow-ups: add | list | next | take | done    (= tools/backlog.py)
   watchlist <cmd>       our notes awaiting replies: add | list | done | match | ids (= tools/watchnotes.py)
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
+  lit <source>|all <q>  literature search, local first (lit local|cache <q>): arxiv zbmath mo mse oeis crossref loogle leansearch (+ s2 openalex exa
+                        with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`
   stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)
   pj <cmd> <file> …     extractors for spilled MCP outputs: queue | part | find | note | archive | times | chat
   begin / finish        worker bookkeeping                                         (= tools/begin.py, finish.py)
@@ -45,7 +47,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
-    "gistbacklog": ("gistbacklog", []),
+    "gistbacklog": ("gistbacklog", []), "lit": ("lit", []),
     "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}

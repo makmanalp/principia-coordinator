@@ -5,7 +5,7 @@ import pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CMDS = ["init", "watch", "chatwatch", "wait", "note", "notes", "feed", "tracker", "lines", "backlog",
         "watchlist", "stale", "pj", "begin", "finish", "logrun", "pubsync", "parts", "parts watch",
-        "parts show", "parts precheck", "lib add"]
+        "parts show", "parts precheck", "lib add", "lit"]
 
 
 def test_every_subcommand_help_prints_and_never_runs():

@@ -1,0 +1,13 @@
+F=335171890+2^21*3^5 z share 0.168 tree 3040862 cheap-class points seen {'Foot1': 24, 'M5': 2} links 0 cheap 0 [] [3s]
+F=280428850+2^22*3^5 z share 0.084 tree 2886326 cheap-class points seen {'M5': 5, 'Foot1': 40, 'F5:cal': 1} links 0 cheap 0 [] [5s]
+F=364534066+2^22*3^5 z share 0.084 tree 2263402 cheap-class points seen {'M5': 2, 'Foot1': 31} links 0 cheap 0 [] [7s]
+F=757688626+2^23*3^5 z share 0.042 tree 2758211 cheap-class points seen {'Foot1': 26, 'M5': 7} links 2 cheap 0 [(10776016018, 30, 3, True, '1', 3.8), (459776685106, 37, 2, False, '5', 9.2)] [9s]
+F=598187314+2^23*3^5 z share 0.042 tree 2346215 cheap-class points seen {'M5': 3, 'Foot1': 24} links 0 cheap 0 [] [12s]
+F=3677980978+2^24*3^5 z share 0.021 tree 2780692 cheap-class points seen {'M5': 5, 'Foot1': 23} links 1 cheap 0 [(52309062802, 31, 3, True, '1', 3.8)] [14s]
+F=2651548978+2^24*3^5 z share 0.021 tree 2804058 cheap-class points seen {'Foot1': 30, 'M5': 5} links 0 cheap 0 [] [18s]
+F=2502747442+2^24*3^5 z share 0.021 tree 2766363 cheap-class points seen {'Foot1': 37, 'M5': 5} links 0 cheap 0 [] [20s]
+F=558125362+2^24*3^5 z share 0.021 tree 2735151 cheap-class points seen {'Foot1': 23, 'M5': 5} links 0 cheap 0 [] [23s]
+F=2844891442+2^24*3^5 z share 0.021 tree 1781384 cheap-class points seen {'M5': 3, 'Foot1': 16} links 0 cheap 0 [] [25s]
+F=3312695602+2^24*3^5 z share 0.021 tree 2052652 cheap-class points seen {'M5': 5, 'Foot1': 18} links 2 cheap 0 [(26501564818, 27, 5, True, '1', 3.0), (47113893010, 31, 3, True, '1', 3.8)] [26s]
+F=2546790706+2^24*3^5 z share 0.021 tree 1868338 cheap-class points seen {'M5': 2, 'Foot1': 12} links 0 cheap 0 [] [28s]
+SUMMARY node 2007 covered 0.775 {'already merged (only hop 1)': 0.21, 'no one-helper link': 0.482, 'own-one link only': 0.084}

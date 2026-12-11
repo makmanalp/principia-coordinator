@@ -1,0 +1,47 @@
+cells 351
+pieces 26399 2-adic classes 1605 alphas [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41] total weight 2.9178e-05
+r2 nodes 981059 merged cylinders 2613 merged share 0.00705 alive 0.99295
+clock<=21 cylinders 1 cum share 0.00000
+clock<=22 cylinders 2 cum share 0.00000
+clock<=23 cylinders 6 cum share 0.00002
+clock<=24 cylinders 12 cum share 0.00002
+clock<=25 cylinders 21 cum share 0.00064
+clock<=26 cylinders 37 cum share 0.00091
+clock<=27 cylinders 68 cum share 0.00100
+clock<=28 cylinders 119 cum share 0.00115
+clock<=29 cylinders 214 cum share 0.00178
+clock<=30 cylinders 393 cum share 0.00262
+clock<=31 cylinders 739 cum share 0.00423
+clock<=32 cylinders 1378 cum share 0.00555
+clock<=33 cylinders 2613 cum share 0.00705
+top cylinders (t = rho mod 2^delta, clock j, share):
+  t=267 mod 2^14  j=25  share 0.00039 cum 0.00039
+  t=103886 mod 2^18  j=29  share 0.00035 cum 0.00074
+  t=1711 mod 2^15  j=26  share 0.00027 cum 0.00101
+  t=11095 mod 2^14  j=25  share 0.00023 cum 0.00124
+  t=315159 mod 2^19  j=30  share 0.00023 cum 0.00147
+  t=220735 mod 2^19  j=30  share 0.00019 cum 0.00167
+  t=431566 mod 2^19  j=30  share 0.00018 cum 0.00185
+  t=197883 mod 2^18  j=29  share 0.00016 cum 0.00200
+  t=682675 mod 2^20  j=31  share 0.00014 cum 0.00215
+  t=513252 mod 2^22  j=33  share 0.00012 cum 0.00227
+  t=552727 mod 2^20  j=31  share 0.00012 cum 0.00239
+  t=708375 mod 2^20  j=31  share 0.00012 cum 0.00250
+  t=615673 mod 2^20  j=31  share 0.00011 cum 0.00261
+  t=633353 mod 2^20  j=31  share 0.00011 cum 0.00272
+  t=673959 mod 2^20  j=31  share 0.00010 cum 0.00282
+  t=875377 mod 2^20  j=31  share 0.00010 cum 0.00293
+  t=93215 mod 2^17  j=28  share 0.00010 cum 0.00303
+  t=795439 mod 2^20  j=31  share 0.00010 cum 0.00313
+  t=654798 mod 2^20  j=31  share 0.00009 cum 0.00321
+  t=226766 mod 2^20  j=31  share 0.00009 cum 0.00330
+  t=300494 mod 2^20  j=31  share 0.00009 cum 0.00339
+  t=501198 mod 2^20  j=31  share 0.00009 cum 0.00348
+  t=473550 mod 2^20  j=31  share 0.00009 cum 0.00357
+  t=132347 mod 2^19  j=30  share 0.00008 cum 0.00365
+  t=633 mod 2^21  j=32  share 0.00006 cum 0.00371
+top 50 cylinders: share 0.00492
+top 100 cylinders: share 0.00626
+top 200 cylinders: share 0.00700
+top 500 cylinders: share 0.00705
+top 1000 cylinders: share 0.00705

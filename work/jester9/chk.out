@@ -1,0 +1,5 @@
+centre 388 indexed cheapedge == original model cheapedge: True 87 3s
+centre -1916 indexed cheapedge == original model cheapedge: True 73 6s
+thr 76 assert t0>=B1 failed
+thr 90 assert t0>=B1 failed
+6050 class full for b>=2^110: True lowfail new 0 6s

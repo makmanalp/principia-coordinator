@@ -1,0 +1,17 @@
+USED lists 704 dropped ['replace729_92']
+RShield classes 7559
+CheapSix classes 7928
+books with cheap callers 867 gates 11155 t-classes 1824412 sum density (H1 share, before filters) 0.0004628200760228827
+exclusion classes (Cheap,Splice,Interior) 269 interior 71
+ENVELOPE after filters (share of H1 parents): 0.00037000555945215877 samples 400000
+number of source lists per point: {1: 0.9835, 2: 0.0164, 3: 0.0001}
+source families: [(['replace'], 0.8661), (['tickets'], 0.119), (['replace', 'tickets'], 0.0051), (['SIXIMG'], 0.0048), (['EDGE'], 0.0036), (['SIXIMG', 'replace'], 0.0013), (['EDGE', 'tickets'], 0.0), (['EDGE', 'replace'], 0.0)]
+distinct source lists 696
+ top 10 lists carry fair share 0.4891
+ top 25 lists carry fair share 0.6509
+ top 50 lists carry fair share 0.7641
+ top 100 lists carry fair share 0.8583
+ top 200 lists carry fair share 0.9378
+ top 400 lists carry fair share 0.9876
+top lists (fair share): [('replace729_335', 0.1409), ('replace729_547', 0.06), ('replace243_119', 0.0583), ('tickets81_24', 0.0464), ('replace2187_2059', 0.0388), ('replace243_129', 0.0383), ('replace729_65', 0.032), ('replace729_227', 0.0272), ('tickets243_229', 0.0237), ('replace729_515', 0.0236), ('replace243_236', 0.0235), ('replace729_713', 0.0234), ('replace243_126', 0.0125), ('tickets81_37', 0.0124), ('replace243_168', 0.0115), ('replace729_146', 0.0108), ('tickets243_161', 0.0105), ('replace729_112', 0.0091), ('replace2187_1876', 0.0086), ('replace243_71', 0.0074), ('replace729_70', 0.0074), ('replace2187_76', 0.0063), ('replace243_158', 0.0062), ('replace243_134', 0.0061), ('tickets729_681', 0.0061)]
+top exclusive: [('replace729_335', 0.1407), ('replace243_119', 0.0583), ('replace729_547', 0.0568), ('tickets81_24', 0.0449), ('replace2187_2059', 0.0387), ('replace243_129', 0.0352), ('replace729_65', 0.032), ('replace729_227', 0.0272), ('tickets243_229', 0.0237), ('replace729_515', 0.0236), ('replace243_236', 0.0235), ('replace729_713', 0.0234), ('replace243_126', 0.0125), ('tickets81_37', 0.0121), ('replace243_168', 0.0111)]

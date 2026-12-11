@@ -17,3 +17,12 @@ url = "https://principia-math.com"
 # Claude Code transcripts of this repo (begin/finish/logrun find worker transcripts here).
 # Default: ~/.claude/projects/<repo path with / replaced by ->
 # sessions_dir = "~/.claude/projects/-Users-you-projects-principia-collatz"
+
+[lit]
+# Optional, for `principia lit` (keys are sent only in request headers; never printed or cached).
+# Env vars win: S2_API_KEY, OPENALEX_API_KEY, EXA_API_KEY; then ~/.config/principia/secrets.env (export KEY=value lines; preferred: keeps keys out of the repo); then this file.
+# s2_key = ""
+# openalex_key = ""
+# exa_key = ""
+# exa_type = "auto"
+# crossref_mailto = ""   # Crossref polite pool (sent in the URL; leave empty to stay anonymous)

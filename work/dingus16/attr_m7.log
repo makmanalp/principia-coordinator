@@ -1,0 +1,17 @@
+USED lists 705 dropped []
+RShield classes 7559
+CheapSix classes 7987
+books with cheap callers 867 gates 11155 t-classes 1884925 sum density (H1 share, before filters) 0.0003565112761395593
+exclusion classes (Cheap,Splice,Interior) 269 interior 71
+ENVELOPE after filters (share of H1 parents): 0.0002823578219807213 samples 400000
+number of source lists per point: {1: 0.9872, 2: 0.0127, 3: 0.0001}
+source families: [(['replace'], 0.8255), (['tickets'], 0.1551), (['replace', 'tickets'], 0.0071), (['SIXIMG'], 0.0059), (['EDGE'], 0.0048), (['SIXIMG', 'replace'], 0.0015), (['EDGE', 'replace'], 0.0), (['EDGE', 'tickets'], 0.0)]
+distinct source lists 697
+ top 10 lists carry fair share 0.4536
+ top 25 lists carry fair share 0.5885
+ top 50 lists carry fair share 0.7133
+ top 100 lists carry fair share 0.8236
+ top 200 lists carry fair share 0.9222
+ top 400 lists carry fair share 0.9845
+top lists (fair share): [('replace729_335', 0.1843), ('tickets81_24', 0.0603), ('replace243_129', 0.0547), ('replace729_713', 0.0313), ('tickets243_229', 0.0304), ('replace243_236', 0.0301), ('tickets81_37', 0.0167), ('replace243_126', 0.0166), ('replace243_168', 0.015), ('replace729_146', 0.0143), ('tickets243_161', 0.0138), ('replace729_112', 0.012), ('replace2187_1876', 0.0109), ('replace729_70', 0.0095), ('replace243_71', 0.0095), ('replace729_445', 0.0083), ('replace243_127', 0.0082), ('replace243_158', 0.0082), ('replace2187_76', 0.0081), ('replace2187_1437', 0.008), ('replace243_148', 0.008), ('tickets729_681', 0.0079), ('replace243_134', 0.0078), ('tickets243_68', 0.0075), ('replace729_462', 0.0072)]
+top exclusive: [('replace729_335', 0.184), ('tickets81_24', 0.0583), ('replace243_129', 0.0547), ('replace729_713', 0.0313), ('tickets243_229', 0.0304), ('replace243_236', 0.0301), ('replace243_126', 0.0166), ('tickets81_37', 0.0162), ('replace243_168', 0.0144), ('replace729_146', 0.0143), ('tickets243_161', 0.0138), ('replace729_112', 0.012), ('replace2187_1876', 0.0107), ('replace729_70', 0.0095), ('replace243_71', 0.0095)]
