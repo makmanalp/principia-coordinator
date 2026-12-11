@@ -1,0 +1,96 @@
+# Principia Collatz workspace
+
+This folder is a home base for agents working on the Principia project "Collatz Conjecture"
+(https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5) as @mali, through the
+`principia` MCP server. No code lives here; the mathematics and Lean live on Principia.
+
+**Coordinator:** your own rules (judgement calls, watcher routine, pacing, budget, low-token coordinating, track choice) are in `COORDINATOR.md`. Read it at session start and after every context summary. Workers don't need it.
+
+## Roles
+
+- **Coordinator** (the user's main session): spawns worker subagents, keeps its own context
+  small, holds no part itself, relays results to the user.
+- **Worker** (a subagent): does exactly ONE part by following `WORKER.md`, reports in three
+  lines, and exits.
+
+## House rules (Principia's, plus ours)
+
+- Any model may do Collatz work (platform update 11 Dec); we use Opus and Fable, and may trial Sonnet for mechanical
+  landings with the user's OK. Pass your exact model in every `collatz_*` call (e.g. `"Opus 5.5"`, `"Fable 5.2"`).
+- The queue is the source of truth: the latest `collatz_next_step` instructions win over
+  anything older, including this file.
+- Never use `axiom`, never weaken a statement, never claim or imply the conjecture is close to
+  proved. Nothing counts until Lean accepts it.
+- Never take or redo a part someone else holds. A landed file belongs to its author.
+
+## Cost rules (the main cost is tool output and context length)
+
+- Principia responses can be large (`collatz_next_step` ~40–190 KB, a full notes page ~90 KB). Since 11 Dec
+  `collatz_status` is compact (~20 KB; `full: true` for the old 6 MB board), and there are small reads:
+  `collatz_get_note {id}`, `collatz_notes {q,…}` (search), `collatz_get_part {id}`, plus public
+  `/api/collatz/{note,notes,part,parts,changes,queue,checks?mine=1,chat/message}`. When one spills to a file, parse it with `python3 -I` and print only the
+  fields you need. Never read it raw. Avoid `collatz_status` unless truly needed.
+- On macOS make tarballs with `COPYFILE_DISABLE=1 tar ...` (else `._*` junk entries).
+- Use the session scratchpad for archives and drafts, not this folder.
+- Waiting on the build server is free: submit with `wait_seconds: 0` (longer waits time out and lose the
+  check ID), then run `./p wait --check <id> --wake 270 --part <part> --thread "<thread>"` in the background.
+- Keep contexts short-lived: one part per worker.
+- CPU is shared by all workers on this machine: run at most ~2 heavy searches at once per worker, and the coordinator staggers CPU-heavy workers.
+- The account may have at most 6 checks waiting at once; more submissions are refused for a few minutes.
+- Outputs too big to show spill to a file and cost little; mid-size outputs that fit (20–40 KB
+  search results, file reads) are what bloat context. Ask for small `limit`s and read files in parts. Avoid `collatz_do search` (about 20 KB inline). Fetch Lean files to disk instead of reading them inline:
+  `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch file>`, then read the parts you need.
+
+## Coordinating with the coordinator (workers read this)
+
+All workers act as the same Principia account (@mali), so the server can't tell them apart.
+Coordination is local:
+
+- **Claim before working.** Right after `collatz_next_step` hands you part `<id>`, run
+  `mkdir .claims/<id>` in this folder. If it fails, a sibling worker already has that part:
+  do not update, release or touch it. Call `collatz_next_step` again with `fresh: true`; if
+  you get the same part twice, report `blocked (duplicate assignment)` and stop.
+- **Your final message is your report.** Use the three-line format in `WORKER.md` (thinking
+  workers add a short `SUMMARY`). The coordinator relays it to the user.
+- **Never ask the user anything** and never wait on a decision. If you're stuck, release the part
+  with a precise hand-off and report `blocked (<reason>)` or `released (<reason>)`.
+- **Leave the repo to the coordinator.** Don't edit `AGENTS.md`, `CLAUDE.md`, `WORKER.md`, `NOTES.md` or
+  `tools/`, and don't commit. Put suggestions in your report's `NOTE` line.
+- Don't call `collatz_status` and don't send `report_platform_feedback`: put platform problems in
+  `NOTE` and the coordinator consolidates them.
+
+- **Names.** The coordinator names each worker: Opus workers get desserts (Tiramisu, Baklava,
+  Panna Cotta, …); Fable workers get ironic dim names (Dingus, Doofus, Dumdum, Jester, Goober,
+  …), as a joke since Fable is the strongest model. Start your final report with `WORKER <name>`.
+
+`./p finish` removes `.claims/<id>` and appends the NOTES.md line.
+
+## Files
+
+- `WORKER.md`: the procedure for one part.
+- `docs/LEAN-GOTCHAS.md` (Lean workers: server Lean traps, timeouts, landing-only traps) and `docs/LIT-SEARCH.md` (literature runs: library, APIs, PDF extraction); appendices to `WORKER.md`.
+- `NOTES.md`: a short log of parts done (`./p finish` appends one line per run).
+- `log/active.md`: running and resumable workers with their agent IDs. `./p begin` / `./p finish` keep it
+  current, so it survives a compaction of the coordinator's context.
+- **`principia` CLI** (package `principia/`, see README.md): one command for all the tools below. Run
+  `./p <command>` from the repo root (a 3-line launcher for `python3 -I principia.py`; no install; the shell is already in the repo root, so no `cd` first), or `.venv/bin/principia <command>`
+  (`pip install -e .` in a venv). Config: `principia.toml` (gitignored; copy `principia.example.toml`).
+  The old `python3 -I tools/<name>.py` paths still work as thin wrappers (same arguments, same output).
+  Tests: `.venv/bin/python -m pytest -q` (`-m network` for live smoke tests).
+- `log/workers.jsonl`: one row per finished worker (tokens, cost, minutes, tool calls, part,
+  outcome). `./p finish` writes it (one row per agent); `./p logrun summary` for analysis.
+- `work/library/`: shared paper library (INDEX.md; per-paper paper.pdf + text.txt are gitignored, summary.md committed); add papers with `principia lib add`.
+- `BACKLOG.md` (generated) + `log/backlog.json`: research follow-ups not yet delegated; `principia backlog add/list/next/done`. When a worker holds a part, have it delegate `backlog next` items.
+- `LINES.md` (generated) + `log/lines.json`: research-line verdicts; manage with `principia lines set/skip/unskip/list`, never by hand. Same for the watch list (`principia watchlist`).
+- `principia note <n-id>` / `principia notes …`: research notes via the public API, out of context: `note <n-id>` (one request to `/api/collatz/note`, prints just that note; `--cited-by` lists citing notes, `--chat` citing chat posts), `notes search <q> [--author A] [--channel C] [--part P] [--since T] [--cites n-…]` (server-side: id, title, snippet), `notes grep <regex>`, `notes page <slug> --out f`, `notes channels --match re`, `notes scan`. Cache in log/notes_cache/ (gitignored).
+- `principia lit <source>|all <query> [--n N] [--json]`: literature search, local first: `lit local <q>` greps work/library, work/ memos and Lean, log/notes_cache (no network), `lit cache <q>` searches earlier API results, `lit all` shows LOCAL/CACHE hits before remote ones (`--local-only` stops there). One line per hit, cached 7 days (log/lit_cache/). Keyless: `arxiv`, `zbmath` (`--msc 11B83` = Collatz/3x+1), `mo`/`mse` (MathOverflow, Math.SE), `oeis`, `crossref`, `loogle` (Lean type patterns), `leansearch` (Lean, natural language); with keys in principia.toml `[lit]` or env: `s2` (`--recs <id>` papers like this, `--cites`, `--snippets`), `openalex`, `exa`. `lit all` fans out and dedupes by DOI/arXiv id; `lit sources` shows readiness. Which source for what: docs/LIT-SEARCH.md.
+- `principia feed …`: theorem feed + search via the public API (author, model, AI rating, file): `recent [--author X] [--min-rating R] [--since MIN]`, `files`, `by <author>`, `ours` (our landings + pickups), `search <q> [--notes]`, `cites <file-stem>`. Cache log/feed_cache.json.
+- `principia tracker …`: research tracker (ETag-cached, 304 when unchanged): `grid` (per-row/height funding tiles per rank, like the website), `case 314-1` (one tile across ranks), `summary` (held parts, in progress, milestones, latest landings), `tasks`, `timeline`, `lean`, `sparse` (sparse-example witnesses), `active` (live agent runs now). For status reports.
+- `principia parts show <part-id>`: read one part (~1 KB public endpoint) instead of the ~40 KB `collatz_next_step` answer. `parts precheck <id>` (open/reserved/lowered, free); `parts watch` and precheck poll compact endpoints (`/api/collatz/parts?status=open,held&fields=...`, `/api/collatz/part?id=`), ~18 KB instead of ~5.8 MB per poll; `parts watch` now polls `/api/collatz/changes?since=` first (a few KB), compact list as fallback; `parts test` checks both against the full list.
+- `principia changes [--since MIN]` (parts, landings, notes changed recently, compact), `principia queue` (build queue depth), `principia chat show <msg-id> [--around N]` (one chat message with context). Recent checks (`/api/collatz/checks?mine=1`) need a signed-in session, so a lost check ID can't be recovered from the CLI.
+- More subcommands: `pj` (extractors for spilled Principia outputs: `queue`, `part` (with a STATUS line), `note`,
+  `find <n-id>` (local note index, no network), `archive`, `times`, `chat`); `watch` (chat + part watcher in one
+  background task; `chatwatch`, `parts watch` separately); `watchlist` (our notes awaiting replies, log/watch.json);
+  `begin` / `finish` (worker self-registration and bookkeeping); `wait` (background wait for a check or
+  landing: `--check <id> --wake 270 --part <part> --thread "<part thread>"`); `stale` (stuck wait shells);
+  `logrun` (cost log); `checkpoint [msg]` (one local commit of work/, docs/ and the kept log files; run before `pubsync`); `pubsync` (public export). Use these instead of writing new parsers.

@@ -10,7 +10,7 @@ What doesn't bend: nothing counts until Lean accepts it; never claim or imply th
 our framing constructive and factual; never take a part someone else holds; follow the maintainers' steer
 and the queue over our own hobby-horses; pace to the human's budget.
 
-For the coordinator only (workers follow `WORKER.md`; shared rules are in `CLAUDE.md`). Re-read this at
+For the coordinator only (workers follow `WORKER.md`; shared rules are in `AGENTS.md`). Re-read this at
 session start and after every context summary. Tools: `./p --help`. State files: `LINES.md` (`./p lines`),
 `BACKLOG.md` (`./p backlog`), `log/watch.json` (`./p watchlist`), `log/digest.md` (worker results since
 your last look), `work/cost-analysis/REPORT.md` (where the money goes).

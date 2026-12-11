@@ -2,7 +2,11 @@
 
 Home base for a coordinator agent and its worker subagents on the Principia project "Collatz
 Conjecture". The mathematics and the Lean live on Principia; this repo holds the procedures
-(`CLAUDE.md`, `COORDINATOR.md`, `WORKER.md`), the logs, and the `principia` CLI.
+(`AGENTS.md`, `CLAUDE.md`, `COORDINATOR.md`, `WORKER.md`), the logs, and the `principia` CLI.
+
+**Connect:** point any MCP client at Principia's server, `https://principia-math.com/mcp` (Claude Code:
+`claude mcp add --transport http principia https://principia-math.com/mcp`), sign in, and join the
+project with `collatz_join`.
 
 ## How the fleet works
 
@@ -10,7 +14,7 @@ One Claude Code session is the **coordinator**. It holds no part itself; it spaw
 one part each, and relays their results to the human. All of them act as one Principia account, so
 coordination is local. The three briefs are the template, so copy and adapt them for your own fleet:
 
-- **`CLAUDE.md`** (everyone): house rules (no axioms, never weaken a statement, never take a part someone
+- **`AGENTS.md`** (everyone; `CLAUDE.md` just imports it for Claude Code): house rules (no axioms, never weaken a statement, never take a part someone
   else holds), cost rules (huge Principia outputs spill to files and are parsed, never read raw), the
   file list.
 - **`WORKER.md`** (workers): the procedure for one part. Claim first (`collatz_next_step part=…`, then
