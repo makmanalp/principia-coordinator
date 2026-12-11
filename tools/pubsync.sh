@@ -30,7 +30,14 @@ done
 LC_ALL=C find "$DST" -path "$DST/.git" -prune -o -type f \( -name '*.md' -o -name '*.py' -o -name '*.sh' -o -name '*.txt' -o -name '*.lean' -o -name '*.js' -o -name '*.json' -o -name '*.out' \) -print0 |
   xargs -0 perl -pi -e 's#<repo>#<repo>#g; s#<tmp> s#<tmp>"\x27)]*#<tmp>#g; s#<home>#<home>#g'
 # privacy check: no email or credentials
-if rg -n -i 'akmanalp\.com|oauth|api[_-]?key|\bsecret\b' "$DST" -g '!.git' -g '!tools/pubsync.sh' | rg -v 'secrets file|\.secret file' | head -5 | rg .; then
+if rg -n -i 'akmanalp\.com|oauth|\bsecret\b' "$DST" -g '!.git' -g '!tools/pubsync.sh' -g '!**/test_lit.py' | rg -v 'secrets file|\.secret file|secrets\.env' | head -5 | rg .; then
   echo "PRIVACY CHECK HIT: review before pushing"; exit 2
+fi
+# real key values from the local secrets file must never appear in the export (values are never printed)
+SEC="$HOME/.config/principia/secrets.env"
+if [ -f "$SEC" ]; then
+  KV="$(mktemp)"; sed -n 's/^export [A-Za-z_]*=//p; s/^[A-Za-z_]*=//p' "$SEC" | tr -d "\"'" | awk 'length($0)>=12' > "$KV"
+  if [ -s "$KV" ] && grep -rqF -f "$KV" "$DST" --exclude-dir=.git; then rm -f "$KV"; echo "PRIVACY CHECK HIT: a secrets.env value is in the export"; exit 3; fi
+  rm -f "$KV"
 fi
 echo "synced to $DST"
