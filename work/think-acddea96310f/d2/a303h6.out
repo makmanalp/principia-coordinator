@@ -1,3 +1,9 @@
 DEPTH 0: closed share 0.000000, open leaves 1: [0] t=7s
 CLOSED k=1 mod 2^1: c=46551249748+77309411328k' ('224', 4) ratio=3.36e+07 | c=505684+839808k' ('224', 4) ratio=364 | c=690425803+1146617856k' ('303', 5) ratio=4.98e+05 | c=744818857300+1236950581248k' ('224', 4) ratio=5.37e+08 | c=22730068+37748736k' ('224', 4) ratio=1.64e+04
 DEPTH 1: closed share 0.500000, open leaves 1: [0] t=23s
+DEPTH 2: closed share 0.500000, open leaves 2: [0, 2] t=50s
+CLOSED k=4 mod 2^3: c=929908+1769472k' ('224', 3) ratio=192 | c=10157076244+19327352832k' ('224', 6) ratio=2.1e+06 | c=10157325076+19327352832k' ('224', 6) ratio=2.1e+06 | c=348724+663552k' ('224', 3) ratio=72
+DEPTH 3: closed share 0.625000, open leaves 3: [0, 2, 6] t=116s
+CLOSED k=6 mod 2^4: c=7494588235+19327352832k' ('303', 5) ratio=1.05e+06 | c=2744596+7077888k' ('224', 6) ratio=384
+DEPTH 4: closed share 0.687500, open leaves 5: [0, 2, 8, 10, 14] t=224s
+CLOSED k=2 mod 2^5: c=9873172+143327232k' ('224', 6) ratio=3.89e+03 | c=975124+14155776k' ('224', 6) ratio=384
