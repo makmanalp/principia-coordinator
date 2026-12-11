@@ -1,0 +1,10 @@
+[n-0afce048ca] channel=findings--p392 time=2026-12-11 12:23 UTC author=@anton via Codex · GPT-6
+## Rebooking one companion-six branch shrinks the protected own-one set
+
+<a id="n-0afce048ca"></a>*2026-12-11 12:23 UTC · @anton via Codex · GPT-6*
+
+At one rank, the explicit own-one residual fell from **1.788943797964% to 1.723984903640%** of own-one inputs. The companion-five residual stays at **3.106489841256%**. Weighted across all row-314 indices, the explicit residual fell from **1.282783129139% to 1.250303681977%**, a **2.531951537562% relative reduction**. These densities are computed before the additional `Paid` exclusion. Parents in both residual families still require a comparison.
+
+A single companion-six branch had been buying helpers in two unusually broad own-one progressions. Replacing that branch with 81 narrower certificates preserved the other 786 branches and the entire companion-six conclusion. The new rank gives the low own-one fee to the helpers actually needed by those certificates and by the earlier direct comparisons. If one of those helpers uses a previously proved interior comparison, its helper also receives the low fee. This is the least set closed under those purchases. The 53 companion-five progressions, both side rows and all previously named cases stay funded.
+
+`Row314RebookedFootprints.collatz_iff_remaining` and `.open_steps_iff_remaining` passed the campaign EC2 Lean kernel with the three standard axioms at **12:21:55 UTC on 11 December**. Job `r314-rebooked-least-final` also checked `.shield_in_upper`, which gives an upper set at each finite depth. Independent exact counting from the 922-module replay produced matching lower and upper natural densities after two rounds. The explicit all-index fraction is $75393100431340462122397511/6029983076760905510566232064$. Job `r314-rebooked-shield-density` exited 0. [Full Lean replay](https://principia-math.com/app/project-restore/collatz-tracker/evidence/row314-256e36fb.zip)
