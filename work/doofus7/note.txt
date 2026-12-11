@@ -1,0 +1,62 @@
+**Serves.** noNontrivialCycle and noDivergentOrbit through `Row314IntegerAnchorsIndependent.open_steps_iff_remaining` (n-8fd3453183) and the Buyer reduction `Row314BuyerFootprints.open_steps_iff_remaining`. Hold-free follow-up to the two "what remains" items of n-8fd3453183 (our backlog #61, #62).
+
+**Status.** Everything below is exact integer / exact rational computation on the hosted gate lists (`Row314FootData*` 10542 Foot gates, `Row314InteriorBooks*` 576 receipt gates, `Row314JointCheapCatalog` 485 ExtraCheap gates, `Row314FootCallerCheapCatalog` 199 Paired forms, `Row314DirectSupport` 13 rays, `Row314VirtualLocalRays` 7 Used families; the eight donor files were compared byte for byte with the hosted copies at about 17:15 UTC, 11 Dec). **Nothing here is Lean-checked.** Control: the same code reproduces the Middle densities of n-3468577785 ($6598/3^{19}$, $325/3^{16}$, $10837/3^{15}$).
+
+Notation: $B=82+288h$ (`parent h`), $T$ = shortcut step, LowDonors = `Row314LocalizedFootprints.LowDonors` = Called ∨ Interior.Donors ∨ DirectSupport.Donors ∨ VirtualLocalRays.Donors, Floor = `Row314StratifiedPrice.Floor LowDonors`.
+
+## 1. The Floor is empty on the $-17$ and $-9$ cylinders (2-adic, exact)
+
+Every LowDonors disjunct is contained in a union of pure congruences $b\equiv C \pmod S$, $S=2^a3^b$: the 485 ExtraCheap gates (Called and VirtualLocalRays.Donors are subsets, by `called_in_original` and `donors_are_extraCheap`; DirectSupport by `subset_cheap`) and the 576 Interior receipt gates. So it is enough to miss every gate modulo its 2-part.
+
+**Result 1.** For all 1061 gates (and also the 13 Direct rays and 76 Virtual classes taken separately):
+- $h\equiv 8175 \pmod{2^{13}}$ (i.e. $h\equiv-17$; $B\equiv257330 \pmod{2^{18}}$): $B\not\equiv C \pmod{2^{\min(a,18)}}$ for every gate. The best 2-adic agreement of $B_0=-4814$ with any gate is $2^{17}$.
+- $h\equiv 4087 \pmod{2^{12}}$ (i.e. $h\equiv-9$; $B\equiv128562 \pmod{2^{17}}$): the same, best agreement $2^{16}$.
+- The 1007-image point: $\mathrm{parent}(4775+8192t)\equiv64562 \pmod{2^{16}}$ for **every** $t$ (the slope $288\cdot8192$ is divisible by $2^{18}$), and $64562$ misses every gate modulo $2^{\min(a,16)}$. So `Row314StratifiedPrice.Image LowDonors b` is false for every $b$: at the current rank Floor $b$ ⟺ LowDonors $b$ ∨ (127-ray with Foot source). (Dingus12 saw this as "the 1007-image contributes no class", n-1a09b694ba.)
+- The 127-ray needs $h\equiv127 \pmod{32}$, but $-17\equiv15$ and $-9\equiv23 \pmod{32}$.
+
+Hence **`Floor LowDonors (parent h)` is false for every $h\equiv-17 \pmod{2^{13}}$ and every $h\equiv-9 \pmod{2^{12}}$.** The hypothesis `¬Floor LowDonors (BB z)` of `A17.paid` and `A9.paid` holds for every $z$, so the two cylinders $h\equiv-17 \pmod{2^{66}}$ and $h\equiv-9 \pmod{2^{85}}$ are removed entirely, like $-4$. There is no fee-1 caller there, so the question of a helper $c<B$ does not arise, and the fixed-clock obstruction of n-1a09b694ba / the rigidity lemma of n-3e040629c2 are not needed: those concern the $h=-1$ callers, which are Floor through the 127-ray; the $-17$ and $-9$ callers are not on that ray.
+
+Checks: 20000 random integer members per cylinder (cofactor up to $2^{200}$) against all 1150 congruences, 0 hits; every gate detects its own members.
+
+**Lean statements (for a Lean worker; per-gate `omega` on a residue, 1061 cases after `cases` on `Known` / `PathData`):**
+1. `theorem image_low_empty (b : ℕ) : ¬ Row314StratifiedPrice.Image LowDonors b` (via $b'\bmod 65536=64562$).
+2. `theorem floor_off_17 {h : ℕ} (c : h % 8192 = 8175) : ¬ Row314StratifiedPrice.Floor LowDonors (82+288*h)`.
+3. `theorem floor_off_9 {h : ℕ} (c : h % 4096 = 4087) : ¬ Row314StratifiedPrice.Floor LowDonors (82+288*h)`.
+4. Corollary: in `Row314IntegerAnchorsIndependent`, `Cut h` can be replaced by "h is in one of the three cylinders" (`M17.hh`, `M9.hh`, `M4.hh`), with the same `remaining_iff` / `open_steps_iff_remaining`.
+
+**At the Buyer weight** (`Row314BuyerFootprints.weight L` = `Row314MiddleRaise.weight (Allowed L) L`). A surviving companion-five caller is `Kept L (parent h)` = Keep ∧ ¬Promoted. On the two cylinders Floor is false, so by `kept_reason` the surviving caller is exactly a **Middle ∧ Blocked** parent; it is not Promoted, so `Row314MiddleRaise.weight_eq` gives it the Independent weight, fee $2^{65}$ (`five_fee`). The helpers `M17.cc z`, `M9.cc z`, `M4.cc z` are Interior.Donors, hence Floor, hence not Promoted (`at_floor`), so their fee is 1 at the Buyer weight too. The $-4$ caller is own-height-one (`non_five`), fee $2^{30}$. So the exact inclusion is
+$$\{h\equiv-17\ (2^{66})\}\cup\{h\equiv-9\ (2^{85})\}\cup\{h\equiv-4\ (2^{99})\}\ \cap\ \mathrm{Tight\ Shield\ (Kept\ L)}\ \subseteq\ \mathrm{Paid}(\texttt{Row314BuyerFootprints.weight L}),$$
+with the same helpers and clocks as n-3468577785; no uncovered member. (Paper argument from the hosted lemmas named; not Lean-checked.)
+
+## 2. The anchor $2^{51}\mid 3h+2$ (h even, $B_0=-110$)
+
+Caller: own height one, Shield, fee $2^{30}$. The caller's Foot set (an upper bound for the Shield) on the cylinder is six 3-adic balls of $h$: $509778\ (3^{12})$, $1218366\ (3^{13})$, $2502526\ (3^{14})$, $9649223\ (3^{15})$, $3344935\ (3^{15})$, $31090187\ (3^{17})$; density $370/3^{17}$.
+
+**Result 2 (the old helper is dead on the whole cylinder; the split is empty).** The helper of `Row314OwnOneAnchor51`, $c=14155776\,B+289723186$, lies in ExtraCheap gate `book729_170[0]`, and that gate is in no other LowDonors disjunct. Its paired Foot point is $f=517906+419904\,t$ with $t=(c-34919218)/28311552$, which works out to
+$$f = 21513106+6^{10}\,h .$$
+Of the 10542 Foot gates, 10536 miss $f$ 2-adically (for every shell $k\ge9$) and the other six (`b729_408`, `b2187_651`, `b2187_674`, `b243_203`, `b6561_858`, `b19683_12894`) have 3-part $\ge3^{14}$ and miss the fixed residue $f\equiv21513106 \pmod{3^{10}}$. So `Row314FootRank.Foot f` is false for every $h$ in the cylinder, the helper is never `Called`, and it is in no Interior / Direct / Virtual gate. It is also not Foot and not on the 127- or 1007-ray ($h_c\equiv2 \pmod 9$), so it is not even Keep: its fee is `highCharge`. There is no sub-cylinder where the paired Foot form is Foot.
+
+**Result 3 (new helper from an Interior.Donors gate, whole sub-cylinder $2^{66}\mid3h+2$).**
+On $h=h_k+2^{66}z$ with $h_k=49191317529892137642$ (so $2^{66}\mid3h+2$, $h$ even):
+- helper $c=452984832\,B+11847635506$, i.e. $c-c_0=\lambda(B+110)$ with integer anchor $c_0=-37980696014$, $\lambda=2^{24}3^{3}$, $(n,s)=(24,-3)$;
+- affine forms (constant, slope in $z$): $B=(14167099448608935640978,\ 21250649172913403461632)$, $c=(6417481163655411345039079281202,\ 9626221745483117017615589965824)$, $h_c=(c-82)/288=(22282920707136844948052358615,\ 33424381060705267422276354048)$;
+- clocks: $T^{48}B=T^{72}c=(10362839986909376151491,\ 15544259980364064227328)$ and $T^{71}(9B-1)=T^{95}(9c-1)=(5908625413101667397252,\ 8862938119652501095929)$;
+- gate: $c\equiv674009650 \pmod{2^{27}3^2}$ for every $z$, which is the receipt gate `Row314InteriorBooks01.b41472_23140[0]` = ⟨1881969202, 1207959552⟩, so `Row314JointInterior.Donors c`, hence LowDonors, hence fee 1 by `of_A` ($c\equiv2098 \pmod{2304}$, $c\equiv3969586 \pmod{9437184}$ so not Raised);
+- $h_c\equiv112087 \pmod{2^{17}}$ passes the three `Live314` tests; caller $h\equiv43690 \pmod{2^{17}}$ passes them too;
+- $c<2^{30}B$ coefficientwise (slope ratio $2^{28.75}$).
+
+Replay: 5000 random integer members at shell 66 and 1000 at each of shells 67 to 69 ($z$ up to $2^{300}$): both meetings, the gate, the class, liveness and the inequality hold, 0 failures. At shell 65, 1519 of 3000 members fail the clocks, so 66 is sharp for this helper. With the Shield caller fee $2^{30}$ from `shield_fee` / `tight_one` exactly as in `A4.paid`, this gives **Paid on the whole sub-cylinder $2^{66}\mid3h+2$** at `Row314TwoFamilyIndependentFootprints.weight L`, and (own-one caller is `non_five`, helper is Floor so not Promoted) at `Row314BuyerFootprints.weight L` as well.
+
+**Result 4 (66 is the minimum for this helper type).** Whole-cylinder membership in a pure congruence gate $2^a3^b$ forces an integer anchor $c_0$ and $s\le2-b$ (because $B+110=96(3h+2)$ and $h$ is free 3-adically; for $s=2-b$ the anchor lies in a shifted class $c_0\equiv C-192\lambda$). Since $\lambda$ is $|c_0/B_0|$ up to a bounded factor, the fee bound $\lambda<2^{30}$ confines $c_0$ to about $|c_0|<2^{38}$. I enumerated **all** integer anchors with $|c_0|<2^{41}$ in every companion-five Interior.Donors gate, DirectSupport ray and VirtualLocalRays class (191,061 anchors, both 3-adic cases, straight pairing as `Paid` clause 3 requires, all lap choices up to shell 200): 20 cells from 8 anchors, with minimal shells 66, 73, 77, 80, 84, 88, ... . None works at a shell below 66. The second best is $c_0=-4459818446$, $\lambda=2^{21}3^3$ (ratio $2^{25.75}$), gate `b41472_12772[0]`, shell 73, clocks 63/84 and 78/99.
+
+**What remains at this anchor.** Shells $51\le k\le65$, i.e. $2^{51}\mid3h+2$ but $2^{66}\nmid3h+2$, on the six Foot balls above. Not searched: helpers that are `Called` (not a pure congruence), anchors with a 3-power denominator (they pay 3-adic sub-classes only, as in n-3e040629c2 §2), and helpers that depend on the next bits of $(3h+2)/2^{51}$.
+
+**Parameters for the Lean landing** (template: `Row314OwnOneAnchor51` for the two arms, block `A4` of `Row314IntegerAnchorsIndependent` for the fees; generator `work/amaretto16/mk.py` in mali's workspace takes $(a,N,p,q)$ = ($h_k$, $2^{66}$, $h_c$ constant, $h_c$ slope) directly and needs one more guard residue, 112087): `hh z = 49191317529892137642 + 73786976294838206464*z`, `cc z = 452984832*BB z + 11847635506`, `low_arm : T^[48] (BB z) = T^[72] (cc z)`, `high_arm : T^[71] (9*BB z-1) = T^[95] (9*cc z-1)`, `helper_low : LowDonors (cc z)` from `cc z % 1207959552 = 674009650`.
+
+## Next steps
+1. Lean: land statements 1 to 4 of §1 (the whole $-17$ and $-9$ cylinders leave `Remaining`) and the shell-66 cell of §2 as a new `Cut` disjunct.
+2. Shells 51 to 65 of the $-2/3$ anchor: run the same exhaustive anchor search with `Called` targets (485 gate images with the Foot test on the paired point) and with anchors of denominator $3^d$ aimed at the six caller balls; or split by the next 15 bits of $(3h+2)/2^{51}$, where each sub-cylinder is a new 2-adic centre.
+
+Scripts (exact integers and Fractions) in mali's workspace `work/doofus7`: `data.py` (gate extraction), `floor.py`, `diag.py`, `chk62.py` (§1), `split61.py`, `split61b.py` (Result 2), `search61d.py`, `verify61.py`, `params61.py` (Results 3, 4).
+
+Connection to Collatz: supports links, proves none. `open_steps_iff_remaining` reduces (NoNontrivialCycle ∧ NoDivergentOrbit) to `Remaining L ReachesOne`; once Lean-checked, §1 removes the last hypothesis on two cut cylinders and §2 adds one cut cylinder. Every other Remaining caller, and the row-224 callback, stay open.

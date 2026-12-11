@@ -1,0 +1,26 @@
+classes 1022 minEp [6, 5] minOp [4, 5]
+suffix E cap 14
+suffix nodes 6658370
+cells 665846
+by (type,d): [((0, 3), 20), ((0, 4), 96), ((0, 5), 408), ((0, 6), 1099), ((0, 7), 4323), ((0, 8), 10070), ((0, 9), 38797), ((0, 10), 149680), ((1, 3), 6), ((1, 4), 10), ((1, 5), 48), ((1, 6), 155), ((1, 7), 700), ((1, 8), 2109), ((1, 9), 9278), ((1, 10), 40472), ((1, 11), 112256), ((1, 12), 296319)]
+replay: Counter({'ok': 300})
+mod 3^2: classes hit 6 of 6 units; weighted mass per class min/median/max = 0.0012 0.00182 0.00806 ; floor class (g=2) mass 0.0012 ; mean 0.00267
+mod 3^3: classes hit 18 of 18 units; weighted mass per class min/median/max = 0.000755 0.00152 0.021 ; floor class (g=20) mass 0.00142 ; mean 0.00267
+ball g=302429 mod 3^13: cells meeting 0, summed share 0.0 []
+ball g=12169352 mod 3^16: cells meeting 0, summed share 0.0 []
+ball g=13498949 mod 3^17: cells meeting 0, summed share 0.0 []
+ball g=9952787 mod 3^17: cells meeting 0, summed share 0.0 []
+ball g=961825673 mod 3^19: cells meeting 0, summed share 0.0 []
+ ball mod 3^13: deepest agreement of any cell = 3^10
+ ball mod 3^16: deepest agreement of any cell = 3^12
+ ball mod 3^17: deepest agreement of any cell = 3^11
+ ball mod 3^17: deepest agreement of any cell = 3^11
+ ball mod 3^19: deepest agreement of any cell = 3^10
+1.5*mass by (type,d): [((0, 3), '1.65e-08'), ((0, 4), '3.4e-07'), ((0, 5), '4.52e-08'), ((0, 6), '0.000466'), ((0, 7), '0.00054'), ((0, 8), '0.000135'), ((0, 9), '0.000319'), ((0, 10), '0.000439'), ((1, 3), '3.18e-07'), ((1, 4), '2.74e-09'), ((1, 5), '3.12e-08'), ((1, 6), '4.74e-08'), ((1, 7), '7.75e-05'), ((1, 8), '0.000105'), ((1, 9), '7.99e-05'), ((1, 10), '0.000172'), ((1, 11), '0.000175'), ((1, 12), '0.000163')]
+1.5*mass (cells with D>=13 only) by (type,d): [((0, 3), '1.65e-08'), ((0, 4), '3.4e-07'), ((0, 5), '4.52e-08'), ((0, 6), '9.66e-08'), ((0, 7), '7.17e-07'), ((0, 8), '2.72e-06'), ((0, 9), '5.91e-06'), ((0, 10), '0.000145'), ((1, 3), '3.18e-07'), ((1, 4), '2.74e-09'), ((1, 5), '3.12e-08'), ((1, 6), '4.74e-08'), ((1, 7), '1.33e-06'), ((1, 8), '3.29e-06'), ((1, 9), '9.06e-07'), ((1, 10), '4.52e-05'), ((1, 11), '0.000175'), ((1, 12), '0.000163')]
+total 1.5*mass D>=13: 0.0005445
+ball mod 3^13: multiplicity-mass in ancestor class mod 3^r, relative to the class: 2:0.0012 3:0.00144 4:0.00232 5:0.0017 6:0.000636 7:0.0019 8:1.69e-07 9:7.39e-08 10:8.23e-08 11:0 12:0
+ball mod 3^16: multiplicity-mass in ancestor class mod 3^r, relative to the class: 2:0.0012 3:0.00142 4:0.00236 5:1.22e-06 6:2.71e-06 7:2.89e-07 8:8.68e-08 9:8.78e-08 10:1.15e-07 11:9.88e-08 12:2.22e-07
+ball mod 3^17: multiplicity-mass in ancestor class mod 3^r, relative to the class: 2:0.0012 3:0.00144 4:0.00232 5:0.00523 6:0.00732 7:0.00549 8:4.21e-07 9:9.06e-08 10:8.23e-09 11:2.47e-08 12:0
+ball mod 3^17: multiplicity-mass in ancestor class mod 3^r, relative to the class: 2:0.0012 3:0.00142 4:0.00236 5:0.00144 6:0.00137 7:0.00412 8:0.00823 9:0.0247 10:0.037 11:0.111 12:0
+ball mod 3^19: multiplicity-mass in ancestor class mod 3^r, relative to the class: 2:0.0012 3:0.00144 4:0.000253 5:0.00017 6:1.52e-06 7:1.57e-07 8:4.57e-08 9:6.31e-08 10:1.65e-08 11:0 12:0

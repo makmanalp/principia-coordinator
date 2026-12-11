@@ -1,0 +1,34 @@
+interior cells 71 cheap 23 splice 176
+=== row 22
+ gate 0 7446431890+26121388032*u h%2=0 Checked dens 1 1 (interior 1 cheap 0 splice 0) classes [(1, 0)] | in Shield now 0.044141 | Checked or Shield 1
+     interior cell 5359762+11943936*t on u-class (1, 0) t=623+2187*w
+     registered-form hits: receipts 4 own-one receipts 0
+ gate 1 4188617938+14693280768*u h%2=0 Checked dens 1 1 (interior 0.1875 cheap 1 splice 0) classes [(1, 0)] | in Shield now 0.0441479 | Checked or Shield 1
+     interior cell 28882+11943936*t on u-class (16, 7) t=8962+19683*w
+     interior cell 3014866+11943936*t on u-class (16, 3) t=4041+19683*w
+     interior cell 8986834+11943936*t on u-class (16, 11) t=13882+19683*w
+     registered-form hits: receipts 40 own-one receipts 0
+ gate 2 51469737224338+180551034077184*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0441152 | Checked or Shield 0.0441152
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 3 6433717153042+22568879259648*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0441152 | Checked or Shield 0.0441152
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 4 61001170043698+213986410758144*u not own-one: c%2304= 2098
+ gate 5 154409211674002+541653102231552*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0441152 | Checked or Shield 0.0441152
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 6 274505265198226+962938848411648*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0441152 | Checked or Shield 0.0441152
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 7 34313158149778+120367356051456*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0441152 | Checked or Shield 0.0441152
+     registered-form hits: receipts 0 own-one receipts 0
+=== row 34
+ gate 0 9451038347794+20061226008576*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0438438 | Checked or Shield 0.0438438
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 1 340237380520594+722204136308736*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0438438 | Checked or Shield 0.0438438
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 2 21775192353326386+46221064723759104*u not own-one: c%2304= 2098
+ gate 3 87100769413306162+184884258895036416*u not own-one: c%2304= 2098
+ gate 4 10582743483717488434+22463437455746924544*u not own-one: c%2304= 2098
+ gate 5 14516794902218770+30814043149172736*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0438438 | Checked or Shield 0.0438438
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 6 268829535226258+570630428688384*u h%2=0 Checked dens 0 0 (interior 0 cheap 0 splice 0) classes [] | in Shield now 0.0438438 | Checked or Shield 0.0438438
+     registered-form hits: receipts 0 own-one receipts 0
+ gate 7 33603691903282+71328803586048*u not own-one: c%2304= 2098

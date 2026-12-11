@@ -1,0 +1,7 @@
+ExtraCheap gates with hosted sub-gates: 485 of 485
+records 70261 time 56s
+old-bundle measure (Interior + all ExtraCheap), disjoint: 1.4940e-05
+Interior part: 2236728869/562949953421312 = 3.9732e-06
+E classes examined 12000 of 49625 ; with a hosted sub-gate 12000 ; max fraction 7.2785e-02
+hosted ExtraCheap part (Called/DirectSupport/VirtualLocal) on examined classes: 2.0818e-07 ; unexamined tail mass <= 8.0318e-12
+HOSTED total: >= 3.9732e-06 (Interior union, exact) ; about 4.1814e-06 adding the hosted part of the disjoint E classes (+ tail <= 8.0318e-12)

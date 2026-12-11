@@ -1,0 +1,8 @@
+row 13 donor D foot 0.0004761 rebooked 0.0004761 direct 0 cheapedge 7.35e-09 SHIELD 7.3503e-09 (classes 1)
+   caller foot 7.151e-05 ; caller-foot & donor-foot 1.882e-06 ; caller-foot & donor-SHIELD 7.3503e-09
+   top classes [(136048896, 24366884)]
+   donor shield top [(136048896, 24366884)]
+row 9 donor E foot 0.001038 rebooked 0.001038 direct 0 cheapedge 1.845e-05 SHIELD 1.84536e-05 (classes 4175)
+   caller foot 5.654e-06 ; caller-foot & donor-foot 5.866e-09 ; caller-foot & donor-SHIELD 1.0433e-10
+   top classes [(23219011584, 3585416212), (185752092672, 156504375316), (371504185344, 312325710868), (371504185344, 316497877012)]
+   donor shield top [(131072, 72724), (1048576, 213012), (2097152, 1988628), (2097152, 1057812)]

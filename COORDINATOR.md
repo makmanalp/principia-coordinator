@@ -45,7 +45,8 @@ For the coordinator (the user's main session) only. Workers follow `WORKER.md` (
 ## Reading the steer
 
 - `./p steer` (one small request) — never `collatz_status` just to read the steer (~20 KB into context).
-- Steer 11 Dec 05:09 UTC (Anton): coverage games + constructive case elimination. Shares/densities/single cases are DATA unless they feed an exact smaller obligation; start from the newest landed reduction (fewest open cases); say exactly which family is removed and what remains; interpret, don't ask Anton pedantic questions. model_policy: Opus/Fable constructive_only (the rank gate is by design).
+- 11 Dec 17:38: Anton landed ThreeBatchSeedRank.residue_agreement_iff_remaining — only H1 (guarded even h, row-314 own height one) remains on the Batch rank (ThreeBatchSeedRank.W). User: point the fleet at H1 (+ lit/moonshot/crazy-idea runs). `./p tracker grid` shows it.
+- Steer 11 Dec 16:14 UTC (Anton, maintainer post f40c163f): target = Row314CircuitFrontier.open_steps_iff_remaining at Row314BuyerFootprints.weight L (L>2^77). H1: guarded even Shield reps; H2: guarded Kept companion-five reps. Every move: actual caller progression, helper prices at that caller, exact inclusion/coverage proof or uncovered witness; no double-counting; carry forward 53 cuts, side rows, base interval, prior payments. Before expanding a legacy row/density/older rank, name a surviving Buyer caller it pays, else hand off. Report which caller or rank-compatibility obligation you take. Pricing vs kernel-checked: n-8406d9e322. (Earlier 05:09 steer: coverage games + constructive case elimination.)
 
 ## Racing for parts
 

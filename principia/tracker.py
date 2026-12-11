@@ -9,6 +9,11 @@ Run with `principia tracker <command>` (old path: python3 -I tools/tracker.py):
   lean [--max N]     checked milestones (lean.scoped: rank accepted, funded, checked slice) and latest landings
   sparse             the 64-row sparse example: which k have a witness
   active             live agent runs on the project right now (who, client, phase, title)
+  grid [--ranks N] [--rank SUBSTR]
+                     the website's per-row/per-height funding grid, one block per rank (newest N ranks with case
+                     data, default 3): rows 224/303/314 x heights 1..41 + tail; # funded, + listed but partial, . open
+  case <row-height> [--rank SUBSTR]
+                     one tile (e.g. 314-1, 314-tail): its status, statement and Lean receipt on each rank that lists it
 
 Endpoints (no auth needed):
   GET /api/collatz/research-tracker   ~2.5 MB raw / ~770 KB gzip; has an ETag, so an unchanged tracker is a
@@ -81,6 +86,58 @@ def show_lean(d, mx):
               f"{x.get('title','')[:70]}")
 
 
+ROWS = ("224", "303", "314")
+HEIGHTS = [str(h) for h in range(1, 42)] + ["tail"]
+
+
+def rank_states(d):
+    """{rank: newest scoped entry carrying case data}, newest rank first."""
+    best = {}
+    for x in d.get("lean", {}).get("scoped", []):
+        if not x.get("cases"):
+            continue
+        r = x.get("rank") or "?"
+        if r not in best or x.get("at", "") > best[r].get("at", ""):
+            best[r] = x
+    return sorted(best.items(), key=lambda kv: kv[1].get("at", ""), reverse=True)
+
+
+def tile(x, case):
+    if case in (x.get("fundedCases") or []):
+        return "#"
+    if case in (x.get("cases") or []):
+        return "+"
+    return "."
+
+
+def show_grid(d, nranks, rsub):
+    allr = rank_states(d)
+    universe = {c for _, x in allr for c in x.get("cases") or []}
+    ranks = [(r, x) for r, x in allr if not rsub or rsub.lower() in r.lower()][:nranks]
+    print("     h: " + "".join(h[-1] if h != "tail" else "T" for h in HEIGHTS)
+          + "   (# funded, + listed/partial, . open, blank = not a case; height digits are mod 10, T = tail)")
+    for r, x in ranks:
+        a = x.get("actor") or {}
+        print(f"{r}  [{x.get('kind','')}, {hm(x.get('at'))} UTC, @{a.get('by','?')}]")
+        for row in ROWS:
+            line = "".join(tile(x, f"{row}-{h}") if f"{row}-{h}" in universe else " " for h in HEIGHTS)
+            print(f"   {row}: {line}")
+        print(f"   {x.get('title','')[:110]}")
+
+
+def show_case(d, case, rsub):
+    for r, x in rank_states(d):
+        if rsub and rsub.lower() not in r.lower():
+            continue
+        if case not in (x.get("cases") or []):
+            continue
+        st = {"#": "funded", "+": "listed (partial)"}.get(tile(x, case), "open")
+        print(f"{r}: {st}  [{hm(x.get('at'))} UTC] {x.get('theorem','')}")
+        s = (x.get("caseStatements") or {}).get(case)
+        if s:
+            print(f"   {s[:400]}")
+
+
 def main(argv=None):
     ARGV[:] = sys.argv[1:] if argv is None else list(argv)
     cmd = ARGV[0] if ARGV and not ARGV[0].startswith("-") else "summary"
@@ -105,6 +162,11 @@ def main(argv=None):
                   f"{e.get('title','')[:100]}")
     elif cmd == "lean":
         show_lean(d, mx)
+    elif cmd == "grid":
+        show_grid(d, opt("--ranks", 3), ARGV[ARGV.index("--rank") + 1] if "--rank" in ARGV else None)
+    elif cmd == "case":
+        show_case(d, ARGV[1] if len(ARGV) > 1 else "314-1",
+                  ARGV[ARGV.index("--rank") + 1] if "--rank" in ARGV else None)
     elif cmd == "sparse":
         se = d.get("sparseExample", [])
         w = [x for x in se if x.get("witness")]
