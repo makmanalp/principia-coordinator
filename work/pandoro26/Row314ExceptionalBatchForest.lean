@@ -82,11 +82,9 @@ theorem share : (∑ j : Fin 3, ∑ i : Fin 5, (1 : ℚ) / (cells j i).stride) =
     push_cast
     first | (field_simp; norm_num) | field_simp
   simp only [each]
-  rw [← Finset.sum_div, ← Finset.sum_div]
+  simp only [← Finset.sum_div]
   congr 1
-  have := congrArg (fun n : ℕ => (n : ℚ)) residue_count
-  push_cast at this
-  exact this
+  first | exact_mod_cast residue_count | (rw [← residue_count]; push_cast; rfl)
 
 /-! ## The enlarged criteria -/
 

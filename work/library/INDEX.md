@@ -34,3 +34,9 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | arxiv-1602.01617 | Ahmed (2016), The intricate labyrinth of Collatz sequences, arXiv:1602.01617 | yes | stub |
 | arxiv-2506.19115 | Angermund (2025), A two-operator calculus for arithmetic-progression paths in the Collatz graph, arXiv:2506.19115 | yes | stub |
 | arxiv-1907.00775 | Sterin (2019/2020), Binary expression of ancestors in the Collatz graph, arXiv:1907.00775 | yes | stub |
+| leen2026-rates | Leen (2026), Exact rates in Collatz synchronization, Zenodo doi:10.5281/zenodo.23268751 (unrefereed) | yes | summary: statements + seeds |
+| leen2026-geometry | Leen (2026), Late synchronization and the geometry of Collatz families, Zenodo doi:10.5281/zenodo.23268753 (unrefereed) | yes | summary: statements + seeds |
+| leen2026-quant | Leen (2026), Quantitative synchronization of Collatz trajectories, Zenodo doi:10.5281/zenodo.23268755 (unrefereed) | yes | summary: statements + seeds |
+| lee2026-triples | Lee (2026), Live Collatz triple coalescences with mixed periodic ancestry and a finite fast-anchor obstruction, Zenodo doi:10.5281/zenodo.23854775 (unrefereed) | yes | summary: statements + seeds |
+| arxiv-1209.3495 | Laarhoven, de Weger (2013), The Collatz conjecture and De Bruijn graphs, Indag. Math. 24; arXiv:1209.3495 | yes | summary: statements + seed |
+| novgorodtsev2026 | Novgorodtsev (2026), Exact synchronized coalescence clocks and peak-envelope transfer for a positive-density family of consecutive Collatz trajectories, Zenodo doi:10.5281/zenodo.21848912 (unrefereed) | yes | summary: statements + seeds |

@@ -35,6 +35,40 @@ Research that can't be delegated yet goes to `principia backlog`; verdicts on wh
 `log/workers.jsonl` (`principia logrun summary`), which is how we found what makes Lean landings
 expensive (see `work/cost-analysis/REPORT.md`).
 
+## Literature search: `principia lit` (no Claude, no keys needed)
+
+A small math-literature search for people and agents alike. It is pure Python (3.11+, standard library only),
+needs no account, and works with zero configuration:
+
+```bash
+git clone https://github.com/makmanalp/principia-coordinator && cd principia-coordinator
+python3 principia.py lit all "coalescence of Collatz trajectories"      # local files first, then the APIs
+python3 principia.py lit zbmath "au:Everett" --msc 11B83                # MSC 11B83 = Collatz / 3x+1
+python3 principia.py lit sources                                        # which sources are ready
+```
+
+It looks things up in this order and labels every hit:
+1. **LOCAL**: this checkout's own files (paper summaries in `work/library/`, research memos in `work/`, Lean
+   sources, cached Principia notes), via `rg` if installed, otherwise a Python walk;
+2. **CACHE**: earlier API results (7 days, in `log/lit_cache/`);
+3. **remote APIs**, paced and with backoff on 429/503:
+   - keyless: arXiv, zbMATH Open (MSC filters, `au:`/`py:` syntax), MathOverflow and Math.SE (Stack Exchange
+     API), OEIS, Crossref, Loogle and LeanSearch (Lean/Mathlib);
+   - optional keys: Semantic Scholar (`--recs` "papers like this", `--cites`, `--snippets`), OpenAlex (works
+     search, citing works) and Exa (semantic search over research papers).
+
+`--local-only` never touches the network; `--json` gives machine-readable output; `--n` sets the hit count.
+
+**Keys are optional.** Without them the three keyed sources print one line ("no key configured") and
+`lit all` skips them; everything else works. To enable them, set any of these, in this order of precedence:
+- environment variables `S2_API_KEY`, `OPENALEX_API_KEY`, `EXA_API_KEY`;
+- `~/.config/principia/secrets.env` with lines like `export OPENALEX_API_KEY=...` (recommended: outside the
+  repo; `chmod 600`);
+- a `[lit]` table in `principia.toml` (gitignored; see `principia.example.toml`).
+
+Keys are only ever sent in request headers; they are never printed, logged or cached. Source-by-source tips are
+in [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md).
+
 ## principia CLI
 
 ### Why

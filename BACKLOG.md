@@ -52,6 +52,8 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 76 | 2 | thinking | Graph-wide detour deletion in Row314CompFiveGraph on Foot refinements, weighted by E2 (start with the 273 cells of 8B+2) | n-39fd7aa693 | work/dunce11/delegate_drafts.txt | open |
 | 77 | 2 | thinking | Variable-clock family for y ~ 9y-1 at y=62+216h (turns the node 87/97 deletion into a theorem on about half of each cell) | n-39fd7aa693 | work/dunce11/delegate_drafts.txt | open |
 | 79 | 2 | lean | Lean-check the remaining 6 thin replacement lists (729_335, 243_119, 729_547, 729_65, 729_227, 729_713) with decide +kernel; files in work/dingus16/ | n-c8b6e22d9d |  | open |
+| 80 | 2 | thinking | Affine partition law: prove Leen Thm 6.1 for affine arms and compute the helper-cut mass mu for a landed row-314 helper quadruple | n-fd2ca7adb0 |  | open |
+| 81 | 2 | thinking | Rigorous bounds on Leen capacity h_cap (K h = h, truncated solve) at pair states (2,-16), (1,4), (3,-26); rank helper upper-arm states | n-fd2ca7adb0 |  | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |
