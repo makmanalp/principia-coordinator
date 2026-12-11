@@ -1,0 +1,1 @@
+e 3 valid True leaves 33 {'leaves': 31, 'fail': 0, 'maxd': 5, 'maxw': 188} bydepth [(1, 1), (2, 1), (3, 9), (4, 17), (5, 3)] sec 0.3

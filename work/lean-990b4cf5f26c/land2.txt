@@ -1,0 +1,1 @@
+DONE 810c7c257fe84c9fb4587b7469cb6d1a ok=True landed=True path=Collatz/Community/Ledger/PhaseSixCorridorCriterion.lean after 1 min

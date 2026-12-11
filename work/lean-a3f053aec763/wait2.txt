@@ -1,0 +1,1 @@
+DONE 6c116fb57ca34692873ca5014e026d84 ok=True landed=True path=Collatz/Community/Ledger/PhaseSixFullCoveredRank.lean after 2 min

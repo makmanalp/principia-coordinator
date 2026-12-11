@@ -1,0 +1,9 @@
+DEPTH a=6: tried 3 closed 0 open 3 closed-share 0.000000 (0) t=0s
+DEPTH a=7: tried 6 closed 0 open 6 closed-share 0.000000 (0) t=0s
+DEPTH a=8: tried 12 closed 0 open 12 closed-share 0.000000 (0) t=0s
+DEPTH a=9: tried 24 closed 0 open 24 closed-share 0.000000 (0) t=1s
+DEPTH a=10: tried 48 closed 0 open 48 closed-share 0.000000 (0) t=3s
+DEPTH a=11: tried 96 closed 0 open 96 closed-share 0.000000 (0) t=9s
+DEPTH a=12: tried 192 closed 0 open 192 closed-share 0.000000 (0) t=27s
+CLOSED 13 131572 | FFFFFFFFFFFEEOOOOOOEOEUFEEEEEEOOEOEUF | FFFFFFFFFFFFFEEEEEEOOEOEUFFFFFFFFFOEEEEEEOEOOOEEEEOEOE | [('314', 1), ('314', 2)] | maxratio 341.3379
+DEPTH a=13: tried 384 closed 1 open 383 closed-share 0.002604 (1/384) t=86s

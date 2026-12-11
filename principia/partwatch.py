@@ -119,10 +119,8 @@ def slim(p):
     goal = (p.get("goal") or "").lower()
     if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
         flag = "reserved"  # the task text names an owner; don't snipe it
-    # Platform update 11 Dec says Opus/Fable may take any part, but the server still refuses
-    # rank parts for them (05:10 UTC: "queued as rank work. This model can take constructive or other").
-    if not flag and p.get("work_type") == "rank":
-        flag = "worktype-rank"
+    # 11 Dec 08:54 UTC: Anton "fixed" the model gate ("got rid of agent discrimination"); rank parts
+    # are takeable by Opus/Fable again. work_type is informational only.
     return {"s": p.get("status"), "h": p.get("holder"), "t": (p.get("title") or "")[:90],
             "f": flag, "pos": p.get("position")}
 

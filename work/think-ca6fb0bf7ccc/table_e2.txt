@@ -1,0 +1,36 @@
+level e=2, words up to length 13: 34 minimal balls, uncovered share 0.021186
+n mod 3^D | type | prefix B^p | backward word (from n, or from T^2 n if p=2) | i | j | forward k | odd q
+1 mod 3^1 | paid | 2 | aa | 2 | 0 | 0 | 0
+2 mod 3^1 | free | 0 | b | 1 | 1 | 0 | 0
+0 mod 3^2 | paid | 2 | b | 1 | 1 | 0 | 0
+12 mod 3^3 | paid | 2 | baabaaa | 7 | 2 | 3 | 1
+15 mod 3^3 | paid | 2 | baaba | 5 | 2 | 0 | 0
+21 mod 3^3 | paid | 2 | aaaabab | 7 | 2 | 7 | 3
+3 mod 3^4 | paid | 2 | baababaa | 8 | 3 | 3 | 1
+30 mod 3^4 | paid | 2 | aaaaaabbba | 10 | 3 | 10 | 4
+51 mod 3^4 | paid | 2 | baaaabba | 8 | 3 | 4 | 2
+57 mod 3^4 | paid | 2 | baaaabbaa | 9 | 3 | 4 | 1
+6 mod 3^5 | paid | 2 | baaaabaabbaa | 12 | 4 | 5 | 1
+24 mod 3^5 | paid | 2 | baabaaabab | 10 | 4 | 6 | 3
+33 mod 3^5 | paid | 2 | baaaabbab | 9 | 4 | 4 | 2
+114 mod 3^5 | paid | 2 | aaaababbabaa | 12 | 4 | 7 | 2
+168 mod 3^5 | paid | 2 | aaaababbab | 10 | 4 | 5 | 2
+186 mod 3^5 | paid | 2 | baaaabaabba | 11 | 4 | 7 | 3
+78 mod 3^6 | paid | 2 | aaaababbababa | 13 | 5 | 9 | 4
+87 mod 3^6 | paid | 2 | baaaabbabbaa | 12 | 5 | 4 | 1
+222 mod 3^6 | paid | 2 | aaaababbabba | 12 | 5 | 5 | 2
+240 mod 3^6 | paid | 2 | baaaabaabbab | 12 | 5 | 5 | 2
+330 mod 3^6 | paid | 2 | aaaababaabbba | 13 | 5 | 8 | 3
+564 mod 3^6 | paid | 2 | baabaaababba | 12 | 5 | 5 | 2
+573 mod 3^6 | paid | 2 | baaaabaabbbaa | 13 | 5 | 5 | 1
+627 mod 3^6 | paid | 2 | baaaabbabba | 11 | 5 | 4 | 2
+681 mod 3^6 | paid | 2 | aaaababbabbaa | 13 | 5 | 5 | 1
+195 mod 3^7 | paid | 2 | aaaababbabbb | 12 | 6 | 0 | 0
+789 mod 3^7 | paid | 2 | baaaabbabbab | 12 | 6 | 0 | 0
+924 mod 3^7 | paid | 2 | baaaabaabbbab | 13 | 6 | 5 | 2
+1050 mod 3^7 | paid | 2 | baaaabaabbabb | 13 | 6 | 9 | 5
+1761 mod 3^7 | paid | 2 | aaaababbabbab | 13 | 6 | 5 | 2
+2103 mod 3^7 | paid | 2 | baabaaababbab | 13 | 6 | 5 | 2
+2166 mod 3^7 | paid | 2 | baaaabbabbaba | 13 | 6 | 6 | 3
+2625 mod 3^8 | paid | 2 | aaaababbabbbb | 13 | 7 | 0 | 0
+5406 mod 3^8 | paid | 2 | baaaabbabbabb | 13 | 7 | 0 | 0

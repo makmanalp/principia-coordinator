@@ -1,0 +1,19 @@
+OPEN k=634 mod 98304 (cell 634 mod 2^15) nodes -27 t=0
+OPEN k=33402 mod 98304 (cell 634 mod 2^15) nodes -14 t=0
+OPEN k=66170 mod 98304 (cell 634 mod 2^15) nodes -25 t=0
+OPEN k=8826 mod 98304 (cell 8826 mod 2^15) nodes -15 t=0
+OPEN k=41594 mod 98304 (cell 8826 mod 2^15) nodes -19 t=0
+OPEN k=74362 mod 98304 (cell 8826 mod 2^15) nodes -28 t=0
+OPEN k=15994 mod 98304 (cell 15994 mod 2^15) nodes -19 t=1
+OPEN k=48762 mod 98304 (cell 15994 mod 2^15) nodes -58 t=1
+OPEN k=81530 mod 98304 (cell 15994 mod 2^15) nodes -84 t=1
+OPEN k=4730 mod 24576 (cell 4730 mod 2^13) nodes -15 t=1
+OPEN k=12922 mod 24576 (cell 4730 mod 2^13) nodes -9 t=1
+OPEN k=21114 mod 24576 (cell 4730 mod 2^13) nodes -8 t=1
+OPEN k=9850 mod 49152 (cell 9850 mod 2^14) nodes -10 t=1
+OPEN k=26234 mod 49152 (cell 9850 mod 2^14) nodes -49 t=2
+OPEN k=42618 mod 49152 (cell 9850 mod 2^14) nodes -14 t=2
+OPEN k=5614 mod 49152 (cell 5614 mod 2^14) nodes -9 t=2
+OPEN k=21998 mod 49152 (cell 5614 mod 2^14) nodes -13 t=2
+OPEN k=38382 mod 49152 (cell 5614 mod 2^14) nodes -9 t=2
+END 0 of 18

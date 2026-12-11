@@ -172,7 +172,11 @@ def our_files():
 
 
 def cmd_search(q, limit, notes):
-    d = api.search(q, limit=limit)
+    try:
+        d = api.search(q, limit=limit)
+    except Exception as e:  # e.g. HTTP 503 from /search: fail soft, suggest the notes endpoint
+        print(f"search {q!r}: unavailable ({type(e).__name__}: {str(e)[:120]}); try `./p notes search {q!r}` or retry later")
+        return 2
     print(f"search {q!r}: {d.get('total')} hit(s), showing {len(d.get('items') or [])}")
     for x in d.get("items") or []:
         v = (x.get("verification") or {}).get("status", "?")

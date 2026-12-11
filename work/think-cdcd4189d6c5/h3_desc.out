@@ -1,0 +1,9 @@
+DEPTH a=6: tried 3 closed 0 open 3 closed-share 0.000000 (0) t=0s
+DEPTH a=7: tried 6 closed 0 open 6 closed-share 0.000000 (0) t=0s
+DEPTH a=8: tried 12 closed 0 open 12 closed-share 0.000000 (0) t=0s
+DEPTH a=9: tried 24 closed 0 open 24 closed-share 0.000000 (0) t=0s
+DEPTH a=10: tried 48 closed 0 open 48 closed-share 0.000000 (0) t=1s
+DEPTH a=11: tried 96 closed 0 open 96 closed-share 0.000000 (0) t=2s
+DEPTH a=12: tried 192 closed 0 open 192 closed-share 0.000000 (0) t=7s
+DEPTH a=13: tried 384 closed 0 open 384 closed-share 0.000000 (0) t=18s
+DEPTH a=14: tried 768 closed 0 open 768 closed-share 0.000000 (0) t=50s

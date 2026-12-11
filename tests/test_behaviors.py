@@ -191,13 +191,12 @@ def test_14_steer_flags(steer, goal, flag):
     assert partwatch.slim(P("x", steer=steer, goal=goal))["f"] == flag
 
 
-def test_15_work_type_rank_not_takeable(pw, capsys):
-    # server still refuses rank parts for Opus/Fable (11 Dec 05:10 UTC), despite the update text
+def test_15_work_type_informational(pw, capsys):
+    # 11 Dec 08:54 UTC: model gate removed; any work_type is takeable
     pw([P("a")])
     capsys.readouterr()
     pw([P("a"), P("r", work_type="rank"), P("s", work_type="other")])
-    out = capsys.readouterr().out
-    assert "actionable open part(s): s" in out and "worktype-rank" in (pw.tmp / "changes.log").read_text()
+    assert "actionable open part(s): r, s" in capsys.readouterr().out
 
 
 def test_16_pickup(pw, capsys):

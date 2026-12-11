@@ -1,0 +1,15 @@
+Landed Collatz/Community/Ledger/SecondGateDiscountedRemoval.lean (namespace CollatzConjecture.SecondGateDiscountedRemoval), check d20d1aafd049415bbe84904166271704 (all theorems on standard axioms only).
+
+Caller C t := 6*2^(m t)-524 with m t = 769+6t; callback d t = 243*2^(m t)-1430.
+- C_mod: C ≡ 244 mod 576 (from 2^m ≡ 128 mod 576); C_price: W C = 81000*C; C_bottom.
+- not_helpers / not_discount / R_eq: C is no three-helper caller (C ≡ 0 mod 4 and C+206 ≡ 2 mod 4, so it is not c1, c2 or c3), so R C = W C.
+- cycle_tail: for K ≥ 136 and j ≤ L, 2^L*K-136 ≤ T^j(2^L*K-17). These are the negative cycle of -17: 11 steps, 7 odd, so each turn multiplies the main term by 3^7/2^11 > 1.
+- orbit_floor / cap_floor: 6561*2^(m-16)-68 ≤ T^j C for every j ≤ m+2 ≥ horizon C, from the signed orbit of -524 (16 steps to -17, 7 odd steps) and then cycle_tail. Hence cap C ≥ 6561*2^(m-16)-68.
+- member (every t): d t ∈ ExactGateIndependentCriterion.frontier (C t). It is in the scaled residual frontier by EveryHeightThreeCut.old (W C ≤ rate*d, d < 196609*top C through cap_le_top), passes the three 298-mod-3456 typed filters (phase 2026), and d < 196609*cap C.
+- purchase (phase family t = seed+stride*k): TriplingAgreementBelowWith MixedThreeHelperRank.R P (C t) → (P d ↔ P (9d-1)), by MixedSecondCofinalPurchase.ofBudget with domination and purse W(B t)=81000 B t ≤ 81000 C t = R(C t).
+- strict k: menu (C t) ⊂ ExactGateIndependentCriterion.frontier (C t), where menu = MixedSecondGuardedCriterion.filter W ExactGateIndependentCriterion.frontier. This removes d from every phase caller.
+- obligation_iff / remaining_iff / criterion: the filtered menu keeps the whole ExactGateIndependentCriterion.criterion, ((∀ n>0, n%9=1 → Q P n) ↔ Remaining P), with Obligation using menu. So all previous R coverage is retained.
+
+Note: the strict caller here is C (row 224, ≡244 mod 576). The task's other hints (C+12 has valuation 9, C+908 has valuation 7, no ternary Bought) are not needed, because the new menu's criterion is derived directly from ExactGateIndependentCriterion.criterion.
+
+Connection to Collatz: SecondGateDiscountedRemoval.criterion ⇔ ExactGateIndependentCriterion.criterion: positive residue agreement (∀ n>0, n%9=1 → P n ↔ P(9n-1)) holds iff the Remaining obligations hold on the strictly smaller menu. With universal positive residue agreement, OneFamilyEvenCoverLow0.collatz_iff_low0 gives ReachesOne, and Reduction.open_steps_of_collatz gives noDivergentOrbit and noNontrivialCycle. This removes one callback per phase caller; it does not prove the remaining obligations, which stay open.

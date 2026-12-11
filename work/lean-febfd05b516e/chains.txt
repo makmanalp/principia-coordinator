@@ -1,0 +1,165 @@
+private theorem c17_0 (N : ℕ) (_ : 136 ≤ N) : shortcutStep^[0] (2^0*N-17)=1*N-17 := by simp
+
+private theorem c17_1 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[1] (2^1*N-17)=3*N-25 := by
+  rw [show (2:ℕ)^1*N=2^0*(2*N) by ring,iterate_succ_apply',c17_0 (2*N) (by omega),
+    step_odd (x:=1*(2*N)-17) (by omega)]
+  omega
+
+private theorem c17_2 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[2] (2^2*N-17)=9*N-37 := by
+  rw [show (2:ℕ)^2*N=2^1*(2*N) by ring,iterate_succ_apply',c17_1 (2*N) (by omega),
+    step_odd (x:=3*(2*N)-25) (by omega)]
+  omega
+
+private theorem c17_3 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[3] (2^3*N-17)=27*N-55 := by
+  rw [show (2:ℕ)^3*N=2^2*(2*N) by ring,iterate_succ_apply',c17_2 (2*N) (by omega),
+    step_odd (x:=9*(2*N)-37) (by omega)]
+  omega
+
+private theorem c17_4 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[4] (2^4*N-17)=81*N-82 := by
+  rw [show (2:ℕ)^4*N=2^3*(2*N) by ring,iterate_succ_apply',c17_3 (2*N) (by omega),
+    step_odd (x:=27*(2*N)-55) (by omega)]
+  omega
+
+private theorem c17_5 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[5] (2^5*N-17)=81*N-41 := by
+  rw [show (2:ℕ)^5*N=2^4*(2*N) by ring,iterate_succ_apply',c17_4 (2*N) (by omega),
+    step_even (x:=81*(2*N)-82) (by omega)]
+  omega
+
+private theorem c17_6 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[6] (2^6*N-17)=243*N-61 := by
+  rw [show (2:ℕ)^6*N=2^5*(2*N) by ring,iterate_succ_apply',c17_5 (2*N) (by omega),
+    step_odd (x:=81*(2*N)-41) (by omega)]
+  omega
+
+private theorem c17_7 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[7] (2^7*N-17)=729*N-91 := by
+  rw [show (2:ℕ)^7*N=2^6*(2*N) by ring,iterate_succ_apply',c17_6 (2*N) (by omega),
+    step_odd (x:=243*(2*N)-61) (by omega)]
+  omega
+
+private theorem c17_8 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[8] (2^8*N-17)=2187*N-136 := by
+  rw [show (2:ℕ)^8*N=2^7*(2*N) by ring,iterate_succ_apply',c17_7 (2*N) (by omega),
+    step_odd (x:=729*(2*N)-91) (by omega)]
+  omega
+
+private theorem c17_9 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[9] (2^9*N-17)=2187*N-68 := by
+  rw [show (2:ℕ)^9*N=2^8*(2*N) by ring,iterate_succ_apply',c17_8 (2*N) (by omega),
+    step_even (x:=2187*(2*N)-136) (by omega)]
+  omega
+
+private theorem c17_10 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[10] (2^10*N-17)=2187*N-34 := by
+  rw [show (2:ℕ)^10*N=2^9*(2*N) by ring,iterate_succ_apply',c17_9 (2*N) (by omega),
+    step_even (x:=2187*(2*N)-68) (by omega)]
+  omega
+
+private theorem c17_11 (N : ℕ) (hN : 136 ≤ N) :
+    shortcutStep^[11] (2^11*N-17)=2187*N-17 := by
+  rw [show (2:ℕ)^11*N=2^10*(2*N) by ring,iterate_succ_apply',c17_10 (2*N) (by omega),
+    step_even (x:=2187*(2*N)-34) (by omega)]
+  omega
+
+private theorem c524_0 (N : ℕ) (_ : 524 ≤ N) : shortcutStep^[0] (2^0*N-524)=1*N-524 := by simp
+
+private theorem c524_1 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[1] (2^1*N-524)=1*N-262 := by
+  rw [show (2:ℕ)^1*N=2^0*(2*N) by ring,iterate_succ_apply',c524_0 (2*N) (by omega),
+    step_even (x:=1*(2*N)-524) (by omega)]
+  omega
+
+private theorem c524_2 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[2] (2^2*N-524)=1*N-131 := by
+  rw [show (2:ℕ)^2*N=2^1*(2*N) by ring,iterate_succ_apply',c524_1 (2*N) (by omega),
+    step_even (x:=1*(2*N)-262) (by omega)]
+  omega
+
+private theorem c524_3 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[3] (2^3*N-524)=3*N-196 := by
+  rw [show (2:ℕ)^3*N=2^2*(2*N) by ring,iterate_succ_apply',c524_2 (2*N) (by omega),
+    step_odd (x:=1*(2*N)-131) (by omega)]
+  omega
+
+private theorem c524_4 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[4] (2^4*N-524)=3*N-98 := by
+  rw [show (2:ℕ)^4*N=2^3*(2*N) by ring,iterate_succ_apply',c524_3 (2*N) (by omega),
+    step_even (x:=3*(2*N)-196) (by omega)]
+  omega
+
+private theorem c524_5 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[5] (2^5*N-524)=3*N-49 := by
+  rw [show (2:ℕ)^5*N=2^4*(2*N) by ring,iterate_succ_apply',c524_4 (2*N) (by omega),
+    step_even (x:=3*(2*N)-98) (by omega)]
+  omega
+
+private theorem c524_6 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[6] (2^6*N-524)=9*N-73 := by
+  rw [show (2:ℕ)^6*N=2^5*(2*N) by ring,iterate_succ_apply',c524_5 (2*N) (by omega),
+    step_odd (x:=3*(2*N)-49) (by omega)]
+  omega
+
+private theorem c524_7 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[7] (2^7*N-524)=27*N-109 := by
+  rw [show (2:ℕ)^7*N=2^6*(2*N) by ring,iterate_succ_apply',c524_6 (2*N) (by omega),
+    step_odd (x:=9*(2*N)-73) (by omega)]
+  omega
+
+private theorem c524_8 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[8] (2^8*N-524)=81*N-163 := by
+  rw [show (2:ℕ)^8*N=2^7*(2*N) by ring,iterate_succ_apply',c524_7 (2*N) (by omega),
+    step_odd (x:=27*(2*N)-109) (by omega)]
+  omega
+
+private theorem c524_9 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[9] (2^9*N-524)=243*N-244 := by
+  rw [show (2:ℕ)^9*N=2^8*(2*N) by ring,iterate_succ_apply',c524_8 (2*N) (by omega),
+    step_odd (x:=81*(2*N)-163) (by omega)]
+  omega
+
+private theorem c524_10 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[10] (2^10*N-524)=243*N-122 := by
+  rw [show (2:ℕ)^10*N=2^9*(2*N) by ring,iterate_succ_apply',c524_9 (2*N) (by omega),
+    step_even (x:=243*(2*N)-244) (by omega)]
+  omega
+
+private theorem c524_11 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[11] (2^11*N-524)=243*N-61 := by
+  rw [show (2:ℕ)^11*N=2^10*(2*N) by ring,iterate_succ_apply',c524_10 (2*N) (by omega),
+    step_even (x:=243*(2*N)-122) (by omega)]
+  omega
+
+private theorem c524_12 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[12] (2^12*N-524)=729*N-91 := by
+  rw [show (2:ℕ)^12*N=2^11*(2*N) by ring,iterate_succ_apply',c524_11 (2*N) (by omega),
+    step_odd (x:=243*(2*N)-61) (by omega)]
+  omega
+
+private theorem c524_13 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[13] (2^13*N-524)=2187*N-136 := by
+  rw [show (2:ℕ)^13*N=2^12*(2*N) by ring,iterate_succ_apply',c524_12 (2*N) (by omega),
+    step_odd (x:=729*(2*N)-91) (by omega)]
+  omega
+
+private theorem c524_14 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[14] (2^14*N-524)=2187*N-68 := by
+  rw [show (2:ℕ)^14*N=2^13*(2*N) by ring,iterate_succ_apply',c524_13 (2*N) (by omega),
+    step_even (x:=2187*(2*N)-136) (by omega)]
+  omega
+
+private theorem c524_15 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[15] (2^15*N-524)=2187*N-34 := by
+  rw [show (2:ℕ)^15*N=2^14*(2*N) by ring,iterate_succ_apply',c524_14 (2*N) (by omega),
+    step_even (x:=2187*(2*N)-68) (by omega)]
+  omega
+
+private theorem c524_16 (N : ℕ) (hN : 524 ≤ N) :
+    shortcutStep^[16] (2^16*N-524)=2187*N-17 := by
+  rw [show (2:ℕ)^16*N=2^15*(2*N) by ring,iterate_succ_apply',c524_15 (2*N) (by omega),
+    step_even (x:=2187*(2*N)-34) (by omega)]
+  omega
