@@ -1,0 +1,1 @@
+python3 -I blocks.py 10000 > blocks10000.out 2>&1  98.73s user 0.72s system 99% cpu 1:39.51 total

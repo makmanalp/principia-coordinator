@@ -12,7 +12,7 @@ rsync -a --delete \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
   --exclude log --exclude 'work/data' --exclude '*.pdf' --exclude 'work/library/*/text.txt' \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
-  --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' \
+  --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' \
   "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" "$DST/"
 # CLAUDE.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
 for F in "$DST/CLAUDE.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'

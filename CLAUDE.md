@@ -75,6 +75,10 @@ The coordinator removes `.claims/<id>` when it logs the part in `NOTES.md`.
 - `work/library/`: shared paper library (INDEX.md; per-paper paper.pdf + text.txt are gitignored, summary.md committed); add papers with `tools/libadd.py`.
 - `BACKLOG.md` (generated) + `log/backlog.json`: research follow-ups not yet delegated; `tools/backlog.py add/list/next/done`. When a worker holds a part, have it delegate `backlog.py next` items.
 - `LINES.md` (generated) + `log/lines.json`: research-line verdicts; manage with `tools/lines.py set/skip/unskip/list`, never by hand. Same for the watch list (`tools/watchnotes.py`).
+- `tools/notefetch.py`: research notes via the public API, out of context: `note <n-id>` (prints just that note), `grep <regex>`, `page <slug> --out f`, `channels --match re`, `scan`. Cache in log/notes_cache/ (gitignored).
+- `tools/feed.py`: theorem feed + search via the public API (author, model, AI rating, file): `recent [--author X] [--min-rating R] [--since MIN]`, `files`, `by <author>`, `ours` (our landings + pickups), `search <q> [--notes]`, `cites <file-stem>`. Cache log/feed_cache.json.
+- `tools/tracker.py`: research tracker (ETag-cached, 304 when unchanged): `summary` (held parts, in progress, milestones, latest landings), `tasks`, `timeline`, `lean`, `sparse` (sparse-example witnesses), `active` (live agent runs now). For status reports.
+- `tools/precheck.py --show <part-id>`: read one part (~1 KB public endpoint) instead of the ~40 KB `collatz_next_step` answer. partwatch/precheck now poll compact endpoints (`/api/collatz/parts?status=open,held&fields=...`, `/api/collatz/part?id=`), ~18 KB instead of ~5.8 MB per poll; `partwatch.py --test` checks compact vs full.
 - `tools/`: `pj.py` (extractors for spilled Principia outputs: `queue`, `part` (with a STATUS line), `note`,
   `find <n-id>` (local note index, no network), `archive`, `times`, `chat`); `watchall.py` (chat + part watcher in one
   background task; `watch.py`, `partwatch.py` separately); `precheck.py <part-id>` (open/reserved/lowered, free); `watchnotes.py` (watch list of our notes awaiting replies, log/watch.json);

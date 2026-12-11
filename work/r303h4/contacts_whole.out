@@ -1,0 +1,14 @@
+class t=0 mod 1  |N_A|=9453 |N_B|=10802  bottom contacts: 72
+  ratio 256          side A end c    row 303 h=5  c=23563+73728 t  closes=False
+  ratio 288          side A end c    row 224 h=4  c=26452+82944 t  closes=False
+  ratio 512          side A end c    row 314 h=2  c=47026+147456 t  closes=False
+  ratio 1152         side B end c    row 224 h=4  c=104788+331776 t  closes=False
+  ratio 1536         side A end c    row 224 h=3  c=141364+442368 t  closes=False
+  ratio 1536         side A end c    row 224 h=6  c=141076+442368 t  closes=False
+  ratio 2048         side A end c    row 224 h=4  c=187732+589824 t  closes=False
+  ratio 4096         side B end c    row 224 h=4  c=372052+1179648 t  closes=False
+  ratio 4096         side B end c    row 224 h=4  c=373204+1179648 t  closes=False
+  ratio 6144         side B end c    row 224 h=4  c=559828+1769472 t  closes=False
+  ratio 8192         side A end c    row 224 h=4  c=749908+2359296 t  closes=False
+  ratio 8192         side A end c    row 224 h=6  c=753940+2359296 t  closes=False
+closing: []

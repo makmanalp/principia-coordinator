@@ -1,0 +1,32 @@
+Drafts (Gormless13, hold-free; source: quasi-block note; continues work/E-equidist/delegate_drafts.txt of Gormless11 / n-21d0f846ce).
+Scripts: gmm.c (Gmin/Gmax table), quasi.py (node recursion + per-length bound), replay2.py (brute-force node check), table.py, allLam.py.
+
+DRAFT A (Lean, constructive, finite) -- min/max certified count on short progressions (extends Draft 3 of n-21d0f846ce)
+ For every unit s mod 6561, every a0 and each (len, lo, hi) in
+   (14,1,-) (15,-,15) (28,9,-) (29,-,29) (56,25,-) (57,-,56) (113,62,-) (114,-,103) (227,140,-) (228,-,192) (455,298,-) (456,-,371):
+   lo <= #{t < len : exists C in DirectedFourAddressGatesDeep.certs, (a0+s*t) % C.m = C.k0} <= hi.
+ Full table for block sizes 2^r, r <= 44, in work/E-smallblock/gmm.txt (columns r, Gmin, Gmax, floor(2^(r-1)/9)).
+ Why: the two-sided table is what the sandwich recursion consumes; serves StepOn Residual4 counting only (no known chain to
+ noDivergentOrbit / noNontrivialCycle beyond that open obligation), and the certificates are conditional on Forward P.
+
+DRAFT B (Lean, constructive) -- sandwich recursion on a cylinder
+ Setting: a ballot prefix p of length m >= 6 with r = Lam - m letters left; cylinder {n_p + 2^m t : t < 2^r}; a predicate Q on the
+ cylinder (row zero: top bit and n % 9 = 3; or row zero and certified).  Let full(Q) = #Q on the cylinder, bal(Q) = #Q on ballot
+ members, non(Q) = #Q on non-ballot members.  Then bal(Q) + non(Q) = full(Q), bal/non are additive over the two children
+ (a dead child contributes its full cylinder to non), and floor(2^(r-1)/9) <= full(row zero) <= floor(2^(r-1)/9)+1.
+ Consequence (pure arithmetic): the recursion of quasi.back gives valid bounds Dlo <= bal(row zero) <= Dhi, Clo <= bal(certified) <= Chi.
+ Why: turns the complete-block lemma into a bound that also sees almost-complete cylinders (the small blocks).
+
+DRAFT C (Lean, target statement) -- certified share of row zero, every long band
+ For 3000 < L:   5 * (rowZeroBand L).card <= 25 * ((rowZeroBand L).filter (fun B => exists C in certs, ((B-10)/144) % C.m = C.k0)).card
+ (i.e. certified share >= 1/5; paper value 0.2033 for Lam >= 6325 and 0.2284 computed for 3004..10000), hence with
+ RowZeroShortEightfold.subset_misses_tail: at least 6.49% of rowZeroBand L is certified AND in Residual4.
+ Needs: Draft 1 (monotone survival) and Draft 2 (blocks) of n-21d0f846ce, Drafts A and B, and the 341 threshold patterns of length 340
+ (factors of the Sturmian word ceil((j+1) log_3 2) - ceil(j log_3 2)); the finite range by a ballot-count DP in the style of RowZeroBallotAllLength.
+ Why: first all-length positive share of row zero (and of S, via RegistryOriginalComparison.unconditional) that is certified under
+ Forward P and lies in Residual4; no Step instance, no known chain to noDivergentOrbit / noNontrivialCycle.
+
+DRAFT D (thinking, constructive) -- raise the all-length certified share from 0.203 to 0.2663
+ That is the value at which (u - 27001/200000)/131.247233 >= 1/1000.  The per-length bound already exceeds 0.2663 on about 60% of
+ lengths.  Levers: (i) step-specific Gmin/Gmax (gstep.c: step 2^(m-6) is known); (ii) certificates at 3^9, 3^10 (fewer missed classes);
+ (iii) the mod-9 class of block starts for r <= 4, where the denominator bound loses 13-26% and the numerator has no information.

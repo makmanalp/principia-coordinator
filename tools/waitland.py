@@ -49,7 +49,9 @@ def wait_check(cid, mx):
                 print(f"FAILED {cid} landed={d.get('landed')} path={d.get('path')} after {mins} min\n{body}")
             return
         if WAKE and time.time() - start + 60 > WAKE:
-            print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun waitland --check {cid} --wake {WAKE}")
+            print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun waitland --check {cid} --wake {WAKE}"
+                  + (f" --part {PART}" if PART else ""))
+            hold_note()
             return
         time.sleep(60)
     print(f"TIMEOUT {cid}: not finished after {mx:.0f} min")
@@ -74,12 +76,32 @@ def wait_path(path, mx):
 
 
 WAKE = 0
+PART = ""
+
+
+def hold_note():
+    """With --part <id>: warn when our hold on the part lapses within 20 min (platform releases after ~1 h
+    of silence), so the worker posts a short collatz_part_update while it waits."""
+    if not PART:
+        return
+    try:
+        d = get("https://principia-math.com/api/collatz/part?id=" + PART)
+        p = d.get("part", d)
+        hu = p.get("held_until")
+        if hu:
+            left = (hu / 1000 - time.time()) / 60
+            if left <= 20:
+                print(f"UPDATE DUE: hold on {PART} lapses in {left:.0f} min. Post a short collatz_part_update "
+                      "(Goal/Did/Result/Next: e.g. 'waiting on check <id>') now.")
+    except Exception:
+        pass
 
 
 def main():
-    global WAKE
+    global WAKE, PART
     a = sys.argv[1:]
     WAKE = int(a[a.index("--wake") + 1]) if "--wake" in a else 0
+    PART = a[a.index("--part") + 1] if "--part" in a else ""
     if not a:
         sys.exit(__doc__)
     mx = float(a[a.index("--max-min") + 1]) if "--max-min" in a else 45

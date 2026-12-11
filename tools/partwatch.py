@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Part watcher: polls the public parts list and reports only changes.
 
-Every --every minutes it fetches https://principia-math.com/api/collatz/parts (about 4 MB,
-never shown to the model) and diffs it against log/parts_state.json:
+Every --every minutes it fetches the open+held parts (compact, see below; never shown to the model) and diffs it against log/parts_state.json:
   NEW      a part that wasn't there before (with status/holder: shows whether it was
            born already held, i.e. handed straight to its creator's agents)
   TAKEN    open -> held (who took it, and how long it was open as far as we saw)
@@ -16,7 +15,9 @@ held, no Lowered/Paused steer. Otherwise it exits after --max minutes with a sum
   python3 -I tools/partwatch.py [--every 2] [--max 60]
   python3 -I tools/partwatch.py --burst      # "closer look": every 30 s for 10 min
 Adaptive: after any part change it polls every 30 s for 8 min (while fewer than 5 workers run), then back to --every.
-Each poll downloads ~4 MB from Principia, so keep bursts short and occasional.
+Polls use the compact list (open+held only, ~16 KB gzip; was ~5.8 MB): `?status=open,held&fields=...`, plus a
+~1 KB /api/collatz/part?id= lookup for each part that left open/held. --full forces the old full list; it is also
+the fallback on any error and the first baseline. `--test` compares compact vs full once and prints bytes.
 """
 import json, re, signal, sys, time, urllib.request, datetime, os
 
@@ -30,22 +31,66 @@ def now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
 
-def fetch():
-    req = urllib.request.Request(URL, headers={"User-Agent": "curl/8.7.1", "Accept": "application/json"})
+COMPACT = URL + "?status=open,held&fields=id,status,holder,title,steer,work_type,position,goal,sources"
+DETAIL = "https://principia-math.com/api/collatz/part?id="
+BYTES = [0]  # bytes downloaded by the last poll (for --test / measuring)
+
+
+def _get(url):
+    import gzip
+    req = urllib.request.Request(url, headers={"User-Agent": "curl/8.7.1", "Accept": "application/json",
+                                               "Accept-Encoding": "gzip"})
     with urllib.request.urlopen(req, timeout=60) as r:
-        return json.load(r)["parts"]
+        raw = r.read()
+        BYTES[0] += len(raw)
+        if r.headers.get("Content-Encoding") == "gzip":
+            raw = gzip.decompress(raw)
+    return json.loads(raw)
+
+
+def fetch_full():
+    return _get(URL)["parts"]
+
+
+def fetch(state=None):
+    """All parts as raw dicts. Compact path (~16 KB gzip instead of ~5.8 MB): fetch only open+held parts;
+    parts we last saw open/held that are missing now get a per-part lookup (~1 KB each, usually done);
+    done/retired parts not in the list are carried over from state as-is (already slim, marked _slim).
+    A part born done/retired between two polls is not seen (it was never open). Falls back to the full
+    list on any error, or when there is no state yet (first baseline)."""
+    BYTES[0] = 0
+    if "--full" in sys.argv or not state:
+        return fetch_full()
+    try:
+        live = _get(COMPACT)["parts"]
+        if not isinstance(live, list) or (live and not {"id", "status"} <= set(live[0])):
+            raise ValueError("unexpected compact shape")
+        seen = {p["id"] for p in live}
+        out = list(live)
+        for pid, c in state.items():
+            if pid in seen or not isinstance(c, dict):
+                continue
+            if c.get("s") in ("open", "held"):
+                out.append(_get(DETAIL + pid))  # it left open/held: find out where it went
+            else:
+                out.append(dict(c, id=pid, _slim=True))
+        return out
+    except Exception as e:
+        print(f"PARTWATCH {now()}: compact fetch failed ({e}); using the full list")
+        BYTES[0] = 0
+        return fetch_full()
 
 
 def slim(p):
+    if p.get("_slim"):  # carried over from state by the compact fetch
+        return {k: p.get(k) for k in ("s", "h", "t", "f", "pos")}
     st = p.get("steer") or ""
     flag = "lowered" if re.match(r"\s*(critic[^:]*:\s*)?lowered\b", st.lower()) else ("paused" if re.match(r"\s*(critic[^:]*:\s*)?(paused|retired)\b", st.lower()) else "")
     goal = (p.get("goal") or "").lower()
     if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
         flag = "reserved"  # the task text names an owner; don't snipe it
-    if not flag and p.get("work_type") and p.get("work_type") != "constructive":
-        # anton said he'd relax this gate (11 Dec 02:11 UTC) but the server still refuses Opus/Fable here;
-        # remove this check once a claim on an "other" part succeeds
-        flag = "worktype-" + str(p.get("work_type"))
+    # 11 Dec 03:00 steer: Opus/Fable may take any work_type with a concrete constructive route (stated in
+    # the first update), so the type is informational only
     return {"s": p.get("status"), "h": p.get("holder"), "t": (p.get("title") or "")[:90],
             "f": flag, "pos": p.get("position")}
 
@@ -95,7 +140,7 @@ def main():
     last_event = 0.0  # adaptive burst: poll every 30 s for 8 min after any NEW/FREED/DONE/TAKEN
     while True:
         try:
-            parts = fetch()
+            parts = fetch(state)
         except Exception as e:
             print(f"PARTWATCH {now()}: fetch error {e}")
             parts = None
@@ -168,5 +213,26 @@ def free_slots(limit=5):
     return len(rows) < limit
 
 
+def selftest():
+    """--test: compare the compact poll with the full list (state is read, never written)."""
+    try:
+        state = json.load(open(STATE))
+    except Exception:
+        state = {}
+    state.pop("_open_since", None)
+    full = {p["id"]: slim(p) for p in fetch_full()}
+    fb = BYTES[0]
+    comp = {p["id"]: slim(p) for p in fetch(state or full)}
+    cb = BYTES[0]
+    keys = ("s", "h", "f")
+    bad = [pid for pid, c in full.items() if c["s"] in ("open", "held") and
+           {k: c[k] for k in keys} != {k: comp.get(pid, {}).get(k) for k in keys}]
+    gone = [pid for pid, c in comp.items() if c["s"] in ("open", "held") and full.get(pid, {}).get("s") != c["s"]]
+    print(f"partwatch --test: full {fb} B, compact {cb} B ({fb / max(cb, 1):.0f}x less); "
+          f"{sum(1 for c in full.values() if c['s'] in ('open', 'held'))} open/held parts; "
+          f"mismatches {len(bad) + len(gone)}{': ' + ', '.join((bad + gone)[:5]) if bad or gone else ''}")
+    return not (bad or gone)
+
+
 if __name__ == "__main__":
-    main()
+    sys.exit(0 if selftest() else 1) if "--test" in sys.argv else main()

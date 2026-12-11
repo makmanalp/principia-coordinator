@@ -1,0 +1,27 @@
+t = 38 mod 288  B=11035+82944 t'  REPLAY OK (300 values)
+     helper row 303 height 5 ratio 512/9 : c = 627787 + 4718592 t'
+t = 838 mod 864  B=241435+248832 t'  REPLAY OK (300 values)
+     helper row 303 height 5 ratio 2048/27 : c = 18313291 + 18874368 t'
+     helper row 303 height 4 ratio 27/8 : c = 814843 + 839808 t'
+t = 326 mod 864  B=93979+248832 t'  REPLAY OK (300 values)
+     helper row 303 height 5 ratio 512/9 : c = 5346379 + 14155776 t'
+t = 6 mod 864  B=1819+248832 t'  REPLAY OK (300 values)
+     helper row 224 height 6 ratio 16384/9 : c = 3311380 + 452984832 t'
+     helper row 303 height 4 ratio 27/8 : c = 6139 + 839808 t'
+t = 198 mod 864  B=57115+248832 t'  REPLAY OK (300 values)
+     helper row 224 height 6 ratio 32768/27 : c = 69316372 + 301989888 t'
+     helper row 303 height 4 ratio 27/8 : c = 192763 + 839808 t'
+t = 550 mod 864  B=158491+248832 t'  REPLAY OK (300 values)
+     helper row 303 height 5 ratio 256/27 : c = 1502731 + 2359296 t'
+     helper row 303 height 5 ratio 12 : c = 1901899 + 2985984 t'
+     helper row 314 height 2 ratio 1024/27 : c = 6010930 + 9437184 t'
+t = 38 mod 864  B=11035+248832 t'  REPLAY OK (300 values)
+     helper row 303 height 5 ratio 512/9 : c = 627787 + 14155776 t'
+t = 230 mod 864  B=66331+248832 t'  REPLAY OK (300 values)
+     helper row 224 height 4 ratio 65536/27 : c = 161002324 + 603979776 t'
+     helper row 303 height 4 ratio 27/8 : c = 223867 + 839808 t'
+t = 582 mod 864  B=167707+248832 t'  REPLAY OK (300 values)
+     helper row 224 height 6 ratio 16384/9 : c = 305301268 + 452984832 t'
+     helper row 303 height 4 ratio 27/8 : c = 566011 + 839808 t'
+t = 614 mod 864  B=176923+248832 t'  REPLAY OK (300 values)
+     helper row 303 height 5 ratio 512/9 : c = 10064971 + 14155776 t'

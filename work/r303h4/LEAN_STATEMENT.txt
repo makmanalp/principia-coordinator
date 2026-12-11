@@ -1,0 +1,20 @@
+Lean-ready statement (row 303 height 4, sub-class i = 76 mod 576; paper + exact replay u < 20000, not Lean-checked)
+
+namespace CollatzConjecture.ThreeRow303H4Wall38
+open TriplingNineStackedThree
+
+/-- B = 11035 + 82944 u is the row-303 height-4 parent with index i = 76 + 576 u
+(3B - 1 = 16 (2069 + 15552 u)); c = 627787 + 4718592 u is a row-303 height-5 parent
+(3c - 1 = 32 (58855 + 442368 u)), 9 c < 512 B + 3 * 2^20 (ratio 512/9). -/
+theorem orbit_lower (u : ℕ) : shortcutStep^[10] (627787 + 4718592*u) = shortcutStep (11035 + 82944*u)   -- both = 16553 + 124416 u
+theorem orbit_upper (u : ℕ) : shortcutStep^[19] (9*(627787 + 4718592*u) - 1)
+    = shortcutStep^[10] (9*(11035 + 82944*u) - 1)                                                        -- both = 70706 + 531441 u
+theorem q303_h4_iff_h5 {P : ℕ → Prop} (hp : ∀ n, P n ↔ P (shortcutStep n)) (u : ℕ) :
+    (P (11035 + 82944*u) ↔ P (9*(11035 + 82944*u) - 1)) ↔
+    (P (627787 + 4718592*u) ↔ P (9*(627787 + 4718592*u) - 1))
+theorem rows (u : ℕ) : (11035 + 82944*u) % 288 = 91 ∧ (627787 + 4718592*u) % 144 = 91 ∧
+    (627787 + 4718592*u) % 9 = 1 ∧ ¬ 2^5 ∣ 3*(11035 + 82944*u) - 1 ∧
+    2^5 ∣ 3*(627787 + 4718592*u) - 1 ∧ ¬ 2^6 ∣ 3*(627787 + 4718592*u) - 1
+theorem price (u : ℕ) : 627787 + 4718592*u < 57*(11035 + 82944*u)   -- exact sup ratio 512/9 = 56.9
+Proof: both orbit identities are 10/19 affine shortcut steps with fixed parities (parity words in work/r303h4, script verify.py); the iff is hp along them.
+Why it matters: serves noDivergentOrbit and noNontrivialCycle only through TriplingNineStackedThree.collatz_of (callback 303); it is a conditional transfer (height-4 sub-class to height 5 at ratio 57), no callback is closed.

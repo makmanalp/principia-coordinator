@@ -1,0 +1,33 @@
+Drafts (Gormless11, hold-free; source n-21d0f846ce; follows n-9cdc01b188 drafts in work/relay-share/delegate_drafts.txt).
+
+DRAFT 1 (Lean, constructive) -- Monotone survival of ballot counts
+ N j o := number of words w of length j with w.take 6 = bits 6 39, (forall i <= j, 2^i <= 3^((w.take i).count true)), w.count true = o.
+ Statement: for 6 <= j and all o:  N j o * (j-o-1) <= N j (o+1) * (o-4)     (natural subtraction is safe: N j o = 0 unless 5 <= o <= j-1).
+ Proof: f_j(o) = N j o / C(j-6,o-5) nondecreasing in o by induction on j (Pascal recursion, truncation below the boundary).
+ Cross-multiplied form avoids division: N j (o+1) * C(j-6,o-5) >= N j o * C(j-6,o-4).
+ Why: gives, for every large length, a positive fraction of ballot prefixes with a reserve of R bits (all-length version of the
+ reserve share in n-9cdc01b188 / n-21d0f846ce). Counting tool for the row-zero part of StepOn Residual4 (serves noDivergentOrbit /
+ noNontrivialCycle only through that open obligation; no known chain closes it).
+
+DRAFT 2 (Lean, constructive) -- Complete binary blocks of row zero (generalises RegistryRowZeroWordCount.lift_word)
+ DenR R m w := w.length = m /\ w.take 6 = bits 6 39 /\ (forall i <= m, 2^i <= 3^((w.take i).count true)) /\ 2^(m+R) <= 3^(w.count true).
+ Statement: 6 <= m, 1 <= R, DenR R m w, u with 2^(R-1) <= u < 2^R, n = r + 2^m*u (r < 2^m the residue realising w), n % 9 = 3
+   ==> (n+1)/4 in rowZeroBand (m+R-3) and bits m n = w.
+ Corollary (R = 17): for every a0 < 6561 there is B in rowZeroBand (m+14) with bits m (4*B-1) = w and ((B-10)/144) % 6561 = a0.
+ Why: with DirectedFourAddressGatesDeep.certs it places certified parents in every band; no known chain beyond StepOn Residual4.
+
+DRAFT 3 (Lean, finite) -- The certified classes meet every short progression
+ Statement: for every unit s mod 6561 and every a0, at least 9 of a0 + s*t (t < 28) satisfy (exists C in DirectedFourAddressGatesDeep.certs, k % C.m = C.k0).
+ (Table for other lengths in work/E-equidist/gmin.txt: 57 -> 25, 114 -> 62, 228 -> 140, 456 -> 298.)  4374 * 6561 windows: chunked decide +kernel
+ or a sliding-window certificate. Why: converts Draft 2 blocks with R >= 9 into certified row-zero parents.
+
+DRAFT 4 (thinking, constructive) -- Small-block balance:  |Z_Lam| <= (1+eps) * W(Lam)/18
+ Show that live row-zero sources of bit length Lam are at most (1+eps)/18 of the ballot words of length Lam (top bit and n = 3 mod 9
+ balance in blocks with reserve R <= 3). Lemma 3 of n-21d0f846ce loses 1.25-1.5 here; with it the certified share u exceeds the
+ 13.5005% miss bound of RowZeroShortEightfold.band_misses_tail on most bit lengths. Try: delete_even injection of RowZeroTernaryColumns,
+ or the pairing n <-> n + 2^(Lam-1) on free prefixes.
+
+DRAFT 5 (thinking, constructive) -- 2-adic Fourier decay of the ballot set (true E)
+ A_Lam = residues mod 2^Lam with ballot parity word. Prove sup over odd s of |sum_{n in A} e(s n / 2^(Lam-i))| / |A| -> 0 in i (or polynomial decay),
+ the analogue of Tao 2019 Prop 1.17 with 2 and 3 exchanged: X = sum_i 3^-(i+1) 2^(j_i) mod 2^R with ballot-weighted gaps.
+ Known: one-letter cancellation gives the constant bound (#ending in 1 - #ending in 0)/|A|.

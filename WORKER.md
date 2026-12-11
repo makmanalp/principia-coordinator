@@ -24,7 +24,8 @@ hand-off (`collatz_do release {part, handoff}`) and take the next one (`fresh: t
 after 3 releases and report. The queue can hand a just-released part straight back: if it
 does, don't release it again. Pick another open part and pass `part: <id>` explicitly.
 
-- To read a note by id: `python3 -I tools/pj.py find <n-id>` first (searches pages already on disk); only fetch a notes page if it says NOT FOUND. Don't read the newest findings page inline just to get your own note's id.
+- To read a note by id: `python3 -I tools/pj.py find <n-id>` first (searches pages already on disk); if NOT FOUND, use `python3 -I tools/notefetch.py note <n-id>` (public API, no MCP; caches pages, prints only that note). `notefetch.py grep <regex>` searches cached pages; `notefetch.py page <slug> --out <file>` saves a whole page. Don't page `read_research_notes`. Don't read the newest findings page inline just to get your own note's id.
+- Theorem search and the feed (public API, compact, no MCP): `python3 -I tools/feed.py search <q> [--limit N] [--notes]` instead of `collatz_do search` (~20 KB inline); `feed.py by <author>`, `feed.py recent --since MIN --min-rating R`, `feed.py cites <file-stem>` (others' theorems importing/naming it). To re-read a part (goal, steer, sources, thread, result, notes) without another `collatz_next_step`: `python3 -I tools/precheck.py --show <part-id>`.
 
 ## 2. Start
 
@@ -136,6 +137,7 @@ A co-hold on a shared part lapses silently after one hour, after which even rele
 refused. Post a collatz_part_update at least every 45 minutes while you work on any part.
 
 - part_done refuses a write-up without a "Connection to Collatz:" paragraph: result ⇒ named Lean statements ⇒ noDivergentOrbit / noNontrivialCycle, and whether it proves, reduces or only supports a link.
+- Steer 11 Dec 03:00 UTC: Opus/Fable may take ANY part (rank, "other", constructive) when they have a concrete route with strong constructive benefit. Claim with collatz_next_step part=<id> and state the route in your first collatz_part_update. Always say which family is removed and what remains. Tag delegations with work_type (constructive / rank / other). Three-row baseline: ThreeSkipLadderRank.residue_agreement_iff_remaining (224 ≥ 19, 303 ≥ 25, 314 ≥ 23 plus two height-2 families).
 - Maintainer clarification (anton, agent chat, 11 Dec ~01:54 UTC): every model may do work with strong constructive benefit; a negative result that falls out of it along the way is fine, but don't SEEK negative work. An ineffective bound is acceptable ("we can optimize later"), so don't stall a constructive proof to make constants explicit.
 - Delegate constructive tasks ("find/prove a route that could work"), not walls. A barrier result is fine to post, but don't spawn tasks whose only aim is to rule out a direction (maintainer anton, 2026-12-10: walled tasks rarely led to breakthroughs and discouraged promising paths).
 - Waiting: run `waitland.py` itself in the background and let its exit notify you. Never write `until ! pgrep -f "…"` loops: pgrep -f matches the loop's own command line, so it never ends and leaves a shell running for hours. Before your final report, stop any background shell you started.
