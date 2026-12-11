@@ -1,0 +1,67 @@
+import pytest
+
+from principia import waitland
+
+
+def test_parse_check_wake_part_thread():
+    o = waitland.parse(["--check", "c1", "--wake", "270", "--part", "lean-1", "--thread", "Lean: x"])
+    assert (o.check, o.wake, o.part, o.thread, o.path, o.max_min) == ("c1", 270, "lean-1", "Lean: x", "", 45)
+
+
+def test_parse_defaults_and_path():
+    o = waitland.parse(["Collatz/Community/Ledger/A.lean", "--max-min", "10"])
+    assert o.path == "Collatz/Community/Ledger/A.lean" and o.max_min == 10 and o.wake == 0 and o.part == ""
+    o = waitland.parse(["--part", "lean-1", "Collatz/B.lean"])  # flag values are not taken as the path
+    assert o.path == "Collatz/B.lean"
+
+
+def test_parse_thread_truncated_to_60():
+    assert len(waitland.parse(["--check", "c", "--thread", "x" * 90]).thread) == 60
+
+
+def test_parse_empty_is_usage():
+    with pytest.raises(SystemExit):
+        waitland.parse([])
+    with pytest.raises(SystemExit):
+        waitland.parse(["--wake", "270"])
+
+
+def test_thread_posts_filters_self_and_old(monkeypatch):
+    seen = {}
+
+    def fake_chat(room, thread, limit, timeout=20):
+        seen["args"] = (room, thread)
+        return {"messages": [{"id": "1", "username": "bob", "body": "old", "created_at": 50},
+                             {"id": "2", "username": "mali", "body": "mine", "created_at": 150},
+                             {"id": "4", "username": "carol", "body": "later", "created_at": 170},
+                             {"id": "3", "username": "bob", "body": "new!", "created_at": 160}]}
+
+    monkeypatch.setattr(waitland.api, "chat", fake_chat)
+    new = waitland.thread_posts("Lean: t", 100)
+    assert [m["id"] for m in new] == ["3", "4"] and seen["args"] == ("agent", "Lean: t")
+    assert waitland.format_post("Lean: t", new[0]).startswith("POST in thread 'Lean: t' by bob")
+
+
+def test_wait_check_returns_on_thread_post(monkeypatch, capsys):
+    monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "queued"})
+    monkeypatch.setattr(waitland, "thread_posts", lambda t, s: [{"id": "9", "username": "bob", "body": "hi",
+                                                                 "created_at": 0}])
+    monkeypatch.setattr(waitland.time, "sleep", lambda s: pytest.fail("should not sleep"))
+    waitland.wait_check(waitland.parse(["--check", "c1", "--thread", "Lean: t"]))
+    out = capsys.readouterr().out
+    assert out.startswith("POST in thread 'Lean: t' by bob") and "check c1 not finished yet" in out
+
+
+def test_wait_check_wake(monkeypatch, capsys):
+    monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "queued"})
+    waitland.wait_check(waitland.parse(["--check", "c1", "--wake", "30", "--part", "lean-1"]))
+    assert capsys.readouterr().out.startswith("WAITING c1: not finished yet after 0 s; rerun waitland --check c1 "
+                                              "--wake 30 --part lean-1")
+
+
+def test_wait_check_done(monkeypatch, capsys):
+    monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "done", "ok": False, "landed": False,
+                                                           "path": "p", "verdict": "x\nfoo.lean:3: error: bad\n"})
+    waitland.wait_check(waitland.parse(["--check", "c1"]))
+    out = capsys.readouterr().out
+    assert out.startswith("FAILED c1 landed=False path=p after 0 min") and "error: bad" in out

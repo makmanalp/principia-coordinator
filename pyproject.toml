@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "principia-collatz-tools"
+version = "0.1.0"
+description = "CLI for the Principia Collatz coordinator: watchers, part checks, notes, feed (public API only)"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+principia = "principia.cli:main"
+
+[tool.setuptools]
+packages = ["principia"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["network: live smoke tests against principia-math.com (run with -m network)"]
+addopts = "-m 'not network'"

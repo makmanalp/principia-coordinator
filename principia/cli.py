@@ -1,0 +1,85 @@
+"""principia: one CLI for the Collatz coordinator's tools (public Principia API; never cookies or auth).
+
+usage: principia <command> [args...]      (or: python3 -I principia.py <command> ... from the repo root)
+
+  watch                 chat + part watcher together, stale-shell check on exit   (= tools/watchall.py)
+  chatwatch             chat watcher alone                                          (= tools/watch.py)
+  parts watch           part watcher: diffs open/held parts, exits on an actionable one (= tools/partwatch.py)
+  parts show <id>       read one part: goal, steer, sources, thread, holder        (= precheck.py --show)
+  parts precheck <id>…  open? reserved? lowered?                                   (= tools/precheck.py)
+  parts test            compact vs full parts list, per-part vs list (live)
+  wait                  wait for a check/landing: --check ID [--wake S] [--part ID] [--thread NAME]  (= waitland.py)
+  note <n-id>           print one research note                                    (= notefetch.py note)
+  notes <cmd>           channels | page | note | grep | scan                       (= tools/notefetch.py)
+  feed <cmd>            recent | by | files | search | cites | ours | sync         (= tools/feed.py)
+  tracker [cmd]         summary | tasks | timeline | lean | sparse | active        (= tools/tracker.py)
+  lines <cmd>           research-line verdicts, skip/unskip parts                  (= tools/lines.py)
+  backlog <cmd>         undelegated follow-ups: add | list | next | done           (= tools/backlog.py)
+  watchlist <cmd>       our notes awaiting replies: add | list | done | match | ids (= tools/watchnotes.py)
+  lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
+  stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)
+  pj <cmd> <file> …     extractors for spilled MCP outputs: queue | part | find | note | archive | times | chat
+  begin / finish        worker bookkeeping                                         (= tools/begin.py, finish.py)
+  logrun add|summary    worker cost log                                            (= tools/logrun.py)
+  pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
+
+Configuration: principia.toml in the repo root (copy principia.example.toml).
+"""
+import importlib
+import subprocess
+import sys
+
+from principia import paths
+
+SIMPLE = {  # command -> (module, argv prefix)
+    "watch": ("watchall", []), "chatwatch": ("watch", []), "wait": ("waitland", []),
+    "note": ("notefetch", ["note"]), "notes": ("notefetch", []), "feed": ("feed", []),
+    "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
+    "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
+    "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
+}
+PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
+
+
+def run(module, argv):
+    mod = importlib.import_module("principia." + module)
+    rc = mod.main(argv)
+    return rc if isinstance(rc, int) else 0
+
+
+def parts_test():
+    from principia import partwatch, precheck
+    ok1 = partwatch.main(["--test"]) == 0
+    ok2 = precheck.selftest()
+    return 0 if ok1 and ok2 else 1
+
+
+def main(argv=None):
+    a = sys.argv[1:] if argv is None else list(argv)
+    if not a or a[0] in ("-h", "--help", "help"):
+        print(__doc__)
+        return 0 if a else 2
+    cmd, rest = a[0], a[1:]
+    if cmd in SIMPLE:
+        mod, pre = SIMPLE[cmd]
+        return sys.exit(run(mod, pre + rest))
+    if cmd == "parts":
+        sub = rest[0] if rest else ""
+        if sub == "test":
+            sys.exit(parts_test())
+        if sub in PARTS:
+            mod, pre = PARTS[sub]
+            sys.exit(run(mod, pre + rest[1:]))
+        sys.exit("usage: principia parts watch|show|precheck|test ...")
+    if cmd == "lib":
+        if rest[:1] == ["add"]:
+            sys.exit(run("libadd", rest[1:]))
+        sys.exit("usage: principia lib add <key> <pdf> [citation]")
+    if cmd == "pubsync":
+        sys.exit(subprocess.call(["bash", str(paths.TOOLS / "pubsync.sh"), *rest]))
+    print(f"principia: unknown command {cmd!r}\n" + __doc__, file=sys.stderr)
+    sys.exit(2)
+
+
+if __name__ == "__main__":
+    main()

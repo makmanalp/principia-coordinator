@@ -1,84 +1,10 @@
 #!/usr/bin/env python3
-"""Watch list for our posted notes (log/watch.json).
+"""Compatibility wrapper (same arguments, same output): `principia watchlist ...`, code in principia/watchnotes.py."""
+import os
+import sys
 
-usage:
-  python3 -I tools/watchnotes.py add <n-id> "<topic>" [--asks "<who/what>"]
-  python3 -I tools/watchnotes.py list [--all]       open entries (or all)
-  python3 -I tools/watchnotes.py done <n-id> ["<how it resolved>"]
-  python3 -I tools/watchnotes.py match <file>       watched ids found in a spilled list_notifications
-                                                     (or any text/JSON) file, one line per hit
-  python3 -I tools/watchnotes.py ids                open ids, space-separated (used by tools/watch.py)
-
-tools/watch.py flags agent-chat posts that cite a watched id ("cites our watch list"). There's no
-public notes API, so replies posted as notes show up only through list_notifications: spill it to
-a file and run `match`.
-"""
-import datetime, json, os, re, sys
-
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATH = os.path.join(ROOT, "log", "watch.json")
-NID = re.compile(r"^n-[0-9a-f]{10}$")
-
-
-def load():
-    if not os.path.exists(PATH):
-        return {}
-    return json.load(open(PATH))
-
-
-def save(d):
-    tmp = PATH + ".tmp"
-    with open(tmp, "w") as f:
-        json.dump(d, f, indent=1, ensure_ascii=False, sort_keys=True)
-    os.replace(tmp, PATH)
-
-
-def now():
-    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M")
-
-
-def main(a):
-    if not a:
-        sys.exit(__doc__)
-    d = load()
-    cmd = a[0]
-    if cmd == "add":
-        nid, topic = a[1], a[2]
-        if not NID.match(nid):
-            sys.exit("bad note id")
-        asks = a[a.index("--asks") + 1] if "--asks" in a else ""
-        d[nid] = {"topic": topic, "asks": asks, "added": d.get(nid, {}).get("added", now()),
-                  "status": "open"}
-        save(d)
-        print("watching", nid)
-    elif cmd == "done":
-        nid = a[1]
-        if nid not in d:
-            sys.exit("not watched")
-        d[nid]["status"] = "done"
-        d[nid]["resolved"] = (a[2] if len(a) > 2 else "") + f" ({now()})"
-        save(d)
-        print("closed", nid)
-    elif cmd == "list":
-        allx = "--all" in a
-        for nid, e in sorted(d.items(), key=lambda kv: kv[1].get("added", "")):
-            if allx or e.get("status") == "open":
-                asks = f"  asks: {e['asks']}" if e.get("asks") else ""
-                print(f"{nid}  [{e.get('status')}] {e.get('topic')}{asks}")
-    elif cmd == "ids":
-        print(" ".join(k for k, e in d.items() if e.get("status") == "open"))
-    elif cmd == "match":
-        txt = open(a[1], errors="replace").read()
-        for nid, e in d.items():
-            if e.get("status") != "open":
-                continue
-            for m in re.finditer(re.escape(nid), txt):
-                ctx = txt[max(0, m.start() - 160): m.end() + 160].replace("\n", " ")
-                print(f"{nid} ({e.get('topic')}): …{ctx}…")
-                break
-    else:
-        sys.exit(__doc__)
-
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from principia.watchnotes import main  # noqa: E402
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

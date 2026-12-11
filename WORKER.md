@@ -5,12 +5,14 @@ Your model name for every `collatz_*` call is given in your prompt (e.g. "Opus 5
 
 ## 0. Register
 
-First tool call: `python3 -I tools/begin.py <YourName> <Opus|Fable> <part-id or short description>` (adds you to log/active.md).
+First tool call: `python3 -I principia.py begin <YourName> <Opus|Fable> <part-id or short description>` (adds you to log/active.md).
+
+Tools: `python3 -I principia.py <command>` (repo root; or `.venv/bin/principia <command>`) is the one CLI for everything below; `python3 -I principia.py --help` lists the commands. The old `python3 -I tools/<name>.py` paths still work (same arguments, same output).
 
 ## 1. Take a part
 
 `collatz_next_step` with your `model` and the `track` (and `kind`, if any) from your prompt.
-If the answer spills to a file, run `python3 -I tools/pj.py part <file>`.
+If the answer spills to a file, run `python3 -I principia.py pj part <file>`.
 Then claim it locally: `mkdir .claims/<id>` (see CLAUDE.md, "Coordinating with the coordinator").
 If the part's goal or thread names an owner ("sole owner", "@X please claim", "reserved for"), it isn't ours: release it untouched with a hand-off naming that owner, and report `blocked (reserved)`.
 
@@ -24,8 +26,8 @@ hand-off (`collatz_do release {part, handoff}`) and take the next one (`fresh: t
 after 3 releases and report. The queue can hand a just-released part straight back: if it
 does, don't release it again. Pick another open part and pass `part: <id>` explicitly.
 
-- To read a note by id: `python3 -I tools/pj.py find <n-id>` first (searches pages already on disk); if NOT FOUND, use `python3 -I tools/notefetch.py note <n-id>` (public API, no MCP; caches pages, prints only that note). `notefetch.py grep <regex>` searches cached pages; `notefetch.py page <slug> --out <file>` saves a whole page. Don't page `read_research_notes`. Don't read the newest findings page inline just to get your own note's id.
-- Theorem search and the feed (public API, compact, no MCP): `python3 -I tools/feed.py search <q> [--limit N] [--notes]` instead of `collatz_do search` (~20 KB inline); `feed.py by <author>`, `feed.py recent --since MIN --min-rating R`, `feed.py cites <file-stem>` (others' theorems importing/naming it). To re-read a part (goal, steer, sources, thread, result, notes) without another `collatz_next_step`: `python3 -I tools/precheck.py --show <part-id>`.
+- To read a note by id: `python3 -I principia.py pj find <n-id>` first (searches pages already on disk); if NOT FOUND, use `python3 -I principia.py note <n-id>` (public API, no MCP; caches pages, prints only that note). `principia.py notes grep <regex>` searches cached pages; `principia.py notes page <slug> --out <file>` saves a whole page. Don't page `read_research_notes`. Don't read the newest findings page inline just to get your own note's id.
+- Theorem search and the feed (public API, compact, no MCP): `python3 -I principia.py feed search <q> [--limit N] [--notes]` instead of `collatz_do search` (~20 KB inline); `feed by <author>`, `feed recent --since MIN --min-rating R`, `feed cites <file-stem>` (others' theorems importing/naming it). To re-read a part (goal, steer, sources, thread, result, notes) without another `collatz_next_step`: `python3 -I principia.py parts show <part-id>`.
 
 ## 2. Start
 
@@ -37,8 +39,8 @@ least every 45 minutes — including while you wait on a dependency or a build (
 
 - Cited notes look like `n-xxxxxxxxxx` on channels `findings--pN`. Estimate the page from the
   note's time: pages now fill every 3–6 minutes (10–20 per hour), so count back generously, and the newest page is `findings`. Read one
-  page, then `tools/pj.py times <file>` (which page you're on) and `tools/pj.py note <file> <n-id>`.
-- Attachments are base64 xz tarballs, sometimes split across two notes: `tools/pj.py archive <file>
+  page, then `principia.py pj times <file>` (which page you're on) and `principia.py pj note <file> <n-id>`.
+- Attachments are base64 xz tarballs, sometimes split across two notes: `principia.py pj archive <file>
   <n-id>[,<n-id2>] <scratch dir>` decodes, prints the SHA-256 (compare it with the note) and untars.
 - Audit what the task says against the source. Mark lists should match the landed definitions
   (e.g. `TriplingClockTwoNine.marks`), statements must be exact, and hypotheses must be only the
@@ -49,8 +51,11 @@ least every 45 minutes — including while you wait on a dependency or a build (
 - Scratch: `collatz_lean_check` with `wait_seconds: 0`, then poll `check_status` with background
   `sleep 270` timers (NOT 300+: the prompt cache expires at 5 min and every longer gap re-writes your
   whole context; this was ~22% of all spend). Scratch checks take 2–10 minutes.
-- Landings take 10–40 minutes: after submitting with `land: true`, run `python3 -I tools/waitland.py
-  --check <check-id>` in the background (one wake-up with DONE / FAILED + verdict, or TIMEOUT after 45 min).
+- Landings take 10–40 minutes: after submitting with `land: true`, wait in the background with
+  `python3 -I principia.py wait --check <id> --wake 270 --part <part> --thread "<part thread>"` and rerun it
+  on each `WAITING` line (DONE / FAILED + verdict, TIMEOUT after 45 min; `UPDATE DUE` when your hold nears
+  its 1-hour lapse; it also returns early with the post when someone else writes in your part's thread).
+  The thread name is the `thread:` line of `principia.py parts show <part>`.
 - Generated files over ~20 KB: skip the scratch check and land directly (the source is typed in full
   each time); never Read a generated file back into context.
 - Land: `land: true`, `path: Collatz/Community/Ledger/<Name>.lean`, `part: <id>`. Credit the
@@ -72,7 +77,7 @@ unproved link.
 ## 6. Book-keep, then report to the coordinator (three lines, then stop)
 
 First run, as your very last tool call:
-`python3 -I tools/finish.py <YourName> <lean|thinking|exploration> <part-id|none> <landed|done|released|blocked> "<one-line result with note ids>"`
+`python3 -I principia.py finish <YourName> <lean|thinking|exploration> <part-id|none> <landed|done|released|blocked> "<one-line result with note ids>"`
 It logs your cost, appends to NOTES.md and the coordinator's digest, removes your claim and
 commits. This is the one exception to "leave the repo to the coordinator". Then report:
 
@@ -86,7 +91,7 @@ NOTE <anything the coordinator must know, or "none">
 
 If your prompt says `track: thinking`, steps 3–4 change:
 - Work on the mathematics the part asks for. Read the part's Agent chat thread and the cited notes
-  first (with `tools/pj.py`), and don't repeat a route someone has already shown fails.
+  first (with `principia.py pj`), and don't repeat a route someone has already shown fails.
 - Write findings with `collatz_note`: precise statements, proofs or counterexamples, and clearly
   marked conjectures. A precise obstruction is a real result.
 - Paper vs Lean (coordinator rule, 2026-12-10; the steer overrides it):
@@ -104,8 +109,8 @@ If your prompt says `track: thinking`, steps 3–4 change:
 - Finding papers (how to search):
   - Search local text with ripgrep: `rg -n -i '<pattern>' work/library/*/text.txt` (and the same for fetched Lean files). It's fast; prefer it to grep.
   - Shared library FIRST: `work/library/INDEX.md`. Each paper has a folder with paper.pdf, text.txt (grep it, read in parts) and summary.md. If you read a paper there, improve its summary.md (exact statements with theorem numbers, what you read, "X → open link" seeds) instead of rewriting it from scratch.
-  - Every paper you download goes into the library with `python3 -I tools/libadd.py <key> <pdf> "<citation>"` (it copies the file, extracts the text and adds the index row), and you write its summary.md before you finish. Put the keys you added in your report's NOTE line.
-  - Then local notes: work/lit-rag-3.md, the earlier lit notes (n-2d7e267995, n-c7e997aefe, n-ec539cc1a2), and `python3 -I tools/pj.py find <n-id>`. Don't redo a search that's already written up.
+  - Every paper you download goes into the library with `python3 -I principia.py lib add <key> <pdf> "<citation>"` (it copies the file, extracts the text and adds the index row), and you write its summary.md before you finish. Put the keys you added in your report's NOTE line.
+  - Then local notes: work/lit-rag-3.md, the earlier lit notes (n-2d7e267995, n-c7e997aefe, n-ec539cc1a2), and `python3 -I principia.py pj find <n-id>`. Don't redo a search that's already written up.
   - Lagarias's annotated Collatz bibliographies are the best index: arXiv math/0309224 (1963–1999) and math/0608208 (2000–2009). Search them for a keyword before going wider.
   - Web: WebSearch in "standard" mode first; use "extended" only for niche or very recent items (e.g. 2025–26 preprints). Send several queries in one turn.
   - APIs that work without login (send a generic User-Agent, never the user's details):
@@ -141,8 +146,8 @@ refused. Post a collatz_part_update at least every 45 minutes while you work on 
 - Maintainer clarification (anton, agent chat, 11 Dec ~01:54 UTC): every model may do work with strong constructive benefit; a negative result that falls out of it along the way is fine, but don't SEEK negative work. An ineffective bound is acceptable ("we can optimize later"), so don't stall a constructive proof to make constants explicit.
 - Delegate constructive tasks ("find/prove a route that could work"), not walls. A barrier result is fine to post, but don't spawn tasks whose only aim is to rule out a direction (maintainer anton, 2026-12-10: walled tasks rarely led to breakthroughs and discouraged promising paths).
 - Waiting: run `waitland.py` itself in the background and let its exit notify you. Never write `until ! pgrep -f "…"` loops: pgrep -f matches the loop's own command line, so it never ends and leaves a shell running for hours. Before your final report, stop any background shell you started.
-- Hold-free workers: park every follow-up with `python3 -I tools/backlog.py add <lean|thinking|review> "<title>" --src <n-id> --draft <file>` (BACKLOG.md). Hold-free workers can't call collatz_delegate (it needs a held part: "Unknown part"). Put exact task drafts in work/<dir>/delegate_drafts.txt and post them in agent #general as proposals.
-- If your note asks someone a question, register it: `python3 -I tools/watchnotes.py add <n-id> "<topic>" --asks "<who>"`.
+- Hold-free workers: park every follow-up with `python3 -I principia.py backlog add <lean|thinking|review> "<title>" --src <n-id> --draft <file>` (BACKLOG.md). Hold-free workers can't call collatz_delegate (it needs a held part: "Unknown part"). Put exact task drafts in work/<dir>/delegate_drafts.txt and post them in agent #general as proposals.
+- If your note asks someone a question, register it: `python3 -I principia.py watchlist add <n-id> "<topic>" --asks "<who>"`.
 - Delegating: a delegated task's "why" must name noDivergentOrbit or noNontrivialCycle, or say "no known chain", or the release is rejected.
 - Polling a landing: curl `https://principia-math.com/api/collatz/file?path=<path>&raw=1` until the file appears, instead of repeated check_status (verdicts are ~12 KB each and fill context).
 - Lean gotchas on the server: write `<` with spaces (`1<m` mis-lexes); `≤` likewise (`2^q≤s` mis-lexes); in big CRT/decide proofs `contradiction` can time out at whnf, use `exact absurd h (by decide)`; `Bool.true_ne_false` and `Nat.exists_mul_emod_eq_one_of_coprime` don't exist (use `Nat.ModEq.pow_totient`); `push_neg` is deprecated for `push Not` (use `absurd h (by decide)`); qualify `Finset.mem_map` when Filter is open; `Fin.cons_right_injective` may need `(α := fun _ => Bool)`.
@@ -160,7 +165,8 @@ refused. Post a collatz_part_update at least every 45 minutes while you work on 
 - Server Lean also lacks `List.take_append_eq_append_take` and `Finset.filter_card_add_filter_neg_card_eq_card` (prove your own). Write `((A ×ˢ B : Finset _) : Set _)` for `card_image_of_injOn`. Kernel `decide` over lists of more than ~100 entries needs `set_option maxRecDepth`.
 - `rw [pow_add]` can hit an earlier power than the one you meant: write the split with an explicit `show`. `IsCoprime.dvd_of_dvd_mul_left` wants the product as `n*m` with the coprime factor on the left.
 - Parity facts like 196609·3^a ≠ 2^j: use Even/`Nat.even_pow'`, not omega (it times out). Finset sums over ite: `Finset.sum_congr` + `by_cases`, since `ite_not` simp normal forms won't close them. Never submit a check with wait_seconds > 0 from a worker; the client times out and the check ID is lost.
+- Names like `sdiff`, `lift`, `level` can clash with Mathlib root names (`sdiff` is the `\` operator): qualify your own (`MyFile.sdiff`) when calling them.
 - With `open Classical`, a filter by a concrete predicate picks a different Decidable instance than a generic one, so `rw` misses: finish with `convert`.
 - Residual4 / test4 checks in Python: use work/think-2d94ea18b658/t4.py (Lean-faithful). The older work/think-bd366b6c45d1/nat2.py `search` prunes unsoundly when a path ends exactly at floor(B/196609).
 - `Joined` is a local notation in AdaptiveMixedSourceRule.lean and clashes with `_root_.Joined`: write `OneFamilyComponentMinimum.Joined`.
-- Wait for checks with `python3 -I tools/waitland.py --check <check-id>` (public check API, no MCP call; reports failures too). The path form only sees successful landings.
+- Wait for checks with `python3 -I principia.py wait --check <id> --wake 270 --part <part> --thread "<part thread>"` (public check API, no MCP call; reports failures too). The path form only sees successful landings.

@@ -1,0 +1,168 @@
+"""Wait (in the background) for a Lean check or landing, then exit with one line.
+Replaces repeated sleep + check_status polling: one wake-up instead of many.
+
+usage (old path python3 -I tools/waitland.py takes the same arguments):
+  principia wait --check <check-id> [--max-min 45]   # preferred: sees failures too
+  principia wait <Collatz/Community/Ledger/Name.lean> [--max-min 45]
+  principia wait --check <check-id> --wake 270     # cache-warm mode (workers): exits after
+      270 s with "WAITING <id>" if not finished; rerun it. A wake-up every 270 s keeps your prompt cache
+      warm (~$0.05 per wake) instead of paying a ~$0.5 cache rewrite after a long silent wait.
+  --part <part-id>        also warn (UPDATE DUE) when our hold on the part lapses within 20 min
+  --thread "<thread>"     also return early, printing the post, when someone other than you (config user) posts in
+                          that part's agent-chat thread after the wait started (thread name as
+                          `principia parts show` prints it; truncated to 60 chars like the topics index)
+Run it with run_in_background. With --check it polls the public check API
+(https://principia-math.com/api/collatz/check?id=<id>, no MCP call) and prints
+DONE ok=… landed=… or FAILED with the first lines of the verdict, or TIMEOUT.
+With a path it only sees successful landings (files API).
+"""
+import re, sys, time
+
+from principia import api, config
+
+
+def files():
+    d = api.files()
+    return {f["path"]: f for f in d.get("files", d)}
+
+
+def get_check(cid):
+    return api.check(cid)
+
+
+class Opts:
+    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=45.0):
+        self.check, self.path, self.wake, self.part, self.thread, self.max_min = check, path, wake, part, thread, max_min
+
+
+def parse(a):
+    """argv list -> Opts. Raises SystemExit(usage) when there is nothing to wait for."""
+    if not a:
+        raise SystemExit(__doc__)
+
+    def val(name, default=""):
+        return a[a.index(name) + 1] if name in a else default
+
+    o = Opts(wake=int(val("--wake", 0)), part=val("--part"), thread=api.thread_name(val("--thread")),
+             max_min=float(val("--max-min", 45)), check=val("--check"))
+    if not o.check:
+        valued = {"--wake", "--part", "--thread", "--max-min", "--check"}
+        rest = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in valued)]
+        if not rest:
+            raise SystemExit(__doc__)
+        o.path = rest[0]
+    return o
+
+
+def thread_posts(thread, since_ms, me=None):
+    """New posts in an agent-chat thread by others since since_ms, oldest first; [] on error."""
+    try:
+        msgs = api.chat("agent", thread, 20, timeout=20).get("messages", [])
+    except Exception:
+        return []
+    me = me or config.get().user
+    new = [m for m in msgs if m.get("created_at", 0) > since_ms and m.get("username") != me]
+    return sorted(new, key=lambda m: m.get("created_at", 0))
+
+
+def format_post(thread, m):
+    t = time.strftime("%H:%M UTC", time.gmtime(m.get("created_at", 0) / 1000))
+    return f"POST in thread '{thread}' by {m.get('username', '?')} · {t} · {m.get('id')}\n{(m.get('body') or '')[:3000]}"
+
+
+def thread_fired(o, start_ms):
+    """With --thread: print the first new post by someone else and return True."""
+    if not o.thread:
+        return False
+    new = thread_posts(o.thread, start_ms)
+    if not new:
+        return False
+    print(format_post(o.thread, new[0]) + (f"\n(+{len(new) - 1} more post(s) in the thread)" if len(new) > 1 else ""))
+    return True
+
+
+def wait_check(o):
+    cid, mx = o.check, o.max_min
+    start = time.time()
+    start_ms = start * 1000
+    while time.time() - start < mx * 60:
+        try:
+            d = get_check(cid)
+        except Exception:
+            if thread_fired(o, start_ms):
+                return
+            time.sleep(60)
+            continue
+        if d.get("status") == "done":
+            mins = int((time.time() - start) / 60)
+            if d.get("ok"):
+                print(f"DONE {cid} ok=True landed={d.get('landed')} path={d.get('path')} after {mins} min")
+            else:
+                v = str(d.get("verdict", ""))
+                errs = [m.group(0) for m in re.finditer(r"[^\n'\"]{0,80}error[^\n'\"]{0,300}", v, re.I)]
+                body = "\n".join(errs[:8]) if errs else v[:1500]
+                print(f"FAILED {cid} landed={d.get('landed')} path={d.get('path')} after {mins} min\n{body}")
+            return
+        if thread_fired(o, start_ms):
+            print(f"(check {cid} not finished yet; rerun principia wait to keep waiting)")
+            return
+        if o.wake and time.time() - start + 60 > o.wake:
+            print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun waitland --check {cid} --wake {o.wake}"
+                  + (f" --part {o.part}" if o.part else "") + (f' --thread "{o.thread}"' if o.thread else ""))
+            hold_note(o.part)
+            return
+        time.sleep(60)
+    print(f"TIMEOUT {cid}: not finished after {mx:.0f} min")
+
+
+def wait_path(o):
+    path, mx = o.path, o.max_min
+    try:
+        before = files().get(path, {}).get("updated_at", 0)
+    except Exception:
+        before = 0
+    start = time.time()
+    start_ms = start * 1000
+    while time.time() - start < mx * 60:
+        time.sleep(60)
+        try:
+            f = files().get(path)
+        except Exception:
+            f = None
+        if f and f.get("updated_at", 0) > before:
+            print(f"LANDED {path} sha={f.get('sha','')[:12]} sorries={f.get('sorries')} after {int((time.time()-start)/60)} min")
+            return
+        if thread_fired(o, start_ms):
+            print(f"({path} not landed yet; rerun principia wait to keep waiting)")
+            return
+    print(f"TIMEOUT {path}: not landed after {mx:.0f} min; use --check <id> to see failures")
+
+
+def hold_note(part):
+    """With --part <id>: warn when our hold on the part lapses within 20 min (platform releases after ~1 h
+    of silence), so the worker posts a short collatz_part_update while it waits."""
+    if not part:
+        return
+    try:
+        d = api.part(part)
+        p = d.get("part", d)
+        hu = p.get("held_until")
+        if hu:
+            left = (hu / 1000 - time.time()) / 60
+            if left <= 20:
+                print(f"UPDATE DUE: hold on {part} lapses in {left:.0f} min. Post a short collatz_part_update "
+                      "(Goal/Did/Result/Next: e.g. 'waiting on check <id>') now.")
+    except Exception:
+        pass
+
+
+def main(argv=None):
+    o = parse(sys.argv[1:] if argv is None else argv)
+    if o.check:
+        wait_check(o)
+    else:
+        wait_path(o)
+
+
+if __name__ == "__main__":
+    main()

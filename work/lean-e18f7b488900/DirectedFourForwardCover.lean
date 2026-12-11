@@ -18,7 +18,7 @@ is empty, and Collatz is equivalent to `Forward ReachesOne` alone, which stays o
 
 namespace CollatzConjecture.DirectedFourForwardCover
 
-open DirectedFourTwoStepCert (Cert2 lift3 sdiff level valid_append)
+open DirectedFourTwoStepCert (Cert2 lift3 level valid_append)
 open DirectedFourTowerGap (Forward)
 
 /-- All two-step certificates. -/
@@ -35,13 +35,13 @@ def newAt (M : ℕ) : List ℕ :=
   (DirectedFourAddressGatesNine.certs.filter (fun C => decide (C.m = M))).map (·.k0)
 
 def U9 : List ℕ := List.range 9
-def U27 : List ℕ := sdiff (lift3 9 U9) (newAt 27)
-def U81 : List ℕ := sdiff (lift3 27 U27) (newAt 81)
-def U243 : List ℕ := sdiff (lift3 81 U81) (newAt 243)
-def U729 : List ℕ := sdiff (lift3 243 U243) (newAt 729)
-def U2187 : List ℕ := sdiff (lift3 729 U729) (newAt 2187)
-def U6561 : List ℕ := sdiff (lift3 2187 U2187) (newAt 6561)
-def U19683 : List ℕ := sdiff (lift3 6561 U6561) (newAt 19683)
+def U27 : List ℕ := DirectedFourTwoStepCert.sdiff (lift3 9 U9) (newAt 27)
+def U81 : List ℕ := DirectedFourTwoStepCert.sdiff (lift3 27 U27) (newAt 81)
+def U243 : List ℕ := DirectedFourTwoStepCert.sdiff (lift3 81 U81) (newAt 243)
+def U729 : List ℕ := DirectedFourTwoStepCert.sdiff (lift3 243 U243) (newAt 729)
+def U2187 : List ℕ := DirectedFourTwoStepCert.sdiff (lift3 729 U729) (newAt 2187)
+def U6561 : List ℕ := DirectedFourTwoStepCert.sdiff (lift3 2187 U2187) (newAt 6561)
+def U19683 : List ℕ := DirectedFourTwoStepCert.sdiff (lift3 6561 U6561) (newAt 19683)
 
 set_option maxRecDepth 100000 in
 theorem U19683_eq : U19683 = two.map Cert2.k0 := by decide +kernel
@@ -54,7 +54,7 @@ private theorem of_new {M k : ℕ} (h : k % M ∈ newAt M) :
   exact ⟨C, hC1, by rw [hm, ← e]⟩
 
 private theorem step {m M k : ℕ} {U : List ℕ} (hM : M = 3*m) (hm : 0 < m)
-    (h : k % m ∈ U) : k % M ∈ sdiff (lift3 m U) (newAt M) ∨
+    (h : k % m ∈ U) : k % M ∈ DirectedFourTwoStepCert.sdiff (lift3 m U) (newAt M) ∨
       ∃ C ∈ DirectedFourAddressGatesNine.certs, k % C.m = C.k0 :=
   (level hM hm h).imp id of_new
 
@@ -96,7 +96,7 @@ theorem collatz_iff_forward :
     have e := TriplingSparsePivotWallet.sparse_index sp
     unfold TriplingRankedPivotCore.B at e
     rcases cover (b/144) with c | c
-    · exact absurd c ncov
+    · exact (ncov c).elim
     · revert pb
       rw [e]
       exact DirectedFourTwoStepCert.up_of_mem

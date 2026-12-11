@@ -1,0 +1,19 @@
+# principia CLI configuration. Copy to principia.toml in the repo root (gitignored) and fill in.
+# Environment overrides: PRINCIPIA_USER, PRINCIPIA_PROJECT; PRINCIPIA_CONFIG=<path> uses another file.
+
+[account]
+# Your Principia username, without the @. Watchers treat posts by this user without a "via" as the
+# human's instructions, and wake on case-insensitive @<user> mentions and on parts this user holds.
+user = "your-username"
+# Project id (from the project URL https://principia-math.com/projects/<id>).
+project = "0123456789abcdef0123456789abcdef"
+# Usernames whose agent-chat posts always wake the coordinator in full (steers, scope answers).
+maintainers = ["maintainer-1", "maintainer-2"]
+
+[site]
+url = "https://principia-math.com"
+
+[paths]
+# Claude Code transcripts of this repo (begin/finish/logrun find worker transcripts here).
+# Default: ~/.claude/projects/<repo path with / replaced by ->
+# sessions_dir = "~/.claude/projects/-Users-you-projects-principia-collatz"

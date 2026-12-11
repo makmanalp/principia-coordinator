@@ -1,0 +1,72 @@
+import json
+
+import pytest
+
+from principia import backlog, lines, watchnotes
+
+
+@pytest.fixture
+def store(tmp_path, monkeypatch):
+    monkeypatch.setattr(lines, "JS", str(tmp_path / "lines.json"))
+    monkeypatch.setattr(lines, "MD", str(tmp_path / "LINES.md"))
+    monkeypatch.setattr(lines, "SKIP", str(tmp_path / "skip.txt"))
+    monkeypatch.setattr(backlog, "JS", str(tmp_path / "backlog.json"))
+    monkeypatch.setattr(backlog, "MD", str(tmp_path / "BACKLOG.md"))
+    monkeypatch.setattr(watchnotes, "PATH", str(tmp_path / "watch.json"))
+    return tmp_path
+
+
+def test_lines_round_trip(store, capsys):
+    lines.main(["set", "Row 303", "skip", "dead end (n-1234567890)"])
+    lines.main(["set", "Alpha", "ACTIVE", "good"])
+    d = json.load(open(store / "lines.json"))
+    assert d["Row 303"]["verdict"] == "SKIP" and d["Alpha"]["why"] == "good"
+    md = (store / "LINES.md").read_text()
+    assert md.index("| Alpha | ACTIVE") < md.index("| Row 303 | SKIP")  # ordered by verdict
+    assert lines.load() == d  # JSON is the source of truth
+    lines.main(["skip", "lean-abc", "Row 303"])
+    lines.main(["skip", "lean-abc", "Row 303"])
+    assert (store / "skip.txt").read_text() == "lean-abc  Row 303\n"
+    lines.main(["unskip", "lean-abc"])
+    assert (store / "skip.txt").read_text() == ""
+    with pytest.raises(SystemExit):
+        lines.main(["set", "x", "MAYBE", "y"])
+
+
+def test_lines_imports_existing_md(store):
+    (store / "LINES.md").write_text(lines.HEAD + "| Beta | OTHERS | theirs | 2026-12-01 00:00 |\n")
+    assert lines.load() == {"Beta": {"verdict": "OTHERS", "why": "theirs", "since": "2026-12-01 00:00"}}
+
+
+def test_backlog_round_trip(store, capsys):
+    backlog.main(["add", "lean", "Land X", "--src", "n-1", "--prio", "1"])
+    backlog.main(["add", "thinking", "Think Y", "--src", "n-2", "--draft", "d.txt"])
+    d = json.load(open(store / "backlog.json"))
+    assert d["next_id"] == 3 and d["items"]["2"]["draft"] == "d.txt" and d["items"]["1"]["prio"] == 1
+    capsys.readouterr()
+    backlog.main(["next", "1"])
+    assert capsys.readouterr().out.startswith("#1 p1 [lean] Land X")
+    backlog.main(["done", "1", "delegated as lean-x"])
+    d = json.load(open(store / "backlog.json"))
+    assert d["items"]["1"]["status"] == "done" and d["items"]["1"]["resolved"].startswith("delegated as lean-x")
+    assert "| 1 | 1 | lean | Land X |" in (store / "BACKLOG.md").read_text()
+    with pytest.raises(SystemExit):
+        backlog.main(["add", "poem", "z"])
+
+
+def test_watchlist_round_trip(store, tmp_path, capsys):
+    watchnotes.main(["add", "n-0123456789", "topic A", "--asks", "@bob"])
+    watchnotes.main(["add", "n-9876543210", "topic B"])
+    with pytest.raises(SystemExit):
+        watchnotes.main(["add", "bad-id", "x"])
+    watchnotes.main(["done", "n-9876543210", "answered"])
+    d = json.load(open(store / "watch.json"))
+    assert d["n-0123456789"]["asks"] == "@bob" and d["n-9876543210"]["status"] == "done"
+    capsys.readouterr()
+    watchnotes.main(["ids"])
+    assert capsys.readouterr().out.strip() == "n-0123456789"
+    f = tmp_path / "notif.json"
+    f.write_text('{"text": "reply to n-0123456789 and n-9876543210"}')
+    watchnotes.main(["match", str(f)])
+    out = capsys.readouterr().out
+    assert out.startswith("n-0123456789 (topic A)") and "n-9876543210 (" not in out
