@@ -1,0 +1,4 @@
+L=256 live row-0 samples 20000; lower arm funded in horizon 19992 (99.9600%)
+  direct: orbit hits 9c-1, c<B: 152 (0.7600%); and c in S: 30 (0.1500%); with in-horizon liveness condition: 4 (0.0200%)
+  direct + c,B funded in horizon: 30 (0.1500%); same with in-horizon liveness condition: 4 (0.0200%)
+  first direct relay clock histogram: [(12, 11), (15, 5), (20, 2), (23, 3), (26, 2), (29, 2), (34, 1), (37, 2), (39, 1), (45, 1)]

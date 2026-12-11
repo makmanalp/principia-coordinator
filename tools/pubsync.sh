@@ -13,16 +13,17 @@ rsync -a --delete \
   --exclude log --exclude 'work/data' --exclude '*.pdf' --exclude 'work/library/*/text.txt' \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
   --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' \
-  "$SRC/CLAUDE.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" "$DST/"
+  "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" "$DST/"
 # CLAUDE.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
-python3 -I - "$DST/CLAUDE.md" <<'EOF'
+for F in "$DST/CLAUDE.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'
 import re, sys
 p = sys.argv[1]; s = open(p).read()
-i = s.find("- Token cost:")
+i = s.find("## Token cost and budget") if p.endswith("COORDINATOR.md") else s.find("- Token cost:")
 if i >= 0:
     s = s[:i] + "- Token cost: `ccusage session --since <YYYYMMDD> --breakdown --offline` (plan and budget details kept local).\n"
 open(p, "w").write(s)
 EOF
+done
 # local paths -> neutral placeholders
 LC_ALL=C find "$DST" -path "$DST/.git" -prune -o -type f \( -name '*.md' -o -name '*.py' -o -name '*.sh' -o -name '*.txt' -o -name '*.lean' -o -name '*.js' -o -name '*.json' -o -name '*.out' \) -print0 |
   xargs -0 perl -pi -e 's#<repo>#<repo>#g; s#<tmp> s#<tmp>"\x27)]*#<tmp>#g; s#<home>#<home>#g'

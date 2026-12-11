@@ -4,6 +4,9 @@ Replaces repeated sleep + check_status polling: one wake-up instead of many.
 usage:
   python3 -I tools/waitland.py --check <check-id> [--max-min 45]   # preferred: sees failures too
   python3 -I tools/waitland.py <Collatz/Community/Ledger/Name.lean> [--max-min 45]
+  python3 -I tools/waitland.py --check <check-id> --wake 270     # cache-warm mode (workers): exits after
+      270 s with "WAITING <id>" if not finished; rerun it. A wake-up every 270 s keeps your prompt cache
+      warm (~$0.05 per wake) instead of paying a ~$0.5 cache rewrite after a long silent wait.
 Run it with run_in_background. With --check it polls the public check API
 (https://principia-math.com/api/collatz/check?id=<id>, no MCP call) and prints
 DONE ok=… landed=… or FAILED with the first lines of the verdict, or TIMEOUT.
@@ -45,6 +48,9 @@ def wait_check(cid, mx):
                 body = "\n".join(errs[:8]) if errs else v[:1500]
                 print(f"FAILED {cid} landed={d.get('landed')} path={d.get('path')} after {mins} min\n{body}")
             return
+        if WAKE and time.time() - start + 60 > WAKE:
+            print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun waitland --check {cid} --wake {WAKE}")
+            return
         time.sleep(60)
     print(f"TIMEOUT {cid}: not finished after {mx:.0f} min")
 
@@ -67,8 +73,13 @@ def wait_path(path, mx):
     print(f"TIMEOUT {path}: not landed after {mx:.0f} min; use --check <id> to see failures")
 
 
+WAKE = 0
+
+
 def main():
+    global WAKE
     a = sys.argv[1:]
+    WAKE = int(a[a.index("--wake") + 1]) if "--wake" in a else 0
     if not a:
         sys.exit(__doc__)
     mx = float(a[a.index("--max-min") + 1]) if "--max-min" in a else 45

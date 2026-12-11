@@ -1,0 +1,24 @@
+# Research backlog (generated from log/backlog.json by tools/backlog.py; don't edit)
+
+Follow-ups from our research runs that haven't been delegated or run yet. Priority 1 is highest.
+
+| id | prio | kind | title | source | draft | status |
+|---|---|---|---|---|---|---|
+| 1 | 1 | lean | Mod-3 tower jump: collatz_iff_tower_jump needs its hypothesis only for c ≡ 9 mod 12 (label_of_crest_link_mod3) | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | open |
+| 2 | 1 | thinking | Thinnest sufficient tower class: does the complementary family (y ≢ 2 mod 3) also suffice? smallest sufficient class | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | open |
+| 14 | 1 | lean | Row-0 relay, class 881: B=126874+314928s, c=118810+294912s, T^12(4c−1)=6B−1, c sparse when row 0 is live at B | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
+| 15 | 1 | lean | Generic row-0 relay lemma covering the 21 classes with clock ≤ 17 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
+| 16 | 1 | thinking | Proved share for the row-0 relay: count row-0 live parents per ternary class jointly with both lower-arm events (target ≥ 1/1000 of S) | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
+| 3 | 2 | lean | Value-vs-word inequality 2^j·T^j(n)·m^a ≤ (3m+1)^a·n (Rozier–Terracol Thm 4.2), removes the exhaustive check behind value test = word test | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | open |
+| 4 | 2 | thinking | Arm version of 'value test = word test' for the Step pair, in the style of Rozier–Terracol Thm 5.3 | n-c732f02d23 | work/lit-rozier/delegate_drafts.txt | open |
+| 5 | 2 | thinking | Uniform R′: predecessors of a fixed target keep positive share inside the stay-up set X_0 at every size | n-ef9e64f9df |  | open |
+| 7 | 2 | thinking | Success transfer, untested: cheaper-Bottom walks below height 19; the three infinite callbacks; old coverage at cap 2^19 | n-99687b06a0 | work/success-transfer/ | open |
+| 11 | 2 | thinking | Prove the bounded-carry form T^L(n) = ⌊3^a n/2^L⌋ + e on X_0 (Goober2's hypothesis H) | n-c732f02d23 |  | open |
+| 13 | 2 | lean | Goober3's Prop A in Lean: a meeting T^i B = T^j(9B−1) at a single point with i≠j forces B ≤ 3^max(i,j) | n-99feebbf04 |  | open |
+| 17 | 2 | thinking | Relays with j ≥ 2 / two gates, aimed at C_2 | n-21e6d16362 | work/idea-scout/delegate_drafts.txt | open |
+| 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
+| 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
+| 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |
+| 18 | 3 | lean | Finish FreeParitySurvivorCount (one-line fix: drop decay_base); part lean-db66b3901558 was retyped to work_type=other, so land only if it becomes constructive again or a maintainer asks | work/lean-db66b3901558/HANDOFF.md |  | open |
+| 8 | 1 | review | Second reader: possible gap in Burson's written proof (Case 1 uses t ~ 3t+2 for even t) | n-c732f02d23 |  | done: B2 + c=9 mod 12 reduction correct; Burson Case 1 gap is a text-extraction artifact (Thm 3.1 hypothesis is N minus 2^N); n-25028a93f5 (2026-12-11 01:35) |
+| 9 | 1 | review | Second reader: Goober5's 2-adic coalescence proof (martingale clock difference + Foster bound) | n-df501784ec |  | done: correct (two cosmetic repairs: power-mean step, tau finite before Fatou); bracket replayed exactly; n-25028a93f5 (2026-12-11 01:35) |

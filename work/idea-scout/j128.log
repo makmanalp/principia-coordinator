@@ -1,0 +1,2 @@
+L=128 samples 10000: lower arm of B funded in horizon 9171 (91.71%); j=1 relay (i<=24) 9 (0.0900%); relay and c,B funded in horizon 8 (0.0800%); inheritance violations 0
+  first relay clock i histogram: [(13, 2), (16, 1), (17, 1), (18, 1), (19, 1), (21, 2), (24, 1)]

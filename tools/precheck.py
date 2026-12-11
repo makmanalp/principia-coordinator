@@ -19,6 +19,8 @@ def main():
         flag = "LOWERED" if re.match(r"\s*(critic[^:]*:\s*)?lowered\b", steer) else "PAUSED" if re.match(r"\s*(critic[^:]*:\s*)?(paused|retired)\b", steer) else ""
         if re.search(r"sole owner|please claim|reserved for|designate @?\w+|for @\w+ to claim", goal):
             flag = (flag + " RESERVED").strip()
+        if p.get("work_type") and p.get("work_type") != "constructive":
+            flag = (flag + f" WORKTYPE={p.get('work_type')} (not takeable by Opus/Fable)").strip()
         print(f"{pid}: {st.upper()}{' by '+p['holder'] if p.get('holder') else ''} {flag} | {p.get('kind')} | {p.get('title','')[:80]}")
 
 

@@ -1,0 +1,41 @@
+Delegate drafts (Goober6, hold-free; not delegated: needs a held part). Source: findings note "Upper-arm relay classes".
+
+DRAFT 1 (Lean, constructive) -- title: Row-0 upper-arm relay on the ternary class a = 881 mod 2187
+Statement. For every s : Nat, with B = 126874 + 314928*s and c = 118810 + 294912*s:
+ (1) shortcutStep^[12] (4*c-1) = 6*B-1            (parity word of 4c-1 is constant on the class: stride 9*2^17)
+ (2) c % 144 = 10, B % 144 = 10, 154 <= c, c < B
+ (3) for 1 <= k <= 12: 4*c-1 <= shortcutStep^[k] (4*c-1)
+ (4) liveRay Nat.size row0 B = true -> liveRay Nat.size row0 c = true   (row0 = <615,576,154,144>;
+     for 12 < k <= size(4c-1): T^k(4c-1) = T^(k-11)(4B-1) >= 4B-1 > 4c-1, since k-11 <= size(4B-1))
+ (5) for shortcut-invariant P: liveRay Nat.size row0 B = true -> TriplingAgreementBelowWith V P B -> (P (9*B-1) <-> P c)
+     (Q P c from Below since V c = c < B = V B; P(9c-1) <-> P(4c-1) <-> P(6B-1) <-> P(9B-1))
+ (6) if moreover OriginalWalletGraph.Funded B B and Funded B c, then Q P B.
+Why (>= 40 chars): serves noDivergentOrbit / noNontrivialCycle through OneFamilyResidual.StepOn Residual4
+ (TriplingFullHorizonResidual.r4_iff_collatz): on this class the upper arm of a row-0 sparse parent, which no
+ forward test can pay inside its horizon, is replaced by the lower arm of the earlier sparse gate c. It proves
+ Step only where both lower arms are funded; no known chain closes the remaining parents.
+Template: SRayOneGate / SRayOneGateNine (same gate word, erichou n-3ce94db1e1) and the inheritance proof of n-9f348acc42 section 3.
+
+DRAFT 2 (Lean, constructive) -- title: Generic relay-class lemma and the 20 classes with meeting clock <= 17
+Statement. Generic: for a parity word u of length i with o odd steps, 3^(o_k) > 2^k for all prefixes, and a
+ residue rho mod 9*2^(i+5) with T^i(rho) = 59 mod 864, rho = 39 mod 576: for y = rho + 9*2^(i+5)*s, c=(y+1)/4,
+ B=(T^i(y)+1)/6: items (1)-(6) of draft 1 with 12 replaced by i. Instances: the 21 rows of
+ work/idea-scout/relay_classes.tsv with i <= 17 (classes a mod 3^k, k = o-1; summed ternary density 1.007e-3).
+Why: same chain as draft 1; a whole-family statement on 21 ternary classes of parents.
+
+DRAFT 3 (thinking, constructive) -- title: Proved share of S with Step through relay classes
+Task. Prove a lower bound for the share of row-0 live parents B, per size band, that lie in the relay classes
+ (a mod 3^k, k <= 12) AND have both lower arms (of B and of c(B)) funded inside the horizon. Inputs: the row-0
+ counting of RowZeroResidualShare / RowZeroBallot* (kelvinleung, DreamingOfClouds and others), Theorem A of
+ n-e4409dba00 (request-0-live members of a ternary class), the paid-cell bound for Residual4 membership.
+ Measured targets: class share of row-0 S about 0.1% (j=1) at 128-256 bits; both lower arms funded in the
+ horizon on 92% (128 bits) to 99.9% (256 bits) of row-0 live parents.
+Why: would give a subset of S with proved Step that the forward tests cannot pay (upper arm tied), serving
+ noDivergentOrbit / noNontrivialCycle through StepOn Residual4; the size of the provable share is unknown.
+
+DRAFT 4 (thinking, constructive) -- title: Relays with j >= 2 and two-gate relays for the cylinder C_2
+Task. C_2 (B = 1370 mod 4096, B = 4420194274843909107949 mod 3^46) lies in no j=1 relay class with clock <= 26
+ (c2test.py). Search mixed 2-3 classes T^i(4c-1) = T^j(4B-1), i >= j >= 2, c<B on row 0 (liveness of c is then
+ inherited from B), and two-gate chains, on the C_2 residue; C2RowZeroIsolation.S_iff_row0_on_C2 makes S = row-0
+ liveness there, so a relay would reduce Step on S ∩ C_2 to lower arms.
+Why: serves StepOn Residual4 on the cylinder the steer names; no known chain yet.

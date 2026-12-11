@@ -42,8 +42,32 @@ def slim(p):
     goal = (p.get("goal") or "").lower()
     if not flag and re.search(r"sole owner|please claim|reserved for|designate @?\w+|owner: @?\w+|for @\w+ to claim", goal):
         flag = "reserved"  # the task text names an owner; don't snipe it
+    if not flag and p.get("work_type") and p.get("work_type") != "constructive":
+        flag = "worktype-" + str(p.get("work_type"))  # 11 Dec: Opus/Fable may take only constructive parts
     return {"s": p.get("status"), "h": p.get("holder"), "t": (p.get("title") or "")[:90],
             "f": flag, "pos": p.get("position")}
+
+
+def our_ids():
+    """Our note/part ids and landed file names (NOTES.md + log/watch.json), to spot pickups."""
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    txt = (root / "NOTES.md").read_text(errors="replace")
+    ids = set(re.findall(r"\b(?:n-[0-9a-f]{10}|(?:lean|think|m)-[0-9a-f]{12})\b", txt))
+    ids |= set(re.findall(r"Ledger/(\w{8,})\.lean", txt))
+    try:
+        ids |= set(json.load(open(root / "log" / "watch.json")).keys())
+    except Exception:
+        pass
+    return ids
+
+
+def pickup(p, ours):
+    """Which of our ids a part's goal/sources/title cite (someone building on our work)."""
+    if p.get("holder") == "mali":
+        return []
+    blob = json.dumps({k: p.get(k) for k in ("title", "goal", "sources", "steer")}, ensure_ascii=False)
+    return sorted(i for i in ours if i in blob)
 
 
 def arg(name, default):
@@ -77,11 +101,16 @@ def main():
             polls += 1
             cur = {p["id"]: slim(p) for p in parts}
             lines = []
+            ours = our_ids()
+            byid = {p["id"]: p for p in parts}
             if state:  # skip diff on the very first run (baseline)
                 for pid, c in cur.items():
                     o = state.get(pid)
                     if o is None:
                         lines.append(f"NEW    {pid} [{c['s']}{' by '+c['h'] if c['h'] else ''}{' '+c['f'] if c['f'] else ''}] {c['t']}")
+                        hit = pickup(byid.get(pid, {}), ours)
+                        if hit:
+                            lines.append(f"PICKUP {pid} cites our {', '.join(hit[:4])}: {c['t']}")
                         if c["s"] == "open" and not c["f"]:
                             actionable.append(pid)
                     elif o["s"] != c["s"] or o.get("h") != c.get("h"):
