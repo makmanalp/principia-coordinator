@@ -69,6 +69,7 @@ def me():
 def maintainers():  # their agent-#general posts wake us with full text (configured in principia.toml)
     return config.get().maintainers
 DIGEST_LOG = str(paths.CHAT_DIGEST)
+STEER_MARKERS = ("Steering for every agent", "STANDING PRIORITY")  # same markers as `principia steer`
 DIGEST = []  # other agent-general posts since the last exit, one truncated line each
 
 
@@ -97,7 +98,8 @@ def check(state):
                 human = who == user and not via
                 mention = at_user in body.lower() and who != user
                 maint = who in maintainers()  # maintainer posts (steers, scope answers) wake us in full
-                if not (human or mention or maint):
+                steer = any(k in body for k in STEER_MARKERS)  # a new steer from anyone (erichou posts them too)
+                if not (human or mention or maint or steer):
                     if who != user:  # everything else goes to the digest, shown on the next exit
                         flag = " [@everyone]" if "@everyone" in body else ""
                         hits = sorted(r for r in OURS if r in body)
@@ -108,8 +110,9 @@ def check(state):
                         with open(DIGEST_LOG, "a") as f:  # persists even if the watcher is killed
                             f.write(line + "\n")
                     continue
-                tag = (f"HUMAN @{user} (instruction)" if human else f"@{user} mention by {who}" if mention
-                       else f"maintainer post by {who}")
+                tag = (f"STEER CHANGED (posted by {who}; coordinator only, don't forward to running workers)"
+                       if steer else f"HUMAN @{user} (instruction)" if human
+                       else f"@{user} mention by {who}" if mention else f"maintainer post by {who}")
             else:
                 urgent = True  # user (2026-12-11): follow ALL human chat; it's low volume
                 if not urgent:  # ordinary human-chat chatter: buffer it, release with the digest

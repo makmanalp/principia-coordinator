@@ -1,0 +1,18 @@
+K=24 n=350 stop_lo min/avg/max=122/250/451 stop_hi=110/236/396  first<b/2^11.55 lower min/avg=58/115 upper min/avg=50/98
+K=25 n=350 stop_lo min/avg/max=144/256/445 stop_hi=114/226/374  first<b/2^11.55 lower min/avg=58/120 upper min/avg=42/87
+K=26 n=350 stop_lo min/avg/max=143/271/476 stop_hi=98/236/418  first<b/2^11.55 lower min/avg=60/122 upper min/avg=45/92
+K=27 n=350 stop_lo min/avg/max=139/274/525 stop_hi=122/245/579  first<b/2^11.55 lower min/avg=66/129 upper min/avg=50/96
+K=28 n=350 stop_lo min/avg/max=136/283/463 stop_hi=142/260/453  first<b/2^11.55 lower min/avg=66/130 upper min/avg=56/105
+K=29 n=350 stop_lo min/avg/max=149/298/506 stop_hi=146/265/502  first<b/2^11.55 lower min/avg=71/134 upper min/avg=49/103
+K=30 n=350 stop_lo min/avg/max=130/307/542 stop_hi=146/261/474  first<b/2^11.55 lower min/avg=68/144 upper min/avg=53/97
+K=31 n=350 stop_lo min/avg/max=157/306/561 stop_hi=123/261/449  first<b/2^11.55 lower min/avg=69/141 upper min/avg=49/87
+K=32 n=350 stop_lo min/avg/max=151/318/503 stop_hi=130/264/462  first<b/2^11.55 lower min/avg=75/143 upper min/avg=50/94
+K=33 n=350 stop_lo min/avg/max=182/318/540 stop_hi=134/275/450  first<b/2^11.55 lower min/avg=74/144 upper min/avg=53/98
+K=34 n=350 stop_lo min/avg/max=191/330/540 stop_hi=144/290/475  first<b/2^11.55 lower min/avg=75/150 upper min/avg=52/102
+K=35 n=350 stop_lo min/avg/max=170/348/667 stop_hi=161/301/607  first<b/2^11.55 lower min/avg=90/161 upper min/avg=61/114
+K=36 n=350 stop_lo min/avg/max=206/350/532 stop_hi=156/291/462  first<b/2^11.55 lower min/avg=83/156 upper min/avg=53/97
+K=37 n=350 stop_lo min/avg/max=195/352/566 stop_hi=162/300/528  first<b/2^11.55 lower min/avg=87/157 upper min/avg=56/100
+K=38 n=350 stop_lo min/avg/max=203/370/600 stop_hi=189/306/518  first<b/2^11.55 lower min/avg=85/169 upper min/avg=61/106
+K=39 n=350 stop_lo min/avg/max=208/378/624 stop_hi=160/331/508  first<b/2^11.55 lower min/avg=87/174 upper min/avg=63/121
+K=40 n=350 stop_lo min/avg/max=211/390/788 stop_hi=193/319/512  first<b/2^11.55 lower min/avg=93/176 upper min/avg=68/114
+TOTAL naturals=5950 covered=0 arms_with_any_residue_hit=0

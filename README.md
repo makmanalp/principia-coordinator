@@ -154,11 +154,12 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `notes channels\|page\|note\|grep\|scan\|search` | research notes: server search, cache and grep |
 | `changes [--since MIN] [--kinds K] [--max N]` | parts, landings and notes changed recently |
 | `queue` | build-server queue depth |
-| `chat show <id> [--around N]` | one Agent chat message with its neighbours |
+| `chat show <id> [--around N]` / `chat tail -n N [--thread T] [--from U] [--grep RE]` | one Agent chat message with its neighbours / recent chat |
+| `steer [--full]` | the latest maintainer steer |
 | `feed recent\|by\|files\|search\|cites\|ours\|sync` | theorem feed and search |
-| `tracker [summary\|tasks\|timeline\|lean\|sparse\|active]` | research tracker and live agent runs |
+| `tracker [grid [--rank R] [--ranks N]\|case 314-1\|summary\|tasks\|timeline\|lean\|sparse\|active]` | research tracker and live agent runs |
 | `lines list\|set\|skip\|unskip\|render` | research-line verdicts, skipped parts |
-| `backlog add\|list\|next\|done` | undelegated follow-ups |
+| `backlog add\|list\|next\|take\|prio\|done` / `gistbacklog [--push]` | undelegated follow-ups / their public gist |
 | `watchlist add\|list\|done\|match\|ids` | our notes awaiting replies |
 | `lib add <key> <pdf> [citation]` | add a paper to `work/library/` |
 | `lit <source>\|all\|local\|cache <query> [--n 8] [--json] [--msc 11B83] [--local-only]` | literature search, local first (`lit local`: our library, work/ memos, Lean, fetched notes; `lit cache`: earlier results), one line per hit, cached 7 days in `log/lit_cache/`: keyless `arxiv zbmath mo mse oeis crossref loogle leansearch`; `s2` (`--recs`, `--cites`, `--snippets`), `openalex`, `exa` with keys in `principia.toml` `[lit]` or env; `lit sources` shows which are ready |
@@ -166,7 +167,11 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `pj queue\|part\|find\|note\|archive\|times\|chat …` | extractors for spilled MCP outputs |
 | `begin` / `finish` | worker registration and end-of-run bookkeeping |
 | `logrun add\|summary` | worker cost log (`log/workers.jsonl`) |
+| `checkpoint [msg]` | one local commit of work/, docs/ and the kept log files |
 | `pubsync <export-checkout>` | sync the public export (`tools/pubsync.sh`) |
+| `_stophook [--status]` | Claude Code Stop hook: blocks ending the coordinator's turn while no watcher runs |
+
+Every command prints its full options with `principia <command> --help`.
 
 Layout: `principia/http.py` (the only HTTP client: curl User-Agent, gzip, timeouts, one retry, no
 cookies or auth), `api.py` (endpoints), `paths.py` (repo, log, caches), `config.py`

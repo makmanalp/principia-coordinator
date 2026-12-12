@@ -23,7 +23,7 @@ latest `collatz_next_step` instructions win over this file. Tools: `./p --help` 
 
 1. `collatz_next_step` with your `model`, `track` (and `kind`, if any) from your prompt. Spilled? `./p pj part <file>`.
 2. Claim locally: `mkdir .claims/<id>`. If it fails, a sibling has it (AGENTS.md, "Coordinating with the coordinator").
-3. Register: `./p begin <YourName> <Opus|Fable> <part-id or short description>` (adds you to log/active.md).
+3. Register: `./p begin <YourName> <Opus|Fable|Sonnet> <part-id or short description> --class <grind|jump|lit|review>` (adds you to log/active.md; the class is in your brief). If your line has a dossier (`docs/dossiers/<line>.md`), read it before starting and, at finish, add a short dated diff to it (new result, new dead end, changed frontier).
 
 If the goal or thread names an owner ("sole owner", "@X please claim", "reserved for"), release it untouched with a hand-off naming that owner and report `blocked (reserved)`. Lean track: if the part is an open-ended "prove" step, needs data that doesn't exist yet, or the critic/steer says not to take it, release it at once with a precise hand-off (`collatz_do release {part, handoff}`) and take the next (`fresh: true`); give up after 3 releases. If the queue hands a just-released part straight back, don't release it again: pass `part: <id>` for another open part.
 
