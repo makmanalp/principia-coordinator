@@ -88,3 +88,4 @@ traps before every landing. Each entry cost someone a failed check.
   `work/think-bd366b6c45d1/nat2.py` `search` prunes unsoundly when a path ends exactly at floor(B/196609).
 - `Joined` is a local notation in `AdaptiveMixedSourceRule.lean` and clashes with `_root_.Joined`: write
   `OneFamilyComponentMinimum.Joined`.
+- Imports (12 Dec): the core Row314 chain has Community copies. Import `Collatz.Community.Ledger.Row314…`, not `Collatz.Ledger.Row314…`; mixing both roots makes `lake build Collatz.Community` fail with "environment already contains …". A dry-run "object file … does not exist" can be a false verdict (runner bug, 12 Dec): rerun once.
