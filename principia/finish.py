@@ -53,15 +53,23 @@ def git(*args):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    argv = list(argv)
+    cls = None
+    if "--class" in argv:
+        i = argv.index("--class")
+        cls = argv[i + 1] if i + 1 < len(argv) else None
+        del argv[i:i + 2]
     if len(argv) != 5:
         sys.exit(__doc__)
     worker, track, part, outcome, result = argv
+    from principia import begin
+    cls = begin.pop_class(worker) or cls
     now = datetime.datetime.now(datetime.timezone.utc)
     agent = find_agent(worker)
     cost = ""
     if agent:
         r = subprocess.run([sys.executable, "-I", str(REPO / "principia.py"), "logrun", "add", agent, worker,
-                            track, part, outcome, result], capture_output=True, text=True)
+                            track, part, outcome, result] + (["--class", cls] if cls else []), capture_output=True, text=True)
         if r.returncode != 0:
             print("logrun failed:", r.stderr.strip()[:300])
         else:

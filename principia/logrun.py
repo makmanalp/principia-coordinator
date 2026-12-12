@@ -3,6 +3,8 @@
 usage (principia logrun …; old path python3 -I tools/logrun.py …):
   python3 -I tools/logrun.py add <agent-id> <worker> <track> <part> <outcome> [note]
       outcome: landed | done | released | blocked
+  python3 -I tools/logrun.py plateau [--n 3]   lines where the last n workers had no landing (hint only)
+  add ... [--class grind|jump|lit|review]
   python3 -I tools/logrun.py summary [--last N | --all]   totals + the newest N rows (default 15)
 
 Tokens and cost come from ccusage (run against the worker's transcript alone), so caching and
@@ -55,7 +57,7 @@ def scan(path):
     return (min(times), max(times)) if times else (None, None), tools, peak
 
 
-def add(agent_id, worker, track, part, outcome, note=""):
+def add(agent_id, worker, track, part, outcome, note="", cls=None):
     path = transcript(agent_id)
     totals, models = ccusage(path)
     (start, end), tools, peak = scan(path)
@@ -69,6 +71,8 @@ def add(agent_id, worker, track, part, outcome, note=""):
                input=totals["inputTokens"], output=totals["outputTokens"],
                cache_write=totals["cacheCreationTokens"], cache_read=totals["cacheReadTokens"],
                cost_usd=round(totals["totalCost"], 2), agent_id=agent_id)
+    if cls:
+        row["class"] = cls
     LOG.parent.mkdir(exist_ok=True)
     # one row per agent: a second `add` (the coordinator re-logging, or a resumed worker finishing again)
     # replaces the earlier row instead of double-counting its cost
@@ -102,13 +106,57 @@ def summary(last=15):
         by[k] = (n + 1, c + r["cost_usd"])
     for (m, o), (n, c) in sorted(by.items()):
         print(f"  {m:32} {o:9} n={n}  total ${c:.2f}  avg ${c / n:.2f}")
+    classed = [r for r in rows if r.get("class")]
+    if classed:
+        print("  by class:")
+        for c in sorted({r["class"] for r in classed}):
+            rs = [r for r in classed if r["class"] == c]
+            oc = {}
+            for r in rs:
+                oc[r["outcome"]] = oc.get(r["outcome"], 0) + 1
+            print(f"    {c:8} runs={len(rs)} ${sum(r['cost_usd'] for r in rs):.2f}  " + " ".join(f"{k}={v}" for k, v in sorted(oc.items())))
     print(f"  total: {len(rows)} run(s), ${sum(r['cost_usd'] for r in rows):.2f}")
+
+
+def plateau(n=3):
+    """Hint: lines where our last n finished workers produced no landing (outcome none/blocked/released/done
+    without a landed row). A "line" is the part id (non-'none'), plus note-thread keywords (n-ids and
+    CamelCase / b<digits>_<digits> identifiers) found in the result text. Not a gate."""
+    import re
+    rows = [json.loads(l) for l in open(LOG) if l.strip()] if LOG.exists() else []
+    lines = {}
+    for r in rows:
+        keys = set()
+        if r.get("part") and r["part"] != "none":
+            keys.add("part " + r["part"])
+        for t in re.findall(r"\b(?:[A-Z][a-z0-9]+){2,}\w*|\bb\d+_\d+\b", r.get("note") or ""):
+            keys.add("kw " + t)
+        for k in keys:
+            lines.setdefault(k, []).append(r)
+    hits = 0
+    for k, rs in sorted(lines.items()):
+        last = rs[-n:]
+        if len(last) >= n and all(r["outcome"] in ("none", "blocked", "released", "done") for r in last) \
+                and not any(r["outcome"] == "landed" for r in last):
+            hits += 1
+            cost = sum(r["cost_usd"] for r in last)
+            print(f"{k}: last {n} runs no landing ({', '.join(r['worker'] + ':' + r['outcome'] for r in last)}), ${cost:.2f}")
+    print(f"({hits} plateau hint(s); informal, coordinator's discretion)")
 
 
 def main(argv=None):
     a = sys.argv[1:] if argv is None else argv
-    if a[:1] == ["add"] and len(a) >= 6:
-        add(*a[1:7])
+    if a[:1] == ["add"]:
+        cls = None
+        if "--class" in a:
+            i = a.index("--class")
+            cls = a[i + 1] if i + 1 < len(a) else None
+            del a[i:i + 2]
+        if len(a) < 6:
+            sys.exit(__doc__)
+        add(*a[1:7], cls=cls)
+    elif a[:1] == ["plateau"]:
+        plateau(int(a[a.index("--n") + 1]) if "--n" in a else 3)
     elif a[:1] == ["summary"]:
         summary(None if "--all" in a else int(a[a.index("--last") + 1]) if "--last" in a else 15)
     else:

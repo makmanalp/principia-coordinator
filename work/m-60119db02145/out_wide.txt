@@ -1,0 +1,1 @@
+wide K=41..120 M=3..30 least 2: naturals=4480 covered=0 arms_with_hit=0

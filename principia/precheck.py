@@ -2,7 +2,7 @@
 not lowered/paused? Uses the public per-part endpoint (~1 KB each; no context cost), falling back
 to the full parts list (~5.8 MB) on error.
 
-usage: principia parts precheck <part-id> [<part-id> ...]     (old path: python3 -I tools/precheck.py)
+usage: principia parts precheck <part-id> [<part-id> ...] [--related]   (--related: also search notes on title tokens)     (old path: python3 -I tools/precheck.py)
        principia parts show <part-id>    # = precheck --show: read a part (goal, steer, sources, thread, holder,
                                          # result, notes, checks) without collatz_next_step
        principia parts test              # per-part vs full list agree on one open/held part (+ partwatch --test)
@@ -50,6 +50,33 @@ def show(pid):
             print(f"{k}: {json.dumps(p[k], ensure_ascii=False)[:600]}")
 
 
+def title_tokens(title, k=3):
+    """Distinctive tokens: identifiers (CamelCase, b59049_36992, snake_case) first, then the longest words."""
+    ids = re.findall(r"\b[a-z]?\d+_\d+\b|\b(?:[A-Z][a-z0-9]+){2,}\w*|\b\w+_\w+\b", title)
+    words = sorted({w for w in re.findall(r"[A-Za-z]{7,}", title)}, key=lambda w: -len(w))
+    out = []
+    for t in ids + words:
+        if t not in out and not any(t in o for o in out):
+            out.append(t)
+    return out[:k]
+
+
+def show_related(title):
+    toks = title_tokens(title)
+    if not toks:
+        print("  related: (no distinctive tokens in the title)"); return
+    seen = {}
+    try:
+        for t in toks:
+            for n in (api.notes_search(t, limit=8) or {}).get("notes") or []:
+                seen.setdefault(n.get("id"), n)
+    except Exception as e:
+        print(f"  related: search failed ({type(e).__name__}: {str(e)[:100]})"); return
+    print(f"  related notes for {', '.join(toks)}: {len(seen)} hit(s)")
+    for n in list(seen.values())[:8]:
+        print(f"    {n.get('id')} @{n.get('author')} {(n.get('title') or '')[:90]}")
+
+
 def selftest():
     d = api.parts("open,held", "id,status,holder")
     pid = d["parts"][0]["id"]
@@ -67,6 +94,8 @@ def main(argv=None):
         for pid in [a for a in argv if a != "--show"]:
             show(pid)
         return
+    related = "--related" in argv
+    argv = [a for a in argv if a != "--related"]
     parts = fetch_parts(argv)
     for pid in argv:
         p = parts.get(pid)
@@ -79,6 +108,8 @@ def main(argv=None):
         if p.get("work_type") and p.get("work_type") != "constructive":
             flag = (flag + f" WORKTYPE={p.get('work_type')}").strip()
         print(f"{pid}: {st.upper()}{' by '+p['holder'] if p.get('holder') else ''} {flag} | {p.get('kind')} | {p.get('title','')[:80]}")
+        if related:
+            show_related(p.get("title") or "")
 
 
 if __name__ == "__main__":

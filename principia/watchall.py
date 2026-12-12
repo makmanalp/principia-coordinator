@@ -13,7 +13,7 @@ import subprocess, sys, time
 
 from principia import config, paths
 
-URGENT = ("human chat", "maintainer post", "OUR part", "PICKUP", "cites our", "HOLD EXPIRING")
+URGENT = ("STEER CHANGED", "human chat", "maintainer post", "OUR part", "PICKUP", "cites our", "HOLD EXPIRING")
 
 
 def self_cmd(*args):
