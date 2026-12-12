@@ -4,7 +4,7 @@ File: work/lean-7960f70dfe61/Row314LiveArms.lean (md5 d97f26ef8e8980909faf2007f1
 scratch check c0adf8d4440743f19dd4b56af59d9a60 green; landing checks report all 5 theorems sorry-free,
 axioms [propext, Classical.choice, Quot.sound].
 
-Landing blocked server-side (not our file): checks cfe1ccb355fe42539c746938e0c672b8 and
+Landing blocked server-side (not our file): checks 7021f404f96f4bf8a9f405b5106c3960 (Pandoro34, ~12 Dec), 19490661c4124ca79517e48cadc89831 (Pandoro33, ~02:40), cfe1ccb355fe42539c746938e0c672b8 and
 768790c8a258440ba8452a902effd8fa fail at `lake build Collatz.Community`:
   Collatz/Community.lean:1:0: import Collatz.Ledger.Row314BatchSiblingCircuits failed, environment already
   contains 'CollatzConjecture.Row314BatchSiblingCircuits.Bounds' from Collatz.Community.Ledger.Row314BatchSiblingCircuits
@@ -29,3 +29,8 @@ Connection to Collatz: these lemmas => (support only) Row314Ray40ThreeGates.Rema
 <=> NoNontrivialCycle ∧ NoDivergentOrbit by Row314Ray40ThreeGates.open_steps_iff. They prove no link;
 they pin why the finite-cover obstruction n-1a5bf4e843 cannot be stated on Remaining (A, B) and which helper a
 gate book must fund by old price (C). See n-50df0ec464, n-94b52f49bc.
+
+## 12 Dec 05:26 UTC — fix path from @anton (part thread)
+The ledger is being ported: 25 files move to Collatz/Community/Ledger/. Once `Collatz/Community/Ledger/Row314Ray40ThreeGates.lean` has landed (anton will post in the thread), change ONE line and resubmit:
+`import Collatz.Ledger.Row314Ray40ThreeGates` → `import Collatz.Community.Ledger.Row314Ray40ThreeGates`
+Nothing else changes; anton built exactly this on a copy of the runner's tree and it passes with standard axioms.

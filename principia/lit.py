@@ -18,6 +18,14 @@ Keyless sources:
   crossref    Crossref works (DOI metadata). Polite pool if [lit] crossref_mailto is set
   loogle      Loogle: Lean/Mathlib search by name and type pattern (e.g. "Nat.Prime, Nat.factorial")
   leansearch  LeanSearch: natural-language Mathlib search
+  fc          google-deepmind/formal-conjectures, plain-text grep over a local shallow clone of its .lean files
+              (declaration names + docstrings). `lit fc --sync` clones/pulls it into
+              ~/.cache/principia/formal-conjectures (env PRINCIPIA_EXT_DIR overrides the parent dir).
+              Not network, not cached; `lit local` and `lit all` include it once the clone exists
+  reservoir   Lean package registry (reservoir.lean-lang.org): package names, descriptions, keywords. The site
+              has no search API (the package list is baked into its JS bundle), so the first use downloads that
+              ~50 MB bundle once and keeps a slim index in log/lit_cache for 7 days. `owner/name` queries use
+              the small per-package JSON API instead. `lit all` uses it only when the index is already cached
 Key-ready sources (principia.toml [lit] or env; otherwise one "no key configured" line):
   s2          Semantic Scholar search          (s2_key / S2_API_KEY). --recs <paperId|arXiv:..|DOI:..>
               papers like this; --cites <id> citing papers; --snippets full-text snippet search
@@ -25,8 +33,8 @@ Key-ready sources (principia.toml [lit] or env; otherwise one "no key configured
   exa         Exa search, category research paper (exa_key / EXA_API_KEY)
   --anon      s2/openalex without a key (shared anonymous pool; s2 often answers 429)
 
-Options: --n N (default 8)  --json (machine output)  --refresh (skip the cache)
-`all` uses arxiv, zbmath, mo, crossref (+ s2, openalex, exa when keys are configured); --sources a,b,c overrides.
+Options: --sync (fc only: clone/update the local copy)  --n N (default 8)  --json (machine output)  --refresh (skip the cache)
+`all` uses arxiv, zbmath, mo, crossref (+ s2, openalex, exa when keys are configured; fc if cloned; reservoir if its index is cached); --sources a,b,c overrides.
 Cache: log/lit_cache/ (7 days). Keys are sent only in headers, never printed, logged or cached.
 """
 import argparse
@@ -45,6 +53,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from principia import paths
 
@@ -434,6 +443,208 @@ def src_leansearch(q, n, o):
     return out
 
 
+# ---------------------------------------------------------------- local Lean corpora (fc) and Reservoir
+
+FC_REPO = "https://github.com/google-deepmind/formal-conjectures"
+FC_BRANCH = "main"
+MIN_FREE_GB = 3
+RESERVOIR = "https://reservoir.lean-lang.org"
+DECL = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|unsafe)\s+)*"
+                  r"(theorem|lemma|def|abbrev|structure|inductive|class|instance|axiom|opaque)\s+([^\s:({\[]+)")
+
+
+def ext_dir():
+    """Parent directory for local clones of external corpora (env PRINCIPIA_EXT_DIR overrides)."""
+    return os.path.expanduser(os.environ.get("PRINCIPIA_EXT_DIR") or "~/.cache/principia")
+
+
+def fc_dir():
+    return os.path.join(ext_dir(), "formal-conjectures")
+
+
+def _dir_size(p):
+    tot = 0
+    for dp, _, fns in os.walk(p):
+        for fn in fns:
+            try:
+                tot += os.lstat(os.path.join(dp, fn)).st_size
+            except OSError:
+                pass
+    return tot
+
+
+def fc_sync():
+    """git clone --depth 1 (or pull) formal-conjectures; returns one status line. Refuses on a nearly full disk."""
+    import shutil
+    import subprocess
+    d = fc_dir()
+    os.makedirs(os.path.dirname(d), exist_ok=True)
+    free = shutil.disk_usage(os.path.dirname(d)).free / 1e9
+    if free < MIN_FREE_GB:
+        return f"fc: refusing to sync, only {free:.1f} GB free (< {MIN_FREE_GB} GB)"
+    git = shutil.which("git")
+    if not git:
+        return "fc: git not found"
+    if os.path.isdir(os.path.join(d, ".git")):
+        cmd = [git, "-C", d, "pull", "--ff-only", "--depth", "1", "-q"]
+    else:
+        cmd = [git, "clone", "--depth", "1", "-q", FC_REPO, d]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return f"fc: sync failed: {type(e).__name__}"
+    if r.returncode:
+        return "fc: sync failed: " + (r.stderr.strip().splitlines() or ["git error"])[-1][:200]
+    n = sum(1 for _, _, fns in os.walk(d) for f in fns if f.endswith(".lean"))
+    return f"fc: synced {d} ({n} .lean files, {_dir_size(d) / 1e6:.0f} MB)"
+
+
+def _fc_units(root):
+    """Yield (relpath, lineno, name, docstring) for every declaration in the clone's .lean files."""
+    for dp, dn, fns in os.walk(root):
+        dn[:] = [x for x in dn if not x.startswith(".") and x != ".lake"]
+        for fn in sorted(fns):
+            if not fn.endswith(".lean"):
+                continue
+            fp = os.path.join(dp, fn)
+            try:
+                lines = open(fp, errors="replace").read().splitlines()
+            except OSError:
+                continue
+            rel = os.path.relpath(fp, root)
+            for i, line in enumerate(lines):
+                m = DECL.match(line)
+                if not m:
+                    continue
+                doc, j = "", i - 1
+                while j >= 0 and (lines[j].lstrip().startswith("@[") or not lines[j].strip()) and i - j < 4:
+                    j -= 1
+                if j >= 0 and lines[j].rstrip().endswith("-/"):
+                    k = j
+                    while k >= 0 and "/--" not in lines[k] and "/-" not in lines[k] and j - k < 40:
+                        k -= 1
+                    doc = " ".join(lines[max(k, 0):j + 1])
+                    doc = re.sub(r"/--?|-/", " ", doc)
+                yield rel, i + 1, m.group(2), re.sub(r"\s+", " ", doc).strip()
+
+
+def src_fc(q, n, o):
+    root = fc_dir()
+    if not os.path.isdir(root):
+        raise Unavailable("fc: no local clone; run `./p lit fc --sync` first (shallow clone, small)")
+    terms = terms_of(q)
+    need = _need(terms)
+    scored = []
+    for rel, ln, name, doc in _fc_units(root):
+        nl, dl, pl = name.lower(), doc.lower(), rel.lower()
+        found = {t for t in terms if t in nl or t in dl or t in pl}
+        if len(found) < need:
+            continue
+        w = len(found) + 0.5 * sum(1 for t in terms if t in nl) + 0.25 * sum(1 for t in terms if t in pl)
+        scored.append((-w, rel, ln, name, doc))
+    scored.sort()
+    out = []
+    for _, rel, ln, name, doc in scored[:n]:
+        url = f"{FC_REPO}/blob/{FC_BRANCH}/{rel}#L{ln}"
+        out.append(hit("fc", name, id=f"{rel}:{ln}", url=url, snippet=doc))
+    return out
+
+
+def _head_len(url):
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA}, method="HEAD")
+        return int(_urlopen(req, 30)[1].get("Content-Length") or 0)
+    except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, ValueError):
+        return 0
+
+
+RES_PKG = re.compile(r'\{name:"((?:[^"\\]|\\.)*)",owner:"((?:[^"\\]|\\.)*)",fullName:"((?:[^"\\]|\\.)*)",'
+                     r'(?:description:"((?:[^"\\]|\\.)*)",)?keywords:\[([^\]]*)\]')
+
+
+def _js_str(s):
+    try:
+        return json.loads('"' + s + '"')
+    except ValueError:
+        return s
+
+
+def reservoir_parse(js):
+    """Slim package rows [fullName, description, [keywords], stars] from Reservoir's JS bundle text."""
+    rows, seen = [], set()
+    for m in RES_PKG.finditer(js):
+        full = _js_str(m.group(3))
+        if full in seen:
+            continue
+        seen.add(full)
+        st = re.search(r"stars:(\d+)", js[m.end():m.end() + 800])
+        rows.append([full, _js_str(m.group(4) or ""), re.findall(r'"((?:[^"\\]|\\.)*)"', m.group(5)),
+                     int(st.group(1)) if st else 0])
+    return rows
+
+
+def _reservoir_index_path():
+    return CACHE / "_reservoir_index.json"
+
+
+def reservoir_index(load=True):
+    """The slim index (7-day cache). load=False only reports whether a fresh one exists (no network)."""
+    p = _reservoir_index_path()
+    try:
+        d = json.loads(p.read_text())
+        if time.time() - d["t"] < TTL:
+            return d["rows"]
+    except (OSError, ValueError, KeyError):
+        pass
+    if not load:
+        return None
+    home = fetch(RESERVOIR + "/", headers={"Accept": "text/html"}, timeout=40).decode("utf-8", "replace")
+    scripts = list(dict.fromkeys(re.findall(r'/_nuxt/[\w.\-]+\.js', home)))
+    rows = None
+    for sp in scripts:
+        if _head_len(RESERVOIR + sp) < 5_000_000:
+            continue
+        rows = reservoir_parse(fetch(RESERVOIR + sp, headers={"Accept": "*/*"}, timeout=240, tries=2)
+                               .decode("utf-8", "replace"))
+        if rows:
+            break
+    if not rows:
+        raise Unavailable("reservoir: package index not found in the site's JS (site changed?); "
+                          "browse https://reservoir.lean-lang.org/packages?q=<query>")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = str(p) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump({"t": time.time(), "rows": rows}, f)
+    os.replace(tmp, p)
+    return rows
+
+
+def src_reservoir(q, n, o):
+    if re.fullmatch(r"[\w.\-]+/[\w.\-]+", q.strip()):  # exact owner/name: small per-package API
+        try:
+            d = fetch_json(f"{RESERVOIR}/api/v1/packages/{q.strip()}")
+        except urllib.error.HTTPError as e:
+            if e.code != 404:
+                raise
+        else:
+            return [hit("reservoir", d.get("fullName", q), id=d.get("fullName"),
+                        url=f"{RESERVOIR}/@{d.get('owner')}/{d.get('name')}", year=(d.get("updatedAt") or "")[:4],
+                        snippet=f"{d.get('description') or ''} | {d.get('stars', 0)} stars")]
+    terms = terms_of(q)
+    need = _need(terms)
+    scored = []
+    for full, desc, kws, stars in reservoir_index():
+        nl, rest = full.lower(), (desc + " " + " ".join(kws)).lower()
+        found = {t for t in terms if t in nl or t in rest}
+        if len(found) < need:
+            continue
+        scored.append((-(len(found) + sum(1 for t in terms if t in nl)), -stars, full, desc, kws, stars))
+    scored.sort()
+    return [hit("reservoir", full, id=full, url=f"{RESERVOIR}/@{full}",
+                snippet=f"{stars} stars | {desc}" + (f" [{', '.join(kws)}]" if kws else ""))
+            for _, _, full, desc, kws, stars in scored[:n]]
+
+
 S2_FIELDS = "title,year,authors,externalIds,url,tldr,abstract"
 
 
@@ -521,7 +732,8 @@ def src_exa(q, n, o):
 
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
-           "leansearch": src_leansearch, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
+           "leansearch": src_leansearch, "fc": src_fc,
+           "reservoir": src_reservoir, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
 OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon")
 
 
@@ -532,6 +744,8 @@ def search(source, q, n=8, opts=None, refresh=False):
         _need_key(source, o)  # fail before the cache so a missing key is always reported
     if source in ("mo", "mse"):
         _se_backoff_check()
+    if source == "fc":  # local grep of a clone that --sync changes: a cache would only go stale
+        return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
     return cached(source, q, params, lambda: fn(q, n, o), refresh=refresh)
@@ -591,7 +805,10 @@ LOCAL_GLOBS = ("*.md", "*.lean", "text.txt")
 
 def local_roots():
     """(root, kind): library summaries/texts, work/ memos and fetched Lean, fetched Principia notes."""
-    return [(paths.ROOT / "work", "work"), (paths.NOTES_CACHE, "note")]
+    roots = [(paths.ROOT / "work", "work"), (paths.NOTES_CACHE, "note")]
+    if os.path.isdir(fc_dir()):
+        roots.append((Path(fc_dir()), "fc"))
+    return roots
 
 
 def terms_of(q):
@@ -691,6 +908,8 @@ def local_search(q, n=8, roots=None):
             key, title, ident = "note:" + nid, head or nid, nid
         else:
             rel = os.path.relpath(path, paths.ROOT)
+            if path.startswith(fc_dir() + os.sep):
+                rel = "fc:" + os.path.relpath(path, fc_dir())
             key, ident = "file:" + rel, f"{rel}:{ln}"
             m = re.search(r"library/([^/]+)/(text\.txt|summary\.md)$", rel)
             title = f"library:{m.group(1)} ({m.group(2)})" if m else rel
@@ -701,7 +920,7 @@ def local_search(q, n=8, roots=None):
         if len(found) > len(u["best"][0]):
             u["best"] = (found, text.strip())
             if key.startswith("file:"):
-                u["id"] = f"{os.path.relpath(path, paths.ROOT)}:{ln}"
+                u["id"] = f"{rel}:{ln}"
     df = {t: sum(1 for u in units.values() if t in u["terms"]) for t in terms}
     need = _need(terms)
     scored = []
@@ -763,6 +982,9 @@ def fmt(h, width=100, snip=110):
     if h["source"] == "LOCAL":
         t = "" if ident.startswith(h["title"]) else h["title"][:80] + " | "
         return f"[LOCAL] {t}{ident} | {(h.get('snippet') or '')[:snip + 30]}"
+    if h["source"] == "fc":
+        s = (h.get("snippet") or "")[:snip]
+        return f"[fc] {ident}  {h['title']}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
     line = f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | {ident}"
     s = (h.get("snippet") or "")[:snip]
     return line + (f" | {s}" if s else "")
@@ -771,6 +993,10 @@ def fmt(h, width=100, snip=110):
 def ready(source):
     if source in KEYS:
         return "key configured" if key_for(source) else "no key configured"
+    if source == "fc":
+        return "keyless, local clone " + ("present" if os.path.isdir(fc_dir()) else "missing (lit fc --sync)")
+    if source == "reservoir":
+        return "keyless, index " + ("cached" if reservoir_index(load=False) else "not cached (first use downloads ~50 MB)")
     return "keyless"
 
 
@@ -789,11 +1015,19 @@ def main(argv=None):
     ap.add_argument("--anon", action="store_true")
     ap.add_argument("--sources")
     ap.add_argument("--local-only", action="store_true")
+    ap.add_argument("--sync", action="store_true")
     a = ap.parse_args(argv)
     if a.source == "sources":
         for s in SOURCES:
             print(f"{s:11s} {ready(s)}")
         return 0
+    if a.sync:
+        if a.source != "fc":
+            print("lit: --sync applies to the fc source only", file=sys.stderr)
+            return 2
+        msg = fc_sync()
+        print(msg)
+        return 1 if ("refusing" in msg or "failed" in msg or "not found" in msg) else 0
     q = " ".join(a.query).strip()
     if not q:
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
@@ -804,7 +1038,9 @@ def main(argv=None):
         hits = local_search(q, a.n) if a.source == "local" else cache_search(q, a.n)
     elif a.source == "all":
         local_hits = local_search(q, min(a.n, 5)) + cache_search(q, min(a.n, 5))
-        srcs = a.sources.split(",") if a.sources else ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
+        srcs = a.sources.split(",") if a.sources else (
+            ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
+            + (["fc"] if os.path.isdir(fc_dir()) else []) + (["reservoir"] if reservoir_index(load=False) else []))
         bad = [s for s in srcs if s not in SOURCES]
         if bad:
             print(f"lit: unknown source(s) {bad}", file=sys.stderr)

@@ -36,7 +36,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
   check ID), then run `./p wait --check <id> --wake 270 --part <part> --thread "<thread>"` in the background.
 - Keep contexts short-lived: one part per worker.
 - CPU is shared by all workers on this machine: run at most ~2 heavy searches at once per worker, and the coordinator staggers CPU-heavy workers.
-- The account may have at most 6 checks waiting at once; more submissions are refused for a few minutes.
+- The account may have at most 30 checks waiting at once (raised from 6 by erichou, 12 Dec 05:47; the queue is now round-robin across accounts); more submissions are refused for a few minutes.
 - Outputs too big to show spill to a file and cost little; mid-size outputs that fit (20–40 KB
   search results, file reads) are what bloat context. Ask for small `limit`s and read files in parts. Avoid `collatz_do search` (about 20 KB inline). Fetch Lean files to disk instead of reading them inline:
   `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch file>`, then read the parts you need.

@@ -1,4 +1,4 @@
-import Collatz.Ledger.Row314Ray40ThreeGates
+import Collatz.Community.Ledger.Row314Ray40ThreeGates
 
 /-! # Live callers above `intervalCost`, merged off-Live helpers, and the end helpers of ray 40
 

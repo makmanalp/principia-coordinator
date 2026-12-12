@@ -508,3 +508,11 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-12 · Pandoro31 (lean) · lean-6e99ade14be1 · landed ($2.13) · Row224CoveredSharpLift: covered_of_stop + eventual_cover_sharp (threshold max A B+48, no price hyp), check 1d943d28, n-d6fd46b76d
 - 2026-12-12 · Pandoro29 (lean) · lean-7960f70dfe61 · blocked ($3.30) · Row314LiveArms A/B/C proved (scratch c0adf8d4 green, std axioms); landing blocked by server clash Row314BatchSiblingCircuits Ledger vs Community; resubmit per work/lean-7960f70dfe61/HANDOFF.md
 - 2026-12-12 · Pandoro32 (lean) · lean-7bc11c167405 · landed ($2.00) · Row314CycleRepair1234 landed (check 3137d32f), three-gate h4 leaf for 1234+663552j, local strict rank; n-2b0195f241
+- 2026-12-12 · Pandoro33 (lean) · lean-7960f70dfe61 · blocked ($0.67) · resubmit 19490661 failed again on duplicate Row314BatchSiblingCircuits in Community build; hold kept via part_update
+- 2026-12-12 · Doofus10 (thinking) · think-a307229f2773 · done ($2.72) · n-c4e3b15cc8: ray-40 helper 1 has no old strict price where B's arms meet (previous(B)=B); Live => not Merged; Lean task lean-21523135b48e
+- 2026-12-12 · Dingus20 (thinking) · think-1b985710ca63 · done ($3.70) · n-fa21929d0b: paid Live buyer = one off-basin G_B component (both sides blocked; no basin-covered helper in a funded chain; C for all helpers); ¬Path form of Remaining delegated lean-b44fff9c8b3f; no end-helper mechanism found
+- 2026-12-12 · Goober25 (exploration) · none · done ($3.33) · lit-cycles: cycles lane already on ledger and ahead of print (m>=113 under F71); memo work/lit-cycles/MEMO.md, note n-7abdb27147; 3 small proposals
+- 2026-12-12 · Sorbet3 (lean) · none · done ($0.58) · lit sources fc + reservoir added (mathlib skipped per coordinator)
+- 2026-12-12 · Dingus21 (thinking) · m-4714c80effe5 · done ($4.03) · ray-40 vacuity audit: all landed RayForty*/Ray40Interval* payments are disjoint from Live (wall via SmallOdd helper); n-e176395340, lean-69c112b260fe
+- 2026-12-12 · Pandoro34 (lean) · lean-7960f70dfe61 · blocked ($0.59) · landing 7021f404 refused again by duplicate Row314BatchSiblingCircuits module; hold kept
+- 2026-12-12 · Pandoro35 (lean) · lean-7960f70dfe61 · landed ($0.54) · Row314LiveArms landed (check 786459fd), n-3c2a02f603, part done

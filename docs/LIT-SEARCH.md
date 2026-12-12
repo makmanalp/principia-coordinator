@@ -5,7 +5,8 @@ Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a 
 
 ## Where to look, in order
 
-1. Shared library FIRST: `work/library/INDEX.md`. Each paper has a folder with paper.pdf, text.txt (grep
+0. Start with `./p lit all "<q>"`: it shows our own corpus (LOCAL: library, work/ memos, fetched Lean and notes, the formal-conjectures clone) and earlier results (CACHE) before any API, then the core remote sources. Then go targeted with the "which source for what" table below (`lit <source>`), and only then read in depth.
+1. Shared library: `work/library/INDEX.md`. Each paper has a folder with paper.pdf, text.txt (grep
    it, read in parts) and summary.md. If you read a paper there, improve its summary.md (exact statements
    with theorem numbers, what you read, "X → open link" seeds) instead of rewriting it from scratch.
    Search local text with ripgrep: `rg -n -i '<pattern>' work/library/*/text.txt` (same for fetched Lean
@@ -16,7 +17,7 @@ Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a 
    math/0608208 (2000–2009). Search them for a keyword before going wider.
 4. Web: WebSearch in "standard" mode first; "extended" only for niche or very recent items (e.g. 2025–26
    preprints). Send several queries in one turn.
-5. `./p lit` (see "Search sources" below) wraps the APIs; the raw endpoints, if you need them
+5. Raw APIs (`./p lit` wraps them, see "Search sources" below); the raw endpoints, if you need them
    (send a generic User-Agent, never the user's details):
    - arXiv: `http://export.arxiv.org/api/query?search_query=all:collatz+AND+all:<term>&max_results=20`;
      PDFs at `https://arxiv.org/pdf/<id>`.
@@ -36,7 +37,10 @@ One line per hit, 8 by default, cached 7 days, so repeating a query costs nothin
 `./p lit local <q>` greps our own corpus (library summaries and paper texts, work/ memos and fetched Lean,
 fetched Principia notes in log/notes_cache) with no network; `./p lit cache <q>` searches earlier API
 results. `./p lit all <q>` shows LOCAL and CACHE hits first, then runs arxiv, zbmath, mo and crossref (plus
-keyed sources when configured), merged by DOI/arXiv id; `--local-only` stops before the network.
+keyed sources when configured, `fc` if the clone exists, `reservoir` if its index is cached), merged by DOI/arXiv id; `--local-only` stops before the network.
+The `formal-conjectures` clone lives in `~/.cache/principia/` (env `PRINCIPIA_EXT_DIR` overrides the parent
+directory); once present, `lit local` greps it too. There is no `mathlib` source on purpose: `loogle` (type/name
+patterns) and `leansearch` (natural language) already cover Mathlib without a local clone.
 Keys are optional (`./p lit sources` shows what's ready): `S2_API_KEY`, `OPENALEX_API_KEY`, `EXA_API_KEY` from the
 environment, then `~/.config/principia/secrets.env`, then `[lit]` in `principia.toml`. Never read or print those files;
 the tool loads keys itself. Without keys the keyed sources print one line and are skipped.
@@ -52,6 +56,8 @@ the tool loads keys itself. Without keys the keyed sources print one line and ar
 | DOI / exact bibliographic data | `crossref` (noisy for topics: many 2025–26 "proofs") | `./p lit crossref "Monks sufficient sets"` |
 | a Mathlib lemma by its shape | `loogle` (names and type patterns, not prose) | `./p lit loogle "Nat.Prime, Nat.factorial"` |
 | a Mathlib lemma described in words | `leansearch` (paced: one call per 10 s) | `./p lit leansearch "2-adic valuation of a product"` |
+| is a statement already formalized in Lean? (Erdos problems, Wikipedia conjectures, Collatz) | `fc`: plain-text grep over a local shallow clone of google-deepmind/formal-conjectures (declaration names + docstrings; prints `path:line  name — docstring  GitHub URL`). Run `./p lit fc --sync` once (about 20 MB), re-run to pull; no network at query time, not cached | `./p lit fc collatz` |
+| an existing Lean package/library for a topic | `reservoir`: package names, descriptions, keywords from reservoir.lean-lang.org. It has no search API, so the first query downloads the site's ~50 MB JS bundle and keeps a slim index (~800 packages) for 7 days; `owner/name` uses the small per-package API | `./p lit reservoir "number theory"` |
 | broad semantic search | `exa` (key) | `./p lit exa "coalescence of Collatz trajectories"` |
 
 For an author whose title words you don't know, use field syntax: `./p lit zbmath "au:Everett" --msc 11B83`

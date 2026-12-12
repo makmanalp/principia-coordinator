@@ -298,3 +298,136 @@ def test_fallbacks_when_and_query_is_empty(net):
     n = net({"api.stackexchange.com": lambda: se.pop(0)})
     assert lit.search("mse", "coalescence of Collatz trajectories merging", 3)
     assert "q=coalescence%20Collatz&" in n.calls[-1][0]  # dropped "merging", then "trajectories"
+
+
+# ---------------------------------------------------------------- fc (local clone) and reservoir
+
+FC_LEAN = """import Mathlib
+
+/-- The Collatz conjecture: every positive integer reaches one. -/
+@[category research open, AMS 11]
+theorem collatz_conjecture : answer(sorry) := by
+  sorry
+
+theorem undocumented_thing : True := trivial
+
+/-- Erdos problem about sums of unit fractions. -/
+def erdos_straus_stub : Prop := True
+"""
+
+
+@pytest.fixture
+def fc_clone(monkeypatch, tmp_path):
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "ext"))
+    d = tmp_path / "ext" / "formal-conjectures" / "FormalConjectures" / "Wikipedia"
+    d.mkdir(parents=True)
+    (d / "Collatz.lean").write_text(FC_LEAN)
+    return tmp_path / "ext" / "formal-conjectures"
+
+
+def test_fc_without_clone_says_so(net, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
+    assert lit.main(["fc", "collatz"]) == 1
+    assert "lit fc --sync" in capsys.readouterr().out
+    assert "missing" in lit.ready("fc")
+
+
+def test_fc_grep_names_and_docstrings(net, fc_clone, capsys):
+    h = lit.search("fc", "collatz conjecture", 5)
+    assert h[0]["title"] == "collatz_conjecture" and h[0]["id"].endswith("Wikipedia/Collatz.lean:5")
+    assert "every positive integer" in h[0]["snippet"] and h[0]["url"].endswith("Collatz.lean#L5")
+    assert lit.search("fc", "unit fractions", 5)[0]["title"] == "erdos_straus_stub"  # docstring match
+    assert lit.main(["fc", "collatz"]) == 0
+    line = capsys.readouterr().out.splitlines()[0]
+    assert line.startswith("[fc] FormalConjectures/Wikipedia/Collatz.lean:5  collatz_conjecture — ")
+    assert line.endswith("https://github.com/google-deepmind/formal-conjectures/blob/main/"
+                         "FormalConjectures/Wikipedia/Collatz.lean#L5")
+    assert "present" in lit.ready("fc")
+
+
+def test_fc_sync_clone_pull_and_disk_guard(monkeypatch, tmp_path, capsys):
+    import shutil
+    import subprocess
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "ext"))
+    monkeypatch.setattr(shutil, "which", lambda n: "/usr/bin/" + n)
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        if "clone" in cmd:
+            (tmp_path / "ext" / "formal-conjectures" / ".git").mkdir(parents=True)
+            (tmp_path / "ext" / "formal-conjectures" / "A.lean").write_text("theorem a : True := trivial\n")
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    Usage = type("U", (), {"free": 50e9})
+    monkeypatch.setattr(shutil, "disk_usage", lambda p: Usage)
+    assert lit.main(["fc", "--sync"]) == 0
+    assert "--depth" in calls[0] and "clone" in calls[0] and "1 .lean files" in capsys.readouterr().out
+    assert lit.main(["fc", "--sync"]) == 0
+    assert "pull" in calls[1]
+    Usage.free = 1e9
+    assert lit.main(["fc", "--sync"]) == 1 and "refusing" in capsys.readouterr().out
+    assert len(calls) == 2
+    assert lit.main(["arxiv", "--sync"]) == 2
+
+
+RES_JS = ('const o=[],s=[{name:"mathlib",owner:"leanprover-community",fullName:"leanprover-community/mathlib",'
+          'description:"The math library of Lean 4",keywords:[],homepage:"x",stars:4825,sources:[{fullName:"a/b"}]},'
+          '{name:"Collatz",owner:"bob",fullName:"bob/Collatz",description:"Collatz \\"3x+1\\" experiments",'
+          'keywords:["math","collatz"],homepage:"y",stars:3,dependents:[{name:"Collatz",scope:"bob",'
+          'fullName:"bob/Collatz"}]},{name:"nodesc",owner:"c",fullName:"c/nodesc",keywords:[],stars:1}];export{s as a};')
+
+
+def _res_net(monkeypatch, js=RES_JS, pkg=None):
+    calls = []
+
+    def fake(req, timeout):
+        calls.append((req.get_method(), req.full_url))
+        u = req.full_url
+        if u.endswith("/_nuxt/big.js"):
+            return (200, {"Content-Length": str(len(js))} if req.get_method() == "HEAD" else {}, js.encode())
+        if "/_nuxt/small.js" in u:
+            return 200, {"Content-Length": "100"}, b"x"
+        if u.endswith("lean-lang.org/"):
+            return 200, {}, b'<script src="/_nuxt/small.js"></script><link href="/_nuxt/big.js">'
+        if "/api/v1/packages/bob/Collatz" in u:
+            return 200, {}, json.dumps(pkg or {"fullName": "bob/Collatz", "owner": "bob", "name": "Collatz",
+                                                 "description": "d", "stars": 3, "updatedAt": "2026-01-01"}).encode()
+        raise AssertionError("unexpected URL " + u)
+    monkeypatch.setattr(lit, "_urlopen", fake)
+    return calls
+
+
+def test_reservoir_index_search_and_cache(net, monkeypatch, tmp_path):
+    net({})
+    calls = _res_net(monkeypatch)
+    assert lit.reservoir_index(load=False) is None and "not cached" in lit.ready("reservoir")
+    rows = lit.reservoir_parse(RES_JS)
+    assert [r[0] for r in rows] == ["leanprover-community/mathlib", "bob/Collatz", "c/nodesc"]
+    assert rows[1][1] == 'Collatz "3x+1" experiments' and rows[1][2] == ["math", "collatz"] and rows[1][3] == 3
+    big = "x" * 5_000_000
+    _res_net(monkeypatch, js=RES_JS + "//" + big)
+    h = lit.search("reservoir", "collatz", 5)
+    assert h[0]["title"] == "bob/Collatz" and "3 stars" in h[0]["snippet"] and len(h) == 1
+    assert lit.reservoir_index(load=False) and "cached" in lit.ready("reservoir")
+    n1 = len(calls)
+    assert lit.search("reservoir", "math library", 5, refresh=True)[0]["title"] == "leanprover-community/mathlib"
+    assert len(calls) == n1  # index served from cache
+
+
+def test_reservoir_exact_name_and_failures(net, monkeypatch, capsys):
+    net({})
+    _res_net(monkeypatch)
+    assert lit.search("reservoir", "bob/Collatz", 3)[0]["url"].endswith("/@bob/Collatz")
+    # no JS bundle large enough: one line, no traceback
+    assert lit.main(["reservoir", "collatz", "--refresh"]) == 1
+    assert "index not found" in capsys.readouterr().out
+    net({"reservoir.lean-lang.org": urllib.error.URLError("down")})
+    assert lit.main(["reservoir", "collatz", "--refresh"]) == 1
+    assert "network error" in capsys.readouterr().err
+
+
+def test_local_roots_include_fc_clone(fc_clone):
+    assert any(r[1] == "fc" for r in lit.local_roots())
+    h = lit.local_search("collatz conjecture every positive integer", 3, roots=[(fc_clone, "fc")])
+    assert h and h[0]["id"].startswith("fc:FormalConjectures/Wikipedia/Collatz.lean")
