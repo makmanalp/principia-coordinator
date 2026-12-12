@@ -10,6 +10,7 @@ as a Stop hook (subagents fire SubagentStop, so workers are unaffected).
 Opt out (watcher off on purpose, or another session in this folder): `touch log/no-watch`.
 """
 import json
+import os
 import subprocess
 import sys
 
@@ -18,16 +19,43 @@ from principia import paths
 OPT_OUT = paths.LOG / "no-watch"
 
 
+PIDFILE = paths.LOG / "watch.pid"  # written by `principia watch`, removed on exit
+
+
+def pid_alive(pid):
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
 def watcher_alive():
+    """Pidfile first (exact, cheap); pgrep only when there is no pidfile (older watcher, or never started)."""
+    try:
+        return pid_alive(int(PIDFILE.read_text().strip()))
+    except (OSError, ValueError):
+        pass
     r = subprocess.run(["pgrep", "-f", "principia.py watch"], capture_output=True, text=True)
     return r.returncode == 0 and r.stdout.strip() != ""
 
 
+V2_FLAG = paths.LOG / "watcher-v2"  # exists = watcher v2 mode: liveness means watchd, not `./p watch`
+
+
+def watchd_alive():
+    from principia import watchd
+    return watchd.daemon_alive()
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
+    v2 = V2_FLAG.exists()
     if "--status" in argv:
-        alive = watcher_alive()
-        print("watcher: alive" if alive else "watcher: DEAD")
+        alive = watchd_alive() if v2 else watcher_alive()
+        print(("watchd: " if v2 else "watcher: ") + ("alive" if alive else "DEAD"))
         return 0 if alive else 1
     try:
         data = json.loads(sys.stdin.read() or "{}")
@@ -35,6 +63,13 @@ def main(argv=None):
         data = {}
     if data.get("stop_hook_active"):  # already blocked once this stop: don't loop
         return 0
+    if v2:
+        if OPT_OUT.exists() or watchd_alive():
+            return 0
+        print("watchd is not running, so nothing will wake you. Start `./p watchd` with the Bash tool's "
+              "run_in_background before ending the turn, or `touch log/no-watch` if it is off on purpose.",
+              file=sys.stderr)
+        return 2
     if OPT_OUT.exists() or watcher_alive():
         return 0
     print("No `./p watch` is running, so nothing will wake you. Restart it with the Bash tool's "

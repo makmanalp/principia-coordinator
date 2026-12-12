@@ -100,3 +100,60 @@ def test_expiring_holds_only_ours(monkeypatch):
     out = watch.expiring_holds(state)
     assert len(out) == 1 and out[0].startswith("--- [HOLD EXPIRING: a lapses in")
     assert watch.expiring_holds(state) == []  # warned once per hold period
+
+
+# ---- watchall: output size, pidfile, heartbeat ----
+from principia import stophook, watchall  # noqa: E402
+
+
+def test_quiet_default_heartbeat():
+    assert watchall.QUIET_HEARTBEAT == 3000 < 3600
+
+
+def test_compact_caps_routine_lines_and_digest():
+    long = "NEW lean-1 " + "x" * 400
+    urgent = "OUR part lean-2 " + "y" * 400
+    digest = [f"12:0{i} UTC bob: post {i}" for i in range(9)] + ["12:10 UTC bob: " + "z" * 300]
+    text = "\n".join([long, urgent, "--- [@mali mention by bob · x]", "body " + "b" * 300,
+                      "=== agent #general digest: 10 other post(s) ==="] + digest)
+    out = watchall.compact(text).splitlines()
+    assert len(out[0]) <= watchall.LINE_CAP and out[0].endswith("…")
+    assert out[1] == urgent and out[3] == "body " + "b" * 300       # urgent / event block in full
+    tail = out[out.index("=== agent #general digest: 10 other post(s) ===") + 1:]
+    assert "(2 older post(s) in log/chat_digest.log)" in tail[0]
+    assert len(tail) == 1 + watchall.DIGEST_MAX and all(len(l) <= watchall.LINE_CAP for l in tail)
+    assert tail[-1].startswith("12:10 UTC bob: zzz")
+
+
+def test_compact_empty_digest():
+    assert watchall.compact("=== agent #general digest: 0 other post(s) ===\n(none)").endswith("(none)")
+
+
+def test_stophook_uses_pidfile(monkeypatch, tmp_path):
+    import os
+    pf = tmp_path / "watch.pid"
+    monkeypatch.setattr(stophook, "PIDFILE", pf)
+    monkeypatch.setattr(stophook.subprocess, "run", lambda *a, **k: pytest.fail("pgrep must not run"))
+    pf.write_text(str(os.getpid()))
+    assert stophook.watcher_alive()
+    pf.write_text("999999999")  # dead pid: dead, no pgrep fallback
+    assert not stophook.watcher_alive()
+
+
+def test_stophook_pgrep_fallback_without_pidfile(monkeypatch, tmp_path):
+    monkeypatch.setattr(stophook, "PIDFILE", tmp_path / "none.pid")
+    class R: returncode, stdout = 0, "123\n"
+    monkeypatch.setattr(stophook.subprocess, "run", lambda *a, **k: R())
+    assert stophook.watcher_alive()
+
+
+def test_watchall_pidfile_written_and_removed(monkeypatch, tmp_path):
+    import os
+    pf = tmp_path / "watch.pid"
+    monkeypatch.setattr(watchall, "PIDFILE", pf)
+    monkeypatch.setattr(watchall.paths, "LOG", tmp_path)
+    seen = {}
+    monkeypatch.setattr(watchall, "_main", lambda argv=None: seen.setdefault("pid", pf.read_text()))
+    monkeypatch.setattr(watchall.signal, "signal", lambda *a: None)
+    watchall.main([])
+    assert seen["pid"] == str(os.getpid()) and not pf.exists()

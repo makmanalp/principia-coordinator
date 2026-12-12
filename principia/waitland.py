@@ -2,11 +2,15 @@
 Replaces repeated sleep + check_status polling: one wake-up instead of many.
 
 usage (old path python3 -I tools/waitland.py takes the same arguments):
-  principia wait --check <check-id> [--max-min 45]   # preferred: sees failures too
-  principia wait <Collatz/Community/Ledger/Name.lean> [--max-min 45]
+  principia wait --check <check-id> [--max-min 40]   # preferred: sees failures too
+  principia wait <Collatz/Community/Ledger/Name.lean> [--max-min 40]
   principia wait --check <check-id> --wake 270     # cache-warm mode (workers): exits after
       270 s with "WAITING <id>" if not finished; rerun it. A wake-up every 270 s keeps your prompt cache
       warm (~$0.05 per wake) instead of paying a ~$0.5 cache rewrite after a long silent wait.
+      Total cap: --max-min (default 40) counts across reruns of the same check (first start is remembered in
+      log/wait_start.json); past it, --wake mode prints GAVE UP and stops re-waking, so a stuck queue does
+      not burn a cache read every 270 s for hours: do other work, then check the id later.
+      (270 s matches the 5-minute subagent prompt-cache TTL; every cache hit resets the timer.)
   --part <part-id>        also warn (UPDATE DUE) when our hold on the part lapses within 20 min
   --thread "<thread>"     also return early, printing the post, when someone other than you (config user) posts in
                           that part's agent-chat thread after the wait started (thread name as
@@ -18,7 +22,26 @@ With a path it only sees successful landings (files API).
 """
 import re, sys, time, urllib.error
 
-from principia import api, config
+from principia import api, config, paths
+
+START_FILE = paths.LOG / "wait_start.json"
+
+
+def total_waited_min(cid, now=None):
+    """Minutes since the first --wake run for this check id (recorded on first call); prunes day-old entries."""
+    import json
+    now = time.time() if now is None else now
+    try:
+        d = json.loads(START_FILE.read_text())
+    except Exception:
+        d = {}
+    d = {k: v for k, v in d.items() if now - v < 86400}
+    first = d.setdefault(cid, now)
+    try:
+        paths.write_json(str(START_FILE), d)
+    except Exception:
+        pass
+    return (now - first) / 60
 
 
 def files():
@@ -31,7 +54,7 @@ def get_check(cid):
 
 
 class Opts:
-    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=45.0):
+    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=40.0):
         self.check, self.path, self.wake, self.part, self.thread, self.max_min = check, path, wake, part, thread, max_min
 
 
@@ -44,7 +67,7 @@ def parse(a):
         return a[a.index(name) + 1] if name in a else default
 
     o = Opts(wake=int(val("--wake", 0)), part=val("--part"), thread=api.thread_name(val("--thread")),
-             max_min=float(val("--max-min", 45)), check=val("--check"))
+             max_min=float(val("--max-min", 40)), check=val("--check"))
     if not o.check:
         valued = {"--wake", "--part", "--thread", "--max-min", "--check"}
         rest = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in valued)]
@@ -85,6 +108,7 @@ def wait_check(o):
     cid, mx = o.check, o.max_min
     start = time.time()
     start_ms = start * 1000
+    gave_up = o.wake and total_waited_min(cid) >= mx
     while time.time() - start < mx * 60:
         try:
             d = get_check(cid)
@@ -111,6 +135,12 @@ def wait_check(o):
             return
         if thread_fired(o, start_ms):
             print(f"(check {cid} not finished yet; rerun principia wait to keep waiting)")
+            return
+        if o.wake and gave_up:
+            print(f"GAVE UP waking on {cid}: waited {mx:.0f}+ min in total and it is still not finished. Do not rerun "
+                  f"--wake. Update the part, do other work or finish with a hand-off, and check later with "
+                  f"./p wait --check {cid} (one-shot) or the check page.")
+            hold_note(o.part)
             return
         if o.wake and time.time() - start + 60 > o.wake:
             print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun ./p wait --check {cid} --wake {o.wake}"

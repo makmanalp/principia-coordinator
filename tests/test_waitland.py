@@ -5,7 +5,7 @@ from principia import waitland
 
 def test_parse_check_wake_part_thread():
     o = waitland.parse(["--check", "c1", "--wake", "270", "--part", "lean-1", "--thread", "Lean: x"])
-    assert (o.check, o.wake, o.part, o.thread, o.path, o.max_min) == ("c1", 270, "lean-1", "Lean: x", "", 45)
+    assert (o.check, o.wake, o.part, o.thread, o.path, o.max_min) == ("c1", 270, "lean-1", "Lean: x", "", 40)
 
 
 def test_parse_defaults_and_path():
@@ -65,3 +65,20 @@ def test_wait_check_done(monkeypatch, capsys):
     waitland.wait_check(waitland.parse(["--check", "c1"]))
     out = capsys.readouterr().out
     assert out.startswith("FAILED c1 landed=False path=p after 0 min") and "error: bad" in out
+
+
+def test_total_wait_cap_remembered_across_reruns(monkeypatch, tmp_path):
+    monkeypatch.setattr(waitland, "START_FILE", tmp_path / "wait_start.json")
+    assert waitland.total_waited_min("c1", now=1000) == 0
+    assert waitland.total_waited_min("c1", now=1000 + 41 * 60) == pytest.approx(41)
+    assert waitland.total_waited_min("c2", now=1000 + 41 * 60) == 0  # other check starts fresh
+
+
+def test_wake_mode_gives_up_after_cap(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(waitland, "START_FILE", tmp_path / "wait_start.json")
+    monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "queued"})
+    monkeypatch.setattr(waitland, "hold_note", lambda p: None)
+    monkeypatch.setattr(waitland.time, "sleep", lambda s: None)
+    waitland.paths.write_json(str(waitland.START_FILE), {"c1": waitland.time.time() - 50 * 60})
+    waitland.wait_check(waitland.parse(["--check", "c1", "--wake", "270"]))
+    assert "GAVE UP" in capsys.readouterr().out
