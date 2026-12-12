@@ -13,6 +13,7 @@ from principia import inbox, paths, watch, watchd
 def box(monkeypatch, tmp_path):
     monkeypatch.setattr(watchd, "INBOX", tmp_path / "inbox.jsonl")
     monkeypatch.setattr(watchd, "MODE_FILE", tmp_path / "mode")
+    monkeypatch.setattr(watchd, "WANT_PARTS", tmp_path / "want-parts")
     monkeypatch.setattr(watchd, "PIDFILE", tmp_path / "watchd.pid")
     monkeypatch.setattr(inbox, "CURSOR", tmp_path / "inbox.cursor")
     return tmp_path
@@ -34,7 +35,15 @@ def test_mode_default_and_policy(box):
     hold = "--- [HOLD EXPIRING: lean-1 lapses in 5 min] t"
     part = "NEW    lean-9 [open] some part"
     act = "PARTWATCH 12:00 UTC: actionable open part(s): lean-9\nNEW lean-9"
-    assert [watchd.is_urgent(t, "day") for t in (human, maint, mention, hold, part, act)] == [True] * 4 + [False, True]
+    assert [watchd.is_urgent(t, "day") for t in (human, maint, mention, hold, part, act)] == [True] * 4 + [False, False]
+    (box / "want-parts").touch()
+    assert watchd.is_urgent(act, "day") and not watchd.is_urgent(part, "day")
+    assert not watchd.is_urgent(act, "night") and not watchd.is_urgent(act, "sleep")
+    (box / "want-parts").unlink()
+    assert not watchd.is_urgent(act, "day")
+    # always urgent, flag or not
+    for t in ("PICKUP lean-2 by bob", "x cites our n-1", "OUR part lean-3 changed", "QUEUE STUCK 70 min", "STEER CHANGED"):
+        assert watchd.is_urgent(t, "day")
     assert [watchd.is_urgent(t, "night") for t in (human, maint, mention, hold, part, act)] == [False, True, True, True, False, False]
     assert [watchd.is_urgent(t, "sleep") for t in (human, maint, mention, hold, part, act)] == [False, False, True, True, False, False]
 
@@ -62,7 +71,10 @@ def test_parts_output(box):
     watchd.handle_parts_output("PARTWATCH 12:00 UTC: actionable open part(s): lean-9\nNEW    lean-9 [open] t")
     watchd.handle_parts_output("TAKEN  lean-3 by bob: t\nPICKUP lean-4 cites our n-1: t")
     ev = events(box)
-    assert len(ev) == 3 and ev[0]["urgent"] and not ev[1]["urgent"] and ev[2]["urgent"]
+    assert len(ev) == 3 and not ev[0]["urgent"] and not ev[1]["urgent"] and ev[2]["urgent"]
+    (box / "want-parts").touch()
+    watchd.handle_parts_output("PARTWATCH 12:00 UTC: actionable open part(s): lean-9\nNEW    lean-9 [open] t")
+    assert events(box)[-1]["urgent"]
 
 
 def test_inbox_cursor_and_render(box, capsys):
