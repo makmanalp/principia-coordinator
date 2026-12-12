@@ -1,0 +1,205 @@
+"""watchd event writing + inbox cursor/wait (no network, no daemon)."""
+import json
+import os
+import threading
+import time
+
+import pytest
+
+from principia import inbox, paths, watch, watchd
+
+
+@pytest.fixture
+def box(monkeypatch, tmp_path):
+    monkeypatch.setattr(watchd, "INBOX", tmp_path / "inbox.jsonl")
+    monkeypatch.setattr(watchd, "MODE_FILE", tmp_path / "mode")
+    monkeypatch.setattr(watchd, "PIDFILE", tmp_path / "watchd.pid")
+    monkeypatch.setattr(inbox, "CURSOR", tmp_path / "inbox.cursor")
+    return tmp_path
+
+
+def events(box):
+    return [json.loads(l) for l in (box / "inbox.jsonl").read_text().splitlines()]
+
+
+def test_mode_default_and_policy(box):
+    assert watchd.read_mode() == "day"
+    (box / "mode").write_text("night\n")
+    assert watchd.read_mode() == "night"
+    (box / "mode").write_text("bogus")
+    assert watchd.read_mode() == "day"
+    human = "--- [human chat: erin · 12:00 UTC · m1]\nhi"
+    maint = "--- [maintainer post by anton · 12:00 UTC · m2]\nx"
+    mention = "--- [@mali mention by bob · 12:00 UTC · m3]\nx"
+    hold = "--- [HOLD EXPIRING: lean-1 lapses in 5 min] t"
+    part = "NEW    lean-9 [open] some part"
+    act = "PARTWATCH 12:00 UTC: actionable open part(s): lean-9\nNEW lean-9"
+    assert [watchd.is_urgent(t, "day") for t in (human, maint, mention, hold, part, act)] == [True] * 4 + [False, True]
+    assert [watchd.is_urgent(t, "night") for t in (human, maint, mention, hold, part, act)] == [False, True, True, True, False, False]
+    assert [watchd.is_urgent(t, "sleep") for t in (human, maint, mention, hold, part, act)] == [False, False, True, True, False, False]
+
+
+def test_emit_appends_json_lines(box):
+    assert watchd.emit("chat", "--- [human chat: erin]\nhi") is True
+    assert watchd.emit("digest", "bob: stuff", urgent=False) is False
+    ev = events(box)
+    assert [e["kind"] for e in ev] == ["chat", "digest"] and [e["urgent"] for e in ev] == [True, False]
+    assert set(ev[0]) == {"ts", "kind", "urgent", "text"}
+
+
+def test_poll_chat_routes_items_and_digest(box, monkeypatch):
+    monkeypatch.setattr(watch, "check", lambda st: ["--- [HOLD EXPIRING: lean-1 lapses in 5 min] t",
+                                                    "--- [human chat: erin · 1 · m]\nhi", "[fetch error agent: boom]"])
+    monkeypatch.setattr(watch, "DIGEST", ["12:00 UTC bob: hello"])
+    assert watchd.poll_chat({}) == 3
+    kinds = [(e["kind"], e["urgent"]) for e in events(box)]
+    assert kinds == [("hold", True), ("chat", True), ("error", False), ("digest", False)]
+
+
+def test_parts_output(box):
+    watchd.handle_parts_output("PARTWATCH 12:00: looked 5x at 80 parts (3 open); 0 change(s); nothing actionable")
+    assert not (box / "inbox.jsonl").exists()
+    watchd.handle_parts_output("PARTWATCH 12:00 UTC: actionable open part(s): lean-9\nNEW    lean-9 [open] t")
+    watchd.handle_parts_output("TAKEN  lean-3 by bob: t\nPICKUP lean-4 cites our n-1: t")
+    ev = events(box)
+    assert len(ev) == 3 and ev[0]["urgent"] and not ev[1]["urgent"] and ev[2]["urgent"]
+
+
+def test_inbox_cursor_and_render(box, capsys):
+    watchd.emit("parts", "TAKEN lean-3 by bob", urgent=False)
+    watchd.emit("parts", "TAKEN lean-4 by bob", urgent=False)
+    watchd.emit("chat", "--- [human chat: erin]\nhello", urgent=True)
+    inbox.main([])
+    out = capsys.readouterr().out
+    assert "URGENT [chat" in out and "hello" in out and "routine: 2 unread (2 parts)" in out
+    assert "TAKEN lean-3" not in out  # routine only as counts
+    inbox.main([])
+    assert "no unread events" in capsys.readouterr().out
+    watchd.emit("chat", "--- [x]\nagain", urgent=True)
+    inbox.main(["--peek"]); inbox.main([])
+    assert capsys.readouterr().out.count("again") == 2  # peek did not advance
+
+
+def test_inbox_partial_line_and_truncation(box):
+    watchd.emit("chat", "a", urgent=True)
+    with open(box / "inbox.jsonl", "a") as f:
+        f.write('{"ts": 1, "kind": "chat", "urg')  # writer mid-line
+    ev, pos = inbox.read_unread()
+    assert len(ev) == 1
+    inbox.set_cursor(10 ** 6)  # log was truncated/rotated
+    assert len(inbox.read_unread()[0]) == 1
+
+
+def test_wait_times_out_on_routine_only(box, capsys):
+    watchd.emit("parts", "TAKEN lean-3", urgent=False)
+    t = time.time()
+    assert inbox.main(["--wait", "--timeout", "0.5"]) == 0
+    assert 0.4 < time.time() - t < 5
+    assert "heartbeat" in capsys.readouterr().out
+
+
+def test_wait_wakes_on_urgent(box, capsys):
+    threading.Timer(0.5, lambda: watchd.emit("chat", "--- [human chat: erin]\nwake up", urgent=True)).start()
+    t = time.time()
+    inbox.main(["--wait", "--timeout", "30"])
+    assert time.time() - t < 10 and "wake up" in capsys.readouterr().out
+
+
+def test_daemon_alive(box):
+    assert not watchd.daemon_alive()
+    (box / "watchd.pid").write_text(str(os.getpid()))
+    assert watchd.daemon_alive()
+
+
+# ---- inbox --wait --rewake ----
+import io
+
+
+@pytest.fixture
+def rw(box, monkeypatch):
+    monkeypatch.setattr(inbox, "WAITER", box / "inbox.waiter")
+    monkeypatch.setattr(inbox, "POLL", 0.02)
+    (box / "watchd.pid").write_text(str(os.getpid()))
+    return box
+
+
+def run_rewake(args, capsys):
+    code = inbox.rewake(args, stdin=io.StringIO("{}"))
+    return code, capsys.readouterr().err
+
+
+def test_rewake_watchd_down(rw, capsys):
+    (rw / "watchd.pid").unlink()
+    code, err = run_rewake(["--timeout", "5"], capsys)
+    assert code == 2 and "watchd is DOWN" in err and "run_in_background" in err
+
+
+def test_rewake_urgent_and_cursor(rw, capsys):
+    watchd.emit("chat", "--- [human chat: e · 12:00 UTC · m1]\nhi", mode="day")
+    code, err = run_rewake(["--timeout", "5"], capsys)
+    assert code == 2 and "URGENT" in err
+    assert inbox.get_cursor() > 0
+    assert not (rw / "inbox.waiter").exists()
+
+
+def test_rewake_timeout_heartbeat(rw, capsys):
+    code, err = run_rewake(["--timeout", "0.1"], capsys)
+    assert code == 2 and "heartbeat" in err and "no unread" not in err
+    assert err.count("\n") == 1
+
+
+def test_rewake_sleep_mode_silent(rw, capsys):
+    (rw / "mode").write_text("sleep")
+    watchd.emit("parts", "NEW lean-1", mode="sleep")
+    code, err = run_rewake(["--timeout", "0.1"], capsys)
+    assert code == 0 and err == ""
+    assert inbox.get_cursor() == 0
+
+
+def test_rewake_sleep_mode_urgent_wakes(rw, capsys):
+    (rw / "mode").write_text("sleep")
+    watchd.emit("chat", "HUMAN @mali go", mode="sleep", urgent=True)
+    code, err = run_rewake(["--timeout", "5"], capsys)
+    assert code == 2 and "URGENT" in err
+
+
+def test_rewake_mode_heartbeat_caps_timeout(rw, capsys, monkeypatch):
+    monkeypatch.setitem(inbox.HEARTBEATS, "day", 0.1)
+    code, err = run_rewake(["--timeout", "100"], capsys)
+    assert code == 2 and "heartbeat" in err
+
+
+def test_rewake_superseded_waiter_silent_and_cursor_untouched(rw, capsys, monkeypatch):
+    out = {}
+
+    def old():
+        out["code"] = inbox.rewake(["--timeout", "30"], stdin=io.StringIO(""))
+
+    t = threading.Thread(target=old)
+    t.start()
+    for _ in range(100):
+        if (rw / "inbox.waiter").exists():
+            break
+        time.sleep(0.01)
+    (rw / "inbox.waiter").write_text("99999 1.0")  # a newer waiter took over
+    watchd.emit("chat", "--- [human chat: e · 12:00 UTC · m1]\nhi", mode="day")
+    t.join(5)
+    assert not t.is_alive() and out["code"] == 0
+    assert capsys.readouterr().err == ""
+    assert inbox.get_cursor() == 0
+    assert (rw / "inbox.waiter").read_text() == "99999 1.0"  # the old one did not delete the new lock
+
+
+def test_stophook_v2_checks_watchd(box, monkeypatch, capsys):
+    from principia import stophook
+    monkeypatch.setattr(stophook, "V2_FLAG", box / "watcher-v2")
+    monkeypatch.setattr(stophook, "OPT_OUT", box / "no-watch")
+    monkeypatch.setattr(stophook, "watcher_alive", lambda: True)
+    monkeypatch.setattr(stophook.sys, "stdin", io.StringIO("{}"))
+    assert stophook.main([]) == 0  # v1: watch alive
+    (box / "watcher-v2").write_text("")
+    monkeypatch.setattr(stophook.sys, "stdin", io.StringIO("{}"))
+    assert stophook.main([]) == 2 and "./p watchd" in capsys.readouterr().err
+    (box / "watchd.pid").write_text(str(os.getpid()))
+    monkeypatch.setattr(stophook.sys, "stdin", io.StringIO("{}"))
+    assert stophook.main([]) == 0

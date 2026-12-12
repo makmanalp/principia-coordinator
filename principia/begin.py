@@ -1,7 +1,7 @@
 """Workers run this right after taking and claiming their part (collatz_next_step, mkdir .claims/<id>): registers them in log/active.md (name, model, own agent
 id, part), so the coordinator doesn't have to.
 
-usage: principia begin <Worker> <Opus|Fable|Sonnet> <part-id|"description"> [--class grind|jump|lit|review]
+usage: principia begin <Worker> <Opus|Fable|Sonnet> <part-id|"description"> [--class grind|jump|lit|review|blind|audit]
   (old path: python3 -I tools/begin.py <Worker> <Opus|Fable|Sonnet> <part-id|"description">)
 """
 import json, sys
@@ -9,7 +9,7 @@ import json, sys
 from principia.finish import find_agent, git, REPO
 
 
-CLASSES = ("grind", "jump", "lit", "review")
+CLASSES = ("grind", "jump", "lit", "review", "blind", "audit")
 CLASS_FILE = REPO / "log" / "classes.json"
 
 

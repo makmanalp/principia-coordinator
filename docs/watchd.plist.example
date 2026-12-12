@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example only: NOT installed. Runs `./p watchd` at login and restarts it if it dies.
+     Copy to ~/Library/LaunchAgents/com.example.principia-watchd.plist, replace /Users/YOU/... with this repo's path
+     and the python3 path with `which python3`, then:
+       launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.principia-watchd.plist
+     Stop it:  launchctl bootout gui/$(id -u)/com.example.principia-watchd
+     Logs: log/watchd.out.log. Needs principia.toml in the repo root (the daemon reads the account from it). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.example.principia-watchd</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>-I</string>
+    <string>/Users/YOU/projects/principia-collatz/principia.py</string>
+    <string>watchd</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/YOU/projects/principia-collatz</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>30</integer>
+  <key>StandardOutPath</key><string>/Users/YOU/projects/principia-collatz/log/watchd.out.log</string>
+  <key>StandardErrorPath</key><string>/Users/YOU/projects/principia-collatz/log/watchd.out.log</string>
+</dict>
+</plist>

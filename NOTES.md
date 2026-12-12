@@ -516,3 +516,9 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-12 · Dingus21 (thinking) · m-4714c80effe5 · done ($4.03) · ray-40 vacuity audit: all landed RayForty*/Ray40Interval* payments are disjoint from Live (wall via SmallOdd helper); n-e176395340, lean-69c112b260fe
 - 2026-12-12 · Pandoro34 (lean) · lean-7960f70dfe61 · blocked ($0.59) · landing 7021f404 refused again by duplicate Row314BatchSiblingCircuits module; hold kept
 - 2026-12-12 · Pandoro35 (lean) · lean-7960f70dfe61 · landed ($0.54) · Row314LiveArms landed (check 786459fd), n-3c2a02f603, part done
+- 2026-12-12 · Dingus22 (thinking) · think-7c27ca598e26 · done ($2.67) · n-094bfcee05: a Source sits below I*(min of its blocked component+1); one bad component carries boundedly many Sources, census sees cuts not volume; Lean task lean-3fcda1bb840d
+- 2026-12-12 · Sorbet4 (exploration) · none · done ($0.94) · watcher/wake-up history written to work/review-watchers/HISTORY.md
+- 2026-12-12 · Goober26 (exploration) · none · done ($2.70) · Watcher design review: work/review-watchers/OPTIONS.md (daemon+inbox, asyncRewake Stop hook waker, context-first)
+- 2026-12-12 · Goober27 (exploration) · none · done ($2.37) · research-method review: work/review-research-method/REPORT.md; 6 of 15 briefs signalled the verdict and all 6 results matched (confounded, no control); lit queries clean of verdicts but echo brief lists; tiered blind/sealed protocol + template text proposed
+- 2026-12-12 · Goober29 (exploration) · none · done ($1.87) · agent taxonomy + coordinator study: work/review-agents/TAXONOMY.md
+- 2026-12-12 · Goober28 (thinking) · none · done ($2.02) · blind-7c27: verdict (b) — Gap + free path to component minimum bounds every Source parent below intervalCost*min(C); memo work/blind-7c27/A.md

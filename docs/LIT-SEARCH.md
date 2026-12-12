@@ -31,6 +31,15 @@ Google Scholar, ResearchGate and Academia block scripts; don't scrape them. For 
 paper, put the exact citation in your report's NOTE line: the user can download it, and the coordinator
 will pass on the path.
 
+## Search hygiene
+
+- **Topic first.** Your first round of queries names the object and the question (objects, maps, authors you found in results), not a mechanism or a conclusion. Run it before reading our notes and memos on the topic: `./p lit all "<q>" --no-notes`.
+- **Pair every claim query.** When you search for a statement you believe ("X is equivalent to Y", "X is impossible"), also search for its opposite or its failure ("counterexample to X", "X fails", the weaker and stronger variants) and report both result counts.
+- **No guessed figures.** Put a number in a query only if you can cite where it came from; say so in the memo.
+- **Lists in a brief are leads.** At least a third of your queries should come from what earlier results showed you (authors, cited works, terms), not from the brief.
+- **Report the search.** End the memo with a "Queries" table: query, source, hits, and whether it was topic, lead-from-results, or claim/opposite. "Searched and found nothing" is a result; list those queries too.
+- Every `./p lit` query is logged to `log/lit_queries.jsonl` (set `PRINCIPIA_WORKER=<name>` to tag yours); the coordinator can audit a run with `./p lit audit --agent <id> --brief <file>`.
+
 ## Search sources (`./p lit`)
 
 One line per hit, 8 by default, cached 7 days, so repeating a query costs nothing. Local first:

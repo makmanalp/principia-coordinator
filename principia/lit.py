@@ -7,7 +7,12 @@ usage: principia lit <source> <query> [--n N] [--json] [--refresh] [options]
        principia lit cache <query>        earlier API results in log/lit_cache matching the query's words
        principia lit sources              list sources and whether each is ready (keys present?)
 `all` is local-first: LOCAL and CACHE hits (up to 5 each) come first, then the remote sources;
---local-only skips the remote sources.
+--local-only skips the remote sources. --no-notes drops log/notes_cache and work/ memos from LOCAL (keeps
+work/library and the formal-conjectures clone): topic-first searching before reading our own notes.
+Every query is appended to log/lit_queries.jsonl (ts, source, query, worker=$PRINCIPIA_WORKER).
+       principia lit audit --agent <agent-id> [--brief <file>]
+                                          list a worker's searches from its transcript (WebSearch, lit, notes/feed
+                                          search); flags verdict words, 5+ digit numbers, note ids, brief-echo share
 
 Keyless sources:
   arxiv       arXiv API (Atom; >=3 s between calls). Field prefixes work: ti: au: abs: cat:
@@ -803,9 +808,13 @@ STOP = set("the and for with from that this into over under are was were has hav
 LOCAL_GLOBS = ("*.md", "*.lean", "text.txt")
 
 
-def local_roots():
-    """(root, kind): library summaries/texts, work/ memos and fetched Lean, fetched Principia notes."""
-    roots = [(paths.ROOT / "work", "work"), (paths.NOTES_CACHE, "note")]
+def local_roots(no_notes=False):
+    """(root, kind): library summaries/texts, work/ memos and fetched Lean, fetched Principia notes.
+    no_notes: only the paper library (work/library) and the formal-conjectures clone."""
+    if no_notes:
+        roots = [(paths.ROOT / "work" / "library", "work")]
+    else:
+        roots = [(paths.ROOT / "work", "work"), (paths.NOTES_CACHE, "note")]
     if os.path.isdir(fc_dir()):
         roots.append((Path(fc_dir()), "fc"))
     return roots
@@ -892,11 +901,11 @@ def _need(terms):
     return 1 if len(terms) <= 2 else (len(terms) + 1) // 2
 
 
-def local_search(q, n=8, roots=None):
+def local_search(q, n=8, roots=None, no_notes=False):
     """Rank local files / notes by the rarer query terms they contain; one hit per unit with its best line."""
     import math
     terms = terms_of(q)
-    roots = roots or local_roots()
+    roots = roots or (local_roots(True) if no_notes else local_roots())
     units, memo = {}, {}
     for path, ln, text in _grep_lines(terms, roots):
         lo = text.lower()
@@ -1000,6 +1009,151 @@ def ready(source):
     return "keyless"
 
 
+def log_query(source, q):
+    """Append one line to log/lit_queries.jsonl (never fails the search)."""
+    try:
+        p = Path(paths.LOG) / "lit_queries.jsonl"
+        p.parent.mkdir(exist_ok=True)
+        row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()), "source": source, "query": q,
+               "worker": os.environ.get("PRINCIPIA_WORKER", "")}
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
+# ---- lit audit: what did a worker search for? (reads the subagent transcript, streaming) ----
+PROJECTS_DIR = Path("<home>/.claude/projects/-Users-mali-projects-principia-collatz")
+VERDICT_WORDS = ("impossible", "cannot", "can't", "obstruction", "equivalent", "proof of", "disproof",
+                 "no way", "only if", "never", "dead end", "fails", "unprovable", "infeasible")
+NOTE_ID = re.compile(r"\bn-[0-9a-f]{6,}\b")
+BIGNUM = re.compile(r"(?<![\w.])\d{5,}(?![\w.])")
+_SEARCH_CMD = re.compile(r"(?:\./p|principia)\s+(lit|notes\s+search|feed\s+search)\s+(.*)")
+
+
+def find_transcript(agent, root=None):
+    root = Path(root or PROJECTS_DIR)
+    if not root.is_dir():
+        return None
+    cands = list(root.rglob(f"*{agent}*.jsonl"))
+    if not cands:
+        for f in root.rglob("*.jsonl"):
+            try:
+                with open(f, encoding="utf-8", errors="replace") as fh:
+                    if any(agent in line for _, line in zip(range(50), fh)):
+                        cands.append(f)
+            except OSError:
+                pass
+    return max(cands, key=lambda f: f.stat().st_mtime) if cands else None
+
+
+def _tool_queries(obj):
+    """Yield (kind, query) for search-like tool_use blocks in one transcript record."""
+    msg = obj.get("message") if isinstance(obj, dict) else None
+    content = msg.get("content") if isinstance(msg, dict) else None
+    if not isinstance(content, list):
+        return
+    for b in content:
+        if not (isinstance(b, dict) and b.get("type") == "tool_use"):
+            continue
+        name, inp = b.get("name", ""), b.get("input") or {}
+        if name == "WebSearch" and inp.get("query"):
+            yield "WebSearch", inp["query"]
+        elif name == "Bash" and isinstance(inp.get("command"), str):
+            for m in _SEARCH_CMD.finditer(inp["command"]):
+                kind = re.sub(r"\s+", " ", m.group(1))
+                rest = m.group(2).split("&&")[0].split("|")[0].split(";")[0].strip()
+                try:
+                    import shlex
+                    toks = shlex.split(rest)
+                except ValueError:
+                    toks = rest.split()
+                words, skip = [], False
+                for t in toks:
+                    if skip:
+                        skip = False
+                    elif t in ("--n", "--msc", "--years", "--sources"):
+                        skip = True
+                    elif not t.startswith("--"):
+                        words.append(t)
+                if kind == "lit" and words:
+                    kind, words = "lit " + words[0], words[1:]
+                if words:
+                    yield kind, " ".join(words)
+
+
+def audit_queries(path):
+    out = []
+    with open(path, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            out.extend(_tool_queries(obj))
+    return out
+
+
+def _stem(w):
+    w = w.lower()
+    w = re.sub(r"is(e|ing|ation|ed)(?=s?$)", lambda m: "iz" + m.group(1), w)  # renormalisation ~ renormalization
+    for suf in ("ations", "ation", "ings", "ing", "ies", "es", "ed", "s"):
+        if w.endswith(suf) and len(w) - len(suf) >= 4:
+            return w[: -len(suf)]
+    return w
+
+
+def flag_query(q):
+    ql = q.lower()
+    return {"verdict": [w for w in VERDICT_WORDS if w in ql], "numbers": BIGNUM.findall(q),
+            "notes": NOTE_ID.findall(q)}
+
+
+def brief_share(queries, brief_text):
+    """Fraction of query content words (stemmed) that occur in the brief; per query and overall."""
+    bw = {_stem(w) for w in re.findall(r"[\w+\-^']+", brief_text.lower())}
+    per, tot, hit_n = [], 0, 0
+    for q in queries:
+        ws = [_stem(w) for w in terms_of(q)]
+        h = sum(1 for w in ws if w in bw)
+        per.append(h / len(ws) if ws else 0.0)
+        tot += len(ws)
+        hit_n += h
+    return per, (hit_n / tot if tot else 0.0)
+
+
+def audit_main(agent, brief=None, root=None):
+    if not agent:
+        print("usage: principia lit audit --agent <agent-id> [--brief <file>]", file=sys.stderr)
+        return 2
+    tp = find_transcript(agent, root)
+    if not tp:
+        print(f"lit audit: no transcript for {agent!r} under {root or PROJECTS_DIR}", file=sys.stderr)
+        return 1
+    qs = audit_queries(tp)
+    bt = Path(brief).read_text(errors="replace") if brief else None
+    per, overall = brief_share([q for _, q in qs], bt) if bt is not None else ([None] * len(qs), None)
+    print(f"transcript: {tp}\n{len(qs)} queries")
+    nflag = 0
+    for i, ((kind, q), sh) in enumerate(zip(qs, per), 1):
+        fl = flag_query(q)
+        tags = []
+        if fl["verdict"]:
+            tags.append("VERDICT:" + ",".join(fl["verdict"]))
+        if fl["numbers"]:
+            tags.append("NUM:" + ",".join(fl["numbers"]))
+        if fl["notes"]:
+            tags.append("NOTE:" + ",".join(fl["notes"]))
+        nflag += bool(tags)
+        share = f" [brief {sh:.0%}]" if sh is not None else ""
+        print(f"{i:3d} {kind:14s} {q}{share}" + ("  <-- " + " ".join(tags) if tags else ""))
+    summ = f"summary: {len(qs)} queries, {nflag} flagged"
+    if overall is not None:
+        summ += f", {overall:.0%} of query content words appear in the brief"
+    print(summ)
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="principia lit", add_help=False)
     ap.add_argument("source")
@@ -1016,6 +1170,9 @@ def main(argv=None):
     ap.add_argument("--sources")
     ap.add_argument("--local-only", action="store_true")
     ap.add_argument("--sync", action="store_true")
+    ap.add_argument("--no-notes", action="store_true")
+    ap.add_argument("--agent")
+    ap.add_argument("--brief")
     a = ap.parse_args(argv)
     if a.source == "sources":
         for s in SOURCES:
@@ -1028,16 +1185,19 @@ def main(argv=None):
         msg = fc_sync()
         print(msg)
         return 1 if ("refusing" in msg or "failed" in msg or "not found" in msg) else 0
+    if a.source == "audit":
+        return audit_main(a.agent, a.brief)
     q = " ".join(a.query).strip()
     if not q:
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
     notes = []
+    log_query(a.source, q)
     if a.source in ("local", "cache"):
-        hits = local_search(q, a.n) if a.source == "local" else cache_search(q, a.n)
+        hits = local_search(q, a.n, no_notes=a.no_notes) if a.source == "local" else cache_search(q, a.n)
     elif a.source == "all":
-        local_hits = local_search(q, min(a.n, 5)) + cache_search(q, min(a.n, 5))
+        local_hits = local_search(q, min(a.n, 5), no_notes=a.no_notes) + cache_search(q, min(a.n, 5))
         srcs = a.sources.split(",") if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
             + (["fc"] if os.path.isdir(fc_dir()) else []) + (["reservoir"] if reservoir_index(load=False) else []))

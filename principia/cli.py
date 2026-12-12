@@ -4,6 +4,8 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
 
   init                  create principia.toml for your account (asks, or --user/--project/--yes)
   watch                 chat + part watcher together, stale-shell check on exit   (= tools/watchall.py)
+  watchd                [prototype] never-exiting poller; appends events to log/inbox.jsonl (mode in log/mode)
+  inbox [--wait]        [prototype] print unread watchd events; --wait blocks until an urgent one or the heartbeat
   chatwatch             chat watcher alone                                          (= tools/watch.py)
   parts watch           part watcher: diffs open/held parts, exits on an actionable one (= tools/partwatch.py)
   parts show <id>       read one part: goal, steer, sources, thread, holder        (= precheck.py --show)
@@ -47,7 +49,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
-    "gistbacklog": ("gistbacklog", []), "lit": ("lit", []), "_stophook": ("stophook", []),
+    "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "_stophook": ("stophook", []),
     "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
@@ -141,7 +143,7 @@ def main(argv=None):
     if cmd == "checkpoint":
         keep = ["work", "docs", "NOTES.md", "README.md", "AGENTS.md", "CLAUDE.md", "WORKER.md", "COORDINATOR.md", "log/active.md",
                 "log/backlog.json", "log/lines.json", "log/restart_note.md", "log/skip_parts.txt", "log/watch.json",
-                "log/workers.jsonl"]
+                "log/workers.jsonl", "log/predictions.jsonl"]
         root = str(paths.ROOT)
         subprocess.call(["git", "-C", root, "add", "--", *[k for k in keep if (paths.ROOT / k).exists()]])
         if subprocess.call(["git", "-C", root, "diff", "--cached", "--quiet"]) == 0:
