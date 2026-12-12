@@ -71,6 +71,7 @@ import html
 import json
 import os
 import re
+import shutil
 import socket
 import subprocess
 import sys
@@ -115,7 +116,89 @@ def _sleep(sec):
 
 
 class Unavailable(Exception):
-    """A source can't answer right now (no key, blocked, quota). Message is one user-facing line."""
+    """A source can't answer right now (no key, blocked, quota). Message is one user-facing line.
+    `code` (one of REASONS) says why; `text` overrides the short human text. Both optional: classify() falls
+    back to reading the message."""
+
+    def __init__(self, msg="", code=None, text=None):
+        super().__init__(msg)
+        self.code, self.text = code, text
+
+
+REASONS = {"no-gh": "gh not installed", "gh-auth": "gh not logged in", "no-clone": "no local clone",
+           "no-key": "no key", "rate-limited": "rate-limited", "auth-required": "auth required",
+           "network": "network error", "site-changed": "site changed", "not-cached": "index not cached"}
+REASON_ORDER = ("no-gh", "gh-auth", "no-clone", "no-key", "not-cached", "auth-required", "rate-limited",
+                "network", "site-changed", "other")
+
+
+def _code_from_message(msg):
+    m = msg.lower()
+    if "no local clone" in m:
+        return "no-clone"
+    if "no key" in m or "needs a key" in m:
+        return "no-key"
+    if "could not run gh" in m or "gh: not installed" in m:
+        return "no-gh"
+    if "auth login" in m or "not logged" in m or "http 401" in m or "bad credentials" in m:
+        return "gh-auth" if m.startswith("gh") else "auth-required"
+    if "needs authentication" in m or "auth required" in m:
+        return "auth-required"
+    if "rate limit" in m or "http 429" in m or "too many requests" in m or "rate-limited" in m:
+        return "rate-limited"
+    if "site changed" in m or "not valid xml" in m or "unreadable output" in m or "not found in the site" in m \
+            or "lists no pages" in m or "cloudflare" in m:
+        return "site-changed"
+    if "not cached" in m:
+        return "not-cached"
+    if any(w in m for w in ("timed out", "timeout", "name resolution", "connection", "network")):
+        return "network"
+    return "other"
+
+
+def classify(source, exc):
+    """Any exception from a source -> (code, short human text). One place for the whole reason vocabulary."""
+    if isinstance(exc, Unavailable):
+        code = exc.code or _code_from_message(str(exc))
+        text = exc.text
+    elif isinstance(exc, urllib.error.HTTPError):
+        code = ("rate-limited" if exc.code == 429 else "auth-required" if exc.code in (401, 403)
+                else "network" if exc.code in (502, 503, 504) else "other")
+        text = None if code != "other" else f"HTTP {exc.code}"
+    elif isinstance(exc, (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError)):
+        code, text = "network", None
+    elif isinstance(exc, ValueError) and "json" in type(exc).__name__.lower():
+        code, text = "site-changed", None
+    else:
+        code, text = "other", None
+    if text is None:
+        if code == "other":
+            msg = str(exc) or type(exc).__name__
+            if msg.startswith(source + ":"):
+                msg = msg[len(source) + 1:].strip()
+            text = _clean(msg, 60)
+        elif code == "rate-limited":
+            text = "rate-limited" if (slow() or source in ("gh", "tc", "fc", "oam")) \
+                else "rate-limited: retry with --slow"
+        elif code == "not-cached":
+            text = f"index not cached: run lit {source} once"
+        else:
+            text = REASONS[code]
+    return code, text
+
+
+def skipped_entry(source, exc):
+    code, text = classify(source, exc)
+    return {"source": source, "code": code, "text": text}
+
+
+def skipped_line(entries):
+    """[{source, code, text}] -> `skipped: a, b (text) · c (text)`; sources sharing code+text are grouped."""
+    groups = {}
+    for e in entries:
+        groups.setdefault((e["code"], e["text"]), []).append(e["source"])
+    order = sorted(groups, key=lambda k: (REASON_ORDER.index(k[0]) if k[0] in REASON_ORDER else 99, k[1]))
+    return "skipped: " + " · ".join(f"{', '.join(groups[k])} ({k[1]})" for k in order) if entries else ""
 
 
 # ---------------------------------------------------------------- config (keys never leave this module)
@@ -423,7 +506,8 @@ def _stackexchange(site, label):
             CACHE.mkdir(parents=True, exist_ok=True)
             (CACHE / "_se_backoff").write_text(str(time.time() + float(d["backoff"])))
         if d.get("error_id"):
-            raise Unavailable(f"{label}: {d.get('error_name')} {d.get('error_message')}")
+            raise Unavailable(f"{label}: {d.get('error_name')} {d.get('error_message')}",
+                              "rate-limited" if "throttle" in str(d.get("error_name")) else None)
         base = "https://mathoverflow.net" if site == "mathoverflow" else "https://math.stackexchange.com"
         out = []
         for it in d.get("items") or []:
@@ -456,7 +540,7 @@ def src_oeis(q, n, o):
                               "https://oeis.org/search?q=... (b-files at oeis.org/Annnnnn/bnnnnnn.txt still work)")
         raise
     if raw.lstrip()[:1] == b"<":
-        raise Unavailable("oeis: got an HTML page instead of JSON (Cloudflare challenge?); use WebFetch")
+        raise Unavailable("oeis: got an HTML page instead of JSON (Cloudflare challenge?); use WebFetch", "site-changed")
     d = json.loads(raw.decode("utf-8")) if raw.strip() else []
     res = d.get("results") if isinstance(d, dict) else d
     out = []
@@ -666,7 +750,7 @@ def _fc_units(root):
 def src_fc(q, n, o):
     root = fc_dir()
     if not os.path.isdir(root):
-        raise Unavailable("fc: no local clone; run `./p lit fc --sync` first (shallow clone, small)")
+        raise Unavailable("fc: no local clone; run `./p lit fc --sync` first (shallow clone, small)", "no-clone")
     autosync("fc", root)
     terms = terms_of(q)
     need = _need(terms)
@@ -786,7 +870,7 @@ LINK = re.compile(r"\[([^\]]+)\]\((preprints/([^/)]+)/[^)]*)\)")
 def src_oam(q, n, o):
     root = oam_dir()
     if not os.path.isdir(root):
-        raise Unavailable("oam: no local clone; run `./p lit oam --sync` first (sparse md/tex clone, ~150 MB)")
+        raise Unavailable("oam: no local clone; run `./p lit oam --sync` first (sparse md/tex clone, ~150 MB)", "no-clone")
     autosync("oam", root)
     terms = terms_of(q)
     need = _need(terms)
@@ -910,7 +994,7 @@ def reservoir_index(load=True):
             break
     if not rows:
         raise Unavailable("reservoir: package index not found in the site's JS (site changed?); "
-                          "browse https://reservoir.lean-lang.org/packages?q=<query>")
+                          "browse https://reservoir.lean-lang.org/packages?q=<query>", "site-changed")
     CACHE.mkdir(parents=True, exist_ok=True)
     tmp = str(p) + ".tmp"
     with open(tmp, "w") as f:
@@ -966,11 +1050,11 @@ def _pa_title_of(url):
 def pa_parse_sitemap(xml_bytes):
     """(page urls, nested sitemap urls) from sitemap XML. DOCTYPE/ENTITY declarations are refused."""
     if b"<!doctype" in xml_bytes[:4096].lower() or b"<!entity" in xml_bytes.lower():
-        raise Unavailable("pa: sitemap contains a DOCTYPE/ENTITY declaration; refusing to parse")
+        raise Unavailable("pa: sitemap contains a DOCTYPE/ENTITY declaration; refusing to parse", "site-changed")
     try:
         root = ET.fromstring(xml_bytes)
     except ET.ParseError as e:
-        raise Unavailable(f"pa: sitemap is not valid XML ({e})")
+        raise Unavailable(f"pa: sitemap is not valid XML ({e})", "site-changed")
     locs = [(el.text or "").strip() for el in root.iter() if el.tag.rsplit("}", 1)[-1] == "loc"]
     locs = [u for u in locs if u.startswith(("http://", "https://"))]
     if root.tag.rsplit("}", 1)[-1] == "sitemapindex":
@@ -992,7 +1076,7 @@ def pa_sync():
         todo.extend(u for u in nested if urllib.parse.urlparse(u).netloc.endswith("proofatlas.ai"))
     urls = list(dict.fromkeys(urls))
     if not urls:
-        raise Unavailable("pa: sitemap lists no pages (site changed?); browse https://www.proofatlas.ai/")
+        raise Unavailable("pa: sitemap lists no pages (site changed?); browse https://www.proofatlas.ai/", "site-changed")
     rows = [[u, _pa_title_of(u)] for u in urls]
     CACHE.mkdir(parents=True, exist_ok=True)
     tmp = str(_pa_index_path()) + ".tmp"
@@ -1260,7 +1344,7 @@ def _need_key(source, o):
     k = key_for(source)
     if not k and not o.get("anon"):
         name, envs = KEYS[source]
-        raise Unavailable(f"{source}: no key configured ([lit] {name} in principia.toml or ${envs[0]}; --anon to try without)")
+        raise Unavailable(f"{source}: no key configured ([lit] {name} in principia.toml or ${envs[0]}; --anon to try without)", "no-key")
     return k
 
 
@@ -1316,7 +1400,7 @@ def src_openalex(q, n, o):
 def src_exa(q, n, o):
     k = _need_key("exa", o)
     if not k:
-        raise Unavailable("exa: needs a key (no anonymous API)")
+        raise Unavailable("exa: needs a key (no anonymous API)", "no-key")
     body = {"query": q, "type": _conf().get("exa_type", "auto"), "category": "research paper", "numResults": n,
             "contents": {"highlights": {"numSentences": 2, "highlightsPerUrl": 1}}}
     d = fetch_json("https://api.exa.ai/search", data=body, headers={"x-api-key": k})
@@ -1382,7 +1466,7 @@ def src_rst(q, n, o):
         d = fetch_json(f"{RST}/api/v1/search?" + _q(params), pace="rst")
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
-            raise Unavailable(f"rst: search needs authentication (HTTP {e.code}); not used") from None
+            raise Unavailable(f"rst: search needs authentication (HTTP {e.code}); not used", "auth-required") from None
         raise
     items = (d.get("data") or {}).get("items") or []
     out = []
@@ -1401,10 +1485,19 @@ def _gh_raw(args):
     """One gh invocation (a lock keeps the fan-out threads to one at a time). -> stdout; Unavailable on failure."""
     try:
         r = GH_RUN(["gh"] + args, capture_output=True, text=True, timeout=40)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        raise Unavailable(f"gh: could not run gh ({type(e).__name__})") from None
+    except subprocess.TimeoutExpired:
+        raise Unavailable("gh: timed out", "network") from None
+    except OSError as e:  # FileNotFoundError: not installed; PermissionError etc.: can't run
+        raise Unavailable(f"gh: could not run gh ({type(e).__name__})", "no-gh") from None
     if r.returncode != 0:
-        raise Unavailable("gh: " + _clean((r.stderr or r.stdout or "failed"), 160))
+        msg = _clean((r.stderr or r.stdout or "failed"), 160)
+        low = msg.lower()
+        code = ("gh-auth" if any(w in low for w in ("auth login", "not logged", "http 401", "bad credentials",
+                                                     "authentication"))
+                else "rate-limited" if "rate limit" in low or "http 429" in low or "abuse" in low
+                else "network" if any(w in low for w in ("could not resolve", "timeout", "timed out", "connection"))
+                else "other")
+        raise Unavailable("gh: " + msg, code)
     return r.stdout
 
 
@@ -1416,7 +1509,7 @@ def gh_rate_wait():
         return
     if d.get("remaining") == 0:
         wait = max(0, int(d.get("reset", 0) - time.time()))
-        raise Unavailable(f"gh: code-search rate limit spent; resets in {wait}s")
+        raise Unavailable(f"gh: code-search rate limit spent; resets in {wait}s", "rate-limited")
 
 
 def gh_code(q, n, *, repo=None, owner=None, ext=None):
@@ -1434,7 +1527,7 @@ def gh_code(q, n, *, repo=None, owner=None, ext=None):
     try:
         rows = json.loads(raw or "[]")
     except ValueError:
-        raise Unavailable("gh: unreadable output") from None
+        raise Unavailable("gh: unreadable output", "site-changed") from None
     out = []
     for r in rows[:n]:
         repo_n = (r.get("repository") or {}).get("nameWithOwner") or ""
@@ -1468,7 +1561,9 @@ def gh_fallback(source, q, n):
     try:
         out = gh_code(q, n, repo=repo, ext="lean" if source == "fc" else "md")
     except Unavailable as e:
-        raise Unavailable(f"{e}; no local clone either: run `./p lit {source} --sync`") from None
+        code, text = classify("gh", e)
+        raise Unavailable(f"{e}; no local clone either: run `./p lit {source} --sync`", code,
+                          f"no clone; gh fallback failed: {text}") from None
     for h in out:
         h["source"], h["label"] = source, GH_LABEL
     return out
@@ -1853,6 +1948,25 @@ def ready(source):
     return "keyless"
 
 
+def not_ready(source):
+    """(code, text) when `lit all` would skip this source for a reason we can see without the network, else None."""
+    if source in KEYS and not key_for(source):
+        return "no-key", REASONS["no-key"]
+    if source in GH_FALLBACK:
+        if os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
+            return None
+        if shutil.which("gh") is None:
+            return "no-clone", "no clone; gh fallback unavailable: gh not installed"
+        return None
+    if source in ("gh", "tc") and shutil.which("gh") is None:
+        return "no-gh", REASONS["no-gh"]
+    if source == "reservoir" and not reservoir_index(load=False):
+        return "not-cached", "index not cached: run lit reservoir once"
+    if source == "pa" and not pa_index(load=False):
+        return "not-cached", "index not cached: run lit pa --sync"
+    return None
+
+
 def log_query(source, q, shown=None, hidden=None):
     """Append one line to log/lit_queries.jsonl (never fails the search). `all` adds shown/hidden hit counts per source."""
     try:
@@ -2068,7 +2182,8 @@ def main(argv=None):
               f"on 429/503)", file=sys.stderr)
     if a.source == "sources":
         for s in SOURCES:
-            print(f"{s:11s} {ready(s)}")
+            why = not_ready(s)
+            print(f"{s:11s} {ready(s)}" + (f"  [{why[0]}: {why[1]}]" if why else ""))
         return 0
     if a.crawl:
         if a.source != "pa":
@@ -2108,7 +2223,7 @@ def main(argv=None):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
-    notes = []
+    notes, skipped = [], []
     hidden_out, hid_lines, local_n = {}, [], 0
     if a.source != "all":
         log_query(a.source, q)
@@ -2128,6 +2243,12 @@ def main(argv=None):
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
             + ["fc", "oam", "hex", "rst", "tc"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else []))
+        if not a.sources:
+            skipped += [{"source": s, "code": "no-key", "text": REASONS["no-key"]} for s in ALL_KEYED if not key_for(s)]
+            skipped += [{"source": s, "code": "not-cached", "text": f"index not cached: run lit {s} "
+                         + ("once" if s == "reservoir" else "--sync")}
+                        for s, ok in (("reservoir", reservoir_index(load=False)), ("pa", pa_index(load=False)))
+                        if not ok]
         bad = [s for s in srcs if s not in SOURCES]
         if bad:
             print(f"lit: unknown source(s) {bad}", file=sys.stderr)
@@ -2139,22 +2260,22 @@ def main(argv=None):
             o = dict(opts)
             if s != "zbmath":
                 o.pop("msc", None)
-            return s, search(s, q, per, o, a.refresh)
+            try:
+                return s, search(s, q, per, o, a.refresh)
+            except Exception as e:  # noqa: BLE001  one failing source must not sink the fan-out
+                return s, e
 
         if a.local_only:
             srcs = []
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:  # different hosts; one call each
             futs = [ex.submit(one, s) for s in srcs]
             for f in futs:
-                try:
-                    s, hits = f.result()
-                    lists[s] = hits
-                except Unavailable as e:
-                    notes.append(str(e))
-                except Exception as e:  # noqa: BLE001  one failing source must not sink the fan-out
-                    notes.append(f"{srcs[futs.index(f)]}: {type(e).__name__}: {str(e)[:120]}"
-                                 + (" (rate-limited: retry with --slow)"
-                                    if getattr(e, "code", 0) == 429 and not slow() else ""))
+                s, res = f.result()
+                if isinstance(res, Exception):
+                    skipped.append(skipped_entry(s, res))
+                    notes.append(f"{s}: {skipped[-1]['text']}")
+                else:
+                    lists[s] = res
         have = {dedupe_key(h) for h in local_hits if h["source"].startswith("CACHE")}
         groups = {s: [h for h in lists[s] if dedupe_key(h) not in have] for s in srcs if s in lists}
         m = _Merger()
@@ -2175,8 +2296,9 @@ def main(argv=None):
         try:
             hits = search(a.source, q, a.n, opts, a.refresh)[:a.n]
         except Unavailable as e:
-            print(str(e))
-            return 0 if "no key configured" in str(e) else 1
+            text = classify(a.source, e)[1]
+            print(f"{e}  [skipped: {a.source} ({text})]", file=sys.stderr)
+            return 1
         except urllib.error.HTTPError as e:
             print(f"{a.source}: HTTP {e.code} {e.reason}"
                   + (" (rate-limited: retry with --slow)" if e.code == 429 and not slow() else ""), file=sys.stderr)
@@ -2190,7 +2312,8 @@ def main(argv=None):
     if a.source == "all" and slow():
         print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
     if a.json:
-        print(json.dumps({"query": q, "hits": hits, "notes": notes, "hidden": hidden_out}, ensure_ascii=False))
+        print(json.dumps({"query": q, "hits": hits, "notes": notes, "hidden": hidden_out}
+                         | ({"skipped": skipped} if a.source == "all" else {}), ensure_ascii=False))
     else:
         for i, h in enumerate(hits):
             if i == local_n and a.source == "all" and hid_lines and hidden_out.get("local"):
@@ -2200,10 +2323,8 @@ def main(argv=None):
             print(hid_lines[0])
         if a.source == "all" and hidden_out.get("remote"):
             print(hid_lines[-1])
-        if a.source == "all" and not slow() and any("rate-limited" in n_ for n_ in notes):
-            print("more: rate-limited sources omitted (retry with --slow)")
         if not hits:
             print("(no hits)")
-        for n_ in notes:
-            print("note: " + n_)
+        if skipped:
+            print(skipped_line(skipped))
     return 0

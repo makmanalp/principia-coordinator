@@ -1,5 +1,6 @@
 import Collatz.Community.Ledger.Row314PrepaidFrontier
 import Collatz.Community.Ledger.Row314CrossedFloorBatchCriterion
+import Collatz.Community.Ledger.RayFortyClass1841
 
 /-!
 # The original wallet never prices a number below itself
@@ -66,7 +67,7 @@ theorem le_price314 {L : ℕ} {price : ℕ → ℕ} {multiplier : ℕ} (lp : 0 <
   · exact pp c
   · exact Nat.mul_pos mp (Nat.pow_pos lp)
 
-theorem le_subsetWeight {cheap : ℕ → Prop} [DecidablePred cheap] {L C K : ℕ} {fee : ℕ → ℕ}
+theorem le_subsetWeight {cheap : ℕ → Prop} {inst : DecidablePred cheap} {L C K : ℕ} {fee : ℕ → ℕ}
     (lp : 0 < L) (cp : 0 < C) (kp : 0 < K) (fp : ∀ b, 0 < fee b) (b : ℕ) :
     b ≤ Row314OwnTwoLift.subsetWeight cheap L fee C K b := by
   apply le_price314 lp (Nat.mul_pos kp cp)
@@ -77,8 +78,7 @@ theorem le_subsetWeight {cheap : ℕ → Prop} [DecidablePred cheap] {L C K : �
   · exact Nat.mul_pos kp (fp c)
 
 /-- Every extra-discount cost is at least the number itself (Mark or retained alike). -/
-theorem le_cost (extra : ℕ → Prop) (b : ℕ) : b ≤ Row314CostedPointed.weight Row314FootRank.high Row314TwoFamilyIndependentPointed.fee
-      Row314TwoFamilyIndependentFootprints.Shield Row314TwoFamilyIndependentPointed.Keep extra b :=
+theorem le_cost (extra : ℕ → Prop) (b : ℕ) : b ≤ RayFortyClass1841.cost extra b :=
   le_subsetWeight (by decide +kernel) (by decide +kernel) (Nat.succ_pos _) positive b
 
 /-- The retained stock is at least the number itself. -/

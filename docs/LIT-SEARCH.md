@@ -106,3 +106,11 @@ best in `mo`, `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no 
 ## Slow mode (`--slow`, `PRINCIPIA_LIT_SLOW=1`)
 
 Use it for long literature runs, many queries in a row, and after any `rate-limited: retry with --slow` hint or HTTP 429/503. It multiplies each source's pacing by 3 (never under 3 s between calls to one host, shared across processes), retries 429/503 up to 3 times (honouring `Retry-After`, capped at 120 s, else waiting 10/30/90 s), then gives up on that source with one stderr line. `lit all --slow` still fans out in parallel (limits are per host). A stderr line says slow mode is on and, at the end, how long it waited. Set the env var once to get it for every query of a run. Without it nothing changes, except that a 429 now prints the hint.
+
+## Skipped sources
+
+`lit all` ends with one line naming every source it did not use and why, grouped by reason, e.g.
+`skipped: tc, gh (gh not installed) · oam (no clone; gh fallback failed: gh not logged in) · s2, exa (no key) · arxiv (rate-limited: retry with --slow)`.
+`--json` carries the same as `skipped: [{source, code, text}]`; nothing is printed when nothing was skipped. A single-source run prints the reason on stderr and exits 1. `lit sources` tags not-ready sources with the same codes. A source that throws anything unexpected is skipped as `other` (first ~60 characters of the message); it never aborts the fan-out.
+
+Codes: `no-gh` (gh missing or can't run), `gh-auth` (gh not logged in / HTTP 401), `no-clone` (fc/oam clone missing), `no-key`, `rate-limited` (HTTP 429 or code-search limit; retry with `--slow`), `auth-required` (site wants a login), `network` (timeout, DNS, connection, 5xx), `site-changed` (unparseable reply, missing index, Cloudflare page), `not-cached` (reservoir/pa index not downloaded yet), `other`. Classified in `lit.classify()`; raise sites pass `Unavailable(msg, code)`, and unmarked ones are read from the message.

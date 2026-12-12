@@ -1,6 +1,7 @@
 """`principia lit` adapters, cache, backoff, merge and key handling with small fixtures (no network)."""
 import io
 import json
+import subprocess
 import urllib.error
 
 import pytest
@@ -180,8 +181,8 @@ def test_keyed_sources_without_key(net, capsys):
     for s in ("s2", "openalex", "exa"):
         with pytest.raises(lit.Unavailable, match="no key configured"):
             lit.search(s, "collatz", 2)
-        assert lit.main([s, "collatz"]) == 0
-        out = capsys.readouterr().out.strip()
+        assert lit.main([s, "collatz"]) == 1
+        out = capsys.readouterr().err.strip()
         assert out.count("\n") == 0 and "no key configured" in out
     assert n.calls == []
 
@@ -228,7 +229,7 @@ def test_all_fanout_merges_and_reports_failures(net, capsys):
     assert lit.main(["all", "tao", "collatz", "--n", "5"]) == 0
     out = capsys.readouterr().out.splitlines()
     assert out[0].startswith("[arxiv+crossref] 2019 Tao: Almost all orbits")
-    assert any(l.startswith("note: mo: HTTPError") for l in out)
+    assert any(l.startswith("skipped:") and "mo" in l and "(HTTP 400)" in l for l in out)
     assert all(l.count("\n") == 0 for l in out)
 
 
@@ -332,7 +333,7 @@ def fc_clone(monkeypatch, tmp_path):
 def test_fc_without_clone_says_so(net, monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
     assert lit.main(["fc", "collatz"]) == 1
-    assert "lit fc --sync" in capsys.readouterr().out
+    assert "lit fc --sync" in capsys.readouterr().err
     assert "missing" in lit.ready("fc")
 
 
@@ -425,7 +426,7 @@ def test_reservoir_exact_name_and_failures(net, monkeypatch, capsys):
     assert lit.search("reservoir", "bob/Collatz", 3)[0]["url"].endswith("/@bob/Collatz")
     # no JS bundle large enough: one line, no traceback
     assert lit.main(["reservoir", "collatz", "--refresh"]) == 1
-    assert "index not found" in capsys.readouterr().out
+    assert "index not found" in capsys.readouterr().err
     net({"reservoir.lean-lang.org": urllib.error.URLError("down")})
     assert lit.main(["reservoir", "collatz", "--refresh"]) == 1
     assert "network error" in capsys.readouterr().err
@@ -475,7 +476,7 @@ def oam_clone(monkeypatch, tmp_path):
 def test_oam_without_clone_says_so(net, monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
     assert lit.main(["oam", "collatz"]) == 1
-    assert "lit oam --sync" in capsys.readouterr().out
+    assert "lit oam --sync" in capsys.readouterr().err
     assert "missing" in lit.ready("oam")
 
 
@@ -815,7 +816,7 @@ def test_rst_get_only_and_problem_param(net, capsys):
 def test_rst_needs_auth_is_unavailable(net, capsys):
     net({"rstation.ai": urllib.error.HTTPError("u", 401, "Unauthorized", {}, io.BytesIO(b""))})
     assert lit.main(["rst", "collatz"]) == 1
-    assert "needs authentication" in capsys.readouterr().out
+    assert "needs authentication" in capsys.readouterr().err
 
 
 def test_gh_search_command_cache_and_scope(net, monkeypatch, capsys):
@@ -827,14 +828,14 @@ def test_gh_search_command_cache_and_scope(net, monkeypatch, capsys):
     assert h[0]["id"].endswith(":FormalConjectures/Wikipedia/CollatzConjecture.lean") and "Collatz conjecture" in h[0]["snippet"]
     lit.search("gh", "Collatz", 5, {"repo": "google-deepmind/formal-conjectures", "ext": "lean"})
     assert len([c for c in g.calls if c[1] == "search"]) == 1  # second call came from the cache
-    assert lit.main(["gh", "Collatz"]) == 1 and "--repo" in capsys.readouterr().out  # unscoped refused
+    assert lit.main(["gh", "Collatz"]) == 1 and "--repo" in capsys.readouterr().err  # unscoped refused
 
 
 def test_gh_rate_limit_spent_does_not_search(net, monkeypatch, capsys):
     g = FakeGh(remaining=0)
     monkeypatch.setattr(lit, "GH_RUN", g)
     assert lit.main(["gh", "x", "--owner", "o"]) == 1
-    assert "rate limit spent" in capsys.readouterr().out and not [c for c in g.calls if c[1] == "search"]
+    assert "rate limit spent" in capsys.readouterr().err and not [c for c in g.calls if c[1] == "search"]
 
 
 def test_tc_is_gh_owner_lean_and_labelled(net, monkeypatch):
@@ -873,3 +874,118 @@ def test_all_default_includes_new_sources(net, monkeypatch, tmp_path, capsys):
     srcs = {s for h in out["hits"] for s in h["source"].split("+")}
     assert {"hex", "rst", "tc"} <= srcs, out["notes"]
     assert "hex" in lit.ready("hex") or "Hexagon" in lit.ready("hex")
+
+
+# ---------------------------------------------------------------- skipped-source reasons
+
+def _skipped_all(monkeypatch, capsys, srcs, *extra):
+    monkeypatch.setattr(lit, "local_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "cache_search", lambda *a, **k: [])
+    assert lit.main(["all", "collatz", "--refresh", "--json", "--sources", ",".join(srcs), *extra]) == 0
+    return json.loads(capsys.readouterr().out)["skipped"]
+
+
+def _gh_returning(rc, err):
+    def g(*a, **k):
+        return subprocess.CompletedProcess(a[0], rc, "", err)
+    return g
+
+
+def test_classify_gh_missing_auth_ratelimit(net, monkeypatch, tmp_path):
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
+    sk = {e["source"]: e for e in
+          [lit.skipped_entry("tc", _exc(lambda: lit.search("tc", "x", 2)))]}
+    assert sk["tc"]["code"] == "no-gh" and sk["tc"]["text"] == "gh not installed"  # FileNotFoundError from net fixture
+    monkeypatch.setattr(lit, "GH_RUN", _gh_returning(4, "To get started with GitHub CLI, please run: gh auth login"))
+    assert lit.skipped_entry("tc", _exc(lambda: lit.search("tc", "y", 2)))["code"] == "gh-auth"
+    monkeypatch.setattr(lit, "GH_RUN", _gh_returning(1, "HTTP 401: Bad credentials"))
+    assert lit.skipped_entry("tc", _exc(lambda: lit.search("tc", "z", 2)))["code"] == "gh-auth"
+    monkeypatch.setattr(lit, "GH_RUN", _gh_returning(1, "gh: API rate limit exceeded (HTTP 403)"))
+    assert lit.skipped_entry("tc", _exc(lambda: lit.search("tc", "w", 2)))["code"] == "rate-limited"
+
+
+def _exc(fn):
+    try:
+        fn()
+    except Exception as e:  # noqa: BLE001
+        return e
+    raise AssertionError("did not raise")
+
+
+def test_fc_oam_missing_clone_and_keyless_s2(net, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
+    monkeypatch.setattr(lit, "GH_RUN", _gh_returning(4, "gh auth login required"))
+    sk = _skipped_all(monkeypatch, capsys, ["fc", "oam", "s2", "tc"])
+    by = {e["source"]: e for e in sk}
+    assert by["fc"]["code"] == "gh-auth" and by["fc"]["text"] == "no clone; gh fallback failed: gh not logged in"
+    assert by["s2"] == {"source": "s2", "code": "no-key", "text": "no key"}
+    assert by["tc"]["code"] == "gh-auth"
+    line = lit.skipped_line(sk)
+    assert "fc, oam (no clone; gh fallback failed: gh not logged in)" in line and "s2 (no key)" in line
+
+
+def test_random_runtime_error_becomes_other(net, monkeypatch, capsys):
+    def boom(q, n, o):
+        raise RuntimeError("kaboom " + "x" * 100)
+    monkeypatch.setitem(lit.SOURCES, "arxiv", boom)
+    monkeypatch.setitem(lit.SOURCES, "zbmath", lambda q, n, o: [lit.hit("zbmath", "A paper", id="z1")])
+    sk = _skipped_all(monkeypatch, capsys, ["arxiv", "zbmath"])
+    assert len(sk) == 1 and sk[0]["source"] == "arxiv" and sk[0]["code"] == "other"
+    assert sk[0]["text"].startswith("kaboom xxx") and len(sk[0]["text"]) <= 60
+
+
+def test_network_and_ratelimit_codes_in_fanout(net, monkeypatch, capsys):
+    def a(q, n, o):
+        raise urllib.error.URLError("dns")
+
+    def b(q, n, o):
+        raise urllib.error.HTTPError("u", 429, "Too Many", {}, io.BytesIO(b""))
+    monkeypatch.setitem(lit.SOURCES, "arxiv", a)
+    monkeypatch.setitem(lit.SOURCES, "zbmath", b)
+    sk = _skipped_all(monkeypatch, capsys, ["arxiv", "zbmath"])
+    assert {e["source"]: e["code"] for e in sk} == {"arxiv": "network", "zbmath": "rate-limited"}
+    assert [e["text"] for e in sk if e["source"] == "zbmath"] == ["rate-limited: retry with --slow"]
+
+
+def test_skipped_line_grouping_and_empty():
+    es = [{"source": s, "code": c, "text": t} for s, c, t in
+          [("s2", "no-key", "no key"), ("exa", "no-key", "no key"), ("tc", "no-gh", "gh not installed"),
+           ("gh", "no-gh", "gh not installed"), ("rst", "auth-required", "auth required")]]
+    assert lit.skipped_line(es) == ("skipped: tc, gh (gh not installed) · s2, exa (no key) · rst (auth required)")
+    assert lit.skipped_line([]) == ""
+
+
+def test_text_output_and_empty_case(net, monkeypatch, capsys):
+    monkeypatch.setattr(lit, "local_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "cache_search", lambda *a, **k: [])
+    monkeypatch.setitem(lit.SOURCES, "arxiv", lambda q, n, o: [lit.hit("arxiv", "P", id="a1")])
+    assert lit.main(["all", "collatz", "--sources", "arxiv", "--refresh"]) == 0
+    out = capsys.readouterr().out
+    assert "skipped" not in out
+    monkeypatch.setitem(lit.SOURCES, "zbmath", lambda q, n, o: (_ for _ in ()).throw(RuntimeError("bad")))
+    assert lit.main(["all", "collatz", "--sources", "arxiv,zbmath", "--refresh"]) == 0
+    assert capsys.readouterr().out.splitlines()[-1] == "skipped: zbmath (bad)"
+    assert lit.main(["all", "collatz", "--sources", "arxiv", "--refresh", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["skipped"] == []
+
+
+def test_default_all_reports_unused_keyed_and_uncached(net, monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(lit, "local_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "cache_search", lambda *a, **k: [])
+    for s in list(lit.SOURCES):
+        monkeypatch.setitem(lit.SOURCES, s, lambda q, n, o: [])
+    assert lit.main(["all", "collatz", "--refresh", "--json"]) == 0
+    sk = {e["source"]: e for e in json.loads(capsys.readouterr().out)["skipped"]}
+    assert sk["s2"]["code"] == "no-key" and sk["exa"]["code"] == "no-key"
+    assert sk["reservoir"]["code"] == "not-cached" and "lit reservoir" in sk["reservoir"]["text"]
+
+
+def test_single_source_reason_on_stderr_and_sources_vocabulary(net, monkeypatch, capsys):
+    assert lit.main(["tc", "collatz"]) == 1
+    cap = capsys.readouterr()
+    assert cap.out == "" and "skipped: tc (gh not installed)" in cap.err
+    monkeypatch.setattr(lit.shutil, "which", lambda c: None)
+    assert lit.not_ready("tc") == ("no-gh", "gh not installed")
+    assert lit.main(["sources"]) == 0
+    out = capsys.readouterr().out
+    assert any(l.startswith("s2") and "[no-key: no key]" in l for l in out.splitlines())

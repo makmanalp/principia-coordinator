@@ -530,3 +530,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-12 · Dingus26 (thinking) · think-f371ca67ad93 · done ($5.59) · Shield = seeds + one transfer c=(9b-2)/16 (replay of n-cab9cf45e0), finite union of rays; ray-40 pool transported to rays 37/41/31/35/42 fails first at helper integrality, partial transport to 3-adic neighbours; note n-56c3cfa6ef, follow-up think-72e71766ad0a
 - 2026-12-12 · Sorbet15 (exploration) · none · done ($0.40) · lit memo work/lit-price-margin/MEMO.md
 - 2026-12-12 · Sorbet16 (exploration) · none · done ($0.25) · lines recheck memo: all 7 SKIP verdicts unchanged
+- 2026-12-12 · Dingus27 (thinking) · none · done ($3.91) · blind transfer scout: charge law D(B)=sum of ±D(c_i) for class-uniform payments, two-helper zigzags pay far more than one helper (size price); memo work/transfer-scout/MEMO.md
