@@ -146,6 +146,12 @@ def rewake(a, stdin=None):
 def main(argv=None):
     a = sys.argv[1:] if argv is None else argv
     if "--wait" in a and "--rewake" in a:
+        if (paths.LOG / "no-watch").exists():  # watcher off on purpose (e.g. before /restart): stay silent
+            try:
+                sys.stdin.read()
+            except Exception:
+                pass
+            return 0
         return rewake(a)
     timeout = float(a[a.index("--timeout") + 1]) if "--timeout" in a else HEARTBEAT
     start = time.time()

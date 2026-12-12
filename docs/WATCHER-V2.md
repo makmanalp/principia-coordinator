@@ -13,7 +13,7 @@ Written 12 Dec 2026 (Sorbet5). Design background: `work/review-watchers/OPTIONS.
 | Quick wins | `--quiet` heartbeat 3000 s; watcher printout capped (200-char lines, newest 8 digest lines + count, urgent in full); `log/watch.pid` used by the Stop hook (pgrep only as fallback); `./p wait --wake` stops after a total of `--max-min` (default 40) across reruns and prints `GAVE UP`. |
 
 Wake policy by mode (see `principia/watchd.py`): **day** = human chat, @mali, maintainers, steer, our parts/PICKUP/cites,
-hold expiry, queue stuck, actionable open parts. **night** = day minus maintainers, non-@mali human chat, actionable
+hold expiry, queue stuck, and actionable open parts only while the flag file `log/want-parts` exists (`touch log/want-parts` when you want to grab parts, `rm` it after; without it they are routine, counted in the digest). **night** = day minus maintainers, non-@mali human chat, actionable
 parts. **sleep** = human instruction / @mali mention and hold expiry only. Set with `echo night > log/mode`.
 
 ## 2. What the Claude Code docs say about `asyncRewake`

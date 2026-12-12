@@ -9,7 +9,8 @@ It reuses the existing watchers: chat via watch.check() in this process, parts v
 (re-launched whenever it exits), queue via watchall.queue_stuck().
 
 Wake policy comes from log/mode, re-read on every poll: "day" (default), "night", "sleep".
-  day    human chat, @user, maintainers, steer, our parts/PICKUP/cites, hold expiry, queue stuck, actionable open parts
+  day    human chat, @user, maintainers, steer, our parts/PICKUP/cites, hold expiry, queue stuck;
+         actionable open parts only while the flag file log/want-parts exists (else routine, counted in the digest)
   night  day minus maintainers and non-@user human chat, minus actionable parts
   sleep  only a human instruction / @user mention and hold expiry
 Everything else is stored as routine (urgent=false) and shows up as counts in `principia inbox`.
@@ -23,6 +24,7 @@ from principia import config, paths, watch, watchall
 
 INBOX = paths.LOG / "inbox.jsonl"
 MODE_FILE = paths.LOG / "mode"
+WANT_PARTS = paths.LOG / "want-parts"  # touch it to be woken for new actionable open parts (day mode)
 PIDFILE = paths.LOG / "watchd.pid"
 STATE = paths.LOG / "watchd_state.json"
 MODES = ("day", "night", "sleep")
@@ -43,7 +45,7 @@ def is_urgent(text, mode="day"):
         return "HUMAN @" in text or user in text or "HOLD EXPIRING" in text
     if mode == "night":
         return watchall.is_urgent(text, quiet=True)
-    return watchall.is_urgent(text) or "actionable open part" in text
+    return watchall.is_urgent(text) or ("actionable open part" in text and WANT_PARTS.exists())
 
 
 def emit(kind, text, mode=None, urgent=None, path=None):
