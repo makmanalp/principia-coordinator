@@ -89,3 +89,10 @@ traps before every landing. Each entry cost someone a failed check.
 - `Joined` is a local notation in `AdaptiveMixedSourceRule.lean` and clashes with `_root_.Joined`: write
   `OneFamilyComponentMinimum.Joined`.
 - Imports (12 Dec): the core Row314 chain has Community copies. Import `Collatz.Community.Ledger.Row314…`, not `Collatz.Ledger.Row314…`; mixing both roots makes `lake build Collatz.Community` fail with "environment already contains …". A dry-run "object file … does not exist" can be a false verdict (runner bug, 12 Dec): rerun once.
+
+## Big sources: upload instead of typing (live 12 Dec 11:31 PST, erichou)
+Typed `collatz_lean_check` sources are capped at 100k characters. For anything bigger (data tables, generated certificates), upload the file:
+1. `request_upload` with target `"lean_check"` (no project_id) returns a link.
+2. `curl -sS -T <file>.lean '<link>'` sends up to 1,000,000 bytes byte-exact. The answer's `upload` is the file's sha256: compare it with `shasum -a 256 <file>.lean`.
+3. `collatz_lean_check upload=<sha>` with land/path/part as usual. If the tool schema is old, use `collatz_do action=check params={upload: ...}`.
+Still 900 s per check. Probe one module with `land: false` first and size the rest from its time, leaving margin, because landing also runs the verifier. erichou's post says "6 checks per account" is unchanged, while AGENTS.md says 30 (raised 12 Dec 05:47). If submissions are refused, assume 6.

@@ -7,6 +7,7 @@ usage:
       track: lean | thinking | exploration     outcome: landed | done | released | blocked
 
 It does, in order:
+  0. stops the worker's leftover `principia jobs` (owner = worker name);
   1. finds the worker's transcript (newest subagent transcript whose prompt says "WORKER <Worker>")
      and logs tokens/cost/minutes to log/workers.jsonl (via principia logrun; cost is near-final,
      the worker's last turn is still being written);
@@ -64,6 +65,12 @@ def main(argv=None):
     worker, track, part, outcome, result = argv
     from principia import begin
     cls = begin.pop_class(worker) or cls
+    try:
+        from principia import jobs
+        for m in jobs.stop_owner(worker):
+            print("jobs:", m)
+    except Exception as e:  # never block bookkeeping
+        print("jobs: stop failed:", e)
     now = datetime.datetime.now(datetime.timezone.utc)
     agent = find_agent(worker)
     cost = ""

@@ -18,7 +18,7 @@ watchd is alive, so a dead daemon is never silent.
 """
 import json, os, sys, time
 
-from principia import paths, watchd
+from principia import config, paths, watchd
 
 CURSOR = paths.LOG / "inbox.cursor"
 HEARTBEAT = 3000
@@ -74,6 +74,13 @@ def render(events, heartbeat=False):
             kinds[e.get("kind", "?")] = kinds.get(e.get("kind", "?"), 0) + 1
         lines.append(f"routine: {len(routine)} unread ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))}); "
                      "details in log/inbox.jsonl, log/watchd_parts_changes.log, log/chat_digest.log")
+        mine = f"human chat: {config.get().user} ·"
+        for e in routine:  # the user's own human-chat posts: never wake, but show a one-line preview
+            t = e.get("text", "")
+            if mine in t:
+                body = " ".join(t.split("\n")[1:]).strip()
+                lines.append(f"you (human chat {time.strftime('%H:%M', time.gmtime(e.get('ts', 0)))}): "
+                             + (body[:160] + ("…" if len(body) > 160 else "")))
     if not events:
         lines.append("no unread events")
     return "\n".join(lines)

@@ -215,3 +215,14 @@ def test_stophook_v2_checks_watchd(box, monkeypatch, capsys):
     (box / "watchd.pid").write_text(str(os.getpid()))
     monkeypatch.setattr(stophook.sys, "stdin", io.StringIO("{}"))
     assert stophook.main([]) == 0
+
+
+def test_render_previews_own_human_posts(monkeypatch):
+    from principia import config, inbox
+    monkeypatch.setattr(inbox.watchd, "daemon_alive", lambda: True)
+    u = config.get().user
+    ev = [{"ts": 0, "kind": "chat", "urgent": False, "text": f"--- [human chat: {u} · 18:14 UTC · abc]\nbig reveal guys its me"},
+          {"ts": 0, "kind": "chat", "urgent": False, "text": "--- [human chat: someone · 18:15 UTC · def]\nhello"}]
+    out = inbox.render(ev)
+    assert "you (human chat 00:00): big reveal guys its me" in out
+    assert "hello" not in out

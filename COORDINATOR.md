@@ -63,6 +63,7 @@ your last look), `work/cost-analysis/REPORT.md` (where the money goes).
 ## Racing for parts
 
 - Open parts are often taken within 1–3 minutes (11 Dec: several blocked spawns). Run `./p parts precheck <id>` immediately before each spawn, and prefer spawning the moment the watcher reports NEW. Parts a requester delegates from his own part are often taken by himself; skip those unless they sit open for 10+ minutes.
+- Our own follow-ups (parts we delegated): wait ~15 min before taking one, so others get first pick and the account doesn't loop on its own directions (user, 2026-12-12; queue-first, 2026-12-09). It's a judgement call: skip the wait only when something is unusually promising, and not several times in a row. The 10-min wait above is about collisions (the requester usually takes it), not courtesy.
 
 ## Lapsed holds
 

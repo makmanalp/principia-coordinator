@@ -524,3 +524,9 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-12 · Goober28 (thinking) · none · done ($2.02) · blind-7c27: verdict (b) — Gap + free path to component minimum bounds every Source parent below intervalCost*min(C); memo work/blind-7c27/A.md
 - 2026-12-12 · Dingus24 (thinking) · m-b9afa7a8dd10 · done ($4.99) · audit of n-701f926494: own replay agrees (1,234,483 leaves, 0 missing), 5135 helper premises hold for all R, buyer price landed all-t, .wall makes it a Source exclusion on ray 40; n-07f5d4cfcf, lean-23a65ccf34bc
 - 2026-12-12 · Cannoli (exploration) · none · done ($1.10) · fast-python memo: work/fast-python/MEMO.md; stdlib ref + try PyPy + gmpy2 >2k bits + C (fixed limbs/GMP) for big runs; auto-background is default
+- 2026-12-12 · Pandoro35 (lean) · lean-23a65ccf34bc · landed ($0.56) · Ray40AllTOffRay: conditional (all-t old-price support) open_steps ↔ RemainingOffRay; n-c5ceb4d987
+- 2026-12-12 · Pandoro36 (lean) · lean-5cb299f1679d · landed · Ray40HelperPrice.old_priced: Fit at ray-40 buyer B(t) => 0<c, c%9=1, old c<old B(t), all t (n-546fe502f9, check bcf804e6)
+- 2026-12-12 · Dingus25 (thinking) · m-81c67a727ff0 · done ($4.86) · n-93046c6e88: 285 partners replayed; old(C)<old(B) holds in 0 of 285 classes (price margin, not merge, is the failing quantity); off-ray = 38 rays + 1 point; multi-helper two-parameter certificate undecided; think-f371ca67ad93
+- 2026-12-12 · Dingus26 (thinking) · think-f371ca67ad93 · done ($5.59) · Shield = seeds + one transfer c=(9b-2)/16 (replay of n-cab9cf45e0), finite union of rays; ray-40 pool transported to rays 37/41/31/35/42 fails first at helper integrality, partial transport to 3-adic neighbours; note n-56c3cfa6ef, follow-up think-72e71766ad0a
+- 2026-12-12 · Sorbet15 (exploration) · none · done ($0.40) · lit memo work/lit-price-margin/MEMO.md
+- 2026-12-12 · Sorbet16 (exploration) · none · done ($0.25) · lines recheck memo: all 7 SKIP verdicts unchanged

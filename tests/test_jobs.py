@@ -1,0 +1,113 @@
+import json
+import os
+import time
+
+import pytest
+
+from principia import finish, jobs, paths
+
+
+@pytest.fixture(autouse=True)
+def jobdir(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "LOG", tmp_path / "log")
+    yield
+    for rec in jobs.records():  # safety net: only our own recorded test jobs
+        if jobs.is_live(rec):
+            jobs.stop(rec, grace=1)
+
+
+def _reap():
+    try:
+        while True:
+            if os.waitpid(-1, os.WNOHANG) == (0, 0):
+                break
+    except ChildProcessError:
+        pass
+
+
+def test_run_list_stop(capsys):
+    rec = jobs.run("a", ["sleep", "30"], owner="W1")
+    assert jobs.is_live(rec) and rec["pgid"] == rec["pid"]
+    jobs.cmd_list(None, False)
+    out = capsys.readouterr().out
+    assert "a  owner=W1  running" in out
+    with pytest.raises(SystemExit):
+        jobs.run("a", ["sleep", "30"])
+    ok, msg = jobs.stop(rec, grace=3)
+    assert ok and "stopped" in msg
+    _reap()
+    assert not jobs.is_live(rec)
+    jobs.cmd_list(None, False)
+    assert "no jobs" in capsys.readouterr().out
+    jobs.cmd_list(None, True)
+    assert "exited" in capsys.readouterr().out
+
+
+def test_log_and_tail(capsys):
+    jobs.run("p", ["python3", "-c", "print('hello'); print('last line')"])
+    time.sleep(1)
+    _reap()
+    assert jobs.main(["tail", "p", "-n", "1"]) == 0
+    assert capsys.readouterr().out.strip() == "last line"
+
+
+def test_sigkill_after_grace():
+    rec = jobs.run("stub", ["python3", "-c", "import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)"])
+    time.sleep(0.5)
+    ok, msg = jobs.stop(rec, grace=0.5)
+    assert ok and "SIGKILL" in msg
+    _reap()
+
+
+def test_start_time_mismatch_refused():
+    rec = jobs.run("b", ["sleep", "30"])
+    fake = dict(rec, start="Mon Jan  1 00:00:00 2001")
+    ok, msg = jobs.stop(fake, grace=1)
+    assert not ok and "start time" in msg
+    assert jobs.is_live(rec)  # untouched
+
+
+def test_dead_pid_refused():
+    rec = jobs.run("c", ["true"])
+    time.sleep(0.5)
+    _reap()
+    ok, msg = jobs.stop(rec)
+    assert not ok and "not alive" in msg
+    assert jobs.main(["stop", "nosuch"]) == 1
+
+
+def test_stop_owner():
+    a = jobs.run("o1", ["sleep", "30"], owner="X")
+    b = jobs.run("o2", ["sleep", "30"], owner="X")
+    c = jobs.run("o3", ["sleep", "30"], owner="Y")
+    msgs = jobs.stop_owner("X", grace=3)
+    assert len(msgs) == 2
+    _reap()
+    assert not jobs.is_live(a) and not jobs.is_live(b) and jobs.is_live(c)
+
+
+def test_finish_stops_owner_jobs(monkeypatch, capsys):
+    rec = jobs.run("f1", ["sleep", "30"], owner="Sorbet99")
+    monkeypatch.setattr(finish, "find_agent", lambda w: None)
+    monkeypatch.setattr(finish, "git", lambda *a: type("R", (), {"returncode": 0, "stderr": ""})())
+    monkeypatch.setattr(finish, "REPO", paths.LOG.parent)
+    (paths.LOG).mkdir(exist_ok=True)
+    monkeypatch.setattr("principia.begin.pop_class", lambda w: None)
+    finish.main(["Sorbet99", "thinking", "none", "done", "x"])
+    out = capsys.readouterr().out
+    assert "jobs: f1: " in out
+    _reap()
+    assert not jobs.is_live(rec)
+
+
+def test_gc(capsys):
+    jobs.run("old", ["true"])
+    jobs.run("new", ["true"])
+    time.sleep(0.5)
+    _reap()
+    p = paths.LOG / "jobs" / "old.json"
+    t = time.time() - 8 * 86400
+    os.utime(p, (t, t))
+    jobs.cmd_gc()
+    assert not p.exists() and not (paths.LOG / "jobs" / "old.log").exists()
+    assert (paths.LOG / "jobs" / "new.json").exists()

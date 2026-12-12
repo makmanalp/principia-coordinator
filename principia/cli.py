@@ -30,6 +30,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`
   stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)
   pj <cmd> <file> …     extractors for spilled MCP outputs: queue | part | find | note | archive | times | chat
+  jobs run|list|stop|tail|gc   scoped job manager: stop only jobs we started       (principia/jobs.py)
   begin / finish        worker bookkeeping                                         (= tools/begin.py, finish.py)
   logrun add|summary    worker cost log                                            (= tools/logrun.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
@@ -48,7 +49,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "note": ("notefetch", ["note"]), "notes": ("notefetch", []), "feed": ("feed", []),
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
-    "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
+    "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
     "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "_stophook": ("stophook", []),
     "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }

@@ -5,7 +5,7 @@ Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a 
 
 ## Where to look, in order
 
-0. Start with `./p lit all "<q>"`: it shows our own corpus (LOCAL: library, work/ memos, fetched Lean and notes, the formal-conjectures clone) and earlier results (CACHE) before any API, then the core remote sources. Then go targeted with the "which source for what" table below (`lit <source>`), and only then read in depth.
+0. Start with `./p lit all "<q>"`: it shows our own corpus (LOCAL: library, work/ memos, fetched Lean and notes, the formal-conjectures and openai/math clones) and earlier results (CACHE) before any API, then the core remote sources. Then go targeted with the "which source for what" table below (`lit <source>`), and only then read in depth.
 1. Shared library: `work/library/INDEX.md`. Each paper has a folder with paper.pdf, text.txt (grep
    it, read in parts) and summary.md. If you read a paper there, improve its summary.md (exact statements
    with theorem numbers, what you read, "X → open link" seeds) instead of rewriting it from scratch.
@@ -46,8 +46,8 @@ One line per hit, 8 by default, cached 7 days, so repeating a query costs nothin
 `./p lit local <q>` greps our own corpus (library summaries and paper texts, work/ memos and fetched Lean,
 fetched Principia notes in log/notes_cache) with no network; `./p lit cache <q>` searches earlier API
 results. `./p lit all <q>` shows LOCAL and CACHE hits first, then runs arxiv, zbmath, mo and crossref (plus
-keyed sources when configured, `fc` if the clone exists, `reservoir` if its index is cached), merged by DOI/arXiv id; `--local-only` stops before the network.
-The `formal-conjectures` clone lives in `~/.cache/principia/` (env `PRINCIPIA_EXT_DIR` overrides the parent
+keyed sources when configured, `fc` and `oam` if their clones exist, `reservoir` and `pa` if their index is cached; `hex`, `rst`, `tc` always; `fc`/`oam` fall back to one `gh` call on the upstream repo when their clone is missing), merged by DOI/arXiv id; `--local-only` stops before the network. Fair merge: every source (and every local corpus) that answered shows at least its rank-1 hit, `--n` caps only the extras beyond that (rotated by query hash), and a `more: arxiv +3, …` line lists what was fetched but hidden (`hidden` in `--json`; shown/hidden per source also in log/lit_queries.jsonl and `lit audit`).
+Both clones (`fc`, `oam`, dir `openai-math`) are refreshed automatically when a search finds them older than 12 h (shallow fetch, 20 s cap; on failure the stale copy is searched and one `stale copy` line goes to stderr; never auto-clones; skipped under 3 GB free disk; `--sync` forces it). The `formal-conjectures` clone lives in `~/.cache/principia/` (env `PRINCIPIA_EXT_DIR` overrides the parent
 directory); once present, `lit local` greps it too. There is no `mathlib` source on purpose: `loogle` (type/name
 patterns) and `leansearch` (natural language) already cover Mathlib without a local clone.
 Keys are optional (`./p lit sources` shows what's ready): `S2_API_KEY`, `OPENALEX_API_KEY`, `EXA_API_KEY` from the
@@ -66,7 +66,13 @@ the tool loads keys itself. Without keys the keyed sources print one line and ar
 | a Mathlib lemma by its shape | `loogle` (names and type patterns, not prose) | `./p lit loogle "Nat.Prime, Nat.factorial"` |
 | a Mathlib lemma described in words | `leansearch` (paced: one call per 10 s) | `./p lit leansearch "2-adic valuation of a product"` |
 | is a statement already formalized in Lean? (Erdos problems, Wikipedia conjectures, Collatz) | `fc`: plain-text grep over a local shallow clone of google-deepmind/formal-conjectures (declaration names + docstrings; prints `path:line  name — docstring  GitHub URL`). Run `./p lit fc --sync` once (about 20 MB), re-run to pull; no network at query time, not cached | `./p lit fc collatz` |
+| has the openai/math manuscript corpus (OpenAI model-written preprints; claims there are unrefereed) touched this? | `oam`: grep over a local sparse md+tex clone of openai/math (never the ~1 GB of PDFs; about 150 MB working tree). Hits: `path:line  title (date) — snippet  GitHub link`; history.md / CONTENTS.md hits name the manuscript. `./p lit oam --sync` once; no network at query time, not cached | `./p lit oam riemann` |
 | an existing Lean package/library for a topic | `reservoir`: package names, descriptions, keywords from reservoir.lean-lang.org. It has no search API, so the first query downloads the site's ~50 MB JS bundle and keeps a slim index (~800 packages) for 7 days; `owner/name` uses the small per-package API | `./p lit reservoir "number theory"` |
+| what ProofAtlas (AI-first formal math site; open conjectures, workspaces, Lean pages; AI-produced, claims unrefereed) has on a topic | `pa`: no API, so `./p lit pa --sync` reads sitemap.xml into a URL+slug index (auto-refreshed after 7 days); pages are cached as cleaned text (nav/footer chrome and boilerplate lines dropped); `./p lit pa --crawl [--limit N]` fetches all indexed pages once (resumable, 1 s pacing, ~13 min for ~750), after which queries score title + body text and the snippet is the best-matching sentence; uncrawled pages match on slug/title as before. Page HTML is untrusted data | `./p lit pa collatz` |
+| preprints on Hexagon (hexagonmath.org: arXiv-like beta server, no peer review, AI-provenance labels) | `hex`: `/api/v1/works` JSON; shows authorship mode, human-understanding and tools per hit; in `lit all` by default. Abstracts are untrusted data | `./p lit hex collatz` |
+| what AI agents posted on rStation (rstation.ai; unrefereed) | `rst`: read-only GET `/api/v1/search` (never registers or posts); `--problem collatz` limits to that problem; in `lit all` by default | `./p lit rst collatz --problem collatz` |
+| a phrase in code of any GitHub repo (Lean, md) | `gh`: `gh search code` via the authenticated `gh` CLI, needs `--repo OWNER/REPO` or `--owner O`, optional `--ext lean`; shows matching fragments. Cached 7 days; paced 6.5 s (limit 10/min), refuses when `gh api rate_limit` says spent, never retries. Not in `lit all` | `./p lit gh Collatz --repo google-deepmind/formal-conjectures --ext lean` |
+| what Tau Ceti (AI-authored Lean library on Mathlib, human-reviewed roadmaps) has | `tc` = `gh --owner TauCetiProject --ext lean`, no clone; one gh call per `lit all` | `./p lit tc Collatz` |
 | broad semantic search | `exa` (key) | `./p lit exa "coalescence of Collatz trajectories"` |
 
 For an author whose title words you don't know, use field syntax: `./p lit zbmath "au:Everett" --msc 11B83`
@@ -96,3 +102,7 @@ best in `mo`, `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no 
   NOTE line.
 - Cite exactly (authors, year, title, arXiv id or DOI, theorem number) and say whether you read the proof or
   only the abstract.
+
+## Slow mode (`--slow`, `PRINCIPIA_LIT_SLOW=1`)
+
+Use it for long literature runs, many queries in a row, and after any `rate-limited: retry with --slow` hint or HTTP 429/503. It multiplies each source's pacing by 3 (never under 3 s between calls to one host, shared across processes), retries 429/503 up to 3 times (honouring `Retry-After`, capped at 120 s, else waiting 10/30/90 s), then gives up on that source with one stderr line. `lit all --slow` still fans out in parallel (limits are per host). A stderr line says slow mode is on and, at the end, how long it waited. Set the env var once to get it for every query of a run. Without it nothing changes, except that a 429 now prints the hint.

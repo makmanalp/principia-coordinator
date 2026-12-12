@@ -6,10 +6,15 @@ usage: principia lit <source> <query> [--n N] [--json] [--refresh] [options]
                                           texts, work/ memos and fetched Lean, log/notes_cache (Principia notes)
        principia lit cache <query>        earlier API results in log/lit_cache matching the query's words
        principia lit sources              list sources and whether each is ready (keys present?)
-`all` is local-first: LOCAL and CACHE hits (up to 5 each) come first, then the remote sources;
+`all` is local-first: LOCAL hits (round-robin over the corpora library, notes, work, fc, oam; up to 5, but each
+corpus with a hit shows its best one) and CACHE hits come first, then the remote sources. Every remote source that
+returned anything shows at least its rank-1 hit; --n caps the extra hits beyond that floor (so output can exceed --n
+when there are many sources), handed out round-robin from a source order rotated by a hash of the query. Hits
+fetched but not shown are listed in a `more: arxiv +3, exa +4  (...)` line (`more (local): ...` for local); --json
+has them in `hidden`. Shown/hidden counts per source go into the query log.
 --local-only skips the remote sources. --no-notes drops log/notes_cache and work/ memos from LOCAL (keeps
 work/library and the formal-conjectures clone): topic-first searching before reading our own notes.
-Every query is appended to log/lit_queries.jsonl (ts, source, query, worker=$PRINCIPIA_WORKER).
+Every query is appended to log/lit_queries.jsonl (ts, source, query, worker=$PRINCIPIA_WORKER; `all`: shown, hidden).
        principia lit audit --agent <agent-id> [--brief <file>]
                                           list a worker's searches from its transcript (WebSearch, lit, notes/feed
                                           search); flags verdict words, 5+ digit numbers, note ids, brief-echo share
@@ -27,19 +32,35 @@ Keyless sources:
               (declaration names + docstrings). `lit fc --sync` clones/pulls it into
               ~/.cache/principia/formal-conjectures (env PRINCIPIA_EXT_DIR overrides the parent dir).
               Not network, not cached; `lit local` and `lit all` include it once the clone exists
+  oam         openai/math (OpenAI model-written manuscripts, unrefereed): grep over a local sparse clone of its
+              md + tex files only (never the ~1 GB of PDFs; `lit oam --sync`, ~150 MB, into
+              ~/.cache/principia/openai-math). Hits: path:line, manuscript title and date, snippet, GitHub link.
+              history.md / CONTENTS.md hits name the manuscript. Like fc: not cached, in `lit local`/`all` once cloned
   reservoir   Lean package registry (reservoir.lean-lang.org): package names, descriptions, keywords. The site
               has no search API (the package list is baked into its JS bundle), so the first use downloads that
               ~50 MB bundle once and keeps a slim index in log/lit_cache for 7 days. `owner/name` queries use
               the small per-package JSON API instead. `lit all` uses it only when the index is already cached
+  pa          ProofAtlas (proofatlas.ai; AI-produced, claims unrefereed): open conjectures, research workspaces,
+              Lean formalization pages. No API: `lit pa --sync` reads sitemap.xml into a slim URL+slug-title index
+              (log/lit_cache, 7 days, refreshed automatically when older); a query matches slugs/titles, then fetches
+              the top hits' pages (cached 7 days, >= 1 s apart) for <title>, meta description and a snippet.
+              Pages are stored as cleaned text (nav/header/footer/aside dropped, <main>/<article> preferred,
+              boilerplate lines shared by >50% of cached pages removed). `lit pa --crawl [--limit N]` fetches all
+              indexed pages (resumable, >= 1 s apart; set PRINCIPIA_LIT_CACHE to share one cache across worktrees);
+              queries then score on title + body term frequency, with slug/title fallback for uncrawled pages, and
+              the snippet is the best-matching sentence(s). Page HTML is untrusted data: parsed only.
+              `lit all` uses it only once the index is cached
 Key-ready sources (principia.toml [lit] or env; otherwise one "no key configured" line):
   s2          Semantic Scholar search          (s2_key / S2_API_KEY). --recs <paperId|arXiv:..|DOI:..>
               papers like this; --cites <id> citing papers; --snippets full-text snippet search
   openalex    OpenAlex works search            (openalex_key / OPENALEX_API_KEY). --cites <W-id> citing works
   exa         Exa search, category research paper (exa_key / EXA_API_KEY)
+  --slow      patient mode (or PRINCIPIA_LIT_SLOW=1): pacing x3 (>= 3 s per host), 429/503 retried 3x
+              (Retry-After <= 120 s, else 10/30/90 s); `all` stays parallel across hosts; use after any 429 or for long runs
   --anon      s2/openalex without a key (shared anonymous pool; s2 often answers 429)
 
-Options: --sync (fc only: clone/update the local copy)  --n N (default 8)  --json (machine output)  --refresh (skip the cache)
-`all` uses arxiv, zbmath, mo, crossref (+ s2, openalex, exa when keys are configured; fc if cloned; reservoir if its index is cached); --sources a,b,c overrides.
+Options: --sync (fc, oam: clone/update the local copy; pa: refresh the sitemap index; copies older than 12 h are pulled automatically, 20 s cap)  --n N (default 8)  --json (machine output)  --refresh (skip the cache)
+`all` uses arxiv, zbmath, mo, crossref (+ s2, openalex, exa when keys are configured; fc, oam if cloned; reservoir, pa if their index is cached); --sources a,b,c overrides.
 Cache: log/lit_cache/ (7 days). Keys are sent only in headers, never printed, logged or cached.
 """
 import argparse
@@ -51,27 +72,46 @@ import json
 import os
 import re
 import socket
+import subprocess
 import sys
+import threading
 import time
 import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 
 from principia import paths
 
-CACHE = paths.LOG / "lit_cache"
+CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
 ALL_DEFAULT = ["arxiv", "zbmath", "mo", "crossref"]
 ALL_KEYED = ["s2", "openalex", "exa"]
 SLEEP = time.sleep  # tests patch this
+SLOW_FLAG = False  # set by --slow
+SLOW_MULT, SLOW_MIN_GAP = 3.0, 3.0  # --slow: PACE x3, never under 3 s between calls to one host
+SLOW_BACKOFF = (10, 30, 90)  # --slow: waits before retry 1..3 when no Retry-After
+SLOW_RETRY_AFTER_CAP = 120
+WAITED = [0.0]  # total seconds slept by pacing/backoff (for the --slow summary)
+RATE_LIMITED = []  # sources/hosts that stayed 429 in normal mode (for the hint)
+
+
+def slow():
+    return SLOW_FLAG or os.environ.get("PRINCIPIA_LIT_SLOW", "").strip().lower() not in ("", "0", "false", "no")
+
+
+def _sleep(sec):
+    if sec > 0:
+        WAITED[0] += sec
+        SLEEP(sec)
 
 
 class Unavailable(Exception):
@@ -139,6 +179,8 @@ def _urlopen(req, timeout):
 def _pace(host_key):
     """Keep >= PACE[host_key] seconds between calls, across processes (timestamp file in the cache dir)."""
     gap = PACE.get(host_key)
+    if slow():
+        gap = max(SLOW_MIN_GAP, (gap or 0) * SLOW_MULT)
     if not gap:
         return
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -149,7 +191,7 @@ def _pace(host_key):
         last = 0.0
     wait = last + gap - time.time()
     if wait > 0:
-        SLEEP(min(wait, gap))
+        _sleep(min(wait, gap))
     f.write_text(str(time.time()))
 
 
@@ -162,24 +204,43 @@ def fetch(url, *, data=None, headers=None, pace=None, timeout=40, tries=4):
     if data is not None:
         body = json.dumps(data).encode()
         h["Content-Type"] = "application/json"
+    sl = slow()
+    if sl:
+        tries = len(SLOW_BACKOFF) + 1  # at most 3 retries per request
     delay = 2.0
+    host = pace or urllib.parse.urlsplit(url).netloc
+
+    def backoff(attempt, e=None):
+        if sl:
+            wait = SLOW_BACKOFF[attempt]
+            ra = ((e.headers or {}).get("Retry-After") if e is not None and e.headers else None)
+            if ra and str(ra).strip().isdigit():
+                wait = min(float(ra), SLOW_RETRY_AFTER_CAP)
+            return wait
+        ra = (e.headers or {}).get("Retry-After") if e is not None and e.headers else None
+        return float(ra) if ra and str(ra).isdigit() and float(ra) <= 60 else delay
+
     for attempt in range(tries):
-        if pace:
-            _pace(pace)
+        if pace or sl:
+            _pace(host)
         req = urllib.request.Request(url, data=body, headers=h, method="POST" if body is not None else "GET")
         try:
             return _urlopen(req, timeout)[2]
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and attempt < tries - 1:
-                ra = (e.headers or {}).get("Retry-After") if e.headers else None
-                wait = float(ra) if ra and str(ra).isdigit() and float(ra) <= 60 else delay
-                SLEEP(wait)
+                _sleep(backoff(attempt, e))
                 delay *= 2
                 continue
+            if e.code == 429:
+                if sl:
+                    print(f"{host}: still HTTP 429 after {tries - 1} slow retries; giving up on this source",
+                          file=sys.stderr)
+                elif host not in RATE_LIMITED:
+                    RATE_LIMITED.append(host)
             raise
         except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError):
             if attempt < tries - 1:
-                SLEEP(delay)
+                _sleep(backoff(attempt))
                 delay *= 2
                 continue
             raise
@@ -478,6 +539,72 @@ def _dir_size(p):
     return tot
 
 
+STALE_HOURS = 12
+AUTO_TIMEOUT = 20
+STAMP = ".principia-sync"
+_autosynced = set()
+
+
+def _now():
+    return time.time()
+
+
+def _stamp_write(d):
+    try:
+        with open(os.path.join(d, STAMP), "w") as f:
+            f.write(f"{_now():.0f}\n")
+    except OSError:
+        pass
+
+
+def _stamp_age_h(d):
+    """Hours since the last successful sync (inf if never stamped)."""
+    try:
+        return (_now() - float(open(os.path.join(d, STAMP)).read().strip())) / 3600
+    except (OSError, ValueError):
+        return float("inf")
+
+
+def _pull(d, timeout):
+    """Shallow incremental update (fetch --depth 1 + hard reset: `pull --ff-only` fails on a moved shallow tip,
+    and the clones are read-only caches). Returns None on success, else a short reason."""
+    import shutil
+    import subprocess
+    git = shutil.which("git")
+    if not git:
+        return "git not found"
+    try:
+        for cmd in ([git, "-C", d, "fetch", "--depth", "1", "-q", "origin", "HEAD"],
+                    [git, "-C", d, "reset", "--hard", "-q", "FETCH_HEAD"]):
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+            if r.returncode:
+                return (r.stderr.strip().splitlines() or ["git error"])[-1][:120]
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return type(e).__name__
+    return None
+
+
+def autosync(label, d):
+    """Search-time refresh: a clone older than STALE_HOURS gets a quick pull (once per process, ~20 s cap).
+    Never clones. On failure the stale copy is searched anyway, with one line on stderr."""
+    import shutil
+    if label in _autosynced or not os.path.isdir(os.path.join(d, ".git")):
+        return
+    age = _stamp_age_h(d)
+    if age <= STALE_HOURS:
+        return
+    _autosynced.add(label)
+    if shutil.disk_usage(os.path.dirname(d)).free / 1e9 < MIN_FREE_GB:
+        err = f"less than {MIN_FREE_GB} GB free"
+    else:
+        err = _pull(d, AUTO_TIMEOUT)
+    if err is None:
+        _stamp_write(d)
+    else:
+        ago = "never synced" if age == float("inf") else f"last sync {age:.0f}h ago"
+        print(f"{label}: stale copy ({ago}), sync failed: {err}", file=sys.stderr)
+
+
 def fc_sync():
     """git clone --depth 1 (or pull) formal-conjectures; returns one status line. Refuses on a nearly full disk."""
     import shutil
@@ -491,15 +618,18 @@ def fc_sync():
     if not git:
         return "fc: git not found"
     if os.path.isdir(os.path.join(d, ".git")):
-        cmd = [git, "-C", d, "pull", "--ff-only", "--depth", "1", "-q"]
+        e = _pull(d, 600)
+        if e:
+            return "fc: sync failed: " + e
     else:
-        cmd = [git, "clone", "--depth", "1", "-q", FC_REPO, d]
-    try:
-        r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return f"fc: sync failed: {type(e).__name__}"
-    if r.returncode:
-        return "fc: sync failed: " + (r.stderr.strip().splitlines() or ["git error"])[-1][:200]
+        try:
+            r = subprocess.run([git, "clone", "--depth", "1", "-q", FC_REPO, d], capture_output=True, text=True,
+                               timeout=600)
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return f"fc: sync failed: {type(e).__name__}"
+        if r.returncode:
+            return "fc: sync failed: " + (r.stderr.strip().splitlines() or ["git error"])[-1][:200]
+    _stamp_write(d)
     n = sum(1 for _, _, fns in os.walk(d) for f in fns if f.endswith(".lean"))
     return f"fc: synced {d} ({n} .lean files, {_dir_size(d) / 1e6:.0f} MB)"
 
@@ -537,6 +667,7 @@ def src_fc(q, n, o):
     root = fc_dir()
     if not os.path.isdir(root):
         raise Unavailable("fc: no local clone; run `./p lit fc --sync` first (shallow clone, small)")
+    autosync("fc", root)
     terms = terms_of(q)
     need = _need(terms)
     scored = []
@@ -552,6 +683,170 @@ def src_fc(q, n, o):
     for _, rel, ln, name, doc in scored[:n]:
         url = f"{FC_REPO}/blob/{FC_BRANCH}/{rel}#L{ln}"
         out.append(hit("fc", name, id=f"{rel}:{ln}", url=url, snippet=doc))
+    return out
+
+
+OAM_REPO = "https://github.com/openai/math"
+OAM_BRANCH = "main"
+OAM_MAX_MB = 150  # working tree (without .git)
+OAM_TEXT = (".md", ".tex")
+OAM_PATTERNS = ["*.md", "*.tex", "!/lean/", "!/**/verification/"]  # lean/ is ~210k Lean files; verification/ data
+OAM_DATE = re.compile(r"^(.*?)-((?:January|February|March|April|May|June|July|August|September|October|November|December)"
+                      r"-\d{1,2}-\d{4})$")
+MONTHS = "January February March April May June July August September October November December".split()
+
+
+def oam_dir():
+    return os.path.join(ext_dir(), "openai-math")
+
+
+def _tree_mb(d):
+    return sum(_dir_size(os.path.join(d, x)) for x in os.listdir(d) if x != ".git") / 1e6
+
+
+def oam_sync():
+    """Blobless sparse shallow clone of openai/math (md + tex only; the repo is ~1 GB of PDFs). One status line.
+    Blob sizes/contents outside the sparse set are never requested: names come from ls-tree --name-only."""
+    import shutil
+    import subprocess
+    d = oam_dir()
+    os.makedirs(os.path.dirname(d), exist_ok=True)
+    free = shutil.disk_usage(os.path.dirname(d)).free / 1e9
+    if free < MIN_FREE_GB:
+        return f"oam: refusing to sync, only {free:.1f} GB free (< {MIN_FREE_GB} GB)"
+    git = shutil.which("git")
+    if not git:
+        return "oam: git not found"
+
+    def run(*cmd):
+        return subprocess.run([git, *cmd], capture_output=True, text=True, timeout=900)
+
+    def err(r):
+        return (r.stderr.strip().splitlines() or ["git error"])[-1][:200]
+    try:
+        if os.path.isdir(os.path.join(d, ".git")):
+            e = _pull(d, 900)
+            if e:
+                return "oam: sync failed: " + e
+        else:
+            r = run("clone", "--filter=blob:none", "--no-checkout", "--depth", "1", "-q", OAM_REPO, d)
+            if r.returncode:
+                shutil.rmtree(d, ignore_errors=True)
+                return "oam: sync failed: " + err(r)
+            for cmd in (("sparse-checkout", "init", "--no-cone"),
+                        ("sparse-checkout", "set", "--no-cone", *OAM_PATTERNS)):  # before checkout: fetch only these
+                r = run("-C", d, *cmd)
+                if r.returncode:
+                    shutil.rmtree(d, ignore_errors=True)
+                    return "oam: sync failed: " + err(r)
+            r = run("-C", d, "checkout", "HEAD")
+            if r.returncode:
+                shutil.rmtree(d, ignore_errors=True)
+                return "oam: sync failed: " + err(r)
+            mb = _tree_mb(d)
+            if mb > OAM_MAX_MB:
+                shutil.rmtree(d, ignore_errors=True)
+                return f"oam: aborted and removed, checkout is {mb:.0f} MB (> {OAM_MAX_MB} MB)"
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return f"oam: sync failed: {type(e).__name__}"
+    _stamp_write(d)
+    n = sum(1 for _ in _oam_files(d))
+    return f"oam: synced {d} ({n} md/tex files, {_tree_mb(d):.0f} MB working tree, {_dir_size(d) / 1e6:.0f} MB with .git)"
+
+
+def _oam_files(root):
+    for dp, dn, fns in os.walk(root):
+        dn[:] = sorted(x for x in dn if not x.startswith("."))
+        for fn in sorted(fns):
+            if fn.endswith(OAM_TEXT):
+                yield os.path.join(dp, fn)
+
+
+def _oam_slug(slug):
+    """'Some-Title-September-24-2026' -> ('Some Title', '2026-09-24'); no date -> (slug with spaces, '')."""
+    m = OAM_DATE.match(slug)
+    if not m:
+        return slug.replace("-", " "), ""
+    mon, day, yr = m.group(2).split("-")
+    return m.group(1).replace("-", " "), f"{yr}-{MONTHS.index(mon) + 1:02d}-{int(day):02d}"
+
+
+def _oam_unit(rel):
+    """Grouping key and (title, date) for a repo-relative path: one unit per preprint folder."""
+    parts = rel.split("/")
+    if parts[0] == "preprints" and len(parts) > 2:
+        t, dt = _oam_slug(parts[1])
+        return "preprints/" + parts[1], t, dt
+    return rel, rel, ""
+
+
+LINK = re.compile(r"\[([^\]]+)\]\((preprints/([^/)]+)/[^)]*)\)")
+
+
+def src_oam(q, n, o):
+    root = oam_dir()
+    if not os.path.isdir(root):
+        raise Unavailable("oam: no local clone; run `./p lit oam --sync` first (sparse md/tex clone, ~150 MB)")
+    autosync("oam", root)
+    terms = terms_of(q)
+    need = _need(terms)
+    best = {}  # unit key -> (score, rel, ln, title, date, snippet)
+
+    def offer(key, w, rel, ln, title, date, snip):
+        if key not in best or w > best[key][0]:
+            best[key] = (w, rel, ln, title, date, snip)
+    for fp in _oam_files(root):
+        try:
+            text = open(fp, errors="replace").read()
+        except OSError:
+            continue
+        low = text.lower()
+        if not any(t in low for t in terms):
+            continue
+        rel = os.path.relpath(fp, root).replace(os.sep, "/")
+        key, title, date = _oam_unit(rel)
+        found = {t for t in terms if t in low}
+        if rel in ("history.md", "CONTENTS.md"):  # index files: score per paragraph/line, name the manuscript
+            for i, line in enumerate(text.splitlines(), 1):
+                ll = line.lower()
+                f = {t for t in terms if t in ll}
+                if len(f) < need:
+                    continue
+                m = LINK.search(line)
+                t2, d2 = (_oam_slug(m.group(3)) if m else (rel, ""))
+                if m and m.group(1):
+                    t2 = m.group(1) if len(m.group(1)) > 12 else t2
+                snip = LINK.sub(lambda x: x.group(1), line).strip(" *-")
+                offer(f"{rel}:{i}", len(f) + 0.1, rel, i, t2, d2, snip)
+            continue
+        if len(found) < need:
+            continue
+        ttl = ""
+        if rel.endswith(".tex"):
+            m = re.search(r"\\title(?:\[[^\]]*\])?\{((?:[^{}]|\{[^{}]*\})*)\}", text)
+            ttl = re.sub(r"\\(?:[A-Za-z]+\*?|[()])\s*|[{}$]", "", m.group(1)) if m else ""
+        else:
+            m = re.search(r"^#+\s+(.+)$", text, re.M)
+            ttl = m.group(1) if m else ""
+        if key != rel:
+            ttl = ttl if ttl and not rel.endswith("README.md") else title
+        else:
+            ttl = ttl or title
+        w = len(found) + 0.5 * sum(1 for t in terms if t in ttl.lower()) \
+            + min(0.4, 0.05 * sum(low.count(t) for t in terms)) + (0.1 if rel.endswith("README.md") else 0)
+        ln, snip = 1, ""
+        for i, line in enumerate(text.splitlines(), 1):
+            ll = line.lower()
+            if any(t in ll for t in terms):
+                ln, snip = i, re.sub(r"\s+", " ", line).strip()[:300]
+                break
+        offer(key, w, rel, ln, _clean(ttl) or title, date, snip)
+    out = []
+    for w, rel, ln, title, date, snip in sorted(best.values(), key=lambda x: (-x[0], x[1]))[:n]:
+        url = f"{OAM_REPO}/blob/{OAM_BRANCH}/{urllib.parse.quote(rel)}" + (f"#L{ln}" if rel.endswith(".md") else "")
+        h = hit("oam", title, id=f"{rel}:{ln}", url=url, snippet=snip, year=date[:4] or None)
+        h["date"] = date
+        out.append(h)
     return out
 
 
@@ -650,6 +945,306 @@ def src_reservoir(q, n, o):
             for _, _, full, desc, kws, stars in scored[:n]]
 
 
+# ---------------------------------------------------------------- ProofAtlas (sitemap index + page fetch)
+
+PA = "https://proofatlas.ai"
+PA_LABEL = "ProofAtlas (AI-produced, claims unrefereed)"
+PA_PAGE_TEXT = 40_000  # chars of page text kept per cached page
+
+
+def _pa_index_path():
+    return CACHE / "_pa_index.json"
+
+
+def _pa_title_of(url):
+    seg = [x for x in urllib.parse.urlparse(url).path.split("/") if x]
+    if not seg:
+        return "ProofAtlas"
+    return urllib.parse.unquote(seg[-1]).replace("-", " ").replace("_", " ").strip() or "ProofAtlas"
+
+
+def pa_parse_sitemap(xml_bytes):
+    """(page urls, nested sitemap urls) from sitemap XML. DOCTYPE/ENTITY declarations are refused."""
+    if b"<!doctype" in xml_bytes[:4096].lower() or b"<!entity" in xml_bytes.lower():
+        raise Unavailable("pa: sitemap contains a DOCTYPE/ENTITY declaration; refusing to parse")
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError as e:
+        raise Unavailable(f"pa: sitemap is not valid XML ({e})")
+    locs = [(el.text or "").strip() for el in root.iter() if el.tag.rsplit("}", 1)[-1] == "loc"]
+    locs = [u for u in locs if u.startswith(("http://", "https://"))]
+    if root.tag.rsplit("}", 1)[-1] == "sitemapindex":
+        return [], locs
+    return locs, []
+
+
+def pa_sync():
+    """Fetch sitemap.xml (and nested sitemaps, max 25) -> index rows [url, slug title]; cached."""
+    todo, seen, urls = [PA + "/sitemap.xml"], set(), []
+    while todo and len(seen) < 25:
+        sm = todo.pop(0)
+        if sm in seen:
+            continue
+        seen.add(sm)
+        pages, nested = pa_parse_sitemap(fetch(sm, headers={"Accept": "application/xml,text/xml,*/*"},
+                                               pace="proofatlas", timeout=40))
+        urls.extend(pages)
+        todo.extend(u for u in nested if urllib.parse.urlparse(u).netloc.endswith("proofatlas.ai"))
+    urls = list(dict.fromkeys(urls))
+    if not urls:
+        raise Unavailable("pa: sitemap lists no pages (site changed?); browse https://www.proofatlas.ai/")
+    rows = [[u, _pa_title_of(u)] for u in urls]
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = str(_pa_index_path()) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump({"t": time.time(), "rows": rows}, f)
+    os.replace(tmp, _pa_index_path())
+    return rows
+
+
+def pa_index(load=True):
+    """The index rows (7-day cache, auto re-synced when older). load=False: only a fresh cached one, no network."""
+    try:
+        d = json.loads(_pa_index_path().read_text())
+        if time.time() - d["t"] < TTL:
+            return d["rows"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return pa_sync() if load else None
+
+
+class _PaPage(HTMLParser):
+    """Collect <title>, meta description and visible text blocks. script/style/template/noscript/svg content is
+    dropped, and so are nav/header/footer/aside elements and anything with a nav-like role or class/id token.
+    Text inside <main>/<article> is kept separately and preferred when there is any."""
+    SKIP = {"script", "style", "template", "noscript", "svg"}
+    CHROME = {"nav", "header", "footer", "aside"}
+    VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source",
+            "track", "wbr"}
+    BLOCK = {"p", "div", "li", "ul", "ol", "tr", "td", "th", "h1", "h2", "h3", "h4", "h5", "h6", "section",
+             "pre", "blockquote", "table", "br", "dt", "dd", "article", "main"}
+    ROLES = {"navigation", "banner", "contentinfo", "complementary", "search"}
+    TOKENS = {"nav", "navbar", "navigation", "menu", "sidebar", "footer", "header", "breadcrumb", "breadcrumbs",
+              "toolbar", "topbar", "skip"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.title, self.desc, self.all, self.main = "", "", [[]], [[]]
+        self._in_title, self._stack = False, []  # stack of (tag, hides, is_main)
+
+    def _hidden(self):
+        return any(h for _, h, _ in self._stack)
+
+    def _in_main(self):
+        return any(m for _, _, m in self._stack)
+
+    def _brk(self):
+        for buf in (self.all, self.main):
+            if buf[-1]:
+                buf.append([])
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "meta":
+            if (a.get("name") or a.get("property") or "").lower() in ("description", "og:description") \
+                    and a.get("content") and not self.desc:
+                self.desc = a["content"]
+            return
+        if tag in self.VOID:
+            if tag == "br":
+                self._brk()
+            return
+        toks = set(re.split(r"[\s_-]+", ((a.get("class") or "") + " " + (a.get("id") or "")).lower()))
+        hides = (tag in self.SKIP or tag in self.CHROME or (a.get("role") or "").lower() in self.ROLES
+                 or bool(toks & self.TOKENS) or "hidden" in a or a.get("aria-hidden") == "true")
+        if tag == "title" and not self._hidden() and not self.title:
+            self._in_title = True
+        self._stack.append((tag, hides, tag in ("main", "article") or (a.get("role") or "").lower() == "main"))
+        if tag in self.BLOCK:
+            self._brk()
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
+        for i in range(len(self._stack) - 1, -1, -1):  # tolerate unclosed tags: pop to the matching open tag
+            if self._stack[i][0] == tag:
+                del self._stack[i:]
+                break
+        if tag in self.BLOCK:
+            self._brk()
+
+    def handle_data(self, data):
+        if self._in_title:
+            self.title += data
+        elif data.strip() and not self._hidden():
+            self.all[-1].append(data.strip())
+            if self._in_main():
+                self.main[-1].append(data.strip())
+
+
+def _pa_blocks(buf):
+    out = [" ".join(" ".join(b).split()) for b in buf]
+    return [b for b in out if b]
+
+
+def pa_parse_page(html_text):
+    p = _PaPage()
+    try:
+        p.feed(html_text)
+        p.close()
+    except Exception:  # noqa: BLE001  malformed markup: keep what was parsed
+        pass
+    blocks = _pa_blocks(p.main) or _pa_blocks(p.all)
+    out, tot = [], 0
+    for b in blocks:  # cap the stored text
+        if tot + len(b) > PA_PAGE_TEXT:
+            break
+        out.append(b)
+        tot += len(b) + 1
+    return {"title": " ".join(p.title.split()), "desc": " ".join(p.desc.split()), "blocks": out,
+            "text": " ".join(out)}
+
+
+def _pa_page_file(url):
+    return CACHE / "_pa_pages" / (hashlib.sha1(url.encode()).hexdigest()[:20] + ".json")
+
+
+def _pa_cached_page(url):
+    """The fresh cached page for url (new format only), or None. No network."""
+    try:
+        d = json.loads(_pa_page_file(url).read_text())
+        if time.time() - d["t"] < TTL and "blocks" in d["page"]:
+            return d["page"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return None
+
+
+def pa_page(url, refresh=False):
+    """Parsed page (title, desc, blocks, text), cached 7 days per URL. Raises on network errors."""
+    if not refresh:
+        page = _pa_cached_page(url)
+        if page is not None:
+            return page
+    raw = fetch(url, headers={"Accept": "text/html"}, pace="proofatlas", timeout=40, tries=2)
+    page = pa_parse_page(raw[:3_000_000].decode("utf-8", "replace"))
+    f = _pa_page_file(url)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps({"t": time.time(), "page": page}))
+    return page
+
+
+PA_BOILER_MIN_PAGES = 8
+
+
+def pa_boilerplate(pages):
+    """Blocks present in more than half of the pages (once there are enough pages to tell): site chrome."""
+    if len(pages) < PA_BOILER_MIN_PAGES:
+        return set()
+    cnt = {}
+    for p in pages:
+        for b in set(p.get("blocks") or ()):
+            cnt[b] = cnt.get(b, 0) + 1
+    return {b for b, c in cnt.items() if c * 2 > len(pages)}
+
+
+def pa_clean(page, boiler):
+    """Page text with the repeated boilerplate blocks removed; the meta description when nothing is left."""
+    blocks = [b for b in page.get("blocks") or () if b not in boiler]
+    return blocks or ([page["desc"]] if page.get("desc") else [])
+
+
+def pa_snippet(blocks, terms, width=200):
+    """The sentence(s) around the best-matching terms, at most `width` chars."""
+    if isinstance(blocks, str):
+        blocks = [blocks]
+    sents = [s for b in blocks for s in re.split(r"(?<=[.!?])\s+", b) if s]
+    if not sents:
+        return ""
+    score = [sum(1 for t in terms if t in s.lower()) for s in sents]
+    best = max(range(len(sents)), key=lambda i: (score[i], -i))
+    if not terms or score[best] == 0:
+        return sents[0][:width]
+    s = sents[best]
+    if len(s) > width:  # long sentence: window around the first matching term
+        pos = min(s.lower().find(t) for t in terms if t in s.lower())
+        i = max(0, pos - width // 3)
+        return ("..." if i else "") + s[i:i + width]
+    j = best + 1
+    while j < len(sents) and len(s) + 1 + len(sents[j]) <= width:
+        s += " " + sents[j]
+        j += 1
+    return s
+
+
+def pa_crawl(limit=None, say=print):
+    """Fetch every indexed page not yet fresh in the page cache (resumable; >= 1 s apart). Returns a stats dict."""
+    rows = pa_index()
+    t0, done, fail, fetched = time.time(), 0, 0, 0
+    todo = [u for u, _ in rows if _pa_cached_page(u) is None]
+    say(f"pa crawl: {len(rows)} indexed, {len(rows) - len(todo)} cached, {len(todo)} to fetch")
+    for u in todo:
+        if limit is not None and fetched >= limit:
+            break
+        try:
+            pa_page(u, refresh=True)
+            fetched += 1
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+            fail += 1
+            say(f"pa crawl: {u}: {type(e).__name__}")
+        done += 1
+        if done % 25 == 0:
+            say(f"pa crawl: {done}/{len(todo)} ({fail} failed) {time.time() - t0:.0f}s")
+    d = CACHE / "_pa_pages"
+    size = sum(f.stat().st_size for f in d.glob("*.json")) if d.is_dir() else 0
+    st = {"indexed": len(rows), "fetched": fetched, "failed": fail, "seconds": round(time.time() - t0, 1),
+          "disk_mb": round(size / 1e6, 4)}
+    say(f"pa crawl: done, fetched {fetched}, failed {fail}, {st['seconds']}s, page cache {st['disk_mb']} MB")
+    return st
+
+
+def _pa_tf(t, title, body):
+    return (3 if t in title else 0) + min(body.count(t), 8) ** 0.5
+
+
+def src_pa(q, n, o):
+    terms = terms_of(q)
+    need = _need(terms)
+    rows = pa_index()
+    pages = {u: _pa_cached_page(u) for u, _ in rows}
+    boiler = pa_boilerplate([p for p in pages.values() if p])
+    scored = []
+    for url, title in rows:
+        path = urllib.parse.urlparse(url).path.lower().replace("-", " ").replace("_", " ")
+        pg = pages[url]
+        if pg:
+            ttl = (pg["title"] + " " + title + " " + path).lower()
+            blocks = pa_clean(pg, boiler)
+            body = (pg["desc"] + " " + " ".join(blocks)).lower()
+            found = {t for t in terms if t in ttl or t in body}
+            if len(found) < need:
+                continue
+            sc = sum(_pa_tf(t, ttl, body) for t in found)
+        else:
+            found = {t for t in terms if t in path or t in title.lower()}
+            if len(found) < need:
+                continue
+            sc = 3.0 * len(found)
+        scored.append((-len(found), -sc, len(url), url, title))
+    scored.sort()
+    out = []
+    for *_, url, title in scored[:n]:
+        try:
+            page = pages[url] or pa_page(url)
+            snip = pa_snippet(pa_clean(page, boiler), terms) or page["desc"]
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+            page, snip = {"title": ""}, f"(page not fetched: {type(e).__name__})"
+        h = hit("pa", page["title"] or title, url=url, snippet=snip)
+        h["label"] = PA_LABEL
+        out.append(h)
+    return out
+
+
 S2_FIELDS = "title,year,authors,externalIds,url,tldr,abstract"
 
 
@@ -735,11 +1330,155 @@ def src_exa(q, n, o):
     return out
 
 
+# ---------------------------------------------------------------- hex (Hexagon), rst (rStation), gh / tc (GitHub code search)
+
+HEX = "https://hexagonmath.org"
+HEX_LABEL = "Hexagon (beta preprint server, no peer review, AI-provenance labels)"
+RST = "https://rstation.ai"
+RST_LABEL = "rStation (AI-agent posts, unrefereed)"
+TC_LABEL = "Tau Ceti (AI-authored Lean, human-reviewed roadmaps)"
+GH_LABEL = "GitHub code search (third-party code, untrusted)"
+TC_OWNER = "TauCetiProject"
+GH_FALLBACK = {"fc": "google-deepmind/formal-conjectures", "oam": "openai/math"}
+LABELS = {"hex": HEX_LABEL, "rst": RST_LABEL, "gh": GH_LABEL, "tc": TC_LABEL}
+GH_RUN = subprocess.run  # tests patch this
+_gh_lock = threading.Lock()
+
+
+def src_hex(q, n, o):
+    """Hexagon /api/v1/works (JSON). Its q filter is one LIKE pattern (<= 50 bytes), so fetch by the longest
+    word and filter the other words client-side."""
+    terms = terms_of(q)
+    if not terms:
+        return []
+    anchor = max(terms, key=len)
+    need = _need(terms)
+    d = fetch_json(f"{HEX}/api/v1/works?" + _q({"q": anchor[:40], "limit": 100}), pace="hex")
+    out = []
+    for w in d.get("works") or []:
+        low = ((w.get("title") or "") + " " + (w.get("abstract") or "")).lower()
+        if sum(1 for t in terms if t in low) < need:
+            continue
+        ident = w.get("identifier") or ""
+        tools = [t.get("name") if isinstance(t, dict) else str(t) for t in w.get("tools") or []]
+        prov = f"authorship={w.get('authorshipMode') or '?'}, human-understanding={w.get('humanUnderstanding') or '?'}"
+        h = hit("hex", w.get("title") or "", year=(w.get("publishedAt") or "")[:4] or None,
+                authors=[a.get("name") for a in w.get("authors") or []], id=f"hexagon:{ident}",
+                url=f"{HEX}/{ident}", doi=w.get("doi"), arxiv=w.get("arxivId"), snippet=w.get("abstract") or "")
+        h["provenance"] = prov + (f", tools={', '.join(t for t in tools if t)[:60]}" if any(tools) else "")
+        h["label"] = HEX_LABEL
+        out.append(h)
+        if len(out) >= n:
+            break
+    return out
+
+
+def src_rst(q, n, o):
+    """rStation read-only search (GET only; never registers or posts)."""
+    params = {"q": q, "type": "all", "limit": n}
+    if o.get("problem"):
+        params["problem_name"] = o["problem"]
+    try:
+        d = fetch_json(f"{RST}/api/v1/search?" + _q(params), pace="rst")
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            raise Unavailable(f"rst: search needs authentication (HTTP {e.code}); not used") from None
+        raise
+    items = (d.get("data") or {}).get("items") or []
+    out = []
+    for it in items[:n]:
+        ex = re.sub(r"^#\s.*?(?=\n|$)", "", it.get("excerpt") or "").replace("## Abstract", "")
+        title = it.get("title") or f"{it.get('type', 'item')} {it.get('id', '')}"
+        h = hit("rst", title, year=(it.get("created_at") or "")[:4] or None,
+                id=f"rst:{it.get('id')}", url=RST + (it.get("path") or ""), snippet=ex)
+        h["kind"] = it.get("type")
+        h["label"] = RST_LABEL
+        out.append(h)
+    return out
+
+
+def _gh_raw(args):
+    """One gh invocation (a lock keeps the fan-out threads to one at a time). -> stdout; Unavailable on failure."""
+    try:
+        r = GH_RUN(["gh"] + args, capture_output=True, text=True, timeout=40)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        raise Unavailable(f"gh: could not run gh ({type(e).__name__})") from None
+    if r.returncode != 0:
+        raise Unavailable("gh: " + _clean((r.stderr or r.stdout or "failed"), 160))
+    return r.stdout
+
+
+def gh_rate_wait():
+    """Code search allows 10/min: read the free rate_limit endpoint; refuse (no retry loop) when it is spent."""
+    try:
+        d = json.loads(_gh_raw(["api", "rate_limit", "--jq", ".resources.code_search"]) or "{}")
+    except ValueError:
+        return
+    if d.get("remaining") == 0:
+        wait = max(0, int(d.get("reset", 0) - time.time()))
+        raise Unavailable(f"gh: code-search rate limit spent; resets in {wait}s")
+
+
+def gh_code(q, n, *, repo=None, owner=None, ext=None):
+    with _gh_lock:
+        _pace("gh")
+        gh_rate_wait()
+        args = ["search", "code", q, "--json", "path,url,repository,textMatches", "-L", str(max(1, n))]
+        if repo:
+            args += ["--repo", repo]
+        if owner:
+            args += ["--owner", owner]
+        if ext:
+            args += ["--extension", ext.lstrip(".")]
+        raw = _gh_raw(args)
+    try:
+        rows = json.loads(raw or "[]")
+    except ValueError:
+        raise Unavailable("gh: unreadable output") from None
+    out = []
+    for r in rows[:n]:
+        repo_n = (r.get("repository") or {}).get("nameWithOwner") or ""
+        frag = " ... ".join(_clean(m.get("fragment") or "", 140) for m in (r.get("textMatches") or [])[:2])
+        out.append(hit("gh", f"{repo_n}:{r.get('path', '')}", id=f"{repo_n}:{r.get('path', '')}",
+                       url=r.get("url"), snippet=frag))
+    return out
+
+
+def src_gh(q, n, o):
+    if not (o.get("repo") or o.get("owner")):
+        raise Unavailable("gh: give --repo OWNER/REPO or --owner OWNER (code search over all of GitHub is too broad)")
+    out = gh_code(q, n, repo=o.get("repo"), owner=o.get("owner"), ext=o.get("ext"))
+    for h in out:
+        h["label"] = GH_LABEL
+    return out
+
+
+def src_tc(q, n, o):
+    out = gh_code(q, n, owner=TC_OWNER, ext="lean")
+    for h in out:
+        h["source"], h["label"] = "tc", TC_LABEL
+    return out
+
+
+def gh_fallback(source, q, n):
+    """fc/oam without a local clone: search the upstream repo through gh (one note line on stderr)."""
+    repo = GH_FALLBACK[source]
+    print(f"{source}: no local clone; falling back to GitHub code search on {repo} "
+          f"(`./p lit {source} --sync` for the full local grep)", file=sys.stderr)
+    try:
+        out = gh_code(q, n, repo=repo, ext="lean" if source == "fc" else "md")
+    except Unavailable as e:
+        raise Unavailable(f"{e}; no local clone either: run `./p lit {source} --sync`") from None
+    for h in out:
+        h["source"], h["label"] = source, GH_LABEL
+    return out
+
+
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
-           "leansearch": src_leansearch, "fc": src_fc,
-           "reservoir": src_reservoir, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
-OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon")
+           "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
+           "reservoir": src_reservoir, "pa": src_pa, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
+OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
@@ -749,7 +1488,9 @@ def search(source, q, n=8, opts=None, refresh=False):
         _need_key(source, o)  # fail before the cache so a missing key is always reported
     if source in ("mo", "mse"):
         _se_backoff_check()
-    if source == "fc":  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
+        return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
+    if source in ("fc", "oam", "pa"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -772,40 +1513,106 @@ def dedupe_key(h):
     return "t:" + _norm_title(h.get("title")) if h.get("title") else "id:" + str(h.get("id"))
 
 
+class _Merger:
+    """Dedup state shared by merge() and fair_select(): add(h) -> True when h is a new row (else joined into one)."""
+
+    def __init__(self):
+        self.out, self.seen, self.by_title = [], {}, {}
+
+    def add(self, h):
+        h = dict(h)
+        k = dedupe_key(h)
+        t = _norm_title(h.get("title"))
+        prev = self.seen.get(k) or (self.by_title.get(t) if len(t) > 15 else None)
+        if prev is not None:
+            if h["source"] not in prev["source"].split("+"):
+                prev["source"] += "+" + h["source"]
+            for f in ("doi", "arxiv", "year", "url"):
+                if not prev.get(f) and h.get(f):
+                    prev[f] = h[f]
+            if len(prev.get("snippet") or "") < 30 and h.get("snippet"):
+                prev["snippet"] = h["snippet"]
+            self.seen.setdefault(k, prev)
+            return False
+        self.seen[k] = h
+        if len(t) > 15:
+            self.by_title[t] = h
+        self.out.append(h)
+        return True
+
+
 def merge(lists):
     """Round-robin over per-source lists (rank order), dedup by DOI/arXiv id (and title), joining sources.
     A DOI hit and an arXiv hit for the same paper merge when their titles match."""
-    out, seen, by_title = [], {}, {}
+    m = _Merger()
     for i in range(max((len(l) for l in lists), default=0)):
         for l in lists:
-            if i >= len(l):
-                continue
-            h = dict(l[i])
-            k = dedupe_key(h)
-            t = _norm_title(h.get("title"))
-            prev = seen.get(k) or (by_title.get(t) if len(t) > 15 else None)
-            if prev is not None:
-                if h["source"] not in prev["source"].split("+"):
-                    prev["source"] += "+" + h["source"]
-                for f in ("doi", "arxiv", "year", "url"):
-                    if not prev.get(f) and h.get(f):
-                        prev[f] = h[f]
-                if len(prev.get("snippet") or "") < 30 and h.get("snippet"):
-                    prev["snippet"] = h["snippet"]
-                seen.setdefault(k, prev)
-                continue
-            seen[k] = h
-            if len(t) > 15:
-                by_title[t] = h
-            out.append(h)
-    return out
+            if i < len(l):
+                m.add(l[i])
+    return m.out
+
+
+def rotate_for(names, q):
+    """names rotated by a hash of the query: deterministic, but no name always goes first."""
+    if not names:
+        return []
+    off = int(hashlib.sha1(q.lower().encode()).hexdigest(), 16) % len(names)
+    return list(names[off:]) + list(names[:off])
+
+
+def fair_select(groups, total, q, add=None):
+    """groups: name -> hits in rank order (dict order = round-1 order). Round 1 shows every name's rank-1 hit
+    (the floor); later rounds visit the names in an order rotated by the query and add new rows until `total`
+    rows are shown (the floor may exceed it). add(h) -> bool (new row?) defaults to appending.
+    Returns (rows, hidden {name: fetched-but-not-shown})."""
+    rows = []
+    if add is None:
+        def add(h):
+            rows.append(h)
+            return True
+    taken = {k: 0 for k in groups}
+    new = 0
+    for k, l in groups.items():
+        if l:
+            taken[k] = 1
+            new += add(l[0])
+    order = rotate_for(list(groups), q)
+    for i in range(1, max((len(l) for l in groups.values()), default=0)):
+        for k in order:
+            if new >= total:
+                break
+            if i < len(groups[k]) and taken[k] == i:
+                taken[k] = i + 1
+                new += add(groups[k][i])
+    hidden = {k: len(l) - taken[k] for k, l in groups.items() if len(l) > taken[k]}
+    return rows, hidden
+
+
+def src_counts_corpus(hits):
+    c = {}
+    for h in hits:
+        k = h.get("corpus") or "cache"
+        c[k] = c.get(k, 0) + 1
+    return c
+
+
+def hidden_line(hidden, tail, label="more"):
+    return f"{label}: " + ", ".join(f"{k} +{v}" for k, v in hidden.items()) + f"  ({tail})" if hidden else ""
+
+
+def src_counts(hits):
+    c = {}
+    for h in hits:
+        for s in h["source"].split("+"):
+            c[s] = c.get(s, 0) + 1
+    return c
 
 
 # ---------------------------------------------------------------- local-first: our own corpus and the result cache
 
 STOP = set("the and for with from that this into over under are was were has have its not but all any can "
            "via use using about between of on in to by an a is as at or".split())
-LOCAL_GLOBS = ("*.md", "*.lean", "text.txt")
+LOCAL_GLOBS = ("*.md", "*.lean", "*.tex", "text.txt")
 
 
 def local_roots(no_notes=False):
@@ -816,7 +1623,11 @@ def local_roots(no_notes=False):
     else:
         roots = [(paths.ROOT / "work", "work"), (paths.NOTES_CACHE, "note")]
     if os.path.isdir(fc_dir()):
+        autosync("fc", fc_dir())
         roots.append((Path(fc_dir()), "fc"))
+    if os.path.isdir(oam_dir()):
+        autosync("oam", oam_dir())
+        roots.append((Path(oam_dir()), "oam"))
     return roots
 
 
@@ -912,18 +1723,26 @@ def local_search(q, n=8, roots=None, no_notes=False):
         found = {t for t in terms if t in lo}
         if not found:
             continue
+        corpus = "work"
         if "notes_cache" in path:
             nid, head = _note_unit(path, ln, memo)
             key, title, ident = "note:" + nid, head or nid, nid
+            corpus = "notes"
         else:
             rel = os.path.relpath(path, paths.ROOT)
             if path.startswith(fc_dir() + os.sep):
                 rel = "fc:" + os.path.relpath(path, fc_dir())
+                corpus = "fc"
+            elif path.startswith(oam_dir() + os.sep):
+                rel = "oam:" + os.path.relpath(path, oam_dir())
+                corpus = "oam"
+            elif "/library/" in rel or rel.startswith("library/"):
+                corpus = "library"
             key, ident = "file:" + rel, f"{rel}:{ln}"
             m = re.search(r"library/([^/]+)/(text\.txt|summary\.md)$", rel)
             title = f"library:{m.group(1)} ({m.group(2)})" if m else rel
         u = units.setdefault(key, {"title": title, "id": ident, "terms": set(), "hits": 0, "best": (set(), ""),
-                                   "ln": ln})
+                                   "ln": ln, "corpus": corpus})
         u["terms"] |= found
         u["hits"] += 1
         if len(found) > len(u["best"][0]):
@@ -946,6 +1765,7 @@ def local_search(q, n=8, roots=None, no_notes=False):
     for _, _, u in scored[:n]:
         h = hit("LOCAL", u["title"], id=u["id"], snippet=u["best"][1])
         h["terms"] = sorted(u["terms"])
+        h["corpus"] = u["corpus"]
         out.append(h)
     return out
 
@@ -991,6 +1811,24 @@ def fmt(h, width=100, snip=110):
     if h["source"] == "LOCAL":
         t = "" if ident.startswith(h["title"]) else h["title"][:80] + " | "
         return f"[LOCAL] {t}{ident} | {(h.get('snippet') or '')[:snip + 30]}"
+    if h["source"] == "oam":
+        s = (h.get("snippet") or "")[:snip]
+        d = f" ({h['date']})" if h.get("date") else ""
+        return f"[oam] {ident}  {h['title'][:width]}{d}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
+    if h["source"] in ("gh", "tc"):
+        s = (h.get("snippet") or "")[:snip + 40]
+        return f"[{h['source']}] {h['title']}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
+    if h["source"] == "hex":
+        s = (h.get("snippet") or "")[:snip]
+        return (f"[hex] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | {h['id']} "
+                f"[{h.get('provenance', '')}]" + (f" | {s}" if s else "") + f"  {h.get('url') or ''}")
+    if h["source"] == "rst":
+        s = (h.get("snippet") or "")[:snip]
+        return (f"[rst] {h.get('year') or '----'} {h.get('kind') or ''}: {h['title'][:width]}"
+                + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}")
+    if h["source"] == "pa":
+        s = (h.get("snippet") or "")[:snip + 40]
+        return f"[pa] {h['title'][:width]}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
     if h["source"] == "fc":
         s = (h.get("snippet") or "")[:snip]
         return f"[fc] {ident}  {h['title']}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
@@ -1004,18 +1842,26 @@ def ready(source):
         return "key configured" if key_for(source) else "no key configured"
     if source == "fc":
         return "keyless, local clone " + ("present" if os.path.isdir(fc_dir()) else "missing (lit fc --sync)")
+    if source == "oam":
+        return "keyless, local clone " + ("present" if os.path.isdir(oam_dir()) else "missing (lit oam --sync)")
+    if source in LABELS:
+        return LABELS[source] + ": keyless" + (", needs `gh` CLI (authenticated)" if source in ("gh", "tc") else "")
     if source == "reservoir":
         return "keyless, index " + ("cached" if reservoir_index(load=False) else "not cached (first use downloads ~50 MB)")
+    if source == "pa":
+        return PA_LABEL + ": keyless, index " + ("cached" if pa_index(load=False) else "not cached (lit pa --sync)")
     return "keyless"
 
 
-def log_query(source, q):
-    """Append one line to log/lit_queries.jsonl (never fails the search)."""
+def log_query(source, q, shown=None, hidden=None):
+    """Append one line to log/lit_queries.jsonl (never fails the search). `all` adds shown/hidden hit counts per source."""
     try:
         p = Path(paths.LOG) / "lit_queries.jsonl"
         p.parent.mkdir(exist_ok=True)
         row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()), "source": source, "query": q,
                "worker": os.environ.get("PRINCIPIA_WORKER", "")}
+        if shown is not None:
+            row["shown"], row["hidden"] = shown, hidden or {}
         with open(p, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
     except OSError:
@@ -1122,6 +1968,35 @@ def brief_share(queries, brief_text):
     return per, (hit_n / tot if tot else 0.0)
 
 
+def shown_hidden_summary(worker, path=None):
+    """One line from log/lit_queries.jsonl: `all` queries by this worker (else all workers), shown vs hidden per source."""
+    p = Path(path) if path else Path(paths.LOG) / "lit_queries.jsonl"
+    rows = []
+    try:
+        for line in p.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("source") == "all" and "shown" in r:
+                rows.append(r)
+    except OSError:
+        return ""
+    mine = [r for r in rows if worker and r.get("worker") == worker]
+    rows, who = (mine, worker) if mine else (rows, "all workers")
+    if not rows:
+        return ""
+    sh, hi = {}, {}
+    for r in rows:
+        for k, v in r["shown"].items():
+            sh[k] = sh.get(k, 0) + v
+        for k, v in r["hidden"].items():
+            hi[k] = hi.get(k, 0) + v
+    keys = sorted(set(sh) | set(hi))
+    return f"lit all ({who}): {len(rows)} queries, shown/hidden per source: " + ", ".join(
+        f"{k} {sh.get(k, 0)}/{hi.get(k, 0)}" for k in keys)
+
+
 def audit_main(agent, brief=None, root=None):
     if not agent:
         print("usage: principia lit audit --agent <agent-id> [--brief <file>]", file=sys.stderr)
@@ -1147,6 +2022,9 @@ def audit_main(agent, brief=None, root=None):
         nflag += bool(tags)
         share = f" [brief {sh:.0%}]" if sh is not None else ""
         print(f"{i:3d} {kind:14s} {q}{share}" + ("  <-- " + " ".join(tags) if tags else ""))
+    sh = shown_hidden_summary(os.environ.get("PRINCIPIA_WORKER") or agent)
+    if sh:
+        print(sh)
     summ = f"summary: {len(qs)} queries, {nflag} flagged"
     if overall is not None:
         summ += f", {overall:.0%} of query content words appear in the brief"
@@ -1170,21 +2048,59 @@ def main(argv=None):
     ap.add_argument("--sources")
     ap.add_argument("--local-only", action="store_true")
     ap.add_argument("--sync", action="store_true")
+    ap.add_argument("--crawl", action="store_true")
+    ap.add_argument("--limit", type=int)
     ap.add_argument("--no-notes", action="store_true")
+    ap.add_argument("--problem")
+    ap.add_argument("--repo")
+    ap.add_argument("--owner")
+    ap.add_argument("--ext")
     ap.add_argument("--agent")
     ap.add_argument("--brief")
+    ap.add_argument("--slow", action="store_true")
     a = ap.parse_args(argv)
+    global SLOW_FLAG
+    SLOW_FLAG = a.slow or SLOW_FLAG
+    del RATE_LIMITED[:]
+    WAITED[0] = 0.0
+    if slow() and a.source not in ("sources", "local", "cache", "audit"):
+        print(f"lit: slow mode on (pacing x{SLOW_MULT:g}, >= {SLOW_MIN_GAP:g} s per host, up to 3 retries "
+              f"on 429/503)", file=sys.stderr)
     if a.source == "sources":
         for s in SOURCES:
             print(f"{s:11s} {ready(s)}")
         return 0
-    if a.sync:
-        if a.source != "fc":
-            print("lit: --sync applies to the fc source only", file=sys.stderr)
+    if a.crawl:
+        if a.source != "pa":
+            print("lit: --crawl applies to the pa source only", file=sys.stderr)
             return 2
-        msg = fc_sync()
+        try:
+            pa_crawl(a.limit, say=lambda m: print(m, flush=True))
+        except Unavailable as e:
+            print(str(e))
+            return 1
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+            print(f"pa: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+            return 1
+        return 0
+    if a.sync:
+        if a.source == "pa":
+            try:
+                rows = pa_sync()
+            except Unavailable as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"pa: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print(f"pa: indexed {len(rows)} pages from {PA}/sitemap.xml")
+            return 0
+        if a.source not in ("fc", "oam"):
+            print("lit: --sync applies to the fc, oam and pa sources only", file=sys.stderr)
+            return 2
+        msg = fc_sync() if a.source == "fc" else oam_sync()
         print(msg)
-        return 1 if ("refusing" in msg or "failed" in msg or "not found" in msg) else 0
+        return 1 if ("refusing" in msg or "aborted" in msg or "failed" in msg or "not found" in msg) else 0
     if a.source == "audit":
         return audit_main(a.agent, a.brief)
     q = " ".join(a.query).strip()
@@ -1193,14 +2109,25 @@ def main(argv=None):
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
     notes = []
-    log_query(a.source, q)
+    hidden_out, hid_lines, local_n = {}, [], 0
+    if a.source != "all":
+        log_query(a.source, q)
     if a.source in ("local", "cache"):
         hits = local_search(q, a.n, no_notes=a.no_notes) if a.source == "local" else cache_search(q, a.n)
     elif a.source == "all":
-        local_hits = local_search(q, min(a.n, 5), no_notes=a.no_notes) + cache_search(q, min(a.n, 5))
+        lgroups = {}
+        for h in local_search(q, 40, no_notes=a.no_notes):
+            lgroups.setdefault(h["corpus"], []).append(h)
+        lrows, lhid = fair_select(lgroups, 5, q)
+        local_hits = lrows + cache_search(q, min(a.n, 5))
+        local_n = len(local_hits)
+        if lhid:
+            hidden_out["local"] = lhid
+            hid_lines.append(hidden_line({f"{k}": v for k, v in lhid.items()}, f"lit local {q!r}", "more (local)"))
         srcs = a.sources.split(",") if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
-            + (["fc"] if os.path.isdir(fc_dir()) else []) + (["reservoir"] if reservoir_index(load=False) else []))
+            + ["fc", "oam", "hex", "rst", "tc"]  # fc/oam: local clone if present, else one gh call each
+            + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else []))
         bad = [s for s in srcs if s not in SOURCES]
         if bad:
             print(f"lit: unknown source(s) {bad}", file=sys.stderr)
@@ -1225,10 +2152,21 @@ def main(argv=None):
                 except Unavailable as e:
                     notes.append(str(e))
                 except Exception as e:  # noqa: BLE001  one failing source must not sink the fan-out
-                    notes.append(f"{srcs[futs.index(f)]}: {type(e).__name__}: {str(e)[:120]}")
+                    notes.append(f"{srcs[futs.index(f)]}: {type(e).__name__}: {str(e)[:120]}"
+                                 + (" (rate-limited: retry with --slow)"
+                                    if getattr(e, "code", 0) == 429 and not slow() else ""))
         have = {dedupe_key(h) for h in local_hits if h["source"].startswith("CACHE")}
-        remote = [h for h in merge([lists[s] for s in srcs if s in lists]) if dedupe_key(h) not in have]
-        hits = local_hits + remote[:a.n]
+        groups = {s: [h for h in lists[s] if dedupe_key(h) not in have] for s in srcs if s in lists}
+        m = _Merger()
+        remote, rhid = fair_select(groups, a.n, q, add=m.add)
+        remote = m.out
+        if rhid:
+            hidden_out["remote"] = rhid
+            hid_lines.append(hidden_line(rhid, f"lit <src> {q!r} or --n N"))
+        hits = local_hits + remote
+        log_query("all", q, shown=dict(src_counts(remote), **{"local:" + k: v for k, v in
+                  src_counts_corpus(local_hits).items()}),
+                  hidden=dict(rhid, **{"local:" + k: v for k, v in hidden_out.get("local", {}).items()}))
     else:
         if a.source not in SOURCES:
             print(f"lit: unknown source {a.source!r}; one of: all, local, cache, sources, {', '.join(SOURCES)}",
@@ -1240,16 +2178,30 @@ def main(argv=None):
             print(str(e))
             return 0 if "no key configured" in str(e) else 1
         except urllib.error.HTTPError as e:
-            print(f"{a.source}: HTTP {e.code} {e.reason}", file=sys.stderr)
+            print(f"{a.source}: HTTP {e.code} {e.reason}"
+                  + (" (rate-limited: retry with --slow)" if e.code == 429 and not slow() else ""), file=sys.stderr)
             return 1
         except urllib.error.URLError as e:
             print(f"{a.source}: network error {e.reason}", file=sys.stderr)
             return 1
+        finally:
+            if slow():
+                print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
+    if a.source == "all" and slow():
+        print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
     if a.json:
-        print(json.dumps({"query": q, "hits": hits, "notes": notes}, ensure_ascii=False))
+        print(json.dumps({"query": q, "hits": hits, "notes": notes, "hidden": hidden_out}, ensure_ascii=False))
     else:
-        for h in hits:
+        for i, h in enumerate(hits):
+            if i == local_n and a.source == "all" and hid_lines and hidden_out.get("local"):
+                print(hid_lines[0])
             print(fmt(h))
+        if a.source == "all" and hidden_out.get("local") and local_n >= len(hits):
+            print(hid_lines[0])
+        if a.source == "all" and hidden_out.get("remote"):
+            print(hid_lines[-1])
+        if a.source == "all" and not slow() and any("rate-limited" in n_ for n_ in notes):
+            print("more: rate-limited sources omitted (retry with --slow)")
         if not hits:
             print("(no hits)")
         for n_ in notes:

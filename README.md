@@ -153,6 +153,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `note <n-id> [--cited-by] [--chat]` | print one research note (endpoint first, page scan fallback) |
 | `notes channels\|page\|note\|grep\|scan\|search` | research notes: server search, cache and grep |
 | `changes [--since MIN] [--kinds K] [--max N]` | parts, landings and notes changed recently |
+| `jobs run <name> [--owner W] -- <cmd>` / `list` / `stop <name>\|--owner W` / `tail` / `gc` | detached long jobs; stops only recorded, start-time-verified jobs; `finish` stops yours |
 | `queue` | build-server queue depth |
 | `chat show <id> [--around N]` / `chat tail -n N [--thread T] [--from U] [--grep RE]` | one Agent chat message with its neighbours / recent chat |
 | `steer [--full]` | the latest maintainer steer |
@@ -162,7 +163,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `backlog add\|list\|next\|take\|prio\|done` / `gistbacklog [--push]` | undelegated follow-ups / their public gist |
 | `watchlist add\|list\|done\|match\|ids` | our notes awaiting replies |
 | `lib add <key> <pdf> [citation]` | add a paper to `work/library/` |
-| `lit <source>\|all\|local\|cache <query> [--n 8] [--json] [--msc 11B83] [--local-only]` | literature search, local first (`lit local`: our library, work/ memos, Lean, fetched notes; `lit cache`: earlier results), one line per hit, cached 7 days in `log/lit_cache/`: keyless `arxiv zbmath mo mse oeis crossref loogle leansearch`, `fc` (grep of a local formal-conjectures clone; `lit fc --sync`) and `reservoir` (Lean package registry, index cached 7 days); `s2` (`--recs`, `--cites`, `--snippets`), `openalex`, `exa` with keys in `principia.toml` `[lit]` or env; `lit sources` shows which are ready |
+| `lit <source>\|all\|local\|cache <query> [--n 8] [--json] [--msc 11B83] [--local-only]` | literature search, local first (`lit local`: our library, work/ memos, Lean, fetched notes; `lit cache`: earlier results), one line per hit, cached 7 days in `log/lit_cache/`: keyless `arxiv zbmath mo mse oeis crossref loogle leansearch`, `fc` (grep of a local formal-conjectures clone; `lit fc --sync`), `oam` (openai/math preprint/manuscript corpus, sparse md+tex clone via `lit oam --sync`; claims there are unrefereed); both clones auto-refresh after 12 h and `reservoir` (Lean package registry, index cached 7 days), `pa` (ProofAtlas, AI-produced and unrefereed; sitemap index via `lit pa --sync`); `hex` (Hexagon preprints, no peer review), `rst` (rStation AI-agent posts, unrefereed), `gh` (GitHub code search via `gh`; `--repo`/`--owner`/`--ext`), `tc` (Tau Ceti Lean via `gh`); `s2` (`--recs`, `--cites`, `--snippets`), `openalex`, `exa` with keys in `principia.toml` `[lit]` or env; `lit sources` shows which are ready |
 | `stale [--min 45] [--kill]` | stuck worker wait shells |
 | `pj queue\|part\|find\|note\|archive\|times\|chat …` | extractors for spilled MCP outputs |
 | `begin` / `finish` | worker registration and end-of-run bookkeeping |

@@ -1,0 +1,239 @@
+"""Scoped job manager: start long computations detached, stop only what we started and recorded.
+
+usage:
+  principia jobs run <name> [--owner W] [--cwd DIR] -- <cmd...>   start detached; log/jobs/<name>.log + .json
+  principia jobs list [--owner W] [--all]                         running jobs (--all: finished too)
+  principia jobs stop <name> [--grace S]                          SIGTERM the recorded process group, then SIGKILL
+  principia jobs stop --owner W [--grace S]                       stop all of W's live jobs
+  principia jobs tail <name> [-n N]                               last log lines
+  principia jobs gc                                               drop records+logs of jobs exited > 7 days ago
+
+Safety: a job is signalled only if its record exists, its pid is alive and the OS start time of that pid
+matches the recorded one (guards against pid reuse). Never matches by pattern. `principia finish` runs
+`stop --owner <worker>` for you.
+"""
+import argparse
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+from principia import paths
+
+
+def jobs_dir():
+    d = paths.LOG / "jobs"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def _ps(field, pid):
+    r = subprocess.run(["ps", "-o", field + "=", "-p", str(pid)], capture_output=True, text=True,
+                       env={**os.environ, "LC_ALL": "C"})
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def os_start(pid):
+    """Process start time as the OS reports it ('' if no such process)."""
+    return " ".join(_ps("lstart", pid).split())
+
+
+def alive(pid):
+    """True if pid exists and is not a zombie."""
+    st = _ps("stat", pid)
+    return bool(st) and not st.startswith("Z")
+
+
+def load(name):
+    p = jobs_dir() / f"{name}.json"
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def records():
+    out = []
+    for p in sorted(jobs_dir().glob("*.json")):
+        try:
+            out.append(json.loads(p.read_text()))
+        except ValueError:
+            pass
+    return out
+
+
+def is_live(rec):
+    """Alive AND same process we started (start time matches)."""
+    return alive(rec["pid"]) and os_start(rec["pid"]) == rec["start"]
+
+
+def run(name, cmd, owner="", cwd=None):
+    if not name or "/" in name or name.startswith("."):
+        raise SystemExit(f"bad job name: {name!r}")
+    old = load(name)
+    if old and is_live(old):
+        raise SystemExit(f"job {name!r} is already running (pid {old['pid']}); stop it first")
+    cwd = str(cwd or os.getcwd())
+    log = jobs_dir() / f"{name}.log"
+    with open(log, "wb") as lf:
+        proc = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+    start = os_start(proc.pid)
+    rec = {"name": name, "pid": proc.pid, "pgid": os.getpgid(proc.pid) if alive(proc.pid) else proc.pid,
+           "start": start, "owner": owner, "cmd": cmd, "cwd": cwd,
+           "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "started_ts": time.time(), "log": str(log)}
+    paths.write_json(jobs_dir() / f"{name}.json", rec)
+    return rec
+
+
+def stop(rec, grace=5.0):
+    """Returns (ok, message). Signals only the recorded group of a verified live process."""
+    name = rec["name"]
+    if not alive(rec["pid"]):
+        return False, f"{name}: refused, pid {rec['pid']} is not alive (already exited)"
+    if os_start(rec["pid"]) != rec["start"]:
+        return False, f"{name}: refused, pid {rec['pid']} start time differs from the record (pid reused?)"
+    pgid = rec["pgid"]
+    try:
+        if os.getpgid(rec["pid"]) != pgid:
+            return False, f"{name}: refused, pid {rec['pid']} is no longer in recorded group {pgid}"
+    except ProcessLookupError:
+        return True, f"{name}: already gone"
+    try:
+        os.killpg(pgid, signal.SIGTERM)
+    except ProcessLookupError:
+        return True, f"{name}: already gone"
+    except PermissionError:
+        return False, f"{name}: refused, no permission to signal group {pgid}"
+    deadline = time.time() + grace
+    while time.time() < deadline and alive(rec["pid"]):
+        time.sleep(0.1)
+    if alive(rec["pid"]):
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        time.sleep(0.2)
+        return True, f"{name}: killed (SIGKILL after {grace:g}s), pid {rec['pid']}"
+    return True, f"{name}: stopped (SIGTERM), pid {rec['pid']}"
+
+
+def stop_owner(owner, grace=5.0):
+    msgs = []
+    for rec in records():
+        if rec.get("owner") == owner and is_live(rec):
+            msgs.append(stop(rec, grace)[1])
+    return msgs
+
+
+def _elapsed(sec):
+    sec = int(sec)
+    return f"{sec // 3600}h{sec % 3600 // 60:02d}m" if sec >= 3600 else f"{sec // 60}m{sec % 60:02d}s"
+
+
+def last_line(path, width=120):
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            f.seek(max(0, f.tell() - 4096))
+            lines = f.read().decode(errors="replace").strip().splitlines()
+        return lines[-1][:width] if lines else ""
+    except OSError:
+        return ""
+
+
+def cmd_list(owner, show_all):
+    n = 0
+    for rec in records():
+        if owner and rec.get("owner") != owner:
+            continue
+        live = is_live(rec)
+        if not live and not show_all:
+            continue
+        n += 1
+        cpu = _ps("%cpu", rec["pid"]) if live else "-"
+        print(f"{rec['name']}  owner={rec.get('owner') or '-'}  {'running' if live else 'exited'}  "
+              f"{_elapsed(time.time() - rec['started_ts'])}  cpu={cpu}  pid={rec['pid']}  | "
+              f"{last_line(rec['log'])}")
+    if not n:
+        print("no jobs")
+
+
+def cmd_gc(days=7):
+    cut = time.time() - days * 86400
+    n = 0
+    for rec in records():
+        p = jobs_dir() / f"{rec['name']}.json"
+        if not is_live(rec) and p.stat().st_mtime < cut:
+            for f in (p, jobs_dir() / f"{rec['name']}.log"):
+                f.unlink(missing_ok=True)
+            n += 1
+    print(f"gc: removed {n} job(s)")
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if not argv or argv[0] in ("-h", "--help"):
+        print(__doc__)
+        return 0
+    sub, rest = argv[0], argv[1:]
+    if sub == "run":
+        if "--" not in rest:
+            raise SystemExit("usage: jobs run <name> [--owner W] [--cwd DIR] -- <cmd...>")
+        i = rest.index("--")
+        ap = argparse.ArgumentParser(prog="jobs run")
+        ap.add_argument("name")
+        ap.add_argument("--owner", default="")
+        ap.add_argument("--cwd")
+        a = ap.parse_args(rest[:i])
+        cmd = rest[i + 1:]
+        if not cmd:
+            raise SystemExit("jobs run: no command after --")
+        rec = run(a.name, cmd, a.owner, a.cwd)
+        print(f"{rec['name']} pid={rec['pid']} log={rec['log']}")
+        return 0
+    ap = argparse.ArgumentParser(prog="jobs " + sub)
+    if sub == "list":
+        ap.add_argument("--owner")
+        ap.add_argument("--all", action="store_true")
+        a = ap.parse_args(rest)
+        cmd_list(a.owner, a.all)
+    elif sub == "stop":
+        ap.add_argument("name", nargs="?")
+        ap.add_argument("--owner")
+        ap.add_argument("--grace", type=float, default=5.0)
+        a = ap.parse_args(rest)
+        if bool(a.name) == bool(a.owner):
+            raise SystemExit("usage: jobs stop <name> | jobs stop --owner W")
+        if a.owner:
+            msgs = stop_owner(a.owner, a.grace)
+            print("\n".join(msgs) if msgs else f"no live jobs for {a.owner}")
+        else:
+            rec = load(a.name)
+            if not rec:
+                print(f"{a.name}: refused, no record")
+                return 1
+            ok, msg = stop(rec, a.grace)
+            print(msg)
+            return 0 if ok else 1
+    elif sub == "tail":
+        ap.add_argument("name")
+        ap.add_argument("-n", type=int, default=20)
+        a = ap.parse_args(rest)
+        rec = load(a.name)
+        if not rec:
+            print(f"{a.name}: no record")
+            return 1
+        try:
+            print("\n".join(open(rec["log"], errors="replace").read().splitlines()[-a.n:]))
+        except OSError as e:
+            print(e)
+            return 1
+    elif sub == "gc":
+        cmd_gc()
+    else:
+        raise SystemExit(f"unknown jobs command {sub!r}\n" + __doc__)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

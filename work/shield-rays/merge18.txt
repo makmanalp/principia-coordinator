@@ -1,0 +1,90 @@
+== ray40 itself tags=NONE limit=18
+ray40 itself: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 3852 mass 37823/262144 missing 224321 nodes 456345 hist 6:1 7:2 8:4 9:7 10:13 11:24 12:43 13:79 14:147 15:271 16:512 17:954 18:1795
+== ray40 itself tags=IR limit=18
+ray40 itself: helpers kept 3302, labels 5869, components 2567, roots already joined: False
+leaves 24007 mass 84049/262144 missing 178095 nodes 404203 hist 6:1 7:2 8:5 9:11 10:20 11:34 12:70 13:150 14:348 15:811 16:2091 17:5469 18:14995
+== ray40 itself tags=IRPF limit=18
+ray40 itself: helpers kept 5135, labels 8967, components 3832, roots already joined: False
+leaves 49451 mass 126549/262144 missing 135595 nodes 370091 hist 6:1 7:2 8:5 9:11 10:20 11:35 12:79 13:185 14:456 15:1237 16:3769 17:11110 18:32541
+== off-ray (3,7,1): R in 1/3+Z tags=NONE limit=18
+off-ray (3,7,1): R in 1/3+Z: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 3852 mass 37823/262144 missing 224321 nodes 456345 hist 6:1 7:2 8:4 9:7 10:13 11:24 12:43 13:79 14:147 15:271 16:512 17:954 18:1795
+== off-ray (3,7,1): R in 1/3+Z tags=IR limit=18
+off-ray (3,7,1): R in 1/3+Z: helpers kept 2597, labels 4752, components 2155, roots already joined: False
+leaves 11609 mass 60135/262144 missing 202009 nodes 427235 hist 6:1 7:2 8:5 9:11 10:18 11:30 12:60 13:120 14:247 15:528 16:1177 17:2769 18:6641
+== off-ray (3,7,1): R in 1/3+Z tags=IRPF limit=18
+off-ray (3,7,1): R in 1/3+Z: helpers kept 4041, labels 7276, components 3235, roots already joined: False
+leaves 17900 mass 70859/262144 missing 191285 nodes 418369 hist 6:1 7:2 8:5 9:11 10:18 11:31 12:66 13:134 14:279 15:634 16:1522 17:4006 18:11191
+== off-ray (3,7,2): R in 2/3+Z tags=NONE limit=18
+off-ray (3,7,2): R in 2/3+Z: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 3852 mass 37823/262144 missing 224321 nodes 456345 hist 6:1 7:2 8:4 9:7 10:13 11:24 12:43 13:79 14:147 15:271 16:512 17:954 18:1795
+== off-ray (3,7,2): R in 2/3+Z tags=IR limit=18
+off-ray (3,7,2): R in 2/3+Z: helpers kept 2597, labels 4752, components 2155, roots already joined: False
+leaves 11609 mass 60135/262144 missing 202009 nodes 427235 hist 6:1 7:2 8:5 9:11 10:18 11:30 12:60 13:120 14:247 15:528 16:1177 17:2769 18:6641
+== off-ray (3,7,2): R in 2/3+Z tags=IRPF limit=18
+off-ray (3,7,2): R in 2/3+Z: helpers kept 4041, labels 7276, components 3235, roots already joined: False
+leaves 17900 mass 70859/262144 missing 191285 nodes 418369 hist 6:1 7:2 8:5 9:11 10:18 11:31 12:66 13:134 14:279 15:634 16:1522 17:4006 18:11191
+== off-ray (3,6,1): R in 1/9+Z/3 tags=NONE limit=18
+off-ray (3,6,1): R in 1/9+Z/3: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 3852 mass 37823/262144 missing 224321 nodes 456345 hist 6:1 7:2 8:4 9:7 10:13 11:24 12:43 13:79 14:147 15:271 16:512 17:954 18:1795
+== off-ray (3,6,1): R in 1/9+Z/3 tags=IR limit=18
+off-ray (3,6,1): R in 1/9+Z/3: helpers kept 2047, labels 3817, components 1770, roots already joined: False
+leaves 6829 mass 50716/262144 missing 211428 nodes 436513 hist 6:1 7:2 8:5 9:10 10:18 11:30 12:58 13:108 14:210 15:399 16:817 17:1677 18:3494
+== off-ray (3,6,1): R in 1/9+Z/3 tags=IRPF limit=18
+off-ray (3,6,1): R in 1/9+Z/3: helpers kept 3173, labels 5851, components 2678, roots already joined: False
+leaves 7854 mass 52326/262144 missing 209818 nodes 435343 hist 6:1 7:2 8:5 9:10 10:18 11:30 12:58 13:110 14:214 15:412 16:874 17:1878 18:4242
+== off-ray (2,24): R in 1/2+Z (2-adic) tags=NONE limit=18
+off-ray (2,24): R in 1/2+Z (2-adic): helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 2936 mass 64792/262144 missing 197352 nodes 400575 hist 4:1 5:1 6:2 7:3 8:4 9:7 10:12 11:21 12:37 13:66 14:119 15:214 16:391 17:722 18:1336
+== off-ray (2,24): R in 1/2+Z (2-adic) tags=IR limit=18
+off-ray (2,24): R in 1/2+Z (2-adic): helpers kept 502, labels 989, components 489, roots already joined: False
+leaves 2936 mass 64792/262144 missing 197352 nodes 400575 hist 4:1 5:1 6:2 7:3 8:4 9:7 10:12 11:21 12:37 13:66 14:119 15:214 16:391 17:722 18:1336
+== off-ray (2,24): R in 1/2+Z (2-adic) tags=IRPF limit=18
+off-ray (2,24): R in 1/2+Z (2-adic): helpers kept 783, labels 1541, components 761, roots already joined: False
+leaves 2936 mass 64792/262144 missing 197352 nodes 400575 hist 4:1 5:1 6:2 7:3 8:4 9:7 10:12 11:21 12:37 13:66 14:119 15:214 16:391 17:722 18:1336
+== DirectImages ray37 tags=NONE limit=18
+DirectImages ray37: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 4253 mass 30120/262144 missing 232024 nodes 472553 hist 7:1 8:3 9:5 10:11 11:23 12:42 13:83 14:160 15:297 16:569 17:1065 18:1994
+== DirectImages ray37 tags=IR limit=18
+DirectImages ray37: helpers kept 295, labels 561, components 295, roots already joined: False
+leaves 4271 mass 30162/262144 missing 231982 nodes 472505 hist 7:1 8:3 9:5 10:11 11:23 12:42 13:83 14:160 15:299 16:571 17:1069 18:2004
+== DirectImages ray37 tags=IRPF limit=18
+DirectImages ray37: helpers kept 536, labels 1004, components 536, roots already joined: False
+leaves 4271 mass 30162/262144 missing 231982 nodes 472505 hist 7:1 8:3 9:5 10:11 11:23 12:42 13:83 14:160 15:299 16:571 17:1069 18:2004
+== DirectImages ray41 tags=NONE limit=18
+DirectImages ray41: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 21 mass 29/262144 missing 262115 nodes 524271 hist 16:1 17:5 18:15
+== DirectImages ray41 tags=IR limit=18
+DirectImages ray41: helpers kept 295, labels 557, components 294, roots already joined: False
+leaves 21 mass 29/262144 missing 262115 nodes 524271 hist 16:1 17:5 18:15
+== DirectImages ray41 tags=IRPF limit=18
+DirectImages ray41: helpers kept 536, labels 1007, components 533, roots already joined: False
+leaves 21 mass 29/262144 missing 262115 nodes 524271 hist 16:1 17:5 18:15
+== DirectImages ray31 tags=NONE limit=18
+DirectImages ray31: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray31 tags=IR limit=18
+DirectImages ray31: helpers kept 678, labels 1288, components 673, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray31 tags=IRPF limit=18
+DirectImages ray31: helpers kept 1137, labels 2152, components 1131, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray35 tags=NONE limit=18
+DirectImages ray35: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray35 tags=IR limit=18
+DirectImages ray35: helpers kept 678, labels 1288, components 673, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray35 tags=IRPF limit=18
+DirectImages ray35: helpers kept 1137, labels 2152, components 1131, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray42 tags=NONE limit=18
+DirectImages ray42: helpers kept 0, labels 2, components 2, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray42 tags=IR limit=18
+DirectImages ray42: helpers kept 678, labels 1288, components 673, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist
+== DirectImages ray42 tags=IRPF limit=18
+DirectImages ray42: helpers kept 1137, labels 2152, components 1131, roots already joined: False
+leaves 0 mass 0/262144 missing 262144 nodes 524287 hist

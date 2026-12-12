@@ -23,3 +23,10 @@ def cfg(request):
         config.set_config(c)
         yield c
     config.set_config(None)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_wait_start(tmp_path, monkeypatch):
+    """waitland keeps per-check start times in log/wait_start.json; tests must not read or write the live file."""
+    from principia import waitland
+    monkeypatch.setattr(waitland, "START_FILE", tmp_path / "wait_start.json")
