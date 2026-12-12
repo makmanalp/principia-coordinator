@@ -1,0 +1,10 @@
+pool sha256 6b857a8b210b0d9031f63352b1bf761998cfb1ecd7b7aae7827c44a8d860d24c (n-701f926494 states 6b857a8b...)
+catalogue: 71 interior books (71 with PathData), 787 foot books (787 companion), 199 cheap books, 199 Paired, 13 Direct gates
+kind  n  pos_mod9  M1_bounds  res2304  notRaised_allR  ordinary  floor_witness  min_Mmax
+I 3279 3279 3279 3279 3279 3279 3279 1
+P 1749 1749 1749 1749 1749 1749 1749 1
+F 84 84 84 84 84 84 84 1
+R 23 23 23 23 23 23 23 1
+total 5135  failures 0  min Mmax over pool 1
+landed RayPacked entries by kind {'I': 2050, 'P': 1294, 'F': 40} total 3384  not matching pool: 0
+mutation self-test (each should be 4): {'witness rejects a+2304': 4, 'witness rejects s with 2-part cut to 2^8': 4, 'Raised detected at a := 6010930 class': 4, 'Raised detected for slope 2304': 4, 'bound rejects a := 2^30*B0': 4}

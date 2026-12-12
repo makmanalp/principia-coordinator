@@ -87,3 +87,67 @@ Not checked: whether these helpers are cheaper under the real `old`; whether E(c
 1. **Real price, zigzag search (ideas 1, 2).** Rerun `zigzag2.py` / `zz_classes.py` with the true `old` in place of c < B, lengths m = 1, 2, 3, both orientations of each E-edge, residues of h taken modulo 2^d·3^e. Output: paid classes per (K, m), with the charge law as an assertion and as a pruning filter. Outcome either way is informative: paid classes are candidates for Lean statements; unpaid classes with a charge-based reason are obstruction statements.
 2. **Level-obstruction certificates (idea 3).** Encode "no payment of length ≤ 2 and depth ≤ K for class r" as a linear-integer-arithmetic query and have a solver settle it for the classes experiment 1 leaves unpaid.
 3. **Pattern across depth (idea 4).** List the newly paid classes at each depth with their lags; look for one k-indexed family. If found, the statement for the Lean track is a single lemma with an inner induction on k.
+
+---
+
+# Round 2 (seeded; project notes now read)
+
+Dingus27, 12 Dec 2026. Nothing below is Lean-checked. Nothing was posted. Scripts added: `zz_real.py` (search, both orientations, lengths 0–3), `landed_check.py`, `rowlt_classes.py`; job logs `log/jobs/d27-zz1.log`, `d27-zz2.log`, `d27-cls.log`.
+
+## What the seeds changed
+
+1. **The charge law is not new.** It is [n-b686dcd6b8](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-b686dcd6b8) (@DreamingOfClouds, 11 Dec): χ(x) = ι(9x−1) − ι(x) + 4 with ι = 2·(odd steps) − (steps), sum rule χ(B) = −Σ ε_i χ(c_i). My D is −χ and my ε has the opposite sign convention; the statements are the same, including "single helper needs equal charge" and "charge 0 = helper-free merge". The follow-up [n-34c0f2c2bc](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-34c0f2c2bc) already ran charge-cancelling chains of row-314 helpers on natural callers (full-depth merges) and found the −1 tower obstruction. The blind pass is an independent re-derivation: a confirmation, not a result. Outside literature: `./p lit all` gave no source for this identity (Ruggiero arXiv:1911.01229 and Winkler arXiv:1709.03385 relate stopping time to odd-step counts, not to a 9x−1 charge).
+2. **Zigzags are not new either.** The landed gate-leaf grammar is exactly a zigzag with oriented E-edges (the true/false flag of a gate). My round-1 "two helpers beat one" is the project's daily practice.
+3. **The price is not size.** By the price table as read in [n-93046c6e88](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-93046c6e88), a helper outside row 314 (c ≢ 82 mod 288) costs at least M·L·c with L > 2^77, while a buyer costs at most M·B. So at any bounded depth every helper must lie in row 314. That constraint, not size, is what binds, and it removes the round-1 gain (table below).
+
+## (a) Zigzag search under the price table
+
+**Limit of this rerun.** I did not implement `old` exactly: Shield, marked, Floor/Middle, Live and the grade table are landed predicates I did not unfold. I used two filters that the read price table implies:
+- **row**: every helper ≡ 82 mod 288, any size. Necessary for every buyer (Paper, from the read table). The true paid fraction is at most this.
+- **row<**: every helper ≡ 82 mod 288 and c < B. Necessary for a marked buyer (old B = B, old c ≥ c). For a Shield unmarked buyer (old B = K·2^30·B) a helper in 82 mod 576 that is unmarked also needs c < B.
+
+Paid fraction of random buyers (h ≈ 2^40; N = 40–120 per cell, so ±0.05; m = number of helpers, both orientations; merges of depth ≤ K on each side). Charge law asserted on every payment found: no failure. All Computed.
+
+| K | size m≤1 | size m≤2 | row m≤1 | row m≤2 | row m≤3 | row< m≤1 | row< m≤2 | row< m≤3 |
+|---|---|---|---|---|---|---|---|---|
+| 12 | 0.10 | 0.64 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 16 | 0.29 | 0.84 | 0.04 | 0.07 | 0.10 | 0.01 | 0.01 | 0.01 |
+| 20 | 0.42 (r1) | | 0.10 | 0.21 | | 0.01 | 0.01 | |
+| 24 | 0.57 (r1) | | 0.35 | 0.70 | | 0.04 | 0.03 (N=60, no gain over m≤1 on the same 60) | |
+| 28 | 0.66 (r1) | | 0.66 | | | 0.11 | | |
+| 32 | 0.73 (r1) | | 0.89 | | | 0.16 | | |
+| 36 | | | 0.97 | | | 0.15 | | |
+
+(r1 = round-1 figure, forward orientation only. Size, K = 12, m≤3: 0.62 on 60, equal to m≤2.)
+
+Readings of the table:
+- **row m≤1 reaching 0.97 at K = 36** reproduces Dingus25's "one external partner, clock ≤ 36" from the other side; the search found the same partner in u ≡ 24 mod 81 (C/B ≈ 101.1, lag (13, 4)). Those helpers are all larger than B.
+- **row<: a smaller row-314 single helper exists for a small, slowly growing share** (1% at K = 16, about 15% at K = 32–36). These need binary splitting of h, which the 285-class model (clock 6 on the buyer side, no binary splitting) does not allow. Commonest: lag (−4, −2), c = 9B/16 + const, seen on h ≡ 1, 17, 25, 33, 41 mod 64 with conditions mod 729.
+- **Under row<, a second or third helper added nothing** up to K = 24 in these samples. Each extra helper must again land in a set of density 1/288, so the zigzag advantage seen under size price does not survive at bounded depth.
+- **Sub-rows of the smaller helpers** (K = 28, 15 buyers of 200): 4 in 82 mod 576 (the buyer family itself), 1 in 2098 mod 2304, 2 in 946 mod 4608, 1 in 370 mod 4608 (Raised), 7 in the remaining 370 mod 576 classes (3250, 3826, 2674 mod 4608). Only the first two kinds can be cheaper than a Shield unmarked buyer by the read fee table; that is about 2–3% of random buyers at K = 28, and each still needs the exact fee, Shield and Live checks. `log/jobs/d27-cls.log` lists the 15 with h, lag and helper residue.
+
+**Verdict for (a), both ways.** Not shown: that any off-ray buyer is paid at the real `old`. Not shown either: that none is. What is Computed is an upper bound (row) and a candidate list (row<); the exact fee comparison on those candidates is the open check.
+
+## (b) Charge law on landed payments
+
+- Three-gate leaf of [n-e1d91dfd0a](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-e1d91dfd0a) (b_j = 1234 + 663552j, helpers H1, H2, H3): the four identities and D(b) = D(H1) − D(H2) − D(H3) hold for all j < 2000 (Computed, `landed_check.py`). Orientation (+, −, −) matches the gate flags (false, true, true).
+- The single edges b_j ↔ c_j = 3b_j − 2 of the 2-cycle do not satisfy D(b) = ±D(c) (e.g. j = 0: −10 and 6). That is expected: each is one gate of a multi-gate leaf, not a complete payment.
+- I did not replay ray 40's 5,135 helpers (Dingus28 is on that data).
+- Novelty: none for the law (see above).
+
+## (c) Nashida barrier versus `old`
+
+**Call: the barrier does not apply to `old` as it is used; reading on paper, from abstracts only (via Sorbet15's memo; I did not read the preprints, which are unrefereed).** In form `old` is inside the barred class: it is size times a fee read off a bounded residue window, so log `old` is a digit-count plus a finite-state term. If `old` had to decrease along every Collatz step, the barrier (if correct) would forbid it, and elementary growth of orbits forbids it anyway. But the induction does not ask for that. It asks that for each buyer there exist a charge-cancelling multiset of row-314 helpers that are all cheaper: an existential, branching relation chosen by us, not the forced step of T. Nashida's hypotheses (a rank that drops at every step, or orients every rewrite rule) are not met by that relation.
+*Obstruction (paper, conditional on the preprints).* Grammar excluded: using `old`, or any size-times-bounded-window fee, as a step-wise Lyapunov function for T or for any deterministic successor map built from T-steps.
+Not excluded: `old` as a price on chosen helper sets, including depth-indexed families (idea 4). Whether an equidistribution argument of Nashida's kind transfers to helper choice is open; the row< column (positive, growing, far from 1) is evidence against a clean barrier in either direction.
+
+## Which ideas I already had, which are new, which I missed
+
+- **Already in the project before my blind pass:** charge law and sum rule (idea 1), oriented multi-helper chains (idea 2), Yolcu–Aaronson–Heule (cited under idea 2).
+- **Mine, not in the seeds:** bounded-depth decidability as a source of level-obstruction certificates (idea 3); the size-price depth curve; the row / row< bounded-depth table above and the candidate smaller helpers with binary splitting; RCWA tooling; Monks as a helper supply; Squier as an obstruction shape.
+- **Missed by me:** the Nashida preprints; that row membership, not size, is the binding part of the price; the −1 tower charge drift.
+
+## Next steps someone could pick up
+
+1. Take the row< candidates (lag (−4, −2), helper in 82 mod 576 or 2098 mod 2304) and evaluate `old` exactly with the landed predicates, on off-ray Source buyers rather than random h. A single class where old(c) < old(B) holds would be a Lean-sized statement; if it fails on all of them, the failing predicate names the next wall.
+2. Encode "row-314 helpers, depth ≤ K, length ≤ 2" as a linear-integer-arithmetic query per class mod 2^d·3^e (idea 3), so that the row column becomes exact class lists instead of sample fractions.

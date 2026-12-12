@@ -54,6 +54,7 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 | 81 | 2 | thinking | Rigorous bounds on Leen capacity h_cap (K h = h, truncated solve) at pair states (2,-16), (1,4), (3,-26); rank helper upper-arm states | n-fd2ca7adb0 |  | open |
 | 82 | 2 | lean | Pair-walk pump lemma: state loop + exit word => T^n B = T^n(9B-1) on p w^m e for every m (one schema for drift-zero-type cells) | work/moonshot5.md | work/goober23/delegate_drafts.txt | open |
 | 86 | 2 | thinking | Lit read: Hexagon 2611.00033 (Collatz reciprocal sums), ProofAtlas natural-density log-time descent + x^0.90 predecessor bounds (Mazur): what is proved, is the Lean checkable, relevance to cycle/path/census work | user 2026-12-12 |  | open |
+| 88 | 2 | thinking | Evaluate the real old exactly on Dingus27's row< candidates (smaller row-314 helpers, lag (-4,-2), helper in 82 mod 576 or 2098 mod 2304) on off-ray Source buyers; one class with old(c)<old(B) is Lean-sized, else the failing predicate names the next wall. Data: work/transfer-scout/rowlt_classes.py, log/jobs/d27-cls.log | Dingus27 round 2, 2026-12-12 |  | open |
 | 6 | 3 | lean | Rank-transfer instances beyond the delegated lemma | n-f7556e211f | work/rank-audit/delegate_drafts.txt | open |
 | 10 | 3 | review | Confirm Ellison 1971 bound |2^x − 3^y| > 2^x e^(−x/10) quoted from memory | n-c732f02d23 |  | open |
 | 12 | 3 | thinking | Monks: is S ∪ {1} alone sufficient? does any density-zero backward-sufficient set exist? | n-9a4e8df138 |  | open |

@@ -531,3 +531,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-12 · Sorbet15 (exploration) · none · done ($0.40) · lit memo work/lit-price-margin/MEMO.md
 - 2026-12-12 · Sorbet16 (exploration) · none · done ($0.25) · lines recheck memo: all 7 SKIP verdicts unchanged
 - 2026-12-12 · Dingus27 (thinking) · none · done ($3.91) · blind transfer scout: charge law D(B)=sum of ±D(c_i) for class-uniform payments, two-helper zigzags pay far more than one helper (size price); memo work/transfer-scout/MEMO.md
+- 2026-12-12 · Dingus27 (thinking) · none · done ($6.37) · transfer scout round 2: charge law is n-b686dcd6b8 (rediscovered); under row-314 filter zigzag gain vanishes at bounded depth; smaller row-314 single helpers for ~15% at K=32 need exact fee check; posted nothing

@@ -67,8 +67,9 @@ siximg = [(int(i), int(a), int(s)) for i, a, s in re.findall(r'\| ray(\d+) \(t :
 assert len(siximg) == 14
 used = set(re.findall(r': Used (\w+)', read(D, 'TwoFamilyIndependentOneBooks')))
 tickets = {}
-for path in sorted(Path(D).glob('Row314IndependentOwnOneData[0-9]*.lean')):
-    for k, rhs in re.findall(r'def (\w+) : List Ticket := \[([^\n]+)', path.read_text()):
+for path in sorted(Path(D).glob('Row314IndependentOwnOneData[0-9]*.lean')) + sorted(Path(D).glob('Row314JointOwnOneData[0-9]*.lean')):
+    for k, rhs in re.findall(r'def (\w+) : List (?:Row314FootOne\.)?Ticket := \[([^\n]+)', path.read_text()):
+        assert k not in tickets
         tickets[k] = [(int(a), int(s)) for a, s, c, b in re.findall('⟨' + GATE + ',', rhs)]
 assert used <= set(tickets), sorted(used - set(tickets))[:5]
 print('    Used ticket books %d, tickets %d; SixImages rays %d' % (len(used), sum(len(tickets[k]) for k in used), len(siximg)))
@@ -95,4 +96,19 @@ for e in (0, 1, 2):
         if kind != 'edge': continue
         r = crt_sub(ca, cs, a, s)
         if r is not None and sub946(*r) is not None: found.append(('Edge target %s[%d]' % lab, (r[0] - ca) // cs, r[1] // cs))
-    print('    CheapSix witnesses for the caller (class, first n, period in n): %s' % (found if found else 'NONE: the caller is never CheapSix, so B\'(n) is never Shield'))
+    from collections import Counter
+    kinds = Counter(w[0].split()[0] for w in found)
+    print('    CheapSix witnesses for the caller: %s' % (dict(kinds) if found else 'NONE'))
+    pers = Counter(fac(w[2]) for w in found)
+    print('    periods in n:', sorted(pers.items(), key=lambda z: z[0]))
+    # exact density of the union of the witness classes: sieve n mod M, M = lcm of the periods
+    M = 1
+    for w in found: M = M * w[2] // gcd(M, w[2])
+    sieve = bytearray(M)
+    for nm, n0, per in found:
+        sieve[n0 % per::per] = b'\x01' * len(range(n0 % per, M, per))
+    cnt = sum(sieve)
+    print('    Shield classes: %d of %d residues n mod %s; density %.6f' % (cnt, M, fac(M), cnt / M))
+    by8 = [sum(sieve[r::8]) for r in range(8)] if M % 8 == 0 else None
+    print('    count by n mod 8:', by8)
+    open('shield_classes_e%d.txt' % e, 'w').write('# e=%d  witness  first_n  period\n' % e + ''.join('%s %d %d\n' % w for w in found))
