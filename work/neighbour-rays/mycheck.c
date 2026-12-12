@@ -1,7 +1,8 @@
 /* Own C version of check.py (same method, same input, same output line).  Written from scratch for this part;
    256-bit unsigned labels with overflow asserts.  cc -O2 -o mycheck mycheck.c
    Usage: ./mycheck LIMIT [CLASSES] < labels.txt   (CLASSES: lines "residue bits"; '#' comments)
-   With env LEAVES=file the certified leaves are written as "residue depth". */
+   With env LEAVES=file the certified leaves are written as "residue depth"; OPEN=file lists the open
+   classes at LIMIT; MAXNODES=n aborts after n nodes (the visit order is depth-first, bit 0 first). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,7 +16,7 @@ static u64 pw[330][4];
 static int limit, ncomp, *par, tsize, *tab, *tstamp, stamp;
 static u64 leaves, mass, openn, nodes, hist[MAXD + 1];
 static int (*trie)[2], ntrie, captrie; static char *full;
-static FILE *lf;
+static FILE *lf, *of; static u64 maxnodes;
 static void add(u64 *a, const u64 *b) { u128 c = 0; for (int i = 0; i < 4; i++) { c += (u128)a[i] + b[i]; a[i] = (u64)c; c >>= 64; } assert(c == 0); }
 static void step(u64 *a, int *k) {            /* one shortcut step */
   if (a[0] & 1) { u128 c = 1; for (int i = 0; i < 4; i++) { c += (u128)a[i] * 3; a[i] = (u64)c; c >>= 64; } assert(c == 0); (*k)++; }
@@ -27,8 +28,9 @@ static int newnode(void) { if (ntrie == captrie) { captrie = captrie ? 2 * captr
   trie[ntrie][0] = trie[ntrie][1] = -1; full[ntrie] = 0; return ntrie++; }
 static void visit(int d, u64 res, int lo, int hi, int node) {
   nodes++;
+  if (maxnodes && nodes > maxnodes) { printf("ABORT node budget: leaves %llu open-so-far %llu nodes %llu at residue %llu depth %d\n", (unsigned long long)leaves, (unsigned long long)openn, (unsigned long long)nodes, (unsigned long long)res, d); exit(2); }
   if (lo == hi) { leaves++; mass += 1ull << (limit - d); hist[d]++; if (lf) fprintf(lf, "%llu %d\n", (unsigned long long)res, d); return; }
-  if (d == limit) { openn++; return; }
+  if (d == limit) { openn++; if (of) fprintf(of, "%llu %d\n", (unsigned long long)res, d); return; }
   for (int bit = 0; bit < 2; bit++) {
     int sub = node;
     if (node >= 0 && !full[node]) { sub = trie[node][bit]; if (sub < 0) continue; }
@@ -71,6 +73,8 @@ int main(int argc, char **argv) {
     lev[0][i] = y; }
   cnt[0] = n;
   if (getenv("LEAVES")) lf = fopen(getenv("LEAVES"), "w");
+  if (getenv("OPEN")) of = fopen(getenv("OPEN"), "w");
+  if (getenv("MAXNODES")) maxnodes = strtoull(getenv("MAXNODES"), 0, 10);
   visit(0, 0, 0, 1, root);
   printf("leaves %llu mass %llu/%llu open %llu nodes %llu hist", (unsigned long long)leaves, (unsigned long long)mass, 1ull << limit, (unsigned long long)openn, (unsigned long long)nodes);
   for (int i = 0; i <= limit; i++) if (hist[i]) printf(" %d:%llu", i, (unsigned long long)hist[i]);

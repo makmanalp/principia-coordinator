@@ -25,3 +25,9 @@ Rank: old = Row314CrossedFloorBatchCriterion.weight. Buyers B'(n) = B0 + 2^30 3^
 The certificate is needed only on the Shield classes of n (0.72% of n for e = 1, 11.8% for e = 2).
 Hoped: the transported helpers certify a useful part of those classes. Not yet computed.
 Nothing here is Lean-checked.
+
+## After A (appended; work/neighbour-rays/SEALED.md did not exist, so there is no coverage diff)
+- (2) labels.py: of the 4041 transported helpers, all 1363 P pass the footmatch, 18 of the 81 F fail; 4023 fully replayed.
+- (3) Own checker (check.py reference, mycheck.c) reproduces the published depth-18 numbers exactly.
+  With the 4023 helpers the 36 Shield classes are fully certified (27629 leaves, depth <= 57, 0 open) for e = 1 and 2.
+  Shifted control classes also close with depth, so the whole tree was then run to full depth (see the note).

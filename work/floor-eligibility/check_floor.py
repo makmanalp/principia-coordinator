@@ -171,6 +171,12 @@ for page in sorted(D.glob('RayPackedPage*.lean')):
         elif kind == 'F': w = (companion[rest[0].lstrip('.')], int(rest[1])); exp = tuple(args)
         else: w = (paired_ctor[rest[0].lstrip('.')], int(rest[2]), companion[rest[1].lstrip('.')], int(rest[3])); exp = tuple(args)
         if kind != tag or w != exp: mism.append((page.name, line.strip(), tag, args))
+for page in sorted(D.glob('RayPackedPage*.lean')):          # Direct (R) entries are written inline via admitFloor
+    for A_, S_, g in re.findall(r'show (\d+)\+(\d+)\*z=\d+\+\d+\*\(\d+\+\d+\*z\) by ring\)\.symm ▸ Row314DirectSupport\.Donors\.gate(\d+)', page.read_text()):
+        landed['R'] += 1
+        hit = poolmap.get((int(A_), int(S_)))
+        if hit != ('R', (int(g),)): mism.append((page.name, 'R', A_, S_, g, hit))
+landed_set = set()
 print('landed RayPacked entries by kind', dict(landed), 'total', sum(landed.values()), ' not matching pool:', len(mism))
 for x in mism[:5]: print('  MISMATCH', x)
 

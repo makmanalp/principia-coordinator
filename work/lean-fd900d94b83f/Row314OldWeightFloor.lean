@@ -21,6 +21,11 @@ namespace CollatzConjecture.Row314OldWeightFloor
 open private off_price from Collatz.Community.Ledger.ThreeHeightSixFullRank
 open private old_floor from Collatz.Community.Ledger.ThreeLowPairRank
 open private positive from Collatz.Community.Ledger.Row314TwoFamilyIndependentPointed
+set_option exponentiation.threshold 10000
+set_option maxRecDepth 60000
+
+private theorem scale_pos : 0 < ThreeRow224Closed.scale := by decide +kernel
+private theorem ceiling_pos : 0 < Row314TariffBottom.ceiling Row314FootRank.high := by decide +kernel
 
 theorem le_rank (b : ℕ) : b ≤ TriplingNineStackedThree.rank b := by
   unfold TriplingNineStackedThree.rank
@@ -79,11 +84,11 @@ theorem le_subsetWeight {cheap : ℕ → Prop} {inst : DecidablePred cheap} {L C
 
 /-- Every extra-discount cost is at least the number itself (Mark or retained alike). -/
 theorem le_cost (extra : ℕ → Prop) (b : ℕ) : b ≤ RayFortyClass1841.cost extra b :=
-  le_subsetWeight (by decide +kernel) (by decide +kernel) (Nat.succ_pos _) positive b
+  le_subsetWeight scale_pos ceiling_pos (Nat.succ_pos _) positive b
 
 /-- The retained stock is at least the number itself. -/
 theorem le_stock (b : ℕ) : b ≤ Row314TwoFamilyIndependentFootprints.weight ThreeRow224Closed.scale b :=
-  le_price314 (by decide +kernel) (by decide +kernel) positive b
+  le_price314 scale_pos ceiling_pos positive b
 
 /-- The part's statement: no sub-physical helper at the original rank. -/
 theorem old_ge (c : ℕ) (_ : 0 < c) (_ : c % 9 = 1) :

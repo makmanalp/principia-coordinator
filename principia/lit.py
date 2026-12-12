@@ -90,7 +90,7 @@ from principia import paths
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "ccchallenge": 1.0, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -1329,6 +1329,127 @@ def src_pa(q, n, o):
     return out
 
 
+# ---------------------------------------------------------------- ccc (Collatz Conjecture Challenge: formalisation status per paper)
+
+CCC = "https://ccchallenge.org"
+CCC_LABEL = ("ccchallenge.org (status as listed there; 'audited' = status Formalised, i.e. human-audited by the "
+             "challenge; other statuses are not)")
+CCC_STATUS = {"formalised": "formalised", "ready to be audited": "audit", "being formalised": "in-progress"}
+CCC_STATUS_TEXT = {"formalised": "formalised (audited)", "audit": "ready to be audited",
+                   "in-progress": "being formalised", "none": "no formalisation listed", "unknown": "status unrecognised"}
+CCC_STATUS_ARGS = ("formalised", "in-progress", "audit", "none")
+CCC_CARD = re.compile(r'<div id="([^"]+)"\s+class="bg-white rounded-lg shadow-lg')
+CCC_REPO_HOSTS = ("github.com", "gitlab.com", "codeberg.org", "bitbucket.org", "zenodo.org", "gitee.com")
+
+
+def _ccc_index_path():
+    return CACHE / "_ccc_index.json"
+
+
+def ccc_parse(page):
+    """Parse the ccchallenge.org index page (data only, never executed) -> rows. The /api and /htmx endpoints
+    (formalisation records, proof assistant) are disallowed by robots.txt, so only what the page itself shows
+    is indexed: key, title, authors, year, status, DOI/arXiv/URL, repo-like links, formalisation count."""
+    page = page.decode("utf-8", "replace") if isinstance(page, bytes) else page
+    marks = list(CCC_CARD.finditer(page))
+    rows = []
+    for i, m in enumerate(marks):
+        card = page[m.end():marks[i + 1].start() if i + 1 < len(marks) else len(page)]
+        t = re.search(r"<h3[^>]*>(.*?)</h3>", card, re.S)
+        if not t:
+            continue
+        txt = lambda s: _clean(html.unescape(re.sub(r"<[^>]+>", " ", s)), 400)  # noqa: E731
+        b = re.search(r"Formalisation Status Badge -->(.*?)</div>", card, re.S)
+        badge = txt(b.group(1)).lower() if b else ""
+        status = "none" if not badge else CCC_STATUS.get(badge, "unknown")
+        au = re.search(r"Authors:</span>(.*?)</p>", card, re.S)
+        authors = [a.strip() for a in re.split(r",\s*|\s+and\s+", txt(au.group(1))) if a.strip()] if au else []
+        y = re.search(r'text-sm font-semibold text-gray-900">\s*(\d{4})\s*<', card)
+        doi = arx = None
+        urls, repos = [], []
+        for u in re.findall(r'<a href="(https?://[^"]+)"', card):
+            u = html.unescape(u)
+            if re.match(r"https?://(dx\.)?doi\.org/", u):
+                doi = doi or u
+            elif "arxiv.org/abs/" in u:
+                arx = arx or u
+            elif urllib.parse.urlsplit(u).netloc.lower().removeprefix("www.") in CCC_REPO_HOSTS:
+                repos.append(u)
+            else:
+                urls.append(u)
+        fc = re.search(r"See formalisations(?:\s*\((\d+)\))?", card)
+        rows.append({"key": m.group(1), "title": txt(t.group(1)), "authors": authors, "year": y.group(1) if y else None,
+                     "status": status, "doi": doi, "arxiv": arx, "url": urls[0] if urls else None,
+                     "repos": repos, "formalisations": int(fc.group(1) or 0) if fc else 0})
+    if not rows:
+        raise Unavailable("ccc: no paper cards found on the index page (site changed?); browse https://ccchallenge.org/",
+                          "site-changed")
+    return rows
+
+
+def ccc_sync():
+    """Fetch the one index page (robots.txt allows it) and cache the parsed rows 7 days."""
+    rows = ccc_parse(fetch(CCC + "/", headers={"Accept": "text/html"}, pace="ccchallenge", timeout=60))
+    CACHE.mkdir(parents=True, exist_ok=True)
+    tmp = str(_ccc_index_path()) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump({"t": time.time(), "rows": rows}, f)
+    os.replace(tmp, _ccc_index_path())
+    return rows
+
+
+def ccc_index(load=True):
+    """Rows (7-day cache, re-synced when older). load=False: only a fresh cached copy, no network."""
+    try:
+        d = json.loads(_ccc_index_path().read_text())
+        if time.time() - d["t"] < TTL:
+            return d["rows"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return ccc_sync() if load else None
+
+
+def src_ccc(q, n, o):
+    st = o.get("status")
+    if st and st not in CCC_STATUS_ARGS:
+        raise Unavailable(f"ccc: --status must be one of {', '.join(CCC_STATUS_ARGS)}", "other")
+    terms = terms_of(q) if q.strip() else []
+    need = _need(terms) if terms else 0
+    scored = []
+    for r in ccc_index():
+        if st and r["status"] != st:
+            continue
+        ttl = r["title"].lower()
+        meta = " ".join(r["authors"] + [r["key"], str(r["year"] or "")]).lower()
+        found = {t for t in terms if t in ttl or t in meta}
+        if len(found) < need:
+            continue
+        sc = sum((2 if t in ttl else 0) + (1 if t in meta else 0) for t in found)
+        scored.append((-len(found), -sc, r["year"] or "9999", r["key"], r))
+    scored.sort(key=lambda x: x[:4])
+    out = []
+    for *_, r in scored[:n]:
+        h = hit("ccc", r["title"], year=r["year"], authors=r["authors"], id=f"ccc:{r['key']}",
+                url=r["repos"][0] if r["repos"] else f"{CCC}/#{r['key']}", doi=r["doi"], arxiv=r["arxiv"])
+        h.update(label=CCC_LABEL, status=r["status"], audited=r["status"] == "formalised", key=r["key"],
+                 repos=r["repos"], formalisations=r["formalisations"], site=f"{CCC}/#{r['key']}")
+        out.append(h)
+    return out
+
+
+def _ccc_tail(h):
+    st = CCC_STATUS_TEXT.get(h.get("status"), h.get("status") or "?")
+    n = h.get("formalisations") or 0
+    extra = f" [{n} formalisation record{'s' if n != 1 else ''} on site]" if n and not h.get("repos") else ""
+    link = (h.get("repos") or [h.get("site") or h.get("url") or ""])[0].removeprefix("https://")
+    return f"{st}{extra} {link}"
+
+
+def ccc_fmt(h, width=100):
+    return (f"[ccc] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} \u2014 "
+            + _ccc_tail(h))
+
+
 S2_FIELDS = "title,year,authors,externalIds,url,tldr,abstract"
 
 
@@ -1572,8 +1693,8 @@ def gh_fallback(source, q, n):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
-OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext")
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
+OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
@@ -1585,7 +1706,7 @@ def search(source, q, n=8, opts=None, refresh=False):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "pa", "ccc"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -1622,6 +1743,9 @@ class _Merger:
         if prev is not None:
             if h["source"] not in prev["source"].split("+"):
                 prev["source"] += "+" + h["source"]
+            for f in ("status", "repos", "site", "audited", "formalisations", "key"):
+                if h["source"] == "ccc" and f in h:  # keep the ccchallenge status on a merged row
+                    prev[f] = h[f]
             for f in ("doi", "arxiv", "year", "url"):
                 if not prev.get(f) and h.get(f):
                     prev[f] = h[f]
@@ -1921,6 +2045,11 @@ def fmt(h, width=100, snip=110):
         s = (h.get("snippet") or "")[:snip]
         return (f"[rst] {h.get('year') or '----'} {h.get('kind') or ''}: {h['title'][:width]}"
                 + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}")
+    if h["source"] == "ccc":
+        return ccc_fmt(h, width)
+    if h.get("status") and "ccc" in h["source"].split("+"):
+        return (f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | "
+                f"{ident} | ccc: {_ccc_tail(h)}")
     if h["source"] == "pa":
         s = (h.get("snippet") or "")[:snip + 40]
         return f"[pa] {h['title'][:width]}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
@@ -1945,6 +2074,8 @@ def ready(source):
         return "keyless, index " + ("cached" if reservoir_index(load=False) else "not cached (first use downloads ~50 MB)")
     if source == "pa":
         return PA_LABEL + ": keyless, index " + ("cached" if pa_index(load=False) else "not cached (lit pa --sync)")
+    if source == "ccc":
+        return CCC_LABEL + ": keyless, index " + ("cached" if ccc_index(load=False) else "not cached (lit ccc --sync)")
     return "keyless"
 
 
@@ -1964,6 +2095,8 @@ def not_ready(source):
         return "not-cached", "index not cached: run lit reservoir once"
     if source == "pa" and not pa_index(load=False):
         return "not-cached", "index not cached: run lit pa --sync"
+    if source == "ccc" and not ccc_index(load=False):
+        return "not-cached", "index not cached: run lit ccc --sync"
     return None
 
 
@@ -2169,6 +2302,7 @@ def main(argv=None):
     ap.add_argument("--repo")
     ap.add_argument("--owner")
     ap.add_argument("--ext")
+    ap.add_argument("--status", choices=CCC_STATUS_ARGS)
     ap.add_argument("--agent")
     ap.add_argument("--brief")
     ap.add_argument("--slow", action="store_true")
@@ -2210,8 +2344,19 @@ def main(argv=None):
                 return 1
             print(f"pa: indexed {len(rows)} pages from {PA}/sitemap.xml")
             return 0
+        if a.source == "ccc":
+            try:
+                rows = ccc_sync()
+            except Unavailable as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"ccc: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print(f"ccc: indexed {len(rows)} papers from {CCC}/")
+            return 0
         if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam and pa sources only", file=sys.stderr)
+            print("lit: --sync applies to the fc, oam, pa and ccc sources only", file=sys.stderr)
             return 2
         msg = fc_sync() if a.source == "fc" else oam_sync()
         print(msg)
@@ -2219,7 +2364,7 @@ def main(argv=None):
     if a.source == "audit":
         return audit_main(a.agent, a.brief)
     q = " ".join(a.query).strip()
-    if not q:
+    if not q and not (a.source == "ccc" and a.status):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
@@ -2242,12 +2387,14 @@ def main(argv=None):
         srcs = a.sources.split(",") if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
             + ["fc", "oam", "hex", "rst", "tc"]  # fc/oam: local clone if present, else one gh call each
-            + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else []))
+            + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
+            + (["ccc"] if ccc_index(load=False) else []))
         if not a.sources:
             skipped += [{"source": s, "code": "no-key", "text": REASONS["no-key"]} for s in ALL_KEYED if not key_for(s)]
             skipped += [{"source": s, "code": "not-cached", "text": f"index not cached: run lit {s} "
                          + ("once" if s == "reservoir" else "--sync")}
-                        for s, ok in (("reservoir", reservoir_index(load=False)), ("pa", pa_index(load=False)))
+                        for s, ok in (("reservoir", reservoir_index(load=False)), ("pa", pa_index(load=False)),
+                                      ("ccc", ccc_index(load=False)))
                         if not ok]
         bad = [s for s in srcs if s not in SOURCES]
         if bad:
