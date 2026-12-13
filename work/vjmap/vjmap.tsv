@@ -1,0 +1,1100 @@
+row	B_residue	B_modulus	status	strength	evidence
+(2,16)	34893586	37748736	paid	Lean	WalletBottomFork.high via cell16
+(2,17)	16019218	75497472	paid	Lean	WalletBottomFork.high via cell17a, cell17b
+(2,18)	129265426	150994944	paid	Lean	WalletBottomFork.high via cell18 (fork)
+(2,19)	53767954	301989888	paid	Lean	WalletBottomFork.high via cell19
+(2,20)	204762898	603979776	paid	Lean	WalletBottomFork.high via cell20
+(2,21)	1110732562	1207959552	paid	Lean	WalletBottomFork.high via cell21
+(2,22)	506752786	2415919104	paid	Lean	WalletBottomFork.high via cell22
+(2,23)	1714712338	4831838208	paid	Lean	WalletBottomFork.high via cell22
+(2,24)	8962469650	9663676416	paid	Lean	WalletBottomFork.high via cell22
+(3,1,1)	13794307858	28991029248	paid	Lean	WalletBottomFork.high via cell22
+(3,1,2)	23457984274	28991029248	paid	Lean	WalletBottomFork.high via cell22
+(3,2,1)	4130631442	86973087744	paid	Lean	WalletBottomFork.high via cell22
+(3,2,2)	33121660690	86973087744	paid	Lean	WalletBottomFork.high via cell22
+(3,3,1)	236058865426	260919263232	paid	Lean	WalletBottomFork.high via cell22
+(3,3,2)	62112689938	260919263232	paid	Lean	WalletBottomFork.high via cell22
+(3,4,1)	670924304146	782757789696	paid	Lean	WalletBottomFork.high via cell22
+(3,4,2)	149085777682	782757789696	paid	Lean	WalletBottomFork.high via cell22
+(3,5,1)	1975520620306	2348273369088	paid	Lean	WalletBottomFork.high via cell22
+(3,5,2)	410005040914	2348273369088	paid	Lean	WalletBottomFork.high via cell22
+(3,6,1)	1192762830610	7044820107264	paid	Lean	WalletBottomFork.high via cell22
+(3,6,2)	3541036199698	7044820107264	paid	Lean	WalletBottomFork.high via cell22
+(3,7,1)	12934129676050	21134460321792	paid	Lean	WalletBottomFork.high via cell22
+(3,7,2)	19978949783314	21134460321792	paid	Lean	WalletBottomFork.high via cell22
+point	5889309568786	0	paid	Lean	WalletBottomFork.high via cell22
+ray40	27023769890578	21134460321792	paid	Lean	WalletBottomFork.high via cell22 (B >= 27023769890578)
+(2,2)/ray29 class	671122	1179648	paid	Lean	WalletBottomFork.ray29: helpers 83890+147456z (backwards), 251668+442368z
+F91 (row 303)	59563	331776	paid	Computed by erichou's Sol worker (msg afb4cb04), not replayed here	fork at V J with both calls below B: C = 1396+7776t, D = 52948+294912t; a row-303 class, closes no row-314 class
+(2,1)	139474	589824	paid	Computed (replay.py)	path: 66196+279936z>
+(2,1)	286930	1179648	paid	Computed (replay.py)	path: 136180+559872z>
+(2,1)	292690	1179648	paid	Computed (replay.py)	path: 78139+314928z>
+(2,1)	1050706	1179648	paid	Computed (replay.py)	path: 187003+209952z>
+(2,1)	1140562	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	1150930	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	71506	2359296	paid	Computed (replay.py)	path: 19090+629856z>
+(2,1)	722386	2359296	paid	Computed (replay.py)	path: 257140+839808z< 457138+1492992z> 96427+314928z>
+(2,1)	845650	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	1054162	2359296	paid	Computed (replay.py)	path: 750475+1679616z>
+(2,1)	1892818	2359296	paid	Computed (replay.py)	path: 224587+279936z>
+(2,1)	2017234	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	2035666	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	2351314	2359296	paid	Computed (replay.py)	path: 1115956+1119744z>
+(2,1)	349138	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	706258	4718592	paid	Computed (replay.py)	fork w=79545+531441z side=0 | to3w-1:  | w-1: 502795+3359232z< | 9w-1: 502795+3359232z< 446923+2985984z> 99316+663552z< 132427+884736z> 148978+995328z>
+(2,1)	1029970	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	1275346	4718592	paid	Computed (replay.py)	fork w=143640+531441z side=0 | to3w-1:  | w-1:  | 9w-1: 807058+2985984z<
+(2,1)	1435474	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	1643986	4718592	paid	Computed (replay.py)	path: 1170379+3359232z>
+(2,1)	1673938	4718592	paid	Computed (replay.py)	path: 223444+629856z>
+(2,1)	1830610	4718592	paid	Computed (replay.py)	path: 977428+2519424z>
+(2,1)	1967698	4718592	cut	Paper (Hart n-6342f50c37), in progress m-b3dffa6ded2c	contains B* = -14/81 (u* = -104/729): upper arm on the cycle of -1; engine: open-exhausted labels 1/1 at depth 12
+(2,1)	2124370	4718592	paid	Computed (replay.py)	path: 1512370+3359232z>
+(2,1)	2219986	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	2233810	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	2317906	4718592	paid	Computed (replay.py)	path: 1100107+2239488z> 244468+497664z< 27163+55296z> 91675+186624z> 309403+629856z>
+(2,1)	2482642	4718592	paid	Computed (replay.py)	path: 294571+559872z>
+(2,1)	2607058	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	2625490	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	2941138	4718592	paid	Computed (replay.py)	path: 1395892+2239488z>
+(2,1)	3028690	4718592	paid	Computed (replay.py)	path: 567883+884736z< 79858+124416z>
+(2,1)	3382354	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	3431890	4718592	paid	Computed (replay.py)	path: 229051+314928z>
+(2,1)	3618514	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,1)	3782098	4718592	paid	Computed (replay.py)	path: 1514548+1889568z>
+(2,1)	4208338	4718592	paid	Computed (replay.py)	fork w=157992+177147z side=0 | to3w-1:  | w-1:  | 9w-1: 110962+124416z< 789067+884736z>
+(2,1)	-	-	unknown	Computed	4030 open classes (4030 searched to exhaustion at depth 12, 0 cut off by the time cap); list in open.tsv.gz
+(2,2)	46738	73728	paid	Computed (replay.py)	path: 26290+41472z>
+(2,2)	65170	147456	paid	Computed (replay.py)	path: 36658+82944z>
+(2,2)	175762	294912	paid	Computed (replay.py)	path: 98866+165888z>
+(2,2)	221842	294912	paid	Computed (replay.py)	path: 124786+165888z>
+(2,2)	233362	294912	paid	Computed (replay.py)	path: 55378+69984z>
+(2,2)	7570	589824	paid	Computed (replay.py)	path: 946+73728z< 2836+221184z>
+(2,2)	51346	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	90514	589824	paid	Computed (replay.py)	fork w=9062+59049z side=1 | to3w-1:  | w-1: 33940+221184z> | 9w-1: 11314+73728z>
+(2,2)	148114	589824	paid	Computed (replay.py)	path: 83314+331776z>
+(2,2)	484498	589824	paid	Computed (replay.py)	path: 272530+331776z>
+(2,2)	544402	589824	paid	Computed (replay.py)	path: 306226+331776z>
+(2,2)	118162	1179648	paid	Computed (replay.py)	path: 14770+147456z< 44308+442368z> 37387+373248z>
+(2,2)	198802	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	337042	1179648	paid	Computed (replay.py)	path: 189586+663552z>
+(2,2)	523666	1179648	paid	Computed (replay.py)	fork w=8738+19683z side=1 | to3w-1:  | w-1: 16363+36864z> | 9w-1: 
+(2,2)	553618	1179648	paid	Computed (replay.py)	path: 311410+663552z>
+(2,2)	668818	1179648	paid	Computed (replay.py)	fork w=33479+59049z side=0 | to3w-1: 376210+663552z> | w-1: 83602+147456z< 141076+248832z> | 9w-1: 
+(2,2)	671122	1179648	paid	Computed (replay.py)	path: 83890+147456z< 251668+442368z>
+(2,2)	876178	1179648	paid	Computed (replay.py)	path: 623764+839808z>
+(2,2)	885394	1179648	paid	Computed (replay.py)	path: 498034+663552z>
+(2,2)	986770	1179648	paid	Computed (replay.py)	path: 555058+663552z>
+(2,2)	1030546	1179648	paid	Computed (replay.py)	path: 61138+69984z> 386452+442368z< 128818+147456z>
+(2,2)	1037458	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	102034	2359296	paid	Computed (replay.py)	path: 57394+1327104z>
+(2,2)	152722	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	376210	2359296	paid	Computed (replay.py)	path: 47026+294912z< 141076+884736z>
+(2,2)	378514	2359296	paid	Computed (replay.py)	fork w=28421+177147z side=1 | to3w-1:  | w-1: 212914+1327104z> 53227+331776z> | 9w-1: 212914+1327104z>
+(2,2)	429202	2359296	paid	Computed (replay.py)	path: 241426+1327104z>
+(2,2)	595090	2359296	paid	Computed (replay.py)	path: 334738+1327104z> 79435+314928z<
+(2,2)	615826	2359296	paid	Computed (replay.py)	path: 54802+209952z>
+(2,2)	631954	2359296	paid	Computed (replay.py)	path: 355474+1327104z>
+(2,2)	903826	2359296	paid	Computed (replay.py)	path: 508402+1327104z>
+(2,2)	1083538	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	1145746	2359296	paid	Computed (replay.py)	path: 35803+73728z>
+(2,2)	1171090	2359296	paid	Computed (replay.py)	path: 833716+1679616z>
+(2,2)	1217170	2359296	paid	Computed (replay.py)	path: 684658+1327104z> 974836+1889568z<
+(2,2)	1258642	2359296	paid	Computed (replay.py)	path: 88498+165888z< 157330+294912z>
+(2,2)	1452178	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	1562770	2359296	paid	Computed (replay.py)	path: 988948+1492992z< 195346+294912z>
+(2,2)	1684882	2359296	paid	Computed (replay.py)	fork w=42170+59049z side=1 | to3w-1:  | w-1: 52651+73728z> | 9w-1: 16660+23328z< 210610+294912z>
+(2,2)	1770130	2359296	paid	Computed (replay.py)	path: 995698+1327104z>
+(2,2)	1783954	2359296	paid	Computed (replay.py)	path: 1003474+1327104z> 1128907+1492992z<
+(2,2)	1795474	2359296	paid	Computed (replay.py)	fork w=134813+177147z side=1 | to3w-1:  | w-1: 224434+294912z< 35506+46656z> | 9w-1: 284050+373248z>
+(2,2)	1899154	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	1924498	2359296	paid	Computed (replay.py)	path: 1082539+1327104z< 240562+294912z< 721684+884736z>
+(2,2)	1995922	2359296	paid	Computed (replay.py)	path: 249490+294912z>
+(2,2)	2028178	2359296	paid	Computed (replay.py)	path: 1140850+1327104z>
+(2,2)	2035090	2359296	paid	Computed (replay.py)	fork w=33957+39366z side=1 | to3w-1: 643915+746496z< | w-1: 53659+62208z> 763147+884736z> | 9w-1: 
+(2,2)	2152594	2359296	paid	Computed (replay.py)	fork w=161628+177147z side=0 | to3w-1:  | w-1:  | 9w-1: 269074+294912z< 1362196+1492992z>
+(2,2)	2173330	2359296	paid	Computed (replay.py)	path: 343828+373248z> 1740628+1889568z>
+(2,2)	2290834	2359296	paid	Computed (replay.py)	path: 203860+209952z>
+(2,2)	2327698	2359296	paid	Computed (replay.py)	path: 1309330+1327104z>
+(2,2)	2330002	2359296	paid	Computed (replay.py)	path: 291250+294912z< 873748+884736z> 737227+746496z< 622036+629856z>
+(2,2)	2346130	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	39826	4718592	paid	Computed (replay.py)	path: 37810+4478976z> 9451+1119744z>
+(2,2)	42130	4718592	paid	Computed (replay.py)	path: 23698+2654208z>
+(2,2)	74386	4718592	paid	Computed (replay.py)	fork w=2793+177147z side=1 | to3w-1:  | w-1: 11764+746496z> 27883+1769472z> | 9w-1: 41842+2654208z>
+(2,2)	300178	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	385426	4718592	paid	Computed (replay.py)	fork w=43410+531441z side=1 | to3w-1:  | w-1: 144532+1769472z> | 9w-1: 48178+589824z>
+(2,2)	542098	4718592	paid	Computed (replay.py)	path: 7147+62208z< 203284+1769472z>
+(2,2)	558226	4718592	paid	Computed (replay.py)	path: 314002+2654208z>
+(2,2)	560530	4718592	paid	Computed (replay.py)	path: 70066+589824z< 210196+1769472z> 177355+1492992z>
+(2,2)	578962	4718592	paid	Computed (replay.py)	path: 8587+69984z> 72370+589824z< 217108+1769472z>
+(2,2)	581266	4718592	paid	Computed (replay.py)	path: 413812+3359232z>
+(2,2)	963730	4718592	paid	Computed (replay.py)	path: 7147+34992z< 67762+331776z>
+(2,2)	1309330	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	1332370	4718592	paid	Computed (replay.py)	path: 59284+209952z< 166546+589824z>
+(2,2)	1406098	4718592	paid	Computed (replay.py)	path: 98866+331776z>
+(2,2)	1445266	4718592	paid	Computed (replay.py)	path: 457291+1492992z>
+(2,2)	1493650	4718592	paid	Computed (replay.py)	path: 840178+2654208z>
+(2,2)	1546642	4718592	paid	Computed (replay.py)	fork w=19356+59049z side=0 | to3w-1:  | w-1: 206452+629856z< | 9w-1: 206452+629856z< 193330+589824z< 48331+147456z> 1468180+4478976z>
+(2,2)	1673362	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	1871506	4718592	paid	Computed (replay.py)	path: 1052722+2654208z>
+(2,2)	1887634	4718592	paid	Computed (replay.py)	path: 41995+104976z> 597259+1492992z>
+(2,2)	1931410	4718592	paid	Computed (replay.py)	fork w=217530+531441z side=1 | to3w-1:  | w-1: 1086418+2654208z> | 9w-1: 
+(2,2)	1938322	4718592	paid	Computed (replay.py)	path: 344980+839808z>
+(2,2)	2071954	4718592	paid	Computed (replay.py)	path: 64747+147456z> 655579+1492992z<
+(2,2)	2078866	4718592	paid	Computed (replay.py)	path: 1169362+2654208z>
+(2,2)	2212498	4718592	paid	Computed (replay.py)	path: 1181332+2519424z>
+(2,2)	2293138	4718592	paid	Computed (replay.py)	fork w=28697+59049z side=1 | to3w-1:  | w-1: 71659+147456z> 181387+373248z> | 9w-1: 
+(2,2)	2359954	4718592	paid	Computed (replay.py)	path: 1327474+2654208z>
+(2,2)	2373778	4718592	paid	Computed (replay.py)	path: 1335250+2654208z> 1502155+2985984z<
+(2,2)	2459026	4718592	paid	Computed (replay.py)	path: 76843+147456z< 307378+589824z> 218827+419904z>
+(2,2)	2578834	4718592	paid	Computed (replay.py)	fork w=96816+177147z side=1 | to3w-1:  | w-1: 1934155+3538944z< 1289458+2359296z> 2447956+4478976z< 80587+147456z> | 9w-1: 1934155+3538944z< 1289458+2359296z> 2447956+4478976z< 322354+589824z>
+(2,2)	2744722	4718592	paid	Computed (replay.py)	fork w=206087+354294z side=1 | to3w-1:  | w-1: 1029259+1769472z< | 9w-1: 343090+589824z>
+(2,2)	2915218	4718592	paid	Computed (replay.py)	fork w=218889+354294z side=1 | to3w-1:  | w-1: 91099+147456z> | 9w-1: 364402+589824z>
+(2,2)	2986642	4718592	paid	Computed (replay.py)	path: 265780+419904z< 1119988+1769472z> 419995+663552z<
+(2,2)	3048850	4718592	paid	Computed (replay.py)	fork w=38154+59049z side=1 | to3w-1:  | w-1: 571636+884736z> 2572363+3981312z< | 9w-1: 95275+147456z< 381106+589824z>
+(2,2)	3064978	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	3074194	4718592	paid	Computed (replay.py)	path: 410356+629856z>
+(2,2)	3111058	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	3221650	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	3230866	4718592	paid	Computed (replay.py)	path: 63892+93312z< 403858+589824z>
+(2,2)	3325330	4718592	paid	Computed (replay.py)	path: 415666+589824z< 1246996+1769472z>
+(2,2)	3327634	4718592	paid	Computed (replay.py)	path: 1052884+1492992z>
+(2,2)	3332242	4718592	paid	Computed (replay.py)	path: 2108692+2985984z< 416530+589824z>
+(2,2)	3341458	4718592	paid	Computed (replay.py)	path: 1879570+2654208z>
+(2,2)	3355282	4718592	paid	Computed (replay.py)	path: 1887346+2654208z>
+(2,2)	3378322	4718592	paid	Computed (replay.py)	path: 1900306+2654208z>
+(2,2)	3654802	4718592	paid	Computed (replay.py)	path: 2055826+2654208z> 1463572+1889568z<
+(2,2)	3797650	4718592	paid	Computed (replay.py)	path: 2136178+2654208z>
+(2,2)	3949714	4718592	paid	Computed (replay.py)	path: 1249714+1492992z>
+(2,2)	3991186	4718592	paid	Computed (replay.py)	path: 2245042+2654208z>
+(2,2)	4000402	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	4094866	4718592	paid	Computed (replay.py)	path: 127963+147456z>
+(2,2)	4115602	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	4281490	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	4299922	4718592	paid	Computed (replay.py)	path: 191323+209952z> 1612468+1769472z< 537490+589824z>
+(2,2)	4410514	4718592	paid	Computed (replay.py)	path: 2480914+2654208z> 883099+944784z<
+(2,2)	4548754	4718592	paid	Computed (replay.py)	path: 2558674+2654208z> 2878507+2985984z<
+(2,2)	78994	9437184	paid	Computed (replay.py)	fork w=4449+531441z side=0 | to3w-1: 44434+5308416z> | w-1: 9874+1179648z< 16660+1990656z> | 9w-1: 
+(2,2)	258706	9437184	paid	Computed (replay.py)	path: 145522+5308416z>
+(2,2)	302482	9437184	paid	Computed (replay.py)	path: 9451+294912z>
+(2,2)	304786	9437184	paid	Computed (replay.py)	path: 171442+5308416z> 10171+314928z>
+(2,2)	334738	9437184	paid	Computed (replay.py)	path: 79435+2239488z>
+(2,2)	452242	9437184	paid	Computed (replay.py)	path: 254386+5308416z>
+(2,2)	456850	9437184	paid	Computed (replay.py)	path: 256978+5308416z> 274420+5668704z<
+(2,2)	493714	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	744850	9437184	paid	Computed (replay.py)	fork w=4661+59049z side=0 | to3w-1:  | w-1: 279316+3538944z< 744724+9437184z> 209458+2654208z< | 9w-1: 279316+3538944z< 93106+1179648z>
+(2,2)	756370	9437184	paid	Computed (replay.py)	path: 283636+3538944z> 151444+1889568z<
+(2,2)	843922	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	862354	9437184	paid	Computed (replay.py)	path: 57556+629856z< 102322+1119744z>
+(2,2)	873874	9437184	paid	Computed (replay.py)	path: 27307+294912z>
+(2,2)	919954	9437184	paid	Computed (replay.py)	path: 114994+1179648z< 344980+3538944z>
+(2,2)	972946	9437184	paid	Computed (replay.py)	path: 547291+5308416z< 43291+419904z>
+(2,2)	1009810	9437184	paid	Computed (replay.py)	path: 126226+1179648z>
+(2,2)	1113490	9437184	paid	Computed (replay.py)	path: 139186+1179648z< 78292+663552z>
+(2,2)	1180306	9437184	paid	Computed (replay.py)	path: 663922+5308416z>
+(2,2)	1221778	9437184	paid	Computed (replay.py)	path: 687250+5308416z>
+(2,2)	1313938	9437184	paid	Computed (replay.py)	path: 739090+5308416z>
+(2,2)	1514386	9437184	paid	Computed (replay.py)	fork w=9476+59049z side=1 | to3w-1: 359371+2239488z< | w-1: 189298+1179648z< 53236+331776z> 239563+1492992z< | 9w-1: 
+(2,2)	1558162	9437184	paid	Computed (replay.py)	fork w=87746+531441z side=1 | to3w-1:  | w-1: 876466+5308416z> 219115+1327104z> 554635+3359232z> | 9w-1: 876466+5308416z>
+(2,2)	1721746	9437184	paid	Computed (replay.py)	path: 22699+124416z< 645652+3538944z>
+(2,2)	1804690	9437184	paid	Computed (replay.py)	path: 225586+1179648z> 80299+419904z>
+(2,2)	2007442	9437184	paid	Computed (replay.py)	path: 250930+1179648z> 200971+944784z>
+(2,2)	2161810	9437184	paid	Computed (replay.py)	path: 1216018+5308416z>
+(2,2)	2198674	9437184	paid	Computed (replay.py)	path: 1236754+5308416z>
+(2,2)	2221714	9437184	paid	Computed (replay.py)	path: 702964+2985984z>
+(2,2)	2249362	9437184	paid	Computed (replay.py)	path: 1265266+5308416z>
+(2,2)	2325394	9437184	paid	Computed (replay.py)	path: 25867+104976z>
+(2,2)	2475154	9437184	paid	Computed (replay.py)	path: 309394+1179648z< 174034+663552z>
+(2,2)	2488978	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	2516626	9437184	paid	Computed (replay.py)	path: 1415602+5308416z> 251947+944784z>
+(2,2)	2585746	9437184	paid	Computed (replay.py)	path: 323218+1179648z>
+(2,2)	2641042	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	2733202	9437184	paid	Computed (replay.py)	fork w=307827+1062882z side=1 | to3w-1: 42706+147456z< 128116+442368z> | w-1: 48043+165888z> | 9w-1: 576523+1990656z>
+(2,2)	2772370	9437184	paid	Computed (replay.py)	fork w=52041+177147z side=1 | to3w-1:  | w-1: 73099+248832z> 779698+2654208z> 2772244+9437184z< | 9w-1: 346546+1179648z< 1039636+3538944z>
+(2,2)	2809234	9437184	paid	Computed (replay.py)	path: 87787+294912z< 351154+1179648z< 1053460+3538944z>
+(2,2)	2846098	9437184	paid	Computed (replay.py)	path: 37522+124416z< 21106+69984z>
+(2,2)	3159442	9437184	paid	Computed (replay.py)	fork w=59307+177147z side=1 | to3w-1:  | w-1: 98731+294912z> | 9w-1: 1777195+5308416z>
+(2,2)	3184786	9437184	paid	Computed (replay.py)	path: 1791442+5308416z>
+(2,2)	3212434	9437184	paid	Computed (replay.py)	path: 1806994+5308416z>
+(2,2)	3258514	9437184	paid	Computed (replay.py)	path: 1832914+5308416z>
+(2,2)	3359890	9437184	paid	Computed (replay.py)	path: 112123+314928z>
+(2,2)	3369106	9437184	paid	Computed (replay.py)	path: 1895122+5308416z> 2132011+5971968z<
+(2,2)	3528082	9437184	paid	Computed (replay.py)	path: 26164+69984z< 1323028+3538944z>
+(2,2)	3583378	9437184	paid	Computed (replay.py)	path: 478324+1259712z> 1133803+2985984z> 251956+663552z< 1343764+3538944z>
+(2,2)	3638674	9437184	paid	Computed (replay.py)	path: 113707+294912z< 454834+1179648z> 323803+839808z>
+(2,2)	3947410	9437184	paid	Computed (replay.py)	fork w=222293+531441z side=1 | to3w-1:  | w-1: 493426+1179648z< 58546+139968z> | 9w-1: 468370+1119744z>
+(2,2)	4097170	9437184	paid	Computed (replay.py)	path: 2304658+5308416z>
+(2,2)	4147858	9437184	paid	Computed (replay.py)	path: 2333170+5308416z>
+(2,2)	4502674	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	4539538	9437184	paid	Computed (replay.py)	path: 567442+1179648z< 957556+1990656z> 359083+746496z<
+(2,2)	4723858	9437184	paid	Computed (replay.py)	path: 590482+1179648z>
+(2,2)	5027986	9437184	paid	Computed (replay.py)	path: 2828242+5308416z> 3181771+5971968z<
+(2,2)	5032594	9437184	paid	Computed (replay.py)	path: 2830834+5308416z>
+(2,2)	5074066	9437184	paid	Computed (replay.py)	path: 2854162+5308416z>
+(2,2)	5101714	9437184	paid	Computed (replay.py)	path: 340498+629856z> 1913140+3538944z< 637714+1179648z>
+(2,2)	5129362	9437184	paid	Computed (replay.py)	path: 1622962+2985984z>
+(2,2)	5198482	9437184	paid	Computed (replay.py)	path: 2924146+5308416z> 649810+1179648z< 1949428+3538944z>
+(2,2)	5295250	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	5322898	9437184	paid	Computed (replay.py)	path: 2994130+5308416z> 532891+944784z<
+(2,2)	5461138	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	5477266	9437184	paid	Computed (replay.py)	path: 974836+1679616z>
+(2,2)	5479570	9437184	paid	Computed (replay.py)	path: 121906+209952z< 684946+1179648z>
+(2,2)	5590162	9437184	paid	Computed (replay.py)	fork w=23319+39366z side=0 | to3w-1:  | w-1: 698770+1179648z< 165844+279936z> 2096596+3538944z< 1048276+1769472z> 786196+1327104z< 21835+36864z> | 9w-1: 698770+1179648z< 165844+279936z> 2096596+3538944z< 1048276+1769472z> 87346+147456z>
+(2,2)	5716882	9437184	paid	Computed (replay.py)	path: 381556+629856z>
+(2,2)	5751442	9437184	paid	Computed (replay.py)	path: 3070900+5038848z>
+(2,2)	5829778	9437184	paid	Computed (replay.py)	path: 691723+1119744z> 4372372+7077888z< 2914939+4718592z< 728722+1179648z>
+(2,2)	5887378	9437184	paid	Computed (replay.py)	path: 183979+294912z>
+(2,2)	5912722	9437184	paid	Computed (replay.py)	path: 3325906+5308416z> 3741643+5971968z<
+(2,2)	6037138	9437184	paid	Computed (replay.py)	path: 3395890+5308416z>
+(2,2)	6069394	9437184	paid	Computed (replay.py)	path: 135028+209952z< 758674+1179648z>
+(2,2)	6272146	9437184	paid	Computed (replay.py)	path: 110251+165888z> 294004+442368z< 98002+147456z>
+(2,2)	6345874	9437184	paid	Computed (replay.py)	fork w=39707+59049z side=0 | to3w-1: 2258866+3359232z< | w-1: 111547+165888z> | 9w-1: 793234+1179648z<
+(2,2)	6454162	9437184	paid	Computed (replay.py)	path: 806770+1179648z>
+(2,2)	6465682	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	6479506	9437184	paid	Computed (replay.py)	path: 4612852+6718464z>
+(2,2)	6504850	9437184	paid	Computed (replay.py)	path: 203275+294912z> 2439307+3538944z< 1543627+2239488z<
+(2,2)	6520978	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	6603922	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	6769810	9437184	paid	Computed (replay.py)	path: 133876+186624z< 846226+1179648z>
+(2,2)	6864274	9437184	paid	Computed (replay.py)	path: 858034+1179648z< 2574100+3538944z>
+(2,2)	6866578	9437184	paid	Computed (replay.py)	path: 2172628+2985984z>
+(2,2)	6894226	9437184	paid	Computed (replay.py)	path: 3878002+5308416z>
+(2,2)	6908050	9437184	paid	Computed (replay.py)	path: 76843+104976z< 728587+995328z> 863506+1179648z>
+(2,2)	7069330	9437184	paid	Computed (replay.py)	fork w=88467+118098z side=1 | to3w-1: 5032756+6718464z< | w-1: 3976498+5308416z> 994123+1327104z< 745588+995328z> 279595+373248z< | 9w-1: 3976498+5308416z> 883666+1179648z<
+(2,2)	7096978	9437184	paid	Computed (replay.py)	path: 3992050+5308416z> 887122+1179648z< 2661364+3538944z>
+(2,2)	7156882	9437184	paid	Computed (replay.py)	path: 53074+69984z< 894610+1179648z>
+(2,2)	7244434	9437184	paid	Computed (replay.py)	path: 483508+629856z>
+(2,2)	7318162	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	7451794	9437184	paid	Computed (replay.py)	fork w=139881+177147z side=1 | to3w-1: 523954+663552z< 931483+1179648z< | w-1:  | 9w-1: 5588884+7077888z<
+(2,2)	7539346	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	7636114	9437184	paid	Computed (replay.py)	path: 1528948+1889568z>
+(2,2)	7769746	9437184	paid	Computed (replay.py)	path: 4370482+5308416z>
+(2,2)	7785874	9437184	paid	Computed (replay.py)	path: 205291+248832z> 2919691+3538944z>
+(2,2)	7868818	9437184	paid	Computed (replay.py)	path: 175060+209952z> 7469227+8957952z<
+(2,2)	7907986	9437184	paid	Computed (replay.py)	path: 4448242+5308416z>
+(2,2)	7988626	9437184	paid	Computed (replay.py)	fork w=449868+531441z side=1 | to3w-1:  | w-1: 998578+1179648z< 2995732+3538944z> 2995723+3538944z> | 9w-1: 1263826+1492992z> 3199060+3779136z< 5687218+6718464z>
+(2,2)	8129170	9437184	paid	Computed (replay.py)	path: 4572658+5308416z> 813835+944784z<
+(2,2)	8198290	9437184	paid	Computed (replay.py)	path: 5187979+5971968z<
+(2,2)	8262802	9437184	paid	Computed (replay.py)	path: 551476+629856z>
+(2,2)	8297362	9437184	paid	Computed (replay.py)	path: 7876018+8957952z> 1969003+2239488z>
+(2,2)	8557714	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	8642962	9437184	paid	Computed (replay.py)	fork w=486716+531441z side=1 | to3w-1:  | w-1: 3241099+3538944z< | 9w-1: 1080370+1179648z>
+(2,2)	8666002	9437184	paid	Computed (replay.py)	path: 578386+629856z>
+(2,2)	8818066	9437184	paid	Computed (replay.py)	path: 1102258+1179648z< 3306772+3538944z> 2790091+2985984z>
+(2,2)	8958610	9437184	paid	Computed (replay.py)	path: 5039218+5308416z> 5381236+5668704z<
+(2,2)	9009298	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	9119890	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	9271954	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,2)	9396370	9437184	paid	Computed (replay.py)	path: 3523627+3538944z< 209044+209952z<
+(2,2)	9403282	9437184	paid	Computed (replay.py)	path: 7052491+7077888z< 7052500+7077888z< 1175410+1179648z>
+(2,2)	9428626	9437184	paid	Computed (replay.py)	path: 5303602+5308416z> 1178578+1179648z< 6712372+6718464z>
+(2,2)	-	-	unknown	Computed	3266 open classes (3098 searched to exhaustion at depth 12, 168 cut off by the time cap); list in open.tsv.gz
+(2,3)	2303506	2359296	paid	Computed (replay.py)	path: 614962+629856z>
+(2,3)	921106	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,3)	1957906	4718592	paid	Computed (replay.py)	path: 1045396+2519424z>
+(2,3)	2506258	4718592	paid	Computed (replay.py)	path: 1784242+3359232z>
+(2,3)	515602	9437184	paid	Computed (replay.py)	path: 122356+2239488z< 217522+3981312z> 412948+7558272z>
+(2,3)	649234	9437184	paid	Computed (replay.py)	path: 51355+746496z>
+(2,3)	1054738	9437184	paid	Computed (replay.py)	path: 211186+1889568z>
+(2,3)	1326610	9437184	paid	Computed (replay.py)	path: 944434+6718464z>
+(2,3)	3266578	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,3)	3593746	9437184	paid	Computed (replay.py)	path: 1705627+4478976z>
+(2,3)	3649042	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,3)	6363154	9437184	paid	Computed (replay.py)	path: 1274068+1889568z>
+(2,3)	6653458	9437184	paid	Computed (replay.py)	path: 2806930+3981312z> 350866+497664z< 197362+279936z>
+(2,3)	6819346	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,3)	8510482	9437184	paid	Computed (replay.py)	path: 448795+497664z> 1514683+1679616z>
+(2,3)	45586	18874368	paid	Computed (replay.py)	path: 4564+1889568z>
+(2,3)	842770	18874368	paid	Computed (replay.py)	path: 44443+995328z> 149995+3359232z> 379675+8503056z>
+(2,3)	2441746	18874368	paid	Computed (replay.py)	path: 1738315+13436928z>
+(2,3)	5059090	18874368	paid	Computed (replay.py)	path: 600274+2239488z> 1519444+5668704z< 2701234+10077696z> 675307+2519424z>
+(2,3)	5625874	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,3)	5819410	18874368	paid	Computed (replay.py)	path: 1035730+3359232z>
+(2,3)	8929810	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,3)	9008146	18874368	paid	Computed (replay.py)	path: 5700466+11943936z>
+(2,3)	11252242	18874368	paid	Computed (replay.py)	path: 1054891+1769472z<
+(2,3)	12837394	18874368	paid	Computed (replay.py)	path: 5140756+7558272z>
+(2,3)	14938642	18874368	paid	Computed (replay.py)	path: 1994068+2519424z>
+(2,3)	17164306	18874368	paid	Computed (replay.py)	path: 1357723+1492992z>
+(2,3)	18472978	18874368	paid	Computed (replay.py)	path: 1095931+1119744z>
+(2,3)	-	-	unknown	Computed	4041 open classes (2800 searched to exhaustion at depth 12, 1241 cut off by the time cap); list in open.tsv.gz
+(2,4)	2209042	2359296	paid	Computed (replay.py)	path: 155323+165888z>
+(2,4)	2651410	4718592	paid	Computed (replay.py)	path: 58987+104976z< 186427+331776z>
+(2,4)	2752786	4718592	paid	Computed (replay.py)	path: 551179+944784z>
+(2,4)	2798866	4718592	paid	Computed (replay.py)	path: 196795+331776z>
+(2,4)	3296530	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	4033810	4718592	paid	Computed (replay.py)	path: 1615348+1889568z< 2871730+3359232z>
+(2,4)	1269010	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	2116882	9437184	paid	Computed (replay.py)	fork w=715257+3188646z side=0 | to3w-1:  | w-1:  | 9w-1: 148843+663552z< 1786123+7962624z>
+(2,4)	2467090	9437184	paid	Computed (replay.py)	fork w=416792+1594323z side=1 | to3w-1:  | w-1: 2341810+8957952z> 585451+2239488z> | 9w-1: 1317268+5038848z>
+(2,4)	3886354	9437184	paid	Computed (replay.py)	path: 60724+147456z< 546580+1327104z> 1943218+4718592z> 273259+663552z>
+(2,4)	4402450	9437184	paid	Computed (replay.py)	path: 3714571+7962624z< 391771+839808z>
+(2,4)	4476178	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	4973842	9437184	paid	Computed (replay.py)	fork w=840284+1594323z side=1 | to3w-1:  | w-1: 4196683+7962624z< 349723+663552z> 1180315+2239488z> | 9w-1: 4196683+7962624z< 349723+663552z>
+(2,4)	5038354	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	6337810	9437184	paid	Computed (replay.py)	path: 445627+663552z>
+(2,4)	7176466	9437184	paid	Computed (replay.py)	path: 1436914+1889568z>
+(2,4)	8070418	9437184	paid	Computed (replay.py)	path: 1915147+2239488z>
+(2,4)	8310034	9437184	paid	Computed (replay.py)	path: 7011595+7962624z< 493003+559872z< 584299+663552z>
+(2,4)	8383762	9437184	paid	Computed (replay.py)	path: 839323+944784z>
+(2,4)	8623378	9437184	paid	Computed (replay.py)	path: 606322+663552z> 8623243+9437184z> 269515+294912z< 269524+294912z< 134740+147456z>
+(2,4)	9231634	9437184	paid	Computed (replay.py)	fork w=519867+531441z side=1 | to3w-1: 1095355+1119744z< | w-1:  | 9w-1: 144244+147456z< 54091+55296z> 649099+663552z< 7789204+7962624z>
+(2,4)	9415954	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	282898	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	642322	18874368	paid	Computed (replay.py)	path: 192916+5668704z< 38107+1119744z< 45163+1327104z>
+(2,4)	937234	18874368	paid	Computed (replay.py)	path: 790795+15925248z<
+(2,4)	1232146	18874368	paid	Computed (replay.py)	fork w=208161+3188646z side=0 | to3w-1:  | w-1: 86635+1327104z< 73099+1119744z> 779698+11943936z> 194923+2985984z> 519796+7962624z< | 9w-1: 86635+1327104z< 73099+1119744z> 1039627+15925248z>
+(2,4)	2190610	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	2338066	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	2347282	18874368	paid	Computed (replay.py)	path: 704980+5668704z>
+(2,4)	2540818	18874368	paid	Computed (replay.py)	path: 2143819+15925248z< 178651+1327104z> 169579+1259712z>
+(2,4)	2706706	18874368	paid	Computed (replay.py)	path: 2283787+15925248z< 45163+314928z< 190315+1327104z>
+(2,4)	3978514	18874368	paid	Computed (replay.py)	fork w=336069+1594323z side=0 | to3w-1:  | w-1: 279739+1327104z< 2517652+11943936z> 69931+331776z> 279730+1327104z< | 9w-1: 279739+1327104z<
+(2,4)	5084434	18874368	paid	Computed (replay.py)	path: 4826251+17915904z< 339346+1259712z< 357499+1327104z>
+(2,4)	5121298	18874368	paid	Computed (replay.py)	path: 4861234+17915904z>
+(2,4)	7628050	18874368	paid	Computed (replay.py)	path: 6436171+15925248z< 536347+1327104z>
+(2,4)	7793938	18874368	paid	Computed (replay.py)	path: 6576139+15925248z< 780274+1889568z>
+(2,4)	9194770	18874368	paid	Computed (replay.py)	path: 7758091+15925248z< 646507+1327104z>
+(2,4)	9784594	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	11480338	18874368	paid	Computed (replay.py)	path: 1021627+1679616z>
+(2,4)	11609362	18874368	paid	Computed (replay.py)	path: 2754955+4478976z>
+(2,4)	11756818	18874368	paid	Computed (replay.py)	path: 9919819+15925248z< 7439860+11943936z>
+(2,4)	11793682	18874368	paid	Computed (replay.py)	path: 9950923+15925248z> 3731572+5971968z> 1399339+2239488z< 207307+331776z< 829243+1327104z>
+(2,4)	12116242	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	13544722	18874368	paid	Computed (replay.py)	path: 11428363+15925248z>
+(2,4)	15387922	18874368	paid	Computed (replay.py)	path: 12983563+15925248z< 912907+1119744z< 1081963+1327104z>
+(2,4)	15609106	18874368	paid	Computed (replay.py)	path: 4688020+5668704z>
+(2,4)	17682706	18874368	paid	Computed (replay.py)	path: 5310802+5668704z>
+(2,4)	17784082	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	18134290	18874368	paid	Computed (replay.py)	path: 1275067+1327104z>
+(2,4)	18871570	18874368	paid	Computed (replay.py)	path: 15922900+15925248z< 1326907+1327104z>
+(2,4)	11397394	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	24373522	37748736	paid	Computed (replay.py)	path: 5490235+8503056z>
+(2,4)	32262418	37748736	paid	Computed (replay.py)	path: 4844827+5668704z>
+(2,4)	36575506	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,4)	-	-	unknown	Computed	3916 open classes (910 searched to exhaustion at depth 12, 3006 cut off by the time cap); list in open.tsv.gz
+(2,5)	545554	589824	paid	Computed (replay.py)	path: 194194+209952z>
+(2,5)	582418	589824	paid	Computed (replay.py)	path: 207316+209952z>
+(2,5)	2075410	2359296	paid	Computed (replay.py)	path: 554068+629856z>
+(2,5)	1080082	4718592	paid	Computed (replay.py)	path: 1025236+4478976z>
+(2,5)	4213522	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	2812690	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	3033874	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	4066066	9437184	paid	Computed (replay.py)	path: 814132+1889568z>
+(2,5)	5135122	9437184	paid	Computed (replay.py)	path: 4874356+8957952z>
+(2,5)	8231698	9437184	paid	Computed (replay.py)	path: 1028971+1179648z< 434098+497664z> 108523+124416z>
+(2,5)	9337618	9437184	paid	Computed (replay.py)	path: 8863444+8957952z>
+(2,5)	84754	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	1153810	18874368	paid	Computed (replay.py)	path: 15211+248832z>
+(2,5)	2259730	18874368	paid	Computed (replay.py)	path: 2144980+17915904z>
+(2,5)	3771154	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	4176658	18874368	paid	Computed (replay.py)	path: 3964564+17915904z>
+(2,5)	4987666	18874368	paid	Computed (replay.py)	fork w=421310+1594323z side=1 | to3w-1:  | w-1: 175348+663552z< 2493874+9437184z< 263026+995328z> 110962+419904z> | 9w-1: 887698+3359232z>
+(2,5)	5042962	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	5171986	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	5393170	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	6167314	18874368	paid	Computed (replay.py)	path: 617428+1889568z>
+(2,5)	7107346	18874368	paid	Computed (replay.py)	path: 2134612+5668704z>
+(2,5)	14424850	18874368	paid	Computed (replay.py)	path: 1444114+1889568z>
+(2,5)	15162130	18874368	paid	Computed (replay.py)	path: 5397067+6718464z>
+(2,5)	16489234	18874368	paid	Computed (replay.py)	path: 275131+314928z>
+(2,5)	16931602	18874368	paid	Computed (replay.py)	path: 16071796+17915904z>
+(2,5)	17392402	18874368	paid	Computed (replay.py)	path: 8254603+8957952z< 580402+629856z< 1834354+1990656z>
+(2,5)	453394	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	674578	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	969490	37748736	paid	Computed (replay.py)	fork w=13650+531441z side=0 | to3w-1:  | w-1:  | 9w-1: 9586+373248z< 272692+10616832z> 272683+10616832z<
+(2,5)	4803346	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	8895250	37748736	paid	Computed (replay.py)	path: 8443540+35831808z>
+(2,5)	10406674	37748736	paid	Computed (replay.py)	path: 2926891+10616832z> 2926900+10616832z< 102898+373248z>
+(2,5)	10959634	37748736	paid	Computed (replay.py)	path: 10403092+35831808z> 8777611+30233088z< 9247195+31850496z< 731467+2519424z>
+(2,5)	14240530	37748736	paid	Computed (replay.py)	fork w=601452+1594323z side=1 | to3w-1:  | w-1: 1900882+5038848z> 12015451+31850496z< | 9w-1: 
+(2,5)	16157458	37748736	paid	Computed (replay.py)	path: 2426356+5668704z>
+(2,5)	23677714	37748736	paid	Computed (replay.py)	path: 1872946+2985984z< 468235+746496z>
+(2,5)	24562450	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	25373458	37748736	paid	Computed (replay.py)	path: 4515931+6718464z>
+(2,5)	27069202	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	27216658	37748736	paid	Computed (replay.py)	path: 2152882+2985984z< 6458644+8957952z>
+(2,5)	27364114	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	31935250	37748736	paid	Computed (replay.py)	fork w=449597+531441z side=1 | to3w-1:  | w-1: 631531+746496z> | 9w-1: 2526130+2985984z< 1420948+1679616z>
+(2,5)	34663186	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,5)	-	-	unknown	Computed	2412 open classes (0 searched to exhaustion at depth 12, 2412 cut off by the time cap); list in open.tsv.gz
+(2,6)	2361106	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	3909394	4718592	paid	Computed (replay.py)	path: 1565524+1889568z>
+(2,6)	333586	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	3540754	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	6489874	9437184	paid	Computed (replay.py)	path: 5475835+7962624z>
+(2,6)	8480530	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	1181458	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	5162770	18874368	paid	Computed (replay.py)	path: 1936018+7077888z> 258427+944784z> 3267028+11943936z<
+(2,6)	5236498	18874368	paid	Computed (replay.py)	path: 1572724+5668704z>
+(2,6)	7411474	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	9144082	18874368	paid	Computed (replay.py)	path: 2746324+5668704z< 7715323+15925248z>
+(2,6)	10692370	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	10839826	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	14599954	18874368	paid	Computed (replay.py)	path: 684370+884736z> 3079666+3981312z< 5474962+7077888z> 9238987+11943936z> 2053108+2654208z<
+(2,6)	18286354	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	886546	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	2582290	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	5973778	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	6121234	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	10286866	37748736	paid	Computed (replay.py)	path: 8679547+31850496z< 1373131+5038848z>
+(2,6)	12130066	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	12535570	37748736	paid	Computed (replay.py)	path: 10576891+31850496z<
+(2,6)	13051666	37748736	paid	Computed (replay.py)	fork w=367493+1062882z side=1 | to3w-1:  | w-1: 435547+1259712z< 611794+1769472z> | 9w-1: 
+(2,6)	13567762	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	15963922	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	16774930	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	17254162	37748736	paid	Computed (replay.py)	path: 14558203+31850496z<
+(2,6)	17622802	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	18470674	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	22451986	37748736	paid	Computed (replay.py)	path: 18943867+31850496z>
+(2,6)	24774418	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	28755730	37748736	paid	Computed (replay.py)	path: 1347922+1769472z> 18196939+23887872z> 4043764+5308416z<
+(2,6)	29419282	37748736	paid	Computed (replay.py)	path: 4417876+5668704z> 24822523+31850496z<
+(2,6)	32737042	37748736	paid	Computed (replay.py)	path: 27621883+31850496z<
+(2,6)	444178	75497472	paid	Computed (replay.py)	path: 20818+3538944z> 166546+28311552z<
+(2,6)	1955602	75497472	paid	Computed (replay.py)	path: 1650034+63700992z< 146836+5668704z>
+(2,6)	7300882	75497472	paid	Computed (replay.py)	fork w=102785+1062882z side=1 | to3w-1:  | w-1: 1299403+13436928z< 1461835+15116544z> 5475700+56623104z< 144379+1492992z> 2053387+21233664z> 342226+3538944z> 866260+8957952z< 4620052+47775744z> | 9w-1: 
+(2,6)	8111890	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	8185618	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	8701714	75497472	paid	Computed (replay.py)	path: 326683+2834352z<
+(2,6)	10323730	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	12388114	75497472	paid	Computed (replay.py)	fork w=174405+1062882z side=1 | to3w-1: 10452475+63700992z< | w-1: 580690+3538944z> 2613106+15925248z< 1742068+10616832z> 7839307+47775744z< | 9w-1: 
+(2,6)	14452498	75497472	paid	Computed (replay.py)	path: 12194290+63700992z>
+(2,6)	15410962	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	15558418	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	17991442	75497472	paid	Computed (replay.py)	path: 15180274+63700992z<
+(2,6)	22636306	75497472	paid	Computed (replay.py)	fork w=318683+1062882z side=0 | to3w-1:  | w-1: 1510795+5038848z< 6366475+21233664z> 4774834+15925248z> | 9w-1: 16115122+53747712z>
+(2,6)	23299858	75497472	paid	Computed (replay.py)	path: 19659259+63700992z<
+(2,6)	24221458	75497472	paid	Computed (replay.py)	path: 20436859+63700992z< 19399051+60466176z>
+(2,6)	25880338	75497472	paid	Computed (replay.py)	path: 5829652+17006112z>
+(2,6)	27907858	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	31483666	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	40441618	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	41363218	75497472	paid	Computed (replay.py)	fork w=873491+1594323z side=1 | to3w-1:  | w-1: 1380331+2519424z< 1938898+3538944z> | 9w-1: 
+(2,6)	43980562	75497472	paid	Computed (replay.py)	path: 29720404+51018336z< 37108603+63700992z>
+(2,6)	46339858	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	47998738	75497472	paid	Computed (replay.py)	path: 40498939+63700992z>
+(2,6)	48551698	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	50763538	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	53085970	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	57251602	75497472	paid	Computed (replay.py)	path: 45853003+60466176z<
+(2,6)	58320658	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	58394386	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	60753682	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	63149842	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	67278610	75497472	paid	Computed (replay.py)	path: 14191579+15925248z>
+(2,6)	68642578	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	73434898	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	73582354	75497472	paid	Computed (replay.py)	path: 3449170+3538944z> 46563796+47775744z<
+(2,6)	75388690	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,6)	-	-	unknown	Computed	3251 open classes (0 searched to exhaustion at depth 12, 3251 cut off by the time cap); list in open.tsv.gz
+(2,7)	2121490	4718592	paid	Computed (replay.py)	path: 1790011+3981312z>
+(2,7)	4259602	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	646930	9437184	paid	Computed (replay.py)	path: 136459+1990656z>
+(2,7)	941842	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	5439250	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	1531666	18874368	paid	Computed (replay.py)	path: 323083+3981312z> 1292347+15925248z>
+(2,7)	3006226	18874368	paid	Computed (replay.py)	path: 634123+3981312z>
+(2,7)	3153682	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	3301138	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	10747666	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	12517138	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	13033234	18874368	paid	Computed (replay.py)	fork w=366974+531441z side=1 | to3w-1:  | w-1: 2749195+3981312z> 4887451+7077888z< | 9w-1: 
+(2,7)	15539986	18874368	paid	Computed (replay.py)	fork w=437556+531441z side=1 | to3w-1:  | w-1: 3111508+3779136z< 13111867+15925248z> 230482+279936z< 728434+884736z> | 9w-1: 3111508+3779136z< 13111867+15925248z>
+(2,7)	18710290	18874368	paid	Computed (replay.py)	path: 9990091+10077696z>
+(2,7)	2268946	37748736	paid	Computed (replay.py)	path: 33652+559872z< 106354+1769472z> 1914418+31850496z<
+(2,7)	5070610	37748736	paid	Computed (replay.py)	fork w=214158+1594323z side=1 | to3w-1: 4278322+31850496z> | w-1: 56404+419904z< 237682+1769472z> | 9w-1: 1069579+7962624z>
+(2,7)	6250258	37748736	paid	Computed (replay.py)	fork w=263981+1594323z side=1 | to3w-1:  | w-1: 139051+839808z> | 9w-1: 1318411+7962624z> 1668619+10077696z>
+(2,7)	6471442	37748736	paid	Computed (replay.py)	path: 1727668+10077696z< 6142834+35831808z> 1535707+8957952z>
+(2,7)	8830738	37748736	paid	Computed (replay.py)	path: 7450939+31850496z< 442036+1889568z>
+(2,7)	12222226	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	13917970	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	17162002	37748736	paid	Computed (replay.py)	path: 3620107+7962624z>
+(2,7)	17309458	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	17456914	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	21217042	37748736	paid	Computed (replay.py)	path: 17901874+31850496z<
+(2,7)	21806866	37748736	paid	Computed (replay.py)	path: 18399547+31850496z<
+(2,7)	23428882	37748736	paid	Computed (replay.py)	path: 12509515+20155392z>
+(2,7)	23944978	37748736	paid	Computed (replay.py)	fork w=337107+531441z side=1 | to3w-1:  | w-1: 266356+419904z< 1122418+1769472z> | 9w-1: 
+(2,7)	24903442	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	28663570	37748736	paid	Computed (replay.py)	path: 6046219+7962624z>
+(2,7)	32423698	37748736	paid	Computed (replay.py)	path: 8656084+10077696z< 27357499+31850496z>
+(2,7)	33160978	37748736	paid	Computed (replay.py)	path: 4979764+5668704z>
+(2,7)	33677074	37748736	paid	Computed (replay.py)	fork w=474119+531441z side=1 | to3w-1:  | w-1: 499483+559872z< 1578610+1769472z> 17981362+20155392z< | 9w-1: 
+(2,7)	36110098	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	4480786	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	4628242	75497472	paid	Computed (replay.py)	path: 173755+2834352z> 3905074+63700992z<
+(2,7)	4849426	75497472	paid	Computed (replay.py)	path: 1294642+20155392z>
+(2,7)	9273106	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	11706130	75497472	paid	Computed (replay.py)	path: 173620+1119744z< 548722+3538944z> 9877042+63700992z<
+(2,7)	12590866	75497472	paid	Computed (replay.py)	fork w=265889+1594323z side=0 | to3w-1:  | w-1: 4721563+28311552z> | 9w-1: 1493938+8957952z< 840340+5038848z>
+(2,7)	13991698	75497472	paid	Computed (replay.py)	path: 7470667+40310784z>
+(2,7)	15687442	75497472	paid	Computed (replay.py)	path: 3309067+15925248z> 4188043+20155392z< 13236283+63700992z>
+(2,7)	18489106	75497472	paid	Computed (replay.py)	fork w=260297+1062882z side=1 | to3w-1:  | w-1: 15600187+63700992z< 548443+2239488z> 6933403+28311552z< 18488980+75497472z> | 9w-1: 15600187+63700992z<
+(2,7)	18784018	75497472	paid	Computed (replay.py)	path: 15849019+63700992z>
+(2,7)	19226386	75497472	paid	Computed (replay.py)	path: 4055563+15925248z>
+(2,7)	21659410	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	24387346	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	25861906	75497472	paid	Computed (replay.py)	fork w=546141+1594323z side=1 | to3w-1: 21820978+63700992z> | w-1: 383572+1119744z< 1212274+3538944z> | 9w-1: 
+(2,7)	26599186	75497472	paid	Computed (replay.py)	path: 5610763+15925248z>
+(2,7)	26746642	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	26894098	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	35004178	75497472	paid	Computed (replay.py)	path: 14017483+30233088z>
+(2,7)	35815186	75497472	paid	Computed (replay.py)	fork w=2268990+4782969z side=0 | to3w-1:  | w-1: 30219067+63700992z< 7554763+15925248z> | 9w-1: 30219067+63700992z<
+(2,7)	37216018	75497472	paid	Computed (replay.py)	path: 8383060+17006112z>
+(2,7)	39206674	75497472	paid	Computed (replay.py)	path: 33080635+63700992z< 8270155+15925248z>
+(2,7)	40976146	75497472	paid	Computed (replay.py)	path: 34573618+63700992z<
+(2,7)	44441362	75497472	paid	Computed (replay.py)	fork w=2815481+4782969z side=1 | to3w-1:  | w-1: 15819211+26873856z> | 9w-1: 17796619+30233088z>
+(2,7)	50192146	75497472	paid	Computed (replay.py)	path: 1884331+2834352z>
+(2,7)	50929426	75497472	paid	Computed (replay.py)	path: 42971707+63700992z< 42971698+63700992z>
+(2,7)	56237842	75497472	paid	Computed (replay.py)	fork w=1187607+1594323z side=1 | to3w-1:  | w-1: 47450683+63700992z< 1668187+2239488z> | 9w-1: 47450683+63700992z<
+(2,7)	61103890	75497472	paid	Computed (replay.py)	fork w=3871098+4782969z side=1 | to3w-1:  | w-1: 51556411+63700992z> | 9w-1: 
+(2,7)	61841170	75497472	paid	Computed (replay.py)	path: 23190427+28311552z> 52178482+63700992z<
+(2,7)	63536914	75497472	paid	Computed (replay.py)	path: 33924619+40310784z>
+(2,7)	64421650	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	66338578	75497472	paid	Computed (replay.py)	fork w=4202729+4782969z side=0 | to3w-1:  | w-1: 55973170+63700992z> | 9w-1: 
+(2,7)	69730066	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	70246162	75497472	paid	Computed (replay.py)	path: 59270203+63700992z>
+(2,7)	72089362	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,7)	72752914	75497472	paid	Computed (replay.py)	fork w=1536365+1594323z side=1 | to3w-1:  | w-1: 29134027+30233088z> 61385275+63700992z< 2158075+2239488z> 27282331+28311552z< 69058324+71663616z> 852571+884736z< | 9w-1: 
+(2,7)	-	-	unknown	Computed	1551 open classes (0 searched to exhaustion at depth 11, 1551 cut off by the time cap); list in open.tsv.gz
+(2,8)	20242	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	167698	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	2232082	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	2821906	4718592	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	6360850	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	1937170	18874368	paid	Computed (replay.py)	path: 86194+839808z<
+(2,8)	9015058	18874368	paid	Computed (replay.py)	path: 1901611+3981312z<
+(2,8)	15650578	18874368	paid	Computed (replay.py)	fork w=881339+1062882z side=0 | to3w-1: 13205179+15925248z> 2089099+2519424z> | w-1: 733618+884736z< 412660+497664z> 1856971+2239488z< | 9w-1: 13205170+15925248z>
+(2,8)	18157330	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	1052434	37748736	paid	Computed (replay.py)	path: 221995+7962624z<
+(2,8)	1494802	37748736	paid	Computed (replay.py)	fork w=42089+1062882z side=1 | to3w-1: 1261234+31850496z> | w-1: 177364+4478976z< 373618+9437184z< 747316+18874368z< 70066+1769472z< 39412+995328z> | 9w-1: 798130+20155392z>
+(2,8)	5623570	37748736	paid	Computed (replay.py)	path: 250219+1679616z< 1000882+6718464z< 2811826+18874368z< 3163348+21233664z>
+(2,8)	9162514	37748736	paid	Computed (replay.py)	fork w=14333+59049z side=1 | to3w-1:  | w-1: 45298+186624z< 429490+1769472z> 4581172+18874368z> 2290546+9437184z< 3435796+14155776z> | 9w-1: 45298+186624z< 5154004+21233664z> 1145332+4718592z< 429499+1769472z>
+(2,8)	10489618	37748736	paid	Computed (replay.py)	path: 8850619+31850496z> 2212651+7962624z<
+(2,8)	11521810	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	13733650	37748736	paid	Computed (replay.py)	path: 2896939+7962624z<
+(2,8)	16092946	37748736	paid	Computed (replay.py)	path: 13578427+31850496z> 3394603+7962624z<
+(2,8)	28036882	37748736	paid	Computed (replay.py)	path: 138610+186624z< 7885396+10616832z>
+(2,8)	29069074	37748736	paid	Computed (replay.py)	path: 24527035+31850496z>
+(2,8)	32313106	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	33935122	37748736	paid	Computed (replay.py)	fork w=159251+177147z side=0 | to3w-1: 1509931+1679616z< | w-1: 397675+442368z> | 9w-1: 4241908+4718592z> 19088596+21233664z< 9544276+10616832z>
+(2,8)	34967314	37748736	paid	Computed (replay.py)	path: 1555858+1679616z<
+(2,8)	4001554	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	6655762	75497472	paid	Computed (replay.py)	path: 296146+3359232z<
+(2,8)	13291282	75497472	paid	Computed (replay.py)	path: 11214523+63700992z> 11214514+63700992z<
+(2,8)	20369170	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	20958994	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,8)	22138642	75497472	paid	Computed (replay.py)	path: 985051+3359232z< 11820619+40310784z> 2626804+8957952z<
+(2,8)	24497938	75497472	paid	Computed (replay.py)	path: 1090027+3359232z< 4360114+13436928z< 287083+884736z<
+(2,8)	33492754	75497472	paid	Computed (replay.py)	path: 28259506+63700992z<
+(2,8)	37474066	75497472	paid	Computed (replay.py)	path: 468955+944784z<
+(2,8)	38653714	75497472	paid	Computed (replay.py)	fork w=60465+118098z side=0 | to3w-1: 1719883+3359232z< | w-1: 1811890+3538944z< 9663346+18874368z> 1019179+1990656z> | 9w-1: 
+(2,8)	42045202	75497472	paid	Computed (replay.py)	path: 8868907+15925248z<
+(2,8)	42192658	75497472	paid	Computed (replay.py)	fork w=297003+531441z side=1 | to3w-1: 1668754+2985984z> 13350034+23887872z< | w-1: 208594+373248z< 5933332+10616832z> 42192532+75497472z> 5933323+10616832z< | 9w-1: 208594+373248z< 21096370+37748736z>
+(2,8)	43962130	75497472	paid	Computed (replay.py)	path: 5868235+10077696z> 37093042+63700992z<
+(2,8)	44551954	75497472	paid	Computed (replay.py)	fork w=104537+177147z side=1 | to3w-1:  | w-1: 8920459+15116544z< 1762066+2985984z< 22276018+37748736z< 2088370+3538944z> 11137906+18874368z> | 9w-1: 8920459+15116544z< 1762066+2985984z<
+(2,8)	48090898	75497472	paid	Computed (replay.py)	path: 22824370+35831808z> 6762772+10616832z< 2254258+3538944z>
+(2,8)	57380626	75497472	paid	Computed (replay.py)	path: 48414907+63700992z>
+(2,8)	57675538	75497472	paid	Computed (replay.py)	path: 48663739+63700992z> 2165275+2834352z<
+(2,8)	58117906	75497472	paid	Computed (replay.py)	fork w=3681927+4782969z side=1 | to3w-1: 49036978+63700992z> | w-1: 29058868+37748736z< 21794194+28311552z> 6895819+8957952z< | 9w-1: 31031218+40310784z>
+(2,8)	59739922	75497472	paid	Computed (replay.py)	fork w=420521+531441z side=0 | to3w-1: 50405563+63700992z> | w-1: 12601396+15925248z< 166132+209952z> 700075+884736z> | 9w-1: 
+(2,8)	59887378	75497472	paid	Computed (replay.py)	path: 2664667+3359232z< 10658674+13436928z< 22457746+28311552z> 8421652+10616832z< 2807218+3538944z>
+(2,8)	67112722	75497472	paid	Computed (replay.py)	path: 14156587+15925248z<
+(2,8)	69914386	75497472	paid	Computed (replay.py)	path: 37329778+40310784z> 58990258+63700992z<
+(2,8)	23908114	150994944	paid	Computed (replay.py)	path: 20172475+127401984z> 2836747+17915904z> 8965522+56623104z<
+(2,8)	64016146	150994944	paid	Computed (replay.py)	fork w=2027799+4782969z side=0 | to3w-1:  | w-1: 4272562+10077696z> | 9w-1: 4272562+10077696z> 9002260+21233664z< 3000754+7077888z> 7595668+17915904z>
+(2,8)	-	-	unknown	Computed	453 open classes (0 searched to exhaustion at depth 11, 453 cut off by the time cap); list in open.tsv.gz
+(2,9)	831250	1179648	paid	Computed (replay.py)	path: 701371+995328z>
+(2,9)	241426	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	1715986	2359296	paid	Computed (replay.py)	path: 1447867+1990656z>
+(2,9)	4665106	4718592	paid	Computed (replay.py)	path: 3936187+3981312z>
+(2,9)	2895634	9437184	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	8204050	9437184	paid	Computed (replay.py)	path: 6922171+7962624z>
+(2,9)	1421074	18874368	paid	Computed (replay.py)	fork w=40014+531441z side=1 | to3w-1:  | w-1: 1199035+15925248z> | 9w-1: 1199035+15925248z> 299755+3981312z< 1199026+15925248z<
+(2,9)	10563346	18874368	paid	Computed (replay.py)	path: 8912827+15925248z>
+(2,9)	14692114	18874368	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	6139666	37748736	paid	Computed (replay.py)	path: 5180347+31850496z> 5180338+31850496z<
+(2,9)	9973522	37748736	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	17936146	37748736	paid	Computed (replay.py)	path: 8512651+17915904z< 598546+1259712z<
+(2,9)	21180178	37748736	paid	Computed (replay.py)	fork w=298184+531441z side=1 | to3w-1: 17870770+31850496z< 248203+442368z> 20683+36864z< 10590130+18874368z> 2647531+4718592z> | w-1:  | 9w-1: 4467700+7962624z<
+(2,9)	24719122	37748736	paid	Computed (replay.py)	path: 20856763+31850496z>
+(2,9)	19410706	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	20000530	75497472	paid	Computed (replay.py)	fork w=422363+1594323z side=1 | to3w-1:  | w-1: 18984907+71663616z> 4218868+15925248z< 937522+3538944z> | 9w-1: 18984907+71663616z> 4218868+15925248z< 937522+3538944z> 7500187+28311552z< 9492427+35831808z< 14238667+53747712z>
+(2,9)	29732626	75497472	paid	Computed (replay.py)	fork w=209294+531441z side=0 | to3w-1:  | w-1: 9407602+23887872z< 7055668+17915904z> 16724539+42467328z< | 9w-1: 
+(2,9)	34156306	75497472	paid	Computed (replay.py)	path: 28819387+63700992z>
+(2,9)	35335954	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	65122066	75497472	paid	Computed (replay.py)	path: 13736683+15925248z< 54946738+63700992z<
+(2,9)	69840658	75497472	paid	Computed (replay.py)	path: 58928059+63700992z> 3273778+3538944z< 818443+884736z>
+(2,9)	15281938	150994944	paid	Computed (replay.py)	path: 12894139+127401984z>
+(2,9)	16461586	150994944	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	22359826	150994944	paid	Computed (replay.py)	fork w=236093+1594323z side=1 | to3w-1:  | w-1: 21224395+143327232z> 4716532+31850496z< 3144340+21233664z> 1768690+11943936z> 3357748+22674816z< | 9w-1: 21224395+143327232z> 6715531+45349632z>
+(2,9)	24129298	150994944	paid	Computed (replay.py)	path: 1207828+7558272z< 20359090+127401984z> 9048475+56623104z< 11451979+71663616z<
+(2,9)	25898770	150994944	paid	Computed (replay.py)	fork w=182307+1062882z side=0 | to3w-1:  | w-1: 21852082+127401984z< 3642004+21233664z> | 9w-1: 21852082+127401984z< 24583636+143327232z> 5463028+31850496z< 7284043+42467328z>
+(2,9)	30617362	150994944	paid	Computed (replay.py)	fork w=71841+354294z side=0 | to3w-1:  | w-1: 25833394+127401984z< 358795+1769472z> 7654258+37748736z> 1913563+9437184z> | 9w-1: 25833394+127401984z<
+(2,9)	41529106	150994944	paid	Computed (replay.py)	path: 5840011+21233664z>
+(2,9)	46247698	150994944	paid	Computed (replay.py)	path: 9755371+31850496z< 39021490+127401984z<
+(2,9)	73084690	150994944	paid	Computed (replay.py)	path: 15416308+31850496z< 20555083+42467328z> 23124475+47775744z< 9135595+18874368z< 36542386+75497472z< 71371+147456z> 18271090+37748736z> 4567771+9437184z>
+(2,9)	76033810	150994944	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,9)	82521874	150994944	paid	Computed (replay.py)	fork w=2613993+4782969z side=1 | to3w-1:  | w-1: 78331339+143327232z< 61891435+113246208z< 69627826+127401984z> | 9w-1: 17406964+31850496z< 23209291+42467328z> 6527611+11943936z>
+(2,9)	86355730	150994944	paid	Computed (replay.py)	path: 18215659+31850496z>
+(2,9)	91959058	150994944	paid	Computed (replay.py)	path: 19397620+31850496z< 11494891+18874368z< 45979570+75497472z< 89803+147456z> 1077643+1769472z< 12931732+21233664z>
+(2,9)	99626770	150994944	paid	Computed (replay.py)	path: 4986964+7558272z< 7880635+11943936z> 94567627+143327232z< 21015028+31850496z< 6649291+10077696z< 49813435+75497472z< 84060082+127401984z> 37360027+56623104z< 47283787+71663616z<
+(2,9)	101986066	150994944	paid	Computed (replay.py)	path: 4780594+7077888z< 14341780+21233664z> 850843+1259712z<
+(2,9)	120270610	150994944	paid	Computed (replay.py)	path: 114163147+143327232z< 9030484+11337408z< 9513595+11943936z>
+(2,9)	126463762	150994944	paid	Computed (replay.py)	path: 106703803+127401984z> 26675947+31850496z< 106703794+127401984z< 40013938+47775744z<
+(2,9)	137375506	150994944	paid	Computed (replay.py)	path: 6876532+7558272z< 10866619+11943936z>
+(2,9)	139734802	150994944	paid	Computed (replay.py)	path: 13989259+15116544z> 6550066+7077888z< 19650196+21233664z> 1165771+1259712z<
+(2,9)	142978834	150994944	paid	Computed (replay.py)	path: 101788660+107495424z< 135718219+143327232z> 30159604+31850496z< 30159595+31850496z< 120638386+127401984z<
+(2,9)	148582162	150994944	paid	Computed (replay.py)	fork w=4706544+4782969z side=1 | to3w-1: 9286363+9437184z< 37145458+37748736z< 145099+147456z< 41788756+42467328z> | w-1: 31341556+31850496z< 41788747+42467328z> | 9w-1: 31341556+31850496z<
+(2,9)	53325586	301989888	paid	Computed (replay.py)	path: 44993467+254803968z> 44993458+254803968z< 50617675+286654464z> 11248372+63700992z< 26662834+150994944z< 208306+1179648z< 624916+3538944z> 6665716+37748736z>
+(2,9)	91074322	301989888	paid	Computed (replay.py)	fork w=480818+1594323z side=0 | to3w-1: 76843963+254803968z> 76843954+254803968z< 86449483+286654464z> 19210996+63700992z< | w-1: 12807307+42467328z< | 9w-1: 45537202+150994944z< 22768660+75497472z> 2026162+6718464z>
+(2,9)	124104466	301989888	paid	Computed (replay.py)	path: 26178283+63700992z>
+(2,9)	218476306	301989888	paid	Computed (replay.py)	path: 17281819+23887872z< 207381835+286654464z> 46084852+63700992z< 61446475+84934656z> 61446484+84934656z< 213355+294912z> 2560267+3538944z> 46084843+63700992z< 184339378+254803968z<
+(2,9)	-	-	unknown	Computed	242 open classes (0 searched to exhaustion at depth 11, 242 cut off by the time cap); list in open.tsv.gz
+(2,10)	978706	4718592	paid	Computed (replay.py)	path: 825778+3981312z> 696754+3359232z<
+(2,10)	4517650	9437184	paid	Computed (replay.py)	path: 3811762+7962624z>
+(2,10)	5107474	18874368	paid	Computed (replay.py)	path: 4309426+15925248z> 3636082+13436928z<
+(2,10)	6876946	18874368	paid	Computed (replay.py)	path: 5802418+15925248z>
+(2,10)	2158354	37748736	paid	Computed (replay.py)	path: 1821106+31850496z>
+(2,10)	9826066	37748736	paid	Computed (replay.py)	path: 8290738+31850496z> 6995314+26873856z<
+(2,10)	36368146	37748736	paid	Computed (replay.py)	path: 30685618+31850496z>
+(2,10)	1568530	75497472	paid	Computed (replay.py)	path: 1323442+63700992z>
+(2,10)	8056594	75497472	paid	Computed (replay.py)	path: 94411+884736z< 377650+3538944z> 5735602+53747712z<
+(2,10)	12775186	75497472	paid	Computed (replay.py)	path: 2694772+15925248z< 4042162+23887872z> 1596907+9437184z< 3593044+21233664z< 2021140+11943936z> 149707+884736z>
+(2,10)	26930962	75497472	paid	Computed (replay.py)	path: 22722994+63700992z>
+(2,10)	33419026	75497472	paid	Computed (replay.py)	path: 28197298+63700992z> 28197307+63700992z<
+(2,10)	38137618	75497472	paid	Computed (replay.py)	path: 32178610+63700992z> 27150706+53747712z<
+(2,10)	49344274	75497472	paid	Computed (replay.py)	path: 41634226+63700992z>
+(2,10)	50523922	75497472	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,10)	54652690	75497472	paid	Computed (replay.py)	fork w=1154133+1594323z side=0 | to3w-1:  | w-1:  | 9w-1: 20494738+28311552z< 4323115+5971968z>
+(2,10)	59961106	75497472	paid	Computed (replay.py)	fork w=422078+531441z side=1 | to3w-1:  | w-1: 56916235+71663616z> 12648052+15925248z< 1778635+2239488z< 1500724+1889568z> 25296148+31850496z< 702667+884736z> 8432011+10616832z< | 9w-1: 
+(2,10)	69398290	75497472	paid	Computed (replay.py)	fork w=1465524+1594323z side=1 | to3w-1:  | w-1: 14638708+15925248z< 2058571+2239488z< 17349652+18874368z< 34699339+37748736z> 39036754+42467328z> 10979083+11943936z> 813259+884736z> | 9w-1: 
+(2,10)	20442898	150994944	paid	Computed (replay.py)	path: 17248690+127401984z>
+(2,10)	21622546	150994944	paid	Computed (replay.py)	path: 2435284+17006112z>
+(2,10)	22212370	150994944	paid	Computed (replay.py)	fork w=703608+4782969z side=1 | to3w-1:  | w-1: 18741682+127401984z> | 9w-1: 21084427+143327232z> 4685428+31850496z< 7028146+47775744z> 1757035+11943936z>
+(2,10)	35778322	150994944	paid	Computed (replay.py)	path: 2830123+11943936z< 223867+944784z>
+(2,10)	57011986	150994944	paid	Computed (replay.py)	path: 48103858+127401984z> 40587634+107495424z<
+(2,10)	58191634	150994944	paid	Computed (replay.py)	path: 27618292+71663616z> 41427442+107495424z<
+(2,10)	72937234	150994944	paid	Computed (replay.py)	fork w=770129+1594323z side=1 | to3w-1: 51925051+107495424z< | w-1: 27351442+56623104z> | 9w-1: 61540786+127401984z> 5769451+11943936z>
+(2,10)	86503186	150994944	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,10)	90042130	150994944	paid	Computed (replay.py)	fork w=950736+1594323z side=1 | to3w-1:  | w-1: 33765778+56623104z> | 9w-1: 
+(2,10)	105967378	150994944	paid	Computed (replay.py)	path: 89409970+127401984z>
+(2,10)	107147026	150994944	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,10)	111275794	150994944	paid	Computed (replay.py)	path: 93888946+127401984z> 79218802+107495424z<
+(2,10)	116584210	150994944	paid	Computed (replay.py)	path: 98367922+127401984z>
+(2,10)	121302802	150994944	paid	Computed (replay.py)	path: 102349234+127401984z>
+(2,10)	127790866	150994944	paid	Computed (replay.py)	path: 107823538+127401984z> 107823547+127401984z<
+(2,10)	131919634	150994944	paid	Computed (replay.py)	path: 37102411+42467328z< 1545931+1769472z< 6183730+7077888z>
+(2,10)	140177170	150994944	paid	Computed (replay.py)	path: 5262580+5668704z>
+(2,10)	141946642	150994944	paid	Computed (replay.py)	fork w=499595+531441z side=1 | to3w-1:  | w-1: 29941876+31850496z< 197371+209952z< 1663435+1769472z> 70973227+75497472z> | 9w-1: 
+(2,10)	146665234	150994944	paid	Computed (replay.py)	path: 123748786+127401984z>
+(2,10)	14544658	301989888	paid	Computed (replay.py)	path: 1150507+23887872z< 5454100+113246208z> 143794+2985984z> 1817803+37748736z< 1817812+37748736z<
+(2,10)	94760722	301989888	paid	Computed (replay.py)	path: 1778770+5668704z>
+(2,10)	114814738	301989888	paid	Computed (replay.py)	path: 81738235+214990848z>
+(2,10)	149024530	301989888	paid	Computed (replay.py)	path: 125739442+254803968z> 106092658+214990848z<
+(2,10)	151383826	301989888	paid	Computed (replay.py)	path: 2841652+5668704z>
+(2,10)	165539602	301989888	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,10)	170258194	301989888	paid	Computed (replay.py)	path: 143655346+254803968z> 121209202+214990848z<
+(2,10)	177336082	301989888	paid	Computed (replay.py)	path: 149627323+254803968z>
+(2,10)	180875026	301989888	paid	Computed (replay.py)	path: 152613298+254803968z>
+(2,10)	200929042	301989888	paid	Computed (replay.py)	path: 169533874+254803968z>
+(2,10)	251653906	301989888	paid	Computed (replay.py)	fork w=35871650+43046721z side=1 | to3w-1: 179155954+214990848z> | w-1: 119437300+143327232z> | 9w-1: 212332978+254803968z>
+(2,10)	255192850	301989888	paid	Computed (replay.py)	path: 215318962+254803968z> 53829739+63700992z> 7185403+8503056z<
+(2,10)	265809682	301989888	paid	Computed (replay.py)	fork w=4209941+4782969z side=1 | to3w-1:  | w-1: 224276914+254803968z> 99678610+113246208z> | 9w-1: 
+(2,10)	271707922	301989888	paid	Computed (replay.py)	fork w=4303359+4782969z side=0 | to3w-1:  | w-1:  | 9w-1: 38208916+42467328z< 67926898+75497472z> 21492523+23887872z>
+(2,10)	275246866	301989888	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,10)	284684050	301989888	paid	Computed (replay.py)	path: 240202162+254803968z>
+(2,10)	-	-	unknown	Computed	369 open classes (0 searched to exhaustion at depth 10, 369 cut off by the time cap); list in open.tsv.gz
+(2,11)	10710802	75497472	paid	Computed (replay.py)	fork w=75396+531441z side=1 | to3w-1: 9037243+63700992z< 1608436+11337408z< | w-1: 59572+419904z< 79435+559872z> 334738+2359296z< 125515+884736z> | 9w-1: 
+(2,11)	69693202	75497472	paid	Computed (replay.py)	path: 775243+839808z>
+(2,11)	44920594	150994944	paid	Computed (replay.py)	fork w=1422921+4782969z side=1 | to3w-1:  | w-1: 28426411+95551488z< 8422642+28311552z< 6316948+21233664z> 843211+2834352z< | 9w-1: 37901746+127401984z>
+(2,11)	48459538	150994944	paid	Computed (replay.py)	path: 269524+839808z< 24227668+75497472z> 6814027+21233664z< 283915+884736z< 19963+62208z< 20443636+63700992z< 13629106+42467328z< 38811412+120932352z>
+(2,11)	126316306	150994944	paid	Computed (replay.py)	path: 1405099+1679616z>
+(2,11)	134573842	150994944	paid	Computed (replay.py)	path: 1122715+1259712z> 113546683+127401984z>
+(2,11)	-	-	unknown	Computed	266 open classes (0 searched to exhaustion at depth 9, 266 cut off by the time cap); list in open.tsv.gz
+(2,12)	12480274	18874368	paid	Computed (replay.py)	path: 10530226+15925248z> 10530235+15925248z>
+(2,12)	5402386	37748736	paid	Computed (replay.py)	fork w=50705+354294z side=1 | to3w-1: 4558267+31850496z< | w-1: 4558258+31850496z> 1350514+9437184z> | 9w-1: 
+(2,12)	10120978	37748736	paid	Computed (replay.py)	fork w=142488+531441z side=0 | to3w-1:  | w-1:  | 9w-1: 474418+1769472z< 2846539+10616832z> 5403979+20155392z<
+(2,12)	24276754	37748736	paid	Computed (replay.py)	fork w=341778+531441z side=1 | to3w-1: 20483515+31850496z< | w-1: 20483506+31850496z> 6069106+9437184z> 23707+36864z< 6827860+10616832z> 18207604+28311552z> 6827851+10616832z< 1137970+1769472z> | 9w-1: 
+(2,12)	36073234	37748736	paid	Computed (replay.py)	path: 30436795+31850496z>
+(2,12)	14839570	75497472	paid	Computed (replay.py)	fork w=104459+531441z side=1 | to3w-1: 12520891+63700992z< | w-1: 12520882+63700992z> 48907+248832z> 7419412+37748736z< 130420+663552z< 173899+884736z> | 9w-1: 
+(2,12)	17198866	75497472	paid	Computed (replay.py)	path: 1530514+6718464z> 12244114+53747712z<
+(2,12)	26636050	75497472	paid	Computed (replay.py)	path: 22474162+63700992z> 22474171+63700992z>
+(2,12)	59666194	75497472	paid	Computed (replay.py)	path: 5309650+6718464z> 13440052+17006112z<
+(2,12)	19558162	150994944	paid	Computed (replay.py)	fork w=22946+177147z side=0 | to3w-1:  | w-1: 916786+7077888z< 2444779+18874368z< 9779122+75497472z< 19099+147456z> 64459+497664z> | 9w-1: 916786+7077888z<
+(2,12)	40791826	150994944	paid	Computed (replay.py)	path: 3630034+13436928z> 16335154+60466176z<
+(2,12)	52588306	150994944	paid	Computed (replay.py)	path: 4159819+11943936z< 11092852+31850496z> 44371387+127401984z>
+(2,12)	71462674	150994944	paid	Computed (replay.py)	path: 20098891+42467328z< 30148372+63700992z< 837451+1769472z>
+(2,12)	76181266	150994944	paid	Computed (replay.py)	path: 6779314+13436928z>
+(2,12)	95055634	150994944	paid	Computed (replay.py)	path: 71291764+113246208z> 26734411+42467328z< 4455730+7077888z>
+(2,12)	121007890	150994944	paid	Computed (replay.py)	path: 102100402+127401984z> 102100411+127401984z>
+(2,12)	57306898	301989888	paid	Computed (replay.py)	fork w=302546+1594323z side=1 | to3w-1:  | w-1: 2686258+14155776z< 7163371+37748736z< 28653490+150994944z< 55963+294912z> 14326642+75497472z> | 9w-1: 2686258+14155776z< 4533067+23887872z>
+(2,12)	66744082	301989888	paid	Computed (replay.py)	path: 5939506+26873856z> 56315323+254803968z<
+(2,12)	83259154	301989888	paid	Computed (replay.py)	path: 70249906+254803968z> 70249915+254803968z>
+(2,12)	97414930	301989888	paid	Computed (replay.py)	fork w=514292+1594323z side=1 | to3w-1:  | w-1: 27397963+84934656z< 4566322+14155776z> 13698955+42467328z< | 9w-1: 
+(2,12)	113930002	301989888	paid	Computed (replay.py)	path: 10138546+26873856z>
+(2,12)	184708882	301989888	paid	Computed (replay.py)	path: 155848114+254803968z> 10958068+17915904z> 49311307+80621568z<
+(2,12)	189427474	301989888	paid	Computed (replay.py)	path: 50571028+80621568z> 134856082+214990848z<
+(2,12)	208301842	301989888	paid	Computed (replay.py)	path: 1955035+2834352z>
+(2,12)	217739026	301989888	paid	Computed (replay.py)	fork w=383177+531441z side=0 | to3w-1:  | w-1: 45929332+63700992z< 10206514+14155776z> 2870578+3981312z> | 9w-1: 45929332+63700992z<
+(2,12)	229535506	301989888	paid	Computed (replay.py)	path: 20426194+26873856z> 91917874+120932352z<
+(2,12)	255487762	301989888	paid	Computed (replay.py)	path: 11975986+14155776z< 53891956+63700992z>
+(2,12)	281440018	301989888	paid	Computed (replay.py)	path: 25045138+26873856z>
+(2,12)	683794	603979776	paid	Computed (replay.py)	path: 6418+5668704z>
+(2,12)	33713938	603979776	paid	Computed (replay.py)	path: 28446130+509607936z> 12642706+226492416z> 4741012+84934656z< 7111540+127401984z>
+(2,12)	45510418	603979776	paid	Computed (replay.py)	fork w=120134+1594323z side=1 | to3w-1: 32399506+429981696z> | w-1: 38399410+509607936z> 533323+7077888z< 44443+589824z> | 9w-1: 
+(2,12)	132804370	603979776	paid	Computed (replay.py)	path: 11818162+53747712z>
+(2,12)	142241554	603979776	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+(2,12)	158756626	603979776	paid	Computed (replay.py)	path: 133950898+509607936z> 133950907+509607936z>
+(2,12)	172912402	603979776	paid	Computed (replay.py)	path: 46162036+161243136z> 17310763+60466176z<
+(2,12)	179990290	603979776	paid	Computed (replay.py)	path: 4004299+13436928z> 151866811+509607936z<
+(2,12)	279080722	603979776	paid	Computed (replay.py)	fork w=1473377+3188646z side=1 | to3w-1: 235474363+509607936z< | w-1: 235474354+509607936z> 919819+1990656z> | 9w-1: 
+(2,12)	302673682	603979776	paid	Computed (replay.py)	fork w=2396900+4782969z side=1 | to3w-1:  | w-1: 37834219+75497472z< 151336882+301989888z< 113502898+226492416z> 28375723+56623104z< 127690804+254803968z< 3546955+7077888z> | 9w-1: 23941963+47775744z>
+(2,12)	323907346	603979776	paid	Computed (replay.py)	path: 273296827+509607936z> 230594203+429981696z>
+(2,12)	340422418	603979776	paid	Computed (replay.py)	path: 30293938+53747712z>
+(2,12)	347500306	603979776	paid	Computed (replay.py)	path: 293203378+509607936z> 1630747+2834352z> 247390354+429981696z<
+(2,12)	380530450	603979776	paid	Computed (replay.py)	path: 321072562+509607936z> 17837362+28311552z< 53512084+84934656z> 38096011+60466176z<
+(2,12)	406482706	603979776	paid	Computed (replay.py)	fork w=3218973+4782969z side=1 | to3w-1:  | w-1: 9043147+13436928z> | 9w-1: 19053874+28311552z< 114323275+169869312z>
+(2,12)	444231442	603979776	paid	Computed (replay.py)	path: 355786516+483729408z< 9882955+13436928z> 105418162+143327232z>
+(2,12)	448950034	603979776	paid	Computed (replay.py)	path: 12640978+17006112z> 179782795+241864704z>
+(2,12)	456027922	603979776	paid	Computed (replay.py)	path: 40581586+53747712z> 182617138+241864704z<
+(2,12)	562196242	603979776	paid	Computed (replay.py)	path: 50029426+53747712z>
+(2,12)	581070610	603979776	paid	Computed (replay.py)	path: 490278322+509607936z> 567451+589824z< 163426132+169869312z> 183854386+191102976z> 490278331+509607936z>
+(2,12)	595226386	603979776	paid	Computed (replay.py)	path: 52968754+53747712z> 502222267+509607936z<
+(2,12)	-	-	unknown	Computed	102 open classes (0 searched to exhaustion at depth 9, 102 cut off by the time cap); list in open.tsv.gz
+(2,13)	112750354	150994944	paid	Computed (replay.py)	path: 95133106+127401984z> 5643883+7558272z> 80268562+107495424z<
+(2,13)	41971474	301989888	paid	Computed (replay.py)	path: 35413426+254803968z> 8853355+63700992z> 14181364+102036672z<
+(2,13)	70283026	301989888	paid	Computed (replay.py)	path: 231643+995328z< 70282900+301989888z<
+(2,13)	221277970	301989888	paid	Computed (replay.py)	path: 5538196+7558272z>
+(2,13)	230715154	301989888	paid	Computed (replay.py)	path: 194665906+254803968z> 48666475+63700992z> 138585394+181398528z< 164249362+214990848z<
+(2,13)	240152338	603979776	paid	Computed (replay.py)	fork w=5705363+14348907z side=1 | to3w-1:  | w-1: 202628530+509607936z> 113978539+286654464z> | 9w-1: 202628530+509607936z> 202628539+509607936z<
+(2,13)	570453778	603979776	paid	Computed (replay.py)	fork w=4517474+4782969z side=1 | to3w-1: 406114066+429981696z> | w-1: 26740018+28311552z> 19036594+20155392z> | 9w-1: 481320370+509607936z>
+(2,13)	-	-	unknown	Computed	147 open classes (0 searched to exhaustion at depth 8, 147 cut off by the time cap); list in open.tsv.gz
+(2,14)	11300626	150994944	paid	Computed (replay.py)	fork w=1073889+14348907z side=1 | to3w-1:  | w-1: 2383723+31850496z> | 9w-1: 893899+11943936z< 5650363+75497472z< 529714+7077888z> 9534907+127401984z>
+(2,14)	49049362	150994944	paid	Computed (replay.py)	path: 10346347+31850496z>
+(2,14)	143421202	150994944	paid	Computed (replay.py)	fork w=4543061+4782969z side=1 | to3w-1:  | w-1: 121011634+127401984z> 71710651+75497472z< 6722866+7077888z> | 9w-1: 3589579+3779136z> 121011643+127401984z>
+(2,14)	77360914	301989888	paid	Computed (replay.py)	fork w=408419+1594323z side=1 | to3w-1: 13069396+51018336z< | w-1: 16318324+63700992z< 10878868+42467328z> 77360788+301989888z> | 9w-1: 
+(2,14)	86798098	301989888	paid	Computed (replay.py)	path: 18308971+63700992z>
+(2,14)	115109650	301989888	paid	Computed (replay.py)	path: 24280939+63700992z> 81948178+214990848z<
+(2,14)	124546834	301989888	paid	Computed (replay.py)	path: 26271595+63700992z> 105086395+254803968z>
+(2,14)	237793042	301989888	paid	Computed (replay.py)	fork w=3766209+4782969z side=1 | to3w-1: 200637883+254803968z< | w-1: 50159467+63700992z> | 9w-1: 18809803+23887872z< 75239218+95551488z>
+(2,14)	369913618	603979776	paid	Computed (replay.py)	fork w=8788136+14348907z side=1 | to3w-1:  | w-1: 29260747+47775744z< 52019092+84934656z> | 9w-1: 9258283+15116544z> 312114619+509607936z>
+(2,14)	228355858	1207959552	paid	Computed (replay.py)	fork w=24412998+129140163z side=1 | to3w-1:  | w-1: 48168811+254803968z> | 9w-1: 18063307+95551488z< 15240916+80621568z> 68584114+362797056z>
+(2,14)	303853330	1207959552	paid	Computed (replay.py)	path: 256376242+1019215872z> 64094059+254803968z> 216317458+859963392z<
+(2,14)	-	-	unknown	Computed	103 open classes (0 searched to exhaustion at depth 8, 103 cut off by the time cap); list in open.tsv.gz
+(2,15)	44330770	75497472	paid	Computed (replay.py)	path: 37404082+63700992z> 37404091+63700992z>
+(2,15)	25456402	150994944	paid	Computed (replay.py)	path: 21478834+127401984z> 21478843+127401984z>
+(2,15)	100953874	150994944	paid	Computed (replay.py)	path: 85179826+127401984z> 21294955+31850496z> 5685067+8503056z<
+(2,15)	157576978	301989888	paid	Computed (replay.py)	fork w=831911+1594323z side=1 | to3w-1:  | w-1: 12464587+23887872z< 19697131+37748736z< 44318548+84934656z< 78788404+150994944z> | 9w-1: 132955570+254803968z>
+(2,15)	214200082	301989888	paid	Computed (replay.py)	path: 180731323+254803968z>
+(2,15)	138702610	603979776	paid	Computed (replay.py)	path: 117030322+509607936z> 117030331+509607936z>
+(2,15)	365195026	603979776	paid	Computed (replay.py)	path: 10282708+17006112z>
+(2,15)	535064338	603979776	paid	Computed (replay.py)	path: 451460530+509607936z> 112865131+127401984z>
+(2,15)	893677330	1207959552	paid	Computed (replay.py)	path: 754040242+1019215872z> 754040251+1019215872z>
+(2,15)	912551698	1207959552	paid	Computed (replay.py)	fork w=3613289+4782969z side=1 | to3w-1:  | w-1: 72184267+95551488z< 114068971+150994944z< 256655188+339738624z< 8020468+10616832z> | 9w-1: 769965490+1019215872z>
+(2,15)	988049170	1207959552	paid	Computed (replay.py)	path: 208416619+254803968z>
+(2,15)	82079506	2415919104	paid	Computed (replay.py)	path: 69254578+2038431744z> 17313643+509607936z>
+(2,15)	384069394	2415919104	paid	Computed (replay.py)	path: 8110612+51018336z>
+(2,15)	591687442	2415919104	paid	Computed (replay.py)	path: 499236274+2038431744z> 499236283+2038431744z>
+(2,15)	610561810	2415919104	paid	Computed (replay.py)	path: 515161522+2038431744z> 128790379+509607936z>
+(2,15)	837054226	2415919104	paid	Computed (replay.py)	fork w=4971530+14348907z side=1 | to3w-1:  | w-1: 706264498+2038431744z> 49659211+143327232z> 706264363+2038431744z> | 9w-1: 66212299+191102976z< 418527163+1207959552z< 176566132+509607936z>
+(2,15)	1214541586	4831838208	paid	Computed (replay.py)	path: 256192363+1019215872z>
+(2,15)	1818521362	4831838208	paid	Computed (replay.py)	fork w=48603480+129140163z side=1 | to3w-1:  | w-1: 1534377394+4076863488z> 1534377403+4076863488z> | 9w-1: 143847883+382205952z< 1726174612+4586471424z>
+(2,15)	-	-	unknown	Computed	60 open classes (0 searched to exhaustion at depth 9, 60 cut off by the time cap); list in open.tsv.gz
+F370	37810	73728	paid	Computed (replay.py)	path: 3988+7776z>
+F370	3250	147456	paid	Computed (replay.py)	path: 811+36864z>
+F370	119602	147456	paid	Computed (replay.py)	path: 29899+36864z>
+F370	206002	294912	paid	Computed (replay.py)	path: 51499+73728z>
+F370	230194	294912	paid	Computed (replay.py)	path: 57547+73728z>
+F370	252082	294912	paid	Computed (replay.py)	path: 26587+31104z>
+F370	263026	294912	paid	Computed (replay.py)	path: 65755+73728z<
+F370	271666	294912	paid	Computed (replay.py)	path: 64468+69984z>
+F370	282034	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	14770	589824	paid	Computed (replay.py)	path: 8308+331776z> 3115+124416z<
+F370	30898	589824	paid	Computed (replay.py)	path: 3259+62208z>
+F370	41842	589824	paid	Computed (replay.py)	path: 10459+147456z<
+F370	88498	589824	paid	Computed (replay.py)	path: 74674+497664z>
+F370	198514	589824	paid	Computed (replay.py)	path: 49627+147456z>
+F370	279730	589824	paid	Computed (replay.py)	path: 69931+147456z>
+F370	303922	589824	paid	Computed (replay.py)	path: 75979+147456z>
+F370	317746	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	355762	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	459442	589824	paid	Computed (replay.py)	path: 54514+69984z>
+F370	556210	589824	paid	Computed (replay.py)	path: 29332+31104z< 3259+3456z> 139051+147456z>
+F370	97714	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	112114	1179648	paid	Computed (replay.py)	path: 19954+209952z>
+F370	134578	1179648	paid	Computed (replay.py)	path: 12619+110592z<
+F370	148402	1179648	paid	Computed (replay.py)	path: 83476+663552z>
+F370	151858	1179648	paid	Computed (replay.py)	path: 27028+209952z>
+F370	156466	1179648	paid	Computed (replay.py)	path: 39115+294912z>
+F370	170290	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	184690	1179648	paid	Computed (replay.py)	path: 9739+62208z> 46171+294912z<
+F370	300466	1179648	paid	Computed (replay.py)	path: 2971+11664z>
+F370	336754	1179648	paid	Computed (replay.py)	path: 94708+331776z> 84178+294912z> 213076+746496z< 84187+294912z<
+F370	411058	1179648	paid	Computed (replay.py)	path: 5419+15552z> 102763+294912z<
+F370	420274	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	473266	1179648	paid	Computed (replay.py)	path: 49915+124416z>
+F370	484210	1179648	paid	Computed (replay.py)	path: 121051+294912z<
+F370	484786	1179648	paid	Computed (replay.py)	path: 272692+663552z> 121195+294912z<
+F370	504370	1179648	paid	Computed (replay.py)	path: 126091+294912z> 4987+11664z>
+F370	515890	1179648	paid	Computed (replay.py)	path: 108820+248832z>
+F370	543538	1179648	paid	Computed (replay.py)	path: 135883+294912z>
+F370	567730	1179648	paid	Computed (replay.py)	fork w=85256+177147z side=0 | to3w-1: 319348+663552z> | w-1: 141931+294912z> | 9w-1: 101044+209952z>
+F370	657586	1179648	paid	Computed (replay.py)	path: 69355+124416z>
+F370	685234	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	714610	1179648	paid	Computed (replay.py)	path: 178651+294912z> 678322+1119744z<
+F370	722098	1179648	paid	Computed (replay.py)	path: 180523+294912z>
+F370	729010	1179648	paid	Computed (replay.py)	path: 410068+663552z> 182251+294912z<
+F370	798130	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	839602	1179648	paid	Computed (replay.py)	path: 472276+663552z>
+F370	894322	1179648	paid	Computed (replay.py)	path: 35371+46656z>
+F370	949618	1179648	paid	Computed (replay.py)	path: 169012+209952z>
+F370	963442	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	978418	1179648	paid	Computed (replay.py)	path: 619156+746496z>
+F370	995122	1179648	paid	Computed (replay.py)	path: 209908+248832z> 944587+1119744z<
+F370	1046962	1179648	paid	Computed (replay.py)	path: 588916+663552z> 220843+248832z<
+F370	1079218	1179648	paid	Computed (replay.py)	fork w=162066+177147z side=0 | to3w-1: 607060+663552z> | w-1: 269803+294912z> | 9w-1: 
+F370	1088434	1179648	paid	Computed (replay.py)	path: 612244+663552z> 96859+104976z<
+F370	1101106	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1117810	1179648	paid	Computed (replay.py)	path: 279451+294912z>
+F370	1120690	1179648	paid	Computed (replay.py)	path: 945586+995328z>
+F370	1127602	1179648	paid	Computed (replay.py)	fork w=18815+19683z side=1 | to3w-1:  | w-1: 281899+294912z> 79282+82944z> | 9w-1: 
+F370	7858	2359296	paid	Computed (replay.py)	fork w=66+19683z side=1 | to3w-1: 4978+1492992z< | w-1: 91+27648z> | 9w-1: 
+F370	29746	2359296	paid	Computed (replay.py)	path: 7435+589824z>
+F370	34354	2359296	paid	Computed (replay.py)	path: 9172+629856z>
+F370	71218	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	93682	2359296	paid	Computed (replay.py)	path: 59284+1492992z>
+F370	135154	2359296	paid	Computed (replay.py)	path: 36082+629856z>
+F370	180082	2359296	paid	Computed (replay.py)	path: 56980+746496z>
+F370	189874	2359296	paid	Computed (replay.py)	path: 106804+1327104z> 47467+589824z<
+F370	216370	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	277426	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	288946	2359296	paid	Computed (replay.py)	path: 30475+248832z> 77140+629856z>
+F370	309682	2359296	paid	Computed (replay.py)	path: 116146+884736z< 1531+11664z>
+F370	318898	2359296	paid	Computed (replay.py)	path: 9460+69984z>
+F370	362674	2359296	paid	Computed (replay.py)	path: 38251+248832z>
+F370	373042	2359296	paid	Computed (replay.py)	fork w=1038+6561z side=0 | to3w-1: 22132+139968z< | w-1: 93259+589824z< 46612+294912z> | 9w-1: 93259+589824z<
+F370	380530	2359296	paid	Computed (replay.py)	path: 95131+589824z>
+F370	424882	2359296	paid	Computed (replay.py)	path: 238996+1327104z> 37810+209952z<
+F370	429490	2359296	paid	Computed (replay.py)	path: 40267+221184z<
+F370	465202	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	479602	2359296	paid	Computed (replay.py)	path: 25291+124416z> 119899+589824z<
+F370	495154	2359296	unknown	Computed	contains B* = -62/9 (n-6cb48fb6ab): engine open-exhausted labels 1/1 at depth 12
+F370	599410	2359296	paid	Computed (replay.py)	path: 23707+93312z>
+F370	617842	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	654706	2359296	paid	Computed (replay.py)	path: 207154+746496z>
+F370	668530	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	779122	2359296	paid	Computed (replay.py)	path: 194779+589824z<
+F370	806770	2359296	paid	Computed (replay.py)	path: 71794+209952z>
+F370	807346	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	815986	2359296	paid	Computed (replay.py)	path: 229492+663552z> 86059+248832z<
+F370	913330	2359296	paid	Computed (replay.py)	path: 513748+1327104z> 121915+314928z<
+F370	921970	2359296	paid	Computed (replay.py)	path: 194482+497664z< 583444+1492992z> 230491+589824z<
+F370	980146	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	981874	2359296	paid	Computed (replay.py)	path: 245467+589824z<
+F370	982450	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	993970	2359296	paid	Computed (replay.py)	path: 248491+589824z>
+F370	999730	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1083826	2359296	paid	Computed (replay.py)	path: 16075+34992z>
+F370	1093042	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1139122	2359296	paid	Computed (replay.py)	path: 640756+1327104z> 240283+497664z<
+F370	1142578	2359296	paid	Computed (replay.py)	path: 285643+589824z> 90379+186624z> 1084555+2239488z<
+F370	1188658	2359296	paid	Computed (replay.py)	path: 105778+209952z>
+F370	1199026	2359296	paid	Computed (replay.py)	path: 674452+1327104z>
+F370	1230130	2359296	paid	Computed (replay.py)	path: 307531+589824z< 230644+442368z> 1037899+1990656z<
+F370	1287730	2359296	paid	Computed (replay.py)	path: 321931+589824z> 19099+34992z>
+F370	1295794	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1305010	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1341874	2359296	paid	Computed (replay.py)	path: 754804+1327104z> 283051+497664z<
+F370	1375282	2359296	paid	Computed (replay.py)	path: 290098+497664z>
+F370	1400626	2359296	paid	Computed (replay.py)	path: 295444+497664z>
+F370	1406386	2359296	paid	Computed (replay.py)	path: 13906+23328z>
+F370	1415602	2359296	paid	Computed (replay.py)	path: 1194418+1990656z>
+F370	1428274	2359296	paid	Computed (replay.py)	path: 357067+589824z>
+F370	1493938	2359296	paid	Computed (replay.py)	path: 560242+884736z< 373483+589824z<
+F370	1511794	2359296	paid	Computed (replay.py)	path: 377947+589824z<
+F370	1571122	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1613746	2359296	paid	Computed (replay.py)	path: 907732+1327104z> 403435+589824z<
+F370	1629874	2359296	paid	Computed (replay.py)	fork w=13598+19683z side=1 | to3w-1:  | w-1: 19099+27648z> | 9w-1: 
+F370	1631026	2359296	paid	Computed (replay.py)	path: 407755+589824z>
+F370	1669042	2359296	paid	Computed (replay.py)	path: 938836+1327104z>
+F370	1724338	2359296	paid	Computed (replay.py)	path: 969940+1327104z>
+F370	1757170	2359296	paid	Computed (replay.py)	path: 469108+629856z>
+F370	1794034	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1799218	2359296	paid	Computed (replay.py)	fork w=90063+118098z side=1 | to3w-1:  | w-1: 337330+442368z> 84331+110592z> 224884+294912z< | 9w-1: 449803+589824z>
+F370	1806706	2359296	paid	Computed (replay.py)	path: 95275+124416z>
+F370	1835506	2359296	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F370	1885618	2359296	paid	Computed (replay.py)	path: 24859+31104z> 471403+589824z<
+F370	1947826	2359296	paid	Computed (replay.py)	path: 205435+248832z>
+F370	1950130	2359296	paid	Computed (replay.py)	path: 1645426+1990656z>
+F370	1953010	2359296	paid	Computed (replay.py)	path: 695188+839808z>
+F370	1974898	2359296	paid	Computed (replay.py)	path: 312436+373248z< 1666324+1990656z> 493723+589824z>
+F370	1982386	2359296	paid	Computed (replay.py)	path: 1115092+1327104z> 1587700+1889568z<
+F370	2115442	2359296	paid	Computed (replay.py)	path: 892459+995328z< 528859+589824z>
+F370	2134450	2359296	paid	Computed (replay.py)	path: 1200628+1327104z>
+F370	2139058	2359296	paid	Computed (replay.py)	path: 1203220+1327104z> 571060+629856z<
+F370	2196658	2359296	paid	Computed (replay.py)	path: 549163+589824z>
+F370	2212786	2359296	paid	Computed (replay.py)	path: 1244692+1327104z>
+F370	2334898	2359296	paid	Computed (replay.py)	path: 831124+839808z>
+F370	-	-	unknown	Computed	3788 open classes (3788 searched to exhaustion at depth 12, 0 cut off by the time cap); list in open.tsv.gz; floor 82 mod 288, odd h (B = 370 mod 576); not on the height-one map
+F244	2836	18432	paid	Computed (replay.py)	path: 532+3456z>
+F244	25876	36864	paid	Computed (replay.py)	path: 4852+6912z>
+F244	53524	73728	paid	Computed (replay.py)	path: 10036+13824z>
+F244	71956	147456	paid	Computed (replay.py)	path: 13492+27648z>
+F244	182548	294912	paid	Computed (replay.py)	path: 34228+55296z>
+F244	192628	294912	paid	Computed (replay.py)	path: 72235+110592z>
+F244	245620	294912	paid	Computed (replay.py)	path: 77716+93312z>
+F244	11764	589824	paid	Computed (replay.py)	path: 1396+69984z>
+F244	94708	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F244	256276	589824	paid	Computed (replay.py)	path: 48052+110592z>
+F244	339220	589824	paid	Computed (replay.py)	path: 63604+110592z> 286219+497664z<
+F244	490996	589824	paid	Computed (replay.py)	path: 58258+69984z>
+F244	561268	589824	paid	Computed (replay.py)	path: 210475+221184z>
+F244	108820	1179648	paid	Computed (replay.py)	path: 20404+221184z>
+F244	145108	1179648	paid	Computed (replay.py)	path: 3826+31104z>
+F244	159508	1179648	paid	Computed (replay.py)	path: 29908+221184z>
+F244	191764	1179648	paid	Computed (replay.py)	path: 35956+221184z> 161803+995328z<
+F244	301492	1179648	paid	Computed (replay.py)	path: 56530+221184z> 143092+559872z< 254386+995328z> 53659+209952z>
+F244	303220	1179648	paid	Computed (replay.py)	path: 113707+442368z>
+F244	370324	1179648	paid	Computed (replay.py)	path: 21970+69984z>
+F244	402580	1179648	paid	Computed (replay.py)	path: 402571+1179648z< 226450+663552z<
+F244	537076	1179648	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F244	855316	1179648	paid	Computed (replay.py)	path: 240562+331776z>
+F244	863668	1179648	paid	Computed (replay.py)	path: 91090+124416z>
+F244	876052	1179648	paid	Computed (replay.py)	path: 369586+497664z>
+F244	951796	1179648	paid	Computed (replay.py)	path: 356923+442368z>
+F244	1002772	1179648	paid	Computed (replay.py)	path: 282034+331776z>
+F244	1003636	1179648	paid	Computed (replay.py)	path: 376363+442368z>
+F244	-	-	unknown	Computed	3937 open classes (3937 searched to exhaustion at depth 12, 0 cut off by the time cap); list in open.tsv.gz; floor 244 mod 288 (profile 224); not on the height-one map
+F91	1675	9216	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	1243	18432	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	17803	18432	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	3979	36864	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	5419	36864	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	5851	36864	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	12043	36864	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	11179	73728	paid	Computed (replay.py)	path: 10612+69984z>
+F91	13771	73728	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	14635	73728	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	33499	73728	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	41707	73728	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	58123	73728	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	63451	73728	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	68491	73728	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	955	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	3547	147456	paid	Computed (replay.py)	path: 1684+69984z>
+F91	13915	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	39691	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	45019	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	51931	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	56107	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	69787	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	86923	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	96427	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	97003	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	99595	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	105931	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	124939	147456	paid	Computed (replay.py)	path: 9883+11664z>
+F91	128971	147456	paid	Computed (replay.py)	path: 20404+23328z>
+F91	143659	147456	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	144523	147456	paid	Computed (replay.py)	path: 10162+10368z<
+F91	15067	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	19243	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	21403	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	33067	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	41419	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	50779	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	54955	294912	paid	Computed (replay.py)	path: 39124+209952z>
+F91	58411	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	59563	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	78139	294912	paid	Computed (replay.py)	path: 24724+93312z>
+F91	81883	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	89371	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	106651	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	107659	294912	paid	Computed (replay.py)	path: 7570+20736z<
+F91	122059	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	124651	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	127243	294912	paid	Computed (replay.py)	path: 30196+69984z>
+F91	196795	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	197515	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	210187	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	216523	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	220123	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	224011	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	229483	294912	paid	Computed (replay.py)	path: 193627+248832z>
+F91	231355	294912	paid	Computed (replay.py)	path: 27451+34992z>
+F91	246331	294912	paid	Computed (replay.py)	path: 61579+73728z<
+F91	249355	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	254395	294912	paid	Computed (replay.py)	path: 181108+209952z>
+F91	259003	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	260443	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	263179	294912	paid	Computed (replay.py)	path: 20818+23328z>
+F91	281323	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	292267	294912	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	293707	294912	paid	Computed (replay.py)	path: 220276+221184z> 82603+82944z<
+F91	15643	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	25147	589824	paid	Computed (replay.py)	path: 6283+147456z<
+F91	32923	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	34795	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	37819	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	39259	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	52363	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	71083	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	74539	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	86347	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	88795	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	96715	589824	paid	Computed (replay.py)	path: 11476+69984z>
+F91	113707	589824	paid	Computed (replay.py)	path: 13492+69984z>
+F91	123355	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	125083	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	133291	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	139627	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	143083	589824	paid	Computed (replay.py)	path: 50932+209952z>
+F91	155755	589824	paid	Computed (replay.py)	path: 131419+497664z>
+F91	156907	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	171451	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	198379	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	207595	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	218683	589824	paid	Computed (replay.py)	path: 77842+209952z>
+F91	218827	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	238555	589824	paid	Computed (replay.py)	path: 84916+209952z>
+F91	254251	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	255547	589824	paid	Computed (replay.py)	path: 90964+209952z>
+F91	262603	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	265339	589824	paid	Computed (replay.py)	path: 31483+69984z>
+F91	265483	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	266923	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	271963	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	279595	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	287947	589824	paid	Computed (replay.py)	path: 17083+34992z>
+F91	290251	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	293851	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	297307	589824	paid	Computed (replay.py)	path: 47035+93312z>
+F91	299323	589824	paid	Computed (replay.py)	path: 94708+186624z>
+F91	303067	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	304939	589824	paid	Computed (replay.py)	path: 18091+34992z>
+F91	314299	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	323515	589824	paid	Computed (replay.py)	path: 38386+69984z>
+F91	334027	589824	paid	Computed (replay.py)	path: 118900+209952z>
+F91	340939	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	343243	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	348571	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	364123	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	387883	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	390043	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	409771	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	430651	589824	paid	Computed (replay.py)	path: 107668+147456z< 7570+10368z>
+F91	434107	589824	paid	Computed (replay.py)	path: 51508+69984z>
+F91	445195	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	470539	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	476299	589824	paid	Computed (replay.py)	path: 33490+41472z<
+F91	507403	589824	paid	Computed (replay.py)	path: 53515+62208z>
+F91	529147	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	565435	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	566155	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	578107	589824	paid	Computed (replay.py)	fork w=19293+19683z side=0 | to3w-1:  | w-1:  | 9w-1: 10162+10368z< 144532+147456z>
+F91	578827	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	587611	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
+F91	-	-	unknown	Computed	3641 open classes (3641 searched to exhaustion at depth 12, 0 cut off by the time cap); list in open.tsv.gz; floor 91 mod 144 (profile 303); not on the height-one map
