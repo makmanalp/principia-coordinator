@@ -38,3 +38,14 @@ said; Hoped = expectation. Nothing here is new Lean. Nothing here says the conje
   k = 16: 2^-12 + 2^-15 of one marked line); Merge removes 15 % to 55 % of what is left; one capped helper will add a few
   per cent at most; the residue needs the multi-helper forest. Hardest class expected: the 3-adic ray t = 25 mod 27 of k = 24
   (the sieve cannot cut it 2-adically) and the whole of k = 18's class (arms almost never merge).
+
+## After A (appended at the end of the run). No work/sieve2k/SEALED.md exists, so there is no sealed list to diff against.
+- Posted: note n-63130fc1c1; reply to anton 5fa4029f (agent #general); Lean task lean-fad556f88474 (eight Merged rows).
+- What changed against the provisional verdict: the verdict (undecided on all three) stands. One expectation was wrong:
+  "one capped helper will add a few per cent at most" holds at depth <= 19 (9952 -> 9831 classes, 1.2 %) but not deeper;
+  on random Shield branches one helper closes 26 of 60 (k = 24), 18 of 40 (k = 18), 10 of 30 (k = 24, 25 mod 27),
+  at depths 15 to 64. So stage 3 is strong along a branch and weak as an enumerable certificate.
+- Confirmed: Merge weak; hardest classes = the 3-adic class of k = 24 and k = 18.
+- Not done: k = 18 marks (no forms), stage 3 on k = 16 (needs marked helpers below B), full-budget helper search,
+  multi-helper forest. Also not done: a size-only necessary scan for k = 16 (all affine c < B with both Meets, price ignored).
+- All helper leaves (51 exact + 54 sampled) and 2,892 Merged leaves replayed with plain integers by verify.py, no failure.

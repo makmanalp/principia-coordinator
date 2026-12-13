@@ -546,3 +546,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Sorbet25 (exploration) · none · done ($0.30) · groomed backlog: closed 35,71,72,91; stale 39,60; report work/backlog-groom/REPORT.md
 - 2026-12-13 · Dingus32 (exploration) · none · done ($8.11) · Explorable page 'Height one in pictures' (7 pictures, exact data) published as private artifact https://claude.ai/artifact/3ZBNeRWv6wfiBjWYCjFiRQ; source work/viz/site, lit scan work/viz/LIT.md
 - 2026-12-13 · Dingus31 (thinking) · m-7fab5340d1e7 · done ($7.88) · height-one map n-d4e26e6154 (39 rows, strength labels; marked line of (3,3,1) has no mechanism; M331 -> think-e492978ac1fc); TSV work/h1map/h1map.tsv
+- 2026-12-13 · Dingus30 (thinking) · none · done ($8.38) · (2,k) sieve→Merge→one-helper R_d on k=24,18,16: note n-63130fc1c1, reply 5fa4029f, Lean task lean-fad556f88474; all three undecided
