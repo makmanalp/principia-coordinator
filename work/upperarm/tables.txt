@@ -1,0 +1,274 @@
+## T1 contact frequency per class: share with >=1 contact at L1 (up) / L0 (low), mean counts
+row	depth	group	n	up>0	low>0	mean_up	mean_low
+(2,1)	13	closed	54	0.815	0.815	1.00	1.67
+(2,1)	13	open	200	0.150	0.415	0.20	0.92
+(2,1)	14	closed	127	0.835	0.835	1.36	2.02
+(2,1)	14	open	200	0.095	0.440	0.12	1.26
+(2,1)	15	closed	324	0.864	0.877	1.60	2.67
+(2,1)	15	open	200	0.170	0.450	0.22	1.29
+(2,1)	16	closed	873	0.875	0.883	1.88	3.01
+(2,1)	16	open	200	0.170	0.485	0.35	1.65
+(2,1)	17	closed	2244	0.891	0.905	2.26	3.66
+(2,1)	17	open	200	0.260	0.540	0.43	1.97
+(2,1)	18	open	200	0.240	0.575	0.53	2.42
+(2,1)	19	open	200	0.255	0.620	0.62	3.15
+(2,1)	20	open	200	0.230	0.685	0.62	3.83
+(2,2)	13	closed	290	0.931	0.997	2.01	4.04
+(2,2)	13	open	200	0.340	0.890	0.59	3.89
+(2,2)	14	closed	683	0.953	0.994	2.31	4.66
+(2,2)	14	open	200	0.390	0.950	0.86	4.00
+(2,2)	15	closed	1593	0.949	0.993	2.73	5.73
+(2,2)	15	open	200	0.315	0.925	0.91	4.82
+(2,2)	16	closed	30	0.967	1.000	2.90	5.13
+(2,2)	16	open	200	0.365	0.945	1.50	6.83
+(2,2)	17	closed	32	0.938	1.000	2.06	9.16
+(2,2)	17	open	200	0.405	0.950	1.61	7.56
+(2,2)	18	open	200	0.415	0.955	1.92	9.10
+(2,2)	19	open	200	0.405	0.955	1.52	12.86
+(2,2)	20	open	200	0.450	0.970	2.17	12.90
+(2,3)	13	closed	86	0.895	0.895	1.48	2.59
+(2,3)	13	open	200	0.145	0.695	0.23	2.36
+(2,3)	14	closed	218	0.876	0.904	1.73	3.17
+(2,3)	14	open	200	0.195	0.670	0.35	2.81
+(2,3)	15	closed	583	0.914	0.952	2.10	4.11
+(2,3)	15	open	200	0.225	0.735	0.53	3.91
+(2,3)	16	closed	12	1.000	0.917	2.33	3.75
+(2,3)	16	open	200	0.255	0.810	0.58	5.22
+(2,3)	17	closed	23	0.870	1.000	2.39	6.30
+(2,3)	17	open	200	0.220	0.820	0.68	6.60
+(2,3)	18	open	200	0.200	0.840	0.64	8.20
+(2,3)	19	open	200	0.260	0.880	1.06	11.57
+(2,3)	20	open	200	0.280	0.895	1.12	13.90
+(2,4)	13	closed	227	0.885	0.938	2.00	3.48
+(2,4)	13	open	200	0.270	0.530	0.54	1.30
+(2,4)	14	closed	494	0.907	0.933	2.46	3.68
+(2,4)	14	open	200	0.225	0.500	0.49	1.61
+(2,4)	15	closed	14	0.929	1.000	2.71	4.07
+(2,4)	15	open	200	0.200	0.600	0.51	1.77
+(2,4)	16	closed	11	0.818	1.000	1.64	2.82
+(2,4)	16	open	200	0.230	0.630	0.82	3.04
+(2,4)	17	closed	15	1.000	1.000	3.20	9.20
+(2,4)	17	open	200	0.260	0.635	0.85	3.58
+(2,4)	18	open	200	0.240	0.655	0.74	3.56
+(2,4)	19	open	200	0.315	0.680	0.81	4.96
+(2,4)	20	open	200	0.320	0.695	0.97	5.63
+
+## T2 contacts by arm, branch, profile (all rows/depths), open vs closed classes
+closed	low	9c-1	244/288	1426
+closed	low	9c-1	370/576	1249
+closed	low	9c-1	82/288	34
+closed	low	9c-1	82/576	472
+closed	low	9c-1	91/144	3935
+closed	low	c	244/288	11040
+closed	low	c	370/576	3430
+closed	low	c	82/288	210
+closed	low	c	82/576	2772
+closed	low	c	91/144	7759
+closed	up	9c-1	244/288	1867
+closed	up	9c-1	370/576	1070
+closed	up	9c-1	82/288	128
+closed	up	9c-1	82/576	1108
+closed	up	9c-1	91/144	3205
+closed	up	c	244/288	3524
+closed	up	c	370/576	1366
+closed	up	c	82/288	115
+closed	up	c	82/576	1022
+closed	up	c	91/144	4293
+open	low	9c-1	244/288	1181
+open	low	9c-1	370/576	903
+open	low	9c-1	82/288	4
+open	low	9c-1	82/576	312
+open	low	9c-1	91/144	4096
+open	low	c	244/288	12496
+open	low	c	370/576	3096
+open	low	c	82/288	82
+open	low	c	82/576	2229
+open	low	c	91/144	7296
+open	up	9c-1	244/288	273
+open	up	9c-1	370/576	147
+open	up	9c-1	82/288	2
+open	up	9c-1	82/576	140
+open	up	9c-1	91/144	848
+open	up	c	244/288	1331
+open	up	c	370/576	457
+open	up	c	82/288	42
+open	up	c	82/576	348
+open	up	c	91/144	1436
+
+## T3 3-exponent b of the helper slope c1 = 2^a 3^b, by arm and branch
+low	9c-1	b=2	2665
+low	9c-1	b=3	2330
+low	9c-1	b=4	1937
+low	9c-1	b=5	2440
+low	9c-1	b=6	1181
+low	9c-1	b=7	1200
+low	9c-1	b=8	728
+low	9c-1	b=9	480
+low	9c-1	b=10	319
+low	9c-1	b=11	181
+low	9c-1	b=12	91
+low	9c-1	b=13	36
+low	9c-1	b=14	16
+low	9c-1	b=15	8
+low	c	b=2	6889
+low	c	b=3	6390
+low	c	b=4	6974
+low	c	b=5	5669
+low	c	b=6	4789
+low	c	b=7	5850
+low	c	b=8	4178
+low	c	b=9	2852
+low	c	b=10	2922
+low	c	b=11	1775
+low	c	b=12	1380
+low	c	b=13	468
+low	c	b=14	168
+low	c	b=15	79
+low	c	b=16	20
+low	c	b=17	7
+up	9c-1	b=2	1381
+up	9c-1	b=3	908
+up	9c-1	b=4	1183
+up	9c-1	b=5	778
+up	9c-1	b=6	767
+up	9c-1	b=7	1066
+up	9c-1	b=8	689
+up	9c-1	b=9	510
+up	9c-1	b=10	553
+up	9c-1	b=11	417
+up	9c-1	b=12	353
+up	9c-1	b=13	139
+up	9c-1	b=14	30
+up	9c-1	b=15	8
+up	9c-1	b=16	2
+up	9c-1	b=17	4
+up	c	b=2	965
+up	c	b=3	1388
+up	c	b=4	1357
+up	c	b=5	1354
+up	c	b=6	1373
+up	c	b=7	1706
+up	c	b=8	1412
+up	c	b=9	1008
+up	c	b=10	1149
+up	c	b=11	863
+up	c	b=12	805
+up	c	b=13	340
+up	c	b=14	90
+up	c	b=15	84
+up	c	b=16	31
+up	c	b=17	9
+
+## T4 meet step relative to the arm length (K - meet), by arm and branch
+low	9c-1	K-meet=0	3151
+low	9c-1	K-meet=1	1976
+low	9c-1	K-meet=2	1635
+low	9c-1	K-meet=3	1291
+low	9c-1	K-meet=4	1225
+low	9c-1	K-meet=5	1003
+low	9c-1	K-meet=6	840
+low	9c-1	K-meet=7	668
+low	9c-1	K-meet=8	528
+low	9c-1	K-meet=9	423
+low	9c-1	K-meet=10	279
+low	9c-1	K-meet=11	205
+low	9c-1	K-meet=12	183
+low	9c-1	K-meet=13	102
+low	9c-1	K-meet=14	57
+low	9c-1	K-meet=15	29
+low	9c-1	K-meet=16	16
+low	9c-1	K-meet=17	1
+low	c	K-meet=0	10435
+low	c	K-meet=1	7258
+low	c	K-meet=2	6024
+low	c	K-meet=3	4694
+low	c	K-meet=4	3986
+low	c	K-meet=5	3360
+low	c	K-meet=6	2623
+low	c	K-meet=7	2225
+low	c	K-meet=8	1956
+low	c	K-meet=9	1676
+low	c	K-meet=10	1036
+low	c	K-meet=11	873
+low	c	K-meet=12	644
+low	c	K-meet=13	664
+low	c	K-meet=14	944
+low	c	K-meet=15	1159
+low	c	K-meet=16	242
+low	c	K-meet=17	206
+low	c	K-meet=18	175
+low	c	K-meet=19	120
+low	c	K-meet=20	110
+up	9c-1	K-meet=0	3183
+up	9c-1	K-meet=1	978
+up	9c-1	K-meet=2	899
+up	9c-1	K-meet=3	554
+up	9c-1	K-meet=4	658
+up	9c-1	K-meet=5	596
+up	9c-1	K-meet=6	411
+up	9c-1	K-meet=7	311
+up	9c-1	K-meet=8	311
+up	9c-1	K-meet=9	340
+up	9c-1	K-meet=10	290
+up	9c-1	K-meet=11	137
+up	9c-1	K-meet=12	73
+up	9c-1	K-meet=13	19
+up	9c-1	K-meet=14	11
+up	9c-1	K-meet=15	11
+up	9c-1	K-meet=16	6
+up	c	K-meet=0	4345
+up	c	K-meet=1	1865
+up	c	K-meet=2	1948
+up	c	K-meet=3	1414
+up	c	K-meet=4	1276
+up	c	K-meet=5	905
+up	c	K-meet=6	616
+up	c	K-meet=7	543
+up	c	K-meet=8	427
+up	c	K-meet=9	291
+up	c	K-meet=10	138
+up	c	K-meet=11	91
+up	c	K-meet=12	32
+up	c	K-meet=13	18
+up	c	K-meet=14	17
+up	c	K-meet=15	4
+up	c	K-meet=16	4
+
+## T5 other end of the contact edge
+low	9c-1	-	11629
+low	9c-1	L0	1716
+low	9c-1	L1	267
+low	c	-	46971
+low	c	L0	1716
+low	c	L1	1723
+up	9c-1	-	6576
+up	9c-1	L0	1743
+up	9c-1	L1	469
+up	c	-	13178
+up	c	L0	287
+up	c	L1	469
+
+## T6 centring (n-4ce0013262 sense, |delta|<=1/2 on the contacted arm)
+low	0	9870
+low	1	54152
+up	0	872
+up	1	21850
+max |delta| on contacted arm: 579.1382
+
+## T7 closed classes: last hop of the paid path (upper end), profile and slope
+91/144	2^173^4	125
+82/576	2^203^2	115
+244/288	2^53^12	113
+244/288	2^203^3	100
+91/144	2^133^7	90
+370/576	2^203^2	81
+91/144	2^43^12	80
+244/288	2^53^11	75
+244/288	2^53^13	70
+91/144	2^43^11	69
+91/144	2^143^7	68
+91/144	2^153^7	68
+91/144	2^163^4	66
+91/144	2^153^6	64
+91/144	2^183^2	61
+census vs re-solve: {('paid', 'paid'): 5024, ('merged', 'merged'): 1189, ('fork', 'fork'): 397, ('fork', 'fork(census)'): 1323}

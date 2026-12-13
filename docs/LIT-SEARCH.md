@@ -65,7 +65,8 @@ the tool loads keys itself. Without keys the keyed sources print one line and ar
 |---|---|---|
 | classic literature (1970s–2000s, journals, surveys) | `zbmath` with an MSC filter (11B83 = Collatz/3x+1; also 11B37, 37A45, 37P20) | `./p lit zbmath "stopping time" --msc 11B83` |
 | recent preprints, abstracts | `arxiv` (`ti:`, `au:`, `abs:`, `cat:` prefixes work) | `./p lit arxiv 'au:Krasikov AND ti:3x'` |
-| "papers like this one", who cites it | `s2 --recs <arXiv:id\|DOI:..>`, `s2 --cites <id>`, `openalex --cites <W-id>` (keys) | `./p lit s2 --recs arXiv:1909.03562` |
+| who cites X / what X cites (keyless) | `cites <DOI\|arXiv id\|W-id\|title>`, `refs <id>` (OpenAlex; `--sort cited\|date`; a title resolves to the best match, printed on stderr) | `./p lit cites arXiv:2105.14697 --n 5 --sort date` |
+| "papers like this one" | `s2 --recs <arXiv:id\|DOI:..>` (key) | `./p lit s2 --recs arXiv:1909.03562` |
 | a phrase inside papers' full text | `s2 --snippets` (key) | `./p lit s2 --snippets "Krasikov-Lagarias"` |
 | folklore, "is this known?", heuristics | `mo` (MathOverflow), then `mse` | `./p lit mo "collatz 2-adic conjugacy"` |
 | an integer sequence you computed | `oeis` (terms, or words); Cloudflare sometimes blocks it: use WebFetch then | `./p lit oeis "0,1,7,2,5,8,16,3,19"` |
@@ -91,7 +92,7 @@ finds Everett 1977, which no keyword query does. arxiv/zbmath/SE first require e
 retry once relaxed around the first capitalised or numeric word, so put the topic word first ("Collatz
 cycles Simons de Weger", not "Simons ... Collatz"). Crossref matches any word: add "Collatz" or "3x+1".
 Names of people and classic theorems work best in `zbmath`/`arxiv`; long natural-language queries work
-best in `mo`, `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no key configured" line
+best in `mo` (a question hit carries the question body as its abstract), `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no key configured" line
 (`--anon` tries s2/openalex on the shared anonymous pool).
 
 ## Downloads and extraction

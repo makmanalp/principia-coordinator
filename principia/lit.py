@@ -57,6 +57,8 @@ Keyless sources:
 Key-ready sources (principia.toml [lit] or env; otherwise one "no key configured" line):
   s2          Semantic Scholar search          (s2_key / S2_API_KEY). --recs <paperId|arXiv:..|DOI:..>
               papers like this; --cites <id> citing papers; --snippets full-text snippet search
+  cites       works citing <DOI|arXiv id|W-id|title> (OpenAlex, keyless; --sort cited|date)
+  refs        works that <id|title> cites (OpenAlex, keyless; one batched call)
   openalex    OpenAlex works search            (openalex_key / OPENALEX_API_KEY). --cites <W-id> citing works
   exa         Exa search, category research paper (exa_key / EXA_API_KEY)
   --slow      patient mode (or PRINCIPIA_LIT_SLOW=1): pacing x3 (>= 3 s per host), 429/503 retried 3x
@@ -543,6 +545,16 @@ def _stackexchange(site, label):
         if d.get("error_id"):
             raise Unavailable(f"{label}: {d.get('error_name')} {d.get('error_message')}",
                               "rate-limited" if "throttle" in str(d.get("error_name")) else None)
+        bodies = {}
+        qids = sorted({str(it["question_id"]) for it in d.get("items") or []
+                       if it.get("item_type", "question") == "question" and it.get("question_id")})
+        if qids:
+            try:
+                bd = fetch_json(f"https://api.stackexchange.com/2.3/questions/{';'.join(qids)}?" + _q(
+                    {"site": site, "filter": "withbody", "pagesize": len(qids)}), pace="se")
+                bodies = {str(x.get("question_id")): x.get("body") for x in bd.get("items") or []}
+            except (urllib.error.URLError, ValueError, OSError):
+                pass  # the excerpt still stands
         base = "https://mathoverflow.net" if site == "mathoverflow" else "https://math.stackexchange.com"
         out = []
         for it in d.get("items") or []:
@@ -552,7 +564,7 @@ def _stackexchange(site, label):
             yr = time.gmtime(it["creation_date"]).tm_year if it.get("creation_date") else None
             out.append(hit(label, it.get("title", ""), year=yr, id=f"{label}:{qid}" + ("a" if kind == "answer" else ""),
                            url=url, snippet=f"({kind}, score {it.get('score', 0)}) {it.get('excerpt', '')}",
-                           abstract=it.get("excerpt", "")))
+                           abstract=(bodies.get(str(qid)) if kind == "question" else None) or it.get("excerpt", "")))
         return out
     return run
 
@@ -1502,7 +1514,8 @@ def _need_key(source, o):
     k = key_for(source)
     if not k and not o.get("anon"):
         name, envs = KEYS[source]
-        raise Unavailable(f"{source}: no key configured ([lit] {name} in principia.toml or ${envs[0]}; --anon to try without)", "no-key")
+        raise Unavailable(f"{source}: no key configured ([lit] {name} in principia.toml or ${envs[0]}; --anon to try without)"
+                          + ("; keyless citation chasing: `lit cites <id>` / `lit refs <id>` (OpenAlex)" if source == "s2" else ""), "no-key")
     return k
 
 
@@ -1543,17 +1556,77 @@ def src_openalex(q, n, o):
     else:
         p["search"] = q
     d = fetch_json("https://api.openalex.org/works?" + _q(p), headers=h)
-    out = []
-    for r in d.get("results") or []:
-        ids = r.get("ids") or {}
-        src = ((r.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
-        doi = r.get("doi") or ids.get("doi")
-        out.append(hit("openalex", r.get("display_name") or "", year=r.get("publication_year"),
-                       authors=[(a.get("author") or {}).get("display_name") for a in r.get("authorships") or []],
-                       doi=doi, arxiv=_arxiv_from_doi(re.sub(r"^https?://doi\.org/", "", doi or "")),
-                       url=r.get("id"), id=None if doi else (r.get("id") or "").rsplit("/", 1)[-1], snippet=src,
-                       abstract=openalex_abstract(r.get("abstract_inverted_index"))))
-    return out
+    return [_oa_hit(r) for r in d.get("results") or []]
+
+
+OA = "https://api.openalex.org"
+OA_SELECT = "id,doi,display_name,publication_year,authorships,ids,primary_location,abstract_inverted_index,cited_by_count"
+OA_BATCH = 50
+
+
+def _oa_hit(r, label="openalex"):
+    ids = r.get("ids") or {}
+    src = ((r.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
+    if r.get("cited_by_count") is not None:
+        src = (src + " " if src else "") + f"[cited {r['cited_by_count']}]"
+    doi = r.get("doi") or ids.get("doi")
+    return hit(label, r.get("display_name") or "", year=r.get("publication_year"),
+               authors=[(a.get("author") or {}).get("display_name") for a in r.get("authorships") or []],
+               doi=doi, arxiv=_arxiv_from_doi(re.sub(r"^https?://doi\.org/", "", doi or "")),
+               url=r.get("id"), id=None if doi else (r.get("id") or "").rsplit("/", 1)[-1], snippet=src,
+               abstract=openalex_abstract(r.get("abstract_inverted_index")))
+
+
+def oa_resolve(q):
+    """(W-id, referenced_works or None, label) for a DOI, arXiv id, OpenAlex id or title (best OpenAlex match)."""
+    q = q.strip()
+    m = re.search(r"(?:openalex\.org/)?\b(W\d+)$", q)
+    if m:
+        return m.group(1), None, m.group(1)
+    doi = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", q, flags=re.I)
+    m = re.match(r"(?:https?://arxiv\.org/(?:abs|pdf)/|arxiv:)?(\d{4}\.\d{4,5}|[a-z\-]+(?:\.[A-Z]{2})?/\d{7})(?:v\d+)?(?:\.pdf)?$", q, re.I)
+    if m:
+        doi = "10.48550/arXiv." + m.group(1)
+    if re.match(r"10\.\d{4,9}/\S+$", doi):
+        d = fetch_json(f"{OA}/works/doi:{urllib.parse.quote(doi.lower(), safe='/')}?" + _q(
+            {"select": "id,display_name,publication_year,referenced_works"}))
+    else:
+        r = (fetch_json(f"{OA}/works?" + _q({"search": q, "per_page": 1, "select": "id,display_name,publication_year,referenced_works"}))
+             .get("results") or [])
+        if not r:
+            raise Unavailable(f"openalex: no work matches {q!r}", None)
+        d = r[0]
+    w = (d.get("id") or "").rsplit("/", 1)[-1]
+    label = f"{w} {d.get('display_name')} ({d.get('publication_year')})"
+    return w, [x.rsplit("/", 1)[-1] for x in d.get("referenced_works") or []], label
+
+
+def _oa_sort(hits_raw, sort):
+    if sort == "date":
+        return sorted(hits_raw, key=lambda r: r.get("publication_date") or str(r.get("publication_year") or ""), reverse=True)
+    return sorted(hits_raw, key=lambda r: r.get("cited_by_count") or 0, reverse=True)
+
+
+def src_cites(q, n, o):
+    w, _, label = oa_resolve(q)
+    print(f"lit: cites of {label}", file=sys.stderr)
+    sort = "publication_date:desc" if o.get("sort") == "date" else "cited_by_count:desc"
+    d = fetch_json(f"{OA}/works?" + _q({"filter": f"cites:{w}", "sort": sort, "per_page": min(max(n, 1), 200),
+                                         "select": OA_SELECT}))
+    return [_oa_hit(r, "cites") for r in d.get("results") or []][:n]
+
+
+def src_refs(q, n, o):
+    w, refs, label = oa_resolve(q)
+    if refs is None:
+        refs = [x.rsplit("/", 1)[-1] for x in fetch_json(f"{OA}/works/{w}?select=referenced_works").get("referenced_works") or []]
+    print(f"lit: references of {label} ({len(refs)} listed)", file=sys.stderr)
+    rows = []
+    for i in range(0, len(refs), OA_BATCH):
+        d = fetch_json(f"{OA}/works?" + _q({"filter": "openalex_id:" + "|".join(refs[i:i + OA_BATCH]),
+                                             "per_page": OA_BATCH, "select": OA_SELECT + ",publication_date"}))
+        rows += d.get("results") or []
+    return [_oa_hit(r, "refs") for r in _oa_sort(rows, o.get("sort"))][:n]
 
 
 def src_exa(q, n, o):
@@ -1805,8 +1878,9 @@ def gh_fallback(source, q, n):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
-OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since")
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
+           "cites": src_cites, "refs": src_refs}
+OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
@@ -2537,6 +2611,7 @@ def main(argv=None):
     ap.add_argument("--ext")
     ap.add_argument("--status", choices=CCC_STATUS_ARGS)
     ap.add_argument("--since", help="palomar: only entries from this date (YYYY-MM-DD)")
+    ap.add_argument("--sort", choices=("cited", "date"), help="cites/refs: most cited first (default) or newest first")
     ap.add_argument("--agent")
     ap.add_argument("--brief", nargs="?", const=True,
                     help="one line per hit, no abstract (audit: the brief file)")

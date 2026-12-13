@@ -301,10 +301,10 @@ def test_fallbacks_when_and_query_is_empty(net):
     assert "all%3AKrasikov%20AND%20%28all%3ALagarias%20OR%20all%3Apredecessor" in n.calls[1][0]
     assert lit.search("zbmath", "Krasikov Lagarias predecessor density", 3) == []  # 404 = no documents
     assert "Krasikov%20%26%20%28Lagarias%20%7C%20predecessor" in n.calls[-1][0]
-    se = [{"items": []}, {"items": []}, SE]
+    se = [{"items": []}, {"items": []}, SE, {"items": []}]
     n = net({"api.stackexchange.com": lambda: se.pop(0)})
     assert lit.search("mse", "coalescence of Collatz trajectories merging", 3)
-    assert "q=coalescence%20Collatz&" in n.calls[-1][0]  # dropped "merging", then "trajectories"
+    assert "q=coalescence%20Collatz&" in n.calls[2][0]  # dropped "merging", then "trajectories"
 
 
 # ---------------------------------------------------------------- fc (local clone) and reservoir
@@ -1303,3 +1303,70 @@ def test_main_default_brief_and_no_enrich(net, capsys):
     assert "Real abstract" in out and any("openalex" in c[0] for c in n.calls)
     assert lit.main(["crossref", "tao", "--json"]) == 0
     assert all("abstract" in h for h in json.loads(capsys.readouterr().out)["hits"])
+
+
+# ---- citation chasing (OpenAlex, keyless) and SE question bodies
+
+def _w(i, title, cites, date="2020-01-01"):
+    return {"id": f"https://openalex.org/W{i}", "doi": f"https://doi.org/10.1/x{i}", "display_name": title,
+            "publication_year": int(date[:4]), "publication_date": date, "cited_by_count": cites,
+            "authorships": [{"author": {"display_name": "A B"}}], "ids": {},
+            "primary_location": {"source": {"display_name": "J"}},
+            "abstract_inverted_index": {"We": [0], "prove": [1], "it": [2]}}
+
+
+def test_oa_resolve_forms(net):
+    n = net({"/works/doi:10.48550/arxiv.2105.14697": {"id": "https://openalex.org/W9", "display_name": "T",
+                                                      "publication_year": 2021, "referenced_works": ["https://openalex.org/W1"]},
+             "/works/doi:10.1017/fmp.2022.8": {"id": "https://openalex.org/W7", "display_name": "U", "publication_year": 2022},
+             "search=collatz%20orbits": {"results": [{"id": "https://openalex.org/W5", "display_name": "Best",
+                                                      "publication_year": 2020, "referenced_works": []}]}})
+    for q in ("arXiv:2105.14697", "2105.14697v2", "https://arxiv.org/abs/2105.14697"):
+        assert lit.oa_resolve(q)[0] == "W9"
+    assert lit.oa_resolve("2105.14697")[1] == ["W1"]
+    assert lit.oa_resolve("https://doi.org/10.1017/FMP.2022.8")[0] == "W7"
+    assert lit.oa_resolve("W123") == ("W123", None, "W123")
+    w, _, label = lit.oa_resolve("collatz orbits")
+    assert w == "W5" and "Best" in label
+
+
+def test_cites_filter_and_sort(net):
+    n = net({"/works/doi:": {"id": "https://openalex.org/W9", "display_name": "T", "publication_year": 2021},
+             "filter=cites%3AW9": {"results": [_w(1, "Citer", 12)]}})
+    h = lit.search("cites", "arXiv:2105.14697", 3)
+    assert h[0]["title"] == "Citer" and h[0]["abstract"] == "We prove it" and "[cited 12]" in h[0]["snippet"]
+    assert "sort=cited_by_count%3Adesc" in n.calls[-1][0]
+    lit.search("cites", "W9", 3, {"sort": "date"}, refresh=True)
+    assert "sort=publication_date%3Adesc" in n.calls[-1][0]
+
+
+def test_refs_batches_and_sorts(net, monkeypatch):
+    monkeypatch.setattr(lit, "OA_BATCH", 2)
+    refs = [f"https://openalex.org/W{i}" for i in range(1, 6)]
+    n = net({"/works/doi:": {"id": "https://openalex.org/W9", "display_name": "T", "publication_year": 2021,
+                             "referenced_works": refs},
+             "openalex_id%3AW1%7CW2": {"results": [_w(1, "a", 5), _w(2, "b", 50)]},
+             "openalex_id%3AW3%7CW4": {"results": [_w(3, "c", 7, "2023-05-05"), _w(4, "d", 1)]},
+             "openalex_id%3AW5": {"results": [_w(5, "e", 9)]}})
+    h = lit.search("refs", "10.1234/abc", 3)
+    assert [x["title"] for x in h] == ["b", "e", "c"]
+    assert len([c for c in n.calls if "openalex_id" in c[0]]) == 3
+    assert lit.search("refs", "10.1234/abc", 1, {"sort": "date"}, refresh=True)[0]["title"] == "c"
+
+
+def test_cites_no_match_and_s2_hint(net, capsys):
+    net({"search=nothing": {"results": []}})
+    with pytest.raises(lit.Unavailable):
+        lit.search("cites", "nothing", 3)
+    with pytest.raises(lit.Unavailable) as e:
+        lit.search("s2", "x", 3, {"cites": True})
+    assert "lit cites" in str(e.value)
+
+
+def test_stackexchange_question_body(net):
+    body = "<p>Let <b>T</b> be the map.</p>" + "x " * 1000
+    n = net({"/questions/394553": {"items": [{"question_id": 394553, "body": body}]}, "search/excerpts": SE})
+    h = lit.search("mo", "tao collatz", 3)
+    assert h[0]["abstract"].startswith("Let T be the map.") and "<p>" not in h[0]["abstract"]
+    assert len(h[0]["abstract"]) <= lit.ABSTRACT_MAX + 1
+    assert "filter=withbody" in n.calls[-1][0]
