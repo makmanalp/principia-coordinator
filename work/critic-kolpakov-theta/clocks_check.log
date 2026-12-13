@@ -1,0 +1,5 @@
+world +1: first-hit times [258, 200, 248, 372, 236, 206, 181, 181] serial marks [258, 458, 706, 1078, 1314, 1520, 1701, 1882]
+needs n_0..n_2 = [1, 540035, 551613362195] ; E8 vectors at energy 706: 95011872480; fits: False
+gap differences 200, 448, 248; odd prime factors 5, 7, 31 inert in Z[sqrt(-2)] (p = 5, 7 mod 8): [5, 7, 7]
+world -1 (3n-1 on positive n): serial completions before the first failure: 2 (clocks [176, 251]); share of the first 3998 points completing: 0.333
+world +5 (3n+5 on positive n): serial completions before the first failure: 0 (clocks []); share of the first 3200 points completing: 0.163

@@ -33,6 +33,7 @@ will pass on the path.
 
 ## Search hygiene
 
+- **Deadline.** `lit all` stops waiting after 60 s (`--slow` 240 s, `--deadline SECONDS`): unfinished sources are skipped as `timeout`, and stderr gets a one-line `lit all: N sources, M answered, ...` summary (`summary` in `--json`).
 - **Topic first.** Your first round of queries names the object and the question (objects, maps, authors you found in results), not a mechanism or a conclusion. Run it before reading our notes and memos on the topic: `./p lit all "<q>" --no-notes`.
 - **Pair every claim query.** When you search for a statement you believe ("X is equivalent to Y", "X is impossible"), also search for its opposite or its failure ("counterexample to X", "X fails", the weaker and stronger variants) and report both result counts.
 - **No guessed figures.** Put a number in a query only if you can cite where it came from; say so in the memo.

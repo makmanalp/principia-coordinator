@@ -1,0 +1,8 @@
+A. literal count vs 1+min(2,v3(b^2+2)), P=9, C=1, odd b<400: mismatches 0 [((1, 1), 67), ((2, 2), 89), ((3, 3), 44)]
+   even b<400: mismatches 0
+   1+min(16,v3(b^2+2)) == 3+min(14,v3(t-a)) on 20000 random (t,a): True
+B. sum_{5!|n} sigma3(n) q^n = G(t) - 126 G(5t) + 125 G(25t) for n <= 6000 : True (constant terms 1 - 126 + 125 = 0)
+C. world 3x+5, n <= 200000: [n reaches {5,10}] == [5 | n]: True; cycles seen: [1, 5, 19, 23, 187, 347]
+D. world 3x-1, cycles seen [1, 5, 17]; share reaching 1 among n <= 200000: 0.3296; for every N <= 64 every unit class mod N contains primes in [10^4, 2*10^5] of both kinds: True
+E. for every odd m <= 400 the maps x->2x, x->3x+1 have a single invariant class on Z/m (so a periodic T-invariant mark is constant): True
+   same count for x->2x, x->3x+5: [(5, 2), (25, 2), (35, 2)]

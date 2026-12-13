@@ -72,7 +72,7 @@ Key-ready sources (principia.toml [lit] or env; otherwise one "no key configured
               (Retry-After <= 120 s, else 10/30/90 s); `all` stays parallel across hosts; use after any 429 or for long runs
   --anon      s2/openalex without a key (shared anonymous pool; s2 often answers 429)
 
-Options: --sync (fc, oam: clone/update the local copy; pa: refresh the sitemap index; copies older than 12 h are pulled automatically, 20 s cap)  --n N (default 8)  --json (machine output)  --refresh (skip the cache)
+Options: --deadline SECONDS (`all`: overall limit, default 60, --slow 240; unfinished sources are skipped as timeout)  --sync (fc, oam: clone/update the local copy; pa: refresh the sitemap index; copies older than 12 h are pulled automatically, 20 s cap)  --n N (default 8)  --json (machine output)  --refresh (skip the cache)
 `all` uses arxiv, zbmath, mo, crossref (+ s2, openalex, exa when keys are configured; fc, oam if cloned; reservoir, pa if their index is cached); --sources a,b,c overrides.
 Every gh-backed source (gh, tc, axiom, ghrepo, fc/oam fallback) shares one GitHub budget per bucket (code search 10/min,
 search 30/min, core by `gh api rate_limit`) in log/lit_cache/gh_budget.json, across processes; spent: skipped as
@@ -150,9 +150,10 @@ class Unavailable(Exception):
 
 REASONS = {"no-gh": "gh not installed", "gh-auth": "gh not logged in", "no-clone": "no local clone",
            "no-key": "no key", "rate-limited": "rate-limited", "auth-required": "auth required",
-           "network": "network error", "site-changed": "site changed", "not-cached": "index not cached"}
+           "network": "network error", "site-changed": "site changed", "not-cached": "index not cached",
+           "timeout": "timeout"}
 REASON_ORDER = ("no-gh", "gh-auth", "no-clone", "no-key", "not-cached", "auth-required", "rate-limited",
-                "network", "site-changed", "other")
+                "network", "site-changed", "timeout", "other")
 
 
 def _code_from_message(msg):
@@ -229,6 +230,49 @@ def long_query_hint(q, source, limit=5):
 def skipped_entry(source, exc):
     code, text = classify(source, exc)
     return {"source": source, "code": code, "text": text}
+
+
+def _fan_out(srcs, one, deadline, workers=4):
+    """Run one(s) -> (s, result|Exception) for each source on daemon threads (so a hung source can't block exit);
+    return {source: result} for those finished within `deadline` seconds. Missing key = still running."""
+    import queue
+    todo, out = queue.Queue(), {}
+    for s in srcs:
+        todo.put(s)
+
+    def work():
+        while True:
+            try:
+                s = todo.get_nowait()
+            except queue.Empty:
+                return
+            k, res = one(s)
+            out[k] = res
+
+    for _ in range(min(workers, len(srcs))):
+        threading.Thread(target=work, daemon=True).start()
+    end = time.monotonic() + deadline
+    while len(out) < len(srcs) and time.monotonic() < end:
+        time.sleep(0.02)
+    return dict(out)
+
+
+def fan_summary(srcs, skipped, secs):
+    """One compact progress line for `lit all` (+ a dict for --json). Only sources actually queried count."""
+    ran = set(srcs)
+    sk = [e for e in skipped if e["source"] in ran]
+    to = [e["source"] for e in sk if e["code"] == "timeout"]
+    other = [e for e in sk if e["code"] != "timeout"]
+    parts = [f"{len(srcs)} sources", f"{len(srcs) - len(sk)} answered"]
+    if other:
+        by = {}
+        for e in other:
+            by.setdefault(e["code"], []).append(e["source"])
+        parts.append(f"{len(other)} skipped (" + "; ".join(f"{c}: {', '.join(v)}" for c, v in by.items()) + ")")
+    if to:
+        parts.append(f"{len(to)} timeout ({', '.join(to)})")
+    return {"sources": len(srcs), "answered": len(srcs) - len(sk), "skipped": [e["source"] for e in other],
+            "timeout": to, "seconds": round(secs, 1), "line": "lit all: " + ", ".join(parts) + f" in {secs:.0f} s"}
 
 
 def skipped_line(entries):
@@ -3347,6 +3391,8 @@ def main(argv=None):
     ap.add_argument("--brief", nargs="?", const=True,
                     help="one line per hit, no abstract (audit: the brief file)")
     ap.add_argument("--slow", action="store_true")
+    ap.add_argument("--deadline", type=float, metavar="SECONDS",
+                    help="all: overall time limit; unfinished sources are skipped as timeout (default 60, --slow 240)")
     ap.add_argument("--short", action="store_true", help="~280-char abstract preview instead of the full abstract")
     ap.add_argument("--abstracts", action="store_true", help=argparse.SUPPRESS)  # old flag; full is now the default
     ap.add_argument("--no-enrich", action="store_true", help="do not look up missing abstracts by DOI/arXiv id")
@@ -3493,15 +3539,22 @@ def main(argv=None):
 
         if a.local_only:
             srcs = []
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:  # different hosts; one call each
-            futs = [ex.submit(one, s) for s in srcs]
-            for f in futs:
-                s, res = f.result()
-                if isinstance(res, Exception):
-                    skipped.append(skipped_entry(s, res))
-                    notes.append(f"{s}: {skipped[-1]['text']}")
-                else:
-                    lists[s] = res
+        deadline = a.deadline if a.deadline is not None else (240.0 if slow() else 60.0)
+        t0 = time.monotonic()
+        results = _fan_out(srcs, one, deadline)
+        for s in srcs:
+            res = results.get(s)
+            if res is None:
+                skipped.append({"source": s, "code": "timeout", "text": f"timeout after {deadline:g} s"})
+                notes.append(f"{s}: {skipped[-1]['text']}")
+            elif isinstance(res, Exception):
+                skipped.append(skipped_entry(s, res))
+                notes.append(f"{s}: {skipped[-1]['text']}")
+            else:
+                lists[s] = res
+        summary = fan_summary(srcs, skipped, time.monotonic() - t0)
+        if srcs:
+            print(summary["line"], file=sys.stderr)
         have = {dedupe_key(h) for h in local_hits if h["source"].startswith("CACHE")}
         groups = {s: [h for h in lists[s] if dedupe_key(h) not in have] for s in srcs if s in lists}
         m = _Merger()
@@ -3541,7 +3594,8 @@ def main(argv=None):
         enrich(hits, refresh=a.refresh)
     if a.json:
         print(json.dumps({"query": q, "hits": hits, "notes": notes, "hidden": hidden_out}
-                         | ({"skipped": skipped} if a.source == "all" else {}), ensure_ascii=False))
+                         | ({"skipped": skipped, "summary": summary} if a.source == "all" else {}),
+                         ensure_ascii=False))
     else:
         for i, h in enumerate(hits):
             if i == local_n and a.source == "all" and hid_lines and hidden_out.get("local"):

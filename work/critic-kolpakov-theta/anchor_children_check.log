@@ -1,6 +1,6 @@
 chart: 981 rows (838 active), sum 1/d = 1/4 (the class 3 mod 4 has density 1/4); active rows carry 751385/25165824
-Traceback (most recent call last):
-  File "/Users/mali/projects/principia-collatz/work/critic-kolpakov-theta/anchor_children_check.py", line 45, in <module>
-    assert (N0 - n) % d == 0 and N1 % d == 0 and 0 < N0
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-AssertionError
+construction 1: 838/838 identities T^e N = T^c(9D-1) hold for every cofactor in Z_2; min gain 339 bits; donor clocks 1092..1122; child density inside its row: max 10^-437.5, min 10^-437.5
+construction 2: 838/838 identities T^e N = T^c(9D-1) hold for every cofactor in Z_2; min gain 417 bits; donor clocks 1026..1164; child density inside its row: max 10^-441.3, min 10^-473.8
+all 1676 child classes together: natural density below float range (0.0; log10 = -439.0); least member of any child class has 1459 bits
+code(N) for N < 2000: 58 zeros, first [27, 31, 91, 103, 111, 127, 159, 231]; share of N = 3 mod 4 below 10^5 with code 0: 0.1194
+row-27 point: N has 2102 bits, code(N) = 226, T^8 N = T^16(27w+2) = T^56(9C-1) = T^1047(9D-1) holds; C > N: True, 9D-1 < N/2^417: True

@@ -19,6 +19,7 @@ def aff(a, b, steps):
         if a & 1: a, b = (3 * a + 1) >> 1, (3 * b) >> 1
         else: a, b = a >> 1, b >> 1
     return a, b
+def l10(f): return (math.log(f.numerator) - math.log(f.denominator)) / math.log(10)
 def T(n): return (3 * n + 1) >> 1 if n & 1 else n >> 1
 def it(n, m):
     for _ in range(m): n = T(n)
@@ -41,14 +42,16 @@ for rec, lv, ix in zip(first, live, active):
     n, d, w, ws, m, ms = rows[ix]
     assert rec['index0'] == ix and lv['row'] == ix
     # first construction
-    N0, N1 = rec['input_child']; j0, j1 = rec['q13_cofactor']; cl = rec['clock_to_common']
-    assert (N0 - n) % d == 0 and N1 % d == 0 and 0 < N0
+    t0, ts = rec['input_child']; j0, j1 = rec['q13_cofactor']; cl = rec['clock_to_common']
+    assert t0 >= 0 and ts > 0
+    N0, N1 = n + d * t0, d * ts
+    assert aff(27 * (w + ws * t0) + 2, 27 * ws * ts, cl[1]) == aff(N0, N1, cl[0])     # the high anchor meets N
     D0, D1 = d0 + ds * j0, ds * j1
     lhs = aff(N0, N1, cl[0]); rhs = aff(9 * D0 - 1, 9 * D1, cl[-1])
     assert lhs is not None and lhs == rhs, ix
     assert 0 < 9 * D0 - 1 and (9 * D0 - 1) << 339 < N0 and (9 * D1) << 339 < N1
     gmin[1] = min(gmin[1], (N0 // (9 * D0 - 1)).bit_length() - 1, (N1 // (9 * D1)).bit_length() - 1)
-    rel[1].append(F(d, N1)); clocks[1].add(cl[-1]); classes.append((N0 % N1, N1, 4 * (ix + 1) + 1, N0))
+    rel[1].append(F(1, ts)); clocks[1].add(cl[-1]); classes.append((N0 % N1, N1, 4 * (ix + 1) + 1, N0))
     # second construction
     t0, s = lv['original_child']; j0, j1 = lv['q13_child']; e, H, c = lv['physical_clocks']
     N0, N1 = n + d * t0, d * s
@@ -62,11 +65,10 @@ for c in (1, 2):
     r = rel[c]
     print('construction %d: 838/838 identities T^e N = T^c(9D-1) hold for every cofactor in Z_2; min gain %d bits; '
           'donor clocks %d..%d; child density inside its row: max 10^%.1f, min 10^%.1f'
-          % (c, gmin[c], min(clocks[c]), max(clocks[c]), math.log10(max(r)), math.log10(min(r))))
+          % (c, gmin[c], min(clocks[c]), max(clocks[c]), l10(max(r)), l10(min(r))))
 tot = sum(F(1, p) for r, p, *_ in classes)
-print('all 1676 child classes together: natural density %.3e (log10 = %.1f); least member of any child class has %d bits'
-      % (float(tot) if tot > F(1, 10 ** 300) else 0.0, math.log10(tot.numerator) - math.log10(tot.denominator),
-         min(x[3] for x in classes).bit_length()))
+print('all 1676 child classes together: natural density below float range (%.1f; log10 = %.1f); least member of any child class has %d bits'
+      % (0.0, l10(tot), min(x[3] for x in classes).bit_length()))
 # pairwise disjointness of the two children of each row
 for a, b in zip(classes[0::2], classes[1::2]):
     g = math.gcd(a[1], b[1]); assert (a[0] - b[0]) % g != 0
@@ -81,7 +83,9 @@ zeros = [N for N in range(1, 2000) if code(N) == 0]
 print('code(N) for N < 2000: %d zeros, first %s; share of N = 3 mod 4 below 10^5 with code 0: %.4f'
       % (len(zeros), zeros[:8], sum(1 for N in range(3, 100000, 4) if code(N) == 0) / 25000))
 g = json.load(open(os.path.join(L, 'GUARDED-ANCHOR.json')))
-N, anc, C, D = g['least_start'], g['anchor'], g['active_q13_buyer'], g['ray29_donor']
+N, W, C, D = g['least_start'], g['anchor'], g['active_q13_buyer'], g['ray29_donor']
+assert N % 768 == 751 and W % 65536 == 64177 and (N - 751) // 768 == (W - 64177) // 65536
+anc = 27 * W + 2
 cl = g['individual_clocks']
 v = it(N, cl[0])
 assert v == it(anc, cl[1]) == it(9 * C - 1, cl[2]) == it(9 * D - 1, cl[3]) == g['common']

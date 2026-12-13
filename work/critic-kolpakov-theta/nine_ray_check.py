@@ -37,7 +37,7 @@ for upper in (False, True):
     k, b0 = (8, 935) if upper else (6, 107)
     arm0 = (9 * 82 - 1, 9 * 576) if upper else (82, 576)
     full = 3 ** (14 if not upper else 12)
-    covered = 0; nrec = 0; maxclock = 0; worst = F(0); rays = {}
+    covered = 0; nrec = 0; maxclock = 0; worst = F(0); rays = {}; hist = {}
     seen_levels = []
     for o in range(7):
         delta = 3 ** (14 + o - k)
@@ -67,7 +67,10 @@ for upper in (False, True):
             assert aff(c[0], c[1], pre + h) == (z0, z1)
             assert aff(arm0[0] + arm0[1] * a, arm0[1] * delta, 6) == (z0, z1)
             B0, B1 = 82 + 576 * a, 576 * delta
-            worst = max(worst, F(D0, B0), F(D1, B1))
+            rr = max(F(D0, B0), F(D1, B1)); worst = max(worst, rr)
+            bits = (rr.numerator // rr.denominator).bit_length()          # 0 means D < B for every s
+            bk = 0 if bits == 0 else (1 if bits <= 30 else (2 if bits <= 64 else 3))
+            hist[bk] = hist.get(bk, 0) + full // delta
             maxclock = max(maxclock, pre + h); rays[ray] = rays.get(ray, 0) + 1
             tab[a] = (h, i, j0, dj)
             nrec += 1
@@ -75,6 +78,8 @@ for upper in (False, True):
         seen_levels.append((delta, tab))
     assert covered == full
     tables[upper] = seen_levels
+    print('   residues by sup D/B: <1: %d, [1,2^30): %d, [2^30,2^64): %d, >=2^64: %d (of %d)'
+          % (hist.get(0, 0), hist.get(1, 0), hist.get(2, 0), hist.get(3, 0), full))
     print('%s: %d records tile all %d residues exactly once; every identity holds for all s in Z_2; max donor clock %d; '
           'sup D/(2^98 B) = %.6f; records per ray %s' % ('upper' if upper else 'lower', nrec, full, maxclock,
           float(worst / 2 ** 98), dict(sorted(rays.items()))))
@@ -100,7 +105,7 @@ for d in (1, -1, 5, 7):
     def it(n, m):
         for _ in range(m): n = step(n)
         return n
-    tot = ident = 0; fail = {False: 0, True: 0}; qfalse = 0; nonnat = 0; maxr = F(0); labs = {}
+    tot = ident = 0; qfalse = 0; nonnat = 0; maxr = F(0); labs = {}
     dinv = pow(d % 3 ** 14, -1, 3 ** 14)
     for j in range(1, NS + 1):
         if abs(d) != 1 and j % d == 0: continue
@@ -120,9 +125,8 @@ for d in (1, -1, 5, 7):
             lb, ld = label(armB), label(armD)
             assert lb == ld
             lab2.append(lb); labs[lb] = labs.get(lb, 0) + 1
-            if lb != d: fail[upper] += 1
             maxr = max(maxr, F(abs(Dw), abs(nB)))
         if lab2[0] != lab2[1]: qfalse += 1
-    print('world d=%+d: %d buyers t=j/d, %d/%d selected identities hold and carry the arm label; arms not reaching the '
-          '1-cycle: lower %d, upper %d; false callers (arms disagree) %d; donor parameter negative %d; max |D|/(2^98|B|) %.4f; labels %s'
-          % (d, tot, ident, 2 * tot, fail[False], fail[True], qfalse, nonnat, float(maxr / 2 ** 98), dict(sorted(labs.items()))))
+    print('world d=%+d: %d buyers t=j/d, %d/%d selected identities hold and carry the arm label; '
+          'false callers (the two arms enter different cycles) %d; donor parameter negative %d; max |D|/(2^98|B|) %.4f; labels %s'
+          % (d, tot, ident, 2 * tot, qfalse, nonnat, float(maxr / 2 ** 98), dict(sorted(labs.items()))))

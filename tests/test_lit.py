@@ -1738,3 +1738,24 @@ def test_sc_live_smoke(tmp_path, monkeypatch):
     monkeypatch.setattr(lit, "CACHE", tmp_path / "lit_cache")
     h = lit.search("sc", "Ramsey", 3)
     assert h and h[0]["url"].startswith("http") and "unrefereed" in h[0]["label"].lower()
+
+
+def test_all_deadline_times_out_slow_source(net, monkeypatch, capsys):
+    import time
+
+    def fake(s, q, n, o, r):
+        if s == "zbmath":
+            time.sleep(5)
+        return _hits(s, 2)
+    monkeypatch.setattr(lit, "search", fake)
+    monkeypatch.setattr(lit, "cache_search", lambda q, n: [])
+    t0 = time.monotonic()
+    assert lit.main(["all", "collatz", "--deadline", "0.5", "--json", "--sources", "arxiv,zbmath,mo"]) == 0
+    assert time.monotonic() - t0 < 3
+    cap = capsys.readouterr()
+    j = json.loads(cap.out)
+    assert {h["source"] for h in j["hits"]} == {"arxiv", "mo"}
+    assert [e["source"] for e in j["skipped"] if e["code"] == "timeout"] == ["zbmath"]
+    assert j["skipped"][0]["text"] == "timeout after 0.5 s"
+    assert j["summary"]["timeout"] == ["zbmath"] and j["summary"]["answered"] == 2
+    assert "lit all: 3 sources, 2 answered, 1 timeout (zbmath) in" in cap.err

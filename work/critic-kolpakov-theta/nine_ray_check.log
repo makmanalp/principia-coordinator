@@ -1,0 +1,9 @@
+ports ok: [(2, 'upper', 20), (3, 'upper', 20), (9, 'upper', 33), (10, 'upper', 33), (15, 'upper', 35), (19, 'lower', 34), (22, 'lower', 34), (26, 'lower', 34), (27, 'lower', 34)]
+   residues by sup D/B: <1: 0, [1,2^30): 11694, [2^30,2^64): 659620, >=2^64: 4111655 (of 4782969)
+lower: 624913 records tile all 4782969 residues exactly once; every identity holds for all s in Z_2; max donor clock 124; sup D/(2^98 B) = 0.277466; records per ray {2: 104084, 3: 104623, 9: 70497, 10: 70016, 15: 62558, 19: 53399, 22: 53440, 26: 53007, 27: 53289}
+   residues by sup D/B: <1: 0, [1,2^30): 1092, [2^30,2^64): 63745, >=2^64: 466604 (of 531441)
+upper: 76291 records tile all 531441 residues exactly once; every identity holds for all s in Z_2; max donor clock 121; sup D/(2^98 B) = 0.312148; records per ray {2: 13031, 3: 12988, 9: 8504, 10: 8409, 15: 7562, 19: 6400, 22: 6554, 26: 6469, 27: 6374}
+world d=+1: 3000 buyers t=j/d, 6000/6000 selected identities hold and carry the arm label; false callers (the two arms enter different cycles) 0; donor parameter negative 0; max |D|/(2^98|B|) 0.2775; labels {1: 6000}
+world d=-1: 3000 buyers t=j/d, 6000/6000 selected identities hold and carry the arm label; false callers (the two arms enter different cycles) 1785; donor parameter negative 6000; max |D|/(2^98|B|) 0.3121; labels {1: 2018, 5: 1985, 17: 1997}
+world d=+5: 2400 buyers t=j/d, 4800/4800 selected identities hold and carry the arm label; false callers (the two arms enter different cycles) 1202; donor parameter negative 0; max |D|/(2^98|B|) 0.3121; labels {1: 803, 19: 3001, 23: 570, 187: 189, 347: 237}
+world d=+7: 2572 buyers t=j/d, 5144/5144 selected identities hold and carry the arm label; false callers (the two arms enter different cycles) 0; donor parameter negative 2; max |D|/(2^98|B|) 0.3121; labels {5: 5144}

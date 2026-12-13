@@ -1,0 +1,8 @@
+A. pencil coefficient > 0  <=>  N >= 0 and 9^e | N, e <= 2, N < 3000: mismatches 0
+   joint window: coefficient > 0  <=>  exists k in [0,K] with z1 = U+Qk, z2 = V+Dk: 200000 random cases (30652 true), mismatches 0
+B. T^21 Y_m = T^17 B_m for all m: True; T^64(B_s) = Y_m: True; T^64(9B_s-1) = Y_m: True (m = m0+3^43 j, s = s0+2^68 j, all j in Z_2); s < m: True; density of the m-progression 3^-43 = 3.05e-21
+C. request 14567: T^12 c = T^16 g(d): True; T^24 d = T^25 e: True; T^23 g(e) = T^18 g(c): True (every u in Z_2); d < c, e < c: True
+D. world +1: identity g_r = 6720 s3(r)(f(9x-d)-f(x)) on 332 callers: True; false callers 0; least failing N = None; first nonzero g_k (nonreaching mark): k = None, value None (240 s3(3k) = None), window [None, None]; nonzero g_r for r < 4000: 0; D = 28F(i)-(T3F)(i) = 0.000000e+00
+D. world -1: identity g_r = 6720 s3(r)(f(9x-d)-f(x)) on 332 callers: True; false callers 149; least failing N = 5; first nonzero g_k (nonreaching mark): k = 3, value 181680 (240 s3(3k) = 181680), window [2, 4]; nonzero g_r for r < 4000: 1817; D = 28F(i)-(T3F)(i) = 1.183156e-03
+D. world +5: identity g_r = 6720 s3(r)(f(9x-d)-f(x)) on 332 callers: True; false callers 74; least failing N = 3; first nonzero g_k (nonreaching mark): k = 1, value 6720 (240 s3(3k) = 6720), window [1, 2]; nonzero g_r for r < 4000: 1008; D = 28F(i)-(T3F)(i) = 1.275891e+01
+   tail/head bound sup over k < 2000 of sum_{n>k} 8400 n^3 e^{-2pi(n-k)} / (6480 k^3) = 0.0195 (< 1), so the sign of D is the sign of the first nonzero coefficient
