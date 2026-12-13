@@ -1,0 +1,12 @@
+sign +1: worlds 333; primitive cycles seen: 0 in 0, 1 in 88, >=2 in 245; false caller found in 222; >=2 cycles but none found below cap: 97,115,217,241,311,383,475,575,623,665,695,713,767,791,793,799,805,913,923,935,949,955,973
+  largest least false caller by x: d=71 n0=584 x0=8.2254 labels 29/2809; by numerator: d=931 n0=4477
+  top 8 by |x0|: d=71 x0=8.2254; d=191 x0=6.7958; d=931 x0=4.8088; d=13 x0=3.0769; d=5 x0=2.8000; d=149 x0=2.7517; d=61 x0=1.8852; d=11 x0=1.8182
+  max orbit bits in the certificates: 27; max pre-period 357
+  height-one family x = 82 mod 576: false caller found in 222 of 222; largest least: d=509 x0=917.14 (n0=466826); not found below cap: none
+  most primitive cycles: d=499:52; d=781:31; d=943:24; d=431:23; d=893:23; d=233:19; d=269:18; d=295:17; d=485:15; d=481:13; d=745:13; d=997:13
+sign -1: worlds 333; primitive cycles seen: 0 in 0, 1 in 86, >=2 in 247; false caller found in 221; >=2 cycles but none found below cap: 37,47,71,91,167,191,241,329,383,409,437,499,575,623,649,665,713,767,793,799,851,913,923,935,949,955
+  largest least false caller by x: d=23 n0=-490 x0=-21.3043 labels 41/-2963; by numerator: d=805 n0=-2561
+  top 8 by |x0|: d=23 x0=-21.3043; d=1 x0=-8.0000; d=25 x0=-6.9200; d=97 x0=-6.6082; d=11 x0=-4.7273; d=371 x0=-4.0701; d=311 x0=-4.0643; d=77 x0=-4.0260
+  max orbit bits in the certificates: 21; max pre-period 316
+  height-one family x = 82 mod 576: false caller found in 221 of 221; largest least: d=1 x0=-494.00 (n0=-494); not found below cap: none
+  most primitive cycles: d=139:36; d=847:27; d=781:26; d=943:24; d=973:24; d=485:23; d=431:21; d=605:18; d=601:13; d=997:13; d=697:12; d=745:12

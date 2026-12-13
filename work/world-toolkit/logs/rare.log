@@ -1,0 +1,12 @@
+d=37 sign -1: callers tested 324324; cycle shares among first 100000 callers: 19:1.00000
+   NO false caller with |n| <= 3000000 (|x| <= 81081); primitive cycles known: [19]
+d=91 sign -1: callers tested 263736; cycle shares among first 100000 callers: 1:1.00000
+   NO false caller with |n| <= 3000000 (|x| <= 32967); primitive cycles known: [1]
+d=71 sign +1: callers tested 100001; cycle shares among first 100000 callers: 31:0.48966  29:0.47432  2809:0.01619  4409:0.01032  2585:0.00431  3985:0.00312  4121:0.00208
+   least false caller n0=584 x0=8.225 labels 29/2809; certificate: 48+10 steps (max 12 bits), 20+27 steps (max 17 bits)
+d=191 sign +1: callers tested 100001; cycle shares among first 100000 callers: 961:0.50001  47:0.49101  2405:0.00898
+   least false caller n0=1298 x0=6.796 labels 47/2405; certificate: 6+46 steps (max 12 bits), 3+40 steps (max 16 bits)
+d=931 sign +1: callers tested 100001; cycle shares among first 100000 callers: 23:0.99682  9517:0.00318
+   least false caller n0=4477 x0=4.809 labels 23/9517; certificate: 126+150 steps (max 19 bits), 17+48 steps (max 18 bits)
+d=13 sign +1: callers tested 100001; cycle shares among first 100000 callers: 1:0.51632  131:0.27363  287:0.04692  259:0.04205  211:0.03620  283:0.02752  251:0.02135  227:0.02038  319:0.01563
+   least false caller n0=40 x0=3.077 labels 1/227; certificate: 9+4 steps (max 6 bits), 0+8 steps (max 11 bits)

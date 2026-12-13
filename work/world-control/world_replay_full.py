@@ -24,7 +24,7 @@ Per cylinder r/a (sub-ray t = r mod 2^a of B(t) = A + S t):
       0 < f(t) < 2^E B(t) at the false helpers.  Same metrics as world_replay.py (n-9e4d13bff4).
 
 usage: world_replay_full.py SRC OUT.jsonl [--single] [--worlds 1:4,7:4,-1:12,5:12,11:8,13:8,17:8] [--E 30]
-                            [--shard K/N] [--only r/a,...] [--nosym]
+                            [--shard K/N] [--only r/a,...] [--skip DONE.jsonl] [--nosym]
 """
 import gzip
 import json
@@ -409,6 +409,10 @@ def main():
     K, NS = (int(x) for x in av[av.index("--shard") + 1].split("/")) if "--shard" in av else (0, 1)
     only = set(av[av.index("--only") + 1].split(",")) if "--only" in av else None
     dosym = "--nosym" not in av
+    done = set()
+    if "--skip" in av:                      # cylinders already present in an earlier JSONL output
+        for line in open(av[av.index("--skip") + 1]):
+            done.add(json.loads(line)["cyl"])
     hdr = {}
     gh = gen_helpers(src + "/helpers.tsv.gz", single, hdr)
     gl = gen_sections(src + "/labels.txt.gz", single, "labels")
@@ -425,7 +429,7 @@ def main():
         else:
             hrows = []
         n += 1
-        if (n - 1) % NS != K or (only and c1 not in only):
+        if (n - 1) % NS != K or (only and c1 not in only) or c1 in done:
             continue
         t0 = time.time()
         rep = do_cyl(c1, hdr["A"], hdr["S"], hrows, lab, lv, wt, worlds, E, dosym)

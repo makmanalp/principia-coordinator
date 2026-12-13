@@ -1,0 +1,62 @@
+# pool R201_BAplus_used1040.tsv: 1040 helpers; B = 4275050294570770 + 10820843684757504 t; N = 150 points per world; 5 shuffles (seeds 1..)
+# per size k: N1 = points where the truth test fires, A = points where the component test fires (file order | mean over shuffles)
+d=-1  points 150  false buyers 68  cycles seen/point 3.0  components at full pool 1.00  false helpers 54.1%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     38     18      8      1      0      0      0      0      0      0      0      0
+   A  file:     59     41     25     12      4      0      0      0      0      0      0      0
+   N1 shuf:   34.6   14.4    3.2    0.4    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   55.0   40.4   20.2    6.4    1.0    0.2    0.0    0.0    0.0    0.0    0.0    0.0
+d=5  points 120  false buyers 42  cycles seen/point 4.1  components at full pool 1.00  false helpers 47.5%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     23      9      5      3      1      0      0      0      0      0      0      0
+   A  file:     37     31     25     19     12      9      1      0      0      0      0      0
+   N1 shuf:   21.4   12.0    5.2    1.4    0.2    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   36.0   30.4   23.0   13.8    7.6    3.2    1.0    0.2    0.0    0.0    0.0    0.0
+d=13  points 139  false buyers 58  cycles seen/point 5.1  components at full pool 1.00  false helpers 55.0%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     30      6      0      0      0      0      0      0      0      0      0      0
+   A  file:     56     42     38     30     22     17      7      1      0      0      0      0
+   N1 shuf:   22.8   11.2    3.0    0.2    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   52.0   45.2   37.2   24.4   14.6    7.8    4.0    1.4    0.0    0.0    0.0    0.0
+d=233  points 150  false buyers 40  cycles seen/point 4.3  components at full pool 1.00  false helpers 41.3%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     26     12      5      3      1      1      0      0      0      0      0      0
+   A  file:     30     25     16     11      8      7      2      1      0      0      0      0
+   N1 shuf:   23.2   14.4    7.0    3.2    2.0    0.6    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   31.4   24.2   17.4   10.0    7.6    3.8    1.2    0.2    0.0    0.0    0.0    0.0
+d=269  points 150  false buyers 77  cycles seen/point 7.8  components at full pool 1.00  false helpers 64.4%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     36      6      1      0      0      0      0      0      0      0      0      0
+   A  file:     73     70     63     53     36     22      4      1      0      0      0      0
+   N1 shuf:   27.6   10.8    2.6    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   75.2   71.4   62.2   45.6   31.0   16.6    7.0    1.8    0.2    0.0    0.0    0.0
+d=295  points 118  false buyers 37  cycles seen/point 5.1  components at full pool 1.00  false helpers 49.9%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     24      8      4      0      0      0      0      0      0      0      0      0
+   A  file:     34     27     27     20     16     11      4      0      0      0      0      0
+   N1 shuf:   17.2    8.8    2.6    0.6    0.2    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   32.8   27.2   20.8   14.8    8.6    3.8    2.0    0.6    0.2    0.0    0.0    0.0
+d=431  points 150  false buyers 41  cycles seen/point 2.7  components at full pool 1.00  false helpers 46.0%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     24      9      3      1      0      0      0      0      0      0      0      0
+   A  file:     33     22     12      7      2      1      0      0      0      0      0      0
+   N1 shuf:   22.8   11.2    4.6    1.4    0.2    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   30.2   20.8   11.6    6.4    1.4    0.8    0.6    0.4    0.2    0.0    0.0    0.0
+d=499  points 150  false buyers 13  cycles seen/point 3.1  components at full pool 1.00  false helpers 32.4%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:      9      6      3      2      2      2      0      0      0      0      0      0
+   A  file:      9      8      5      4      3      3      0      0      0      0      0      0
+   N1 shuf:    8.2    6.2    3.4    1.8    0.6    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:    9.8    8.2    6.0    3.8    1.0    0.2    0.2    0.0    0.0    0.0    0.0    0.0
+d=-139  points 149  false buyers 22  cycles seen/point 3.6  components at full pool 1.00  false helpers 35.0%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     16     12      7      3      2      1      0      0      0      0      0      0
+   A  file:     20     17     12      6      4      4      0      0      0      0      0      0
+   N1 shuf:   16.2   10.0    5.6    3.0    1.6    0.8    0.8    0.4    0.0    0.0    0.0    0.0
+   A  shuf:   18.0   14.2   11.4    6.6    3.8    2.2    1.0    0.4    0.0    0.0    0.0    0.0
+d=-485  points 119  false buyers 29  cycles seen/point 2.2  components at full pool 1.00  false helpers 35.5%  A fires at full pool: 0
+   k      :      1      2      4      8     16     32     64    128    256    512   1024   1040
+   N1 file:     21     13      8      1      0      0      0      0      0      0      0      0
+   A  file:     21     13      8      2      0      0      0      0      0      0      0      0
+   N1 shuf:   18.0   12.0    4.8    1.2    0.4    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:   18.8   13.0    6.4    2.4    1.0    0.2    0.0    0.0    0.0    0.0    0.0    0.0

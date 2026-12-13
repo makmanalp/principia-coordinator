@@ -1,0 +1,16 @@
+arm labels [(12163167351871915, 34), (985216555501624970, 38)]
+deep_from_9mod16           n=276  z mod 16 =  9  arm0 odd density 0.500 (last 100: 0.540)  arm1 0.623 (last 100: 0.600)
+deep_common_prefix         n=185  z mod 16 =  9  arm0 odd density 0.476 (last 100: 0.470)  arm1 0.643 (last 100: 0.610)
+deep_common_prefix         n=177  z mod 16 = 13  arm0 odd density 0.452 (last 100: 0.470)  arm1 0.638 (last 100: 0.610)
+deep_common_prefix         n=156  z mod 16 = 13  arm0 odd density 0.494 (last 100: 0.520)  arm1 0.635 (last 100: 0.550)
+sm_frontier62_closes_by76  n= 62  z mod 16 =  4  arm0 odd density 0.532 (last 100: 0.532)  arm1 0.629 (last 100: 0.629)
+random n=276: arm odd density min 0.406 median 0.500 max 0.591 (400 arm-samples)
+random n=62: arm odd density min 0.339 median 0.500 max 0.677 (400 arm-samples)
+# log2-size walk W(n) = o(n) log2 3 - n of the arm forms along the prefix (final, min, max)
+deep_from_9mod16 276 ['-57.3/-57.7/2.3', '-3.4/-6.0/8.7']
+deep_common_prefix 185 ['-45.5/-46.3/2.3', '3.6/-0.6/8.7']
+deep_common_prefix 177 ['-50.2/-51.1/0.0', '2.1/0.0/10.2']
+deep_common_prefix 156 ['-34.0/-36.6/0.0', '0.9/-0.3/17.4']
+random 276-bit z, arm1 final W: min -96.9 median -55.7 max -12.9; fraction >= -10: 0.000
+# SM frontier (31 threads open at 62, all close by 76): W(62) arm0 min/med/max -11.3/-6.5/-0.2 ; arm1 -0.2/4.6/9.3
+# random 62-bit z: arm1 W(62) min/med/max -33.5/-12.9/4.6, fraction >= -0.2: 0.023

@@ -1,0 +1,6 @@
+sign +1: index > 1 in 120 worlds; some coset with two known cycles in 222 worlds
+  no false caller found, every coset has <= 1 known cycle (explained by the coset invariant): 97(index 2) 115(index 2) 217(index 2) 241(index 2) 311(index 2) 383(index 2) 475(index 2) 575(index 2) 623(index 2) 665(index 2) 695(index 2) 713(index 2) 767(index 2) 791(index 2) 793(index 2) 799(index 2) 805(index 2) 913(index 2) 923(index 2) 935(index 2) 949(index 2) 955(index 2) 973(index 3)
+  no false caller found although one coset has two known cycles (rare-basin candidates): none
+sign -1: index > 1 in 120 worlds; some coset with two known cycles in 223 worlds
+  no false caller found, every coset has <= 1 known cycle (explained by the coset invariant): 47(index 2) 71(index 2) 167(index 2) 191(index 2) 241(index 2) 329(index 2) 383(index 2) 409(index 2) 437(index 2) 499(index 3) 575(index 2) 623(index 2) 649(index 2) 665(index 2) 713(index 2) 767(index 2) 793(index 2) 799(index 2) 851(index 2) 913(index 2) 923(index 2) 935(index 2) 949(index 2) 955(index 2)
+  no false caller found although one coset has two known cycles (rare-basin candidates): 37(index 1) 91(index 1)

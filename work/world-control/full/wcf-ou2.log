@@ -1,0 +1,25 @@
+1561/15 leaves 204 hops 1789 bad - qf 0/0/25/32/7/14/12 0.8s
+2583/15 leaves 605 hops 5534 bad - qf 0/0/26/16/14/20/6 1.4s
+5464/15 leaves 3492 hops 29071 bad - qf 0/0/25/25/4/23/13 1.8s
+5810/15 leaves 723 hops 7050 bad - qf 0/0/33/25/7/22/10 1.2s
+6743/15 leaves 629 hops 4593 bad - qf 0/0/18/17/12/16/16 0.7s
+8298/15 leaves 492 hops 3501 bad - qf 0/0/23/11/7/10/14 0.7s
+10164/15 leaves 578 hops 4944 bad - qf 0/0/17/17/4/9/5 0.8s
+10475/15 leaves 1237 hops 10913 bad - qf 0/0/36/34/12/27/17 1.5s
+11719/15 leaves 584 hops 5789 bad - qf 0/0/38/24/12/25/16 1.0s
+13585/15 leaves 733 hops 6647 bad - qf 0/0/30/24/8/19/11 1.2s
+24999/15 leaves 1263 hops 12160 bad - qf 0/0/28/26/13/18/13 1.5s
+25932/15 leaves 3372 hops 26853 bad - qf 0/0/30/24/11/21/14 1.5s
+26449/15 leaves 811 hops 9297 bad - qf 0/0/33/31/10/26/14 1.4s
+27293/15 leaves 1448 hops 11622 bad - qf 0/0/34/27/14/27/19 1.3s
+29559/15 leaves 6665 hops 54796 bad - qf 0/0/27/26/8/23/13 2.1s
+3759/16 leaves 6350 hops 40411 bad - qf 0/0/30/22/10/18/19 1.7s
+5495/16 leaves 414 hops 4100 bad - qf 0/0/33/22/7/26/11 1.3s
+Traceback (most recent call last):
+  File "/Users/mali/projects/principia-collatz/work/world-control/world_replay_full.py", line 436, in <module>
+    main()
+    ~~~~^^
+  File "/Users/mali/projects/principia-collatz/work/world-control/world_replay_full.py", line 420, in main
+    assert c1 == c2 == c3 == c4, ("cylinder order differs", c1, c2, c3, c4)
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('cylinder order differs', '13791/16', '11828/16', '11828/16', '11828/16')
