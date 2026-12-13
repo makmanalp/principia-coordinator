@@ -1,3 +1,5 @@
 # 110 leaves, 71 parent cylinders, pool 817, worlds [-1, 5, 13, 11, 17, 499, 233, -139], m = [1, 2, 3, 4, 6, 8, 12, 16]
 leaf cylinders: 110; fires by m: m=1:0  m=2:0  m=3:0  m=4:0  m=6:0  m=8:0  m=12:0  m=16:0
    by depth (cylinders, fires at m=16): 4:(2,0)  5:(7,0)  6:(16,0)  7:(25,0)  8:(48,0)  9:(12,0)
+parent cylinders: 71; fires by m: m=1:0  m=2:0  m=3:0  m=4:0  m=6:0  m=8:0  m=12:0  m=16:2
+   by depth (cylinders, fires at m=16): 3:(2,0)  4:(6,0)  5:(12,0)  6:(19,2)  7:(26,0)  8:(6,0)

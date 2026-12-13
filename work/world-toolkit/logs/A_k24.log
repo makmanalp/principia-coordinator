@@ -1,0 +1,15 @@
+# pool k24_used92283: 92283 helpers; B = 2366899515154 + 7044820107264 t; N = 8 points per world; 2 shuffles (seeds 1..)
+# per size k: N1 = points where the truth test fires, A = points where the component test fires (file order | mean over shuffles)
+d=-1  points 8  false buyers 3  cycles seen/point 3.0  components at full pool 1.00  false helpers 53.5%  A fires at full pool: 0
+   k      :      1      4     16     64    256   1024   4096  16384  92283
+   N1 file:      1      0      0      0      0      0      0      0      0
+   A  file:      2      1      0      0      0      0      0      0      0
+   N1 shuf:    1.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:    2.5    0.5    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+d=5  points 7  false buyers 4  cycles seen/point 5.0  components at full pool 1.00  false helpers 50.4%  A fires at full pool: 0
+   k      :      1      4     16     64    256   1024   4096  16384  92283
+   N1 file:      1      0      0      0      0      0      0      0      0
+   A  file:      3      3      0      0      0      0      0      0      0
+   N1 shuf:    1.5    0.0    0.0    0.0    0.0    0.0    0.0    0.0    0.0
+   A  shuf:    4.0    3.0    1.5    0.0    0.0    0.0    0.0    0.0    0.0
+d=499  points 8  false buyers 0  cycles seen/point 0.0  components at full pool 0.00  false helpers 0.0%  A fires at full pool: 0

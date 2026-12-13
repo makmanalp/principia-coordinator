@@ -36,3 +36,10 @@ A: sound, strictly stronger, but still a small-pool tool: I expect it to die aro
 B: every tested world is refuted by base facts at tiny height (far inside the verified range); the verified range
    below 2^71 is overwhelmingly more than needed for d <= 1000. Barrier 6 survives in the form "infinitely many worlds,
    least false caller unbounded over d (Hoped: grows slowly), cycles entirely above N need length >= c N^(1/2)".
+
+## After the commitment (no SEALED.md; coordinator messages instead)
+- Changed by the coordinator's mid-run messages: the phase version (DreamingOfClouds' CT Lemma 2, via n-1ed7945285) and their
+  published l9 pools. Built phase_cert.py; it reproduces their NEVER set exactly (204-point grid) and never fires on closed forests.
+- Missed in A: the phase (slope) invariant; I had claimed the cycle test was the best pointwise test, true only for value-level invariants.
+- New in A and kept: the coset invariant (Lemma C), the tuple test (weak with cycle labels), the ledger and Barrier 6 table.
+- Provisional verdict on A stands (small-pool tool); on B stands (every tested world separates from the integers at tiny height).

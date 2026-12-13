@@ -597,3 +597,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro62 (thinking) · none · done ($4.36) · world control on DoC forests: L1 0 fails in ~4.5M identities, 0 N1 points; n-9e4d13bff4
 - 2026-12-13 · Sorbet40 (thinking) · none · done ($0.44) · survey converted to RESULT.md; ROSETTA updated (15 rows, 15 added)
 - 2026-12-13 · Pandoro63 (thinking) · none · done ($4.66) · full world control odd-u 880 cyl + k24: 0 fails, 0 N1; N1 misses = phase misses (psi); r11 deep = non-descending 9B-1 arm; n-1ed7945285
+- 2026-12-13 · Dingus43 (thinking) · none · done ($7.54) · world toolkit n-16c1013e69: component + phase never-closing certificates measured (phase test reproduces DoC's 60/204 NEVER grid exactly), <2,3> coset invariant, base ledger d<=1000 (least false caller <= 8.23), Barrier 6 table
