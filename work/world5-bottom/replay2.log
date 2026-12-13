@@ -1,0 +1,689 @@
+====================================================================================================
+CONTROL integer t=0  world d = 1  caller c1 = 4711745930547024027442  t = 2045028615688812511
+  pick path (depth 14):
+    0 take46 three          form=(2098,2304) u=2045028615688812511 sign=+1
+    1 take46 three          form=(4402,6912) u=681676205229604170 sign=+1
+    2 take46 prior          form=(4402,20736) u=227225401743201390 sign=+1
+    3 take46 prior->take26  form=(4402,20736) u=227225401743201390 sign=+1
+    4 take26 three          form=(4402,20736) u=227225401743201390 sign=+1
+    5 take26 prior          form=(4402,62208) u=75741800581067130 sign=+1
+    6 take26 prior->take9   form=(4402,62208) u=75741800581067130 sign=+1
+    7 take9  three          form=(4402,62208) u=75741800581067130 sign=+1
+    8 take9  three          form=(4402,186624) u=25247266860355710 sign=+1
+    9 take9  two            form=(4402,559872) u=8415755620118570 sign=+1
+   10 take9  two            form=(4402,1119744) u=4207877810059285 sign=+1
+   11 take9  three          form=(1124146,2239488) u=2103938905029642 sign=+1
+   12 take9  leaf           form=(1124146,6718464) u=701312968343214 sign=+1
+   13 take9  header         form=(1124146,6718464) u=701312968343214 sign=+1 index=2556 fee=7083557242169115708392
+  first node with negative parameter: None
+  header claim index 2556 form (1124146, 6718464) fee 7083557242169115708392  leaf parameter p = 701312968343214  sign 1
+  Used terminals: 109 (with multiplicity)
+   c=476526205716558281886610  world int 476526205716558281886610  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=975925669307511361303773586  world int 975925669307511361303773586  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=374755457014084362740649035410  world int 374755457014084362740649035410  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=21831087671888918041396600164106642  world int 21831087671888918041396600164106642  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=174648701375111344331172801312853138  world int 174648701375111344331172801312853138  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1178878734282001574235416408861758930  world int 1178878734282001574235416408861758930  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2291740259444211060313649498827260581266  world int 2291740259444211060313649498827260581266  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=31829725825614042504356243039267507986  world int 31829725825614042504356243039267507986  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=71616883107631595634801546838351893586  world int 71616883107631595634801546838351893586  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2578207791874737442852855686180668169106  world int 2578207791874737442852855686180668169106  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=572935064861052765078412374706815148690  world int 572935064861052765078412374706815148690  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=53712662330723696726101160128763920210  world int 53712662330723696726101160128763920210  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=4604995055789068649357095347116242  world int 4604995055789068649357095347116242  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=36839960446312549194856762776929938  world int 36839960446312549194856762776929938  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2927777007922534083911320594  world int 2927777007922534083911320594  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=13174996535651403377600942674  world int 13174996535651403377600942674  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=23422216063380272671290564754  world int 23422216063380272671290564754  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=222077307860198140883336481682  world int 222077307860198140883336481682  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=365972125990316760488896786  world int 365972125990316760488896786  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=13174996535651403377600284306  world int 13174996535651403377600284306  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=767499175964844774892810873127314  world int 767499175964844774892810873127314  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=6139993407718758199142486985018514  world int 6139993407718758199142486985018514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=41444955502101617844211787148875218  world int 41444955502101617844211787148875218  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=80568993496085545089147714217414645138  world int 80568993496085545089147714217414645138  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1119013798556743681793718253019647762  world int 1119013798556743681793718253019647762  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2517781046752673284035866069294208082  world int 2517781046752673284035866069294208082  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=90640117683096238225291178494591490962  world int 90640117683096238225291178494591490962  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=20142248374021386272286928554353664658  world int 20142248374021386272286928554353664658  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1888335785064504963026899551970656082  world int 1888335785064504963026899551970656082  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=161894357430084444703952293550290  world int 161894357430084444703952293550290  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1295154859440675557631618348402322  world int 1295154859440675557631618348402322  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=666231923580594422650009446610  world int 666231923580594422650009446610  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=5329855388644755381200075572882  world int 5329855388644755381200075572882  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=7994783082967133071800113382034  world int 7994783082967133071800113382034  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=63958264663737064574400907056274  world int 63958264663737064574400907056274  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=242841536145126667055928443980690  world int 242841536145126667055928443980690  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=13491196452507037058662691332306  world int 13491196452507037058662691332306  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=31979132331868532287200453528466  world int 31979132331868532287200453528466  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=888309231440792563533345931666  world int 888309231440792563533345931666  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=16373315753916688531046632317288850  world int 16373315753916688531046632317288850  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=33532550664021378111583502985807565714  world int 33532550664021378111583502985807565714  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3143676624752004197960953404919458514  world int 3143676624752004197960953404919458514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=201195303984128268669501017914845344914  world int 201195303984128268669501017914845344914  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4191568833002672263947937873225944850  world int 4191568833002672263947937873225944850  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=16766275332010689055791751492903779730  world int 16766275332010689055791751492903779730  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=7073272405692009445412145161068789906  world int 7073272405692009445412145161068789906  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=16766275332010689055791751492903798162  world int 16766275332010689055791751492903798162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=201195303984128268669501017914845585106  world int 201195303984128268669501017914845585106  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=8383137666005344527895875746451899410  world int 8383137666005344527895875746451899410  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=67065101328042756223167005971615207378  world int 67065101328042756223167005971615207378  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=201195303984128268669501017914845621970  world int 201195303984128268669501017914845621970  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=127318903302456170017418612899238245138  world int 127318903302456170017418612899238245138  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=25149412998016033583687627239355702674  world int 25149412998016033583687627239355702674  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=294719683570500393558839381711199634  world int 294719683570500393558839381711199634  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4371147650612280007006712021229778  world int 4371147650612280007006712021229778  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=261973052062667016496746117076664722  world int 261973052062667016496746117076664722  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=536520810624342049785336047773009351570  world int 536520810624342049785336047773009351570  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=201195303984128268669501017914878506386  world int 201195303984128268669501017914878506386  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=268260405312171024892668023886504672658  world int 268260405312171024892668023886504672658  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=55259940669468823792282384070858962  world int 55259940669468823792282384070858962  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=301792955976192403004251526872317741970  world int 301792955976192403004251526872317741970  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=536520810624342049785336047773009319314  world int 536520810624342049785336047773009319314  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=442079525355750590338259072566871698  world int 442079525355750590338259072566871698  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=51505997819936836779392260586208895271314  world int 51505997819936836779392260586208895271314  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=412047982559494694235138084689671162170514  world int 412047982559494694235138084689671162170514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=330010597359966392685149044634879454956242  world int 330010597359966392685149044634879454956242  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=21120678231037849131849538856632285117199506  world int 21120678231037849131849538856632285117199506  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=2781323882276589186087182071655280344651794  world int 2781323882276589186087182071655280344651794  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=1854215921517726124058121381103520229767890  world int 1854215921517726124058121381103520229767890  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=927107960758863062029060690551760114883986  world int 927107960758863062029060690551760114883986  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=8343971646829767558261546214965841033966738  world int 8343971646829767558261546214965841033966738  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=1042996455853720944782693276870730129245842  world int 1042996455853720944782693276870730129245842  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=33375886587319070233046184859863364136026258  world int 33375886587319070233046184859863364136026258  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=4171985823414883779130773107482920517003282  world int 4171985823414883779130773107482920517003282  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=5562647764553178372174364143310560689337490  world int 5562647764553178372174364143310560689337490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=1390661941138294593043591035827640172334866  world int 1390661941138294593043591035827640172334866  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=43458185660571706032612219869613755385490  world int 43458185660571706032612219869613755385490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=36839960446312549194854922713906002  world int 36839960446312549194854922713906002  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=75448238994048100751062881718079504530  world int 75448238994048100751062881718079504530  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=42439634434152056672472870966419721298  world int 42439634434152056672472870966419721298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3621515471714308836051018322467816217042  world int 3621515471714308836051018322467816217042  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1571838312376002098980476702459989650  world int 1571838312376002098980476702459989650  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=12574706499008016791843813619679917202  world int 12574706499008016791843813619679917202  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=7106473851526340508266767498834  world int 7106473851526340508266767498834  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=201034493036673025170898  world int 201034493036673025170898  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=1608275944293384201367186  world int 1608275944293384201367186  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=15614810708920181780859247762  world int 15614810708920181780859247762  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=70266648190140818013866614930  world int 70266648190140818013866614930  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1951851338615022722607405970  world int 1951851338615022722607405970  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=93688864253521090685155489042  world int 93688864253521090685155489042  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=4497065484169012352887463470738  world int 4497065484169012352887463470738  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=249836971342722908493747970450  world int 249836971342722908493747970450  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=27109046369653093369547218  world int 27109046369653093369547218  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=487962834653755680651801298  world int 487962834653755680651801298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=948599750566901043187101723538  world int 948599750566901043187101723538  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=34149591020408437554735662047378  world int 34149591020408437554735662047378  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=7588798004535208345496813788306  world int 7588798004535208345496813788306  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=76836579795918984498155239608082  world int 76836579795918984498155239608082  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=136598364081633750218942648192146  world int 136598364081633750218942648192146  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=17074795510204218777367831024018  world int 17074795510204218777367831024018  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=23984349248901399215397337400338  world int 23984349248901399215397337400338  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=110519881338937647584550930740758162  world int 110519881338937647584550930740758162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=884159050711501180676407445926065298  world int 884159050711501180676407445926065298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=13814985167367205948068866342594770  world int 13814985167367205948068866342594770  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=373004599518914560597859391250058962  world int 373004599518914560597859391250058962  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=73679920892625098389700620493838802  world int 73679920892625098389700620493838802  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=3069996703859379099570859187242642  world int 3069996703859379099570859187242642  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=24559973630875032796566873497941138  world int 24559973630875032796566873497941138  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=9649655665760305208202130  world int 9649655665760305208202130  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+====================================================================================================
+CONTROL integer t=1  world d = 1  caller c1 = 13221603671238237413170  t = 5738543260086040543
+  pick path (depth 14):
+    0 take46 three          form=(2098,2304) u=5738543260086040543 sign=+1
+    1 take46 three          form=(4402,6912) u=1912847753362013514 sign=+1
+    2 take46 prior          form=(4402,20736) u=637615917787337838 sign=+1
+    3 take46 prior->take26  form=(4402,20736) u=637615917787337838 sign=+1
+    4 take26 three          form=(4402,20736) u=637615917787337838 sign=+1
+    5 take26 prior          form=(4402,62208) u=212538639262445946 sign=+1
+    6 take26 prior->take9   form=(4402,62208) u=212538639262445946 sign=+1
+    7 take9  three          form=(4402,62208) u=212538639262445946 sign=+1
+    8 take9  three          form=(4402,186624) u=70846213087481982 sign=+1
+    9 take9  two            form=(4402,559872) u=23615404362493994 sign=+1
+   10 take9  two            form=(4402,1119744) u=11807702181246997 sign=+1
+   11 take9  three          form=(1124146,2239488) u=5903851090623498 sign=+1
+   12 take9  leaf           form=(1124146,6718464) u=1967950363541166 sign=+1
+   13 take9  header         form=(1124146,6718464) u=1967950363541166 sign=+1 index=2556 fee=7083557242169115708392
+  first node with negative parameter: None
+  header claim index 2556 form (1124146, 6718464) fee 7083557242169115708392  leaf parameter p = 1967950363541166  sign 1
+  Used terminals: 109 (with multiplicity)
+   c=1337177497219551122082706  world int 1337177497219551122082706  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=2738539514305640698025378194  world int 2738539514305640698025378194  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=1051599173493366028041745204882  world int 1051599173493366028041745204882  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=61260091941387765345550056664121746  world int 61260091941387765345550056664121746  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=490080735531102122764400453312973970  world int 490080735531102122764400453312973970  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=3308044964834939328659703059862574546  world int 3308044964834939328659703059862574546  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=6430839411639122054914462748372846138770  world int 6430839411639122054914462748372846138770  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=89317214050543361873811982616289529618  world int 89317214050543361873811982616289529618  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=200963731613722564216076960886651442258  world int 200963731613722564216076960886651442258  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=7234694338094012311778770591919451921298  world int 7234694338094012311778770591919451921298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1607709852909780513728615687093211538066  world int 1607709852909780513728615687093211538066  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=150722798710291923162057720664988581714  world int 150722798710291923162057720664988581714  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=12922050643886481752576965077588178  world int 12922050643886481752576965077588178  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=103376405151091854020615720620705426  world int 103376405151091854020615720620705426  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=8215618542916922094076134418  world int 8215618542916922094076134418  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=36970283443126149423342604882  world int 36970283443126149423342604882  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=65724948343335376752609075346  world int 65724948343335376752609075346  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=623169880588661349950652730258  world int 623169880588661349950652730258  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1026952317864615261759498514  world int 1026952317864615261759498514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=36970283443126149423341946514  world int 36970283443126149423341946514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2153675107314413625429455828205970  world int 2153675107314413625429455828205970  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=17229400858515309003435646625647762  world int 17229400858515309003435646625647762  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=116298455794978335773190614723122642  world int 116298455794978335773190614723122642  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=226084198065437884743082555021751637394  world int 226084198065437884743082555021751637394  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3140058306464415065876146597524328210  world int 3140058306464415065876146597524328210  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=7065131189544933898221329844429739090  world int 7065131189544933898221329844429739090  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=254344722823617620335967874399470607250  world int 254344722823617620335967874399470607250  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=56521049516359471185770638755437912722  world int 56521049516359471185770638755437912722  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=5298848392158700423665997383322304338  world int 5298848392158700423665997383322304338  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=454290842949134124114025838762194  world int 454290842949134124114025838762194  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3634326743593072992912206710097554  world int 3634326743593072992912206710097554  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1869509641765984049851958192338  world int 1869509641765984049851958192338  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=14956077134127872398815665538706  world int 14956077134127872398815665538706  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=22434115701191808598223498330770  world int 22434115701191808598223498330770  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=179472925609534468785787986646162  world int 179472925609534468785787986646162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=681436264423701186171038761798546  world int 681436264423701186171038761798546  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=37857570245761177009502153433298  world int 37857570245761177009502153433298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=89736462804767234392893993323410  world int 89736462804767234392893993323410  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2492679522354645399802610925970  world int 2492679522354645399802610925970  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=45945068956040824009161724692300178  world int 45945068956040824009161724692300178  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=94095501221971607570763212169830765458  world int 94095501221971607570763212169830765458  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=8821453239559838209759051140921633490  world int 8821453239559838209759051140921633490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=564573007331829645424579273018984543378  world int 564573007331829645424579273018984543378  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=11761937652746450946345401521228844818  world int 11761937652746450946345401521228844818  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=47047750610985803785381606084915379602  world int 47047750610985803785381606084915379602  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=19848269789009635971957865067073683602  world int 19848269789009635971957865067073683602  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=47047750610985803785381606084915398034  world int 47047750610985803785381606084915398034  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=564573007331829645424579273018984783570  world int 564573007331829645424579273018984783570  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=23523875305492901892690803042457699346  world int 23523875305492901892690803042457699346  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=188191002443943215141526424339661606866  world int 188191002443943215141526424339661606866  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=564573007331829645424579273018984820434  world int 564573007331829645424579273018984820434  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=357268856202173447495241571207326331666  world int 357268856202173447495241571207326331666  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=70571625916478705678072409127373102482  world int 70571625916478705678072409127373102482  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=827011241208734832164911044461403538  world int 827011241208734832164911044461403538  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=12265852759626621351078697741951186  world int 12265852759626621351078697741951186  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=735121103296653184146587595076845970  world int 735121103296653184146587595076845970  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1505528019551545721132211394717380547474  world int 1505528019551545721132211394717380547474  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=564573007331829645424579273019017704850  world int 564573007331829645424579273019017704850  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=752764009775772860566105697358690270610  world int 752764009775772860566105697358690270610  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=155064607726637781030920820836522194  world int 155064607726637781030920820836522194  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=846859510997744468136868909528526539666  world int 846859510997744468136868909528526539666  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1505528019551545721132211394717380515218  world int 1505528019551545721132211394717380515218  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1240516861813102248247366566692177554  world int 1240516861813102248247366566692177554  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=144530689876948389228692293892868530078098  world int 144530689876948389228692293892868530078098  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=1156245519015587113829538351142948240624786  world int 1156245519015587113829538351142948240624786  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=926040875276033575907666152569443775236818  world int 926040875276033575907666152569443775236818  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=59266616017666148858090633764444401615156370  world int 59266616017666148858090633764444401615156370  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=7804657253355213018349383870214900624218130  world int 7804657253355213018349383870214900624218130  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=5203104835570142012232922580143267082812114  world int 5203104835570142012232922580143267082812114  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=2601552417785071006116461290071633541406098  world int 2601552417785071006116461290071633541406098  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=23413971760065639055048151610644701872665746  world int 23413971760065639055048151610644701872665746  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=2926746470008204881881018951330587734083218  world int 2926746470008204881881018951330587734083218  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=93655887040262556220192606442578807490822290  world int 93655887040262556220192606442578807490822290  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=11706985880032819527524075805322350936352786  world int 11706985880032819527524075805322350936352786  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=15609314506710426036698767740429801248470162  world int 15609314506710426036698767740429801248470162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=3902328626677606509174691935107450312118034  world int 3902328626677606509174691935107450312118034  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=121947769583675203411709122972107822253714  world int 121947769583675203411709122972107822253714  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=103376405151091854020613880557681490  world int 103376405151091854020613880557681490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=211714877749436117034217227382131703954  world int 211714877749436117034217227382131703954  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=119089618734057815831747190402449083474  world int 119089618734057815831747190402449083474  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=10162314131972933617642426914342321789394  world int 10162314131972933617642426914342321789394  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4410726619779919104879525570461077138  world int 4410726619779919104879525570461077138  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=35285812958239352839036204563688617106  world int 35285812958239352839036204563688617106  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=19941436178837163198420887453266  world int 19941436178837163198420887453266  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=564121756639498129628626  world int 564121756639498129628626  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=4512974053115985037029010  world int 4512974053115985037029010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=43816632228890251168404921490  world int 43816632228890251168404921490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=197174845030006130257822146706  world int 197174845030006130257822146706  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=5477079028611281396050615186  world int 5477079028611281396050615186  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=262899793373341507010429531410  world int 262899793373341507010429531410  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=12619190081920392336500617504402  world int 12619190081920392336500617504402  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=701066115662244018694478750098  world int 701066115662244018694478750098  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=76070542064045574945147346  world int 76070542064045574945147346  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=1369269757152820349012603602  world int 1369269757152820349012603602  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=2661860407905082758480501402514  world int 2661860407905082758480501402514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=95826974684582979305298050490514  world int 95826974684582979305298050490514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=21294883263240662067844011220114  world int 21294883263240662067844011220114  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=215610693040311703436920613605138  world int 215610693040311703436920613605138  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=383307898738331917221192201964690  world int 383307898738331917221192201964690  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=47913487342291489652649025245586  world int 47913487342291489652649025245586  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=67302347103575425794667492246546  world int 67302347103575425794667492246546  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=310129215453275562061827804272084626  world int 310129215453275562061827804272084626  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2481033723626204496494622434176677010  world int 2481033723626204496494622434176677010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=38766151931659445257728475534010578  world int 38766151931659445257728475534010578  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1046686102154805021958668839418285778  world int 1046686102154805021958668839418285778  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=206752810302183708041218536181389778  world int 206752810302183708041218536181389778  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=8614700429257654501717439007557266  world int 8614700429257654501717439007557266  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=68917603434061236013739512060458130  world int 68917603434061236013739512060458130  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=27077844318695910222173074  world int 27077844318695910222173074  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+====================================================================================================
+CONTROL integer t=2  world d = 1  caller c1 = 21731461411929450798898  t = 9432057904483268575
+  pick path (depth 14):
+    0 take46 three          form=(2098,2304) u=9432057904483268575 sign=+1
+    1 take46 three          form=(4402,6912) u=3144019301494422858 sign=+1
+    2 take46 prior          form=(4402,20736) u=1048006433831474286 sign=+1
+    3 take46 prior->take26  form=(4402,20736) u=1048006433831474286 sign=+1
+    4 take26 three          form=(4402,20736) u=1048006433831474286 sign=+1
+    5 take26 prior          form=(4402,62208) u=349335477943824762 sign=+1
+    6 take26 prior->take9   form=(4402,62208) u=349335477943824762 sign=+1
+    7 take9  three          form=(4402,62208) u=349335477943824762 sign=+1
+    8 take9  three          form=(4402,186624) u=116445159314608254 sign=+1
+    9 take9  two            form=(4402,559872) u=38815053104869418 sign=+1
+   10 take9  two            form=(4402,1119744) u=19407526552434709 sign=+1
+   11 take9  three          form=(1124146,2239488) u=9703763276217354 sign=+1
+   12 take9  leaf           form=(1124146,6718464) u=3234587758739118 sign=+1
+   13 take9  header         form=(1124146,6718464) u=3234587758739118 sign=+1 index=2556 fee=7083557242169115708392
+  first node with negative parameter: None
+  header claim index 2556 form (1124146, 6718464) fee 7083557242169115708392  leaf parameter p = 3234587758739118  sign 1
+  Used terminals: 109 (with multiplicity)
+   c=2197828788722543962278802  world int 2197828788722543962278802  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=4501153359303770034746982802  world int 4501153359303770034746982802  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=1728442889972647693342841374354  world int 1728442889972647693342841374354  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=100689096210886612649703513164136850  world int 100689096210886612649703513164136850  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=805512769687092901197628105313094802  world int 805512769687092901197628105313094802  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=5437211195387877083083989710863390162  world int 5437211195387877083083989710863390162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=10569938563834033049515275997918431696274  world int 10569938563834033049515275997918431696274  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=146804702275472681243267722193311551250  world int 146804702275472681243267722193311551250  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=330310580119813532797352374934950990930  world int 330310580119813532797352374934950990930  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=11891180884313287180704685497658235673490  world int 11891180884313287180704685497658235673490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2642484640958508262378818999479607927442  world int 2642484640958508262378818999479607927442  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=247732935089860149598014281201213243218  world int 247732935089860149598014281201213243218  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=21239106231983894855796834808060114  world int 21239106231983894855796834808060114  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=169912849855871158846374678464480914  world int 169912849855871158846374678464480914  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=13503460077911310104240948242  world int 13503460077911310104240948242  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=60765570350600895469084267090  world int 60765570350600895469084267090  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=108027680623290480833927585938  world int 108027680623290480833927585938  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1024262453317124559017968978834  world int 1024262453317124559017968978834  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1687932509738913763030100242  world int 1687932509738913763030100242  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=60765570350600895469083608722  world int 60765570350600895469083608722  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3539851038663982475966100783284626  world int 3539851038663982475966100783284626  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=28318808309311859807728806266277010  world int 28318808309311859807728806266277010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=191151956087855053702169442297370066  world int 191151956087855053702169442297370066  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=371599402634790224397017395826088629650  world int 371599402634790224397017395826088629650  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=5161102814372086449958574942029008658  world int 5161102814372086449958574942029008658  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=11612481332337194512406793619565270098  world int 11612481332337194512406793619565270098  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=418049327964139002446644570304349723538  world int 418049327964139002446644570304349723538  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=92899850658697556099254348956522160786  world int 92899850658697556099254348956522160786  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=8709360999252895884305095214673952594  world int 8709360999252895884305095214673952594  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=746687328468183803524099383974098  world int 746687328468183803524099383974098  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=5973498627745470428192795071792786  world int 5973498627745470428192795071792786  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3072787359951373677053906938066  world int 3072787359951373677053906938066  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=24582298879610989416431255504530  world int 24582298879610989416431255504530  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=36873448319416484124646883279506  world int 36873448319416484124646883279506  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=294987586555331872997175066236050  world int 294987586555331872997175066236050  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1120030992702275705286149079616402  world int 1120030992702275705286149079616402  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=62223944039015316960341615534290  world int 62223944039015316960341615534290  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=147493793277665936498587533118354  world int 147493793277665936498587533118354  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=4097049813268498236071875920274  world int 4097049813268498236071875920274  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=75516822158164959487276817067311506  world int 75516822158164959487276817067311506  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=154658451779921837029942921353853965202  world int 154658451779921837029942921353853965202  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=14499229854367672221557148876923808466  world int 14499229854367672221557148876923808466  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=927950710679531022179657528123123741842  world int 927950710679531022179657528123123741842  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=19332306472490229628742865169231744786  world int 19332306472490229628742865169231744786  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=77329225889960918514971460676926979474  world int 77329225889960918514971460676926979474  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=32623267172327262498503584973078577298  world int 32623267172327262498503584973078577298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=77329225889960918514971460676926997906  world int 77329225889960918514971460676926997906  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=927950710679531022179657528123123982034  world int 927950710679531022179657528123123982034  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=38664612944980459257485730338463499282  world int 38664612944980459257485730338463499282  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=309316903559843674059885842707708006354  world int 309316903559843674059885842707708006354  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=927950710679531022179657528123124018898  world int 927950710679531022179657528123124018898  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=587218809101890724973064529515414418194  world int 587218809101890724973064529515414418194  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=115993838834941377772457191015390502290  world int 115993838834941377772457191015390502290  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1359302798846969270770982707211607442  world int 1359302798846969270770982707211607442  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=20160557868640962695150683462672594  world int 20160557868640962695150683462672594  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1208269154530639351796429073077027218  world int 1208269154530639351796429073077027218  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2474535228478749392479086741661751743378  world int 2474535228478749392479086741661751743378  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=927950710679531022179657528123156903314  world int 927950710679531022179657528123156903314  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1237267614239374696239543370830875868562  world int 1237267614239374696239543370830875868562  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=254869274783806738269559257602185426  world int 254869274783806738269559257602185426  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1391926066019296533269486292184735337362  world int 1391926066019296533269486292184735337362  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2474535228478749392479086741661751711122  world int 2474535228478749392479086741661751711122  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2038954198270453906156474060817483410  world int 2038954198270453906156474060817483410  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=237555381933959941677992327199528164884882  world int 237555381933959941677992327199528164884882  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=1900443055471679533423938617596225319079058  world int 1900443055471679533423938617596225319079058  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=1522071153192100759130183260504008095517394  world int 1522071153192100759130183260504008095517394  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=97412553804294448584331728672256518113113234  world int 97412553804294448584331728672256518113113234  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=12827990624433836850611585668774520903784466  world int 12827990624433836850611585668774520903784466  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=8551993749622557900407723779183013935856338  world int 8551993749622557900407723779183013935856338  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=4275996874811278950203861889591506967928210  world int 4275996874811278950203861889591506967928210  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=38483971873301510551834757006323562711364754  world int 38483971873301510551834757006323562711364754  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=4810496484162688818979344625790445338920594  world int 4810496484162688818979344625790445338920594  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=153935887493206042207339028025294250845618322  world int 153935887493206042207339028025294250845618322  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=19241985936650755275917378503161781355702290  world int 19241985936650755275917378503161781355702290  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=25655981248867673701223171337549041807602834  world int 25655981248867673701223171337549041807602834  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=6413995312216918425305792834387260451901202  world int 6413995312216918425305792834387260451901202  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=200437353506778700790806026074601889121938  world int 200437353506778700790806026074601889121938  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=169912849855871158846372838401456978  world int 169912849855871158846372838401456978  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=347981516504824133317371573046183903378  world int 347981516504824133317371573046183903378  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=195739603033963574991021509838478445650  world int 195739603033963574991021509838478445650  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=16703112792231558399233835506216827361746  world int 16703112792231558399233835506216827361746  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=7249614927183836110778574438462164626  world int 7249614927183836110778574438462164626  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=57996919417470688886228595507697317010  world int 57996919417470688886228595507697317010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=32776398506147985888575007407698  world int 32776398506147985888575007407698  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=927209020242323234086354  world int 927209020242323234086354  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=7417672161938585872690834  world int 7417672161938585872690834  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=72018453748860320555950595218  world int 72018453748860320555950595218  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=324083041869871442501777678482  world int 324083041869871442501777678482  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=9002306718607540069493824402  world int 9002306718607540069493824402  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=432110722493161923335703573778  world int 432110722493161923335703573778  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=20741314679671772320113771538066  world int 20741314679671772320113771538066  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1152295259981765128895209529746  world int 1152295259981765128895209529746  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=125032037758438056520747474  world int 125032037758438056520747474  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=2250576679651885017373405906  world int 2250576679651885017373405906  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=4375121065243264473773901081490  world int 4375121065243264473773901081490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=157504358348757521055860438933650  world int 157504358348757521055860438933650  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=35000968521946115790191208651922  world int 35000968521946115790191208651922  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=354384806284704422375685987602194  world int 354384806284704422375685987602194  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=630017433395030084223441755737234  world int 630017433395030084223441755737234  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=78752179174378760527930219467154  world int 78752179174378760527930219467154  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=110620344958249452373937647092754  world int 110620344958249452373937647092754  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=509738549567613476539104677803411090  world int 509738549567613476539104677803411090  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=4077908396540907812312837422427288722  world int 4077908396540907812312837422427288722  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=63717318695951684567388084725426386  world int 63717318695951684567388084725426386  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1720367604790695483319478287586512594  world int 1720367604790695483319478287586512594  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=339825699711742317692736451868940754  world int 339825699711742317692736451868940754  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=14159404154655929903864018827871890  world int 14159404154655929903864018827871890  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=113275233237247439230912150622975122  world int 113275233237247439230912150622975122  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=44506032971631515236144018  world int 44506032971631515236144018  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+====================================================================================================
+CONTROL integer t=12345  world d = 1  caller c1 = 105058905554763576270839602  t = 45598483313699468867551
+  pick path (depth 14):
+    0 take46 three          form=(2098,2304) u=45598483313699468867551 sign=+1
+    1 take46 three          form=(4402,6912) u=15199494437899822955850 sign=+1
+    2 take46 prior          form=(4402,20736) u=5066498145966607651950 sign=+1
+    3 take46 prior->take26  form=(4402,20736) u=5066498145966607651950 sign=+1
+    4 take26 three          form=(4402,20736) u=5066498145966607651950 sign=+1
+    5 take26 prior          form=(4402,62208) u=1688832715322202550650 sign=+1
+    6 take26 prior->take9   form=(4402,62208) u=1688832715322202550650 sign=+1
+    7 take9  three          form=(4402,62208) u=1688832715322202550650 sign=+1
+    8 take9  three          form=(4402,186624) u=562944238440734183550 sign=+1
+    9 take9  two            form=(4402,559872) u=187648079480244727850 sign=+1
+   10 take9  two            form=(4402,1119744) u=93824039740122363925 sign=+1
+   11 take9  three          form=(1124146,2239488) u=46912019870061181962 sign=+1
+   12 take9  leaf           form=(1124146,6718464) u=15637339956687060654 sign=+1
+   13 take9  header         form=(1124146,6718464) u=15637339956687060654 sign=+1 index=2556 fee=7083557242169115708392
+  first node with negative parameter: None
+  header claim index 2556 form (1124146, 6718464) fee 7083557242169115708392  leaf parameter p = 15637339956687060654  sign 1
+  Used terminals: 109 (with multiplicity)
+   c=10625216719810163170502691730  world int 10625216719810163170502691730  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=21760443842171214173189512659346  world int 21760443842171214173189512659346  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=8356010435393746242504772861167250  world int 8356010435393746242504772861167250  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=486772888794635158887815817092850565522  world int 486772888794635158887815817092850565522  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=3894183110357081271102526536742804524178  world int 3894183110357081271102526536742804524178  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=26285735994910298579942054123013930538450  world int 26285735994910298579942054123013930538450  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=51099470774105620439407353215139080967968146  world int 51099470774105620439407353215139080967968146  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=709714871862578061658435461321376124555026  world int 709714871862578061658435461321376124555026  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1596858461690800638731479787973096280249426  world int 1596858461690800638731479787973096280249426  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=57486904620868822994333272367031466088979346  world int 57486904620868822994333272367031466088979346  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=12774867693526405109851838303784770241995410  world int 12774867693526405109851838303784770241995410  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1197643846268100479048609840979822210187090  world int 1197643846268100479048609840979822210187090  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=102678656230118353827898648918023166162  world int 102678656230118353827898648918023166162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=821429249840946830623189191344185329298  world int 821429249840946830623189191344185329298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=65281331526513642519568537977874  world int 65281331526513642519568537977874  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=293765991869311391338058420900434  world int 293765991869311391338058420900434  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=522250652212109140156548303822994  world int 522250652212109140156548303822994  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=4951709887640738514076902425152402  world int 4951709887640738514076902425152402  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=8160166440814205314946067228946  world int 8160166440814205314946067228946  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=293765991869311391338058420242066  world int 293765991869311391338058420242066  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=17113109371686392304649774781319135634  world int 17113109371686392304649774781319135634  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=136904874973491138437198198250553085074  world int 136904874973491138437198198250553085074  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=924107906071065184451087838191233324498  world int 924107906071065184451087838191233324498  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1796465769402150718572914757443757584045458  world int 1796465769402150718572914757443757584045458  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=24950913463918759980179371631163299778322  world int 24950913463918759980179371631163299778322  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=56139555293817209955403586170117424501842  world int 56139555293817209955403586170117424501842  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2021023990577419558394529102124227282066322  world int 2021023990577419558394529102124227282066322  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=449116442350537679643228689360939396014738  world int 449116442350537679643228689360939396014738  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=42104666470362907466552689627588068376402  world int 42104666470362907466552689627588068376402  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3609796508090098376762061867934505170  world int 3609796508090098376762061867934505170  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=28878372064720787014096494943476041362  world int 28878372064720787014096494943476041362  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=14855129662922215542230707275458770  world int 14855129662922215542230707275458770  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=118841037303377724337845658203670162  world int 118841037303377724337845658203670162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=178261555955066586506768487305527954  world int 178261555955066586506768487305527954  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1426092447640532692054147898444223634  world int 1426092447640532692054147898444223634  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=5414694762135147565143092801905413010  world int 5414694762135147565143092801905413010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=300816375674174864730171822328078546  world int 300816375674174864730171822328078546  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=713046223820266346027073949222112146  world int 713046223820266346027073949222112146  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=19806839550562954056307609700614546  world int 19806839550562954056307609700614546  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=365079666595976369165861862001832133010  world int 365079666595976369165861862001832133010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=747683157188559604051685093379752208405394  world int 747683157188559604051685093379752208405394  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=70095295986427462879845477504351769537234  world int 70095295986427462879845477504351769537234  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4486098943131357624310110560278513250382994  world int 4486098943131357624310110560278513250382994  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=93460394648569950506460636672469026049810  world int 93460394648569950506460636672469026049810  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=373841578594279802025842546689876104199570  world int 373841578594279802025842546689876104199570  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=157714415969461791479652324384791481467026  world int 157714415969461791479652324384791481467026  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=373841578594279802025842546689876104218002  world int 373841578594279802025842546689876104218002  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4486098943131357624310110560278513250623186  world int 4486098943131357624310110560278513250623186  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=186920789297139901012921273344938052109330  world int 186920789297139901012921273344938052109330  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1495366314377119208103370186759504416886738  world int 1495366314377119208103370186759504416886738  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4486098943131357624310110560278513250660050  world int 4486098943131357624310110560278513250660050  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2838859487450312246633741838926246666433298  world int 2838859487450312246633741838926246666433298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=560762367891419703038763820034814156332434  world int 560762367891419703038763820034814156332434  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=6571433998727574644985513516032978394514  world int 6571433998727574644985513516032978394514  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=97464505718432656172575670434327011538  world int 97464505718432656172575670434327011538  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=5841274665535621906653789792029314171282  world int 5841274665535621906653789792029314171282  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=11962930515016953664826961494076035422786450  world int 11962930515016953664826961494076035422786450  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4486098943131357624310110560278513283544466  world int 4486098943131357624310110560278513283544466  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=5981465257508476832413480747038017711390098  world int 5981465257508476832413480747038017711390098  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1232143874761420245934783784256183458002  world int 1232143874761420245934783784256183458002  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=6729148414697036436465165840417769925299090  world int 6729148414697036436465165840417769925299090  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=11962930515016953664826961494076035422754194  world int 11962930515016953664826961494076035422754194  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=9857150998091361967478270274049467664018  world int 9857150998091361967478270274049467664018  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=1148441329441627551823388303431299400585019794  world int 1148441329441627551823388303431299400585019794  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=9187530635533020414587106427450395204680158354  world int 9187530635533020414587106427450395204680158354  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=7358323791471209343274658846496831413318666962  world int 7358323791471209343274658846496831413318666962  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=470932722654157397969578166175797210452394685586  world int 470932722654157397969578166175797210452394685586  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=62015831789847887798462968385290167631591069714  world int 62015831789847887798462968385290167631591069714  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=41343887859898591865641978923526778421060713170  world int 41343887859898591865641978923526778421060713170  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=20671943929949295932820989461763389210530356626  world int 20671943929949295932820989461763389210530356626  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=186047495369543663395388905155870502894773220498  world int 186047495369543663395388905155870502894773220498  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=23255936921192957924423613144483812861846652562  world int 23255936921192957924423613144483812861846652562  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=744189981478174653581555620623482011579093041298  world int 744189981478174653581555620623482011579093041298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=93023747684771831697694452577935251447386630162  world int 93023747684771831697694452577935251447386630162  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=124031663579695775596925936770580335263182173330  world int 124031663579695775596925936770580335263182173330  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=31007915894923943899231484192645083815795543826  world int 31007915894923943899231484192645083815795543826  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=968997371716373246850983881020158869243610770  world int 968997371716373246850983881020158869243610770  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=821429249840946830623189189504122305362  world int 821429249840946830623189189504122305362  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1682287103674259109116291460104442481393810  world int 1682287103674259109116291460104442481393810  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=946286495816770748877913946308748895784018  world int 946286495816770748877913946308748895784018  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=80749780976364437237581990085013239106902482  world int 80749780976364437237581990085013239106902482  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=35047647993213731439922738752175885029010  world int 35047647993213731439922738752175885029010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=280381183945709851519381910017407080232082  world int 280381183945709851519381910017407080232082  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=158454716404503632450460877604961874  world int 158454716404503632450460877604961874  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=4482513303669912587555823058  world int 4482513303669912587555823058  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=35860106429359300700446584466  world int 35860106429359300700446584466  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=348167101474739426771032201419922  world int 348167101474739426771032201419922  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1566751956636327420469644906389650  world int 1566751956636327420469644906389650  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=43520887684342428346379025177490  world int 43520887684342428346379025177490  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2089002608848436560626193208522002  world int 2089002608848436560626193208522002  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=100272125224724954910057274009052818  world int 100272125224724954910057274009052818  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=5570673623595830828336515222725010  world int 5570673623595830828336515222725010  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=604456773393644838144153127378  world int 604456773393644838144153127378  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=10880221921085607086594756244178  world int 10880221921085607086594756244178  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=21151151414590420176340206138682258  world int 21151151414590420176340206138682258  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=761441450925255126348247420992561298  world int 761441450925255126348247420992561298  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=169209211316723361410721649109458066  world int 169209211316723361410721649109458066  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1713243264581824034283556697233264402  world int 1713243264581824034283556697233264402  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=3045765803701020505392989683970247826  world int 3045765803701020505392989683970247826  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=380720725462627563174123710496280978  world int 380720725462627563174123710496280978  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=534784667865199759520305458913838098  world int 534784667865199759520305458913838098  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2464287749522840491869567554674965956242  world int 2464287749522840491869567554674965956242  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=19714301996182723934956540437399727649938  world int 19714301996182723934956540437399727649938  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=308035968690355061483695944334370744530  world int 308035968690355061483695944334370744530  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=8316971154639586660059790497028010102482  world int 8316971154639586660059790497028010102482  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1642858499681893661246378369783310637522  world int 1642858499681893661246378369783310637522  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=68452437486745569218599098740971275922  world int 68452437486745569218599098740971275922  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=547619499893964553748792789927770207378  world int 547619499893964553748792789927770207378  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=215160638576155804202679505810  world int 215160638576155804202679505810  labels 1/1 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+====================================================================================================
+WORLD 5, c1 = f(2/5)  world d = 5  caller c1 = 40578445134117546908666/5  t = 17612172367238518619/5
+  pick path (depth 14):
+    0 take46 three          form=(2098,2304) u=17612172367238518619/5 sign=+1
+    1 take46 three          form=(4402,6912) u=5870724122412839538/5 sign=+1
+    2 take46 prior          form=(4402,20736) u=1956908040804279846/5 sign=+1
+    3 take46 prior->take26  form=(4402,20736) u=1956908040804279846/5 sign=+1
+    4 take26 three          form=(4402,20736) u=1956908040804279846/5 sign=+1
+    5 take26 prior          form=(4402,62208) u=652302680268093282/5 sign=+1
+    6 take26 prior->take9   form=(4402,62208) u=652302680268093282/5 sign=+1
+    7 take9  three          form=(4402,62208) u=652302680268093282/5 sign=+1
+    8 take9  three          form=(4402,186624) u=217434226756031094/5 sign=+1
+    9 take9  two            form=(4402,559872) u=72478075585343698/5 sign=+1
+   10 take9  two            form=(4402,1119744) u=36239037792671849/5 sign=+1
+   11 take9  three          form=(1124146,2239488) u=18119518896335922/5 sign=+1
+   12 take9  leaf           form=(1124146,6718464) u=6039839632111974/5 sign=+1
+   13 take9  header         form=(1124146,6718464) u=6039839632111974/5 sign=+1 index=2556 fee=7083557242169115708392
+  first node with negative parameter: None
+  header claim index 2556 form (1124146, 6718464) fee 7083557242169115708392  leaf parameter p = 6039839632111974/5  sign 1
+  Used terminals: 109 (with multiplicity)
+   c=4103933611588777089825242/5  world int 4103933611588777089825242  labels 1/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=8404856036533815479962077146/5  world int 8404856036533815479962077146  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=3227464718028985144305437515994/5  world int 3227464718028985144305437515994  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=188013446898442284815289913820563418/5  world int 188013446898442284815289913820563418  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1504107575187538278522319310564507354/5  world int 1504107575187538278522319310564507354  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=10152726132515883380025655346310425882/5  world int 10152726132515883380025655346310425882  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=19736899601610877290769873993227474021338/5  world int 19736899601610877290769873993227474021338  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=274123605577928851260692694350381583194/5  world int 274123605577928851260692694350381583194  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=616778112550339915336558562288358565274/5  world int 616778112550339915336558562288358565274  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=22204012051812236952116108242380908349914/5  world int 22204012051812236952116108242380908349914  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=4934224900402719322692468498306868522202/5  world int 4934224900402719322692468498306868522202  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=462583584412754936502418921716268924058/5  world int 462583584412754936502418921716268924058  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=39659086455140169453225216196525082/5  world int 39659086455140169453225216196525082  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=317272691641121355625801729572200666/5  world int 317272691641121355625801729572200666  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=25214568109601446439886230618/5  world int 25214568109601446439886230618  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=113465556493206508979488037786/5  world int 113465556493206508979488037786  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=201716544876811571519089844954/5  world int 201716544876811571519089844954  labels 347/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1912571684757917122551314905562/5  world int 1912571684757917122551314905562  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=3151821013700180804985687386/5  world int 3151821013700180804985687386  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=113465556493206508979484745946/5  world int 113465556493206508979484745946  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=6609847742523361575537344275793882/5  world int 6609847742523361575537344275793882  labels 23/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=52878781940186892604298754206351066/5  world int 52878781940186892604298754206351066  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=356931778096261525079016590892870938/5  world int 356931778096261525079016590892870938  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=693875376619132404753608252695747210202/5  world int 693875376619132404753608252695747210202  labels 23/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=9637158008599061177133447954107599706/5  world int 9637158008599061177133447954107599706  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=21683605519347887648550257896742102426/5  world int 21683605519347887648550257896742102426  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=780609798696523955347809284282715687386/5  world int 780609798696523955347809284282715687386  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=173468844154783101188402063173936819418/5  world int 173468844154783101188402063173936819418  labels 347/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=16262704139510915736412693422556576922/5  world int 16262704139510915736412693422556576922  labels 23/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1394264758188521582339908558175258/5  world int 1394264758188521582339908558175258  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=11154118065508172658719268465402074/5  world int 11154118065508172658719268465402074  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=5737715054273751367653944724506/5  world int 5737715054273751367653944724506  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=45901720434190010941231557796058/5  world int 45901720434190010941231557796058  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=68852580651285016411847336807642/5  world int 68852580651285016411847336807642  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=550820645210280131294778694461146/5  world int 550820645210280131294778694461146  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2091397137282782373509862855539162/5  world int 2091397137282782373509862855539162  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=116188729849043465194992380863514/5  world int 116188729849043465194992380863514  labels 23/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=275410322605140065647389347232218/5  world int 275410322605140065647389347232218  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=7650286739031668490205259646938/5  world int 7650286739031668490205259646938  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=141010085173831713611463346336466906/5  world int 141010085173831713611463346336466906  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=288788654436007349476276933297084228058/5  world int 288788654436007349476276933297084228058  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=27073936353375689013400962496601642522/5  world int 27073936353375689013400962496601642522  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1732731926616044096857661599782505121498/5  world int 1732731926616044096857661599782505121498  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=36098581804500918684534616662135524186/5  world int 36098581804500918684534616662135524186  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=144394327218003674738138466648542098394/5  world int 144394327218003674738138466648542098394  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=60916356795095300280152165617353736922/5  world int 60916356795095300280152165617353736922  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=144394327218003674738138466648542190554/5  world int 144394327218003674738138466648542190554  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1732731926616044096857661599782506322458/5  world int 1732731926616044096857661599782506322458  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=72197163609001837369069233324271096922/5  world int 72197163609001837369069233324271096922  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=577577308872014698952553866594168835866/5  world int 577577308872014698952553866594168835866  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1732731926616044096857661599782506506778/5  world int 1732731926616044096857661599782506506778  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1096494422311715405042738981112367398746/5  world int 1096494422311715405042738981112367398746  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=216591490827005512107207699972813312986/5  world int 216591490827005512107207699972813312986  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2538181533128970845006340234056405978/5  world int 2538181533128970845006340234056405978  labels 347/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=37645148471090082723177531547591706/5  world int 37645148471090082723177531547591706  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2256161362781307417783413541383686106/5  world int 2256161362781307417783413541383686106  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4620618470976117591620430932753789149658/5  world int 4620618470976117591620430932753789149658  labels 347/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=1732731926616044096857661599782670928858/5  world int 1732731926616044096857661599782670928858  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2310309235488058795810215466376894559194/5  world int 2310309235488058795810215466376894559194  labels 23/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=475909037461682033438688793885621274/5  world int 475909037461682033438688793885621274  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=2599097889924066145286492399674006305242/5  world int 2599097889924066145286492399674006305242  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=4620618470976117591620430932753788988378/5  world int 4620618470976117591620430932753788988378  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=3807272299693456267509510351084970202/5  world int 3807272299693456267509510351084970202  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=443579373213707288795561369544363745970138/5  world int 443579373213707288795561369544363745970138  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=3548634985709658310364490956354909967761114/5  world int 3548634985709658310364490956354909967761114  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=2842113542631966329870779439043525915342362/5  world int 2842113542631966329870779439043525915342362  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=181895266728445845111729884098785658581911258/5  world int 181895266728445845111729884098785658581911258  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=23953286153540193594960313955395642282391642/5  world int 23953286153540193594960313955395642282391642  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=15968857435693462396640209303597094854927898/5  world int 15968857435693462396640209303597094854927898  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=7984428717846731198320104651798547427464154/5  world int 7984428717846731198320104651798547427464154  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=71859858460620580784880941866186926847231706/5  world int 71859858460620580784880941866186926847231706  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=8982482307577572598110117733273365855903962/5  world int 8982482307577572598110117733273365855903962  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=287439433842482323139523767464747707389723354/5  world int 287439433842482323139523767464747707389723354  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=35929929230310290392440470933093463423715418/5  world int 35929929230310290392440470933093463423715418  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=47906572307080387189920627910791284564952794/5  world int 47906572307080387189920627910791284564952794  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=11976643076770096797480156977697821141240666/5  world int 11976643076770096797480156977697821141240666  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=374270096149065524921254905553056910663898/5  world int 374270096149065524921254905553056910663898  labels 23/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 4
+   c=317272691641121355625792529257080986/5  world int 317272691641121355625792529257080986  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=649774472481016536321623099918501921498/5  world int 649774472481016536321623099918501921498  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=365498140770571801680912993704157330842/5  world int 365498140770571801680912993704157330842  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=31189174679088793743437908796088092229914/5  world int 31189174679088793743437908796088092229914  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=13536968176687844506700481248302123226/5  world int 13536968176687844506700481248302123226  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=108295745413502756053603849986416985818/5  world int 108295745413502756053603849986416985818  labels 347/19 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 3
+   c=61202293912253347921642077403034/5  world int 61202293912253347921642077403034  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1731346992389015334769946/5  world int 1731346992389015334769946  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=13850775939112122678159578/5  world int 13850775939112122678159578  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=134477696584541047679387586266/5  world int 134477696584541047679387586266  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=605149634630434714557244138202/5  world int 605149634630434714557244138202  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=16809712073067630959923448282/5  world int 16809712073067630959923448282  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=806866179507246286076325529946/5  world int 806866179507246286076325529946  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=38729576616347821731663625421018/5  world int 38729576616347821731663625421018  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=2151643145352656762870201411546/5  world int 2151643145352656762870201411546  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=233468223237050429998936346/5  world int 233468223237050429998936346  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=4202428018266907739980611098/5  world int 4202428018266907739980611098  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+   c=8169520067510868646522307975642/5  world int 8169520067510868646522307975642  labels 19/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=294102722430391271274803087123162/5  world int 294102722430391271274803087123162  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=65356160540086949172178463805146/5  world int 65356160540086949172178463805146  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=661731125468380360368306946034522/5  world int 661731125468380360368306946034522  labels 347/347 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=1176410889721565085099212348505818/5  world int 1176410889721565085099212348505818  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=147051361215195635637401543563226/5  world int 147051361215195635637401543563226  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=206557741953855049235526996694106/5  world int 206557741953855049235526996694106  labels 19/347 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=951818074923364066877308400766443738/5  world int 951818074923364066877308400766443738  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=7614544599386912535018467206131549914/5  world int 7614544599386912535018467206131549914  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=118977259365420508359663550095805466/5  world int 118977259365420508359663550095805466  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=3212386002866353725710915852586748442/5  world int 3212386002866353725710915852586748442  labels 23/23 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=634545383282242711251538933844295962/5  world int 634545383282242711251538933844295962  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=26439390970093446302147455576842458/5  world int 26439390970093446302147455576842458  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=211515127760747570417179644614739674/5  world int 211515127760747570417179644614739674  labels 347/23 FALSE  pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 2
+   c=83104655634672736068952538/5  world int 83104655634672736068952538  labels 19/19 TRUE   pos=True  c<=fee_hdr*c1:True  cost_at chain:True  row82:True  c<c1:False  depth 1
+====================================================================================================
+WORLD -1, c1 at t=-1  world d = -1  caller c1 = -89018245550246711246  t = -38636391297850136
+  pick path (depth 14):
+    0 take46 three          form=(2098,2304) u=-38636391297850136 sign=-1
+    1 take46 three          form=(4402,6912) u=-12878797099283379 sign=-1
+    2 take46 prior          form=(4402,20736) u=-4292932366427793 sign=-1
+    3 take46 prior->take26  form=(4402,20736) u=-4292932366427793 sign=-1
+    4 take26 three          form=(4402,20736) u=-4292932366427793 sign=-1
+    5 take26 prior          form=(4402,62208) u=-1430977455475931 sign=-1
+    6 take26 prior->take9   form=(4402,62208) u=-1430977455475931 sign=-1
+    7 take9  three          form=(4402,62208) u=-1430977455475931 sign=-1
+    8 take9  two            form=(66610,186624) u=-476992485158644 sign=-1
+    9 take9  two            form=(66610,373248) u=-238496242579322 sign=-1
+   10 take9  two            form=(66610,746496) u=-119248121289661 sign=-1
+   11 take9  three          form=(813106,1492992) u=-59624060644831 sign=-1
+   12 take9  leaf           form=(3799090,4478976) u=-19874686881611 sign=-1
+   13 take9  header         form=(3799090,4478976) u=-19874686881611 sign=-1 index=735 fee=77309422272
+  first node with negative parameter: 0
+  header claim index 735 form (3799090, 4478976) fee 77309422272  leaf parameter p = -19874686881611  sign -1
+  Used terminals: 24 (with multiplicity)
+   c=-54017590188712671002222  world int 54017590188712671002222  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-864281443019402736035630  world int 864281443019402736035630  labels 1/1 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-91154683443452632316270  world int 91154683443452632316270  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-10620290371822420820407254638  world int 10620290371822420820407254638  labels 1/5 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-84962322974579366563258037102  world int 84962322974579366563258037102  labels 17/5 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-68046606571803616213566403886  world int 68046606571803616213566403886  labels 17/5 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-4354982820595431437668249848686  world int 4354982820595431437668249848686  labels 17/5 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-573495680078410724301991749614  world int 573495680078410724301991749614  labels 1/17 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-382330453385607149534661166382  world int 382330453385607149534661166382  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-191165226692803574767330583150  world int 191165226692803574767330583150  labels 5/5 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-1720487040235232172905975237486  world int 1720487040235232172905975237486  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-215060880029404021613246904686  world int 215060880029404021613246904686  labels 1/1 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-6881948160940928691623900790638  world int 6881948160940928691623900790638  labels 1/1 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-860243520117616086452987598830  world int 860243520117616086452987598830  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-1146991360156821448603983465326  world int 1146991360156821448603983465326  labels 1/5 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-286747840039205362150995865838  world int 286747840039205362150995865838  labels 1/17 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-8960870001225167567218620782  world int 8960870001225167567218620782  labels 1/17 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 2
+   c=-27657006176620887553100654  world int 27657006176620887553100654  labels 5/5 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-432140721509701368017198  world int 432140721509701368017198  labels 5/5 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-4922352905946442145069678  world int 4922352905946442145069678  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-1152375257359203648045614  world int 1152375257359203648045614  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-27657006176620887553079918  world int 27657006176620887553079918  labels 5/5 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-768250171572802432029998  world int 768250171572802432029998  labels 5/5 TRUE   pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1
+   c=-1536500343145604864057198  world int 1536500343145604864057198  labels 5/1 FALSE  pos=False  c<=fee_hdr*c1:False  cost_at chain:False  row82:True  c<c1:True  depth 1

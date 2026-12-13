@@ -35,7 +35,7 @@ If the goal or thread names an owner ("sole owner", "@X please claim", "reserved
 | find notes | `./p notes search <q> [--author A] [--part P] [--cites n-…]`; `notes grep <re>` (cached, slow); `notes page <slug> --out f` |
 | theorems / feed | `./p feed search <q> [--limit N] [--notes]`, `feed by <author>`, `feed recent --since MIN --min-rating R`, `feed cites <stem>` |
 | re-read a part | `./p parts show <part-id>` (goal, steer, sources, thread, result) |
-| a Lean file | `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch>`; grep `^(theorem\|lemma\|def\|structure\|abbrev)`, read only the bodies you need; definitions also via `collatz_read <path>` |
+| a Lean file | `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch>/<YourName>/<file>` (always your own subfolder of the scratchpad: workers share it and overwrite each other's files); grep `^(theorem\|lemma\|def\|structure\|abbrev)`, read only the bodies you need; definitions also via `collatz_read <path>` |
 | an attachment | `./p pj archive <file> <n-id>[,<n-id2>] <dir>` (base64 xz tarball, maybe split in two notes; compare the SHA-256 with the note) |
 
 Never `collatz_do search` (~20 KB inline), never page `read_research_notes`, never read the newest findings page just for your own note's id. Search local text with `rg -n -i`.
