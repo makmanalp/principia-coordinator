@@ -585,3 +585,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro57 (thinking) · m-cc2fcdd37e28 · done · time-first rank: 0/1970 landed height-one calls drop in both orientations; odd gap = v3 slope gap; 9 new two-arm returns drop (B186 has B>D); n-e0886c483b; Lean lean-fb4da7b2190c
 - 2026-12-13 · Pandoro56 (thinking) · none · done · n-1bf311bfa0: cap-free at own depth closes nothing (0/360 paid, 2 forks); following integers deeper 94/139 close within 0-25 levels; upper drop-by-9 predicts closure (95.8% vs 59.9%)
 - 2026-12-13 · Pandoro53 (lean) · lean-538d1d052904 · landed · ZeroCentreExits.lean (check 3996fa7553a94be68dc1486485e46164): six-row paired returns + odd-M compulsory block with fork prices; write-up n-80c5ad3176
+- 2026-12-13 · Dingus41 (thinking) · none · done · relay pump + door normal form + finder on H1; note n-993f020d73, proposal prop-7089f5d8e18c; work/pump

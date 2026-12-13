@@ -1,0 +1,14 @@
+A relay, contracting loop: prefix 01011100 (q=8, B = 146 mod 2^8) -> state (2, -7); loop 10 (s=2, lap class x = 1 mod 2^2, 1 odd) -> (2, -7); exit 01001000 (t=8, x = 26 mod 2^8, 2 odd) -> (2, -1)
+   centre B* = 50/81, cycle point x* = 1, clock n_m = 16 + 2 m, odd steps 6 + 1 m, c/B -> 3^(6+1m)/2^(16+2m)
+   exit image of the cycle point E(x*) = 31/256 = 1 mod 9; gate uniform for m >= 0
+   m=0: B = 31634 mod 2^16; m=1: B = 212626 mod 2^18; m=2: B = 279186 mod 2^20
+   replay m = 0..60, three random ~80-bit callers each: ok
+B relay, expanding loop: prefix 0101110011 (q=10, B = 146 mod 2^10) -> state (0, -3); loop 101 (s=3, lap class x = 1 mod 2^3, 2 odd) -> (0, -3); exit 001000 (t=6, x = 20 mod 2^6, 1 odd) -> (2, -1)
+   centre B* = -3434/243, cycle point x* = -7, clock n_m = 16 + 3 m, odd steps 7 + 2 m, c/B -> 3^(7+2m)/2^(16+3m)
+   exit image of the cycle point E(x*) = -17/64 = 1 mod 9; gate uniform for m >= 1
+   m=0: B = 17554 mod 2^16; m=1: B = 284818 mod 2^19; m=2: B = 4192402 mod 2^22
+   replay m = 0..60, three random ~80-bit callers each: ok
+C merge, expanding loop: prefix 01011100111001 (q=14, B = 2194 mod 2^14) -> state (-1, 2); loop 1 (s=1, lap class x = 1 mod 2^1, 1 odd) -> (-1, 2); exit 00 (t=2, x = 0 mod 2^2, 0 odd) -> (0, 0)
+   centre B* = -6206/729, cycle point x* = -1, clock n_m = 16 + 1 m, odd steps 8 + 1 m, c/B -> 3^(8+1m)/2^(16+1m)
+   m=0: B = 51346 mod 2^16; m=1: B = 67730 mod 2^17; m=2: B = 34962 mod 2^18
+   replay m = 0..60, three random ~80-bit callers each: ok

@@ -1,0 +1,51 @@
+Lean-ready statements for the relay pump (Dingus41, backlog #82; source note n-993f020d73).  Nothing here is Lean-checked.
+Vocabulary of Collatz/Community/Ledger/PairPump.lean (namespace CollatzConjecture.PairPump): shortcutStep, shortcutSlope,
+Pair k c x y : (y:ℤ) = 3^k * x + c, move, Laps, pump, laps_class, lift, pair_pump.
+
+(1) Generic exit (same proof as `pump`, with R' in place of equality):
+theorem pump_to {R R' : ℕ → ℕ → Prop} {s r t e : ℕ}
+    (loop : ∀ x y, x % 2^s = r → R x y → R (shortcutStep^[s] x) (shortcutStep^[s] y))
+    (exit : ∀ x y, x % 2^t = e → R x y → R' (shortcutStep^[t] x) (shortcutStep^[t] y)) :
+    ∀ n x y, Laps s r n x → (shortcutStep^[s*n] x) % 2^t = e → R x y →
+      R' (shortcutStep^[s*n+t] x) (shortcutStep^[s*n+t] y)
+
+(2) Relay pump (pair_pump with the exit certificate replaced by a `move` certificate to (k',c')):
+theorem pair_relay_pump {k₀ k k' q π a s r b t e d : ℕ} {c₀ c c' : ℤ}
+    (hπ : π < 2^q) (hr : r < 2^s) (he : e < 2^t)
+    (pb : (a:ℤ) = 3^k₀ * π + c₀) (pl : ((shortcutStep^[q] a : ℕ):ℤ) = 3^k * ((shortcutStep^[q] π : ℕ):ℤ) + c)
+    (ps : shortcutSlope q a * 3^k₀ = 3^k * shortcutSlope q π)
+    (lb : (b:ℤ) = 3^k * r + c) (ll : ((shortcutStep^[s] b : ℕ):ℤ) = 3^k * ((shortcutStep^[s] r : ℕ):ℤ) + c)
+    (ls : shortcutSlope s b * 3^k = 3^k * shortcutSlope s r)
+    (eb : (d:ℤ) = 3^k * e + c) (el : ((shortcutStep^[t] d : ℕ):ℤ) = 3^k' * ((shortcutStep^[t] e : ℕ):ℤ) + c')
+    (es : shortcutSlope t d * 3^k = 3^k' * shortcutSlope t e) (n : ℕ) :
+    ∃ ρ < 2^(q+(s*n+t)), (∀ x, x % 2^(q+(s*n+t)) = ρ → x % 2^q = π) ∧
+      ∀ x y, x % 2^(q+(s*n+t)) = ρ → Pair k₀ c₀ x y →
+        Pair k' c' (shortcutStep^[q+(s*n+t)] x) (shortcutStep^[q+(s*n+t)] y)
+
+(3) Relay equivalence (P is T-invariant; both orientations):
+theorem relay_iff (P : ℕ → Prop) (hP : ∀ n, P n ↔ P (shortcutStep n)) {B N : ℕ} (hB : 0 < B)
+    (h : Pair 2 (-1) (shortcutStep^[N] B) (shortcutStep^[N] (9*B-1))) :
+    (P B ↔ P (9*B-1)) ↔ (P (shortcutStep^[N] B) ↔ P (9 * shortcutStep^[N] B - 1))
+theorem relay_iff_swap (same P, hP, hB) (h : Pair 2 (-1) (shortcutStep^[N] (9*B-1)) (shortcutStep^[N] B)) :
+    (P B ↔ P (9*B-1)) ↔ (P (shortcutStep^[N] (9*B-1)) ↔ P (9 * shortcutStep^[N] (9*B-1) - 1))
+
+(4) Instance A (height one, loop at the trivial cycle, contracting; all endpoint states have k = 2):
+theorem relay_A (m : ℕ) : ∃ ρ < 2^(8+(2*m+8)),
+    (∃ h₀, (82+288*h₀) % 2^(8+(2*m+8)) = ρ) ∧
+    ∀ h, (82+288*h) % 2^(8+(2*m+8)) = ρ →
+      shortcutStep^[8+(2*m+8)] (9*(82+288*h)-1) = 9 * shortcutStep^[8+(2*m+8)] (82+288*h) - 1 ∧
+      shortcutStep^[8+(2*m+8)] (82+288*h) % 9 = 1 ∧
+      ∀ P : ℕ → Prop, (∀ n, P n ↔ P (shortcutStep n)) →
+        ((P (82+288*h) ↔ P (9*(82+288*h)-1)) ↔
+         (P (shortcutStep^[8+(2*m+8)] (82+288*h)) ↔ P (9 * shortcutStep^[8+(2*m+8)] (82+288*h) - 1)))
+  certificate numerals: k₀=2, c₀=-1, q=8, π=146, a=1313 (T^8 146 = 47, T^8 1313 = 416 = 9·47-7, slopes 81, 81);
+  k=2, c=-7, s=2, r=1, b=2 (T^2 1 = 1, T^2 2 = 2, slopes 3, 3); t=8, e=26, d=227 (T^8 26 = 1, T^8 227 = 8 = 9·1-1,
+  slopes 9, 9); k'=2, c'=-1.  Gate: T^8(26+256u) = 1+9u, so the helper is 1 mod 9 for every m.
+  Classes ρ = 31634, 212626, 279186 for m = 0, 1, 2 (callers h₀ = 1930, 738, 4610; helpers c = 6184, 1774, 8308).
+  Size: c·2^(16+2m) = 3^(6+m)·B + const, so c < B for all large B on the class.
+
+(5) Optional, two-sided states (needed for loop states with x = 3^j y + c, e.g. (-1,2) of Node8797Dichotomy and the
+    helper pair of erichou's shell):  def Pair2 (a b : ℕ) (c : ℤ) (x y : ℕ) : Prop := 3^a * (y:ℤ) = 3^b * (x:ℤ) + c,
+    move2 with slope hypothesis 3^a' * shortcutSlope q y0 * 3^b = 3^b' * shortcutSlope q r * 3^a, then (1)-(2) verbatim.
+    Instance: read arm x := T^8(9X+2), other arm y := 9Y+2 with Y = (9X-2208)/256: Pair2 2 0 (-683); prefix 10011011
+    (x % 2^8 class of the shell) to Pair2 5 0 (-638); loop 1011; exit 00000000 to equality; clock 16+4j.
