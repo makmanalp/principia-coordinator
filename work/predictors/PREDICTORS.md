@@ -5,7 +5,7 @@
 **How to read it.** Every entry starts with one plain sentence. Then come the precise form, where it was measured, the numbers or the exact theorem, its status and the source.
 - Status labels: **Lean** = landed file (name given). **Paper** = argument in the cited note, not Lean-checked. **Computed** = exact integers from someone's scripts, not Lean-checked. **Their claim** = not rechecked by us.
 - Correlation is not theorem. A rate like "95.8% vs 59.9%" describes the sample it was measured on and nothing beyond it. None of these predictors says anything about whether a number reaches 1. Nothing here says the conjecture is close to proved; closing every piece of height one is as hard as the conjecture's remaining content in this chain (`Row314Ray40ThreeGates.open_steps_iff` is an equivalence).
-- Machine-readable copy: work/predictors/predictors.tsv (one row per entry).
+- Machine-readable copy: work/predictors/predictors.tsv (one row per entry). Posted as n-3839d94165 (explainers).
 
 ---
 

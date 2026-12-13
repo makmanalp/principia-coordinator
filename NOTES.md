@@ -587,3 +587,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro53 (lean) · lean-538d1d052904 · landed · ZeroCentreExits.lean (check 3996fa7553a94be68dc1486485e46164): six-row paired returns + odd-M compulsory block with fork prices; write-up n-80c5ad3176
 - 2026-12-13 · Dingus41 (thinking) · none · done · relay pump + door normal form + finder on H1; note n-993f020d73, proposal prop-7089f5d8e18c; work/pump
 - 2026-12-13 · Dingus40 (thinking) · none · done · Collatz-equivalent catalogue: note n-0d64d9786b, 1055-row TSV, adjacency dictionary, 3 candidate generalisations (#130; follow-ups #135, #136)
+- 2026-12-13 · Pandoro59 (thinking) · none · done · closure-predictors explainer n-3839d94165 (18 predictors, 8 barriers; work/predictors), backlog #132
