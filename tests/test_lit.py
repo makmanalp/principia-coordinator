@@ -1370,3 +1370,14 @@ def test_stackexchange_question_body(net):
     assert h[0]["abstract"].startswith("Let T be the map.") and "<p>" not in h[0]["abstract"]
     assert len(h[0]["abstract"]) <= lit.ABSTRACT_MAX + 1
     assert "filter=withbody" in n.calls[-1][0]
+
+
+def test_long_query_hint():
+    from principia import lit
+    long_q = "Collatz stopping time residue classes density exceeding large deviation"
+    assert lit.long_query_hint(long_q, "all").startswith("hint: ")
+    assert lit.long_query_hint(long_q, "arxiv")
+    assert lit.long_query_hint(long_q, "s2") == ""
+    assert lit.long_query_hint('"stopping time" Collatz density', "all") == ""
+    assert lit.long_query_hint("au:Terras ti:stopping time density residue classes extra", "zbmath") == ""
+    assert lit.long_query_hint('Collatz "a b c d e f g" density', "all") == ""

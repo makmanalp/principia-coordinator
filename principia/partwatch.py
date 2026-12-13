@@ -138,12 +138,50 @@ def our_ids():
     return ids
 
 
+NOTE_ID = re.compile(r"^n-[0-9a-f]{10}$")
+
+
+def _authors_path():
+    return paths.LOG / "note_authors.json"
+
+
+def note_author(nid):
+    """Author of a note id, cached forever in log/note_authors.json (authors never change).
+    None when it can't be determined (offline, 404): callers must then not claim the note."""
+    try:
+        cache = json.load(open(_authors_path()))
+    except Exception:
+        cache = {}
+    if cache.get(nid):
+        return cache[nid]
+    try:
+        a = (api.note(nid) or {}).get("author")
+    except Exception:
+        return None
+    if a:
+        cache[nid] = a
+        try:
+            paths.write_json(_authors_path(), cache)
+        except Exception:
+            pass
+    return a
+
+
+def is_ours(i):
+    """Non-note ids (parts, landed files) are taken as ours; a note id only if its author is us."""
+    if not NOTE_ID.match(i):
+        return True
+    a = note_author(i)
+    return bool(a) and a.lstrip("@").lower() == str(config.get().user).lstrip("@").lower()
+
+
 def pickup(p, ours):
-    """Which of our ids a part's goal/sources/title cite (someone building on our work)."""
+    """Which of our ids a part's goal/sources/title cite (someone building on our work).
+    NOTES.md also lists notes we merely cited, so note ids are checked against their author."""
     if p.get("holder") == config.get().user:
         return []
     blob = json.dumps({k: p.get(k) for k in ("title", "goal", "sources", "steer")}, ensure_ascii=False)
-    return sorted(i for i in ours if i in blob)
+    return sorted(i for i in ours if i in blob and is_ours(i))
 
 
 def arg(name, default):

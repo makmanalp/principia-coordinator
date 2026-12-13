@@ -1,0 +1,6 @@
+D=8 t=64 N=788 L=796 a=261 b=590 bits(x)=2534
+shell payment applies to this x: OK
+enumeration 14.4s: 21 hits
+probe beyond L (clocks up to L+200): 0 hits with a clock > L; first few: []
+hits == the 21 immediate ones: True
+part-3 strict test fires on 0 (hit, orientation) pairs; 3-unit U among hits: 21

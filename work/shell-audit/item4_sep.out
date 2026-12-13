@@ -1,0 +1,49 @@
+D=8 t=64 N=788 L=796 a=261 b=590 bits(x)=2534
+shell payment applies to this x: OK
+enumeration 8.2s: 21 hits
+hits == the 21 immediate ones: True
+part-3 strict test fires on 0 (hit, orientation) pairs; 3-unit U among hits: 0
+  sample hit (U arm, u, w, c, A, k): (0, 0, 0, 2, 0, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 0, 2, 1, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 1, 1, 0, 2)
+D=8 t=64 N=788 L=796 a=261 b=590 bits(x)=2534
+shell payment applies to this x: OK
+enumeration 8.2s: 21 hits
+hits == the 21 immediate ones: True
+part-3 strict test fires on 0 (hit, orientation) pairs; 3-unit U among hits: 0
+  sample hit (U arm, u, w, c, A, k): (0, 0, 0, 2, 0, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 0, 2, 1, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 1, 1, 0, 2)
+D=10 t=64 N=788 L=798 a=261 b=590 bits(x)=2538
+shell payment applies to this x: OK
+enumeration 8.3s: 21 hits
+hits == the 21 immediate ones: True
+part-3 strict test fires on 0 (hit, orientation) pairs; 3-unit U among hits: 21
+  sample hit (U arm, u, w, c, A, k): (0, 0, 0, 2, 0, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 0, 2, 1, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 1, 1, 0, 2)
+D=13 t=64 N=788 L=801 a=261 b=590 bits(x)=2544
+shell payment applies to this x: OK
+enumeration 8.4s: 21 hits
+hits == the 21 immediate ones: True
+part-3 strict test fires on 0 (hit, orientation) pairs; 3-unit U among hits: 21
+  sample hit (U arm, u, w, c, A, k): (0, 0, 0, 2, 0, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 0, 2, 1, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 1, 1, 0, 2)
+D=5 t=8 N=116 L=121 a=37 b=86 bits(x)=385
+Traceback (most recent call last):
+  File "<repo>/work/shell-audit/item4_sep.py", line 154, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/work/shell-audit/item4_sep.py", line 94, in main
+    assert 11 + 3 * j == b and pow(3, b, 256) * v % 256 == 29
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+D=8 t=128 N=1556 L=1564 a=517 b=1166 bits(x)=4983
+shell payment applies to this x: OK
+enumeration 107.2s: 21 hits
+hits == the 21 immediate ones: True
+part-3 strict test fires on 0 (hit, orientation) pairs; 3-unit U among hits: 21
+  sample hit (U arm, u, w, c, A, k): (0, 0, 0, 2, 0, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 0, 2, 1, 2)
+  sample hit (U arm, u, w, c, A, k): (0, 1, 1, 1, 0, 2)

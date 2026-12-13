@@ -90,7 +90,8 @@ the tool loads keys itself. Without keys the keyed sources print one line and ar
 For an author whose title words you don't know, use field syntax: `./p lit zbmath "au:Everett" --msc 11B83`
 finds Everett 1977, which no keyword query does. arxiv/zbmath/SE first require every word; on no hits they
 retry once relaxed around the first capitalised or numeric word, so put the topic word first ("Collatz
-cycles Simons de Weger", not "Simons ... Collatz"). Crossref matches any word: add "Collatz" or "3x+1".
+cycles Simons de Weger", not "Simons ... Collatz"). `lit all`/arxiv/zbmath/mse print a `hint:` line when a query has more than
+five unquoted keywords: shorten it, quote phrases, or move it to mo/s2/exa. Crossref matches any word: add "Collatz" or "3x+1".
 Names of people and classic theorems work best in `zbmath`/`arxiv`; long natural-language queries work
 best in `mo` (a question hit carries the question body as its abstract), `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no key configured" line
 (`--anon` tries s2/openalex on the shared anonymous pool).

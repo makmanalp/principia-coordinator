@@ -194,6 +194,22 @@ def classify(source, exc):
     return code, text
 
 
+STRICT_SOURCES = ("all", "arxiv", "zbmath", "mse")
+
+
+def long_query_hint(q, source, limit=5):
+    """A one-line hint when an unstructured query has more than `limit` unquoted words and a source that
+    first ANDs every word (arxiv, zbmath, mse) is in play; "" otherwise."""
+    if source not in STRICT_SOURCES or STRUCTURED.search(q):
+        return ""
+    loose = [w for w in words_of(q) if not w.startswith('"')]
+    if len(loose) <= limit:
+        return ""
+    return (f"hint: {len(loose)} keywords; arxiv/zbmath/mse first require EVERY word, then fall back to a broad "
+            f"'first name-like word AND any other'. Prefer 3-5 keywords, the topic word first, \"quoted phrases\" "
+            f"or field syntax (zbmath au:/ti:); keep long natural-language queries for mo/s2/exa.")
+
+
 def skipped_entry(source, exc):
     code, text = classify(source, exc)
     return {"source": source, "code": code, "text": text}
@@ -2789,4 +2805,7 @@ def main(argv=None):
             print("(no hits)")
         if skipped:
             print(skipped_line(skipped))
+        hint = long_query_hint(q, a.source)
+        if hint:
+            print(hint)
     return 0

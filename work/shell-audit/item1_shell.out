@@ -1,0 +1,13 @@
+A low x 16 steps: (16, 243, 5) want (16, 243, 5) OK
+A low y 8 steps: (16, 243, 3) want (16, 243, 3) OK
+A high x 16 steps: (-29, 177147, 9) want (-29, 177147, 9) OK
+A high y 8 steps: (-29, 729, 2) want (-29, 729, 2) OK
+A block -29: (-29, 27, 3) want (-29, 27, 3) OK
+A tail other: (0, 243, 5) want (0, 243, 5) OK
+A algebra OK
+B exhaustive: j=0..12, first 60 admissible v each: 780 inputs OK
+B random: 400 more inputs (j<=60, v up to ~1000 bits) OK; total 1180
+B actual first-1 (o,h) differences (2,8) on 30 arm checks OK
+C 157 guard: 27*167 mod 256 = 157  OK; disjoint from 29: True
+C x-classes mod 2^(N+8) for guards 29 and 157 are nonempty and disjoint, j=0..5 OK
+ITEM1 HOLDS

@@ -160,6 +160,7 @@ def pw(monkeypatch, tmp_path):
     monkeypatch.setattr(paths, "SKIP_PARTS", tmp_path / "skip.txt")
     monkeypatch.setattr(paths, "ACTIVE", tmp_path / "active.md")
     monkeypatch.setattr(partwatch, "our_ids", lambda: {"n-1111111111", "MyLedgerFile"})
+    monkeypatch.setattr(partwatch, "note_author", lambda nid: "mali")
     cur = {"parts": []}
     monkeypatch.setattr(partwatch, "fetch", lambda state=None: [dict(p) for p in cur["parts"]])
 
@@ -237,6 +238,19 @@ def test_16_pickup(pw, capsys):
                                                               goal="n-1111111111")])
     log = (pw.tmp / "changes.log").read_text()
     assert "PICKUP n cites our n-1111111111: T" in log and "PICKUP m" not in log
+
+
+def test_16b_pickup_only_our_authored_notes(pw, monkeypatch, capsys):
+    # backlog #124: NOTES.md lists notes we merely cited (anton's); only mali-authored ones are pickups
+    authors = {"n-aaaaaaaaaa": "mali", "n-bbbbbbbbbb": "anton", "n-cccccccccc": None}
+    monkeypatch.setattr(partwatch, "our_ids", lambda: set(authors) | {"MyLedgerFile"})
+    monkeypatch.setattr(partwatch, "note_author", lambda nid: authors[nid])
+    pw([P("a")])
+    capsys.readouterr()
+    pw([P("a"), P("n", goal="uses n-aaaaaaaaaa and n-bbbbbbbbbb and n-cccccccccc and MyLedgerFile")])
+    log = (pw.tmp / "changes.log").read_text()
+    assert "PICKUP n cites our MyLedgerFile, n-aaaaaaaaaa: T" in log
+    assert "n-bbbbbbbbbb" not in log.split("PICKUP")[1] and "n-cccccccccc" not in log.split("PICKUP")[1]
 
 
 def test_17_adaptive_burst(pw, monkeypatch, capsys):

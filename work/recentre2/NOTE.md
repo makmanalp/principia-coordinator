@@ -9,7 +9,7 @@ R_d (open nodes): d12 2465, d13 2795, d14 2064, d15 889, d16 272, d17 97, d18 37
 Leaves per depth: 6:1 7:2 8:8 9:16 10:61 11:172 12:659 13:2135 14:3526 15:3239 16:1506 17:447 18:157 19:56 20:25 21:14 22:12 23:8.
 Compare: B near alone (DoC, full tree) >= 609 open at 40; DoC rule P (102,071 helpers) closes at 24 with 30,979 leaves.
 Depth 14 full tree: B near 3291/16384 certified, B' 14320/16384, B'+adj (259,810) 15694/16384.
-Independent replay (replay.py, Python big ints, all leaves of depth >= 20 plus 25 random): see log/jobs/l9replay.log (sample: 7 ok, 0 FAIL); full replay of all 12,044 leaves via replay_all.py in two halves (jobs l9rall0, l9rall1), logs log/jobs/l9rall{0,1}.log.
+Full independent replay (replay_all.py, Python big ints) of ALL 12,044 leaves: 0 failures (m even 6,300, m odd 5,744; tiling + joined at leaf + open at parent). Posted n-047779b010, chat e17eedc3, 6deb47dc.
 B'4 (v3 = 4 only, 145,212 helpers; the part allowed under DoC's n-reading of the slope premise): full tree to depth 40 does NOT close:
 126,951 leaves, 140 open at depth 40 (cylinders t mod 2^8 = 59: 98, 137: 42), nodes 254,181. R_d: d14 10690, d16 19235, d18 10230,
 d20 4173, d24 2522, d28 2041, d32 1397, d36 598, d40 140 (rd_Bp4_40.md). So the depth-23 closure holds only under our m-reading.

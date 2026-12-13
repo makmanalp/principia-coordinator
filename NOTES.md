@@ -575,3 +575,7 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro46 (thinking) · none · done · backlog #118 re-centred transport line nine: recall A 0.109 (own gates) / B 0.533 (re-picked gates) vs DoC E1; B near closes 40/40 sampled depth-17-open classes (deepest 24); far-centred control 0/8; n-4ce0013262
 - 2026-12-13 · Pandoro47 (exploration) · none · done · backlog #121: upper-arm contacts at V J common (23->32% of open classes), no dominant shape, 3^k splitting flat; n-a0a0599ea2
 - 2026-12-13 · Pandoro49 (thinking) · m-da20c91abf3c · done · audit n-587ae2061b: items 1-2 hold (28 rows/35 returns both orientations, lift, 156k pointwise moves), E exact, 981-row replay of n-2fa50d21bb holds; E is a renaming (contains {4w}, already sufficient), no size-rank transfer; note n-012143bd77
+- 2026-12-13 · Pandoro50 (thinking) · none · done · audit n-7915b335f0/n-0c3664b061 -> n-b29cda1522: all 4 items hold; R_D 51/543/6715/92392 exact match; separation 21 hits only on 6 inputs; reply 6c30a319
+- 2026-12-13 · Pandoro51 (lean) · lean-8deb9717779d · landed · GuardedEvenSReturns: both guards uniform in j + rank consumers (check 8715f4fd, n-400532ac05)
+- 2026-12-13 · Sorbet35 (exploration) · none · done · lit-cantor memo + n-5cb23ea59a: 1.9318=2^H(1/log2 3)
+- 2026-12-13 · Pandoro55 (thinking) · none · done · n-deaa2e04b4: V J open set = census thresholded drop set DI (324/2916) minus growing helper-closed cylinders; classical Terras set empty on these rows (B=2 mod 4, 9B-1=1 mod 4); 1.9318 not visible at d<=20
