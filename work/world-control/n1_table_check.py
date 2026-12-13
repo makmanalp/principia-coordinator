@@ -6,7 +6,7 @@ For every point (pool, h, u, q) with rho_h(t0) = u/q on the line-nine buyer B = 
   * recompute both arm fates (signed cycle minimum of the 3x+1 orbit of the arm value in Z[1/3]/q) and Q;
   * recompute every listed effective-pool helper's truth at t0 (f(t0) and 9 f(t0) - 1 reach the same cycle);
   * compute the asymptotic phase psi(F) = (cycle, position on the cycle at a common step N, K_F(N) = k_F + #odd steps)
-    for both arms and both labels of every listed helper.  Paper fact used (CT Lemma 2 / AC Thm 4 restated): two labels
+    for both arms and both labels of every listed helper.  Paper fact used (AC Thm 4 (AC.md §5, with AC Lemma 3) restated): two labels
     are ever identified at t0 iff psi agrees (for N past every cycle entry); so NEVER <=> psi(arm0), psi(arm1) lie in
     different components of the graph on psi-values with one edge per pool helper.  The listed helpers give only the
     class-restricted part of that graph.

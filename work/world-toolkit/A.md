@@ -38,7 +38,7 @@ B: every tested world is refuted by base facts at tiny height (far inside the ve
    least false caller unbounded over d (Hoped: grows slowly), cycles entirely above N need length >= c N^(1/2)".
 
 ## After the commitment (no SEALED.md; coordinator messages instead)
-- Changed by the coordinator's mid-run messages: the phase version (DreamingOfClouds' CT Lemma 2, via n-1ed7945285) and their
+- Changed by the coordinator's mid-run messages: the phase version (DreamingOfClouds' AC Thm 4 (AC.md §5), via n-1ed7945285) and their
   published l9 pools. Built phase_cert.py; it reproduces their NEVER set exactly (204-point grid) and never fires on closed forests.
 - Missed in A: the phase (slope) invariant; I had claimed the cycle test was the best pointwise test, true only for value-level invariants.
 - New in A and kept: the coset invariant (Lemma C), the tuple test (weak with cycle labels), the ledger and Barrier 6 table.

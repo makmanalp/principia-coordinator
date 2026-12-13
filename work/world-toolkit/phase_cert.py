@@ -1,6 +1,6 @@
 #!/usr/bin/env python3 -I
 """Phase component certificate (Dingus43, own code, exact integers).  Credit: the phase criterion is DreamingOfClouds'
-CT Lemma 2 / AC Thm 4 (github.com/DreamingOfClouds/collatz-ray40-witness, closure-theory/, read as data), as restated
+AC Thm 4 (AC.md §5, with AC Lemma 3) (github.com/DreamingOfClouds/collatz-ray40-witness, closure-theory/, read as data), as restated
 by Pandoro63 (n-1ed7945285); this file is an independent implementation in "tangent" form.
 
 Tangent map: DT(x, s) = (T x, s/2) for x even, ((3x+1)/2, 3s/2) for x odd.  An affine form g(t) = X + Y t at a point t0
@@ -10,7 +10,7 @@ have a common DT-image (equal value and equal slope).  Invariant: follow x to th
 3^k / 2^p (cycle length p, k odd points), so  psi = (cycle, al mod p, be + k floor(al / p), rho)  is a complete
 invariant of the DT grand orbit.  Phase graph at t0: vertices psi-values, one edge per helper (psi of f ~ psi of 9f-1).
   phase test: psi(B) and psi(9B-1) in different components  <=>  no cylinder around t0 ever closes over the pool
-  (=> by the abstract lemma for DT; <= for walk certificates with unbounded depth and clocks, CT Lemma 2).
+  (=> by the abstract lemma for DT; <= for walk certificates with unbounded depth and clocks, AC Thm 4 (AC.md §5)).
 The cycle test of comp_cert.py is its image under psi -> cycle; the truth test is weaker still.
 
 usage: phase_cert.py pools POOL A S WORLDS N [--sizes ...] [--shuffles 5] [--tag NAME] [--json F]
