@@ -400,7 +400,7 @@ def test_24_pubsync_dry_run(tmp_path):
         "CLAUDE.md": "@AGENTS.md\n",
         "COORDINATOR.md": "# Coord\n\nkeep\n\n## Token cost and budget\nprivate numbers\n",
         "BACKLOG.md": "b", "WORKER.md": "w <repo>/x", "NOTES.md": "n", "LINES.md": "l",
-        "README.md": "r", "principia.py": "p", "pyproject.toml": "t", "principia.example.toml": "e",
+        "README.md": "r", "LICENSE": "l", "LICENSE-docs": "d", "principia.py": "p", "pyproject.toml": "t", "principia.example.toml": "e",
         "principia.toml": "LOCAL", "GLOSSARY.local.md": "g",
         "principia/__init__.py": "", "tests/test_x.py": "", "tools/a.py": "a",
         "log/active.md": "x", "work/data/big.bin": "x", "work/r/paper.pdf": "x",

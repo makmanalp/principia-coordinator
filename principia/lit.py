@@ -43,6 +43,13 @@ Keyless sources:
   palomar     Palomar registry of Lean-checked results (CC0; comparator-checked, statement unreviewed). --msc 11B83,
               --repo owner/repo, --since YYYY-MM-DD; follows the cursor until --n hits
   lts         Left to Solve problem index (title, origin fc/MO/OEIS/..., open/claimed/solved); /api/problems only
+  sc          solved-conjectures (1337isnot1337/solved-conjectures, itsdavis.com/solved-conjectures; AI-curated,
+              unrefereed): index parsed from the repo's CONTENTS.md alone (one conditional GET, ETag; auto-refresh
+              12 h; no clone, no page scraping). Hits: title, verdict (solved/partial/consequence/supplement) + Lean
+              column, area, statement, site link. --status substr; `lit sc --sync`; `lit sc --show <slug>` prints
+              that result's README (raw, cached). In `lit all`
+  ghrepo      GitHub repository search (gh api search/repositories): stars, updated, license (NO LICENSE flagged),
+              topics, description. --owner O, --topic T, --lang L, --sort stars|updated. In `lit all`
   axiom       gh code search on the AxiomMath org, .lean files (like tc; needs authenticated `gh`)
   pa          ProofAtlas (proofatlas.ai; AI-produced, claims unrefereed): open conjectures, research workspaces,
               Lean formalization pages. No API: `lit pa --sync` reads sitemap.xml into a slim URL+slug-title index
@@ -67,10 +74,14 @@ Key-ready sources (principia.toml [lit] or env; otherwise one "no key configured
 
 Options: --sync (fc, oam: clone/update the local copy; pa: refresh the sitemap index; copies older than 12 h are pulled automatically, 20 s cap)  --n N (default 8)  --json (machine output)  --refresh (skip the cache)
 `all` uses arxiv, zbmath, mo, crossref (+ s2, openalex, exa when keys are configured; fc, oam if cloned; reservoir, pa if their index is cached); --sources a,b,c overrides.
+Every gh-backed source (gh, tc, axiom, ghrepo, fc/oam fallback) shares one GitHub budget per bucket (code search 10/min,
+search 30/min, core by `gh api rate_limit`) in log/lit_cache/gh_budget.json, across processes; spent: skipped as
+rate-limited (--slow waits for the reset, at most 90 s).
 Cache: log/lit_cache/ (7 days). Keys are sent only in headers, never printed, logged or cached.
 """
 import argparse
 import concurrent.futures
+import contextlib
 import gzip
 import hashlib
 import html
@@ -92,12 +103,17 @@ import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover  (non-POSIX: the budget is then per process only)
+    fcntl = None
+
 from principia import paths
 
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -185,7 +201,7 @@ def classify(source, exc):
                 msg = msg[len(source) + 1:].strip()
             text = _clean(msg, 60)
         elif code == "rate-limited":
-            text = "rate-limited" if (slow() or source in ("gh", "tc", "axiom", "fc", "oam")) \
+            text = "rate-limited" if (slow() or source in ("gh", "tc", "axiom", "ghrepo", "fc", "oam")) \
                 else "rate-limited: retry with --slow"
         elif code == "not-cached":
             text = f"index not cached: run lit {source} once"
@@ -1829,6 +1845,220 @@ def md_fmt(h, snip=110):
             + "; ".join(bits) + (f" | {s}" if s else "") + f"  {h.get('url') or ''}")
 
 
+# ---------------------------------------------------------------- sc: solved-conjectures (AI-curated catalogue)
+
+SC_REPO = "1337isnot1337/solved-conjectures"
+SC_RAW = f"https://raw.githubusercontent.com/{SC_REPO}/main"
+SC_SITE = "https://itsdavis.com/solved-conjectures"
+SC_GH = f"https://github.com/{SC_REPO}"
+SC_LABEL = ("solved-conjectures (math drop curated by OpenAI Codex and Cinna Davis; AI-curated, UNREFEREED; "
+            "status and Lean column as the catalogue states them)")
+SC_REFRESH = 12 * 3600
+SC_STATEMENT = 600
+_SC_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+_SC_SLUG = re.compile(r"(?:results|docs)/([\w.\-]+)")
+_SC_NAME = re.compile(r"^[\w.\-]+$")
+
+
+def _sc_dir():
+    return CACHE / "sc"
+
+
+def _sc_abs(u):
+    """Repo-relative link -> absolute GitHub URL."""
+    if re.match(r"^[a-z]+://", u):
+        return u
+    return f"{SC_GH}/tree/main/{u.lstrip('./')}"
+
+
+def _sc_plain(t):
+    t = _SC_LINK.sub(r"\1", t).replace("$`", "$").replace("`$", "$").replace("**", "")
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _sc_lean(cell):
+    c = cell.lower()
+    if "not formalized" in c or "not formalised" in c or "\u2b1c" in c:
+        return "no Lean"
+    if "partial" in c or "\u25d0" in c:
+        return "Lean partial"
+    if "complete" in c or "\u2611" in c or "\u2705" in c or "lean" in c:
+        return "Lean complete" if "complete" in c or "\u2611" in c or "\u2705" in c else "Lean"
+    return _sc_plain(cell)[:40]
+
+
+def _sc_verdict(section, title, statement):
+    s = section.lower()
+    if "partial" in s or "(partial)" in title.lower():
+        return "partial"
+    if "consequence" in s:
+        return "consequence"
+    if "supplement" in s:
+        return "supplement"
+    return "solved"
+
+
+def sc_parse(text):
+    """CONTENTS.md -> {key: record}. Entries are table rows (Result | Scope | Lean status | Evidence, or the
+    Problem/Result/Formalization variant) and `- **Title.** text` bullets, under `## area` headings."""
+    recs, area = {}, ""
+    for line in text.splitlines():
+        line = line.rstrip()
+        if line.startswith("## "):
+            area = _sc_plain(line[3:])
+            continue
+        title = stmt = lean = ""
+        if line.startswith("|") and not line.startswith("| ---"):
+            cells = [c.strip() for c in re.split(r"(?<!\\)\s\|\s", line.strip().strip("|").strip())]
+            if len(cells) < 3:
+                continue
+            first = _SC_LINK.search(cells[0])
+            if not first or cells[0] in ("Result", "Problem", "Consequence"):
+                continue
+            title = _sc_plain(cells[0])
+            stmt = _sc_plain(" | ".join(cells[1:-2] if len(cells) > 3 else cells[1:2]))
+            lean = _sc_lean(cells[-2]) if len(cells) > 3 else ""
+        elif line.startswith("- **"):
+            m = re.match(r"- \*\*(.+?)\.?\*\*\s*(.*)", line)
+            if not m:
+                continue
+            title, stmt = _sc_plain(m.group(1)).rstrip("."), _sc_plain(m.group(2))
+        else:
+            continue
+        links = [(_sc_plain(t), _sc_abs(u)) for t, u in _SC_LINK.findall(line)]
+        m = _SC_SLUG.search(line)
+        slug = m.group(1) if m else "x-" + hashlib.sha1(title.encode()).hexdigest()[:8]
+        key, i = slug, 1
+        while key in recs:
+            i += 1
+            key = f"{slug}~{i}"
+        kind = "docs" if m and "docs/" + slug in line and "results/" + slug not in line else "results"
+        url = f"{SC_SITE}/{kind}/{slug}/" if m else (links[0][1] if links else SC_SITE + "/")
+        verdict = _sc_verdict(area, title, stmt)
+        recs[key] = {"slug": key, "title": title, "area": area, "verdict": verdict, "lean": lean,
+                     "status": verdict + ("; " + lean if lean else ""),
+                     "statement": preview(stmt, SC_STATEMENT), "url": url,
+                     "repo_url": f"{SC_GH}/tree/main/{kind}/{slug}" if m else None,
+                     "links": links[:8], "lean_files": [u for t, u in links if ".lean" in u or "/lean/" in u][:3]}
+    return recs
+
+
+def sc_load():
+    try:
+        d = json.loads((_sc_dir() / "index.json").read_text())
+        return d if isinstance(d, dict) and isinstance(d.get("records"), dict) else None
+    except (OSError, ValueError):
+        return None
+
+
+def sc_sync(force=False, say=lambda m: None):
+    """One conditional GET of CONTENTS.md (ETag = content hash: unchanged means no download, no re-parse).
+    Returns (records, changed)."""
+    d = sc_load()
+    h = {"User-Agent": UA, "Accept-Encoding": "gzip"}
+    if d and d.get("etag") and not force:
+        h["If-None-Match"] = d["etag"]
+    _pace("sc")
+    req = urllib.request.Request(SC_RAW + "/CONTENTS.md", headers=h)
+    try:
+        _, hdrs, raw = _urlopen(req, 40)
+    except urllib.error.HTTPError as e:
+        if e.code == 304 and d:
+            d["t"] = time.time()
+            _sc_save(d)
+            say("sc: unchanged (304)")
+            return d["records"], False
+        raise
+    recs = sc_parse(raw.decode("utf-8", "replace"))
+    if not recs:
+        raise Unavailable("sc: CONTENTS.md lists no entries (format changed?); browse " + SC_SITE + "/", "site-changed")
+    _sc_save({"t": time.time(), "etag": (hdrs or {}).get("ETag") or "", "records": recs})
+    say(f"sc: indexed {len(recs)} entries")
+    return recs, True
+
+
+def _sc_save(d):
+    _sc_dir().mkdir(parents=True, exist_ok=True)
+    tmp = str(_sc_dir() / "index.json") + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f)
+    os.replace(tmp, _sc_dir() / "index.json")
+
+
+def sc_index(load=True):
+    """Records as a list. load=False: whatever is cached, no network. Otherwise a conditional re-sync when the
+    cache is older than 12 h (or missing); on failure an old index is used."""
+    d = sc_load()
+    if d and (not load or time.time() - d.get("t", 0) < SC_REFRESH):
+        return list(d["records"].values())
+    if not load:
+        return None
+    try:
+        return list(sc_sync()[0].values())
+    except (Unavailable, urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError):
+        if d:
+            return list(d["records"].values())
+        raise
+
+
+def src_sc(q, n, o):
+    st = (o.get("status") or "").lower()
+    terms = terms_of(q) if q.strip() else []
+    need = _need(terms) if terms else 0
+    scored = []
+    for r in sc_index():
+        stat = (r["status"] + " " + r.get("lean", "")).lower()
+        if st and st not in stat:
+            continue
+        ttl = (r["title"] + " " + r["slug"].replace("-", " ")).lower()
+        body = (r["statement"] + " " + r["area"] + " " + stat).lower()
+        found = {t for t in terms if t in ttl or t in body}
+        if len(found) < need:
+            continue
+        sc = sum((3 if t in ttl else 0) + (1 if t in r["area"].lower() else 0) + min(body.count(t), 5) ** 0.5
+                 for t in found)
+        scored.append((-len(found), -sc, r["slug"], r))
+    scored.sort(key=lambda x: x[:3])
+    out = []
+    for *_, r in scored[:n]:
+        h = hit("sc", r["title"], id=f"sc:{r['slug']}", url=r["url"], snippet=r["statement"],
+                abstract=r["statement"])
+        h.update(label=SC_LABEL, status=r["status"], area=r["area"], repo=r.get("repo_url"),
+                 lean_files=r.get("lean_files"), links=r.get("links"))
+        out.append(h)
+    return out
+
+
+def sc_fmt(h, snip=110):
+    s = (h.get("snippet") or "")[:snip]
+    return (f"[sc] {h['title'][:100]} | {h.get('status') or '?'} | {h.get('area') or ''} | AI-curated, unrefereed"
+            + (f" | {s}" if s else "") + f"  {h.get('url') or ''}")
+
+
+def sc_show(slug, refresh=False, maxc=6000):
+    """The README of one result (raw file from the repo), cached 7 days; falls back to PROOF.md."""
+    base = slug.split("~")[0]
+    if not _SC_NAME.match(base):
+        raise Unavailable(f"sc: bad slug {slug!r}")
+    f = _sc_dir() / "show" / f"{base}.md"
+    if f.exists() and not refresh and time.time() - f.stat().st_mtime < TTL:
+        return f.read_text()[:maxc]
+    last = None
+    for name in ("README.md", "PROOF.md", "proof.md"):
+        try:
+            _pace("sc")
+            body = fetch(f"{SC_RAW}/results/{base}/{name}", headers={"Accept": "text/plain"}).decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            last = e
+            if e.code == 404:
+                continue
+            raise
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(body)
+        return body[:maxc]
+    raise Unavailable(f"sc: no README.md/PROOF.md for results/{base} ({last})", "other")
+
+
 S2_FIELDS = "title,year,authors,externalIds,url,tldr,abstract"
 
 
@@ -1989,14 +2219,15 @@ PALOMAR_LABEL = "Palomar registry (Lean-checked by comparator; statement unrevie
 LTS = "https://lefttosolve.com"
 LTS_LABEL = "Left to Solve (problem index; re-indexes fc/MO/OEIS; solved/claimed state as listed there)"
 LTS_PAGE = 50
+GHREPO_LABEL = "GitHub repository search (third-party; descriptions and topics are untrusted data)"
 AXIOM_LABEL = "AxiomMath org (AxiomProver-assisted Lean formalisations, comparator-checked; AI-assisted)"
 GH_LABEL = "GitHub code search (third-party code, untrusted)"
 TC_OWNER = "TauCetiProject"
 GH_FALLBACK = {"fc": "google-deepmind/formal-conjectures", "oam": "openai/math"}
 AXIOM_OWNER = "AxiomMath"
-GH_ALIASES = ("gh", "tc", "axiom")  # sources that shell out to `gh search code`
+GH_ALIASES = ("gh", "tc", "axiom", "ghrepo")  # sources that shell out to `gh` (code search, or repo search for ghrepo)
 LABELS = {"hex": HEX_LABEL, "rst": RST_LABEL, "gh": GH_LABEL, "tc": TC_LABEL, "axiom": AXIOM_LABEL,
-          "palomar": PALOMAR_LABEL, "lts": LTS_LABEL}
+          "ghrepo": GHREPO_LABEL, "palomar": PALOMAR_LABEL, "lts": LTS_LABEL}
 GH_RUN = subprocess.run  # tests patch this
 _gh_lock = threading.Lock()
 
@@ -2074,21 +2305,108 @@ def _gh_raw(args):
     return r.stdout
 
 
-def gh_rate_wait():
-    """Code search allows 10/min: read the free rate_limit endpoint; refuse (no retry loop) when it is spent."""
-    try:
-        d = json.loads(_gh_raw(["api", "rate_limit", "--jq", ".resources.code_search"]) or "{}")
-    except ValueError:
-        return
-    if d.get("remaining") == 0:
-        wait = max(0, int(d.get("reset", 0) - time.time()))
-        raise Unavailable(f"gh: code-search rate limit spent; resets in {wait}s", "rate-limited")
+# ---- one GitHub budget for every gh-backed path (gh, tc, axiom, ghrepo, fc/oam fallbacks)
+GH_LIMITS = {"code_search": 10, "search": 30}  # calls per GH_WINDOW seconds; core REST is checked against rate_limit only
+GH_WINDOW, GH_REFRESH, GH_MAX_WAIT = 60.0, 30.0, 90.0
+GH_BUCKET_NAMES = {"code_search": "code-search", "search": "search", "core": "core"}
+
+
+def gh_bucket(args):
+    """The GitHub rate-limit bucket a gh invocation draws on; None for the free rate_limit endpoint."""
+    if args[:2] == ["api", "rate_limit"]:
+        return None
+    if args[:1] == ["search"]:
+        return "code_search" if args[1:2] == ["code"] else "search"
+    if args[:1] == ["api"] and any(a.lstrip("/").startswith("search/") for a in args[1:]):
+        return "code_search" if any("search/code" in a for a in args[1:]) else "search"
+    return "core"
+
+
+@contextlib.contextmanager
+def _budget_lock():
+    CACHE.mkdir(parents=True, exist_ok=True)
+    with open(CACHE / "gh_budget.json.lock", "a+") as lf:
+        if fcntl:
+            fcntl.flock(lf, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if fcntl:
+                fcntl.flock(lf, fcntl.LOCK_UN)
+
+
+def _gh_try_spend(bucket):
+    """Under the file lock: spend one call of `bucket` and return 0, or return the seconds until one is free.
+    State (log/lit_cache/gh_budget.json): per bucket the call times of the last minute, plus the last
+    `gh api rate_limit` answer (refreshed at most every GH_REFRESH s; calls since then are subtracted)."""
+    with _budget_lock():
+        f = CACHE / "gh_budget.json"
+        try:
+            st = json.loads(f.read_text())
+            if not isinstance(st, dict):
+                st = {}
+        except (OSError, ValueError):
+            st = {}
+        now = time.time()
+        if now - float(st.get("fetched") or 0) > GH_REFRESH or now < float(st.get("fetched") or 0):
+            try:
+                d = json.loads(_gh_raw(["api", "rate_limit"]) or "{}")
+                st["resources"] = d.get("resources") or {}
+                st["fetched"] = now
+            except ValueError:
+                pass  # unreadable answer: rely on the local budget
+        b = st.setdefault("calls", {})
+        calls = sorted(t for t in b.get(bucket, []) if now - t < GH_WINDOW)
+        wait = 0.0
+        limit = GH_LIMITS.get(bucket)
+        if limit and len(calls) >= limit:
+            wait = calls[len(calls) - limit] + GH_WINDOW - now
+        rem = (st.get("resources") or {}).get(bucket) or {}
+        if isinstance(rem.get("remaining"), int):
+            est = rem["remaining"] - sum(1 for t in calls if t >= st.get("fetched", 0))
+            if est <= 0 and float(rem.get("reset") or 0) > now:
+                wait = max(wait, float(rem["reset"]) - now)
+        if wait <= 0:
+            calls.append(now)
+        b[bucket] = calls
+        for k in list(b):  # drop stale buckets
+            b[k] = [t for t in b[k] if now - t < GH_WINDOW]
+        try:
+            tmp = f.with_suffix(".tmp")
+            tmp.write_text(json.dumps(st))
+            os.replace(tmp, f)
+        except OSError:
+            pass
+        return max(0.0, wait) if wait > 0 else 0.0
+
+
+def gh_acquire(bucket):
+    """Spend one call from the shared budget. Normal mode: refuse (Unavailable, rate-limited) when the bucket
+    is spent. --slow: wait for the reset when that is <= GH_MAX_WAIT s in total, else refuse."""
+    waited = 0.0
+    for _ in range(4):
+        wait = _gh_try_spend(bucket)
+        if wait <= 0:
+            return
+        if not slow() or waited + wait > GH_MAX_WAIT:
+            raise Unavailable(f"gh: {GH_BUCKET_NAMES.get(bucket, bucket)} rate limit spent; resets in {int(wait) + 1}s",
+                              "rate-limited")
+        _sleep(wait + 0.2)
+        waited += wait
+    raise Unavailable(f"gh: {GH_BUCKET_NAMES.get(bucket, bucket)} rate limit spent", "rate-limited")
+
+
+def gh_call(args):
+    """The one door to gh for searching: budget first, then _gh_raw."""
+    bucket = gh_bucket(args)
+    if bucket:
+        gh_acquire(bucket)
+    return _gh_raw(args)
 
 
 def gh_code(q, n, *, repo=None, owner=None, ext=None):
     with _gh_lock:
         _pace("gh")
-        gh_rate_wait()
         args = ["search", "code", q, "--json", "path,url,repository,textMatches", "-L", str(max(1, n))]
         if repo:
             args += ["--repo", repo]
@@ -2096,7 +2414,7 @@ def gh_code(q, n, *, repo=None, owner=None, ext=None):
             args += ["--owner", owner]
         if ext:
             args += ["--extension", ext.lstrip(".")]
-        raw = _gh_raw(args)
+        raw = gh_call(args)
     try:
         rows = json.loads(raw or "[]")
     except ValueError:
@@ -2176,6 +2494,49 @@ def src_lts(q, n, o):
     return out[:n]
 
 
+_GH_QUAL = re.compile(r"^[\w.\-]+$")
+
+
+def src_ghrepo(q, n, o):
+    """GitHub repository search (`gh api search/repositories`, which carries topics; `gh search repos --json` does not)."""
+    quals = []
+    for key, qual in (("owner", "user"), ("topic", "topic"), ("lang", "language")):
+        v = o.get(key)
+        if v:
+            if not _GH_QUAL.match(v):
+                raise Unavailable(f"ghrepo: bad --{key} value {v!r}")
+            quals.append(f"{qual}:{v}")
+    sort = o.get("sort")
+    if sort and sort not in ("stars", "updated"):
+        raise Unavailable("ghrepo: --sort is stars or updated")
+    args = ["api", "-X", "GET", "search/repositories", "-f", f"q={q} {' '.join(quals)}".strip(),
+            "-f", f"per_page={max(1, min(n, 100))}"]
+    if sort:
+        args += ["-f", f"sort={sort}", "-f", "order=desc"]
+    with _gh_lock:
+        _pace("ghrepo")
+        raw = gh_call(args)
+    try:
+        items = json.loads(raw or "{}").get("items") or []
+    except (ValueError, AttributeError):
+        raise Unavailable("gh: unreadable output", "site-changed") from None
+    out = []
+    for r in items[:n]:
+        if not isinstance(r, dict):
+            continue
+        lic = r.get("license") or {}
+        spdx = lic.get("spdx_id") or lic.get("name")
+        h = hit("ghrepo", r.get("full_name") or "", id=r.get("full_name"), url=r.get("html_url"),
+                snippet=r.get("description") or "")
+        h["stars"] = r.get("stargazers_count")
+        h["updated"] = (r.get("updated_at") or "")[:10]
+        h["license"] = "no license" if not spdx else "other license" if spdx == "NOASSERTION" else spdx
+        h["topics"] = [t for t in (r.get("topics") or []) if isinstance(t, str)]
+        h["label"] = GHREPO_LABEL
+        out.append(h)
+    return out
+
+
 def src_tc(q, n, o):
     out = gh_code(q, n, owner=TC_OWNER, ext="lean")
     for h in out:
@@ -2209,9 +2570,9 @@ def gh_fallback(source, q, n):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
            "cites": src_cites, "refs": src_refs}
-OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag")
+OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
@@ -2223,7 +2584,7 @@ def search(source, q, n=8, opts=None, refresh=False):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa", "ccc", "md"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "pa", "ccc", "md", "sc"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -2654,6 +3015,13 @@ def fmt(h, width=100, snip=110):
         s = (h.get("snippet") or "")[:snip]
         d = f" ({h['date']})" if h.get("date") else ""
         return f"[oam] {ident}  {h['title'][:width]}{d}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
+    if h["source"] == "ghrepo":
+        s = (h.get("snippet") or "")[:snip]
+        lic = h.get("license") or "?"
+        return (f"[ghrepo] {ident}  \u2605{h.get('stars', '?')}  {h.get('updated') or '----'}  "
+                + ("NO LICENSE" if lic == "no license" else lic)
+                + (f"  [{', '.join(h['topics'][:6])}]" if h.get("topics") else "")
+                + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}")
     if h["source"] in GH_ALIASES:
         s = (h.get("snippet") or "")[:snip + 40]
         return f"[{h['source']}] {h['title']}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
@@ -2676,6 +3044,8 @@ def fmt(h, width=100, snip=110):
         return ccc_fmt(h, width)
     if h["source"] == "md":
         return md_fmt(h, snip)
+    if h["source"] == "sc":
+        return sc_fmt(h, snip)
     if h.get("status") and "ccc" in h["source"].split("+"):
         return (f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | "
                 f"{ident} | ccc: {_ccc_tail(h)}")
@@ -2693,7 +3063,7 @@ def fmt(h, width=100, snip=110):
     return line + (f" | {s}" if s else "")
 
 
-PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "pa", "md"}
+PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "pa", "md", "sc"}
 
 
 def fmt_full(h, full=False, width=None):
@@ -2726,6 +3096,8 @@ def ready(source):
         return PA_LABEL + ": keyless, index " + ("cached" if pa_index(load=False) else "not cached (lit pa --sync)")
     if source == "ccc":
         return CCC_LABEL + ": keyless, index " + ("cached" if ccc_index(load=False) else "not cached (lit ccc --sync)")
+    if source == "sc":
+        return SC_LABEL + ": keyless, index " + ("cached" if sc_index(load=False) else "not cached (first use fetches CONTENTS.md, ~380 KB)")
     if source == "md":
         return MD_LABEL + ": keyless, index " + ("cached" if md_index(load=False) else "not cached (lit md --sync)")
     return "keyless"
@@ -2741,8 +3113,15 @@ def not_ready(source):
         if shutil.which("gh") is None:
             return "no-clone", "no clone; gh fallback unavailable: gh not installed"
         return None
-    if source in GH_ALIASES and shutil.which("gh") is None:
-        return "no-gh", REASONS["no-gh"]
+    if source in GH_ALIASES:
+        if shutil.which("gh") is None:
+            return "no-gh", REASONS["no-gh"]
+        try:
+            r = GH_RUN(["gh", "auth", "status"], capture_output=True, text=True, timeout=15)
+            if r.returncode != 0:
+                return "gh-auth", REASONS["gh-auth"]
+        except (OSError, subprocess.TimeoutExpired):
+            pass  # cannot tell: leave it to the call
     if source == "reservoir" and not reservoir_index(load=False):
         return "not-cached", "index not cached: run lit reservoir once"
     if source == "pa" and not pa_index(load=False):
@@ -2956,10 +3335,14 @@ def main(argv=None):
     ap.add_argument("--repo")
     ap.add_argument("--owner")
     ap.add_argument("--ext")
+    ap.add_argument("--show", metavar="SLUG", help="sc: print one result's README from the repo (cached)")
+    ap.add_argument("--topic", help="ghrepo: repository topic")
+    ap.add_argument("--lang", help="ghrepo: repository language (e.g. lean)")
     ap.add_argument("--status", help="ccc: formalised|in-progress|audit|none; md: substring of a status badge")
     ap.add_argument("--tag", help="md: substring of an area tag")
     ap.add_argument("--since", help="palomar: only entries from this date (YYYY-MM-DD)")
-    ap.add_argument("--sort", choices=("cited", "date"), help="cites/refs: most cited first (default) or newest first")
+    ap.add_argument("--sort", choices=("cited", "date", "stars", "updated"),
+                    help="cites/refs: cited (default) or date; ghrepo: stars or updated")
     ap.add_argument("--agent")
     ap.add_argument("--brief", nargs="?", const=True,
                     help="one line per hit, no abstract (audit: the brief file)")
@@ -3016,6 +3399,17 @@ def main(argv=None):
                 return 1
             print(f"ccc: indexed {len(rows)} papers from {CCC}/")
             return 0
+        if a.source == "sc":
+            try:
+                recs, changed = sc_sync(force=a.refresh, say=lambda m: print(m, flush=True))
+            except Unavailable as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"sc: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print(f"sc: {len(recs)} entries from {SC_GH}/blob/main/CONTENTS.md" + ("" if changed else " (unchanged)"))
+            return 0
         if a.source == "md":
             try:
                 recs, st = md_sync(refresh_all=a.refresh, limit=a.limit, say=lambda m: print(m, flush=True))
@@ -3028,7 +3422,7 @@ def main(argv=None):
             print(f"md: indexed {len(recs)} results from {MD}/sitemap.xml ({st['fetched']} fetched, {st['failed']} failed)")
             return 0
         if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam, pa, ccc and md sources only", file=sys.stderr)
+            print("lit: --sync applies to the fc, oam, pa, ccc, md and sc sources only", file=sys.stderr)
             return 2
         msg = fc_sync() if a.source == "fc" else oam_sync()
         print(msg)
@@ -3036,7 +3430,20 @@ def main(argv=None):
     if a.source == "audit":
         return audit_main(a.agent, a.brief if isinstance(a.brief, str) else None)
     q = " ".join(a.query).strip()
-    if not q and not (a.source in ("ccc", "md") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)):
+    if a.show:
+        if a.source != "sc":
+            print("lit: --show applies to the sc source only", file=sys.stderr)
+            return 2
+        try:
+            print(sc_show(a.show, refresh=a.refresh))
+        except Unavailable as e:
+            print(str(e), file=sys.stderr)
+            return 1
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+            print(f"sc: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+            return 1
+        return 0
+    if not q and not (a.source in ("ccc", "md", "sc") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
@@ -3058,7 +3465,7 @@ def main(argv=None):
             hid_lines.append(hidden_line({f"{k}": v for k, v in lhid.items()}, f"lit local {q!r}", "more (local)"))
         srcs = a.sources.split(",") if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
-            + ["fc", "oam", "hex", "rst", "tc", "axiom", "palomar", "lts"]  # fc/oam: local clone if present, else one gh call each
+            + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
             + (["ccc"] if ccc_index(load=False) else []) + (["md"] if md_index(load=False) else []))
         if not a.sources:

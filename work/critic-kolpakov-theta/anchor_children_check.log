@@ -1,0 +1,6 @@
+chart: 981 rows (838 active), sum 1/d = 1/4 (the class 3 mod 4 has density 1/4); active rows carry 751385/25165824
+Traceback (most recent call last):
+  File "/Users/mali/projects/principia-collatz/work/critic-kolpakov-theta/anchor_children_check.py", line 45, in <module>
+    assert (N0 - n) % d == 0 and N1 % d == 0 and 0 < N0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

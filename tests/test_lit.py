@@ -787,8 +787,8 @@ class FakeGh:
         import subprocess as sp
         self.calls.append(argv)
         if argv[1:3] == ["api", "rate_limit"]:
-            return sp.CompletedProcess(argv, 0, json.dumps({"limit": 10, "remaining": self.remaining,
-                                                            "reset": 9999999999}), "")
+            b = {"limit": 10, "remaining": self.remaining, "reset": 9999999999}
+            return sp.CompletedProcess(argv, 0, json.dumps({"resources": {"code_search": b, "search": b, "core": b}}), "")
         if self.fail:
             return sp.CompletedProcess(argv, 1, "", self.fail)
         return sp.CompletedProcess(argv, 0, json.dumps(self.rows), "")
@@ -1505,3 +1505,236 @@ def test_live_md_smoke(tmp_path, monkeypatch):
     assert st["fetched"] == 3 and all(r["title"] and r["url"].startswith("https://mathdiscoveries.org/results/")
                                       for r in recs.values() if "t" in r and r["title"])
     assert lit.search("md", recs and next(iter(recs.values()))["title"].split()[0], 2)
+
+
+# ---- ghrepo and the shared GitHub budget
+
+REPOS = {"items": [
+    {"full_name": "o/collatz-lean", "description": "Lean 4 proofs about 3x+1", "stargazers_count": 42,
+     "updated_at": "2026-12-01T10:00:00Z", "license": {"spdx_id": "MIT"}, "topics": ["lean4", "collatz"],
+     "html_url": "https://github.com/o/collatz-lean"},
+    {"full_name": "o/bare", "description": None, "stargazers_count": 1, "updated_at": "2026-11-01T00:00:00Z",
+     "license": None, "topics": [], "html_url": "https://github.com/o/bare"}]}
+
+
+class RepoGh(FakeGh):
+    def __call__(self, argv, **kw):
+        import subprocess as sp
+        if argv[1:2] == ["api"] and "search/repositories" in argv:
+            self.calls.append(argv)
+            return sp.CompletedProcess(argv, 0, json.dumps(REPOS), "")
+        return super().__call__(argv, **kw)
+
+
+def _search_calls(g):
+    return [c for c in g.calls if c[1] == "search" or (c[1] == "api" and "search/repositories" in c)]
+
+
+def test_ghrepo_args_and_house_format(net, monkeypatch, capsys):
+    g = RepoGh()
+    monkeypatch.setattr(lit, "GH_RUN", g)
+    assert lit.main(["ghrepo", "collatz", "--owner", "o", "--topic", "lean4", "--lang", "lean",
+                     "--sort", "stars", "--n", "5"]) == 0
+    cmd = _search_calls(g)[0]
+    q = cmd[cmd.index("-f") + 1]
+    assert q == "q=collatz user:o topic:lean4 language:lean" and "sort=stars" in cmd and "per_page=5" in cmd
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("[ghrepo] o/collatz-lean  ★42  2026-12-01  MIT  [lean4, collatz]")
+    assert "Lean 4 proofs" in out[0] and out[0].endswith("https://github.com/o/collatz-lean")
+    assert "NO LICENSE" in out[1] and "o/bare" in out[1]
+
+
+def test_ghrepo_rejects_odd_qualifiers_and_sort(net, monkeypatch):
+    monkeypatch.setattr(lit, "GH_RUN", RepoGh())
+    with pytest.raises(lit.Unavailable):
+        lit.search("ghrepo", "x", 3, {"owner": "o stars:>1"})
+    with pytest.raises(lit.Unavailable):
+        lit.search("ghrepo", "x", 3, {"sort": "cited"})
+
+
+def test_ghrepo_in_sources_and_not_ready_checks_auth(net, monkeypatch):
+    assert "ghrepo" in lit.SOURCES and "keyless" in lit.ready("ghrepo")
+    monkeypatch.setattr(lit, "GH_RUN", RepoGh())
+    assert lit.not_ready("ghrepo") is None
+    monkeypatch.setattr(lit, "GH_RUN", _gh_returning(1, "You are not logged into any GitHub hosts"))
+    assert lit.not_ready("ghrepo") == ("gh-auth", "gh not logged in")
+
+
+def test_gh_bucket_classification():
+    assert lit.gh_bucket(["search", "code", "x"]) == "code_search"
+    assert lit.gh_bucket(["search", "repos", "x"]) == "search"
+    assert lit.gh_bucket(["api", "-X", "GET", "search/repositories"]) == "search"
+    assert lit.gh_bucket(["api", "rate_limit"]) is None
+    assert lit.gh_bucket(["api", "repos/o/r"]) == "core"
+
+
+def test_budget_is_shared_across_sources_and_persisted(net, monkeypatch):
+    g = RepoGh()
+    monkeypatch.setattr(lit, "GH_RUN", g)
+    monkeypatch.setattr(lit, "_pace", lambda *a, **k: None)
+    for i in range(10):
+        lit.search("tc" if i % 2 else "axiom", f"q{i}", 2)
+    assert len([c for c in g.calls if c[1:3] == ["search", "code"]]) == 10
+    state = json.loads((lit.CACHE / "gh_budget.json").read_text())
+    assert len(state["calls"]["code_search"]) == 10
+    with pytest.raises(lit.Unavailable) as e:  # the 11th, from a "new process" (fresh FakeGh) shares the file
+        lit.search("gh", "q11", 2, {"owner": "o"})
+    assert e.value.code == "rate-limited" and "rate limit spent" in str(e.value)
+    assert len([c for c in g.calls if c[1:3] == ["search", "code"]]) == 10
+    lit.search("ghrepo", "other bucket", 2)  # search bucket is separate
+    assert len(_search_calls(g)) == 11
+
+
+def test_budget_remote_remaining_is_respected_and_refresh_is_throttled(net, monkeypatch):
+    g = FakeGh(remaining=2)
+    monkeypatch.setattr(lit, "GH_RUN", g)
+    monkeypatch.setattr(lit, "_pace", lambda *a, **k: None)
+    monkeypatch.setattr(lit.time, "time", lambda: 1.0e9 + 1)
+    lit.search("tc", "a", 2)  # remote says reset far in the future, remaining 2
+    lit.search("tc", "b", 2)
+    with pytest.raises(lit.Unavailable):
+        lit.search("tc", "c", 2)
+    assert len([c for c in g.calls if c[1:3] == ["api", "rate_limit"]]) == 1  # one refresh within 30 s
+
+
+def test_slow_mode_waits_for_local_window_then_proceeds(net, monkeypatch):
+    clock = [1.0e9]
+    monkeypatch.setattr(lit.time, "time", lambda: clock[0])
+    slept = []
+
+    def sl(s):
+        slept.append(s)
+        clock[0] += s
+    monkeypatch.setattr(lit, "SLEEP", sl)
+    monkeypatch.setattr(lit, "_pace", lambda *a, **k: None)
+    g = FakeGh(remaining=1000)
+    monkeypatch.setattr(lit, "GH_RUN", g)
+    for i in range(10):
+        lit.search("tc", f"q{i}", 2)
+    with pytest.raises(lit.Unavailable):  # normal mode refuses
+        lit.search("tc", "late", 2)
+    monkeypatch.setattr(lit, "SLOW_FLAG", True)
+    assert lit.search("tc", "late2", 2) and slept and slept[0] <= 60.5  # slow mode waited out the window
+
+
+def test_slow_mode_refuses_when_reset_too_far(net, monkeypatch):
+    monkeypatch.setattr(lit, "GH_RUN", FakeGh(remaining=0))  # reset far in the future
+    monkeypatch.setattr(lit, "SLOW_FLAG", True)
+    monkeypatch.setattr(lit, "_pace", lambda *a, **k: None)
+    with pytest.raises(lit.Unavailable) as e:
+        lit.search("tc", "x", 2)
+    assert e.value.code == "rate-limited"
+
+
+def test_all_degrades_gh_sources_to_skipped_when_spent(net, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
+    monkeypatch.setattr(lit, "local_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "cache_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "reservoir_index", lambda load=True: None)
+    monkeypatch.setattr(lit, "pa_index", lambda load=True: None)
+    monkeypatch.setattr(lit, "_pace", lambda *a, **k: None)
+    g = FakeGh(remaining=0)
+    monkeypatch.setattr(lit, "GH_RUN", g)
+    net({"hexagonmath.org": HEX, "rstation.ai": RST, "arxiv": ARXIV, "zbmath": ZB, "stackexchange": SE,
+         "crossref": CROSSREF, "palomar-registry.org": {"entries": [], "next": None}, "lefttosolve.com": LTS})
+    assert lit.main(["all", "Collatz", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert not _search_calls(g)
+    gh_skips = {s["source"] for s in out["skipped"] if s["code"] == "rate-limited"}
+    assert {"tc", "axiom", "ghrepo", "fc", "oam"} <= gh_skips or {"tc", "axiom", "ghrepo"} <= gh_skips
+
+
+@pytest.mark.network
+def test_ghrepo_live_smoke(tmp_path, monkeypatch):
+    if shutil.which("gh") is None or subprocess.run(["gh", "auth", "status"], capture_output=True).returncode:
+        pytest.skip("gh missing or not authenticated")
+    monkeypatch.setattr(lit, "CACHE", tmp_path / "lit_cache")
+    h = lit.search("ghrepo", "collatz", 3, {"lang": "lean", "sort": "stars"})
+    assert h and "/" in h[0]["id"] and "license" in h[0]
+
+
+# ---- sc: solved-conjectures
+
+SC_MD = """# Mathematical conjectures: catalogue of results
+
+## Primitive sets and divisibility
+
+| Result | Scope | Lean status | Evidence |
+| --- | --- | --- | --- |
+| [Erdos primitive sets at scales](results/erdos-primitive-sequence/) | A convergent series characterizes gaps. Uses $`a | b`$ notation. | Not formalized | [Proof](results/erdos-primitive-sequence/PROOF.md) |
+| [Collatz style map](results/collatz-style-map/) | Every orbit of the toy map reaches 1. | Complete | [Lean](https://github.com/1337isnot1337/solved-conjectures/blob/main/lean/Toy.lean) |
+
+## Partial results on open problems
+
+- **Fixed off-diagonal Ramsey numbers (partial).** For each fixed $`s\\ge4`$ the [lower bound](results/off-diagonal-ramsey-order/) holds. [Proof](results/off-diagonal-ramsey-order/proof.md)
+"""
+
+
+class ScNet(Net):
+    def __call__(self, req, timeout):
+        if "CONTENTS.md" in req.full_url:
+            self.calls.append((req.full_url, dict(req.header_items()), req.data))
+            if dict(req.header_items()).get("If-none-match") == '"abc"':
+                raise urllib.error.HTTPError(req.full_url, 304, "Not Modified", {}, io.BytesIO(b""))
+            return 200, {"ETag": '"abc"'}, SC_MD.encode()
+        return super().__call__(req, timeout)
+
+
+def _sc_net(monkeypatch, routes=None):
+    n = ScNet(routes or {})
+    monkeypatch.setattr(lit, "_urlopen", n)
+    return n
+
+
+def test_sc_parse_table_and_bullets():
+    r = lit.sc_parse(SC_MD)
+    assert list(r) == ["erdos-primitive-sequence", "collatz-style-map", "off-diagonal-ramsey-order"]
+    a, b, c = r.values()
+    assert a["status"] == "solved; no Lean" and "a | b" in a["statement"] and a["area"] == "Primitive sets and divisibility"
+    assert a["url"] == "https://itsdavis.com/solved-conjectures/results/erdos-primitive-sequence/"
+    assert b["lean"] == "Lean complete" and b["lean_files"] and b["lean_files"][0].endswith("Toy.lean")
+    assert c["verdict"] == "partial" and c["title"].startswith("Fixed off-diagonal") and "$s\\ge4$" in c["statement"]
+
+
+def test_sc_search_status_filter_label_and_etag(net, monkeypatch, capsys):
+    n = _sc_net(monkeypatch)
+    h = lit.search("sc", "Collatz toy map", 5)
+    assert [x["id"] for x in h] == ["sc:collatz-style-map"] and "unrefereed" in h[0]["label"].lower()
+    assert lit.main(["sc", "--status", "partial"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("[sc] Fixed off-diagonal") and "AI-curated, unrefereed" in out
+    assert len(n.calls) == 1  # second search read the cached index
+    assert lit.main(["sc", "--sync"]) == 0 and "3 entries" in capsys.readouterr().out
+    assert n.calls[-1][1].get("If-none-match") == '"abc"'  # sent the ETag; 304 handled
+    assert lit.main(["sc", "--sync", "--refresh"]) == 0  # --refresh forces a full fetch
+    assert "If-none-match" not in n.calls[-1][1]
+
+
+def test_sc_show_fetches_readme_once(net, monkeypatch, capsys):
+    n = _sc_net(monkeypatch, {"results/collatz-style-map/README.md": b"# Toy\nproof sketch\n"})
+    assert lit.main(["sc", "--show", "collatz-style-map"]) == 0
+    assert "proof sketch" in capsys.readouterr().out
+    assert lit.main(["sc", "--show", "collatz-style-map"]) == 0
+    assert len(n.calls) == 1
+    assert lit.main(["sc", "--show", "../x"]) == 1
+
+
+def test_sc_in_all_and_sources(net, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
+    monkeypatch.setattr(lit, "local_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "cache_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "reservoir_index", lambda load=True: None)
+    monkeypatch.setattr(lit, "pa_index", lambda load=True: None)
+    _sc_net(monkeypatch, {"arxiv": ARXIV, "zbmath": ZB, "stackexchange": SE, "crossref": CROSSREF})
+    assert lit.main(["all", "Collatz toy", "--json", "--sources", "arxiv,sc"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert "sc" in {s for h in out["hits"] for s in h["source"].split("+")}, out["notes"]
+    assert "not cached" not in lit.ready("sc") and "AI-curated" in lit.ready("sc")
+    assert "sc" in lit.SOURCES and lit.not_ready("sc") is None
+
+
+@pytest.mark.network
+def test_sc_live_smoke(tmp_path, monkeypatch):
+    monkeypatch.setattr(lit, "CACHE", tmp_path / "lit_cache")
+    h = lit.search("sc", "Ramsey", 3)
+    assert h and h[0]["url"].startswith("http") and "unrefereed" in h[0]["label"].lower()

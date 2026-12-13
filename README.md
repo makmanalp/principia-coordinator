@@ -81,6 +81,8 @@ It looks things up in this order and labels every hit:
 | `gh` | GitHub code search (`--repo`, `--owner`, `--ext lean`) | `gh` CLI, rate-limited |
 | `tc` | Tau Ceti Project (AI-authored Lean) | `gh` CLI |
 | `axiom` | AxiomMath org Lean formalisations (AI-assisted, comparator-checked) | `gh` CLI |
+| `ghrepo` | GitHub repository search (`--owner`, `--topic`, `--lang`, `--sort stars\|updated`; license flagged) | `gh` CLI, shared rate budget |
+| `sc` | solved-conjectures catalogue (AI-curated, unrefereed; `--status`, `--show <slug>`) | index from its CONTENTS.md via `lit sc --sync` |
 | `cites`, `refs` | citation chasing via OpenAlex (`lit cites arXiv:2105.14697`; `--sort cited\|date`) | keyless |
 | `s2` | Semantic Scholar (`--recs` "papers like this", `--cites`, `--snippets`) | key |
 | `openalex` | OpenAlex works search, citing works | key |

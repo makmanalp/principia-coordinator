@@ -602,3 +602,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro64 (thinking) · m-9ffc1c2c2739 · done ($3.28) · link 2 replayed (n-f2912b67be): world 5 -> c2 in row (2,2), case (c); world -1 sub-anchor (b); delegated think-7f12b9864a7d
 - 2026-12-13 · Sorbet43 (exploration) · none · done ($0.65) · lit memo work/lit-banthia/MEMO.md, note n-e0c3a12221: Banthia density = Fourier+routing counting, repo moved (HEAD 2^862127422 on (N/3,N)), not a lever for Q-step
 - 2026-12-13 · Dingus45 (thinking) · none · done ($5.26) · Tao template: class X(p,Q) with inputs A-E; Hughes Ouroboros Lean statement read (matches page; proof unverified); GGM Thm 1.3 => Tao statement holds in worlds -1 and 5, so it transfers (note n-ff874d07b3)
+- 2026-12-13 · Sorbet44 (exploration) · none · done ($0.34) · scout-kolpakov memo: only collatz-phase + stochastic Collatz in solved-conjectures fork; no ternary-residue repo public
