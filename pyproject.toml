@@ -7,6 +7,7 @@ name = "principia-collatz-tools"
 version = "0.1.0"
 description = "CLI for the Principia Collatz coordinator: watchers, part checks, notes, feed (public API only)"
 requires-python = ">=3.11"
+license = "Apache-2.0"
 dependencies = []
 
 [project.optional-dependencies]

@@ -210,3 +210,7 @@ Layout: `principia/http.py` (the only HTTP client: curl User-Agent, gzip, timeou
 cookies or auth), `api.py` (endpoints), `paths.py` (repo, log, caches), `config.py`
 (`principia.toml`), `cli.py` (dispatch), `lit.py` (literature search: its own HTTP with pacing, backoff and
 API-key headers, kept apart from `http.py`), `live.py` (changes, queue, chat show), plus one module per command.
+
+## License
+
+Code (principia/, principia.py, tools/, tests/, scripts under work/): Apache License 2.0, see [LICENSE](LICENSE). Docs, memos, notes and data: CC BY 4.0, see [LICENSE-docs](LICENSE-docs). Data and ideas from others are credited where used; their own code is not included.
