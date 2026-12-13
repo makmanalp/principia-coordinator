@@ -128,6 +128,7 @@ for ln, row in enumerate(rows[1:], start=2):
 log('helpers %d, tags %s, price/permit failures %d, permit gate != Lean gate: %d' % (len(helpers), dict(tags), len(fails), gate_disagree))
 for f in fails[:20]:
     log('  FAIL line %d X=%d Y=%d permit %d %s: %s' % f)
+assert not fails, 'price/permit failures'
 
 # 2. labels and components
 lab = build(A, S, order)
@@ -205,6 +206,7 @@ for (r, d), ch in zip(leaves, wits):
     comp = 1
     for p, q, t, u, v in ch:
         assert m[v] == ours[W[q]] == comp and m[u] == ours[W[p]], ('chain component', r, d, p, q)
+        assert iterate(*W[p], r, d) == iterate(*W[q], r, d), ('join forms differ', r, d, p, q, iterate(*W[p], r, d), iterate(*W[q], r, d))
         comp = ours[W[p]]
     assert comp == 0, ('chain does not reach the B arm', r, d)
     lens[len(ch)] += 1

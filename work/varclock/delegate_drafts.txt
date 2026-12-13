@@ -1,0 +1,19 @@
+LEAN (constructive; one file, no new definitions). Source: n-d1cff09db8 (work/varclock/A.md section 5).
+
+def T (n : Nat) : Nat := if n % 2 = 0 then n / 2 else (3 * n + 1) / 2   -- or the ledger's shortcut step
+
+theorem node87_97_dichotomy (N w y : Nat) (hN : 7 ≤ N) (hw : w % 2 = 1) (hy : 3 * y + 14 = 2 ^ N * w) :
+    (w % 4 = (if N % 2 = 0 then 1 else 3) →
+        T^[N+2] y = T^[N+2] (9 * y - 1) ∧ 4 * T^[N+2] y + 1 = 3 ^ (N - 4) * w) ∧
+    (w % 4 = (if N % 2 = 0 then 3 else 1) →
+        ∃ x, 4 * x + 1 = 3 ^ (N - 5) * w ∧ T^[N+2] (9 * y - 1) = x ∧ T^[N+2] y = 9 * x + 2)
+
+Corollaries wanted:
+ (i) caller form: B % 288 = 82, 9 * B + 62 = 2 ^ M * w, 9 ≤ M, w odd, w % 4 = (if M % 2 = 0 then 1 else 3)
+     → T^[M+2] B = T^[M+5] (8 * B + 2)      (uses T^[2] B = (3B+2)/4 and T^[5] (8B+2) = 9 * T^[2] B - 1)
+ (ii) for shortcut-invariant P: case (a) gives P y ↔ P (9 * y - 1); case (b) gives
+     (P y ↔ P (9 * y - 1)) ↔ (P x ↔ P (9 * x + 2)).
+Proof route: y = 38 + 128 t (from hy: 128 ∣ 3y+14), T^[7] y = 26 + 81 t, T^[7] (9y-1) = 8 + 27 t (forced parities);
+ then for u + 1 = 2^n W (W odd): T^[i] u = 3^i 2^(n-i) W - 1 for i ≤ n, applied to u = 26+81t and v = 8+27t
+ (u = 3v+2, W = 27 w, n = N-7); then two forced steps by u_n mod 4.
+Exact-integer replay: work/varclock/check_F1.py, dichotomy.py, check_lemmas.py (all pass).

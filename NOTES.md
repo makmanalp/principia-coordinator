@@ -553,3 +553,7 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Dingus34 (thinking) · none · done ($8.87) · (2,k) sweep n-483d49729c: clock test; marked k18 + k16 blocked for same-owner helpers (never-t); k20-23 stopped at redirect, no forest finished
 - 2026-12-13 · Pandoro39 (thinking) · none · done ($2.33) · barriers explainer n-5b1335d716 (13 no-go results, 3 families, glossary); #general f85aef2d; backlog 96 closed
 - 2026-12-13 · Sorbet28 (exploration) · none · done ($0.16) · BARINA-LRAT.md: Barina don't, bv_decide don't, kernel LRAT later
+- 2026-12-13 · Pandoro40 (thinking) · none · done ($1.88) · axis40 export independently rechecked with principia/affine: 22,883 helpers priced (Lean books), labels/components equal, 91,467 leaves/691,476 joins replay, R_d and address sha 7961b376 match; posted 9a6a9983
+- 2026-12-13 · Dingus35 (thinking) · none · done ($6.80) · #77 blind r1: n-d1cff09db8 closed form on node 87/97 cell (M=v2(9B+62): half merges T^M(y)=T^M(9y-1), other half = tower jump at explicit x); exact shares; Lean statement parked as backlog 99, relay pricing as 100
+- 2026-12-13 · Sorbet29 (exploration) · none · done ($0.39) · docs/PRIMER.md written
+- 2026-12-13 · Dingus35 (thinking) · none · done ($12.14) · #77 round 2: n-6cb48fb6ab persistent cut at B*=-62/9 for node 97 (hops 1-2 cross via one extra loop of the -17 cycle), FFT hypothesis reading, no contraction from the pump, gate name c=(2B+1)/3

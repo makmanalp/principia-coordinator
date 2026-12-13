@@ -1,0 +1,13 @@
+[   0.0s] lean books: interior 71 (PathData 71), cheap 199, foot 787 (companion 788), paired 199, direct 13
+[   0.1s] helpers 22883, tags {'I': 21892, 'P': 790, 'F': 34, 'R': 167}, price/permit failures 0, permit gate != Lean gate: 0
+[   0.7s] our labels 34934 in 12051 components; his closed 34934 / 12051 comps, pruned 30068 / 12051
+[   0.7s] closed labels and component partition identical to ours; pruned labels consistent
+[   1.2s] edges_closed: 22883 tree edges (every helper once), 12051 heads
+[   2.0s] witness: 91467 leaves, 691476 joins, joins with t != d: 0
+[   7.0s] longest chain 42; distinct labels in joins 30068 in 12051 components
+tiling: leaf masses sum to exactly 1
+R_d (d, R_d, leaves_d): 0:1/0 1:2/0 2:4/0 3:8/0 4:16/0 5:32/0 6:63/1 7:123/3 8:240/6 9:468/12 10:913/23 11:1779/47 12:3422/136 13:6410/434 14:11469/1351 15:18362/4576 16:22389/14335 17:16160/28618 18:6635/25685 19:2044/11226 20:663/3425 21:203/1123 22:44/362 23:13/75 24:3/23 25:0/6
+R16..25: 22389 16160 6635 2044 663 203 44 13 3 0
+[   7.4s] address sha256 (our canonical text) 7961b3765949dea408f63667e806309acd9c6c25b7c18249ab98d88d5740c4c4; his leaves_rd.txt 7961b3765949dea408f63667e806309acd9c6c25b7c18249ab98d88d5740c4c4
+[  30.6s] integer replay PASSED: {'leaves': 91467, 'hops': 691476, 'longest_chain': 42, 'helpers_used': 22883}
+[  30.6s] done
