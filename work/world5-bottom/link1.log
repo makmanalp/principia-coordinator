@@ -1,0 +1,30 @@
+== link 1, world 5 world d = 5  t = 2/5
+  buyer  world integer 110200369740917594  arms labels 1 19
+  helper world integer 40578445134117546908666  arms labels 1 19
+  helper/buyer = 368224.21947873646   0 < f < 2^30 B : True  |f| < 2^30 |B| : True
+  residues {9: 1, 288: 82, 576: 370, 2304: 2098, 4608: 4402, 147456: 73522}
+  in donor class 34422054706 mod 14495514624 (2^29 * 27): True
+  h = (c-82)/288 residues {2: 1, 8: 7, 16: 15, 32: 31, 512: 255, 32768: 16127}  v2(h+1) = 8
+  oldPaid branch: special(h%32768=20871) False  ownFive(h%32=9) False  ownFour(h%16=1) False  ownThree(h%8=5) False  six(h%16=3) False  compFive(h%8=7) True
+  Guard: 64|46+162h False  128|56+216h False  v2(3c-278) = 7 (third clause needs v2 >= 22)
+  comp-five parameter t1 = (c-2098)/2304 = 17612172367238518619/5  bits 62  stripped quotient first negative at 2-adic depth 63
+  c < K = cap+1 (so a Costly terminal below it is in the marked stratum B < K): True  bits of c: 73  bits of K: 329
+== link 1, world -1 (smallest false helper) world d = -1  t = -1
+  buyer  world integer 10314671358447854  arms labels 5 17
+  helper world integer 89018245550246711246  arms labels 5 1
+  helper/buyer = 8630.25514403225   0 < f < 2^30 B : False  |f| < 2^30 |B| : True
+  residues {9: 1, 288: 82, 576: 370, 2304: 2098, 4608: 2098, 147456: 94258}
+  in donor class 11157647410 mod 4831838208 (2^29 * 9): True
+  h = (c-82)/288 residues {2: 1, 8: 7, 16: 7, 32: 7, 512: 327, 32768: 10055}  v2(h+1) = 3
+  oldPaid branch: special(h%32768=20871) False  ownFive(h%32=9) False  ownFour(h%16=1) False  ownThree(h%8=5) False  six(h%16=3) False  compFive(h%8=7) True
+  Guard: 64|46+162h False  128|56+216h False  v2(3c-278) = 7 (third clause needs v2 >= 22)
+  comp-five parameter t1 = (c-2098)/2304 = -38636391297850136  bits 56  stripped quotient first negative at 2-adic depth 1
+  c < K = cap+1 (so a Costly terminal below it is in the marked stratum B < K): True  bits of c: 67  bits of K: 329
+== digit stripping: least depth k at which (x - x mod 2^k)/2^k < 0
+  x = 2/5  depth 2
+  x = 14/5  depth 3
+  x = 986/5  depth 9
+  x = 7  depth None
+  x = -1  depth 1
+  x = -494  depth 1
+== used helpers with X = 2098 mod 2304 and 2304 | Y: 817 of 817
