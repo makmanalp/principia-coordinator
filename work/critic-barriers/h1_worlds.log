@@ -1,0 +1,7 @@
+d =   1: 20000 buyers x = 82 + 576 j/d (world sign of x: +), Q false at 0 (0.0%); cycles met [1]; first false None
+d =  -1: 20000 buyers x = 82 + 576 j/d (world sign of x: -), Q false at 11486 (57.4%); cycles met [1, 5, 17]; first false (1, 494, 17, 5)
+d =   5: 16000 buyers x = 82 + 576 j/d (world sign of x: +), Q false at 7682 (48.0%); cycles met [1, 19, 23, 187, 347]; first false (1, 986, 23, 19)
+d =   7: 17143 buyers x = 82 + 576 j/d (world sign of x: +), Q false at 0 (0.0%); cycles met [5]; first false None
+d =  11: 18182 buyers x = 82 + 576 j/d (world sign of x: +), Q false at 5144 (28.3%); cycles met [1, 13]; first false (2, 2054, 13, 1)
+d =  13: 18462 buyers x = 82 + 576 j/d (world sign of x: +), Q false at 8916 (48.3%); cycles met [1, 131, 211, 227, 251, 259, 283, 287, 319]; first false (1, 1642, 131, 211)
+d =  17: 18824 buyers x = 82 + 576 j/d (world sign of x: +), Q false at 7260 (38.6%); cycles met [1, 23]; first false (1, 1970, 23, 1)

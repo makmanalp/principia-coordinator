@@ -1,0 +1,16 @@
+depth  0: mu(merged) = 0.000000, open classes 2
+depth  1: mu(merged) = 0.000000, open classes 4
+depth  2: mu(merged) = 0.000000, open classes 8
+depth  3: mu(merged) = 0.000000, open classes 16
+depth  4: mu(merged) = 0.000000, open classes 32
+depth  5: mu(merged) = 0.000000, open classes 64
+depth  6: mu(merged) = 0.000000, open classes 128
+depth  7: mu(merged) = 0.000000, open classes 256
+depth  8: mu(merged) = 0.000000, open classes 512
+depth  9: mu(merged) = 0.000000, open classes 1024
+depth 10: mu(merged) = 0.001953, open classes 2044
+depth 11: mu(merged) = 0.004395, open classes 4078
+depth 12: mu(merged) = 0.006836, open classes 8136
+depth 13: mu(merged) = 0.010010, open classes 16220
+depth 14: mu(merged) = 0.013611, open classes 0
+negative q = -1..-16384: Q false at 9436 (57.6%); in merged classes 223, of which Q false 0 (lemma: 0)

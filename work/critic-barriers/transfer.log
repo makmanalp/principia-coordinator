@@ -1,0 +1,63 @@
+world d = 1, t = j/d, j = 1..300, forest k18c-used (110 leaves, 817 helpers)
+  B(t) > 0                                                           300
+  buyer Q true                                                       300
+  helper identities                                                  6667
+  hop identities                                                     1727
+  samples                                                            300
+  t >= 0                                                             300
+  cycle labels of the buyers (world integers): {1: 300}
+world d = -1, t = j/d, j = 1..3750, forest k18c-used (110 leaves, 817 helpers)
+  B(t) < 0                                                           3750
+  buyer Q FALSE                                                      2010
+  buyer Q true                                                       1740
+  false buyers all of whose false helpers are larger in size         2010
+  false helpers on false chains                                      24128
+  false helpers with 0 < f < 2^30 B (price inequality as stated)     0
+  false helpers with |f| < 2^30 |B|                                  24128
+  false helpers with |f| < |B|                                       0
+  helper identities                                                  83260
+  hop identities                                                     21646
+  samples                                                            3750
+  t < 0                                                              3750
+  true buyer with a false helper on its chain                        1708
+  cycle labels of the buyers (world integers): {17: 1328, 1: 1214, 5: 1208}
+  |f/B| over false helpers: min 6.66 median 5.52e+06 max 1.06e+09
+  false-helper catalogue receipts (kind:book): {'I:b41472_31204': 3488, 'I:b4608_1202': 2823, 'I:b13824_12978': 2184, 'I:b41472_28338': 2041, 'I:b124416_42162': 1592, 'I:b41472_9394': 1581, 'I:b41472_15538': 1300, 'I:b41472_2404': 838}
+  first false buyer: j = 1, world integer 10314671358447854, labels 5 vs 17
+  example t = -1: buyer world integer 10314671358447854 labels (5, 17); false helpers:
+     (11 false helpers on this chain; the three smallest:)
+     f = 110431545247203602482 + 199449790797450313728 t -> world integer 89018245550246711246, labels (5, 1), receipt I:b13824_4274:8:11157647410:4831838208
+     f = 22337165892965220370738 + 40343029289202789384192 t -> world integer 18005863396237569013454, labels (5, 1), receipt I:b41472_31204:0:1662404914:603979776
+     f = 26473678095364687908658 + 47813960639055157788672 t -> world integer 21340282543690469880014, labels (17, 5), receipt I:b41472_37042:0:571723570:301989888
+world d = 5, t = j/d, j = 1..3750, forest k18c-used (110 leaves, 817 helpers)
+  B(t) > 0                                                           3000
+  buyer Q FALSE                                                      1336
+  buyer Q true                                                       1664
+  false buyers all of whose false helpers are larger in size         1336
+  false helpers on false chains                                      15053
+  false helpers with 0 < f < 2^30 B (price inequality as stated)     15053
+  false helpers with |f| < 2^30 |B|                                  15053
+  false helpers with |f| < |B|                                       0
+  helper identities                                                  66481
+  hop identities                                                     17272
+  samples                                                            3000
+  t >= 0                                                             3000
+  true buyer with a false helper on its chain                        1491
+  cycle labels of the buyers (world integers): {19: 1858, 1: 514, 23: 362, 347: 144, 187: 122}
+  |f/B| over false helpers: min 6.66 median 5.31e+06 max 1.06e+09
+  false-helper catalogue receipts (kind:book): {'I:b41472_31204': 2159, 'I:b4608_1202': 1692, 'I:b13824_12978': 1490, 'I:b41472_28338': 1300, 'I:b41472_9394': 972, 'I:b124416_42162': 971, 'I:b41472_15538': 758, 'I:b41472_40420': 548}
+  first false buyer: j = 2, world integer 110200369740917594, labels 1 vs 19
+  example t = 2/5: buyer world integer 110200369740917594 labels (1, 19); false helpers:
+     (8 false helpers on this chain; the three smallest:)
+     f = 4711745930547024027442 + 8509857740691213385728 t -> world integer 40578445134117546908666, labels (1, 19), receipt I:b41472_15538:0:34422054706:14495514624
+     f = 6618419523841106004274 + 11953490159763789447168 t -> world integer 56999077938733108915706, labels (1, 23), receipt I:b41472_31204:0:1662404914:603979776
+     f = 14891443928642442007090 + 26895352859468526256128 t -> world integer 128247925362149262547706, labels (23, 19), receipt I:b41472_2404:0:1277989426:1207959552
+world d = 5, t = j/d, j = -1..2, forest k18c-used (110 leaves, 817 helpers)
+  B(t) > 0                                                           2
+  buyer Q true                                                       2
+  helper identities                                                  20
+  hop identities                                                     4
+  samples                                                            2
+  t < 0                                                              2
+  true buyer with a false helper on its chain                        2
+  cycle labels of the buyers (world integers): {1: 1, 19: 1}

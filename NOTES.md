@@ -591,3 +591,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Sorbet38 (exploration) · none · done · lit leads 89/90: memo work/lit-leads-89-90/MEMO.md, note n-cf425f0e2c
 - 2026-12-13 · Pandoro58 (lean) · lean-fb4da7b2190c · landed · AffineContactOddGap: 3-adic slope lemma + node-186 contact (check dc0c0726), note n-45cca7275b
 - 2026-12-13 · Sorbet39 (exploration) · none · done · ROSETTA extended (~50 rows), memo work/rosetta/MEMO.md, note n-7c67ce546c
+- 2026-12-13 · Dingus42 (thinking) · none · done · critic: barriers vs chain; note n-3ce80b163c (world replay of closed k18 forest: 188,659 identities hold off the positive integers, Q false at 53.6% negative t / 44.5% t=j/5; H1 Q false at 57.4% negative buyers); work/critic-barriers/VERDICT.md; backlog #138
