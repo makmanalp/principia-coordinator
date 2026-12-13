@@ -1,0 +1,107 @@
+{
+ "name": "top_898_10",
+ "d": 17,
+ "N": 60,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  898,
+  10
+ ],
+ "leaves": 176572,
+ "helpers": 12017,
+ "labels": 18470,
+ "leaves_reclosed": 57,
+ "stats": {
+  "samples": 57,
+  "root arm identities": 114,
+  "merge identities": 3382,
+  "helper arm identities": 1962,
+  "t >= 0": 57,
+  "B(t) > 0": 57,
+  "buyer Q true": 34,
+  "true buyer with false helpers on its chain": 30,
+  "buyer Q FALSE": 23,
+  "false buyers carried by a false helper": 23,
+  "false helpers on false chains": 139,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 139,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 23,
+  "skipped": 3
+ },
+ "buyer_labels": {
+  "23": 31,
+  "1": 26
+ },
+ "false_width": {
+  "1": 3,
+  "3": 6,
+  "5": 3,
+  "7": 4,
+  "9": 5,
+  "13": 1,
+  "17": 1
+ },
+ "receipts_false": {
+  "I:b4608_2738": 13,
+  "I:b41472_6834": 13,
+  "I:b41472_28338": 12,
+  "I:b4608_1202": 9,
+  "I:b41472_34660": 7,
+  "I:b41472_26596": 6
+ },
+ "first_false": [
+  {
+   "t": "1954/17",
+   "leaf": [
+    987010,
+    22
+   ],
+   "buyer": 434857293078578,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "X": 304302570142320946,
+    "Y": 243194379878006784,
+    "receipt": "I:b41472_10468:6:87066560818:38654705664:Row314InteriorBooks01.lean",
+    "world_int": 480374961974044712018,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  },
+  {
+   "t": "2978/17",
+   "leaf": [
+    1233794,
+    22
+   ],
+   "buyer": 660291536511026,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 3245894090186180914,
+    "Y": 2594073385365405696,
+    "receipt": "I:b41472_100:0:1209420082:603979776:Row314InteriorBooks01.lean",
+    "world_int": 7780330741151343238226,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  24575.99999992443,
+  26512143.802490156,
+  848388601.6801441
+ ]
+}

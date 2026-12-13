@@ -1,0 +1,107 @@
+{
+ "name": "top_12654_14",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  12654,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 2478,
+ "labels": 3819,
+ "leaves_reclosed": 38,
+ "stats": {
+  "samples": 38,
+  "root arm identities": 76,
+  "merge identities": 1394,
+  "helper arm identities": 1166,
+  "t >= 0": 38,
+  "B(t) > 0": 38,
+  "buyer Q true": 26,
+  "true buyer with false helpers on its chain": 23,
+  "buyer Q FALSE": 12,
+  "false buyers carried by a false helper": 12,
+  "false helpers on false chains": 90,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 90,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 12,
+  "skipped": 2
+ },
+ "buyer_labels": {
+  "23": 25,
+  "1": 13
+ },
+ "false_width": {
+  "3": 4,
+  "5": 2,
+  "7": 1,
+  "9": 1,
+  "11": 2,
+  "13": 1,
+  "17": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 13,
+  "I:b41472_12772": 8,
+  "I:b41472_6834": 7,
+  "I:b124416_6322": 7,
+  "I:b13824_8882": 5,
+  "I:b13824_4274": 5
+ },
+ "first_false": [
+  {
+   "t": "18510/17",
+   "leaf": [
+    2961774,
+    22
+   ],
+   "buyer": 4079671096074290,
+   "labels": [
+    23,
+    1
+   ],
+   "nfalse": 13,
+   "smallest_false_helper": {
+    "X": 28528366052795698,
+    "Y": 22799473113563136,
+    "receipt": "I:b41472_28338:0:1620665650:603979776:Row314InteriorBooks00.lean",
+    "world_int": 422503229554951174226,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  },
+  {
+   "t": "116814/17",
+   "leaf": [
+    9875822,
+    24
+   ],
+   "buyer": 25721358465589298,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 17,
+   "smallest_false_helper": {
+    "X": 2377363823039026,
+    "Y": 1899956092796928,
+    "receipt": "I:b41472_12772:0:1579979314:1207959552:Row314InteriorBooks01.lean",
+    "world_int": 221981886208972010834,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  2876.7517146772802,
+  44739242.66673659,
+  954437176.8888935
+ ]
+}

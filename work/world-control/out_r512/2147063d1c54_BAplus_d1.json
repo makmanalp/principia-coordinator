@@ -1,0 +1,33 @@
+{
+ "pkg": "<scratch>/doc-forests/r512/lean-2147063d1c54/BAplus",
+ "d": 1,
+ "N": 300,
+ "neg": false,
+ "A": 4275050294570770,
+ "S": 10820843684757504,
+ "leaves": 174,
+ "helpers": 1040,
+ "labels": 1316,
+ "tiling_exact": true,
+ "kraft": "1",
+ "nested": 0,
+ "helpers_without_labels": 0,
+ "comp_mismatch": 0,
+ "broken_chains": 0,
+ "stats": {
+  "samples": 300,
+  "root arm identities": 600,
+  "hop identities": 1579,
+  "helper arm identities": 9976,
+  "z >= 0": 300,
+  "B(z) > 0": 300,
+  "buyer Q true": 300
+ },
+ "buyer_labels": {
+  "1": 300
+ },
+ "false_width": {},
+ "receipts_false": {},
+ "first_false": [],
+ "n1_points": []
+}

@@ -1,0 +1,139 @@
+{
+ "pkg": "<scratch>/doc-forests/r512/lean-2147063d1c54/BA",
+ "d": -1,
+ "N": 4000,
+ "neg": false,
+ "A": 4275050294570770,
+ "S": 10820843684757504,
+ "leaves": 320,
+ "helpers": 1303,
+ "labels": 1669,
+ "tiling_exact": true,
+ "kraft": "1",
+ "nested": 0,
+ "helpers_without_labels": 0,
+ "comp_mismatch": 0,
+ "broken_chains": 0,
+ "stats": {
+  "samples": 4000,
+  "root arm identities": 8000,
+  "hop identities": 18469,
+  "helper arm identities": 113268,
+  "z < 0": 4000,
+  "B(z) < 0": 4000,
+  "buyer Q true": 2292,
+  "true buyer with false helpers on its chain": 2112,
+  "buyer Q FALSE": 1708,
+  "false buyers carried by a false helper": 1708,
+  "false helpers on false chains": 13303,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < 2^E |B|": 13263,
+  "false helpers with |f| < |B|": 0,
+  "false buyers all of whose false helpers are larger in size": 1708
+ },
+ "buyer_labels": {
+  "17": 1374,
+  "1": 1318,
+  "5": 1308
+ },
+ "false_width": {
+  "1": 140,
+  "2": 73,
+  "3": 234,
+  "4": 105,
+  "5": 185,
+  "6": 111,
+  "7": 157,
+  "8": 84,
+  "9": 103,
+  "10": 87,
+  "11": 85,
+  "12": 54,
+  "13": 66,
+  "14": 31,
+  "15": 38,
+  "16": 37,
+  "17": 28,
+  "18": 14,
+  "19": 16,
+  "20": 7,
+  "21": 6,
+  "22": 2,
+  "23": 2,
+  "24": 2,
+  "25": 5,
+  "27": 3,
+  "28": 4,
+  "29": 1,
+  "30": 7,
+  "31": 2,
+  "32": 6,
+  "33": 4,
+  "34": 1,
+  "35": 4,
+  "36": 3,
+  "38": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 1587,
+  "I:b124416_33970": 1255,
+  "I:b124416_106674": 871,
+  "I:b41472_10468": 821,
+  "I:b41472_100": 784,
+  "I:b13824_178": 671
+ },
+ "first_false": [
+  {
+   "z": "-2",
+   "leaf": [
+    126,
+    7
+   ],
+   "buyer": 17366637074944238,
+   "labels": [
+    17,
+    1
+   ],
+   "nfalse": 17,
+   "smallest_false_helper": {
+    "a": 70042424026231321138,
+    "s": 177288702931066945536,
+    "receipt": "I:b124416_106674:1",
+    "world_int": 284534981835902569934,
+    "labels": [
+     5,
+     17
+    ]
+   }
+  },
+  {
+   "z": "-4",
+   "leaf": [
+    252,
+    8
+   ],
+   "buyer": 39008324444459246,
+   "labels": [
+    17,
+    5
+   ],
+   "nfalse": 9,
+   "smallest_false_helper": {
+    "a": 6296708231806288082482,
+    "s": 15937986879685052596224,
+    "receipt": "I:b41472_23218:9",
+    "world_int": 57455239286933922302414,
+    "labels": [
+     5,
+     17
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  91.12499999999963,
+  4971026.962962963,
+  1073741824.000001
+ ]
+}

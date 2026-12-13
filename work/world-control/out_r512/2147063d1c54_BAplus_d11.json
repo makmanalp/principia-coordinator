@@ -1,0 +1,118 @@
+{
+ "pkg": "<scratch>/doc-forests/r512/lean-2147063d1c54/BAplus",
+ "d": 11,
+ "N": 4000,
+ "neg": false,
+ "A": 4275050294570770,
+ "S": 10820843684757504,
+ "leaves": 174,
+ "helpers": 1040,
+ "labels": 1316,
+ "tiling_exact": true,
+ "kraft": "1",
+ "nested": 0,
+ "helpers_without_labels": 0,
+ "comp_mismatch": 0,
+ "broken_chains": 0,
+ "stats": {
+  "samples": 3637,
+  "root arm identities": 7274,
+  "hop identities": 19048,
+  "helper arm identities": 120766,
+  "z >= 0": 3637,
+  "B(z) > 0": 3637,
+  "buyer Q true": 2859,
+  "true buyer with false helpers on its chain": 1822,
+  "buyer Q FALSE": 778,
+  "false buyers carried by a false helper": 778,
+  "false helpers on false chains": 4342,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 4342,
+  "false helpers with |f| < 2^E |B|": 4342,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 778,
+  "false buyers all of whose false helpers are larger in size": 778
+ },
+ "buyer_labels": {
+  "13": 2841,
+  "1": 796
+ },
+ "false_width": {
+  "1": 181,
+  "3": 180,
+  "5": 131,
+  "7": 107,
+  "9": 59,
+  "11": 43,
+  "13": 34,
+  "15": 21,
+  "17": 6,
+  "19": 6,
+  "21": 4,
+  "23": 1,
+  "25": 2,
+  "27": 2,
+  "29": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 365,
+  "I:b124416_33970": 296,
+  "I:b124416_106674": 274,
+  "I:b41472_35506": 256,
+  "I:b41472_40420": 221,
+  "I:b41472_31204": 200
+ },
+ "first_false": [
+  {
+   "z": "3/11",
+   "leaf": [
+    9,
+    5
+   ],
+   "buyer": 79488084294550982,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 1,
+   "smallest_false_helper": {
+    "a": 340022244516940808865586,
+    "s": 860651291502992840196096,
+    "receipt": "I:b41472_40420:0",
+    "world_int": 6322198564195327418109734,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  },
+  {
+   "z": "4/11",
+   "leaf": [
+    12,
+    7
+   ],
+   "buyer": 90308927979308486,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "a": 41506621645206735154,
+    "s": 105059972107298930688,
+    "receipt": "I:b41472_10468:0",
+    "world_int": 876812726526469809446,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  108.00000000000024,
+  4971026.962962962,
+  1073741823.9999996
+ ]
+}

@@ -1,0 +1,116 @@
+{
+ "name": "top_125_11",
+ "d": -1,
+ "N": 200,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  125,
+  11
+ ],
+ "leaves": 176572,
+ "helpers": 5483,
+ "labels": 8566,
+ "leaves_reclosed": 198,
+ "stats": {
+  "samples": 200,
+  "root arm identities": 400,
+  "merge identities": 8352,
+  "helper arm identities": 5858,
+  "t < 0": 200,
+  "B(t) < 0": 200,
+  "buyer Q FALSE": 94,
+  "false buyers carried by a false helper": 94,
+  "false helpers on false chains": 696,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < |B|": 0,
+  "buyer Q true": 106,
+  "true buyer with false helpers on its chain": 99
+ },
+ "buyer_labels": {
+  "5": 74,
+  "17": 74,
+  "1": 52
+ },
+ "false_width": {
+  "1": 10,
+  "2": 2,
+  "3": 10,
+  "4": 4,
+  "5": 9,
+  "6": 10,
+  "7": 9,
+  "8": 5,
+  "9": 8,
+  "10": 6,
+  "11": 6,
+  "12": 6,
+  "13": 4,
+  "16": 1,
+  "17": 1,
+  "18": 2,
+  "37": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 85,
+  "I:b124416_106674": 54,
+  "I:b13824_8882": 53,
+  "I:b13824_178": 52,
+  "I:b41472_28338": 29,
+  "I:b41472_12772": 28
+ },
+ "first_false": [
+  {
+   "t": "-1923",
+   "leaf": [
+    8386685,
+    23
+   ],
+   "buyer": 423074189775086,
+   "labels": [
+    5,
+    17
+   ],
+   "nfalse": 12,
+   "smallest_false_helper": {
+    "X": 1002950362386226,
+    "Y": 801543976648704,
+    "receipt": "I:b41472_37042:0:571723570:301989888:Row314InteriorBooks00.lean",
+    "world_int": 1540366116733071566,
+    "labels": [
+     1,
+     5
+    ]
+   }
+  },
+  {
+   "t": "-6019",
+   "leaf": [
+    16771197,
+    24
+   ],
+   "buyer": 1324811163504878,
+   "labels": [
+    5,
+    1
+   ],
+   "nfalse": 9,
+   "smallest_false_helper": {
+    "X": 144424852942187314,
+    "Y": 115422332637413376,
+    "receipt": "I:b13824_8882:1:28728585010:10871635968:Row314InteriorBooks00.lean",
+    "world_int": 694582595291648922830,
+    "labels": [
+     17,
+     5
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  341.3333333334316,
+  17674762.534979466,
+  1073741824.0000093
+ ]
+}

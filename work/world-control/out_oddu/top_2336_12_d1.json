@@ -1,0 +1,31 @@
+{
+ "name": "top_2336_12",
+ "d": 1,
+ "N": 20,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  2336,
+  12
+ ],
+ "leaves": 176572,
+ "helpers": 6290,
+ "labels": 9640,
+ "leaves_reclosed": 20,
+ "stats": {
+  "samples": 20,
+  "root arm identities": 40,
+  "merge identities": 918,
+  "helper arm identities": 864,
+  "t >= 0": 20,
+  "B(t) > 0": 20,
+  "buyer Q true": 20
+ },
+ "buyer_labels": {
+  "1": 20
+ },
+ "false_width": {},
+ "receipts_false": {},
+ "first_false": [],
+ "n1_points": []
+}

@@ -1,0 +1,119 @@
+{
+ "name": "ou3_295_13",
+ "d": -1,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  295,
+  13
+ ],
+ "leaves": 92158,
+ "helpers": 7137,
+ "labels": 10916,
+ "leaves_reclosed": 100,
+ "stats": {
+  "samples": 100,
+  "root arm identities": 200,
+  "helper arm identities": 4484,
+  "merge identities": 5037,
+  "t < 0": 100,
+  "B(t) < 0": 100,
+  "buyer Q FALSE": 55,
+  "false buyers carried by a false helper": 55,
+  "false helpers on false chains": 709,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < |B|": 0,
+  "buyer Q true": 45,
+  "true buyer with false helpers on its chain": 45
+ },
+ "buyer_labels": {
+  "1": 41,
+  "5": 30,
+  "17": 29
+ },
+ "false_width": {
+  "3": 4,
+  "5": 7,
+  "7": 5,
+  "8": 3,
+  "9": 5,
+  "10": 2,
+  "11": 1,
+  "12": 3,
+  "13": 2,
+  "14": 2,
+  "15": 5,
+  "16": 2,
+  "17": 3,
+  "18": 2,
+  "19": 1,
+  "20": 1,
+  "22": 2,
+  "26": 1,
+  "29": 2,
+  "38": 2
+ },
+ "receipts_false": {
+  "I:b4608_1202": 95,
+  "I:b4608_2738": 46,
+  "I:b13824_178": 46,
+  "I:b13824_11442": 39,
+  "I:b41472_31204": 33,
+  "I:b41472_28338": 28
+ },
+ "first_false": [
+  {
+   "t": "-7897",
+   "leaf": [
+    33546535,
+    25
+   ],
+   "buyer": 1738254043549934,
+   "labels": [
+    1,
+    5
+   ],
+   "nfalse": 7,
+   "smallest_false_helper": {
+    "X": 308454250737977650,
+    "Y": 246512345193381888,
+    "receipt": "I:b124416_103090:20:23063578930:8153726976:Row314InteriorBooks00.lean",
+    "world_int": 1946399535741398791886,
+    "labels": [
+     5,
+     1
+    ]
+   }
+  },
+  {
+   "t": "-48857",
+   "leaf": [
+    33505575,
+    25
+   ],
+   "buyer": 10755623780847854,
+   "labels": [
+    1,
+    5
+   ],
+   "nfalse": 19,
+   "smallest_false_helper": {
+    "X": 396227310243634,
+    "Y": 316659348799488,
+    "receipt": "I:b41472_37042:0:571723570:301989888:Row314InteriorBooks00.lean",
+    "world_int": 15470629576986341582,
+    "labels": [
+     5,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  107.99999999999316,
+  18874367.999999534,
+  1073741824.0000079
+ ]
+}

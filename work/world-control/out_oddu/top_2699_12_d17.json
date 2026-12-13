@@ -1,0 +1,105 @@
+{
+ "name": "top_2699_12",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  2699,
+  12
+ ],
+ "leaves": 176572,
+ "helpers": 13664,
+ "labels": 20275,
+ "leaves_reclosed": 38,
+ "stats": {
+  "samples": 38,
+  "root arm identities": 76,
+  "helper arm identities": 1712,
+  "merge identities": 2032,
+  "t >= 0": 38,
+  "B(t) > 0": 38,
+  "buyer Q true": 22,
+  "true buyer with false helpers on its chain": 19,
+  "buyer Q FALSE": 16,
+  "false buyers carried by a false helper": 16,
+  "false helpers on false chains": 118,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 118,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 16,
+  "skipped": 2
+ },
+ "buyer_labels": {
+  "23": 24,
+  "1": 14
+ },
+ "false_width": {
+  "3": 2,
+  "5": 4,
+  "7": 3,
+  "9": 3,
+  "11": 4
+ },
+ "receipts_false": {
+  "I:b4608_2738": 12,
+  "I:b41472_30052": 10,
+  "I:b13824_178": 8,
+  "I:b41472_37042": 7,
+  "I:b41472_40420": 6,
+  "I:b41472_28338": 6
+ },
+ "first_false": [
+  {
+   "t": "13115/17",
+   "leaf": [
+    59214475,
+    26
+   ],
+   "buyer": 2891958456115250,
+   "labels": [
+    23,
+    1
+   ],
+   "nfalse": 11,
+   "smallest_false_helper": {
+    "X": 1692478741192498,
+    "Y": 1352605460594688,
+    "receipt": "I:b124416_33970:3:98417811250:77309411328:Row314InteriorBooks00.lean",
+    "world_int": 17768192754299605586,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  },
+  {
+   "t": "17211/17",
+   "leaf": [
+    9869963,
+    25
+   ],
+   "buyer": 3793695429845042,
+   "labels": [
+    23,
+    1
+   ],
+   "nfalse": 7,
+   "smallest_false_helper": {
+    "X": 3899471029965425458,
+    "Y": 3116402981210161152,
+    "receipt": "I:b41472_17586:8:93701016370:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 53702702717117495819858,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  1438.3758573411603,
+  14913080.888888841,
+  848388601.6790212
+ ]
+}

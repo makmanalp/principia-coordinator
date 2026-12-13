@@ -1,0 +1,106 @@
+{
+ "name": "top_820_10",
+ "d": 11,
+ "N": 60,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  820,
+  10
+ ],
+ "leaves": 176572,
+ "helpers": 15334,
+ "labels": 23273,
+ "leaves_reclosed": 55,
+ "stats": {
+  "samples": 55,
+  "root arm identities": 110,
+  "helper arm identities": 1602,
+  "merge identities": 3017,
+  "t >= 0": 55,
+  "B(t) > 0": 55,
+  "buyer Q true": 41,
+  "true buyer with false helpers on its chain": 26,
+  "buyer Q FALSE": 14,
+  "false buyers carried by a false helper": 14,
+  "false helpers on false chains": 68,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 68,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 14,
+  "skipped": 5
+ },
+ "buyer_labels": {
+  "13": 44,
+  "1": 11
+ },
+ "false_width": {
+  "1": 4,
+  "3": 6,
+  "7": 1,
+  "9": 1,
+  "11": 1,
+  "19": 1
+ },
+ "receipts_false": {
+  "I:b13824_12978": 10,
+  "I:b41472_31204": 7,
+  "I:b124416_89266": 6,
+  "I:b41472_15538": 5,
+  "I:b41472_28338": 4,
+  "I:b41472_1714": 3
+ },
+ "first_false": [
+  {
+   "t": "2876/11",
+   "leaf": [
+    15252276,
+    24
+   ],
+   "buyer": 636183361144262,
+   "labels": [
+    1,
+    13
+   ],
+   "nfalse": 9,
+   "smallest_false_helper": {
+    "X": 5349068781479218,
+    "Y": 4274901208793088,
+    "receipt": "I:b41472_28338:0:1620665650:603979776:Row314InteriorBooks00.lean",
+    "world_int": 12353455633085192486,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  },
+  {
+   "t": "4924/11",
+   "leaf": [
+    381748,
+    20
+   ],
+   "buyer": 1087051848009158,
+   "labels": [
+    1,
+    13
+   ],
+   "nfalse": 1,
+   "smallest_false_helper": {
+    "X": 4621595333379876658,
+    "Y": 3693514644397228032,
+    "receipt": "I:b13824_12978:3:4089575761714:1391569403904:Row314InteriorBooks00.lean",
+    "world_int": 18237703657679129472806,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  19418.07407411573,
+  11783175.023321394,
+  1073741823.9725435
+ ]
+}

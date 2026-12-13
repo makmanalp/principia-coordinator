@@ -1,0 +1,117 @@
+{
+ "name": "ou3_4391_13",
+ "d": -1,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  4391,
+  13
+ ],
+ "leaves": 92158,
+ "helpers": 8352,
+ "labels": 12568,
+ "leaves_reclosed": 100,
+ "stats": {
+  "samples": 100,
+  "root arm identities": 200,
+  "helper arm identities": 4560,
+  "merge identities": 5033,
+  "t < 0": 100,
+  "B(t) < 0": 100,
+  "buyer Q true": 48,
+  "true buyer with false helpers on its chain": 47,
+  "buyer Q FALSE": 52,
+  "false buyers carried by a false helper": 52,
+  "false helpers on false chains": 626,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < |B|": 0
+ },
+ "buyer_labels": {
+  "1": 36,
+  "5": 34,
+  "17": 30
+ },
+ "false_width": {
+  "3": 1,
+  "5": 4,
+  "6": 3,
+  "7": 3,
+  "8": 2,
+  "9": 3,
+  "10": 3,
+  "11": 5,
+  "12": 4,
+  "13": 5,
+  "14": 3,
+  "15": 4,
+  "16": 3,
+  "17": 4,
+  "19": 2,
+  "20": 1,
+  "23": 1,
+  "24": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 72,
+  "I:b4608_2738": 57,
+  "I:b41472_28338": 45,
+  "I:b41472_31204": 32,
+  "I:b41472_29874": 28,
+  "I:b41472_6834": 26
+ },
+ "first_false": [
+  {
+   "t": "-11993",
+   "leaf": [
+    33542439,
+    25
+   ],
+   "buyer": 2639991017279726,
+   "labels": [
+    5,
+    1
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 792454608658738,
+    "Y": 633318697598976,
+    "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 7594598685695860430,
+    "labels": [
+     5,
+     17
+    ]
+   }
+  },
+  {
+   "t": "-20185",
+   "leaf": [
+    16757031,
+    24
+   ],
+   "buyer": 4443464964739310,
+   "labels": [
+    1,
+    5
+   ],
+   "nfalse": 13,
+   "smallest_false_helper": {
+    "X": 6339637097450290,
+    "Y": 5066549580791808,
+    "receipt": "I:b41472_28338:4:3241331506:1207959552:Row314InteriorBooks00.lean",
+    "world_int": 102261963651185194190,
+    "labels": [
+     1,
+     17
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  107.99999999995238,
+  11783175.023319243,
+  1073741824.0000107
+ ]
+}

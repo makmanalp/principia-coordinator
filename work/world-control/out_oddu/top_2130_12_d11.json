@@ -1,0 +1,105 @@
+{
+ "name": "top_2130_12",
+ "d": 11,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  2130,
+  12
+ ],
+ "leaves": 176572,
+ "helpers": 7296,
+ "labels": 11036,
+ "leaves_reclosed": 36,
+ "stats": {
+  "samples": 36,
+  "root arm identities": 72,
+  "merge identities": 1731,
+  "helper arm identities": 1358,
+  "t >= 0": 36,
+  "B(t) > 0": 36,
+  "buyer Q true": 28,
+  "true buyer with false helpers on its chain": 21,
+  "skipped": 4,
+  "buyer Q FALSE": 8,
+  "false buyers carried by a false helper": 8,
+  "false helpers on false chains": 40,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 40,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 8
+ },
+ "buyer_labels": {
+  "13": 29,
+  "1": 7
+ },
+ "false_width": {
+  "1": 2,
+  "3": 3,
+  "5": 1,
+  "9": 1,
+  "15": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 7,
+  "I:b41472_28338": 5,
+  "I:b41472_31204": 4,
+  "I:b41472_6834": 3,
+  "I:b41472_33508": 3,
+  "I:b13824_11442": 3
+ },
+ "first_false": [
+  {
+   "t": "31622/11",
+   "leaf": [
+    288850,
+    19
+   ],
+   "buyer": 6964633323750854,
+   "labels": [
+    1,
+    13
+   ],
+   "nfalse": 1,
+   "smallest_false_helper": {
+    "X": 175278281036098037554,
+    "Y": 140079962809731907584,
+    "receipt": "I:b41472_6834:3:9037378086706:4174708211712:Row314InteriorBooks00.lean",
+    "world_int": 4431536645060739460034342,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  },
+  {
+   "t": "56198/11",
+   "leaf": [
+    5343314,
+    23
+   ],
+   "buyer": 12375055166129606,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "X": 405736761041130034,
+    "Y": 324259173170675712,
+    "receipt": "I:b41472_33508:0:2183959090:1207959552:Row314InteriorBooks01.lean",
+    "world_int": 18227180118217086093350,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  606.8148148235658,
+  2945793.7558288206,
+  636291451.2596484
+ ]
+}

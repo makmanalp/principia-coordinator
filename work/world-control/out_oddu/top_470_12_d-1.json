@@ -1,0 +1,116 @@
+{
+ "name": "top_470_12",
+ "d": -1,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  470,
+  12
+ ],
+ "leaves": 176572,
+ "helpers": 8378,
+ "labels": 12760,
+ "leaves_reclosed": 100,
+ "stats": {
+  "samples": 100,
+  "root arm identities": 200,
+  "helper arm identities": 3768,
+  "merge identities": 5427,
+  "t < 0": 100,
+  "B(t) < 0": 100,
+  "buyer Q FALSE": 40,
+  "false buyers carried by a false helper": 40,
+  "false helpers on false chains": 359,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < |B|": 0,
+  "buyer Q true": 60,
+  "true buyer with false helpers on its chain": 57
+ },
+ "buyer_labels": {
+  "5": 42,
+  "17": 34,
+  "1": 24
+ },
+ "false_width": {
+  "1": 2,
+  "3": 3,
+  "4": 1,
+  "5": 5,
+  "6": 2,
+  "7": 5,
+  "8": 2,
+  "9": 3,
+  "10": 4,
+  "11": 1,
+  "12": 4,
+  "13": 1,
+  "14": 1,
+  "15": 2,
+  "16": 2,
+  "17": 1,
+  "24": 1
+ },
+ "receipts_false": {
+  "I:b41472_6834": 23,
+  "I:b4608_1202": 23,
+  "I:b4608_2738": 21,
+  "I:b13824_12978": 20,
+  "I:b41472_3762": 18,
+  "I:b41472_28338": 15
+ },
+ "first_false": [
+  {
+   "t": "-3626",
+   "leaf": [
+    33550806,
+    25
+   ],
+   "buyer": 797990709858542,
+   "labels": [
+    1,
+    5
+   ],
+   "nfalse": 14,
+   "smallest_false_helper": {
+    "X": 4011801655527730,
+    "Y": 3206175906594816,
+    "receipt": "I:b41472_18610:0:831932722:339738624:Row314InteriorBooks00.lean",
+    "world_int": 11621582035657275086,
+    "labels": [
+     1,
+     5
+    ]
+   }
+  },
+  {
+   "t": "-15914",
+   "leaf": [
+    16761302,
+    24
+   ],
+   "buyer": 3503201631047918,
+   "labels": [
+    1,
+    5
+   ],
+   "nfalse": 9,
+   "smallest_false_helper": {
+    "X": 13539829985404210,
+    "Y": 10820843684757504,
+    "receipt": "I:b41472_28338:0:1620665650:603979776:Row314InteriorBooks00.lean",
+    "world_int": 172189366569245514446,
+    "labels": [
+     5,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  5753.50342935493,
+  13256071.901234334,
+  905969663.9999831
+ ]
+}

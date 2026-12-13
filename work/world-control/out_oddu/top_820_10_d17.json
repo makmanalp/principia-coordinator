@@ -1,0 +1,109 @@
+{
+ "name": "top_820_10",
+ "d": 17,
+ "N": 60,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  820,
+  10
+ ],
+ "leaves": 176572,
+ "helpers": 15334,
+ "labels": 23273,
+ "leaves_reclosed": 57,
+ "stats": {
+  "samples": 57,
+  "root arm identities": 114,
+  "merge identities": 3551,
+  "helper arm identities": 2034,
+  "t >= 0": 57,
+  "B(t) > 0": 57,
+  "buyer Q true": 40,
+  "true buyer with false helpers on its chain": 32,
+  "buyer Q FALSE": 17,
+  "false buyers carried by a false helper": 17,
+  "false helpers on false chains": 147,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 147,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 17,
+  "skipped": 3
+ },
+ "buyer_labels": {
+  "23": 42,
+  "1": 15
+ },
+ "false_width": {
+  "1": 1,
+  "3": 1,
+  "5": 4,
+  "7": 4,
+  "9": 1,
+  "11": 2,
+  "13": 2,
+  "15": 1,
+  "23": 1
+ },
+ "receipts_false": {
+  "I:b13824_12978": 15,
+  "I:b4608_1202": 13,
+  "I:b4608_2738": 11,
+  "I:b41472_28338": 11,
+  "I:b41472_40420": 7,
+  "I:b41472_18610": 7
+ },
+ "first_false": [
+  {
+   "t": "5748/17",
+   "leaf": [
+    2220852,
+    22
+   ],
+   "buyer": 1270108777046066,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 81238980469568050,
+    "Y": 64925062108545024,
+    "receipt": "I:b13824_12978:1:71887073842:24461180928:Row314InteriorBooks00.lean",
+    "world_int": 374570319667899454802,
+    "labels": [
+     23,
+     1
+    ]
+   }
+  },
+  {
+   "t": "7796/17",
+   "leaf": [
+    6908724,
+    23
+   ],
+   "buyer": 1720977263910962,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 7,
+   "smallest_false_helper": {
+    "X": 192566470707548722,
+    "Y": 153896443516551168,
+    "receipt": "I:b41472_33508:0:2183959090:1207959552:Row314InteriorBooks01.lean",
+    "world_int": 1203050303657061234002,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  809.0864197785908,
+  14913080.888888033,
+  905969664.0015157
+ ]
+}

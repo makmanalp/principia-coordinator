@@ -1,0 +1,109 @@
+{
+ "name": "top_14209_14",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  14209,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 4014,
+ "labels": 6184,
+ "leaves_reclosed": 38,
+ "stats": {
+  "samples": 38,
+  "root arm identities": 76,
+  "merge identities": 2048,
+  "helper arm identities": 1924,
+  "t >= 0": 38,
+  "B(t) > 0": 38,
+  "buyer Q true": 20,
+  "true buyer with false helpers on its chain": 20,
+  "buyer Q FALSE": 18,
+  "false buyers carried by a false helper": 18,
+  "false helpers on false chains": 190,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 190,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 18,
+  "skipped": 2
+ },
+ "buyer_labels": {
+  "23": 25,
+  "1": 13
+ },
+ "false_width": {
+  "1": 1,
+  "5": 2,
+  "7": 3,
+  "9": 3,
+  "11": 4,
+  "13": 2,
+  "17": 1,
+  "19": 1,
+  "25": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 26,
+  "I:b13824_178": 19,
+  "I:b41472_40420": 9,
+  "I:b41472_28338": 9,
+  "I:b41472_19684": 7,
+  "I:b41472_6834": 7
+ },
+ "first_false": [
+  {
+   "t": "28561/17",
+   "leaf": [
+    15792001,
+    26
+   ],
+   "buyer": 6292405061640242,
+   "labels": [
+    23,
+    1
+   ],
+   "nfalse": 9,
+   "smallest_false_helper": {
+    "X": 792454608658738,
+    "Y": 633318697598976,
+    "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 18101687050471552082,
+    "labels": [
+     23,
+     1
+    ]
+   }
+  },
+  {
+   "t": "77713/17",
+   "leaf": [
+    2471809,
+    23
+   ],
+   "buyer": 17113248746397746,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 25,
+   "smallest_false_helper": {
+    "X": 76075642513672498,
+    "Y": 60798594969501696,
+    "receipt": "I:b41472_100:0:1209420082:603979776:Row314InteriorBooks01.lean",
+    "world_int": 4726134496787617733714,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  108.00000000010932,
+  19884107.851849973,
+  1019215871.9993354
+ ]
+}

@@ -1,0 +1,123 @@
+{
+ "name": "top_703_11",
+ "d": 5,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  703,
+  11
+ ],
+ "leaves": 176572,
+ "helpers": 16811,
+ "labels": 25009,
+ "leaves_reclosed": 80,
+ "stats": {
+  "samples": 80,
+  "root arm identities": 160,
+  "helper arm identities": 2896,
+  "merge identities": 4007,
+  "t >= 0": 80,
+  "B(t) > 0": 80,
+  "buyer Q true": 40,
+  "true buyer with false helpers on its chain": 37,
+  "skipped": 20,
+  "buyer Q FALSE": 40,
+  "false buyers carried by a false helper": 40,
+  "false helpers on false chains": 375,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 375,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 40
+ },
+ "buyer_labels": {
+  "19": 48,
+  "1": 13,
+  "23": 10,
+  "347": 6,
+  "187": 3
+ },
+ "false_width": {
+  "1": 1,
+  "2": 1,
+  "3": 5,
+  "4": 1,
+  "5": 8,
+  "6": 4,
+  "8": 2,
+  "9": 3,
+  "11": 2,
+  "12": 3,
+  "13": 1,
+  "14": 1,
+  "15": 1,
+  "16": 1,
+  "17": 1,
+  "18": 1,
+  "19": 1,
+  "21": 1,
+  "22": 1,
+  "33": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 56,
+  "I:b4608_2738": 30,
+  "I:b13824_11442": 28,
+  "I:b41472_28338": 21,
+  "I:b13824_12978": 15,
+  "I:b124416_106674": 14
+ },
+ "first_false": [
+  {
+   "t": "5563/5",
+   "leaf": [
+    6711999,
+    23
+   ],
+   "buyer": 1226075288251226,
+   "labels": [
+    347,
+    19
+   ],
+   "nfalse": 13,
+   "smallest_false_helper": {
+    "X": 54159319913089330,
+    "Y": 43283374739030016,
+    "receipt": "I:b124416_103090:20:23063578930:8153726976:Row314InteriorBooks00.lean",
+    "world_int": 241056210272789425658,
+    "labels": [
+     19,
+     347
+    ]
+   }
+  },
+  {
+   "t": "9659/5",
+   "leaf": [
+    53689023,
+    26
+   ],
+   "buyer": 2127812261981018,
+   "labels": [
+    19,
+    187
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 731150818078470706,
+    "Y": 584325558976905216,
+    "receipt": "I:b4608_2738:1:21152772658:8153726976:Row314InteriorBooks00.lean",
+    "world_int": 5647656328248319834874,
+    "labels": [
+     19,
+     347
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  809.0864197539776,
+  6628035.95062035,
+  1073741823.9999987
+ ]
+}

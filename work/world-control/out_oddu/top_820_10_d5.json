@@ -1,0 +1,123 @@
+{
+ "name": "top_820_10",
+ "d": 5,
+ "N": 200,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  820,
+  10
+ ],
+ "leaves": 176572,
+ "helpers": 15334,
+ "labels": 23273,
+ "leaves_reclosed": 158,
+ "stats": {
+  "samples": 160,
+  "root arm identities": 320,
+  "helper arm identities": 5492,
+  "merge identities": 9028,
+  "t >= 0": 160,
+  "B(t) > 0": 160,
+  "buyer Q true": 100,
+  "true buyer with false helpers on its chain": 81,
+  "buyer Q FALSE": 60,
+  "false buyers carried by a false helper": 60,
+  "false helpers on false chains": 553,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 553,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 60,
+  "skipped": 40
+ },
+ "buyer_labels": {
+  "19": 97,
+  "1": 30,
+  "347": 13,
+  "23": 13,
+  "187": 7
+ },
+ "false_width": {
+  "1": 7,
+  "2": 3,
+  "3": 6,
+  "4": 1,
+  "5": 1,
+  "6": 5,
+  "7": 5,
+  "8": 3,
+  "9": 6,
+  "10": 2,
+  "11": 4,
+  "12": 4,
+  "13": 3,
+  "15": 2,
+  "18": 1,
+  "19": 2,
+  "22": 1,
+  "25": 1,
+  "27": 2,
+  "32": 1
+ },
+ "receipts_false": {
+  "I:b13824_12978": 64,
+  "I:b4608_2738": 35,
+  "I:b4608_1202": 33,
+  "I:b41472_31204": 29,
+  "I:b13824_4274": 23,
+  "I:b13824_11442": 20
+ },
+ "first_false": [
+  {
+   "t": "2052/5",
+   "leaf": [
+    26843956,
+    25
+   ],
+   "buyer": 453126432107354,
+   "labels": [
+    1,
+    347
+   ],
+   "nfalse": 4,
+   "smallest_false_helper": {
+    "X": 433274570696438578,
+    "Y": 346266997912240128,
+    "receipt": "I:b4608_1202:21:43697451826:19327352832:Row314InteriorBooks00.lean",
+    "world_int": 712706252569398935546,
+    "labels": [
+     347,
+     1
+    ]
+   }
+  },
+  {
+   "t": "3076/5",
+   "leaf": [
+    5033780,
+    23
+   ],
+   "buyer": 678560675539802,
+   "labels": [
+    347,
+    19
+   ],
+   "nfalse": 25,
+   "smallest_false_helper": {
+    "X": 81238980469568050,
+    "Y": 64925062108545024,
+    "receipt": "I:b13824_12978:1:71887073842:24461180928:Row314InteriorBooks00.lean",
+    "world_int": 200115685948232334074,
+    "labels": [
+     347,
+     19
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  1820.444444446881,
+  16777216.000006832,
+  1073741823.9999896
+ ]
+}

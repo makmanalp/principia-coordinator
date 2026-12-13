@@ -1,0 +1,31 @@
+{
+ "name": "ou3_4391_13",
+ "d": 1,
+ "N": 20,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  4391,
+  13
+ ],
+ "leaves": 92158,
+ "helpers": 8352,
+ "labels": 12568,
+ "leaves_reclosed": 20,
+ "stats": {
+  "samples": 20,
+  "root arm identities": 40,
+  "merge identities": 967,
+  "helper arm identities": 802,
+  "t >= 0": 20,
+  "B(t) > 0": 20,
+  "buyer Q true": 20
+ },
+ "buyer_labels": {
+  "1": 20
+ },
+ "false_width": {},
+ "receipts_false": {},
+ "first_false": [],
+ "n1_points": []
+}

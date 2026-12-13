@@ -1,0 +1,33 @@
+{
+ "pkg": "<scratch>/doc-forests/r512/lean-9e4f7177dc4f/BA",
+ "d": 7,
+ "N": 4000,
+ "neg": false,
+ "A": 6980261215760146,
+ "S": 10820843684757504,
+ "leaves": 339,
+ "helpers": 1438,
+ "labels": 1861,
+ "tiling_exact": true,
+ "kraft": "1",
+ "nested": 0,
+ "helpers_without_labels": 0,
+ "comp_mismatch": 0,
+ "broken_chains": 0,
+ "stats": {
+  "samples": 3429,
+  "root arm identities": 6858,
+  "hop identities": 17426,
+  "helper arm identities": 97664,
+  "z >= 0": 3429,
+  "B(z) > 0": 3429,
+  "buyer Q true": 3429
+ },
+ "buyer_labels": {
+  "5": 3429
+ },
+ "false_width": {},
+ "receipts_false": {},
+ "first_false": [],
+ "n1_points": []
+}

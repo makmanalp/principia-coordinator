@@ -1,0 +1,119 @@
+{
+ "name": "ou3_2343_13",
+ "d": 5,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  2343,
+  13
+ ],
+ "leaves": 92158,
+ "helpers": 8512,
+ "labels": 12827,
+ "leaves_reclosed": 80,
+ "stats": {
+  "samples": 80,
+  "root arm identities": 160,
+  "merge identities": 4059,
+  "helper arm identities": 3776,
+  "t >= 0": 80,
+  "B(t) > 0": 80,
+  "buyer Q FALSE": 37,
+  "false buyers carried by a false helper": 37,
+  "false helpers on false chains": 427,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 427,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 37,
+  "skipped": 20,
+  "buyer Q true": 43,
+  "true buyer with false helpers on its chain": 39
+ },
+ "buyer_labels": {
+  "19": 50,
+  "1": 16,
+  "347": 6,
+  "23": 6,
+  "187": 2
+ },
+ "false_width": {
+  "1": 1,
+  "3": 2,
+  "5": 3,
+  "7": 6,
+  "8": 2,
+  "9": 5,
+  "11": 2,
+  "13": 3,
+  "14": 2,
+  "15": 1,
+  "16": 1,
+  "17": 5,
+  "19": 1,
+  "22": 1,
+  "23": 1,
+  "33": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 46,
+  "I:b41472_28338": 33,
+  "I:b13824_11442": 27,
+  "I:b13824_178": 23,
+  "I:b4608_2738": 21,
+  "I:b41472_29874": 19
+ },
+ "first_false": [
+  {
+   "t": "3523/5",
+   "leaf": [
+    40266023,
+    26
+   ],
+   "buyer": 776968006413146,
+   "labels": [
+    1,
+    19
+   ],
+   "nfalse": 19,
+   "smallest_false_helper": {
+    "X": 396227310243634,
+    "Y": 316659348799488,
+    "receipt": "I:b41472_37042:0:571723570:301989888:Row314InteriorBooks00.lean",
+    "world_int": 1117572022371814394,
+    "labels": [
+     19,
+     1
+    ]
+   }
+  },
+  {
+   "t": "44483/5",
+   "leaf": [
+    2525479,
+    22
+   ],
+   "buyer": 9794337743711066,
+   "labels": [
+    1,
+    19
+   ],
+   "nfalse": 9,
+   "smallest_false_helper": {
+    "X": 28528366052795698,
+    "Y": 22799473113563136,
+    "receipt": "I:b41472_28338:0:1620665650:603979776:Row314InteriorBooks00.lean",
+    "world_int": 1014331604340892957178,
+    "labels": [
+     19,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  108.00000000004339,
+  14913080.888890507,
+  954437176.8892239
+ ]
+}

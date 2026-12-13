@@ -1,0 +1,106 @@
+{
+ "name": "top_12654_14",
+ "d": 11,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  12654,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 2478,
+ "labels": 3819,
+ "leaves_reclosed": 37,
+ "stats": {
+  "samples": 37,
+  "root arm identities": 74,
+  "merge identities": 1374,
+  "helper arm identities": 1018,
+  "t >= 0": 37,
+  "B(t) > 0": 37,
+  "buyer Q true": 26,
+  "true buyer with false helpers on its chain": 14,
+  "buyer Q FALSE": 11,
+  "false buyers carried by a false helper": 11,
+  "false helpers on false chains": 53,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 53,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 11,
+  "skipped": 3
+ },
+ "buyer_labels": {
+  "13": 29,
+  "1": 8
+ },
+ "false_width": {
+  "1": 1,
+  "3": 5,
+  "5": 2,
+  "7": 1,
+  "9": 1,
+  "11": 1
+ },
+ "receipts_false": {
+  "I:b41472_6834": 6,
+  "I:b4608_1202": 6,
+  "I:b124416_33970": 5,
+  "I:b4608_2738": 4,
+  "I:b41472_100": 4,
+  "I:b13824_11442": 4
+ },
+ "first_false": [
+  {
+   "t": "57274/11",
+   "leaf": [
+    24408430,
+    25
+   ],
+   "buyer": 12611937242236358,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "X": 152151285478869298,
+    "Y": 121597189939003392,
+    "receipt": "I:b41472_31204:0:1662404914:603979776:Row314InteriorBooks01.lean",
+    "world_int": 6966031120706747835686,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  },
+  {
+   "t": "122810/11",
+   "leaf": [
+    1536366,
+    21
+   ],
+   "buyer": 27039728821913030,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "X": 228226928746055986,
+    "Y": 182395784908505088,
+    "receipt": "I:b41472_100:0:1209420082:603979776:Row314InteriorBooks01.lean",
+    "world_int": 22402536840829716473126,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  6143.999999998761,
+  18874367.99999998,
+  954437176.8888971
+ ]
+}

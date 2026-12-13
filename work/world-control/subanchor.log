@@ -1,0 +1,8 @@
+t = -1/5  pool 1438  Q true
+t = -2/5  pool 1438  Q FALSE, 446 false helpers in pool
+t = -3/5  pool 1438  Q FALSE, 837 false helpers in pool
+t = -1/5  pool 1303  Q true
+t = -1/5  pool 1286  Q true
+t = -2/5  pool 1286  Q FALSE, 368 false helpers in pool
+t = -3/5  pool 1286  Q FALSE, 771 false helpers in pool
+t = -1/5  pool 1040  Q true
