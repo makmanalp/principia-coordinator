@@ -1,0 +1,8 @@
+class 0 (0 17) pool B0: leaves 1 mass 134217728/1099511627776 open 0 nodes 14 hist 13:1
+class 1 (103288 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 2 (93634 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 3 (130810 17) pool B0: leaves 4 mass 8388608/1099511627776 open 0 nodes 24 hist 19:4
+class 4 (113374 17) pool B0: leaves 3 mass 8388608/1099511627776 open 0 nodes 22 hist 18:1 19:2
+class 5 (124441 17) pool B0: leaves 7 mass 8388608/1099511627776 open 0 nodes 30 hist 18:1 20:2 21:4
+class 6 (114941 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1
+class 7 (6535 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1

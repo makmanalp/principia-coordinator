@@ -1,0 +1,31 @@
+E1 4408 exact (X,Y) in our 4023: 166
+number of centred (h,d) per E1 helper: [(0, 870), (1, 567), (2, 1134), (3, 1837)]
+first centred (h,d): [((0, -17), 84), ((0, -5), 373), ((0, -1), 309), ((0, 0), 1661), ((0, 1), 1111)]
+index of X in class steps from the floor snap of X*(h,d): [('<-3', 305), ('>3', 112), (-1, 223), (-2, 103), (-3, 61), (0, 1600), (1, 1019), (2, 75), (3, 40)]
+window width in class steps, #digits: [(1, 2782), (2, 601), (3, 137), (4, 18)]
+E1: min |X - X*| / class modulus, cumulative bins <=: [('1/2', 3740), ('1', 668), ('2', 0), ('4', 0), ('16', 0), ('1000000000', 0)]
+ours: same: [('1/2', 691), ('1', 170), ('2', 224), ('4', 217), ('16', 465), ('1000000000', 2256)]
+166: same catalogue class: Counter({False: 166})
+E1 kinds: Counter({'I': 4376, 'D': 32})  rec prefixes: Counter({'I': 4376, 'D': 32})
+== variant A
+E1 4408 (centred 3538); exact in transported 4023: 166; shape matches (h, round delta_h, Y): 2101; same Y: 2958
+transported 4023 (as is)     size    4023  hits   166  recall 0.038  (shape  166/2101 = 0.079, sameY  166/2958)  precision 0.0413  lift vs random-gen 7.9
+re-centred near              size   11362  hits   364  recall 0.083  (shape  323/2101 = 0.154, sameY  364/2958)  precision 0.0320  lift vs random-gen 6.1
+re-centred near+adj          size   20394  hits   480  recall 0.109  (shape  431/2101 = 0.205, sameY  480/2958)  precision 0.0235  lift vs random-gen 4.5
+re-centred whole window      size  268984  hits   491  recall 0.111  (shape  440/2101 = 0.209, sameY  491/2958)  precision 0.0018  lift vs random-gen 0.3
+near + transported           size   14874  hits   414  recall 0.094  (shape  373/2101 = 0.178, sameY  414/2958)  precision 0.0278  lift vs random-gen 5.3
+reference: random equal-size subset of the gen pool has expected recall size/844243; DoC rule P: size 102071 (12.1% of gen), recall 0.640, precision 0.0276
+sameY E1 not hit by the whole-window pool: 2467; centred among them: 1860
+  their catalogue class vs ours at the same Y: {'same class': 40, 'other class': 1937, 'same modulus': 490}
+control: random 11362-subsets of the whole-window pool: hits min 15 mean 21.1 max 29
+== variant B
+E1 4408 (centred 3538); exact in transported 4023: 166; shape matches (h, round delta_h, Y): 2101; same Y: 2958
+transported 4023 (as is)     size    4023  hits   166  recall 0.038  (shape  166/2101 = 0.079, sameY  166/2958)  precision 0.0413  lift vs random-gen 7.9
+re-centred near              size  132023  hits  2046  recall 0.464  (shape 1564/2101 = 0.744, sameY 2046/2958)  precision 0.0155  lift vs random-gen 3.0
+re-centred near+adj          size  200867  hits  2351  recall 0.533  (shape 1831/2101 = 0.871, sameY 2351/2958)  precision 0.0117  lift vs random-gen 2.2
+re-centred whole window      size  428191  hits  2351  recall 0.533  (shape 1831/2101 = 0.871, sameY 2351/2958)  precision 0.0055  lift vs random-gen 1.1
+near + transported           size  135548  hits  2095  recall 0.475  (shape 1613/2101 = 0.768, sameY 2095/2958)  precision 0.0155  lift vs random-gen 3.0
+reference: random equal-size subset of the gen pool has expected recall size/844243; DoC rule P: size 102071 (12.1% of gen), recall 0.640, precision 0.0276
+sameY E1 not hit by the whole-window pool: 607; centred among them: 0
+  their catalogue class vs ours at the same Y: {'same class': 40, 'other class': 504, 'same modulus': 63}
+control: random 132023-subsets of the whole-window pool: hits min 691 mean 719.7 max 775

@@ -1,0 +1,58 @@
+helpers 132023 labels 239119 comps 120175
+helpers 132023 labels 239364 comps 121201
+class 0 (0 17) pool BR: leaves 238 mass 8388608/1099511627776 open 0 nodes 492 hist 21:1 22:3 23:10 24:31 25:64 26:77 27:40 28:12
+class 0 (0 17) pool BF: ABORT node budget: leaves 2486 open-so-far 2 nodes 5001 at residue 1891106816 depth 31
+class 1 (103288 17) pool BR: leaves 406 mass 8388608/1099511627776 open 0 nodes 828 hist 21:1 22:3 23:9 24:15 25:56 26:110 27:124 28:55 29:13 30:5 31:6 32:7 33:2
+class 1 (103288 17) pool BF: ABORT node budget: leaves 2488 open-so-far 0 nodes 5001 at residue 113480568 depth 29
+class 2 (93634 17) pool BR: leaves 328 mass 8388608/1099511627776 open 0 nodes 672 hist 20:1 21:1 22:3 23:4 24:22 25:50 26:80 27:111 28:44 29:12
+class 2 (93634 17) pool BF: ABORT node budget: leaves 2486 open-so-far 0 nodes 5001 at residue 212151659970 depth 38
+class 3 (130810 17) pool BR: leaves 195 mass 8388608/1099511627776 open 0 nodes 406 hist 20:1 21:2 22:5 23:7 24:23 25:37 26:54 27:48 28:14 29:4
+class 3 (130810 17) pool BF: ABORT node budget: leaves 2258 open-so-far 226 nodes 5001 at residue 177641488122 depth 40
+class 4 (113374 17) pool BR: leaves 422 mass 8388608/1099511627776 open 0 nodes 860 hist 22:2 23:5 24:26 25:68 26:117 27:134 28:58 29:12
+class 4 (113374 17) pool BF: ABORT node budget: leaves 2486 open-so-far 2 nodes 5001 at residue 958249694 depth 31
+class 5 (124441 17) pool BR: ABORT node budget: leaves 2489 open-so-far 0 nodes 5001 at residue 1878386201 depth 33
+class 5 (124441 17) pool BF: ABORT node budget: leaves 776 open-so-far 1708 nodes 5001 at residue 22615811609 depth 36
+class 6 (114941 17) pool BR: ABORT node budget: leaves 2486 open-so-far 1 nodes 5001 at residue 87408893 depth 31
+class 6 (114941 17) pool BF: ABORT node budget: leaves 385 open-so-far 2098 nodes 5001 at residue 419564732669 depth 40
+class 7 (6535 17) pool BR: leaves 244 mass 8388608/1099511627776 open 0 nodes 504 hist 20:2 21:2 22:3 23:3 24:14 25:38 26:79 27:55 28:32 29:10 30:2 31:4
+class 7 (6535 17) pool BF: ABORT node budget: leaves 2155 open-so-far 330 nodes 5001 at residue 90062199175 depth 38
+class 0 (0 17) pool B0: leaves 1 mass 134217728/1099511627776 open 0 nodes 14 hist 13:1
+class 1 (26208 17) pool B0: leaves 1 mass 134217728/1099511627776 open 0 nodes 14 hist 13:1
+class 2 (21552 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1
+class 3 (56968 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1
+class 4 (111592 17) pool B0: leaves 1 mass 33554432/1099511627776 open 0 nodes 16 hist 15:1
+class 5 (103288 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 6 (76068 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 7 (102004 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 8 (106156 17) pool B0: leaves 3 mass 8388608/1099511627776 open 0 nodes 22 hist 18:1 19:2
+class 9 (102780 17) pool B0: leaves 1 mass 33554432/1099511627776 open 0 nodes 16 hist 15:1
+class 10 (93634 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 11 (56082 17) pool B0: leaves 4 mass 8388608/1099511627776 open 0 nodes 24 hist 18:1 19:1 20:2
+class 12 (67698 17) pool B0: leaves 1 mass 67108864/1099511627776 open 0 nodes 15 hist 14:1
+class 13 (57290 17) pool B0: leaves 5 mass 8388608/1099511627776 open 0 nodes 26 hist 18:1 20:4
+class 14 (120922 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 15 (130810 17) pool B0: leaves 4 mass 8388608/1099511627776 open 0 nodes 24 hist 19:4
+class 16 (15654 17) pool B0: leaves 2 mass 8388608/1099511627776 open 0 nodes 20 hist 18:2
+class 17 (20374 17) pool B0: leaves 3 mass 8388608/1099511627776 open 0 nodes 22 hist 18:1 19:2
+class 18 (34038 17) pool B0: leaves 5 mass 8388608/1099511627776 open 0 nodes 26 hist 19:3 20:2
+class 19 (32046 17) pool B0: leaves 1 mass 16777216/1099511627776 open 0 nodes 17 hist 16:1
+class 20 (113374 17) pool B0: leaves 3 mass 8388608/1099511627776 open 0 nodes 22 hist 18:1 19:2
+class 21 (113793 17) pool B0: leaves 10 mass 8388608/1099511627776 open 0 nodes 36 hist 18:1 20:2 21:1 22:6
+class 22 (129377 17) pool B0: leaves 12 mass 8388608/1099511627776 open 0 nodes 40 hist 19:2 20:1 21:3 22:6
+class 23 (97233 17) pool B0: leaves 3 mass 8388608/1099511627776 open 0 nodes 22 hist 18:1 19:2
+class 24 (96585 17) pool B0: leaves 3 mass 8388608/1099511627776 open 0 nodes 22 hist 18:1 19:2
+class 25 (124441 17) pool B0: leaves 7 mass 8388608/1099511627776 open 0 nodes 30 hist 18:1 20:2 21:4
+class 26 (68729 17) pool B0: leaves 8 mass 8388608/1099511627776 open 0 nodes 32 hist 18:1 20:2 21:3 22:2
+class 27 (113701 17) pool B0: leaves 5 mass 8388608/1099511627776 open 0 nodes 26 hist 19:3 20:2
+class 28 (32213 17) pool B0: leaves 3 mass 8388608/1099511627776 open 0 nodes 22 hist 18:1 19:2
+class 29 (59821 17) pool B0: leaves 8 mass 8388608/1099511627776 open 0 nodes 32 hist 19:2 20:3 21:1 22:2
+class 30 (114941 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1
+class 31 (34467 17) pool B0: leaves 20 mass 8388608/1099511627776 open 0 nodes 56 hist 19:1 20:2 21:4 22:5 23:4 24:4
+class 32 (7475 17) pool B0: leaves 1 mass 268435456/1099511627776 open 0 nodes 13 hist 12:1
+class 33 (74187 17) pool B0: leaves 1 mass 16777216/1099511627776 open 0 nodes 17 hist 16:1
+class 34 (112795 17) pool B0: leaves 1 mass 16777216/1099511627776 open 0 nodes 17 hist 16:1
+class 35 (6535 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1
+class 36 (60391 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1
+class 37 (7351 17) pool B0: leaves 1 mass 8388608/1099511627776 open 0 nodes 18 hist 17:1
+class 38 (18255 17) pool B0: leaves 5 mass 8388608/1099511627776 open 0 nodes 26 hist 19:3 20:2
+class 39 (16287 17) pool B0: leaves 1 mass 16777216/1099511627776 open 0 nodes 17 hist 16:1

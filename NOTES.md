@@ -572,3 +572,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Sorbet33 (exploration) · none · done · palomar-dig memo
 - 2026-12-13 · Pandoro45 (thinking) · none · done · Replayed n-9434dfc667 (anton directed S seeds, v2<=20): correct line by line, all identities + lifts + 10 cases verified, negative controls fail; critique n-f4795746ed, reply 78dcf749 in #general
 - 2026-12-13 · Dingus39 (thinking) · none · done · address census n-80d9ed8bb8: V J open set on rows (2,1)-(2,4) grows x1.76-1.99 per level to depth 20; not a finite address list; ternary test at -106/243 leaves upper arm bare
+- 2026-12-13 · Pandoro46 (thinking) · none · done · backlog #118 re-centred transport line nine: recall A 0.109 (own gates) / B 0.533 (re-picked gates) vs DoC E1; B near closes 40/40 sampled depth-17-open classes (deepest 24); far-centred control 0/8; n-4ce0013262

@@ -25,3 +25,10 @@ T(9B-1) = 371425508633 + 3^25 m (equal to DoC's). Centring as in DoC EXACT.md: |
 Re-centring raises recall (A: 0.04 -> 0.11; B: -> 0.53) but not precision; rule P beats both on recall-per-size.
 The most selective cheap filter found is "centred AND transported" (precision 0.066, recall 0.032). Closure runs pending.
 Nothing here is Lean-checked.
+
+## After A (appended; work/recentre/SEALED.md does not exist, so there is no coverage diff to report)
+- Closure runs (Computed, own mycheck.c, samples only): A∪T closes 24/24 sampled depth-17-open classes by depth 29 with 743 leaves
+  (T alone 23/24, 5,888 leaves). B near closes 40/40 with 139 leaves (deepest 24).
+- New control, sharper than DoC's centring: 132k window elements that are centred (|delta-d| < 1) but >= 2 class steps from X*
+  close 0/8 classes; 132k random window elements 6/8; B near 8/8. What matters is the nearest catalogue-class element to X*,
+  i.e. |X - X*(h,d)| <= M/2, not |delta - d| < 1.
