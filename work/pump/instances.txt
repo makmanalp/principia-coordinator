@@ -1,0 +1,9 @@
+1. centre_two: state after 01011 = (2, -16)  loop 01 -> (2, -16)  exit -> (0, 0)
+2. node 87/97: prefix 0110011 state (-1, 2)  loop 1 -> (-1, 2)  exit 00 -> (0, 0)  exit 01 -> (-2, 2)  centre y* = -14/3
+3. erichou shell: centre x* = -32/11: cycle (period, odds, min) of x*: (6, 2, Fraction(1, 11))  of 9x*+2: (4, 3, Fraction(-38, 11)) -> direct pair has odd-rate gap, no state loop
+   direct pair state k along x*: steps 12,24,36,48,60 -> 5 10 15 20 25
+   N=16: 11 members (v = 2503 mod 2816) with first upper contact at clocks (N+8, N); pair (T^8(9x+2), 9y+2) starts in state (-2, 683), prefix 10011011 -> (-5, 638), 0 laps of 1011, exit 00000000 -> (0, 0)
+   N=20: 12 members (v = 197 mod 2816) with first upper contact at clocks (N+8, N); pair (T^8(9x+2), 9y+2) starts in state (-2, 683), prefix 10011011 -> (-5, 638), 1 laps of 1011, exit 00000000 -> (0, 0)
+   N=24: 11 members (v = 2719 mod 2816) with first upper contact at clocks (N+8, N); pair (T^8(9x+2), 9y+2) starts in state (-2, 683), prefix 10011011 -> (-5, 638), 2 laps of 1011, exit 00000000 -> (0, 0)
+   N=28: 12 members (v = 205 mod 2816) with first upper contact at clocks (N+8, N); pair (T^8(9x+2), 9y+2) starts in state (-2, 683), prefix 10011011 -> (-5, 638), 3 laps of 1011, exit 00000000 -> (0, 0)
+   => the upper contact of the shell is a pair_pump instance on the helper pair: state (-2,683), prefix 10011011, loop 1011 at (-5,638), exit 0^8, clock 16+4j

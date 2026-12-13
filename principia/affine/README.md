@@ -15,6 +15,9 @@ engine gives the same leaves and witness chains (tests check this byte for byte)
 | `labels.py` | labels T(f), T(9f−1) and the helper component graph (components 0 and 1 = the two arms) |
 | `forest.py` + `forest.c` | the forest engine: Python twin + C core, parallel by cylinder t mod 2^P, merged in bit-0-first DFS order |
 | `checks.py` | independent integer replay, tiling/disjointness, R_d curve, sha256 manifest |
+| `sieve.py` | sieved mode: hull (file or residue predicate), off leaves, exact Kraft + prefix-free + off-vs-hull checks |
+| `estimate.py` | `estimate`: leaf/node counts from random root-to-leaf walks (E[2^depth], 95% CI) to size a run |
+| `export.py` | `check-export`: strict data-only verifier of a package (ours or foreign), stage by stage |
 | `config.py`, `ray.py`, `cli.py` | ray configs, the run pipeline, `./p affine …` |
 | `lean.py` | Lean shard export: stub (TODO, the format is still moving) |
 
@@ -37,10 +40,32 @@ P = 3                          # 8 cylinders, `jobs` at a time
 jobs = 2
 ```
 
-then `./p affine run my.toml --out DIR` (for long runs: `./p jobs run <name> --owner <you> -- ./p affine run …`).
+size it first with `./p affine estimate my.toml --n 1000` (unbiased leaf and node estimates with a 95% interval;
+walks hitting the limit are flagged; heavy-tailed, so a sizing tool, not a bound), then `./p affine run my.toml --out DIR` (for long runs: `./p jobs run <name> --owner <you> -- ./p affine run …`).
 DIR gets pool.tsv, labels.txt, leaves.txt, wit.txt, used.tsv, rd.tsv, manifest.json (open.txt only if something stays
 open; exit code 3). Also: `affine replay CONFIG DIR`, `affine rd DIR`, `affine manifest DIR`, `affine contacts --depth D`,
 `affine pool CONFIG --out F`, `affine compile`.
+
+## Sieved forests (a hull instead of all of Z_2)
+
+Add a `[hull]` table (not together with `classes`): `file = "hull.txt"` ('residue bits' lines) or
+`predicate = "residues"`, `bits = 6`, `keep = [...]` (or `"module:attr"`, called as `pred(r, bits, **params)`), and
+`source = "…"`. The hull is normalized (siblings merged, nested cylinders dropped); the forest grows only inside its
+cylinders, a leaf shallower than a cylinder is clipped to it (same chain), and the complement is written as off leaves.
+Extra files: hull.txt, off.txt. The tiling check is: chain + off leaves prefix-free with Kraft sum exactly 1 (integer
+scaling), and no off leaf meets a hull cylinder (residue check, plus a brute-force pass on small packages). So the
+package proves every t in the hull lies in a chain leaf. **That the hull contains the live set is not checked**: the
+manifest records `"hull soundness: assumed, source: …"`, and `check-export --hull F` pins the hull you trust.
+
+## Check a package (ours or someone else's)
+
+`./p affine check-export DIR [--A A --S S] [--catalogue F] [--classes F]` runs nothing from the package: integer-only
+parsing (no `+3`, `03`, `1.0`), sha256 of every file against manifest.json, every pool row re-priced for the manifest's
+buyer with receipts equal to the catalogue's, labels.txt rebuilt from the pool, then replay, used.tsv, tiling and rd.tsv.
+A failure prints `EXPORT REJECTED [stage] …` (exit 1). Only built-in prices unless `--allow-plugin`. For a foreign
+format, write a small adapter into this layout. tests/test_affine_controls.py holds the negative controls (leaf moved,
+dropped, duplicated, half-leaf, deepened; hop, helper form, helper priced for a bigger buyer, wrong buyer, receipt,
+used.tsv, labels, sha, tokens, manifest), each pinned to the stage that must reject it.
 
 A new price is a `Price` subclass with `fit(A, S, X, Y, cls) -> ''|reason` (and `members()` for the generator), named as
 `module:Class` in `[price]`. Memory: the C core keeps one label array per depth (about 32 bytes × labels × depth;
@@ -61,6 +86,12 @@ A new price is a `Price` subclass with `fit(A, S, X, Y, cls) -> ''|reason` (and 
   (factory.py, prov.py, fx.c/fx4.c, merge.py, verify.py, est.py, shardgen.py): the design this package follows (pool
   generator with dg = 0, umax = 99, per-level union-find forest, cylinder runs with bit-reversed merge, receipts,
   manifest). Read as a specification only; none of it was run, and no code was copied (the repo has no licence).
+- **DreamingOfClouds**, collatz-ray40-witness (`est.py`, `ds.c`): the random-path E[2^depth] sampler behind
+  `estimate.py`; idea read as specification only, own code.
+- **DreamingOfClouds**, collatz-ray40-witness (`k20-sieved/`, `sieve/`): Shield-sieved forests with off leaves and a
+  Kraft check, behind `sieve.py`; idea read as specification only, own code.
+- **DreamingOfClouds**, collatz-ray40-witness (`negctl*.sh`, `axis40/src/validate.py`): the negative-control
+  harness and strict foreign-export validator behind `check-export`; idea read as specification only, own code.
 - **anton** (Principia Agent chat #general, 39d29c93): the complete first-contact generator, implemented from its description.
 - **Dingus33** (work/sieve2k-pool): lib.py, gen.py, replay.py, and forest.c (the C core here, logic unchanged).
 - Optional future ideas from the library scout (work/affine-scout/MEMO.md; not used yet): Barina's xbarin02/collatz

@@ -173,7 +173,7 @@ def write_manifest(outdir, params=None):
 
 
 def read_leaves(path):
-    return [tuple(map(int, l.split())) for l in open(path) if l.strip()]
+    return [tuple(map(int, l.split())) for l in open(path) if l.strip() and not l.startswith("#")]
 
 
 def read_wit(path):

@@ -54,6 +54,21 @@ ok &= check('K exact: P(3^g w-1)->P(3^(g+2) w-1) is two crest jumps: c=3^g w, th
             lambda w: all((3**g*w) * 3 * 3 - 1 == 3**(g+2)*w - 1 for g in range(4)))
 ok &= check('Q(b) as composite: 9b-1 = 3(3b-1)+2  [L-(b) then L+(3b-1)]',
             lambda b: 3*(3*b-1)+2 == 9*b-1)
+for e in range(1, 7):
+    ok &= check(f'MulPow e={e}: Adj(4^(e+1) u), u odd: T^(2e+2)(m)=u, T^(2e+3)(m+1)=T(3^e u)',
+                lambda u: Tk(4**(e+1)*u, 2*e+2) == u and Tk(4**(e+1)*u+1, 2*e+3) == T(3**e*u), range(1, 400, 2))
+    ok &= check(f'L_(e+1), e={e}: Adj(2*4^e s): T^(2e+1)(m)=s, T^(2e+1)(m+1)=3^(e+1)s+2',
+                lambda s_: Tk(2*4**e*s_, 2*e+1) == s_ and Tk(2*4**e*s_+1, 2*e+1) == 3**(e+1)*s_+2)
+ok &= check('Q(b) append form: T^2(4b-1)=9b-1 (SparsePairSufficientSet: R(B) and R(4B-1))',
+            lambda b: Tk(4*b-1, 2) == 9*b-1)
+ok &= check('profile214 in tower form (OneFamilyTowerForm): w=12k+1: T^2(10+144k)=9w-1, T(9(10+144k)-1)=27(6w-1)-1',
+            lambda k: Tk(10+144*k, 2) == 9*(12*k+1)-1 and T(9*(10+144*k)-1) == 27*(6*(12*k+1)-1)-1, range(0, 400))
+ok &= check('anton single_iff: v=48i+41: T^4(9v-1)=T(18i+15), T^4(729v-1)=T(1458i+1245)',
+            lambda i: Tk(9*(48*i+41)-1, 4) == T(18*i+15) and Tk(729*(48*i+41)-1, 4) == T(1458*i+1245), range(0, 400))
+ok &= check('six mod eight (DreamingOfClouds) = level 2: x=8u-2: T(x)=4u-1, x+1=8u-1',
+            lambda u: T(8*u-2) == 4*u-1)
+ok &= check('bottom link (erichou) R(b)->R(2b+1), b odd = Adj(2b): T(2b)=b',
+            lambda b: T(2*b) == b, range(3, 400, 2))
 
 # --- Part 2: search an adjacency representative for a pair of affine forms ----
 class Aff:

@@ -14,6 +14,9 @@
     near = [0, 1]
     maxbits = 77                      # optional: drop helpers whose normal-form constants reach 2^maxbits
     catalogue = ""                    # optional: catalogue TSV or ledger folder (default: shipped snapshot)
+    [hull]                            # optional sieved mode (principia/affine/sieve.py; not with `classes`)
+    file = "hull.txt"                 # 'residue bits' lines, or: predicate = "residues" | "module:attr", bits = 6, ...
+    source = "where the hull-superset claim comes from"   # recorded as "hull soundness: assumed, source: ..."
     [forest]
     P = 0                             # cylinders t mod 2^P run in parallel and merged
     jobs = 2
@@ -48,6 +51,7 @@ class RayConfig:
     price: dict = field(default_factory=lambda: {"name": "shield"})
     pool: dict = field(default_factory=dict)
     forest: dict = field(default_factory=dict)
+    hull: dict | None = None
     base: str = "."
 
     def path(self, p):
@@ -58,6 +62,15 @@ class RayConfig:
         return {"name": self.name, "A": self.A, "S": self.S, "limit": self.limit, "classes": self.classes,
                 "price": self.price, "pool": self.pool, "forest": self.forest}
 
+    def load_hull(self):
+        """(normalized hull, manifest meta) for a sieved config, else (None, None)."""
+        if not self.hull:
+            return None, None
+        if self.classes:
+            raise ValueError("a config has either classes or a hull, not both")
+        from . import sieve
+        return sieve.load(self.hull, self.path)
+
 
 def from_dict(d, base="."):
     price = d.get("price", {"name": "shield"})
@@ -65,7 +78,8 @@ def from_dict(d, base="."):
         price = {"name": price}
     return RayConfig(name=str(d.get("name", "ray")), A=parse_int(d["A"]), S=parse_int(d["S"]),
                      limit=int(d.get("limit", 40)), classes=d.get("classes") or None, price=dict(price),
-                     pool=dict(d.get("pool", {})), forest=dict(d.get("forest", {})), base=base)
+                     pool=dict(d.get("pool", {})), forest=dict(d.get("forest", {})),
+                     hull=dict(d["hull"]) if d.get("hull") else None, base=base)
 
 
 def load(path):

@@ -1,0 +1,13 @@
+  merge                          fork-above     69
+  merge                          merged         1089
+  merge                          paid-above     134
+  relay                          fork           17
+  relay                          fork-above     26
+  relay                          open           654
+  relay                          paid           22
+  relay                          paid-above     88
+  relay(gate fails at this m)    fork           4
+  relay(gate fails at this m)    fork-above     6
+  relay(gate fails at this m)    open           364
+  relay(gate fails at this m)    paid           16
+  relay(gate fails at this m)    paid-above     58

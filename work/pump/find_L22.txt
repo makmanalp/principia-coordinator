@@ -1,0 +1,18 @@
+budget L = 22 free bits (clock 28), extra depth X = 8
+ merge exit cells with clock <= 28: 35019, mass 0.046072 of H1
+ relay exit cells with clock <= 28: 20305, mass 0.029478 of H1
+ canonical families (p,w,e), |p|+|w|+|e| <= L: 49072 merge, 32156 relay
+ distinct loops (p,w): 28729 ; distinct centres: 28729
+ merge: union of pumped cells (m >= 2) at clocks 29..36: 176387 cells, mass 4.364019e-03 of H1
+ relay: union of pumped cells (m >= 2) at clocks 29..36: 74420 cells, mass 1.762304e-03 of H1   (26748 of 32156 relay families keep the 3-adic gate for every m tested)
+   ('merge', 'contracting', '-', 'k<=4') 29594
+   ('merge', 'contracting', '-', 'k>4') 4233
+   ('merge', 'expanding', '-', 'k<=4') 13619
+   ('merge', 'expanding', '-', 'k>4') 1626
+   ('relay', 'contracting', 'no', 'k<=4') 4846
+   ('relay', 'contracting', 'no', 'k>4') 562
+   ('relay', 'contracting', 'yes', 'k<=4') 18222
+   ('relay', 'contracting', 'yes', 'k>4') 2469
+   ('relay', 'expanding', 'yes', 'k<=4') 5413
+   ('relay', 'expanding', 'yes', 'k>4') 644
+ wrote families_L22.tsv

@@ -1,14 +1,14 @@
 """The run pipeline for one ray config: pool -> price re-check -> labels -> forest -> replay -> tiling -> R_d -> manifest.
 
-Output folder: pool.tsv (helpers kept, with receipts), labels.txt, leaves.txt ('residue depth', DFS order), wit.txt,
-used.tsv (helpers on the chains, with receipts), rd.tsv, open.txt (only if something stays open), manifest.json.
+Output folder: pool.tsv (helpers kept, with receipts), classes.txt (copy of the class list, if any), labels.txt, leaves.txt ('residue depth', DFS order), wit.txt,
+used.tsv (helpers on the chains, with receipts), rd.tsv, hull.txt + off.txt (sieved mode), open.txt (only if something stays open), manifest.json.
 """
 from __future__ import annotations
 
 import os
 import time
 
-from . import checks, forest, labels, pools
+from . import checks, forest, labels, pools, sieve
 
 
 def say(*a):
@@ -46,7 +46,22 @@ def run(cfg, outdir, jobs=None, P=None, engine=None, do_replay=True, log=say):
     lab.write(lp)
     log("labels %d, components %d, R1 %d" % (len(lab), lab.ncomp, lab.R1))
     classes = checks.read_classes(cfg.path(cfg.classes)) if cfg.classes else None
+    if classes is not None:                       # keep the package self-contained (check-export reads it)
+        with open(os.path.join(outdir, "classes.txt"), "w") as f:
+            f.writelines("%d %d\n" % rb for rb in classes)
+    hull, hmeta = cfg.load_hull()
+    if hull is not None:
+        sieve.write_pairs(os.path.join(outdir, "hull.txt"), hull, hmeta["statement"])
+        classes = hull
+        log("hull: %d cylinders, mass %s (%s)" % (len(hull), hmeta["mass"], hmeta["statement"]))
     res = forest.run_forest(lp, cfg.limit, classes, P=P, jobs=jobs, engine=engine, witness=True, log=log)
+    if hull is not None:
+        lv, wt = sieve.clip(res.leaves, res.wit, hull)
+        order = sorted(range(len(lv)), key=lambda i: forest.dfs_key(lv[i]))
+        res.leaves, res.wit = [lv[i] for i in order], [wt[i] for i in order]
+        off = sieve.off_leaves(hull)
+        sieve.write_pairs(os.path.join(outdir, "off.txt"), off, "off leaves: disjoint from the hull, never descended")
+        log("sieved: %d off leaves" % len(off))
     with open(os.path.join(outdir, "leaves.txt"), "w") as f:
         f.write(res.leaf_text())
     with open(os.path.join(outdir, "wit.txt"), "w") as f:
@@ -63,10 +78,13 @@ def run(cfg, outdir, jobs=None, P=None, engine=None, do_replay=True, log=say):
                "leaves_sha256": checks.sha256_file(os.path.join(outdir, "leaves.txt"))}
     write_rd(outdir, res.leaves, classes)
     if not res.opened:
-        summary["tiling"] = checks.tiling(res.leaves, classes)
+        summary["tiling"] = tile(res.leaves, classes, outdir if hull is not None else None)
     if do_replay and not res.opened:
         summary.update(replay_dir(cfg, outdir, keep, log))
     params = cfg.params()
+    if hull is not None:
+        hmeta["sha256"] = checks.sha256_file(os.path.join(outdir, "hull.txt"))
+        params["hull"] = hmeta
     params["result"] = summary
     checks.write_manifest(outdir, params)
     log("leaves sha256 %s" % summary["leaves_sha256"])
@@ -79,6 +97,16 @@ def write_rd(outdir, leaves, classes=None):
     with open(os.path.join(outdir, "rd.tsv"), "w") as f:
         f.write("# depth\tR_d (non-leaf nodes visited)\tleaves at depth\n")
         f.writelines("%d\t%d\t%d\n" % r for r in checks.rd_curve(leaves, classes))
+
+
+def tile(leaves, classes, sieved_dir=None):
+    """tiling of the classes (or all t); for a sieved folder: chain + off leaves tile Z_2 and off leaves miss the hull
+    (both re-read from the folder, by residue)."""
+    if sieved_dir is None:
+        return checks.tiling(leaves, classes)
+    hull = checks.read_leaves(os.path.join(sieved_dir, "hull.txt"))
+    off = checks.read_leaves(os.path.join(sieved_dir, "off.txt"))
+    return sieve.check_sieved(leaves, off, hull)
 
 
 def replay_dir(cfg, outdir, keep=None, log=say):
@@ -97,7 +125,7 @@ def replay_dir(cfg, outdir, keep=None, log=say):
         raise checks.ReplayError("leaves.txt and wit.txt disagree")
     used, st = checks.replay(cfg.A, cfg.S, helpers, leaves, wits)
     classes = checks.read_classes(cfg.path(cfg.classes)) if cfg.classes else None
-    st["tiling"] = checks.tiling(leaves, classes)
+    st["tiling"] = tile(leaves, classes, outdir if cfg.hull else None)
     pools.write_pool(os.path.join(outdir, "used.tsv"), [(X, Y, c, r) for (X, Y), (c, r) in sorted(used.items())],
                      "used helpers for B(t) = %d + %d t, price re-checked" % (cfg.A, cfg.S))
     log("REPLAY OK: %s" % st)

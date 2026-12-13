@@ -1,0 +1,12 @@
+families replayed: 400  m in (0, 1, 2, 3, 5, 8, 21, 60)  two random ~100-bit callers each
+   ('merge', True) 4016
+   ('relay c<B', False) 136
+   ('relay c<B', True) 1774
+   ('relay identity', True) 2384
+   ('gate@centre=no', 'm<m0 or o_w=0', 'caller') 58
+   ('gate@centre=no', 'm<m0 or o_w=0', 'not caller') 86
+   ('gate@centre=no', 'm>=m0', 'not caller') 320
+   ('gate@centre=yes', 'm<m0 or o_w=0', 'caller') 474
+   ('gate@centre=yes', 'm<m0 or o_w=0', 'not caller') 68
+   ('gate@centre=yes', 'm>=m0', 'caller') 1378
+failures: 0

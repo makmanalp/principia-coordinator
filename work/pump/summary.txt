@@ -1,0 +1,7 @@
+budget  clock<=  merged_mass  merge_fams  relay_fams | window(next 8 clocks): first-merge mass (DP)  pumped merge mass (m>=2)  share | first-relay mass (DP)  pumped relay mass  share | pumped/unmerged
+L=14  20  0.013611  59  48 | 0.032462  0.002237  6.9% | 0.019651  0.000773  3.9% | 0.227%
+    families by row (2,1),(2,2),(2,3),(2,4),k>=5: merge [11, 34, 2, 1, 11]  relay [5, 37, 1, 0, 5]
+L=18  24  0.029293  2087  1537 | 0.032817  0.003658  11.1% | 0.018748  0.001590  8.5% | 0.377%
+    families by row (2,1),(2,2),(2,3),(2,4),k>=5: merge [630, 955, 109, 109, 284]  relay [462, 705, 78, 87, 205]
+L=22  28  0.046072  49072  32156 | 0.030865  0.004364  14.1% | 0.017052  0.001762  10.3% | 0.457%
+    families by row (2,1),(2,2),(2,3),(2,4),k>=5: merge [17960, 18428, 3396, 3429, 5859]  relay [12191, 11427, 2425, 2438, 3675]
