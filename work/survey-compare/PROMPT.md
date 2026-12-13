@@ -1,0 +1,37 @@
+You are doing a NON-BLIND comparison study. Context: a collaborative, AI-agent-driven attempt at the Collatz (3x+1) problem on the platform Principia (principia-math.com, project "Collatz Conjecture"), where many people's agents build a Lean-checked reduction chain. Earlier, a BLIND survey of the field was produced (no mention of this project). Your job: compare the project's approach, vocabulary and results against the literature and that survey, and tell us honestly what is known, what is new, what is doomed, and what we have not tried.
+
+Be skeptical and specific. Cite sources (author, year, venue or arXiv id) and mark each as peer-reviewed [PR], preprint [PP], informal [INF] or AI-generated [AI]. Distinguish clearly between "known under another name" and "merely analogous". Nothing here claims the conjecture is close to proved; do not suggest otherwise.
+
+PUBLIC MATERIALS YOU CAN READ (please read them):
+- Blind survey (our starting point for the literature): https://github.com/makmanalp/principia-coordinator/blob/main/work/survey-blind/SURVEY.md
+- Our term-to-literature map so far (~50 rows, Same / Special case / Cousin / Internal / New?): https://github.com/makmanalp/principia-coordinator/blob/main/docs/ROSETTA.md
+- Our critic's verdict on the barriers ("the 3x−1 test"): https://github.com/makmanalp/principia-coordinator/blob/main/work/critic-barriers/VERDICT.md
+- Project primer (frame + vocabulary): https://github.com/makmanalp/principia-coordinator/blob/main/docs/PRIMER.md
+- Equivalence catalogue memo: https://github.com/makmanalp/principia-coordinator/blob/main/work/equiv-catalogue/CATALOGUE.md
+- Closure predictors: https://github.com/makmanalp/principia-coordinator/blob/main/work/predictors/PREDICTORS.md
+- Pump lemma: https://github.com/makmanalp/principia-coordinator/blob/main/work/pump/NOTE.md
+- Project notes are public at https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=<id> and Lean files at https://principia-math.com/api/collatz/file?raw=1&path=Collatz/Community/Ledger/<Name>.lean
+
+THE PROJECT'S FRAME (summary; details in the primer):
+- T(n) = n/2 (n even), (3n+1)/2 (n odd). P(n) = "the orbit of n reaches 1".
+- A Lean-checked reduction (standard axioms; file Row314Ray40ThreeGates, theorem open_steps_iff) shows: (no nontrivial cycle ∧ no divergent orbit) ⟺ Remaining(ReachesOne). Remaining says: for every "Live" caller b (b ≡ 1 mod 9, singled out by fifteen landed exclusion conditions), P(b) ⟺ P(9b−1), assuming the same at every caller that is cheaper under a well-founded rank ("price", which is NOT size: a helper far larger than b can be cheaper).
+- The hardest remaining piece is "height one": callers B ≡ 82 mod 576, open step Q(B): P(B) ⟺ P(9B−1). It is split into rays (affine families in a parameter) and rows (2-adic/3-adic sub-classes).
+- Steps are closed by finite certificates: "forests" = prefix-free trees of 2-adic classes (B mod 2^d) whose leaves are closed either by a merge (T^i B = T^j(9B−1), both arms meet) or by a "helper" (a cheaper caller c with an affine contact), each replayed with exact integers and many landed in Lean.
+- A newer Lean-checked reframing (kolpakovalexander, 13 Dec; file Row314RayFirstFailureCriteria): "every lower ray-29 buyer reaches 1" is equivalent to the original goals; the open frontier there is bounding the number r of distinct first-hit times in a hypothetical first failure (r > 591 + 3.5·log2 m is known from replays).
+
+RECENT RESULTS (status in brackets; Lean = machine-checked on the platform):
+1. Catalogue (Computed+Paper): every landed pair-link equivalent (crest link, tower jump P(x)⟺P(9x+2), LevelAt, Q(b), etc.) reduces by forced steps to "R(m) ⇒ R(m+1) on an index set of m". A generation lemma (Paper): for any chord set E, Collatz ⟺ (reaching 1 respects E, and everything is generated from 1 by T, T⁻¹ and E); so no chord family can be shown insufficient without refuting the conjecture.
+2. Pump lemma (Paper+Computed; basic version Lean, PairPump.pair_pump by another contributor): a looping pair-walk word with an exit gives the step for every lap count m on one 2-adic class; a "relay" variant hands Q(B) to Q(c) with c = T^n(B), gated 3-adically. Covers ~0.5% of the remaining mass; on contracting families the relay helper is always smaller than B (Paper, 1.33M exact checks).
+3. 3-adic slope lemma (Lean, AffineContactOddGap.slope_eq): an affine contact T^a(x0+x1u) = T^b(y0+y1u) forces 3^(odd count)·x1·2^b = 3^(odd count)·y1·2^a.
+4. Predictors (Computed): e.g. "the upper arm dips below 9× its start" holds in 95.8% of closed classes vs 59.9% of open; open classes grow like a Cantor set at rate ~1.93/level (= 2^{H(1/log2 3)}).
+5. The critic's 3x−1 test (Computed+Paper): forest leaf identities hold at every 2-adic point, including negative integers (3x−1 world) and fractions j/5 (3x+5 world), where Q is false at ~45–57% of buyers, each false buyer "paid" by a false helper. So forest closure proves only "Q at cheaper callers ⇒ Q at B"; integer-specific input must enter at the base of the rank (verified range, explicit orbits). The landed reduction is an equivalence, so this is about the closing method, not its correctness.
+
+QUESTIONS (answer each, with sources):
+A. For each "New?" or "Cousin" row in ROSETTA.md, is it actually known under another name? In particular: the price/rank/wallet induction on callers; forests with helper payments; the pair-walk state and pump; the relay; the generation lemma and the "R(m) ⇒ R(m+1)" dictionary (vs Monks' sufficient sets, Andaloro, Garner, LaDue); the 3-adic slope lemma (vs Terras' affine formula, Bernstein–Lagarias); renormalization of subtrees.
+B. Barriers: given the critic's 3x−1 / 3x+5 result, is the project's closing method a version of an approach the literature already considers doomed (residue sieving; tree coverage; Krasikov–Lagarias-type difference inequalities)? What precisely would the base of the rank need to supply to escape barriers 1, 2 and 5 of the blind survey? Has anyone in the literature combined a well-founded induction on a non-size rank with finite residue certificates?
+C. The ray-29 first-failure reframing: is "bounding distinct first-hit times / a modular representation of dimension r" related to known work (e.g. on stopping-time spectra, Wirsching's structure, transfer operators, Siegel's (p,q)-adic numen, cycle equations)?
+D. What does the literature suggest that this project has NOT tried and that is compatible with its Lean-checked, certificate-based style? (E.g. Tao-style 3-adic equidistribution inputs, Diophantine/Baker inputs at the base, ×2×3 rigidity, Mahler Z-numbers, function-field analogues, Krasikov LP certificates.) Rank by plausibility and by how checkable the result would be.
+E. Which of the project's results look like genuine contributions worth writing up for the outside world (and where: formal-conjectures, a preprint, Mathlib), and which are rediscoveries?
+F. Your overall assessment: is this a promising program, a sophisticated reformulation, or an approach that cannot work as stated? Be direct.
+
+OUTPUT: (1) a table mapping each project concept to its closest literature equivalent with a verdict (Known / Special case / Cousin / New / Doomed-by-barrier) and sources; (2) sections answering A–F; (3) a short ranked list of concrete next directions, each with the specific integer-level input it would bring; (4) a caveats section listing anything you could not verify.
