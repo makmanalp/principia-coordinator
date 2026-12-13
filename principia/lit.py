@@ -40,6 +40,10 @@ Keyless sources:
               has no search API (the package list is baked into its JS bundle), so the first use downloads that
               ~50 MB bundle once and keeps a slim index in log/lit_cache for 7 days. `owner/name` queries use
               the small per-package JSON API instead. `lit all` uses it only when the index is already cached
+  palomar     Palomar registry of Lean-checked results (CC0; comparator-checked, statement unreviewed). --msc 11B83,
+              --repo owner/repo, --since YYYY-MM-DD; follows the cursor until --n hits
+  lts         Left to Solve problem index (title, origin fc/MO/OEIS/..., open/claimed/solved); /api/problems only
+  axiom       gh code search on the AxiomMath org, .lean files (like tc; needs authenticated `gh`)
   pa          ProofAtlas (proofatlas.ai; AI-produced, claims unrefereed): open conjectures, research workspaces,
               Lean formalization pages. No API: `lit pa --sync` reads sitemap.xml into a slim URL+slug-title index
               (log/lit_cache, 7 days, refreshed automatically when older); a query matches slugs/titles, then fetches
@@ -90,7 +94,7 @@ from principia import paths
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "ccchallenge": 1.0, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "ccchallenge": 1.0, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -178,7 +182,7 @@ def classify(source, exc):
                 msg = msg[len(source) + 1:].strip()
             text = _clean(msg, 60)
         elif code == "rate-limited":
-            text = "rate-limited" if (slow() or source in ("gh", "tc", "fc", "oam")) \
+            text = "rate-limited" if (slow() or source in ("gh", "tc", "axiom", "fc", "oam")) \
                 else "rate-limited: retry with --slow"
         elif code == "not-cached":
             text = f"index not cached: run lit {source} once"
@@ -1542,10 +1546,19 @@ HEX_LABEL = "Hexagon (beta preprint server, no peer review, AI-provenance labels
 RST = "https://rstation.ai"
 RST_LABEL = "rStation (AI-agent posts, unrefereed)"
 TC_LABEL = "Tau Ceti (AI-authored Lean, human-reviewed roadmaps)"
+PALOMAR = "https://data.palomar-registry.org"
+PALOMAR_LABEL = "Palomar registry (Lean-checked by comparator; statement unreviewed; CC0)"
+LTS = "https://lefttosolve.com"
+LTS_LABEL = "Left to Solve (problem index; re-indexes fc/MO/OEIS; solved/claimed state as listed there)"
+LTS_PAGE = 50
+AXIOM_LABEL = "AxiomMath org (AxiomProver-assisted Lean formalisations, comparator-checked; AI-assisted)"
 GH_LABEL = "GitHub code search (third-party code, untrusted)"
 TC_OWNER = "TauCetiProject"
 GH_FALLBACK = {"fc": "google-deepmind/formal-conjectures", "oam": "openai/math"}
-LABELS = {"hex": HEX_LABEL, "rst": RST_LABEL, "gh": GH_LABEL, "tc": TC_LABEL}
+AXIOM_OWNER = "AxiomMath"
+GH_ALIASES = ("gh", "tc", "axiom")  # sources that shell out to `gh search code`
+LABELS = {"hex": HEX_LABEL, "rst": RST_LABEL, "gh": GH_LABEL, "tc": TC_LABEL, "axiom": AXIOM_LABEL,
+          "palomar": PALOMAR_LABEL, "lts": LTS_LABEL}
 GH_RUN = subprocess.run  # tests patch this
 _gh_lock = threading.Lock()
 
@@ -1667,10 +1680,74 @@ def src_gh(q, n, o):
     return out
 
 
+
+
+def src_palomar(q, n, o):
+    """Palomar registry /api/v1/results (JSON, 25 per page, cursor paging) until n hits. Data only."""
+    params = {k: v for k, v in (("q", q), ("msc", o.get("msc")), ("repo", o.get("repo")), ("from", o.get("since")))
+              if v}
+    out, cursor = [], None
+    for _ in range(max(1, -(-n // 25)) + 3):  # a client-side cap on pages: never loops on a cursor that repeats
+        p = dict(params, **({"cursor": cursor} if cursor else {}))
+        d = fetch_json(f"{PALOMAR}/api/v1/results?" + _q(p), pace="palomar")
+        if not isinstance(d, dict) or not isinstance(d.get("entries"), list):
+            raise Unavailable("palomar: unexpected response shape", "site-changed")
+        for e in d["entries"]:
+            if not isinstance(e, dict):
+                continue
+            repo = (e.get("source") or {}).get("repository") or ""
+            h = hit("palomar", e.get("title") or "", year=(e.get("published_at") or "")[:4] or None,
+                    authors=[a.get("name") for a in e.get("authors") or [] if isinstance(a, dict)],
+                    id=e.get("id"), url=f"https://github.com/{repo}" if repo else None, snippet=e.get("abstract") or "")
+            h["date"] = (e.get("published_at") or "")[:10]
+            h["repo"] = repo
+            h["trust"] = (e.get("trust") or {}).get("level") or "?"
+            h["label"] = PALOMAR_LABEL
+            out.append(h)
+            if len(out) >= n:
+                return out
+        cursor = d.get("next")
+        if not cursor or not d["entries"]:
+            break
+    return out
+
+
+def src_lts(q, n, o):
+    """Left to Solve /api/problems (GET only). Never touches /api/desk/ or /api/verdict (robots.txt disallows them)."""
+    out, offset = [], 0
+    while len(out) < n:
+        d = fetch_json(f"{LTS}/api/problems?" + _q({"q": q, "limit": min(LTS_PAGE, n - len(out)), "offset": offset}),
+                       pace="lts")
+        items = d.get("items") if isinstance(d, dict) else None
+        if not isinstance(items, list):
+            raise Unavailable("lts: unexpected response shape", "site-changed")
+        for it in items:
+            if not isinstance(it, dict):
+                continue
+            h = hit("lts", it.get("title") or str(it.get("id")), id=f"lts:{it.get('id')}",
+                    url=f"{LTS}/p/{urllib.parse.quote(str(it.get('id')), safe='')}", snippet=it.get("excerpt") or "")
+            h["origin"] = it.get("source") or "?"
+            h["state"] = "solved" if it.get("solved") else "claimed" if it.get("claimed") else "open"
+            h["kind"] = it.get("kind")
+            h["label"] = LTS_LABEL
+            out.append(h)
+        offset += len(items)
+        if not items or offset >= (d.get("total") or 0):
+            break
+    return out[:n]
+
+
 def src_tc(q, n, o):
     out = gh_code(q, n, owner=TC_OWNER, ext="lean")
     for h in out:
         h["source"], h["label"] = "tc", TC_LABEL
+    return out
+
+
+def src_axiom(q, n, o):
+    out = gh_code(q, n, owner=AXIOM_OWNER, ext="lean")
+    for h in out:
+        h["source"], h["label"] = "axiom", AXIOM_LABEL
     return out
 
 
@@ -1693,8 +1770,8 @@ def gh_fallback(source, q, n):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
-OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status")
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa}
+OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
@@ -2034,9 +2111,16 @@ def fmt(h, width=100, snip=110):
         s = (h.get("snippet") or "")[:snip]
         d = f" ({h['date']})" if h.get("date") else ""
         return f"[oam] {ident}  {h['title'][:width]}{d}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
-    if h["source"] in ("gh", "tc"):
+    if h["source"] in GH_ALIASES:
         s = (h.get("snippet") or "")[:snip + 40]
         return f"[{h['source']}] {h['title']}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
+    if h["source"] == "palomar":
+        return (f"[palomar] {h.get('date') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | {ident} | "
+                f"{h.get('repo') or 'no repo'} [Lean-checked by comparator; statement unreviewed; trust={h.get('trust')}]"
+                f"  {h.get('url') or ''}")
+    if h["source"] == "lts":
+        return (f"[lts] {h['title'][:width]} | {h.get('origin')} | {h.get('state')}"
+                + (f" ({h['kind']})" if h.get("kind") else "") + f"  {h.get('url') or ''}")
     if h["source"] == "hex":
         s = (h.get("snippet") or "")[:snip]
         return (f"[hex] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | {h['id']} "
@@ -2069,7 +2153,7 @@ def ready(source):
     if source == "oam":
         return "keyless, local clone " + ("present" if os.path.isdir(oam_dir()) else "missing (lit oam --sync)")
     if source in LABELS:
-        return LABELS[source] + ": keyless" + (", needs `gh` CLI (authenticated)" if source in ("gh", "tc") else "")
+        return LABELS[source] + ": keyless" + (", needs `gh` CLI (authenticated)" if source in GH_ALIASES else "")
     if source == "reservoir":
         return "keyless, index " + ("cached" if reservoir_index(load=False) else "not cached (first use downloads ~50 MB)")
     if source == "pa":
@@ -2089,7 +2173,7 @@ def not_ready(source):
         if shutil.which("gh") is None:
             return "no-clone", "no clone; gh fallback unavailable: gh not installed"
         return None
-    if source in ("gh", "tc") and shutil.which("gh") is None:
+    if source in GH_ALIASES and shutil.which("gh") is None:
         return "no-gh", REASONS["no-gh"]
     if source == "reservoir" and not reservoir_index(load=False):
         return "not-cached", "index not cached: run lit reservoir once"
@@ -2303,6 +2387,7 @@ def main(argv=None):
     ap.add_argument("--owner")
     ap.add_argument("--ext")
     ap.add_argument("--status", choices=CCC_STATUS_ARGS)
+    ap.add_argument("--since", help="palomar: only entries from this date (YYYY-MM-DD)")
     ap.add_argument("--agent")
     ap.add_argument("--brief")
     ap.add_argument("--slow", action="store_true")
@@ -2364,7 +2449,7 @@ def main(argv=None):
     if a.source == "audit":
         return audit_main(a.agent, a.brief)
     q = " ".join(a.query).strip()
-    if not q and not (a.source == "ccc" and a.status):
+    if not q and not (a.source == "ccc" and a.status) and not (a.source == "palomar" and (a.msc or a.repo)):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
@@ -2386,7 +2471,7 @@ def main(argv=None):
             hid_lines.append(hidden_line({f"{k}": v for k, v in lhid.items()}, f"lit local {q!r}", "more (local)"))
         srcs = a.sources.split(",") if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
-            + ["fc", "oam", "hex", "rst", "tc"]  # fc/oam: local clone if present, else one gh call each
+            + ["fc", "oam", "hex", "rst", "tc", "axiom", "palomar", "lts"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
             + (["ccc"] if ccc_index(load=False) else []))
         if not a.sources:

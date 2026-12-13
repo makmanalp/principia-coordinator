@@ -1083,3 +1083,83 @@ def test_ccc_site_changed_reason(net, capsys):
     assert "site changed" in capsys.readouterr().out
     assert lit.main(["ccc", "terras"]) == 1
     assert "site changed" in capsys.readouterr().err
+
+
+# ---------------------------------------------------------------- palomar, lts, axiom
+
+def _pal_entry(i, title="Collatz positive density"):
+    return {"id": f"PALOMAR-2026-12-12-{i:06d}", "title": f"{title} {i}", "abstract": "A Lean proof.",
+            "authors": [{"name": "Rahil Banthia"}], "published_at": "2026-12-12T23:58:40Z",
+            "source": {"repository": "anotb/collatz-density-87"}, "trust": {"level": "high"}}
+
+
+def test_palomar_follows_cursor_until_n(net, capsys):
+    pages = iter([{"entries": [_pal_entry(i) for i in range(25)], "next": "CUR1"},
+                  {"entries": [_pal_entry(i) for i in range(25, 50)], "next": None}])
+    n = net({"data.palomar-registry.org/api/v1/results": lambda: next(pages)})
+    h = lit.search("palomar", "collatz", 30, {"msc": "11B83"})
+    assert len(h) == 30 and len(n.calls) == 2
+    assert "msc=11B83" in n.calls[0][0] and "cursor" not in n.calls[0][0] and "cursor=CUR1" in n.calls[1][0]
+    assert h[0]["url"] == "https://github.com/anotb/collatz-density-87" and h[0]["trust"] == "high"
+    assert "statement unreviewed" in h[0]["label"]
+    net({"palomar-registry.org": {"entries": [_pal_entry(1)], "next": None}})
+    assert lit.main(["palomar", "--msc", "11B83", "--n", "2"]) == 0  # no query needed with --msc
+    out = capsys.readouterr().out
+    assert "[palomar] 2026-12-12 Banthia:" in out and "Lean-checked by comparator; statement unreviewed" in out
+
+
+def test_palomar_site_changed_and_network_codes(net):
+    net({"palomar-registry.org": {"oops": 1}})
+    e = _exc(lambda: lit.search("palomar", "x", 3))
+    assert lit.skipped_entry("palomar", e)["code"] == "site-changed"
+    net({"palomar-registry.org": urllib.error.URLError("down")})
+    assert lit.skipped_entry("palomar", _exc(lambda: lit.search("palomar", "y", 3, refresh=True)))["code"] == "network"
+
+
+LTS = {"total": 2, "items": [
+    {"id": "CollatzConjecture.collatz_conjecture", "title": "Collatz conjecture", "source": "Wikipedia", "kind": "open",
+     "claimed": False, "solved": False, "excerpt": "Now form a sequence"},
+    {"id": "mo-476598", "title": "Reframing Collatz", "source": "MathOverflow (not formalized)", "kind": "unformalized",
+     "claimed": True, "solved": False, "excerpt": "meromorphic"}]}
+
+
+def test_lts_hits_and_only_problems_urls(net, capsys):
+    n = net({"lefttosolve.com/api/problems": LTS})
+    h = lit.search("lts", "collatz", 5)
+    assert [x["state"] for x in h] == ["open", "claimed"] and h[1]["origin"].startswith("MathOverflow")
+    assert h[1]["url"] == "https://lefttosolve.com/p/mo-476598"
+    assert lit.main(["lts", "collatz", "--n", "2", "--refresh"]) == 0
+    assert "[lts] Collatz conjecture | Wikipedia | open (open)" in capsys.readouterr().out
+    for url, _, body in n.calls:  # robots.txt disallows /api/desk/ and /api/verdict: only /api/problems, only GET
+        assert url.startswith("https://lefttosolve.com/api/problems?") and body is None
+        assert "/api/desk" not in url and "/api/verdict" not in url
+
+
+def test_axiom_is_gh_owner_lean_and_labelled(net, monkeypatch):
+    g = FakeGh()
+    monkeypatch.setattr(lit, "GH_RUN", g)
+    h = lit.search("axiom", "Collatz", 3)
+    cmd = [c for c in g.calls if c[1] == "search"][0]
+    assert cmd[cmd.index("--owner") + 1] == "AxiomMath" and cmd[cmd.index("--extension") + 1] == "lean"
+    assert h[0]["source"] == "axiom" and "AI-assisted" in h[0]["label"]
+    assert lit.not_ready("axiom") is None
+    monkeypatch.setattr(lit.shutil, "which", lambda x: None)
+    assert lit.not_ready("axiom") == ("no-gh", "gh not installed")
+
+
+def test_all_includes_palomar_lts_axiom_and_sources_ready(net, monkeypatch, tmp_path, capsys):
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
+    monkeypatch.setattr(lit, "local_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "cache_search", lambda *a, **k: [])
+    monkeypatch.setattr(lit, "reservoir_index", lambda load=True: None)
+    monkeypatch.setattr(lit, "pa_index", lambda load=True: None)
+    monkeypatch.setattr(lit, "GH_RUN", FakeGh())
+    net({"palomar-registry.org": {"entries": [_pal_entry(1)], "next": None}, "lefttosolve.com": LTS,
+         "hexagonmath.org": HEX, "rstation.ai": RST, "arxiv": ARXIV, "zbmath": ZB, "stackexchange": SE,
+         "crossref": CROSSREF})
+    assert lit.main(["all", "Collatz", "--json"]) == 0
+    out = json.loads(capsys.readouterr().out)
+    srcs = {s for h in out["hits"] for s in h["source"].split("+")}
+    assert {"palomar", "lts", "axiom"} <= srcs, out["notes"]
+    for s in ("palomar", "lts", "axiom"):
+        assert "keyless" in lit.ready(s)

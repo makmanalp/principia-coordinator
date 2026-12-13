@@ -1,0 +1,2 @@
+e=1 premise table (tag, outcome): [(('F', 'first-level fail'), 3), (('F', 'footmatch fails'), 18), (('F', 'ok'), 63), (('I', 'first-level fail'), 696), (('I', 'ok'), 2583), (('P', 'first-level fail'), 386), (('P', 'ok'), 1363), (('R', 'first-level fail'), 9), (('R', 'ok'), 14)]
+e=1 tags=IRPF helpers kept 4023 labels 7245 comps 3222

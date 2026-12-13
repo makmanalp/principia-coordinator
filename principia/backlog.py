@@ -12,6 +12,8 @@ usage (principia backlog … ; old path python3 -I tools/backlog.py …):
   python3 -I tools/backlog.py list [--all]
   python3 -I tools/backlog.py next [k]        top k open items (default 3), to hand to a part-holder
   python3 -I tools/backlog.py take <id> "<who: worker name or part id>"   (next/list skip it)
+  python3 -I tools/backlog.py edit <id> [--title "<new>"] [--append "<text>"] [--why "<text>"] [--prio 1-3] [--kind lean|thinking|review] [--src <s>]
+        (--append adds " <text>" to the title; the rest replace; works on open, taken and done items)
   python3 -I tools/backlog.py done <id> "<how: delegated as <part-id> / ran as <worker> / dropped (why)>"
 """
 import datetime, json, os, sys
@@ -75,6 +77,30 @@ def main(a=None):
         d["items"][k]["status"] = "in-progress"
         d["items"][k]["resolved"] = (a[2] if len(a) > 2 else "") + f" ({now()})"
         save(d); print("taken", k)
+    elif cmd == "edit":
+        if len(a) < 2 or a[1] not in d["items"]:
+            sys.exit(f"edit: unknown id {a[1] if len(a) > 1 else ''!r}")
+        k, e, rest = a[1], d["items"][a[1]], a[2:]
+        flags = ("--title", "--append", "--why", "--prio", "--kind", "--src")
+        if not any(f in rest for f in flags):
+            sys.exit("edit: give at least one of " + " ".join(flags))
+        for f in flags:
+            if f in rest and rest.index(f) + 1 >= len(rest):
+                sys.exit(f"edit: {f} needs a value")
+        if "--kind" in rest and opt(rest, "--kind") not in ("lean", "thinking", "review"):
+            sys.exit("kind: lean | thinking | review")
+        if "--prio" in rest and opt(rest, "--prio") not in ("1", "2", "3"):
+            sys.exit("prio: 1-3")
+        if "--title" in rest:
+            e["title"] = opt(rest, "--title")
+        if "--append" in rest:
+            e["title"] += " " + opt(rest, "--append")
+        for f in ("why", "kind", "src"):
+            if "--" + f in rest:
+                e[f] = opt(rest, "--" + f)
+        if "--prio" in rest:
+            e["prio"] = int(opt(rest, "--prio"))
+        save(d); print("edited", k)
     elif cmd == "done":
         k = a[1]
         d["items"][k]["status"] = "done"; d["items"][k]["resolved"] = (a[2] if len(a) > 2 else "") + f" ({now()})"

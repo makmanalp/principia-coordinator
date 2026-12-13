@@ -1,0 +1,2 @@
+# (2,18) gate  buyer_const  buyer_slope  caller_const  caller_slope  witness  first_t  period
+b6561_858[12] 518390686183186 722204136308736 2844393339826 3962711310336 SixDonor.replace2187_1532[4] 17 32

@@ -54,6 +54,26 @@ def test_backlog_round_trip(store, capsys):
         backlog.main(["add", "poem", "z"])
 
 
+def test_backlog_edit(store, capsys):
+    backlog.main(["add", "lean", "Land X", "--src", "n-1"])
+    backlog.main(["done", "1", "ran"])  # edit works on done items too
+    backlog.main(["edit", "1", "--append", "(see \u2261 note)"])
+    backlog.main(["edit", "1", "--prio", "1", "--kind", "review", "--src", "n-9", "--why", "chain"])
+    raw = (store / "backlog.json").read_text()
+    assert "\\u2261" not in raw and "≡" in raw
+    e = json.loads(raw)["items"]["1"]
+    assert e["title"] == "Land X (see \u2261 note)" and e["prio"] == 1 and e["kind"] == "review"
+    assert e["src"] == "n-9" and e["why"] == "chain" and e["status"] == "done"
+    assert "| 1 | 1 | review | Land X (see \u2261 note) |" in (store / "BACKLOG.md").read_text()
+    backlog.main(["edit", "1", "--title", "New"])
+    assert backlog.load()["items"]["1"]["title"] == "New"
+    for bad in (["edit", "7", "--title", "x"], ["edit", "1"], ["edit", "1", "--prio", "9"],
+                ["edit", "1", "--kind", "poem"], ["edit", "1", "--title"]):
+        with pytest.raises(SystemExit):
+            backlog.main(bad)
+    assert backlog.load()["items"]["1"]["title"] == "New"
+
+
 def test_watchlist_round_trip(store, tmp_path, capsys):
     watchnotes.main(["add", "n-0123456789", "topic A", "--asks", "@bob"])
     watchnotes.main(["add", "n-9876543210", "topic B"])

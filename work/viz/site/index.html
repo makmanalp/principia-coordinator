@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Height one in pictures</title>
+<meta name="claude:search" content="An explorable explainer for a collaborative Collatz research project: seven interactive pictures about its height-one case. Readers drag sliders to see a binary class tree close, compare price with size on a logarithmic ruler, replay a helper chain in exact integer arithmetic, and watch a ladder run out of rungs. Charts, a heat-map curtain and small toys on a cool grey page, each labelled Lean, computed, sampled or toy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* layout idea: one reading column (68ch) with wider figure panels; each section = one idea, one control, one provenance tag */
+:root{
+  --paper:#f1f3f7; --panel:#ffffff; --ink:#141b2d; --muted:#586179; --line:#d3d9e4;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#6a4ce2; --bad:#ec4647;
+  --display:"Fraunces",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ color-scheme:dark;
+    --paper:#0f1420; --panel:#171d2b; --ink:#e7ebf3; --muted:#97a1b6; --line:#2b3447;
+    --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#9887ef; --bad:#eb6263; }
+}
+:root[data-theme="dark"]{ color-scheme:dark;
+  --paper:#0f1420; --panel:#171d2b; --ink:#e7ebf3; --muted:#97a1b6; --line:#2b3447;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#9887ef; --bad:#eb6263; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body)}
+main{max-width:980px;margin:0 auto;padding:28px 16px 80px;display:flex;flex-direction:column;gap:44px}
+.col{max-width:68ch}
+h1{font:650 clamp(30px,5vw,46px)/1.08 var(--display);margin:0 0 12px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:650 clamp(23px,3.4vw,30px)/1.15 var(--display);margin:0 0 6px;text-wrap:balance}
+h3{font:600 15px/1.3 var(--body);margin:0 0 4px}
+p{margin:0 0 10px}
+a{color:var(--s1)}
+.num{font-family:var(--mono);font-size:.92em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.kicker{font:500 12px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.lede{font-size:18px;color:var(--ink)}
+.warn{border-left:4px solid var(--s2);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0}
+nav{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:6px}
+nav a{font:500 13px/1 var(--body);text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);padding:7px 10px;border-radius:999px}
+nav a:hover,nav a:focus-visible{border-color:var(--s1);outline:none}
+section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:12px}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.fig canvas{display:block;width:100%;touch-action:pan-y}
+.figtitle{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.figtitle h3{margin:0;flex:1 1 220px}
+.tag{font:500 11px/1 var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 7px;border-radius:4px;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.tag.lean{background:var(--s4);border-color:var(--s4);color:#1b1300}
+.tag.comp{border-color:var(--s1)}
+.tag.samp{border-style:dashed;border-color:var(--s5)}
+.tag.toy{border-style:dotted;border-color:var(--muted)}
+.tag.read{border-color:var(--muted);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.legend i.sq{height:10px;width:10px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px}
+.ctl label{color:var(--muted)}
+input[type=range]{accent-color:var(--s1);flex:1 1 160px;min-width:120px;max-width:420px}
+input[type=number]{font:inherit;font-family:var(--mono);width:9ch;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
+button,select{font:500 13px/1 var(--body);color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible,input:focus-visible{border-color:var(--s1);outline:2px solid var(--s1);outline-offset:1px}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.out{font-size:14px;min-height:1.5em}
+.omit{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
+.omit b{font-weight:600;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.checks{display:flex;flex-direction:column;gap:6px;font-size:13px}
+.checks div{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
+.checks .ok{color:var(--s3);font-weight:600;flex:none}
+.checks .no{color:var(--bad);font-weight:600;flex:none}
+.tiles{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-family:var(--mono);font-size:13px}
+.tile{border:1.5px solid var(--s1);border-radius:5px;padding:5px 7px;background:var(--paper)}
+.tile.pair{border-color:var(--s3);background:color-mix(in srgb,var(--s3) 16%,var(--panel))}
+.tile.lone{border-color:var(--s2);border-style:dashed}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--s3);border-radius:6px}
+.badge{display:inline-flex;gap:6px;align-items:center;font-size:13px;padding:5px 9px;border-radius:6px;border:1px solid var(--line)}
+.badge.ok{border-color:var(--s3)} .badge.no{border-color:var(--bad)}
+.row{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--muted)}
+.dot.on{background:var(--s3);border-color:var(--s3)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.cell{border:1.5px solid var(--line);border-radius:8px;padding:7px 8px;font-size:12px;line-height:1.3;min-height:64px;background:var(--paper)}
+.cell b{display:block;font:500 12px/1.2 var(--mono)}
+.cell i{font:500 10px/1 var(--mono);font-style:normal;float:right;margin-left:4px;border:1px solid currentColor;border-radius:3px;padding:2px 3px;opacity:.8}
+.cell.cert,.seg.cert{border-color:var(--s3);background:color-mix(in srgb,var(--s3) 20%,var(--panel))}
+.cell.thin,.seg.thin{border-color:var(--s4);background:color-mix(in srgb,var(--s4) 20%,var(--panel))}
+.cell.none,.seg.none{border-color:var(--s2);background:color-mix(in srgb,var(--s2) 16%,var(--panel))}
+.cell.surv{border-color:var(--s5);background:color-mix(in srgb,var(--s5) 16%,var(--panel))}
+.cell.nosrc{border-style:dashed;color:var(--muted)}
+.cell.filt,.seg.filt{border-style:dotted;border-color:var(--muted)}
+.cell.sub{border-color:var(--s1)}
+.seg{display:flex;align-items:center;justify-content:center;font:500 12px/1 var(--mono);border:1.5px solid var(--line);min-width:0;overflow:hidden;white-space:nowrap}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--paper);font:400 12px/1.4 var(--body);padding:7px 9px;border-radius:6px;max-width:260px;display:none}
+#tip b{font-weight:600}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="col">
+  <div class="kicker">Principia Collatz · row 314, own height one · 13 Dec 2026</div>
+  <h1>Height one in pictures</h1>
+  <p class="lede">Pictures you can poke. Each one carries a single idea about what the project is doing on height one and how it tries to generalise.</p>
+  <p class="warn"><b>Read this first.</b> Nothing on this page says the conjecture is close to proved. Ray 40 has an arithmetic certificate that Lean has not yet accepted in full. Every other family is open. Each picture says where its data comes from.</p>
+  <p>Tags: <span class="tag lean">Lean</span> accepted by Lean, named. <span class="tag comp">Computed</span> exact integers, replayed, not Lean. <span class="tag samp">Sampled</span> random branches, no proof. <span class="tag toy">Toy</span> a model for intuition. <span class="tag read">Reading</span> someone's interpretation.</p>
+  <nav aria-label="Sections">
+    <a href="#setup">0 The job</a><a href="#race">1 A tree that closes</a><a href="#price">2 Price is not size</a><a href="#chain">3 Chains under the waterline</a><a href="#ladder">4 The ladder runs out</a><a href="#sieve">5 Sieve first</a><a href="#walls">6 Three walls</a><a href="#map">7 The map</a>
+  </nav>
+</header>
+
+<section id="setup">
+  <div class="col">
+    <div class="kicker">0 · the job</div>
+    <h2>One comparison per buyer</h2>
+    <p>A <b>buyer</b> is a number <span class="num">B = 82 + 576q</span> that survives a list of guards. For each one the project must show that <span class="num">B</span> reaches 1 exactly when <span class="num">9B − 1</span> reaches 1, using only comparisons that are strictly cheaper under a fixed rank. Lean has accepted the reduction: no cycles and no divergent orbits, if and only if every remaining buyer reaches one <span class="tag lean">Lean</span> <span class="num">Row314Ray40ThreeGates.open_steps_iff</span>.</p>
+    <p>A <b>ray</b> is an infinite family of buyers, <span class="num">B(t) = a + s·t</span>. Ray 40 is <span class="num">27023769890578 + 21134460321792·t</span>. The trees below split the parameter <span class="num">t</span> by its binary digits. They are trees of residue classes, and one closed class settles infinitely many buyers. They are not the usual tree of Collatz orbits.</p>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>One calculation covers a whole class</h3><span class="tag comp">exact, live</span></div>
+    <div class="ctl"><label for="ir">r</label><input type="number" id="ir" min="0" value="27"><label for="ik">steps k</label><input type="range" id="ik" min="1" max="40" value="12" style="max-width:220px"><span class="num" id="ikv"></span><label for="it">t</label><input type="number" id="it" min="0" value="5"></div>
+    <div class="checks" id="iout"></div>
+    <div class="omit"><b>The point.</b> The first k steps of the shortcut map T only look at the last k binary digits. So <span class="num">T^k(r + 2^k·t) = T^k(r) + 3^j·t</span>, where j counts the odd steps from r. Change t: the left side is recomputed from scratch and still agrees. This identity is the root of every class tree on this page (idea 1 in the follow-up anton shared from his agent).</div>
+  </div>
+</section>
+
+<section id="race">
+  <div class="col">
+    <div class="kicker">1 · why a binary class tree can close</div>
+    <h2>A race against doubling</h2>
+    <p>Fix a list of helper formulas. Try to settle a whole class <span class="num">t ≡ r (mod 2^d)</span> at once. If that fails, split the class in two and try each half. Every split doubles the work, so the open count <span class="num">R_d</span> wants to grow like <span class="num">2^d</span>. The tree closes only if classes die faster than they split.</p>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>Ray 40, all 1,234,483 leaves: where the tree is still open</h3><span class="tag comp">Computed</span></div>
+    <div class="legend"><span><i class="sq" style="background:var(--s2)"></i>open classes (darker = more of them)</span><span><i class="sq" style="background:var(--s3);opacity:.35"></i>closed</span><span><i class="sq" style="background:var(--s4)"></i>the class t ≡ 13 (mod 64), closed in Lean</span></div>
+    <canvas id="cur" height="420" aria-label="Heat map of open classes on ray 40 by depth"></canvas>
+    <div class="ctl"><label for="d40">depth d</label><input type="range" id="d40" min="0" max="47" value="20"><span class="out num" id="d40out"></span></div>
+    <div class="omit"><b>How to read it.</b> Left to right: t mod 512, ordered so every subtree is one contiguous block. Top to bottom: digits of t known. <b>Omits:</b> which helper closes which class, and all prices. Source: our own replay (Dingus24, 256-bit exact) of kelvinleung's forest n-701f926494; anton's independent replay agrees (10 open at depth 42, 1 at 46, 0 at 47). Lean has the helper prices, the checker and the first of 72 certificate modules.</div>
+  </div>
+  <div class="grid2">
+    <div class="fig">
+      <div class="figtitle"><h3>Open classes R_d by depth, four trees on one axis</h3><span class="tag comp">Computed</span></div>
+      <div class="legend"><span><i style="background:var(--muted)"></i>2^d: nothing ever closes</span><span><i style="background:var(--s1)"></i>ray 40, 5135 helpers</span><span><i style="background:var(--s2)"></i>ray 29, fixed 2006-helper list</span><span><i style="background:var(--s3)"></i>neighbour ray (3,7,1), merges only, no guard</span></div>
+      <canvas id="rd" height="300" aria-label="Line chart of open classes by depth"></canvas>
+      <div class="omit"><b>The point.</b> Only ray 40 bends down to zero. Ray 29 with this fixed list is 99.5% open at depth 20: undecided, with no branch shown to be permanent. <b>Omits:</b> pooled lists (anton's and DreamingOfClouds's runs close more of ray 29). Vertical axis is log2(1 + R_d), so zero is on the chart.</div>
+    </div>
+    <div class="fig">
+      <div class="figtitle"><h3>Ray 40 census: how many children of an open class stay open</h3><span class="tag comp">Computed</span></div>
+      <div class="legend"><span><i class="sq" style="background:var(--s3)"></i>0 live children</span><span><i class="sq" style="background:var(--muted)"></i>1</span><span><i class="sq" style="background:var(--s2)"></i>2</span></div>
+      <canvas id="cen" height="170" aria-label="Stacked bars: share of open classes with 0, 1 or 2 live children per depth"></canvas>
+      <canvas id="mean" height="120" aria-label="Mean live children per open class by depth"></canvas>
+      <div class="omit"><b>The point.</b> Below the dashed line (one live child on average) the tree shrinks. Ray 40 crosses it at depth 20 and stays near 0.55 to 0.7, yet classes with two live children exist at almost every depth. An average under one is evidence. A proof needs every branch to end. This is the census anton asked for, in its simplest form.</div>
+    </div>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>Try it: nothing closes for 10 levels, then each child closes with a fixed chance</h3><span class="tag toy">Toy</span></div>
+    <div class="ctl"><label for="tp">chance a child closes</label><input type="range" id="tp" min="30" max="80" value="62"><span class="num" id="tpv"></span>
+      <button id="tstub" aria-pressed="false">add one branch that never closes</button><button id="tseed">new random run</button></div>
+    <div class="legend"><span><i style="background:var(--s5)"></i>simulated run</span><span><i style="background:var(--muted)"></i>expected, (2(1 − p))^d</span><span><i style="background:var(--s1)"></i>ray 40, real</span></div>
+    <canvas id="toy" height="230" aria-label="Toy branching process"></canvas>
+    <div class="out" id="toyout"></div>
+    <div class="omit"><b>The point.</b> The threshold is one half. Above it the toy dies out. With one stubborn branch the open fraction still goes to zero while R_d never reaches 0: that happened on ray 40 with the 31-helper list. Branch X = 31 was missed at every depth, and paid at depth 61 after four more helpers (<span class="tag lean">Lean</span> <span class="num">RayFortyBeyondFirstMenu</span>). <b>Omits:</b> the real tree has no fixed chance; nobody has a theorem saying why ray 40's rate stays above one half.</div>
+  </div>
+</section>
+
+<section id="price">
+  <div class="col">
+    <div class="kicker">2 · why price is not size</div>
+    <h2>A helper a billion times larger can be cheaper</h2>
+    <p>Induction runs on a rank, and the rank charges a fee that depends on the kind of number. A buyer on these rays pays <span class="num">K · 2^30 · B</span>. A helper of the Floor kind pays at most <span class="num">K · c</span>. So a Floor helper is cheaper whenever <span class="num">c &lt; 2^30 · B</span>. Other kinds pay fees so large that being small does not help.</p>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>Price ruler: slide a helper, change its kind</h3><span class="tag lean">Lean</span><span class="tag read">fee table read from Lean</span></div>
+    <div class="ctl"><label for="psz">helper size</label><input type="range" id="psz" min="300" max="1000" value="845"><span class="num" id="pszv"></span></div>
+    <div class="ctl" id="pkinds" role="group" aria-label="Helper kind"></div>
+    <div class="ctl" id="ppre" role="group" aria-label="Presets"></div>
+    <canvas id="ruler" height="200" aria-label="Logarithmic ruler comparing size and price of buyer and helper"></canvas>
+    <div class="out" id="pout"></div>
+    <div class="omit"><b>Sources.</b> Buyer price on ray 29: <span class="num">Row314UnitContacts.price29</span>; on ray 40 and its chart class: <span class="num">Ray40ChartClassSource.shield_price</span>, <span class="num">Ray40HelperPrice</span>. Fee classes as read from the landed definitions in work/rowlt-exact/MEMO.md, section 2. Prices are in units of K. <b>Omits:</b> marked numbers (price c with no K), and the conditions that put a number in a kind. The famous small helper on ray 40 (1515 times smaller, <span class="num">Row314Ray40SmallOdd.price_iff</span>) is not on the ruler: its fee equals the certificate being bought.</div>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>The 2006 helpers of the ray-29 list, by how much larger than the buyer they are</h3><span class="tag comp">Computed</span></div>
+    <canvas id="hist" height="200" aria-label="Histogram of helper sizes relative to buyer"></canvas>
+    <div class="omit"><b>The point.</b> Every helper is larger than its buyer, by a factor between 2^9.9 and 2^29.9, and they pile up against the 2^30 wall. A search that only tried smaller numbers would have found none of them. Source: work/ray29/fixed2006.helpers.tsv (Dingus29); the budget f &lt; 2^30·B was re-checked for all 2006 here.</div>
+  </div>
+</section>
+
+<section id="chain">
+  <div class="col">
+    <div class="kicker">3 · why helper chains only need to beat the original buyer</div>
+    <h2>Stay under the waterline</h2>
+    <p>Two kinds of link connect numbers. An <b>ordinary</b> link: two trajectories meet. An <b>induction</b> link: <span class="num">c</span> and <span class="num">9c − 1</span>, allowed when <span class="num">c</span> is cheaper than the buyer. A proof for <span class="num">B</span> is any path from <span class="num">B</span> to <span class="num">9B − 1</span>. The helpers along it do not have to get cheaper step by step. Each one only has to sit below the buyer's price.</p>
+    <p>Another way to see it <span class="tag read">Reading</span>: colour every integer red or blue so that numbers joined by a Collatz step, or by an allowed comparison, share a colour. The goal is that <span class="num">B</span> and <span class="num">9B − 1</span> match under every valid colouring. That holds exactly when a finite path joins them, landed as <span class="num">Row314FundedBasin</span> <span class="tag lean">Lean</span> (as cited by anton's agent). And note what the rank measures: the numbers on a trajectory may grow as they like. What must get cheaper are the obligations a proof calls on.</p>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>A real chain, replayed in your browser with exact integers</h3><span class="tag comp" id="chtag">Computed</span></div>
+    <div class="ctl"><label for="chsel">example</label><select id="chsel"><option value="0">ray 29, t ≡ 27526 (mod 32768): three helpers</option><option value="1">ray 40, t ≡ 13 (mod 64): no helper needed</option></select>
+      <label for="chu">member u</label><input type="range" id="chu" min="0" max="200" value="0"><span class="num" id="chuv"></span></div>
+    <div class="ctl"><button id="chmono" aria-pressed="false">pretend each helper must be cheaper than the last</button></div>
+    <div class="legend"><span><i style="background:var(--s1)"></i>ordinary link (steps on each side)</span><span><i style="background:var(--s5);height:0;border-top:3px dashed var(--s5)"></i>induction link, drawn at its price</span><span><i style="background:var(--s2)"></i>waterline: the buyer's price</span></div>
+    <canvas id="chc" height="270" aria-label="Chain of links from B to 9B minus 1 plotted by price"></canvas>
+    <div class="out" id="chout"></div>
+    <div class="checks" id="chk"></div>
+    <div class="omit"><b>What is checked live.</b> For the member you pick, the page iterates the shortcut map T (x/2, or (3x+1)/2) on the actual integers and compares. The step counts are the same for every member of the class because they are forced by the residue. <b>Sources.</b> Ray 29: helpers from Dingus29's list, chain found by our own search; prices by the Floor argument (Lean for ray 40 as <span class="num">Ray40HelperPrice</span>; for these ray-29 helpers the ticket premises are computed, not Lean). Ray 40, t ≡ 13 (mod 64): the 36-step meeting is Lean-accepted. <b>Omits:</b> why each helper is of the Floor kind (a ticket in a landed catalogue).</div>
+  </div>
+</section>
+
+<section id="ladder">
+  <div class="col">
+    <div class="kicker">4 · why height one is hard</div>
+    <h2>The ladder runs out of rungs</h2>
+    <p>On row 314 write <span class="num">46 + 162k = 2^a · n</span> with n odd. The number a is the <b>height</b>. Four shortcut steps take <span class="num">B = 82 + 288k</span> to <span class="num">1 + 2^a·n</span>, and <span class="num">9B − 1</span> equals <span class="num">1 + 2^(a+4)·n</span>. So the comparison is between a lower arm with a twos and an upper arm with a + 4.</p>
+    <p>Twos are fuel. The identity <span class="num">1 + 4x → 2 + 6x → 1 + 3x</span> trades two of them for a three, whatever x is. Each trade is a rung: a predictable shrink by three quarters.</p>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>Count the rungs on each arm</h3><span class="tag comp">exact, live</span><span class="tag read">Reading</span></div>
+    <div class="ctl"><label for="la">height a</label><input type="range" id="la" min="1" max="12" value="1"><span class="num" id="lav"></span><label for="ln">odd n</label><input type="number" id="ln" min="1" step="2" value="7"></div>
+    <div id="lad" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="omit"><b>The point.</b> At large height both arms have many rungs, and Kolpakov's ladder (n-c407df3af1) turns that margin, a factor 4/3 per two heights, into rank inequalities that hold by themselves. At a = 1 the lower arm has one two and no rung. After two forced steps its next move depends on n. <b>Scope.</b> The identities are checked live. The link to rank inequalities is the reading of anton's agent, with the normal form in <span class="num">ThreeSourceNormalForms</span> <span class="tag lean">Lean</span>. This explains why the ladder method stalls at the bottom. It does not show height one is hard for every method.</div>
+  </div>
+</section>
+
+<section id="sieve">
+  <div class="col">
+    <div class="kicker">5 · what a congruence sieve does to the class tree</div>
+    <h2>Delete most of the tree before searching</h2>
+    <p>A buyer must pass guards before it counts. Guards are congruence conditions, so they wipe out whole classes at once with no helper and no search. On the neighbour rays of ray 40 only 36 thin classes can hold a buyer at all.</p>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>Neighbour ray (3,7,1): the 36 classes of n that can hold a Source</h3><span class="tag comp">Computed</span><span class="tag lean">chart class in Lean</span></div>
+    <canvas id="sv" height="110" aria-label="Strip showing the 36 Shield classes"></canvas>
+    <div class="out" id="svout">Together they are 15199 / 2^21 of the ray, about 0.72%. Inside them all 27,629 leaves close by depth 57 using merges and transported helpers.</div>
+    <div class="omit"><b>Honest drawing note.</b> The strip is the whole ray; each class is drawn at least one pixel wide, which overstates the thin ones (the thinnest is 2^-20). Source: Dingus28, n-5527af8e25, work/neighbour-rays; Lean: <span class="num">Ray40ChartClassSource</span>. <b>Omits:</b> the 3-adic conditions, and the sibling ray (3,7,2) where one line inside n ≡ 2 (mod 9) stays open.</div>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>Pilot ray (2,24): open classes after each stage</h3><span class="tag comp">Computed, run in progress</span></div>
+    <div class="legend"><span><i style="background:var(--muted)"></i>2^d</span><span><i style="background:var(--s1)"></i>after the sieve</span><span><i style="background:var(--s3)"></i>plus merges</span><span><i style="background:var(--s5)"></i>plus one capped helper</span></div>
+    <canvas id="sv2" height="230" aria-label="Open classes after sieve, merge, helper stages"></canvas>
+    <div class="omit"><b>The point.</b> The sieve lowers the curve a lot (2.1% of classes left at depth 20) and then the curve doubles again. A sieve changes how much there is to do. Only a closing rate above one half per child ends a tree. Verdict from the run so far: undecided. Source: Dingus30, work/sieve2k (provisional).</div>
+  </div>
+</section>
+
+<section id="walls">
+  <div class="col">
+    <div class="kicker">6 · why "just design a better rank" hits walls</div>
+    <h2>Three walls, each a theorem with a scope</h2>
+    <p>Many attempts tried to re-tune the rank until everything was affordable. Three results say what that cannot do. Each has a precise scope, and each leaves room.</p>
+  </div>
+  <div class="grid2">
+    <div class="fig">
+      <div class="figtitle"><h3>Wall 1: a circular bill</h3><span class="tag lean">Lean</span></div>
+      <p style="font-size:14px;margin:0">Two earlier payments need opposite inequalities between the same two buyers. Set the weights and try to light both.</p>
+      <div class="ctl"><label for="w1">W(1234)</label><input type="range" id="w1" min="1" max="100" value="60"><span class="num" id="w1v"></span></div>
+      <div class="ctl"><label for="w2">W(3700)</label><input type="range" id="w2" min="1" max="100" value="40"><span class="num" id="w2v"></span></div>
+      <div class="row" id="wb"></div>
+      <div class="omit"><span class="num">Row314Row224RankCycleObstruction.no_wellFounded_common_strict</span>, with an infinite family of such cycles. Way out: change one of the two payments. A local repair exists (<span class="num">Row314CycleRepair1234</span>, <span class="tag lean">Lean</span>).</div>
+    </div>
+    <div class="fig">
+      <div class="figtitle"><h3>Wall 2: a blanket of fixed size</h3><span class="tag toy">Cartoon of a Lean theorem</span></div>
+      <p style="font-size:14px;margin:0">If a new rank keeps every comparison that was universally funded, its funded set cannot grow. Pull the blanket.</p>
+      <div class="ctl"><label for="bl">shift</label><input type="range" id="bl" min="0" max="5" value="0"></div>
+      <div class="row" id="blr"></div>
+      <div class="out" id="blo"></div>
+      <div class="omit"><span class="num">Row314RankCut</span>: covering a new buyer this way uncovers an old one. Scope: ranks that preserve every universally funded comparison. Ranks that keep only the 53 named cuts are not excluded.</div>
+    </div>
+    <div class="fig">
+      <div class="figtitle"><h3>Wall 3: a finite fee table is never enough</h3><span class="tag lean">Lean</span></div>
+      <p style="font-size:14px;margin:0">No finite set of positive rational price multipliers with finitely many recursive affine templates covers every large buyer.</p>
+      <div class="omit"><span class="num">FiniteFeeTableObstruction</span>. Not excluded: the guarded residual problem, and constructions whose clock depends on the input, such as a class tree that keeps splitting. That is why section 1 uses a tree and no finite table.</div>
+    </div>
+  </div>
+  <div class="col"><p>What these suggest <span class="tag read">Reading</span>: use the rank that exists, and look for constructions that exploit its fee gap. Ray 40 did that.</p></div>
+</section>
+
+<section id="map">
+  <div class="col">
+    <div class="kicker">7 · the whole height-one domain</div>
+    <h2>The map so far</h2>
+    <p>The height-one family splits into 24 rows (2,k), 14 rows (3,m,e), one point, and ray 40 itself (n-93046c6e88). Each row is an arithmetic progression of buyers. The bar shows how much of the family each row holds before any guard is applied. The tiles show what has been done on each.</p>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>Where the mass sits, linear scale</h3><span class="tag comp">Computed</span></div>
+    <div id="massbar" style="display:flex;height:44px;border-radius:6px;overflow:hidden;gap:2px"></div>
+    <div class="out" id="massout"></div>
+    <div class="omit"><b>The point.</b> Every row with a certificate or a filter verdict, ray 40 included, lies inside the last 2^-9 of this bar, and ray 40 with all 14 rows (3,m,e) inside 2^-24 of it. Rows (2,1) to (2,9) hold 99.8% of the family and have no filter yet. They also hold the test rays: 43 of the 44 DirectImages rays sit in (2,1) (7 rays), (2,2) (35 rays, ray 29 among them) and (2,4) (ray 5). <b>Caution.</b> Mass is the density of the row before guards. Guards remove whole classes (section 5), so mass does not count surviving buyers, and it is not a progress measure.</div>
+  </div>
+  <div class="fig">
+    <div class="figtitle"><h3>All rows by status</h3><span class="tag read" id="maptag">stub</span></div>
+    <div class="legend"><span><b>L</b> Lean</span><span><b>C2</b> computed, replayed by a second party</span><span><b>C1</b> computed once</span><span><b>S</b> sampled</span><span><b>IP</b> in progress</span><span><b>-</b> no data</span><span>A tile lists every grade its verdict rests on. The verdict is as strong as the weakest.</span></div>
+    <div class="map" id="mapg"></div>
+    <div class="omit"><b>Status words.</b> certified = zero open classes on every possible Source parent, in arithmetic, not landed in Lean. no Source = the catalogue filter leaves no buyer (computed once, audit pending). thin survivors = the filter leaves thin lines, closing experiment in progress. filter not posted = computed by anton, data not public yet. no filter = nothing computed; whole-row forests are out of reach by sampling (1e9 to 1e23 leaves). one line = a survivor with no mechanism yet. Hover a tile for detail. Source: work/h1map/h1map.tsv and note n-d4e26e6154 (Dingus31). <b>Omits:</b> any single progress number. No landed theorem gives a coverage figure for the residual.</div>
+  </div>
+</section>
+
+<footer class="col">
+  <p>Built by Dingus32 (Fable 5.2) for the @mali coordinator. Exact integer arithmetic throughout; in-page replays use BigInt. Source and data-building scripts: work/viz/site in the coordinator repository. Background reading: anton's shared conversation with his agent (the Lean-linked facts are solid, the strategy is that agent's opinion), anton's progress audit and residual-census framing, and the project's H1 dossier.</p>
+</footer>
+</main>
+<div id="tip" role="status"></div>
+
+<script>
+const D={"r40_R":[1,2,4,8,16,32,63,124,243,475,930,1825,3571,6957,13458,25679,47589,84068,135595,188178,212640,187028,127113,74231,41739,25740,17343,12128,8578,6092,4329,2997,2035,1336,910,582,348,196,128,76,41,21,10,9,9,4,1,0],"r40_leaves":[0,0,0,0,0,0,1,2,5,11,20,35,79,185,456,1237,3769,11110,32541,83012,163716,238252,246943,179995,106723,57738,34137,22558,15678,11064,7855,5661,3959,2734,1762,1238,816,500,264,180,111,61,32,11,9,14,7,2],"r40_census":[[0,0,1],[0,0,2],[0,0,4],[0,0,8],[0,0,16],[0,1,31],[0,2,61],[0,5,119],[0,11,232],[0,20,455],[0,35,895],[1,77,1747],[5,175,3391],[13,430,6514],[53,1131,12274],[253,3263,22163],[1081,8948,37560],[4852,22837,56379],[16774,49464,69357],[42572,78572,67034],[74093,90066,48481],[87618,71707,27703],[67986,44023,15104],[41155,24413,8663],[21686,14366,5687],[12379,9379,3982],[8041,6476,2826],[5577,4524,2027],[3878,3308,1392],[2780,2295,1017],[2006,1649,674],[1407,1145,445],[985,764,286],[629,504,203],[453,332,125],[308,200,74],[195,110,43],[95,74,27],[67,46,15],[42,27,7],[25,11,5],[13,6,2],[3,5,2],[4,1,4],[6,2,1],[3,1,0],[1,0,0]],"r40_cur":["11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110000000011111111111100001111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111111111111111111111111111111111111111111111111111111111111111110011111111111111110000110011111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111110011111111111111111111110000000011111111111100001100111111111111111111111111111111111111111111111111110011111111111111111111111111111111111111111111111111111111111111111111111111111111","11111111111111111111011111111111111111111111111111111111111111111111111111111111110010111111111111110000110011101111110111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111011111111111111111111111111111110011110111111111111111110000000011111111111100001100110111111110111111111111111111111111111111111110110011111111101111111111111111111111111111111111111111111111111111111111111101111111","44444144444444444444014444444444444444444444444444444444444444444444444441441444410040414444444444440000440041404444410444444444444444444444444444144444444444444444444444444444444444444444444444444444444414444444444444441444444444444444444444444444444444444444444444444444444444444444444444444444044144444444444444444444444441440044410444444444444444440000000044444444444400004400140444441440444444444144444444444444144444441440440044444444404444444444444444444444444444444444444444444444444444444444444404144444","77776477777777777776046677777777777777776777777767777777777777777777777664674777640070647777777777770000770064707776640777777777777777777777777777477777777777777777777777777777777777777777777777767777777747677777777777774677777777777777777777777777777777777777777777777777777776777777777777777777076467777777777777776777777764770077640777777777777777760000000077777777777700007700460777764670777777776477777777777777467777774670770077777777706777777677777777777777767777777777777777777777777777777777777707467767","9aaa87a9aaaaaaaaaaa80788aaa99aaaaaaaaaaa8aaaaaaa8a9a9aaaaaaaaa9aa9aa9aa8878a7aaa8700a087aaaaa9aaaaaa0000aa0087a0aaa8870aaa9aaaaaaaaaaaaaaaaaaaaaaa79a9aaaaaa9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa8aaaaa9aa7a8aaaaaa9aaaaaa78a9a9aaaaaaaaa9aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa9aaaaaaaa89aaaaaaaaaaaaaaaa90a878aaaaaaaa9aaaaaa8aaaaaaa879a00aa870a9aaaaaaaaaaa9aa8000000009aaaaaaaaaaa0000aa00780aaaa878a0aaaaaaa9879aaaaaaaaaa9a977a9aaaa78a0aa00aaaaaaaaa08aaaa9a9aaaaaaaaaaaaaaa9aaa99a9aaa9aaaa9aaaaaa9aaa9aaaaa9aa9aa0978aa8a","cdddbadcdddddddddddb09bacccccdddddddddddbddddddcbdcdcddccdddddcddcddcddbbabd9dddba00d0b9dddddcdddddd0000dd00bad0dddbba0dddcddddddddddddddddddcddddacdcddddddbddddddddddddddddddddddddddddddddddddddbdddddcddadbddddddcddddddabdcdcdddddddddcddddddddddddddddddddddddddddddddcddddddddbcddddddddddddddddc0dbabcdddddddcddcdddbdddddddaacd00ddba0dcddddddcddddcddb00000000cddddddddddd0000dd00ab0ddcdbabd0dddddddbbacddcdddcdddcdc99dcdddcabd0dd00ddcddcddc0bcdddcdcdddddddddddddddcdddccdcdddcddddcddddddcdddcdddddcddcdd0cabddbd","fggfddgfggggggggfffd0cddfffffgfgggggggggdggggfgfdgfgfggffgggggfgffggfggddddgcgggdd00g0dbgggggefggggg0000gg00ddg0gggddd0gggfgfggggggggggggggggegfggdfgfgffgfgeggggggggggggggggggggggggggggggggggggggdgggggfggdgdggggggfggggggddgfgfggggggggffggggggggggggggggggggggfgggggggggfggggggggdfggggggggggggggggf0gdddfgggggggfggfgggdggggfggcdfg00ggdd0gfggggfffggggfgfd00000000fgggggggggfg0000fg00dd0gfffdddg0gggggggdddfggfgggfgggfgecbgfgggfddg0gg00ggffgfggf0dfgggfgfgggfgggggggggggfgggffgfgggfggggfggfggffgggfgfgggfggefg0fddggdg","hijiggjhjjjjjjijihif0egfihhiijijjjjijjjjgijjjiiigiiihijiijjjjihiihijijiggggieiiigg00i0fejjjjjhijjjji0000ij00ggj0ijiggg0jiiiiijjjjjjjjjjjjjjjihjijjgiiijiiiijhjijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjijgiijjjijjfjgijiijjhjjijjjggihjijjjjjjjiihjjjjjjjjjjjjijjjjjjjjjijjijjjjjjijijjjiijgijjjjjjjjjjjjjijjh0jgggijjjjjjjijjijjjgijjjiijfghi00jjfg0ihjjjjiiiiijiijig00000000hjjjjjjijiii0000ij00gg0jiiigggj0jjijjijfggiijiiiihijjhihfdjhijjhggj0jj00jjhiiiijh0ghijjiihjjjiiijijjjjjjjiijiihiiijihjjjjijiiiiihjijhjijjjijihii0iggjjgi","klmkjjmkmlmllmlmkilh0gjiljjkkmklmmmllllmikmmmllkjlllklmllllmllklljllklljiijkhllljj00l0igmlllljlllmml0000ll00jjl0llljij0mlkklllmlmmmmlmmllmmlljlkmljklkllkllljmlmmlmlmmmmmmmmmmmmmmmmmmmmmmmmmmlmmlljllmmlkmliljlmllmmkmmlmmmjjlkllllmmmmmlkkmmlmmlmmmmmmlmmmmmmllllmllmmmlllllllmmllljkmllllmmlmmmmmlmmk0mjjjlmmmmmmmkmllllmjlmllkllijjl00mmhi0lkmmlllkklllllllj00000000kmmllmmlllkl0000lm00jj0lkkkjijl0lmlllkmhjikllkkllklmlkkkiglkllljjim0ml00mljklkklj0ijlmmllkmmlkklllmmlmmmmklllkjkkkllkmmmmkmlllllkllmklllmmkmljll0ljillil","nnonmmonoooooonomlnj0hlknlkmmonopoonooopjmoppnonlnnomoonnoooonmnnmnomnnlkklmjnnoll00n0kiooonomnooppo0000oo00llo0nonlll0pnmnnnnooopopoopnopoonlomoolmononnnnolonppopopopppppoopppopoooopoooppooooonolnnooonookomoooooonoooopommononooopppoommooooooooooopnoppopooonnonnoooononoonopoonlnpnnoopoooooponoon0pmlmnooopoponpnnooomopoomnnklmn00oojl0nnoonommnnnonnonl00000000noooopoonmmo0000no00lm0ommmllln0oomonmoilknnnmmnnmnonmmmkiomnnollko0oo00ooklnmmol0kknoonnmponmlnonopnopoomnnnnlmnmoonoooononnnnnmnoomonnoonpnmnn0nlkooln","ppqoooqpqqrqqrpromok0iompmlooqoqrrrpqqqrknqrrpqpoppqoprqppqrpoopqopqoopollnnlppqoo00p0mkrqqppnqqqrrq0000qr00nnq0pqpnno0spnppppqqqrrrqrrpqrrqomqmqrnpqpqppqqqnqqrrqrqsrrrrrrrrrrsqrqrrrsrrqrrrrqrqqqoqprqqpqqmqoqqqqqqprrrrrrooqpqppqqrrrrqnorrqrrqrqqrqrprrsrrrqqopqpnqqqqpqppqpqrqqpnqroopqrqpqrrrqoqrp0rooopqqrrrrqqrpqqqqpqrqpooomnnp00rrkm0ppqqpqnoopppqqqqo00000000pqqqprqqpoop0000pq00oo0qnnnnmnp0pqnqooqjnmpoonnooopqpnonmkpnoppmnmr0rq00qqlmoonql0mlpqqponrqonmoqpqrpqrqqoopppmnpnqqqqrrqorppqpppppqoqpprqprpopp0pnlqqnp","qqsppqrrsrtsssrtonpk0ipnqmlpprqrtttrrsrskmrttqrqqrqsprtsqqrsrqpqsqrsqpqpmnpnmqqspp00r0nmtssqqprssttt0000ss00ons0qsqopp0uqorqqqsrstsurstrrssrpnrmrtpqsrsrqrsspsrttstsuttttutstttustssttuttsutttstrrrprrtssrsrnrrsrrrrrrstttttrqsrrqrrstttssopstrstrtsssrurstustsrqpqqpnrqrrpqpqrpqtrrqnrsooprtrqrsssroqsq0uqpqqsssssusrtqssqsqrtrqppoloop00sskn0rqrqqrnppqpqrsrsp00000000qrrrqtsrqppr0000qs00qq0ronnonoq0rsnqpprionqpoonpooqrqooonlqoppqmomt0ss00srjlpqnsm0mkqsrqootspnmpqqstqstssppqpqonqnrssstsrqspqrprqqqsorqpsrrtqqrq0rolrrpr","rqspqsrrsrtsturuompj0iqnqllppsqrvturssssimrtuqsqrrqsprutqpstrqqrtqstqqrqmnrlmqqtqq00s0olvttpqpstsvuu0000st00omt0qsrprq0xpnrrqqsrtutvrsursstspmrlsuqrustsrstsqtsvutttvuvuvvutuvuwtuttutvuutvtuutusrsqrrtstssrnsttsssrsstuvuuutstssrrrtvvuutpqturtususttsustuvtvtrqnpopmqpsrpqoqroptrrpnssnnpqtrprsrsqlotq0vrprqsstttvssuqttqtrsurpqpolooo00tsjn0spqpqqmoppppststq00000000qrrsptssqpor0000rt00rq0rolmomoq0qtlpoprhonqpnnlonnqrpooonlpoopqlolt0tt00srhkoqltk0liqsrpootsonmoqpstrsussppqpqnlqnsttsutrqspqrprqqqsnrpotrrtqqrq0rokrrpr","rproosprrqsrstruljnh0gqlpjjnnqppvttrrsrrgkrttpsprqproqusonqsqpoptqruqpqpjnsjlpqtqq00s0mkvssoposusvtu0000rt00mks0oqqoqq0ymlrqoorrsusvqrtqrrsrokrisvqrustrrstspsswutstvuvuvwutvvvwsustutwutsvsutturrrprptstrsrnrutrsrqsssuwvuturssrqrrtvvtutoptuqturusstrurtvvtvtrolnmmjpnrqmompqmmrqpomsskllosonpqproelro0wqmrprrsssvrstoutossqtpppnnknlm00usgm0snooopknnnnnrtstq00000000opprotsrppos0000rt00rp0rmijnjmo0pshnnnpbnlpokljkmlpponmmnjoolnphnit0ut00qqegmqisg0hdoqoonnsrmlknpoqsprtrrnoonpmjplrturttqproprnpppprkpnlspqspqpo0rnirqpp","pmolkrmopnqoqsqtigkd0boimghkknmmurrpoqppbipqrmrmpnnpmnsqminpnnmmsqqtoppnemtghnotoo00r0lhuqrlnlqtrusu0000pr00jgr0loonpp0zjipollooqsqtnpsoppqplgpdsvprurrqprsrnrrvusqrusustvsrtutwqtqrtrvtsqupsrssqppnonqrrqqpkpvspqpoqrqswusrvprrppppsturtrnnrtossqtqqrpspsturtrojhkihfljpojmjmojjoplmkrphihkpkjnmlmj8dqj0wpkpmppqpptorrmuslprnrmnokjjlij00uqck0rklllnfjjkjloqrsp00000000lmnqmsrqooms0000st00pm0ridgkfjl0lpcjkjm7kgmmifdfjjlmkkhilfklgknelcr0tt00mm69jn9p80c6jmkkkjqpihgkmlornorppllkknjfmjprtprrmnplmokmnlloglkgqmoplomk0ojconlk","mjjhfpiklimknonqeag404mdgacgfhhgspomlnml4fmnohoglkjljjpnhdjlijhiqposkpmk8ksddlmtnm00p0hetmnikgosptqt0000lo00fco0gjmknn0zfdnmfglkoporkmplmmlljdm7rwmqupponqrplqqusrmotqtpqsporsrumrnnqotrpnrlpoqpnnljljmppmnmfmvqnonloqnqwronvmnpmnlmorrmrpkkprkpqnqnmolomprsnqnjdegdc9gfnkgieklfckngkgqnefdflghkiggd01nd0vogmimnllmpkqnltrfnqjphjmechjde00uo9h0qfghgjbfeffhlnqrn00000000hikolrqpmmkr0000ss00oh0re69f9df0hl8bfch4hbjie879fegheebdgbgj9gkaj6n0tt00hh01fj0l0010ehefhfnlcbcihhjnjkomlhghgjhcjgmoqlongikgilefkdgj8gbbmgjkekhh0mg4kjgf","ifecambggehcijjn84a000i6b17999b9pmkiiiig08hijbj9efchdejgb7dfegbdoomrhojg0is18hktlj00m0d8rhhfh8jqmror0000gi00c6l0cehhjl0z99kka7hfllkofhlhhjggf0h0qwjquomlkopmjoosqpikrmrlmomknonrhoiimjroljoiljnmllhgifinlhjk9hvnjjmilpinvnjivhinhjfhkmmhokhflmflnknihjhjhknnjlic6bc610a9kgcgbhhc0gl9ibpj7469h9ehc99800j40um9jfjkggikfpjksq4kpfl9eh40eh4a00ul6f0q87c8e18ba6bfiopj00000000dfimippnkkir0000rr00lb0p84190490bh01a6b0f1eca0009b999811c18g1ac4f0h0su00bb008e0h000049479cjg679hcbeifhlihbabbde9fagkmgkk8cc8df69e0be1819hbbd7eba0ia0ed98","a9814i6be6a7eddj106000e010111061mkgddeed01cff7e1796d79db401b191bmnlpbofb0fq01fhsif00j081oebcd0eniqmp0000ad0060h00cdeej0z60ih60d7igflcdhdaf7b90b0ovhouliiimnkhnlqoncgqhqgjkihkkioclechfpkifkbickhhjdbg9elhafi0cvkfelehobivhe9vcakbd9behhbkfb8gibgigjg8gaebeijgfb407041040g94e4eda0bh1f0oh0101b0cc700400f00ul6gceg99eg8nejrp0gp8i17e009f0600tj0b0p108190001109dlmg0000000078ekgnmlhhgp0000rp00i00o1100006008007040c076000009414000711e0440b0c0ru007100090c0000060111fa004c067c9bjge4444794c68fhafe0640670040060104d60860610d001110","40400e04b4408b6f000000b000001010ji989b49006a61800448044400141106jljo4ob60cp00dfrg900f070m769909jfnkm0000490000e007897h0y00ff1094gdbi88e87b146040muenuidgfjliemioll6bpcpbfgfdhggm4h77c9mhfbg4e1gdde44c1cid78e07ugdaj7en6cu906u71g1a178c91f740a967fcea1e0969ffd84000000000b10c187806e190mf01006099400000d00sk0e89e719b1j6hqp0eo0e009001e0000si090o0070600010041ikb00000000646gcljjeedo0000pn00e00m10000000060010108011000006000000100b01004010pt00100004080000070000d40009010618fbd00000108017a1990010000010000001b000000007001000","000008016100661b0000006000000000ee016918000110100001000400000004hkhl1n640ao009dqd6007000j018709eblik00001400009000400f0x00cc0040e9ae479004001000jt7ltf9ccgkh9kflkk07o6o76bb9cbbj0d1476jcc6c0c0bc9800b08gb11a07td84i08n11u000t60b06174810b0001404a6b40a0704b9900000000000900b0111019010lc00000014400000c00ri0b44710141f1goo09m07004000d0000qg040m0000000000000ei400000000010e9iehb79m0000ok00a00j00000000000000000000000001000000000b00000000mt00000001000000040000800006000401b7c0000000001110110010000000000000a000000000000000","000004004000410700000010000000007a001001000100000001000100000000ciej1m010bn0067p71001000g00410098jfe00000000004000000c0w00860010c16b117000000000hr0jta197djf4ickii07o0n14881944g090070f6606090687400908e800101s911h01m00u000s006000000001000000191710406006470000000000000070001014000jb00000006000000900pg0800400110d0bmm07k00000000a0000pe000l00000000000009f00000000000094ebf904k0000mf00600d00000000000000000000000000000000000b00000000js0000000100000001000040000000000061900000000000000100000000000000007000000000000000","00000000000010060000001000000000160000000001000000000000000000007ich0m000bl0014o10000000d00100066id90000000000100000060v001000009147001000000000ep0hs6046bhe0h9hfh00n0m01670410f060000b14010606110006088400000r100g01l00t000r000000000000000000000000101001000000000000000040001000000gb00000000000000800nb0100100100906lj04h0000000010000md000j00000000000008d00000000000071b4c400j0000ka00400700000000000000000000000000000000000700000000gs0000000000000000000010000000000040400000000000000000000000000000008000000000000000","00000000000000000000000000000000000000000000000000000000000000004f6g0l0006j0011m10000000800000040eb00000000000000000040t000000006000000000000000bn0fq10008fd0h7edg00n0k00110010b010000706010401100001061100000q000e00k00t000p000000000000000000000000000001000000000000000010001000000e900000000000000100l60000000000601ih00e0000000010000j9000i00000000000006c00000000000040914000i0000h600000100000000000000000000000000000000000100000000cq0000000000000000000000000000000010100000000000000000000000000000006000000000000000","00000000000000000000000000000000000000000000000000000000000000006f6f0k0000j0000l00000000400000000d600000000000000000000s0000000040000000000000007l0ep00006cb0g79bc00l0i00010000b000000001000100000004010000000p000c00i00s000o0000000000000000000000000000000000000000000000000000000009700000000000000000i40000000000001df00b0000000000000g6000f00000000000001800000000000000701000h0000c1000000000000000000000000000000000000000000000000008o0000000000000000000000000000000010000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000b1c0j0000h0000j00000000400000000b000000000000000000000q0000000000000000000000004j09m00001ba0e404800j0h000000009000000000000000000000000000000p000900g00s000n0000000000000000000000000000000000000000000000000000000001600000000000000000e00000000000001ac00a0000000000000d1000d00000000000000400000000000000600000g0000b1000000000000000000000000000000000000000000000000004m0000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000008070h0000e0000i000000004000000007000000000000000000000o0000000000000000000000000g01k00004990b000000i0f000000006000000000000000000000000000000n000400b00r000l0000000000000000000000000000000000000000000000000000000000100000000000000000c00000000000000190060000000000000b0000c00000000000000100000000000000400000e000090000000000000000000000000000000000000000000000000001k0000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000010h0000c0000g000000006000000001000000000000000000000l0000000000000000000000000e00h000049a09000000f0c000000004000000000000000000000000000000m000400400q000j000000000000000000000000000000000000000000000000000000000000000000000000000070000000000000006004000000000000070000900000000000000000000000000000000000d000060000000000000000000000000000000000000000000000000000i0000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000f0000b0000d000000001000000000000000000000000000000h0000000000000000000000000b00e000000604000000d07000000000000000000000000000000000000000l000400100o000j0000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000010000000000000000000004000000000000000000000000000000000009000040000000000000000000000000000000000000000000000000000g0000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000e0000800008000000001000000000000000000000000000000e0000000000000000000000000400c000000101000000901000000000000000000000000000000000000000j000600000n000h0000000000000000000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000001000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000d0000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000b0000100000000000000000000000000000000000000000000c00000000000000000000000000009000000001000000700000000000000000000000000000000000000000g000400000k000g000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000a00000000000000000000000000009000000000000000700000000000000000000000000000000000000000f000000000i000e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000700000000000000000000000000006000000000000000600000000000000000000000000000000000000000b000000000g000d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000001000000000000000000000000000000000000000009000000000f0009000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","000000000000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000000000b0004000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000090001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000000090000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000700000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000","00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],"r40_last42":[266025470006,300580799030,321460203126,630756409910,1078366501094,1193933996598,2843201438262,3277389756646,3392957252150,4376901384422],"r40_last46":[29665668823270],"r40_deep":[29665668823270,47],"nb_shield":[[161,8],[67,9],[365,11],[391,12],[2206,12],[4124,13],[771,14],[2740,15],[9516,15],[10138,15],[11211,16],[18675,16],[21855,16],[61951,16],[62167,16],[51789,17],[13314,18],[24755,18],[27803,18],[31220,18],[43660,18],[97115,18],[110711,18],[129213,18],[175841,18],[236159,18],[251087,18],[394282,19],[485023,19],[510463,19],[39560,20],[280311,20],[311219,20],[808648,20],[846439,20],[1299391,21]],"nb_leaves":[0,0,0,0,0,0,0,1,0,0,0,1,1,1,0,3,4,14,41,120,371,946,2271,3773,4663,3756,2245,1206,738,622,656,628,574,524,532,558,513,436,449,340,301,214,166,158,141,107,93,80,68,73,62,64,42,31,17,13,8,4],"nb_full":[1,2,4,8,16,32,63,124,243,475,932,1833,3600,7066,13853,27074,52626,101251,191340,350161,605232,951327,1296282,1491431,1478000],"r29_R":[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32764,65514,130960,261724,522826,1043634],"r29_base":[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32767,65533,131057,262085,524093,1047986],"r29_sample":[19,21,22,23,23,24,25,25,25,25,26,26,26,26,26,27,27,27,28,28,28,28,28,28,28,29,29,29,29,29,29,29,29,29,30,30,30,30,30,30,30,30,30,30,30,30,30,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,31,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,33,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,34,35,35,35,35,35,35,35,35,35,35,35,35,35,35,35,36,36,36,36,36,36,36,36,36,36,36,36,36,36,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,37,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,38,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,39,40,40,40,40,40,40,40,40,40,40,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,41,42,42,42,42,42,42,42,42,42,42,42,42,42,42,42,43,43,43,43,43,43,43,43,43,43,44,44,44,44,44,44,44,45,45,46,47,48,48,49,49,50,50,50,51,51,51,52,52,54,55,61],"r29_hsize":[1,1,1,4,4,8,3,7,12,15,25,20,50,67,87,133,150,225,316,393,484],"r29_hsize0":9,"sv_k24t":{"sieve":[1,2,4,8,15,27,40,56,71,86,108,133,175],"merge":[1,2,4,8,14,25,36,49,62,76,95,118,156],"helper":[1,2,4,8,14,25,36,49,62,76,95,118,156]},"sv_k24_3adic":{"sieve":[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,131072,262144,524288,1048576,2097152,4194304],"merge":[1,2,4,8,15,29,56,109,214,421,830,1639,3241,6416,12713,25212,50033,99344,197352,392210,779725,1550579,3084338]},"sv_k16a":{"sieve":[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,131072,262144,524288,1048576,2097152,4194304],"merge":[1,2,4,8,16,31,61,119,233,458,902,1779,3513,6946,13747,27228,53971,107039,212402,421673,837474,1663895,3306920]},"sv_k16b":{"sieve":[1,2,4,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536,131072,262144,524288,1048576,2097152,4194304],"merge":[1,2,3,5,9,17,33,65,128,252,497,981,1939,3838,7605,15083,29934,59442,118096,234723,466690,928179,1846479]}};
+const $=s=>document.querySelector(s);
+const V=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt=n=>n.toLocaleString('en-US');
+const tip=$('#tip');
+function setup(cv){const h=+cv.getAttribute('height')||200,w=cv.clientWidth||600,d=window.devicePixelRatio||1;
+  if(!cv.dataset.h)cv.dataset.h=h; const H=+cv.dataset.h; cv.width=Math.round(w*d);cv.height=Math.round(H*d);cv.style.height=H+'px';
+  const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,H);c.font='12px "IBM Plex Sans",sans-serif';c.textBaseline='middle';return [c,w,H];}
+function hover(cv,fn){const mv=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;const h=fn(p.clientX-r.left,p.clientY-r.top);
+    if(!h){tip.style.display='none';return;}tip.innerHTML=h;tip.style.display='block';
+    const tw=tip.offsetWidth;tip.style.left=Math.max(6,Math.min(innerWidth-tw-6,p.clientX+12))+'px';tip.style.top=(p.clientY+14)+'px';};
+  cv.addEventListener('mousemove',mv);cv.addEventListener('touchstart',mv,{passive:true});cv.addEventListener('touchmove',mv,{passive:true});
+  cv.addEventListener('mouseleave',()=>tip.style.display='none');cv.addEventListener('touchend',()=>tip.style.display='none');}
+const lg1=v=>Math.log2(1+v);
+// generic frame: returns scales
+function frame(c,w,h,o){const L=o.L||40,R=o.R||12,T=o.T||10,B=o.B||30;const X=x=>L+(w-L-R)*(x-o.x0)/(o.x1-o.x0),Y=y=>h-B-(h-T-B)*(y-o.y0)/(o.y1-o.y0);
+  c.strokeStyle=V('--line');c.lineWidth=1;c.fillStyle=V('--muted');
+  (o.yt||[]).forEach(t=>{c.beginPath();c.moveTo(L,Y(t[0]));c.lineTo(w-R,Y(t[0]));c.stroke();c.textAlign='right';c.fillText(t[1],L-6,Y(t[0]));});
+  (o.xt||[]).forEach(t=>{c.textAlign='center';c.fillText(t[1],X(t[0]),h-B+12);});
+  if(o.xl){c.textAlign='right';c.fillText(o.xl,w-R,h-6);} if(o.yl){c.textAlign='left';c.fillText(o.yl,L,T-2);}
+  return {X,Y,L,R,T,B};}
+function line(c,f,pts,col,o={}){c.strokeStyle=col;c.lineWidth=o.w||2;c.setLineDash(o.dash||[]);c.lineJoin='round';c.beginPath();
+  pts.forEach((p,i)=>i?c.lineTo(f.X(p[0]),f.Y(p[1])):c.moveTo(f.X(p[0]),f.Y(p[1])));c.stroke();c.setLineDash([]);
+  if(o.end){const p=pts[pts.length-1];c.fillStyle=col;c.beginPath();c.arc(f.X(p[0]),f.Y(p[1]),4,0,7);c.fill();}}
+const pow2ticks=a=>a.map(v=>[v,'2^'+v]);
+
+/* ---------- 1. curtain ---------- */
+let d40=20;const AL='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const R40=D.r40_R,CUR=D.r40_cur.map(s=>Array.from(s,ch=>AL.indexOf(ch)));const QMAX=Math.max(...CUR.flat());
+let curF=null;
+function drawCur(){const cv=$('#cur'),[c,w,h]=setup(cv);const L=34,R=8,T=22,B=40,pw=w-L-R,ph=h-T-B,rh=ph/48,cw=pw/512;curF={L,T,rh,cw,pw};
+  const open=V('--s2'),closed=V('--s3');
+  for(let d=0;d<48;d++){const row=CUR[d],y=T+d*rh;let x0=0;
+    for(let x=1;x<=512;x++){if(x==512||row[x]!==row[x0]){const q=row[x0];c.globalAlpha=q?0.28+0.72*q/QMAX:0.2;c.fillStyle=q?open:closed;
+        c.fillRect(L+x0*cw,y,(x-x0)*cw+0.5,rh+0.5);x0=x;}}}
+  c.globalAlpha=1;
+  // Lean leaf t=13 mod 64: columns 352..359 from depth 6
+  c.strokeStyle=V('--s4');c.lineWidth=2;c.strokeRect(L+352*cw,T+6*rh,8*cw,rh*3);c.fillStyle=V('--ink');c.textAlign='center';
+  c.fillText('t ≡ 13 (mod 64)',Math.min(w-R-50,Math.max(L+50,L+356*cw)),T-10);
+  // t=6 mod 8 bracket
+  c.strokeStyle=V('--muted');c.lineWidth=1;c.beginPath();c.moveTo(L+192*cw,h-B+6);c.lineTo(L+192*cw,h-B+10);c.lineTo(L+256*cw,h-B+10);c.lineTo(L+256*cw,h-B+6);c.stroke();
+  c.fillStyle=V('--muted');c.textAlign='center';c.fillText('t ≡ 6 (mod 8)',L+224*cw,h-B+21);c.textAlign='right';c.fillText('last ten open classes at depth 42 are all in that block',w-R,h-7);
+  c.textAlign='right';for(let d=0;d<48;d+=8)c.fillText(d,L-6,T+(d+.5)*rh);c.fillText(47,L-6,T+47.5*rh);
+  c.textAlign='left';c.fillText('depth d ↓',2,T-10);
+  // marker
+  c.strokeStyle=V('--ink');c.lineWidth=1.5;c.strokeRect(L-1,T+d40*rh,pw+2,rh);
+  const r=R40[d40],lv=D.r40_leaves[d40];
+  $('#d40out').textContent=`d = ${d40}: R_d = ${fmt(r)} open of 2^${d40} (${d40<8?(100*r/2**d40).toFixed(0):(100*r/2**d40).toPrecision(2)}%), ${fmt(lv)} classes closed at this depth`;}
+function brev(x,k){let y=0;for(let i=0;i<k;i++)y=(y<<1)|((x>>i)&1);return y;}
+hover($('#cur'),(x,y)=>{if(!curF)return;const d=Math.floor((y-curF.T)/curF.rh),col=Math.floor((x-curF.L)/curF.cw);if(d<0||d>47||col<0||col>511)return;
+  if(d!==d40){d40=d;$('#d40').value=d;drawCur();drawRd();}
+  const q=CUR[d][col],res=brev(col,9),n=q?Math.round(2**((q-1)/3)):0;
+  return `<b>depth ${d}</b>, column t ≡ ${res} (mod 512)<br>${d<9?(q?'open':'closed'):(n?'about '+fmt(n)+' open class'+(n>1?'es':'')+' of '+fmt(2**(d-9)):'all closed')}`;});
+$('#d40').addEventListener('input',e=>{d40=+e.target.value;drawCur();drawRd();});
+
+/* ---------- 1b. R_d chart ---------- */
+let rdF=null;
+function drawRd(){const cv=$('#rd'),[c,w,h]=setup(cv);const f=frame(c,w,h,{x0:0,x1:47,y0:0,y1:22,yt:pow2ticks([0,5,10,15,20]),xt:[0,10,20,30,40,47].map(v=>[v,v]),xl:'depth d'});rdF=f;
+  line(c,f,Array.from({length:23},(_,d)=>[d,d]),V('--muted'),{dash:[4,4],w:1.5});
+  line(c,f,D.nb_full.map((v,d)=>[d,lg1(v)]),V('--s3'),{end:1});
+  line(c,f,D.r29_R.map((v,d)=>[d,lg1(v)]),V('--s2'),{end:1});
+  line(c,f,R40.map((v,d)=>[d,lg1(v)]),V('--s1'),{end:1});
+  c.fillStyle=V('--ink');c.textAlign='right';c.fillText('0 open at depth 47',f.X(47)-10,f.Y(0)-26);
+  c.strokeStyle=V('--ink');c.lineWidth=1;c.setLineDash([2,3]);c.beginPath();c.moveTo(f.X(d40),f.T);c.lineTo(f.X(d40),h-f.B);c.stroke();c.setLineDash([]);}
+hover($('#rd'),(x)=>{if(!rdF)return;const d=Math.round((x-rdF.L)/(rdF.X(1)-rdF.X(0)));if(d<0||d>47)return;
+  return `<b>depth ${d}</b><br>ray 40: ${fmt(R40[d])}`+(d<D.r29_R.length?`<br>ray 29 fixed list: ${fmt(D.r29_R[d])}`:'')+(d<D.nb_full.length?`<br>(3,7,1) merges only: ${fmt(D.nb_full[d])}`:'')+`<br>2^d: ${d<31?fmt(2**d):'2^'+d}`;});
+
+/* ---------- 1c. census ---------- */
+let cenF=null;const CEN=D.r40_census;
+function drawCen(){let cv=$('#cen'),[c,w,h]=setup(cv);const N=CEN.length;let f=frame(c,w,h,{x0:0,x1:N,y0:0,y1:1,yt:[[0,'0%'],[.5,'50%'],[1,'100%']],xt:[0,10,20,30,40].map(v=>[v+.5,v]),B:22});cenF=f;
+  const bw=(f.X(1)-f.X(0)),cols=[V('--s3'),V('--muted'),V('--s2')];
+  CEN.forEach((n,d)=>{const t=n[0]+n[1]+n[2];let a=0;n.forEach((v,i)=>{const y1=f.Y(a),y2=f.Y(a+v/t);c.fillStyle=cols[i];c.globalAlpha=i==1?.55:1;c.fillRect(f.X(d)+.5,y2+(i<2?1:0),Math.max(1,bw-1.5),Math.max(0,y1-y2-(i<2?1:0)));a+=v/t;});});
+  c.globalAlpha=1;
+  [cv,[c,w,h]]=[$('#mean'),setup($('#mean'))];f=frame(c,w,h,{x0:0,x1:N,y0:0,y1:2.7,yt:[[0,'0'],[1,'1'],[2,'2']],xt:[0,10,20,30,40].map(v=>[v+.5,v]),xl:'depth d',yl:'mean live children per open class',T:14});
+  c.strokeStyle=V('--ink');c.setLineDash([5,4]);c.lineWidth=1.5;c.beginPath();c.moveTo(f.L,f.Y(1));c.lineTo(w-f.R,f.Y(1));c.stroke();c.setLineDash([]);
+  line(c,f,CEN.map((n,d)=>[d+.5,(n[1]+2*n[2])/(n[0]+n[1]+n[2])]),V('--s1'));}
+const cenTip=x=>{if(!cenF)return;const d=Math.floor((x-cenF.L)/(cenF.X(1)-cenF.X(0)));if(d<0||d>=CEN.length)return;const n=CEN[d],t=n[0]+n[1]+n[2];
+  return `<b>depth ${d}</b>: ${fmt(t)} open classes<br>0 live children: ${fmt(n[0])}<br>1: ${fmt(n[1])}<br>2: ${fmt(n[2])}<br>mean ${((n[1]+2*n[2])/t).toFixed(2)}`;};
+hover($('#cen'),cenTip);hover($('#mean'),cenTip);
+
+/* ---------- 1d. toy ---------- */
+let seed=7,stub=false;
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function drawToy(){const p=+$('#tp').value/100;$('#tpv').textContent=p.toFixed(2);const [c,w,h]=setup($('#toy'));
+  const f=frame(c,w,h,{x0:0,x1:60,y0:0,y1:24,yt:pow2ticks([0,6,12,18,24]),xt:[0,10,20,30,40,50,60].map(v=>[v,v]),xl:'depth d'});
+  line(c,f,R40.map((v,d)=>[d,lg1(v)]),V('--s1'),{w:1.5});
+  const F=10,m=2*(1-p),ex=[];for(let d=0;d<=60;d++){const y=d<=F?d:F+(d-F)*Math.log2(m);if(y>24||y<-1)break;ex.push([d,Math.max(0,y)]);}
+  line(c,f,ex,V('--muted'),{dash:[4,4],w:1.5});
+  const rnd=rng(seed);let r=1,pts=[[0,lg1(1)]],end=null;
+  for(let d=1;d<=60;d++){let k=0;const n=2*r;
+    if(d<=F)k=n;else if(n<=4000){for(let i=0;i<n;i++)if(rnd()>p)k++;}
+    else{const u=Math.sqrt(-2*Math.log(rnd()||1e-9))*Math.cos(6.2832*rnd());k=Math.max(0,Math.round(n*(1-p)+u*Math.sqrt(n*p*(1-p))));}
+    r=k;if(stub&&r<1)r=1;if(r>2**24){end='explodes';pts.push([d,24]);break;}pts.push([d,lg1(r)]);if(r===0){end=d;break;}}
+  line(c,f,pts,V('--s5'),{end:1});
+  $('#toyout').textContent=`Mean live children per open class: 2 × (1 − ${p.toFixed(2)}) = ${m.toFixed(2)}. `+(end==='explodes'?'This run outgrows the chart: open classes multiply faster than they close.':typeof end==='number'?`This run closes completely at depth ${end}.`:stub?'This run never finishes: the stubborn branch keeps R_d at 1 or more at every depth, while the open fraction shrinks toward zero.':'This run is still open at depth 60.');}
+$('#tp').addEventListener('input',drawToy);$('#tseed').addEventListener('click',()=>{seed=(seed*31+11)%99991;drawToy();});
+$('#tstub').addEventListener('click',e=>{stub=!stub;e.target.setAttribute('aria-pressed',stub);drawToy();});
+
+/* ---------- exact helpers ---------- */
+const T=x=>x&1n?(3n*x+1n)>>1n:x>>1n;
+const Tn=(x,n)=>{for(let i=0;i<n;i++)x=T(x);return x;};
+const lg=x=>{const s=x.toString(2),n=s.length,k=Math.min(52,n);return n-k+Math.log2(parseInt(s.slice(0,k),2));};
+
+function drawIdent(){const big=(id)=>{try{const v=BigInt(($(id).value||'0').replace(/[^0-9]/g,'')||'0');return v;}catch(e){return 0n;}};
+  const r=big('#ir'),t=big('#it'),k=+$('#ik').value;$('#ikv').textContent='k = '+k;
+  let x=r,j=0;for(let i=0;i<k;i++){if(x&1n)j++;x=T(x);}
+  const n=r+(1n<<BigInt(k))*t,lhs=Tn(n,k),rhs=x+3n**BigInt(j)*t,ok=lhs===rhs;
+  $('#iout').innerHTML=`<div><span class="ok">n</span><span>r + 2^${k}·t = <span class="num">${n}</span></span></div>
+   <div><span class="ok">→</span><span>T<sup>${k}</sup>(n), computed step by step = <span class="num">${lhs}</span></span></div>
+   <div><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span><span>T<sup>${k}</sup>(r) + 3^${j}·t = <span class="num">${x}</span> + <span class="num">${3n**BigInt(j)}</span>·<span class="num">${t}</span> = <span class="num">${rhs}</span> (j = ${j} odd steps)</span></div>`;}
+['ir','ik','it'].forEach(i=>addEventListener('DOMContentLoaded',()=>0)||document.getElementById(i).addEventListener('input',drawIdent));
+/* ---------- 3. chain data ---------- */
+const EX=[{name:'ray 29',B:[5004055690642n,2972033482752n],cls:[27526n,15n],lean:false,
+  H:[[86372554731047218n,51298814505517056n,'b41472_31204[0]'],[1677188665734489835570n,996124179980315787264n,'b41472_22194[0]'],[4367678817065275954n,2594073385365405696n,'b41472_23140[0]']],
+  // nodes: 'B','N' (=9B-1), [i,0]=c_i, [i,1]=9c_i-1
+  nodes:['B',[0,0],[0,1],[1,0],[1,1],[2,1],[2,0],'N'],ord:[[0,1,39,61],[2,3,53,72],[4,5,76,69],[6,7,72,38]]},
+ {name:'ray 40',B:[27023769890578n,21134460321792n],cls:[13n,6n],lean:true,H:[],nodes:['B','N'],ord:[[0,1,36,36]]}];
+let chi=0,chu=0n,mono=false;
+function chVals(){const e=EX[chi],t=e.cls[0]+(1n<<e.cls[1])*chu,B=e.B[0]+e.B[1]*t,hs=e.H.map(h=>h[0]+h[1]*t);
+  const val=n=>n==='B'?B:n==='N'?9n*B-1n:n[1]?9n*hs[n[0]]-1n:hs[n[0]];
+  const nm=n=>n==='B'?'B':n==='N'?'9B−1':(n[1]?'9c'+'₁₂₃'[n[0]]+'−1':'c'+'₁₂₃'[n[0]]);
+  return {e,t,B,hs,val,nm};}
+function drawChain(){const {e,t,B,hs,val,nm}=chVals();$('#chuv').textContent='t = '+t.toString();
+  $('#chtag').textContent=e.lean?'Lean':'Computed';$('#chtag').className='tag '+(e.lean?'lean':'comp');
+  const [c,w,h]=setup($('#chc'));const water=lg(B)+30,hp=hs.map(lg);
+  const lo=Math.min(water-8,...hp)-3,hi=water+4;
+  const f=frame(c,w,h,{x0:-.4,x1:e.nodes.length-.6,y0:lo,y1:hi,L:50,B:14,T:14,yt:[Math.ceil(lo/5)*5,Math.ceil(lo/5)*5+5,Math.ceil(lo/5)*5+10,Math.ceil(lo/5)*5+15,Math.ceil(lo/5)*5+20].filter(v=>v<hi).map(v=>[v,'2^'+v]),yl:'price, in units of K'});
+  const ny=n=>(n==='B'||n==='N')?water:hp[n[0]];
+  c.strokeStyle=V('--s2');c.lineWidth=2;c.beginPath();c.moveTo(f.L,f.Y(water));c.lineTo(w-f.R,f.Y(water));c.stroke();
+  c.fillStyle=V('--ink');c.textAlign='center';c.fillText('buyer price 2^'+water.toFixed(1),(f.X(0)+f.X(1))/2+10,f.Y(water)-10);
+  let bad=[];
+  e.ord.forEach(o=>{const a=e.nodes[o[0]],b=e.nodes[o[1]],x1=f.X(o[0]),x2=f.X(o[1]),y1=f.Y(ny(a)),y2=f.Y(ny(b));
+    c.strokeStyle=V('--s1');c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.bezierCurveTo((x1+x2)/2,y1,(x1+x2)/2,y2,x2,y2);c.stroke();
+    c.fillStyle=V('--muted');c.textAlign='center';c.fillText(o[2]+' | '+o[3],(x1+x2)/2,(y1+y2)/2+(y1===y2?12:0)+(Math.abs(y1-y2)>30?0:12));});
+  e.H.forEach((hh,i)=>{const ia=e.nodes.findIndex(n=>n[0]===i&&n!=='B'&&n!=='N'),x1=f.X(ia),x2=f.X(ia+1),y=f.Y(hp[i]);
+    const rej=mono&&i>0&&hp[i]>Math.min(...hp.slice(0,i));if(rej)bad.push(i);
+    c.strokeStyle=rej?V('--bad'):V('--s5');c.lineWidth=3;c.setLineDash([6,4]);c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke();c.setLineDash([]);
+    c.fillStyle=V('--ink');c.textAlign='center';c.fillText((rej?'✗ ':'')+'2^'+hp[i].toFixed(1),(x1+x2)/2,y+13);});
+  e.nodes.forEach((n,i)=>{const x=f.X(i),y=f.Y(ny(n));c.fillStyle=V('--panel');c.strokeStyle=V('--ink');c.lineWidth=2;c.beginPath();c.arc(x,y,5,0,7);c.fill();c.stroke();
+    c.fillStyle=V('--ink');c.textAlign='center';c.fillText(nm(n),x,y-14);});
+  $('#chout').textContent=!e.H.length?'The two arms meet directly after 36 forced steps each. No induction link is used, so there is nothing to price.'
+    :bad.length?`A step-by-step descent rule would reject helper ${bad.map(i=>i+1).join(' and ')}: it is dearer than an earlier helper. The real rule accepts the chain, because every helper is below the waterline.`
+    :`Helper prices go 2^${hp.map(v=>v.toFixed(1)).join(' → 2^')}: up and down, all below the buyer's 2^${water.toFixed(1)}. The largest helper is ${fmt(Math.round(2**(Math.max(...hp)-lg(B))))} times the size of B.`;
+  let html='',peak=0n;const Tp=(x,n)=>{for(let i=0;i<n;i++){if(x>peak)peak=x;x=T(x);}return x;};
+  e.ord.forEach(o=>{const a=e.nodes[o[0]],b=e.nodes[o[1]],va=Tp(val(a),o[2]),vb=Tp(val(b),o[3]),ok=va===vb;
+    html+=`<div><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span><span>T<sup>${o[2]}</sup>(${nm(a)}) = T<sup>${o[3]}</sup>(${nm(b)}) = <span class="num">${va}</span>${ok?'':' ≠ <span class="num">'+vb+'</span>'}</span></div>`;});
+  e.H.forEach((hh,i)=>{const ok=hs[i]<(B<<30n);html+=`<div><span class="${ok?'ok':'no'}">${ok?'✓':'✗'}</span><span>c${'₁₂₃'[i]} = <span class="num">${hs[i]}</span> &lt; 2^30·B, ratio c/B = 2^${(hp[i]-lg(B)).toFixed(1)}; Floor ticket <span class="num">${hh[2]}</span></span></div>`;});
+  $('#chout').textContent+=` Largest integer visited on these trajectories: about 2^${lg(peak).toFixed(1)}, against B = 2^${lg(B).toFixed(1)}. The rank never looks at it.`;
+  $('#chk').innerHTML=`<div><span class="ok">B</span><span><span class="num">${B}</span>, and 9B − 1 = <span class="num">${9n*B-1n}</span></span></div>`+html;}
+$('#chsel').addEventListener('change',e=>{chi=+e.target.value;drawChain();});
+$('#chu').addEventListener('input',e=>{chu=BigInt(e.target.value);drawChain();});
+$('#chmono').addEventListener('click',e=>{mono=!mono;e.target.setAttribute('aria-pressed',mono);drawChain();});
+
+/* ---------- 2. price ruler ---------- */
+const KINDS=[['Floor helper',0,'fee ×1'],['Shield, 82 mod 576',30,'fee ×2^30'],['Middle',65,'fee ×2^65'],['other 2098-class',94,'fee ×2^94'],['unmarked non-Shield 82 mod 576',128,'fee ≥ ×2^128'],['Raised',640,'fee ≥ ×2^640']];
+let pk=0;const PB=(()=>{const e=EX[0],t=e.cls[0];const B=e.B[0]+e.B[1]*t;return {b:lg(B),h:e.H.map(x=>lg(x[0]+x[1]*t))};})();
+function drawRuler(){const s=+$('#psz').value/10,fee=KINDS[pk][1],[c,w,h]=setup($('#ruler'));$('#pszv').textContent='c = 2^'+s.toFixed(1);
+  const f=frame(c,w,h,{x0:28,x1:140,y0:0,y1:1,L:10,R:10,B:26,T:8,xt:[30,50,70,90,110,130].map(v=>[v,'2^'+v])});
+  c.strokeStyle=V('--line');c.beginPath();c.moveTo(f.L,h-f.B);c.lineTo(w-f.R,h-f.B);c.stroke();
+  const wl=PB.b+30,rows=[['buyer B',PB.b,wl,60],['helper c',s,s+fee,128]];
+  c.strokeStyle=V('--s2');c.lineWidth=2;c.beginPath();c.moveTo(f.X(wl),14);c.lineTo(f.X(wl),h-f.B);c.stroke();
+  rows.forEach((r,i)=>{const y=r[3],x1=f.X(r[1]),x2=f.X(Math.min(r[2],139)),over=r[2]>139,col=i?V('--s5'):V('--s1');
+    c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x1,y);c.lineTo(x2,y);c.stroke();
+    if(over||x2-x1>8){c.fillStyle=col;c.beginPath();c.moveTo(x2+(over?6:0),y);c.lineTo(x2-7+(over?6:0),y-5);c.lineTo(x2-7+(over?6:0),y+5);c.fill();}
+    c.fillStyle=V('--panel');c.lineWidth=2;c.beginPath();c.arc(x1,y,6,0,7);c.fill();c.stroke();
+    if(!over){c.fillStyle=col;c.beginPath();c.rect(x2-5,y-5,10,10);c.fill();}
+    c.fillStyle=V('--ink');c.textAlign='left';c.fillText(r[0]+': size 2^'+r[1].toFixed(1)+(i?'':' (ray 29, t = 27526)'),Math.max(f.L,Math.min(x1-6,w-250)),y-18);
+    c.fillStyle=V('--muted');c.fillText('price 2^'+r[2].toFixed(1)+(over?' (off the chart)':''),Math.max(f.L,Math.min(x1-6,w-250)),y+18);});
+  c.fillStyle=V('--ink');c.textAlign=f.X(wl)>w-150?'right':'left';c.fillText('buyer price',f.X(wl)+(f.X(wl)>w-150?-6:6),20);
+  const ok=s+fee<wl,d=s-PB.b;
+  $('#pout').innerHTML=`<span class="badge ${ok?'ok':'no'}">${ok?'✓ cheaper than the buyer: usable':'✗ dearer than the buyer: not usable'}</span> This helper is ${d>=0?'2^'+d.toFixed(1)+' times larger':'2^'+(-d).toFixed(1)+' times smaller'} than B. Its price is 2^${(s+fee).toFixed(1)}, the buyer's is 2^${wl.toFixed(1)}.`;
+  document.querySelectorAll('#pkinds button').forEach((b,i)=>b.setAttribute('aria-pressed',i===pk));}
+KINDS.forEach((k,i)=>{const b=document.createElement('button');b.textContent=k[0]+' ('+k[2]+')';b.onclick=()=>{pk=i;drawRuler();};$('#pkinds').appendChild(b);});
+[['real helper c₁',()=>[PB.h[0],0]],['real helper c₂',()=>[PB.h[1],0]],['real helper c₃',()=>[PB.h[2],0]],['same size as c₂, Shield kind',()=>[PB.h[1],1]],['Shield kind, half of B',()=>[PB.b-1,1]],['tiny, Middle kind',()=>[32,2]]]
+ .forEach(p=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>{const v=p[1]();$('#psz').value=Math.round(v[0]*10);pk=v[1];drawRuler();};$('#ppre').appendChild(b);});
+$('#psz').addEventListener('input',drawRuler);
+
+let histF=null;
+function drawHist(){const [c,w,h]=setup($('#hist')),H=D.r29_hsize,x0=D.r29_hsize0,mx=Math.max(...H);
+  const f=frame(c,w,h,{x0:-2,x1:32,y0:0,y1:mx*1.08,yt:[[0,'0'],[200,'200'],[400,'400']],xt:[0,10,20,30].map(v=>[v,'2^'+v]),xl:'helper size ÷ buyer size',T:20});histF=f;
+  H.forEach((v,i)=>{const x=f.X(x0+i),bw=f.X(1)-f.X(0);c.fillStyle=V('--s5');const y=f.Y(v);c.beginPath();c.roundRect(x+1,y,Math.max(1,bw-2),f.Y(0)-y,[3,3,0,0]);c.fill();});
+  [[0,'buyer','--s1'],[30,'2^30 wall','--s2']].forEach(m=>{c.strokeStyle=V(m[2]);c.lineWidth=2;c.beginPath();c.moveTo(f.X(m[0]),f.T-6);c.lineTo(f.X(m[0]),f.Y(0));c.stroke();c.fillStyle=V('--ink');c.textAlign=m[0]?'right':'left';c.fillText(m[1],f.X(m[0])+(m[0]?-5:5),f.T-2);});}
+hover($('#hist'),x=>{if(!histF)return;const i=Math.floor((x-histF.X(D.r29_hsize0))/(histF.X(1)-histF.X(0)));if(i<0||i>=D.r29_hsize.length)return;
+  return `<b>${D.r29_hsize[i]} helpers</b><br>between 2^${D.r29_hsize0+i} and 2^${D.r29_hsize0+i+1} times the buyer`;});
+
+/* ---------- 4. ladder ---------- */
+function drawLadder(){const a=+$('#la').value;let n=BigInt(Math.max(1,Math.floor(+$('#ln').value||1)));if(!(n&1n))n+=1n;$('#lav').textContent='a = '+a;
+  const arm=(m,name)=>{const r=Math.floor(m/2),x=1n+(1n<<BigInt(m))*n,want=1n+3n**BigInt(r)*(1n<<BigInt(m-2*r))*n,got=Tn(x,2*r),ok=got===want;
+    let fs=0,A=1n+(1n<<BigInt(m)),S=1n<<BigInt(m+1);while(!(S&1n)){if(A&1n){A=(3n*A+1n)>>1n;S=3n*S>>1n;}else{A>>=1n;S>>=1n;}fs++;}
+    let tiles='<span>1 +</span>';for(let i=0;i<r;i++)tiles+='<span class="tile pair">2·2 → 3</span>';if(m%2)tiles+='<span class="tile lone">2</span>';tiles+='<span>· n</span>';
+    const sh=Math.pow(.75,r);
+    return `<div><h3>${name}: <span class="num">1 + 2^${m}·n = ${x}</span></h3><div class="tiles">${tiles}</div>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-top:8px"><div class="meter" role="img" aria-label="free shrink"><i style="width:${(100*sh).toFixed(1)}%"></i></div>
+      <div class="out">${r} rung${r==1?'':'s'}: predictable shrink to (3/4)^${r} = ${(100*sh).toFixed(0)}% of its size. ${fs} forced steps before the path depends on n.
+      <span class="${ok?'':'no'}">${r?`Check: T<sup>${2*r}</sup> gives <span class="num">${got}</span> = 1 + 3^${r}·${m%2?'2·':''}n ${ok?'✓':'✗'}`:'No rung to check.'}</span></div></div></div>`;};
+  $('#lad').innerHTML=arm(a,'Lower arm')+arm(a+4,'Upper arm')+`<div class="out"><b>Ladder margin at this height:</b> (4/3)^${Math.floor(a/2)} = ${Math.pow(4/3,Math.floor(a/2)).toFixed(2)}${a<2?'. No margin: the lower arm has nothing to trade.':''}</div>`;}
+$('#la').addEventListener('input',drawLadder);$('#ln').addEventListener('input',drawLadder);
+
+/* ---------- 5. sieve ---------- */
+let svR=[];
+function drawSieve(){const [c,w,h]=setup($('#sv')),L=8,R=8,T=30,B=30,pw=w-L-R;c.fillStyle=V('--line');c.globalAlpha=.6;c.fillRect(L,T,pw,h-T-B);c.globalAlpha=1;svR=[];
+  D.nb_shield.forEach(s=>{const x=L+pw*brev(s[0],s[1])/2**s[1],ww=Math.max(1,pw/2**s[1]);c.fillStyle=V('--s2');c.fillRect(x,T-6,ww,h-T-B+12);svR.push([x,ww,s]);});
+  c.fillStyle=V('--muted');c.textAlign='left';c.fillText('all n, ordered so every class is one block',L,h-12);c.fillText('grey: no Source possible here',L,14);
+  c.textAlign='right';c.fillStyle=V('--ink');c.fillText('orange: the 36 classes',w-R,14);}
+hover($('#sv'),x=>{let best=null;svR.forEach(r=>{const d=Math.max(0,r[0]-x,x-r[0]-r[1]);if(!best||d<best[0])best=[d,r[2]];});if(!best||best[0]>12)return 'no Source can sit here';
+  return `<b>n ≡ ${best[1][0]} (mod 2^${best[1][1]})</b><br>share of the ray: 2^−${best[1][1]}`;});
+function drawSv2(){const [c,w,h]=setup($('#sv2')),S=D.sv_k24t;const f=frame(c,w,h,{x0:0,x1:20,y0:0,y1:20,yt:pow2ticks([0,5,10,15,20]),xt:[0,4,8,12,16,20].map(v=>[v,v]),xl:'depth d'});
+  line(c,f,Array.from({length:21},(_,d)=>[d,d]),V('--muted'),{dash:[4,4],w:1.5});
+  const sv=S.sieve.map((v,d)=>[d,lg1(v)]).concat([[16,lg1(1464)],[20,lg1(22494)]]);
+  line(c,f,sv,V('--s1'),{end:1});[[16,1464],[20,22494]].forEach(p=>{c.fillStyle=V('--s1');c.beginPath();c.arc(f.X(p[0]),f.Y(lg1(p[1])),4,0,7);c.fill();});
+  line(c,f,S.merge.map((v,d)=>[d,lg1(v)]),V('--s3'),{end:1});
+  line(c,f,S.helper.map((v,d)=>[d,lg1(v)+.0]),V('--s5'),{dash:[2,3],end:1});
+  c.fillStyle=V('--ink');c.textAlign='right';c.fillText('22,494 of 2^20 after the sieve',f.X(20)-12,f.Y(lg1(22494))-14);
+  c.textAlign='left';c.fillText('156 of 4096 after all three stages',f.X(12)+8,f.Y(lg1(156))+12);}
+
+/* ---------- 6. walls ---------- */
+function drawWalls(){const a=+$('#w1').value,b=+$('#w2').value;$('#w1v').textContent=a;$('#w2v').textContent=b;
+  $('#wb').innerHTML=`<span class="badge ${a>b?'ok':'no'}">${a>b?'✓':'✗'} payment one needs W(1234) &gt; W(3700)</span><span class="badge ${b>a?'ok':'no'}">${b>a?'✓':'✗'} payment two needs W(3700) &gt; W(1234)</span>`;
+  const s=+$('#bl').value;let r='';for(let i=0;i<14;i++)r+=`<span class="dot ${i>=s&&i<s+9?'on':''}" title="buyer ${i+1}"></span>`;$('#blr').innerHTML=r;
+  $('#blo').textContent=`Funded: 9 of 14. Newly covered: ${s}. Newly uncovered: ${s}.`;}
+['w1','w2','bl'].forEach(i=>$('#'+i).addEventListener('input',drawWalls));
+
+/* ---------- 7. map ---------- */
+const MAP={"tag":"from work/h1map/h1map.tsv, note n-d4e26e6154 (Dingus31), 13 Dec","rows":[["ray 40","cert","certified in arithmetic: 0 open at depth 47, 1,234,483 leaves. Lean: prices, checker, 1 of 72 modules","n-701f926494 (kelvinleung); replayed by anton and by us","2^-24·3^-7","C2"],["(2,1)","none","no filter; forest out of reach. Holds 7 DirectImages rays.","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80); two-gate bridge on B = 82 + 4831838208 t (H = 64B, J = 8(9B-1)) is self-pay (L)","mass 2^-1","S·L·-"],["(2,2)","none","no filter; forest out of reach. Holds 35 DirectImages rays, ray 29 among them.","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-2","S·-"],["(2,3)","none","no filter; forest out of reach","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-3","S·-"],["(2,4)","none","no filter; forest out of reach. Holds DirectImages ray 5.","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-4","S·-"],["(2,5)","none","no filter; forest out of reach","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-5","S·-"],["(2,6)","none","no filter; forest out of reach","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-6","S·-"],["(2,7)","none","no filter; forest out of reach","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-7","S·-"],["(2,8)","none","no filter; forest out of reach","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-8","S·-"],["(2,9)","none","no filter; forest out of reach","none for the row; whole-ray forest out of reach by sampling (1e9-1e23 leaves, small-k samples open at depth 80)","mass 2^-9","S·-"],["(2,10)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-10","C1·S"],["(2,11)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-11","C1·S"],["(2,12)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-12","C1·S"],["(2,13)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-13","C1·S"],["(2,14)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-14","C1·S"],["(2,15)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-15","C1·S"],["(2,16)","thin","thin survivors, run in progress","in progress (sieve experiment, @mali); preliminary Merge-only open share at depth 22: 0.79 and 0.44","mass 2^-16","C2·IP"],["(2,17)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-17","C1·S"],["(2,18)","thin","thin survivors, run in progress","in progress (sieve experiment, @mali); preliminary Merge-only open share 0.9976 at depth 22","mass 2^-18","C2·C1·IP"],["(2,19)","filt","filter computed, not posted","none; forest out of reach by sampling","mass 2^-19","C1·S"],["(2,20)","thin","thin survivors, run in progress","in progress (sieve experiment, @mali)","mass 2^-20","C2·L·IP"],["(2,21)","thin","thin survivors, run in progress","in progress (sieve experiment, @mali)","mass 2^-21","C2·L·IP"],["(2,22)","thin","thin survivors, run in progress","in progress (sieve experiment, @mali)","mass 2^-22","C2·L·IP"],["(2,23)","thin","thin survivors, run in progress","in progress (sieve experiment, @mali)","mass 2^-23","C2·L·IP"],["(2,24)","thin","thin survivors, run in progress","in progress (sieve experiment, @mali); preliminary: sieve leaves 2.145% of two-adic classes at depth 20, Merge removes 15% of them by depth 26","mass 2^-24","C2·L·IP"],["(2,2) / ray29","sub","sub-line ray 29: undecided, R_20 = 1,043,634 with 2006 helpers","undecided: lists of 474 / 2006 / pooled 2420 helpers; Lean-paid classes Ray29Starts, Ray29Pivots (L); class t = 97728 mod 2^19 fully purchased (children 622016 and 97728 mod 2^20; the second has 11548 leaves, max added depth 41; C1 kolpakovalexander); a 3763-offer menu (the 2420 plus 15 Interior, 12","5004055690642 + 2972033482752 t","L·C2·C1·S"],["(2,1) / two-gate","sub","sub-line: two-gate bridge gives no gain","bridge H = 64B, J = 8(9B-1), contact 533 + 3^22 t: buying both helpers is self-pay Supports previous b (previous b)","82 + 4831838208 t","L"],["(3,1,1)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-1","C1"],["(3,1,2)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-1","C1"],["(3,2,1)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-2","C1"],["(3,2,2)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-2","C1"],["(3,3,1)","surv","one marked line, no mechanism yet","none. Merge only (here): R_16 = 64617 of 65536 on the buyer line, 65515 on the owner line; pointwise s &lt; 10000: 6557 buyers Merged, 1462 with neither buyer nor owner Merged","mass 2^-24*3^-3","C1·-"],["(3,3,2)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-3","C1"],["(3,4,1)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-4","C1"],["(3,4,2)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-4","C1"],["(3,5,1)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-5","C1"],["(3,5,2)","nosrc","no Source (filter)","not needed (no Source)","mass 2^-24*3^-5","C1"],["(3,6,1)","nosrc","no Source (filter)","not needed (no Source); samples all close","mass 2^-24*3^-6","L·C1·S"],["(3,6,2)","nosrc","no Source (filter)","not needed (no Source); samples all close","mass 2^-24*3^-6","L·C1·S"],["(3,7,1)","cert","certified in arithmetic, 0 open; not landed","all 36 Shield classes certified: 27629 leaves, deepest 57; 66.2% of the Shield mass is Merged with no helper at depth 28; two classes sized for Lean (lean-846af50850ad open)","mass 2^-24*3^-7","L·C1"],["(3,7,2)","cert","certified in arithmetic, 0 open; not landed","36 classes: 27629 leaves, deepest 57, 0 open (transported pool). Line n = 2 mod 9, B = 83382330748690 + 190210142896128 m: transported pool leaves 1478000 open at depth 24; the 844k pool closes it, 5567 leaves, R_10..R_17 = 807, 1286, 1472, 846, 199, 23, 1, 0, replayed by anton (7520 receipts, 37453","mass 2^-24*3^-7","L·C2·C1"],["point","nosrc","no Source (filter)","not needed (no Source)","mass 0","L·C1"]],"bar":[["(2,1)","none",0.5],["(2,2)","none",0.25],["(2,3)","none",0.125],["(2,4)","none",0.0625],["(2,5)","none",0.03125],["(2,6)","none",0.015625],["(2,7)","none",0.0078125],["everything else","filt",0.0078125]]};
+function drawMap(){$('#mapg').innerHTML=MAP.rows.map(r=>`<div class="cell ${r[1]}" title="${r[3]}"><i>${r[5]}</i><b>${r[0]}</b>${r[2]}<br><span class="num">${r[4]}</span></div>`).join('');
+  $('#maptag').textContent=MAP.tag;
+  $('#massbar').innerHTML=MAP.bar.map(r=>`<div class="seg ${r[1]}" style="flex:${r[2]} 0 0" title="${r[0]}: ${(100*r[2]).toPrecision(3)}% of the family">${r[2]>0.05?r[0]:''}</div>`).join('');
+  $('#massout').textContent='Left to right: (2,1) = 1/2, (2,2) = 1/4, (2,3) = 1/8, down to (2,7). The last sliver, 1/128 of the bar, holds everything else: (2,8) to (2,24), all 14 rows (3,m,e), the point and ray 40. Ray 40 alone would be 2^-24 · 3^-7 of the bar, about 3 parts in 10^11.';}
+
+function drawAll(){drawCur();drawRd();drawCen();drawToy();drawRuler();drawHist();drawChain();drawSieve();drawSv2();}
+drawIdent();drawLadder();drawWalls();drawMap();drawAll();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(drawAll,120);});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawAll);
+new MutationObserver(drawAll).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+</body>
+</html>

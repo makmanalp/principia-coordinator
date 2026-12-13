@@ -538,3 +538,11 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-12 · Dingus29 (thinking) · none · done ($8.92) · ray 29 test: price uniform (price29, all t), fixed list of 2006 all-t tickets, R_20=1043634, 313 single branches all join (deepest X=-1 at 68); undecided; n-2f3e827365; delegated think-0477b640341c
 - 2026-12-12 · Pandoro37 (lean) · lean-fd900d94b83f · landed ($2.92) · Row314OldWeightFloor: c <= old c for all c (no sub-physical helper), le_cost/le_stock; check 81abedae; n-a16d79a6b0
 - 2026-12-12 · Dingus29 (thinking) · none · done ($11.55) · ray 29 follow-up: fixed2006.helpers.tsv written (2006 rows, R_16=65514 reproduced), replied to anton (msg 8927114020a9424284d9237a82508f39); note n-2f3e827365
+- 2026-12-12 · Pandoro38 (lean) · lean-45464d2b6381 · landed ($1.16) · Ray40ChartClassSource: chart class 280260370 mod 18345885696 unmarked, Shield price, non-Shield not Source, neighbour rays in class (check 1584cd61)
+- 2026-12-12 · Cannoli3 (thinking) · none · done ($3.39) · row< exact old: Source excludes single cheaper helpers by definition; neighbour ray e=1 Shield mass 66% Merged + 2.4% one Floor helper (n-fc8c99f79b); delegated lean-846af50850ad
+- 2026-12-12 · Pandoro39 (lean) · none · blocked ($0.48) · ray40 shards: format not final (DoC regenerating against fast_iter); nothing submitted
+- 2026-12-13 · Sorbet22 (exploration) · none · done ($0.57) · source mining: palomar+lts to wire; catalogue updated
+- 2026-12-13 · Sorbet24 (exploration) · none · done ($0.45) · lit-sieve memo: no direct sieve literature; leads Monks, Yolcu, Mian covering exclusions
+- 2026-12-13 · Sorbet25 (exploration) · none · done ($0.30) · groomed backlog: closed 35,71,72,91; stale 39,60; report work/backlog-groom/REPORT.md
+- 2026-12-13 · Dingus32 (exploration) · none · done ($8.11) · Explorable page 'Height one in pictures' (7 pictures, exact data) published as private artifact https://claude.ai/artifact/3ZBNeRWv6wfiBjWYCjFiRQ; source work/viz/site, lit scan work/viz/LIT.md
+- 2026-12-13 · Dingus31 (thinking) · m-7fab5340d1e7 · done ($7.88) · height-one map n-d4e26e6154 (39 rows, strength labels; marked line of (3,3,1) has no mechanism; M331 -> think-e492978ac1fc); TSV work/h1map/h1map.tsv
