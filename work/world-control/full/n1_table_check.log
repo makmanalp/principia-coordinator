@@ -1,0 +1,52 @@
+arm labels: [(123808502879, 24), (371425508633, 25)]
+{'points': 61, 'never': 61, 'qf': 54, 'qt': 7, 'n1': 48, 't0_ok': 61, 'fates_ok': 61, 'Q_ok': 61, 'helper_truth_ok': 12, 'helpers': 12}
+effective-N1 certified: 48 of 61 points (Q false and one arm class fate-pure)
+MISS l9_m70 rho=0,-95,1 Q T fates -1/-1  small side 0 (1 comps)  N=25
+   psi(arm0) = (Fraction(-1, 1), 0, 39)  psi(arm1) = (Fraction(-1, 1), 0, 36)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=0,-88,1 Q F fates -1/-136  small side 0 (2 comps)  N=81
+   psi(arm0) = (Fraction(-1, 1), 0, 98)  psi(arm1) = (Fraction(-136, 1), 3, 74)
+   helper 0 (truth F; fates -136/-1): psi labels (Fraction(-136, 1), 10, 77) -- (Fraction(-1, 1), 0, 98)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: False
+MISS l9_m70 rho=0,-71,1 Q T fates -1/-1  small side 0 (1 comps)  N=23
+   psi(arm0) = (Fraction(-1, 1), 0, 38)  psi(arm1) = (Fraction(-1, 1), 0, 35)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=0,-32,1 Q F fates -1/-136  small side 0 (2 comps)  N=11
+   psi(arm0) = (Fraction(-1, 1), 0, 30)  psi(arm1) = (Fraction(-136, 1), 2, 31)
+   helper 0 (truth F; fates -1/-10): psi labels (Fraction(-1, 1), 0, 30) -- (Fraction(-10, 1), 0, 32)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=0,-4,1 Q T fates -1/-1  small side 1 (1 comps)  N=5
+   psi(arm0) = (Fraction(-1, 1), 0, 27)  psi(arm1) = (Fraction(-1, 1), 0, 26)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=0,-3,1 Q F fates -1/-10  small side 0 (4 comps)  N=45
+   psi(arm0) = (Fraction(-1, 1), 0, 67)  psi(arm1) = (Fraction(-10, 1), 1, 54)
+   helper 0 (truth F; fates -136/-10): psi labels (Fraction(-136, 1), 4, 58) -- (Fraction(-10, 1), 0, 57)
+   helper 1 (truth F; fates -10/-136): psi labels (Fraction(-10, 1), 2, 57) -- (Fraction(-136, 1), 4, 58)
+   helper 2 (truth F; fates -1/-10): psi labels (Fraction(-1, 1), 0, 67) -- (Fraction(-10, 1), 0, 57)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: False
+MISS l9_m70 rho=1,-100,1 Q F fates -1/-136  small side 0 (2 comps)  N=11
+   psi(arm0) = (Fraction(-1, 1), 0, 30)  psi(arm1) = (Fraction(-136, 1), 2, 31)
+   helper 0 (truth F; fates -1/-10): psi labels (Fraction(-1, 1), 0, 30) -- (Fraction(-10, 1), 0, 32)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=1,-84,1 Q F fates -1/-136  small side 0 (2 comps)  N=42
+   psi(arm0) = (Fraction(-1, 1), 0, 61)  psi(arm1) = (Fraction(-136, 1), 5, 51)
+   helper 0 (truth F; fates -136/-1): psi labels (Fraction(-136, 1), 10, 57) -- (Fraction(-1, 1), 0, 61)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: False
+MISS l9_m70 rho=1,-44,1 Q T fates -1/-1  small side 0 (1 comps)  N=8
+   psi(arm0) = (Fraction(-1, 1), 0, 28)  psi(arm1) = (Fraction(-1, 1), 0, 27)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=1,-30,1 Q T fates -1/-1  small side 0 (1 comps)  N=9
+   psi(arm0) = (Fraction(-1, 1), 0, 29)  psi(arm1) = (Fraction(-1, 1), 0, 28)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=1,-24,1 Q T fates -1/-1  small side 0 (1 comps)  N=7
+   psi(arm0) = (Fraction(-1, 1), 0, 28)  psi(arm1) = (Fraction(-1, 1), 0, 27)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=1,-16,1 Q T fates -1/-1  small side 1 (1 comps)  N=5
+   psi(arm0) = (Fraction(-1, 1), 0, 27)  psi(arm1) = (Fraction(-1, 1), 0, 26)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: True
+MISS l9_m70 rho=1,-13,1 Q F fates -1/-10  small side 0 (4 comps)  N=45
+   psi(arm0) = (Fraction(-1, 1), 0, 67)  psi(arm1) = (Fraction(-10, 1), 1, 54)
+   helper 0 (truth F; fates -136/-10): psi labels (Fraction(-136, 1), 4, 58) -- (Fraction(-10, 1), 0, 57)
+   helper 1 (truth F; fates -10/-136): psi labels (Fraction(-10, 1), 2, 57) -- (Fraction(-136, 1), 4, 58)
+   helper 2 (truth F; fates -1/-10): psi labels (Fraction(-1, 1), 0, 67) -- (Fraction(-10, 1), 0, 57)
+   psi-separated in class-restricted graph: True ; cycle-level (fate graph of listed helpers) separated: False

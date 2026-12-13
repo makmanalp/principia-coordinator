@@ -1,0 +1,5 @@
+clean: no flags
+hop t-1        flags: {'SYM FAIL hop identity': 1}  world fails: {'-1': {}, '5': {}}
+helper a+1     flags: {'S1 offset': 1, 'S2 helper arm not a label': 1, 'S2 comp mismatch': 1, 'S4 broken chain': 1}  world fails: {'-1': {}, '5': {}}
+leaf dropped   flags: {'S3 Kraft != 2^-a': 1}  world fails: {'-1': {}, '5': {}}
+label a+1      flags: {'S2 helper arm not a label': 1, 'S2 comp mismatch': 1, 'S4 broken chain': 16}  world fails: {'-1': {}, '5': {}}
