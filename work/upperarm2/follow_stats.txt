@@ -1,0 +1,9 @@
+integers 139 {'open@timecap': 45, 'paid': 67, 'fork': 25, 'merged': 2}
+paid levels below class depth: n 67 min 1 median 9 max 25 [1, 2, 2, 2, 3, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7, 7, 7, 7, 8, 8, 8, 8, 9, 9, 9, 9, 9, 9, 10, 11, 11, 11, 11, 11, 11, 12, 12, 12, 13, 13, 13, 13, 13, 13, 13, 14, 14, 14, 14, 15, 16, 17, 17, 18, 18, 18, 19, 22, 25]
+fork levels below class depth: n 25 min 0 median 7 max 19 [0, 1, 2, 2, 3, 3, 4, 4, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 13, 17, 18, 18, 19]
+merged levels below class depth: n 2 min 3 median 3.5 max 4 [3, 4]
+open: levels reached below class depth: min 15 median 19 max 24
+meeting label constant / B: min 1.74e-05 median 0.013 max 2.44
+paid hops (both sides):  Counter({2: 24, 3: 17, 1: 11, 4: 10, 6: 2, 5: 2, 7: 1})
+(sync, closed) counts {(0, False): 42, (0, True): 74, (1, True): 20, (1, False): 3}
+upper component max size over the follow (open): Counter({1: 31, 10: 7, 2: 4, 4: 1, 5: 1, 3: 1})

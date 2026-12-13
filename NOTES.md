@@ -582,3 +582,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro52 (lean) · lean-ba36326bae7e · landed · HighFirstEvenSReturns.lean: families A (4 rows), B, C (2 rows) + rank consumers, check 765d78d5, write-up n-0a7280adb0
 - 2026-12-13 · Sorbet37 (exploration) · none · done · doc-scout memo, 3 backlog items
 - 2026-12-13 · Pandoro54 (thinking) · none · done · line nine helper side: min-max sup c/B = 2^30 on published tree (6 blockers), 2^28 after re-split (38,957 leaves, replayed); no c<B proof on helper leaves; n-638ba555a8, chat 7b38034f
+- 2026-12-13 · Pandoro57 (thinking) · m-cc2fcdd37e28 · done · time-first rank: 0/1970 landed height-one calls drop in both orientations; odd gap = v3 slope gap; 9 new two-arm returns drop (B186 has B>D); n-e0886c483b; Lean lean-fb4da7b2190c
+- 2026-12-13 · Pandoro56 (thinking) · none · done · n-1bf311bfa0: cap-free at own depth closes nothing (0/360 paid, 2 forks); following integers deeper 94/139 close within 0-25 levels; upper drop-by-9 predicts closure (95.8% vs 59.9%)

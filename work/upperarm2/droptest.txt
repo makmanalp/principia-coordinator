@@ -1,0 +1,18 @@
+('fork', 'U dropped by 9', 'B dropped by 9') 1357
+('fork', 'U dropped by 9', 'B not') 292
+('fork', 'U not dropped', 'B dropped by 9') 52
+('fork', 'U not dropped', 'B not') 19
+('merged', 'U dropped by 9', 'B dropped by 9') 723
+('merged', 'U dropped by 9', 'B not') 466
+('open', 'U dropped by 9', 'B dropped by 9') 2389
+('open', 'U dropped by 9', 'B not') 1444
+('open', 'U not dropped', 'B dropped by 9') 1693
+('open', 'U not dropped', 'B not') 874
+('paid', 'U dropped by 9', 'B dropped by 9') 3933
+('paid', 'U dropped by 9', 'B not') 828
+('paid', 'U not dropped', 'B dropped by 9') 207
+('paid', 'U not dropped', 'B not') 56
+paid K - first drop: [(0, 112), (1, 133), (2, 99), (3, 339), (4, 246), (5, 216), (6, 414), (7, 387), (8, 694), (9, 474), (10, 415), (11, 612), (12, 620)]
+merged K - first drop: [(3, 2), (4, 35), (5, 45), (6, 123), (7, 123), (8, 234), (9, 167), (10, 117), (11, 211), (12, 132)]
+fork K - first drop: [(0, 33), (1, 30), (2, 45), (3, 85), (4, 72), (5, 62), (6, 139), (7, 136), (8, 271), (9, 205), (10, 168), (11, 228), (12, 175)]
+open K - first drop: [(0, 203), (1, 208), (2, 195), (3, 208), (4, 214), (5, 239), (6, 256), (7, 276), (8, 288), (9, 283), (10, 270), (11, 282), (12, 911)]

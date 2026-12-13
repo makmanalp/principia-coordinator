@@ -44,9 +44,10 @@ def drop(x, thr, n=100000):
     return -1
 
 def main():
-    rows = [l.rstrip('\n').split('\t') for l in open(sys.argv[1]) if not l.startswith('#')]
+    rows = [l.split() for l in open(sys.argv[1]) if not l.startswith('#')]
+    rows = [[r[6], r[0], str(int(r[1]) + int(r[2])*int(r[3])), r[4], r[5]] for r in rows]
     seenB = set(); out = open(sys.argv[2], 'w')
-    out.write('# B\tcoal_value\tcoal_over_B\ti_B\tj_U\to_B\to_U\tsync\tdropB_324\tdropU_324B\n')
+    out.write('# B\tcoal_value\tcoal_over_B\ti_B\tj_U\to_B\to_U\tsync\tdropB_324\tdropU_324B\tsigma_B\tsigma_U\todd_B\todd_U\tdelta\n')
     for r in rows:
         if len(r) < 5: continue
         B = int(r[2])
@@ -61,7 +62,14 @@ def main():
         for k in range(100000):
             if 324*x <= B: dU = k; break
             x = T(x)
-        out.write('%d\t%d\t%.6g\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n' % (B, y, y/B, i, j, oB, oU, sync, dB, dU))
+        def tot(x):
+            n = o = 0
+            while x != 1:
+                if x & 1: o += 1
+                x = T(x); n += 1
+            return n, o
+        sB, oBt = tot(B); sU, oUt = tot(9*B - 1)
+        out.write('%d\t%d\t%.6g\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n' % (B, y, y/B, i, j, oB, oU, sync, dB, dU, sB, sU, oBt, oUt, oBt - oUt))
     out.close()
 
 if __name__ == '__main__':
