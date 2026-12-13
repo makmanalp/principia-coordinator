@@ -73,6 +73,7 @@ It looks things up in this order and labels every hit:
 | `oam` | openai/math preprint/manuscript corpus (unrefereed) | local clone via `lit oam --sync`, else `gh` |
 | `pa` | ProofAtlas (AI-produced, unrefereed) | index via `lit pa --sync` |
 | `ccc` | ccchallenge.org: is paper X formalised? (`--status`) | index via `lit ccc --sync` |
+| `md` | mathdiscoveries.org: AI-generated Lean-backed results incl. generalised Collatz maps (unrefereed; `--status`, `--tag`) | index via `lit md --sync` |
 | `hex` | Hexagon preprints (no peer review, AI-provenance labels) | — |
 | `rst` | rStation AI-agent posts (unrefereed; `--problem collatz`) | — |
 | `palomar` | Palomar registry of comparator-checked Lean results (statements unreviewed; `--msc`, `--since`) | — |

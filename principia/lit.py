@@ -97,7 +97,7 @@ from principia import paths
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "ccchallenge": 1.0, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "gh": 6.5, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -1514,6 +1514,321 @@ def ccc_fmt(h, width=100):
             + _ccc_tail(h))
 
 
+# ---------------------------------------------------------------- md (mathdiscoveries.org: AI-generated Lean-backed results)
+
+MD = "https://mathdiscoveries.org"
+MD_LABEL = "mathdiscoveries.org (AI-generated, Lean-backed, UNREFEREED; Tyler B. Hughes' gallery; status as the site states it)"
+MD_AUTHOR = "Tyler B. Hughes"
+MD_UA = {"User-Agent": "principia-cli", "Accept": "text/html"}
+MD_REFRESH = 12 * 3600  # re-sync the index when older than this
+MD_STATEMENT = 600  # chars of statement kept per record
+MD_PAL = re.compile(r"PALOMAR-\d{4}-\d\d-\d\d-\d+")
+
+
+def _md_dir():
+    return CACHE / "md"
+
+
+def _md_index_path():
+    return _md_dir() / "index.json"
+
+
+class _MdPage(HTMLParser):
+    """One /results/<slug> page: meta tags, h1, status badges (text + title), breadcrumb, facts <dt>/<dd>,
+    per-<h2> section text, all hrefs. KaTeX renderings are replaced by their TeX annotation; script/style dropped."""
+    SKIP = {"script", "style", "template", "noscript", "svg"}
+    VOID = _PaPage.VOID
+    BLOCK = _PaPage.BLOCK
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.meta, self.hrefs, self.badges, self.badge_titles, self.crumbs = {}, [], [], [], []
+        self.facts, self.sections, self.times = {}, {}, []
+        self.h1 = ""
+        self.stack, self.cap, self.buf = [], {}, {}
+        self.sec = None
+        self.math = 0
+        self.skip = 0
+        self.dt = None
+
+    def _begin(self, name, key=None):
+        self.cap[name] = self.cap.get(name, 0) + 1
+        self.buf.setdefault(name, []).append("")
+        return name
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = (a.get("class") or "").split()
+        if tag == "meta" and (a.get("name") or a.get("property")):
+            k, v = a.get("name") or a.get("property"), a.get("content") or ""
+            self.meta.setdefault(k, []).append(v)
+        if tag == "a" and a.get("href"):
+            self.hrefs.append(a["href"])
+        if tag == "time" and a.get("datetime"):
+            self.times.append(a["datetime"])
+        if tag in self.VOID:
+            return
+        caps = []
+        if tag in self.SKIP or "katex-html" in cls:
+            self.skip += 1
+            caps.append(("skip", None))
+        elif tag == "math":
+            self.math += 1
+            caps.append(("math", None))
+        elif self.math and tag == "annotation":
+            caps.append(("ann", self._begin("ann")))
+        if tag == "h1":
+            caps.append(("cap", self._begin("h1")))
+        if tag in ("a", "span") and "badge" in cls:
+            self.badge_titles.append(_clean(a.get("title") or ""))
+            caps.append(("cap", self._begin("badge")))
+        if tag == "nav" and "crumb" in cls:
+            caps.append(("crumbnav", None))
+            self.cap["crumbnav"] = self.cap.get("crumbnav", 0) + 1
+        if tag == "a" and self.cap.get("crumbnav"):
+            caps.append(("cap", self._begin("crumb")))
+        if tag in ("dt", "dd"):
+            caps.append(("cap", self._begin(tag)))
+        if tag == "h2":
+            self.sec = a.get("id") or "-"
+            caps.append(("h2", None))
+            self.cap["h2"] = self.cap.get("h2", 0) + 1
+        self.stack.append((tag, caps))
+        if tag in self.BLOCK:
+            self._data(" ")
+
+    def handle_endtag(self, tag):
+        if tag in self.BLOCK:
+            self._data(" ")
+        for i in range(len(self.stack) - 1, -1, -1):
+            if self.stack[i][0] == tag:
+                for t, caps in reversed(self.stack[i:]):
+                    for kind, name in reversed(caps):
+                        self._end(kind, name)
+                del self.stack[i:]
+                return
+
+    def _end(self, kind, name):
+        if kind == "skip":
+            self.skip -= 1
+        elif kind == "math":
+            self.math -= 1
+            self._data(" ", force=True)
+        elif kind == "crumbnav":
+            self.cap["crumbnav"] -= 1
+        elif kind == "h2":
+            self.cap["h2"] -= 1
+        elif kind in ("cap", "ann"):
+            self.cap[name] -= 1
+            text = " ".join("".join(self.buf[name].pop()).split())
+            if kind == "ann":
+                return
+            if name == "h1":
+                self.h1 = self.h1 or text
+            elif name == "badge" and text:
+                self.badges.append(text)
+            elif name == "crumb" and text:
+                self.crumbs.append(text)
+            elif name == "dt":
+                self.dt = text
+            elif name == "dd" and self.dt:
+                self.facts.setdefault(self.dt, text)
+
+    def _data(self, s, force=False):
+        if self.skip and not force:
+            return
+        if self.math and not self.cap.get("ann"):
+            return
+        for name in ("h1", "badge", "crumb", "dt", "dd", "ann"):
+            if self.cap.get(name) and self.buf.get(name):
+                for i in range(len(self.buf[name])):
+                    self.buf[name][i] += s
+        if self.sec and not self.cap.get("h2"):
+            cur = self.sections.get(self.sec, "")
+            if len(cur) < 3000:
+                self.sections[self.sec] = cur + s
+
+    def handle_data(self, data):
+        self._data(" " + data + " " if self.cap.get("ann") else data)
+
+
+def _md_page_url(base, href):
+    u = urllib.parse.urljoin(base, html.unescape(href)).split("#")[0]
+    return re.sub(r"\.html$", "", u)
+
+
+def md_parse_page(raw, slug, now=None):
+    """Parse one result page (HTML, untrusted, never executed) -> index record. Every field degrades to
+    empty/None when the page does not have it."""
+    text = raw.decode("utf-8", "replace") if isinstance(raw, bytes) else raw
+    p = _MdPage()
+    try:
+        p.feed(text)
+        p.close()
+    except Exception:  # noqa: BLE001  malformed markup: keep what was parsed
+        pass
+    url = f"{MD}/results/{slug}"
+    m1 = lambda k: next((v for v in p.meta.get(k, []) if v), "")  # noqa: E731
+    title = _clean(p.h1 or m1("citation_title") or re.sub(r"\s*[·|-]\s*Math Discoveries\s*$", "",
+                   (re.search(r"<title>(.*?)</title>", text, re.S) or [0, ""])[1])) or slug
+    desc = _clean(m1("description") or m1("og:description"))
+    sec = p.sections.get("the-statement") or next((v for k, v in p.sections.items() if v.strip()), "")
+    statement = re.sub(r" ([.,;:!?)\]])", r"\1", re.sub(r"([(\[]) ", r"\1", " ".join(sec.split())))
+    if len(statement) < 40:
+        statement = desc or statement
+    statement = preview(statement, MD_STATEMENT)
+    date = (m1("citation_publication_date") or (p.times[-1] if p.times else "")).replace("/", "-")[:10]
+    hrefs = [_md_page_url(url, h) for h in p.hrefs if not h.startswith(("#", "javascript:", "mailto:"))]
+    low = lambda s: s.lower()  # noqa: E731
+    repo = next((h for h in hrefs if re.match(r"https://github\.com/mathdiscoveries/[^/?#]+$", h)), None)
+    pdfs = [h for h in hrefs if "/static/papers/" in h and h.endswith(".pdf")]
+    pdf = m1("citation_pdf_url") or next((h for h in pdfs if not h.endswith(("-ams.pdf", "-dossier.pdf"))), None) \
+        or (pdfs[0] if pdfs else None)
+    doi = list(dict.fromkeys(re.findall(r"doi\.org/(10\.5281/zenodo\.\d+)", " ".join(hrefs))))  # own preprint(s), not the references
+    if m1("citation_doi") and m1("citation_doi") not in doi:
+        doi.insert(0, m1("citation_doi"))
+    pal = MD_PAL.findall(" ".join(hrefs) + " " + p.facts.get("Registry", ""))
+    blue = next((h for h in hrefs if "/blueprints/" in h and not h.endswith("/blueprints")), None)
+    walk = next((h for h in hrefs if "/walkthroughs/" in h and not h.endswith("/walkthroughs")), None)
+    ev = " ".join(p.badge_titles + list(p.facts.values())).lower()
+    badges = [b for b in dict.fromkeys(p.badges) if b and b not in ("Preprint DOI", "Unrefereed")]
+    tags = [c for c in p.crumbs if low(c) not in ("research", "home")]
+    return {"slug": slug, "url": url, "title": title, "statement": statement,
+            "status": badges, "kind": p.facts.get("Kind", ""), "status_text": preview(p.facts.get("Status", ""), 300),
+            "tags": tags, "date": date, "authors": m1("citation_author") and p.meta["citation_author"] or [MD_AUTHOR],
+            "repo": repo, "pdf": pdf, "doi": doi, "palomar": pal[0] if pal else None,
+            "blueprint": blue, "walkthrough": walk,
+            "sorry_free": True if re.search(r"zero sorry|sorry-free|no sorry|0 sorry", ev) else None,
+            "native_decide_free": True if re.search(r"zero native_decide|native_decide-free|no native_decide", ev) else None,
+            "t": now if now is not None else time.time()}
+
+
+def md_parse_sitemap(xml_bytes):
+    """{kind: [slug, ...]} for /results/, /blueprints/, /walkthroughs/ entries of the sitemap."""
+    pages, _ = pa_parse_sitemap(xml_bytes)
+    out = {"results": [], "blueprints": [], "walkthroughs": []}
+    for u in pages:
+        seg = [x for x in urllib.parse.urlparse(u).path.split("/") if x]
+        if len(seg) == 2 and seg[0] in out:
+            out[seg[0]].append(urllib.parse.unquote(seg[1]))
+    return out
+
+
+def md_load():
+    try:
+        d = json.loads(_md_index_path().read_text())
+        if isinstance(d.get("records"), dict):
+            return d
+    except (OSError, ValueError, AttributeError):
+        pass
+    return None
+
+
+def _md_save(d):
+    _md_dir().mkdir(parents=True, exist_ok=True)
+    tmp = str(_md_index_path()) + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(d, f)
+    os.replace(tmp, _md_index_path())
+
+
+def md_sync(refresh_all=False, limit=None, say=lambda m: None):
+    """Incremental: sitemap, then each /results/<slug> that is new or older than 7 days (all with refresh_all),
+    >= 0.5 s apart. The sitemap carries no <lastmod>, so page age stands in for it. Saves as it goes (resumable).
+    Returns (records, stats)."""
+    sm = md_parse_sitemap(fetch(MD + "/sitemap.xml", headers=MD_UA, pace="mathdiscoveries", timeout=40))
+    if not sm["results"]:
+        raise Unavailable("md: sitemap lists no /results/ pages (site changed?); browse https://mathdiscoveries.org/",
+                          "site-changed")
+    d = md_load() or {"records": {}}
+    recs = {s: r for s, r in d["records"].items() if s in set(sm["results"])}  # drop results the site removed
+    now = time.time()
+    todo = [s for s in sm["results"] if refresh_all or s not in recs or now - recs[s].get("t", 0) > TTL]
+    say(f"md: {len(sm['results'])} results listed, {len(todo)} to fetch")
+    fetched = failed = 0
+    for s in todo:
+        if limit is not None and fetched >= limit:
+            break
+        try:
+            raw = fetch(f"{MD}/results/{urllib.parse.quote(s)}", headers=MD_UA, pace="mathdiscoveries",
+                        timeout=40, tries=2)
+            recs[s] = md_parse_page(raw[:3_000_000], s)
+            fetched += 1
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+            failed += 1
+            say(f"md: {s}: {type(e).__name__}")
+        if (fetched + failed) % 20 == 0:
+            _md_save({"t": d.get("t", 0), "records": recs})
+    for s, r in recs.items():  # the sitemap lists blueprint/walkthrough pages even when a result page does not link them
+        if not r.get("blueprint") and s in sm["blueprints"]:
+            r["blueprint"] = f"{MD}/blueprints/{s}"
+        if not r.get("walkthrough") and s in sm["walkthroughs"]:
+            r["walkthrough"] = f"{MD}/walkthroughs/{s}"
+    d = {"t": time.time() if not failed or fetched or not d.get("t") else d["t"], "records": recs}
+    _md_save(d)
+    return recs, {"listed": len(sm["results"]), "fetched": fetched, "failed": failed}
+
+
+def md_index(load=True):
+    """Records as a list. load=False: whatever is cached (any age), no network. Otherwise re-syncs when the cache
+    is older than 12 h (or missing); if that fails and an old index exists, the old one is used."""
+    d = md_load()
+    if d and (not load or time.time() - d.get("t", 0) < MD_REFRESH):
+        return list(d["records"].values())
+    if not load:
+        return None
+    try:
+        return list(md_sync()[0].values())
+    except (Unavailable, urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError):
+        if d:
+            return list(d["records"].values())
+        raise
+
+
+def src_md(q, n, o):
+    st, tag = (o.get("status") or "").lower(), (o.get("tag") or "").lower()
+    terms = terms_of(q) if q.strip() else []
+    need = _need(terms) if terms else 0
+    scored = []
+    for r in md_index():
+        stat = " ".join(r["status"] + [r.get("kind") or "", r.get("status_text") or ""]).lower()
+        tags = " ".join(r["tags"]).lower()
+        if st and st not in stat:
+            continue
+        if tag and tag not in tags:
+            continue
+        ttl = (r["title"] + " " + r["slug"].replace("-", " ")).lower()
+        body = (r["statement"] + " " + tags + " " + stat).lower()
+        found = {t for t in terms if t in ttl or t in body}
+        if len(found) < need:
+            continue
+        sc = sum((3 if t in ttl else 0) + (1 if t in tags else 0) + min(body.count(t), 5) ** 0.5 for t in found)
+        scored.append((-len(found), -sc, r["date"] or "", r["slug"], r))
+    scored.sort(key=lambda x: x[:4])
+    out = []
+    for *_, r in scored[:n]:
+        h = hit("md", r["title"], year=(r.get("date") or "")[:4] or None, authors=["Hughes"], id=f"md:{r['slug']}",
+                url=r["url"], doi=(r.get("doi") or [None])[0], snippet=r["statement"], abstract=r["statement"])
+        h.update(label=MD_LABEL, date=r.get("date"), status=r["status"], tags=r["tags"], repo=r.get("repo"),
+                 pdf=r.get("pdf"), palomar_id=r.get("palomar"), blueprint=r.get("blueprint"),
+                 walkthrough=r.get("walkthrough"), sorry_free=r.get("sorry_free"),
+                 native_decide_free=r.get("native_decide_free"), kind=r.get("kind"), md_url=r["url"],
+                 md_status="; ".join(x[:60] for x in r["status"][:2]))
+        out.append(h)
+    return out
+
+
+def md_fmt(h, snip=110):
+    s = (h.get("snippet") or "")[:snip]
+    bits = [h.get("md_status") or "no status badge", "AI-generated, unrefereed"]
+    if h.get("sorry_free"):
+        bits.append("page: sorry-free" + (", native_decide-free" if h.get("native_decide_free") else ""))
+    if h.get("palomar_id"):
+        bits.append(h["palomar_id"])
+    return (f"[md] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:100]} | "
+            + "; ".join(bits) + (f" | {s}" if s else "") + f"  {h.get('url') or ''}")
+
+
 S2_FIELDS = "title,year,authors,externalIds,url,tldr,abstract"
 
 
@@ -1894,9 +2209,9 @@ def gh_fallback(source, q, n):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "hex": src_hex, "rst": src_rst, "gh": src_gh, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
            "cites": src_cites, "refs": src_refs}
-OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort")
+OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
@@ -1908,7 +2223,7 @@ def search(source, q, n=8, opts=None, refresh=False):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa", "ccc"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "pa", "ccc", "md"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -1922,6 +2237,9 @@ def _norm_title(t):
 
 
 def dedupe_key(h):
+    pid = h.get("palomar_id") or (h.get("id") if h.get("source") == "palomar" else None)
+    if pid and MD_PAL.fullmatch(str(pid)):  # a Palomar entry and the mathdiscoveries page that cites it
+        return "pal:" + pid
     if h.get("doi") and not _arxiv_from_doi(h["doi"]):
         return "doi:" + h["doi"]
     if h.get("arxiv"):
@@ -1948,6 +2266,10 @@ class _Merger:
             for f in ("status", "repos", "site", "audited", "formalisations", "key"):
                 if h["source"] == "ccc" and f in h:  # keep the ccchallenge status on a merged row
                     prev[f] = h[f]
+            if h["source"] == "md":
+                for f in ("md_url", "md_status", "sorry_free", "native_decide_free", "blueprint", "pdf"):
+                    if h.get(f) and not prev.get(f):
+                        prev[f] = h[f]
             for f in ("doi", "arxiv", "year", "url"):
                 if not prev.get(f) and h.get(f):
                     prev[f] = h[f]
@@ -2352,9 +2674,14 @@ def fmt(h, width=100, snip=110):
                 + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}")
     if h["source"] == "ccc":
         return ccc_fmt(h, width)
+    if h["source"] == "md":
+        return md_fmt(h, snip)
     if h.get("status") and "ccc" in h["source"].split("+"):
         return (f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | "
                 f"{ident} | ccc: {_ccc_tail(h)}")
+    if h.get("md_url") and "md" in h["source"].split("+"):
+        return (f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | "
+                f"{ident} | md: {h.get('md_status') or '?'} (AI-generated, unrefereed) {h['md_url']}")
     if h["source"] == "pa":
         s = (h.get("snippet") or "")[:snip + 40]
         return f"[pa] {h['title'][:width]}" + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}"
@@ -2366,7 +2693,7 @@ def fmt(h, width=100, snip=110):
     return line + (f" | {s}" if s else "")
 
 
-PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "pa"}
+PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "pa", "md"}
 
 
 def fmt_full(h, full=False, width=None):
@@ -2399,6 +2726,8 @@ def ready(source):
         return PA_LABEL + ": keyless, index " + ("cached" if pa_index(load=False) else "not cached (lit pa --sync)")
     if source == "ccc":
         return CCC_LABEL + ": keyless, index " + ("cached" if ccc_index(load=False) else "not cached (lit ccc --sync)")
+    if source == "md":
+        return MD_LABEL + ": keyless, index " + ("cached" if md_index(load=False) else "not cached (lit md --sync)")
     return "keyless"
 
 
@@ -2420,6 +2749,8 @@ def not_ready(source):
         return "not-cached", "index not cached: run lit pa --sync"
     if source == "ccc" and not ccc_index(load=False):
         return "not-cached", "index not cached: run lit ccc --sync"
+    if source == "md" and not md_index(load=False):
+        return "not-cached", "index not cached: run lit md --sync"
     return None
 
 
@@ -2625,7 +2956,8 @@ def main(argv=None):
     ap.add_argument("--repo")
     ap.add_argument("--owner")
     ap.add_argument("--ext")
-    ap.add_argument("--status", choices=CCC_STATUS_ARGS)
+    ap.add_argument("--status", help="ccc: formalised|in-progress|audit|none; md: substring of a status badge")
+    ap.add_argument("--tag", help="md: substring of an area tag")
     ap.add_argument("--since", help="palomar: only entries from this date (YYYY-MM-DD)")
     ap.add_argument("--sort", choices=("cited", "date"), help="cites/refs: most cited first (default) or newest first")
     ap.add_argument("--agent")
@@ -2684,8 +3016,19 @@ def main(argv=None):
                 return 1
             print(f"ccc: indexed {len(rows)} papers from {CCC}/")
             return 0
+        if a.source == "md":
+            try:
+                recs, st = md_sync(refresh_all=a.refresh, limit=a.limit, say=lambda m: print(m, flush=True))
+            except Unavailable as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"md: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print(f"md: indexed {len(recs)} results from {MD}/sitemap.xml ({st['fetched']} fetched, {st['failed']} failed)")
+            return 0
         if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam, pa and ccc sources only", file=sys.stderr)
+            print("lit: --sync applies to the fc, oam, pa, ccc and md sources only", file=sys.stderr)
             return 2
         msg = fc_sync() if a.source == "fc" else oam_sync()
         print(msg)
@@ -2693,7 +3036,7 @@ def main(argv=None):
     if a.source == "audit":
         return audit_main(a.agent, a.brief if isinstance(a.brief, str) else None)
     q = " ".join(a.query).strip()
-    if not q and not (a.source == "ccc" and a.status) and not (a.source == "palomar" and (a.msc or a.repo)):
+    if not q and not (a.source in ("ccc", "md") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
@@ -2717,13 +3060,13 @@ def main(argv=None):
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
             + ["fc", "oam", "hex", "rst", "tc", "axiom", "palomar", "lts"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
-            + (["ccc"] if ccc_index(load=False) else []))
+            + (["ccc"] if ccc_index(load=False) else []) + (["md"] if md_index(load=False) else []))
         if not a.sources:
             skipped += [{"source": s, "code": "no-key", "text": REASONS["no-key"]} for s in ALL_KEYED if not key_for(s)]
             skipped += [{"source": s, "code": "not-cached", "text": f"index not cached: run lit {s} "
                          + ("once" if s == "reservoir" else "--sync")}
                         for s, ok in (("reservoir", reservoir_index(load=False)), ("pa", pa_index(load=False)),
-                                      ("ccc", ccc_index(load=False)))
+                                      ("ccc", ccc_index(load=False)), ("md", md_index(load=False)))
                         if not ok]
         bad = [s for s in srcs if s not in SOURCES]
         if bad:

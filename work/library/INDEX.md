@@ -44,3 +44,5 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | yolcu2021 | Yolcu, Aaronson, Heule (2023), An automated approach to the Collatz conjecture, arXiv:2105.14697 (J. Autom. Reason. 2023) | yes | stub |
 | lopez-stoll2021 | Lopez, Stoll (2021), The 3x+1 Periodicity Conjecture in R, arXiv:2101.12747 | yes | stub |
 | ellison1971 | W. J. Ellison, On a theorem of S. Sivasankaranarayana Pillai, Sem. Theor. Nombres Bordeaux 1970-71, expose 10 | yes | stub |
+| banthia-routing-2026 | Banthia, Fourier cancellation and entropy in the Collatz inverse tree (anotb/collatz-density @1fb8079, unrefereed AI-assisted) | yes | stub |
+| arxiv-2111.06170 | Gonçalves, Greenfeld, Madrid (2021/22) Generalized Collatz maps with almost bounded orbits, arXiv:2111.06170 | yes | stub |
