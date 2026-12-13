@@ -1,0 +1,31 @@
+{
+ "name": "ou2_1855684_21",
+ "d": -1,
+ "N": 3,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  1855684,
+  21
+ ],
+ "leaves": 126732,
+ "helpers": 60707,
+ "labels": 84200,
+ "leaves_reclosed": 1,
+ "stats": {
+  "samples": 3,
+  "root arm identities": 6,
+  "merge identities": 3,
+  "t < 0": 3,
+  "B(t) < 0": 3,
+  "buyer Q true": 3
+ },
+ "buyer_labels": {
+  "5": 2,
+  "1": 1
+ },
+ "false_width": {},
+ "receipts_false": {},
+ "first_false": [],
+ "n1_points": []
+}

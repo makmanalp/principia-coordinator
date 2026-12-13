@@ -1,0 +1,6 @@
+pool 92283  d=-1  points 12: buyer false 4, true 8
+  false buyers: false helpers min 45639  mean 49565.2 (53.7% of pool)  max 51881; points with 0 false helpers: 0
+  true buyers : false helpers min 36624  mean 44130.2 (47.8% of pool)  max 52101; points with 0 false helpers: 0
+pool 92283  d=5  points 12: buyer false 7, true 5
+  false buyers: false helpers min 20776  mean 39195.6 (42.5% of pool)  max 53779; points with 0 false helpers: 0
+  true buyers : false helpers min 19358  mean 34915.4 (37.8% of pool)  max 48866; points with 0 false helpers: 0

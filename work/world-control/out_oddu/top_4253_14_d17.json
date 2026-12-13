@@ -1,0 +1,106 @@
+{
+ "name": "top_4253_14",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  4253,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 2437,
+ "labels": 3787,
+ "leaves_reclosed": 37,
+ "stats": {
+  "samples": 37,
+  "root arm identities": 74,
+  "merge identities": 1192,
+  "helper arm identities": 1072,
+  "t >= 0": 37,
+  "B(t) > 0": 37,
+  "buyer Q true": 22,
+  "true buyer with false helpers on its chain": 19,
+  "buyer Q FALSE": 15,
+  "false buyers carried by a false helper": 15,
+  "false helpers on false chains": 89,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 89,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 15,
+  "skipped": 3
+ },
+ "buyer_labels": {
+  "23": 21,
+  "1": 16
+ },
+ "false_width": {
+  "1": 2,
+  "3": 3,
+  "5": 3,
+  "7": 5,
+  "13": 1,
+  "15": 1
+ },
+ "receipts_false": {
+  "I:b124416_106674": 11,
+  "I:b13824_178": 10,
+  "I:b41472_100": 6,
+  "I:b13824_11442": 6,
+  "I:b41472_19684": 6,
+  "I:b41472_28338": 5
+ },
+ "first_false": [
+  {
+   "t": "55917/17",
+   "leaf": [
+    12832925,
+    24
+   ],
+   "buyer": 12314845650837554,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 1584909220464946,
+    "Y": 1266637395197952,
+    "receipt": "I:b41472_31204:0:1662404914:603979776:Row314InteriorBooks01.lean",
+    "world_int": 70853506684031786066,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  },
+  {
+   "t": "105069/17",
+   "leaf": [
+    1609885,
+    21
+   ],
+   "buyer": 23135689335595058,
+   "labels": [
+    23,
+    1
+   ],
+   "nfalse": 7,
+   "smallest_false_helper": {
+    "X": 792454608658738,
+    "Y": 633318697598976,
+    "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 66555633966374007890,
+    "labels": [
+     23,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  2876.751714675554,
+  9942053.925925838,
+  805306368.0000395
+ ]
+}

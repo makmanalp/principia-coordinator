@@ -1,0 +1,306 @@
+top_820_10  d=1  cylinder 820/2^10  N=30  leaves 176572 helpers 15334 labels 23273
+  B(t) > 0                                                           30
+  buyer Q true                                                       30
+  helper arm identities                                              1020
+  merge identities                                                   1689
+  root arm identities                                                60
+  samples                                                            30
+  t >= 0                                                             30
+  buyer labels: {1: 30}
+top_820_10  d=-1  cylinder 820/2^10  N=200  leaves 176572 helpers 15334 labels 23273
+  B(t) < 0                                                           200
+  buyer Q FALSE                                                      83
+  buyer Q true                                                       117
+  false buyers carried by a false helper                             83
+  false helpers on false chains                                      846
+  false helpers with 0 < f < 2^E B (price inequality as stated)      0
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              6952
+  merge identities                                                   11522
+  root arm identities                                                400
+  samples                                                            200
+  t < 0                                                              200
+  true buyer with false helpers on its chain                         95
+  buyer labels: {5: 72, 1: 70, 17: 58}
+  |f/B| over false helpers: min 180 median 1.68e+07 max 9.54e+08
+  first false: {"t": "-2252", "leaf": [8386356, 23], "buyer": 495503746502894, "labels": [5, 1], "nfalse": 11, "smallest_false_helper": {"X": 1622947045093820722, "Y": 1297036692682702848, "receipt": "I:b41472_100:0:1209420082:603979776:Row314InteriorBooks01.lean", "world_int": 2919303684876352992974, "labels": [5, 1]}}
+top_820_10  d=5  cylinder 820/2^10  N=200  leaves 176572 helpers 15334 labels 23273
+  B(t) > 0                                                           160
+  buyer Q FALSE                                                      60
+  buyer Q true                                                       100
+  false buyers carried by a false helper                             60
+  false buyers with a price-cheaper false helper                     60
+  false helpers on false chains                                      553
+  false helpers with 0 < f < 2^E B (price inequality as stated)      553
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              5492
+  merge identities                                                   9028
+  root arm identities                                                320
+  samples                                                            160
+  skipped                                                            40
+  t >= 0                                                             160
+  true buyer with false helpers on its chain                         81
+  buyer labels: {19: 97, 1: 30, 347: 13, 23: 13, 187: 7}
+  |f/B| over false helpers: min 1.82e+03 median 1.68e+07 max 1.07e+09
+  first false: {"t": "2052/5", "leaf": [26843956, 25], "buyer": 453126432107354, "labels": [1, 347], "nfalse": 4, "smallest_false_helper": {"X": 433274570696438578, "Y": 346266997912240128, "receipt": "I:b4608_1202:21:43697451826:19327352832:Row314InteriorBooks00.lean", "world_int": 712706252569398935546, "labels": [347, 1]}}
+top_820_10  d=11  cylinder 820/2^10  N=60  leaves 176572 helpers 15334 labels 23273
+  B(t) > 0                                                           55
+  buyer Q FALSE                                                      14
+  buyer Q true                                                       41
+  false buyers carried by a false helper                             14
+  false buyers with a price-cheaper false helper                     14
+  false helpers on false chains                                      68
+  false helpers with 0 < f < 2^E B (price inequality as stated)      68
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1602
+  merge identities                                                   3017
+  root arm identities                                                110
+  samples                                                            55
+  skipped                                                            5
+  t >= 0                                                             55
+  true buyer with false helpers on its chain                         26
+  buyer labels: {13: 44, 1: 11}
+  |f/B| over false helpers: min 1.94e+04 median 1.18e+07 max 1.07e+09
+  first false: {"t": "2876/11", "leaf": [15252276, 24], "buyer": 636183361144262, "labels": [1, 13], "nfalse": 9, "smallest_false_helper": {"X": 5349068781479218, "Y": 4274901208793088, "receipt": "I:b41472_28338:0:1620665650:603979776:Row314InteriorBooks00.lean", "world_int": 12353455633085192486, "labels": [1, 13]}}
+top_820_10  d=13  cylinder 820/2^10  N=60  leaves 176572 helpers 15334 labels 23273
+  B(t) > 0                                                           56
+  buyer Q FALSE                                                      20
+  buyer Q true                                                       36
+  false buyers carried by a false helper                             20
+  false buyers with a price-cheaper false helper                     20
+  false helpers on false chains                                      200
+  false helpers with 0 < f < 2^E B (price inequality as stated)      200
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1492
+  merge identities                                                   2905
+  root arm identities                                                112
+  samples                                                            56
+  skipped                                                            4
+  t >= 0                                                             56
+  true buyer with false helpers on its chain                         25
+  buyer labels: {1: 28, 131: 15, 227: 3, 259: 3, 287: 3, 283: 2, 251: 1, 211: 1}
+  |f/B| over false helpers: min 809 median 1.77e+07 max 1.07e+09
+  first false: {"t": "1444/13", "leaf": [15486772, 24], "buyer": 321478598435818, "labels": [131, 319], "nfalse": 10, "smallest_false_helper": {"X": 81238980469568050, "Y": 64925062108545024, "receipt": "I:b13824_12978:1:71887073842:24461180928:Row314InteriorBooks00.lean", "world_int": 94807896430843399306, "labels": [211, 131]}}
+top_820_10  d=17  cylinder 820/2^10  N=60  leaves 176572 helpers 15334 labels 23273
+  B(t) > 0                                                           57
+  buyer Q FALSE                                                      17
+  buyer Q true                                                       40
+  false buyers carried by a false helper                             17
+  false buyers with a price-cheaper false helper                     17
+  false helpers on false chains                                      147
+  false helpers with 0 < f < 2^E B (price inequality as stated)      147
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              2034
+  merge identities                                                   3551
+  root arm identities                                                114
+  samples                                                            57
+  skipped                                                            3
+  t >= 0                                                             57
+  true buyer with false helpers on its chain                         32
+  buyer labels: {23: 42, 1: 15}
+  |f/B| over false helpers: min 809 median 1.49e+07 max 9.06e+08
+  first false: {"t": "5748/17", "leaf": [2220852, 22], "buyer": 1270108777046066, "labels": [1, 23], "nfalse": 5, "smallest_false_helper": {"X": 81238980469568050, "Y": 64925062108545024, "receipt": "I:b13824_12978:1:71887073842:24461180928:Row314InteriorBooks00.lean", "world_int": 374570319667899454802, "labels": [23, 1]}}
+top_898_10  d=1  cylinder 898/2^10  N=30  leaves 176572 helpers 12017 labels 18470
+  B(t) > 0                                                           30
+  buyer Q true                                                       30
+  helper arm identities                                              978
+  merge identities                                                   1693
+  root arm identities                                                60
+  samples                                                            30
+  t >= 0                                                             30
+  buyer labels: {1: 30}
+top_898_10  d=-1  cylinder 898/2^10  N=200  leaves 176572 helpers 12017 labels 18470
+  B(t) < 0                                                           200
+  buyer Q FALSE                                                      99
+  buyer Q true                                                       101
+  false buyers carried by a false helper                             99
+  false helpers on false chains                                      958
+  false helpers with 0 < f < 2^E B (price inequality as stated)      0
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              6802
+  merge identities                                                   10696
+  root arm identities                                                400
+  samples                                                            200
+  t < 0                                                              200
+  true buyer with false helpers on its chain                         92
+  buyer labels: {1: 81, 17: 64, 5: 55}
+  |f/B| over false helpers: min 108 median 2.36e+07 max 1.02e+09
+  first false: {"t": "-126", "leaf": [16777090, 24], "buyer": 27463510626542, "labels": [1, 17], "nfalse": 5, "smallest_false_helper": {"X": 28528366052795698, "Y": 22799473113563136, "receipt": "I:b41472_28338:0:1620665650:603979776:Row314InteriorBooks00.lean", "world_int": 2844205246256159438, "labels": [5, 1]}}
+top_898_10  d=5  cylinder 898/2^10  N=200  leaves 176572 helpers 12017 labels 18470
+  B(t) > 0                                                           160
+  buyer Q FALSE                                                      56
+  buyer Q true                                                       104
+  false buyers carried by a false helper                             56
+  false buyers with a price-cheaper false helper                     56
+  false helpers on false chains                                      457
+  false helpers with 0 < f < 2^E B (price inequality as stated)      457
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              5306
+  merge identities                                                   8403
+  root arm identities                                                320
+  samples                                                            160
+  skipped                                                            40
+  t >= 0                                                             160
+  true buyer with false helpers on its chain                         86
+  buyer labels: {19: 105, 1: 29, 23: 12, 347: 9, 187: 5}
+  |f/B| over false helpers: min 341 median 2.83e+07 max 9.54e+08
+  first false: {"t": "394/5", "leaf": [3355522, 22], "buyer": 88116690299738, "labels": [19, 23], "nfalse": 2, "smallest_false_helper": {"X": 1155398825145420082, "Y": 923378661099307008, "receipt": "I:b124416_6322:19:16721791282:8153726976:Row314InteriorBooks00.lean", "world_int": 369588186598854061562, "labels": [23, 187]}}
+top_898_10  d=11  cylinder 898/2^10  N=60  leaves 176572 helpers 12017 labels 18470
+  B(t) > 0                                                           55
+  buyer Q FALSE                                                      9
+  buyer Q true                                                       46
+  false buyers carried by a false helper                             9
+  false buyers with a price-cheaper false helper                     9
+  false helpers on false chains                                      39
+  false helpers with 0 < f < 2^E B (price inequality as stated)      39
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              2188
+  merge identities                                                   3216
+  root arm identities                                                110
+  samples                                                            55
+  skipped                                                            5
+  t >= 0                                                             55
+  true buyer with false helpers on its chain                         30
+  buyer labels: {13: 42, 1: 13}
+  |f/B| over false helpers: min 108 median 2.36e+07 max 8.6e+08
+  first false: {"t": "1686/11", "leaf": [762754, 21], "buyer": 374204113405382, "labels": [1, 13], "nfalse": 3, "smallest_false_helper": {"X": 108318639822916402, "Y": 86566749478060032, "receipt": "I:b41472_28338:4:3241331506:1207959552:Row314InteriorBooks00.lean", "world_int": 147143044658061294374, "labels": [13, 1]}}
+top_898_10  d=13  cylinder 898/2^10  N=60  leaves 176572 helpers 12017 labels 18470
+  B(t) > 0                                                           56
+  buyer Q FALSE                                                      26
+  buyer Q true                                                       30
+  false buyers carried by a false helper                             26
+  false buyers with a price-cheaper false helper                     26
+  false helpers on false chains                                      199
+  false helpers with 0 < f < 2^E B (price inequality as stated)      199
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1956
+  merge identities                                                   3077
+  root arm identities                                                112
+  samples                                                            56
+  skipped                                                            4
+  t >= 0                                                             56
+  true buyer with false helpers on its chain                         28
+  buyer labels: {1: 32, 131: 13, 287: 3, 251: 2, 211: 2, 259: 2, 227: 1, 319: 1}
+  |f/B| over false helpers: min 809 median 2.65e+07 max 8.6e+08
+  first false: {"t": "1434/13", "leaf": [3226498, 23], "buyer": 319277092152298, "labels": [131, 1], "nfalse": 5, "smallest_false_helper": {"X": 608605145528721202, "Y": 486388759756013568, "receipt": "I:b41472_15538:0:34422054706:14495514624:Row314InteriorBooks00.lean", "world_int": 705393348381996832138, "labels": [131, 283]}}
+top_898_10  d=17  cylinder 898/2^10  N=60  leaves 176572 helpers 12017 labels 18470
+  B(t) > 0                                                           57
+  buyer Q FALSE                                                      23
+  buyer Q true                                                       34
+  false buyers carried by a false helper                             23
+  false buyers with a price-cheaper false helper                     23
+  false helpers on false chains                                      139
+  false helpers with 0 < f < 2^E B (price inequality as stated)      139
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1962
+  merge identities                                                   3382
+  root arm identities                                                114
+  samples                                                            57
+  skipped                                                            3
+  t >= 0                                                             57
+  true buyer with false helpers on its chain                         30
+  buyer labels: {23: 31, 1: 26}
+  |f/B| over false helpers: min 2.46e+04 median 2.65e+07 max 8.48e+08
+  first false: {"t": "1954/17", "leaf": [987010, 22], "buyer": 434857293078578, "labels": [1, 23], "nfalse": 3, "smallest_false_helper": {"X": 304302570142320946, "Y": 243194379878006784, "receipt": "I:b41472_10468:6:87066560818:38654705664:Row314InteriorBooks01.lean", "world_int": 480374961974044712018, "labels": [1, 23]}}
+top_125_11  d=1  cylinder 125/2^11  N=30  leaves 176572 helpers 5483 labels 8566
+  B(t) > 0                                                           30
+  buyer Q true                                                       30
+  helper arm identities                                              828
+  merge identities                                                   1309
+  root arm identities                                                60
+  samples                                                            30
+  t >= 0                                                             30
+  buyer labels: {1: 30}
+top_125_11  d=-1  cylinder 125/2^11  N=200  leaves 176572 helpers 5483 labels 8566
+  B(t) < 0                                                           200
+  buyer Q FALSE                                                      94
+  buyer Q true                                                       106
+  false buyers carried by a false helper                             94
+  false helpers on false chains                                      696
+  false helpers with 0 < f < 2^E B (price inequality as stated)      0
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              5858
+  merge identities                                                   8352
+  root arm identities                                                400
+  samples                                                            200
+  t < 0                                                              200
+  true buyer with false helpers on its chain                         99
+  buyer labels: {5: 74, 17: 74, 1: 52}
+  |f/B| over false helpers: min 341 median 1.77e+07 max 1.07e+09
+  first false: {"t": "-1923", "leaf": [8386685, 23], "buyer": 423074189775086, "labels": [5, 17], "nfalse": 12, "smallest_false_helper": {"X": 1002950362386226, "Y": 801543976648704, "receipt": "I:b41472_37042:0:571723570:301989888:Row314InteriorBooks00.lean", "world_int": 1540366116733071566, "labels": [1, 5]}}
+top_125_11  d=5  cylinder 125/2^11  N=200  leaves 176572 helpers 5483 labels 8566
+  B(t) > 0                                                           160
+  buyer Q FALSE                                                      77
+  buyer Q true                                                       83
+  false buyers carried by a false helper                             77
+  false buyers with a price-cheaper false helper                     77
+  false helpers on false chains                                      521
+  false helpers with 0 < f < 2^E B (price inequality as stated)      521
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              4514
+  merge identities                                                   6243
+  root arm identities                                                320
+  samples                                                            160
+  skipped                                                            40
+  t >= 0                                                             160
+  true buyer with false helpers on its chain                         69
+  buyer labels: {19: 90, 1: 31, 23: 20, 347: 12, 187: 7}
+  |f/B| over false helpers: min 2.05e+03 median 1.99e+07 max 1.07e+09
+  first false: {"t": "2673/5", "leaf": [419965, 21], "buyer": 589839972313946, "labels": [1, 19], "nfalse": 12, "smallest_false_helper": {"X": 57056732105591602, "Y": 45598946227126272, "receipt": "I:b41472_28338:4:3241331506:1207959552:Row314InteriorBooks00.lean", "world_int": 122171266925636483066, "labels": [1, 19]}}
+top_125_11  d=11  cylinder 125/2^11  N=60  leaves 176572 helpers 5483 labels 8566
+  B(t) > 0                                                           54
+  buyer Q FALSE                                                      13
+  buyer Q true                                                       41
+  false buyers carried by a false helper                             13
+  false buyers with a price-cheaper false helper                     13
+  false helpers on false chains                                      45
+  false helpers with 0 < f < 2^E B (price inequality as stated)      45
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1586
+  merge identities                                                   2138
+  root arm identities                                                108
+  samples                                                            54
+  skipped                                                            6
+  t >= 0                                                             54
+  true buyer with false helpers on its chain                         27
+  buyer labels: {13: 45, 1: 9}
+  |f/B| over false helpers: min 2.88e+03 median 5.89e+06 max 6.36e+08
+  first false: {"t": "9567/11", "leaf": [24404093, 25], "buyer": 2109211215447494, "labels": [13, 1], "nfalse": 5, "smallest_false_helper": {"X": 4513276638376498, "Y": 3606947894919168, "receipt": "I:b124416_106674:1:629058417202:220150628352:Row314InteriorBooks00.lean", "world_int": 34557316553713821734, "labels": [13, 1]}}
+top_125_11  d=13  cylinder 125/2^11  N=60  leaves 176572 helpers 5483 labels 8566
+  B(t) > 0                                                           55
+  buyer Q FALSE                                                      26
+  buyer Q true                                                       29
+  false buyers carried by a false helper                             26
+  false buyers with a price-cheaper false helper                     26
+  false helpers on false chains                                      186
+  false helpers with 0 < f < 2^E B (price inequality as stated)      186
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1476
+  merge identities                                                   2226
+  root arm identities                                                110
+  samples                                                            55
+  skipped                                                            5
+  t >= 0                                                             55
+  true buyer with false helpers on its chain                         26
+  buyer labels: {1: 27, 131: 13, 211: 4, 287: 3, 283: 2, 227: 2, 259: 2, 319: 1, 251: 1}
+  |f/B| over false helpers: min 2.88e+03 median 1.49e+07 max 1.07e+09
+  first false: {"t": "7769/13", "leaf": [2259069, 22], "buyer": 1713931322762218, "labels": [131, 1], "nfalse": 5, "smallest_false_helper": {"X": 792454608658738, "Y": 633318697598976, "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean", "world_int": 4930554871559008138, "labels": [131, 1]}}
+top_125_11  d=17  cylinder 125/2^11  N=60  leaves 176572 helpers 5483 labels 8566
+  B(t) > 0                                                           56
+  buyer Q FALSE                                                      17
+  buyer Q true                                                       39
+  false buyers carried by a false helper                             17
+  false buyers with a price-cheaper false helper                     17
+  false helpers on false chains                                      93
+  false helpers with 0 < f < 2^E B (price inequality as stated)      93
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1536
+  merge identities                                                   2272
+  root arm identities                                                112
+  samples                                                            56
+  skipped                                                            4
+  t >= 0                                                             56
+  true buyer with false helpers on its chain                         31
+  buyer labels: {23: 36, 1: 20}
+  |f/B| over false helpers: min 2.88e+03 median 1.18e+07 max 9.54e+08
+  first false: {"t": "4173/17", "leaf": [25659517, 25], "buyer": 923371537391666, "labels": [1, 23], "nfalse": 9, "smallest_false_helper": {"X": 162477959184386866, "Y": 129850124217090048, "receipt": "I:b41472_17586:8:93701016370:38654705664:Row314InteriorBooks00.lean", "world_int": 544626693664051347026, "labels": [1, 23]}}

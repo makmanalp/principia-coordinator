@@ -1,0 +1,108 @@
+{
+ "name": "top_6119_14",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  6119,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 5501,
+ "labels": 8175,
+ "leaves_reclosed": 38,
+ "stats": {
+  "samples": 38,
+  "root arm identities": 76,
+  "helper arm identities": 1498,
+  "merge identities": 1657,
+  "t >= 0": 38,
+  "B(t) > 0": 38,
+  "buyer Q FALSE": 16,
+  "false buyers carried by a false helper": 16,
+  "false helpers on false chains": 122,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 122,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 16,
+  "buyer Q true": 22,
+  "true buyer with false helpers on its chain": 21,
+  "skipped": 2
+ },
+ "buyer_labels": {
+  "23": 21,
+  "1": 17
+ },
+ "false_width": {
+  "1": 2,
+  "3": 3,
+  "5": 2,
+  "7": 3,
+  "9": 1,
+  "11": 2,
+  "15": 2,
+  "19": 1
+ },
+ "receipts_false": {
+  "I:b41472_6834": 12,
+  "I:b41472_28338": 11,
+  "I:b4608_2738": 9,
+  "I:b41472_12772": 7,
+  "I:b124416_106674": 7,
+  "I:b41472_31204": 6
+ },
+ "first_false": [
+  {
+   "t": "5719/17",
+   "leaf": [
+    9869287,
+    24
+   ],
+   "buyer": 1263724408823858,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 11,
+   "smallest_false_helper": {
+    "X": 256755293205423922,
+    "Y": 205195258022068224,
+    "receipt": "I:b124416_106674:3:35786434406194:12524124635136:Row314InteriorBooks00.lean",
+    "world_int": 1177876520612700379730,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  },
+  {
+   "t": "38487/17",
+   "leaf": [
+    989159,
+    24
+   ],
+   "buyer": 8477620198662194,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 1,
+   "smallest_false_helper": {
+    "X": 792454608658738,
+    "Y": 633318697598976,
+    "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 24388008442838987858,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  809.0864197539596,
+  8957952.000009358,
+  954437176.8952104
+ ]
+}

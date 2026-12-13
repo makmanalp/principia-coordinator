@@ -1,0 +1,124 @@
+{
+ "name": "top_8065_14",
+ "d": 5,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  8065,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 5751,
+ "labels": 8675,
+ "leaves_reclosed": 80,
+ "stats": {
+  "samples": 80,
+  "root arm identities": 160,
+  "merge identities": 4362,
+  "helper arm identities": 3822,
+  "t >= 0": 80,
+  "B(t) > 0": 80,
+  "buyer Q true": 33,
+  "true buyer with false helpers on its chain": 29,
+  "skipped": 20,
+  "buyer Q FALSE": 47,
+  "false buyers carried by a false helper": 47,
+  "false helpers on false chains": 560,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 560,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 47
+ },
+ "buyer_labels": {
+  "19": 48,
+  "1": 14,
+  "347": 10,
+  "23": 5,
+  "187": 3
+ },
+ "false_width": {
+  "1": 1,
+  "2": 1,
+  "3": 3,
+  "4": 1,
+  "5": 1,
+  "6": 1,
+  "7": 6,
+  "8": 6,
+  "10": 3,
+  "11": 3,
+  "12": 1,
+  "13": 4,
+  "14": 1,
+  "15": 1,
+  "16": 3,
+  "18": 2,
+  "19": 3,
+  "21": 1,
+  "22": 3,
+  "27": 1,
+  "32": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 79,
+  "I:b4608_2738": 40,
+  "I:b41472_19684": 28,
+  "I:b41472_31204": 25,
+  "I:b13824_11442": 24,
+  "I:b124416_6322": 23
+ },
+ "first_false": [
+  {
+   "t": "73093/5",
+   "leaf": [
+    6725505,
+    24
+   ],
+   "buyer": 16092847220861786,
+   "labels": [
+    1,
+    187
+   ],
+   "nfalse": 13,
+   "smallest_false_helper": {
+    "X": 792454608658738,
+    "Y": 633318697598976,
+    "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 46295125836645246458,
+    "labels": [
+     1,
+     19
+    ]
+   }
+  },
+  {
+   "t": "89477/5",
+   "leaf": [
+    161079169,
+    28
+   ],
+   "buyer": 19699795115780954,
+   "labels": [
+    19,
+    1
+   ],
+   "nfalse": 21,
+   "smallest_false_helper": {
+    "X": 2142043372067122,
+    "Y": 1711891286065152,
+    "receipt": "I:b4608_1202:3:21848725810:9663676416:Row314InteriorBooks00.lean",
+    "world_int": 153185606820111941114,
+    "labels": [
+     23,
+     187
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  809.0864197532152,
+  11783175.023319818,
+  1019215871.9999498
+ ]
+}

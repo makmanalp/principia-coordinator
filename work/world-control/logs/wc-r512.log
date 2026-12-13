@@ -1,0 +1,554 @@
+lean-2147063d1c54/BA  d=1  j=1..300  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           300
+  buyer Q true                                                       300
+  helper arm identities                                              8566
+  hop identities                                                     1382
+  root arm identities                                                600
+  samples                                                            300
+  z >= 0                                                             300
+  buyer labels: {1: 300}
+lean-2147063d1c54/BA  d=-1  j=1..4000  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           4000
+  buyer Q FALSE                                                      1708
+  buyer Q true                                                       2292
+  false buyers all of whose false helpers are larger in size         1708
+  false buyers carried by a false helper                             1708
+  false helpers on false chains                                      13303
+  false helpers with 0 < f < 2^E B (price inequality as stated)      0
+  false helpers with |f| < 2^E |B|                                   13263
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              113268
+  hop identities                                                     18469
+  root arm identities                                                8000
+  samples                                                            4000
+  true buyer with false helpers on its chain                         2112
+  z < 0                                                              4000
+  buyer labels: {17: 1374, 1: 1318, 5: 1308}
+  |f/B| over false helpers: min 91.1 median 4.97e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 140, 2: 73, 3: 234, 4: 105, 5: 185, 6: 111, 7: 157, 8: 84, 9: 103, 10: 87, 11: 85, 12: 54, 13: 66, 14: 31, 15: 38, 16: 37, 17: 28, 18: 14, 19: 16, 20: 7, 21: 6, 22: 2, 23: 2, 24: 2, 25: 5, 27: 3, 28: 4, 29: 1, 30: 7, 31: 2, 32: 6, 33: 4, 34: 1, 35: 4, 36: 3, 38: 1}
+  first false: {"z": "-2", "leaf": [126, 7], "buyer": 17366637074944238, "labels": [17, 1], "nfalse": 17, "smallest_false_helper": {"a": 70042424026231321138, "s": 177288702931066945536, "receipt": "I:b124416_106674:1", "world_int": 284534981835902569934, "labels": [5, 17]}}
+lean-2147063d1c54/BA  d=5  j=1..4000  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3200
+  buyer Q FALSE                                                      1177
+  buyer Q true                                                       2023
+  false buyers all of whose false helpers are larger in size         1177
+  false buyers carried by a false helper                             1177
+  false buyers with a price-cheaper false helper                     1177
+  false helpers on false chains                                      8377
+  false helpers with 0 < f < 2^E B (price inequality as stated)      8377
+  false helpers with |f| < 2^E |B|                                   8377
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              90498
+  hop identities                                                     14736
+  root arm identities                                                6400
+  samples                                                            3200
+  true buyer with false helpers on its chain                         1683
+  z >= 0                                                             3200
+  buyer labels: {19: 1986, 1: 581, 23: 343, 347: 163, 187: 127}
+  |f/B| over false helpers: min 91.1 median 3.93e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 160, 2: 47, 3: 181, 4: 65, 5: 127, 6: 72, 7: 91, 8: 62, 9: 76, 10: 49, 11: 43, 12: 37, 13: 35, 14: 21, 15: 16, 16: 21, 17: 11, 18: 15, 19: 4, 20: 3, 21: 9, 22: 2, 23: 1, 24: 3, 25: 3, 26: 4, 27: 3, 29: 1, 30: 4, 31: 3, 32: 2, 33: 1, 36: 2, 37: 2, 38: 1}
+  first false: {"z": "7/5", "leaf": [155, 8], "buyer": 97121157266156378, "labels": [19, 187], "nfalse": 2, "smallest_false_helper": {"a": 12298258265236775218, "s": 31128880624384868352, "receipt": "I:b124416_106674:4", "world_int": 279393455696877954554, "labels": [19, 1]}}
+lean-2147063d1c54/BA  d=7  j=1..4000  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3429
+  buyer Q true                                                       3429
+  helper arm identities                                              97282
+  hop identities                                                     15850
+  root arm identities                                                6858
+  samples                                                            3429
+  z >= 0                                                             3429
+  buyer labels: {5: 3429}
+lean-2147063d1c54/BA  d=11  j=1..4000  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3637
+  buyer Q FALSE                                                      778
+  buyer Q true                                                       2859
+  false buyers all of whose false helpers are larger in size         778
+  false buyers carried by a false helper                             778
+  false buyers with a price-cheaper false helper                     778
+  false helpers on false chains                                      3804
+  false helpers with 0 < f < 2^E B (price inequality as stated)      3804
+  false helpers with |f| < 2^E |B|                                   3804
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              102948
+  hop identities                                                     16804
+  root arm identities                                                7274
+  samples                                                            3637
+  true buyer with false helpers on its chain                         1693
+  z >= 0                                                             3637
+  buyer labels: {13: 2841, 1: 796}
+  |f/B| over false helpers: min 91.1 median 3.15e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 212, 3: 197, 5: 138, 7: 96, 9: 46, 11: 41, 13: 19, 15: 12, 17: 6, 19: 3, 21: 3, 23: 2, 25: 2, 29: 1}
+  first false: {"z": "3/11", "leaf": [105, 7], "buyer": 79488084294550982, "labels": [13, 1], "nfalse": 3, "smallest_false_helper": {"a": 41506621645206735154, "s": 105059972107298930688, "receipt": "I:b41472_10468:0", "world_int": 771752754419170878758, "labels": [13, 1]}}
+lean-2147063d1c54/BA  d=13  j=1..4000  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3693
+  buyer Q FALSE                                                      1541
+  buyer Q true                                                       2152
+  false buyers all of whose false helpers are larger in size         1541
+  false buyers carried by a false helper                             1541
+  false buyers with a price-cheaper false helper                     1541
+  false helpers on false chains                                      12147
+  false helpers with 0 < f < 2^E B (price inequality as stated)      12147
+  false helpers with |f| < 2^E |B|                                   12147
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              104550
+  hop identities                                                     17036
+  root arm identities                                                7386
+  samples                                                            3693
+  true buyer with false helpers on its chain                         1932
+  z >= 0                                                             3693
+  buyer labels: {1: 1909, 131: 1019, 259: 168, 287: 164, 211: 113, 283: 100, 251: 87, 227: 82, 319: 51}
+  |f/B| over false helpers: min 91.1 median 4.97e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 138, 2: 63, 3: 207, 4: 83, 5: 162, 6: 106, 7: 156, 8: 90, 9: 96, 10: 61, 11: 72, 12: 49, 13: 50, 14: 30, 15: 31, 16: 22, 17: 21, 18: 15, 19: 16, 20: 8, 21: 6, 22: 6, 23: 8, 24: 6, 25: 4, 26: 2, 27: 1, 28: 2, 29: 6, 30: 1, 31: 4, 32: 4, 34: 5, 37: 3, 38: 1, 39: 2, 40: 1, 41: 1, 42: 1, 43: 1}
+  first false: {"z": "2/13", "leaf": [10, 7], "buyer": 77217341198935018, "labels": [1, 283], "nfalse": 1, "smallest_false_helper": {"a": 4197805487868272366386, "s": 10625324586456701730816, "receipt": "I:b13824_178:5", "world_int": 75822120515200944224650, "labels": [283, 1]}}
+lean-2147063d1c54/BA  d=17  j=1..4000  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3765
+  buyer Q FALSE                                                      1137
+  buyer Q true                                                       2628
+  false buyers all of whose false helpers are larger in size         1137
+  false buyers carried by a false helper                             1137
+  false buyers with a price-cheaper false helper                     1137
+  false helpers on false chains                                      6623
+  false helpers with 0 < f < 2^E B (price inequality as stated)      6623
+  false helpers with |f| < 2^E |B|                                   6623
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              106566
+  hop identities                                                     17364
+  root arm identities                                                7530
+  samples                                                            3765
+  true buyer with false helpers on its chain                         2144
+  z >= 0                                                             3765
+  buyer labels: {23: 2486, 1: 1279}
+  |f/B| over false helpers: min 91.1 median 4.97e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 216, 3: 273, 5: 212, 7: 154, 9: 106, 11: 70, 13: 50, 15: 18, 17: 8, 19: 9, 21: 7, 23: 5, 25: 6, 27: 1, 29: 1, 31: 1}
+  first false: {"z": "1/17", "leaf": [49, 6], "buyer": 83496698692460594, "labels": [23, 1], "nfalse": 7, "smallest_false_helper": {"a": 26265909009838546738, "s": 66483263599150104576, "receipt": "I:b124416_33970:3", "world_int": 513003716766405399122, "labels": [1, 23]}}
+lean-2147063d1c54/BA  d=5  j=-1..40  leaves 320 helpers 1303 labels 1669  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           31
+  B(z) > 0                                                           1
+  buyer Q true                                                       32
+  helper arm identities                                              1098
+  hop identities                                                     172
+  root arm identities                                                64
+  samples                                                            32
+  true buyer with false helpers on its chain                         1
+  z < 0                                                              32
+  buyer labels: {1: 31, 19: 1}
+lean-2147063d1c54/BAplus  d=1  j=1..300  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           300
+  buyer Q true                                                       300
+  helper arm identities                                              9976
+  hop identities                                                     1579
+  root arm identities                                                600
+  samples                                                            300
+  z >= 0                                                             300
+  buyer labels: {1: 300}
+lean-2147063d1c54/BAplus  d=-1  j=1..4000  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           4000
+  buyer Q FALSE                                                      1708
+  buyer Q true                                                       2292
+  false buyers all of whose false helpers are larger in size         1708
+  false buyers carried by a false helper                             1708
+  false helpers on false chains                                      15460
+  false helpers with 0 < f < 2^E B (price inequality as stated)      0
+  false helpers with |f| < 2^E |B|                                   15383
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              132602
+  hop identities                                                     20914
+  root arm identities                                                8000
+  samples                                                            4000
+  true buyer with false helpers on its chain                         2146
+  z < 0                                                              4000
+  buyer labels: {17: 1374, 1: 1318, 5: 1308}
+  |f/B| over false helpers: min 108 median 7.46e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 117, 2: 63, 3: 190, 4: 77, 5: 160, 6: 95, 7: 146, 8: 97, 9: 119, 10: 74, 11: 101, 12: 73, 13: 64, 14: 39, 15: 41, 16: 49, 17: 35, 18: 23, 19: 24, 20: 16, 21: 22, 22: 13, 23: 12, 24: 5, 25: 3, 26: 2, 27: 3, 28: 6, 29: 2, 30: 7, 31: 3, 32: 7, 33: 7, 35: 5, 36: 5, 38: 1, 40: 1, 42: 1}
+  first false: {"z": "-2", "leaf": [62, 6], "buyer": 17366637074944238, "labels": [17, 1], "nfalse": 9, "smallest_false_helper": {"a": 65590710747793590322, "s": 166020696663385964544, "receipt": "I:b41472_22194:0", "world_int": 266450682578978338766, "labels": [5, 1]}}
+lean-2147063d1c54/BAplus  d=5  j=1..4000  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3200
+  buyer Q FALSE                                                      1177
+  buyer Q true                                                       2023
+  false buyers all of whose false helpers are larger in size         1177
+  false buyers carried by a false helper                             1177
+  false buyers with a price-cheaper false helper                     1177
+  false helpers on false chains                                      9781
+  false helpers with 0 < f < 2^E B (price inequality as stated)      9781
+  false helpers with |f| < 2^E |B|                                   9781
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              105882
+  hop identities                                                     16712
+  root arm identities                                                6400
+  samples                                                            3200
+  true buyer with false helpers on its chain                         1741
+  z >= 0                                                             3200
+  buyer labels: {19: 1986, 1: 581, 23: 343, 347: 163, 187: 127}
+  |f/B| over false helpers: min 108 median 7.46e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 125, 2: 38, 3: 153, 4: 51, 5: 121, 6: 61, 7: 100, 8: 64, 9: 80, 10: 44, 11: 56, 12: 37, 13: 51, 14: 27, 15: 26, 16: 19, 17: 23, 18: 20, 19: 10, 20: 6, 21: 9, 22: 7, 23: 11, 24: 5, 25: 2, 26: 5, 27: 2, 28: 5, 29: 2, 30: 3, 31: 3, 32: 3, 34: 1, 35: 1, 36: 2, 37: 2, 38: 2}
+  first false: {"z": "7/5", "leaf": [155, 8], "buyer": 97121157266156378, "labels": [19, 187], "nfalse": 2, "smallest_false_helper": {"a": 12298258265236775218, "s": 31128880624384868352, "receipt": "I:b124416_106674:4", "world_int": 279393455696877954554, "labels": [19, 1]}}
+lean-2147063d1c54/BAplus  d=7  j=1..4000  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3429
+  buyer Q true                                                       3429
+  helper arm identities                                              113856
+  hop identities                                                     17931
+  root arm identities                                                6858
+  samples                                                            3429
+  z >= 0                                                             3429
+  buyer labels: {5: 3429}
+lean-2147063d1c54/BAplus  d=11  j=1..4000  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3637
+  buyer Q FALSE                                                      778
+  buyer Q true                                                       2859
+  false buyers all of whose false helpers are larger in size         778
+  false buyers carried by a false helper                             778
+  false buyers with a price-cheaper false helper                     778
+  false helpers on false chains                                      4342
+  false helpers with 0 < f < 2^E B (price inequality as stated)      4342
+  false helpers with |f| < 2^E |B|                                   4342
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              120766
+  hop identities                                                     19048
+  root arm identities                                                7274
+  samples                                                            3637
+  true buyer with false helpers on its chain                         1822
+  z >= 0                                                             3637
+  buyer labels: {13: 2841, 1: 796}
+  |f/B| over false helpers: min 108 median 4.97e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 181, 3: 180, 5: 131, 7: 107, 9: 59, 11: 43, 13: 34, 15: 21, 17: 6, 19: 6, 21: 4, 23: 1, 25: 2, 27: 2, 29: 1}
+  first false: {"z": "3/11", "leaf": [9, 5], "buyer": 79488084294550982, "labels": [13, 1], "nfalse": 1, "smallest_false_helper": {"a": 340022244516940808865586, "s": 860651291502992840196096, "receipt": "I:b41472_40420:0", "world_int": 6322198564195327418109734, "labels": [1, 13]}}
+lean-2147063d1c54/BAplus  d=13  j=1..4000  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3693
+  buyer Q FALSE                                                      1541
+  buyer Q true                                                       2152
+  false buyers all of whose false helpers are larger in size         1541
+  false buyers carried by a false helper                             1541
+  false buyers with a price-cheaper false helper                     1541
+  false helpers on false chains                                      14578
+  false helpers with 0 < f < 2^E B (price inequality as stated)      14578
+  false helpers with |f| < 2^E |B|                                   14578
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              122572
+  hop identities                                                     19329
+  root arm identities                                                7386
+  samples                                                            3693
+  true buyer with false helpers on its chain                         1979
+  z >= 0                                                             3693
+  buyer labels: {1: 1909, 131: 1019, 259: 168, 287: 164, 211: 113, 283: 100, 251: 87, 227: 82, 319: 51}
+  |f/B| over false helpers: min 108 median 7.46e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 98, 2: 50, 3: 190, 4: 70, 5: 148, 6: 84, 7: 121, 8: 79, 9: 94, 10: 69, 11: 87, 12: 68, 13: 59, 14: 34, 15: 41, 16: 22, 17: 27, 18: 30, 19: 24, 20: 27, 21: 15, 22: 12, 23: 13, 24: 12, 25: 9, 26: 4, 27: 11, 28: 2, 29: 3, 30: 2, 31: 5, 32: 4, 33: 1, 34: 8, 35: 2, 36: 2, 37: 4, 38: 1, 39: 2, 41: 2, 42: 3, 43: 1, 53: 1}
+  first false: {"z": "2/13", "leaf": [10, 7], "buyer": 77217341198935018, "labels": [1, 283], "nfalse": 1, "smallest_false_helper": {"a": 4197805487868272366386, "s": 10625324586456701730816, "receipt": "I:b13824_178:5", "world_int": 75822120515200944224650, "labels": [283, 1]}}
+lean-2147063d1c54/BAplus  d=17  j=1..4000  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3765
+  buyer Q FALSE                                                      1137
+  buyer Q true                                                       2628
+  false buyers all of whose false helpers are larger in size         1137
+  false buyers carried by a false helper                             1137
+  false buyers with a price-cheaper false helper                     1137
+  false helpers on false chains                                      7705
+  false helpers with 0 < f < 2^E B (price inequality as stated)      7705
+  false helpers with |f| < 2^E |B|                                   7705
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              124736
+  hop identities                                                     19674
+  root arm identities                                                7530
+  samples                                                            3765
+  true buyer with false helpers on its chain                         2203
+  z >= 0                                                             3765
+  buyer labels: {23: 2486, 1: 1279}
+  |f/B| over false helpers: min 108 median 7.86e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 182, 3: 215, 5: 213, 7: 165, 9: 107, 11: 101, 13: 54, 15: 29, 17: 25, 19: 17, 21: 9, 23: 5, 25: 10, 27: 2, 29: 1, 31: 2}
+  first false: {"z": "1/17", "leaf": [49, 6], "buyer": 83496698692460594, "labels": [23, 1], "nfalse": 7, "smallest_false_helper": {"a": 26265909009838546738, "s": 66483263599150104576, "receipt": "I:b124416_33970:3", "world_int": 513003716766405399122, "labels": [1, 23]}}
+lean-2147063d1c54/BAplus  d=5  j=-1..40  leaves 174 helpers 1040 labels 1316  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           31
+  B(z) > 0                                                           1
+  buyer Q true                                                       32
+  helper arm identities                                              1154
+  hop identities                                                     190
+  root arm identities                                                64
+  samples                                                            32
+  true buyer with false helpers on its chain                         1
+  z < 0                                                              32
+  buyer labels: {1: 31, 19: 1}
+lean-9e4f7177dc4f/BA  d=1  j=1..300  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           300
+  buyer Q true                                                       300
+  helper arm identities                                              8304
+  hop identities                                                     1488
+  root arm identities                                                600
+  samples                                                            300
+  z >= 0                                                             300
+  buyer labels: {1: 300}
+lean-9e4f7177dc4f/BA  d=-1  j=1..4000  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           4000
+  buyer Q FALSE                                                      1527
+  buyer Q true                                                       2473
+  false buyers all of whose false helpers are larger in size         1527
+  false buyers carried by a false helper                             1527
+  false helpers on false chains                                      12895
+  false helpers with 0 < f < 2^E B (price inequality as stated)      0
+  false helpers with |f| < 2^E |B|                                   12895
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              113614
+  hop identities                                                     20292
+  root arm identities                                                8000
+  samples                                                            4000
+  true buyer with false helpers on its chain                         2095
+  z < 0                                                              4000
+  buyer labels: {17: 1383, 5: 1332, 1: 1285}
+  |f/B| over false helpers: min 91.1 median 4.42e+06 max 1.03e+09
+  false-helper width (number of false helpers per false buyer): {1: 73, 2: 32, 3: 170, 4: 90, 5: 193, 6: 97, 7: 148, 8: 101, 9: 126, 10: 69, 11: 71, 12: 43, 13: 65, 14: 48, 15: 38, 16: 37, 17: 28, 18: 15, 19: 14, 20: 9, 21: 16, 22: 4, 23: 7, 24: 4, 25: 7, 26: 1, 27: 5, 28: 4, 29: 4, 31: 3, 32: 2, 33: 1, 34: 1, 36: 1}
+  first false: {"z": "-2", "leaf": [510, 9], "buyer": 14661426153754862, "labels": [17, 5], "nfalse": 7, "smallest_false_helper": {"a": 361448611584532058674, "s": 560319851238927630336, "receipt": "I:b41472_12772:0", "world_int": 759191090893323201998, "labels": [17, 5]}}
+lean-9e4f7177dc4f/BA  d=5  j=1..4000  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3200
+  buyer Q FALSE                                                      1013
+  buyer Q true                                                       2187
+  false buyers all of whose false helpers are larger in size         1013
+  false buyers carried by a false helper                             1013
+  false buyers with a price-cheaper false helper                     1013
+  false helpers on false chains                                      7896
+  false helpers with 0 < f < 2^E B (price inequality as stated)      7896
+  false helpers with |f| < 2^E |B|                                   7896
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              90812
+  hop identities                                                     16223
+  root arm identities                                                6400
+  samples                                                            3200
+  true buyer with false helpers on its chain                         1678
+  z >= 0                                                             3200
+  buyer labels: {19: 2000, 1: 555, 23: 369, 347: 141, 187: 135}
+  |f/B| over false helpers: min 91.1 median 4.19e+06 max 1.03e+09
+  false-helper width (number of false helpers per false buyer): {1: 92, 2: 20, 3: 127, 4: 60, 5: 117, 6: 77, 7: 103, 8: 48, 9: 77, 10: 36, 11: 41, 12: 29, 13: 35, 14: 32, 15: 24, 16: 14, 17: 21, 18: 12, 19: 10, 20: 12, 21: 5, 22: 3, 23: 3, 25: 5, 26: 2, 28: 2, 29: 4, 30: 2}
+  first false: {"z": "1/5", "leaf": [205, 9], "buyer": 45722149763558234, "labels": [19, 1], "nfalse": 10, "smallest_false_helper": {"a": 42886724909626072882, "s": 66483263599150104576, "receipt": "I:b124416_33970:3", "world_int": 280916888147280468986, "labels": [1, 19]}}
+lean-9e4f7177dc4f/BA  d=7  j=1..4000  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3429
+  buyer Q true                                                       3429
+  helper arm identities                                              97664
+  hop identities                                                     17426
+  root arm identities                                                6858
+  samples                                                            3429
+  z >= 0                                                             3429
+  buyer labels: {5: 3429}
+lean-9e4f7177dc4f/BA  d=11  j=1..4000  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3637
+  buyer Q FALSE                                                      672
+  buyer Q true                                                       2965
+  false buyers all of whose false helpers are larger in size         672
+  false buyers carried by a false helper                             672
+  false buyers with a price-cheaper false helper                     672
+  false helpers on false chains                                      3590
+  false helpers with 0 < f < 2^E B (price inequality as stated)      3590
+  false helpers with |f| < 2^E |B|                                   3590
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              103208
+  hop identities                                                     18444
+  root arm identities                                                7274
+  samples                                                            3637
+  true buyer with false helpers on its chain                         1707
+  z >= 0                                                             3637
+  buyer labels: {13: 2839, 1: 798}
+  |f/B| over false helpers: min 91.1 median 2.99e+06 max 1.01e+09
+  false-helper width (number of false helpers per false buyer): {1: 145, 3: 173, 5: 138, 7: 83, 9: 46, 11: 31, 13: 22, 15: 13, 17: 8, 19: 5, 21: 3, 23: 3, 25: 1, 31: 1}
+  first false: {"z": "2/11", "leaf": [838, 10], "buyer": 98424560742876614, "labels": [1, 13], "nfalse": 1, "smallest_false_helper": {"a": 10281204951727551231538, "s": 15937986879685052596224, "receipt": "I:b41472_23218:9", "world_int": 144969228228373168739366, "labels": [13, 1]}}
+lean-9e4f7177dc4f/BA  d=13  j=1..4000  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3693
+  buyer Q FALSE                                                      1321
+  buyer Q true                                                       2372
+  false buyers all of whose false helpers are larger in size         1321
+  false buyers carried by a false helper                             1321
+  false buyers with a price-cheaper false helper                     1321
+  false helpers on false chains                                      11419
+  false helpers with 0 < f < 2^E B (price inequality as stated)      11419
+  false helpers with |f| < 2^E |B|                                   11419
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              105138
+  hop identities                                                     18743
+  root arm identities                                                7386
+  samples                                                            3693
+  true buyer with false helpers on its chain                         1969
+  z >= 0                                                             3693
+  buyer labels: {1: 1928, 131: 1006, 287: 186, 259: 150, 211: 119, 283: 105, 251: 74, 227: 64, 319: 61}
+  |f/B| over false helpers: min 91.1 median 4.42e+06 max 1.02e+09
+  false-helper width (number of false helpers per false buyer): {1: 72, 2: 29, 3: 149, 4: 89, 5: 148, 6: 94, 7: 107, 8: 82, 9: 83, 10: 61, 11: 65, 12: 52, 13: 62, 14: 37, 15: 28, 16: 21, 17: 27, 18: 30, 19: 20, 20: 9, 21: 12, 22: 5, 23: 7, 24: 5, 25: 3, 26: 4, 27: 2, 28: 4, 29: 1, 30: 3, 31: 2, 32: 2, 33: 2, 34: 1, 35: 1, 36: 1, 38: 1}
+  first false: {"z": "4/13", "leaf": [276, 9], "buyer": 134026770543911914, "labels": [319, 1], "nfalse": 28, "smallest_false_helper": {"a": 67771614672031467826, "s": 105059972107298930688, "receipt": "I:b41472_10468:0", "world_int": 1301270879165604804490, "labels": [259, 1]}}
+lean-9e4f7177dc4f/BA  d=17  j=1..4000  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3765
+  buyer Q FALSE                                                      997
+  buyer Q true                                                       2768
+  false buyers all of whose false helpers are larger in size         997
+  false buyers carried by a false helper                             997
+  false buyers with a price-cheaper false helper                     997
+  false helpers on false chains                                      6201
+  false helpers with 0 < f < 2^E B (price inequality as stated)      6201
+  false helpers with |f| < 2^E |B|                                   6201
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              107208
+  hop identities                                                     19135
+  root arm identities                                                7530
+  samples                                                            3765
+  true buyer with false helpers on its chain                         2138
+  z >= 0                                                             3765
+  buyer labels: {23: 2418, 1: 1347}
+  |f/B| over false helpers: min 91.1 median 4.42e+06 max 1.03e+09
+  false-helper width (number of false helpers per false buyer): {1: 135, 3: 221, 5: 223, 7: 143, 9: 109, 11: 60, 13: 44, 15: 24, 17: 17, 19: 14, 21: 5, 25: 1, 29: 1}
+  first false: {"z": "5/17", "leaf": [181, 9], "buyer": 172768659091710002, "labels": [1, 23], "nfalse": 1, "smallest_false_helper": {"a": 963862964221983687730, "s": 1494186269970473680896, "receipt": "I:b13824_11442:12", "world_int": 23856601741626091095890, "labels": [1, 23]}}
+lean-9e4f7177dc4f/BA  d=5  j=-1..40  leaves 339 helpers 1438 labels 1861  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           29
+  B(z) > 0                                                           3
+  buyer Q FALSE                                                      2
+  buyer Q true                                                       30
+  false buyers all of whose false helpers are larger in size         2
+  false buyers carried by a false helper                             2
+  false buyers with a price-cheaper false helper                     2
+  false helpers on false chains                                      19
+  false helpers with 0 < f < 2^E B (price inequality as stated)      19
+  false helpers with |f| < 2^E |B|                                   19
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1074
+  hop identities                                                     178
+  root arm identities                                                64
+  samples                                                            32
+  true buyer with false helpers on its chain                         1
+  z < 0                                                              32
+  buyer labels: {1: 30, 19: 2}
+  |f/B| over false helpers: min 3.84e+03 median 3.31e+06 max 2.83e+08
+  false-helper width (number of false helpers per false buyer): {8: 1, 11: 1}
+  first false: {"z": "-2/5", "leaf": [102, 9], "buyer": 13259618709285722, "labels": [1, 19], "nfalse": 8, "smallest_false_helper": {"a": 26773971228518614066, "s": 41505174165846491136, "receipt": "I:b13824_11442:12", "world_int": 50859507810900088058, "labels": [19, 23]}}
+lean-9e4f7177dc4f/BAplus  d=1  j=1..300  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           300
+  buyer Q true                                                       300
+  helper arm identities                                              9040
+  hop identities                                                     1619
+  root arm identities                                                600
+  samples                                                            300
+  z >= 0                                                             300
+  buyer labels: {1: 300}
+lean-9e4f7177dc4f/BAplus  d=-1  j=1..4000  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           4000
+  buyer Q FALSE                                                      1527
+  buyer Q true                                                       2473
+  false buyers all of whose false helpers are larger in size         1527
+  false buyers carried by a false helper                             1527
+  false helpers on false chains                                      14180
+  false helpers with 0 < f < 2^E B (price inequality as stated)      0
+  false helpers with |f| < 2^E |B|                                   14179
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              123316
+  hop identities                                                     22235
+  root arm identities                                                8000
+  samples                                                            4000
+  true buyer with false helpers on its chain                         2132
+  z < 0                                                              4000
+  buyer labels: {17: 1383, 5: 1332, 1: 1285}
+  |f/B| over false helpers: min 108 median 9.94e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 57, 2: 25, 3: 166, 4: 104, 5: 201, 6: 108, 7: 139, 8: 89, 9: 115, 10: 61, 11: 60, 12: 42, 13: 44, 14: 45, 15: 43, 16: 27, 17: 33, 18: 12, 19: 16, 20: 16, 21: 16, 22: 11, 23: 16, 24: 12, 25: 12, 26: 5, 27: 7, 28: 7, 29: 7, 30: 8, 31: 4, 33: 2, 34: 4, 36: 4, 37: 1, 38: 1, 39: 1, 40: 1, 41: 1, 43: 2, 44: 1, 45: 1}
+  first false: {"z": "-2", "leaf": [510, 9], "buyer": 14661426153754862, "labels": [17, 5], "nfalse": 7, "smallest_false_helper": {"a": 361448611584532058674, "s": 560319851238927630336, "receipt": "I:b41472_12772:0", "world_int": 759191090893323201998, "labels": [17, 5]}}
+lean-9e4f7177dc4f/BAplus  d=5  j=1..4000  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3200
+  buyer Q FALSE                                                      1013
+  buyer Q true                                                       2187
+  false buyers all of whose false helpers are larger in size         1013
+  false buyers carried by a false helper                             1013
+  false buyers with a price-cheaper false helper                     1013
+  false helpers on false chains                                      8473
+  false helpers with 0 < f < 2^E B (price inequality as stated)      8473
+  false helpers with |f| < 2^E |B|                                   8473
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              98456
+  hop identities                                                     17782
+  root arm identities                                                6400
+  samples                                                            3200
+  true buyer with false helpers on its chain                         1717
+  z >= 0                                                             3200
+  buyer labels: {19: 2000, 1: 555, 23: 369, 347: 141, 187: 135}
+  |f/B| over false helpers: min 108 median 8.84e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 83, 2: 13, 3: 125, 4: 53, 5: 112, 6: 74, 7: 118, 8: 53, 9: 73, 10: 41, 11: 43, 12: 32, 13: 31, 14: 26, 15: 22, 16: 13, 17: 18, 18: 11, 19: 11, 20: 9, 21: 10, 22: 3, 23: 5, 24: 4, 25: 7, 26: 4, 27: 4, 28: 2, 29: 4, 30: 2, 35: 1, 37: 1, 38: 1, 39: 1, 43: 1, 47: 1, 56: 1}
+  first false: {"z": "1/5", "leaf": [77, 7], "buyer": 45722149763558234, "labels": [19, 1], "nfalse": 7, "smallest_false_helper": {"a": 42886724909626072882, "s": 66483263599150104576, "receipt": "I:b124416_33970:3", "world_int": 280916888147280468986, "labels": [1, 19]}}
+lean-9e4f7177dc4f/BAplus  d=7  j=1..4000  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3429
+  buyer Q true                                                       3429
+  helper arm identities                                              105836
+  hop identities                                                     19078
+  root arm identities                                                6858
+  samples                                                            3429
+  z >= 0                                                             3429
+  buyer labels: {5: 3429}
+lean-9e4f7177dc4f/BAplus  d=11  j=1..4000  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3637
+  buyer Q FALSE                                                      672
+  buyer Q true                                                       2965
+  false buyers all of whose false helpers are larger in size         672
+  false buyers carried by a false helper                             672
+  false buyers with a price-cheaper false helper                     672
+  false helpers on false chains                                      3958
+  false helpers with 0 < f < 2^E B (price inequality as stated)      3958
+  false helpers with |f| < 2^E |B|                                   3958
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              111802
+  hop identities                                                     20200
+  root arm identities                                                7274
+  samples                                                            3637
+  true buyer with false helpers on its chain                         1769
+  z >= 0                                                             3637
+  buyer labels: {13: 2839, 1: 798}
+  |f/B| over false helpers: min 108 median 7.46e+06 max 1.03e+09
+  false-helper width (number of false helpers per false buyer): {1: 144, 3: 178, 5: 124, 7: 72, 9: 43, 11: 31, 13: 27, 15: 20, 17: 6, 19: 9, 21: 2, 23: 2, 25: 3, 27: 2, 29: 3, 31: 2, 33: 2, 35: 1, 37: 1}
+  first false: {"z": "2/11", "leaf": [838, 10], "buyer": 98424560742876614, "labels": [1, 13], "nfalse": 1, "smallest_false_helper": {"a": 10281204951727551231538, "s": 15937986879685052596224, "receipt": "I:b41472_23218:9", "world_int": 144969228228373168739366, "labels": [13, 1]}}
+lean-9e4f7177dc4f/BAplus  d=13  j=1..4000  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3693
+  buyer Q FALSE                                                      1321
+  buyer Q true                                                       2372
+  false buyers all of whose false helpers are larger in size         1321
+  false buyers carried by a false helper                             1321
+  false buyers with a price-cheaper false helper                     1321
+  false helpers on false chains                                      12391
+  false helpers with 0 < f < 2^E B (price inequality as stated)      12391
+  false helpers with |f| < 2^E |B|                                   12391
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              113802
+  hop identities                                                     20529
+  root arm identities                                                7386
+  samples                                                            3693
+  true buyer with false helpers on its chain                         2024
+  z >= 0                                                             3693
+  buyer labels: {1: 1928, 131: 1006, 287: 186, 259: 150, 211: 119, 283: 105, 251: 74, 227: 64, 319: 61}
+  |f/B| over false helpers: min 108 median 9.44e+06 max 1.07e+09
+  false-helper width (number of false helpers per false buyer): {1: 74, 2: 30, 3: 133, 4: 79, 5: 155, 6: 95, 7: 114, 8: 81, 9: 92, 10: 55, 11: 64, 12: 49, 13: 38, 14: 29, 15: 26, 16: 17, 17: 26, 18: 26, 19: 22, 20: 15, 21: 14, 22: 10, 23: 11, 24: 8, 25: 7, 26: 4, 27: 2, 28: 4, 29: 8, 30: 3, 31: 3, 32: 2, 33: 5, 34: 2, 35: 2, 36: 2, 37: 1, 38: 1, 39: 1, 40: 1, 43: 1, 44: 2, 45: 1, 46: 2, 47: 1, 48: 1, 52: 1, 64: 1}
+  first false: {"z": "4/13", "leaf": [276, 9], "buyer": 134026770543911914, "labels": [319, 1], "nfalse": 28, "smallest_false_helper": {"a": 67771614672031467826, "s": 105059972107298930688, "receipt": "I:b41472_10468:0", "world_int": 1301270879165604804490, "labels": [259, 1]}}
+lean-9e4f7177dc4f/BAplus  d=17  j=1..4000  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) > 0                                                           3765
+  buyer Q FALSE                                                      997
+  buyer Q true                                                       2768
+  false buyers all of whose false helpers are larger in size         997
+  false buyers carried by a false helper                             997
+  false buyers with a price-cheaper false helper                     997
+  false helpers on false chains                                      6655
+  false helpers with 0 < f < 2^E B (price inequality as stated)      6655
+  false helpers with |f| < 2^E |B|                                   6655
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              116182
+  hop identities                                                     20944
+  root arm identities                                                7530
+  samples                                                            3765
+  true buyer with false helpers on its chain                         2191
+  z >= 0                                                             3765
+  buyer labels: {23: 2418, 1: 1347}
+  |f/B| over false helpers: min 108 median 7.86e+06 max 1.03e+09
+  false-helper width (number of false helpers per false buyer): {1: 128, 3: 225, 5: 234, 7: 137, 9: 89, 11: 53, 13: 35, 15: 33, 17: 19, 19: 13, 21: 7, 23: 6, 25: 3, 27: 5, 29: 1, 31: 4, 33: 2, 35: 3}
+  first false: {"z": "5/17", "leaf": [53, 7], "buyer": 172768659091710002, "labels": [1, 23], "nfalse": 7, "smallest_false_helper": {"a": 160643827370277614386, "s": 249031044995078946816, "receipt": "I:b41472_35506:9", "world_int": 3976100290270114178642, "labels": [1, 23]}}
+lean-9e4f7177dc4f/BAplus  d=5  j=-1..40  leaves 176 helpers 1286 labels 1664  tiling True  comp-mismatch 0  broken 0  unlabelled-helpers 0
+  B(z) < 0                                                           29
+  B(z) > 0                                                           3
+  buyer Q FALSE                                                      2
+  buyer Q true                                                       30
+  false buyers all of whose false helpers are larger in size         2
+  false buyers carried by a false helper                             2
+  false buyers with a price-cheaper false helper                     2
+  false helpers on false chains                                      28
+  false helpers with 0 < f < 2^E B (price inequality as stated)      28
+  false helpers with |f| < 2^E |B|                                   28
+  false helpers with |f| < |B|                                       0
+  helper arm identities                                              1086
+  hop identities                                                     184
+  root arm identities                                                64
+  samples                                                            32
+  true buyer with false helpers on its chain                         1
+  z < 0                                                              32
+  buyer labels: {1: 30, 19: 2}
+  |f/B| over false helpers: min 3.84e+03 median 1.26e+07 max 5.66e+08
+  false-helper width (number of false helpers per false buyer): {11: 1, 17: 1}
+  first false: {"z": "-2/5", "leaf": [102, 8], "buyer": 13259618709285722, "labels": [1, 19], "nfalse": 17, "smallest_false_helper": {"a": 26773971228518614066, "s": 41505174165846491136, "receipt": "I:b13824_11442:12", "world_int": 50859507810900088058, "labels": [19, 23]}}

@@ -1,0 +1,107 @@
+{
+ "name": "top_619_14",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  619,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 1340,
+ "labels": 2062,
+ "leaves_reclosed": 37,
+ "stats": {
+  "skipped": 3,
+  "samples": 37,
+  "root arm identities": 74,
+  "merge identities": 920,
+  "helper arm identities": 974,
+  "t >= 0": 37,
+  "B(t) > 0": 37,
+  "buyer Q true": 23,
+  "true buyer with false helpers on its chain": 20,
+  "buyer Q FALSE": 14,
+  "false buyers carried by a false helper": 14,
+  "false helpers on false chains": 84,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 84,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 14
+ },
+ "buyer_labels": {
+  "23": 24,
+  "1": 13
+ },
+ "false_width": {
+  "1": 3,
+  "3": 2,
+  "5": 3,
+  "7": 3,
+  "9": 1,
+  "13": 1,
+  "17": 1
+ },
+ "receipts_false": {
+  "I:b4608_2738": 14,
+  "I:b13824_178": 12,
+  "I:b124416_106674": 11,
+  "I:b4608_1202": 9,
+  "I:b13824_8882": 7,
+  "I:b124416_60594": 5
+ },
+ "first_false": [
+  {
+   "t": "43291/17",
+   "leaf": [
+    7897707,
+    23
+   ],
+   "buyer": 9535223817265202,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 1,
+   "smallest_false_helper": {
+    "X": 9509455306192690,
+    "Y": 7599824371187712,
+    "receipt": "I:b124416_60594:0:1502115634:603979776:Row314InteriorBooks00.lean",
+    "world_int": 329165657593292515922,
+    "labels": [
+     23,
+     1
+    ]
+   }
+  },
+  {
+   "t": "59675/17",
+   "leaf": [
+    311915,
+    20
+   ],
+   "buyer": 13142171712184370,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 17,
+   "smallest_false_helper": {
+    "X": 792454608658738,
+    "Y": 633318697598976,
+    "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 37806765007566091346,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  2876.751714673967,
+  13256071.901234882,
+  848388601.679029
+ ]
+}

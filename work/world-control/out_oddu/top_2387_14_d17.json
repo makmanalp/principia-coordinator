@@ -1,0 +1,107 @@
+{
+ "name": "top_2387_14",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  2387,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 3087,
+ "labels": 4803,
+ "leaves_reclosed": 37,
+ "stats": {
+  "samples": 37,
+  "root arm identities": 74,
+  "merge identities": 1387,
+  "helper arm identities": 1224,
+  "t >= 0": 37,
+  "B(t) > 0": 37,
+  "buyer Q true": 28,
+  "true buyer with false helpers on its chain": 22,
+  "skipped": 3,
+  "buyer Q FALSE": 9,
+  "false buyers carried by a false helper": 9,
+  "false helpers on false chains": 67,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 67,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 9
+ },
+ "buyer_labels": {
+  "23": 24,
+  "1": 13
+ },
+ "false_width": {
+  "1": 1,
+  "3": 1,
+  "5": 3,
+  "7": 1,
+  "11": 1,
+  "13": 1,
+  "17": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 10,
+  "I:b41472_28338": 10,
+  "I:b13824_12466": 5,
+  "I:b124416_106674": 4,
+  "I:b124416_60594": 3,
+  "I:b41472_18610": 3
+ },
+ "first_false": [
+  {
+   "t": "56963/17",
+   "leaf": [
+    3950931,
+    22
+   ],
+   "buyer": 12545123208093746,
+   "labels": [
+    23,
+    1
+   ],
+   "nfalse": 13,
+   "smallest_false_helper": {
+    "X": 792454608658738,
+    "Y": 633318697598976,
+    "receipt": "I:b124416_106674:4:110451958066:38654705664:Row314InteriorBooks00.lean",
+    "world_int": 36089204699677668434,
+    "labels": [
+     23,
+     1
+    ]
+   }
+  },
+  {
+   "t": "106115/17",
+   "leaf": [
+    3213651,
+    22
+   ],
+   "buyer": 23365966892851250,
+   "labels": [
+    23,
+    1
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 811473520955673394,
+    "Y": 648518346341351424,
+    "receipt": "I:b41472_28338:4:3241331506:1207959552:Row314InteriorBooks00.lean",
+    "world_int": 68831319371868752805458,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  2876.7517146737923,
+  11783175.023324404,
+  636291451.2592211
+ ]
+}

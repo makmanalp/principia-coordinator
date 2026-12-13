@@ -1,0 +1,106 @@
+{
+ "name": "top_5186_14",
+ "d": 17,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  5186,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 2221,
+ "labels": 3527,
+ "leaves_reclosed": 37,
+ "stats": {
+  "samples": 37,
+  "root arm identities": 74,
+  "merge identities": 1414,
+  "helper arm identities": 1088,
+  "t >= 0": 37,
+  "B(t) > 0": 37,
+  "buyer Q true": 23,
+  "true buyer with false helpers on its chain": 20,
+  "buyer Q FALSE": 14,
+  "false buyers carried by a false helper": 14,
+  "false helpers on false chains": 78,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 78,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 14,
+  "skipped": 3
+ },
+ "buyer_labels": {
+  "1": 19,
+  "23": 18
+ },
+ "false_width": {
+  "1": 2,
+  "3": 6,
+  "5": 2,
+  "7": 1,
+  "13": 2,
+  "15": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 12,
+  "I:b13824_178": 5,
+  "I:b124416_6322": 5,
+  "I:b41472_6834": 5,
+  "I:b41472_10468": 4,
+  "I:b13824_12978": 4
+ },
+ "first_false": [
+  {
+   "t": "71778/17",
+   "leaf": [
+    12833858,
+    24
+   ],
+   "buyer": 15806654767128626,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 1337267162223154,
+    "Y": 1068725302198272,
+    "receipt": "I:b41472_12772:0:1579979314:1207959552:Row314InteriorBooks01.lean",
+    "world_int": 76733698282945361234,
+    "labels": [
+     1,
+     23
+    ]
+   }
+  },
+  {
+   "t": "120930/17",
+   "leaf": [
+    7902274,
+    23
+   ],
+   "buyer": 26627498451886130,
+   "labels": [
+    1,
+    23
+   ],
+   "nfalse": 15,
+   "smallest_false_helper": {
+    "X": 4754727658473778,
+    "Y": 3799912185593856,
+    "receipt": "I:b41472_10468:0:1360415026:603979776:Row314InteriorBooks01.lean",
+    "world_int": 459604210974059060306,
+    "labels": [
+     23,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  4854.518518524239,
+  29826161.777776692,
+  1073741823.9999012
+ ]
+}

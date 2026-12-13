@@ -1,0 +1,106 @@
+{
+ "name": "top_14831_14",
+ "d": 11,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  14831,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 9091,
+ "labels": 12681,
+ "leaves_reclosed": 37,
+ "stats": {
+  "samples": 37,
+  "root arm identities": 74,
+  "helper arm identities": 1508,
+  "merge identities": 1616,
+  "t >= 0": 37,
+  "B(t) > 0": 37,
+  "buyer Q true": 27,
+  "true buyer with false helpers on its chain": 22,
+  "buyer Q FALSE": 10,
+  "false buyers carried by a false helper": 10,
+  "false helpers on false chains": 66,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 66,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 10,
+  "skipped": 3
+ },
+ "buyer_labels": {
+  "13": 29,
+  "1": 8
+ },
+ "false_width": {
+  "1": 2,
+  "3": 2,
+  "7": 3,
+  "9": 1,
+  "13": 1,
+  "15": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 11,
+  "I:b13824_11442": 8,
+  "I:b41472_10468": 5,
+  "I:b13824_4274": 4,
+  "I:b13824_12978": 3,
+  "I:b41472_19684": 3
+ },
+ "first_false": [
+  {
+   "t": "48453/11",
+   "leaf": [
+    61012463,
+    26
+   ],
+   "buyer": 10669988549543366,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "X": 4513276608917554,
+    "Y": 3606947894919168,
+    "receipt": "I:b13824_4274:8:11157647410:4831838208:Row314InteriorBooks00.lean",
+    "world_int": 174817092395216540198,
+    "labels": [
+     13,
+     1
+    ]
+   }
+  },
+  {
+   "t": "64837/11",
+   "leaf": [
+    9157103,
+    25
+   ],
+   "buyer": 14276936444462534,
+   "labels": [
+    1,
+    13
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "X": 54159321725028658,
+    "Y": 43283374739030016,
+    "receipt": "I:b124416_6322:19:16721791282:8153726976:Row314InteriorBooks00.lean",
+    "world_int": 2806959920493464462630,
+    "labels": [
+     1,
+     13
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  1152.0000000040136,
+  1864135.111111181,
+  954437176.8889654
+ ]
+}

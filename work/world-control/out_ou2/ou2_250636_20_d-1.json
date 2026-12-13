@@ -1,0 +1,77 @@
+{
+ "name": "ou2_250636_20",
+ "d": -1,
+ "N": 3,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  250636,
+  20
+ ],
+ "leaves": 126732,
+ "helpers": 60707,
+ "labels": 84200,
+ "leaves_reclosed": 3,
+ "stats": {
+  "samples": 3,
+  "root arm identities": 6,
+  "merge identities": 237,
+  "helper arm identities": 132,
+  "t < 0": 3,
+  "B(t) < 0": 3,
+  "buyer Q FALSE": 1,
+  "false buyers carried by a false helper": 1,
+  "false helpers on false chains": 13,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < |B|": 0,
+  "buyer Q true": 2,
+  "true buyer with false helpers on its chain": 2
+ },
+ "buyer_labels": {
+  "17": 1,
+  "5": 1,
+  "1": 1
+ },
+ "false_width": {
+  "13": 1
+ },
+ "receipts_false": {
+  "I:b41472_18610": 3,
+  "I:b124416_31410": 3,
+  "I:b13824_10930": 2,
+  "I:b13824_12466": 2,
+  "I:b41472_13490": 1,
+  "I:b41472_28338": 1
+ },
+ "first_false": [
+  {
+   "t": "-797940",
+   "leaf": [
+    32756492,
+    25
+   ],
+   "buyer": 175666716918649070,
+   "labels": [
+    17,
+    1
+   ],
+   "nfalse": 13,
+   "smallest_false_helper": {
+    "X": 2377363823039026,
+    "Y": 1899956092796928,
+    "receipt": "I:b41472_12772:0:1579979314:1207959552:Row314InteriorBooks01.lean",
+    "world_int": 1516048587322557689294,
+    "labels": [
+     17,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  8630.255144032986,
+  11184810.666666681,
+  805306368.000001
+ ]
+}

@@ -1,0 +1,112 @@
+{
+ "name": "top_9332_14",
+ "d": -1,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  9332,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 7122,
+ "labels": 10565,
+ "leaves_reclosed": 100,
+ "stats": {
+  "samples": 100,
+  "root arm identities": 200,
+  "merge identities": 5294,
+  "helper arm identities": 3860,
+  "t < 0": 100,
+  "B(t) < 0": 100,
+  "buyer Q true": 69,
+  "true buyer with false helpers on its chain": 59,
+  "buyer Q FALSE": 31,
+  "false buyers carried by a false helper": 31,
+  "false helpers on false chains": 354,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < |B|": 0
+ },
+ "buyer_labels": {
+  "17": 38,
+  "5": 31,
+  "1": 31
+ },
+ "false_width": {
+  "3": 2,
+  "4": 1,
+  "6": 2,
+  "7": 2,
+  "8": 5,
+  "9": 3,
+  "10": 1,
+  "12": 3,
+  "13": 1,
+  "14": 5,
+  "18": 3,
+  "19": 2,
+  "30": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 45,
+  "I:b4608_2738": 34,
+  "I:b13824_12978": 33,
+  "I:b13824_11442": 18,
+  "I:b41472_9394": 16,
+  "I:b41472_29874": 16
+ },
+ "first_false": [
+  {
+   "t": "-39820",
+   "leaf": [
+    33514612,
+    25
+   ],
+   "buyer": 8766122552430830,
+   "labels": [
+    17,
+    1
+   ],
+   "nfalse": 14,
+   "smallest_false_helper": {
+    "X": 4011801616917298,
+    "Y": 3206175906594816,
+    "receipt": "I:b41472_7858:9:22989579058:19327352832:Row314InteriorBooks00.lean",
+    "world_int": 127665912798988655822,
+    "labels": [
+     1,
+     17
+    ]
+   }
+  },
+  {
+   "t": "-72588",
+   "leaf": [
+    16704628,
+    24
+   ],
+   "buyer": 15980018342269166,
+   "labels": [
+    5,
+    17
+   ],
+   "nfalse": 14,
+   "smallest_false_helper": {
+    "X": 162477959563839538,
+    "Y": 129850124217090048,
+    "receipt": "I:b41472_22194:0:463603762:301989888:Row314InteriorBooks00.lean",
+    "world_int": 9425398338710568564686,
+    "labels": [
+     1,
+     17
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  809.0864197530153,
+  22369621.333332434,
+  1019215871.9999002
+ ]
+}

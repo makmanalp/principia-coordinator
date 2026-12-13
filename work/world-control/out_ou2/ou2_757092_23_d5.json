@@ -1,0 +1,34 @@
+{
+ "name": "ou2_757092_23",
+ "d": 5,
+ "N": 4,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  757092,
+  23
+ ],
+ "leaves": 126732,
+ "helpers": 60707,
+ "labels": 84200,
+ "leaves_reclosed": 1,
+ "stats": {
+  "skipped": 1,
+  "samples": 3,
+  "root arm identities": 6,
+  "merge identities": 306,
+  "helper arm identities": 120,
+  "t >= 0": 3,
+  "B(t) > 0": 3,
+  "buyer Q true": 3,
+  "true buyer with false helpers on its chain": 2
+ },
+ "buyer_labels": {
+  "19": 2,
+  "1": 1
+ },
+ "false_width": {},
+ "receipts_false": {},
+ "first_false": [],
+ "n1_points": []
+}

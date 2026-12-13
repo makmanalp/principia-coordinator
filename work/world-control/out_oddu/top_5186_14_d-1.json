@@ -1,0 +1,116 @@
+{
+ "name": "top_5186_14",
+ "d": -1,
+ "N": 100,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  5186,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 2221,
+ "labels": 3527,
+ "leaves_reclosed": 98,
+ "stats": {
+  "samples": 100,
+  "root arm identities": 200,
+  "merge identities": 3793,
+  "helper arm identities": 3028,
+  "t < 0": 100,
+  "B(t) < 0": 100,
+  "buyer Q true": 52,
+  "true buyer with false helpers on its chain": 49,
+  "buyer Q FALSE": 48,
+  "false buyers carried by a false helper": 48,
+  "false helpers on false chains": 408,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 0,
+  "false helpers with |f| < |B|": 0
+ },
+ "buyer_labels": {
+  "1": 36,
+  "17": 33,
+  "5": 31
+ },
+ "false_width": {
+  "1": 3,
+  "3": 6,
+  "4": 3,
+  "5": 3,
+  "6": 5,
+  "7": 3,
+  "8": 3,
+  "9": 2,
+  "10": 4,
+  "11": 3,
+  "12": 2,
+  "13": 4,
+  "14": 2,
+  "16": 1,
+  "17": 2,
+  "19": 1,
+  "21": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 45,
+  "I:b13824_178": 33,
+  "I:b13824_11442": 26,
+  "I:b4608_2738": 26,
+  "I:b13824_8882": 25,
+  "I:b41472_30052": 21
+ },
+ "first_false": [
+  {
+   "t": "-27582",
+   "leaf": [
+    4166722,
+    22
+   ],
+   "buyer": 6071919162659054,
+   "labels": [
+    17,
+    5
+   ],
+   "nfalse": 13,
+   "smallest_false_helper": {
+    "X": 684680784193356850,
+    "Y": 547187354725515264,
+    "receipt": "I:b13824_11442:12:13663044658:4831838208:Row314InteriorBooks00.lean",
+    "world_int": 15091836937254968654798,
+    "labels": [
+     17,
+     5
+    ]
+   }
+  },
+  {
+   "t": "-109502",
+   "leaf": [
+    8279106,
+    23
+   ],
+   "buyer": 24106658637254894,
+   "labels": [
+    1,
+    5
+   ],
+   "nfalse": 3,
+   "smallest_false_helper": {
+    "X": 487433880363409714,
+    "Y": 389550372651270144,
+    "receipt": "I:b4608_1202:2:6913073458:3057647616:Row314InteriorBooks00.lean",
+    "world_int": 42656057472179019898574,
+    "labels": [
+     5,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  648.0000000000422,
+  29826161.777777795,
+  1073741824.0001152
+ ]
+}

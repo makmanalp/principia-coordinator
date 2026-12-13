@@ -1,0 +1,106 @@
+{
+ "name": "top_7367_14",
+ "d": 11,
+ "N": 40,
+ "A": 275468545810,
+ "S": 220150628352,
+ "cylinder": [
+  7367,
+  14
+ ],
+ "leaves": 176572,
+ "helpers": 4007,
+ "labels": 6103,
+ "leaves_reclosed": 36,
+ "stats": {
+  "samples": 36,
+  "root arm identities": 72,
+  "merge identities": 1445,
+  "helper arm identities": 1416,
+  "t >= 0": 36,
+  "B(t) > 0": 36,
+  "buyer Q FALSE": 13,
+  "false buyers carried by a false helper": 13,
+  "false helpers on false chains": 79,
+  "false helpers with 0 < f < 2^E B (price inequality as stated)": 79,
+  "false helpers with |f| < |B|": 0,
+  "false buyers with a price-cheaper false helper": 13,
+  "buyer Q true": 23,
+  "true buyer with false helpers on its chain": 14,
+  "skipped": 4
+ },
+ "buyer_labels": {
+  "13": 27,
+  "1": 9
+ },
+ "false_width": {
+  "1": 1,
+  "3": 2,
+  "5": 4,
+  "7": 2,
+  "9": 3,
+  "11": 1
+ },
+ "receipts_false": {
+  "I:b4608_1202": 18,
+  "I:b13824_11442": 11,
+  "I:b13824_178": 9,
+  "I:b124416_106674": 6,
+  "I:b13824_10930": 4,
+  "I:b41472_31204": 4
+ },
+ "first_false": [
+  {
+   "t": "15501/11",
+   "leaf": [
+    1907911,
+    22
+   ],
+   "buyer": 3415585044088262,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 5,
+   "smallest_false_helper": {
+    "X": 811473519297791026,
+    "Y": 648518346341351424,
+    "receipt": "I:b13824_11442:12:13663044658:4831838208:Row314InteriorBooks00.lean",
+    "world_int": 10061609095349564124710,
+    "labels": [
+     13,
+     1
+    ]
+   }
+  },
+  {
+   "t": "64653/11",
+   "leaf": [
+    1531079,
+    22
+   ],
+   "buyer": 14236428728845766,
+   "labels": [
+    13,
+    1
+   ],
+   "nfalse": 9,
+   "smallest_false_helper": {
+    "X": 192566470107038770,
+    "Y": 153896443516551168,
+    "receipt": "I:b13824_11442:12:13663044658:4831838208:Row314InteriorBooks00.lean",
+    "world_int": 9951984993846760091174,
+    "labels": [
+     13,
+     1
+    ]
+   }
+  }
+ ],
+ "n1_points": [],
+ "ratio_f_over_B": [
+  2876.7517146761843,
+  8837381.267489614,
+  1073741823.9999983
+ ]
+}
