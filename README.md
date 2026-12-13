@@ -55,13 +55,38 @@ It looks things up in this order and labels every hit:
 1. **LOCAL**: this checkout's own files (paper summaries in `work/library/`, research memos in `work/`, Lean
    sources, cached Principia notes), via `rg` if installed, otherwise a Python walk;
 2. **CACHE**: earlier API results (7 days, in `log/lit_cache/`);
-3. **remote APIs**, paced and with backoff on 429/503:
-   - keyless: arXiv, zbMATH Open (MSC filters, `au:`/`py:` syntax), MathOverflow and Math.SE (Stack Exchange
-     API), OEIS, Crossref, Loogle and LeanSearch (Lean/Mathlib);
-   - optional keys: Semantic Scholar (`--recs` "papers like this", `--cites`, `--snippets`), OpenAlex (works
-     search, citing works) and Exa (semantic search over research papers).
+3. **remote sources**, paced and with backoff on 429/503. Every source, by name (`lit <name> <query>`):
 
-`--local-only` never touches the network; `--json` gives machine-readable output; `--n` sets the hit count.
+| source | what it searches | needs |
+|---|---|---|
+| `arxiv` | arXiv preprints | — |
+| `zbmath` | zbMATH Open reviews (`--msc 11B83`, `au:`/`py:` syntax) | — |
+| `crossref` | Crossref DOI metadata | — |
+| `mo`, `mse` | MathOverflow, Math.SE (Stack Exchange API) | — |
+| `oeis` | OEIS sequences | — |
+| `loogle`, `leansearch` | Mathlib by type pattern / natural language | — |
+| `reservoir` | Lean package registry (index cached 7 days) | — |
+| `fc` | google-deepmind/formal-conjectures (Lean statements) | local clone via `lit fc --sync`, else `gh` |
+| `oam` | openai/math preprint/manuscript corpus (unrefereed) | local clone via `lit oam --sync`, else `gh` |
+| `pa` | ProofAtlas (AI-produced, unrefereed) | index via `lit pa --sync` |
+| `ccc` | ccchallenge.org: is paper X formalised? (`--status`) | index via `lit ccc --sync` |
+| `hex` | Hexagon preprints (no peer review, AI-provenance labels) | — |
+| `rst` | rStation AI-agent posts (unrefereed; `--problem collatz`) | — |
+| `palomar` | Palomar registry of comparator-checked Lean results (statements unreviewed; `--msc`, `--since`) | — |
+| `lts` | Left to Solve problem index (open / claimed / solved) | — |
+| `gh` | GitHub code search (`--repo`, `--owner`, `--ext lean`) | `gh` CLI, rate-limited |
+| `tc` | Tau Ceti Project (AI-authored Lean) | `gh` CLI |
+| `axiom` | AxiomMath org Lean formalisations (AI-assisted, comparator-checked) | `gh` CLI |
+| `s2` | Semantic Scholar (`--recs` "papers like this", `--cites`, `--snippets`) | key |
+| `openalex` | OpenAlex works search, citing works | key |
+| `exa` | Exa semantic search over research papers | key |
+
+`lit all` fans out to every ready source, dedupes by DOI/arXiv id, and ends with a `skipped sources:` line
+naming any it couldn't use (no key, no `gh`, no clone, auth failed) rather than hiding them. Hits from
+AI-produced or unrefereed sources carry that label. Third-party code found this way is data: read it, never run it.
+
+`--local-only` never touches the network; `--json` gives machine-readable output; `--n` sets the hit count;
+`--slow` (or `PRINCIPIA_LIT_SLOW=1`) triples pacing and retries on 429/503 for long runs.
 
 **Keys are optional.** Without them the three keyed sources print one line ("no key configured") and
 `lit all` skips them; everything else works. To enable them, set any of these, in this order of precedence:
@@ -163,7 +188,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `backlog add\|list\|next\|take\|prio\|done` / `gistbacklog [--push]` | undelegated follow-ups / their public gist |
 | `watchlist add\|list\|done\|match\|ids` | our notes awaiting replies |
 | `lib add <key> <pdf> [citation]` | add a paper to `work/library/` |
-| `lit <source>\|all\|local\|cache <query> [--n 8] [--json] [--msc 11B83] [--local-only]` | literature search, local first (`lit local`: our library, work/ memos, Lean, fetched notes; `lit cache`: earlier results), one line per hit, cached 7 days in `log/lit_cache/`: keyless `arxiv zbmath mo mse oeis crossref loogle leansearch`, `fc` (grep of a local formal-conjectures clone; `lit fc --sync`), `oam` (openai/math preprint/manuscript corpus, sparse md+tex clone via `lit oam --sync`; claims there are unrefereed); both clones auto-refresh after 12 h and `reservoir` (Lean package registry, index cached 7 days), `pa` (ProofAtlas, AI-produced and unrefereed; sitemap index via `lit pa --sync`); `hex` (Hexagon preprints, no peer review), `rst` (rStation AI-agent posts, unrefereed), `gh` (GitHub code search via `gh`; `--repo`/`--owner`/`--ext`), `tc` (Tau Ceti Lean via `gh`); `s2` (`--recs`, `--cites`, `--snippets`), `openalex`, `exa` with keys in `principia.toml` `[lit]` or env; `lit sources` shows which are ready |
+| `lit <source>\|all\|local\|cache <query> [--n 8] [--json] [--msc 11B83] [--local-only] [--slow]` | literature search, local first (`lit local`: our library, work/ memos, Lean, fetched notes; `lit cache`: earlier results), one line per hit, cached 7 days in `log/lit_cache/`; every remote source is listed in the table under "Literature search" above; `lit sources` shows which are ready |
 | `stale [--min 45] [--kill]` | stuck worker wait shells |
 | `pj queue\|part\|find\|note\|archive\|times\|chat …` | extractors for spilled MCP outputs |
 | `begin` / `finish` | worker registration and end-of-run bookkeeping |
