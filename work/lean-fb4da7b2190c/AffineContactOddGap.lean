@@ -55,7 +55,9 @@ private theorem vhelp {p q : ℕ} [hp : Fact p.Prime] (hq : ¬ p ∣ q) {x : ℕ
     (A B : ℕ) : padicValNat p (p^A * x * q^B) = A + padicValNat p x := by
   have hq0 : q ≠ 0 := by rintro rfl; exact hq (dvd_zero p)
   have hp0 : p ≠ 0 := hp.out.ne_zero
-  rw [padicValNat.mul (mul_ne_zero (pow_ne_zero _ hp0) hx) (pow_ne_zero _ hq0),
+  have hd : ∀ m, padicValNat p m = multiplicity p m := fun m => by
+    first | exact Nat.padicValNat_def | exact padicValNat_def' | rfl
+  rw [hd, hd, padicValNat.mul (mul_ne_zero (pow_ne_zero _ hp0) hx) (pow_ne_zero _ hq0),
     padicValNat.mul (pow_ne_zero _ hp0) hx, padicValNat.prime_pow,
     padicValNat.eq_zero_of_not_dvd (fun h => hq (hp.out.dvd_of_dvd_pow h)), add_zero]
 
@@ -69,7 +71,7 @@ theorem v3_balance (x0 x1 y0 y1 a b : ℕ) (hx : 2^a ∣ x1) (hy : 2^b ∣ y1)
   rw [vhelp n23 hx1.ne' _ _, vhelp n23 hy1.ne' _ _] at e
   omega
 
-/-- 2-adic consequence. -/
+/-- 2-adic consequence: the step-count gap is the 2-adic valuation gap of the slopes. -/
 theorem v2_balance (x0 x1 y0 y1 a b : ℕ) (hx : 2^a ∣ x1) (hy : 2^b ∣ y1)
     (hx1 : 0 < x1) (hy1 : 0 < y1)
     (h : ∀ u, shortcutStep^[a] (x0 + x1*u) = shortcutStep^[b] (y0 + y1*u)) :

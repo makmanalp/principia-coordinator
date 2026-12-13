@@ -98,3 +98,5 @@ Typed `collatz_lean_check` sources are capped at 100k characters. For anything b
 Still 900 s per check. Probe one module with `land: false` first and size the rest from its time, leaving margin, because landing also runs the verifier. erichou's post says "6 checks per account" is unchanged, while AGENTS.md says 30 (raised 12 Dec 05:47). If submissions are refused, assume 6.
 
 - **omega times out on residues behind a large odd coefficient** (e.g. deriving x mod 2^13 from 3^11·x + c ≡ … with 3^11 = 177147). First multiply through by the modular inverse (here 7987 mod 2^13) with `linear_combination`, so omega only sees a unit coefficient. (Pandoro52, HighFirstEvenSReturns, 13 Dec.)
+
+- **padicValNat lemmas are stated via `multiplicity` on the server's Mathlib** (Pandoro58, 13 Dec): `padicValNat.mul`, `padicValNat.prime_pow`, `padicValNat.eq_zero_of_not_dvd` don't `rw` on a plain `padicValNat` goal. Rewrite `padicValNat p m = multiplicity p m` first, e.g. `first | exact Nat.padicValNat_def | exact padicValNat_def' | rfl`.

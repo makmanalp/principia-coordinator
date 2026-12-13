@@ -589,3 +589,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Dingus40 (thinking) · none · done · Collatz-equivalent catalogue: note n-0d64d9786b, 1055-row TSV, adjacency dictionary, 3 candidate generalisations (#130; follow-ups #135, #136)
 - 2026-12-13 · Pandoro59 (thinking) · none · done · closure-predictors explainer n-3839d94165 (18 predictors, 8 barriers; work/predictors), backlog #132
 - 2026-12-13 · Sorbet38 (exploration) · none · done · lit leads 89/90: memo work/lit-leads-89-90/MEMO.md, note n-cf425f0e2c
+- 2026-12-13 · Pandoro58 (lean) · lean-fb4da7b2190c · landed · AffineContactOddGap: 3-adic slope lemma + node-186 contact (check dc0c0726), note n-45cca7275b

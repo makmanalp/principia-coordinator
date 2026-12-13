@@ -1,0 +1,28 @@
+gate-stable relay families: 26748  cell self-checks vs direct walk: 120
+class table (c = 1 mod 9): c mod 64 -> c mod 576, kind, kappa
+  nonBot  56/64  [64, 1, 514, 451, 388, 325, 262, 199, 136, 73, 10, 460]...
+  Fixed    6/64  [523, 532, 235, 370, 244, 379]
+  H1       1/64  [82]
+  Bot91    1/64  [91]
+  kappa values (nonBot): [3641, 13256881, 40738395313, 94024216382404, 2311397311328637532, 351332391321952904864]
+   ('contr: M (first lap with slope<1)', 'M=0') 20688
+   ('contr: M (first lap with slope<1)', 'M=1') 2
+   ('contr: M (first lap with slope<1)', 'M=3') 1
+   ('contr: Theta<82 (paper: every caller of every cell m>=M has c<B)', False) 1
+   ('contr: Theta<82 (paper: every caller of every cell m>=M has c<B)', True) 20690
+   ('contr: face fails at some m>=M, m<=60', False) 20691
+   ('contr: kappa_max (2^68.25) bound pays all cells from m<=60', False) 11545
+   ('contr: kappa_max (2^68.25) bound pays all cells from m<=60', True) 9146
+   ('expand: chosen-wide (2^34 B+1) pays all gated m<=60', False) 6
+   ('expand: chosen-wide (2^34 B+1) pays all gated m<=60', True) 6051
+   ('expand: face pays at m=60', False) 6052
+   ('expand: face pays at m=60', True) 5
+   ('expand: face pays at some m<=60', False) 2
+   ('expand: face pays at some m<=60', True) 6055
+   ('families', 'contracting') 20691
+   ('families', 'expanding') 6057
+first contracting family failing face at m>=M: None
+all m<=20: gated relay cells 555433, union mass 0.0305747; union of face cells (c<B on whole cell) 0.0305359; of it c Bottom (sure paid at V J) 8/64 = 0.00381699, c in H1 1/64 = 0.000477124
+   family-sums (overlaps counted twice): face 0.82991; V J sure-paid share (Bottom + nonBottom with kappa*c<B) 0.103739
+pumped m in [2,20]: gated relay cells 508212, union mass 0.00676358; union of face cells (c<B on whole cell) 0.00672479; of it c Bottom (sure paid at V J) 8/64 = 0.000840599, c in H1 1/64 = 0.000105075
+   family-sums (overlaps counted twice): face 0.00696677; V J sure-paid share (Bottom + nonBottom with kappa*c<B) 0.000871089

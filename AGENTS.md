@@ -70,6 +70,7 @@ Coordination is local:
 - `WORKER.md`: the procedure for one part.
 - `docs/PRIMER.md`: the project's mathematical frame (reduction chain, vocabulary, frontier, barriers, where to look); dated, refreshed when the steer changes. Blind runs read only section 1.
 - `docs/LEAN-GOTCHAS.md` (Lean workers: server Lean traps, timeouts, landing-only traps) and `docs/LIT-SEARCH.md` (literature runs: library, APIs, PDF extraction); appendices to `WORKER.md`.
+- `docs/ROSETTA.md`: running map from project terms and results to their external equivalents (Same / Special case / Cousin / Internal / New?). When you find that something is known under another name, add a row with sources for both sides.
 - `NOTES.md`: a short log of parts done (`./p finish` appends one line per run).
 - `log/active.md`: running and resumable workers with their agent IDs. `./p begin` / `./p finish` keep it
   current, so it survives a compaction of the coordinator's context.

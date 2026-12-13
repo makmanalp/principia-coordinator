@@ -1,0 +1,23 @@
+PROPOSAL (formalize, constructive) -- relay price at face ranks, instance A uniform in m
+
+Context: n-993f020d73 (relay pump), pricing note (this run). Lean statements requested; nothing is Lean-checked yet.
+
+(1) Generic, cheap.  relay_paid_face:
+  theorem relay_paid_face {W : ℕ → ℕ} (face : WalletBottomFork.Face W) {P : ℕ → Prop}
+      (inv : ∀ n, P n ↔ P (shortcutStep n)) {B c n : ℕ}
+      (hB : B % 576 = 82) (hc : shortcutStep^[n] B = c) (hy : shortcutStep^[n] (9*B-1) = 9*c-1)
+      (pos : 0 < c) (unit : c % 9 = 1) (bot : TriplingNineStackedThree.Bottom c) (lt : c < B) :
+      WalletBottomFork.Paid W P B
+  Proof idea: Bottom B (82 mod 288), so W B = B and W c = c; Below gives Q P c; invariance moves Q along the n steps
+  (P B ↔ P c, P (9B-1) ↔ P (9c-1)).  [Check the exact shape of TriplingAgreementBelowWith before stating.]
+
+(2) Instance A, every lap count m (the contracting relay family prefix 00, loop 10, exit 01001000 after the forced 010111):
+  Let u_m = 010111 00 (10)^m 01001000, n = 16+2m. For every m and every B with B % 576 = 82 whose first n parity
+  bits are u_m (∀ i < n, (shortcutStep^[i] B) % 2 = u_m[i]), with c := shortcutStep^[n] B:
+    (a) 81 * 2^(16+2m) * c = 2511 * 2^(8+2m) + 3^(6+m) * (81*B - 50)      [exact affine identity; centre 50/81, E* = 31/256]
+    (b) shortcutStep^[n] (9*B-1) = 9*c - 1 and c % 9 = 1                   [pair_relay_pump + gate, already drafted in n-993f020d73]
+    (c) c < B                                                               [from (a) and B ≥ 82]
+  Then (1) gives Paid W P B on the sub-classes with Bottom c (c mod 576 in {82,91,235,244,370,379,523,532}; 8/64 of each cell),
+  for every m and every Face rank W (V J of WalletBottomFork included).
+
+Why: first uniform-in-m payment of a relay; (a) is the shape every contracting relay family has (c = E* + Λ_m (B − B*)).

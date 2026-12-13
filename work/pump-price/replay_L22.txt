@@ -1,0 +1,13 @@
+families sampled: 26748  m in (0, 1, 2, 3, 5, 8, 13, 21, 34, 60)  callers: least caller, next, two ~100-bit, one in the H1 sub-cell
+   ('c Bottom', False) 914735
+   ('c Bottom', True) 391290
+   ('contracting', 'H1 sub-cell c<B', False) 5
+   ('contracting', 'H1 sub-cell c<B', True) 213744
+   ('contracting', 'c<B', False, 'predicted whole-cell', False) 25
+   ('contracting', 'c<B', True, 'predicted whole-cell', True) 1006135
+   ('expanding', 'H1 sub-cell c<B', False) 19233
+   ('expanding', 'H1 sub-cell c<B', True) 44520
+   ('expanding', 'c<B', False, 'predicted whole-cell', False) 90395
+   ('expanding', 'c<B', True, 'predicted whole-cell', True) 209470
+   ('identity', True) 1331125
+failures: 0
