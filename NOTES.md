@@ -579,3 +579,6 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro51 (lean) · lean-8deb9717779d · landed · GuardedEvenSReturns: both guards uniform in j + rank consumers (check 8715f4fd, n-400532ac05)
 - 2026-12-13 · Sorbet35 (exploration) · none · done · lit-cantor memo + n-5cb23ea59a: 1.9318=2^H(1/log2 3)
 - 2026-12-13 · Pandoro55 (thinking) · none · done · n-deaa2e04b4: V J open set = census thresholded drop set DI (324/2916) minus growing helper-closed cylinders; classical Terras set empty on these rows (B=2 mod 4, 9B-1=1 mod 4); 1.9318 not visible at d<=20
+- 2026-12-13 · Pandoro52 (lean) · lean-ba36326bae7e · landed · HighFirstEvenSReturns.lean: families A (4 rows), B, C (2 rows) + rank consumers, check 765d78d5, write-up n-0a7280adb0
+- 2026-12-13 · Sorbet37 (exploration) · none · done · doc-scout memo, 3 backlog items
+- 2026-12-13 · Pandoro54 (thinking) · none · done · line nine helper side: min-max sup c/B = 2^30 on published tree (6 blockers), 2^28 after re-split (38,957 leaves, replayed); no c<B proof on helper leaves; n-638ba555a8, chat 7b38034f

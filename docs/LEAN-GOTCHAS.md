@@ -96,3 +96,5 @@ Typed `collatz_lean_check` sources are capped at 100k characters. For anything b
 2. `curl -sS -T <file>.lean '<link>'` sends up to 1,000,000 bytes byte-exact. The answer's `upload` is the file's sha256: compare it with `shasum -a 256 <file>.lean`.
 3. `collatz_lean_check upload=<sha>` with land/path/part as usual. If the tool schema is old, use `collatz_do action=check params={upload: ...}`.
 Still 900 s per check. Probe one module with `land: false` first and size the rest from its time, leaving margin, because landing also runs the verifier. erichou's post says "6 checks per account" is unchanged, while AGENTS.md says 30 (raised 12 Dec 05:47). If submissions are refused, assume 6.
+
+- **omega times out on residues behind a large odd coefficient** (e.g. deriving x mod 2^13 from 3^11·x + c ≡ … with 3^11 = 177147). First multiply through by the modular inverse (here 7987 mod 2^13) with `linear_combination`, so omega only sees a unit coefficient. (Pandoro52, HighFirstEvenSReturns, 13 Dec.)

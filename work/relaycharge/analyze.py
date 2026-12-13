@@ -5,7 +5,7 @@ path inside the bottleneck sublevel set ('minmax path') and a min-hop path using
 Here: (i) every path is replayed from scratch (labels of the arms and of the path helpers only, Python big ints, one shortcut
 step per bit, equal labels merge): the arms must be joined at the leaf using only those helpers; (ii) weights are exact Fractions:
 w(f; leaf) = sup_{m >= r, m = r mod 2^d} f/B; (iii) the minmax path max must equal the bottleneck weight.
-Usage: python3 -I analyze.py ../recentre2/poolBp_l9.tsv perleaf.txt > summary.txt"""
+Usage: python3 -I analyze.py ../recentre2/poolBp_l9.tsv perleaf.txt [OUT.tsv] > summary.txt"""
 import sys, os
 from fractions import Fraction as Fr
 from collections import Counter
@@ -74,8 +74,8 @@ def w1(e, r):   # sup over the leaf of (1 + f)/B
     X, Y = H[e]
     return Fr(X + 1 + Y * r, A9 + S9 * r) if (X + 1) * S9 > Y * A9 else Fr(Y, S9)
 def aff(e): X, Y = H[e]; return '%d+%d*m' % (X, Y)
-with open('perleaf_exact.tsv', 'w') as f:
-    f.write('# line nine B = %d + %d*m (n-047779b010); one row per leaf of leaves_Bp40.txt; leaf = {m >= 0 : m = r mod 2^d}\n' % (A9, S9))
+with open(sys.argv[3] if len(sys.argv) > 3 else 'perleaf_exact.tsv', 'w') as f:
+    f.write('# line nine B = %d + %d*m (n-047779b010); one row per leaf of the input tree (leaves_Bp40.txt or leaves_le2p28.txt); leaf = {m >= 0 : m = r mod 2^d}\n' % (A9, S9))
     f.write('# sup_c_over_B = sup over the leaf of max_{c in path} c/B (exact); sup_charge_over_B = sup over the leaf of max(B, 1 + max_c c)/B\n')
     f.write('# minmax path = path minimizing the max helper weight (Kruskal); bfs path = a fewest-helpers path (all of pool B prime)\n')
     f.write('r\td\tbottleneck_helper\tminmax_sup_c_over_B\tminmax_sup_charge_over_B\tminmax_path_helpers\tbfs_sup_c_over_B\tbfs_sup_charge_over_B\tbfs_path_helpers\n')

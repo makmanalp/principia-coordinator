@@ -242,7 +242,10 @@ theorem probe {μ y u w p0 p1 : ℕ}
 
 theorem W30 : W ((177147 : ℕ) : ℤ) 30 (-473632) = (((177147 : ℕ) : ℤ), 11) := by decide
 
-theorem W31 : W ((177147 : ℕ) : ℤ) 31 (-473632) = (((354294 : ℕ) : ℤ), 12) := by decide
+theorem W31 : W ((177147 : ℕ) : ℤ) 31 (-473632) = (((354294 : ℕ) : ℤ), 12) := by
+  have := W_add ((177147 : ℕ) : ℤ) 30 1 (-473632)
+  rw [W30, show W ((177147 : ℕ) : ℤ) 1 ((177147 : ℕ) : ℤ) = (((354294 : ℕ) : ℤ), 1) by decide] at this
+  exact this
 
 theorem W17 : W ((177147 : ℕ) : ℤ) 17 (-3908394) = (-177147, 9) := by decide
 
@@ -419,7 +422,7 @@ theorem W_two_even (m : ℕ) : W ((1 : ℕ) : ℤ) (2 * m) ((2 : ℕ) : ℤ) = (
 theorem W_two_odd (g : ℕ) : W ((1 : ℕ) : ℤ) (2 * g + 1) ((2 : ℕ) : ℤ) = (((1 : ℕ) : ℤ), g) := by
   have := W_add ((1 : ℕ) : ℤ) (2 * g) 1 ((2 : ℕ) : ℤ)
   rw [W_two_even, show W ((1 : ℕ) : ℤ) 1 ((2 : ℕ) : ℤ) = (((1 : ℕ) : ℤ), 0) by decide] at this
-  rw [this]
+  exact this
 
 /-- High helper: `9 · 2^(2g+1) Z + 2` reaches `1 + 3^(g+2) Z` with `g` odd steps. -/
 theorem hi_helper (g Z : ℕ) :
