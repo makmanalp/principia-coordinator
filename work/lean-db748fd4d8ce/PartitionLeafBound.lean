@@ -115,13 +115,11 @@ theorem sharp_mixed_depth :
   · decide
   · decide
   · decide
-  · have : openTree.filter (fun w => w.length = d + 3) = ∅ := by
-      rw [Finset.filter_eq_empty_iff]
-      intro x hx
-      simp only [openTree, Finset.mem_insert, Finset.mem_singleton] at hx
-      rcases hx with rfl | rfl | rfl | rfl | rfl <;> simp
-    rw [this]
-    simp
+  · refine (Finset.card_eq_zero.mpr ?_).trans_le (by norm_num)
+    rw [Finset.filter_eq_empty_iff]
+    intro x hx
+    simp only [openTree, Finset.mem_insert, Finset.mem_singleton] at hx
+    rcases hx with rfl | rfl | rfl | rfl | rfl <;> simp
 
 /-- All words of length `d`. -/
 def words (d : ℕ) : Finset (List Bool) :=
