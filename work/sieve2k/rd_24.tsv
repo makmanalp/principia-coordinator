@@ -1,0 +1,121 @@
+# ray	part	depth	stage	open_count   (classes at this depth that may still hold a Source; stages cumulative: sieve, merge, helper)
+(2,24)	2-adic witnesses	0	sieve	1
+(2,24)	2-adic witnesses	0	merge	1
+(2,24)	2-adic witnesses	0	helper	1
+(2,24)	2-adic witnesses	1	sieve	2
+(2,24)	2-adic witnesses	1	merge	2
+(2,24)	2-adic witnesses	1	helper	2
+(2,24)	2-adic witnesses	2	sieve	4
+(2,24)	2-adic witnesses	2	merge	4
+(2,24)	2-adic witnesses	2	helper	4
+(2,24)	2-adic witnesses	3	sieve	8
+(2,24)	2-adic witnesses	3	merge	8
+(2,24)	2-adic witnesses	3	helper	8
+(2,24)	2-adic witnesses	4	sieve	15
+(2,24)	2-adic witnesses	4	merge	14
+(2,24)	2-adic witnesses	4	helper	14
+(2,24)	2-adic witnesses	5	sieve	27
+(2,24)	2-adic witnesses	5	merge	25
+(2,24)	2-adic witnesses	5	helper	25
+(2,24)	2-adic witnesses	6	sieve	40
+(2,24)	2-adic witnesses	6	merge	36
+(2,24)	2-adic witnesses	6	helper	36
+(2,24)	2-adic witnesses	7	sieve	56
+(2,24)	2-adic witnesses	7	merge	49
+(2,24)	2-adic witnesses	7	helper	49
+(2,24)	2-adic witnesses	8	sieve	71
+(2,24)	2-adic witnesses	8	merge	62
+(2,24)	2-adic witnesses	8	helper	62
+(2,24)	2-adic witnesses	9	sieve	86
+(2,24)	2-adic witnesses	9	merge	76
+(2,24)	2-adic witnesses	9	helper	76
+(2,24)	2-adic witnesses	10	sieve	108
+(2,24)	2-adic witnesses	10	merge	95
+(2,24)	2-adic witnesses	10	helper	95
+(2,24)	2-adic witnesses	11	sieve	133
+(2,24)	2-adic witnesses	11	merge	118
+(2,24)	2-adic witnesses	11	helper	118
+(2,24)	2-adic witnesses	12	sieve	175
+(2,24)	2-adic witnesses	12	merge	156
+(2,24)	2-adic witnesses	12	helper	156
+(2,24)	2-adic witnesses	13	sieve	259
+(2,24)	2-adic witnesses	13	merge	234
+(2,24)	2-adic witnesses	13	helper	234
+(2,24)	2-adic witnesses	14	sieve	429
+(2,24)	2-adic witnesses	14	merge	391
+(2,24)	2-adic witnesses	14	helper	391
+(2,24)	2-adic witnesses	15	sieve	771
+(2,24)	2-adic witnesses	15	merge	701
+(2,24)	2-adic witnesses	15	helper	700
+(2,24)	2-adic witnesses	16	sieve	1464
+(2,24)	2-adic witnesses	16	merge	1321
+(2,24)	2-adic witnesses	16	helper	1317
+(2,24)	2-adic witnesses	17	sieve	2858
+(2,24)	2-adic witnesses	17	merge	2562
+(2,24)	2-adic witnesses	17	helper	2544
+(2,24)	2-adic witnesses	18	sieve	5655
+(2,24)	2-adic witnesses	18	merge	5033
+(2,24)	2-adic witnesses	18	helper	4986
+(2,24)	2-adic witnesses	19	sieve	11262
+(2,24)	2-adic witnesses	19	merge	9952
+(2,24)	2-adic witnesses	19	helper	9831
+(2,24)	2-adic witnesses	20	sieve	22494
+(2,24)	2-adic witnesses	20	merge	19738
+(2,24)	2-adic witnesses	21	sieve	44988
+(2,24)	2-adic witnesses	21	merge	39206
+(2,24)	2-adic witnesses	22	sieve	89976
+(2,24)	2-adic witnesses	22	merge	77900
+(2,24)	2-adic witnesses	23	sieve	179952
+(2,24)	2-adic witnesses	23	merge	154838
+(2,24)	2-adic witnesses	24	sieve	359904
+(2,24)	2-adic witnesses	24	merge	307854
+(2,24)	2-adic witnesses	25	sieve	719808
+(2,24)	2-adic witnesses	25	merge	612228
+(2,24)	2-adic witnesses	26	sieve	1439616
+(2,24)	2-adic witnesses	26	merge	1217806
+(2,24)	t=25 mod 27	0	sieve	1
+(2,24)	t=25 mod 27	0	merge	1
+(2,24)	t=25 mod 27	1	sieve	2
+(2,24)	t=25 mod 27	1	merge	2
+(2,24)	t=25 mod 27	2	sieve	4
+(2,24)	t=25 mod 27	2	merge	4
+(2,24)	t=25 mod 27	3	sieve	8
+(2,24)	t=25 mod 27	3	merge	8
+(2,24)	t=25 mod 27	4	sieve	16
+(2,24)	t=25 mod 27	4	merge	15
+(2,24)	t=25 mod 27	5	sieve	32
+(2,24)	t=25 mod 27	5	merge	29
+(2,24)	t=25 mod 27	6	sieve	64
+(2,24)	t=25 mod 27	6	merge	56
+(2,24)	t=25 mod 27	7	sieve	128
+(2,24)	t=25 mod 27	7	merge	109
+(2,24)	t=25 mod 27	8	sieve	256
+(2,24)	t=25 mod 27	8	merge	214
+(2,24)	t=25 mod 27	9	sieve	512
+(2,24)	t=25 mod 27	9	merge	421
+(2,24)	t=25 mod 27	10	sieve	1024
+(2,24)	t=25 mod 27	10	merge	830
+(2,24)	t=25 mod 27	11	sieve	2048
+(2,24)	t=25 mod 27	11	merge	1639
+(2,24)	t=25 mod 27	12	sieve	4096
+(2,24)	t=25 mod 27	12	merge	3241
+(2,24)	t=25 mod 27	13	sieve	8192
+(2,24)	t=25 mod 27	13	merge	6416
+(2,24)	t=25 mod 27	14	sieve	16384
+(2,24)	t=25 mod 27	14	merge	12713
+(2,24)	t=25 mod 27	15	sieve	32768
+(2,24)	t=25 mod 27	15	merge	25212
+(2,24)	t=25 mod 27	16	sieve	65536
+(2,24)	t=25 mod 27	16	merge	50033
+(2,24)	t=25 mod 27	17	sieve	131072
+(2,24)	t=25 mod 27	17	merge	99344
+(2,24)	t=25 mod 27	18	sieve	262144
+(2,24)	t=25 mod 27	18	merge	197352
+(2,24)	t=25 mod 27	19	sieve	524288
+(2,24)	t=25 mod 27	19	merge	392210
+(2,24)	t=25 mod 27	20	sieve	1048576
+(2,24)	t=25 mod 27	20	merge	779725
+(2,24)	t=25 mod 27	21	sieve	2097152
+(2,24)	t=25 mod 27	21	merge	1550579
+(2,24)	t=25 mod 27	22	sieve	4194304
+(2,24)	t=25 mod 27	22	merge	3084338

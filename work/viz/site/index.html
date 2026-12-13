@@ -65,6 +65,8 @@ button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:
 .out{font-size:14px;min-height:1.5em}
 .omit{font-size:13px;color:var(--muted);border-top:1px dashed var(--line);padding-top:8px}
 .omit b{font-weight:600;color:var(--ink)}
+.data{font:400 12px/1.5 var(--mono);color:var(--muted);overflow-wrap:anywhere}
+.data a{color:var(--s1)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
 .checks{display:flex;flex-direction:column;gap:6px;font-size:13px}
 .checks div{display:flex;gap:8px;align-items:baseline;border-top:1px solid var(--line);padding-top:6px}
@@ -124,6 +126,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="figtitle"><h3>One calculation covers a whole class</h3><span class="tag comp">exact, live</span></div>
     <div class="ctl"><label for="ir">r</label><input type="number" id="ir" min="0" value="27"><label for="ik">steps k</label><input type="range" id="ik" min="1" max="40" value="12" style="max-width:220px"><span class="num" id="ikv"></span><label for="it">t</label><input type="number" id="it" min="0" value="5"></div>
     <div class="checks" id="iout"></div>
+    <div class="data">Data: none, computed live in the page with BigInt · page source: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/index.src.html">index.src.html</a></div>
     <div class="omit"><b>The point.</b> The first k steps of the shortcut map T only look at the last k binary digits. So <span class="num">T^k(r + 2^k·t) = T^k(r) + 3^j·t</span>, where j counts the odd steps from r. Change t: the left side is recomputed from scratch and still agrees. This identity is the root of every class tree on this page (idea 1 in the follow-up anton shared from his agent).</div>
   </div>
 </section>
@@ -139,6 +142,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="legend"><span><i class="sq" style="background:var(--s2)"></i>open classes (darker = more of them)</span><span><i class="sq" style="background:var(--s3);opacity:.35"></i>closed</span><span><i class="sq" style="background:var(--s4)"></i>the class t ≡ 13 (mod 64), closed in Lean</span></div>
     <canvas id="cur" height="420" aria-label="Heat map of open classes on ray 40 by depth"></canvas>
     <div class="ctl"><label for="d40">depth d</label><input type="range" id="d40" min="0" max="47" value="20"><span class="out num" id="d40out"></span></div>
+    <div class="data">Data: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/data.json">data.json</a> → r40_cur, r40_R, r40_leaves · source: computed from the 1.23M-leaf replay (Dingus24, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/m-b9afa7a8dd10/cover.c">cover.c</a>, totals in <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/m-b9afa7a8dd10/c_out.txt">c_out.txt</a>) of <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-701f926494">n-701f926494</a>; summary in data.json · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_data.py">build_data.py</a></div>
     <div class="omit"><b>How to read it.</b> Left to right: t mod 512, ordered so every subtree is one contiguous block. Top to bottom: digits of t known. <b>Omits:</b> which helper closes which class, and all prices. Source: our own replay (Dingus24, 256-bit exact) of kelvinleung's forest n-701f926494; anton's independent replay agrees (10 open at depth 42, 1 at 46, 0 at 47). Lean has the helper prices, the checker and the first of 72 certificate modules.</div>
   </div>
   <div class="grid2">
@@ -146,14 +150,16 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="figtitle"><h3>Open classes R_d by depth, four trees on one axis</h3><span class="tag comp">Computed</span></div>
       <div class="legend"><span><i style="background:var(--muted)"></i>2^d: nothing ever closes</span><span><i style="background:var(--s1)"></i>ray 40, 5135 helpers</span><span><i style="background:var(--s2)"></i>ray 29, fixed 2006-helper list</span><span><i style="background:var(--s3)"></i>neighbour ray (3,7,1), merges only, no guard</span></div>
       <canvas id="rd" height="300" aria-label="Line chart of open classes by depth"></canvas>
-      <div class="omit"><b>The point.</b> Only ray 40 bends down to zero. Ray 29 with this fixed list is 99.5% open at depth 20: undecided, with no branch shown to be permanent. <b>Omits:</b> pooled lists (anton's and DreamingOfClouds's runs close more of ray 29). Vertical axis is log2(1 + R_d), so zero is on the chart.</div>
+      <div class="data">Data: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/data.json">data.json</a> → r40_R, r29_R, nb_full · sources: ray 40 as above (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-701f926494">n-701f926494</a>); <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/ray29/rd_table.tsv">rd_table.tsv</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2f3e827365">n-2f3e827365</a>); <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/neighbour-rays/results.txt">results.txt</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-5527af8e25">n-5527af8e25</a>) · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_data.py">build_data.py</a></div>
+    <div class="omit"><b>The point.</b> Only ray 40 bends down to zero. Ray 29 with this fixed list is 99.5% open at depth 20: undecided, with no branch shown to be permanent. <b>Omits:</b> pooled lists (anton's and DreamingOfClouds's runs close more of ray 29). Vertical axis is log2(1 + R_d), so zero is on the chart.</div>
     </div>
     <div class="fig">
       <div class="figtitle"><h3>Ray 40 census: how many children of an open class stay open</h3><span class="tag comp">Computed</span></div>
       <div class="legend"><span><i class="sq" style="background:var(--s3)"></i>0 live children</span><span><i class="sq" style="background:var(--muted)"></i>1</span><span><i class="sq" style="background:var(--s2)"></i>2</span></div>
       <canvas id="cen" height="170" aria-label="Stacked bars: share of open classes with 0, 1 or 2 live children per depth"></canvas>
       <canvas id="mean" height="120" aria-label="Mean live children per open class by depth"></canvas>
-      <div class="omit"><b>The point.</b> Below the dashed line (one live child on average) the tree shrinks. Ray 40 crosses it at depth 20 and stays near 0.55 to 0.7, yet classes with two live children exist at almost every depth. An average under one is evidence. A proof needs every branch to end. This is the census anton asked for, in its simplest form.</div>
+      <div class="data">Data: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/data.json">data.json</a> → r40_census · source: computed from the 1.23M-leaf replay (Dingus24, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/m-b9afa7a8dd10/cover.c">cover.c</a>, totals in <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/m-b9afa7a8dd10/c_out.txt">c_out.txt</a>) of <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-701f926494">n-701f926494</a>; summary in data.json · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_data.py">build_data.py</a></div>
+    <div class="omit"><b>The point.</b> Below the dashed line (one live child on average) the tree shrinks. Ray 40 crosses it at depth 20 and stays near 0.55 to 0.7, yet classes with two live children exist at almost every depth. An average under one is evidence. A proof needs every branch to end. This is the census anton asked for, in its simplest form.</div>
     </div>
   </div>
   <div class="fig">
@@ -163,6 +169,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="legend"><span><i style="background:var(--s5)"></i>simulated run</span><span><i style="background:var(--muted)"></i>expected, (2(1 − p))^d</span><span><i style="background:var(--s1)"></i>ray 40, real</span></div>
     <canvas id="toy" height="230" aria-label="Toy branching process"></canvas>
     <div class="out" id="toyout"></div>
+    <div class="data">Data: simulated in the page (seeded random run); overlay <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/data.json">data.json</a> → r40_R</div>
     <div class="omit"><b>The point.</b> The threshold is one half. Above it the toy dies out. With one stubborn branch the open fraction still goes to zero while R_d never reaches 0: that happened on ray 40 with the 31-helper list. Branch X = 31 was missed at every depth, and paid at depth 61 after four more helpers (<span class="tag lean">Lean</span> <span class="num">RayFortyBeyondFirstMenu</span>). <b>Omits:</b> the real tree has no fixed chance; nobody has a theorem saying why ray 40's rate stays above one half.</div>
   </div>
 </section>
@@ -180,11 +187,13 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="ctl" id="ppre" role="group" aria-label="Presets"></div>
     <canvas id="ruler" height="200" aria-label="Logarithmic ruler comparing size and price of buyer and helper"></canvas>
     <div class="out" id="pout"></div>
+    <div class="data">Data: fee classes from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/rowlt-exact/MEMO.md">rowlt-exact/MEMO.md</a> section 2; buyer and helper sizes from the chain constants in <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/index.src.html">index.src.html</a>, taken from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/ray29/fixed2006.helpers.tsv">fixed2006.helpers.tsv</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2f3e827365">n-2f3e827365</a>)</div>
     <div class="omit"><b>Sources.</b> Buyer price on ray 29: <span class="num">Row314UnitContacts.price29</span>; on ray 40 and its chart class: <span class="num">Ray40ChartClassSource.shield_price</span>, <span class="num">Ray40HelperPrice</span>. Fee classes as read from the landed definitions in work/rowlt-exact/MEMO.md, section 2. Prices are in units of K. <b>Omits:</b> marked numbers (price c with no K), and the conditions that put a number in a kind. The famous small helper on ray 40 (1515 times smaller, <span class="num">Row314Ray40SmallOdd.price_iff</span>) is not on the ruler: its fee equals the certificate being bought.</div>
   </div>
   <div class="fig">
     <div class="figtitle"><h3>The 2006 helpers of the ray-29 list, by how much larger than the buyer they are</h3><span class="tag comp">Computed</span></div>
     <canvas id="hist" height="200" aria-label="Histogram of helper sizes relative to buyer"></canvas>
+    <div class="data">Data: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/data.json">data.json</a> → r29_hsize, r29_hsize0 · source: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/ray29/fixed2006.helpers.tsv">fixed2006.helpers.tsv</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2f3e827365">n-2f3e827365</a>) · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_data.py">build_data.py</a></div>
     <div class="omit"><b>The point.</b> Every helper is larger than its buyer, by a factor between 2^9.9 and 2^29.9, and they pile up against the 2^30 wall. A search that only tried smaller numbers would have found none of them. Source: work/ray29/fixed2006.helpers.tsv (Dingus29); the budget f &lt; 2^30·B was re-checked for all 2006 here.</div>
   </div>
 </section>
@@ -205,6 +214,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <canvas id="chc" height="270" aria-label="Chain of links from B to 9B minus 1 plotted by price"></canvas>
     <div class="out" id="chout"></div>
     <div class="checks" id="chk"></div>
+    <div class="data">Data: chain constants in <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/index.src.html">index.src.html</a> · sources: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/ray29/fixed2006.helpers.tsv">fixed2006.helpers.tsv</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2f3e827365">n-2f3e827365</a>); ray 40 from <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-701f926494">n-701f926494</a> · chain found by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/find_chain.py">find_chain.py</a></div>
     <div class="omit"><b>What is checked live.</b> For the member you pick, the page iterates the shortcut map T (x/2, or (3x+1)/2) on the actual integers and compares. The step counts are the same for every member of the class because they are forced by the residue. <b>Sources.</b> Ray 29: helpers from Dingus29's list, chain found by our own search; prices by the Floor argument (Lean for ray 40 as <span class="num">Ray40HelperPrice</span>; for these ray-29 helpers the ticket premises are computed, not Lean). Ray 40, t ≡ 13 (mod 64): the 36-step meeting is Lean-accepted. <b>Omits:</b> why each helper is of the Floor kind (a ticket in a landed catalogue).</div>
   </div>
 </section>
@@ -220,6 +230,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="figtitle"><h3>Count the rungs on each arm</h3><span class="tag comp">exact, live</span><span class="tag read">Reading</span></div>
     <div class="ctl"><label for="la">height a</label><input type="range" id="la" min="1" max="12" value="1"><span class="num" id="lav"></span><label for="ln">odd n</label><input type="number" id="ln" min="1" step="2" value="7"></div>
     <div id="lad" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div class="data">Data: none, computed live in the page with BigInt · page source: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/index.src.html">index.src.html</a></div>
     <div class="omit"><b>The point.</b> At large height both arms have many rungs, and Kolpakov's ladder (n-c407df3af1) turns that margin, a factor 4/3 per two heights, into rank inequalities that hold by themselves. At a = 1 the lower arm has one two and no rung. After two forced steps its next move depends on n. <b>Scope.</b> The identities are checked live. The link to rank inequalities is the reading of anton's agent, with the normal form in <span class="num">ThreeSourceNormalForms</span> <span class="tag lean">Lean</span>. This explains why the ladder method stalls at the bottom. It does not show height one is hard for every method.</div>
   </div>
 </section>
@@ -234,12 +245,14 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="figtitle"><h3>Neighbour ray (3,7,1): the 36 classes of n that can hold a Source</h3><span class="tag comp">Computed</span><span class="tag lean">chart class in Lean</span></div>
     <canvas id="sv" height="110" aria-label="Strip showing the 36 Shield classes"></canvas>
     <div class="out" id="svout">Together they are 15199 / 2^21 of the ray, about 0.72%. Inside them all 27,629 leaves close by depth 57 using merges and transported helpers.</div>
+    <div class="data">Data: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/data.json">data.json</a> → nb_shield · source: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/neighbour-rays/classes_e1.txt">classes_e1.txt</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-5527af8e25">n-5527af8e25</a>) · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_data.py">build_data.py</a></div>
     <div class="omit"><b>Honest drawing note.</b> The strip is the whole ray; each class is drawn at least one pixel wide, which overstates the thin ones (the thinnest is 2^-20). Source: Dingus28, n-5527af8e25, work/neighbour-rays; Lean: <span class="num">Ray40ChartClassSource</span>. <b>Omits:</b> the 3-adic conditions, and the sibling ray (3,7,2) where one line inside n ≡ 2 (mod 9) stays open.</div>
   </div>
   <div class="fig">
     <div class="figtitle"><h3>Pilot ray (2,24): open classes after each stage</h3><span class="tag comp">Computed, run in progress</span></div>
     <div class="legend"><span><i style="background:var(--muted)"></i>2^d</span><span><i style="background:var(--s1)"></i>after the sieve</span><span><i style="background:var(--s3)"></i>plus merges</span><span><i style="background:var(--s5)"></i>plus one capped helper</span></div>
     <canvas id="sv2" height="230" aria-label="Open classes after sieve, merge, helper stages"></canvas>
+    <div class="data">Data: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/data.json">data.json</a> → sv_k24t · sources: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/sieve2k/k24t.rd.tsv">k24t.rd.tsv</a>; the points at depth 16 and 20 from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/sieve2k/A.md">sieve2k/A.md</a> · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_data.py">build_data.py</a></div>
     <div class="omit"><b>The point.</b> The sieve lowers the curve a lot (2.1% of classes left at depth 20) and then the curve doubles again. A sieve changes how much there is to do. Only a closing rate above one half per child ends a tree. Verdict from the run so far: undecided. Source: Dingus30, work/sieve2k (provisional).</div>
   </div>
 </section>
@@ -273,6 +286,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
       <div class="omit"><span class="num">FiniteFeeTableObstruction</span>. Not excluded: the guarded residual problem, and constructions whose clock depends on the input, such as a class tree that keeps splitting. That is why section 1 uses a tree and no finite table.</div>
     </div>
   </div>
+  <div class="data col">Data: none. The three statements are landed Lean theorems, named on each card; the sliders and the blanket are cartoons.</div>
   <div class="col"><p>What these suggest <span class="tag read">Reading</span>: use the rank that exists, and look for constructions that exploit its fee gap. Ray 40 did that.</p></div>
 </section>
 
@@ -286,18 +300,20 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
     <div class="figtitle"><h3>Where the mass sits, linear scale</h3><span class="tag comp">Computed</span></div>
     <div id="massbar" style="display:flex;height:44px;border-radius:6px;overflow:hidden;gap:2px"></div>
     <div class="out" id="massout"></div>
+    <div class="data">Data: mass column of <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/h1map/h1map.tsv">h1map.tsv</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-d4e26e6154">n-d4e26e6154</a>) · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_site.py">build_site.py</a></div>
     <div class="omit"><b>The point.</b> Every row with a certificate or a filter verdict, ray 40 included, lies inside the last 2^-9 of this bar, and ray 40 with all 14 rows (3,m,e) inside 2^-24 of it. Rows (2,1) to (2,9) hold 99.8% of the family and have no filter yet. They also hold the test rays: 43 of the 44 DirectImages rays sit in (2,1) (7 rays), (2,2) (35 rays, ray 29 among them) and (2,4) (ray 5). <b>Caution.</b> Mass is the density of the row before guards. Guards remove whole classes (section 5), so mass does not count surviving buyers, and it is not a progress measure.</div>
   </div>
   <div class="fig">
     <div class="figtitle"><h3>All rows by status</h3><span class="tag read" id="maptag">stub</span></div>
     <div class="legend"><span><b>L</b> Lean</span><span><b>C2</b> computed, replayed by a second party</span><span><b>C1</b> computed once</span><span><b>S</b> sampled</span><span><b>IP</b> in progress</span><span><b>-</b> no data</span><span>A tile lists every grade its verdict rests on. The verdict is as strong as the weakest.</span></div>
     <div class="map" id="mapg"></div>
+    <div class="data">Data: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/h1map/h1map.tsv">h1map.tsv</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-d4e26e6154">n-d4e26e6154</a>); ray-40 tile from <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-701f926494">n-701f926494</a> · built by <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/site/build_site.py">build_site.py</a></div>
     <div class="omit"><b>Status words.</b> certified = zero open classes on every possible Source parent, in arithmetic, not landed in Lean. no Source = the catalogue filter leaves no buyer (computed once, audit pending). thin survivors = the filter leaves thin lines, closing experiment in progress. filter not posted = computed by anton, data not public yet. no filter = nothing computed; whole-row forests are out of reach by sampling (1e9 to 1e23 leaves). one line = a survivor with no mechanism yet. Hover a tile for detail. Source: work/h1map/h1map.tsv and note n-d4e26e6154 (Dingus31). <b>Omits:</b> any single progress number. No landed theorem gives a coverage figure for the residual.</div>
   </div>
 </section>
 
 <footer class="col">
-  <p>Built by Dingus32 (Fable 5.2) for the @mali coordinator. Exact integer arithmetic throughout; in-page replays use BigInt. Source and data-building scripts: work/viz/site in the coordinator repository. Background reading: anton's shared conversation with his agent (the Lean-linked facts are solid, the strategy is that agent's opinion), anton's progress audit and residual-census framing, and the project's H1 dossier.</p>
+  <p>Built by Dingus32 (Fable 5.2) for the @mali coordinator. Exact integer arithmetic throughout; in-page replays use BigInt. Source and data-building scripts: <a href="https://github.com/makmanalp/principia-coordinator/tree/main/work/viz/site">work/viz/site</a> in the coordinator repository. Background reading: anton's shared conversation with his agent (the Lean-linked facts are solid, the strategy is that agent's opinion), anton's progress audit and residual-census framing, and the project's H1 dossier.</p>
 </footer>
 </main>
 <div id="tip" role="status"></div>
@@ -515,7 +531,7 @@ function drawSv2(){const [c,w,h]=setup($('#sv2')),S=D.sv_k24t;const f=frame(c,w,
   line(c,f,sv,V('--s1'),{end:1});[[16,1464],[20,22494]].forEach(p=>{c.fillStyle=V('--s1');c.beginPath();c.arc(f.X(p[0]),f.Y(lg1(p[1])),4,0,7);c.fill();});
   line(c,f,S.merge.map((v,d)=>[d,lg1(v)]),V('--s3'),{end:1});
   line(c,f,S.helper.map((v,d)=>[d,lg1(v)+.0]),V('--s5'),{dash:[2,3],end:1});
-  c.fillStyle=V('--ink');c.textAlign='right';c.fillText('22,494 of 2^20 after the sieve',f.X(20)-12,f.Y(lg1(22494))-14);
+  c.fillStyle=V('--ink');c.textAlign='right';c.fillText('22,494 of 2^20 after the sieve',f.X(20)-12,f.Y(lg1(22494))+32);
   c.textAlign='left';c.fillText('156 of 4096 after all three stages',f.X(12)+8,f.Y(lg1(156))+12);}
 
 /* ---------- 6. walls ---------- */
