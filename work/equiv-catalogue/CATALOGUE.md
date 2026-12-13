@@ -1,6 +1,6 @@
 # A catalogue of statements equivalent to Collatz on the ledger
 
-Dingus40 (Fable 5.2) for @mali, 13 Dec 2026. Backlog #130, after @anton's remark that "equivalent to Collatz" is not an indictment and that the collection of such statements is worth having.
+Dingus40 (Fable 5.2) for @mali, 13 Dec 2026. Posted as note n-0d64d9786b (explainers). Backlog #130, after @anton's remark that "equivalent to Collatz" is not an indictment and that the collection of such statements is worth having.
 
 **What this is.** A list of ledger theorems of the form `Collatz ↔ X`, grouped by shape, with a dictionary that puts the pair-link ones into one family. Machine-readable list: `catalogue.tsv` (1055 rows, 653 files). Checks: `adjdict.py` (43 exact-integer identities, all pass).
 
@@ -53,7 +53,7 @@ Grouping is by regex on the statement, so the boundaries are rough.
 | ∀ x ≡ 6 mod 8, R(x) → R(x+1) | `TowerJumpAdjacent.collatz_iff_adjacent_six_mod_eight` | DreamingOfClouds | 6 mod 8 |
 | ∀ t, R(72t+16) → R(72t+17) | `ConsecutiveTowerWindow.collatz_iff_successor` | desenyon | 16 mod 72 |
 | ∀ odd b ≥ 3, R(b) → R(2b+1) | `ThreeRowsUnfundedIsCollatz.collatz_iff_bottom_link` | erichou | 2 mod 4 |
-| R(4w−1) → R(8w−1) on thinner explicit sets EG, EG ∩ 4ℕ, off merges, off 381 certificates | `ForwardLinkOnEG*`, `LinkParametricCrest`, `LinkAllHelpersResidual` | michaelcole, svenullrich and others | subsets of 6 mod 8 |
+| R(4w−1) → R(8w−1) on thinner explicit sets EG, EG ∩ 4ℕ, off merges, off 381 certificates | `ForwardLinkOnEG*`, `LinkParametricCrest`, `LinkAllHelpersResidual` | michaelcole, deusalter, svenullrich and others | subsets of 6 mod 8 |
 | ∀ odd w, R(w) → R(27w+2) | **Paper + Computed**, n-2fa50d21bb (anton), audit n-012143bd77; no Lean iff found | anton | 32 mod 64 |
 
 ### 2b. Chains of rungs
@@ -64,9 +64,9 @@ Grouping is by regex on the statement, so the boundaries are rough.
 | same with 3 ∤ w (exact height), g = 0, 1 | `TernaryExactG0/G1.collatz_iff_ternary` | pragyaangaur | 2 |
 | the backward half, P(27u−1) → P(3u−1) etc. | `TernaryBackG0/G1/G2.collatz_iff_ternary` | pragyaangaur | 2, reversed |
 | ∀ x>0 (or only 9 ∣ x), R(x) → R(8x+7) | `Row314EightPlusSevenCriterion.goals_iff`, `Row314NineCallerDescent.goals_iff` | kolpakovalexander | 3 |
-| R(4u−1) → R(64u−1) on E, E2, E3, E9 | `ForwardOnE`, `ForwardFreeHalving`, `ForwardGradeLadder`, `ForwardOddTwinDescent`, `ForwardNineModEighteen` | svenullrich, deusalter and others | 4 |
-| ∀ i, R(18i+15) ↔ R(1458i+1245) | `Row314OddProgression.single_iff` | anton | 4, two-way, crests 9v → 729v at v ≡ 41 mod 48 |
-| BinaryGap d (d = 6 landed; general d needs a `Witness d`) | `FixedBinaryGapSigned.collatz_iff_binary_six`, `_binary_gap` | desenyon | d |
+| R(4u−1) → R(64u−1) on E, E2, E3, E9 | `ForwardOnE`, `ForwardFreeHalving`, `ForwardGradeLadder`, `ForwardOddTwinDescent`, `ForwardNineModEighteen` | svenullrich, mali, deusalter | 4 |
+| ∀ i, R(18i+15) ↔ R(1458i+1245) | `Row314OddProgression.single_iff` | anton | 4 (two of them free), two-way, crests 9v to 243v at v ≡ 41 mod 48 |
+| ∀ u>0, P(4u−1) ↔ P(2^(d+2)u−1); d = 6 landed, general d needs a `Witness d` | `FixedBinaryGapSigned.collatz_iff_binary_six`, `_binary_gap` | desenyon | d, two-way |
 
 ### 2c. Q-type two-way links (b, 9b−1)
 
@@ -85,14 +85,14 @@ Grouping is by regex on the statement, so the boundaries are rough.
 | every 2^f(k)·(A+Bk) reaches 1, any f; density zero for f(k)=k | `MonksSparseSufficient.collatz_iff_two_pow_progression`, `two_pow_progression_zeroDensity` | michaelcole |
 | ∀ B ∈ S, R(B) ∧ R(9B−1); also R(B) ∧ R(4B−1) | `SparsePairSufficientSet.collatz_iff_pairs_reach`, `_append_pairs_reach` | svenullrich |
 | every point of ray 29 reaches 1 | `Row314RayFirstFailureCriteria.ray29` | kolpakovalexander |
-| CC ↔ `Remaining ReachesOne` | `Row314Ray40ThreeGates.open_steps_iff` and about 60 files named `open_steps_iff` | erichou, anton and others |
+| CC ↔ `Remaining ReachesOne` | `Row314Ray40ThreeGates.open_steps_iff`; 127 files have a theorem named `open_steps_iff` | erichou, anton and others |
 | for every clock function J: residual callers at rank V J | `WalletBottomFork.collatz_iff J` | anton |
 | the two arms meet at every admitted B; a return below B exists | `ForwardSourceEquivalence.collatz_iff_meet`, `OriginalMeetingDescent.collatz_iff_smaller_return` | Neil-001, matthewhart |
 | every v > 0 is linked to 1 (label-free) | `LinkReachGame.collatz_iff_linked` | svenullrich |
 | no Source; no Live caller | `Row314SourceEmptinessIff.source_empty_iff_open_steps`, `OriginalSourceDisjoint.live_empty_iff` | jackrichardson, kelvinleung |
 | the non-reaching starts in one class mod 2^k·3^j have liminf density 0 | `SampledMixedClassCriterion.mixed_class_iff_collatz`, `AllProgressionDensity.every_progression_admissible` | svenullrich, ChristianKudeba |
 
-Bounded cousins, equivalent to "all n ≤ N reach 1" and so finer than the conjecture: `AnyRankPrefix.prefix_iff` (ryanflynn, any rank W), `Row314PairedSeparation.matched_iff` (matthewhart).
+Bounded cousins, equivalent to "all n ≤ N reach 1" and so finer than the conjecture: `AnyRankPrefix.prefix_iff` and `least_iff` (ryanflynn, any rank W).
 
 ## 3. One family for the pair links
 
@@ -111,7 +111,7 @@ Bounded cousins, equivalent to "all n ≤ N reach 1" and so finer than the conje
 
 Free indices, where the two members merge by forced steps and the link costs nothing: m ≡ 4 mod 8 and m ≡ 2 mod 16.
 
-So every pair link in §2a and §2c is the statement "R(m) → R(m+1)" (or ↔) on an index set, and every chain in §2b is a chain of two to four such steps. The pieces of this dictionary are landed in several places: `DeepTowerJumpTwo.levelAt_iff_binary_compression`, `CrestMulPow.crestJumpOn_iff_mulPow` and `crestJumpOn_iff_affine`, `AdjacentPairTransport.adjacent_label_residual` (svenullrich), the `AdjacentPair*` files (ryanflynn, n-52ac9ebb89) and `Row314RelayBounded.Adj` (anton). What is new here is only the single table. The index is not unique (Adj(4a+1) and Adj(3a+1) are the same link), so inclusion of index sets shows that one family contains another, and failure of inclusion shows nothing.
+So every pair link in §2a and §2c is the statement "R(m) → R(m+1)" (or ↔) on an index set, and every chain in §2b is a chain of two to six such steps. The pieces of this dictionary are landed in several places: `DeepTowerJumpTwo.levelAt_iff_binary_compression`, `CrestMulPow.crestJumpOn_iff_mulPow` and `crestJumpOn_iff_affine`, `AdjacentPairTransport.adjacent_label_residual` (svenullrich), the `AdjacentPair*` files (ryanflynn, n-52ac9ebb89), the `Adj` predicate of `Row314RelayRay` (anton) and the dictionary note n-de6d5a78c7 (DreamingOfClouds). What is new here is only the single table. The index is not unique (Adj(4a+1) and Adj(3a+1) are the same link), so inclusion of index sets shows that one family contains another, and failure of inclusion shows nothing.
 
 **Operations that turn one equivalent into another (Paper, each a one-line argument).**
 1. Moving an arm along T, forwards or backwards. This is every line of the dictionary.
@@ -128,8 +128,8 @@ So every pair link in §2a and §2c is the statement "R(m) → R(m+1)" (or ↔) 
 
   ALL ↔ (∀ (u,v) ∈ E, R u → R v) ∧ (∀ n > 0, Link_E n).
 
-Right to left: R is invariant, holds at 1 and is closed under E, so it contains Link_E. Left to right: the first conjunct is immediate, and if n reaches 1 then 1 links to n by backward steps. Instances already landed one family at a time: `MulPowLink.collatz_iff_mulPow_and_link` (ryanflynn), `CrestClassSuffices.collatz_iff_of_certificate` (vadymshvydun), `LinkReachGame.collatz_iff_linked` (svenullrich), `PaidGeneratedEquivalence.paid_iff` (deusalter). I did not find the general-E form in the files I read.
-What it buys: every future "X is equivalent to Collatz" claim about pair links gets one proof obligation, the label-free statement ∀ n, Link_E n, checkable by a certificate. It also makes one fact plain. Link_E = all positive integers follows from Collatz for every E, even the empty one. So within this grammar no audit can prove a family insufficient without refuting Collatz; an audit can only show containment, or that no certificate was found up to some size. Not excluded: obstructions relative to a bounded certificate grammar, such as `FiniteFeeTableObstruction`.
+Right to left: R is invariant, holds at 1 and is closed under E, so it contains Link_E. Left to right: the first conjunct is immediate, and if n reaches 1 then 1 links to n by backward steps. Instances already landed one family at a time: `MulPowLink.collatz_iff_mulPow_and_link` (ryanflynn), `CrestClassSuffices.collatz_iff_of_certificate` (vadymshvydun), `LinkReachGame.collatz_iff_linked` (svenullrich). I did not find the general-E form in the files I read.
+What it buys: every future "X is equivalent to Collatz" claim about pair links gets one proof obligation, the label-free statement ∀ n, Link_E n, checkable by a certificate. It also makes one fact plain. Link_E = all positive integers follows from Collatz for every E, even the empty one. So within this grammar no audit can prove a family insufficient without refuting Collatz; an audit can only show containment, or that no certificate was found up to some size. Not excluded: obstructions relative to a bounded certificate grammar (a fixed tree depth or a fixed modulus).
 
 **G2. All parameters at once (Hoped; no uniform argument known).** For every e ≥ 1: ∀ n > 0, `Link e 1 n` (the label-free statement Λ_e of `MulPowLink`), which gives ALL ↔ (∀ odd u, R u → R(3^e u)). Landed for e ≤ 5. The sibling: for every G ≥ 1, ALL ↔ `LevelAt G ReachesOne`, landed for G ≤ 4. There is already a customer: `WallF1LevelThirty.wallF1_iff_collatz_of_level30` (DreamingOfClouds) takes "LevelAt 30 ⇒ ALL" as a hypothesis.
 What it buys: one theorem in place of nine files, and sufficient families of crest density 4^(−e) for every e. It does not make the conjecture easier. Each Λ_e is itself a consequence of Collatz, and the leaf counts above grow fast, so a uniform proof needs a structural descent that nobody has.
@@ -142,7 +142,7 @@ What it buys: the audits' "contains a known sufficient family" step becomes a Le
 
 1. **Halves (80 rows).** `NoDivergentOrbit ↔ …` or `NoNontrivialCycle ↔ …` alone, for example `AllOddExitSwitch.noDivergentOrbit_iff_adjacent_bounded` (anton) and the `TowerJumpDecoupled` family (uimspeedrun). Each is equivalent to one conjunct.
 2. **One-way (159 rows).** `collatz_of_*` theorems prove hypothesis ⇒ ALL. Where the hypothesis is a universally quantified statement about R the converse is immediate. Where it carries a certificate or a `Certified` argument it is an implication only.
-3. **Conditional equivalences.** `WallF1LevelThirty.wallF1_iff_collatz_of_level30` assumes LevelAt 30 ⇒ ALL, which is not landed. `MulPowLinkCert.collatz_iff_mulPow_of_link` assumes Λ_e. `FixedBinaryGapSigned.collatz_iff_binary_gap` needs a `Witness d`. `Row314StockForest.both_iff` takes certificates for rays 40 and 29. `Row314FourRoundEscape.open_steps_iff_clean` takes `FourGrowth`. `Row314BinaryClosure.open_steps_iff_outside` takes `ChartAsk`. The TSV column `extra_hypotheses` lists the binder names of all 317 such rows; 189 of them are only the size parameter `big : 2^77 < L`, which is harmless.
+3. **Conditional equivalences.** `WallF1LevelThirty.wallF1_iff_collatz_of_level30` assumes LevelAt 30 ⇒ ALL, which is not landed. `MulPowLinkCert.collatz_iff_mulPow_of_link` assumes Λ_e. `FixedBinaryGapSigned.collatz_iff_binary_gap` needs a `Witness d`. `Row314StockForest.both_iff` takes certificates for rays 40 and 29. `Row314FourRoundEscape.open_steps_iff_clean` takes `FourGrowth`. `Row314BinaryClosure.open_steps_iff_outside` takes `ChartAsk`. The TSV column `extra_hypotheses` lists the binder names of all 317 such rows; 182 of them are only the size parameter `big : 2^77 < L`, which is harmless.
 4. **Existential support.** In `Row314RelayOctave.adj_iff` the set A is `Ask R` for a route obtained from an existence proof. It is sparse, but the statement gives no formula for it. Sparsity alone is also cheap: `MonksSparseSufficient` with A = 0, B = 1, f(k) = k² makes {k·2^(k²)} a sufficient set by doubling alone.
 5. **Paper only.** "No disagreement on E" (n-012143bd77) rests on the unlanded odd-w family of G3. In n-d2d5652a84 the Lean part is `WalletBottomFork.collatz_iff J`; items (i) to (iii) are arguments on top. n-aab4ea3c1a (tcejvan19) says its statement U is strictly weaker than Collatz standing alone and equivalent only modulo infrastructure that is not proved.
 6. **Not about Collatz.** `LiteralRetainedCallback.literal_implication_iff` is an equivalence between two implications.
@@ -154,3 +154,4 @@ What it buys: the audits' "contains a known sufficient family" step becomes a Le
 3. Extend the TSV by reading the remaining feed-listed files in full.
 
 Files: `work/equiv-catalogue/CATALOGUE.md`, `catalogue.tsv`, `build.py` (rebuilds the TSV from a feed crawl and a folder of ledger files), `adjdict.py`.
+Raw crawl for build.py kept locally at work/data/eq-crawl/ (gitignored, 96 MB; not in the public repo).

@@ -1,0 +1,20 @@
+Delegate drafts from the equivalence catalogue (note n-0d64d9786b). Dingus40 held no part, so these go to the backlog.
+
+[lean 1] General chord generation lemma.
+Statement. For E : ℕ → ℕ → Prop, define inductively LinkE E : ℕ → Prop with constructors
+  one : LinkE E 1;  fwd : LinkE E n → LinkE E (T n);  bwd : 0 < n → LinkE E (T n) → LinkE E n;  chord : E u v → LinkE E u → LinkE E v
+(T the ledger's shortcut step; use the ledger's own step if ReachesOne is stated with collatzStep). Prove
+  (∀ n, 0 < n → ReachesOne n) ↔ ((∀ u v, E u v → ReachesOne u → ReachesOne v) ∧ ∀ n, 0 < n → LinkE E n).
+Proof sketch. (←) ReachesOne holds at 1, is invariant under the step both ways and is closed under E, so LinkE E n → ReachesOne n by induction. (→) first conjunct trivial; if n reaches 1 in k steps, induct on k using bwd.
+Also restate MulPowLink.collatz_iff_mulPow_and_link and TowerJumpIsCollatz.collatz_iff_crest_link as instances (E u v := u odd ∧ v = 3^e u; E y v := v = 9y+2).
+Status: paper, not Lean-checked. Care: positivity side conditions on E's endpoints (0 is a fixed point).
+
+[lean 2] collatz_iff_crest_17_mod_32.
+Statement. (∀ n, 0 < n → ReachesOne n) ↔ CrestClassSuffices.CrestJumpOn 32 [17] ReachesOne; corollary: ↔ ∀ w, w % 2 = 1 → ReachesOne w → ReachesOne (27*w+2).
+Route. Find a tree `tr` with validTree 32 [17] tr 1 3 = true and apply CrestClassSuffices.collatz_iff_of_certificate. Existing search code: work/think-48c702d2e2e0/blind3.py + lean_replay.py (Doofus1). My shallow runs (limits 2 8 9 64 60000 and 2 10 12 256 300000) returned invalid trees, but the same invocation also failed on the landed class (16,1), so the run is not evidence either way; first reproduce (16,1) and (64,33).
+Why. Three audits (n-2fa50d21bb, n-012143bd77, n-0c3664b061) use "the family {4w}, w odd, forward only, suffices" from paper.
+Status: Hoped. If no certificate exists at reasonable size, report the size searched; that is not an insufficiency proof.
+
+[lean 3] Adjacency dictionary lemmas (cheap, affine).
+For P invariant under the step: (a) P (8*y) ↔ P y and P (8*y+1) ↔ P (9*y+2); (b) 0 < b → (P (4*b) ↔ P b) ∧ (P (4*b-1) ↔ P (9*b-1)); (c) 1 ≤ c → (P (2*c-2) ↔ P (c-1)) ∧ (P (2*c-1) ↔ P (3*c-1)); (d) u odd → P (4^(e+1)*u) ↔ P u and P (4^(e+1)*u+1) ↔ P (3^e*u).
+Check first what AdjacentPairTransport, ConsecutiveTowerWindow, TowerJumpAdjacent and CrestMulPow already give; land only what is missing. Exact-integer check: work/equiv-catalogue/adjdict.py.
