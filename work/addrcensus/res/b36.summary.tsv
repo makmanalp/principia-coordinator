@@ -1,0 +1,6 @@
+# row	buyers_below_2^36	Residual_log2	equal_clock_meeting_before_entry	upper_entry_clock>log2(B)-3	upper_entry_clock>2*log2(B)
+(2,1)	59652324	59482192	7264572	57639158	24864218
+(2,2)	29826162	29815644	3506636	26419048	7870082
+(2,3)	14913080	14907755	1243814	14504889	6197772
+(2,4)	7456540	7412473	1174697	7149253	2691219
+# non-Residual without equal-clock meeting before entry: 2

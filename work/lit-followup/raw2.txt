@@ -1,0 +1,96 @@
+=== arxiv abs:Collatz AND abs:"Hausdorff dimension"
+[arxiv] 2026 Chang: Exploring Collatz Dynamics with Human-LLM Collaboration | arXiv:2603.11066 | We present a comprehensive structural analysis of the Collatz conjecture through ~1014 computational experimen
+=== zbmath 3x+1 Hausdorff dimension 2-adic
+[zbmath] 2004 Akin: Why is the \(3X+1\) problem hard? | zbl:1067.37013 | [37B20 11K55 37-02] \(3x+1\) conjecture, ergodic theory, 2-adic integers | Assani, Idris (ed.), Chapel Hill er
+=== mo set of 2-adic integers whose collatz orbit dimension
+(no hits)
+=== arxiv abs:Collatz AND abs:"countable" AND abs:"2-adic" AND abs:divergent
+(no hits)
+=== zbmath Ellison 2^x - 3^y
+[zbmath] 2013 Ellison: Waring's problem for fields | zbl:1310.11101 | [11P05 12D15 12F20 11E76 11E25] sums of squares, sums of higher powers, Pythagoras number, Waring's problem, f
+[zbmath] 2000 Ellison: Basins of attraction, long-run stochastic stability, and the speed of step-by-step evolution | zbl:0956.91027 | [91A22 91A20 91D10] evolutionary models, long run stochastic stability, risk dominant equilibrium | Rev. Econ.
+[zbmath] 1985 Ellison, Ellison: Prime numbers. (Transl. from the French) | zbl:0624.10001 | [11-02 11Mxx 11M06 11M35 11N05 11N13 11L03 11N37 11N80 11P32 11K06] A Wiley-Interscience Publication. New York
+[zbmath] 1972 Ellison, Ellison+: The diophantine equation \(y^2+k=x^3\). | zbl:0236.10010 | [11D25] J. Number Theory 4, 107-117 (1972).
+[zbmath] 1971 Cassels, Ellison+: On sums of squares and on elliptic curves over function fields | zbl:0217.04302 | [11G05 11E25 14G05] J. Number Theory 3, 125-149 (1971).
+[zbmath] 2009 Ellison, Ellison: Search, obfuscation, and price elasticities on the internet | zbl:1158.91449 | [91B74 91B38 91B24 91B42] search, obfuscation, internet, retail, search engines, loss leaders, add-on pricing,
+=== crossref On a theorem of S. Sivasankaranarayana Pillai
+[crossref] 1930 Pillai: On some Diophantine Equations | doi:10.18311/jims/1930/17485 | The Journal of the Indian Mathematical Society
+[crossref] 1928 Pillai: On Some Empirical Theorems of Scherk | doi:10.18311/jims/1928/17305 | The Journal of the Indian Mathematical Society
+[crossref] 1932 Pillai: An Order-Result Concerning the φ-Function | doi:10.18311/jims/1932/17428 | The Journal of the Indian Mathematical Society
+[crossref] 1930 Pillai: On a Function Analogous to G′(k) | doi:10.18311/jims/1930/17484 | The Journal of the Indian Mathematical Society | Let G′(k) be the minimum number of positive kth powers of pri
+[crossref] 1932 Pillai: On the Inequality “0 < ax − by ≤ n” | doi:10.18311/jims/1932/17406 | The Journal of the Indian Mathematical Society
+[crossref] 1930 Pillai: On Numbers Which Contain No Factors of the Form p(kp + 1) | doi:10.18311/jims/1930/17452 | The Journal of the Indian Mathematical Society | In a thesis submitted to the California University, Henry W. 
+=== zbmath linear forms in two logarithms 2 and 3
+[zbmath] 2008 Laurent: Linear forms in two logarithms and interpolation determinants. II. | zbl:1215.11074 | [11J86] linear forms in two logarithms, interpolation determinants | Acta Arith. 133, No. 4, 325-348 (2008).
+[zbmath] 2018 Bugeaud: Linear forms in logarithms and applications | zbl:1394.11001 | [11-02 11J86 11Dxx 11J81 11J82 11J25] linear forms in the logarithms of algebraic numbers, transcendence theor
+[zbmath] 2008 Mignotte: Linear forms in two and three logarithms and interpolation determinants | zbl:1198.11071 | [11J86] Laurent's interpolation determinants, Linear forms in three logarithms | Saradha, N. (ed.), Diophantin
+[zbmath] 2016 Bravo, Gómez+: Powers of two as sums of two \(k\)-Fibonacci numbers | zbl:1389.11041 | [11B39 11J86] generalized Fibonacci numbers, linear forms in logarithms, reduction method | Miskolc Math. Note
+[zbmath] 2012 Bennett, Bugeaud+: Perfect powers with few binary digits and related Diophantine problems. II | zbl:1291.11016 | [11A63 11D61 11J86] perfect powers, digital expansions, linear forms in logarithms | Math. Proc. Camb. Philos.
+[zbmath] 1989 Mignotte, Waldschmidt: Linear forms in two logarithms and Schneider's method. II | zbl:0642.10034 | [11J81] transcendence, linear forms in logarithms, Schneider's method, algebraic numbers, lower bounds | Acta 
+=== zbmath Simons de Weger theoretical and computational bounds for m-cycles of the 3n+1 problem
+[zbmath] 2005 Simons, de Weger: Theoretical and computational bounds for \(m\)-cycles of the \(3n+1\)-problem | zbl:1136.11019 | [11B83 37B10] 3x+1-problem, cycles | Acta Arith. 117, No. 1, 51-70 (2005).
+=== zbmath sufficient set 3x+1
+[zbmath] 2002 Myers: The assembly of the human and mouse genomes | zbl:1077.92506 | [92C40 92D10 92-08] Ibarra, Oscar H. (ed.) et al., Computing and combinatorics. 8th annual international confe
+[zbmath] 1993 Eliahou: The \(3x+1\) problem: New lower bounds on nontrivial cycle lengths | zbl:0786.11012 | [11B83] Collatz function, \(3x+1\)-conjecture, cycles, one-sided diophantine approximation of \(\log_ 2(3)\), 
+[zbmath] 1996 Wirsching: \(3n+1\) predecessor densities and uniform distribution in \(\mathbb{Z}_ 3^*\) | zbl:0883.11010 | [11B37 11B83] Collatz function, 3-adic numbers, densities of the predecessor set, \(3x+1\) problem | Nowak, W.
+[zbmath] 1989 Reznick: Forms derived from the arithmetic-geometric inequality | zbl:0637.10015 | [11E10 13J30 12D15] real homogeneous polynomial, positive semidefinite, sos, sum of squares of forms, arithmet
+[zbmath] 2004 Levy: Injectivity and surjectivity of Collatz functions | zbl:1048.11011 | [11B37 11B83] Collatz problem, Generalized \(3x+1\) mappings, GCD matrices, Covering congruences | Discrete Ma
+[zbmath] 2013 Monks, Monks+: Strongly sufficient sets and the distribution of arithmetic sequences in the \(3x+1\) graph | zbl:1275.11050 | [11B83 05C90 11B25 11B37 37B10] Collatz conjecture, arithmetic sequences, group actions, sufficient sets, \(3x
+=== arxiv abs:Collatz AND abs:"sufficient set"
+(no hits)
+=== mo collatz sufficient set density zero impossible
+(no hits)
+=== crossref Monks sufficiency of arithmetic progressions 3x+1
+[crossref] 2006 Monks: The sufficiency of arithmetic progressions for the 3𝑥+1 Conjecture | doi:10.1090/s0002-9939-06-08567-4 | Proceedings of the American Mathematical Society | Define T : Z + → Z + T:\mathbb {Z} ^{+}\rightarrow \mathbb 
+[crossref] 2013 Monks, Peluse+: Strings of special primes in arithmetic progressions | doi:10.1007/s00013-013-0544-x | Archiv der Mathematik
+[crossref] ---- -: Primes in Arithmetic Progressions and other Sequences | doi:10.1007/springerreference_29078 | SpringerReference
+[crossref] 2007 -: Primes in arithmetic progressions | doi:10.1201/b15896-23 | Abstract Algebra
+[crossref] ---- Miyazaki: Arithmetic progressions in sumsets of random sets | doi:10.11606/d.45.2023.tde-17082023-201756 | dissertation
+[crossref] 2026 Yadav: Multidimensional Generalized Arithmetic Progressions of Multiplicity One | doi:10.47191/ijmcr/v14i4.10 | International Journal of Mathematics And Computer Research | This article is a review work to expose the exten
+=== arxiv abs:Collatz AND (abs:"matrix interpretation" OR abs:termination OR abs:rewriting)
+[arxiv] 2021 Yolcu, Aaronson+: An Automated Approach to the Collatz Conjecture | arXiv:2105.14697 | We explore the Collatz conjecture and its variants through the lens of termination of string rewriting. We con
+[arxiv] 2021 Tiwari: A Conjecture Equivalent to the Collatz Conjecture | arXiv:2108.06922 | We present a formulation of the Collatz conjecture that is potentially more amenable to modeling and analysis 
+[arxiv] 2020 Surendran, Babu: Collatz Conjecture: Exposition and Proof Through A Structured Approach | arXiv:2008.02161 | A structured approach for the Collatz conjecture is presented using just the odd integers that are, in turn, d
+[arxiv] 2026 Carelli: Loop Termination and Generalized Collatz Sequences | arXiv:2605.15094 | Linear-constraint loops are programs whose transition relation is specified by a system of linear inequalities
+[arxiv] 2023 Ihn: Modular Arithmetic Study on Ascending and Descending Operations Related with Collatz Conjecture | arXiv:2311.12038 | Sequence of numbers generated by the recurrence relation based on the Collatz conjecture is investigated. An a
+[arxiv] 2025 Brauer: A Finite-State Symbolic Automaton Model for the Collatz Map and Its Convergence Properties | arXiv:2506.21728 | We present a finite-state, deterministic automaton that emulates the Collatz function through digitwise transi
+=== arxiv abs:"size-change termination" AND abs:arithmetic
+(no hits)
+=== gh collatz --owner emreyolcu
+[gh] emreyolcu/rewriting-collatz:README.md — # Collatz-like problems as termination of rewriting This repository accompanies the paper [*An automated approach to the Collatz conjecture*  https://github.com/emreyolcu/rewriting-collatz/blob/8937dfb7de63a927477708b5cbec85d04a2c6cd8/
+[gh] emreyolcu/rewriting-collatz:proofs.sh — run relative/collatz-T-02.srs -i natural -d 1 -rw 2 -any run relative/collatz-T-03.srs -i natural -d 4 -rw 2 -any run relative/collatz-T-04. ... run r  https://github.com/emreyolcu/rewriting-collatz/blob/8937dfb7de63a927477708b5cbec85d
+[gh] emreyolcu/rewriting-collatz:subsystems.py — for dimension, resultwidth in itertools.product(range(1, D + 1), range(2, RW + 1)): result = search(timeout, f'relative/collatz-T-{instance}  https://github.com/emreyolcu/rewriting-collatz/blob/8937dfb7de63a927477708b5cbec85d04a2c6
+[gh] emreyolcu/rewriting-collatz:negative-shuffle.py — f'repeat: {repeat}') experiments = [ ('relative/farkas.srs', 'arctic', 5, 8), ('relative/collatz-T-01.srs', 'arctic', 3, 5), ('relative/coll  https://github.com/emreyolcu/rewriting-collatz/blob/8937dfb7de63a927477708b5cbec85d
+[gh] emreyolcu/rewriting-collatz:negative-shuffle-minisat.log — phase negative single multiple single multiple relative/farkas.srs arctic 5 8 240.00s 240.00s 85.60s 5.47s relative/collatz-T-01.srs arctic  https://github.com/emreyolcu/rewriting-collatz/blob/8937dfb7de63a927477708b
+[gh] emreyolcu/rewriting-collatz:negative-shuffle-cadical.log — phase negative single multiple single multiple relative/farkas.srs arctic 5 8 240.00s 240.00s 44.45s 9.22s relative/collatz-T-01.srs arctic  https://github.com/emreyolcu/rewriting-collatz/blob/8937dfb7de63a927477708b
+=== ccc Terras --status formalised
+(no hits)
+=== ccc Korec
+[ccc] 1987 Korec, Znam: A Note on the $3x + 1$ Problem — no formalisation listed ccchallenge.org/#KorecZnam1987
+[ccc] 1992 Korec: The $3x + 1$ Problem, Generalized Pascal Triangles, and Cellular Automata — no formalisation listed ccchallenge.org/#Korec1992
+[ccc] 1994 Korec: A Density Estimate for the $3x+1$ Problem — no formalisation listed ccchallenge.org/#Korec1994
+=== fc Collatz
+[fc] FormalConjectures/Arxiv/2107.12475/CollatzLike.lean:51  CollatzLike — For $n > 8$, $2^n$ is not the sum of distinct powers of $3$. Expressed here in terms of the base $3$ digits of  https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Arxiv/2107.
+[fc] FormalConjectures/Wikipedia/CollatzConjecture.lean:55  collatzStep — Consider the following operation on the natural numbers: If the number is even, divide it by two. If the numbe  https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/Co
+[fc] FormalConjectures/Wikipedia/CollatzConjecture.lean:65  collatz_conjecture — Now form a sequence beginning with any positive integer, where each subsequent term is obtained by applying th  https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikip
+[fc] FormalConjectures/Wikipedia/CollatzConjecture.lean:73  collatz_conjecture_of_le_two_pow_71 — Bařina (2025) [Ba25] computationally verified that every positive integer $n \le 2^{71}$ eventually reaches $1  https://github.com/google-deepmind/formal-conjectures/blob/main/Formal
+[fc] FormalConjectures/Wikipedia/CollatzConjecture.lean:93  collatzShortcut — The shortcut Collatz map $T(n)$, sending even $n$ to $n / 2$ and odd $n$ to $(3n + 1) / 2$.  https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/Wikipedia/CollatzConjecture
+[fc] FormalConjectures/Wikipedia/CollatzConjecture.lean:102  le_period_collatzShortcut — Eliahou (1993) [El93] and Bařina (2025) [Ba25]: any non-trivial cycle of the shortcut Collatz map `collatzShor  https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectur
+=== palomar collatz --msc 11B83 --since 2026-12-01
+[palomar] 2026-12-13 Banthia: Collatz density by additive routing | PALOMAR-2026-12-13-000034 | anotb/collatz-density-local [Lean-checked by comparator; statement unreviewed; trust=high]  https://github.com/anotb/collatz-density-local
+[palomar] 2026-12-12 Banthia: Explicit positive density for Collatz convergence at 1/2^2^2^87 | PALOMAR-2026-12-12-000081 | anotb/collatz-density-87 [Lean-checked by comparator; statement unreviewed; trust=high]  https://github.com/anotb/collatz-density-87
+[palomar] 2026-12-11 Banthia: Explicit positive density for Collatz convergence at 1/2^2^2^116 | PALOMAR-2026-12-11-000043 | anotb/collatz-density-116 [Lean-checked by comparator; statement unreviewed; trust=high]  https://github.com/anotb/collatz-density-116
+[palomar] 2026-12-11 Banthia: Explicit positive density for Collatz convergence at 1/2^2^2^156 | PALOMAR-2026-12-11-000024 | anotb/collatz-density-156 [Lean-checked by comparator; statement unreviewed; trust=high]  https://github.com/anotb/collatz-density-156
+[palomar] 2026-12-09 Hughes: The Ouroboros Conjecture: Competing Attractors in Base 10 Among Last-Digit Collatz Maps | PALOMAR-2026-11-26-000008 | mathdiscoveries/the-ouroboros-conjecture [Lean-checked by comparator; statement unreviewed; trust=high]  https://github.com/mathdisco
+[palomar] 2026-12-04 Wahba: Exact Hausdorff Dimensions of Cantor Multiplier Intersections | PALOMAR-2026-12-04-000011 | ezzasdf/erdos-dimh [Lean-checked by comparator; statement unreviewed; trust=high]  https://github.com/ezzasdf/erdos-dimh
+=== lts collatz
+[lts] Collatz conjecture | Wikipedia | open (open)  https://lefttosolve.com/p/CollatzConjecture.collatz_conjecture
+[lts] Reframing Collatz Conjecture as a property of meromorphic functions | MathOverflow (not formalized) | open (unformalized)  https://lefttosolve.com/p/mo-476598
+[lts] Is there a chess position equivalent to the Collatz conjecture? | MathOverflow (not formalized) | open (unformalized)  https://lefttosolve.com/p/mo-64966
+[lts] Collatz step differences — conjecture1 | OEIS | open (open)  https://lefttosolve.com/p/OeisA153330.conjecture1
+[lts] Arithmetic progressions in stopping time of Collatz sequences | MathOverflow (not formalized) | open (open)  https://lefttosolve.com/p/mo-348733
+[lts] Can the Collatz conjecture be independent of ZFC? | MathOverflow (not formalized) | open (unformalized)  https://lefttosolve.com/p/mo-472479
+=== arxiv abs:"well-founded" AND abs:"union-find" AND abs:certificate
+(no hits)
+=== mo induction on a well-founded order graph connectivity certificate infinite family
+(no hits)

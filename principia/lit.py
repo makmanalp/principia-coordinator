@@ -1,6 +1,6 @@
 """lit: literature / math search over public APIs, cached, one line per hit.
 
-usage: principia lit <source> <query> [--n N] [--json] [--refresh] [options]
+usage: principia lit <source> <query> [--n N] [--json] [--short|--brief] [--no-enrich] [--refresh] [options]
        principia lit all <query>          fan-out over the literature sources, merged, deduped by DOI/arXiv id
        principia lit local <query>        our own corpus only (no network): work/library summaries and paper
                                           texts, work/ memos and fetched Lean, log/notes_cache (Principia notes)
@@ -79,6 +79,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import textwrap
 import threading
 import time
 import tomllib
@@ -373,7 +374,34 @@ def _q(params):
     return urllib.parse.urlencode(params, quote_via=urllib.parse.quote)
 
 
-def hit(source, title, *, year=None, authors=(), id=None, url=None, doi=None, arxiv=None, snippet=""):
+ABSTRACT_MAX = 1500
+
+
+def _abstract(s):
+    """Full abstract text, cleaned (tags and entities stripped, whitespace collapsed), capped; never invented."""
+    blk = r"</?(?:jats:)?(?:title|p|sec|br)\b[^>]*>"  # JATS block tags: keep word gaps; some feeds double-escape them
+    s = _clean(re.sub(blk, " ", html.unescape(re.sub(blk, " ", s or ""))))
+    s = re.sub(r"^(abstract|summary)\s*[:.]?\s+", "", s, flags=re.I)
+    if len(s) > ABSTRACT_MAX:
+        s = s[:ABSTRACT_MAX].rsplit(" ", 1)[0] + "\u2026"
+    return s
+
+
+def preview(text, n=280):
+    """text cut at a word boundary within n chars (with an ellipsis when cut)."""
+    text = (text or "").strip()
+    if len(text) <= n:
+        return text
+    return text[:n].rsplit(" ", 1)[0].rstrip(" ,;:.") + "\u2026"
+
+
+def openalex_abstract(inv):
+    """OpenAlex ships abstracts as an inverted index {word: [positions]}; rebuild the text."""
+    pos = {i: w for w, ps in (inv or {}).items() for i in ps}
+    return " ".join(pos[i] for i in sorted(pos))
+
+
+def hit(source, title, *, year=None, authors=(), id=None, url=None, doi=None, arxiv=None, snippet="", abstract=""):
     if doi:
         doi = re.sub(r"^https?://(dx\.)?doi\.org/", "", doi).lower()
     if arxiv:
@@ -381,7 +409,8 @@ def hit(source, title, *, year=None, authors=(), id=None, url=None, doi=None, ar
     return {"source": source, "year": int(year) if year and str(year)[:4].isdigit() else None,
             "authors": [a for a in authors if a][:6], "title": _clean(title),
             "id": id or (f"arXiv:{arxiv}" if arxiv else (f"doi:{doi}" if doi else url)),
-            "url": url, "doi": doi, "arxiv": arxiv, "snippet": _clean(snippet, 300)}
+            "url": url, "doi": doi, "arxiv": arxiv, "snippet": _clean(snippet, 300),
+            "abstract": _abstract(abstract)}
 
 
 def _arxiv_from_doi(doi):
@@ -436,7 +465,7 @@ def src_arxiv(q, n, o):
         out.append(hit("arxiv", e.findtext("a:title", "", ATOM), year=(e.findtext("a:published", "", ATOM))[:4],
                        authors=[a.findtext("a:name", "", ATOM) for a in e.findall("a:author", ATOM)],
                        arxiv=aid, doi=e.findtext("arxiv:doi", None, ATOM), url=f"https://arxiv.org/abs/{aid}",
-                       snippet=e.findtext("a:summary", "", ATOM)))
+                       snippet=e.findtext("a:summary", "", ATOM), abstract=e.findtext("a:summary", "", ATOM)))
     return out
 
 
@@ -485,9 +514,11 @@ def src_zbmath(q, n, o):
         title = _zb((r.get("title") or {}).get("title")) or "(title withheld by zbMATH licence)"
         kw = ", ".join(k for k in r.get("keywords") or [] if _zb(k))
         msc = " ".join(m.get("code", "") for m in r.get("msc") or [])
+        revs = [_zb(e.get("text")) for e in r.get("editorial_contributions") or []]  # author summary / review
+        absr = next((t for t in revs if t), "")
         out.append(hit("zbmath", title, year=r.get("year"), authors=authors,
                        id=f"zbl:{r.get('identifier')}", url=r.get("zbmath_url"), doi=links.get("doi"),
-                       arxiv=links.get("arxiv"), snippet=f"[{msc}] {kw} | {src}" if kw else f"[{msc}] {src}"))
+                       arxiv=links.get("arxiv"), snippet=f"[{msc}] {kw} | {src}" if kw else f"[{msc}] {src}", abstract=absr))
     return out
 
 
@@ -520,7 +551,8 @@ def _stackexchange(site, label):
             url = f"{base}/a/{it['answer_id']}" if kind == "answer" and it.get("answer_id") else f"{base}/q/{qid}"
             yr = time.gmtime(it["creation_date"]).tm_year if it.get("creation_date") else None
             out.append(hit(label, it.get("title", ""), year=yr, id=f"{label}:{qid}" + ("a" if kind == "answer" else ""),
-                           url=url, snippet=f"({kind}, score {it.get('score', 0)}) {it.get('excerpt', '')}"))
+                           url=url, snippet=f"({kind}, score {it.get('score', 0)}) {it.get('excerpt', '')}",
+                           abstract=it.get("excerpt", "")))
         return out
     return run
 
@@ -570,7 +602,7 @@ def src_crossref(q, n, o):
         out.append(hit("crossref", " ".join(r.get("title") or [""]), year=yr,
                        authors=[a.get("family") or a.get("name") for a in r.get("author") or []],
                        doi=doi, arxiv=_arxiv_from_doi(doi), url=f"https://doi.org/{doi}",
-                       snippet=f"{where} | {_clean(r.get('abstract', ''))}" if r.get("abstract") else where))
+                       snippet=where, abstract=r.get("abstract") or ""))
     return out
 
 
@@ -1327,7 +1359,7 @@ def src_pa(q, n, o):
             snip = pa_snippet(pa_clean(page, boiler), terms) or page["desc"]
         except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
             page, snip = {"title": ""}, f"(page not fetched: {type(e).__name__})"
-        h = hit("pa", page["title"] or title, url=url, snippet=snip)
+        h = hit("pa", page["title"] or title, url=url, snippet=snip, abstract=page.get("desc") or "")
         h["label"] = PA_LABEL
         out.append(h)
     return out
@@ -1462,7 +1494,8 @@ def _s2_hit(p, label="s2"):
     tl = (p.get("tldr") or {}).get("text") if p.get("tldr") else None
     return hit(label, p.get("title") or "", year=p.get("year"), authors=[a.get("name") for a in p.get("authors") or []],
                id=f"S2:{p.get('paperId')}" if not (ext.get("ArXiv") or ext.get("DOI")) else None,
-               doi=ext.get("DOI"), arxiv=ext.get("ArXiv"), url=p.get("url"), snippet=tl or p.get("abstract") or "")
+               doi=ext.get("DOI"), arxiv=ext.get("ArXiv"), url=p.get("url"), snippet=tl or p.get("abstract") or "",
+               abstract=p.get("abstract") or "")
 
 
 def _need_key(source, o):
@@ -1503,7 +1536,7 @@ def src_s2(q, n, o):
 def src_openalex(q, n, o):
     k = _need_key("openalex", o)
     h = {"Authorization": f"Bearer {k}"} if k else {}
-    p = {"per_page": n, "select": "id,doi,display_name,publication_year,authorships,ids,primary_location"}
+    p = {"per_page": n, "select": "id,doi,display_name,publication_year,authorships,ids,primary_location,abstract_inverted_index"}
     if o.get("cites"):
         wid = q.rsplit("/", 1)[-1]
         p["filter"] = f"cites:{wid}"
@@ -1518,7 +1551,8 @@ def src_openalex(q, n, o):
         out.append(hit("openalex", r.get("display_name") or "", year=r.get("publication_year"),
                        authors=[(a.get("author") or {}).get("display_name") for a in r.get("authorships") or []],
                        doi=doi, arxiv=_arxiv_from_doi(re.sub(r"^https?://doi\.org/", "", doi or "")),
-                       url=r.get("id"), id=None if doi else (r.get("id") or "").rsplit("/", 1)[-1], snippet=src))
+                       url=r.get("id"), id=None if doi else (r.get("id") or "").rsplit("/", 1)[-1], snippet=src,
+                       abstract=openalex_abstract(r.get("abstract_inverted_index"))))
     return out
 
 
@@ -1582,7 +1616,8 @@ def src_hex(q, n, o):
         prov = f"authorship={w.get('authorshipMode') or '?'}, human-understanding={w.get('humanUnderstanding') or '?'}"
         h = hit("hex", w.get("title") or "", year=(w.get("publishedAt") or "")[:4] or None,
                 authors=[a.get("name") for a in w.get("authors") or []], id=f"hexagon:{ident}",
-                url=f"{HEX}/{ident}", doi=w.get("doi"), arxiv=w.get("arxivId"), snippet=w.get("abstract") or "")
+                url=f"{HEX}/{ident}", doi=w.get("doi"), arxiv=w.get("arxivId"), snippet=w.get("abstract") or "",
+                abstract=w.get("abstract") or "")
         h["provenance"] = prov + (f", tools={', '.join(t for t in tools if t)[:60]}" if any(tools) else "")
         h["label"] = HEX_LABEL
         out.append(h)
@@ -1608,7 +1643,7 @@ def src_rst(q, n, o):
         ex = re.sub(r"^#\s.*?(?=\n|$)", "", it.get("excerpt") or "").replace("## Abstract", "")
         title = it.get("title") or f"{it.get('type', 'item')} {it.get('id', '')}"
         h = hit("rst", title, year=(it.get("created_at") or "")[:4] or None,
-                id=f"rst:{it.get('id')}", url=RST + (it.get("path") or ""), snippet=ex)
+                id=f"rst:{it.get('id')}", url=RST + (it.get("path") or ""), snippet=ex, abstract=ex)
         h["kind"] = it.get("type")
         h["label"] = RST_LABEL
         out.append(h)
@@ -1698,7 +1733,7 @@ def src_palomar(q, n, o):
             repo = (e.get("source") or {}).get("repository") or ""
             h = hit("palomar", e.get("title") or "", year=(e.get("published_at") or "")[:4] or None,
                     authors=[a.get("name") for a in e.get("authors") or [] if isinstance(a, dict)],
-                    id=e.get("id"), url=f"https://github.com/{repo}" if repo else None, snippet=e.get("abstract") or "")
+                    id=e.get("id"), url=f"https://github.com/{repo}" if repo else None, snippet=e.get("abstract") or "", abstract=e.get("abstract") or "")
             h["date"] = (e.get("published_at") or "")[:10]
             h["repo"] = repo
             h["trust"] = (e.get("trust") or {}).get("level") or "?"
@@ -1826,6 +1861,8 @@ class _Merger:
             for f in ("doi", "arxiv", "year", "url"):
                 if not prev.get(f) and h.get(f):
                     prev[f] = h[f]
+            if not prev.get("abstract") and h.get("abstract"):
+                prev["abstract"] = h["abstract"]
             if len(prev.get("snippet") or "") < 30 and h.get("snippet"):
                 prev["snippet"] = h["snippet"]
             self.seen.setdefault(k, prev)
@@ -2091,6 +2128,8 @@ def cache_search(q, n=8):
         if time.time() - d.get("t", 0) > TTL:
             continue
         for h in d.get("hits") or []:
+            if not isinstance(h, dict):  # enrichment entries ([key, abstract] pairs) share the cache dir
+                continue
             blob = (h.get("title", "") + " " + h.get("snippet", "")).lower()
             k = sum(1 for t in terms if t in blob)
             dk = dedupe_key(h)
@@ -2100,6 +2139,88 @@ def cache_search(q, n=8):
                 scored.append((k, sum(1 for t in terms if t in h.get("title", "").lower()), h))
     scored.sort(key=lambda x: (-x[0], -x[1]))
     return [h for _, _, h in scored[:n]]
+
+
+# ---------------------------------------------------------------- abstract enrichment
+
+ENRICH_TOP = 15
+NO_ENRICH_SRC = ("LOCAL", "CACHE")
+
+
+def _ident(h):
+    """Lookup keys for a hit, best first: ('arxiv', id), ('doi', x); an arXiv-only hit also gets its arXiv DOI."""
+    ks = []
+    if h.get("arxiv"):
+        ks.append(("arxiv", h["arxiv"].lower()))
+    if h.get("doi"):
+        ks.append(("doi", h["doi"].lower()))
+    elif h.get("arxiv"):
+        ks.append(("doi", "10.48550/arxiv." + h["arxiv"].lower()))
+    return ks
+
+
+def _enrich_s2(ids):
+    k = key_for("s2")
+    if not k:
+        return {}
+    q = [("DOI:" if t == "doi" else "ARXIV:") + v for t, v in ids]
+    d = json.loads(fetch("https://api.semanticscholar.org/graph/v1/paper/batch?fields=abstract,externalIds",
+                         data={"ids": q}, headers={"x-api-key": k}, pace="s2").decode("utf-8"))
+    return {ids[i]: _abstract(p.get("abstract")) for i, p in enumerate(d or []) if p and p.get("abstract")}
+
+
+def _enrich_openalex(dois):
+    d = fetch_json("https://api.openalex.org/works?" + _q(
+        {"filter": "doi:" + "|".join(dois), "per_page": len(dois), "select": "doi,abstract_inverted_index"}),
+        headers={"Authorization": f"Bearer {k}"} if (k := key_for("openalex")) else {})
+    out = {}
+    for r in d.get("results") or []:
+        a = openalex_abstract(r.get("abstract_inverted_index"))
+        if a and r.get("doi"):
+            out[re.sub(r"^https?://doi\.org/", "", r["doi"]).lower()] = _abstract(a)
+    return out
+
+
+def _enrich_arxiv(aids):
+    url = "https://export.arxiv.org/api/query?" + _q({"id_list": ",".join(aids), "max_results": len(aids)})
+    out = {}
+    for e in ET.fromstring(fetch(url, pace="arxiv", headers={"Accept": "application/atom+xml"})).findall("a:entry", ATOM):
+        aid = re.sub(r"v\d+$", "", (e.findtext("a:id", "", ATOM) or "").rsplit("/abs/", 1)[-1]).lower()
+        if e.findtext("a:summary", "", ATOM):
+            out[aid] = _abstract(e.findtext("a:summary", "", ATOM))
+    return out
+
+
+def enrich(hits, top=ENRICH_TOP, refresh=False):
+    """Fill a missing abstract on the first `top` hits that have a DOI or arXiv id, in batched calls (S2 /paper/batch
+    with a key, else OpenAlex by DOI, then arXiv id_list), cached like any search. Failures leave the hit as is."""
+    def todo():
+        return [h for h in hits[:top] if not h.get("abstract") and _ident(h)
+                and not h["source"].startswith(NO_ENRICH_SRC)]
+
+    def apply(found):  # found: {(kind, id): abstract}
+        for h in todo():
+            for k in _ident(h):
+                if found.get(k):
+                    h["abstract"] = found[k]
+                    break
+
+    def stage(name, keys, fn):
+        if not keys or not todo():
+            return
+        try:
+            res = cached("enrich", ",".join(sorted(f"{t}:{v}" for t, v in keys)), {"via": name},
+                         lambda: [[f"{t}:{v}", a] for (t, v), a in fn(keys).items()], refresh=refresh)
+            apply({tuple(k.split(":", 1)): a for k, a in res})  # list of pairs: cache_search expects "hits" lists
+        except Exception:  # noqa: BLE001  enrichment is best effort; the search result stands without it
+            pass
+
+    stage("s2", sorted({_ident(h)[0] for h in todo()}), _enrich_s2)
+    stage("openalex", sorted({k for h in todo() for k in _ident(h) if k[0] == "doi"}),
+          lambda keys: {("doi", d): a for d, a in _enrich_openalex([v for _, v in keys]).items()})
+    stage("arxiv", sorted({("arxiv", h["arxiv"].lower()) for h in todo() if h.get("arxiv")}),
+          lambda keys: {("arxiv", a): t for a, t in _enrich_arxiv([v for _, v in keys]).items()})
+    return hits
 
 
 # ---------------------------------------------------------------- output
@@ -2153,6 +2274,24 @@ def fmt(h, width=100, snip=110):
     line = f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | {ident}"
     s = (h.get("snippet") or "")[:snip]
     return line + (f" | {s}" if s else "")
+
+
+PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "pa"}
+
+
+def fmt_full(h, full=False, width=None):
+    """Header line (fmt) plus the indented abstract: all of it wrapped to the terminal width (default), or a
+    ~280-char word-boundary preview when not full (--short). Paper-like sources without one get '(no abstract)'; code/local hits get nothing."""
+    ab = h.get("abstract") or ""
+    ind = "    "
+    if not ab:
+        paper = set(h["source"].split("+")) <= PAPER_SRC
+        return fmt(h) + (f"\n{ind}(no abstract)" if paper else "")
+    sn = h.get("snippet") or ""
+    line = fmt(h, snip=0 if sn[:60] in ab else 110)  # the snippet only repeats the abstract's first words
+    width = width or shutil.get_terminal_size((100, 24)).columns
+    text = ab if full else preview(ab)
+    return line + "\n" + textwrap.fill(text, width=max(width - 2, 40), initial_indent=ind, subsequent_indent=ind)
 
 
 def ready(source):
@@ -2399,8 +2538,12 @@ def main(argv=None):
     ap.add_argument("--status", choices=CCC_STATUS_ARGS)
     ap.add_argument("--since", help="palomar: only entries from this date (YYYY-MM-DD)")
     ap.add_argument("--agent")
-    ap.add_argument("--brief")
+    ap.add_argument("--brief", nargs="?", const=True,
+                    help="one line per hit, no abstract (audit: the brief file)")
     ap.add_argument("--slow", action="store_true")
+    ap.add_argument("--short", action="store_true", help="~280-char abstract preview instead of the full abstract")
+    ap.add_argument("--abstracts", action="store_true", help=argparse.SUPPRESS)  # old flag; full is now the default
+    ap.add_argument("--no-enrich", action="store_true", help="do not look up missing abstracts by DOI/arXiv id")
     a = ap.parse_args(argv)
     global SLOW_FLAG
     SLOW_FLAG = a.slow or SLOW_FLAG
@@ -2457,7 +2600,7 @@ def main(argv=None):
         print(msg)
         return 1 if ("refusing" in msg or "aborted" in msg or "failed" in msg or "not found" in msg) else 0
     if a.source == "audit":
-        return audit_main(a.agent, a.brief)
+        return audit_main(a.agent, a.brief if isinstance(a.brief, str) else None)
     q = " ".join(a.query).strip()
     if not q and not (a.source == "ccc" and a.status) and not (a.source == "palomar" and (a.msc or a.repo)):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
@@ -2553,6 +2696,8 @@ def main(argv=None):
                 print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
     if a.source == "all" and slow():
         print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
+    if not a.no_enrich and a.source not in ("local", "cache") and not (a.brief and not a.json):
+        enrich(hits, refresh=a.refresh)
     if a.json:
         print(json.dumps({"query": q, "hits": hits, "notes": notes, "hidden": hidden_out}
                          | ({"skipped": skipped} if a.source == "all" else {}), ensure_ascii=False))
@@ -2560,7 +2705,7 @@ def main(argv=None):
         for i, h in enumerate(hits):
             if i == local_n and a.source == "all" and hid_lines and hidden_out.get("local"):
                 print(hid_lines[0])
-            print(fmt(h))
+            print(fmt(h) if a.brief else fmt_full(h, not a.short))
         if a.source == "all" and hidden_out.get("local") and local_n >= len(hits):
             print(hid_lines[0])
         if a.source == "all" and hidden_out.get("remote"):

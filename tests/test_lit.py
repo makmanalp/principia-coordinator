@@ -200,7 +200,8 @@ def test_keys_go_in_headers_only_never_in_output_or_cache(net, monkeypatch, caps
     assert secret not in out and "Krasikov" in out
     for url, headers, body in n.calls:
         assert secret not in url and (body is None or secret.encode() not in body)
-        assert secret in json.dumps(headers)
+        if "export.arxiv.org" not in url:  # keyless arXiv id_list enrichment is the one unkeyed host
+            assert secret in json.dumps(headers)
     for f in lit.CACHE.iterdir():
         assert secret not in f.read_text()
     exa = [c for c in n.calls if "exa.ai" in c[0]][0]
@@ -1208,3 +1209,97 @@ def test_local_only_and_local_never_pull_but_all_does(monkeypatch, tmp_path):
     assert pulls == []
     lit.local_roots()  # the default (what a normal `lit all` uses) still auto-syncs
     assert len(pulls) == 2
+
+
+# ---------------------------------------------------------------- abstracts
+
+def test_openalex_inverted_index_rebuild_and_select(net):
+    inv = {"Collatz": [0, 4], "orbits": [1], "are": [2], "bounded": [3], "again": [5]}
+    assert lit.openalex_abstract(inv) == "Collatz orbits are bounded Collatz again"
+    assert lit.openalex_abstract(None) == ""
+    n = net({"api.openalex.org": {"results": [dict(OPENALEX["results"][0], abstract_inverted_index=inv)]}})
+    h = lit.src_openalex("tao", 3, {"anon": True})
+    assert h[0]["abstract"] == "Collatz orbits are bounded Collatz again"
+    assert "abstract_inverted_index" in n.calls[0][0]
+
+
+def test_crossref_jats_stripped():
+    j = "<jats:title>Abstract</jats:title><jats:p>We show that <jats:italic>almost</jats:italic> all orbits &amp; more.</jats:p>"
+    h = lit.hit("crossref", "T", abstract=j)
+    assert h["abstract"] == "We show that almost all orbits & more."
+    assert len(lit.hit("x", "T", abstract="word " * 1000)["abstract"]) <= lit.ABSTRACT_MAX + 1
+
+
+def test_arxiv_and_zbmath_abstracts(net):
+    net({"export.arxiv.org": ARXIV})
+    assert lit.search("arxiv", "Tao almost all", 3)[0]["abstract"] == "Define the Collatz map ..."
+    zb = json.loads(json.dumps(ZB))
+    zb["result"][0]["editorial_contributions"] = [
+        {"text": "zbMATH Open Web Interface contents unavailable due to conflicting licenses."},
+        {"text": "The authors bound the stopping time."}]
+    net({"api.zbmath.org": zb})
+    hs = lit.search("zbmath", "stopping time 3x+1", 3, refresh=True)
+    assert hs[0]["abstract"] == "The authors bound the stopping time." and hs[1]["abstract"] == ""
+
+
+def test_preview_cuts_at_word_boundary():
+    t = "alpha beta gamma delta " * 30
+    p = lit.preview(t, 50)
+    assert len(p) <= 51 and p.endswith("\u2026") and not p[:-1].endswith("alp") and p[:-1].split()[-1] in t.split()
+    assert lit.preview("short text", 50) == "short text"
+
+
+def test_fmt_full_preview_full_and_no_abstract():
+    h = lit.hit("arxiv", "Title", year=2020, arxiv="2001.00001", abstract="word " * 200)
+    out = lit.fmt_full(h, width=80).splitlines()
+    assert out[0].startswith("[arxiv] 2020") and len(out) >= 2 and sum(len(l) for l in out[1:]) < 330
+    full = lit.fmt_full(h, full=True, width=80).splitlines()
+    assert len(full) > 5 and all(len(l) <= 80 for l in full)
+    no = lit.fmt_full(lit.hit("arxiv", "T", arxiv="2001.00002"))
+    assert no.splitlines()[1].strip() == "(no abstract)"
+    assert "\n" not in lit.fmt_full(lit.hit("LOCAL", "T", id="x"))  # local/code hits get no placeholder
+
+
+OA_ENRICH = {"results": [{"doi": "https://doi.org/10.1017/fmp.2022.8", "abstract_inverted_index": {"Real": [0], "abstract": [1]}}]}
+
+
+def test_enrichment_merges_by_doi_and_is_cached(net):
+    n = net({"api.openalex.org": OA_ENRICH})
+    hs = [lit.hit("crossref", "A", doi="10.1017/FMP.2022.8"), lit.hit("crossref", "B", doi="10.1/none"),
+          lit.hit("LOCAL", "C", doi="10.1/loc", id="c"), lit.hit("crossref", "D", doi="10.1/has", abstract="Mine")]
+    lit.enrich(hs)
+    assert hs[0]["abstract"] == "Real abstract" and hs[1]["abstract"] == "" and hs[3]["abstract"] == "Mine"
+    assert "filter=doi%3A" in n.calls[0][0] and "10.1/loc" not in n.calls[0][0]
+    k = len(n.calls)
+    again = [lit.hit("crossref", "A", doi="10.1017/FMP.2022.8"), lit.hit("crossref", "B", doi="10.1/none")]
+    lit.enrich(again)
+    assert again[0]["abstract"] == "Real abstract" and len(n.calls) == k  # served from the cache
+
+
+def test_enrichment_arxiv_id_list_and_s2_batch(net, monkeypatch):
+    n = net({"export.arxiv.org": ARXIV, "api.openalex.org": {"results": []}})
+    h = [lit.hit("hex", "T", arxiv="1909.03562v2")]
+    lit.enrich(h)
+    assert h[0]["abstract"] == "Define the Collatz map ..." and any("id_list=1909.03562" in c[0] for c in n.calls)
+    monkeypatch.setattr(lit, "_conf", lambda: {"s2_key": "k"})
+    n = net({"semanticscholar.org/graph/v1/paper/batch": [{"abstract": "From S2"}, None]})
+    hs = [lit.hit("crossref", "A", doi="10.5/a"), lit.hit("crossref", "B", doi="10.5/b")]
+    lit.enrich(hs, refresh=True)
+    assert hs[0]["abstract"] == "From S2" and hs[1]["abstract"] == ""
+    assert json.loads(n.calls[0][2])["ids"] == ["DOI:10.5/a", "DOI:10.5/b"]
+
+
+def test_main_default_brief_and_no_enrich(net, capsys):
+    n = net({"api.crossref.org": CROSSREF, "api.openalex.org": OA_ENRICH, "export.arxiv.org": ARXIV})
+    assert lit.main(["crossref", "tao", "--brief"]) == 0
+    brief = capsys.readouterr().out.splitlines()
+    assert len(brief) == 2 and all(l.startswith("[crossref] ") for l in brief)
+    assert not any("openalex" in c[0] or "export.arxiv" in c[0] for c in n.calls)
+    assert lit.main(["crossref", "tao", "--no-enrich"]) == 0
+    out = capsys.readouterr().out.splitlines()
+    assert out[1].strip() == "(no abstract)" and not any("openalex" in c[0] for c in n.calls)
+    assert lit.main(["crossref", "tao"]) == 0
+    out = capsys.readouterr().out
+    assert "Real abstract" in out and any("openalex" in c[0] for c in n.calls)
+    assert lit.main(["crossref", "tao", "--json"]) == 0
+    assert all("abstract" in h for h in json.loads(capsys.readouterr().out)["hits"])

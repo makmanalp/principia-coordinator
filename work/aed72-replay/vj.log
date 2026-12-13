@@ -1,0 +1,27 @@
+C0 fork lemma: adjacent merge verified for n<20000 and 2000 random 200-bit n, k=1,2
+B in Bottom? True  B mod 288 = 82  gate residues 82 91
+steps 21 21 16 16
+  N(B)      (185330, 531441)             comp-rep=(5003882, 14348907)
+  N(9B-1)   (1667960, 4782969)           comp-rep=(1667960, 4782969)
+  N(g1)     (185330, 531441)             comp-rep=(5003882, 14348907)
+  N(9g1-1)  (185329, 531441)             comp-rep=(5003882, 14348907)
+  N(g2)     (185329, 531441)             comp-rep=(5003882, 14348907)
+  N(9g2-1)  (5003882, 14348907)          comp-rep=(5003882, 14348907)
+  w         (185329, 531441)             comp-rep=(5003882, 14348907)
+  27w-1     (5003882, 14348907)          comp-rep=(5003882, 14348907)
+  9w-1      (1667960, 4782969)           comp-rep=(1667960, 4782969)
+C1 gates OK: P(B)<->P(w)<->P(27w-1) and P(9B-1)<->P(9w-1) from two Bottom calls (symbolic)
+C2 reduction OK: H=3 mod 4 merges 2753, H=1 mod 4 gives S(x) 2747
+C3 t=85 mod 128: a=1, x=14 mod 16; 2 rows, 3 forms, 1 comps, 0 fork triples, consistent colourings with P(B)!=P(9B-1): 0
+   control: dropping one row leaves a valid certificate in 0 of 2 cases
+C3 t=227 mod 256: a=2, x=14 mod 16; 8 rows, 10 forms, 2 comps, 2 fork triples, consistent colourings with P(B)!=P(9B-1): 0
+   control: dropping one row leaves a valid certificate in 0 of 8 cases
+C3 t=151 mod 512: a=3, x=14 mod 16; 7 rows, 10 forms, 3 comps, 2 fork triples, consistent colourings with P(B)!=P(9B-1): 0
+   control: dropping one row leaves a valid certificate in 0 of 7 cases
+C3 t=783 mod 2048: a=4, x=30 mod 32; 4 rows, 6 forms, 2 comps, 1 fork triples, consistent colourings with P(B)!=P(9B-1): 0
+   control: dropping one row leaves a valid certificate in 0 of 4 cases
+PART C OK
+converse: t mod 128 with v2(w)=1 and x=14 mod 16 -> residues [85]
+converse: t mod 256 with v2(w)=2 and x=14 mod 16 -> residues [227]
+converse: t mod 512 with v2(w)=3 and x=14 mod 16 -> residues [151]
+converse: t mod 2048 with v2(w)=4 and x=30 mod 32 -> residues [783]

@@ -1,0 +1,3 @@
+clocks {87: 21, 785: 78, 98: 18, 884: 75}
+counts {'height_merge': 16839, 'height_reverse': 16961, 'height_clock': 2678, 'gain': 22000, 'gain_clock': 3000} negative controls failed as expected: 550
+PART A OK

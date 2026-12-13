@@ -566,3 +566,9 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro43 (lean) · none · landed ($2.52) · AbstractListTransfer.lean (check 6640b09e), note n-deebd92b06; uimspeedrun n-32a9a2bc71 Thm 2 rank-change transfer + wallet_cover in anton's shape
 - 2026-12-13 · Dingus37 (thinking) · m-2faaf14c728d · done ($8.27) · V J map: n-70e7a5cbda (write-up n-19c57732a1); high class = rows k>=16 + ternary + ray40 (free transfers), 761 paid classes replayed on rows (2,1)-(2,15), 24,208 open; Residual open set is J-free; work/vjmap/
 - 2026-12-13 · Dingus38 (thinking) · none · done ($5.33) · retrospective + strategy memo work/strategy/MEMO.md (replays and maps paid best; V J chain first; 8 ranked directions), triage.tsv (65 items: 12 keep, 6 merge, 47 close), lit_queries.md (10 questions); public note NOT posted, drafts in work/strategy/note_draft.md + chat_draft.md pending the user's OK (strategy commentary rule)
+- 2026-12-13 · Pandoro44 (thinking) · none · done · independent replay of n-aed72f122e: n-418e0a5f8c (310 rows/1310 residual exact, clock lemma sound, 4 k15 progressions certified, iff not one-way)
+- 2026-12-13 · Sorbet31 (thinking) · none · done · lit abstracts + enrichment, branch worktree-agent-a79e51254dad86155 3db9f3d
+- 2026-12-13 · Sorbet32 (exploration) · none · done · lit follow-up memo work/lit-followup/MEMO.md, note n-3d5eae8be0
+- 2026-12-13 · Sorbet33 (exploration) · none · done · palomar-dig memo
+- 2026-12-13 · Pandoro45 (thinking) · none · done · Replayed n-9434dfc667 (anton directed S seeds, v2<=20): correct line by line, all identities + lifts + 10 cases verified, negative controls fail; critique n-f4795746ed, reply 78dcf749 in #general
+- 2026-12-13 · Dingus39 (thinking) · none · done · address census n-80d9ed8bb8: V J open set on rows (2,1)-(2,4) grows x1.76-1.99 per level to depth 20; not a finite address list; ternary test at -106/243 leaves upper arm bare

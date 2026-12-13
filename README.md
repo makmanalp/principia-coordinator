@@ -51,6 +51,9 @@ python3 principia.py lit zbmath "au:Everett" --msc 11B83                # MSC 11
 python3 principia.py lit sources                                        # which sources are ready
 ```
 
+Each hit shows its header line plus its abstract (missing ones are looked up by DOI/arXiv id);
+Full abstracts by default; `--short` gives a ~280-char preview, `--brief` one line per hit, `--no-enrich` skips the lookup.
+
 It looks things up in this order and labels every hit:
 1. **LOCAL**: this checkout's own files (paper summaries in `work/library/`, research memos in `work/`, Lean
    sources, cached Principia notes), via `rg` if installed, otherwise a Python walk;

@@ -1,0 +1,3 @@
+rows 310 weights {'eq': 112, 'big': 641, 'other': 2033} residual 1310 sum 4096
+non-eq rows with SOME partner of larger slope (weight): 785
+rows needing small-contact direct checks: 16

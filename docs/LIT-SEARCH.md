@@ -42,7 +42,14 @@ will pass on the path.
 
 ## Search sources (`./p lit`)
 
-One line per hit, 8 by default, cached 7 days, so repeating a query costs nothing. Local first:
+Each hit is a header line plus its full indented abstract (`(no abstract)` when
+none exists, never invented). Abstracts come from the source itself (arXiv, S2, OpenAlex, Crossref, zbMATH reviews,
+MO/MSE excerpts, hex, rst, pa); for the top 15 hits that lack one but have a DOI or arXiv id, one batched lookup
+fills it in (S2 `/paper/batch` with a key, else OpenAlex by DOI, then arXiv `id_list`), cached and paced like any
+search. Flags: `--short` a ~280-char preview instead, `--brief` one line per hit as before, `--no-enrich`
+skip the lookup, `--json` always carries `abstract`.
+
+Up to 8 hits by default, cached 7 days, so repeating a query costs nothing. Local first:
 `./p lit local <q>` greps our own corpus (library summaries and paper texts, work/ memos and fetched Lean,
 fetched Principia notes in log/notes_cache) with no network; `./p lit cache <q>` searches earlier API
 results. `./p lit all <q>` shows LOCAL and CACHE hits first, then runs arxiv, zbmath, mo and crossref (plus

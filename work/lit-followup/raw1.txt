@@ -1,0 +1,114 @@
+=== arxiv abs:Collatz AND (abs:"2^n-1" OR abs:Mersenne)
+[arxiv] 2011 Ohira, Watanabe: A Conjecture on the Collatz-Kakutani Path Length for the Mersenne Primes | arXiv:1104.2804 | We present here a new conjecture for the nature of the Mersenne prime numbers by connecting it with the Collat
+[arxiv] 2017 Stahl: Convergence and Divergence of Mersenne Variations of the $3x+1$ Function | arXiv:1701.05461 | The Collatz problem is one of many names (the Collatz Problem, the Syracuse Problem, the Hailstone Problem, th
+[arxiv] 2015 Pantsulaia: Under Collatz conjecture the Collatz mapping has no an asymptotic mixing property $\pmod{3}$ | arXiv:1502.05602 | By using properties of Markov homogeneous chains and Banach measure in $\mathrm{N}$, it is proved that a relat
+[arxiv] 2026 Angeltveit: An improved algorithm for checking the Collatz conjecture for all n < 2^N | arXiv:2602.10466 | We describe a new algorithm for verifying the Collatz conjecture for all n < 2^N for some fixed N. The algorit
+[arxiv] 2020 Santos: On the Collatz general problem $qn+1$ | arXiv:2005.00346 | In this work the generalized Collatz problem $qn+1$ ($q$ odd) is studied. As a natural generalization of the o
+[arxiv] 2026 Mori: Representations of the Cuntz Algebra Associated with Certain qx+r Problems | arXiv:2612.16290 | This paper investigates the $q x{+}r$ minimality problems, a generalization of the $3 x{+}1$ problem (also kno
+=== mo collatz stopping time 2^n-1
+[mo] 2017 -: A problem involving the preimage map of the Collatz function | mo:288807 | (question, score 11) map of $C$ as follows: $$C^{-1}(\{n\}) = \begin{cases} \{2n\} & \text{if} \;n \not \equiv
+[mo] 2017 -: Are there infinitely many solutions of $2^k=3^z-1$ with $k,z \in \mathbb{N}$? | mo:281292 | (question, score 0) This question arose as an attempt to answer the following question Relaxed Collatz 3x+1 co
+[mo] 2020 -: Borderline Collatz-like problems | mo:353434 | (question, score 10) The usual Collatz map is $C:n \mapsto n/2$ if $n$ even, $(3n+1)/2$ if $n$ odd. Let $f^{\c
+[mo] 2025 -: Are there any moderately difficult Collatz-type problems? | mo:499533 | (question, score 16) {3n}{2} & n \textrm{ even} \\ \frac{3n-1}{2} & n \textrm{ odd} \end{cases}. … For example
+[mo] 2012 -: Point me to an attempt to Proove Collatz Conjecture by Substitution and Factor analysis? | mo:85074 | (question, score -3) My examinations eventually led me to substitute (2n+1) for inputs, which assumes (and pos
+[mo] 2026 -: Density of n such that all prime factors of 3·2^n − 1 are ≡ ±1 (mod 8) | mo:514174 | (question, score 0) This condition appears in a sieve step of a generalized Collatz problem: for even $n$ with
+=== mse collatz 2^n - 1 trajectory
+[mse] 2021 -: A problem with similar taste to Collatz Conjecture: Stochastic methods? | mse:3979129 | (question, score 0) I am studying a problem which I think has a striking resemblance to the Collatz conjecture
+[mse] 2021 -: Does the following Collatz-like bijection have divergent trajectories? | mse:4226166 | (question, score 4) Let $f:\mathbb Z\rightarrow\mathbb Z$ be the function defined by $$f(3n)=2n$$ $$f(3n+1)=4n
+[mse] 2024 -: A chaotic function related to the $3x+1$ problem? (Li-Yorke and the Collatz problem) | mse:4940021 | (question, score 3) Define the function $ g(x) $ over the interval $ I $ as: $$ g(x) = \min_{n \in \mathbb{Z}}
+[mse] 2026 -: On the lattice structure of the sequences $2n/(3n \pm 1)$ in $3n \pm 1$ dynamics | mse:5156406 | (question, score 0) 1)$, every term in this sequence operates under the exact same switching rule: in any frac
+[mse] 2023 -: Is this a possible part of the solution to the Collatz Conjecture | mse:4725208a | (answer, score 1) If, for some positive integer $n$, $n$ matches $n\ \#\ n$, then, by definition, the Collatz 
+[mse] 2012 -: Is the Collatz conjecture in $\Sigma_1 / \Pi_1$? | mse:100218a | (answer, score 0) (Note: that parameters are used as exponents in the "Syracuse"-formulation of the Collatz-pr
+=== mo collatz family infinite proven reach 1
+(no hits)
+=== zbmath 3x+1 almost all density --msc 11B83
+[zbmath] 2022 Tao: Almost all orbits of the Collatz map attain almost bounded values | zbl:1502.11035 | [11B83 11B37 11K31 37A44 37P99 60K05] Collatz conjecture, stabilisation property | Forum Math. Pi 10, Paper No
+[zbmath] 1987 Dolan, Gilman+: A generalization of Everett's result on the Collatz \(3x+1\) problem | zbl:0648.10009 | [11B39 11B83 11A63] Collatz problem, \(3x+1\) conjecture, density | Adv. Appl. Math. 8, 405-409 (1987).
+=== zbmath density estimate 3x+1 problem Korec
+[zbmath] 1994 Korec: A density estimate for the \(3x+1\) problem | zbl:0797.11027 | [11B83 11B37] Collatz function, \(3x+1\)-problem, asymptotic density | Math. Slovaca 44, No. 1, 85-89 (1994).
+=== arxiv abs:Collatz AND abs:"logarithmic density"
+[arxiv] 2019 Tao: Almost all orbits of the Collatz map attain almost bounded values | arXiv:1909.03562 | Define the \emph{Collatz map} $\mathrm{Col} : \mathbb{N}+1 \to \mathbb{N}+1$ on the positive integers $\mathbb
+[arxiv] 2026 Siegel, O'Dwyer: Almost-Boundedness of Collatz-Type Maps on Number Rings via Archimedean Methods | arXiv:2609.33018 | Let $p$ be an integer $\geq2$, not necessarily prime, and let $K$ be a number field. In 2019, Tao showed that 
+[arxiv] 2024 Inselmann: An approximation of the Collatz map and a lower bound for the average total stopping time | arXiv:2402.03276 | Define the map $\mathsf{T}$ on the positive integers by $\mathsf{T}(m)=\frac{m}{2}$ if $m$ is even and by $\ma
+=== arxiv abs:Collatz AND abs:"almost all" AND (abs:progression OR abs:"residue class")
+(no hits)
+=== mo Tao Collatz almost all cannot be improved sparse
+(no hits)
+=== hex Collatz reciprocal sums
+[hex] 2026 Blanc: The eñe product, the big Witt ring and the asymptotic spectrum of tensors | hexagon:2612.01557 [authorship=no-human-author-claimed, human-understanding=some] | The reciprocal characteristic polynomial turns tensor products of endomorphisms into eñe products. We 
+[hex] 2026 twinheterodox: Linear independence of reciprocal Fibonacci and Lucas sums over pairwise coprime indices | hexagon:2612.01343 [authorship=no-human-author-claimed, human-understanding=some, tools=Codex] | We prove that for every infinite set $S$ of pairwise coprime posit
+[hex] 2026 twinheterodox: Linear independence of Lambert sums for arbitrary disjoint sets of primes | hexagon:2612.01273 [authorship=no-human-author-claimed, human-understanding=some, tools=Codex] | Fix an integer $b\ge2$ and finitely many disjoint infinite sets of primes. Prescr
+[hex] 2026 Krisman: Irrationality exponent two for reciprocal sums and products along quadratic orbits | hexagon:2612.01211 [authorship=no-human-author-claimed, human-understanding=none, tools=Claude Opus, Claude Fable] | Let $c$ be an integer with $|c|\ge2$ and let $a$ be an int
+[hex] 2026 Krisman: Reciprocal cube sums of Chebyshev—Lucas sequences at rational parameters | hexagon:2612.01189 [authorship=no-human-author-claimed, human-understanding=none, tools=Claude Opus] | For a real number $t>2$ let $U_0(t)=0$, $U_1(t)=1$, $U_{n+1}(t)=tU_n(t)-U_{n-1}(t)
+[hex] 2026 twinheterodox: Independent Lambert sums over prescribed prime classes | hexagon:2612.01085 [authorship=no-human-author-claimed, human-understanding=some, tools=Codex] | Let $\mathcal P$ be any infinite set of primes and fix an integer $b\ge2$. For each $j\ge1$, let $L_
+=== pa natural density log-time descent
+[pa] Natural-density Collatz descent | ProofAtlas — From a Diophantine phase gap to natural-density logarithmic-time descent 8 proof stages  https://proofatlas.ai/proofs/artifact.known-nd-rhin-log-time.paper-package.v002.html
+[pa] Natural-density logarithmic Collatz descent | ProofAtlas — A mathematical paper developing the natural-density-one logarithmic-time Collatz descent theorem, its Rhin phase-gap input, the quantitative rate arch  https://proofatlas.ai/formalizations/natural-density-log-time-co
+[pa] Square-root Collatz descent window | ProofAtlas — Square-root descent is neither arbitrarily early nor later than the checked logarithmic raw-time bound for natural-density-one many starts. Accessible  https://proofatlas.ai/proofs/artifact.known-nd-rhin-log-time.raw-sqrt-bra
+[pa] Positive-density Collatz convergence | ProofAtlas — The full Collatz conjecture remains open: positive lower natural density does not imply convergence for every positive start or density-one convergenc  https://proofatlas.ai/formalizations/positive-density-log-time-collatz/
+[pa] Natural-density logarithmic Collatz descent source | ProofAtlas — Natural-Density Almost-Bounded Collatz Orbits in Logarithmic Time Erdos1135.ND.ndRhinLogTimePaperPackage This is the hash-matched main Lean file.  https://proofatlas.ai/sources/natural-density-log-time-collatz
+[pa] Positive-density Collatz convergence — Lean evidence | ProofAtlas — https://proofatlas.ai/formalizations/positive-density-log-time-collatz/  https://proofatlas.ai/proofs/artifact.collatz.positive_density_log_time.lean-package.v003.html
+=== zbmath rational cycles 3x+1
+[zbmath] 1990 Lagarias: The set of rational cycles for the \(3x+1\) problem | zbl:0773.11017 | [11B83] \(3x+1\) problem, Collatz function, primitive cycles, rational cycles | Acta Arith. 56, No. 1, 33-53 (
+[zbmath] 1997 Halbeisen, Hungerbühler: Optimal bounds for the length of rational Collatz cycles | zbl:0863.11015 | [11B83 11B37 26A18 39B12] Collatz problem, \(3x+1\) problem, rational Collatz cycles, iteration, length | Acta
+[zbmath] 2004 Monks, Yazinski: The autoconjugacy of the \(3x+1\) function. | zbl:1048.11012 | [11B37 11B83] \(3x+1\) Problem, Conjugacy, Collatz problem | Discrete Math. 275, No. 1-3, 219-236 (2004).
+[zbmath] 2023 Aliyev: On integer linear combinations of terms of rational cycles for the generalized 3x+1 problem | zbl:arXiv:2307.11990 | [11B75 11A63 11D88] Preprint, arXiv:2307.11990 [math.NT] (2023)
+[zbmath] 2003 Dumont, Reiter: Real dynamics of a 3-power extension of the \(3x+1\) function | zbl:1113.37024 | [37F10 26A18 11B83 37E05 11B37] \(3x+1\) problem, Schwarzian derivative | Dyn. Contin. Discrete Impuls. Syst.,
+[zbmath] 2002 Brent: 3x+1 dynamics on rationals with fixed denominator | zbl:arXiv:math/0204170 | [11B37] Preprint, arXiv:math/0204170 [math.DS] (2002)
+=== zbmath 3x+1 conjugacy map
+[zbmath] 1996 Bernstein, Lagarias: The \(3x+1\) conjugacy map | zbl:0876.11008 | [11B83 11B37] cycle structure of solenoidal functions, \(3x+1\) problem, 2-adic integers, Collatz function | C
+[zbmath] 2004 Akin: Why is the \(3X+1\) problem hard? | zbl:1067.37013 | [37B20 11K55 37-02] \(3x+1\) conjecture, ergodic theory, 2-adic integers | Assani, Idris (ed.), Chapel Hill er
+[zbmath] 2004 Monks, Yazinski: The autoconjugacy of the \(3x+1\) function. | zbl:1048.11012 | [11B37 11B83] \(3x+1\) Problem, Conjugacy, Collatz problem | Discrete Math. 275, No. 1-3, 219-236 (2004).
+[zbmath] 2021 López, Stoll: The 3x+1 Periodicity Conjeture in $\mathbb{R}$ | zbl:arXiv:2101.12747 | [11A41 11B50 11A07] Preprint, arXiv:2101.12747 [math.NT] (2021)
+[zbmath] 2009 Lopez, Stoll: The \(3x+1\) conjugacy map over a Sturmian word | zbl:1195.11040 | [11B83 37B10 68R15 11B37] Integers 9, No. 2, Article A13, 141-162 (2009).
+[zbmath] 2025 Monks: On \(q\)-analogs of the \(3x + 1\) dynamical system | zbl:None | [11B83 11B37 37B10] Collatz conjecture, \(q\)-series | J. Integer Seq. 28, No. 6, Article 25.6.8, 13 p. (2025)
+=== arxiv abs:Collatz AND abs:"2-adic" AND (abs:periodic OR abs:rational)
+[arxiv] 2023 Behajaina, Paran: The Collatz map analogue in polynomial rings and in completions | arXiv:2312.00390 | We study an analogue of the Collatz map in the polynomial ring $R[x]$, where $R$ is an arbitrary commutative r
+[arxiv] 2026 Fu, Liu+: Emergence of Gamma-Type Upward-Phase Statistics in the Collatz Map: An Effective Poisson Process Mec | arXiv:2606.26811 | The Collatz map is a simple deterministic transformation whose orbit structure remains highly nontrivial. A re
+[arxiv] 2026 Dağlı, Dağlı+: Spectral Stability, Fatou Basin Contraction, and Machine-Checked Multipliers in Holomorphic Extensio | arXiv:2611.11641 | We embed the Syracuse operator $T(n) = n/2$ (even $n$), $T(n) = (3n+1)/2$ (odd $n$) and the Collatz map $C(n)$
+=== mo collatz 2-adic conjugacy rational points periodic parity
+[mo] 2025 -: Is it within reach of current mathematics to decide whether Lagarias and Bernstein's conjugacy map f | mo:498525 | (question, score 2) 3x+1$ to $x\mapsto x-1$ for all 2-adic units $x$. … This would prove Lagarias' periodicity
+=== ccc rational cycles
+[ccc] 1990 Lagarias: The set of rational cycles for the $3x + 1$ problem — ready to be audited [1 formalisation record on site] ccchallenge.org/#Lagarias1990
+[ccc] 1997 Halbeisen, Hungerbühler: Optimal bounds for the length of rational Collatz cycles — ready to be audited [1 formalisation record on site] ccchallenge.org/#HalbeisenHungerbuhler1997
+[ccc] 1978 Böhm, Sontacchi: On the existence of cycles of given length in integer sequences like $x_{n+1}= x_n/2$ if $x_n$ even, — formalised (audited) [1 formalisation record on site] ccchallenge.org/#BohmSontacchi1978
+[ccc] 1985 Boyd: Which rationals are ratios of Pisot sequences? — no formalisation listed ccchallenge.org/#Boyd1985
+[ccc] 1987 Rhin: Approximants de Padé et mesures effectives d'irrationalité — no formalisation listed ccchallenge.org/#Rhin1987
+[ccc] 1988 Seifert: On the arithmetic of cycles for the Collatz-Hasse (`Syracuse') conjectures — ready to be audited [1 formalisation record on site] ccchallenge.org/#Seifert1988
+=== zbmath 3x+1 coalescence
+[zbmath] 2000 Cadogan: The \(3x+1\) problem: towards a solution | zbl:1207.11033 | [11B83 11Y55 11A25 11Y70] Caribb. J. Math. Comput. Sci. 10, Paper 2, 11p. (2000).
+=== zbmath Collatz consecutive integers same stopping time
+[zbmath] 1985 Garner: On heights in the Collatz \(3n+1\) problem | zbl:0566.10009 | [11B39 11A25 11A63] Syracuse problem, height, Collatz function, pairs of consecutive integers, iterations, Col
+[zbmath] 1982 Collatz: Equipartition with square numbers | zbl:0498.05009 | [05A17] equipartition problem, imbalance | Discrete Math. 42, 313-316 (1982).
+[zbmath] 1985 Wagon: The Collatz problem | zbl:0566.10008 | [11B39 11B83 11Y55] current numerical evidence, Collatz function, expected number of iterations, stopping time
+[zbmath] 1985 Rawsthorne: (title withheld by zbMATH licence) | zbl:0587.10030 | [11B83 11B39 11K16] Math. Mag. 58 (1985)
+[zbmath] 1983 Collatz: Anwachsende Schwingungen bei einigen Differenzengleichungen mit multiplikativem Verzoegerungsglied | zbl:0502.39001 | [39A11 65L05 65Q05] increasing oscillations, comparison with differential equations, unboundedly increasing so
+[zbmath] 1976 Collatz: Approximation methods for expanding operators | zbl:0329.65037 | [65J05 65R20 47H99] Numer. Anal., Proc. Dundee Conf. 1975, Lect. Notes Math. 506, 49-59 (1976).
+=== arxiv abs:Collatz AND (abs:coalesce OR abs:coalescence OR abs:merging)
+[arxiv] 2026 Petojević, Tamura: Coalescence of orbits, natural density of invariant sets and primes for Collatz-type maps | arXiv:2611.39424 | We study balanced coalescence for generalized Collatz maps with coprime parameters $\ell,m\ge2$. For canonical
+[arxiv] 2020 Burson: On the Distribution of the First Point of Coalescence for some Collatz Trajectories | arXiv:2005.09456 | This paper is a numerical evaluation of some trajectories of the Collatz function. Specifically, I assess the 
+=== mo collatz trajectories never merge pair
+[mo] 2011 -: Implication for cycles (of some length $m$) in Collatz-type problems: typical ratio between largest  | mo:78124a | (answer, score 5) To answer the real question : "is there some requirement, that in a cyclic Collatz-trajector
+=== arxiv abs:Collatz AND (abs:"first return" OR abs:"induced map" OR abs:renormalization)
+(no hits)
+=== zbmath 3x+1 return map
+[zbmath] 2006 Lagarias: The 3x+1 Problem: An Annotated Bibliography, II (2000-2009) | zbl:arXiv:math/0608208 | [11B37 37A45 39B12] Preprint, arXiv:math/0608208 [math.NT] (2006)
+[zbmath] 2003 Lagarias: The 3x+1 problem: An annotated bibliography (1963--1999) (sorted by author) | zbl:arXiv:math/0309224 | [11B37 37A45 39B12] Preprint, arXiv:math/0309224 [math.NT] (2003)
+[zbmath] 2006 Applegate, Lagarias: The \(3x+1\) semigroup | zbl:1163.11314 | [11B83 11Y16 37B99] 3x+1 problem, wild semigroup | J. Number Theory 117, No. 1, 146-159 (2006).
+[zbmath] 2010 Chamberland: A \(3x+1\) survey: number theory and dynamical systems | zbl:1230.11027 | [11B83 11B37 37A45] \(3x+1\) problem | Lagarias, Jeffrey C. (ed.), The ultimate challenge. The \(3x+1\) proble
+[zbmath] 1996 Bernstein, Lagarias: The \(3x+1\) conjugacy map | zbl:0876.11008 | [11B83 11B37] cycle structure of solenoidal functions, \(3x+1\) problem, 2-adic integers, Collatz function | C
+[zbmath] 2004 Akin: Why is the \(3X+1\) problem hard? | zbl:1067.37013 | [37B20 11K55 37-02] \(3x+1\) conjecture, ergodic theory, 2-adic integers | Assani, Idris (ed.), Chapel Hill er
+=== zbmath Syracuse accelerated induced transformation
+[zbmath] 1988 Robinson: Beyond LOGLISP: Combining functional and relational programming in a reduction setting | zbl:0722.68016 | [68N01 68N17 68N15 03B40 03B35] functional programming, set manipulation, Reduction | Logic and the acquisitio
+[zbmath] 1991 Alon, Hajnal: Ramsey graphs contain many distinct induced subgraphs | zbl:0728.05044 | [05C55] number of isomorphism types of induced subgraphs, maximum number of vertices in a trivial induced subg
+[zbmath] 2022 Eliahou, Fromentin+: Is the Syracuse falling time bounded by 12? | zbl:1508.11036 | [11B83 11B37] Collatz conjecture, \(3x+1\) problem, stopping time, glide record, jump function | Nathanson, Me
+[zbmath] 1991 Cockayne, Hattingh+: The irredundant Ramsey number s(3,7) | zbl:0728.05047 | [05C55] irredundant Ramsey number | Util. Math. 39, 145-160 (1991).
+[zbmath] 1992 Rödl, Sauer: The Ramsey property for families of graphs which exclude a given graph | zbl:0766.05058 | [05C55] path, Ramsey property | Can. J. Math. 44, No. 5, 1050-1060 (1992).
+[zbmath] 1994 Cockayne, Mynhardt: The irredundant Ramsey number \(s(3,3,3)=13\) | zbl:0807.05057 | [05C55] irredundant Ramsey number, irredundant set, independent sets | J. Graph Theory 18, No. 6, 595-604 (199
+=== exa first return map of the Collatz map to a residue class
+[exa] 2008 Zarnowski: The Congruence Structure of the 3 x + 1 Map | https://doi.org/10.1080/00150517.2008.12428168 | ## Abstract Let T : ℤ → ℤ be defined by T(x) = ½x if x is even, and T(x) = ½(3x + 1) if x is odd. The 3x + 1 C
+[exa] 2023 Ren: Collatz Dynamics is Partitioned by Residue Class Regularly | https://doi.org/10.1080/27684830.2023.2269657 | Research in Mathematics. Published: 2023-04-22. 6 citations. ... ## Abstract We propose Reduced Collatz Conjec
+[exa] 2020 Ren: A Reduced Collatz Dynamics Maps to a Residue Class, and its Count of x/2 over Count of 3*x+1 is larg | https://doi.org/10.36227/techrxiv.11664567.v1 | Published: 2020-01-23. Preprint. ... ## Abstract We propose Reduced Collatz conjecture and prove that it is eq
+[exa] 2017 Winkler: Deterministic Structures in the Stopping Time Dynamics of the 3x+1 Problem | arXiv:1709.03385 | ## Abstract The $3x+1$ problem concerns the iteration of the map $T:\mathbb{Z} o\mathbb{Z}$ defined by $T(x)=x
+[exa] 2012 Keenan Monks: Strongly sufficient sets and the distribution of arithmetic sequences in the 3x+1 graph | https://doi.org/10.1016/j.disc.2012.11.019 | The $3x+1$ Conjecture asserts that the $T$-orbit of every positive integer contains $1$, where $T$ maps $x\map
+[exa] 2020 Zarnowski: A refinement of the 3x + 1 conjecture | https://doi.org/10.7546/nntdm.2020.26.3.234-244 | The 3x + 1 conjecture pertains to iteration of the function T defined by T (x) = x/2 if x is even and T (x) = 

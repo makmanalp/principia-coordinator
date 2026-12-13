@@ -42,3 +42,5 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | novgorodtsev2026 | Novgorodtsev (2026), Exact synchronized coalescence clocks and peak-envelope transfer for a positive-density family of consecutive Collatz trajectories, Zenodo doi:10.5281/zenodo.21848912 (unrefereed) | yes | summary: statements + seeds |
 | hercher2023 | Hercher (2023), There are no Collatz m-cycles with m <= 91, J. Integer Seq. 26 (2023) Art. 23.3.5; arXiv:2201.00406v3 | yes | stub |
 | yolcu2021 | Yolcu, Aaronson, Heule (2023), An automated approach to the Collatz conjecture, arXiv:2105.14697 (J. Autom. Reason. 2023) | yes | stub |
+| lopez-stoll2021 | Lopez, Stoll (2021), The 3x+1 Periodicity Conjecture in R, arXiv:2101.12747 | yes | stub |
+| ellison1971 | W. J. Ellison, On a theorem of S. Sivasankaranarayana Pillai, Sem. Theor. Nombres Bordeaux 1970-71, expose 10 | yes | stub |

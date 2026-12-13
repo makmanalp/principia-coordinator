@@ -1,0 +1,30 @@
+# k	d	classes	G0_closed	upper_settled	lower_settled	G1_closed	upper_bare	both_bare
+0	6	1	0	0	0	0	1	0
+1	6	3	0	0	0	0	3	0
+2	6	9	0	0	1	0	9	0
+3	6	27	0	0	6	0	27	0
+4	6	81	0	0	37	0	81	0
+5	6	243	0	0	153	0	243	0
+6	6	729	0	0	590	0	729	0
+Traceback (most recent call last):
+  File "/Users/mali/projects/principia-collatz/work/addrcensus/ternary.py", line 20, in <module>
+    out = subprocess.run(['./vj', 'list', str(A0 + S0*rho), str(S0*q), str(M)], input='%d %d\n' % (d, r),
+          ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                         capture_output=True, text=True).stdout.split('\t')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 669, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1213, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.2/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2156, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: './vj'

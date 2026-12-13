@@ -1,0 +1,12 @@
+rows 310 concrete checks 74400 (per row: 200 consecutive t, 40 random 200-bit t; first-hit clock drops checked on t<60)
+partition: 2786 accepted residues + 1310 residual = 4096, disjoint, covers Z/4096
+14 mod 16: 256/256 residues accepted
+30 mod 32: 128/128 residues accepted
+23 mod 32: 128/128 residues accepted
+164 mod 2048: 2/2 residues accepted
+1188 mod 2048: 2/2 residues accepted
+negative controls (mutant kind: tried, survived): {'Yc+1': [306, 0], 'Yc-1': [306, 0], 'Yc+2': [306, 0], 'Ys*2': [306, 0], 'flip': [306, 0], 'j+1': [259, 0], 'j-1': [298, 0], 'r+1': [310, 4], 'sibling': [310, 0]}
+survivors (should be genuine other rules, not errors): [('r+1', 11, 997), ('r+1', 12, 229), ('r+1', 12, 2905), ('r+1', 12, 3289)]
+PART B VERIFY OK
+residual mod 4: Counter({1: 666, 0: 523, 3: 119, 2: 2})
+residual smallest: [4, 5, 12, 13, 16, 17, 20, 21, 28, 29, 31, 36]
