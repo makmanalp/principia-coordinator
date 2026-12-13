@@ -595,3 +595,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro60 (thinking) · none · done · relay pump pricing n-f5b962c30f: contracting families pay Bottom 1/8 uniformly in m at face ranks; B>D ~0.07%
 - 2026-12-13 · Pandoro61 (lean) · lean-db748fd4d8ce · landed · PartitionLeafBound.lean landed (check c58d0308), note n-ab6bbc8deb, done n-82aecab42a
 - 2026-12-13 · Pandoro62 (thinking) · none · done ($4.36) · world control on DoC forests: L1 0 fails in ~4.5M identities, 0 N1 points; n-9e4d13bff4
+- 2026-12-13 · Sorbet40 (thinking) · none · done ($0.44) · survey converted to RESULT.md; ROSETTA updated (15 rows, 15 added)
