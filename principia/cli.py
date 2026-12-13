@@ -34,6 +34,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   begin / finish        worker bookkeeping                                         (= tools/begin.py, finish.py)
   logrun add|summary    worker cost log                                            (= tools/logrun.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
+  affine <cmd>          2-adic affine forests from a ray config: run | replay | rd | manifest | contacts  (principia/affine)
   checkpoint [msg]      commit work/, docs/, NOTES.md, README and the kept log/ files in one local commit
 
 Configuration: principia.toml in the repo root (copy principia.example.toml).
@@ -51,7 +52,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
     "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "_stophook": ("stophook", []),
-    "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
+    "affine": ("affine.cli", []), "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
 

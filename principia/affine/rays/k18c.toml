@@ -1,0 +1,9 @@
+# Dingus33 target c: k = 18 Shield sub-ray, unmarked price (anton's computation, not Lean); leaves sha256 f36ea2489cba...
+name = "k18c"
+A = 12795861003431698
+S = "2^29*3^16"
+limit = 32
+[price]
+name = "unmarked"
+[pool]
+source = "gen"

@@ -1,0 +1,11 @@
+# n2526: same-owner terminals below the buyer 1791382286098 + 2972033482752 t (of 82 terminals); columns path X Y row314 superset_rays_met witnesses mark_route
+2526.0	419381690770	695784701952	True	0	0	unshielded_mark (meets no Shield-superset ray)
+2526.1	2184279634	3623878656	True	5	0	unshielded_mark (no CheapSix witness, our sieve)
+2526.2/855.0	93195930898	154618822656	True	7	0	unshielded_mark (no CheapSix witness, our sieve)
+2526.3	279587787922	463856467968	True	2	0	unshielded_mark (no CheapSix witness, our sieve)
+2526.4	921492946	1528823808	True	1	0	unshielded_mark (no CheapSix witness, our sieve)
+2526.5/97.0	7371943570	12230590464	True	0	0	unshielded_mark (meets no Shield-superset ray)
+2526.5/97.1	58975548562	97844723712	True	0	0	unshielded_mark (meets no Shield-superset ray)
+2526.5/97.2	33173746066	55037657088	True	0	0	unshielded_mark (meets no Shield-superset ray)
+2526.6	943608776338	1565515579392	True	0	0	unshielded_mark (meets no Shield-superset ray)
+2526.10	186391856530	309237645312	True	6	0	unshielded_mark (no CheapSix witness, our sieve)

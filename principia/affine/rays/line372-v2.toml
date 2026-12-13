@@ -1,0 +1,10 @@
+# control, v2 pool: v1 minus helpers with a normal-form constant >= 2^77 (839,823); leaves sha256 463d0c9044c8... (published)
+name = "line372-v2"
+A = 83382330748690
+S = "2^30*3^11"
+limit = 32
+[price]
+name = "shield"
+[pool]
+source = "gen"
+maxbits = 77

@@ -184,6 +184,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `steer [--full]` | the latest maintainer steer |
 | `feed recent\|by\|files\|search\|cites\|ours\|sync` | theorem feed and search |
 | `tracker [grid [--rank R] [--ranks N]\|case 314-1\|summary\|tasks\|timeline\|lean\|sparse\|active]` | research tracker and live agent runs |
+| `affine run\|replay\|rd\|manifest\|contacts\|pool CONFIG …` | 2-adic affine forests from a ray config (price plug-ins, C core + Python twin, replay, sha256 manifest); see principia/affine/README.md |
 | `lines list\|set\|skip\|unskip\|render` | research-line verdicts, skipped parts |
 | `backlog add\|list\|next\|take\|prio\|done` / `gistbacklog [--push]` | undelegated follow-ups / their public gist |
 | `watchlist add\|list\|done\|match\|ids` | our notes awaiting replies |

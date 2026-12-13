@@ -1,0 +1,26 @@
+# n2143_floor (all smaller same-owner terminals, depth limit 22, NOT closed): DONE leaves 82186 open-at-limit 2256316 nodes 4677003 limit 22; leaf file sha256 c8dcd22fe11dd217115e7ef706e0b3ddd2cfe91745b42e73bcfdda5d0e563f80
+# depth	R_d (open classes visited at this depth)	leaves at this depth
+0	1	0
+1	2	0
+2	4	0
+3	7	1
+4	13	1
+5	24	2
+6	46	2
+7	89	3
+8	174	4
+9	342	6
+10	672	12
+11	1323	21
+12	2605	41
+13	5125	85
+14	10089	161
+15	19856	322
+16	39066	646
+17	76895	1237
+18	151281	2509
+19	297382	5180
+20	584680	10084
+21	1148825	20535
+22	2256316	41334
+# deepest leaves (residue mod 2^depth): 1310720 mod 2^22, 901120 mod 2^22, 1515520 mod 2^22, 3317760 mod 2^22, 237568 mod 2^22

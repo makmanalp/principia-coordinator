@@ -1199,6 +1199,8 @@ def test_local_only_and_local_never_pull_but_all_does(monkeypatch, tmp_path):
         (ext / n / lit.STAMP).write_text(f"{old:.0f}\n")
     pulls = []
     monkeypatch.setattr(lit, "_pull", lambda d, t: pulls.append(d))
+    monkeypatch.setattr(lit, "_autosynced", set())
+    monkeypatch.setattr(shutil, "disk_usage", lambda p: shutil._ntuple_diskusage(10**12, 0, 10**12))  # independent of the real disk
     lit.main(["local", "collatz"])
     lit.main(["all", "collatz", "--local-only"])
     assert pulls == []

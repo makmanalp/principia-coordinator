@@ -1,0 +1,26 @@
+# n2143 (safe same-owner helpers, depth limit 22, NOT closed): DONE leaves 49358 open-at-limit 2392453 nodes 4883621 limit 22; leaf file sha256 3f6c5ad4f15cacc056d5b58d3a0af61107d5cb86d8654619863a3cb98914e51a
+# depth	R_d (open classes visited at this depth)	leaves at this depth
+0	1	0
+1	2	0
+2	4	0
+3	7	1
+4	13	1
+5	24	2
+6	46	2
+7	89	3
+8	174	4
+9	342	6
+10	673	11
+11	1327	19
+12	2616	38
+13	5162	70
+14	10195	129
+15	20140	250
+16	39812	468
+17	78742	882
+18	155773	1711
+19	308258	3288
+20	610227	6289
+21	1208183	12271
+22	2392453	23913
+# deepest leaves (residue mod 2^depth): 32768 mod 2^22, 1515520 mod 2^22, 3317760 mod 2^22, 237568 mod 2^22, 1859584 mod 2^22

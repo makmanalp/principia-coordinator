@@ -1,0 +1,11 @@
+# control: DoC's (3,7,2) line n = 2 mod 9, v1 pool (844,243 helpers); leaves sha256 ef14bb16a04e... (published)
+name = "line372-v1"
+A = 83382330748690
+S = "2^30*3^11"
+limit = 32
+[price]
+name = "shield"
+[pool]
+source = "gen"
+[forest]
+engine = "auto"

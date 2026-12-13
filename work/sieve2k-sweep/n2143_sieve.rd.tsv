@@ -1,0 +1,26 @@
+# n2143_sieve (7 terminals with no CheapSix witness, depth limit 22, NOT closed): DONE leaves 76492 open-at-limit 2273600 nodes 4700183 limit 22; leaf file sha256 11f21ea0b89f1ec5f8a32d2ca41085de1f8fe7f26249a9f9f2d9469a6ba8ec72
+# depth	R_d (open classes visited at this depth)	leaves at this depth
+0	1	0
+1	2	0
+2	4	0
+3	7	1
+4	13	1
+5	24	2
+6	46	2
+7	89	3
+8	174	4
+9	342	6
+10	672	12
+11	1323	21
+12	2605	41
+13	5126	84
+14	10093	159
+15	19872	314
+16	39119	625
+17	77041	1197
+18	151683	2399
+19	298465	4901
+20	587483	9447
+21	1155907	19059
+22	2273600	38214
+# deepest leaves (residue mod 2^depth): 1310720 mod 2^22, 901120 mod 2^22, 1515520 mod 2^22, 3317760 mod 2^22, 237568 mod 2^22

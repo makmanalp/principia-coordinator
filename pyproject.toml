@@ -16,9 +16,12 @@ test = ["pytest"]
 principia = "principia.cli:main"
 
 [tool.setuptools]
-packages = ["principia"]
+packages = ["principia", "principia.affine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["network: live smoke tests against principia-math.com (run with -m network)"]
-addopts = "-m 'not network'"
+markers = ["network: live smoke tests against principia-math.com (run with -m network)", "slow: heavy affine reproductions (run with -m slow; minutes, GBs of RAM)"]
+addopts = "-m 'not network and not slow'"
+
+[tool.setuptools.package-data]
+"principia.affine" = ["forest.c", "data/*.tsv", "README.md"]

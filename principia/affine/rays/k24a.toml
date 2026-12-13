@@ -1,0 +1,13 @@
+# Dingus33 target a: k = 24 gate ray inside its 105 two-adic Shield classes; leaves sha256 1e105fa16e7b...
+name = "k24a"
+A = 2366899515154
+S = "2^30*3^8"
+limit = 32
+classes = "k24a.classes.txt"
+[price]
+name = "shield"
+[pool]
+source = "gen"
+[forest]
+P = 3
+jobs = 1

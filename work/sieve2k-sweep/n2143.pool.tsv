@@ -1,0 +1,10 @@
+# n2143: same-owner terminals below the buyer 189174935314 + 391378894848 t (of 183 terminals); columns path X Y row314 superset_rays_met witnesses mark_route
+2143.0	18246034	37748736	True	7	1	floor_mark only
+2143.1	145968274	301989888	True	5	0	unshielded_mark (no CheapSix witness, our sieve)
+2143.2	82107154	169869312	True	1	0	unshielded_mark (no CheapSix witness, our sieve)
+2143.3	1167746194	2415919104	True	4	0	unshielded_mark (no CheapSix witness, our sieve)
+2143.4	1247002642	2579890176	True	1	2148	floor_mark only
+2143.7	7006478482	14495514624	True	0	0	unshielded_mark (meets no Shield-superset ray)
+2143.8	2335492882	4831838208	True	4	0	unshielded_mark (no CheapSix witness, our sieve)
+2143.13	42038874514	86973087744	True	0	0	unshielded_mark (meets no Shield-superset ray)
+2143.15	74735777170	154618822656	True	6	0	unshielded_mark (no CheapSix witness, our sieve)

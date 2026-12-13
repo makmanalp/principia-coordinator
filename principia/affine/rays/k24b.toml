@@ -1,0 +1,9 @@
+# Dingus33 target b: k = 24, t = 25 mod 27 sub-ray; leaves sha256 d3913b1d27a1...
+name = "k24b"
+A = 178487402196754
+S = "2^30*3^11"
+limit = 32
+[price]
+name = "shield"
+[pool]
+source = "gen"

@@ -34,3 +34,10 @@ Merged-without-helper split (Cannoli3, n-fc8c99f79b): about 2/3 of the Shield ma
 
 ## Built 13 Dec (Dingus32): "Height one in pictures"
 Private artifact https://claude.ai/artifact/3ZBNeRWv6wfiBjWYCjFiRQ (slug 14b0787d-ab4b-45f6-a1b7-d7a2d489153b). Source work/viz/site/: index.src.html (page), build_data.py -> data.json (exact data), find_chain.py (helper-chain search), build_site.py (assembles index.html, reads work/h1map/h1map.tsv). Lit scan: work/viz/LIT.md. To refresh after new h1map.tsv or sieve data: rerun build_site.py and republish index.html to the same slug.
+
+## Map revision notes (13 Dec 03:30)
+- kolpakovalexander dictionary: his k = v2(T^6 B) = v2(107+729u), B=82+576u; ours (2,j) records v2(u - 10224495779). Ray 29: his k=4, our (2,2). (thread msg 03:29)
+- Ray 29 closed: DoC P10 forest (2,928,448 leaves, depth 47, anton replay) + kelvinleung n-4c22369235 (435,362 pieces) + n-fb2a42a9e2. Rest of (2,2) still open.
+- Neighbour rays (3,7,1)/(3,7,2): DoC n-90f69cf176, depth 24/28 (not <=57 as in n-d4e26e6154).
+- (2,24) Shield classes + t≡25 mod 27, (2,18) Shield sub-ray: Dingus33 n-1186e916b4 (computed).
+- (3,3,1) marked line: kolpakovalexander 10,000-class atlas + affine helper D on 775/3^19 (still open).

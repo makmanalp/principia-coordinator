@@ -1,0 +1,26 @@
+# n2526 Merge only (no helper, depth limit 22, NOT closed): DONE leaves 15943 open-at-limit 4129731 nodes 8291347 limit 22; leaf file sha256 c2b48f9269b578c281341cf58cfd0b168d8db6e4352ad523ca15853702e415c3
+# depth	R_d (open classes visited at this depth)	leaves at this depth
+0	1	0
+1	2	0
+2	4	0
+3	8	0
+4	16	0
+5	32	0
+6	64	0
+7	128	0
+8	256	0
+9	512	0
+10	1024	0
+11	2048	0
+12	4094	2
+13	8183	5
+14	16348	18
+15	32655	41
+16	65224	86
+17	130252	196
+18	260069	435
+19	519223	915
+20	1036519	1927
+21	2069011	4027
+22	4129731	8291
+# deepest leaves (residue mod 2^depth): 3084416 mod 2^22, 3819136 mod 2^22, 312960 mod 2^22, 3260800 mod 2^22, 2165120 mod 2^22
