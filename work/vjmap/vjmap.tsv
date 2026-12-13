@@ -1098,3 +1098,4 @@ F91	578107	589824	paid	Computed (replay.py)	fork w=19293+19683z side=0 | to3w-1:
 F91	578827	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
 F91	587611	589824	paid	Computed (replay.py)	merged: norm(B) = norm(9B-1), no helper
 F91	-	-	unknown	Computed	3641 open classes (3641 searched to exhaustion at depth 12, 0 cut off by the time cap); list in open.tsv.gz; floor 91 mod 144 (profile 303); not on the height-one map
+(2,15)	6582034	18874368	reduced	paper (anton)	reduced to S((9H-1)/4) on H=1 mod 4 via n-aed72f122e (w=185329+531441t); NOT paid at V J; n-dab333c843 excludes global first S disagreements only (anton msg dd4f5c38)
