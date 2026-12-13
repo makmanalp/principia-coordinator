@@ -1,0 +1,37 @@
+{
+ "files": {
+  "labels.txt": "176eaa5ca17b9ff7808c238cd7f68323d05bc57f082cfb07f537b56270eff04e",
+  "leaves.txt": "f36ea2489cba3771c1f7bc8cb199548249c765f1cde5952d32f01e4c256f678b",
+  "pool.tsv": "997a5821ff947b923c1dd76b7f9d87f2071ee1162c529b9c76df57f0dc37af40",
+  "rd.tsv": "36c70b57ca959c79697aea0ca0932267fb3be03c3edf07b2d7984b0179701169",
+  "used.tsv": "8492ec65a8d68be985f02ac9bd75ba6ea92579ae6a91f94206d05131a7a8127a",
+  "wit.txt": "7231c6297d94a66e17c1b9d90f295e51c872feca103a4a4e935ee9f3a419f555"
+ },
+ "params": {
+  "A": 12795861003431698,
+  "S": 23110532361879552,
+  "classes": null,
+  "forest": {},
+  "limit": 32,
+  "name": "k18c-used",
+  "pool": {
+   "source": "used817.tsv"
+  },
+  "price": {
+   "name": "unmarked"
+  },
+  "result": {
+   "leaves": 110,
+   "leaves_sha256": "f36ea2489cba3771c1f7bc8cb199548249c765f1cde5952d32f01e4c256f678b",
+   "open": 0,
+   "replay": {
+    "helpers_used": 817,
+    "hops": 761,
+    "leaves": 110,
+    "longest_chain": 16,
+    "tiling": "leaf masses sum to exactly 1"
+   },
+   "tiling": "leaf masses sum to exactly 1"
+  }
+ }
+}

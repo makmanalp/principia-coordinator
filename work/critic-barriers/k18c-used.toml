@@ -1,0 +1,9 @@
+# k18c re-run from its 817 used helpers (small labels, same leaves); for the model-transfer test
+name = "k18c-used"
+A = 12795861003431698
+S = "2^29*3^16"
+limit = 32
+[price]
+name = "unmarked"
+[pool]
+source = "used817.tsv"
