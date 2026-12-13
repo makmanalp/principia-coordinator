@@ -1,0 +1,56 @@
+line                                                     floor                  vs high        vs ray29      
+(2,1)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,2)                                                    Bottom 82 mod 288      disjoint       meets (part)  
+(2,3)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,4)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,5)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,6)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,7)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,8)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,9)                                                    Bottom 82 mod 288      disjoint       disjoint      
+(2,10)                                                   Bottom 82 mod 288      disjoint       disjoint      
+(2,11)                                                   Bottom 82 mod 288      disjoint       disjoint      
+(2,12)                                                   Bottom 82 mod 288      disjoint       disjoint      
+(2,13)                                                   Bottom 82 mod 288      disjoint       disjoint      
+(2,14)                                                   Bottom 82 mod 288      disjoint       disjoint      
+(2,15)                                                   Bottom 82 mod 288      disjoint       disjoint      
+(2,16)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,17)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,18)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,19)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,20)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,21)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,22)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,23)                                                   Bottom 82 mod 288      inside         disjoint      
+(2,24)                                                   Bottom 82 mod 288      inside         disjoint      
+(3,1,1)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,1,2)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,2,1)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,2,2)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,3,1)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,3,2)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,4,1)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,4,2)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,5,1)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,5,2)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,6,1)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,6,2)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,7,1)                                                  Bottom 82 mod 288      inside         disjoint      
+(3,7,2)                                                  Bottom 82 mod 288      inside         disjoint      
+point                                                    Bottom 82 mod 288      inside         disjoint      
+ray40                                                    Bottom 82 mod 288      inside         disjoint      
+line (3,7,2) n=2 mod 9, Row314LineNineClosed.supports    Bottom 82 mod 288      inside         disjoint      
+k=18 Shield sub-ray (affine k18c)                        Bottom 82 mod 288      inside         disjoint      
+k=18 gate ray b6561_858[12]                              Bottom 82 mod 288      inside         disjoint      
+k=24 gate ray (affine k24a)                              Bottom 82 mod 288      inside         disjoint      
+k=24 Shield line (affine k24b)                           Bottom 82 mod 288      inside         disjoint      
+k=16 node-143 marked line                                Bottom 82 mod 288      inside         disjoint      
+common axis ray 40 + neighbours (n-38a5096c2a)           Bottom 82 mod 288      inside         disjoint      
+power-of-two neighbour (n-5435e52a10)                    not Bottom as a line (a mod 288 = 178) meets (part)   disjoint      
+marked line (3,3,1) (M331 buyer)                         Bottom 82 mod 288      inside         disjoint      
+M331 owner O(s)                                          Bottom 82 mod 288      disjoint       disjoint      
+ray 29 (DirectImages.ray29)                              Bottom 82 mod 288      disjoint       inside        
+Hart wider class (2,9)                                   Bottom 82 mod 288      inside         disjoint      
+two-gate family (2,1)                                    Bottom 82 mod 288      disjoint       disjoint      
+row check ok: high = union of rows (2,k) k>=16, (3,m,e), point, ray 40 (and nothing of k<=15)
+Hart address u* = -104/729: v2(u* - rho) = 0, row (2,1); B* mod 2^30*9 = 4003333714

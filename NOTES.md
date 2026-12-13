@@ -557,3 +557,10 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Dingus35 (thinking) · none · done ($6.80) · #77 blind r1: n-d1cff09db8 closed form on node 87/97 cell (M=v2(9B+62): half merges T^M(y)=T^M(9y-1), other half = tower jump at explicit x); exact shares; Lean statement parked as backlog 99, relay pricing as 100
 - 2026-12-13 · Sorbet29 (exploration) · none · done ($0.39) · docs/PRIMER.md written
 - 2026-12-13 · Dingus35 (thinking) · none · done ($12.14) · #77 round 2: n-6cb48fb6ab persistent cut at B*=-62/9 for node 97 (hops 1-2 cross via one extra loop of the -17 cycle), FFT hypothesis reading, no contraction from the pump, gate name c=(2B+1)/3
+- 2026-12-13 · Dingus36 (thinking) · none · done ($8.16) · #101 cut table at slow checkpoints (ray 40 456934, ray 29 951827): different mechanism from 87/97; cycle mismatches bridged by 1-8 same-row gates; n-600a19fcf4
+- 2026-12-13 · Pandoro42 (thinking) · none · done ($0.97) · Independent replay of anton R=512 bottom interval: all 4 certificates ACCEPT, counts match, 5 neg controls reject; n-6c51679ca3
+- 2026-12-13 · Pandoro42 (thinking) · none · done ($1.35) · Replay of anton row224 (mask 1 R=65536, mask 3 R=16384): both ACCEPT, counts match, 6 neg controls incl. mask relabel reject; n-85d1ee641e
+- 2026-12-13 · Pandoro41 (lean) · m-c7bc09cd919c · landed ($1.78) · Node8797Dichotomy.lean landed (check 8ba3f992), notes n-49f56b1d85, n-fbb40c6a71
+- 2026-12-13 · Pandoro42 (thinking) · none · done ($2.36) · Replay of anton offset-25 D(u) certificates: all 4 ACCEPT, counts match, 8 neg controls reject; one-direction 454-leaf data not in archive; n-8433c109ce
+- 2026-12-13 · Pandoro42 (thinking) · none · done ($2.96) · Replay of anton directed arrow25 tables (454/839 odd u>=23, 373/621 u>=7): ACCEPT, all hops 729->9 arm i.e. need P(9u-25)->P(729u-25); 10 controls reject; n-a15d3fa4c6
+- 2026-12-13 · Pandoro43 (lean) · none · landed ($2.52) · AbstractListTransfer.lean (check 6640b09e), note n-deebd92b06; uimspeedrun n-32a9a2bc71 Thm 2 rank-change transfer + wallet_cover in anton's shape
