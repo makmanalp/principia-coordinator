@@ -1,6 +1,7 @@
 """`principia lit` adapters, cache, backoff, merge and key handling with small fixtures (no network)."""
 import io
 import json
+import shutil
 import subprocess
 import urllib.error
 
@@ -80,7 +81,7 @@ def net(monkeypatch, tmp_path):
     monkeypatch.setattr(lit, "SLEEP", lambda s: None)
     monkeypatch.setattr(lit, "_conf", lambda: {})
     monkeypatch.setattr(lit, "_secrets_env", lambda: {})  # never read the real ~/.config/principia/secrets.env
-    monkeypatch.setattr(lit, "local_roots", lambda: [])  # never search the real workspace in unit tests
+    monkeypatch.setattr(lit, "local_roots", lambda *a, **k: [])  # never search the real workspace in unit tests
     for _, envs in lit.KEYS.values():
         for e in envs:
             monkeypatch.delenv(e, raising=False)
@@ -283,7 +284,7 @@ def test_cache_search_and_all_local_only(net, corpus, monkeypatch, capsys):
     c = lit.cache_search("Tao almost all orbits Collatz")
     assert c and c[0]["source"] == "CACHE:arxiv" and c[0]["arxiv"] == "1909.03562"
     assert lit.cache_search("Krasikov predecessor density") == []
-    monkeypatch.setattr(lit, "local_roots", lambda: corpus)
+    monkeypatch.setattr(lit, "local_roots", lambda *a, **k: corpus)
     n = net({})  # --local-only must not touch the network
     assert lit.main(["all", "Tao", "almost", "all", "orbits", "Collatz", "--local-only"]) == 0
     out = capsys.readouterr().out
@@ -682,7 +683,7 @@ def test_all_prints_floor_more_line_json_and_logs(net, monkeypatch, tmp_path, ca
 
 
 def test_all_local_round_robin_across_corpora(net, monkeypatch, capsys):
-    def local(q, n, no_notes=False):
+    def local(q, n, no_notes=False, offline=False):
         return [dict(lit.hit("LOCAL", f"{c} {i}", id=f"{c}{i}"), corpus=c)
                 for c in ("work", "work", "work", "work", "notes", "fc") for i in [0]] + \
                [dict(lit.hit("LOCAL", f"work extra {i}", id=f"w{i}"), corpus="work") for i in range(3)]
@@ -1163,3 +1164,45 @@ def test_all_includes_palomar_lts_axiom_and_sources_ready(net, monkeypatch, tmp_
     assert {"palomar", "lts", "axiom"} <= srcs, out["notes"]
     for s in ("palomar", "lts", "axiom"):
         assert "keyless" in lit.ready(s)
+
+
+def _rg_json(path, ln, text):
+    ev = {"type": "match", "data": {"path": {"text": path}, "line_number": ln, "lines": {"text": text + "\n"}}}
+    return json.dumps({"type": "begin", "data": {}}) + "\n" + json.dumps(ev) + "\n" + json.dumps({"type": "end", "data": {}}) + "\n"
+
+
+@pytest.mark.parametrize("path", [r"C:\proj\work\library\test.md", "/home/u/work/library/test.md"])
+def test_grep_lines_rg_json_windows_and_posix(monkeypatch, tmp_path, path):
+    import subprocess
+    monkeypatch.setattr(shutil, "which", lambda n: "rg")
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, _rg_json(path, 12, "a collatz line"), ""))
+    assert list(lit._grep_lines(["collatz"], [(tmp_path, "work")])) == [(path, 12, "a collatz line")]
+
+
+def test_grep_lines_bad_rg_output_falls_back(monkeypatch, tmp_path):
+    import subprocess
+    (tmp_path / "a.md").write_text("x\ncollatz here\n")
+    monkeypatch.setattr(shutil, "which", lambda n: "rg")
+    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "not json\n", ""))
+    assert [h[1:] for h in lit._grep_lines(["collatz"], [(tmp_path, "work")])] == [(2, "collatz here")]
+
+
+def test_local_only_and_local_never_pull_but_all_does(monkeypatch, tmp_path):
+    ext = tmp_path / "ext"
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(ext))
+    for n in ("formal-conjectures", "openai-math"):
+        (ext / n / ".git").mkdir(parents=True)
+    monkeypatch.setattr(lit, "fc_dir", lambda: str(ext / "formal-conjectures"))
+    monkeypatch.setattr(lit, "oam_dir", lambda: str(ext / "openai-math"))
+    old = lit._now() - 13 * 3600
+    for n in ("formal-conjectures", "openai-math"):
+        (ext / n / lit.STAMP).write_text(f"{old:.0f}\n")
+    pulls = []
+    monkeypatch.setattr(lit, "_pull", lambda d, t: pulls.append(d))
+    lit.main(["local", "collatz"])
+    lit.main(["all", "collatz", "--local-only"])
+    assert pulls == []
+    lit.main(["all", "collatz", "--local-only", "--no-notes"])
+    assert pulls == []
+    lit.local_roots()  # the default (what a normal `lit all` uses) still auto-syncs
+    assert len(pulls) == 2

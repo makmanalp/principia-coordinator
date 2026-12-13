@@ -1,0 +1,13 @@
+# c: DONE leaves 110 open-at-limit 0 nodes 219 limit 24; leaf file sha256 f36ea2489cba3771c1f7bc8cb199548249c765f1cde5952d32f01e4c256f678b
+# depth	R_d (open classes visited at this depth)	leaves at this depth
+0	1	0
+1	2	0
+2	4	0
+3	8	0
+4	14	2
+5	21	7
+6	26	16
+7	27	25
+8	6	48
+9	0	12
+# deepest leaves (residue mod 2^depth): 68 mod 2^9, 324 mod 2^9, 177 mod 2^9, 433 mod 2^9, 29 mod 2^9

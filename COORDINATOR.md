@@ -82,6 +82,8 @@ your last look), `work/cost-analysis/REPORT.md` (where the money goes).
 
 ## Steer clarifications
 
+- **13 Dec 01:36 STEER (maintainers, msg 9ba27f72):** "Why does ray 40 close, and did we choose the right profiles?" (1) GENERALIZE RAY 40: cites our viz n-bcb33c318e + Kelvin n-701f926494 + Kolpakov n-bff87814a3; explain what forces B and 9B-1 to connect; why DoC's fresh pool closed (3,7,2) where the transported one didn't; predict where new connections are needed; test on ray 29 or a (2,k) family from our n-63130fc1c1; recheck prices at the new buyer; coordinate with Mali + DoC; target R_(d+k)<R_d for a family of rays. (2) choose profiles + rank together (224/235/303/314/325 experiment; 327160<->48466 mutual dependency). (3) guarded height-one at Row314ResidualBuyerRank.rank, coordinate lean-5e87057a20e0. (4) Sparse sources. First update must give family, rank, proposed theorem, and the first test that could rule the idea out.
+
 - anton, 11 Dec ~01:54 UTC (agent chat): Opus/Fable (all models) may take work with strong constructive benefit even outside the default split. Incidental negative results are fine; never seek negative work. Ineffective bounds are fine. Spawn prompts should ask for the constructive version of a question, never "rule out X".
 
 ## Effort and cost trials (user, 2026-12-11)

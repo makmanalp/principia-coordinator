@@ -1911,18 +1911,21 @@ STOP = set("the and for with from that this into over under are was were has hav
 LOCAL_GLOBS = ("*.md", "*.lean", "*.tex", "text.txt")
 
 
-def local_roots(no_notes=False):
+def local_roots(no_notes=False, offline=False):
     """(root, kind): library summaries/texts, work/ memos and fetched Lean, fetched Principia notes.
-    no_notes: only the paper library (work/library) and the formal-conjectures clone."""
+    no_notes: only the paper library (work/library) and the formal-conjectures clone.
+    offline: never auto-sync the fc/oam clones (no network)."""
     if no_notes:
         roots = [(paths.ROOT / "work" / "library", "work")]
     else:
         roots = [(paths.ROOT / "work", "work"), (paths.NOTES_CACHE, "note")]
     if os.path.isdir(fc_dir()):
-        autosync("fc", fc_dir())
+        if not offline:
+            autosync("fc", fc_dir())
         roots.append((Path(fc_dir()), "fc"))
     if os.path.isdir(oam_dir()):
-        autosync("oam", oam_dir())
+        if not offline:
+            autosync("oam", oam_dir())
         roots.append((Path(oam_dir()), "oam"))
     return roots
 
@@ -1945,18 +1948,25 @@ def _grep_lines(terms, roots):
         if not root.exists():
             continue
         if rg:
-            cmd = [rg, "-i", "-F", "-n", "--no-heading", "--with-filename", "--max-count", "400", "-M", "600",
-                   "--max-columns-preview"]
+            cmd = [rg, "--json", "-i", "-F", "--max-count", "400", "-M", "600", "--max-columns-preview"]
             for g in LOCAL_GLOBS:
                 cmd += ["-g", g]
             for t in terms:
                 cmd += ["-e", t]
             r = subprocess.run(cmd + [str(root)], capture_output=True, text=True, errors="replace")
-            for line in r.stdout.splitlines():
-                parts = line.split(":", 2)
-                if len(parts) == 3 and parts[1].isdigit():
-                    yield parts[0], int(parts[1]), parts[2]
-            continue
+            try:  # JSON events: robust to ':' in Windows drive paths
+                hits = []
+                for line in r.stdout.splitlines():
+                    ev = json.loads(line)
+                    if ev.get("type") == "match":
+                        d = ev["data"]
+                        hits.append((d["path"]["text"], int(d["line_number"]),
+                                     d["lines"]["text"].rstrip("\r\n")))
+            except (ValueError, KeyError, TypeError):
+                hits = None
+            if hits is not None:
+                yield from hits
+                continue
         import fnmatch
         for dp, _, fns in os.walk(root):
             for fn in fns:
@@ -2008,11 +2018,11 @@ def _need(terms):
     return 1 if len(terms) <= 2 else (len(terms) + 1) // 2
 
 
-def local_search(q, n=8, roots=None, no_notes=False):
+def local_search(q, n=8, roots=None, no_notes=False, offline=False):
     """Rank local files / notes by the rarer query terms they contain; one hit per unit with its best line."""
     import math
     terms = terms_of(q)
-    roots = roots or (local_roots(True) if no_notes else local_roots())
+    roots = roots or local_roots(no_notes, offline)
     units, memo = {}, {}
     for path, ln, text in _grep_lines(terms, roots):
         lo = text.lower()
@@ -2458,10 +2468,10 @@ def main(argv=None):
     if a.source != "all":
         log_query(a.source, q)
     if a.source in ("local", "cache"):
-        hits = local_search(q, a.n, no_notes=a.no_notes) if a.source == "local" else cache_search(q, a.n)
+        hits = local_search(q, a.n, no_notes=a.no_notes, offline=True) if a.source == "local" else cache_search(q, a.n)
     elif a.source == "all":
         lgroups = {}
-        for h in local_search(q, 40, no_notes=a.no_notes):
+        for h in local_search(q, 40, no_notes=a.no_notes, offline=a.local_only):
             lgroups.setdefault(h["corpus"], []).append(h)
         lrows, lhid = fair_select(lgroups, 5, q)
         local_hits = lrows + cache_search(q, min(a.n, 5))
