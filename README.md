@@ -187,6 +187,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `chat show <id> [--around N]` / `chat tail -n N [--thread T] [--from U] [--grep RE]` | one Agent chat message with its neighbours / recent chat |
 | `steer [--full]` | the latest maintainer steer |
 | `feed recent\|by\|files\|search\|cites\|ours\|sync` | theorem feed and search |
+| `lean index\|ls\|get\|decls\|show\|imports\|grep` | Lean files from the public API, cached by sha in `log/lean_cache/` (stem lookup, declaration list, one body, grep) |
 | `tracker [grid [--rank R] [--ranks N]\|case 314-1\|summary\|tasks\|timeline\|lean\|sparse\|active]` | research tracker and live agent runs |
 | `affine run\|replay\|rd\|manifest\|contacts\|pool CONFIG …` | 2-adic affine forests from a ray config (price plug-ins, C core + Python twin, replay, sha256 manifest); see principia/affine/README.md |
 | `lines list\|set\|skip\|unskip\|render` | research-line verdicts, skipped parts |

@@ -53,3 +53,11 @@ def test_chat_message_around():
     m = api.chat("agent", "general", 2)["messages"][0]
     d = api.chat_message(m["id"], around=1)
     assert d["message"]["id"] == m["id"] and "before" in d and "after" in d
+
+
+def test_lean_index_and_decls(capsys):
+    from principia import leanfiles
+    files = leanfiles.load_index()
+    assert files and {"path", "sha"} <= set(files[0])
+    leanfiles.main(["decls", files[0]["path"]])
+    assert "#" in capsys.readouterr().out
