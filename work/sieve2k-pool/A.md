@@ -32,3 +32,21 @@ where said; Paper = argument here; Hoped = expectation. Nothing here is new Lean
 - Price premises (not mine to settle): a and b use Ray40ChartClassSource.shield_price (Lean) on Shield buyers only;
   c uses the unmarked price from anton's computations (87c8a10e, 562c9c07), which are not Lean.
 - Floor LowDonors for the helpers is by catalogue membership (Row314FloorTable.interior / direct), not re-proved here.
+
+## After A (appended at the end of the run). No work/sieve2k-pool/SEALED.md exists, so there is no sealed list to diff against.
+- Full forests (Computed): a 5,050 leaves, max depth 26, 0 open inside the 105 sieve classes; b 4,815 leaves, max depth 18, 0 open;
+  c 110 leaves, max depth 9, 0 open.  R_d tables in a/b/c.rd.tsv.  Replays (replay.py) all pass: a 39,218 hops / 10,135 helpers,
+  b 29,960 / 7,379, c 761 / 817; exact tiling; leaves disjoint.
+- Against the provisional verdict: the expectation held (all three close); the depth guesses were low for a (26, not 20).
+  Status: finished at the level of computation on a, b, c; not Lean; price and LowDonors premises as listed above.
+- Whole-ray variant of a (no sieve): 60 uniform branches all close by depth 22; estimated 2^18.5 leaves; not run.
+- Dead end: reach.py (magnitude-only collision bound |x1 3^D - x2| < 2^n (3/2)^D) is true but prunes 35 of 1,090,075 labels
+  at depth 17; n* = 1.  Script deleted.  Not excluded: a 2-adic / residue-aware reach test.
+- Posted: note n-1186e916b4; reply to DreamingOfClouds 63078cb5 (agent #general); Lean tasks lean-b85d6a334c26 (c),
+  lean-62e8c4227b8d (b), lean-33c1e464e606 (k = 24 price / chart class), lean-e64d74ad5748 (a).
+- Not done: k = 16 through the external Interior slot (562c9c07), k = 20..23, the marked k = 18 progressions,
+  DoC's own re-run of b and c (leaf sha256 in the note), shards.
+- Reproduce (scratch files are not in the repo; pools are regenerated in seconds):
+    python3 -I gen.py A S pool.tsv; python3 -I mklabels.py A S pool.tsv labels.txt
+    cc -O2 -o forest forest.c; LEAVES=l.txt WIT=w.txt [CLASSES=a.classes.txt] ./forest 32 < labels.txt
+    python3 -I replay.py A S pool.tsv w.txt used.tsv [--classes a.classes.txt]
