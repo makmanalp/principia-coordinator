@@ -551,3 +551,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-13 · Pandoro38 (lean) · lean-33c1e464e606 · landed ($1.19) · K24GateRayChartPrice: k=24 gate ray in chart class, Shield price, no Source off Shield (check b677ee35, n-3e91b5e3bf)
 - 2026-12-13 · Sorbet27 (exploration) · none · done ($0.23) · affine-scout memo: top 5 = Lean core LRAT/bv_decide, Barina collatz, collatz-sieve, ray40-witness, certbounds
 - 2026-12-13 · Dingus34 (thinking) · none · done ($8.87) · (2,k) sweep n-483d49729c: clock test; marked k18 + k16 blocked for same-owner helpers (never-t); k20-23 stopped at redirect, no forest finished
+- 2026-12-13 · Pandoro39 (thinking) · none · done ($2.33) · barriers explainer n-5b1335d716 (13 no-go results, 3 families, glossary); #general f85aef2d; backlog 96 closed
+- 2026-12-13 · Sorbet28 (exploration) · none · done ($0.16) · BARINA-LRAT.md: Barina don't, bv_decide don't, kernel LRAT later
