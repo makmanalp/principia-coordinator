@@ -1,0 +1,35 @@
+== cycles and where the north threshold 1/(N+1) trips ==
+world 3x+1: odd starts <= 20001 prime to 1: fates {1: 10001}
+   cycle min=1 n=1 A=2 P=1  x*(2^A-3^n)=delta*P: 1*(1) = 1*1  per-lap factor 2^A/3^n=1.333333  north threshold N+1 first passed at depth N=8 (8.0 laps)  [designated cycle]
+world 3x+5: odd starts <= 20001 prime to 5: fates {1: 1404, 19: 4970, 23: 904, 187: 323, 347: 400}
+   cycle min=1 n=1 A=3 P=1  x*(2^A-3^n)=delta*P: 1*(5) = 5*1  per-lap factor 2^A/3^n=2.666667  north threshold N+1 first passed at depth N=1 (1.0 laps)  [designated cycle]
+   cycle min=19 n=3 A=5 P=19  x*(2^A-3^n)=delta*P: 19*(5) = 5*19  per-lap factor 2^A/3^n=1.185185  north threshold N+1 first passed at depth N=77 (25.7 laps)
+   cycle min=23 n=3 A=5 P=23  x*(2^A-3^n)=delta*P: 23*(5) = 5*23  per-lap factor 2^A/3^n=1.185185  north threshold N+1 first passed at depth N=77 (25.7 laps)
+   cycle min=187 n=17 A=27 P=189900931  x*(2^A-3^n)=delta*P: 187*(5077565) = 5*189900931  per-lap factor 2^A/3^n=1.039318  north threshold N+1 first passed at depth N=3607 (212.2 laps)
+   cycle min=347 n=17 A=27 P=352383011  x*(2^A-3^n)=delta*P: 347*(5077565) = 5*352383011  per-lap factor 2^A/3^n=1.039318  north threshold N+1 first passed at depth N=3611 (212.4 laps)
+world 3x-1: odd starts <= 20001 prime to 1: fates {1: 3259, 5: 3238, 17: 3504}
+   cycle min=1 n=1 A=1 P=1  x*(2^A-3^n)=delta*P: 1*(-1) = -1*1  per-lap factor 2^A/3^n=0.666667  north threshold N+1 first passed at depth N=4 (4.0 laps)  [designated cycle]
+   cycle min=5 n=2 A=3 P=5  x*(2^A-3^n)=delta*P: 5*(-1) = -1*5  per-lap factor 2^A/3^n=0.888889  north threshold N+1 first passed at depth N=73 (36.5 laps)
+   cycle min=17 n=7 A=11 P=2363  x*(2^A-3^n)=delta*P: 17*(-139) = -1*2363  per-lap factor 2^A/3^n=0.936443  north threshold N+1 first passed at depth N=697 (99.6 laps)
+world 3x+7: odd starts <= 5001 prime to 7: fates {5: 2144}
+   cycle min=5 n=2 A=4 P=5  x*(2^A-3^n)=delta*P: 5*(7) = 7*5  per-lap factor 2^A/3^n=1.777778  north threshold N+1 first passed at depth N=7 (3.5 laps)
+world 3x+11: odd starts <= 5001 prime to 11: fates {1: 481, 13: 1793}
+   cycle min=1 n=2 A=6 P=5  x*(2^A-3^n)=delta*P: 1*(55) = 11*5  per-lap factor 2^A/3^n=7.111111  north threshold N+1 first passed at depth N=1 (0.5 laps)  [designated cycle]
+   cycle min=13 n=8 A=14 P=11609  x*(2^A-3^n)=delta*P: 13*(9823) = 11*11609  per-lap factor 2^A/3^n=2.497180  north threshold N+1 first passed at depth N=29 (3.6 laps)
+world 3x+13: odd starts <= 5001 prime to 13: fates {1: 1196, 131: 637, 211: 75, 259: 100, 227: 46, 287: 111, 251: 53, 283: 59, 319: 32}
+   cycle min=1 n=1 A=4 P=1  x*(2^A-3^n)=delta*P: 1*(13) = 13*1  per-lap factor 2^A/3^n=5.333333  north threshold N+1 first passed at depth N=1 (1.0 laps)  [designated cycle]
+   cycle min=131 n=15 A=24 P=24469883  x*(2^A-3^n)=delta*P: 131*(2428309) = 13*24469883  per-lap factor 2^A/3^n=1.169233  north threshold N+1 first passed at depth N=616 (41.1 laps)
+   cycle min=211 n=5 A=8 P=211  x*(2^A-3^n)=delta*P: 211*(13) = 13*211  per-lap factor 2^A/3^n=1.053498  north threshold N+1 first passed at depth N=616 (123.2 laps)
+   cycle min=227 n=5 A=8 P=227  x*(2^A-3^n)=delta*P: 227*(13) = 13*227  per-lap factor 2^A/3^n=1.053498  north threshold N+1 first passed at depth N=616 (123.2 laps)
+   cycle min=251 n=5 A=8 P=251  x*(2^A-3^n)=delta*P: 251*(13) = 13*251  per-lap factor 2^A/3^n=1.053498  north threshold N+1 first passed at depth N=616 (123.2 laps)
+   cycle min=259 n=5 A=8 P=259  x*(2^A-3^n)=delta*P: 259*(13) = 13*259  per-lap factor 2^A/3^n=1.053498  north threshold N+1 first passed at depth N=616 (123.2 laps)
+   cycle min=283 n=5 A=8 P=283  x*(2^A-3^n)=delta*P: 283*(13) = 13*283  per-lap factor 2^A/3^n=1.053498  north threshold N+1 first passed at depth N=616 (123.2 laps)
+   cycle min=287 n=5 A=8 P=287  x*(2^A-3^n)=delta*P: 287*(13) = 13*287  per-lap factor 2^A/3^n=1.053498  north threshold N+1 first passed at depth N=616 (123.2 laps)
+   cycle min=319 n=5 A=8 P=319  x*(2^A-3^n)=delta*P: 319*(13) = 13*319  per-lap factor 2^A/3^n=1.053498  north threshold N+1 first passed at depth N=617 (123.4 laps)
+== sup over starts of F = prod over distinct states (designated cycle excluded) ==
+world 3x+1: all odd x <= 10000000 reach 1; sup F = 1.253142144 at x = 993 (32 odd steps; exact 1.253142144395); threshold there would be N+1 = 33
+   record starts (x, F, odd steps): [(3, 1.185185, 2), (7, 1.203998, 5), (9, 1.24859, 6), (505, 1.248859, 20), (559, 1.252161, 30), (745, 1.252722, 31), (993, 1.253142, 32)]
+   longest: x=8400511 with 256 odd steps, F=1.187193; max over x of F/(N+1) is at tiny x: 3 -> 0.3951
+world 3x+5: odd x <= 1000000 prime to 5: sup of the product over the distinct states (transient + one lap) = 2.965402 at x = 3 (7 states; N+1 = 8)
+world 3x-1: odd x <= 1000000 prime to 1: sup of the product over the distinct states (transient + one lap) = 1.220424 at x = 9 (5 states; N+1 = 6)
+world 3x+7: odd x <= 100000 prime to 7: sup of the product over the distinct states (transient + one lap) = 2.293578 at x = 1119 (31 states; N+1 = 32)

@@ -1,0 +1,9 @@
+PASS 7->11->17->13 split  gaps=[1, 1, 2] P=19 W=189 d=16
+PASS 3x+5 cycle 19  gaps=[1, 1, 3] 5P=95 W=513 d=32 sin^2=27/32
+PASS 3x-1 cycle 5<->7  gaps=[1, 2] P=5 d=8 W/(dy)=9/8
+PASS 3->5->1 / 3->1
+PASS ray-29 prefix T^24  slope 2^24*3^11, 14 odd steps
+PASS ternary-class lift (k=2)  7992 lifts
+PASS finite list / reading identity (world 1)  6000 (start, depth) pairs
+PASS d*y = m^n x + delta*P and reading identity (worlds 3x+5, 3x-1, 3x+7, 5x+1)  8229 pairs
+ALL PASS

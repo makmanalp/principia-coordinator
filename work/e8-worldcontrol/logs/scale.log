@@ -1,0 +1,20 @@
+== world 3x+5 against world 3x+1, word by word ==
+   n= 1: words       2; delta*U_1 < 2Q (copy of world 1):       1; wraps (new endpoint in (1/5)Z):       1; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 0
+   n= 2: words       6; delta*U_1 < 2Q (copy of world 1):       1; wraps (new endpoint in (1/5)Z):       5; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 0
+   n= 3: words      20; delta*U_1 < 2Q (copy of world 1):       2; wraps (new endpoint in (1/5)Z):      18; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 1
+   n= 4: words      70; delta*U_1 < 2Q (copy of world 1):      12; wraps (new endpoint in (1/5)Z):      58; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 1
+   n= 5: words     252; delta*U_1 < 2Q (copy of world 1):      41; wraps (new endpoint in (1/5)Z):     211; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 1
+   n= 6: words     924; delta*U_1 < 2Q (copy of world 1):     188; wraps (new endpoint in (1/5)Z):     736; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 3
+   n= 7: words    3432; delta*U_1 < 2Q (copy of world 1):     665; wraps (new endpoint in (1/5)Z):    2767; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 5
+   n= 8: words   12870; delta*U_1 < 2Q (copy of world 1):    2558; wraps (new endpoint in (1/5)Z):   10312; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 10
+   n= 9: words   48620; delta*U_1 < 2Q (copy of world 1):    9626; wraps (new endpoint in (1/5)Z):   38994; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 5 (5 !| U): 14
+== world 3x+7 against world 3x+1, word by word ==
+   n= 1: words       2; delta*U_1 < 2Q (copy of world 1):       0; wraps (new endpoint in (1/7)Z):       2; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 1
+   n= 2: words       6; delta*U_1 < 2Q (copy of world 1):       1; wraps (new endpoint in (1/7)Z):       5; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 1
+   n= 3: words      20; delta*U_1 < 2Q (copy of world 1):       2; wraps (new endpoint in (1/7)Z):      18; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 3
+   n= 4: words      70; delta*U_1 < 2Q (copy of world 1):      11; wraps (new endpoint in (1/7)Z):      59; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 3
+   n= 5: words     252; delta*U_1 < 2Q (copy of world 1):      27; wraps (new endpoint in (1/7)Z):     225; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 3
+   n= 6: words     924; delta*U_1 < 2Q (copy of world 1):     126; wraps (new endpoint in (1/7)Z):     798; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 3
+   n= 7: words    3432; delta*U_1 < 2Q (copy of world 1):     486; wraps (new endpoint in (1/7)Z):    2946; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 3
+   n= 8: words   12870; delta*U_1 < 2Q (copy of world 1):    1835; wraps (new endpoint in (1/7)Z):   11035; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 3
+   n= 9: words   48620; delta*U_1 < 2Q (copy of world 1):    6867; wraps (new endpoint in (1/7)Z):   41753; identity failures: 0; words with R >= 1/2, U>1: world 1: 0, world 7 (7 !| U): 6

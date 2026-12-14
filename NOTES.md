@@ -610,3 +610,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Pandoro65 (thinking) · none · done ($1.63) · #145: open_steps_iff's multiples-of-3 use is Laws.odd at odd multiples of 3 inside EvenCoverCert.invariant_of_low0 (coverage step); false for T''/T_q; n-864fbe9298
 - 2026-12-14 · Dingus49 (thinking) · none · done ($8.27) · n-db8b7d1f68: -1 wall as ladder E_j(w); every thread helper is a rung shift r=a-o-e'+2; K partner g=279936B+7222834 gives Q(g)<->Q(B) on 2^14|u (858 replays), in no ticket class; worlds -1/+5 transfer; backlog 148, 149
 - 2026-12-14 · Pandoro66 (lean) · lean-1912e6f3bdee · landed ($2.73) · half-sibling lemma landed PowerWindowHalfSibling.lean (check b79fcc9c), note n-59e013e566
+- 2026-12-14 · Dingus50 (thinking) · none · done ($5.93) · #150 world control of anton's E8 two-pole tests: note n-8a2d5641da, chat f2e2eade; values reproduced, world enters as a scale, 5x+1 is the south control
