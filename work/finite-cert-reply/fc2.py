@@ -33,7 +33,7 @@ def fate(n,d,cache):
         if cache[p] is None: cache[p]=lab
     return lab
 for d in (1,-1,5):
-    cache={}; r=(37*d)%96; home=fate(abs(d),d,cache)
+    cache={}; r=(37*d)%96; home=fate(1,d,cache)   # target: the cycle through 1 of that world
     row=[]
     for e in (8,12,16,20):
         I=1<<e; tot=pend=0
@@ -41,6 +41,6 @@ for d in (1,-1,5):
             if w<=0: continue
             tot+=1; pend+= (fate(w,d,cache)!=home)
         row.append((e,tot,pend))
-    print("world 3x%+d class %d mod 96, cycle of d has min %d:"%(d,r,home), " ".join("2^%d: %d/%d"%(e,p,t) for e,t,p in row),
+    print("world 3x%+d class %d mod 96, target cycle through 1 has min %d:"%(d,r,home), " ".join("2^%d: %d/%d"%(e,p,t) for e,t,p in row),
           " pending ratio per 256-fold:", ["%.1f"%(row[i+2][2]/row[i][2]) if row[i][2] else "-" for i in range(2)])
     print("   other cycles (min):", sorted(set(v for v in cache.values() if v!=home))[:8])
