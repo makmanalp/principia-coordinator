@@ -1,2 +1,26 @@
-$ ./p controls run collatz,5x+1 --kind density --input work/matrix/inputs/lau_reach.json --samples 12
+$ ./p controls run all --kind density --input work/matrix/inputs/lau_reach.json --samples 8
+collatz      holds  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=0
+w-1          blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=43823  | 43823 failures up to 131072
+w5           blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=56253  | 56253 failures up to 131072
+w7           blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=9362  | 9362 failures up to 131072
+w13          blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=34370  | 34370 failures up to 131072
+w31          blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=2114  | 2114 failures up to 131072
+w37          blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=34398  | 34398 failures up to 131072
+w233         blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=24538  | 24538 failures up to 131072
+w269         blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=52606  | 52606 failures up to 131072
+w-139        blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=11344  | 11344 failures up to 131072
+5x+1         breaks literal  samples=8 xmax=131072 violations=5 fail_at_xmax=65126  | x=8192: reach=70, f(x)=81.92
+matthews     holds  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=0
+ouroboros    breaks literal  samples=8 xmax=131072 violations=7 fail_at_xmax=65398  | x=2048: reach=18, f(x)=20.48
+planted3     blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=21845  | 21845 failures up to 131072
+planted3pow  blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=9  | 9 failures up to 131072
+plant5       blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=61363  | 61363 failures up to 131072
+visits5      blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=61363  | 61363 failures up to 131072
+mod5-w5      blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=13107  | 13107 failures up to 131072
+pm17-w-1     blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=43823  | 43823 failures up to 131072
+pm5-w-1      blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=43823  | 43823 failures up to 131072
+pm23-w5      blind  literal  samples=8 xmax=131072 violations=0 fail_at_xmax=56253  | 56253 failures up to 131072
+
+[stderr]
+map/reduce: 21 cells, 42 chunks, peak RSS per cell 115 MB (5x+1), chunk lines in <scratch>/s51/mr/E_lau
 

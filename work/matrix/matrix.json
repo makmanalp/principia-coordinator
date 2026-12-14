@@ -1,0 +1,2868 @@
+{
+ "title": "Cheap-tests matrix: 17 controls x 13 approaches",
+ "evaluator": "Dingus68 (Fable 5.2), 14 Dec 2026",
+ "legend": {
+  "sees": "the control trips a step the approach uses (the control has teeth, the approach is not refuted)",
+  "blind": "the approach's objects go through although the conclusion is false in the control",
+  "breaks": "the approach's own stated claim covered the setting and fails there",
+  "n.a.": "the control cannot be posed for the approach, or has no failing instance in its domain",
+  "not run": "needs an object rebuilt under the control's map; prediction kept"
+ },
+ "bases": {
+  "page": "already on the controls page or in a cited note",
+  "run": "harness or evaluator script on exact integers",
+  "derived": "follows from another cell",
+  "reasoned": "paper reading by the evaluator, not Lean-checked",
+  "none": "no evidence yet"
+ },
+ "scope": "A control result about an approach is not a theorem about Collatz. Nothing here is Lean-checked except the Shield chart and the landed chain themselves.",
+ "rows": [
+  {
+   "key": "r1",
+   "name": "World transfer 3x+d",
+   "type": "scaled world"
+  },
+  {
+   "key": "r2",
+   "name": "(1/5)Z lattice refinement",
+   "type": "scaled world"
+  },
+  {
+   "key": "r3",
+   "name": "Rational-cycle integrality",
+   "type": "cycle integrality"
+  },
+  {
+   "key": "r4",
+   "name": "Planted multiples of 3",
+   "type": "label / thin plant"
+  },
+  {
+   "key": "r5",
+   "name": "5x+1",
+   "type": "other map"
+  },
+  {
+   "key": "r6",
+   "name": "Matthews-type map",
+   "type": "other map"
+  },
+  {
+   "key": "r7",
+   "name": "Ouroboros map",
+   "type": "other map"
+  },
+  {
+   "key": "r9",
+   "name": "2-adic point -1, thread points",
+   "type": "measure-zero point"
+  },
+  {
+   "key": "r10",
+   "name": "Positive-offset geometry",
+   "type": "geometry"
+  },
+  {
+   "key": "r12",
+   "name": "Offset d in world d (literal offsets)",
+   "type": "literal offset"
+  },
+  {
+   "key": "r13",
+   "name": "Wrong-target label visits 5",
+   "type": "label / thin plant"
+  },
+  {
+   "key": "r14",
+   "name": "Periodic invariant label 5|n in 3x+5",
+   "type": "literal offset"
+  },
+  {
+   "key": "r16",
+   "name": "Reflection x -> -x (3x-1)",
+   "type": "scaled world"
+  },
+  {
+   "key": "r17",
+   "name": "Balanced worlds 3x+7, 3x+37; 3x+31",
+   "type": "scaled world"
+  },
+  {
+   "key": "r18",
+   "name": "3x+5 persistent minimum 347",
+   "type": "scaled world"
+  },
+  {
+   "key": "r19",
+   "name": "Planted persistent minima",
+   "type": "label / thin plant"
+  },
+  {
+   "key": "r20",
+   "name": "3-adic ball around -1 (proposed)",
+   "type": "measure-zero point"
+  }
+ ],
+ "columns": [
+  {
+   "key": "A",
+   "name": "Forest closure",
+   "type": "transport"
+  },
+  {
+   "key": "B",
+   "name": "g identity (thread)",
+   "type": "transport"
+  },
+  {
+   "key": "C",
+   "name": "E8 north test",
+   "type": "integrality/count"
+  },
+  {
+   "key": "D",
+   "name": "E8 south test",
+   "type": "escape"
+  },
+  {
+   "key": "E",
+   "name": "Density theorems: Tao/GGM + Lau",
+   "type": "statistical"
+  },
+  {
+   "key": "F",
+   "name": "Landed coverage chain",
+   "type": "base data"
+  },
+  {
+   "key": "G",
+   "name": "Angular energy",
+   "type": "statistical"
+  },
+  {
+   "key": "H",
+   "name": "Merger and sign estimates",
+   "type": "statistical"
+  },
+  {
+   "key": "I",
+   "name": "Two branches",
+   "type": "integrality/count"
+  },
+  {
+   "key": "J",
+   "name": "Last line: relation chain + pair leaves",
+   "type": "transport"
+  },
+  {
+   "key": "K",
+   "name": "Fee tower / helper chains",
+   "type": "transport"
+  },
+  {
+   "key": "L",
+   "name": "H_wdens word count",
+   "type": "word count"
+  },
+  {
+   "key": "M",
+   "name": "Depth-uniform Shield chart",
+   "type": "transport"
+  }
+ ],
+ "cells": [
+  {
+   "row": "r1",
+   "col": "A",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "B+ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/A_forest_k18.txt",
+   "comment": "1634 rows replay in 9 worlds; off-target 4,934 (w-139) to 268,023 (w269) of 326,800; w7, w31: 0 (no teeth)"
+  },
+  {
+   "row": "r1",
+   "col": "B",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "B+ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "12 rows replay; off-target in every world with a unit cycle (w7, w31: 0)"
+  },
+  {
+   "row": "r1",
+   "col": "C",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r1",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r1",
+   "col": "E",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "B+ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/E_lau.txt, work/matrix/eval/lau_slopes.txt",
+   "comment": "reach >= 0.01x holds, slope 0.98-1.04; odd basin of 1: w233 62.6%, w269 19.7%, w-139 82.7%"
+  },
+  {
+   "row": "r1",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r1",
+   "col": "G",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r1",
+   "col": "H",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/H_u1_scaled.txt",
+   "comment": "scaled offsets: merge share 0.385147 in all 9 worlds (= Collatz), fates differ"
+  },
+  {
+   "row": "r1",
+   "col": "I",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "ds",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/I_w5_m19.txt, work/matrix/logs/I_w5_m347.txt",
+   "comment": "w5 m=19: entrance populations 2.07M and 1.69M of 2^27 (positive density); 347 reproduces row 18"
+  },
+  {
+   "row": "r1",
+   "col": "J",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/J_a6_scaled.txt",
+   "comment": "merge share 0.385147 in all 9 worlds, 320-729 of 2000 pairs disagree"
+  },
+  {
+   "row": "r1",
+   "col": "K",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "B+ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/K_s1.txt .. K_s4.txt",
+   "comment": "four stages replay scaled; 456-1,242 of 2000 buyers failed, no mechanics failure"
+  },
+  {
+   "row": "r1",
+   "col": "L",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "miss",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "transported hypothesis false at unbalanced cycle points (w5: 187, 347; w13; w233; w-139): floor 3^D/C(s-1,D-1) grows 1.05^D; blind in w269, w7, w31, w37"
+  },
+  {
+   "row": "r1",
+   "col": "M",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/M_shield2of23.txt",
+   "comment": "PARTIAL: 2 of 23 pairs; w-139 holds on 400 instances (thin failure set, sampling)"
+  },
+  {
+   "row": "r2",
+   "col": "A",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x A (w5)",
+   "comment": "same run as r1 at d = 5"
+  },
+  {
+   "row": "r2",
+   "col": "B",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x B (w5)",
+   "comment": "same run as r1 at d = 5"
+  },
+  {
+   "row": "r2",
+   "col": "C",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r2",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-8a2d5641da",
+   "comment": "the refinement is a cycle-side control; the south test empties in 3x+d worlds"
+  },
+  {
+   "row": "r2",
+   "col": "E",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x E (w5)",
+   "comment": "reach density linear in w5"
+  },
+  {
+   "row": "r2",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r2",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x G (page)",
+   "comment": "world-covariant E8 lattice"
+  },
+  {
+   "row": "r2",
+   "col": "H",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/H_u1_scaled.txt",
+   "comment": "w5 scaled: share 0.385147, 653 of 2000 pairs disagree"
+  },
+  {
+   "row": "r2",
+   "col": "I",
+   "state": "blind",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "hit",
+   "evidence": "n-a3364890cb",
+   "comment": "the word -> residue attack is covariant (b = d R mod 3^D); only the count sees world 5"
+  },
+  {
+   "row": "r2",
+   "col": "J",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x J (w5)",
+   "comment": "same run"
+  },
+  {
+   "row": "r2",
+   "col": "K",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x K (w5)",
+   "comment": "same run"
+  },
+  {
+   "row": "r2",
+   "col": "L",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "miss",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "integer targets in world 5 are (1/5)Z points of world 1: F >= 24.3 (D=17) .. 9.4e13 (D=544) at z = 347"
+  },
+  {
+   "row": "r2",
+   "col": "M",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x M (w5)",
+   "comment": "same run, partial input"
+  },
+  {
+   "row": "r3",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "C",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r3",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r4",
+   "col": "A",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent: holds, callers prime to 3"
+  },
+  {
+   "row": "r4",
+   "col": "B",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "holds on planted3 and planted3pow: callers never meet the plant (failure set disjoint)"
+  },
+  {
+   "row": "r4",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-4f5997e988",
+   "comment": "a planted divergent class is not a parity word; the north test is about cycles"
+  },
+  {
+   "row": "r4",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r4",
+   "col": "E",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent: planted3 reach 2/3, planted3pow 9 failures"
+  },
+  {
+   "row": "r4",
+   "col": "F",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r4",
+   "col": "G",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r4",
+   "col": "H",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "as",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/H_u1_literal.txt, work/matrix/eval/emp_depth.txt",
+   "comment": "planted3: 1,333 of 2,000 pairs disagree, sampled share 0.13 (k=16) vs 0.385; planted3pow blind"
+  },
+  {
+   "row": "r4",
+   "col": "I",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "sees",
+   "prediction_code": "ms",
+   "hit": "hit",
+   "evidence": "n-a3364890cb, n-864fbe9298",
+   "comment": "first failing step: 'least failed m coprime to six' (multiples of 3 never take an odd step); counts U, V unchanged"
+  },
+  {
+   "row": "r4",
+   "col": "J",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/J_a6_literal.txt, work/matrix/logs/J_a0_literal.txt",
+   "comment": "a >= 1: both arms prime to 3, holds (disjoint); a = 0 would see (1,334 of 2,000 disagree)"
+  },
+  {
+   "row": "r4",
+   "col": "K",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/K_s1.txt",
+   "comment": "holds, 0 failed buyers: failure set disjoint from buyers 82 mod 576"
+  },
+  {
+   "row": "r4",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-20576686e0",
+   "comment": "words never meet multiples of 3 (F = 0 there by definition)"
+  },
+  {
+   "row": "r4",
+   "col": "M",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/M_shield2of23.txt",
+   "comment": "PARTIAL (2 of 23): holds, disjoint"
+  },
+  {
+   "row": "r5",
+   "col": "A",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "literal breaks is uninformative"
+  },
+  {
+   "row": "r5",
+   "col": "B",
+   "state": "not run",
+   "basis": "none",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": null,
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "literal 'breaks' is uninformative (3x+1 identity under 5x+1); g not rebuilt"
+  },
+  {
+   "row": "r5",
+   "col": "C",
+   "state": "not run",
+   "basis": "none",
+   "prediction": "sees",
+   "prediction_code": "ds",
+   "hit": null,
+   "evidence": "n-8a2d5641da",
+   "comment": "north word list not rebuilt for multiplier 5 (Paper there: the lattice does not know the multiplier)"
+  },
+  {
+   "row": "r5",
+   "col": "D",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r5",
+   "col": "E",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "S+as",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/E_lau.txt, work/matrix/eval/lau_slopes.txt",
+   "comment": "reach >= 0.01x violated from x = 8192; slope 0.58 (last half 0.62), toward 0.65"
+  },
+  {
+   "row": "r5",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r5",
+   "col": "G",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/G_ang_5x1.txt",
+   "comment": "reach-1 set 1,173 of 131,072, far below the floor x^0.867; Collatz baseline trips only because the proxy is one-sided"
+  },
+  {
+   "row": "r5",
+   "col": "H",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "as",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/H_u1_literal.txt, work/matrix/eval/emp_depth.txt",
+   "comment": "merge share 0.0025 (k=16) vs 0.385; saturates at 0.008 by k=256"
+  },
+  {
+   "row": "r5",
+   "col": "I",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "sees",
+   "prediction_code": "ms",
+   "hit": "hit",
+   "evidence": "n-a3364890cb, work/matrix/logs/I_5x+1_m13.txt",
+   "comment": "Lau, Inselmann and descent inputs fail; the target itself is TRUE there (entrance counts grow like N^0.65)"
+  },
+  {
+   "row": "r5",
+   "col": "J",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "miss",
+   "evidence": "work/matrix/logs/J_a6_literal.txt, work/matrix/eval/emp_merge.txt",
+   "comment": "merged share 0.0025 vs 0.385 (drop > 1/3): leaves stop merging"
+  },
+  {
+   "row": "r5",
+   "col": "K",
+   "state": "not run",
+   "basis": "none",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": null,
+   "evidence": "work/matrix/logs/K_s1.txt",
+   "comment": "literal 'breaks' uninformative; tower not rebuilt under 5x+1"
+  },
+  {
+   "row": "r5",
+   "col": "L",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "miss",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "5-adic analogue: floor 5^D/C(s-1,D-1) at cycle 13 (q/l = 3/7) grows 8.3 -> 4.0e4 (D = 3..384); weak (rate 1.017^D)"
+  },
+  {
+   "row": "r5",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r6",
+   "col": "A",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r6",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-4f5997e988",
+   "comment": "a mod-3 map has no 2-adic thread"
+  },
+  {
+   "row": "r6",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-8a2d5641da",
+   "comment": "E8 set-up needs multipliers prime to the base"
+  },
+  {
+   "row": "r6",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-8a2d5641da",
+   "comment": "same"
+  },
+  {
+   "row": "r6",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r6",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r6",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-8a2d5641da",
+   "comment": "same"
+  },
+  {
+   "row": "r6",
+   "col": "H",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "as",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/H_u1_literal.txt, work/matrix/eval/emp_depth.txt",
+   "comment": "no synchronous merge at any depth to 256 (sampled share 0.000)"
+  },
+  {
+   "row": "r6",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r6",
+   "col": "J",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "miss",
+   "evidence": "work/matrix/logs/J_a6_literal.txt, work/matrix/eval/emp_merge.txt",
+   "comment": "merged share 0.000; low weight: J's pair relation is built for base 2, multiplier 3"
+  },
+  {
+   "row": "r6",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r6",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r6",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r7",
+   "col": "A",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r7",
+   "col": "B",
+   "state": "not run",
+   "basis": "none",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": null,
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "literal 'breaks' uninformative; g not rebuilt"
+  },
+  {
+   "row": "r7",
+   "col": "C",
+   "state": "not run",
+   "basis": "none",
+   "prediction": "sees",
+   "prediction_code": "ds",
+   "hit": null,
+   "evidence": "backlog #146",
+   "comment": "north test not rebuilt for the Ouroboros multipliers"
+  },
+  {
+   "row": "r7",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-8a2d5641da",
+   "comment": "band weights are defined for one multiplier"
+  },
+  {
+   "row": "r7",
+   "col": "E",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "work/matrix/logs/E_lau.txt, work/matrix/eval/lau_slopes.txt",
+   "comment": "SPLIT: Tao/GGM half blind (page); Lau-shaped proxy at target 1 breaks, reach(1) ~ x^0.50 on 2^10..2^17"
+  },
+  {
+   "row": "r7",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r7",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "hit",
+   "evidence": "work/matrix/eval/lau_slopes.txt",
+   "comment": "reach-1 set ~ x^0.50, below the floor x^0.867 (same proxy as r5); E8 object not rebuilt"
+  },
+  {
+   "row": "r7",
+   "col": "H",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "miss",
+   "evidence": "work/matrix/eval/emp_depth.txt, work/matrix/logs/H_u1_literal.txt",
+   "comment": "harness share 0 is an artefact (modulus 10); sampled share 0.170 (k=16) saturating at 0.178 (k=256); Collatz 0.381 -> 0.607"
+  },
+  {
+   "row": "r7",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r7",
+   "col": "J",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "miss",
+   "evidence": "work/matrix/eval/emp_merge.txt, work/matrix/logs/J_a6_literal.txt",
+   "comment": "sampled merged share 0.164 vs 0.384 (drop 57%)"
+  },
+  {
+   "row": "r7",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r7",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r7",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "A",
+   "state": "breaks",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "X",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "B",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-b85df88e51",
+   "comment": "a single 2-adic point carries no energy"
+  },
+  {
+   "row": "r9",
+   "col": "H",
+   "state": "blind",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "hit",
+   "evidence": "n-4a703cfe73",
+   "comment": "an O(1/sqrt t) exceptional set can hold any single thread point"
+  },
+  {
+   "row": "r9",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-a3364890cb",
+   "comment": "the cap m^512 <= N excludes m near -1 mod 2^(5j)"
+  },
+  {
+   "row": "r9",
+   "col": "J",
+   "state": "breaks",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "X",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r9",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-cba029a4ff",
+   "comment": "chart limit points are natural numbers"
+  },
+  {
+   "row": "r10",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "C",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-8a2d5641da",
+   "comment": "definiteness is a cycle-side statement"
+  },
+  {
+   "row": "r10",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "G",
+   "state": "blind",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "hit",
+   "evidence": "n-9d640674a1 (via CONTROLS row 10)",
+   "comment": "3x+5 has the same positive E8 geometry"
+  },
+  {
+   "row": "r10",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r10",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "H",
+   "state": "breaks",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "X",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent: share 0 for u = 1, 2, 3 in all 8 worlds d != +-1; u = 5 in w5 gives 0.385147"
+  },
+  {
+   "row": "r12",
+   "col": "I",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "breaks",
+   "prediction_code": "mx",
+   "hit": "coarse",
+   "evidence": "n-016d6fa415 sec. 6",
+   "comment": "Proposition U fails exactly on offsets not divisible by d, and the note states this scope ('row 12: pass'); so sees, not breaks"
+  },
+  {
+   "row": "r12",
+   "col": "J",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "S+as",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/J_a6_literal.txt",
+   "comment": "merge share 0 in all 8 worlds with d != +-1; w-1 blind at 0.385147"
+  },
+  {
+   "row": "r12",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r12",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r13",
+   "col": "A",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/A_forest_k18.txt",
+   "comment": "identities replay; 304,395 of 326,800 instances visit 5"
+  },
+  {
+   "row": "r13",
+   "col": "B",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "2,227 of 2,400 off target"
+  },
+  {
+   "row": "r13",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r13",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r13",
+   "col": "E",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/E_lau.txt",
+   "comment": "bound holds, 61,363 failures"
+  },
+  {
+   "row": "r13",
+   "col": "F",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "sees",
+   "prediction_code": "ms",
+   "hit": "hit",
+   "evidence": "n-165bb9f4c9 sec. 3b",
+   "comment": "P5(n) <-> P5(Tn) fails only at n = 5: the odd law at 5 (or the verified range) is where the chain stops; lemma name not pinned"
+  },
+  {
+   "row": "r13",
+   "col": "G",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r13",
+   "col": "H",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/H_u1_literal.txt",
+   "comment": "share 0.385147 = baseline, 169 of 2,000 pairs disagree"
+  },
+  {
+   "row": "r13",
+   "col": "I",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r13",
+   "col": "J",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/J_a6_literal.txt",
+   "comment": "share 0.385147, 111 of 2,000 disagree"
+  },
+  {
+   "row": "r13",
+   "col": "K",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent: least failed buyer 2386"
+  },
+  {
+   "row": "r13",
+   "col": "L",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r13",
+   "col": "M",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/M_shield2of23.txt",
+   "comment": "PARTIAL: 369 of 400 off target"
+  },
+  {
+   "row": "r14",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "miss",
+   "evidence": "work/matrix/logs/A_forest_k18.txt",
+   "comment": "scaled: holds, 0 off target (5 | n is constant on the scaled lattice): no teeth; predicted blind"
+  },
+  {
+   "row": "r14",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "miss",
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "same: holds, no teeth"
+  },
+  {
+   "row": "r14",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r14",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r14",
+   "col": "E",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/E_lau.txt",
+   "comment": "bound holds, 13,107 failures"
+  },
+  {
+   "row": "r14",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r14",
+   "col": "G",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r14",
+   "col": "H",
+   "state": "breaks",
+   "basis": "derived",
+   "prediction": "breaks",
+   "prediction_code": "=x",
+   "hit": "hit",
+   "evidence": "r12 x H; work/matrix/logs/H_u1_literal.txt",
+   "comment": "literal offsets 1, 2, 3: share 0, 800 of 2,000 disagree; offset 5: share 0.385147"
+  },
+  {
+   "row": "r14",
+   "col": "I",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "ds",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/I_w5_m5.txt",
+   "comment": "failed class 5Z has minimum 5 with entrances 25, 425, 1705 populated (Collatz's own census times 1/5)"
+  },
+  {
+   "row": "r14",
+   "col": "J",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent in literal mode (share 0); scaled 'holds' is the wrong mode for this row"
+  },
+  {
+   "row": "r14",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "run",
+   "prediction": "n.a.",
+   "prediction_code": "an",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/K_s1.txt",
+   "comment": "scaled: holds, 0 failed buyers (as predicted)"
+  },
+  {
+   "row": "r14",
+   "col": "L",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "the failed class is the scaled trivial cycle (mean gap 2): floor decays"
+  },
+  {
+   "row": "r14",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "miss",
+   "evidence": "work/matrix/logs/M_shield2of23.txt",
+   "comment": "same as A; PARTIAL"
+  },
+  {
+   "row": "r16",
+   "col": "A",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent"
+  },
+  {
+   "row": "r16",
+   "col": "B",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent"
+  },
+  {
+   "row": "r16",
+   "col": "C",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r16",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r16",
+   "col": "E",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent"
+  },
+  {
+   "row": "r16",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r16",
+   "col": "G",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r16",
+   "col": "H",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent"
+  },
+  {
+   "row": "r16",
+   "col": "I",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "census: m = 5 and 17 populated"
+  },
+  {
+   "row": "r16",
+   "col": "J",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/J_a6_literal.txt, work/matrix/eval/emp_depth.txt",
+   "comment": "share 0.385147 literal and scaled; depth profile equals Collatz's to k = 256 within noise"
+  },
+  {
+   "row": "r16",
+   "col": "K",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/K_s1.txt",
+   "comment": "1,184 of 2,000 buyers failed, mechanics fine"
+  },
+  {
+   "row": "r16",
+   "col": "L",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "miss",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "the restriction z >= 1 is sign-sensitive: floor at z = 5 is 1.7e5 (D=64), at 17 is 1.7e8 (D=224)"
+  },
+  {
+   "row": "r16",
+   "col": "M",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/M_shield2of23.txt",
+   "comment": "PARTIAL: 129 of 402 off target"
+  },
+  {
+   "row": "r17",
+   "col": "A",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/A_forest_k18.txt",
+   "comment": "w37: 100,589 off target; w7, w31: holds (every sampled unit shares the fate of 1: no teeth)"
+  },
+  {
+   "row": "r17",
+   "col": "B",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "w37 blind; w7, w31 no teeth"
+  },
+  {
+   "row": "r17",
+   "col": "C",
+   "state": "sees",
+   "basis": "page",
+   "prediction": "sees",
+   "prediction_code": "S+ds",
+   "hit": null,
+   "evidence": "n-eb51b2fb80",
+   "comment": "page state kept; reruns on w37, w31 not run"
+  },
+  {
+   "row": "r17",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r17",
+   "col": "E",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent: w7 6/7, w31 30/31"
+  },
+  {
+   "row": "r17",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r17",
+   "col": "G",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r17",
+   "col": "H",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent via w37"
+  },
+  {
+   "row": "r17",
+   "col": "I",
+   "state": "sees",
+   "basis": "run",
+   "prediction": "sees",
+   "prediction_code": "ds",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/I_w7_m7.txt, work/matrix/logs/I_w37_m37.txt, work/matrix/logs/I_w31_m31.txt",
+   "comment": "at m = d the entrances e = 8, 10 are populated (ratio 24.7-24.8 = Collatz's 24.83); unit cycles 19, 23, 29 of w37 not run"
+  },
+  {
+   "row": "r17",
+   "col": "J",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/J_a6_scaled.txt",
+   "comment": "w37: 729 of 2,000 disagree; w7, w31 no teeth"
+  },
+  {
+   "row": "r17",
+   "col": "K",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/K_s1.txt",
+   "comment": "w37: 1,173 failed buyers; w7, w31 no teeth"
+  },
+  {
+   "row": "r17",
+   "col": "L",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "all cycles have mean gap >= 1.917 > 1.6418: the floor decays"
+  },
+  {
+   "row": "r17",
+   "col": "M",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/M_shield2of23.txt",
+   "comment": "PARTIAL: w37 161 of 400 off target"
+  },
+  {
+   "row": "r18",
+   "col": "A",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x A (w5)",
+   "comment": "instances with fates 19, 187, 347 present"
+  },
+  {
+   "row": "r18",
+   "col": "B",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x B (w5)",
+   "comment": "same run"
+  },
+  {
+   "row": "r18",
+   "col": "C",
+   "state": "not run",
+   "basis": "none",
+   "prediction": "sees",
+   "prediction_code": "ds",
+   "hit": null,
+   "evidence": "n-8a2d5641da",
+   "comment": "E8 north rerun on the 347 cycle not run (expected sees, as r2)"
+  },
+  {
+   "row": "r18",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r18",
+   "col": "E",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "r1 x E (w5)",
+   "comment": "reach density linear in w5; label entrance:347 not run"
+  },
+  {
+   "row": "r18",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r18",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "hit",
+   "evidence": "r1 x G (page)",
+   "comment": "same world as r1"
+  },
+  {
+   "row": "r18",
+   "col": "H",
+   "state": "breaks",
+   "basis": "derived",
+   "prediction": "breaks",
+   "prediction_code": "=x",
+   "hit": "hit",
+   "evidence": "r12 x H",
+   "comment": "literal offsets in 3x+5"
+  },
+  {
+   "row": "r18",
+   "col": "I",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "census reproduces 283,426 / 12,095 / 30,717"
+  },
+  {
+   "row": "r18",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r18",
+   "col": "K",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/K_s1.txt",
+   "comment": "w5: least failed buyer 1562 has fates 187 / 347"
+  },
+  {
+   "row": "r18",
+   "col": "L",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "miss",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "347 is an unbalanced cycle point (q/l = 17/27 > 0.6091)"
+  },
+  {
+   "row": "r18",
+   "col": "M",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "r1 x M (w5)",
+   "comment": "partial input"
+  },
+  {
+   "row": "r19",
+   "col": "A",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/A_forest_k18.txt",
+   "comment": "plant5: 304,395 of 326,800 off target, no arm through 5 before its clock"
+  },
+  {
+   "row": "r19",
+   "col": "B",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/B_g.txt",
+   "comment": "all four plants blind"
+  },
+  {
+   "row": "r19",
+   "col": "C",
+   "state": "blind",
+   "basis": "reasoned",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "hit",
+   "evidence": "n-016d6fa415 (a)",
+   "comment": "the planted cycle {5, 10} is not a parity word"
+  },
+  {
+   "row": "r19",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r19",
+   "col": "E",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/E_lau.txt",
+   "comment": "bound holds in all four"
+  },
+  {
+   "row": "r19",
+   "col": "F",
+   "state": "sees",
+   "basis": "reasoned",
+   "prediction": "sees",
+   "prediction_code": "ms",
+   "hit": "hit",
+   "evidence": "n-165bb9f4c9 sec. 3b",
+   "comment": "T'(5) = 10 contradicts the odd law at n = 5; lemma name not pinned"
+  },
+  {
+   "row": "r19",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "mb",
+   "hit": "hit",
+   "evidence": "r13 x G (page)",
+   "comment": "plant5 is the label visits 5"
+  },
+  {
+   "row": "r19",
+   "col": "H",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/H_u1_scaled.txt, work/matrix/logs/H_u1_literal.txt",
+   "comment": "scaled plants blind at 0.385147; plant5 literal blind"
+  },
+  {
+   "row": "r19",
+   "col": "I",
+   "state": "sees",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "S",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "census: m = 23 via 29, 121"
+  },
+  {
+   "row": "r19",
+   "col": "J",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/J_a6_scaled.txt",
+   "comment": "blind at 0.385147; plant5 literal blind"
+  },
+  {
+   "row": "r19",
+   "col": "K",
+   "state": "blind",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "B",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": "run-consistent"
+  },
+  {
+   "row": "r19",
+   "col": "L",
+   "state": "blind",
+   "basis": "derived",
+   "prediction": "blind",
+   "prediction_code": "=b",
+   "hit": "hit",
+   "evidence": "work/matrix/eval/wdens_cyc.txt",
+   "comment": "plant5 changes no word; pm23-w5 has q/l = 3/5 (floor flat); the 3x-1 members are r16"
+  },
+  {
+   "row": "r19",
+   "col": "M",
+   "state": "blind",
+   "basis": "run",
+   "prediction": "blind",
+   "prediction_code": "ab",
+   "hit": "hit",
+   "evidence": "work/matrix/logs/M_shield2of23.txt",
+   "comment": "PARTIAL"
+  },
+  {
+   "row": "r20",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "prediction": "n.a.",
+   "prediction_code": "mn",
+   "hit": "hit",
+   "evidence": "n-a3364890cb",
+   "comment": "the target claims no all-residue bound"
+  },
+  {
+   "row": "r20",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "L",
+   "state": "breaks",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "X",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  },
+  {
+   "row": "r20",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "page",
+   "prediction": null,
+   "prediction_code": "N",
+   "hit": null,
+   "evidence": "docs/CONTROLS.md, BRIEF.md",
+   "comment": ""
+  }
+ ],
+ "summary": {
+  "cells": 221,
+  "states": {
+   "blind": 78,
+   "sees": 35,
+   "n.a.": 96,
+   "not run": 6,
+   "breaks": 6
+  },
+  "bases": {
+   "run": 50,
+   "page": 118,
+   "reasoned": 27,
+   "derived": 20,
+   "none": 6
+  },
+  "predicted": 104,
+  "scored": 97,
+  "strict_hits": 84,
+  "coarse_hits": 85,
+  "by_row_type": {
+   "geometry": {
+    "scored": 2,
+    "strict": 2,
+    "coarse": 2
+   },
+   "label / thin plant": {
+    "scored": 25,
+    "strict": 25,
+    "coarse": 25
+   },
+   "literal offset": {
+    "scored": 10,
+    "strict": 6,
+    "coarse": 7
+   },
+   "measure-zero point": {
+    "scored": 5,
+    "strict": 5,
+    "coarse": 5
+   },
+   "other map": {
+    "scored": 16,
+    "strict": 11,
+    "coarse": 11
+   },
+   "scaled world": {
+    "scored": 39,
+    "strict": 35,
+    "coarse": 35
+   }
+  },
+  "by_col_type": {
+   "base data": {
+    "scored": 2,
+    "strict": 2,
+    "coarse": 2
+   },
+   "escape": {
+    "scored": 4,
+    "strict": 4,
+    "coarse": 4
+   },
+   "integrality/count": {
+    "scored": 12,
+    "strict": 11,
+    "coarse": 12
+   },
+   "statistical": {
+    "scored": 26,
+    "strict": 25,
+    "coarse": 25
+   },
+   "transport": {
+    "scored": 44,
+    "strict": 38,
+    "coarse": 38
+   },
+   "word count": {
+    "scored": 9,
+    "strict": 4,
+    "coarse": 4
+   }
+  },
+  "by_col": {
+   "A": {
+    "scored": 7,
+    "strict": 6,
+    "coarse": 6
+   },
+   "B": {
+    "scored": 9,
+    "strict": 8,
+    "coarse": 8
+   },
+   "C": {
+    "scored": 3,
+    "strict": 3,
+    "coarse": 3
+   },
+   "D": {
+    "scored": 4,
+    "strict": 4,
+    "coarse": 4
+   },
+   "E": {
+    "scored": 7,
+    "strict": 7,
+    "coarse": 7
+   },
+   "F": {
+    "scored": 2,
+    "strict": 2,
+    "coarse": 2
+   },
+   "G": {
+    "scored": 8,
+    "strict": 8,
+    "coarse": 8
+   },
+   "H": {
+    "scored": 11,
+    "strict": 10,
+    "coarse": 10
+   },
+   "I": {
+    "scored": 9,
+    "strict": 8,
+    "coarse": 9
+   },
+   "J": {
+    "scored": 11,
+    "strict": 8,
+    "coarse": 8
+   },
+   "K": {
+    "scored": 7,
+    "strict": 7,
+    "coarse": 7
+   },
+   "L": {
+    "scored": 9,
+    "strict": 4,
+    "coarse": 4
+   },
+   "M": {
+    "scored": 10,
+    "strict": 9,
+    "coarse": 9
+   }
+  },
+  "by_basis": {
+   "derived": {
+    "scored": 20,
+    "strict": 20,
+    "coarse": 20
+   },
+   "reasoned": {
+    "scored": 27,
+    "strict": 21,
+    "coarse": 22
+   },
+   "run": {
+    "scored": 50,
+    "strict": 43,
+    "coarse": 43
+   }
+  },
+  "misses": [
+   {
+    "row": "r1",
+    "col": "L",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r2",
+    "col": "L",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r5",
+    "col": "J",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r5",
+    "col": "L",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r6",
+    "col": "J",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r7",
+    "col": "H",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r7",
+    "col": "J",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r12",
+    "col": "I",
+    "predicted": "breaks",
+    "state": "sees",
+    "kind": "coarse"
+   },
+   {
+    "row": "r14",
+    "col": "A",
+    "predicted": "blind",
+    "state": "n.a.",
+    "kind": "miss"
+   },
+   {
+    "row": "r14",
+    "col": "B",
+    "predicted": "blind",
+    "state": "n.a.",
+    "kind": "miss"
+   },
+   {
+    "row": "r14",
+    "col": "M",
+    "predicted": "blind",
+    "state": "n.a.",
+    "kind": "miss"
+   },
+   {
+    "row": "r16",
+    "col": "L",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   },
+   {
+    "row": "r18",
+    "col": "L",
+    "predicted": "blind",
+    "state": "sees",
+    "kind": "miss"
+   }
+  ]
+ }
+}

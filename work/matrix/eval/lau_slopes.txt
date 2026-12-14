@@ -1,0 +1,9 @@
+5x+1 breaks slope 0.583 last-half 0.620 [25, 33, 48, 70, 113, 158, 259, 410] share@max 0.0031
+ouroboros breaks slope 0.498 last-half 0.498 [12, 18, 25, 34, 49, 70, 98, 138] share@max 0.0011
+matthews holds slope 1.000 last-half 1.000 [512, 1024, 2048, 4096, 8192, 16384, 32768, 65536] share@max 0.5000
+w233 blind slope 0.987 last-half 1.005 [351, 654, 1267, 2528, 5067, 10197, 20474, 40998] share@max 0.3128
+w269 blind slope 1.037 last-half 1.000 [86, 174, 373, 785, 1616, 3251, 6487, 12930] share@max 0.0986
+w-139 blind slope 0.976 last-half 1.007 [484, 915, 1715, 3335, 6675, 13467, 27091, 54192] share@max 0.4135
+w7 blind slope 1.000 last-half 1.000 [439, 878, 1755, 3511, 7022, 14043, 28087, 56174] share@max 0.4286
+w31 blind slope 1.000 last-half 1.000 [495, 991, 1982, 3964, 7928, 15855, 31711, 63422] share@max 0.4839
+planted3pow blind slope 1.002 last-half 1.000 [507, 1019, 2042, 4089, 8185, 16376, 32759, 65527] share@max 0.4999

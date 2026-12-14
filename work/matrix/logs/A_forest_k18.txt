@@ -1,0 +1,26 @@
+$ ./p controls run all --kind identity --input work/matrix/inputs/forest_k18.tsv --chunk 500
+collatz      holds  literal  rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=0
+w-1          blind  scaled   rows=1634 symbolic=1634 instances=328434 mech_fail=0 off_target=109118  | row 0 t=1: x=68686917862699214 has fate 5, not 1
+w5           blind  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=137357  | row 0 t=1: x=579944071785810938 has fate 19, not 1
+w7           holds  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=0
+w13          blind  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=87816  | row 0 t=1: x=1261620277016626570 has fate 287, not 1
+w31          holds  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=0
+w37          blind  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=100589  | row 0 t=1: x=3306648892709073466 has fate 29, not 19
+w233         blind  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=121217  | row 0 t=5: x=20623301694930261122 has fate 919, not 5
+w269         blind  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=268023  | row 0 t=1: x=23075258844402726794 has fate 55, not 331
+w-139        blind  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=4934  | row 0 t=83: x=929280745988325338 has fate 1291, not -6422
+5x+1         breaks literal  rows=1634 symbolic=0 instances=326800 mech_fail=326800 off_target=0  | row 0 t=0: T^46(85209525653851954) != T^0(12666443674895)
+matthews     breaks literal  rows=1634 symbolic=0 instances=326800 mech_fail=326800 off_target=0  | row 0 t=0: T^46(85209525653851954) != T^0(12666443674895)
+ouroboros    breaks literal  rows=1634 symbolic=0 instances=326800 mech_fail=326800 off_target=0  | row 0 t=0: T^46(85209525653851954) != T^0(12666443674895)
+planted3     holds  literal  rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=0
+planted3pow  holds  literal  rows=1634 symbolic=0 instances=326800 mech_fail=0 off_target=0
+plant5       blind  literal  rows=1634 symbolic=0 instances=326800 mech_fail=0 off_target=304395  | row 0 t=0: x=85209525653851954 has fate 5, not 1
+visits5      blind  literal  rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=304395  | row 0 t=0: x=85209525653851954 has fate True, not False
+mod5-w5      holds  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=0
+pm17-w-1     blind  scaled   rows=1634 symbolic=1634 instances=328434 mech_fail=0 off_target=109118  | row 0 t=1: x=68686917862699214 has fate (5, None), not (1, None)
+pm5-w-1      blind  scaled   rows=1634 symbolic=1634 instances=328434 mech_fail=0 off_target=109118  | row 0 t=1: x=68686917862699214 has fate (5, 7), not (1, None)
+pm23-w5      blind  scaled   rows=1634 symbolic=1634 instances=326800 mech_fail=0 off_target=137357  | row 0 t=1: x=579944071785810938 has fate (19, None), not (1, None)
+
+[stderr]
+map/reduce: 21 cells, 84 chunks, peak RSS per cell 114 MB (plant5), chunk lines in <scratch>/s51/mr/A_forest_k18
+
