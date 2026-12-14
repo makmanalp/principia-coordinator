@@ -6,6 +6,10 @@ Writes data.json beside this file:
   graph    - a ~50-node citation sample around our barrier / control notes
              (seed notes fetched with `./p note`; other titles from log/notes_cache)
   forest   - the k = 18 Shield sub-ray forest (110 leaves, work/critic-barriers/k18c-used/leaves.txt)
+  matrix   - the 17 x 13 cheap-tests matrix (work/matrix/matrix.json)
+  barriers - the barriers x approaches table v2 (work/barriers-table/barriers.json)
+build_site.py refreshes rosetta, matrix and barriers from their sources on every build (no network), so
+this script is only needed to refresh the graph and the forest.
 Run from the repo root:  python3 -I work/viz-ideas/build_data.py
 """
 import json, os, re, subprocess, sys
@@ -167,9 +171,37 @@ def forest():
     return {"A": 12795861003431698, "S": 23110532361879552, "leaves": leaves}
 
 
+def matrix():
+    """Cheap-tests matrix (17 controls x 13 approaches), slimmed from work/matrix/matrix.json.
+    cells: "row|col" -> [state, basis, evidence, comment, prediction, hit]."""
+    m = json.load(open(os.path.join(ROOT, "work/matrix/matrix.json"), encoding="utf-8"))
+    cells = {c["row"] + "|" + c["col"]: [c["state"], c.get("basis") or "", c.get("evidence") or "", c.get("comment") or "",
+                                         c.get("prediction") or "", c.get("hit") or ""] for c in m["cells"]}
+    sm = m["summary"]
+    assert len(cells) == len(m["rows"]) * len(m["columns"]) == sm["cells"]
+    return {"title": m["title"], "evaluator": m["evaluator"], "scope": m["scope"], "legend": m["legend"], "bases": m["bases"],
+            "rows": [[r["key"], r["name"], r["type"]] for r in m["rows"]], "cols": [[c["key"], c["name"], c["type"]] for c in m["columns"]],
+            "cells": cells, "summary": {k: sm[k] for k in ("cells", "states", "predicted", "scored", "strict_hits", "coarse_hits")}}
+
+
+def barriers():
+    """Barriers x approaches (v2), slimmed from work/barriers-table/barriers.json.
+    cells: "row|col" -> [state, basis, evidence, comment]; rows: [key, name, type, extra]."""
+    b = json.load(open(os.path.join(ROOT, "work/barriers-table/barriers.json"), encoding="utf-8"))
+    rows = []
+    for r in b["rows"]:
+        extra = {k: r[k] for k in ("source", "family", "status", "not_excluded", "mapping", "matrix_rows") if k in r}
+        rows.append([r["key"], r["name"], r["type"], extra])
+    cells = {c["row"] + "|" + c["col"]: [c["state"], c.get("basis") or "", c.get("evidence") or "", c.get("comment") or ""] for c in b["cells"]}
+    assert len(cells) == len(rows) * len(b["columns"]) == b["summary"]["cells"]
+    return {"title": b["title"], "evaluator": b["evaluator"], "version": b["version"], "scope": b["scope"], "legend": b["legend"],
+            "bases": b["bases"], "rows": rows, "cols": [[c["key"], c["name"], c["type"]] for c in b["columns"]], "cells": cells,
+            "special": [[c["row"], c["col"], c["state"], c.get("basis") or "", c.get("evidence") or "", c.get("comment") or ""] for c in b["special_cells"]]}
+
+
 if __name__ == "__main__":
     ros = rosetta()
-    data = {"rosetta": ros, "graph": graph(ros=ros), "forest": forest()}
+    data = {"rosetta": ros, "graph": graph(ros=ros), "forest": forest(), "matrix": matrix(), "barriers": barriers()}
     json.dump(data, open(OUT, "w"), separators=(",", ":"))
     g = data["graph"]
     print("rosetta rows", len(data["rosetta"]), "| graph nodes", len(g["nodes"]), "edges", len(g["edges"]), Counter(n["kind"] for n in g["nodes"]),

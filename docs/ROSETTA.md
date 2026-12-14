@@ -1,5 +1,7 @@
 # Rosetta: project terms and results vs the outside literature
 
+Look terms up with `./p rosetta lookup <term>` (`--external` for Terras, Syracuse, ...); dump the parsed table with `./p rosetta dump --json|--csv|--md [--grade G]`; lint drafts with `./p rosetta lint <file|-|n-id>` (flags project terms used without a gloss; exit 1 if any). Keep rows in the 5-column format so the parser sees them; extend `ALIASES` in `principia/rosetta.py` for new vocabulary.
+
 A running map from Principia/Collatz vocabulary and results to standard terms and known results. Add a row whenever a worker
 finds that something "new" is known under another name, or that a project term has a standard equivalent.
 Status: **Same** (identical up to notation) · **Special case** (ours is a case of theirs, or the reverse) · **Cousin**

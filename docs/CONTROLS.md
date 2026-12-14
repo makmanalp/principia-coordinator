@@ -2,7 +2,7 @@
 
 A checklist of quick tests that any proposed estimate, certificate or reduction step must pass. Each control is a setting where the conclusion is known to be **false**, or where a step is known to break. An argument that still "works" there is wrong or incomplete. Run these before spending money on a full write-up, and cite them in critiques ("passes the 3x+5 test", "fails the (1/5)ℤ test").
 
-Labels: Paper = argument, Computed = exact integers. Run the computable rows on a candidate with `./p controls` (docs/CLI.md; runs are map/reduce, one short process per control and chunk: never `run all` on a big input without `--chunk`). All are ours unless credited. Add a row when a run finds a new control.
+Labels: Paper = argument, Computed = exact integers. Quickstart for outside agents: docs/CHEAP-TESTS.md (`controls check`). Run the computable rows on a candidate with `./p controls` (docs/CLI.md; runs are map/reduce, one short process per control and chunk: never `run all` on a big input without `--chunk`). All are ours unless credited. Add a row when a run finds a new control.
 
 | # | Control | What it catches | Where it is known false or breaks | Tools / source |
 |---|---|---|---|---|

@@ -52,6 +52,7 @@ Post `collatz_part_update` (Goal / Did / Result / Next) when you start, then at 
 - [ ] `collatz_note` title ≤ 160 characters.
 - [ ] `collatz_part_done` write-up: Lean names, check ID, what's open, and a paragraph starting "Connection to Collatz:" giving the chain result ⇒ named Lean statements ⇒ noDivergentOrbit / noNontrivialCycle, naming every unproved link and whether it proves, reduces or only supports a link.
 - [ ] Every delegated task's "why" ≥ 40 characters and names noDivergentOrbit or noNontrivialCycle (or says "no known chain").
+- [ ] Note drafts: run `./p rosetta lint <draft>` and gloss flagged terms (external equivalent in parentheses).
 - [ ] At most 30 checks waiting per account (round-robin queue since 12 Dec).
 
 Then, as your very last tool call: `./p finish <YourName> <lean|thinking|exploration> <part-id|none> <landed|done|released|blocked> "<one-line result with note ids>"` (logs cost, appends NOTES.md and the digest, removes your claim, commits: the one exception to "leave the repo to the coordinator"). Then report and stop:

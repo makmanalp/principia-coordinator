@@ -29,6 +29,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
   lit <source>|all <q>  literature search, local first (lit local|cache <q>): arxiv zbmath mo mse oeis crossref loogle leansearch (+ s2 openalex exa
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`
+  rosetta <cmd>         terminology: lookup <term> [--external] | dump [--md|--json|--csv] | lint <file|-|n-id>  (principia/rosetta.py)
   stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)
   pj <cmd> <file> …     extractors for spilled MCP outputs: queue | part | find | note | archive | times | chat
   jobs run|list|stop|tail|gc   scoped job manager: stop only jobs we started       (principia/jobs.py)
@@ -36,7 +37,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   logrun add|summary    worker cost log                                            (= tools/logrun.py)
   cost me|<agent|name>  spend so far: tokens, API-equivalent $, context size        (principia/cost.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
-  controls <cmd>        cheap-test controls on a candidate: list | run | matrix | cycle  (principia/controls)
+  controls <cmd>        cheap-test controls on a candidate: check | template | list | run | matrix | cycle  (principia/controls)
   affine <cmd>          2-adic affine forests from a ray config: run | replay | rd | manifest | contacts  (principia/affine)
   checkpoint [msg]      commit work/, docs/, NOTES.md, README and the kept log/ files in one local commit
 
@@ -54,7 +55,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []), "cost": ("cost", []),
-    "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "_stophook": ("stophook", []),
+    "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "rosetta": ("rosetta", []), "_stophook": ("stophook", []),
     "affine": ("affine.cli", []), "controls": ("controls.cli", []), "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}

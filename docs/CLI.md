@@ -34,6 +34,10 @@ Never page `read_research_notes` (~48k chars a call) or use `collatz_do search` 
 | raw fallback | `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch file>`; definitions also via `collatz_read <path>` |
 | theorem feed | `./p feed recent [--author X] [--min-rating R] [--since MIN]`, `feed by <author>`, `feed files`, `feed ours` (our landings + pickups), `feed search <q> [--notes]`, `feed cites <file-stem>`. Cache log/feed_cache.json |
 
+## Terminology (docs/ROSETTA.md)
+
+`./p rosetta lookup <term> [--external] [--json]` (project term or alias -> external equivalent, grade, sources, caveats; top 3), `./p rosetta dump [--md|--json|--csv] [--grade G]`, `./p rosetta lint <file|-|n-id> [--json] [--all]` (project terms without a nearby gloss; exit 1 if flagged; one flag per term unless `--all`).
+
 ## Search literature
 
 `./p lit all "<q>"` (local corpus and cache first, then remote sources), `./p lit local <q>` (no network),
@@ -55,7 +59,7 @@ Never page `read_research_notes` (~48k chars a call) or use `collatz_do search` 
 
 ## Cheap-test controls (docs/CONTROLS.md)
 
-`./p controls list` (registry: id, CONTROLS.md rows, world, label; manual rows with the reason),
+`./p controls check --kind K --input FILE [--predict FILE|id=verdict,…] [--name N] [--md] [--json]` is the one-step front door (every control, one table, misses first; `--md` findings block, `--json` matrix cells) and `./p controls template --kind K` prints an example input (docs/CHEAP-TESTS.md). `./p controls list` (registry: id, CONTROLS.md rows, world, label; manual rows with the reason),
 `./p controls run <id|id,id|row:N|all> --kind identity|chain|pair|density --input FILE [--mode auto|scaled|literal]
 [--samples N] [--depth k] [--label cycle|visits:v|mod:q|entrance:m] [--meta k=v,…] [--json]
 [--chunk N] [--jobs J] [--out DIR] [--max-mem-mb 3000] [--min-free-gb 2] [--in-process]` (one line per control:

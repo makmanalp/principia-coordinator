@@ -7,6 +7,10 @@
         one line per control: verdict (breaks | blind | sees | holds | n.a.), mode, counts, first witness
   principia controls matrix --kind K --input FILE [--name APPROACH] [same options]
         the cell row of one approach across all controls, as JSON (for work/viz-ideas)
+  principia controls check --kind K --input FILE [--predict FILE|id=verdict,...] [--name N] [--md] [--json]
+        the front door: every control applicable to the kind, one compact table (misses first when predicting);
+        --md = findings-note block, --json = matrix.json cells (docs/CHEAP-TESTS.md)
+  principia controls template --kind K                 a minimal commented example input of that kind
   principia controls map <id> --kind K --input FILE --start S --count C [--prior JSON] --out CELL.jsonl [same]
         one chunk of one cell; appends one JSON line and exits (what `run` spawns per chunk)
   principia controls reduce <dir|cell.jsonl ...> [--json]   merge chunk lines into the cell verdicts
@@ -34,7 +38,7 @@ import tempfile
 
 from principia import guard
 
-from . import adapters, checks, mapred, registry
+from . import adapters, check, checks, mapred, registry
 
 
 def _meta(s):
@@ -123,12 +127,18 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("list")
     p.add_argument("--json", action="store_true")
-    for name in ("run", "matrix", "map"):
+    for name in ("run", "matrix", "map", "check"):
         p = sub.add_parser(name)
         if name in ("run", "map"):
             p.add_argument("controls")
         if name == "run":
             p.add_argument("--json", action="store_true")
+        if name == "check":
+            p.add_argument("--name", help="approach name (default: the input file name)")
+            p.add_argument("--predict", help="expected verdicts: FILE (JSON or id=verdict lines) or id=verdict,id=verdict;"
+                           " keys: control id, row:N, *")
+            p.add_argument("--md", action="store_true", help="markdown block for a findings note")
+            p.add_argument("--json", action="store_true", help="cells in the shape of work/matrix/matrix.json")
         if name == "matrix":
             p.add_argument("--name", help="approach name (default: the input file name)")
         if name == "map":
@@ -152,6 +162,8 @@ def main(argv=None):
         p.add_argument("--depth", type=int)
         p.add_argument("--label")
         p.add_argument("--meta", help="stage data for TSV inputs, e.g. clock=7,modulus=1152,initial=82,bound_bits=54")
+    p = sub.add_parser("template")
+    p.add_argument("--kind", required=True, choices=check.KINDS)
     p = sub.add_parser("reduce")
     p.add_argument("paths", nargs="+")
     p.add_argument("--json", action="store_true")
@@ -173,6 +185,9 @@ def main(argv=None):
         for row, why in sorted(registry.MANUAL.items()):
             print("  row %-3d %s" % (row, why))
         return 0
+    if a.cmd == "template":
+        sys.stdout.write(check.template(a.kind))
+        return 0
     if a.cmd == "cycle":
         print(json.dumps(checks.rational_cycle(a.word, a.d)))
         return 0
@@ -181,6 +196,9 @@ def main(argv=None):
             return _map_one(a)
         if a.cmd == "reduce":
             _print(mapred.reduce_paths(a.paths), a.json)
+            return 0
+        if a.cmd == "check":
+            print(check.check(a, _run_all))
             return 0
         ctls = registry.select(a.controls) if a.cmd == "run" else list(registry.CONTROLS.values())
         res = _run_all(ctls, a)

@@ -198,6 +198,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `watchlist add\|list\|done\|match\|ids` | our notes awaiting replies |
 | `lib add <key> <pdf> [citation]` | add a paper to `work/library/` |
 | `lit <source>\|all\|local\|cache <query> [--n 8] [--json] [--msc 11B83] [--local-only] [--slow]` | literature search, local first (`lit local`: our library, work/ memos, Lean, fetched notes; `lit cache`: earlier results), one line per hit, cached 7 days in `log/lit_cache/`; every remote source is listed in the table under "Literature search" above; `lit sources` shows which are ready |
+| `controls check --kind K --input FILE [--predict …] [--md] [--json]` / `controls template --kind K` | cheap tests on a candidate in one step, stdlib only and standalone (`python3 -m principia.controls …`); quickstart: docs/CHEAP-TESTS.md |
 | `stale [--min 45] [--kill]` | stuck worker wait shells |
 | `pj queue\|part\|find\|note\|archive\|times\|chat …` | extractors for spilled MCP outputs |
 | `begin` / `finish` | worker registration and end-of-run bookkeeping |
