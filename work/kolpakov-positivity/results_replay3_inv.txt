@@ -1,0 +1,11 @@
+  M = 2: 5 inverse paths; residues mod 9 that some path can discard: 4
+  M = 2, bins 9*2^59 (456 bins): bound at 0.121R 0.014775962 (pi lo), 0.014775301 (true pi); = 0.01 at X = 0.120061777 R (pi lo)
+  M = 3: 10 inverse paths; residues mod 27 that some path can discard: 12
+  M = 3, bins 27*2^59 (152 bins): bound at 0.121R 0.016412911 (pi lo), 0.016412178 (true pi); = 0.01 at X = 0.119809312 R (pi lo)
+  M = 4: 31 inverse paths; residues mod 81 that some path can discard: 37
+  M = 4, bins 81*2^59 (51 bins): bound at 0.121R 0.021521108 (pi lo), 0.021520152 (true pi); = 0.01 at X = 0.119158573 R (pi lo)
+  M = 2, bins 9*2^55 (7282 bins): bound at 0.121R 0.017906477 (pi lo), 0.017905676 (true pi); = 0.01 at X = 0.119606993 R (pi lo)
+  M = 2, bins 9*2^53 (29128 bins): bound at 0.121R 0.020140946 (pi lo), 0.020140044 (true pi); = 0.01 at X = 0.119329713 R (pi lo)
+  M = 4, bins 81*2^55 (810 bins): bound at 0.121R 0.017985535 (pi lo), 0.017984730 (true pi); = 0.01 at X = 0.119595776 R (pi lo)
+  M = 4, bins 81*2^53 (3237 bins): bound at 0.121R 0.019823855 (pi lo), 0.019822967 (true pi); = 0.01 at X = 0.119366781 R (pi lo)
+  M = 4, bins 81*2^51 (12946 bins): bound at 0.121R 0.021203726 (pi lo), 0.021202777 (true pi); = 0.01 at X = 0.119208855 R (pi lo)

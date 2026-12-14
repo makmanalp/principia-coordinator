@@ -1,0 +1,14 @@
+== R = 2^71; baseline rows (paths: 64 bins, 65-step words; +predecessors: bins 9*2^59, 59-step words, 2 inverse odd steps)
+  ratio R/X   max integer X              with_paths     with_paths_and_predecessors   prefix_only   [pi = 3.14159]
+  9         262353693492758067427  0.000335836  0.000172105  0.111319229
+  17/2      277786263698214424335  0.006815351  0.003555891  2.256603998
+  25/3      283341988972178712821  0.018563413  0.009744083  6.143997695
+  33/4      286204029264826982648  0.030628130  0.016125751  10.134995764
+  8         295147905179352825856  0.137404583  0.073007882  45.438130813
+  same with true pi: 9: 0.000172097, 17/2: 0.003555727, 25/3: 0.009743644, 33/4: 0.016125031, 8: 0.073004719
+  group 0: words 1108067472387578, surviving residues mod 9: 5
+  group 56: words 1241336157482532, surviving residues mod 9: 6
+  group 227: words 2216134944775156, surviving residues mod 9: 9
+  group 455: words 3106686934639123, surviving residues mod 9: 9
+  +predecessor bound = 0.01 at X = 0.120061777 R (pi=3.14159); at X = 0.120231R: 0.010734484, 0.120233R: 0.010743467, 0.121R: 0.014775962
+  +predecessor bound = 0.01 at X = 0.120061884 R (true pi); at X = 0.120231R: 0.010734001, 0.120233R: 0.010742983, 0.121R: 0.014775301
