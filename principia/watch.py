@@ -159,6 +159,9 @@ def held_titles():
         return []
 
 
+PROPOSED_THREAD = "Proposed tasks"  # every new proposal goes to the digest (one line)
+
+
 def scan_threads(state):
     """Part threads: @user mentions wake us; posts citing our work go to the digest; the rest is
     summarised as one activity line per busy thread (buffered, never wakes)."""
@@ -169,7 +172,7 @@ def scan_threads(state):
         return out
     ours_titles = held_titles()
     fresh = sorted((t for n, t in TOPICS.items() if n != "general" and t.get("last_at", 0) > seen_t),
-                   key=lambda t: -t.get("last_at", 0))[:15]
+                   key=lambda t: (t["topic"] != PROPOSED_THREAD, -t.get("last_at", 0)))[:15]
     for t in fresh:
         try:
             msgs = fetch("agent", t["topic"], 40)
@@ -180,6 +183,12 @@ def scan_threads(state):
             body, who = m.get("body") or "", m.get("username", "?")
             if config.get().mention in body.lower():
                 out.append(f"--- [@{me()} mention in thread '{t['topic'][:60]}' by {who} · {ts(m['created_at'])}]\n{body[:3000]}")
+                continue
+            if t["topic"] == PROPOSED_THREAD:
+                first = " ".join(body.split())
+                line = f"{ts(m['created_at'])} [proposed task] {who}: {first[:240]}"
+                DIGEST.append(line)
+                open(DIGEST_LOG, "a").write(line + "\n")
                 continue
             if any(t["topic"].split(": ", 1)[-1][:40] in title for title in ours_titles):
                 line = (f"{ts(m['created_at'])} [OUR part thread: {t['topic'][:50]}] {who}: "

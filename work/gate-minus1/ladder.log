@@ -1,0 +1,10 @@
+(1) Q(c) = E_(v2(c)+2)(odd part): 20000 random (h, q), 0 failures
+(2) Q(B(v)) = E_(d-2)(w): 792 checks, d = 4..199, 500, 1500, 0 failures
+(3) delta = 1: free merges T^a(c-1) = T^a(3^1 c-1), a <= 16: 232 minimal classes, density 0.27339 of odd c counted in all c (x2 for odd c); first [(3, 4), (185, 256), (121, 512)]; classes per modulus [(4, 1), (256, 1), (512, 2), (1024, 3), (2048, 6), (4096, 10), (8192, 17), (16384, 31), (32768, 56), (65536, 105)]
+(3) delta = 2: free merges T^a(c-1) = T^a(3^2 c-1), a <= 16: 462 minimal classes, density 0.04678 of odd c counted in all c (x2 for odd c); first [(147, 256), (185, 256), (79, 512)]; classes per modulus [(256, 2), (512, 4), (1024, 6), (2048, 12), (4096, 20), (8192, 34), (16384, 62), (32768, 112), (65536, 210)]
+(3) delta = 3: free merges T^a(c-1) = T^a(3^3 c-1), a <= 16: 249 minimal classes, density 0.02386 of odd c counted in all c (x2 for odd c); first [(147, 256), (79, 512), (211, 512)]; classes per modulus [(256, 1), (512, 2), (1024, 3), (2048, 6), (4096, 10), (8192, 17), (16384, 34), (32768, 60), (65536, 116)]
+(3) delta = 4: free merges T^a(c-1) = T^a(3^4 c-1), a <= 16: 36 minimal classes, density 0.00095 of odd c counted in all c (x2 for odd c); first [(2431, 16384), (3315, 16384), (7293, 16384)]; classes per modulus [(16384, 6), (32768, 8), (65536, 22)]
+(3) delta = 5: free merges T^a(c-1) = T^a(3^5 c-1), a <= 16: 18 minimal classes, density 0.00047 of odd c counted in all c (x2 for odd c); first [(2431, 16384), (3315, 16384), (14395, 16384)]; classes per modulus [(16384, 3), (32768, 4), (65536, 11)]
+(3) delta = 6: free merges T^a(c-1) = T^a(3^6 c-1), a <= 16: 0 minimal classes, density 0.00000 of odd c counted in all c (x2 for odd c); first []; classes per modulus []
+(3) delta = 7: free merges T^a(c-1) = T^a(3^7 c-1), a <= 16: 0 minimal classes, density 0.00000 of odd c counted in all c (x2 for odd c); first []; classes per modulus []
+(4) every odd n > 1 is 2^k x - 1 with x < n and T^k(n) = 3^k x - 1: so 'E_k(x) for all k, x' gives n ~ x < n; odd n < 200001, failures 0
