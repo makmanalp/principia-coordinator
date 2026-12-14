@@ -1,0 +1,13 @@
+# (2,23) Shield-possible buyers B(t) = 605694488338 + 2^29*3^8*t (n-63130fc1c1), 3-adic witness class t = 10 mod 27:
+# t = 10 + 27 s  ->  B(s) = 35829795024658 + 2^29*3^11 s.  Buyer relation in offset coordinates: upper arm = 27 N - 1.
+name = "k23b"
+A = 35829795024658
+S = "2^29*3^11"
+limit = 40
+[price]
+name = "shield"
+[pool]
+source = "gen"
+[forest]
+P = 3
+jobs = 2

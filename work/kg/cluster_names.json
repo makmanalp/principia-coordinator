@@ -1,0 +1,22 @@
+{
+ "0": {"name": "Sparse residual and its obstructions", "blurb": "The density-zero Sparse set of residual callers: one-rank chains through the 214 comparisons, cofinal failures, template and Mersenne obstructions."},
+ "1": {"name": "Ray covers at the original price", "blurb": "Physical ray 40 (and its sub-progressions) closed leaf by leaf with helpers at the original price; verifiers and replays."},
+ "2": {"name": "Row 314 helpers, Shield and Floor", "blurb": "Helper books on row 314, Shield / Floor strata, affine covers and the pair-descent 'last link'."},
+ "3": {"name": "Astra campaign routes", "blurb": "The Codex/Astra campaign notes (synced route pages: other, divergence, last exits, cycles) plus width-5/7 classes and dyadic charges around them."},
+ "4": {"name": "Ternary tables and clock profiles", "blurb": "Ternary stopping tables, full-horizon survivors, mixed cylinders and whole clock profiles."},
+ "5": {"name": "Affine mergers and native clocks", "blurb": "Synchronous affine mergers (density one, sharp tails), native clocks, Source and Paid clauses."},
+ "6": {"name": "Profile covers and rank intervals", "blurb": "Free-profile Cover certificates, common-rank intervals on (2;1,4) and friends, local kernel proofs."},
+ "7": {"name": "Barriers, controls, thread theorem", "blurb": "Does the reduction escape known barriers? 3x-1 and 3x+d controls, the thread theorem on -1, Shield families."},
+ "8": {"name": "Row walls, heights and shells", "blurb": "Rows 224 / 303 / 314: the -1 wall point, tower family T, shells and heights."},
+ "9": {"name": "Upper H16 progressions", "blurb": "Upper H16 / b81 progressions, helper searches, Source upper density."},
+ "10": {"name": "Theta, Jacobi and lattice prices", "blurb": "Jacobi price windows, Hecke coefficients, lattice coordinates and angular integrals."},
+ "11": {"name": "Guarded D33 bridge", "blurb": "Guarded D33 source classes, direct ordinary mergers on the bridge."},
+ "12": {"name": "Guarded Floor pivot", "blurb": "The guarded Floor pivot: contact chains, invariants, contracting cycles."},
+ "13": {"name": "Minima-count method", "blurb": "q41 / q43 multipliers, complete-run envelopes and progress reviews of the minima-count method."},
+ "14": {"name": "Height-two donors", "blurb": "Height-two donor census, discounts and repricing."},
+ "15": {"name": "Powers of rationals", "blurb": "Climbing Collatz classes as rational-base problems (9/8, 27/16), Hankel bounds, Dubickas."},
+ "16": {"name": "Dimer cycles", "blurb": "Campaign notes on dimer runs in long cycles."},
+ "17": {"name": "Automata and discrepancy", "blurb": "Completion-weighted automata, Dolgopyat-type discrepancy, hole-at-0."},
+ "18": {"name": "Class 2 helpers mod 3", "blurb": "Class2 residues mod 3 paid by A=-18 helpers; tiling coverage."},
+ "19": {"name": "Kept languages", "blurb": "Input-dependent Kept transfers and terminal certificates."}
+}

@@ -1,0 +1,42 @@
+{
+ "files": {
+  "edges.tsv": "87504ab848bd116ba9efb4ae7ec349e8e7eefd5f89b5cd1d9eabb6f8a86c69dc",
+  "helper_use.tsv": "23032c21e20223f9aa602fafc88688aa7f49ea31c362a542427db1d79d211e03",
+  "labels.txt": "17ef97b093e154c01c0a23e544ca920626cc1eb95c974f26ac7bd22427ca765e",
+  "leaves.txt": "c3c2d5fbfcf87c5f485309b6576f77198d15c5f59b35426e0035d08c182835d6",
+  "pool.tsv": "8b38784264d092ee4b4284390a72e59c98965369d0d381c594b987d0948fbb38",
+  "rd.tsv": "15bd36fa3f558b9dd99b5d0cab5697ae0f0dc422496075d9837c1538b672a065",
+  "used.tsv": "f584e57ddb5e18e74bab61b43421e9d1527e71fc7a890ff5c26cb7fa565aa8c2",
+  "wit.txt": "7336ccfc44f8e622c35a417d50619e2b113f2866fc6c18fad2da8db6ae47f41a"
+ },
+ "params": {
+  "A": 35829795024658,
+  "S": 95105071448064,
+  "classes": null,
+  "forest": {
+   "P": 3,
+   "jobs": 2
+  },
+  "limit": 40,
+  "name": "k23b",
+  "pool": {
+   "source": "gen"
+  },
+  "price": {
+   "name": "shield"
+  },
+  "result": {
+   "leaves": 19398,
+   "leaves_sha256": "c3c2d5fbfcf87c5f485309b6576f77198d15c5f59b35426e0035d08c182835d6",
+   "open": 0,
+   "replay": {
+    "helpers_used": 19879,
+    "hops": 148379,
+    "leaves": 19398,
+    "longest_chain": 44,
+    "tiling": "leaf masses sum to exactly 1"
+   },
+   "tiling": "leaf masses sum to exactly 1"
+  }
+ }
+}

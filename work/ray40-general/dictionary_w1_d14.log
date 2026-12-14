@@ -1,0 +1,6 @@
+world 1 depth 14
+(1,   2)  merged share by depth 14: 0.535828   live states 773   first words (M parity, step 1 first): ['01', '01', '01']
+(1,   1)  merged share by depth 14: 0.543579   live states 1081   first words (M parity, step 1 first): ['1', '0011100', '0011100']
+(1,   8)  merged share by depth 14: 0.210022   live states 952   first words (M parity, step 1 first): ['0001', '0001', '0001']
+(0,   1)  merged share by depth 14: 0.374146   live states 1278   first words (M parity, step 1 first): ['001', '001', '001']
+(1,  -4)  merged share by depth 14: 0.114075   live states 920   first words (M parity, step 1 first): ['001100', '001100', '001100']
