@@ -1,0 +1,136 @@
+"""Worlds and labels for `principia controls`: a step map (principia/affine/maps.py) with optional pointwise plants,
+and a fate label evaluated on exact integers (negative integers too; T is never applied to fractions here).
+
+A World is
+  * a residue-class Map (presets collatz, 3x+d, 5x+1, ouroboros, matthews-example, planted3), plus
+  * `overrides` {n: T(n)} (e.g. the planted persistent minimum T(5) := 10), plus
+  * `pow3_from` J: T(3^j) = 3^(j+1) for j >= J (the planted multiples-of-3 map of CONTROLS row 4).
+`pure` is True when there are no plants, so forced orbits on residue classes are exact symbolic proofs.
+
+Labels (the "fate" an argument is supposed to transport):
+  cycle          the least element of the cycle the orbit falls into, "div" past |x| > 2^256 or 200000 steps
+  visits:v       True when v lies on the orbit (path or cycle)
+  mod:q          q | n (the exactly invariant label of row 14; ignores T)
+  entrance:m     (cycle, e): e = the last odd value before the orbit first reaches m (None if it never does)
+"""
+from __future__ import annotations
+
+from principia.affine import maps
+
+DIV = "div"
+
+
+class World:
+    def __init__(self, name, mp, overrides=None, pow3_from=None, scale=None, bits=256, max_steps=200000):
+        self.name, self.map = name, mp
+        self.overrides = dict(overrides or {})
+        self.pow3_from = pow3_from
+        self.scale = scale              # D for a 3x+D world (2-adic transfer x -> D x), else None
+        self.bits, self.max_steps = bits, max_steps
+        self.pure = not self.overrides and pow3_from is None
+        self._cache = {}
+
+    def step(self, n):
+        o = self.overrides.get(n)
+        if o is not None:
+            return o
+        if self.pow3_from is not None and n >= 3 ** self.pow3_from and _is_pow3(n):
+            return 3 * n
+        return self.map.step(n)
+
+    def iterate(self, n, k):
+        for _ in range(k):
+            n = self.step(n)
+        return n
+
+    def orbit(self, n):
+        """(path, cycle): path = the values before the cycle, cycle = the cycle (None on divergence)."""
+        seen, path, lim = {}, [], 1 << self.bits
+        x = n
+        while x not in seen:
+            if len(path) >= self.max_steps or abs(x) > lim:
+                return path, None
+            seen[x] = len(path)
+            path.append(x)
+            x = self.step(x)
+        i = seen[x]
+        return path[:i], path[i:]
+
+    def cycle_of(self, n):
+        """least element of the cycle reached (cached along the whole path), DIV on divergence."""
+        c = self._cache
+        if n in c:
+            return c[n]
+        path, x, seen, lim = [], n, set(), 1 << self.bits
+        while x not in c and x not in seen:
+            if len(path) >= self.max_steps or abs(x) > lim:
+                r = DIV
+                break
+            seen.add(x)
+            path.append(x)
+            x = self.step(x)
+        else:
+            if x in c:
+                r = c[x]
+            else:                                   # closed a new cycle at x
+                cyc, y = [x], self.step(x)
+                while y != x:
+                    cyc.append(y)
+                    y = self.step(y)
+                r = min(cyc)
+        for p in path:
+            c[p] = r
+        return r
+
+
+def _is_pow3(n):
+    while n % 3 == 0:
+        n //= 3
+    return n == 1
+
+
+class Label:
+    """fate(n) for one label kind; call `lab(world, n)`."""
+
+    def __init__(self, spec="cycle"):
+        self.spec = spec
+        kind, _, arg = spec.partition(":")
+        if kind not in ("cycle", "visits", "mod", "entrance"):
+            raise ValueError("label: unknown kind %r (cycle | visits:v | mod:q | entrance:m)" % spec)
+        if kind != "cycle" and not arg.lstrip("-").isdigit():
+            raise ValueError("label %s needs an integer argument" % kind)
+        self.kind, self.arg = kind, (int(arg) if arg else None)
+        self._memo = {}
+
+    def __call__(self, w, n):
+        if self.kind == "cycle":
+            return w.cycle_of(n)
+        if self.kind == "mod":
+            return n % self.arg == 0
+        key = (id(w), n)
+        if key in self._memo:
+            return self._memo[key]
+        path, cyc = w.orbit(n)
+        full = path + (cyc or [])
+        if self.kind == "visits":
+            r = self.arg in full if cyc is not None else DIV
+        else:                                       # entrance:m
+            m, e = self.arg, None
+            if m in full:
+                for x in full[:full.index(m)]:
+                    if x % 2:
+                        e = x
+            r = (min(cyc) if cyc else DIV, e)
+        self._memo[key] = r
+        return r
+
+
+def make_world(spec):
+    """spec: {"map": {...maps config...}, "overrides": {n: Tn}, "pow3_from": J, "name": ...}."""
+    mp = maps.from_config(spec.get("map"))
+    ov = {int(k): int(v) for k, v in (spec.get("overrides") or {}).items()}
+    d = None
+    m = spec.get("map") or {}
+    if m.get("preset", "collatz") in ("collatz", "3x+d") and not ov and spec.get("pow3_from") is None:
+        d = m.get("d", 1)
+    return World(spec.get("name", mp.name), mp, ov, spec.get("pow3_from"), scale=d)

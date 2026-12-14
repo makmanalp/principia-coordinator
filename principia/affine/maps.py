@@ -4,8 +4,8 @@ A map is a modulus m and, for every residue r mod m, a branch (a, b, c): for n =
 Config table (TOML/JSON):
 
     [map]                                   # default when absent: preset = "collatz" (3x+1 shortcut)
-    preset = "3x+d"                         # collatz | 3x+d (d odd) | 5x+1 | ouroboros | matthews-example
-    d = 5
+    preset = "3x+d"                         # collatz | 3x+d (d odd) | 5x+1 | ouroboros | matthews-example | planted3
+    d = 5                                   # (planted3 takes k: T(n) = 2n when 3^k | n, the 3x+1 shortcut otherwise)
     # or explicit:
     # modulus = 2
     # branches = [{r = 0, a = 1, b = 0, c = 2}, {r = 1, a = 3, b = 1, c = 2}]
@@ -87,13 +87,21 @@ def _ouro():
     return 10, {r: ((1, 0, 2) if r % 2 == 0 else (r, 1, 2)) for r in range(10)}
 
 
+def _planted3(k):
+    """3x+1 with a planted divergent class (CONTROLS row 4): T(n) = 2n when 3^k | n, the shortcut map otherwise."""
+    Q = 3 ** k
+    return 2 * Q, {r: ((2, 0, 1) if r % Q == 0 else ((1, 0, 2) if r % 2 == 0 else (3, 1, 2))) for r in range(2 * Q)}
+
+
 PRESETS = {
     "collatz": lambda p: ("collatz", 2, _shortcut(3)),
     "3x+d": lambda p: ("3x+%d" % p.get("d", 1), 2, _shortcut(3, p.get("d", 1))),
     "5x+1": lambda p: ("5x+1", 2, _shortcut(5)),
     "ouroboros": lambda p: ("ouroboros",) + _ouro(),
     "matthews-example": lambda p: ("matthews-example", 3, {0: (2, 0, 1), 1: (7, 2, 3), 2: (1, -2, 3)}),
+    "planted3": lambda p: ("planted3^%d" % p.get("k", 1),) + _planted3(p.get("k", 1)),
 }
+PARAMS = {"3x+d": {"d"}, "planted3": {"k"}}  # integer parameters each preset accepts
 
 
 def from_config(d=None):
@@ -116,11 +124,14 @@ def from_config(d=None):
     pre = d.pop("preset", "collatz")
     if pre not in PRESETS:
         raise MapError("map: unknown preset %r (have %s)" % (pre, ", ".join(sorted(PRESETS))))
-    extra = set(d) - {"d", "name"}
-    if extra or ("d" in d and pre != "3x+d"):
-        raise MapError("map: unexpected keys %s for preset %s" % (sorted(extra | ({"d"} if pre != "3x+d" else set())), pre))
-    if "d" in d:
-        _int(d["d"], "d")
+    extra = set(d) - {"name"} - PARAMS.get(pre, set())
+    if extra:
+        raise MapError("map: unexpected keys %s for preset %s" % (sorted(extra), pre))
+    for key in PARAMS.get(pre, ()):
+        if key in d:
+            _int(d[key], key)
+    if pre == "planted3" and not 1 <= d.get("k", 1) <= 6:
+        raise MapError("map: planted3 needs 1 <= k <= 6")
     name, m, br = PRESETS[pre](d)
     return Map(name, m, br)
 

@@ -1,0 +1,173 @@
+"""`principia controls`: the cheap-test harness replays the known facts of docs/CONTROLS.md (regressions) and
+reports "breaks" on negative controls."""
+import json
+import pathlib
+
+import pytest
+
+from principia.controls import adapters as A, checks, cli, registry as R
+
+DATA = pathlib.Path(__file__).resolve().parent / "data"
+STAGE1 = str(DATA / "controls_stage1_subset.tsv")
+LEAVES = str(DATA / "controls_pair_leaves_a6.txt")
+
+
+@pytest.fixture(scope="module")
+def chain():
+    return A.load(STAGE1, "chain")
+
+
+def run(cid, kind, cand, **kw):
+    return A.run(R.get(cid), kind, cand, **kw)
+
+
+# ---------------------------------------------------------------- registry
+
+
+def test_every_controls_row_is_automatic_or_manual():
+    covered = {r for c in R.CONTROLS.values() for r in c.rows} | set(R.MANUAL)
+    assert set(range(1, 20)) <= covered
+
+
+def test_known_cycles_are_found():
+    for c in R.CONTROLS.values():
+        if c.facts.get("cycles") and c.label_spec == "cycle":
+            found = {c.world.cycle_of(n) for n in range(1, 3000)}
+            assert set(c.facts["cycles"]) <= found, c.id
+
+
+def test_3x5_persistent_minimum_347_is_reached():
+    w = R.get("w5").world
+    assert w.cycle_of(347) == 347 and sum(w.cycle_of(n) == 347 for n in range(1, 1 << 12, 2)) > 0
+
+
+@pytest.mark.parametrize("cid,top", [("pm17-w-1", 2), ("pm23-w5", 2), ("pm5-w-1", 3)])
+def test_persistent_minimum_entrances(cid, top):
+    # 3x-1 m=17: 23 and 91; 3x+5 m=23: 29 and 121; 3x-1 m=5: 107 and 427 (after the in-cycle entrance 7)
+    c = R.get(cid)
+    lab, cnt = c.label(), {}
+    for n in range(lab.arg + 1, 1 << 13):
+        e = lab(c.world, n)[1]
+        if e is not None:
+            cnt[e] = cnt.get(e, 0) + 1
+    best = sorted(cnt, key=cnt.get, reverse=True)[:top]
+    assert set(c.facts["entrances"]) <= set(best)
+
+
+def test_select_by_row():
+    assert {c.id for c in R.select("row:19")} == {"plant5", "pm17-w-1", "pm5-w-1", "pm23-w5"}
+    with pytest.raises(KeyError):
+        R.select("nope")
+
+
+# ---------------------------------------------------------------- (b) chain: the fee tower (Dingus65)
+
+
+def test_plant5_fails_visits5_at_2386_not_at_7570(chain):
+    for cid in ("plant5", "visits5"):
+        r = run(cid, "chain", chain, samples=120)
+        assert r["verdict"] == "blind" and r["counts"]["mech_fail"] == 0 and r["counts"]["unsound"] == 0
+        assert r["witness"].startswith("least failed buyer 2386 ")
+    c = R.get("plant5")
+    assert c.label()(c.world, 7570) == c.label()(c.world, 9 * 7570 - 1)
+
+
+def test_chain_baseline_holds_and_3x5_transfers(chain):
+    assert run("collatz", "chain", chain, samples=120)["verdict"] == "holds"
+    r = run("w5", "chain", chain, samples=60)                      # 2-adic transfer: identities hold verbatim
+    assert r["mode"] == "scaled" and r["verdict"] == "blind"
+    assert r["counts"]["mech_fail"] == 0 and r["counts"]["failed"] > 0 and r["counts"]["neg_t"] > 0
+
+
+def test_chain_negative_controls_break(chain):
+    assert run("5x+1", "chain", chain, samples=20)["verdict"] == "breaks"
+    bad = json.loads(json.dumps(chain))
+    for lf in bad["leaves"]:
+        lf["hops"][0]["c"] += lf["s"]                              # shift the first helper by one class step
+    r = run("collatz", "chain", bad, samples=20)
+    assert r["verdict"] == "breaks" and "hop 0 entry" in r["witness"]
+    with pytest.raises(ValueError):
+        A.load(STAGE1, "chain", {"clock": 7, "modulus": 1000})       # 2^7 does not divide the modulus
+
+
+# ---------------------------------------------------------------- (a) identity
+
+IDENT = {"rows": [{"x": [4, 8], "i": 3, "y": [5, 8], "j": 3}]}    # T^3(8t+4) = 3t+2 = T^3(8t+5)
+
+
+def test_identity_transfers_to_scaled_worlds_and_breaks_literally():
+    r = run("collatz", "identity", IDENT)
+    assert r["verdict"] == "holds" and r["counts"]["symbolic"] == 1
+    r = run("w5", "identity", IDENT)
+    assert r["verdict"] == "blind" and r["counts"]["symbolic"] == 1 and r["mode"] == "scaled"
+    assert run("w5", "identity", IDENT, mode="literal")["verdict"] == "breaks"
+    assert run("5x+1", "identity", IDENT)["verdict"] == "breaks"
+    assert run("5x+1", "identity", IDENT, mode="scaled")["verdict"] == "n.a."
+    false = {"rows": [{"x": [4, 8], "i": 3, "y": [5, 8], "j": 2}]}
+    r = run("collatz", "identity", false)
+    assert r["verdict"] == "breaks" and r["witness"].startswith("row 0 t=0")
+
+
+def test_identity_tsv(tmp_path):
+    p = tmp_path / "id.tsv"
+    p.write_text("# xc xs i yc ys j\n4 8 3 5 8 3\n")
+    assert A.load(str(p), "identity")["rows"] == IDENT["rows"]
+
+
+# ---------------------------------------------------------------- (c) pair: the last line (Dingus66)
+
+
+def test_pair_3x5_merged_share_zero():
+    cand = {"a": 6, "leaves_file": LEAVES}
+    r = run("w5", "pair", cand, samples=500, depth=8)
+    assert r["counts"]["merge_share_k8"] == 0.0 and r["verdict"] == "breaks" and r["counts"]["failed"] > 0
+    r = run("collatz", "pair", cand, samples=500, depth=8)
+    assert r["verdict"] == "holds" and r["counts"]["merge_share_k8"] > 0 and r["counts"]["leaf_checks_failed"] == 0
+    r = run("w-1", "pair", {"a": 6}, samples=500, depth=8)        # offsets always divisible by -1: merges, but blind
+    assert r["counts"]["merge_share_k8"] > 0 and r["verdict"] == "blind"
+
+
+def test_pair_q_at_7570_class():
+    cand = {"class": [7570, 9216], "arms": [[1, 0], [9, -1]]}
+    r = run("plant5", "pair", cand, samples=300)
+    assert r["counts"]["failed"] > 0 and r["verdict"] == "blind"
+
+
+# ---------------------------------------------------------------- (d) density
+
+
+def test_density_5x1_breaks_linear_predecessor_bound():
+    cand = {"quantity": "reach", "bound": ">=", "f": "0.3*x", "xmin": 256}
+    assert run("5x+1", "density", cand, samples=3)["verdict"] == "breaks"
+    assert run("collatz", "density", cand, samples=3)["verdict"] == "holds"
+    assert run("planted3", "density", cand, samples=3)["verdict"] == "blind"     # 1/3 of starts diverge: still >= 0.3x
+    r = run("planted3", "density", {"quantity": "fail", "bound": ">=", "f": "x/4", "xmin": 256}, samples=3)
+    assert r["verdict"] == "sees"
+
+
+def test_formula_is_safe():
+    assert A.formula("2*log2(x)+sqrt(x)")(16) == 12
+    with pytest.raises(ValueError):
+        A.formula("__import__('os')")
+
+
+# ---------------------------------------------------------------- row 3 and the CLI
+
+
+def test_rational_cycle():
+    r = checks.rational_cycle("10")
+    assert r["x"] == "1" and r["integral"] and r["orbit_follows_word"]
+    assert checks.rational_cycle("110", d=-1)["x"] == "5"                          # the 3x-1 cycle 5 -> 7 -> 10
+    r = checks.rational_cycle("1110", d=5)
+    assert not r["integral"] and r["d_min"] == 11 and checks.rational_cycle("1110", d=11)["integral"]
+
+
+def test_cli_run_and_matrix(capsys):
+    assert cli.main(["run", "plant5", "--kind", "chain", "--input", STAGE1, "--samples", "40"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("plant5") and "blind" in out and "2386" in out
+    assert cli.main(["matrix", "--kind", "identity", "--input", str(DATA / "controls_identity.json"),
+                     "--samples", "20"]) == 0
+    m = json.loads(capsys.readouterr().out)
+    assert set(m["cells"]) == set(R.CONTROLS) and m["cells"]["collatz"]["verdict"] == "holds"
+    assert cli.main(["run", "nope", "--kind", "identity", "--input", STAGE1]) == 2

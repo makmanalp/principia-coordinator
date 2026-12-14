@@ -1,0 +1,98 @@
+"""The control registry: one entry per computable row of docs/CONTROLS.md (plus the 3x+1 baseline).
+
+Each entry: id, name, CONTROLS.md rows, world spec (map preset + plants), default label, the reference start whose
+fate is the "conclusion" (every positive start shares it; false in every control but the baseline), and known
+facts (cycles, persistent minima, entrances) that tests/test_controls.py replays.  Rows that are not a step map
+are in MANUAL (with the reason) or have a dedicated check in principia/controls/checks.py.
+"""
+from __future__ import annotations
+
+from .worlds import Label, make_world
+
+
+def _w(d):
+    return {"map": {"preset": "3x+d", "d": d}}
+
+
+# id, name, rows, world, label, facts
+_ENTRIES = [
+    ("collatz", "3x+1 itself (baseline: every check should say holds)", [0], {"map": {"preset": "collatz"}}, "cycle",
+     {"cycles": [1]}),
+    ("w-1", "3x-1 (= 3x+1 reflected by x -> -x)", [1, 12, 16], _w(-1), "cycle", {"cycles": [1, 5, 17]}),
+    ("w5", "3x+5", [1, 2, 12, 18], _w(5), "cycle", {"cycles": [1, 5, 19, 23, 187, 347]}),
+    ("w7", "3x+7, every cycle balanced", [1, 15, 17], _w(7), "cycle", {"cycles": [5, 7]}),
+    ("w13", "3x+13", [1], _w(13), "cycle", {"cycles": [1, 13, 131, 211, 251, 259]}),
+    ("w31", "3x+31 (J-average < 1)", [1, 17], _w(31), "cycle", {}),
+    ("w37", "3x+37, every cycle balanced", [1, 17], _w(37), "cycle", {}),
+    ("w233", "3x+233 (many cycles)", [1], _w(233), "cycle", {}),
+    ("w269", "3x+269 (many cycles)", [1], _w(269), "cycle", {}),
+    ("w-139", "3x-139 (many cycles)", [1], _w(-139), "cycle", {}),
+    ("5x+1", "5x+1 (positive drift, divergent orbits)", [5], {"map": {"preset": "5x+1"}}, "cycle", {"cycles": [1, 13, 17]}),
+    ("matthews", "Matthews-type mod-3 map 2x | (7x+2)/3 | (x-2)/3", [6], {"map": {"preset": "matthews-example"}},
+     "cycle", {}),
+    ("ouroboros", "Hughes' ouroboros map (second cycle, near-zero drift)", [7], {"map": {"preset": "ouroboros"}},
+     "cycle", {}),
+    ("planted3", "planted divergent class: T(n) = 2n when 3 | n", [4, 11], {"map": {"preset": "planted3", "k": 1}},
+     "cycle", {}),
+    ("planted3pow", "planted powers of 3: T(3^j) = 3^(j+1) for j >= 2", [4, 11],
+     {"map": {"preset": "collatz"}, "pow3_from": 2}, "cycle", {}),
+    ("plant5", "planted persistent minimum T(5) := 10 (reach-1 = never visits 5)", [13, 19],
+     {"map": {"preset": "collatz"}, "overrides": {5: 10}}, "cycle", {"least_failed_buyer_82_mod_1152": 2386}),
+    ("visits5", "wrong-target label: f5 = [orbit visits 5] under 3x+1", [13], {"map": {"preset": "collatz"}},
+     "visits:5", {}),
+    ("mod5-w5", "periodic invariant label 5 | n in 3x+5", [14], _w(5), "mod:5", {}),
+    ("pm17-w-1", "3x-1 persistent minimum 17 (entrances 23, 91)", [19], _w(-1), "entrance:17", {"entrances": [23, 91]}),
+    ("pm5-w-1", "3x-1 persistent minimum 5 (entrances 107, 427)", [19], _w(-1), "entrance:5", {"entrances": [107, 427]}),
+    ("pm23-w5", "3x+5 persistent minimum 23 (entrances 29, 121)", [19], _w(5), "entrance:23", {"entrances": [29, 121]}),
+]
+
+MANUAL = {  # row -> reason it has no automatic control
+    2: "(1/5)Z refinement = the scaled mode of w5 (`--mode scaled`); a cycle-side estimate itself needs its own code",
+    3: "dedicated check: `./p controls cycle WORD [--d D]` (rational cycle x* = dP/(2^A - 3^n) and its integrality)",
+    8: "Tao / GGM are literature statements (density only, world-blind); cite, nothing to compute",
+    9: "the 2-adic point -1 / thread points need the ray and forest: `./p affine contacts`, work/gate-minus1/",
+    10: "definite vs indefinite forms: paper geometry, no integers to replay",
+    11: "angular / L1 thresholds: use `--kind density` on planted3 / planted3pow (failure-set growth)",
+}
+
+
+class Control:
+    def __init__(self, cid, name, rows, world, label, facts):
+        self.id, self.name, self.rows, self.world_spec, self.label_spec, self.facts = cid, name, rows, world, label, facts
+        self._world = None
+
+    @property
+    def world(self):
+        if self._world is None:
+            self._world = make_world(dict(self.world_spec, name=self.id))
+        return self._world
+
+    def label(self, spec=None):
+        return Label(spec or self.label_spec)
+
+    @property
+    def scalable(self):
+        """3x+D worlds transfer 2-adic identities verbatim along x -> D x."""
+        return self.world.scale is not None and self.world.scale != 1
+
+
+CONTROLS = {e[0]: Control(*e) for e in _ENTRIES}
+
+
+def get(cid):
+    if cid not in CONTROLS:
+        raise KeyError("unknown control %r (see `./p controls list`)" % cid)
+    return CONTROLS[cid]
+
+
+def select(spec):
+    """'all', one id, or a comma list; 'row:N' picks every control on CONTROLS.md row N."""
+    if spec == "all":
+        return list(CONTROLS.values())
+    out = []
+    for part in spec.split(","):
+        if part.startswith("row:"):
+            out += [c for c in CONTROLS.values() if int(part[4:]) in c.rows]
+        else:
+            out.append(get(part))
+    return out

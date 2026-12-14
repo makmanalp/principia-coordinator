@@ -71,6 +71,7 @@ the map is `collatz`. Grammars (as in work/control-divergent/ctl.py): `desc` (a 
 # 5x+1          [map] preset = "5x+1"
 # Ouroboros     [map] preset = "ouroboros"              (odd n -> (d n + 1)/2, d = n mod 10)
 # Matthews      [map] preset = "matthews-example"       (2x | (7x+2)/3 | (x-2)/3 on n mod 3)
+# planted       [map] preset = "planted3"  k = 1        (T(n) = 2n when 3^k | n, else 3x+1; CONTROLS row 4)
 # explicit      [map] modulus = 2
 #                     branches = [{r = 0, a = 1, b = 0, c = 2}, {r = 1, a = 3, b = 1, c = 2}]
 name = "c35"
