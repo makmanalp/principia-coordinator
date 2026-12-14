@@ -1,0 +1,1267 @@
+{
+ "title": "Barriers x approaches: 10 barrier rows x 13 approaches (selective), plus 3 special cells",
+ "evaluator": "Dingus72 (Fable 5.2), 14 Dec 2026",
+ "legend": {
+  "under": "the approach's certificates go through where the barrier family says they cannot decide",
+  "escapes": "a named step leaves the family's hypotheses (comment says which)",
+  "mixed": "two faces, one under and one outside",
+  "applies": "the barrier speaks about this approach",
+  "n.a.": "the barrier's hypotheses have no object in this approach",
+  "sees": "the control trips a step the approach uses (the control has teeth, the approach is not refuted)",
+  "blind": "the approach's objects go through although the conclusion is false in the control",
+  "breaks": "the approach's own stated claim covered the setting and fails there",
+  "not run": "needs an object rebuilt under the control's map; prediction kept"
+ },
+ "bases": {
+  "derived": "lookup in work/matrix/matrix.json (cells named in evidence)",
+  "reasoned": "paper reading by the evaluator, not Lean-checked"
+ },
+ "scope": "Steering and consistency only. A barrier cell is a statement about a method, not about Collatz. Nothing here is Lean-checked except the landed files named.",
+ "rows": [
+  {
+   "key": "FA",
+   "name": "Family A: uniform over invariant labels",
+   "type": "internal family (derived column)"
+  },
+  {
+   "key": "FB",
+   "name": "Family B: finite fixed-shape certificates, prices",
+   "type": "internal family (derived column)"
+  },
+  {
+   "key": "S1",
+   "name": "Survey 1: finite 2-adic residues, the point -1",
+   "type": "survey barrier",
+   "matrix_rows": [
+    "r9"
+   ],
+   "mapping": "assessment"
+  },
+  {
+   "key": "S2",
+   "name": "Survey 2: 3x-1 and the negative integers",
+   "type": "survey barrier",
+   "matrix_rows": [
+    "r1",
+    "r16"
+   ],
+   "mapping": "assessment"
+  },
+  {
+   "key": "S3",
+   "name": "Survey 3: 'almost all' leaves a density-zero set",
+   "type": "survey barrier",
+   "matrix_rows": [
+    "r13",
+    "r19"
+   ],
+   "mapping": "mine: the assessment maps it to CONTROLS row 8 / column E, which gives no row; thin-plant rows are its row"
+  },
+  {
+   "key": "S4",
+   "name": "Survey 4: heuristics, 3x+1 against 5x+1",
+   "type": "survey barrier",
+   "matrix_rows": [
+    "r5"
+   ],
+   "mapping": "assessment"
+  },
+  {
+   "key": "S5",
+   "name": "Survey 5: undecidability of generalized maps",
+   "type": "survey barrier",
+   "matrix_rows": [
+    "r6",
+    "r7"
+   ],
+   "mapping": "assessment"
+  },
+  {
+   "key": "S6",
+   "name": "Survey 6: cycles by Diophantine bounds plus computation",
+   "type": "survey barrier",
+   "matrix_rows": [
+    "r3"
+   ],
+   "mapping": "assessment"
+  },
+  {
+   "key": "S7",
+   "name": "Survey 7: matrix interpretations",
+   "type": "survey barrier (no matrix row)"
+  },
+  {
+   "key": "S8",
+   "name": "Survey 8: proof-checker soundness",
+   "type": "survey barrier (no matrix row)"
+  }
+ ],
+ "columns": [
+  {
+   "key": "A",
+   "name": "Forest closure",
+   "type": "transport"
+  },
+  {
+   "key": "B",
+   "name": "g identity (thread)",
+   "type": "transport"
+  },
+  {
+   "key": "C",
+   "name": "E8 north test",
+   "type": "integrality/count"
+  },
+  {
+   "key": "D",
+   "name": "E8 south test",
+   "type": "escape"
+  },
+  {
+   "key": "E",
+   "name": "Density theorems: Tao/GGM + Lau",
+   "type": "statistical"
+  },
+  {
+   "key": "F",
+   "name": "Landed coverage chain",
+   "type": "base data"
+  },
+  {
+   "key": "G",
+   "name": "Angular energy",
+   "type": "statistical"
+  },
+  {
+   "key": "H",
+   "name": "Merger and sign estimates",
+   "type": "statistical"
+  },
+  {
+   "key": "I",
+   "name": "Two branches",
+   "type": "integrality/count"
+  },
+  {
+   "key": "J",
+   "name": "Last line: relation chain + pair leaves",
+   "type": "transport"
+  },
+  {
+   "key": "K",
+   "name": "Fee tower / helper chains",
+   "type": "transport"
+  },
+  {
+   "key": "L",
+   "name": "H_wdens word count",
+   "type": "word count"
+  },
+  {
+   "key": "M",
+   "name": "Depth-uniform Shield chart",
+   "type": "transport"
+  }
+ ],
+ "cells": [
+  {
+   "row": "FA",
+   "col": "A",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B, r17 Br, r13 Br, r19 Br",
+   "comment": "Every leaf is an implication valid for every invariant label (L1 of n-3ce80b163c): a closed forest hands falsity to a helper. A1-A5 apply by the letter."
+  },
+  {
+   "row": "FB",
+   "col": "A",
+   "state": "mixed",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 X",
+   "comment": "Thread points are never covered at finite depth (r9); B5 (Computed) for the same-owner grammar on (2,18). Closed forests exist on guarded sub-rays (n-3ce80b163c F3: 110 leaves) because helpers absorb the world points: then the forest is under A."
+  },
+  {
+   "row": "S1",
+   "col": "A",
+   "state": "breaks",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 X",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "A",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B",
+   "comment": "r1: 1634 rows replay in 9 worlds; off-target 4,934 (w-139) to 268,023 (w269) of 326,800; w7, w31: 0 (no teeth); r16: run-consistent"
+  },
+  {
+   "row": "S3",
+   "col": "A",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 Br, r19 Br",
+   "comment": "r13: identities replay; 304,395 of 326,800 instances visit 5; r19: plant5: 304,395 of 326,800 off target, no arm through 5 before its clock"
+  },
+  {
+   "row": "S4",
+   "col": "A",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 B",
+   "comment": "r5: literal breaks is uninformative"
+  },
+  {
+   "row": "S5",
+   "col": "A",
+   "state": "mixed",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 S, r7 B",
+   "comment": ""
+  },
+  {
+   "row": "S6",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "Rank user, but not a rewriting termination proof. Nearest internal analogues: A4 (orbit-monotone ranks) and SixAdicRankBarrier."
+  },
+  {
+   "row": "S8",
+   "col": "A",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "When landed: forests are closed in computation, Lean pending; until then the risk is replay, not the kernel."
+  },
+  {
+   "row": "FA",
+   "col": "B",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B, r13 Br, r19 Br",
+   "comment": "One affine identity; it moves the rung and pays nothing, so A1-A4 apply in shape only."
+  },
+  {
+   "row": "FB",
+   "col": "B",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 B",
+   "comment": "A fixed-clock identity at the thread point: it holds as a form and the rung remains. Not in the assessment's list A, F, J, K, M."
+  },
+  {
+   "row": "S1",
+   "col": "B",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 B",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "B",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B",
+   "comment": "r1: 12 rows replay; off-target in every world with a unit cycle (w7, w31: 0); r16: run-consistent"
+  },
+  {
+   "row": "S3",
+   "col": "B",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 Br, r19 Br",
+   "comment": "r13: 2,227 of 2,400 off target; r19: all four plants blind"
+  },
+  {
+   "row": "S4",
+   "col": "B",
+   "state": "not run",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 ?",
+   "comment": "r5: literal 'breaks' is uninformative (3x+1 identity under 5x+1); g not rebuilt"
+  },
+  {
+   "row": "S5",
+   "col": "B",
+   "state": "not run",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -p, r7 ?",
+   "comment": "r6: a mod-3 map has no 2-adic thread; r7: literal 'breaks' uninformative; g not rebuilt"
+  },
+  {
+   "row": "S6",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Paper identity."
+  },
+  {
+   "row": "FA",
+   "col": "C",
+   "state": "escapes",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 S, r2 S, r3 S, r16 S, r17 S, r19 Bp",
+   "comment": "Not a payment. Escapes by integrality (r3): a world's cycle is a non-integer endpoint. Blind only to a plant that is not a parity word (r19)."
+  },
+  {
+   "row": "FB",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 2",
+   "comment": "No price, no finite cover."
+  },
+  {
+   "row": "S1",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "C",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 S, r16 S",
+   "comment": ""
+  },
+  {
+   "row": "S3",
+   "col": "C",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 -, r19 Bp",
+   "comment": "r19: the planted cycle {5, 10} is not a parity word"
+  },
+  {
+   "row": "S4",
+   "col": "C",
+   "state": "not run",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 ?",
+   "comment": "r5: north word list not rebuilt for multiplier 5 (Paper there: the lattice does not know the multiplier)"
+  },
+  {
+   "row": "S5",
+   "col": "C",
+   "state": "not run",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -p, r7 ?",
+   "comment": "r6: E8 set-up needs multipliers prime to the base; r7: north test not rebuilt for the Ouroboros multipliers"
+  },
+  {
+   "row": "S6",
+   "col": "C",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 S",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Paper + own code."
+  },
+  {
+   "row": "FA",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "matrix.json: r1 -, r5 S",
+   "comment": "No 3x+d world has a known escape, so no label separates; only r5 has teeth."
+  },
+  {
+   "row": "FB",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 2",
+   "comment": "No price, no finite cover."
+  },
+  {
+   "row": "S1",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 -, r16 -",
+   "comment": ""
+  },
+  {
+   "row": "S3",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 -, r19 -",
+   "comment": ""
+  },
+  {
+   "row": "S4",
+   "col": "D",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 S",
+   "comment": ""
+  },
+  {
+   "row": "S5",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -p, r7 -p",
+   "comment": "r6: same; r7: band weights are defined for one multiplier"
+  },
+  {
+   "row": "S6",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Paper + own code."
+  },
+  {
+   "row": "FA",
+   "col": "E",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B, r17 B, r13 Br, r14 Br",
+   "comment": "By shape only (no payment): refereed for every 3x+r world."
+  },
+  {
+   "row": "FB",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 2",
+   "comment": "No price, no finite cover."
+  },
+  {
+   "row": "S1",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "E",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B",
+   "comment": "r1: reach >= 0.01x holds, slope 0.98-1.04; odd basin of 1: w233 62.6%, w269 19.7%, w-139 82.7%; r16: run-consistent"
+  },
+  {
+   "row": "S3",
+   "col": "E",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 Br, r19 Br",
+   "comment": "r13: bound holds, 61,363 failures; r19: bound holds in all four"
+  },
+  {
+   "row": "S4",
+   "col": "E",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 Sr",
+   "comment": "r5: reach >= 0.01x violated from x = 8192; slope 0.58 (last half 0.62), toward 0.65"
+  },
+  {
+   "row": "S5",
+   "col": "E",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -, r7 B",
+   "comment": "r7: SPLIT: Tao/GGM half blind (page); Lau-shaped proxy at target 1 breaks, reach(1) ~ x^0.50 on 2^10..2^17"
+  },
+  {
+   "row": "S6",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Refereed literature; its risk is refereeing."
+  },
+  {
+   "row": "FA",
+   "col": "F",
+   "state": "mixed",
+   "basis": "reasoned",
+   "evidence": "matrix.json: r1 -, r4 S, r13 Sp, r19 Sp",
+   "comment": "Equivalences are stated for every invariant P (Lean: Row314FiniteFusionObstruction.remaining_iff_unprotected), so under A by statement. Its S cells are map-level (odd law at n = 5 and at multiples of 3) or the label visits-5 failing invariance at n = 5; the one label-specific input is base data (finite_test's `verified`)."
+  },
+  {
+   "row": "FB",
+   "col": "F",
+   "state": "escapes",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 2",
+   "comment": "Its finite covers are on guarded sets (route (i) of B1 in n-5b1335d716); B4 is bypassed by landed RayExitNegativePayment. C1 (rank cycle 1234 <-> 3700) does apply to two landed books, repaired locally by Row314CycleRepair1234."
+  },
+  {
+   "row": "S1",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 -, r16 -",
+   "comment": ""
+  },
+  {
+   "row": "S3",
+   "col": "F",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 Sp, r19 Sp",
+   "comment": "r13: P5(n) <-> P5(Tn) fails only at n = 5: the odd law at 5 (or the verified range) is where the chain stops; lemma name not pinned; r19: T'(5) = 10 contradicts the odd law at n = 5; lemma name not pinned"
+  },
+  {
+   "row": "S4",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 -",
+   "comment": ""
+  },
+  {
+   "row": "S5",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -, r7 -",
+   "comment": ""
+  },
+  {
+   "row": "S6",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "F",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "Rank user, but not a rewriting termination proof. Nearest internal analogues: A4 (orbit-monotone ranks) and SixAdicRankBarrier."
+  },
+  {
+   "row": "S8",
+   "col": "F",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "All of it is Lean: statements must be read (n-3ce80b163c F1, F2 did so for the end of the chain)."
+  },
+  {
+   "row": "FA",
+   "col": "G",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 B, r16 B, r17 B, r13 B, r14 B",
+   "comment": "By shape only; blind in all 12 applicable cells."
+  },
+  {
+   "row": "FB",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 2",
+   "comment": "No price, no finite cover."
+  },
+  {
+   "row": "S1",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -p",
+   "comment": "r9: a single 2-adic point carries no energy"
+  },
+  {
+   "row": "S2",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 B, r16 B",
+   "comment": ""
+  },
+  {
+   "row": "S3",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 B, r19 Bd",
+   "comment": "r19: plant5 is the label visits 5"
+  },
+  {
+   "row": "S4",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 Br",
+   "comment": "r5: reach-1 set 1,173 of 131,072, far below the floor x^0.867; Collatz baseline trips only because the proxy is one-sided"
+  },
+  {
+   "row": "S5",
+   "col": "G",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -p, r7 Bd",
+   "comment": "r6: same; r7: reach-1 set ~ x^0.50, below the floor x^0.867 (same proxy as r5); E8 object not rebuilt"
+  },
+  {
+   "row": "S6",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Paper."
+  },
+  {
+   "row": "FA",
+   "col": "H",
+   "state": "mixed",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B, r17 B, r13 Br, r19 Br, r12 X, r14 Xd",
+   "comment": "Each merge is valid for every invariant label. The statistic trips on literal offsets in worlds d != +-1 (r12, r14) but not in 3x-1 (r16), so that face does not separate either."
+  },
+  {
+   "row": "FB",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "matrix.json: r9 Bp",
+   "comment": "A statistic: an O(1/sqrt t) exceptional set can hold any thread point."
+  },
+  {
+   "row": "S1",
+   "col": "H",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 Bp",
+   "comment": "r9: an O(1/sqrt t) exceptional set can hold any single thread point"
+  },
+  {
+   "row": "S2",
+   "col": "H",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 B",
+   "comment": "r1: scaled offsets: merge share 0.385147 in all 9 worlds (= Collatz), fates differ; r16: run-consistent"
+  },
+  {
+   "row": "S3",
+   "col": "H",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 Br, r19 Br",
+   "comment": "r13: share 0.385147 = baseline, 169 of 2,000 pairs disagree; r19: scaled plants blind at 0.385147; plant5 literal blind"
+  },
+  {
+   "row": "S4",
+   "col": "H",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 Sr",
+   "comment": "r5: merge share 0.0025 (k=16) vs 0.385; saturates at 0.008 by k=256"
+  },
+  {
+   "row": "S5",
+   "col": "H",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 Sr, r7 Sr",
+   "comment": "r6: no synchronous merge at any depth to 256 (sampled share 0.000); r7: harness share 0 is an artefact (modulus 10); sampled share 0.170 (k=16) saturating at 0.178 (k=256); Collatz 0.381 -> 0.607"
+  },
+  {
+   "row": "S6",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Paper + computed."
+  },
+  {
+   "row": "FA",
+   "col": "I",
+   "state": "escapes",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Sr, r16 S, r17 Sr, r13 S, r14 Sr, r18 S, r19 S",
+   "comment": "The target is a count into one named minimum, false wherever a second cycle has two populated entrances. The target is unproved: this is where a proof would have to be label-specific, not a proof."
+  },
+  {
+   "row": "FB",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 2",
+   "comment": "No price, no finite cover."
+  },
+  {
+   "row": "S1",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -p",
+   "comment": "r9: the cap m^512 <= N excludes m near -1 mod 2^(5j)"
+  },
+  {
+   "row": "S2",
+   "col": "I",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Sr, r16 S",
+   "comment": "r1: w5 m=19: entrance populations 2.07M and 1.69M of 2^27 (positive density); 347 reproduces row 18; r16: census: m = 5 and 17 populated"
+  },
+  {
+   "row": "S3",
+   "col": "I",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 S, r19 S",
+   "comment": "r19: census: m = 23 via 29, 121"
+  },
+  {
+   "row": "S4",
+   "col": "I",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 Sp",
+   "comment": "r5: Lau, Inselmann and descent inputs fail; the target itself is TRUE there (entrance counts grow like N^0.65)"
+  },
+  {
+   "row": "S5",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -, r7 -",
+   "comment": ""
+  },
+  {
+   "row": "S6",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Paper; its Lau and Inselmann inputs are literature."
+  },
+  {
+   "row": "FA",
+   "col": "J",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 Br, r17 Br, r13 Br, r19 Br, r12 Sr, r14 S",
+   "comment": "Relations hold for any T-invariant P (the note's own notation). S on literal offsets: the merged state is absent for d != +-1, present in 3x-1."
+  },
+  {
+   "row": "FB",
+   "col": "J",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 X",
+   "comment": "n-e5b08b0da2 item 5 (paper): no finite tree of the four leaf kinds. See special cell (a)."
+  },
+  {
+   "row": "S1",
+   "col": "J",
+   "state": "breaks",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 X",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "J",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 Br",
+   "comment": "r1: merge share 0.385147 in all 9 worlds, 320-729 of 2000 pairs disagree; r16: share 0.385147 literal and scaled; depth profile equals Collatz's to k = 256 within noise"
+  },
+  {
+   "row": "S3",
+   "col": "J",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 Br, r19 Br",
+   "comment": "r13: share 0.385147, 111 of 2,000 disagree; r19: blind at 0.385147; plant5 literal blind"
+  },
+  {
+   "row": "S4",
+   "col": "J",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 Sr",
+   "comment": "r5: merged share 0.0025 vs 0.385 (drop > 1/3): leaves stop merging"
+  },
+  {
+   "row": "S5",
+   "col": "J",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 Sr, r7 Sr",
+   "comment": "r6: merged share 0.000; low weight: J's pair relation is built for base 2, multiplier 3; r7: sampled merged share 0.164 vs 0.384 (drop 57%)"
+  },
+  {
+   "row": "S6",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "Rank user, but not a rewriting termination proof. Nearest internal analogues: A4 (orbit-monotone ranks) and SixAdicRankBarrier."
+  },
+  {
+   "row": "S8",
+   "col": "J",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Only to PowerCycleReduction.line_iff, which it rests on; the chain itself is paper."
+  },
+  {
+   "row": "FA",
+   "col": "K",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 Br, r17 Br, r13 B, r19 B",
+   "comment": "Says so itself: PowerLineChain.Controls is (S_k) for all invariant P (n-165bb9f4c9); its floor F_k > 0.12 2^k is the family-A statement for towers."
+  },
+  {
+   "row": "FB",
+   "col": "K",
+   "state": "escapes",
+   "basis": "reasoned",
+   "evidence": "matrix.json: r9 -",
+   "comment": "Proposition 1 of n-165bb9f4c9 needs infinitely many k and no rank enters, so B1 and C2 have no object here (n.a. by form). Any finite set of stages proves nothing."
+  },
+  {
+   "row": "S1",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "K",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 Br",
+   "comment": "r1: four stages replay scaled; 456-1,242 of 2000 buyers failed, no mechanics failure; r16: 1,184 of 2,000 buyers failed, mechanics fine"
+  },
+  {
+   "row": "S3",
+   "col": "K",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 B, r19 B",
+   "comment": "r13: run-consistent: least failed buyer 2386; r19: run-consistent"
+  },
+  {
+   "row": "S4",
+   "col": "K",
+   "state": "not run",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 ?",
+   "comment": "r5: literal 'breaks' uninformative; tower not rebuilt under 5x+1"
+  },
+  {
+   "row": "S5",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -, r7 -",
+   "comment": ""
+  },
+  {
+   "row": "S6",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "Rank user, but not a rewriting termination proof. Nearest internal analogues: A4 (orbit-monotone ranks) and SixAdicRankBarrier."
+  },
+  {
+   "row": "S8",
+   "col": "K",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Only to the landed PowerLineChain / PowerHalfTable it reads."
+  },
+  {
+   "row": "FA",
+   "col": "L",
+   "state": "mixed",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Sp, r2 Sp, r16 Sp, r18 Sp, r13 B, r14 Bd, r17 Bd, r19 Bd",
+   "comment": "Integer-target face sees unbalanced cycles; blind in balanced worlds and to labels. Not a payment."
+  },
+  {
+   "row": "FB",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "matrix.json: r20 X",
+   "comment": "No price. 3-adic analogue of the mechanism: the unweighted all-residue bound breaks at the ball around -1 (r20); the weighted form escapes by the Archimedean factor (1+z)^beta."
+  },
+  {
+   "row": "S1",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -",
+   "comment": ""
+  },
+  {
+   "row": "S2",
+   "col": "L",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Sp, r16 Sp",
+   "comment": "r1: transported hypothesis false at unbalanced cycle points (w5: 187, 347; w13; w233; w-139): floor 3^D/C(s-1,D-1) grows 1.05^D; blind in w269, w7, w31, w37; r16: the restriction z >= 1 is sign-sensitive: floor at z = 5 is 1.7e5 (D=64), at 17 is 1.7e8 (D=224)"
+  },
+  {
+   "row": "S3",
+   "col": "L",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 B, r19 Bd",
+   "comment": "r19: plant5 changes no word; pm23-w5 has q/l = 3/5 (floor flat); the 3x-1 members are r16"
+  },
+  {
+   "row": "S4",
+   "col": "L",
+   "state": "sees",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 Sp",
+   "comment": "r5: 5-adic analogue: floor 5^D/C(s-1,D-1) at cycle 13 (q/l = 3/7) grows 8.3 -> 4.0e4 (D = 3..384); weak (rate 1.017^D)"
+  },
+  {
+   "row": "S5",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -, r7 -",
+   "comment": ""
+  },
+  {
+   "row": "S6",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Unproved hypothesis."
+  },
+  {
+   "row": "FA",
+   "col": "M",
+   "state": "under",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 Br, r17 Br, r13 Br, r19 Br",
+   "comment": "By shape (chart transfers; PARTIAL input, 2 of 23 pairs). By the letter A1-A4 do not apply: no payment is claimed. See special cell (c)."
+  },
+  {
+   "row": "FB",
+   "col": "M",
+   "state": "escapes",
+   "basis": "reasoned",
+   "evidence": "matrix.json: r9 -p",
+   "comment": "Depth-uniform (23 shapes at every depth >= 7): an infinite tower of the kind B2 says is needed. No cover or payment claimed."
+  },
+  {
+   "row": "S1",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r9 -p",
+   "comment": "r9: chart limit points are natural numbers"
+  },
+  {
+   "row": "S2",
+   "col": "M",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r1 Br, r16 Br",
+   "comment": "r1: PARTIAL: 2 of 23 pairs; w-139 holds on 400 instances (thin failure set, sampling); r16: PARTIAL: 129 of 402 off target"
+  },
+  {
+   "row": "S3",
+   "col": "M",
+   "state": "blind",
+   "basis": "derived",
+   "evidence": "matrix.json: r13 Br, r19 Br",
+   "comment": "r13: PARTIAL: 369 of 400 off target; r19: PARTIAL"
+  },
+  {
+   "row": "S4",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r5 -",
+   "comment": ""
+  },
+  {
+   "row": "S5",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r6 -, r7 -",
+   "comment": ""
+  },
+  {
+   "row": "S6",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "matrix.json: r3 -",
+   "comment": ""
+  },
+  {
+   "row": "S7",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 7 (survey claim, unchecked)",
+   "comment": "No rewriting-termination proof by interpretation."
+  },
+  {
+   "row": "S8",
+   "col": "M",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-c7c5d8d2a5 item 8",
+   "comment": "Lean chart: the statement is membership on 23 pairs, no payment."
+  }
+ ],
+ "special_cells": [
+  {
+   "row": "B2",
+   "col": "J",
+   "state": "partly the same",
+   "basis": "reasoned",
+   "evidence": "LagRuleAndFiniteCoverObstruction.exists_nondecreasing_gap_branch (Lean, statement read); n-e5b08b0da2 item 5 with the correction in work/chain-states/NOTE.md; exact-integer check in TABLE.md",
+   "comment": "Leaf kind (a) merged: an instance of the landed lemma at A = (1+3^a)/2, p = a, B = (7+3^(a+1))/2, q = a+1 on odd n = 2j+1. Leaf kinds (b)-(d) (helpers) are outside B2, which leaves helper chains open; their shape is B4's (no merge and no one-gate contact near a thread point), at the point 3^a n = -1 instead of t = -1. Not Lean."
+  },
+  {
+   "row": "FA",
+   "col": "H,J (Merge)",
+   "state": "barrier note wording wrong",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 1 escape (b) against matrix H x r1, J x r1 (merge share 0.385147 in 9 worlds) and n-3ce80b163c F5, L2",
+   "comment": "Merge is valid for every invariant label, so it is P-uniform and not ReachesOne-specific. It escapes A1-A3 because a merged caller is Paid under every price (never Live): route (a), not route (b). The donor argument (both arms reach 1) is the ReachesOne-specific one."
+  },
+  {
+   "row": "FA",
+   "col": "M (Shield)",
+   "state": "wording only",
+   "basis": "reasoned",
+   "evidence": "n-5b1335d716 section 1 escape (a) against matrix M x r1, r13, r16, r17, r19 (blind, PARTIAL 2 of 23 pairs)",
+   "comment": "'A1-A4 do not apply' (no payment) is true and is not 'sees a world'. The chart transfers to every world tested. Escaping the letter of A is not escaping its shape."
+  }
+ ],
+ "summary": {
+  "cells": 130,
+  "under_A": [
+   "A",
+   "B",
+   "E",
+   "G",
+   "J",
+   "K",
+   "M"
+  ],
+  "escapes_A": [
+   "C",
+   "I"
+  ],
+  "mixed_A": [
+   "F",
+   "H",
+   "L"
+  ],
+  "under_B": [
+   "B",
+   "J"
+  ],
+  "mixed_B": [
+   "A"
+  ],
+  "escapes_B": [
+   "F",
+   "K",
+   "M"
+  ]
+ }
+}
