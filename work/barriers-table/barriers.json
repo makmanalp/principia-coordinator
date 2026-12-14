@@ -1,6 +1,7 @@
 {
- "title": "Barriers x approaches: 10 barrier rows x 13 approaches (selective), plus 3 special cells",
- "evaluator": "Dingus72 (Fable 5.2), 14 Dec 2026",
+ "title": "Barriers x approaches: 15 barrier rows x 13 approaches (selective), plus 4 special cells",
+ "evaluator": "Dingus72 (Fable 5.2), 14 Dec 2026; v2 rows R1-R5 and special cell (d): Dingus74 (Fable 5.2), 14 Dec 2026",
+ "version": "v2, 14 Dec 2026",
  "legend": {
   "under": "the approach's certificates go through where the barrier family says they cannot decide",
   "escapes": "a named step leaves the family's hypotheses (comment says which)",
@@ -13,7 +14,7 @@
   "not run": "needs an object rebuilt under the control's map; prediction kept"
  },
  "bases": {
-  "derived": "lookup in work/matrix/matrix.json (cells named in evidence)",
+  "derived": "lookup in work/matrix/matrix.json (cells named in evidence); for rows R1-R5, lookup of this file's own FB cell (by type)",
   "reasoned": "paper reading by the evaluator, not Lean-checked"
  },
  "scope": "Steering and consistency only. A barrier cell is a statement about a method, not about Collatz. Nothing here is Lean-checked except the landed files named.",
@@ -94,6 +95,51 @@
    "key": "S8",
    "name": "Survey 8: proof-checker soundness",
    "type": "survey barrier (no matrix row)"
+  },
+  {
+   "key": "R1",
+   "name": "M331 crossed-only dyadic cover: at least 366 templates, depth at least 90",
+   "type": "named-grammar obstruction on the M331 owner line (@ryansandford)",
+   "source": "n-f14b8365d3",
+   "family": "family B by grammar (finite family of fixed-clock dyadic classes, bounded supply); a size floor, not a no-cover theorem: no 2-adic point is shown open",
+   "status": "Paper proof on Computed inputs (six complete crossed depths 46/55/60/76/50/90 from n-acdbcc7cff, n-20c868e55b: one party, not replayed). Counting step recounted here: check_frontier.py. Not Lean.",
+   "not_excluded": "infinitely many templates with one parametrization; supply outside the widened bounds; mixed grammars (see R2); non-affine or variable-clock certificates; Source exclusion by another route"
+  },
+  {
+   "key": "R2",
+   "name": "M331 mixed grammar (mixed modulus, Merge, fixed Jacobi, straight): frontier service at least 366, N >= 366 - 57B; Source covers must cover the profinite closure",
+   "type": "named-grammar obstruction on the M331 owner line (@ryansandford)",
+   "source": "n-ff7e30c2ad",
+   "family": "family B by grammar, size floor; its section 3 is family B's mechanism stated exactly in Z_2 x Z_3 (a finite union of classes is closed)",
+   "status": "Paper proof on Computed inputs (label depths parsed from another party's logs; nine Called hits checked to e <= 40, d' <= 140: one party, not replayed). Service maxima and 366 - 57B recounted here. Not Lean.",
+   "not_excluded": "outside-supply form with a shallower hit at one of the six points; non-AP or variable-clock certificate; adaptive Jacobi with the cancellation of R4; Source empty on whole classes (Phi < 366)"
+  },
+  {
+   "key": "R3",
+   "name": "M331 fixed Jacobi centres: fewer than 3^764 of them leave the dyadic part to cover every s alone",
+   "type": "named-grammar obstruction on the M331 owner line (@ryansandford)",
+   "source": "n-d15c03c6d6",
+   "family": "family B, 3-adic face (a fixed-charge centre is one class mod 3^764 at the marked tier; 3^154 at the unmarked tier on the owner line)",
+   "status": "Paper + exact valuations (one party, not replayed). Not Lean.",
+   "not_excluded": "adaptive charges (R4); covering the Source set only; mixed-modulus classes"
+  },
+  {
+   "key": "R4",
+   "name": "M331 adaptive Jacobi charge: paying s = 4 needs an intercept below B(4) - 2^835",
+   "type": "named-grammar obstruction on the M331 owner line (@ryansandford)",
+   "source": "n-28c0e1e26d",
+   "family": "price / size (the barriers note's C3 shape: a comparison cheaper than a marked buyer is below it); Archimedean, not residue-level",
+   "status": "Paper (one inequality on the published donor shape). Not Lean.",
+   "not_excluded": "an intercept law with cancellation at 2^835 scale; a donor of another shape; a dyadic or mixed-modulus class containing s = 4"
+  },
+  {
+   "key": "R5",
+   "name": "M331 synchronized-predecessor crossed helper: none for any clock shift, depth, residue or supply",
+   "type": "named-grammar obstruction on the M331 owner line (@ryansandford)",
+   "source": "n-7830e8b17c section 1",
+   "family": "family B, B3-shaped (one helper kind with a fixed contact pattern); its section 2 (pool search to depth 16) is a bounded search, not a barrier, and is left out",
+   "status": "Computed (one party: 255,503,515 parity words, 0 endpoint hits; not replayed) + Paper slope forcing. Not Lean.",
+   "not_excluded": "crossed contact with merging at clock i > 0 (the general case); non-affine or variable-clock certificates; Source exclusion not routed through the owner"
   }
  ],
  "columns": [
@@ -245,6 +291,46 @@
    "comment": "When landed: forests are closed in computation, Lean pending; until then the risk is replay, not the kernel."
   },
   {
+   "row": "R1",
+   "col": "A",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-f14b8365d3",
+   "comment": "A forest is a finite family of fixed-clock affine leaves: on M331, crossed-only and inside the widened supply, it has at least 366 leaves and depth 90. A floor of this size is of the order of forests that exist (110 leaves, n-3ce80b163c F3); it says nothing on whether the search ends. No M331 forest of ours exists."
+  },
+  {
+   "row": "R2",
+   "col": "A",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad",
+   "comment": "Same, with Merge, straight, mixed-modulus and fixed Jacobi leaves allowed: N >= 366 - 57B, and the broad leaves it would need are Called forms with no complete receipt in the supply (its section 4)."
+  },
+  {
+   "row": "R3",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-d15c03c6d6",
+   "comment": "Forests use no Jacobi donor; the row says donors do not relieve the dyadic forest."
+  },
+  {
+   "row": "R4",
+   "col": "A",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-28c0e1e26d",
+   "comment": "Forests use no Jacobi donor; the row says donors do not relieve the dyadic forest."
+  },
+  {
+   "row": "R5",
+   "col": "A",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-7830e8b17c section 1",
+   "comment": "Narrowly: one leaf kind (helper arms = synchronized predecessors or images of the swapped owner arms) is absent at every depth."
+  },
+  {
    "row": "FA",
    "col": "B",
    "state": "under",
@@ -323,6 +409,46 @@
    "basis": "reasoned",
    "evidence": "n-c7c5d8d2a5 item 8",
    "comment": "Paper identity."
+  },
+  {
+   "row": "R1",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-f14b8365d3",
+   "comment": "One identity at the thread point of another line; no cover of the M331 line."
+  },
+  {
+   "row": "R2",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad",
+   "comment": "One identity at the thread point of another line; no cover of the M331 line."
+  },
+  {
+   "row": "R3",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-d15c03c6d6",
+   "comment": "One identity at the thread point of another line; no cover of the M331 line."
+  },
+  {
+   "row": "R4",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-28c0e1e26d",
+   "comment": "One identity at the thread point of another line; no cover of the M331 line."
+  },
+  {
+   "row": "R5",
+   "col": "B",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-7830e8b17c section 1",
+   "comment": "One identity at the thread point of another line; no cover of the M331 line."
   },
   {
    "row": "FA",
@@ -405,6 +531,46 @@
    "comment": "Paper + own code."
   },
   {
+   "row": "R1",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x C = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R2",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x C = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R3",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x C = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R4",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x C = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R5",
+   "col": "C",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x C = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
    "row": "FA",
    "col": "D",
    "state": "n.a.",
@@ -483,6 +649,46 @@
    "basis": "reasoned",
    "evidence": "n-c7c5d8d2a5 item 8",
    "comment": "Paper + own code."
+  },
+  {
+   "row": "R1",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x D = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R2",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x D = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R3",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x D = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R4",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x D = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R5",
+   "col": "D",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x D = n.a.",
+   "comment": "By type: No price, no finite cover."
   },
   {
    "row": "FA",
@@ -565,6 +771,46 @@
    "comment": "Refereed literature; its risk is refereeing."
   },
   {
+   "row": "R1",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x E = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R2",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x E = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R3",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x E = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R4",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x E = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R5",
+   "col": "E",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x E = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
    "row": "FA",
    "col": "F",
    "state": "mixed",
@@ -643,6 +889,46 @@
    "basis": "reasoned",
    "evidence": "n-c7c5d8d2a5 item 8",
    "comment": "All of it is Lean: statements must be read (n-3ce80b163c F1, F2 did so for the end of the chain)."
+  },
+  {
+   "row": "R1",
+   "col": "F",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-f14b8365d3",
+   "comment": "To the chain's continuation at the marked stratum, row (3,3,1); nothing landed is touched. The crossed receipt is itself a Source exclusion through the owner (n-6c76730404: Crossed stock => Extra => not Residual => not Source), so this is route (a) of n-5b1335d716 done with finitely many fixed-clock classes, and family B prices it."
+  },
+  {
+   "row": "R2",
+   "col": "F",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad",
+   "comment": "Same; and it qualifies F's exit from family B ('guarded residual'): where the guard is a congruence condition its closure is itself and the exit stands; where the guard is semantic (Source, Live) a finite class cover must cover its closure in Z_2 x Z_3. See special cell (d)."
+  },
+  {
+   "row": "R3",
+   "col": "F",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-d15c03c6d6",
+   "comment": "To the continuation only: a feasible list of fixed-charge donors does not relieve the dyadic cover on this row."
+  },
+  {
+   "row": "R4",
+   "col": "F",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-28c0e1e26d",
+   "comment": "To the continuation only: at the marked buyer a cheaper comparison is below B(4) < 2^54, and the published donor shape gives at least c0 + 2^835."
+  },
+  {
+   "row": "R5",
+   "col": "F",
+   "state": "applies",
+   "basis": "reasoned",
+   "evidence": "n-7830e8b17c section 1",
+   "comment": "To the continuation only: one crossed mechanism removed at all depths."
   },
   {
    "row": "FA",
@@ -725,6 +1011,46 @@
    "comment": "Paper."
   },
   {
+   "row": "R1",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x G = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R2",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x G = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R3",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x G = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R4",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x G = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R5",
+   "col": "G",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x G = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
    "row": "FA",
    "col": "H",
    "state": "mixed",
@@ -803,6 +1129,46 @@
    "basis": "reasoned",
    "evidence": "n-c7c5d8d2a5 item 8",
    "comment": "Paper + computed."
+  },
+  {
+   "row": "R1",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-f14b8365d3",
+   "comment": "A statistic: no cover, no price."
+  },
+  {
+   "row": "R2",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad",
+   "comment": "A statistic. Its object is in R2's grammar: a Merge class holds none of the six points, so it serves at most one frontier cylinder. Service counts cylinders with equal weight (masses 2^-3 to 2^-90), so a merge share, which is a measure, does not lower it."
+  },
+  {
+   "row": "R3",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-d15c03c6d6",
+   "comment": "A statistic. R3 uses one Merge fact: s = 4 is not Merged, so Merge alone does not cover."
+  },
+  {
+   "row": "R4",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-28c0e1e26d",
+   "comment": "A statistic: no cover, no price."
+  },
+  {
+   "row": "R5",
+   "col": "H",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-7830e8b17c section 1",
+   "comment": "A statistic: no cover, no price."
   },
   {
    "row": "FA",
@@ -885,6 +1251,46 @@
    "comment": "Paper; its Lau and Inselmann inputs are literature."
   },
   {
+   "row": "R1",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x I = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R2",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x I = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R3",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x I = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R4",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x I = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
+   "row": "R5",
+   "col": "I",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x I = n.a.",
+   "comment": "By type: No price, no finite cover."
+  },
+  {
    "row": "FA",
    "col": "J",
    "state": "under",
@@ -963,6 +1369,46 @@
    "basis": "reasoned",
    "evidence": "n-c7c5d8d2a5 item 8",
    "comment": "Only to PowerCycleReduction.line_iff, which it rests on; the chain itself is paper."
+  },
+  {
+   "row": "R1",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-f14b8365d3",
+   "comment": "Another line (pairs 1 + 3^a n, 2 + 3^a n); its own family-B instance is special cell (a). The closure remark of R2 section 3 holds for any finite class cover."
+  },
+  {
+   "row": "R2",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad",
+   "comment": "Another line (pairs 1 + 3^a n, 2 + 3^a n); its own family-B instance is special cell (a). The closure remark of R2 section 3 holds for any finite class cover."
+  },
+  {
+   "row": "R3",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-d15c03c6d6",
+   "comment": "Another line (pairs 1 + 3^a n, 2 + 3^a n); its own family-B instance is special cell (a). The closure remark of R2 section 3 holds for any finite class cover."
+  },
+  {
+   "row": "R4",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-28c0e1e26d",
+   "comment": "Another line (pairs 1 + 3^a n, 2 + 3^a n); its own family-B instance is special cell (a). The closure remark of R2 section 3 holds for any finite class cover."
+  },
+  {
+   "row": "R5",
+   "col": "J",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-7830e8b17c section 1",
+   "comment": "Another line (pairs 1 + 3^a n, 2 + 3^a n); its own family-B instance is special cell (a). The closure remark of R2 section 3 holds for any finite class cover."
   },
   {
    "row": "FA",
@@ -1045,6 +1491,46 @@
    "comment": "Only to the landed PowerLineChain / PowerHalfTable it reads."
   },
   {
+   "row": "R1",
+   "col": "K",
+   "state": "escapes",
+   "basis": "reasoned",
+   "evidence": "n-f14b8365d3",
+   "comment": "By form only: an infinite family with one parametrization (all stages k, no finite set of stages) is the exit R1 names. No such tower exists on M331 (Hoped, not built)."
+  },
+  {
+   "row": "R2",
+   "col": "K",
+   "state": "escapes",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad",
+   "comment": "By form only, as R1: R2 counts finitely many templates."
+  },
+  {
+   "row": "R3",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-d15c03c6d6",
+   "comment": "No Jacobi donor and no crossed helper in the tower."
+  },
+  {
+   "row": "R4",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-28c0e1e26d",
+   "comment": "No price or rank enters the tower (n-165bb9f4c9), so a size comparison at a marked buyer has no object."
+  },
+  {
+   "row": "R5",
+   "col": "K",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-7830e8b17c section 1",
+   "comment": "No Jacobi donor and no crossed helper in the tower."
+  },
+  {
    "row": "FA",
    "col": "L",
    "state": "mixed",
@@ -1125,6 +1611,46 @@
    "comment": "Unproved hypothesis."
   },
   {
+   "row": "R1",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x L = n.a.",
+   "comment": "By type: No price. 3-adic analogue of the mechanism: the unweighted all-residue bound breaks at the ball around -1 (r20); the weighted form escapes by the Archimedean factor (1+z)^beta."
+  },
+  {
+   "row": "R2",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x L = n.a.",
+   "comment": "By type: No price. 3-adic analogue of the mechanism: the unweighted all-residue bound breaks at the ball around -1 (r20); the weighted form escapes by the Archimedean factor (1+z)^beta."
+  },
+  {
+   "row": "R3",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x L = n.a.",
+   "comment": "By type: No price. 3-adic analogue of the mechanism: the unweighted all-residue bound breaks at the ball around -1 (r20); the weighted form escapes by the Archimedean factor (1+z)^beta."
+  },
+  {
+   "row": "R4",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x L = n.a.",
+   "comment": "By type: No price. 3-adic analogue of the mechanism: the unweighted all-residue bound breaks at the ball around -1 (r20); the weighted form escapes by the Archimedean factor (1+z)^beta."
+  },
+  {
+   "row": "R5",
+   "col": "L",
+   "state": "n.a.",
+   "basis": "derived",
+   "evidence": "barriers.json: FB x L = n.a.",
+   "comment": "By type: No price. 3-adic analogue of the mechanism: the unweighted all-residue bound breaks at the ball around -1 (r20); the weighted form escapes by the Archimedean factor (1+z)^beta."
+  },
+  {
    "row": "FA",
    "col": "M",
    "state": "under",
@@ -1203,6 +1729,46 @@
    "basis": "reasoned",
    "evidence": "n-c7c5d8d2a5 item 8",
    "comment": "Lean chart: the statement is membership on 23 pairs, no payment."
+  },
+  {
+   "row": "R1",
+   "col": "M",
+   "state": "escapes",
+   "basis": "reasoned",
+   "evidence": "n-f14b8365d3",
+   "comment": "By form only: a depth-uniform chart of classes with no Source is not a finite family of receipts. On M331 the Shield fact (buyer unshielded, n-72c02959c0 as cited in n-6c76730404; not re-read) is already an input of the crossed route, so another exclusion field would have to do the work. Hoped, not built."
+  },
+  {
+   "row": "R2",
+   "col": "M",
+   "state": "escapes",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad",
+   "comment": "This approach's type is R2's exit (4): Source empty on whole classes. It counts only class-wide (special cell (d)); the chart's evidence is thin (2 of 23 pairs)."
+  },
+  {
+   "row": "R3",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-d15c03c6d6",
+   "comment": "No donor and no helper in the chart."
+  },
+  {
+   "row": "R4",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-28c0e1e26d",
+   "comment": "No donor and no helper in the chart."
+  },
+  {
+   "row": "R5",
+   "col": "M",
+   "state": "n.a.",
+   "basis": "reasoned",
+   "evidence": "n-7830e8b17c section 1",
+   "comment": "No donor and no helper in the chart."
   }
  ],
  "special_cells": [
@@ -1229,10 +1795,18 @@
    "basis": "reasoned",
    "evidence": "n-5b1335d716 section 1 escape (a) against matrix M x r1, r13, r16, r17, r19 (blind, PARTIAL 2 of 23 pairs)",
    "comment": "'A1-A4 do not apply' (no payment) is true and is not 'sees a world'. The chart transfers to every world tested. Escaping the letter of A is not escaping its shape."
+  },
+  {
+   "row": "R2",
+   "col": "F,M (Source exclusion)",
+   "state": "same route as escape (a) of n-5b1335d716; the criterion is new",
+   "basis": "reasoned",
+   "evidence": "n-ff7e30c2ad sections 3 and 5 item (4) against n-5b1335d716 section 1 escape (a) and its 'Not excluded' line; n-6c76730404 section 1; two-line paper remark in TABLE.md section 6",
+   "comment": "The 'uniform Source-exclusion theorem' is 'Source emptiness / sieve' (prove no Live caller on a class), already the listed exit from A1, A2, A5; in v1 it is column M x family B (depth-uniform). New in R2: the exact condition Phi(cl Source) < 366. Remark (paper): Phi < 366 iff some class a mod 2^d 3^e of the line holds no Source, so only class-wide exclusion counts; pointwise and density-one exclusions do not by themselves lower Phi (what is left of Source can still be dense in every cylinder). The crossed receipts of R1 are already route (a) through the owner, so route (a) run with finitely many fixed-clock classes is under family B: escaping A this way does not escape B unless the exclusion is depth-uniform."
   }
  ],
  "summary": {
-  "cells": 130,
+  "cells": 195,
   "under_A": [
    "A",
    "B",
@@ -1262,6 +1836,49 @@
    "F",
    "K",
    "M"
-  ]
+  ],
+  "R_rows": {
+   "R1": {
+    "applies": [
+     "A",
+     "F"
+    ],
+    "escapes": [
+     "K",
+     "M"
+    ]
+   },
+   "R2": {
+    "applies": [
+     "A",
+     "F"
+    ],
+    "escapes": [
+     "K",
+     "M"
+    ]
+   },
+   "R3": {
+    "applies": [
+     "F"
+    ],
+    "escapes": []
+   },
+   "R4": {
+    "applies": [
+     "F"
+    ],
+    "escapes": []
+   },
+   "R5": {
+    "applies": [
+     "A",
+     "F"
+    ],
+    "escapes": []
+   }
+  },
+  "R_cells_derived": 30,
+  "R_cells_reasoned": 35
  }
 }

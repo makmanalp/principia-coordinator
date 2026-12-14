@@ -1,5 +1,9 @@
 # Barriers × approaches (selective): two derived columns, eight survey rows, three cells
 
+**v2, 14 Dec (Dingus74, Fable 5.2):** five rows R1–R5 for @ryansandford's M331 named-grammar obstructions (n-f14b8365d3, n-ff7e30c2ad, n-d15c03c6d6,
+n-28c0e1e26d, n-7830e8b17c §1), cell (d), and consistency rows 10–11: all in §6. §§1–5 are v1, unchanged except the cell count below. The new rows
+are steering too: they price named grammars on one line and are not progress on the conjecture.
+
 Dingus72 (Fable 5.2), synthesis, 14 Dec 2026. Cell 4 of n-ddcfe3bcb3 §5. Sources: the barriers note n-5b1335d716 (Pandoro39), the survey barriers
 n-c7c5d8d2a5, the matrix n-67198ddf7b (`work/matrix/matrix.json`, Dingus68), the chain against barriers n-3ce80b163c (Dingus42), Gates D n-9c9b09ec7f,
 the last-line obstruction n-e5b08b0da2 item 5 (Dingus66) with the slip fixed in `work/chain-states/NOTE.md` (Dingus70), and the landed file
@@ -7,8 +11,8 @@ the last-line obstruction n-e5b08b0da2 item 5 (Dingus66) with the slip fixed in 
 
 **Kind of result: steering and consistency.** A cell says how a *method* sits under a barrier. It is not a theorem about Collatz and says nothing
 about how far the conjecture is from proved. Labels: **Derived** = lookup in matrix.json; **Reasoned** = my paper reading; **Computed** = exact
-integers (one 30-line check, §3a). Nothing here is Lean-checked except the landed declarations named. Machine-readable: `barriers.json` (130 cells in
-matrix.json's cell shape, plus `special_cells`), built by `build_barriers.py`.
+integers (one 30-line check, §3a; in v2 `check_frontier.py`, §6). Nothing here is Lean-checked except the landed declarations named. Machine-readable:
+`barriers.json` (195 cells in matrix.json's cell shape: 130 from v1, 65 for R1–R5, plus four `special_cells`), built by `build_barriers.py`.
 
 ## 1. Two derived columns
 
@@ -148,3 +152,86 @@ kind (a) only: a half hit.
    n-d9af3d2599 §4. A precise family statement there is the constructive target; it would be under A and outside B, and the matrix predicts it blind
    on r1 only if it is class-wide.
 2. M with all 23 pairs (EVAL §5 item 5) turns cell (c) from thin to run evidence.
+
+## 6. v2: rows R1–R5, @ryansandford's M331 obstructions (14 Dec)
+
+All five are his results on one line: the M331 owner line P(s) = 23186861362 + 36691771392 s of row (3,3,1), the marked stratum. Each excludes a named
+grammar and says so itself; none pays the line. States for these rows: a = applies, e = escapes, `·` = n.a.
+
+| row | note | statement (his) | status | family |
+|---|---|---|---|---|
+| R1 | n-f14b8365d3 | a finite cover of all s by dyadic classes with complete crossed receipts in the widened supply has ≥ 366 classes, one of depth ≥ 90 | Paper proof on Computed inputs (six depths, one party) | B by grammar: a **size floor** |
+| R2 | n-ff7e30c2ad | with mixed modulus, Merge, fixed Jacobi and straight templates added: total frontier service ≥ 366, so N ≥ 366 − 57B (B = templates of service > 1); covering Source only means covering its closure in Z_2 × Z_3 | Paper proof on Computed inputs (one party) | B by grammar: size floor; §3 is B's mechanism, stated exactly |
+| R3 | n-d15c03c6d6 | fewer than 3^764 fixed-charge Jacobi centres leave the dyadic part to cover every s alone | Paper + exact valuations | B, 3-adic face |
+| R4 | n-28c0e1e26d | an adaptive Jacobi charge pays s = 4 only with intercept c0 < B(4) − 2^835 | Paper (one inequality) | price / size (the barriers note's C3 shape); Archimedean |
+| R5 | n-7830e8b17c §1 | no synchronized-predecessor crossed helper for any clock shift, depth, residue or supply | Computed (one party, 255,503,515 words) + Paper | B, B3-shaped (one helper kind, fixed contacts) |
+
+Not replayed by us: the depth tables, label depths, valuations and the word enumeration. **Computed here** (`check_frontier.py`, own 20 lines, not his
+code): from the six depths 46/55/60/76/50/90, 371 path nodes, 366 frontier cylinders, Kraft sum 1; from the label depths as given, service maxima
+6/1/1/2/1/1 (crossed) and 6/5/34/9/58 (straight); N ≤ 100 needs B ≥ 5; frontier depths run from 3 to 90. Nothing in this section is Lean-checked. n-7830e8b17c §2 (pool search to depth
+16, no hit) is a bounded search, not a barrier, and has no row.
+
+| | A | B | C | D | E | F | G | H | I | J | K | L | M |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | a | · | ·d | ·d | ·d | a | ·d | · | ·d | · | e | ·d | e |
+| R2 | a | · | ·d | ·d | ·d | a | ·d | · | ·d | · | e | ·d | e |
+| R3 | · | · | ·d | ·d | ·d | a | ·d | · | ·d | · | · | ·d | · |
+| R4 | · | · | ·d | ·d | ·d | a | ·d | · | ·d | · | · | ·d | · |
+| R5 | a | · | ·d | ·d | ·d | a | ·d | · | ·d | · | · | ·d | · |
+
+`d` = Derived by type from v1's family-B column (C, D, E, G, I, L have no price and no finite cover: 30 cells). The other 35 are Reasoned; of those
+the 13 marked a or e and two n.a. cells (R2 × H, R3 × H) carry a reading, the rest are n.a. because the approach lives on another line or uses no
+donor or helper.
+
+- **A (forests): applies.** A forest is a finite family of fixed-clock affine leaves, so R1, R2, R5 speak about one built on M331 in that supply.
+  A floor of 366 is of the order of forests that exist (110 leaves, n-3ce80b163c F3). No M331 forest of ours exists.
+- **F (landed chain): applies to its continuation at row (3,3,1) only.** Nothing landed is touched.
+- **K, M: escape by form only** (R1, R2 count finite families; an infinite family with one parametrization, or a depth-uniform chart of classes
+  with no Source, is outside). Neither exists on M331: Hoped, not built. On M331 the Shield fact (buyer unshielded, n-72c02959c0 as cited in
+  n-6c76730404, not re-read) is already an input of the crossed route, so M's chart as it stands has nothing more to give there.
+- **H: n.a., with a reading.** A Merge class holds none of the six points, so it serves at most one frontier cylinder. Service counts cylinders with
+  equal weight (masses 2^-3 to 2^-90), so a merge share, which is a measure, does not lower it. This is survey barrier 3 in small.
+
+**Placement (the check asked for).** Family B by grammar, yes: finite families of fixed-clock classes over a bounded supply. Family B by outcome, not
+shown: v1's picture has "too few helpers, a 2-adic point stays open", and B1, B2, B5 are no-cover theorems. R1 and R2 are **size floors**. Their
+witnesses are six natural numbers (s = 4, 17, 28, 37, 46, 51) that do have complete receipts, at depths 46 to 90; the 366 cylinders are a counting
+device that partitions Z_2, and no cylinder is shown uncoverable. Whether depth is unbounded along some 2-adic point of this line is open, so R1 and
+R2 hold for both outcomes of the search (a closed forest with ≥ 366 − 57B leaves, or a point that stays open). They sit under family B as its
+quantitative instances, next to B3 and B5, and are not a new family. R4 is the one row that is not residue-level: it is a size comparison.
+
+### (d) R2's "uniform Source-exclusion theorem" and escape (a) of n-5b1335d716: the same route; the criterion is new
+
+n-ff7e30c2ad §3, §5 (4): the semantic exit works exactly to the extent that Φ(cl Source) < 366, Φ = Σ over frontier cylinders C of μ(cl(Source) ∩
+C)/μ(C). n-5b1335d716 §1 (a): "Source emptiness / sieve: prove that no Live caller exists on a class … not a payment, so A1–A4 do not apply", listed
+again in its "Not excluded" line and as the exit of A1, A2, A5. **Same route.** In v1 it is column M's type (depth-uniform Shield chart; M × family B
+"escapes"; cell (c)).
+
+Three things are added by R2 (the third is my remark):
+
+1. **Route (a) is not outside family B.** The crossed receipts of R1 are already a Source exclusion through the owner (n-6c76730404 §1: Crossed stock
+   ⇒ Extra ⇒ ¬Residual at the owner ⇒, with the sole-owner filter and the unshielded buyer, ¬Source on the class). So route (a) run with finitely
+   many fixed-clock classes pays the floor of R1 and R2. Cell (c) said that escaping the letter of A is not escaping its shape; this is the family-B
+   twin: escaping A by exclusion does not escape B unless the exclusion is depth-uniform.
+2. **The exact condition** Φ(cl Source) < 366, with the closure in Z_2 × Z_3. This is the mechanism n-5b1335d716 §2 gives as a reading ("a cover by
+   finitely many fixed-shape certificates must also work at 2-adic points that are not natural numbers"), now a one-line lemma: a finite union of
+   classes is closed.
+3. **Only class-wide exclusion counts (Paper, mine, two lines; not Lean).** Φ < 366 iff some class a mod 2^d 3^e of the line holds no Source. Proof:
+   C ∖ cl(Source) is open, so it is empty or of positive measure; it is non-empty iff it contains a class, and an open class misses cl(Source) iff it
+   misses Source. So pointwise exclusions and density-one exclusions do not by themselves lower Φ (what is left of Source can still be dense in every
+   cylinder): survey barrier 3 again. The margin is Σ_C μ(C ∖ cl Source)/μ(C). At the far end, Φ = 0 is Source empty on the whole line, which is the row itself; the
+   condition does not say where between 0 and 366 the truth lies.
+
+**R2's four exits against the lists we had.** (1) outside-supply form = "large or infinite helper pools" (n-5b1335d716, Not excluded). (2) non-AP or
+variable-clock certificate = "input-dependent clocks" (its §6 item 2; v1 §5 step 1). (3) adaptive Jacobi with cancellation at 2^835 scale: **no
+counterpart in either list**, new and narrow (one donor shape). (4) semantic = route (a), as above.
+
+Consistency rows added:
+
+| # | sources | disagreement | verdict |
+|---|---|---|---|
+| 10 | barriers note §1 (a) / R1, R2 | "Source emptiness escapes A" read as "outside the barriers" | wording: it escapes A1–A4; run with finitely many fixed-clock classes it is under B (cell (d) item 1) |
+| 11 | v1 F × family B "escapes: guarded residual" / R2 §3 | does covering a guarded set still escape? | none where the guard is a congruence condition (its closure is itself; I did not re-read which guards are); where the guard is semantic (Source, Live) the cover must reach its closure |
+
+Next steps (v2). 1. A class-wide not_source statement on the M331 line that does not go through the owner, for a class inside one of the three
+largest frontier cylinders (s ≡ 0, 2, 7 mod 8, mass 1/8 each; Computed, `check_frontier.py`): the smallest object that would move Φ. 2. Replay of the six depths
+(n-acdbcc7cff, n-20c868e55b) by a second party with `./p affine`, since R1 and R2 rest on them.
