@@ -66,10 +66,29 @@ def main(argv=None):
     sub.add_parser("compile", help="compile the C core")
     a = ap.parse_args(argv)
     if a.cmd == "run":
+        raw = config.load_raw(a.config)
+        if config.is_map_config(raw):
+            from . import mapforest, maps
+            try:
+                s = mapforest.run(raw, a.out)
+            except maps.MapError as e:
+                print("MAP CONFIG REJECTED %s" % e)
+                return 1
+            return 0 if not (s["open"] or s["runaway"]) else 3
         cfg = config.load(a.config)
         s = ray.run(cfg, a.out, jobs=a.jobs, P=a.P, engine=a.engine, do_replay=not a.no_replay)
         return 0 if not s["open"] else 3
     if a.cmd == "replay":
+        raw = config.load_raw(a.config)
+        if config.is_map_config(raw):
+            from . import mapforest, maps
+            name, mp, g = mapforest.load_config(raw)
+            try:
+                mapforest.verify_files(a.dir, mp, g, print)
+            except mapforest.VerifyError as e:
+                print("REPLAY FAILED %s" % e)
+                return 1
+            return 0
         ray.replay_dir(config.load(a.config), a.dir)
         return 0
     if a.cmd == "rd":

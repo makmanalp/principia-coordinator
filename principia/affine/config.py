@@ -52,6 +52,7 @@ class RayConfig:
     pool: dict = field(default_factory=dict)
     forest: dict = field(default_factory=dict)
     hull: dict | None = None
+    map: dict | None = None             # [map] table; absent = collatz (the only map the ray pipeline supports)
     base: str = "."
 
     def path(self, p):
@@ -73,20 +74,43 @@ class RayConfig:
 
 
 def from_dict(d, base="."):
+    require_collatz(d)
     price = d.get("price", {"name": "shield"})
     if isinstance(price, str):
         price = {"name": price}
     return RayConfig(name=str(d.get("name", "ray")), A=parse_int(d["A"]), S=parse_int(d["S"]),
                      limit=int(d.get("limit", 40)), classes=d.get("classes") or None, price=dict(price),
                      pool=dict(d.get("pool", {})), forest=dict(d.get("forest", {})),
-                     hull=dict(d["hull"]) if d.get("hull") else None, base=base)
+                     hull=dict(d["hull"]) if d.get("hull") else None, map=dict(d["map"]) if d.get("map") else None,
+                     base=base)
+
+
+def load_raw(path):
+    if str(path).endswith(".json"):
+        with open(path) as f:
+            return json.load(f)
+    import tomllib
+    with open(path, "rb") as f:
+        return tomllib.load(f)
+
+
+def is_map_config(d):
+    """a [grammar] table marks a generalised-map forest config (mapforest.py); otherwise a ray config."""
+    return "grammar" in d
+
+
+def require_collatz(d):
+    """the ray pipeline (buyer arms 9B-1, shield catalogue, label graph) is 3x+1-only: refuse another [map]."""
+    from . import maps
+    if d.get("map") and not maps.from_config(d["map"]).is_collatz():
+        raise ValueError("this ray config declares a non-default [map]: the ray pipeline (9B-1 arms, price catalogue, "
+                         "C engine) is 3x+1-only; add a [grammar] table to run the generalised map forest instead")
 
 
 def load(path):
     base = os.path.dirname(os.path.abspath(path))
-    if str(path).endswith(".json"):
-        with open(path) as f:
-            return from_dict(json.load(f), base)
-    import tomllib
-    with open(path, "rb") as f:
-        return from_dict(tomllib.load(f), base)
+    d = load_raw(path)
+    if is_map_config(d):
+        raise ValueError("%s is a map-forest config ([grammar]); use `affine run` (not a ray command)" % path)
+    require_collatz(d)
+    return from_dict(d, base)

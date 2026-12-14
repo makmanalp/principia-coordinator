@@ -167,6 +167,20 @@ def check_export(d, catalogue=None, classes_file=None, allow_plugins=False, A=No
     log = log or (lambda *a: None)
     m = read_manifest(d)
     params, files = m["params"], m["files"]
+    if params.get("kind") == "mapforest":
+        from . import mapforest
+        try:
+            return mapforest.check_package(d, log)
+        except mapforest.VerifyError as e:
+            raise ExportError(e.stage, str(e).split("] ", 1)[1])
+    if "map" in params:
+        from . import maps
+        try:
+            ok = maps.from_spec(params["map"]).is_collatz()
+        except maps.MapError as e:
+            raise ExportError("map", str(e))
+        if not ok:
+            raise ExportError("map", "ray packages are 3x+1-only; this package declares another map")
     pA, pS = _want_int(params, "A"), _want_int(params, "S")
     if (A is not None and A != pA) or (S is not None and S != pS):
         raise ExportError("manifest", "package buyer %d + %d t is not the expected %s + %s t" % (pA, pS, A, S))

@@ -18,6 +18,7 @@ engine gives the same leaves and witness chains (tests check this byte for byte)
 | `sieve.py` | sieved mode: hull (file or residue predicate), off leaves, exact Kraft + prefix-free + off-vs-hull checks |
 | `estimate.py` | `estimate`: leaf/node counts from random root-to-leaf walks (E[2^depth], 95% CI) to size a run |
 | `export.py` | `check-export`: strict data-only verifier of a package (ours or foreign), stage by stage |
+| `maps.py`, `mapforest.py` | other step maps: `[map]` presets / branch tables, and the generic class forest with its verifier (see "Other maps") |
 | `config.py`, `ray.py`, `cli.py` | ray configs, the run pipeline, `./p affine …` |
 | `lean.py` | Lean shard export: stub (TODO, the format is still moving) |
 
@@ -56,6 +57,41 @@ Extra files: hull.txt, off.txt. The tiling check is: chain + off leaves prefix-f
 scaling), and no off leaf meets a hull cylinder (residue check, plus a brute-force pass on small packages). So the
 package proves every t in the hull lies in a chain leaf. **That the hull contains the live set is not checked**: the
 manifest records `"hull soundness: assumed, source: …"`, and `check-export --hull F` pins the hull you trust.
+
+## Other maps (any periodically linear step)
+
+A config with a `[grammar]` table runs the generic class forest (`mapforest.py`) for any map T(n) = (a_r n + b_r)/c_r
+on n = r mod m, instead of the 3x+1 ray pipeline. `[map]` is a preset or an explicit branch table; it is validated
+(one branch per residue, `c | a r + b` and `c | a m`, so every branch is integral on its whole class). Without `[map]`
+the map is `collatz`. Grammars (as in work/control-divergent/ctl.py): `desc` (a forced image has slope < M), `merge`
+(n and n+1 reach one form), `relay` (merge, or equal-slope images at distance <= C with Y*Fd < Fn*M, `F = "n/d"`).
+
+```toml
+# 3x+5          [map] preset = "3x+d"  d = 5            (d odd)
+# 5x+1          [map] preset = "5x+1"
+# Ouroboros     [map] preset = "ouroboros"              (odd n -> (d n + 1)/2, d = n mod 10)
+# Matthews      [map] preset = "matthews-example"       (2x | (7x+2)/3 | (x-2)/3 on n mod 3)
+# explicit      [map] modulus = 2
+#                     branches = [{r = 0, a = 1, b = 0, c = 2}, {r = 1, a = 3, b = 1, c = 2}]
+name = "c35"
+[map]
+preset = "3x+d"
+d = 5
+[grammar]
+name = "relay"       # desc | merge | relay
+levels = 13          # max split depth
+C = 8                # relay: max helper distance
+F = "1/1"            # relay: price ratio (1/1 = size rank; > 1 is a deliberately unsound control)
+```
+
+`./p affine run c35.toml --out DIR` writes leaves.tsv (ctl.py's format, so the sha256 is comparable), open.tsv,
+runaway.tsv, rd.tsv (R_d = non-leaf nodes at depth d) and a manifest whose params declare `kind = "mapforest"`, the
+explicit map, the grammar and the result (exit 3 while cylinders stay open). `affine replay CONFIG DIR` and
+`affine check-export DIR` re-verify with plain integers: each leaf's forced images are recomputed from the declared map,
+the closing condition is re-checked, T^i is replayed on integers t (negative and large included), and leaves + open +
+runaway cylinders must tile Z with exact measure 1. A ray config with a non-default `[map]`, and a ray package
+declaring one, are refused (the ray pipeline's 9B-1 arms, price catalogue and C engine are 3x+1-only; the mapforest
+engine is pure Python). Existing 3x+1 ray runs and manifests are unchanged. Tests: tests/test_affine_maps.py.
 
 ## Check a package (ours or someone else's)
 
