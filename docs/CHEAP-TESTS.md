@@ -29,7 +29,7 @@ docs/CONTROLS.md; `principia controls list` prints the registry.
 | `pair` | merge of two classes: `{"a": 6}` or `{"class": [1, 4], "arms": [[1, 0], [9, -1]]}` | JSON |
 | `density` | a stated count bound: `{"quantity": "fail", "bound": ">=", "f": "x**0.65", "xmin": 1024}` | JSON |
 
-Formats in full: docs/CLI.md ("Cheap-test controls"). Mechanisms outside these four: write the finite statement
+Formats in full: skills/principia-cli/controls-reference.md. Mechanisms outside these four: write the finite statement
 you rely on as one of them, or open a note and say which row of CONTROLS.md you ran by hand.
 
 ## The command

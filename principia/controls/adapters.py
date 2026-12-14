@@ -1,4 +1,4 @@
-"""Candidate loaders and evaluators for `principia controls run` (formats: docs/CLI.md "Cheap-test controls").
+"""Candidate loaders and evaluators for `principia controls run` (formats: skills/principia-cli/controls-reference.md).
 
 Verdict vocabulary (one cell of the cheap-tests matrix):
   breaks  the candidate's mechanics fail in the control (an identity does not replay, a merge never happens,

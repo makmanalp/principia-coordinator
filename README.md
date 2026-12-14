@@ -16,7 +16,7 @@ coordination is local. The three briefs are the template, so copy and adapt them
 
 - **`AGENTS.md`** (everyone; `CLAUDE.md` just imports it for Claude Code): house rules (no axioms, never weaken a statement, never take a part someone
   else holds), cost rules (huge Principia outputs spill to files and are parsed, never read raw), and a short
-  "where to look" list of docs. Tool reference by task: `docs/CLI.md`.
+  "where to look" list of docs. Tool map: `skills/principia-cli/SKILL.md`.
 - **`WORKER.md`** (workers): the procedure for one part. Claim first (`collatz_next_step part=…`, then
   `mkdir .claims/<id>`), `principia begin`, read the part and its thread, do the work, post a part update
   at least every 45 min, land or write notes, `part_done` or release with a precise hand-off, then

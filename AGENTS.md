@@ -89,8 +89,7 @@ Tools: `./p --help`, and `./p <command> --help` for any command. Open a doc when
   critic workers run the relevant ones before posting.
 - `docs/ROSETTA.md`: project terms vs their external equivalents; when you find something known under another
   name, add a row with sources for both sides.
-- `docs/CLI.md`: the `./p` commands by task (read a note, find a Lean decl, run and wait for a job, forests, cost,
-  backlog, tracker); open it when you need a tool you haven't used.
+- `skills/principia-cli/SKILL.md` (the principia-cli skill; also under `.claude/skills/` and `.agents/skills/`): the `./p` commands by task. Open it when you need a tool you haven't used, then `./p <cmd> --help`. `docs/CLI.md` is a short index.
 - `principia/affine/README.md`: `./p affine` for any new 2-adic/3-adic ray or line forest and for cross-checking
   someone else's (write an adapter for their format; never run their code).
 - `docs/dossiers/<line>.md`: per research line; `work/library/INDEX.md`: shared paper library (`./p lib add`).

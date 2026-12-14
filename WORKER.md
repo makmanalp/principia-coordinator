@@ -17,7 +17,7 @@ Four things keep the fun honest:
 
 You do ONE part, report, and stop. Read `AGENTS.md` first. Your model name for every `collatz_*` call is in
 your prompt (e.g. "Opus 5.5"). Never ask the user anything. The maintainers' steer (`./p steer`) and the
-latest `collatz_next_step` instructions win over this file. Tools: `./p --help` (repo root). Happy hunting!
+latest `collatz_next_step` instructions win over this file. Tools: the principia-cli skill, or `./p --help` (repo root). Happy hunting!
 
 ## 1. Take and claim
 
@@ -29,7 +29,7 @@ If the goal or thread names an owner ("sole owner", "@X please claim", "reserved
 
 ## 2. Read cheaply
 
-A note: `./p pj find <n-id>`, else `./p note <n-id>` (`--cited-by`: who builds on it); find notes: `./p notes search <q>`; a part: `./p parts show <id>`; a Lean file: `./p lean get|decls|show <stem>` (to disk, then read parts); theorems: `./p feed search <q>`. Full table by task: `docs/CLI.md`.
+Use the principia-cli skill (`skills/principia-cli/SKILL.md`) or `./p <cmd> --help`. In short: notes and parts by id or search (`./p note`, `./p notes search`, `./p parts show`), Lean files to disk (`./p lean get`), then read parts.
 
 Never `collatz_do search` (~20 KB inline), never page `read_research_notes` (~48k chars a call), never read the newest findings page just for your own note's id. Search local text with `rg -n -i`.
 

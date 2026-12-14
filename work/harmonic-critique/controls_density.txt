@@ -1,0 +1,6 @@
+collatz      holds  literal  samples=12 xmax=2097152 violations=0 fail_at_xmax=0
+w5           breaks literal  samples=12 xmax=2097152 violations=12 fail_at_xmax=1801704  | x=1024: fail=875, f(x)=56.11
+w-1          breaks literal  samples=12 xmax=2097152 violations=12 fail_at_xmax=1409174  | x=1024: fail=667, f(x)=56.11
+plant5       breaks literal  samples=12 xmax=2097152 violations=12 fail_at_xmax=1967073  | x=1024: fail=954, f(x)=56.11
+planted3pow  blind  literal  samples=12 xmax=2097152 violations=0 fail_at_xmax=115  | 115 failures up to 2097152
+planted3     breaks literal  samples=12 xmax=2097152 violations=12 fail_at_xmax=699050  | x=1024: fail=341, f(x)=56.11

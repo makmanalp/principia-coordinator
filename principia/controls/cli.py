@@ -23,7 +23,7 @@ every run refuses to start, or stops, below --min-free-gb free disk.  --in-proce
 process (small inputs only).  Never `run all` on a big input without --chunk.
   principia controls cycle WORD [--d D]                row 3: rational cycle x* = dP/(2^A-3^n) of a 0/1 parity word
 
-Labels: cycle | visits:v | mod:q | entrance:m (default: the control's own).  Input formats: docs/CLI.md.
+Labels: cycle | visits:v | mod:q | entrance:m (default: the control's own).  Input formats: skills/principia-cli/controls-reference.md.
 Verdicts: breaks = the candidate's mechanics fail there (the control has teeth); blind = mechanics go through
 although the control's conclusion is false there; holds = mechanics go through and no failure was sampled.
 """
