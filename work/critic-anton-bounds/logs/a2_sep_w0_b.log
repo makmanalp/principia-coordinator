@@ -1,0 +1,5 @@
+L=21 w=0 R=2^17 K in [13,84]: min spacing = 2^-27.946 = 2^-L * 0.00811, eps_eff=0.3308, at K=51 m=47 h=89275; #(K,m,h) below 2^-L: 1008 of 1.21e+09; z
+L=22 w=0 R=2^18 K in [14,88]: min spacing = 2^-27.946 = 2^-L * 0.01622, eps_eff=0.2703, at K=51 m=47 h=89275; #(K,m,h) below 2^-L: 1119 of 2.63e+09; z
+L=23 w=0 R=2^19 K in [14,92]: min spacing = 2^-37.003 = 2^-L * 0.00006, eps_eff=0.6088, at K=51 m=74 h=761357; #(K,m,h) below 2^-L: 1266 of 5.8e+09; z
+L=24 w=0 R=2^20 K in [15,96]: min spacing = 2^-37.003 = 2^-L * 0.00012, eps_eff=0.5418, at K=51 m=74 h=761357; #(K,m,h) below 2^-L: 1342 of 1.26e+10; 
+L=25 w=0 R=2^21 K in [16,100]: min spacing = 2^-37.003 = 2^-L * 0.00024, eps_eff=0.4801, at K=51 m=74 h=761357; #(K,m,h) below 2^-L: 1557 of 2.71e+10;

@@ -1,0 +1,21 @@
+x=14731/10000 y=193871/100000
+y^4-3x^4 = 3.997607272628881e-05 exact sign positive: True
+log2 E(x) = 33.806765765510  log2 E(y) = 41.806775581808
+E(1) = 16777216 (= 2^24: 16777216 )
+log2(2E(x)^(1/8)) = 5.225845720689 ; log2(E(y)^(1/8)) = 5.225846947726 ; max attained by y-branch
+d_* = 0.938484341671   (note claims [0.9384843416,0.9384843417])
+1+log_3 x = 1.352598 (<1.36 claimed)
+flatness x: log2E - log2((1+z)^32/256) = 4.507321e-03
+flatness y: log2E - log2((1+z)^32/256) = 4.091968e-02
+ideal 'random' exponent (4H(alpha)-1)/3 = 0.933274 ; binomial H(alpha) = 0.949956
+flat-E, single-weight optimum (no 3^b charge): d=0.933274 at z=1.710
+formula (4): L=2, 256 residues, mismatches=0
+formula (4): L=3, 4096 residues, mismatches=0
+formula (4): L=4, 65536 residues, mismatches=0
+block residue/affine map/height bound P<=L2^H/3, H>=L on all words L<=12: violations=0
+  L=8 t=0: log2 energy 41.806775582 vs bound 41.806775582
+  L=8 t=8: log2 energy 33.806765766 vs bound 33.806765766
+two-weight (5), coeffs (1,1,-1,-1), L=8: max_t log2(energy/bound) = 0.0000 (C<=2^14 allowed)
+two-weight (5), coeffs (1,1,-1,-1), L=9: max_t log2(energy/bound) = 0.0000 (C<=2^14 allowed)
+two-weight (5), coeffs (1,1,-1,-1), L=10: max_t log2(energy/bound) = 0.0000 (C<=2^14 allowed)
+two-weight (5), coeffs (1,1,-1,-1), L=11: max_t log2(energy/bound) = 0.0000 (C<=2^14 allowed)

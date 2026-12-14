@@ -1,0 +1,16 @@
+L= 6 w=0 R=2^2 K in [4,24]: min spacing = 2^-10.000 = 2^-L * 0.06250, eps_eff=0.6667, at K=11 m=10 h=5; #(K,m,h) below 2^-L: 59 of 2.79e+03; zero spacing: no
+L= 7 w=0 R=2^3 K in [4,28]: min spacing = 2^-10.215 = 2^-L * 0.10773, eps_eff=0.4592, at K=20 m=27 h=13; #(K,m,h) below 2^-L: 85 of 8.25e+03; zero spacing: no
+L= 8 w=0 R=2^4 K in [5,32]: min spacing = 2^-15.000 = 2^-L * 0.00781, eps_eff=0.8750, at K=26 m=15 h=23; #(K,m,h) below 2^-L: 145 of 2.17e+04; zero spacing: no
+L= 9 w=0 R=2^5 K in [6,36]: min spacing = 2^-15.000 = 2^-L * 0.01562, eps_eff=0.6667, at K=26 m=15 h=23; #(K,m,h) below 2^-L: 178 of 5.47e+04; zero spacing: no
+L=10 w=0 R=2^6 K in [6,40]: min spacing = 2^-16.026 = 2^-L * 0.01534, eps_eff=0.6026, at K=15 m=39 h=89; #(K,m,h) below 2^-L: 190 of 1.38e+05; zero spacing: no
+L=11 w=0 R=2^7 K in [7,44]: min spacing = 2^-16.026 = 2^-L * 0.03069, eps_eff=0.4569, at K=15 m=39 h=89; #(K,m,h) below 2^-L: 243 of 3.29e+05; zero spacing: no
+L=12 w=0 R=2^8 K in [7,48]: min spacing = 2^-17.407 = 2^-L * 0.02357, eps_eff=0.4506, at K=27 m=30 h=367; #(K,m,h) below 2^-L: 292 of 7.94e+05; zero spacing: no
+L=13 w=0 R=2^9 K in [8,52]: min spacing = 2^-21.000 = 2^-L * 0.00391, eps_eff=0.6154, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 362 of 1.84e+06; zero spacing: no
+L=14 w=0 R=2^10 K in [9,56]: min spacing = 2^-21.000 = 2^-L * 0.00781, eps_eff=0.5000, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 405 of 4.23e+06; zero spacing: no
+L=15 w=0 R=2^11 K in [9,60]: min spacing = 2^-21.000 = 2^-L * 0.01562, eps_eff=0.4000, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 473 of 9.8e+06; zero spacing: no
+L=16 w=0 R=2^12 K in [10,64]: min spacing = 2^-21.000 = 2^-L * 0.03125, eps_eff=0.3125, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 493 of 2.21e+07; zero spacing: no
+L=17 w=0 R=2^13 K in [11,68]: min spacing = 2^-22.090 = 2^-L * 0.02936, eps_eff=0.2994, at K=34 m=52 h=11009; #(K,m,h) below 2^-L: 502 of 4.94e+07; zero spacing: no
+L=18 w=0 R=2^14 K in [11,72]: min spacing = 2^-24.757 = 2^-L * 0.00925, eps_eff=0.3754, at K=19 m=63 h=31279; #(K,m,h) below 2^-L: 530 of 1.12e+08; zero spacing: no
+L=19 w=0 R=2^15 K in [12,76]: min spacing = 2^-26.442 = 2^-L * 0.00575, eps_eff=0.3917, at K=34 m=65 h=46967; #(K,m,h) below 2^-L: 669 of 2.47e+08; zero spacing: no
+L=20 w=0 R=2^16 K in [12,80]: min spacing = 2^-27.946 = 2^-L * 0.00405, eps_eff=0.3973, at K=51 m=47 h=89275; #(K,m,h) below 2^-L: 770 of 5.52e+08; zero spacing: no
+./a2_sep 6 20 0  5.47s user 0.03s system 97% cpu 5.655 total

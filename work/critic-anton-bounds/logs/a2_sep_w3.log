@@ -1,0 +1,11 @@
+L=12 w=3 R=2^5 K in [6,48]: min spacing = 2^-15.000 = 2^-L * 0.12500, eps_eff=0.2500, at K=26 m=15 h=23; #(K,m,h) below 2^-L: 26 of 1e+05; zero spacin
+L=13 w=3 R=2^6 K in [6,52]: min spacing = 2^-16.026 = 2^-L * 0.12275, eps_eff=0.2328, at K=15 m=39 h=89; #(K,m,h) below 2^-L: 38 of 2.39e+05; zero spa
+L=14 w=3 R=2^7 K in [7,56]: min spacing = 2^-16.026 = 2^-L * 0.24549, eps_eff=0.1447, at K=15 m=39 h=89; #(K,m,h) below 2^-L: 24 of 5.48e+05; zero spa
+L=15 w=3 R=2^8 K in [7,60]: min spacing = 2^-17.407 = 2^-L * 0.18857, eps_eff=0.1605, at K=27 m=30 h=367; #(K,m,h) below 2^-L: 26 of 1.27e+06; zero sp
+L=16 w=3 R=2^9 K in [8,64]: min spacing = 2^-21.000 = 2^-L * 0.03125, eps_eff=0.3125, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 32 of 2.86e+06; zero sp
+L=17 w=3 R=2^10 K in [9,68]: min spacing = 2^-21.000 = 2^-L * 0.06250, eps_eff=0.2353, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 40 of 6.39e+06; zero s
+L=18 w=3 R=2^11 K in [9,72]: min spacing = 2^-21.000 = 2^-L * 0.12500, eps_eff=0.1667, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 41 of 1.44e+07; zero s
+L=19 w=3 R=2^12 K in [10,76]: min spacing = 2^-21.000 = 2^-L * 0.25000, eps_eff=0.1053, at K=38 m=21 h=679; #(K,m,h) below 2^-L: 41 of 3.18e+07; zero 
+L=20 w=3 R=2^13 K in [11,80]: min spacing = 2^-22.090 = 2^-L * 0.23491, eps_eff=0.1045, at K=34 m=52 h=11009; #(K,m,h) below 2^-L: 30 of 7e+07; zero s
+L=21 w=3 R=2^14 K in [11,84]: min spacing = 2^-24.757 = 2^-L * 0.07398, eps_eff=0.1789, at K=19 m=63 h=31279; #(K,m,h) below 2^-L: 66 of 1.55e+08; zer
+L=22 w=3 R=2^15 K in [12,88]: min spacing = 2^-27.002 = 2^-L * 0.03122, eps_eff=0.2273, at K=55 m=83 h=41411; #(K,m,h) below 2^-L: 120 of 3.38e+08; ze

@@ -1,0 +1,28 @@
+(A) #{n in [2^3L,2^(3L+1)) : T^j(n) >= n/2^w for all j<=4L}; exponent = log2(count)/(3L); claimed bound exponent 0.93849 (+1.36w/(3L)), ideal 0.93327
+world 3x+1 L=3:  w=0 count=27 exp=0.5283 ratio_to_2^(3dL+1.36w)=0.0774  w=1 count=79 exp=0.7004 ratio_to_2^(3dL+1.36w)=0.0882  w=2 count=146 exp=0.7989 ratio_to_2^(3dL+1.36w)=0.0635
+world 3x+1 L=4:  w=0 count=129 exp=0.5843 ratio_to_2^(3dL+1.36w)=0.0525  w=1 count=438 exp=0.7312 ratio_to_2^(3dL+1.36w)=0.0695  w=2 count=890 exp=0.8165 ratio_to_2^(3dL+1.36w)=0.0550
+world 3x+1 L=5:  w=0 count=843 exp=0.6480 ratio_to_2^(3dL+1.36w)=0.0488  w=1 count=2651 exp=0.7582 ratio_to_2^(3dL+1.36w)=0.0597  w=2 count=4953 exp=0.8183 ratio_to_2^(3dL+1.36w)=0.0435
+world 3x+1 L=6:  w=0 count=4480 exp=0.6738 ratio_to_2^(3dL+1.36w)=0.0368  w=1 count=15121 exp=0.7713 ratio_to_2^(3dL+1.36w)=0.0484  w=2 count=31572 exp=0.8304 ratio_to_2^(3dL+1.36w)=0.0394
+world 3x+1 L=7:  w=0 count=27627 exp=0.7026 ratio_to_2^(3dL+1.36w)=0.0323  w=1 count=79800 exp=0.7754 ratio_to_2^(3dL+1.36w)=0.0363  w=2 count=181514 exp=0.8319 ratio_to_2^(3dL+1.36w)=0.0322
+world 3x+1 L=8:  w=0 count=161410 exp=0.7208 ratio_to_2^(3dL+1.36w)=0.0268  w=1 count=539574 exp=0.7934 ratio_to_2^(3dL+1.36w)=0.0349  w=2 count=1144065 exp=0.8386 ratio_to_2^(3dL+1.36w)=0.0288
+world 3x+5 L=3:  w=0 count=23 exp=0.5026 ratio_to_2^(3dL+1.36w)=0.0659  w=1 count=81 exp=0.7044 ratio_to_2^(3dL+1.36w)=0.0905  w=2 count=149 exp=0.8021 ratio_to_2^(3dL+1.36w)=0.0648
+world 3x+5 L=4:  w=0 count=129 exp=0.5843 ratio_to_2^(3dL+1.36w)=0.0525  w=1 count=448 exp=0.7339 ratio_to_2^(3dL+1.36w)=0.0711  w=2 count=899 exp=0.8177 ratio_to_2^(3dL+1.36w)=0.0556
+world 3x+5 L=5:  w=0 count=831 exp=0.6466 ratio_to_2^(3dL+1.36w)=0.0481  w=1 count=2589 exp=0.7559 ratio_to_2^(3dL+1.36w)=0.0583  w=2 count=4928 exp=0.8178 ratio_to_2^(3dL+1.36w)=0.0433
+world 3x+5 L=6:  w=0 count=4486 exp=0.6740 ratio_to_2^(3dL+1.36w)=0.0369  w=1 count=14925 exp=0.7703 ratio_to_2^(3dL+1.36w)=0.0478  w=2 count=31517 exp=0.8302 ratio_to_2^(3dL+1.36w)=0.0393
+world 3x+5 L=7:  w=0 count=27586 exp=0.7025 ratio_to_2^(3dL+1.36w)=0.0322  w=1 count=80297 exp=0.7759 ratio_to_2^(3dL+1.36w)=0.0365  w=2 count=182508 exp=0.8323 ratio_to_2^(3dL+1.36w)=0.0323
+world 3x+5 L=8:  w=0 count=161667 exp=0.7209 ratio_to_2^(3dL+1.36w)=0.0268  w=1 count=540147 exp=0.7935 ratio_to_2^(3dL+1.36w)=0.0349  w=2 count=1143129 exp=0.8385 ratio_to_2^(3dL+1.36w)=0.0288
+world 5x+1 L=3:  w=0 count=124 exp=0.7727 ratio_to_2^(3dL+1.36w)=0.3555  w=1 count=237 exp=0.8765 ratio_to_2^(3dL+1.36w)=0.2647  w=2 count=321 exp=0.9252 ratio_to_2^(3dL+1.36w)=0.1397
+world 5x+1 L=4:  w=0 count=959 exp=0.8254 ratio_to_2^(3dL+1.36w)=0.3905  w=1 count=1754 exp=0.8980 ratio_to_2^(3dL+1.36w)=0.2783  w=2 count=2396 exp=0.9355 ratio_to_2^(3dL+1.36w)=0.1481
+world 5x+1 L=5:  w=0 count=7287 exp=0.8554 ratio_to_2^(3dL+1.36w)=0.4215  w=1 count=13513 exp=0.9148 ratio_to_2^(3dL+1.36w)=0.3045  w=2 count=18935 exp=0.9473 ratio_to_2^(3dL+1.36w)=0.1662
+world 5x+1 L=6:  w=0 count=55825 exp=0.8760 ratio_to_2^(3dL+1.36w)=0.4588  w=1 count=105241 exp=0.9269 ratio_to_2^(3dL+1.36w)=0.3369  w=2 count=145034 exp=0.9526 ratio_to_2^(3dL+1.36w)=0.1809
+world 5x+1 L=7:  w=0 count=431574 exp=0.8914 ratio_to_2^(3dL+1.36w)=0.5038  w=1 count=818023 exp=0.9353 ratio_to_2^(3dL+1.36w)=0.3720  w=2 count=1130933 exp=0.9576 ratio_to_2^(3dL+1.36w)=0.2004
+world 5x+1 L=8:  w=0 count=3420485 exp=0.9044 ratio_to_2^(3dL+1.36w)=0.5672  w=1 count=6386976 exp=0.9419 ratio_to_2^(3dL+1.36w)=0.4126  w=2 count=8915932 exp=0.9620 ratio_to_2^(3dL+1.36w)=0.2244
+(B) section-8 majorant with c=1: zero-candidates n>A staying >A for 4*ceil(log2 n/3) shortcuts
+A=2^8: candidates in (A,2A]: 21 (exp 0.5490), in (A,8A]: 376; D=2.6274e+07  D/A^3.93849=8.6040e-03  D/A^3=1.5661e+00  D/(all shells n>A)=4.8300e-02
+A=2^10: candidates in (A,2A]: 60 (exp 0.5907), in (A,8A]: 1206; D=5.5577e+09  D/A^3.93849=7.7421e-03  D/A^3=5.1760e+00  D/(all shells n>A)=3.9671e-02
+A=2^12: candidates in (A,2A]: 179 (exp 0.6237), in (A,8A]: 4533; D=1.1730e+12  D/A^3.93849=6.9512e-03  D/A^3=1.7070e+01  D/(all shells n>A)=3.2659e-02
+A=2^14: candidates in (A,2A]: 664 (exp 0.6696), in (A,8A]: 13448; D=2.7005e+14  D/A^3.93849=6.8077e-03  D/A^3=6.1403e+01  D/(all shells n>A)=2.9360e-02
+A=2^16: candidates in (A,2A]: 2129 (exp 0.6910), in (A,8A]: 43965; D=5.2435e+16  D/A^3.93849=5.6229e-03  D/A^3=1.8629e+02  D/(all shells n>A)=2.2266e-02
+A=2^18: candidates in (A,2A]: 6087 (exp 0.6984), in (A,8A]: 162719; D=1.0243e+19  D/A^3.93849=4.6724e-03  D/A^3=5.6858e+02  D/(all shells n>A)=1.6989e-02
+A=2^20: candidates in (A,2A]: 24051 (exp 0.7277), in (A,8A]: 506985; D=2.5572e+21  D/A^3.93849=4.9625e-03  D/A^3=2.2181e+03  D/(all shells n>A)=1.6569e-02
+./a3_surv 8 20  5.35s user 0.03s system 97% cpu 5.510 total

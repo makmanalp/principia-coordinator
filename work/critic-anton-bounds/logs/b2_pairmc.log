@@ -1,0 +1,1 @@
+d=1 (sqrt(1+ln(1+d))=1.30): t=4:P=0.8145,sqrt(t)P=1.63 t=8:P=0.6753,sqrt(t)P=1.91 t=12:P=0.6415,sqrt(t)P=2.22 t=16:P=0.6162,sqrt(t)P=2.46 t=20:P=0.6000,sqrt(t)P=2.68 t=24:P=0.5903,sqrt(t)P=2.89 t=64:P=0.5145,sqrt(t)P=4.12 t=256:P=0.3982,sqrt(t)P=6.37 t=1024:P=0.2645,sqrt(t)P=8.46 t=4096:P=0.1603,sqrt(t)P=10.26 | sqrt(t)P/shape at tmax: 7.88
