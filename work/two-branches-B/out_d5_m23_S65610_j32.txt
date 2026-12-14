@@ -1,0 +1,40 @@
+# world d=5 m=23 e0=2 p0=10021 S=65610 j=32 band=0
+# Qu=65462 Qv=16366  U=3324 V=1045  U/2^j=7.73929e-07 V/2^j=2.43308e-07  alpha=U/Qu=0.0507776 beta=V/Qv=0.0638519
+# arrivals at m (any branch) among p(q): 7598 = 0.11607 of Qu; arrival time mean 117.51 = 3.6723 j, sd 40.11
+# far-shift baseline: C=53.86  Both=224.3  Diff=115.3  Diff/Both=0.5140  C/Both=0.24016
+# h  C(h)  C/base  Both  Diff  Diff/Both
+ -10       30   0.5570       233        76 0.32618
+  -9       31   0.5756       242        77 0.31818
+  -8       37   0.6870       280        89 0.31786
+  -7       43   0.7984       273        96 0.35165
+  -6       37   0.6870       269        77 0.28625
+  -5       34   0.6313       262        76 0.29008
+  -4       40   0.7427       268        77 0.28731
+  -3       35   0.6499       278        83 0.29856
+  -2       43   0.7984       311        90 0.28939
+  -1       44   0.8170       319        77 0.24138
+   0        0   0.0000      1918         0 0.00000
+   1       32   0.5941       319        77 0.24138
+   2       42   0.7798       311        90 0.28939
+   3       41   0.7613       278        83 0.29856
+   4       35   0.6499       268        77 0.28731
+   5       38   0.7056       262        76 0.29008
+   6       36   0.6684       269        77 0.28625
+   7       49   0.9098       273        96 0.35165
+   8       49   0.9098       280        89 0.31786
+   9       38   0.7056       242        77 0.31818
+  10       44   0.8170       233        76 0.32618
+# L  A(L)=sum_{|h|<=L}C/((2L+1)2^j)   ratio to baseline   Diff/Both(avg over 0<|h|<=L)
+rigid(t'=t+2,D'=D)=4 of 76  L=   1  A=5.8984e-09  ratio=0.4704  Diff/Both=0.24138
+rigid(t'=t+2,D'=D)=11 of 161  L=   2  A=7.4971e-09  ratio=0.5979  Diff/Both=0.26508
+rigid(t'=t+2,D'=D)=20 of 312  L=   4  A=8.0715e-09  ratio=0.6437  Diff/Both=0.27806
+rigid(t'=t+2,D'=D)=51 of 635  L=   8  A=8.6969e-09  ratio=0.6935  Diff/Both=0.29425
+rigid(t'=t+2,D'=D)=128 of 1285  L=  16  A=9.0663e-09  ratio=0.7230  Diff/Both=0.32360
+rigid(t'=t+2,D'=D)=343 of 2690  L=  32  A=9.6356e-09  ratio=0.7684  Diff/Both=0.36059
+rigid(t'=t+2,D'=D)=859 of 5670  L=  64  A=1.0234e-08  ratio=0.8161  Diff/Both=0.40049
+# by h mod 5 over 0<|h|<=H: class  sumC/(count*base)  Diff/Both
+r=0  ratio=0.8077  Diff/Both=0.40007
+r=1  ratio=0.8048  Diff/Both=0.39290
+r=2  ratio=0.8455  Diff/Both=0.40820
+r=3  ratio=0.8355  Diff/Both=0.40804
+r=4  ratio=0.8177  Diff/Both=0.39316
