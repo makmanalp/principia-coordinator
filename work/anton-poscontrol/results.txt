@@ -1,0 +1,38 @@
+A. planted (485,306) map, R = 704511
+  state at clock 15: 102833833 (odd: True, altered start: True); least state in clocks 0..74: 704511 (>= R: True)
+  37 gaps from clock 15: 2121221212212121221212212121221212212; sum 59; last odd state at clock 74; rotation index of the mechanical word: [1, 13, 42, 54, 66, 95, 107, 119, 148, 160, 172, 201, 213, 225, 254, 266, 295]
+  S0: x_0 <= (3/2)^15 (R+1): True and < 310000000: True; max x_j = 133737185 < 621000000 < 2*3^18 = 774840978: True
+  distinct length-18 windows over all 306 rotations: 19; among the 20 windows read here: 12
+  equal window pairs (i,i'): [(0, 12), (1, 13), (2, 14), (3, 15), (4, 16), (5, 17), (6, 18), (7, 19)]
+   pair (0,12): p = 12, terminal states 74212075, 75227563; difference -1015488, mod 2*3^18 = 773825490; +1 would force 2^29*diff - 3^18*(x_0-x_12) = 0, here it is -14055292080; later terminal state at clock 63
+   pair (1,13): p = 12, terminal states 111318617, 112841849; difference -1523232, mod 2*3^18 = 773317746; +1 would force 2^28*diff - 3^18*(x_1-x_13) = 0, here it is 3405668544; later terminal state at clock 64
+   pair (2,14): p = 12, terminal states 83489179, 84631675; difference -1142496, mod 2*3^18 = 773698482; +1 would force 2^29*diff - 3^18*(x_2-x_14) = 0, here it is -89334753264; later terminal state at clock 66
+   pair (3,15): p = 12, terminal states 125234273, 126947873; difference -1713600, mod 2*3^18 = 773127378; +1 would force 2^28*diff - 3^18*(x_3-x_15) = 0, here it is -14399221680; later terminal state at clock 67
+   pair (4,16): p = 12, terminal states 93925993, 95211193; difference -1285200, mod 2*3^18 = 773555778; +1 would force 2^29*diff - 3^18*(x_4-x_16) = 0, here it is -49493107728; later terminal state at clock 69
+   pair (5,17): p = 12, terminal states 70444747, 71408683; difference -963936, mod 2*3^18 = 773877042; +1 would force 2^29*diff - 3^18*(x_5-x_17) = 0, here it is -14605770816; later terminal state at clock 71
+   pair (6,18): p = 12, terminal states 105667481, 107113385; difference -1445904, mod 2*3^18 = 773395074; +1 would force 2^28*diff - 3^18*(x_6-x_18) = 0, here it is -10954328112; later terminal state at clock 72
+   pair (7,19): p = 12, terminal states 79250827, 80335291; difference -1084464, mod 2*3^18 = 773756514; +1 would force 2^29*diff - 3^18*(x_7-x_19) = 0, here it is -7864569792; later terminal state at clock 74
+  => S1 FAILS on the planted orbit: the two terminal states differ. Test complete at clock 63 (first pair), <= 74.
+  S2 for c = 1, R = 704511: (p,s) with p <= 19 and 3^p < 2^s <= (3+1/R)^p: [] (none => no return of <= 19 odd steps)
+     2^19 < 3^12: True; (3R+1)^17 < 2^27 R^17: True; 27*12 - 19*17 = 1
+     at the full return (p,s) = (306,485): 3^306 < 2^485: True; 2^485 <= (3+1/R)^306: False  (the sum rule of n-8a8bcd4323 with c = 1)
+  altered odd starts among x_0..x_36: 37 of 37 (the test reads their gaps, not their increments)
+C. claim, checked directly: for each rotation, the ordinary-rule starts with exactly these 37 gaps form one class mod 2^(S+1)
+  least such start over the 306 rotations: 5380174013111403 (rotation 21, S = 58, least state on its window 4427378937169147); modulus 2^(S+1) >= 2^59
+  rotations with a start below 310000000: 0; with a start below 2*3^18 staying >= R: 0   (0 and 0 = the claim, for every rotation and every start clock)
+B. genuine cycles in constant-c worlds (least element of its class as head)
+  3x-7153, head 1568693: least state 1568693 (>= head: True); odd states spread 1391546 < 2*3^13; gaps 121212212122121212212122...
+    first equal pair of length-13 windows: (0,12), p = 12, s = 19; later terminal state after 39 shortcuts
+    S1 (common increment): terminal states equal: True  (2349463, 2349463) -> the return is real
+    S2 literal +1: 3^p < 2^s: False; 2^s <= (3+1/R)^p: True -> holds: False  => literal test FIRES
+    S2 with the world's own c: holds: True  => world-c test SILENT;  literal +1 growth cap on the odd states read: True
+  3x+13, head 319: least state 319 (>= head: True); odd states spread 238 < 2*3^5; gaps 121221212212122121221212...
+    first equal pair of length-5 windows: (0,5), p = 5, s = 8; later terminal state after 16 shortcuts
+    S1 (common increment): terminal states equal: True  (319, 319) -> the return is real
+    S2 literal +1: 3^p < 2^s: True; 2^s <= (3+1/R)^p: False -> holds: False  => literal test FIRES
+    S2 with the world's own c: holds: True  => world-c test SILENT;  literal +1 growth cap on the odd states read: False
+  3x+5, head 171: least state 171 (>= head: True); odd states spread 3226 < 2*3^7; gaps 111211111224121221111311...
+    first equal pair of length-7 windows: (5,22), p = 17, s = 27; later terminal state after 45 shortcuts
+    S1 (common increment): terminal states equal: True  (359, 359) -> the return is real
+    S2 literal +1: 3^p < 2^s: True; 2^s <= (3+1/R)^p: False -> holds: False  => literal test FIRES
+    S2 with the world's own c: holds: True  => world-c test SILENT;  literal +1 growth cap on the odd states read: False
