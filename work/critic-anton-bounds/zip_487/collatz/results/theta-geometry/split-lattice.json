@@ -1,0 +1,8 @@
+{
+  "completions": 123,
+  "gram_determinant": 1,
+  "lattice_identities": 1024,
+  "null_lifts": 512,
+  "power_limit": "12/7",
+  "vectors_in_histograms": 8725898964
+}

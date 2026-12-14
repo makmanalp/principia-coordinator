@@ -1,0 +1,9 @@
+{
+  "largest_extension": 38,
+  "largest_initial_count_gap": 13,
+  "largest_offset_at_count_match": 205,
+  "offset_branches": 65536,
+  "prefix_length": 13,
+  "prefixes": 8192,
+  "shortcut_clock_leading_factor_upper": "43771/8950"
+}

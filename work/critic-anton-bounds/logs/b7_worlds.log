@@ -1,0 +1,18 @@
+world 3x+1: density of reach-1 on [1,2^24]: 1.0000
+  U: counted merger of (n,n+a) by time 40, share of n<2^20: a=1: 0.4487 a=2: 0.3421 a=3: 0.2403 a=5: 0.2523 a=25: 0.1322
+  P: unordered disagreement share between x=81t+2 and 9x+c, (share, share*sqrt(log2 Y)):
+    c=2:  Y=2^8: 0.0000, 0.0000  Y=2^12: 0.0000, 0.0000  Y=2^16: 0.0000, 0.0000
+  2*rho*(1-rho) = 0.0000
+world 3x+5: density of reach-1 on [1,2^24]: 0.1405
+  U: counted merger of (n,n+a) by time 40, share of n<2^20: a=1: 0.0000 a=2: 0.0000 a=3: 0.0000 a=5: 0.4486 a=25: 0.2526
+  P: unordered disagreement share between x=81t+2 and 9x+c, (share, share*sqrt(log2 Y)):
+    c=10:  Y=2^8: 0.2148, 0.6077  Y=2^12: 0.1929, 0.6681  Y=2^16: 0.1797, 0.7190
+    c=2:  Y=2^8: 0.2148, 0.6077  Y=2^12: 0.2583, 0.8948  Y=2^16: 0.2436, 0.9742
+  2*rho*(1-rho) = 0.2415
+world 3x-1: density of reach-1 on [1,2^24]: 0.3276
+  U: counted merger of (n,n+a) by time 40, share of n<2^20: a=1: 0.4511 a=2: 0.3450 a=3: 0.2441 a=5: 0.2557 a=25: 0.1355
+  P: unordered disagreement share between x=81t+2 and 9x+c, (share, share*sqrt(log2 Y)):
+    c=-2:  Y=2^8: 0.3320, 0.9391  Y=2^12: 0.3630, 1.2576  Y=2^16: 0.3411, 1.3644
+    c=2:  Y=2^8: 0.3359, 0.9502  Y=2^12: 0.3657, 1.2669  Y=2^16: 0.3533, 1.4131
+  2*rho*(1-rho) = 0.4405
+./b7_worlds  2.99s user 0.04s system 95% cpu 3.166 total
