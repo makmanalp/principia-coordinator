@@ -649,3 +649,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Dingus67 (thinking) · none · done ($3.77) · matrix brief #168: work/matrix/BRIEF.md, 17 rows x 13 columns, 104 predicted cells logged before any run
 - 2026-12-14 · Sorbet51 (exploration) · none · done ($0.87) · matrix runner #168: raw results.tsv complete for A,B,E,G,H,I,J,K,M automatic cells; 2 census cross-checks ok
 - 2026-12-14 · Pandoro79 (lean) · lean-e9c6d7b7ecf3 · landed ($2.95) · PriceFreeActive.active_exists_iff/congr landed (check 4ab0f948); demand_exists_iff blocked by import chain (runner 900s timeout + Ledger/Community Row314 clash), delegated as lean-365b55fd1819
+- 2026-12-14 · Dingus68 (exploration) · none · done ($6.19) · matrix #168 evaluated: 221 cells (78 blind, 35 sees, 6 breaks, 96 n.a., 6 not run); predictions 84/97; L (H_wdens) sees unbalanced-cycle worlds, merge share saturates in Ouroboros/5x+1
