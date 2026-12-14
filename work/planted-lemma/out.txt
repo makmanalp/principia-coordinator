@@ -1,0 +1,34 @@
+N = 200000, K = 20000
+== T'' with J=2 (T''(3^j)=3^(j+1), j>=2)
+  planted points <= N: 10 (first: [9, 27, 81, 243, 729, 2187])
+  n <= N with divergent T*-orbit: 78 (first: [9, 18, 27, 36, 54, 72, 81, 108])
+  (1) n <= N prime to 3 with fate(T*) != fate(T): 0
+  (2) k <= K where Low0 gate differs between T* and T: 0; Low0 holds for T* on k <= K: True
+  (3) Laws.odd failures (2k+1 <= N): 10, first [9, 27, 81, 243, 729, 2187]; all multiples of 3: True
+      Laws.even failures (2k <= N): 0
+  (4) first false step of all_below (non-tree branches): (9, 7, 'Laws.odd at 2k+1=9 (k=4), then Laws.even', False, True)
+== T'' with J=5
+  planted points <= N: 7 (first: [243, 729, 2187, 6561, 19683, 59049])
+  n <= N with divergent T*-orbit: 38 (first: [243, 486, 729, 972, 1458, 1944, 2187, 2916])
+  (1) n <= N prime to 3 with fate(T*) != fate(T): 0
+  (2) k <= K where Low0 gate differs between T* and T: 0; Low0 holds for T* on k <= K: True
+  (3) Laws.odd failures (2k+1 <= N): 7, first [243, 729, 2187, 6561, 19683, 59049]; all multiples of 3: True
+      Laws.even failures (2k <= N): 0
+  (4) first false step of all_below (non-tree branches): (729, 547, 'Laws.odd at 2k+1=729 (k=364), then Laws.even', False, True)
+== T_3 (2n on 3Z)
+  planted points <= N: 66666 (first: [3, 6, 9, 12, 15, 18])
+  n <= N with divergent T*-orbit: 66666 (first: [3, 6, 9, 12, 15, 18, 21, 24])
+  (1) n <= N prime to 3 with fate(T*) != fate(T): 0
+  (2) k <= K where Low0 gate differs between T* and T: 0; Low0 holds for T* on k <= K: True
+  (3) Laws.odd failures (2k+1 <= N): 33333, first [3, 9, 15, 21, 27, 33]; all multiples of 3: True
+      Laws.even failures (2k <= N): 0
+  (4) first false step of all_below (non-tree branches): (9, 7, 'Laws.odd at 2k+1=9 (k=4), then Laws.even', False, True)
+== T_9 (2n on 9Z)
+  planted points <= N: 22222 (first: [9, 18, 27, 36, 45, 54])
+  n <= N with divergent T*-orbit: 22222 (first: [9, 18, 27, 36, 45, 54, 63, 72])
+  (1) n <= N prime to 3 with fate(T*) != fate(T): 0
+  (2) k <= K where Low0 gate differs between T* and T: 0; Low0 holds for T* on k <= K: True
+  (3) Laws.odd failures (2k+1 <= N): 11111, first [9, 27, 45, 63, 81, 99]; all multiples of 3: True
+      Laws.even failures (2k <= N): 0
+  (4) first false step of all_below (non-tree branches): (9, 7, 'Laws.odd at 2k+1=9 (k=4), then Laws.even', False, True)
+== control T: Laws.odd failures 0, Laws.even failures 0, Low0 failures (k<=K) 0
