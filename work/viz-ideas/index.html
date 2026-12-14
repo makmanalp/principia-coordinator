@@ -440,22 +440,22 @@ const roL=new ResizeObserver(drawL);roL.observe($('lsvg'));
 /* ---------- 4. worlds ---------- */
 const WORLDS=[[1,'3x+1','the integers',0],[-1,'3x−1 (world −1)','the negative integers',57.4],[5,'3x+5 (world 5)','fractions with denominator 5',48.0]];
 const labOf=(n,d)=>{const seen=new Set();let k=0;while(!seen.has(n)){seen.add(n);n=(n%2===0)?n/2:(3*n+d)/2;if(++k>100000||n>9e15)return NaN}let m=n,x=n;do{x=(x%2===0)?x/2:(3*x+d)/2;m=Math.min(m,x)}while(x!==n);return m};
-const WN=1024,WRES=WORLDS.map(([d])=>{const a=[];let f=0,t=0,idok=0;for(let j=1;j<=WN;j++){if(Math.abs(d)>1&&j%Math.abs(d)===0){a.push(null);continue}
-  const n=82*d+576*j,n2=9*n-d,l1=labOf(n,d),l2=labOf(n2,d);t++;if(l1!==l2)f++;a.push([l1,l2]);
+const WN=1024,WRES=WORLDS.map(([d])=>{const a=[];let f=0,t=0,idok=0;for(let j=1;j<=WN;j++){if(Math.abs(d)>1&&j%Math.abs(d)===0)continue;
+  const n=82*d+576*j,n2=9*n-d,l1=labOf(n,d),l2=labOf(n2,d);t++;if(l1!==l2)f++;a.push([l1,l2,j]);
   const T=x=>(x%2===0)?x/2:(3*x+d)/2;if(T(T(4*n))===n&&T(T(4*n-d))===9*n-d)idok++}return {a,f,t,idok}});
 $('wgrid').innerHTML=WORLDS.map(([d,nm,where,ref],i)=>`<div><h3>${nm}</h3><p class="small" style="margin:0">T on ${where}</p><p><span class="big">${(100*WRES[i].f/WRES[i].t).toFixed(1)}%</span> <span class="small">of ${WRES[i].t} callers have Q false here (reference over j ≤ 20,000: ${ref}%)</span></p><canvas id="wc${i}" width="320" height="320" aria-label="Grid of callers in ${nm}"></canvas><p class="small" id="wid${i}" style="margin-top:6px"></p></div>`).join('');
 const drawW=()=>{WORLDS.forEach((w,i)=>{const cv=$('wc'+i),ctx=cv.getContext('2d'),cs=getComputedStyle(document.body);
   const probe=document.createElement('span');document.body.appendChild(probe);
   const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
   const cT=col('--line'),cF=col('--s2'),cN=col('--paper');probe.remove();
-  const k=32,sz=cv.width/k;ctx.clearRect(0,0,cv.width,cv.height);
+  const k=Math.ceil(Math.sqrt(WRES[i].a.length)),sz=cv.width/k;ctx.clearRect(0,0,cv.width,cv.height);
   WRES[i].a.forEach((p,j)=>{const x=(j%k)*sz,y=Math.floor(j/k)*sz;ctx.fillStyle=p===null?cN:(p[0]!==p[1]?cF:cT);ctx.fillRect(x+1,y+1,sz-2,sz-2)});})};
 drawW();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawW);
 new MutationObserver(drawW).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 const fx=(m,d)=>d===1?m:d===-1?-m:`${m}/${d}`;
-WORLDS.forEach((w,i)=>{const cv=$('wc'+i);cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),k=32;const j=Math.floor((e.clientY-r.top)/r.height*k)*k+Math.floor((e.clientX-r.left)/r.width*k);const p=WRES[i].a[j];if(p===undefined)return hideTip();
-  showTip(e,p===null?`j = ${j+1}: a multiple of ${Math.abs(w[0])}, an ordinary integer point; left out`:`j = ${j+1}, n = ${82*w[0]+576*(j+1)}<br>arm x ends in the cycle through ${fx(p[0],w[0])}, arm 9x−1 in the cycle through ${fx(p[1],w[0])}<br><b>Q ${p[0]===p[1]?'true':'false'}</b>`)});cv.addEventListener('mouseleave',hideTip)});
+WORLDS.forEach((w,i)=>{const cv=$('wc'+i);cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),k=Math.ceil(Math.sqrt(WRES[i].a.length));const j=Math.floor((e.clientY-r.top)/r.height*k)*k+Math.floor((e.clientX-r.left)/r.width*k);const p=WRES[i].a[j];if(p===undefined)return hideTip();
+  showTip(e,p===null?`j = ${j+1}: a multiple of ${Math.abs(w[0])}, an ordinary integer point; left out`:`j = ${p[2]}, n = ${82*w[0]+576*p[2]}<br>arm x ends in the cycle through ${fx(p[0],w[0])}, arm 9x−1 in the cycle through ${fx(p[1],w[0])}<br><b>Q ${p[0]===p[1]?'true':'false'}</b>`)});cv.addEventListener('mouseleave',hideTip)});
 WORLDS.forEach((w,i)=>{$('wid'+i).innerHTML=`Identity check: T²(4x) = x and T²(4x−1) = 9x−1 hold at <b>${WRES[i].idok} of ${WRES[i].t}</b> callers.`});
 const E8=[['3x+5: cycle 19, 23',77,'25.7 laps'],['3x+5: cycle 187, 347',3607,'212 laps'],['3x−1 (mirrored): cycle 5',73,''],['3x−1 (mirrored): cycle 17',697,''],['3x+7: cycle 5',7,''],['3x+1',null,'silent: no cycle found']];
 $('wextra').innerHTML=`<h3 style="margin-top:8px">The E₈ north reading in the same worlds</h3><p>anton's north reading, replayed by Dingus50 (${nl('n-8a2d5641da')}, Computed): first depth N past the threshold, per world and cycle. It trips on every extra cycle and stays silent on 3x+1, as a correct cycle detector must. Bar length: log of N.</p><div class="bars">${E8.map(([n,N,c])=>`<div><span>${n}</span><span class="b" style="width:${N?Math.log(N)/Math.log(4000)*100:0}%;${N?'':'background:none'}"></span><span class="num">${N??'—'}</span></div>`).join('')}</div><p class="small">${E8.filter(r=>r[2]).map(r=>r[0]+': '+r[2]).join(' · ')}</p>`;

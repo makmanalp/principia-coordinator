@@ -1,0 +1,34 @@
+== R1 transfer of J hops to b0 +- 2^32*3^10
+ sign 1 shallow pass/fail 103 0 deep pass/fail 0 435 {'not integral': 367, 'class': 23, 'five': 45}
+   distinct helper forms written 20
+ sign -1 shallow pass/fail 103 0 deep pass/fail 0 435 {'not integral': 367, 'class': 23, 'five': 45}
+   distinct helper forms written 20
+== R2 skeleton components (J hops with e <= e0)
+ e0 20 joined False |comp(0,0)| 1 |comp(2,-16)| 1
+ e0 22 joined False |comp(0,0)| 1 |comp(2,-16)| 1
+ e0 24 joined False |comp(0,0)| 1 |comp(2,-16)| 1
+ e0 26 joined False |comp(0,0)| 1 |comp(2,-16)| 2
+ e0 27 joined False |comp(0,0)| 1 |comp(2,-16)| 2
+ e0 28 joined False |comp(0,0)| 1 |comp(2,-16)| 5
+ e0 29 joined False |comp(0,0)| 1 |comp(2,-16)| 8
+ e0 30 joined False |comp(0,0)| 6 |comp(2,-16)| 9
+ e0 31 joined False |comp(0,0)| 7 |comp(2,-16)| 9
+ comp of (0,0) at e0=28: (0,0)
+ comp of (2,-16) at e0=28: (1,-5) (2,-16) (5,-451) (7,-3941) (9,-36602)
+== R3 hops with e > 31 per leaf (J exact; non-J: lower bound of e)
+ certain-deep count histogram [(1, 5), (2, 15), (3, 26), (4, 21), (5, 12), (6, 14), (7, 11), (8, 10), (9, 4), (11, 1)]
+ leaves with exactly one certain-deep hop and no undecided non-J hop: 2 ; with at most one possible deep hop: 2 of 119
+ median certain-deep 4 median upper bound 5
+== R4 offset pairs and helper word families
+ pairs used on >=2 leaves: 132 ; carried by one word family: 79 ; re-realised by >=2 word families: 53
+ all pairs: 408 ; pairs with >=2 word families: 53 ; max families for one pair: 7
+   7 word families: (1,-4) <-> (1,-5) on 7 leaves
+   5 word families: (1,-4) <-> (2,-16) on 5 leaves
+   4 word families: (3,-55) <-> (4,-163) on 18 leaves
+   4 word families: (2,-16) <-> (5,-487) on 4 leaves
+   4 word families: (1,-5) <-> (2,-16) on 4 leaves
+   3 word families: (4,-163) <-> (5,-487) on 3 leaves
+ distinct helper words (k, h mod 2^k): 484 of 778 hops
+== relative offsets (dj,kappa) of T^k(9h-1) against T^k(h): distinct 345 ; on all three thirds 17 ; dj range -19 16
+   delta = -kappa/3^dj range -5707053295.0000 .. 71.1111 ; share in [1/9, 2]: 0.299
+   top: (-3,19/27)x27, (4,-71)x24, (8,-3797)x24, (4,-163)x24, (1,2)x16, (1,-4)x13, (1,-2)x12, (-1,5/3)x11, (-1,4/3)x10, (0,-1)x10, (2,-16)x9, (-1,-2/3)x8
