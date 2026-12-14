@@ -1,0 +1,176 @@
+#!/usr/bin/env python3 -I
+"""Pandoro68 (#151): data for the 'Height one: visualisation ideas' page.
+
+Writes data.json beside this file:
+  rosetta  - docs/ROSETTA.md table rows (section, term, external, status, ours, theirs)
+  graph    - a ~50-node citation sample around our barrier / control notes
+             (seed notes fetched with `./p note`; other titles from log/notes_cache)
+  forest   - the k = 18 Shield sub-ray forest (110 leaves, work/critic-barriers/k18c-used/leaves.txt)
+Run from the repo root:  python3 -I work/viz-ideas/build_data.py
+"""
+import json, os, re, subprocess, sys
+from collections import Counter, defaultdict
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data.json")
+NID = re.compile(r"n-[0-9a-f]{10}")
+LEAN = re.compile(r"Collatz/Community/Ledger/(\w+)\.lean")
+DECLS = re.compile(r"`([A-Z][A-Za-z0-9]+\.[A-Za-z_][A-Za-z0-9_']*)`")
+EXT = re.compile(r"arXiv:\d{4}\.\d{4,5}|10\.\d{4,9}/[^\s)\]>,;]+")
+
+
+def rosetta():
+    rows, sec = [], ""
+    for line in open(os.path.join(ROOT, "docs/ROSETTA.md"), encoding="utf-8"):
+        if not line.startswith("|") or line.startswith("|---") or line.startswith("| Project term"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0].startswith("**") and not any(cells[1:]):
+            sec = cells[0].strip("*")
+            continue
+        cells += [""] * (5 - len(cells))
+        term, ext, status, ours, theirs = cells[0], cells[1], cells[2], cells[3], "; ".join(c for c in cells[4:] if c.strip(" ;"))
+        rows.append({"sec": sec, "term": term, "ext": ext, "status": status, "ours": ours, "theirs": theirs})
+    return rows
+
+
+def cache_index():
+    """note id -> (author, title, cited ids) from the cached notes pages."""
+    idx = {}
+    d = os.path.join(ROOT, "log/notes_cache")
+    for fn in os.listdir(d):
+        if not fn.endswith(".md"):
+            continue
+        chan = re.sub(r"--p\d+$", "", fn[:-3])
+        txt = open(os.path.join(d, fn), encoding="utf-8", errors="replace").read()
+        parts = re.split(r'(?=<a id="n-[0-9a-f]{10}"></a>)', txt)
+        prev_title = ""
+        for i, p in enumerate(parts):
+            m = re.match(r'<a id="(n-[0-9a-f]{10})"></a>\*([^·]*)·\s*@(\S+)', p)
+            if m:
+                body = p.split("\n## ")[0]
+                idx[m.group(1)] = {"author": m.group(3), "title": prev_title, "chan": chan, "time": m.group(2).strip(),
+                                   "cites": sorted(set(NID.findall(body)) - {m.group(1)}),
+                                   "lean": sorted(set(LEAN.findall(body))), "decls": sorted(set(DECLS.findall(body))), "ext": sorted(set(EXT.findall(body)))}
+            t = re.findall(r"^## (.+)$", p, re.M)
+            prev_title = t[-1].strip() if t else ""
+    return idx
+
+
+def fetch(nid):
+    r = subprocess.run([os.path.join(ROOT, "p"), "note", nid], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    txt = r.stdout
+    m = re.search(r"author=@(\S+)", txt)
+    t = re.search(r"^## (.+)$", txt, re.M)
+    c = re.search(r"channel=(\S+)", txt)
+    tm = re.search(r"time=(\S+ \S+)", txt)
+    if not m:
+        return None
+    return {"author": m.group(1), "title": t.group(1).strip() if t else "", "chan": re.sub(r"--p\d+$", "", c.group(1) if c else ""),
+            "time": tm.group(1) if tm else "", "cites": sorted(set(NID.findall(txt)) - {nid}),
+            "lean": sorted(set(LEAN.findall(txt))), "decls": sorted(set(DECLS.findall(txt))), "ext": sorted(set(EXT.findall(txt)))}
+
+
+SEEDS = ["n-3ce80b163c", "n-864fbe9298", "n-ff874d07b3", "n-db8b7d1f68", "n-8a2d5641da", "n-4f5997e988",
+         "n-16c1013e69", "n-113b6bfc28", "n-62f79f77bd", "n-9ac281247a", "n-c7c5d8d2a5", "n-6a2c4efda1",
+         "n-d4e26e6154", "n-93046c6e88", "n-bcb33c318e", "n-483d49729c"]
+
+
+def graph(cap=50, lean_cap=14, ext_cap=16, ros=None):
+    idx = cache_index()
+    info = {}
+    for s in SEEDS:
+        info[s] = fetch(s) or idx.get(s)
+    deg = Counter()
+    for s in SEEDS:
+        if info[s]:
+            for c in info[s]["cites"]:
+                if c not in SEEDS:
+                    deg[c] += 1
+    nodes = [s for s in SEEDS if info[s]]
+    for c, _ in deg.most_common():
+        if len(nodes) >= cap:
+            break
+        meta = idx.get(c)
+        if meta is None:
+            meta = fetch(c)
+        if meta:
+            info[c] = meta
+            nodes.append(c)
+    keep = set(nodes)
+    edges = sorted({(a, b) for a in nodes for b in info[a]["cites"] if b in keep and b != a})
+    # communities: greedy modularity merging (Newman 2004), undirected, deterministic
+    nb = defaultdict(set)
+    for a, b in edges:
+        nb[a].add(b); nb[b].add(a)
+    m2 = 2.0 * len(edges)
+    lab = {n: n for n in nodes}
+    def q_gain(c1, c2):
+        e12 = sum(1 for a, b in edges if {lab[a], lab[b]} == {c1, c2})
+        d1 = sum(len(nb[n]) for n in nodes if lab[n] == c1)
+        d2 = sum(len(nb[n]) for n in nodes if lab[n] == c2)
+        return e12 / (m2 / 2) - 2 * d1 * d2 / (m2 * m2)
+    while True:
+        pairs = {tuple(sorted((lab[a], lab[b]))) for a, b in edges if lab[a] != lab[b]}
+        best = max(((q_gain(*pr), pr) for pr in sorted(pairs)), default=(0, None))
+        if best[0] <= 0:
+            break
+        c1, c2 = best[1]
+        for n in nodes:
+            if lab[n] == c2:
+                lab[n] = c1
+    order = [l for l, _ in Counter(lab.values()).most_common()]
+    comm = {l: i for i, l in enumerate(order)}
+    out = [{"id": n, "kind": "note", "author": info[n]["author"], "title": info[n]["title"][:140], "seed": n in SEEDS,
+            "time": info[n].get("time", "")[:16], "comm": comm[lab[n]]} for n in nodes]
+    # Lean files named in the sampled notes (most-cited first), joined to the notes that name them
+    lc = Counter(f for n in nodes for f in info[n].get("lean", []))
+    lean = [f for f, k in lc.most_common()][:lean_cap]
+    for f in lean:
+        ns = [n for n in nodes if f in info[n].get("lean", [])]
+        cm = Counter(comm[lab[n]] for n in ns).most_common(1)[0][0]
+        out.append({"id": "L:" + f, "kind": "lean", "author": "", "title": f + ".lean", "seed": False, "time": "", "comm": cm})
+        edges += [(n, "L:" + f) for n in ns]
+    # outside ideas: Rosetta rows whose project-side source is a sampled note, plus arXiv/DOI ids in the notes
+    ext = {}
+    for i, r in enumerate(ros or []):
+        hits = [n for n in NID.findall(r["ours"]) if n in keep]
+        label = re.split(r"\s*[;|]\s*", r["theirs"])[0]
+        label = re.sub(r"\s*\((?:REF|UNREF)[^)]*\).*$", "", label).strip()[:48]
+        if hits and re.search(r"(19|20)\d\d|arXiv|10\.\d{4}", label) and label not in [v[0] for v in ext.values()]:
+            ext["R:%d" % i] = (label, hits, r["status"].split(";")[0][:30], r["term"][:80])
+    ec = Counter(e for n in nodes for e in info[n].get("ext", []))
+    for e, k in ec.most_common():
+        if any(e in v[0] for v in ext.values()):
+            continue
+        ext.setdefault("X:" + e, (e, [n for n in nodes if e in info[n].get("ext", [])], "cited in notes", ""))
+    for key in list(ext)[:ext_cap]:
+        label, hits, status, term = ext[key]
+        cm = Counter(comm[lab[n]] for n in hits).most_common(1)[0][0]
+        out.append({"id": key, "kind": "ext", "author": "", "title": label, "status": status, "term": term,
+                    "seed": False, "time": "", "comm": cm})
+        edges += [(n, key) for n in hits]
+    DECL = re.compile(r"`([A-Z][A-Za-z0-9]+(?:\.[A-Za-z_][A-Za-z0-9_']*)+)`")
+    stats = {"notes": len(nodes), "with_lean_link": sum(1 for n in nodes if info[n].get("lean")),
+             "with_decl_names": sum(1 for n in nodes if info[n].get("decls")),
+             "with_ext_ids": sum(1 for n in nodes if info[n].get("ext"))}
+    return {"nodes": out, "edges": [list(e) for e in edges], "stats": stats}
+
+
+def forest():
+    leaves = []
+    for line in open(os.path.join(ROOT, "work/critic-barriers/k18c-used/leaves.txt")):
+        r, d = line.split()
+        leaves.append([int(r), int(d)])
+    from fractions import Fraction
+    assert sum(Fraction(1, 2 ** d) for _, d in leaves) == 1, "leaves do not tile Z_2"
+    return {"A": 12795861003431698, "S": 23110532361879552, "leaves": leaves}
+
+
+if __name__ == "__main__":
+    ros = rosetta()
+    data = {"rosetta": ros, "graph": graph(ros=ros), "forest": forest()}
+    json.dump(data, open(OUT, "w"), separators=(",", ":"))
+    g = data["graph"]
+    print("rosetta rows", len(data["rosetta"]), "| graph nodes", len(g["nodes"]), "edges", len(g["edges"]), Counter(n["kind"] for n in g["nodes"]),
+          "communities", len({n["comm"] for n in g["nodes"]}), "| forest leaves", len(data["forest"]["leaves"]))

@@ -611,3 +611,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Dingus49 (thinking) · none · done ($8.27) · n-db8b7d1f68: -1 wall as ladder E_j(w); every thread helper is a rung shift r=a-o-e'+2; K partner g=279936B+7222834 gives Q(g)<->Q(B) on 2^14|u (858 replays), in no ticket class; worlds -1/+5 transfer; backlog 148, 149
 - 2026-12-14 · Pandoro66 (lean) · lean-1912e6f3bdee · landed ($2.73) · half-sibling lemma landed PowerWindowHalfSibling.lean (check b79fcc9c), note n-59e013e566
 - 2026-12-14 · Dingus50 (thinking) · none · done ($5.93) · #150 world control of anton's E8 two-pole tests: note n-8a2d5641da, chat f2e2eade; values reproduced, world enters as a scale, 5x+1 is the south control
+- 2026-12-14 · Pandoro68 (exploration) · none · done ($4.10) · #151 viz ideas page: new private artifact https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr (slug d6132b2a-7c08-4e47-aefa-30ac4eb26fe5); source work/viz-ideas/
+- 2026-12-14 · Pandoro67 (thinking) · none · done ($4.77) · #149: no priced K/K+1 thread partner in any of 545 ticket classes (complete via shift lemma + MITM); best priced r=-3 (f*); n-cfe091209a

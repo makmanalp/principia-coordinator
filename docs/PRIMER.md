@@ -81,11 +81,25 @@ Lean names are in `backticks`; "(usage)" = inferred by me from how the term is u
 
 ## 3. Where things stand
 
-As of 13 Dec 2026 ~05:00 UTC (anton's progress post, msg 05467bf2579f47b3af6fc2e2b213b75d; tracker rev 2eb7c364).
+Steer refreshed 14 Dec 03:30 UTC; the rest as of 13 Dec 2026 ~05:00 UTC (anton's progress post, msg 05467bf2579f47b3af6fc2e2b213b75d; tracker rev 2eb7c364).
 
-- **Steer (13 Dec 01:36, msg 9ba27f72):** generalise ray 40 (what forces B and 9B-1 to connect; predict where new
-  connections are needed), choose profiles and rank together, guarded height one at `Row314ResidualBuyerRank.rank`
-  (task lean-5e87057a20e0, kelvinleung), sparse sources. See `./p steer`.
+- **Steer (14 Dec 03:16 UTC, anton, msg 43433b87806b4321826adb0eb3945559; `./p steer --full`):** start on paper or in
+  exact arithmetic; queue only important/interesting theorems, everything else to Research notes; separate new maths,
+  computation and formalization. **Bounds (new, alternative routes):** with f(n)=1 iff n reaches 1 (f(0)=1) and the E8
+  heat sum H_f(y,θ)=Σ_{v∈E8} f(Q(v)) e^{-2πyQ(v)+2πi<v,θ>}, Q(v)=|v|²/2 (H_1 = all labels one):
+  (1) first failure: at a least nonreacher N and root α, D=|H_1−H_f|(1/N,α/2) > 8e^{-2π}N³; prove D ≤ 0.01N³ beyond the
+  verified base (n-a73b1db906, n-b8dc03c6f7; anton's four-block bound O(A^3.93849), ineffective, n-a39c4aa8e8); finite
+  survivor counts alone hit a ceiling (≥ C(m,k)/m parity words stay above start for 4m/3 steps), so use permanent
+  failure, the +1 step and predecessors; test against 3x+5 or planted maps (docs/CONTROLS.md);
+  (2) angular norm I(X)=‖H_f(1/(2X),·)‖_1: beat O(X²) with p<3/2 (via Mazur's predecessor theorem), p<19/16 without, or
+  p<2/3 along a sequence (n-e949ede16d, n-bcb2909cb6); (3) original prices: truncated four-value deficit ≤ 1/5 per buyer
+  under Below (n-a73b1db906). **Descent:** (1) generalise ray 40 (n-701f926494, n-bff87814a3, n-bcb33c318e; Kelvin's
+  5,135 helpers / 1,234,483 leaves / depth 47; "coordinate with Mali and DreamingOfClouds"; predict connections on ray 29
+  or (2,k) in n-63130fc1c1; recheck prices; seek fixed k with R_(d+k) < R_d beyond a cutoff); (2) choose profiles and rank
+  together ((224,303,314), (224,235,303), (224,235,303,314,325); break 327160 ↔ 48466; check
+  FiniteFeeObstruction.no_uniform_bound); (3) guarded H1 at Row314ResidualBuyerRank.rank (lean-5e87057a20e0);
+  (4) sparse (OneFamilyRow166SourceBypass, OneFamilyThirdRowSourceBypass). Our lit tool is named (n-7dbc4ea2ff).
+  Success needs independent replay and the lake comparator on Solution.lean.
 - **Ray 40:** closes in arithmetic (Computed): 1,234,483 leaves, depth 47, anton's replay; Lean pending
   ([n-701f926494](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-701f926494), Kelvin).
   Landed Lean payments on ray 40 pay only non-Live callers (n-e176395340, Paper).

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Height one: visualisation ideas and a Rosetta stone</title>
+<meta name="claude:search" content="A menu of visualisation ideas for a collaborative Collatz research project, each with a small working sketch on real numbers: barrier cards that grey out ruled-out methods, a matrix of cheap tests, a live ladder of rungs computed with big integers, three sibling worlds side by side, a citation network, and a 2-adic forest drawn as an icicle tree. It ends with a searchable Rosetta table mapping project terms to the literature and a plain-language glossary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --paper:light-dark(#f1f3f7,#0f1420);--panel:light-dark(#ffffff,#171d2b);--ink:light-dark(#141b2d,#e7ebf3);
+  --muted:light-dark(#586179,#97a1b6);--line:light-dark(#d3d9e4,#2b3447);--soft:light-dark(#e6eaf2,#1f2738);
+  --band:light-dark(#141b2d,#0a0e17);--bandink:#eef1f7;
+  --s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);
+  --s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#6a4ce2,#9887ef);--s6:light-dark(#ee7fac,#e24d8b);--bad:light-dark(#ec4647,#eb6263);
+  --display:"Fraunces",Georgia,"Times New Roman",serif;--body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--s1)}
+h1{font:650 clamp(32px,5vw,50px)/1.05 var(--display);margin:0 0 14px;text-wrap:balance}
+h2{font:650 clamp(24px,3.4vw,32px)/1.12 var(--display);margin:0 0 8px;text-wrap:balance}
+h3{font:600 16px/1.3 var(--body);margin:0 0 6px}
+p{margin:0 0 10px}
+code,.num{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+.band{padding-block:clamp(28px,4vw,56px)}
+header.band{background:var(--band);color:var(--bandink)}
+header a{color:#8fc1ff}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.lede{font-size:18px;max-width:62ch}
+.caveat{border-left:4px solid var(--s4);padding:8px 12px;background:rgba(255,255,255,.06);border-radius:0 8px 8px 0;font-size:15px;max-width:62ch}
+.menu{display:grid;gap:6px}
+.menu a{display:grid;grid-template-columns:minmax(0,1fr) 120px 64px;gap:10px;align-items:center;color:var(--bandink);text-decoration:none;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.05)}
+.menu a:hover,.menu a:focus-visible{background:rgba(255,255,255,.12)}
+.menu .t{font-weight:500}.menu .e{height:10px;border-radius:5px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.menu .e i{position:absolute;inset:0 auto 0 0;border-radius:5px;background:#8fc1ff}
+.menu .r{font:500 13px var(--mono);color:#b9c3d6;text-align:end}
+.mhead{display:grid;grid-template-columns:minmax(0,1fr) 120px 64px;gap:10px;font-size:13px;color:#b9c3d6;padding:0 10px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(16px,4vw);background:var(--panel);border-bottom:1px solid var(--line);position:relative}
+nav.scroll a{flex:none;font-size:14px;text-decoration:none;padding:6px 10px;border-radius:16px;background:var(--soft);color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section.idea{border-bottom:1px solid var(--line)}
+.ihead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;margin-bottom:12px}
+.tag{font:500 13px var(--mono);color:var(--muted)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+@media(max-width:860px){.grid2,.hero{grid-template-columns:minmax(0,1fr)}}
+.fig{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2vw,20px)}
+.side h3{margin-top:14px}.side h3:first-child{margin-top:0}
+.side p,.side li{font-size:15px}.side ul{margin:0 0 8px;padding-left:18px}
+.effort{display:flex;gap:8px;align-items:center;font-size:15px}
+.effort b{font:500 14px var(--mono);padding:2px 8px;border-radius:6px;background:var(--soft)}
+.lab{font:500 12px var(--mono);padding:1px 6px;border-radius:5px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button,.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--s1);outline-offset:2px}
+input[type=search],select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel)}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--s1)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.small{font-size:14px;color:var(--muted)}
+/* barriers */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.card{text-align:start;border-radius:12px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:0;cursor:pointer;font-size:15px;line-height:1.45}
+.card[aria-pressed=true]{background:var(--panel);color:var(--ink);border:2px solid var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 25%,transparent)}
+.card .nm{font-weight:600}.card .lab{align-self:flex-start}.card .open{color:var(--muted);font-size:14px}
+.methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:14px}
+.m{border-radius:10px;padding:8px 12px;border:1px solid var(--line);font-size:14px;background:var(--soft);transition:opacity .2s}
+.m.esc{background:color-mix(in srgb,var(--s3) 16%,var(--panel));border-color:color-mix(in srgb,var(--s3) 50%,var(--line))}
+.m.out{opacity:.38;text-decoration:line-through}
+.m small{display:block;color:var(--muted);text-decoration:none}
+/* matrix */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:top}
+th{font-weight:600;background:var(--panel)}
+.mx td.c{text-align:center;padding:4px}
+.mx button{min-height:36px;min-width:64px;padding:4px 8px;border-radius:8px;font-size:13px;line-height:1.2}
+.st-sees{background:color-mix(in srgb,var(--s3) 22%,var(--panel));border-color:var(--s3)}
+.st-blind{background:color-mix(in srgb,var(--s2) 22%,var(--panel));border-color:var(--s2)}
+.st-breaks{background:color-mix(in srgb,var(--bad) 18%,var(--panel));border-color:var(--bad)}
+.st-na{background:var(--panel);color:var(--muted)}
+.st-nr{background:transparent;border-style:dashed;color:var(--muted)}
+#mxd{min-height:3.2em;margin-top:10px;font-size:15px}
+/* ladder + charts */
+svg text{font-family:var(--body);fill:var(--ink)}
+.checks{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.checks li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.ok{color:var(--s3);font-weight:600}.no{color:var(--bad);font-weight:600}
+.worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.worlds{grid-template-columns:minmax(0,1fr)}}
+.worlds canvas{width:100%;aspect-ratio:1;border-radius:6px;display:block;background:var(--soft)}
+.big{font:650 30px/1 var(--display)}
+.bars div{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr) 60px;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.bars span.b{height:12px;border-radius:0 6px 6px 0;background:var(--s1)}
+#tip{position:fixed;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;max-width:320px;box-shadow:0 4px 18px rgba(0,0,0,.18);opacity:0;z-index:20}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+pre{background:var(--soft);padding:10px 12px;border-radius:8px;font:13px/1.5 var(--mono);overflow-x:auto;margin:6px 0}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px 24px}
+.gloss div{border-top:1px solid var(--line);padding-top:8px}
+.gloss b{font-family:var(--display);font-size:19px;font-weight:650}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap hero">
+  <div>
+    <h1>Height one: visualisation ideas and a Rosetta stone</h1>
+    <p class="lede">A menu, not a finished product. Seven pictures we think could help people build intuition for the height-one problem and its barriers, each with a small working sketch on real numbers from our own runs, the data it needs, where that data lives, and a rough cost. Pick any you like for the platform or your own pages. At the bottom: the project-to-literature Rosetta table and a plain glossary.</p>
+    <p class="caveat"><b>Nothing here is Lean-checked unless stated.</b> Labels follow the sources: <b>Lean</b> = landed and kernel-checked; <b>Paper</b> = an argument in a note; <b>Computed</b> = exact integers, not Lean. None of this says how far the conjecture is from a proof. Style and companion: <a href="https://claude.ai/artifact/3ZBNeRWv6wfiBjWYCjFiRQ">Height one in pictures</a> (v1).</p>
+  </div>
+  <div>
+    <div class="mhead"><span>Idea</span><span>Rough effort</span><span>Data</span></div>
+    <div class="menu" id="menu"></div>
+    <p class="small" style="color:#b9c3d6;margin-top:8px">Effort: days of work for one person building a polished, platform-ready version, with the data as it exists today. "Ready" means the data sits in a file already; "partly" means a script must be written first.</p>
+  </div>
+</div></header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#barriers">Barriers</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a><a href="#rosetta">Rosetta</a><a href="#glossary">Glossary</a>
+</nav>
+<main>
+
+<section class="idea band" id="barriers"><div class="wrap">
+  <div class="ihead"><h2>1. Barriers as cards, with a method map</h2><span class="tag">sketch: hand-curated from six notes</span></div>
+  <div class="grid2">
+    <div class="fig">
+      <p class="small">Click a barrier to grey out the method families it rules out. Click several to combine. Green families are escape routes that no barrier on this page excludes.</p>
+      <div class="cards" id="cards"></div>
+      <div class="methods" id="methods"></div>
+      <div class="row" style="margin-top:12px"><button id="bclear">Clear selection</button><span class="small" id="bsum"></span></div>
+    </div>
+    <div class="side">
+      <h3>What it shows</h3>
+      <p>Each barrier is a theorem about a <i>family of methods</i>, not about numbers: "no certificate of shape X can pay obligation Y". Seeing which families go grey, and which green routes survive every card, tells a newcomer at once where not to dig and what an escaping argument must use. It is the fastest way we know to stop people rebuilding the same thing twice.</p>
+      <h3>Data needed, and where</h3>
+      <ul>
+        <li>One record per barrier: name, status, plain sentence, what it leaves open, ruled-out families. Ours: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/barriers/NOTE.md">work/barriers/NOTE.md</a> (13 barriers in families A, B, C) plus the notes linked on each card.</li>
+        <li>The method families are our own grouping (Paper). A platform version would want maintainers to agree on the list.</li>
+      </ul>
+      <h3>Rough effort</h3>
+      <p class="effort"><b>1–2 days</b> static JSON; a week if barriers become first-class objects linked to Lean files.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="idea band" id="controls"><div class="wrap">
+  <div class="ihead"><h2>2. The cheap-tests matrix</h2><span class="tag">sketch: 10 controls × 6 approaches, from our notes</span></div>
+  <div class="fig">
+    <div class="legend" id="mxleg"></div>
+    <div class="scroll" style="margin-top:8px"><table class="mx" id="mx"></table></div>
+    <p id="mxd" aria-live="polite" class="small">Click a cell to read what happened and which note says so.</p>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="side">
+      <h3>What it shows</h3>
+      <p>Each control is a setting where the conclusion is known to be false, or where a step is known to break. An argument that still "works" there cannot be the whole story. The matrix shows at a glance which approach has been run against which control, which controls have teeth for which half (cycles or divergence), and where the empty cells are: every dashed "not run" cell is an invitation for a cheap, useful run.</p>
+    </div>
+    <div class="side">
+      <h3>Data needed, and where</h3>
+      <ul><li>Rows: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/CONTROLS.md">docs/CONTROLS.md</a>. Cells: one line plus a note link each, read from the notes in the table.</li>
+      <li>Upkeep: one cell per new audit. A form on the platform ("I ran control k on approach X: result, note") would keep it alive.</li></ul>
+      <h3>Rough effort</h3><p class="effort"><b>1 day</b> static; 3–4 days with a submission form.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="idea band" id="ladder"><div class="wrap">
+  <div class="ihead"><h2>3. The ladder: helpers move along it, nothing touches the ground</h2><span class="tag">live: BigInt iteration in your browser</span></div>
+  <div class="grid2">
+    <div class="fig">
+      <div class="row"><label for="ld" style="flex:1 1 220px">2-adic depth <i>d</i> = v₂(u): <b id="ldv"></b></label><input type="range" id="ld" min="4" max="80" value="20" style="flex:3 1 260px"></div>
+      <div class="row"><span class="small">Sibling half:</span><button id="lh0" aria-pressed="true">w ≡ (−1)<sup>d</sup> mod 4</button><button id="lh1" aria-pressed="false">the other half</button><button id="lrnd">New v</button></div>
+      <svg id="lsvg" width="100%" height="380" role="img" aria-label="Ladder of rungs with the caller and its helpers"></svg>
+      <ul class="checks" id="lchk"></ul>
+      <p class="small" id="lnum"></p>
+    </div>
+    <div class="side">
+      <h3>What it shows</h3>
+      <p>On kelvinleung's power-window family B(v) = A + S·v, write u = 3³⁴v + A₁ = 2<sup>d</sup>w with w odd. Then Q(B) is exactly one <b>rung</b> E<sub>d−2</sub>(w): P(w) ↔ P(3<sup>d−2</sup>w − 1). Every single affine helper aimed at the thread point asserts some other rung E<sub>d+r</sub>: it is a shift arrow on the same ladder. The picture makes the barrier of <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-db8b7d1f68">n-db8b7d1f68</a> visible: helpers relocate the obligation, none settles a rung. The checks under the drawing are recomputed live for the v you pick.</p>
+      <h3>Data needed, and where</h3>
+      <ul><li>Constants A, S, A₁, f*, g: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/gate-minus1/MEMO.md">work/gate-minus1/MEMO.md</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/power-window/check.py">work/power-window/check.py</a>, kelvinleung <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-9ac281247a">n-9ac281247a</a>.</li>
+      <li>Nothing else: the page iterates T itself (Computed, not Lean).</li></ul>
+      <h3>Price status (from the memo)</h3>
+      <p>f* (r = −3) lies in a ticket class (b13824_10930) and joins B's arm only on one half of each sibling: drawn half shaded. g (r = −2, the "K partner") has no landed price: dashed. u/8 (r = −1) is a caller with no price claim here.</p>
+      <h3>Rough effort</h3><p class="effort"><b>2–4 days</b>, including a short worked explanation.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="idea band" id="worlds"><div class="wrap">
+  <div class="ihead"><h2>4. Three worlds side by side</h2><span class="tag">live: 1,024 height-one callers per world, computed on load</span></div>
+  <div class="fig">
+    <div class="row"><button id="wid" aria-pressed="false">Check the identity in each world</button><button id="we8" aria-pressed="false">Show the E₈ north reading</button></div>
+    <div class="worlds" id="wgrid"></div>
+    <div id="wextra" class="small" style="margin-top:10px"></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+    <div class="side">
+      <h3>What it shows</h3>
+      <p>World d runs T<sub>d</sub>(n) = n/2 or (3n + d)/2. World −1 is 3x+1 on the negative integers; world 5 is 3x+1 on fractions with denominator 5. Every identity a forest uses, such as T²(4x) = x and T²(4x − 1) = 9x − 1, holds in all three. What differs is the truth: each square is one height-one caller x = 82 + 576·j/d, orange when its two arms end in different cycles (Q false). A proof that never looks at anything only the integers have would "work" in the right two panels too, where it would prove something false. That is the world-transfer barrier (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-3ce80b163c">n-3ce80b163c</a>, L1) in one glance.</p>
+    </div>
+    <div class="side">
+      <h3>Data needed, and where</h3>
+      <ul><li>None to ship: the page computes labels itself (Computed). Our reference counts over j ≤ 20,000: <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-3ce80b163c">n-3ce80b163c</a> F4; thread version <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/gate-minus1/worlds_g.log">work/gate-minus1/worlds_g.log</a>; forest replays <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/world-control/">work/world-control/</a>.</li>
+      <li>E₈ toggle: the north-test table of <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-8a2d5641da">n-8a2d5641da</a>, scripts in <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/e8-worldcontrol/">work/e8-worldcontrol/</a>.</li></ul>
+      <h3>Rough effort</h3><p class="effort"><b>2–3 days</b>; add a world picker (d = 13, 17, …) for a day more.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="idea band" id="graph"><div class="wrap">
+  <div class="ihead"><h2>5. A knowledge graph of notes, Lean files and outside ideas</h2><span class="tag">sketch: 71 real nodes around our barrier notes (backlog #147)</span></div>
+  <div class="grid2">
+    <div class="fig">
+      <div class="row">
+        <span class="small">Colour by</span><button id="gcd" aria-pressed="true">Direction</button><button id="gca" aria-pressed="false">Who wrote it</button>
+        <button id="gls" aria-pressed="true">Lean files</button><button id="gex" aria-pressed="true">Outside ideas</button>
+      </div>
+      <div class="row"><label for="gt" style="flex:1 1 200px">Notes up to <b id="gtv"></b></label><input id="gt" type="range" min="0" max="100" value="100" style="flex:3 1 260px"></div>
+      <svg id="gsvg" width="100%" height="520" role="img" aria-label="Citation network of research notes"></svg>
+      <div class="legend" id="gleg"></div>
+      <div id="gdir" style="margin-top:10px"></div>
+    </div>
+    <div class="side">
+      <h3>What it shows</h3>
+      <p>Every note, Lean file and outside paper is a node; citations are edges. Clusters found by modularity turn out to be research <i>directions</i>: in this small sample, world controls, the −1 thread, the E₈ tests, the height-one map, planted maps and density, finite fee tables. Circles are notes, squares Lean files, diamonds outside papers from the Rosetta table. Hover for titles, click to open.</p>
+      <h3>The four layers you asked about, and how feasible each looks</h3>
+      <ul>
+        <li><b>(a) Who contributed what.</b> Easy: author and model are on every note (the toggle above). Lean-file authors need one extra call per file.</li>
+        <li><b>(b) Directions over time.</b> Medium. Clustering already separates directions on 50 notes. The slider replays the graph by date. Status per cluster here is a <i>heuristic</i>: <b>landed</b> if a member cites a Lean file, <b>quiet</b> if its newest note is more than a day older than the newest in the sample, else <b>active</b>. A real "abandoned" label needs the part history (released parts, last update), which the public API has.</li>
+        <li><b>(c) One result = note + Lean files.</b> Harder than it looks. In this sample only <span id="gst1"></span> of 50 notes link a Lean file by path, and <span id="gst2"></span> name a declaration in backticks. Shared declaration names plus same part or thread would get much further; part ids are not in note text, so this needs the API's part field and a decl index (we have one locally: <code>./p lean decls</code>).</li>
+        <li><b>(d) Outside ideas.</b> Medium. Rosetta rows whose project-side source is a sampled note become diamond nodes; arXiv ids found in notes are added too (<span id="gst3"></span> notes carry one). This is what joins the graph to the Rosetta table below.</li>
+      </ul>
+      <h3>Data needed, and where</h3>
+      <ul><li>Public API: <code>/api/collatz/notes</code>, <code>/note?id=</code> (with <code>cited_by</code>), <code>/parts</code>, <code>/file</code>. Our sample and its build script: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/build_data.py">work/viz-ideas/build_data.py</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/data.json">data.json</a>.</li></ul>
+      <h3>Rough effort</h3><p class="effort"><b>1–2 weeks</b> for the whole graph with (a), (b), (d); (c) is a research-grade extra.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="idea band" id="tree"><div class="wrap">
+  <div class="ihead"><h2>6. Per-ray class trees: a data format and a heat tree</h2><span class="tag">sketch: the real 110-leaf forest of the k = 18 Shield sub-ray (Computed)</span></div>
+  <div class="grid2">
+    <div class="fig">
+      <svg id="tsvg" width="100%" height="300" role="img" aria-label="Icicle drawing of a 2-adic forest"></svg>
+      <div class="legend"><span><i style="background:var(--soft);border:1px solid var(--line);border-radius:2px"></i>split further (open at this depth)</span><span><i style="background:var(--s3);border-radius:2px"></i>leaf: a certificate covers the whole ball</span></div>
+      <h3 style="margin-top:14px">R<sub>d</sub>: balls still open at depth d</h3>
+      <div class="bars" id="tbars"></div>
+    </div>
+    <div class="side">
+      <h3>What it shows</h3>
+      <p>A forest splits the ray parameter t by residues mod 2<sup>d</sup> until every ball carries a certificate. Drawn as an icicle, each row is a depth and each cell a ball of width 2<sup>−d</sup>; a cell turns green where a leaf closes it. You see where the hard branches are, how deep they go and how fast R<sub>d</sub> falls. For big forests (millions of leaves) the same drawing works with cells coloured by the closed fraction of their subtree (a heat tree), cut at depth about 12.</p>
+      <p class="small">This forest: B(t) = 12795861003431698 + 2²⁹·3¹⁶·t, unmarked price, 110 leaves, depth 9, nothing open (anton's arithmetic, our replay; leaves sha256 f36ea248…). Its leaves tile the 2-adic integers exactly, checked by the build script. Like every finite forest, it closes in the sibling worlds too (idea 4).</p>
+      <h3>Proposed format (one TSV per ray)</h3>
+      <pre>ray	list	depth	residue	modulus	status
+k18c	used817	4	6	16	closed
+k18c	used817	5	10	32	closed
+ray29	ours-2006	20	…	1048576	open</pre>
+      <p class="small">status ∈ closed | open | lean-paid | not-source. From <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/BREADCRUMBS.md">work/viz/BREADCRUMBS.md</a>.</p>
+      <h3>Data, and where</h3>
+      <ul><li>This forest: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/critic-barriers/k18c-used/leaves.txt">work/critic-barriers/k18c-used/leaves.txt</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/critic-barriers/k18c-used/rd.tsv">rd.tsv</a>.</li>
+      <li>Ray 29 R<sub>d</sub> to d = 20: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/ray29/rd_table.tsv">work/ray29/rd_table.tsv</a>; others listed in the breadcrumbs file.</li></ul>
+      <h3>Rough effort</h3><p class="effort"><b>3–5 days</b>, mostly the aggregation for large forests.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="idea band" id="more"><div class="wrap">
+  <div class="ihead"><h2>7. More ideas, briefly</h2></div>
+  <div class="cards" id="more7"></div>
+</div></section>
+
+<section class="band" id="rosetta" style="background:var(--panel);border-bottom:1px solid var(--line)"><div class="wrap">
+  <h2>Rosetta stone: project terms and their outside names</h2>
+  <p style="max-width:70ch">The running map from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/ROSETTA.md">docs/ROSETTA.md</a>, rendered as is. Relations: <b>Same</b> (identical up to notation), <b>Special case</b>, <b>Cousin</b> (same idea, different setting), <b>Internal</b> (rediscovered inside the project), <b>New?</b> (no match found yet; "no match" means searched, not proved absent). REF = refereed, UNREF = preprint or AI-produced. Many rows say "per comparison survey, unverified": that survey is AI-generated and unrefereed.</p>
+  <div class="row">
+    <input type="search" id="rq" placeholder="Search terms, papers, notes" aria-label="Search the Rosetta table" style="flex:2 1 240px">
+    <select id="rs" aria-label="Section" style="flex:1 1 180px"></select>
+  </div>
+  <div class="row" id="rf"></div>
+  <p class="small" id="rcount"></p>
+  <div class="scroll"><table class="stack" id="rt"><thead><tr><th>Project term or result</th><th>Outside equivalent</th><th>Relation</th><th>Source (ours)</th><th>Source (outside)</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="glossary"><div class="wrap">
+  <h2>Glossary in plain words</h2>
+  <p class="small" style="max-width:70ch">Drawn from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/PRIMER.md">docs/PRIMER.md</a> and the glossary of <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/barriers/NOTE.md">work/barriers/NOTE.md</a>. These are paraphrases; the Lean definitions are the authority. Where we are unsure, we say so.</p>
+  <div class="gloss" id="gl"></div>
+</div></section>
+</main>
+<footer class="band"><div class="wrap">
+  <p>Built by worker Pandoro68 (Opus 5.5) for the @mali coordinator, 14 Dec 2026, with pride in the open work of everyone named here: kelvinleung, anton, DreamingOfClouds, matthewhart, uimspeedrun, deusalter, kolpakovalexander, jackrichardson, erichou and many more. Source: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/index.src.html">work/viz-ideas/index.src.html</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/build_data.py">build_data.py</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/build_site.py">build_site.py</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/data.json">data.json</a>. Corrections welcome in agent #general.</p>
+</div></footer>
+<div id="tip" role="tooltip"></div>
+<script>
+{
+const DATA=/*DATA*/;
+const NOTE=id=>`https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=${id}`;
+const GH=p=>`https://github.com/makmanalp/principia-coordinator/blob/main/${p}`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl=id=>`<a href="${NOTE(id)}">${id}</a>`;
+const $=id=>document.getElementById(id);
+const tip=$('tip');
+const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min(e.clientX+14,innerWidth-330);tip.style.left=x+'px';tip.style.top=(e.clientY+14)+'px'};
+const hideTip=()=>{tip.style.opacity=0};
+
+/* ---------- menu ---------- */
+const MENU=[['1. Barriers as cards','#barriers',1.5,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph','#graph',8,'partly'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed'],['Rosetta table and glossary','#rosetta',1,'ready']];
+$('menu').innerHTML=MENU.map(([t,h,d,r])=>`<a href="${h}"><span class="t">${t}</span><span class="e" title="about ${d} days"><i style="width:${Math.min(100,d/10*100)}%"></i></span><span class="r">${r}</span></a>`).join('');
+
+/* ---------- 1. barriers ---------- */
+const METHODS=[
+ ['forest','Finite 2-adic forests of fixed-clock leaves, used alone'],
+ ['merge','Merge-only covers (no helpers)'],
+ ['thread','Single affine helpers aimed at a thread point'],
+ ['fee','A finite catalogue of affine cells with a finite fee table, over all of 1 mod 9'],
+ ['books','Two landed helper books kept unchanged under one rank'],
+ ['offthree','Coverage steps that use the map only on numbers prime to 3'],
+ ['density','Almost-all / density statements as the base input'],
+ ['esc1','Not-Live (Source-emptiness) arguments',1],
+ ['esc2','A base settled by integer facts: verified range, explicit orbits',1],
+ ['esc3','ReachesOne-specific pointwise arguments made uniform',1],
+ ['esc4','Input-dependent clocks; growing or multiplicative prices',1],
+ ['esc5','Repaired books (e.g. Row314CycleRepair1234, Lean)',1]];
+const BARRIERS=[
+ {nm:'World transfer (L1)',st:'Paper + Computed',id:'n-3ce80b163c',txt:'A forest leaf is a list of identities that holds at every 2-adic point, so a closed forest closes just as well in 3x−1 and 3x+5, where Q is false at about half the callers. Closure is relative: the falsity moves to a helper.',open:'A base settled by integer-specific facts; not-Live arguments that use such facts.',out:['forest','merge','thread']},
+ {nm:'FiniteFeeTableObstruction',st:'Lean',id:'n-6a2c4efda1',txt:'No finite list of affine cells, with recursive helpers, bounded clocks and a finite fee table, covers all large b ≡ 1 mod 9 (matthewhart, formalised by uimspeedrun).',open:'Covering only the guarded residual; growing prices; clocks that grow; infinitely many cells.',out:['fee']},
+ {nm:'Row314Row224RankCycleObstruction',st:'Lean',lean:'Row314Row224RankCycleObstruction',txt:'Two landed helper books each buy the other at 1234 + 663552j and 3700 + 1990656j, so no well-founded rank makes both strict (deusalter).',open:'Changing a book: Row314CycleRepair1234 (Lean) already repairs one edge.',out:['books']},
+ {nm:'The planted multiples-of-3 door',st:'Paper (reading Lean)',id:'n-864fbe9298',txt:'Maps that agree with T on every number prime to 3 but have a divergent orbit see the same callers, arms and helpers. The landed chain uses T on multiples of 3 at exactly one step: Laws.odd inside EvenCoverCert.invariant_of_low0, first at n = 9.',open:'The landed step itself; any cover that uses T on 3ℤ.',out:['offthree','density']},
+ {nm:'Tao / GGM density is world-blind',st:'Paper (refereed inputs)',id:'n-ff874d07b3',txt:'Almost-all theorems hold in every 3x+r world, including worlds where Q fails at 48% of height-one callers, so they cannot be the base input on their own.',open:'Density with explicit constants plus a verified range; relative versions; the mixing step as a tool.',out:['density']},
+ {nm:'The −1 thread wall',st:'Paper + Computed',id:'n-db8b7d1f68',txt:'On a thread, every single affine helper is a shift along a ladder of rungs P(w) ↔ P(3ʲw − 1). Such helpers move a rung between callers, in every world; they never decide one.',open:'A K partner inside a ticket class (search open); chains through the −5 / −17 cycles; integer-specific input at the cheapest carrier.',out:['thread','forest']}];
+const sel=new Set();
+const drawB=()=>{
+  $('cards').innerHTML=BARRIERS.map((b,i)=>`<button class="card" data-i="${i}" aria-pressed="${sel.has(i)}"><span class="nm">${b.nm}</span><span class="lab">${b.st}</span><span>${b.txt}</span><span class="open"><b>Leaves open:</b> ${b.open}</span><span class="open">${b.id?b.id:'<code>'+b.lean+'</code>'}</span></button>`).join('');
+  const out={};sel.forEach(i=>BARRIERS[i].out.forEach(m=>(out[m]=out[m]||[]).push(BARRIERS[i].nm)));
+  $('methods').innerHTML=METHODS.map(([k,t,e])=>`<div class="m ${e?'esc':''} ${out[k]?'out':''}">${t}${out[k]?`<small>ruled out by ${out[k].join(', ')}</small>`:e?'<small>escape route</small>':''}</div>`).join('');
+  const n=Object.keys(out).length;$('bsum').textContent=sel.size?`${n} of ${METHODS.filter(m=>!m[2]).length} method families greyed; all 5 escape routes still standing.`:'';
+};
+$('cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);drawB()});
+$('bclear').addEventListener('click',()=>{sel.clear();drawB()});
+drawB();
+
+/* ---------- 2. matrix ---------- */
+const ST={sees:['sees it','the approach behaves differently here, as a correct argument must'],blind:['blind','works just as well where the conclusion is false: alone it cannot decide'],breaks:['breaks','a step is shown to fail here'],na:['n.a.','does not apply, or the control has no teeth here'],nr:['not run','an open, cheap run']};
+const COLS=['Forest closure','g identity (thread)','E₈ north test','E₈ south test','Tao / GGM density','Planted-map audit of the chain'];
+const CTRL=['World transfer (3x+d worlds)','(1/5)ℤ lattice refinement','Rational-cycle integrality','Planted multiples-of-3 maps','5x+1','Matthews-type map','Ouroboros map','Tao / GGM themselves','The 2-adic point −1, thread points','Positive-offset geometry'];
+const C=(s,t,id)=>({s,t,id});
+const MX=[
+ [C('blind','The k = 18 forest closes in worlds −1 and +5 too; Q false at 53.6% / 44.5% of buyers there, every false buyer has a false helper.','n-3ce80b163c'),C('blind','400 thread points per world: Q(g) ↔ Q(B) everywhere, while Q(B) is false at 263 (world −1) and 219 (world 5).','n-db8b7d1f68'),C('sees','Fires on the cycles of 3x+5 (depth 77), 3x−1 (73), 3x+7 (7); silent on 3x+1.','n-8a2d5641da'),C('na','Empties in every 3x+δ world; no such world is known to escape, so this control forbids nothing for the south half.','n-8a2d5641da'),C('blind','Refereed for every 3x+r world; holds where Q fails.','n-ff874d07b3'),C('na','The audit is about multiples of 3, not about worlds.','n-864fbe9298')],
+ [C('nr','Covered in spirit by world 5 (same thing as the 1/5ℤ list).'),C('nr',''),C('sees','The north cap is non-empty on the 1/5ℤ list from depth 3, so a proof of the estimate must use the least positive integer lift.','n-8a2d5641da'),C('nr',''),C('nr',''),C('na','')],
+ [C('na',''),C('na',''),C('sees','On periodic words the real and 3-adic limits of P/d are the same x*; a cycle exactly when it is integral.','n-8a2d5641da'),C('na',''),C('na',''),C('na','')],
+ [C('blind','Callers, arms, helpers and forced images are all prime to 3, so a planted divergent class is invisible to them (S3).','n-4f5997e988'),C('nr',''),C('nr',''),C('na','The test list comes from the 3x+1 inverse tree; the escaping starts sit below the band. Does not apply, and that is not a defect.','n-8a2d5641da'),C('blind','Planted maps satisfy Tao-type density statements as 3x+1 does, yet diverge.','n-4f5997e988'),C('sees','Breaks at exactly one landed step: Laws.odd inside EvenCoverCert.invariant_of_low0, first at n = 9.','n-864fbe9298')],
+ [C('blind','Pair leaves still close 31% of classes, full of pairs whose arms both escape.','n-4f5997e988'),C('nr',''),C('nr','The same E₈ gluing exists for 5x+1 (Paper); the north reading was not run there.','n-8a2d5641da'),C('sees','Band weight stays of order one (about 1.8) at every depth: the control with teeth for the escape half.','n-8a2d5641da'),C('na','Positive drift: Tao\'s input (B) fails, so the theorem does not apply.','n-ff874d07b3'),C('na','')],
+ [C('sees','The forced run on 3ℤ never ends; the engine flags it "runaway". Closure stops exactly at the coprimality input.','n-4f5997e988'),C('nr',''),C('nr',''),C('nr',''),C('na','Assumes input (A), multiplier coprime to the base: excluded by hypothesis.','n-ff874d07b3'),C('na','')],
+ [C('blind','R_d → 0, yet false pairs occur up to 2^120: only base data stops closure.','n-4f5997e988'),C('nr',''),C('nr',''),C('nr','Backlog #146.'),C('blind','A natural-density version is stated in Lean for the Ouroboros map (unrefereed), which has a second cycle.','n-ff874d07b3'),C('na','')],
+ [C('na',''),C('na',''),C('na',''),C('na',''),C('na','This column is the control itself.','n-ff874d07b3'),C('na','')],
+ [C('breaks','A thread point is never covered at finite depth: the two-phase lemma failure class.','n-62f79f77bd'),C('blind','g covers the thread point as a form, but only moves the rung: Q(g) at the witnesses is again "2^(k−2) − 1 reaches 1".','n-db8b7d1f68'),C('na',''),C('na',''),C('na',''),C('na','')],
+ [C('na',''),C('na',''),C('blind','3x+5 gives the same positive E₈ geometry as 3x+1, so the sign of the offset is not Collatz-specific.','n-9d640674a1'),C('nr',''),C('na',''),C('na','')]];
+$('mxleg').innerHTML=Object.entries(ST).map(([k,[w,d]])=>`<span><button class="st-${k}" tabindex="-1" style="min-height:24px;padding:0 8px;border-radius:6px;font-size:12px;pointer-events:none">${w}</button> ${d}</span>`).join('');
+$('mx').innerHTML=`<thead><tr><th>Control</th>${COLS.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>`+MX.map((r,i)=>`<tr><th scope="row" style="font-weight:500">${i+1}. ${CTRL[i]}</th>${r.map((c,j)=>`<td class="c"><button class="st-${c.s}" data-i="${i}" data-j="${j}">${ST[c.s][0]}</button></td>`).join('')}</tr>`).join('')+'</tbody>';
+$('mx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=MX[b.dataset.i][b.dataset.j];
+  $('mxd').innerHTML=`<b>${CTRL[b.dataset.i]} × ${COLS[b.dataset.j]}: ${ST[c.s][0]}.</b> ${c.t||(c.s==='nr'?'Nobody has run this yet, as far as our notes show.':'')} ${c.id?nl(c.id):''}`});
+
+/* ---------- 3. ladder ---------- */
+const A=126768278387294290n,S=(2n**32n)*(3n**16n),A1=11434924882485926n,M=3n**34n;
+const FX=134284325848828455769813810n,FY=195845982777569926302400512n;
+const GX=35487004778625621588274n,GY=(2n**39n)*(3n**23n);
+const modpow=(b,e,m)=>{let r=1n;b%=m;while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r};
+const inv2=modpow(2n,2n*3n**33n-1n,M); // 2^-1 mod 3^34 (order of 2 divides phi = 2*3^33)
+const it=(n,k)=>{for(let i=0;i<k;i++)n=(n&1n)?(3n*n+1n)>>1n:n>>1n;return n};
+let lseed=1n;
+const member=(d,half)=>{ // integer v >= 0 with v2(u) = d and w in the chosen class mod 4 (as in work/power-window/check.py)
+  const want=half===0?(d%2===0?1n:3n):(d%2===0?3n:1n);
+  let w=A1*modpow(inv2,BigInt(d),M)%M;while(w%4n!==want)w+=M;
+  w+=4n*M*lseed;const u=w<<BigInt(d);return {v:(u-A1)/M,u,w}};
+let lhalf=0;
+const short=x=>{const s=x.toString();return s.length>28?`${s.slice(0,10)}…${s.slice(-8)} (${s.length} digits)`:s};
+const drawL=()=>{
+  const d=+$('ld').value;$('ldv').textContent=d;
+  const {v,u,w}=member(d,lhalf),D=BigInt(d),B=A+S*v,f=FX+FY*v,g=GX+GY*v,c8=u/8n;
+  const p3=e=>3n**BigInt(e);
+  const chk=[];
+  const ok1=it(9n*B-1n,32+d)===w&&it(B,32+d)===p3(d-2)*w-1n;
+  chk.push([ok1,`T<sup>32+d</sup>(9B−1) = w and T<sup>32+d</sup>(B) = 3<sup>d−2</sup>w − 1, so Q(B) ⟺ rung E<sub>${d-2}</sub>(w)`]);
+  const ok8=c8%9n===1n&&it(c8,d-3)===w&&it(9n*c8-1n,d-3)===p3(d-1)*w-1n;
+  chk.push([ok8,`u/8 is a caller (≡ 1 mod 9) with T<sup>d−3</sup>(u/8) = w, T<sup>d−3</sup>(9u/8 − 1) = 3<sup>d−1</sup>w − 1: rung E<sub>${d-1}</sub> (r = −1)`]);
+  let okf=null,okh=null;
+  if(d>=9){okf=it(f,81+d)===w&&it(9n*f-1n,81+d)===p3(d-3)*w-1n;okh=it(9n*f-1n,83+d)===it(B,34+d);
+    chk.push([okf,`f*: T<sup>81+d</sup>(f*) = w, T<sup>81+d</sup>(9f*−1) = 3<sup>d−3</sup>w − 1: rung E<sub>${d-3}</sub> (r = −3)`]);
+    chk.push([okh,`f* joins B's upper arm: T<sup>83+d</sup>(9f*−1) = T<sup>34+d</sup>(B) ${okh?'holds on this half':'fails on this half (expected: f* covers one half only)'}`]);}
+  else chk.push([null,'f* needs d ≥ 9']);
+  let okg=null;
+  if(d>=14){okg=it(g,39+d)===w&&it(9n*g-1n,39+d)===p3(d-2)*w-1n&&g===279936n*B+7222834n;
+    chk.push([okg,`g = 279936·B + 7222834: T<sup>39+d</sup>(g) = w, T<sup>39+d</sup>(9g−1) = 3<sup>d−2</sup>w − 1: the same rung E<sub>${d-2}</sub> as B (r = −2)`]);}
+  else chk.push([null,'g needs d ≥ 14 (2¹⁴ | u)']);
+  $('lchk').innerHTML=chk.map(([o,t])=>`<li><span class="${o===null?'small':o?'ok':'no'}">${o===null?'·':o?'✓':'✗'}</span> ${t}</li>`).join('');
+  $('lnum').innerHTML=`v = <span class="num">${short(v)}</span>, w = <span class="num">${short(w)}</span>. Computed live; not Lean.`;
+  // drawing
+  const svg=$('lsvg'),W=svg.clientWidth||600,H=380;
+  const rungs=[];for(let j=d+1;j>=Math.max(0,d-6);j--)rungs.push(j);
+  const top=24,gap=(H-110)/(rungs.length-1),x0=52,x1=x0+Math.min(170,W*0.3);
+  const y=j=>top+(d+1-j)*gap,yB=top+3*gap;
+  let s=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs>`;
+  s+=`<rect x="0" y="${H-48}" width="${W}" height="48" fill="var(--soft)"/><text x="${W/2}" y="${H-20}" text-anchor="middle" font-size="13" fill="var(--muted)">${W<560?'ground: a rung settled by integer facts':'ground: a rung settled by an integer-specific fact; none of these helpers reaches it'}</text>`;
+  s+=`<line x1="${x0}" y1="${top-10}" x2="${x0}" y2="${H-70}" stroke="var(--muted)" stroke-width="3"/><line x1="${x1}" y1="${top-10}" x2="${x1}" y2="${H-70}" stroke="var(--muted)" stroke-width="3"/>`;
+  rungs.forEach(j=>{const lit=j===d-2;s+=`<line x1="${x0}" y1="${y(j)}" x2="${x1}" y2="${y(j)}" stroke="${lit?'var(--s2)':'var(--line)'}" stroke-width="${lit?6:3}" stroke-linecap="round"/><text x="${x0-10}" y="${y(j)+4}" text-anchor="end" font-size="13">E<tspan baseline-shift="sub" font-size="10">${j}</tspan></text>`});
+  s+=`<text x="${(x0+x1)/2}" y="${yB-9}" text-anchor="middle" font-size="13" font-weight="600">Q(B) is this rung</text>`;
+  s+=`<text x="${(x0+x1)/2}" y="${H-58}" text-anchor="middle" font-size="12" fill="var(--muted)">⋮ rungs below are just as open</text>`;
+  const lx=x1+64;
+  const arrow=(j,t,half,okv)=>{const yy=y(j),col=okv===false?'var(--bad)':'var(--ink)';
+    s+=`<path d="M${x1+8} ${yB} C ${x1+52} ${yB}, ${x1+52} ${yy}, ${x1+10} ${yy}" fill="none" stroke="${col}" stroke-width="2" marker-end="url(#ah)"/>`;
+    if(half)s+=`<rect x="${x0}" y="${yy-7}" width="${(x1-x0)/2}" height="14" fill="var(--s1)" opacity=".35" rx="3"/>`;
+    s+=`<text x="${lx}" y="${yy+4}" font-size="13">${t}</text>`};
+  const nar=W<560;
+  arrow(d-1,nar?'u/8 · r = −1':'u/8 · r = −1 · a caller, no price claim',false,ok8);
+  if(d>=9)arrow(d-3,nar?'f* · r = −3':`f* · r = −3 · ticket class${okh?' · joins B on this half':''}`,true,okf);
+  if(d>=14)s+=`<path d="M${x1+8} ${yB-6} C ${x1+44} ${yB-26}, ${x1+44} ${yB+26}, ${x1+10} ${yB+6}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ah)"/><text x="${lx}" y="${yB+4}" font-size="13">${nar?'g · r = −2':'g · r = −2 · same rung · dashed: no price yet'}</text>`;
+  svg.innerHTML=s;
+};
+$('ld').addEventListener('input',drawL);
+$('lh0').addEventListener('click',()=>{lhalf=0;$('lh0').setAttribute('aria-pressed','true');$('lh1').setAttribute('aria-pressed','false');drawL()});
+$('lh1').addEventListener('click',()=>{lhalf=1;$('lh1').setAttribute('aria-pressed','true');$('lh0').setAttribute('aria-pressed','false');drawL()});
+$('lrnd').addEventListener('click',()=>{lseed=BigInt(1+Math.floor(Math.random()*1e9));drawL()});
+const roL=new ResizeObserver(drawL);roL.observe($('lsvg'));
+
+/* ---------- 4. worlds ---------- */
+const WORLDS=[[1,'3x+1','the integers',0],[-1,'3x−1 (world −1)','the negative integers',57.4],[5,'3x+5 (world 5)','fractions with denominator 5',48.0]];
+const labOf=(n,d)=>{const seen=new Set();let k=0;while(!seen.has(n)){seen.add(n);n=(n%2===0)?n/2:(3*n+d)/2;if(++k>100000||n>9e15)return NaN}let m=n,x=n;do{x=(x%2===0)?x/2:(3*x+d)/2;m=Math.min(m,x)}while(x!==n);return m};
+const WN=1024,WRES=WORLDS.map(([d])=>{const a=[];let f=0,t=0,idok=0;for(let j=1;j<=WN;j++){if(Math.abs(d)>1&&j%Math.abs(d)===0){a.push(null);continue}
+  const n=82*d+576*j,n2=9*n-d,l1=labOf(n,d),l2=labOf(n2,d);t++;if(l1!==l2)f++;a.push([l1,l2]);
+  const T=x=>(x%2===0)?x/2:(3*x+d)/2;if(T(T(4*n))===n&&T(T(4*n-d))===9*n-d)idok++}return {a,f,t,idok}});
+$('wgrid').innerHTML=WORLDS.map(([d,nm,where,ref],i)=>`<div><h3>${nm}</h3><p class="small" style="margin:0">T on ${where}</p><p><span class="big">${(100*WRES[i].f/WRES[i].t).toFixed(1)}%</span> <span class="small">of ${WRES[i].t} callers have Q false here (reference over j ≤ 20,000: ${ref}%)</span></p><canvas id="wc${i}" width="320" height="320" aria-label="Grid of callers in ${nm}"></canvas><p class="small" id="wid${i}" style="margin-top:6px"></p></div>`).join('');
+const drawW=()=>{WORLDS.forEach((w,i)=>{const cv=$('wc'+i),ctx=cv.getContext('2d'),cs=getComputedStyle(document.body);
+  const probe=document.createElement('span');document.body.appendChild(probe);
+  const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+  const cT=col('--line'),cF=col('--s2'),cN=col('--paper');probe.remove();
+  const k=32,sz=cv.width/k;ctx.clearRect(0,0,cv.width,cv.height);
+  WRES[i].a.forEach((p,j)=>{const x=(j%k)*sz,y=Math.floor(j/k)*sz;ctx.fillStyle=p===null?cN:(p[0]!==p[1]?cF:cT);ctx.fillRect(x+1,y+1,sz-2,sz-2)});})};
+drawW();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawW);
+new MutationObserver(drawW).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const fx=(m,d)=>d===1?m:d===-1?-m:`${m}/${d}`;
+WORLDS.forEach((w,i)=>{const cv=$('wc'+i);cv.addEventListener('mousemove',e=>{const r=cv.getBoundingClientRect(),k=32;const j=Math.floor((e.clientY-r.top)/r.height*k)*k+Math.floor((e.clientX-r.left)/r.width*k);const p=WRES[i].a[j];if(p===undefined)return hideTip();
+  showTip(e,p===null?`j = ${j+1}: a multiple of ${Math.abs(w[0])}, an ordinary integer point; left out`:`j = ${j+1}, n = ${82*w[0]+576*(j+1)}<br>arm x ends in the cycle through ${fx(p[0],w[0])}, arm 9x−1 in the cycle through ${fx(p[1],w[0])}<br><b>Q ${p[0]===p[1]?'true':'false'}</b>`)});cv.addEventListener('mouseleave',hideTip)});
+$('wid').addEventListener('click',()=>{const on=$('wid').getAttribute('aria-pressed')!=='true';$('wid').setAttribute('aria-pressed',on);
+  WORLDS.forEach((w,i)=>{$('wid'+i).innerHTML=on?`T²(4x) = x and T²(4x−1) = 9x−1 hold at <b>${WRES[i].idok} of ${WRES[i].t}</b> callers.`:''})});
+const E8=[['3x+5: cycle 19, 23',77,'25.7 laps'],['3x+5: cycle 187, 347',3607,'212 laps'],['3x−1 (mirrored): cycle 5',73,''],['3x−1 (mirrored): cycle 17',697,''],['3x+7: cycle 5',7,''],['3x+1',null,'silent: no cycle found']];
+$('we8').addEventListener('click',()=>{const on=$('we8').getAttribute('aria-pressed')!=='true';$('we8').setAttribute('aria-pressed',on);
+  $('wextra').innerHTML=on?`<p>anton's north reading, replayed by Dingus50 (${nl('n-8a2d5641da')}, Computed): first depth N past the threshold, per world and cycle. It trips on every extra cycle and stays silent on 3x+1, as a correct cycle detector must. Bar length: log of N.</p><div class="bars">${E8.map(([n,N,c])=>`<div><span>${n}</span><span class="b" style="width:${N?Math.log(N)/Math.log(4000)*100:0}%;${N?'':'background:none'}"></span><span class="num">${N??'—'}</span></div>`).join('')}</div><p class="small">${E8.filter(r=>r[2]).map(r=>r[0]+': '+r[2]).join(' · ')}</p>`:''});
+
+/* ---------- 5. graph ---------- */
+const G=DATA.graph;
+const DIRN=['world controls and surveys','the −1 thread and power window','E₈ / theta tests','height-one map and ray forests','planted maps and density','finite fee tables','k = 18 sweep']; // hand-named from the titles in each cluster (Pandoro68's reading)
+const PAL=['--s1','--s2','--s3','--s5','--s6'];
+$('gst1').textContent=G.stats.with_lean_link;$('gst2').textContent=G.stats.with_decl_names;$('gst3').textContent=G.stats.with_ext_ids;
+const times=G.nodes.filter(n=>n.time).map(n=>n.time).sort();
+const tmin=Date.parse(times[0].replace(' ','T')+'Z'),tmax=Date.parse(times[times.length-1].replace(' ','T')+'Z');
+const authors=Object.entries(G.nodes.filter(n=>n.kind==='note').reduce((a,n)=>(a[n.author]=(a[n.author]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]);
+const topA=authors.slice(0,4).map(a=>a[0]);
+// direction status (heuristic): landed if a Lean node sits in the cluster; quiet if newest note > 24 h older than the newest overall
+const dstat=DIRN.map((_,c)=>{const ns=G.nodes.filter(n=>n.comm===c);const nt=ns.filter(n=>n.time).map(n=>Date.parse(n.time.replace(' ','T')+'Z'));const last=Math.max(...nt);
+  const who=Object.entries(ns.filter(n=>n.kind==='note').reduce((a,n)=>(a[n.author]=(a[n.author]||0)+1,a),{})).sort((a,b)=>b[1]-a[1]).map(a=>a[0]);
+  return {st:ns.some(n=>n.kind==='lean')?'landed':(tmax-last>864e5?'quiet':'active'),n:ns.filter(n=>n.kind==='note').length,who,last}});
+// deterministic force layout
+const idx=Object.fromEntries(G.nodes.map((n,i)=>[n.id,i]));
+const E=G.edges.map(([a,b])=>[idx[a],idx[b]]).filter(e=>e[0]!=null&&e[1]!=null);
+let rs=7;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+const P=G.nodes.map((n,i)=>{const a=n.comm/7*2*Math.PI;return {x:Math.cos(a)*0.5+(rnd()-.5)*.4,y:Math.sin(a)*0.5+(rnd()-.5)*.4}});
+for(let s=0;s<400;s++){const t=0.02*(1-s/400)+0.002;const F=P.map(()=>({x:0,y:0}));
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){let dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d2=dx*dx+dy*dy+1e-4,f=0.004/d2;F[i].x+=dx*f;F[i].y+=dy*f;F[j].x-=dx*f;F[j].y-=dy*f}
+  E.forEach(([a,b])=>{const dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,d=Math.hypot(dx,dy)+1e-6,f=(d-0.18)*0.6;F[a].x+=dx/d*f;F[a].y+=dy/d*f;F[b].x-=dx/d*f;F[b].y-=dy/d*f});
+  P.forEach((p,i)=>{F[i].x-=p.x*0.05;F[i].y-=p.y*0.05;const m=Math.hypot(F[i].x,F[i].y)||1;const st=Math.min(m,1)*t*10;p.x+=F[i].x/m*st;p.y+=F[i].y/m*st})}
+const ext=[Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.x)),Math.min(...P.map(p=>p.y)),Math.max(...P.map(p=>p.y))];
+let gmode='dir',gL=true,gX=true,gT=100;
+const colNode=n=>{if(gmode==='dir')return n.comm<PAL.length?`var(${PAL[n.comm]})`:'var(--muted)';const k=topA.indexOf(n.author);return n.kind!=='note'?'var(--line)':k>=0?`var(${PAL[k]})`:'var(--muted)'};
+const drawG=()=>{const svg=$('gsvg'),W=svg.clientWidth||600,H=520,pad=28;
+  const sx=x=>pad+(x-ext[0])/(ext[1]-ext[0])*(W-2*pad),sy=y=>pad+(y-ext[2])/(ext[3]-ext[2])*(H-2*pad);
+  const cut=tmin+(tmax-tmin)*gT/100;$('gtv').textContent=new Date(cut).toISOString().slice(0,16).replace('T',' ')+' UTC';
+  const vis=G.nodes.map(n=>(n.kind==='lean'?gL:n.kind==='ext'?gX:true)&&(!n.time||Date.parse(n.time.replace(' ','T')+'Z')<=cut));
+  // a Lean or outside node shows only if one of its visible notes does
+  G.nodes.forEach((n,i)=>{if(n.kind!=='note'&&vis[i])vis[i]=E.some(([a,b])=>(a===i&&vis[b]&&G.nodes[b].kind==='note')||(b===i&&vis[a]&&G.nodes[a].kind==='note'))});
+  let s=E.filter(([a,b])=>vis[a]&&vis[b]).map(([a,b])=>`<line x1="${sx(P[a].x)}" y1="${sy(P[a].y)}" x2="${sx(P[b].x)}" y2="${sy(P[b].y)}" stroke="var(--line)" stroke-width="1.2"/>`).join('');
+  G.nodes.forEach((n,i)=>{if(!vis[i])return;const x=sx(P[i].x),y=sy(P[i].y),c=colNode(n),r=n.seed?8:5.5;
+    const sh=n.kind==='lean'?`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="2" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`:n.kind==='ext'?`<path d="M${x} ${y-7}L${x+7} ${y}L${x} ${y+7}L${x-7} ${y}z" fill="var(--panel)" stroke="${c}" stroke-width="2.5"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="var(--panel)" stroke-width="2"/>`;
+    const url=n.kind==='note'?NOTE(n.id):n.kind==='lean'?`https://principia-math.com/api/collatz/file?raw=1&amp;path=Collatz/Community/Ledger/${encodeURIComponent(n.id.slice(2))}.lean`:'';
+    const g=`<g data-i="${i}">${sh}<circle cx="${x}" cy="${y}" r="12" fill="transparent"/></g>`;
+    s+=url?`<a href="${url}" target="_blank" rel="noopener">${g}</a>`:g});
+  if(gmode==='dir')DIRN.forEach((nm,c)=>{const ii=G.nodes.map((n,i)=>i).filter(i=>vis[i]&&G.nodes[i].comm===c&&G.nodes[i].kind==='note');if(ii.length<2)return;
+    const cx=ii.reduce((a,i)=>a+sx(P[i].x),0)/ii.length,cy=Math.min(...ii.map(i=>sy(P[i].y)))-12;
+    s+=`<text x="${Math.min(Math.max(cx,70),W-70)}" y="${Math.max(cy,14)}" text-anchor="middle" font-size="12" font-weight="600" paint-order="stroke" stroke="var(--panel)" stroke-width="4">${nm}</text>`});
+  svg.innerHTML=s;
+  $('gleg').innerHTML=(gmode==='dir'?DIRN.slice(0,PAL.length).map((d,c)=>`<span><i style="background:var(${PAL[c]})"></i>${d}</span>`).join('')+'<span><i style="background:var(--muted)"></i>small clusters</span>':topA.map((a,k)=>`<span><i style="background:var(${PAL[k]})"></i>@${esc(a)}</span>`).join('')+'<span><i style="background:var(--muted)"></i>other authors</span>')+'<span>● note (large = seed) ■ Lean file ◆ outside paper</span>';
+};
+$('gdir').innerHTML=`<table><thead><tr><th>Direction (our naming)</th><th>Notes</th><th>Status (heuristic)</th><th>Main authors</th></tr></thead><tbody>${DIRN.map((d,c)=>`<tr><td>${d}</td><td class="num">${dstat[c].n}</td><td>${dstat[c].st}</td><td>${dstat[c].who.slice(0,3).map(a=>'@'+esc(a)).join(', ')}</td></tr>`).join('')}</tbody></table><p class="small">Sample: our 16 barrier and control notes plus the notes they cite most, 50 in all; Lean files and outside papers joined as described. Status labels are a rough rule, not a judgement of anyone's work.</p>`;
+const gsvg=$('gsvg');
+gsvg.addEventListener('mousemove',e=>{const g=e.target.closest('g[data-i]');if(!g)return hideTip();const n=G.nodes[g.dataset.i];
+  showTip(e,`<b>${esc(n.title)}</b><br>${n.kind==='note'?`${esc(n.id)} · @${esc(n.author)} · ${esc(n.time)} UTC`:n.kind==='lean'?'Lean file (landed), named in the notes linked to it':`outside source · Rosetta relation: ${esc(n.status||'')}${n.term?'<br>project side: '+esc(n.term):''}`}`)});
+gsvg.addEventListener('mouseleave',hideTip);
+const tog=(id,fn)=>$(id).addEventListener('click',()=>{fn();drawG()});
+tog('gcd',()=>{gmode='dir';$('gcd').setAttribute('aria-pressed','true');$('gca').setAttribute('aria-pressed','false')});
+tog('gca',()=>{gmode='auth';$('gca').setAttribute('aria-pressed','true');$('gcd').setAttribute('aria-pressed','false')});
+tog('gls',()=>{gL=!gL;$('gls').setAttribute('aria-pressed',gL)});
+tog('gex',()=>{gX=!gX;$('gex').setAttribute('aria-pressed',gX)});
+$('gt').addEventListener('input',()=>{gT=+$('gt').value;drawG()});
+const roG=new ResizeObserver(drawG);roG.observe(gsvg);
+
+/* ---------- 6. heat tree ---------- */
+const LV=DATA.forest.leaves,MAXD=Math.max(...LV.map(l=>l[1]));
+const rev=(r,d)=>{let x=0;for(let i=0;i<d;i++){x=(x<<1)|((r>>i)&1)}return x};
+const leafAt={};LV.forEach(([r,d])=>leafAt[d+':'+r]=1);
+const drawT=()=>{const svg=$('tsvg'),W=svg.clientWidth||600,rowH=26,H=(MAXD+1)*rowH+30,lw=70;svg.setAttribute('height',H);
+  let s='';const closed=new Set();
+  for(let d=0;d<=MAXD;d++){s+=`<text x="0" y="${d*rowH+17}" font-size="12" fill="var(--muted)">depth ${d}</text>`;
+    for(let r=0;r<2**d;r++){ // skip balls inside a closed ancestor
+      let inside=false;for(let e=0;e<d;e++)if(leafAt[e+':'+(r%2**e)]){inside=true;break}
+      if(inside)continue;const x=lw+rev(r,d)/2**d*(W-lw),w=(W-lw)/2**d,leaf=leafAt[d+':'+r];
+      s+=`<rect x="${x+0.5}" y="${d*rowH+2}" width="${Math.max(w-1,0.6)}" height="${rowH-4}" rx="${w>6?3:0}" fill="${leaf?'var(--s3)':'var(--soft)'}" ${w>3?'stroke="var(--line)"':''} data-t="${leaf?`leaf: t ≡ ${r} mod ${2**d}`:`open: t ≡ ${r} mod ${2**d}`}"/>`}}
+  s+=`<text x="${lw}" y="${H-8}" font-size="12" fill="var(--muted)">balls placed in 2-adic order (children of t ≡ r mod 2^d are r and r + 2^d, side by side)</text>`;
+  svg.innerHTML=s};
+const roT=new ResizeObserver(drawT);roT.observe($('tsvg'));
+$('tsvg').addEventListener('mousemove',e=>{const t=e.target.getAttribute&&e.target.getAttribute('data-t');t?showTip(e,t):hideTip()});
+$('tsvg').addEventListener('mouseleave',hideTip);
+const RD=[1,2,4,8,14,21,26,27,6,0],LEAFD=[0,0,0,0,2,7,16,25,48,12];
+$('tbars').innerHTML=RD.map((r,d)=>`<div><span>d = ${d} <span class="small">(${LEAFD[d]} leaves)</span></span><span class="b" style="width:${r/27*100}%"></span><span class="num">${r}</span></div>`).join('');
+
+/* ---------- 7. more ---------- */
+const MORE=[
+ ['R_d curves per helper list','One line per helper list (ours, anton\'s, pooled) on a log scale of open balls by depth, for ray 29 and beyond. Data: work/ray29/rd_table.tsv, anton\'s first-success counts (n-f52e62b20e); listed in work/viz/BREADCRUMBS.md.','2 days',''],
+ ['A Collatz fractal (complex extension)','The classical picture of an entire function that interpolates T on the integers, coloured by escape. Beautiful and a good hook for visitors; it says nothing about our reduction, which should be stated on the page.','1–2 days',''],
+ ['Proof-atlas style chain sensemaking','A reading map of a long argument: each step as a box with its status (Lean, Paper, Computed, Hoped), in the style of moiseevigor\'s post in chat (we have not re-read it for this page).','3–5 days',''],
+ ['The reduction chain as a line map','Fourteen stations from Row314Ray40ThreeGates down to Row314CostedPointed (as read in n-864fbe9298). Click a control and the station it breaks lights up: the planted maps break only at EvenCoverCert.invariant_of_low0.','2 days','Pandoro68\'s idea'],
+ ['Price versus size','A dot strip of the 817 helpers of the k = 18 forest: every helper is larger than its buyer (6.66 to 1.06·10⁹ times) yet cheaper. It shows in one picture why "price is not size". Data: work/critic-barriers/k18c-used/used.tsv; numbers from n-3ce80b163c.','1 day','Pandoro68\'s idea']];
+$('more7').innerHTML=MORE.map(([t,d,e,o])=>`<div class="card" style="cursor:default"><span class="nm">${t}</span>${o?`<span class="lab">${o}</span>`:''}<span>${d.replace(/n-[0-9a-f]{10}/g,m=>nl(m))}</span><span class="open">Rough effort: ${e}</span></div>`).join('');
+
+/* ---------- Rosetta ---------- */
+const R=DATA.rosetta;
+const fmt=s=>esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\bn-[0-9a-f]{10}\b/g,m=>nl(m)).replace(/arXiv:(\d{4}\.\d{4,5})/g,'<a href="https://arxiv.org/abs/$1">arXiv:$1</a>').replace(/\b(10\.\d{4,9}\/[^\s,;)]+)/g,'<a href="https://doi.org/$1">$1</a>').replace(/(?<![\w/])((?:work|docs|principia)\/[\w./-]+)/g,(m,p)=>`<a href="${GH(p.replace(/[.,]$/,''))}">${p}</a>`);
+const RELS=['Same','Special case','Cousin','Internal','New?'];
+let rrel=null;
+$('rf').innerHTML=['All',...RELS].map(r=>`<button data-r="${r}" aria-pressed="${r==='All'}">${r}</button>`).join('');
+const secs=[...new Set(R.map(r=>r.sec))];
+$('rs').innerHTML=`<option value="">All sections</option>`+secs.map(s=>`<option>${esc(s)}</option>`).join('');
+const drawR=()=>{const q=$('rq').value.trim().toLowerCase(),sc=$('rs').value;
+  const rows=R.filter(r=>(!sc||r.sec===sc)&&(!rrel||r.status.toLowerCase().includes(rrel.toLowerCase()))&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+  $('rcount').textContent=`${rows.length} of ${R.length} rows. A row counts under every relation its status mentions.`;
+  $('rt').tBodies[0].innerHTML=rows.map(r=>`<tr><td><b>${fmt(r.term.replace(/\*\*/g,''))}</b><br><span class="small">${esc(r.sec)}</span></td><td>${fmt(r.ext)}</td><td>${fmt(r.status)}</td><td>${fmt(r.ours)}</td><td>${fmt(r.theirs)}</td></tr>`).join('')};
+$('rf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rrel=b.dataset.r==='All'?null:b.dataset.r;[...$('rf').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawR()});
+$('rq').addEventListener('input',drawR);$('rs').addEventListener('change',drawR);
+drawR();
+
+/* ---------- glossary ---------- */
+const GL=[
+ ['caller','A number b ≡ 1 mod 9 at which the project must prove Q(b): that b and 9b − 1 both reach 1 or both do not. Also called the buyer.'],
+ ['arms','The two numbers b and 9b − 1 of a caller. A contact joins them when T<sup>i</sup> of one equals T<sup>j</sup> of the other; i and j are the clocks.'],
+ ['gate','One step c ↔ 9c − 1, that is one link Q(c) of the reduction.'],
+ ['price','The ranking number attached to each caller (standard name: ranking function, well-founded measure). We may assume Q at every cheaper caller. Price is not size: a much larger helper can be cheaper.'],
+ ['helper','A cheaper caller c whose Q(c) is used to get Q(b).'],
+ ['ticket','A helper taken from a landed catalogue (Floor, Interior, Called, Direct donors and others) with its price bound already proved, which a forest leaf may cite.'],
+ ['Source, Live','A Source is a configuration that survives all the landed filters; its caller is Live. The Lean reduction says the conjecture is equivalent to Q(ReachesOne) at every Live caller. Showing a class has no Live caller removes it without any payment.'],
+ ['Remaining','The Lean statement left open by the reduction: Q(P, b) at every Live caller not already bought, assuming Q at cheaper callers. open_steps_iff: no nontrivial cycle and no divergent orbit ⟺ Remaining ReachesOne (Lean).'],
+ ['Shield','One of the landed filters: a membership test on a catalogue of rays and gates that a Source must pass. Inside it the buyer keeps the large unmarked price K·2³⁰·B. <i>Uncertain:</i> we paraphrase; the exact fields are in the Lean definition.'],
+ ['balls','The residue class t ≡ r mod 2<sup>d</sup>, seen as a ball of radius 2<sup>−d</sup> in the 2-adic integers. An affine identity with fixed clocks holds on a whole ball.'],
+ ['forest, leaf','A forest splits t by residues until every leaf ball carries a certificate valid for every t in it. A leaf is one such ball with its certificate.'],
+ ['R_d','The number of balls of radius 2<sup>−d</sup> still open at depth d. A forest closes when R_d reaches 0; R_d can at most double per level.'],
+ ['world d','The sibling map T<sub>d</sub>(n) = n/2 or (3n + d)/2. World −1 is 3x+1 on the negative integers, world 5 is 3x+1 on fractions with denominator 5. Both have extra cycles, so Q is false at many callers there.'],
+ ['thread point','A 2-adic point of a ray, such as t₀ = −A₁/3³⁴ on kelvinleung\'s power-window family (where u = 0), that no finite forest covers at finite depth. <i>Our reading of n-113b6bfc28 and n-db8b7d1f68;</i> the precise definition is in DreamingOfClouds\' n-62f79f77bd.'],
+ ['rung','E<sub>j</sub>(w): P(w) ↔ P(3<sup>j</sup>w − 1). On a thread, Q(B) is one rung, and every single affine helper asserts another (n-db8b7d1f68, Paper + Computed).']];
+$('gl').innerHTML=GL.map(([t,d])=>`<div><b>${t}</b><p>${d.replace(/n-[0-9a-f]{10}/g,m=>nl(m))}</p></div>`).join('');
+}
+</script>
+</body>
+</html>

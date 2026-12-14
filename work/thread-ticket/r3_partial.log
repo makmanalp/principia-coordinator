@@ -1,0 +1,12 @@
+# r o n a lower n' o' D0 X Y class receipt oddpos   (lo=-60 rmin=-3; Q(c) <-> E_(d+r)(w) for d >= D0; Q(B) <-> E_(d-2)(w))
+# class 44 (161613874 mod 2^25 3^2, I:b41472_22194:0:463603762:301989888): op=12 omax=32 a<=84 L=21 (table 0.7s) nodes 128670405 (dropped 2612), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 39.1s
+# class 46 (1460530 mod 2^26 3^2, I:b41472_100:0:1209420082:603979776): op=11 omax=32 a<=84 L=21 (table 0.7s) nodes 97820844 (dropped 5250), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 33.5s
+# class 48 (152455474 mod 2^26 3^2, I:b41472_10468:0:1360415026:603979776): op=11 omax=32 a<=84 L=21 (table 0.7s) nodes 97820844 (dropped 5298), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 37.2s
+# class 50 (412706098 mod 2^26 3^2, I:b41472_28338:0:1620665650:603979776): op=12 omax=32 a<=84 L=21 (table 0.8s) nodes 96920376 (dropped 1926), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 29.7s
+# class 52 (70029874 mod 2^27 3^2, I:b41472_2404:0:1277989426:1207959552): op=12 omax=32 a<=84 L=21 (table 0.7s) nodes 72954192 (dropped 1411), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 23.7s
+# r o n a lower n' o' D0 X Y class receipt oddpos   (lo=-60 rmin=-3; Q(c) <-> E_(d+r)(w) for d >= D0; Q(B) <-> E_(d-2)(w))
+# class 45 (269733682 mod 2^25 3^2, I:b41472_37042:0:571723570:301989888): op=12 omax=32 a<=84 L=21 (table 0.7s) nodes 128670405 (dropped 2653), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 39.0s
+# class 47 (152455474 mod 2^22 3^4, I:b41472_18610:0:831932722:339738624): op=10 omax=30 a<=81 L=21 (table 0.7s) nodes 109516636 (dropped 1723), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 30.8s
+# class 49 (294156082 mod 2^26 3^2, I:b124416_60594:0:1502115634:603979776): op=13 omax=32 a<=84 L=21 (table 0.8s) nodes 95249004 (dropped 661), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 29.1s
+# class 51 (454445362 mod 2^26 3^2, I:b41472_31204:0:1662404914:603979776): op=10 omax=32 a<=84 L=21 (table 0.7s) nodes 98267401 (dropped 13266), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 38.1s
+# class 53 (372019762 mod 2^27 3^2, I:b41472_12772:0:1579979314:1207959552): op=10 omax=32 a<=84 L=21 (table 0.7s) nodes 73766848 (dropped 9400), helpers r>=rmin 0, on -1: 0, r in {-2,-1}: 0, best r -, 30.1s
