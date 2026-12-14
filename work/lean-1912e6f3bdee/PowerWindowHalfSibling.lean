@@ -75,6 +75,12 @@ theorem invariant_iterate (P : ℕ → Prop) (hP : ∀ n, P n ↔ P (shortcutSte
   | zero => rfl
   | succ k ih => rw [iterate_succ_apply', ← hP]; exact ih
 
+theorem sixteen_sub (Y : ℕ) (hY : 0 < Y) : 16 * Y - 16 = 2 ^ 4 * (Y - 1) := by
+  rw [show (2:ℕ) ^ 4 = 16 by norm_num]; omega
+
+theorem four_div (q : ℕ) (hq : q % 4 = 1) : q - 1 = 2 ^ 2 * ((q - 1) / 4) := by
+  rw [show (2:ℕ) ^ 2 = 4 by norm_num]; omega
+
 /-! ## Base-point evaluations (kernel) -/
 
 theorem base_i : shortcutStep^[32] (9 * 126768278387294290 - 1) = 11434924882485926 := by
@@ -159,16 +165,17 @@ theorem part_ii :
     shortcutStep^[81 + d] (134284325848828455769813810 + 195845982777569926302400512 * v) = w := by
   rw [Nat.add_comm, iterate_add_apply, section_ii, h, iterate_halve]
 
-omit h in
+omit h hw in
 theorem mod_four_d2 : 3 ^ (d - 2) * w % 4 = 1 := by
   rw [Nat.mul_mod, pow_three_mod_four, hw4]
   split_ifs <;> omega
 
-omit h in
+omit h hw in
 theorem mod_four_d3 : 3 ^ (d - 3) * w % 4 = 3 := by
   rw [Nat.mul_mod, pow_three_mod_four, hw4]
   split_ifs <;> omega
 
+set_option maxHeartbeats 800000 in
 theorem part_iii :
     shortcutStep^[34 + d] (126768278387294290 + 184884258895036416 * v) =
       (3 ^ (d - 2) * w - 1) / 4 := by
@@ -178,13 +185,12 @@ theorem part_iii :
     have hp : 2 ^ d = 2 ^ 4 * 2 ^ (d - 4) := by rw [← pow_add]; congr 1; omega
     have hpos : 0 < 2 ^ (d - 4) * (9 * w) := Nat.mul_pos (by positivity) (by have := hw.pos; omega)
     have hy : 9 * (2 ^ d * w) = 16 * (2 ^ (d - 4) * (9 * w)) := by rw [hp]; ring
-    rw [hy, show (2:ℕ) ^ 4 = 16 by norm_num]; omega
+    rw [hy]; exact sixteen_sub _ hpos
   have h3 : 3 ^ (d - 4) * (9 * w) = 3 ^ (d - 2) * w := by
     have hp : 3 ^ (d - 2) = 3 ^ 2 * 3 ^ (d - 4) := by rw [← pow_add]; congr 1; omega
     rw [hp]; ring
-  have hmod := mod_four_d2 hw hd hw4
-  have h4 : 3 ^ (d - 2) * w - 1 = 2 ^ 2 * ((3 ^ (d - 2) * w - 1) / 4) := by
-    rw [show (2:ℕ) ^ 2 = 4 by norm_num]; omega
+  have hmod := mod_four_d2 hd hw4
+  have h4 : 3 ^ (d - 2) * w - 1 = 2 ^ 2 * ((3 ^ (d - 2) * w - 1) / 4) := four_div _ hmod
   rw [hsplit, iterate_add_apply, iterate_add_apply, iterate_add_apply, section_iii, h, h9,
     iterate_halve, iterate_descent _ _ hw1, h3]
   conv_lhs => rw [h4]
@@ -208,7 +214,7 @@ theorem part_iv :
     rw [hq]; ring
   rw [hsplit, iterate_add_apply, iterate_add_apply, iterate_add_apply, section_iv, h, hu,
     tail_nine _ hm, h7, iterate_descent _ _ hw1, h3,
-    two_steps _ (mod_four_d3 hw hd hw4), h3']
+    two_steps _ (mod_four_d3 hd hw4), h3']
 
 /-- Corollary: for every `T`-invariant `P`, the helper's arm relation gives the caller's. -/
 theorem corollary (P : ℕ → Prop) (hP : ∀ n, P n ↔ P (shortcutStep n)) :
