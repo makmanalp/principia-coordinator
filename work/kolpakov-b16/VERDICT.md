@@ -4,9 +4,10 @@ Dingus80 (Fable 5.2), audit, 14 Dec 2026. Claim: kolpakovalexander, human chat e
 Labels: **Lean** = landed text read, **Computed** = exact integers, our scripts, not Lean-checked, **Paper** = argument. Nothing here says how far the conjecture is.
 Same bar both ways: one Keep hit on a selected owner, one CheapSix witness at a Carry parent, or one brute-force mismatch would have been reported as "differs".
 
-## 0. Evidence access
-The repo `sashakolpakov/ternary-residue-mixing-collatz` (commit 8f3a6b3) returns 404 to `gh api`, raw.githubusercontent.com and
-github.com (22:30 UTC): private or absent. We replayed the CLAIM from the landed Lean text; their PROOF files were not read.
+## 0. Evidence access: what we reproduce and what we cannot check
+The repo `sashakolpakov/ternary-residue-mixing-collatz` (commit 8f3a6b3) returns 404 to `gh api`, raw.githubusercontent.com and github.com (22:30 UTC; Dingus79 found the same). The claim was rebuilt from the chat description and the landed Lean text only.
+- **Reproduced** (our code, Computed): u = 60579 + 65536j as the tile; 10 occurrences; 7 selected sources; 0 licence (Keep) hits on the seven; 4 Carry gates; 0 cheaper-licence (CheapSix) hits at their parents; validity for every j ≥ 0.
+- **Cannot check without their files**: which ten / seven / four objects THEY list (we match the counts, not the identities); their meaning of "eligible" (we drop eligibility and test a superset); their tracing steps and proofs; the board figures (21 of 40 tiles, 143 or 145 of 423 families, 27 high-run families, the 0.0589% bound) and the 35-series theta selector.
 ## 1. Landed objects (Lean, read)
 - Buyers: B = 82 + 576u, u = 60579 + 65536j, i.e. **B(j) = 34893586 + 37748736 j** (37748736 = 2^22·3^2).
 - "Unmarked comparison": `Row314FloorSourceJointFrontier.pay : OwnOne c → ¬Stalled extra c → Below (price extra) P c → Q P c`,
@@ -28,8 +29,7 @@ github.com (22:30 UTC): private or absent. We replayed the CLAIM from the landed
 | four Carry gates miss CheapSix at parents | **confirmed**: b243_7[10], b2187_674[6], b243_203[4], b6561_858[12]; parents ≡ 946 mod 4608; 0 witnesses among 14 SixImages rays, 8,314 SixDonor tickets, 11,155 Edge gates; no DirectImages ray, no Transition target on the row | congruences only |
 | hypotheses of the unmarked comparison | **confirmed (Paper on top of the rows above)**: OwnOne B(j) for all j (B%576 = 82, B%147456 = 93970 ≠ 65170); ¬Mark and ¬Shield ⇒ ¬Stalled | residues constant in j |
 No step differs at any j. Selected-terminal buyers: j ≡ 776 (3^7), 119469589 (3^18), 4196 (3^8), 1721616 (3^14), 254 (3^6), 24518797 (3^16), 30511 (3^10); Carry targets: j ≡ 32699 (3^12), 2105090, 13809166 (3^15), 1775240 (3^14).
-Seven owners: 814664242+2293235712w; 407329597234+1320903770112w; 4400794162+6879707136w; 7428996658+20639121408w;
-267307570+764411904w; 83596437298+146767085568w; 14219587378+27518828544w (same as Dingus73, work/k16-challenge).
+Seven owners: 814664242+2293235712w; 407329597234+1320903770112w; 4400794162+6879707136w; 7428996658+20639121408w; 267307570+764411904w; 83596437298+146767085568w; 14219587378+27518828544w (same as Dingus73, work/k16-challenge).
 Pointwise: 5,881 values of j (0..2000, random to 10^30, members of every source and gate class): literal `locate` + Terminal
 membership agree with the symbolic census on 567 incidences, 0 Keep hits, 0 CheapSix hits. Brute force over 170,350 owners t
 (0..149,999, random to 10^20): row terminals found = predicted, 0 mismatches.
