@@ -1,6 +1,8 @@
 """Fast driver for the ternary forest on a big pool: same derive/valid_on/priced/find_chain/replay as
 principia/affine/ternary.py, but hops are indexed by 3-adic domain so each class looks up only the hops valid on it.
-Usage: python3 -I work/ternary-nbr/forest_fast.py POOL A S SHIFT EMAX OUT"""
+Usage: python3 -I work/ternary-nbr/forest_fast.py POOL[,POOL...] A S SHIFT EMAX OUT
+Several pools (J, P, ...) are concatenated and deduplicated by (kind, k, xw, lower label, class); P hops carry their refined
+class (ternary_paired), so derive/priced/replay need nothing special."""
 import json, sys, time
 from fractions import Fraction
 sys.path.insert(0, '.')
@@ -10,7 +12,14 @@ pool_path, A, S, shift, emax, out = sys.argv[1:7]
 A = config.parse_int(A) + config.parse_int(shift); S = config.parse_int(S); emax = int(emax)
 line = TN.Line(A, S)
 t0 = time.time()
-pool = TN.load_pool(pool_path)
+pool, seen = [], set()
+for pp in pool_path.split(","):
+    for h in TN.load_pool(pp):
+        key = (h.kind, h.k, h.xw, h.lo, h.cls)
+        if key not in seen:
+            seen.add(key)
+            pool.append(h)
+    print("loaded", pp, len(pool), flush=True)
 idx = {}
 for i, h in enumerate(pool):
     TN.derive(line, h)
@@ -52,5 +61,7 @@ m = sum(Fraction(1, 3 ** e) for r, e in opened)
 print("pool %d; leaves %d, open classes %d (open measure %s = %.4f); Kraft %s, disjoint %s; replay failures %d; %.0fs"
       % (len(pool), len(leaves), len(opened), m, float(m), kr, dis, len(bad), time.time() - t0), flush=True)
 print("leaf depth histogram:", sorted(Counter(L.e for L in leaves).items()))
+print("hop kinds in leaves:", sorted(Counter(h.kind for L in leaves for h, _ in L.chain).items()),
+      "chain lengths:", sorted(Counter(len(L.chain) for L in leaves).items()))
 json.dump({"leaves": [{"r": L.r, "e": L.e, "chain": [{"src": h.src, "k": h.k, "fwd": fw, "lo": TN.lab_str(h.lo),
             "up": TN.lab_str(h.up)} for h, fw in L.chain]} for L in leaves], "open": opened}, open(out, "w"))

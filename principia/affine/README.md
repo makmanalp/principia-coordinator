@@ -114,8 +114,23 @@ a chain of hops joining (2,-16) and (0,0); the leaves tile Z_3 (exact Kraft sum,
   (auto = C when a compiler exists, `PRINCIPIA_TERNARY_ENGINE` overrides), `--procs N` (default 2, over (class, k) tasks),
   `--class-from N --classes M` for slices. Same hops and node counts as Python (tests); ~60 cells/s -> ~530 cells/s per
   process, ~680 cells/s at 2 procs on a 3-class-wide sample.
-- Not done: non-Interior hops (P, F, D, V: priced by Floor disjuncts the catalogue lacks) enter only from data, with
-  their attested class as domain; no clock prune beyond the window.
+- **P (paired) hops** (`ternary_paired.py`; PowerThreadTernary.paired, Row314FootCallerCheapCatalog.Paired,
+  Row314FootData.CompanionBook). A P token carries a catalogue constructor `p : Paired f gs` (form f = (f0,f1), caller
+  book gs), an index i (caller gate g = (g0,g1) = gs[i]), a form w = (w0,w1) in the leaf parameter t, a companion book ys
+  with index j (gate (c,s)), and the clock k and direction. Validity: `Aligned (sub f w) ys[j]`, i.e. f0 + f1 w0 = c and
+  f1 w1 = 0 (mod s). The helper is x(t) = sub(g, w) = (g0 + g1 w0, g1 w1) (extract.py: form = sub(gate, w)). Its Floor duty is
+  the companion Foot, so it is priced exactly as a J helper (Fits: x = 2098 mod 2304, 2304 | slope, Avoids 9437184 6010930,
+  x < 2^30 b, slope <= 2^30 S) but on a refined class: x = g0 + g1 u with f0 + f1 u = c (mod s), so with d = gcd(f1, s)
+  (solvable iff d | c - f0) x = g0 + g1 u* (mod g1 s/d), start g0. w does not enter the class. The class is stored as the
+  hop's catalogue class, so `derive`, `priced` and `replay_leaf` are unchanged. Data: data/paired.json.gz (199 Paired
+  constructors with 485 caller gates, 787 companion books with 10,542 gates; rebuilt from the Lean text by
+  `ternary_paired.build_snapshot`); 604,261 refined classes survive the 2098-mod-2304 test, all with 2-adic exponent
+  a >= 24. `pool_from_leaves` gives anton's P hops their refined class (all 229 match his upper labels and attested
+  classes). The generator takes `--paired [--a-min A --a-max B]` (classes below the price budget, ordered by a); the
+  hits live at small a (a class fixes a bits of x, the 3-adic match needs about as many free bits), so scan a <= 36
+  first (about 2000 classes, tens of thousands of hops per label/orientation), then a <= 44.
+- Not done: F, D, V hops (priced by Floor disjuncts the catalogue lacks) enter only from data, with their attested class
+  as domain; no clock prune beyond the window.
   Tests: tests/test_affine_ternary.py.
 
 ## Check a package (ours or someone else's)

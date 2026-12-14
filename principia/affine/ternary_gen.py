@@ -61,7 +61,7 @@ def word_residue(k, odd):
     return y
 
 
-def _finish(line, label, cls, k, odd, upper, emax, out):
+def _finish(line, label, cls, k, odd, upper, emax, out, kind="J"):
     """odd-position word -> Hop, re-derived by `derive`; appended to out when its domain is non-empty and matches."""
     j, c = label
     xw = word_residue(k, odd)
@@ -73,13 +73,13 @@ def _finish(line, label, cls, k, odd, upper, emax, out):
         lo = (j - d, aw + (c - bw) / Fr(3) ** d)
     else:
         lo = (j, c)
-    h_ = TN.Hop("J", "gen", k, xw, lo, cls)
+    h_ = TN.Hop(kind, "gen", k, xw, lo, cls)
     TN.derive(line, h_)
     if h_.dom is not None and h_.dom[0] <= emax and (not upper or h_.up == (j, c)):
         out.append(h_)
 
 
-def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=None, upper=False, engine=None):
+def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=None, upper=False, engine=None, kind="J"):
     """list of Hop (derived, domain non-empty, e_dom <= emax) for the cell (label, cls, k, o); stats collects counters.
     upper=False: label = T^k(x); upper=True: label = T^k(9x - 1) (then the enumerated word is that of y = 9x - 1,
     y = 9G - 1 mod 3^(B+2), o = odd steps of y)."""
@@ -142,7 +142,7 @@ def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=N
             out = []
             for w in words:
                 st["cands"] += 1
-                _finish(line, label, cls, k, [i for i in range(k) if w >> i & 1], upper, emax, out)
+                _finish(line, label, cls, k, [i for i in range(k) if w >> i & 1], upper, emax, out, kind)
             st["nodes"] += nodes
             st["truncated"] = trunc
             return out
@@ -164,7 +164,7 @@ def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=N
 
     def finish(low_comb, high):
         st["cands"] += 1
-        _finish(line, label, cls, k, list(pre) + [ap + q for q in low_comb] + sorted(high), upper, emax, out)
+        _finish(line, label, cls, k, list(pre) + [ap + q for q in low_comb] + sorted(high), upper, emax, out, kind)
 
     def dfs(Rr, depth, hi, high):
         st["nodes"] += 1
@@ -208,6 +208,15 @@ def classes_of(catalogue=None):
         if rec.startswith("I:") and (x - 2098) % gcd(y, 2304) == 0:
             out.append((x, y, st))
     return sorted(out, key=lambda c: (TN.v2(c[1]) + 2 * TN.v3(c[1]), c[0]))
+
+
+def paired_classes(a_min=0, a_max=999, xbound=None):
+    """refined classes of the paired (P) books (ternary_paired.all_classes) with 2-adic exponent a in [a_min, a_max] and
+    smallest member g' < xbound (the price budget 2^30 A), ordered by (a, 3-adic exponent, g').  Hits live at small a: a
+    class fixes a bits of x, the 3-adic matching needs about as many free bits."""
+    from . import ternary_paired as TP
+    out = [c for c in TP.all_classes() if a_min <= TN.v2(c[1]) <= a_max and (xbound is None or c[0] < xbound)]
+    return sorted(out, key=lambda c: (TN.v2(c[1]), TN.v3(c[1]), c[0]))
 
 
 C_SRC = Path(__file__).with_name("ternary_core.c")
@@ -281,7 +290,7 @@ def make_engine(kind="auto"):
 
 def _task(args):
     """pool worker: all odd counts of one (class, k) of one label; returns (hops, cells, nodes, cands)."""
-    A, S, label, cls, k, omax, upper, emax, maxnodes, L, kind = args
+    A, S, label, cls, k, omax, upper, emax, maxnodes, L, kind, hk = args
     global _WENG
     if _WENG is None:
         _WENG = [make_engine(kind)]
@@ -291,7 +300,7 @@ def _task(args):
         if o > k:
             break
         sub = {}
-        hops += gen_cell(line, label, cls, k, o, emax, maxnodes, L=L, stats=sub, upper=upper, engine=_WENG[0])
+        hops += gen_cell(line, label, cls, k, o, emax, maxnodes, L=L, stats=sub, upper=upper, engine=_WENG[0], kind=hk)
         st["cells"] += 1
         st["nodes"] += sub.get("nodes", 0)
         st["cands"] += sub.get("cands", 0)
@@ -303,7 +312,7 @@ _WENG = None
 
 
 def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=200000, budget_s=None, stats=None, L=None,
-               engine="python", procs=1):
+               engine="python", procs=1, kind="J"):
     """all cells (class, k, o) of one label in a bounded window; yields hops.  o runs over the values whose domain exponent
     B - sigma stays <= emax (and >= the prefix odd count).  Stops at `budget_s` seconds (stats['cells'] counts finished
     cells, stats['done'] says whether the window was finished).  engine: python (reference, default here), c, auto;
@@ -322,7 +331,7 @@ def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=20000
         B = max(b, 2) + (2 if upper else 0)
         omax = j + line.u + emax - B
         for k in range(krange[0], krange[1] + 1):
-            tasks.append((line.A, line.S, label, cls, k, omax, upper, emax, maxnodes, L, engine))
+            tasks.append((line.A, line.S, label, cls, k, omax, upper, emax, maxnodes, L, engine, kind))
     if procs <= 1:
         global _WENG
         eng = make_engine(engine)

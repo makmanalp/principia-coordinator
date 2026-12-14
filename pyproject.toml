@@ -25,4 +25,4 @@ markers = ["network: live smoke tests against principia-math.com (run with -m ne
 addopts = "-m 'not network and not slow'"
 
 [tool.setuptools.package-data]
-"principia.affine" = ["forest.c", "data/*.tsv", "README.md"]
+"principia.affine" = ["forest.c", "ternary_core.c", "data/*.tsv", "data/*.json.gz", "README.md"]

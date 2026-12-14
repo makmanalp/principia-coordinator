@@ -35,7 +35,7 @@ def test_line(data):
 
 def test_hop_offsets_and_domains_match_data(data):
     line, raw, pool = data
-    assert len(pool) == 580
+    assert len(pool) == 503      # 580 distinct data hops; P hops with the same refined class merge (229 -> 152)
     for h in pool:      # derived domain contains the attested class
         r0, e0 = h.att
         e1, n1 = h.dom

@@ -375,11 +375,26 @@ def _cat_index(path=None):
     return idx
 
 
-def pool_from_leaves(line, leaves, catalogue=None):
+def _paired_ok():
+    try:
+        from .ternary_paired import load
+        load()
+        return True
+    except OSError:
+        return False
+
+
+def cls_of_src(src):
+    from .ternary_paired import cls_of_src as f
+    return f(src)
+
+
+def pool_from_leaves(line, leaves, catalogue=None, paired=True):
     """hops of anton's leaves (work/line-family/leaves119.json; offsets of `extract.py`), deduplicated by (k, xw, lower
     label, catalogue class).  Interior ('J') hops keep their catalogue class and get their derived domain; the others
-    (P, F, D, V: priced by Floor disjuncts the catalogue does not hold) are kept with the attested leaf class as domain."""
+    P hops get the refined class of ternary_paired (derived domain); F, D, V (priced by Floor disjuncts the catalogue does not hold) are kept with the attested leaf class as domain."""
     cat = _cat_index(catalogue)
+    paired = paired and _paired_ok()
     out, seen = [], {}
     for lf in leaves:
         r0, m0 = lf["r"], lf["m"]
@@ -396,6 +411,8 @@ def pool_from_leaves(line, leaves, catalogue=None):
                 bk, i = hd["src"][:-1].split("[")
                 bk = bk[:-4] if bk.endswith("Path") else bk
                 cls = cat[(bk, int(i))]
+            elif hd["kind"] == "P" and paired:
+                cls = cls_of_src(hd["src"])
             key = (k, xw, j, c, cls, hd["kind"], None if cls else (r0 % 3 ** e0, e0))
             if key in seen:
                 continue
