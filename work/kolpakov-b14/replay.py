@@ -5,7 +5,7 @@ import sys, os
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here); sys.path.insert(0, os.path.join(here, '..', 'k16-challenge')); sys.path.insert(0, os.path.join(here, '..', 'sieve2k-sweep'))
 import pick as PK, packets as PA
-from lib import *
+from b14lib import *
 SEL, FL = sys.argv[1], sys.argv[2]
 print('S(t) = %d + %d t, slope = 2^%d * 3^%d;  B(t) = %d + %d t, slope = 2^%d * 3^%d' % (S0, S1, v2(S1), v3(S1), B0, B1, v2(B1), v3(B1)))
 print('B = 36 S + 10 as forms:', (36 * S0 + 10, 36 * S1) == (B0, B1))

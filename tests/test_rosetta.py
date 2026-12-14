@@ -12,9 +12,9 @@ Intro prose line with | pipes in it? no.
 |---|---|---|---|---|
 | **Basic objects** | | | | |
 | 2-adic classes / cylinders n mod 2^k | parity vectors (Terras) | Same | n-aaaaaaaaaa | Terras 1976 (REF) |
-| rank / price (well-founded measure) | ranking function / termination measure | Cousin; survey says more | `Rank.rank` | [Applegate-Lagarias](http://x.org/a) (REF); Checked by Bob, 14 Dec: Verified. |
+| rank / price (well-founded measure)<br>★ price | ranking function / termination measure | Cousin; survey says more | `Rank.rank` | [Applegate-Lagarias](http://x.org/a) (REF); Checked by Bob, 14 Dec: Verified. |
 | broken row with only | three cells | here |
-| Shield, marked (Mark), unmarked, owner | (no external match found) | New (no external match after search) | `Shield` | |
+| Shield, marked (Mark), unmarked, owner<br>★<br>Plain: A membership test on a catalogue that a Source must pass; 2<sup>k</sup> rays, <i>roughly</i>. | (no external match found) | New (no external match after search) | `Shield` | |
 | helper (cheaper caller) | induction hypothesis at a smaller element | Special case | n-bbbbbbbbbb | Monks (REF) |
 **Techniques**
 
@@ -68,6 +68,39 @@ def test_dump_formats():
     only = json.loads(rosetta.dump(rs, "json", grade="cousin"))
     assert [r["term"][:4] for r in only] == ["rank"]
     assert len(json.loads(rosetta.dump(rs, "json", grade="Special case"))) == 1
+
+
+def test_plain_words_and_key_flag():
+    rs = rows()
+    sh = next(r for r in rs if r["term"].startswith("Shield"))
+    assert sh["term"] == "Shield, marked (Mark), unmarked, owner"  # extras are not part of the term or its keys
+    assert not any("membership" in k for k in sh["keys"])
+    assert sh["key"] and sh["key_label"] == "Shield, marked (Mark), unmarked, owner"  # bare ★: label = term
+    assert sh["plain"] == "A membership test on a catalogue that a Source must pass; 2^k rays, roughly."
+    rk = next(r for r in rs if r["term"].startswith("rank"))
+    assert rk["key"] and rk["key_label"] == "price" and rk["plain"] == ""
+    hp = next(r for r in rs if r["term"].startswith("helper"))
+    assert not hp["key"] and hp["key_label"] == "" and hp["plain"] == ""
+    assert all(r["key"] is False for r in rs if r["kind"] == "prose")
+    assert rosetta.split_term("x <br/> **Plain:** a b <BR> ★ y") == ("x", "y", "a b")
+    assert rosetta.split_term("x<br>stray line") == ("x stray line", None, "")
+    assert rosetta.plain_text("3<sup>j</sup>w and 2<sup>k−2</sup> and T<sub>d</sub>(n) &amp; <b>z</b>") == \
+        "3^(j)w and 2^(k−2) and T_d(n) & z"
+    out = rosetta.fmt_row(sh)
+    assert "plain: A membership test" in out and "★ key term" in out
+
+
+def test_dump_and_lint_carry_plain_words():
+    rs = rows()
+    d = json.loads(rosetta.dump(rs, "json"))
+    assert {"key", "key_label", "plain"} <= set(d[0])
+    cs = list(csv.reader(io.StringIO(rosetta.dump(rs, "csv"))))
+    assert cs[0][3:5] == ["key_label", "plain"]
+    assert any("membership test" in c for row in cs for c in row)
+    assert "membership test" in rosetta.dump(rs, "md")
+    f = lint("The Shield blocks it.")[0]
+    assert f["plain"].startswith("A membership test") and "in plain words: A membership test" in f["suggestion"]
+    assert "in plain words" in rosetta.fmt_flags([f], "x")[0]
 
 
 def lint(text):
@@ -127,3 +160,9 @@ def test_real_table_smoke():
     assert all(r["grade"] for r in rs if r["kind"] == "row")
     assert rosetta.lookup(rs, "Shield")[0][1]["grade"] == "New"
     assert rosetta.lookup(rs, "forest")
+    keys = [r for r in rs if r["key"]]
+    assert len(keys) >= 8 and all(r["key_label"] for r in keys)
+    for t in ("rung", "K partner", "witnesses", "thread point", "Shield", "caller", "helper", "world"):
+        assert rosetta.lookup(rs, t)[0][1]["plain"], t
+    assert rosetta.lookup(rs, "rung")[0][1]["grade"] == "Internal"
+    assert not any("<br>" in r["term"] or "Plain:" in r["term"] for r in rs)

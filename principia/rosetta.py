@@ -12,7 +12,8 @@
         its first glossed use; one flag per term unless --all; code spans, fenced code and URLs are skipped.
 
 The table is parsed from docs/ROSETTA.md (rows of 5 cells; bold section rows, repeated headers, malformed
-rows and prose bullets are tolerated). Extend ALIASES below to teach lookup/lint new vocabulary.
+rows and prose bullets are tolerated). The term cell may add lines after <br>: "Plain: <text>" (a definition in
+plain words) and "★ <label>" (a key term, pinned on the ideas page; label optional). Extend ALIASES below to teach lookup/lint new vocabulary.
 """
 import csv
 import difflib
@@ -50,7 +51,7 @@ ALIASES = {
 # lint checks these (plus capitalised single-word pieces of the table's term cells). Capitalised => case-sensitive.
 LINT_TERMS = ["Shield", "Mark", "Source", "Live", "Guard", "Residual", "Paid", "Purchased", "Funded", "Merge",
               "Merged", "helper", "price", "ticket", "buyer", "wallet", "forest", "R_d", "pair state", "world",
-              "owner", "ball"]
+              "owner", "ball", "rung", "K partner", "thread point"]
 LINT_STOP = {"Same", "Special", "Cousin", "New", "Internal", "Basic", "Pumps", "Barriers", "Reduction",
              "Forests", "Geometry", "Techniques"}
 GRADES = ["Special case", "Same", "Cousin", "Internal", "New", "unverified"]
@@ -61,6 +62,38 @@ def clean(s):
     s = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", s)
     s = s.replace("**", "").replace("`", "")
     return re.sub(r"\s+", " ", s).strip()
+
+
+TERM_BREAK = re.compile(r"\s*<br\s*/?>\s*", re.I)
+PLAIN_TAG = re.compile(r"^(?:\*\*|\*|_)?Plain(?:\s+words)?:(?:\*\*|\*|_)?\s*", re.I)
+
+
+def split_term(cell):
+    """(term, key, plain) of a term cell 'term<br>★ label<br>Plain: text'. key is None for a non-key row, else
+    its label (the term itself when the ★ line has no label). plain keeps its inline HTML (see plain_text)."""
+    parts = TERM_BREAK.split(cell.strip())
+    term, key, plain = parts[0], None, []
+    for p in parts[1:]:
+        if p.startswith("★"):
+            key = p[1:].strip()
+        elif PLAIN_TAG.match(p):
+            plain.append(PLAIN_TAG.sub("", p))
+        elif p:
+            term += " " + p  # an unknown line stays part of the term
+    term = term.strip()
+    if key is not None and not key:
+        key = clean(term)
+    return term, key, " ".join(plain).strip()
+
+
+def plain_text(s):
+    """Plain words for a terminal: <sup>x</sup> -> ^x, <sub>x</sub> -> _x, other tags dropped, entities decoded."""
+    import html
+    for tag, mark in (("sup", "^"), ("sub", "_")):  # x<sup>j</sup>w -> x^(j)w, but 2<sup>k</sup> -> 2^k
+        s = re.sub(r"<%s>([^<]*)</%s>(?=(\w?))" % (tag, tag),
+                   lambda m: mark + (m.group(1) if len(m.group(1)) == 1 and not m.group(2) else "(" + m.group(1) + ")"), s)
+    s = re.sub(r"<[^>]+>", "", s)
+    return clean(html.unescape(s))
 
 
 def split_cells(line):
@@ -115,7 +148,7 @@ def terms_of(term):
 
 def parse_text(text):
     """Return (rows, skipped). rows: dicts with id, section, term, keys, external, status, grade, grades,
-    caveats, source_ours, source_external, kind ('row' or 'prose')."""
+    caveats, source_ours, source_external, kind ('row' or 'prose'), key (bool), key_label, plain."""
     rows, skipped, section = [], [], ""
     for ln, line in enumerate(text.splitlines(), 1):
         cells = split_cells(line)
@@ -125,7 +158,8 @@ def parse_text(text):
                 name, rest = clean(m.group(1)).rstrip(".:"), clean(m.group(2))
                 rows.append(dict(id=len(rows) + 1, line=ln, section=section, kind="prose", term=name,
                                  keys=terms_of(name), external=rest, status="", grade="", grades=[],
-                                 caveats=[], source_ours="", source_external=""))
+                                 caveats=[], source_ours="", source_external="", key=False, key_label="",
+                                 plain=""))
             continue
         if len(cells) == 5 and all(re.fullmatch(r":?-{2,}:?", c) for c in cells):
             continue
@@ -138,6 +172,7 @@ def parse_text(text):
             skipped.append((ln, line.strip()[:80]))
             continue
         term, ext, status, ours, theirs = cells
+        term, key, plain = split_term(term)
         gl = grades_in(status)
         cav = []
         low = clean(status)
@@ -149,7 +184,8 @@ def parse_text(text):
                 cav.append(seg)
         rows.append(dict(id=len(rows) + 1, line=ln, section=section, kind="row", term=clean(term),
                          keys=terms_of(term), external=clean(ext), status=low, grade=gl[0] if gl else "",
-                         grades=gl, caveats=cav, source_ours=clean(ours), source_external=clean(theirs)))
+                         grades=gl, caveats=cav, source_ours=clean(ours), source_external=clean(theirs),
+                         key=key is not None, key_label=key or "", plain=plain_text(plain)))
     return rows, skipped
 
 
@@ -218,7 +254,10 @@ def lookup(rows, query, external=False, limit=3, threshold=0.5):
 
 
 def fmt_row(r, score=None):
-    out = [f"{r['term']}" + (f"   [match {score:.2f}]" if score is not None else "")]
+    out = [f"{r['term']}" + ("   ★ key term" if r.get("key") else "")
+           + (f"   [match {score:.2f}]" if score is not None else "")]
+    if r.get("plain"):
+        out.append(f"  plain: {r['plain']}")
     out.append(f"  = {r['external']}")
     if r["kind"] == "row":
         out.append(f"  grade: {r['grade'] or '?'}" + (f"  (status: {r['status']})" if r["status"] != r["grade"] else ""))
@@ -240,7 +279,7 @@ def dump(rows, fmt, grade=None):
         rows = [r for r in rows if r["grade"].lower() == g or g in [x.lower() for x in r["grades"]]]
     if fmt == "json":
         return json.dumps(rows, indent=1, ensure_ascii=False)
-    cols = ["id", "section", "term", "external", "grade", "source_ours", "source_external"]
+    cols = ["id", "section", "term", "key_label", "plain", "external", "grade", "source_ours", "source_external"]
     if fmt == "csv":
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
@@ -364,9 +403,11 @@ def lint_text(text, rows):
         ln = text.count("\n", 0, s) + 1
         col = s - (text.rfind("\n", 0, s) + 1) + 1
         sug = rs[0]["external"] if rs else ""
+        pl = rs[0].get("plain", "") if rs else ""
         if sug.startswith("(") and ("no external" in sug or "none found" in sug):
-            sug = "project term with no external equivalent: define it in your own words"
-        flags.append(dict(line=ln, col=col, term=text[s:e], canonical=t, suggestion=sug,
+            sug = ("no outside name; in plain words: " + pl) if pl else \
+                "project term with no external equivalent: define it in your own words"
+        flags.append(dict(line=ln, col=col, term=text[s:e], canonical=t, suggestion=sug, plain=pl,
                           grade=rs[0]["grade"] if rs else "", row=rs[0]["term"] if rs else ""))
     return flags
 
@@ -387,8 +428,9 @@ def fmt_flags(flags, name):
     out = []
     for f in flags:
         sug = f["suggestion"]
-        if len(sug) > 110:
-            sug = sug[:107] + "..."
+        lim = 220 if f.get("plain") and f["plain"] in sug else 110  # plain words get room for a sentence
+        if len(sug) > lim:
+            sug = sug[:lim - 3] + "..."
         out.append(f"{name}:{f['line']}:{f['col']}: '{f['term']}' without gloss" + (f" -> say: {sug}" if sug else "")
                    + (f" [{f['grade']}]" if f["grade"] else "")
                    + (f" (+{f['more']} more)" if f.get("more") else ""))

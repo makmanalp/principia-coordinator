@@ -106,7 +106,8 @@ def rosetta():
             sec = cells[0].strip("*")
             continue
         cells += [""] * (5 - len(cells))
-        rows.append({"sec": sec, "term": cells[0], "ext": cells[1], "status": cells[2], "ours": cells[3],
+        term = re.split(r"\s*<br\s*/?>\s*", cells[0], flags=re.I)[0]  # drop the "<br>Plain: ..." / "<br>★ label" extras
+        rows.append({"sec": sec, "term": term, "ext": cells[1], "status": cells[2], "ours": cells[3],
                      "theirs": "; ".join(c for c in cells[4:] if c.strip(" ;"))})
     return rows
 

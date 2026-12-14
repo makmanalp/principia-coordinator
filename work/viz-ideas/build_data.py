@@ -24,17 +24,28 @@ EXT = re.compile(r"arXiv:\d{4}\.\d{4,5}|10\.\d{4,9}/[^\s)\]>,;]+")
 
 
 def rosetta():
+    """Rows of docs/ROSETTA.md with their raw markdown cells; the term cell's extras ("<br>Plain: ...", "<br>★ label")
+    are split off by principia.rosetta.split_term, so this page and `./p rosetta` read the same source the same way."""
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from principia.rosetta import split_cells, split_term
     rows, sec = [], ""
     for line in open(os.path.join(ROOT, "docs/ROSETTA.md"), encoding="utf-8"):
         if not line.startswith("|") or line.startswith("|---") or line.startswith("| Project term"):
             continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = split_cells(line)
         if len(cells) >= 2 and cells[0].startswith("**") and not any(cells[1:]):
             sec = cells[0].strip("*")
             continue
         cells += [""] * (5 - len(cells))
-        term, ext, status, ours, theirs = cells[0], cells[1], cells[2], cells[3], "; ".join(c for c in cells[4:] if c.strip(" ;"))
-        rows.append({"sec": sec, "term": term, "ext": ext, "status": status, "ours": ours, "theirs": theirs})
+        term, key, plain = split_term(cells[0])
+        ext, status, ours, theirs = cells[1], cells[2], cells[3], "; ".join(c for c in cells[4:] if c.strip(" ;"))
+        r = {"sec": sec, "term": term, "ext": ext, "status": status, "ours": ours, "theirs": theirs}
+        if plain:
+            r["plain"] = plain
+        if key is not None:
+            r["key"] = key
+        rows.append(r)
     return rows
 
 
