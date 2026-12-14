@@ -1,0 +1,4 @@
+shard 0 of 1 | leaves replayed 19398 | hops replayed 148379 | failures 0
+leaves.txt == leaves of wit.txt: True 19398
+leaves tile Z_2 exactly (disjoint, contiguous, total mass 1): True max depth 23
+labels 1224426 components 385596 R1 31 helpers 936780

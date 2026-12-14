@@ -1,0 +1,17 @@
+shard 0 of 1 | leaves replayed 1234483 | hops replayed 7381563 | failures 4
+  FAIL ('hop forms differ', 1236120, 21, 1, 6531)
+  FAIL ('hop forms differ', 1716937, 22, 672, 6395)
+  FAIL ('hop start not in current component', 1716937, 22, 6393, 6395)
+  FAIL ('hop forms differ', 2005339, 22, 1422, 29)
+leaves.txt == leaves of wit.txt: True 1234483
+leaves tile Z_2 exactly (disjoint, contiguous, total mass 1): True max depth 47
+labels 8967 components 3832 R1 28 helpers 5135
+shard 0 of 1 | leaves replayed 1234483 | hops replayed 7381563 | failures 5
+  FAIL ('hop forms differ', 5663986, 23, 5033, 4789)
+  FAIL ('hop forms differ', 5663986, 23, 6165, 4289)
+  FAIL ('hop forms differ', 5663986, 23, 2983, 30)
+  FAIL ('hop forms differ', 626334, 20, 5599, 29)
+  FAIL ('hop forms differ', 1027815, 20, 3354, 2806)
+leaves.txt == leaves of wit.txt: False 1234483
+leaves tile Z_2 exactly (disjoint, contiguous, total mass 1): True max depth 47
+labels 8967 components 3832 R1 28 helpers 5135

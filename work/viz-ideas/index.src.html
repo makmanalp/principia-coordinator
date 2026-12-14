@@ -551,7 +551,7 @@ const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.tex
 const KEY=[['Source, Live','Source, Live'],['caller, Q(b)','shortcut map T, Q(P,b)'],['helper','helper (cheaper caller'],['price','rank / price'],['forest, leaf','forest, leaf, depth'],['ball','ball (residue'],['R_d','R_d (open balls'],['world d','"worlds" d'],['thread point (−1)','a leaf certificate holds at every 2-adic point'],['charge law','charge law'],['merge clock','merge clock'],['E8 north test',"anton's E8 north test"]];
 const tn=r=>r.term.replace(/\*\*/g,'');
 $('rk').tBodies[0].innerHTML=KEY.map(([lab,pre])=>{const r=R.find(x=>tn(x).startsWith(pre));if(!r)return'';const rel=r.status.split(/[;(\[]/)[0].trim();
-  return `<tr tabindex="0" aria-expanded="false"><td title="${esc(tn(r))}"><b>${esc(lab)}</b><span class="full small">${fmt(tn(r))}</span></td><td title="${esc(plain(fmt(r.ext)))}">${fmt(r.ext)}<span class="full small">Ours: ${fmt(r.ours)}<br>Outside: ${fmt(r.theirs)}</span></td><td title="${esc(r.status)}">${esc(rel)}<span class="full small">${fmt(r.status)}</span></td></tr>`}).join('');
+  return `<tr tabindex="0" aria-expanded="false"><td title="${esc(tn(r))}"><b>${esc(lab)}</b><span class="full small">${fmt(tn(r))}</span></td><td title="${esc(plain(fmt(r.ext)))}">${fmt(r.ext)}<span class="full small">Ours: ${fmt(r.ours)}${r.theirs.trim()?`<br>Outside: ${fmt(r.theirs)}`:''}</span></td><td title="${esc(r.status)}">${esc(rel)}<span class="full small">${fmt(r.status)}</span></td></tr>`}).join('');
 const tog=tr=>{const o=tr.classList.toggle('open');tr.setAttribute('aria-expanded',o)};
 $('rk').tBodies[0].addEventListener('click',e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr');if(tr)tog(tr)});
 $('rk').tBodies[0].addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr')){e.preventDefault();tog(e.target)}});
@@ -562,7 +562,7 @@ const pop=(el)=>{const [rp,gk]=TERMS[el.dataset.k]||[];const row=rp&&R.find(r=>r
   let h=`<b>${esc(el.textContent)}</b><span class="rel">${esc(rel)}</span>`;
   if(row)h+=`<br><b>Outside:</b> ${esc(plain(fmt(row.ext)).slice(0,220))}<br><span class="small">Rosetta row: ${esc(row.term.replace(/\*\*/g,'').slice(0,90))}</span>`;
   else h+='<br><span class="small">No outside row in the Rosetta table; glossary entry:</span>';
-  if(gl)h+=`<br><b>Plain words:</b> ${esc(plain(gl[1]))}`;
+  if(gl)h+=`<br><b>Plain words:</b> ${gl[1]}`;
   const r=el.getBoundingClientRect();tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-330))+'px';
   const below=r.bottom+8;tip.style.top=(below+tip.offsetHeight>innerHeight?Math.max(8,r.top-tip.offsetHeight-8):below)+'px'};
 document.querySelectorAll('.term').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-describedby','tip');

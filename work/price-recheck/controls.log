@@ -1,0 +1,14 @@
+X+2304                       floor,receipt_mismatch         200
+X + y/2 (half class step)    floor,receipt_mismatch         152 | receipt_mismatch               48
+Y = y/2 (coarser than class) floor,receipt_mismatch         200
+Y=2304 (slope too coarse)    raised,floor,receipt_mismatch  200
+X into 6010930 mod 9437184   raised,floor,receipt_mismatch  200
+Y = 2^30 S + 2304            raised,budget,floor,receipt_mismatch 200
+X = 2^30 A + (X mod Y)       budget                         200
+controls rejected (no row passes): 7 of 7
+X+Y/2 (half slope step)      ok                             200
+positive: X + Y/2 still in class: True
+B(s) = 605694488338 + 2^29*3^8*(10+27 s): True
+chart class: A % 18345885696 = 280260370 (want 280260370); S % 18345885696 = 0
+B = 82 mod 576: True
+on the (2,23) row (u = rho + 2^22 mod 2^23): True

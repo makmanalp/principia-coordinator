@@ -1,0 +1,5 @@
+sha256: 8 files match the manifest
+price: 936780 pool rows pass shield {'low': 2098, 'lowmod': 2304, 'E': 30}, receipts match the catalogue
+replay: {'leaves': 19398, 'hops': 148379, 'longest_chain': 44, 'helpers_used': 19879}
+tiling: leaf masses sum to exactly 1
+EXPORT OK: {'leaves': 19398, 'hops': 148379, 'longest_chain': 44, 'helpers_used': 19879, 'tiling': 'leaf masses sum to exactly 1'}

@@ -24,7 +24,7 @@ DECL = re.compile(r"`([A-Z][A-Za-z0-9]+)\.([A-Za-z_][A-Za-z0-9_'.]*)`")
 ARX = re.compile(r"arXiv[:\s]*(\d{4}\.\d{4,5})|arxiv\.org/abs/(\d{4}\.\d{4,5})", re.I)
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s)\]>,;`*\"']+)")
 PART = re.compile(r"\b((?:lean|think|crit|explore)-[0-9a-f]{12})\b")
-CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT = 1300, 320, 260, 140
+CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT = 1450, 320, 260, 140
 # process notes (audits, recomputation batches, ledger / catch-up indexes, duplicate checks, triage, landing receipts)
 # are not drawn: they cite everything they audit and would swamp the graph. Their links are folded into edges
 # (a landing receipt that names a source note and a Lean file becomes a direct note -> file edge).
@@ -368,6 +368,14 @@ def main():
 
     # ---- node list
     nodes = list(keep) + ["L:" + s for s in lean_keep] + ["P:" + p for p in part_keep] + ["X:" + e for e in ext_keep] + ["R:%d" % i for i, _ in ros_keep]
+    # ---- drop isolated nodes (no drawn neighbour): they carry no graph information
+    linked = {a for a, b in edges} | {b for a, b in edges}
+    stats["isolated_dropped"] = Counter(n[:2] if n[1] == ":" else "n-" for n in nodes if n not in linked)
+    nodes = [n for n in nodes if n in linked]
+    ros_keep = [(i, tg) for i, tg in ros_keep if "R:%d" % i in linked]
+    lean_keep = [s for s in lean_keep if "L:" + s in linked]
+    ext_keep = [e for e in ext_keep if "X:" + e in linked]
+    stats["notes_kept"] = sum(1 for n in nodes if n in info)
     # ---- communities on the undirected weighted graph (Rosetta rows and papers do not steer the clusters)
     W = Counter()
     wt = {"landed": 0.8, "cite": 1.0, "lean": 0.6, "decl": 0.8, "part": 0.7, "partlean": 0.6, "paper": 0.3, "rosetta": 0.2, "rosetta-term": 0.1}
@@ -575,7 +583,7 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
         # per-day note counts
         days = Counter(int(r["d"] // 864e5) for r in notes)
         cl.append({"name": NAMES.get(c, {}).get("name", f"Cluster {c+1}"), "blurb": NAMES.get(c, {}).get("blurb", ""), "n": len(mem),
-                   "nn": len(notes), "status": status, "why": why, "conf": conf, "parts": dict(stc),
+                   "nn": len(notes), "und": sum(1 for r in mem if r["k"] == "n" and not r["d"]), "status": status, "why": why, "conf": conf, "parts": dict(stc),
                    "first": min((r["d"] for r in notes), default=0), "last": last, "authors": au,
                    "fields": [[k, v] for k, v in fc.most_common(3)], "days": sorted([[k, v] for k, v in days.items()])})
     def kws(rx):

@@ -1,0 +1,6 @@
+/Users/mali/projects/principia-collatz/work/price-recheck/rebuild_catalogue.py:5: SyntaxWarning: "\ " is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\ "? A raw string is also an option.
+  definition `def Donors (b) := exists rs, PathData rs /\ exists r in rs, b % r.gate.form.slope = r.gate.form.constant % slope`;
+books defined 71 PathData books 71 receipts in PathData books 576 distinct Interior classes 576 Direct gates 13 catalogue rows 589
+books defined but not PathData: []
+Raised (h, P): [(1522, 2304), (370, 4608), (2674, 9216), (6010930, 9437184)]
+snapshot rows 589 | only rebuilt 0 | only snapshot 0 | same class, different receipt 0
