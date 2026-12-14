@@ -1,0 +1,246 @@
+# world d=7 edit5=0 cycles: [min 5 l=4 q=2 cmean=-1.0000] [min 7 l=2 q=1 cmean=-0.5000]
+n=13 lo=43 hi=126 N=84 H=1.090717770193 unres=0 ovf=0
+ S/H=+0.0444213016  arrived=-0.0023379688 late=+0.0467592704
+ Etau=16.2295 sd=8.1994  E[tau-2p]=+2.730907  cyc=-0.931558  Dinf=+1.799349  P(tau=2n)=0.02789851
+ basin min=5 mass=0.863117 arrived=0.784188 arrS=-0.04830879 Etau=17.417 E[tau-2p|C]=+2.79901
+ basin min=7 mass=0.136883 arrived=0.136883 arrS=+0.04597082 Etau=8.742 E[tau-2p|C]=+2.30151
+n=14 lo=57 hi=168 N=112 H=1.092683527438 unres=0 ovf=0
+ S/H=+0.1112064947  arrived=+0.0187400794 late=+0.0924664153
+ Etau=18.0914 sd=8.4493  E[tau-2p]=+2.786548  cyc=-0.930832  Dinf=+1.855716  P(tau=2n)=0.01369675
+ basin min=5 mass=0.861664 arrived=0.746601 arrS=+0.02133570 Etau=19.505 E[tau-2p|C]=+2.80654
+ basin min=7 mass=0.138336 arrived=0.138336 arrS=-0.00259562 Etau=9.284 E[tau-2p|C]=+2.66201
+n=15 lo=75 hi=224 N=150 H=1.103069901577 unres=0 ovf=0
+ S/H=+0.0933324807  arrived=+0.0076101058 late=+0.0857223749
+ Etau=19.6370 sd=10.2794  E[tau-2p]=+2.826400  cyc=-0.926858  Dinf=+1.899541  P(tau=2n)=0.00976612
+ basin min=5 mass=0.853716 arrived=0.714646 arrS=+0.03022823 Etau=20.714 E[tau-2p|C]=+2.96073
+ basin min=7 mass=0.146284 arrived=0.137309 arrS=-0.02261812 Etau=13.353 E[tau-2p|C]=+2.04242
+n=16 lo=100 hi=299 N=200 H=1.101953029327 unres=0 ovf=0
+ S/H=+0.0060806500  arrived=-0.0553755678 late=+0.0614562178
+ Etau=21.7791 sd=11.1254  E[tau-2p]=+2.840880  cyc=-0.930307  Dinf=+1.910573  P(tau=2n)=0.01832431
+ basin min=5 mass=0.860614 arrived=0.712634 arrS=-0.04172715 Etau=22.723 E[tau-2p|C]=+2.99387
+ basin min=7 mass=0.139386 arrived=0.127241 arrS=-0.01364842 Etau=15.952 E[tau-2p|C]=+1.89626
+n=17 lo=134 hi=399 N=266 H=1.096110210556 unres=0 ovf=0
+ S/H=+0.0301017305  arrived=+0.0017070784 late=+0.0283946521
+ Etau=24.1524 sd=12.5202  E[tau-2p]=+2.800210  cyc=-0.929538  Dinf=+1.870672  P(tau=2n)=0.01918273
+ basin min=5 mass=0.859077 arrived=0.701115 arrS=-0.00700600 Etau=24.850 E[tau-2p|C]=+3.02582
+ basin min=7 mass=0.140923 arrived=0.121157 arrS=+0.00871308 Etau=19.902 E[tau-2p|C]=+1.42486
+n=18 lo=178 hi=532 N=355 H=1.098611113130 unres=0 ovf=0
+ S/H=+0.0007992725  arrived=-0.0312138773 late=+0.0320131498
+ Etau=26.5334 sd=13.7261  E[tau-2p]=+2.722061  cyc=-0.928575  Dinf=+1.793486  P(tau=2n)=0.02283489
+ basin min=5 mass=0.857150 arrived=0.698986 arrS=-0.04890499 Etau=26.953 E[tau-2p|C]=+3.03147
+ basin min=7 mass=0.142850 arrived=0.115354 arrS=+0.01769112 Etau=24.015 E[tau-2p|C]=+0.86552
+n=19 lo=237 hi=709 N=473 H=1.098611626494 unres=0 ovf=0
+ S/H=+0.0200469861  arrived=-0.0257950059 late=+0.0458419920
+ Etau=28.6441 sd=14.2392  E[tau-2p]=+2.715613  cyc=-0.927930  Dinf=+1.787683  P(tau=2n)=0.01864523
+ basin min=5 mass=0.855860 arrived=0.676395 arrS=-0.02721046 Etau=29.330 E[tau-2p|C]=+2.96607
+ basin min=7 mass=0.144140 arrived=0.116982 arrS=+0.00141546 Etau=24.573 E[tau-2p|C]=+1.22850
+n=20 lo=316 hi=946 N=631 H=1.098611916588 unres=0 ovf=0
+ S/H=+0.0443710400  arrived=+0.0068086068 late=+0.0375624331
+ Etau=30.7348 sd=14.8677  E[tau-2p]=+2.683101  cyc=-0.929051  Dinf=+1.754050  P(tau=2n)=0.01405631
+ basin min=5 mass=0.858101 arrived=0.676784 arrS=+0.00813835 Etau=31.005 E[tau-2p|C]=+3.02932
+ basin min=7 mass=0.141899 arrived=0.105480 arrS=-0.00132975 Etau=29.102 E[tau-2p|C]=+0.58942
+n=21 lo=421 hi=1261 N=841 H=1.098612079207 unres=0 ovf=0
+ S/H=+0.0162436318  arrived=-0.0221279851 late=+0.0383716169
+ Etau=32.6551 sd=15.3204  E[tau-2p]=+2.711916  cyc=-0.928931  Dinf=+1.782984  P(tau=2n)=0.01200954
+ basin min=5 mass=0.857863 arrived=0.664699 arrS=-0.01864599 Etau=32.912 E[tau-2p|C]=+3.06551
+ basin min=7 mass=0.142137 arrived=0.101518 arrS=-0.00348199 Etau=31.108 E[tau-2p|C]=+0.57782
+n=22 lo=561 hi=1681 N=1121 H=1.098612170776 unres=0 ovf=0
+ S/H=+0.0295533603  arrived=-0.0099263343 late=+0.0394796946
+ Etau=34.6815 sd=15.8656  E[tau-2p]=+2.695702  cyc=-0.928842  Dinf=+1.766861  P(tau=2n)=0.01323875
+ basin min=5 mass=0.857683 arrived=0.656341 arrS=-0.01102622 Etau=34.770 E[tau-2p|C]=+3.09202
+ basin min=7 mass=0.142317 arrived=0.096404 arrS=+0.00109989 Etau=34.148 E[tau-2p|C]=+0.30726
+n=23 lo=748 hi=2242 N=1495 H=1.098612222383 unres=0 ovf=0
+ S/H=+0.0336340508  arrived=-0.0094953608 late=+0.0431294116
+ Etau=36.4656 sd=16.2597  E[tau-2p]=+2.744499  cyc=-0.928368  Dinf=+1.816131  P(tau=2n)=0.01490415
+ basin min=5 mass=0.856737 arrived=0.652351 arrS=-0.01767763 Etau=36.477 E[tau-2p|C]=+3.16364
+ basin min=7 mass=0.143263 arrived=0.097314 arrS=+0.00818227 Etau=36.397 E[tau-2p|C]=+0.23799
+n=24 lo=997 hi=2989 N=1993 H=1.098612251370 unres=0 ovf=0
+ S/H=+0.0310240152  arrived=-0.0164352895 late=+0.0474593047
+ Etau=38.4104 sd=16.9321  E[tau-2p]=+2.774226  cyc=-0.928572  Dinf=+1.845655  P(tau=2n)=0.01514160
+ basin min=5 mass=0.857143 arrived=0.650133 arrS=-0.02195484 Etau=38.508 E[tau-2p|C]=+3.17183
+ basin min=7 mass=0.142857 arrived=0.096106 arrS=+0.00551955 Etau=37.827 E[tau-2p|C]=+0.38858
+n=25 lo=1329 hi=3986 N=2658 H=1.098863145756 unres=0 ovf=0
+ S/H=+0.0341727719  arrived=-0.0133179608 late=+0.0474907327
+ Etau=40.3012 sd=17.5208  E[tau-2p]=+2.811146  cyc=-0.928474  Dinf=+1.882673  P(tau=2n)=0.01515828
+ basin min=5 mass=0.856947 arrived=0.646842 arrS=-0.01798051 Etau=40.431 E[tau-2p|C]=+3.20242
+ basin min=7 mass=0.143053 arrived=0.096041 arrS=+0.00466255 Etau=39.523 E[tau-2p|C]=+0.46726
+n=26 lo=1772 hi=5315 N=3544 H=1.098800423621 unres=0 ovf=0
+ S/H=+0.0391641145  arrived=-0.0068708394 late=+0.0460349538
+ Etau=42.2157 sd=18.2322  E[tau-2p]=+2.842325  cyc=-0.928669  Dinf=+1.913655  P(tau=2n)=0.01428401
+ basin min=5 mass=0.857338 arrived=0.646314 arrS=-0.00772463 Etau=42.432 E[tau-2p|C]=+3.21058
+ basin min=7 mass=0.142662 arrived=0.096598 arrS=+0.00085379 Etau=40.914 E[tau-2p|C]=+0.62924
+n=27 lo=2363 hi=7087 N=4725 H=1.098612282032 unres=0 ovf=0
+ S/H=+0.0251078239  arrived=-0.0217168036 late=+0.0468246275
+ Etau=44.2142 sd=19.1561  E[tau-2p]=+2.838582  cyc=-0.928571  Dinf=+1.910011  P(tau=2n)=0.01349656
+ basin min=5 mass=0.857143 arrived=0.643802 arrS=-0.02129444 Etau=44.387 E[tau-2p|C]=+3.21818
+ basin min=7 mass=0.142857 arrived=0.095310 arrS=-0.00042237 Etau=43.177 E[tau-2p|C]=+0.56098
+n=28 lo=3150 hi=9449 N=6300 H=1.098718116239 unres=0 ovf=0
+ S/H=+0.0241913578  arrived=-0.0184292259 late=+0.0426205838
+ Etau=46.2631 sd=20.0463  E[tau-2p]=+2.825652  cyc=-0.928530  Dinf=+1.897122  P(tau=2n)=0.01395794
+ basin min=5 mass=0.857060 arrived=0.638721 arrS=-0.01736393 Etau=46.450 E[tau-2p|C]=+3.20209
+ basin min=7 mass=0.142940 arrived=0.094961 arrS=-0.00106529 Etau=45.143 E[tau-2p|C]=+0.56854
+n=29 lo=4200 hi=12599 N=8400 H=1.098691657947 unres=0 ovf=0
+ S/H=+0.0261523906  arrived=-0.0179725225 late=+0.0441249130
+ Etau=48.3823 sd=20.9502  E[tau-2p]=+2.796037  cyc=-0.928540  Dinf=+1.867496  P(tau=2n)=0.01364373
+ basin min=5 mass=0.857081 arrived=0.635797 arrS=-0.01818248 Etau=48.544 E[tau-2p|C]=+3.17907
+ basin min=7 mass=0.142919 arrived=0.093720 arrS=+0.00020995 Etau=47.414 E[tau-2p|C]=+0.49902
+n=30 lo=5600 hi=16798 N=11199 H=1.098612287487 unres=0 ovf=0
+ S/H=+0.0321181663  arrived=-0.0150288152 late=+0.0471469815
+ Etau=50.4562 sd=21.6972  E[tau-2p]=+2.775602  cyc=-0.928544  Dinf=+1.847058  P(tau=2n)=0.01325793
+ basin min=5 mass=0.857089 arrived=0.631586 arrS=-0.01781242 Etau=50.632 E[tau-2p|C]=+3.15437
+ basin min=7 mass=0.142911 arrived=0.093137 arrS=+0.00278361 Etau=49.401 E[tau-2p|C]=+0.50398
+n=31 lo=7467 hi=22398 N=14932 H=1.098567643154 unres=0 ovf=0
+ S/H=+0.0374983872  arrived=-0.0073478283 late=+0.0448462155
+ Etau=52.5632 sd=22.4710  E[tau-2p]=+2.750415  cyc=-0.928569  Dinf=+1.821846  P(tau=2n)=0.01303715
+ basin min=5 mass=0.857137 arrived=0.627173 arrS=-0.00967630 Etau=52.725 E[tau-2p|C]=+3.13269
+ basin min=7 mass=0.142863 arrived=0.092441 arrS=+0.00232847 Etau=51.590 E[tau-2p|C]=+0.45688
+n=32 lo=9955 hi=29864 N=19910 H=1.098645773427 unres=0 ovf=0
+ S/H=+0.0340239670  arrived=-0.0111481054 late=+0.0451720724
+ Etau=54.6253 sd=23.1755  E[tau-2p]=+2.733669  cyc=-0.928589  Dinf=+1.805080  P(tau=2n)=0.01334888
+ basin min=5 mass=0.857178 arrived=0.624792 arrS=-0.01185070 Etau=54.774 E[tau-2p|C]=+3.11887
+ basin min=7 mass=0.142822 arrived=0.091898 arrS=+0.00070259 Etau=53.734 E[tau-2p|C]=+0.42180
+n=33 lo=13274 hi=39819 N=26546 H=1.098587175449 unres=0 ovf=0
+ S/H=+0.0340532950  arrived=-0.0122942249 late=+0.0463475199
+ Etau=56.6850 sd=23.8757  E[tau-2p]=+2.717787  cyc=-0.928581  Dinf=+1.789206  P(tau=2n)=0.01297321
+ basin min=5 mass=0.857162 arrived=0.623071 arrS=-0.01096031 Etau=56.817 E[tau-2p|C]=+3.10717
+ basin min=7 mass=0.142838 arrived=0.091355 arrS=-0.00133391 Etau=55.892 E[tau-2p|C]=+0.38111
+n=34 lo=17698 hi=53093 N=35396 H=1.098631123425 unres=0 ovf=0
+ S/H=+0.0300894167  arrived=-0.0141956063 late=+0.0442850230
+ Etau=58.7249 sd=24.5722  E[tau-2p]=+2.706781  cyc=-0.928581  Dinf=+1.778200  P(tau=2n)=0.01270445
+ basin min=5 mass=0.857162 arrived=0.621306 arrS=-0.01242712 Etau=58.836 E[tau-2p|C]=+3.10141
+ basin min=7 mass=0.142838 arrived=0.090770 arrS=-0.00176848 Etau=58.056 E[tau-2p|C]=+0.33863
+n=35 lo=23597 hi=70790 N=47194 H=1.098626414891 unres=0 ovf=0
+ S/H=+0.0273828290  arrived=-0.0156029345 late=+0.0429857635
+ Etau=60.7376 sd=25.2070  E[tau-2p]=+2.701476  cyc=-0.928566  Dinf=+1.772910  P(tau=2n)=0.01219271
+ basin min=5 mass=0.857132 arrived=0.618848 arrS=-0.01477313 Etau=60.855 E[tau-2p|C]=+3.09430
+ basin min=7 mass=0.142868 arrived=0.090440 arrS=-0.00082980 Etau=60.035 E[tau-2p|C]=+0.34472
+n=36 lo=31463 hi=94387 N=62925 H=1.098612288631 unres=0 ovf=0
+ S/H=+0.0256285567  arrived=-0.0149412874 late=+0.0405698440
+ Etau=62.7308 sd=25.7856  E[tau-2p]=+2.703146  cyc=-0.928571  Dinf=+1.774575  P(tau=2n)=0.01218573
+ basin min=5 mass=0.857143 arrived=0.616921 arrS=-0.01438960 Etau=62.863 E[tau-2p|C]=+3.09187
+ basin min=7 mass=0.142857 arrived=0.090381 arrS=-0.00055169 Etau=61.937 E[tau-2p|C]=+0.37077
+n=37 lo=41951 hi=125850 N=83900 H=1.098604342743 unres=0 ovf=0
+ S/H=+0.0242226011  arrived=-0.0148470770 late=+0.0390696782
+ Etau=64.6739 sd=26.3075  E[tau-2p]=+2.716138  cyc=-0.928567  Dinf=+1.787571  P(tau=2n)=0.01199071
+ basin min=5 mass=0.857135 arrived=0.615350 arrS=-0.01462081 Etau=64.827 E[tau-2p|C]=+3.09906
+ basin min=7 mass=0.142865 arrived=0.090508 arrS=-0.00022627 Etau=63.755 E[tau-2p|C]=+0.41874
+n=38 lo=55934 hi=167800 N=111867 H=1.098612288656 unres=0 ovf=0
+ S/H=+0.0231505496  arrived=-0.0143507674 late=+0.0375013171
+ Etau=66.6068 sd=26.7951  E[tau-2p]=+2.732297  cyc=-0.928571  Dinf=+1.803725  P(tau=2n)=0.01181118
+ basin min=5 mass=0.857143 arrived=0.613588 arrS=-0.01372897 Etau=66.787 E[tau-2p|C]=+3.10787
+ basin min=7 mass=0.142857 arrived=0.090662 arrS=-0.00062180 Etau=65.526 E[tau-2p|C]=+0.47885
+n=39 lo=74578 hi=223733 N=149156 H=1.098616758275 unres=0 ovf=0
+ S/H=+0.0230553241  arrived=-0.0135743820 late=+0.0366297062
+ Etau=68.5375 sd=27.2731  E[tau-2p]=+2.750590  cyc=-0.928570  Dinf=+1.822020  P(tau=2n)=0.01166478
+ basin min=5 mass=0.857139 arrived=0.611250 arrS=-0.01275552 Etau=68.755 E[tau-2p|C]=+3.11642
+ basin min=7 mass=0.142861 arrived=0.091025 arrS=-0.00081886 Etau=67.232 E[tau-2p|C]=+0.55569
+n=40 lo=99438 hi=298311 N=198874 H=1.098608936469 unres=0 ovf=0
+ S/H=+0.0235735174  arrived=-0.0135132713 late=+0.0370867887
+ Etau=70.4915 sd=27.7748  E[tau-2p]=+2.761935  cyc=-0.928573  Dinf=+1.833362  P(tau=2n)=0.01158244
+ basin min=5 mass=0.857145 arrived=0.609143 arrS=-0.01242182 Etau=70.733 E[tau-2p|C]=+3.12143
+ basin min=7 mass=0.142855 arrived=0.091157 arrS=-0.00109145 Etau=69.043 E[tau-2p|C]=+0.60492
+n=41 lo=132584 hi=397749 N=265166 H=1.098609774524 unres=0 ovf=0
+ S/H=+0.0218208315  arrived=-0.0140689628 late=+0.0358897943
+ Etau=72.4448 sd=28.2686  E[tau-2p]=+2.772365  cyc=-0.928571  Dinf=+1.843794  P(tau=2n)=0.01147205
+ basin min=5 mass=0.857143 arrived=0.607262 arrS=-0.01275598 Etau=72.699 E[tau-2p|C]=+3.12829
+ basin min=7 mass=0.142857 arrived=0.091364 arrS=-0.00131298 Etau=70.920 E[tau-2p|C]=+0.63683
+n=42 lo=176778 hi=530332 N=353555 H=1.098612288667 unres=0 ovf=0
+ S/H=+0.0213515222  arrived=-0.0138004940 late=+0.0351520162
+ Etau=74.4160 sd=28.7612  E[tau-2p]=+2.779093  cyc=-0.928571  Dinf=+1.850522  P(tau=2n)=0.01125851
+ basin min=5 mass=0.857141 arrived=0.605226 arrS=-0.01239604 Etau=74.667 E[tau-2p|C]=+3.13580
+ basin min=7 mass=0.142859 arrived=0.091359 arrS=-0.00140445 Etau=72.912 E[tau-2p|C]=+0.63891
+n=43 lo=235704 hi=707109 N=471406 H=1.098610874460 unres=0 ovf=0
+ S/H=+0.0215574766  arrived=-0.0134551018 late=+0.0350125784
+ Etau=76.4041 sd=29.2765  E[tau-2p]=+2.781392  cyc=-0.928571  Dinf=+1.852821  P(tau=2n)=0.01102588
+ basin min=5 mass=0.857141 arrived=0.603180 arrS=-0.01206095 Etau=76.657 E[tau-2p|C]=+3.13749
+ basin min=7 mass=0.142859 arrived=0.091373 arrS=-0.00139415 Etau=74.888 E[tau-2p|C]=+0.64485
+n=44 lo=314272 hi=942813 N=628542 H=1.098611228013 unres=0 ovf=0
+ S/H=+0.0215711898  arrived=-0.0121346267 late=+0.0337058166
+ Etau=78.3982 sd=29.7731  E[tau-2p]=+2.783066  cyc=-0.928571  Dinf=+1.854495  P(tau=2n)=0.01081854
+ basin min=5 mass=0.857142 arrived=0.601172 arrS=-0.01101415 Etau=78.638 E[tau-2p|C]=+3.14247
+ basin min=7 mass=0.142858 arrived=0.091284 arrS=-0.00112048 Etau=76.958 E[tau-2p|C]=+0.62665
+n=45 lo=419029 hi=1257084 N=838056 H=1.098611493177 unres=0 ovf=0
+ S/H=+0.0218346083  arrived=-0.0122526179 late=+0.0340872262
+ Etau=80.3905 sd=30.2340  E[tau-2p]=+2.785484  cyc=-0.928572  Dinf=+1.856912  P(tau=2n)=0.01072673
+ basin min=5 mass=0.857143 arrived=0.599189 arrS=-0.01112073 Etau=80.622 E[tau-2p|C]=+3.14716
+ basin min=7 mass=0.142857 arrived=0.091151 arrS=-0.00113189 Etau=79.001 E[tau-2p|C]=+0.61542
+n=46 lo=558705 hi=1676112 N=1117408 H=1.098611692049 unres=0 ovf=0
+ S/H=+0.0214724359  arrived=-0.0117721072 late=+0.0332445431
+ Etau=82.3985 sd=30.7192  E[tau-2p]=+2.783826  cyc=-0.928571  Dinf=+1.855255  P(tau=2n)=0.01064679
+ basin min=5 mass=0.857142 arrived=0.596947 arrS=-0.01056621 Etau=82.637 E[tau-2p|C]=+3.14380
+ basin min=7 mass=0.142858 arrived=0.091227 arrS=-0.00120590 Etau=80.969 E[tau-2p|C]=+0.62401
+n=47 lo=744939 hi=2234816 N=1489878 H=1.098612736132 unres=0 ovf=0
+ S/H=+0.0204043550  arrived=-0.0118125679 late=+0.0322169229
+ Etau=84.3986 sd=31.1731  E[tau-2p]=+2.784422  cyc=-0.928571  Dinf=+1.855851  P(tau=2n)=0.01053805
+ basin min=5 mass=0.857143 arrived=0.595088 arrS=-0.01057858 Etau=84.632 E[tau-2p|C]=+3.14586
+ basin min=7 mass=0.142857 arrived=0.091169 arrS=-0.00123399 Etau=83.001 E[tau-2p|C]=+0.61582
+n=48 lo=993252 hi=2979755 N=1986504 H=1.098612624266 unres=0 ovf=0
+ S/H=+0.0206629622  arrived=-0.0114225829 late=+0.0320855451
+ Etau=86.4127 sd=31.6429  E[tau-2p]=+2.781265  cyc=-0.928572  Dinf=+1.852694  P(tau=2n)=0.01040087
+ basin min=5 mass=0.857143 arrived=0.592955 arrS=-0.01020297 Etau=86.649 E[tau-2p|C]=+3.14188
+ basin min=7 mass=0.142857 arrived=0.091208 arrS=-0.00121961 Etau=84.995 E[tau-2p|C]=+0.61756
+n=49 lo=1324336 hi=3973007 N=2648672 H=1.098612540366 unres=0 ovf=0
+ S/H=+0.0207004932  arrived=-0.0112783167 late=+0.0319788100
+ Etau=88.4191 sd=32.1003  E[tau-2p]=+2.779806  cyc=-0.928571  Dinf=+1.851235  P(tau=2n)=0.01032225
+ basin min=5 mass=0.857143 arrived=0.590842 arrS=-0.01009772 Etau=88.657 E[tau-2p|C]=+3.14003
+ basin min=7 mass=0.142857 arrived=0.091255 arrS=-0.00118060 Etau=86.992 E[tau-2p|C]=+0.61844
+n=50 lo=1765781 hi=5297342 N=3531562 H=1.098612477442 unres=0 ovf=0
+ S/H=+0.0208382587  arrived=-0.0110405086 late=+0.0318787673
+ Etau=90.4202 sd=32.5507  E[tau-2p]=+2.779555  cyc=-0.928571  Dinf=+1.850984  P(tau=2n)=0.01025161
+ basin min=5 mass=0.857143 arrived=0.588909 arrS=-0.00990395 Etau=90.659 E[tau-2p|C]=+3.13948
+ basin min=7 mass=0.142857 arrived=0.091280 arrS=-0.00113656 Etau=88.986 E[tau-2p|C]=+0.62002
+n=51 lo=2354375 hi=7063123 N=4708749 H=1.098612288668 unres=0 ovf=0
+ S/H=+0.0204318870  arrived=-0.0108895476 late=+0.0313214346
+ Etau=92.4260 sd=32.9991  E[tau-2p]=+2.778380  cyc=-0.928571  Dinf=+1.849809  P(tau=2n)=0.01019487
+ basin min=5 mass=0.857143 arrived=0.587053 arrS=-0.00983490 Etau=92.668 E[tau-2p|C]=+3.13744
+ basin min=7 mass=0.142857 arrived=0.091314 arrS=-0.00105465 Etau=90.971 E[tau-2p|C]=+0.62402
+n=52 lo=3139167 hi=9417498 N=6278332 H=1.098612182482 unres=0 ovf=0
+ S/H=+0.0206325127  arrived=-0.0107224314 late=+0.0313549441
+ Etau=94.4266 sd=33.4312  E[tau-2p]=+2.778297  cyc=-0.928571  Dinf=+1.849726  P(tau=2n)=0.01011345
+ basin min=5 mass=0.857143 arrived=0.585326 arrS=-0.00968931 Etau=94.672 E[tau-2p|C]=+3.13662
+ basin min=7 mass=0.142857 arrived=0.091350 arrS=-0.00103312 Etau=92.955 E[tau-2p|C]=+0.62834
+n=53 lo=4185555 hi=12556664 N=8371110 H=1.098612368306 unres=0 ovf=0
+ S/H=+0.0208647010  arrived=-0.0102451705 late=+0.0311098714
+ Etau=96.4273 sd=33.8577  E[tau-2p]=+2.778314  cyc=-0.928571  Dinf=+1.849742  P(tau=2n)=0.01003560
+ basin min=5 mass=0.857143 arrived=0.583634 arrS=-0.00924537 Etau=96.676 E[tau-2p|C]=+3.13583
+ basin min=7 mass=0.142857 arrived=0.091398 arrS=-0.00099980 Etau=94.936 E[tau-2p|C]=+0.63320
+n=54 lo=5580740 hi=16742219 N=11161480 H=1.098612348396 unres=0 ovf=0
+ S/H=+0.0202607587  arrived=-0.0103171389 late=+0.0305778975
+ Etau=98.4249 sd=34.2775  E[tau-2p]=+2.779028  cyc=-0.928571  Dinf=+1.850457  P(tau=2n)=0.00996462
+ basin min=5 mass=0.857143 arrived=0.582059 arrS=-0.00933024 Etau=98.675 E[tau-2p|C]=+3.13605
+ basin min=7 mass=0.142857 arrived=0.091433 arrS=-0.00098689 Etau=96.922 E[tau-2p|C]=+0.63689
+n=55 lo=7440987 hi=22322959 N=14881973 H=1.098612288666 unres=0 ovf=0
+ S/H=+0.0202845905  arrived=-0.0099471792 late=+0.0302317697
+ Etau=100.4203 sd=34.6884  E[tau-2p]=+2.780318  cyc=-0.928571  Dinf=+1.851747  P(tau=2n)=0.00989799
+ basin min=5 mass=0.857143 arrived=0.580612 arrS=-0.00899497 Etau=100.672 E[tau-2p|C]=+3.13709
+ basin min=7 mass=0.142857 arrived=0.091450 arrS=-0.00095221 Etau=98.911 E[tau-2p|C]=+0.63970
+n=56 lo=9921316 hi=29763945 N=19842630 H=1.098612255068 unres=0 ovf=0
+ S/H=+0.0199009544  arrived=-0.0099754326 late=+0.0298763870
+ Etau=102.4186 sd=35.1032  E[tau-2p]=+2.780769  cyc=-0.928571  Dinf=+1.852198  P(tau=2n)=0.00981570
+ basin min=5 mass=0.857143 arrived=0.579201 arrS=-0.00908719 Etau=102.671 E[tau-2p|C]=+3.13725
+ basin min=7 mass=0.142857 arrived=0.091456 arrS=-0.00088824 Etau=100.903 E[tau-2p|C]=+0.64190
+n=57 lo=13228421 hi=39685261 N=26456841 H=1.098612288665 unres=0 ovf=0
+ S/H=+0.0199597218  arrived=-0.0096167303 late=+0.0295764521
+ Etau=104.4134 sd=35.5113  E[tau-2p]=+2.782078  cyc=-0.928571  Dinf=+1.853507  P(tau=2n)=0.00974890
+ basin min=5 mass=0.857143 arrived=0.577887 arrS=-0.00878084 Etau=104.668 E[tau-2p|C]=+3.13815
+ basin min=7 mass=0.142857 arrived=0.091463 arrS=-0.00083589 Etau=102.889 E[tau-2p|C]=+0.64567
+n=58 lo=17637894 hi=52913681 N=35275788 H=1.098612307563 unres=0 ovf=0
+ S/H=+0.0195907378  arrived=-0.0095294751 late=+0.0291202129
+ Etau=106.4087 sd=35.9150  E[tau-2p]=+2.783324  cyc=-0.928571  Dinf=+1.854753  P(tau=2n)=0.00966453
+ basin min=5 mass=0.857143 arrived=0.576594 arrS=-0.00874526 Etau=106.664 E[tau-2p|C]=+3.13913
+ basin min=7 mass=0.142857 arrived=0.091479 arrS=-0.00078422 Etau=104.878 E[tau-2p|C]=+0.64848
+n=59 lo=23517192 hi=70551575 N=47034384 H=1.098612302837 unres=0 ovf=0
+ S/H=+0.0195746368  arrived=-0.0093160510 late=+0.0288906878
+ Etau=108.4065 sd=36.3199  E[tau-2p]=+2.783936  cyc=-0.928571  Dinf=+1.855364  P(tau=2n)=0.00958674
+ basin min=5 mass=0.857143 arrived=0.575297 arrS=-0.00854967 Etau=108.663 E[tau-2p|C]=+3.13942
+ basin min=7 mass=0.142857 arrived=0.091483 arrS=-0.00076638 Etau=106.868 E[tau-2p|C]=+0.65105
+n=60 lo=31356256 hi=94068766 N=62712511 H=1.098612288661 unres=0 ovf=0
+ S/H=+0.0194451592  arrived=-0.0091111403 late=+0.0285562995
+ Etau=110.4040 sd=36.7190  E[tau-2p]=+2.784577  cyc=-0.928571  Dinf=+1.856006  P(tau=2n)=0.00950975
+ basin min=5 mass=0.857143 arrived=0.574050 arrS=-0.00837261 Etau=110.660 E[tau-2p|C]=+3.14019
+ basin min=7 mass=0.142857 arrived=0.091473 arrS=-0.00073853 Etau=108.869 E[tau-2p|C]=+0.65090
+n=61 lo=41808341 hi=125425022 N=83616682 H=1.098612296632 unres=0 ovf=0
+ S/H=+0.0192661456  arrived=-0.0089835247 late=+0.0282496703
+ Etau=112.4030 sd=37.1141  E[tau-2p]=+2.784891  cyc=-0.928571  Dinf=+1.856320  P(tau=2n)=0.00943035
+ basin min=5 mass=0.857143 arrived=0.572819 arrS=-0.00828970 Etau=112.659 E[tau-2p|C]=+3.14056
+ basin min=7 mass=0.142857 arrived=0.091444 arrS=-0.00069382 Etau=110.869 E[tau-2p|C]=+0.65087

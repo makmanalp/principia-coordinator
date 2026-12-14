@@ -1,0 +1,7 @@
+b'=410 itself: cycles 5 5 holds
+exact depth 15: uniform sample 501/2000 fail = 0.251;  transferred narrow rows (1): 538/2000 fail = 0.269
+exact depth 14: uniform sample 531/2000 fail = 0.266;  transferred narrow rows (5): 562/2000 fail = 0.281
+exact depth 13: uniform sample 589/2000 fail = 0.294;  transferred narrow rows (6): 456/1998 fail = 0.228
+exact depth 12: uniform sample 617/2000 fail = 0.308;  transferred narrow rows (21): 476/1995 fail = 0.239
+exact depth 11: uniform sample 635/2000 fail = 0.318;  transferred narrow rows (23): 576/1978 fail = 0.291
+exact depth 10: uniform sample 603/2000 fail = 0.301;  transferred narrow rows (63): 542/1953 fail = 0.278

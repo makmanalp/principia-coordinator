@@ -1,0 +1,3 @@
+tickets meeting each through pencil (before pruning): {'b243_88[5]': 2219, 'b729_504[8]': 2102, 'b6561_191[18]': 2070, 'b243_203[4]': 2084, 'b19683_4875[3]': 2049, 'b19683_11436[13]': 2049, 'b19683_19455[4]': 2049}
+narrow rows total: 14592  by exact depth: {15: 1, 14: 5, 13: 6, 12: 21, 11: 23, 10: 63, 9: 85, 8: 212, 7: 330, 6: 1008, 5: 824, 4: 3526, 3: 7152, 2: 488, 1: 848}
+agrees with law.py on the depths it ran: True

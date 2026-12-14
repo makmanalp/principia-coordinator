@@ -1,0 +1,13 @@
+through pairs 7 ticket matches 14912 per pair 2130
+12 pairs 2 ticket matches 4243 per pair 2122
+10 pairs 1 ticket matches 2231 per pair 2231
+9 pairs 2 ticket matches 4225 per pair 2112
+8 pairs 8 ticket matches 17038 per pair 2130
+7 pairs 3 ticket matches 6334 per pair 2111
+6 pairs 42 ticket matches 89985 per pair 2142
+5 pairs 39 ticket matches 83256 per pair 2135
+4 pairs 116 ticket matches 248089 per pair 2139
+3 pairs 274 ticket matches 584691 per pair 2134
+2 pairs 1328 ticket matches 2843584 per pair 2141
+1 pairs 5797 ticket matches 12428732 per pair 2144
+total 16327320

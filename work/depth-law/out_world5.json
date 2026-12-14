@@ -1,0 +1,68 @@
+{
+ "15": {
+  "uniform": [
+   2000,
+   501
+  ],
+  "narrow_rows": 1,
+  "narrow_points": [
+   2000,
+   538
+  ]
+ },
+ "14": {
+  "uniform": [
+   2000,
+   531
+  ],
+  "narrow_rows": 5,
+  "narrow_points": [
+   2000,
+   562
+  ]
+ },
+ "13": {
+  "uniform": [
+   2000,
+   589
+  ],
+  "narrow_rows": 6,
+  "narrow_points": [
+   1998,
+   456
+  ]
+ },
+ "12": {
+  "uniform": [
+   2000,
+   617
+  ],
+  "narrow_rows": 21,
+  "narrow_points": [
+   1995,
+   476
+  ]
+ },
+ "11": {
+  "uniform": [
+   2000,
+   635
+  ],
+  "narrow_rows": 23,
+  "narrow_points": [
+   1978,
+   576
+  ]
+ },
+ "10": {
+  "uniform": [
+   2000,
+   603
+  ],
+  "narrow_rows": 63,
+  "narrow_points": [
+   1953,
+   542
+  ]
+ }
+}

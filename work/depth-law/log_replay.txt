@@ -1,0 +1,14 @@
+depth 14: 6 Lean rows; MATCH
+depth 12 narrow: 21 Lean rows; MATCH
+depth 12 wide: 2 Lean gates; MATCH [(1354539073618, 1320903770112), (2023144685650, 1320903770112)]
+   PowerDepth13Shield.owners: 6 pairs
+   PowerDepth13Shield.tickets: 6 pairs
+   PowerDepth13Shield.shieldRays: 0 pairs
+   PowerDepth13Shield.both: 0 pairs
+depth 13: no literal list equal to mine (see below)
+CHECK
+PowerDepth13Shield matchRows: 12 B(t) def: ['abbrev B (t : ℕ) := 82+2359296*t']
+rays [(23441647, 38263752), (607253699, 7346640384), (972632630, 1033121304), (1395001622, 78364164096), (1659217045, 2448880128), (2413774019, 2448880128), (3328231619, 7346640384), (5505013955, 7346640384), (19179522326, 235092492288), (53731400548, 78364164096), (175907850518, 235092492288), (193322109206, 235092492288)]
+mine odd half in t'=(t-1)/2: [(11720823, 19131876), (303626849, 3673320192), (829608522, 1224440064), (1206887009, 1224440064), (1664115809, 3673320192), (2752506977, 3673320192)]
+depth 13 odd half: DIFFER
+CORRECTED depth 13 check (all 12 rows in t, B(t)=82+2359296 t): MATCH

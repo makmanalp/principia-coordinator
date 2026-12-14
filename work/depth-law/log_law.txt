@@ -1,0 +1,28 @@
+Edge pairs 11155 in H1 7619 through 7
+   through: b243_88 5 g = 405541387090 + 297538935552 u  a=8  f = 1526194 + 1119744 u
+   through: b729_504 8 g = 18641790802 + 11019960576 u  a=8  f = 5682610 + 3359232 u
+   through: b6561_191 18 g = 11341110610 + 11019960576 u  a=8  f = 31114162 + 30233088 u
+   through: b243_203 4 g = 15176431954 + 8264970432 u  a=6  f = 2056114 + 1119744 u
+   through: b19683_4875 3 g = 41248353106 + 33059881728 u  a=8  f = 113164210 + 90699264 u
+   through: b19683_11436 13 g = 52268313682 + 33059881728 u  a=8  f = 143397298 + 90699264 u
+   through: b19683_19455 4 g = 65737154386 + 33059881728 u  a=8  f = 180348850 + 90699264 u
+DirectImages rays by exact depth: {1: 37, 2: 7}
+Transition gates by exact depth: {2: 44}
+
+ k | wide pairs | wide gates (distinct) | narrow rows | rows on wide gates | other | measure of Shield in exact depth k (rel. to the class) | complete
+ 16 |     0 |     0 |      0 |        0 |    0 | 0.000e+00 | True
+ 15 |     0 |     0 |      1 |        0 |    0 | 1.021e-10 | True
+ 14 |     0 |     0 |      5 |        0 |    0 | 3.974e-09 | True
+ 13 |     0 |     0 |      6 |        0 |    0 | 5.472e-08 | True
+ 12 |     2 |     2 |     21 |     4091 |    0 | 1.889e-07 | True
+ 11 |     0 |     0 |     23 |        0 |    0 | 7.105e-10 | True
+ 10 |     1 |     1 |     63 |     2211 |    0 | 1.768e-07 | True
+  9 |     2 |     2 |     85 |     4118 |    0 | 1.558e-06 | True
+  8 |     8 |     8 |    212 |    16648 |    0 | 3.177e-04 | True
+  7 |     3 |     3 |    330 |     6186 |    0 | 6.494e-06 | True
+  6 |    42 |    42 | (not run)
+  5 |    39 |    39 | (not run)
+  4 |   116 |   116 | (not run)
+  3 |   274 |   274 | (not run)
+  2 |  1328 |  1328 | (not run)
+  1 |  5797 |  5797 | (not run)
