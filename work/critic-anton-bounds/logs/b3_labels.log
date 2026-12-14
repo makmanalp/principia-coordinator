@@ -1,0 +1,41 @@
+(i)/(ii) densities and adjacent label changes, scaled count*sqrt(log2 X)/X
+  X=2^10: visits-5 density 0.9316, changes 98, scaled 0.3026, changes/X 0.0957 | world 3x+5 reach-1 density 0.1445, changes 250, scaled 0.7720, changes/X 0.2441
+  X=2^12: visits-5 density 0.9373, changes 318, scaled 0.2689, changes/X 0.0776 | world 3x+5 reach-1 density 0.1455, changes 1034, scaled 0.8745, changes/X 0.2524
+  X=2^14: visits-5 density 0.9391, changes 1126, scaled 0.2571, changes/X 0.0687 | world 3x+5 reach-1 density 0.1420, changes 4082, scaled 0.9322, changes/X 0.2491
+  X=2^16: visits-5 density 0.9374, changes 4482, scaled 0.2736, changes/X 0.0684 | world 3x+5 reach-1 density 0.1418, changes 16310, scaled 0.9955, changes/X 0.2489
+  X=2^18: visits-5 density 0.9370, changes 17500, scaled 0.2832, changes/X 0.0668 | world 3x+5 reach-1 density 0.1415, changes 64674, scaled 1.0467, changes/X 0.2467
+  X=2^20: visits-5 density 0.9378, changes 67748, scaled 0.2889, changes/X 0.0646 | world 3x+5 reach-1 density 0.1411, changes 257786, scaled 1.0994, changes/X 0.2458
+  X=2^22: visits-5 density 0.9381, changes 264624, scaled 0.2959, changes/X 0.0631 | world 3x+5 reach-1 density 0.1407, changes 1027846, scaled 1.1494, changes/X 0.2451
+  X=2^24: visits-5 density 0.9381, changes 1032744, scaled 0.3016, changes/X 0.0616 | world 3x+5 reach-1 density 0.1405, changes 4103510, scaled 1.1982, changes/X 0.2446
+  X=2^26: visits-5 density 0.9381, changes 4042928, scaled 0.3072, changes/X 0.0602 | world 3x+5 reach-1 density 0.1405, changes 16399316, scaled 1.2460, changes/X 0.2444
+(i) pair of P: #{Y<=t<2Y: b5(81t+2) != b5(729t+20)}, ordered counts, scaled by sqrt(log2 Y)/Y
+  Y=2^8: (1,0): 12 scaled 0.1326 ; (0,1): 14 scaled 0.1547 ; unordered share 0.1016
+  Y=2^11: (1,0): 94 scaled 0.1522 ; (0,1): 94 scaled 0.1522 ; unordered share 0.0918
+  Y=2^14: (1,0): 736 scaled 0.1681 ; (0,1): 779 scaled 0.1779 ; unordered share 0.0925
+  Y=2^16: (1,0): 2936 scaled 0.1792 ; (0,1): 2861 scaled 0.1746 ; unordered share 0.0885
+(iii) minor-arc energy shares
+  visits-5 label               X=2^14 alpha=0.40 B=48.5: ||d||^2=1.5972e-02 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.0874; minor-arc energy share 0.9231
+  world 3x+5 reach-1 label     X=2^14 alpha=0.40 B=48.5: ||d||^2=5.9468e-02 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.0874; minor-arc energy share 0.8688
+  1[tau>4]chi (2^b<B)          X=2^14 alpha=0.40 B=48.5: ||d||^2=1.9369e-01 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.0874; minor-arc energy share 0.0000
+  1[tau>9]chi (2^b>B)          X=2^14 alpha=0.40 B=48.5: ||d||^2=1.5924e-01 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.0874; minor-arc energy share 0.0810
+  visits-5 label               X=2^14 alpha=0.45 B=78.8: ||d||^2=1.5972e-02 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.2303; minor-arc energy share 0.7800
+  world 3x+5 reach-1 label     X=2^14 alpha=0.45 B=78.8: ||d||^2=5.9468e-02 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.2303; minor-arc energy share 0.7207
+  1[tau>5]chi (2^b<B)          X=2^14 alpha=0.45 B=78.8: ||d||^2=1.7879e-01 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.2303; minor-arc energy share 0.0003
+  1[tau>10]chi (2^b>B)         X=2^14 alpha=0.45 B=78.8: ||d||^2=1.5667e-01 (S_X^2=X/sqrt(l)=4.3788e+03, ratio 0.0000); major-arc measure 0.2303; minor-arc energy share 0.0641
+  visits-5 label               X=2^16 alpha=0.40 B=84.4: ||d||^2=6.5111e-02 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.0662; minor-arc energy share 0.9350
+  world 3x+5 reach-1 label     X=2^16 alpha=0.40 B=84.4: ||d||^2=2.3782e-01 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.0662; minor-arc energy share 0.8729
+  1[tau>5]chi (2^b<B)          X=2^16 alpha=0.40 B=84.4: ||d||^2=7.1516e-01 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.0662; minor-arc energy share 0.0001
+  1[tau>10]chi (2^b>B)         X=2^16 alpha=0.40 B=84.4: ||d||^2=6.2670e-01 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.0662; minor-arc energy share 0.0662
+  visits-5 label               X=2^16 alpha=0.45 B=147.0: ||d||^2=6.5111e-02 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.2006; minor-arc energy share 0.7993
+  world 3x+5 reach-1 label     X=2^16 alpha=0.45 B=147.0: ||d||^2=2.3782e-01 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.2006; minor-arc energy share 0.7316
+  1[tau>6]chi (2^b<B)          X=2^16 alpha=0.45 B=147.0: ||d||^2=6.8536e-01 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.2006; minor-arc energy share 0.0002
+  1[tau>11]chi (2^b>B)         X=2^16 alpha=0.45 B=147.0: ||d||^2=6.1785e-01 (S_X^2=X/sqrt(l)=1.6384e+04, ratio 0.0000); major-arc measure 0.2006; minor-arc energy share 0.0550
+  visits-5 label               X=2^18 alpha=0.40 B=147.0: ||d||^2=2.5287e-01 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.0501; minor-arc energy share 0.9451
+  world 3x+5 reach-1 label     X=2^18 alpha=0.40 B=147.0: ||d||^2=9.3930e-01 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.0501; minor-arc energy share 0.8848
+  1[tau>6]chi (2^b<B)          X=2^18 alpha=0.40 B=147.0: ||d||^2=2.7415e+00 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.0501; minor-arc energy share 0.0002
+  1[tau>11]chi (2^b>B)         X=2^18 alpha=0.40 B=147.0: ||d||^2=2.4714e+00 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.0501; minor-arc energy share 0.0600
+  visits-5 label               X=2^18 alpha=0.45 B=274.4: ||d||^2=2.5287e-01 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.1746; minor-arc energy share 0.8169
+  world 3x+5 reach-1 label     X=2^18 alpha=0.45 B=274.4: ||d||^2=9.3930e-01 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.1746; minor-arc energy share 0.7613
+  1[tau>7]chi (2^b<B)          X=2^18 alpha=0.45 B=274.4: ||d||^2=2.6521e+00 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.1746; minor-arc energy share 0.0003
+  1[tau>12]chi (2^b>B)         X=2^18 alpha=0.45 B=274.4: ||d||^2=2.4397e+00 (S_X^2=X/sqrt(l)=6.1788e+04, ratio 0.0000); major-arc measure 0.1746; minor-arc energy share 0.0483
+./b3_labels 16 18  5.30s user 0.10s system 97% cpu 5.555 total

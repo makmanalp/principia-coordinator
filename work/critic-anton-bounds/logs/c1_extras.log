@@ -1,0 +1,9 @@
+(a) flat-E two-weight floor: d=0.937494 at x=1.49138, y=3^(1/4)x=1.96277 ; note's d_*=0.938484 ; ideal (4H-1)/3=0.933274
+(b) d=0.93849: L^13 <= 2^(3(d-d_*)L) from L ~ 1.85e+07, i.e. m=2^(3L) ~ 2^5.55e+07
+(b) d=0.93900: L^13 <= 2^(3(d-d_*)L) from L ~ 1.44e+05, i.e. m=2^(3L) ~ 2^4.32e+05
+(b) d=0.94000: L^13 <= 2^(3(d-d_*)L) from L ~ 4.41e+04, i.e. m=2^(3L) ~ 2^1.32e+05
+(b) d=0.94500: L^13 <= 2^(3(d-d_*)L) from L ~ 8.7e+03, i.e. m=2^(3L) ~ 2^2.61e+04
+(b) d=0.95000: L^13 <= 2^(3(d-d_*)L) from L ~ 4.58e+03, i.e. m=2^(3L) ~ 2^1.37e+04
+(c) j=12 N=4096 | c=5: losses 982 (sqrt(j)*losses/N=0.8305), parents past deadline 1800 | c=6: losses 896 (sqrt(j)*losses/N=0.7578), parents past deadline 1456 | c=8: losses 589 (sqrt(j)*losses/N=0.4981), parents past deadline 540 | c=12: losses 32 (sqrt(j)*losses/N=0.0271), parents past deadline 7
+(c) j=14 N=16384 | c=5: losses 3771 (sqrt(j)*losses/N=0.8612), parents past deadline 7061 | c=6: losses 3428 (sqrt(j)*losses/N=0.7829), parents past deadline 5341 | c=8: losses 1818 (sqrt(j)*losses/N=0.4152), parents past deadline 1509 | c=12: losses 73 (sqrt(j)*losses/N=0.0167), parents past deadline 23
+(c) j=16 N=65536 | c=5: losses 14552 (sqrt(j)*losses/N=0.8882), parents past deadline 28732 | c=6: losses 13266 (sqrt(j)*losses/N=0.8097), parents past deadline 19668 | c=8: losses 5579 (sqrt(j)*losses/N=0.3405), parents past deadline 4481 | c=12: losses 244 (sqrt(j)*losses/N=0.0149), parents past deadline 105

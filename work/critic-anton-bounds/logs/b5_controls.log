@@ -1,0 +1,10 @@
+(1) label changes per X at offset a
+  X=2^10: world 3x+5: a=1: 0.2441 a=3: 0.2490 a=5: 0.1816 a=25: 0.2246 | world 1 visits-5: a=1: 0.0957 a=5: 0.1230
+  X=2^14: world 3x+5: a=1: 0.2491 a=3: 0.2510 a=5: 0.1564 a=25: 0.2082 | world 1 visits-5: a=1: 0.0687 a=5: 0.0947
+  X=2^18: world 3x+5: a=1: 0.2467 a=3: 0.2467 a=5: 0.1398 a=25: 0.1907 | world 1 visits-5: a=1: 0.0668 a=5: 0.0909
+  X=2^22: world 3x+5: a=1: 0.2451 a=3: 0.2448 a=5: 0.1301 a=25: 0.1751 | world 1 visits-5: a=1: 0.0631 a=5: 0.0847
+  X=2^26: world 3x+5: a=1: 0.2444 a=3: 0.2442 a=5: 0.1227 a=25: 0.1653 | world 1 visits-5: a=1: 0.0602 a=5: 0.0811
+(2) world 3x+5: share of n in [1,2^20) with a counted merger of (n,n+a) by time 40
+  a=1: 0.0000 a=3: 0.0000 a=5: 0.4486 a=25: 0.2526
+(3) planted map: sqrt(sum over n=2^k 3^j (j>=2) of 240 sigma3(n) exp(-2 pi n/X)) / X^1.5
+  X=2^10: 3.7340 X=2^16: 5.1438 X=2^22: 6.2435 X=2^28: 7.1793 X=2^34: 8.0070 X=2^40: 8.7550
