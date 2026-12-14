@@ -15,12 +15,15 @@ Wake policy comes from log/mode, re-read on every poll: "day" (default), "night"
   sleep  only a human instruction / @user mention and hold expiry
 Everything else is stored as routine (urgent=false) and shows up as counts in `principia inbox`.
 
+Resources: every minute it also checks free disk (< 2 GB on the repo volume) and swap used (> 6 GB, from
+`sysctl vm.swapusage` or /proc/meminfo) and writes an URGENT "resource" event, at most once per 15 min per kind.
+
 usage: principia watchd [--chat-every 60] [--queue-every 300] [--once]     (--once: one poll round, for tests)
 Only one daemon runs at a time (log/watchd.pid). SIGTERM stops it cleanly.
 """
-import json, os, signal, subprocess, sys, time
+import json, os, re, signal, subprocess, sys, time
 
-from principia import config, paths, watch, watchall
+from principia import config, guard, paths, watch, watchall
 
 INBOX = paths.LOG / "inbox.jsonl"
 MODE_FILE = paths.LOG / "mode"
@@ -28,6 +31,10 @@ WANT_PARTS = paths.LOG / "want-parts"  # touch it to be woken for new actionable
 PIDFILE = paths.LOG / "watchd.pid"
 STATE = paths.LOG / "watchd_state.json"
 MODES = ("day", "night", "sleep")
+SWAP_ALERT_GB = 6.0
+DISK_ALERT_GB = guard.MIN_FREE_GB
+ALERT_EVERY = 900  # s between two alerts of one kind
+_last_alert = {}
 
 
 def read_mode():
@@ -59,6 +66,47 @@ def emit(kind, text, mode=None, urgent=None, path=None):
     with open(path or INBOX, "a") as f:
         f.write(line + "\n")
     return urgent
+
+
+def swap_used_gb():
+    """Swap in use in GB (macOS `sysctl vm.swapusage`, Linux /proc/meminfo), None if unknown."""
+    try:
+        if sys.platform == "darwin":
+            out = subprocess.run(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, timeout=10).stdout
+            m = re.search(r"used\s*=\s*([\d.]+)([KMGT])", out)
+            if not m:
+                return None
+            return float(m.group(1)) * {"K": 2 ** -20, "M": 2 ** -10, "G": 1, "T": 2 ** 10}[m.group(2)]
+        info = dict(l.split(":", 1) for l in open("/proc/meminfo") if ":" in l)
+        kb = int(info["SwapTotal"].split()[0]) - int(info["SwapFree"].split()[0])
+        return kb / 2 ** 20
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return None
+
+
+def check_resources(now=None, path=None):
+    """URGENT inbox events for low disk / heavy swap, rate-limited per kind. Returns the number emitted."""
+    now = time.time() if now is None else now
+    path = str(path or paths.ROOT)
+    alerts = []
+    try:
+        free = guard.free_gb(path)
+    except OSError:
+        free = None
+    if free is not None and free < DISK_ALERT_GB:
+        alerts.append(("disk", f"URGENT: free disk {free:.2f} GB < {DISK_ALERT_GB:g} GB on {path}: stop or shrink "
+                               f"jobs (`./p jobs list`), clear scratch; new jobs refuse to start"))
+    sw = swap_used_gb()
+    if sw is not None and sw > SWAP_ALERT_GB:
+        alerts.append(("swap", f"URGENT: swap used {sw:.1f} GB > {SWAP_ALERT_GB:g} GB: a process is too big; "
+                               f"check `./p jobs list` and stop the heaviest (chunk it instead)"))
+    n = 0
+    for kind, text in alerts:
+        if now - _last_alert.get(kind, float("-inf")) >= ALERT_EVERY:
+            _last_alert[kind] = now
+            emit("resource", text, urgent=True)
+            n += 1
+    return n
 
 
 def poll_chat(state, last_err=[None]):
@@ -136,9 +184,15 @@ def main(argv=None):
     signal.signal(signal.SIGINT, lambda *_: stop.append(1))
     try:
         state = watch.load_state()
-        next_chat = next_q = 0.0
+        next_chat = next_q = next_res = 0.0
         while not stop:
             now = time.time()
+            if now >= next_res:
+                next_res = now + 60
+                try:
+                    check_resources(now)
+                except Exception as e:
+                    emit("error", f"watchd resource check failed: {e!r}", urgent=False)
             if now >= next_chat:
                 next_chat = now + chat_every
                 try:

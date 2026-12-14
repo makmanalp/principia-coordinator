@@ -1,0 +1,23 @@
+$ ./p controls run all --kind pair --input work/matrix/inputs/merge_u1.json --depth 16 --mode scaled
+collatz      n.a.   -          | not a 3x+D world: no scaled transfer
+w-1          blind  scaled   instances=2000 failed=857 merge_share_k16=0.385147  | n=1: fate(1)=1, fate(0)=0
+w5           blind  scaled   instances=2000 failed=653 merge_share_k16=0.385147  | n=1: fate(1)=1, fate(6)=19
+w7           holds  scaled   instances=2000 failed=0 merge_share_k16=0.385147
+w13          blind  scaled   instances=2000 failed=510 merge_share_k16=0.385147  | n=6: fate(6)=1, fate(19)=131
+w31          holds  scaled   instances=2000 failed=0 merge_share_k16=0.385147
+w37          blind  scaled   instances=2000 failed=879 merge_share_k16=0.385147  | n=2: fate(2)=19, fate(39)=23
+w233         blind  scaled   instances=2000 failed=448 merge_share_k16=0.385147  | n=7: fate(7)=5, fate(240)=919
+w269         blind  scaled   instances=2000 failed=574 merge_share_k16=0.385147  | n=2: fate(2)=331, fate(271)=211
+w-139        blind  scaled   instances=2000 failed=167 merge_share_k16=0.385147  | n=139: fate(139)=139, fate(0)=0
+5x+1         n.a.   -          | not a 3x+D world: no scaled transfer
+matthews     n.a.   -          | not a 3x+D world: no scaled transfer
+ouroboros    n.a.   -          | not a 3x+D world: no scaled transfer
+planted3     n.a.   -          | not a 3x+D world: no scaled transfer
+planted3pow  n.a.   -          | not a 3x+D world: no scaled transfer
+plant5       n.a.   -          | not a 3x+D world: no scaled transfer
+visits5      n.a.   -          | not a 3x+D world: no scaled transfer
+mod5-w5      holds  scaled   instances=2000 failed=0 merge_share_k16=0.385147
+pm17-w-1     blind  scaled   instances=2000 failed=950 merge_share_k16=0.385147  | n=1: fate(1)=(1, None), fate(0)=(0, None)
+pm5-w-1      blind  scaled   instances=2000 failed=900 merge_share_k16=0.385147  | n=1: fate(1)=(1, None), fate(0)=(0, None)
+pm23-w5      blind  scaled   instances=2000 failed=665 merge_share_k16=0.385147  | n=1: fate(1)=(1, None), fate(6)=(19, None)
+

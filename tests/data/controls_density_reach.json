@@ -1,0 +1,1 @@
+{"quantity": "reach", "bound": ">=", "f": "0.01*x", "xmin": 512, "odd": true}

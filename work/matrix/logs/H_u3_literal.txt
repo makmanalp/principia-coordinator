@@ -1,0 +1,23 @@
+$ ./p controls run all --kind pair --input work/matrix/inputs/merge_u3.json --depth 16 --mode literal
+collatz      holds  literal  instances=2000 failed=0 merge_share_k16=0.138901
+w-1          blind  literal  instances=2000 failed=1240 merge_share_k16=0.138901  | n=2: fate(2)=1, fate(5)=5
+w5           breaks literal  instances=2000 failed=1535 merge_share_k16=0.0  | no merge at depth 16  | n=2: fate(2)=1, fate(5)=5
+w7           breaks literal  instances=2000 failed=571 merge_share_k16=0.0  | no merge at depth 16  | n=4: fate(4)=5, fate(7)=7
+w13          breaks literal  instances=2000 failed=1438 merge_share_k16=0.0  | no merge at depth 16  | n=10: fate(10)=1, fate(13)=13
+w31          breaks literal  instances=2000 failed=128 merge_share_k16=0.0  | no merge at depth 16  | n=28: fate(28)=13, fate(31)=31
+w37          breaks literal  instances=2000 failed=1329 merge_share_k16=0.0  | no merge at depth 16  | n=4: fate(4)=19, fate(7)=29
+w233         breaks literal  instances=2000 failed=1010 merge_share_k16=0.0  | no merge at depth 16  | n=12: fate(12)=5, fate(15)=919
+w269         breaks literal  instances=2000 failed=1715 merge_share_k16=0.0  | no merge at depth 16  | n=4: fate(4)=331, fate(7)=55
+w-139        breaks literal  instances=2000 failed=261 merge_share_k16=0.0  | no merge at depth 16  | n=136: fate(136)=-6422, fate(139)=139
+5x+1         blind  literal  instances=2000 failed=433 merge_share_k16=0.04509  | n=2: fate(2)=1, fate(5)=13
+matthews     breaks literal  instances=2000 failed=19 merge_share_k16=0.0  | no merge at depth 16  | n=2: fate(2)=0, fate(5)='div'
+ouroboros    breaks literal  instances=2000 failed=90 merge_share_k16=0.0  | no merge at depth 16  | n=2: fate(2)=1, fate(5)=5
+planted3     breaks literal  instances=2000 failed=0 merge_share_k16=0.0  | no merge at depth 16
+planted3pow  blind  literal  instances=2000 failed=52 merge_share_k16=None  | n=6: fate(6)=1, fate(9)='div'
+plant5       blind  literal  instances=2000 failed=216 merge_share_k16=None  | n=2: fate(2)=1, fate(5)=5
+visits5      blind  literal  instances=2000 failed=216 merge_share_k16=0.138901  | n=2: fate(2)=False, fate(5)=True
+mod5-w5      breaks literal  instances=2000 failed=800 merge_share_k16=0.0  | no merge at depth 16  | n=2: fate(2)=False, fate(5)=True
+pm17-w-1     blind  literal  instances=2000 failed=1349 merge_share_k16=0.138901  | n=2: fate(2)=(1, None), fate(5)=(5, None)
+pm5-w-1      blind  literal  instances=2000 failed=1302 merge_share_k16=0.138901  | n=2: fate(2)=(1, None), fate(5)=(5, None)
+pm23-w5      breaks literal  instances=2000 failed=1546 merge_share_k16=0.0  | no merge at depth 16  | n=2: fate(2)=(1, None), fate(5)=(5, None)
+

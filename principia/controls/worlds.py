@@ -21,7 +21,10 @@ DIV = "div"
 
 
 class World:
-    def __init__(self, name, mp, overrides=None, pow3_from=None, scale=None, bits=256, max_steps=200000):
+    CACHE_MAX = 1 << 19     # cycle_of memo entries kept (~50-100 MB); cleared when full, never grows past it
+
+    def __init__(self, name, mp, overrides=None, pow3_from=None, scale=None, bits=256, max_steps=200000,
+                 cache_max=None):
         self.name, self.map = name, mp
         self.overrides = dict(overrides or {})
         self.pow3_from = pow3_from
@@ -29,6 +32,7 @@ class World:
         self.bits, self.max_steps = bits, max_steps
         self.pure = not self.overrides and pow3_from is None
         self._cache = {}
+        self.cache_max = self.CACHE_MAX if cache_max is None else cache_max
 
     def step(self, n):
         o = self.overrides.get(n)
@@ -61,6 +65,8 @@ class World:
         c = self._cache
         if n in c:
             return c[n]
+        if len(c) > self.cache_max:                 # bounded memo: drop it all (cheap, keeps the peak flat)
+            c.clear()
         path, x, seen, lim = [], n, set(), 1 << self.bits
         while x not in c and x not in seen:
             if len(path) >= self.max_steps or abs(x) > lim:
@@ -102,6 +108,8 @@ class Label:
         self.kind, self.arg = kind, (int(arg) if arg else None)
         self._memo = {}
 
+    MEMO_MAX = 1 << 18
+
     def __call__(self, w, n):
         if self.kind == "cycle":
             return w.cycle_of(n)
@@ -110,6 +118,8 @@ class Label:
         key = (id(w), n)
         if key in self._memo:
             return self._memo[key]
+        if len(self._memo) > self.MEMO_MAX:
+            self._memo.clear()
         path, cyc = w.orbit(n)
         full = path + (cyc or [])
         if self.kind == "visits":

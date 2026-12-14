@@ -1,0 +1,2 @@
+$ ./p controls run collatz,5x+1 --kind density --input work/matrix/inputs/lau_reach.json --samples 12
+

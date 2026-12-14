@@ -1,0 +1,23 @@
+$ ./p controls run all --kind pair --input work/matrix/inputs/merge_u3.json --depth 16 --mode scaled
+collatz      n.a.   -          | not a 3x+D world: no scaled transfer
+w-1          blind  scaled   instances=2000 failed=1241 merge_share_k16=0.138901  | n=1: fate(1)=1, fate(-2)=-2
+w5           blind  scaled   instances=2000 failed=932 merge_share_k16=0.138901  | n=2: fate(2)=1, fate(17)=19
+w7           holds  scaled   instances=2000 failed=0 merge_share_k16=0.138901
+w13          blind  scaled   instances=2000 failed=788 merge_share_k16=0.138901  | n=3: fate(3)=1, fate(42)=131
+w31          holds  scaled   instances=2000 failed=0 merge_share_k16=0.138901
+w37          blind  scaled   instances=2000 failed=1166 merge_share_k16=0.138901  | n=1: fate(1)=19, fate(112)=29
+w233         blind  scaled   instances=2000 failed=662 merge_share_k16=0.138901  | n=4: fate(4)=5, fate(703)=1015
+w269         blind  scaled   instances=2000 failed=868 merge_share_k16=0.138901  | n=3: fate(3)=139, fate(810)=287
+w-139        blind  scaled   instances=2000 failed=188 merge_share_k16=0.138901  | n=139: fate(139)=139, fate(-278)=-278
+5x+1         n.a.   -          | not a 3x+D world: no scaled transfer
+matthews     n.a.   -          | not a 3x+D world: no scaled transfer
+ouroboros    n.a.   -          | not a 3x+D world: no scaled transfer
+planted3     n.a.   -          | not a 3x+D world: no scaled transfer
+planted3pow  n.a.   -          | not a 3x+D world: no scaled transfer
+plant5       n.a.   -          | not a 3x+D world: no scaled transfer
+visits5      n.a.   -          | not a 3x+D world: no scaled transfer
+mod5-w5      holds  scaled   instances=2000 failed=0 merge_share_k16=0.138901
+pm17-w-1     blind  scaled   instances=2000 failed=1350 merge_share_k16=0.138901  | n=1: fate(1)=(1, None), fate(-2)=(-2, None)
+pm5-w-1      blind  scaled   instances=2000 failed=1302 merge_share_k16=0.138901  | n=1: fate(1)=(1, None), fate(-2)=(-2, None)
+pm23-w5      blind  scaled   instances=2000 failed=947 merge_share_k16=0.138901  | n=2: fate(2)=(1, None), fate(17)=(19, None)
+

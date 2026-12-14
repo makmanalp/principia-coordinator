@@ -1,0 +1,13 @@
+[
+ {"name": "id-json", "kind": "identity", "input": "tests/data/controls_identity.json", "kw": {"samples": 40}},
+ {"name": "id-forest3", "kind": "identity", "input": "tests/data/controls_forest3.tsv", "kw": {"samples": 30}},
+ {"name": "chain-s1", "kind": "chain", "input": "tests/data/controls_stage1_subset.tsv", "kw": {"samples": 60}},
+ {"name": "chain-s1-lit", "kind": "chain", "input": "tests/data/controls_stage1_subset.tsv", "kw": {"samples": 50, "mode": "literal"}},
+ {"name": "pair-a6", "kind": "pair", "input": "tests/data/controls_pair_a6.json", "kw": {"samples": 300, "depth": 8}},
+ {"name": "pair-arms", "kind": "pair", "input": "tests/data/controls_pair_arms.json", "kw": {"samples": 200, "depth": 6, "mode": "literal"}},
+ {"name": "dens-fail-le", "kind": "density", "input": "tests/data/controls_density_fail.json", "kw": {"samples": 4}},
+ {"name": "dens-reach-ge", "kind": "density", "input": "tests/data/controls_density_reach.json", "kw": {"samples": 4}},
+ {"name": "dens-visits", "kind": "density", "input": "tests/data/controls_density_fail.json", "kw": {"samples": 3, "label": "visits:5"}},
+ {"name": "dens-sees", "kind": "density", "input": "tests/data/controls_density_sees.json", "kw": {"samples": 3}},
+ {"name": "pair-a6-scaled", "kind": "pair", "input": "tests/data/controls_pair_a6.json", "kw": {"samples": 100, "depth": 6, "mode": "scaled"}}
+]

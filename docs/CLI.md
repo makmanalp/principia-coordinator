@@ -47,7 +47,7 @@ Never page `read_research_notes` (~48k chars a call) or use `collatz_do search` 
 | 2-adic affine forest from a ray config | `./p affine run CONFIG --out DIR` (pool, price re-check, labels, forest, exact-integer replay, tiling, R_d, sha manifest); `affine estimate CONFIG` sizes a run first; `replay`, `rd`, `manifest`, `contacts` |
 | check someone else's forest | `./p affine check-export DIR [--hull F]` (strict data-only verifier; write a small adapter for their format, never run their code) |
 | 3-adic class forests on row (2,1) lines | `./p affine ternary`, `ternary-scan`, `ternary-gen`; sieved mode via a `[hull]` config table. Details: principia/affine/README.md; configs in principia/affine/rays/ |
-| run a long computation | `./p jobs run <name> --owner <you> -- <cmd>` (detached; log/jobs/<name>.log; exit status recorded) |
+| run a long computation | `./p jobs run <name> --owner <you> [--min-free-gb 2] -- <cmd>` (detached; log/jobs/<name>.log; exit status recorded; refuses to start below 2 GB free disk) |
 | watch / stop it | `./p jobs list [--owner W] [--all]`, `./p jobs tail <name> [-n N]`, `./p jobs stop <name>\|--owner W`, `./p jobs gc`. Signals only recorded jobs whose pid and OS start time match; `./p finish` stops your leftovers |
 | wait for a job, cache warm | `./p wait --job <name> --wake 270` (Bash `run_in_background`): every ~270 s one line (alive, elapsed, last log line), rerun it; at the end `DONE`/`ENDED job <name> exit=<n>` and at most 10 log lines. Cap `--max-min` (default 180) |
 | wait for a Lean check | `./p wait --check <id> --wake 270 --part <part> --thread "<thread>"` (rerun on each `WAITING`; ends DONE / FAILED / TIMEOUT / GAVE UP, `UPDATE DUE` near the hold lapse, or early on a thread post) |
@@ -57,13 +57,25 @@ Never page `read_research_notes` (~48k chars a call) or use `collatz_do search` 
 
 `./p controls list` (registry: id, CONTROLS.md rows, world, label; manual rows with the reason),
 `./p controls run <id|id,id|row:N|all> --kind identity|chain|pair|density --input FILE [--mode auto|scaled|literal]
-[--samples N] [--depth k] [--label cycle|visits:v|mod:q|entrance:m] [--meta k=v,…] [--json]` (one line per control:
+[--samples N] [--depth k] [--label cycle|visits:v|mod:q|entrance:m] [--meta k=v,…] [--json]
+[--chunk N] [--jobs J] [--out DIR] [--max-mem-mb 3000] [--min-free-gb 2] [--in-process]` (one line per control:
 verdict, mode, counts, first witness), `./p controls matrix --kind K --input FILE [--name A]` (one approach's cell row
 across all controls, JSON for work/viz-ideas), `./p controls cycle WORD [--d D]` (row 3: rational cycle of a parity
 word). Verdicts: **breaks** (the candidate's mechanics fail there: the control has teeth), **blind** (mechanics go
 through although the control's conclusion is false there), **sees** (density bound holds and predicts the failures),
 **holds** (no failure sampled), **n.a.**. Mode `scaled` moves world-1 constants into 3x+D along x -> Dx (row 1, and
 row 2's (1/5)Z); `literal` keeps the integers; `auto` = scaled for identity/chain on 3x+D worlds.
+
+**Map/reduce (default since the 14 Dec disk-full incident).** Each (control, chunk) cell runs in its own short-lived
+process (`./p controls map …`) that streams `--chunk N` items (identity rows, chain buyer positions, pair n, density
+n; defaults 2000 / 2000 / 2000 / 100000), appends one JSON line (counts, first witnesses, its peak RSS) to
+`DIR/<control>.jsonl` and exits. Controls run one after another, at most `--jobs J` cells at once (default 1).
+`./p controls reduce <DIR|cell.jsonl …> [--json]` merges chunk lines into the verdicts (identical to a one-chunk
+run; `run` does it for you and prints `peak RSS per cell` on stderr). Every process aborts cleanly above
+`--max-mem-mb` (RLIMIT_AS on Linux, an RSS check every few hundred items everywhere) and every run refuses to start,
+or stops, below `--min-free-gb` free disk. Orbit caches are bounded (2^19 entries per world). `--in-process` keeps
+everything in one process (small inputs only). **Never `run all` on a big input without `--chunk`**, and keep
+density `--samples` modest (5x+1 runs ~0.4 ms per n: 2^21 n is ~15 min).
 
 Input formats (JSON with these keys, or the TSV shown):
 - identity: TSV rows `xc xs i yc ys j` = T^i(xc + xs t) = T^j(yc + ys t), or `{"rows": [{"x": [xc, xs], "i": i, "y": [yc, ys], "j": j}]}`.

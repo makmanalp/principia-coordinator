@@ -1,0 +1,153 @@
+## 5 5 22 3 0
+d=5 m=5 j=22 arrived=419429 capped=1383133
+e=4 entrance=25 count=393522
+e=6 entrance=105 count=1
+e=8 entrance=425 count=9805
+e=10 entrance=1705 count=15859
+e=12 entrance=6825 count=1
+e=14 entrance=27305 count=36
+e=16 entrance=109225 count=187
+e=18 entrance=436905 count=1
+e=20 entrance=1747625 count=17
+## 5 19 22 3 0
+d=5 m=19 j=22 arrived=92583 capped=339377
+e=3 entrance=49 count=86164
+e=5 entrance=201 count=1
+e=7 entrance=809 count=2663
+e=9 entrance=3241 count=3642
+e=11 entrance=12969 count=1
+e=13 entrance=51881 count=86
+e=15 entrance=207529 count=18
+e=17 entrance=830121 count=1
+e=19 entrance=3320489 count=7
+## 5 23 22 3 0
+d=5 m=23 j=22 arrived=194140 capped=145236
+e=2 entrance=29 count=83364
+e=4 entrance=121 count=106807
+e=6 entrance=489 count=1
+e=8 entrance=1961 count=644
+e=10 entrance=7849 count=3006
+e=12 entrance=31401 count=1
+e=14 entrance=125609 count=307
+e=16 entrance=502441 count=9
+e=18 entrance=2009769 count=1
+## 5 187 22 3 0
+d=5 m=187 j=22 arrived=68043 capped=77190
+e=3 entrance=497 count=7277
+e=5 entrance=1993 count=60386
+e=7 entrance=7977 count=1
+e=9 entrance=31913 count=194
+e=11 entrance=127657 count=181
+e=13 entrance=510633 count=1
+e=15 entrance=2042537 count=3
+## 5 347 22 3 0
+d=5 m=347 j=22 arrived=53323 capped=0
+e=2 entrance=461 count=48132
+e=4 entrance=1849 count=4518
+e=6 entrance=7401 count=1
+e=8 entrance=29609 count=183
+e=10 entrance=118441 count=484
+e=12 entrance=473769 count=1
+e=14 entrance=1895081 count=4
+## 7 7 22 3 0
+d=7 m=7 j=22 arrived=299592 capped=0
+e=4 entrance=35 count=281037
+e=6 entrance=147 count=1
+e=8 entrance=595 count=7031
+e=10 entrance=2387 count=11341
+e=12 entrance=9555 count=1
+e=14 entrance=38227 count=29
+e=16 entrance=152915 count=139
+e=18 entrance=611667 count=1
+e=20 entrance=2446675 count=12
+## 37 37 22 3 0
+d=37 m=37 j=22 arrived=56679 capped=0
+e=4 entrance=185 count=53056
+e=6 entrance=777 count=1
+e=8 entrance=3145 count=1389
+e=10 entrance=12617 count=2196
+e=12 entrance=50505 count=1
+e=14 entrance=202057 count=7
+e=16 entrance=808265 count=28
+e=18 entrance=3233097 count=1
+## 13 13 22 3 0
+d=13 m=13 j=22 arrived=161318 capped=934419
+e=4 entrance=65 count=151099
+e=6 entrance=273 count=1
+e=8 entrance=1105 count=3851
+e=10 entrance=4433 count=6267
+e=12 entrance=17745 count=1
+e=14 entrance=70993 count=18
+e=16 entrance=283985 count=77
+e=18 entrance=1135953 count=1
+e=20 entrance=4543825 count=3
+## 31 31 22 3 0
+d=31 m=31 j=22 arrived=67649 capped=0
+e=4 entrance=155 count=63321
+e=6 entrance=651 count=1
+e=8 entrance=2635 count=1664
+e=10 entrance=10571 count=2622
+e=12 entrance=42315 count=1
+e=14 entrance=169291 count=9
+e=16 entrance=677195 count=30
+e=18 entrance=2708811 count=1
+## -1 5 22 3 0
+d=-1 m=5 j=22 arrived=680066 capped=729892
+e=2 entrance=7 count=562193
+e=4 entrance=27 count=1
+e=6 entrance=107 count=59520
+e=8 entrance=427 count=55374
+e=10 entrance=1707 count=1
+e=12 entrance=6827 count=627
+e=14 entrance=27307 count=2255
+e=16 entrance=109227 count=1
+e=18 entrance=436907 count=87
+e=20 entrance=1747627 count=7
+## -1 17 22 3 0
+d=-1 m=17 j=22 arrived=729891 capped=0
+e=2 entrance=23 count=96472
+e=4 entrance=91 count=628930
+e=6 entrance=363 count=1
+e=8 entrance=1451 count=1592
+e=10 entrance=5803 count=2796
+e=12 entrance=23211 count=1
+e=14 entrance=92843 count=82
+e=16 entrance=371371 count=14
+e=18 entrance=1485483 count=1
+e=20 entrance=5941931 count=1
+e=22 entrance=23767723 count=1
+## 1 13 22 5 0
+d=1 m=13 j=22 arrived=6683 capped=1560
+e=5 entrance=138 count=3028
+e=9 entrance=2218 count=2020
+e=13 entrance=35498 count=1445
+e=17 entrance=567978 count=190
+## 1 17 22 5 0
+d=1 m=17 j=22 arrived=1559 capped=0
+e=3 entrance=45 count=1517
+e=7 entrance=725 count=1
+e=11 entrance=11605 count=30
+e=15 entrance=185685 count=4
+e=19 entrance=2970965 count=7
+## 1 1 22 3 1
+d=1 m=1 j=22 arrived=1398100 capped=0
+e=4 entrance=5 count=1311669
+e=8 entrance=85 count=32989
+e=10 entrance=341 count=52634
+e=14 entrance=5461 count=112
+e=16 entrance=21845 count=653
+e=20 entrance=349525 count=41
+e=22 entrance=1398101 count=2
+## 1 1 22 3 0
+d=1 m=1 j=22 arrived=2097151 capped=0
+e=4 entrance=5 count=1967557
+e=6 entrance=21 count=1
+e=8 entrance=85 count=49456
+e=10 entrance=341 count=78903
+e=12 entrance=1365 count=1
+e=14 entrance=5461 count=173
+e=16 entrance=21845 count=991
+e=18 entrance=87381 count=1
+e=20 entrance=349525 count=65
+e=22 entrance=1398101 count=3
+## 5 5 26 3 0

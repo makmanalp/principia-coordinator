@@ -1,0 +1,23 @@
+$ ./p controls run all --kind identity --input work/matrix/inputs/shield_chart.tsv
+collatz      holds  literal  rows=2 symbolic=2 instances=400 mech_fail=0 off_target=0
+w-1          blind  scaled   rows=2 symbolic=2 instances=402 mech_fail=0 off_target=129  | row 0 t=4: x=351340622 has fate 5, not 1
+w5           blind  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=166  | row 0 t=1: x=3957350522 has fate 187, not 1
+w7           holds  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=0
+w13          blind  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=124  | row 0 t=-1: x=9309559306 has fate 287, not 1
+w31          holds  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=0
+w37          blind  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=161  | row 0 t=1: x=27542967994 has fate 29, not 19
+w233         blind  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=143  | row 0 t=1: x=172004875010 has fate 1663, not 5
+w269         blind  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=322  | row 0 t=1: x=198538694666 has fate 55, not 331
+w-139        holds  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=0
+5x+1         breaks literal  rows=2 symbolic=0 instances=400 mech_fail=400 off_target=0  | row 0 t=0: T^7(737050546) != T^27(13088342098)
+matthews     breaks literal  rows=2 symbolic=0 instances=400 mech_fail=400 off_target=0  | row 0 t=0: T^7(737050546) != T^27(13088342098)
+ouroboros    breaks literal  rows=2 symbolic=0 instances=400 mech_fail=400 off_target=0  | row 0 t=0: T^7(737050546) != T^27(13088342098)
+planted3     holds  literal  rows=2 symbolic=2 instances=400 mech_fail=0 off_target=0
+planted3pow  holds  literal  rows=2 symbolic=0 instances=400 mech_fail=0 off_target=0
+plant5       blind  literal  rows=2 symbolic=0 instances=400 mech_fail=0 off_target=369  | row 0 t=1: x=1009148338 has fate 5, not 1
+visits5      blind  literal  rows=2 symbolic=2 instances=400 mech_fail=0 off_target=369  | row 0 t=1: x=1009148338 has fate True, not False
+mod5-w5      holds  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=0
+pm17-w-1     blind  scaled   rows=2 symbolic=2 instances=402 mech_fail=0 off_target=129  | row 0 t=4: x=351340622 has fate (5, None), not (1, None)
+pm5-w-1      blind  scaled   rows=2 symbolic=2 instances=402 mech_fail=0 off_target=129  | row 0 t=4: x=351340622 has fate (5, 7), not (1, None)
+pm23-w5      blind  scaled   rows=2 symbolic=2 instances=400 mech_fail=0 off_target=166  | row 0 t=1: x=3957350522 has fate (187, None), not (1, None)
+

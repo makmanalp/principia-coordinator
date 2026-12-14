@@ -1,0 +1,23 @@
+$ ./p controls run all --kind chain --input work/fee-halving/calls_stage2.tsv --meta clock=8,modulus=2304,initial=1810,bound_bits=68
+collatz      holds  literal  buyers=2000 unlocated=0 mech_fail=0 failed=0 unsound=0 no_descent=0 neg_t=0
+w-1          blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=1136 unsound=0 no_descent=0 neg_t=0  | least failed buyer 494 (fates 17 / 5)
+w5           blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=955 unsound=0 no_descent=0 neg_t=899  | least failed buyer 15962 (fates 1 / 19)
+w7           holds  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=0 unsound=0 no_descent=0 neg_t=1125
+w13          blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=952 unsound=0 no_descent=0 neg_t=1531  | least failed buyer 490 (fates 287 / 1)
+w31          holds  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=0 unsound=0 no_descent=0 neg_t=1815
+w37          blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=1131 unsound=0 no_descent=0 neg_t=1853  | least failed buyer 154 (fates 23 / 29)
+w233         blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=631 unsound=0 no_descent=0 neg_t=1973  | least failed buyer 2402 (fates 1555 / 5)
+w269         blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=1043 unsound=0 no_descent=0 neg_t=1978  | least failed buyer 746 (fates 347 / 319)
+w-139        blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=421 unsound=0 no_descent=0 neg_t=0  | least failed buyer 6458 (fates 3511 / -6422)
+5x+1         breaks literal  buyers=2000 unlocated=0 mech_fail=2000 failed=0 unsound=0 no_descent=0 neg_t=0  | buyer 1810 (t=0): chain identity fails at hop 0 entry
+matthews     breaks literal  buyers=2000 unlocated=0 mech_fail=2000 failed=0 unsound=0 no_descent=0 neg_t=0  | buyer 1810 (t=0): chain identity fails at hop 0 entry
+ouroboros    breaks literal  buyers=2000 unlocated=0 mech_fail=2000 failed=0 unsound=0 no_descent=0 neg_t=0  | buyer 1810 (t=0): chain identity fails at hop 0 entry
+planted3     holds  literal  buyers=2000 unlocated=0 mech_fail=0 failed=0 unsound=0 no_descent=0 neg_t=0
+planted3pow  holds  literal  buyers=2000 unlocated=0 mech_fail=0 failed=0 unsound=0 no_descent=0 neg_t=0
+plant5       blind  literal  buyers=2000 unlocated=0 mech_fail=0 failed=194 unsound=0 no_descent=0 neg_t=0  | least failed buyer 31762 (fates 5 / 1)
+visits5      blind  literal  buyers=2000 unlocated=0 mech_fail=0 failed=194 unsound=0 no_descent=0 neg_t=0  | least failed buyer 31762 (fates True / False)
+mod5-w5      holds  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=0 unsound=0 no_descent=0 neg_t=899
+pm17-w-1     blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=1181 unsound=0 no_descent=0 neg_t=0  | least failed buyer 494 (fates (17, 91) / (5, None))
+pm5-w-1      blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=1191 unsound=0 no_descent=0 neg_t=0  | least failed buyer 494 (fates (17, None) / (5, 7))
+pm23-w5      blind  scaled   buyers=2000 unlocated=0 mech_fail=0 failed=960 unsound=0 no_descent=0 neg_t=899  | least failed buyer 15962 (fates (1, None) / (19, None))
+

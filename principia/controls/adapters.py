@@ -17,6 +17,7 @@ again); `literal` evaluates the same integers under the control's map.  `auto`: 
 from __future__ import annotations
 
 import ast
+import itertools
 import json
 import math
 import operator
@@ -48,9 +49,11 @@ def _meta(lines):
 
 def load(path, kind, meta_override=None):
     """Read a candidate file of the given kind into a plain dict."""
-    text = open(path).read()
-    if text.lstrip().startswith("{"):
-        d = json.loads(text)
+    with open(path) as fh:
+        is_json = fh.read(4096).lstrip().startswith("{")
+    if is_json:
+        with open(path) as fh:
+            d = json.load(fh)
         d.setdefault("kind", kind)
         if d["kind"] != kind:
             raise ValueError("input says kind %r but --kind %s" % (d["kind"], kind))
@@ -58,17 +61,14 @@ def load(path, kind, meta_override=None):
         if kind == "chain" and "tsv" in d:
             d = dict(load_chain_tsv(d["tsv"], d), **{k: v for k, v in d.items() if k != "tsv"})
         return d
-    lines = text.splitlines()
-    meta = dict(_meta(lines), **(meta_override or {}))
-    if kind == "identity":
-        rows = []
-        for ln in lines:
-            f = ln.split()
-            if not f or ln.startswith("#") or not f[0].lstrip("-").isdigit():
-                continue
-            xc, xs, i, yc, ys, j = _ints(f, 6, "identity row")
-            rows.append({"x": [xc, xs], "i": i, "y": [yc, ys], "j": j})
-        return dict(meta, kind=kind, rows=rows)
+    with open(path) as fh:                      # stage data from the comment lines (streamed)
+        meta = _meta(ln for ln in fh if ln.startswith("#"))
+    meta.update(meta_override or {})
+    if kind == "identity":                      # rows are streamed from the file (identity_rows), never loaded
+        cand = dict(meta, kind=kind, rows_file=path)
+        for _ in identity_rows(cand):           # validate the rows now (one streaming pass)
+            pass
+        return cand
     if kind == "chain":
         return load_chain_tsv(path, meta)
     if kind == "pair":
@@ -118,15 +118,6 @@ def _arm(arm, x, D):
     return arm[0] * x + D * arm[1]
 
 
-def _result(ctl, verdict, mode, counts, witness=None, note=None):
-    return {"control": ctl.id, "rows": ctl.rows, "verdict": verdict, "mode": mode, "counts": counts,
-            "witness": witness, "note": note}
-
-
-def _na(ctl, why):
-    return _result(ctl, "n.a.", None, {}, note=why)
-
-
 def _instances(c, s, D, samples):
     """t -> D c + s t: t = 0.. (literal, D = 1) or t = 0, +-1, +-2, ... (scaled), skipping t = 0 mod D when
     |D| > 1 (those points are D times world-1 points)."""
@@ -159,20 +150,76 @@ def _target(ctl, lab, D):
     return lab(ctl.world, 1)
 
 
+# ---------------------------------------------------------------------------------------------- map/reduce frame
+#
+# Every evaluator is a map over one chunk of its work items plus a reduce over the chunk lines:
+#   identity  items = candidate rows (streamed from a TSV)      chain    items = positions in the buyer sequence
+#   pair      items = n = 1..samples                            density  items = n = 1..xmax
+# map_cell(ctl, kind, cand, start, count, prior) -> one JSON-able line {control, kind, mode, start, count, done,
+# counts, wit, ctx, na}; reduce_cell(lines) -> the cell result.  run() = all chunks in this process, then reduce.
+
+
+def _line(ctl, kind, md, start, count, done, counts, wit=None, ctx=None, na=None):
+    return {"control": ctl.id, "rows": ctl.rows, "kind": kind, "mode": md, "start": start, "count": count,
+            "done": bool(done), "counts": counts, "wit": wit or {}, "ctx": ctx or {}, "na": na}
+
+
+def _out(c0, verdict, mode, counts, witness=None, note=None):
+    return {"control": c0["control"], "rows": c0["rows"], "verdict": verdict, "mode": mode, "counts": counts,
+            "witness": witness, "note": note}
+
+
+def _first(chunks, key):
+    for ch in chunks:
+        if ch["wit"].get(key):
+            return ch["wit"][key]
+    return None
+
+
+def _sum(chunks, keys):
+    return {k: sum(ch["counts"].get(k, 0) for ch in chunks) for k in keys}
+
+
+def _noop():
+    pass
+
+
+def _stop(start, count):
+    return None if count is None else start + count
+
+
 # ---------------------------------------------------------------------------------------------- (a) identity
 
 
-def run_identity(ctl, cand, mode="auto", samples=200, label=None, **_):
+def identity_rows(cand):
+    """the candidate's identity rows, streamed from `rows_file` (TSV, never held in memory) or from `rows`."""
+    if "rows" in cand:
+        yield from cand["rows"]
+        return
+    with open(cand["rows_file"]) as fh:
+        for ln in fh:
+            f = ln.split()
+            if not f or ln.startswith("#") or not f[0].lstrip("-").isdigit():
+                continue
+            xc, xs, i, yc, ys, j = _ints(f, 6, "identity row")
+            yield {"x": [xc, xs], "i": i, "y": [yc, ys], "j": j}
+
+
+_ID_KEYS = ("rows", "symbolic", "instances", "mech_fail", "off_target")
+
+
+def map_identity(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="auto", samples=200, label=None, **_):
     """rows: T^i(xc + xs t) = T^j(yc + ys t).  Symbolic check by forced orbits on a pure world, else sampled."""
     md = _mode(ctl, "identity", mode)
     if md is None:
-        return _na(ctl, "not a 3x+D world: no scaled transfer")
+        return _line(ctl, "identity", None, start, 0, True, {}, na="not a 3x+D world: no scaled transfer")
     w, lab = ctl.world, ctl.label(label)
     D = w.scale if md == "scaled" else 1
     tgt = _target(ctl, lab, D)
-    st = dict(rows=len(cand["rows"]), symbolic=0, instances=0, mech_fail=0, off_target=0)
-    first_fail = first_off = None
-    for ri, r in enumerate(cand["rows"]):
+    st = dict.fromkeys(_ID_KEYS, 0)
+    wit = {}
+    for ri, r in enumerate(itertools.islice(identity_rows(cand), start, _stop(start, count)), start):
+        st["rows"] += 1
         (xc, xs), (yc, ys), i, j = r["x"], r["y"], r["i"], r["j"]
         if w.pure:
             ox, _ = maps.forced_orbit(w.map, D * xc, xs, cap=i)
@@ -180,18 +227,25 @@ def run_identity(ctl, cand, mode="auto", samples=200, label=None, **_):
             if len(ox) > i and len(oy) > j and ox[i] == oy[j]:
                 st["symbolic"] += 1
         for t, x in _instances(xc, xs, D, samples):
+            tick()
             y = D * yc + ys * t
             st["instances"] += 1
             if w.iterate(x, i) != w.iterate(y, j):
                 st["mech_fail"] += 1
-                first_fail = first_fail or "row %d t=%d: T^%d(%d) != T^%d(%d)" % (ri, t, i, x, j, y)
+                wit.setdefault("fail", "row %d t=%d: T^%d(%d) != T^%d(%d)" % (ri, t, i, x, j, y))
                 continue
             if x > 0 and lab(w, x) != tgt:
                 st["off_target"] += 1
-                first_off = first_off or "row %d t=%d: x=%d has fate %r, not %r" % (ri, t, x, lab(w, x), tgt)
+                wit.setdefault("off", "row %d t=%d: x=%d has fate %r, not %r" % (ri, t, x, lab(w, x), tgt))
+    return _line(ctl, "identity", md, start, st["rows"], count is None or st["rows"] < count, st, wit)
+
+
+def reduce_identity(chunks):
+    c0 = chunks[0]
+    st = _sum(chunks, _ID_KEYS)
     if st["mech_fail"]:
-        return _result(ctl, "breaks", md, st, first_fail)
-    return _result(ctl, "blind" if st["off_target"] else "holds", md, st, first_off)
+        return _out(c0, "breaks", c0["mode"], st, _first(chunks, "fail"))
+    return _out(c0, "blind" if st["off_target"] else "holds", c0["mode"], st, _first(chunks, "off"))
 
 
 # ---------------------------------------------------------------------------------------------- (b) chain
@@ -223,23 +277,31 @@ def replay_chain(w, lf, t, D, arm):
     return True, calls, None
 
 
-def run_chain(ctl, cand, mode="auto", samples=2000, label=None, **_):
+_CH_KEYS = ("buyers", "unlocated", "mech_fail", "failed", "unsound", "no_descent", "neg_t")
+
+
+def map_chain(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="auto", samples=2000, label=None, **_):
     """buyers v = initial mod modulus (positive; scaled: N = D initial + M m, m not 0 mod D), each located in its
     leaf; checks the chain identity, Q(v): fate(v) = fate(arm v), soundness (a failed buyer has a failed call)
-    and descent (a failed call 0 < d < 2^bound_bits v)."""
+    and descent (a failed call 0 < d < 2^bound_bits v).  A chunk = positions [start, start+count) of the buyer
+    sequence; `prior` = the buyers/unlocated counts of the earlier chunks (the stopping rule is global)."""
     md = _mode(ctl, "chain", mode)
     if md is None:
-        return _na(ctl, "not a 3x+D world: no scaled transfer")
+        return _line(ctl, "chain", None, start, 0, True, {}, na="not a 3x+D world: no scaled transfer")
     w, lab = ctl.world, ctl.label(label)
     D = w.scale if md == "scaled" else 1
     arm, M, init = cand.get("arm", [9, -1]), cand["modulus"], cand["initial"]
     bb = cand.get("bound_bits")
     idx = _leaf_index(cand["leaves"], D)
-    st = dict(buyers=0, unlocated=0, mech_fail=0, failed=0, unsound=0, no_descent=0, neg_t=0)
-    wit = {}
-    for N in _buyers(init, M, D):
-        if st["buyers"] >= samples or st["unlocated"] > 10 * samples:
+    st = dict.fromkeys(_CH_KEYS, 0)
+    pb, pu = (prior or {}).get("buyers", 0), (prior or {}).get("unlocated", 0)
+    wit, done, pos = {}, False, 0
+    for N in itertools.islice(_buyers(init, M, D), start, _stop(start, count)):
+        if pb + st["buyers"] >= samples or pu + st["unlocated"] > 10 * samples:
+            done = True
             break
+        pos += 1
+        tick()
         lf = next((tab[N % s] for s, tab in idx if N % s in tab), None)
         if lf is None:
             st["unlocated"] += 1
@@ -266,23 +328,32 @@ def run_chain(ctl, cand, mode="auto", samples=2000, label=None, **_):
             st["no_descent"] += 1
             wit.setdefault("descent", "buyer %d (t=%d): failed calls %s all <= 0%s" % (
                 N, t, bad[:3], "" if bb is None else " or >= 2^%d N" % bb))
+    return _line(ctl, "chain", md, start, pos, done, st, wit)
+
+
+def reduce_chain(chunks):
+    c0, md = chunks[0], chunks[0]["mode"]
+    st = _sum(chunks, _CH_KEYS)
+    wit = {k: _first(chunks, k) for k in ("mech", "failed", "unsound", "descent")}
     if st["mech_fail"]:
-        return _result(ctl, "breaks", md, st, wit["mech"])
+        return _out(c0, "breaks", md, st, wit["mech"])
     if st["no_descent"] or st["unsound"]:
-        return _result(ctl, "breaks", md, st, wit.get("descent") or wit["unsound"], note=wit.get("failed"))
-    return _result(ctl, "blind" if st["failed"] else "holds", md, st, wit.get("failed"))
+        return _out(c0, "breaks", md, st, wit["descent"] or wit["unsound"], note=wit["failed"])
+    return _out(c0, "blind" if st["failed"] else "holds", md, st, wit["failed"])
 
 
 # ---------------------------------------------------------------------------------------------- (c) pair
 
 
-def merge_share(w, c, s, o1, o2, k):
+def merge_share(w, c, s, o1, o2, k, tick=None):
     """share of residues r mod 2^k for which the arms o1 + c + s(r + 2^k u), o2 + ... merge symbolically
     (forced orbits equal at some step <= k) — only on a pure world."""
     if not w.pure:
         return None
     hit, R = 0, 1 << k
     for r in range(R):
+        if tick:
+            tick()
         X = c + s * r
         A, _ = maps.forced_orbit(w.map, o1 + X, s * R, cap=k)
         B, _ = maps.forced_orbit(w.map, o2 + X, s * R, cap=k)
@@ -325,40 +396,55 @@ def replay_pair_leaves(w, path, a, o1=1):
     return n_ok, bad, first
 
 
-def run_pair(ctl, cand, mode="auto", samples=2000, depth=10, label=None, **_):
+def map_pair(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="auto", samples=2000, depth=10, label=None,
+             **_):
     """Pair statement P(arm1(x)) <-> P(arm2(x)) on x = c + s n (n = 1..samples), arms affine [alpha, beta];
     default the last-line pair x = 3^a n, arms x+1, x+2.  Mechanics: symbolic merge share at depth k (and the
-    leaves file, when given, replayed under the control)."""
+    leaves file, when given, replayed under the control); both are done by the first chunk (start = 0)."""
     md = _mode(ctl, "pair", mode)
     if md is None:
-        return _na(ctl, "not a 3x+D world: no scaled transfer")
+        return _line(ctl, "pair", None, start, 0, True, {}, na="not a 3x+D world: no scaled transfer")
     w, lab = ctl.world, ctl.label(label)
     D = w.scale if md == "scaled" else 1
     a = cand.get("a", 0)
     c, s = cand.get("class", [0, 3 ** a])
     (a1, b1), (a2, b2) = cand.get("arms", [[1, 1], [1, 2]])
-    st = dict(instances=0, failed=0)
-    first = None
-    for n in range(1, samples + 1):
+    hi = samples if count is None else min(samples, start + count)
+    st, wit, ctx = dict(instances=0, failed=0), {}, {}
+    for n in range(start + 1, hi + 1):
+        tick()
         x = D * c + s * n
         y1, y2 = a1 * x + D * b1, a2 * x + D * b2
         st["instances"] += 1
         if lab(w, y1) != lab(w, y2):
             st["failed"] += 1
-            first = first or "n=%d: fate(%d)=%r, fate(%d)=%r" % (n, y1, lab(w, y1), y2, lab(w, y2))
-    if a1 == a2 == 1:
-        sh = merge_share(w, D * c, s, D * b1, D * b2, depth)
-        st["merge_share_k%d" % depth] = None if sh is None else round(sh, 6)
-    else:
-        sh = None
-    if cand.get("leaves_file"):
-        nl, bad, fl = replay_pair_leaves(w, cand["leaves_file"], a, cand.get("o1", 1))
+            wit.setdefault("first", "n=%d: fate(%d)=%r, fate(%d)=%r" % (n, y1, lab(w, y1), y2, lab(w, y2)))
+    if start == 0:
+        ctx["depth"] = depth
+        if a1 == a2 == 1:
+            ctx["share"] = merge_share(w, D * c, s, D * b1, D * b2, depth, tick)
+            ctx["has_share"] = True
+        if cand.get("leaves_file"):
+            ctx["leaves"] = replay_pair_leaves(w, cand["leaves_file"], a, cand.get("o1", 1))
+    return _line(ctl, "pair", md, start, max(hi - start, 0), hi >= samples, st, wit, ctx)
+
+
+def reduce_pair(chunks):
+    c0, md = chunks[0], chunks[0]["mode"]
+    ctx = c0["ctx"]
+    st = _sum(chunks, ("instances", "failed"))
+    first = _first(chunks, "first")
+    sh = ctx.get("share")
+    if ctx.get("has_share"):
+        st["merge_share_k%d" % ctx["depth"]] = None if sh is None else round(sh, 6)
+    if ctx.get("leaves"):
+        nl, bad, fl = ctx["leaves"]
         st.update(leaves=nl, leaf_checks_failed=bad)
         if bad:
-            return _result(ctl, "breaks", md, st, fl, note=first)
+            return _out(c0, "breaks", md, st, fl, note=first)
     if sh == 0:
-        return _result(ctl, "breaks", md, st, "no merge at depth %d" % depth, note=first)
-    return _result(ctl, "blind" if st["failed"] else "holds", md, st, first)
+        return _out(c0, "breaks", md, st, "no merge at depth %d" % ctx["depth"], note=first)
+    return _out(c0, "blind" if st["failed"] else "holds", md, st, first)
 
 
 # ---------------------------------------------------------------------------------------------- (d) density
@@ -396,27 +482,62 @@ def formula(expr):
     return lambda x: ev(tree, x)
 
 
-def run_density(ctl, cand, samples=12, label=None, **_):
-    """quantity(x) {<=,>=} f(x) at x = xmin * 2^(i*step), i < samples.  Quantities on 1 <= n <= x (odd only with
-    "odd": true): fail = fate(n) != fate(1); reach = fate(n) == fate(1)."""
-    w, lab = ctl.world, ctl.label(label)
-    q, op, f = cand.get("quantity", "fail"), cand.get("bound", "<="), formula(cand["f"])
+
+def _density_ctx(cand, samples):
+    q, op = cand.get("quantity", "fail"), cand.get("bound", "<=")
     if q not in ("fail", "reach") or op not in ("<=", ">="):
         raise ValueError("density: quantity fail|reach, bound <=|>=")
+    formula(cand["f"])
     xmin, step = cand.get("xmin", 1 << 10), cand.get("step", 1)
-    xs = [xmin << (i * step) for i in range(samples)]
+    if step < 0 or samples < 1:
+        raise ValueError("density: step >= 0 and samples >= 1")
+    return dict(quantity=q, bound=op, f=cand["f"], odd=bool(cand.get("odd", False)),
+                xs=[xmin << (i * step) for i in range(samples)])
+
+
+def map_density(ctl, cand, start=0, count=None, prior=None, tick=_noop, samples=12, label=None, **_):
+    """quantity(x) {<=,>=} f(x) at x = xmin * 2^(i*step), i < samples.  Quantities on 1 <= n <= x (odd only with
+    "odd": true): fail = fate(n) != fate(1); reach = fate(n) == fate(1).  A chunk = n in (start, start+count];
+    it reports its local counts at the checkpoints x_i it contains (marks); reduce adds the prefix sums."""
+    w, lab = ctl.world, ctl.label(label)
+    ctx = _density_ctx(cand, samples)
+    xs, odd, q = ctx["xs"], ctx["odd"], ctx["quantity"]
+    xmax = xs[-1]
+    hi = xmax if count is None else min(xmax, start + count)
     tgt = lab(w, 1)
-    odd = cand.get("odd", False)
+    pend = sorted((x, i) for i, x in enumerate(xs) if (start < x <= hi) or (start == 0 and x <= 0))
+    marks, k, cnt, fails = [], 0, 0, 0
+    while k < len(pend) and pend[k][0] <= start:
+        marks.append([pend[k][1], 0])
+        k += 1
+    for n in range(start + 1, hi + 1):
+        tick()
+        if not odd or n % 2:
+            bad = lab(w, n) != tgt
+            fails += bad
+            cnt += bad if q == "fail" else not bad
+        while k < len(pend) and pend[k][0] <= n:
+            marks.append([pend[k][1], cnt])
+            k += 1
+    ctx["marks"] = marks
+    return _line(ctl, "density", "literal", start, max(hi - start, 0), hi >= xmax, dict(cnt=cnt, fails=fails),
+                 ctx=ctx)
+
+
+def reduce_density(chunks):
+    c0 = chunks[0]
+    ctx = c0["ctx"]
+    f, xs, q, op = formula(ctx["f"]), ctx["xs"], ctx["quantity"], ctx["bound"]
+    at, base = {}, 0
+    for ch in chunks:
+        for i, c in ch["ctx"]["marks"]:
+            at[i] = base + c
+        base += ch["counts"]["cnt"]
+    fails = sum(ch["counts"]["fails"] for ch in chunks)
     st = dict(samples=len(xs), xmax=xs[-1], violations=0, fail_at_xmax=0)
-    first, cnt, fails, n, table = None, 0, 0, 1, []
-    for x in xs:
-        while n <= x:
-            if not odd or n % 2:
-                bad = lab(w, n) != tgt
-                fails += bad
-                cnt += bad if q == "fail" else not bad
-            n += 1
-        v = f(x)
+    first, table = None, []
+    for i, x in enumerate(xs):
+        cnt, v = at[i], f(x)
         table.append([x, cnt, round(v, 3)])
         if (cnt > v) if op == "<=" else (cnt < v):
             st["violations"] += 1
@@ -424,15 +545,54 @@ def run_density(ctl, cand, samples=12, label=None, **_):
     st["fail_at_xmax"] = fails
     st["table"] = table
     if st["violations"]:
-        return _result(ctl, "breaks", "literal", st, first)
+        return _out(c0, "breaks", "literal", st, first)
     if not fails:
-        return _result(ctl, "holds", "literal", st)
+        return _out(c0, "holds", "literal", st)
     sees = q == "fail" and op == ">=" and f(xs[-1]) > 0
-    return _result(ctl, "sees" if sees else "blind", "literal", st, "%d failures up to %d" % (fails, xs[-1]))
+    return _out(c0, "sees" if sees else "blind", "literal", st, "%d failures up to %d" % (fails, xs[-1]))
 
 
-RUNNERS = {"identity": run_identity, "chain": run_chain, "pair": run_pair, "density": run_density}
+# ---------------------------------------------------------------------------------------------- driver
+
+MAPPERS = {"identity": map_identity, "chain": map_chain, "pair": map_pair, "density": map_density}
+REDUCERS = {"identity": reduce_identity, "chain": reduce_chain, "pair": reduce_pair, "density": reduce_density}
+RUNNERS = MAPPERS
 
 
-def run(ctl, kind, cand, **kw):
-    return RUNNERS[kind](ctl, cand, **kw)
+def map_cell(ctl, kind, cand, start=0, count=None, prior=None, tick=_noop, **kw):
+    """one chunk of one (control, candidate) cell -> its JSON line."""
+    if count is not None and count < 1:
+        raise ValueError("--chunk must be >= 1")
+    return MAPPERS[kind](ctl, cand, start=start, count=count, prior=prior, tick=tick or _noop, **kw)
+
+
+def prior_of(chunks):
+    return {k: sum(ch["counts"].get(k, 0) for ch in chunks) for k in ("buyers", "unlocated")}
+
+
+def reduce_cell(chunks):
+    """merge the chunk lines of one cell (any order) into the cell result."""
+    if not chunks:
+        raise ValueError("reduce: no chunk lines")
+    chunks = sorted(chunks, key=lambda ch: ch["start"])
+    c0 = chunks[0]
+    if c0.get("na"):
+        return _out(c0, "n.a.", None, {}, note=c0["na"])
+    if c0["start"] != 0 or not chunks[-1]["done"]:
+        raise ValueError("reduce %s: incomplete cell (chunks cover %d.. and the last is not done)"
+                         % (c0["control"], c0["start"]))
+    for a, b in zip(chunks, chunks[1:]):
+        if a["start"] + a["count"] != b["start"]:
+            raise ValueError("reduce %s: gap or overlap between chunks at %d" % (c0["control"], b["start"]))
+    return REDUCERS[c0["kind"]](chunks)
+
+
+def run(ctl, kind, cand, chunk=None, tick=None, **kw):
+    """the whole cell in this process: chunks of `chunk` items in order (None = one chunk), then reduce."""
+    lines, start = [], 0
+    while True:
+        ln = map_cell(ctl, kind, cand, start, chunk, prior_of(lines), tick, **kw)
+        lines.append(ln)
+        if ln["done"]:
+            return reduce_cell(lines)
+        start += ln["count"]

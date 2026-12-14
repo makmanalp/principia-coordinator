@@ -1,0 +1,23 @@
+$ ./p controls run all --kind pair --input work/matrix/inputs/pair_a0.json --depth 16 --mode scaled
+collatz      n.a.   -          | not a 3x+D world: no scaled transfer
+w-1          blind  scaled   instances=2000 failed=858 merge_share_k16=0.385147  | n=1: fate(0)=0, fate(-1)=-2
+w5           blind  scaled   instances=2000 failed=652 merge_share_k16=0.385147  | n=3: fate(8)=1, fate(13)=19
+w7           holds  scaled   instances=2000 failed=0 merge_share_k16=0.385147
+w13          blind  scaled   instances=2000 failed=512 merge_share_k16=0.385147  | n=6: fate(19)=131, fate(32)=1
+w31          holds  scaled   instances=2000 failed=0 merge_share_k16=0.385147
+w37          blind  scaled   instances=2000 failed=880 merge_share_k16=0.385147  | n=2: fate(39)=23, fate(76)=19
+w233         blind  scaled   instances=2000 failed=441 merge_share_k16=0.385147  | n=5: fate(238)=5, fate(471)=1175
+w269         blind  scaled   instances=2000 failed=546 merge_share_k16=0.385147  | n=2: fate(271)=211, fate(540)=331
+w-139        blind  scaled   instances=2000 failed=149 merge_share_k16=0.385147  | n=139: fate(0)=0, fate(-139)=-278
+5x+1         n.a.   -          | not a 3x+D world: no scaled transfer
+matthews     n.a.   -          | not a 3x+D world: no scaled transfer
+ouroboros    n.a.   -          | not a 3x+D world: no scaled transfer
+planted3     n.a.   -          | not a 3x+D world: no scaled transfer
+planted3pow  n.a.   -          | not a 3x+D world: no scaled transfer
+plant5       n.a.   -          | not a 3x+D world: no scaled transfer
+visits5      n.a.   -          | not a 3x+D world: no scaled transfer
+mod5-w5      holds  scaled   instances=2000 failed=0 merge_share_k16=0.385147
+pm17-w-1     blind  scaled   instances=2000 failed=951 merge_share_k16=0.385147  | n=1: fate(0)=(0, None), fate(-1)=(-2, None)
+pm5-w-1      blind  scaled   instances=2000 failed=901 merge_share_k16=0.385147  | n=1: fate(0)=(0, None), fate(-1)=(-2, None)
+pm23-w5      blind  scaled   instances=2000 failed=664 merge_share_k16=0.385147  | n=3: fate(8)=(1, None), fate(13)=(19, None)
+

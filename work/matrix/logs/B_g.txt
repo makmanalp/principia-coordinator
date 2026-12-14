@@ -1,0 +1,23 @@
+$ ./p controls run all --kind identity --input work/matrix/inputs/g_thread.tsv
+collatz      holds  literal  rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=0
+w-1          blind  scaled   rows=12 symbolic=12 instances=2412 mech_fail=0 off_target=788  | row 0 t=2: x=3338314537938656418841462478 has fate 5, not 1
+w5           blind  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=1002  | row 0 t=1: x=20618947597764820752421248506 has fate 19, not 1
+w7           holds  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=0
+w13          blind  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=625  | row 0 t=1: x=48182278985103718996785637258 has fate 131, not 1
+w31          holds  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=0
+w37          blind  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=819  | row 0 t=1: x=130872273147120413729878803514 has fate 29, not 19
+w233         blind  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=891  | row 0 t=1: x=806173892136923420716806327938 has fate 919, not 5
+w269         blind  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=1920  | row 0 t=1: x=930208883379948462816446077322 has fate 179, not 331
+w-139        blind  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=10  | row 4 t=94: x=89224585158553209077830922714 has fate 2507, not -6422
+5x+1         breaks literal  rows=12 symbolic=0 instances=2400 mech_fail=2400 off_target=0  | row 0 t=0: T^54(3445416423417362280545548594) != T^47(110770846946288653566689)
+matthews     breaks literal  rows=12 symbolic=0 instances=2400 mech_fail=2400 off_target=0  | row 0 t=0: T^54(3445416423417362280545548594) != T^47(110770846946288653566689)
+ouroboros    breaks literal  rows=12 symbolic=0 instances=2400 mech_fail=2400 off_target=0  | row 0 t=0: T^54(3445416423417362280545548594) != T^47(110770846946288653566689)
+planted3     holds  literal  rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=0
+planted3pow  holds  literal  rows=12 symbolic=0 instances=2400 mech_fail=0 off_target=0
+plant5       blind  literal  rows=12 symbolic=0 instances=2400 mech_fail=0 off_target=2227  | row 0 t=0: x=3445416423417362280545548594 has fate 5, not 1
+visits5      blind  literal  rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=2227  | row 0 t=0: x=3445416423417362280545548594 has fate True, not False
+mod5-w5      holds  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=0
+pm17-w-1     blind  scaled   rows=12 symbolic=12 instances=2412 mech_fail=0 off_target=788  | row 0 t=2: x=3338314537938656418841462478 has fate (5, None), not (1, None)
+pm5-w-1      blind  scaled   rows=12 symbolic=12 instances=2412 mech_fail=0 off_target=788  | row 0 t=2: x=3338314537938656418841462478 has fate (5, 7), not (1, None)
+pm23-w5      blind  scaled   rows=12 symbolic=12 instances=2400 mech_fail=0 off_target=1002  | row 0 t=1: x=20618947597764820752421248506 has fate (19, None), not (1, None)
+

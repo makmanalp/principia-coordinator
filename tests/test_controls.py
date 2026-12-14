@@ -111,7 +111,7 @@ def test_identity_transfers_to_scaled_worlds_and_breaks_literally():
 def test_identity_tsv(tmp_path):
     p = tmp_path / "id.tsv"
     p.write_text("# xc xs i yc ys j\n4 8 3 5 8 3\n")
-    assert A.load(str(p), "identity")["rows"] == IDENT["rows"]
+    assert list(A.identity_rows(A.load(str(p), "identity"))) == IDENT["rows"]   # streamed, not loaded
 
 
 # ---------------------------------------------------------------- (c) pair: the last line (Dingus66)

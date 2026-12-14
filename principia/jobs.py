@@ -1,7 +1,9 @@
 """Scoped job manager: start long computations detached, stop only what we started and recorded.
 
 usage:
-  principia jobs run <name> [--owner W] [--cwd DIR] -- <cmd...>   start detached; log/jobs/<name>.log + .json
+  principia jobs run <name> [--owner W] [--cwd DIR] [--min-free-gb 2] -- <cmd...>
+                                                                  start detached; log/jobs/<name>.log + .json;
+                                                                  refuses to start below 2 GB free disk
   principia jobs list [--owner W] [--all]                         running jobs (--all: finished too)
   principia jobs stop <name> [--grace S]                          SIGTERM the recorded process group, then SIGKILL
   principia jobs stop --owner W [--grace S]                       stop all of W's live jobs
@@ -20,7 +22,7 @@ import subprocess
 import sys
 import time
 
-from principia import paths
+from principia import guard, paths
 
 
 def jobs_dir():
@@ -84,9 +86,14 @@ def exit_status(name):
         return None
 
 
-def run(name, cmd, owner="", cwd=None):
+def run(name, cmd, owner="", cwd=None, min_gb=guard.MIN_FREE_GB):
     if not name or "/" in name or name.startswith("."):
         raise SystemExit(f"bad job name: {name!r}")
+    try:  # the data volume (job cwd) and the log volume must both have room
+        guard.check_disk(str(cwd or os.getcwd()), min_gb, what=f"jobs run {name}: refusing to start")
+        guard.check_disk(str(paths.LOG), min_gb, what=f"jobs run {name}: refusing to start")
+    except guard.DiskLow as e:
+        raise SystemExit(str(e))
     old = load(name)
     if old and is_live(old):
         raise SystemExit(f"job {name!r} is already running (pid {old['pid']}); stop it first")
@@ -198,17 +205,18 @@ def main(argv=None):
     sub, rest = argv[0], argv[1:]
     if sub == "run":
         if "--" not in rest:
-            raise SystemExit("usage: jobs run <name> [--owner W] [--cwd DIR] -- <cmd...>")
+            raise SystemExit("usage: jobs run <name> [--owner W] [--cwd DIR] [--min-free-gb G] -- <cmd...>")
         i = rest.index("--")
         ap = argparse.ArgumentParser(prog="jobs run")
         ap.add_argument("name")
         ap.add_argument("--owner", default="")
         ap.add_argument("--cwd")
+        ap.add_argument("--min-free-gb", type=float, default=guard.MIN_FREE_GB)
         a = ap.parse_args(rest[:i])
         cmd = rest[i + 1:]
         if not cmd:
             raise SystemExit("jobs run: no command after --")
-        rec = run(a.name, cmd, a.owner, a.cwd)
+        rec = run(a.name, cmd, a.owner, a.cwd, a.min_free_gb)
         print(f"{rec['name']} pid={rec['pid']} log={rec['log']}")
         return 0
     ap = argparse.ArgumentParser(prog="jobs " + sub)

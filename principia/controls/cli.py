@@ -3,9 +3,20 @@
   principia controls list [--json]                     registry: id, CONTROLS.md rows, world, label; manual rows
   principia controls run <id|id,id|row:N|all> --kind identity|chain|pair|density --input FILE
         [--mode auto|scaled|literal] [--samples N] [--depth k] [--label L] [--meta k=v,k=v] [--json]
+        [--chunk N] [--jobs J] [--out DIR] [--in-process] [--max-mem-mb 3000] [--min-free-gb 2]
         one line per control: verdict (breaks | blind | sees | holds | n.a.), mode, counts, first witness
   principia controls matrix --kind K --input FILE [--name APPROACH] [same options]
         the cell row of one approach across all controls, as JSON (for work/viz-ideas)
+  principia controls map <id> --kind K --input FILE --start S --count C [--prior JSON] --out CELL.jsonl [same]
+        one chunk of one cell; appends one JSON line and exits (what `run` spawns per chunk)
+  principia controls reduce <dir|cell.jsonl ...> [--json]   merge chunk lines into the cell verdicts
+
+Map/reduce (default): every (control, chunk) runs in its own short-lived process that streams --chunk items
+(identity rows, chain buyer positions, pair n, density n; defaults 2000 / 2000 / 2000 / 100000) and writes one
+line to DIR/<control>.jsonl; controls run one after another, at most --jobs J cells at once.  Each process
+aborts cleanly above --max-mem-mb (RLIMIT_AS on Linux, an RSS check every few hundred items everywhere) and
+every run refuses to start, or stops, below --min-free-gb free disk.  --in-process: the same chunks in this
+process (small inputs only).  Never `run all` on a big input without --chunk.
   principia controls cycle WORD [--d D]                row 3: rational cycle x* = dP/(2^A-3^n) of a 0/1 parity word
 
 Labels: cycle | visits:v | mod:q | entrance:m (default: the control's own).  Input formats: docs/CLI.md.
@@ -16,9 +27,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import sys
+import tempfile
 
-from . import adapters, checks, registry
+from principia import guard
+
+from . import adapters, checks, mapred, registry
 
 
 def _meta(s):
@@ -35,14 +51,70 @@ def _short(counts):
     return " ".join("%s=%s" % kv for kv in counts.items() if kv[0] != "table")
 
 
-def _run_all(ctls, a):
-    cand = adapters.load(a.input, a.kind, _meta(a.meta))
+def _kw(a):
     kw = dict(mode=a.mode, label=a.label)
     if a.samples:
         kw["samples"] = a.samples
     if a.depth:
         kw["depth"] = a.depth
-    return [adapters.run(c, a.kind, cand, **kw) for c in ctls]
+    return kw
+
+
+def _run_all(ctls, a):
+    if a.chunk is not None and a.chunk < 1:
+        raise ValueError("--chunk must be >= 1")
+    if a.in_process:
+        guard.check_disk(".", a.min_free_gb)
+        guard.limit_memory(a.max_mem_mb)
+        w = guard.Watch(a.max_mem_mb, a.min_free_gb)
+        cand = adapters.load(a.input, a.kind, _meta(a.meta))
+        out = []
+        for c in ctls:
+            out.append(adapters.run(c, a.kind, cand, chunk=a.chunk, tick=w, **_kw(a)))
+            c._world = None                     # drop the control's caches before the next one
+        return out
+    opts = dict(mode=a.mode, samples=a.samples, depth=a.depth, label=a.label, meta=a.meta)
+    tmp = None
+    if a.out:
+        outdir = a.out
+    else:
+        tmp = outdir = tempfile.mkdtemp(prefix="controls-")
+    try:
+        res, stats = mapred.run_cells(ctls, a.kind, a.input, opts, a.chunk, a.jobs, outdir, a.max_mem_mb,
+                                      a.min_free_gb)
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+    top = max(stats, key=lambda s: s["peak_mb"])
+    print("map/reduce: %d cells, %d chunks, peak RSS per cell %.0f MB (%s)%s" % (
+        len(stats), sum(s["chunks"] for s in stats), top["peak_mb"], top["control"],
+        ", chunk lines in " + outdir if a.out else ""), file=sys.stderr)
+    return res
+
+
+def _map_one(a):
+    """`controls map`: one chunk of one cell, appended as one JSON line to --out."""
+    guard.check_disk(os.path.dirname(os.path.abspath(a.out)), a.min_free_gb)
+    guard.limit_memory(a.max_mem_mb)
+    w = guard.Watch(a.max_mem_mb, a.min_free_gb, path=os.path.dirname(os.path.abspath(a.out)),
+                    label="%s chunk at %d" % (a.controls, a.start))
+    ctl = registry.get(a.controls)
+    cand = adapters.load(a.input, a.kind, _meta(a.meta))
+    line = adapters.map_cell(ctl, a.kind, cand, a.start, a.count, json.loads(a.prior or "{}"), w, **_kw(a))
+    w.check()
+    line["rss_mb"] = round(guard.rss_mb(), 1)
+    mapred.append_line(a.out, line)
+    return 0
+
+
+def _print(res, as_json):
+    for r in res:
+        if as_json:
+            print(json.dumps(r))
+            continue
+        print("%-12s %-6s %-8s %s%s%s" % (r["control"], r["verdict"], r["mode"] or "-", _short(r["counts"]),
+                                         "  | " + r["witness"] if r["witness"] else "",
+                                         "  | " + r["note"] if r["note"] else ""))
 
 
 def main(argv=None):
@@ -51,13 +123,28 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("list")
     p.add_argument("--json", action="store_true")
-    for name in ("run", "matrix"):
+    for name in ("run", "matrix", "map"):
         p = sub.add_parser(name)
-        if name == "run":
+        if name in ("run", "map"):
             p.add_argument("controls")
+        if name == "run":
             p.add_argument("--json", action="store_true")
-        else:
+        if name == "matrix":
             p.add_argument("--name", help="approach name (default: the input file name)")
+        if name == "map":
+            p.add_argument("--start", type=int, default=0)
+            p.add_argument("--count", type=int)
+            p.add_argument("--prior", help="JSON counts of the earlier chunks (chain: buyers, unlocated)")
+            p.add_argument("--out", required=True, help="cell .jsonl to append the chunk line to")
+        else:
+            p.add_argument("--chunk", type=int, help="items per map process (default per kind: %s)" % ", ".join(
+                "%s %d" % kv for kv in mapred.DEFAULT_CHUNK.items()))
+            p.add_argument("--jobs", type=int, default=1, help="cells at once (default 1)")
+            p.add_argument("--out", help="keep the chunk lines in DIR/<control>.jsonl (default: a temp dir)")
+            p.add_argument("--in-process", action="store_true", help="no subprocesses (small inputs only)")
+        p.add_argument("--max-mem-mb", type=int, default=guard.MAX_MEM_MB, help="per-process cap (default %(default)s)")
+        p.add_argument("--min-free-gb", type=float, default=guard.MIN_FREE_GB,
+                       help="refuse/abort below this free disk (default %(default)s)")
         p.add_argument("--kind", required=True, choices=sorted(adapters.RUNNERS))
         p.add_argument("--input", required=True)
         p.add_argument("--mode", default="auto", choices=("auto", "scaled", "literal"))
@@ -65,6 +152,9 @@ def main(argv=None):
         p.add_argument("--depth", type=int)
         p.add_argument("--label")
         p.add_argument("--meta", help="stage data for TSV inputs, e.g. clock=7,modulus=1152,initial=82,bound_bits=54")
+    p = sub.add_parser("reduce")
+    p.add_argument("paths", nargs="+")
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("cycle")
     p.add_argument("word")
     p.add_argument("--d", type=int, default=1)
@@ -87,24 +177,26 @@ def main(argv=None):
         print(json.dumps(checks.rational_cycle(a.word, a.d)))
         return 0
     try:
+        if a.cmd == "map":
+            return _map_one(a)
+        if a.cmd == "reduce":
+            _print(mapred.reduce_paths(a.paths), a.json)
+            return 0
         ctls = registry.select(a.controls) if a.cmd == "run" else list(registry.CONTROLS.values())
         res = _run_all(ctls, a)
+    except (guard.GuardError, mapred.CellError, MemoryError) as e:
+        print("principia controls: %s" % (e if str(e) else "out of memory (RLIMIT_AS): use a smaller --chunk"),
+              file=sys.stderr)
+        return 3
     except (KeyError, ValueError, OSError) as e:
         print("principia controls: %s" % (e.args[0] if e.args else e), file=sys.stderr)
         return 2
     if a.cmd == "matrix":
-        import os
         name = a.name or os.path.basename(a.input)
         print(json.dumps({"approach": name, "kind": a.kind, "input": a.input,
                           "cells": {r["control"]: {**{k: r[k] for k in ("verdict", "rows", "mode", "witness")},
                                                     "counts": {k: v for k, v in r["counts"].items() if k != "table"}}
                                     for r in res}}, indent=1))
         return 0
-    for r in res:
-        if a.json:
-            print(json.dumps(r))
-            continue
-        print("%-12s %-6s %-8s %s%s%s" % (r["control"], r["verdict"], r["mode"] or "-", _short(r["counts"]),
-                                         "  | " + r["witness"] if r["witness"] else "",
-                                         "  | " + r["note"] if r["note"] else ""))
+    _print(res, a.json)
     return 0
