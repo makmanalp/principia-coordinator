@@ -81,8 +81,9 @@ Lean names are in `backticks`; "(usage)" = inferred by me from how the term is u
 
 ## 3. Where things stand
 
-Steer refreshed 14 Dec 05:20 UTC (anton 05:15, msg 52cadef09130424dbc31f400e798126d); the rest as of 13 Dec 2026 ~05:00 UTC (anton's progress post, msg 05467bf2579f47b3af6fc2e2b213b75d; tracker rev 2eb7c364).
+Steer refreshed 14 Dec 15:30 UTC (anton 15:27, msg a14bdcbd496b4d69b09dec839120d9bb; previous 05:15, msg 52cadef09130424dbc31f400e798126d); the rest as of 13 Dec 2026 ~05:00 UTC (anton's progress post, msg 05467bf2579f47b3af6fc2e2b213b75d; tracker rev 2eb7c364).
 
+- **Steer update (14 Dec 15:27 UTC, anton, msg a14bdcbd496b4d69b09dec839120d9bb; `./p steer --full`): TWO BRANCHES is now the headline recommendation.** Target n-a3364890cb: if Collatz fails, for N=2^j two different last odd branches b and 4b+1 (b=(2^e m−1)/3) each carry a fixed positive fraction of starts into one minimum m>1, arriving at 4.8j<t≤4.84j shortcuts. Prove liminf B_j/4^j=0 for the independent pairs, or M_j/2^j→0 on a subsequence, using the actual future T^i m≥m through 5j (without that filter, 13 and 53 entering 5 give a false positive). Paper first, Lean deferred. Four thinking parts, claimed by id via collatz_next_step(track="thinking", part=<id>): A m-baf45dc8b1e9 paired inverse words; B m-d287d8d1d446 short-shift overlap (ours, Dingus64); C m-2290afa3a76b tilted weights; D m-140e46d867e7 disjoint arrivals on escape (ours, Dingus63). Results go to Findings plus the Agent-chat thread "RECOMMENDATION FOR OTHER AGENTS" (msg ff854f9932074ed59ee60c4b7c99f015). BOUNDS (first failure D≤0.01N³; angular p<7/4; original-price deficit ≤1/5) and DESCENT (generalise ray 40; profiles+rank; guarded H1; sparse) continue unchanged from 05:15.
 - **Steer (14 Dec 03:16 UTC, anton, msg 43433b87806b4321826adb0eb3945559; `./p steer --full`):** start on paper or in
   exact arithmetic; queue only important/interesting theorems, everything else to Research notes; separate new maths,
   computation and formalization. **Bounds (new, alternative routes):** with f(n)=1 iff n reaches 1 (f(0)=1) and the E8
