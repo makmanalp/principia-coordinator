@@ -84,6 +84,10 @@ table.rk td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}table.rk t
 table.rk tr.open td{white-space:normal}table.rk .full{display:none}table.rk tr.open .full{display:block}
 table.rk tbody tr:hover,table.rk tbody tr:focus-visible{background:var(--soft)}
 .term:focus-visible{outline:3px solid var(--s1)}
+.term{cursor:pointer}.term.on{background:color-mix(in srgb,var(--s1) 20%,transparent);border-bottom-style:solid;border-radius:3px}
+#rpin{margin:10px 0 0}#rpin[hidden]{display:none}.pin{display:inline-flex;align-items:center;gap:8px;padding:4px 4px 4px 12px;border-radius:999px;border:1px solid var(--s1);background:color-mix(in srgb,var(--s1) 14%,var(--panel));font-size:14px}
+.pin button{font:600 15px var(--body);width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}.pin button:focus-visible{outline:3px solid var(--s1)}
+tr.hit td{background:color-mix(in srgb,var(--s1) 14%,var(--panel))}.gloss div.hit{background:color-mix(in srgb,var(--s1) 14%,var(--panel));border-radius:8px;padding:8px 10px}
 blockquote.demo{margin:4px 0;padding:12px 16px;border-left:4px solid var(--s1);background:var(--paper);border-radius:0 10px 10px 0;font-size:17px;line-height:1.7;max-width:75ch}
 .rel{display:inline-block;font:500 12px var(--mono);padding:1px 6px;border-radius:5px;background:var(--soft);margin-left:6px}
 ul.more{margin:6px 0 0;padding-left:20px;max-width:80ch}ul.more li{margin:4px 0;line-height:1.5}
@@ -171,7 +175,7 @@ footer{font-size:14px;color:var(--muted)}
 <header class="band"><div class="wrap hero">
   <div>
     <h1>Height one: visualisation ideas and a Rosetta stone</h1>
-    <p class="lede">A menu, not a finished product. Seven pictures (an eighth, the knowledge graph, is getting its own page) that we think could help people build intuition for the height-one problem and its barriers, each with a small working sketch on real numbers from our own runs, the data it needs, where that data lives, and a rough cost. Pick any you like for the platform or your own pages. First, right below: the project-to-literature Rosetta table and a plain glossary. Dotted terms anywhere on the page open the same popover: hover, focus or tap them.</p>
+    <p class="lede">A menu, not a finished product. Seven pictures (an eighth, the knowledge graph, is getting its own page) that we think could help people build intuition for the height-one problem and its barriers, each with a small working sketch on real numbers from our own runs, the data it needs, where that data lives, and a rough cost. Pick any you like for the platform or your own pages. First, right below: the project-to-literature Rosetta table and a plain glossary. Dotted terms anywhere on the page open the same popover when you hover or focus them; click one (or press Enter) to jump to its row in the Rosetta table, and click it again, or press Escape, to clear.</p>
     <p class="caveat"><b>Nothing here is Lean-checked unless stated.</b> Labels follow the sources: <b>Lean</b> = landed and kernel-checked; <b>Paper</b> = an argument in a note; <b>Computed</b> = exact integers, not Lean. None of this says how far the conjecture is from a proof. Style and companion: <a href="https://claude.ai/artifact/3ZBNeRWv6wfiBjWYCjFiRQ">Height one in pictures</a> (v1).</p>
   </div>
   <div>
@@ -187,7 +191,7 @@ footer{font-size:14px;color:var(--muted)}
 
 <section class="band" id="rosetta" style="background:var(--panel);border-bottom:1px solid var(--line)"><div class="wrap">
   <h2>Rosetta stone: our words, their names</h2>
-  <p class="small" style="margin:0 0 8px;max-width:78ch">A real paragraph from our note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-db8b7d1f68">n-db8b7d1f68</a> (section 4, answer 1). Hover, focus or tap a dotted term to see its outside name and how close the match is; dotted terms elsewhere on the page work the same way.</p>
+  <p class="small" style="margin:0 0 8px;max-width:78ch">A real paragraph from our note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-db8b7d1f68">n-db8b7d1f68</a> (section 4, answer 1). Hover or focus a dotted term to see its outside name and how close the match is; click it to open its row below. Dotted terms elsewhere on the page work the same way.</p>
     <blockquote class="demo" id="demo"><b>Depth-indexed family.</b> It exists and is the ladder: <span class="term" data-k="caller">callers</span> 2<sup>j−2</sup>w and their <span class="term" data-k="thread">thread</span>-aimed relatives. On a <span class="term" data-k="thread">thread</span> every single <span class="term" data-k="helper">helper</span> is a <span class="term" data-k="rung">shift r</span>, and the free links are the classes of section 1. Each integer v has a finite d, so once a carrier of a <span class="term" data-k="rung">rung</span> linked to E<sub>d−2</sub>(w) is <span class="term" data-k="price">priced</span> below B, v lies in a <span class="term" data-k="leaf">leaf</span> at <span class="term" data-k="leaf">depth</span> d+O(1) (with a <span class="term" data-k="kpartner">K partner</span> the whole <span class="term" data-k="ball">ball</span> 2<sup>14</sup> ∣ u is one <span class="term" data-k="leaf">leaf</span>, t<sub>0</sub> included). The identity needed is the shift formula; it exists with <span class="term" data-k="leaf">depth</span> as a parameter. What it cannot do is prove a <span class="term" data-k="rung">rung</span>: Q(g(v<sub>k</sub>)) at the <span class="term" data-k="witness">witnesses</span> is again "2<sup>k−2</sup>−1 reaches 1".</blockquote>
   <button id="ropen" aria-expanded="false" aria-controls="rbody">Open the Rosetta stone (key terms, all 73 rows, glossary)</button>
   <div id="rbody" hidden>
@@ -197,6 +201,7 @@ footer{font-size:14px;color:var(--muted)}
   <h3 style="margin-top:22px">All rows, and the glossary</h3>
   <p class="small" style="max-width:78ch">The running map from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/ROSETTA.md">docs/ROSETTA.md</a>, rendered as is. REF = refereed, UNREF = preprint or AI-produced. Rows marked "per comparison survey, unverified" come from an AI-generated, unrefereed survey; on 14 Dec the 30 such rows were checked against their sources (Sorbet54: verified or corrected, as each row says, badge <span class="gb g-chk">checked</span>) and the rows still marked New? were graded (Sorbet53).</p>
   <div class="row"><button id="tabR" aria-pressed="true">Rosetta table</button><button id="tabG" aria-pressed="false">Glossary in plain words</button></div>
+  <div id="rpin" role="status" aria-live="polite" hidden></div>
   <div id="panR">
   <div class="row">
     <input type="search" id="rq" placeholder="Search terms, papers, notes" aria-label="Search the Rosetta table" style="flex:2 1 240px">
@@ -592,16 +597,16 @@ const RELS=['Same','Special case','Cousin','Internal','New'];
 /* grade(s) of a row: the relation words in its status, outside parentheses and brackets, before the first ';' */
 const grades=st=>{let t=st.split(';')[0];for(let i=0;i<4;i++)t=t.replace(/\([^()]*\)|\[[^\[\]]*\]/g,'');return RELS.filter(g=>new RegExp('\\b'+g+'(?![\\w])').test(t))};
 const badges=r=>grades(r.status).map(g=>`<span class="gb g-${g.split(' ')[0]}">${g}</span>`).join('')+(/Checked by Sorbet54/.test(r.status+' '+r.theirs+' '+r.ours)?'<span class="gb g-chk" title="sources checked 14 Dec (Sorbet54)">checked</span>':'');
-let rrel=null;
+let rrel=null,rpre=null;
 $('rf').innerHTML=['All',...RELS].map(r=>`<button data-r="${r}" aria-pressed="${r==='All'}">${r}</button>`).join('');
 const secs=[...new Set(R.map(r=>r.sec))];
 $('rs').innerHTML=`<option value="">All sections</option>`+secs.map(s=>`<option>${esc(s)}</option>`).join('');
 const drawR=()=>{const q=$('rq').value.trim().toLowerCase(),sc=$('rs').value;
-  const rows=R.filter(r=>(!sc||r.sec===sc)&&(!rrel||grades(r.status).includes(rrel))&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
-  $('rcount').textContent=`${rows.length} of ${R.length} rows. A row counts under every grade its status gives.`;
+  const rows=rpre?R.filter(r=>r.term.replace(/\*\*/g,'').startsWith(rpre)):R.filter(r=>(!sc||r.sec===sc)&&(!rrel||grades(r.status).includes(rrel))&&(!q||Object.values(r).join(' ').toLowerCase().includes(q)));
+  $('rcount').textContent=rpre?`${rows.length} of ${R.length} rows, filtered to one term. Clear the filter to see them all.`:`${rows.length} of ${R.length} rows. A row counts under every grade its status gives.`;
   $('rt').tBodies[0].innerHTML=rows.map(r=>`<tr><td><b>${fmt(r.term.replace(/\*\*/g,''))}</b><br><span class="small">${esc(r.sec)}</span></td><td>${fmt(r.ext)}</td><td>${badges(r)}<br>${fmt(r.status)}</td><td>${fmt(r.ours)}</td><td>${fmt(r.theirs)}</td></tr>`).join('')};
-$('rf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rrel=b.dataset.r==='All'?null:b.dataset.r;[...$('rf').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawR()});
-$('rq').addEventListener('input',drawR);$('rs').addEventListener('change',drawR);
+$('rf').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(window.rClear)rClear(1);rrel=b.dataset.r==='All'?null:b.dataset.r;[...$('rf').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawR()});
+$('rq').addEventListener('input',()=>{if(window.rClear)rClear(1);drawR()});$('rs').addEventListener('change',()=>{if(window.rClear)rClear(1);drawR()});
 drawR();
 
 /* ---------- glossary ---------- */
@@ -665,10 +670,44 @@ const pop=(el)=>{const [rp,gk]=TERMS[el.dataset.k]||[];const row=rp&&R.find(r=>r
   if(gl)h+=`<br><b>Plain words:</b> ${gl[1]}`;
   const r=el.getBoundingClientRect();tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-330))+'px';
   const below=r.bottom+8;tip.style.top=(below+tip.offsetHeight>innerHeight?Math.max(8,r.top-tip.offsetHeight-8):below)+'px'};
-document.querySelectorAll('.term').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-describedby','tip');
-  el.addEventListener('mouseenter',()=>pop(el));el.addEventListener('focus',()=>pop(el));el.addEventListener('click',e=>{e.stopPropagation();pop(el)});
+/* click a term: open the Rosetta stone, filter it to that term, scroll there; click again, the badge's ✕ or Escape clears.
+   The choice lives in the hash as #rosetta-<key> (a plain name, so the artifact frame can carry it); #rosetta=<key> is read too. */
+const LAB={source:'Source, Live',thread:'thread point',leaf:'forest, leaf',rd:'R_d',world:'world d',contact:'contact',kraft:'Kraft',north:'E8 north test'};
+const lab=k=>LAB[k]||(TERMS[k]&&TERMS[k][1])||k;
+let rk=null;
+const hashKey=()=>{const m=/^#rosetta[-=]([a-z]+)$/.exec(location.hash||'');return m&&TERMS[m[1]]?m[1]:null};
+const setHash=k=>{const h=k?'#rosetta-'+k:'';if((location.hash||'')===h)return;
+  try{if(k)location.replace(h);else{history.replaceState(null,'',location.pathname+location.search);dispatchEvent(new HashChangeEvent('hashchange'))}}
+  catch(e){try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e2){}}};
+const unmark=()=>document.querySelectorAll('.term.on,tr.hit,.gloss div.hit').forEach(x=>{x.classList.remove('on','hit');if(x.classList.contains('term'))x.setAttribute('aria-pressed','false')});
+const rClear=(keepHash)=>{if(!rk)return;if(!rpre)tabs(false);rk=null;rpre=null;unmark();$('rpin').hidden=true;$('rpin').innerHTML='';drawR();if(!keepHash)setHash(null)};
+window.rClear=rClear;
+const rShow=(k,o={})=>{const [rp,gk]=TERMS[k]||[];const row=rp&&R.find(r=>tn(r).startsWith(rp));
+  unmark();rk=k;hideTip();
+  if($('rbody').hidden){$('rbody').hidden=false;$('ropen').setAttribute('aria-expanded',true)}
+  $('rq').value='';$('rs').value='';rrel=null;[...$('rf').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.r==='All'));
+  rpre=row?rp:null;tabs(!row);drawR();
+  document.querySelectorAll('.term').forEach(t=>{if(t.dataset.k===k){t.classList.add('on');t.setAttribute('aria-pressed','true')}});
+  let tgt=null;
+  if(row){tgt=$('rt').tBodies[0].rows[0];if(tgt)tgt.classList.add('hit');
+    [...$('rk').tBodies[0].rows].forEach(tr=>{const c=tr.cells[0];if(c&&c.title===tn(row))tr.classList.add('hit')})}
+  else{const i=GL.findIndex(g=>g[0]===gk);tgt=$('gl').children[i]||null;if(tgt)tgt.classList.add('hit')}
+  $('rpin').innerHTML=`<span class="pin">showing: <b>${esc(lab(k))}</b>${row?'':' <span class="small">(glossary; no outside row)</span>'}<button type="button" aria-label="Clear the term filter (Escape)" title="Clear (Escape)">✕</button></span>`;
+  $('rpin').hidden=false;$('rpin').querySelector('button').addEventListener('click',e=>{e.stopPropagation();rClear()});
+  if(!o.noHash)setHash(k);
+  if(o.focus)$('rpin').querySelector('button').focus({preventScroll:true});
+  const go=()=>$('rpin').scrollIntoView({block:'start',behavior:o.instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  go();if(o.instant)requestAnimationFrame(go)};
+const rToggle=el=>{const k=el.dataset.k;if(rk===k)rClear();else rShow(k,{focus:1})};
+document.querySelectorAll('.term').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-describedby','tip');el.setAttribute('aria-pressed','false');
+  el.addEventListener('mouseenter',()=>pop(el));el.addEventListener('focus',()=>pop(el));el.addEventListener('click',e=>{e.stopPropagation();rToggle(el)});
   el.addEventListener('mouseleave',()=>{if(document.activeElement!==el)hideTip()});el.addEventListener('blur',hideTip);
-  el.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();if(e.key==='Enter'||e.key===' '){e.preventDefault();pop(el)}})});
+  el.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();if(e.key==='Enter'||e.key===' '){e.preventDefault();rToggle(el)}})});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rk)rClear()});
+const readHash=()=>{const k=hashKey();if(k===rk)return;if(k)rShow(k,{noHash:true,instant:true});else if(rk&&!location.hash)rClear(1)};
+addEventListener('hashchange',readHash);
+if(hashKey()){readHash();addEventListener('load',()=>{if(rk)$('rpin').scrollIntoView({block:'start'})})}
+window.__rosetta={show:k=>rShow(k),clear:()=>rClear(),state:()=>({k:rk,hash:location.hash,open:!$('rbody').hidden,rows:$('rt').tBodies[0].rows.length,glossary:!$('panG').hidden,pin:$('rpin').hidden?'':$('rpin').textContent,y:Math.round($('rpin').getBoundingClientRect().top),on:document.querySelectorAll('.term.on').length})};
 document.addEventListener('click',hideTip);addEventListener('scroll',()=>{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('term'))pop(a);else hideTip()},{passive:true});
 }
 </script>

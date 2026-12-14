@@ -1,5 +1,13 @@
 # Barriers × approaches (selective): two derived columns, eight survey rows, three cells
 
+**What the table says now (v3, two lines).** The two walls stand: arguments valid for every invariant label (family A) and finite fixed-shape
+certificates, which must also hold at profinite points (family B). On M331, the one line where B has been priced, every template mechanism in the named supply (finite or infinite, any clocks, affine or not) is under one inequality, M + E + 57B ≥ 363 − N; it does not price Source-only theorems, and it does not say whether a cover exists.
+**Single best next target:** decide which side of the compactness dichotomy M331 is on (§7, cell (f)): the status of the 357 sibling leaves and the
+receipt depth at the next hardest points. Bounded depth makes a finite forest of some hundreds of leaves the object; unbounded depth makes R1–R8 moot.
+
+**v3, 14 Dec (Dingus78, Fable 5.2):** rows R6–R8 (n-d1448706cf; n-3be3debd81 with n-9b5bc6b487; n-2b7f4a4f2e), annex row O1 (n-23e37e4d59, a
+separate family), cells (e), (f), consistency rows 12–14, frontier 366 → 363: all in §7. §§1–6 are left as written; where §6 says 366, read 363.
+
 **v2, 14 Dec (Dingus74, Fable 5.2):** five rows R1–R5 for @ryansandford's M331 named-grammar obstructions (n-f14b8365d3, n-ff7e30c2ad, n-d15c03c6d6,
 n-28c0e1e26d, n-7830e8b17c §1), cell (d), and consistency rows 10–11: all in §6. §§1–5 are v1, unchanged except the cell count below. The new rows
 are steering too: they price named grammars on one line and are not progress on the conjecture.
@@ -12,7 +20,7 @@ the last-line obstruction n-e5b08b0da2 item 5 (Dingus66) with the slip fixed in 
 **Kind of result: steering and consistency.** A cell says how a *method* sits under a barrier. It is not a theorem about Collatz and says nothing
 about how far the conjecture is from proved. Labels: **Derived** = lookup in matrix.json; **Reasoned** = my paper reading; **Computed** = exact
 integers (one 30-line check, §3a; in v2 `check_frontier.py`, §6). Nothing here is Lean-checked except the landed declarations named. Machine-readable:
-`barriers.json` (195 cells in matrix.json's cell shape: 130 from v1, 65 for R1–R5, plus four `special_cells`), built by `build_barriers.py`.
+`barriers.json` (247 cells in matrix.json's cell shape: 130 from v1, 65 for R1–R5, 39 for R6–R8, 13 for O1, plus six `special_cells`), built by `build_barriers.py`.
 
 ## 1. Two derived columns
 
@@ -232,6 +240,111 @@ Consistency rows added:
 | 10 | barriers note §1 (a) / R1, R2 | "Source emptiness escapes A" read as "outside the barriers" | wording: it escapes A1–A4; run with finitely many fixed-clock classes it is under B (cell (d) item 1) |
 | 11 | v1 F × family B "escapes: guarded residual" / R2 §3 | does covering a guarded set still escape? | none where the guard is a congruence condition (its closure is itself; I did not re-read which guards are); where the guard is semantic (Source, Live) the cover must reach its closure |
 
-Next steps (v2). 1. A class-wide not_source statement on the M331 line that does not go through the owner, for a class inside one of the three
+Next steps (v2; revised in §7). 1. A class-wide not_source statement on the M331 line that does not go through the owner, for a class inside one of the three
 largest frontier cylinders (s ≡ 0, 2, 7 mod 8, mass 1/8 each; Computed, `check_frontier.py`): the smallest object that would move Φ. 2. Replay of the six depths
 (n-acdbcc7cff, n-20c868e55b) by a second party with `./p affine`, since R1 and R2 rest on them.
+
+## 7. v3: rows R6–R8, annex row O1, frontier 366 → 363 (14 Dec)
+
+Six more notes by @ryansandford. Five continue the M331 line and close exits that R1–R5 named; the sixth is on another callback. States as in §6.
+Labels as before; nothing in this section is Lean-checked. Steering only: the rows price grammars on one line and are not progress on the conjecture.
+
+| row | note | statement (his) | status | family |
+|---|---|---|---|---|
+| R6 | n-d1448706cf §1–3 | crossed or straight contact with any helper choice c(s), clocks i(s), j(s) in a bounded range, receipts from finite Virtual / Legacy / Shield-seed / one-Transition lists: the covered set is finitely many slope-locked AP templates plus finitely many points; N ≥ 363 − 57B stays | Paper (word-pair algebra) on landed shape facts as cited; r = 37 contact Computed here | B by grammar: closes R2's exit (2) for bounded clocks; no new floor |
+| R7 | n-3be3debd81 + n-9b5bc6b487 (merged) | any family of templates, unbounded clocks, any multiplicity: if it covers cl(Source) a finite subfamily does and pays the finite tradeoff; if it covers Source only, it is a pointwise-certificate theorem | Paper (compactness, additivity); arithmetic recounted here | B: its mechanism as a dichotomy |
+| R8 | n-2b7f4a4f2e | N templates covering cl(Source) need M + E + 57B ≥ 363 − N (M = 363 − Φ, E = excess service of special templates, B = broad supply templates) | Paper (one summation) on Computed inputs; thresholds recounted here | B: the size floor in closed form |
+| O1 | n-23e37e4d59 | companion-five Outside: gap words [3,2,6,1] + [2,1]^k have B_med = 5k − 41 for k ≥ 65, so B_med ≤ c(L + log₂ cap) needs c ≥ 5/(3 + 2 log₂ 3) = 0.81038 | Paper (all k) + Computed; replayed here at six k | neither: a constant floor in another model |
+
+No row for n-d1448706cf §4 (search over 760,011,246 excluded-entry forms): a bounded search, like n-7830e8b17c §2. Its one positive find is a real
+receipt, r = 37 at depth 73, and it is what moves the frontier.
+
+| | A | B | C | D | E | F | G | H | I | J | K | L | M |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R6 | a | · | ·d | ·d | ·d | a | ·d | · | ·d | · | · | ·d | · |
+| R7 | a | · | ·d | ·d | ·d | a | ·d | · | ·d | · | a | ·d | e |
+| R8 | a | · | ·d | ·d | ·d | a | ·d | · | ·d | · | a | ·d | a |
+| O1 | · | · | · | · | · | a | · | · | · | · | · | · | · |
+
+- **A (forests).** R6: a leaf with an input-dependent bounded clock or a non-affine helper is a finite union of fixed-clock affine leaves, so it is
+  no new leaf kind here. R7: an infinite forest covering every profinite point of the closure is a finite forest. R8: its leaf count.
+- **K, M: v2's "escape by form" is now split and priced.** v2 let an infinite family with one parametrization (K's form) and a depth-uniform chart
+  (M's form) escape R1, R2. R7 splits the first: closure covered ⇒ finite, pays R8; Source only ⇒ a pointwise theorem. R8 prices the second: a
+  class with no Source at dyadic depth d is worth at most 363, 213, 124, 100 units (d = 0..3) and 91 − d units (4 ≤ d ≤ 90). Neither object exists on M331.
+- **F:** applies to the continuation at row (3,3,1) and, for O1, at the companion-five Kept callback. Nothing landed is touched.
+
+### (e) Does the budget R8 subsume R1–R5? R1, R2 and R3's count yes; R4 is an input; R5 is independent
+
+- **R1 = R8 at M = E = B = 0** (count only; "one class of depth ≥ 90" is not in the inequality). **R2 = R8 at M = E = 0**, and R2's closure lemma is R8's hypothesis.
+- **R3:** a fixed centre is one template of service 363/3^764, so J centres supply J·363/3^764 units. R3's own threshold (fewer than 3^764 centres) is sharper by the factor 363.
+- **R4** is a price inequality (Archimedean), not a count. R8 uses its slope constraint (an affine adaptive-Jacobi class has depth ≥ 732, as cited) to
+  give that exit excess 0. So R4's "not excluded: cancellation at 2^835 scale" is closed for template covers and stays open for pointwise laws.
+- **R5** says one helper kind is empty: a fact about the supply, neither used nor implied by R8.
+- R6 and R7 are what lets R8 be stated for non-affine, variable-clock and infinite families. **So one headline row (R8) with R1, R2, R3, R6, R7 as its
+  cases and lemmas, and R4, R5 as supply facts beside it.** The JSON keeps all eight rows.
+
+### (f) What R1–R8 do not say: whether a cover exists (Paper, mine, three lines; not Lean)
+
+For clopen templates (classes mod 2^d 3^e with a complete receipt) these are equivalent: (i) a finite cover of cl(Source) exists; (ii) some
+family, possibly infinite, covers cl(Source); (iii) the least modulus of a template containing s is bounded over s ∈ Source. Proof: (ii) ⇒ (i) is
+compactness (n-9b5bc6b487 §1); (i) ⇒ (iii) takes the largest modulus; (iii) ⇒ (i): finitely many classes have modulus under the bound, those that
+are templates cover Source, and a finite union of clopen sets is closed. So R1–R8 are size floors for the bounded case and are silent on which case
+holds. If the depth is unbounded on Source, no B or E helps and only the Source-only route remains. The floor 363 comes from six points with depths
+46 to 90; within one supply it can only grow when points are added (a new point in a sibling leaf of depth k has depth ≥ k), and it fell by 3 when the supply was widened.
+
+### O1: on this table, or a separate family? Separate; kept as one annex row
+
+It is not on the M331 line, not a cover or a price, and not uniform-over-labels: it is a lower bound for the constant of a hoped estimate
+(B_med = O(o)) by one explicit infinite family, in the Outside excursion model of the companion-five callback. What it excludes is a grammar all
+the same: mechanisms that inspect a bounded number of medium blocks, or allow a bounded number of reset laps, with a constant below 0.81038. It
+does not refute B_med = O(o). One reading (Reasoned): the witnesses are cycles of x → (3x − den)/2^g with den = 3^(2k+4) − 2^(3k+12) > 1, so the
+floor is a statement over all gap words; whether the callback restricts the words was not checked. A table for that model would have its own
+columns (bounded window, equidistribution, reset-chain budget); with one row it is too early. Not excluded: constant ≥ 0.81038; six or more
+scaling laps; a bound on total reset creation weight.
+
+### Frontier 366 → 363 and what was recomputed
+
+`check_frontier.py` (v2 asserts kept, v3 added; Computed, own code): with r = 37 complete at depth 73 instead of 76, 368 path nodes, 363 frontier
+cylinders, Kraft sum 1; the old leaf (76, 37) and three siblings at depths 74–76 leave, (73, 37) enters; the new receipt served 4 cylinders of the
+old frontier. Straight service maxima 6/5/31/9/58 (r = 37: 34 → 31), so N ≥ 363 − 57B and N ≤ 100 still needs B ≥ 5. Frontier depths still 3..90
+and the three largest leaves are still s ≡ 0, 2, 7 mod 8. Service by residue mod 8: 1, 53, 1, 88, 100, 71, 48, 1 (sum 363). Maximal service by
+depth 363/213/124/100, then 91 − d; thresholds 263/206/149/92/35; one-per-depth sums 92 and 196; depth-12 partition 363.
+
+### Replays (Computed, `check_v3_replays.py`, own code, exact integers)
+
+1. **r = 37, depth 73, contact part.** With P(s) = 23186861362 + 2^24·3^7·s and c(s) = 7914453420178 + 2^34·3^6·s: T^97 P(s) = T^107(9c(s) − 1)
+   and T^97(9P(s) − 1) = T^107 c(s) at s = 37 + 2^73 m for 406 values of m (0..399, three large, three negative), endpoints 695083 and 56301623 at
+   m = 0, odd counts (48, 50, 47, 53) satisfying the crossed lock, c ≡ 1 mod 9, 2^30 c < 2^65 P for s ≥ 0, c on the gate form 43108498 + 11943936 t
+   with t = 39459942 at s = 37. The contact holds class-wide from depth 73 and not from depth 72; 97 is the first clock with both equalities at
+   clock difference 10. **Not replayed:** the receipt chain (Foot witness, Edge source, CheapSix, Shield, phase), which needs the landed definitions.
+2. **Five-lap family at k = 65, 66, 67, 80, 101, 150.** Cycle built from the gap word (den = 81·9^k − 4096·8^k, the five N_i formulas, N_{o−4}),
+   U_0 an odd integer, S-start, itinerary equal to the stated word, first aligned hit at t = 10k + 28 at phase 4 with distinct states, B_med = 5k − 41
+   with block, medium and cap as in n-5550794bf6, cap = N_0 in [381 den, 391 den]. Ratios 0.6636 (k = 65) to 0.7444 (k = 150); the limit 0.81038 is
+   approached slowly. The all-k proof is Paper and not replayed.
+
+### Remarks on the notes (Reasoned; none changes a verdict)
+
+- n-d1448706cf §1, "AP templates plus a countable remainder of measure zero": for covering natural numbers a countable set is everything, so the
+  statement has content for bounded clocks (finitely many points); the unbounded case is settled by n-9b5bc6b487 §2, which says so.
+- n-3be3debd81 §3: 92 and 196 are right as service of the union (nested on-path cylinders count once), not as sums over overlapping templates.
+- n-2b7f4a4f2e §2: max(1, 91 − d) is exact for 4 ≤ d ≤ 90; beyond 90 the maximum is 2^(90−d). "M ≥ 6" is the six leaves counted as margin
+  instead of as six templates: the same six units, conditional as stated there.
+
+Consistency rows added:
+
+| # | sources | disagreement | verdict |
+|---|---|---|---|
+| 12 | v2 R1, R2 × K, M ("escapes by form") / R7, R8 | is an infinite family or a chart outside the floor? | states kept, comments amended: the family is finite on the closure or pointwise (R7); the chart is priced in margin (R8 × M) |
+| 13 | v1 cell (a) "Not excluded: infinite trees" / R7 | does compactness remove that exit? | no: it stands as branch (2) only, a tree leaving the witness point uncovered, i.e. a pointwise law |
+| 14 | v2 next step 1 (three leaves of largest mass) / R8 | mass against service | Φ weighs the 363 cylinders equally: those three leaves hold 3/8 of the mass and 3 of 363 units |
+
+**Do the v2 next steps stand?** Step 1 stands as "the smallest object that moves Φ" and no longer as a route: a class-wide not_source on s ≡ 0, 2
+or 7 mod 8 buys 1 unit each against the 263 the benchmark asks for. Margin at that scale needs whole classes through the marked points (s ≡ 4, 3, 5
+mod 8: 100, 88, 71 units), which is close to the row itself, as v2 said of Φ = 0. Step 2 (second-party replay of the six depths) stands; the r = 37
+depth is now 73 and its contact part is replayed above.
+
+Next steps (v3). 1. **Which side of (f)?** For the 357 sibling leaves: covered at leaf depth by one template or Merge, or holding a point that
+needs more depth; begin with s ≡ 0, 2, 7 mod 8. This is the M331 forest search (`./p affine`, or the author's engine), and both outcomes steer: a
+closed cover is a finite forest (then under family A, the falsity question goes to its helpers); growing depth ends the template route.
+2. Second-party replay of the six depths and of the r = 37 receipt chain. 3. For O1: nothing on this table; a six-lap word or a creation-weight
+bound are the two open ends named in n-23e37e4d59.

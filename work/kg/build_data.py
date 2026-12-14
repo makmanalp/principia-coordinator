@@ -24,7 +24,8 @@ DECL = re.compile(r"`([A-Z][A-Za-z0-9]+)\.([A-Za-z_][A-Za-z0-9_'.]*)`")
 ARX = re.compile(r"arXiv[:\s]*(\d{4}\.\d{4,5})|arxiv\.org/abs/(\d{4}\.\d{4,5})", re.I)
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s)\]>,;`*\"']+)")
 PART = re.compile(r"\b((?:lean|think|crit|explore)-[0-9a-f]{12})\b")
-CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT, CAP_FRESH = 1450, 320, 260, 140, 80
+CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT, CAP_FRESH = 1450, 320, 260, 140, 100
+CAP_FRESH_AUTHOR = 8
 # process notes (audits, recomputation batches, ledger / catch-up indexes, duplicate checks, triage, landing receipts)
 # are not drawn: they cite everything they audit and would swamp the graph. Their links are folded into edges
 # (a landing receipt that names a source note and a Lean file becomes a direct note -> file edge).
@@ -281,13 +282,27 @@ def main():
     # counting only citations into the main set)
     rest0 = [n for n in cands if not n.startswith("c:")][:CAP_NOTES - len(camp) - CAP_FRESH]
     K0 = set(camp) | set(rest0)
-    pool = [n for n, x in info.items() if not x["approx_t"] and x["t"] >= tmax - 24 * 3.6e6
-            and n not in K0 and not bookish(n) and any(c in K0 for c in x["cites"])]
+    recent = [n for n, x in info.items() if not x["approx_t"] and x["t"] >= tmax - 24 * 3.6e6
+              and n not in K0 and not bookish(n)]
+    pool = [n for n in recent if any(c in K0 for c in info[n]["cites"])]
+    # Pandoro88: a day's thread often cites only that day's notes (e.g. a critique of a new criterion), so let a
+    # recent note join through a recent note already in the pool (citation chains, at most 3 hops)
+    for _ in range(3):
+        P = set(pool)
+        pool += [n for n in recent if n not in P and any(c in P for c in info[n]["cites"])]
     def fscore(n):
         x = info[n]
-        return (2 * min(6, sum(1 for c in set(x["cites"]) if c in K0)) + 1.5 * bool(x["lean"]) + 3 * bool(x["ext"])
+        return (2 * min(6, sum(1 for c in set(x["cites"]) if c in K0 or c in P)) + 1.5 * bool(x["lean"]) + 3 * bool(x["ext"])
                 + min(x["chars"], 9000) / 3000 + 3 * indeg[n] + (2 if x["chan"] == "critique" else 0))
-    fresh = sorted(pool, key=lambda n: -fscore(n))[:CAP_FRESH]
+    P = set(pool)
+    # at most CAP_FRESH_AUTHOR fresh notes per author, so one prolific run (a series of tau records) doesn't take
+    # every slot; leftover slots go back to the best remaining notes
+    fresh, per = [], Counter()
+    rk = sorted(pool, key=lambda n: -fscore(n))
+    for n in rk:
+        if len(fresh) < CAP_FRESH and per[info[n]["author"]] < CAP_FRESH_AUTHOR:
+            fresh.append(n); per[info[n]["author"]] += 1
+    fresh += [n for n in rk if n not in fresh][:CAP_FRESH - len(fresh)]
     if "--fresh" in sys.argv:
         rk = sorted(pool, key=lambda n: -fscore(n))
         for q in sys.argv[sys.argv.index("--fresh") + 1:]:
@@ -296,6 +311,11 @@ def main():
     docn = set()
     for fn in ("docs/ROSETTA.md", "docs/CONTROLS.md"):
         docn |= set(NID.findall(open(os.path.join(ROOT, fn), encoding="utf-8").read()))
+    # hand-pinned thread heads (work/kg/fresh_pins.txt, one id per line, '#' comments): new threads whose notes
+    # cite only each other, so the score above can't see them yet
+    pins = os.path.join(HERE, "fresh_pins.txt")
+    if os.path.exists(pins):
+        docn |= set(NID.findall(re.sub(r"#.*", "", open(pins, encoding="utf-8").read())))
     fresh += sorted(n for n in docn if n in info and n not in K0 and n not in fresh and not bookish(n))
     # today's landings: a receipt of the last 24 h naming at most 3 notes and a Lean file keeps its source notes
     # and the file (most recent first, at most CAP_FRESH files)

@@ -1,0 +1,11 @@
+# Notes always drawn (like the notes named in docs/ROSETTA.md and docs/CONTROLS.md). For a new day's thread whose
+# notes cite only each other, so the fresh score can't reach them. Prune when the thread is cited into the main set.
+# Pandoro88, 14 Dec 2026:
+n-e22af66f1e  # anton: one-way harmonic criterion on x and 9x
+n-5535d73ca4  # anton: the odd-nine residual has finite reciprocal mass
+n-49f397218e  # critique: harmonic criterion, name a ReachesOne-specific input
+n-0313c2435e  # anton: ternary Syracuse energy increments converge
+n-7264d24cab  # anton: unique largest Syracuse atom at every depth
+n-d40c9c3245  # anton: both targets of the opposite failures meet in one window
+n-7a8c461ad5  # kolpakovalexander: finite inverse-tree row from anton's tilted sum
+n-23e37e4d59  # ryansandford: companion-five Outside, five-lap family formalized
