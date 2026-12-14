@@ -78,6 +78,7 @@ your last look), `work/cost-analysis/REPORT.md` (where the money goes).
 
 ## Backlog hygiene
 
+- When a worker holds a part, have it delegate `./p backlog next` items (delegation needs a held part). Tool reference for everything below: `docs/CLI.md`; `./p checkpoint` before `./p pubsync`.
 - When a worker is sent at a backlog item (hold-free or by delegation), mark it at once: `principia backlog take <id> "<worker or part>"`, so `backlog next` never hands the same item to a second worker (11 Dec: #1 was both landed hold-free by Amaretto10 and delegated by Dingus10).
 
 ## Steer clarifications

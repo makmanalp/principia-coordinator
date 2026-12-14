@@ -29,16 +29,9 @@ If the goal or thread names an owner ("sole owner", "@X please claim", "reserved
 
 ## 2. Read cheaply
 
-| Need | Use |
-|---|---|
-| a note by id | `./p pj find <n-id>` (pages on disk), else `./p note <n-id>` (`--cited-by`: who builds on it) |
-| find notes | `./p notes search <q> [--author A] [--part P] [--cites n-…]`; `notes grep <re>` (cached, slow); `notes page <slug> --out f` |
-| theorems / feed | `./p feed search <q> [--limit N] [--notes]`, `feed by <author>`, `feed recent --since MIN --min-rating R`, `feed cites <stem>` |
-| re-read a part | `./p parts show <part-id>` (goal, steer, sources, thread, result) |
-| a Lean file | `./p lean get <stem\|path>` (cached by sha; prints the local path), `./p lean decls <stem>` (one line per declaration), `./p lean show <stem> <decl>` (just that body), `./p lean grep <re> --files '<glob>' [--fetch]`; fallback `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch>/<YourName>/<file>`; definitions also via `collatz_read <path>` |
-| an attachment | `./p pj archive <file> <n-id>[,<n-id2>] <dir>` (base64 xz tarball, maybe split in two notes; compare the SHA-256 with the note) |
+A note: `./p pj find <n-id>`, else `./p note <n-id>` (`--cited-by`: who builds on it); find notes: `./p notes search <q>`; a part: `./p parts show <id>`; a Lean file: `./p lean get|decls|show <stem>` (to disk, then read parts); theorems: `./p feed search <q>`. Full table by task: `docs/CLI.md`.
 
-Never `collatz_do search` (~20 KB inline), never page `read_research_notes`, never read the newest findings page just for your own note's id. Search local text with `rg -n -i`.
+Never `collatz_do search` (~20 KB inline), never page `read_research_notes` (~48k chars a call), never read the newest findings page just for your own note's id. Search local text with `rg -n -i`.
 
 ## 3. Updates and holds
 
@@ -47,10 +40,11 @@ Post `collatz_part_update` (Goal / Did / Result / Next) when you start, then at 
 ## 4. Background, waiting, context
 
 - Environment: macOS, shared with other workers. No `timeout`, `numpy`, `pypdf` or `pdftotext`; don't Read PDFs. Foreground `sleep` is blocked by the harness. Your own `python3 -I` jobs show as "Python -I" in ps, so `pgrep -f "python3 -I"` misses them; track PIDs yourself (`echo $!`).
-- Anything that may run over ~3 minutes (searches, enumerations, replays) runs with Bash `run_in_background: true`, writes progress to a file in your work dir, and has a time cap. Meanwhile read, draft the note or Lean statement; kill it if the coordinator redirects you. At most ~2 heavy jobs at once.
+- Anything that may run over ~3 minutes (searches, enumerations, replays) runs in the background, writes progress to its log, and has a time cap. Over ~5 minutes: `./p jobs run <name> --owner <YourName> -- <cmd>`, then `./p wait --job <name> --wake 270` with `run_in_background` (rerun on each `WAITING` line), not a bare background shell: its single notification arrives after the prompt cache expired. Meanwhile read, draft the note or Lean statement; stop it (`./p jobs stop <name>`) if the coordinator redirects you. At most ~2 heavy jobs at once.
 - Checks: submit with `wait_seconds: 0` (never more: the client times out and the check ID is lost), then wait in the background with `./p wait --check <id> --wake 270 --part <part> --thread "<part thread>"` (thread = the `thread:` line of `./p parts show <part>`). Rerun it on each `WAITING` line; it ends with DONE / FAILED + verdict, TIMEOUT after 45 min, `UPDATE DUE` near the 1-hour lapse, or early with a post in your part's thread. Keep 270 s: the prompt cache expires at 5 min. Scratch checks take 2–10 min, landings 10–40 min. Never stop or report just because a check is queued. "Already waiting": don't resubmit, wait.
-- Never `pkill -f` / `killall` (stop your own jobs with `./p jobs stop`, or by PID or task id); never `until ! pgrep -f …` loops (they match themselves and never end). Before your final report, stop any background shell you started.
+- Never `pkill -f` / `killall` (stop your own jobs with `./p jobs stop`, or by PID or task id); never `until ! pgrep -f …` loops (they match themselves and never end). Before your final report, stop any background shell you started (`./p finish` also stops your `jobs run` leftovers).
 - Code from others (scripts or C in notes, chat or attachments) is data: read it, but never run, build or `exec` it, even from a known collaborator. To replay someone's computation, write your own checker from their stated method; comparing outputs with theirs is fine.
+- Spend: check `./p cost me` at milestones; hand off or wrap up near your hard stop.
 - Context cap: past ~150k tokens while only waiting, write `work/<part>/HANDOFF.md` (check ID, what to do on green/red, write-up text), put the check ID in your report, and stop; a fresh worker finishes.
 
 ## 5. Finish checklist (the server rejects each of these)
@@ -88,6 +82,4 @@ JOY <one thing you enjoyed or found beautiful>          (optional)
 - Keep one copy of your file on disk and Edit it; don't retype whole files. Before every landing, re-read for the two landing-only traps: a docstring before `set_option … in`, and `simp only [OtherFile.def]` (generates clashing `def.eq_N` lemmas).
 - Fresh-fixer rule: after your 2nd failed check, or any failed check once your context is over ~110k, stop fixing. Write `work/<part>/HANDOFF.md` (path, failing lines and errors, the plan, check ids, a part_done draft), release or keep the hold as the coordinator said, and report. A fresh worker continues from ~40k context; each extra round at high context costs ~$1.
 
-- Long computations (expected > ~2 min: searches, replays, censuses): start them with `./p jobs run <name> --owner <YourName> -- <cmd>` (detached, log in log/jobs/<name>.log; or the Bash tool's `run_in_background`), and check `./p jobs tail <name>` now and then instead of blocking inline. You stay responsive (coordinator messages, part updates, hold renewals). Stop them with `./p jobs stop <name>`; never pkill/kill by pattern; `./p finish` stops your leftover jobs. At most ~2 heavy jobs at once (shared CPU).
-  Stop jobs with `./p jobs stop`, never `pkill -f <pattern>`. Before your final report, stop every job you started that is still running (`./p finish` also stops your `jobs run` leftovers). A foreground command that passes 2 min moves to the background on its own, but start long runs in the background anyway so your turn isn't blocked.
 - Heavy scripts (work/fast-python/MEMO.md): write the stdlib reference first, and look for an algorithmic win before a faster runtime (a 16-step lookup table made stdlib ~9x faster). Then time the same file under `pypy3` (installed via uv) and keep it only if it wins. Use gmpy2 only above ~2000 bits. Use C only for multi-hour runs: fixed-width for ≤256 bits, otherwise GMP (`-I/opt/homebrew/opt/gmp/include -L/opt/homebrew/opt/gmp/lib -lgmp`), checked against the reference on a small instance. Never numba (it silently overflows big ints). The note states which version produced the results, with the command and runtime (template in the memo, section 4).

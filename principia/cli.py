@@ -34,6 +34,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   jobs run|list|stop|tail|gc   scoped job manager: stop only jobs we started       (principia/jobs.py)
   begin / finish        worker bookkeeping                                         (= tools/begin.py, finish.py)
   logrun add|summary    worker cost log                                            (= tools/logrun.py)
+  cost me|<agent|name>  spend so far: tokens, API-equivalent $, context size        (principia/cost.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
   affine <cmd>          2-adic affine forests from a ray config: run | replay | rd | manifest | contacts  (principia/affine)
   checkpoint [msg]      commit work/, docs/, NOTES.md, README and the kept log/ files in one local commit
@@ -51,7 +52,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "note": ("notefetch", ["note"]), "notes": ("notefetch", []), "feed": ("feed", []), "lean": ("leanfiles", []),
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
-    "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []),
+    "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []), "cost": ("cost", []),
     "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "_stophook": ("stophook", []),
     "affine": ("affine.cli", []), "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }

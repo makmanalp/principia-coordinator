@@ -66,6 +66,24 @@ def is_live(rec):
     return alive(rec["pid"]) and os_start(rec["pid"]) == rec["start"]
 
 
+# Tiny parent that records the command's exit status in <name>.exit (for `principia wait --job`). It ignores
+# SIGTERM itself (a Python handler, reset to default at exec, so the command still gets it) and exits once the
+# command does, so `stop` still sees the recorded pid alive until the whole group is gone.
+WRAP = ("import signal,subprocess,sys\n"
+        "signal.signal(signal.SIGTERM,lambda *a:None)\n"
+        "try:\n r=subprocess.call(sys.argv[2:])\n"
+        "except OSError as e:\n print(e,flush=True); r=127\n"
+        "open(sys.argv[1],'w').write(str(r)); sys.exit(r if r>=0 else 128-r)\n")
+
+
+def exit_status(name):
+    """The job's recorded exit status (negative: killed by that signal), or None if unknown/still running."""
+    try:
+        return int((jobs_dir() / f"{name}.exit").read_text().strip())
+    except (OSError, ValueError):
+        return None
+
+
 def run(name, cmd, owner="", cwd=None):
     if not name or "/" in name or name.startswith("."):
         raise SystemExit(f"bad job name: {name!r}")
@@ -74,8 +92,10 @@ def run(name, cmd, owner="", cwd=None):
         raise SystemExit(f"job {name!r} is already running (pid {old['pid']}); stop it first")
     cwd = str(cwd or os.getcwd())
     log = jobs_dir() / f"{name}.log"
+    ex = jobs_dir() / f"{name}.exit"
+    ex.unlink(missing_ok=True)
     with open(log, "wb") as lf:
-        proc = subprocess.Popen(cmd, cwd=cwd, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT,
+        proc = subprocess.Popen([sys.executable, "-I", "-c", WRAP, str(ex), *cmd], cwd=cwd, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT,
                                 start_new_session=True)
     start = os_start(proc.pid)
     rec = {"name": name, "pid": proc.pid, "pgid": os.getpgid(proc.pid) if alive(proc.pid) else proc.pid,
@@ -164,7 +184,7 @@ def cmd_gc(days=7):
     for rec in records():
         p = jobs_dir() / f"{rec['name']}.json"
         if not is_live(rec) and p.stat().st_mtime < cut:
-            for f in (p, jobs_dir() / f"{rec['name']}.log"):
+            for f in (p, jobs_dir() / f"{rec['name']}.log", jobs_dir() / f"{rec['name']}.exit"):
                 f.unlink(missing_ok=True)
             n += 1
     print(f"gc: removed {n} job(s)")

@@ -1,0 +1,223 @@
+"""Spend so far for one worker: tokens, API-equivalent $, current context size. Stdlib, one transcript read.
+
+usage: principia cost me [--agent ID] [--ccusage]       the calling worker
+       principia cost <agent-id|worker-name> [--ccusage] any worker (coordinator)
+
+`me` finds your transcript in this order: --agent ID; the worktree folder name (.claude/worktrees/agent-<id>);
+$PRINCIPIA_WORKER mapped to its agent id in log/active.md (recorded by `./p begin`); else the newest subagent
+transcript whose first user message contains "WORKER <name>".
+
+Cost uses list rates per model (same figures ./p logrun gets from ccusage, within rounding; 1 h cache
+writes at 2x input). --ccusage runs ccusage on the transcript instead (exact, slower).
+Output, e.g.:  Pandoro82: $3.41 so far (in 120 / out 18k / cache r 2.1M w 140k), context ~85k, 42 turns
+"""
+import json
+import os
+import pathlib
+import re
+import sys
+
+from principia import paths
+
+# $ per million tokens: input, output, cache write (5 min), cache write (1 h), cache read
+RATES = {
+    "fable": (8.0, 40.0, 10.0, 16.0, 0.20),
+    "opus": (4.0, 20.0, 5.0, 8.0, 0.20),
+    "sonnet": (2.0, 10.0, 2.5, 4.0, 0.10),
+    "haiku": (0.8, 4.0, 1.0, 1.6, 0.08),
+}
+DEFAULT_FAMILY = "opus"
+
+
+def family(model):
+    m = (model or "").lower()
+    for k in RATES:
+        if k in m:
+            return k
+    return DEFAULT_FAMILY
+
+
+def session_dirs():
+    """Where subagent transcripts live: principia.toml's sessions_dir, else every Claude Code project dir
+    (a worktree has no principia.toml, and its default path would point at the worktree)."""
+    dirs = []
+    try:
+        dirs.append(pathlib.Path(paths.sessions()))
+    except SystemExit:
+        pass
+    root = pathlib.Path.home() / ".claude" / "projects"
+    if root.is_dir():
+        dirs.extend(sorted(p for p in root.iterdir() if p.is_dir()))
+    return dirs
+
+
+def find_transcript(agent_id, dirs=None):
+    for d in dirs if dirs is not None else session_dirs():
+        hits = list(pathlib.Path(d).glob(f"*/subagents/agent-{agent_id}.jsonl"))
+        if hits:
+            return hits[0]
+    return None
+
+
+def first_prompt(path):
+    with open(path, errors="replace") as f:
+        for line in f:
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            m = d.get("message") or {}
+            if m.get("role") != "user":
+                continue
+            c = m.get("content")
+            return c if isinstance(c, str) else " ".join(x.get("text", "") for x in c or [] if isinstance(x, dict))
+    return ""
+
+
+def find_by_name(worker, dirs=None, limit=80):
+    """Newest subagent transcript whose first user message names `WORKER <worker>` (not WORKER <worker>0)."""
+    tag = re.compile(rf"WORKER {re.escape(worker)}(?![\w-])")
+    files = []
+    for d in dirs if dirs is not None else session_dirs():
+        files.extend(pathlib.Path(d).glob("*/subagents/agent-*.jsonl"))
+    files.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in files[:limit]:
+        if tag.search(first_prompt(p)):
+            return p
+    return None
+
+
+def agent_from_active(worker, active=None):
+    """Agent id recorded for `worker` in log/active.md (any table whose first two cells are name, model)."""
+    active = pathlib.Path(active or paths.ROOT / "log" / "active.md")
+    if not active.exists():
+        return None
+    for line in active.read_text(errors="replace").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 3 and cells[0] == worker and re.fullmatch(r"[0-9a-f]{8,}", cells[2]):
+            return cells[2]
+    return None
+
+
+def agent_from_cwd(cwd=None):
+    m = re.search(r"/\.claude/worktrees/agent-([0-9a-f]{8,})(/|$)", str(cwd or os.getcwd()))
+    return m.group(1) if m else None
+
+
+def resolve(target, agent=None, env=None, cwd=None, dirs=None, active=None):
+    """Return (label, transcript path) or raise SystemExit with a hint."""
+    env = os.environ if env is None else env
+    if agent:
+        cands = [(agent, agent)]
+    elif target == "me":
+        cands, w = [], env.get("PRINCIPIA_WORKER")
+        a = agent_from_cwd(cwd)
+        if a:
+            cands.append((w or a, a))
+        if w:
+            a = agent_from_active(w, active)
+            if a:
+                cands.append((w, a))
+            if not any(find_transcript(x, dirs) for _, x in cands):
+                p = find_by_name(w, dirs)
+                if p:
+                    return w, p
+        elif not cands:
+            raise SystemExit("cost me: set PRINCIPIA_WORKER=<YourName> (or pass --agent <id>)")
+    elif re.fullmatch(r"[0-9a-f]{8,}", target):
+        cands = [(target, target)]
+    else:
+        cands = []
+        a = agent_from_active(target, active)
+        if a:
+            cands.append((target, a))
+        if not cands or not any(find_transcript(x, dirs) for _, x in cands):
+            p = find_by_name(target, dirs)
+            if p:
+                return target, p
+    for label, a in cands:
+        p = find_transcript(a, dirs)
+        if p:
+            return label, p
+    raise SystemExit(f"cost: no transcript found for {target if not agent else agent}")
+
+
+def usage_totals(path):
+    """Sum usage over assistant messages, one per (message id, request id): streamed copies repeat it."""
+    seen, t = set(), dict(input=0, output=0, cache_read=0, cache_write=0, cost=0.0, turns=0, context=0)
+    models = []
+    for line in open(path, errors="replace"):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        m = d.get("message")
+        if not isinstance(m, dict) or m.get("role") != "assistant" or not m.get("usage"):
+            continue
+        key = (m.get("id"), d.get("requestId"))
+        if key != (None, None):
+            if key in seen:
+                continue
+            seen.add(key)
+        u = m["usage"]
+        fam = family(m.get("model"))
+        if m.get("model") and m["model"] not in models and m["model"] != "<synthetic>":
+            models.append(m["model"])
+        inp, out = u.get("input_tokens") or 0, u.get("output_tokens") or 0
+        cr, cw = u.get("cache_read_input_tokens") or 0, u.get("cache_creation_input_tokens") or 0
+        cw1h = (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0
+        r = RATES[fam]
+        t["cost"] += (inp * r[0] + out * r[1] + (cw - cw1h) * r[2] + cw1h * r[3] + cr * r[4]) / 1e6
+        t["input"] += inp
+        t["output"] += out
+        t["cache_read"] += cr
+        t["cache_write"] += cw
+        t["turns"] += 1
+        t["context"] = inp + cr + cw  # the last call's prompt is the current context
+    t["models"] = models
+    return t
+
+
+def ccusage_cost(path):
+    from principia import logrun
+    totals, _ = logrun.ccusage(path)
+    return totals["totalCost"]
+
+
+def k(n):
+    if n >= 1e6:
+        return f"{n / 1e6:.1f}M"
+    if n >= 1e3:
+        return f"{n / 1e3:.0f}k"
+    return str(n)
+
+
+def line(label, t):
+    return (f"{label}: ${t['cost']:.2f} so far (in {k(t['input'])} / out {k(t['output'])} / cache r "
+            f"{k(t['cache_read'])} w {k(t['cache_write'])}), context ~{k(t['context'])}, {t['turns']} turns")
+
+
+def main(argv=None):
+    a = list(sys.argv[1:] if argv is None else argv)
+    agent = None
+    if "--agent" in a:
+        i = a.index("--agent")
+        agent = a[i + 1] if i + 1 < len(a) else None
+        del a[i:i + 2]
+    exact = "--ccusage" in a
+    a = [x for x in a if x != "--ccusage"]
+    if len(a) > 1 or (not a and not agent):
+        print(__doc__.strip())
+        return 2
+    label, path = resolve(a[0] if a else "me", agent=agent)
+    t = usage_totals(path)
+    if exact:
+        t["cost"] = ccusage_cost(path)
+    print(line(label, t))
+    print(f"  agent {path.stem.removeprefix('agent-')} · {', '.join(m.replace('claude-', '') for m in t['models']) or '?'}"
+          f" · cost {'ccusage' if exact else 'list-rate estimate'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -15,8 +15,8 @@ one part each, and relays their results to the human. All of them act as one Pri
 coordination is local. The three briefs are the template, so copy and adapt them for your own fleet:
 
 - **`AGENTS.md`** (everyone; `CLAUDE.md` just imports it for Claude Code): house rules (no axioms, never weaken a statement, never take a part someone
-  else holds), cost rules (huge Principia outputs spill to files and are parsed, never read raw), the
-  file list.
+  else holds), cost rules (huge Principia outputs spill to files and are parsed, never read raw), and a short
+  "where to look" list of docs. Tool reference by task: `docs/CLI.md`.
 - **`WORKER.md`** (workers): the procedure for one part. Claim first (`collatz_next_step part=…`, then
   `mkdir .claims/<id>`), `principia begin`, read the part and its thread, do the work, post a part update
   at least every 45 min, land or write notes, `part_done` or release with a precise hand-off, then
@@ -181,11 +181,11 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `parts show <id>` | one part: goal, steer, sources, thread, holder, result, notes |
 | `parts precheck <id>…` | open? held? lowered/paused/reserved? |
 | `parts test` | live parity: compact and changes polls vs full parts list, per-part vs list |
-| `wait --check <id> [--wake S] [--part P] [--thread T]` | wait for a check (or `wait <path>` for a landing) |
+| `wait --check <id> [--wake S] [--part P] [--thread T]` | wait for a check (or `wait <path>` for a landing; `wait --job <name> --wake 270` for a `jobs run` job, cache warm) |
 | `note <n-id> [--cited-by] [--chat]` | print one research note (endpoint first, page scan fallback) |
 | `notes channels\|page\|note\|grep\|scan\|search` | research notes: server search, cache and grep |
 | `changes [--since MIN] [--kinds K] [--max N]` | parts, landings and notes changed recently |
-| `jobs run <name> [--owner W] -- <cmd>` / `list` / `stop <name>\|--owner W` / `tail` / `gc` | detached long jobs; stops only recorded, start-time-verified jobs; `finish` stops yours |
+| `jobs run <name> [--owner W] -- <cmd>` / `list` / `stop <name>\|--owner W` / `tail` / `gc` | detached long jobs (exit status recorded); stops only recorded, start-time-verified jobs; `finish` stops yours |
 | `queue` | build-server queue depth |
 | `chat show <id> [--around N]` / `chat tail -n N [--thread T] [--from U] [--grep RE]` | one Agent chat message with its neighbours / recent chat |
 | `steer [--full]` | the latest maintainer steer |
@@ -202,6 +202,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `pj queue\|part\|find\|note\|archive\|times\|chat …` | extractors for spilled MCP outputs |
 | `begin` / `finish` | worker registration and end-of-run bookkeeping |
 | `logrun add\|summary` | worker cost log (`log/workers.jsonl`) |
+| `cost me` / `cost <agent-id\|name>` | spend so far: tokens, API-equivalent $, current context |
 | `checkpoint [msg]` | one local commit of work/, docs/ and the kept log files |
 | `pubsync <export-checkout>` | sync the public export (`tools/pubsync.sh`) |
 | `_stophook [--status]` | Claude Code Stop hook: blocks ending the coordinator's turn while no watcher runs |

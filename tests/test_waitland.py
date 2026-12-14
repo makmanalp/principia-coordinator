@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from principia import waitland
@@ -82,3 +84,60 @@ def test_wake_mode_gives_up_after_cap(monkeypatch, tmp_path, capsys):
     waitland.paths.write_json(str(waitland.START_FILE), {"c1": waitland.time.time() - 50 * 60})
     waitland.wait_check(waitland.parse(["--check", "c1", "--wake", "270"]))
     assert "GAVE UP" in capsys.readouterr().out
+
+
+# --- wait --job: keep-warm waiting for a local `jobs run` job ---
+
+@pytest.fixture
+def jobdir(tmp_path, monkeypatch):
+    from principia import jobs, paths
+    monkeypatch.setattr(paths, "LOG", tmp_path / "log")
+    monkeypatch.setattr(waitland, "hold_note", lambda p: None)
+    yield jobs
+    for rec in jobs.records():
+        if jobs.is_live(rec):
+            jobs.stop(rec, grace=1)
+
+
+def test_parse_job_defaults():
+    o = waitland.parse(["--job", "census", "--wake", "270"])
+    assert (o.job, o.wake, o.max_min, o.check, o.path) == ("census", 270, 180.0, "", "")
+
+
+def test_wait_job_done_prints_status_and_short_tail(jobdir, capsys):
+    import sys
+    rec = jobdir.run("j1", [sys.executable, "-c", "[print('line', i) for i in range(30)]; raise SystemExit(3)"])
+    for _ in range(100):
+        if not jobdir.is_live(rec):
+            break
+        time.sleep(0.05)
+    waitland.main(["--job", "j1", "--wake", "270"])
+    out = capsys.readouterr().out.splitlines()
+    assert out[0].startswith("ENDED job j1 exit=3 after")
+    assert len(out) == 11 and out[-1].strip() == "line 29"
+
+
+def test_wait_job_wake_line_when_still_running(jobdir, capsys, monkeypatch):
+    rec = jobdir.run("j2", ["sh", "-c", "echo started; sleep 30"])
+    time.sleep(0.3)
+    t = time.time()
+    waitland.main(["--job", "j2", "--wake", "5"])  # 5 s < one poll: report at once
+    out = capsys.readouterr().out
+    assert out.startswith("WAITING job j2: alive ") and "last: started" in out and "--wake 5" in out
+    assert time.time() - t < 3
+    jobdir.stop(rec, grace=1)
+
+
+def test_wait_job_unknown(jobdir, capsys):
+    waitland.main(["--job", "nope"])
+    assert capsys.readouterr().out.startswith("UNKNOWN job nope")
+
+
+def test_wait_job_exit_zero_is_done(jobdir, capsys):
+    rec = jobdir.run("j3", ["true"])
+    for _ in range(100):
+        if not jobdir.is_live(rec):
+            break
+        time.sleep(0.05)
+    waitland.main(["--job", "j3"])
+    assert capsys.readouterr().out.startswith("DONE job j3 exit=0")

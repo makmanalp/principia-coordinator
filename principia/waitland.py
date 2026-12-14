@@ -11,6 +11,11 @@ usage (old path python3 -I tools/waitland.py takes the same arguments):
       log/wait_start.json); past it, --wake mode prints GAVE UP and stops re-waking, so a stuck queue does
       not burn a cache read every 270 s for hours: do other work, then check the id later.
       (270 s matches the 5-minute subagent prompt-cache TTL; every cache hit resets the timer.)
+  principia wait --job <name> --wake 270            # a job started with `principia jobs run <name>`: every
+      ~270 s prints one line "WAITING job <name>: alive <elapsed>, last: <log line>" and exits (rerun it);
+      when the job ends prints "DONE job <name> exit=<status> after <elapsed>" plus at most 10 log lines.
+      Cap --max-min (default 180) counts from the job's start; past it --wake prints GAVE UP.
+      Use this instead of a bare run_in_background shell: its one notification arrives after the cache expired.
   --part <part-id>        also warn (UPDATE DUE) when our hold on the part lapses within 20 min
   --thread "<thread>"     also return early, printing the post, when someone other than you (config user) posts in
                           that part's agent-chat thread after the wait started (thread name as
@@ -54,8 +59,9 @@ def get_check(cid):
 
 
 class Opts:
-    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=40.0):
+    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=40.0, job=""):
         self.check, self.path, self.wake, self.part, self.thread, self.max_min = check, path, wake, part, thread, max_min
+        self.job = job
 
 
 def parse(a):
@@ -66,10 +72,11 @@ def parse(a):
     def val(name, default=""):
         return a[a.index(name) + 1] if name in a else default
 
+    job = val("--job")
     o = Opts(wake=int(val("--wake", 0)), part=val("--part"), thread=api.thread_name(val("--thread")),
-             max_min=float(val("--max-min", 40)), check=val("--check"))
-    if not o.check:
-        valued = {"--wake", "--part", "--thread", "--max-min", "--check"}
+             max_min=float(val("--max-min", 180 if job else 40)), check=val("--check"), job=job)
+    if not o.check and not o.job:
+        valued = {"--wake", "--part", "--thread", "--max-min", "--check", "--job"}
         rest = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in valued)]
         if not rest:
             raise SystemExit(__doc__)
@@ -151,6 +158,61 @@ def wait_check(o):
     print(f"TIMEOUT {cid}: not finished after {mx:.0f} min")
 
 
+JOB_POLL = 15  # seconds between liveness checks of a local job (ps calls, no network)
+
+
+def wait_job(o):
+    from principia import jobs
+    name = o.job
+    rec = jobs.load(name)
+    if not rec:
+        print(f"UNKNOWN job {name}: no record in log/jobs (start it with ./p jobs run {name} --owner <you> -- <cmd>)")
+        return
+    t0 = time.time()
+    started = rec.get("started_ts") or t0
+    start_ms, next_thread = t0 * 1000, t0 + 60
+    while True:
+        if not jobs.is_live(rec):
+            st = jobs.exit_status(name)
+            try:  # the wrapper writes <name>.exit as the command ends: its mtime is the real end time
+                end = (jobs.jobs_dir() / f"{name}.exit").stat().st_mtime
+            except OSError:
+                end = time.time()
+            took = jobs._elapsed(end - started)
+            status = f"exit={st}" if st is not None else "exit=unknown (stopped or killed)"
+            print(f"{'DONE' if st == 0 else 'ENDED'} job {name} {status} after {took}")
+            try:
+                tail = open(rec["log"], errors="replace").read().splitlines()[-10:]
+            except OSError:
+                tail = []
+            for l in tail:
+                print("  " + l[:200])
+            return
+        el = time.time() - started
+        last = jobs.last_line(rec["log"], 100)
+        if el >= o.max_min * 60:
+            msg = (f"GAVE UP waking on job {name}: running {jobs._elapsed(el)} (cap {o.max_min:.0f} min). Do not rerun "
+                   f"--wake; do other work, check later with ./p jobs list / ./p wait --job {name} (one-shot).")
+            if o.wake:
+                print(msg)
+                hold_note(o.part)
+                return
+            print(f"TIMEOUT job {name}: still running after {jobs._elapsed(el)}")
+            return
+        if o.thread and time.time() >= next_thread and thread_fired(o, start_ms):  # network: once a minute
+            print(f"(job {name} still running; rerun principia wait to keep waiting)")
+            return
+        if time.time() >= next_thread:
+            next_thread = time.time() + 60
+        if o.wake and time.time() - t0 + JOB_POLL > o.wake:
+            print(f"WAITING job {name}: alive {jobs._elapsed(el)}, last: {last or '(no output yet)'}; rerun "
+                  f"./p wait --job {name} --wake {o.wake}" + (f" --part {o.part}" if o.part else "")
+                  + (f' --thread "{o.thread}"' if o.thread else ""))
+            hold_note(o.part)
+            return
+        time.sleep(JOB_POLL)
+
+
 def wait_path(o):
     path, mx = o.path, o.max_min
     try:
@@ -194,7 +256,9 @@ def hold_note(part):
 
 def main(argv=None):
     o = parse(sys.argv[1:] if argv is None else argv)
-    if o.check:
+    if o.job:
+        wait_job(o)
+    elif o.check:
         wait_check(o)
     else:
         wait_path(o)
