@@ -319,7 +319,10 @@ def lint_terms(rows):
 
 
 def term_rows(rows, term):
-    return [r for s, r in lookup(rows, term, limit=3, threshold=0.75) if s >= 0.75]
+    """Rows that list `term` (or an alias) as one of their own term keys. No substring/fuzzy/row-text matches:
+    a flagged term must never borrow the text of a row that only mentions it in passing."""
+    variants = expand(term)
+    return [r for r in rows if r["kind"] == "row" and any(norm(k) in variants for k in r["keys"])]
 
 
 def gloss_phrases(rs):
@@ -404,9 +407,15 @@ def lint_text(text, rows):
         col = s - (text.rfind("\n", 0, s) + 1) + 1
         sug = rs[0]["external"] if rs else ""
         pl = rs[0].get("plain", "") if rs else ""
-        if sug.startswith("(") and ("no external" in sug or "none found" in sug):
+        if not rs:
+            sug = "no Rosetta row yet: add one or gloss it inline"
+        elif sug.startswith("(") and ("no external" in sug or "none found" in sug):
             sug = ("no outside name; in plain words: " + pl) if pl else \
                 "project term with no external equivalent: define it in your own words"
+        if rs:
+            first = norm(re.split(r"\s*,\s*", re.sub(r"\([^()]*\)", " ", clean(rs[0]["term"])))[0])
+            if first not in expand(t):
+                sug = f"(shared row '{clean(rs[0]['term'])[:40]}'; text may be broader than this term) " + sug
         flags.append(dict(line=ln, col=col, term=text[s:e], canonical=t, suggestion=sug, plain=pl,
                           grade=rs[0]["grade"] if rs else "", row=rs[0]["term"] if rs else ""))
     return flags

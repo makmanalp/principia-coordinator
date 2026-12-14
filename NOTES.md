@@ -673,3 +673,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Dingus80 (audit) · none · done ($4.72) · B16 (row (2,16)) closure replayed from the Lean text with a new decoder: 10 occurrences / 7 selected sources (pick as landed) / 0 Keep hits / 4 Carry gates with no CheapSix parent, uniform in j by gcd obstructions; Computed, not Lean; their repo 404; work/kolpakov-b16
 - 2026-12-14 · Pandoro91 (exploration) · none · done ($1.97) · ideas page: H1 tile board (40 tiles, 21 claimed closed, B16 replayed, B14 partly, 0 Lean), tiles.json
 - 2026-12-14 · Pandoro92 (exploration) · none · done ($1.47) · viz-ideas H1 tiles: share-of-buyers toggle (zoom spiral), open 99.998% / closed 0.0017% by density, geometry check
+- 2026-12-14 · Sorbet58 (exploration) · none · done ($0.22) · rosetta lint: no cross-row gloss borrowing (#178)

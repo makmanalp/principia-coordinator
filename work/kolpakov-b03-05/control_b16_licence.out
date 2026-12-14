@@ -1,0 +1,29 @@
+Keep catalogue: Foot 10542 gates / 787 lists, Cheap 485 / 199, Interior 576 / 71, Direct 13
+
+== Keep superset on the seven selected owner progressions (all w >= 0) ==
+  root 4244[10] owner 814664242 + 2293235712 w : 0 hits []
+  root 4041[1] owner 407329597234 + 1320903770112 w : 0 hits []
+  root 1495[1] owner 4400794162 + 6879707136 w : 0 hits []
+  root 4683[6] owner 7428996658 + 20639121408 w : 0 hits []
+  root 4319[13] owner 267307570 + 764411904 w : 0 hits []
+  root 4575[5] owner 83596437298 + 146767085568 w : 0 hits []
+  root 1050[3] owner 14219587378 + 27518828544 w : 0 hits []
+  total hits: 0
+  control (node-143 owner 285522994 + 286654464 t, must show the two old Foot classes): 2
+      Foot(b) Foot.b729_378[7] O = 2803192871986 mod 9393093476352  -> t = 9778 mod 32768
+      Foot(b) Foot.b729_155[24] O = 88001788978 mod 1174136684544  -> t = 306 mod 4096
+
+== Shield superset on the row ==
+catalogue: CarrySix books 867, edge gates 11155, DirectImages 44, Transition targets 576, SixImages 14, SixDonor ticket books 705 (8314 tickets)
+  DirectImages rays meeting the row: []
+  Transition targets meeting the row: []
+  Carry gates (CarrySix Edge targets) meeting the row: 4
+    b243_7[10]: v = 251 + 4096 s ; buyer 1234380812050 + 20061226008576 s (j = 32699 + 531441 s) ; parent b = 282208690 + 4586471424 s ; b mod 4608 = 946 ; CheapSix witnesses: 0 []
+    b2187_674[6]: v = 4806 + 32768 s ; buyer 79464521559826 + 541653102231552 s (j = 2105090 + 14348907 s) ; parent b = 48446591410 + 330225942528 s ; b mod 4608 = 946 ; CheapSix witnesses: 0 []
+    b243_203[4]: v = 63069 + 65536 s ; buyer 521278596607762 + 541653102231552 s (j = 13809166 + 14348907 s) ; parent b = 70623190450 + 73383542784 s ; b mod 4608 = 946 ; CheapSix witnesses: 0 []
+    b6561_858[12]: v = 12161 + 32768 s ; buyer 67013100990226 + 180551034077184 s (j = 1775240 + 4782969 s) ; parent b = 367698770866 + 990677827584 s ; b mod 4608 = 946 ; CheapSix witnesses: 0 []
+
+== pointwise over 5881 values of j (0..2000, random up to 1e30, plus members of every source/gate class) ==
+  (j, source) incidences 567, literal pick + Terminal membership all ok: True ; Keep-superset hits 0
+  (j, Carry gate) incidences 320 ; CheapSix-superset hits at the parent 0
+  discrepancies: none

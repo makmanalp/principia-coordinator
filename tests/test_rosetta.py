@@ -166,3 +166,21 @@ def test_real_table_smoke():
         assert rosetta.lookup(rs, t)[0][1]["plain"], t
     assert rosetta.lookup(rs, "rung")[0][1]["grade"] == "Internal"
     assert not any("<br>" in r["term"] or "Plain:" in r["term"] for r in rs)
+
+
+def test_lint_suggestion_only_from_own_row():
+    f = lint("The Shield blocks it.")[0]  # own row (first term of its cell)
+    assert "membership test" in f["suggestion"] and "shared row" not in f["suggestion"]
+    f = lint("The helper works.")[0]
+    assert "induction hypothesis" in f["suggestion"]
+    # secondary term of a grouped row: gloss comes with a shared-row caveat
+    f = lint("The owner pays.")[0]
+    assert "shared row" in f["suggestion"] and "membership test" in f["suggestion"]
+    # flagged term with no row: no borrowed text
+    f = lint("A pair state appears.")[0]
+    assert f["suggestion"].startswith("no Rosetta row yet") and f["plain"] == "" and f["row"] == ""
+    # term only mentioned inside another row's text (Shield's plain text says 'rays' and 'Source')
+    f = lint("The Source is large.")[0]
+    assert f["suggestion"].startswith("no Rosetta row yet") and "membership" not in f["suggestion"]
+    f = lint("The buyer pays.")[0]
+    assert f["row"] == "" and "membership" not in f["suggestion"]
