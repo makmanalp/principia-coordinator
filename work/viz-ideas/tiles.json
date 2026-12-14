@@ -643,5 +643,5 @@
    }
   }
  ],
- "rank": "not confirmed: no source states which rank the board uses (anton suggested an older rank, not the guarded one; kolpakov said his agent may have its own split, human chat 14 Dec ~22:40 UTC). Leftover obligations not confirmed either; the board post itself says a separate Sparse callback remains open."
+ "rank": "anton (maintainer, human chat 14 Dec 22:47 UTC, msg 4e514ce0) corrected his earlier doubt: closing all 40 tiles on kolpakov's rank would suffice. Not checked by us. The board post lists a separate Sparse callback as open."
 }
