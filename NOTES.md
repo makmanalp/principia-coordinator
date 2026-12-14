@@ -659,3 +659,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Sorbet53 (exploration) · none · done ($0.82) · Rosetta: contradiction settled (pair state Same, Petojevic-Tamura s11.1), 14 New? rows graded, A-L 2006 Cousin, format fixed
 - 2026-12-14 · Dingus73 (exploration) · none · done ($5.09) · (2,16) challenge: verdict (a): pick on owner 285522994+286654464t is node 3247 on the whole progression; 10 occurrences / 7 selected / 0 Keep / no Shield reproduced by our own readers (Computed, not Lean); work/k16-challenge
 - 2026-12-14 · Dingus74 (thinking) · none · done ($2.93) · barriers table v2: rows R1-R5 (ryansandford M331 obstructions) under family B as size floors; Source-exclusion exit = escape (a); erratum on n-0fe421d002
+- 2026-12-14 · Sorbet54 (exploration) · none · done ($0.84) · Rosetta pass 2: 30 unverified rows checked (21 V, 7 C, 2 NF)
