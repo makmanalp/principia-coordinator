@@ -15,7 +15,9 @@ rsync -a --delete --max-size=5m \
   --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' --exclude 'work/review-*' \
   --exclude 'principia.toml' --exclude '.venv' --exclude '.pytest_cache' --exclude '*.egg-info' \
   "$SRC/AGENTS.md" "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" \
-  "$SRC/README.md" "$SRC/LICENSE" "$SRC/LICENSE-docs" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" "$DST/"
+  "$SRC/README.md" "$SRC/LICENSE" "$SRC/LICENSE-docs" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" "$SRC/skills" "$SRC/.agents" "$DST/"
+# Claude Code reads .claude/skills; .claude itself stays private, so add only the skill symlink
+mkdir -p "$DST/.claude/skills" && ln -sfn ../../skills/principia-cli "$DST/.claude/skills/principia-cli"
 # AGENTS.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
 for F in "$DST/AGENTS.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'
 import re, sys
