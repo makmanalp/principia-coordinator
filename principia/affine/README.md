@@ -93,6 +93,26 @@ runaway cylinders must tile Z with exact measure 1. A ray config with a non-defa
 declaring one, are refused (the ray pipeline's 9B-1 arms, price catalogue and C engine are 3x+1-only; the mapforest
 engine is pure Python). Existing 3x+1 ray runs and manifests are unchanged. Tests: tests/test_affine_maps.py.
 
+## Ternary forests (row (2,1) lines, 3-adic classes)
+
+`ternary.py` + `ternary_gen.py` (backlog #161; background work/line-family, Dingus53). On a line b = A + S n with
+U = T^32(9b-1) = U0 + 3^31 n and T^32(b) = 9U - 16, a *hop* is a priced helper x: P(3^j U + c) <-> P(3^j' U + c'),
+valid on one class n = nh mod 3^e (the domain law). A hop is stored as data (clock k, x mod 2^k, lower label, catalogue
+class); its upper label and exact domain are derived by integer algebra (`derive`). A leaf is a class n = r mod 3^e plus
+a chain of hops joining (2,-16) and (0,0); the leaves tile Z_3 (exact Kraft sum, prefix-free).
+
+- `./p affine ternary POOL [--from-leaves] [--shift 2^32*3^10] [--emax 9] [--out F]`: DFS over classes, bidirectional BFS over
+  the hops valid and priced (Shield, E = 30) on each class, Kraft/disjointness, independent integer replay of every leaf
+  (forms and t = 0,1,2). `--from-leaves` takes work/line-family/leaves119.json (580 distinct hops): it returns exactly
+  anton's 119 leaves. With `--shift` the domains are re-derived on a neighbour line (transfer test).
+- `./p affine ternary-gen` / `ternary-scan`: the generator. One cell = (label, catalogue class, clock k, odd count o): a meet
+  in the middle on the parity word (low subsets in a table keyed by a 3-adic residue, high part by a DFS whose next digit
+  forces the next parity), exact; every hit is re-derived by `derive`, so a bug costs recall, never soundness. `scan`
+  loops cells under a time budget and says whether the window finished. Both orientations (label as T^k x or as T^k(9x-1)).
+- Not done: non-Interior hops (P, F, D, V: priced by Floor disjuncts the catalogue lacks) enter only from data, with
+  their attested class as domain; no C core (about 30 cells/s, 2M nodes/s in Python); no clock prune beyond the window.
+  Tests: tests/test_affine_ternary.py.
+
 ## Check a package (ours or someone else's)
 
 `./p affine check-export DIR [--A A --S S] [--catalogue F] [--classes F]` runs nothing from the package: integer-only

@@ -622,3 +622,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Dingus52 (thinking) · m-bc4cd8b98d16 · done ($14.08) · n-4a703cfe73 audit of U and P (U written proof unrefereed, false in 3x+5; P only under density inputs); n-ba789b2747 four-block check; write-up n-b15ac1377b
 - 2026-12-14 · Dingus53 (thinking) · m-cb0d0702cabc · done ($7.77) · n-7fc648bd12: 119 leaves in offset coords; domain law; hub relations on 27 lines (lean-929ee3292594); F stated on unmarked class; R6 unscored (think-88fc7126c3d8)
 - 2026-12-14 · Pandoro69 (lean) · m-40368ecda379 · landed ($1.81) · PowerWindowKPartner.k_partner landed (check 28f5cdeb), done note n-28e964569d; relocates the family, does not price it
+- 2026-12-14 · Pandoro73 (exploration) · none · done ($1.85) · ternary forest engine: recovers anton's 119 leaves from pool, bounded MITM hop generator

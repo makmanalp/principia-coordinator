@@ -21,6 +21,7 @@ import argparse
 import json
 import os
 import sys
+from fractions import Fraction
 
 from . import checks, config, contacts, estimate, export, forest, labels, pools, ray
 
@@ -64,6 +65,39 @@ def main(argv=None):
     p.add_argument("config")
     p.add_argument("--out", required=True)
     sub.add_parser("compile", help="compile the C core")
+    p = sub.add_parser("ternary", help="ternary (3-adic class) forest on a line b = A + S n from a hop pool")
+    p.add_argument("pool", help="pool JSON, or leaves119.json (anton's leaves, extract.py format) with --from-leaves")
+    p.add_argument("--from-leaves", action="store_true", help="POOL is a leaves file: build the pool from its hops")
+    p.add_argument("--A", default="3512105790603346", help="line constant (default anton's b0)")
+    p.add_argument("--S", default="2^32*3^13")
+    p.add_argument("--shift", default="0", help="add this to A, e.g. 2^32*3^10 for a neighbour line")
+    p.add_argument("--emax", type=int, default=9, help="deepest 3-adic class exponent")
+    p.add_argument("--out", help="write leaves.json here")
+    p.add_argument("--save-pool", help="write the pool JSON here")
+    p = sub.add_parser("ternary-scan", help="time-capped generator scan of one label over catalogue classes, clocks and odd counts")
+    p.add_argument("--j", type=int, required=True)
+    p.add_argument("--c", required=True)
+    p.add_argument("--upper", action="store_true")
+    p.add_argument("--k", default="60,92", help="clock window lo,hi")
+    p.add_argument("--classes", type=int, default=0, help="first N catalogue classes (0 = all)")
+    p.add_argument("--budget", type=float, default=60, help="seconds")
+    p.add_argument("--maxnodes", type=int, default=200000)
+    p.add_argument("--emax", type=int, default=9)
+    p.add_argument("--A", default="3512105790603346")
+    p.add_argument("--S", default="2^32*3^13")
+    p.add_argument("--shift", default="0")
+    p.add_argument("--out", help="pool JSON (appended hops are merged with an existing file)")
+    p = sub.add_parser("ternary-gen", help="bounded hop generator: all helpers of one label/class/clock/odd-count cell")
+    p.add_argument("--j", type=int, required=True)
+    p.add_argument("--c", required=True, help="label offset, e.g. -16 or 10/2187")
+    p.add_argument("--class", dest="cls", required=True, help="catalogue class 'x,y,start'")
+    p.add_argument("-k", type=int, required=True)
+    p.add_argument("-o", type=int, required=True)
+    p.add_argument("--upper", action="store_true", help="label is the upper end T^k(9x-1)")
+    p.add_argument("--maxnodes", type=int, default=2000000)
+    p.add_argument("--emax", type=int, default=9)
+    p.add_argument("--A", default="3512105790603346")
+    p.add_argument("--S", default="2^32*3^13")
     a = ap.parse_args(argv)
     if a.cmd == "run":
         raw = config.load_raw(a.config)
@@ -134,6 +168,62 @@ def main(argv=None):
         cfg = config.load(a.config)
         keep = ray.build_pool(cfg)
         pools.write_pool(a.out, keep, "helpers for B(t) = %d + %d t" % (cfg.A, cfg.S))
+        return 0
+    if a.cmd == "ternary":
+        from . import ternary as TN
+        line = TN.Line(config.parse_int(a.A) + config.parse_int(a.shift), config.parse_int(a.S))
+        if a.from_leaves:
+            base = TN.Line(config.parse_int(a.A), config.parse_int(a.S))
+            pool = TN.pool_from_leaves(base, json.load(open(a.pool)))     # offsets read on the line of the data
+            for h in pool:
+                TN.derive(line, h)                                        # domains re-derived on the target line
+        else:
+            pool = TN.load_pool(a.pool)
+            for h in pool:
+                TN.derive(line, h)
+        if a.save_pool:
+            TN.save_pool(pool, a.save_pool)
+        leaves, opened = TN.forest(line, pool, a.emax)
+        kr, dis = TN.tiling([(L.r, L.e) for L in leaves] + opened)
+        bad = [(L.r, L.e, TN.replay_leaf(line, L)) for L in leaves]
+        bad = [x for x in bad if x[2]]
+        m = sum(Fraction(1, 3 ** e) for r, e in opened)
+        print("pool %d hops; leaves %d, open classes %d (open measure %s); Kraft %s, disjoint %s; replay failures %d"
+              % (len(pool), len(leaves), len(opened), m, kr, dis, len(bad)))
+        if a.out:
+            json.dump([{"r": L.r, "e": L.e, "chain": [{"src": h.src, "k": h.k, "fwd": fw, "lo": TN.lab_str(h.lo),
+                                                        "up": TN.lab_str(h.up)} for h, fw in L.chain]}
+                       for L in leaves], open(a.out, "w"))
+        return 0 if not opened and not bad and dis and kr == 1 else 3
+    if a.cmd == "ternary-scan":
+        from . import ternary as TN, ternary_gen as TG
+        line = TN.Line(config.parse_int(a.A) + config.parse_int(a.shift), config.parse_int(a.S))
+        cl = TG.classes_of()
+        cl = cl[:a.classes] if a.classes else cl
+        lo, hi = (int(v) for v in a.k.split(","))
+        st = {}
+        hops = list(TG.scan_label(line, (a.j, Fraction(a.c)), cl, (lo, hi), a.upper, a.emax, a.maxnodes, a.budget, st))
+        print("# %d hops; %s cells, %s nodes; window %s (classes %d, k %d..%d)" % (
+            len(hops), st["cells"], st["nodes"], "finished" if st["done"] else "CUT by the time budget", len(cl), lo, hi))
+        for h in hops:
+            print("k=%d xw=%d %s -> %s e_dom=%d" % (h.k, h.xw, TN.lab_str(h.lo), TN.lab_str(h.up), h.dom[0]))
+        if a.out:
+            import os
+            old = TN.load_pool(a.out) if os.path.exists(a.out) else []
+            TN.save_pool(old + hops, a.out)
+        return 0
+    if a.cmd == "ternary-gen":
+        import time
+        from . import ternary as TN, ternary_gen as TG
+        line = TN.Line(config.parse_int(a.A), config.parse_int(a.S))
+        cls = tuple(int(v) for v in a.cls.split(","))
+        st, t0 = {}, time.time()
+        res = TG.gen_cell(line, (a.j, Fraction(a.c)), cls, a.k, a.o, a.emax, a.maxnodes, stats=st, upper=a.upper)
+        dt = time.time() - t0
+        for h in res:
+            print("xw=%d lower %s upper %s e_dom %d nh %d" % (h.xw, TN.lab_str(h.lo), TN.lab_str(h.up), h.dom[0], h.dom[1]))
+        print("# %d hops, %d nodes (%.0f nodes/s), truncated %s, %.2fs" % (len(res), st["nodes"], st["nodes"] / max(dt, 1e-9),
+                                                                     st.get("truncated"), dt))
         return 0
     if a.cmd == "compile":
         print(forest.compile_c(force=True) or "no C compiler")

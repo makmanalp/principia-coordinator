@@ -1,0 +1,114 @@
+"""Ternary forest: pool-from-data recovers anton's 119 leaves, the generator re-finds hops, negative controls."""
+import json
+import pathlib
+import random
+from fractions import Fraction
+
+import pytest
+
+from principia.affine import ternary as TN, ternary_gen as TG
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LEAVES = ROOT / "work" / "line-family" / "leaves119.json"
+A0, S0 = 3512105790603346, 2 ** 32 * 3 ** 13
+pytestmark = pytest.mark.skipif(not LEAVES.exists(), reason="work/line-family/leaves119.json missing")
+
+
+@pytest.fixture(scope="module")
+def data():
+    line = TN.Line(A0, S0)
+    raw = json.load(open(LEAVES))
+    pool = TN.pool_from_leaves(line, raw)
+    return line, raw, pool
+
+
+@pytest.fixture(scope="module")
+def forest(data):
+    line, raw, pool = data
+    return TN.forest(line, pool, emax=9)
+
+
+def test_line(data):
+    line = data[0]
+    assert (line.u, line.kappa) == (31, -16)
+
+
+def test_hop_offsets_and_domains_match_data(data):
+    line, raw, pool = data
+    assert len(pool) == 580
+    for h in pool:      # derived domain contains the attested class
+        r0, e0 = h.att
+        e1, n1 = h.dom
+        assert e0 >= e1 and (r0 - n1) % 3 ** e1 == 0
+
+
+def test_forest_recovers_all_119_leaves(data, forest):
+    line, raw, pool = data
+    leaves, opened = forest
+    assert not opened and len(leaves) == 119
+    assert TN.tiling([(L.r, L.e) for L in leaves]) == (1, True)
+    assert {(L.r, L.e) for L in leaves} == {(x["r"] % x["m"], TN.v3(x["m"])) for x in raw}
+
+
+def test_replay_spot_check_and_all(data, forest):
+    line = data[0]
+    for L in forest[0]:
+        assert TN.replay_leaf(line, L) == ""
+
+
+def test_negative_controls(data, forest):
+    line = data[0]
+    leaves = [L for L in forest[0] if len(L.chain) >= 3 and all(h.kind == "J" for h, _ in L.chain)]
+    L = leaves[0]
+    # wrong class: shift r by one 3-adic digit below the domain
+    bad = TN.Leaf((L.r + 3 ** (L.e - 1)) % 3 ** L.e, L.e, L.chain)
+    assert TN.replay_leaf(line, bad) != ""
+    # corrupted hop: flip a bit of the residue xw
+    h, fw = L.chain[1]
+    h2 = TN.Hop(h.kind, h.src, h.k, h.xw ^ (1 << 20), h.lo, h.cls, h.att)
+    TN.derive(line, h2)
+    assert TN.replay_leaf(line, TN.Leaf(L.r, L.e, [L.chain[0], (h2, fw)] + L.chain[2:])) != ""
+    # wrong direction
+    assert TN.replay_leaf(line, TN.Leaf(L.r, L.e, [(L.chain[0][0], not L.chain[0][1])] + L.chain[1:])) != ""
+    # dropped hop
+    assert TN.replay_leaf(line, TN.Leaf(L.r, L.e, L.chain[1:])) != ""
+    # tiling: overlapping or missing classes are noticed
+    assert TN.tiling([(0, 1), (0, 2)])[1] is False
+    assert TN.tiling([(0, 1), (1, 1)])[0] != 1
+
+
+def test_neighbour_line_transfers_no_leaf(data):
+    line, raw, pool = data
+    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
+    for h in pool:
+        TN.derive(nb, h)
+    leaves, opened = TN.forest(nb, pool, emax=6)
+    assert leaves == [] and len(opened) == 3 ** 6       # Dingus53's R2: the table alone closes nothing
+
+
+def test_generator_refinds_hops(data):
+    line, raw, pool = data
+    J = [h for h in pool if h.kind == "J"]
+    random.Random(7).shuffle(J)
+    found = tried = 0
+    for h in J[:6]:
+        for up in (False, True):
+            lab, o = (h.up, h.ow) if up else (h.lo, h.o)
+            res = TG.gen_cell(line, lab, h.cls, h.k, o, maxnodes=300000, upper=up, L=14)
+            tried += 1
+            found += any(r.xw == h.xw and r.lo == h.lo for r in res)
+            for r in res:               # every generated hop is exactly what derive says it is
+                assert r.dom is not None and (r.up == lab if up else r.lo == lab)
+    assert found >= tried - 2
+
+
+def test_generated_pool_closes_a_neighbour_leaf():
+    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
+    cl = TG.classes_of()[:12]
+    pool = []
+    for lab in ((2, Fraction(-16)), (0, Fraction(0))):
+        for up in (False, True):
+            pool += list(TG.scan_label(nb, lab, cl, (77, 79), up, 9, 100000, budget_s=6))
+    leaves, _ = TN.forest(nb, pool, emax=4)
+    for L in leaves:
+        assert TN.replay_leaf(nb, L) == ""

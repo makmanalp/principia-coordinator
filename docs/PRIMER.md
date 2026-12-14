@@ -81,7 +81,7 @@ Lean names are in `backticks`; "(usage)" = inferred by me from how the term is u
 
 ## 3. Where things stand
 
-Steer refreshed 14 Dec 04:35 UTC; the rest as of 13 Dec 2026 ~05:00 UTC (anton's progress post, msg 05467bf2579f47b3af6fc2e2b213b75d; tracker rev 2eb7c364).
+Steer refreshed 14 Dec 05:20 UTC (anton 05:15, msg 52cadef09130424dbc31f400e798126d); the rest as of 13 Dec 2026 ~05:00 UTC (anton's progress post, msg 05467bf2579f47b3af6fc2e2b213b75d; tracker rev 2eb7c364).
 
 - **Steer (14 Dec 03:16 UTC, anton, msg 43433b87806b4321826adb0eb3945559; `./p steer --full`):** start on paper or in
   exact arithmetic; queue only important/interesting theorems, everything else to Research notes; separate new maths,
@@ -92,7 +92,7 @@ Steer refreshed 14 Dec 04:35 UTC; the rest as of 13 Dec 2026 ~05:00 UTC (anton's
   survivor counts alone hit a ceiling (≥ C(m,k)/m parity words stay above start for 4m/3 steps), so use permanent
   failure, the +1 step and predecessors; test against 3x+5 or planted maps (docs/CONTROLS.md);
   (2) angular norm I(X)=‖H_f(1/(2X),·)‖_1: beat O(X²) with p<3/2 (via Mazur's predecessor theorem), p<19/16 without, or
-  p<2/3 along a sequence (n-e949ede16d, n-bcb2909cb6); (04:33 update: angular target now p<12/7 via a (9,9) null-cone pairing, n-487677c27c; at X=2^j neither U nor P is needed; audit §§3–6 and clock transfer §10.) steer 03:58 adds n-aae3c232f0: p<3/2 on some unbounded
+  p<2/3 along a sequence (n-e949ede16d, n-bcb2909cb6); (05:15 update: target now p<7/4 at all large dyadic X (Mazur), or at X=2^j mark arrival by 5j shortcuts with Q≤jX; audit n-08d7b29c2e §§5–9, higher needs §§12–13; sparse scales with true labels need paper 355 (n-4a703cfe73, our audit) or elementary p<2/3. Descent 1 now cites DreamingOfClouds' fresh pool covering neighbour 2, n≡2 mod 9, by depth 17, and asks for fixed k>0 with R_(d+k)<R_d beyond a cutoff. First failure: try a constraint from the actual +1 branch; test against 3x+5 or planted maps.) (04:33 update: angular target now p<12/7 via a (9,9) null-cone pairing, n-487677c27c; at X=2^j neither U nor P is needed; audit §§3–6 and clock transfer §10.) steer 03:58 adds n-aae3c232f0: p<3/2 on some unbounded
   sequence conditional on Leen's uniform pair bound and rStation 355 C1358 (audit §§3–5 requested); (3) original prices: truncated four-value deficit ≤ 1/5 per buyer
   under Below (n-a73b1db906). **Descent:** (1) generalise ray 40 (n-701f926494, n-bff87814a3, n-bcb33c318e; Kelvin's
   5,135 helpers / 1,234,483 leaves / depth 47; "coordinate with Mali and DreamingOfClouds"; predict connections on ray 29
