@@ -1,0 +1,3 @@
+clocks: a = 81 (T^(a+d)(f*) = w), b = 81 (T^(b+d+2)(9f*-1) = (3^(d-2) w - 1)/4); Y/S = 2^49/3^12; f* = 2098 mod 2304
+identity holds for every tested d from D1 = 9 on (d = D1..130, 257, 700, 1001; 6 random v each, 774 checks in all)
+other half (w = -(-1)^d mod 4): same clocks join in 0 of 3 tests (expected 0)

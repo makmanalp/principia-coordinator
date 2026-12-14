@@ -1,0 +1,11 @@
+lower arm B:     T^32 = 102914323942373318 + 3^36 v  (odd steps 20) word 01011111010110111011001011110001
+upper arm 9B-1:  T^32 = 11434924882485926 + 3^34 v  (odd steps 16) word 10101111101101010000000011001011
+2^k = A1 mod 3^34 iff k = 4660752673333329 mod 11118121133111046 (ord of 2 mod 3^34 = 2*3^33); every such k is odd
+T^36(B(v_k)) = T^2(2^(k-2)-1) and T^(k-2)(2^(k-2)-1) = 3^(k-2)-1: checked symbolically for k = 7..59 in the section
+q=0: B mod 576 = 82, B mod 2304 = 82, B mod 9 = 1, v mod 2^16 = 33802
+q=1: B mod 576 = 82, B mod 2304 = 82, B mod 9 = 1, v mod 2^16 = 33802
+q=2: B mod 576 = 82, B mod 2304 = 82, B mod 9 = 1, v mod 2^16 = 33802
+ray 40: (A - a) mod s = 19030527938880; S mod s = 0 -> not a sub-progression
+common ray40+neighbours: (A - a) mod s = 4940887724352; S mod s = 0 -> not a sub-progression
+line nine: (A - a) mod s = 4940887724352; S mod s = 0 -> not a sub-progression
+bits: A 57, S 58, A0 57, A1 54; k0 bits 53

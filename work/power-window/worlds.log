@@ -1,0 +1,21 @@
+world +1: family n_k = 1*A + S*j, j = (2^k - (1)*A1)/3^34, k = 4660752673333329 mod 2*3^33 (k odd: True); thread limit j/d -> -A1/3^34 (the same t0)
+  fate of 1: cycle 1; fates of 2^m - (1), m = 4..1000: [(1, 997)]
+  m odd only (the family has k odd, m = k-2 odd): [(1, 498)]
+  Q_d false (fate differs from that of 1) at 0 of 997 exponents; first: []
+  fate(m) = fate(m+1) for m = 0 mod 2: 498 of 498
+  fate(m) = fate(m+1) for m = 1 mod 2: 498 of 498
+  periods p <= 124 of the fate sequence on m in (502, 1000]: [1, 2, 3, 4, 5]
+world -1: family n_k = -1*A + S*j, j = (2^k - (-1)*A1)/3^34, k = 10219813239888852 mod 2*3^33 (k odd: False); thread limit j/d -> -A1/3^34 (the same t0)
+  fate of 1: cycle 1; fates of 2^m - (-1), m = 4..1000: [(5, 474), (1, 285), (17, 238)]
+  m odd only (the family has k odd, m = k-2 odd): [(5, 237), (1, 142), (17, 119)]
+  Q_d false (fate differs from that of 1) at 712 of 997 exponents; first: [4, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+  fate(m) = fate(m+1) for m = 0 mod 2: 498 of 498
+  fate(m) = fate(m+1) for m = 1 mod 2: 419 of 498
+  periods p <= 124 of the fate sequence on m in (502, 1000]: none
+world +5: family n_k = 5*A + S*j, j = (2^k - (5)*A1)/3^34, k = 4415272097994614 mod 2*3^33 (k odd: False); thread limit j/d -> -A1/3^34 (the same t0)
+  fate of 1: cycle 1; fates of 2^m - (5), m = 4..1000: [(19, 665), (1, 300), (187, 26), (23, 6)]
+  m odd only (the family has k odd, m = k-2 odd): [(19, 332), (1, 150), (187, 13), (23, 3)]
+  Q_d false (fate differs from that of 1) at 697 of 997 exponents; first: [4, 5, 6, 7, 8, 9, 10, 11, 12, 17, 18, 19]
+  fate(m) = fate(m+1) for m = 0 mod 2: 446 of 498
+  fate(m) = fate(m+1) for m = 1 mod 2: 498 of 498
+  periods p <= 124 of the fate sequence on m in (502, 1000]: none

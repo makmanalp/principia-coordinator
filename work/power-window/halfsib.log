@@ -1,0 +1,44 @@
+partner labels: 813; levels C = 6; depth range to 700
+d= 12 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d= 13 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d= 14 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d= 15 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d= 16 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d= 17 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d= 18 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d= 19 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d= 20 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d= 50 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d= 51 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=100 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=101 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=150 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=151 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=200 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=201 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=250 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=251 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=300 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=301 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=350 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=351 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=400 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=401 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=450 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=451 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=500 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=501 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=550 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=551 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=600 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=601 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=650 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d=651 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=699 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level None
+d=700 closed share of S_{d+1} within 6 levels: 1/2     by level 1/2 0 0 0 0 0; w = 1 (sigma = 0) closes at level 1
+d >= 260, d = 0 mod 2: 221 depths; closed share values ['1/2']; share by level sets ['1/2 0 0 0 0 0']; w=1 path closes: ['1']
+d >= 260, d = 1 mod 2: 220 depths; closed share values ['1/2']; share by level sets ['1/2 0 0 0 0 0']; w=1 path closes: ['None']
+first depth >= 12 with the whole sibling closed within 6 levels: None
+first depth >= 12 where a positive share stays open: 12
+helpers used (count of closed nodes):
+  X=134284325848828455769813810 Y=195845982777569926302400512 partner arm 1 cycle -1 Delta -1: 689 nodes; Y/S = 562949953421312/531441
