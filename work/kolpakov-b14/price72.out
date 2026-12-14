@@ -1,0 +1,136 @@
+row-314 whole-line donors (both contacts replayed on integers): 60
+crossed  k=35/29 odd=12 D = 53346936458674 + 2^35*3^7 t  [six]  D/S <= 2^6.0
+crossed  k=36/29 odd=14 D = 11854874768626 + 2^36*3^5 t  [raised]  D/S <= 2^3.8
+straight k=41/29 odd=16 D = 379355992596082 + 2^41*3^5 t  [raised]  D/S <= 2^8.8
+straight k=42/29 odd=15 D = 2276135955579826 + 2^42*3^6 t  [six]  D/S <= 2^11.4
+straight k=43/29 odd=15 D = 4552271911143730 + 2^43*3^6 t  [five]  D/S <= 2^12.4  catalogue hits: 0
+straight k=43/29 odd=17 D = 505807990128082 + 2^43*3^4 t  [one]  D/S <= 2^9.2  catalogue hits: 0
+crossed  k=43/29 odd=15 D = 505807990128946 + 2^43*3^4 t  [five]  D/S <= 2^9.2  catalogue hits: 0
+straight k=45/29 odd=18 D = 674410653504946 + 2^45*3^3 t  [six]  D/S <= 2^9.7
+straight k=45/29 odd=19 D = 224803551168370 + 2^45*3^2 t  [raised]  D/S <= 2^8.1
+straight k=46/29 odd=18 D = 1348821307004338 + 2^46*3^3 t  [six]  D/S <= 2^10.7
+straight k=47/29 odd=19 D = 899214204670066 + 2^47*3^2 t  [other(h%16=9)]  D/S <= 2^10.1
+crossed  k=47/29 odd=14 D = 24278783526185266 + 2^47*3^5 t  [five]  D/S <= 2^14.8  catalogue hits: 0
+crossed  k=47/29 odd=19 D = 99912689407666 + 2^47*3^0 t  [other(h%16=11)]  D/S <= 2^6.9
+straight k=48/29 odd=18 D = 5395285228017970 + 2^48*3^3 t  [five]  D/S <= 2^12.7  catalogue hits: 2
+      direct:Foot b81_53[0] on t = 0 mod 1 (3^0)
+      direct:Foot b729_293[3] on t = 175529 mod 531441 (3^12)
+straight k=50/29 odd=18 D = 21581140912082866 + 2^50*3^3 t  [six]  D/S <= 2^14.7
+straight k=50/29 odd=18 D = 21581140912175026 + 2^50*3^3 t  [six]  D/S <= 2^14.7
+crossed  k=50/29 odd=18 D = 2397904545796210 + 2^50*3^1 t  [other(h%16=9)]  D/S <= 2^11.5
+straight k=51/29 odd=17 D = 129486845472992434 + 2^51*3^4 t  [other(h%16=11)]  D/S <= 2^17.2
+crossed  k=51/29 odd=18 D = 4795809091588018 + 2^51*3^1 t  [six]  D/S <= 2^12.5
+crossed  k=52/29 odd=17 D = 28774854549426610 + 2^52*3^2 t  [six]  D/S <= 2^15.1
+straight k=53/29 odd=18 D = 172649127297024946 + 2^53*3^3 t  [six]  D/S <= 2^17.7
+straight k=53/29 odd=18 D = 172649127297969010 + 2^53*3^3 t  [raised]  D/S <= 2^17.7
+straight k=53/29 odd=19 D = 57549709098902962 + 2^53*3^2 t  [six]  D/S <= 2^16.1
+crossed  k=53/29 odd=16 D = 172649127297789874 + 2^53*3^3 t  [six]  D/S <= 2^17.7
+crossed  k=53/29 odd=19 D = 6394412122112818 + 2^53*3^0 t  [five]  D/S <= 2^12.9  catalogue hits: 6
+      direct:Interior b41472_34660[12] on t = 1361646 mod 14348907 (3^15)
+      127ray:Foot b729_54[16] on t = 11140344 mod 14348907 (3^15)
+      127ray:Foot b2187_674[6] on t = 733777794 mod 1162261467 (3^19)
+      127ray:Foot b243_203[4] on t = 186215526 mod 1162261467 (3^19)
+      127ray:Foot b6561_858[12] on t = 247257045 mod 387420489 (3^18)
+      127ray:Foot b19683_12894[7] on t = 7313462874 mod 10460353203 (3^21)
+straight k=54/29 odd=19 D = 115099418198545426 + 2^54*3^2 t  [one]  D/S <= 2^17.1  catalogue hits: 5
+      direct:Foot b243_142[14] on t = 373765 mod 531441 (3^12)
+      direct:Foot b243_172[4] on t = 32668 mod 59049 (3^10)
+      direct:Foot b2187_674[6] on t = 10950540 mod 14348907 (3^15)
+      direct:Foot b243_203[4] on t = 14265944 mod 14348907 (3^15)
+      direct:Foot b6561_858[12] on t = 1162860 mod 4782969 (3^14)
+straight k=55/29 odd=19 D = 230198836396032946 + 2^55*3^2 t  [six]  D/S <= 2^18.1
+crossed  k=55/29 odd=15 D = 2071789527567878578 + 2^55*3^4 t  [six]  D/S <= 2^21.2
+straight k=56/29 odd=18 D = 1381193018377701778 + 2^56*3^3 t  [one]  D/S <= 2^20.7  catalogue hits: 2
+      direct:Foot b2187_674[6] on t = 1634573 mod 4782969 (3^14)
+      direct:Foot b6561_858[12] on t = 818933 mod 1594323 (3^13)
+straight k=56/29 odd=19 D = 460397672792847730 + 2^56*3^2 t  [raised]  D/S <= 2^19.1
+crossed  k=56/29 odd=19 D = 51155296976946610 + 2^56*3^0 t  [six]  D/S <= 2^15.9
+straight k=57/29 odd=18 D = 2762386036765091506 + 2^57*3^3 t  [other(h%16=11)]  D/S <= 2^21.7
+crossed  k=58/29 odd=17 D = 1841590691179592626 + 2^58*3^2 t  [six]  D/S <= 2^21.1
+crossed  k=58/29 odd=19 D = 204621187907811250 + 2^58*3^0 t  [six]  D/S <= 2^17.9
+crossed  k=60/29 odd=14 D = 198891794647086599602 + 2^60*3^5 t  [six]  D/S <= 2^27.8
+crossed  k=60/29 odd=17 D = 7366362764705708914 + 2^60*3^2 t  [raised]  D/S <= 2^23.1
+crossed  k=60/29 odd=18 D = 2455454254891018546 + 2^60*3^1 t  [five]  D/S <= 2^21.5  catalogue hits: 7
+      direct:Foot b729_293[3] on t = 3374724 mod 4782969 (3^14)
+      direct:Foot b729_577[3] on t = 146439 mod 177147 (3^11)
+      direct:Foot b729_597[7] on t = 3593175 mod 4782969 (3^14)
+      direct:Foot b2187_2058[5] on t = 165495165 mod 387420489 (3^18)
+      direct:Foot b59049_6090[14] on t = 5265734442 mod 10460353203 (3^21)
+      direct:Foot b59049_25773[14] on t = 8752518843 mod 10460353203 (3^21)
+      direct:Foot b59049_52017[14] on t = 9914780310 mod 10460353203 (3^21)
+crossed  k=60/29 odd=19 D = 818484751631721394 + 2^60*3^0 t  [six]  D/S <= 2^19.9
+straight k=61/29 odd=19 D = 14732725529436770098 + 2^61*3^2 t  [five]  D/S <= 2^24.1  catalogue hits: 7
+      direct:Foot b6561_4974[14] on t = 906698 mod 1594323 (3^13)
+      direct:Foot b6561_191[15] on t = 2087 mod 19683 (3^9)
+      127ray:Foot b729_54[16] on t = 118430 mod 1594323 (3^13)
+      127ray:Foot b2187_674[6] on t = 123008111 mod 129140163 (3^17)
+      127ray:Foot b243_203[4] on t = 3719366 mod 129140163 (3^17)
+      127ray:Foot b6561_858[12] on t = 5259221 mod 43046721 (3^16)
+      127ray:Foot b19683_12894[7] on t = 509248736 mod 1162261467 (3^19)
+crossed  k=61/29 odd=17 D = 14732725529371574962 + 2^61*3^2 t  [other(h%16=11)]  D/S <= 2^24.1
+crossed  k=62/29 odd=19 D = 3273939006527016658 + 2^62*3^0 t  [one]  D/S <= 2^21.9  catalogue hits: 17
+      direct:Foot b243_89[10] on t = 11358 mod 59049 (3^10)
+      direct:Foot b2187_976[6] on t = 305631 mod 531441 (3^12)
+      direct:Foot b243_125[4] on t = 20106 mod 59049 (3^10)
+      direct:Foot b729_8[17] on t = 50724 mod 177147 (3^11)
+      direct:Foot b729_232[9] on t = 65790 mod 177147 (3^11)
+      direct:Foot b729_504[12] on t = 147546 mod 177147 (3^11)
+      direct:Foot b729_718[12] on t = 6741 mod 177147 (3^11)
+      direct:Foot b729_727[4] on t = 1231056 mod 4782969 (3^14)
+      direct:Foot b243_65[4] on t = 5526 mod 59049 (3^10)
+      direct:Foot b243_203[4] on t = 15507468 mod 129140163 (3^17)
+      direct:Foot b729_170[18] on t = 90090 mod 177147 (3^11)
+      direct:Foot b729_656[11] on t = 31041 mod 177147 (3^11)
+      direct:Foot b2187_1142[26] on t = 149139 mod 531441 (3^12)
+      direct:Foot b6561_6245[5] on t = 857727 mod 1594323 (3^13)
+      direct:Foot b59049_8432[20] on t = 4577814 mod 14348907 (3^15)
+      direct:Foot b59049_33218[10] on t = 10600812 mod 14348907 (3^15)
+      direct:Foot b59049_41237[26] on t = 12549429 mod 14348907 (3^15)
+straight k=63/29 odd=18 D = 176792706352449977266 + 2^63*3^3 t  [six]  D/S <= 2^27.7
+straight k=63/29 odd=19 D = 58930902117655288498 + 2^63*3^2 t  [other(h%16=11)]  D/S <= 2^26.1
+crossed  k=63/29 odd=18 D = 19643634039161446066 + 2^63*3^1 t  [other(h%16=11)]  D/S <= 2^24.5
+straight k=64/29 odd=19 D = 117861804235494161074 + 2^64*3^2 t  [other(h%16=11)]  D/S <= 2^27.1
+crossed  k=64/29 odd=18 D = 39287268078430830994 + 2^64*3^1 t  [one]  D/S <= 2^25.5  catalogue hits: 8
+      direct:Foot b729_408[4] on t = 26880 mod 1594323 (3^13)
+      direct:Foot b243_7[8] on t = 143352 mod 177147 (3^11)
+      direct:Foot b2187_651[15] on t = 4278408 mod 4782969 (3^14)
+      direct:Foot b2187_674[6] on t = 4758249 mod 43046721 (3^16)
+      direct:Foot b6561_2747[5] on t = 339340065 mod 387420489 (3^18)
+      direct:Foot b243_203[4] on t = 11325861 mod 43046721 (3^16)
+      direct:Foot b6561_858[12] on t = 12352431 mod 14348907 (3^15)
+      direct:Foot b19683_12894[7] on t = 348345441 mod 387420489 (3^18)
+crossed  k=64/29 odd=19 D = 13095756026143585714 + 2^64*3^0 t  [six]  D/S <= 2^23.9
+crossed  k=65/29 odd=19 D = 26191512052216133266 + 2^65*3^0 t  [one]  D/S <= 2^24.9  catalogue hits: 4
+      direct:Foot b2187_674[6] on t = 22872564 mod 129140163 (3^17)
+      direct:Foot b243_203[4] on t = 32723982 mod 129140163 (3^17)
+      direct:Foot b6561_858[12] on t = 34263837 mod 43046721 (3^16)
+      direct:Foot b19683_12894[7] on t = 667393515 mod 1162261467 (3^19)
+straight k=66/29 odd=19 D = 471447216939866606002 + 2^66*3^2 t  [six]  D/S <= 2^29.1
+crossed  k=66/29 odd=16 D = 1414341650825929908370 + 2^66*3^3 t  [one]  D/S <= 2^30.7  catalogue hits: 6
+      direct:Foot b243_88[14] on t = 302169 mod 531441 (3^12)
+      direct:Foot b243_169[7] on t = 479316 mod 531441 (3^12)
+      direct:Foot b243_203[4] on t = 3246235 mod 4782969 (3^14)
+      direct:Foot b243_227[7] on t = 132255 mod 177147 (3^11)
+      direct:Foot b2187_1578[3] on t = 168410 mod 177147 (3^11)
+      direct:Foot b19683_12894[7] on t = 3041952 mod 43046721 (3^16)
+straight k=67/29 odd=19 D = 942894433883953268146 + 2^67*3^2 t  [six]  D/S <= 2^30.1
+crossed  k=67/29 odd=17 D = 942894433882340020018 + 2^67*3^2 t  [five]  D/S <= 2^30.1  catalogue hits: 6
+      direct:Foot b6561_4974[14] on t = 719703 mod 1594323 (3^13)
+      127ray:Foot b729_54[16] on t = 9870 mod 1594323 (3^13)
+      127ray:Foot b2187_674[6] on t = 111664284 mod 129140163 (3^17)
+      127ray:Foot b243_203[4] on t = 51283761 mod 129140163 (3^17)
+      127ray:Foot b6561_858[12] on t = 41218746 mod 43046721 (3^16)
+      127ray:Foot b19683_12894[7] on t = 773489184 mod 1162261467 (3^19)
+crossed  k=67/29 odd=19 D = 104766048208859448754 + 2^67*3^0 t  [six]  D/S <= 2^26.9
+crossed  k=67/29 odd=19 D = 104766048209328047794 + 2^67*3^0 t  [other(h%16=11)]  D/S <= 2^26.9
+crossed  k=68/29 odd=17 D = 1885788867767906931634 + 2^68*3^2 t  [six]  D/S <= 2^31.1
+crossed  k=68/29 odd=18 D = 628596289255968982450 + 2^68*3^1 t  [six]  D/S <= 2^29.5
+crossed  k=68/29 odd=19 D = 209532096417729066130 + 2^68*3^0 t  [one]  D/S <= 2^27.9  catalogue hits: 5
+      direct:Foot b729_504[11] on t = 147546 mod 177147 (3^11)
+      direct:Foot b2187_674[6] on t = 33644619 mod 129140163 (3^17)
+      direct:Foot b243_203[4] on t = 67161087 mod 129140163 (3^17)
+      direct:Foot b6561_858[12] on t = 29687688 mod 43046721 (3^16)
+      direct:Foot b19683_12894[7] on t = 162637299 mod 1162261467 (3^19)
+crossed  k=68/29 odd=19 D = 209532096418297384882 + 2^68*3^0 t  [six]  D/S <= 2^27.9
+crossed  k=70/29 odd=17 D = 7543155471058720160434 + 2^70*3^2 t  [other(h%16=11)]  D/S <= 2^33.1
+crossed  k=71/29 odd=19 D = 1676256771338935110514 + 2^71*3^0 t  [raised]  D/S <= 2^30.9

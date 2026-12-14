@@ -1,0 +1,26 @@
+straight donor, clocks 61/29: D(t) = 14732725529436770098 + 20752587082923245568 t; contacts hold as affine forms; D < 2^65 S coefficientwise; never Raised
+   (direct:Foot b6561_4974[14] on t = 906698 mod 3^13: not a Floor witness)
+   (direct:Foot b6561_191[15] on t = 2087 mod 3^9: not a Floor witness)
+   FLOOR  127ray:Foot b729_54[16] t = 118430 mod 3^13 ; first cofactor t = 118430: D = 2457743620956129409388338, gate index w = 334539802207926 >= 0, D/S = 2^24.08 < 2^65
+   FLOOR  127ray:Foot b2187_674[6] t = 123008111 mod 3^17 ; first cofactor t = 123008111: D = 2552736550166114324745572146, gate index w = 274544134715570235 >= 0, D/S = 2^24.08 < 2^65
+   FLOOR  127ray:Foot b243_203[4] t = 3719366 mod 3^17 ; first cofactor t = 3719366: D = 77186481540989429612039986, gate index w = 16602650034553159 >= 0, D/S = 2^24.08 < 2^65
+   FLOOR  127ray:Foot b6561_858[12] t = 5259221 mod 3^16 ; first cofactor t = 5259221: D = 109142456523564203916152626, gate index w = 35214469685534688 >= 0, D/S = 2^24.08 < 2^65
+   FLOOR  127ray:Foot b19683_12894[7] t = 509248736 mod 3^19 ; first cofactor t = 509248736: D = 10568228755441315519958372146, gate index w = 63144550131026986 >= 0, D/S = 2^24.08 < 2^65
+crossed donor, clocks 67/29: D(t) = 942894433882340020018 + 1328165573307087716352 t; contacts hold as affine forms; D < 2^65 S coefficientwise; never Raised
+   (direct:Foot b6561_4974[14] on t = 719703 mod 3^13: not a Floor witness)
+   FLOOR  127ray:Foot b729_54[16] t = 9870 mod 3^13 ; first cofactor t = 9870: D = 13109937102974838100414258, gate index w = 1784480581290806 >= 0, D/S = 2^30.08 < 2^65
+   FLOOR  127ray:Foot b2187_674[6] t = 111664284 mod 3^17 ; first cofactor t = 111664284: D = 148308658719679895853981191986, gate index w = 15950440470001391675 >= 0, D/S = 2^30.08 < 2^65
+   FLOOR  127ray:Foot b243_203[4] t = 51283761 mod 3^17 ; first cofactor t = 51283761: D = 68113326772803099933771779890, gate index w = 14651033503806914887 >= 0, D/S = 2^30.08 < 2^65
+   FLOOR  127ray:Foot b6561_858[12] t = 41218746 mod 3^16 ; first cofactor t = 41218746: D = 54745320354983662462373154610, gate index w = 17663405108068401120 >= 0, D/S = 2^30.08 < 2^65
+   FLOOR  127ray:Foot b19683_12894[7] t = 773489184 mod 3^19 ; first cofactor t = 773489184: D = 1027321706457085893019871956786, gate index w = 6138187249275034666 >= 0, D/S = 2^30.08 < 2^65
+crossed donor, clocks 53/29: D(t) = 6394412122112818 + 9007199254740992 t (a caller only on t = 0 mod 9); contacts hold as affine forms; D < 2^65 S coefficientwise; never Raised
+   FLOOR  direct:Interior b41472_34660[12] t = 1361646 mod 3^15 ; first cofactor t = 1361646: D = 12264623230833174905650, gate index w = 13042338261 >= 0, D/S = 2^12.91 < 2^65
+   FLOOR  127ray:Foot b729_54[16] t = 11140344 mod 3^15 ; first cofactor t = 11140344: D = 100343304568770403894066, gate index w = 13658393404868 >= 0, D/S = 2^12.91 < 2^65
+   FLOOR  127ray:Foot b2187_674[6] t = 733777794 mod 3^19 ; first cofactor t = 733777794: D = 6609282805656701273244466, gate index w = 710821423719355 >= 0, D/S = 2^12.91 < 2^65
+   FLOOR  127ray:Foot b243_203[4] t = 186215526 mod 3^19 ; first cofactor t = 186215526: D = 1677280353402813941154610, gate index w = 360779480569927 >= 0, D/S = 2^12.91 < 2^65
+   FLOOR  127ray:Foot b6561_858[12] t = 247257045 mod 3^18 ; first cofactor t = 247257045: D = 2227093477847872044401458, gate index w = 718564692976224 >= 0, D/S = 2^12.91 < 2^65
+   FLOOR  127ray:Foot b19683_12894[7] t = 7313462874 mod 3^21 ; first cofactor t = 7313462874: D = 65873817354663125600043826, gate index w = 393592214791146 >= 0, D/S = 2^12.91 < 2^65
+straight donor, clocks 48/29: D(t) = 5395285228017970 + 7599824371187712 t; contacts hold as affine forms; D < 2^65 S coefficientwise; never Raised
+   (direct:Foot b81_53[0] on t = 0 mod 3^0: not a Floor witness; Foot for every t: Middle, stock 2^65 D > 2^65 S)
+   (direct:Foot b729_293[3] on t = 175529 mod 3^12: not a Floor witness)
+financed trit classes: 16, pairwise overlaps: 0, total density 1.477e-06
