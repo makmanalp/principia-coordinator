@@ -112,3 +112,60 @@ def test_generated_pool_closes_a_neighbour_leaf():
     leaves, _ = TN.forest(nb, pool, emax=4)
     for L in leaves:
         assert TN.replay_leaf(nb, L) == ""
+
+
+# ---- C core (ternary_core.c) against the Python reference -------------------------------------------------------------
+needs_cc = pytest.mark.skipif(TG.compile_core() is None, reason="no C compiler")
+
+
+def _key(hs):
+    return {(h.k, h.xw, h.lo, h.up, h.dom) for h in hs}
+
+
+@needs_cc
+def test_c_core_equals_python_on_recall_sample(data):
+    line, raw, pool = data
+    J = [h for h in pool if h.kind == "J"]
+    random.Random(7).shuffle(J)
+    eng = TG.make_engine("c")
+    try:
+        for h in J[:6]:
+            for up in (False, True):
+                lab, o = (h.up, h.ow) if up else (h.lo, h.o)
+                a = TG.gen_cell(line, lab, h.cls, h.k, o, maxnodes=300000, upper=up, L=14)
+                b = TG.gen_cell(line, lab, h.cls, h.k, o, maxnodes=300000, upper=up, L=14, engine=eng)
+                assert _key(a) == _key(b)
+                assert any(r.xw == h.xw and r.lo == h.lo for r in b) or not any(r.xw == h.xw for r in a)
+    finally:
+        eng.close()
+
+
+@needs_cc
+def test_c_core_equals_python_scan_both_orientations_and_procs():
+    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
+    cl = TG.classes_of()[:2]
+    for lab in ((2, Fraction(-16)), (0, Fraction(0))):
+        for up in (False, True):
+            sp, sc, sp2 = {}, {}, {}
+            a = list(TG.scan_label(nb, lab, cl, (66, 69), up, 9, 100000, stats=sp, engine="python"))
+            b = list(TG.scan_label(nb, lab, cl, (66, 69), up, 9, 100000, stats=sc, engine="c"))
+            c = list(TG.scan_label(nb, lab, cl, (66, 69), up, 9, 100000, stats=sp2, engine="c", procs=2))
+            assert _key(a) == _key(b) == _key(c)
+            assert sp["cells"] == sc["cells"] == sp2["cells"] and sp["done"] and sc["done"] and sp2["done"]
+            assert sp["trunc"] == sc["trunc"]
+
+
+@needs_cc
+def test_c_core_truncation_and_out_of_range_fall_back():
+    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
+    cls = TG.classes_of()[0]
+    eng = TG.make_engine("c")
+    try:
+        st1, st2 = {}, {}
+        a = TG.gen_cell(nb, (2, Fraction(-16)), cls, 80, 20, maxnodes=500, stats=st1)
+        b = TG.gen_cell(nb, (2, Fraction(-16)), cls, 80, 20, maxnodes=500, stats=st2, engine=eng)
+        assert _key(a) == _key(b) and st1["truncated"] == st2["truncated"] is True
+        # k beyond the core's 120-bit words: Python path answers (no engine call)
+        assert TG.gen_cell(nb, (2, Fraction(-16)), cls, 130, 40, maxnodes=1000, engine=eng) is not None
+    finally:
+        eng.close()

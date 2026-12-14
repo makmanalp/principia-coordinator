@@ -109,8 +109,13 @@ a chain of hops joining (2,-16) and (0,0); the leaves tile Z_3 (exact Kraft sum,
   in the middle on the parity word (low subsets in a table keyed by a 3-adic residue, high part by a DFS whose next digit
   forces the next parity), exact; every hit is re-derived by `derive`, so a bug costs recall, never soundness. `scan`
   loops cells under a time budget and says whether the window finished. Both orientations (label as T^k x or as T^k(9x-1)).
+  C core: `ternary_core.c` (the meet in the middle of one cell, __int128, k <= 120, M <= 78; Python builds the cell, re-derives
+  every word it returns) is compiled on demand with `cc -O2` into the same cache as forest.c; `--engine auto|c|python`
+  (auto = C when a compiler exists, `PRINCIPIA_TERNARY_ENGINE` overrides), `--procs N` (default 2, over (class, k) tasks),
+  `--class-from N --classes M` for slices. Same hops and node counts as Python (tests); ~60 cells/s -> ~530 cells/s per
+  process, ~680 cells/s at 2 procs on a 3-class-wide sample.
 - Not done: non-Interior hops (P, F, D, V: priced by Floor disjuncts the catalogue lacks) enter only from data, with
-  their attested class as domain; no C core (about 30 cells/s, 2M nodes/s in Python); no clock prune beyond the window.
+  their attested class as domain; no clock prune beyond the window.
   Tests: tests/test_affine_ternary.py.
 
 ## Check a package (ours or someone else's)

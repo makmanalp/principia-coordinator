@@ -12,7 +12,12 @@ Every candidate word is turned into a Hop and its domain re-derived by `ternary.
 """
 from __future__ import annotations
 
+import hashlib
+import os
+import shutil
+import subprocess
 import time
+from pathlib import Path
 from fractions import Fraction as Fr
 from itertools import combinations
 from math import gcd
@@ -56,7 +61,25 @@ def word_residue(k, odd):
     return y
 
 
-def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=None, upper=False):
+def _finish(line, label, cls, k, odd, upper, emax, out):
+    """odd-position word -> Hop, re-derived by `derive`; appended to out when its domain is non-empty and matches."""
+    j, c = label
+    xw = word_residue(k, odd)
+    if upper:
+        xw = (xw + 1) * pow(9, -1, 1 << k) % (1 << k)
+        aw, _ = TN.fwd(xw, k)
+        bw, o2 = TN.fwd(9 * xw - 1, k)
+        d = o2 + 2 - TN.fwd(xw, k)[1]
+        lo = (j - d, aw + (c - bw) / Fr(3) ** d)
+    else:
+        lo = (j, c)
+    h_ = TN.Hop("J", "gen", k, xw, lo, cls)
+    TN.derive(line, h_)
+    if h_.dom is not None and h_.dom[0] <= emax and (not upper or h_.up == (j, c)):
+        out.append(h_)
+
+
+def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=None, upper=False, engine=None):
     """list of Hop (derived, domain non-empty, e_dom <= emax) for the cell (label, cls, k, o); stats collects counters.
     upper=False: label = T^k(x); upper=True: label = T^k(9x - 1) (then the enumerated word is that of y = 9x - 1,
     y = 9G - 1 mod 3^(B+2), o = odd steps of y)."""
@@ -113,6 +136,16 @@ def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=N
         L = min(L, 14)
     h = ap + L
     gmax = min(L, nfree)
+    if engine is not None and M <= 78 and k <= 120 and L <= 20 and nfree <= 39:
+        words, nodes, trunc = engine.run(k, M, nfree, L, ap, maxnodes, R % 3 ** M if M else 0, pre)
+        if words is not None:
+            out = []
+            for w in words:
+                st["cands"] += 1
+                _finish(line, label, cls, k, [i for i in range(k) if w >> i & 1], upper, emax, out)
+            st["nodes"] += nodes
+            st["truncated"] = trunc
+            return out
     # low table: g -> key -> [mask]
     tab = [dict() for _ in range(gmax + 1)]
     for gg in range(gmax + 1):
@@ -131,20 +164,7 @@ def gen_cell(line, label, cls, k, o, emax=9, maxnodes=2_000_000, L=None, stats=N
 
     def finish(low_comb, high):
         st["cands"] += 1
-        odd = list(pre) + [ap + q for q in low_comb] + sorted(high)
-        xw = word_residue(k, odd)
-        if upper:
-            xw = (xw + 1) * pow(9, -1, 1 << k) % (1 << k)
-            aw, _ = TN.fwd(xw, k)
-            bw, o2 = TN.fwd(9 * xw - 1, k)
-            d = o2 + 2 - TN.fwd(xw, k)[1]
-            lo = (j - d, aw + (c - bw) / Fr(3) ** d)
-        else:
-            lo = (j, c)
-        h_ = TN.Hop("J", "gen", k, xw, lo, cls)
-        TN.derive(line, h_)
-        if h_.dom is not None and h_.dom[0] <= emax and (not upper or h_.up == (j, c)):
-            out.append(h_)
+        _finish(line, label, cls, k, list(pre) + [ap + q for q in low_comb] + sorted(high), upper, emax, out)
 
     def dfs(Rr, depth, hi, high):
         st["nodes"] += 1
@@ -190,14 +210,110 @@ def classes_of(catalogue=None):
     return sorted(out, key=lambda c: (TN.v2(c[1]) + 2 * TN.v3(c[1]), c[0]))
 
 
-def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=200000, budget_s=None, stats=None, L=None):
+C_SRC = Path(__file__).with_name("ternary_core.c")
+
+
+def compile_core(force=False):
+    """path of the compiled C core (cc -O2, cached like forest.c), or None when there is no compiler."""
+    from . import forest
+    src = C_SRC.read_bytes()
+    exe = forest.cache_dir() / ("ternary-core-%s" % hashlib.sha256(src).hexdigest()[:12])
+    if exe.exists() and not force:
+        return exe
+    cc = shutil.which(os.environ.get("CC", "cc"))
+    if not cc:
+        return None
+    exe.parent.mkdir(parents=True, exist_ok=True)
+    tmp = exe.with_suffix(".tmp%d" % os.getpid())
+    r = subprocess.run([cc, "-O2", "-o", str(tmp), str(C_SRC)], capture_output=True, text=True)
+    if r.returncode:
+        raise RuntimeError("cc failed: " + r.stderr[-2000:])
+    os.replace(tmp, exe)
+    return exe
+
+
+class CEngine:
+    """one long-lived C core process; `run` sends one cell, returns (candidate odd-position masks, nodes, truncated)."""
+
+    def __init__(self, exe):
+        self.p = subprocess.Popen([str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
+        self.n = 0
+
+    def run(self, k, M, nfree, L, ap, maxnodes, R, pre):
+        self.n += 1
+        self.p.stdin.write("%d %d %d %d %d %d %d %d %d %s\n" % (self.n, k, M, nfree, L, ap, maxnodes, R, len(pre),
+                                                                " ".join(map(str, pre))))
+        self.p.stdin.flush()
+        words = []
+        while True:
+            w = self.p.stdout.readline().split()
+            if not w:
+                raise RuntimeError("ternary core died")
+            if w[0] == "W":
+                words.append(int(w[1], 16) << 64 | int(w[2], 16))
+            elif w[0] == "D":
+                return words, int(w[2]), bool(int(w[3]))
+            elif w[0] == "E":
+                return None, 0, False
+
+    def close(self):
+        try:
+            self.p.stdin.close()
+            self.p.wait(timeout=5)
+        except Exception:
+            self.p.kill()
+
+
+def make_engine(kind="auto"):
+    """CEngine, or None for the Python reference.  kind: auto (C when a compiler exists), c (error without), python.
+    Environment PRINCIPIA_TERNARY_ENGINE overrides `auto`."""
+    if kind == "auto":
+        kind = os.environ.get("PRINCIPIA_TERNARY_ENGINE", "auto")
+    if kind == "python":
+        return None
+    exe = compile_core()
+    if exe is None:
+        if kind == "c":
+            raise RuntimeError("no C compiler for the ternary core")
+        return None
+    return CEngine(exe)
+
+
+def _task(args):
+    """pool worker: all odd counts of one (class, k) of one label; returns (hops, cells, nodes, cands)."""
+    A, S, label, cls, k, omax, upper, emax, maxnodes, L, kind = args
+    global _WENG
+    if _WENG is None:
+        _WENG = [make_engine(kind)]
+    line = TN.Line(A, S)
+    hops, st = [], dict(cells=0, nodes=0, cands=0, trunc=0)
+    for o in range(1, omax + 1):
+        if o > k:
+            break
+        sub = {}
+        hops += gen_cell(line, label, cls, k, o, emax, maxnodes, L=L, stats=sub, upper=upper, engine=_WENG[0])
+        st["cells"] += 1
+        st["nodes"] += sub.get("nodes", 0)
+        st["cands"] += sub.get("cands", 0)
+        st["trunc"] += bool(sub.get("truncated"))
+    return hops, st
+
+
+_WENG = None
+
+
+def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=200000, budget_s=None, stats=None, L=None,
+               engine="python", procs=1):
     """all cells (class, k, o) of one label in a bounded window; yields hops.  o runs over the values whose domain exponent
     B - sigma stays <= emax (and >= the prefix odd count).  Stops at `budget_s` seconds (stats['cells'] counts finished
-    cells, stats['done'] says whether the window was finished)."""
+    cells, stats['done'] says whether the window was finished).  engine: python (reference, default here), c, auto;
+    procs > 1: worker processes over (class, k) tasks (each with its own C core); order of the yielded hops is then
+    task order (imap), the set is the same."""
     st = stats if stats is not None else {}
-    st.update(cells=0, nodes=0, cands=0, done=False)
+    st.update(cells=0, nodes=0, cands=0, trunc=0, done=False)
     t0 = time.time()
     j = label[0]
+    tasks = []
     for cls in classes:
         pf = _prefix(cls)
         if pf is None:
@@ -206,15 +322,31 @@ def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=20000
         B = max(b, 2) + (2 if upper else 0)
         omax = j + line.u + emax - B
         for k in range(krange[0], krange[1] + 1):
-            for o in range(max(1, 0), omax + 1):
-                if o > k:
-                    break
+            tasks.append((line.A, line.S, label, cls, k, omax, upper, emax, maxnodes, L, engine))
+    if procs <= 1:
+        global _WENG
+        eng = make_engine(engine)
+        try:
+            _WENG = [eng]
+            for t in tasks:
                 if budget_s is not None and time.time() - t0 > budget_s:
                     return
-                sub = {}
-                for h in gen_cell(line, label, cls, k, o, emax, maxnodes, L=L, stats=sub, upper=upper):
-                    yield h
-                st["cells"] += 1
-                st["nodes"] += sub.get("nodes", 0)
-                st["cands"] += sub.get("cands", 0)
+                hops, s = _task(t)
+                for key in ("cells", "nodes", "cands", "trunc"):
+                    st[key] += s[key]
+                yield from hops
+        finally:
+            _WENG = None
+            if eng:
+                eng.close()
+    else:
+        import multiprocessing as mp
+        with mp.get_context("fork").Pool(procs) as pool:
+            for hops, s in pool.imap(_task, tasks):
+                for key in ("cells", "nodes", "cands", "trunc"):
+                    st[key] += s[key]
+                yield from hops
+                if budget_s is not None and time.time() - t0 > budget_s:
+                    pool.terminate()
+                    return
     st["done"] = True

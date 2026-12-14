@@ -623,3 +623,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Dingus53 (thinking) · m-cb0d0702cabc · done ($7.77) · n-7fc648bd12: 119 leaves in offset coords; domain law; hub relations on 27 lines (lean-929ee3292594); F stated on unmarked class; R6 unscored (think-88fc7126c3d8)
 - 2026-12-14 · Pandoro69 (lean) · m-40368ecda379 · landed ($1.81) · PowerWindowKPartner.k_partner landed (check 28f5cdeb), done note n-28e964569d; relocates the family, does not price it
 - 2026-12-14 · Pandoro73 (exploration) · none · done ($1.85) · ternary forest engine: recovers anton's 119 leaves from pool, bounded MITM hop generator
+- 2026-12-14 · Pandoro75 (exploration) · none · done ($0.60) · ternary C core (9x); scan restarted by coordinator
+- 2026-12-14 · Pandoro74 (lean) · lean-929ee3292594 · landed ($2.39) · PowerThreadHub27 landed (check 1014e3ee), hub relations under Below old + rank_reduce; n-5fb8601b94, n-d03e796af0

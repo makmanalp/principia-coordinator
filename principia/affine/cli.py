@@ -80,9 +80,12 @@ def main(argv=None):
     p.add_argument("--upper", action="store_true")
     p.add_argument("--k", default="60,92", help="clock window lo,hi")
     p.add_argument("--classes", type=int, default=0, help="first N catalogue classes (0 = all)")
+    p.add_argument("--class-from", type=int, default=0, help="start at this catalogue class index (with --classes: a slice)")
     p.add_argument("--budget", type=float, default=60, help="seconds")
     p.add_argument("--maxnodes", type=int, default=200000)
     p.add_argument("--emax", type=int, default=9)
+    p.add_argument("--engine", default="auto", choices=("auto", "c", "python"), help="C core (compiled on demand) or Python reference")
+    p.add_argument("--procs", type=int, default=2, help="worker processes over (class, k) tasks")
     p.add_argument("--A", default="3512105790603346")
     p.add_argument("--S", default="2^32*3^13")
     p.add_argument("--shift", default="0")
@@ -199,12 +202,17 @@ def main(argv=None):
         from . import ternary as TN, ternary_gen as TG
         line = TN.Line(config.parse_int(a.A) + config.parse_int(a.shift), config.parse_int(a.S))
         cl = TG.classes_of()
-        cl = cl[:a.classes] if a.classes else cl
+        cl = cl[a.class_from:][:a.classes] if a.classes else cl[a.class_from:]
         lo, hi = (int(v) for v in a.k.split(","))
         st = {}
-        hops = list(TG.scan_label(line, (a.j, Fraction(a.c)), cl, (lo, hi), a.upper, a.emax, a.maxnodes, a.budget, st))
-        print("# %d hops; %s cells, %s nodes; window %s (classes %d, k %d..%d)" % (
-            len(hops), st["cells"], st["nodes"], "finished" if st["done"] else "CUT by the time budget", len(cl), lo, hi))
+        import time
+        t0 = time.time()
+        hops = list(TG.scan_label(line, (a.j, Fraction(a.c)), cl, (lo, hi), a.upper, a.emax, a.maxnodes, a.budget, st,
+                                  engine=a.engine, procs=a.procs))
+        dt = time.time() - t0
+        print("# %d hops; %s cells (%d truncated by maxnodes), %s nodes; window %s (classes %d, k %d..%d); %.0fs, %.0f cells/s, engine %s, procs %d" % (
+            len(hops), st["cells"], st["trunc"], st["nodes"], "finished" if st["done"] else "CUT by the time budget", len(cl), lo, hi,
+            dt, st["cells"] / max(dt, 1e-9), a.engine, a.procs), flush=True)
         for h in hops:
             print("k=%d xw=%d %s -> %s e_dom=%d" % (h.k, h.xw, TN.lab_str(h.lo), TN.lab_str(h.up), h.dom[0]))
         if a.out:
