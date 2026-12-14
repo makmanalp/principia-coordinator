@@ -1,0 +1,10 @@
+pool k18_used817.tsv              helpers   817, not (X = 1 mod 9 and 9 | Y): 0
+pool R201_BAplus_used1040.tsv     helpers  1040, not (X = 1 mod 9 and 9 | Y): 0
+pool R329_BA_used1438.tsv         helpers  1438, not (X = 1 mod 9 and 9 | Y): 0
+planted q = 3^1: n <= 200000 prime to 3, 40 steps: orbits differ from 3x+1 or meet 3Z in 0 cases
+planted q = 3^2: n <= 200000 prime to 3, 40 steps: orbits differ from 3x+1 or meet 3Z in 0 cases
+planted q = 3^3: n <= 200000 prime to 3, 40 steps: orbits differ from 3x+1 or meet 3Z in 0 cases
+ouro false adjacent pairs (n, n+1): n<=1000: 57, n<=10000: 179, n<=100000: 531, n<=1000000: 1853; first: [(2, 'c1', 'c5'), (3, 'c5', 'c1'), (4, 'c1', 'c5'), (7, 'c5', 'c1'), (8, 'c1', 'c5'), (15, 'c5', 'c1')]
+ouro: (2^k, 2^k+1) false for 120 of k = 1..120; true at k = []
+c51 false adjacent pairs (n, n+1): n<=1000: 297, n<=10000: 1387, n<=100000: 5894; first: [(4, 'c1', 'c13'), (5, 'c13', 'c1'), (6, 'c1', 'ESC'), (7, 'ESC', 'c1'), (8, 'c1', 'ESC'), (9, 'ESC', 'c13')]
+mat false adjacent pairs (n, n+1): n<=1000: 20, n<=10000: 28, n<=100000: 42; first: [(1, 'DIV', 'c0'), (2, 'c0', 'DIV'), (7, 'DIV', 'c0'), (8, 'c0', 'DIV'), (25, 'DIV', 'c0'), (26, 'c0', 'DIV')]

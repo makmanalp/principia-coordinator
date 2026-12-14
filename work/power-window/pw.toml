@@ -1,0 +1,14 @@
+name = "powerwindow"
+A = 126768278387294290
+S = "2^32*3^16"
+limit = 40
+[price]
+name = "shield"
+E = 30
+[pool]
+source = "gen"
+centres = [0, 1, -1, -5, -17]
+near = [0, 1]
+[forest]
+P = 0
+jobs = 1

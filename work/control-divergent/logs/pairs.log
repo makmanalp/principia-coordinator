@@ -1,0 +1,341 @@
+== audit c31 merge --levels 18 --N 100000
+# c31: 3x+1 shortcut map | grammar merge F=1/1 C=1 levels=18
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        4  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  3  nodes        8  new leaves       1  open measure 0.875000  (runaway part 0.000000)
+level  4  nodes       14  new leaves       1  open measure 0.812500  (runaway part 0.000000)
+level  5  nodes       26  new leaves       2  open measure 0.750000  (runaway part 0.000000)
+level  6  nodes       48  new leaves       2  open measure 0.718750  (runaway part 0.000000)
+level  7  nodes       92  new leaves       3  open measure 0.695312  (runaway part 0.000000)
+level  8  nodes      178  new leaves       4  open measure 0.679688  (runaway part 0.000000)
+level  9  nodes      348  new leaves       6  open measure 0.667969  (runaway part 0.000000)
+level 10  nodes      684  new leaves      11  open measure 0.657227  (runaway part 0.000000)
+level 11  nodes     1346  new leaves      19  open measure 0.647949  (runaway part 0.000000)
+level 12  nodes     2654  new leaves      34  open measure 0.639648  (runaway part 0.000000)
+level 13  nodes     5240  new leaves      60  open measure 0.632324  (runaway part 0.000000)
+level 14  nodes    10360  new leaves     106  open measure 0.625854  (runaway part 0.000000)
+level 15  nodes    20508  new leaves     190  open measure 0.620056  (runaway part 0.000000)
+level 16  nodes    40636  new leaves     341  open measure 0.614853  (runaway part 0.000000)
+level 17  nodes    80590  new leaves     623  open measure 0.610100  (runaway part 0.000000)
+level 18  nodes   159934  new leaves    1148  open measure 0.605721  (runaway part 0.000000)
+leaves 2551, open nodes 158786, runaway nodes 0, max leaf modulus 262144
+leaves file out/c31_merge_F1-1_C1_L18.leaves.tsv sha256 665923b0a7daf85ad0d68fc44854c2676596c32db8492a86fe8cc069ed79ae42
+replay: 30612 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c1: 100000
+pairs (n, n+1), n = 1..100000 in merge classes:   39404 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:       0 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:   60596 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0
+== audit c31 relay --levels 18 --N 100000
+# c31: 3x+1 shortcut map | grammar relay F=1/1 C=1 levels=18
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        4  new leaves       1  open measure 0.750000  (runaway part 0.000000)
+level  3  nodes        6  new leaves       1  open measure 0.625000  (runaway part 0.000000)
+level  4  nodes       10  new leaves       1  open measure 0.562500  (runaway part 0.000000)
+level  5  nodes       18  new leaves       2  open measure 0.500000  (runaway part 0.000000)
+level  6  nodes       32  new leaves       2  open measure 0.468750  (runaway part 0.000000)
+level  7  nodes       60  new leaves       4  open measure 0.437500  (runaway part 0.000000)
+level  8  nodes      112  new leaves       6  open measure 0.414062  (runaway part 0.000000)
+level  9  nodes      212  new leaves       7  open measure 0.400391  (runaway part 0.000000)
+level 10  nodes      410  new leaves      12  open measure 0.388672  (runaway part 0.000000)
+level 11  nodes      796  new leaves      18  open measure 0.379883  (runaway part 0.000000)
+level 12  nodes     1556  new leaves      30  open measure 0.372559  (runaway part 0.000000)
+level 13  nodes     3052  new leaves      56  open measure 0.365723  (runaway part 0.000000)
+level 14  nodes     5992  new leaves      97  open measure 0.359802  (runaway part 0.000000)
+level 15  nodes    11790  new leaves     178  open measure 0.354370  (runaway part 0.000000)
+level 16  nodes    23224  new leaves     324  open measure 0.349426  (runaway part 0.000000)
+level 17  nodes    45800  new leaves     589  open measure 0.344933  (runaway part 0.000000)
+level 18  nodes    90422  new leaves    1133  open measure 0.340611  (runaway part 0.000000)
+leaves 2461, open nodes 89289, runaway nodes 0, max leaf modulus 262144
+leaves file out/c31_relay_F1-1_C1_L18.leaves.tsv sha256 2c03f0849d9d921ad616530bd58fd95ecc33c513f12d75ef60d213803027b359
+replay: 29532 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c1: 100000
+pairs (n, n+1), n = 1..100000 in merge classes:   25066 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:   40899 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:   34035 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0
+== audit c31 relay --levels 18 --N 100000 --C 8
+# c31: 3x+1 shortcut map | grammar relay F=1/1 C=8 levels=18
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        4  new leaves       1  open measure 0.750000  (runaway part 0.000000)
+level  3  nodes        6  new leaves       1  open measure 0.625000  (runaway part 0.000000)
+level  4  nodes       10  new leaves       1  open measure 0.562500  (runaway part 0.000000)
+level  5  nodes       18  new leaves       2  open measure 0.500000  (runaway part 0.000000)
+level  6  nodes       32  new leaves       2  open measure 0.468750  (runaway part 0.000000)
+level  7  nodes       60  new leaves       6  open measure 0.421875  (runaway part 0.000000)
+level  8  nodes      108  new leaves       8  open measure 0.390625  (runaway part 0.000000)
+level  9  nodes      200  new leaves       9  open measure 0.373047  (runaway part 0.000000)
+level 10  nodes      382  new leaves      20  open measure 0.353516  (runaway part 0.000000)
+level 11  nodes      724  new leaves      26  open measure 0.340820  (runaway part 0.000000)
+level 12  nodes     1396  new leaves      58  open measure 0.326660  (runaway part 0.000000)
+level 13  nodes     2676  new leaves     108  open measure 0.313477  (runaway part 0.000000)
+level 14  nodes     5136  new leaves     157  open measure 0.303894  (runaway part 0.000000)
+level 15  nodes     9958  new leaves     310  open measure 0.294434  (runaway part 0.000000)
+level 16  nodes    19296  new leaves     602  open measure 0.285248  (runaway part 0.000000)
+level 17  nodes    37388  new leaves     980  open measure 0.277771  (runaway part 0.000000)
+level 18  nodes    72816  new leaves    1880  open measure 0.270599  (runaway part 0.000000)
+leaves 4171, open nodes 70936, runaway nodes 0, max leaf modulus 262144
+leaves file out/c31_relay_F1-1_C8_L18.leaves.tsv sha256 cb0a41b6ca6b18273eba7bff454ea250b2113ebf0600502b747a76cdafdcbd9b
+replay: 50052 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c1: 100000
+pairs (n, n+1), n = 1..100000 in merge classes:   25058 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:   47897 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:   27045 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0
+== audit c51 merge --levels 17 --N 100000
+# c51: 5x+1 shortcut map | grammar merge F=1/1 C=1 levels=17
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        4  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  3  nodes        8  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  4  nodes       16  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  5  nodes       32  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  6  nodes       64  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  7  nodes      128  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  8  nodes      256  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  9  nodes      512  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level 10  nodes     1024  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level 11  nodes     2048  new leaves       1  open measure 0.999512  (runaway part 0.000000)
+level 12  nodes     4094  new leaves       1  open measure 0.999268  (runaway part 0.000000)
+level 13  nodes     8186  new leaves       5  open measure 0.998657  (runaway part 0.000000)
+level 14  nodes    16362  new leaves       6  open measure 0.998291  (runaway part 0.000000)
+level 15  nodes    32712  new leaves      14  open measure 0.997864  (runaway part 0.000000)
+level 16  nodes    65396  new leaves      21  open measure 0.997543  (runaway part 0.000000)
+level 17  nodes   130750  new leaves      48  open measure 0.997177  (runaway part 0.000000)
+leaves 96, open nodes 130702, runaway nodes 0, max leaf modulus 131072
+leaves file out/c51_merge_F1-1_C1_L17.leaves.tsv sha256 d83a8a630ab7138b0ba95caf4ba945fbbf9a23091bc190cf30c21ea62a2c7566
+replay: 1152 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: ESC: 96968, c13: 1670, c1: 982, c17: 380
+pairs (n, n+1), n = 1..100000 in merge classes:      11 true (both on one cycle),     273 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:       0 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:      40 true (both on one cycle),   93782 true (both DIV/ESC),    5894 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0
+== audit c51 relay --levels 17 --N 100000
+# c51: 5x+1 shortcut map | grammar relay F=1/1 C=1 levels=17
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        4  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  3  nodes        8  new leaves       1  open measure 0.875000  (runaway part 0.000000)
+level  4  nodes       14  new leaves       0  open measure 0.875000  (runaway part 0.000000)
+level  5  nodes       28  new leaves       2  open measure 0.812500  (runaway part 0.000000)
+level  6  nodes       52  new leaves       0  open measure 0.812500  (runaway part 0.000000)
+level  7  nodes      104  new leaves       3  open measure 0.789062  (runaway part 0.000000)
+level  8  nodes      202  new leaves       2  open measure 0.781250  (runaway part 0.000000)
+level  9  nodes      400  new leaves       3  open measure 0.775391  (runaway part 0.000000)
+level 10  nodes      794  new leaves       9  open measure 0.766602  (runaway part 0.000000)
+level 11  nodes     1570  new leaves       9  open measure 0.762207  (runaway part 0.000000)
+level 12  nodes     3122  new leaves      27  open measure 0.755615  (runaway part 0.000000)
+level 13  nodes     6190  new leaves      30  open measure 0.751953  (runaway part 0.000000)
+level 14  nodes    12320  new leaves      69  open measure 0.747742  (runaway part 0.000000)
+level 15  nodes    24502  new leaves      86  open measure 0.745117  (runaway part 0.000000)
+level 16  nodes    48832  new leaves      94  open measure 0.743683  (runaway part 0.000000)
+level 17  nodes    97476  new leaves     281  open measure 0.741539  (runaway part 0.000000)
+leaves 616, open nodes 97195, runaway nodes 0, max leaf modulus 131072
+leaves file out/c51_relay_F1-1_C1_L17.leaves.tsv sha256 06c41117dc0818abccaf1f2a9da532fe08d2acc5ddefaf27fdfaf145d4dc2798
+replay: 7392 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: ESC: 96968, c13: 1670, c1: 982, c17: 380
+pairs (n, n+1), n = 1..100000 in merge classes:      11 true (both on one cycle),     248 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:      14 true (both on one cycle),   23728 true (both DIV/ESC),    1838 false
+pairs (n, n+1), n = 1..100000 in open  classes:      26 true (both on one cycle),   70079 true (both DIV/ESC),    4056 false
+false buyers in closed leaves: 1838; export chains end: {"base (t below the leaf threshold)": 4, "open class, last helper below first buyer": 1834}
+largest base buyer met (helper not below buyer): 26
+  example [base (t below the leaf threshold)]: 26
+  example [open class, last helper below first buyer]: 11 -> 7
+== audit c51 relay --levels 17 --N 100000 --C 8
+# c51: 5x+1 shortcut map | grammar relay F=1/1 C=8 levels=17
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        4  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  3  nodes        8  new leaves       1  open measure 0.875000  (runaway part 0.000000)
+level  4  nodes       14  new leaves       0  open measure 0.875000  (runaway part 0.000000)
+level  5  nodes       28  new leaves       2  open measure 0.812500  (runaway part 0.000000)
+level  6  nodes       52  new leaves       1  open measure 0.796875  (runaway part 0.000000)
+level  7  nodes      102  new leaves       4  open measure 0.765625  (runaway part 0.000000)
+level  8  nodes      196  new leaves       4  open measure 0.750000  (runaway part 0.000000)
+level  9  nodes      384  new leaves       3  open measure 0.744141  (runaway part 0.000000)
+level 10  nodes      762  new leaves      17  open measure 0.727539  (runaway part 0.000000)
+level 11  nodes     1490  new leaves      10  open measure 0.722656  (runaway part 0.000000)
+level 12  nodes     2960  new leaves      57  open measure 0.708740  (runaway part 0.000000)
+level 13  nodes     5806  new leaves      31  open measure 0.704956  (runaway part 0.000000)
+level 14  nodes    11550  new leaves     166  open measure 0.694824  (runaway part 0.000000)
+level 15  nodes    22768  new leaves      94  open measure 0.691956  (runaway part 0.000000)
+level 16  nodes    45348  new leaves      94  open measure 0.690521  (runaway part 0.000000)
+level 17  nodes    90508  new leaves     539  open measure 0.686409  (runaway part 0.000000)
+leaves 1023, open nodes 89969, runaway nodes 0, max leaf modulus 131072
+leaves file out/c51_relay_F1-1_C8_L17.leaves.tsv sha256 bf6e776daf4808d5c9af9c221f9587981c40747fa94ce0cdfc7d35a563674b87
+replay: 12276 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: ESC: 96968, c13: 1670, c1: 982, c17: 380
+pairs (n, n+1), n = 1..100000 in merge classes:      11 true (both on one cycle),     196 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:      19 true (both on one cycle),   28876 true (both DIV/ESC),    2225 false
+pairs (n, n+1), n = 1..100000 in open  classes:      21 true (both on one cycle),   64983 true (both DIV/ESC),    3669 false
+false buyers in closed leaves: 2225; export chains end: {"base (t below the leaf threshold)": 2, "open class, last helper below first buyer": 2223}
+largest base buyer met (helper not below buyer): 26
+  example [base (t below the leaf threshold)]: 26
+  example [open class, last helper below first buyer]: 11 -> 7
+== audit ouro merge --levels 15 --N 100000
+# ouro: Hughes' decimal last-digit map, shortcut form: odd n -> (d n + 1)/2, d = n mod 10 | grammar merge F=1/1 C=1 levels=15
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes       10  new leaves       1  open measure 0.900000  (runaway part 0.000000)
+level  3  nodes       18  new leaves       0  open measure 0.900000  (runaway part 0.000000)
+level  4  nodes       36  new leaves       1  open measure 0.875000  (runaway part 0.000000)
+level  5  nodes       70  new leaves       1  open measure 0.862500  (runaway part 0.000000)
+level  6  nodes      138  new leaves       1  open measure 0.856250  (runaway part 0.000000)
+level  7  nodes      274  new leaves       1  open measure 0.853125  (runaway part 0.000000)
+level  8  nodes      546  new leaves       3  open measure 0.848437  (runaway part 0.000000)
+level  9  nodes     1086  new leaves       6  open measure 0.843750  (runaway part 0.000000)
+level 10  nodes     2160  new leaves       3  open measure 0.842578  (runaway part 0.000000)
+level 11  nodes     4314  new leaves       9  open measure 0.840820  (runaway part 0.000000)
+level 12  nodes     8610  new leaves      16  open measure 0.839258  (runaway part 0.000000)
+level 13  nodes    17188  new leaves      14  open measure 0.838574  (runaway part 0.000000)
+level 14  nodes    34348  new leaves      44  open measure 0.837500  (runaway part 0.000000)
+level 15  nodes    68608  new leaves      63  open measure 0.836731  (runaway part 0.000000)
+leaves 163, open nodes 68545, runaway nodes 0, max leaf modulus 81920
+leaves file out/ouro_merge_F1-1_C1_L15.leaves.tsv sha256 893a95fc9236388502070d2ed8061f6b41dc7bd7fb676683285c611259f1be9a
+replay: 1956 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c5: 99655, c1: 345
+pairs (n, n+1), n = 1..100000 in merge classes:   16316 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:       0 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:   83153 true (both on one cycle),       0 true (both DIV/ESC),     531 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0
+== audit ouro relay --levels 15 --N 100000
+# ouro: Hughes' decimal last-digit map, shortcut form: odd n -> (d n + 1)/2, d = n mod 10 | grammar relay F=1/1 C=1 levels=15
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes       10  new leaves       2  open measure 0.800000  (runaway part 0.000000)
+level  3  nodes       16  new leaves       0  open measure 0.800000  (runaway part 0.000000)
+level  4  nodes       32  new leaves       1  open measure 0.775000  (runaway part 0.000000)
+level  5  nodes       62  new leaves       1  open measure 0.762500  (runaway part 0.000000)
+level  6  nodes      122  new leaves       1  open measure 0.756250  (runaway part 0.000000)
+level  7  nodes      242  new leaves       4  open measure 0.743750  (runaway part 0.000000)
+level  8  nodes      476  new leaves       3  open measure 0.739062  (runaway part 0.000000)
+level  9  nodes      946  new leaves       9  open measure 0.732031  (runaway part 0.000000)
+level 10  nodes     1874  new leaves      12  open measure 0.727344  (runaway part 0.000000)
+level 11  nodes     3724  new leaves      15  open measure 0.724414  (runaway part 0.000000)
+level 12  nodes     7418  new leaves      29  open measure 0.721582  (runaway part 0.000000)
+level 13  nodes    14778  new leaves      29  open measure 0.720166  (runaway part 0.000000)
+level 14  nodes    29498  new leaves      90  open measure 0.717969  (runaway part 0.000000)
+level 15  nodes    58816  new leaves     133  open measure 0.716345  (runaway part 0.000000)
+leaves 329, open nodes 58683, runaway nodes 0, max leaf modulus 81920
+leaves file out/ouro_relay_F1-1_C1_L15.leaves.tsv sha256 37a6a7ac77f871bb1431c153509c360b53ccb1d2910ccb1cb9acfafec2b5c6e7
+replay: 3948 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c5: 99655, c1: 345
+pairs (n, n+1), n = 1..100000 in merge classes:   16197 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:   12048 true (both on one cycle),       0 true (both DIV/ESC),     111 false
+pairs (n, n+1), n = 1..100000 in open  classes:   71224 true (both on one cycle),       0 true (both DIV/ESC),     420 false
+false buyers in closed leaves: 111; export chains end: {"open class, last helper below first buyer": 111}
+largest base buyer met (helper not below buyer): 0
+  example [open class, last helper below first buyer]: 30 -> 15
+== audit ouro relay --levels 15 --N 100000 --C 8
+# ouro: Hughes' decimal last-digit map, shortcut form: odd n -> (d n + 1)/2, d = n mod 10 | grammar relay F=1/1 C=8 levels=15
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes       10  new leaves       2  open measure 0.800000  (runaway part 0.000000)
+level  3  nodes       16  new leaves       0  open measure 0.800000  (runaway part 0.000000)
+level  4  nodes       32  new leaves       1  open measure 0.775000  (runaway part 0.000000)
+level  5  nodes       62  new leaves       1  open measure 0.762500  (runaway part 0.000000)
+level  6  nodes      122  new leaves       3  open measure 0.743750  (runaway part 0.000000)
+level  7  nodes      238  new leaves       2  open measure 0.737500  (runaway part 0.000000)
+level  8  nodes      472  new leaves       4  open measure 0.731250  (runaway part 0.000000)
+level  9  nodes      936  new leaves      11  open measure 0.722656  (runaway part 0.000000)
+level 10  nodes     1850  new leaves      11  open measure 0.718359  (runaway part 0.000000)
+level 11  nodes     3678  new leaves      20  open measure 0.714453  (runaway part 0.000000)
+level 12  nodes     7316  new leaves      33  open measure 0.711230  (runaway part 0.000000)
+level 13  nodes    14566  new leaves      53  open measure 0.708643  (runaway part 0.000000)
+level 14  nodes    29026  new leaves     149  open measure 0.705005  (runaway part 0.000000)
+level 15  nodes    57754  new leaves     214  open measure 0.702393  (runaway part 0.000000)
+leaves 504, open nodes 57540, runaway nodes 0, max leaf modulus 81920
+leaves file out/ouro_relay_F1-1_C8_L15.leaves.tsv sha256 f431871e7eac00cbb69f3152899041b417cc38d14d7c12eb72587769e7eca2de
+replay: 6048 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c5: 99655, c1: 345
+pairs (n, n+1), n = 1..100000 in merge classes:   15986 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:   13671 true (both on one cycle),       0 true (both DIV/ESC),     111 false
+pairs (n, n+1), n = 1..100000 in open  classes:   69812 true (both on one cycle),       0 true (both DIV/ESC),     420 false
+false buyers in closed leaves: 111; export chains end: {"open class, last helper below first buyer": 111}
+largest base buyer met (helper not below buyer): 0
+  example [open class, last helper below first buyer]: 30 -> 15
+== audit mat relay --levels 10 --N 100000 --C 8
+# mat: Matthews-type mod-3 map: 2x | (7x+2)/3 | (x-2)/3 | grammar relay F=1/1 C=8 levels=10
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        3  new leaves       0  open measure 1.000000  (runaway part 0.666667)
+level  2  nodes        3  new leaves       0  open measure 1.000000  (runaway part 0.777778)
+level  3  nodes        6  new leaves       0  open measure 1.000000  (runaway part 0.888889)
+level  4  nodes        9  new leaves       0  open measure 1.000000  (runaway part 0.938272)
+level  5  nodes       15  new leaves       0  open measure 1.000000  (runaway part 0.971193)
+level  6  nodes       21  new leaves       1  open measure 0.998628  (runaway part 0.986283)
+level  7  nodes       27  new leaves       0  open measure 0.998628  (runaway part 0.993141)
+level  8  nodes       36  new leaves       0  open measure 0.998628  (runaway part 0.996190)
+level  9  nodes       48  new leaves       0  open measure 0.998628  (runaway part 0.997561)
+level 10  nodes       63  new leaves       0  open measure 0.998628  (runaway part 0.998137)
+leaves 1, open nodes 29, runaway nodes 125, max leaf modulus 729
+leaves file out/mat_relay_F1-1_C8_L10.leaves.tsv sha256 4cd58b72fa570628d86a15e777b7797dc165ddb54b2e98e0b249e610397d7ad7
+replay: 12 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: DIV: 99979, c0: 21
+pairs (n, n+1), n = 1..100000 in merge classes:       0 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:       0 true (both on one cycle),     137 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:       0 true (both on one cycle),   99821 true (both DIV/ESC),      42 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0
+== audit plant1 relay --levels 16 --N 100000 --C 8
+# plant1: T(n)=2n if 3^1 | n, else 3x+1 shortcut | grammar relay F=1/1 C=8 levels=16
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        6  new leaves       0  open measure 1.000000  (runaway part 0.666667)
+level  3  nodes        4  new leaves       1  open measure 0.916667  (runaway part 0.666667)
+level  4  nodes        6  new leaves       1  open measure 0.875000  (runaway part 0.666667)
+level  5  nodes       10  new leaves       1  open measure 0.854167  (runaway part 0.666667)
+level  6  nodes       18  new leaves       2  open measure 0.833333  (runaway part 0.666667)
+level  7  nodes       32  new leaves       2  open measure 0.822917  (runaway part 0.666667)
+level  8  nodes       60  new leaves       6  open measure 0.807292  (runaway part 0.666667)
+level  9  nodes      108  new leaves       8  open measure 0.796875  (runaway part 0.666667)
+level 10  nodes      200  new leaves       9  open measure 0.791016  (runaway part 0.666667)
+level 11  nodes      382  new leaves      20  open measure 0.784505  (runaway part 0.666667)
+level 12  nodes      724  new leaves      26  open measure 0.780273  (runaway part 0.666667)
+level 13  nodes     1396  new leaves      58  open measure 0.775553  (runaway part 0.666667)
+level 14  nodes     2676  new leaves     108  open measure 0.771159  (runaway part 0.666667)
+level 15  nodes     5136  new leaves     157  open measure 0.767965  (runaway part 0.666667)
+level 16  nodes     9958  new leaves     310  open measure 0.764811  (runaway part 0.666667)
+leaves 709, open nodes 9648, runaway nodes 4, max leaf modulus 98304
+leaves file out/plant1_relay_F1-1_C8_L16.leaves.tsv sha256 cd4be8661b929f57059995e2962744f2c2ba99ca9fb498c60cac60a9306876fb
+replay: 8508 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c1: 66667, DIV: 33333
+pairs (n, n+1), n = 1..100000 in merge classes:    8342 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:   15184 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:    9808 true (both on one cycle),       0 true (both DIV/ESC),   66666 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0
+== audit plant2 relay --levels 15 --N 100000 --C 8
+# plant2: T(n)=2n if 3^2 | n, else 3x+1 shortcut | grammar relay F=1/1 C=8 levels=15
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        6  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  3  nodes       16  new leaves       1  open measure 0.916667  (runaway part 0.222222)
+level  4  nodes       22  new leaves       5  open measure 0.763889  (runaway part 0.222222)
+level  5  nodes       34  new leaves       5  open measure 0.687500  (runaway part 0.222222)
+level  6  nodes       58  new leaves       6  open measure 0.638889  (runaway part 0.222222)
+level  7  nodes      104  new leaves      10  open measure 0.600694  (runaway part 0.222222)
+level  8  nodes      188  new leaves      14  open measure 0.571181  (runaway part 0.222222)
+level  9  nodes      348  new leaves      32  open measure 0.539931  (runaway part 0.222222)
+level 10  nodes      632  new leaves      41  open measure 0.520182  (runaway part 0.222222)
+level 11  nodes     1182  new leaves      56  open measure 0.505859  (runaway part 0.222222)
+level 12  nodes     2252  new leaves     106  open measure 0.492947  (runaway part 0.222222)
+level 13  nodes     4292  new leaves     162  open measure 0.482585  (runaway part 0.222222)
+level 14  nodes     8260  new leaves     340  open measure 0.471897  (runaway part 0.222222)
+level 15  nodes    15840  new leaves     589  open measure 0.462843  (runaway part 0.222222)
+leaves 1367, open nodes 15251, runaway nodes 4, max leaf modulus 73728
+leaves file out/plant2_relay_F1-1_C8_L15.leaves.tsv sha256 d8bce6243ad5a88860899f745cd277c86171937f3749b8392d3fe15e363cce42
+replay: 16404 leaf identities at integer, negative and rational points; failures 0
+labels on 1..100000: c1: 88889, DIV: 11111
+pairs (n, n+1), n = 1..100000 in merge classes:   19439 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in relay classes:   34278 true (both on one cycle),       0 true (both DIV/ESC),       0 false
+pairs (n, n+1), n = 1..100000 in open  classes:   24061 true (both on one cycle),       0 true (both DIV/ESC),   22222 false
+false buyers in closed leaves: 0; export chains end: {}
+largest base buyer met (helper not below buyer): 0

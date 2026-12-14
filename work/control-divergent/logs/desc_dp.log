@@ -1,0 +1,57 @@
+# c31 descent forest, open measure R_d (exact DP; brute-force check at d = 4, 8, 12 passed)
+c31 d=  4  R=1.875000e-01
+c31 d=  8  R=7.421875e-02
+c31 d= 12  R=5.517578e-02
+c31 d= 16  R=3.225708e-02
+c31 d= 20  R=2.606201e-02
+c31 d= 30  R=1.189418e-02
+c31 d= 40  R=5.823345e-03
+c31 d= 60  R=1.922191e-03
+c31 d= 80  R=6.643997e-04
+c31 d=100  R=2.386783e-04
+c31 d=150  R=2.569274e-05
+c31 d=200  R=3.060424e-06
+c31 d=300  R=5.466708e-08
+c31 d=400  R=1.158670e-09
+c31 decay: log2(R_400/R_200)/200 = -0.05684 per digit
+# c51 descent forest, open measure R_d (exact DP; brute-force check at d = 4, 8, 12 passed)
+c51 d=  4  R=3.750000e-01
+c51 d=  8  R=2.734375e-01
+c51 d= 12  R=2.460938e-01
+c51 d= 16  R=2.337646e-01
+c51 d= 20  R=2.221222e-01
+c51 d= 30  R=2.057265e-01
+c51 d= 40  R=1.962578e-01
+c51 d= 60  R=1.881145e-01
+c51 d= 80  R=1.831777e-01
+c51 d=100  R=1.806022e-01
+c51 d=150  R=1.779094e-01
+c51 d=200  R=1.768511e-01
+c51 d=300  R=1.762181e-01
+c51 d=400  R=1.760778e-01
+c51 decay: log2(R_400/R_200)/200 = -0.00003 per digit
+# ouro descent forest, open measure at one 5-adic digit + d binary digits (exact DP; brute-force check at d = 4, 8, 11 passed)
+ouro d=  4  R=2.250000e-01
+ouro d=  8  R=1.570313e-01
+ouro d= 12  R=1.208496e-01
+ouro d= 16  R=9.951782e-02
+ouro d= 20  R=8.467045e-02
+ouro d= 30  R=6.077111e-02
+ouro d= 40  R=4.740124e-02
+ouro d= 60  R=3.191157e-02
+ouro d= 80  R=2.329700e-02
+ouro d=100  R=1.781145e-02
+ouro d=110  R=1.576307e-02
+ouro decay: log2(R_110/R_55)/55 = -0.02078 per digit
+# mat descent forest (3-adic digits): open measure, of which absorbed in 3Z (runaway, open for ever)
+mat d= 1  R=0.666666667  absorbed=0.333333333
+mat d= 2  R=0.555555556  absorbed=0.444444444
+mat d= 3  R=0.555555556  absorbed=0.481481481
+mat d= 6  R=0.540466392  absorbed=0.526748971
+mat d= 9  R=0.538993040  absorbed=0.536147945
+mat d=12  R=0.538834979  absorbed=0.538097362
+mat d=20  R=0.538749338  absorbed=0.538731933
+mat d=30  R=0.538748409  absorbed=0.538748196
+mat d=40  R=0.538748391  absorbed=0.538748389
+mat d=60  R=0.538748391  absorbed=0.538748391
+mat brute force (cap-limited forced orbits): 3^3: 0.555555556, 3^6: 0.540466392, 3^9: 0.538993040

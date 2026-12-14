@@ -1,0 +1,142 @@
+== audit c31 desc --levels 20 --N 100000
+# c31: 3x+1 shortcut map | grammar desc F=1/1 C=1 levels=20
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       1  open measure 0.500000  (runaway part 0.000000)
+level  2  nodes        2  new leaves       1  open measure 0.250000  (runaway part 0.000000)
+level  3  nodes        2  new leaves       0  open measure 0.250000  (runaway part 0.000000)
+level  4  nodes        4  new leaves       1  open measure 0.187500  (runaway part 0.000000)
+level  5  nodes        6  new leaves       2  open measure 0.125000  (runaway part 0.000000)
+level  6  nodes        8  new leaves       0  open measure 0.125000  (runaway part 0.000000)
+level  7  nodes       16  new leaves       3  open measure 0.101562  (runaway part 0.000000)
+level  8  nodes       26  new leaves       7  open measure 0.074219  (runaway part 0.000000)
+level  9  nodes       38  new leaves       0  open measure 0.074219  (runaway part 0.000000)
+level 10  nodes       76  new leaves      12  open measure 0.062500  (runaway part 0.000000)
+level 11  nodes      128  new leaves       0  open measure 0.062500  (runaway part 0.000000)
+level 12  nodes      256  new leaves      30  open measure 0.055176  (runaway part 0.000000)
+level 13  nodes      452  new leaves      85  open measure 0.044800  (runaway part 0.000000)
+level 14  nodes      734  new leaves       0  open measure 0.044800  (runaway part 0.000000)
+level 15  nodes     1468  new leaves     173  open measure 0.039520  (runaway part 0.000000)
+level 16  nodes     2590  new leaves     476  open measure 0.032257  (runaway part 0.000000)
+level 17  nodes     4228  new leaves       0  open measure 0.032257  (runaway part 0.000000)
+level 18  nodes     8456  new leaves     961  open measure 0.028591  (runaway part 0.000000)
+level 19  nodes    14990  new leaves       0  open measure 0.028591  (runaway part 0.000000)
+level 20  nodes    29980  new leaves    2652  open measure 0.026062  (runaway part 0.000000)
+leaves 4404, open nodes 27328, runaway nodes 0, max leaf modulus 1048576
+leaves file out/c31_desc_F1-1_C1_L20.leaves.tsv sha256 6cbdaa584d14b09e986588da6826ebb2548b5eeccc435693fa51e5620ceb9975
+replay: 52848 leaf identities at integer, negative and rational points; failures 0
+desc fates, n = 1..100000: closed&cycle 97431, closed&DIV/ESC 0, open&cycle 2569, open&DIV/ESC 0
+== audit c51 desc --levels 18 --N 100000
+# c51: 5x+1 shortcut map | grammar desc F=1/1 C=1 levels=18
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       1  open measure 0.500000  (runaway part 0.000000)
+level  2  nodes        2  new leaves       0  open measure 0.500000  (runaway part 0.000000)
+level  3  nodes        4  new leaves       1  open measure 0.375000  (runaway part 0.000000)
+level  4  nodes        6  new leaves       0  open measure 0.375000  (runaway part 0.000000)
+level  5  nodes       12  new leaves       2  open measure 0.312500  (runaway part 0.000000)
+level  6  nodes       20  new leaves       0  open measure 0.312500  (runaway part 0.000000)
+level  7  nodes       40  new leaves       5  open measure 0.273438  (runaway part 0.000000)
+level  8  nodes       70  new leaves       0  open measure 0.273438  (runaway part 0.000000)
+level  9  nodes      140  new leaves       0  open measure 0.273438  (runaway part 0.000000)
+level 10  nodes      280  new leaves      14  open measure 0.259766  (runaway part 0.000000)
+level 11  nodes      532  new leaves       0  open measure 0.259766  (runaway part 0.000000)
+level 12  nodes     1064  new leaves      56  open measure 0.246094  (runaway part 0.000000)
+level 13  nodes     2016  new leaves       0  open measure 0.246094  (runaway part 0.000000)
+level 14  nodes     4032  new leaves     202  open measure 0.233765  (runaway part 0.000000)
+level 15  nodes     7660  new leaves       0  open measure 0.233765  (runaway part 0.000000)
+level 16  nodes    15320  new leaves       0  open measure 0.233765  (runaway part 0.000000)
+level 17  nodes    30640  new leaves     715  open measure 0.228310  (runaway part 0.000000)
+level 18  nodes    59850  new leaves       0  open measure 0.228310  (runaway part 0.000000)
+leaves 996, open nodes 59850, runaway nodes 0, max leaf modulus 131072
+leaves file out/c51_desc_F1-1_C1_L18.leaves.tsv sha256 2ae7d27558d2b10f4ed7f7cccb23959772a993bf4cb65e4dcdbe7261d46d7141
+replay: 11952 leaf identities at integer, negative and rational points; failures 0
+desc fates, n = 1..100000: closed&cycle 2876, closed&DIV/ESC 74300, open&cycle 156, open&DIV/ESC 22668
+== audit ouro desc --levels 16 --N 100000
+# ouro: Hughes' decimal last-digit map, shortcut form: odd n -> (d n + 1)/2, d = n mod 10 | grammar desc F=1/1 C=1 levels=16
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       1  open measure 0.500000  (runaway part 0.000000)
+level  2  nodes        5  new leaves       1  open measure 0.400000  (runaway part 0.000000)
+level  3  nodes        8  new leaves       1  open measure 0.350000  (runaway part 0.000000)
+level  4  nodes       14  new leaves       2  open measure 0.300000  (runaway part 0.000000)
+level  5  nodes       24  new leaves       6  open measure 0.225000  (runaway part 0.000000)
+level  6  nodes       36  new leaves       2  open measure 0.212500  (runaway part 0.000000)
+level  7  nodes       68  new leaves       8  open measure 0.187500  (runaway part 0.000000)
+level  8  nodes      120  new leaves       9  open measure 0.173437  (runaway part 0.000000)
+level  9  nodes      222  new leaves      21  open measure 0.157031  (runaway part 0.000000)
+level 10  nodes      402  new leaves      22  open measure 0.148438  (runaway part 0.000000)
+level 11  nodes      760  new leaves      54  open measure 0.137891  (runaway part 0.000000)
+level 12  nodes     1412  new leaves     120  open measure 0.126172  (runaway part 0.000000)
+level 13  nodes     2584  new leaves     109  open measure 0.120850  (runaway part 0.000000)
+level 14  nodes     4950  new leaves     290  open measure 0.113770  (runaway part 0.000000)
+level 15  nodes     9320  new leaves     365  open measure 0.109314  (runaway part 0.000000)
+level 16  nodes    17910  new leaves     976  open measure 0.103357  (runaway part 0.000000)
+leaves 1987, open nodes 16934, runaway nodes 0, max leaf modulus 163840
+leaves file out/ouro_desc_F1-1_C1_L16.leaves.tsv sha256 8a55bdf127e06e48c66ca05f746599d65b3909106d84882ed492a061046f1616
+replay: 23844 leaf identities at integer, negative and rational points; failures 0
+desc fates, n = 1..100000: closed&cycle 89668, closed&DIV/ESC 0, open&cycle 10332, open&DIV/ESC 0
+== audit mat desc --levels 11 --N 100000
+# mat: Matthews-type mod-3 map: 2x | (7x+2)/3 | (x-2)/3 | grammar desc F=1/1 C=1 levels=11
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        3  new leaves       1  open measure 0.666667  (runaway part 0.333333)
+level  2  nodes        3  new leaves       1  open measure 0.555556  (runaway part 0.444444)
+level  3  nodes        3  new leaves       0  open measure 0.555556  (runaway part 0.481481)
+level  4  nodes        6  new leaves       1  open measure 0.543210  (runaway part 0.506173)
+level  5  nodes        9  new leaves       0  open measure 0.543210  (runaway part 0.518519)
+level  6  nodes       18  new leaves       2  open measure 0.540466  (runaway part 0.526749)
+level  7  nodes       30  new leaves       0  open measure 0.540466  (runaway part 0.531321)
+level  8  nodes       60  new leaves       5  open measure 0.539704  (runaway part 0.534370)
+level  9  nodes      105  new leaves      14  open measure 0.538993  (runaway part 0.536148)
+level 10  nodes      168  new leaves       0  open measure 0.538993  (runaway part 0.537096)
+level 11  nodes      336  new leaves      28  open measure 0.538835  (runaway part 0.537729)
+leaves 52, open nodes 196, runaway nodes 247, max leaf modulus 177147
+leaves file out/mat_desc_F1-1_C1_L11.leaves.tsv sha256 d4533bf714d40b181a069be9a1cc2fe909b70116275c3c21100cb039133607fb
+replay: 624 leaf identities at integer, negative and rational points; failures 0
+desc fates, n = 1..100000: closed&cycle 21, closed&DIV/ESC 46093, open&cycle 0, open&DIV/ESC 53886
+== audit plant1 desc --levels 18 --N 100000
+# plant1: T(n)=2n if 3^1 | n, else 3x+1 shortcut | grammar desc F=1/1 C=1 levels=18
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        6  new leaves       2  open measure 0.666667  (runaway part 0.333333)
+level  3  nodes        4  new leaves       2  open measure 0.500000  (runaway part 0.333333)
+level  4  nodes        4  new leaves       0  open measure 0.500000  (runaway part 0.333333)
+level  5  nodes        8  new leaves       2  open measure 0.458333  (runaway part 0.333333)
+level  6  nodes       12  new leaves       4  open measure 0.416667  (runaway part 0.333333)
+level  7  nodes       16  new leaves       0  open measure 0.416667  (runaway part 0.333333)
+level  8  nodes       32  new leaves       6  open measure 0.401042  (runaway part 0.333333)
+level  9  nodes       52  new leaves      14  open measure 0.382812  (runaway part 0.333333)
+level 10  nodes       76  new leaves       0  open measure 0.382812  (runaway part 0.333333)
+level 11  nodes      152  new leaves      24  open measure 0.375000  (runaway part 0.333333)
+level 12  nodes      256  new leaves       0  open measure 0.375000  (runaway part 0.333333)
+level 13  nodes      512  new leaves      60  open measure 0.370117  (runaway part 0.333333)
+level 14  nodes      904  new leaves     170  open measure 0.363200  (runaway part 0.333333)
+level 15  nodes     1468  new leaves       0  open measure 0.363200  (runaway part 0.333333)
+level 16  nodes     2936  new leaves     346  open measure 0.359680  (runaway part 0.333333)
+level 17  nodes     5180  new leaves     952  open measure 0.354838  (runaway part 0.333333)
+level 18  nodes     8456  new leaves       0  open measure 0.354838  (runaway part 0.333333)
+leaves 1582, open nodes 8456, runaway nodes 2, max leaf modulus 196608
+leaves file out/plant1_desc_F1-1_C1_L18.leaves.tsv sha256 2a5de99ef544010297daaf66b50895e378ddfb511cc960ef6c42f2ca60bab473
+replay: 18984 leaf identities at integer, negative and rational points; failures 0
+desc fates, n = 1..100000: closed&cycle 64520, closed&DIV/ESC 0, open&cycle 2147, open&DIV/ESC 33333
+== audit plant2 desc --levels 17 --N 100000
+# plant2: T(n)=2n if 3^2 | n, else 3x+1 shortcut | grammar desc F=1/1 C=1 levels=17
+level  0  nodes        1  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  1  nodes        2  new leaves       0  open measure 1.000000  (runaway part 0.000000)
+level  2  nodes        6  new leaves       2  open measure 0.666667  (runaway part 0.000000)
+level  3  nodes       10  new leaves       4  open measure 0.388889  (runaway part 0.111111)
+level  4  nodes        8  new leaves       2  open measure 0.333333  (runaway part 0.111111)
+level  5  nodes       12  new leaves       2  open measure 0.291667  (runaway part 0.111111)
+level  6  nodes       20  new leaves       6  open measure 0.236111  (runaway part 0.111111)
+level  7  nodes       28  new leaves       4  open measure 0.222222  (runaway part 0.111111)
+level  8  nodes       48  new leaves       6  open measure 0.206597  (runaway part 0.111111)
+level  9  nodes       84  new leaves      20  open measure 0.183160  (runaway part 0.111111)
+level 10  nodes      128  new leaves      14  open measure 0.177083  (runaway part 0.111111)
+level 11  nodes      228  new leaves      24  open measure 0.169271  (runaway part 0.111111)
+level 12  nodes      408  new leaves      24  open measure 0.166667  (runaway part 0.111111)
+level 13  nodes      768  new leaves      60  open measure 0.161784  (runaway part 0.111111)
+level 14  nodes     1416  new leaves     230  open measure 0.153239  (runaway part 0.111111)
+level 15  nodes     2372  new leaves     170  open measure 0.150933  (runaway part 0.111111)
+level 16  nodes     4404  new leaves     346  open measure 0.147413  (runaway part 0.111111)
+level 17  nodes     8116  new leaves    1298  open measure 0.141398  (runaway part 0.111111)
+leaves 2212, open nodes 6818, runaway nodes 2, max leaf modulus 294912
+leaves file out/plant2_desc_F1-1_C1_L17.leaves.tsv sha256 c0aec3dde77d71376b3c1787ab3603e0b69a31cbfc9658e339f83dab40ff87ea
+replay: 26544 leaf identities at integer, negative and rational points; failures 0
+desc fates, n = 1..100000: closed&cycle 85862, closed&DIV/ESC 0, open&cycle 3027, open&DIV/ESC 11111
