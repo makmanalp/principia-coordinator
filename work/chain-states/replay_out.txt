@@ -1,0 +1,6 @@
+leaf replays: 14488, failures: 0
+identity failures: 0
+world 5: pairs (u, 3u-1) with arms in different cycles, 2<=u<=20000: 14982 (0.749)
+world 5: pairs (u, 3u-2) with arms in different cycles, 2<=u<=20000: 15024 (0.751)
+world 5: pairs (u, 3u-4) with arms in different cycles, 2<=u<=20000: 15051 (0.753)
+world 5 self leaves of (1,-1) to k=12: 85 leaves, 425 instances, false 311, truth value changed by the transfer: 0
