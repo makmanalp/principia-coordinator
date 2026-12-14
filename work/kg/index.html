@@ -35,19 +35,19 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;min-height:0}
 #stage{position:relative;min-height:0;display:grid;grid-template-rows:1fr auto}
 #cv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
 #cvwrap{position:relative;min-height:0}
-#legbox{position:absolute;left:8px;top:8px;width:186px;font-size:12px;background:rgba(10,37,64,.9);border:1px solid var(--line);border-radius:10px;padding:2px 6px 6px}
+#legbox{position:absolute;left:8px;top:8px;width:200px;max-height:calc(100% - 66px);display:flex;flex-direction:column;box-sizing:border-box;font-size:12px;background:rgba(10,37,64,.9);border:1px solid var(--line);border-radius:10px;padding:2px 6px 6px}
 #legbox.closed{width:auto;padding-bottom:2px}#legbox.closed #legend{display:none}
 #leghd{display:flex;justify-content:space-between;align-items:center;gap:6px;color:var(--mute);font-weight:600;font-size:12px;padding-left:4px}
 #legtog{all:unset;cursor:pointer;min-width:30px;min-height:30px;display:grid;place-items:center;border-radius:6px;color:var(--ink);font-size:14px}
 #legtog:focus-visible{outline:2px solid var(--sky)}
-#legend{display:flex;flex-direction:column;gap:1px}
+#legend{display:flex;flex-direction:column;gap:1px;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#2b5c8c transparent}
 #legend button{all:unset;box-sizing:border-box;display:flex;gap:6px;align-items:center;cursor:pointer;padding:2px 4px;min-height:24px;line-height:1.25;color:var(--ink);font-size:12px;width:100%;border-radius:5px}
 #legend button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #legend button:hover{background:rgba(143,211,255,.08)}
 #legend button[aria-pressed=true]{background:rgba(143,211,255,.18)}
 #legend.on button[aria-pressed=false]{opacity:.45}
 #legend button:focus-visible{outline:2px solid var(--sky)}
-#legend i{width:9px;height:9px;border-radius:50%;flex:none}
+#legend i{width:9px;height:9px;border-radius:50%;flex:none;margin-left:2px}#legend i.rg{box-shadow:0 0 0 1.5px #f4f8fc}
 #legend .hint{font-size:11px;color:var(--mute);padding:4px 4px 0;line-height:1.3}
 #kinds{position:absolute;left:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px)}
 #kinds .chip{min-height:30px;font-size:12px;padding:0 8px;background:rgba(10,37,64,.9)}
@@ -196,7 +196,7 @@ code{overflow-wrap:anywhere}
       <p>Notes and parts use their creation time. Lean files use their first landing in the cached theorem feed, or else the file's last update (approximate). Papers and Rosetta rows use the date of the first drawn note that cites them. The Astra campaign route pages carry no per-note dates (they are synced files), so those notes are treated as undated and stay visible at every slider position.</p>
       <h3>The math-field view, and alternatives</h3>
       <p><b>Group by</b> and <b>Colour by</b> are independent. Group by Direction is the force layout around project clusters; Group by Math field moves every node toward the anchor of its assigned field (see the Fields tab for the keyword rules) while keeping its colour, so a direction that spreads over several anchors shows the fields it borrows from. Other ways this could look, if this one is not right:</p>
-      <p>Group by Contributor puts each node at its author's anchor (the top eight authors, plus "everyone else"). A node has one author, so work shared between people sits with its author only; papers and Rosetta rows, which have no author, go with the most common author group among their neighbours. Group by Time puts the date on the x axis and makes one lane per Colour-by group (direction, field, contributor or kind; switch Colour by to change the lanes). Undated nodes (Astra campaign route notes, most papers and outside ideas) sit in a separate band at the left. Lean file dates are approximate (index update time).</p>
+      <p>Group by Contributor puts each node at its author's anchor, laid out as a grid in order of output: every author with at least 1% of the authored nodes gets one (at least 10 and at most 20 of them, cut at the largest relative drop in that range), plus "everyone else". Colour by contributor uses the same set: the first eight in solid hues, the next eight in lighter tints of the same hues, any beyond that with a white ring. A node has one author, so work shared between people sits with its author only; papers and Rosetta rows, which have no author, go with the most common author group among their neighbours. Group by Time puts the date on the x axis and makes one lane per Colour-by group (direction, field, contributor or kind; switch Colour by to change the lanes). Undated nodes (Astra campaign route notes, most papers and outside ideas) sit in a separate band at the left. Lean file dates are approximate (index update time).</p>
       <p><b>Outside works.</b> Papers and outside ideas (Rosetta rows) are not the project's own work. With the "Outside works: pulled out" chip under the graph (the default) they are pushed just beyond their group, on the side facing away from the centre, so each cluster wears a small halo of the literature it touches; their links stay drawn (thin, like all links) so you can see what they connect to. In Group by Time they move to their own band under the lanes. Click the chip to put them back inline among the project nodes.</p>
       <p>1. <b>Field bands:</b> fields as horizontal lanes, time on the x axis: directions become streams crossing lanes (Group by Time with Colour by Math field now does this). 2. <b>Bipartite map:</b> clusters on the left, fields on the right, ribbons sized by shared nodes (a Sankey); the matrix in the Fields tab is a static version. 3. <b>Soft membership:</b> each node pulled toward a weighted mix of its top three field anchors instead of one, so bridging notes sit between fields. 4. <b>Embedding layout:</b> place notes by text similarity (TF-IDF or embeddings) and draw field regions as contours.</p>
       <div class="warn">Field assignment is heuristic keyword matching: it reads vocabulary, not mathematics. A note that says "cycle" in passing can land in Diophantine approximation. Treat the field view as a first sketch for discussion, not a classification.</div>
@@ -213,6 +213,9 @@ code{overflow-wrap:anywhere}
 const PAL=['#338ced','#e76624','#00a888','#d28e05','#e24d8b','#0aac23','#9887ef','#eb6263'];
 const SHORT=['2-adic / p-adic','Ergodic / density','Diophantine / cycles','Lattices / modular','Words / parity','Ranks / orders','Lean / verification','Computation'];
 const GREY='#56708f', PINK='#ff5c8a', SKY='#8fd3ff';
+// contributors: up to 20 slots. 1-8 the validated hues; 9-16 lighter tints of the same hues (order chosen so legend neighbours stay apart: adjacent normal-vision dE>=16.6, protan/deutan dE>=9.1 on the navy surface, also next to the grey); 17-20 reuse four hues with a white ring
+const PAL2=['#4bd373','#bdb6fe','#ff9a87','#4acfbd','#fab470','#fe84be','#7eb3fe','#ff9aa9'],PAL3=['#d28e05','#00a888','#e76624','#9887ef'];
+const wcol=i=>i<0?GREY:i<8?PAL[i]:i<16?PAL2[i-8]:i<20?PAL3[i-16]:GREY, wring=i=>i>=16&&i<20;
 const KINDS=[['n','Notes','#338ced'],['l','Lean files','#0aac23'],['p','Parts','#d28e05'],['x','Papers','#e24d8b'],['r','Outside ideas','#9887ef']];
 const KN=Object.fromEntries(KINDS.map(k=>[k[0],k]));
 const REL={cite:['cites','cited by'],lean:['names file','named by'],decl:['names a declaration in','declaration named by'],landed:['landed as','landed from'],part:['has note','posted under part'],partlean:['lands file','landed by part'],paper:['cites paper','cited by'],rosetta:['matches','outside idea'],'rosetta-term':['matches (term)','outside idea (term match)']};
@@ -221,15 +224,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const $=id=>document.getElementById(id);
 const fmtD=ms=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC'};
 const fmtDay=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
-let D,N,E,adj,CL,FL,AUT;
+let D,N,E,adj,CL,FL,AUT,NOTH=0;
 let cmode='dir',lmode='cluster',cut=Infinity,sel=-1,hoverI=-1,query='';
 const F={d:new Set(),m:new Set(),w:new Set()};
 const filtered=()=>F.d.size+F.m.size+F.w.size>0;
 let selSet=null,xout=true;const isExt=n=>n.k==='x'||n.k==='r';
 const passF=n=>selSet?(selSet.has(n)&&(n===N[sel]||passL(n))):passL(n);
-const passL=n=>(!F.d.size||F.d.has(n.c)||(F.d.has('s')&&n.c>=8))&&(!F.m.size||F.m.has(n.f))&&(!F.w.size||F.w.has(n.a)||(F.w.has('o')&&!AUT.includes(n.a)));
+const passL=n=>(!F.d.size||F.d.has(n.c)||(F.d.has('s')&&n.c>=8))&&(!F.m.size||F.m.has(n.f))&&(!F.w.size||F.w.has(n.a)||(F.w.has('o')&&n.ai<0));
 const kindOn={n:true,l:true,p:true,x:true,r:true};
-const cv=$('cv'),ctx=cv.getContext('2d');
+// two layers: the static scene (edges, nodes, labels) renders to an offscreen canvas only when something changes; hover just blits it and adds the ring
+const cv=$('cv'),ctx0=cv.getContext('2d'),sc=document.createElement('canvas'),sctx=sc.getContext('2d');let ctx=ctx0;
 let W=0,H=0,DPR=1,tf=d3.zoomIdentity,sim=null,tween=null;
 const cache={};
 
@@ -246,7 +250,7 @@ function colorOf(n){
   if(cmode==='kind')return KN[n.k][2];
   if(cmode==='dir')return n.c<8?PAL[n.c]:GREY;
   if(cmode==='field')return n.f>=0?PAL[n.f]:GREY;
-  const i=AUT.indexOf(n.a);return i>=0?PAL[i]:GREY;
+  return wcol(n.ai);
 }
 const visible=n=>kindOn[n.k]&&(!n.d||n.d<=cut);
 const rad=n=>Math.min(10,2.2+Math.sqrt(n.deg)*0.85);
@@ -265,12 +269,14 @@ function fanchors(){
   A[-1]=[0,0];return A;
 }
 let CA,FA,WA;
-function wanchors(){const A={};const k=AUT.length+1;for(let g=0;g<k;g++){const a=-Math.PI/2+g/k*2*Math.PI;A[g]=[Math.cos(a)*540,Math.sin(a)*410]}return A}
+function wanchors(){ // grid, biggest authors first (row-major), everyone else last; odd columns drop half a row so neighbouring labels never share a line
+  const A={},k=AUT.length+1,cols=Math.ceil(Math.sqrt(k*1.3)),rows=Math.ceil(k/cols),SX=300,SY=270;
+  for(let g=0;g<k;g++){const r=Math.floor(g/cols),inRow=Math.min(cols,k-r*cols),c=g%cols+Math.floor((cols-inRow)/2);A[g]=[(c-(cols-1)/2)*SX,(r-(rows-1)/2)*SY+(c%2?SY/4:-SY/4)]}return A}
 // time layout: x = date, lanes = the current colour groups
 const TS=1700,LH=78;
 function lanes(){
   if(cmode==='field')return {names:FL.map(f=>f.name).concat(['No field matched']),of:n=>n.f>=0?n.f:FL.length,col:i=>i<FL.length?PAL[i]:GREY};
-  if(cmode==='who')return {names:AUT.map(a=>a==='astra-campaign'?'Astra campaign':'@'+a).concat(['Everyone else']),of:n=>n.wg,col:i=>i<AUT.length?PAL[i]:GREY};
+  if(cmode==='who')return {names:AUT.map(a=>a==='astra-campaign'?'Astra campaign':'@'+a).concat(['Everyone else']),of:n=>n.wg,col:i=>i<AUT.length?wcol(i):GREY};
   if(cmode==='kind')return {names:KINDS.map(k=>k[1]),of:n=>KINDS.findIndex(k=>k[0]===n.k),col:i=>KINDS[i][2]};
   return {names:CL.slice(0,8).map(c=>c.name).concat(['Smaller directions']),of:n=>n.c<8?n.c:8,col:i=>i<8?PAL[i]:GREY};
 }
@@ -299,9 +305,11 @@ function forces(mode){
   }
   sim.force('collide',d3.forceCollide((d,i)=>rad(N[i])+0.8).iterations(1));
 }
+// reheat the layout; it cools to alphaMin in ~120 ticks (2 s at 60 fps) and is stopped outright after 2 s on slow machines, so nothing redraws per tick once it has settled
+let stopT=0,posV=0;function heat(a){sim.alpha(a).restart();clearTimeout(stopT);stopT=setTimeout(()=>{if(sim.alpha()>=sim.alphaMin()){sim.stop();cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw()}},2000)}
 function startSim(){
   const P=N.map((n,i)=>({x:CA[n.c][0]+(Math.random()-.5)*60,y:CA[n.c][1]+(Math.random()-.5)*60}));
-  sim=d3.forceSimulation(P).alphaDecay(0.03).velocityDecay(0.45).on('tick',()=>draw()).on('end',()=>{cache[lmode]=P.map(p=>[p.x,p.y]);});
+  sim=d3.forceSimulation(P).alphaDecay(0.056).velocityDecay(0.45).on('tick',()=>{posV++;draw()}).on('end',()=>{clearTimeout(stopT);cache[lmode]=P.map(p=>[p.x,p.y]);});
   forces('cluster');
 }
 function setLayout(m){
@@ -310,20 +318,20 @@ function setLayout(m){
   if(cache[m]){ // tween to the stored layout
     sim.stop();const from=P.map(p=>[p.x,p.y]),to=cache[m];const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:900;
     cancelAnimationFrame(tween);
-    const step=now=>{const t=Math.min(1,(now-t0)/dur),e=d3.easeCubicInOut(t);P.forEach((p,i)=>{p.x=from[i][0]+(to[i][0]-from[i][0])*e;p.y=from[i][1]+(to[i][1]-from[i][1])*e;p.vx=p.vy=0});draw();if(t<1)tween=requestAnimationFrame(step);else forces(m)};
+    const step=now=>{const t=Math.min(1,(now-t0)/dur),e=d3.easeCubicInOut(t);P.forEach((p,i)=>{p.x=from[i][0]+(to[i][0]-from[i][0])*e;p.y=from[i][1]+(to[i][1]-from[i][1])*e;p.vx=p.vy=0});posV++;draw();if(t<1)tween=requestAnimationFrame(step);else forces(m)};
     tween=requestAnimationFrame(step);
-  }else{forces(m);sim.alpha(0.9).restart();}
+  }else{forces(m);heat(0.9);}
   drawLegend();
 }
 
 function resize(){
-  const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);draw();
+  const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=sc.width=Math.round(W*DPR);cv.height=sc.height=Math.round(H*DPR);draw();
 }
 function fit(anim){
   const P=sim.nodes();const xs=[],ys=[];
   P.forEach((p,i)=>{if(!visible(N[i])||!passF(N[i]))return;xs.push(p.x);ys.push(p.y)});
   if(!xs.length)return;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const q=v=>v[Math.floor((v.length-1)*0.015)],Q=v=>v[Math.ceil((v.length-1)*0.985)];
-  const x0=q(xs),x1=Q(xs),y0=q(ys),y1=Q(ys);const L=(!$('legbox').classList.contains('closed')&&W>=600)?$('legbox').offsetWidth+16:0;const R=lmode==='time'?Math.min(230,W*0.26):0;const k=Math.min(4,0.92*Math.min((W-L-R)/(x1-x0+40),(H-40)/(y1-y0+40)));
+  const x0=q(xs),x1=Q(xs),y0=q(ys),y1=Q(ys);const L=(!$('legbox').classList.contains('closed')&&W>=600)?$('legbox').offsetWidth+16:0;const R=lmode==='time'?Math.min(230,W*0.26):W>=600?50:0;const k=Math.min(4,0.92*Math.min((W-L-R)/(x1-x0+40),(H-40)/(y1-y0+40)));
   const t=d3.zoomIdentity.translate(L+(W-L-R)/2,H/2-12).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
   d3.select(cv).transition().duration(anim?600:0).call(zoom.transform,t);
 }
@@ -336,9 +344,16 @@ function shape(n,x,y,r){
   else if(n.k==='r'){ctx.moveTo(x,y-r*1.25);ctx.lineTo(x+r*1.1,y+r*.8);ctx.lineTo(x-r*1.1,y+r*.8);ctx.closePath()}
   else ctx.arc(x,y,r,0,2*Math.PI);
 }
-let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(paint)}
+let raf=0,dirty=true;function draw(){dirty=true;if(!raf)raf=requestAnimationFrame(paint)} // scene changed
+function drawHL(){if(!raf)raf=requestAnimationFrame(paint)} // hover only
 function paint(){
-  raf=0;if(!sim)return;const P=sim.nodes();
+  raf=0;if(!sim)return;
+  if(dirty){dirty=false;ctx=sctx;try{renderStatic()}finally{ctx=ctx0}}
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(sc,0,0);
+  if(hoverI>=0&&hoverI!==sel&&visible(N[hoverI])){const p=sim.nodes()[hoverI],zs=tf.k<1?Math.pow(tf.k,-0.55):1;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.beginPath();ctx.arc(tf.applyX(p.x),tf.applyY(p.y),rad(N[hoverI])*zs*tf.k+3,0,2*Math.PI);ctx.lineWidth=1.5;ctx.strokeStyle=SKY;ctx.stroke()}
+}
+function renderStatic(){
+  const P=sim.nodes();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   ctx.save();ctx.translate(tf.x,tf.y);ctx.scale(tf.k,tf.k);
   const qm=query?N.map(n=>matchQ(n)):null;
@@ -358,11 +373,10 @@ function paint(){
   for(let i=0;i<N.length;i++){const n=N[i];if(!visible(n))continue;const p=P[i],r=rad(n)*zs;const dim=dimOf(i);
     ctx.globalAlpha=!pf[i]?0.05:dim?0.28:1;shape(n,p.x,p.y,r);
     if(n.k==='x'){ctx.lineWidth=Math.max(1.4,r*.45);ctx.strokeStyle=colorOf(n);ctx.stroke()}
-    else{ctx.fillStyle=colorOf(n);ctx.fill();ctx.lineWidth=ring;ctx.strokeStyle='#0a2540';ctx.stroke()}
+    else{ctx.fillStyle=colorOf(n);ctx.fill();if(cmode==='who'&&wring(n.ai)){ctx.lineWidth=Math.min(1.6/tf.k,r*0.4);ctx.strokeStyle='#f4f8fc'}else{ctx.lineWidth=ring;ctx.strokeStyle='#0a2540'}ctx.stroke()}
   }
   ctx.globalAlpha=1;
   if(sel>=0&&visible(N[sel])){const p=P[sel];ctx.beginPath();ctx.arc(p.x,p.y,rad(N[sel])*zs+4/tf.k,0,2*Math.PI);ctx.lineWidth=2.2/tf.k;ctx.strokeStyle=PINK;ctx.stroke()}
-  if(hoverI>=0&&hoverI!==sel){const p=P[hoverI];ctx.beginPath();ctx.arc(p.x,p.y,rad(N[hoverI])*zs+3/tf.k,0,2*Math.PI);ctx.lineWidth=1.5/tf.k;ctx.strokeStyle=SKY;ctx.stroke()}
   ctx.restore();
   // labels in screen space
   ctx.font='600 13px "Hanken Grotesk",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -371,7 +385,7 @@ function paint(){
     for(let c=0;c<Math.min(CL.length,14);c++){let sx=0,sy=0,k=0;N.forEach((n,i)=>{if(n.c===c&&visible(n)&&pf[i]){sx+=P[i].x;sy+=P[i].y;k++}});if(k<4)continue;labs.push([CL[c].name,sx/k,sy/k,c<8&&cmode==='dir'?PAL[c]:'#dce7f2'])}
   }else if(lmode==='who'){
     const fc={};N.forEach((n,i)=>{if(visible(n)&&pf[i])fc[n.wg]=(fc[n.wg]||0)+1});const off=g=>Math.sqrt(fc[g]||1)*3.2+16;
-    AUT.forEach((a,g)=>labs.push([(a==='astra-campaign'?'Astra campaign':'@'+a)+' · '+(fc[g]||0),WA[g][0],WA[g][1]-off(g),cmode==='who'?PAL[g]:'#dce7f2']));const o=AUT.length;labs.push(['Everyone else · '+(fc[o]||0),WA[o][0],WA[o][1]-off(o),'#dce7f2']);
+    AUT.forEach((a,g)=>labs.push([(a==='astra-campaign'?'Astra campaign':'@'+a)+' · '+(fc[g]||0),WA[g][0],WA[g][1]-off(g),cmode==='who'?wcol(g):'#dce7f2']));const o=AUT.length;labs.push(['Everyone else ('+NOTH+' people) · '+(fc[o]||0),WA[o][0],WA[o][1]-off(o),'#dce7f2']);
   }else if(lmode==='time'){
     if(LN){const nl=LN.names.length,y0=-(nl/2)*LH;ctx.textAlign='left';
       LN.names.forEach((nm,g)=>{const Y=tf.applyY(y0+g*LH+LH/2);if(Y<8||Y>H-8)return;const t=nm.length>34?nm.slice(0,33)+'…':nm;const w=ctx.measureText(t).width+12;const X=Math.min(W-w-4,tf.applyX(TS+30));
@@ -387,7 +401,7 @@ function paint(){
     FL.forEach((f,i)=>labs.push([f.name+' · '+(fc[i]||0),FA[i][0],FA[i][1]-off(i),cmode==='field'?PAL[i]:'#dce7f2']));labs.push(['No field matched · '+(fc[-1]||0),0,-off(-1),'#dce7f2']);
   }
   const placed=[];
-  for(const [t,x,y,col] of labs){const w=ctx.measureText(t).width+12;let X=tf.applyX(x);const Y=tf.applyY(y);if(X<-w/2||X>W+w/2||Y<0||Y>H)continue;X=Math.max(w/2+4,Math.min(W-w/2-4,X));
+  for(const [t,x,y,col] of labs){const w=ctx.measureText(t).width+12;let X=tf.applyX(x);const Y=tf.applyY(y);if(X<-w/2||X>W+w/2||Y<0||Y>H)continue;X=Math.max(w/2+4,Math.min(W-w/2-(Y<150&&W>=600?58:4),X)); // keep clear of the zoom buttons
     if(placed.some(b=>Math.abs(b[0]-X)<(b[2]+w)/2&&Math.abs(b[1]-Y)<20))continue;placed.push([X,Y,w]);
     ctx.fillStyle='rgba(6,32,57,0.78)';ctx.beginPath();ctx.roundRect?ctx.roundRect(X-w/2,Y-10,w,20,6):ctx.rect(X-w/2,Y-10,w,20);ctx.fill();ctx.fillStyle=col;ctx.fillText(t,X,Y)}
 }
@@ -395,9 +409,12 @@ function updCount(){const qc=$('qcount');if(!query){qc.textContent='';return}con
 const clMatch=i=>{if(!query)return -1;const c=CL[i];const k=N.filter(n=>n.c===i&&visible(n)&&matchQ(n)).length;return (c.name+' '+c.blurb).toLowerCase().includes(query)?Math.max(k,0)+0.5:k};
 function matchQ(n){const q=query;return n.t.toLowerCase().includes(q)||(n.a||'').toLowerCase().includes(q)||n.id.toLowerCase().includes(q)||(n.path||'').toLowerCase().includes(q)}
 
-function nodeAt(mx,my){
-  const x=tf.invertX(mx),y=tf.invertY(my);const P=sim.nodes();let best=-1,bd=Infinity;
-  for(let i=0;i<N.length;i++){if(!visible(N[i])||!passF(N[i]))continue;const dx=P[i].x-x,dy=P[i].y-y,d=dx*dx+dy*dy;const r=rad(N[i])*(tf.k<1?Math.pow(tf.k,-0.55):1)+6/tf.k;if(d<r*r&&d<bd){bd=d;best=i}}
+let QT=null,qtV=-1;
+function nodeAt(mx,my){ // quadtree over node positions, rebuilt only when they move
+  const x=tf.invertX(mx),y=tf.invertY(my),P=sim.nodes(),zs=tf.k<1?Math.pow(tf.k,-0.55):1,pad=6/tf.k,R=10*zs+pad;
+  if(qtV!==posV){QT=d3.quadtree(P.map((p,i)=>i),i=>P[i].x,i=>P[i].y);qtV=posV}
+  let best=-1,bd=Infinity;
+  QT.visit((nd,x0,y0,x1,y1)=>{if(!nd.length){let q=nd;do{const i=q.data,n=N[i];if(visible(n)&&passF(n)){const dx=P[i].x-x,dy=P[i].y-y,d=dx*dx+dy*dy,r=rad(n)*zs+pad;if(d<r*r&&d<bd){bd=d;best=i}}}while(q=q.next)}return x0>x+R||x1<x-R||y0>y+R||y1<y-R});
   return best;
 }
 
@@ -405,13 +422,13 @@ function drawLegend(){
   let items=[],title='';
   if(cmode==='dir'){title='Directions';items=CL.slice(0,8).map((c,i)=>[PAL[i],c.name,'d',i]);items.push([GREY,'Smaller directions','d','s'])}
   else if(cmode==='field'){title='Math field (heuristic)';items=FL.map((f,i)=>[PAL[i],f.name,'m',i]);items.push([GREY,'No field matched','m',-1])}
-  else if(cmode==='who'){title='Contributors';items=AUT.map((a,i)=>[PAL[i],a==='astra-campaign'?'Astra campaign (synced)':'@'+a,'w',a]);items.push([GREY,'Everyone else','w','o'])}
+  else if(cmode==='who'){title='Contributors';items=AUT.map((a,i)=>[wcol(i),a==='astra-campaign'?'Astra campaign (synced)':'@'+a,'w',a,wring(i)]);items.push([GREY,'Everyone else ('+NOTH+' people)','w','o'])}
   else{title='Kind';items=KINDS.map(k=>[k[2],k[1],'k',k[0]])}
   $('legt').textContent=title;
   const act=it=>it[2]==='k'?kindOn[it[3]]:F[it[2]].has(it[3]);
   const anyOn=items.some(it=>it[2]!=='k'&&act(it));
   $('legend').className=anyOn?'on':'';
-  $('legend').innerHTML=items.map((it,i)=>`<button data-i="${i}" aria-pressed="${act(it)}" title="${esc(it[1])}"><i style="background:${it[0]}"></i><span>${esc(it[1])}</span></button>`).join('')+
+  $('legend').innerHTML=items.map((it,i)=>`<button data-i="${i}" aria-pressed="${act(it)}" title="${esc(it[1])}"><i${it[4]?' class="rg"':''} style="background:${it[0]}"></i><span>${esc(it[1])}</span></button>`).join('')+
     `<div class="hint">${cmode==='kind'?'Click to show or hide a kind.':'Click to filter; shift- or cmd-click to add more.'}</div>`;
   $('legend').querySelectorAll('button').forEach(b=>b.onclick=ev=>{const it=items[+b.dataset.i];
     if(it[2]==='k'){toggleKind(it[3]);return}
@@ -529,10 +546,13 @@ function bindPane(el){
 
 function setTab(t){
   for(const k of ['node','dir','field','about']){$('t-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t}
+  if(t==='dir'&&dirsDirty)renderDirs();
 }
 
 function statusClass(s){return s.startsWith('active')?'active':s.startsWith('cooling')?'cooling':s.startsWith('landed')?'landed':s.startsWith('abandon')?'ab':'dormant'}
+let dirsDirty=false;
 function renderDirs(){
+  if($('p-dir').hidden){dirsDirty=true;return}dirsDirty=false;
   const d0=Math.floor(D.first/864e5),d1=Math.floor(D.snap/864e5);
   const cutDay=isFinite(cut)?Math.floor(cut/864e5):d1;
   let h=`<h2>Research directions</h2>${query?`<p class="meta"><b>${CL.filter((c,i)=>clMatch(i)>0).length}</b> of ${CL.length} directions match “${esc(query)}” (name, description or members).</p>`:''}<p class="meta">Click a name to filter the graph to it (click again to clear; shift- or cmd-click to add more). Bars: drawn notes per day, ${esc(fmtDay(D.first))} to ${esc(fmtDay(D.snap))}. Status is derived from part history; see About.</p>`;
@@ -577,19 +597,22 @@ function initTime(){
   const upd=()=>{const v=+sl.value;cut=v>=nb-1?Infinity:t0+(v+1)*bin;$('tcur').textContent=isFinite(cut)?fmtD(cut):'now ('+fmtD(t1)+')';
     [...$('hist').children].forEach((b,i)=>b.classList.toggle('on',i<=v));
     const vis=N.filter(visible).length;$('tcount').textContent=vis+' of '+N.length+' nodes shown';
-    if(sel>=0&&!visible(N[sel])){sel=-1;selSet=null;showIntro()}updSel();renderDirs();updCount();if(filtered()){const k=N.filter(n=>visible(n)&&passL(n)).length;$('fchipt').textContent=$('fchipt').textContent.replace(/· \d+ nodes$/,'· '+k+' nodes')}draw()};
-  sl.oninput=upd;upd();
+    if(sel>=0&&!visible(N[sel])){sel=-1;selSet=null;showIntro()}updSel();if(!dirsT)dirsT=requestAnimationFrame(()=>{dirsT=0;renderDirs()});updCount();if(filtered()){const k=N.filter(n=>visible(n)&&passL(n)).length;$('fchipt').textContent=$('fchipt').textContent.replace(/· \d+ nodes$/,'· '+k+' nodes')}draw()};
+  let dirsT=0;sl.oninput=upd;upd();
   let timer=null;
   $('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶';$('play').setAttribute('aria-label','Play the timeline');return}
     if(+sl.value>=nb-1)sl.value=0;$('play').textContent='❚❚';$('play').setAttribute('aria-label','Pause the timeline');
     timer=setInterval(()=>{if(+sl.value>=nb-1){clearInterval(timer);timer=null;$('play').textContent='▶';return}sl.value=+sl.value+1;upd()},220)};
 }
 
+// named contributors: everyone with >=1% of authored nodes is eligible; keep at least 10 and at most 20, cutting at the largest relative drop (count[k-1]/count[k]) in that window
+function pickAuthors(ae){const MIN=10,MAX=20,tot=ae.reduce((s,a)=>s+a[1],0);if(ae.length<=MIN)return ae;let hi=MIN;while(hi<Math.min(MAX,ae.length)&&ae[hi][1]>=0.01*tot)hi++;
+  let best=MIN,br=0;for(let k=MIN;k<=hi;k++){const r=k<ae.length?ae[k-1][1]/ae[k][1]:Infinity;if(r>br){br=r;best=k}}return ae.slice(0,best)}
 function init(d){
   D=d;N=d.nodes;E=d.edges;CL=d.clusters.filter(c=>!/^Cluster /.test(c.name));FL=d.fields;
   adj=N.map(()=>[]);E.forEach(([a,b,t])=>{adj[a].push([b,t,true]);adj[b].push([a,t,false])});
   N.forEach((n,i)=>n.deg=adj[i].length);
-  const ac={};N.forEach(n=>{if(n.a&&n.k!=='x'&&n.k!=='r')ac[n.a]=(ac[n.a]||0)+1});AUT=Object.entries(ac).sort((a,b)=>b[1]-a[1]).slice(0,8).map(a=>a[0]);
+  const ac={};N.forEach(n=>{if(n.a&&n.k!=='x'&&n.k!=='r')ac[n.a]=(ac[n.a]||0)+1});const ae=Object.entries(ac).sort((a,b)=>b[1]-a[1]);AUT=pickAuthors(ae).map(a=>a[0]);NOTH=ae.length-AUT.length;N.forEach(n=>n.ai=n.a?AUT.indexOf(n.a):-1);
   const dated=N.filter(n=>n.k==='n'&&n.d).map(n=>n.d);D.first=Math.min(...dated);
   const c=d.counts,s=d.stats;
   $('figs').innerHTML=`<span><b>${c.n.toLocaleString()}</b> notes (of ${s.notes_total.toLocaleString()})</span><span><b>${c.l}</b> Lean files</span><span><b>${c.p}</b> parts</span><span><b>${c.x}</b> papers</span><span><b>${c.r}</b> outside ideas</span><span><b>${E.length.toLocaleString()}</b> links</span><span>snapshot ${esc(fmtD(d.snap))}</span>`;
@@ -600,29 +623,31 @@ function init(d){
   const legSet=open=>{$('legbox').classList.toggle('closed',!open);$('legtog').textContent=open?'‹':'›';$('legtog').setAttribute('aria-expanded',open);$('legtog').setAttribute('aria-label',open?'Hide legend':'Show legend')};
   legSet(innerWidth>=600);$('legtog').onclick=()=>{legSet($('legbox').classList.contains('closed'));fit(true)};
   $('fchip').onclick=()=>{F.d.clear();F.m.clear();F.w.clear();onF()};
-  // contributor group: own author if in the top 8, else "everyone else"; authorless nodes (papers, Rosetta rows) go with the most common author group among their neighbours
-  N.forEach(n=>{n.wg=n.a?(AUT.includes(n.a)?AUT.indexOf(n.a):AUT.length):-1});
+  // contributor group: own author if named (pickAuthors), else "everyone else"; authorless nodes (papers, Rosetta rows) go with the most common author group among their neighbours
+  N.forEach(n=>{n.wg=n.a?(n.ai>=0?n.ai:AUT.length):-1});
   N.forEach((n,i)=>{if(n.wg>=0)return;const c={};adj[i].forEach(([j])=>{const g=N[j].wg;if(g>=0)c[g]=(c[g]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1]||x[0]-y[0])[0];n.wg=b?+b[0]:AUT.length});
   CA=anchors();FA=fanchors();WA=wanchors();
   $('loading').remove();
   resize();startSim();
   d3.select(cv).call(zoom).on('dblclick.zoom',null);
   // pre-settle quietly a little so the first frame is not a hairball, then let it animate
-  sim.stop();for(let i=0;i<60;i++)sim.tick();sim.restart();
-  fit(false);setTimeout(()=>fit(true),2600);
-  cv.addEventListener('pointermove',ev=>{const r=cv.getBoundingClientRect();const i=nodeAt(ev.clientX-r.left,ev.clientY-r.top);if(i!==hoverI){hoverI=i;draw()}
+  sim.stop();for(let i=0;i<60;i++)sim.tick();posV++;heat(sim.alpha());
+  fit(false);setTimeout(()=>fit(true),2100);
+  let pmEv=null,pmRaf=0;
+  function hoverFrame(){pmRaf=0;const ev=pmEv;if(!ev||!sim)return;const r=cv.getBoundingClientRect();const i=nodeAt(ev.clientX-r.left,ev.clientY-r.top);if(i!==hoverI){hoverI=i;if(!raf)paint()}
     const tip=$('tip');if(i>=0){const n=N[i];tip.innerHTML=`<b>${esc(n.t)}</b>${esc(kindName(n))}${n.a?' · '+esc(n.a==='astra-campaign'?'Astra campaign':'@'+n.a):''}${n.d?' · '+esc(fmtDay(n.d)):''}`;tip.style.display='block';
-      const x=ev.clientX-r.left,y=ev.clientY-r.top;tip.style.left=Math.min(x+14,W-330)+'px';tip.style.top=(y+14>H-60?y-50:y+14)+'px';cv.style.cursor='pointer'}else{tip.style.display='none';cv.style.cursor='grab'}});
-  cv.addEventListener('pointerleave',()=>{$('tip').style.display='none';hoverI=-1;draw()});
+      const x=ev.clientX-r.left,y=ev.clientY-r.top;tip.style.left=Math.min(x+14,W-330)+'px';tip.style.top=(y+14>H-60?y-50:y+14)+'px';cv.style.cursor='pointer'}else{tip.style.display='none';cv.style.cursor='grab'}}
+  cv.addEventListener('pointermove',ev=>{pmEv=ev;if(!pmRaf)pmRaf=requestAnimationFrame(hoverFrame)});
+  cv.addEventListener('pointerleave',()=>{pmEv=null;$('tip').style.display='none';if(hoverI>=0){hoverI=-1;drawHL()}});
   cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect();const i=nodeAt(ev.clientX-r.left,ev.clientY-r.top);if(i>=0)showNode(i)});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&sel>=0&&document.activeElement!==$('q'))clearSel()});
   $('schip').onclick=()=>clearSel();
   new ResizeObserver(resize).observe(cv);
   $('cmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{cmode=b.dataset.v;$('cmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLegend();if(sel>=0)showNode(sel,{keepTab:1});writeHash();
-    if(lmode==='time'){delete cache.time;forces('time');sim.alpha(0.7).restart();setTimeout(()=>fit(true),1500)}else delete cache.time;draw()});
-  $('lmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setLayout(b.dataset.v);writeHash();setTimeout(()=>fit(true),cache[lmode]?950:1800);});
+    if(lmode==='time'){delete cache.time;forces('time');heat(0.7);setTimeout(()=>fit(true),2050)}else delete cache.time;draw()});
+  $('lmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setLayout(b.dataset.v);writeHash();setTimeout(()=>fit(true),cache[lmode]?950:2050);});
   $('xtog').onclick=()=>{xout=!xout;$('xtog').setAttribute('aria-pressed',xout);$('xtog').textContent='Outside works: '+(xout?'pulled out':'inline');
-    for(const k in cache)delete cache[k];forces(lmode);sim.alpha(0.8).restart();writeHash();setTimeout(()=>fit(true),1800)};
+    for(const k in cache)delete cache[k];forces(lmode);heat(0.8);writeHash();setTimeout(()=>fit(true),2050)};
   $('zin').onclick=()=>d3.select(cv).transition().call(zoom.scaleBy,1.5);
   $('zout').onclick=()=>d3.select(cv).transition().call(zoom.scaleBy,1/1.5);
   $('zfit').onclick=()=>fit(true);

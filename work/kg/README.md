@@ -6,6 +6,10 @@ A force-directed map of the Principia Collatz project: research notes, Lean file
 outside-literature equivalents (docs/ROSETTA.md), with citation, "landed as", part and paper links.
 Group by direction / math field / contributor / time; colour by direction / field / contributor / kind;
 legend, matrix and node selection act as filters; the view is kept in the URL hash.
+Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
+largest relative drop in that range (17 named + "everyone else" (27 people) in the Dec 14 snapshot); colours 1-8 are the
+validated dataviz hues, 9-16 lighter tints, 17-20 a hue with a white ring. Rendering: the layout stops within 2 s of a
+change; the static scene is cached offscreen, so hover only redraws the highlight; hit tests use a quadtree.
 
 Files:
 - `fetch_meta.py`: fetches note and part metadata from the public Principia API into `raw/` (gitignored).
