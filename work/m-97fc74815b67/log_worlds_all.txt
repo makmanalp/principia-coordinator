@@ -1,0 +1,39 @@
+==== world 3x+5
+cycles [1, 5, 19, 23, 187, 347]
+components_met [1, 5, 19, 23, 187, 347]
+caller_graph_components [[1, 19, 23, 187, 347], [5]]
+rank 4
+active_count {'old*': 4, 'price*': 4, 'natural': 4, 'bitrev': 4, 'hash': 4}
+Q_fail_small [4396, 11111]
+Q_fail_parent_class_small [141, 347]
+Q_fail_row_494 [86, 201, 155, 401]
+Q_fail_row_4778 [59, 201, 131, 401]
+slice_closed_at_price* True
+link_is_bijection True
+active old*: [('row494 n=1', (19, 347)), ('row494 n=3', (19, 1)), ('row494 n=4', (1, 187)), ('row4778 n=8', (19, 23))]
+active price*: [(14, (19, 23)), (32, (1, 187)), (41, (1, 19)), (347, (347, 19))]
+ link row494 n=1 3360205992886682 -> 347 small d<b True back True depth -5 old-inactive True old up True new down True parent class False
+ link row494 n=3 6783988565016986 -> 41 small d<b True back True depth -5 old-inactive True old up True new down True parent class False
+ link row494 n=4 8495879851082138 -> 32 small d<b True back True depth -4 old-inactive True old up True new down True parent class False
+ link row4778 n=8 14444834706948506 -> 14 small d<b True back True depth -3 old-inactive True old up True new down True parent class False
+ chain ['row494 n=1', 'row4778 n=4', 'row494 n=6', 'row494 n=14', 'row4778 n=51', 'row494 n=54', 'row4778 n=68', 'row4778 n=79', 'row4778 n=134', 'row494 n=118', 'row494 n=122', 'row4778 n=147', 'row494 n=126'] steps 12 last row494 n=126 left row range (truncation) False asc True distinct True median ratio 1.2291 counts [4]
+ chain ['row494 n=3', 'row494 n=6', 'row494 n=7', 'row494 n=9', 'row494 n=12', 'row4778 n=16', 'row494 n=17', 'row494 n=19', 'row494 n=21', 'row494 n=26', 'row494 n=27', 'row4778 n=44', 'row494 n=39'] steps 12 last row494 n=39 left row range (truncation) False asc True distinct True median ratio 1.1827 counts [4]
+ chain ['row494 n=4', 'row494 n=17', 'row494 n=19', 'row494 n=23', 'row494 n=24', 'row494 n=26', 'row494 n=27', 'row4778 n=38', 'row494 n=43', 'row494 n=59', 'row4778 n=73', 'row494 n=63', 'row4778 n=89'] steps 12 last row4778 n=89 left row range (truncation) False asc True distinct True median ratio 1.2004 counts [4]
+==== world 3x-1
+cycles [1, 5, 17]
+components_met [1, 5, 17]
+caller_graph_components [[1, 5, 17]]
+rank 2
+active_count {'old*': 2, 'price*': 2, 'natural': 2, 'bitrev': 2, 'hash': 2}
+Q_fail_small [6400, 11111]
+Q_fail_parent_class_small [210, 347]
+Q_fail_row_494 [108, 201, 213, 401]
+Q_fail_row_4778 [97, 201, 193, 401]
+slice_closed_at_price* True
+link_is_bijection True
+active old*: [('row4778 n=0', (17, 5)), ('row4778 n=3', (5, 1))]
+active price*: [(8, (1, 17)), (26, (5, 1))]
+ link row4778 n=0 866494567415726 -> 26 small d<b True back True depth -3 old-inactive True old up True new down True parent class False
+ link row4778 n=3 5199719385268142 -> 8 small d<b True back True depth -4 old-inactive True old up True new down True parent class False
+ chain ['row4778 n=0', 'row494 n=1', 'row4778 n=5', 'row4778 n=6', 'row494 n=5', 'row4778 n=7', 'row494 n=6', 'row4778 n=11', 'row4778 n=12', 'row494 n=11', 'row494 n=13', 'row4778 n=16', 'row494 n=14'] steps 12 last row494 n=14 left row range (truncation) False asc True distinct True median ratio 1.1106 counts [2]
+ chain ['row4778 n=3', 'row4778 n=7', 'row4778 n=8', 'row494 n=7', 'row4778 n=11', 'row4778 n=13', 'row494 n=13', 'row4778 n=16', 'row4778 n=17', 'row494 n=15', 'row4778 n=20', 'row494 n=18', 'row4778 n=22'] steps 12 last row4778 n=22 left row range (truncation) False asc True distinct True median ratio 1.0996 counts [2]
