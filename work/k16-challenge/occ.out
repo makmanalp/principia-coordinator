@@ -1,0 +1,16 @@
+row (2,16): B = 34893586 mod 37748736
+selector: 4186 charts, 4032 distinct node indices
+primitive edges of the 4865 nodes meeting row (2,16) modularly: 10 : 143[11] 837[1] 1050[3] 1495[1] 3207[10] 4041[1] 4244[10] 4319[13] 4575[5] 4683[6]
+selected affine terminal records: 862107; meeting row (2,16): 7, from 7 selected root nodes, 7 charts
+  root 4244 chart t=3666+3888j path 4244.10 : owner 814664242 + 2293235712 w, buyer 29327912722 + 82556485632 w
+  root 4041 chart t=12775+34992j path 4041.1 : owner 407329597234 + 1320903770112 w, buyer 4509826010083090 + 14624633760251904 w
+  root 1495 chart t=8834+11664j path 1495.1 : owner 4400794162 + 6879707136 w, buyer 158428589842 + 247669456896 w
+  root 4683 chart t=5126+34992j path 4683.6 : owner 7428996658 + 20639121408 w, buyer 64988862770962 + 180551034077184 w
+  root 4319 chart t=1970+2592j path 4319.13 : owner 267307570 + 764411904 w, buyer 9623072530 + 27518828544 w
+  root 4575 chart t=359+3888j path 4575.5 : owner 83596437298 + 146767085568 w, buyer 925553629884178 + 1624959306694656 w
+  root 1050 chart t=1439+5832j path 1050.3 : owner 14219587378 + 27518828544 w, buyer 1151786577682 + 2229025112064 w
+owner 285522994 + 286654464 t: pick pieces [(3247, 1529, 1536)]
+node 143 header 548146 + 559872 z; owner family in it: (True, 509, 512)
+  node 143 at that parameter: 78 terminals; buyer is terminal ['143.11']
+  selected node 3247 at z=1529+1536t: 78 Used terminal forms; buyer among them: False; forms meeting row (2,16): 0
+  deps of node 3247 reach node 143: False

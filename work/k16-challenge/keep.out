@@ -1,0 +1,11 @@
+catalogue: Foot 10542 gates in 787 lists, Cheap 485 in 199, Interior 576 in 71, Direct 13
+control: old owner 143 family: 285522994 + 286654464 w : Keep-superset hits 2
+    direct:Foot b729_378[7] on w = 9778 mod 32768
+    direct:Foot b729_155[24] on w = 306 mod 4096
+selected owner, root 4244: 814664242 + 2293235712 w : Keep-superset hits 0
+selected owner, root 4041: 407329597234 + 1320903770112 w : Keep-superset hits 0
+selected owner, root 1495: 4400794162 + 6879707136 w : Keep-superset hits 0
+selected owner, root 4683: 7428996658 + 20639121408 w : Keep-superset hits 0
+selected owner, root 4319: 267307570 + 764411904 w : Keep-superset hits 0
+selected owner, root 4575: 83596437298 + 146767085568 w : Keep-superset hits 0
+selected owner, root 1050: 14219587378 + 27518828544 w : Keep-superset hits 0
