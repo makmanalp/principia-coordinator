@@ -1,0 +1,45 @@
+== planted return at path records of 3x+1 below 4194304: 32 records (our own search; shortcut maxima)
+  M  log2(M)  n*  clock J of n*  J/log2(M)  k  uphill(all states M..n* >= M)  word bound (literal +1) on the T'-cycle  first gap checked
+          3   1.58              5    1   0.63   1  True  holds  yes
+          7   2.81             17    2   0.71   1  True  holds  yes
+         15   3.91             53    3   0.77   2  True  holds  yes
+         27   4.75           3077   44   9.25   7  True  holds  yes
+        255   7.99           4373    7   0.88   4  True  holds  yes
+        447   8.80          13121   30   3.41   5  True  holds  yes
+        639   9.32          13841   13   1.39   5  True  holds  yes
+        703   9.46          83501   47   4.97   7  True  holds  yes
+       1819  10.83         425645   27   2.49   8  True  holds  yes
+       4255  12.05        2270045   48   3.98   9  True  holds  yes
+       4591  12.16        2717873   32   2.63   9  True  holds  yes
+       9663  13.24        9038141   25   1.89  10  True  holds  yes
+      20895  14.35       16714421   49   3.41  10  True  holds  yes
+      26623  14.70       35452673   34   2.31  10  True  holds  yes
+      31911  14.96       40337621   42   2.81  10  True  holds  yes
+      60975  15.90      197759717   66   4.15  12  True  holds  yes
+      77671  16.25      523608245   38   2.34  13  True  holds  yes
+     113383  16.79      827370449   68   4.05  13  True  holds  yes
+     138367  17.08      932774453   38   2.23  13  True  holds  -
+     159487  17.28     5734125917   34   1.97  15  True  holds  -
+     270271  18.04     8216025965  123   6.82  15  True  holds  -
+     665215  19.34    17494428437   82   4.24  15  True  holds  -
+     704511  19.43    18997161173   36   1.85  15  True  holds  -
+    1042431  19.99    30079718549  131   6.55  15  True  holds  -
+    1212415  20.21    46548912269   45   2.23  15  True  holds  -
+    1441407  20.46    50543191457   80   3.91  15  True  holds  -
+    1875711  20.84    51968116565   74   3.55  15  True  holds  -
+    1988859  20.92    52304792741   82   3.92  15  True  holds  -
+    2643183  21.33    63486606161  117   5.48  15  True  holds  -
+    2684647  21.36   117539270981   67   3.14  16  True  holds  -
+    3041127  21.54   207572633873   41   1.90  16  True  holds  -
+    3873535  21.89   286185056525   71   3.24  16  True  holds  -
+  M=3: missing odd heads in [M,12M]: 16 (first [3, 5, 7, 9, 11, 13]); D'(R) at X=R=M: 0.032669; reaches 0.01 at X = 0.7620 R
+  M=7: missing odd heads in [M,12M]: 20 (first [7, 9, 11, 17, 19, 25]); D'(R) at X=R=M: 0.043651; reaches 0.01 at X = 0.7407 R
+  M=15: missing odd heads in [M,12M]: 39 (first [15, 23, 27, 31, 35, 41]); D'(R) at X=R=M: 0.036094; reaches 0.01 at X = 0.7564 R
+  M=27: missing odd heads in [M,12M]: 61 (first [27, 31, 41, 47, 55, 63]); D'(R) at X=R=M: 0.054243; reaches 0.01 at X = 0.7152 R
+  M=255: missing odd heads in [M,12M]: 16 (first [255, 383, 575, 863, 907, 1021]); D'(R) at X=R=M: 0.035164; reaches 0.01 at X = 0.7564 R
+  M=447: missing odd heads in [M,12M]: 72 (first [447, 511, 671, 681, 767, 795]); D'(R) at X=R=M: 0.061768; reaches 0.01 at X = 0.7103 R
+  M=639: missing odd heads in [M,12M]: 35 (first [639, 959, 1279, 1439, 1515, 1705]); D'(R) at X=R=M: 0.035527; reaches 0.01 at X = 0.7569 R
+  M=703: missing odd heads in [M,12M]: 72 (first [703, 937, 1055, 1249, 1407, 1583]); D'(R) at X=R=M: 0.044442; reaches 0.01 at X = 0.7437 R
+  M=1819: missing odd heads in [M,12M]: 80 (first [1819, 1915, 2047, 2155, 2425, 2553]); D'(R) at X=R=M: 0.116399; reaches 0.01 at X = 0.6530 R
+  M=4255: missing odd heads in [M,12M]: 80 (first [4255, 5673, 6383, 6471, 8191, 8511]); D'(R) at X=R=M: 0.048539; reaches 0.01 at X = 0.7385 R
+  M=4591: missing odd heads in [M,12M]: 53 (first [4591, 6121, 6887, 8161, 9183, 10331]); D'(R) at X=R=M: 0.044426; reaches 0.01 at X = 0.7438 R

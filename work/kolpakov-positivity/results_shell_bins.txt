@@ -1,0 +1,19 @@
+  n=1: E8 signed shell count 16, formula 16
+  n=2: E8 signed shell count -144, formula -144
+  n=3: E8 signed shell count 448, formula 448
+  n=4: E8 signed shell count -912, formula -912
+  n=5: E8 signed shell count 2016, formula 2016
+  n=6: E8 signed shell count -4032, formula -4032
+  n=7: E8 signed shell count 5504, formula 5504
+  n=8: E8 signed shell count -7056, formula -7056
+  n=9: E8 signed shell count 12112, formula 12112
+  n=10: E8 signed shell count -18144, formula -18144
+  shell identity for n <= 10: MATCH; a_0 = 1
+  K(e^-2pi)/e^-2pi = 0.983193; 16 K(e^-2pi) = 0.029377 (least weight of a head at X = R = w)
+  3x+1: heights 5..12: actual survivors 1065, bound with own +d 1137 (violation: None), bound with literal +1 1137 (first violation (height, bin, actual, bound): None)
+  3x+5: heights 5..12: actual survivors 1076, bound with own +d 1141 (violation: None), bound with literal +1 1137 (first violation (height, bin, actual, bound): (6, 6, 5, 4))
+  3x-1: heights 5..12: actual survivors 1062, bound with own +d 1137 (violation: None), bound with literal +1 1137 (first violation (height, bin, actual, bound): None)
+  3x+13: heights 5..12: actual survivors 1088, bound with own +d 1144 (violation: None), bound with literal +1 1137 (first violation (height, bin, actual, bound): (6, 6, 5, 4))
+  3x+233: heights 5..12: actual survivors 1180, bound with own +d 1383 (violation: None), bound with literal +1 1137 (first violation (height, bin, actual, bound): (5, 4, 4, 2))
+  3x-139: heights 5..12: actual survivors 957, bound with own +d 1137 (violation: None), bound with literal +1 1137 (first violation (height, bin, actual, bound): None)
+  5x+1: heights 5..12: actual survivors 2636, bound with own +d 2690 (violation: None), bound with literal +1 2690 (first violation (height, bin, actual, bound): None)

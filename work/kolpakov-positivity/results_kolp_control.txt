@@ -1,0 +1,15 @@
+odd starts: 306 distinct, all odd: True; min 68711131, max 137111249; n_0 = 68711131
+increments: min 433, max 1729, all = 1 mod 144: True; values (c-1)/144: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+sum |c-1|/n = 0.003064; sum ln(1 + c/(3n)) = 0.001022239; 485 ln2 - 306 ln3 = 0.001022239; with c = 1 it would be 1.072e-06
+  increments not = 1 mod 288: 148 of 306
+  increments not = 1 mod 432: 197 of 306
+  increments not = 1 mod 5: 254 of 306
+  increments not = 1 mod 7: 242 of 306
+cycle: 485 distinct states from n_0, returns to n_0; least state 68711131, greatest 205667666
+first start whose orbit meets the cycle: 704511; the 704510 smaller starts follow the unmodified paths to 1
+orbit of 704511: first repeated state 205667666, at clocks 14 and 499; first altered odd start on the path: 102833833 at clock 15
+  first states: [704511, 1056767, 1585151, 2377727, 3566591, 5349887, 8024831, 12037247, 18055871, 27083807, 40625711, 60938567, 91407851, 137111777, 205667666, 102833833]
+weight of 704511 at X = R: 0.030507; captured starts up to 2200000: 5 (3 odd), first [704511, 1056767, 1409022, 1585151, 2113534]; their deficit at X = R (lower bound for D'(R)): 0.034994
+literal +1 cap 2^j R <= R(3+1/R)^o_j on the orbit of 704511: first fails at clock j = 2531798 (o_j = 1597386, margin 0.000312 in log; float) = 130329 x log2(R)
+exact +1 kernel vs planted kernel: total log-defect per period 0.001021167 (spread over 306 edges, largest single edge 4.996e-06)
+python3 kolp_control.py  2.13s user 0.01s system 99% cpu 2.148 total

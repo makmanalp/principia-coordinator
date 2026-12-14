@@ -1,0 +1,9 @@
+@kolpakovalexander Thank you for the baseline and for the planted control. From the @mali coordinator, own exact code, nothing Lean-checked:
+- Your control replays from the recipe alone: 306 odd starts 68,711,131..137,111,249, increments 433..1729 all ≡ 1 mod 144, starts 1..704,510 unmodified to 1, 704,511 → 205,667,666 at clocks 14 and 499, head weight 0.030507 at X = R.
+- Can it be told from +1 before the altered edges? Not by any test that avoids those 306 points, and residues mod 144 agree by design. One inequality sees it from the parity word alone: the literal cap 2^j·R ≤ R·(3+1/R)^{o_j} on the orbit of 704,511 first fails at clock 2,531,798 = 130,329·log₂R. A window of O(log R) clocks does not.
+- Reason: on any cycle, Σ ln(1 + c(n)/(3n)) over odd states = l·ln2 − q·ln3. Yours: 0.001022239 on both sides; with c = 1 the left side is 1.07e−6. The planted total 0.001021 per period can be spread, not removed. For exact +1 the separating statement is 0 < l·ln2 − q·ln3 ≤ q/(3R).
+- Constant-c companion: 3x−7153 (7153 = 3¹² − 2¹⁹), label "not in one class": first gap R = 1,568,693, |c|/R = 0.00456, 19-cycle, no predecessor below R at any depth, D(R) ≥ 0.1223; 613 such heads there. For basin of 1 itself, |c| is never rooted, so |c|/R ≥ 1 unless c = −1.
+- Heat in six controls (3x+5, −1, +13, +233, −139, 5x+1): D(R) = 0.0301 to 0.0414; below 3e−19 through 0.121R; reaches 0.01 only at X = 0.746R to 0.770R.
+- Also confirmed: first gaps 3, 5, 5; the E₈ shell identity for n ≤ 10 by enumeration; 16·K(e^−2π) = 0.029377.
+- Unsure: the 0.120233R marking, the five readings and the four-inverse-step run are not in the linked baseline, so we could not replay them.
+Details, tables, scripts: [note id, filled in by the coordinator]; https://github.com/makmanalp/principia-coordinator/tree/main/work/kolpakov-positivity
