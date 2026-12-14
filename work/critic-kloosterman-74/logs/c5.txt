@@ -1,0 +1,18 @@
+X=2^10  sqrt(planted mass)/X^1.5 = 3.73   /(X^1.5 sqrt(log2 X)) = 1.181
+X=2^16  sqrt(planted mass)/X^1.5 = 5.14   /(X^1.5 sqrt(log2 X)) = 1.286
+X=2^22  sqrt(planted mass)/X^1.5 = 6.24   /(X^1.5 sqrt(log2 X)) = 1.331
+X=2^28  sqrt(planted mass)/X^1.5 = 7.18   /(X^1.5 sqrt(log2 X)) = 1.357
+X=2^34  sqrt(planted mass)/X^1.5 = 8.01   /(X^1.5 sqrt(log2 X)) = 1.373
+X=2^40  sqrt(planted mass)/X^1.5 = 8.75   /(X^1.5 sqrt(log2 X)) = 1.384
+tail: 2*(76/125-1/2)^2 = 0.023327999999999995  > (4/125) ln2 = 0.02218070977791825 True
+3^76 < 2^121: True  3^77<2^122? False
+2/(125*5) > 1/400: True
+(6): D^(2+9/8+1)=D^ 33/8  -> q^ -7/40 ; second D^ 25/8 -> R^ 1313/800  < 2
+(9): 2+9*261/2-2000 = -1647/2  ; with 580 lines: -487/2
+heavy lines: 2*257+64 = 578  ; (10): 32+2-64 = -30  ; duality: (7/2+2d)/2 - 7/4 - 5d ->  -4 delta
+delta= 1e-15  800001*delta= 8.00001e-10  260*delta<=0.01: True
+delta= 1e-07  800001*delta= 0.0800001  260*delta<=0.01: True
+section 12 exponent - 2 = -4.599998786e-08  <= -4e-8: True
+separation: 0.16+alpha+0.081 = 0.241000001  < 0.99 ; 2^b>R^0.081: 0.12>0.081
+S 7-8 with b=0.06 l, m=0.02 l: sigma<m/(50 l)= 0.0004  36H+11<=m needs 36 sigma<0.02: True
+clock: 1.01/2/5 = 0.101  (0.101 j)

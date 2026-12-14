@@ -1,0 +1,120 @@
+q=961 b=721 map=3x+1 X=2^20 k= 0  S_k/X=0.002372  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=961 b=721 map=3x+1 X=2^20 k= 2  S_k/X=0.002239  S_k/S_0=0.9442  E_k/E_0=0.9998  endpoints/N=0.7500
+q=961 b=721 map=3x+1 X=2^20 k= 4  S_k/X=0.001973  S_k/S_0=0.8317  E_k/E_0=1.0042  endpoints/N=0.5208
+q=961 b=721 map=3x+1 X=2^20 k= 6  S_k/X=0.001757  S_k/S_0=0.7408  E_k/E_0=1.0076  endpoints/N=0.4010
+q=961 b=721 map=3x+1 X=2^20 k= 8  S_k/X=0.001590  S_k/S_0=0.6704  E_k/E_0=1.0106  endpoints/N=0.3320
+q=961 b=721 map=3x+1 X=2^20 k=10  S_k/X=0.001452  S_k/S_0=0.6122  E_k/E_0=1.0129  endpoints/N=0.2855
+q=961 b=721 map=3x+1 X=2^20 k=12  S_k/X=0.001331  S_k/S_0=0.5612  E_k/E_0=1.0159  endpoints/N=0.2499
+q=961 b=721 map=3x+1 X=2^20 k=14  S_k/X=0.001223  S_k/S_0=0.5155  E_k/E_0=1.0165  endpoints/N=0.2208
+q=961 b=721 map=3x+5 X=2^20 k= 0  S_k/X=0.002372  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=961 b=721 map=3x+5 X=2^20 k= 2  S_k/X=0.002243  S_k/S_0=0.9459  E_k/E_0=1.0000  endpoints/N=0.7500
+q=961 b=721 map=3x+5 X=2^20 k= 4  S_k/X=0.001979  S_k/S_0=0.8345  E_k/E_0=1.0063  endpoints/N=0.5208
+q=961 b=721 map=3x+5 X=2^20 k= 6  S_k/X=0.001763  S_k/S_0=0.7435  E_k/E_0=1.0102  endpoints/N=0.4010
+q=961 b=721 map=3x+5 X=2^20 k= 8  S_k/X=0.001596  S_k/S_0=0.6728  E_k/E_0=1.0120  endpoints/N=0.3320
+q=961 b=721 map=3x+5 X=2^20 k=10  S_k/X=0.001457  S_k/S_0=0.6142  E_k/E_0=1.0137  endpoints/N=0.2855
+q=961 b=721 map=3x+5 X=2^20 k=12  S_k/X=0.001333  S_k/S_0=0.5620  E_k/E_0=1.0109  endpoints/N=0.2499
+q=961 b=721 map=3x+5 X=2^20 k=14  S_k/X=0.001222  S_k/S_0=0.5153  E_k/E_0=1.0071  endpoints/N=0.2208
+q=961 b=721 map=5x+1 X=2^20 k= 0  S_k/X=0.002372  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=961 b=721 map=5x+1 X=2^20 k= 2  S_k/X=0.002320  S_k/S_0=0.9781  E_k/E_0=0.9962  endpoints/N=0.8500
+q=961 b=721 map=5x+1 X=2^20 k= 4  S_k/X=0.002308  S_k/S_0=0.9730  E_k/E_0=0.9960  endpoints/N=0.8125
+q=961 b=721 map=5x+1 X=2^20 k= 6  S_k/X=0.002260  S_k/S_0=0.9528  E_k/E_0=0.9963  endpoints/N=0.7656
+q=961 b=721 map=5x+1 X=2^20 k= 8  S_k/X=0.002232  S_k/S_0=0.9409  E_k/E_0=0.9965  endpoints/N=0.7414
+q=961 b=721 map=5x+1 X=2^20 k=10  S_k/X=0.002202  S_k/S_0=0.9284  E_k/E_0=0.9967  endpoints/N=0.7221
+q=961 b=721 map=5x+1 X=2^20 k=12  S_k/X=0.002175  S_k/S_0=0.9170  E_k/E_0=0.9964  endpoints/N=0.7057
+q=961 b=721 map=5x+1 X=2^20 k=14  S_k/X=0.002151  S_k/S_0=0.9070  E_k/E_0=0.9969  endpoints/N=0.6920
+q=1024 b=1 map=3x+1 X=2^20 k= 0  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=1024 b=1 map=3x+1 X=2^20 k= 2  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7500
+q=1024 b=1 map=3x+1 X=2^20 k= 4  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.5208
+q=1024 b=1 map=3x+1 X=2^20 k= 6  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.4010
+q=1024 b=1 map=3x+1 X=2^20 k= 8  S_k/X=0.000861  S_k/S_0=0.9942  E_k/E_0=1.0031  endpoints/N=0.3320
+q=1024 b=1 map=3x+1 X=2^20 k=10  S_k/X=0.000830  S_k/S_0=0.9580  E_k/E_0=0.9778  endpoints/N=0.2855
+q=1024 b=1 map=3x+1 X=2^20 k=12  S_k/X=0.000803  S_k/S_0=0.9266  E_k/E_0=0.9964  endpoints/N=0.2499
+q=1024 b=1 map=3x+1 X=2^20 k=14  S_k/X=0.000762  S_k/S_0=0.8800  E_k/E_0=0.9961  endpoints/N=0.2208
+q=1024 b=1 map=3x+5 X=2^20 k= 0  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=1024 b=1 map=3x+5 X=2^20 k= 2  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7500
+q=1024 b=1 map=3x+5 X=2^20 k= 4  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.5208
+q=1024 b=1 map=3x+5 X=2^20 k= 6  S_k/X=0.000814  S_k/S_0=0.9389  E_k/E_0=1.0000  endpoints/N=0.4010
+q=1024 b=1 map=3x+5 X=2^20 k= 8  S_k/X=0.000766  S_k/S_0=0.8835  E_k/E_0=0.9730  endpoints/N=0.3320
+q=1024 b=1 map=3x+5 X=2^20 k=10  S_k/X=0.000670  S_k/S_0=0.7727  E_k/E_0=0.8665  endpoints/N=0.2855
+q=1024 b=1 map=3x+5 X=2^20 k=12  S_k/X=0.000623  S_k/S_0=0.7194  E_k/E_0=0.9158  endpoints/N=0.2499
+q=1024 b=1 map=3x+5 X=2^20 k=14  S_k/X=0.000571  S_k/S_0=0.6586  E_k/E_0=0.8940  endpoints/N=0.2208
+q=1024 b=1 map=5x+1 X=2^20 k= 0  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=1024 b=1 map=5x+1 X=2^20 k= 2  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.8500
+q=1024 b=1 map=5x+1 X=2^20 k= 4  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.8125
+q=1024 b=1 map=5x+1 X=2^20 k= 6  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7656
+q=1024 b=1 map=5x+1 X=2^20 k= 8  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7414
+q=1024 b=1 map=5x+1 X=2^20 k=10  S_k/X=0.000867  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7221
+q=1024 b=1 map=5x+1 X=2^20 k=12  S_k/X=0.000866  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7057
+q=1024 b=1 map=5x+1 X=2^20 k=14  S_k/X=0.000866  S_k/S_0=0.9995  E_k/E_0=1.0001  endpoints/N=0.6920
+q=729 b=1 map=3x+1 X=2^20 k= 0  S_k/X=0.001634  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=729 b=1 map=3x+1 X=2^20 k= 2  S_k/X=0.001510  S_k/S_0=0.9243  E_k/E_0=1.0000  endpoints/N=0.7500
+q=729 b=1 map=3x+1 X=2^20 k= 4  S_k/X=0.001461  S_k/S_0=0.8944  E_k/E_0=1.0000  endpoints/N=0.5208
+q=729 b=1 map=3x+1 X=2^20 k= 6  S_k/X=0.001393  S_k/S_0=0.8526  E_k/E_0=1.0000  endpoints/N=0.4010
+q=729 b=1 map=3x+1 X=2^20 k= 8  S_k/X=0.001287  S_k/S_0=0.7877  E_k/E_0=1.0000  endpoints/N=0.3320
+q=729 b=1 map=3x+1 X=2^20 k=10  S_k/X=0.001180  S_k/S_0=0.7225  E_k/E_0=1.0013  endpoints/N=0.2855
+q=729 b=1 map=3x+1 X=2^20 k=12  S_k/X=0.001081  S_k/S_0=0.6617  E_k/E_0=1.0014  endpoints/N=0.2499
+q=729 b=1 map=3x+1 X=2^20 k=14  S_k/X=0.000991  S_k/S_0=0.6066  E_k/E_0=1.0022  endpoints/N=0.2208
+q=729 b=1 map=3x+5 X=2^20 k= 0  S_k/X=0.001634  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=729 b=1 map=3x+5 X=2^20 k= 2  S_k/X=0.001564  S_k/S_0=0.9571  E_k/E_0=1.0000  endpoints/N=0.7500
+q=729 b=1 map=3x+5 X=2^20 k= 4  S_k/X=0.001485  S_k/S_0=0.9087  E_k/E_0=1.0000  endpoints/N=0.5208
+q=729 b=1 map=3x+5 X=2^20 k= 6  S_k/X=0.001403  S_k/S_0=0.8587  E_k/E_0=1.0000  endpoints/N=0.4010
+q=729 b=1 map=3x+5 X=2^20 k= 8  S_k/X=0.001287  S_k/S_0=0.7879  E_k/E_0=1.0000  endpoints/N=0.3320
+q=729 b=1 map=3x+5 X=2^20 k=10  S_k/X=0.001179  S_k/S_0=0.7214  E_k/E_0=1.0004  endpoints/N=0.2855
+q=729 b=1 map=3x+5 X=2^20 k=12  S_k/X=0.001079  S_k/S_0=0.6606  E_k/E_0=1.0013  endpoints/N=0.2499
+q=729 b=1 map=3x+5 X=2^20 k=14  S_k/X=0.000990  S_k/S_0=0.6060  E_k/E_0=1.0074  endpoints/N=0.2208
+q=729 b=1 map=5x+1 X=2^20 k= 0  S_k/X=0.001634  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=729 b=1 map=5x+1 X=2^20 k= 2  S_k/X=0.001610  S_k/S_0=0.9853  E_k/E_0=0.9991  endpoints/N=0.8500
+q=729 b=1 map=5x+1 X=2^20 k= 4  S_k/X=0.001603  S_k/S_0=0.9812  E_k/E_0=0.9984  endpoints/N=0.8125
+q=729 b=1 map=5x+1 X=2^20 k= 6  S_k/X=0.001547  S_k/S_0=0.9467  E_k/E_0=0.9983  endpoints/N=0.7656
+q=729 b=1 map=5x+1 X=2^20 k= 8  S_k/X=0.001519  S_k/S_0=0.9298  E_k/E_0=0.9984  endpoints/N=0.7414
+q=729 b=1 map=5x+1 X=2^20 k=10  S_k/X=0.001504  S_k/S_0=0.9206  E_k/E_0=0.9982  endpoints/N=0.7221
+q=729 b=1 map=5x+1 X=2^20 k=12  S_k/X=0.001492  S_k/S_0=0.9131  E_k/E_0=0.9980  endpoints/N=0.7057
+q=729 b=1 map=5x+1 X=2^20 k=14  S_k/X=0.001482  S_k/S_0=0.9069  E_k/E_0=0.9989  endpoints/N=0.6920
+q=1009 b=3 map=3x+1 X=2^20 k= 0  S_k/X=0.003259  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=1009 b=3 map=3x+1 X=2^20 k= 2  S_k/X=0.002910  S_k/S_0=0.8930  E_k/E_0=1.0032  endpoints/N=0.7500
+q=1009 b=3 map=3x+1 X=2^20 k= 4  S_k/X=0.002380  S_k/S_0=0.7304  E_k/E_0=1.0098  endpoints/N=0.5208
+q=1009 b=3 map=3x+1 X=2^20 k= 6  S_k/X=0.002039  S_k/S_0=0.6257  E_k/E_0=1.0114  endpoints/N=0.4010
+q=1009 b=3 map=3x+1 X=2^20 k= 8  S_k/X=0.001814  S_k/S_0=0.5566  E_k/E_0=1.0137  endpoints/N=0.3320
+q=1009 b=3 map=3x+1 X=2^20 k=10  S_k/X=0.001640  S_k/S_0=0.5033  E_k/E_0=1.0149  endpoints/N=0.2855
+q=1009 b=3 map=3x+1 X=2^20 k=12  S_k/X=0.001495  S_k/S_0=0.4587  E_k/E_0=1.0158  endpoints/N=0.2499
+q=1009 b=3 map=3x+1 X=2^20 k=14  S_k/X=0.001366  S_k/S_0=0.4192  E_k/E_0=1.0129  endpoints/N=0.2208
+q=1009 b=3 map=3x+5 X=2^20 k= 0  S_k/X=0.003259  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=1009 b=3 map=3x+5 X=2^20 k= 2  S_k/X=0.002911  S_k/S_0=0.8932  E_k/E_0=1.0018  endpoints/N=0.7500
+q=1009 b=3 map=3x+5 X=2^20 k= 4  S_k/X=0.002367  S_k/S_0=0.7264  E_k/E_0=1.0061  endpoints/N=0.5208
+q=1009 b=3 map=3x+5 X=2^20 k= 6  S_k/X=0.002026  S_k/S_0=0.6215  E_k/E_0=1.0059  endpoints/N=0.4010
+q=1009 b=3 map=3x+5 X=2^20 k= 8  S_k/X=0.001801  S_k/S_0=0.5525  E_k/E_0=1.0067  endpoints/N=0.3320
+q=1009 b=3 map=3x+5 X=2^20 k=10  S_k/X=0.001627  S_k/S_0=0.4994  E_k/E_0=1.0071  endpoints/N=0.2855
+q=1009 b=3 map=3x+5 X=2^20 k=12  S_k/X=0.001482  S_k/S_0=0.4546  E_k/E_0=1.0072  endpoints/N=0.2499
+q=1009 b=3 map=3x+5 X=2^20 k=14  S_k/X=0.001354  S_k/S_0=0.4154  E_k/E_0=1.0082  endpoints/N=0.2208
+q=1009 b=3 map=5x+1 X=2^20 k= 0  S_k/X=0.003259  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=1009 b=3 map=5x+1 X=2^20 k= 2  S_k/X=0.003125  S_k/S_0=0.9590  E_k/E_0=0.9986  endpoints/N=0.8500
+q=1009 b=3 map=5x+1 X=2^20 k= 4  S_k/X=0.003092  S_k/S_0=0.9487  E_k/E_0=0.9981  endpoints/N=0.8125
+q=1009 b=3 map=5x+1 X=2^20 k= 6  S_k/X=0.002987  S_k/S_0=0.9167  E_k/E_0=0.9979  endpoints/N=0.7656
+q=1009 b=3 map=5x+1 X=2^20 k= 8  S_k/X=0.002929  S_k/S_0=0.8986  E_k/E_0=0.9976  endpoints/N=0.7414
+q=1009 b=3 map=5x+1 X=2^20 k=10  S_k/X=0.002877  S_k/S_0=0.8827  E_k/E_0=0.9974  endpoints/N=0.7221
+q=1009 b=3 map=5x+1 X=2^20 k=12  S_k/X=0.002831  S_k/S_0=0.8688  E_k/E_0=0.9968  endpoints/N=0.7057
+q=1009 b=3 map=5x+1 X=2^20 k=14  S_k/X=0.002792  S_k/S_0=0.8568  E_k/E_0=0.9972  endpoints/N=0.6920
+q=960 b=7 map=3x+1 X=2^20 k= 0  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=960 b=7 map=3x+1 X=2^20 k= 2  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7500
+q=960 b=7 map=3x+1 X=2^20 k= 4  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.5208
+q=960 b=7 map=3x+1 X=2^20 k= 6  S_k/X=0.000470  S_k/S_0=0.9231  E_k/E_0=1.0000  endpoints/N=0.4010
+q=960 b=7 map=3x+1 X=2^20 k= 8  S_k/X=0.000467  S_k/S_0=0.9173  E_k/E_0=1.0000  endpoints/N=0.3320
+q=960 b=7 map=3x+1 X=2^20 k=10  S_k/X=0.000465  S_k/S_0=0.9144  E_k/E_0=1.0000  endpoints/N=0.2855
+q=960 b=7 map=3x+1 X=2^20 k=12  S_k/X=0.000462  S_k/S_0=0.9079  E_k/E_0=0.9992  endpoints/N=0.2499
+q=960 b=7 map=3x+1 X=2^20 k=14  S_k/X=0.000457  S_k/S_0=0.8978  E_k/E_0=0.9994  endpoints/N=0.2208
+q=960 b=7 map=3x+5 X=2^20 k= 0  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=960 b=7 map=3x+5 X=2^20 k= 2  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7500
+q=960 b=7 map=3x+5 X=2^20 k= 4  S_k/X=0.000482  S_k/S_0=0.9477  E_k/E_0=1.0000  endpoints/N=0.5208
+q=960 b=7 map=3x+5 X=2^20 k= 6  S_k/X=0.000482  S_k/S_0=0.9477  E_k/E_0=1.0000  endpoints/N=0.4010
+q=960 b=7 map=3x+5 X=2^20 k= 8  S_k/X=0.000482  S_k/S_0=0.9467  E_k/E_0=1.0000  endpoints/N=0.3320
+q=960 b=7 map=3x+5 X=2^20 k=10  S_k/X=0.000475  S_k/S_0=0.9336  E_k/E_0=1.0085  endpoints/N=0.2855
+q=960 b=7 map=3x+5 X=2^20 k=12  S_k/X=0.000464  S_k/S_0=0.9123  E_k/E_0=1.0204  endpoints/N=0.2499
+q=960 b=7 map=3x+5 X=2^20 k=14  S_k/X=0.000442  S_k/S_0=0.8696  E_k/E_0=1.0117  endpoints/N=0.2208
+q=960 b=7 map=5x+1 X=2^20 k= 0  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=1.0000
+q=960 b=7 map=5x+1 X=2^20 k= 2  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.8500
+q=960 b=7 map=5x+1 X=2^20 k= 4  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.8125
+q=960 b=7 map=5x+1 X=2^20 k= 6  S_k/X=0.000509  S_k/S_0=1.0000  E_k/E_0=1.0000  endpoints/N=0.7656
+q=960 b=7 map=5x+1 X=2^20 k= 8  S_k/X=0.000505  S_k/S_0=0.9919  E_k/E_0=1.0000  endpoints/N=0.7414
+q=960 b=7 map=5x+1 X=2^20 k=10  S_k/X=0.000504  S_k/S_0=0.9915  E_k/E_0=1.0000  endpoints/N=0.7221
+q=960 b=7 map=5x+1 X=2^20 k=12  S_k/X=0.000504  S_k/S_0=0.9912  E_k/E_0=1.0000  endpoints/N=0.7057
+q=960 b=7 map=5x+1 X=2^20 k=14  S_k/X=0.000504  S_k/S_0=0.9907  E_k/E_0=1.0000  endpoints/N=0.6920

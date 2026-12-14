@@ -1,0 +1,4 @@
+7 49 max|K-roots| on units 0.0 (conj: 0.0 ) max|K| on multiples of l 0.0 period mean f_bin*K 0.272508 1/pi 0.31831
+11 121 max|K-roots| on units 0.0 (conj: 0.0 ) max|K| on multiples of l 0.0 period mean f_bin*K 0.289283 1/pi 0.31831
+31 961 max|K-roots| on units 0.0 (conj: 0.0 ) max|K| on multiples of l 0.0 period mean f_bin*K 0.308038 1/pi 0.31831
+61 3721 max|K-roots| on units 0.0 (conj: 0.0 ) max|K| on multiples of l 0.0 period mean f_bin*K 0.313091 1/pi 0.31831

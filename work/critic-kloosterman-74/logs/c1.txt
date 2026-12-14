@@ -1,0 +1,2 @@
+tests 114972 even-moduli 57672 zeros 39932 violations 0 ratio>0.5: 3298
+worst ratio |mu|/bound 0.5000000000000024 at (q,b,m,r,Delta,|mu|,bound) (23, 6, 3, 0, 1, 0.014492753623188477, 0.028985507246376812)

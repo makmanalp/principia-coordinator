@@ -1,0 +1,15 @@
+1 pairs with common endpoint 0 equal-slope integer-gap pairs 0
+2 pairs with common endpoint 0 equal-slope integer-gap pairs 0
+3 pairs with common endpoint 1 equal-slope integer-gap pairs 1
+4 pairs with common endpoint 4 equal-slope integer-gap pairs 4
+5 pairs with common endpoint 13 equal-slope integer-gap pairs 13
+6 pairs with common endpoint 35 equal-slope integer-gap pairs 35
+7 pairs with common endpoint 91 equal-slope integer-gap pairs 91
+8 pairs with common endpoint 230 equal-slope integer-gap pairs 230
+9 pairs with common endpoint 574 equal-slope integer-gap pairs 574
+10 pairs with common endpoint 1425 equal-slope integer-gap pairs 1425
+11 pairs with common endpoint 3524 equal-slope integer-gap pairs 3524
+12 pairs with common endpoint 8690 equal-slope integer-gap pairs 8690
+13 pairs with common endpoint 21362 equal-slope integer-gap pairs 21362
+14 pairs with common endpoint 52382 equal-slope integer-gap pairs 52382
+prefixes 32766 total common-endpoint pairs 88331 total equal-slope integer-gap pairs 88331 largest gap 2730 gap>=D: 0
