@@ -1,0 +1,5 @@
+tile B03: B = 4114 + 4608 j  (u = 7 mod 8), B mod 4608 = 4114
+primitive edges (of 24307) meeting the tile: 1955  distinct nodes: 1596
+Used terminal records over charts: 862087 ; selected (record, tile) incidences: 42053
+distinct selected nodes (issuers): 3365  distinct roots: 1954  distinct owner progressions: 3496  distinct (owner, buyer) pairs: 41993
+occurrence roots never selected on the tile: 1  selected roots not occurrences: 0

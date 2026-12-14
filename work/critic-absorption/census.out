@@ -1,0 +1,9 @@
+issuer 4244 t in [3000,20000): n=17000  A(cylinder merge) 0.2844  B(pointwise merge) 0.3636  C(out of phase) 0.3520  D(different cycles) 0.0000
+issuer 4575 t in [3000,20000): n=17000  A(cylinder merge) 0.1823  B(pointwise merge) 0.4157  C(out of phase) 0.4020  D(different cycles) 0.0000
+issuer 4244 random 60-bit t: n=400  A(cylinder merge) 0.4100  B(pointwise merge) 0.2975  C(out of phase) 0.2925  D(different cycles) 0.0000
+issuer 4575 random 60-bit t: n=400  A(cylinder merge) 0.2700  B(pointwise merge) 0.3750  C(out of phase) 0.3550  D(different cycles) 0.0000
+issuer 4244 random 300-bit t: n=400  A(cylinder merge) 0.5950  B(pointwise merge) 0.2250  C(out of phase) 0.1800  D(different cycles) 0.0000
+issuer 4575 random 300-bit t: n=400  A(cylinder merge) 0.5150  B(pointwise merge) 0.2425  C(out of phase) 0.2425  D(different cycles) 0.0000
+issuer 4244 random 1500-bit t: n=400  A(cylinder merge) 0.8025  B(pointwise merge) 0.0950  C(out of phase) 0.1025  D(different cycles) 0.0000
+issuer 4575 random 1500-bit t: n=400  A(cylinder merge) 0.7450  B(pointwise merge) 0.1225  C(out of phase) 0.1325  D(different cycles) 0.0000
+issuer 4244 random 300-bit -t: n=400  A(cylinder merge) 0.5750  B(pointwise merge) 0.0650  C(out of phase) 0.0825  D(different cycles) 0.2775

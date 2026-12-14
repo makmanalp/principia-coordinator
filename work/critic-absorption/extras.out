@@ -1,0 +1,21 @@
+== 1. world examples of n-26c184a97b (arms S, 9S-1 under T_d)
+ 3x-1, S=946: arm 946 -> cycle [5, 7, 10]; arm 8513 -> cycle [1]; disjoint: True; 9S-1-S*9 = -1, mod |d|: 0
+ 3x+5, S=82: arm 82 -> cycle [1, 2, 4]; arm 737 -> cycle [23, 29, 37, 46, 58]; disjoint: True; 9S-1-S*9 = -1, mod |d|: 4
+== 2. same licence progressions at negative t (T on negative integers = 3x-1 world), first t<0 with arms in different cycles
+ issuer 4244 t=-1: S=-340590802382 -> cycle of -1 ; 9S-1=-3065317221439 -> cycle of -17
+ issuer 4575 t=-1: S=-18775974058190 -> cycle of -1 ; 9S-1=-168983766523711 -> cycle of -5
+== 3. Green function of the embedded excursion (SSRW from -1, killed on return to -1): expected visits to level e, exact on [-1-L, -1+L] truncation L=400 via gambler ruin
+  e=0: 1/2 * 1/1 * 2 = 1
+  e=1: 1/2 * 1/2 * 4 = 1
+  e=5: 1/2 * 1/6 * 12 = 1
+  e=-2: 1/2 * 1/1 * 2 = 1
+  e=-3: 1/2 * 1/2 * 4 = 1
+  e=-7: 1/2 * 1/6 * 12 = 1
+  Monte Carlo (2e5 excursions, truncated at 2000 steps, evidence only): {-6: 0.919, -5: 0.932, -4: 0.945, -3: 0.963, -2: 0.984, 0: 0.979, 1: 0.96, 2: 0.94, 3: 0.92, 4: 0.901, 5: 0.884, 6: 0.867}
+== 4. m=0.965926  S=307.81  S/sqrt2=217.65  [Green 1 on both sides (classical value)]
+== 4. m=0.965926  S=470.56  S/sqrt2=332.73  [Green 2 on e>=0 (n-bb44e9aa83)]
+== 5. steering: from every (-1,D), |D|<=20000, BFS/greedy descent reaches (0,0)
+   ok; base |D|<=40 by BFS (max word 10), reduction strictly decreases |D| above 40, at most 12 rounds
+== 6. SRW floor: merged measure by depth n <= P(SSRW from e0 reaches -1 within n steps) (unique entrance (-1,-1) while e>=0, D<0)
+ issuer 4244: exact absorbed by depth 28 = 12167434/2^28 = 4.5327% (distinct states 1116320); SRW ceiling at that depth 45.83%; ceiling 1-(e0+1)sqrt(2/(pi n)): n=1e4 0.968, n=1e6 0.9968
+ issuer 4575: exact absorbed by depth 28 = 766224/2^28 = 0.2854% (distinct states 5158345); SRW ceiling at that depth 18.49%; ceiling 1-(e0+1)sqrt(2/(pi n)): n=1e4 0.944, n=1e6 0.9944

@@ -1,0 +1,8 @@
+tile B05  B = 11026 + 18432 j ; densities in j
+Wide gate forms 621 meeting 0 ; Transition receipt targets 576 meeting 0 ; Direct rays meeting []
+primitive Mark forms: 850 forms (771 nodes/books) ; sum 0.00693105 ; union 0.00667117 ; exactly-one 0.00641134 ; >=2 0.00025983
+Carry-target Foot/Wide gates: 241 forms (201 nodes/books) ; sum 0.02226139 ; union 0.02225064 ; exactly-one 0.02223990 ; >=2 0.00001074
+Direct rays: 0
+COMBINED histogram: 0 issuer classes 0.97371318 ; exactly 1 0.02338640 ; >=2 0.00290041 ; union 0.02628682
+  exact: union = 2430009284497061/92442129447518208
+  as a fraction of all height-one buyers (x 1/32): union 0.0008215, clean 0.0304285

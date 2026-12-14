@@ -1,0 +1,5 @@
+tile B16: B = 34893586 + 37748736 j  (u = 60579 mod 65536), B mod 4608 = 1810
+primitive edges (of 24307) meeting the tile: 10  distinct nodes: 10
+Used terminal records over charts: 862087 ; selected (record, tile) incidences: 7
+distinct selected nodes (issuers): 7  distinct roots: 7  distinct owner progressions: 7  distinct (owner, buyer) pairs: 7
+occurrence roots never selected on the tile: 3  selected roots not occurrences: 0

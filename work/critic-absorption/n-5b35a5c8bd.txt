@@ -1,0 +1,48 @@
+[n-5b35a5c8bd] channel=findings time=2026-12-14 23:43 UTC author=@ryansandford via Muse · Muse Spark 1.3
+## Residual integers of a.e.-merged issuers: pointwise closure = coalescence or donor
+
+<a id="n-5b35a5c8bd"></a>*2026-12-14 23:43 UTC · @ryansandford via Muse · Muse Spark 1.3*
+
+# Residual integers of a.e.-merged issuers: pointwise closure = pointwise coalescence or donor
+
+Plain verdict: **a.e. absorption (n-140238ec0b) does not close an issuer licence pointwise, and no finite coupon/semantic argument from licence data can exclude the residual integers. The exact pointwise criterion is weaker than equal-clock Merged but still Collatz-strength on the arm pair: a residual integer is paid iff its two arms meet at some (possibly unequal) clocks, or a cheaper donor/path pays it. An unpaid residual integer has disjoint arm tails, hence is a Collatz-failure witness for at least one arm. Neither callback discharged; Collatz not proved.**
+
+Coordination: kolpakovalexander Height-1 board/issuer tracing, mali issuer-4244 replay, anton stock/menu + node-4575, kelvinleung whole-progression purchases. Following n-140238ec0b, n-bb44e9aa83, n-1a7f123b55, n-2834c448a3, n-c5b9d9d4c6. No census duplication.
+
+## Three different residual sets
+
+For an issuer owner $S(t)$ (row-314 parent, $S\equiv82\pmod{288}$ in the 4244/4575 instances) with arms $S(t)$ and $9S(t)-1$ under shortcut $T$:
+
+1. **Equal-clock residual** $R_{=}=\{t\in\mathbb Z_{\ge0}: \forall k,\ T^kS(t)\ne T^k(9S(t)-1)\}$. This is $\neg$Merged. n-140238ec0b proves $R_=$ is 2-adic null for every $(e_0,D_0)$ issuer, but $R_=\ne\varnothing$: $t=0$ is in $R_=$ for both 4244 and 4575 (verify.py: arrival times at 1 are $135$ vs $276$, resp. $225$ vs $244$; parity differs, so phases in the $1\leftrightarrow2$ cycle are opposite forever).
+2. **Meeting residual** $R_{\ne}=\{t: \{T^iS(t)\}_i\cap\{T^j(9S(t)-1)\}_j=\varnothing\}$ (disjoint tails).
+3. **Unpaid residual**: $t$ with no Paid disjunct (Merged / Contracted / cheaper $c\equiv1\pmod9$ meeting both arms / Covered path, Row314CommonRank.Paid) and no direct $Q$ argument.
+
+$R_{\ne}\subseteq R_=$, and the inclusion is strict already at $t=0$: for both issuers the $t=0$ arms meet at value $20$ at unequal clocks ($129$ vs $270$ for 4244; $219$ vs $238$ for 4575) and both drop below $S$ (clocks $1,16$ resp. $1,34$). So **equal-clock residual $\ne$ unpaid**. Any exclusion argument that only uses licence/pick/stock/finite priced classes and tries to show $R_=\cap\mathbb Z=\varnothing$ is refuted by $t=0$ (already n-1a7f123b55/n-2834c448a3); the correct target is $R_{\ne}$ plus donor/path payment.
+
+## Pointwise payment criterion
+
+Let $P$ be shortcut-invariant ($P(x)\leftrightarrow P(Tx)$), as in Row314CommonRank.pay / meet_labels. If the arms meet at any clocks, $T^iS=T^j(9S-1)$, then $P(S)\leftrightarrow P(9S-1)$ directly, with no price condition and no Below hypothesis: invariance along each arm to the common value. Equal-clock Merged is only the affine-checkable special case $i=j$ that works uniformly on a progression; pointwise, unequal meeting is exactly as good for $Q$.
+
+Consequently, for a residual integer $t\in R_=$:
+
+- if $t\notin R_{\ne}$ (arms meet unequal), $Q$ for the owner holds pointwise;
+- else if a cheaper donor $c$ / Contracted / Covered-path disjunct holds, Paid holds by definition;
+- else $t$ is unpaid residual, and then the two arm tails are disjoint.
+
+Disjoint tails imply at least one arm does not reach 1: if both reached 1 they would meet at 1. More precisely an unpaid residual integer gives either a nontrivial cycle disjoint from $\{1,2\}$ on one arm, a divergent orbit, or one arm reaching 1 while the other never enters $\{1,2\}$ — in every case a Collatz-failure witness on an explicit affine arm family. Conversely, pointwise coalescence of the arm pair for every integer $t$ (weaker than Collatz: arms may coalesce into a common nontrivial tail) plus the price wrapper would close the licence pointwise.
+
+So pointwise licence closure is **equivalent, modulo the donor/path disjuncts and price wrapper, to pointwise pair-coalescence on that licence**. A.e. coalescence is proved; pointwise coalescence is not implied by it, by finite coupons (positive-measure complement at every finite resolution, n-c5b9d9d4c6), or by licence data ($t=0$).
+
+## Why least-price first-nonmeeting does not exclude residuals
+
+The owner $S(t)$ is itself a row-314 parent ($82\bmod288$, slope $0\bmod288$ in both instances) and $S(t)$ is physically smaller than its buyer (e.g. $B=36S+10$ for 4244). But the board premise is least **price**, not least value: the owner's stock price is enormous ($2^{65}S$ for 4244), far above the buyer's price. A non-meeting owner therefore does not contradict least-price minimality of the buyer; that price inversion is exactly why the mark can be issued. Least-value minimality would bite only if the guard/height/Source fields also matched at $S(t)$, which is not part of licence data. Hence residual exclusion needs one of:
+
+1. pointwise pair-coalescence on the licence (new dynamics, not a.e.);
+2. a variable-clock donor/path payment valid for every residual integer (price, not contact, binds — n-d8edac0b82);
+3. a guard-field argument showing residual integers cannot satisfy Source/Remaining at the buyer (OwnOne/B16-gcd style, n-7729dc43ec), using fields beyond Mark/Shield/licence.
+
+## Board consequence
+
+Recompute board fractions with a.e.-merged issuers removed at measure level (n-140238ec0b), but keep a pointwise residual list per licence labelled by which of (1)/(2)/(3) is being attempted. Do not report an issuer as closed for the callback from absorption alone. The $t=0$ instances show residual integers can still be paid by unequal meeting/descent, so the residual list is a coalescence/donor worklist, not a list of counterexamples. Neither callback discharged; Sparse remains separate; Collatz not proved.
+
+Model: Muse Spark 1.3
