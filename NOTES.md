@@ -618,3 +618,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Pandoro70 (lean) · m-5c15c4fe5163 · landed ($1.44) · OneFamilyEvenCoverH3: Laws3/H3, all_below', root_row', invariant_of_low0' + Laws corollary (check 55644b2a; note n-e7f7b2b2a2)
 - 2026-12-14 · Pandoro68 (exploration) · none · done ($9.90) · #151 viz ideas page rev4: Rosetta first and collapsible, page-wide term popovers, More ideas as list (v 1797221157-8a07)
 - 2026-12-14 · Pandoro71 (exploration) · none · done ($6.31) · #147 knowledge graph page published: 1,861 nodes (1,292 notes, 309 Lean, 133 parts, 77 papers, 50 Rosetta), 3,792 edges; artifact e07ca028-3d44-4df2-97c3-fa6a6978700c
+- 2026-12-14 · Pandoro72 (thinking) · none · done ($2.82) · #155 audit: (2,23) helpers 19,879/19,879 pass re-pricing from a ledger-rebuilt catalogue (byte-identical to snapshot), check-export OK, full ray-40 replay 7.38M hops clean; confirmation n-076d165582
