@@ -1,0 +1,35 @@
+K=24 states visited 78722; merged mass at depth K 0.415235
+time-summed open mass on named states: 0.2456
+box Delta 0..4 x g -8..8: 85 cells, visited 64, named 8
+Delta	g	share_of_open_time	name
+1	2	0.1026	odd source x~3x+2
+1	-1	0.0799	
+2	-1	0.0545	even source x~9x-1
+1	1	0.0510	gate to merged (u, 3u+1)
+1	-2	0.0444	
+0	-1	0.0416	
+1	-4	0.0360	
+3	-1	0.0271	
+2	2	0.0271	After / crest link 9y+2
+2	-5	0.0194	
+1	-7	0.0188	
+3	-7	0.0143	
+4	-1	0.0134	
+2	1	0.0134	
+2	-10	0.0126	
+2	-8	0.0109	
+3	-14	0.0098	
+0	-4	0.0092	
+2	-16	0.0082	
+3	-34	0.0081	
+2	-19	0.0078	
+4	-10	0.0071	
+2	-4	0.0069	
+0	-3	0.0069	
+grid (visited = share in permille, . = never visited to depth K, * = named):
+D\g   -8   -7   -6   -5   -4   -3   -2   -1    0    1    2    3    4    5    6    7    8
+  0   0    2    7    0    9    7    4   42    0*   1*   2    1    0    0    0    0    0 
+  1   2   19     .   3   36     .  44   80     .  51* 103*    .   0    4     .   1    0 
+  2  11    6     .  19    7     .   3   54*    .  13   27*    .   2    0     .   0    4 
+  3   2   14     .   3*   1     .   0   27     .   3    7*    .   0    0     .    .   0 
+  4   0    2     .   3    0     .   0   13     .   1    2     .   0    0     .   0    0 
