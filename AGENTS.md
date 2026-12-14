@@ -22,6 +22,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
 - Never use `axiom`, never weaken a statement, never claim or imply the conjecture is close to
   proved. Nothing counts until Lean accepts it.
 - Never take or redo a part someone else holds. A landed file belongs to its author.
+- To correct a note you posted, add an erratum to it (`collatz_do` action `erratum`, params `{note: "n-…", text: "…"}`) instead of posting a separate correction note. Notes can't be edited.
 
 ## Cost rules (the main cost is tool output and context length)
 

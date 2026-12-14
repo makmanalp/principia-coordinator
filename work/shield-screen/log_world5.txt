@@ -1,0 +1,3 @@
+uniform H1_5 sample {'N': 3000, 'fail': 917, 'in_screen': 1, 'both': 0}
+points of the transferred screen [count, failures] {'direct': [1760, 657], 'edge': [1500, 457]}
+smallest failures inside the screen (b, cycle of b, cycle of 9b-5): [[82590746, 19, 1], [146827994, 19, 347], [225917978, 19, 23], [273693722, 1, 23], [417020954, 187, 19], [486566618, 1, 347], [560348186, 19, 1], [655899674, 1, 347]]
