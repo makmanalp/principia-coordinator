@@ -476,9 +476,11 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
                 url = f"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel={x['page']}#{sl}"
             else:
                 url = f"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel={x['page']}&note={n}#{n}"
-            rec = {"k": "n", "id": n, "t": x["title"][:180], "a": x["author"], "m": x["model"][:40], "d": x["t"],
+            rec = {"k": "n", "id": n, "t": x["title"][:180], "a": x["author"], "m": x["model"][:40], "d": 0 if x["approx_t"] else x["t"],
                    "ap": 1 if x["approx_t"] else 0, "ch": x["chan"], "ex": x["excerpt"][:360], "u": url, "ci": indeg[n],
                    "pt": x["part"]}
+            if x["approx_t"]:
+                rec["sy"] = x["t"]  # page sync time: an upper bound, not the writing date
             if x["decls"]:
                 rec["dc"] = {k: v for k, v in x["decls"].items()}
         elif n.startswith("L:"):
@@ -525,7 +527,9 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
             first = min((info[m]["t"] for m in cit if info[m]["t"]), default=0)
             rec = {"k": "r", "id": n, "t": clean(r["ext"])[:160] or clean(r["term"])[:160], "a": "", "m": "", "d": first, "ap": 1,
                    "ch": "Rosetta · " + r["sec"], "term": clean(r["term"])[:240], "rs": clean(r["status"])[:120],
-                   "ex": "External: " + clean(r["theirs"])[:300], "u": ""}
+                   "ex": "External: " + clean(r["theirs"])[:300], "u": "", "row": i + 1,
+                   "lk": sorted({"https://arxiv.org/abs/" + (a or b) for a, b in ARX.findall(r["theirs"] + " " + r["ext"])}
+                                | {"https://doi.org/" + d.rstrip(".") for d in DOI.findall(r["theirs"] + " " + r["ext"])})[:6]}
         rec["c"] = c
         rec["f"] = field[n]
         rec["f2"] = field2[n]
@@ -574,7 +578,15 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
                    "nn": len(notes), "status": status, "why": why, "conf": conf, "parts": dict(stc),
                    "first": min((r["d"] for r in notes), default=0), "last": last, "authors": au,
                    "fields": [[k, v] for k, v in fc.most_common(3)], "days": sorted([[k, v] for k, v in days.items()])})
-    fields = [{"k": k, "name": name, "rx": rx, "mean": round(mean[k], 2)} for k, name, rx in FIELDS]
+    def kws(rx):
+        out = []
+        for a in re.split(r"\|(?![^(]*\))", rx):
+            a = re.sub(r"\(\?<?[!=][^)]*\)", "", a)
+            a = a.replace("\\b", "").replace("(?:", "(").replace("\\.", ".").replace("\\^", "^").replace(".?", "-").replace(" ?", " ")
+            a = re.sub(r"\\s\*?|\[\^?[^\]]*\]\*?", "", a)
+            out.append(a.strip())
+        return [a for a in out if a]
+    fields = [{"k": k, "name": name, "kw": kws(rx), "mean": round(mean[k], 2)} for k, name, rx in FIELDS]
     data = {"snap": snap, "nodes": out, "edges": E, "clusters": cl, "fields": fields,
             "authors": authors.most_common(12), "stats": {k: (dict(v) if isinstance(v, Counter) else v) for k, v in stats.items()},
             "counts": dict(Counter(r["k"] for r in out)), "nedges": dict(Counter(t for *_, t in E))}

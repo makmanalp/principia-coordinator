@@ -86,7 +86,7 @@ theorem h3_point_needed (a : ℕ) (ha : a % 2 = 1) (h3 : 3 ∣ a) :
     rintro m hm hma ⟨r, rfl⟩
     rcases r with _ | r
     · exact hma (by simp)
-    · rw [pow_succ] at hm
+    · have : 2 ∣ 2 ^ (r + 1) * a := dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) a
       omega
   have ev : ∀ k, (∃ r, 2 * k = 2 ^ r * a) ↔ (∃ r, k = 2 ^ r * a) := by
     intro k

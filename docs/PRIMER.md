@@ -92,7 +92,8 @@ Steer refreshed 14 Dec 03:30 UTC; the rest as of 13 Dec 2026 ~05:00 UTC (anton's
   survivor counts alone hit a ceiling (≥ C(m,k)/m parity words stay above start for 4m/3 steps), so use permanent
   failure, the +1 step and predecessors; test against 3x+5 or planted maps (docs/CONTROLS.md);
   (2) angular norm I(X)=‖H_f(1/(2X),·)‖_1: beat O(X²) with p<3/2 (via Mazur's predecessor theorem), p<19/16 without, or
-  p<2/3 along a sequence (n-e949ede16d, n-bcb2909cb6); (3) original prices: truncated four-value deficit ≤ 1/5 per buyer
+  p<2/3 along a sequence (n-e949ede16d, n-bcb2909cb6); steer 03:58 adds n-aae3c232f0: p<3/2 on some unbounded
+  sequence conditional on Leen's uniform pair bound and rStation 355 C1358 (audit §§3–5 requested); (3) original prices: truncated four-value deficit ≤ 1/5 per buyer
   under Below (n-a73b1db906). **Descent:** (1) generalise ray 40 (n-701f926494, n-bff87814a3, n-bcb33c318e; Kelvin's
   5,135 helpers / 1,234,483 leaves / depth 47; "coordinate with Mali and DreamingOfClouds"; predict connections on ray 29
   or (2,k) in n-63130fc1c1; recheck prices; seek fixed k with R_(d+k) < R_d beyond a cutoff); (2) choose profiles and rank

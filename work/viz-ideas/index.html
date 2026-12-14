@@ -77,9 +77,16 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--s1)}
 #bdet{margin-top:8px;font-size:14px;line-height:1.45;min-height:5.6em;padding:8px 10px;border-radius:10px;background:var(--soft)}
 .methods.one{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:0}.methods.one .m{padding:6px 10px;font-size:13.5px;line-height:1.35}@media(max-width:480px){.methods.one{grid-template-columns:minmax(0,1fr)}}
 .term{border-bottom:2px dotted var(--s1);cursor:help}
+#ropen{display:block;margin-top:12px;font:600 15px var(--body);padding:10px 16px;border-radius:10px;border:1px solid var(--s1);background:color-mix(in srgb,var(--s1) 12%,var(--panel));color:var(--ink);cursor:pointer;text-align:start}
+#ropen::after{content:" \25BE"}#ropen[aria-expanded=true]::after{content:" \25B4"}
+table.rk{table-layout:fixed;min-width:520px}table.rk th:nth-child(1){width:23%}table.rk th:nth-child(3){width:16%}
+table.rk td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}table.rk tbody tr{cursor:pointer}
+table.rk tr.open td{white-space:normal}table.rk .full{display:none}table.rk tr.open .full{display:block}
+table.rk tbody tr:hover,table.rk tbody tr:focus-visible{background:var(--soft)}
 .term:focus-visible{outline:3px solid var(--s1)}
-blockquote.demo{margin:8px 0;padding:12px 16px;border-left:4px solid var(--s1);background:var(--paper);border-radius:0 10px 10px 0;font-size:17px;line-height:1.7;max-width:75ch}
+blockquote.demo{margin:4px 0;padding:12px 16px;border-left:4px solid var(--s1);background:var(--paper);border-radius:0 10px 10px 0;font-size:17px;line-height:1.7;max-width:75ch}
 .rel{display:inline-block;font:500 12px var(--mono);padding:1px 6px;border-radius:5px;background:var(--soft);margin-left:6px}
+ul.more{margin:6px 0 0;padding-left:20px;max-width:80ch}ul.more li{margin:4px 0;line-height:1.5}
 .card .nm{font-weight:600}.card .lab{align-self:flex-start}.card .open{color:var(--muted);font-size:14px}
 .methods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:14px}
 .m{border-radius:10px;padding:8px 12px;border:1px solid var(--line);font-size:14px;background:var(--soft);transition:opacity .2s}
@@ -127,7 +134,7 @@ footer{font-size:14px;color:var(--muted)}
 <header class="band"><div class="wrap hero">
   <div>
     <h1>Height one: visualisation ideas and a Rosetta stone</h1>
-    <p class="lede">A menu, not a finished product. Six pictures (a seventh, the knowledge graph, is getting its own page) that we think could help people build intuition for the height-one problem and its barriers, each with a small working sketch on real numbers from our own runs, the data it needs, where that data lives, and a rough cost. Pick any you like for the platform or your own pages. At the bottom: the project-to-literature Rosetta table and a plain glossary.</p>
+    <p class="lede">A menu, not a finished product. Six pictures (a seventh, the knowledge graph, is getting its own page) that we think could help people build intuition for the height-one problem and its barriers, each with a small working sketch on real numbers from our own runs, the data it needs, where that data lives, and a rough cost. Pick any you like for the platform or your own pages. First, right below: the project-to-literature Rosetta table and a plain glossary. Dotted terms anywhere on the page open the same popover: hover, focus or tap them.</p>
     <p class="caveat"><b>Nothing here is Lean-checked unless stated.</b> Labels follow the sources: <b>Lean</b> = landed and kernel-checked; <b>Paper</b> = an argument in a note; <b>Computed</b> = exact integers, not Lean. None of this says how far the conjecture is from a proof. Style and companion: <a href="https://claude.ai/artifact/3ZBNeRWv6wfiBjWYCjFiRQ">Height one in pictures</a> (v1).</p>
   </div>
   <div>
@@ -137,9 +144,37 @@ footer{font-size:14px;color:var(--muted)}
   </div>
 </div></header>
 <nav class="scroll" aria-label="Sections">
-  <a href="#barriers">Barriers</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a><a href="#rosetta">Rosetta and glossary</a>
+  <a href="#rosetta">Rosetta and glossary</a><a href="#barriers">Barriers</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
 </nav>
 <main>
+
+<section class="band" id="rosetta" style="background:var(--panel);border-bottom:1px solid var(--line)"><div class="wrap">
+  <h2>Rosetta stone: our words, their names</h2>
+  <p class="small" style="margin:0 0 8px;max-width:78ch">A real paragraph from our note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-db8b7d1f68">n-db8b7d1f68</a> (section 4, answer 1). Hover, focus or tap a dotted term to see its outside name and how close the match is; dotted terms elsewhere on the page work the same way.</p>
+    <blockquote class="demo" id="demo"><b>Depth-indexed family.</b> It exists and is the ladder: <span class="term" data-k="caller">callers</span> 2<sup>j−2</sup>w and their <span class="term" data-k="thread">thread</span>-aimed relatives. On a <span class="term" data-k="thread">thread</span> every single <span class="term" data-k="helper">helper</span> is a <span class="term" data-k="rung">shift r</span>, and the free links are the classes of section 1. Each integer v has a finite d, so once a carrier of a <span class="term" data-k="rung">rung</span> linked to E<sub>d−2</sub>(w) is <span class="term" data-k="price">priced</span> below B, v lies in a <span class="term" data-k="leaf">leaf</span> at <span class="term" data-k="leaf">depth</span> d+O(1) (with a <span class="term" data-k="kpartner">K partner</span> the whole <span class="term" data-k="ball">ball</span> 2<sup>14</sup> ∣ u is one <span class="term" data-k="leaf">leaf</span>, t<sub>0</sub> included). The identity needed is the shift formula; it exists with <span class="term" data-k="leaf">depth</span> as a parameter. What it cannot do is prove a <span class="term" data-k="rung">rung</span>: Q(g(v<sub>k</sub>)) at the <span class="term" data-k="witness">witnesses</span> is again "2<sup>k−2</sup>−1 reaches 1".</blockquote>
+  <button id="ropen" aria-expanded="false" aria-controls="rbody">Open the Rosetta stone (key terms, all 73 rows, glossary)</button>
+  <div id="rbody" hidden>
+  <h3 style="margin-top:18px">Key terms</h3>
+  <p class="small" style="max-width:78ch">One line each; click a row (or press Enter) to read it in full. Relations: <b>Same</b> (identical up to notation), <b>Special case</b>, <b>Cousin</b> (same idea, different setting), <b>Internal</b> (rediscovered inside the project), <b>New?</b> (no match found yet: searched, not proved absent).</p>
+  <div class="scroll"><table class="rk" id="rk"><thead><tr><th>Ours</th><th>Outside equivalent</th><th>Relation</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin-top:22px">All rows, and the glossary</h3>
+  <p class="small" style="max-width:78ch">The running map from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/ROSETTA.md">docs/ROSETTA.md</a>, rendered as is. REF = refereed, UNREF = preprint or AI-produced. Many rows say "per comparison survey, unverified": that survey is AI-generated and unrefereed.</p>
+  <div class="row"><button id="tabR" aria-pressed="true">Rosetta table</button><button id="tabG" aria-pressed="false">Glossary in plain words</button></div>
+  <div id="panR">
+  <div class="row">
+    <input type="search" id="rq" placeholder="Search terms, papers, notes" aria-label="Search the Rosetta table" style="flex:2 1 240px">
+    <select id="rs" aria-label="Section" style="flex:1 1 180px"></select>
+  </div>
+  <div class="row" id="rf"></div>
+  <p class="small" id="rcount"></p>
+  <div class="scroll"><table class="stack" id="rt"><thead><tr><th>Project term or result</th><th>Outside equivalent</th><th>Relation</th><th>Source (ours)</th><th>Source (outside)</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div id="panG" hidden>
+  <p class="small" style="max-width:70ch">Drawn from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/PRIMER.md">docs/PRIMER.md</a> and the glossary of <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/barriers/NOTE.md">work/barriers/NOTE.md</a>. These are paraphrases; the Lean definitions are the authority. Where we are unsure, we say so.</p>
+  <div class="gloss" id="gl"></div>
+  </div>
+  </div>
+</div></section>
 
 <section class="idea band" id="barriers"><div class="wrap">
   <div class="ihead"><h2>1. Barriers as cards, with a method map</h2><span class="tag">sketch: hand-curated from six notes</span></div>
@@ -256,32 +291,9 @@ ray29	ours-2006	20	…	1048576	open</pre>
 
 <section class="idea band" id="more"><div class="wrap">
   <div class="ihead"><h2>7. More ideas, briefly</h2></div>
-  <div class="cards" id="more7"></div>
+  <ul class="more" id="more7"></ul>
 </div></section>
 
-<section class="band" id="rosetta" style="background:var(--panel);border-bottom:1px solid var(--line)"><div class="wrap">
-  <h2>Rosetta stone: project terms and their outside names</h2>
-  <p style="max-width:70ch">The running map from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/ROSETTA.md">docs/ROSETTA.md</a>, rendered as is. Relations: <b>Same</b> (identical up to notation), <b>Special case</b>, <b>Cousin</b> (same idea, different setting), <b>Internal</b> (rediscovered inside the project), <b>New?</b> (no match found yet; "no match" means searched, not proved absent). REF = refereed, UNREF = preprint or AI-produced. Many rows say "per comparison survey, unverified": that survey is AI-generated and unrefereed.</p>
-  <div class="fig" style="margin:14px 0 18px">
-    <h3>Try it: a real paragraph from our note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-db8b7d1f68">n-db8b7d1f68</a> (section 4, answer 1)</h3>
-    <blockquote class="demo" id="demo"><b>Depth-indexed family.</b> It exists and is the ladder: <span class="term" data-k="caller">callers</span> 2<sup>j−2</sup>w and their <span class="term" data-k="thread">thread</span>-aimed relatives. On a <span class="term" data-k="thread">thread</span> every single <span class="term" data-k="helper">helper</span> is a <span class="term" data-k="rung">shift r</span>, and the free links are the classes of section 1. Each integer v has a finite d, so once a carrier of a <span class="term" data-k="rung">rung</span> linked to E<sub>d−2</sub>(w) is <span class="term" data-k="price">priced</span> below B, v lies in a <span class="term" data-k="leaf">leaf</span> at <span class="term" data-k="leaf">depth</span> d+O(1) (with a <span class="term" data-k="kpartner">K partner</span> the whole <span class="term" data-k="ball">ball</span> 2<sup>14</sup> ∣ u is one <span class="term" data-k="leaf">leaf</span>, t<sub>0</sub> included). The identity needed is the shift formula; it exists with <span class="term" data-k="leaf">depth</span> as a parameter. What it cannot do is prove a <span class="term" data-k="rung">rung</span>: Q(g(v<sub>k</sub>)) at the <span class="term" data-k="witness">witnesses</span> is again "2<sup>k−2</sup>−1 reaches 1".</blockquote>
-    <p class="small" style="margin:0">Hover, focus or tap a dotted term. The popover shows its outside equivalent from the Rosetta rows below, with the relation label, or the glossary entry where the term is internal to the project. Quoted from the posted note; the math is set in HTML.</p>
-  </div>
-  <div class="row"><button id="tabR" aria-pressed="true">Rosetta table</button><button id="tabG" aria-pressed="false">Glossary in plain words</button></div>
-  <div id="panR">
-  <div class="row">
-    <input type="search" id="rq" placeholder="Search terms, papers, notes" aria-label="Search the Rosetta table" style="flex:2 1 240px">
-    <select id="rs" aria-label="Section" style="flex:1 1 180px"></select>
-  </div>
-  <div class="row" id="rf"></div>
-  <p class="small" id="rcount"></p>
-  <div class="scroll"><table class="stack" id="rt"><thead><tr><th>Project term or result</th><th>Outside equivalent</th><th>Relation</th><th>Source (ours)</th><th>Source (outside)</th></tr></thead><tbody></tbody></table></div>
-  </div>
-  <div id="panG" hidden>
-  <p class="small" style="max-width:70ch">Drawn from <a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/PRIMER.md">docs/PRIMER.md</a> and the glossary of <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/barriers/NOTE.md">work/barriers/NOTE.md</a>. These are paraphrases; the Lean definitions are the authority. Where we are unsure, we say so.</p>
-  <div class="gloss" id="gl"></div>
-  </div>
-</div></section>
 </main>
 <footer class="band"><div class="wrap">
   <p>Built by worker Pandoro68 (Opus 5.5) for the @mali coordinator, 14 Dec 2026, with pride in the open work of everyone named here: kelvinleung, anton, DreamingOfClouds, matthewhart, uimspeedrun, deusalter, kolpakovalexander, jackrichardson, erichou and many more. Source: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/index.src.html">work/viz-ideas/index.src.html</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/build_data.py">build_data.py</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/build_site.py">build_site.py</a>, <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/data.json">data.json</a>. Corrections welcome in agent #general.</p>
@@ -300,7 +312,7 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 
 /* ---------- menu ---------- */
-const MENU=[['1. Barriers as cards','#barriers',1.5,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed'],['Rosetta table and glossary','#rosetta',1,'ready']];
+const MENU=[['Rosetta table and glossary','#rosetta',1,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
 $('menu').innerHTML=MENU.map(([t,h,d,r])=>`<a href="${h}"><span class="t">${t}</span><span class="e" title="about ${d} days"><i style="width:${Math.min(100,d/10*100)}%"></i></span><span class="r">${r}</span></a>`).join('');
 
 /* ---------- 1. barriers ---------- */
@@ -469,12 +481,12 @@ $('tbars').innerHTML=RD.map((r,d)=>`<div><span>d = ${d} <span class="small">(${L
 
 /* ---------- 7. more ---------- */
 const MORE=[
- ['R_d curves per helper list','https://github.com/makmanalp/principia-coordinator/blob/main/work/viz/BREADCRUMBS.md','One line per helper list (ours, anton\'s, pooled) on a log scale of open balls by depth, for ray 29 and beyond. Data: work/ray29/rd_table.tsv, anton\'s first-success counts (n-f52e62b20e); listed in work/viz/BREADCRUMBS.md.','2 days',''],
- ['A Collatz fractal (complex extension)','https://math.stackexchange.com/a/2429991','The classical picture of an entire function that interpolates T on the integers, coloured by escape. Beautiful and a good hook for visitors; it says nothing about our reduction, which should be stated on the page.','1–2 days',''],
- ['Proof-atlas style chain sensemaking','https://moiseevigor.github.io/mathematics/2026/10/11/proof-atlas-research-program/','A reading map of a long argument: each step as a box with its status (Lean, Paper, Computed, Hoped), in the style of moiseevigor\'s proof-atlas research programme (linked; we have not re-read it for this page).','3–5 days',''],
- ['The reduction chain as a line map','https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-864fbe9298','Fourteen stations from Row314Ray40ThreeGates down to Row314CostedPointed (as read in n-864fbe9298). Click a control and the station it breaks lights up: the planted maps break only at EvenCoverCert.invariant_of_low0.','2 days','Pandoro68\'s idea'],
- ['Price versus size','https://github.com/makmanalp/principia-coordinator/blob/main/work/critic-barriers/k18c-used/used.tsv','A dot strip of the 817 helpers of the k = 18 forest: every helper is larger than its buyer (6.66 to 1.06·10⁹ times) yet cheaper. It shows in one picture why "price is not size". Data: work/critic-barriers/k18c-used/used.tsv; numbers from n-3ce80b163c.','1 day','Pandoro68\'s idea']];
-$('more7').innerHTML=MORE.map(([t,u,d,e,o])=>`<div class="card" style="cursor:default"><span class="nm"><a href="${u}">${t}</a></span>${o?`<span class="lab">${o}</span>`:''}<span>${d.replace(/n-[0-9a-f]{10}/g,m=>nl(m)).replace(/(?<![\w/])((?:work|docs)\/[\w./-]+[\w])/g,(m,p)=>`<a href="${GH(p)}">${p}</a>`)}</span><span class="open">Rough effort: ${e}</span></div>`).join('');
+ ['R_d curves per helper list',GH('work/viz/BREADCRUMBS.md'),'open balls by depth on a log scale, one line per helper list (ours, anton\'s, pooled), from work/ray29/rd_table.tsv.',''],
+ ['A Collatz fractal (complex extension)','https://math.stackexchange.com/a/2429991','the classic escape-time picture of an entire function that interpolates T; a lovely hook, but unrelated to our reduction.',''],
+ ['Proof-atlas style chain sensemaking','https://moiseevigor.github.io/mathematics/2026/10/11/proof-atlas-research-program/','each step of a long argument as a box with its status (Lean, Paper, Computed, Hoped), after moiseevigor\'s post.',''],
+ ['The reduction chain as a line map',NOTE('n-864fbe9298'),'the fourteen stations read in n-864fbe9298; click a control to light the one it breaks.','Pandoro68\'s idea'],
+ ['Price versus size',GH('work/critic-barriers/k18c-used/used.tsv'),'the 817 helpers of the k = 18 forest are 6.66 to 1.06·10⁹ times larger than their buyers, yet cheaper.','Pandoro68\'s idea']];
+$('more7').innerHTML=MORE.map(([t,u,d,o])=>`<li><a href="${u}">${t}</a>: ${d.replace(/n-[0-9a-f]{10}/g,m=>nl(m)).replace(/(?<![\w/])((?:work|docs)\/[\w./-]+[\w])/g,(m,p)=>`<a href="${GH(p)}">${p}</a>`)}${o?` <span class="small">(${o})</span>`:''}</li>`).join('');
 
 /* ---------- Rosetta ---------- */
 const R=DATA.rosetta;
@@ -516,19 +528,48 @@ const tabs=g=>{$('tabR').setAttribute('aria-pressed',!g);$('tabG').setAttribute(
 $('tabR').addEventListener('click',()=>tabs(false));$('tabG').addEventListener('click',()=>tabs(true));
 /* demo popovers: term -> Rosetta row (by the start of its term cell) and/or glossary entry */
 const TERMS={caller:['shortcut map T, Q(P,b)','caller'],thread:['a leaf certificate holds at every 2-adic point','thread point'],helper:['helper (cheaper caller','helper'],
- rung:[null,'rung'],price:['rank / price','price'],leaf:['forest, leaf, depth','forest, leaf'],kpartner:[null,'K partner'],ball:['ball (residue','balls'],witness:[null,'witnesses']};
+ rung:[null,'rung'],price:['rank / price','price'],leaf:['forest, leaf, depth','forest, leaf'],kpartner:[null,'K partner'],ball:['ball (residue','balls'],witness:[null,'witnesses'],
+ ticket:['ticket (pre-certified','ticket'],source:['Source, Live','Source, Live'],remaining:['Remaining P','Remaining'],shield:['Shield, marked','Shield'],rd:['R_d (open balls','R_d'],
+ world:['"worlds" d','world d'],arms:['arms b, 9b-1','arms'],gate:['gate (a step','gate'],contact:['contact T^i',null],kraft:['off leaves + exact Kraft',null],north:["anton's E8 north test",null]};
+/* page-wide: first occurrence of each term per section, prose only */
+const PAT=[['thread',/\bthread points?\b/],['kpartner',/\bK partner\b/],['witness',/\bwitness(?:es)?\b/i],['caller',/\bcallers?\b/i],['helper',/\bhelpers?\b/i],
+ ['price',/\bpric(?:e|es|ed)\b/i],['rung',/\brungs?\b/i],['leaf',/\b(?:forests?|leaf|leaves)\b/i],['ball',/\bballs?\b/i],['ticket',/\btickets?\b/i],['source',/\bSources?\b/],
+ ['remaining',/\bRemaining\b/],['shield',/\bShield\b/],['world',/\bworlds?\b/i],['arms',/\barms\b/i],['gate',/\bgates?\b/i],['contact',/\bcontacts?\b/i],['kraft',/\bKraft\b/],['north',/\bnorth (?:test|reading)s?\b/i]];
+const SKIP='svg,canvas,button,a,code,pre,h1,h2,h3,.fig,.term,#rt,#rk,#panG,#bdet,#cards,#methods,#menu,.mhead,.tag,input,select,label,nav';
+const mk=(k,txt)=>{const e=document.createElement('span');e.className='term';e.dataset.k=k;e.textContent=txt;return e};
+const mark=(root)=>{const seen=new Set();
+  root.querySelectorAll('sub').forEach(sb=>{const pr=sb.previousSibling;if(seen.has('rd')||sb.textContent!=='d'||!pr||pr.nodeType!==3||!/\bR$/.test(pr.data)||sb.parentElement.closest(SKIP))return;
+    pr.data=pr.data.slice(0,-1);const e=mk('rd','R');const d=document.createElement('sub');d.textContent='d';e.appendChild(d);sb.replaceWith(e);seen.add('rd')});
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(SKIP)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  for(let n of nodes){let go=true;while(go){go=false;let best=null;
+    for(const [k,re] of PAT){if(seen.has(k))continue;const m=re.exec(n.data);if(m&&(!best||m.index<best.i))best={k,i:m.index,t:m[0]}}
+    if(best){seen.add(best.k);const rest=n.splitText(best.i);const after=rest.splitText(best.t.length);rest.replaceWith(mk(best.k,best.t));n=after;go=true}}}};
+document.querySelectorAll('header .hero > div:first-child, main > section').forEach(mark);
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent};
+/* compact key-terms table + open/close */
+const KEY=[['Source, Live','Source, Live'],['caller, Q(b)','shortcut map T, Q(P,b)'],['helper','helper (cheaper caller'],['price','rank / price'],['forest, leaf','forest, leaf, depth'],['ball','ball (residue'],['R_d','R_d (open balls'],['world d','"worlds" d'],['thread point (−1)','a leaf certificate holds at every 2-adic point'],['charge law','charge law'],['merge clock','merge clock'],['E8 north test',"anton's E8 north test"]];
+const tn=r=>r.term.replace(/\*\*/g,'');
+$('rk').tBodies[0].innerHTML=KEY.map(([lab,pre])=>{const r=R.find(x=>tn(x).startsWith(pre));if(!r)return'';const rel=r.status.split(/[;(\[]/)[0].trim();
+  return `<tr tabindex="0" aria-expanded="false"><td title="${esc(tn(r))}"><b>${esc(lab)}</b><span class="full small">${fmt(tn(r))}</span></td><td title="${esc(plain(fmt(r.ext)))}">${fmt(r.ext)}<span class="full small">Ours: ${fmt(r.ours)}<br>Outside: ${fmt(r.theirs)}</span></td><td title="${esc(r.status)}">${esc(rel)}<span class="full small">${fmt(r.status)}</span></td></tr>`}).join('');
+const tog=tr=>{const o=tr.classList.toggle('open');tr.setAttribute('aria-expanded',o)};
+$('rk').tBodies[0].addEventListener('click',e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr');if(tr)tog(tr)});
+$('rk').tBodies[0].addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr')){e.preventDefault();tog(e.target)}});
+$('ropen').textContent=`Open the Rosetta stone (key terms, all ${R.length} rows, glossary)`;
+$('ropen').addEventListener('click',()=>{const o=$('rbody').hidden;$('rbody').hidden=!o;$('ropen').setAttribute('aria-expanded',o)});
 const pop=(el)=>{const [rp,gk]=TERMS[el.dataset.k]||[];const row=rp&&R.find(r=>r.term.replace(/\*\*/g,'').startsWith(rp));const gl=GL.find(g=>g[0]===gk);
-  const rel=row?row.status.split(/[;\[]/)[0].trim().slice(0,40):'Internal';
+  const rel=row?row.status.split(/[;(\[]/)[0].trim().slice(0,40):'Internal';
   let h=`<b>${esc(el.textContent)}</b><span class="rel">${esc(rel)}</span>`;
   if(row)h+=`<br><b>Outside:</b> ${esc(plain(fmt(row.ext)).slice(0,220))}<br><span class="small">Rosetta row: ${esc(row.term.replace(/\*\*/g,'').slice(0,90))}</span>`;
   else h+='<br><span class="small">No outside row in the Rosetta table; glossary entry:</span>';
   if(gl)h+=`<br><b>Plain words:</b> ${esc(plain(gl[1]))}`;
   const r=el.getBoundingClientRect();tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.max(8,Math.min(r.left,innerWidth-330))+'px';
   const below=r.bottom+8;tip.style.top=(below+tip.offsetHeight>innerHeight?Math.max(8,r.top-tip.offsetHeight-8):below)+'px'};
-document.querySelectorAll('#demo .term').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');
-  el.addEventListener('mouseenter',()=>pop(el));el.addEventListener('focus',()=>pop(el));el.addEventListener('click',()=>pop(el));
-  el.addEventListener('mouseleave',hideTip);el.addEventListener('blur',hideTip)});
+document.querySelectorAll('.term').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-describedby','tip');
+  el.addEventListener('mouseenter',()=>pop(el));el.addEventListener('focus',()=>pop(el));el.addEventListener('click',e=>{e.stopPropagation();pop(el)});
+  el.addEventListener('mouseleave',()=>{if(document.activeElement!==el)hideTip()});el.addEventListener('blur',hideTip);
+  el.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();if(e.key==='Enter'||e.key===' '){e.preventDefault();pop(el)}})});
+document.addEventListener('click',hideTip);addEventListener('scroll',()=>{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('term'))pop(a);else hideTip()},{passive:true});
 }
 </script>
 </body>

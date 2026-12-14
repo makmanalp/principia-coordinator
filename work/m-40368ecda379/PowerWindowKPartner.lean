@@ -82,6 +82,7 @@ theorem part_i :
   have e : 16 * (2 ^ d * w) = 2 ^ (4 + d) * w := by rw [pow_add]; ring
   rw [hsplit, iterate_add_apply, section_g, h, e, iterate_halve]
 
+set_option maxRecDepth 20000 in
 include hw hd in
 theorem part_ii :
     shortcutStep^[39 + d] (9 * (35487004778625621588274 + 51755759898040914149376 * v) - 1) =
@@ -89,11 +90,9 @@ theorem part_ii :
   have hsplit : 39 + d = (d - 14) + (14 + 39) := by omega
   have hp : 2 ^ d = 2 ^ 14 * 2 ^ (d - 14) := by rw [← pow_add]; congr 1; omega
   have hm : 1 ≤ 2 ^ (d - 14) * w := Nat.mul_pos (by positivity) hw.pos
-  have hw1 : 1 ≤ 3 ^ 12 * w := by have := hw.pos; positivity
-  have hu : 3 ^ 9 * (2 ^ d * w) - 620 = 3 ^ 9 * (2 ^ 14 * (2 ^ (d - 14) * w)) - 620 := by
-    rw [hp, Nat.mul_assoc]
-  have h7 : 3 ^ 12 * (2 ^ (d - 14) * w) - 1 = 2 ^ (d - 14) * (3 ^ 12 * w) - 1 := by
-    congr 1; ring
+  have hw1 : 1 ≤ 3 ^ 12 * w := Nat.mul_pos (by positivity) hw.pos
+  have hu : 2 ^ d * w = 2 ^ 14 * (2 ^ (d - 14) * w) := by rw [hp]; ring
+  have h7 : 3 ^ 12 * (2 ^ (d - 14) * w) = 2 ^ (d - 14) * (3 ^ 12 * w) := by ring
   have h3 : 3 ^ (d - 14) * (3 ^ 12 * w) = 3 ^ (d - 2) * w := by
     have hq : 3 ^ (d - 2) = 3 ^ 12 * 3 ^ (d - 14) := by rw [← pow_add]; congr 1; omega
     rw [hq]; ring

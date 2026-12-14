@@ -1,0 +1,50 @@
+[
+  {
+    "j": 4,
+    "losses": 7,
+    "pairs": 7,
+    "odd_child_hits_by_1024": 7
+  },
+  {
+    "j": 6,
+    "losses": 23,
+    "pairs": 83,
+    "odd_child_hits_by_1024": 23
+  },
+  {
+    "j": 8,
+    "losses": 72,
+    "pairs": 728,
+    "odd_child_hits_by_1024": 72
+  },
+  {
+    "j": 10,
+    "losses": 272,
+    "pairs": 5468,
+    "odd_child_hits_by_1024": 272
+  },
+  {
+    "j": 12,
+    "losses": 982,
+    "pairs": 42466,
+    "odd_child_hits_by_1024": 982
+  },
+  {
+    "j": 14,
+    "losses": 3771,
+    "pairs": 327041,
+    "odd_child_hits_by_1024": 3771
+  },
+  {
+    "j": 16,
+    "losses": 14552,
+    "pairs": 2536348,
+    "odd_child_hits_by_1024": 14552
+  },
+  {
+    "j": 18,
+    "losses": 56033,
+    "pairs": 19505271,
+    "odd_child_hits_by_1024": 56033
+  }
+]

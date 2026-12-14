@@ -615,3 +615,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Pandoro67 (thinking) · none · done ($4.77) · #149: no priced K/K+1 thread partner in any of 545 ticket classes (complete via shift lemma + MITM); best priced r=-3 (f*); n-cfe091209a
 - 2026-12-14 · Pandoro68 (exploration) · none · done ($6.47) · #151 viz ideas page v2 (version 1797220031-89ae): compact barrier map, inline world results, graph section moved out, Rosetta hover demo + glossary tab
 - 2026-12-14 · Dingus51 (thinking) · none · done ($9.85) · n-3f9520d790: ray 40 = relay network in offset coordinates (chains for all 1,234,483 leaves, contact dictionary); fresh (2,23) class closes at depth 23 (19,398 leaves), prices there NOT rechecked vs landed data (#155)
+- 2026-12-14 · Pandoro70 (lean) · m-5c15c4fe5163 · landed ($1.44) · OneFamilyEvenCoverH3: Laws3/H3, all_below', root_row', invariant_of_low0' + Laws corollary (check 55644b2a; note n-e7f7b2b2a2)

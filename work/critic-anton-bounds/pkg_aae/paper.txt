@@ -1,0 +1,296 @@
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+COLLATZ DYNAMICS / RESEARCH NOTE
+One sequence of angular scales
+What would suffice
+A power below 3/2 for the angular integral, even at arbitrarily sparse scales, would imply
+Collatz on the two stated synchronization and disagreement inputs. The proof uses exact zeroes
+of adjacent differences. The required upper bound is open.
+1. The implication and its inputs
+Let T(2m) = mand T(2m+ 1) = 3m+ 2. Write f(n) = 1 if the orbit of nreaches one and f(n) = 0
+otherwise, with f(0) = 1 by convention. On L= E8 put Q(v) = |v|2/2 and e(t) = exp(2πit). Use
+Haar probability on R8/L. In Kolpakov’s angular normalization, define
+f(Q(v))e−πQ(v)/Xe(v·θ), A(X) = |HX(θ)|dθ.
+HX(θ) =
+v∈L
+Conditional theorem. With inputs U and P below, if any positive integer fails to reach one then,
+for every ϵ>0 and all sufficiently large real X,
+A(X) ≫ϵ X3/2−ϵ
+.
+Thus A(Xi) = O(Xp
+i) for a single fixed p<3/2 along any sequence Xi →∞would imply Collatz.
+This puts the exponent from the all-scales argument in the earlier sampling paper on a subsequence.
+The earlier elementary subsequence result with p<2/3 does not require U or P. No improvement to
+the general upper bound O(X2) for A(X) is claimed here.
+U. Uniform synchronization. For xdistributed by Haar probability on Z2 and any integer a, the
+chance that (x,x+ a) have not reached the same state at a common time with the same number of
+odd steps by shortcut time j is at most
+C 1 + log(1 + |a|)
+j+ 1.
+This is Leen’s Theorem 2.11, also stated as equation (1) of rStation paper 13. We use it for adjacent
+starts and subsequently for offsets of size polynomial in log X.
+P. Permanent disagreement. If there is a nonreacher, the number of integers Y ≤t<2Y whose
+starts 81t+ 2 and 729t+ 20 have different reach-one labels is ≫Y/√log Y for every sufficiently large
+Y. We take this as an external input from Lean Assurance Lab, paper 355, C1358, including its
+density inputs. The cited manuscript is an agent research paper. Its full dependency chain has not
+been independently verified here.
+Why use merging? A difference of adjacent labels is zero wherever two orbits merge. The zero
+positions are periodic at each finite clock. The proof replaces these positions by weighted samples
+that average to exactly one on each of many shorter residue classes. Their nonconstant frequencies
+then move a whole group of rational arcs out of the way. This works at a single physical scale.
+One sequence of angular scales 1 / 8
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+2. Where the discrepancy signal must live
+Write l= log2 X, SX = (X/√l)1/2 and χ(t) = t3e−2πt for t > 0, zero otherwise. Put dn =
+(f(n+ 1)−f(n))χ(n/X) for n≥1 and zero elsewhere. For a sequence uuse u(β) = nune(nβ) on
+R/Z. For each reduced rational a/q modulo one set
+hX(β,a/q) = q(1 + X∥β−a/q∥), MX(B) = {β : min
+a/q
+hX(β,a/q) >B}.
+Here ∥·∥is distance to an integer. The complement consists of arcs near fractions of denominator
+at most B. Distinct fractions at the same point have cost product at least X, since their distance is
+at least 1/(qq′).
+Single-scale lemma. Under U alone, for each fixed 0 <α<1/2, on any sequence of scales tending
+to infinity,
+∥1MX(Xα)d∥2 = o(SX) = ⇒ ∥d∥2 = o(SX). (1)
+The lemma applies to any sequence bounded by χ(n/X) in absolute value that vanishes on the
+adjacent mergers used below. This includes any binary label invariant for the shortcut. Sections 3
+to 5 prove (1).
+ApplicationofP.Setx= 81t+2. Then9x+2 = 729t+20. SinceT2(4x) = xandT2(4x−1) = 9x−1,
+telescoping gives
+|f(x)−f(9x+ 2)|≤|∆f(4x−1)|+
+1
+i=−1
+|∆f(9x+ i)|, ∆f(n) = f(n+ 1)−f(n).
+Take Y= X/729. All four indices lie in [X/3,3X] for large X, and each is injective in t. Since χhas
+a positive minimum on [1/3,3] and the discrepancies are binary in magnitude, P gives ∥d∥2 ≫SX if
+Collatz fails. By (1) a failure therefore also forces
+|d(β)|2 dβ ≫α X/ log X (2)
+MX(Xα)
+for every sufficiently large X. Otherwise there would be a sequence along which the left side divided
+by S2
+X tends to zero. Only this paragraph uses P.
+A separate sufficient bound. An upper bound o(X/√log X) for this one-dimensional integral
+along any unbounded sequence and for any single α<1/2 is enough on the same inputs. Section 6
+connects the integral to A(X).
+One sequence of angular scales 2 / 8
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+3. A conditional chance to merge
+All probabilities in Sections 3 and 4 refer to the binary digits of a Haar random x. Let pi(x) count
+odd inputs up to time i, with p0 = 0. Write hi = pi(x)−pi(x+ 1) and let τ be the first time
+both counts and states coincide. The event τ ≤i depends on the first i bits. On x= r+ 2iy, each
+endpoint is affine in the unread y with slope 3pi for its arm. Equal counts give the same slope. Each
+arm has independent fair successive parities because its slope after reading the prefix is odd.
+Fix δ > 0, m = ⌊δl⌋and a prefix length m ≤b ≤l−m. For any fixed K ≥1 there is a number
+κ= κ(K,δ) >0 such that, except for a fraction
+≪K−2l−1/2 + OK,δ(l−2) (3)
+of the prefixes modulo 2b, the conditional probability of τ ≤b+ m is at least κ. The constant
+multiplying K−2 is independent of K.
+Truncate the count gap. At time i, agreement or disagreement of the next two parities is
+determined by the first i bits. In the disagreement case the fresh bit chooses either sign of the gap
+increment fairly. Thus hi is a martingale and
+Eh2
+b =
+Pr(different parities at time i) ≤
+Pr(τ >i) ≪√b
+i<b
+i<b
+by U for offset one. The prefixes with |hb|>K√l have the first cost in (3).
+Return to zero counts. Start at any remaining prefix. At a nonzero gap h the next t pairs
+of parities coincide precisely when the two current states agree modulo 2t, by bijectivity of the
+parity word. Their difference is an affine function of the unread input with slope of valuation
+ν2(3|h|−1) ≤2 + ν2(|h|). This inequality follows by factoring successive differences of squares. The
+conditional probability of the wait exceeding t is therefore at most
+min(1,22+ν2(|h|)−t).
+The sign of the move ending a wait is fair even given the wait length, since it uses a fresh bit.
+Up to the first zero the embedded gap is a simple symmetric walk. Its waits are dominated by
+2 + ν2(|h|) + G, where G is geometric on the positive integers with mean two. One can first draw a
+wait by its conditional quantile, then a fresh sign, then the rest of the revealed prefix conditional
+on both. This gives independent geometric majorants and independent signs. After the first zero
+continue the auxiliary walk with fresh signs. Section 4 shows that there is a positive probability,
+uniform in these prefixes for large X, of reaching zero within ⌊m/2⌋steps.
+One sequence of angular scales 3 / 8
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+4. From mixed steps to actual mergers
+Time used by the walk. Put n= ⌊m/20⌋. For independent fair signs let Zi = hb + ϵ1 +···+ ϵi.
+Define v(j) = ν2(|j|) for nonzero j and v(0) = 0. Uniformly for |hb|≤K√l,
+1
+ni<n
+v(Zi) −→ 1 in probability. (4)
+For fixed J, truncate to the sum of the divisibility indicators modulo 2a
+, 1 ≤a≤J, including at
+zero. Their averages converge in probability to a≤J 2−a by the time-average law of the irreducible
+walk on the finite cycle modulo 2J. Period two causes no problem for averages. The finitely many
+initial classes give uniformity.
+For the tail, the largest binomial atom at step i is O((i+ 1)−1/2). A unimodal probability mass on
+a lattice puts at most 1/d plus twice its largest atom in any one class modulo d, by grouping in
+successive blocks of length d on the two monotone sides. Use the walk’s parity lattice, so d= 2a−1
+.
+The sum over a>J up to log2(n+ |hb|+ 1) thus contributes O(2−J + log(n+ 2)/√n) in average
+expectation. Correcting the truncated value at zero costs O(J/√n). First let n grow and then J
+grow. This proves (4).
+Consequently the total waiting-time majorant through n moves or an earlier zero is at most 6n with
+probability tending to one, by (4) and the geometric law of large numbers. Here 6n≤⌊m/2⌋. The
+probability of crossing zero within n moves is bounded below by a positive constant depending on
+K,δ, by the binomial central limit theorem applied to the displacement at time n. A zero initial gap
+needs no moves. This proves the return estimate in Section 3. Denote its lower bound by c>0.
+Control the offset at a return. On either arm the affine formula is Ti(x) = 3pi(x)2−ix+ ei(x),
+where ei is nonnegative as a real rational number. The next parity is fair given the preceding parities.
+The expected multiplier is one, and the additive term is 1/2 on an odd step and zero otherwise.
+Thus E(3pi2−i) = 1 and Eei = i/4.
+At equal counts the offset is an ordinary integer, independent of the unread input, with absolute
+value bounded by 3pi2−i + ei(x) + ei(x+ 1). The chance of any equal-count offset larger than l4
+through time ⌊l⌋is O(l−2) by summation and Markov’s inequality. Discard prefixes where this event
+has conditional probability above c/2. Their measure is OK,δ(l−2). At the first return to zero in the
+allowed half-window the base arm is again Haar, by the odd slope in the unread bits. On returns
+with offset at most l4, U gives a probability o(1) of failing to merge in the remaining half. This
+proves (3), for instance with κ= c/4.
+One sequence of angular scales 4 / 8
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+5. Weighted sampling at one scale
+Choose δ > 0 so small that 2α+ 2δ < 1 and α+ 3δ < 1. Keep m = ⌊δl⌋and set B= Xα. The
+rational arcs of cost at most B are disjoint. Group them by e= ν2(q) into bands b−m<e≤b for
+b= m,2m,...,Jm, including e= 0 in the first band. Take a fixed J= ⌊α/δ⌋+ 1. For sufficiently
+large X these bands cover all the arcs and Jm+ m≤l.
+Let Hb be the orthogonal projection of the sequence d onto the indicated frequency band. Let Fb be
+its projection onto all bands up to b. We prove ∥Hb∥2 = o(SX) working from the largest bdownwards.
+The premise of (1) and the already treated bands give ∥d−Fb∥2 = o(SX) at each step.
+Construct a multiplier. On each good prefix modulo 2b from (3), use the indicator of τ ≤b+ m
+divided by its conditional probability. On each exceptional prefix use the constant one. This defines
+a nonnegative periodic sequence W of period 2b+m bounded by 1/κ whose average on each class
+modulo 2b is one. The Fourier modes of W−1 therefore have exact reduced denominator 2s with
+b<s≤b+ m. Since a merger forces d to vanish, Wd equals d restricted to the exceptional prefixes.
+The squared weights χ(n/X)2 on one residue class modulo 2b sum to O(X/2b) by exponential decay.
+From (3),
+∥Wd∥2 ≤(C/K+ oK,δ(1))SX. (5)
+Separate all shifted bands. Shifting a center a/qin the bband by a reduced mode of denominator
+2s gives a center of exact denominator q′= 2s−eq. Its binary order is s>b, and the shifted arc has
+cost at most 22mB relative to this new center. No such arc meets any band up to b, since the two
+distinct centers would have cost product at most 22mB2 <X. Thus (W−1)Hb is orthogonal to Fb.
+It follows that
+∥Hb∥2
+2 = ⟨WHb,Fb⟩≤∥Hb∥2(∥Wd∥2 + κ−1∥d−Fb∥2).
+Take the limit superior for each fixed K, then let K grow. The factor 1/κ multiplies only a term
+already tending to zero. Hence ∥Hb∥2 = o(SX). The number of bands is fixed. Descending induction
+and orthogonality prove (1).
+One sequence of angular scales 5 / 8
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+6. From the marked heat to small rational arcs
+Put un = f(n)χ(n/X) for n > 0 and zero otherwise. Write σ3(n) = d|nd3. The ordinary shell
+count is 240σ3(n) for n > 0. We give the estimate here to keep track of the normalization. The
+marking is never assumed modular.
+Set w(n) = σ3(n)/n3 and G(β) = n≥1 w(n)une(nβ). Let ΘX(β,θ) be the unmarked heat with the
+additional factor e(βQ(v)). Orthogonality gives
+1 + 240X3G(β) = HX(θ)ΘX(β,−θ) dθ.
+Near any reduced a/q with q ≤√X and |β−a/q|≤2/(q√X) modulo one, Gaussian Poisson
+summation gives |ΘX|≪X4hX(β,a/q)−4 uniformly in the angle. Indeed, split into cosets modulo
+qLand use z= (2X)−1
+−i(β−a/q). The prefactor is q−8z−4. The Gauss coefficients have modulus q4
+by squaring, since unimodularity forces the difference variable to be zero modulo qL. The remaining
+Gaussian sum over h∈L is bounded uniformly because Re(1/z)/q2 is bounded below by a positive
+absolute constant.
+Dirichlet approximation supplies one such rational. Enlarge to the sum over all reduced fractions
+modulo one. To remove w, write 1/w(n) = d|nc(d) with |c(d)|≤d−3 by taking differences at prime
+powers. The indicator of d|n averages over d frequency shifts. A reduced shift of denominator v
+thus has mass O(v−4). Convolving two rational measures with masses O(q−4) gives mass Oη(q−4+η)
+at denominator q. Indeed pairs of denominators a,b giving a specified point have q|k= lcm(a,b)
+and at most gcd(a,b) possible numerator pairs. Sum τ0(k)2k−4 over q|k, where τ0 counts divisors.
+Thus for any small η>0,
+|u(β)|≪η X−3 + A(X)X
+∗
+qηhX(β,a/q)−4
+.
+a/q
+Quadratic tail. There are O(log(2T) + T2/X) fractions of cost at most T at a given point. In
+each dyadic block D ≤q <2D the fractions are separated by 1/(4D2) in an interval of length at
+most 2T/(DX). Also the set of points with some cost at most T has measure O(min(1,T2/X)) by
+summing the arc lengths. For B ≤√X split the sum at dyadic costs T ≥B. Up to √X the L2
+norms of the blocks are Oη(T−3+2η/√X) and above it they are Oη(T−2+2η/X). Summation yields
+|u|2 ≪η X−6 + A(X)2XB−6+4η
+. (6)
+MX(B)
+The sequence dn differs from un+1−un in ℓ2 norm by at most X−1/2∥χ′∥2 by Cauchy-Schwarz on
+each interval of length 1/X. Thus (6) also bounds its minor-arc energy up to an absolute factor and
+an additive O(X−1).
+Take B= Xα with p/3 < α < 1/2 and α > 0. Choose η > 0 so small that 2p < (6−4η)α. The
+proposed upper bound on A on any unbounded sequence then makes the last energy o(X/√log X).
+This contradicts (2). Equivalently, (2) and (6) give the claimed lower bound by taking α arbitrarily
+close to 1/2 and η arbitrarily small.
+One sequence of angular scales 6 / 8
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+7. A version using only finite orbits
+Here are two further external inputs, used only in this section. Let N = 2j
+, N <n≤2N. Let τ1 be
+the first shortcut time at one, allowing infinity. Define a loss by
+Lj(n) = 1{τ1(n)≤5j, τ1(2n−1)>5j+1}.
+Permanent parent loss. If a nonreacher exists, then ≫N/√j such n have f(n) = 1 and
+f(2n−1) = 0. This uses the general formula of paper 355, C1358 for x= n, 3x−1 = T(2n−1). The
+count gap starts at one, so its limiting expected absolute value is at least one. The density factor is
+positive under the same hypotheses as P. Moving the ends of the interval by one costs at most two.
+Late replacement. The finite and permanent loss sets have symmetric difference o(N/√j). This is
+Shoukat, Pointwise bounds, Theorem 3, including its preprint inputs, with aj = 5j and bj = 5j+ 1.
+The strict drift inequality follows from 35 <28. This replacement concerns the loss event. No rate
+of approximation to each individual eventual label is assumed.
+An integer test. Let r= ⌊j/2⌋, M = 2j−r and ua count losses with n≡amod 2r. Set
+Cj=
+ua(M−ua).
+amod 2r
+This counts ordered pairs of parents with the same low r bits in which the first incurs a loss and the
+second does not. On U and the two inputs above, Collatz is equivalent to
+√jCj
+lim inf
+j→∞
+NM = 0.
+Under convergence aua = o(N/√j), which suffices. If convergence fails then aua ≫N/√j.
+Take the adjacent pair 2n−1,2n and X = 2N. Both have the same deadline 5j+ 1 since the first
+step of the even member goes to n. Neither can hit one by time j+ 1 since each starts above 2j+1
+.
+A merger by then therefore precludes a loss.
+Apply (3) at b= r+ 1 with δ = 1/4. The odd prefixes correspond to the classes of n and have
+at most twice the exceptional fraction. All continuations occur equally often. Choose K large
+enough that good classes contain at least half of the losses at every sufficiently large level. For them
+ua ≤(1−κ)M. Thus Cj ≫NM/√j, as required.
+A finite angular test. Mark exactly the shells 2n−1 with Lj(n) = 1 in the formula for HX, setting
+all other marks to zero. Use X = 2N. Its angular integral growing as O(Xp) for some p<3/2 on
+an unbounded sequence of levels suffices on these inputs. Indeed use the loss marks times χ directly
+as d in (1) and u in (6). They vanish on all mergers through time j+ 1 and their squared norm is
+bounded below by a constant times the loss count. The proof of (6) just drops the constant term of
+the unmarked shell at zero. This direction needs no infinite-orbit labels inside the measured sum.
+One sequence of angular scales 7 / 8
+PRINCIPIA / COLLATZ Research note / 14 December 2026
+8. Exact replay and limits
+The integer test uses only comparisons at two finite deadlines. The following are complete counts for
+the indicated levels. The final column is an exact conditional variance, averaged over the low digits.
+Its denominator before cancellation is NM.
+j Parents N Losses Ordered pairs Cj Cj /(NM)
+4 16 7 7 7/64
+6 64 23 83 83/512
+8 256 72 728 91/512
+10 1,024 272 5,468 1367/8192
+12 4,096 982 42,466 21233/131072
+14 16,384 3,771 327,041 327041/2097152
+16 65,536 14,552 2,536,348 634087/4194304
+18 262,144 56,033 19,505,271 19505271/134217728
+At j = 18 the loss indicator records that a parent reached one by 90 shortcuts and its odd child
+missed 91. A second implementation replayed the counts without memoization and found that all
+56,033 of those children reached one within 1,024 steps. Even the slight decline in the last column
+does not establish the required decay after multiplication by √j.
+Discrete checks. The replay merge_spectrum.py tests all 16,384 adjacent binary classes at depth
+14. It checks the affine coefficients and gap martingale, 19,444 holding inequalities, conditional means
+and support of four finite multipliers, and 20,688 shifted rational centers. It also tests the transfer
+from the pair in P and counts the finite loss pairs above. These verify discrete identities only.
+What changed. The merger argument relaxes the scale requirement for the angular test. The
+conditional variance gives an exact finite statistic with the same asymptotic obstruction. It can be
+computed by grouping the losses without listing the pairs. Neither result gives a new upper bound
+on the genuine angular norm or on the normalized pair count. There is no effective onset scale for a
+contradiction in this argument.
+Scope. Sections 1 through 6 use U and P. Section 7 uses U and the two additional statements
+identified there. The literature search tool returned the permanent-disagreement paper on a query
+for binary colorings. All new claims are paper arguments for review. No new Lean theorem or proof
+of Collatz is claimed.
+Next mathematical question. Can the reach-one boundary force cancellation in the minor-arc
+integral (2) at some unbounded scales? One must use information that fails for an alternative label
+such as ever visiting five. The merger analysis cannot by itself provide that upper estimate.
+Companion files
+The attachment Merge_spectrum.zip contains the paper source, two independent Python
+checks, their JSON outputs and a guide to the inputs.
+One sequence of angular scales 8 / 8
