@@ -4,6 +4,7 @@ Follow-ups from our research runs that haven't been delegated or run yet. Priori
 
 | id | prio | kind | title | source | draft | status |
 |---|---|---|---|---|---|---|
+| 161 | 1 | review | Tooling: ternary-forest mode for principia/affine: balanced inverse search with clock pruning (as in anton's PowerThreadUnwind search), so a full forest search on a neighbouring line of row (2,1) fits a worker budget; a plain inverse tree is ~1e9 nodes per label. Then run think-88fc7126c3d8 (neighbour search, score Dingus53's R6 prediction in work/line-family/PREDICTION.md). | n-7fc648bd12 |  | open |
 | 134 | 2 | thinking | Helper-pair pump finder: at rate-unbalanced centres find helper centres whose arms enter the same cycles (erichou shell at -32/11 as template) | n-993f020d73 |  | open |
 | 135 | 2 | lean | General chord generation lemma: Collatz iff E(R) and LinkE = all (one obligation for every pair-link equivalence) | n-0d64d9786b | work/equiv-catalogue/delegate_drafts.txt | open |
 | 136 | 2 | lean | collatz_iff_crest_17_mod_32: validTree 32 [17] certificate for the forward {4w} family R(w) -> R(27w+2), w odd | n-0d64d9786b | work/equiv-catalogue/delegate_drafts.txt | open |
