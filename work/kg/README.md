@@ -22,3 +22,8 @@ python3 -I work/kg/fetch_meta.py --refresh && ./p notes scan --max-pages 200 \
 Caveats: math fields come from keyword rules (heuristic, noisy); "abandoned?" can't be told apart from
 "waiting for a taker" (no public release history); campaign notes are undated; process notes (audits,
 receipts, indexes) are left out, though landing receipts become note-to-Lean edges.
+Fresh work: the main set is the top notes by citations, so new notes can't make it yet. On top of it the build keeps
+the best 80 notes of the last 24 h that cite the main set, every note named in docs/ROSETTA.md or docs/CONTROLS.md,
+and the last 24 h of landings (receipt -> source notes + Lean file). Refresh `./p lean index --refresh` first so new
+Lean files resolve. Cluster names in `cluster_names.json` are keyed by cluster index, which can shift when the node
+set changes: re-check them against `build_data.py --words` after every rebuild.

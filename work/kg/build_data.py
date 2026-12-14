@@ -24,7 +24,7 @@ DECL = re.compile(r"`([A-Z][A-Za-z0-9]+)\.([A-Za-z_][A-Za-z0-9_'.]*)`")
 ARX = re.compile(r"arXiv[:\s]*(\d{4}\.\d{4,5})|arxiv\.org/abs/(\d{4}\.\d{4,5})", re.I)
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s)\]>,;`*\"']+)")
 PART = re.compile(r"\b((?:lean|think|crit|explore)-[0-9a-f]{12})\b")
-CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT = 1450, 320, 260, 140
+CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT, CAP_FRESH = 1450, 320, 260, 140, 80
 # process notes (audits, recomputation batches, ledger / catch-up indexes, duplicate checks, triage, landing receipts)
 # are not drawn: they cite everything they audit and would swamp the graph. Their links are folded into edges
 # (a landing receipt that names a source note and a Lean file becomes a direct note -> file edge).
@@ -272,11 +272,48 @@ def main():
     cands = [n for n in info if n not in book and (indeg[n] >= 1 or info[n]["ext"] or n.startswith("c:") or info[n]["chan"] in ("critique", "explainers", "campaign-log"))]
     cands.sort(key=lambda n: -score(n))
     camp = [n for n in cands if n.startswith("c:")]  # the Astra campaign route notes: all of them (the early directions)
-    keep = camp + [n for n in cands if not n.startswith("c:")][:CAP_NOTES - len(camp)]
+    # fresh notes (last 36 h) can't be cited yet: keep those that cite a note, so the newest work shows up.
+    # A critique titled "... audit" is a review, not bookkeeping, when nothing else in BOOK matches.
+    tmax = max(x["t"] for x in info.values() if not x["approx_t"])
+    def bookish(n):
+        return n in book and not (info[n]["chan"] == "critique" and not BOOK.search(re.sub(r"\baudit", "", info[n]["title"], flags=re.I)))
+    # (the project posts thousands of notes a day, so take the best CAP_FRESH of the last 24 h by score,
+    # counting only citations into the main set)
+    rest0 = [n for n in cands if not n.startswith("c:")][:CAP_NOTES - len(camp) - CAP_FRESH]
+    K0 = set(camp) | set(rest0)
+    pool = [n for n, x in info.items() if not x["approx_t"] and x["t"] >= tmax - 24 * 3.6e6
+            and n not in K0 and not bookish(n) and any(c in K0 for c in x["cites"])]
+    def fscore(n):
+        x = info[n]
+        return (2 * min(6, sum(1 for c in set(x["cites"]) if c in K0)) + 1.5 * bool(x["lean"]) + 3 * bool(x["ext"])
+                + min(x["chars"], 9000) / 3000 + 3 * indeg[n] + (2 if x["chan"] == "critique" else 0))
+    fresh = sorted(pool, key=lambda n: -fscore(n))[:CAP_FRESH]
+    if "--fresh" in sys.argv:
+        rk = sorted(pool, key=lambda n: -fscore(n))
+        for q in sys.argv[sys.argv.index("--fresh") + 1:]:
+            print("fresh rank", q, rk.index(q) if q in rk else ("kept" if q in K0 else "not in pool"), "of", len(rk), file=sys.stderr)
+    # notes our curated maps name (docs/ROSETTA.md, docs/CONTROLS.md) are always drawn
+    docn = set()
+    for fn in ("docs/ROSETTA.md", "docs/CONTROLS.md"):
+        docn |= set(NID.findall(open(os.path.join(ROOT, fn), encoding="utf-8").read()))
+    fresh += sorted(n for n in docn if n in info and n not in K0 and n not in fresh and not bookish(n))
+    # today's landings: a receipt of the last 24 h naming at most 3 notes and a Lean file keeps its source notes
+    # and the file (most recent first, at most CAP_FRESH files)
+    fresh_lean = []
+    for b in sorted((b for b in book if not info[b]["approx_t"] and info[b]["t"] >= tmax - 24 * 3.6e6 and info[b]["lean"]),
+                    key=lambda b: -info[b]["t"]):
+        src = [c for c in info[b]["cites"] if c in info and not bookish(c)]
+        if 1 <= len(src) <= 3 and len(fresh_lean) < CAP_FRESH:
+            fresh_lean += [st for st in info[b]["lean"][:2] if st not in fresh_lean]
+            fresh += [c for c in src if c not in K0 and c not in fresh]
+    stats_fresh_lean = len(fresh_lean)
+    book -= set(fresh)
+    keep = camp + rest0 + fresh
+    stats_fresh = len(fresh)
     for n in keep:  # field keyword scores, only for drawn notes (slow regexes)
         info[n]["fsc"] = field_scores(info[n]["fb"], info[n]["title"])
     K = set(keep)
-    stats = {"notes_total": len(info), "notes_process": len(book), "notes_candidates": len(cands), "notes_kept": len(keep),
+    stats = {"notes_total": len(info), "notes_process": len(book), "notes_candidates": len(cands), "notes_kept": len(keep), "notes_fresh": stats_fresh, "lean_landed_today": stats_fresh_lean,
              "by_channel_total": Counter(x["chan"] for x in info.values()), "by_channel_kept": Counter(info[n]["chan"] for n in keep)}
 
     # ---- edges among kept notes
@@ -291,6 +328,7 @@ def main():
         if any(c in K for c in info[b]["cites"]):
             lc.update(set(info[b]["lean"]))
     lean_keep = [st for st, c in sorted(lc.items(), key=lambda kv: (-kv[1], kv[0])) if c >= 2][:CAP_LEAN]
+    lean_keep += sorted(({st for n in fresh for st in info[n]["lean"]} | set(fresh_lean)) - set(lean_keep))  # files named by fresh notes or landed today
     LK = set(lean_keep)
     for n in keep:
         for st in info[n]["lean"]:
