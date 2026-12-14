@@ -15,6 +15,7 @@ data = json.load(open(dpath, encoding="utf-8"))
 data["rosetta"] = build_data.rosetta()
 data["matrix"] = build_data.matrix()
 data["barriers"] = build_data.barriers()
+data["tiles"] = build_data.tiles()
 json.dump(data, open(dpath, "w", encoding="utf-8"), separators=(",", ":"))
 
 s = open(os.path.join(here, "index.src.html"), encoding="utf-8").read()
@@ -24,4 +25,4 @@ assert s.count("/*DATA*/") == 1
 d = d.replace("</", "<\\/")  # keep the JSON from closing the script tag
 open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(s.replace("/*DATA*/", d))
 print("index.html", len(s) + len(d), "bytes | rosetta", len(data["rosetta"]), "| matrix", len(data["matrix"]["cells"]),
-      "| barriers", len(data["barriers"]["cells"]), "+", len(data["barriers"]["special"]), "special")
+      "| barriers", len(data["barriers"]["cells"]), "+", len(data["barriers"]["special"]), "special | tiles", len(data["tiles"]["tiles"]))

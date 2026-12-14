@@ -138,6 +138,16 @@ table.hm{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:2
 .hleg i{display:inline-block;width:34px;height:16px;border-radius:3px;font:500 9.5px/16px var(--mono);font-style:normal;text-align:center;color:var(--ink);position:relative}
 .hdet{min-height:3.4em;margin-top:10px;font-size:14.5px;line-height:1.5;padding:8px 10px;border-radius:10px;background:var(--soft)}
 .dl{font:500 13px var(--mono)}
+.tb{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-width:760px}
+.tb .gh{grid-column:span 8;display:flex;justify-content:space-between;font:600 12px var(--body);color:var(--muted);margin-top:6px}
+.tb button{min-height:34px;border-radius:5px;font:500 12px/1 var(--mono);color:var(--ink);border:1px solid transparent;cursor:pointer;padding:0}
+.tb button:hover,.tb button.on{outline:2px solid var(--ink);outline-offset:0}
+.t-0{background:transparent;border-color:var(--line)!important;color:var(--muted)!important}
+.t-05{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--s1) 45%,var(--panel)) 0 4px,transparent 4px 9px);border-color:var(--line)!important}
+.t-1{background:color-mix(in srgb,var(--s4) 42%,var(--panel))}
+.t-2{background:color-mix(in srgb,var(--s1) 58%,var(--panel))}
+.t-3{background:color-mix(in srgb,var(--s3) 60%,var(--panel))}
+.hleg i.t-0,.hleg i.t-05{border:1px solid var(--line)}
 .spec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 @media(max-width:760px){.spec{grid-template-columns:minmax(0,1fr)}}
 .spec details{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:14px;background:var(--panel)}
@@ -182,7 +192,7 @@ footer{font-size:14px;color:var(--muted)}
   </div>
 </div></header>
 <nav class="scroll" aria-label="Sections">
-  <a href="#rosetta">Rosetta</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
+  <a href="#rosetta">Rosetta</a><a href="#tiles">H1 tiles</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
 </nav>
 <main>
 
@@ -203,6 +213,17 @@ footer{font-size:14px;color:var(--muted)}
   <div class="row" id="rf"></div>
   <p class="small" id="rcount"></p>
   <div class="scroll"><table class="stack" id="rt"><thead><tr><th>Project term or result</th><th>Outside equivalent</th><th>Relation</th><th>Source (ours)</th><th>Source (outside)</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</div></section>
+
+<section class="idea band" id="tiles"><div class="wrap">
+  <div class="ihead"><h2>H1 tile board (kolpakov's partition)</h2><span class="tag">40 tiles of the height-one buyers B = 82 + 576u; board as of 14 Dec 22:12 UTC (Pandoro91, Opus 5.5)</span></div>
+  <p class="lead">kolpakov's partition, claimed in his repo (not public to us); colours show how much has been independently checked. He counts 21 of 40 tiles closed, and 143 (or 145, under a least-failure hypothesis) of 423 exact (k,ℓ) families (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571">board post</a>). Buyers (one-link reductions, Burson) are inputs B where B and 9B−1 must share every orbit-invariant label. Rank and leftover obligations not confirmed: the board post itself lists a separate Sparse (density-zero set) callback as still open.</p>
+  <div class="fig">
+    <div class="hleg" id="tbleg"></div>
+    <div class="tb" id="tb"></div>
+    <div class="hdet" id="tbd" aria-live="polite"><span class="small">Hover a tile for its row, status and sources; click to keep it here.</span></div>
+    <p class="small" style="margin:10px 0 0"><a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/tiles.json">data: tiles.json</a> · <span id="tbscope"></span></p>
   </div>
 </div></section>
 
@@ -358,7 +379,7 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 
 /* ---------- menu ---------- */
-const MENU=[['Rosetta table','#rosetta',1,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
+const MENU=[['Rosetta table','#rosetta',1,'ready'],['H1 tile board','#tiles',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
 $('menu').innerHTML=MENU.map(([t,h,d,r])=>`<a href="${h}"><span class="t">${t}</span><span class="e" title="about ${d} days"><i style="width:${Math.min(100,d/10*100)}%"></i></span><span class="r">${r}</span></a>`).join('');
 
 /* ---------- 1. barriers ---------- */
@@ -680,6 +701,34 @@ addEventListener('hashchange',readHash);
 if(hashKey()){readHash();addEventListener('load',()=>{if(rk)$('rpin').scrollIntoView({block:'start'})})}
 window.__rosetta={show:k=>rShow(k),clear:()=>rClear(),state:()=>({k:rk,hash:location.hash,open:!$('rbody').hidden,rows:$('rt').tBodies[0].rows.length,keys:$('rt').classList.contains('keys'),plain:$('rt').querySelectorAll('.plainw').length,pin:$('rpin').hidden?'':$('rpin').textContent,y:Math.round($('rpin').getBoundingClientRect().top),on:document.querySelectorAll('.term.on').length})};
 document.addEventListener('click',hideTip);addEventListener('scroll',()=>{const a=document.activeElement;if(a&&a.classList&&a.classList.contains('term'))pop(a);else hideTip()},{passive:true});
+/* H1 tile board (kolpakov's 40 tiles), from tiles.json via build_site.py */
+(()=>{const T=DATA.tiles;if(!T)return;const L=T.tiles,box=$('tb'),det=$('tbd');
+ const cls=t=>'t-'+String(t.trust).replace('.','');
+ const KEY=[[0,'open (kolpakov)'],[0.5,'open, one piece replayed'],[1,'closed: claimed by kolpakov'],[2,'closed: replayed by us or others'],[3,'closed: landed in Lean']];
+ const n=v=>L.filter(t=>t.trust===v).length;
+ $('tbleg').innerHTML=KEY.map(([v,w])=>`<span><i class="t-${String(v).replace('.','')}"></i>${w} (${n(v)})</span>`).join('');
+ const by=f=>L.filter(t=>t.family===f);const B=by('binary'),Te=by('ternary'),M=by('match');
+ const btn=t=>`<button class="${cls(t)}" data-id="${t.id}" aria-label="${esc(t.id+' '+t.label+': '+t.kolpakov)}">${esc(t.label)}</button>`;
+ let h=`<div class="gh"><span>First different bit (B01–B24)</span><span>24 tiles</span></div>`+B.map(btn).join('');
+ h+=`<div class="gh"><span>First different ternary digit (T1.1–T7.2) · 14 tiles</span><span>Match · 2</span></div>`;
+ for(const b of [1,2]){h+=Te.filter(t=>t.id.endsWith('.'+b)).map(btn).join('')+btn(M[b-1])}
+ box.innerHTML=h;
+ const lk=(u,w)=>`<a href="${u}" target="_blank" rel="noopener">${esc(w)}</a>`;
+ const show=t=>{let o=`<b>${esc(t.id)} ${esc(t.label)}</b> · ${esc(t.row)} · kolpakov: <b>${esc(t.kolpakov)}</b>`;
+  if(t.residue)o+=`<br>Class: <code>${esc(t.residue)}</code>`;
+  if(t.how)o+=`<br>${esc(t.how)}`;
+  if(t.replay)o+=`<br>Replayed: ${esc(t.replay.what)} (${lk(t.replay.link,t.replay.note)})`;
+  if(t.partial)o+=`<br>Partly replayed: ${esc(t.partial.what)} (${lk(t.partial.link,t.partial.note)})`;
+  if(t.lean)o+=`<br>Lean: ${esc(t.lean)}`;
+  o+=`<br><span class="small">Project dashboard, Guarded view: ${esc(t.platform_guarded)}. Status: ${lk(t.source.link,t.source.status)}. Label: ${esc(t.source.label)}.${t.naming?' '+esc(t.naming):''}</span>`;
+  det.innerHTML=o};
+ let pin=null;
+ box.addEventListener('mouseover',e=>{const b=e.target.closest('button');if(b&&!pin)show(L.find(t=>t.id===b.dataset.id))});
+ box.addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&!pin)show(L.find(t=>t.id===b.dataset.id))});
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  if(pin===b.dataset.id){pin=null;return}pin=b.dataset.id;b.classList.add('on');show(L.find(t=>t.id===pin))});
+ $('tbscope').textContent=`${L.length} tiles; no Lean file closes a whole tile yet; densities unknown, so cells are equal. The project's own dashboard (Guarded view) is a different measure: it marks 12 tiles where linked Lean theorems rule out every Source (a configuration passing all landed filters).`;
+})();
 }
 </script>
 </body>

@@ -8,6 +8,7 @@ Writes data.json beside this file:
   forest   - the k = 18 Shield sub-ray forest (110 leaves, work/critic-barriers/k18c-used/leaves.txt)
   matrix   - the 17 x 13 cheap-tests matrix (work/matrix/matrix.json)
   barriers - the barriers x approaches table v2 (work/barriers-table/barriers.json)
+  tiles    - kolpakov's 40-tile H1 board, hand-parsed from his posts (tiles.json beside this file)
 build_site.py refreshes rosetta, matrix and barriers from their sources on every build (no network), so
 this script is only needed to refresh the graph and the forest.
 Run from the repo root:  python3 -I work/viz-ideas/build_data.py
@@ -47,6 +48,14 @@ def rosetta():
             r["key"] = key
         rows.append(r)
     return rows
+
+
+
+def tiles():
+    """kolpakov's 40-tile H1 board (tiles.json, parsed by hand from chat posts; every tile has a source)."""
+    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tiles.json"), encoding="utf-8"))
+    assert len(d["tiles"]) == 40 and all(t.get("source") for t in d["tiles"])
+    return d
 
 
 def cache_index():
@@ -212,7 +221,7 @@ def barriers():
 
 if __name__ == "__main__":
     ros = rosetta()
-    data = {"rosetta": ros, "graph": graph(ros=ros), "forest": forest(), "matrix": matrix(), "barriers": barriers()}
+    data = {"rosetta": ros, "graph": graph(ros=ros), "forest": forest(), "matrix": matrix(), "barriers": barriers(), "tiles": tiles()}
     json.dump(data, open(OUT, "w"), separators=(",", ":"))
     g = data["graph"]
     print("rosetta rows", len(data["rosetta"]), "| graph nodes", len(g["nodes"]), "edges", len(g["edges"]), Counter(n["kind"] for n in g["nodes"]),

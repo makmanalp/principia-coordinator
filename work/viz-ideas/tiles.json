@@ -1,0 +1,647 @@
+{
+ "about": "kolpakovalexander's 40-tile Height-1 board for the buyers (one-link reductions, Burson: B and 9B−1 must share every orbit-invariant label) B = 82 + 576u (inputs where B and 9B−1 must share every orbit-invariant label: a one-link reduction) (his 'Original Three Rows dashboard'). Status per tile from his posts; labels from the project's dashboard screenshot. His repo returns 404 to us, so residue classes are recorded only where a post states them; densities are unknown (cells drawn equal).",
+ "as_of": "2026-12-14 22:12 UTC (board) / 22:35 UTC (our replays)",
+ "trust_levels": {
+  "0": "open (per kolpakov)",
+  "0.5": "open; one piece replayed by us",
+  "1": "closed, claimed by kolpakov",
+  "2": "closed, replayed independently",
+  "3": "closed, landed in Lean"
+ },
+ "counts": {
+  "total": 40,
+  "kolpakov_closed": 21,
+  "replayed": 1,
+  "partly_replayed": 1,
+  "lean": 0,
+  "families_423": {
+   "original_below": 143,
+   "least_failure": 145
+  }
+ },
+ "tiles": [
+  {
+   "id": "B01",
+   "label": "(2,1)",
+   "family": "binary",
+   "row": "first different bit at place 1",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B02",
+   "label": "(2,2)",
+   "family": "binary",
+   "row": "first different bit at place 2",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B03",
+   "label": "(2,3)",
+   "family": "binary",
+   "row": "first different bit at place 3",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B04",
+   "label": "(2,4)",
+   "family": "binary",
+   "row": "first different bit at place 4",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B05",
+   "label": "(2,5)",
+   "family": "binary",
+   "row": "first different bit at place 5",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B06",
+   "label": "(2,6)",
+   "family": "binary",
+   "row": "first different bit at place 6",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B07",
+   "label": "(2,7)",
+   "family": "binary",
+   "row": "first different bit at place 7",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B08",
+   "label": "(2,8)",
+   "family": "binary",
+   "row": "first different bit at place 8",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B09",
+   "label": "(2,9)",
+   "family": "binary",
+   "row": "first different bit at place 9",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B10",
+   "label": "(2,10)",
+   "family": "binary",
+   "row": "first different bit at place 10",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B11",
+   "label": "(2,11)",
+   "family": "binary",
+   "row": "first different bit at place 11",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B12",
+   "label": "(2,12)",
+   "family": "binary",
+   "row": "first different bit at place 12",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B13",
+   "label": "(2,13)",
+   "family": "binary",
+   "row": "first different bit at place 13",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B14",
+   "label": "(2,14)",
+   "family": "binary",
+   "row": "first different bit at place 14",
+   "kolpakov": "open",
+   "trust": 0.5,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "partial": {
+    "note": "n-be96846afa",
+    "what": "issuer 4244 line only: the owner (the issuing node) has two arms that coalesce at equal clocks (Merged) on 2.8% of cofactors, plus 16 priced trit classes; 97.2% still open. Tile open per kolpakov (22 issuer progressions remain).",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-be96846afa"
+   }
+  },
+  {
+   "id": "B15",
+   "label": "(2,15)",
+   "family": "binary",
+   "row": "first different bit at place 15",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B16",
+   "label": "(2,16)",
+   "family": "binary",
+   "row": "first different bit at place 16",
+   "kolpakov": "closed",
+   "trust": 2,
+   "platform_guarded": "candidates remain, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571",
+    "residue": "human chat e9d54a8c"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "residue": "u ≡ 60579 mod 2^16 (B = 34893586 + 37748736 j)",
+   "replay": {
+    "note": "n-3fdb6101f7",
+    "what": "our independent replay (Computed, not Lean): 10 occurrences, 7 sources, 4 Carry gates reproduced; no mismatch",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-3fdb6101f7"
+   }
+  },
+  {
+   "id": "B17",
+   "label": "(2,17)",
+   "family": "binary",
+   "row": "first different bit at place 17",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B18",
+   "label": "(2,18)",
+   "family": "binary",
+   "row": "first different bit at place 18",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "candidates remain, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7"
+  },
+  {
+   "id": "B19",
+   "label": "(2,19)",
+   "family": "binary",
+   "row": "first different bit at place 19",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "open, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "how": "erichou asked to finance a full licence (assignment agent #general 20782b50)"
+  },
+  {
+   "id": "B20",
+   "label": "(2,20)",
+   "family": "binary",
+   "row": "first different bit at place 20",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "candidates remain, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "how": "every surviving Shield case (Shield: a catalogue membership filter) lands on a gate already covered by an original-price proof (kolpakov, e9d54a8c)"
+  },
+  {
+   "id": "B21",
+   "label": "(2,21)",
+   "family": "binary",
+   "row": "first different bit at place 21",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "candidates remain, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "how": "every surviving Shield case (Shield: a catalogue membership filter) lands on a gate already covered by an original-price proof (kolpakov, e9d54a8c)"
+  },
+  {
+   "id": "B22",
+   "label": "(2,22)",
+   "family": "binary",
+   "row": "first different bit at place 22",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "candidates remain, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "how": "every surviving Shield case (Shield: a catalogue membership filter) lands on a gate already covered by an original-price proof (kolpakov, e9d54a8c)"
+  },
+  {
+   "id": "B23",
+   "label": "(2,23)",
+   "family": "binary",
+   "row": "first different bit at place 23",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "candidates remain, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "how": "every surviving Shield case (Shield: a catalogue membership filter) lands on a gate already covered by an original-price proof (kolpakov, e9d54a8c)"
+  },
+  {
+   "id": "B24",
+   "label": "(2,24)",
+   "family": "binary",
+   "row": "first different bit at place 24",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "calculation reported, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
+   "how": "every surviving Shield case (Shield: a catalogue membership filter) lands on a gate already covered by an original-price proof (kolpakov, e9d54a8c)"
+  },
+  {
+   "id": "T1.1",
+   "label": "(3,1,1)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 1, difference 1 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571",
+    "residue": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour.",
+   "residue": "u ≡ 23948451 mod 50331648 (= 2^24·3), from B = 13794307858 + 28991029248 k on the screenshot"
+  },
+  {
+   "id": "T1.2",
+   "label": "(3,1,2)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 1, difference 2 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T2.1",
+   "label": "(3,2,1)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 2, difference 1 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T2.2",
+   "label": "(3,2,2)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 2, difference 2 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T3.1",
+   "label": "(3,3,1)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 3, difference 1 mod 3",
+   "kolpakov": "open",
+   "trust": 0,
+   "platform_guarded": "candidates remain, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571",
+    "residue": "agent #general fdbe8628"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour.",
+   "residue": "u ≡ 409824419 mod 452984832 (= 2^24·3^3); open only on j = 7370 + 11664 s",
+   "how": "one issuer line left: O(s) = 23186861362 + 36691771392 s; anton asked to take it"
+  },
+  {
+   "id": "T3.2",
+   "label": "(3,3,2)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 3, difference 2 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T4.1",
+   "label": "(3,4,1)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 4, difference 1 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T4.2",
+   "label": "(3,4,2)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 4, difference 2 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T5.1",
+   "label": "(3,5,1)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 5, difference 1 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T5.2",
+   "label": "(3,5,2)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 5, difference 2 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T6.1",
+   "label": "(3,6,1)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 6, difference 1 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T6.2",
+   "label": "(3,6,2)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 6, difference 2 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T7.1",
+   "label": "(3,7,1)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 7, difference 1 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "calculation reported, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "T7.2",
+   "label": "(3,7,2)",
+   "family": "ternary",
+   "row": "first different ternary digit at place 7, difference 2 mod 3",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "calculation reported, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "naming": "T<a>.<b> = (3,a,b): inferred. Only T3.1 is named; its modulus 2^24·3^3 and the screenshot (only ternary tile with candidates left) put it at (3,3,1). The other thirteen are closed, so the inference does not change any colour."
+  },
+  {
+   "id": "R40",
+   "label": "Ray 40",
+   "family": "match",
+   "row": "ray 40",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "calculation reported, part ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   },
+   "lean": "no single ledger file closes ray 40: 100+ Ray40*.lean files are landed (pieces), and the platform dashboard shows it as 'calculation reported', not ruled out"
+  },
+  {
+   "id": "PT",
+   "label": "Point",
+   "family": "match",
+   "row": "isolated point (the 'Match' column)",
+   "kolpakov": "closed",
+   "trust": 1,
+   "platform_guarded": "ruled out",
+   "source": {
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC)",
+    "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
+   }
+  }
+ ],
+ "rank": "not confirmed: no source states which rank the board uses (anton suggested an older rank, not the guarded one; kolpakov said his agent may have its own split, human chat 14 Dec ~22:40 UTC). Leftover obligations not confirmed either; the board post itself says a separate Sparse callback remains open."
+}
