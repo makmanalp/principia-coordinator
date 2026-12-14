@@ -1,0 +1,51 @@
+== A. one-point plants P_m = 'orbit avoids m' on x_t = 991+1458t, 0 < t <= 200000
+  m      fwd     rev   fwd(cut) rev(cut)  sum1/t fwd  rev   rev-fwd  signchanges max|rev-fwd|
+  5       8998    9016    8906    8943    0.435  1.021      18    30    171
+  7      23578   23567   23355   23360    2.190  1.175     -11    98    237
+  11     37799   37800   37444   37484    3.289  2.871       1    41    286
+  13     37827   37891   37478   37586    3.310  2.899      64   143    307
+  17     38369   38375   38014   38062    3.306  2.913       6   129    241
+  19     22546   22580   22341   22381    1.367  1.527      34    90    171
+  23     38202   38132   37876   37787    2.790  3.671     -70   199    267
+  25      4849    4833    4806    4786    0.243  0.365     -16    57     84
+  29     27291   27235   27037   27002    1.760  2.313     -56   175    154
+  31     13092   12914   12988   12784    1.192  0.719    -178     2    314
+  35     38596   38531   38266   38181    2.812  3.712     -65   269    316
+  37     22408   22416   22201   22219    2.161  1.130       8   123    239
+  41      8469    8522    8394    8435    0.544  0.453      53    61    158
+  49     18646   18821   18465   18640    1.984  0.966     175    59    252
+  65     18408   18543   18228   18364    1.979  0.952     135    47    221
+  101    18932   18973   18752   18805    1.172  1.205      41    48    175
+  257     2254    2287    2229    2266    0.148  0.092      33     9     61
+  1001    1082    1113    1071    1104    0.047  0.050      31     7     44
+  dyadic blocks for m=5: j, #t in [2^j,2^(j+1)), share fwd, share rev
+   j= 9  n=   512  fwd 0.0332  rev 0.0605
+   j=10  n=  1024  fwd 0.0430  rev 0.0479
+   j=11  n=  2048  fwd 0.0454  rev 0.0493
+   j=12  n=  4096  fwd 0.0398  rev 0.0522
+   j=13  n=  8192  fwd 0.0424  rev 0.0477
+   j=14  n= 16384  fwd 0.0466  rev 0.0452
+   j=15  n= 32768  fwd 0.0457  rev 0.0438
+   j=16  n= 65536  fwd 0.0453  rev 0.0454
+   j=17  n= 68929  fwd 0.0448  rev 0.0443
+== B. world 3x+5, label 'reaches 1': share reaching 1 below 2^20 = 0.1411
+  fwd (x reaches, 9x not) 18403  rev 18397  both fail 153484  of 200000;  sum 1/t: 1.100, 0.966
+== C. planted powers of 3 (T(3^j)=3^(j+1), j>=2): starts on the line that are a planted point: 0
+  after one T-step every x_t and 9x_t is prime to 3 (asserted for t <= 200000), so the planted orbit is never met;
+  both failure sets are empty there as far as 3x+1 itself is verified, while the planted map has a divergent orbit.
+== D. label identities (P(3y),P(y)) = (P(z),P(3z)) = (P(27w-1),P(9w-1)), planted label m=5, a < 3000
+  exceptional a (label not invariant at 5): []
+  (P(1+729u),P(2+729u)) vs (P(x_t),P(9x_t)), u=87+128t, t<3000: exceptional t: []
+== E. cycle sum rule: sum over odd-type states of ln(1 + c(n)/(3n)) = l ln2 - q ln3 =: eps;
+   with c = 1 and all states >= R it forces 0 < eps <= q/(3R). Exact identity: 2^l * prod(n) = prod(3n + c).
+  T_5 plant {m,2m}             l=2   q=1   eps= 0.287682  q/(3R)=6.667e-02  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  T_7 plant {m,2m}             l=2   q=1   eps= 0.287682  q/(3R)=4.762e-02  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  T_1001 plant {m,2m}          l=2   q=1   eps= 0.287682  q/(3R)=3.330e-04  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x+5 cycle min 19            l=5   q=3   eps= 0.169899  q/(3R)=5.263e-02  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x+5 cycle min 23            l=5   q=3   eps= 0.169899  q/(3R)=4.348e-02  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x+5 cycle min 187           l=27  q=17  eps= 0.038565  q/(3R)=3.030e-02  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x+5 cycle min 347           l=27  q=17  eps= 0.038565  q/(3R)=1.633e-02  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x-1 cycle min 5             l=3   q=2   eps=-0.117783  q/(3R)=1.333e-01  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x-1 cycle min 17            l=11  q=7   eps=-0.065667  q/(3R)=1.373e-01  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x-7153 cycle min 1568693    l=19  q=12  eps=-0.013551  q/(3R)=2.550e-06  c=1 window 0<eps<=q/(3R): VIOLATED (the rule sees it)
+  3x+1 cycle {1,2}             l=2   q=1   eps= 0.287682  q/(3R)=3.333e-01  c=1 window 0<eps<=q/(3R): inside

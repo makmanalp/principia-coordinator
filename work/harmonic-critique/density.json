@@ -1,0 +1,1 @@
+{"quantity": "fail", "bound": "<=", "f": "x/(log(x)**1.5)", "xmin": 1024, "step": 1, "odd": false}
