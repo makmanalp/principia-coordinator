@@ -5,8 +5,8 @@ usage: python3 -I b19_controls.py GRID.tsv.gz GRID.txt BIN TMPDIR
  A. bit-for-bit: Python literal reference vs C (fast and --literal) on slices of every assigned shard
     (low, middle, top of the 2^29 range), comparing the class byte per k (0 unpaid / 1 old / 2 new).
  B. literal masks: Python with ALL 6341 congruences tested per t (no compatibility prefilter) vs C.
- C. planted/negative: (0) intercept +1 is invisible (consecutive integers coalesce), (1) bump one buyer
-    intercept by 2 or 3, (2) bump the issuer upper intercept by 2 or 3, (3) drop one
+ C. planted/negative: (1) bump one intercept (buyer forms 5, 12, 13; issuer forms 0, 1): the classes
+    must change exactly when the bumped form is a different function after 8 steps, (3) drop one
     compatible congruence, (4) shard 137 without its m=64 congruence.  Counts must move, and move the
     same way in both implementations.
  D. whole progression: for NEW k, the witnessing equality holds at t + n 2^37 for n = 0..6 (literal).
@@ -57,19 +57,16 @@ for r in (136, 137, 138, 139):
 # C
 r, k0, n = 136, 0, 1 << 14
 base = py(r, k0, k0+n)
-# +1 on an intercept is NOT a valid negative control here: on these shards F_13(t) = 173 and F_1(t) = 177 mod 256,
-# and x, x+1 coalesce within 8 steps on those classes (same odd count), so the perturbed form is the same function.
-for j in (13, 1):
-    f = list(G['forms']); f[j] = (f[j][0] + 1, f[j][1])
-    p = py(r, k0, k0+n, forms=f); c = cc(r, k0, k0+n, '--bump-form', str(j), '1')
-    a, e = G['forms'][j]
-    co = all(R.Tk(a + 3**e*(r + 256*k), 8) == R.Tk(a + 1 + 3**e*(r + 256*k), 8) for k in range(0, 4096))
-    check('C0 bump form %d intercept +1 is invisible (T^8 x = T^8 (x+1) on the shard)' % j, p == c == base and co, 'new %d -> %d' % (cnt(base)[1], cnt(p)[1]))
-for name, j, d in (('C1 bump buyer form 13 intercept', 13, 2), ('C1 bump buyer form 13 intercept', 13, 3), ('C1 bump buyer form 12 intercept', 12, 2),
-                   ('C2 bump issuer upper (form 1) intercept', 1, 2), ('C2 bump issuer upper (form 1) intercept', 1, 3)):
+# Intercept bumps.  Consecutive integers often coalesce under T (e.g. on these shards F_13(t) = 173 and F_1(t) = 177
+# mod 256, and T^8 x = T^8 (x+1) there), so a bump can give the SAME function after 8 steps.  Rule checked for each
+# (form j, delta d): classes are unchanged if and only if T^8 F_j(t) = T^8 (F_j(t) + d) on the shard (4096 k tested).
+for j, d in ((13, 1), (13, 2), (13, 3), (12, 2), (12, 6), (5, 1), (1, 1), (1, 2), (1, 3), (0, 3)):
     f = list(G['forms']); f[j] = (f[j][0] + d, f[j][1])
     p = py(r, k0, k0+n, forms=f); c = cc(r, k0, k0+n, '--bump-form', str(j), str(d))
-    check('%s +%d (r=136)' % (name, d), p == c and p != base and cnt(p)[1] != cnt(base)[1], 'new %d -> %d' % (cnt(base)[1], cnt(p)[1]))
+    a, e = G['forms'][j]
+    co = all(R.Tk(a + 3**e*(r + 256*k), 8) == R.Tk(a + d + 3**e*(r + 256*k), 8) for k in range(0, 4096))
+    check('C1 bump form %d intercept +%d: %s' % (j, d, 'coalesces in 8 steps, classes unchanged' if co else 'different function, classes change'),
+          p == c and (p == base) == co, 'new %d -> %d' % (cnt(base)[1], cnt(p)[1]))
 idx = [i for i, (al, m) in enumerate(G['masks']) if (al - r) % min(m, 256) == 0]
 i0 = min(idx, key=lambda i: G['masks'][i][1])
 ms = [x for i, x in enumerate(G['masks']) if i != i0]

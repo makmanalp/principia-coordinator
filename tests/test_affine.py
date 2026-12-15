@@ -160,7 +160,7 @@ def test_labels_components(cused):
 def test_py_forest_reproduces_c_and_replays(cused, tmp_path):
     rows, lab = cused
     r = forest.py_forest(lab.L, lab.ncomp, 24)
-    (tmp_path / "l.txt").write_text(r.leaf_text())
+    (tmp_path / "l.txt").write_bytes(r.leaf_text().encode())
     assert checks.sha256_file(tmp_path / "l.txt") == C_SHA and not r.opened
     helpers = {(X, Y): (c, rec) for X, Y, c, rec in rows}
     used, st = checks.replay(C_A, C_S, helpers, r.leaves, r.wit)
