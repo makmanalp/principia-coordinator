@@ -10,6 +10,7 @@ from principia.finish import find_agent, git, REPO
 
 
 CLASSES = ("grind", "jump", "lit", "review", "blind", "audit", "synthesis")
+ALIASES = {"critic": "review", "research": "jump", "lean": "grind"}
 CLASS_FILE = REPO / "log" / "classes.json"
 
 
@@ -43,8 +44,9 @@ def main(argv=None):
         i = argv.index("--class")
         cls = argv[i + 1] if i + 1 < len(argv) else None
         del argv[i:i + 2]
+        cls = ALIASES.get(cls, cls)
         if cls not in CLASSES:
-            sys.exit(f"--class must be one of {'|'.join(CLASSES)}")
+            sys.exit(f"--class must be one of {'|'.join(CLASSES)} (aliases: critic=review, research=jump, lean=grind)")
     if len(argv) != 3:
         sys.exit(__doc__)
     worker, model, part = argv

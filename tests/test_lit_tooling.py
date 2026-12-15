@@ -79,3 +79,13 @@ def test_related(monkeypatch, capsys):
     monkeypatch.setattr(precheck.api, "notes_search", boom)
     precheck.show_related("Row314Ray40ThreeGates")
     assert "search failed" in capsys.readouterr().out
+
+
+def test_begin_class_alias_critic(monkeypatch, tmp_path):
+    (tmp_path / "log").mkdir()
+    monkeypatch.setattr(begin, "REPO", tmp_path)
+    monkeypatch.setattr(begin, "CLASS_FILE", tmp_path / "log" / "classes.json")
+    monkeypatch.setattr(begin, "git", lambda *a: None)
+    monkeypatch.setattr(begin, "find_agent", lambda w: "agentX")
+    begin.main(["W2", "Sonnet", "none", "--class", "critic"])
+    assert begin.pop_class("W2") == "review"

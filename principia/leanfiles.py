@@ -110,7 +110,7 @@ def fetch(f):
     from urllib.parse import quote
     raw, _ = _get(f"{BASE}/file?path={quote(f['path'], safe='/')}&raw=1", {"Accept": "text/plain"})
     lp.parent.mkdir(parents=True, exist_ok=True)
-    tmp = lp.with_suffix(".tmp")
+    tmp = lp.with_name(f"{lp.name}.{os.getpid()}.tmp")  # per-process: concurrent fetches must not share a temp file
     tmp.write_bytes(raw)
     os.replace(tmp, lp)
     return lp

@@ -284,7 +284,23 @@ def matrix():
     assert len(cells) == len(m["rows"]) * len(m["columns"]) == sm["cells"]
     return {"title": m["title"], "evaluator": m["evaluator"], "scope": m["scope"], "legend": m["legend"], "bases": m["bases"],
             "rows": [[r["key"], r["name"], r["type"]] for r in m["rows"]], "cols": [[c["key"], c["name"], c["type"]] for c in m["columns"]],
-            "cells": cells, "summary": {k: sm[k] for k in ("cells", "states", "predicted", "scored", "strict_hits", "coarse_hits")}}
+            "cells": cells, "summary": {k: sm[k] for k in ("cells", "states", "predicted", "scored", "strict_hits", "coarse_hits")},
+            "newer": newer_controls(max(int(r["key"][1:]) for r in m["rows"]))}
+
+
+def newer_controls(last):
+    """docs/CONTROLS.md rows numbered above the matrix's last row: not yet scored against the approaches.
+    [[number, name, text (the rest of the row, cells joined by " · "), notes cited]]. The later rows don't keep to the
+    five columns and their text has bare pipes (|c|, n+|d|), so the row is kept as one text instead of split into cells."""
+    out = []
+    for line in open(os.path.join(ROOT, "docs/CONTROLS.md"), encoding="utf-8"):
+        mm = re.match(r"\|\s*(\d+)\s*\|\s*\*\*(.+?)\*\*(.*)", line.rstrip())
+        if not mm or int(mm.group(1)) <= last:
+            continue
+        rest = re.sub(r"\s*\|\s*$", "", mm.group(3)).strip()
+        rest = re.sub(r"\*\*", "", rest.replace(" | ", " · ")).lstrip("· ").strip()
+        out.append([int(mm.group(1)), mm.group(2), rest, sorted(set(NID.findall(line)))])
+    return out
 
 
 def barriers():

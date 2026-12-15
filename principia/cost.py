@@ -123,7 +123,7 @@ def resolve(target, agent=None, env=None, cwd=None, dirs=None, active=None):
                 if p:
                     return w, p
         elif not cands:
-            raise SystemExit("cost me: set PRINCIPIA_WORKER=<YourName> (or pass --agent <id>)")
+            raise SystemExit("cost me: could not tell which worker you are. Run `PRINCIPIA_WORKER=<YourName> ./p cost me`, or `./p cost <name|agent-id>` (names are in log/active.md)")
     elif re.fullmatch(r"[0-9a-f]{8,}", target):
         cands = [(target, target)]
     else:
