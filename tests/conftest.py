@@ -42,3 +42,10 @@ def no_real_corpus(monkeypatch):
 def _no_corpus_autobuild(monkeypatch):
     """The corpus FTS autobuild is opt-in in tests (tests/test_lit_corpus.py sets it where it checks it)."""
     monkeypatch.setenv("PRINCIPIA_CORPUS_AUTOBUILD", "0")
+
+
+@pytest.fixture(autouse=True)
+def _fake_free_disk(monkeypatch):
+    """Tests never depend on the real free disk (the guard refuses below 1 GB); subprocesses inherit this too.
+    Tests of the guard itself delenv PRINCIPIA_TEST_FREE_GB or monkeypatch guard.free_gb."""
+    monkeypatch.setenv("PRINCIPIA_TEST_FREE_GB", "100")

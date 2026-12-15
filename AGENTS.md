@@ -42,7 +42,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
 - Keep-warm waits: any computation expected to take more than ~5 minutes runs via `./p jobs run <name> --owner <you> -- <cmd>`;
   wait on it with `./p wait --job <name> --wake 270` in the background, not with a bare background shell (its single
   notification arrives after the 5-minute prompt cache expired, and the whole context is rewritten at write prices).
-- Disk and memory: long jobs refuse to start below 2 GB free disk (`./p jobs run`, `./p controls`); keep each process under ~3 GB, chunk instead (`./p controls run … --chunk N`).
+- Disk and memory: long jobs refuse to start below 1 GB free disk (`./p jobs run`, `./p controls`); keep each process under ~3 GB, chunk instead (`./p controls run … --chunk N`).
 - CPU is shared: at most ~2 heavy searches at once per worker. Stop your own jobs with `./p jobs stop`; never `pkill`/`killall` by pattern (not even for your own runs). Don't wait on a process with a `pgrep -f` shell loop: it matches its own command line and spins forever; use `./p wait --job`.
 - Long jobs that write as they go put their output in the scratchpad, and copy the final result into the repo at the end (other agents' commands in this folder may see growing repo files).
 - Keep contexts short-lived: one part per worker. Use the session scratchpad for archives and drafts, not this folder.

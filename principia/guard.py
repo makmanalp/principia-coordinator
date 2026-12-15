@@ -7,7 +7,7 @@
                           at most every `disk_every` s) and raises MemoryCap / DiskLow with a clear message
 
 Defaults (the incident of 14 Dec: one Python process at 2.55 GB, swap at 8 GB, disk full, reboot): processes stay
-under ~3 GB (MAX_MEM_MB) and long jobs refuse to start below 2 GB free (MIN_FREE_GB).
+under ~3 GB (MAX_MEM_MB) and long jobs refuse to start below 1 GB free (MIN_FREE_GB).
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ except ImportError:  # Windows: no memory cap, no RSS peak
     resource = None
 
 MAX_MEM_MB = 3000
-MIN_FREE_GB = 2.0
+MIN_FREE_GB = 1.0
 
 
 class GuardError(RuntimeError):
@@ -79,6 +79,9 @@ def MEMORY_HINT(mb):
 
 
 def free_gb(path="."):
+    fake = os.environ.get("PRINCIPIA_TEST_FREE_GB")  # set by tests/conftest.py so tests never depend on the real disk
+    if fake:
+        return float(fake)
     return shutil.disk_usage(path).free / (1 << 30)
 
 

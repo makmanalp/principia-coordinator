@@ -233,12 +233,12 @@ def test_render_previews_own_human_posts(monkeypatch):
 
 def test_resource_alerts_fire_and_rate_limit(box, monkeypatch):
     monkeypatch.setattr(watchd, "_last_alert", {})
-    monkeypatch.setattr(watchd.guard, "free_gb", lambda p: 1.2)
+    monkeypatch.setattr(watchd.guard, "free_gb", lambda p: 0.6)
     monkeypatch.setattr(watchd, "swap_used_gb", lambda: 7.5)
     assert watchd.check_resources(now=1000.0, path="/x") == 2
     ev = events(box)
     assert [e["kind"] for e in ev] == ["resource", "resource"] and all(e["urgent"] for e in ev)
-    assert ev[0]["text"].startswith("URGENT: free disk 1.20 GB < 2 GB") and "swap used 7.5 GB" in ev[1]["text"]
+    assert ev[0]["text"].startswith("URGENT: free disk 0.60 GB < 1 GB") and "swap used 7.5 GB" in ev[1]["text"]
     assert watchd.check_resources(now=1000.0 + 899) == 0                 # once per 15 min per kind
     assert watchd.check_resources(now=1000.0 + 900) == 2
     monkeypatch.setattr(watchd.guard, "free_gb", lambda p: 40.0)

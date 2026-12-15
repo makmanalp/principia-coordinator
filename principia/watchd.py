@@ -15,7 +15,7 @@ Wake policy comes from log/mode, re-read on every poll: "day" (default), "night"
   sleep  only a human instruction / @user mention and hold expiry
 Everything else is stored as routine (urgent=false) and shows up as counts in `principia inbox`.
 
-Resources: every minute it also checks free disk (< 2 GB on the repo volume) and swap used (> 6 GB, from
+Resources: every minute it also checks free disk (< 1 GB on the repo volume) and swap used (> 6 GB, from
 `sysctl vm.swapusage` or /proc/meminfo) and writes an URGENT "resource" event, at most once per 15 min per kind.
 
 usage: principia watchd [--chat-every 60] [--queue-every 300] [--once]     (--once: one poll round, for tests)

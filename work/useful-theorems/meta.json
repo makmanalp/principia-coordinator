@@ -1,8 +1,8 @@
 {
  "newest": "2026-12-15 15:01 UTC",
- "files": 1921,
- "missing": 10949,
+ "files": 12869,
+ "missing": 1,
  "half_life_days": 3.0,
- "decls": 43642,
- "referenced": 5406
+ "decls": 640581,
+ "referenced": 86430
 }

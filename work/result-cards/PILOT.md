@@ -36,3 +36,33 @@ Schema changes:
 5. Add `world_blind` values `not_applicable` (pure probability) vs `unknown`.
 6. Add a `normalised_map` for Syracuse vs T vs C.
 Scale-up plan: first fix the corpus, since 44 of the top 70 papers are unusable (refetch PDFs: Terras, Lagarias 1985, Moller, Crandall, Garner), then card the next 30 and the 2026 preprints citing us. Phase 2 Lean stubs: statements in the pilot with clean quantifiers (Korec, Tao Thm 1.3, Brox, Simons-de Weger 3(a), KL Thm 6.1) are good candidates; the pair-coalescence cards need project defs.
+
+---
+# v2 pass (Sorbet86, 15 Dec 2026)
+
+Files: schema.json (v2), migrate_v2.py (one-shot, kept for the record), build_cards.py (v1 source, 50 cards), build_cards_v2.py (43 new cards), validate.py, query.py (`--role`, `--basis`, `--statement-source`, `--ocr`).
+
+## Corpus gaps
+- Terras 1976, Moller 1978, Lagarias 1990, Sander 1990, Buttsworth-Matthews 1990: the open IMPAN (Acta Arithmetica) PDFs were already in the library but are image scans, so text.txt was empty. Fixed with a local Apple Vision OCR (own Swift script, scratch; fair quality, superscripts unreliable; each IMPAN PDF starts with the tail of a neighbouring paper). text.txt now filled; PDFs deleted; DOI in each summary.md.
+- Applegate-Lagarias, Lower bounds for total stopping time: arXiv math/0103054 added as arxiv-math_0103054 (open version). The Semigroup paper (math/0411140) was already local.
+- No legal text obtained (publisher OA copies exist for Crandall, Garner, Applegate-Lagarias I/II (AMS), Krasikov 1989 (Hindawi/Wiley), but the sites answer 403 to automated fetches; not routed around). Lagarias 1985 (paywalled Monthly, no open copy found by search), Eliahou 1993 (UNIGE repository record exists, PDF link not retrievable by script; ScienceDirect only). Those cards are statement_source=abstract.
+- FTS rebuilt (1223 records).
+
+## Counts
+- 93 cards, 0 invalid, 51 papers (was 50 cards, 20 papers). statement_source: statements 61, fulltext 22, abstract 10. ocr_quality: good 71, fair 21, poor 1.
+- Quantifier "other" is gone: distributional 11, structural 19, rate 6 (of the 50 migrated, 21 were "other"). world_blind: yes 17, no 11, unknown 64, not_applicable 1. Still 69% unknown.
+- Project links: 31 cards linked, 37 links: verified_statement 12, note_cites 21, search_hit 4.
+
+## Link verification (read note text against card)
+11 links upgraded to verified_statement. Matches: Tao Prop 1.14 vs n-5d4cb4c34f (cited as explicit hypothesis, same); KL 0.84 vs n-57f55b759e and n-ef9e64f9df (quoted, same); Korec log_4 3 vs n-ef9e64f9df (quoted, same); Simons-de Weger no m-cycle for m<=68 vs n-7abdb27147 and n-9615b13a0c (same, with the note's "needs a verification floor" caveat). Over-reads found: Leen Quantitative synchronization Thm 1.2, 1.4, 1.5 were "same" with n-838df1e130 in the pilot; the note itself rates them "Cousin" (shifted starts vs the note's two-slope forms); corrected. Also: n-838df1e130 cites Leen "stochastic 3x+1 model" Prop 1.1 as "positive predecessor density", but Prop 1.1 is the conditional equivalence "assuming positive predecessor density, density-one hitting 1 iff Collatz"; the paper credits predecessor density to Mazur's unrefereed Lean development. Verified in the card as cousin.
+
+## The five questions, rerun
+1. Lower bounds on pi_a(x): `--quantifier lower_bound_count --role exponent` now returns the full ladder: Crandall ~0.057 (as computed by Sander), Sander 0.3 (OCR "3/10", check), Krasikov 1988 ~3/7 (abstract text garbled, conf 0.5), Wirsching 0.48, Applegate-Lagarias I 0.65, II 0.81, Krasikov-Lagarias 0.84, Allikvere 2026 0.9145 (unrefereed certificate). The typed role fixes the old mixing of exponents with thresholds. Mazur's 0.901 (mentioned in notes) is not carded.
+2. Cycles with m local minima: 6 cards (Brox, Simons-de Weger 3(a)-(c), Simons 2008 for 3x+q, Gu 2026 m>=170), linked to n-7abdb27147 for the SdW ones. Gu's 170 is above the note's best (m<=112 under a floor, ledger text); a worker should compare their method with the ledger before citing it.
+3. Density on residue classes: still crude; 2 hits for natural_density + residue text, 19 structural cards for "residue|mod" in total. An `objects` vocabulary would still help. Not improved.
+4. World-blind and cited: `--world-blind yes --links` returns 6 (Tao 1.3, Simons-de Weger 3(a), Korec, Brox, Simons 2008, Duran balanced merging). Lower bound still: 64 cards unknown.
+5. Statements matching n-838df1e130: 15 cards in total, but only 6 verified_statement-level links by `--basis verified_statement`; the rest are note_cites.
+
+## What improved / remaining gaps
+Improved: typed constants (role query works), link provenance (2 over-reads caught), no "other" quantifier, scans readable, quality flags let you filter OCR-derived cards (`--ocr good`).
+Remaining: 6 library papers still abstract-only; world_blind mostly unknown; map convention recorded only as free text (map_note), not checked against each paper beyond the cards read; Redero cards cover unrefereed reductions and carry conf 0.5-0.6; ~25 min of reading per 10 papers, cost about $2.5 total (OCR step cheap; most spend on reading statements and writing 43 cards).

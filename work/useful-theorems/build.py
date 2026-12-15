@@ -291,9 +291,14 @@ def our_use_when():
     return out
 
 
-def family(stem):
-    m = re.match(r"[A-Z]+[a-z]*\d*", stem)
-    return m.group(0) if m else stem
+def family(mod):
+    """File family: a shard directory (Ledger/PowerDepth13Cases/PA000 -> PowerDepth13Cases/) counts as one family;
+    otherwise the leading CamelCase word plus digits of the file name (as in n-dc786ccb85)."""
+    rest = re.sub(r"^Collatz\.(Community\.)?(Ledger\.|Routes\.)?", "", mod).split(".")
+    if len(rest) > 1:
+        return rest[0] + "/"
+    m = re.match(r"[A-Z]+[a-z]*\d*", rest[0])
+    return m.group(0) if m else rest[0]
 
 
 # ------------------------------------------------------------------ rank
@@ -357,7 +362,11 @@ def cmd_rank(a):
         vis = closure.get(m, 0) | (1 << mid[m])
         cache = {}
         for q, kind, line, body, ns, opens in decls:
-            prefixes = [".".join(ns[:k]) for k in range(len(ns), 0, -1)] + opens + [""]
+            comps = [c for x in ns for c in x.split(".")]
+            nsp = [".".join(comps[:k]) for k in range(len(comps), 0, -1)]
+            # `open X` inside namespace N also opens N.X (and N's parents' X)
+            opn = [f"{p}.{o}" for o in opens for p in nsp] + opens
+            prefixes = nsp + opn + [""]
             seen = set()
             for tok in IDENT_RE.findall("\n".join(body)):
                 key = (tok, tuple(prefixes))
@@ -385,7 +394,7 @@ def cmd_rank(a):
             rf = ref_files.get((q, dm), set())
             fam = defaultdict(float)
             for r in rf:
-                fk = family(r.split(".")[-1])
+                fk = family(r)
                 fam[fk] = max(fam[fk], wt[r])
             stem = dm.split(".")[-1]
             short = q.split(".")[-1]
@@ -438,8 +447,8 @@ def write_md(rows, meta, top, min_fam):
              "**recency** signal: a reference counts 0.5^(age/{:g} days), so results that live routes keep "
              "importing rise and abandoned routes sink.\n".format(meta["half_life_days"]))
     L.append("Columns: **files** = other landed files that use the declaration; **fam** = distinct file "
-             "families among them (leading CamelCase word plus digits, as in n-dc786ccb85, so a generated "
-             "page series counts once); **decls** = declarations in other files that use it; **w** = "
+             "families among them (leading CamelCase word plus digits, as in n-dc786ccb85, and a shard "
+             "directory such as `PowerDepth13Cases/` counts as one family, so a generated page series counts once); **decls** = declarations in other files that use it; **w** = "
              "recency-weighted files; **w·fam** = recency-weighted families (each family weighted by its newest "
              "user), the sort key, over declarations used by at least "+str(min_fam)+" families; **raw#** = rank by fam alone. Route = knowledge-graph direction of the "
              "defining file (work/kg), or the majority direction of its users (\"via users\"), else a path rule. "

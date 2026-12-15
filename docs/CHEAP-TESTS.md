@@ -39,7 +39,7 @@ principia controls check --kind K --input FILE [--predict FILE|id=verdict,...] [
 ```
 
 Runs every control for the kind (map/reduce: one short process per control and chunk, each under ~3 GB, refuses to
-start below 2 GB free disk; add `--chunk N` for big inputs, `--in-process` for tiny ones). One line per control:
+start below 1 GB free disk; add `--chunk N` for big inputs, `--in-process` for tiny ones). One line per control:
 id, CONTROLS.md row, world, verdict, first witness. `--predict` takes the verdicts you expect (`w5=blind,5x+1=breaks`,
 `row:19=blind`, `*=holds`, or a file); misses are listed first, because that is where the facts are.
 

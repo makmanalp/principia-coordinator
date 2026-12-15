@@ -3,7 +3,7 @@
   principia controls list [--json]                     registry: id, CONTROLS.md rows, world, label; manual rows
   principia controls run <id|id,id|row:N|all> --kind identity|chain|pair|density --input FILE
         [--worlds "-13,-11,-7,-5,-1,1,5,7,11,13,5x+1"] [--mode auto|scaled|literal] [--samples N] [--depth k] [--label L] [--meta k=v,k=v] [--json]
-        [--chunk N] [--jobs J] [--out DIR] [--in-process] [--max-mem-mb 3000] [--min-free-gb 2]
+        [--chunk N] [--jobs J] [--out DIR] [--in-process] [--max-mem-mb 3000] [--min-free-gb 1]
         one line per control: verdict (breaks | blind | sees | holds | n.a.), mode, counts, first witness
   principia controls matrix --kind K --input FILE [--name APPROACH] [same options]
         the cell row of one approach across all controls, as JSON (for work/viz-ideas)

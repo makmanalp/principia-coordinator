@@ -1,0 +1,38 @@
+d03 (h=142, P=13813..059,b=120)            t mod 3^142: residue mod 3^10 = 0, v3 = 70
+d68 fixed (707131,b=16,3^54)               t mod 3^52: residue mod 3^10 = 20937, v3 = 1
+d68 shallow (12601+2*3^33,b=10,3^35)       t mod 3^33: residue mod 3^10 = 37179, v3 = 7
+fa76 (1619,b=7,3^31)                       t mod 3^29: residue mod 3^10 = 24027, v3 = 1
+8f01 (371,b=5,3^46)                        t mod 3^44: residue mod 3^10 = 22437, v3 = 4
+e1a6 row1 (49891,b=12,3^154)               t mod 3^152: residue mod 3^10 = 25878, v3 = 1
+ece0 row1 (83501,b=13,3^170)               t mod 3^168: residue mod 3^10 = 43590, v3 = 1
+46b1 base (1879,b=8,3^173)                 t mod 3^171: residue mod 3^10 = 42475, v3 = 0
+
+pairwise: nested (A inside B) / disjoint / overlap
+  d03    vs d68   : disjoint
+  d03    vs d68   : disjoint
+  d03    vs fa76  : disjoint
+  d03    vs 8f01  : disjoint
+  d03    vs e1a6  : disjoint
+  d03    vs ece0  : disjoint
+  d03    vs 46b1  : disjoint
+  d68    vs d68   : disjoint
+  d68    vs fa76  : disjoint
+  d68    vs 8f01  : disjoint
+  d68    vs e1a6  : disjoint
+  d68    vs ece0  : disjoint
+  d68    vs 46b1  : disjoint
+  d68    vs fa76  : disjoint
+  d68    vs 8f01  : disjoint
+  d68    vs e1a6  : disjoint
+  d68    vs ece0  : disjoint
+  d68    vs 46b1  : disjoint
+  fa76   vs 8f01  : disjoint
+  fa76   vs e1a6  : disjoint
+  fa76   vs ece0  : disjoint
+  fa76   vs 46b1  : disjoint
+  8f01   vs e1a6  : disjoint
+  8f01   vs ece0  : disjoint
+  8f01   vs 46b1  : disjoint
+  e1a6   vs ece0  : disjoint
+  e1a6   vs 46b1  : disjoint
+  ece0   vs 46b1  : disjoint

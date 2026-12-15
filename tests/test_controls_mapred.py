@@ -125,6 +125,7 @@ def test_map_process_aborts_cleanly_under_a_tiny_cap(tmp_path):
 @pytest.fixture
 def low_disk(monkeypatch):
     du = type("DU", (), {"total": 500 << 30, "used": 499 << 30, "free": 1 << 30})()
+    monkeypatch.delenv("PRINCIPIA_TEST_FREE_GB", raising=False)
     monkeypatch.setattr(guard.shutil, "disk_usage", lambda p: du)
 
 
@@ -133,8 +134,10 @@ def test_disk_guard_refuses(low_disk, tmp_path, capsys):
         guard.check_disk(str(tmp_path), 2)
     guard.check_disk(str(tmp_path), 0.5)
     case = CASES["chain-s1"]
-    assert cli.main(["run", "collatz", "--kind", "chain", "--input", case["input"], "--in-process"]) == 3
-    assert cli.main(["run", "collatz", "--kind", "chain", "--input", case["input"], "--out", str(tmp_path)]) == 3
+    assert cli.main(["run", "collatz", "--kind", "chain", "--input", case["input"], "--in-process",
+                     "--min-free-gb", "2"]) == 3
+    assert cli.main(["run", "collatz", "--kind", "chain", "--input", case["input"], "--out", str(tmp_path),
+                     "--min-free-gb", "2"]) == 3
     assert "refusing to start" in capsys.readouterr().err
     w = guard.Watch(max_mb=0, min_gb=2, every=1)
     with pytest.raises(guard.DiskLow, match="aborted mid-run"):
@@ -145,10 +148,10 @@ def test_jobs_run_refuses_below_min_free(low_disk, tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "LOG", tmp_path / "log")
     (tmp_path / "log").mkdir()
     with pytest.raises(SystemExit, match="refusing to start"):
-        jobs.run("big", ["sleep", "1"], owner="t", cwd=str(tmp_path))
+        jobs.run("big", ["sleep", "1"], owner="t", cwd=str(tmp_path), min_gb=2)
     assert jobs.load("big") is None
     with pytest.raises(SystemExit, match="refusing to start"):
-        jobs.main(["run", "big2", "--owner", "t", "--", "sleep", "1"])
+        jobs.main(["run", "big2", "--owner", "t", "--min-free-gb", "2", "--", "sleep", "1"])
 
 
 def test_run_all_refuses_large_input_without_chunk(tmp_path, capsys):

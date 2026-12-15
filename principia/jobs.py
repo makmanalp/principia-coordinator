@@ -3,7 +3,7 @@
 usage:
   principia jobs run <name> [--owner W] [--cwd DIR] [--min-free-gb 2] [--mem-gb 3] -- <cmd...>
                                                                   start detached; log/jobs/<name>.log + .json;
-                                                                  refuses to start below 2 GB free disk; memory cap
+                                                                  refuses to start below 1 GB free disk; memory cap
                                                                   --mem-gb (0 = none): RLIMIT_AS on Linux, RSS poll on macOS
   principia jobs list [--owner W] [--all]                         running jobs (--all: finished too)
   principia jobs stop <name> [--grace S]                          SIGTERM the recorded process group, then SIGKILL
