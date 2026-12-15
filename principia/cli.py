@@ -124,7 +124,16 @@ def show_help(cmd, rest):
     return 0
 
 
+def utf8_streams():
+    """Windows consoles/pipes often use cp1252: make stdout/stderr UTF-8 (undecodable output becomes '?')."""
+    for st in (sys.stdout, sys.stderr):
+        enc = (getattr(st, "encoding", None) or "").lower().replace("-", "")
+        if enc != "utf8" and hasattr(st, "reconfigure"):
+            st.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv=None):
+    utf8_streams()
     a = sys.argv[1:] if argv is None else list(argv)
     if not a or a[0] in ("-h", "--help", "help"):
         print(__doc__)

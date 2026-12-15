@@ -42,7 +42,7 @@ def build_snapshot(leandir, out=SNAP):
     fd = open(os.path.join(leandir, "Row314FootData.lean"), encoding="utf-8").read()
     comp = {m.group(1): books[m.group(2)] for m in re.finditer(r"\| (of\w+) : CompanionBook (\w+)", fd)}
     data = {"paired": paired, "comp": comp}
-    with gzip.open(out, "wt") as f:
+    with gzip.open(out, "wt", newline="\n") as f:
         json.dump(data, f, separators=(",", ":"))
     return data
 

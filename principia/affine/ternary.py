@@ -428,4 +428,4 @@ def load_pool(path):
 
 
 def save_pool(pool, path):
-    json.dump([h.to_json() for h in pool], open(path, "w"))
+    json.dump([h.to_json() for h in pool], open(path, "w", newline="\n"))

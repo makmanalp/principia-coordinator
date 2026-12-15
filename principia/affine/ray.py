@@ -47,7 +47,7 @@ def run(cfg, outdir, jobs=None, P=None, engine=None, do_replay=True, log=say):
     log("labels %d, components %d, R1 %d" % (len(lab), lab.ncomp, lab.R1))
     classes = checks.read_classes(cfg.path(cfg.classes)) if cfg.classes else None
     if classes is not None:                       # keep the package self-contained (check-export reads it)
-        with open(os.path.join(outdir, "classes.txt"), "w") as f:
+        with open(os.path.join(outdir, "classes.txt"), "w", newline="\n") as f:
             f.writelines("%d %d\n" % rb for rb in classes)
     hull, hmeta = cfg.load_hull()
     if hull is not None:
@@ -62,13 +62,13 @@ def run(cfg, outdir, jobs=None, P=None, engine=None, do_replay=True, log=say):
         off = sieve.off_leaves(hull)
         sieve.write_pairs(os.path.join(outdir, "off.txt"), off, "off leaves: disjoint from the hull, never descended")
         log("sieved: %d off leaves" % len(off))
-    with open(os.path.join(outdir, "leaves.txt"), "w") as f:
+    with open(os.path.join(outdir, "leaves.txt"), "w", newline="\n") as f:
         f.write(res.leaf_text())
-    with open(os.path.join(outdir, "wit.txt"), "w") as f:
+    with open(os.path.join(outdir, "wit.txt"), "w", newline="\n") as f:
         f.write(res.wit_text())
     op = os.path.join(outdir, "open.txt")
     if res.opened:
-        with open(op, "w") as f:
+        with open(op, "w", newline="\n") as f:
             f.writelines("%d %d\n" % x for x in res.opened)
     elif os.path.exists(op):
         os.remove(op)
@@ -94,7 +94,7 @@ def run(cfg, outdir, jobs=None, P=None, engine=None, do_replay=True, log=say):
 def write_rd(outdir, leaves, classes=None):
     if not leaves:
         return
-    with open(os.path.join(outdir, "rd.tsv"), "w") as f:
+    with open(os.path.join(outdir, "rd.tsv"), "w", newline="\n") as f:
         f.write("# depth\tR_d (non-leaf nodes visited)\tleaves at depth\n")
         f.writelines("%d\t%d\t%d\n" % r for r in checks.rd_curve(leaves, classes))
 

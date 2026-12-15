@@ -218,7 +218,7 @@ def c_forest_one(exe, labels_path, limit, classes, tmpdir, tag, witness=True):
         env["WIT"] = os.path.join(tmpdir, "w_%s.txt" % tag)
     if classes is not None:
         cf = os.path.join(tmpdir, "c_%s.txt" % tag)
-        with open(cf, "w") as f:
+        with open(cf, "w", newline="\n") as f:
             f.writelines("%d %d\n" % rb for rb in classes)
         env["CLASSES"] = cf
     with open(labels_path) as fin:

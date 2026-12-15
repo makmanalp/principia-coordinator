@@ -12,10 +12,14 @@ under ~3 GB (MAX_MEM_MB) and long jobs refuse to start below 2 GB free (MIN_FREE
 from __future__ import annotations
 
 import os
-import resource
 import shutil
 import sys
 import time
+
+try:
+    import resource
+except ImportError:  # Windows: no memory cap, no RSS peak
+    resource = None
 
 MAX_MEM_MB = 3000
 MIN_FREE_GB = 2.0
@@ -35,6 +39,8 @@ class DiskLow(GuardError):
 
 def rss_mb():
     """Peak RSS of this process in MB (ru_maxrss is bytes on macOS, KB on Linux)."""
+    if resource is None:
+        return 0.0
     r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return r / (1 << 20) if sys.platform == "darwin" else r / 1024
 
@@ -42,7 +48,7 @@ def rss_mb():
 def limit_memory(mb):
     """Soft RLIMIT_AS at `mb` MB on Linux (allocations beyond it raise MemoryError). macOS ignores RLIMIT_AS,
     so there the Watch's RSS check is the only cap. Returns True when a limit was set."""
-    if not mb or sys.platform == "darwin" or not hasattr(resource, "RLIMIT_AS"):
+    if resource is None or not mb or sys.platform == "darwin" or not hasattr(resource, "RLIMIT_AS"):
         return False
     soft, hard = resource.getrlimit(resource.RLIMIT_AS)
     want = int(mb) << 20

@@ -202,7 +202,7 @@ def load(spec, path=lambda p: p):
 
 
 def write_pairs(path, rows, header=""):
-    with open(path, "w") as f:
+    with open(path, "w", newline="\n") as f:
         if header:
             f.write("# %s\n" % header)
         f.writelines("%d %d\n" % x for x in rows)

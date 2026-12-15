@@ -166,7 +166,7 @@ def manifest(outdir, params=None, files=None):
 
 def write_manifest(outdir, params=None):
     m = manifest(outdir, params)
-    with open(os.path.join(outdir, "manifest.json"), "w") as f:
+    with open(os.path.join(outdir, "manifest.json"), "w", newline="\n") as f:
         json.dump(m, f, indent=1, sort_keys=True)
         f.write("\n")
     return m

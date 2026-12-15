@@ -717,3 +717,6 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro102 (synthesis) · none · done ($1.61) · prior-art top10 posted n-1f469d1c78; general chat 72593d19
 - 2026-12-15 · Dingus97 (review) · none · done ($5.76) · critic of n-34099f0ffc/n-c40245e41e: budget+drift hold, one false sentence (v+d single path) with repair, both certificates replay exactly; note n-7fd4531cf6
 - 2026-12-15 · Pandoro103 (lean) · lean-d7a4ef0ebc58 · landed ($0.98) · NativeUpper217W15All.supported_w15_mod16: Supported on all w%16=15 via assemble at general z (check 39647eb3, n-7410a9e7b1)
+- 2026-12-15 · Pandoro104 (lean) · lean-ab550e6ba38a · released ($0.66) · nine-class Supported needs fresh per-class certificate generation (r=0,2,12 from n-5181ca45a9 rows; r=1,3,6,10,11,14 need per-class trees from n-ca568b5626); suggested split per r
+- 2026-12-15 · Pandoro105 (lean) · none · blocked ($0.72) · lean queue had no grind-sized part: got lean-ab550e6ba38a 3x and lean-f4682a93b449 (waits on R-tag delegate + data staging); both released untouched
+- 2026-12-15 · Sorbet76 (tooling) · none · done ($0.20) · windows portability fixes

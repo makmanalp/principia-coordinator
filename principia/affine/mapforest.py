@@ -148,7 +148,7 @@ def run_rows(rows):
 
 
 def write_rd(path, rows):
-    with open(path, "w") as f:
+    with open(path, "w", newline="\n") as f:
         f.write("# depth\tnodes\tleaves\tR_d (non-leaf nodes)\n")
         f.writelines("%d\t%d\t%d\t%d\n" % r for r in run_rows(rows))
 
@@ -176,11 +176,11 @@ def run(d, outdir, log=print):
     leaves, opens, runs, rows = grow(mp, g["name"], g["levels"], Fn, Fd, g["C"], g["node_cap"], log)
     os.makedirs(outdir, exist_ok=True)
     P = lambda n: os.path.join(outdir, n)                                   # noqa: E731
-    with open(P("leaves.tsv"), "w") as f:
+    with open(P("leaves.tsv"), "w", newline="\n") as f:
         f.write(leaves_text(leaves))
-    with open(P("open.tsv"), "w") as f:
+    with open(P("open.tsv"), "w", newline="\n") as f:
         f.write(pairs_text(opens, "# open cylinders: r M\n"))
-    with open(P("runaway.tsv"), "w") as f:
+    with open(P("runaway.tsv"), "w", newline="\n") as f:
         f.write(pairs_text(runs, "# runaway cylinders (forced for ever, no digit consumed): r M\n"))
     write_rd(P("rd.tsv"), rows)
     summary = {"leaves": len(leaves), "open": len(opens), "runaway": len(runs),

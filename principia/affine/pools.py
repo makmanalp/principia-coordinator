@@ -52,7 +52,7 @@ def build_catalogue(lean_dir) -> dict:
 
 
 def write_catalogue(cat: dict, path) -> None:
-    with open(path, "w") as f:
+    with open(path, "w", newline="\n") as f:
         f.write("# x\ty\tstart\treceipt   (Interior: start 0; Direct gate: start = gate constant)\n")
         for (x, y, st), rec in sorted(cat.items()):
             f.write("%d\t%d\t%d\t%s\n" % (x, y, st, rec))
@@ -177,7 +177,7 @@ def read_pool(path):
 
 
 def write_pool(path, rows, header=""):
-    with open(path, "w") as f:
+    with open(path, "w", newline="\n") as f:
         f.write("# %scolumns X Y class_x class_y class_start receipt\n" % (header + "; " if header else ""))
         for X, Y, cls, rec in rows:
             f.write("%d\t%d\t%d\t%d\t%d\t%s\n" % (X, Y, cls[0], cls[1], cls[2], rec))

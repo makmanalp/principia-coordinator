@@ -24,7 +24,7 @@ class Labels:
 
     def write(self, path):
         """forest input: 'NV NC' then 'a k c' per label."""
-        with open(path, "w") as f:
+        with open(path, "w", newline="\n") as f:
             f.write("%d %d\n" % (len(self.L), self.ncomp))
             f.writelines("%d %d %d\n" % x for x in self.L)
 

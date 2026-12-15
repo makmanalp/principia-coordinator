@@ -199,7 +199,7 @@ def main(argv=None):
         if a.out:
             json.dump([{"r": L.r, "e": L.e, "chain": [{"src": h.src, "k": h.k, "fwd": fw, "lo": TN.lab_str(h.lo),
                                                         "up": TN.lab_str(h.up)} for h, fw in L.chain]}
-                       for L in leaves], open(a.out, "w"))
+                       for L in leaves], open(a.out, "w", newline="\n"))
         return 0 if not opened and not bad and dis and kr == 1 else 3
     if a.cmd == "ternary-scan":
         from . import ternary as TN, ternary_gen as TG
