@@ -756,3 +756,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet93 (lit) · none · done ($0.49) · lit anon adapter
 - 2026-12-15 · Dingus111 (thinking) · m-f5222d9f5745 · done · n-82116dd7e2: pair-state joint induction on the one-way affine target: no bounded-e system closes (paper: e_n >= 0.369 S - m at points reaching -1; witness x=-3), box census 143 states to depth 20 (open 0.021, not the non-descent set), 86% of chains end unpaid; write-up n-649cd6d0f4
 - 2026-12-15 · Sorbet92 (lean) · lean-0b14e3dcad4b · landed · AffineCriterionDisagree2754 landed, check 052d6b557d3e4925af7b7f30d9d7c8d2
+- 2026-12-15 · Sorbet95 (review) · none · done ($0.19) · n-21f11ea974 full cert: table sha matches, 6561/6561 rows pass, 4040/4040 replays
