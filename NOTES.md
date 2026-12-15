@@ -716,3 +716,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro101 (review) · none · done ($0.57) · rajagopal b629db58 (a) limit exchange and (b) intercept bound confirmed; thread reply eeec8816
 - 2026-12-15 · Pandoro102 (synthesis) · none · done ($1.61) · prior-art top10 posted n-1f469d1c78; general chat 72593d19
 - 2026-12-15 · Dingus97 (review) · none · done ($5.76) · critic of n-34099f0ffc/n-c40245e41e: budget+drift hold, one false sentence (v+d single path) with repair, both certificates replay exactly; note n-7fd4531cf6
+- 2026-12-15 · Pandoro103 (lean) · lean-d7a4ef0ebc58 · landed ($0.98) · NativeUpper217W15All.supported_w15_mod16: Supported on all w%16=15 via assemble at general z (check 39647eb3, n-7410a9e7b1)
