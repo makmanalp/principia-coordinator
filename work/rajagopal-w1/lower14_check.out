@@ -1,0 +1,155 @@
+== tab
+PASS tab0 cost constant: F of the note == 2097152000*152*weight5*196609
+PASS tab0 2187^10 < 2^111, 2*F*3^13 < 81000*2^123, F*3^20 < 81000*2^811 ratio 0.5363
+PASS tab1 six rows (w z x o1 o2) reproduce, o2=o1+4 first contact clock per w: {4589: 14, 6991: 14, 8161: 14, 13643: 14, 13705: 14, 15491: 14}
+PASS tab2 contact persists on 1200 random lifts Z = z + 2^14 j
+     contact residues Z mod 2^14 at clock 14: 6 (odd Z: 6); the six w are a subset of them
+     as w = 3^-804 Z: first 12 = [4589, 6991, 8161, 13643, 13705, 15491]
+     contact classes mod 2^h by clock h (cumulative, classes mod 2^h): {1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0, 13: 0, 14: 6}
+PASS tab3 the six w are contact residues
+== ladder
+PASS ladder t=0 v=r+9*2^L: every m in [21,a-8] (784 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=0 v=1: every m in [21,a-8] (784 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=0 v=10: every m in [21,a-8] (784 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=0 v=small: every m in [21,a-8] (784 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=1 v=r+9*2^L: every m in [21,a-8] (850 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=1 v=1: every m in [21,a-8] (850 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=1 v=10: every m in [21,a-8] (850 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=1 v=small: every m in [21,a-8] (850 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=2 v=r+9*2^L: every m in [21,a-8] (916 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=2 v=1: every m in [21,a-8] (916 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=2 v=10: every m in [21,a-8] (916 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=2 v=small: every m in [21,a-8] (916 pairs): helpers below B, row-224 fee 81000, shared second exit, first exits 3^m v-1, 3^(m-1) v-1; anchor m=20 priced
+PASS ladder t=3 v=r+9*2^L: ends + 30 random m (36)
+PASS ladder t=8 v=r+9*2^L: ends + 30 random m (36)
+PASS ladder t=20 v=r+9*2^L: ends + 30 random m (36)
+PASS ladder t=127 v=r+9*2^L: ends + 30 random m (36)
+PASS ladder role of v = 1 mod 9: B = 1 mod 9 only for v = 1 mod 9 [(1, 1), (2, 5), (3, 0), (4, 4), (5, 8), (6, 3), (7, 7), (8, 2), (9, 6)]
+== upper
+PASS upper t=0 k=73 a=812 L=123 w=13643 O=4 r=125 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.002 first affordable upper clock 927 (a+L=935)
+PASS upper t=1 k=79 a=878 L=123 w=15491 O=3 r=127 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.001 first affordable upper clock 992 (a+L=1001)
+PASS upper t=2 k=85 a=944 L=124 w=13643 O=3 r=127 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.001 first affordable upper clock 1058 (a+L=1068)
+PASS upper t=3 k=91 a=1010 L=125 w=15491 O=4 r=126 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.002 first affordable upper clock 1126 (a+L=1135)
+PASS upper t=4 k=97 a=1076 L=125 w=13643 O=2 r=126 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock 1190 (a+L=1201)
+PASS upper t=5 k=103 a=1142 L=126 w=4589 O=6 r=129 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.019 first affordable upper clock 1263 (a+L=1268)
+PASS upper t=6 k=109 a=1208 L=126 w=15491 O=4 r=130 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.003 first affordable upper clock 1326 (a+L=1334)
+PASS upper t=7 k=115 a=1274 L=127 w=13643 O=3 r=129 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.001 first affordable upper clock 1391 (a+L=1401)
+PASS upper t=8 k=121 a=1340 L=128 w=13643 O=4 r=131 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.002 first affordable upper clock 1459 (a+L=1468)
+PASS upper t=9 k=127 a=1406 L=128 w=6991 O=3 r=131 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.001 first affordable upper clock 1524 (a+L=1534)
+PASS upper t=10 k=133 a=1472 L=129 w=13705 O=5 r=132 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.006 first affordable upper clock 1594 (a+L=1601)
+PASS upper t=11 k=139 a=1538 L=129 w=13643 O=2 r=133 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock 1656 (a+L=1667)
+PASS upper t=12 k=145 a=1604 L=130 w=13643 O=5 r=134 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.006 first affordable upper clock 1727 (a+L=1734)
+PASS upper t=13 k=151 a=1670 L=131 w=6991 O=3 r=133 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.001 first affordable upper clock 1791 (a+L=1801)
+PASS upper t=14 k=157 a=1736 L=131 w=15491 O=4 r=132 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.002 first affordable upper clock 1859 (a+L=1867)
+PASS upper t=15 k=163 a=1802 L=132 w=13643 O=4 r=135 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.002 first affordable upper clock 1925 (a+L=1934)
+PASS upper t=16 k=169 a=1868 L=132 w=13643 O=5 r=134 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.008 first affordable upper clock 1993 (a+L=2000)
+PASS upper t=17 k=175 a=1934 L=133 w=13643 O=3 r=136 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.001 first affordable upper clock 2057 (a+L=2067)
+PASS upper t=18 k=181 a=2000 L=134 w=13643 O=3 r=136 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock 2123 (a+L=2134)
+PASS upper t=19 k=187 a=2066 L=134 w=15491 O=3 r=136 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.001 first affordable upper clock 2190 (a+L=2200)
+PASS upper t=20 k=193 a=2132 L=135 w=13643 O=4 r=138 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.002 first affordable upper clock 2258 (a+L=2267)
+PASS upper t=22 k=205 a=2264 L=136 w=13643 O=4 r=136 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.002 first affordable upper clock 2391 (a+L=2400)
+PASS upper t=127 k=835 a=9194 L=199 w=13643 O=2 r=202 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock 9378 (a+L=9393)
+PASS upper t=192 k=1225 a=13484 L=238 w=13643 O=4 r=239 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock 13708 (a+L=13722)
+PASS upper t=513 k=3151 a=34670 L=431 w=15491 O=3 r=433 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock 35075 (a+L=35101)
+PASS upper t=1322 k=8005 a=88064 L=916 w=15491 O=3 r=919 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock None (a+L=88980)
+PASS upper t=2047 k=12355 a=135914 L=1351 w=15491 O=3 r=1354 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock None (a+L=137265)
+PASS upper t=10007 k=60115 a=661274 L=6127 w=13643 O=2 r=6131 bits: endpoints, lower contact at a+14, upper positive and priced at a+L, a+L <= log2 B, box; 4 cofactors cost*x/W=0.000 first affordable upper clock None (a+L=667401)
+     largest cost*x/W(B) seen: 0.0189
+PASS upper t=0: ordinary lower arm never affordable up to the horizon 938 (so arm B B = false)
+PASS upper t=1: ordinary lower arm never affordable up to the horizon 1005 (so arm B B = false)
+PASS neg t=0: N1 (bit 13) breaks both, N2 (a zero-run bit) breaks the upper only
+     N1 v+9*2^13: lower False price False
+     N2 v+9*2^b, b=14,20,L/2: lower kept, upper unaffordable at every clock up to horizon+8: True
+     N2a bits near the top (b-L, price@a+L, first affordable clock - a): [(-20, False, None), (-12, False, None)]
+     N2b v+9*2^(L-1) (top bit): price@a+L still True (the price has slack, see N4)
+     N3 lower exit also meets 3^(n+e) v-1 by a+14 for e in [-4, -3] (only e <= -4 is in the paid interval)
+     N4 lower contact already at a+13: False; upper affordable from a+115 (L=123)
+     N5 50 random v=1 mod 9 near 9*2^L: both properties in 0
+     N6 v=r (<9*2^L): a+L <= log2 B is True (r has 125 bits, L=123)
+     N7 each w forced (w,O,lower,price,ratio): [(4589, 5, True, True, 0.007), (6991, 9, True, True, 0.569), (8161, 6, True, True, 0.021), (13643, 4, True, True, 0.002), (13705, 7, True, True, 0.063), (15491, 7, True, True, 0.063)]
+PASS neg t=1: N1 (bit 13) breaks both, N2 (a zero-run bit) breaks the upper only
+     N1 v+9*2^13: lower False price False
+     N2 v+9*2^b, b=14,20,L/2: lower kept, upper unaffordable at every clock up to horizon+8: True
+     N2a bits near the top (b-L, price@a+L, first affordable clock - a): [(-20, False, 126), (-12, True, 119)]
+     N2b v+9*2^(L-1) (top bit): price@a+L still True (the price has slack, see N4)
+     N3 lower exit also meets 3^(n+e) v-1 by a+14 for e in [-4, -3, -2, -1] (only e <= -4 is in the paid interval)
+     N4 lower contact already at a+13: False; upper affordable from a+114 (L=123)
+     N5 50 random v=1 mod 9 near 9*2^L: both properties in 0
+     N6 v=r (<9*2^L): a+L <= log2 B is True (r has 127 bits, L=123)
+     N7 each w forced (w,O,lower,price,ratio): [(4589, 6, True, True, 0.031), (6991, 7, True, True, 0.094), (8161, 4, True, True, 0.003), (13643, 5, True, True, 0.01), (13705, 7, True, True, 0.094), (15491, 3, True, True, 0.001)]
+PASS neg t=5: N1 (bit 13) breaks both, N2 (a zero-run bit) breaks the upper only
+     N1 v+9*2^13: lower False price False
+     N2 v+9*2^b, b=14,20,L/2: lower kept, upper unaffordable at every clock up to horizon+8: True
+     N2a bits near the top (b-L, price@a+L, first affordable clock - a): [(-20, False, None), (-12, False, 135)]
+     N2b v+9*2^(L-1) (top bit): price@a+L still True (the price has slack, see N4)
+     N3 lower exit also meets 3^(n+e) v-1 by a+14 for e in [-5, -4, -1] (only e <= -4 is in the paid interval)
+     N4 lower contact already at a+13: False; upper affordable from a+121 (L=126)
+     N5 50 random v=1 mod 9 near 9*2^L: both properties in 0
+     N6 v=r (<9*2^L): a+L <= log2 B is True (r has 129 bits, L=126)
+     N7 each w forced (w,O,lower,price,ratio): [(4589, 6, True, True, 0.019), (6991, 7, True, True, 0.057), (8161, 7, True, True, 0.057), (13643, 6, True, True, 0.019), (13705, 7, True, True, 0.057), (15491, 6, True, True, 0.019)]
+PASS neg t=20: N1 (bit 13) breaks both, N2 (a zero-run bit) breaks the upper only
+     N1 v+9*2^13: lower False price False
+     N2 v+9*2^b, b=14,20,L/2: lower kept, upper unaffordable at every clock up to horizon+8: True
+     N2a bits near the top (b-L, price@a+L, first affordable clock - a): [(-20, False, None), (-12, False, 140)]
+     N2b v+9*2^(L-1) (top bit): price@a+L still True (the price has slack, see N4)
+     N3 lower exit also meets 3^(n+e) v-1 by a+14 for e in [-4, -3] (only e <= -4 is in the paid interval)
+     N4 lower contact already at a+13: False; upper affordable from a+126 (L=135)
+     N5 50 random v=1 mod 9 near 9*2^L: both properties in 0
+     N6 v=r (<9*2^L): a+L <= log2 B is True (r has 138 bits, L=135)
+     N7 each w forced (w,O,lower,price,ratio): [(4589, 6, True, True, 0.014), (6991, 9, True, True, 0.367), (8161, 6, True, True, 0.014), (13643, 4, True, True, 0.002), (13705, 5, True, True, 0.005), (15491, 5, True, True, 0.005)]
+     v=r (no +9*2^L): a+L <= log2 B fails for 22 of 200 grades t<200 (so "v >= 9*2^L" is not idle)
+== sha
+PASS sha rows "t w O", t<512 b45804e4699eff8c
+PASS sha counts of min O = 0..7 are 1 10 47 126 168 120 37 3 [1, 10, 47, 126, 168, 120, 37, 3, 0]
+PASS sha selection has period 512 in t (v2(3^24-1)=5: True)
+     largest O over all six w and t<512: 11 (the price proof needs O <= 7; margin table in N7)
+== small
+PASS small1 upper label contact (3z-17, z-7) at clocks 3,3,4,5 for w=13643,15491,13705,4589, all t<2048 first clocks {13643: 3, 15491: 3, 13705: 4, 4589: 5}
+     the other two w at t=0: first (3z-17, z-7) contact within 14 steps: {6991: None, 8161: None}
+PASS small2 least cofactor over the four w: max over t<2048 is 114553 at t=1322, w=13705 (114553, 13705) at t=[1322]
+PASS small2 period: 3^66 has order 2048 mod 2^14
+PASS small3 v=1 has w=13705 exactly for t = 1745 mod 2048 all (t,w) with v0=1 among the six: [(1260, 8161), (1745, 13705)]
+PASS small4 helper indices: p=3, h=773+63t, q>=0, h<=a-7, 20<=h+p-6<=a-8, 3^p 2^h<2^a for t<3000
+PASS small5 t=0 v=48259 w=15491: endpoints, lower contact at a+14, upper label contact at a+3, helper C=27*2^773 v-44 below B with exits 3^(u-1)v-7 and 3^770 v-1 (a-8=804)
+PASS small5 t=1 v=49861 w=4589: endpoints, lower contact at a+14, upper label contact at a+5, helper C=27*2^836 v-44 below B with exits 3^(u-1)v-7 and 3^833 v-1 (a-8=870)
+PASS small5 t=2 v=41401 w=13705: endpoints, lower contact at a+14, upper label contact at a+4, helper C=27*2^899 v-44 below B with exits 3^(u-1)v-7 and 3^896 v-1 (a-8=936)
+PASS small5 t=3 v=13105 w=13705: endpoints, lower contact at a+14, upper label contact at a+4, helper C=27*2^962 v-44 below B with exits 3^(u-1)v-7 and 3^959 v-1 (a-8=1002)
+PASS small5 t=5 v=15013 w=4589: endpoints, lower contact at a+14, upper label contact at a+5, helper C=27*2^1088 v-44 below B with exits 3^(u-1)v-7 and 3^1085 v-1 (a-8=1134)
+PASS small5 t=20 v=7273 w=13705: endpoints, lower contact at a+14, upper label contact at a+4, helper C=27*2^2033 v-44 below B with exits 3^(u-1)v-7 and 3^2030 v-1 (a-8=2124)
+PASS small5 t=1322 v=114553 w=13705: endpoints, lower contact at a+14, upper label contact at a+4, helper C=27*2^84059 v-44 below B with exits 3^(u-1)v-7 and 3^84056 v-1 (a-8=88056)
+PASS small5 t=1745 v=1 w=13705: endpoints, lower contact at a+14, upper label contact at a+4, helper C=27*2^110708 v-44 below B with exits 3^(u-1)v-7 and 3^110705 v-1 (a-8=115974)
+     control: 200 random v=1 mod 9 below 180000 at t=0: both short contacts in 0
+== worlds
+     world sweep: residues Z mod 2^14 with a 14-step affine contact of the lower pair, and
+     classes mod 2^5 with a <=5-step contact of the upper label pair; literal offsets vs offsets scaled by d
+     3x+1: literal (lower 6, upper 7, endpoints True)   scaled (lower 6, upper 7, endpoints True)
+     3x-1: literal (lower 3, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x+5: literal (lower 4, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x-5: literal (lower 1, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x+7: literal (lower 0, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x-7: literal (lower 0, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x+11: literal (lower 0, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x-11: literal (lower 0, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x+13: literal (lower 0, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+     3x-13: literal (lower 0, upper 0, endpoints False)   scaled (lower 6, upper 7, endpoints True)
+PASS worlds1 scaled offsets: same counts and endpoints in every world as in 3x+1 (world-blind half)
+PASS worlds1 literal offsets: a lower contact (gap 80) occurs only when d | 80, an upper one (gap 4) only when d | 4 [(1, (6, 7)), (-1, (3, 0)), (5, (4, 0)), (-5, (1, 0)), (7, (0, 0)), (-7, (0, 0)), (11, (0, 0)), (-11, (0, 0)), (13, (0, 0)), (-13, (0, 0))]
+     5x+1: pair (5^4 Z-1, Z-1): 1 contact residues mod 2^14 (slope-matched); literal pair (81Z-1, Z-1): 0 (slopes 81*5^o1 = 5^o2 impossible)
+     3x-1 (reflection): fates of the reflected interval labels 3^m+1, m=20..140: cycle min 1: 42, cycle min 17: 26, cycle min 5: 53
+     3x+1: fates of 3^m-1, m=20..140: [1]
+PASS worlds2 3x-1: reflected ladder has a rung with different fates, so one reflected helper fails P(C)<->P(9C+1) (22, 17, 5, [(17, 5), (5, 5)])
+     3x-1: fates of labels below 2000: [1, 5, 17] (small_label "P n <-> P 1" is false there at n=5, 17)
+     3x+5: fates of labels below 3000 prime to d: [1, 187, 19, 23, 347]
+     3x+7: fates of labels below 3000 prime to d: [5]
+     3x+11: fates of labels below 3000 prime to d: [1, 13]
+     3x+13: fates of labels below 3000 prime to d: [1, 131, 211, 227, 251, 259, 283, 287, 319]
+== union
+     clock 14: classes of the cofactor mod 2^14 with a lower contact to some paid label, gaps 4..12: 6 (share 0.00037); by gap {4: 6, 5: 3, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0}
+     clock 16: classes of the cofactor mod 2^16 with a lower contact to some paid label, gaps 4..12: 88 (share 0.00134); by gap {4: 88, 5: 44, 6: 0, 7: 0, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0}
+     clock 18: classes of the cofactor mod 2^18 with a lower contact to some paid label, gaps 4..12: 794 (share 0.00303); by gap {4: 786, 5: 397, 6: 8, 7: 4, 8: 0, 9: 0, 10: 0, 11: 0, 12: 0}
+PASS union pure ray v=1: 14-step lower contact exactly for (t mod 2048, w) in [(1260, 8161), (1745, 13705)], exact at those t
+== pure
+PASS pure t=1260 v=1 (a=83972): endpoints, lower contact at a+14, upper exit meets 3^(u-3)-10 at a+41 (first at 41), helper 9*2^80151-44 below B with exits 3^(u-3)-10 and 3^80147-1
+PASS pure residue form: (27z-17, z-10) meet at 41 with o2=o1+3 on z = 3^(u-3) mod 2^41; 3^42 has order 2^38 mod 2^41; helper indices p=2, h=771+63t fit for all t
+     so t = 1260 mod 2^38 is a pure progression with both comparisons by a+41 (the note has t = 1745 mod 2048, by a+14)
+FAILS: 0 []
