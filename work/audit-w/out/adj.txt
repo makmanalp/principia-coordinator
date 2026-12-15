@@ -1,0 +1,11 @@
+world 3x+5  X=2^14  density=0.1411  adjacent (n,n+1) disagreement=0.2487  (5n,5n+1)=0.1774  (5n,5n+5)=0.0000
+world 3x+5  X=2^18  density=0.1412  adjacent (n,n+1) disagreement=0.2464  (5n,5n+1)=0.1742  (5n,5n+5)=0.0000
+world 3x+5  X=2^22  density=0.1404  adjacent (n,n+1) disagreement=0.2443  (5n,5n+1)=0.1735  (5n,5n+5)=0.0000
+world 3x-1  X=2^14  density=0.3307  adjacent (n,n+1) disagreement=0.2684
+world 3x-1  X=2^18  density=0.3280  adjacent (n,n+1) disagreement=0.2472
+world 3x-1  X=2^22  density=0.3275  adjacent (n,n+1) disagreement=0.2351
+world 3x-1  X=2^24  density=0.3271  adjacent (n,n+1) disagreement=0.2299
+world 3x+1  X=2^14  density=0.9380  adjacent (n,n+1) disagreement=0.0670
+world 3x+1  X=2^18  density=0.9378  adjacent (n,n+1) disagreement=0.0648
+world 3x+1  X=2^22  density=0.9381  adjacent (n,n+1) disagreement=0.0615
+world 3x+1  X=2^24  density=0.9381  adjacent (n,n+1) disagreement=0.0602

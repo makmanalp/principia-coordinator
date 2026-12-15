@@ -1,0 +1,32 @@
+== L1 (HE s12): v2(3^a - 1) <= 2 + v2(a), a = 1..4096
+   violations: 0  equality 1 (a odd) / 2+v2(a) (a even): True
+== L2 (HE s12): from gap a, Pr(no movement in the next r steps) is 0 or 2^(v-r), v = v2(3^a-1)
+   tested 7680 (a<=16, 40 offsets each, r<=12), violations 0; max (truncated mean wait)/(v+2) = 1.000
+== L3 (HE s13): from gap a>=1, Pr(counts not equal within t steps)*sqrt(1+t)/a, exact, t<=18
+   world +1: max = 1.4142 at (a,c,t)=(1, -40, 1)
+   world +5: max = 1.4142 at (a,c,t)=(1, -40, 1)
+== L4 (HE s13): from equal counts with offset r, first positive return sigma: max_r Pr(sigma>t)*sqrt(1+t), exact, t<=18
+   world +1: max = 1.4142 at (r,t)=(-299, 1)   (even r: sigma = 1)
+   world +5: max = 1.4142 at (r,t)=(-299, 1)   (even r: sigma = 1)
+== L5 (HE s13): constants. a_s = (1+3^s)/2^(1+s)
+   a_0.1 = 0.987206, a_0.5 = 0.965926; -ln a_0.1 = 0.01288; delay needs C0 >= s/(-ln a_s) = 7.77 (natural log)
+   one-step identity E lambda_1^s = a_s exactly; sup E sqrt(Gamma) <= c/(1-a_0.5) = 10.38 with c = sqrt(1/2)/2
+== L6 (HE s13): merging blocks, ordinary shortcut. Pair (y, y+r), r>0, prescribed class of y
+   120000 (r,y) instances, r<=3000: failures 0
+   offsets r <= 10^6 all reach 0; most blocks 39 and most prescribed bits 57 (r=868961); chance >= 2^-bits
+== L6' control 3x+5: same blocks
+   r=1, y=4 mod 8: merged in 0 of 50 cases
+   all 6526 states (k,c) reachable from (0,1) in 18 steps have 5 not dividing c: True
+   from (0,5): state (0,0) reachable: True  (offsets in 5Z do fuse)
+== L6'' control 3x-1: block at r=1 is y = 3 mod 8
+   merged in 50 of 50; exact tail equal to 3x+1: True
+== L7 (HE s13): drift E|r'|^s <= a_s |r|^s + C at s = 1/10 (Monte Carlo on the chain, sigma capped at 20000 steps)
+   r=1                          E|r'|^s ~ 0.8201   a_s|r|^s = 0.9872   difference -0.1671   (capped 20/3000)
+   r=3                          E|r'|^s ~ 1.1351   a_s|r|^s = 1.1018   difference 0.0333   (capped 23/3000)
+   r=1001                       E|r'|^s ~ 1.7227   a_s|r|^s = 1.9699   difference -0.2472   (capped 14/3000)
+   r=1000001                    E|r'|^s ~ 3.2448   a_s|r|^s = 3.9301   difference -0.6854   (capped 26/3000)
+   r=1000000000001              E|r'|^s ~ 12.4738   a_s|r|^s = 15.6462   difference -3.1724   (capped 28/3000)
+   r=1000000000000000000000001  E|r'|^s ~ 195.8380   a_s|r|^s = 247.9750   difference -52.1370   (capped 23/3000)
+   r=1000000000000000000000000000000000000000000000001 E|r'|^s ~ 49481.8661   a_s|r|^s = 62288.5108   difference -12806.6447   (capped 16/3000)
+   r=1099511627776              E|r'|^s ~ 15.7889   a_s|r|^s = 15.7953   difference -0.0064   (capped 0/3000)
+python3 -I lemmas.py  53.96s user 0.55s system 99% cpu 54.512 total

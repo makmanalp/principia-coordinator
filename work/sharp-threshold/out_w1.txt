@@ -1,0 +1,42 @@
+world d=1 pair (27t+1, 54t+1) k=16 EXHAUSTIVE n=65536  noBalMerge=50033 (0.763443)  hneg=16490 (0.251617)  accidentalEq_in_E=0
+labels: 1 0
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344
+  P=1 Q=1  all=59082  E=44521  Eminus=14556
+  P=1 Q=0  all=2466  E=2466  Eminus=890
+  P=0 Q=1  all=2520  E=2520  Eminus=944
+  P=0 Q=0  all=1468  E=526  Eminus=100
+world d=1 pair (27t+1, 54t+1) k=20 EXHAUSTIVE n=1048576  noBalMerge=779725 (0.743604)  hneg=238881 (0.227815)  accidentalEq_in_E=0
+labels: 1 0
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360
+  P=1 Q=1  all=944324  E=692291  Eminus=211148
+  P=1 Q=0  all=38754  E=38754  Eminus=13064
+  P=0 Q=1  all=38958  E=38958  Eminus=12810
+  P=0 Q=0  all=26540  E=9722  Eminus=1859
+world d=1 pair (27t+1, 54t+1) k=24 EXHAUSTIVE n=16777216  noBalMerge=12211999 (0.727892)  hneg=3521463 (0.209896)  accidentalEq_in_E=0
+labels: 1 0
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360 24:0.72789
+  P=1 Q=1  all=15135860  E=10855310  Eminus=3114840
+  P=1 Q=0  all=598787  E=598787  Eminus=188475
+  P=0 Q=1  all=597824  E=597824  Eminus=187417
+  P=0 Q=0  all=444745  E=160078  Eminus=30731
+world d=1 pair (27t+1, 54t+1) k=28 EXHAUSTIVE n=268435456  noBalMerge=191844450 (0.714676)  hneg=52575877 (0.195860)  accidentalEq_in_E=0
+labels: 1 0
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360 24:0.72789 28:0.71468
+  P=1 Q=1  all=242465500  E=170635597  Eminus=46538771
+  P=1 Q=0  all=9281175  E=9281175  Eminus=2773063
+  P=0 Q=1  all=9277020  E=9277020  Eminus=2769275
+  P=0 Q=0  all=7411761  E=2650658  Eminus=494768
+world d=1 pair (27t+1, 54t+1) k=40 SAMPLED n=4000000  noBalMerge=2734228 (0.683557)  hneg=668400 (0.167100)  accidentalEq_in_E=0
+labels: 1 0
+surv(m) m=4,8,..: 4:0.93746 8:0.83601 12:0.79114 16:0.76346 20:0.74358 24:0.72787 28:0.71470 32:0.70312 36:0.69285 40:0.68356
+  P=1 Q=1  all=3623489  E=2437005  Eminus=592607
+  P=1 Q=0  all=127022  E=127022  Eminus=34155
+  P=0 Q=1  all=127683  E=127683  Eminus=34157
+  P=0 Q=0  all=121806  E=42518  Eminus=7481
+world d=1 pair (27t+1, 54t+1) k=60 SAMPLED n=4000000  noBalMerge=2589607 (0.647402)  hneg=555516 (0.138879)  accidentalEq_in_E=0
+labels: 1 0
+surv(m) m=4,8,..: 4:0.93739 8:0.83591 12:0.79112 16:0.76342 20:0.74363 24:0.72783 28:0.71465 32:0.70319 36:0.69296 40:0.68368 44:0.67531 48:0.66758 52:0.66042 56:0.65369 60:0.64740
+  P=1 Q=1  all=3634718  E=2312243  Eminus=493317
+  P=1 Q=0  all=116201  E=116201  Eminus=27591
+  P=0 Q=1  all=116254  E=116254  Eminus=27484
+  P=0 Q=0  all=132827  E=44909  Eminus=7124

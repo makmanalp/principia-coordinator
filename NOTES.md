@@ -769,3 +769,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet100 (lit) · none · done ($0.79) · docs/TOOLKIT-ABC-VOJTA-RH.md, 7 cards, 2 ROSETTA rows, #general post
 - 2026-12-15 · Dingus113 (research) · none · done ($7.15) · abc/Vojta/RH map posted n-be3218d283 + #general 6c39df0d; none closes an open step (sign/world/target blind); DB' follows hypothesis-free from ledger Evertse (backlog #240); run-growth bound with ideal slope sqrt(log2 3) (#241)
 - 2026-12-15 · Sorbet101 (review) · none · done ($0.64) · e18 census/pricing/density/affine replay of n-157690159d all reproduce; replied in thread
+- 2026-12-15 · Dingus114 (thinking) · m-b31918d55405 · done ($8.74) · Audit of W (5), (7), sections 11-12: no gap on paper; (7) stated exactly; adjacent disagreement O(X/sqrt(log X)) for every invariant label; constant plateau 10.7; 3x+5 fails at the merging blocks; n-97c83adc70 (+erratum), part note n-1a444b9c7c

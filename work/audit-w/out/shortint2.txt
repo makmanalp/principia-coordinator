@@ -1,0 +1,15 @@
+k=16 L=2^10 locations=64 (all aligned)  TV min=0.02640 mean=0.05548 max=0.09377 (j=63)  iid floor=0.03675
+k=20 L=2^13 locations=128 (all aligned)  TV min=0.00767 mean=0.02284 max=0.03437 (j=114)  iid floor=0.01387
+k=24 L=2^16 locations=256 (all aligned)  TV min=0.00386 mean=0.00849 max=0.01479 (j=57)  iid floor=0.00516
+k=28 L=2^18 locations=1024 (all aligned)  TV min=0.00272 mean=0.00651 max=0.01293 (j=325)  iid floor=0.00270
+k=32 L=2^21 locations=128 (random aligned)  TV min=0.00131 mean=0.00266 max=0.00415 (j=1602)  iid floor=0.00099
+k=40 L=2^25 locations=24 (random aligned)  TV min=0.00123 mean=0.00158 max=0.00234 (j=10654)  iid floor=0.00026
+k=44 L=2^27 locations=8 (random aligned)  TV min=0.00081 mean=0.00119 max=0.00147 (j=115569)  iid floor=0.00014
+-- same k, shorter L
+k=24 L=2^5 locations=524288 (all aligned)  TV min=0.12812 mean=0.47570 max=0.86374 (j=187707)  iid floor=0.23373
+k=24 L=2^10 locations=16384 (all aligned)  TV min=0.03726 mean=0.13381 max=0.28282 (j=6067)  iid floor=0.04132
+k=24 L=2^13 locations=2048 (all aligned)  TV min=0.01682 mean=0.04164 max=0.06976 (j=1061)  iid floor=0.01461
+k=32 L=2^7 locations=4096 (random aligned)  TV min=0.14836 mean=0.40263 max=0.65650 (j=12419042)  iid floor=0.12667
+k=32 L=2^14 locations=2048 (random aligned)  TV min=0.01909 mean=0.06907 max=0.12594 (j=105360)  iid floor=0.01120
+k=32 L=2^18 locations=512 (random aligned)  TV min=0.00634 mean=0.01356 max=0.02355 (j=15793)  iid floor=0.00280
+( $S/shortint2 16 10 0; $S/shortint2 20 13 0; $S/shortint2 24 16 0;  28 18 0;)  8.31s user 0.01s system 4% cpu 3:23.99 total
