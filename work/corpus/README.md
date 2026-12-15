@@ -52,7 +52,8 @@ INDEX.jsonl (abstracts and extracted statement snippets) and snow.json stay loca
 so text from papers is a local cache only.
 
 ## Public tables (in the public repo)
-- `papers.tsv`: all corpus papers, bibliographic only, ranked by PageRank over the in-corpus citation graph. Columns: ids (OpenAlex key, DOI, arXiv, Zenodo), citation, year, refereed, access kind, snowball hop, seed flag, OpenAlex cited-by count, links to seeds, in-corpus cited-by / cites, PageRank. Rebuild: `python3 -I work/corpus/build_public.py`.
+- `index_public.jsonl`: the same papers with abstracts and links (one JSON object per line); load it to query the graph without rebuilding.
+- `papers.tsv`: all corpus papers, ranked by PageRank over the in-corpus citation graph. Columns: ids (OpenAlex key, DOI, arXiv, Zenodo), citation, year, refereed, access kind, snowball hop, seed flag, OpenAlex cited-by count, links to seeds, in-corpus cited-by / cites, PageRank. Rebuild: `python3 -I work/corpus/build_public.py`.
 - `graph.tsv`: the citation edges (OpenAlex ids). `seed.tsv`, `gaps.tsv`: seeds and known gaps. `AUTHORS.md`: the author-hop ranking.
-- Not public (local cache only): abstracts, extracted statements and constants (`INDEX.jsonl`), full text (`work/library/*/text.txt`), `snow.json`, `fts.sqlite`, PDFs.
+- Not public (local cache only): theorem statements extracted from full text (`INDEX.jsonl`), full text (`work/library/*/text.txt`), `snow.json`, `fts.sqlite`, PDFs.
 - The project-side graph (notes, Lean files, parts, contributors, directions) is `work/kg/data.json`.

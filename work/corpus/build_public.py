@@ -1,9 +1,11 @@
 """Build the public, bibliographic-only tables of the prior-art corpus.
 
-Writes work/corpus/papers.tsv: one row per paper with ids, citation string, year,
+Writes work/corpus/papers.tsv: one row per paper with ids, a link, citation string, year,
 refereed flag, access kind, snowball hop, OpenAlex cited-by count, in-corpus in/out
-degree and PageRank over work/corpus/graph.tsv. No abstracts, statements, constants
-or full text (those stay in the local cache: INDEX.jsonl, work/library/*/text.txt).
+degree and PageRank over work/corpus/graph.tsv; and work/corpus/index_public.jsonl:
+the same plus the abstract (as published by OpenAlex/arXiv/Zenodo). Full text and the
+theorem statements extracted from it stay in the local cache (INDEX.jsonl,
+work/library/*/text.txt).
 
 Usage: python3 -I work/corpus/build_public.py
 """
@@ -35,6 +37,16 @@ def pagerank(nodes, edges, d=0.85, iters=100):
     return pr
 
 
+def link(k, ids):
+    if ids.get("doi"):
+        return "https://doi.org/" + ids["doi"]
+    if ids.get("arxiv"):
+        return "https://arxiv.org/abs/" + ids["arxiv"]
+    if ids.get("zenodo"):
+        return "https://zenodo.org/records/" + str(ids["zenodo"])
+    return "https://openalex.org/" + k if k.startswith("W") else ""
+
+
 def main():
     rows = [json.loads(l) for l in open(HERE / "INDEX.jsonl")]
     keys = {r["key"] for r in rows}
@@ -53,8 +65,9 @@ def main():
     rows.sort(key=lambda r: -pr[r["key"]])
     with open(HERE / "papers.tsv", "w", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
-        w.writerow(["rank", *PUBLIC, "doi", "arxiv", "zenodo", "in_corpus_cited_by",
+        w.writerow(["rank", *PUBLIC, "doi", "arxiv", "zenodo", "url", "in_corpus_cited_by",
                     "in_corpus_cites", "pagerank"])
+        pub = open(HERE / "index_public.jsonl", "w")
         for i, r in enumerate(rows, 1):
             ids = r.get("ids") or {}
             if isinstance(ids, str):
@@ -63,9 +76,16 @@ def main():
                 except (ValueError, SyntaxError):
                     ids = {}
             k = r["key"]
+            url = link(k, ids)
             w.writerow([i, *[str(r.get(c, "")).replace("\t", " ") for c in PUBLIC],
-                        ids.get("doi", ""), ids.get("arxiv", ""), ids.get("zenodo", ""),
+                        ids.get("doi", ""), ids.get("arxiv", ""), ids.get("zenodo", ""), url,
                         indeg[k], outdeg[k], f"{pr[k]:.6f}"])
+            rec = {"rank": i, **{c: r.get(c, "") for c in PUBLIC},
+                   "ids": {a: b for a, b in ids.items() if a != "oa"}, "url": url,
+                   "abstract": r.get("abstract", ""), "in_corpus_cited_by": indeg[k],
+                   "in_corpus_cites": outdeg[k], "pagerank": round(pr[k], 6)}
+            pub.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        pub.close()
     print(f"papers.tsv: {len(rows)} papers, {len(edges)} in-corpus citation edges")
 
 
