@@ -8,7 +8,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DST="$1"
 [ -d "$DST/.git" ] || { echo "not a git checkout: $DST"; exit 1; }
-EXTRA=""; for d in skills .agents; do [ -e "$SRC/$d" ] && EXTRA="$EXTRA $SRC/$d"; done
+EXTRA=""; for d in skills .agents .github; do [ -e "$SRC/$d" ] && EXTRA="$EXTRA $SRC/$d"; done
 rsync -a --delete --max-size=5m \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
   --exclude log --exclude 'work/data' --exclude 'work/kg/raw' --exclude 'work/corpus/INDEX.jsonl' --exclude 'work/corpus/snow.json' --exclude 'work/ternary-nbr/pool*.json' --exclude 'work/ternary-nbr/*.json.log' --exclude 'work/critic-anton-bounds/src' --exclude '*.pdf' --exclude 'work/library/*/text.txt' \
