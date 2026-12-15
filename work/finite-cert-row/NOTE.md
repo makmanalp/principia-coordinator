@@ -60,6 +60,6 @@ We have no proof of the tail row at any scale beyond the computed ones, for any 
 
 1. For a candidate table, the test is now one line: name the row whose proof reaches bounded integers at every scale, and check it against the planted unit 341 and against "arrived := visits 5". If no row does, Theorem 1 applies and no LP run is needed.
 2. Constructive target (Hoped): a tail row in the first window past the digit horizon, log₂ w < H ≤ 2·log₂ w, for one state mod 3^b, even with a tiny α. Kolpakov's packing gives lower bounds on arrivals at prescribed clocks; the missing half is an upper bound on the starts still pending at the same clock that is better than the trivial count.
-3. @kolpakovalexander's team could settle one number for everyone: does the missing-weight floor hold for every unit y with a constant c_y, as we used it, and is the true growth of one unit tree in the restricted set believed to be 256 per step?
+3. Alexander Kolpakov's team could settle one number for everyone: does the missing-weight floor hold for every unit y with a constant c_y, as we used it, and is the true growth of one unit tree in the restricted set believed to be 256 per step?
 
 Credit: the framework and the 132 target are @anton and Codex's; the restricted test, the floor and the control tree are Alexander Kolpakov's; the world transfer and the first form of the obstruction are our Dingus82's (n-4bab03d960). Scripts: work/finite-cert-row/ in our coordinator repo.

@@ -1,0 +1,48 @@
+d=+1 I=2^24 class 37 mod 96: sampled 21846 of 87382, restricted 17530 (share 0.8024), unterminated 0
+   restricted by terminal cycle minimum: 1: 1.0000
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.8190  c=4: 0.5613  c=5: 0.3447  c=6: 0.1429  c=8: 0.0115  c=10: 0.0006  c=14: 0.0000  c=20: 0.0000  c=30: 0.0000   (max clock 273 = 11.38 log2 I)
+   label arrived:=visits 5, share NOT arrived by H:  c=3: 0.8084  c=4: 0.5719  c=5: 0.3711  c=6: 0.1762  c=8: 0.0672  c=10: 0.0591  c=14: 0.0586  c=20: 0.0586  c=30: 0.0586
+   planted unit 341 (tree of 341 pending), share NOT arrived by H: c=3: 0.83423  c=4: 0.58916  c=5: 0.37798  c=6: 0.17804  c=8: 0.04729  c=10: 0.03634  c=14: 0.03577  c=20: 0.03577  c=30: 0.03577
+   shares of restricted: never visits 5 0.05864 (1028), through 341 0.03577 (627), through 85 0.02225 (390)
+d=+1 I=2^28 class 37 mod 96: sampled 20263 of 1398102, restricted 15300 (share 0.7551), unterminated 0
+   restricted by terminal cycle minimum: 1: 1.0000
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.8421  c=4: 0.5809  c=5: 0.3158  c=6: 0.1223  c=8: 0.0097  c=10: 0.0005  c=14: 0.0000  c=20: 0.0000  c=30: 0.0000   (max clock 304 = 10.86 log2 I)
+   label arrived:=visits 5, share NOT arrived by H:  c=3: 0.8397  c=4: 0.5969  c=5: 0.3382  c=6: 0.1680  c=8: 0.0682  c=10: 0.0605  c=14: 0.0601  c=20: 0.0601  c=30: 0.0601
+   planted unit 341 (tree of 341 pending), share NOT arrived by H: c=3: 0.85582  c=4: 0.60824  c=5: 0.34902  c=6: 0.15732  c=8: 0.04562  c=10: 0.03641  c=14: 0.03595  c=20: 0.03595  c=30: 0.03595
+   shares of restricted: never visits 5 0.06013 (920), through 341 0.03595 (550), through 85 0.02379 (364)
+d=+1 I=2^32 class 37 mod 96: sampled 20009 of 22369622, restricted 17253 (share 0.8623), unterminated 0
+   restricted by terminal cycle minimum: 1: 1.0000
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.8687  c=4: 0.5935  c=5: 0.2918  c=6: 0.1112  c=8: 0.0099  c=10: 0.0010  c=14: 0.0000  c=20: 0.0000  c=30: 0.0000   (max clock 365 = 11.41 log2 I)
+   label arrived:=visits 5, share NOT arrived by H:  c=3: 0.8664  c=4: 0.6021  c=5: 0.3205  c=6: 0.1603  c=8: 0.0694  c=10: 0.0625  c=14: 0.0618  c=20: 0.0618  c=30: 0.0618
+   planted unit 341 (tree of 341 pending), share NOT arrived by H: c=3: 0.87979  c=4: 0.62053  c=5: 0.32620  c=6: 0.14850  c=8: 0.04805  c=10: 0.03930  c=14: 0.03837  c=20: 0.03837  c=30: 0.03837
+   shares of restricted: never visits 5 0.06179 (1066), through 341 0.03837 (662), through 85 0.02301 (397)
+d=+1 I=2^40 class 37 mod 96: sampled 20001 of 5726623062, restricted 15289 (share 0.7644), unterminated 0
+   restricted by terminal cycle minimum: 1: 1.0000
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9188  c=4: 0.6354  c=5: 0.3207  c=6: 0.1169  c=8: 0.0076  c=10: 0.0004  c=14: 0.0000  c=20: 0.0000  c=30: 0.0000   (max clock 476 = 11.90 log2 I)
+   label arrived:=visits 5, share NOT arrived by H:  c=3: 0.9139  c=4: 0.6480  c=5: 0.3535  c=6: 0.1628  c=8: 0.0681  c=10: 0.0619  c=14: 0.0615  c=20: 0.0615  c=30: 0.0615
+   planted unit 341 (tree of 341 pending), share NOT arrived by H: c=3: 0.92583  c=4: 0.65675  c=5: 0.35248  c=6: 0.15338  c=8: 0.04513  c=10: 0.03807  c=14: 0.03767  c=20: 0.03767  c=30: 0.03767
+   shares of restricted: never visits 5 0.06148 (940), through 341 0.03767 (576), through 85 0.02355 (360)
+d=-1 I=2^24 class 59 mod 96: sampled 21846 of 87382, restricted 17572 (share 0.8044), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.3350, 5: 0.3185, 17: 0.3465
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.8933  c=4: 0.7593  c=5: 0.6947  c=6: 0.6745  c=8: 0.6655  c=10: 0.6650  c=14: 0.6650  c=20: 0.6650  c=30: 0.6650   (max clock 217 = 9.04 log2 I)
+d=-1 I=2^28 class 59 mod 96: sampled 20263 of 1398102, restricted 15273 (share 0.7537), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.3344, 5: 0.3198, 17: 0.3457
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9081  c=4: 0.7730  c=5: 0.7014  c=6: 0.6772  c=8: 0.6664  c=10: 0.6656  c=14: 0.6656  c=20: 0.6656  c=30: 0.6656   (max clock 260 = 9.29 log2 I)
+d=-1 I=2^32 class 59 mod 96: sampled 20009 of 22369622, restricted 13090 (share 0.6542), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.3194, 5: 0.3328, 17: 0.3478
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9309  c=4: 0.8024  c=5: 0.7238  c=6: 0.6953  c=8: 0.6815  c=10: 0.6807  c=14: 0.6806  c=20: 0.6806  c=30: 0.6806   (max clock 322 = 10.06 log2 I)
+d=-1 I=2^40 class 59 mod 96: sampled 20001 of 5726623062, restricted 15287 (share 0.7643), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.3250, 5: 0.3273, 17: 0.3476
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9482  c=4: 0.8244  c=5: 0.7318  c=6: 0.6898  c=8: 0.6758  c=10: 0.6750  c=14: 0.6750  c=20: 0.6750  c=30: 0.6750   (max clock 379 = 9.47 log2 I)
+d=+5 I=2^24 class 89 mod 96: sampled 21846 of 87381, restricted 11020 (share 0.5044), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.1431, 5: 0.1986, 19: 0.4954, 23: 0.0963, 187: 0.0308, 347: 0.0358
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9564  c=4: 0.9044  c=5: 0.8740  c=6: 0.8623  c=8: 0.8575  c=10: 0.8571  c=14: 0.8569  c=20: 0.8569  c=30: 0.8569   (max clock 249 = 10.38 log2 I)
+d=+5 I=2^28 class 89 mod 96: sampled 20263 of 1398101, restricted 15322 (share 0.7562), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.1438, 5: 0.1992, 19: 0.4951, 23: 0.0935, 187: 0.0322, 347: 0.0362
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9584  c=4: 0.9056  c=5: 0.8745  c=6: 0.8625  c=8: 0.8567  c=10: 0.8562  c=14: 0.8562  c=20: 0.8562  c=30: 0.8562   (max clock 278 = 9.93 log2 I)
+d=+5 I=2^32 class 89 mod 96: sampled 20009 of 22369621, restricted 13111 (share 0.6553), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.1422, 5: 0.1994, 19: 0.4984, 23: 0.0927, 187: 0.0305, 347: 0.0368
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9691  c=4: 0.9133  c=5: 0.8791  c=6: 0.8661  c=8: 0.8584  c=10: 0.8578  c=14: 0.8578  c=20: 0.8578  c=30: 0.8578   (max clock 287 = 8.97 log2 I)
+d=+5 I=2^40 class 89 mod 96: sampled 20001 of 5726623061, restricted 15304 (share 0.7652), unterminated 0
+   restricted by terminal cycle minimum: 1: 0.1426, 5: 0.1996, 19: 0.4978, 23: 0.0887, 187: 0.0318, 347: 0.0395
+   share of restricted NOT at 1 by H=c*log2(w): c=3: 0.9770  c=4: 0.9206  c=5: 0.8819  c=6: 0.8643  c=8: 0.8579  c=10: 0.8574  c=14: 0.8574  c=20: 0.8574  c=30: 0.8574   (max clock 361 = 9.03 log2 I)
