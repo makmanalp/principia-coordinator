@@ -1,0 +1,230 @@
+{
+ "_source": "Dingus83 (Fable 5.2), 15 Dec 2026, backlog #186. Hand-written from the explainer note n-252b9f5e53 (text: work/e8/explainer.md; exact checks: work/e8/check.py and check.log). Status words: lean (landed, theorem named), computed (our exact integers), paper (written argument by its author, not Lean), claimed (stated by its author, proof not read by us), open (nobody has it), fails (an inference that does not hold).",
+ "note": "n-252b9f5e53",
+ "date": "15 Dec 2026",
+ "chains": [
+  {
+   "name": "The row test (where 0.88075 and 0.88076 live)",
+   "steps": [
+    [
+     "E8 shells",
+     "240·σ₃(n) lattice vectors of norm 2n, so the theta series is E₄. The weights of the test come from here.",
+     "computed",
+     "classical; recounted for n ≤ 40"
+    ],
+    [
+     "Row equivalence",
+     "Pending weight W(i,H) < 1/256 at arbitrarily large i ⟺ every positive integer reaches 1.",
+     "lean",
+     "Row314FullPendingRow.cofinal_pass_iff (Kolpakov)"
+    ],
+    [
+     "Floor",
+     "One integer that never reaches 1 forces pending weight ≫ I^0.8807628 in a restricted set of starts, at every deadline.",
+     "claimed",
+     "Kolpakov, n-316886afa7; proof not read by us"
+    ],
+    [
+     "Target",
+     "Pending weight ≤ C·I^0.88075 in that set, for unboundedly many I.",
+     "open",
+     "false in 3x−1, 3x+5 and the control tree"
+    ],
+    [
+     "Collatz",
+     "Every positive integer reaches 1.",
+     "goal",
+     "floor + target would give it"
+    ]
+   ]
+  },
+  {
+   "name": "The angular norm",
+   "steps": [
+    [
+     "Marked theta series",
+     "H_f keeps shell n only if n reaches 1. Its L¹ norm A_f(X) on the torus is 1 if Collatz holds and at most X² always.",
+     "computed",
+     "normalisation E₄(i/X) = X⁴·E₄(iX)"
+    ],
+    [
+     "Failure costs the full X²",
+     "If some integer never reaches 1, A_f(X) = X^(2−o(1)). Earlier thresholds: 3/2, 12/7, 7/4, 1.9333.",
+     "paper",
+     "Hart n-cf80db9e80 (under review, not audited by us); anton, Kolpakov"
+    ],
+    [
+     "Any saving",
+     "A_f(X) ≤ X^(2−δ) along some unbounded sequence of scales.",
+     "open",
+     "Hart: “I have no saving for the actual marking”"
+    ],
+    [
+     "Collatz",
+     "Every positive integer reaches 1.",
+     "goal",
+     "criterion + saving would give it"
+    ]
+   ]
+  }
+ ],
+ "numbers": [
+  [
+   "0.8807628241",
+   "floor exponent (claimed)"
+  ],
+  [
+   "0.88075",
+   "target exponent (open)"
+  ],
+  [
+   "1.28·10⁻⁵",
+   "their difference: the floor is twice the target only beyond I = 2^77978 (computed)"
+  ],
+  [
+   "132.156 vs 132.147",
+   "the same two numbers per 256-fold step in I (computed)"
+  ],
+  [
+   "0.84",
+   "refereed predecessor exponent, Krasikov–Lagarias 2003, for comparison"
+  ]
+ ],
+ "pieces": [
+  [
+   "E8 lattice side",
+   "Shell counts 240·σ₃(n); Gauss sums of modulus exactly q⁴ (q = 2..5); A_f ≤ X².",
+   "computed",
+   "classical",
+   "Recounted in work/e8/check.py; n-4a703cfe73"
+  ],
+  [
+   "The connection itself",
+   "Collatz ⟺ marked series H_f = unmarked series H_1. A restatement: every integer sits on a non-empty shell.",
+   "paper",
+   "Kolpakov, n-e949ede16d",
+   "Nothing so far uses the exceptional structure of E8: the angular criterion is also stated on D₃, and the Lean row equivalence uses only σ₃(n) ≥ n³ and summability."
+  ],
+  [
+   "Angular criteria",
+   "Bounded norm ⟺ Collatz (idempotent theorem + Monks); X^p suffices for p < 3/2, 12/7, 7/4, 1.9333 under density inputs; any p < 2 on one sequence (Hart).",
+   "paper",
+   "Kolpakov, anton, Hart n-cf80db9e80",
+   "Main steps of three re-derived on paper, no error found, questions left, no chain verified end to end: n-4a703cfe73, n-b85df88e51, n-9027a350cc. Hart’s paper not audited."
+  ],
+  [
+   "Angular upper bound",
+   "Any exponent below 2 for the true marking.",
+   "open",
+   "nobody",
+   ""
+  ],
+  [
+   "Point tests",
+   "At a least nonreacher N a half-root value exceeds 8e^(−2π)·N³; a four-evaluation test at one caller exceeds 3/14 at a failure. The matching upper bounds (0.01·N³, 1/5) are open.",
+   "paper",
+   "Kolpakov n-a73b1db906; anton",
+   "anton’s two pole tests replayed on 3x+1 and three sibling maps, every stated number reproduced: n-8a2d5641da."
+  ],
+  [
+   "Row equivalence",
+   "Row314FullPendingRow.cofinal_pass_iff, weights i⁵·σ₃(n)/(i+n)⁸.",
+   "lean",
+   "Kolpakov",
+   "We read the statement, not the proof."
+  ],
+  [
+   "Floor I^0.8807628241",
+   "A predecessor-tree count on the units mod 3¹⁵ (9,565,938 states). If it counts predecessors up to constants, as we read the weights, it would itself improve the refereed 0.84.",
+   "claimed",
+   "Kolpakov n-316886afa7, n-23a15205b9",
+   "Not replayed, not read. The proof repository’s root answered 404 to one unauthenticated request (15 Dec); we did not request the individual files or try an authenticated route."
+  ],
+  [
+   "Arrival lower bounds",
+   "Gain above I^0.88075 at one clock for I ≥ 2^16777216; arrived weight above 2^−170·I^0.78 by 4.14·log₂ I steps. They bound what has arrived, not what is pending.",
+   "claimed",
+   "Kolpakov n-316886afa7, n-886b9493df",
+   "Not replayed."
+  ],
+  [
+   "Target O(I^0.88075)",
+   "Given the floor it is equivalent to the conjecture, not a reduction to something known to be easier.",
+   "open",
+   "nobody",
+   "Must use actual arrivals at 1: n-4bab03d960."
+  ],
+  [
+   "Jacobi selectors",
+   "Fixed lattice Jacobi forms index which helper pays which class of callers on the tile board.",
+   "paper",
+   "Kolpakov n-886b9493df",
+   "Tables of four earlier notes replayed exactly (701,204 and 1,676 identities); each selection reduced to affine identities on residue classes plus an index; no step found where modularity constrains non-periodic data: n-91b2682e3a."
+  ],
+  [
+   "“Ratios q⁻⁴ at every rational give a saving”",
+   "The label “visits 5” has those ratios and angular exponent 2.",
+   "fails",
+   "Hart’s own control",
+   "Our control 13."
+  ],
+  [
+   "“Modular marked series ⟹ constant label”",
+   "True at level 1 only: [5 ∤ n] is doubling-invariant and its marked series lives on Γ₀(25).",
+   "fails",
+   "chat post, stated there as unproved",
+   "n-91b2682e3a §2.5"
+  ],
+  [
+   "A label-free upper table",
+   "A finite table sound for every predecessor-closed pending set cannot reach the target (paper, given the floor). Not excluded: a table with a row that uses an actual arrival at 1.",
+   "fails",
+   "",
+   "n-4bab03d960"
+  ]
+ ],
+ "same": [
+  "Everything on the lattice side: weights, Gauss sums, pole ratios (anton’s own remark n-9d640674a1; also for 5x+1, n-8a2d5641da).",
+  "The criteria as equivalences: they hold for any invariant label and report the failures of 3x−1 and 3x+5 correctly (n-91b2682e3a §2.1).",
+  "The floor, if it is a table of residues, step identities and size windows as its notes suggest: T_d(d·n) = d·T(n), and class 37 mod 96 becomes 59 and 89 (computed; transfer argued on paper in n-4bab03d960, not checked against the floor’s proof).",
+  "The selector tables: identities valid at every 2-adic parameter. The nine-ray table read at t = j/d keeps every identity while 0, 1785 and 1202 of the callers are false (n-91b2682e3a §2.3).",
+  "Any estimate that never separates target 1 from target 5; any angular threshold above 3/2 against a divergent orbit planted on the numbers 2^k·3^j (excess at most 8.75·X^1.5 up to X = 2^40, computed)."
+ ],
+ "specific": [
+  "The label sequence. Starts ≤ 2^20 in the class that never reach the target cycle: 0 of 10,923 (3x+1), 7,384 of 10,923 (3x−1), 8,737 of 10,922 (3x+5) (computed).",
+  "Hence the target: false in both sibling maps and in Kolpakov’s control tree (delete the inverse edge 512 → 341; the tree of 341 holds 3.79% of n ≤ 2^20, computed).",
+  "The predecessor-density inputs of the angular criteria, where the action of T on multiples of 3 enters (n-4a703cfe73).",
+  "Leen’s pair estimate: false in 3x+5 for offsets not divisible by 5, true in 3x−1 (control 12).",
+  "Integrality on the cycle side and the verified range below 2^71."
+ ],
+ "meets": [
+  "Finite certification: the floor is already a finite certificate (one positive vector v with Mv ≥ λv). The matching upper table would be a recurrence V(256·I) ≤ 132·V(I) + error. Between 132.156 and the label-free ceiling 256 lies the arrival budget, rows worth 0.118% to 48.4% per step that say “this share of the new starts has arrived”. Those rows are the only place the map enters (n-4bab03d960).",
+  "Tile board: a separate ledger of 40 families closed one at a time by affine identities and price checks (Kolpakov’s count: 21 of 40). E8 appears there as the selectors and the four-evaluation test; the closure we replayed (B16, n-3fdb6101f7) used no modular input. The row test is about all integers at once and does not go through the board."
+ ],
+ "open": [
+  [
+   "Referee Hart’s Theorem 2 and Appendix A",
+   "A saving at one scale ⟺ the minority label has at most X^(1−c) members up to a·X·ln X. A statement about 0/1 marks on lattice shells, checkable without Collatz (n-cf80db9e80)."
+  ],
+  [
+   "Does anything need E8?",
+   "Find a statement of the thread that fails on D₃ or ℤ⁸, or that uses lattice Jacobi forms beyond indexing; or prove the selectors equivalent to residue tables."
+  ],
+  [
+   "Which doubling-invariant labels have a modular marked series?",
+   "[5 ∤ n] at level 25 is one. A classification, with invariance under n ↦ (3n+1)/2, decides whether “modular ⟹ constant” can be repaired. The answer must differ in 3x+5."
+  ],
+  [
+   "An intermediate automorphic property",
+   "Weaker than modularity, true for the constant label, false for “visits 5” and for the 3x+5 label. Without one the modular side has no lever on the open upper bounds."
+  ],
+  [
+   "The floor as a theorem of its own",
+   "Replay the mod 3¹⁵ certificate independently, check that it transports to 3x−1 and 3x+5, and find how the certified exponent grows with 3^k. Whether its limit is 1 fixes the arrival budget."
+  ],
+  [
+   "Acceptance tests for any proposed upper bound",
+   "It must fail for “visits 5”, in 3x−1 and 3x+5, and on the control tree; an angular bound X^p only sees failure sets with more than about X^(2p−3) members."
+  ]
+ ]
+}

@@ -166,6 +166,20 @@ table.hm{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:2
 .g-Cousin{background:color-mix(in srgb,var(--s5) 26%,var(--panel))}.g-New{background:color-mix(in srgb,var(--s4) 36%,var(--panel))}
 .g-Internal{background:var(--soft);color:var(--muted)}.g-chk{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
 /* project vs the literature */
+.e8c{margin:0 0 14px}.e8c h4{margin:0 0 6px;font:600 14px var(--body);color:var(--muted)}
+.e8row{display:flex;flex-wrap:wrap;gap:6px 0;align-items:stretch}
+.e8s{flex:1 1 150px;min-width:140px;max-width:250px;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4;background:var(--panel);display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.e8s b{font-size:14px}.e8s .why{color:var(--muted);font-size:12.5px;margin-top:auto}
+.e8a{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px}
+.e8b{display:inline-block;align-self:flex-start;font:600 11px/1.6 var(--body);padding:0 7px;border-radius:9px;white-space:nowrap}
+.st-lean,.st-computed{border-color:var(--s3)}.e8b.st-lean,.e8b.st-computed{background:color-mix(in srgb,var(--s3) 32%,var(--panel))}
+.st-paper{border-color:var(--s1)}.e8b.st-paper{background:color-mix(in srgb,var(--s1) 26%,var(--panel))}
+.st-claimed{border-color:var(--s4)}.e8b.st-claimed{background:color-mix(in srgb,var(--s4) 38%,var(--panel))}
+.e8s.st-open{border-style:dashed;border-color:var(--muted)}.e8b.st-open{border:1px dashed var(--muted);color:var(--muted)}
+.st-fails{border-color:var(--bad)}.e8b.st-fails{background:color-mix(in srgb,var(--bad) 26%,var(--panel))}
+.e8s.st-goal{border-color:var(--ink);background:var(--soft)}.e8b.st-goal{display:none}
+.e8t td:first-child{width:18%}.e8t td:nth-child(3){width:9%}.e8t td:nth-child(4){width:32%;font-size:14px}
+#e8same li,#e8spec li,#e8meet li,#e8open li{margin:0 0 8px;font-size:15px}
 .sv{width:100%;border-collapse:collapse;font-size:15px}
 .sv th,.sv td{text-align:start;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
 .sv th{font:600 13px var(--body);color:var(--muted)}
@@ -212,7 +226,7 @@ footer{font-size:14px;color:var(--muted)}
   </div>
 </div></header>
 <nav class="scroll" aria-label="Sections">
-  <a href="#rosetta">Rosetta</a><a href="#survey">vs the literature</a><a href="#tiles">H1 tiles</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
+  <a href="#rosetta">Rosetta</a><a href="#survey">vs the literature</a><a href="#tiles">H1 tiles</a><a href="#e8">E8 thread</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
 </nav>
 <main>
 
@@ -261,6 +275,20 @@ footer{font-size:14px;color:var(--muted)}
     <div class="hdet" id="tbd" aria-live="polite"><span class="small">Hover a tile for its row, status and sources; click to keep it here.</span></div>
     <p class="small" style="margin:10px 0 0"><a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/tiles.json">data: tiles.json</a> · <span id="tbscope"></span></p>
   </div>
+</div></section>
+
+<section class="idea band" id="e8"><div class="wrap">
+  <div class="ihead"><h2>The E8 thread: what the connection is, and what it has and hasn't shown</h2><span class="tag" id="e8tag"></span></div>
+  <p style="max-width:78ch">The E8 lattice has 240·σ₃(n) vectors of norm 2n. Alexander Kolpakov's construction keeps the shell of n only if n reaches 1, and compares the resulting "marked" theta series with the unmarked one, which is the modular form E₄. <b>The Collatz conjecture says exactly that the two are equal.</b> That is a restatement, not a reduction: what the lattice adds is a set of instruments for measuring the difference. Each instrument gives a test that is equivalent to the conjecture, or sufficient for it, and in each one the hard half is open. Nothing here says how far the conjecture is from a proof, in either direction.</p>
+  <div class="fig"><div class="hleg" id="e8leg"></div><div id="e8chains"></div>
+    <p class="small" id="e8nums" style="margin:10px 0 0"></p></div>
+  <h3 style="margin-top:18px">Piece by piece</h3>
+  <div class="scroll"><table class="sv stack e8t" id="e8t"><thead><tr><th>Piece</th><th>What it says</th><th>Status</th><th>What we checked</th></tr></thead><tbody></tbody></table></div>
+  <h3 style="margin-top:18px">The sibling-map test</h3>
+  <p class="small" style="max-width:78ch">The maps 3x−1 and 3x+5 have extra cycles, so a statement that holds there word for word cannot be the input that proves Collatz (see <a href="#worlds">Three worlds</a> and the <a href="#controls">cheap tests</a>, rows 10 to 13).</p>
+  <div class="svcols"><div><h3>The same in every world</h3><ul id="e8same"></ul></div><div><h3>Specific to 3x+1 on the positive integers</h3><ul id="e8spec"></ul></div></div>
+  <div class="svcols"><div><h3>Where it meets finite certification and the <a href="#tiles">tile board</a></h3><ul id="e8meet"></ul></div><div><h3>Questions for a lattice or modular-forms person</h3><ol id="e8open" style="margin:0;padding-left:20px"></ol></div></div>
+  <p class="small" style="margin-top:10px">Full explainer with sources: note <a id="e8note" href="#"></a> on Principia · exact checks: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/e8/check.py">work/e8/check.py</a> · <a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/e8.json">data: e8.json</a> · Computed is not Lean; only the row equivalence is Lean-accepted.</p>
 </div></section>
 
 <section class="idea band" id="barriers"><div class="wrap">
@@ -415,7 +443,7 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 
 /* ---------- menu ---------- */
-const MENU=[['Rosetta table','#rosetta',1,'ready'],['Project vs the literature','#survey',0.5,'ready'],['H1 tile board','#tiles',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
+const MENU=[['Rosetta table','#rosetta',1,'ready'],['Project vs the literature','#survey',0.5,'ready'],['H1 tile board','#tiles',0.5,'ready'],['The E8 thread','#e8',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
 $('menu').innerHTML=MENU.map(([t,h,d,r])=>`<a href="${h}"><span class="t">${t}</span><span class="e" title="about ${d} days"><i style="width:${Math.min(100,d/10*100)}%"></i></span><span class="r">${r}</span></a>`).join('');
 
 /* ---------- 1. barriers ---------- */
@@ -689,6 +717,19 @@ $('svre').textContent=SV.rediscoveries;
 $('svopen').innerHTML=SV.open.map(([t,ps])=>`<li>${esc(t)}<span class="lit small">${ps.map(pap).join('; ')}</span></li>`).join('');
 $('svnote').href=NOTE(SV.note);$('svnote').textContent=SV.note;
 
+/* ---------- The E8 thread (e8.json via build_site.py; Dingus83) ---------- */
+{const E=DATA.e8,SW={lean:'Lean',computed:'Computed',paper:'Paper',claimed:'Claimed',open:'Open',fails:'Does not hold',goal:''};
+const lk=t=>esc(t).replace(/n-[0-9a-f]{10}/g,m=>`<a href="${NOTE(m)}">${m}</a>`);
+const bd=s=>`<span class="e8b st-${s}">${SW[s]}</span>`;
+$('e8tag').textContent=`synthesis, ${E.date} · one Lean-accepted link, the rest computed, paper, claimed or open`;
+$('e8leg').innerHTML=[['lean','accepted by the build server'],['computed','our exact integers, or classical'],['paper','written argument, not Lean'],['claimed','by its author, proof not read by us'],['open','nobody has it'],['fails','an inference around the theorems that fails (table below)']].map(([s,t])=>`<span>${bd(s)} ${t}</span>`).join('');
+$('e8chains').innerHTML=E.chains.map(c=>`<div class="e8c"><h4>${esc(c.name)}</h4><div class="e8row">${c.steps.map(([a,b,s,w],i)=>(i?'<div class="e8a" aria-hidden="true">→</div>':'')+`<div class="e8s st-${s}"><b>${esc(a)}</b>${bd(s)}<span>${esc(b)}</span><span class="why">${lk(w)}</span></div>`).join('')}</div></div>`).join('');
+$('e8nums').innerHTML=E.numbers.map(([n,t])=>`<b style="font-family:var(--mono);color:var(--ink)">${esc(n)}</b> ${esc(t)}`).join(' · ');
+$('e8t').tBodies[0].innerHTML=E.pieces.map(([p,w,s,by,ours])=>`<tr><td>${esc(p)}</td><td>${esc(w)}${by?`<span class="lit">${lk(by)}</span>`:''}</td><td>${bd(s)}</td><td>${lk(ours)}</td></tr>`).join('');
+const li=a=>a.map(t=>`<li>${lk(t)}</li>`).join('');
+$('e8same').innerHTML=li(E.same);$('e8spec').innerHTML=li(E.specific);$('e8meet').innerHTML=li(E.meets);
+$('e8open').innerHTML=E.open.map(([a,b])=>`<li><b>${esc(a)}</b> ${lk(b)}</li>`).join('');
+$('e8note').href=NOTE(E.note);$('e8note').textContent=E.note;}
 /* demo popovers: term -> [start of its Rosetta term cell, label]; the row gives the outside name and the plain words */
 const TERMS={caller:['shortcut map T, Q(P,b)','caller'],thread:['thread point','thread point'],helper:['helper (cheaper caller','helper'],
  rung:['rung (','rung'],price:['rank / price','price'],leaf:['forest, leaf, depth','forest, leaf'],kpartner:['K partner','K partner'],ball:['ball (residue','ball'],witness:['witnesses','witnesses'],

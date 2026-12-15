@@ -1,0 +1,20 @@
+(a) E8 shell counts r(n) = 240*sigma3(n) for n = 1..40: ok  (240, 2160, 6720, 17520, ...) [240.0, 2160.0, 6720.0, 17520.0]
+(b) q=2  #{Q=r mod q} = [136, 120]  |Gauss sum| = ['16.000000']  q^4 = 16  (exact: N_0 - N_1 = q^4)
+(b) q=3  #{Q=r mod q} = [2241, 2160, 2160]  |Gauss sum| = ['81.000000', '81.000000']  q^4 = 81  (exact: N_0 - N_1 = q^4)
+(b) q=4  #{Q=r mod q} = [17536, 15360, 17280, 15360]  |Gauss sum| = ['256.000000', '256.000000']  q^4 = 256
+(b) q=5  #{Q=r mod q} = [78625, 78000, 78000, 78000, 78000]  |Gauss sum| = ['625.000000', '625.000000', '625.000000', '625.000000']  q^4 = 625  (exact: N_0 - N_1 = q^4)
+(c) X=4  E4(i/X)/X^4 = 1.000000002919
+(c) X=16  E4(i/X)/X^4 = 1.000000000000
+(c) X=64  E4(i/X)/X^4 = 1.000000000000
+(d) planted set, X=2^10: sqrt(sum)/X^1.5 = 3.73
+(d) planted set, X=2^16: sqrt(sum)/X^1.5 = 5.14
+(d) planted set, X=2^22: sqrt(sum)/X^1.5 = 6.24
+(d) planted set, X=2^28: sqrt(sum)/X^1.5 = 7.18
+(d) planted set, X=2^34: sqrt(sum)/X^1.5 = 8.01
+(d) planted set, X=2^40: sqrt(sum)/X^1.5 = 8.75
+(e) floor - target = 128241/10000000000 = 1.2824e-05;  256^floor = 132.1564, 256^target = 132.1470, 256^0.878 = 130.1472
+    I^(floor-target) = 2 at I = 2^77978; at I = 2^16777216 it is 2^215.2;  budget per 256-fold step: floor->132: 0.118%, 256->132: 48.4%
+(f) T^4(96u+37) = 18u+7; world -1: T^4(96u+59) = 18u+11; world 5: T^4(96u+89) = 18u+17; T_d(dn) = d T(n): ok
+(g) never reach the target cycle, (count, class size): 3x+1 class 37, cycle of 1: (0, 10923); 3x-1 class 59, cycle of 1: (7384, 10923);
+    3x+5 class 89, cycle {5,10} (the scaled image of Collatz's 1): (8737, 10922); 3x+5 class 89, cycle {1,4,2}: (9315, 10922)
+(h) n <= 2^20: visits 5: 983290 (0.9377); passes 341: 39768 (0.03793)

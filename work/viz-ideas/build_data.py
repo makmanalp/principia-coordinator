@@ -125,6 +125,15 @@ def survey(rows=None):
 
 
 
+def e8():
+    """The E8 thread section (e8.json beside this file, hand-written from the explainer note; Dingus83, #186)."""
+    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "e8.json"), encoding="utf-8"))
+    ok = {"lean", "computed", "paper", "claimed", "open", "fails", "goal"}
+    assert all(st[2] in ok for c in d["chains"] for st in c["steps"]) and all(p[2] in ok for p in d["pieces"])
+    d.pop("_source", None)
+    return d
+
+
 def tiles():
     """kolpakov's 40-tile H1 board (tiles.json, parsed by hand from chat posts; every tile has a source)."""
     d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "tiles.json"), encoding="utf-8"))

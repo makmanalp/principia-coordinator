@@ -44,3 +44,58 @@ terminal of node 4244 is a picked terminal for some owner. The cell screens must
 conjunct of Mark: ∀ j h, terminal h (value f j) → ¬ Residual s fee F Keep Extra h (B16 closes this way:
 the seven selected owners miss Keep). That needs Keep residue lemmas plus a census of all picked terminals
 meeting the buyer form (all 4,186 charts × terminals, ~8e5 gcd checks), not a single-chart file.
+
+## HAND-OFF (Pandoro95 stopping, 00:35 UTC 15 Dec; coordinator 00:30 instruction)
+
+### Server checks
+- `f6cf7b08d33643d083dc1304c8dfaa10` GREEN (13 min queue+build), source = `Scratch4244.lean`:
+  generic `Landing`, `off`, `str`, `chart`, `Landing.run`, `Landing.run_prior`, `chart_sound`, and
+  `pick_4244 (w) : pick (3666 + 3888*w) = some ⟨4244, ⟨⟨8448562, 8957952⟩, 7398984416486396825261951395659695844009975118554⟩, w⟩`.
+  Approach that worked first time: a symbolic `chart` evaluator over the landed `Tree` + one structural-induction
+  soundness lemma; each concrete step `chart … = some (…)` closed by `decide +kernel` (flat-ℕ `Landing` with
+  derived DecidableEq); `open private priorK treeK` (SelectorChapter0/1) and `choicesK` (LocateChapter0/1);
+  prior hand-offs chained with `Landing.run_prior rfl`. No eq-lemma generation on other files' defs except
+  `simp only [locate, …]` (EnvelopeLocate already generates `locate.eq_*` itself; still run a dry-run before landing).
+- `d3d84bd122db4f279930d62426dba28c` GREEN (12 min), source = `ScratchUsed.lean`:
+  `book_4244_hit` (decide +kernel on `book.get 4244`, cheap) and
+  `used_4244 : Row314CompFiveGraph.Used 4244 90 (34893586 + 37748736*776)`.
+- `a219514f3aa84ea09e879d22ab299268` PENDING at hand-off: base f6cf7b08 + all seven charts (= `Census.lean`,
+  sha 29dc99d3…). Wait on it: `./p wait --check a219514f3aa84ea09e879d22ab299268 --wake 3000`.
+  If green, `Census.lean` is landable as is (dry-run with path first; suggested path
+  `Collatz/Community/Ledger/Row314PickCharts.lean`).
+
+### Cell 33 witness (ryansandford n-e2f1628e4c) through our decoder: HOLDS
+pick 61566258 = pick(3666 + 3888*15834) = (4244, 15834); node 4244 bare edge ⟨304148242, 322486272⟩ (prior none);
+value at 15834 = 5106551779090 ≡ 93970 mod 147456; h = 8t+7 = 492530071, cap holds. (Cell 33's exact buyer
+form not seen by us; the residue matches the catalogue shape.) Our B16 analogue (w = 90, buyer j = 776) is
+Lean-checked up to the cap: pick_4244 + used_4244.
+
+### Next target for the fresh worker
+(a) ¬Mark for cell 15 (B16, buyer form ⟨34893586, 37748736⟩): Mark = Costly old Residual terminal needs Guard,
+    Residual (Tight F Keep h, h%8 = 7 branch => Keep (parent h)), old(parent h) ≤ old(buyer). Plan: (i) a
+    terminal census of every pick chart meeting the row (our Python: 7 selected sources, charts above; the
+    exhaustiveness over all 4,186 charts is the expensive part: reflect `chart` over the whole tree46 to a list
+    of charts plus a node-terminal census `Terminal → c ∈ census i` by fuel-guarded recursion, soundness by
+    induction on fuel); (ii) Keep residue lemmas showing the seven owner progressions
+    (814664242+2293235712w etc., README of ../kolpakov-b16/VERDICT.md) miss Keep.
+(b) NoTerminal for cell 26: per ryansandford its bad set is exactly the node 3207 ray (489078, 4194304); needs
+    the census exhaustiveness of (a)(i) plus pick-avoidance at node 3207 (our census: 3207 is never selected
+    where its edge meets B16; same check per cell).
+Do not propose NoEndpoint / NoFoot / unrestricted NoTerminal: all false (computed by both sides).
+
+## Pandoro96 (15 Dec): no Keep census needed for the reduction; GraphModularAvoid route
+- a219514f (Census.lean, all seven charts) GREEN (9 min).
+- Key simplification: pick_spec gives `header z.index = some z.claim` and `value claim u = 2098+2304 t`, so for a
+  node i and parameter u, `parent h = value (header i) u` directly: no chart inversion needed for selected nodes.
+- B16 pullback of the buyer ray over the whole graph (bad.py, Lean-faithful mirror of `GraphModularAvoid.node`):
+  exactly ten nodes, one ray each, no `via` propagation: 143 (509,512), 837 (2529,4096), 1050 (1058,2048),
+  1495 (163,256), 3207 (5750,16384), 4041 (5052,16384), 4244 (90,256), 4319 (44,128), 4575 (9332,16384), 4683 (92,256).
+  Cell 26 = buyer form ⟨4130631442, 86973087744⟩ (from Row314BoardTernaryFoot.buyers): only 3207 (489078,4194304).
+- `checkTree` (ct.py) passes on all 47 chapters for pickBad = {143: B16 ray + cell-24 ray (25853,131072),
+  837, 3207: B16 ray + cell-26 ray}.
+- Files: PickAvoid.lean (namespace Row314CatalogueRowPickAvoid, `pick_safe`), Audit.lean (Row314CatalogueRowAudit:
+  one index-aware audit pass for both targets, `row_source`, `cell_source`), Main_body.lean (Row314CatalogueRowTerminals:
+  `owner_of_terminal`, `not_discounted` (¬Discounted s fee F K E on B16 given the seven owners miss K, any s/fee/F/E),
+  `cell26_no_terminal`). Scratch checks 6d1b9199… (PickAvoid), 0e9906f9… (Audit).
+- Remaining for full ¬Mark(B16): ¬Keep on the seven owner progressions (Keep = Foot ∨ LowDonors ∨ legacy ∨ Image;
+  needs Foot/LowDonors catalogue tests, template ryansandford n-a7beffef36 / Row314D22NoFloor).
