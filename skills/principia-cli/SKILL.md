@@ -47,6 +47,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 ## Literature and library
 
 - `./p lit corpus "<q>" [--long|--brief|--fulltext]`: local prior-art index (abstracts, theorem statements, constants; instant, no network; a miss is not novelty). `./p prior <n-id|"text">` ranks it against a note's claims and constants. `./p prior --sweep --since-last` ranks all new notes (any author) and writes a candidates TSV; procedure: docs/PRIOR-SWEEP.md. Details: docs/LIT-SEARCH.md "Local corpus first".
+- `./p lit corpus --build-fts`: build the local FTS5 body index `work/corpus/fts.sqlite` (~15 s, incremental); makes `lit corpus`/`prior` see paper bodies. `prior --sweep --jargon off` skips the Rosetta-translated second pass.
 - `./p lit all "<q>"` (local first, then remote), `./p lit local <q>` (no network), `./p lit <source> <q>`, `./p lit sources`.
 - "Already formalized in Lean?": `./p lit fc <name>`. Which source for what: docs/LIT-SEARCH.md.
 - Add a paper: `./p lib add <key> <pdf> [cite]` (work/library/).

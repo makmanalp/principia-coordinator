@@ -12,6 +12,7 @@ A hit only says "someone should read the paper". Never claim novelty from a miss
    fails is listed under `skipped` (id, reason) in the state file, the sweep goes on, and the next run retries it.
    Progress goes to stderr every 25 notes (done/total, elapsed, ETA).
    Options: `--min-score S` (default 30), `--authors all|others|mali`, `--since ISO`, `--out FILE`.
+   Each note is ranked twice, raw and with project terms swapped for outside terms (`principia/jargon.py`, from `docs/ROSETTA.md`; only multi-word terms of Same/Special/Cousin rows), keeping the better score: TSV column `pass` = raw|jargon, `why` ends with the substitutions. `--jargon off` skips the second pass. With `work/corpus/fts.sqlite` (`./p lit corpus --build-fts`) matching also sees paper bodies, ~2 s per note per pass.
 2. For each candidate: `./p note <n-id>` (small read), then the paper's statement: `rg -i -C3 "<constant or phrase>"
    work/library/<key>/text.txt` (key from the link; `./p lit corpus "<phrase>" --fulltext`). Judge one of
    SAME result / SPECIAL CASE or GENERALISATION / RELATED only / false match. Compare the statement, not the title.

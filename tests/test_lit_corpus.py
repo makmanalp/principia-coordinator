@@ -81,3 +81,61 @@ def test_prior_note_id(idx, monkeypatch, capsys):
     monkeypatch.setattr(corpus, "prior_text", lambda a: "We prove balanced coalescence gives absorption almost surely.")
     assert corpus.prior_main(["n-abc123"]) == 0
     assert "Petojevic" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- FTS5 index (principia/corpus_fts.py)
+
+BODY_A = ("Introduction.\n\nWe study orbits.\n\n" + ("Filler paragraph about nothing in particular. " * 40) + "\n\n"
+          "The key constant is 0.9659 and it appears only in the body of this paper, never in the abstract.\n")
+BODY_B = "Ergodic theory of flows.\n\nMixing is discussed at length here.\n"
+
+
+@pytest.fixture
+def fts(idx, tmp_path, monkeypatch):
+    lib = tmp_path / "lib"
+    (lib / "lag" / "text.txt").write_text(BODY_A)
+    (lib / "erg").mkdir()
+    (lib / "erg" / "text.txt").write_text(BODY_B)
+    monkeypatch.delenv("PRINCIPIA_CORPUS_FTS", raising=False)
+    return idx
+
+
+def test_chunk_text_sizes_and_overlap():
+    from principia import corpus_fts as cf
+    ch = cf.chunk_text(BODY_A, size=300, overlap=50)
+    assert len(ch) > 3 and all(len(c) <= 600 for c in ch)
+    assert "0.9659" in ch[-1]
+    assert cf.chunk_text("", 300, 50) == []
+
+
+def test_build_fts_incremental(fts, tmp_path, capsys):
+    from principia import corpus_fts as cf
+    out = cf.fts_path(fts)
+    assert out == fts.with_name("fts.sqlite")
+    r = cf.build(fts, tmp_path / "lib", out, log=lambda *_: None)
+    assert r["records"] == len(RECS) and r["files_new"] == 2 and r["chunks"] >= 2
+    r2 = cf.build(fts, tmp_path / "lib", out, log=lambda *_: None)
+    assert r2["files_new"] == 0 and r2["chunks"] == 0
+    p = tmp_path / "lib" / "erg" / "text.txt"
+    p.write_text(BODY_B + "\nmore text\n")
+    r3 = cf.build(fts, tmp_path / "lib", out, log=lambda *_: None)
+    assert r3["files_new"] == 1
+
+
+def test_fts_search_sees_body_and_ranks(fts, tmp_path):
+    before = corpus.search_hits("0.9659")  # pure-Python path: the number is only in the body
+    assert before == []
+    assert corpus.build_fts() == 0
+    corpus._CACHE.clear()
+    h = corpus.search_hits("0.9659")
+    assert h and h[0]["title"].startswith("Jeffrey") and h[0]["kind"] == "text" and "0.9659" in h[0]["snippet"]
+    h = corpus.search_hits("balanced coalescence")  # title/statement weights keep the old winner first
+    assert h[0]["title"].startswith("A. Petojevic")
+    assert all("ergodic" not in x["title"].lower() for x in h)
+
+
+def test_fts_missing_falls_back(idx, monkeypatch):
+    monkeypatch.setenv("PRINCIPIA_CORPUS_FTS", str(idx.parent / "nope.sqlite"))
+    corpus._CACHE.clear()
+    assert corpus._fts() is None
+    assert corpus.search_hits("balanced coalescence")[0]["id"] == "arXiv:2611.39424"

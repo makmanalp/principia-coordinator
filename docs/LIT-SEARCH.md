@@ -6,9 +6,10 @@ Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a 
 ## Where to look, in order
 
 0. Start with `./p lit corpus "<q>"` (local prior-art index, below), then `./p lit all "<q>"`: it shows our own corpus (LOCAL: library, work/ memos, fetched Lean and notes, the formal-conjectures and openai/math clones) and earlier results (CACHE) before any API, then the core remote sources. Then go targeted with the "which source for what" table below (`lit <source>`), and only then read in depth.
-1. Shared library: `work/library/INDEX.md`. Each paper has a folder with paper.pdf, text.txt (grep
+1. Shared library: `work/library/INDEX.md`. Each paper has a folder with text.txt (grep
    it, read in parts) and summary.md. If you read a paper there, improve its summary.md (exact statements
    with theorem numbers, what you read, "X → open link" seeds) instead of rewriting it from scratch.
+   PDFs: since 15 Dec most library folders keep only text.txt + summary.md (742 PDFs dropped to save disk; list with ids in work/library/PDFS_DROPPED.tsv). If the text isn't enough (formula or table mangled, superscripts lost), refetch the PDF from its id (arXiv key -> arxiv.org/pdf/<id>; DOI; OpenAlex W-id -> api.openalex.org/works/<id> best_oa_location) into your scratch folder, and say so in your report's NOTE.
    Search local text with ripgrep: `rg -n -i '<pattern>' work/library/*/text.txt` (same for fetched Lean
    files); it's fast, prefer it to grep.
 2. Local notes: `work/lit-rag-3.md`, the earlier lit notes (n-2d7e267995, n-c7e997aefe, n-ec539cc1a2), and
@@ -45,6 +46,7 @@ will pass on the path.
 
 `./p lit corpus "<q>" [--n N] [--brief|--long|--fulltext]` ranks the local prior-art index (`work/corpus/INDEX.jsonl`: abstracts, numbered statements, constants; full text in `work/library/*/text.txt`). It is a local cache: no rate limit, no network, no cost beyond context, so use it as often as you like and before any web source; `lit all` lists it first. `./p prior <n-id|"text">` ranks it against a note's claims and constants ("constant 0.96590 matches Lagarias 1985 Thm D"; it only ranks, read the paper). If the tool misses a need, `rg -i "<phrase>" work/corpus/INDEX.jsonl`, or `rg -i -l "<phrase>" work/library/*/text.txt` then `rg -i -C2` on one file. Keep outputs small: `-l` first, then targeted context.
 The corpus is local-only (not in the public repo) and hop 2 of its snowball is incomplete, so **a miss is not evidence of novelty**: web sources stay required for novelty claims. Missing index: `corpus index not built (see work/corpus/README.md)`.
+`./p lit corpus --build-fts` (about 15 s, incremental by mtime) builds `work/corpus/fts.sqlite` (gitignored, paper text): SQLite FTS5 over the records and ~1500-char chunks of every `work/library/*/text.txt`. With it `lit corpus` and `prior` use FTS5 bm25 (title 3, statements 1.5, abstract 1, best body chunk 0.5) and show the best body chunk (`text`) as the snippet, so numbers and phrases that only occur in paper bodies are found; without it the old pure-Python path runs. Scores run ~25% lower than the old path for the same note (known hits 48/38 become 34/29): use `--min-score 25` on a sweep.
 
 ## Search sources (`./p lit`)
 

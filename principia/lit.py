@@ -3414,6 +3414,7 @@ def main(argv=None):
                     help="one line per hit, no abstract (audit: the brief file)")
     ap.add_argument("--long", action="store_true", help="corpus: also top statements and the abstract")
     ap.add_argument("--fulltext", action="store_true", help="corpus: grep work/library/<key>/text.txt of the hits")
+    ap.add_argument("--build-fts", action="store_true", help="corpus: build/refresh work/corpus/fts.sqlite (paper bodies + records, FTS5)")
     ap.add_argument("--slow", action="store_true")
     ap.add_argument("--deadline", type=float, metavar="SECONDS",
                     help="all: overall time limit; unfinished sources are skipped as timeout (default 60, --slow 240)")
@@ -3499,6 +3500,9 @@ def main(argv=None):
         return 1 if ("refusing" in msg or "aborted" in msg or "failed" in msg or "not found" in msg) else 0
     if a.source == "audit":
         return audit_main(a.agent, a.brief if isinstance(a.brief, str) else None)
+    if a.build_fts:
+        from principia import corpus
+        return corpus.build_fts()
     q = " ".join(a.query).strip()
     if a.show:
         if a.source != "sc":

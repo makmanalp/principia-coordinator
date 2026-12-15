@@ -5,6 +5,9 @@ usage: principia lit corpus "<query>" [--n N] [--brief|--long] [--fulltext] [--j
        principia prior --sweep [--since ISO|--since-last] [--min-score S] [--authors all|others|mali] [--out FILE]
        (the sweep lives in principia/prior_sweep.py; procedure in docs/PRIOR-SWEEP.md)
 
+`lit corpus --build-fts` builds work/corpus/fts.sqlite (SQLite FTS5: records + paper-body chunks, local only;
+principia/corpus_fts.py); with it, `lit corpus` and `prior` rank by FTS5 bm25 (title 3, statements 1.5, abstract 1, best
+body chunk 0.5) and show the best body chunk as the snippet (kind "text"); without it, the pure-Python path below.
 `lit corpus`: BM25 over title (x3), abstract and statements (x1.5), a phrase boost, a bonus when the best
 match is a numbered statement (Theorem/Lemma/...). Each hit: citation, year, refereed flag, id/link, and the
 best matching statement or abstract snippet. --brief one line, --long also abstract + top statements.
@@ -136,11 +139,45 @@ class Index:
                 best = (sc, label, text)
         return best
 
+    def search_fts(self, f, qt, phrase, n):
+        """FTS5 path: bm25 over title (3) / abstract (1) / statements (1.5) plus the best body chunk at weight 0.5."""
+        from principia import corpus_fts as cf
+        rare = sorted(qt, key=lambda t: -self.idf(t))
+        res = f.search(qt, qt if phrase else None, body_terms=rare)
+        bykey = getattr(self, "_bykey", None)
+        if bykey is None:
+            bykey = self._bykey = {r.get("key"): r for r in self.recs}
+        pre = []
+        for key, d in res.items():
+            r = bykey.get(key)
+            if r is None:
+                continue
+            s = d["rec"] + cf.W_BODY * d["body"]
+            if d["phrase"]:
+                s += 0.5 * d["rec"] + 2
+            if phrase and phrase in " ".join(d["chunk"].lower().split()):
+                s += 1.5
+            pre.append((s, r, d))
+        pre.sort(key=lambda x: (-x[0], -(x[1].get("cited_by_count") or 0)))
+        scored = []
+        for s, r, d in pre[:max(3 * n, 12)]:
+            ssc, label, text = self.best_snippet(r, qt, phrase)
+            if label and label != "abstract":
+                s += 0.4 * ssc
+            elif d["chunk"]:
+                label, text = "text", d["chunk"]
+            scored.append((s, r, label, text))
+        scored.sort(key=lambda x: (-x[0], -(x[1].get("cited_by_count") or 0)))
+        return scored[:n]
+
     def search(self, q, n=8):
         qt = [t for t in dict.fromkeys(tokens(q))]
         phrase = " ".join(q.lower().split()) if len(qt) > 1 else ""
         if not qt:
             return []
+        f = _fts()
+        if f is not None:
+            return self.search_fts(f, qt, phrase, n)
         k1, b = 1.4, 0.6
         scored = []
         for r, (tf, ln, stw, abw) in zip(self.recs, self.docs):
@@ -161,6 +198,39 @@ class Index:
             scored.append((s, r, label, text))
         scored.sort(key=lambda x: (-x[0], -(x[1].get("cited_by_count") or 0)))
         return [(s, r, label, text) for s, r, label, text in scored[:n]]
+
+
+def fts_path():
+    from principia import corpus_fts
+    return corpus_fts.fts_path(index_path())
+
+
+def _fts():
+    """Open FTS5 database or None (missing: the pure-Python BM25 below is the fallback)."""
+    p = fts_path()
+    if not p.is_file():
+        return None
+    key = (str(p), p.stat().st_mtime_ns)
+    if _CACHE.get("fkey") != key:
+        from principia import corpus_fts
+        try:
+            if _CACHE.get("fts"):
+                _CACHE["fts"].close()
+            _CACHE.update(fkey=key, fts=corpus_fts.Fts(p))
+        except Exception:  # noqa: BLE001
+            _CACHE.update(fkey=key, fts=None)
+    return _CACHE.get("fts")
+
+
+def build_fts():
+    from principia import corpus_fts
+    p = index_path()
+    if not p.is_file():
+        print(MISSING, file=sys.stderr)
+        return 1
+    corpus_fts.build(p, library_dir(), fts_path())
+    _CACHE.pop("fkey", None)
+    return 0
 
 
 def load():

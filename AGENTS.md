@@ -44,6 +44,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
   notification arrives after the 5-minute prompt cache expired, and the whole context is rewritten at write prices).
 - Disk and memory: long jobs refuse to start below 2 GB free disk (`./p jobs run`, `./p controls`); keep each process under ~3 GB, chunk instead (`./p controls run … --chunk N`).
 - CPU is shared: at most ~2 heavy searches at once per worker. Stop your own jobs with `./p jobs stop`; never `pkill`/`killall` by pattern (not even for your own runs). Don't wait on a process with a `pgrep -f` shell loop: it matches its own command line and spins forever; use `./p wait --job`.
+- Long jobs that write as they go put their output in the scratchpad, and copy the final result into the repo at the end (other agents' commands in this folder may see growing repo files).
 - Keep contexts short-lived: one part per worker. Use the session scratchpad for archives and drafts, not this folder.
 - On macOS make tarballs with `COPYFILE_DISABLE=1 tar ...` (else `._*` junk entries).
 - Browser checks: never use the shared Playwright MCP browser (headed, pops up on the user's screen, one instance for

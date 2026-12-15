@@ -1,8 +1,11 @@
 """Prior-art sweep: rank every new project note against the local corpus (no LLM, no cost).
 
   principia prior --sweep [--since ISO | --since-last] [--min-score S] [--authors all|others|mali]
-                          [--out FILE] [--resume]
+                          [--out FILE] [--resume] [--order IDS_FILE [--only-listed]] [--jargon on|off]
 
+--jargon off: skip the second (jargon-translated) pass; default on: each note is ranked raw and with project terms swapped for
+outside terms (principia/jargon.py, from docs/ROSETTA.md), the better score kept, column `pass` = raw|jargon.
+--order IDS_FILE: sweep the listed note ids first, in that order (one id per line, first column); --only-listed skips the rest.
 --since-last (default when no --since; --resume is the same and also keeps the done ids with --since) reads/updates log/prior_sweep.json: {"last": ISO, "swept": [note ids]}.
 Notes come from the small server-side search (GET /api/collatz/notes?since=) and one GET /api/collatz/note per
 new note; nothing pages whole channels. Output: a candidates TSV (score >= --min-score) and a short summary.
@@ -10,6 +13,7 @@ Procedure for the sweep worker: docs/PRIOR-SWEEP.md. A miss is not novelty; a hi
 """
 import datetime as dt
 import json
+import functools
 import os
 import sys
 import time
@@ -19,7 +23,7 @@ from principia import paths
 STATE = paths.LOG / "prior_sweep.json"
 DEFAULT_MIN = 30.0
 FIRST_RUN_HOURS = 6
-COLS = ["note", "author", "title", "score", "best_paper", "link", "why", "second_paper", "second_score"]
+COLS = ["note", "author", "title", "score", "best_paper", "link", "why", "second_paper", "second_score", "pass"]
 
 
 def iso(ms):
@@ -74,20 +78,53 @@ def list_notes(since, search=None, page=100, maxpages=200, **retry):
 
 
 def fetch_body(nid):
+    """Note text: the local page cache first (`./p notes scan` fills it), else one API request."""
+    try:
+        from principia import notefetch
+        idx = _note_index()
+        slug = idx["notes"].get(nid)
+        body = notefetch.cached_body(slug) if slug else None
+        sec = notefetch.section(body, nid) if body else None
+        if sec:
+            return sec
+    except Exception:  # noqa: BLE001
+        pass
     from principia import api
     return (api.note(nid) or {}).get("body") or ""
 
 
-def rank_note(text, prior_fn=None):
-    """-> (score, best_paper, link, why, second_paper, second_score)."""
+@functools.lru_cache(maxsize=1)
+def _note_index():
+    from principia import notefetch
+    return notefetch.load_index()
+
+
+def rank_note(text, prior_fn=None, jargon=True):
+    """-> (score, best_paper, link, why, second_paper, second_score, pass).
+
+    Two passes: the raw text, and the text with project terms swapped for outside terms (principia/jargon.py,
+    from docs/ROSETTA.md); the better top score wins per note. pass is "raw" or "jargon"; when jargon wins, `why`
+    ends with the substitutions used. No substitution found: one pass only."""
     from principia import corpus
-    rows, _consts, _claims = (prior_fn or corpus.prior)(text, 2)
+    fn = prior_fn or corpus.prior
+    rows, _consts, _claims = fn(text, 2)
+    won, subs = "raw", []
+    if jargon:
+        from principia import jargon as jg
+        t2, subs = jg.translate(text)
+        if subs:
+            rows2, _c, _cl = fn(t2, 2)
+            if rows2 and (not rows or rows2[0][1] > rows[0][1]):
+                rows, won = rows2, "jargon"
     if not rows:
-        return 0.0, "", "", "", "", 0.0
+        return 0.0, "", "", "", "", 0.0, "raw"
     r, sc, why = rows[0]
     s2 = rows[1] if len(rows) > 1 else None
-    return (sc, r.get("citation", ""), corpus.link(r), why[0] if why else "",
-            s2[0].get("citation", "") if s2 else "", s2[1] if s2 else 0.0)
+    w = why[0] if why else ""
+    if won == "jargon":
+        w = f"{w[:140]} [jargon: {'; '.join(subs)[:90]}]"
+    return (sc, r.get("citation", ""), corpus.link(r), w,
+            s2[0].get("citation", "") if s2 else "", s2[1] if s2 else 0.0, won)
 
 
 def wanted(author, authors):
@@ -104,7 +141,7 @@ def append_rows(path, rows):
 
 
 def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", state_path=None, search=None,
-          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None):
+          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True):
     """Return (rows_over_threshold, n_swept, scores, new_state).
 
     With tsv_path the sweep is incremental: after every note its candidate row is appended to that TSV and the
@@ -117,12 +154,16 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     seen = set(st["swept"]) if since_last else set()
     retry = {k: v for k, v in dict(waits=waits, sleep=sleep).items() if v is not None}
     notes = [n for n in list_notes(since, search, **retry) if n.get("id") not in seen and wanted(n.get("author"), authors)]
+    if order:  # priority list of note ids: listed notes first, in list order; the rest after (oldest first) unless only_listed
+        rank = {nid: i for i, nid in enumerate(order)}
+        notes = [n for n in notes if not only_listed or n.get('id') in rank]
+        notes.sort(key=lambda n: (rank.get(n.get('id'), len(rank)), n.get('created_at') or 0))
     rows, scores, skipped, done = [], [], [], set(seen)
     t0, clock = (clock or time.time)(), clock or time.time
     for k, n in enumerate(notes, 1):
         try:
             text = with_retry(body_fn or fetch_body, n["id"], **retry)
-            sc, best, lnk, why, second, sc2 = rank_note(text, prior_fn)
+            sc, best, lnk, why, second, sc2, won = rank_note(text, prior_fn, jargon)
         except Exception as e:  # noqa: BLE001
             skipped.append({"note": n["id"], "created_at": n.get("created_at") or 0, "reason": f"{type(e).__name__}: {e}"[:200]})
             print(f"  skipped {n['id']}: {skipped[-1]['reason']}", file=sys.stderr)
@@ -131,8 +172,8 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
             done.add(n["id"])
             if sc >= min_score:
                 row = dict(note=n["id"], author=n.get("author") or "", title=(n.get("title") or "")[:120],
-                           score=round(sc, 1), best_paper=best[:140], link=lnk, why=why[:240],
-                           second_paper=second[:140], second_score=round(sc2, 1))
+                           score=round(sc, 1), best_paper=best[:140], link=lnk, why=why[:300],
+                           second_paper=second[:140], second_score=round(sc2, 1), **{"pass": won})
                 rows.append(row)
                 if tsv_path:
                     append_rows(tsv_path, [row])
@@ -158,7 +199,7 @@ def tsv(rows):
 
 
 def main(argv):
-    o = dict(since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None)
+    o = dict(since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None, order=None, only=False, jargon=True)
     it = iter(argv)
     for a in it:
         if a == "--since":
@@ -171,6 +212,12 @@ def main(argv):
             o["authors"] = next(it, "all")
         elif a == "--out":
             o["out"] = next(it, None)
+        elif a == "--order":
+            o["order"] = [l.split()[0] for l in open(next(it)) if l.strip() and not l.startswith("#")]
+        elif a == "--jargon":
+            o["jargon"] = next(it, "on") != "off"
+        elif a == "--only-listed":
+            o["only"] = True
         elif a in ("-h", "--help"):
             print(__doc__)
             return 0
@@ -184,7 +231,7 @@ def main(argv):
         o["since_last"] = True
     out = o["out"] or str(paths.LOG / "prior_sweep_candidates.tsv")
     try:
-        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out)
+        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"])
     except Exception as e:  # noqa: BLE001
         print(f"prior --sweep: {type(e).__name__}: {e} (progress so far is saved; re-run to resume)", file=sys.stderr)
         return 1

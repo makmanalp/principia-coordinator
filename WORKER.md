@@ -53,6 +53,7 @@ Post `collatz_part_update` (Goal / Did / Result / Next) when you start, then at 
 - [ ] `collatz_part_done` write-up: Lean names, check ID, what's open, and a paragraph starting "Connection to Collatz:" giving the chain result ⇒ named Lean statements ⇒ noDivergentOrbit / noNontrivialCycle, naming every unproved link and whether it proves, reduces or only supports a link.
 - [ ] Every delegated task's "why" ≥ 40 characters and names noDivergentOrbit or noNontrivialCycle (or says "no known chain").
 - [ ] Note drafts: run `./p rosetta lint <draft>` and gloss flagged terms (external equivalent in parentheses).
+- [ ] Long visible work (someone is waiting, total > ~30 min): one short progress update in the thread, as a reply to the "on it", at the first milestone (what's running, what's checked, ETA, what's next). One per hour at most; skip it if the coordinator says it already posted one.
 - [ ] Note has a reader where there is one: link the thread, part or question it answers, and reply there. A small follow-up to your own earlier note goes in as an erratum or addendum to that note. A finding that stands on its own is fine as a new note; don't pad, split or cross-post for visibility.
 - [ ] At most 30 checks waiting per account (round-robin queue since 12 Dec).
 

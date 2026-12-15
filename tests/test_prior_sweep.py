@@ -173,3 +173,68 @@ def test_progress_every_25(tmp_path, capsys):
              body_fn=lambda i: "x", prior_fn=fake_prior, now=1_700_000_300, clock=iter(range(0, 999, 2)).__next__)
     err = capsys.readouterr().err
     assert "sweep 25/26 notes" in err and "ETA" in err and "sweep 26/26" in err
+
+
+# ---------------------------------------------------------------- jargon second pass
+
+MINI = """# Rosetta
+
+| Project term / result | External equivalent | Status | Source (ours) | Source (external) |
+|---|---|---|---|---|
+| **Section** | | | | |
+| pair coalescence (walk of a caller) | coalescence of orbits (LaDue); more text | Same | n-1 | LaDue |
+| tower jump | Cadogan columns | Same | n-2 | Cadogan |
+| forest, leaf | finite case split | Same | n-3 | x |
+| helper | induction hypothesis | Cousin | n-4 | y |
+| wallet chain | (none found) | New | n-5 | |
+| merge clock | LaDue criterion | Internal | n-6 | |
+"""
+
+
+def test_jargon_parse_keeps_distinctive_multiword_terms():
+    from principia import jargon
+    m = jargon.parse(MINI)
+    assert m["pair coalescence"] == "coalescence of orbits"
+    assert m["tower jump"] == "Cadogan columns"
+    assert "helper" not in m and "forest" not in m  # single words are too generic
+    assert "wallet chain" not in m and "merge clock" not in m  # New / Internal rows are not translated
+
+
+def test_jargon_translate_reports_substitutions():
+    from principia import jargon
+    out, subs = jargon.translate("A Tower-Jump and the tower jump again.", {"tower jump": "Cadogan columns"})
+    assert out == "A Cadogan columns and the Cadogan columns again."
+    assert subs == ["tower jump -> Cadogan columns"]
+    assert jargon.translate("nothing here", {"tower jump": "x"}) == ("nothing here", [])
+
+
+def fake_prior_renamed(text, n=8):
+    """The paper only matches the outside term, not the project's name for it."""
+    if "coalescence of orbits" in text:
+        return [(R("Petojevic (2026) Coalescence"), 40.0, ["claim ~ Prop 11.10"])], [], []
+    return [(R("Weak (2000) Z"), 4.0, ["weak"])], [], []
+
+
+def test_jargon_pass_wins_on_renamed_concept(monkeypatch):
+    from principia import jargon
+    monkeypatch.setattr(jargon, "load", lambda path=None: {"pair coalescence": "coalescence of orbits"})
+    r = ps.rank_note("We prove pair coalescence for every caller.", fake_prior_renamed)
+    assert r[0] == 40.0 and r[6] == "jargon" and "pair coalescence -> coalescence of orbits" in r[3]
+    off = ps.rank_note("We prove pair coalescence for every caller.", fake_prior_renamed, jargon=False)
+    assert off[0] == 4.0 and off[6] == "raw"
+    plain = ps.rank_note("We prove something else.", fake_prior_renamed)
+    assert plain[6] == "raw"
+
+
+def test_sweep_pass_column_and_jargon_off(tmp_path, monkeypatch):
+    from principia import jargon
+    monkeypatch.setattr(jargon, "load", lambda path=None: {"pair": "coalescence of orbits"})
+    assert ps.COLS[-1] == "pass"
+    rows, *_ = run(tmp_path, min_score=20)  # fake_prior has no jargon effect: raw wins
+    assert rows[0]["pass"] == "raw"
+    rows, *_ = ps.sweep(since_last=False, since="2000-01-01T00:00:00Z", search=search, body_fn=BODY.get,
+                        prior_fn=fake_prior_renamed, min_score=20, jargon=True)
+    assert rows[0]["pass"] == "jargon" and "jargon:" in rows[0]["why"]
+    rows, *_ = ps.sweep(since_last=False, since="2000-01-01T00:00:00Z", search=search, body_fn=BODY.get,
+                        prior_fn=fake_prior_renamed, min_score=20, jargon=False)
+    assert rows == []
