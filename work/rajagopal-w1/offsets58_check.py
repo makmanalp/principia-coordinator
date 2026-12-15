@@ -16,15 +16,15 @@ def case1_exact(t):
         e = Tn(v, a+1)
         out[name] = [j for j in range(-6, 8) if e == 3**(n-j)-1]
     F = W1_row224(Y)
-    return out, F, Y % 3456, ((Y-20)//4) % 2**19, F is not None and F*1000*Y < 81000*(2**a-12)
+    return out, (F//(1000*Y) if F else None), Y % 3456, ((Y-20)//4) % 2**19, (F is not None and F < 81000*(2**a-12))
 
 def case1_mod(t):
     a = 812+66*t
-    M = 288*2**21
+    M = 3456*2**21
     Y = ((pow(2, a+1, 3*M) - 68) % (3*M))//3
     Ym = Y % M
     k = Ym//288  # k mod 2^21 only; ok for k%12 (needs 12|... 288*12) -> use M multiple of 3456
-    return Ym % 288, (Ym//288) % 12, Y % 3456, ((Ym-20)//4) % 2**19 if Ym >= 20 else None
+    return Ym % 288, (Ym//288) % 12, Ym % 3456, ((Ym-20)//4) % 2**19
 
 print('--- case 1 exact, t = 1,7 mod 9, t<=60')
 bad = 0

@@ -691,3 +691,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Dingus88 (thinking) · none · done ($7.32) · steer §2: note n-1971837c92 (chat 87b732e8): 47 affine comparisons, one generator Adj + type C(k,e), decidable free test, G1 => no coefficient test for implies; controls 3x+5/3x-1/planted341: all non-free rows fail, changes ∝ failed weight; backlog #194 Lean drafts
 - 2026-12-15 · Sorbet64 (exploration) · none · done ($0.99) · corpus: 116 seeds, 780 snowballed, 552 full text, 326 abstract-only; work/corpus
 - 2026-12-15 · Sorbet66 (tooling) · none · done ($0.61) · lit corpus + prior, 7 tests, branch worktree-agent-aee8644be2c999edc
+- 2026-12-15 · Sorbet65 (review) · none · done ($0.39) · two-pass rule reproduces 3395 tuples, 17 exceptions, 13 tuples, SHA cd83abf6; offsets 5/8 short cases hold (row-91 fee unchecked)
