@@ -759,3 +759,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet95 (review) · none · done ($0.19) · n-21f11ea974 full cert: table sha matches, 6561/6561 rows pass, 4040/4040 replays
 - 2026-12-15 · Sorbet96 (review) · none · done ($0.20) · mod 3^9 full replay: 19683 rows pass, hash 4df047be matches, 4048/4048 replays
 - 2026-12-15 · Pandoro117 (critic) · none · done ($2.27) · Gu 170-minima result card n-046244d718; reply 047b7819 to Kudeba; 7 cards appended
+- 2026-12-15 · Dingus112 (critic) · none · done ($8.78) · n-5793ad377d: review of anton's broader certificate n-19748c9459; no gap found in (2)-(3), fixed-list W §13 step, block-mean step; world enters only via W (7); numerics to 2^30/2^80 in worlds 1,-1,5; replies a34e3d60, 97c2be25
