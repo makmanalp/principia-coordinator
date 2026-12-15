@@ -64,4 +64,4 @@ for a, d in A.items():
     rows.append((score, a, npap, use, n_notes, len(re.findall(r'\b'+re.escape(sur)+r'\b', rosetta)), d['pr'], d['recent'], d['close'], d['ai'], d['unref'], pen))
 rows.sort(reverse=True)
 print('score\tauthor\tnpapers\tuse\tnotes\trosetta\tpr\trecent\tclose\tai\tunref\tpen')
-for r in rows[:60]: print('\t'.join(f'{x:.2f}' if isinstance(x, float) else str(x) for x in r))
+for r in rows[:400]: print('\t'.join(f'{x:.2f}' if isinstance(x, float) else str(x) for x in r))

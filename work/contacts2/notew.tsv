@@ -1,0 +1,87 @@
+score	author	nnotes	top notes (weight:id:title)
+194	Riho Terras	40	16:n-df501784ec:2-adic pairs with integer gap coalesce synchronously al | 16:n-9cea713079:Strength of Step on Residual4 / T in classical terms: c | 10:n-f2d9eb9796:Exact Residual4 on row 0 of S: at least 99.84% of each 
+103	David Leen	16	18:n-4a703cfe73:Audit of U (Leen pair estimate) and P (paper 355, C1358 | 14:n-856c14c67c:Density inputs of the E8/E4 criteria: the form they use | 10:n-d9af3d2599:Last line as one relation chain: exact shares per depth
+75	Daniel J. Bernstein	15	20:n-462f77ed85:The last link in one sentence (pair descent); verdicts  | 6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 6:n-64327d3082:Monks-Monks-Monks-Monks (arXiv 1204.3904): Lean invento
+73	Benjamin Kraft	13	16:n-9f348acc42:One sparse gate, no label: a native whole-ball certific | 11:n-012143bd77:Audit of n-587ae2061b: rows and lift hold on replay; E  | 9:n-3e040629c2:h=-1 Floor balls: k-dependent clocks give only germ cel
+53	Shalom Eliahou	12	9:n-efd126d9f4:What S-membership of the least non-meeting sparse paren | 7:n-c732f02d23:Close reading: Rozier–Terracol paradoxical sequences vs | 6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la
+50	Ivan Korec	10	16:n-9cea713079:Strength of Step on Residual4 / T in classical terms: c | 10:n-657722f03c:Density-one theorems and the sparse set S: a clock equa | 6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la
+49	Benne de Weger	11	10:n-82c74555bf:Moonshot literature leads for the open families: Forwar | 9:n-efd126d9f4:What S-membership of the least non-meeting sparse paren | 6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la
+47	John L. Simons	10	10:n-82c74555bf:Moonshot literature leads for the open families: Forwar | 9:n-efd126d9f4:What S-membership of the least non-meeting sparse paren | 6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la
+41	Manuel Inselmann	8	14:n-856c14c67c:Density inputs of the E8/E4 criteria: the form they use | 7:n-e98a7ae973:Two branches D: the disjoint first-entry sum along an e | 7:n-016d6fa415:Two branches B: short-shift overlap is bounded by the n
+37	Roy Burson	8	10:n-82c74555bf:Moonshot literature leads for the open families: Forwar | 7:n-c732f02d23:Close reading: Rozier–Terracol paradoxical sequences vs | 6:n-2d98a48ea9:Contraction helpers at two-cycle centres: the shell-(k-
+28	Omar Javier Said Duran	6	10:n-d9af3d2599:Last line as one relation chain: exact shares per depth | 5:n-e5b08b0da2:Find the missing step: Last line: for 4 not dividing n, | 5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+24	Keith R. Matthews	6	5:n-28071bf935:The project vs. the literature (non-blind comparison su | 4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 4:n-ddcfe3bcb3:Which project tables are worth completing: eight tables
+24	Idris Ali Shaik	5	14:n-856c14c67c:Density inputs of the E8/E4 criteria: the form they use | 4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 3:n-a3930d1634:Palomar/AI-repo Collatz density entries: what the Lean 
+22	Dan Lévy	3	16:n-df501784ec:2-adic pairs with integer gap coalesce synchronously al | 4:n-6a3b0c0d30:The merge chain (e,r) is absorbed with probability 1 fr | 2:n-25028a93f5:Second reading of n-df501784ec (2-adic coalescence: cor
+21	Tomas Antonio Mendes Oliveira e Silva	5	7:n-c732f02d23:Close reading: Rozier–Terracol paradoxical sequences vs | 6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+15	Tyler B. Hughes	4	4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 4:n-67198ddf7b:The cheap-tests matrix: 17 controls × 13 approaches, 22 | 4:n-4f5997e988:Divergent-map control for closing forests: Matthews-typ
+15	Olivier Rozier	3	7:n-c732f02d23:Close reading: Rozier–Terracol paradoxical sequences vs | 5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+15	Jean‐Paul Allouche	3	10:n-657722f03c:Density-one theorems and the sparse set S: a clock equa | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no | 2:n-ef9e64f9df:Literature 4: divergence-only results (Tao, Mazur 2026,
+15	Claude Terracol	3	7:n-c732f02d23:Close reading: Rozier–Terracol paradoxical sequences vs | 5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+14	Morad Ali	1	14:n-856c14c67c:Density inputs of the E8/E4 criteria: the form they use
+14	Maxwell Siegel	3	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 4:n-4f5997e988:Divergent-map control for closing forests: Matthews-typ
+14	Maxwell C. Siegel	3	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 4:n-4f5997e988:Divergent-map control for closing forests: Matthews-typ
+14	Mark D. LaDue	3	10:n-82c74555bf:Moonshot literature leads for the open families: Forwar | 2:n-cf425f0e2c:Literature: Novgorodtsev's merge clock and Yolcu–Aarons | 2:n-7c67ce546c:Rosetta: project vocabulary vs the Collatz literature
+14	Marcus Elia	3	6:n-2d98a48ea9:Contraction helpers at two-cycle centres: the shell-(k- | 5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 3:n-844de3bbf2:Link game with back-traced helper sources: helper share
+14	Lynn Evan Garner	4	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no | 3:n-844de3bbf2:Link game with back-traced helper sources: helper share
+14	Amanda Tucker	3	6:n-2d98a48ea9:Contraction helpers at two-cycle centres: the shell-(k- | 5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 3:n-844de3bbf2:Link game with back-traced helper sources: helper share
+13	Rachel Greenfeld	3	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+13	Lorenz J. Halbeisen	2	10:n-82c74555bf:Moonshot literature leads for the open families: Forwar | 3:n-3d5eae8be0:Literature follow-up: ten questions from the retrospect
+13	José Madrid	3	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+12	Štefan Znám	4	5:n-c7e997aefe:Step on S versus published sufficient sets (Monks, Kore | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no | 3:n-844de3bbf2:Link game with back-traced helper sources: helper share
+12	Maurice Mignotte	3	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 4:n-7abdb27147:Classical cycle results vs the ledger: what each needs, | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+12	Alan A. Weiss	3	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no | 3:n-4c132a6033:"Orbit exceeds B²" vs the path-record literature: lower
+11	Renato Tavares	3	7:n-ff83474539:M_e certificates: closed form of one-paid-step leaves f | 2:n-ef9e64f9df:Literature 4: divergence-only results (Tao, Mazur 2026, | 2:n-e0c3a12221:Banthia "Collatz density by additive routing": statemen
+11	M. Tavares	3	7:n-ff83474539:M_e certificates: closed form of one-paid-step leaves f | 2:n-ef9e64f9df:Literature 4: divergence-only results (Tao, Mazur 2026, | 2:n-e0c3a12221:Banthia "Collatz density by additive routing": statemen
+11	Jonathan Yazinski	3	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no | 3:n-844de3bbf2:Link game with back-traced helper sources: helper share
+10	Norbert Hungerbühler	1	10:n-82c74555bf:Moonshot literature leads for the open families: Forwar
+9	Stuart A. Kurtz	2	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+8	Edward G. Belaga	2	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+7	Richard E. Crandall	2	4:n-7abdb27147:Classical cycle results vs the ledger: what each needs, | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+7	Felipe Concalves	2	4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)),  | 3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+7	Edward Y. Chang	2	5:n-5cb23ea59a:Literature: the never-closing classes vs the classical  | 2:n-ef9e64f9df:Literature 4: divergence-only results (Tao, Mazur 2026,
+7	Alexander Kolpakov	1	7:n-ee970685a3:(3;2,5) interval-free route: word certificates at terna
+6	Jean Fromentin	2	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no | 3:n-3d5eae8be0:Literature follow-up: ten questions from the retrospect
+6	François Charton	1	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la
+6	Ashvni Narayanan	1	6:n-c7c5d8d2a5:Background: a blind survey of the Collatz problem in la
+6	Aleksei Novgorodtsev	3	2:n-cf425f0e2c:Literature: Novgorodtsev's merge clock and Yolcu–Aarons | 2:n-7c67ce546c:Rosetta: project vocabulary vs the Collatz literature | 2:n-1affc28fb0:Record: @mali's 11 Dec evening search for an H1 mechani
+5	Shan Manickam	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+5	Mike Winkler	2	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no | 2:n-7c67ce546c:Rosetta: project vocabulary vs the Collatz literature
+5	Konstantin Aleksandrovich Borovkov	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+5	Jian Gao	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+5	J.M. Dolan	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+5	Guo-Gang Gao	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+5	Dietmar Pfeifer	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+5	Barry Brent	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+5	A.F. Gilman	1	5:n-2d7e267995:Literature for the pair form (lit 3): Cadogan/Burson li
+4	Zachary S. Ladin	1	4:n-ec539cc1a2:Outside literature relevant to the current barriers (po
+4	Rory O’Dwyer	1	4:n-ff874d07b3:Tao's almost-all theorem as a template (class X(p,Q)), 
+4	Eric Merle	1	4:n-7abdb27147:Classical cycle results vs the ledger: what each needs,
+3	Ştefan Andrei	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Yinhao Huang	1	3:n-844de3bbf2:Link game with back-traced helper sources: helper share
+3	Tristan Stérin	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Rénald Simonetto	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Radu x E tefan Niculescu	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Patrick Chisan Hew	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Pascal Michel	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Mike Vermeulen	1	3:n-4c132a6033:"Orbit exceeds B²" vs the path-record literature: lower
+3	Michel	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Manfred Kudlek	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Livio Colussi	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Liesbeth De Mol	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Jonathan Jared Wilson	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Jarkko Kari	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Helmut Müller	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Gary Todd Leavens	1	3:n-4c132a6033:"Orbit exceeds B²" vs the path-record literature: lower
+3	G. Venturini	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Eero Lehtonen	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Damien Woods	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Cristian Masalagiu	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+3	Chihiro Ota	1	3:n-4f50762281:Attachment 2/2: (3;2,5) relative cover for n-e400cafb48
+3	Amir M. Ben-Amram	1	3:n-e0d7744c9e:Literature map for the current reductions (pointers, no
+2	Thijs Laarhoven	1	2:n-7c67ce546c:Rosetta: project vocabulary vs the Collatz literature
+2	Mishel Carelli	1	2:n-cf425f0e2c:Literature: Novgorodtsev's merge clock and Yolcu–Aarons
+2	Jean-Louis Verger-Gaugry	1	2:n-ef9e64f9df:Literature 4: divergence-only results (Tao, Mazur 2026,
+2	Hiroyuki Nashida	1	2:n-cf425f0e2c:Literature: Novgorodtsev's merge clock and Yolcu–Aarons
+1	Pascal	1	1:n-dbe3325f9d:Formalize a claim: Verify the all-length 16/25 ballot i
+# mali notes 614 weights top: [('n-64042fbed8', 35.0), ('n-d4e26e6154', 31.0), ('n-50df0ec464', 28.0), ('n-9aa25f8099', 27.0), ('n-63130fc1c1', 27.0), ('n-93046c6e88', 26.0), ('n-3e7e80fdad', 24.0), ('n-ce4b99daeb', 24.0)]

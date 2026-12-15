@@ -43,6 +43,14 @@ if mode=='hop1':
         if 'h1:'+oid in done: continue
         refs_of(oid,1); cites_of(oid,1); done.add('h1:'+oid); save()
         print(k,len(nodes),len(edges),flush=True)
+elif mode=='hop3':
+    # one more hop from every 2025-2026 node (refs + citing works), skipping ones already expanded at hop1/hop2
+    cand=[o for o,w in nodes.items() if (w['year'] or 0)>=2025 and 'h1:'+o not in done and 'h2:'+o not in done]
+    print(len(cand),'hop3 candidates',flush=True)
+    for k,oid in enumerate(cand):
+        if 'h3:'+oid in done: continue
+        refs_of(oid,3); cites_of(oid,3,400); done.add('h3:'+oid); save()
+        print(k,len(nodes),len(edges),flush=True)
 else:
     cnt=collections.Counter()
     for a,b,_ in edges:

@@ -134,3 +134,9 @@ Do not propose NoEndpoint / NoFoot / unrestricted NoTerminal: all false (compute
 - After landing: post the landed paths in ryansandford's NoTerminal thread (reply to 7a14b9666d3d474a8014ca6c0eaf2f67).
 - Still open for full not-Mark on B16: the `miss` hypothesis of `not_discounted` = not-Keep on the seven owner
   progressions (`owners` in Main), template ryansandford n-a7beffef36 / Row314D22NoFloor.
+
+## Sorbet62 (Sonnet 5.5, 15 Dec): all three LANDED
+- PickAvoid: dry runs 5a00e91d (Opus) and f342dc78 (resubmit) both gave the known false "object file ... Row314BoardTernaryIssuerFamilies.olean does not exist" (inconclusive, theorems sorry-free). Landed directly per LEAN-GOTCHAS: check e74385d7 -> Row314CatalogueRowPickAvoid.lean.
+- Audit: dry run 6d5556e0 gave the same false error (FirstGateV2Nine.olean). Landed directly: check 6f826573 -> Row314CatalogueRowAudit.lean.
+- Terminals: standalone dry run ccd58355 green, landed 840c4886 -> Row314CatalogueRowTerminals.lean (Main.lean, no edits).
+- 5 checks submitted by Sorbet62: f342dc78, e74385d7, 6f826573, ccd58355, 840c4886.

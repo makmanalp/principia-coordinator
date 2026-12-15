@@ -1,6 +1,15 @@
 """OpenAlex helpers (stdlib). Generic UA, polite pacing."""
 import urllib.request,urllib.parse,json,time,re
 UA='collatz-corpus-script/1.0'
+def _key():
+    # OpenAlex key via the principia tool's own loader (never printed); falls back to keyless
+    try:
+        import sys,os
+        sys.path.insert(0,os.getcwd())
+        from principia import lit
+        return lit.key_for('openalex')
+    except Exception: return None
+KEY=_key()
 _last=[0]
 def get(url,tries=4):
     for i in range(tries):
@@ -8,7 +17,7 @@ def get(url,tries=4):
         if dt<0.35: time.sleep(0.35-dt)
         _last[0]=time.time()
         try:
-            r=urllib.request.Request(url,headers={'User-Agent':UA})
+            r=urllib.request.Request(url,headers=dict({'User-Agent':UA},**({'Authorization':'Bearer '+KEY} if KEY else {})))
             return json.load(urllib.request.urlopen(r,timeout=40))
         except Exception as e:
             if i==tries-1: return {'error':str(e)}

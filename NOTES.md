@@ -692,3 +692,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet64 (exploration) · none · done ($0.99) · corpus: 116 seeds, 780 snowballed, 552 full text, 326 abstract-only; work/corpus
 - 2026-12-15 · Sorbet66 (tooling) · none · done ($0.61) · lit corpus + prior, 7 tests, branch worktree-agent-aee8644be2c999edc
 - 2026-12-15 · Sorbet65 (review) · none · done ($0.39) · two-pass rule reproduces 3395 tuples, 17 exceptions, 13 tuples, SHA cd83abf6; offsets 5/8 short cases hold (row-91 fee unchecked)
+- 2026-12-15 · Sorbet67 (exploration) · none · done ($0.59) · contacts list 2: work/contacts2/LIST.md (23 people, near misses, rank.py)
+- 2026-12-15 · Sorbet62 (lean) · none · landed ($0.83) · 3 Row314CatalogueRow* files landed (PickAvoid, Audit, Terminals)
