@@ -50,6 +50,8 @@ def is_urgent(text, mode="day"):
     user = "@" + config.get().user
     if f"human chat: {config.get().user} ·" in text:  # the user's own human-chat post: never wake
         return False
+    if "Joined this shared part:" in text:  # server join notices that list us as a co-holder: routine
+        return False
     if mode == "sleep":
         return "HUMAN @" in text or user in text or "HOLD EXPIRING" in text
     if mode == "night":

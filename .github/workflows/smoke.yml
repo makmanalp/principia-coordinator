@@ -1,5 +1,5 @@
 name: smoke
-on: [push, pull_request]
+on: [push]
 jobs:
   smoke:
     strategy:
@@ -7,7 +7,9 @@ jobs:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - name: checkout (the repo uses SHA-256 objects; actions/checkout fetches by SHA-1-style ref and fails)
+        shell: bash
+        run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
