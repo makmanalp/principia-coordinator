@@ -758,3 +758,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet92 (lean) · lean-0b14e3dcad4b · landed · AffineCriterionDisagree2754 landed, check 052d6b557d3e4925af7b7f30d9d7c8d2
 - 2026-12-15 · Sorbet95 (review) · none · done ($0.19) · n-21f11ea974 full cert: table sha matches, 6561/6561 rows pass, 4040/4040 replays
 - 2026-12-15 · Sorbet96 (review) · none · done ($0.20) · mod 3^9 full replay: 19683 rows pass, hash 4df047be matches, 4048/4048 replays
+- 2026-12-15 · Pandoro117 (critic) · none · done ($2.27) · Gu 170-minima result card n-046244d718; reply 047b7819 to Kudeba; 7 cards appended
