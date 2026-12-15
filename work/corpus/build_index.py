@@ -8,7 +8,9 @@ for l in open(sys.argv[2]):
     p=l.rstrip('\n').split('\t'); fs[p[0]]=p[1]
 lk=json.load(open(sys.argv[3])) if os.path.exists(sys.argv[3]) else {}
 seedids={k for k,w in st['nodes'].items() if w['hop']==0}
-nodes=st['nodes']
+EXC=re.compile(r'wielandt|perron|nonlocal dispersal',re.I)
+nodes={k:w for k,w in st['nodes'].items() if not EXC.search((w['title'] or ''))}
+print('excluded',len(st['nodes'])-len(nodes))
 cnt={}
 for a,b,_ in st['edges']:
     if a in nodes and b in nodes: cnt.setdefault(b,set()).add(a)

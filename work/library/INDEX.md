@@ -99,3 +99,372 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | arxiv-math_0312309 | Craig Alan Feinstein (2012) The Collatz 3n+1 Conjecture is Unprovable; arXiv:math/0312309 [corpus snowball, abstract-level only] | yes | stub |
 | arxiv-math_0204170 | Barry Brent (2002) 3x+1 dynamics on rationals with fixed denominator; arXiv:math/0204170 [corpus snowball, abstract-level only] | yes | stub |
 | arxiv-2612.02914 | Lei Zhang, Xiaoqiang Zhao (2026) The Collatz--Wielandt spectral theory for order-preserving homogeneous systems with nonlocal dispersal; arXiv:2612.02914 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2612.16290 | Takehiko Mori (2026) Representations of the Cuntz Algebra Associated with Certain qx+r Problems; arXiv:2612.16290 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7214676410 | Omar Javier Said Duran (2026) Consecutive integers coalesce with density one under the Collatz map: a formally verified proof of a conjecture of Gao; doi:10.5281/zenodo.23003523 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2151214850 | Riho Terras (1976) A stopping time problem on the positive integers; doi:10.4064/aa-30-3-241-252 [corpus snowball, abstract-level only] | no (scan?) | stub |
+| oa-w4410036968 | David Barina (2025) Improved verification limit for the convergence of the Collatz conjecture; doi:10.1007/s11227-025-07337-0 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221131320 | David Leen (2026) Exact rates in Collatz synchronization; doi:10.5281/zenodo.23268750 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221189363 | David Leen (2026) Quantitative synchronization of Collatz trajectories; doi:10.5281/zenodo.23268754 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221159728 | David Leen (2026) Late synchronization and the geometry of Collatz families; doi:10.5281/zenodo.23268752 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w328102545 | Jeffrey C. Lagarias (1990) The set of rational cycles for the 3x+1 problem; doi:10.4064/aa-56-1-33-53 [corpus snowball, abstract-level only] | no (scan?) | stub |
+| oa-w7215069218 | Hiroyuki Nashida (2026) Expanding cycles are not enough: a dichotomy for termination certificates of generalized Collatz maps; doi:10.5281/zenodo.23081447 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7215069854 | Hiroyuki Nashida (2026) Dimension-free barriers for matrix interpretations of the Collatz rewriting system, and the maximal one-class weakenings of the modulo-8 conjectures of Yolcu, Aaronson and Heule provable by finite abstractions; doi:10.5281/zenodo.23081491 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2033304944 | Daniel J. Bernstein, Jeffrey C. Lagarias (1996) The 3x+ 1 Conjugacy Map; doi:10.4153/cjm-1996-060-x [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2244561658 | Amir M. Ben-Amram (2013) Mortality of Iterated Piecewise Affine Functions over the Integers: Decidability and Complexity (Extended Abstract); doi:10.4230/lipics.stacs.2013.514 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7162993985 | Kilder Alexis Urrutia Martinez (2026) No Finite Modular Obstructions for the Inverse Collatz Tree; doi:10.5281/zenodo.20479806 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7201980378 | Aleksei Novgorodtsev (2026) Exact Synchronized Coalescence Clocks and Peak-Envelope Transfer for a Positive-Density Family of Consecutive Collatz Trajectories; doi:10.5281/zenodo.21848912 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7223686022 | Benjamin Frohman (2026) Collatz Covering Claim in Lean 4: Type-Checked Formal Specification of the Open 2-Adic Cylinder Covering Conjecture; doi:10.5281/zenodo.23653006 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7225040991 | Byoungwoo Lee (2026) Live Collatz Triple Coalescences with Mixed Periodic Ancestry and a Finite Fast-Anchor Obstruction; doi:10.5281/zenodo.23854775 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7225125057 | Julian Redero (2026) Hausdorff dimension of the 2-adic set of Collatz points with infinite coefficient stopping time; doi:10.5281/zenodo.23885956 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7225142518 | Nikolaos Georgoulopoulos (2026) A Scalable FPGA Residue-Sieve Engine for Collatz Verification With a Machine-Checked Datapath and Constant-Work Completion Reduction; doi:10.1109/access.2026.3749972 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7225581596 | Eric Merle (2026) A mirror barrier: without a lower bound, staged valuation certificates still cannot rule out cycles of the 3x+1 map; doi:10.5281/zenodo.24059252 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7225616839 | Andres Sebaatian Pirolo (2026) Distance-Dependent Trajectory Coupling and 2-Adic Polynomial Coalescence in the Collatz Graph; doi:10.5281/zenodo.24093746 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7247803969 | Ihor Handziuk (2026) The Collatz conjecture as an exponential Diophantine equation with a recursively defined exponent; doi:10.5281/zenodo.24944619 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7248825938 | Erno Pirinen (2026) Interpretation Barriers for Unary and Mixed-Base Collatz String Rewriting Systems; doi:10.5281/zenodo.24987706 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7250220036 | Steeven Frosio Roncalli (2026) Inverse minima, budgets, and coalescence certificates in the accelerated Collatz dynamics; doi:10.5281/zenodo.25063797 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3157636092 | Carl‐Fredrik Nyberg‐Brodda (2021) The word problem for one-relation monoids: a survey; doi:10.1007/s00233-021-10216-8 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2897310037 | Fabian Y. R. P. Bocart (2018) Inflation Propensity of Collatz Orbits: A New Proof-of-Work for Blockchain Applications; doi:10.3390/jrfm11040083 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1207.5099 | Richard K. Guy, Tanya Khovanova, Julian Salazar (2014) Conway's Subprime Fibonacci Sequences; arXiv:1207.5099 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2312.17043 | Tomasz R. Działa (2023) Collatz-Weyl Generators: High Quality and High Throughput Parameterized Pseudorandom Number Generators; arXiv:2312.17043 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1301.3125 | Sitan Chen (2013) Cellular Automata to More Efficiently Compute the Collatz Map; arXiv:1301.3125 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4403051490 | Nicola Fabiano, Nikola Mirkov, Stojan Radenović (2024) Some considerations on the total stopping time for the Collatz problem; doi:10.5937/vojtehg72-50306 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2919558281 | Anatoliy Nikolaychuk (2018) Supplement to the Collatz Conjecture; doi:10.24297/jam.v15i0.7876 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4416863677 | Jonathan Kenigson (2025) “Group Think”: On the Collatz Conjecture via Tao’s Smoothing and Sobolev Techniques; doi:10.33774/coe-2025-0z291 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7172528157 | Michael Mark Anthony (2026) Terminal Cycles of Name-Sum Maps, a Minimal Language for the Collatz Map, and the Weave of a Binomial Expansion; doi:10.4236/apm.2026.169032 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w1527044425 | Marc Chamberland (2003) Una actualització del problema 3x + 1; OpenAlex W1527044425 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w790580293 | Robert Buttsworth, Keith R. Matthews (1990) On some Markov matrices arising from the generalized Collatz mapping; doi:10.4064/aa-55-1-43-57 [corpus snowball, abstract-level only] | no (scan?) | stub |
+| arxiv-2506.23070 | Youchun Luo (2026) Iteration Steps of 3x + 1 Problem; arXiv:2506.23070 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7162113716 | Deep Bhattacharjee (2026) 2-Adic Finite-Certificate Descent Closure for the 3x + 1 Collatz Problem; doi:10.37648/ijiest.v12i01.010 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2306.14635 | Petro Kosobutskyy (2023) The Collatz problem (a*q+-1,a=1,3,5,...) from the point of view of transformations of Jacobsthal numbers; arXiv:2306.14635 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3115058243 | Ramon Carbó‐Dorca (2020) Boolean Hypercubes, Mersenne Numbers, and the Collatz Conjecture; doi:10.33187/jmsm.776898 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2111.07883 | Maxwell C. Siegel (2021) The Collatz Conjecture & Non-Archimedean Spectral Theory -- Part I.5 -- How To Write The (Weak) Collatz Conjecture As A Contour Integral; arXiv:2111.07883 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1104.2804 | Toru Ohira, Hiroshi K. WATANABE (2011) A Conjecture on the Collatz-Kakutani Path Length for the Mersenne Primes; arXiv:1104.2804 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4293209676 | Ke Li (2022) On the Change Rule of 3x + 1 Problem; doi:10.4236/jamp.2022.103058 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3000612213 | Edward G. Belaga (1998) Reflecting on the $3x+1$ Mystery. Outline of a Scenario.; OpenAlex W3000612213 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-cs_0507008 | Craig Alan Feinstein (2005) Complexity Science for Simpletons; arXiv:cs/0507008 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1909.09733 | Maxwell C. Siegel (2019) Conservation of Singularities in Functional Equations Associated to Collatz-Type Dynamical Systems; or, Dreamcatchers for Hydra Maps; arXiv:1909.09733 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1303.2073 | Carolin Zöbelein (2013) About the proof of the Collatz conjecture; arXiv:1303.2073 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1203.2229 | Nabarun Mondal, Partha Pratim Ghosh (2012) A General Class of Collatz Sequence and Ruin Problem; arXiv:1203.2229 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4206909983 | Maoze Wang, Yongbao Yang, Zhenxiang He (2022) The Proof of the 3X + 1 Conjecture; doi:10.4236/apm.2022.121002 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4412928803 | Mohammad Ansari (2025) Recursive sufficiency for the Collatz conjecture and computational verification; doi:10.7546/nntdm.2025.31.3.471-480 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2112.07361 | Robert Hill Nichols (2021) A Collatz Conjecture Proof; arXiv:2112.07361 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4382068655 | Salvador Bermúdez (2023) The 3x + 1 Conjecture, a Direct Path; doi:10.4236/ajcm.2023.132018 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4409459084 | Edward Tutaj, Halszka Tutaj–Gasińska (2025) Furstenberg Topology and Collatz Problem; doi:10.3390/axioms14040297 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2117023484 | John L. Simons, Benne de Weger (2005) Theoretical and computational bounds for m-cycles of the 3n+1-problem; doi:10.4064/aa117-1-3 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w996094551 | Herbert Möller (1978) Über Hasses Verallgemeinerung des Syracuse-Algorithmus (Kakutanis Problem); doi:10.4064/aa-34-3-219-226 [corpus snowball, abstract-level only] | no (scan?) | stub |
+| oa-w949302095 | Jürgen W. Sander (1990) On the (3N+1)-conjecture; doi:10.4064/aa-55-3-241-248 [corpus snowball, abstract-level only] | no (scan?) | stub |
+| oa-w1978149648 | John L. Simons (2008) On the (non-)existence of m-cycles for generalized Syracuse sequences; doi:10.4064/aa131-3-2 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w150784343 | Maurice Margenstern, Yuri Matiyasevich (1999) A binomial representation of the 3x + 1 problem; doi:10.4064/aa-91-4-367-378 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w898122667 | T. Brox (2000) Collatz cycles with few descents; doi:10.4064/aa-92-2-181-188 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w1012432664 | Günther J. Wirsching (1993) An improved estimate concerning 3n+1 predecessor sets; doi:10.4064/aa-63-3-205-210 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w40702193 | Manuel Valentim de Pera Garcia, Fábio Armando Tal (1999) A note on the generalized 3n+1 problem; doi:10.4064/aa-90-3-245-250 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w1044799907 | Keith R. Matthews (1992) Some Borel measures associated with the generalized Collatz mapping; doi:10.4064/cm-63-2-191-202 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-math_0504355 | Dhananjay P. Mehendale (2005) Some Observations on the 3x+1 Problem; arXiv:math/0504355 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2580812699 | Ivan Korec (1994) A density estimate for the $3x+1$ problem; OpenAlex W2580812699 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2572372391 | Ivan Korec (1992) The $3x+1$ problem, generalized Pascal triangles and cellular automata; OpenAlex W2572372391 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2335751513 | David W. Boyd (1985) Which Rationals are Ratios of Pisot Sequences?; doi:10.4153/cmb-1985-041-6 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4405301150 | Weicheng Fu, Yisen Wang (2026) The Structure of the Route to the Period-Three Orbit in the Collatz Map; doi:10.3390/mca31010023 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2606.02621 | Manuel-Alejandro Reyes Jiménez (2026) A Fibonacci theorem for Collatz trajectories via modular graph structure; arXiv:2606.02621 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2601.06208 | A. Bouhamidi (2026) An Extension of the Collatz Conjecture modulo $2^p+2^q$; arXiv:2601.06208 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3184383014 | Emre Yolcu, Scott Aaronson, Marijn J. H. Heule (2021) An Automated Approach to the Collatz Conjecture; doi:10.1007/978-3-030-79876-5_27 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2091596338 | Frank Emmert‐Streib (2013) Structural Properties and Complexity of a New Network Class: Collatz Step Graphs; doi:10.1371/journal.pone.0056461 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4389383488 | Petro Kosobutskyy, Anastasiia Yedyharova, Taras Slobodzyan (2023) FROM NEWTON'S BINOMIAL AND PASCAL’S TRIANGLE TO СOLLATZ'S PROBLEM; doi:10.23939/cds2023.01.121 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1512.05852 | Alain Thomas (2017) A non-uniform distribution property of most orbits, in case the $3x+1$ conjecture is true; arXiv:1512.05852 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4410844480 | Eduardo Diedrich (2025) A Bidirectional Approach to the Collatz Conjecture; doi:10.20944/preprints202505.2268.v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2510.06736 | Christos N. Efrem (2025) Functional Equations for Generalized Collatz Dynamics Using Integral Representations and Residue Calculus; arXiv:2510.06736 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3157145095 | Alf Kimms (2021) The structure of the 3x + 1 problem; doi:10.5614/ejgta.2021.9.1.14 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1010.6206 | Masayoshi Kaneda (2015) Two Remarks on the Collatz Cycle Conjecture; arXiv:1010.6206 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1503.04661 | Michael A. Idowu (2015) On the Foundations of the Theory of a new Collatz Based Number System; arXiv:1503.04661 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3054800523 | Amauri Gutierrez (2020) Collatz conjecture revisited: an elementary generalization; doi:10.2478/ausm-2020-0007 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1902.07312 | Erhan Tezcan (2019) On Collatz Conjecture; arXiv:1902.07312 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1907.07088 | Zenon B. Batang (2019) Integer patterns in Collatz sequences; arXiv:1907.07088 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1510.01274 | Maya Mohsin Ahmed (2015) A window to the Convergence of a Collatz Sequence; arXiv:1510.01274 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-0704.1057 | Diego Ernesto Dominici (2007) Working with 2s and 3s; arXiv:0704.1057 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2999115804 | Maya Mohsin Ahmed (2021) Two different scenarios when the Collatz Conjecture fails; doi:10.31559/glm2021.11.2.4 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2108.13845 | A. Bouhamidi (2021) On a general Syracuse problem with conjectures; arXiv:2108.13845 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4220700810 | Michael Williams (2022) Collatz Conjecture: An Order Machine; doi:10.20944/preprints202203.0401.v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1703.03918 | Livio Colussi (2017) Some contributions to Collatz conjecture; arXiv:1703.03918 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4318485496 | Kamal Barghout, Wadii Hajji, Nidal Abu-Libdeh (2023) Statistical Analysis of Descending Open Cycles of Collatz Function; doi:10.3390/math11030675 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1811.00384 | George M. Georgiou (2018) Encoding and Visualization in the Collatz Conjecture; arXiv:1811.00384 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4395024191 | A. Bouhamidi (2024) Weak and strong admissible triplets associated to Collatz like map; OpenAlex W4395024191 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1611.03919 | Aalok Thakkar, Mrunmay Jagadale (2016) Additive Collatz Trajectories; arXiv:1611.03919 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4404282666 | Petro Kosobutskyy, Natalia Nestor (2024) ON THE MATHEMATICAL MODEL OF THE TRANSFORMATION OF NATURAL NUMBERS BY A FUNCTION OF A SPLIT TYPE; doi:10.23939/cds2024.02.044 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3092595476 | Sensen Chen, Qing‐You Sun, Yushu Zhu (2020) THE PERIODICITY TO A KIND OF GENERALIZED COLLATZ PROBLEM; doi:10.18642/jantaa_7100122089 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2403.19699 | Eric Sakk (2024) Symbolic Dynamic Formulation for the Collatz Conjecture: I. Local and Quasi-global Behavior; arXiv:2403.19699 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2165199995 | de Bmm Benne Weger (2013) Het 3n+1-vermoeden; OpenAlex W2165199995 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2406.08498 | Pietro Paparella (2024) A matricial view of the Collatz conjecture; arXiv:2406.08498 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2619495809 | Stéphane Douady, Audrey Manning (2014) On the structure of the (3n+1)/2d(n) iteration problem Part I : Prediction of forward iterations; OpenAlex W2619495809 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1911.09624 | Mario Weitzer (2019) An introduction to $p$-adic systems: A new kind of number systems inspired by the Collatz $3n+1$ conjecture; arXiv:1911.09624 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2007.02031 | Fabrizio Luccio (2020) Some considerations on Collatz conjecture; arXiv:2007.02031 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2202.04441 | Ruslan Abdulovich Sharipov (2022) Evolution patterns in Collatz problem; arXiv:2202.04441 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4319443251 | Vitaly Hnatenko (2023) On Collatz conjecture; doi:10.31219/osf.io/u24gq [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4362660627 | Gaurav Goyal (2023) Resolution of the $3n+1$ Problem Using Inequality Relation Between Indices of 2 and 3; doi:10.20944/preprints202304.0093.v6 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4378835043 | HUANG Qingxue (2023) A Proof of Collatz Conjecture; doi:10.20944/preprints202305.2161.v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-0809.4187 | Jiho Kim (2008) Coinductive properties of Lipschitz functions on streams; arXiv:0809.4187 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1512.05438 | Denis Martínez Tápanes, José Enrique Martínez Serra (2015) Some elements of a possible demonstration of the Collatz conjecture; arXiv:1512.05438 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4388275487 | Vitaly Hnatenko (2023) Proof of Collatz conjecture; doi:10.31219/osf.io/bc4fe [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4395659379 | A. Bouhamidi (2024) Two general and curious conjectures like Collatz's; OpenAlex W4395659379 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1807.00908 | David Barina (2018) $7x\pm1$: Close Relative of Collatz Problem; arXiv:1807.00908 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4400585840 | Gaurav Goyal (2024) $2^m - 1$ as the Integer Formulation to Govern the Dynamics of Collatz-Type Sequences; doi:10.20944/preprints202407.0961.v5 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4401128964 | Gaurav Goyal (2024) Crafting Integers That ‘May’ Diverge for Collatz Sequence; doi:10.20944/preprints202407.2192.v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2112.12962 | Daohang Sha (2021) On the Bounds of Stopping and Cycle Numbers in the Collatz Process; arXiv:2112.12962 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4401588588 | Haruhiro Shiraishi, Hajime Shiraishi (2024) Simplified Proof of the Collatz Conjecture Using Regularity General solution‐Calculation Method by Multiples of 6 and Remainder; doi:10.20944/preprints202408.0021.v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4402075317 | Gaurav Goyal (2024) General Dynamics and Generation Mapping for Collatz-Type Sequences; doi:10.20944/preprints202408.2050.v5 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2305.10117 | Giulio Masetti (2023) A new conjecture equivalent to Collatz conjecture; arXiv:2305.10117 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4411855685 | Eric Sakk (2025) Symbolic Dynamic Formulation for the Collatz Conjecture: II. Quasi-Global Behavior; doi:10.20944/preprints202506.2510.v1 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2308.01214 | Juan Rojas (2024) An Optimal Convergent Collatz Algorithm; arXiv:2308.01214 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4416022755 | Poorak Gupta, Rajeev Jha (2025) Investigating Anomalous Behavior in the Collatz Conjecture: Prime Factor Influence and Power Laws; doi:10.63363/aijfr.2025.v06i06.1880 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2409.07929 | Gaurav Goyal (2024) General Dynamics and Generation Mapping for Collatz-type Sequences; arXiv:2409.07929 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4407685408 | Eduardo Diedrich (2025) A Complete Proof of the Collatz Conjecture Using Generator Functions; doi:10.20944/preprints202502.1308.v2 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4407777176 | Eduardo Diedrich (2025) The Collatz Conjecture: A Complete Proof Through Bounded Sequence Analysis; doi:10.20944/preprints202502.1495.v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2506.21728 | Leonard Ben Aurel Brauer (2025) A Finite-State Symbolic Automaton Model for the Collatz Map and Its Convergence Properties; arXiv:2506.21728 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4416390495 | James Hateley (2025) The Collatz Conjecture and the Spectral Calculus for Arithmetic Dynamics; doi:10.20944/preprints202511.1440.v6 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7160146521 | David Mailland, Petro Kosobutskyy (2026) MODELLING THE COLLATZ PROBLEM FROM A JACOBSTHAL VIEWPOINT; doi:10.23939/cds2026.01.049 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2602.05732 | David Barina, W.C. Maat (2025) 3n + 3k Problem; arXiv:2602.05732 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2112053931 | Jean Paul Van Bendegem (2005) The Collatz conjecture. A case study in mathematical problem solving; doi:10.12775/llp.2005.002 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3173269693 | Matthew Cook, Tristan Stérin, Damien Woods (2021) Small Tile Sets That Compute While Solving Mazes; doi:10.3929/ethz-b-000507062 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2142415965 | Edward G. Belaga, Maurice Mignotte (2006) Walking Cautiously Into the Collatz Wilderness: Algorithmically, Number Theoretically, Randomly; doi:10.46298/dmtcs.3512 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2095491956 | Pavlos Bahia Konstadinidis (2006) The real 3x+1 problem; doi:10.4064/aa122-1-3 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2512.13760 | Liu Chunlei (2025) Counting the Collatz numbers; arXiv:2512.13760 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4396678909 | Eduardo Diedrich (2024) The Collatz Conjecture: A New Proof Using Algebraic Inverse Tree; doi:10.51483/ijpamr.4.1.2024.34-79 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3119950475 | Mert Özkenar (2020) Collatz Konjektürü’nün Bilgisayar Programı ile Hesaplanmasında Parite Sekansı Yöntemi Yaklaşımı; doi:10.26650/acin.843275 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4387960672 | Jinqing Zhang, Xintong Zhang (2023) Collatz Iterative Trajectories of All Odd Numbers Attain Bounded Values; doi:10.4236/jamp.2023.1110200 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2003.14153 | Jean‐Jacques Daudin (2020) $3n+1$ problem: an heuristic lower bound for the number of integers connected to 1 and less than $x$; arXiv:2003.14153 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2105.11334 | Rolf Bruun (2021) Explanation of the Dynamics involved in the 3N+1 Problem A proof for The Collatz Conjecture; arXiv:2105.11334 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w1651578591 | H. Gopalkrishna Gadiyar, K. M. Sangeeta Maini, Ramanathan Padma (2009) What is the inverse of repeated square and multiply algorithm?; doi:10.4064/cm116-1-1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4402876478 | Zeraoulia Rafik (2024) Chaotic Dynamics, Sequence Density, and Chaos Suppression: A Study in Euclidean and Riemannian Spaces Inspired by Collatz-like Problems; doi:10.20944/preprints202409.1772.v1 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2005.00346 | Robert G. Santos (2020) On the Collatz general problem $qn+1$; arXiv:2005.00346 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4410860620 | Abdeslam Aabidi El Moussati (2025) Symbolic Resolution of the Odd Perfect Number Problem and the Collatz Conjecture via the Abdeslam Irreducible Order of Naturals (AION); doi:10.33774/coe-2025-p1rkk [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4415273560 | Shang Yu Chen (2025) Entropic Flow and Prime-Domain Computation: A Structural Study of the Collatz Dynamics; doi:10.33774/coe-2025-hr899 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2102.02650 | Benyamin Khanzadeh Holasou (2021) Collatz mapping on $\mathbb{Z}/10\mathbb{Z}$; arXiv:2102.02650 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w366501473 | 敏夫 浦田 (2013) Cesàro Means Arising from Iteration of the Speeded-up Collatz Function; OpenAlex W366501473 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7167246080 | Payam Danesh (2026) Proposed framework on Collatz conjecture; doi:10.33774/coe-2026-5k4jv [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7125396613 | Michael O'Loughlin (2025) The structure behind the Collatz algorithm; doi:10.23755/rm.v55i0.1711 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7225635417 | P. S. Kosobutskyy, M. S. Karkulovska (2026) Statistical Analysis of Direct and Reverse Transformation of Discrete Data in Dynamic Systems; doi:10.23939/mmc2026.04.1089 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w1561973378 | Kenneth G. Monks (2002) 3x+1 Minus the +; doi:10.46298/dmtcs.297 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1909.13218 | Longjiang Li (2019) Determining monotonic step-equal sequences of any limited length in the Collatz problem; arXiv:1909.13218 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7215136058 | Kannan. T, Chinnadurai Ganesa Moorthy (2016) Two Methods to Approach Collatz Conjecture; OpenAlex W7215136058 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7215203439 | Kannan. T, Chinnadurai Ganesa Moorthy (2016) Collatz Conjecture for Modulo an Integer; OpenAlex W7215203439 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4410177203 | D. Merlini, Luca Rusconi, Sala Massimo (2025) Collatz Sequence: Negative Parity Invariance, Saturation Point, and Cycles; doi:10.35629/0743-11043641 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7215312741 | Kannan. T, Chinnadurai Ganesa Moorthy (2016) A Right Inverse Function for Collatz Function; OpenAlex W7215312741 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4401626025 | Giovanny Fuentes (2024) The Collatz Conjecture "The Nonexistence of Divergent Orbits, through a Dynamic Diophantine Linear Analysis of Codification; doi:10.20944/preprints202408.0985.v5 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7213570824 | Alexander Kolpakov, Humam Al Jumas, Yi Den Luo (2026) Phase Structure, Trajectory Entanglement, and the Origin of Bimodality in the Collatz Map; OpenAlex W7213570824 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4404343528 | Maher Ali Rusho (2022) The Collatz Conjecture: A Case Study in Mathematical Problem Solving; doi:10.21275/sr22404165330 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3000001977 | Nik Lygerōs, Olivier Rozier (2019) Paramétrisation du problème 3x+1 sur la droite réelle : diagramme de phase, renormalisation et intervalles errants; OpenAlex W3000001977 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1503.03658 | Aristides V. Doumas, Vassilis G. Papanicolaou (2015) A randomized version of the Collatz 3x+1 problem; arXiv:1503.03658 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7203532724 | Najeem Ziauddin (2026) A Family of Hailstone Maps on the Primes; doi:10.36948/ijfmr.2026.v08i04.85803 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4403205935 |  (2024) None; doi:10.59973/ipil.v2.i3.y2024 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7151966195 | Vincent Béhani (2023) Étude de la Conjecture de Syracuse et des opérateurs de Bishop du point de vue de la dynamique linéaire; doi:10.70675/ea85b41aze6b7z44b9zb487zbede92fa1743 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1311.5690 | Bojin Zheng, Yangqian Su, Hongrun Wu (2013) The Ergodicity of the Collatz Process in Positive Integer Field; arXiv:1311.5690 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3116838475 | Luis Fernando Mejías, Jorge Enrique Vielma, Ángel Guale (2020) A Topological Path to the Collatz Conjecture: A historical point of view; doi:10.37622/adsa/15.2.2020.143-151 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2611.11641 | Volkan Dağlı, Zerrin Dağlı, Daghan Dagli (2026) Spectral Stability, Fatou Basin Contraction, and Machine-Checked Multipliers in Holomorphic Extensions of Generalized Collatz Dynamics; arXiv:2611.11641 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2107.05629 | Raouf Rajab (2021) The sequence of Collatz functions, exceptionality of the 3n+1 function and the notion of Collatz generalized Matrix; arXiv:2107.05629 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7224027905 | Hassan Douzi (2026) Une borne explicite de complexité des itinéraires de parité pourles trajectoires non bornées de Syracuse; OpenAlex W7224027905 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7240562785 | Dylan MOTIMBA (2026) On the integers under Syracuse: Combinatorial and set-theoretic perspectives; doi:10.33774/coe-2026-103c7 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2302.01904 | Zeraoulia Rafik (2023) Amazing behavior and transition to chaos of some sequences using Collatz like problems and Quibic duffing; arXiv:2302.01904 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7224036348 | Hassan Douzi (2026) Parity-Word Complexity and Exponent Growth in Non-Bounded Collatz Orbits; OpenAlex W7224036348 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3165358022 | Zuojun Hu (2021) The Analysis of Convergence for the 3X + 1 Problem and Crandall Conjecture for the aX + 1 Problem; doi:10.4236/apm.2021.115027 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7242054643 | Hassan Douzi (2026) Parity-Word Complexity and Exponent Growth in Non-Bounded Collatz Orbits; OpenAlex W7242054643 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4404280453 | Petro Kosobutskyy, Dariya Rebot, Bartłomiej Guzowski (2024) STATISTICAL MODELING OF κ·q±1 DISCRETE DATA TRANSFORMATION SYSTEMS; doi:10.23939/cds2024.02.061 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2003.07708 | Danial Karami (2020) A new method to prove the Collatz conjecture; arXiv:2003.07708 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2998539786 | Diego Renza, Jaisson Vargas, Dora M. Ballesteros (2019) Robust Speech Hashing for Digital Audio Forensics; doi:10.3390/app10010249 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2110.12228 | Jaume Llibre, Clàudìa Valls (2021) A note on the $3x+1$ conjecture; arXiv:2110.12228 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2963747283 | W. B. Vasantha Kandasamy, Ilanthenral Kandasamy, Florentín Smarandache (2017) The 3n p Conjecture: A Generalization of Collatz Conjecture; doi:10.22147/jusps-a/290207 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2603.04479 | Nicolò Bonacorsi, Matteo Bordoni (2026) Bayesian Modeling of Collatz Stopping Times: A Probabilistic Machine Learning Perspective; arXiv:2603.04479 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w780562214 | David A Stroup (2006) Collatz’s Problem and Encoding Vectors; OpenAlex W780562214 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2212.00073 | Naouel Boulkaboul (2022) $3n+3^k$: New Perspective on Collatz Conjecture; arXiv:2212.00073 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2927674644 | Nicholas R. Wright (2019) On the ABC Conjecture: The Iron Law of Sines, or Using Collatz Conjecture to solve the ABC Conjecture; OpenAlex W2927674644 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2612387938 | W. B. Vasantha Kandasamy, K. Ilanthenral, Florentín Smarandache (2016) Modified Collatz Conjecture Or (3A + 1) + (3B + 1)I Conjecture For Neutrosophic Numbers 〈Z ∪ I〉; doi:10.5281/zenodo.570883 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4411386951 | Lionel Laurore (2025) On the Link between Stopping Time and Non-Trivial Cycles in the Collatz Problem; doi:10.4236/apm.2025.156018 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2209.05995 | H. Nelson Crooks, Chigozie Nwoke (2022) Collatz Conjecture: Patterns Within; arXiv:2209.05995 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7164738450 | Ramon Carbó‐Dorca (2026) Natural Numbers Generalized Parity, and the Collatz Algorithm; doi:10.33187/jmsm.1817738 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4416652618 | Dyaln Motimba (2025) All Orbits of the Collatz Map Attain the Trivial Cycle 4 2 1; doi:10.33774/coe-2025-z482f [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7169754981 | Dylan MOTIMBA (2026) All orbits of the collatz map attain the trivial cycle 4 2 1: A proof via the theory of huts and 2-adic classification classes; doi:10.33774/coe-2026-zw9t8 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2511.17650 | Francisco Alegría, Matías Morales, Claudio Muñoz (2025) A note on two Collatz evolution flows; arXiv:2511.17650 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7203465332 | Idris Ali Shaik (2026) Polylogarithmic Descent for Almost All Collatz Orbits in Natural Density; doi:10.2139/ssrn.7290240 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3128429815 | J. A. Tenreiro Machado, Alexandra M. Galhano, Daniel Cao Labora (2021) A Clustering Perspective of the Collatz Conjecture; doi:10.3390/math9040314 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4410907702 | Emilio A. Diarte-Carot (2025) Solving the Collatz Conjecture, Using Gaussian Arithmetic; doi:10.4236/jamp.2025.135109 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2607.24844 | Carlos Fernández, Santiago González-Varas Ibáñez (2026) Christoffel words as extremal structures in Collatz dynamics; arXiv:2607.24844 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4282567248 | Mercedes Orús–Lacort, Christophe Jouis (2022) Analyzing the Collatz Conjecture Using the Mathematical Complete Induction Method; doi:10.3390/math10121972 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2951373700 | Wei Ren (2019) Reduced Collatz Dynamics Data Reveals Properties for the Future Proof of Collatz Conjecture; doi:10.3390/data4020089 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2403.04777 | Ali Ebnenasir (2024) Specifying and Verifying the Convergence Stairs of the Collatz Program; arXiv:2403.04777 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4396228929 | Youngik Lee (2024) Numerical Approach on Collatz Conjecture; doi:10.20944/preprints202404.1570.v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1912.05942 | Venkatesulu Mandadi, Devi Paramwswari (2019) Verification of Collatz Conjecture: An algorithmic approach based on binary representation of integers; arXiv:1912.05942 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7124277717 | Raoul Bianchetti (2026) A Dissipative Informational Geometry of the Collatz Map : Informational Curvature and Subcritical Dynamics; doi:10.20944/preprints202601.0977.v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7160625807 | Mohamed Abdelwahab (2026) Discrete Algorithmic Physics: A Founding Framework Establishing the Mechanical Laws of Algorithmic Descent Through Cross-Algorithm Verification and Formal Proof; doi:10.55277/researchhub.47g3z7qa.1 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1205.0845 | Lizhi Du (2012) Method Study on the 3x+1 Problem; arXiv:1205.0845 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7164855642 | Evangelos Melas, Nick Poulios (2026) Predicting extreme stopping time behavior in the Collatz system: A probabilistic and statistical approach; doi:10.3934/jdg.2026037 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2310.13930 | Abdelrahman Ramzy (2023) Note on Collatz conjecture; arXiv:2310.13930 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2601.03297 | Eduardo Santana (2026) Thermodynamic Dictionary for Partitioned Dynamical Systems; arXiv:2601.03297 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4401153180 | Kirk O. Hahn (2024) Analysis of Collatz Conjecture Rules; doi:10.47260/tma/1411 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4413300398 | Kirk O. Hahn (2025) Collatz Conjecture Is True for All Positive Integers; doi:10.20944/preprints202508.0891.v2 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4413779548 | David Mailland, Iwona Grobelna (2025) A Novel Approach to the Collatz Conjecture with Petri Nets; doi:10.3390/info16090745 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1605.02634 | Peter Hellekalek (2016) On the 3x+1 conjecture; arXiv:1605.02634 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4407043809 | H R Vidyashree (2025) Visualizing and Proving the Collatz Conjecture: Ananta-Graph Approach; doi:10.52783/cana.v32.3215 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2601.15463 | A. Karras, Benne de Weger (2026) Determinants of modular Collatz graphs and variants; arXiv:2601.15463 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4317401290 | Ramon Carbó‐Dorca (2023) Collatz Conjecture Redefinition on Prime Numbers; doi:10.4236/jamp.2023.111011 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7241605232 | Tyler B. Hughes (2026) The Ouroboros Conjecture: Competing Attractors in Base 10 Among Last-Digit Collatz Maps; doi:10.5281/zenodo.24673248 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4309271026 | Ramon Carbó‐Dorca, Carlos Castro Perelman (2022) Boolean Hypercubes, Classification of Natural Numbers, and the Collatz Conjecture; doi:10.33187/jmsm.972781 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3203286788 | Hongyuan Ye (2020) The Proof of Collatz Conjecture; doi:10.21203/rs.3.rs-30443/v1 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1905.07575 | Heinz Ebert (2019) A Graph Theoretical Approach to the Collatz Problem; arXiv:1905.07575 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7164488257 | Petro Kosobutskyy, David Mailland (2026) Jacobsthal Trees and Generalized $\kappa x \pm 1$ Transformations; doi:10.33434/cams.1903798 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2603.25753 | Edward Y. Chang (2026) A Structural Reduction of the Collatz Conjecture to One-Bit Orbit Mixing; arXiv:2603.25753 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4409638145 | Kazuhito Owada (2025) Collatz Trees: A Structural Framework for Understanding the 3x+1 Problem; doi:10.20944/preprints202504.1491.v5 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-nlin_0502061 | M. Bruschi (2005) Two Cellular Automata for the 3x+1 Map; arXiv:nlin/0502061 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4410027945 | Petro Kosobutskyy, Oksana Oborska, Bohdan Vasylyshyn (2025) JACOBSTHAL RECURRENT NUMBERS AS A PLATFORM FOR TRANSFORMATIONS K·Q±1; doi:10.23939/cds2025.01.288 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1610.02545 | Daniel Nichols (2016) Analogues of the 3 x + 1 Problem in Polynomial Rings of Characteristic 2; arXiv:1610.02545 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4411784391 | Sebastien Riche (2025) PARTIAL SUMS OF THE 3X+1 ACCUMULATION TERM; doi:10.33774/coe-2025-f00x5-v3 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4408493818 | Petro Kosobutskyy (2025) The Jacobsthal-Collatz-Terras model of conjecture the natural numbers in κq + 1 problems; doi:10.59400/jam1767 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3203052559 | David C. Kay (2021) Collatz Sequences and Characteristic Zero-One Strings: Progress on the 3x + 1 Problem; doi:10.4236/ajcm.2021.113015 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2306.15284 | Olivier Rozier (2025) Are the Collatz and abc Conjectures Related?; arXiv:2306.15284 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4389402864 | Petro Kosobutskyy, Volodymyr Karkulovskyy (2023) RECURRENCE AND STRUCTURING OF SEQUENCES OF TRANSFORMATIONS 3N + 1 AS ARGUMENTS FOR CONFIRMATION OF THE СOLLATZ HYPOTHESIS; doi:10.23939/cds2023.01.028 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2010.12987 | John Leventides, Costas Poulios (2021) Koopman Operators and the $3x+1$-Dynamical System; arXiv:2010.12987 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2200004729 | Antoine Mhanna (2014) The Collatz Conjecture; OpenAlex W2200004729 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1412.0519 | Mike Winkler (2014) Fibonacci Enumeration of Residue Classes via Forbidden Binary Factors; arXiv:1412.0519 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1905.08462 | Feng Pan, Jerry Paul Draayer (2019) A polynomial approach to the Collatz conjecture; arXiv:1905.08462 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1910.08497 | Pablo Castañeda (2019) A dynamical approach towards Collatz conjecture; arXiv:1910.08497 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1511.05893 | Steffen Kionke (2016) A geometric approach to divergent points of higher dimensional Collatz mappings; arXiv:1511.05893 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1404.2710 | Wolfdieter Lang (2014) On Collatz' Words, Sequences and Trees; arXiv:1404.2710 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2321435330 | Sebastian Hebda (2013) On the Collatz conjecture; doi:10.4064/cm133-2-5 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2104.03162 | Raouf Rajab (2021) The fundamental properties characterizing the structural behaviors of Collatz sequences; arXiv:2104.03162 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2208.11801 | Idris Assani, Ethan Ebbighausen, Anand Hande (2022) Syracuse Maps as Non-singular Power-Bounded Transformations and Their Inverse Maps; arXiv:2208.11801 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-math_0612228 | Manfred Trümper (2006) Handles, Hooks, and Scenarios: A fresh Look at the Collatz Conjecture; arXiv:math/0612228 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2988943466 | SanMin Wang (2019) An E-Sequence Approach to the 3x + 1 Problem; doi:10.3390/sym11111415 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2308.00644 | Melvyn Bernard Nathanson (2024) Permutation patterns of the iterated Syracuse function; arXiv:2308.00644 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3016240018 | Tibor Katriňák, Branislav Rovan, Oto Strauch (1999) Professor Ivan Korec died; OpenAlex W3016240018 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2297343168 | Jaume Llibre (2008) La conjectura 3x+1 i els límits de la matemàtica; OpenAlex W2297343168 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2310.08749 | Idris Assani, Ethan Ebbighausen (2023) On the Convergence of the Density of Terras' Set; arXiv:2310.08749 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1909.00213 | Tremblay, Robert (2019) Generalized 3x + 1 Mappings : counting cycles; arXiv:1909.00213 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2010.07294 | John Cooper Faile (2020) Density of Collatz Trajectories; arXiv:2010.07294 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1708.04615 | Perez, Juan A. (2017) Collatz Conjecture: Is It False?; arXiv:1708.04615 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3095073502 | Hubert Schaetzel (2020) Collatz conjecture : Geography of the Pascal trihedron.; OpenAlex W3095073502 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1901.01159 | John G. Koelzer, D. J. Welling (2019) An Investigation of the Collatz Conjecture; arXiv:1901.01159 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3169986125 | Lionel Laurore (2020) Stopping Times of Syracuse Integer Sequences on ℤ/2^n ℤ; OpenAlex W3169986125 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1910.11798 | Tremblay, Robert (2019) Generalized 3x+1 Mappings : convergence and divergence; arXiv:1910.11798 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4392636752 | Hassan Douzi (2024) A new method for an elementary proof of the Syracuse conjecture; OpenAlex W4392636752 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2007.02344 | Tremblay, Robert (2020) Distribution function; arXiv:2007.02344 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4392934291 | Hubert Schaetzel (2024) Winning tickets from two Collatz graphs' structures.; OpenAlex W4392934291 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4393230439 | Jonathan Jared Wilson (2024) Collatz solution Collatz the Fact!; doi:10.31219/osf.io/7adfb [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2104.10681 | Tremblay, Robert (2021) The 3x+1 and 5x+1 Problems; arXiv:2104.10681 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4403514057 | Sutthipong Sindee, PARINYA SA NGIAMSUNTHORN, Songpon Sriwongsa (2024) Periodic cycles for an extension of generalized $3x + 1$ functions; doi:10.37193/cjm.2024.03.12 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4394934157 | Pradhyumnaa Ganapathi Subramanian (2024) Two Paths to Convergence: Observations of the Collatz Conjecture; doi:10.31219/osf.io/25w7b [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4407444415 | Fouad Bouyahbar (2025) Une démonstration symbolique de la décroissance des itérations de Collatz pour les entiers extrêmes; OpenAlex W4407444415 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2205.12724 | Hassan Douzi (2022) Convergence of some perturbed sequences of rational powers and application to syracuse problem; arXiv:2205.12724 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4415588913 | Shang Yu Chen (2025) The Global Divisor Rate and the Singular Boundary r=\log_2 3: Toward Structural Completeness in Collatz Dynamics; doi:10.33774/coe-2025-81rq5 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7138891976 | Shang Yu Chen (2026) Convergence and Affine–Dyadic Boundary Dynamics in the General System Qn+x; doi:10.33774/coe-2026-g3wpj-v4 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2506.01830 | Ritesh Dwivedi, Yadav, Rohit (2025) A Divisor-Sum Analogue of the Collatz Map; arXiv:2506.01830 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7240842786 | Tim Lethen (2026) Algorithmic Compressibility and the Collatz Conjecture; OpenAlex W7240842786 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2601.12772 | Madhav Dhiman, Rohan Pandey (2026) Logical Undefinability of the Generalized Collatz Transition Relation in Büchi Arithmetic; arXiv:2601.12772 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4245478696 | Srdjan Kadić, Savo Tomovic (2019) Computer-Based Validation of 3n+1 Hypothesis for Numbers 3n−1; doi:10.17559/tv-20161108221649 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2607.01718 | Jennifer Williams (2026) A Coordinate System for Collatz Dynamics; arXiv:2607.01718 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2612.13882 | Oleg Vasilyev (2026) Real step maps: a Terras theorem and a map whose orbits almost all diverge; arXiv:2612.13882 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w1819705697 | Mohamed Sghiar (2009) La relativité et la théorie des nombres; OpenAlex W1819705697 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7242198215 | Tyler B. Hughes (2026) Breaking the One-Window Barrier for Classical Collatz Infinite Stopping Times; doi:10.5281/zenodo.24758732 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2904079331 | Mohamed Sghiar (2018) L' attraction des nombres par la force Syracusienne .; doi:10.13140/rg.2.2.14950.06722/1 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2312.00390 | Angelot Behajaina, Elad Paran (2024) The Collatz map analogue in polynomial rings and in completions; arXiv:2312.00390 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4412813538 | Zhandos Yessenbayev, Zhanibek Kozhirbayev (2025) Modeling of Collatz Sequences in Base-6 Using Markov Chains; doi:10.20944/preprints202507.2294.v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4407444408 | Marko V. Jankovic (2025) Modified Collatz Method; OpenAlex W4407444408 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7131617205 | Sebastien Riche (2026) 3X+1 cycles having length k=⌈i log_2(3)⌉; doi:10.33774/coe-2026-6tt9p-v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1402.1979 | Nik Lygerōs, Olivier Rozier (2014) Dynamique du problème $3x+1$ sur la droite réelle; arXiv:1402.1979 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7150157892 | Jaba Tqemaladze (2026) Collatz Dynamics as a Ze-System; doi:10.65649/1dewcc43 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7131860744 | Michael Mark Anthony (2026) Two-Field Integer Propagation Modeland a Riemann–P Realization of Collatz Dynamics; doi:10.20944/preprints202602.1977.v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7203701957 | Rajitha Ranasinghe, Vikum Bandara (2026) Collatz conjecture–driven cryptographic framework; doi:10.47974/jdmsc-2232 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7148885104 | Ammar HAMDOUS (2026) A Structural Approach to the Collatz Conjecture via the Binary Singularity; doi:10.33774/coe-2026-0vqfn [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7131673006 | Yassine Larbaoui (2026) New Algebraic Proofs on the Correctness of Collatz Conjecture basing on New Unified Formulas along with Computational Results which Provide Insights on Prime Numbers; doi:10.14445/22315373/ijmtt-v72i1p105 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4408194682 | <p>Chao Chen</p> (2025) Proof of the Collatz Conjecture; doi:10.25236/ajms.2025.060104 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4213416887 | Masashi Furuta (2022) Proof of Collatz Conjecture Using Division Sequence; doi:10.4236/apm.2022.122009 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4390851584 | Fabio Briscese, Francesco Calogero (2024) Conjectures analogous to the Collatz conjecture; doi:10.46298/ocnmp.11118 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4396812390 | Fidan Nuriyeva (2024) ON THE GRAPH REPRESENTATION OF THE 3n + 1 CONJECTURE; doi:10.62476/jmte9125 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2511.10811 | François Charton, Ashvni Narayanan (2025) Transformers know more than they can tell -- Learning the Collatz sequence; arXiv:2511.10811 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4404006240 | Xinyi Zhou (2024) Proof of the Collatz Conjecture Using Logical and Probabilistic Approaches; doi:10.33140/jctcsr.03.03.07 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7158597688 | Ricardo Hernandez Reveles (2026) The Null Orbit of the Syracuse Map; doi:10.5281/zenodo.19874522 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2008.13643 | Jan Kleinnijenhuis, Alissa M. Kleinnijenhuis, Mustafa G. Aydogan (2020) Collatz/Bařina a$n$+b conjecture proofs by 16/64: Cayley a$n$+b tree not Cantor-Gödel-Conway-Wolfram undecidable; arXiv:2008.13643 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3035878842 | Idriss Aberkane (2020) L’intersection des arbres 2-3-4-aires complets sur N forme un repère et construit une solution au problème de Syracuse; OpenAlex W3035878842 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2309.09991 | Chin‐Long Wey (2023) The Proof of the Collatz Conjecture; arXiv:2309.09991 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4387897742 | Li Lei (2023) An Asymptotic Approach for the Collatz Conjecture; doi:10.47880/inf2601-01 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2001.00482 | Matt Hohertz, Bahman Kalantari (2020) Collatz polynomials: an introduction with bounds on their zeros; arXiv:2001.00482 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3180605027 | Idriss Aberkane (2020) Endomorphisms of the Collatz quiver; OpenAlex W3180605027 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2008.02161 | Ken Surendran, Desarazu Krishna Babu (2020) Collatz Conjecture: Exposition and Proof Through A Structured Approach; arXiv:2008.02161 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2008.11103 | Anant Gupta (2020) On Cycles of Generalized Collatz Sequences; arXiv:2008.11103 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4404111907 | Durmagambetov A.A, Aniyar Durmagambetova (2024) Collatz Conjecture; doi:10.37394/232020.2024.4.7 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2401.17241 | Manuel Inselmann (2024) Almost all orbits of an analogue of the Collatz map on the reals attain bounded values; arXiv:2401.17241 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3105439449 | Idriss Aberkane (2020) Syracuse is solved.; OpenAlex W3105439449 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3107410920 | Idriss Aberkane (2020) At least almost all Collatz orbits attain bounded values.; OpenAlex W3107410920 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4200468423 | Jorge Crespo (2021) Orbits Theory. A Complete Proof of the Collatz Conjecture; doi:10.33774/coe-2021-9w3gs-v2 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2105.04415 | Tobías Canavesi (2021) The Collatz Network; arXiv:2105.04415 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2209.13541 | Lei Li (2022) A Proof for the Collatz Conjecture; arXiv:2209.13541 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2003.04615 | Jorge Salazar (2020) On the Behavior of Unbounded Collatz Sequences; arXiv:2003.04615 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4302757239 | Jai Sharma, Akshat Jha, Sambhabi Bose (2022) Exploring Algebraic Conditions on Counterexamples of the Collatz Conjecture; doi:10.21203/rs.3.rs-2133810/v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3216115641 | Jai Sharma, Akshat Jha, Sambhabi Bose (2021) Looping and Divergence in the Collatz Conjecture; doi:10.5281/zenodo.5733840 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4310155638 | Yao Moïse Blewoussi (2022) On the Collatz Conjecture; doi:10.5539/jmr.v14n6p28 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4327613120 | Ünver Çiftçi (2023) Controlling large numbers with smaller ones in the Collatz conjecture: an outline; doi:10.21203/rs.3.rs-2692111/v1 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2006.11634 | Éric Brier, Rémi Géraud, David Naccache (2020) A Fractional $3n+1$ Conjecture; arXiv:2006.11634 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4376473465 | МАОУ «Лицей № 10 г. Советска», Николай Алексеевич Чебаков (2023) АЛГОРИТМ КОЛЛАТЦА; doi:10.46916/11052023-978-5-00174-977-6 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1110.3465 | Shan-Guang Tan (2011) On the solution of the Collatz problem; arXiv:1110.3465 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4398157695 | Bernard Pincent (2024) Une preuve de la conjecture de Collatz fondée sur un graphe binaire, orienté et étiqueté, associé au codage binaire des étiquettes; OpenAlex W4398157695 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4395692237 | Mehdi Khoshakhlagh Varnosfaderani (2024) A Proof of Collatz Conjecture Using Pyramid Fractions; doi:10.33140/ijmn.02.03.01 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4396782125 | M. Urabe, Lei Li (2024) On the Verification and the Estimation for Two Expansion Problems of L. Collatz Conjecture; doi:10.47880/inf2701-01 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4402192491 | Naif Mohammad AL-Shammary (2024) Collatz Conjecture (3N+1) Solution; doi:10.32996/jmss.2024.5.3.3 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4402823362 | Serge Dolgikh (2024) La séquence 3 n + 1 modifiée et nécessité de transitions irrégulières pour une convergence uniforme de la dynamique des grêlons; OpenAlex W4402823362 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4408267081 | Patricio Raúl Vicente (2025) Collatz Conjecture, Cycles, the 4n – 2 Series, and Positions Within the Series; doi:10.20944/preprints202503.0499.v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4407374164 | Guillermo Wells Abascal, Angel Gabriel Zavala Raus (2025) Monotonicity and Convergence in the Collatz Conjecture: A New Perspective; doi:10.37811/cl_rcm.v8i6.15985 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4408393397 | Amarachukwu Nwankpa (2025) A Proof of the Collatz Conjecture via Complete Set Classification and Unique Cycle Analysis; doi:10.20944/preprints202503.0929.v9 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4409019674 | Faustino Malena (2025) A Proof of the Collatz Conjecture via Thermodynamic Entropy Decay, Modular Arithmetic, and 2-Adic Analysis; doi:10.5539/jmr.v17n1p1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4409204027 | Mohamed Yasser (2025) Recursive Approach for Proving Collatz Conjecture; doi:10.20944/preprints202504.0144.v3 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4414136257 |  (2025) Algorithmic Approach for the Mathematical Representation of the Collatz Procedure; doi:10.62476/jmte.10283 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4402028495 | Emanuel J Thompson (2024) Supplemental Formal statements an analysis of the number groups within the Collatz Conjecture.; doi:10.5281/zenodo.13294860 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7113902152 |  (2025) A Mathematical Representation of the Collatz Conjecture and its Applications; doi:10.30546/macosep2025.1239 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7152050489 | Alexandros Kalafatelis (2026) Uniform-Window Shell Kernels for the Syracuse Map: Renewal Structure and a Primitive-Frequency Obstruction; doi:10.20944/preprints202604.0411.v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7149876734 | Diogo Caetano Garcia (2026) Structural Study of the Accelerated Collatz Map; OpenAlex W7149876734 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7125518651 |  (2026) SOME MATHEMATICAL NOTATIONS FOR THE COLLATZ PROCEDURE; doi:10.30546/09090.2025.210.032 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7237201721 | Ammar HAMDOUS (2026) A Singularity-Based Generalization of the Collatz Construction to Integer Bases; doi:10.33774/coe-2026-htt4k [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7171750948 | Eleonora Catsigeras (2026) La conjetura de Collatz y dinámica de la transformación de Collatz; OpenAlex W7171750948 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7239775704 | Mohsen Keikhaie (2026) An Innovative Perspective on the 3x + 1 Problem through Probabilistic Number Theory; doi:10.21203/rs.3.rs-11831639/v1 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2924454642 | Jose Capco (2019) Odd Collatz Sequence and Binary Representations; OpenAlex W2924454642 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7161057532 | Vinay Kumar Havinal (2026) Collatz Stopping Time as a Mathematical Model for Neuronal Refractory Period Duration: A Discrete Dynamical Systems Approach; doi:10.22214/ijraset.2026.81922 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2592401425 | Edward G. Belaga, Maurice Mignotte (2007) The Collatz Problem and Its Generalizations: Experimental Data. Table 1. Primitive Cycles of (3n + d)−mappings; doi:10.13140/2.1.3893.9203 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4318594629 | Baoyuan Duan (2023) A Solution Of The Collatz Conjecture Problem; doi:10.20944/preprints202301.0541.v20 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4414851349 | Josef Kallrath (2025) Large-Number Optimization: Exact-Arithmetic Mathematical Programming with Integers and Fractions Beyond Any Bit Limits; doi:10.3390/math13193190 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7126259064 | Kevin Nwanozie (2026) Affine self similarities and the non existence of non trivia collatz cycles ;a critical analysis; doi:10.33774/coe-2026-14zk2 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4390861509 | Kevin Knight (2025) Collatz high cycles do not exist; doi:10.1016/j.disc.2025.114812 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2608.25791 | Mario DeFranco (2026) A Boolean polynomial operator for the Collatz $3n+1$ problem; arXiv:2608.25791 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7141386590 | Cherkasenko Anatoliy (2025) Proving the correctness of the Collatz hypothesis; doi:10.52754/16948645_2025_4(1)_8 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w197714041 | Edward G. Belaga, Maurice Mignotte (2000) Cyclic Structure of Dynamical Systems Associated with $3x+d$ Extensions of Collatz Problem; OpenAlex W197714041 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2169284412 | John L. Simons (2008) Exotic Collatz cycles; doi:10.4064/aa134-3-1 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2103.15554 | Brian M. Gurbaxani (2021) An Engineering and Statistical Look at the Collatz (3n + 1) Conjecture; arXiv:2103.15554 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2983629618 | Lionel Laurore (2019) Eléments de démonstration des conjectures de Collatz et de Kakutani; OpenAlex W2983629618 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2103.12251 | Vinny Pagano (2021) A $p$-adic Approach To Piecewise Polynomial Dynamical Systems; arXiv:2103.12251 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3120529583 | Bishnu Hari Subedi, Ajaya Kumar Singh (2020) 3n+1 Problem and its Dynamics; doi:10.3126/njmathsci.v1i0.34159 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w3121115746 | Darrell Cox, Sourangshu Ghosh, Eldar Sultanow (2021) Generalizing Halbeisen's and Hungerbühler's optimal bounds for the length of Collatz cycles to 3 n + c cycles; doi:10.22436/jmcs.024.04.05 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4288088407 | Lionel Laurore (2019) Collatz and Kakutani Conjectures; OpenAlex W4288088407 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2105.03415 | Raouf Rajab (2021) General formulas of global characteristic coefficients of Collatz function; arXiv:2105.03415 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w278497717 | Peter Schorer (2015) A Solution to the 3x + 1 Problem; OpenAlex W278497717 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2310402196 | Günter Meinardus (2001) Some Analytic Aspects Concerning the Collatz Problem; OpenAlex W2310402196 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2305.16161 | Eduardo M. K. Souza (2023) Infinity increasing steps on the Collatz sequences; arXiv:2305.16161 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7223144206 | Eric Merle (2026) Minor errata to Halbeisen–Hungerbühler (1997) and Lagarias (1990) on rational Collatz cycles, found while formalising them in Lean 4; doi:10.5281/zenodo.23535497 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7116760376 | Kevin Nwanozie (2025) Finite-Depth Translation Symmetries on Arithmetic Progressions for the 3n+1 Map; doi:10.33774/coe-2025-sx6qt [corpus snowball, abstract-level only] | yes | stub |
+| oa-w564754749 | Yukihiro Hashimoto (2013) The van der Corput Embedding of ax + b and its Interval Exchange Map Approximation; OpenAlex W564754749 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4414253493 | Karan Jain (2025) Collatz Dynamics from First Principles: A Fully Explained Reduction via Odd-Step Density and Uniform Dips, with Quantitative Bounds and a Clear Conclusion; doi:10.14445/22315373/ijmtt-v71i8p109 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-cs_9912021 | Neil J. Gunther (1999) Seeing the forest in the tree: applying VRML to mathematical problems in number theory; arXiv:cs/9912021 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7128478402 | Kevin Nwanozie (2026) A Rigorous Framework for the Collatz Conjecture; doi:10.33774/coe-2026-z2kb7 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7207659249 | Tomoaki Mimuro, 滋人 西村, Toyokazu Hiramatsu (2003) コラッツ予想について; doi:10.15002/00024989 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2607.10041 | Oliver Krämer (2026) Adaptive Search in Collatz Exponent-Code Space via 2-adic and 3-adic Constraints; arXiv:2607.10041 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w574592170 | Yukihiro Hashimoto (2012) Interval Preserving Map Approximation of 3x + 1 Problem; OpenAlex W574592170 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2208.11082 | Maxwell C. Siegel (2025) The Collatz Conjecture & Non-Archimedean Spectral Theory - Part II - $$\left(p,q\right)$$-Adic Fourier Analysis and Wiener’s Tauberian Theorem; arXiv:2208.11082 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7223726582 | Mario Heinrich Thaler (2025) A delta-recurrence for Winkler's Corollary 9 and a robust implementation for n >= 9; doi:10.5281/zenodo.17278224 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2601.17030 | Maxwell C. Siegel (2026) The Hydra Map and Numen Formalisms for Collatz-Type Problems; arXiv:2601.17030 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w4414844291 | Andreas-Stephan Elsenhans (2026) Numerical verification of the Collatz conjecture for billion digit random numbers; doi:10.1007/s40993-026-00811-5 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1404.3054 | Michael Albert, Bjarki Ágúst Guðmundsson, Henning Úlfarsson (2022) Collatz Meets Fibonacci; arXiv:1404.3054 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2580265317 | Takumi Honda, Yasuaki Ito, Koji Nakano (2017) GPU-accelerated Exhaustive Verification of the Collatz Conjecture; doi:10.15803/ijnc.7.1_69 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2155340088 | Artūras Dubickas (2009) ON INTEGER SEQUENCES GENERATED BY LINEAR MAPS; doi:10.1017/s0017089508004655 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7249728146 | Omar Javier Said Duran (2026) On Terras's coefficient stopping time conjecture for Collatz sequences with few local maxima; doi:10.5281/zenodo.25028196 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7250271986 | Omar Javier Said Duran (2026) Injective Collatz orbits: an explicit collision count, a finite normalized limit, and a formally verified reduction to the coefficient stopping time; doi:10.5281/zenodo.25071969 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7214602485 | Omar Javier Said Duran (2026) Arbitrarily long runs of consecutive integers with the same Collatz height; doi:10.5281/zenodo.23003525 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7214645552 | Omar Javier Said Duran (2026) On two conjectures of Wu on consecutive integers of the same height in the Collatz problem; doi:10.5281/zenodo.23003527 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221079292 | David Leen (2026) Gao's dyadic density-one coalescence conjecture; doi:10.5281/zenodo.23268761 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221088804 | David Leen (2026) The stochastic 3x+1 model is a theorem: Brownian structure of Collatz orbits; doi:10.5281/zenodo.23268764 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221196302 | David Leen (2026) Brownian motion in Collatz orbits; doi:10.5281/zenodo.23252394 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221356756 | David Leen (2026) Extremal stopping-time coefficients for the Collatz map; doi:10.5281/zenodo.23268828 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7246067286 | Zachary S. Ladin (2026) Synchronization constants of Collatz-type maps: a numerical value of E[M], a √log law in the offset, and a universal leading-order law for generalized maps; doi:10.5281/zenodo.24901907 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221180896 | David Leen (2026) Joint laws and local synchronization for Collatz minima and arrival times; doi:10.5281/zenodo.23268758 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7246965742 | Zachary S. Ladin (2026) Exact synchronization rates for Collatz-type maps; doi:10.5281/zenodo.24908825 [corpus snowball, abstract-level only] | yes | stub |

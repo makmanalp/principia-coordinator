@@ -1,0 +1,12 @@
+# forced-step identities behind the catalogue (kind identity).  crest link from Adj(8t)
+0 8 3 0 1 0
+1 8 3 2 9 0
+# Q(b), b = 9t+1, from Adj(36t+3)
+3 36 2 8 81 0
+4 36 2 1 9 0
+# anton: m = 30279 + 294912 t and m+1, 15 steps
+30279 294912 15 2021 19683 0
+30280 294912 15 2024 19683 0
+# free pairs
+4 8 3 5 8 3
+2 16 4 3 16 4
