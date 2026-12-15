@@ -42,6 +42,17 @@ will pass on the path.
 - **Report the search.** End the memo with a "Queries" table: query, source, hits, and whether it was topic, lead-from-results, or claim/opposite. "Searched and found nothing" is a result; list those queries too.
 - Every `./p lit` query is logged to `log/lit_queries.jsonl` (set `PRINCIPIA_WORKER=<name>` to tag yours); the coordinator can audit a run with `./p lit audit --agent <id> --brief <file>`.
 
+## Deep or exploratory searches: snowball, then cull
+
+For an involved question (is this known under another name? what is the prior art for a whole direction?), keyword search alone keeps missing things: the papers that matter often use other words. Lesson from 13–15 Dec: our misses (Petojević–Tamura, Leen, Redero, Gu) were all one citation hop from a lead we already had. So:
+
+1. **Seed.** Gather the first leads with keyword search (corpus, `./p lit all`) plus deep research when the brief allows. Keep a list: id, why it's a lead.
+2. **Hop.** For the best 5–10 seeds, follow citations both ways: `./p lit refs <id>` (what it cites) and `./p lit cites <id> --sort date` (who cites it, newest first). One hop is the default; a second hop only from papers that turned out central. Prefer 2025–26 papers and anything whose title or abstract names our object in other words (check docs/ROSETTA.md for the outside terms).
+3. **Cull.** Read titles and abstracts; keep what plausibly states our result or a special case of it; drop the rest with a one-word reason. Then read the survivors' exact statements (local text, or refetch the PDF).
+4. **Record.** Put the seed → hop → kept chain in the memo's Queries table (kind `hop`), and add strong new papers to the corpus/library so the next run starts from them.
+
+Quick novelty checks (one claim, one search) don't need this; use it when the brief says exploratory, survey or prior art, or when the first pass finds near misses.
+
 ## Local corpus first
 
 `./p lit corpus "<q>" [--n N] [--brief|--long|--fulltext]` ranks the local prior-art index (`work/corpus/INDEX.jsonl`: abstracts, numbered statements, constants; full text in `work/library/*/text.txt`). It is a local cache: no rate limit, no network, no cost beyond context, so use it as often as you like and before any web source; `lit all` lists it first. `./p prior <n-id|"text">` ranks it against a note's claims and constants ("constant 0.96590 matches Lagarias 1985 Thm D"; it only ranks, read the paper). If the tool misses a need, `rg -i "<phrase>" work/corpus/INDEX.jsonl`, or `rg -i -l "<phrase>" work/library/*/text.txt` then `rg -i -C2` on one file. Keep outputs small: `-l` first, then targeted context.
