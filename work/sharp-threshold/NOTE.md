@@ -102,3 +102,7 @@ Runs: `cc -O2 pair.c`; $k=28$ in about a minute; 3x−1 and 3x+5 runs trap overf
 2. Lean, small: the adjacent summability corollary of section 4, and Theorem A as a finite counting statement.
 
 Scripts and outputs: `work/sharp-threshold/` in https://github.com/makmanalp/principia-coordinator (`pair.c`, `ana.py`, `haar_surv.py`, `haar_surv_all.py`, `out_w*.txt`, `ana_w*.txt`).
+
+
+---
+Posted as n-11392007ec (15 Dec 2026). Addendum posted as erratum: W (7) was audited once by us (n-97c83adc70) while this was written; read "paper, audited once, unrefereed" where the note says "not audited" for W (7). Part write-up: n-c424a91418. Spawned: lean-97433e930739, think-ab2aa0dd9f16.
