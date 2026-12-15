@@ -5,7 +5,8 @@ usage: python3 -I b19_controls.py GRID.tsv.gz GRID.txt BIN TMPDIR
  A. bit-for-bit: Python literal reference vs C (fast and --literal) on slices of every assigned shard
     (low, middle, top of the 2^29 range), comparing the class byte per k (0 unpaid / 1 old / 2 new).
  B. literal masks: Python with ALL 6341 congruences tested per t (no compatibility prefilter) vs C.
- C. planted/negative: (1) bump one buyer intercept, (2) bump the issuer upper intercept, (3) drop one
+ C. planted/negative: (0) intercept +1 is invisible (consecutive integers coalesce), (1) bump one buyer
+    intercept by 2 or 3, (2) bump the issuer upper intercept by 2 or 3, (3) drop one
     compatible congruence, (4) shard 137 without its m=64 congruence.  Counts must move, and move the
     same way in both implementations.
  D. whole progression: for NEW k, the witnessing equality holds at t + n 2^37 for n = 0..6 (literal).
@@ -56,12 +57,19 @@ for r in (136, 137, 138, 139):
 # C
 r, k0, n = 136, 0, 1 << 14
 base = py(r, k0, k0+n)
-f = list(G['forms']); f[13] = (f[13][0] + 1, f[13][1])
-p = py(r, k0, k0+n, forms=f); c = cc(r, k0, k0+n, '--bump-form', '13', '1')
-check('C1 bump form 13 intercept +1 (r=136)', p == c and cnt(p)[1] != cnt(base)[1], 'new %d -> %d' % (cnt(base)[1], cnt(p)[1]))
-f = list(G['forms']); f[1] = (f[1][0] + 1, f[1][1])
-p = py(r, k0, k0+n, forms=f); c = cc(r, k0, k0+n, '--bump-form', '1', '1')
-check('C2 bump issuer upper intercept +1 (r=136)', p == c and cnt(p)[1] != cnt(base)[1], 'new %d -> %d' % (cnt(base)[1], cnt(p)[1]))
+# +1 on an intercept is NOT a valid negative control here: on these shards F_13(t) = 173 and F_1(t) = 177 mod 256,
+# and x, x+1 coalesce within 8 steps on those classes (same odd count), so the perturbed form is the same function.
+for j in (13, 1):
+    f = list(G['forms']); f[j] = (f[j][0] + 1, f[j][1])
+    p = py(r, k0, k0+n, forms=f); c = cc(r, k0, k0+n, '--bump-form', str(j), '1')
+    a, e = G['forms'][j]
+    co = all(R.Tk(a + 3**e*(r + 256*k), 8) == R.Tk(a + 1 + 3**e*(r + 256*k), 8) for k in range(0, 4096))
+    check('C0 bump form %d intercept +1 is invisible (T^8 x = T^8 (x+1) on the shard)' % j, p == c == base and co, 'new %d -> %d' % (cnt(base)[1], cnt(p)[1]))
+for name, j, d in (('C1 bump buyer form 13 intercept', 13, 2), ('C1 bump buyer form 13 intercept', 13, 3), ('C1 bump buyer form 12 intercept', 12, 2),
+                   ('C2 bump issuer upper (form 1) intercept', 1, 2), ('C2 bump issuer upper (form 1) intercept', 1, 3)):
+    f = list(G['forms']); f[j] = (f[j][0] + d, f[j][1])
+    p = py(r, k0, k0+n, forms=f); c = cc(r, k0, k0+n, '--bump-form', str(j), str(d))
+    check('%s +%d (r=136)' % (name, d), p == c and p != base and cnt(p)[1] != cnt(base)[1], 'new %d -> %d' % (cnt(base)[1], cnt(p)[1]))
 idx = [i for i, (al, m) in enumerate(G['masks']) if (al - r) % min(m, 256) == 0]
 i0 = min(idx, key=lambda i: G['masks'][i][1])
 ms = [x for i, x in enumerate(G['masks']) if i != i0]
