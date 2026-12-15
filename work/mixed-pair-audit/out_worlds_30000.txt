@@ -1,0 +1,33 @@
+world 3x+1: 10000 odd units u<30000 prime to d, P-density 1.0000, cycles (min,drift,period): [(1, 0, 2)]
+  band q=1..1: all 1 outputs opposite at 0.0000 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=1..4: all 4 outputs opposite at 0.0000 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=4..7: all 4 outputs opposite at 0.0000 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=10..17: all 8 outputs opposite at 0.0000 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=20..35: all 16 outputs opposite at 0.0000 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  inputs whose walk never reaches 2H=4: 0.2798
+  rule E (clock p=bitlength-1, i=1..1): all outputs opposite at 0.0000 of inputs
+  rule E (clock p=bitlength-1, i=1..3): all outputs opposite at 0.0000 of inputs
+  rule E (clock p=bitlength-3, i=1..3): all outputs opposite at 0.0000 of inputs
+  rule E (clock p=bitlength-6, i=1..3): all outputs opposite at 0.0000 of inputs
+world 3x-1: 10000 odd units u<30000 prime to d, P-density 0.3280, cycles (min,drift,period): [(1, 1, 1), (5, 1, 3), (17, 3, 11)]
+  band q=1..1: all 1 outputs opposite at 0.3285 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=1..4: all 4 outputs opposite at 0.1007 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=4..7: all 4 outputs opposite at 0.1613 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=10..17: all 8 outputs opposite at 0.0862 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  band q=20..35: all 16 outputs opposite at 0.0466 of inputs; of these with no first passage 2k_j-j=4: 0.0000
+  inputs whose walk never reaches 2H=4: 0.0000
+  rule E (clock p=bitlength-1, i=1..1): all outputs opposite at 0.4382 of inputs
+  rule E (clock p=bitlength-1, i=1..3): all outputs opposite at 0.1289 of inputs
+  rule E (clock p=bitlength-3, i=1..3): all outputs opposite at 0.1362 of inputs
+  rule E (clock p=bitlength-6, i=1..3): all outputs opposite at 0.1178 of inputs
+world 3x+5: 8000 odd units u<30000 prime to d, P-density 0.1754, cycles (min,drift,period): [(1, -1, 3), (19, 1, 5), (23, 1, 5), (187, 7, 27), (347, 7, 27)]
+  band q=1..1: all 1 outputs opposite at 0.2308 of inputs; of these with no first passage 2k_j-j=4: 0.0495
+  band q=1..4: all 4 outputs opposite at 0.0849 of inputs; of these with no first passage 2k_j-j=4: 0.0365
+  band q=4..7: all 4 outputs opposite at 0.1181 of inputs; of these with no first passage 2k_j-j=4: 0.0405
+  band q=10..17: all 8 outputs opposite at 0.0808 of inputs; of these with no first passage 2k_j-j=4: 0.0321
+  band q=20..35: all 16 outputs opposite at 0.0638 of inputs; of these with no first passage 2k_j-j=4: 0.0251
+  inputs whose walk never reaches 2H=4: 0.0690
+  rule E (clock p=bitlength-1, i=1..1): all outputs opposite at 0.2580 of inputs
+  rule E (clock p=bitlength-1, i=1..3): all outputs opposite at 0.1164 of inputs
+  rule E (clock p=bitlength-3, i=1..3): all outputs opposite at 0.1219 of inputs
+  rule E (clock p=bitlength-6, i=1..3): all outputs opposite at 0.1187 of inputs

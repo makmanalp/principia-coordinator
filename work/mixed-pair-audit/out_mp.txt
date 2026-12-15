@@ -1,0 +1,8 @@
+A: U_R -> M=(-1,1) in exactly R steps (1 odd, R-1 even), T^l M=(-1,2(3/2)^l-1): 134 values of R <= 400 OK
+   [0s]
+B(U): band tests (p=0,a=q+1,b=1) all opposite: 1072; random leaves with b<b_min opposite: 1608; b=b_min agrees (exact threshold): 1608; R<=400
+B(U): exhaustive scan b=1..b_min, smallest agreeing b is exactly b_min in 73 cases (R<=14)
+   [1s]
+C: 132938 points W with T^j W=T^l M (l<=14, j<=24): W3-W2=2*2^(j-l)*3^(l-k) and >=2, W3>0, W2<=-1, W3+1<=W3-W2 all hold; min width 2, min W3 1, max W2 -1
+   [2s]
+D: first j with 2k_j-j=2H (H=1,2,5,10): at U_R it is j=2R+2H-2 for every R<=400; at U'_R it never occurs (walk max 1; orbit periodic after R steps)
