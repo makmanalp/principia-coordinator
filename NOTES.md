@@ -736,3 +736,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet78 (lit) · none · done ($0.69) · note n-838df1e130; B3 Same as Leen Brownian Thm1; A, C, D Cousin; B2 New?
 - 2026-12-15 · Pandoro109 (review) · none · done ($2.42) · retro 14-15 Dec + platform list cleanup + backlog groom proposal (work/retro-1215/)
 - 2026-12-15 · Sorbet81 (review) · none · done ($0.60) · n-2b5ef89dbe world test + lit map
+- 2026-12-15 · Pandoro108 (review) · none · done ($5.35) · Refreshed KG (2103 nodes, 24 renamed directions, ergodic keywords, undated-age fix), ideas page (Rosetta 103, newer controls 21-30 list, tile board 15 Dec 14:30 with B19 partial replay), insights (7 days, 624 runs, $2117; per-dollar prose follows data)

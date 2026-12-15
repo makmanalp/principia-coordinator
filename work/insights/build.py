@@ -18,6 +18,11 @@ lean, mx = T["Lean landing"], D["matrix"]
 landed = D["by_outcome"]["landed"]["n"]
 
 
+def top_of(task):
+    """outside citations of the most cited graphed note of one task (0 if none)"""
+    return max((t["teams"] for t in KG["top"] if t.get("task") == task), default=0)
+
+
 def usd(x, nd=0):
     return f"${x:,.{nd}f}"
 
@@ -81,7 +86,11 @@ K = {
     "upc_cr": usd(KG["by_task"]["Critic / replay"]["usd_per_cite"]), "upc_res": usd(KG["by_task"]["Research (new maths)"]["usd_per_cite"]),
     "upc_syn": usd(KG["by_task"]["Synthesis / maps"]["usd_per_cite"]),
     "cr_cites": KG["by_task"]["Critic / replay"]["teams"], "res_cites": KG["by_task"]["Research (new maths)"]["teams"],
-    "cr_wo_top": usd(T["Critic / replay"]["usd"] / max(1, KG["by_task"]["Critic / replay"]["teams"] - KG["top"][0]["teams"])),
+    "cr_wo_top": usd(T["Critic / replay"]["usd"] / max(1, KG["by_task"]["Critic / replay"]["teams"] - top_of("Critic / replay"))),
+    "top_cr_cites": top_of("Critic / replay"), "top_syn_cites": top_of("Synthesis / maps"),
+    "top_syn_teams": max((t["nteams"] for t in KG["top"] if t.get("task") == "Synthesis / maps" and t["teams"] == top_of("Synthesis / maps")), default=0),
+    "syn_cites": KG["by_task"]["Synthesis / maps"]["teams"],
+    "syn_wo_top": usd(T["Synthesis / maps"]["usd"] / max(1, KG["by_task"]["Synthesis / maps"]["teams"] - top_of("Synthesis / maps"))),
     "fable_notes": KG["ours_by_model_total"].get("Fable", 0), "opus_notes": KG["ours_by_model_total"].get("Opus", 0),
     "fable_upc": usd(KG["by_model"]["Fable"]["usd_per_cite"]), "opus_upc": usd(KG["by_model"]["Opus"]["usd_per_cite"]),
     "fable_cites": KG["by_model"]["Fable"]["teams"], "opus_cites": KG["by_model"]["Opus"]["teams"],
