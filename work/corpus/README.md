@@ -50,3 +50,9 @@ Only bibliographic metadata and our scripts go to the public repo: seed.tsv, gra
 INDEX.jsonl (abstracts and extracted statement snippets) and snow.json stay local, and so do all PDFs and text.txt files
 (gitignored). "Open access" doesn't always mean a licence to redistribute (arXiv's default licence covers arXiv only),
 so text from papers is a local cache only.
+
+## Public tables (in the public repo)
+- `papers.tsv`: all corpus papers, bibliographic only, ranked by PageRank over the in-corpus citation graph. Columns: ids (OpenAlex key, DOI, arXiv, Zenodo), citation, year, refereed, access kind, snowball hop, seed flag, OpenAlex cited-by count, links to seeds, in-corpus cited-by / cites, PageRank. Rebuild: `python3 -I work/corpus/build_public.py`.
+- `graph.tsv`: the citation edges (OpenAlex ids). `seed.tsv`, `gaps.tsv`: seeds and known gaps. `AUTHORS.md`: the author-hop ranking.
+- Not public (local cache only): abstracts, extracted statements and constants (`INDEX.jsonl`), full text (`work/library/*/text.txt`), `snow.json`, `fts.sqlite`, PDFs.
+- The project-side graph (notes, Lean files, parts, contributors, directions) is `work/kg/data.json`.
