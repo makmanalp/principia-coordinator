@@ -1,0 +1,6 @@
+s=0.700 tau=0.010 A*=40 depth 10: min v=1.000000 max v=36.542 
+s=0.700 tau=0.010 A*=40 depth 11: min v=1.032057 max v=48.885 P(s) HOLDS at this depth
+s=0.750 tau=0.010 A*=40 depth 13: min v=1.000000 max v=97.484 
+s=0.750 tau=0.010 A*=40 depth 14: min v=1.000000 max v=131.560 
+s=0.800 tau=0.010 A*=40 depth 13: min v=1.000000 max v=113.508 
+s=0.800 tau=0.010 A*=40 depth 14: min v=1.000000 max v=155.937 
