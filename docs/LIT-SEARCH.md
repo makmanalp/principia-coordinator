@@ -5,7 +5,7 @@ Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a 
 
 ## Where to look, in order
 
-0. Start with `./p lit all "<q>"`: it shows our own corpus (LOCAL: library, work/ memos, fetched Lean and notes, the formal-conjectures and openai/math clones) and earlier results (CACHE) before any API, then the core remote sources. Then go targeted with the "which source for what" table below (`lit <source>`), and only then read in depth.
+0. Start with `./p lit corpus "<q>"` (local prior-art index, below), then `./p lit all "<q>"`: it shows our own corpus (LOCAL: library, work/ memos, fetched Lean and notes, the formal-conjectures and openai/math clones) and earlier results (CACHE) before any API, then the core remote sources. Then go targeted with the "which source for what" table below (`lit <source>`), and only then read in depth.
 1. Shared library: `work/library/INDEX.md`. Each paper has a folder with paper.pdf, text.txt (grep
    it, read in parts) and summary.md. If you read a paper there, improve its summary.md (exact statements
    with theorem numbers, what you read, "X → open link" seeds) instead of rewriting it from scratch.
@@ -41,6 +41,11 @@ will pass on the path.
 - **Report the search.** End the memo with a "Queries" table: query, source, hits, and whether it was topic, lead-from-results, or claim/opposite. "Searched and found nothing" is a result; list those queries too.
 - Every `./p lit` query is logged to `log/lit_queries.jsonl` (set `PRINCIPIA_WORKER=<name>` to tag yours); the coordinator can audit a run with `./p lit audit --agent <id> --brief <file>`.
 
+## Local corpus first
+
+`./p lit corpus "<q>" [--n N] [--brief|--long|--fulltext]` ranks the local prior-art index (`work/corpus/INDEX.jsonl`: abstracts, numbered statements, constants; full text in `work/library/*/text.txt`). It is a local cache: no rate limit, no network, no cost beyond context, so use it as often as you like and before any web source; `lit all` lists it first. `./p prior <n-id|"text">` ranks it against a note's claims and constants ("constant 0.96590 matches Lagarias 1985 Thm D"; it only ranks, read the paper). If the tool misses a need, `rg -i "<phrase>" work/corpus/INDEX.jsonl`, or `rg -i -l "<phrase>" work/library/*/text.txt` then `rg -i -C2` on one file. Keep outputs small: `-l` first, then targeted context.
+The corpus is local-only (not in the public repo) and hop 2 of its snowball is incomplete, so **a miss is not evidence of novelty**: web sources stay required for novelty claims. Missing index: `corpus index not built (see work/corpus/README.md)`.
+
 ## Search sources (`./p lit`)
 
 Each hit is a header line plus its full indented abstract (`(no abstract)` when
@@ -64,6 +69,7 @@ the tool loads keys itself. Without keys the keyed sources print one line and ar
 
 | need | source | example |
 |---|---|---|
+| "is this already known?" (local, instant: abstracts, theorem statements, constants) | `corpus` (`--fulltext`, `--long`); `./p prior <n-id>` | `./p lit corpus "balanced coalescence"` |
 | classic literature (1970s–2000s, journals, surveys) | `zbmath` with an MSC filter (11B83 = Collatz/3x+1; also 11B37, 37A45, 37P20) | `./p lit zbmath "stopping time" --msc 11B83` |
 | recent preprints, abstracts | `arxiv` (`ti:`, `au:`, `abs:`, `cat:` prefixes work) | `./p lit arxiv 'au:Krasikov AND ti:3x'` |
 | who cites X / what X cites (keyless) | `cites <DOI\|arXiv id\|W-id\|title>`, `refs <id>` (OpenAlex; `--sort cited\|date`; a title resolves to the best match, printed on stderr) | `./p lit cites arXiv:2105.14697 --n 5 --sort date` |

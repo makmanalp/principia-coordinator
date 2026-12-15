@@ -20,6 +20,10 @@ Every query is appended to log/lit_queries.jsonl (ts, source, query, worker=$PRI
                                           search); flags verdict words, 5+ digit numbers, note ids, brief-echo share
 
 Keyless sources:
+  corpus      local prior-art index work/corpus/INDEX.jsonl (BM25 over title, abstract, numbered statements; phrase
+              boost; statement hits get a bonus). Instant, no network, always first in `lit all`. --brief one line,
+              --long adds statements+abstract, --fulltext greps work/library/<key>/text.txt of the hits. Missing
+              index: one line, counted as skipped. `./p prior <n-id|"text">` ranks it against a note's claims/constants
   arxiv       arXiv API (Atom; >=3 s between calls). Field prefixes work: ti: au: abs: cat:
   zbmath      zbMATH Open (classic literature). --msc 11B83 (Collatz/3x+1), --years 1970-1990;
               zbMATH syntax works in the query: au: ti: py: cc: & | ! "phrase"
@@ -2611,16 +2615,28 @@ def gh_fallback(source, q, n):
     return out
 
 
+def src_corpus(q, n, o):
+    from principia import corpus
+    try:
+        hits = corpus.search_hits(q, n)
+    except corpus.Missing as e:
+        raise Unavailable(str(e), "not-cached", "corpus index not built") from None
+    for h in hits:
+        h["mode"] = o.get("_mode", "")
+        h["q"] = q
+    return hits
+
+
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
            "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
-           "cites": src_cites, "refs": src_refs}
+           "cites": src_cites, "refs": src_refs, "corpus": src_corpus}
 OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
-    o = {k: v for k, v in (opts or {}).items() if k in OPT_KEYS and v}
+    o = {k: v for k, v in (opts or {}).items() if (k in OPT_KEYS or k == "_mode") and v}
     fn = SOURCES[source]
     if source in KEYS:
         _need_key(source, o)  # fail before the cache so a missing key is always reported
@@ -2628,7 +2644,7 @@ def search(source, q, n=8, opts=None, refresh=False):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa", "ccc", "md", "sc"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "pa", "ccc", "md", "sc", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -3051,6 +3067,9 @@ def _authors(a):
 
 def fmt(h, width=100, snip=110):
     """One line per hit: [source] year authors: title | id | snippet."""
+    if h["source"] == "corpus":
+        from principia import corpus
+        return corpus.fmt_hit(h, h.get("mode") or "brief", h.get("q", ""))
     ident = h.get("id") or h.get("url") or ""
     if h["source"] == "LOCAL":
         t = "" if ident.startswith(h["title"]) else h["title"][:80] + " | "
@@ -3113,6 +3132,9 @@ PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse"
 def fmt_full(h, full=False, width=None):
     """Header line (fmt) plus the indented abstract: all of it wrapped to the terminal width (default), or a
     ~280-char word-boundary preview when not full (--short). Paper-like sources without one get '(no abstract)'; code/local hits get nothing."""
+    if h["source"] == "corpus":
+        from principia import corpus
+        return corpus.fmt_hit(h, h.get("mode", ""), h.get("q", ""))
     ab = h.get("abstract") or ""
     ind = "    "
     if not ab:
@@ -3390,6 +3412,8 @@ def main(argv=None):
     ap.add_argument("--agent")
     ap.add_argument("--brief", nargs="?", const=True,
                     help="one line per hit, no abstract (audit: the brief file)")
+    ap.add_argument("--long", action="store_true", help="corpus: also top statements and the abstract")
+    ap.add_argument("--fulltext", action="store_true", help="corpus: grep work/library/<key>/text.txt of the hits")
     ap.add_argument("--slow", action="store_true")
     ap.add_argument("--deadline", type=float, metavar="SECONDS",
                     help="all: overall time limit; unfinished sources are skipped as timeout (default 60, --slow 240)")
@@ -3493,6 +3517,8 @@ def main(argv=None):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
+    cmode = "fulltext" if a.fulltext else "long" if a.long else "brief" if a.brief else ""
+    opts["_mode"] = cmode
     notes, skipped = [], []
     hidden_out, hid_lines, local_n = {}, [], 0
     if a.source != "all":
@@ -3504,12 +3530,18 @@ def main(argv=None):
         for h in local_search(q, 40, no_notes=a.no_notes, offline=a.local_only):
             lgroups.setdefault(h["corpus"], []).append(h)
         lrows, lhid = fair_select(lgroups, 5, q)
-        local_hits = lrows + cache_search(q, min(a.n, 5))
+        corpus_hits = []
+        if not a.sources or "corpus" in a.sources.split(","):
+            try:
+                corpus_hits = src_corpus(q, 3, {"_mode": cmode})
+            except Unavailable as e:
+                skipped.append({"source": "corpus", "code": "not-cached", "text": "corpus index not built"})
+        local_hits = corpus_hits + lrows + cache_search(q, min(a.n, 5))
         local_n = len(local_hits)
         if lhid:
             hidden_out["local"] = lhid
             hid_lines.append(hidden_line({f"{k}": v for k, v in lhid.items()}, f"lit local {q!r}", "more (local)"))
-        srcs = a.sources.split(",") if a.sources else (
+        srcs = [x for x in a.sources.split(",") if x != "corpus"] if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
             + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])

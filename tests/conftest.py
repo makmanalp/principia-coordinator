@@ -30,3 +30,9 @@ def _isolate_wait_start(tmp_path, monkeypatch):
     """waitland keeps per-check start times in log/wait_start.json; tests must not read or write the live file."""
     from principia import waitland
     monkeypatch.setattr(waitland, "START_FILE", tmp_path / "wait_start.json")
+
+
+@pytest.fixture(autouse=True)
+def no_real_corpus(monkeypatch):
+    """Tests never read the local prior-art index (work/corpus/INDEX.jsonl); test_lit_corpus.py sets its own."""
+    monkeypatch.setenv("PRINCIPIA_CORPUS_INDEX", "/nonexistent/INDEX.jsonl")

@@ -690,3 +690,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Dingus87 (thinking) · none · done ($8.06) · n-28cdc08346: unequal-clock meeting suffices (Lean collatz_iff_forest_meets); equal clocks only on cylinders; class C = 34.9%/39.8% of t<1e5 on 4244/4575; 0.9659 refit = Lagarias constant (descent), merge is h^-1/2
 - 2026-12-15 · Dingus88 (thinking) · none · done ($7.32) · steer §2: note n-1971837c92 (chat 87b732e8): 47 affine comparisons, one generator Adj + type C(k,e), decidable free test, G1 => no coefficient test for implies; controls 3x+5/3x-1/planted341: all non-free rows fail, changes ∝ failed weight; backlog #194 Lean drafts
 - 2026-12-15 · Sorbet64 (exploration) · none · done ($0.99) · corpus: 116 seeds, 780 snowballed, 552 full text, 326 abstract-only; work/corpus
+- 2026-12-15 · Sorbet66 (tooling) · none · done ($0.61) · lit corpus + prior, 7 tests, branch worktree-agent-aee8644be2c999edc
