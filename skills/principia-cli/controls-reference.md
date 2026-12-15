@@ -5,7 +5,7 @@ Loaded on demand from SKILL.md (principia-cli). Short form: `./p controls --help
 `./p controls check --kind K --input FILE [--predict FILE|id=verdict,…] [--name N] [--md] [--json]` is the one-step front door (every control, one table, misses first; `--md` findings block, `--json` matrix cells) and `./p controls template --kind K` prints an example input (docs/CHEAP-TESTS.md). `./p controls list` (registry: id, CONTROLS.md rows, world, label; manual rows with the reason),
 `./p controls run <id|id,id|row:N|all> --kind identity|chain|pair|density --input FILE [--mode auto|scaled|literal]
 [--samples N] [--depth k] [--label cycle|visits:v|mod:q|entrance:m|avoids:y] [--meta k=v,…] [--json]
-[--chunk N] [--jobs J] [--out DIR] [--max-mem-mb 3000] [--min-free-gb 2] [--in-process]` (one line per control:
+[--chunk N] [--jobs J] [--out DIR] [--max-mem-mb 3000 | --mem-gb N (0 = none)] [--min-free-gb 2] [--in-process]` (one line per control:
 verdict, mode, counts, first witness), `./p controls matrix --kind K --input FILE [--name A]` (one approach's cell row
 across all controls, JSON for work/viz-ideas), `./p controls cycle WORD [--d D]` (row 3: rational cycle of a parity
 word). Verdicts: **breaks** (the candidate's mechanics fail there: the control has teeth), **blind** (mechanics go

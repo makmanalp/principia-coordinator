@@ -111,3 +111,29 @@ def test_gc(capsys):
     jobs.cmd_gc()
     assert not p.exists() and not (paths.LOG / "jobs" / "old.log").exists()
     assert (paths.LOG / "jobs" / "new.json").exists()
+
+
+def _wait_exit(name, secs=25):
+    for _ in range(secs * 5):
+        if jobs.exit_status(name) is not None:
+            return jobs.exit_status(name)
+        time.sleep(0.2)
+    return None
+
+
+def test_mem_cap_kills_and_says_why(capsys):
+    from principia import guard
+    code = "x = bytearray(600 << 20)\nimport time; time.sleep(30)\n"
+    jobs.run("hog", ["python3", "-c", code], mem_gb=0.3)
+    st = _wait_exit("hog")
+    _reap()
+    assert st not in (None, 0)
+    jobs.main(["tail", "hog", "-n", "3"])
+    assert "JOB MEMORY CAP" in capsys.readouterr().out
+    assert guard.cap_kind() in ("AS", None)
+
+
+def test_mem_cap_zero_means_no_cap():
+    jobs.run("ok", ["python3", "-c", "x = bytearray(50 << 20)"], mem_gb=0)
+    assert _wait_exit("ok") == 0
+    _reap()

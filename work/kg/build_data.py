@@ -12,7 +12,7 @@ Writes work/kg/data.json (+ stats on stdout). Cluster names live in NAMES below 
 top title words that this script prints with --words).
 Run from the repo root:  python3 -I work/kg/build_data.py [--words]
 """
-import json, math, os, random, re, sys
+import json, math, os, random, re, sys, urllib.parse
 from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +26,7 @@ DOI = re.compile(r"\b(10\.\d{4,9}/[^\s)\]>,;`*\"']+)")
 PART = re.compile(r"\b((?:lean|think|crit|explore)-[0-9a-f]{12})\b")
 CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT, CAP_FRESH = 1450, 320, 260, 140, 100
 CAP_FRESH_AUTHOR = 8
+MEMBER_MAX = 60  # part groups larger than this are not starred (no hubs from broad mentions)
 # process notes (audits, recomputation batches, ledger / catch-up indexes, duplicate checks, triage, landing receipts)
 # are not drawn: they cite everything they audit and would swamp the graph. Their links are folded into edges
 # (a landing receipt that names a source note and a Lean file becomes a direct note -> file edge).
@@ -192,6 +193,32 @@ def louvain(nodes, wedges, seed=7, res=1.0):
         member = [com[s] for s in member]
         adj = nadj
     return {nodes[i]: member[i] for i in range(len(nodes))}
+
+
+def pick_authors(ae):
+    """Port of pickAuthors() in index.src.html: ae = [(author, nodes)] sorted descending; returns the named count."""
+    MIN, MAX, tot = 10, 20, sum(c for _, c in ae)
+    if len(ae) <= MIN:
+        return len(ae)
+    hi = MIN
+    while hi < min(MAX, len(ae)) and ae[hi][1] >= 0.01 * tot:
+        hi += 1
+    best, br = MIN, 0.0
+    for k in range(MIN, hi + 1):
+        r = ae[k - 1][1] / ae[k][1] if k < len(ae) else float("inf")
+        if r > br:
+            br, best = r, k
+    return best
+
+
+def update_readme(named, other, snap_day):
+    """Rewrite the <!-- kg:contributors --> line of work/kg/README.md from the build (never hard-coded)."""
+    p = os.path.join(HERE, "README.md")
+    txt = open(p, encoding="utf-8").read()
+    line = "%d named + \"everyone else\" (%d people) in the %s snapshot" % (named, other, snap_day)
+    new = re.sub(r"(<!-- kg:contributors -->).*?(<!-- /kg:contributors -->)", lambda m: m.group(1) + line + m.group(2), txt)
+    if new != txt:
+        open(p, "w", encoding="utf-8").write(new)
 
 
 def main():
@@ -425,11 +452,54 @@ def main():
     stats["rosetta_term_joined"] = len({a for (a, b), t in edges.items() if t == "rosetta-term"})
     ros_keep = [(i, tg) for i, tg in ros_keep if tg]
 
+    # ---- soft membership edges (#225): a note that cites no note is still tied to the notes posted under the same
+    # part, to notes naming that part in their text (chat mention), and across parts whose "sources" point at each
+    # other's thread. Star onto the earliest note of a group, only between kept notes, a distinct edge kind
+    # ("member") with a low layout weight, so these never steer the clusters.
+    stats["member_edges"], stats["member_rescued"] = 0, 0
+    grp = defaultdict(set)
+    for n in keep:
+        if info[n]["part"]:
+            grp[info[n]["part"]].add(n)
+        for pid in info[n]["parts_in_body"]:
+            grp[pid].add(n)
+    drawn_before = {a for a, b in edges} | {b for a, b in edges}
+
+    def link_soft(a, b):
+        if a != b and (a, b) not in edges and (b, a) not in edges:
+            edges[(a, b)] = "member"
+    anchor = {}
+    for pid, mem in sorted(grp.items()):
+        if len(mem) < 2 or len(mem) > MEMBER_MAX:
+            continue
+        mem = sorted(mem, key=lambda n: (info[n]["t"], n))
+        anchor[pid] = mem[0]
+        for n in mem[1:]:
+            link_soft(mem[0], n)
+    t2p = {p.get("thread"): pid for pid, p in parts.items() if p.get("thread")}
+    for pid, p in parts.items():
+        src = p.get("sources") or []
+        if isinstance(src, str):
+            try:
+                src = json.loads(src)
+            except ValueError:
+                src = []
+        for sref in src if isinstance(src, list) else []:
+            m = re.search(r"thread=([^&\"']+)", (sref or {}).get("href", "") if isinstance(sref, dict) else "")
+            q = t2p.get(urllib.parse.unquote(m.group(1))) if m else None
+            if q and q != pid and pid in anchor and q in anchor:
+                link_soft(anchor[pid], anchor[q])
+    drawn_after = {a for a, b in edges} | {b for a, b in edges}
+    stats["member_edges"] = sum(1 for t in edges.values() if t == "member")
+    stats["member_rescued"] = sum(1 for n in keep if n in drawn_after and n not in drawn_before)
+
     # ---- node list
     nodes = list(keep) + ["L:" + s for s in lean_keep] + ["P:" + p for p in part_keep] + ["X:" + e for e in ext_keep] + ["R:%d" % i for i, _ in ros_keep]
     # ---- drop isolated nodes (no drawn neighbour): they carry no graph information
     linked = {a for a, b in edges} | {b for a, b in edges}
     stats["isolated_dropped"] = Counter(n[:2] if n[1] == ":" else "n-" for n in nodes if n not in linked)
+    stats["isolated_dropped_authors"] = dict(Counter(info[n]["author"] for n in nodes if n in info and n not in linked).most_common(8))
+    stats["kept_by_author_before_drop"] = {a: c for a, c in Counter(info[n]["author"] for n in keep).items() if "kolpakov" in a}
     nodes = [n for n in nodes if n in linked]
     ros_keep = [(i, tg) for i, tg in ros_keep if "R:%d" % i in linked]
     lean_keep = [s for s in lean_keep if "L:" + s in linked]
@@ -437,7 +507,7 @@ def main():
     stats["notes_kept"] = sum(1 for n in nodes if n in info)
     # ---- communities on the undirected weighted graph (Rosetta rows and papers do not steer the clusters)
     W = Counter()
-    wt = {"landed": 0.8, "cite": 1.0, "lean": 0.6, "decl": 0.8, "part": 0.7, "partlean": 0.6, "paper": 0.3, "rosetta": 0.2, "rosetta-term": 0.1}
+    wt = {"landed": 0.8, "cite": 1.0, "lean": 0.6, "decl": 0.8, "part": 0.7, "partlean": 0.6, "paper": 0.3, "rosetta": 0.2, "rosetta-term": 0.1, "member": 0.1}
     for (a, b), ty in edges.items():
         W[tuple(sorted((a, b)))] += wt[ty]
     com = louvain(nodes, W, seed=7, res=float(os.environ.get("KG_RES", "0.4")))
@@ -656,6 +726,12 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
             out.append(a.strip())
         return [a for a in out if a]
     fields = [{"k": k, "name": name, "kw": kws(rx), "mean": round(mean[k], 2)} for k, name, rx in FIELDS]
+    ac = Counter(r["a"] for r in out if r.get("a") and r["k"] not in ("x", "r"))
+    ae = ac.most_common()
+    named = pick_authors(ae)
+    stats["contributors_named"], stats["contributors_other"] = named, len(ae) - named
+    import time as _t
+    update_readme(named, len(ae) - named, _t.strftime("%b %d", _t.gmtime(snap / 1000)).replace(" 0", " "))
     data = {"snap": snap, "nodes": out, "edges": E, "clusters": cl, "fields": fields,
             "authors": authors.most_common(12), "stats": {k: (dict(v) if isinstance(v, Counter) else v) for k, v in stats.items()},
             "counts": dict(Counter(r["k"] for r in out)), "nedges": dict(Counter(t for *_, t in E))}

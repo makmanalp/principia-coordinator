@@ -176,7 +176,7 @@ def test_10_first_run_is_baseline(pw, capsys):
     out = capsys.readouterr().out
     assert "actionable open" not in out and "nothing actionable" in out
     assert not (pw.tmp / "changes.log").exists()
-    assert set(json.load(open(pw.tmp / "state.json"))) == {"a", "b", "_open_since"}
+    assert set(json.load(open(pw.tmp / "state.json"))) == {"a", "b", "_open_since", "_full_at"}
 
 
 def test_11_new_taken_freed_done(pw, capsys):

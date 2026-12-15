@@ -168,6 +168,8 @@ def parse_text(text):
         if len(cells) == 5 and cells[0].startswith("**") and cells[0].endswith("**") and not any(cells[1:]):
             section = clean(cells[0])
             continue
+        if 3 <= len(cells) < 5 and cells[0] and cells[1] and grades_in(cells[2]):
+            cells = cells + [""] * (5 - len(cells))  # short row (sources folded into the status cell): keep it
         if len(cells) != 5 or not cells[0] or not cells[1]:
             skipped.append((ln, line.strip()[:80]))
             continue

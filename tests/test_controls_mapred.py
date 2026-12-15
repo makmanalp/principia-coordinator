@@ -149,3 +149,34 @@ def test_jobs_run_refuses_below_min_free(low_disk, tmp_path, monkeypatch):
     assert jobs.load("big") is None
     with pytest.raises(SystemExit, match="refusing to start"):
         jobs.main(["run", "big2", "--owner", "t", "--", "sleep", "1"])
+
+
+def test_run_all_refuses_large_input_without_chunk(tmp_path, capsys):
+    from principia.controls import cli
+    inp = tmp_path / "big.json"
+    inp.write_text('{"quantity": "fail", "bound": "<=", "f": "x", "xmin": 1024, "step": 1}')
+    argv = ["run", "all", "--kind", "density", "--input", str(inp), "--samples", "30", "--in-process"]
+    assert cli.main(argv) == 2
+    err = capsys.readouterr().err
+    assert "refusing" in err and "--chunk" in err
+
+
+def test_small_input_not_refused_and_mem_gb_flag_sets_cap(tmp_path):
+    from principia.controls import cli
+    from principia import guard
+    ns = cli.argparse.Namespace(chunk=None, cmd="run", controls="all", kind="density", input="x", meta=None, samples=None)
+    inp = tmp_path / "s.json"
+    inp.write_text('{"quantity": "fail", "bound": "<=", "f": "x", "xmin": 16, "step": 1}')
+    ns.input = str(inp)
+    cli._refuse_large([0] * 6, ns)          # 12 samples from 16: tiny, no exception
+    assert guard.mem_mb_from_gb(0) == 0 and guard.mem_mb_from_gb(1.5) == 1500
+
+
+def test_mem_gb_flag_tiny_cap_is_reported(tmp_path):
+    inp = tmp_path / "d.json"
+    inp.write_text('{"quantity": "fail", "bound": "<=", "f": "x", "xmin": 16384}')
+    r = subprocess.run([sys.executable, "-I", str(ROOT / "principia.py"), "controls", "run", "5x+1", "--kind",
+                        "density", "--input", str(inp), "--samples", "1", "--mem-gb", "0.05",
+                        "--out", str(tmp_path / "o")], capture_output=True, text=True, timeout=120, cwd=str(ROOT))
+    assert r.returncode == 3, r.stdout + r.stderr
+    assert "memory cap" in r.stderr

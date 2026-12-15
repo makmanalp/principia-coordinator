@@ -12,9 +12,13 @@ fills the Find box (`+` for a space; one match is also selected). The ideas page
 label is a Rosetta key or term head, get a "Rosetta ↗" link to the ideas page's `#rosetta-<slug>` (the map is inlined
 by `build_site.py`); the header links the Rosetta stone and the "Project vs the literature" section.
 Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
-largest relative drop in that range (17 named + "everyone else" (27 people) in the Dec 14 snapshot); colours 1-8 are the
+largest relative drop in that range (<!-- kg:contributors -->18 named + "everyone else" (26 people) in the Dec 15 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
 validated dataviz hues, 9-16 lighter tints, 17-20 a hue with a white ring. Rendering: the layout stops within 2 s of a
 change; the static scene is cached offscreen, so hover only redraws the highlight; hit tests use a quadtree.
+
+Soft edges: notes sharing a part (posted under it or naming it in their text) or whose parts' sources point at each other's thread
+are tied by weak `member` edges (star onto the earliest note, weight 0.1, groups over 60 skipped), so a note citing no note
+still sits near its part; they steer neither the clusters nor the layout much (link strength 0.03).
 
 Files:
 - `fetch_meta.py`: fetches note and part metadata from the public Principia API into `raw/` (gitignored).

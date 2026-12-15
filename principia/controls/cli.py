@@ -64,9 +64,25 @@ def _kw(a):
     return kw
 
 
+LARGE_FACTOR = 10  # an input is "large" past this many default chunks of items
+
+
+def _refuse_large(ctls, a):
+    """`controls run all` (and matrix/check, which run every control) on a large input needs an explicit --chunk."""
+    if a.chunk is not None or (len(ctls) < 5 and a.cmd == "run" and a.controls != "all"):
+        return
+    cand = adapters.load(a.input, a.kind, _meta(a.meta))
+    n, lim = adapters.input_items(a.kind, cand, a.samples), LARGE_FACTOR * mapred.DEFAULT_CHUNK[a.kind]
+    if n > lim:
+        raise ValueError("refusing to run %d controls on a large %s input (~%d items per control, limit %d without "
+                         "--chunk): pass --chunk N (e.g. --chunk %d) so each process stays small, or name fewer controls"
+                         % (len(ctls), a.kind, n, lim, mapred.DEFAULT_CHUNK[a.kind]))
+
+
 def _run_all(ctls, a):
     if a.chunk is not None and a.chunk < 1:
         raise ValueError("--chunk must be >= 1")
+    _refuse_large(ctls, a)
     if a.in_process:
         guard.check_disk(".", a.min_free_gb)
         guard.limit_memory(a.max_mem_mb)
@@ -153,6 +169,8 @@ def main(argv=None):
             p.add_argument("--out", help="keep the chunk lines in DIR/<control>.jsonl (default: a temp dir)")
             p.add_argument("--in-process", action="store_true", help="no subprocesses (small inputs only)")
         p.add_argument("--max-mem-mb", type=int, default=guard.MAX_MEM_MB, help="per-process cap (default %(default)s)")
+        p.add_argument("--mem-gb", type=float, help="same cap in GB (overrides --max-mem-mb; 0 = no cap). RLIMIT_AS on "
+                       "Linux; macOS refuses rlimits, so there the RSS check every few hundred items is the cap")
         p.add_argument("--min-free-gb", type=float, default=guard.MIN_FREE_GB,
                        help="refuse/abort below this free disk (default %(default)s)")
         p.add_argument("--kind", required=True, choices=sorted(adapters.RUNNERS))
@@ -173,6 +191,8 @@ def main(argv=None):
     p.add_argument("word")
     p.add_argument("--d", type=int, default=1)
     a = ap.parse_args(argv)
+    if getattr(a, "mem_gb", None) is not None:
+        a.max_mem_mb = guard.mem_mb_from_gb(a.mem_gb)
 
     if a.cmd == "list":
         rows = [{"id": c.id, "rows": c.rows, "name": c.name, "world": c.world.map.name, "label": c.label_spec,
@@ -212,7 +232,7 @@ def main(argv=None):
             ctls = registry.select_worlds(a.worlds)
         res = _run_all(ctls, a)
     except (guard.GuardError, mapred.CellError, MemoryError) as e:
-        print("principia controls: %s" % (e if str(e) else "out of memory (RLIMIT_AS): use a smaller --chunk"),
+        print("principia controls: %s" % (e if str(e) else "out of memory (RLIMIT_AS): use a smaller --chunk, or raise --mem-gb"),
               file=sys.stderr)
         return 3
     except (KeyError, ValueError, OSError) as e:

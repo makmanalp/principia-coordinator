@@ -41,8 +41,20 @@ def now():
 BYTES = http.BYTES  # bytes downloaded by the last poll (for --test / measuring)
 
 
+FULL_AT = [0.0]  # wall time of the last full-list refresh (state is rebuilt from it, which prunes stale ids)
+FULL_EVERY_S = 24 * 3600
+FORCE_FULL = [False]  # main(): the last full refresh is older than a day
+
+
 def fetch_full():
+    FULL_AT[0] = time.time()
     return api.parts()["parts"]
+
+
+def stale_ids(state, parts):
+    """State ids a full refresh no longer lists (retired/deleted parts the /changes poll never revisits)."""
+    ids = {p["id"] for p in parts}
+    return sorted(k for k, v in state.items() if isinstance(v, dict) and not k.startswith("_") and k not in ids)
 
 
 SINCE = [None]  # server time (ms) of the last poll: the next /changes?since=
@@ -81,7 +93,7 @@ def fetch(state=None):
     list on any error, or when there is no state yet (first baseline)."""
     BYTES[0] = 0
     since, t0 = SINCE[0], int(time.time() * 1000)
-    if "--full" in ARGV or not state:
+    if "--full" in ARGV or not state or FORCE_FULL[0]:
         SINCE[0] = t0 - 120000
         return fetch_full()
     if since and t0 - since < MAX_GAP_MS and "--no-changes" not in ARGV:
@@ -207,6 +219,8 @@ def main(argv=None):
         state = {}
     first_seen_open = state.pop("_open_since", {})
     SINCE[0] = state.pop("_since", None)
+    FULL_AT[0] = state.pop("_full_at", 0.0)
+    FORCE_FULL[0] = time.time() - FULL_AT[0] > FULL_EVERY_S
     start, polls, changes, actionable = time.time(), 0, 0, []
     last_event = 0.0  # adaptive burst: poll every 30 s for 8 min after any NEW/FREED/DONE/TAKEN
     while True:
@@ -217,6 +231,11 @@ def main(argv=None):
             parts = None
         if parts is not None:
             polls += 1
+            if FORCE_FULL[0] or "--full" in ARGV or not state:  # this poll was a full refresh
+                FORCE_FULL[0] = False
+                gone = stale_ids(state, parts)
+                if gone:
+                    print(f"PARTWATCH {now()}: full refresh pruned {len(gone)} stale part(s) from the state")
             cur = {p["id"]: slim(p) for p in parts}
             lines = []
             ours = our_ids()
@@ -257,6 +276,7 @@ def main(argv=None):
                     for l in lines:
                         f.write(f"{now()} {l}\n")
             extra = {"_since": SINCE[0]} if SINCE[0] else {}
+            extra["_full_at"] = FULL_AT[0]
             paths.write_json(STATE, dict(state, _open_since=first_seen_open, **extra))
             try:
                 skip = {l.split()[0] for l in open(paths.SKIP_PARTS) if l.strip() and not l.startswith("#")}

@@ -418,7 +418,8 @@ def map_pair(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="auto"
         st["instances"] += 1
         if lab(w, y1) != lab(w, y2):
             st["failed"] += 1
-            wit.setdefault("first", "n=%d: fate(%d)=%r, fate(%d)=%r" % (n, y1, lab(w, y1), y2, lab(w, y2)))
+            wit.setdefault("first", "world %s, n=%d: arms %d and %d have different fates, %r vs %r"
+                           % (ctl.id, n, y1, y2, lab(w, y1), lab(w, y2)))
     if start == 0:
         ctx["depth"] = depth
         if a1 == a2 == 1:
@@ -434,6 +435,9 @@ def reduce_pair(chunks):
     ctx = c0["ctx"]
     st = _sum(chunks, ("instances", "failed"))
     first = _first(chunks, "first")
+    if first and st["failed"]:  # say what 'failed' counts: arm pairs whose labels differ (not agreement with ray P)
+        first = "failed = %d of %d arm pairs with different fates (not a test of agreement with ray P); first: %s" % (
+            st["failed"], st["instances"], first)
     sh = ctx.get("share")
     if ctx.get("has_share"):
         st["merge_share_k%d" % ctx["depth"]] = None if sh is None else round(sh, 6)
@@ -553,6 +557,18 @@ def reduce_density(chunks):
 
 
 # ---------------------------------------------------------------------------------------------- driver
+
+def input_items(kind, cand, samples=None):
+    """Rough number of items one cell streams (the unit of --chunk): identity rows, chain/pair samples, density xmax."""
+    if kind == "pair":
+        return samples or 2000
+    if kind == "chain":
+        return samples or 2000
+    if kind == "identity":
+        return sum(1 for _ in identity_rows(cand))
+    xs = _density_ctx(cand, samples or 12)["xs"]
+    return xs[-1]
+
 
 MAPPERS = {"identity": map_identity, "chain": map_chain, "pair": map_pair, "density": map_density}
 REDUCERS = {"identity": reduce_identity, "chain": reduce_chain, "pair": reduce_pair, "density": reduce_density}

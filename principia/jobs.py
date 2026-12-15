@@ -1,9 +1,10 @@
 """Scoped job manager: start long computations detached, stop only what we started and recorded.
 
 usage:
-  principia jobs run <name> [--owner W] [--cwd DIR] [--min-free-gb 2] -- <cmd...>
+  principia jobs run <name> [--owner W] [--cwd DIR] [--min-free-gb 2] [--mem-gb 3] -- <cmd...>
                                                                   start detached; log/jobs/<name>.log + .json;
-                                                                  refuses to start below 2 GB free disk
+                                                                  refuses to start below 2 GB free disk; memory cap
+                                                                  --mem-gb (0 = none): RLIMIT_AS on Linux, RSS poll on macOS
   principia jobs list [--owner W] [--all]                         running jobs (--all: finished too)
   principia jobs stop <name> [--grace S]                          SIGTERM the recorded process group, then SIGKILL
   principia jobs stop --owner W [--grace S]                       stop all of W's live jobs
@@ -71,11 +72,42 @@ def is_live(rec):
 # Tiny parent that records the command's exit status in <name>.exit (for `principia wait --job`). It ignores
 # SIGTERM itself (a Python handler, reset to default at exec, so the command still gets it) and exits once the
 # command does, so `stop` still sees the recorded pid alive until the whole group is gone.
-WRAP = ("import signal,subprocess,sys\n"
-        "signal.signal(signal.SIGTERM,lambda *a:None)\n"
-        "try:\n r=subprocess.call(sys.argv[2:])\n"
-        "except OSError as e:\n print(e,flush=True); r=127\n"
-        "open(sys.argv[1],'w').write(str(r)); sys.exit(r if r>=0 else 128-r)\n")
+WRAP = r"""
+import os,signal,subprocess,sys,time
+signal.signal(signal.SIGTERM,lambda *a:None)
+cap=float(os.environ.get('PRINCIPIA_JOB_MEM_MB') or 0)
+poll=os.environ.get('PRINCIPIA_JOB_MEM_POLL')=='1'
+def rss():
+    try: out=subprocess.run(['ps','-ax','-o','pgid=,rss='],capture_output=True,text=True).stdout
+    except OSError: return 0.0
+    me=str(os.getpgrp()); t=0
+    for l in out.splitlines():
+        f=l.split()
+        if len(f)==2 and f[0]==me: t+=int(f[1])
+    return t/1024
+hit=None
+try:
+    p=subprocess.Popen(sys.argv[2:])
+    while True:
+        try: r=p.wait(timeout=2); break
+        except subprocess.TimeoutExpired:
+            if poll and cap:
+                m=rss()
+                if m>cap:
+                    hit=m; os.killpg(os.getpgrp(),signal.SIGTERM)
+                    try: r=p.wait(timeout=5)
+                    except subprocess.TimeoutExpired: p.kill(); r=p.wait()
+                    break
+except OSError as e:
+    print(e,flush=True); r=127
+if cap and r!=0:
+    lg=os.environ.get('PRINCIPIA_JOB_LOG')
+    try: tail=open(lg,errors='replace').read()[-6000:] if lg else ''
+    except OSError: tail=''
+    if hit or any(k in tail for k in ('MemoryError','Cannot allocate memory','bad_alloc','out of memory')):
+        print('JOB MEMORY CAP: killed at the %d MB cap%s; rerun with a larger --mem-gb (0 = no cap) or smaller chunks'%(cap,' (RSS %d MB)'%hit if hit else ''),flush=True)
+open(sys.argv[1],'w').write(str(r)); sys.exit(r if r>=0 else 128-r)
+"""
 
 
 def exit_status(name):
@@ -86,7 +118,7 @@ def exit_status(name):
         return None
 
 
-def run(name, cmd, owner="", cwd=None, min_gb=guard.MIN_FREE_GB):
+def run(name, cmd, owner="", cwd=None, min_gb=guard.MIN_FREE_GB, mem_gb=guard.MAX_MEM_MB / 1000):
     if not name or "/" in name or name.startswith("."):
         raise SystemExit(f"bad job name: {name!r}")
     try:  # the data volume (job cwd) and the log volume must both have room
@@ -101,9 +133,16 @@ def run(name, cmd, owner="", cwd=None, min_gb=guard.MIN_FREE_GB):
     log = jobs_dir() / f"{name}.log"
     ex = jobs_dir() / f"{name}.exit"
     ex.unlink(missing_ok=True)
+    mb = guard.mem_mb_from_gb(mem_gb)
+    env = dict(os.environ, PRINCIPIA_JOB_MEM_MB=str(mb), PRINCIPIA_JOB_LOG=str(log),
+               PRINCIPIA_JOB_MEM_POLL="" if guard.cap_kind() else "1")
+    pre = None
+    if mb and guard.cap_kind():  # Linux: the kernel enforces RLIMIT_AS on the command; macOS: the wrapper polls RSS
+        def pre():
+            guard.limit_memory(mb)
     with open(log, "wb") as lf:
         proc = subprocess.Popen([sys.executable, "-I", "-c", WRAP, str(ex), *cmd], cwd=cwd, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT,
-                                start_new_session=True)
+                                start_new_session=True, env=env, preexec_fn=pre)
     start = os_start(proc.pid)
     rec = {"name": name, "pid": proc.pid, "pgid": os.getpgid(proc.pid) if alive(proc.pid) else proc.pid,
            "start": start, "owner": owner, "cmd": cmd, "cwd": cwd,
@@ -205,18 +244,20 @@ def main(argv=None):
     sub, rest = argv[0], argv[1:]
     if sub == "run":
         if "--" not in rest:
-            raise SystemExit("usage: jobs run <name> [--owner W] [--cwd DIR] [--min-free-gb G] -- <cmd...>")
+            raise SystemExit("usage: jobs run <name> [--owner W] [--cwd DIR] [--min-free-gb G] [--mem-gb N] -- <cmd...>")
         i = rest.index("--")
         ap = argparse.ArgumentParser(prog="jobs run")
         ap.add_argument("name")
         ap.add_argument("--owner", default="")
         ap.add_argument("--cwd")
         ap.add_argument("--min-free-gb", type=float, default=guard.MIN_FREE_GB)
+        ap.add_argument("--mem-gb", type=float, default=guard.MAX_MEM_MB / 1000,
+                        help="memory cap for the command (RLIMIT_AS on Linux, RSS poll on macOS); 0 = none (default %(default)s)")
         a = ap.parse_args(rest[:i])
         cmd = rest[i + 1:]
         if not cmd:
             raise SystemExit("jobs run: no command after --")
-        rec = run(a.name, cmd, a.owner, a.cwd, a.min_free_gb)
+        rec = run(a.name, cmd, a.owner, a.cwd, a.min_free_gb, a.mem_gb)
         print(f"{rec['name']} pid={rec['pid']} log={rec['log']}")
         return 0
     ap = argparse.ArgumentParser(prog="jobs " + sub)

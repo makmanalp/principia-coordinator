@@ -738,3 +738,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet81 (review) · none · done ($0.60) · n-2b5ef89dbe world test + lit map
 - 2026-12-15 · Pandoro108 (review) · none · done ($5.35) · Refreshed KG (2103 nodes, 24 renamed directions, ergodic keywords, undated-age fix), ideas page (Rosetta 103, newer controls 21-30 list, tile board 15 Dec 14:30 with B19 partial replay), insights (7 days, 624 runs, $2117; per-dollar prose follows data)
 - 2026-12-15 · Sorbet80 (lit) · none · done ($0.95) · author hop: 47 authors, corpus 1166->1223 (+57, 36 full texts), AUTHORS.md + authors.tsv
+- 2026-12-15 · Sorbet84 (lit) · none · done ($0.62) · 50 result cards, 20 papers, schema+validator+query+PILOT in work/result-cards

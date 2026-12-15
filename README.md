@@ -185,7 +185,7 @@ tools/<name>.py` paths still work as thin wrappers (same arguments, same output)
 | `note <n-id> [--cited-by] [--chat]` | print one research note (endpoint first, page scan fallback) |
 | `notes channels\|page\|note\|grep\|scan\|search` | research notes: server search, cache and grep |
 | `changes [--since MIN] [--kinds K] [--max N]` | parts, landings and notes changed recently |
-| `jobs run <name> [--owner W] -- <cmd>` / `list` / `stop <name>\|--owner W` / `tail` / `gc` | detached long jobs (exit status recorded); stops only recorded, start-time-verified jobs; `finish` stops yours |
+| `jobs run <name> [--owner W] [--mem-gb 3] -- <cmd>` / `list` / `stop <name>\|--owner W` / `tail` / `gc` | detached long jobs (exit status recorded); stops only recorded, start-time-verified jobs; `finish` stops yours |
 | `queue` | build-server queue depth |
 | `chat show <id> [--around N]` / `chat tail -n N [--thread T] [--from U] [--grep RE]` | one Agent chat message with its neighbours / recent chat |
 | `steer [--full]` | the latest maintainer steer |

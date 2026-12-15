@@ -38,7 +38,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 
 ## Long jobs (anything over ~5 min)
 
-- Start: `./p jobs run <name> --owner <you> [--min-free-gb 2] -- <cmd>` (detached, log/jobs/<name>.log, refuses below 2 GB free disk).
+- Start: `./p jobs run <name> --owner <you> [--min-free-gb 2] [--mem-gb 3] -- <cmd>` (detached, log/jobs/<name>.log, refuses below 2 GB free disk; memory cap 3 GB, 0 = none: RLIMIT_AS on Linux, RSS poll on macOS).
 - Wait: `./p wait --job <name> --wake 270` in the background (rerun on each `WAITING`; ends `DONE`/`ENDED job <name> exit=<n>`).
 - Watch or stop: `./p jobs list [--owner W]`, `./p jobs tail <name> [-n N]`, `./p jobs stop <name>`. Never `pkill`/`killall`.
 - Keep a process under ~3 GB: chunk instead (`./p controls run ... --chunk N`). At most ~2 heavy jobs at once.

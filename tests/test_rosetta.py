@@ -184,3 +184,9 @@ def test_lint_suggestion_only_from_own_row():
     assert f["suggestion"].startswith("no Rosetta row yet") and "membership" not in f["suggestion"]
     f = lint("The buyer pays.")[0]
     assert f["row"] == "" and "membership" not in f["suggestion"]
+
+
+def test_short_row_padded_not_skipped():
+    txt = "| T | E | Cousin (x). Sources: y |\\n".replace("\\n", "\n")
+    rs, skipped = rosetta.parse_text(txt)
+    assert not skipped and rs[0]["grade"] == "Cousin"

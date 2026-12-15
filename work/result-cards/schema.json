@@ -1,0 +1,24 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Collatz result card",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["paper_key","result_id","kind","map","objects","quantifier","claim","constants","conditional_on","refereed","world_blind","world_blind_reason","rosetta_terms","project_links","confidence"],
+ "properties": {
+  "paper_key": {"type":"string","description":"key in work/corpus/papers.tsv"},
+  "result_id": {"type":"string","description":"e.g. Thm 1.2 (paper's own numbering)"},
+  "kind": {"enum":["theorem","lemma","proposition","corollary","conjecture","heuristic","computation"]},
+  "map": {"enum":["T","C","syracuse","3x+d","ax+b","generalized","other"],"description":"T=(3x+1)/2 shortcut, C=3x+1 and n/2, syracuse=odd-to-odd"},
+  "objects": {"type":"array","items":{"type":"string"}},
+  "quantifier": {"enum":["all_n","all_but_finitely_many","natural_density","log_density","upper_density","lower_bound_count","exists","for_x_large","finite_check","other"]},
+  "claim": {"type":"string","description":"ONE sentence, own words, never copied"},
+  "constants": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","value","meaning"],"properties":{"name":{"type":"string"},"value":{"type":["number","string"]},"meaning":{"type":"string"}}}},
+  "conditional_on": {"type":["string","null"]},
+  "refereed": {"type":"boolean"},
+  "world_blind": {"enum":["yes","no","unknown"]},
+  "world_blind_reason": {"type":"string"},
+  "rosetta_terms": {"type":"array","items":{"type":"string"}},
+  "project_links": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["target","relation"],"properties":{"target":{"type":"string"},"relation":{"enum":["same","special_case","generalizes","cousin"]}}}},
+  "confidence": {"type":"number","minimum":0,"maximum":1}
+ }
+}

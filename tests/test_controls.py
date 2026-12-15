@@ -189,3 +189,9 @@ def test_planted341_label_small_n():
         return False
     assert all((lab(w, n) == "pending") == hits(n) for n in range(1, 3000))
     assert R.select("row:23")[0].id == "planted341"
+
+
+def test_pair_failed_names_world_and_witness():
+    r = run("w5", "pair", {"a": 6}, samples=200, depth=6)
+    txt = (r["note"] or "") + (r["witness"] or "")
+    assert r["counts"]["failed"] and "world w5, n=" in txt and "failed = " in txt and "different fates" in txt

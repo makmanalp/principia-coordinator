@@ -61,6 +61,23 @@ def limit_memory(mb):
     return True
 
 
+def cap_kind():
+    """'AS' where RLIMIT_AS is enforced (Linux), else None.  macOS refuses setrlimit for AS and DATA
+    (checked on Darwin 24: 'current limit exceeds maximum limit'), so there callers fall back to polling RSS."""
+    if resource is None or sys.platform == "darwin" or not hasattr(resource, "RLIMIT_AS"):
+        return None
+    return "AS"
+
+
+def mem_mb_from_gb(gb):
+    """--mem-gb N -> MB (0 or None = no cap)."""
+    return int(float(gb) * 1000) if gb else 0
+
+
+def MEMORY_HINT(mb):
+    return "memory cap %d MB reached (rlimit/RSS); rerun with a larger --mem-gb (0 = no cap) or smaller chunks" % mb
+
+
 def free_gb(path="."):
     return shutil.disk_usage(path).free / (1 << 30)
 
@@ -98,7 +115,7 @@ class Watch:
             m = rss_mb()
             if m > self.max_mb:
                 raise MemoryCap("%smemory cap: RSS %.0f MB > --max-mem-mb %d after %d items; aborted cleanly. Use a "
-                                "smaller --chunk (or fewer --samples) instead of raising the cap"
+                                "smaller --chunk (or fewer --samples) instead of raising the cap (--mem-gb N; 0 = no cap)"
                                 % (self.label + ": " if self.label else "", m, self.max_mb, self.n))
         now = time.monotonic()
         if self.min_gb and now >= self._next_disk:
