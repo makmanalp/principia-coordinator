@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "<repo>/work/valuation-rank/vr2.py", line 4, in <module>
+    from vr import T, v2, NEG, cyc_label
+ModuleNotFoundError: No module named 'vr'

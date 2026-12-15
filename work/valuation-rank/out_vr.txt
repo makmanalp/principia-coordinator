@@ -1,0 +1,36 @@
+T1 valuation moves: identity 3^N u + d(3^N-2^N) = 2^N T_d^N(u) on u=-d mod 2^N: 3600 checks ok (d=1,5,-1, N<=60); Legal window Q-m+1<=N<=Q ok
+T2 U_R: 134 admissible R<=400; identity move at the K-th odd step (K=2,3,5,8,13,21) agrees exactly and its intercept equals b_min(p=0,a=K): 804 of 804; v_2(x_2+1)=1 at every odd point off the centre, v_2(3x_2+1)=R at the start
+T2 U'_R: 133 admissible R<=400; identity move at the K-th odd step (K=2,3,5,8,13,21) agrees exactly and its intercept equals b_min(p=0,a=K): 798 of 798; v_2(x_2+1)=1 at every odd point off the centre, v_2(3x_2+1)=R at the start
+   price at U_400, K=13: c/3^K = 2^R * 0.3308 ; at U'_400: 2^R * 10.1898
+T3 test arm V = 3^(q+1) u + 1 at the witnesses (2-adic coordinate):
+   q=  1 U_R : V_2 = -(3^q-1) mod 2^R in 134/134; absorbed at -1:36 -5:55 -17:43; opposite 134/134; N_max on the test arm >= R-4q-8 in 134 cases (largest N=399 at R=400)
+   q=  1 U'_R: V_2 reaches 1 in 133/133; opposite 133/133; N_max on the test arm >= R-4q-8 in 133 cases (largest N=397 at R=398)
+   q=  2 U_R : V_2 = -(3^q-1) mod 2^R in 134/134; absorbed at -1:40 -5:55 -17:39; opposite 134/134; N_max on the test arm >= R-4q-8 in 134 cases (largest N=397 at R=400)
+   q=  2 U'_R: V_2 reaches 1 in 133/133; opposite 133/133; N_max on the test arm >= R-4q-8 in 133 cases (largest N=395 at R=398)
+   q=  3 U_R : V_2 = -(3^q-1) mod 2^R in 134/134; absorbed at -1:43 -5:65 -17:26; opposite 134/134; N_max on the test arm >= R-4q-8 in 10 cases (largest N=12 at R=308)
+   q=  3 U'_R: V_2 reaches 1 in 133/133; opposite 133/133; N_max on the test arm >= R-4q-8 in 9 cases (largest N=16 at R=114)
+   q=  5 U_R : V_2 = -(3^q-1) mod 2^R in 134/134; absorbed at -1:38 -5:74 -17:22; opposite 134/134; N_max on the test arm >= R-4q-8 in 12 cases (largest N=12 at R=332)
+   q=  5 U'_R: V_2 reaches 1 in 133/133; opposite 133/133; N_max on the test arm >= R-4q-8 in 11 cases (largest N=16 at R=114)
+   q= 10 U_R : V_2 = -(3^q-1) mod 2^R in 134/134; absorbed at -1:35 -5:77 -17:22; opposite 134/134; N_max on the test arm >= R-4q-8 in 18 cases (largest N=13 at R=340)
+   q= 10 U'_R: V_2 reaches 1 in 133/133; opposite 133/133; N_max on the test arm >= R-4q-8 in 17 cases (largest N=16 at R=120)
+   q= 40 U_R : V_2 = -(3^q-1) mod 2^R in 134/134; absorbed at -1:44 -5:62 -17:28; opposite 134/134; N_max on the test arm >= R-4q-8 in 59 cases (largest N=129 at R=400)
+   q= 40 U'_R: V_2 reaches 1 in 133/133; opposite 133/133; N_max on the test arm >= R-4q-8 in 58 cases (largest N=127 at R=398)
+   q=200 U_R : V_2 = -(3^q-1) mod 2^R in 134/134; absorbed at -1:52 -5:53 -17:29; opposite 134/134; N_max on the test arm >= R-4q-8 in 134 cases (largest N=16 at R=236)
+   q=200 U'_R: V_2 reaches 1 in 133/133; opposite 133/133; N_max on the test arm >= R-4q-8 in 133 cases (largest N=16 at R=342)
+T4 integers u_s=(4^s-1)/3 (units, s<=200), q in {1,2,3,5,10,40,200}: V=3^(q+1)u_s+1 reaches 1 in 938 of 938 (so the bracket holds there, Computed)
+   q=1: the orbit of V(u_s) passes through 3^(2s)-1 for 198 of 198 s in 3..200 (run of N=2s-1 odd steps on the test arm)
+   q=2: the orbit of V(u_s) passes through 3^(2s)-1 for 0 of 198 s in 3..200 (run of N=2s-2 odd steps on the test arm)
+T5 worlds (odd u<30000, 3 does not divide u; move 3^(q+1)u+d; label = minimum of the cycle reached):
+   d= 1 band q=(1, 2, 3, 4): opposite to the whole band at 0 of 10000 inputs (share 0.0000); first such u: None
+   d= 1 band q=(10, 11, 12, 13): opposite to the whole band at 0 of 10000 inputs (share 0.0000); first such u: None
+   d= 1 cycles met (minima): [1]
+   d= 1 valuation move w_N at N=v_2(u+d): same label in 3000 of 3000
+   d= 5 band q=(1, 2, 3, 4): opposite to the whole band at 1815 of 10000 inputs (share 0.1815); first such u: (23, 23, [1, 19, 1, 19])
+   d= 5 band q=(10, 11, 12, 13): opposite to the whole band at 2726 of 10000 inputs (share 0.2726); first such u: (29, 23, [19, 187, 347, 347])
+   d= 5 cycles met (minima): [1, 5, 19, 23, 187, 347]
+   d= 5 valuation move w_N at N=v_2(u+d): same label in 3000 of 3000
+   d=-1 band q=(1, 2, 3, 4): opposite to the whole band at 2274 of 10000 inputs (share 0.2274); first such u: (11, 1, [17, 17, 5, 5])
+   d=-1 band q=(10, 11, 12, 13): opposite to the whole band at 3666 of 10000 inputs (share 0.3666); first such u: (1, 1, [17, 17, 17, 17])
+   d=-1 cycles met (minima): [1, 5, 17]
+   d=-1 valuation move w_N at N=v_2(u+d): same label in 2999 of 2999
+T6 coincidence: T^5(3v)=T^5(v) for every v=23 mod 32 (2000 checked): words 11100 and 10001, c=19 both
