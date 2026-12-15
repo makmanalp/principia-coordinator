@@ -1,0 +1,14 @@
+k=22 D=16 L=4 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0000 (sampling floor 0.0002); equal values 1.0000 (product 1.0000); cells with expectation>=50: 1, of them empty: 0
+k=22 D=16 L=8 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0126 (sampling floor 0.0006); equal values 0.5964 (product 0.5977); cells with expectation>=50: 9, of them empty: 0
+k=22 D=16 L=16 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0301 (sampling floor 0.0010); equal values 0.3180 (product 0.3193); cells with expectation>=50: 25, of them empty: 0
+k=22 D=16 L=32 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0635 (sampling floor 0.0020); equal values 0.1862 (product 0.1921); cells with expectation>=50: 121, of them empty: 2
+k=22 D=16 L=64 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.1299 (sampling floor 0.0042); equal values 0.0838 (product 0.0913); cells with expectation>=50: 441, of them empty: 15
+k=22 D=16 L=128 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.2232 (sampling floor 0.0083); equal values 0.0380 (product 0.0446); cells with expectation>=50: 1748, of them empty: 198
+k=22 D=16 L=256 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.4192 (sampling floor 0.0167); equal values 0.0175 (product 0.0218); cells with expectation>=50: 5864, of them empty: 1395
+k=22 D=32 L=4 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0000 (sampling floor 0.0002); equal values 1.0000 (product 1.0000); cells with expectation>=50: 1, of them empty: 0
+k=22 D=32 L=8 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0150 (sampling floor 0.0006); equal values 0.5835 (product 0.5977); cells with expectation>=50: 9, of them empty: 0
+k=22 D=32 L=16 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0350 (sampling floor 0.0010); equal values 0.2945 (product 0.3193); cells with expectation>=50: 25, of them empty: 0
+k=22 D=32 L=32 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.0565 (sampling floor 0.0020); equal values 0.1758 (product 0.1921); cells with expectation>=50: 121, of them empty: 1
+k=22 D=32 L=64 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.1181 (sampling floor 0.0042); equal values 0.0710 (product 0.0913); cells with expectation>=50: 441, of them empty: 14
+k=22 D=32 L=128 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.2215 (sampling floor 0.0083); equal values 0.0276 (product 0.0446); cells with expectation>=50: 1748, of them empty: 203
+k=22 D=32 L=256 n=k/d=53.0 sqrt(n)=7.28 samples=2796202: TV(joint, product)=0.4170 (sampling floor 0.0167); equal values 0.0053 (product 0.0218); cells with expectation>=50: 5860, of them empty: 1410

@@ -1,0 +1,6 @@
+k=26 D=16 L=8 n=k/d=62.6 sqrt(n)=7.91 samples=44739242: TV(joint, product)=0.0113 (sampling floor 0.0001); equal values 0.5982 (product 0.5980); cells with expectation>=50: 9, of them empty: 0
+k=26 D=16 L=32 n=k/d=62.6 sqrt(n)=7.91 samples=44739242: TV(joint, product)=0.0595 (sampling floor 0.0005); equal values 0.1894 (product 0.1920); cells with expectation>=50: 121, of them empty: 0
+k=26 D=16 L=128 n=k/d=62.6 sqrt(n)=7.91 samples=44739242: TV(joint, product)=0.1985 (sampling floor 0.0021); equal values 0.0408 (product 0.0446); cells with expectation>=50: 1849, of them empty: 102
+k=18 D=16 L=8 n=k/d=43.4 sqrt(n)=6.59 samples=174762: TV(joint, product)=0.0159 (sampling floor 0.0023); equal values 0.5934 (product 0.5976); cells with expectation>=50: 9, of them empty: 0
+k=18 D=16 L=32 n=k/d=43.4 sqrt(n)=6.59 samples=174762: TV(joint, product)=0.0739 (sampling floor 0.0082); equal values 0.1805 (product 0.1918); cells with expectation>=50: 112, of them empty: 3
+k=18 D=16 L=128 n=k/d=43.4 sqrt(n)=6.59 samples=174762: TV(joint, product)=0.2755 (sampling floor 0.0334); equal values 0.0330 (product 0.0447); cells with expectation>=50: 823, of them empty: 39

@@ -1,0 +1,76 @@
+world 3x+1: ratio = Pr(B1=v,B2=w)/(rho_v rho_w) summed over the listed ordered pairs v!=w; W (3) limit = 2Phi(D/sqrt n)-1
+  k=14 D= 1 limit=0.1367  ratio=0.8125
+  k=14 D= 2 limit=0.2694  ratio=0.9749
+  k=14 D= 4 limit=0.5090  ratio=1.0200
+  k=14 D= 8 limit=0.8316  ratio=1.0079
+  k=14 D=16 limit=0.9941  ratio=1.0437
+  k=14 D=32 limit=1.0000  ratio=1.0568
+  k=18 D= 1 limit=0.1207  ratio=0.7694
+  k=18 D= 2 limit=0.2386  ratio=0.8945
+  k=18 D= 4 limit=0.4564  ratio=0.9933
+  k=18 D= 8 limit=0.7755  ratio=0.9955
+  k=18 D=16 limit=0.9849  ratio=1.0236
+  k=18 D=32 limit=1.0000  ratio=1.0542
+  k=22 D= 1 limit=0.1092  ratio=0.7318
+  k=22 D= 2 limit=0.2165  ratio=0.8524
+  k=22 D= 4 limit=0.4173  ratio=0.9487
+  k=22 D= 8 limit=0.7281  ratio=0.9828
+  k=22 D=16 limit=0.9720  ratio=1.0117
+  k=22 D=32 limit=1.0000  ratio=1.0450
+  k=26 D= 1 limit=0.1005  ratio=0.7008
+  k=26 D= 2 limit=0.1995  ratio=0.8191
+  k=26 D= 4 limit=0.3867  ratio=0.9132
+  k=26 D= 8 limit=0.6879  ratio=0.9705
+  k=26 D=16 limit=0.9568  ratio=1.0046
+  k=26 D=32 limit=0.9999  ratio=1.0399
+world 3x-1: ratio = Pr(B1=v,B2=w)/(rho_v rho_w) summed over the listed ordered pairs v!=w; W (3) limit = 2Phi(D/sqrt n)-1
+  k=14 D= 1 limit=0.1367  ratio=0.8578
+  k=14 D= 2 limit=0.2694  ratio=0.9574
+  k=14 D= 4 limit=0.5090  ratio=1.0550
+  k=14 D= 8 limit=0.8316  ratio=1.0169
+  k=14 D=16 limit=0.9941  ratio=1.0527
+  k=14 D=32 limit=1.0000  ratio=0.9504
+  k=18 D= 1 limit=0.1207  ratio=0.7921
+  k=18 D= 2 limit=0.2386  ratio=0.9081
+  k=18 D= 4 limit=0.4564  ratio=1.0055
+  k=18 D= 8 limit=0.7755  ratio=1.0061
+  k=18 D=16 limit=0.9849  ratio=1.0272
+  k=18 D=32 limit=1.0000  ratio=0.9847
+  k=22 D= 1 limit=0.1092  ratio=0.7514
+  k=22 D= 2 limit=0.2165  ratio=0.8663
+  k=22 D= 4 limit=0.4173  ratio=0.9614
+  k=22 D= 8 limit=0.7281  ratio=0.9978
+  k=22 D=16 limit=0.9720  ratio=1.0170
+  k=22 D=32 limit=1.0000  ratio=0.9981
+  k=26 D= 1 limit=0.1005  ratio=0.7193
+  k=26 D= 2 limit=0.1995  ratio=0.8316
+  k=26 D= 4 limit=0.3867  ratio=0.9262
+  k=26 D= 8 limit=0.6879  ratio=0.9874
+  k=26 D=16 limit=0.9568  ratio=1.0118
+  k=26 D=32 limit=0.9999  ratio=1.0027
+world 3x+5: ratio = Pr(B1=v,B2=w)/(rho_v rho_w) summed over the listed ordered pairs v!=w; W (3) limit = 2Phi(D/sqrt n)-1
+  k=14 D= 1 limit=0.1367  [5|n vs not]: 0.9961   [different cycles, both prime to 5]: 0.9873
+  k=14 D= 2 limit=0.2694  [5|n vs not]: 1.0002   [different cycles, both prime to 5]: 0.9940
+  k=14 D= 4 limit=0.5090  [5|n vs not]: 0.9995   [different cycles, both prime to 5]: 0.9886
+  k=14 D= 8 limit=0.8316  [5|n vs not]: 0.9998   [different cycles, both prime to 5]: 1.0162
+  k=14 D=16 limit=0.9941  [5|n vs not]: 1.0019   [different cycles, both prime to 5]: 1.0065
+  k=14 D=32 limit=1.0000  [5|n vs not]: 1.0005   [different cycles, both prime to 5]: 0.9930
+  k=18 D= 1 limit=0.1207  [5|n vs not]: 0.9961   [different cycles, both prime to 5]: 0.9530
+  k=18 D= 2 limit=0.2386  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9807
+  k=18 D= 4 limit=0.4564  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9969
+  k=18 D= 8 limit=0.7755  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9983
+  k=18 D=16 limit=0.9849  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 1.0072
+  k=18 D=32 limit=1.0000  [5|n vs not]: 0.9999   [different cycles, both prime to 5]: 1.0018
+  k=22 D= 1 limit=0.1092  [5|n vs not]: 0.9961   [different cycles, both prime to 5]: 0.9391
+  k=22 D= 2 limit=0.2165  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9677
+  k=22 D= 4 limit=0.4173  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9864
+  k=22 D= 8 limit=0.7281  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9984
+  k=22 D=16 limit=0.9720  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 1.0026
+  k=22 D=32 limit=1.0000  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 1.0037
+  k=26 D= 1 limit=0.1005  [5|n vs not]: 0.9961   [different cycles, both prime to 5]: 0.9294
+  k=26 D= 2 limit=0.1995  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9579
+  k=26 D= 4 limit=0.3867  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9795
+  k=26 D= 8 limit=0.6879  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 0.9948
+  k=26 D=16 limit=0.9568  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 1.0013
+  k=26 D=32 limit=0.9999  [5|n vs not]: 1.0000   [different cycles, both prime to 5]: 1.0055
+done

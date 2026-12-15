@@ -1,0 +1,23 @@
+ident d=+1: 20000 cases; chain-state mismatches 0; congruence u=2^-l C_H mod 3^h failures 0 (in 12818 cases with p_H>=h>=0); (p,C)->word non-injective lengths 0 (l<=14)
+ident d=+5: 20000 cases; chain-state mismatches 0; congruence u=2^-l C_H mod 3^h failures 0 (in 12698 cases with p_H>=h>=0); (p,C)->word non-injective lengths 0 (l<=14)
+ident d=-1: 20000 cases; chain-state mismatches 0; congruence u=2^-l C_H mod 3^h failures 0 (in 12826 cases with p_H>=h>=0); (p,C)->word non-injective lengths 0 (l<=14)
+mass d=+1 start (h,u)=(0,1) l=16: states 2127; merged share 0.3851; most words on one state with 3^h>=2^l: 7; max mass*3^h with 3^h<2^l: 9.01 at (10, -1); max over h (3^h>=4^4, 2 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.845
+mass d=+1 start (h,u)=(2,7) l=16: states 4483; merged share 0.2995; most words on one state with 3^h>=2^l: 6; max mass*3^h with 3^h<2^l: 7.21 at (10, -4375); max over h (3^h>=4^4, 3 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.342
+mass d=+1 start (h,u)=(6,1) l=16: states 24276; merged share 0.0003; most words on one state with 3^h>=2^l: 4; max mass*3^h with 3^h<2^l: 7.21 at (10, -70120); max over h (3^h>=4^4, 7 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.170
+mass d=+1 start (h,u)=(10,5) l=16: states 60791; merged share 0.0000; most words on one state with 3^h>=2^l: 3; max mass*3^h with 3^h<2^l: 3.60 at (10, -82843); max over h (3^h>=4^4, 11 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.292
+mass d=+5 start (h,u)=(0,1) l=16: states 2917; merged share 0.0000; most words on one state with 3^h>=2^l: 0; max mass*3^h with 3^h<2^l: 1.80 at (10, -59054); max over h (3^h>=4^4, 1 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.493
+mass d=+5 start (h,u)=(2,7) l=16: states 7319; merged share 0.0000; most words on one state with 3^h>=2^l: 1; max mass*3^h with 3^h<2^l: 2.70 at (10, -236201); max over h (3^h>=4^4, 2 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.311
+mass d=+5 start (h,u)=(6,1) l=16: states 36067; merged share 0.0000; most words on one state with 3^h>=2^l: 3; max mass*3^h with 3^h<2^l: 3.60 at (10, -467294); max over h (3^h>=4^4, 7 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.169
+mass d=+5 start (h,u)=(10,5) l=16: states 59474; merged share 0.0000; most words on one state with 3^h>=2^l: 3; max mass*3^h with 3^h<2^l: 2.70 at (10, -69200); max over h (3^h>=4^4, 10 gaps) and r of Pr(u=r mod 2^4 | h)*2^4 = 1.161
+block d=+1 start (0,1) l=12 b=8 gap>=0: share used 0.6396; E S/b = -0.0107; E S^2/b = 1.2048 (independent: 1); Pr(|S|>b^0.75) = 0.1138 (independent: 0.0703)
+block d=+1 start (0,1) l=12 b=8 gap>=3: share used 0.2637; E S/b = -0.0630; E S^2/b = 1.0525 (independent: 1); Pr(|S|>b^0.75) = 0.0793 (independent: 0.0703)
+block d=+1 start (2,7) l=12 b=8 gap>=0: share used 0.7170; E S/b = -0.0126; E S^2/b = 1.1227 (independent: 1); Pr(|S|>b^0.75) = 0.0960 (independent: 0.0703)
+block d=+1 start (6,1) l=12 b=8 gap>=5: share used 0.7197; E S/b = -0.0001; E S^2/b = 1.0091 (independent: 1); Pr(|S|>b^0.75) = 0.0712 (independent: 0.0703)
+block d=+1 start (10,5) l=12 b=8 gap>=5: share used 0.9890; E S/b = -0.0009; E S^2/b = 1.0024 (independent: 1); Pr(|S|>b^0.75) = 0.0703 (independent: 0.0703)
+block d=+1 start (10,77) l=12 b=8 gap>=5: share used 0.9844; E S/b = -0.0013; E S^2/b = 1.0024 (independent: 1); Pr(|S|>b^0.75) = 0.0704 (independent: 0.0703)
+block d=+5 start (0,1) l=12 b=8 gap>=0: share used 1.0000; E S/b = +0.0000; E S^2/b = 0.9318 (independent: 1); Pr(|S|>b^0.75) = 0.0607 (independent: 0.0703)
+block d=+5 start (0,1) l=12 b=8 gap>=3: share used 0.3416; E S/b = +0.0292; E S^2/b = 1.0022 (independent: 1); Pr(|S|>b^0.75) = 0.0715 (independent: 0.0703)
+block d=+5 start (2,7) l=12 b=8 gap>=0: share used 1.0000; E S/b = -0.0061; E S^2/b = 0.9566 (independent: 1); Pr(|S|>b^0.75) = 0.0643 (independent: 0.0703)
+block d=+5 start (6,1) l=12 b=8 gap>=5: share used 0.7349; E S/b = -0.0017; E S^2/b = 0.9988 (independent: 1); Pr(|S|>b^0.75) = 0.0700 (independent: 0.0703)
+block d=+5 start (10,5) l=12 b=8 gap>=5: share used 0.9802; E S/b = +0.0022; E S^2/b = 0.9989 (independent: 1); Pr(|S|>b^0.75) = 0.0700 (independent: 0.0703)
+block d=+5 start (10,77) l=12 b=8 gap>=5: share used 0.9766; E S/b = -0.0015; E S^2/b = 1.0016 (independent: 1); Pr(|S|>b^0.75) = 0.0704 (independent: 0.0703)
