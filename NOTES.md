@@ -697,3 +697,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Dingus89 (audit) · none · done ($6.54) · critic of matthewhart n-66b66b0cfd pp.13-17: note n-5244f8ebfc (chat ef607c51). Transfer, residue access, charging, packing (I1), selection all replay in exact integers; weakest link Input 1 (adjacent lower bound, rStation 355 C1358 / n-94f0448673, not Lean); 3x+5 control: (5n+5,7n+15) has D10=0, so Input 2 carries the +1; backlog #199 Lean drafts
 - 2026-12-15 · Pandoro97 (lean) · lean-04705c61b8fe · landed ($3.26) · AffinePairAbsorptionKernel landed (check 4ece0e3f)
 - 2026-12-15 · Sorbet68 (exploration) · none · done ($1.13) · hop2 done (+27), hop3 +8, fresh +253, index 1166, fulltext 745
+- 2026-12-15 · Sorbet69 (tooling) · none · done ($0.62) · prior --sweep + docs/PRIOR-SWEEP.md, branch worktree-agent-aedf950fa64c7665c

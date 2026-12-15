@@ -2,6 +2,8 @@
 
 usage: principia lit corpus "<query>" [--n N] [--brief|--long] [--fulltext] [--json]
        principia prior <note-id | "free text"> [--n N]
+       principia prior --sweep [--since ISO|--since-last] [--min-score S] [--authors all|others|mali] [--out FILE]
+       (the sweep lives in principia/prior_sweep.py; procedure in docs/PRIOR-SWEEP.md)
 
 `lit corpus`: BM25 over title (x3), abstract and statements (x1.5), a phrase boost, a bonus when the best
 match is a numbered statement (Theorem/Lemma/...). Each hit: citation, year, refereed flag, id/link, and the
@@ -13,6 +15,7 @@ and says why each matched ("constant 0.96590 ~ 0.9659066 in Thm D"). Constants m
 (rounding or truncation). It only ranks; read the paper before saying "known".
 Index missing: one line `corpus index not built (see work/corpus/README.md)`; the source counts as skipped.
 """
+import functools
 import json
 import math
 import os
@@ -41,6 +44,11 @@ def library_dir():
 
 
 def tokens(text):
+    return list(_tokens(text or ""))
+
+
+@functools.lru_cache(maxsize=None)  # statements are re-tokenised for every query claim; a sweep runs hundreds
+def _tokens(text):
     out = []
     for w in re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", (text or "").lower()):
         if w in STOP or len(w) < 2 and not w.isdigit():
@@ -48,7 +56,7 @@ def tokens(text):
         if len(w) > 3 and w.endswith("s") and not w.endswith("ss") and not w[-2].isdigit():
             w = w[:-1]
         out.append(w)
-    return out
+    return tuple(out)
 
 
 def _stmt_label(s):
@@ -371,6 +379,9 @@ def _short(cite):
 
 
 def prior_main(argv):
+    if "--sweep" in argv:
+        from principia import prior_sweep
+        return prior_sweep.main(argv)
     n, args = 8, []
     it = iter(argv)
     for a in it:

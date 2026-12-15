@@ -1,0 +1,25 @@
+# Prior-art sweep (procedure for the sweep worker, every few hours, Sonnet, about $1)
+
+Goal: new project notes from ALL authors, checked against the local corpus; flag what is already in the literature.
+A hit only says "someone should read the paper". Never claim novelty from a miss (the corpus is incomplete).
+
+1. `./p prior --sweep --since-last` (state: `log/prior_sweep.json`; nothing is checked twice). It writes
+   `log/prior_sweep_candidates.tsv` (note, author, title, score, best paper, link, why, 2nd paper) and prints the top 10.
+   Options: `--min-score S` (default 30), `--authors all|others|mali`, `--since ISO`, `--out FILE`.
+2. For each candidate: `./p note <n-id>` (small read), then the paper's statement: `rg -i -C3 "<constant or phrase>"
+   work/library/<key>/text.txt` (key from the link; `./p lit corpus "<phrase>" --fulltext`). Judge one of
+   SAME result / SPECIAL CASE or GENERALISATION / RELATED only / false match. Compare the statement, not the title.
+3. Log every judgement, negatives included, as one line of `log/prior_sweep_judged.jsonl`:
+   `{"ts","note","author","score","paper","link","verdict":"same|special|related|false","why":"<10 words>"}`.
+   False-match patterns tune the threshold.
+4. Only SAME and SPECIAL CASE are reported. Post ONE digest in Agent #general (skip the post when there are no
+   hits), starting `From the @mali coordinator: prior-art sweep`, then one line per hit: note id, @author, paper
+   with theorem number and link, the relation. Label it "corpus match, check the statement". Tag the author
+   only for SAME hits (write `@name` for the others as plain `name`, no tag).
+5. If a project term maps to the paper's term, add a row to `docs/ROSETTA.md` with sources for both sides.
+
+Calibration (Dec 2026, 618 notes from ~Dec 15 01:30 UTC): the true positives n-140238ec0b and n-ba4a1a9ef4 (pair
+absorption; Leen, Petojevic-Tamura) score 48 and 38. Everyone else: median 4.8, p90 21.8, max 80; 3.4% of notes
+(21/618) are >= 30 (those include false matches: the 75-80 scorers were audit/count notes matching generic
+constants), so expect a few candidates per sweep. Judged false matches in `log/prior_sweep_judged.jsonl` should tune
+the threshold. A sweep costs ~2 s of CPU per note (about 5 min for 150 notes); run it in the background.

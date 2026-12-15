@@ -8,3 +8,4 @@ command's full options: `./p <cmd> --help`; the list: `./p --help`.
 - Tests: `.venv/bin/python -m pytest -q` (`-m network` for live smoke tests).
 - Controls input formats, map/reduce flags and a worked example: `skills/principia-cli/controls-reference.md`.
 - Forests: `principia/affine/README.md`. Literature sources: `docs/LIT-SEARCH.md`. Terminology: `docs/ROSETTA.md`.
+- Prior-art sweep (new notes vs the local corpus): `./p prior --sweep --since-last`; procedure `docs/PRIOR-SWEEP.md`.
