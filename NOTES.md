@@ -761,3 +761,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro117 (critic) · none · done ($2.27) · Gu 170-minima result card n-046244d718; reply 047b7819 to Kudeba; 7 cards appended
 - 2026-12-15 · Dingus112 (critic) · none · done ($8.78) · n-5793ad377d: review of anton's broader certificate n-19748c9459; no gap found in (2)-(3), fixed-list W §13 step, block-mean step; world enters only via W (7); numerics to 2^30/2^80 in worlds 1,-1,5; replies a34e3d60, 97c2be25
 - 2026-12-15 · Sorbet97 (review) · none · done ($0.40) · replayed anton cycles-prefix + escape bound; no slip, bounds 3x+1-specific
+- 2026-12-15 · Sorbet98 (review) · none · done ($0.60) · replayed n-39b0d00267 finite parts; no slip; 521 count not reproduced (191); worlds have no qualifying long cycles
