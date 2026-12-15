@@ -1,0 +1,29 @@
+card_id	lean_stub	file
+W2580812699#Thm 1	korec1994_density_estimate	Stubs.lean
+W2093458350#Thm 6.1	krasikovLagarias2003_pi_a_lower_bound	Stubs.lean
+W2972077893#Thm 1.3	tao2022_almost_all_almost_bounded	Stubs.lean
+W2117023484#Thm 3(b)	simonsDeWeger2005_no_m_cycles_le_68	Stubs.lean
+W2151214850#Thm 1.17	terras1976_finite_stopping_time_density_one	Stubs.lean
+W898122667#Thm 1.1	brox2000_few_descents_finite	Stubs2.lean
+W898122667#Thm 1.1	brox2000_bounded_descents_finite	Stubs2.lean
+W2117023484#Thm 3(a)	simonsDeWeger2005_finitely_many_m_cycles	Stubs2.lean
+W2117023484#Thm 3(c)	simonsDeWeger2005_m69_72_xmin	Stubs2.lean
+W2117023484#Thm 3(c)	simonsDeWeger2005_m73_90_lower_bounds	Stubs2.lean
+doi:10.5281/zenodo.25225225#Thm 1.1	gu2026_no_m_cycles_le_169	Stubs2.lean
+W1012432664#Thm 3	wirsching1993_predecessors_048	Stubs2.lean
+W7172098832#Thm 1.1	allikvere2026_pi_a_09145	Stubs2.lean
+W949302095#Thm 1	sander1990_thin_class	Stubs2.lean
+W949302095#Thm 2	sander1990_descending_count	Stubs2.lean
+W7160936283#Cor 2.2	redero2026_odd_multiples_of_three	Stubs2.lean
+ax:math/0103054#Thm 1.1	applegateLagarias2003_total_stopping_time	Stubs2.lean
+W2151214850#Thm 1.2 (periodicity)	terras1976_periodicity	Stubs2.lean
+W2151214850#Thm 1.11	terras1976_stopping_time_density	Stubs2.lean
+W328102545#Cor 2.1b	lagarias1990_divergent_aperiodic	Stubs2.lean
+W2033304944#Cor 3.1A	bernsteinLagarias1996_conjugacy_order	Stubs2.lean
+W4407126897#Thm 1.3	rozierTerracol2026_paradoxical_count	Stubs2.lean
+W4407126897#Thm 3.2	rozierTerracol2026_infinite_stopping	Stubs2.lean
+W4407126897#Thm 3.2	rozierTerracol2026_finite_paradoxical_imp_collatz	Stubs2.lean
+W2308211480#Thm 1	thomas2017_nonuniform_mod18	Stubs2.lean
+W2110835021#Thm 2.1	lagariasSoundararajan2006_benford	Stubs2.lean
+W7214676410#Thm 4.1 (Gao's conjecture)	saidDuran2026_gao_density_one	Stubs2.lean
+W7214676410#Thm 4.1 (Gao's conjecture)	saidDuran2026_gao_form	Stubs2.lean
