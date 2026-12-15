@@ -29,3 +29,23 @@ Output files: ctl.out, scan.out.
 - affine form after h=2l+1 steps with the c=5, j=4 arms (y,l)=(1,1172),(2,1148): T^h(y+3^e(z0+2^h q)) = T^h(y+3^e z0)+3^(e+o) q with the same odd count o: 240/240 balls (3 random q each); slopes 3^(e+o) odd; gap bound |(e0+o0)-(ej+oj)| <= original gap + h: 720/720 (trivially, o0 and oj differ by at most h).
 - So item 1 of n-25ed2bcc91 applies on each image ball directly (h = gap+h up to ~110+2l+1, intercept size log|d| ~ 1.1*e ~ 1300, sqrt ~ 36: constants affect only the O). Item 3 is not needed. Not checked: that item 1's constant is uniform over the balls (it is stated absolute), and the exponential tail of l (taken from the note).
 (b) Landed Lean (ThreeExtendedSkipRank.low224, TriplingNineStackedThreeRankChange.residueRank_224): low224: 244+288k with not 2^19 | 56+72k gives W = residueRank; residueRank_224: residueRank(244+288k) = (if k%12=9 then 128 else 81)*(244+288k) (both read from source). Identity 56+72k = (Y-20)/4 for Y=244+288k holds, residues 278320 and 51776 are nonzero mod 2^19, so W(Y) <= 128Y; 128000Y < 81000B holds for a=1406,2000,1e5 and asymptotically at ratios 0.624 (c=5) and 0.312 (c=8). Not checked: the identification of ThreeLow224RankWindow.W 1 with 1000*W (taken from w1lib, previously confirmed by Sorbet65).
+
+# Review of n-34155177ac (one multiplier, 449/595), Sorbet74
+
+Script: one_multiplier_check.py (stdlib, w1lib reused; none of the author's code run). Outputs: one_multiplier_meet.out, one_multiplier_neg.out.
+Method: the actual t has 3^(66 t) with t ~ 2^11000, so B itself cannot be built. Replayed his reduction exactly: (y_j,p_j)=tag(3^N_j-1,H) by exact integers, l_j=N_j+p_j-2w, Z = 9^w q V mod 2^1400 with V=(3^(66*2^r)-1)/2^H from r squarings at the ACTUAL r=4w+i (not the stable limit), then step both arms (j=0,4) along the bits of Z and report the first d with equal (intercept, slope exponent).
+
+## Confirmed (Computed)
+- q(w)=983559*sum_{j<=198}(-8)^j C(w+j-1,j) is a positive integer with 9^w q = 983559 mod 2^595 at w=2773..2776, 2800, 5000, 20000, 123457 (exact big ints for w<6000). Adding k*2^595 keeps it.
+- Arm table (y0,l0),(y4,l4) for c=5,8, i=0..3 matches his table exactly.
+- First meeting of L0/L4 = 449 (c=5) and 595 (c=8) for ALL i=0..3 at w=2773, 2774, 2800, 20021 (r up to 80087), and with q+k*2^595 at w=2773, 2801. 32+16 cases, 0 failures. Meeting steps are minimal (first d with equal state).
+- k != m affine-state coincidences (independent clocks), up to the meeting time: none in four sample cases. Slope-exponent gap starts 23 (c=5) / 50 (c=8) and is 0 at the meeting.
+
+## Condition needed? (Computed)
+- Violating q (q(w)+2^300, q=1, q(w)+1) at w=2773, 3000: almost always no meeting within 1400 steps; occasional accidental meetings at other depths (450 for q+2^300, c=5, w=3000; 860 and 592 for q=1 / q+1). So the congruence is what fixes d; any other q is hit-or-miss, not a failure of the mechanism.
+- w<2773 WITH the congruence: w=2772, 2771 (except one case: c=8,w=2771,i=3 none), 2760 still give 449/595. At 2772 the H<h centre has not reached 1, but his formula with y=T^H(3^N-1) general still works. w=2000, 1000, 100 fail (no or inconsistent meetings). So "w>=2773" is where y in {1,2} for both c (H >= 11095); the meeting survives a little below, it is a sufficient, not necessary, bound.
+
+## Not checked
+- Equality at the true integers (T^H L_j) is not materialised; rests on the perturbation identity (replayed small analogues earlier in this file) and Z = 9^w q V mod 2^(H-1) (higher binomial terms carry 2^H; argued, not rerun at large H).
+- The independent-clocks proof (3^(66 2^r q) > 40*3^M, integer coefficients): the size bound 40*3^M on intercepts taken from the note; only the affine-state check above.
+- Polynomial-exponent theorem and the fixed-pair asymptotic (2C/sqrt(pi)) X/sqrt(log2 X): needs from n-b2b7f783a9 the exact Pr(T>n)=2A/sqrt(pi n)+O_start(1/sqrt(n log n)) for a FIXED relative start (gap h, plus E N), which the note applies per ball. Steps taken from the note and not replayed: (i) n-b2b7f783a9's proof itself (and its use of the n-25ed2bcc91 chain), (ii) uniformity of that O_start over balls with h up to ~110+2l+1 via dominated convergence (sqrt(d)*failure = O(h+1)), (iii) G=A'+L E' A root structure and the uniform-in-coefficients valuation bound v(G)<=2a1+m-1+mD, (iv) the shell/partial-shell period argument, (v) constants C>=24.5 / 50 (gaps (23,25,22,28), (50,...) after 3 bits at Z=5; the gaps 23 and 50 at the start match the exp gaps above). The count of misses is an asymptotic statement about a specified pair, not about agreement.

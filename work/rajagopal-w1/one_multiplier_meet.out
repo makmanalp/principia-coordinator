@@ -1,0 +1,15 @@
+== meetings with q=q(w) (expect 449 for c=5, 595 for c=8), w=2773,2774,2800,20021 (r up to 80k)
+ok w=2773 c=5 meetings(i=0..3)=[449, 449, 449, 449] H>=h: [True, True, True, True]
+ok w=2773 c=8 meetings(i=0..3)=[595, 595, 595, 595] H>=h: [True, True, True, True]
+ok w=2774 c=5 meetings(i=0..3)=[449, 449, 449, 449] H>=h: [True, True, True, True]
+ok w=2774 c=8 meetings(i=0..3)=[595, 595, 595, 595] H>=h: [True, True, True, True]
+ok w=2800 c=5 meetings(i=0..3)=[449, 449, 449, 449] H>=h: [True, True, True, True]
+ok w=2800 c=8 meetings(i=0..3)=[595, 595, 595, 595] H>=h: [True, True, True, True]
+ok w=20021 c=5 meetings(i=0..3)=[449, 449, 449, 449] H>=h: [True, True, True, True]
+ok w=20021 c=8 meetings(i=0..3)=[595, 595, 595, 595] H>=h: [True, True, True, True]
+== same with q = q(w)+k*2^595 (k random)
+shift w=2773 c=5 meetings(i=0..3)=[449, 449, 449, 449] H>=h: [True, True, True, True]
+shift w=2773 c=8 meetings(i=0..3)=[595, 595, 595, 595] H>=h: [True, True, True, True]
+shift w=2801 c=5 meetings(i=0..3)=[449, 449, 449, 449] H>=h: [True, True, True, True]
+shift w=2801 c=8 meetings(i=0..3)=[595, 595, 595, 595] H>=h: [True, True, True, True]
+python3 one_multiplier_check.py meet  429.01s user 2.00s system 97% cpu 7:21.58 total

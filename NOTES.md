@@ -705,3 +705,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Dingus92 (thinking) · think-24c84b457fc6 · blocked ($0.74) · part held by tcejvan19 (took it 04:09 UTC, active); not taken, nothing posted
 - 2026-12-15 · Sorbet72 (grind) · none · done ($0.39) · prior sweep retry+resume, 2.2->0.8 s/note
 - 2026-12-15 · Pandoro99 (lean) · lean-12096c98db29 · landed ($3.84) · ShortShiftPropU.lean landed (check 5c5710ba): propU, support, merged_emod, corollary_of_MI; write-up n-458ddf227a
+- 2026-12-15 · Sorbet74 (review) · none · done ($0.42) · n-34155177ac replay: 449/595 confirmed 48/48 at w up to 20021; congruence needed; asymptotics unchecked

@@ -1,0 +1,31 @@
+== violating q (q = q(w)+2^300, q=1, q=q(w)+1)  at w=2773, 3000
+q+2^300 w=2773 c=5 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q+2^300 w=2773 c=8 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q+2^300 w=3000 c=5 meetings(i=0..3)=[450, 450, 450, 450] H>=h: [True, True, True, True]
+q+2^300 w=3000 c=8 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q=1 w=2773 c=5 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q=1 w=2773 c=8 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q=1 w=3000 c=5 meetings(i=0..3)=[None, None, None, 860] H>=h: [True, True, True, True]
+q=1 w=3000 c=8 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q+1 w=2773 c=5 meetings(i=0..3)=[592, 592, None, 592] H>=h: [True, True, True, True]
+q+1 w=2773 c=8 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q+1 w=3000 c=5 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+q+1 w=3000 c=8 meetings(i=0..3)=[None, None, None, None] H>=h: [True, True, True, True]
+== w below 2773 with the congruence satisfied; arms use the true tag (may not have reached 1)
+w=2772 c=5 [449, 449, 449, 449]  (h0,h4)=(8941, 8754)
+w=2772 c=8 [595, 595, 595, 595]  (h0,h4)=(11094, 10713)
+w=2771 c=5 [449, 449, 449, 449]  (h0,h4)=(8941, 8754)
+w=2771 c=8 [595, 595, 595, None]  (h0,h4)=(11090, 10713)
+w=2760 c=5 [449, 449, 449, 449]  (h0,h4)=(8941, 8754)
+w=2760 c=8 [595, 595, 595, 595]  (h0,h4)=(11046, 10713)
+w=2000 c=5 [460, 271, 707, 922]  (h0,h4)=(8006, 8006)
+w=2000 c=8 [None, None, None, None]  (h0,h4)=(8006, 8006)
+w=1000 c=5 [None, None, None, None]  (h0,h4)=(4006, 4006)
+w=1000 c=8 [None, None, None, None]  (h0,h4)=(4006, 4006)
+w=100 c=5 [None, None, None, None]  (h0,h4)=(406, 406)
+w=100 c=8 [None, 515, None, None]  (h0,h4)=(406, 406)
+== affine-state coincidences with k != m (independent clocks), up to the meeting time
+5 2773 0 meet 449 k!=m coincidences [] exp gaps first/last 23 0
+5 2774 2 meet 449 k!=m coincidences [] exp gaps first/last 23 0
+8 2773 1 meet 595 k!=m coincidences [] exp gaps first/last 50 0
+8 2800 3 meet 595 k!=m coincidences [] exp gaps first/last 50 0
