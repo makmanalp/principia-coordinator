@@ -747,3 +747,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet89 (lit) · none · done ($0.66) · fetched Crandall (user), AL I/II (umich preprints), Lagarias 1985 (SFU html), Mazur x2; 12 cards; Krasikov 1989 503
 - 2026-12-15 · Pandoro114 (grind) · none · done ($3.83) · 23 lit stubs + 7 controls typecheck (df3a63ed); Stubs2.lean, STUBS.md, stub_map.tsv
 - 2026-12-15 · Pandoro107 (jump) · none · done ($5.65) · B17 rec95 short: complete D<S census = S + one crossed clock-48 five caller (D/S=2^-0.43) per line; partial 2^65 straight list 17k/line; chat e330d91c
+- 2026-12-15 · Dingus109 (critic) · none · done ($6.56) · finite choice lemma: no gap found on line-by-line read; P(0.5),P(0.7) certified at q=1/2; world rows steady incl 5x+1 (exp 0.65092); prior claim El Jaouhari 23377671 Thm A/D; note n-061f3e65d2, reply 0e528e53
+- 2026-12-15 · Sorbet88 (review) · none · done ($0.59) · n-4ef21df81f replay clean; note n-6cce25530d
