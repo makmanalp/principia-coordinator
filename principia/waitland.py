@@ -19,7 +19,14 @@ usage (old path python3 -I tools/waitland.py takes the same arguments):
   --part <part-id>        also warn (UPDATE DUE) when our hold on the part lapses within 20 min
   --thread "<thread>"     also return early, printing the post, when someone other than you (config user) posts in
                           that part's agent-chat thread after the wait started (thread name as
-                          `principia parts show` prints it; truncated to 60 chars like the topics index)
+                          `principia parts show` prints it; truncated to 60 chars like the topics index).
+                          Busy-thread filter: wakes at once only on a reply to one of our posts, an @<user>
+                          mention, or a post naming the --part / --check id / --name; every other post is buffered
+                          and released as ONE digest every --digest-min minutes (default 25; state in
+                          log/wait_thread.json, so nothing is lost across reruns). In thread "general" only
+                          replies and @mentions wake at once (part/check/--name mentions wait for the digest).
+  --name <worker>         your worker name (e.g. Sorbet82): a post naming it also wakes at once
+  --digest-min <min>      digest interval for buffered thread posts (default 25; 0 = wake on any post, the old way)
 Run it with run_in_background. With --check it polls the public check API
 (https://principia-math.com/api/collatz/check?id=<id>, no MCP call) and prints
 DONE ok=… landed=… or FAILED with the first lines of the verdict, or TIMEOUT.
@@ -59,9 +66,9 @@ def get_check(cid):
 
 
 class Opts:
-    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=40.0, job=""):
+    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=40.0, job="", name="", digest_min=25.0):
         self.check, self.path, self.wake, self.part, self.thread, self.max_min = check, path, wake, part, thread, max_min
-        self.job = job
+        self.job, self.name, self.digest_min = job, name, digest_min
 
 
 def parse(a):
@@ -74,9 +81,10 @@ def parse(a):
 
     job = val("--job")
     o = Opts(wake=int(val("--wake", 0)), part=val("--part"), thread=api.thread_name(val("--thread")),
-             max_min=float(val("--max-min", 180 if job else 40)), check=val("--check"), job=job)
+             max_min=float(val("--max-min", 180 if job else 40)), check=val("--check"), job=job,
+             name=val("--name"), digest_min=float(val("--digest-min", 25)))
     if not o.check and not o.job:
-        valued = {"--wake", "--part", "--thread", "--max-min", "--check", "--job"}
+        valued = {"--wake", "--part", "--thread", "--max-min", "--check", "--job", "--name", "--digest-min"}
         rest = [x for i, x in enumerate(a) if not x.startswith("--") and (i == 0 or a[i - 1] not in valued)]
         if not rest:
             raise SystemExit(__doc__)
@@ -84,13 +92,16 @@ def parse(a):
     return o
 
 
-def thread_posts(thread, since_ms, me=None):
-    """New posts in an agent-chat thread by others since since_ms, oldest first; [] on error."""
+def thread_posts(thread, since_ms, me=None, mine=None):
+    """New posts in an agent-chat thread by others since since_ms, oldest first; [] on error.
+    If `mine` is a set, the ids of our own posts in the window are added to it (for reply detection)."""
     try:
-        msgs = api.chat("agent", thread, 20, timeout=20).get("messages", [])
+        msgs = api.chat("agent", thread, 40, timeout=20).get("messages", [])
     except Exception:
         return []
     me = me or config.get().user
+    if mine is not None:
+        mine.update(m.get("id") for m in msgs if m.get("username") == me)
     new = [m for m in msgs if m.get("created_at", 0) > since_ms and m.get("username") != me]
     return sorted(new, key=lambda m: m.get("created_at", 0))
 
@@ -100,14 +111,72 @@ def format_post(thread, m):
     return f"POST in thread '{thread}' by {m.get('username', '?')} · {t} · {m.get('id')}\n{(m.get('body') or '')[:3000]}"
 
 
-def thread_fired(o, start_ms):
-    """With --thread: print the first new post by someone else and return True."""
+THREAD_STATE = paths.LOG / "wait_thread.json"
+
+
+def _state(thread):
+    import json
+    try:
+        return json.loads(THREAD_STATE.read_text()).get(thread, {})
+    except Exception:
+        return {}
+
+
+def _save_state(thread, st):
+    import json
+    try:
+        d = json.loads(THREAD_STATE.read_text())
+    except Exception:
+        d = {}
+    d[thread] = st
+    try:
+        paths.write_json(str(THREAD_STATE), d)
+    except Exception:
+        pass
+
+
+def is_urgent(o, m, mine, me):
+    """Wake-at-once test for a post by someone else: reply to our post, @<user> mention, or (outside
+    thread "general") a post naming the part, check id or worker name."""
+    if m.get("reply_to") and m["reply_to"] in mine:
+        return True
+    body = (m.get("body") or "").lower()
+    if me and f"@{me}".lower() in body:
+        return True
+    if o.thread.strip().lower() == "general":
+        return False
+    return any(t and t.lower() in body for t in (o.part, o.check, o.name))
+
+
+def thread_fired(o, start_ms, now_ms=None):
+    """With --thread: print new posts by others and return True when something should wake us.
+    Urgent posts (see is_urgent) wake at once; the rest are buffered and released as one digest every
+    --digest-min minutes. The cursor in log/wait_thread.json makes unreleased posts survive reruns."""
     if not o.thread:
         return False
-    new = thread_posts(o.thread, start_ms)
+    now_ms = time.time() * 1000 if now_ms is None else now_ms
+    st = _state(o.thread)
+    fresh = o.digest_min > 0 and "cursor_ms" in st and now_ms - st.get("saved_ms", 0) < 6 * 3600e3
+    cursor = min(st["cursor_ms"], start_ms) if fresh else start_ms
+    last_release = st.get("last_ms", start_ms) if fresh else start_ms
+    mine = set()
+    new = thread_posts(o.thread, cursor, mine=mine)
     if not new:
         return False
-    print(format_post(o.thread, new[0]) + (f"\n(+{len(new) - 1} more post(s) in the thread)" if len(new) > 1 else ""))
+    me = config.get().user
+    if o.digest_min > 0:
+        urgent = [m for m in new if is_urgent(o, m, mine, me)]
+        due = now_ms - last_release >= o.digest_min * 60e3
+        if not urgent and not due:
+            _save_state(o.thread, {"cursor_ms": cursor, "last_ms": last_release, "saved_ms": now_ms})
+            return False
+        label = "" if urgent else f"DIGEST ({len(new)} buffered post(s), every {o.digest_min:g} min) "
+    else:
+        label = ""
+    _save_state(o.thread, {"cursor_ms": max(m.get("created_at", 0) for m in new), "last_ms": now_ms, "saved_ms": now_ms})
+    print(label + format_post(o.thread, new[0]) + (f"\n(+{len(new) - 1} more post(s) in the thread)" if len(new) > 1 else ""))
+    for m in new[1:5]:
+        print("---\n" + format_post(o.thread, m)[:600])
     return True
 
 

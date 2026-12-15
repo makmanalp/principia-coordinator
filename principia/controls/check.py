@@ -185,7 +185,7 @@ def render_json(rows, name, kind, inp, cmd):
 def check(a, run_all):
     """a: parsed args (kind, input, predict, name, ...); run_all(ctls, a) -> results (cli._run_all)."""
     preds = parse_predictions(a.predict)
-    res = run_all(list(registry.CONTROLS.values()), a)
+    res = run_all(registry.select_worlds(getattr(a, "worlds", None)), a)
     rows = rows_of(res, preds)
     name = a.name or os.path.basename(a.input)
     if a.json:

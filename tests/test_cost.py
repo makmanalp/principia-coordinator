@@ -1,5 +1,6 @@
 """principia cost: transcript lookup and spend arithmetic on a small synthetic transcript."""
 import json
+import pathlib
 
 import pytest
 
@@ -87,3 +88,18 @@ def test_line_format():
     t = dict(cost=3.414, input=120, output=18000, cache_read=2_100_000, cache_write=140_000, context=85_000, turns=9)
     assert cost.line("Pandoro82", t) == ("Pandoro82: $3.41 so far (in 120 / out 18k / cache r 2.1M w 140k), "
                                          "context ~85k, 9 turns")
+
+
+def test_budget_nudge_soft():
+    assert cost.nudge(2.0, 6) == "" and cost.nudge(1.0, None) == ""
+    assert cost.nudge(3.6, 6) == "NUDGE: 60% of $6 budget used; is there a computation you can run now?"
+    assert "100% of $6" in cost.nudge(6.0, 6) and "not a stop" in cost.nudge(9.0, 6)
+
+
+def test_budget_flag_never_blocks(sess, monkeypatch, capsys):
+    monkeypatch.setattr(cost, "resolve", lambda t, agent=None: ("W", pathlib.Path("agent-x.jsonl")))
+    monkeypatch.setattr(cost, "usage_totals", lambda p: dict(cost=5.0, input=1, output=1, cache_read=1, cache_write=1,
+                                                             context=1, turns=1, models=[]))
+    assert cost.main(["me", "--budget", "6"]) == 0
+    assert "NUDGE: 83% of $6" in capsys.readouterr().out
+    assert cost.main(["me", "--budget", "x"]) == 2

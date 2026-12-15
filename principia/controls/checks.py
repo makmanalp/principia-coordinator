@@ -12,6 +12,8 @@ from math import gcd
 
 def rational_cycle(word, d=1):
     """word: string of 0/1.  Returns a dict: A, n, P, den = 2^A - 3^n, x (Fraction), integral, d_min, orbit check."""
+    if d % 2 == 0 or d % 3 == 0:
+        raise ValueError("d=%r: d must be an odd integer prime to 3" % (d,))
     if not word or set(word) - {"0", "1"}:
         raise ValueError("word: a nonempty 0/1 string")
     A, n = len(word), word.count("1")

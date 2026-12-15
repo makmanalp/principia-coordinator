@@ -2,7 +2,7 @@
 
   principia controls list [--json]                     registry: id, CONTROLS.md rows, world, label; manual rows
   principia controls run <id|id,id|row:N|all> --kind identity|chain|pair|density --input FILE
-        [--mode auto|scaled|literal] [--samples N] [--depth k] [--label L] [--meta k=v,k=v] [--json]
+        [--worlds "-13,-11,-7,-5,-1,1,5,7,11,13,5x+1"] [--mode auto|scaled|literal] [--samples N] [--depth k] [--label L] [--meta k=v,k=v] [--json]
         [--chunk N] [--jobs J] [--out DIR] [--in-process] [--max-mem-mb 3000] [--min-free-gb 2]
         one line per control: verdict (breaks | blind | sees | holds | n.a.), mode, counts, first witness
   principia controls matrix --kind K --input FILE [--name APPROACH] [same options]
@@ -161,6 +161,8 @@ def main(argv=None):
         p.add_argument("--samples", type=int)
         p.add_argument("--depth", type=int)
         p.add_argument("--label")
+        p.add_argument("--worlds", help="3x+d worlds for `all` / matrix / check, e.g. \"-13,-11,-7,-5,-1,1,5,7,11,13,5x+1\" "
+                       "(d odd, prime to 3; default: every registered control = +-1,+-5,+-7,11,-11,+-13,.. + 5x+1)")
         p.add_argument("--meta", help="stage data for TSV inputs, e.g. clock=7,modulus=1152,initial=82,bound_bits=54")
     p = sub.add_parser("template")
     p.add_argument("--kind", required=True, choices=check.KINDS)
@@ -189,7 +191,11 @@ def main(argv=None):
         sys.stdout.write(check.template(a.kind))
         return 0
     if a.cmd == "cycle":
-        print(json.dumps(checks.rational_cycle(a.word, a.d)))
+        try:
+            print(json.dumps(checks.rational_cycle(a.word, a.d)))
+        except ValueError as e:
+            print("principia controls: %s" % e, file=sys.stderr)
+            return 2
         return 0
     try:
         if a.cmd == "map":
@@ -200,7 +206,10 @@ def main(argv=None):
         if a.cmd == "check":
             print(check.check(a, _run_all))
             return 0
-        ctls = registry.select(a.controls) if a.cmd == "run" else list(registry.CONTROLS.values())
+        if a.cmd == "run" and a.controls != "all":
+            ctls = registry.select(a.controls)
+        else:
+            ctls = registry.select_worlds(a.worlds)
         res = _run_all(ctls, a)
     except (guard.GuardError, mapred.CellError, MemoryError) as e:
         print("principia controls: %s" % (e if str(e) else "out of memory (RLIMIT_AS): use a smaller --chunk"),

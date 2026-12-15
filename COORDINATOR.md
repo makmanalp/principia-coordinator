@@ -91,7 +91,7 @@ your last look), `work/cost-analysis/REPORT.md` (where the money goes).
 ## Effort and cost trials (user, 2026-12-11)
 
 - Mechanical Lean parts (a green or attached draft, a replay, a certificate from a precise plan) are spawned with `effort: "medium"` as a trial. Keep the default effort for new proofs, research and review. Drop the trial if landings start failing more often (compare `./p logrun summary`).
-- Workers wait with `./p wait --check <id> --wake 270 --part <part> --thread "<thread>"`, keeping their own cache warm. The coordinator doesn't poll for them.
+- Workers wait with `./p wait --check <id> --wake 270 --part <part> --thread "<thread>" [--name <Worker>]` (busy threads: replies/mentions/part/name wake at once, the rest arrives as a digest every ~25 min; `--digest-min 0` = old behaviour), keeping their own cache warm. The coordinator doesn't poll for them.
 - Lean cost rules (fresh-fixer after the 2nd failure or above 110k, edit in place, skip redundant scratch checks, signature-first dependency reads) are in WORKER.md; background in work/cost-analysis/REPORT.md.
 
 ## Low-token coordinating (user, 2026-12-10)

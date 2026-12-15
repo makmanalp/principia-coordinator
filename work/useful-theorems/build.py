@@ -72,7 +72,11 @@ def cmd_fetch(a):
     todo = [f for f in files if not local(a.cache, f).exists()]
     print(f"{len(files)} Collatz files, {len(todo)} to fetch", flush=True)
     Path(a.cache).mkdir(parents=True, exist_ok=True)
+    if a.reverse:
+        todo.reverse()
     for i, f in enumerate(todo):
+        if local(a.cache, f).exists():  # a second fetcher may have got it
+            continue
         try:
             raw = get(f"{BASE}/file?path={quote(f['path'], safe='/')}&raw=1", "text/plain")
         except Exception as e:  # noqa: BLE001
@@ -214,33 +218,82 @@ ROUTE_RULES = [  # (regex on file stem, route tag); first match wins; used only 
 ]
 # CONTROLS.md world-blind rows, applied only where the class is unambiguous from the declaration name/file:
 WORLD_BLIND = [
-    (r"(?i)finite(ly)?[A-Za-z]*check|decide|native|Table\b", "finite-window check (CONTROLS: world-blind finite range)"),
+    (r"(?i)almost_?all|almostEvery|density|densit[yi]|logDens|naturalDens", "density (CONTROLS 8, 17)"),
+    (r"(?i)classSize|class_size|inverseTree|predecessorCount", "class size (CONTROLS 29)"),
 ]
 
 
 def kg_directions():
+    """stem -> KG cluster name (the graph's 'direction' grouping) for the Lean files the graph holds."""
     p = ROOT / "work" / "kg" / "data.json"
     if not p.exists():
         return {}
     d = json.loads(p.read_text())
-    nodes = d.get("nodes", d if isinstance(d, list) else [])
+    names = [c.get("name", "") for c in d.get("clusters", [])]
     out = {}
-    for nd in nodes:
+    for nd in d.get("nodes", []):
         nid = str(nd.get("id", ""))
-        if nid.startswith("L:"):
-            lab = nd.get("direction") or nd.get("dir") or nd.get("cluster_name") or ""
-            if lab:
-                out[nid[2:]] = lab
+        c = nd.get("c")
+        if nid.startswith("L:") and isinstance(c, int) and 0 <= c < len(names):
+            out[nid[2:]] = names[c]
     return out
 
 
-def route_of(stem, kg):
+def route_of(stem, users, kg):
     if stem in kg:
         return kg[stem]
+    votes = defaultdict(int)
+    for u in users:
+        if u in kg:
+            votes[kg[u]] += 1
+    if votes:
+        return max(votes, key=lambda k: (votes[k], k)) + " (via users)"
     for rx, tag in ROUTE_RULES:
         if re.search(rx, stem):
             return tag + " (path rule)"
     return ""
+
+
+USE_WHEN_NOTE = "n-bdb2f687d1"   # @uimspeedrun's survey: section 2.1 "use when ... -> exact Lean name"
+
+
+def use_when_index():
+    """short or dotted name -> 'use when' text, parsed from the survey note's index tables."""
+    try:
+        d = json.loads(get(f"{BASE}/note?id={USE_WHEN_NOTE}"))
+    except Exception as e:  # noqa: BLE001
+        print(f"use-when note not fetched: {e}", file=sys.stderr)
+        return {}
+    note = d.get("note", d)
+    body = note.get("body") or note.get("content") or note.get("text") or ""
+    out = {}
+    for line in body.split("\n"):
+        if not line.startswith("| ") or "use when" in line or line.startswith("| ---"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 2:
+            continue
+        for nm in re.findall(r"`([^`]+)`", cells[1]):
+            nm = nm.split()[0]
+            if re.fullmatch(r"[A-Za-z_][\w'.]*", nm):
+                out.setdefault(nm, cells[0])
+    return out
+
+
+def our_use_when():
+    p = HERE / "use_when_ours.tsv"
+    out = {}
+    if p.exists():
+        for line in p.read_text().splitlines():
+            if line and not line.startswith("#") and "\t" in line:
+                k, v = line.split("\t", 1)
+                out[k] = v
+    return out
+
+
+def family(stem):
+    m = re.match(r"[A-Z]+[a-z]*\d*", stem)
+    return m.group(0) if m else stem
 
 
 # ------------------------------------------------------------------ rank
@@ -323,33 +376,104 @@ def cmd_rank(a):
     print(f"resolved in {time.time()-t0:.0f}s", file=sys.stderr)
 
     kg = kg_directions()
+    uw, ours = use_when_index(), our_use_when()
     hl = a.half_life * 86400 * 1000
+    wt = {m: 0.5 ** ((newest - by_mod[m]["updated_at"]) / hl) for m in parsed}
     rows = []
     for q, defs in full.items():
         for (dm, kind, line) in defs:
             rf = ref_files.get((q, dm), set())
-            w = sum(0.5 ** ((newest - by_mod[r]["updated_at"]) / hl) for r in rf)
+            fam = defaultdict(float)
+            for r in rf:
+                fk = family(r.split(".")[-1])
+                fam[fk] = max(fam[fk], wt[r])
             stem = dm.split(".")[-1]
+            short = q.split(".")[-1]
             wb = ""
             for rx, tag in WORLD_BLIND:
-                if re.search(rx, q.split(".")[-1]):
+                if re.search(rx, short):
                     wb = tag
+                    break
+            hint, src = "", ""
+            for key in (q, ".".join(q.split(".")[-2:]), short):
+                if key in uw:
+                    hint, src = uw[key], "uimspeedrun"
+                    break
+                if key in ours:
+                    hint, src = ours[key], "ours"
                     break
             rows.append({
                 "name": q, "kind": kind, "file": dm.replace(".", "/") + ".lean", "line": line,
-                "raw": len(rf), "decl_refs": ref_decls.get((q, dm), 0), "weighted": round(w, 2),
-                "route": route_of(stem, kg), "world_blind": wb,
+                "raw": len(rf), "families": len(fam), "decl_refs": ref_decls.get((q, dm), 0),
+                "weighted": round(sum(wt[r] for r in rf), 2), "weighted_fam": round(sum(fam.values()), 2),
+                "route": route_of(stem, [r.split(".")[-1] for r in rf], kg) if rf else "",
+                "world_blind": wb, "use_when": hint, "use_when_src": src,
                 "landed": time.strftime("%Y-%m-%d", time.gmtime(by_mod[dm]["updated_at"] / 1000)),
             })
-    rows.sort(key=lambda r: (-r["weighted"], -r["raw"], r["name"]))
-    cols = ["name", "kind", "file", "line", "raw", "decl_refs", "weighted", "route", "world_blind", "landed"]
+    rows.sort(key=lambda r: (r["families"] < a.min_fam, -r["weighted_fam"], -r["families"], -r["raw"], r["name"]))
+    cols = ["name", "kind", "file", "line", "raw", "families", "decl_refs", "weighted", "weighted_fam",
+            "route", "world_blind", "use_when_src", "use_when", "landed"]
     with open(HERE / "RANKED.tsv", "w") as fh:
         fh.write("rank\t" + "\t".join(cols) + "\n")
         for i, r in enumerate(rows, 1):
-            fh.write(f"{i}\t" + "\t".join(str(r[c]) for c in cols) + "\n")
-    json.dump({"newest_ms": newest, "files": len(parsed), "missing": missing, "half_life_days": a.half_life,
-               "decls": len(rows)}, open(HERE / "meta.json", "w"), indent=1)
+            fh.write(f"{i}\t" + "\t".join(str(r[c]).replace("\t", " ") for c in cols) + "\n")
+    meta = {"newest": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(newest / 1000)), "files": len(parsed),
+            "missing": missing, "half_life_days": a.half_life, "decls": len(rows),
+            "referenced": sum(1 for r in rows if r["raw"])}
+    json.dump(meta, open(HERE / "meta.json", "w"), indent=1)
+    write_md(rows, meta, a.top, a.min_fam)
     print(f"wrote {len(rows)} rows", file=sys.stderr)
+
+
+def write_md(rows, meta, top, min_fam):
+    by_raw = sorted(rows, key=lambda r: (-r["families"], -r["raw"], r["name"]))
+    rank_raw = {id(r): i for i, r in enumerate(by_raw, 1)}
+    L = []
+    L.append("# Useful theorems: the landed Collatz Lean ledger ranked by live use\n")
+    L.append(f"Snapshot: {meta['files']} landed `Collatz/**/*.lean` files, {meta['decls']} declarations "
+             f"({meta['referenced']} used by at least one other file); newest landing {meta['newest']}. "
+             f"Built by `build.py` (stdlib, public API) for backlog #211.\n")
+    L.append("Companion to @uimspeedrun's ledger survey (n-bdb2f687d1, ranking appendix n-dc786ccb85), whose "
+             "\"use when … → exact Lean name\" index is the place to look things up. This list adds a "
+             "**recency** signal: a reference counts 0.5^(age/{:g} days), so results that live routes keep "
+             "importing rise and abandoned routes sink.\n".format(meta["half_life_days"]))
+    L.append("Columns: **files** = other landed files that use the declaration; **fam** = distinct file "
+             "families among them (leading CamelCase word plus digits, as in n-dc786ccb85, so a generated "
+             "page series counts once); **decls** = declarations in other files that use it; **w** = "
+             "recency-weighted files; **w·fam** = recency-weighted families (each family weighted by its newest "
+             "user), the sort key, over declarations used by at least "+str(min_fam)+" families; **raw#** = rank by fam alone. Route = knowledge-graph direction of the "
+             "defining file (work/kg), or the majority direction of its users (\"via users\"), else a path rule. "
+             "*Use when*: (u) from uimspeedrun's index, (ours) written here.\n")
+    L.append("| # | raw# | Lean name | file | files | fam | decls | w | w·fam | route | world-blind | use when |")
+    L.append("| ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |")
+    live = rows  # already sorted: declarations with >= min_fam families first
+    for i, r in enumerate(live[:top], 1):
+        f = r["file"].replace("Collatz/Community/Ledger/", "CL/").replace("Collatz/Ledger/", "L/")
+        uw = r["use_when"]
+        if uw:
+            uw = uw + (" (u)" if r["use_when_src"] == "uimspeedrun" else " (ours)")
+        L.append(f"| {i} | {rank_raw[id(r)]} | `{r['name']}` | `{f}` | {r['raw']} | {r['families']} | "
+                 f"{r['decl_refs']} | {r['weighted']} | {r['weighted_fam']} | {r['route']} | {r['world_blind']} | "
+                 f"{uw.replace('|', '/')} |")
+    L.append("\n`CL/` = `Collatz/Community/Ledger/`, `L/` = `Collatz/Ledger/`. Full list: RANKED.tsv.\n")
+    (HERE / "RANKED.md").write_text("\n".join(L) + "\n" + CAVEATS)
+
+
+CAVEATS = """## Method and caveats
+
+- References are resolved per declaration with Lean's lookup order (namespace and parents, `open`s, root) against
+  the declarations visible through the referencing file's transitive imports; generalized field notation (`h.foo`)
+  falls back to the tail name. Text-level: no elaboration, so names produced by `simp` sets, instances found by
+  typeclass search, notation and macros are missed, and a local variable that shadows a ledger name is
+  over-counted.
+- Self-references and the defining file are excluded; a file counts once however often it mentions the name.
+- `updated_at` from the public file index is used as the landing time; a file re-uploaded later looks younger.
+- Route tags are only as good as the knowledge graph's clusters, which cover a few hundred of the ~12.9k files; tags
+  marked "via users" or "path rule" are weaker.
+- World-blind flags are set only by declaration name for classes that docs/CONTROLS.md rows 8, 17 and 29 call
+  world-blind (density / almost-all statements, class-size lower bounds); blank means not assessed, not "safe".
+- Regenerate: `python3 -I build.py fetch && python3 -I build.py rank` (fetch caches by sha; `--half-life` to retune).
+"""
 
 
 def resolve(tok, prefixes, full, namespaces, vis, mid):
@@ -379,9 +503,12 @@ def main():
     f = sub.add_parser("fetch")
     f.add_argument("--cache", default=str(DEFAULT_CACHE))
     f.add_argument("--pace", type=float, default=0.05)
+    f.add_argument("--reverse", action="store_true", help="walk the list backwards (run a second fetcher)")
     r = sub.add_parser("rank")
     r.add_argument("--cache", default=str(DEFAULT_CACHE))
     r.add_argument("--half-life", type=float, default=3.0)
+    r.add_argument("--top", type=int, default=50)
+    r.add_argument("--min-fam", type=int, default=3, help="RANKED.md lists only declarations used by this many families")
     a = ap.parse_args()
     {"fetch": cmd_fetch, "rank": cmd_rank}[a.cmd](a)
 

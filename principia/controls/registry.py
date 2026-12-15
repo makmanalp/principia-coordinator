@@ -7,6 +7,8 @@ are in MANUAL (with the reason) or have a dedicated check in principia/controls/
 """
 from __future__ import annotations
 
+import re
+
 from .worlds import Label, make_world
 
 
@@ -20,8 +22,13 @@ _ENTRIES = [
      {"cycles": [1]}),
     ("w-1", "3x-1 (= 3x+1 reflected by x -> -x)", [1, 12, 16], _w(-1), "cycle", {"cycles": [1, 5, 17]}),
     ("w5", "3x+5", [1, 2, 12, 18], _w(5), "cycle", {"cycles": [1, 5, 19, 23, 187, 347]}),
+    ("w-5", "3x-5", [1], _w(-5), "cycle", {}),
     ("w7", "3x+7, every cycle balanced", [1, 15, 17], _w(7), "cycle", {"cycles": [5, 7]}),
+    ("w-7", "3x-7", [1], _w(-7), "cycle", {}),
+    ("w11", "3x+11", [1], _w(11), "cycle", {}),
+    ("w-11", "3x-11", [1], _w(-11), "cycle", {}),
     ("w13", "3x+13", [1], _w(13), "cycle", {"cycles": [1, 13, 131, 211, 251, 259]}),
+    ("w-13", "3x-13", [1], _w(-13), "cycle", {}),
     ("w31", "3x+31 (J-average < 1)", [1, 17], _w(31), "cycle", {}),
     ("w37", "3x+37, every cycle balanced", [1, 17], _w(37), "cycle", {}),
     ("w233", "3x+233 (many cycles)", [1], _w(233), "cycle", {}),
@@ -81,7 +88,28 @@ class Control:
 CONTROLS = {e[0]: Control(*e) for e in _ENTRIES}
 
 
+def check_d(d):
+    """d of a 3x+d world: odd and prime to 3 (negative allowed); ValueError otherwise."""
+    if not isinstance(d, int) or d % 2 == 0 or d % 3 == 0:
+        raise ValueError("world d=%r: d must be an odd integer prime to 3 (e.g. -13,-11,-7,-5,-1,1,5,7,11,13)" % (d,))
+    return d
+
+
+def world_control(d):
+    """the 3x+d control `w<d>`, built on demand for any valid d (d=1 is the `collatz` baseline)."""
+    d = check_d(d)
+    if d == 1:
+        return CONTROLS["collatz"]
+    cid = "w%d" % d
+    if cid not in CONTROLS:
+        CONTROLS[cid] = Control(cid, "3x%+d (on demand)" % d, [1], _w(d), "cycle", {})
+    return CONTROLS[cid]
+
+
 def get(cid):
+    m = re.fullmatch(r"w(-?\d+)", cid)
+    if cid not in CONTROLS and m:
+        return world_control(int(m.group(1)))
     if cid not in CONTROLS:
         raise KeyError("unknown control %r (see `./p controls list`)" % cid)
     return CONTROLS[cid]
@@ -98,3 +126,25 @@ def select(spec):
         else:
             out.append(get(part))
     return out
+
+
+def select_worlds(spec):
+    """--worlds "-13,-11,...,13[,5x+1]": every control that is not a plain 3x+d world (planted, labels, 5x+1
+    unless listed...) plus exactly the listed worlds.  d must be odd and prime to 3; '5x+1' adds that control.
+    None -> every registered control."""
+    if not spec:
+        return list(CONTROLS.values())
+    keep = [c for c in CONTROLS.values() if not re.fullmatch(r"w-?\d+|collatz|5x\+1", c.id)]
+    out = []
+    for tok in (t.strip() for t in spec.split(",") if t.strip()):
+        if tok in ("5x+1", "5x"):
+            out.append(CONTROLS["5x+1"])
+            continue
+        try:
+            d = int(tok)
+        except ValueError:
+            raise ValueError("--worlds: %r is not an integer d (or 5x+1)" % tok)
+        out.append(world_control(d))
+    if not out:
+        raise ValueError("--worlds: empty list")
+    return out + keep

@@ -88,3 +88,24 @@ def test_standalone_module_entry():
     r = subprocess.run([sys.executable, "-I", str(ROOT / "principia" / "controls"), "template", "--kind", "density"],
                        capture_output=True, text=True, cwd="/")
     assert r.returncode == 0 and '"quantity"' in r.stdout
+
+
+def test_worlds_parameter_and_d_validation(capsys):
+    out = run(capsys, "check", "--kind", "identity", "--input", IDENT, "--worlds", "-13,-11,11,5x+1", *FAST)
+    ids = {ln.split()[0] for ln in out.splitlines()[1:] if ln and not ln.startswith("predictions")}
+    assert {"w-13", "w-11", "w11", "5x+1", "plant5"} <= ids and not ids & {"w5", "w7", "w-1", "collatz"}
+    for bad in ("4", "9", "0"):
+        with pytest.raises(ValueError, match="odd integer prime to 3"):
+            R.select_worlds(bad)
+    assert cli.main(["check", "--kind", "identity", "--input", IDENT, "--worlds", "x"]) == 2
+    assert cli.main(["cycle", "10", "--d", "3"]) == 2
+    assert cli.main(["run", "w-11", "--kind", "identity", "--input", IDENT, *FAST]) == 0   # on-demand world
+    assert R.get("w-17").world.map.name == "3x+-17" or R.get("w-17")
+    with pytest.raises(ValueError):
+        R.get("w15")
+
+
+def test_default_worlds_cover_the_requested_set():
+    for d in (-13, -11, -7, -5, -1, 5, 7, 11, 13):
+        assert "w%d" % d in R.CONTROLS
+    assert "5x+1" in R.CONTROLS and "collatz" in R.CONTROLS

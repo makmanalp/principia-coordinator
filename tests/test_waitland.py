@@ -44,10 +44,12 @@ def test_thread_posts_filters_self_and_old(monkeypatch):
     assert waitland.format_post("Lean: t", new[0]).startswith("POST in thread 'Lean: t' by bob")
 
 
-def test_wait_check_returns_on_thread_post(monkeypatch, capsys):
+def test_wait_check_returns_on_thread_post(monkeypatch, capsys, tmp_path):
     monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "queued"})
-    monkeypatch.setattr(waitland, "thread_posts", lambda t, s: [{"id": "9", "username": "bob", "body": "hi",
-                                                                 "created_at": 0}])
+    monkeypatch.setattr(waitland, "THREAD_STATE", tmp_path / "wt.json")
+    monkeypatch.setattr(waitland.config, "get", lambda: type("C", (), {"user": "mali"})())
+    monkeypatch.setattr(waitland, "thread_posts", lambda t, s, mine=None: [{"id": "9", "username": "bob",
+                                                                            "body": "hi @mali", "created_at": 0}])
     monkeypatch.setattr(waitland.time, "sleep", lambda s: pytest.fail("should not sleep"))
     waitland.wait_check(waitland.parse(["--check", "c1", "--thread", "Lean: t"]))
     out = capsys.readouterr().out
@@ -164,3 +166,50 @@ def test_wait_check_queued_clamps_to_wake(monkeypatch, capsys):
     waitland.wait_check(waitland.parse(["--check", "c1", "--wake", "270"]))
     assert sleeps == [150, 115]
     assert capsys.readouterr().out.startswith("WAITING c1: not finished yet after 265 s")
+
+
+def _fx(monkeypatch, tmp_path, msgs):
+    monkeypatch.setattr(waitland, "THREAD_STATE", tmp_path / "wt.json")
+    monkeypatch.setattr(waitland.config, "get", lambda: type("C", (), {"user": "mali"})())
+    monkeypatch.setattr(waitland.api, "chat", lambda *a, **k: {"messages": msgs})
+
+
+def test_busy_thread_buffers_then_digests(monkeypatch, tmp_path, capsys):
+    msgs = [{"id": "1", "username": "bob", "body": "unrelated", "created_at": 1000},
+            {"id": "2", "username": "carol", "body": "also unrelated", "created_at": 2000}]
+    _fx(monkeypatch, tmp_path, msgs)
+    o = waitland.parse(["--check", "c1", "--thread", "Lean: t", "--digest-min", "25"])
+    assert not waitland.thread_fired(o, 0, now_ms=60_000) and capsys.readouterr().out == ""
+    # rerun later with a fresh start: buffered posts survive, digest released after 25 min
+    assert not waitland.thread_fired(o, 100_000, now_ms=120_000)
+    assert waitland.thread_fired(o, 1_900_000, now_ms=25 * 60e3 + 1000)
+    out = capsys.readouterr().out
+    assert out.startswith("DIGEST (2 buffered") and "unrelated" in out and "also unrelated" in out
+    assert not waitland.thread_fired(o, 2_000_000, now_ms=25 * 60e3 + 2000)  # nothing new after the release
+
+
+def test_urgent_reply_mention_part(monkeypatch, tmp_path, capsys):
+    base = [{"id": "m1", "username": "mali", "body": "mine", "created_at": 10}]
+    for extra, wakes in [({"id": "a", "username": "bob", "body": "x", "reply_to": "m1", "created_at": 20}, True),
+                         ({"id": "b", "username": "bob", "body": "hey @mali ?", "created_at": 20}, True),
+                         ({"id": "c", "username": "bob", "body": "about lean-77 here", "created_at": 20}, True),
+                         ({"id": "d", "username": "bob", "body": "chatter", "reply_to": "zz", "created_at": 20}, False)]:
+        _fx(monkeypatch, tmp_path, base + [extra])
+        (tmp_path / "wt.json").unlink(missing_ok=True)
+        o = waitland.parse(["--check", "c1", "--thread", "Lean: t", "--part", "lean-77"])
+        assert waitland.thread_fired(o, 0, now_ms=1000) is wakes
+        capsys.readouterr()
+
+
+def test_general_only_replies_and_mentions(monkeypatch, tmp_path, capsys):
+    _fx(monkeypatch, tmp_path, [{"id": "c", "username": "bob", "body": "lean-77 progress", "created_at": 20}])
+    o = waitland.parse(["--check", "c1", "--thread", "general", "--part", "lean-77", "--name", "Sorbet82"])
+    assert not waitland.thread_fired(o, 0, now_ms=1000)
+    _fx(monkeypatch, tmp_path, [{"id": "c", "username": "bob", "body": "ping @mali", "created_at": 20}])
+    assert waitland.thread_fired(o, 0, now_ms=2000)
+
+
+def test_digest_zero_is_old_behaviour(monkeypatch, tmp_path, capsys):
+    _fx(monkeypatch, tmp_path, [{"id": "c", "username": "bob", "body": "anything", "created_at": 20}])
+    o = waitland.parse(["--check", "c1", "--thread", "Lean: t", "--digest-min", "0"])
+    assert waitland.thread_fired(o, 0, now_ms=1000)

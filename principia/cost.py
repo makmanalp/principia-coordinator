@@ -1,6 +1,7 @@
 """Spend so far for one worker: tokens, API-equivalent $, current context size. Stdlib, one transcript read.
 
-usage: principia cost me [--agent ID] [--ccusage]       the calling worker
+usage: principia cost me [--agent ID] [--ccusage] [--budget USD]   the calling worker
+         --budget USD   soft nudge only (never blocks, exit 0): one extra line at >= 60% and at >= 100% of USD
        principia cost <agent-id|worker-name> [--ccusage] any worker (coordinator)
 
 `me` finds your transcript in this order: --agent ID; the worktree folder name (.claude/worktrees/agent-<id>);
@@ -197,12 +198,34 @@ def line(label, t):
             f"{k(t['cache_read'])} w {k(t['cache_write'])}), context ~{k(t['context'])}, {t['turns']} turns")
 
 
+def nudge(cost, budget):
+    """One-line soft nudge at >= 60% / >= 100% of the budget; "" below 60% or without a budget."""
+    if not budget or budget <= 0:
+        return ""
+    pct = 100 * cost / budget
+    if pct >= 100:
+        return (f"NUDGE: {pct:.0f}% of ${budget:g} budget used. Past the plan: wrap up, or note why more is worth it "
+                f"(a soft check, not a stop).")
+    if pct >= 60:
+        return f"NUDGE: {pct:.0f}% of ${budget:g} budget used; is there a computation you can run now?"
+    return ""
+
+
 def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
     agent = None
     if "--agent" in a:
         i = a.index("--agent")
         agent = a[i + 1] if i + 1 < len(a) else None
+        del a[i:i + 2]
+    budget = None
+    if "--budget" in a:
+        i = a.index("--budget")
+        try:
+            budget = float(a[i + 1])
+        except (IndexError, ValueError):
+            print("cost: --budget needs a number of USD")
+            return 2
         del a[i:i + 2]
     exact = "--ccusage" in a
     a = [x for x in a if x != "--ccusage"]
@@ -216,6 +239,9 @@ def main(argv=None):
     print(line(label, t))
     print(f"  agent {path.stem.removeprefix('agent-')} · {', '.join(m.replace('claude-', '') for m in t['models']) or '?'}"
           f" · cost {'ccusage' if exact else 'list-rate estimate'}")
+    msg = nudge(t["cost"], budget)
+    if msg:
+        print(msg)
     return 0
 
 
