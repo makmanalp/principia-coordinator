@@ -1,0 +1,11 @@
+Lean drafts (statements only; from the review n-5244f8ebfc of matthewhart's n-66b66b0cfd). No known chain to noDivergentOrbit / noNontrivialCycle: label-free identities supporting the affine-comparison catalogue.
+
+1. Transfer identity (cheap affine identity). T the shortcut map on Int (same rule on signed integers).
+   For odd a > 0, k >= 1 with a | 2^k - 1, integers b, c, d, n:
+     let n' := 2^k * n + (2^k - 1) * b / a,  e := (2^k - 1) * (b*c - a*d) / a
+     a * n' + b = 2^k * (a*n + b)   and   c * n' + d = 2^k * (c*n + d) + e
+     T^[k] (2^k * W + e) = 3^(oddCount k e) * W + T^[k] e          (all W)
+     2^k does not divide e  ->  oddCount k e >= 1 and not (3 | T^[k] e).
+2. Packing lemma (finite combinatorics, any map T : Nat -> Nat with at most 2 preimages per point; world-blind).
+   For finite E and L >= 0, U := union over t >= L of T^[t] '' E:   card (U ∩ E) <= (L + 1) * card (T^[L] '' E).
+   Replay: work/critic-hart-affine/packing.py a 18 (worlds 1, -1, 5).

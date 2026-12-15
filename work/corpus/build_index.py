@@ -6,6 +6,7 @@ import extract
 st=json.load(open(sys.argv[1])); fs={}
 for l in open(sys.argv[2]):
     p=l.rstrip('\n').split('\t'); fs[p[0]]=p[1]
+OUT=sys.argv[4] if len(sys.argv)>4 else 'work/corpus/'  # prefix for INDEX.jsonl / graph.tsv outputs
 lk=json.load(open(sys.argv[3])) if os.path.exists(sys.argv[3]) else {}
 seedids={k for k,w in st['nodes'].items() if w['hop']==0}
 EXC=re.compile(r'wielandt|perron|nonlocal dispersal',re.I)
@@ -14,12 +15,12 @@ print('excluded',len(st['nodes'])-len(nodes))
 cnt={}
 for a,b,_ in st['edges']:
     if a in nodes and b in nodes: cnt.setdefault(b,set()).add(a)
-with open('work/corpus/graph.tsv','w') as g:
+with open(OUT+'graph.tsv','w') as g:
     g.write('from\tto\trelation\n'); seen=set()
     for a,b,r in st['edges']:
         if a in nodes and b in nodes and (a,b) not in seen: seen.add((a,b)); g.write(f'{a}\t{b}\t{r}\n')
 n=0
-with open('work/corpus/INDEX.jsonl','w') as f:
+with open(OUT+'INDEX.jsonl','w') as f:
     for k,w in sorted(nodes.items(),key=lambda kv:(kv[1]['hop'],kv[1]['year'] or 0)):
         venue=w.get('venue') or ''
         pre=bool(re.search(r'arxiv|zenodo|preprint|ssrn|hal|osf|researchgate|techrxiv',venue,re.I)) or (w.get('type') in ('preprint','dataset')) or (w.get('doi') or '').startswith('10.5281/zenodo') or (w.get('doi') or '').startswith('10.48550')
