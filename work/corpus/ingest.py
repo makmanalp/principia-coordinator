@@ -7,7 +7,7 @@ for l in open(SP+'/fetch.tsv'):
     k,res,path=l.rstrip('\n').split('\t')
     if k in mp or not res.startswith('pdf') or not path: continue
     w=nodes[k]
-    lk=('arxiv-'+re.sub(r'[/]','_',re.sub(r'v\d+$','',w['arxiv']))) if w['arxiv'] else 'oa-'+k.lower()
+    lk=('arxiv-'+re.sub(r'[/]','_',re.sub(r'v\d+$','',w['arxiv']))) if w['arxiv'] else 'oa-'+re.sub(r'[^a-z0-9]+','-',k.lower()).strip('-')
     d=f'work/library/{lk}'
     if not os.path.exists(d+'/text.txt'):
         au=', '.join((w['authors'] or [])[:3])

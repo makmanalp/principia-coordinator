@@ -1,4 +1,4 @@
-# Collatz prior-art corpus (Sorbet64, backlog #192, 2026-12-14)
+# Collatz prior-art corpus (Sorbet64, extended by Sorbet68; backlog #192, 2026-12-14/15)
 
 Local corpus of Collatz / 3x+1 / Syracuse / generalised-Collatz literature built by citation snowball
 from everything the project has cited. Answer "is this already known?" from disk first:
@@ -13,21 +13,22 @@ from everything the project has cited. Answer "is this already known?" from disk
   summaries, docs/*.md (ROSETTA etc.), docs/dossiers, every work/lit*/ memo, 1076 cached notes in log/notes_cache
   (arXiv ids only), plus DOIs in all of these. Free-text citations without an id (e.g. "Everett 1977" in a memo) were NOT
   resolved: gap.
-- `graph.tsv`  3802 edges `from  to  cites` (OpenAlex W-ids), restricted to kept nodes.
-- `INDEX.jsonl`  878 papers (98 seeds, 580 hop-1, 200 hop-2). Fields: key (OpenAlex id), citation, year,
+- `graph.tsv`  edges (7.3k raw, restricted to kept nodes; 4 hop-3/4 fresh nodes have no edges) `from  to  cites` (OpenAlex W-ids), restricted to kept nodes.
+- `INDEX.jsonl`  1166 papers (98 seeds, 580 hop-1, 227 hop-2, 8 hop-3, 253 hop-4 = found by direct arXiv/Zenodo/HAL search, not by citation). Fields: key (OpenAlex id), citation, year,
   refereed (y = has a journal/venue, preprint = arXiv/Zenodo/dataset, n = no venue), ids {arxiv,doi,oa}, hop, seed,
   cited_by_count, seeds_citing_or_cited (degree inside the kept graph), abstract, fulltext (y/n), access (how it was fetched or why not),
   library_key, statements [{kind,num,text<=300 chars}] (Theorem/Proposition/Lemma/Corollary/Conjecture/Claim/Problem),
   constants (decimal numbers with >=4 digits, deduped, <=40, years dropped).
-- `gaps.tsv`  the 326 abstract-only papers with the reason (no-oa-link = no open copy known to OpenAlex; 403/401 = publisher refused,
+- `gaps.tsv`  the 421 abstract-only papers with the reason (no-oa-link = no open copy known to OpenAlex; 403/401 = publisher refused,
   not retried or routed around; `-pdf`/`not-pdf` = link led to a landing page, not a PDF; 404; 0 = timeout).
 - Scripts (stdlib): `extract.py` (statements/constants; `--pdf` makes text via pdftotext or tools/pdf2txt.js), `oa.py`, `seed_resolve.py`,
-  `seed_build.py`, `snow.py` (rule below), `fetch.py` (open-access only), `ingest.py` (`./p lib add`), `build_index.py`.
+  `seed_build.py`, `snow.py` (rule below), `fetch.py` (open-access only), `ingest.py` (`./p lib add`), `build_index.py` (4th arg = output prefix), `fresh.py` (arXiv/Zenodo/HAL search for 2025+ items), `merge_fresh.py` (adds fresh.py hits to snow.json as hop 4). `snow.py hop3` = one more hop from every 2025-26 node. `oa.py` uses the principia tool's OpenAlex key via its own loader when configured (never printed).
 
-## Counts
-- seeds 117 (99 resolved + 17 library-only), snowballed new 780 (580 hop-1 + 200 hop-2), total in index 878 (2 off-topic "Collatz-Wielandt" papers dropped).
-- full text 552 (arXiv 206, Zenodo 52, other open-access PDFs 294); all added to the library (`work/library/arxiv-<id>` or `oa-w<id>`, stub summaries tagged "corpus snowball, abstract-level only").
-- abstract-only 326. 160 of the 552 full texts yielded no numbered statements (scans, unusual numbering, non-math papers): the regex needs `Theorem 3.2`-style headings at line start.
+## Counts (after Sorbet68's run, 2026-12-15)
+- total in index 1166: 646 from 2024 or earlier, 138 from 2025, 382 from 2026 (before: 622 / 87 / 169).
+- hop 2 finished (all 574 candidates expanded; +27 nodes). Hop 3: one more hop from every 2025-26 node (56 expanded, +8 nodes, converged: a second pass found nothing). Fresh search (hop 4): 253 items from 2025-26 not linked by any indexed citation (Zenodo ~220, arXiv ~27, HAL ~6); 21 were resolved to OpenAlex ids, the rest carry synthetic keys (`doi:...`, `ax:...`, `hal:...`) with the source's own metadata and no refs.
+- full text 745 (the 193 new ones: Zenodo 155, arXiv 32, other OA 6), all in the library; abstract-only 421 (gaps.tsv).
+- The many fresh 2026 Zenodo items are AI-assisted and UNREFEREED; Zenodo's per-version DOIs were deduplicated by title only, so near-duplicate versions may remain.
 
 ## Relevance rule (title or abstract, case-insensitive)
 `collatz | 3x+1 | 3n+1 | 3x(n)+-1 | syracuse (conjecture|problem|map|function|sequence|random) | hailstone | terras | wirsching | 3x+k | qx+r | ulam problem | kakutani`.
@@ -36,11 +37,7 @@ are only passing mentions (e.g. an abstract that says "like the Collatz problem"
 included and UNREFEREED. Not reviewed paper by paper; the abstracts in INDEX are the source's own.
 
 ## Snowball method and its limits
-References and citing works via OpenAlex (keyless, generic UA, 0.35 s pacing). Hop 1: all 99 seeds. Hop 2: hop-1 items from 2015 or
-with >=2 kept-graph links, 400 of 533 candidates done: **OpenAlex's keyless daily credit ran out (HTTP 429, retry after ~22 h)**, so
-133 hop-2 candidates were not expanded, and Semantic Scholar/arXiv were not used as a fallback. Rerun `snow.py hop2` (resumable from
-state; state file lives in the session scratchpad, so re-derive it with `seed_resolve.py`/`snow.py hop1` if needed) after the quota resets or with a key.
-Citing-work lists were capped at 600 (hop 1) and 400 (hop 2) per paper. Coverage of pre-2000 items is thin (OpenAlex abstracts/links missing).
+References and citing works via OpenAlex (generic UA, 0.35 s pacing; the keyless daily quota ran out at the first run, the second run used the tool's configured key). Hop 1: all 99 seeds. Hop 2: hop-1 items from 2015 or with >=2 kept-graph links (574 candidates, all done). Hop 3: every 2025-26 node. Citing-work lists capped at 600 (hop 1), 400 (hop 2/3) per paper. Hop-4 fresh nodes were not themselves snowballed (no refs/cites pulled) and Crossref/Semantic Scholar were not needed. Coverage of pre-2000 items is thin (OpenAlex abstracts/links missing). snow.json (local copy in this folder) resumes the state; scripts read/write it in the session scratchpad (`SP` in snow.py).
 
 ## Gaps and cautions
 - Paywalled/403 and no-link items: see gaps.tsv; only the abstract is indexed. Nothing was fetched around a block.
