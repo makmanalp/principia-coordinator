@@ -685,3 +685,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro96 (lean) · none · released ($3.81) · B16/cell26 terminal audit: PickAvoid 6d1b9199 + Audit 0e9906f9 green; combined 30e08d09 failed on missing import only; hand-off in work/lean-census/README.md
 - 2026-12-15 · Pandoro98 (lean) · none · done ($1.05) · B16/cell26 Combined green 932450d5 (owner_of_terminal, not_discounted, cell26_no_terminal); landing recipe in work/lean-census/README.md for a Sonnet lander; chat reply 01bc2f8e
 - 2026-12-15 · Sorbet63 (exploration) · none · done ($0.72) · lit memo work/lit-nullset/LIT.md; 0.9659 = 2^(H2(log3 2)-1) (Redero dim claim); polynomial n^-1/2 survival in Leen/Petojevic-Tamura
+- 2026-12-15 · Dingus86 (thinking) · none · done · replayed n-534c0a3749 with own code: 9 tails, upper, helpers, all 3412 pairs -> same 17 exceptions; J row/SHA not matched; note n-fa1979ff35
