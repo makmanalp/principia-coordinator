@@ -1,0 +1,97 @@
+donors replayed (both contacts exact as forms and on 23 integers each): 42
+straight clocks 62/42 odd=20  D = 82032132551741324998066 + 2^62*3^9 w  on v = 0 mod 3^0  [six]  D/S <= 2^18.42  fee: >= 2^94
+straight clocks 62/42 odd=21  D = 27344044183913774999218 + 2^62*3^8 w  on v = 0 mod 3^0  [other(h%32=27)]  D/S <= 2^16.83  fee: not an open family
+straight clocks 64/42 odd=24  D = 4050969508727966664082 + 2^64*3^5 w  on v = 0 mod 3^0  [one]  D/S <= 2^14.08  fee: Carry (Shield) 2^30 / else >= 2^96
+      Carry Edge target b729_408[4] on w = 8054 mod 19683 (gate parameter 14744118836892007 + 36028797018963968 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_651[15] on w = 21176 mod 59049 (gate parameter 12921105616511550 + 36028797018963968 u, natural from u = 0); CheapSix parent classes: none
+straight clocks 64/42 odd=25  D = 1350323169575988879154 + 2^64*3^4 w  on v = 0 mod 3^0  [five]  D/S <= 2^12.49  fee: Floor 1 / Middle 2^65 / else >= 2^94
+      no catalogue congruence at all on this line (not Foot / LowDonors / ray / Image / Carry target)
+straight clocks 66/42 odd=23  D = 48611634104735599998610 + 2^66*3^6 w  on v = 0 mod 3^0  [one]  D/S <= 2^17.66  fee: Carry (Shield) 2^30 / else >= 2^96
+      no catalogue congruence at all on this line (not Foot / LowDonors / ray / Image / Carry target)
+straight clocks 66/42 odd=24  D = 16203878034911866657810 + 2^66*3^5 w  on v = 0 mod 3^0  [one]  D/S <= 2^16.08  fee: Carry (Shield) 2^30 / else >= 2^96
+      no catalogue congruence at all on this line (not Foot / LowDonors / ray / Image / Carry target)
+straight clocks 67/42 odd=25  D = 10802585356607911033522 + 2^67*3^4 w  on v = 0 mod 3^0  [other(h%32=27)]  D/S <= 2^15.49  fee: not an open family
+straight clocks 67/42 odd=26  D = 3600861785535970336690 + 2^67*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^13.91  fee: >= 2^94
+straight clocks 69/42 odd=27  D = 4801149047381293822834 + 2^69*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^14.32  fee: >= 2^640
+straight clocks 71/42 odd=25  D = 172841365705726577751922 + 2^71*3^4 w  on v = 0 mod 3^0  [raised]  D/S <= 2^19.49  fee: >= 2^640
+straight clocks 71/42 odd=27  D = 19204596189525175170706 + 2^71*3^2 w  on v = 0 mod 3^0  [one]  D/S <= 2^16.32  fee: Carry (Shield) 2^30 / else >= 2^96
+      Carry Edge target b243_189[4] on w = 13707 mod 19683 (gate parameter 3136458368990680 + 4503599627370496 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_71[3] on w = 12753 mod 19683 (gate parameter 182386056598117 + 281474976710656 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_674[6] on w = 9103209 mod 14348907 (gate parameter 11702952938725288843 + 18446744073709551616 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b243_203[4] on w = 2394262 mod 14348907 (gate parameter 6156058441254709223 + 36893488147419103232 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_652[5] on w = 39060 mod 59049 (gate parameter 2979130407450891 + 4503599627370496 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_1775[7] on w = 37620 mod 59049 (gate parameter 179331453502761 + 281474976710656 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b6561_858[12] on w = 1275927 mod 4782969 (gate parameter 4920942514240092624 + 18446744073709551616 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_141[13] on w = 363592 mod 531441 (gate parameter 3081201611654669 + 4503599627370496 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b19683_12894[7] on w = 53941495 mod 129140163 (gate parameter 3852577489347523218 + 9223372036854775808 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b59049_8561[5] on w = 3363427 mod 43046721 (gate parameter 351885864985448 + 4503599627370496 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b59049_28244[5] on w = 17712334 mod 43046721 (gate parameter 1853085740775613 + 4503599627370496 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b59049_54488[13] on w = 8146396 mod 43046721 (gate parameter 852285823582169 + 4503599627370496 u, natural from u = 0); CheapSix parent classes: none
+straight clocks 72/42 odd=27  D = 38409192379050350597362 + 2^72*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^17.32  fee: >= 2^640
+straight clocks 73/42 odd=24  D = 2074096388468718933268402 + 2^73*3^5 w  on v = 0 mod 3^0  [six]  D/S <= 2^23.08  fee: >= 2^94
+straight clocks 73/42 odd=25  D = 691365462822906304648114 + 2^73*3^4 w  on v = 0 mod 3^0  [six]  D/S <= 2^21.49  fee: >= 2^94
+straight clocks 73/42 odd=27  D = 76818384758100701192050 + 2^73*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^18.32  fee: >= 2^640
+straight clocks 73/42 odd=27  D = 76818384758100701222290 + 2^73*3^2 w  on v = 0 mod 3^0  [one]  D/S <= 2^18.32  fee: Carry (Shield) 2^30 / else >= 2^96
+      Carry Edge target b729_408[4] on w = 305079 mod 531441 (gate parameter 10589568561551801263 + 18446744073709551616 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_651[15] on w = 1545108 mod 1594323 (gate parameter 17877323800069140566 + 18446744073709551616 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_674[6] on w = 3012073 mod 14348907 (gate parameter 15489111869771534453 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b243_203[4] on w = 4922063 mod 14348907 (gate parameter 50621864450766303675 + 147573952589676412928 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b6561_858[12] on w = 3446737 mod 4782969 (gate parameter 53172907454797932686 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b19683_12894[7] on w = 107489540 mod 129140163 (gate parameter 30708216647541666975 + 36893488147419103232 u, natural from u = 0); CheapSix parent classes: none
+straight clocks 74/42 odd=25  D = 1382730925645812622182706 + 2^74*3^4 w  on v = 0 mod 3^0  [five]  D/S <= 2^22.49  fee: Floor 1 / Middle 2^65 / else >= 2^94
+      Middle via Foot(b) Foot.b729_293[3] on w = 4302 mod 177147  [price fails on this line: needs D/S < 2^0]
+straight clocks 74/42 odd=27  D = 153636769516201402444210 + 2^74*3^2 w  on v = 0 mod 3^0  [six]  D/S <= 2^19.32  fee: >= 2^94
+straight clocks 74/42 odd=27  D = 153636769516201402444498 + 2^74*3^2 w  on v = 0 mod 3^0  [one]  D/S <= 2^19.32  fee: Carry (Shield) 2^30 / else >= 2^96
+      Carry Edge target b243_89[10] on w = 2689 mod 6561 (gate parameter 30251465002663924813 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_976[6] on w = 42433 mod 59049 (gate parameter 53024936031846901528 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b243_125[4] on w = 5848 mod 6561 (gate parameter 65778527663141579777 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_8[17] on w = 7063 mod 19683 (gate parameter 26480927510852020818 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_232[9] on w = 7765 mod 19683 (gate parameter 29112561781998513778 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_695[2] on w = 272604 mod 531441 (gate parameter 4731167610445875577 + 9223372036854775808 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_718[12] on w = 1204 mod 19683 (gate parameter 4516903017052444956 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_727[4] on w = 90421 mod 531441 (gate parameter 12554467694779333057 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b243_65[4] on w = 4957 mod 6561 (gate parameter 55758074092237625813 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b243_203[4] on w = 950767 mod 14348907 (gate parameter 19556692024985622978 + 295147905179352825856 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_170[18] on w = 11437 mod 19683 (gate parameter 42878033354149400032 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b729_656[11] on w = 4876 mod 19683 (gate parameter 18282374589203331210 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_1142[26] on w = 57364 mod 59049 (gate parameter 71682548236257293926 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b6561_6245[5] on w = 77047 mod 177147 (gate parameter 32092735667067787581 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b59049_8432[20] on w = 490390 mod 1594323 (gate parameter 22695816335743363258 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b59049_33218[10] on w = 1336759 mod 1594323 (gate parameter 61866680294731546936 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b59049_41237[26] on w = 1376125 mod 1594323 (gate parameter 63688580943986811293 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+straight clocks 74/42 odd=27  D = 153636769516201402465522 + 2^74*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^19.32  fee: >= 2^640
+crossed  clocks 74/42 odd=25  D = 153636769516201402443922 + 2^74*3^2 w  on v = 0 mod 3^0  [one]  D/S <= 2^19.32  fee: Carry (Shield) 2^30 / else >= 2^96
+      Carry Edge target b2187_674[6] on w = 14062626 mod 14348907 (gate parameter 144629652695888416599 + 147573952589676412928 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b243_203[4] on w = 668714 mod 14348907 (gate parameter 13755040923647242111 + 295147905179352825856 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b6561_858[12] on w = 4714020 mod 4782969 (gate parameter 145446624753795753268 + 147573952589676412928 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b19683_12894[7] on w = 16080185 mod 129140163 (gate parameter 9187755912111080136 + 73786976294838206464 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b59049_44039[8] on w = 478908 mod 1594323 (gate parameter 84550541214404 + 281474976710656 u, natural from u = 0); CheapSix parent classes: none
+straight clocks 75/42 odd=24  D = 8296385553874875733059250 + 2^75*3^5 w  on v = 0 mod 3^0  [other(h%32=27)]  D/S <= 2^25.08  fee: not an open family
+straight clocks 75/42 odd=27  D = 307273539032402804928370 + 2^75*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^20.32  fee: >= 2^640
+straight clocks 76/42 odd=26  D = 1843641234194416829315506 + 2^76*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^22.91  fee: >= 2^94
+straight clocks 77/42 odd=26  D = 3687282468388833658668082 + 2^77*3^3 w  on v = 0 mod 3^0  [five]  D/S <= 2^23.91  fee: Floor 1 / Middle 2^65 / else >= 2^94
+      Middle via Foot(b) Foot.b19683_11115[3] on w = 401965 mod 531441  [price fails on this line: needs D/S < 2^0]
+straight clocks 77/42 odd=27  D = 1229094156129611219019442 + 2^77*3^2 w  on v = 0 mod 3^0  [other(h%32=27)]  D/S <= 2^22.32  fee: not an open family
+straight clocks 78/42 odd=25  D = 22123694810333001952245682 + 2^78*3^4 w  on v = 0 mod 3^0  [six]  D/S <= 2^26.49  fee: >= 2^94
+straight clocks 78/42 odd=25  D = 22123694810333001954926386 + 2^78*3^4 w  on v = 0 mod 3^0  [five]  D/S <= 2^26.49  fee: Floor 1 / Middle 2^65 / else >= 2^94
+      no catalogue congruence at all on this line (not Foot / LowDonors / ray / Image / Carry target)
+straight clocks 78/42 odd=27  D = 2458188312259222437369778 + 2^78*3^2 w  on v = 0 mod 3^0  [six]  D/S <= 2^23.32  fee: >= 2^94
+crossed  clocks 78/42 odd=25  D = 2458188312259222437475186 + 2^78*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^23.32  fee: >= 2^640
+straight clocks 80/42 odd=26  D = 29498259747110669260748722 + 2^80*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^26.91  fee: >= 2^94
+crossed  clocks 80/42 odd=25  D = 9832753249036889666204530 + 2^80*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^25.32  fee: >= 2^640
+straight clocks 81/42 odd=26  D = 58996519494221338499553202 + 2^81*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^27.91  fee: >= 2^94
+crossed  clocks 81/42 odd=24  D = 58996519494221338539080626 + 2^81*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^27.91  fee: >= 2^94
+straight clocks 82/42 odd=26  D = 117993038988442677078644146 + 2^82*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^28.91  fee: >= 2^94
+crossed  clocks 83/42 odd=24  D = 235986077976885354154757554 + 2^83*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^29.91  fee: >= 2^94
+straight clocks 86/42 odd=27  D = 629296207938360944498800018 + 2^86*3^2 w  on v = 0 mod 3^0  [one]  D/S <= 2^31.32  fee: Carry (Shield) 2^30 / else >= 2^96
+      Carry Edge target b729_408[4] on w = 59434 mod 531441 (gate parameter 16900368453674691133663 + 151115727451828646838272 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_651[15] on w = 1476610 mod 1594323 (gate parameter 139958547219517027567462 + 151115727451828646838272 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b2187_674[6] on w = 7843377 mod 14348907 (gate parameter 330410604124748669508277 + 604462909807314587353088 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b243_203[4] on w = 5962418 mod 14348907 (gate parameter 502346426808896094766651 + 1208925819614629174706176 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b6561_858[12] on w = 795090 mod 4782969 (gate parameter 100482140114804663420750 + 604462909807314587353088 u, natural from u = 0); CheapSix parent classes: none
+      Carry Edge target b19683_12894[7] on w = 101991056 mod 129140163 (gate parameter 238693407218112465443007 + 302231454903657293676544 u, natural from u = 0); CheapSix parent classes: none
+straight clocks 87/42 odd=26  D = 3775777247630165666967084466 + 2^87*3^3 w  on v = 0 mod 3^0  [six]  D/S <= 2^33.91  fee: >= 2^94
+straight clocks 88/42 odd=27  D = 2517184831753443777973310386 + 2^88*3^2 w  on v = 0 mod 3^0  [six]  D/S <= 2^33.32  fee: >= 2^94
+straight clocks 92/42 odd=27  D = 40274957308055100428042832754 + 2^92*3^2 w  on v = 0 mod 3^0  [raised]  D/S <= 2^37.32  fee: >= 2^640
+straight clocks 92/42 odd=27  D = 40274957308055100447648901042 + 2^92*3^2 w  on v = 0 mod 3^0  [six]  D/S <= 2^37.32  fee: >= 2^94
+straight clocks 93/42 odd=27  D = 80549914616110200895438481074 + 2^93*3^2 w  on v = 0 mod 3^0  [other(h%32=27)]  D/S <= 2^38.32  fee: not an open family
