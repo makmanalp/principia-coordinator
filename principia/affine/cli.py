@@ -12,6 +12,9 @@
         leaf-count estimate from random root-to-leaf walks (E[2^depth], 95% CI) to size a run before launching
   principia affine contacts [--depth D]   anton's first-contact template counts per depth
   principia affine pool CONFIG --out FILE generate (or re-check) the helper pool only
+  principia affine pairs --S0 A --S1 B --clock K [--c 1 --e 0] [--max-clock N] [--budget NODES] [--residue r/m] [--out F.tsv]
+        complete pruned census of callers D(w) whose arms D and 9D-1 meet the heads of the source line (straight and
+        crossed), TSV + JSON summary with honest partial coverage; `pairs --replay F.tsv [--perturb]` re-checks it exactly
   principia affine compile                compile the C core (cc -O2) and print its path
 Long runs: start them with `./p jobs run <name> --owner <you> -- ./p affine run ...`.
 """
@@ -65,6 +68,23 @@ def main(argv=None):
     p.add_argument("config")
     p.add_argument("--out", required=True)
     sub.add_parser("compile", help="compile the C core")
+    p = sub.add_parser("pairs", help="pair-law caller census (D and 9D-1 meet the source heads), or --replay a TSV")
+    p.add_argument("--S0", help="source line S(k) = S0 + S1 k (ints or '2^31*3^22')")
+    p.add_argument("--S1")
+    p.add_argument("--clock", type=int, help="source clock K (2^K must divide S1)")
+    p.add_argument("--sub", default="0,1", help="restrict to k = R + M w, as 'R,M' (default 0,1)")
+    p.add_argument("--c", type=float, default=1.0, help="price bound D < c 2^e S (slopes, log2), default c=1")
+    p.add_argument("--e", type=int, default=0)
+    p.add_argument("--max-clock", type=int, default=64, help="clock bound K for callers (<= 190)")
+    p.add_argument("--budget", type=int, default=0, help="node budget over both orientations (0 = none)")
+    p.add_argument("--residue", help="donor residue filter 'r/m', m = 2^a 3^b: keep callers with D = r mod m (clock >= a, D slope divisible by 3^b)")
+    p.add_argument("--kinds", default="SX", help="S straight, X crossed")
+    p.add_argument("--omax-drop", type=int, default=0, help="lower the odd-step bound (e.g. 2 when D = 1 mod 9 is known)")
+    p.add_argument("--engine", choices=["auto", "c", "py"], default="auto")
+    p.add_argument("--out", help="TSV output (default: stdout)")
+    p.add_argument("--summary", help="write the JSON summary here (default: last line on stderr)")
+    p.add_argument("--replay", metavar="TSV", help="replay mode: exact identity + random big samples for every caller in TSV")
+    p.add_argument("--perturb", action="store_true", help="with --replay: +2^20, +2^K, slope x3 must break every contact")
     p = sub.add_parser("ternary", help="ternary (3-adic class) forest on a line b = A + S n from a hop pool")
     p.add_argument("pool", help="pool JSON, or leaves119.json (anton's leaves, extract.py format) with --from-leaves")
     p.add_argument("--from-leaves", action="store_true", help="POOL is a leaves file: build the pool from its hops")
@@ -166,6 +186,8 @@ def main(argv=None):
         e = estimate.estimate(lab.L, a.limit or cfg.limit, a.n, a.seed, dom)
         print(estimate.report(e))
         return 0
+    if a.cmd == "pairs":
+        return _pairs(a)
     if a.cmd == "contacts":
         for d, n in enumerate(contacts.template_counts(a.depth), 1):
             print("%d\t%d" % (d, n))
@@ -241,6 +263,38 @@ def main(argv=None):
         return 0
     ap.print_help()
     return 0
+
+
+
+
+def _pairs(a):
+    from . import pairs
+    if a.replay:
+        src, rows = pairs.read_tsv(a.replay)
+        if src is None:
+            print("no '# source' header in %s" % a.replay)
+            return 1
+        rep = pairs.replay(src, rows, perturb=a.perturb)
+        for r in rep["report"]:
+            print("%s clock %d %s identity %s integers %d/%d%s" % (r["kind"], r["clock"], "ok" if r["ok"] else "FAIL", r["identity"],
+                  r["integers"], rep["samples"], ("  perturb broken: %s" % r["perturb_broken"]) if r["perturb_broken"] else ""))
+        print("replay: %d callers, %d failures" % (rep["callers"], rep["failures"]))
+        return 1 if rep["failures"] else 0
+    if not (a.S0 and a.S1 and a.clock):
+        print("need --S0, --S1 and --clock (or --replay)")
+        return 2
+    sub = tuple(int(x) for x in a.sub.split(","))
+    src = pairs.Source(config.parse_int(a.S0), config.parse_int(a.S1), a.clock, sub)
+    rows, sm = pairs.census(src, pairs.parse_bound(a.c, a.e), a.max_clock, a.budget, pairs.parse_residue(a.residue), a.engine,
+                            tuple(a.kinds.upper()), a.omax_drop)
+    if a.out:
+        pairs.write_tsv(a.out, src, rows, sm)
+    else:
+        pairs.write_tsv("/dev/stdout", src, rows, sm)
+    if a.summary:
+        json.dump(sm, open(a.summary, "w"), indent=1)
+    print(json.dumps(sm), file=sys.stderr)
+    return 0 if sm["complete"] else 3
 
 
 if __name__ == "__main__":

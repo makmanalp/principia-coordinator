@@ -271,3 +271,6 @@
 - **Tao Prop 1.9 / 1.14 and the Leen Brownian theorem:** they need the Syracuse random-variable and Brownian-limit machinery, and are too costly to define faithfully here.
 - **Matthews:** about generalised maps; skipped for budget.
 - **Korec variants:** the only local Korec text is the 1994 paper, which is already pilot stub 2.
+
+## Update 15 Dec 2026 (maintainer)
+anton (human chat, 16:06 UTC): Mazur's positive-density result "can be accepted as being right"; it has been checked by Kontorovich and other Collatz researchers. So the "landed result is stronger" relations above (stubs via `BasinOneMass.basinOne_lower_density`: Krasikov–Lagarias, Wirsching, Sander, Allikvere) stand on an expert-checked, not yet journal-refereed, foundation.

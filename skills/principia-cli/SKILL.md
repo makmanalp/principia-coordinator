@@ -69,6 +69,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 
 - 2-adic forest from a ray config: `./p affine run CONFIG --out DIR`; size it first with `./p affine estimate CONFIG`.
 - Cross-check someone else's: `./p affine check-export DIR` (write an adapter for their format; never run their code).
+- Callers meeting a head pair (D and 9D-1; pair-law census, budget, replay+perturb): `./p affine pairs --S0 A --S1 B --clock K [--budget N]`, `--replay F.tsv --perturb`.
 - 3-adic classes: `./p affine ternary|ternary-scan|ternary-gen`. Details: principia/affine/README.md.
 
 ## Backlog, lines, tracking (mostly coordinator)

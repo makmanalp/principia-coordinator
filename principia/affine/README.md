@@ -20,6 +20,7 @@ engine gives the same leaves and witness chains (tests check this byte for byte)
 | `export.py` | `check-export`: strict data-only verifier of a package (ours or foreign), stage by stage |
 | `maps.py`, `mapforest.py` | other step maps: `[map]` presets / branch tables, and the generic class forest with its verifier (see "Other maps") |
 | `config.py`, `ray.py`, `cli.py` | ray configs, the run pipeline, `./p affine …` |
+| `pairs.py` + `pairs.c` | `pairs`: complete pruned census of callers D(w) whose arms D and 9D-1 meet the heads of a source line (pair law 3^a m = 3^b n - g, straight and crossed), node budget with partial-coverage report, exact replay + perturbation control |
 | `lean.py` | Lean shard export: stub (TODO, the format is still moving) |
 
 ## Run a new ray
@@ -173,3 +174,21 @@ A new price is a `Price` subclass with `fit(A, S, X, Y, cls) -> ''|reason` (and 
 - **Dingus33** (work/sieve2k-pool): lib.py, gen.py, replay.py, and forest.c (the C core here, logic unchanged).
 - Optional future ideas from the library scout (work/affine-scout/MEMO.md; not used yet): Barina's xbarin02/collatz
   128-bit kernel (MIT), and xbarin02/collatz-sieve's pattern-plus-index sieve compression (ideas only) for compact leaf storage.
+
+## Pair census (`affine pairs`)
+
+Callers whose two arms D and 9D-1 meet the heads x = T^K S, y = T^K(9S-1) = 3^TB x - G of a source line S(k) = S0 + S1 k
+(Dingus106's pairdfs.c, Pandoro107's pair95.c; whole line only, a sub-line is chosen with `--sub R,M`: k = R + M w).
+
+```
+./p affine pairs --S0 52901429920393701682 --S1 "2^31*3^23" --clock 31 --max-clock 31 \
+     --c 1 --e 0 --residue 82/288 --omax-drop 2 --budget 0 --out callers.tsv    # D <= S, donor D = 82 mod 288
+./p affine pairs --replay callers.tsv --perturb       # exact affine identities + 20 random big w each; +2^20, +2^K, slope x3 must break
+```
+
+TSV: kind (S straight, X crossed), clock, odd steps, D0, D1 (D = D0 + D1 w), D1 as 2^a*3^b, log2(D0/S0), log2(D1/S1), word;
+header lines carry the source and the JSON summary. Price bound D1/S1 <= 2^e c (slopes). Complete for every caller with
+clock <= `--max-clock` unless `--budget` hit: then the summary gives nodes, frontier (pending subtrees) and a status per
+top-level branch, and the exit code is 3. The tree is large (about 6e8 nodes per orientation to clock 34 on the example, 1e10 to
+clock 129); size runs with `--budget` and start long ones with `./p jobs run`. `--residue r/m` (m = 2^a 3^b) only filters leaves,
+it does not prune. C core compiled on demand (cache dir as forest.c); `--engine py` is a slower twin with identical output.

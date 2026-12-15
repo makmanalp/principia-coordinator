@@ -39,7 +39,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   cost me|<agent|name>  spend so far: tokens, API-equivalent $, context size        (principia/cost.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
   controls <cmd>        cheap-test controls on a candidate: check | template | list | run | matrix | cycle  (principia/controls)
-  affine <cmd>          2-adic affine forests from a ray config: run | replay | rd | manifest | contacts  (principia/affine)
+  affine <cmd>          2-adic affine forests from a ray config: run | replay | rd | manifest | contacts | pairs  (principia/affine)
   checkpoint [msg]      commit work/, docs/, NOTES.md, README and the kept log/ files in one local commit
 
 Configuration: principia.toml in the repo root (copy principia.example.toml).

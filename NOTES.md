@@ -749,3 +749,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro107 (jump) · none · done ($5.65) · B17 rec95 short: complete D<S census = S + one crossed clock-48 five caller (D/S=2^-0.43) per line; partial 2^65 straight list 17k/line; chat e330d91c
 - 2026-12-15 · Dingus109 (critic) · none · done ($6.56) · finite choice lemma: no gap found on line-by-line read; P(0.5),P(0.7) certified at q=1/2; world rows steady incl 5x+1 (exp 0.65092); prior claim El Jaouhari 23377671 Thm A/D; note n-061f3e65d2, reply 0e528e53
 - 2026-12-15 · Sorbet88 (review) · none · done ($0.59) · n-4ef21df81f replay clean; note n-6cce25530d
+- 2026-12-15 · Dingus110 (research) · none · done ($8.72) · anton one-family: P(x)=>P(3x) on x=5 mod 8 case split with smaller calls; open share 0.605 at depth 23 (0.914 on x=13 mod 96); note n-20420ee539, replies 7f831631, 9da1c953
