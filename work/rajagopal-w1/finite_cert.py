@@ -19,6 +19,9 @@ LOWH = {-4: 541, -3: 106, -2: 78, -1: 1408, 1: 136, 2: 774, 3: 217, 4: 181}
 COLS = [(256, 32), (1024, 32), (4096, 32), (16384, 32), (65536, 64), (262144, 24), (1048576, 12)]
 out = sys.argv[1]
 maxcol = int(sys.argv[2]) if len(sys.argv) > 2 else len(COLS)
+if len(sys.argv) > 3:   # variant: override the J row, e.g. 64,64,64,64,64,24,12
+    COLS = [(H, int(v)) for (H, _), v in zip(COLS, sys.argv[3].split(','))]
+print('columns', COLS[:maxcol], flush=True)
 
 pairs = [(r, c) for c in sorted(LOWH) for r in range(LOWH[c] - 3) if 2 ** r + c >= 0]
 print('pairs', len(pairs), flush=True)
@@ -52,8 +55,7 @@ for H, J in COLS[:maxcol]:
         if (r, c) == (29, -3) and H == COLS[-1][0]:
             # the note's one special instruction: j = 30 at the last column
             js = js + [30]
-            As[30] = (base_c[c] * G[r] * pow(3, 2 ** H - 0, 1 << H)) & mask  # placeholder, fixed below
-            As[30] = pow(3, 808 + 66 * (2 ** r + c) - 30, 1 << H)
+            As[30] = (3 ** (808 + 66 * c - 30) * G[r]) & mask
         for j in js:
             x, o = tag(As[j] - 1, H)
             if o != on + j:
@@ -86,5 +88,7 @@ with open(out, 'w') as f:
         f.write('%d %d %d %d\n' % tp)
 data = ''.join('%d %d %d %d\n' % tp for tp in tuples).encode()
 print('witnesses', len(tuples), 'sha256', hashlib.sha256(data).hexdigest(), flush=True)
-print('unresolved (r,c):', sorted(remaining), flush=True)
-print('unresolved t:', sorted(set(2 ** r + c for r, c in remaining if r < 20)), flush=True)
+print('unresolved count', len(remaining), flush=True)
+if len(remaining) <= 40:
+    print('unresolved (r,c):', sorted(remaining), flush=True)
+    print('unresolved small t:', sorted(set(2 ** r + c for r, c in remaining if r < 20)), flush=True)

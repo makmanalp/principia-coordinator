@@ -125,7 +125,8 @@ theorem arms_eq_at_clock {e D X Y : ℤ} {c k : ℕ} (h : Inv e D (T^[c] X) (T^[
 /-- `(0, 0)` is absorbing. -/
 theorem step_origin (X : ℤ) : step 0 0 X = (0, 0) := by
   unfold step
-  rw [if_pos (⟨0, by norm_num⟩ : Even (0 : ℤ))]
+  have h0 : Even (0 : ℤ) := ⟨0, by norm_num⟩
+  rw [if_pos h0]
   split_ifs <;> first | rfl | decide
 
 theorem run_origin : ∀ (n : ℕ) (X : ℤ), run 0 0 X n = (0, 0)

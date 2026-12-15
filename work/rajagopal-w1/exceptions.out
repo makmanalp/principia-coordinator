@@ -1,0 +1,32 @@
+PASS E1 L0 reaches 1 at t=5: first at step 8941 (note: 8941)
+PASS E1 L0 reaches 1 at t=8: first at step 11095 (note: 11095)
+PASS E1 L0 reaches 1 at t=17: first at step 14471 (note: 14471)
+PASS E1 L0 reaches 1 at t=253: first at step 135264 (note: 135264)
+PASS E2 A formal exits at t=0: Y -> 3^401+1, R(Y) -> 3^807-1
+PASS E2 A period: +66 steps adds 33 / 66 to the exponents, offsets kept
+PASS E3 A fee: F*2^d < 81*3^e  (256 < 6561)
+PASS E4 A at (r,c)=(667,-1): t mod 3^e, unit, residue 532, row conditions
+PASS E2 B formal exits at t=0: Y -> 3^802-1, R(Y) -> 3^805-1
+PASS E2 B period: +66 steps adds 66 / 66 to the exponents, offsets kept
+PASS E3 B fee: F*2^d < 81*3^e  (331776 < 531441)
+PASS E4 B at (r,c)=(34,-2): t mod 3^e, unit, residue 523, row conditions, hit(n,1,2,1,256)
+PASS E2 C formal exits at t=0: Y -> 3^805-1, R(Y) -> 3^799-1
+PASS E2 C period: +66 steps adds 66 / 66 to the exponents, offsets kept
+PASS E3 C fee: F*2^d < 81*3^e  (81 < 243)
+PASS E4 C at (r,c)=(145,+2): t mod 3^e, unit, residue 820, row conditions, hit(n,1,2,1,256)
+PASS E4 C at (r,c)=(167,+2): t mod 3^e, unit, residue 820, row conditions, hit(n,1,2,1,256)
+PASS E4 C at (r,c)=(477,+2): t mod 3^e, unit, residue 820, row conditions, hit(n,1,2,1,256)
+PASS E4 C at (r,c)=(165,-4): t mod 3^e, unit, residue 820, row conditions, hit(n,1,2,1,256)
+PASS E4 C at (r,c)=(215,-4): t mod 3^e, unit, residue 820, row conditions, hit(n,1,2,1,256)
+PASS E2 D formal exits at t=0: Y -> 3^805-1, R(Y) -> 3^793-1
+PASS E2 D period: +66 steps adds 66 / 66 to the exponents, offsets kept
+PASS E3 D fee: F*2^d < 81*3^e  (648 < 729)
+PASS E4 D at (r,c)=(572,+2): t mod 3^e, unit, residue 1108, row conditions, hit(n,1,2,1,256)
+PASS E4 D at (r,c)=(758,+2): t mod 3^e, unit, residue 1108, row conditions, hit(n,1,2,1,256)
+PASS E4 D at (r,c)=(108,-4): t mod 3^e, unit, residue 1108, row conditions, hit(n,1,2,1,256)
+PASS E5 A actual integers at least grade t=55 (a=4442): unit, residue, price bound, both exits at clock a+1
+PASS E5 B actual integers at least grade t=2219 (a=147266): unit, residue, price bound, both exits at clock a+12
+PASS E5 C actual integers at least grade t=1 (a=878): unit, residue, price bound, both exits at clock a+0
+PASS E5 D actual integers at least grade t=6 (a=1208): unit, residue, price bound, both exits at clock a+3
+PASS E6 K(3^401+1) < 81000(2^812-12) and 3^33 < 2^66 ratio 0.0000
+FAILS: []

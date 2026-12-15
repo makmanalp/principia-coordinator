@@ -1,0 +1,14 @@
+Research question (number theory / dynamics; please search broadly and read primary sources, including arXiv preprints from 2024–2026):
+
+Let T be the Collatz shortcut map on the 2-adic integers Z_2: T(x) = x/2 for even x, (3x+1)/2 for odd x. Fix integers e ≥ 1 and D, and pair each x with y = 3^e·x − D. Say the pair COALESCES AT EQUAL TIME if T^k(x) = T^k(y) for some k, and AT UNEQUAL TIMES if T^a(x) = T^b(y) with a ≠ b.
+
+A recent unrefereed argument shows that the set E of x in Z_2 whose pair never coalesces at equal time has Haar measure zero. It tracks the "offset" between the two orbits as a Markov chain on states (e, D): a Lyapunov bound E[sqrt|b'|] ≤ 0.98·sqrt|b| + 0.71 for b = D/3^|e|, plus the fact that e performs a simple random walk at odd steps. Example pairs of interest: (e, D) = (3, 34), i.e. y = 27x − 34, and (6, 1747), i.e. y = 729x − 1747.
+
+I want to understand the exceptional null set E, and the integers in it:
+1. Structure: is E (or its complement's boundary) a Cantor set, a sofic shift or a subshift in the parity sequence? What is its Hausdorff dimension? Empirically, the share of residue classes mod 2^k not yet decided falls about 0.9659× per binary digit (which would suggest dimension ≈ 1 + log2(0.9659) ≈ 0.95).
+2. Integers: which positive integers lie in E, or coalesce only at unequal times (so the two stopping times have opposite parity)? Example: x = 0 is exceptional for both example pairs. How does the literature handle integer points in such measure-zero 2-adic sets: digit/missing-digit problems, integer points in p-adic fractals, transcendence or Baker-type arguments?
+3. Certificates: can any finite residue-class table or finite automaton settle such questions? There is a simple obstruction: deleting a single inverse edge of the Collatz graph (at y = (4^j − 1)/3, e.g. 341) keeps every "bounded-range" certificate true while making an entire tree non-arriving. Is this kind of obstruction known? (Compare Conway's undecidability of generalized Collatz maps, and Kurtz–Simon.)
+
+Please cover: coalescence of Collatz trajectories (Garner; Lagarias's surveys and annotated bibliographies; affine-shift coalescence such as Petojević–Tamura); the 2-adic conjugacy map (Bernstein, Lagarias, Monks–Yazinski); Terras/Everett stopping-time density and dimension results for non-stopping sets; Wirsching's book; Tao's 2019 "almost all orbits attain almost bounded values" and its Syracuse random variable; local limit theorems and tightness for random walks with affine offsets; coupling/coalescence times for Markov chains; integer points in 2-adic Cantor sets.
+
+Deliver: (a) for each question, what is known, with exact citations and the precise statements; (b) the closest existing results and how they would need to change; (c) any technique that could identify or exclude the INTEGER points of E; (d) things you searched for and did not find. Please separate refereed results from preprints and from folklore.

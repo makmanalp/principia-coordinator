@@ -47,3 +47,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | banthia-routing-2026 | Banthia, Fourier cancellation and entropy in the Collatz inverse tree (anotb/collatz-density @1fb8079, unrefereed AI-assisted) | yes | stub |
 | arxiv-2111.06170 | Gonçalves, Greenfeld, Madrid (2021/22) Generalized Collatz maps with almost bounded orbits, arXiv:2111.06170 | yes | stub |
 | arxiv-math_0411140 | Applegate, Lagarias, The 3x+1 Semigroup, J. Number Theory 117 (2006) 146-159, arXiv:math/0411140 | yes | stub |
+| rozier2018-parity | Rozier, Parity sequences of the 3x+1 map on the 2-adic integers and Euclidean embedding, arXiv:1805.00133 (2018) | yes | stub |

@@ -1,0 +1,17 @@
+c= 0 n=808: lift-stable j (even, >=2): [2, 4, 8, 10, 12, 14, 18, 20] ; first clock 335 at j=4
+c= 1 n=874: lift-stable j (even, >=2): [2, 4] ; first clock 136 at j=4
+c= 2 n=940: lift-stable j (even, >=2): [2, 4, 6, 8, 10, 12, 14, 16] ; first clock 774 at j=4
+c= 3 n=1006: lift-stable j (even, >=2): [2, 4, 10, 18, 22] ; first clock 217 at j=4
+c= 4 n=1072: lift-stable j (even, >=2): [2, 4, 6, 8, 10, 12, 14, 16] ; first clock 181 at j=8
+c= 5 n=1138: NO even j in [4,n-20] gives a lift-stable meeting of L0 and Lj (j=2 list: [])
+c= 6 n=1204: lift-stable j (even, >=2): [4, 6, 8, 10, 12, 14, 16, 20] ; first clock 119 at j=4
+c= 7 n=1270: lift-stable j (even, >=2): [2, 4, 6, 8, 16, 18, 20, 22] ; first clock 215 at j=6
+c= 8 n=1336: NO even j in [4,n-20] gives a lift-stable meeting of L0 and Lj (j=2 list: [])
+c= 9 n=1402: lift-stable j (even, >=2): [2, 4, 6, 8, 10, 12, 14, 16] ; first clock 474 at j=4
+c=10 n=1468: lift-stable j (even, >=2): [2, 4, 6, 8, 10, 12, 14, 16] ; first clock 107 at j=6
+c=11 n=1534: lift-stable j (even, >=2): [2, 4, 6, 8, 12, 20, 42, 44] ; first clock 96 at j=6
+c=12 n=1600: lift-stable j (even, >=2): [2, 4, 6, 28, 30, 36, 38, 40] ; first clock 17 at j=4
+c=13 n=1666: lift-stable j (even, >=2): [6, 8, 10, 12, 14, 16, 18, 20] ; first clock 169 at j=8
+c=14 n=1732: lift-stable j (even, >=2): [2, 6, 42, 44, 56, 58, 62, 64] ; first clock 138 at j=6
+c=15 n=1798: lift-stable j (even, >=2): [2, 4, 6, 8, 10, 12, 14, 16] ; first clock 836 at j=6
+c=16 n=1864: lift-stable j (even, >=2): [2, 4, 6, 8, 10, 12, 14, 16] ; first clock 30 at j=4
