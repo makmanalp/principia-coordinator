@@ -1,0 +1,31 @@
+PASS A r=136 k=[0,+65536) old,new=(2752, 14019) sha=6ef4a3d0e05d
+PASS A r=136 k=[382668800,+8192) old,new=(344, 1701) sha=91b670101ddf
+PASS A r=136 k=[536862720,+8192) old,new=(344, 1771) sha=342cb5dce16f
+PASS A r=137 k=[0,+65536) old,new=(65536, 0) sha=916b144867c3
+PASS A r=137 k=[129134592,+8192) old,new=(8192, 0) sha=6ba042a6672c
+PASS A r=137 k=[536862720,+8192) old,new=(8192, 0) sha=6ba042a6672c
+PASS A r=138 k=[0,+65536) old,new=(3904, 15810) sha=61f71b9da458
+PASS A r=138 k=[520900608,+8192) old,new=(488, 1945) sha=67103c879a7a
+PASS A r=138 k=[536862720,+8192) old,new=(488, 1939) sha=f7f15d2a2e7e
+PASS A r=139 k=[0,+65536) old,new=(5120, 15320) sha=e2f61d2dc1d1
+PASS A r=139 k=[287498240,+8192) old,new=(640, 1945) sha=f32bfc42e354
+PASS A r=139 k=[536862720,+8192) old,new=(640, 1881) sha=81af83e124df
+PASS B all 6341 congruences r=136 k=[353819904,+512) old,new=(21, 115)
+PASS B all 6341 congruences r=137 k=[143676416,+512) old,new=(512, 0)
+PASS B all 6341 congruences r=138 k=[247980544,+512) old,new=(32, 134)
+PASS B all 6341 congruences r=139 k=[71015680,+512) old,new=(43, 121)
+PASS C1 bump form 13 intercept +1: coalesces in 8 steps, classes unchanged new 3486 -> 3486
+PASS C1 bump form 13 intercept +2: different function, classes change new 3486 -> 2989
+PASS C1 bump form 13 intercept +3: different function, classes change new 3486 -> 5284
+PASS C1 bump form 12 intercept +2: different function, classes change new 3486 -> 3486
+PASS C1 bump form 12 intercept +6: different function, classes change new 3486 -> 3653
+PASS C1 bump form 5 intercept +1: different function, classes change new 3486 -> 3451
+PASS C1 bump form 1 intercept +1: coalesces in 8 steps, classes unchanged new 3486 -> 3486
+PASS C1 bump form 1 intercept +2: coalesces in 8 steps, classes unchanged new 3486 -> 3486
+PASS C1 bump form 1 intercept +3: different function, classes change new 3486 -> 3466
+PASS C1 bump form 0 intercept +3: different function, classes change new 3486 -> 2945
+PASS C3 drop congruence #1583 (24200, 32768) (r=136) old 172 -> 140, new 862 -> 894
+PASS C4a shard 137 has exactly one congruence with m <= 256 [(9, 64)]
+PASS C4b shard 137 all OLD; without that congruence it is not old,new (16384, 0) -> (0, 16384)
+PASS D equal pairs at t, t+2^37 stay equal at t+n*2^37, n=2..6 NEW k tested 1386
+ALL PASS

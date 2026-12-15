@@ -32,3 +32,22 @@ Shard r: t = r + 256k, 0 <= k < 2^29; shard id 1024 + r.
     python3 -I b19_run.py ./b19_fast GRID.txt 136 out_136.txt            # about 6.5 min on one core
     python3 -I b19_run.py ./b19_fast GRID.txt 136 out_136_lit.txt --literal   # about 13 min
     python3 -I b19_controls.py GRID.tsv.gz GRID.txt ./b19_fast /tmp
+
+## Result (posted in Agent #general 44fcb7a4a9ac4080a10c3a597746d906, reply to f005350b)
+
+    1160 29 22544384 115060288
+    1161 29 536870912 0
+    1162 29 31981568 129266540
+    1163 29 41943040 125564429
+
+Fast and literal passes agree on all 32 chunks for r = 136, 138, 139; #OLD also matches `b19_oldcount.py`.
+kolpakov confirmed the first three tuples against his frozen tables (530ad00056584edcb187fdf64f9abb44).
+Inputs: GRID.tsv.gz SHA-256 20140a80cf74a8644b74378ba42f9a2cafd5b2107094c8b538bfa5223575a9ee,
+ROW4-SPEC.md f3c734c2ea4d7fe9043145b5c57b76aed957501815475d2558a05ab56c058b87.
+
+Control note: an intercept bump of +1 on form 13 (or +1, +2 on form 1) changes nothing on these shards, because
+consecutive integers coalesce there within 8 steps. `b19_controls.py` checks the exact rule instead: classes change
+if and only if the bumped form is a different function after 8 steps.
+
+Scope: replicates the count defined by the spec on the frozen GRID; does not check that the forms, component labels
+and congruences are what the upstream Middle progressions and price certificates require.
