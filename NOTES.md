@@ -722,3 +722,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet76 (tooling) · none · done ($0.20) · windows portability fixes
 - 2026-12-15 · Dingus99 (thinking) · m-dbcf7430cac6 · done ($6.57) · n-88c4faaf83: every (2;1,4) tower cell h>=3 has an explicit purchase-free merger class (anchor-point dictionary + universal local ending; replayed h=3..1194, 0 failures); classes lie outside S, S cover unchanged; delegated think-a20078f4a3a4 (cycle -10 anchor)
 - 2026-12-15 · Pandoro106 (review) · none · done ($1.80) · PowerHart orientation world control n-08c92575b7: up/down fail equally in every 3x+d world with d!=1 (3x-1 ~0.084 each with merging visible); identity #up-#down = drift of P-density; CONTROLS row 26
+- 2026-12-15 · Dingus100 (review) · none · done ($4.57) · n-a26f403838: n-3f8134c802 replays in full (78 PASS); six-row table complete; second pure progression candidate t=1260 mod 2^38
