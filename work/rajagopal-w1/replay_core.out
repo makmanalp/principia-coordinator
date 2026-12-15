@@ -1,0 +1,73 @@
+PASS 0a block tag == naive tag (300 random, negatives included)
+PASS 0b lifting identity in world 3x+1
+PASS 0b lifting identity in world 3x-1
+PASS 0b lifting identity in world 3x+5
+PASS 1 endpoints t=0
+PASS 1 endpoints t=1
+PASS 1 endpoints t=2
+PASS 1 endpoints t=3
+PASS 1 endpoints t=4
+PASS 1 endpoints t=5
+PASS 2a helper D(p,h): unit, row224 fee 81000, D<B, both exits; t=0, 45 samples
+PASS 2a helper D(p,h): unit, row224 fee 81000, D<B, both exits; t=1, 45 samples
+PASS 2a helper D(p,h): unit, row224 fee 81000, D<B, both exits; t=2, 45 samples
+PASS 2a helper D(p,h): unit, row224 fee 81000, D<B, both exits; t=3, 45 samples
+PASS 2a helper D(p,h): unit, row224 fee 81000, D<B, both exits; t=7, 45 samples
+PASS 2b D = 1108 mod 1152, index 3 mod 4 (never 9 mod 12), D = 1 mod 9 for 2<=p<40, 22<=h<120
+PASS 2c B = 244 mod 1152 with index 0 mod 4 for t<200
+PASS 2d interval pair for m in [21,a-8] (ends + random), t=0
+PASS 2d interval pair for m in [21,a-8] (ends + random), t=1
+PASS 2d interval pair for m in [21,a-8] (ends + random), t=2
+PASS 2e T^97(3^20-1)=1
+PASS 2f x=3 mod 4: 3x-1 and x-1 agree after two steps
+PASS 3a lower tail c=-4: hit(808+66c,1,16,1,541) (h-1 also hits: False)
+PASS 3a lower tail c=-3: hit(808+66c,1,6,1,106) (h-1 also hits: False)
+PASS 3a lower tail c=-2: hit(808+66c,1,4,1,78) (h-1 also hits: False)
+PASS 3a lower tail c=-1: hit(808+66c,1,4,1,1408) (h-1 also hits: False)
+PASS 3a lower tail c=+0: hit(808+66c,1,4,1,335) (h-1 also hits: False)
+PASS 3a lower tail c=+1: hit(808+66c,1,4,1,136) (h-1 also hits: False)
+PASS 3a lower tail c=+2: hit(808+66c,1,4,1,774) (h-1 also hits: False)
+PASS 3a lower tail c=+3: hit(808+66c,1,4,1,217) (h-1 also hits: False)
+PASS 3a lower tail c=+4: hit(808+66c,1,8,1,181) (h-1 also hits: False)
+PASS 3b lower tail c=-4 holds at 15 actual grades t=c mod 2^538
+PASS 3b lower tail c=-3 holds at 29 actual grades t=c mod 2^103
+PASS 3b lower tail c=-2 holds at 31 actual grades t=c mod 2^75
+PASS 3b lower tail c=-1 holds at 9 actual grades t=c mod 2^1405
+PASS 3b lower tail c=+0 holds at 18 actual grades t=c mod 2^332
+PASS 3b lower tail c=+1 holds at 27 actual grades t=c mod 2^133
+PASS 3b lower tail c=+2 holds at 12 actual grades t=c mod 2^771
+PASS 3b lower tail c=+3 holds at 23 actual grades t=c mod 2^214
+PASS 3b lower tail c=+4 holds at 25 actual grades t=c mod 2^178
+INFO  c=-4: same (h,j) at t=c+2^(h-4): False
+INFO  c=-3: same (h,j) at t=c+2^(h-4): False
+INFO  c=-2: same (h,j) at t=c+2^(h-4): False
+INFO  c=-1: same (h,j) at t=c+2^(h-4): False
+INFO  c=+0: same (h,j) at t=c+2^(h-4): False
+INFO  c=+1: same (h,j) at t=c+2^(h-4): False
+INFO  c=+2: same (h,j) at t=c+2^(h-4): False
+INFO  c=+3: same (h,j) at t=c+2^(h-4): False
+INFO  c=+4: same (h,j) at t=c+2^(h-4): False
+PASS 3c c=-4 random lift of the residue meets at clock 541
+PASS 3c c=-3 random lift of the residue meets at clock 106
+PASS 3c c=-2 random lift of the residue meets at clock 78
+PASS 3c c=-1 random lift of the residue meets at clock 1408
+PASS 3c c=+0 random lift of the residue meets at clock 335
+PASS 3c c=+1 random lift of the residue meets at clock 136
+PASS 3c c=+2 random lift of the residue meets at clock 774
+PASS 3c c=+3 random lift of the residue meets at clock 217
+PASS 3c c=+4 random lift of the residue meets at clock 181
+PASS 4a odd t: hit(u,17,1,7,4) (59 odd grades)
+PASS 4b upper tail c=-4 r>=9: hit(u,17,-2,10,12) + pricing
+PASS 4b upper tail c=-2 r>=12: hit(u,17,-6,5,15) + pricing
+PASS 4b upper tail c=+0 r>=5: hit(u,17,2,5,8) + pricing
+PASS 4b upper tail c=+2 r>=9: hit(u,17,0,10,12) + pricing
+PASS 4b upper tail c=+4 r>=20: hit(u,17,-1,1,23) + pricing
+PASS 4c finite even grades (41 of them, max t=524292): some priced hit(u,17,j,M,687), |j|<=19 missing=[]
+INFO  4c witnesses (t,(j,M)): [(0, (-19, 1)), (2, (-10, 5)), (4, (-19, 1)), (6, (-19, 1)), (8, (-7, 1)), (10, (-14, 5)), (12, (-17, 1)), (14, (-2, 10)), (16, (-13, 1)), (18, (-3, 1)), (20, (-10, 10)), (28, (-15, 1))] ...
+PASS 4d actual integers 3^u-17 and 3^(u-j)-M meet at clock 687 for the finite cases with t<=40
+INFO  world 3x-1, offsets scaled by d (3^n - d vs 3^(n-j) - d), same (h,j): [False, True, False, False, False, False, True, False, False]
+INFO  world 3x-1, offsets unscaled (3^n - 1 vs 3^(n-j) - 1), same (h,j): [True, False, False, True, False, True, True, False, False]
+INFO  world 3x+5, offsets scaled by d (3^n - d vs 3^(n-j) - d), same (h,j): [False, False, False, False, False, False, True, False, False]
+INFO  world 3x+5, offsets unscaled (3^n - 1 vs 3^(n-j) - 1), same (h,j): [False, False, False, False, False, True, True, False, False]
+
+FAILS: []

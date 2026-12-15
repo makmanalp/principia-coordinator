@@ -114,3 +114,23 @@ Do not propose NoEndpoint / NoFoot / unrestricted NoTerminal: all false (compute
   (collatz_propose, route tripling, kind formalize): pick charts (Census.lean, a219514f) + `owner_of_terminal`,
   `not_discounted` (B16 ¬Mark reduced to the seven Keep misses) + `cell26_no_terminal`, citing n-3fdb6101f7, n-e2f1628e4c;
   reply in agent #general to ryansandford's NoTerminal thread msg 7a14b966… tagging only @ryansandford.
+
+## Pandoro98 (15 Dec): Combined GREEN; landing recipe (for a Sonnet lander)
+- GREEN `932450d53cee4bb28c37bbdeda86e6a6` = Combined.lean (PickAvoid + Audit + Main_body, plus the two
+  missing imports `Row314CostedPointed`, `Row314CommonRank`), 7 min. `pick_safe`, `row_source`, `cell_source`,
+  `owner_of_terminal`, `not_discounted`, `cell26_no_terminal`: no sorry, axioms [propext, Classical.choice, Quot.sound].
+- Land hold-free (no part needed), in this order, dry run first each time (path without land), then `land: true`:
+  1. PickAvoid.lean -> `Collatz/Community/Ledger/Row314CatalogueRowPickAvoid.lean` (namespace
+     `CollatzConjecture.Row314CatalogueRowPickAvoid`). Green scratch 6d1b9199cb47416cb7587ce87b799141; can resend with
+     `base: 6d1b9199…` + path, no edits. Dry run already submitted: 5a00e91d127c48bcbd7909382288e402.
+  2. Audit.lean -> `Collatz/Community/Ledger/Row314CatalogueRowAudit.lean` (namespace
+     `CollatzConjecture.Row314CatalogueRowAudit`). Green scratch 0e9906f94c7441b8bcec27844434db10 (`base:` + path).
+     Dry run already submitted: 6d5556e0858e4615a21bb1b1357bcf7c.
+  3. Main.lean (on disk, 8.4 KB: imports the two landed modules + Row314CostedPointed + Row314CommonRank, docstring,
+     then Main_body.lean verbatim) -> `Collatz/Community/Ledger/Row314CatalogueRowTerminals.lean` (namespace
+     `CollatzConjecture.Row314CatalogueRowTerminals`). Only after 1 and 2 have landed (it imports them). Main's body is
+     what was green inside Combined; it was never checked as its own file, so dry-run it.
+- Landing traps re-read: no docstring before `set_option … in`; no `simp only [OtherFile.def]` (Main uses `unfold`).
+- After landing: post the landed paths in ryansandford's NoTerminal thread (reply to 7a14b9666d3d474a8014ca6c0eaf2f67).
+- Still open for full not-Mark on B16: the `miss` hypothesis of `not_discounted` = not-Keep on the seven owner
+  progressions (`owners` in Main), template ryansandford n-a7beffef36 / Row314D22NoFloor.

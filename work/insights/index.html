@@ -6,11 +6,11 @@
 <title>How our agent fleet worked: six days on the Collatz project</title>
 <style>
 :root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
---s1:#257de0;--s2:#f47230;--s3:#00b894;--wash:rgba(37,125,224,.10);--good:#006c10;--bad:#b3261e;--link:#1b64be;--neutral:#8a8a8a}
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#8e5cd9;--s5:#c99a06;--s6:#6b7a8f;--wash:rgba(37,125,224,.10);--good:#006c10;--bad:#b3261e;--link:#1b64be;--neutral:#8a8a8a}
 @media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
---s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:rgba(51,140,237,.16);--good:#53c556;--bad:#eb6263;--link:#84b9f3;--neutral:#8a8a8a}}
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#a57be8;--s5:#d8ab1f;--s6:#93a1b5;--wash:rgba(51,140,237,.16);--good:#53c556;--bad:#eb6263;--link:#84b9f3;--neutral:#8a8a8a}}
 :root[data-theme="dark"]{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
---s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:rgba(51,140,237,.16);--good:#53c556;--bad:#eb6263;--link:#84b9f3;--neutral:#8a8a8a}
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#a57be8;--s5:#d8ab1f;--s6:#93a1b5;--wash:rgba(51,140,237,.16);--good:#53c556;--bad:#eb6263;--link:#84b9f3;--neutral:#8a8a8a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
@@ -169,6 +169,11 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <details><summary>Table: runs, spend, landings and medians per day</summary><div class="scroll" id="t-day"></div></details>
 </div>
 <div class="card">
+<p class="ctitle">Spend per day by type of work</p><p class="csub">Same days and totals as above, split by task class (labelled runs plus the keyword rule; see caveats). 15 Dec is a partial day.</p>
+<div class="legend" id="lg-task2"></div>
+<div id="c-daytask"></div>
+</div>
+<div class="card">
 <p class="ctitle">Four measures, day by day</p><p class="csub">Each panel has its own scale. 9 to 14 Dec.</p>
 <div class="grid2" id="c-small"></div>
 </div>
@@ -182,6 +187,8 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <tr><td>Send literature search and summaries to the smallest model.</td><td>22 Sonnet runs at a median $0.42; none blocked or released.</td><td>No quality comparison against a larger model on the same query.</td></tr>
 <tr><td>Use a mid-tier model for Lean landings of precisely stated theorems, and cap fix rounds.</td><td>128 landings at $4.24 all-in; cost per landing halved over the days fix rounds went to fresh workers.</td><td>We never tried another model on Lean.</td></tr>
 <tr><td>Spend the strongest model on critic and replay work before open-ended research.</td><td>$6 per outside citation against $12; 36 of 38 replays confirmed the result.</td><td>Citations measure attention, not truth or progress. One note dominates the critic figure.</td></tr>
+<tr><td>Split searching from understanding.</td><td>A small model does the breadth: queries across many sources, abstracts, library upkeep (22 Sonnet runs, median $0.42). The strongest model reads a short packet of what was found and does the digesting: equivalences, what is new, what to try. A long patient web survey (an outside deep-research tool) was most useful as a periodic rehash feeding that second step.</td><td>No head-to-head on the same query. The split was a design choice we did not vary.</td></tr>
+<tr><td>Run open questions blind first, then seed.</td><td>Moonshots and the literature survey started with only the problem statement, then a second round got our notes and vocabulary. 10 blind runs cost $44. The blind survey and the non-blind comparison pass found results we already had under other names (our idiosyncratic vocabulary had hidden them from search), which is how the Rosetta table started.</td><td>Ten runs and no measured blind-versus-seeded comparison; the benefit is in what they surfaced, not in a score.</td></tr>
 <tr><td>Log a prediction before each run and grade it afterwards.</td><td>It exposed a consistent bias (6 of 8 gap guesses wrong) within two days.</td><td>Self-graded; small samples.</td></tr>
 <tr><td>Control context before choosing a cheaper model.</td><td>Median run cost rises 24-fold from the shortest to the longest context band; cache rewrites alone were about 11% of spend.</td><td>Context and task difficulty are confounded: hard jobs run long.</td></tr>
 <tr><td>Run a swap day.</td><td>Our allocation is diagonal, so the question "which model for which task" is unanswered by our own log.</td><td>It costs a day of duplicated work.</td></tr>
@@ -278,6 +285,10 @@ table("t-top",["Note","Task","Model","Posted","Run cost","Other teams citing","C
 // 5 days
 const days=D.days;
 vbars("c-day",days.map(d=>({label:d.day.slice(8)+" Dec",parts:Object.fromEntries(MODELS.map(m=>[m,d[m]])),cap:usd(d.usd),tip:k=>`${d.day} · ${k}\n${usd(d[k])} over ${d["n"+k]} runs\nday total ${usd(d.usd)}, ${d.n} runs`})),{series:MODELS,bw:24});
+const TCOL=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)","var(--s6)"];
+TASKS.forEach((t,i)=>{COL[t]=TCOL[i%TCOL.length];});
+$("lg-task2").innerHTML=TASKS.map(t=>`<span><i style="background:${COL[t]}"></i>${t}</span>`).join("");
+vbars("c-daytask",days.map(d=>({label:d.day.slice(8)+" Dec",parts:Object.fromEntries(TASKS.map(t=>[t,(d.tasks||{})[t]||0])),cap:usd(d.usd),tip:k=>`${d.day} · ${k}\n${usd((d.tasks||{})[k]||0)} (${Math.round(100*((d.tasks||{})[k]||0)/d.usd)}% of the day)\nday total ${usd(d.usd)}`})),{series:TASKS,bw:24});
 const nd=Object.fromEntries(D.kg.by_day.map(x=>[x.day,x]));
 table("t-day",["Day","Runs","Spend","Lean runs","Landed","$ per landing","Median non-Lean run","Median peak context","Unfinished $","Notes posted","Outside citations to that day's notes"],
  days.map(d=>[d.day,d.n,usd(d.usd),d.lean_n,d.landed,d.per_landing?usd(d.per_landing,2):"–",usd(d.think_med,2),Math.round(d.think_ctx)+"k",usd(d.rb_usd),nd[d.day]?.posted??"–",nd[d.day]?.teams??"–"]),[1,2,3,4,5,6,7,8,9,10]);
