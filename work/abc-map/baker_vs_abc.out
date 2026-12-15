@@ -1,0 +1,13 @@
+A=      1 k=      1  loss=   1.00 bits   13.3*log2(A)=   0.00   abc(eps=1/2) allows A/3=      0.3 + 2^(2^102) bits
+A=      2 k=      1  loss=   2.00 bits   13.3*log2(A)=  13.30   abc(eps=1/2) allows A/3=      0.7 + 2^(2^102) bits
+A=      3 k=      2  loss=   3.00 bits   13.3*log2(A)=  21.08   abc(eps=1/2) allows A/3=      1.0 + 2^(2^102) bits
+A=      8 k=      5  loss=   4.30 bits   13.3*log2(A)=  39.90   abc(eps=1/2) allows A/3=      2.7 + 2^(2^102) bits
+A=     19 k=     12  loss=   6.20 bits   13.3*log2(A)=  56.50   abc(eps=1/2) allows A/3=      6.3 + 2^(2^102) bits
+A=     65 k=     41  loss=   6.46 bits   13.3*log2(A)=  80.10   abc(eps=1/2) allows A/3=     21.7 + 2^(2^102) bits
+A=     84 k=     53  loss=   8.90 bits   13.3*log2(A)=  85.02   abc(eps=1/2) allows A/3=     28.0 + 2^(2^102) bits
+A=    485 k=    306  loss=   9.93 bits   13.3*log2(A)= 118.66   abc(eps=1/2) allows A/3=    161.7 + 2^(2^102) bits
+A=   1054 k=    665  loss=  14.48 bits   13.3*log2(A)= 133.55   abc(eps=1/2) allows A/3=    351.3 + 2^(2^102) bits
+A=  24727 k=  15601  loss=  15.75 bits   13.3*log2(A)= 194.10   abc(eps=1/2) allows A/3=   8242.3 + 2^(2^102) bits
+A=  50508 k=  31867  loss=  17.07 bits   13.3*log2(A)= 207.80   abc(eps=1/2) allows A/3=  16836.0 + 2^(2^102) bits
+A= 125743 k=  79335  loss=  18.06 bits   13.3*log2(A)= 225.30   abc(eps=1/2) allows A/3=  41914.3 + 2^(2^102) bits
+A= 176251 k= 111202  loss=  18.08 bits   13.3*log2(A)= 231.78   abc(eps=1/2) allows A/3=  58750.3 + 2^(2^102) bits

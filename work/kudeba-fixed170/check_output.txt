@@ -1,0 +1,35 @@
+edge comparisons: 32768 checked, violations 0 ; tightest lhs/rhs = 0.9998626798046458 at (17, 4, 23) 
+weight range 1000000000000 1229522000692  stated 1000000000000 1229522000692 -> True
+guard theta^2 zhi <= C^2 mu^2 zlo: True  ratio 0.9979289650828651
+  smallest C allowed by guard = 1.2067484465714808  (C used 1.208)
+  1<=mu True  margin 0.4564  ratio 0.6866245536940401
+  1<=D True  margin 0.315  ratio 0.7604562737642585
+  C<=D True  margin 0.107  ratio 0.9186311787072243
+  C*theta<=D*mu True  margin 0.000486  ratio 0.9997462360965055
+  Hstar<=F True  margin 2000.0  ratio 0.9090909090909091
+  theta*Hstar<=mu*F True  margin 340.8  ratio 0.9893635614591396
+  1<=C True  margin 0.208  ratio 0.8278145695364238
+budget 345 t=98 anchor=95 len(caps)=98 u0=345000000000 floor u_anchor>=22e12: True | ceil(sum)=66318138875505520153733 claimed=66318138875505520153733 match=True | cap=1721039188200292347893905 | holds=True ratio=0.038533776 margin=1.6547e+24
+   best anchor over a<t: 95 ratio 0.038533776
+   prefix share 0.0000
+   with 170 summands (same cap): ratio 0.056121 holds=True
+   budget holds for all mu <= 1.50000000 (D=263/200 fixed)
+   budget holds for all D <= 2.000000 (mu fixed)
+budget 96 t=111 anchor=108 len(caps)=111 u0=96000000000 floor u_anchor>=22e12: True | ceil(sum)=500015672040975738897 claimed=500015672040975738897 match=True | cap=7736332199829210068325 | holds=True ratio=0.064632136 margin=7.2363e+21
+   best anchor over a<t: 108 ratio 0.064632136
+   prefix share 0.0000
+   with 170 summands (same cap): ratio 0.094130 holds=True
+   budget holds for all mu <= 1.50000000 (D=263/200 fixed)
+   budget holds for all D <= 2.000000 (mu fixed)
+budget 81 t=114 anchor=111 len(caps)=114 u0=81000000000 floor u_anchor>=22e12: True | ceil(sum)=161860771459974925206 claimed=161860771459974925206 match=True | cap=205632218873398596256 | holds=True ratio=0.787137212 margin=4.3771e+19
+   best anchor over a<t: 111 ratio 0.787137212
+   prefix share 0.0000
+   with 170 summands (same cap): ratio 1.146387 holds=False
+   budget holds for all mu <= 1.46277230 (D=263/200 fixed)
+   budget holds for all D <= 1.670611 (mu fixed)
+budget 76 t=116 anchor=113 len(caps)=116 u0=76000000000 floor u_anchor>=22e12: True | ceil(sum)=76309791230247717992 claimed=76309791230247717992 match=True | cap=77692117359936589403 | holds=True ratio=0.982207640 margin=1.3823e+18
+   best anchor over a<t: 113 ratio 0.982207640
+   prefix share 0.0000
+   with 170 summands (same cap): ratio 1.430487 holds=False
+   budget holds for all mu <= 1.45689518 (D=263/200 fixed)
+   budget holds for all D <= 1.338821 (mu fixed)

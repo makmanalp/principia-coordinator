@@ -1,0 +1,7 @@
+power iteration lambda* ~ 2.108544992394  -> mu_crit ~ 1.4520829840
+RIGOROUS: lambda* <= 2.231542613322 (exact max ratio of float potential) -> mu_crit <= 1.4938348682
+RIGOROUS: cycle of length 3 with exact product^(1/L) = 2.120560674019 -> mu_crit >= 1.4562145014
+  cycle states: [5, 0, 24]
+mu=3641/2500 squared >= rigorous ub: False  gap mu - mu_crit_ub = -3.743e-02
+OUR potential at mu=3641/2500: iterations 6, exact violations 54, tightest 1.000000000, spread zhi/zlo = 1.228846787 (his 1.229522000692)
+  implied least C = theta*sqrt(spread)/mu = 1.206417 ; least D = C*theta/mu = 1.312944

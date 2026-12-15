@@ -1,0 +1,5 @@
+3-cycle (5,0,24) product = 2383922419851961/250000000000000 ~ 9.535689679407843 ; mu_crit >= prod^(1/6) = 1.4562145014
+  (3641/2500)^6 >= product exactly: True  ratio 0.99923604
+mu=1.456400: exact potential after 6 iterations, all 32768 inequalities exact: True, spread=1.228846787, least C=1.206417, least D=1.312944
+mu=1.456300: exact potential after 6 iterations, all 32768 inequalities exact: True, spread=1.229522001, least C=1.206831, least D=1.313485
+mu=1.456220: exact potential after 6 iterations, all 32768 inequalities exact: True, spread=1.230062472, least C=1.207163, least D=1.313918
