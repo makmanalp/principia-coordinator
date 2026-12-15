@@ -280,6 +280,7 @@ def part_pert():
 
 # ---------- greedy end-to-end ----------
 REQ = ((1, 4, 66, 804), (17, 0, 42, 517))
+USE_POLICY = True
 def state(P, p, s, req):
     """None if waiting, else (k, c) relative state after the H fixed steps (independent of the Q/Z formalism)."""
     v, d = vd(P, p, s)
@@ -325,9 +326,15 @@ class Req:
         k, c = self.kc()
         if k == 0 and c == 0: return 0.0
         g = math.log(3 ** k + abs(c)) / math.log(3)      # effective gap: log_3(3^k + |c|)
-        return (g + 6) ** 2
+        base = (g + 6) ** 2
+        # near zero a plain gap score cycles (0,1) <-> (1,-1) forever; the note's policy length l repairs this
+        if USE_POLICY and abs(c) < 1 << 40 and (k == 0 or (k == 1 and c > 0)):
+            return min(base, 8.0 * pol_len(k, abs(c) if k == 0 else c))
+        return base
 
-def greedy(polys, maxbits=1500):
+def greedy(polys, maxbits=1500, policy=True):
+    global USE_POLICY
+    USE_POLICY = policy
     p = 0; s = 0
     cur = [Req(P, r) for P in polys for r in REQ]
     while s < maxbits:
@@ -368,6 +375,8 @@ def part_greedy():
         sets.append((f"offsets 1+i*2^300+random 2^900 multiple, i<{m}", [[1 + (i << 300) + (rng.getrandbits(50) << 900), 1] for i in range(m)]))
     sets.append(("u^2, u^2+1, u^3, u^3+12u, u+5, 3u^4+2", [[0, 0, 1], [1, 0, 1], [0, 0, 0, 1], [0, 12, 0, 1], [5, 1], [2, 0, 0, 0, 3]]))
     sets.append(("u^2+c, c=0..7", [[c, 0, 1] for c in range(8)]))
+    p, s = greedy([[0, 1], [1, 1]], maxbits=400, policy=False)
+    print("greedy WITHOUT the policy term, offsets 0,1:", "finished at %d bits" % s if p is not None else "not finished in 400 bits: cycles (0,1) <-> (1,-1) (plain gap score; shows why the note adds 2^1630(1-p))")
     for name, polys in sets:
         p, s = greedy(polys)
         if p is not None and len(polys) <= 8:   # cross-check the incremental states against the from-scratch state()
@@ -378,6 +387,23 @@ def part_greedy():
         okn, _ = verify(polys, p ^ 2, s)
         print(f"greedy {name}: all {2*len(polys)} requests merged on a class mod 2^{s}; independent replay on 3 lifts: {ok} (max clock {mx} <= 2s+3 = {2*s+3}: {mx <= 2*s+3}); class with bit 1 flipped passes: {okn}", flush=True)
 
+def part_worlds():
+    """controls 1/12/16: the same two pairs in 3x+d worlds, random 3000-bit z (merger half only)."""
+    rng = random.Random(12); zs = [rng.getrandbits(3000) | 1 for _ in range(40)]
+    for d in (1, -1, 5, 7, 13):
+        res = []
+        for (m, j) in ((1, 4), (17, 0)):
+            cnt = 0
+            for z in zs:
+                x, y, k = 3 ** j * z - m, z - 1, j
+                for h in range(3001):
+                    if k == 0 and x == y: cnt += 1; break
+                    k += (x & 1) - (y & 1)
+                    x = (3 * x + d) >> 1 if x & 1 else x >> 1
+                    y = (3 * y + d) >> 1 if y & 1 else y >> 1
+            res.append(cnt)
+        print(f"worlds d={d:3d}: pair (3^(N+4)-1, 3^N-1) [offset 80] merges {res[0]}/40; pair (3^N-17, 3^N-1) [offset 16] merges {res[1]}/40 within 3000 steps")
+
 if __name__ == '__main__':
-    for a in (sys.argv[1:] or ['chain', 'udrop', 'adrift', 'policy', 'vdrift', 'poly', 'pert', 'greedy']):
+    for a in (sys.argv[1:] or ['chain', 'udrop', 'adrift', 'policy', 'vdrift', 'poly', 'pert', 'greedy', 'worlds']):
         globals()['part_' + a]()

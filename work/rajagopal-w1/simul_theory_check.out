@@ -1,0 +1,24 @@
+chain: transition formula vs concrete affine pairs: 20000/20000 agree
+udrop: even c, k=1..80: children stay at k and u sums to 2u-2: 52400/52400
+       M_j <= 4(j+1) for j<=4000: True ; sum_{j<=k} M_j <= 4k for k<=4000: True
+adrift: 59748 states, k<=400. max(mean A' - A) at k>0 = -9.644e-10 at (400, -38) (claim <= 0)
+        max(mean A' - .99A - 125) at k=0 = -25.000 (claim <= 0)
+        256 ln((1+.99A+125)/(1+A)) at A=2^50/1e9: -2.544 (claim <= -2); sup over A>=0: 1238.1 (claim < 1300)
+policy: l <= 8 log2(1+c): violations 0; max l/log2(1+c) for c<=2e5: 3.000; max l over 20000 random c<=2^100: 204 (claim <= 808)
+        policy successor is a child of the chain: failures 0/5998
+vdrift J=256 barrier 4: 595 live states below barrier; max mean dV = -1.0000 (claim <= -1); V<Jk/2 cases 0; max mean dW at k=0: -18.412 (claim <= -2); at k>0: -3.652e-09 (claim <= 0); V(barrier) >= J^2/128: True
+vdrift J=1024 barrier 16: 2383 live states below barrier; max mean dV = -1.0000 (claim <= -1); V<Jk/2 cases 0; max mean dW at k=0: -18.412 (claim <= -2); at k>0: -1.947e-09 (claim <= 0); V(barrier) >= J^2/128: True
+vdrift J=4096 barrier 64: 9535 live states below barrier; max mean dV = -1.0000 (claim <= -1); V<Jk/2 cases 0; max mean dW at k=0: -18.412 (claim <= -2); at k>0: -1.190e-09 (claim <= 0); V(barrier) >= J^2/128: True
+        D(k) <= 18k^2 for k<=300: True ; W(0,0) = 0.0
+poly: 806 waiting prefixes (s<=v, s<=6) of 102 polynomials: violations of v_b>=v: 0, sum(v_b-v)<=d: 0, sum d_b<=d: 0, mean d(beta) <= -d/2-1: 0
+      first activation at s=v+1 violated: 0
+      'v+d never increases along a single path before activation': 200 increases; first: P=[-40, -14, -13] prefix p=0 s=0 (v,d)=(1, 1) child 1 (v,d)=(2, 1)
+      u^3 along p=0: (s, v, d, beta) = [(0, 0, 2, 11), (1, 2, 2, 16), (2, 4, 2, 21), (3, 6, 2, 26), (4, 8, 2, 31), (5, 10, 2, 36)]
+      u^3+12u along p=0: (s, v, d, beta) = [(0, 0, 2, 11), (1, 2, 2, 16), (2, 2, 0, 7), (3, 2, 0, 6), (4, 2, 0, 5), (5, 2, 0, 4)]
+      at first activation: Q integral, odd linear, even higher: 528/528; Z bijective on residues mod 2^6: 528/528
+pert: exact identity T^H(arm(x)) = T^H(arm(0)) + 3^(N+o) Z(x): 312/312; relative states 74: k<=4+H: 74, |c|/3^k <= 36(3/2)^H: 74 (max ratio 1.778)
+worlds d=  1: pair (3^(N+4)-1, 3^N-1) [offset 80] merges 29/40; pair (3^N-17, 3^N-1) [offset 16] merges 33/40 within 3000 steps
+worlds d= -1: pair (3^(N+4)-1, 3^N-1) [offset 80] merges 29/40; pair (3^N-17, 3^N-1) [offset 16] merges 26/40 within 3000 steps
+worlds d=  5: pair (3^(N+4)-1, 3^N-1) [offset 80] merges 23/40; pair (3^N-17, 3^N-1) [offset 16] merges 0/40 within 3000 steps
+worlds d=  7: pair (3^(N+4)-1, 3^N-1) [offset 80] merges 0/40; pair (3^N-17, 3^N-1) [offset 16] merges 0/40 within 3000 steps
+worlds d= 13: pair (3^(N+4)-1, 3^N-1) [offset 80] merges 0/40; pair (3^N-17, 3^N-1) [offset 16] merges 0/40 within 3000 steps

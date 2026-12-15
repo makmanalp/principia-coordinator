@@ -1,0 +1,15 @@
+greedy WITHOUT the policy term, offsets 0,1: not finished in 400 bits: cycles (0,1) <-> (1,-1) (plain gap score; shows why the note adds 2^1630(1-p))
+greedy offsets 0..3: all 8 requests merged on a class mod 2^43; independent replay on 3 lifts: True (max clock 46 <= 2s+3 = 89: True); class with bit 1 flipped passes: False
+greedy 4 random 200-bit offsets: all 8 requests merged on a class mod 2^38; independent replay on 3 lifts: True (max clock 41 <= 2s+3 = 79: True); class with bit 1 flipped passes: False
+greedy offsets i*2^60, i<4: all 8 requests merged on a class mod 2^13; independent replay on 3 lifts: True (max clock 16 <= 2s+3 = 29: True); class with bit 1 flipped passes: False
+greedy offsets 1+i*2^300+random 2^900 multiple, i<4: all 8 requests merged on a class mod 2^13; independent replay on 3 lifts: True (max clock 16 <= 2s+3 = 29: True); class with bit 1 flipped passes: False
+greedy offsets 0..7: all 16 requests merged on a class mod 2^105; independent replay on 3 lifts: True (max clock 108 <= 2s+3 = 213: True); class with bit 1 flipped passes: False
+greedy 8 random 200-bit offsets: all 16 requests merged on a class mod 2^82; independent replay on 3 lifts: True (max clock 85 <= 2s+3 = 167: True); class with bit 1 flipped passes: False
+greedy offsets i*2^60, i<8: all 16 requests merged on a class mod 2^13; independent replay on 3 lifts: True (max clock 16 <= 2s+3 = 29: True); class with bit 1 flipped passes: False
+greedy offsets 1+i*2^300+random 2^900 multiple, i<8: all 16 requests merged on a class mod 2^13; independent replay on 3 lifts: True (max clock 16 <= 2s+3 = 29: True); class with bit 1 flipped passes: False
+greedy offsets 0..15: all 32 requests merged on a class mod 2^143; independent replay on 3 lifts: True (max clock 146 <= 2s+3 = 289: True); class with bit 1 flipped passes: False
+greedy 16 random 200-bit offsets: all 32 requests merged on a class mod 2^141; independent replay on 3 lifts: True (max clock 144 <= 2s+3 = 285: True); class with bit 1 flipped passes: False
+greedy offsets i*2^60, i<16: all 32 requests merged on a class mod 2^13; independent replay on 3 lifts: True (max clock 16 <= 2s+3 = 29: True); class with bit 1 flipped passes: False
+greedy offsets 1+i*2^300+random 2^900 multiple, i<16: all 32 requests merged on a class mod 2^13; independent replay on 3 lifts: True (max clock 16 <= 2s+3 = 29: True); class with bit 1 flipped passes: False
+greedy u^2, u^2+1, u^3, u^3+12u, u+5, 3u^4+2: all 12 requests merged on a class mod 2^71; independent replay on 3 lifts: True (max clock 74 <= 2s+3 = 145: True); class with bit 1 flipped passes: False
+greedy u^2+c, c=0..7: all 16 requests merged on a class mod 2^88; independent replay on 3 lifts: True (max clock 92 <= 2s+3 = 179: True); class with bit 1 flipped passes: False

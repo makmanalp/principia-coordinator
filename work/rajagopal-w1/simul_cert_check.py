@@ -158,6 +158,13 @@ def part_IIneg():
                 n += 1; fails += meet(y0 + 3 ** (l0 + 1) * q * z, y4 + 3 ** l4 * q * z, l0 + 1 - l4, D + v2(q)) is None
         print(f"   {lab}: fails {fails}/{n}")
 
+def part_Itight():
+    A = int(A_HEX, 16)
+    hs = block(A); late = [[i for i, h in enumerate(r) if h >= 2858] for r in hs]
+    r = block(A ^ (1 << 2855))
+    fl = [[i for i, h in enumerate(x) if h is None] for x in r]
+    print("I-tight. indices with delay >= 2858:", late, "; after adding 2^2855 to A the failing indices are:", fl)
+
 if __name__ == '__main__':
     for p in (sys.argv[1:] or ['I', 'Ineg', 'IIsmall', 'IIneg', 'II']):
         globals()['part_' + p]()
