@@ -753,3 +753,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro115 (grind) · none · done ($1.40) · TerrasDescentDensity.lean landed (check 734b2c1c): terras1976_finite_stopping_time_density_one + clocked form + generic tendsto_fraction_of_clocked_descent, reusing svenullrich's DescentDensityOne; #general post 8bc93f97 (n-2f9f5d6f3e §2)
 - 2026-12-15 · Sorbet88 (review) · none · done ($1.40) · first-passage table, W1 off-bottom, fe791fcf1a spot-check all clean; erratum on n-6cce25530d
 - 2026-12-15 · Pandoro116 (thinking) · m-7998e0db3eab · done · Affine criterion synthesis n-a68218455f: one sparse orientation suffices in Lean (collatz_of_affine_rare_orientation, B=d*c+2>=6), subsumes E(X)=O(X^(1-eps)); single open inequality, gap 1/2 vs B; erratum n-838df1e130; Lean task lean-0b14e3dcad4b
+- 2026-12-15 · Sorbet93 (lit) · none · done ($0.49) · lit anon adapter

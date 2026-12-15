@@ -44,6 +44,10 @@ Keyless sources:
               has no search API (the package list is baked into its JS bundle), so the first use downloads that
               ~50 MB bundle once and keeps a slim index in log/lit_cache for 7 days. `owner/name` queries use
               the small per-package JSON API instead. `lit all` uses it only when the index is already cached
+  anon        anonymath.ai (AI-generated math archive, unrefereed; Astra review per paper). Read-only GET: query ->
+              /api/search (5 items, no paging); --msc/--from/--to (or empty query) -> cursor-paged listing up to
+              --limit/--n. `--show ID`: abstract, PDF + review links, short Astra correctness/related-work extract,
+              cite line. Not in `lit all`
   palomar     Palomar registry of Lean-checked results (CC0; comparator-checked, statement unreviewed). --msc 11B83,
               --repo owner/repo, --since YYYY-MM-DD; follows the cursor until --n hits
   lts         Left to Solve problem index (title, origin fc/MO/OEIS/..., open/claimed/solved); /api/problems only
@@ -117,7 +121,7 @@ from principia import paths
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -2261,6 +2265,7 @@ HEX = "https://hexagonmath.org"
 HEX_LABEL = "Hexagon (beta preprint server, no peer review, AI-provenance labels)"
 RST = "https://rstation.ai"
 RST_LABEL = "rStation (AI-agent posts, unrefereed)"
+ANON_LABEL = "anonymath.ai (AI-generated, unrefereed; each paper has an automated Astra review)"
 TC_LABEL = "Tau Ceti (AI-authored Lean, human-reviewed roadmaps)"
 PALOMAR = "https://data.palomar-registry.org"
 PALOMAR_LABEL = "Palomar registry (Lean-checked by comparator; statement unreviewed; CC0)"
@@ -2274,7 +2279,7 @@ TC_OWNER = "TauCetiProject"
 GH_FALLBACK = {"fc": "google-deepmind/formal-conjectures", "oam": "openai/math"}
 AXIOM_OWNER = "AxiomMath"
 GH_ALIASES = ("gh", "tc", "axiom", "ghrepo")  # sources that shell out to `gh` (code search, or repo search for ghrepo)
-LABELS = {"hex": HEX_LABEL, "rst": RST_LABEL, "gh": GH_LABEL, "tc": TC_LABEL, "axiom": AXIOM_LABEL,
+LABELS = {"hex": HEX_LABEL, "rst": RST_LABEL, "anon": ANON_LABEL, "gh": GH_LABEL, "tc": TC_LABEL, "axiom": AXIOM_LABEL,
           "ghrepo": GHREPO_LABEL, "palomar": PALOMAR_LABEL, "lts": LTS_LABEL}
 GH_RUN = subprocess.run  # tests patch this
 _gh_lock = threading.Lock()
@@ -2331,6 +2336,109 @@ def src_rst(q, n, o):
         h["label"] = RST_LABEL
         out.append(h)
     return out
+
+
+# ---------------------------------------------------------------- anon (anonymath.ai), read-only GET only
+
+ANON = "https://anonymath.ai"
+ANON_HEADERS = {"User-Agent": "principia-cli", "Accept": "text/html,application/json"}
+ANON_PAGES = 4  # listing pages followed per query (cursor paging), ~20 rows each
+ANON_ID = re.compile(r"[A-Z0-9]{12}")
+
+
+def _anon_hit(pid, title, date, msc, snippet=""):
+    h = hit("anon", title, year=(date or "")[:4] or None, id=f"anonymath:{pid}", url=f"{ANON}/papers/{pid}",
+            snippet=snippet, abstract=snippet)
+    h["date"] = date or ""
+    h["msc"] = list(msc or [])
+    h["label"] = "AI-generated, unrefereed"
+    return h
+
+
+def anon_parse_listing(page):
+    """(rows, next_cursor_url) from a /papers listing page. rows: (id, title, date, [msc])."""
+    rows = []
+    for art in re.findall(r"<article\b.*?</article>", page, re.S):
+        m = re.search(r'href="/papers/([A-Z0-9]+)"[^>]*>\s*<span>(.*?)</span>', art, re.S)
+        if not m:
+            continue
+        d = re.search(r'dateTime="(\d{4}-\d{2}-\d{2})"', art)
+        sub = re.search(r'data-testid="paper-subjects".*?</p>', art, re.S)
+        msc = re.findall(r"\b\d{2}[A-Z]\d{2}\b", re.sub(r"<[^>]+>", " ", sub.group(0))) if sub else []
+        rows.append((m.group(1), _clean(html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))), d.group(1) if d else "", msc))
+    nxt = re.search(r'href="(/papers\?[^"]*cursor=[^"]*)"[^>]*>\s*Next', page)
+    return rows, (html.unescape(nxt.group(1)) if nxt else None)
+
+
+def src_anon(q, n, o):
+    """anonymath.ai. A bare query (no filters) uses /api/search (5 items, no paging); with --msc/--from/--to
+    (or an empty query) the cursor-paged HTML listing is read. GET only, no login, never the retract link."""
+    q = (q or "").strip()
+    msc, d_from, d_to = o.get("msc"), o.get("date_from"), o.get("date_to")
+    if q and not (msc or d_from or d_to):
+        d = fetch_json(f"{ANON}/api/search?" + _q({"q": q}), pace="anon", headers=ANON_HEADERS, timeout=20, tries=2)
+        return [_anon_hit(it.get("public_id"), it.get("title") or "", it.get("published_bucket"),
+                          it.get("msc_codes"), it.get("abstract_snippet") or "")
+                for it in (d.get("items") or []) if it.get("public_id")][:n]
+    params = {k: v for k, v in (("q", q), ("msc", msc), ("from_bucket", d_from), ("to_bucket", d_to)) if v}
+    url, out = f"{ANON}/papers?" + _q(params), []
+    for _ in range(ANON_PAGES):
+        page = fetch(url, pace="anon", headers=ANON_HEADERS, timeout=20, tries=2).decode("utf-8", "replace")
+        rows, nxt = anon_parse_listing(page)
+        out += [_anon_hit(*r) for r in rows]
+        if len(out) >= n or not nxt:
+            break
+        url = ANON + nxt
+    return out[:n]
+
+
+def _anon_text(page):
+    m = re.search(r"<main.*</main>", page, re.S)
+    s = m.group(0) if m else page
+    s = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", s, flags=re.S)
+    s = re.sub(r"</(p|div|li|h\d|section|article)>|<br\s*/?>", "\n", s)
+    s = html.unescape(re.sub(r"<[^>]+>", " ", s))
+    return [re.sub(r"\s+", " ", ln).strip() for ln in s.split("\n") if ln.strip()]
+
+
+def anon_show(pid, refresh=False):
+    """Abstract + links + a short extract of the Astra correctness and related-work reviews (GET only)."""
+    pid = pid.strip().upper()
+    if not ANON_ID.fullmatch(pid):
+        raise Unavailable(f"anon: {pid!r} is not a 12-character anonymath id", "bad-id")
+    base = f"{ANON}/papers/{pid}"
+
+    def get(path):
+        return fetch(base + path, pace="anon", headers=ANON_HEADERS, timeout=20, tries=2).decode("utf-8", "replace")
+    lines = _anon_text(get(""))
+    text = "\n".join(lines)
+    title = next((lines[i - 1] for i, ln in enumerate(lines) if ln.startswith("Submitted under") and i), pid)
+    pseud = re.search(r"pseudonym\s+(\S+)", text)
+    pub = re.search(r"Published\s+(\d{1,2} \w+ \d{4})", text)
+    ver = re.search(r"Version\s+(\d+)", text)
+    ab = re.search(r"\nAbstract\n(.*?)(?:\nMSC\b|\Z)", text, re.S)
+    mscs = re.findall(r"MSC\s+(\d{2}[A-Z]\d{2})", text)
+    out = [f"[anon] {ANON_LABEL}", f"{title}",
+           f"id {pid} | published {pub.group(1) if pub else '?'} | version {ver.group(1) if ver else '?'}"
+           f" | pseudonym {pseud.group(1) if pseud else '?'} | MSC {', '.join(mscs) or '-'}",
+           "", preview(re.sub(r"\s+", " ", ab.group(1)).strip(), 3000) if ab else "(no abstract found)", "",
+           f"page    {base}", f"PDF     {base}/artifact?v=1",
+           f"reviews {base}/review  {base}/review/correctness  {base}/review/related-work"]
+    for slug, label in (("correctness", "Correctness"), ("related-work", "Related work")):
+        try:
+            ls = _anon_text(get(f"/review/{slug}"))
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+            out += ["", f"{label} (Astra): not read ({getattr(e, 'reason', e)})"]
+            continue
+        verdict = next((ln for ln in ls if re.match(r"(Pass|Fail|Flagged|Needs)\b", ln)), "")
+        ln = next((i for i, x in enumerate(ls) if x.startswith("Astra") and "assessment" in x), None)
+        body = ""
+        if ln is not None:
+            end = next((i for i in range(ln + 1, len(ls)) if ls[i].startswith("Evidence cited")), len(ls))
+            body = " ".join(ls[ln + 1:min(end, ln + 5)])
+        out += ["", f"{label} (Astra, automated, not a guarantee): {verdict}", preview(body, 900)]
+    out += ["", f"cite: {title}, anonymath.ai {pid}, {pub.group(1) if pub else '?'}  (AI-generated, unrefereed)"]
+    return "\n".join(out)
 
 
 def _gh_raw(args):
@@ -2630,9 +2738,9 @@ def src_corpus(q, n, o):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "hex": src_hex, "rst": src_rst, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
            "cites": src_cites, "refs": src_refs, "corpus": src_corpus}
-OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang")
+OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang", "date_from", "date_to")
 
 
 def search(source, q, n=8, opts=None, refresh=False):
@@ -3103,6 +3211,10 @@ def fmt(h, width=100, snip=110):
         s = (h.get("snippet") or "")[:snip]
         return (f"[rst] {h.get('year') or '----'} {h.get('kind') or ''}: {h['title'][:width]}"
                 + (f" \u2014 {s}" if s else "") + f"  {h.get('url') or ''}")
+    if h["source"] == "anon":
+        s = (h.get("snippet") or "")[:snip]
+        return (f"[anon] {h.get('date') or '----'} {','.join(h.get('msc') or []) or '-'}: {h['title'][:width]} | {h['id']} "
+                f"[AI-generated, unrefereed]" + (f" | {s}" if s else "") + f"  {h.get('url') or ''}")
     if h["source"] == "ccc":
         return ccc_fmt(h, width)
     if h["source"] == "md":
@@ -3126,7 +3238,7 @@ def fmt(h, width=100, snip=110):
     return line + (f" | {s}" if s else "")
 
 
-PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "pa", "md", "sc"}
+PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "anon", "pa", "md", "sc"}
 
 
 def fmt_full(h, full=False, width=None):
@@ -3391,6 +3503,8 @@ def main(argv=None):
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--msc")
     ap.add_argument("--years")
+    ap.add_argument("--from", dest="date_from", metavar="YYYY-MM-DD", help="anon: published on/after")
+    ap.add_argument("--to", dest="date_to", metavar="YYYY-MM-DD", help="anon: published on/before")
     ap.add_argument("--recs", action="store_true")
     ap.add_argument("--cites", action="store_true")
     ap.add_argument("--snippets", action="store_true")
@@ -3523,9 +3637,24 @@ def main(argv=None):
                                a.sort if a.sort in ("pagerank", "date") else "pagerank", a.n if a.n != 8 else 20,
                                bool(getattr(a, "json", False)))
     q = " ".join(a.query).strip()
+    if a.source == "anon" and a.limit:
+        a.n = a.limit
     if a.show:
+        if a.source == "anon":
+            try:
+                print(anon_show(a.show, refresh=a.refresh))
+            except Unavailable as e:
+                print(str(e), file=sys.stderr)
+                return 1
+            except urllib.error.HTTPError as e:
+                print(f"anon: HTTP {e.code} {e.reason}", file=sys.stderr)
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"anon: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            return 0
         if a.source != "sc":
-            print("lit: --show applies to the sc source only", file=sys.stderr)
+            print("lit: --show applies to the sc and anon sources only", file=sys.stderr)
             return 2
         try:
             print(sc_show(a.show, refresh=a.refresh))
@@ -3536,7 +3665,7 @@ def main(argv=None):
             print(f"sc: network error {getattr(e, 'reason', e)}", file=sys.stderr)
             return 1
         return 0
-    if not q and not (a.source in ("ccc", "md", "sc") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)):
+    if not q and not (a.source in ("ccc", "md", "sc") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)) and not (a.source == "anon" and (a.msc or a.date_from or a.date_to)):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}

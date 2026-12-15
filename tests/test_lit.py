@@ -1759,3 +1759,57 @@ def test_all_deadline_times_out_slow_source(net, monkeypatch, capsys):
     assert j["skipped"][0]["text"] == "timeout after 0.5 s"
     assert j["summary"]["timeout"] == ["zbmath"] and j["summary"]["answered"] == 2
     assert "lit all: 3 sources, 2 answered, 1 timeout (zbmath) in" in cap.err
+
+
+# ---------------------------------------------------------------- anon (anonymath.ai)
+
+ANON_API = {"items": [{"public_id": "JKCFSYR9XRKS", "title": "Large gaps in prime support", "msc_codes": ["11N80"],
+                       "acm_codes": [], "published_bucket": "2026-12-15", "abstract_snippet": "We assign multiplicities"}]}
+
+
+def _anon_row(pid, title, date, msc):
+    sub = "".join(f'<span><span class="px-1">·</span>{m}</span>' for m in msc)
+    return (f'<li><article data-testid="paper-entry"><h3><a style="x" href="/papers/{pid}"><span>{title}</span></a></h3>'
+            f'<div data-testid="paper-subjects"><p><span>Number theory</span>{sub}</p></div>'
+            f'<time dateTime="{date}">d</time></article></li>')
+
+
+ANON_LIST1 = ("<main><ul>" + _anon_row("AAAAAAAAAAAA", "Collatz thing", "2026-12-14", ["11B83"])
+              + _anon_row("BBBBBBBBBBBB", "Other", "2026-12-13", ["11B83", "11A25"])
+              + '</ul><a class="x" href="/papers?cursor=abc&amp;msc=11B83&amp;seen=">Next →</a></main>')
+ANON_LIST2 = "<main><ul>" + _anon_row("CCCCCCCCCCCC", "Third", "2026-12-12", ["11B83"]) + "</ul></main>"
+ANON_PAPER = ("<main><div>Number theory</div><h1>Ten proofs</h1><p>Submitted under the pseudonym</p><p>nimble-1511</p>"
+              "<p>Published</p><p>15 December 2026 UTC</p><p>Version</p><p>1</p><h2>Abstract</h2><p>We prove things.</p>"
+              "<p>MSC</p><p>14G05</p><a href='/papers/AAAAAAAAAAAA/retract'>x</a></main>")
+ANON_REV = ("<main><p>Correctness</p><p>Pass Astra found no major errors.</p><p>Astra’s assessment</p>"
+            "<p>The translations are sound.</p></main>")
+
+
+def test_anon_api_query_is_one_get_with_generic_agent(net):
+    n = net({"anonymath.ai/api/search": ANON_API})
+    h = lit.search("anon", "prime", 5)
+    assert h[0]["id"] == "anonymath:JKCFSYR9XRKS" and h[0]["date"] == "2026-12-15" and h[0]["msc"] == ["11N80"]
+    assert h[0]["url"] == "https://anonymath.ai/papers/JKCFSYR9XRKS" and h[0]["label"] == "AI-generated, unrefereed"
+    url, hdrs, body = n.calls[0]
+    assert "api/search?q=prime" in url and body is None and hdrs["User-agent"] == "principia-cli"
+
+
+def test_anon_filters_use_cursor_paged_listing(net, capsys):
+    pages = iter([ANON_LIST1.encode(), ANON_LIST2.encode()])
+    n = net({"anonymath.ai/papers": lambda: next(pages)})
+    assert lit.main(["anon", "", "--msc", "11B83", "--from", "2026-12-01", "--limit", "3"]) == 0
+    out = capsys.readouterr().out
+    assert "msc=11B83" in n.calls[0][0] and "from_bucket=2026-12-01" in n.calls[0][0]
+    assert "cursor=abc" in n.calls[1][0] and "seen=" in n.calls[1][0]
+    assert out.count("[anon]") == 3 and "AI-generated, unrefereed" in out and "anonymath:CCCCCCCCCCCC" in out
+
+
+def test_anon_show_reads_paper_and_reviews_get_only(net, capsys):
+    n = net({"/review/correctness": ANON_REV.encode(), "/review/related-work": ANON_REV.encode(), "anonymath.ai/papers/AAAAAAAAAAAA": ANON_PAPER.encode()})
+    assert lit.main(["anon", "--show", "aaaaaaaaaaaa"]) == 0
+    out = capsys.readouterr().out
+    assert "We prove things." in out and "pseudonym nimble-1511" in out and "artifact?v=1" in out
+    assert "Pass" in out and "The translations are sound." in out
+    assert "cite: Ten proofs, anonymath.ai AAAAAAAAAAAA, 15 December 2026" in out
+    assert all(c[2] is None and "retract" not in c[0] for c in n.calls) and len(n.calls) == 3
+    assert lit.main(["anon", "--show", "bad id"]) == 1
