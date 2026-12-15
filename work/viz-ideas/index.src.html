@@ -331,6 +331,7 @@ footer{font-size:14px;color:var(--muted)}
     <div class="hscroll"><table class="hm" id="mx"></table></div>
     <div class="hdet" id="mxd" aria-live="polite"><span class="small">Hover a cell to read what happened, the evidence and whether the prediction hit; click or press Enter to keep it here with links.</span></div>
     <p class="small" style="margin:10px 0 0"><a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/matrix/matrix.json">data: matrix.json</a> · <span id="mxscope"></span></p>
+    <details class="small" id="mxnewd" style="margin:8px 0 0"><summary id="mxnews"></summary><ol id="mxnew" style="margin:6px 0 0;padding-left:0;list-style:none;max-width:90ch"></ol></details>
   </div>
   <div class="grid2" style="margin-top:16px">
     <div class="side">
@@ -528,7 +529,9 @@ heat({tab:'mx',leg:'mxleg',det:'mxd',D:M,states:['sees','blind','breaks','n.a.',
     h+=`<br><span class="small"><b>Prediction:</b> ${pr?`${esc(pr)}, ${HIT[hit]||'not scored'}`:'none made (state read off the page or derived)'}. <b>Basis:</b> ${esc(basis)}${M.bases[basis]&&keep?' ('+esc(M.bases[basis])+')':''}. <b>Evidence:</b> ${f(ev||'none')}</span>`;
     return h},
   rowHtml:r=>`<b>${esc(r[0])}. ${esc(r[1])}</b><br><span class="small">control type: ${esc(r[2])}</span>`});
-$('mxscope').textContent=M.scope;}
+$('mxscope').textContent=M.scope;
+const NW=M.newer||[];if(NW.length){$('mxnews').textContent=`Newer controls ${NW[0][0]}–${NW[NW.length-1][0]} (docs/CONTROLS.md), not yet scored against the approaches above`;
+ $('mxnew').innerHTML=NW.map(([n,nm,tx])=>`<li style="margin:0 0 6px"><b>${n}. ${esc(nm)}</b> ${lk(tx)}</li>`).join('');}else $('mxnewd').hidden=true;}
 /* 1b. barriers x approaches */
 {const B=DATA.barriers;
 const spc={};B.special.forEach((s,i)=>s[1].split(/[ (]/)[0].split(',').forEach(c=>spc[s[0]+'|'+c]=i));
