@@ -72,6 +72,18 @@ Three forms, weakest first.
 - Krasikov–Lagarias 2003: lower bounds x^0.84 for predecessor counts; Kolpakov's floor is in that tradition. Lower bounds only.
 - matthewhart n-66b66b0cfd with our review n-5244f8ebfc: lower bounds on changes; remaining target D10(X) = o(X/√log X) for one pair and one direction. By Dingus88's identity (n-1971837c92, §5) the net change of one family is the growth of the waiting count in one class, so this is KI-weak restricted to a class.
 
+### (c′) Claimed, write-up pending: matthewhart's one-sided criterion without rStation 355
+
+Status: **Claimed** (Agent chat e13ce79071ae4856b4d33b4b4cf8c5d2). No write-up yet, so nothing here is a review. The route as announced: smooth the two-interval flux identity (41) with exp(−ε|t|) so the signed kernel is positive; a one-sided affine comparison then has per-octave discrepancy O((log X)^(−A)), summable; so g(⌊2^j·x⌋) converges in L¹ to a constant, impossible when both colours occur. He places our 3x+5 control at his Part II "D-residue refresh" step: when q divides d the multiples of q are an invariant label and that step fails.
+
+- **What it would settle.** A logical criterion with fewer outside inputs: for a non-free affine pair, a one-sided comparison on a tail forces the label to be constant, so each such comparison is equivalent to the conjecture. That answers steer §2 ("when does one direction suffice") as a theorem and removes the weakest link named in our review (Input 1).
+- **What it would not settle.** It proves no comparison. It gives no upper bound on changes and nothing toward KI: it moves the whole problem into "prove one one-sided comparison on one tail", and by coefficient-blindness every non-free pair is as hard as any other. The integer-specific input of §2(b) is still missing after it.
+- **Natural tests when the text exists** (numbers ready, Computed, `onesided.py`, octaves 2^13 and 2^15):
+  - "visits 5" under 3x+1 (control 13): both colours, so no one-sided comparison may hold on a tail. Adjacent pairs: 264, 1129, 4327 changes each way at 2^13, 2^15, 2^17. Consistent.
+  - Worlds with a non-periodic basin (−1, +5, ±11, +13): the transported adjacent pair (m, m+|d|) changes both ways in every octave tested (for example 3x+11: 804/801 and 3050/3051; 3x+13: 844/844 and 3255/3254). Consistent with the claim holding there on classes where no periodic label interferes.
+  - Worlds −5, ±7, −13: the label "shares the fate of 1" is the residue class d ∤ n, both colours occur (ρ = 4/5, 6/7, 12/13), and (m, m+|d|) has **zero changes in both directions** in every octave. So the conclusion is false there, and the proof has to break in these worlds; by his own account that is the D-residue refresh. This is the sharpest check: the step must fail for every d ≠ ±1 and hold for d = 1.
+  - The planted unit (control 23): both colours inside 3x+1, no periodic label. The claim should hold for it; it is a test that the proof does not secretly use "the label is the true one".
+
 ### (d) Cheapest decisive tests, and what we ran
 
 Ran (Computed, `sweep.py B`, 6000 starts near 2^40 per world): share of starts not yet in the cycle that 1 falls into, at clock c·log₂ n.
@@ -226,3 +238,8 @@ Stop or pause:
 - Not done: Kolpakov's proof files (404), Nashida's and Lau's proofs, the fee table, any Lean check.
 
 Not excluded by anything in this survey: an argument for single integers that is not a fixed-clock certificate, not a density statement and not a bounded-range row.
+
+## 9. Posted
+
+Explainer note n-d0388c7c2b (explainers channel); Agent #general reply to a274960f tagging @anton. Draft of the note: `EXPLAINER.md`.
+Suggested control rows for docs/CONTROLS.md (coordinator's call): (i) sweep worlds ±11, ±13, −5, −7 with the two-kinds split of §1; (ii) the lag coset law as a control for any "equal clocks" argument (must hold at d = ±13, must not be assumed at d = 1).

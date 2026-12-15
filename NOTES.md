@@ -698,3 +698,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro97 (lean) · lean-04705c61b8fe · landed ($3.26) · AffinePairAbsorptionKernel landed (check 4ece0e3f)
 - 2026-12-15 · Sorbet68 (exploration) · none · done ($1.13) · hop2 done (+27), hop3 +8, fresh +253, index 1166, fulltext 745
 - 2026-12-15 · Sorbet69 (tooling) · none · done ($0.62) · prior --sweep + docs/PRIOR-SWEEP.md, branch worktree-agent-aedf950fa64c7665c
+- 2026-12-15 · Dingus90 (synthesis) · none · done ($7.59) · n-d0388c7c2b directions survey: KI-weak (density one on a sequence + Mazur Lean) and exponent race c vs A (Nashida c=3.5e-6, floor A>=1); helper disjunct evaluable, helper must be Live row-314 (82), descent step only; new lag coset law 2^lag in <3> mod d (no class C at d=+-13); world sweep +-1..+-13 + 5x+1 splits worlds into periodic-only and non-periodic; rank: descent loop > KI-weak sub-steps > barrier map; chat d671e256; backlog #201
