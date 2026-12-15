@@ -695,3 +695,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet67 (exploration) · none · done ($0.59) · contacts list 2: work/contacts2/LIST.md (23 people, near misses, rank.py)
 - 2026-12-15 · Sorbet62 (lean) · none · landed ($0.83) · 3 Row314CatalogueRow* files landed (PickAvoid, Audit, Terminals)
 - 2026-12-15 · Dingus89 (audit) · none · done ($6.54) · critic of matthewhart n-66b66b0cfd pp.13-17: note n-5244f8ebfc (chat ef607c51). Transfer, residue access, charging, packing (I1), selection all replay in exact integers; weakest link Input 1 (adjacent lower bound, rStation 355 C1358 / n-94f0448673, not Lean); 3x+5 control: (5n+5,7n+15) has D10=0, so Input 2 carries the +1; backlog #199 Lean drafts
+- 2026-12-15 · Pandoro97 (lean) · lean-04705c61b8fe · landed ($3.26) · AffinePairAbsorptionKernel landed (check 4ece0e3f)

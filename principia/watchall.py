@@ -80,6 +80,22 @@ def compact(text, quiet=False):
     return "\n".join(out)
 
 
+def _log_queue(q):
+    """Append one line per poll to log/queue_history.tsv (utc, waiting, running, oldest_min, online) for later slowness checks."""
+    try:
+        oldest = q.get("oldest_waiting_at")
+        age = f"{(time.time() * 1000 - oldest) / 60000:.1f}" if oldest else ""
+        online = int(bool((q.get("build_server") or {}).get("online")))
+        p = paths.LOG / "queue_history.tsv"
+        new = not p.exists()
+        with open(p, "a") as f:
+            if new:
+                f.write("utc\twaiting\trunning\toldest_min\tonline\n")
+            f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\t{q.get('waiting')}\t{q.get('running')}\t{age}\t{online}\n")
+    except Exception:
+        pass
+
+
 def queue_stuck(limit_min):
     """One QUEUE STUCK line if the oldest waiting check is older than limit_min and the server is online."""
     if limit_min <= 0:
@@ -89,6 +105,7 @@ def queue_stuck(limit_min):
         q = http.get_json("https://principia-math.com/api/collatz/queue")
     except Exception:
         return None
+    _log_queue(q)
     oldest = q.get("oldest_waiting_at")
     if not oldest or not (q.get("build_server") or {}).get("online"):
         return None
