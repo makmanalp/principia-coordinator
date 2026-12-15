@@ -1,0 +1,108 @@
+world d=1 H=1 k=24 K=24 class=16777216 (share 1.000000) strict=3521463 (0.209896 of class) prefix_identity_failures=0
+  X=1 Y=1 class=15135860 strict=3114840 share_of_strict=0.88453
+  X=1 Y=0 class=598787 strict=188475 share_of_strict=0.05352
+  X=0 Y=1 class=597824 strict=187417 share_of_strict=0.05322
+  X=0 Y=0 class=444745 strict=30731 share_of_strict=0.00873
+  tau histogram (sixteenths of K; last = no contact): 8388608 0 1048576 1048576 393216 491520 229376 397312 155648 278016 124928 215680 94912 171760 77400 140225 3521463
+world d=1 H=2 k=24 K=23 class=8388608 (share 0.500000) strict=3521463 (0.419791 of class) prefix_identity_failures=0
+  X=1 Y=1 class=7509099 strict=3114840 share_of_strict=0.88453
+  X=1 Y=0 class=358794 strict=188475 share_of_strict=0.05352
+  X=0 Y=1 class=357703 strict=187417 share_of_strict=0.05322
+  X=0 Y=0 class=163012 strict=30731 share_of_strict=0.00873
+  tau histogram (sixteenths of K; last = no contact): 0 0 1572864 524288 655360 229376 442368 184320 155648 278016 124928 215680 94912 171760 77400 140225 3521463
+world d=1 H=4 k=24 K=21 class=2097152 (share 0.125000) strict=1590716 (0.758512 of class) prefix_identity_failures=0
+  X=1 Y=1 class=1859597 strict=1405601 share_of_strict=0.88363
+  X=1 Y=0 class=107409 strict=86458 share_of_strict=0.05435
+  X=0 Y=1 class=106772 strict=85952 share_of_strict=0.05403
+  X=0 Y=0 class=23374 strict=12705 share_of_strict=0.00799
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 32768 106496 38912 38912 73728 31872 29952 54944 26344 25328 47180 1590716
+world d=1 H=6 k=24 K=19 class=524288 (share 0.031250) strict=490464 (0.935486 of class) prefix_identity_failures=0
+  X=1 Y=1 class=463043 strict=432825 share_of_strict=0.88248
+  X=1 Y=0 class=28908 strict=27438 share_of_strict=0.05594
+  X=0 Y=1 class=28474 strict=26991 share_of_strict=0.05503
+  X=0 Y=0 class=3863 strict=3210 share_of_strict=0.00654
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 0 2048 1024 2560 3584 6016 3040 2896 2976 3076 6604 490464
+world d=1 H=8 k=24 K=17 class=131072 (share 0.007812) strict=130396 (0.994843 of class) prefix_identity_failures=0
+  X=1 Y=1 class=115379 strict=114779 share_of_strict=0.88023
+  X=1 Y=0 class=7665 strict=7628 share_of_strict=0.05850
+  X=0 Y=1 class=7337 strict=7306 share_of_strict=0.05603
+  X=0 Y=0 class=691 strict=683 share_of_strict=0.00524
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 0 0 0 0 0 0 64 80 72 100 360 130396
+world d=1 H=10 k=24 K=15 class=32768 (share 0.001953) strict=32765 (0.999908 of class) prefix_identity_failures=0
+  X=1 Y=1 class=28872 strict=28870 share_of_strict=0.88112
+  X=1 Y=0 class=1962 strict=1962 share_of_strict=0.05988
+  X=0 Y=1 class=1780 strict=1779 share_of_strict=0.05430
+  X=0 Y=0 class=154 strict=154 share_of_strict=0.00470
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3 32765
+world d=-1 H=2 k=24 K=23 class=8388608 (share 0.500000) strict=3521463 (0.419791 of class) prefix_identity_failures=0
+  X=5 Y=5 class=1360611 strict=426953 share_of_strict=0.12124
+  X=5 Y=17 class=705947 strict=366317 share_of_strict=0.10402
+  X=5 Y=1 class=661673 strict=351470 share_of_strict=0.09981
+  X=17 Y=5 class=720544 strict=382211 share_of_strict=0.10854
+  X=17 Y=17 class=1493111 strict=477282 share_of_strict=0.13554
+  X=17 Y=1 class=705874 strict=365926 share_of_strict=0.10391
+  X=1 Y=5 class=643962 strict=334487 share_of_strict=0.09499
+  X=1 Y=17 class=721651 strict=381848 share_of_strict=0.10843
+  X=1 Y=1 class=1375235 strict=434969 share_of_strict=0.12352
+  tau histogram (sixteenths of K; last = no contact): 0 0 1572864 524288 655360 229376 442368 184320 155648 278016 124928 215680 94912 171760 77400 140225 3521463
+world d=-1 H=4 k=24 K=21 class=2097152 (share 0.125000) strict=1590716 (0.758512 of class) prefix_identity_failures=0
+  X=5 Y=5 class=273597 strict=188097 share_of_strict=0.11825
+  X=5 Y=17 class=208791 strict=167518 share_of_strict=0.10531
+  X=5 Y=1 class=199103 strict=161278 share_of_strict=0.10139
+  X=17 Y=5 class=216566 strict=175347 share_of_strict=0.11023
+  X=17 Y=17 class=304565 strict=210692 share_of_strict=0.13245
+  X=17 Y=1 class=209534 strict=167682 share_of_strict=0.10541
+  X=1 Y=5 class=190674 strict=153283 share_of_strict=0.09636
+  X=1 Y=17 class=215990 strict=174438 share_of_strict=0.10966
+  X=1 Y=1 class=278332 strict=192381 share_of_strict=0.12094
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 32768 106496 38912 38912 73728 31872 29952 54944 26344 25328 47180 1590716
+world d=-1 H=6 k=24 K=19 class=524288 (share 0.031250) strict=490464 (0.935486 of class) prefix_identity_failures=0
+  X=17 Y=17 class=68556 strict=62583 share_of_strict=0.12760
+  X=17 Y=5 class=58324 strict=55404 share_of_strict=0.11296
+  X=17 Y=1 class=55870 strict=52973 share_of_strict=0.10801
+  X=5 Y=17 class=55859 strict=52876 share_of_strict=0.10781
+  X=5 Y=5 class=61147 strict=55687 share_of_strict=0.11354
+  X=5 Y=1 class=53466 strict=50744 share_of_strict=0.10346
+  X=1 Y=17 class=58131 strict=55223 share_of_strict=0.11259
+  X=1 Y=5 class=50912 strict=48317 share_of_strict=0.09851
+  X=1 Y=1 class=62023 strict=56657 share_of_strict=0.11552
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 0 2048 1024 2560 3584 6016 3040 2896 2976 3076 6604 490464
+world d=-1 H=8 k=24 K=17 class=131072 (share 0.007812) strict=130396 (0.994843 of class) prefix_identity_failures=0
+  X=17 Y=17 class=16181 strict=16085 share_of_strict=0.12336
+  X=17 Y=5 class=14937 strict=14887 share_of_strict=0.11417
+  X=17 Y=1 class=14489 strict=14430 share_of_strict=0.11066
+  X=5 Y=17 class=14395 strict=14322 share_of_strict=0.10983
+  X=5 Y=5 class=14341 strict=14221 share_of_strict=0.10906
+  X=5 Y=1 class=13862 strict=13796 share_of_strict=0.10580
+  X=1 Y=17 class=15154 strict=15102 share_of_strict=0.11582
+  X=1 Y=5 class=13281 strict=13229 share_of_strict=0.10145
+  X=1 Y=1 class=14432 strict=14324 share_of_strict=0.10985
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 0 0 0 0 0 0 64 80 72 100 360 130396
+world d=5 H=4 k=22 K=19 class=524288 (share 0.125000) strict=409474 (0.781010 of class) prefix_identity_failures=0
+  X=5 Y=5 class=104858 strict=81913 share_of_strict=0.20004
+  X=19 Y=19 class=172738 strict=131213 share_of_strict=0.32044
+  X=19 Y=1 class=40800 strict=33455 share_of_strict=0.08170
+  X=19 Y=187 class=10139 strict=8358 share_of_strict=0.02041
+  X=19 Y=23 class=26322 strict=21642 share_of_strict=0.05285
+  X=19 Y=347 class=10737 strict=8812 share_of_strict=0.02152
+  X=1 Y=19 class=41042 strict=33809 share_of_strict=0.08257
+  X=1 Y=1 class=18622 strict=12327 share_of_strict=0.03010
+  X=1 Y=187 class=2417 strict=1949 share_of_strict=0.00476
+  X=1 Y=23 class=8293 strict=6875 share_of_strict=0.01679
+  X=1 Y=347 class=3206 strict=2619 share_of_strict=0.00640
+  X=187 Y=19 class=9291 strict=7642 share_of_strict=0.01866
+  X=187 Y=1 class=3001 strict=2480 share_of_strict=0.00606
+  X=187 Y=187 class=2308 strict=1151 share_of_strict=0.00281
+  X=187 Y=23 class=1537 strict=1287 share_of_strict=0.00314
+  X=187 Y=347 class=865 strict=763 share_of_strict=0.00186
+  X=23 Y=19 class=26850 strict=22070 share_of_strict=0.05390
+  X=23 Y=1 class=8311 strict=6802 share_of_strict=0.01661
+  X=23 Y=187 class=1840 strict=1591 share_of_strict=0.00389
+  X=23 Y=23 class=9825 strict=6075 share_of_strict=0.01484
+  X=23 Y=347 class=1838 strict=1497 share_of_strict=0.00366
+  X=347 Y=19 class=10968 strict=9036 share_of_strict=0.02207
+  X=347 Y=1 class=3052 strict=2451 share_of_strict=0.00599
+  X=347 Y=187 class=464 strict=350 share_of_strict=0.00085
+  X=347 Y=23 class=2298 strict=1934 share_of_strict=0.00472
+  X=347 Y=347 class=2666 strict=1373 share_of_strict=0.00335
+  tau histogram (sixteenths of K; last = no contact): 0 0 0 0 0 8192 12288 14336 9728 9728 18432 7968 7488 6928 6808 12918 409474

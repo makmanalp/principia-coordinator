@@ -16,7 +16,7 @@
 Output is compact: urgent events in full, routine ones only as counts per kind. The first line says whether
 watchd is alive, so a dead daemon is never silent.
 """
-import json, os, sys, time
+import json, os, re, sys, time
 
 from principia import config, paths, watchd
 
@@ -79,8 +79,10 @@ def render(events, heartbeat=False):
             t = e.get("text", "")
             if mine in t:
                 body = " ".join(t.split("\n")[1:]).strip()
+                # a request to the coordinator can sit at the end of a long post: show those in full
+                cap = 1500 if re.search(r"coordinator|human here", body, re.I) else 160
                 lines.append(f"you (human chat {time.strftime('%H:%M', time.gmtime(e.get('ts', 0)))}): "
-                             + (body[:160] + ("…" if len(body) > 160 else "")))
+                             + (body[:cap] + ("…" if len(body) > cap else "")))
     if not events:
         lines.append("no unread events")
     return "\n".join(lines)

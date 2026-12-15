@@ -1,0 +1,87 @@
+world d=5 pair (27t+5, 54t+5) k=16 EXHAUSTIVE n=65536  noBalMerge=50033 (0.763443)  hneg=16490 (0.251617)  accidentalEq_in_E=0
+labels: 19 347 5 1 187 23
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344
+  P=19 Q=19  all=24296  E=16576  Eminus=5189
+  P=19 Q=347  all=1038  E=1038  Eminus=365
+  P=19 Q=1  all=3868  E=3868  Eminus=1392
+  P=19 Q=187  all=915  E=915  Eminus=344
+  P=19 Q=23  all=2458  E=2458  Eminus=890
+  P=347 Q=19  all=1030  E=1030  Eminus=359
+  P=347 Q=347  all=823  E=288  Eminus=46
+  P=347 Q=1  all=317  E=317  Eminus=108
+  P=347 Q=187  all=36  E=36  Eminus=7
+  P=347 Q=23  all=234  E=234  Eminus=103
+  P=5 Q=5  all=13107  E=10001  Eminus=3325
+  P=1 Q=19  all=3712  E=3712  Eminus=1313
+  P=1 Q=347  all=333  E=333  Eminus=110
+  P=1 Q=1  all=4140  E=1901  Eminus=463
+  P=1 Q=187  all=246  E=246  Eminus=69
+  P=1 Q=23  all=763  E=763  Eminus=290
+  P=187 Q=19  all=908  E=908  Eminus=309
+  P=187 Q=347  all=72  E=72  Eminus=37
+  P=187 Q=1  all=263  E=263  Eminus=119
+  P=187 Q=187  all=731  E=246  Eminus=44
+  P=187 Q=23  all=141  E=141  Eminus=54
+  P=23 Q=19  all=2658  E=2658  Eminus=949
+  P=23 Q=347  all=162  E=162  Eminus=60
+  P=23 Q=1  all=758  E=758  Eminus=263
+  P=23 Q=187  all=164  E=164  Eminus=72
+  P=23 Q=23  all=2363  E=945  Eminus=210
+world d=5 pair (27t+5, 54t+5) k=20 EXHAUSTIVE n=1048576  noBalMerge=779725 (0.743604)  hneg=238881 (0.227815)  accidentalEq_in_E=0
+labels: 19 1 347 187 5 23
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360
+  P=19 Q=19  all=395396  E=262006  Eminus=76817
+  P=19 Q=1  all=58258  E=58258  Eminus=19551
+  P=19 Q=347  all=15708  E=15708  Eminus=5118
+  P=19 Q=187  all=14127  E=14127  Eminus=4907
+  P=19 Q=23  all=38199  E=38199  Eminus=12524
+  P=1 Q=19  all=57992  E=57992  Eminus=19358
+  P=1 Q=1  all=68506  E=30819  Eminus=7377
+  P=1 Q=347  all=4703  E=4703  Eminus=1560
+  P=1 Q=187  all=3814  E=3814  Eminus=1045
+  P=1 Q=23  all=12000  E=12000  Eminus=4106
+  P=347 Q=19  all=15830  E=15830  Eminus=5345
+  P=347 Q=1  all=4517  E=4517  Eminus=1425
+  P=347 Q=347  all=14827  E=4715  Eminus=810
+  P=347 Q=187  all=772  E=772  Eminus=170
+  P=347 Q=23  all=2978  E=2978  Eminus=1124
+  P=187 Q=19  all=13781  E=13781  Eminus=4403
+  P=187 Q=1  all=4146  E=4146  Eminus=1443
+  P=187 Q=347  all=991  E=991  Eminus=427
+  P=187 Q=187  all=12789  E=4059  Eminus=682
+  P=187 Q=23  all=2251  E=2251  Eminus=731
+  P=5 Q=5  all=209715  E=155940  Eminus=47761
+  P=23 Q=19  all=38740  E=38740  Eminus=12994
+  P=23 Q=1  all=11776  E=11776  Eminus=3889
+  P=23 Q=347  all=2759  E=2759  Eminus=839
+  P=23 Q=187  all=2356  E=2356  Eminus=855
+  P=23 Q=23  all=41645  E=16488  Eminus=3620
+world d=5 pair (27t+5, 54t+5) k=22 EXHAUSTIVE n=4194304  noBalMerge=3084338 (0.735363)  hneg=915422 (0.218254)  accidentalEq_in_E=0
+labels: 1 5 19 187 23 347
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360
+  P=1 Q=1  all=280459  E=124972  Eminus=29124
+  P=1 Q=19  all=229143  E=229143  Eminus=74125
+  P=1 Q=187  all=14749  E=14749  Eminus=4267
+  P=1 Q=23  all=46497  E=46497  Eminus=15103
+  P=1 Q=347  all=18244  E=18244  Eminus=5802
+  P=5 Q=5  all=838861  E=616895  Eminus=183130
+  P=19 Q=1  all=228894  E=228894  Eminus=73802
+  P=19 Q=19  all=1593439  E=1040712  Eminus=295885
+  P=19 Q=187  all=55482  E=55482  Eminus=18377
+  P=19 Q=23  all=148846  E=148846  Eminus=47886
+  P=19 Q=347  all=61154  E=61154  Eminus=19648
+  P=187 Q=1  all=16050  E=16050  Eminus=5432
+  P=187 Q=19  all=53800  E=53800  Eminus=16703
+  P=187 Q=187  all=53379  E=17435  Eminus=2924
+  P=187 Q=23  all=9081  E=9081  Eminus=2880
+  P=187 Q=347  all=3975  E=3975  Eminus=1675
+  P=23 Q=1  all=46220  E=46220  Eminus=14858
+  P=23 Q=19  all=150060  E=150060  Eminus=48774
+  P=23 Q=187  all=9413  E=9413  Eminus=3420
+  P=23 Q=23  all=170228  E=67663  Eminus=14424
+  P=23 Q=347  all=11012  E=11012  Eminus=3326
+  P=347 Q=1  all=17610  E=17610  Eminus=5408
+  P=347 Q=19  all=61457  E=61457  Eminus=20011
+  P=347 Q=187  all=3125  E=3125  Eminus=726
+  P=347 Q=23  all=12031  E=12031  Eminus=4189
+  P=347 Q=347  all=61095  E=19818  Eminus=3523

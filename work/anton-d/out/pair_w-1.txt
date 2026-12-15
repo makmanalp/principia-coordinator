@@ -1,0 +1,96 @@
+world d=-1 pair (27t-1, 54t-1) k=12 EXHAUSTIVE n=4096  noBalMerge=3241 (0.791260)  hneg=1167 (0.284912)  accidentalEq_in_E=0
+labels: 17 5 1
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126
+  P=17 Q=17  all=729  E=435  Eminus=143
+  P=17 Q=5  all=360  E=360  Eminus=138
+  P=17 Q=1  all=311  E=311  Eminus=115
+  P=5 Q=17  all=335  E=335  Eminus=126
+  P=5 Q=5  all=660  E=395  Eminus=129
+  P=5 Q=1  all=299  E=299  Eminus=123
+  P=1 Q=17  all=355  E=355  Eminus=136
+  P=1 Q=5  all=308  E=308  Eminus=119
+  P=1 Q=1  all=739  E=443  Eminus=138
+world d=-1 pair (27t-1, 54t-1) k=14 EXHAUSTIVE n=16384  noBalMerge=12713 (0.775940)  hneg=4379 (0.267273)  accidentalEq_in_E=0
+labels: 17 1 5
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126
+  P=17 Q=17  all=3082  E=1875  Eminus=532
+  P=17 Q=1  all=1215  E=1215  Eminus=459
+  P=17 Q=5  all=1307  E=1307  Eminus=516
+  P=1 Q=17  all=1341  E=1341  Eminus=516
+  P=1 Q=1  all=2905  E=1683  Eminus=543
+  P=1 Q=5  all=1157  E=1157  Eminus=398
+  P=5 Q=17  all=1280  E=1280  Eminus=454
+  P=5 Q=1  all=1203  E=1203  Eminus=481
+  P=5 Q=5  all=2894  E=1652  Eminus=480
+world d=-1 pair (27t-1, 54t-1) k=16 EXHAUSTIVE n=65536  noBalMerge=50033 (0.763443)  hneg=16490 (0.251617)  accidentalEq_in_E=0
+labels: 17 5 1
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344
+  P=17 Q=17  all=12824  E=7400  Eminus=2121
+  P=17 Q=5  all=5204  E=5204  Eminus=1889
+  P=17 Q=1  all=5081  E=5081  Eminus=1790
+  P=5 Q=17  all=4861  E=4861  Eminus=1709
+  P=5 Q=5  all=11777  E=6760  Eminus=1872
+  P=5 Q=1  all=4654  E=4654  Eminus=1728
+  P=1 Q=17  all=5217  E=5217  Eminus=1916
+  P=1 Q=5  all=4316  E=4316  Eminus=1538
+  P=1 Q=1  all=11602  E=6540  Eminus=1927
+world d=-1 pair (27t-1, 54t-1) k=18 EXHAUSTIVE n=262144  noBalMerge=197352 (0.752838)  hneg=62590 (0.238762)  accidentalEq_in_E=0
+labels: 17 5 1
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344
+  P=17 Q=17  all=51686  E=29103  Eminus=7934
+  P=17 Q=5  all=19896  E=19896  Eminus=7146
+  P=17 Q=1  all=19685  E=19685  Eminus=6588
+  P=5 Q=17  all=19700  E=19700  Eminus=6698
+  P=5 Q=5  all=47247  E=26242  Eminus=7201
+  P=5 Q=1  all=18526  E=18526  Eminus=6450
+  P=1 Q=17  all=20153  E=20153  Eminus=7225
+  P=1 Q=5  all=17552  E=17552  Eminus=5987
+  P=1 Q=1  all=47699  E=26495  Eminus=7361
+world d=-1 pair (27t-1, 54t-1) k=20 EXHAUSTIVE n=1048576  noBalMerge=779725 (0.743604)  hneg=238881 (0.227815)  accidentalEq_in_E=0
+labels: 17 1 5
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360
+  P=17 Q=17  all=210952  E=117386  Eminus=31545
+  P=17 Q=1  all=77127  E=77127  Eminus=25177
+  P=17 Q=5  all=77761  E=77761  Eminus=26540
+  P=1 Q=17  all=77653  E=77653  Eminus=26222
+  P=1 Q=1  all=194482  E=106507  Eminus=28747
+  P=1 Q=5  all=70672  E=70672  Eminus=23262
+  P=5 Q=17  all=76054  E=76054  Eminus=24995
+  P=5 Q=1  all=70936  E=70936  Eminus=24042
+  P=5 Q=5  all=192939  E=105629  Eminus=28351
+world d=-1 pair (27t-1, 54t-1) k=22 EXHAUSTIVE n=4194304  noBalMerge=3084338 (0.735363)  hneg=915422 (0.218254)  accidentalEq_in_E=0
+labels: 17 5 1
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360
+  P=17 Q=17  all=855106  E=467607  Eminus=122746
+  P=17 Q=5  all=305276  E=305276  Eminus=101156
+  P=17 Q=1  all=301570  E=301570  Eminus=95101
+  P=5 Q=17  all=300779  E=300779  Eminus=95682
+  P=5 Q=5  all=781774  E=421844  Eminus=109295
+  P=5 Q=1  all=278660  E=278660  Eminus=91947
+  P=1 Q=17  all=305982  E=305982  Eminus=100503
+  P=1 Q=5  all=275071  E=275071  Eminus=87549
+  P=1 Q=1  all=790086  E=427549  Eminus=111443
+world d=-1 pair (27t-1, 54t-1) k=24 EXHAUSTIVE n=16777216  noBalMerge=12211999 (0.727892)  hneg=3521463 (0.209896)  accidentalEq_in_E=0
+labels: 17 1 5
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360 24:0.72789
+  P=17 Q=17  all=3458472  E=1870921  Eminus=477282
+  P=17 Q=1  all=1185410  E=1185410  Eminus=365926
+  P=17 Q=5  all=1197014  E=1197014  Eminus=382211
+  P=1 Q=17  all=1199324  E=1199324  Eminus=381848
+  P=1 Q=1  all=3200031  E=1708645  Eminus=434969
+  P=1 Q=5  all=1080754  E=1080754  Eminus=334487
+  P=5 Q=17  all=1183464  E=1183464  Eminus=366317
+  P=5 Q=1  all=1097908  E=1097908  Eminus=351470
+  P=5 Q=5  all=3174839  E=1688559  Eminus=426953
+world d=-1 pair (27t-1, 54t-1) k=26 EXHAUSTIVE n=67108864  noBalMerge=48387697 (0.721033)  hneg=13588471 (0.202484)  accidentalEq_in_E=0
+labels: 17 5 1
+surv(m) m=4,8,..: 4:0.93750 8:0.83594 12:0.79126 16:0.76344 20:0.74360 24:0.72789
+  P=17 Q=17  all=13988835  E=7474000  Eminus=1862108
+  P=17 Q=5  all=4713722  E=4713722  Eminus=1460052
+  P=17 Q=1  all=4659659  E=4659659  Eminus=1410591
+  P=5 Q=17  all=4660904  E=4660904  Eminus=1407776
+  P=5 Q=5  all=12841865  E=6751665  Eminus=1665177
+  P=5 Q=1  all=4317863  E=4317863  Eminus=1342446
+  P=1 Q=17  all=4709513  E=4709513  Eminus=1459311
+  P=1 Q=5  all=4263853  E=4263853  Eminus=1289494
+  P=1 Q=1  all=12952650  E=6836518  Eminus=1691516
