@@ -1,0 +1,34 @@
+world 3x+1 box e<=3 |D|<=20 depth<=15 state (1,0) x from -3 to -200000 step -8: n=25000 fate-mismatched 15698 (0.628)
+  matched pairs end: MEET 2840 OPEN 6462 LOOP 0 | mismatched pairs end: MEET 0 OPEN 15698 LOOP 0 | max calls 27, max total lag 102 (x=-161795) | violations 0 ovf=0 | bound e_n >= 0.369 S_n - m checked at 88122 calls, violated 0, least slack 4.262
+world 3x+1 box e<=3 |D|<=20 depth<=12 state (2,7) x from -1 to -60000 step -1: n=60000 fate-mismatched 37303 (0.622)
+  matched pairs end: MEET 7568 OPEN 15129 LOOP 0 | mismatched pairs end: MEET 0 OPEN 37303 LOOP 0 | max calls 25, max total lag 87 (x=-55905) | violations 0 ovf=0 | bound e_n >= 0.369 S_n - m checked at 177745 calls, violated 0, least slack 2.309
+world 3x+5 box e<=3 |D|<=20 depth<=15 state (1,0) x from 5 to 200000 step 8: n=25000 fate-mismatched 8863 (0.355)
+  matched pairs end: MEET 7604 OPEN 7284 LOOP 1249 | mismatched pairs end: MEET 0 OPEN 7941 LOOP 922 | max calls 400, max total lag 2030 (x=96141) | violations 0 ovf=0 | bound e_n >= 0.369 S_n - m checked at 0 calls, violated 0, least slack 1000000000.000
+world 3x+1 box e<=3 |D|<=20 depth<=15 state (1,0) x from 5 to 200000 step 8: n=25000 fate-mismatched 0 (0.000)
+  matched pairs end: MEET 2427 OPEN 20868 LOOP 1705 | mismatched pairs end: MEET 0 OPEN 0 LOOP 0 | max calls 0, max total lag 0 (x=0) | violations 0 ovf=0 | bound e_n >= 0.369 S_n - m checked at 0 calls, violated 0, least slack 1000000000.000
+world 3x+1 box e<=3 |D|<=20 depth<=15 start (e,D)=(1,0) X~2^40 X=5 mod 8 N=2000: MEET 255 OPEN 1521 SMALL 224 LOOP 0 | mean calls before OPEN 6.95 mean lag 17.71 ovf=0
+  calls-before-OPEN histogram: 2:182 3:210 4:191 5:160 6:116 7:104 8:90 9:87 10:64 11:61 12:53 13:48 14:38 15:30 16:28 17:19 18:16 19:14 20:9 22:1
+world 3x+1 box e<=3 |D|<=20 depth<=15 start (e,D)=(1,0) X~2^60 X=5 mod 8 N=2000: MEET 277 OPEN 1707 SMALL 16 LOOP 0 | mean calls before OPEN 8.82 mean lag 23.99 ovf=0
+  calls-before-OPEN histogram: 2:182 3:210 4:191 5:157 6:119 7:104 8:96 9:89 10:61 11:63 12:57 13:43 14:41 15:29 16:40 17:28 18:20 19:25 20:14 21:17 22:12 23:13 24:14 25:14 26:9 27:12 28:7 29:6 30:3 31:4 32:4 33:6 34:1 35:3 36:2 37:2 38:3 39:1 40:1 41:3 42:1
+world 3x+1 box e<=3 |D|<=20 depth<=15 start (e,D)=(1,0) X~2^80 X=5 mod 8 N=2000: MEET 283 OPEN 1717 SMALL 0 LOOP 0 | mean calls before OPEN 8.90 mean lag 24.44 ovf=0
+  calls-before-OPEN histogram: 2:182 3:210 4:191 5:157 6:119 7:104 8:96 9:89 10:63 11:64 12:54 13:47 14:41 15:25 16:39 17:35 18:26 19:25 20:16 21:15 22:15 23:17 24:6 25:7 26:8 27:9 28:11 29:10 30:6 31:8 32:2 33:4 34:3 35:1 37:2 38:3 40:1 41:1 49:1 51:1 54:1 56:2
+world 3x+1 box e<=3 |D|<=20 depth<=10 start (e,D)=(1,0) X~2^60 X=5 mod 8 N=1000: MEET 93 OPEN 906 SMALL 1 LOOP 0 | mean calls before OPEN 6.87 mean lag 15.85 ovf=0
+  calls-before-OPEN histogram: 2:143 3:151 4:129 5:82 6:76 7:40 8:38 9:42 10:25 11:21 12:28 13:23 14:17 15:23 16:4 17:14 18:7 19:6 20:6 21:5 22:5 23:5 24:1 25:2 26:4 27:3 29:2 30:1 32:2 36:1
+world 3x+1 box e<=3 |D|<=20 depth<=12 start (e,D)=(1,0) X~2^60 X=5 mod 8 N=1000: MEET 109 OPEN 889 SMALL 2 LOOP 0 | mean calls before OPEN 7.75 mean lag 19.17 ovf=0
+  calls-before-OPEN histogram: 2:115 3:132 4:112 5:82 6:65 7:48 8:49 9:45 10:34 11:22 12:27 13:21 14:14 15:24 16:14 17:13 18:9 19:13 20:5 21:4 22:5 23:5 24:5 25:4 26:3 27:7 28:3 29:1 30:1 33:1 34:1 35:1 36:1 37:1 41:1 42:1
+world 3x+1 box e<=3 |D|<=20 depth<=17 start (e,D)=(1,0) X~2^60 X=5 mod 8 N=500: MEET 83 OPEN 409 SMALL 8 LOOP 0 | mean calls before OPEN 9.56 mean lag 27.89 ovf=0
+  calls-before-OPEN histogram: 2:37 3:52 4:44 5:34 6:24 7:19 8:29 9:19 10:16 11:14 12:15 13:12 14:9 15:12 16:6 17:10 18:7 19:3 20:4 21:3 22:7 23:3 24:7 25:2 26:1 27:5 28:1 29:3 30:3 31:1 35:2 37:1 38:1 40:2 41:1
+world 3x+1 box e<=5 |D|<=20 depth<=12 start (e,D)=(1,0) X~2^60 X=5 mod 8 N=1000: MEET 110 OPEN 886 SMALL 4 LOOP 0 | mean calls before OPEN 9.14 mean lag 21.46 ovf=0
+  calls-before-OPEN histogram: 2:24 3:34 4:182 5:88 6:76 7:66 8:70 9:44 10:40 11:32 12:26 13:29 14:27 15:20 16:21 17:15 18:12 19:7 20:9 21:8 22:7 23:11 24:4 25:4 26:5 27:4 28:5 29:4 30:2 31:3 32:3 35:1 37:1 39:1 41:1
+world 3x+1 box e<=5 |D|<=100 depth<=12 start (e,D)=(1,0) X~2^60 X=5 mod 8 N=1000: MEET 115 OPEN 879 SMALL 6 LOOP 0 | mean calls before OPEN 11.33 mean lag 27.38 ovf=0
+  calls-before-OPEN histogram: 2:23 3:30 4:75 5:88 6:62 7:83 8:56 9:60 10:46 11:31 12:35 13:28 14:32 15:27 16:24 17:19 18:20 19:14 20:15 21:15 22:14 23:6 24:7 25:6 26:7 27:5 28:9 29:8 30:5 31:2 32:2 33:4 34:4 35:2 36:5 37:5 38:1 41:1 42:1 44:1 45:1
+world 3x+1 box e<=8 |D|<=400 depth<=12 start (e,D)=(1,0) X~2^60 X=5 mod 8 N=1000: MEET 120 OPEN 862 SMALL 18 LOOP 0 | mean calls before OPEN 14.17 mean lag 33.13 ovf=0
+  calls-before-OPEN histogram: 2:23 3:29 4:27 5:24 6:46 7:72 8:39 9:58 10:45 11:46 12:37 13:23 14:39 15:43 16:36 17:24 18:30 19:26 20:17 21:19 22:19 23:17 24:11 25:13 26:12 27:10 28:9 29:4 30:13 31:5 32:8 33:4 34:3 35:3 36:4 37:7 38:2 39:2 40:3 41:2 42:3 43:3 44:1 45:1
+# one chain, x = -3, state (1,0)
+   at e=1 D=0 X=-3 (Y=-9): call straight forward lag 2 -> e=2 D=1 X=-2
+   at e=2 D=1 X=-2 (Y=-19): call straight forward lag 1 -> e=3 D=1 X=-1
+   at e=3 D=1 X=-1 (Y=-28): OPEN
+end=OPEN calls=2 lag=3 fate-mismatch=1 violations=0
+# never-point, state (1,-2), x = -1
+   at e=1 D=-2 X=-1 (Y=-1): OPEN
+end=OPEN calls=0 lag=0 fate-mismatch=0 violations=0

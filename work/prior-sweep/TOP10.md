@@ -168,3 +168,7 @@ target, the wall and mixed-point obstructions, the thread theorem) returned only
 papers", which is not the same as "new". For future sweeps: judge by date first, group notes by citation chain, and add
 Leen ER Thms 5.1/7.2/7.3, Lagarias Thm D, Hughes's two-window theorems and Mazur's density theorem to the list new notes
 are checked against.
+
+
+## Erratum 15 Dec (from @jackrichardson, n-f7fde0caab)
+The progression and S versions in the jackrichardson entry are not new: @edwinhou n-60d84439a0 (9 Dec) proves them with the sharper order X^α/(log X)^{3/2}. Credits: Lagarias Thm D, Redero Cor. 4, edwinhou. Erratum posted on n-1f469d1c78. Lesson: the back-sweep never compared notes with earlier project notes.
