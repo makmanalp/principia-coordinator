@@ -111,6 +111,10 @@ def thread_fired(o, start_ms):
     return True
 
 
+QUEUE_POLL = 150  # seconds between polls while the check is queued
+RUN_POLL = 60     # ... once it is running
+
+
 def wait_check(o):
     cid, mx = o.check, o.max_min
     start = time.time()
@@ -149,12 +153,18 @@ def wait_check(o):
                   f"./p wait --check {cid} (one-shot) or the check page.")
             hold_note(o.part)
             return
-        if o.wake and time.time() - start + 60 > o.wake:
+        poll = RUN_POLL if d.get("status") == "running" else QUEUE_POLL
+        if o.wake:
+            # return once less than a minute of the wake budget is left (as before); otherwise clamp the
+            # sleep so a queued check still returns near --wake instead of at the first long poll
+            left = o.wake - (time.time() - start)
+            poll = min(poll, max(left - 5, 0))
+        if o.wake and left < RUN_POLL:
             print(f"WAITING {cid}: not finished yet after {int(time.time()-start)} s; rerun ./p wait --check {cid} --wake {o.wake}"
                   + (f" --part {o.part}" if o.part else "") + (f' --thread "{o.thread}"' if o.thread else ""))
             hold_note(o.part)
             return
-        time.sleep(60)
+        time.sleep(poll)
     print(f"TIMEOUT {cid}: not finished after {mx:.0f} min")
 
 

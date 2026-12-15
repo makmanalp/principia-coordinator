@@ -11,6 +11,7 @@ Labels (the "fate" an argument is supposed to transport):
   cycle          the least element of the cycle the orbit falls into, "div" past |x| > 2^256 or 200000 steps
   visits:v       True when v lies on the orbit (path or cycle)
   mod:q          q | n (the exactly invariant label of row 14; ignores T)
+  avoids:y       least cycle element, but "pending" if the orbit ever passes through y (the inverse tree of y is deleted)
   entrance:m     (cycle, e): e = the last odd value before the orbit first reaches m (None if it never does)
 """
 from __future__ import annotations
@@ -18,6 +19,7 @@ from __future__ import annotations
 from principia.affine import maps
 
 DIV = "div"
+PENDING = "pending"   # avoids:y label: the orbit passes through y, so the start never "arrives"
 
 
 class World:
@@ -101,8 +103,8 @@ class Label:
     def __init__(self, spec="cycle"):
         self.spec = spec
         kind, _, arg = spec.partition(":")
-        if kind not in ("cycle", "visits", "mod", "entrance"):
-            raise ValueError("label: unknown kind %r (cycle | visits:v | mod:q | entrance:m)" % spec)
+        if kind not in ("cycle", "visits", "mod", "entrance", "avoids"):
+            raise ValueError("label: unknown kind %r (cycle | visits:v | mod:q | entrance:m | avoids:y)" % spec)
         if kind != "cycle" and not arg.lstrip("-").isdigit():
             raise ValueError("label %s needs an integer argument" % kind)
         self.kind, self.arg = kind, (int(arg) if arg else None)
@@ -124,6 +126,8 @@ class Label:
         full = path + (cyc or [])
         if self.kind == "visits":
             r = self.arg in full if cyc is not None else DIV
+        elif self.kind == "avoids":                 # arrives without passing through y (tree of y deleted)
+            r = PENDING if self.arg in full else (min(cyc) if cyc else DIV)
         else:                                       # entrance:m
             m, e = self.arg, None
             if m in full:

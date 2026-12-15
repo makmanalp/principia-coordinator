@@ -61,6 +61,15 @@ def test_wait_check_wake(monkeypatch, capsys):
                                               "--wake 30 --part lean-1")
 
 
+def test_wait_check_poll_interval_queued_vs_running(monkeypatch):
+    for status, want in (("queued", 150), ("running", 60)):
+        sleeps, seq = [], iter([{"status": status}, {"status": "done", "ok": True, "landed": True, "path": "p"}])
+        monkeypatch.setattr(waitland, "get_check", lambda cid: next(seq))
+        monkeypatch.setattr(waitland.time, "sleep", sleeps.append)
+        waitland.wait_check(waitland.parse(["--check", "c1"]))
+        assert sleeps == [want], status
+
+
 def test_wait_check_done(monkeypatch, capsys):
     monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "done", "ok": False, "landed": False,
                                                            "path": "p", "verdict": "x\nfoo.lean:3: error: bad\n"})
@@ -141,3 +150,17 @@ def test_wait_job_exit_zero_is_done(jobdir, capsys):
         time.sleep(0.05)
     waitland.main(["--job", "j3"])
     assert capsys.readouterr().out.startswith("DONE job j3 exit=0")
+
+
+def test_wait_check_queued_clamps_to_wake(monkeypatch, capsys):
+    clock = [1000.0]
+    monkeypatch.setattr(waitland.time, "time", lambda: clock[0])
+    sleeps = []
+    def fake_sleep(x):
+        sleeps.append(x); clock[0] += x
+    monkeypatch.setattr(waitland.time, "sleep", fake_sleep)
+    monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "queued"})
+    monkeypatch.setattr(waitland, "hold_note", lambda part: None)
+    waitland.wait_check(waitland.parse(["--check", "c1", "--wake", "270"]))
+    assert sleeps == [150, 115]
+    assert capsys.readouterr().out.startswith("WAITING c1: not finished yet after 265 s")

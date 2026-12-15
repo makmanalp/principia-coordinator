@@ -100,3 +100,6 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - **omega times out on residues behind a large odd coefficient** (e.g. deriving x mod 2^13 from 3^11·x + c ≡ … with 3^11 = 177147). First multiply through by the modular inverse (here 7987 mod 2^13) with `linear_combination`, so omega only sees a unit coefficient. (Pandoro52, HighFirstEvenSReturns, 13 Dec.)
 
 - **padicValNat lemmas are stated via `multiplicity` on the server's Mathlib** (Pandoro58, 13 Dec): `padicValNat.mul`, `padicValNat.prime_pow`, `padicValNat.eq_zero_of_not_dvd` don't `rw` on a plain `padicValNat` goal. Rewrite `padicValNat p m = multiplicity p m` first, e.g. `first | exact Nat.padicValNat_def | exact padicValNat_def' | rfl`.
+
+- **Repeat timeouts and clashes now return at once** (14 Dec): resubmitting a source that already timed out, or that clashes with a queued/landed one, is answered immediately. Read the answer and change something; don't resubmit blindly.
+- **Dry run can report a false "object file … does not exist"** for a module you don't import (known issue, fix announced 14 Dec). Resubmit once, or land; if the landing build passes, the verdict was spurious.

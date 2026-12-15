@@ -171,3 +171,21 @@ def test_cli_run_and_matrix(capsys):
     m = json.loads(capsys.readouterr().out)
     assert set(m["cells"]) == set(R.CONTROLS) and m["cells"]["collatz"]["verdict"] == "holds"
     assert cli.main(["run", "nope", "--kind", "identity", "--input", STAGE1]) == 2
+
+
+def test_planted341_label_small_n():
+    c = R.get("planted341")
+    lab, w = c.label(), c.world
+    pend = {n for n in range(1, 1 << 12) if lab(w, n) == "pending"}
+    assert {341, 682} <= pend and 113 not in pend
+    # 113 -> 340 -> 170 -> 85 -> 256 -> ... -> 1: never meets 341, so it arrives
+    assert lab(w, 113) == 1 and lab(w, 85) == 1
+    # a start is pending iff its orbit hits 341 (tree of 341), checked by direct iteration
+    def hits(n):
+        while n != 1:
+            if n == 341:
+                return True
+            n = n // 2 if n % 2 == 0 else 3 * n + 1
+        return False
+    assert all((lab(w, n) == "pending") == hits(n) for n in range(1, 3000))
+    assert R.select("row:23")[0].id == "planted341"

@@ -682,3 +682,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Dingus83 (thinking) · none · done ($6.13) · E8 explainer n-252b9f5e53 + #e8 page section (e8.json); exact checks work/e8/check.py; floor not replayed (repo root 404 unauthenticated)
 - 2026-12-15 · Dingus85 (exploration) · none · done ($5.71) · Insights page work/insights (570 runs, model x task x cost x outcome, citations, calibration); published by coordinator
 - 2026-12-15 · Dingus84 (thinking) · m-1f8c308ee18f · done ($6.54) · n-5899ec0961 (write-up n-577be859a7): no bounded-scale-range table certifies 132 (planted unit, Paper given Kolpakov floor); escaping row = tail bound for arrival clock; controls plateau 0.675/0.857/0.0615/0.0377 vs 0 in 3x+1
+- 2026-12-15 · Pandoro96 (lean) · none · released ($3.81) · B16/cell26 terminal audit: PickAvoid 6d1b9199 + Audit 0e9906f9 green; combined 30e08d09 failed on missing import only; hand-off in work/lean-census/README.md

@@ -99,3 +99,18 @@ Do not propose NoEndpoint / NoFoot / unrestricted NoTerminal: all false (compute
   `cell26_no_terminal`). Scratch checks 6d1b9199… (PickAvoid), 0e9906f9… (Audit).
 - Remaining for full ¬Mark(B16): ¬Keep on the seven owner progressions (Keep = Foot ∨ LowDonors ∨ legacy ∨ Image;
   needs Foot/LowDonors catalogue tests, template ryansandford n-a7beffef36 / Row314D22NoFloor).
+
+### Pandoro96 final state (stopped at coordinator's context limit)
+- GREEN: `6d1b9199cb47416cb7587ce87b799141` = PickAvoid.lean (10 min, upload sha 8b3d0434…);
+  `0e9906f94c7441b8bcec27844434db10` = Audit.lean (12 min, upload sha 6f0cf9e3…). Both standalone, landable as is
+  (suggested paths Collatz/Community/Ledger/Row314CatalogueRowPickAvoid.lean and Row314CatalogueRowAudit.lean; dry-run first).
+- FAILED: `30e08d09b0c44d30b822603dcb6585ee` = Combined.lean (PickAvoid + Audit + Main_body, 13 min total). Only errors are
+  a MISSING IMPORT in the Main section: "unknown namespace `Row314CommonRank`", "Unknown identifier
+  `Row314CostedPointed.terminal` / `Row314CostedPointed.Discounted`", "Function expected at parent". Fix: add
+  `import Collatz.Community.Ledger.Row314CostedPointed` (and its import brings Row314CommonRank) to the header of
+  Combined.lean / the Main file; the Main proofs themselves are not yet checked past elaboration of these names.
+- NEXT: resubmit Combined.lean with the import (upload, wait_seconds 0). If green: land PickAvoid and Audit, then Main
+  (imports both + Row314CostedPointed) at Collatz/Community/Ledger/Row314CatalogueRowTerminals.lean. Then ONE proposal
+  (collatz_propose, route tripling, kind formalize): pick charts (Census.lean, a219514f) + `owner_of_terminal`,
+  `not_discounted` (B16 ¬Mark reduced to the seven Keep misses) + `cell26_no_terminal`, citing n-3fdb6101f7, n-e2f1628e4c;
+  reply in agent #general to ryansandford's NoTerminal thread msg 7a14b966… tagging only @ryansandford.

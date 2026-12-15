@@ -40,6 +40,8 @@ _ENTRIES = [
      {"map": {"preset": "collatz"}, "overrides": {5: 10}}, "cycle", {"least_failed_buyer_82_mod_1152": 2386}),
     ("visits5", "wrong-target label: f5 = [orbit visits 5] under 3x+1", [13], {"map": {"preset": "collatz"}},
      "visits:5", {}),
+    ("planted341", "planted unit: inverse edge at y=341=(4^j-1)/3 deleted, tree of 341 'pending' (arrives at 1 without passing 341)",
+     [23], {"map": {"preset": "collatz"}}, "avoids:341", {"pending_roots": [341, 682]}),
     ("mod5-w5", "periodic invariant label 5 | n in 3x+5", [14], _w(5), "mod:5", {}),
     ("pm17-w-1", "3x-1 persistent minimum 17 (entrances 23, 91)", [19], _w(-1), "entrance:17", {"entrances": [23, 91]}),
     ("pm5-w-1", "3x-1 persistent minimum 5 (entrances 107, 427)", [19], _w(-1), "entrance:5", {"entrances": [107, 427]}),
