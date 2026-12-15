@@ -1,0 +1,30 @@
+Lean drafts from the abc/Vojta/RH map (Dingus113, 15 Dec 2026). Statements only: not elaborated, not submitted.
+
+DRAFT 1 (constructive; removes a hypothesis from a landed chain). DB' with no hypothesis.
+  Imports: Collatz.Community.Ledger.EvertseSUnitBounds, Collatz.Community.Ledger.AbcDepthBound
+  theorem Collatz.AbcChain.dbPrime_unconditional : Collatz.AbcChain.DBPrime
+  Proof sketch: fix n, take eps = 1/(n+2) in NumberField.exists_pos_forall_placeProd_le with K = Q, S = {2, 3},
+  iota = Fin 2, x = (3^J r, -s), T = {the 2-adic absolute value}. No nonempty subsum vanishes (r, s odd, 3^J r != s).
+  Left side: C * max(|3^J r|_2, |s|_2) * max(3^J|r|, |s|)^(-eps) = C * max(...)^(-eps)   (r, s odd).
+  Right side: (prod over v in {inf,2,3} of |3^J r|_v) * (same for s) * |3^J r - s|_2 <= |r| * |s| * 2^(-e).
+  So C * 2^e <= |r||s| * (3^J|r| + |s|)^eps; raise to the power n+2 and take K >= C^(-(n+2)).
+  Precedent for the specialisation: HV18EvertseDischarge.lean line 193.
+  Then: upperArm_equidistribution and upperArm_residue_counts (UpperArmEquidistribution.lean) with the hypothesis
+  hR : RidoutStatement removed (they use it only through DBPrime; eventually_majorant already takes hDB : DBPrime).
+
+DRAFT 2 (constructive; every orbit). Run-growth bound from the four-term {2,3}-unit equation.
+  theorem run_growth_evertse (eps : Real) (heps : 0 < eps) :
+      exists C : Real, 0 < C /\ forall k a l k' a' : Nat, 1 <= k -> 1 <= l -> 0 < a ->
+        3 ^ k * a + 2 ^ l = 2 ^ (l + k') * a' + 1 ->
+        C * (2 : Real) ^ (l + k') <= (a : Real) * ((3 : Real) ^ k * a) ^ eps
+  Proof sketch: same theorem, iota = Fin 3, x = (3^k a, 2^l, -1), T = {2-adic}. Subsums: 3^k a - 1 != 0 (k >= 1),
+  2^l - 1 != 0 (l >= 1), the rest are positive. max_i |x_i|_2 = 1, house = 3^k a, the sum has |.|_2 <= 2^(-(l+k')).
+
+DRAFT 3 (uses abc as the explicit hypothesis habc : Collatz.AbcChain.Released.Statement; effective form).
+  theorem run_growth_of_abc (habc : Released.Statement) (n k a l k' a' : Nat) (hk : 1 <= k) (hl : 1 <= l)
+      (ha : 0 < a) (h : 3 ^ k * a + 2 ^ l = 2 ^ (l + k') * a' + 1) :
+      2 ^ (k' * (n + 2)) <= abcConst n ^ (n + 1) * 6 ^ (n + 2) * 2 * a ^ (n + 3) * 3 ^ k
+  Proof sketch: X = 3^k a, Y = 2^l - 1, Z = X + Y = 2^(l+k') a', g = gcd(X, Y) (odd, divides a').
+  abc_pow on (X/g, Y/g, Z/g): (Z/g)^(n+1) <= K^(n+1) rad^(n+2), rad <= (3a)(Y/g)(2a'/g).
+  So Z^(n+1) <= K^(n+1) (6 a Y a')^(n+2); with Y < 2^l: 2^(k'(n+1)) <= K^(n+1) 6^(n+2) a^(n+2) 2^l a';
+  and 2^l a' = Z / 2^k' <= 2 * 3^k a / 2^k'.

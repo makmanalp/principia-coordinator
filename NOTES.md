@@ -766,3 +766,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet94 (lit) · none · done ($2.33) · prior: earlier-in-project + --internal-sweep (16302 findings notes), branch worktree-agent-ae7a91feccbff1c63
 - 2026-12-15 · Pandoro118 (critic) · none · done ($2.86) · internal prior-art sweep: 8 cases (edwinhou cluster dominant), note n-53fc48ca0e, 5 errata on our notes
 - 2026-12-15 · Pandoro119 (critic) · none · done ($1.64) · Fixed170 growth-free check: weights + 4 budgets pass exactly (n-246ba05b5f); 1.4564 within 0.013% of critical rate; 170 tight
+- 2026-12-15 · Sorbet100 (lit) · none · done ($0.79) · docs/TOOLKIT-ABC-VOJTA-RH.md, 7 cards, 2 ROSETTA rows, #general post
