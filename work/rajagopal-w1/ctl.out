@@ -1,0 +1,31 @@
+== controls
+ world 3x-1
+   N 3 3^N-1 -> tail 5 cycle length 3 enters at 7
+   N 4 3^N-1 -> tail 3 cycle length 3 enters at 10
+   N 5 3^N-1 -> tail 13 cycle length 3 enters at 7
+   N 6 3^N-1 -> tail 3 cycle length 11 enters at 91
+   N 7 3^N-1 -> tail 38 cycle length 1 enters at 1
+   N 8 3^N-1 -> tail 19 cycle length 1 enters at 1
+   N 9 3^N-1 -> tail 40 cycle length 11 enters at 61
+   N 10 3^N-1 -> tail 40 cycle length 11 enters at 61
+   N 11 3^N-1 -> tail 40 cycle length 11 enters at 61
+ world 3x+5
+   N 3 3^N-1 -> tail 4 cycle length 5 enters at 19
+   N 4 3^N-1 -> tail 3 cycle length 2 enters at 10
+   N 5 3^N-1 -> tail 4 cycle length 5 enters at 46
+   N 6 3^N-1 -> tail 20 cycle length 5 enters at 19
+   N 7 3^N-1 -> tail 10 cycle length 5 enters at 58
+   N 8 3^N-1 -> tail 73 cycle length 2 enters at 10
+   N 9 3^N-1 -> tail 31 cycle length 5 enters at 46
+   N 10 3^N-1 -> tail 47 cycle length 5 enters at 19
+   N 11 3^N-1 -> tail 48 cycle length 27 enters at 1639
+ world d=+1, arms (1+3^24 z, 2+z): no meeting within 4000 bits in 18/20; median meet 1243
+ world d=-1, arms (1+3^24 z, 2+z): no meeting within 4000 bits in 17/20; median meet 556
+Traceback (most recent call last):
+  File "<repo>/work/rajagopal-w1/second_comparison_check.py", line 314, in <module>
+    for p in parts: globals()['part_'+p]()
+                    ~~~~~~~~~~~~~~~~~~~~^^
+  File "<repo>/work/rajagopal-w1/second_comparison_check.py", line 266, in part_ctl
+    print(" world d=%+d, arms (1+3^24 z, 2+z): no meeting within 4000 bits in %d/20; median meet %s" % (d, nm, sorted(t for t in times if t)[len([t for t in times if t])//2]))
+                                                                                                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+IndexError: list index out of range

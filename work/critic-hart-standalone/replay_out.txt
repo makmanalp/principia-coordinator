@@ -1,0 +1,45 @@
+== 1. four-bin price (Part I s1)
+  U_{i+1} >= [5, 10, 7, 4].W - 4err ; slack over (10/9)U_i = ['5/9', '0', '1/3', '2/3']
+== 2. controlled division (Part I s2)
+  (n, 5n-1) with l=2: (2, 3, 2, 8, 45, 44)  paper: l=2 E=3 j=2 b0=8 M=45
+  30279+294912n, +1 after 15 steps: (2021, 2024) slopes 19683 19683
+  world -5 pair (n, n+5): l=1 E=-5 j=1 b0=-10 M=3 ; b0 mod d = 0
+  world +7 pair (n, n+7): l=1 E=-7 j=1 b0=-7 M=3 ; b0 mod d = 0
+  world -7 pair (n, n+7): l=1 E=-7 j=1 b0=-14 M=3 ; b0 mod d = 0
+  world -13 pair (n, n+13): l=1 E=-13 j=1 b0=-26 M=3 ; b0 mod d = 0
+  world +5 pair (n, n+5): l=1 E=-5 j=1 b0=-5 M=3 ; b0 mod d = 0
+  world +11 pair (n, n+11): l=1 E=-11 j=1 b0=-11 M=3 ; b0 mod d = 0
+  world -11 pair (n, n+11): l=1 E=-11 j=1 b0=-22 M=3 ; b0 mod d = 0
+  world +13 pair (n, n+13): l=1 E=-13 j=1 b0=-13 M=3 ; b0 mod d = 0
+== 3. residue access (s2) and its failure when p | gcd(d, M)
+  M=45 r0=44 world 1: common L0 = 4 ; M=15 r0=1 world 5: None ; M=21 r0=1 world 7: None
+== 4. one-step offset formula and bounds (s3), all states to depth 12 from (h,b')=(0,1)
+  474 transitions, 366 states: formula and U' <= 3^a' U/2 + 1 hold; theta=0.965926
+== 5. merger prescription (s3 bullets) in world d
+  world 1: all (h<=6, |b'|<=3000) merge, at most 30 prescribed bits; (0,1) merges in 3
+  world -1: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: True
+  world +5: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+  world -5: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+  world +7: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+  world -7: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+  world +11: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+  world -11: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+  world +13: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+  world -13: paper's prescription from (0,1): None ; any merger by ordinary moves within 22 steps: False ; offset stays nonzero mod d: True
+== 6. Part II s1: swap, subset sums, decoding, L_1 1, small-l b(l,u)
+  swap difference 1/4 exact; D-1 unit choices cover Z/D for D in 5,7,11,13,25,35 (40 unit lists each)
+  decoding: l=6, all 18564 words with total <= 18 give distinct (s, N)
+  decoding: l=8, all 125970 words with total <= 20 give distinct (s, N)
+  L_1 1 on y mod 3: ['0', '288230376151711743/288230376151711744', '1152921504606846975/576460752303423488'] (up to 2^-60 tail)
+  b(6,u), u=1..8 (D=1, mass 0.9915 kept): 0.723 0.514 0.433 0.370 0.348 0.468 0.953 1.129  sum b^2=3.634  l^(4/5)=4.19
+  b(9,u), u=1..11 (D=1, mass 0.9622 kept): 0.713 0.505 0.430 0.364 0.318 0.285 0.263 0.266 0.366 0.764 0.959  sum b^2=3.040  l^(4/5)=5.80
+  constants: sqrt3/(2sqrt2-1)=0.9473  .94(1.9-rho)=0.2961>.06rho=0.0951  .90(1.9-rho)=0.2835>.10rho=0.1585  3^6=729<2^10  (9/8)/16=0.0703<0.1
+  5x+1: (1+sqrt5)/(2sqrt2)=1.1441 (>1)  mean gap 2 < log2 5=2.3219  5^6=15625 > 2^10
+== 7. labels: statement (2), flux identity, s5 relations
+  visits5                  rho=0.9378  max_class |q*count_r - total|/X at X=2^20: q=3: 0.00033 q=5: 0.00057 q=7: 0.00062 q=9: 0.00089 q=15: 0.00132
+  avoids341(=visits 341)   rho=0.0379  max_class |q*count_r - total|/X at X=2^20: q=3: 0.00015 q=5: 0.00036 q=7: 0.00050 q=9: 0.00080 q=15: 0.00156
+  3x+5 reaches 1           rho=0.1411  max_class |q*count_r - total|/X at X=2^20: q=3: 0.00021 q=5: 0.14112 q=7: 0.00141 q=9: 0.00258 q=15: 0.14112
+  3x-1 reaches 1           rho=0.3284  max_class |q*count_r - total|/X at X=2^20: q=3: 0.00073 q=5: 0.00039 q=7: 0.00188 q=9: 0.00236 q=15: 0.00243
+  flux reindexing (visits5, Y=20000, Z=26000): 2S(Y,Z]-S(Y/2,Z/2] == sum_{y=2 mod 3} 6g(y)/(2y-1): True
+  s5 (visits5): max(|H(2N)-2H(N)| - D(2N)) = -4 ; max(|H(3N)-3H(N)| - 2D(3N) - 3D(2N)) = -33
+  3x+5: (5n+5 -> g=1, 7n+15 -> g=0) count on [2^15,2^16): 0  reversed: 4636
