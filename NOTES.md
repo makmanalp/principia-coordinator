@@ -735,3 +735,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Dingus108 (thinking) · m-7ba2934b8753 · done ($9.50) · n-2b886d409c: valuation-branch rule for Link 3 made explicit (w_N=(N-1,3^N-2^N), legal iff Q-m+1<=N<=Q); price formula (odd runs free, halvings double); equals audit b_min at U_R,U'_R, 2^R over budget; world-blind; Lean task delegated; vr2.py addenda unrun
 - 2026-12-15 · Sorbet78 (lit) · none · done ($0.69) · note n-838df1e130; B3 Same as Leen Brownian Thm1; A, C, D Cousin; B2 New?
 - 2026-12-15 · Pandoro109 (review) · none · done ($2.42) · retro 14-15 Dec + platform list cleanup + backlog groom proposal (work/retro-1215/)
+- 2026-12-15 · Sorbet81 (review) · none · done ($0.60) · n-2b5ef89dbe world test + lit map

@@ -51,6 +51,8 @@ For an involved question (is this known under another name? what is the prior ar
 3. **Cull.** Read titles and abstracts; keep what plausibly states our result or a special case of it; drop the rest with a one-word reason. Then read the survivors' exact statements (local text, or refetch the PDF).
 4. **Record.** Put the seed → hop → kept chain in the memo's Queries table (kind `hop`), and add strong new papers to the corpus/library so the next run starts from them.
 
+**Names.** *Prior-art check*: one claim, is it known? *Lit map*: a whole body of work (a person's line, a direction), each main idea → closest known source with a Same / Special case / Cousin / New? verdict, as a table. Both use the steps above.
+
 **Author hop (corpus upkeep).** The other snowball axis: authors who keep turning up (Leen, Lagarias, Monks, Tao, El Jaouhari, Petojević–Tamura, …) → fetch everything on-topic they published, recent first. Ranked list and counts: work/corpus/AUTHORS.md. Before concluding "no match", check those authors' recent work.
 
 Quick novelty checks (one claim, one search) don't need this; use it when the brief says exploratory, survey or prior art, or when the first pass finds near misses.
