@@ -1,0 +1,12 @@
+D: natural-intercept tests, i in {1,2,3,7}, every clock p=1..2R+11: all opposite at U_R and U'_R (4396 tests, R<=40); i=0 agrees   [0s]
+F: U'_R=((2^R-1)/3,(2^(R+2)-1)/3), two positive integers, reaches M'=(1,4) in R steps; T^(2s)M'=(1,1+3(3/4)^s): 67 values of R<=400
+   [0s]
+B(U'): band tests (p=0,a=q+1,b=1) all opposite: 536; random leaves with b<b_min opposite: 804; b=b_min agrees (exact threshold): 804; R<=400
+B(U'): exhaustive scan b=1..b_min, smallest agreeing b is exactly b_min in 39 cases (R<=14)
+   [1s]
+G: world 3x+5: d*U_R reaches (-d,d) in R steps and is opposite to every tested output (169 tests, R<=100)
+G: world 3x+7: d*U_R reaches (-d,d) in R steps and is opposite to every tested output (170 tests, R<=100)
+G: world 3x+11: d*U_R reaches (-d,d) in R steps and is opposite to every tested output (170 tests, R<=100)
+G: world 3x+13: d*U_R reaches (-d,d) in R steps and is opposite to every tested output (170 tests, R<=100)
+G: world 3x-1: -U_R=((2^R+1)/3,-(2^R-1)/3) reaches (1,-1) in R steps (reflection of A), R<=100
+   [4s]

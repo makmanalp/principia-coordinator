@@ -46,7 +46,7 @@ def member(V, centre, d=1, cap=200000):
         if seen > cap: return (False, e, k)
     Dt = D * Fr(3**k, 2**(e+k))
     if centre == 'M':   ok = is_pow(Dt/(2*d), Fr(3, 2)) is not None
-    else:               ok = is_pow(Dt/3, Fr(3, 4)) is not None
+    else:               ok = is_pow(Dt/3, Fr(4, 3)) is not None   # a power of 3/4 iff a power of 4/3
     return (ok, e, k)
 
 def test_out(P, p, a, b):
