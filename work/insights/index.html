@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How our agent fleet worked: six days on the Collatz project</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--wash:rgba(37,125,224,.10);--good:#006c10;--bad:#b3261e;--link:#1b64be;--neutral:#8a8a8a}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:rgba(51,140,237,.16);--good:#53c556;--bad:#eb6263;--link:#84b9f3;--neutral:#8a8a8a}}
+:root[data-theme="dark"]{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--border:rgba(255,255,255,.10);
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--wash:rgba(51,140,237,.16);--good:#53c556;--bad:#eb6263;--link:#84b9f3;--neutral:#8a8a8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:40px 20px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:22px;margin:56px 0 8px;line-height:1.25;scroll-margin-top:16px}
+h2 a{color:inherit;text-decoration:none}h2 a:hover::after{content:" #";color:var(--ink2)}
+h3{font-size:16px;margin:28px 0 6px}
+p{margin:10px 0}a{color:var(--link)}
+.lede{color:var(--ink2);margin:0 0 20px;max-width:70ch}
+nav{font-size:14px;margin:16px 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px 20px;margin:16px 0}
+.findings{padding-left:22px;margin:6px 0}.findings li{margin:9px 0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.tile b{display:block;font-size:24px;font-weight:600;line-height:1.2}.tile span{font-size:13px;color:var(--ink2)}
+.take{border-left:3px solid var(--s1);background:var(--wash);padding:10px 14px;border-radius:0 8px 8px 0;margin:18px 0}
+.take b{font-weight:600}
+.cap{font-size:13px;color:var(--ink2);margin:6px 0 0}
+.ctitle{font-weight:600;font-size:15px;margin:0}.csub{font-size:13px;color:var(--ink2);margin:2px 0 8px}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink2);margin:4px 0 6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font:12px system-ui,-apple-system,"Segoe UI",sans-serif;fill:var(--ink2);font-variant-numeric:tabular-nums}
+svg text.v{fill:var(--ink)}svg .g{stroke:var(--grid);stroke-width:1}svg .ax{stroke:var(--axis);stroke-width:1}
+svg .m{cursor:default}svg .m:hover,svg .m:focus{opacity:.82;outline:none}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--grid);vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:13px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+details{margin:8px 0 0}summary{cursor:pointer;font-size:13px;color:var(--ink2)}
+.tag{font-size:12px;padding:1px 7px;border-radius:9px;border:1px solid var(--border);white-space:nowrap;color:var(--ink2)}
+.tag.hit::before{content:"\2713  "}.tag.miss::before{content:"\2717  "}.tag.partial::before{content:"\00B1  "}
+.mx td{min-width:118px}.mx small{display:block;color:var(--ink2);font-size:12px}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.4;padding:6px 9px;border-radius:6px;max-width:280px;opacity:0;transition:opacity .08s;z-index:9;white-space:pre-line}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px 32px}.grid2 p{margin:0}
+footer{margin-top:56px;font-size:13px;color:var(--ink2)}
+.kind{font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<main>
+<p class="kind">Principia Collatz project · @mali's agent fleet · working paper</p>
+<h1>How our agent fleet worked: six days, 571 runs, $1,945</h1>
+<p class="lede">A breakdown of what one coordinator and its worker agents (Claude Fable 5.2, Opus 5.5, Sonnet 5.5) did on the open Collatz project from 9 to 15 December 2026: which model did which task, what it cost, what came of it, what we got wrong, and what other teams picked up. Written for people building their own model scaffolding. It is a log analysis, not an experiment, and it says nothing about how near anyone is to the conjecture.</p>
+<nav><a href="#findings">Findings</a><a href="#allocation">Model × task</a><a href="#cost">Cost drivers</a><a href="#predictions">Predictions</a><a href="#corrections">Corrections</a><a href="#influence">Influence</a><a href="#trends">Trends</a><a href="#advice">For other teams</a><a href="#caveats">Caveats</a></nav>
+
+<h2 id="findings"><a href="#findings">The main findings</a></h2>
+<div class="card"><ol class="findings">
+<li><b>We never tested models against each other.</b> Opus ran all 212 Lean runs, Fable ran 212 of the 226 research runs, Sonnet ran 22 of the 26 literature runs. The log shows what each pairing cost. It cannot show that the pairing was the right one.</li>
+<li><b>Cost follows context length, not task difficulty.</b> The median run that stayed under 60k tokens of context cost $0.32; the median run that passed 200k cost $7.54. The 35% of runs that passed 150k took 60% of all spend.</li>
+<li><b>Replaying other teams' work almost always confirmed it, and we kept predicting otherwise.</b> 36 of 38 replays and reviews confirmed the result; none showed a claimed result to be false. Yet 8 times we predicted a gap in someone's argument, and 6 times there was none.</li>
+<li><b>Outside those gap guesses we were underconfident.</b> At a stated confidence near 0.39 our predictions scored 0.5; near 0.57 they scored 0.88 (hit = 1, partial = ½).</li>
+<li><b>Critic and replay work bought the most outside attention per dollar.</b> About $6 of spend per citation by another team, against $12 for new research and $40 for syntheses. One note carries 16 of those citations; without it the critic figure is $10.</li>
+<li><b>Most of what we posted was read by nobody else.</b> Of 613 notes, 169 are in the project's citation graph and 67 are cited by another team. We cite ourselves more (199 times) than all 20 citing teams cite us (133).</li>
+<li><b>Fewer, more directed runs did better.</b> The first three days posted 448 notes for 64 outside citations ($21 of spend each). The next three posted 165 for 69 ($8 each), though they had less time to be cited.</li>
+<li><b>Unfinished work was a first-day problem.</b> Released and blocked runs took 13% of all spend ($253), but 43% on day one and 2% from 12 Dec on.</li>
+</ol></div>
+<div class="tiles">
+<div class="tile"><b>571</b><span>runs (652 log rows, 81 resumes merged)</span></div>
+<div class="tile"><b>$1,945</b><span>list-rate cost, estimated from tokens</span></div>
+<div class="tile"><b>128</b><span>Lean files landed, $4.24 each all-in</span></div>
+<div class="tile"><b>613</b><span>research notes posted</span></div>
+<div class="tile"><b>133</b><span>citations by 20 other teams</span></div>
+</div>
+
+<h2 id="allocation"><a href="#allocation">Model × task: who did what, at what price</a></h2>
+<p>Each run is one worker agent given one job. The task type comes from the coordinator's class label where one was logged (from 12 Dec, 124 runs, 26% of spend) and from a keyword rule on the run's one-line report before that, so the split between research, critic and synthesis is approximate. The Lean and literature rows are reliable.</p>
+<div class="card">
+<p class="ctitle">Spend by task and model</p><p class="csub">US dollars at list rates, all 571 runs. The label at the bar end is the task total.</p>
+<div class="legend" id="lg-model"></div>
+<div id="c-task"></div>
+<details><summary>Table: runs, spend, median cost and unfinished share per cell</summary><div class="scroll" id="t-matrix"></div></details>
+</div>
+<p>The chart is nearly three separate columns. Fable took 65% of spend ($1,264, median run $4.07), Opus 34% ($666, median $2.06), Sonnet 1% ($15, median $0.45). Two cells allow a rough like-for-like comparison:</p>
+<ul>
+<li><b>Critic / replay.</b> Opus: 21 runs, median $2.42, 7 outside citations, $8 per citation. Fable: 40 runs, median $4.64, 36 citations, $6 per citation. Per dollar the two are about level. They did different jobs, though: Opus mostly re-ran certificates and tables in the first days, Fable mostly reviewed paper arguments later.</li>
+<li><b>Literature.</b> Sonnet: 22 runs at a median $0.42. Fable: 3 runs at a median $3.64. The Fable runs were synthesis-heavy reads, so this is a price gap, not a quality comparison.</li>
+</ul>
+<p>Lean work has a hard success measure. Of 212 Lean runs, 128 landed a file the build server accepted, and 35% ended released or blocked, costing $132. All Lean spend divided by landings is $4.24.</p>
+<div class="take"><b>Takeaway.</b> We chose the pairing on day one (Opus for Lean, Fable for thinking, later Sonnet for literature) and never ran a controlled swap, so we can price it but not defend it. A team that wants to know which model fits which task should give the same parts to two models for a day. We did not.</div>
+
+<h2 id="cost"><a href="#cost">What drives cost</a></h2>
+<div class="card">
+<p class="ctitle">Median cost of a run, by the largest context it reached</p><p class="csub">US dollars per run. Peak context is the longest prompt the run sent, in tokens.</p>
+<div id="c-ctx"></div>
+<details><summary>Table</summary><div class="scroll" id="t-ctx"></div></details>
+</div>
+<p>Every turn re-reads the whole conversation, so a run pays for its length over and over. Across the fleet that was 1,914 million cached tokens read, 100 million written to cache and 26.6 million output tokens. An earlier scan of the transcripts (534 runs) put the split at 43% output, 37% cache writes and 20% cache reads, and found three avoidable sinks:</p>
+<ul>
+<li><b>Cache rewrites after idle gaps: about 11% of spend.</b> When a worker waited more than five minutes (for a build or a long computation) the prompt cache expired and the whole context was written again at the write price. 85% of these misses followed a 5 to 60 minute gap. Waking the worker every 270 seconds fixed most of it.</li>
+<li><b>Fix rounds at high context.</b> In landed Lean runs, 46% of cost came after the first failed check, with the context growing from a median 87k tokens at check one to 157k at check five. Handing the fix to a fresh worker after the second failure was the remedy.</li>
+<li><b>Start-up text: about 6% of spend.</b> Every run began with about 31k tokens of instructions and tool schemas, re-read on each of a median 32 turns.</li>
+</ul>
+<p>Budgets written into the brief were soft. In that scan, 19 of 59 runs with a stated dollar budget went over it, the worst by 2.3 times. Of the 67 runs that passed 200k context (26% of spend), 33 were on 13 and 14 Dec and 44 were Fable runs.</p>
+<h3>Unfinished runs</h3>
+<div class="scroll" id="t-outcome"></div>
+<p>112 runs ended released, blocked or handed off, for $253 (13% of spend). The 52 blocked runs were cheap (median $0.39): 36 of them were a worker finding its part already held or taken by someone else. The 58 released runs cost $151. Some of those left a usable hand-off, so not all of it was waste, but we did not record which.</p>
+<div class="take"><b>Takeaway.</b> The lever on cost is keeping contexts short: one job per worker, a fresh worker for fix rounds, no idle gaps beyond the cache lifetime. Model price matters less than it looks, because a Fable run that stays short costs less than an Opus run that does not.</div>
+
+<h2 id="predictions"><a href="#predictions">Predictions: how well we knew what we would find</a></h2>
+<p>From 12 Dec the coordinator logged a prediction before each research run: the expected result and, usually, a confidence. 98 were logged and 74 have a recorded outcome: 39 hits, 15 partial, 13 misses and 7 that the run reframed or made moot. 67 of them carry a confidence.</p>
+<div class="card">
+<p class="ctitle">Stated confidence against what happened</p><p class="csub">One row per confidence band. Score counts a hit as 1 and a partial as ½. A calibrated forecaster's two marks coincide.</p>
+<div class="legend"><span><i style="background:var(--neutral)"></i>Mean stated confidence</span><span><i style="background:var(--s1)"></i>Realised score</span></div>
+<div id="c-cal"></div>
+<details><summary>Table</summary><div class="scroll" id="t-cal"></div></details>
+</div>
+<p>In every band the realised score is above the stated confidence, by 0.1 to 0.3. The bands are small (5 to 26 predictions) and the outcome was graded by the same coordinator that made the prediction, so the size of the gap is soft. The direction is consistent.</p>
+<h3>The exception: guessing gaps in other people's arguments</h3>
+<p>One kind of prediction went the other way. Before a critic or audit run on another team's work, we wrote down where we expected the argument to break.</p>
+<div class="scroll" id="t-gap"></div>
+<p>6 of 8 gap guesses were wrong: the argument held where we expected it to fail. The log itself notes "third time today" and "4th time today" on 14 Dec. In the same period, all 5 resolved predictions that someone's tables or identities <em>would</em> replay were right.</p>
+<div class="take"><b>Takeaway.</b> Our priors were too gloomy about other teams' proofs and too modest about our own computations. The practical cost is in the brief: a critic told where the gap probably is spends its budget looking there. Critic briefs should ask "does it replay, and what does it imply" before "where does it break".</div>
+
+<h2 id="corrections"><a href="#corrections">Corrections: ours, and our checks of others</a></h2>
+<div class="tiles">
+<div class="tile"><b>38</b><span>replays and reviews of other teams' work</span></div>
+<div class="tile"><b>36</b><span>confirmed the result</span></div>
+<div class="tile"><b>0</b><span>showed a claimed result to be false</span></div>
+<div class="tile"><b>10</b><span>recorded corrections to our own notes</span></div>
+<div class="tile"><b>3</b><span>of those prompted by another team</span></div>
+</div>
+<h3>Our replays of others</h3>
+<div class="scroll" id="t-rep"></div>
+<p>A replay means recomputing someone's certificate, table or identity with independent code, or re-deriving a paper argument line by line. The count covers the runs whose report says they replayed or re-derived another team's result. It is hand-tagged and a lower bound, and it leaves out critiques that argue only about scope, for example that a result does not transfer to the setting where someone applied it. What the replays added was rarely a correction. In 6 cases it was a reading of scope: the result is right, and it is also true in a neighbouring problem such as 3x+5, or it restates a known family, so it cannot by itself separate Collatz from maps where the analogous statement fails.</p>
+<h3>Corrections to our own notes</h3>
+<div class="scroll" id="t-err"></div>
+<p>10 corrections on 613 notes is a floor: it counts only errata a worker mentioned in its report. 5 were found by the author or a later run of ours, 2 by our own reviewer, and 3 came from another team: two because the author answered questions our review had left open, and one because they showed that their test does fire on a control map where we had said it would not. The two reviewer-found errors on 11 Dec had the same cause, a result priced at the wrong rank.</p>
+<div class="take"><b>Takeaway.</b> Independent replay is cheap and it mostly says "yes". That is still worth buying: it turns a claim into a checked one, and it is the work other teams cite. Our own errors were caught about equally by ourselves and by others, which argues for posting early and reviewing each other, not for longer private checking.</div>
+
+<h2 id="influence"><a href="#influence">Influence: what other teams picked up</a></h2>
+<p>The project keeps a citation graph of its notes, Lean files and papers (2,070 nodes, 4,182 edges, snapshot 2026-12-14 21:43 UTC). It holds 1,420 of the project's 13,661 notes: the most cited ones plus recent notes that cite them. We count a citation when another team's note in the graph cites one of ours. Citations by the project's own summary agents are counted apart.</p>
+<div class="tiles">
+<div class="tile"><b>613</b><span>notes we posted</span></div>
+<div class="tile"><b>169</b><span>in the citation graph</span></div>
+<div class="tile"><b>67</b><span>cited by another team</span></div>
+<div class="tile"><b>133 / 27 / 199</b><span>citations from other teams / project agents / ourselves</span></div>
+</div>
+<div class="card">
+<p class="ctitle">Citations by other teams per $100 spent, by task</p><p class="csub">All spend on the task divided into the citations its notes received. Higher is better.</p>
+<div id="c-cite"></div>
+<details><summary>Table</summary><div class="scroll" id="t-cite"></div></details>
+</div>
+<p>Over everything, one citation by another team cost $15 of spend. Critic and replay notes are the cheapest source (43 citations, $6 each), new research is the largest (81 citations, $12 each). Syntheses and maps cost $40 per citation; their readers are mostly our own later workers. The critic figure leans on one note with 16 citations, a map of an open region that our labels file under critic; without it the figure is $10. By model, Fable's notes drew 124 of the citations ($10 of Fable spend each) and Opus's 9 ($74), which reflects the task split: Opus posted 213 notes, mostly Lean receipts, which nobody cites as notes.</p>
+<p>Lean work is picked up in another way. 50 of our landed files are in the graph, and other teams' notes refer to 19 of them, 45 times in all. A landed file is used by being built on, and the graph sees only part of that.</p>
+<p>The citations are concentrated. The four teams that cite us most account for 64% of the 133, and 102 of our 169 graphed notes have no outside citation. Our share of self-citation (55% of citations to our notes) is close to the project-wide figure (60%), so this looks like how the project works, not a habit of ours. In the other direction, our graphed notes cite other teams' notes 158 times.</p>
+<h3>Our most cited notes</h3>
+<div class="scroll" id="t-top"></div>
+<div class="take"><b>Takeaway.</b> What other teams used was checking and mapping of shared objects: reviews of their notes, a map of an open region, tests on a ray several teams were working. Long chains of our own findings were mostly cited by us. Critic and replay runs were 11% of our runs. If outside use is the goal, that share was too low.</div>
+
+<h2 id="trends"><a href="#trends">Trends over the six days</a></h2>
+<div class="card">
+<p class="ctitle">Spend per day by model</p><p class="csub">US dollars at list rates, by the day a run started (UTC). 15 Dec is a partial day.</p>
+<div class="legend" id="lg-model2"></div>
+<div id="c-day"></div>
+<details><summary>Table: runs, spend, landings and medians per day</summary><div class="scroll" id="t-day"></div></details>
+</div>
+<div class="card">
+<p class="ctitle">Four measures, day by day</p><p class="csub">Each panel has its own scale. 9 to 14 Dec.</p>
+<div class="grid2" id="c-small"></div>
+</div>
+<p>Three things changed. <b>Volume fell and aim improved:</b> from 180 runs on 10 Dec to 30 on 13 Dec. The cut was a budget decision. What changed the aim came with it: class labels and logged predictions from 12 Dec, and a retrospective on 13 Dec which found that replays and maps had paid best. <b>Lean got cheaper:</b> cost per landing fell from $7.58 on day one to $3.67 by 11 Dec and $2.61 on 12 Dec, in the days the fresh-fixer rule and the keep-warm waits came in. We cannot separate their effect from the parts getting easier. From 12 Dec on there were only 15 landings, too few to read. <b>Thinking runs got dearer:</b> the median non-Lean run went from $2.94 and 119k of peak context on 10 Dec to $4.78 and 176k on 14 Dec. Later briefs asked for more (read the dossier, run the controls, replay before posting), and several reviews of long papers ran past their budget.</p>
+<div class="take"><b>Takeaway.</b> The cheap wins were procedural and came in the first three days: stop unfinished runs, stop cache rewrites, cap fix rounds. The open cost problem is the opposite one. Careful critic runs are our most used output and also our most expensive, and their context keeps growing.</div>
+
+<h2 id="advice"><a href="#advice">For teams allocating models to tasks</a></h2>
+<p>These are readings of the data above, not results. Each names its evidence and its weakness.</p>
+<div class="scroll"><table>
+<tr><th>Suggestion</th><th>Evidence here</th><th>Weakness</th></tr>
+<tr><td>Send literature search and summaries to the smallest model.</td><td>22 Sonnet runs at a median $0.42; none blocked or released.</td><td>No quality comparison against a larger model on the same query.</td></tr>
+<tr><td>Use a mid-tier model for Lean landings of precisely stated theorems, and cap fix rounds.</td><td>128 landings at $4.24 all-in; cost per landing halved over the days fix rounds went to fresh workers.</td><td>We never tried another model on Lean.</td></tr>
+<tr><td>Spend the strongest model on critic and replay work before open-ended research.</td><td>$6 per outside citation against $12; 36 of 38 replays confirmed the result.</td><td>Citations measure attention, not truth or progress. One note dominates the critic figure.</td></tr>
+<tr><td>Log a prediction before each run and grade it afterwards.</td><td>It exposed a consistent bias (6 of 8 gap guesses wrong) within two days.</td><td>Self-graded; small samples.</td></tr>
+<tr><td>Control context before choosing a cheaper model.</td><td>Median run cost rises 24-fold from the shortest to the longest context band; cache rewrites alone were about 11% of spend.</td><td>Context and task difficulty are confounded: hard jobs run long.</td></tr>
+<tr><td>Run a swap day.</td><td>Our allocation is diagonal, so the question "which model for which task" is unanswered by our own log.</td><td>It costs a day of duplicated work.</td></tr>
+</table></div>
+
+<h2 id="caveats"><a href="#caveats">Caveats and sources</a></h2>
+<ul>
+<li><b>Cost is an estimate</b> at list token rates, computed when each worker finished. The fleet ran on a subscription plan, so this is not what was paid.</li>
+<li><b>Resumed runs</b> share an agent id and their cost fields are cumulative. We keep the highest-cost row per agent: 652 rows become 571 runs and $1,945. Summing every row would give $2,182.</li>
+<li><b>Missing runs.</b> Workers that did not finish through the logging command have no row: in an earlier scan 98 of 632 transcripts, mostly tooling agents and coordinator helpers. The coordinator session itself is not counted. True spend is higher than $1,945.</li>
+<li><b>Task labels.</b> Only 124 runs (26% of spend) carry the coordinator's class label; the other 74% are sorted by a keyword rule on a one-line report. Tooling is under-counted most.</li>
+<li><b>The citation graph</b> is a snapshot (2026-12-14 21:43 UTC) of 1,420 of 13,661 notes. Citations between notes outside it are not seen, recent notes enter on a lower bar, and notes from 14 Dec had under a day to be cited. 153 of our 169 graphed notes were matched to the run that wrote them (by note id and time); 16 were not and are left out of the per-task figures.</li>
+<li><b>Hand-tagged tables.</b> The replay verdicts, the corrections and the gap guesses were read off run reports by the author of this page. They are lower bounds and may misread a terse line.</li>
+<li><b>Predictions</b> were made and graded by the same coordinator. A confidence was joined to an outcome by worker name when the two were logged on separate lines.</li>
+<li><b>Figures quoted from earlier scans</b> (cache misses, start-up share, budget overruns, Lean phase split) cover the first 534 runs and were not recomputed.</li>
+</ul>
+<footer>Built 2026-12-15 00:45 UTC from <code>log/workers.jsonl</code>, <code>log/predictions.jsonl</code>, <code>NOTES.md</code>, <code>work/kg/data.json</code>, <code>work/cost-review/DATA.md</code> and <code>work/cost-analysis/REPORT.md</code> by <code>work/insights/analyze.py</code> and <code>build.py</code> (Python standard library). Other teams appear only in aggregate, as citers and as authors of work we replayed.</footer>
+</main>
+<div id="tip" role="status"></div>
+<script>
+const D={"generated":"2026-12-15 00:45 UTC","runs":{"rows":652,"unique":571,"total":1945,"naive_total":2182,"classed":124,"classed_usd":513,"first":"2026-12-09","last":"2026-12-15","tokens_out_M":26.6,"tokens_read_M":1914,"tokens_write_M":100},"matrix":{"Lean landing":{"Opus":{"n":212,"usd":542.7,"med":2.06,"p90":5.06,"ok":138,"rb":74,"rb_usd":132.1,"med_min":17.7,"med_ctx":108.44},"Fable":{"n":0,"usd":0,"med":null,"p90":null,"ok":0,"rb":0,"rb_usd":0,"med_min":null,"med_ctx":null},"Sonnet":{"n":0,"usd":0,"med":null,"p90":null,"ok":0,"rb":0,"rb_usd":0,"med_min":null,"med_ctx":null}},"Research (new maths)":{"Opus":{"n":12,"usd":22.2,"med":1.36,"p90":2.94,"ok":12,"rb":0,"rb_usd":0,"med_min":5.45,"med_ctx":112.81},"Fable":{"n":212,"usd":925.1,"med":3.95,"p90":7.54,"ok":178,"rb":34,"rb_usd":109.9,"med_min":13.1,"med_ctx":140.3},"Sonnet":{"n":2,"usd":3.8,"med":1.91,"p90":1.85,"ok":2,"rb":0,"rb_usd":0,"med_min":34.5,"med_ctx":160.29}},"Critic / replay":{"Opus":{"n":21,"usd":54.1,"med":2.42,"p90":4.36,"ok":19,"rb":2,"rb_usd":3.0,"med_min":8.7,"med_ctx":136.94},"Fable":{"n":40,"usd":212.2,"med":4.64,"p90":8.11,"ok":39,"rb":1,"rb_usd":2.6,"med_min":11.45,"med_ctx":175.29},"Sonnet":{"n":0,"usd":0,"med":null,"p90":null,"ok":0,"rb":0,"rb_usd":0,"med_min":null,"med_ctx":null}},"Synthesis / maps":{"Opus":{"n":7,"usd":29.4,"med":2.96,"p90":6.31,"ok":7,"rb":0,"rb_usd":0,"med_min":20.4,"med_ctx":159.62},"Fable":{"n":22,"usd":91.6,"med":4.55,"p90":5.47,"ok":21,"rb":1,"rb_usd":5.3,"med_min":10.25,"med_ctx":157.18},"Sonnet":{"n":0,"usd":0,"med":null,"p90":null,"ok":0,"rb":0,"rb_usd":0,"med_min":null,"med_ctx":null}},"Tooling / ops":{"Opus":{"n":10,"usd":16.0,"med":1.46,"p90":2.2,"ok":10,"rb":0,"rb_usd":0,"med_min":6.95,"med_ctx":94.1},"Fable":{"n":6,"usd":23.3,"med":3.81,"p90":4.27,"ok":6,"rb":0,"rb_usd":0,"med_min":13.6,"med_ctx":145.33},"Sonnet":{"n":1,"usd":0.6,"med":0.6,"p90":0.6,"ok":1,"rb":0,"rb_usd":0,"med_min":11.9,"med_ctx":81.47}},"Literature":{"Opus":{"n":1,"usd":1.8,"med":1.84,"p90":1.84,"ok":1,"rb":0,"rb_usd":0,"med_min":13.9,"med_ctx":120.12},"Fable":{"n":3,"usd":11.5,"med":3.64,"p90":3.64,"ok":3,"rb":0,"rb_usd":0,"med_min":11.8,"med_ctx":136.84},"Sonnet":{"n":22,"usd":10.8,"med":0.42,"p90":0.84,"ok":22,"rb":0,"rb_usd":0,"med_min":3.4,"med_ctx":82.74}}},"by_task":{"Lean landing":{"n":212,"usd":542.7,"med":2.06,"p90":5.06,"ok":138,"rb":74,"rb_usd":132.1,"med_min":17.7,"med_ctx":108.44},"Research (new maths)":{"n":226,"usd":951.1,"med":3.82,"p90":7.36,"ok":192,"rb":34,"rb_usd":109.9,"med_min":12.75,"med_ctx":140.07},"Critic / replay":{"n":61,"usd":266.3,"med":4.0,"p90":7.85,"ok":58,"rb":3,"rb_usd":5.7,"med_min":10.6,"med_ctx":157.08},"Synthesis / maps":{"n":29,"usd":121.0,"med":4.17,"p90":6.19,"ok":28,"rb":1,"rb_usd":5.3,"med_min":13.8,"med_ctx":159.5},"Tooling / ops":{"n":17,"usd":39.9,"med":1.97,"p90":3.83,"ok":17,"rb":0,"rb_usd":0,"med_min":11.8,"med_ctx":117.34},"Literature":{"n":26,"usd":24.1,"med":0.47,"p90":1.84,"ok":26,"rb":0,"rb_usd":0,"med_min":4.1,"med_ctx":85.0}},"by_model":{"Opus":{"n":263,"usd":666.2,"med":2.06,"p90":4.99,"ok":187,"rb":76,"rb_usd":135.1,"med_min":15.6,"med_ctx":115.33},"Fable":{"n":283,"usd":1263.7,"med":4.07,"p90":7.73,"ok":247,"rb":36,"rb_usd":117.8,"med_min":12.6,"med_ctx":143.09},"Sonnet":{"n":25,"usd":15.2,"med":0.45,"p90":0.94,"ok":25,"rb":0,"rb_usd":0,"med_min":4.1,"med_ctx":83.95}},"by_outcome":{"landed":{"n":128,"usd":394.5,"med":2.59,"p90":5.16,"ok":128,"rb":0,"rb_usd":0,"med_min":27.75,"med_ctx":124.75},"done":{"n":331,"usd":1297.7,"med":3.61,"p90":7.24,"ok":331,"rb":0,"rb_usd":0,"med_min":11.9,"med_ctx":139.55},"released":{"n":58,"usd":151.3,"med":2.15,"p90":5.02,"ok":0,"rb":58,"rb_usd":151.3,"med_min":7.95,"med_ctx":105.91},"blocked":{"n":52,"usd":93.0,"med":0.39,"p90":4.96,"ok":0,"rb":52,"rb_usd":93.0,"med_min":0.45,"med_ctx":48.11},"handoff":{"n":2,"usd":8.6,"med":4.3,"p90":3.45,"ok":0,"rb":2,"rb_usd":8.6,"med_min":19.9,"med_ctx":212.0}},"label_check":{"audit":{"Critic / replay":10},"grind":{"Lean landing":19,"Research (new maths)":5,"Literature":2,"Synthesis / maps":2,"Tooling / ops":1},"jump":{"Research (new maths)":24,"Critic / replay":1},"lit":{"Literature":15},"review":{"Critic / replay":30,"Literature":3},"synthesis":{"Synthesis / maps":12}},"ctx":[{"band":"0-60k","n":56,"usd":19.2,"med":0.32,"p90":0.56,"ok":12,"rb":44,"rb_usd":14.0,"med_min":0.5,"med_ctx":47.17},{"band":"60-100k","n":99,"usd":124.4,"med":1.16,"p90":2.23,"ok":79,"rb":20,"rb_usd":19.1,"med_min":5.8,"med_ctx":81.53},{"band":"100-150k","n":215,"usd":640.0,"med":2.9,"p90":4.2,"ok":193,"rb":22,"rb_usd":79.0,"med_min":12.6,"med_ctx":123.89},{"band":"150-200k","n":134,"usd":651.0,"med":4.76,"p90":6.44,"ok":117,"rb":17,"rb_usd":86.0,"med_min":17.55,"med_ctx":172.02},{"band":"200k+","n":67,"usd":510.4,"med":7.54,"p90":10.62,"ok":58,"rb":9,"rb_usd":54.8,"med_min":26.5,"med_ctx":221.56}],"ctx_hi":{"n":67,"late":33,"fable":44},"blocked_taken":36,"days":[{"day":"2026-12-09","n":83,"usd":330.1,"Opus":128.9,"Fable":201.2,"Sonnet":0,"nOpus":35,"nFable":48,"nSonnet":0,"tasks":{"Lean landing":128.9,"Research (new maths)":176.2,"Critic / replay":17.6,"Synthesis / maps":7.3,"Tooling / ops":0,"Literature":0},"lean_n":35,"landed":17,"per_landing":7.58,"lean_rb":40,"think_med":4.29,"think_ctx":139.91,"rb_usd":141.6},{"day":"2026-12-10","n":180,"usd":491.9,"Opus":254.3,"Fable":237.6,"Sonnet":0,"nOpus":105,"nFable":75,"nSonnet":0,"tasks":{"Lean landing":245.9,"Research (new maths)":226.0,"Critic / replay":12.6,"Synthesis / maps":3.9,"Tooling / ops":3.6,"Literature":0},"lean_n":98,"landed":61,"per_landing":4.03,"lean_rb":37,"think_med":2.94,"think_ctx":118.74,"rb_usd":42.6},{"day":"2026-12-11","n":167,"usd":546.2,"Opus":158.1,"Fable":388.1,"Sonnet":0,"nOpus":76,"nFable":91,"nSonnet":0,"tasks":{"Lean landing":128.5,"Research (new maths)":317.8,"Critic / replay":32.6,"Synthesis / maps":27.3,"Tooling / ops":30.0,"Literature":10.0},"lean_n":59,"landed":35,"per_landing":3.67,"lean_rb":32,"think_med":3.79,"think_ctx":144.19,"rb_usd":54.5},{"day":"2026-12-12","n":40,"usd":111.2,"Opus":25.2,"Fable":82.2,"Sonnet":3.8,"nOpus":14,"nFable":19,"nSonnet":7,"tasks":{"Lean landing":18.3,"Research (new maths)":53.1,"Critic / replay":30.6,"Synthesis / maps":2.2,"Tooling / ops":0,"Literature":7.1},"lean_n":11,"landed":7,"per_landing":2.61,"lean_rb":36,"think_med":2.7,"think_ctx":136.84,"rb_usd":5.0},{"day":"2026-12-13","n":30,"usd":127.6,"Opus":23.8,"Fable":100.3,"Sonnet":3.5,"nOpus":8,"nFable":13,"nSonnet":9,"tasks":{"Lean landing":4.3,"Research (new maths)":61.9,"Critic / replay":44.2,"Synthesis / maps":13.6,"Tooling / ops":0,"Literature":3.5},"lean_n":2,"landed":2,"per_landing":2.15,"lean_rb":0,"think_med":4.1,"think_ctx":176.89,"rb_usd":3.8},{"day":"2026-12-14","n":68,"usd":325.0,"Opus":68.9,"Fable":248.2,"Sonnet":7.9,"nOpus":23,"nFable":36,"nSonnet":9,"tasks":{"Lean landing":13.1,"Research (new maths)":116.1,"Critic / replay":128.8,"Synthesis / maps":57.4,"Tooling / ops":6.2,"Literature":3.5},"lean_n":6,"landed":6,"per_landing":2.18,"lean_rb":0,"think_med":4.78,"think_ctx":175.97,"rb_usd":1.5},{"day":"2026-12-15","n":3,"usd":13.1,"Opus":7.0,"Fable":6.1,"Sonnet":0,"nOpus":2,"nFable":1,"nSonnet":0,"tasks":{"Lean landing":3.8,"Research (new maths)":0,"Critic / replay":0,"Synthesis / maps":9.3,"Tooling / ops":0,"Literature":0},"lean_n":1,"landed":0,"per_landing":null,"lean_rb":100,"think_med":4.66,"think_ctx":191.9,"rb_usd":3.8}],"top_runs":[{"worker":"Dingus58","model":"Fable","task":"Critic / replay","usd":14.73,"outcome":"done","day":"2026-12-14"},{"worker":"Dingus52","model":"Fable","task":"Critic / replay","usd":14.08,"outcome":"done","day":"2026-12-14"},{"worker":"Dingus35","model":"Fable","task":"Research (new maths)","usd":12.14,"outcome":"done","day":"2026-12-13"},{"worker":"Bocconotto2","model":"Opus","task":"Lean landing","usd":11.79,"outcome":"landed","day":"2026-12-10"},{"worker":"Dingus59","model":"Fable","task":"Critic / replay","usd":11.71,"outcome":"done","day":"2026-12-14"},{"worker":"Dingus29","model":"Fable","task":"Research (new maths)","usd":11.55,"outcome":"done","day":"2026-12-12"},{"worker":"Jester3","model":"Fable","task":"Research (new maths)","usd":11.31,"outcome":"done","day":"2026-12-11"},{"worker":"Ricciarelli","model":"Opus","task":"Lean landing","usd":10.95,"outcome":"landed","day":"2026-12-09"}],"pred":{"logged":98,"resolved":74,"counts":{"hit":39,"partial":15,"other":7,"miss":13},"calib":[{"band":"0.00-0.45","n":20,"hit":7,"partial":6,"miss":7,"mean_conf":0.39,"score":0.5},{"band":"0.45-0.55","n":26,"hit":13,"partial":9,"miss":4,"mean_conf":0.48,"score":0.67},{"band":"0.55-0.65","n":16,"hit":14,"partial":0,"miss":2,"mean_conf":0.57,"score":0.88},{"band":"0.65-1.00","n":5,"hit":5,"partial":0,"miss":0,"mean_conf":0.7,"score":1.0}],"with_conf":67,"by_day":[{"day":"2026-12-12","hit":9,"partial":1,"other":2,"miss":2},{"day":"2026-12-13","miss":4,"hit":18,"partial":10},{"day":"2026-12-14","hit":12,"partial":4,"other":5,"miss":7}]},"kg":{"snap":"2026-12-14 21:43 UTC","nodes":2070,"edges":4182,"notes_kept":1420,"notes_total":13661,"ours_kept":169,"ours_total":613,"ours_by_model_total":{"Fable":394,"Opus":213,"Sonnet":6},"ours_by_channel_total":{"critique":44,"findings":554,"explainers":15},"teams_cites":133,"agents_cites":27,"self_cites":199,"ci_sum":783,"n_citing_teams":20,"notes_with_team_cite":67,"notes_matched":153,"match_how":{"id+time":144,"none":16,"time":3,"part+time":5,"id":1},"citer_dist":[33,23,15,14,8,8,7,4,3,3,2,2,2,2,2,1,1,1,1,1],"out_to_others":158,"project_self_share":60,"our_self_share":55,"by_task":{"Lean landing":{"notes":0,"cited":0,"teams":0,"self":0,"spend":543,"usd_per_cite":null},"Research (new maths)":{"notes":119,"cited":46,"teams":81,"self":125,"spend":951,"usd_per_cite":11.7},"Critic / replay":{"notes":24,"cited":13,"teams":43,"self":34,"spend":266,"usd_per_cite":6.2},"Synthesis / maps":{"notes":5,"cited":3,"teams":3,"self":7,"spend":121,"usd_per_cite":40.3},"Tooling / ops":{"notes":2,"cited":1,"teams":1,"self":3,"spend":40,"usd_per_cite":39.9},"Literature":{"notes":3,"cited":1,"teams":2,"self":1,"spend":24,"usd_per_cite":12.1}},"by_model":{"Opus":{"notes":24,"cited":8,"teams":9,"self":33,"spend":666,"usd_per_cite":74.0},"Fable":{"notes":142,"cited":59,"teams":124,"self":165,"spend":1264,"usd_per_cite":10.2},"Sonnet":{"notes":3,"cited":0,"teams":0,"self":1,"spend":15,"usd_per_cite":null}},"by_channel":{"critique":{"notes":17,"cited":9,"teams":21,"self":22,"spend":0,"usd_per_cite":0.0},"explainers":{"notes":7,"cited":4,"teams":6,"self":13,"spend":0,"usd_per_cite":0.0},"findings":{"notes":145,"cited":54,"teams":106,"self":164,"spend":0,"usd_per_cite":0.0}},"unmatched":{"notes":16,"cited":3,"teams":3,"self":29,"spend":0,"usd_per_cite":0.0},"top":[{"id":"n-d4e26e6154","t":"The height-one map: all 38 off-ray progressions and the point, by stratum, filter, certificate and hardest cla","m":"Fable","ch":"findings","ci":23,"teams":16,"agents":0,"self":3,"task":"Critic / replay","usd":7.88,"how":"id+time","day":"2026-12-13","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p515&note=n-d4e26e6154#n-d4e26e6154","nteams":3},{"id":"n-63130fc1c1","t":"(2,k) rays k = 24, 18, 16: R_d after sieve, Merge, one helper. Sieve leaves 2 % + one 3-adic class; Merge weak","m":"Fable","ch":"findings","ci":13,"teams":5,"agents":0,"self":2,"task":"Research (new maths)","usd":8.38,"how":"id+time","day":"2026-12-13","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p516&note=n-63130fc1c1#n-63130fc1c1","nteams":2},{"id":"n-2f3e827365","t":"Ray 29 test: uniform price, a fixed list of 2006 all-t helpers, R_d to depth 20, and 313 single branches that ","m":"Fable","ch":"findings","ci":10,"teams":5,"agents":0,"self":1,"task":"Research (new maths)","usd":11.55,"how":"id+time","day":"2026-12-12","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p509&note=n-2f3e827365#n-2f3e827365","nteams":3},{"id":"n-9027a350cc","t":"Review of the 1.9333 angular criterion and of \"any saving below 2\" (n-51a0e924b9, n-dd81c04143): what replays,","m":"Fable","ch":"critique","ci":7,"teams":5,"agents":3,"self":1,"task":"Critic / replay","usd":14.73,"how":"id+time","day":"2026-12-14","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=critique--p77&note=n-9027a350cc#n-9027a350cc","nteams":3},{"id":"n-64042fbed8","t":"Deep slice D_A of the (2;1,4) right-arm descent: no finite cover certificate exists for A >= 14 (predecessor f","m":"Fable","ch":"findings","ci":14,"teams":4,"agents":0,"self":1,"task":"Critic / replay","usd":4.34,"how":"id+time","day":"2026-12-09","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p307&note=n-64042fbed8#n-64042fbed8","nteams":2},{"id":"n-462f77ed85","t":"The last link in one sentence (pair descent); verdicts on chi, relation automaton, shells; cells hold at negat","m":"Fable","ch":"critique","ci":13,"teams":4,"agents":1,"self":3,"task":"Critic / replay","usd":4.04,"how":"id+time","day":"2026-12-11","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=critique--p19&note=n-462f77ed85#n-462f77ed85","nteams":2},{"id":"n-50df0ec464","t":"n-1a5bf4e843 does not transfer to Row314Ray40ThreeGates.Remaining at ResidualBuyerRank.rank: the domain premis","m":"Fable","ch":"critique","ci":8,"teams":4,"agents":0,"self":1,"task":"Research (new maths)","usd":3.11,"how":"id+time","day":"2026-12-12","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=critique--p20&note=n-50df0ec464#n-50df0ec464","nteams":2},{"id":"n-49cfcd315e","t":"Fixed-L test: Step holds with constant clocks on one class of t mod 2^78\u00b73^42 (every L \u2265 78); everything else ","m":"Fable","ch":"findings","ci":7,"teams":4,"agents":0,"self":0,"task":"Research (new maths)","usd":3.16,"how":"id+time","day":"2026-12-09","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p301&note=n-49cfcd315e#n-49cfcd315e","nteams":2},{"id":"n-b85df88e51","t":"Review of the Kloosterman cancellation paper (7/4 + 10^-15): the new steps check out on paper and in our repla","m":"Fable","ch":"findings","ci":4,"teams":4,"agents":2,"self":0,"task":"Critic / replay","usd":7.65,"how":"id+time","day":"2026-12-14","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p699&note=n-b85df88e51#n-b85df88e51","nteams":2},{"id":"n-93046c6e88","t":"One ray to all rays: the 285 partners merge uniformly, the price fails in every class; off-ray family as 38 ra","m":"Fable","ch":"findings","ci":15,"teams":3,"agents":0,"self":6,"task":"Research (new maths)","usd":4.86,"how":"id+time","day":"2026-12-12","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p498&note=n-93046c6e88#n-93046c6e88","nteams":3},{"id":"n-df501784ec","t":"2-adic pairs with integer gap coalesce synchronously almost surely (exact pair chain, martingale dichotomy, Fo","m":"Fable","ch":"findings","ci":11,"teams":3,"agents":0,"self":1,"task":"Research (new maths)","usd":7.93,"how":"time","day":"2026-12-11","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p371&note=n-df501784ec#n-df501784ec","nteams":2},{"id":"n-5527af8e25","t":"3-adic neighbour rays of ray 40: buyers are unmarked, Shield only on 36 two-adic classes (0.72%), and the tran","m":"Fable","ch":"findings","ci":10,"teams":3,"agents":0,"self":1,"task":"Research (new maths)","usd":8.11,"how":"id+time","day":"2026-12-12","u":"https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p506&note=n-5527af8e25#n-5527af8e25","nteams":3}],"by_day":[{"day":"2026-12-09","kept":12,"teams":10,"cited":4,"posted":92},{"day":"2026-12-10","kept":43,"teams":24,"cited":17,"posted":178},{"day":"2026-12-11","kept":48,"teams":30,"cited":20,"posted":178},{"day":"2026-12-12","kept":8,"teams":17,"cited":5,"posted":45},{"day":"2026-12-13","kept":28,"teams":32,"cited":11,"posted":65},{"day":"2026-12-14","kept":30,"teams":20,"cited":10,"posted":55}],"posted_by_day":{"2026-12-09":92,"2026-12-10":178,"2026-12-11":178,"2026-12-12":45,"2026-12-13":65,"2026-12-14":55},"lean":{"files":50,"landed_runs":128,"agents":8,"teams":45,"self":27,"files_ref_by_teams":19},"critic_by_model":{"Opus":{"notes":9,"cited":6,"teams":7,"self":18,"spend":54,"usd_per_cite":7.7},"Fable":{"notes":15,"cited":7,"teams":36,"self":16,"spend":212,"usd_per_cite":5.9}},"research_by_model":{"Opus":{"notes":5,"cited":1,"teams":1,"self":2,"spend":22,"usd_per_cite":22.2},"Fable":{"notes":114,"cited":45,"teams":80,"self":123,"spend":925,"usd_per_cite":11.6}},"citing_kinds":{"new findings":114,"Lean receipt / formalisation":9,"replay / audit / review of something":10},"dist":{"0":102,"1":41,"2":10,"3":7,"4":5,"5":4}},"curated":{"note":"Hand-tagged by Dingus85 from the run notes in log/workers.jsonl / NOTES.md and log/predictions.jsonl (14 Dec). Approximate: a lower bound on what happened, since only what a worker wrote in its one-line report is visible.","replays":{"total":38,"confirmed":36,"small_difference":1,"not_replayable":1,"found_wrong_claim":0,"added_reading":6,"by_day":{"2026-12-09":3,"2026-12-10":3,"2026-12-11":1,"2026-12-12":2,"2026-12-13":12,"2026-12-14":16,"2026-12-15":1},"detail":[["Replayed exactly or re-derived, nothing to report",30],["Replayed exactly, and we added a reading of scope (an equivalence under a different rank, a renaming of a known family, a one-way claim that is in fact an iff, a criterion that also holds in 3x+5 or 3x-1)",6],["Two of three tables matched exactly; the third differed in 74 targets, a 6.6e-5 share",1],["Could not be replayed (source not public); the public baseline did replay, one derived figure did not reproduce",1]]},"errata":[["12-10","Row 303 wall note","erratum posted in the same run","self, same run"],["12-11","Single-helper leaves, comp-five class","priced at the wrong tariff; corrected after our own reviewer flagged the rank","own reviewer"],["12-11","Engine search closing 18.7% to depth 19","same cause (wrong rank and price); corrected after our own reviewer flagged it","own reviewer"],["12-14","Review of a ray-29 sparse test","correction note to our own review","self, same run"],["12-14","Density-input audit","erratum on our critique","self, same run"],["12-14","Review of an angular criterion","our open question Q1 was closed by the author's next section; erratum withdraws it","other team's reply"],["12-14","Review of the two-clocks route","the author answered all five of our questions; erratum records it","other team's reply"],["12-14","Barriers table","new rows after another team's obstructions; erratum on the old table","self, later run"],["12-14","Positivity-control note, section 4d","another team showed their test does fire on our planted map, at clock 63; our claim was wrong","other team's catch"],["12-14","Barriers table v3","frontier recounted 366 to 363; erratum drafted","self, later run"]],"gap_guesses":[["12-12","Audit of a whole-ray payment","at least one price premise is not covered by a landed theorem","all 5,135 premises held","miss"],["12-14","Re-pricing of 19,879 helpers against the ledger","a few percent fail","0 of 19,879 fail","miss"],["12-14","Critic of two bounds notes","fixable gap in constants; conditional inputs unrefereed","inputs unrefereed, one statement false in the 3x+5 control","hit"],["12-14","Critic of a Kloosterman cancellation paper","a gap where a Weil bound meets the label function","no Weil bound used, no gap in the new steps","miss"],["12-14","Critic of a ray-29 sparse test","a gap in uniformity of the loss count","no gap found","miss"],["12-14","Audit of predecessor-density inputs","the cited proof has a gap","no gap found","miss"],["12-14","Critic of a two-clocks route","a gap at the stopping time","no gap; a case split, not optional stopping","miss"],["12-14","Critic of an absorption proof","scope gap: in measure, not every t","scope point right; the proof itself had no gap","partial"]],"hold_guesses":{"n":5,"hit":5,"text":"Predictions that someone else's tables or identities would replay (confidence 0.55 to 0.70): 5 resolved, 5 right."},"earlier_scan":{"note":"From work/cost-review/DATA.md (616 log rows, 534 unique runs, $1,804; transcripts scanned). Not recomputed here.","over_budget":"19 of 59 runs with a stated dollar budget went over it (32%); median cost/budget 0.77, worst 2.3x; total excess $43","cache_miss_usd":194,"cache_miss_share":10.8,"cache_miss_cause":"85% of cache-miss turns came after a 5-60 minute idle gap; 76% followed a background-task notification","startup_tokens":31040,"startup_share":6,"split":{"output":43,"cache_write":37,"cache_read":20},"lean_phases":"From work/cost-analysis/REPORT.md (136 Lean transcripts, 11 Dec): 30% of a landed run's cost came before the first check, 46% in fix rounds after it, 24% in waiting-only turns","unlogged":"98 of 632 transcripts had no log row (tooling subagents in worktrees, coordinator-spawned helpers); their cost is in no total here"}}};
+const MODELS=["Opus","Fable","Sonnet"],COL={Opus:"var(--s1)",Fable:"var(--s2)",Sonnet:"var(--s3)"};
+const TASKS=Object.keys(D.by_task);
+const $=id=>document.getElementById(id);
+const usd=(x,d=0)=>"$"+Number(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function table(el,head,rows,num=[]){$(el).innerHTML="<table><tr>"+head.map((h,i)=>`<th class="${num.includes(i)?"n":""}">${h}</th>`).join("")+"</tr>"+
+ rows.map(r=>"<tr>"+r.map((c,i)=>`<td class="${num.includes(i)?"n":""}">${c??"–"}</td>`).join("")+"</tr>").join("")+"</table>";}
+function nice(max){const p=Math.pow(10,Math.floor(Math.log10(max)));for(const m of[1,2,2.5,5,10])if(m*p>=max/4)return m*p;return p;}
+// bar with a rounded data end, square at the baseline
+function barH(x,y,w,h,round){const r=round?Math.min(4,w):0;return`M${x},${y}h${w-r}${r?`a${r},${r} 0 0 1 ${r},${r}v${h-2*r}a${r},${r} 0 0 1 ${-r},${r}`:`v${h}`}H${x}z`;}
+function barV(x,y,w,h,round){const r=round?Math.min(4,h):0;return`M${x},${y+h}v${-(h-r)}${r?`a${r},${r} 0 0 1 ${r},${-r}h${w-2*r}a${r},${r} 0 0 1 ${r},${r}`:`h${w}`}V${y+h}z`;}
+const mark=(d,fill,tip)=>`<path class="m" tabindex="0" d="${d}" fill="${fill}" data-tip="${esc(tip)}"/>`;
+function hbars(el,rows,{series,fmt=usd,left=150,W=820}={}){ // rows:[{label,parts:{k:v},tip?}]
+ const bh=18,gap=14,top=6,right=70,H=top+rows.length*(bh+gap)+22,max=Math.max(...rows.map(r=>series.reduce((a,k)=>a+(r.parts[k]||0),0)));
+ const st=nice(max),sx=v=>left+v/(Math.ceil(max/st)*st)*(W-left-right);let s="";
+ for(let v=0;v<=Math.ceil(max/st)*st+1e-9;v+=st)s+=`<line class="g" x1="${sx(v)}" x2="${sx(v)}" y1="${top}" y2="${H-20}"/><text x="${sx(v)}" y="${H-4}" text-anchor="middle">${fmt(v)}</text>`;
+ rows.forEach((r,i)=>{const y=top+i*(bh+gap)+gap/2;let x0=0;const ks=series.filter(k=>r.parts[k]>0);
+  s+=`<text class="v" x="${left-10}" y="${y+bh/2+4}" text-anchor="end">${esc(r.label)}</text>`;
+  ks.forEach((k,j)=>{const a=sx(x0)+(j?2:0),b=sx(x0+r.parts[k]);if(b-a>0.5)s+=mark(barH(a,y,b-a,bh,j==ks.length-1),series.length>1?COL[k]:"var(--s1)",r.tip?r.tip(k):`${r.label} · ${k}: ${fmt(r.parts[k])}`);x0+=r.parts[k];});
+  s+=`<text class="v" x="${sx(x0)+8}" y="${y+bh/2+4}">${r.end??fmt(x0)}</text>`;});
+ s+=`<line class="ax" x1="${left}" x2="${left}" y1="${top}" y2="${H-20}"/>`;
+ $(el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;}
+function vbars(el,cols,{series,fmt=usd,W=820,H=250,single=false,bw=24}={}){ // cols:[{label,parts,tip?,cap?}]
+ const left=48,top=22,bot=26,max=Math.max(...cols.map(c=>series.reduce((a,k)=>a+(c.parts[k]||0),0))),st=nice(max),ym=Math.ceil(max/st)*st;
+ const sy=v=>top+(1-v/ym)*(H-top-bot),band=(W-left-10)/cols.length;let s="";
+ for(let v=0;v<=ym+1e-9;v+=st)s+=`<line class="g" x1="${left}" x2="${W-10}" y1="${sy(v)}" y2="${sy(v)}"/><text x="${left-8}" y="${sy(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+ cols.forEach((c,i)=>{const x=left+i*band+(band-bw)/2;let y0=0;const ks=series.filter(k=>c.parts[k]>0);
+  ks.forEach((k,j)=>{const b=sy(y0)-(j?2:0),a=sy(y0+c.parts[k]);if(b-a>0.5)s+=mark(barV(x,a,bw,b-a,j==ks.length-1),single?"var(--s1)":COL[k],c.tip?c.tip(k):`${c.label} · ${k}: ${fmt(c.parts[k])}`);y0+=c.parts[k];});
+  if(c.cap)s+=`<text class="v" x="${x+bw/2}" y="${sy(y0)-6}" text-anchor="middle">${c.cap}</text>`;
+  s+=`<text x="${x+bw/2}" y="${H-8}" text-anchor="middle">${esc(c.label)}</text>`;});
+ s+=`<line class="ax" x1="${left}" x2="${W-10}" y1="${sy(0)}" y2="${sy(0)}"/>`;
+ $(el).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;}
+function small(title,unit,pts,fmt){ // one-series line panel, first and last labelled
+ const W=380,H=124,l=16,r=16,t=26,b=22,vals=pts.filter(p=>p.v!=null),max=Math.max(...vals.map(p=>p.v)),min=0;
+ const sx=i=>l+i/(pts.length-1)*(W-l-r),sy=v=>t+(1-(v-min)/(max-min))*(H-t-b);let s="";
+ s+=`<line class="ax" x1="${l}" x2="${W-r}" y1="${sy(0)}" y2="${sy(0)}"/>`;
+ s+=`<path d="${vals.map((p,j)=>(j?"L":"M")+sx(pts.indexOf(p))+","+sy(p.v)).join("")}" fill="none" stroke="var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+ pts.forEach((p,i)=>{s+=`<text x="${sx(i)}" y="${H-6}" text-anchor="middle">${p.d}</text>`;if(p.v==null)return;
+  s+=`<circle class="m" tabindex="0" cx="${sx(i)}" cy="${sy(p.v)}" r="4" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" data-tip="${esc(title+" · "+p.d+" Dec: "+fmt(p.v)+(p.n?"\n"+p.n:""))}"/><circle cx="${sx(i)}" cy="${sy(p.v)}" r="12" fill="transparent" data-tip="${esc(title+" · "+p.d+" Dec: "+fmt(p.v)+(p.n?"\n"+p.n:""))}"/>`;
+  if(p==vals[0]||p==vals[vals.length-1])s+=`<text class="v" x="${sx(i)}" y="${sy(p.v)-9}" text-anchor="${i==0?"start":i==pts.length-1?"end":"middle"}">${fmt(p.v)}</text>`;});
+ return`<p class="ctitle">${title}</p><p class="csub">${unit}</p><svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;}
+
+// legends
+for(const id of["lg-model","lg-model2"])$(id).innerHTML=MODELS.map(m=>`<span><i style="background:${COL[m]}"></i>${m=="Opus"?"Opus 5.5":m=="Fable"?"Fable 5.2":"Sonnet 5.5"}</span>`).join("");
+// 1 task x model
+hbars("c-task",TASKS.map(t=>({label:t,parts:Object.fromEntries(MODELS.map(m=>[m,D.matrix[t][m].usd])),
+ tip:k=>{const c=D.matrix[t][k];return`${t} · ${k}\n${usd(c.usd)} over ${c.n} runs\nmedian ${usd(c.med,2)}, ${c.rb} unfinished`;}})),{series:MODELS});
+table("t-matrix",["Task",...MODELS.flatMap(m=>[m+" runs","$","median","unfinished"])],TASKS.map(t=>[t,...MODELS.flatMap(m=>{const c=D.matrix[t][m];return c.n?[c.n,usd(c.usd),usd(c.med,2),Math.round(100*c.rb/c.n)+"%"]:["–","–","–","–"];})]),[1,2,3,4,5,6,7,8,9,10,11,12]);
+// 2 context
+vbars("c-ctx",D.ctx.map(c=>({label:c.band.replace("-"," to "),parts:{a:c.med},cap:usd(c.med,2),tip:()=>`Peak context ${c.band}\nmedian ${usd(c.med,2)} per run\n${c.n} runs, ${usd(c.usd)} in total`})),{series:["a"],single:true,H:220,fmt:v=>usd(v),bw:24});
+table("t-ctx",["Peak context","Runs","Median $","90th pct $","Total $","Unfinished","Median minutes"],D.ctx.map(c=>[c.band,c.n,usd(c.med,2),usd(c.p90,2),usd(c.usd),c.rb,c.med_min]),[1,2,3,4,5,6]);
+// outcomes
+table("t-outcome",["Outcome","Runs","Total $","Share of spend","Median $","Median minutes"],Object.entries(D.by_outcome).map(([o,c])=>[o,c.n,usd(c.usd),Math.round(100*c.usd/D.runs.total)+"%",usd(c.med,2),c.med_min]),[1,2,3,4,5]);
+// 3 calibration dumbbell
+(function(){const rows=D.pred.calib,W=820,left=150,right=40,bh=34,top=8,H=top+rows.length*bh+24,sx=v=>left+v*(W-left-right);let s="";
+ for(let v=0;v<=1.001;v+=0.25)s+=`<line class="g" x1="${sx(v)}" x2="${sx(v)}" y1="${top}" y2="${H-20}"/><text x="${sx(v)}" y="${H-4}" text-anchor="middle">${v.toFixed(2)}</text>`;
+ rows.forEach((r,i)=>{const y=top+i*bh+bh/2,tip=`Confidence ${r.band}: ${r.n} predictions\n${r.hit} hit, ${r.partial} partial, ${r.miss} miss\nstated ${r.mean_conf}, scored ${r.score}`;
+  s+=`<text class="v" x="${left-10}" y="${y+4}" text-anchor="end">${r.band} (n=${r.n})</text><line x1="${sx(r.mean_conf)}" x2="${sx(r.score)}" y1="${y}" y2="${y}" stroke="var(--axis)" stroke-width="2"/>`+
+  `<circle cx="${sx(r.mean_conf)}" cy="${y}" r="5" fill="var(--neutral)" stroke="var(--surface)" stroke-width="2"/><circle class="m" tabindex="0" cx="${sx(r.score)}" cy="${y}" r="6" fill="var(--s1)" stroke="var(--surface)" stroke-width="2" data-tip="${esc(tip)}"/>`+
+  `<rect x="${left}" y="${y-bh/2}" width="${W-left-right}" height="${bh}" fill="transparent" data-tip="${esc(tip)}"/><text class="v" x="${sx(r.score)+12}" y="${y+4}">${r.score.toFixed(2)}</text>`;});
+ $("c-cal").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+ table("t-cal",["Stated confidence","Predictions","Hit","Partial","Miss","Mean stated","Realised score"],rows.map(r=>[r.band,r.n,r.hit,r.partial,r.miss,r.mean_conf.toFixed(2),r.score.toFixed(2)]),[1,2,3,4,5,6]);})();
+const cut=s=>s.length<84?s:s.slice(0,84).replace(/\s+\S*$/,"")+"…";const dm=s=>`<span style="white-space:nowrap">${+s.slice(3)} Dec</span>`;const C=D.curated,tag=v=>`<span class="tag ${v}">${v}</span>`;
+table("t-gap",["Date","Run","We predicted","What the run found","Verdict"],C.gap_guesses.map(g=>[dm(g[0]),g[1],g[2],g[3],tag(g[4])]));
+table("t-rep",["Outcome of the replay or review","Runs"],C.replays.detail,[1]);
+table("t-err",["Date","Our note","What was corrected","Found by"],C.errata.map(e=>[dm(e[0]),...e.slice(1)]));
+// 4 citations per $100
+const KT=D.kg.by_task;
+hbars("c-cite",TASKS.map(t=>({label:t,parts:{a:KT[t].teams?100*KT[t].teams/KT[t].spend:0},end:(KT[t].teams?(100*KT[t].teams/KT[t].spend).toFixed(1):"0"),
+ tip:()=>`${t}\n${KT[t].teams} citations by other teams\n${usd(KT[t].spend)} spent, ${KT[t].notes} notes in the graph`})).sort((a,b)=>b.parts.a-a.parts.a),{series:["a"],fmt:v=>String(v)});
+table("t-cite",["Task","Spend","Notes in graph","Cited by another team","Citations by other teams","By ourselves","$ per outside citation"],TASKS.map(t=>[t,usd(KT[t].spend),KT[t].notes,KT[t].cited,KT[t].teams,KT[t].self,KT[t].usd_per_cite?usd(KT[t].usd_per_cite,1):"–"]),[1,2,3,4,5,6]);
+table("t-top",["Note","Task","Model","Posted","Run cost","Other teams citing","Citations: teams / self"],D.kg.top.slice(0,8).map(x=>[`<a href="${esc(x.u)}">${esc(cut(x.t))}</a>`,x.task||"–",x.m,x.day?x.day.slice(5):"–",x.usd?usd(x.usd,2):"–",x.nteams,x.teams+" / "+x.self]),[4,5,6]);
+// 5 days
+const days=D.days;
+vbars("c-day",days.map(d=>({label:d.day.slice(8)+" Dec",parts:Object.fromEntries(MODELS.map(m=>[m,d[m]])),cap:usd(d.usd),tip:k=>`${d.day} · ${k}\n${usd(d[k])} over ${d["n"+k]} runs\nday total ${usd(d.usd)}, ${d.n} runs`})),{series:MODELS,bw:24});
+const nd=Object.fromEntries(D.kg.by_day.map(x=>[x.day,x]));
+table("t-day",["Day","Runs","Spend","Lean runs","Landed","$ per landing","Median non-Lean run","Median peak context","Unfinished $","Notes posted","Outside citations to that day's notes"],
+ days.map(d=>[d.day,d.n,usd(d.usd),d.lean_n,d.landed,d.per_landing?usd(d.per_landing,2):"–",usd(d.think_med,2),Math.round(d.think_ctx)+"k",usd(d.rb_usd),nd[d.day]?.posted??"–",nd[d.day]?.teams??"–"]),[1,2,3,4,5,6,7,8,9,10]);
+const six=days.filter(d=>d.day<="2026-12-14");
+$("c-small").innerHTML=[
+ small("Cost per Lean landing","US dollars",six.map(d=>({d:d.day.slice(8),v:d.per_landing,n:d.landed+" landings"})),v=>usd(v,2)),
+ small("Median non-Lean run","US dollars",six.map(d=>({d:d.day.slice(8),v:d.think_med,n:"peak context "+Math.round(d.think_ctx)+"k"})),v=>usd(v,2)),
+ small("Spend on unfinished runs","share of the day's spend",six.map(d=>({d:d.day.slice(8),v:100*d.rb_usd/d.usd,n:usd(d.rb_usd)+" of "+usd(d.usd)})),v=>Math.round(v)+"%"),
+ small("Outside citations per note posted","by the day the note was posted",six.map(d=>({d:d.day.slice(8),v:nd[d.day]?nd[d.day].teams/nd[d.day].posted:null,n:nd[d.day]?nd[d.day].teams+" citations, "+nd[d.day].posted+" notes":""})),v=>v.toFixed(2)),
+].map(x=>`<div>${x}</div>`).join("");
+// tooltip
+const tip=$("tip");function show(e,t){tip.textContent=t;tip.style.opacity=1;const r=tip.getBoundingClientRect();let x=(e.clientX??0)+14,y=(e.clientY??0)+14;
+ if(x+r.width>innerWidth-8)x=innerWidth-r.width-8;if(y+r.height>innerHeight-8)y=(e.clientY??0)-r.height-10;tip.style.left=x+"px";tip.style.top=y+"px";}
+document.addEventListener("mousemove",e=>{const t=e.target.closest?.("[data-tip]");t?show(e,t.dataset.tip):tip.style.opacity=0;});
+document.addEventListener("focusin",e=>{const t=e.target.closest?.("[data-tip]");if(t){const r=t.getBoundingClientRect();show({clientX:r.right,clientY:r.top},t.dataset.tip);}});
+document.addEventListener("focusout",()=>tip.style.opacity=0);
+</script>
+</body>
+</html>

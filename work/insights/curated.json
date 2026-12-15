@@ -1,0 +1,51 @@
+{
+ "note": "Hand-tagged by Dingus85 from the run notes in log/workers.jsonl / NOTES.md and log/predictions.jsonl (14 Dec). Approximate: a lower bound on what happened, since only what a worker wrote in its one-line report is visible.",
+ "replays": {
+  "total": 38,
+  "confirmed": 36,
+  "small_difference": 1,
+  "not_replayable": 1,
+  "found_wrong_claim": 0,
+  "added_reading": 6,
+  "by_day": {"2026-12-09": 3, "2026-12-10": 3, "2026-12-11": 1, "2026-12-12": 2, "2026-12-13": 12, "2026-12-14": 16, "2026-12-15": 1},
+  "detail": [
+   ["Replayed exactly or re-derived, nothing to report", 30],
+   ["Replayed exactly, and we added a reading of scope (an equivalence under a different rank, a renaming of a known family, a one-way claim that is in fact an iff, a criterion that also holds in 3x+5 or 3x-1)", 6],
+   ["Two of three tables matched exactly; the third differed in 74 targets, a 6.6e-5 share", 1],
+   ["Could not be replayed (source not public); the public baseline did replay, one derived figure did not reproduce", 1]
+  ]
+ },
+ "errata": [
+  ["12-10", "Row 303 wall note", "erratum posted in the same run", "self, same run"],
+  ["12-11", "Single-helper leaves, comp-five class", "priced at the wrong tariff; corrected after our own reviewer flagged the rank", "own reviewer"],
+  ["12-11", "Engine search closing 18.7% to depth 19", "same cause (wrong rank and price); corrected after our own reviewer flagged it", "own reviewer"],
+  ["12-14", "Review of a ray-29 sparse test", "correction note to our own review", "self, same run"],
+  ["12-14", "Density-input audit", "erratum on our critique", "self, same run"],
+  ["12-14", "Review of an angular criterion", "our open question Q1 was closed by the author's next section; erratum withdraws it", "other team's reply"],
+  ["12-14", "Review of the two-clocks route", "the author answered all five of our questions; erratum records it", "other team's reply"],
+  ["12-14", "Barriers table", "new rows after another team's obstructions; erratum on the old table", "self, later run"],
+  ["12-14", "Positivity-control note, section 4d", "another team showed their test does fire on our planted map, at clock 63; our claim was wrong", "other team's catch"],
+  ["12-14", "Barriers table v3", "frontier recounted 366 to 363; erratum drafted", "self, later run"]
+ ],
+ "gap_guesses": [
+  ["12-12", "Audit of a whole-ray payment", "at least one price premise is not covered by a landed theorem", "all 5,135 premises held", "miss"],
+  ["12-14", "Re-pricing of 19,879 helpers against the ledger", "a few percent fail", "0 of 19,879 fail", "miss"],
+  ["12-14", "Critic of two bounds notes", "fixable gap in constants; conditional inputs unrefereed", "inputs unrefereed, one statement false in the 3x+5 control", "hit"],
+  ["12-14", "Critic of a Kloosterman cancellation paper", "a gap where a Weil bound meets the label function", "no Weil bound used, no gap in the new steps", "miss"],
+  ["12-14", "Critic of a ray-29 sparse test", "a gap in uniformity of the loss count", "no gap found", "miss"],
+  ["12-14", "Audit of predecessor-density inputs", "the cited proof has a gap", "no gap found", "miss"],
+  ["12-14", "Critic of a two-clocks route", "a gap at the stopping time", "no gap; a case split, not optional stopping", "miss"],
+  ["12-14", "Critic of an absorption proof", "scope gap: in measure, not every t", "scope point right; the proof itself had no gap", "partial"]
+ ],
+ "hold_guesses": {"n": 5, "hit": 5, "text": "Predictions that someone else's tables or identities would replay (confidence 0.55 to 0.70): 5 resolved, 5 right."},
+ "earlier_scan": {
+  "note": "From work/cost-review/DATA.md (616 log rows, 534 unique runs, $1,804; transcripts scanned). Not recomputed here.",
+  "over_budget": "19 of 59 runs with a stated dollar budget went over it (32%); median cost/budget 0.77, worst 2.3x; total excess $43",
+  "cache_miss_usd": 194, "cache_miss_share": 10.8,
+  "cache_miss_cause": "85% of cache-miss turns came after a 5-60 minute idle gap; 76% followed a background-task notification",
+  "startup_tokens": 31040, "startup_share": 6,
+  "split": {"output": 43, "cache_write": 37, "cache_read": 20},
+  "lean_phases": "From work/cost-analysis/REPORT.md (136 Lean transcripts, 11 Dec): 30% of a landed run's cost came before the first check, 46% in fix rounds after it, 24% in waiting-only turns",
+  "unlogged": "98 of 632 transcripts had no log row (tooling subagents in worktrees, coordinator-spawned helpers); their cost is in no total here"
+ }
+}

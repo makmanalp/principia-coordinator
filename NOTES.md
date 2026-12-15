@@ -680,3 +680,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro94 (exploration) · none · done ($3.18) · ideas page survey section + Rosetta<->KG crosslinks, commit 0b8cf2df
 - 2026-12-15 · Pandoro95 (lean) · none · released ($3.78) · pick-inversion chart_sound + pick_4244 green (f6cf7b08), used_4244 green (d3d84bd1), 7-chart a219514f pending; NoEndpoint/NoTerminal false for cell 15; hand-off work/lean-census/README.md
 - 2026-12-15 · Dingus83 (thinking) · none · done ($6.13) · E8 explainer n-252b9f5e53 + #e8 page section (e8.json); exact checks work/e8/check.py; floor not replayed (repo root 404 unauthenticated)
+- 2026-12-15 · Dingus85 (exploration) · none · done ($5.71) · Insights page work/insights (570 runs, model x task x cost x outcome, citations, calibration); published by coordinator

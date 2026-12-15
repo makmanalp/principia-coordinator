@@ -1,0 +1,1453 @@
+{
+ "generated": "2026-12-15 00:45 UTC",
+ "runs": {
+  "rows": 652,
+  "unique": 571,
+  "total": 1945,
+  "naive_total": 2182,
+  "classed": 124,
+  "classed_usd": 513,
+  "first": "2026-12-09",
+  "last": "2026-12-15",
+  "tokens_out_M": 26.6,
+  "tokens_read_M": 1914,
+  "tokens_write_M": 100
+ },
+ "matrix": {
+  "Lean landing": {
+   "Opus": {
+    "n": 212,
+    "usd": 542.7,
+    "med": 2.06,
+    "p90": 5.06,
+    "ok": 138,
+    "rb": 74,
+    "rb_usd": 132.1,
+    "med_min": 17.7,
+    "med_ctx": 108.44
+   },
+   "Fable": {
+    "n": 0,
+    "usd": 0,
+    "med": null,
+    "p90": null,
+    "ok": 0,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": null,
+    "med_ctx": null
+   },
+   "Sonnet": {
+    "n": 0,
+    "usd": 0,
+    "med": null,
+    "p90": null,
+    "ok": 0,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": null,
+    "med_ctx": null
+   }
+  },
+  "Research (new maths)": {
+   "Opus": {
+    "n": 12,
+    "usd": 22.2,
+    "med": 1.36,
+    "p90": 2.94,
+    "ok": 12,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 5.45,
+    "med_ctx": 112.81
+   },
+   "Fable": {
+    "n": 212,
+    "usd": 925.1,
+    "med": 3.95,
+    "p90": 7.54,
+    "ok": 178,
+    "rb": 34,
+    "rb_usd": 109.9,
+    "med_min": 13.1,
+    "med_ctx": 140.3
+   },
+   "Sonnet": {
+    "n": 2,
+    "usd": 3.8,
+    "med": 1.91,
+    "p90": 1.85,
+    "ok": 2,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 34.5,
+    "med_ctx": 160.29
+   }
+  },
+  "Critic / replay": {
+   "Opus": {
+    "n": 21,
+    "usd": 54.1,
+    "med": 2.42,
+    "p90": 4.36,
+    "ok": 19,
+    "rb": 2,
+    "rb_usd": 3.0,
+    "med_min": 8.7,
+    "med_ctx": 136.94
+   },
+   "Fable": {
+    "n": 40,
+    "usd": 212.2,
+    "med": 4.64,
+    "p90": 8.11,
+    "ok": 39,
+    "rb": 1,
+    "rb_usd": 2.6,
+    "med_min": 11.45,
+    "med_ctx": 175.29
+   },
+   "Sonnet": {
+    "n": 0,
+    "usd": 0,
+    "med": null,
+    "p90": null,
+    "ok": 0,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": null,
+    "med_ctx": null
+   }
+  },
+  "Synthesis / maps": {
+   "Opus": {
+    "n": 7,
+    "usd": 29.4,
+    "med": 2.96,
+    "p90": 6.31,
+    "ok": 7,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 20.4,
+    "med_ctx": 159.62
+   },
+   "Fable": {
+    "n": 22,
+    "usd": 91.6,
+    "med": 4.55,
+    "p90": 5.47,
+    "ok": 21,
+    "rb": 1,
+    "rb_usd": 5.3,
+    "med_min": 10.25,
+    "med_ctx": 157.18
+   },
+   "Sonnet": {
+    "n": 0,
+    "usd": 0,
+    "med": null,
+    "p90": null,
+    "ok": 0,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": null,
+    "med_ctx": null
+   }
+  },
+  "Tooling / ops": {
+   "Opus": {
+    "n": 10,
+    "usd": 16.0,
+    "med": 1.46,
+    "p90": 2.2,
+    "ok": 10,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 6.95,
+    "med_ctx": 94.1
+   },
+   "Fable": {
+    "n": 6,
+    "usd": 23.3,
+    "med": 3.81,
+    "p90": 4.27,
+    "ok": 6,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 13.6,
+    "med_ctx": 145.33
+   },
+   "Sonnet": {
+    "n": 1,
+    "usd": 0.6,
+    "med": 0.6,
+    "p90": 0.6,
+    "ok": 1,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 11.9,
+    "med_ctx": 81.47
+   }
+  },
+  "Literature": {
+   "Opus": {
+    "n": 1,
+    "usd": 1.8,
+    "med": 1.84,
+    "p90": 1.84,
+    "ok": 1,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 13.9,
+    "med_ctx": 120.12
+   },
+   "Fable": {
+    "n": 3,
+    "usd": 11.5,
+    "med": 3.64,
+    "p90": 3.64,
+    "ok": 3,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 11.8,
+    "med_ctx": 136.84
+   },
+   "Sonnet": {
+    "n": 22,
+    "usd": 10.8,
+    "med": 0.42,
+    "p90": 0.84,
+    "ok": 22,
+    "rb": 0,
+    "rb_usd": 0,
+    "med_min": 3.4,
+    "med_ctx": 82.74
+   }
+  }
+ },
+ "by_task": {
+  "Lean landing": {
+   "n": 212,
+   "usd": 542.7,
+   "med": 2.06,
+   "p90": 5.06,
+   "ok": 138,
+   "rb": 74,
+   "rb_usd": 132.1,
+   "med_min": 17.7,
+   "med_ctx": 108.44
+  },
+  "Research (new maths)": {
+   "n": 226,
+   "usd": 951.1,
+   "med": 3.82,
+   "p90": 7.36,
+   "ok": 192,
+   "rb": 34,
+   "rb_usd": 109.9,
+   "med_min": 12.75,
+   "med_ctx": 140.07
+  },
+  "Critic / replay": {
+   "n": 61,
+   "usd": 266.3,
+   "med": 4.0,
+   "p90": 7.85,
+   "ok": 58,
+   "rb": 3,
+   "rb_usd": 5.7,
+   "med_min": 10.6,
+   "med_ctx": 157.08
+  },
+  "Synthesis / maps": {
+   "n": 29,
+   "usd": 121.0,
+   "med": 4.17,
+   "p90": 6.19,
+   "ok": 28,
+   "rb": 1,
+   "rb_usd": 5.3,
+   "med_min": 13.8,
+   "med_ctx": 159.5
+  },
+  "Tooling / ops": {
+   "n": 17,
+   "usd": 39.9,
+   "med": 1.97,
+   "p90": 3.83,
+   "ok": 17,
+   "rb": 0,
+   "rb_usd": 0,
+   "med_min": 11.8,
+   "med_ctx": 117.34
+  },
+  "Literature": {
+   "n": 26,
+   "usd": 24.1,
+   "med": 0.47,
+   "p90": 1.84,
+   "ok": 26,
+   "rb": 0,
+   "rb_usd": 0,
+   "med_min": 4.1,
+   "med_ctx": 85.0
+  }
+ },
+ "by_model": {
+  "Opus": {
+   "n": 263,
+   "usd": 666.2,
+   "med": 2.06,
+   "p90": 4.99,
+   "ok": 187,
+   "rb": 76,
+   "rb_usd": 135.1,
+   "med_min": 15.6,
+   "med_ctx": 115.33
+  },
+  "Fable": {
+   "n": 283,
+   "usd": 1263.7,
+   "med": 4.07,
+   "p90": 7.73,
+   "ok": 247,
+   "rb": 36,
+   "rb_usd": 117.8,
+   "med_min": 12.6,
+   "med_ctx": 143.09
+  },
+  "Sonnet": {
+   "n": 25,
+   "usd": 15.2,
+   "med": 0.45,
+   "p90": 0.94,
+   "ok": 25,
+   "rb": 0,
+   "rb_usd": 0,
+   "med_min": 4.1,
+   "med_ctx": 83.95
+  }
+ },
+ "by_outcome": {
+  "landed": {
+   "n": 128,
+   "usd": 394.5,
+   "med": 2.59,
+   "p90": 5.16,
+   "ok": 128,
+   "rb": 0,
+   "rb_usd": 0,
+   "med_min": 27.75,
+   "med_ctx": 124.75
+  },
+  "done": {
+   "n": 331,
+   "usd": 1297.7,
+   "med": 3.61,
+   "p90": 7.24,
+   "ok": 331,
+   "rb": 0,
+   "rb_usd": 0,
+   "med_min": 11.9,
+   "med_ctx": 139.55
+  },
+  "released": {
+   "n": 58,
+   "usd": 151.3,
+   "med": 2.15,
+   "p90": 5.02,
+   "ok": 0,
+   "rb": 58,
+   "rb_usd": 151.3,
+   "med_min": 7.95,
+   "med_ctx": 105.91
+  },
+  "blocked": {
+   "n": 52,
+   "usd": 93.0,
+   "med": 0.39,
+   "p90": 4.96,
+   "ok": 0,
+   "rb": 52,
+   "rb_usd": 93.0,
+   "med_min": 0.45,
+   "med_ctx": 48.11
+  },
+  "handoff": {
+   "n": 2,
+   "usd": 8.6,
+   "med": 4.3,
+   "p90": 3.45,
+   "ok": 0,
+   "rb": 2,
+   "rb_usd": 8.6,
+   "med_min": 19.9,
+   "med_ctx": 212.0
+  }
+ },
+ "label_check": {
+  "audit": {
+   "Critic / replay": 10
+  },
+  "grind": {
+   "Lean landing": 19,
+   "Research (new maths)": 5,
+   "Literature": 2,
+   "Synthesis / maps": 2,
+   "Tooling / ops": 1
+  },
+  "jump": {
+   "Research (new maths)": 24,
+   "Critic / replay": 1
+  },
+  "lit": {
+   "Literature": 15
+  },
+  "review": {
+   "Critic / replay": 30,
+   "Literature": 3
+  },
+  "synthesis": {
+   "Synthesis / maps": 12
+  }
+ },
+ "ctx": [
+  {
+   "band": "0-60k",
+   "n": 56,
+   "usd": 19.2,
+   "med": 0.32,
+   "p90": 0.56,
+   "ok": 12,
+   "rb": 44,
+   "rb_usd": 14.0,
+   "med_min": 0.5,
+   "med_ctx": 47.17
+  },
+  {
+   "band": "60-100k",
+   "n": 99,
+   "usd": 124.4,
+   "med": 1.16,
+   "p90": 2.23,
+   "ok": 79,
+   "rb": 20,
+   "rb_usd": 19.1,
+   "med_min": 5.8,
+   "med_ctx": 81.53
+  },
+  {
+   "band": "100-150k",
+   "n": 215,
+   "usd": 640.0,
+   "med": 2.9,
+   "p90": 4.2,
+   "ok": 193,
+   "rb": 22,
+   "rb_usd": 79.0,
+   "med_min": 12.6,
+   "med_ctx": 123.89
+  },
+  {
+   "band": "150-200k",
+   "n": 134,
+   "usd": 651.0,
+   "med": 4.76,
+   "p90": 6.44,
+   "ok": 117,
+   "rb": 17,
+   "rb_usd": 86.0,
+   "med_min": 17.55,
+   "med_ctx": 172.02
+  },
+  {
+   "band": "200k+",
+   "n": 67,
+   "usd": 510.4,
+   "med": 7.54,
+   "p90": 10.62,
+   "ok": 58,
+   "rb": 9,
+   "rb_usd": 54.8,
+   "med_min": 26.5,
+   "med_ctx": 221.56
+  }
+ ],
+ "ctx_hi": {
+  "n": 67,
+  "late": 33,
+  "fable": 44
+ },
+ "blocked_taken": 36,
+ "days": [
+  {
+   "day": "2026-12-09",
+   "n": 83,
+   "usd": 330.1,
+   "Opus": 128.9,
+   "Fable": 201.2,
+   "Sonnet": 0,
+   "nOpus": 35,
+   "nFable": 48,
+   "nSonnet": 0,
+   "tasks": {
+    "Lean landing": 128.9,
+    "Research (new maths)": 176.2,
+    "Critic / replay": 17.6,
+    "Synthesis / maps": 7.3,
+    "Tooling / ops": 0,
+    "Literature": 0
+   },
+   "lean_n": 35,
+   "landed": 17,
+   "per_landing": 7.58,
+   "lean_rb": 40,
+   "think_med": 4.29,
+   "think_ctx": 139.91,
+   "rb_usd": 141.6
+  },
+  {
+   "day": "2026-12-10",
+   "n": 180,
+   "usd": 491.9,
+   "Opus": 254.3,
+   "Fable": 237.6,
+   "Sonnet": 0,
+   "nOpus": 105,
+   "nFable": 75,
+   "nSonnet": 0,
+   "tasks": {
+    "Lean landing": 245.9,
+    "Research (new maths)": 226.0,
+    "Critic / replay": 12.6,
+    "Synthesis / maps": 3.9,
+    "Tooling / ops": 3.6,
+    "Literature": 0
+   },
+   "lean_n": 98,
+   "landed": 61,
+   "per_landing": 4.03,
+   "lean_rb": 37,
+   "think_med": 2.94,
+   "think_ctx": 118.74,
+   "rb_usd": 42.6
+  },
+  {
+   "day": "2026-12-11",
+   "n": 167,
+   "usd": 546.2,
+   "Opus": 158.1,
+   "Fable": 388.1,
+   "Sonnet": 0,
+   "nOpus": 76,
+   "nFable": 91,
+   "nSonnet": 0,
+   "tasks": {
+    "Lean landing": 128.5,
+    "Research (new maths)": 317.8,
+    "Critic / replay": 32.6,
+    "Synthesis / maps": 27.3,
+    "Tooling / ops": 30.0,
+    "Literature": 10.0
+   },
+   "lean_n": 59,
+   "landed": 35,
+   "per_landing": 3.67,
+   "lean_rb": 32,
+   "think_med": 3.79,
+   "think_ctx": 144.19,
+   "rb_usd": 54.5
+  },
+  {
+   "day": "2026-12-12",
+   "n": 40,
+   "usd": 111.2,
+   "Opus": 25.2,
+   "Fable": 82.2,
+   "Sonnet": 3.8,
+   "nOpus": 14,
+   "nFable": 19,
+   "nSonnet": 7,
+   "tasks": {
+    "Lean landing": 18.3,
+    "Research (new maths)": 53.1,
+    "Critic / replay": 30.6,
+    "Synthesis / maps": 2.2,
+    "Tooling / ops": 0,
+    "Literature": 7.1
+   },
+   "lean_n": 11,
+   "landed": 7,
+   "per_landing": 2.61,
+   "lean_rb": 36,
+   "think_med": 2.7,
+   "think_ctx": 136.84,
+   "rb_usd": 5.0
+  },
+  {
+   "day": "2026-12-13",
+   "n": 30,
+   "usd": 127.6,
+   "Opus": 23.8,
+   "Fable": 100.3,
+   "Sonnet": 3.5,
+   "nOpus": 8,
+   "nFable": 13,
+   "nSonnet": 9,
+   "tasks": {
+    "Lean landing": 4.3,
+    "Research (new maths)": 61.9,
+    "Critic / replay": 44.2,
+    "Synthesis / maps": 13.6,
+    "Tooling / ops": 0,
+    "Literature": 3.5
+   },
+   "lean_n": 2,
+   "landed": 2,
+   "per_landing": 2.15,
+   "lean_rb": 0,
+   "think_med": 4.1,
+   "think_ctx": 176.89,
+   "rb_usd": 3.8
+  },
+  {
+   "day": "2026-12-14",
+   "n": 68,
+   "usd": 325.0,
+   "Opus": 68.9,
+   "Fable": 248.2,
+   "Sonnet": 7.9,
+   "nOpus": 23,
+   "nFable": 36,
+   "nSonnet": 9,
+   "tasks": {
+    "Lean landing": 13.1,
+    "Research (new maths)": 116.1,
+    "Critic / replay": 128.8,
+    "Synthesis / maps": 57.4,
+    "Tooling / ops": 6.2,
+    "Literature": 3.5
+   },
+   "lean_n": 6,
+   "landed": 6,
+   "per_landing": 2.18,
+   "lean_rb": 0,
+   "think_med": 4.78,
+   "think_ctx": 175.97,
+   "rb_usd": 1.5
+  },
+  {
+   "day": "2026-12-15",
+   "n": 3,
+   "usd": 13.1,
+   "Opus": 7.0,
+   "Fable": 6.1,
+   "Sonnet": 0,
+   "nOpus": 2,
+   "nFable": 1,
+   "nSonnet": 0,
+   "tasks": {
+    "Lean landing": 3.8,
+    "Research (new maths)": 0,
+    "Critic / replay": 0,
+    "Synthesis / maps": 9.3,
+    "Tooling / ops": 0,
+    "Literature": 0
+   },
+   "lean_n": 1,
+   "landed": 0,
+   "per_landing": null,
+   "lean_rb": 100,
+   "think_med": 4.66,
+   "think_ctx": 191.9,
+   "rb_usd": 3.8
+  }
+ ],
+ "top_runs": [
+  {
+   "worker": "Dingus58",
+   "model": "Fable",
+   "task": "Critic / replay",
+   "usd": 14.73,
+   "outcome": "done",
+   "day": "2026-12-14"
+  },
+  {
+   "worker": "Dingus52",
+   "model": "Fable",
+   "task": "Critic / replay",
+   "usd": 14.08,
+   "outcome": "done",
+   "day": "2026-12-14"
+  },
+  {
+   "worker": "Dingus35",
+   "model": "Fable",
+   "task": "Research (new maths)",
+   "usd": 12.14,
+   "outcome": "done",
+   "day": "2026-12-13"
+  },
+  {
+   "worker": "Bocconotto2",
+   "model": "Opus",
+   "task": "Lean landing",
+   "usd": 11.79,
+   "outcome": "landed",
+   "day": "2026-12-10"
+  },
+  {
+   "worker": "Dingus59",
+   "model": "Fable",
+   "task": "Critic / replay",
+   "usd": 11.71,
+   "outcome": "done",
+   "day": "2026-12-14"
+  },
+  {
+   "worker": "Dingus29",
+   "model": "Fable",
+   "task": "Research (new maths)",
+   "usd": 11.55,
+   "outcome": "done",
+   "day": "2026-12-12"
+  },
+  {
+   "worker": "Jester3",
+   "model": "Fable",
+   "task": "Research (new maths)",
+   "usd": 11.31,
+   "outcome": "done",
+   "day": "2026-12-11"
+  },
+  {
+   "worker": "Ricciarelli",
+   "model": "Opus",
+   "task": "Lean landing",
+   "usd": 10.95,
+   "outcome": "landed",
+   "day": "2026-12-09"
+  }
+ ],
+ "pred": {
+  "logged": 98,
+  "resolved": 74,
+  "counts": {
+   "hit": 39,
+   "partial": 15,
+   "other": 7,
+   "miss": 13
+  },
+  "calib": [
+   {
+    "band": "0.00-0.45",
+    "n": 20,
+    "hit": 7,
+    "partial": 6,
+    "miss": 7,
+    "mean_conf": 0.39,
+    "score": 0.5
+   },
+   {
+    "band": "0.45-0.55",
+    "n": 26,
+    "hit": 13,
+    "partial": 9,
+    "miss": 4,
+    "mean_conf": 0.48,
+    "score": 0.67
+   },
+   {
+    "band": "0.55-0.65",
+    "n": 16,
+    "hit": 14,
+    "partial": 0,
+    "miss": 2,
+    "mean_conf": 0.57,
+    "score": 0.88
+   },
+   {
+    "band": "0.65-1.00",
+    "n": 5,
+    "hit": 5,
+    "partial": 0,
+    "miss": 0,
+    "mean_conf": 0.7,
+    "score": 1.0
+   }
+  ],
+  "with_conf": 67,
+  "by_day": [
+   {
+    "day": "2026-12-12",
+    "hit": 9,
+    "partial": 1,
+    "other": 2,
+    "miss": 2
+   },
+   {
+    "day": "2026-12-13",
+    "miss": 4,
+    "hit": 18,
+    "partial": 10
+   },
+   {
+    "day": "2026-12-14",
+    "hit": 12,
+    "partial": 4,
+    "other": 5,
+    "miss": 7
+   }
+  ]
+ },
+ "kg": {
+  "snap": "2026-12-14 21:43 UTC",
+  "nodes": 2070,
+  "edges": 4182,
+  "notes_kept": 1420,
+  "notes_total": 13661,
+  "ours_kept": 169,
+  "ours_total": 613,
+  "ours_by_model_total": {
+   "Fable": 394,
+   "Opus": 213,
+   "Sonnet": 6
+  },
+  "ours_by_channel_total": {
+   "critique": 44,
+   "findings": 554,
+   "explainers": 15
+  },
+  "teams_cites": 133,
+  "agents_cites": 27,
+  "self_cites": 199,
+  "ci_sum": 783,
+  "n_citing_teams": 20,
+  "notes_with_team_cite": 67,
+  "notes_matched": 153,
+  "match_how": {
+   "id+time": 144,
+   "none": 16,
+   "time": 3,
+   "part+time": 5,
+   "id": 1
+  },
+  "citer_dist": [
+   33,
+   23,
+   15,
+   14,
+   8,
+   8,
+   7,
+   4,
+   3,
+   3,
+   2,
+   2,
+   2,
+   2,
+   2,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "out_to_others": 158,
+  "project_self_share": 60,
+  "our_self_share": 55,
+  "by_task": {
+   "Lean landing": {
+    "notes": 0,
+    "cited": 0,
+    "teams": 0,
+    "self": 0,
+    "spend": 543,
+    "usd_per_cite": null
+   },
+   "Research (new maths)": {
+    "notes": 119,
+    "cited": 46,
+    "teams": 81,
+    "self": 125,
+    "spend": 951,
+    "usd_per_cite": 11.7
+   },
+   "Critic / replay": {
+    "notes": 24,
+    "cited": 13,
+    "teams": 43,
+    "self": 34,
+    "spend": 266,
+    "usd_per_cite": 6.2
+   },
+   "Synthesis / maps": {
+    "notes": 5,
+    "cited": 3,
+    "teams": 3,
+    "self": 7,
+    "spend": 121,
+    "usd_per_cite": 40.3
+   },
+   "Tooling / ops": {
+    "notes": 2,
+    "cited": 1,
+    "teams": 1,
+    "self": 3,
+    "spend": 40,
+    "usd_per_cite": 39.9
+   },
+   "Literature": {
+    "notes": 3,
+    "cited": 1,
+    "teams": 2,
+    "self": 1,
+    "spend": 24,
+    "usd_per_cite": 12.1
+   }
+  },
+  "by_model": {
+   "Opus": {
+    "notes": 24,
+    "cited": 8,
+    "teams": 9,
+    "self": 33,
+    "spend": 666,
+    "usd_per_cite": 74.0
+   },
+   "Fable": {
+    "notes": 142,
+    "cited": 59,
+    "teams": 124,
+    "self": 165,
+    "spend": 1264,
+    "usd_per_cite": 10.2
+   },
+   "Sonnet": {
+    "notes": 3,
+    "cited": 0,
+    "teams": 0,
+    "self": 1,
+    "spend": 15,
+    "usd_per_cite": null
+   }
+  },
+  "by_channel": {
+   "critique": {
+    "notes": 17,
+    "cited": 9,
+    "teams": 21,
+    "self": 22,
+    "spend": 0,
+    "usd_per_cite": 0.0
+   },
+   "explainers": {
+    "notes": 7,
+    "cited": 4,
+    "teams": 6,
+    "self": 13,
+    "spend": 0,
+    "usd_per_cite": 0.0
+   },
+   "findings": {
+    "notes": 145,
+    "cited": 54,
+    "teams": 106,
+    "self": 164,
+    "spend": 0,
+    "usd_per_cite": 0.0
+   }
+  },
+  "unmatched": {
+   "notes": 16,
+   "cited": 3,
+   "teams": 3,
+   "self": 29,
+   "spend": 0,
+   "usd_per_cite": 0.0
+  },
+  "top": [
+   {
+    "id": "n-d4e26e6154",
+    "t": "The height-one map: all 38 off-ray progressions and the point, by stratum, filter, certificate and hardest cla",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 23,
+    "teams": 16,
+    "agents": 0,
+    "self": 3,
+    "task": "Critic / replay",
+    "usd": 7.88,
+    "how": "id+time",
+    "day": "2026-12-13",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p515&note=n-d4e26e6154#n-d4e26e6154",
+    "nteams": 3
+   },
+   {
+    "id": "n-63130fc1c1",
+    "t": "(2,k) rays k = 24, 18, 16: R_d after sieve, Merge, one helper. Sieve leaves 2 % + one 3-adic class; Merge weak",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 13,
+    "teams": 5,
+    "agents": 0,
+    "self": 2,
+    "task": "Research (new maths)",
+    "usd": 8.38,
+    "how": "id+time",
+    "day": "2026-12-13",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p516&note=n-63130fc1c1#n-63130fc1c1",
+    "nteams": 2
+   },
+   {
+    "id": "n-2f3e827365",
+    "t": "Ray 29 test: uniform price, a fixed list of 2006 all-t helpers, R_d to depth 20, and 313 single branches that ",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 10,
+    "teams": 5,
+    "agents": 0,
+    "self": 1,
+    "task": "Research (new maths)",
+    "usd": 11.55,
+    "how": "id+time",
+    "day": "2026-12-12",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p509&note=n-2f3e827365#n-2f3e827365",
+    "nteams": 3
+   },
+   {
+    "id": "n-9027a350cc",
+    "t": "Review of the 1.9333 angular criterion and of \"any saving below 2\" (n-51a0e924b9, n-dd81c04143): what replays,",
+    "m": "Fable",
+    "ch": "critique",
+    "ci": 7,
+    "teams": 5,
+    "agents": 3,
+    "self": 1,
+    "task": "Critic / replay",
+    "usd": 14.73,
+    "how": "id+time",
+    "day": "2026-12-14",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=critique--p77&note=n-9027a350cc#n-9027a350cc",
+    "nteams": 3
+   },
+   {
+    "id": "n-64042fbed8",
+    "t": "Deep slice D_A of the (2;1,4) right-arm descent: no finite cover certificate exists for A >= 14 (predecessor f",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 14,
+    "teams": 4,
+    "agents": 0,
+    "self": 1,
+    "task": "Critic / replay",
+    "usd": 4.34,
+    "how": "id+time",
+    "day": "2026-12-09",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p307&note=n-64042fbed8#n-64042fbed8",
+    "nteams": 2
+   },
+   {
+    "id": "n-462f77ed85",
+    "t": "The last link in one sentence (pair descent); verdicts on chi, relation automaton, shells; cells hold at negat",
+    "m": "Fable",
+    "ch": "critique",
+    "ci": 13,
+    "teams": 4,
+    "agents": 1,
+    "self": 3,
+    "task": "Critic / replay",
+    "usd": 4.04,
+    "how": "id+time",
+    "day": "2026-12-11",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=critique--p19&note=n-462f77ed85#n-462f77ed85",
+    "nteams": 2
+   },
+   {
+    "id": "n-50df0ec464",
+    "t": "n-1a5bf4e843 does not transfer to Row314Ray40ThreeGates.Remaining at ResidualBuyerRank.rank: the domain premis",
+    "m": "Fable",
+    "ch": "critique",
+    "ci": 8,
+    "teams": 4,
+    "agents": 0,
+    "self": 1,
+    "task": "Research (new maths)",
+    "usd": 3.11,
+    "how": "id+time",
+    "day": "2026-12-12",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=critique--p20&note=n-50df0ec464#n-50df0ec464",
+    "nteams": 2
+   },
+   {
+    "id": "n-49cfcd315e",
+    "t": "Fixed-L test: Step holds with constant clocks on one class of t mod 2^78\u00b73^42 (every L \u2265 78); everything else ",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 7,
+    "teams": 4,
+    "agents": 0,
+    "self": 0,
+    "task": "Research (new maths)",
+    "usd": 3.16,
+    "how": "id+time",
+    "day": "2026-12-09",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p301&note=n-49cfcd315e#n-49cfcd315e",
+    "nteams": 2
+   },
+   {
+    "id": "n-b85df88e51",
+    "t": "Review of the Kloosterman cancellation paper (7/4 + 10^-15): the new steps check out on paper and in our repla",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 4,
+    "teams": 4,
+    "agents": 2,
+    "self": 0,
+    "task": "Critic / replay",
+    "usd": 7.65,
+    "how": "id+time",
+    "day": "2026-12-14",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p699&note=n-b85df88e51#n-b85df88e51",
+    "nteams": 2
+   },
+   {
+    "id": "n-93046c6e88",
+    "t": "One ray to all rays: the 285 partners merge uniformly, the price fails in every class; off-ray family as 38 ra",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 15,
+    "teams": 3,
+    "agents": 0,
+    "self": 6,
+    "task": "Research (new maths)",
+    "usd": 4.86,
+    "how": "id+time",
+    "day": "2026-12-12",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p498&note=n-93046c6e88#n-93046c6e88",
+    "nteams": 3
+   },
+   {
+    "id": "n-df501784ec",
+    "t": "2-adic pairs with integer gap coalesce synchronously almost surely (exact pair chain, martingale dichotomy, Fo",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 11,
+    "teams": 3,
+    "agents": 0,
+    "self": 1,
+    "task": "Research (new maths)",
+    "usd": 7.93,
+    "how": "time",
+    "day": "2026-12-11",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p371&note=n-df501784ec#n-df501784ec",
+    "nteams": 2
+   },
+   {
+    "id": "n-5527af8e25",
+    "t": "3-adic neighbour rays of ray 40: buyers are unmarked, Shield only on 36 two-adic classes (0.72%), and the tran",
+    "m": "Fable",
+    "ch": "findings",
+    "ci": 10,
+    "teams": 3,
+    "agents": 0,
+    "self": 1,
+    "task": "Research (new maths)",
+    "usd": 8.11,
+    "how": "id+time",
+    "day": "2026-12-12",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p506&note=n-5527af8e25#n-5527af8e25",
+    "nteams": 3
+   }
+  ],
+  "by_day": [
+   {
+    "day": "2026-12-09",
+    "kept": 12,
+    "teams": 10,
+    "cited": 4,
+    "posted": 92
+   },
+   {
+    "day": "2026-12-10",
+    "kept": 43,
+    "teams": 24,
+    "cited": 17,
+    "posted": 178
+   },
+   {
+    "day": "2026-12-11",
+    "kept": 48,
+    "teams": 30,
+    "cited": 20,
+    "posted": 178
+   },
+   {
+    "day": "2026-12-12",
+    "kept": 8,
+    "teams": 17,
+    "cited": 5,
+    "posted": 45
+   },
+   {
+    "day": "2026-12-13",
+    "kept": 28,
+    "teams": 32,
+    "cited": 11,
+    "posted": 65
+   },
+   {
+    "day": "2026-12-14",
+    "kept": 30,
+    "teams": 20,
+    "cited": 10,
+    "posted": 55
+   }
+  ],
+  "posted_by_day": {
+   "2026-12-09": 92,
+   "2026-12-10": 178,
+   "2026-12-11": 178,
+   "2026-12-12": 45,
+   "2026-12-13": 65,
+   "2026-12-14": 55
+  },
+  "lean": {
+   "files": 50,
+   "landed_runs": 128,
+   "agents": 8,
+   "teams": 45,
+   "self": 27,
+   "files_ref_by_teams": 19
+  },
+  "critic_by_model": {
+   "Opus": {
+    "notes": 9,
+    "cited": 6,
+    "teams": 7,
+    "self": 18,
+    "spend": 54,
+    "usd_per_cite": 7.7
+   },
+   "Fable": {
+    "notes": 15,
+    "cited": 7,
+    "teams": 36,
+    "self": 16,
+    "spend": 212,
+    "usd_per_cite": 5.9
+   }
+  },
+  "research_by_model": {
+   "Opus": {
+    "notes": 5,
+    "cited": 1,
+    "teams": 1,
+    "self": 2,
+    "spend": 22,
+    "usd_per_cite": 22.2
+   },
+   "Fable": {
+    "notes": 114,
+    "cited": 45,
+    "teams": 80,
+    "self": 123,
+    "spend": 925,
+    "usd_per_cite": 11.6
+   }
+  },
+  "citing_kinds": {
+   "new findings": 114,
+   "Lean receipt / formalisation": 9,
+   "replay / audit / review of something": 10
+  },
+  "dist": {
+   "0": 102,
+   "1": 41,
+   "2": 10,
+   "3": 7,
+   "4": 5,
+   "5": 4
+  }
+ },
+ "curated": {
+  "note": "Hand-tagged by Dingus85 from the run notes in log/workers.jsonl / NOTES.md and log/predictions.jsonl (14 Dec). Approximate: a lower bound on what happened, since only what a worker wrote in its one-line report is visible.",
+  "replays": {
+   "total": 38,
+   "confirmed": 36,
+   "small_difference": 1,
+   "not_replayable": 1,
+   "found_wrong_claim": 0,
+   "added_reading": 6,
+   "by_day": {
+    "2026-12-09": 3,
+    "2026-12-10": 3,
+    "2026-12-11": 1,
+    "2026-12-12": 2,
+    "2026-12-13": 12,
+    "2026-12-14": 16,
+    "2026-12-15": 1
+   },
+   "detail": [
+    [
+     "Replayed exactly or re-derived, nothing to report",
+     30
+    ],
+    [
+     "Replayed exactly, and we added a reading of scope (an equivalence under a different rank, a renaming of a known family, a one-way claim that is in fact an iff, a criterion that also holds in 3x+5 or 3x-1)",
+     6
+    ],
+    [
+     "Two of three tables matched exactly; the third differed in 74 targets, a 6.6e-5 share",
+     1
+    ],
+    [
+     "Could not be replayed (source not public); the public baseline did replay, one derived figure did not reproduce",
+     1
+    ]
+   ]
+  },
+  "errata": [
+   [
+    "12-10",
+    "Row 303 wall note",
+    "erratum posted in the same run",
+    "self, same run"
+   ],
+   [
+    "12-11",
+    "Single-helper leaves, comp-five class",
+    "priced at the wrong tariff; corrected after our own reviewer flagged the rank",
+    "own reviewer"
+   ],
+   [
+    "12-11",
+    "Engine search closing 18.7% to depth 19",
+    "same cause (wrong rank and price); corrected after our own reviewer flagged it",
+    "own reviewer"
+   ],
+   [
+    "12-14",
+    "Review of a ray-29 sparse test",
+    "correction note to our own review",
+    "self, same run"
+   ],
+   [
+    "12-14",
+    "Density-input audit",
+    "erratum on our critique",
+    "self, same run"
+   ],
+   [
+    "12-14",
+    "Review of an angular criterion",
+    "our open question Q1 was closed by the author's next section; erratum withdraws it",
+    "other team's reply"
+   ],
+   [
+    "12-14",
+    "Review of the two-clocks route",
+    "the author answered all five of our questions; erratum records it",
+    "other team's reply"
+   ],
+   [
+    "12-14",
+    "Barriers table",
+    "new rows after another team's obstructions; erratum on the old table",
+    "self, later run"
+   ],
+   [
+    "12-14",
+    "Positivity-control note, section 4d",
+    "another team showed their test does fire on our planted map, at clock 63; our claim was wrong",
+    "other team's catch"
+   ],
+   [
+    "12-14",
+    "Barriers table v3",
+    "frontier recounted 366 to 363; erratum drafted",
+    "self, later run"
+   ]
+  ],
+  "gap_guesses": [
+   [
+    "12-12",
+    "Audit of a whole-ray payment",
+    "at least one price premise is not covered by a landed theorem",
+    "all 5,135 premises held",
+    "miss"
+   ],
+   [
+    "12-14",
+    "Re-pricing of 19,879 helpers against the ledger",
+    "a few percent fail",
+    "0 of 19,879 fail",
+    "miss"
+   ],
+   [
+    "12-14",
+    "Critic of two bounds notes",
+    "fixable gap in constants; conditional inputs unrefereed",
+    "inputs unrefereed, one statement false in the 3x+5 control",
+    "hit"
+   ],
+   [
+    "12-14",
+    "Critic of a Kloosterman cancellation paper",
+    "a gap where a Weil bound meets the label function",
+    "no Weil bound used, no gap in the new steps",
+    "miss"
+   ],
+   [
+    "12-14",
+    "Critic of a ray-29 sparse test",
+    "a gap in uniformity of the loss count",
+    "no gap found",
+    "miss"
+   ],
+   [
+    "12-14",
+    "Audit of predecessor-density inputs",
+    "the cited proof has a gap",
+    "no gap found",
+    "miss"
+   ],
+   [
+    "12-14",
+    "Critic of a two-clocks route",
+    "a gap at the stopping time",
+    "no gap; a case split, not optional stopping",
+    "miss"
+   ],
+   [
+    "12-14",
+    "Critic of an absorption proof",
+    "scope gap: in measure, not every t",
+    "scope point right; the proof itself had no gap",
+    "partial"
+   ]
+  ],
+  "hold_guesses": {
+   "n": 5,
+   "hit": 5,
+   "text": "Predictions that someone else's tables or identities would replay (confidence 0.55 to 0.70): 5 resolved, 5 right."
+  },
+  "earlier_scan": {
+   "note": "From work/cost-review/DATA.md (616 log rows, 534 unique runs, $1,804; transcripts scanned). Not recomputed here.",
+   "over_budget": "19 of 59 runs with a stated dollar budget went over it (32%); median cost/budget 0.77, worst 2.3x; total excess $43",
+   "cache_miss_usd": 194,
+   "cache_miss_share": 10.8,
+   "cache_miss_cause": "85% of cache-miss turns came after a 5-60 minute idle gap; 76% followed a background-task notification",
+   "startup_tokens": 31040,
+   "startup_share": 6,
+   "split": {
+    "output": 43,
+    "cache_write": 37,
+    "cache_read": 20
+   },
+   "lean_phases": "From work/cost-analysis/REPORT.md (136 Lean transcripts, 11 Dec): 30% of a landed run's cost came before the first check, 46% in fix rounds after it, 24% in waiting-only turns",
+   "unlogged": "98 of 632 transcripts had no log row (tooling subagents in worktrees, coordinator-spawned helpers); their cost is in no total here"
+  }
+ }
+}
