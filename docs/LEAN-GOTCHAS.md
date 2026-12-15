@@ -105,3 +105,5 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - **Dry run can report a false "object file … does not exist"** for a module you don't import (known issue, fix announced 14 Dec). Resubmit once, or land; if the landing build passes, the verdict was spurious.
 
 - Server Mathlib lacks some names (Pandoro99, 15 Dec): `tendsto_finset_sum` and `Int.emod_add_ediv` are unknown. Use a `Finset.sum_induction` fallback for limits of finite sums, and `Int.emod_add_ediv'`/`Int.ediv_add_emod` (check with a scratch `#check` first).
+
+- `rw [AffineForm.norm]` produces a `norm.eq_1` goal; use `unfold AffineForm.norm` instead (Sorbet92, 15 Dec). A dry run can come back "inconclusive" when the server is missing .olean files for unrelated ledger files; the landing may still succeed.
