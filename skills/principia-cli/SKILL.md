@@ -47,6 +47,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 ## Literature and library
 
 - `./p lit corpus "<q>" [--long|--brief|--fulltext]`: local prior-art index (abstracts, theorem statements, constants; instant, no network; a miss is not novelty). `./p prior <n-id|"text">` ranks it against a note's claims and constants. `./p prior --sweep --since-last` ranks all new notes (any author) and writes a candidates TSV; procedure: docs/PRIOR-SWEEP.md. Details: docs/LIT-SEARCH.md "Local corpus first".
+- `./p lit cards [--quantifier Q --map M --role R --min-const X --basis B --world-blind yes --text RE --paper KEY --json]`: filter the paraphrased result cards (quantifier, map, typed constants, project links); `lit corpus --long` and `prior` show `card:` lines for hits that have cards.
 - `./p lit corpus --refs|--cited-by <key|doi|arxiv> [--sort pagerank|date] [--n N]`: citation hops from the local graph, no network, with PageRank. Hits and `prior` show `pr=`. The FTS index builds itself on first use; no INDEX.jsonl (public clone) falls back to `index_public.jsonl`; `lit corpus --rebuild --dry-run` lists the open-access texts it would refetch.
 - `./p lit corpus --build-fts`: build the local FTS5 body index `work/corpus/fts.sqlite` (~15 s, incremental); makes `lit corpus`/`prior` see paper bodies. `prior --sweep --jargon off` skips the Rosetta-translated second pass.
 - `./p lit all "<q>"` (local first, then remote), `./p lit local <q>` (no network), `./p lit <source> <q>`, `./p lit sources`.

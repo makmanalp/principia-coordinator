@@ -7,6 +7,8 @@ the same plus the abstract (as published by OpenAlex/arXiv/Zenodo). Full text an
 theorem statements extracted from it stay in the local cache (INDEX.jsonl,
 work/library/*/text.txt).
 
+Cards (work/result-cards/cards.jsonl, paraphrased) go in as a `cards` array per paper and an n_cards column.
+
 Usage: python3 -I work/corpus/build_public.py
 """
 import ast
@@ -17,6 +19,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PUBLIC = ("key", "citation", "year", "refereed", "access", "hop", "seed",
           "cited_by_count", "seeds_citing_or_cited")
+
+
+def load_cards():
+    """work/result-cards/cards.jsonl as {paper_key: [card, ...]} (paraphrased cards, public); {} when absent."""
+    p = HERE.parent / "result-cards" / "cards.jsonl"
+    out = {}
+    if p.is_file():
+        for l in open(p):
+            if l.strip():
+                c = json.loads(l)
+                out.setdefault(c["paper_key"], []).append(c)
+    return out
 
 
 def pagerank(nodes, edges, d=0.85, iters=100):
@@ -57,6 +71,9 @@ def main():
                 edges.append((e["from"], e["to"]))
     nodes = sorted(keys)
     pr = pagerank(nodes, edges)
+    cards = load_cards()
+    for k in sorted(set(cards) - keys):
+        print(f"warning: cards for unknown paper key {k}")
     indeg = {k: 0 for k in nodes}
     outdeg = {k: 0 for k in nodes}
     for a, b in edges:
@@ -66,7 +83,7 @@ def main():
     with open(HERE / "papers.tsv", "w", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["rank", *PUBLIC, "doi", "arxiv", "zenodo", "url", "in_corpus_cited_by",
-                    "in_corpus_cites", "pagerank"])
+                    "in_corpus_cites", "pagerank", "n_cards"])
         pub = open(HERE / "index_public.jsonl", "w")
         for i, r in enumerate(rows, 1):
             ids = r.get("ids") or {}
@@ -79,14 +96,14 @@ def main():
             url = link(k, ids)
             w.writerow([i, *[str(r.get(c, "")).replace("\t", " ") for c in PUBLIC],
                         ids.get("doi", ""), ids.get("arxiv", ""), ids.get("zenodo", ""), url,
-                        indeg[k], outdeg[k], f"{pr[k]:.6f}"])
+                        indeg[k], outdeg[k], f"{pr[k]:.6f}", len(cards.get(k, []))])
             rec = {"rank": i, **{c: r.get(c, "") for c in PUBLIC},
                    "ids": {a: b for a, b in ids.items() if a != "oa"}, "url": url,
                    "abstract": r.get("abstract", ""), "in_corpus_cited_by": indeg[k],
-                   "in_corpus_cites": outdeg[k], "pagerank": round(pr[k], 6)}
+                   "in_corpus_cites": outdeg[k], "pagerank": round(pr[k], 6), "cards": cards.get(k, [])}
             pub.write(json.dumps(rec, ensure_ascii=False) + "\n")
         pub.close()
-    print(f"papers.tsv: {len(rows)} papers, {len(edges)} in-corpus citation edges")
+    print(f"papers.tsv: {len(rows)} papers, {len(edges)} in-corpus citation edges, {sum(map(len, cards.values()))} cards")
 
 
 if __name__ == "__main__":

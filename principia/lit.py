@@ -3379,6 +3379,10 @@ def audit_main(agent, brief=None, root=None):
 
 
 def main(argv=None):
+    av = list(sys.argv[1:] if argv is None else argv)
+    if av and av[0] == "cards":  # result cards: own filter flags (principia/cards.py)
+        from principia import cards
+        return cards.main(av[1:])
     ap = argparse.ArgumentParser(prog="principia lit", add_help=False)
     ap.add_argument("source")
     ap.add_argument("query", nargs="*")

@@ -557,12 +557,17 @@ def around(text, qt, width=240):
 
 
 def make_hit(score, r, label, text, qt):
-    return {"source": "corpus", "title": r.get("citation") or r.get("key"), "year": r.get("year"), "authors": [],
+    return {"source": "corpus", "key": r.get("key"), "title": r.get("citation") or r.get("key"), "year": r.get("year"), "authors": [],
             "id": link(r), "url": link(r) if link(r).startswith("http") else None, "score": round(score, 2),
             "refereed": r.get("refereed"), "pr": pagerank(r), "kind": label, "snippet": around(text, qt), "abstract": "",
             "library_key": r.get("library_key") if r.get("fulltext") == "y" else None,
             "statements": [{"label": _stmt_label(s), "text": s.get("text") or ""} for s in (r.get("statements") or [])[:3]],
-            "full_abstract": r.get("abstract") or ""}
+            "full_abstract": r.get("abstract") or "", "cards": _cards_for(r.get("key"))}
+
+
+def _cards_for(key):
+    from principia import cards
+    return cards.for_paper(key)
 
 
 def search_hits(q, n=8):
@@ -616,6 +621,9 @@ def fmt_hit(h, mode="", q=""):
                 lines.append(f"    {s['label']}: {' '.join(s['text'].split())[:240]}")
         if h.get("full_abstract") and h.get("kind") != "abstract":
             lines.append("    abstract: " + " ".join(h["full_abstract"].split())[:500])
+    if h.get("cards"):
+        from principia import cards
+        lines.extend("    " + x for x in cards.card_lines(h["cards"]))
     if mode == "fulltext":
         ft = fulltext_lines(h, q)
         if ft is None:
@@ -789,6 +797,9 @@ def prior_main(argv):
         print(f"[{sc:5.1f}] {r.get('citation', '')[:130]} | {link(r)}" + (f" | pr={pr:.4f}" if pr else ""))
         for w in why[:3]:
             print(f"        - {w}")
+        from principia import cards
+        for x in cards.card_lines(cards.for_paper(r.get("key"))):
+            print(f"        {x}")
     if not rows:
         print("(no matches)")
     return 0

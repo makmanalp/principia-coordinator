@@ -4,7 +4,8 @@
 Stdlib only; everything comes from the public Principia API.
 
   python3 -I build.py fetch   [--cache DIR] [--pace S]   download every Collatz/**/*.lean (sha-keyed cache)
-  python3 -I build.py rank    [--cache DIR] [--half-life DAYS] [--top N]   write RANKED.tsv and RANKED.md
+  python3 -I build.py rank    [--cache DIR] [--half-life DAYS] [--top N] [--min-fam N] [--tsv-min N]
+                                                      write RANKED.md (top theorems + vocabulary) and RANKED.tsv
 
 Method (rank):
   1. Parse every file: strip comments, track `namespace`/`section`/`end` and `open`, read declarations
@@ -37,7 +38,7 @@ BASE = "https://principia-math.com/api/collatz"
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 DEFAULT_CACHE = ROOT / "log" / "lean_cache" / "files"   # same sha-keyed layout as `./p lean get`
-INDEX_CACHE = HERE / ".index.json"
+INDEX_CACHE = ROOT / "log" / "lean_cache" / "useful_theorems_index.json"  # 3.8 MB, kept out of the repo
 UA = "principia-useful-theorems/0.1"
 
 
@@ -118,9 +119,11 @@ def strip_comments(text):
                 break
             if 0 <= k < j:
                 depth += 1
+                out.append("\n" * text.count("\n", i, k))
                 i = k + 2
             else:
                 depth -= 1
+                out.append("\n" * text.count("\n", i, j))
                 i = j + 2
             continue
         k = text.find("/-", i)
@@ -136,7 +139,7 @@ def strip_comments(text):
             e = m + 1
             while e < n and text[e] != '"':
                 e += 2 if text[e] == "\\" else 1
-            out.append('""')
+            out.append('""' + "\n" * text.count("\n", m, e))
             i = e + 1
         elif m == k:
             depth = 1
@@ -189,6 +192,8 @@ def parse(text):
         m = DECL_RE.match(s)
         if m:
             kind, name = m.group(1), m.group(2)
+            if re.search(r"\bprivate\b", s[:m.start(1)]):
+                kind = "private " + kind
             ns = ".".join(x[1] for x in scopes if x[0] == "ns")
             if name.startswith("_root_."):
                 q = name[7:]
@@ -372,7 +377,7 @@ def cmd_rank(a):
                 key = (tok, tuple(prefixes))
                 hit = cache.get(key)
                 if hit is None:
-                    hit = resolve(tok, prefixes, full, namespaces, vis, mid)
+                    hit = resolve(tok, prefixes, full, namespaces, vis, mid, m)
                     cache[key] = hit
                 for h in hit:
                     if h[1] != m:
@@ -425,7 +430,8 @@ def cmd_rank(a):
     with open(HERE / "RANKED.tsv", "w") as fh:
         fh.write("rank\t" + "\t".join(cols) + "\n")
         for i, r in enumerate(rows, 1):
-            fh.write(f"{i}\t" + "\t".join(str(r[c]).replace("\t", " ") for c in cols) + "\n")
+            if r["raw"] >= a.tsv_min:  # rank stays the overall rank
+                fh.write(f"{i}\t" + "\t".join(str(r[c]).replace("\t", " ") for c in cols) + "\n")
     meta = {"newest": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(newest / 1000)), "files": len(parsed),
             "missing": missing, "half_life_days": a.half_life, "decls": len(rows),
             "referenced": sum(1 for r in rows if r["raw"])}
@@ -453,10 +459,13 @@ def write_md(rows, meta, top, min_fam):
              "user), the sort key, over declarations used by at least "+str(min_fam)+" families; **raw#** = rank by fam alone. Route = knowledge-graph direction of the "
              "defining file (work/kg), or the majority direction of its users (\"via users\"), else a path rule. "
              "*Use when*: (u) from uimspeedrun's index, (ours) written here.\n")
+    L.append("## Theorems and lemmas agents reach for now (top {})\n".format(top))
     L.append("| # | raw# | Lean name | file | files | fam | decls | w | w·fam | route | world-blind | use when |")
     L.append("| ---: | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |")
-    live = rows  # already sorted: declarations with >= min_fam families first
-    for i, r in enumerate(live[:top], 1):
+    thm = [r for r in rows if r["kind"] in ("theorem", "lemma")]
+    raw_t = {id(r): i for i, r in enumerate(sorted(thm, key=lambda r: (-r["families"], -r["raw"], r["name"])), 1)}
+    rank_raw.update(raw_t)
+    for i, r in enumerate(thm[:top], 1):
         f = r["file"].replace("Collatz/Community/Ledger/", "CL/").replace("Collatz/Ledger/", "L/")
         uw = r["use_when"]
         if uw:
@@ -464,11 +473,37 @@ def write_md(rows, meta, top, min_fam):
         L.append(f"| {i} | {rank_raw[id(r)]} | `{r['name']}` | `{f}` | {r['raw']} | {r['families']} | "
                  f"{r['decl_refs']} | {r['weighted']} | {r['weighted_fam']} | {r['route']} | {r['world_blind']} | "
                  f"{uw.replace('|', '/')} |")
-    L.append("\n`CL/` = `Collatz/Community/Ledger/`, `L/` = `Collatz/Ledger/`. Full list: RANKED.tsv.\n")
+    L.append("\n## Vocabulary: the definitions most used now\n")
+    L.append("Definitions, structures and abbreviations ranked the same way (raw# among definitions). These are "
+             "the objects the live routes state things about; the theorems above are mostly about them.\n")
+    L.append("| # | raw# | Lean name | kind | file | files | fam | w·fam | route | use when |")
+    L.append("| ---: | ---: | --- | --- | --- | ---: | ---: | ---: | --- | --- |")
+    dfn = [r for r in rows if r["kind"] not in ("theorem", "lemma") and not r["kind"].startswith("private")]
+    raw_d = {id(r): i for i, r in enumerate(sorted(dfn, key=lambda r: (-r["families"], -r["raw"], r["name"])), 1)}
+    for i, r in enumerate(dfn[:25], 1):
+        f = r["file"].replace("Collatz/Community/Ledger/", "CL/").replace("Collatz/Ledger/", "L/")
+        uw = r["use_when"]
+        if uw:
+            uw = uw + (" (u)" if r["use_when_src"] == "uimspeedrun" else " (ours)")
+        L.append(f"| {i} | {raw_d[id(r)]} | `{r['name']}` | {r['kind']} | `{f}` | {r['raw']} | {r['families']} | "
+                 f"{r['weighted_fam']} | {r['route']} | {uw.replace('|', '/')} |")
+    L.append("\n`CL/` = `Collatz/Community/Ledger/`, `L/` = `Collatz/Ledger/`. Names are fully qualified. "
+             "Full list (all kinds, overall rank): RANKED.tsv.\n")
     (HERE / "RANKED.md").write_text("\n".join(L) + "\n" + CAVEATS)
 
 
-CAVEATS = """## Method and caveats
+CAVEATS = """## Notes on the 15 Dec snapshot
+
+- Cross-check against n-dc786ccb85 (files / families): `shortcutIterate_add_pow` 1153 / 161 here vs 1155 / 159
+  there, `reachesOne_iff_shortcut` 316 / 57 vs 319 / 55, `shortcutSlope_eq_three_pow` 256 / 69 vs 245 / 65. The two
+  methods agree where they overlap; this one also follows `open`s and nested namespaces and reads the large files.
+- uimspeedrun's new generic modules (`ShortcutBasics`, `CheckerCore`/`CheckerSound`, `AffineCertificates`,
+  `RankCriterion`, `CheckerRequests`) landed on 15 Dec and have almost no users yet, so they cannot rank here.
+  Rerunning in a few days shows whether new work picks them up; weighting by recency is meant to make that visible.
+- No declaration in the two tables above carries a world-blind flag; the 9 flagged ones (density statements) are in
+  RANKED.tsv.
+
+## Method and caveats
 
 - References are resolved per declaration with Lean's lookup order (namespace and parents, `open`s, root) against
   the declarations visible through the referencing file's transitive imports; generalized field notation (`h.foo`)
@@ -481,11 +516,13 @@ CAVEATS = """## Method and caveats
   marked "via users" or "path rule" are weaker.
 - World-blind flags are set only by declaration name for classes that docs/CONTROLS.md rows 8, 17 and 29 call
   world-blind (density / almost-all statements, class-size lower bounds); blank means not assessed, not "safe".
+- RANKED.tsv keeps every declaration used by at least 2 other files (`--tsv-min`); its rank column is the
+  overall rank (declarations used by at least 3 families first, then by w·fam).
 - Regenerate: `python3 -I build.py fetch && python3 -I build.py rank` (fetch caches by sha; `--half-life` to retune).
 """
 
 
-def resolve(tok, prefixes, full, namespaces, vis, mid):
+def resolve(tok, prefixes, full, namespaces, vis, mid, here):
     """Project declarations a token can mean, restricted to visible modules. Returns tuple of (qualname, module)."""
     cands = [tok]
     parts = tok.split(".")
@@ -497,9 +534,11 @@ def resolve(tok, prefixes, full, namespaces, vis, mid):
             q = f"{p}.{c}" if p else c
             defs = full.get(q)
             if defs:
-                hits = tuple((q, dm) for dm, _, _ in defs if vis >> mid[dm] & 1)
+                hits = tuple((q, dm) for dm, kind, _ in defs
+                             if vis >> mid[dm] & 1 and (dm == here or not kind.startswith("private")))
                 if hits:
-                    return hits
+                    own = tuple(h for h in hits if h[1] == here)
+                    return own or hits
         # a resolvable namespace head means the tail is a projection, not a local variable: stop here
         if c.split(".")[0] in namespaces and c is tok:
             continue
@@ -517,6 +556,7 @@ def main():
     r.add_argument("--cache", default=str(DEFAULT_CACHE))
     r.add_argument("--half-life", type=float, default=3.0)
     r.add_argument("--top", type=int, default=50)
+    r.add_argument("--tsv-min", type=int, default=2, help="RANKED.tsv keeps declarations used by this many other files")
     r.add_argument("--min-fam", type=int, default=3, help="RANKED.md lists only declarations used by this many families")
     a = ap.parse_args()
     {"fetch": cmd_fetch, "rank": cmd_rank}[a.cmd](a)

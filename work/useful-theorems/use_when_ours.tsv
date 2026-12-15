@@ -1,0 +1,76 @@
+# name (full, Namespace.short, or short) <TAB> one-line "use when", written by Pandoro110 from the statement
+OneFamilyChainEndToEnd.label_iterate	a shortcut-invariant label P must move along m shortcut steps (P n ↔ P (T^[m] n))
+TriplingOneFamilySparseRequests.sparse_of_request	a request ray's parent has profile 10 mod 144 and its source survives: conclude the parent is sparse
+TriplingOneFamilySparseRequests.rank_at_sparse	the rank at a sparse c is c itself
+TriplingOneFamilySparseRequests.interval	turning a Below at rank (rank fuel rays K) into P n ↔ P 1 for small n (needs SourceRule + RayBounds)
+TriplingOneFamilySparseRequests.sparse_profile	you need the residue of a sparse c: c % 144 = 10
+TriplingOneFamilySparseRequests.outside	stepping the one-family criterion at a non-sparse B (needs SourceRule + RayBounds)
+OneFamilyPaperRequestBounds.paper_ray_bounds	you need RayBounds for the paper request list (K = 196609)
+OneFamilyPaperSourceRule.sourceRule_paperRequests	you need SourceRule for TriplingMersenneSupport.paperRequests
+OneFamilyStepBridge.labels_of_sparse_below	an S-member B with the sparse Below pays every x with 196609·x ≤ B: P x ↔ P 1
+OneFamilyChainEndToEnd.reachesOne_shortcut_invariant	ReachesOne as a shortcut-invariant label (ReachesOne x ↔ ReachesOne (T x))
+ThreeRow314Price.at_open314	evaluating the Three-rank weight on a live b ≡ 82 mod 288 (weight = price b · b)
+Row314TwoFamilyPrice.off_six	reducing the two-family price to the flexible price off b ≡ 946 mod 4608
+Row314FlexiblePrice.at_not_one	reducing the flexible price to the stratified price off b ≡ 82 mod 576
+Row314FlexiblePrice.at_low	the flexible price on b ≡ 82 mod 576 with S b is low
+Row314StratifiedPrice.at_floor	the stratified price is 1 on a kept Floor point b ≡ 2098 mod 2304 that is not Raised
+Row314CostlyTerminalLift.at_retained	the subset weight at a non-Costly c reduces to K · the Three-row-314 weight
+Row314CostlyTerminalLift.at_discount	the subset weight at a Costly c is c
+Row314TwoFamilyIndependentFootprints.protected_five_iff	unfolding Keep for the two-family donors: Floor or Middle
+Row314CarrySixShield.direct	a DirectImages point is shielded (Shield R b)
+Row314BinaryJoin.fork	gluing two half-progression Results (moduli 2p) into one at modulus p
+RayFortyClass1841.floor_stock	the stock of a Floor point c ≡ 2098 mod 2304, not Raised, is c
+ThreeOriginalPrices.rank_bottom	the original Three rank at a Bottom point is the point itself
+ThreeRow224Price.live_of_cheap	a Cheap7 point on rows 244 or 82 mod 288 is Live
+Original54CrossedRank.h2live	2098 + 2304u is Live for every u
+EvenCoverActualParent.cap	bounding the even-cover weight: W c ≤ multiplier · c
+FullHorizonOccupancy.live_iff_drops	replacing full-horizon survival (Live n) by the executable test drops n (log2 n + 1) n = false
+TriplingFullHorizonResidual.outside_r4_step	the one-family criterion steps off Residual4 (StepOn (¬ Residual4))
+NativeUpperPathAPI.sound	a verify pool f g r h tree = true check should give a Result for a shortcut-invariant P
+NativeProfileFlow.called	a paired caller form meets a companion-book gate on an ordinary point
+TowerJumpIsCollatz.ss_even	unfolding shortcutStep on even n: n / 2
+TowerJumpIsCollatz.ss_odd	unfolding shortcutStep on odd n: (3n + 1) / 2
+shortcutOddCount_add	splitting the odd count over i + j steps
+shortcutOddCount_le	bounding the odd count by the number of steps
+shortcutSlope_add	splitting the slope over i + f steps (multiplicative)
+shortcutSlope_pos	you need the slope to be positive
+exists_collatzIterate_eq_shortcutIterate	turning a shortcut iterate into some ordinary collatzStep iterate
+shortcutReachesOne_step_iff	ShortcutReachesOne is invariant under one shortcut step
+open_steps_of_collatz	the full conjecture gives both open steps (no cycles, no divergence)
+collatz_of_open_steps	the target reduction: NoNontrivialCycle + NoDivergentOrbit gives every orbit reaching 1
+iterate_collatzStep_pos	positivity of every collatzStep iterate of a positive n
+RiseCount.data	the closed form of the rise-count numbers number N k and their size bounds
+RiseCount.reversePath	recovering a parity word w (count true = odd count) from y to T^[j] y
+RiseShadow.transfer_cleared	exact Run transfer between a rise endpoint and its base (no truncated subtraction)
+CrossNumerics.lam_bounds	numeric bounds on lam = log2 3 (1.584962 ≤ lam ≤ 1.584963)
+reachesOne_iff_iterate	ReachesOne n as ∃ i, collatzStep^[i] n = 1
+shortcutStep	the shortcut map T(n) = n/2 or (3n+1)/2: the ledger's common step
+shortcutSlope	the multiplier 3^(odd count) in T^[k] (r + 2^k t) = T^[k] r + slope · t
+shortcutOddCount	the number of odd inputs in the first k shortcut steps
+TriplingAgreementBelowWith	the ledger's "every point below B with rank paid agrees with P" hypothesis
+ReachesOne	the target predicate: some collatzStep iterate equals 1
+NoDivergentOrbit	open step 2 of the reduction (every positive orbit bounded)
+NoNontrivialCycle	open step 1 of the reduction (no cycle other than 1-4-2)
+collatzStep	the original Collatz map (Collatz/Basic)
+HasUnboundedOrbit	the divergence predicate (negation of a bounded orbit)
+TriplingMersenneSupport.S	the paper's binary-length survivor set of physical parents (sparse test on paperRequests)
+TriplingMersenneSupport.paperRequests	the complete paper request list (RequestRay rows, physical parents)
+ThreeHeightSixGateCertificates.value	evaluating an affine Form at k: constant + slope · k
+ThreeHeightSixGateCertificates.Form	an affine progression constant + slope · k (the gate-certificate row type)
+ThreeHeightSixGateCertificates.Gate	a gate row: a Form, a clock count and a direction flag
+Row314CommonRank.parent	the row-314 parent 82 + 288h
+Row314CommonRank.Paid	a row-314 parent is paid (merged, contracted, or meets a cheaper c ≡ 1 mod 9)
+Row314CommonRank.Below	alias of TriplingAgreementBelowWith in the row-314 rank files
+ThreeLowPairRank.Q	the tripling label P b ↔ P (9b − 1)
+TriplingOneFamilySparseRequests.Q	the tripling label P c ↔ P (9c − 1) in the one-family route
+TriplingNineStackedThree.Bottom	the bottom rows: n ≡ 244 or 82 mod 288, or n ≡ 91 mod 144
+Row314LocalizedFootprints.LowDonors	the union of the four low donor sets (Called, joint, direct, virtual local rays)
+Row314TwoFamilyIndependentFootprints.Shield	the carry-six shield over CheapSix
+OneFamilyChainEndToEnd.V	the one-family sparse rank (rank on paperRequests at K = 196609)
+Row314StratifiedPrice.Floor	the floor layer of the stratified row-314 price
+Row314OwnThreeFourFive.Raised	the raised residues (2304, 4608, 9216, 9437184 moduli) of the own-three-four-five price
+TriplingOneFamilySparseRequests.drops	a bounded executable descent test along shortcut steps (with drops_sound)
+TriplingOneFamilySparseRequests.source	the source point sourceBase + sourceStride · t of a request ray
+ThreeRow224Price.Live	an open row-224 or row-314 caller (b ≡ 244 or 82 mod 288)
+Row314CompFiveData.valid432	(generated) one chunk check of the comp-five packet series; cited by that series only
+Row314CompFiveData.valid433	(generated) one chunk check of the comp-five packet series; cited by that series only
