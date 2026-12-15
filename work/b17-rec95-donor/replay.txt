@@ -1,0 +1,12 @@
+FAM 1 split 0/1@0 MODE 0 E 0 KMAX 129 F 0 X0 13091596224496118 NOPRUNE 0: nodes 9673732613, callers 1, deepest clock 65, cut at KMAX 0
+FAM 1 split 0/1@0 MODE 1 E 0 KMAX 129 F 0 X0 13091596224496118 NOPRUNE 0: nodes 6352246367, callers 1, deepest clock 65, cut at KMAX 0
+FAM 1 split 0/1@0 MODE 0 E 0 KMAX 129 F 0 X0 46445959623829256 NOPRUNE 0: nodes 9673732613, callers 1, deepest clock 65, cut at KMAX 0
+FAM 1 split 0/1@0 MODE 1 E 0 KMAX 129 F 0 X0 46445959623829256 NOPRUNE 0: nodes 6352246367, callers 1, deepest clock 65, cut at KMAX 0
+# partial 2^65 list r=0:        0 callers, all identity ok + 20/20 integers (1 truncated last line from the stopped job dropped)
+straight clocks 31/31  odd=12  D = 52901429920393701682 + 2^31*3^23 w   log2(D0/S0)=0.00 log2(D1/S1)=0.00   identity ok, integers 20/20  perturb(+2^20,+2^K,slope*3): broken,broken,broken  [five] whole-k-line
+crossed  clocks 48/31  odd=21  D = 39142047127672742194 + 2^48*3^12 w   log2(D0/S0)=-0.43 log2(D1/S1)=-0.43   identity ok, integers 20/20  perturb(+2^20,+2^K,slope*3): broken,broken,broken  [five] whole-k-line
+# line k=3w+0: 2 callers replayed, 0 failures
+# partial 2^65 list r=2:        0 callers, all identity ok + 20/20 integers (1 truncated last line from the stopped job dropped)
+straight clocks 31/31  odd=12  D = 187682054654875248946 + 2^31*3^23 w   log2(D0/S0)=0.00 log2(D1/S1)=0.00   identity ok, integers 20/20  perturb(+2^20,+2^K,slope*3): broken,broken,broken  [five] whole-k-line
+crossed  clocks 48/31  odd=21  D = 138866942526397899058 + 2^48*3^12 w   log2(D0/S0)=-0.43 log2(D1/S1)=-0.43   identity ok, integers 20/20  perturb(+2^20,+2^K,slope*3): broken,broken,broken  [five] whole-k-line
+# line k=3w+2: 2 callers replayed, 0 failures
