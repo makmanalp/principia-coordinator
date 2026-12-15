@@ -3419,6 +3419,7 @@ def main(argv=None):
     ap.add_argument("--long", action="store_true", help="corpus: also top statements and the abstract")
     ap.add_argument("--fulltext", action="store_true", help="corpus: grep work/library/<key>/text.txt of the hits")
     ap.add_argument("--build-fts", action="store_true", help="corpus: build/refresh work/corpus/fts.sqlite (paper bodies + records, FTS5)")
+    ap.add_argument("--fts-status", action="store_true", help="corpus: stored vs current index signature and whether a rebuild is due")
     ap.add_argument("--refs", metavar="ID", help="corpus: papers this key/doi/arxiv id cites, from the local graph (no network)")
     ap.add_argument("--cited-by", dest="cited_by", metavar="ID", help="corpus: papers citing this key/doi/arxiv id, from the local graph")
     ap.add_argument("--rebuild", action="store_true", help="corpus: refetch open-access full text into work/library (public clones), then build the index")
@@ -3508,6 +3509,9 @@ def main(argv=None):
         return 1 if ("refusing" in msg or "aborted" in msg or "failed" in msg or "not found" in msg) else 0
     if a.source == "audit":
         return audit_main(a.agent, a.brief if isinstance(a.brief, str) else None)
+    if a.fts_status:
+        from principia import corpus
+        return corpus.fts_status_main()
     if a.build_fts:
         from principia import corpus
         return corpus.build_fts()

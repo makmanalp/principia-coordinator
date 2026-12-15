@@ -18,7 +18,7 @@ and says why each matched ("constant 0.96590 ~ 0.9659066 in Thm D"). Constants m
 (rounding or truncation). It only ranks; read the paper before saying "known".
 Index missing: one line `corpus index not built (see work/corpus/README.md)`; the source counts as skipped.
 
-Autobuild: if work/corpus/fts.sqlite is missing or older than INDEX.jsonl, the first `lit corpus` / `prior` builds it
+Autobuild: if work/corpus/fts.sqlite is missing or its content signature (index, cards, library) differs, the first `lit corpus` / `prior` builds it
 (notice on stderr; PRINCIPIA_CORPUS_AUTOBUILD=0 turns it off). In a worktree whose own checkout lacks INDEX.jsonl the main
 checkout's corpus dir and library are used (git common dir); PRINCIPIA_CORPUS_INDEX overrides.
 No INDEX.jsonl at all (public clone): the public table work/corpus/index_public.jsonl is searched instead (abstract +
@@ -301,19 +301,36 @@ def fts_path():
     return corpus_fts.fts_path(source_path() or index_path())
 
 
+def current_signature():
+    from principia import cards, corpus_fts
+    return corpus_fts.signature(source_path() or index_path(), library_dir(), cards.cards_path())
+
+
+def fts_status():
+    """-> (stored dict|None, current dict, due bool)."""
+    from principia import corpus_fts
+    cur = current_signature()
+    st = corpus_fts.stored_signature(fts_path())
+    return st, cur, st != cur
+
+
 def _fts():
     """Open FTS5 database or None (missing: the pure-Python BM25 below is the fallback). Builds it first when it is
-    missing or older than INDEX.jsonl (not in public-table mode: there is no body text to index)."""
+    missing or its content signature (index, cards, library) differs (not in public-table mode: no body text)."""
     p = fts_path()
     ip = index_path()
-    if ip.is_file() and os.environ.get("PRINCIPIA_CORPUS_AUTOBUILD") != "0" \
-            and (not p.is_file() or p.stat().st_mtime < ip.stat().st_mtime):
-        note(f"corpus: building {p.name} (missing or older than {ip.name}), about 15 s once ...")
-        try:
-            build_fts(quiet=True)
-            os.utime(p)
-        except Exception as e:  # noqa: BLE001
-            note(f"corpus: autobuild failed ({type(e).__name__}: {e}); using the plain index")
+    if ip.is_file() and os.environ.get("PRINCIPIA_CORPUS_AUTOBUILD") != "0":
+        key = (str(p), p.stat().st_mtime_ns if p.is_file() else None)
+        if _CACHE.get("sigkey") != key or not p.is_file():
+            st, cur, due = fts_status()
+            if due:
+                note(f"corpus: building {p.name} (missing or index/cards/library changed), about 15 s once ...")
+                try:
+                    if build_fts(quiet=True, autobuild=True) == 0 and p.is_file():
+                        key = (str(p), p.stat().st_mtime_ns)
+                except Exception as e:  # noqa: BLE001
+                    note(f"corpus: autobuild failed ({type(e).__name__}: {e}); using the plain index")
+            _CACHE["sigkey"] = key
     if not p.is_file():
         return None
     key = (str(p), p.stat().st_mtime_ns)
@@ -355,15 +372,35 @@ def _enrich(r):
     return r
 
 
-def build_fts(quiet=False):
+def build_fts(quiet=False, autobuild=False):
+    """Build under a lock. Autobuild callers wait ~2 s for a busy lock when an old db exists (then use it), else
+    up to 120 s; explicit callers always wait up to 120 s."""
     from principia import corpus_fts
     p = source_path()
     if p is None:
         print(MISSING, file=sys.stderr)
         return 1
-    corpus_fts.build(p, library_dir(), fts_path(), log=(lambda *_: None) if quiet else print,
-                     enrich=_enrich if p != index_path() else None)
+    out = fts_path()
+    wait = 2.0 if autobuild and out.is_file() else 120.0
+    try:
+        corpus_fts.build_locked(p, library_dir(), out, current_signature(), log=(lambda *_: None) if quiet else print,
+                                enrich=_enrich if p != index_path() else None, wait=wait)
+    except corpus_fts.LockBusy:
+        if out.is_file():
+            note("corpus: index rebuild in progress; using previous index")
+            return 0
+        print("corpus: index rebuild did not finish in time", file=sys.stderr)
+        return 1
     _CACHE.pop("fkey", None)
+    return 0
+
+
+def fts_status_main():
+    st, cur, due = fts_status()
+    for part in ("index", "cards", "library"):
+        a = (st or {}).get(part)
+        print(f"{part:8} stored={(a or '-')[:12]} current={cur[part][:12]} {'ok' if a == cur[part] else 'DIFFERS'}")
+    print(f"fts: {fts_path()} {'present' if fts_path().is_file() else 'missing'}; rebuild {'due' if due else 'not due'}")
     return 0
 
 

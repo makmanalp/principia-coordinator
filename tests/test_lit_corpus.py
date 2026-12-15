@@ -169,8 +169,8 @@ def test_autobuild_notice_and_fts(full, monkeypatch, capsys):
     assert h[0]["title"].startswith("A. Petojevic")
     corpus.search_hits("balanced coalescence")
     assert "building" not in capsys.readouterr().err  # not rebuilt while fresh
-    os_utime = __import__("os").utime
-    os_utime(full / "INDEX.jsonl", (fts.stat().st_mtime + 50,) * 2)
+    ix = full / "INDEX.jsonl"
+    ix.write_text(ix.read_text() + "\n")  # content change -> signature differs
     corpus._CACHE.clear()
     corpus._NOTED.clear()
     corpus.search_hits("coalescence")
@@ -225,3 +225,96 @@ def test_rebuild_dry_run(full, capsys):
 def test_prior_shows_pagerank(full, capsys):
     assert corpus.prior_main(["The", "density", "constant", "is", "0.9659066", "for", "the", "stopping", "time."]) == 0
     assert "pr=0.5000" in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- #231: content signature, lock, atomic replace
+
+def _hold_lock(path, secs, ready):
+    import fcntl
+    import time
+    with open(path, "a") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        ready.set()
+        time.sleep(secs)
+
+
+@pytest.fixture
+def sigenv(full, monkeypatch, tmp_path):
+    monkeypatch.setenv("PRINCIPIA_CORPUS_AUTOBUILD", "1")
+    cards = tmp_path / "cards.jsonl"
+    cards.write_text('{"a": 1}\n')
+    monkeypatch.setenv("PRINCIPIA_CARDS", str(cards))
+    corpus._CACHE.clear()
+    return full, cards
+
+
+def test_signature_triggers_rebuild_only_on_change(sigenv, capsys):
+    full, cards = sigenv
+    corpus._fts()
+    assert "building" in capsys.readouterr().err
+    st, cur, due = corpus.fts_status()
+    assert st == cur and not due
+    corpus._CACHE.clear()
+    corpus._fts()
+    assert "building" not in capsys.readouterr().err  # unchanged: no rebuild
+    old = (full / "fts.sqlite").stat().st_mtime_ns
+    cards.write_text('{"a": 2}\n')  # cards change
+    corpus._NOTED.clear()
+    assert corpus.fts_status()[2]
+    corpus._CACHE.clear()
+    corpus._fts()
+    assert "building" in capsys.readouterr().err and (full / "fts.sqlite").stat().st_mtime_ns != old
+    # library change
+    lib = corpus.library_dir()
+    lib.mkdir(parents=True, exist_ok=True)
+    (lib / "newpaper").mkdir(exist_ok=True)
+    (lib / "newpaper" / "text.txt").write_text("hello body")
+    assert corpus.fts_status()[2]
+    assert corpus.fts_status_main() == 0
+    assert "rebuild due" in capsys.readouterr().out
+
+
+def test_no_tmp_files_after_build(sigenv):
+    full, _ = sigenv
+    assert corpus.build_fts() == 0
+    left = sorted(p.name for p in full.iterdir() if p.name.startswith("fts.sqlite"))
+    assert left == ["fts.sqlite", "fts.sqlite.lock"]
+
+
+def test_locked_second_caller_uses_old_db(sigenv, capsys):
+    import multiprocessing as mp
+    import time
+    full, cards = sigenv
+    assert corpus.build_fts() == 0
+    old = (full / "fts.sqlite").read_bytes()
+    cards.write_text('{"a": 3}\n')
+    ev = mp.Event()
+    pr = mp.Process(target=_hold_lock, args=(str(full / "fts.sqlite.lock"), 4, ev))
+    pr.start()
+    try:
+        assert ev.wait(10)
+        t0 = time.time()
+        assert corpus.build_fts(quiet=True, autobuild=True) == 0
+        assert time.time() - t0 < 3.5
+        assert "rebuild in progress; using previous index" in capsys.readouterr().err
+        assert (full / "fts.sqlite").read_bytes() == old  # untouched, readable
+        from principia import corpus_fts
+        assert corpus_fts.Fts(full / "fts.sqlite").search(["coalescence"])
+    finally:
+        pr.join()
+    assert corpus.build_fts(quiet=True) == 0  # lock free: rebuilds
+    assert not corpus.fts_status()[2]
+
+
+def test_locked_no_db_waits_then_builds(sigenv):
+    import multiprocessing as mp
+    full, _ = sigenv
+    ev = mp.Event()
+    pr = mp.Process(target=_hold_lock, args=(str(full / "fts.sqlite.lock"), 1.5, ev))
+    pr.start()
+    try:
+        assert ev.wait(10)
+        assert corpus.build_fts(quiet=True, autobuild=True) == 0  # no old db: waits for the lock, then builds
+    finally:
+        pr.join()
+    assert (full / "fts.sqlite").is_file() and not corpus.fts_status()[2]
