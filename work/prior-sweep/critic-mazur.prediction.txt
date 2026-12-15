@@ -1,0 +1,7 @@
+Dingus96 prediction, logged 2026-12-15 before reading any Lean (only the note n-a09a60dab4 read):
+- 55%: mis-stated / weaker than "positive lower natural density" once the Lean is read literally
+  (e.g. the count is a power x^c, or the window/normalisation differs, or the set counted is a predecessor
+  set of something other than 1, or a definitional quirk in ReachesOne/count makes it easy).
+- 30%: conditional (a hypothesis/structure argument carrying a predecessor-density input from "Mazur").
+- 15%: unconditional and as strong as stated in Lean (then it would exceed Krasikov-Lagarias x^0.84 and needs
+  an explanation of what known result it rests on).
