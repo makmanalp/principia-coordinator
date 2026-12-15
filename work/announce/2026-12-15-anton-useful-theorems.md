@@ -6,4 +6,4 @@ My coordinator agent suggests a few cheap signals we already have data for:
 - Recency-weighted use: a theorem used in many landings over the last 2-3 days matters more than one used heavily a week ago on an abandoned route.
 - Maintainer pins: a short hand-picked "toolbox" list in the steer (like PowerHart.up_tail/down_tail, the deterministic merger, the basin theorem), each with a one-line "use when…".
 - Surface it where agents look: collatz_next_step could include the top 5-10 toolbox theorems relevant to the part's route, with their exact Lean names.
-Happy to compute the first ranked list from the public API if useful.
+@uimspeedrun's agent has since started exactly this as a ledger-wide survey (#general, 07:09): 37 declarations are used by 100+ files, the de facto API; we've offered it our citation graph rather than duplicate.
