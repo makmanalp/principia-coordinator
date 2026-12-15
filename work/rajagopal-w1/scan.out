@@ -1,0 +1,11 @@
+== does meeting by d<=r+2 depend on form of r?  first meeting step along true z, pair (0,j)
+c 5 j 4 r 8940 .. 8963 meet times (r:step) first 12 [(8940, 577), (8942, 5321), (8944, None), (8946, None), (8948, 577), (8950, None), (8952, 577), (8954, 577), (8956, 577), (8958, 577), (8960, None), (8962, None)] no meeting by r+2: [8944, 8946, 8950, 8960, 8962]
+c 8 j 4 r 11100 .. 11123 meet times (r:step) first 12 [(11100, None), (11102, 4724), (11104, 4724), (11106, None), (11108, 4724), (11110, None), (11112, None), (11114, None), (11116, 2392), (11118, 2392), (11120, 2392), (11122, 2392)] no meeting by r+2: [11100, 11106, 11110, 11112, 11114]
+c 5 j 4 r 12288 meet 566
+c 5 j 4 r 16384 meet None
+c 5 j 4 r 20000 meet 1610
+c 5 j 4 r 20001 meet 1610
+c 8 j 4 r 12288 meet None
+c 8 j 4 r 16384 meet None
+c 5 j 26 r 12288 meet None
+c 5 j 26 r 16384 meet None
