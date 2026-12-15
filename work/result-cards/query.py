@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Filter result cards (stdlib). Examples:
   query.py --quantifier lower_bound_count --min-const 0.5
+  query.py --quantifier lower_bound_count --role exponent --min-const 0.5
+  query.py --basis verified_statement --links
   query.py --map generalized --world-blind yes --links
   query.py --text cycle --kind theorem --paper W2117023484
 """
@@ -15,6 +17,9 @@ def main():
     ap.add_argument("--world-blind", dest="wb"); ap.add_argument("--paper"); ap.add_argument("--refereed", choices=["y", "n"])
     ap.add_argument("--min-const", type=float, help="keep cards with a numeric constant >= this")
     ap.add_argument("--max-const", type=float)
+    ap.add_argument("--role", help="restrict --min/--max-const to constants with this role (exponent, density, threshold, bound, rate, count, other)")
+    ap.add_argument("--basis", help="keep cards with a project link of this basis (verified_statement, note_cites, search_hit)")
+    ap.add_argument("--statement-source", dest="ss"); ap.add_argument("--ocr", help="ocr_quality")
     ap.add_argument("--links", action="store_true", help="only cards with project links")
     ap.add_argument("--link-target", help="cards linked to this note id / Lean name")
     ap.add_argument("--object", help="regex on objects"); ap.add_argument("--text", help="regex on claim+objects+rosetta")
@@ -31,19 +36,22 @@ def main():
         if a.refereed and c["refereed"] != (a.refereed == "y"): continue
         if a.links and not c["project_links"]: continue
         if a.link_target and not any(x["target"] == a.link_target for x in c["project_links"]): continue
+        if a.basis and not any(x["basis"] == a.basis for x in c["project_links"]): continue
+        if a.ss and c["statement_source"] != a.ss: continue
+        if a.ocr and c["ocr_quality"] != a.ocr: continue
         if a.conditional and not c["conditional_on"]: continue
         if c["confidence"] < a.min_conf: continue
         if a.object and not any(re.search(a.object, o, re.I) for o in c["objects"]): continue
         if a.text and not re.search(a.text, " ".join([c["claim"]] + c["objects"] + c["rosetta_terms"]), re.I): continue
-        if a.min_const is not None or a.max_const is not None:
-            vals = [num(k["value"]) for k in c["constants"]]; vals = [v for v in vals if v is not None]
+        if a.min_const is not None or a.max_const is not None or a.role:
+            vals = [num(k["value"]) for k in c["constants"] if not a.role or k["role"] == a.role]; vals = [v for v in vals if v is not None]
             if not vals: continue
             if a.min_const is not None and max(vals) < a.min_const: continue
             if a.max_const is not None and min(vals) > a.max_const: continue
         n += 1
         if a.json: print(json.dumps(c, ensure_ascii=False)); continue
-        ks = "; ".join(f"{k['name']}={k['value']}" for k in c["constants"])
-        lk = ",".join(f"{x['relation']}:{x['target']}" for x in c["project_links"])
+        ks = "; ".join(f"{k['name']}={k['value']}({k['role']})" for k in c["constants"])
+        lk = ",".join(f"{x['relation']}:{x['target']}[{x['basis']}]" for x in c["project_links"])
         print(f"{c['paper_key']} {c['result_id']} [{c['kind']}/{c['map']}/{c['quantifier']}/wb={c['world_blind']}] {c['claim']}" + (f"\n    consts: {ks}" if ks else "") + (f"\n    links: {lk}" if lk else ""))
     print(f"-- {n} card(s)")
 main()

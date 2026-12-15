@@ -97,4 +97,18 @@ theorem simonsDeWeger2005_no_m_cycles_le_68 (x : ℕ) (ks ls : List ℕ)
     (hcyc : shortcutStep^[ks.sum + ls.sum] x = x) : x = 1 :=
   sorry
 
+/-! Non-vacuity controls (proved, no sorry): the trivial cycle meets the hypotheses of the
+cycle stubs, so they are not vacuous. -/
+theorem trivial_cycle_meets_sdw_hyps :
+    parityWord 1 ([1].sum + [1].sum) = blockWord [1] [1] ∧ shortcutStep^[[1].sum + [1].sum] 1 = 1 := by
+  decide
+
+theorem trivial_cycle_meets_steiner_hyps :
+    ¬ Even (shortcutStep^[0] 1) ∧ Even (shortcutStep^[1] 1) ∧ shortcutStep^[1 + 1] 1 = 1 := by
+  decide
+
+/-- A 1-cycle word repeated twice also starts at `1` (so `x = 1` is the right conclusion for
+non-primitive traversals). -/
+theorem trivial_cycle_twice : parityWord 1 4 = blockWord [1, 1] [1, 1] := by decide
+
 end CollatzConjecture.LitStubs

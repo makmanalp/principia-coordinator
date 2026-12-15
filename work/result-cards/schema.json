@@ -1,24 +1,212 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "Collatz result card",
+ "title": "Collatz result card v2",
  "type": "object",
  "additionalProperties": false,
- "required": ["paper_key","result_id","kind","map","objects","quantifier","claim","constants","conditional_on","refereed","world_blind","world_blind_reason","rosetta_terms","project_links","confidence"],
+ "required": [
+  "paper_key",
+  "result_id",
+  "kind",
+  "map",
+  "objects",
+  "quantifier",
+  "claim",
+  "constants",
+  "conditional_on",
+  "refereed",
+  "world_blind",
+  "world_blind_reason",
+  "rosetta_terms",
+  "project_links",
+  "confidence",
+  "map_note",
+  "statement_source",
+  "ocr_quality"
+ ],
  "properties": {
-  "paper_key": {"type":"string","description":"key in work/corpus/papers.tsv"},
-  "result_id": {"type":"string","description":"e.g. Thm 1.2 (paper's own numbering)"},
-  "kind": {"enum":["theorem","lemma","proposition","corollary","conjecture","heuristic","computation"]},
-  "map": {"enum":["T","C","syracuse","3x+d","ax+b","generalized","other"],"description":"T=(3x+1)/2 shortcut, C=3x+1 and n/2, syracuse=odd-to-odd"},
-  "objects": {"type":"array","items":{"type":"string"}},
-  "quantifier": {"enum":["all_n","all_but_finitely_many","natural_density","log_density","upper_density","lower_bound_count","exists","for_x_large","finite_check","other"]},
-  "claim": {"type":"string","description":"ONE sentence, own words, never copied"},
-  "constants": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["name","value","meaning"],"properties":{"name":{"type":"string"},"value":{"type":["number","string"]},"meaning":{"type":"string"}}}},
-  "conditional_on": {"type":["string","null"]},
-  "refereed": {"type":"boolean"},
-  "world_blind": {"enum":["yes","no","unknown"]},
-  "world_blind_reason": {"type":"string"},
-  "rosetta_terms": {"type":"array","items":{"type":"string"}},
-  "project_links": {"type":"array","items":{"type":"object","additionalProperties":false,"required":["target","relation"],"properties":{"target":{"type":"string"},"relation":{"enum":["same","special_case","generalizes","cousin"]}}}},
-  "confidence": {"type":"number","minimum":0,"maximum":1}
+  "paper_key": {
+   "type": "string",
+   "description": "key in work/corpus/papers.tsv"
+  },
+  "result_id": {
+   "type": "string",
+   "description": "e.g. Thm 1.2 (paper's own numbering)"
+  },
+  "kind": {
+   "enum": [
+    "theorem",
+    "lemma",
+    "proposition",
+    "corollary",
+    "conjecture",
+    "heuristic",
+    "computation"
+   ]
+  },
+  "map": {
+   "enum": [
+    "T",
+    "C",
+    "syracuse",
+    "3x+d",
+    "ax+b",
+    "generalized",
+    "other"
+   ],
+   "description": "Normalised map class. T=(3x+1)/2 shortcut on odd, x/2 on even; C=3x+1 / x/2 (standard); syracuse=odd-to-odd; 3x+d, ax+b, generalized = parametrised families. map_note records the paper's own convention."
+  },
+  "objects": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "quantifier": {
+   "enum": [
+    "all_n",
+    "all_but_finitely_many",
+    "natural_density",
+    "log_density",
+    "upper_density",
+    "lower_bound_count",
+    "exists",
+    "for_x_large",
+    "finite_check",
+    "distributional",
+    "structural",
+    "rate",
+    "other"
+   ],
+   "description": "distributional=limit laws/mixing/equidistribution; structural=exact identities, orders, measure/ergodic structure; rate=quantitative decay/absorption/convergence rate; other=last resort"
+  },
+  "claim": {
+   "type": "string",
+   "description": "ONE sentence, own words, never copied"
+  },
+  "constants": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "name",
+     "value",
+     "meaning",
+     "role"
+    ],
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "value": {
+      "type": [
+       "number",
+       "string"
+      ]
+     },
+     "meaning": {
+      "type": "string"
+     },
+     "role": {
+      "enum": [
+       "exponent",
+       "density",
+       "threshold",
+       "bound",
+       "rate",
+       "count",
+       "other"
+      ]
+     },
+     "expr": {
+      "type": "string",
+      "description": "symbolic form when value is numeric approximation or absent"
+     }
+    }
+   }
+  },
+  "conditional_on": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "refereed": {
+   "type": "boolean"
+  },
+  "world_blind": {
+   "enum": [
+    "yes",
+    "no",
+    "unknown",
+    "not_applicable"
+   ]
+  },
+  "world_blind_reason": {
+   "type": "string"
+  },
+  "rosetta_terms": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "project_links": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "target",
+     "relation",
+     "basis"
+    ],
+    "properties": {
+     "target": {
+      "type": "string"
+     },
+     "relation": {
+      "enum": [
+       "same",
+       "special_case",
+       "generalizes",
+       "cousin"
+      ]
+     },
+     "basis": {
+      "enum": [
+       "verified_statement",
+       "note_cites",
+       "search_hit"
+      ],
+      "description": "verified_statement=a worker read the note's statement against this card"
+     }
+    }
+   }
+  },
+  "confidence": {
+   "type": "number",
+   "minimum": 0,
+   "maximum": 1
+  },
+  "map_note": {
+   "type": "string",
+   "description": "which convention the paper itself uses and any renormalisation done"
+  },
+  "statement_source": {
+   "enum": [
+    "statements",
+    "fulltext",
+    "abstract"
+   ],
+   "description": "where the card claim was read from (INDEX statements, rg of local text, abstract only)"
+  },
+  "ocr_quality": {
+   "enum": [
+    "good",
+    "fair",
+    "poor"
+   ]
+  }
  }
 }
