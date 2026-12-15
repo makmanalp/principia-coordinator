@@ -802,6 +802,9 @@ def _short(cite):
 
 
 def prior_main(argv):
+    if "--internal-sweep" in argv:
+        from principia import internal_prior
+        return internal_prior.main(argv)
     if "--sweep" in argv:
         from principia import prior_sweep
         return prior_sweep.main(argv)
@@ -839,6 +842,12 @@ def prior_main(argv):
             print(f"        {x}")
     if not rows:
         print("(no matches)")
+    if re.fullmatch(r"n-[0-9a-f]+", " ".join(args)):
+        try:
+            from principia import internal_prior
+            internal_prior.show(" ".join(args), 5)
+        except Exception as e:  # noqa: BLE001
+            print(f"earlier in project: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
     return 0
 
 
