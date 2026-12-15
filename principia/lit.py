@@ -3407,14 +3407,18 @@ def main(argv=None):
     ap.add_argument("--status", help="ccc: formalised|in-progress|audit|none; md: substring of a status badge")
     ap.add_argument("--tag", help="md: substring of an area tag")
     ap.add_argument("--since", help="palomar: only entries from this date (YYYY-MM-DD)")
-    ap.add_argument("--sort", choices=("cited", "date", "stars", "updated"),
-                    help="cites/refs: cited (default) or date; ghrepo: stars or updated")
+    ap.add_argument("--sort", choices=("cited", "date", "stars", "updated", "pagerank"),
+                    help="cites/refs: cited (default) or date; ghrepo: stars or updated; corpus --refs/--cited-by: pagerank (default) or date")
     ap.add_argument("--agent")
     ap.add_argument("--brief", nargs="?", const=True,
                     help="one line per hit, no abstract (audit: the brief file)")
     ap.add_argument("--long", action="store_true", help="corpus: also top statements and the abstract")
     ap.add_argument("--fulltext", action="store_true", help="corpus: grep work/library/<key>/text.txt of the hits")
     ap.add_argument("--build-fts", action="store_true", help="corpus: build/refresh work/corpus/fts.sqlite (paper bodies + records, FTS5)")
+    ap.add_argument("--refs", metavar="ID", help="corpus: papers this key/doi/arxiv id cites, from the local graph (no network)")
+    ap.add_argument("--cited-by", dest="cited_by", metavar="ID", help="corpus: papers citing this key/doi/arxiv id, from the local graph")
+    ap.add_argument("--rebuild", action="store_true", help="corpus: refetch open-access full text into work/library (public clones), then build the index")
+    ap.add_argument("--dry-run", action="store_true", help="corpus --rebuild: list what would be fetched")
     ap.add_argument("--slow", action="store_true")
     ap.add_argument("--deadline", type=float, metavar="SECONDS",
                     help="all: overall time limit; unfinished sources are skipped as timeout (default 60, --slow 240)")
@@ -3503,6 +3507,13 @@ def main(argv=None):
     if a.build_fts:
         from principia import corpus
         return corpus.build_fts()
+    if a.source == "corpus" and (a.refs or a.cited_by or a.rebuild):
+        from principia import corpus
+        if a.rebuild:
+            return corpus.rebuild(a.dry_run, a.limit or 0)
+        return corpus.run_hops(a.refs or a.cited_by, "refs" if a.refs else "cited-by",
+                               a.sort if a.sort in ("pagerank", "date") else "pagerank", a.n if a.n != 8 else 20,
+                               bool(getattr(a, "json", False)))
     q = " ".join(a.query).strip()
     if a.show:
         if a.source != "sc":

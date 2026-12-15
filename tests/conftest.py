@@ -36,3 +36,9 @@ def _isolate_wait_start(tmp_path, monkeypatch):
 def no_real_corpus(monkeypatch):
     """Tests never read the local prior-art index (work/corpus/INDEX.jsonl); test_lit_corpus.py sets its own."""
     monkeypatch.setenv("PRINCIPIA_CORPUS_INDEX", "/nonexistent/INDEX.jsonl")
+
+
+@pytest.fixture(autouse=True)
+def _no_corpus_autobuild(monkeypatch):
+    """The corpus FTS autobuild is opt-in in tests (tests/test_lit_corpus.py sets it where it checks it)."""
+    monkeypatch.setenv("PRINCIPIA_CORPUS_AUTOBUILD", "0")

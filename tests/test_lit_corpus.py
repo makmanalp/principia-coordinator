@@ -31,6 +31,7 @@ def idx(tmp_path, monkeypatch):
     monkeypatch.setenv("PRINCIPIA_CORPUS_INDEX", str(p))
     monkeypatch.setenv("PRINCIPIA_CORPUS_LIBRARY", str(tmp_path / "lib"))
     corpus._CACHE.clear()
+    corpus._NOTED.clear()
     return p
 
 
@@ -139,3 +140,88 @@ def test_fts_missing_falls_back(idx, monkeypatch):
     corpus._CACHE.clear()
     assert corpus._fts() is None
     assert corpus.search_hits("balanced coalescence")[0]["id"] == "arXiv:2611.39424"
+
+
+# ---------------------------------------------------------------- #226: autobuild, public fallback, pagerank, hops, rebuild
+
+PAPERS = ("rank\tkey\tcitation\tyear\trefereed\taccess\thop\tseed\tcited_by_count\tseeds_citing_or_cited\tdoi\tarxiv\tzenodo\turl"
+          "\tin_corpus_cited_by\tin_corpus_cites\tpagerank\n"
+          "1\tW1\tLagarias (1985) The 3x+1 problem\t1985\ty\tpdf:oa\t0\tTrue\t5\t1\t10.2307/2322189\t\t\thttps://doi.org/10.2307/2322189\t2\t0\t0.5\n"
+          "2\tW2\tPetojevic (2026) Coalescence\t2026\tpreprint\tpdf:arxiv\t0\tTrue\t1\t1\t\t2611.39424\t\thttps://arxiv.org/abs/2611.39424\t0\t1\t0.1\n"
+          "3\tW3\tX (2000) Ergodic\t2000\ty\tabstract-only:no-oa-link\t0\tFalse\t1\t1\t\t\t\thttps://openalex.org/W3\t0\t1\t0.01\n")
+GRAPH = "from\tto\trelation\nW2\tW1\tcites\nW3\tW1\tcites\nW2\tW3\tcites\n"
+
+
+@pytest.fixture
+def full(tmp_path, monkeypatch, idx):
+    (tmp_path / "papers.tsv").write_text(PAPERS)
+    (tmp_path / "graph.tsv").write_text(GRAPH)
+    corpus._CACHE.clear()
+    return tmp_path
+
+
+def test_autobuild_notice_and_fts(full, monkeypatch, capsys):
+    monkeypatch.setenv("PRINCIPIA_CORPUS_AUTOBUILD", "1")
+    fts = full / "fts.sqlite"
+    assert not fts.exists()
+    h = corpus.search_hits("balanced coalescence")
+    assert fts.is_file() and "building fts.sqlite" in capsys.readouterr().err
+    assert h[0]["title"].startswith("A. Petojevic")
+    corpus.search_hits("balanced coalescence")
+    assert "building" not in capsys.readouterr().err  # not rebuilt while fresh
+    os_utime = __import__("os").utime
+    os_utime(full / "INDEX.jsonl", (fts.stat().st_mtime + 50,) * 2)
+    corpus._CACHE.clear()
+    corpus._NOTED.clear()
+    corpus.search_hits("coalescence")
+    assert "building fts.sqlite" in capsys.readouterr().err  # stale -> rebuilt
+
+
+def test_public_fallback(tmp_path, monkeypatch, capsys):
+    pub = tmp_path / "index_public.jsonl"
+    pub.write_text("\n".join(json.dumps({k: v for k, v in r.items() if k not in ("statements", "constants")}) for r in RECS))
+    monkeypatch.setenv("PRINCIPIA_CORPUS_INDEX", str(tmp_path / "INDEX.jsonl"))  # absent
+    monkeypatch.setenv("PRINCIPIA_CORPUS_AUTOBUILD", "1")
+    corpus._CACHE.clear()
+    h = corpus.search_hits("balanced coalescence generalized")
+    err = capsys.readouterr().err
+    assert h[0]["title"].startswith("A. Petojevic") and "index_public.jsonl" in err
+    assert not (tmp_path / "fts.sqlite").exists()  # no autobuild in public mode
+
+
+def test_pagerank_boost_and_display(full):
+    h = corpus.search_hits("3x+1 problem")
+    assert h[0]["pr"] == 0.5 and "pr=0.5000" in corpus.fmt_hit(h[0], "brief")
+    r = RECS[0]
+    corpus.load()
+    assert corpus.boosted(10.0, r) == pytest.approx(10 * 1.1)  # top paper: +10%
+    assert corpus.boosted(10.0, RECS[2]) < 10 * 1.02
+    assert corpus.boosted(10.0, {"key": "none"}) == 10.0
+
+
+def test_hops(full, capsys):
+    me, rows = corpus.hops("10.2307/2322189", "cited-by")
+    assert me["key"] == "W1" and [r["key"] for r in rows] == ["W2", "W3"]  # by pagerank
+    _, rows = corpus.hops("arXiv:2611.39424v2", "refs", sort="date")
+    assert [r["key"] for r in rows] == ["W3", "W1"]  # by year, newest first: 2000 then 1985
+    assert corpus.hops("nope", "refs")[0] is None
+    assert corpus.run_hops("W1", "cited-by", "pagerank", 1) == 0
+    out = capsys.readouterr().out
+    assert "pr=0.1000" in out and "https://arxiv.org/abs/2611.39424" in out and "Ergodic" not in out
+    assert corpus.run_hops("zzz", "refs", None, 5) == 1
+
+
+def test_rebuild_dry_run(full, capsys):
+    t = corpus.rebuild_targets()
+    assert [(lk, s) for lk, s, _ in t] == [("oa-w1", "oa"), ("arxiv-2611.39424", "arxiv")]
+    assert corpus.rebuild(dry_run=True) == 0
+    out = capsys.readouterr().out
+    assert "2 paper(s)" in out and "would fetch [arxiv] arxiv-2611.39424" in out
+    (full / "lib" / "oa-w1").mkdir()
+    (full / "lib" / "oa-w1" / "text.txt").write_text("x")
+    assert len(corpus.rebuild_targets()) == 1
+
+
+def test_prior_shows_pagerank(full, capsys):
+    assert corpus.prior_main(["The", "density", "constant", "is", "0.9659066", "for", "the", "stopping", "time."]) == 0
+    assert "pr=0.5000" in capsys.readouterr().out

@@ -17,12 +17,24 @@ best matching statement or abstract snippet. --brief one line, --long also abstr
 and says why each matched ("constant 0.96590 ~ 0.9659066 in Thm D"). Constants match to the stated digits
 (rounding or truncation). It only ranks; read the paper before saying "known".
 Index missing: one line `corpus index not built (see work/corpus/README.md)`; the source counts as skipped.
+
+Autobuild: if work/corpus/fts.sqlite is missing or older than INDEX.jsonl, the first `lit corpus` / `prior` builds it
+(notice on stderr; PRINCIPIA_CORPUS_AUTOBUILD=0 turns it off). In a worktree whose own checkout lacks INDEX.jsonl the main
+checkout's corpus dir and library are used (git common dir); PRINCIPIA_CORPUS_INDEX overrides.
+No INDEX.jsonl at all (public clone): the public table work/corpus/index_public.jsonl is searched instead (abstract +
+citation, no statements), with a one-line notice.
+Ranking: text match dominates; PageRank (work/corpus/papers.tsv, in-corpus citation graph) is the tie-break and a small
+boost: score * (1 + PR_BOOST * sqrt(pr / max_pr)), PR_BOOST = 0.1 (the top paper gains 10%). Hits show `pr=`.
+Citation hops without network: `lit corpus --refs <key|doi|arxiv>` / `--cited-by <...> [--sort pagerank|date] [--n N]`
+(work/corpus/graph.tsv). `lit corpus --rebuild [--dry-run] [--limit N]`: public clones refetch open-access full text
+(access pdf:oa / pdf:arxiv / pdf:zenodo) into work/library (local only), then build the FTS index.
 """
 import functools
 import json
 import math
 import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -32,18 +44,63 @@ MISSING = "corpus index not built (see work/corpus/README.md)"
 STOP = set("a an and are as at be by for from has have in is it its of on or that the this to was we with which "
            "let any all not no if then there these those than such can may also into over under".split())
 _CACHE = {}
+PR_BOOST = 0.1
+_NOTED = set()
 
 
 class Missing(Exception):
     pass
 
 
+def main_root():
+    """Root of the main checkout when this is a git worktree (else None). Cached."""
+    if "main_root" not in _CACHE:
+        r = None
+        try:
+            out = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=paths.ROOT, capture_output=True,
+                                 text=True, timeout=10).stdout.strip()
+            if out:
+                c = (paths.ROOT / out).resolve()
+                if c.name == ".git" and c.parent != paths.ROOT.resolve():
+                    r = c.parent
+        except (OSError, subprocess.SubprocessError):
+            pass
+        _CACHE["main_root"] = r
+    return _CACHE["main_root"]
+
+
 def index_path():
-    return Path(os.environ.get("PRINCIPIA_CORPUS_INDEX") or paths.ROOT / "work" / "corpus" / "INDEX.jsonl")
+    """$PRINCIPIA_CORPUS_INDEX, else this checkout's INDEX.jsonl, else the main checkout's (worktrees), else the former."""
+    e = os.environ.get("PRINCIPIA_CORPUS_INDEX")
+    if e:
+        return Path(e)
+    own = paths.ROOT / "work" / "corpus" / "INDEX.jsonl"
+    if not own.is_file():
+        m = main_root()
+        if m and (m / "work" / "corpus" / "INDEX.jsonl").is_file():
+            return m / "work" / "corpus" / "INDEX.jsonl"
+    return own
+
+
+def corpus_file(name):
+    """A table next to the index (papers.tsv, graph.tsv, index_public.jsonl); falls back to the main checkout."""
+    p = index_path().with_name(name)
+    if not p.is_file() and not os.environ.get("PRINCIPIA_CORPUS_INDEX"):
+        m = main_root()
+        if m and (m / "work" / "corpus" / name).is_file():
+            return m / "work" / "corpus" / name
+    return p
 
 
 def library_dir():
-    return Path(os.environ.get("PRINCIPIA_CORPUS_LIBRARY") or paths.LIBRARY)
+    e = os.environ.get("PRINCIPIA_CORPUS_LIBRARY")
+    if e:
+        return Path(e)
+    m = main_root()
+    own = paths.LIBRARY
+    if m and not any(own.glob("*/text.txt")) and (m / "work" / "library").is_dir():
+        return m / "work" / "library"  # worktree: the texts live in the main checkout
+    return paths.LIBRARY
 
 
 def tokens(text):
@@ -65,6 +122,45 @@ def _tokens(text):
 def _stmt_label(s):
     k = {"Theorem": "Thm", "Proposition": "Prop", "Lemma": "Lem", "Corollary": "Cor", "Conjecture": "Conj"}.get(s.get("kind"), s.get("kind") or "")
     return f"{k} {s.get('num') or ''}".strip()
+
+
+def note(msg):
+    """One-line stderr notice, once per process per message."""
+    if msg not in _NOTED:
+        _NOTED.add(msg)
+        print(msg, file=sys.stderr)
+
+
+def papers():
+    """papers.tsv as {key: row dict} (pagerank as float), cached by mtime; {} when absent."""
+    p = corpus_file("papers.tsv")
+    if not p.is_file():
+        return {}
+    key = (str(p), p.stat().st_mtime_ns)
+    if _CACHE.get("pkey") != key:
+        rows = {}
+        with open(p, encoding="utf-8") as f:
+            head = f.readline().rstrip("\n").split("\t")
+            for line in f:
+                row = dict(zip(head, line.rstrip("\n").split("\t")))
+                try:
+                    row["pagerank"] = float(row.get("pagerank") or 0)
+                except ValueError:
+                    row["pagerank"] = 0.0
+                if row.get("key"):
+                    rows[row["key"]] = row
+        _CACHE.update(pkey=key, papers=rows, prmax=max([r["pagerank"] for r in rows.values()] or [0]) or 1.0)
+    return _CACHE["papers"]
+
+
+def pagerank(r):
+    return (papers().get(r.get("key")) or {}).get("pagerank", 0.0)
+
+
+def boosted(score, r):
+    """Text score times a small PageRank boost: 1 + PR_BOOST * sqrt(pr / max_pr)."""
+    pr = pagerank(r)
+    return score * (1 + PR_BOOST * math.sqrt(pr / _CACHE["prmax"])) if pr else score
 
 
 class Index:
@@ -158,7 +254,7 @@ class Index:
             if phrase and phrase in " ".join(d["chunk"].lower().split()):
                 s += 1.5
             pre.append((s, r, d))
-        pre.sort(key=lambda x: (-x[0], -(x[1].get("cited_by_count") or 0)))
+        pre.sort(key=lambda x: (-boosted(x[0], x[1]), -pagerank(x[1])))
         scored = []
         for s, r, d in pre[:max(3 * n, 12)]:
             ssc, label, text = self.best_snippet(r, qt, phrase)
@@ -166,8 +262,8 @@ class Index:
                 s += 0.4 * ssc
             elif d["chunk"]:
                 label, text = "text", d["chunk"]
-            scored.append((s, r, label, text))
-        scored.sort(key=lambda x: (-x[0], -(x[1].get("cited_by_count") or 0)))
+            scored.append((boosted(s, r), r, label, text))
+        scored.sort(key=lambda x: (-x[0], -pagerank(x[1])))
         return scored[:n]
 
     def search(self, q, n=8):
@@ -195,19 +291,29 @@ class Index:
             ssc, label, text = self.best_snippet(r, qt, phrase)
             if label != "abstract" and label:
                 s += 0.4 * ssc  # bonus for a statement hit
-            scored.append((s, r, label, text))
-        scored.sort(key=lambda x: (-x[0], -(x[1].get("cited_by_count") or 0)))
-        return [(s, r, label, text) for s, r, label, text in scored[:n]]
+            scored.append((boosted(s, r), r, label, text))
+        scored.sort(key=lambda x: (-x[0], -pagerank(x[1])))
+        return scored[:n]
 
 
 def fts_path():
     from principia import corpus_fts
-    return corpus_fts.fts_path(index_path())
+    return corpus_fts.fts_path(source_path() or index_path())
 
 
 def _fts():
-    """Open FTS5 database or None (missing: the pure-Python BM25 below is the fallback)."""
+    """Open FTS5 database or None (missing: the pure-Python BM25 below is the fallback). Builds it first when it is
+    missing or older than INDEX.jsonl (not in public-table mode: there is no body text to index)."""
     p = fts_path()
+    ip = index_path()
+    if ip.is_file() and os.environ.get("PRINCIPIA_CORPUS_AUTOBUILD") != "0" \
+            and (not p.is_file() or p.stat().st_mtime < ip.stat().st_mtime):
+        note(f"corpus: building {p.name} (missing or older than {ip.name}), about 15 s once ...")
+        try:
+            build_fts(quiet=True)
+            os.utime(p)
+        except Exception as e:  # noqa: BLE001
+            note(f"corpus: autobuild failed ({type(e).__name__}: {e}); using the plain index")
     if not p.is_file():
         return None
     key = (str(p), p.stat().st_mtime_ns)
@@ -222,21 +328,53 @@ def _fts():
     return _CACHE.get("fts")
 
 
-def build_fts():
-    from principia import corpus_fts
+def source_path():
+    """INDEX.jsonl, else the public table when only that exists (None when neither)."""
     p = index_path()
-    if not p.is_file():
+    if p.is_file():
+        return p
+    q = corpus_file("index_public.jsonl")
+    return q if q.is_file() else None
+
+
+def lib_key(r):
+    """Library folder name of a paper (the scheme work/corpus/ingest.py uses)."""
+    if r.get("library_key"):
+        return r["library_key"]
+    ids = r.get("ids") or {}
+    if ids.get("arxiv"):
+        return "arxiv-" + re.sub(r"v\d+$", "", ids["arxiv"]).replace("/", "_")
+    return "oa-" + re.sub(r"[^a-z0-9]+", "-", (r.get("key") or "").lower()).strip("-")
+
+
+def _enrich(r):
+    """Public-table records have no library_key: add it where the library holds the text."""
+    if not r.get("library_key") and (library_dir() / lib_key(r) / "text.txt").is_file():
+        r["library_key"] = lib_key(r)
+        r["fulltext"] = "y"
+    return r
+
+
+def build_fts(quiet=False):
+    from principia import corpus_fts
+    p = source_path()
+    if p is None:
         print(MISSING, file=sys.stderr)
         return 1
-    corpus_fts.build(p, library_dir(), fts_path())
+    corpus_fts.build(p, library_dir(), fts_path(), log=(lambda *_: None) if quiet else print,
+                     enrich=_enrich if p != index_path() else None)
     _CACHE.pop("fkey", None)
     return 0
 
 
 def load():
-    p = index_path()
-    if not p.is_file():
+    p = source_path()
+    if p is None:
         raise Missing(MISSING)
+    public = p != index_path()
+    if public:
+        note("corpus: INDEX.jsonl not found; searching index_public.jsonl (abstract + citation, no theorem statements)."
+             " `lit corpus --rebuild` fetches open-access full text.")
     key = (str(p), p.stat().st_mtime_ns)
     if _CACHE.get("key") != key:
         recs = []
@@ -249,7 +387,151 @@ def load():
                     except ValueError:
                         pass
         _CACHE.update(key=key, idx=Index(recs))
+    papers()
+    _CACHE.setdefault("prmax", 1.0)
     return _CACHE["idx"]
+
+
+# ---------------------------------------------------------------- citation hops (graph.tsv, no network)
+
+def resolve(ident):
+    """Corpus row of a key / DOI / arXiv id / Zenodo id (case-insensitive; doi.org URL, 'doi:' and 'arXiv:' prefixes ok)."""
+    rows = papers()
+    x = ident.strip()
+    x = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", x, flags=re.I)
+    x = re.sub(r"^(https?://arxiv\.org/(abs|pdf)/|arxiv:)", "", x, flags=re.I)
+    x = re.sub(r"v\d+$", "", x).lower()
+    for r in rows.values():
+        for f in ("key", "doi", "arxiv", "zenodo"):
+            v = re.sub(r"v\d+$", "", (r.get(f) or "").lower()) if f == "arxiv" else (r.get(f) or "").lower()
+            if v and v == x:
+                return r
+    return None
+
+
+def hops(ident, direction, sort="pagerank", n=20):
+    """Rows of the papers `ident` cites (direction 'refs') or that cite it ('cited-by'), within the corpus graph.
+    Returns (row, [rows]) or (None, error text)."""
+    me = resolve(ident)
+    if me is None:
+        return None, f"not in the corpus table (papers.tsv): {ident}"
+    gp = corpus_file("graph.tsv")
+    if not gp.is_file():
+        return None, "graph.tsv not found"
+    a, b = ("from", "to") if direction == "refs" else ("to", "from")
+    rows = papers()
+    out, seen = [], set()
+    with open(gp, encoding="utf-8") as f:
+        next(f, None)
+        for line in f:
+            c = line.rstrip("\n").split("\t")
+            if len(c) >= 2:
+                src, dst = (c[0], c[1]) if direction == "refs" else (c[1], c[0])
+                if src == me["key"] and dst in rows and dst not in seen:
+                    seen.add(dst)
+                    out.append(rows[dst])
+    if sort == "date":
+        out.sort(key=lambda r: (-int(r.get("year") or 0), -r["pagerank"]))
+    else:
+        out.sort(key=lambda r: -r["pagerank"])
+    return me, out[:n] if n else out
+
+
+def run_hops(ident, direction, sort, n, as_json=False):
+    me, rows = hops(ident, direction, sort or "pagerank", n)
+    if me is None:
+        print(f"corpus: {rows}", file=sys.stderr)
+        return 1
+    if as_json:
+        print(json.dumps({"paper": me["key"], "direction": direction, "papers": rows}, ensure_ascii=False))
+        return 0
+    verb = "cites" if direction == "refs" else "is cited by"
+    print(f"{(me.get('citation') or me['key'])[:110]} {verb} (in corpus, sort {sort or 'pagerank'}, top {len(rows)}):")
+    for r in rows:
+        print(f"  pr={r['pagerank']:.4f} | {(r.get('citation') or r['key'])[:130]} | {r.get('url') or r['key']}")
+    if not rows:
+        print("  (none in the corpus graph)")
+    return 0
+
+
+# ---------------------------------------------------------------- --rebuild (public clones)
+
+OA_ACCESS = ("pdf:oa", "pdf:arxiv", "pdf:zenodo", "oa", "arxiv", "zenodo")
+
+
+def rebuild_targets():
+    """[(library key, source, papers.tsv row)] of papers with an open-access full text that the library lacks."""
+    out = []
+    for r in papers().values():
+        src = (r.get("access") or "").split(":")[-1] if (r.get("access") or "").startswith(("pdf:", "oa", "arxiv", "zenodo")) else ""
+        if src not in ("oa", "arxiv", "zenodo"):
+            continue
+        rec = {"key": r["key"], "ids": {"arxiv": r.get("arxiv") or ""}}
+        lk = lib_key(rec)
+        if not (library_dir() / lk / "text.txt").is_file():
+            out.append((lk, src, r))
+    return out
+
+
+def _pdf_url(src, r):
+    """Open-access PDF url for a papers.tsv row (arXiv direct; Zenodo and OpenAlex via their record APIs)."""
+    from principia import lit
+    if src == "arxiv" and r.get("arxiv"):
+        return "https://arxiv.org/pdf/" + re.sub(r"v\d+$", "", r["arxiv"])
+    if src == "zenodo":
+        zid = re.sub(r"\D", "", (r.get("zenodo") or r.get("doi") or "").split("zenodo.")[-1])
+        d = lit.fetch_json("https://zenodo.org/api/records/" + zid, pace="zenodo")
+        pdfs = [f for f in d.get("files", []) if f.get("key", "").lower().endswith(".pdf")]
+        return pdfs[0]["links"]["self"] if pdfs else None
+    d = lit.fetch_json("https://api.openalex.org/works/" + r["key"], pace="openalex-oa")
+    return ((d.get("best_oa_location") or {}).get("pdf_url")) or None
+
+
+def rebuild(dry_run=False, limit=0):
+    """Refetch open-access full text for papers.tsv rows (access pdf:oa/arxiv/zenodo) into work/library (local only,
+    never committed; paced via lit.PACE), then build the FTS index. Never routes around a block: a 403 is skipped."""
+    from principia import lit
+    todo = rebuild_targets()
+    if limit:
+        todo = todo[:limit]
+    print(f"corpus rebuild: {len(todo)} paper(s) with open-access full text missing from {library_dir()}")
+    if dry_run:
+        for lk, src, r in todo:
+            print(f"  would fetch [{src}] {lk} <- {(r.get('citation') or '')[:90]}")
+        return 0
+    import shutil
+    import tempfile
+    lit.PACE.setdefault("zenodo", 3.0)
+    lit.PACE.setdefault("openalex-oa", 1.0)
+    lit.PACE.setdefault("arxiv", 3.1)
+    ok = 0
+    for lk, src, r in todo:
+        tmp = tempfile.mkdtemp(prefix="corpus-pdf-")
+        try:
+            url = _pdf_url(src, r)
+            if not url:
+                print(f"  skip {lk}: no open pdf link")
+                continue
+            data = lit.fetch(url, pace={"arxiv": "arxiv", "zenodo": "zenodo"}.get(src, "openalex-oa"),
+                             headers={"Accept": "application/pdf"}, timeout=90)
+            if data[:5] != b"%PDF-":
+                print(f"  skip {lk}: not a pdf")
+                continue
+            pdf = Path(tmp) / "paper.pdf"
+            pdf.write_bytes(data)
+            res = subprocess.run([str(paths.ROOT / "p"), "lib", "add", lk, str(pdf), r.get("citation") or lk],
+                                 capture_output=True, text=True, timeout=300)
+            if res.returncode:
+                print(f"  fail {lk}: {res.stderr.strip()[-120:]}")
+            else:
+                ok += 1
+                print(f"  ok {lk}")
+        except Exception as e:  # noqa: BLE001  (a 403/404/timeout skips the paper; no workaround)
+            print(f"  skip {lk}: {type(e).__name__}: {str(e)[:80]}")
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+    print(f"corpus rebuild: {ok}/{len(todo)} fetched; building the index ...")
+    return build_fts()
 
 
 def link(r):
@@ -277,7 +559,7 @@ def around(text, qt, width=240):
 def make_hit(score, r, label, text, qt):
     return {"source": "corpus", "title": r.get("citation") or r.get("key"), "year": r.get("year"), "authors": [],
             "id": link(r), "url": link(r) if link(r).startswith("http") else None, "score": round(score, 2),
-            "refereed": r.get("refereed"), "kind": label, "snippet": around(text, qt), "abstract": "",
+            "refereed": r.get("refereed"), "pr": pagerank(r), "kind": label, "snippet": around(text, qt), "abstract": "",
             "library_key": r.get("library_key") if r.get("fulltext") == "y" else None,
             "statements": [{"label": _stmt_label(s), "text": s.get("text") or ""} for s in (r.get("statements") or [])[:3]],
             "full_abstract": r.get("abstract") or ""}
@@ -321,7 +603,8 @@ def fulltext_lines(h, q, maxn=3):
 
 def fmt_hit(h, mode="", q=""):
     ref = {"y": "refereed", "preprint": "preprint", "n": "unrefereed"}.get(h.get("refereed"), "?")
-    head = f"[corpus] {h['title'][:140]} | {ref} | {h['id']}"
+    pr = f" | pr={h['pr']:.4f}" if h.get("pr") else ""
+    head = f"[corpus] {h['title'][:140]} | {ref} | {h['id']}{pr}"
     if mode == "brief":
         return head
     lines = [head]
@@ -502,7 +785,8 @@ def prior_main(argv):
         return 1
     print(f"prior: {len(claims)} claim sentence(s), constants: {', '.join(consts) or 'none'}")
     for r, sc, why in rows:
-        print(f"[{sc:5.1f}] {r.get('citation', '')[:130]} | {link(r)}")
+        pr = pagerank(r)
+        print(f"[{sc:5.1f}] {r.get('citation', '')[:130]} | {link(r)}" + (f" | pr={pr:.4f}" if pr else ""))
         for w in why[:3]:
             print(f"        - {w}")
     if not rows:

@@ -69,7 +69,7 @@ def read_records(index_path):
                     pass
 
 
-def build(index_path, library, out_path, log=print):
+def build(index_path, library, out_path, log=print, enrich=None):
     """Refresh the FTS database. Returns dict(records, files_new, files_removed, chunks, seconds)."""
     t0 = time.time()
     index_path, library = str(index_path), str(library)
@@ -81,10 +81,12 @@ def build(index_path, library, out_path, log=print):
     sig = f"{ist.st_mtime_ns}:{ist.st_size}"
     old = db.execute("SELECT v FROM meta WHERE k='index'").fetchone()
     nrec = db.execute("SELECT count(*) FROM records").fetchone()[0]
-    if not old or old[0] != sig or not nrec:
+    if not old or old[0] != sig or not nrec or enrich:
         db.execute("DELETE FROM records")
         db.execute("DELETE FROM rec_fts")
         for i, r in enumerate(read_records(index_path), 1):
+            if enrich:
+                r = enrich(r)
             st = "\n".join(s.get("text") or "" for s in r.get("statements") or [])
             db.execute("INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?)",
                        (i, r.get("key"), r.get("citation"), r.get("year"), r.get("refereed"), r.get("citation") or "",
