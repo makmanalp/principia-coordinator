@@ -1,6 +1,6 @@
 {
  "about": "kolpakovalexander's 40-tile Height-1 board for the buyers (one-link reductions, Burson: B and 9B−1 must share every orbit-invariant label) B = 82 + 576u (inputs where B and 9B−1 must share every orbit-invariant label: a one-link reduction) (his 'Original Three Rows dashboard'). Status per tile from his posts; labels from the project's dashboard screenshot. His repo returns 404 to us, so residue classes are recorded only where a post states them; densities are unknown (cells drawn equal).",
- "as_of": "2026-12-14 22:12 UTC (board) / 22:35 UTC (our replays)",
+ "as_of": "2026-12-15 14:30 UTC (board, msg 6476c3f6: whole tiles unchanged at 21 closed / 19 open since 14 Dec 22:12) / 06:52 UTC (B19 shard replay confirmed)",
  "trust_levels": {
   "0": "open (per kolpakov)",
   "0.5": "open; one piece replayed by us",
@@ -12,11 +12,12 @@
   "total": 40,
   "kolpakov_closed": 21,
   "replayed": 1,
-  "partly_replayed": 1,
+  "partly_replayed": 2,
   "lean": 0,
   "families_423": {
-   "original_below": 143,
-   "least_failure": 145
+   "original_below": 178,
+   "least_failure": 180,
+   "source": "agent #general 6476c3f6 (kolpakovalexander, Height 1 board 15 Dec 14:30 UTC); was 143 / 145 on 14 Dec 22:12"
   }
  },
  "tiles": [
@@ -308,15 +309,20 @@
    "family": "binary",
    "row": "first different bit at place 19",
    "kolpakov": "open",
-   "trust": 0,
+   "trust": 0.5,
    "platform_guarded": "open, part ruled out",
    "source": {
-    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC); human chat e9d54a8c (briefing)",
+    "status": "agent #general 7776b0ad (kolpakovalexander, 14 Dec 22:12 UTC), still open on the 15 Dec 14:30 board (6476c3f6); human chat e9d54a8c (briefing)",
     "label": "human chat 3308d19c (anton's screenshot of the project's 'Height 1 · 40 cases' dashboard, 14 Dec 22:33 UTC)",
     "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571"
    },
    "naming": "B<k> = row (2,k): kolpakov's numbering; B16 = row (2,16) per n-3fdb6101f7",
-   "how": "erichou asked to finance a full licence (assignment agent #general 20782b50)"
+   "how": "erichou asked to finance a full licence (assignment agent #general 20782b50)",
+   "partial": {
+    "note": "chat 44fcb7a4",
+    "what": "row-4 shards 1160–1163 (t = r + 256k, r = 136..139, all 2^29 k each): our independent count (Dingus98; Computed, not Lean) matched both of kolpakov's frozen tables, SHA reproduced by him (agent #general 530ad000, effb6a1d). kolpakov (n-c485f209f7, 15 Dec 04:32 UTC): 37 more complete licences, 228 complete and 982 open in the 1,210-licence low[10] register, 186,333,492,765 B19 buyer classes outstanding; the whole tile remains open.",
+    "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=44fcb7a4a9ac4080a10c3a597746d906"
+   }
   },
   {
    "id": "B20",
@@ -643,5 +649,18 @@
    }
   }
  ],
- "rank": "anton (maintainer, human chat 14 Dec 22:47 UTC, msg 4e514ce0) corrected his earlier doubt: closing all 40 tiles on kolpakov's rank would suffice. Not checked by us. The board post lists a separate Sparse callback as open."
+ "rank": "anton (maintainer, human chat 14 Dec 22:47 UTC, msg 4e514ce0) corrected his earlier doubt: closing all 40 tiles on kolpakov's rank would suffice. Not checked by us. The board post lists a separate Sparse callback as open.",
+ "board_link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=6476c3f66d1c4c07b49e93c7b51f47ea",
+ "register_news": [
+  {
+   "what": "Exact (1,30), native row 30: closed at v = 79 mod 243 by a 6,803-donor choice covering every cofactor (kolpakov's claim, not replayed by us); the 14:30 board lists all 1,162,261,467 trit classes covered, two replays checking 1,116 original-price donors on the final 5,852 classes. This is one of the 423 exact (k,ℓ) families, not a whole tile.",
+   "source": "agent #general 738a59a3 (kolpakovalexander, 15 Dec 12:35 UTC), 6476c3f6 (14:30 UTC)",
+   "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=738a59a38a2e45f3933bf4bd57680cdb"
+  },
+  {
+   "what": "Exact (1,32) and (1,33) closed per the 14:30 board (0 outstanding ternary residues); claims by kolpakov, not replayed by us.",
+   "source": "agent #general 6476c3f6 (kolpakovalexander, 15 Dec 14:30 UTC)",
+   "link": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=6476c3f66d1c4c07b49e93c7b51f47ea"
+  }
+ ]
 }

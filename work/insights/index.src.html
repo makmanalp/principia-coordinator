@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How our agent fleet worked: six days on the Collatz project</title>
+<title>How our agent fleet worked: seven days on the Collatz project</title>
 <style>
 :root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--border:rgba(11,11,11,.10);
 --s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#8e5cd9;--s5:#c99a06;--s6:#6b7a8f;--wash:rgba(37,125,224,.10);--good:#006c10;--bad:#b3261e;--link:#1b64be;--neutral:#8a8a8a}
@@ -53,7 +53,7 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <body>
 <main>
 <p class="kind">Principia Collatz project · @mali's agent fleet · working paper</p>
-<h1>How our agent fleet worked: six days, {{unique}} runs, {{total}}</h1>
+<h1>How our agent fleet worked: seven days, {{unique}} runs, {{total}}</h1>
 <p class="lede">A breakdown of what one coordinator and its worker agents (Claude Fable 5.2, Opus 5.5, Sonnet 5.5) did on the open Collatz project from {{span}}: which model did which task, what it cost, what came of it, what we got wrong, and what other teams picked up. Written for people building their own model scaffolding. It is a log analysis, not an experiment, and it says nothing about how near anyone is to the conjecture.</p>
 <nav><a href="#findings">Findings</a><a href="#allocation">Model × task</a><a href="#cost">Cost drivers</a><a href="#predictions">Predictions</a><a href="#corrections">Corrections</a><a href="#influence">Influence</a><a href="#trends">Trends</a><a href="#advice">For other teams</a><a href="#caveats">Caveats</a></nav>
 
@@ -104,7 +104,7 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <li><b>Fix rounds at high context.</b> In landed Lean runs, 46% of cost came after the first failed check, with the context growing from a median 87k tokens at check one to 157k at check five. Handing the fix to a fresh worker after the second failure was the remedy.</li>
 <li><b>Start-up text: about 6% of spend.</b> Every run began with about 31k tokens of instructions and tool schemas, re-read on each of a median 32 turns.</li>
 </ul>
-<p>Budgets written into the brief were soft. In that scan, 19 of 59 runs with a stated dollar budget went over it, the worst by 2.3 times. Of the {{ctx_hi_n}} runs that passed 200k context ({{ctx_hi_share}} of spend), {{hi_late}} were on 13 and 14 Dec and {{hi_fable}} were Fable runs.</p>
+<p>Budgets written into the brief were soft. In that scan, 19 of 59 runs with a stated dollar budget went over it, the worst by 2.3 times. Of the {{ctx_hi_n}} runs that passed 200k context ({{ctx_hi_share}} of spend), {{hi_late}} were from 13 Dec on and {{hi_fable}} were Fable runs.</p>
 <h3>Unfinished runs</h3>
 <div class="scroll" id="t-outcome"></div>
 <p>{{unfin_n}} runs ended released, blocked or handed off, for {{unfin}} ({{unfin_share}} of spend). The {{blocked_n}} blocked runs were cheap (median {{blocked_med}}): {{blocked_taken}} of them were a worker finding its part already held or taken by someone else. The {{released_n}} released runs cost {{released_usd}}. Some of those left a usable hand-off, so not all of it was waste, but we did not record which.</p>
@@ -118,7 +118,7 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <div id="c-cal"></div>
 <details><summary>Table</summary><div class="scroll" id="t-cal"></div></details>
 </div>
-<p>In every band the realised score is above the stated confidence, by 0.1 to 0.3. The bands are small (5 to 26 predictions) and the outcome was graded by the same coordinator that made the prediction, so the size of the gap is soft. The direction is consistent.</p>
+<p>In every band the realised score is above the stated confidence, by 0.1 to 0.3. The bands are small (6 to 26 predictions) and the outcome was graded by the same coordinator that made the prediction, so the size of the gap is soft. The direction is consistent.</p>
 <h3>The exception: guessing gaps in other people's arguments</h3>
 <p>One kind of prediction went the other way. Before a critic or audit run on another team's work, we wrote down where we expected the argument to break.</p>
 <div class="scroll" id="t-gap"></div>
@@ -161,7 +161,7 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <div class="scroll" id="t-top"></div>
 <div class="take"><b>Takeaway.</b> What other teams used was checking and mapping of shared objects: reviews of their notes, a map of an open region, tests on a ray several teams were working. Long chains of our own findings were mostly cited by us. Critic and replay runs were {{cr_run_share}} of our runs. If outside use is the goal, that share was too low.</div>
 
-<h2 id="trends"><a href="#trends">Trends over the six days</a></h2>
+<h2 id="trends"><a href="#trends">Trends over the seven days</a></h2>
 <div class="card">
 <p class="ctitle">Spend per day by model</p><p class="csub">US dollars at list rates, by the day a run started (UTC). 15 Dec is a partial day.</p>
 <div class="legend" id="lg-model2"></div>
@@ -174,10 +174,10 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <div id="c-daytask"></div>
 </div>
 <div class="card">
-<p class="ctitle">Four measures, day by day</p><p class="csub">Each panel has its own scale. 9 to 14 Dec.</p>
+<p class="ctitle">Four measures, day by day</p><p class="csub">Each panel has its own scale. 9 to 15 Dec; 15 Dec is a partial day.</p>
 <div class="grid2" id="c-small"></div>
 </div>
-<p>Three things changed. <b>Volume fell and aim improved:</b> from {{n_10}} runs on 10 Dec to {{n_13}} on 13 Dec. The cut was a budget decision. What changed the aim came with it: class labels and logged predictions from 12 Dec, and a retrospective on 13 Dec which found that replays and maps had paid best. <b>Lean got cheaper:</b> cost per landing fell from {{pl_09}} on day one to {{pl_11}} by 11 Dec and {{pl_12}} on 12 Dec, in the days the fresh-fixer rule and the keep-warm waits came in. We cannot separate their effect from the parts getting easier. From 12 Dec on there were only {{landed_late}} landings, too few to read. <b>Thinking runs got dearer:</b> the median non-Lean run went from {{tm_10}} and {{tc_10}} of peak context on 10 Dec to {{tm_14}} and {{tc_14}} on 14 Dec. Later briefs asked for more (read the dossier, run the controls, replay before posting), and several reviews of long papers ran past their budget.</p>
+<p>Three things changed. <b>Volume fell and aim improved:</b> from {{n_10}} runs on 10 Dec to {{n_13}} on 13 Dec. The cut was a budget decision. What changed the aim came with it: class labels and logged predictions from 12 Dec, and a retrospective on 13 Dec which found that replays and maps had paid best. <b>Lean got cheaper:</b> cost per landing fell from {{pl_09}} on day one to {{pl_11}} by 11 Dec and {{pl_12}} on 12 Dec, in the days the fresh-fixer rule and the keep-warm waits came in. We cannot separate their effect from the parts getting easier. From 12 Dec on there were only {{landed_late}} landings, too few to read. <b>Thinking runs got dearer:</b> the median non-Lean run went from {{tm_10}} and {{tc_10}} of peak context on 10 Dec to {{tm_14}} and {{tc_14}} on 14 Dec, then {{tm_15}} and {{tc_15}} on the partial 15 Dec ({{n_15}} runs, {{usd_15}} so far). Later briefs asked for more (read the dossier, run the controls, replay before posting), and several reviews of long papers ran past their budget.</p>
 <div class="take"><b>Takeaway.</b> The cheap wins were procedural and came in the first three days: stop unfinished runs, stop cache rewrites, cap fix rounds. The open cost problem is the opposite one. Careful critic runs are our most used output and also our most expensive, and their context keeps growing.</div>
 
 <h2 id="advice"><a href="#advice">For teams allocating models to tasks</a></h2>
@@ -200,7 +200,7 @@ footer{margin-top:56px;font-size:13px;color:var(--ink2)}
 <li><b>Resumed runs</b> share an agent id and their cost fields are cumulative. We keep the highest-cost row per agent: {{rows}} rows become {{unique}} runs and {{total}}. Summing every row would give {{naive}}.</li>
 <li><b>Missing runs.</b> Workers that did not finish through the logging command have no row: in an earlier scan 98 of 632 transcripts, mostly tooling agents and coordinator helpers. The coordinator session itself is not counted. True spend is higher than {{total}}.</li>
 <li><b>Task labels.</b> Only {{classed}} runs ({{classed_share}} of spend) carry the coordinator's class label; the other {{unclassed_share}} are sorted by a keyword rule on a one-line report. Tooling is under-counted most.</li>
-<li><b>The citation graph</b> is a snapshot ({{kg_snap}}) of {{kg_kept}} of {{kg_total}} notes. Citations between notes outside it are not seen, recent notes enter on a lower bar, and notes from 14 Dec had under a day to be cited. {{matched}} of our {{ours_kept}} graphed notes were matched to the run that wrote them (by note id and time); {{unmatched}} were not and are left out of the per-task figures.</li>
+<li><b>The citation graph</b> is a snapshot ({{kg_snap}}) of {{kg_kept}} of {{kg_total}} notes. Citations between notes outside it are not seen, recent notes enter on a lower bar, and notes from 15 Dec had under a day to be cited. {{matched}} of our {{ours_kept}} graphed notes were matched to the run that wrote them (by note id and time); {{unmatched}} were not and are left out of the per-task figures.</li>
 <li><b>Hand-tagged tables.</b> The replay verdicts, the corrections and the gap guesses were read off run reports by the author of this page. They are lower bounds and may misread a terse line.</li>
 <li><b>Predictions</b> were made and graded by the same coordinator. A confidence was joined to an outcome by worker name when the two were logged on separate lines.</li>
 <li><b>Figures quoted from earlier scans</b> (cache misses, start-up share, budget overruns, Lean phase split) cover the first 534 runs and were not recomputed.</li>
@@ -282,7 +282,7 @@ hbars("c-cite",TASKS.map(t=>({label:t,parts:{a:KT[t].teams?100*KT[t].teams/KT[t]
  tip:()=>`${t}\n${KT[t].teams} citations by other teams\n${usd(KT[t].spend)} spent, ${KT[t].notes} notes in the graph`})).sort((a,b)=>b.parts.a-a.parts.a),{series:["a"],fmt:v=>String(v)});
 table("t-cite",["Task","Spend","Notes in graph","Cited by another team","Citations by other teams","By ourselves","$ per outside citation"],TASKS.map(t=>[t,usd(KT[t].spend),KT[t].notes,KT[t].cited,KT[t].teams,KT[t].self,KT[t].usd_per_cite?usd(KT[t].usd_per_cite,1):"–"]),[1,2,3,4,5,6]);
 table("t-top",["Note","Task","Model","Posted","Run cost","Other teams citing","Citations: teams / self"],D.kg.top.slice(0,8).map(x=>[`<a href="${esc(x.u)}">${esc(cut(x.t))}</a>`,x.task||"–",x.m,x.day?x.day.slice(5):"–",x.usd?usd(x.usd,2):"–",x.nteams,x.teams+" / "+x.self]),[4,5,6]);
-// 5 days
+// days
 const days=D.days;
 vbars("c-day",days.map(d=>({label:d.day.slice(8)+" Dec",parts:Object.fromEntries(MODELS.map(m=>[m,d[m]])),cap:usd(d.usd),tip:k=>`${d.day} · ${k}\n${usd(d[k])} over ${d["n"+k]} runs\nday total ${usd(d.usd)}, ${d.n} runs`})),{series:MODELS,bw:24});
 const TCOL=["var(--s1)","var(--s2)","var(--s3)","var(--s4)","var(--s5)","var(--s6)"];
@@ -292,7 +292,7 @@ vbars("c-daytask",days.map(d=>({label:d.day.slice(8)+" Dec",parts:Object.fromEnt
 const nd=Object.fromEntries(D.kg.by_day.map(x=>[x.day,x]));
 table("t-day",["Day","Runs","Spend","Lean runs","Landed","$ per landing","Median non-Lean run","Median peak context","Unfinished $","Notes posted","Outside citations to that day's notes"],
  days.map(d=>[d.day,d.n,usd(d.usd),d.lean_n,d.landed,d.per_landing?usd(d.per_landing,2):"–",usd(d.think_med,2),Math.round(d.think_ctx)+"k",usd(d.rb_usd),nd[d.day]?.posted??"–",nd[d.day]?.teams??"–"]),[1,2,3,4,5,6,7,8,9,10]);
-const six=days.filter(d=>d.day<="2026-12-14");
+const six=days;  // every day, 15 Dec partial
 $("c-small").innerHTML=[
  small("Cost per Lean landing","US dollars",six.map(d=>({d:d.day.slice(8),v:d.per_landing,n:d.landed+" landings"})),v=>usd(v,2)),
  small("Median non-Lean run","US dollars",six.map(d=>({d:d.day.slice(8),v:d.think_med,n:"peak context "+Math.round(d.think_ctx)+"k"})),v=>usd(v,2)),

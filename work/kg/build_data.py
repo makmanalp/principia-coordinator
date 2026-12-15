@@ -117,7 +117,7 @@ FIELDS = [
     ("padic", "2-adic and p-adic dynamics",
      r"2-adic|p-adic|3-adic|\bZ_?2\b|ℤ_?2|cylinder|odometer|conjuga|residue class|mod 2\^|2\^k class|affine (?:map|ray|forest|word)|\bray\b|sub-ray|forest|branch|valuation|ternary"),
     ("ergodic", "Ergodic theory and density",
-     r"densit|almost all|almost every|\bTao\b|logarithmic|measure|random walk|stationar|Markov|entropy|mixing|equidistrib|Syracuse random|probabilis|drift|heuristic model|Krasikov|Lagarias.?Weiss|Frobenius|GRH|Chebotarev|character sum|Fourier|frequenc"),
+     r"densit|almost all|almost every|\bTao\b|logarithmic|measure|random walk|stationar|Markov|entropy|mixing|equidistrib|Syracuse random|Syracuse (?:law|distribution|densit|tail|offset)|collision.energy|Gaussian|first returns?|excursion|occupan|probabilis|drift|heuristic model|Krasikov|Lagarias.?Weiss|Frobenius|GRH|Chebotarev|character sum|Fourier|frequenc"),
     ("dioph", "Diophantine approximation and cycles",
      r"(?<!audit )(?<!Ember . )\bcycles?\b|linear forms? in log|Baker|continued fraction|log ?2 ?3|log_2 ?3|2\^s ?- ?3\^k|Steiner|Simons|de Weger|Diophantine|Rhin|Laurent|resultant|periodic orbit|loop|Hercher|Eliahou"),
     ("lattice", "Lattices, theta series, modular forms",
@@ -636,6 +636,8 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
             status, why = "landed, quiet", f"{done_form} formalize part(s) done, {len(landed_files)} Lean file(s); quiet {age_h/24:.1f} days"
         else:
             status, why = "dormant", f"quiet {age_h/24:.1f} days"
+        if not last:  # only undated members (campaign route notes, files without a date): no age to report
+            why = re.sub(r"(; )?quiet [0-9.]+ days", r"\1undated", why)
         conf = "low" if len(allp) < 3 else ("medium" if len(allp) < 10 else "high")
         fc = Counter(r["f"] for r in mem if r["f"] >= 0)
         au = Counter(r["a"] for r in mem if r["k"] == "n" and r["a"]).most_common(4)

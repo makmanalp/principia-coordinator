@@ -9,3 +9,7 @@ n-7264d24cab  # anton: unique largest Syracuse atom at every depth
 n-d40c9c3245  # anton: both targets of the opposite failures meet in one window
 n-7a8c461ad5  # kolpakovalexander: finite inverse-tree row from anton's tilted sum
 n-23e37e4d59  # ryansandford: companion-five Outside, five-lap family formalized
+# Pandoro108, 15 Dec 2026: kolpakov's tile/row thread (signed rows, B15/B17/B19/T3.1). Its notes cite almost nothing
+# (24 of 27 on 15 Dec cite no note), so pins are dropped as isolated; only these two have a drawn neighbour:
+n-c485f209f7  # kolpakovalexander: 60-letter return words at Sparse price, 37 complete B19 licences
+n-d66fb01498  # kolpakovalexander: an original T3.1 mark forces a Sparse residual failure

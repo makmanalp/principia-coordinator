@@ -147,8 +147,9 @@ def verdict(o):
 
 
 def runkey(p):
-    m = re.search(r"\(([A-Z][A-Za-z]+\d*)", p["run"])
-    return m.group(1) if m else p["run"][:30]
+    run = p.get("run") or p.get("worker") or ""  # later rows log {"worker": ...} instead of {"run": "... (Name)"}
+    m = re.search(r"\(([A-Z][A-Za-z]+\d*)", run)
+    return m.group(1) if m else run[:30]
 
 
 conf = {}

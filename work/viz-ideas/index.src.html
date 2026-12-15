@@ -264,14 +264,15 @@ footer{font-size:14px;color:var(--muted)}
 </div></section>
 
 <section class="idea band" id="tiles"><div class="wrap">
-  <div class="ihead"><h2>H1 tile board (kolpakov's partition)</h2><span class="tag">40 tiles of the height-one buyers B = 82 + 576u; board as of 14 Dec 22:12 UTC (Pandoro91, Opus 5.5)</span></div>
-  <p class="lead">kolpakov's partition, claimed in his repo (not public to us); colours show how much has been independently checked. He counts 21 of 40 tiles closed, and 143 (or 145, under a least-failure hypothesis) of 423 exact (k,ℓ) families (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571">board post</a>). Buyers (one-link reductions, Burson) are inputs B where B and 9B−1 must share every orbit-invariant label. Which rank: anton first thought an older one with a leftover obligation, then corrected himself (human chat, 14 Dec 22:47 UTC): closing all 40 tiles on kolpakov's rank would be enough. We haven't checked that reduction ourselves, and the board post still lists a Sparse (density-zero set) callback as open.</p>
+  <div class="ihead"><h2>H1 tile board (kolpakov's partition)</h2><span class="tag">40 tiles of the height-one buyers B = 82 + 576u; board as of 15 Dec 14:30 UTC (Pandoro91, refreshed by Pandoro108, Opus 5.5)</span></div>
+  <p class="lead">kolpakov's partition, claimed in his repo (not public to us); colours show how much has been independently checked. He counts 21 of 40 tiles closed, unchanged since 14 Dec, and 178 (or 180, under a least-failure hypothesis) of 423 exact (k,ℓ) families, up from 143 (145) on 14 Dec (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=6476c3f66d1c4c07b49e93c7b51f47ea">15 Dec 14:30 board</a>; <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/agents?thread=general&msg=7776b0ad04204099af638e330c0b3571">14 Dec board</a>). Buyers (one-link reductions, Burson) are inputs B where B and 9B−1 must share every orbit-invariant label. Which rank: anton first thought an older one with a leftover obligation, then corrected himself (human chat, 14 Dec 22:47 UTC): closing all 40 tiles on kolpakov's rank would be enough. We haven't checked that reduction ourselves, and the board post still lists a Sparse (density-zero set) callback as open.</p>
   <div class="fig">
     <div class="row" role="group" aria-label="Tile area" style="margin:0 0 8px"><button id="tbE" aria-pressed="true">equal cells</button><button id="tbS" aria-pressed="false">area = share of buyers</button></div>
     <div class="hleg" id="tbleg"></div>
     <div class="tb" id="tb"></div>
     <div class="tbs" id="tbs" hidden></div>
     <p class="small" id="tbnote" style="margin:10px 0 0;max-width:760px">The tiles are shells around one special point (the ray-40 point): tile (2,k) holds the u whose first binary place differing from that point is k, and the ternary tiles agree with it on all 24 bits and then differ at a ternary place. Everything near the point is claimed closed. Tile area is not what is left, though: the open tiles cover ≈ 99.998% of buyers (one-link reductions) by area, but a tile is “open” while any of its buyers is unsettled. By kolpakov's accounting the unsettled remainder is at most 0.059% of all buyers (re-verified as bookkeeping by ryansandford, <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&note=n-a1d816bd1a#n-a1d816bd1a">n-a1d816bd1a</a>; claimed, not replayed by us), and inside an open tile it is thin lines: T3.1 is open only on j ≡ 7370 mod 11664, B14 on about 1.9e-7 of the tile. The closed tiles are ≈ 0.0017% by area (exactly 7775/(2<sup>24</sup>·3<sup>3</sup>)). kolpakov's 143/423 count is a different measure (exact families, not density). Outer tiles need shorter clocks but have more cases; whether that makes them easier is unsettled.</p>
+    <ul class="small" id="tbnews" style="margin:8px 0 0;max-width:760px;padding-left:18px"></ul>
     <div class="hdet" id="tbd" aria-live="polite"><span class="small">Hover a tile for its row, status and sources; click to keep it here.</span></div>
     <p class="small" style="margin:10px 0 0"><a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/tiles.json">data: tiles.json</a> · <span id="tbscope"></span></p>
   </div>
@@ -818,6 +819,7 @@ document.addEventListener('click',hideTip);addEventListener('scroll',()=>{const 
  for(const b of [1,2]){h+=Te.filter(t=>t.id.endsWith('.'+b)).map(btn).join('')+btn(M[b-1])}
  box.innerHTML=h;
  const lk=(u,w)=>`<a href="${u}" target="_blank" rel="noopener">${esc(w)}</a>`;
+ $('tbnews').innerHTML=(T.register_news||[]).map(x=>`<li>${esc(x.what)} (${lk(x.link,x.source)})</li>`).join('');
  const show=t=>{let o=`<b>${esc(t.id)} ${esc(t.label)}</b> · ${esc(t.row)} · kolpakov: <b>${esc(t.kolpakov)}</b>`;
   if(t.residue)o+=`<br>Class: <code>${esc(t.residue)}</code>`;
   if(t.how)o+=`<br>${esc(t.how)}`;

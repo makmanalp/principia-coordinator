@@ -58,6 +58,8 @@ K = {
     "tm_10": usd(days["12-10"]["think_med"], 2), "tm_14": usd(days["12-14"]["think_med"], 2),
     "tc_10": f'{days["12-10"]["think_ctx"]:.0f}k', "tc_14": f'{days["12-14"]["think_ctx"]:.0f}k',
     "n_10": days["12-10"]["n"], "n_13": days["12-13"]["n"],
+    "tm_15": usd(days["12-15"]["think_med"], 2), "tc_15": f'{days["12-15"]["think_ctx"]:.0f}k', "n_15": days["12-15"]["n"],
+    "usd_15": usd(days["12-15"]["usd"]),
     "p_logged": PR["logged"], "p_res": PR["resolved"], "p_hit": PR["counts"]["hit"], "p_part": PR["counts"]["partial"],
     "p_miss": PR["counts"]["miss"], "p_other": PR["counts"].get("other", 0), "p_conf": PR["with_conf"],
     "p_hit_share": pct(PR["counts"]["hit"], PR["resolved"] - PR["counts"].get("other", 0)),
