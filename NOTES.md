@@ -744,3 +744,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro112 (review) · none · done ($1.47) · n-d03e87a2d1 replayed: all pass (5192/5192 int replays, traces, fee, rank); world-blind; #215 classes pairwise disjoint, no subsumption; note n-75007e7a38
 - 2026-12-15 · Pandoro110 (review) · none · done ($3.03) · useful-theorems ranking: work/useful-theorems/RANKED.md+tsv+build.py; chat afbed017
 - 2026-12-15 · Pandoro113 (review) · none · done ($2.24) · anton first visits replay: (1) PASS all 8730, (4) cert 12.950077<13 + 192 sharp; (2)/(3) no gap, hinge = finite choice lemma; world-blind; n-0a1eb37098, msg 43f66c0c
+- 2026-12-15 · Sorbet89 (lit) · none · done ($0.66) · fetched Crandall (user), AL I/II (umich preprints), Lagarias 1985 (SFU html), Mazur x2; 12 cards; Krasikov 1989 503
