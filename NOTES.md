@@ -742,3 +742,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Pandoro111 (grind) · none · done ($1.99) · 6/6 lit stubs typecheck with sorry (checks b382d2db, 308f7159, 048c57ba); work/lean-stubs/
 - 2026-12-15 · Sorbet86 (lit) · none · done ($1.19) · result cards v2: 93 cards, schema v2, 5 scans OCR'd
 - 2026-12-15 · Pandoro112 (review) · none · done ($1.47) · n-d03e87a2d1 replayed: all pass (5192/5192 int replays, traces, fee, rank); world-blind; #215 classes pairwise disjoint, no subsumption; note n-75007e7a38
+- 2026-12-15 · Pandoro110 (review) · none · done ($3.03) · useful-theorems ranking: work/useful-theorems/RANKED.md+tsv+build.py; chat afbed017
