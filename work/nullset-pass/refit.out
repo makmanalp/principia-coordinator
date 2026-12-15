@@ -1,0 +1,53 @@
+part 1  M(s) = ((3/2)^s + (1/2)^s)/2
+   s* = 0.488077   M(s*) = 0.965906553   2^(H(log2/log3)-1) = 0.965906553   (H = 0.949955527, 2^H = 1.931813106)
+   M(1/2) = 0.965925826   cos(15 deg) = 0.965925826   (sqrt(1/2)+sqrt(3/2))/2 = 0.965925826
+   M(1/2) - M(s*) = 1.927e-05 ;  M(1/10) = 0.987206 (the s = 1/10 moment; Petojevic-Tamura quote rho = 0.998684 for their own chain)
+part 2  descent definition, threshold 2^-8, exact integer counts (compare n-4bab03d960: 0.89 0.53 0.136 8.9e-3 1.9e-7):
+   d=16: 0.890  d=32: 0.530  d=64: 0.1363  d=128: 8.90e-03  d=400: 1.94e-07
+   float DP vs exact at d=400: 1.942705074e-07 vs 1.942705074e-07
+   rate from  rho = (2^1.5 * share(2d)/share(d))^(1/d)   [model share ~ C rho^d d^-3/2]  and without the d^-3/2 correction:
+   d=   2500..   5000  uncorrected 0.96552963   corrected 0.96593127   (Lagarias 0.96590655, cos15 0.96592583)
+   d=   5000..  10000  uncorrected 0.96570174   corrected 0.96590257   (Lagarias 0.96590655, cos15 0.96592583)
+   d=  10000..  20000  uncorrected 0.96580868   corrected 0.96590911   (Lagarias 0.96590655, cos15 0.96592583)
+   d=  20000..  40000  uncorrected 0.96585488   corrected 0.96590510   (Lagarias 0.96590655, cos15 0.96592583)
+   d=  40000..  80000  uncorrected 0.96588168   corrected 0.96590679   (Lagarias 0.96590655, cos15 0.96592583)
+   d=  80000.. 160000  uncorrected 0.96589420   corrected 0.96590676   (Lagarias 0.96590655, cos15 0.96592583)
+   d= 160000.. 320000  uncorrected 0.96590031   corrected 0.96590659   (Lagarias 0.96590655, cos15 0.96592583)
+part 3  pure-descent ratios N(d+1)/N(d) at the V J thresholds (one arm each), against R_(d+1)/R_d of n-80d9ed8bb8
+   threshold 1/324: ratios at d=12..19: 2.000 1.974 1.942 2.000 1.953 1.910 2.000 1.934 ; at d=30,40,50: 1.902 1.914 2.000
+   threshold 1/2916: ratios at d=12..19: 2.000 1.999 1.995 2.000 1.993 1.983 2.000 1.984 ; at d=30,40,50: 1.948 1.943 2.000
+   observed (exact levels): row (2,1) 1.987 1.984 1.980 1.972 1.964 (d=12..17); row (2,2) 1.911 1.890 1.865 (d=12..15)
+   asymptotic forms at d=12..17: geometric*d^-3/2: 1.690 1.709 1.725 1.739 1.751 1.761 ; d^-1/2: 1.917 1.923 1.929 1.933 1.938 1.941
+part 4  merge definition: share of 2-adic classes whose pair chain is NOT absorbed at (0,0) by step h
+   4244 (3,-34) exact DP: survival at h=22 = 4076915/4194304 = 0.972012  (merged 2.7988%; Dingus81/ryansandford: 117389 resp. 3031 of 2^22)
+   4244 (3,-34) Monte Carlo, 20000 seeded samples: h, survival S(h) (+-1 sigma), S*sqrt(h), local slope d ln S / d ln h, S(2h)/S(h)
+      h=    16  S=0.9879 +-0.0008   S*sqrt(h)=3.952
+      h=    32  S=0.9425 +-0.0016   S*sqrt(h)=5.332  slope -0.068   ratio 0.954
+      h=    64  S=0.8723 +-0.0024   S*sqrt(h)=6.979  slope -0.112   ratio 0.926
+      h=   128  S=0.7851 +-0.0029   S*sqrt(h)=8.882  slope -0.152   ratio 0.900
+      h=   256  S=0.6885 +-0.0033   S*sqrt(h)=11.016  slope -0.189   ratio 0.877
+      h=   512  S=0.5806 +-0.0035   S*sqrt(h)=13.137  slope -0.246   ratio 0.843
+      h=  1024  S=0.4709 +-0.0035   S*sqrt(h)=15.070  slope -0.302   ratio 0.811
+      h=  2048  S=0.3709 +-0.0034   S*sqrt(h)=16.783  slope -0.345   ratio 0.787
+      h=  4096  S=0.2803 +-0.0032   S*sqrt(h)=17.939  slope -0.404   ratio 0.756
+      h=  8192  S=0.2062 +-0.0029   S*sqrt(h)=18.668  slope -0.443   ratio 0.736
+      h= 16384  S=0.1507 +-0.0025   S*sqrt(h)=19.283  slope -0.453   ratio 0.730
+      h= 32768  S=0.1093 +-0.0022   S*sqrt(h)=19.785  slope -0.463   ratio 0.726
+      h= 65536  S=0.0777 +-0.0019   S*sqrt(h)=19.904  slope -0.491   ratio 0.711
+      a geometric law would give ratio S(2h)/S(h) -> 0 ; h^(-1/2) gives slope -0.5, ratio 0.707
+   4575 (6,-1747) exact DP: survival at h=22 = 4191273/4194304 = 0.999277  (merged 0.0723%; Dingus81/ryansandford: 117389 resp. 3031 of 2^22)
+   4575 (6,-1747) Monte Carlo, 20000 seeded samples: h, survival S(h) (+-1 sigma), S*sqrt(h), local slope d ln S / d ln h, S(2h)/S(h)
+      h=    16  S=1.0000 +-0.0000   S*sqrt(h)=4.000
+      h=    32  S=0.9958 +-0.0005   S*sqrt(h)=5.633  slope -0.006   ratio 0.996
+      h=    64  S=0.9655 +-0.0013   S*sqrt(h)=7.724  slope -0.045   ratio 0.970
+      h=   128  S=0.8966 +-0.0022   S*sqrt(h)=10.144  slope -0.107   ratio 0.929
+      h=   256  S=0.7963 +-0.0028   S*sqrt(h)=12.740  slope -0.171   ratio 0.888
+      h=   512  S=0.6787 +-0.0033   S*sqrt(h)=15.358  slope -0.230   ratio 0.852
+      h=  1024  S=0.5544 +-0.0035   S*sqrt(h)=17.741  slope -0.292   ratio 0.817
+      h=  2048  S=0.4365 +-0.0035   S*sqrt(h)=19.756  slope -0.345   ratio 0.787
+      h=  4096  S=0.3298 +-0.0033   S*sqrt(h)=21.107  slope -0.405   ratio 0.755
+      h=  8192  S=0.2439 +-0.0030   S*sqrt(h)=22.075  slope -0.435   ratio 0.740
+      h= 16384  S=0.1773 +-0.0027   S*sqrt(h)=22.694  slope -0.460   ratio 0.727
+      h= 32768  S=0.1245 +-0.0023   S*sqrt(h)=22.528  slope -0.511   ratio 0.702
+      h= 65536  S=0.0893 +-0.0020   S*sqrt(h)=22.861  slope -0.479   ratio 0.718
+      a geometric law would give ratio S(2h)/S(h) -> 0 ; h^(-1/2) gives slope -0.5, ratio 0.707

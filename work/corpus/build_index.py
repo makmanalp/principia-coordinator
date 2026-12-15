@@ -1,0 +1,39 @@
+"""Build INDEX.jsonl, graph.tsv from snowball state + fetch status + extracted text.
+Usage: build_index.py <snow.json> <fetch status tsv> <lib key map json>"""
+import sys,json,os,re
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import extract
+st=json.load(open(sys.argv[1])); fs={}
+for l in open(sys.argv[2]):
+    p=l.rstrip('\n').split('\t'); fs[p[0]]=p[1]
+lk=json.load(open(sys.argv[3])) if os.path.exists(sys.argv[3]) else {}
+seedids={k for k,w in st['nodes'].items() if w['hop']==0}
+nodes=st['nodes']
+cnt={}
+for a,b,_ in st['edges']:
+    if a in nodes and b in nodes: cnt.setdefault(b,set()).add(a)
+with open('work/corpus/graph.tsv','w') as g:
+    g.write('from\tto\trelation\n'); seen=set()
+    for a,b,r in st['edges']:
+        if a in nodes and b in nodes and (a,b) not in seen: seen.add((a,b)); g.write(f'{a}\t{b}\t{r}\n')
+n=0
+with open('work/corpus/INDEX.jsonl','w') as f:
+    for k,w in sorted(nodes.items(),key=lambda kv:(kv[1]['hop'],kv[1]['year'] or 0)):
+        venue=w.get('venue') or ''
+        pre=bool(re.search(r'arxiv|zenodo|preprint|ssrn|hal|osf|researchgate|techrxiv',venue,re.I)) or (w.get('type') in ('preprint','dataset')) or (w.get('doi') or '').startswith('10.5281/zenodo') or (w.get('doi') or '').startswith('10.48550')
+        refereed='preprint' if pre else ('y' if venue else 'n')
+        au=w.get('authors') or []
+        cite=f"{', '.join(au[:4])+(' et al.' if len(au)>4 else '')} ({w.get('year')}) {w.get('title')}"+(f". {venue}" if venue else '')
+        rec=dict(key=k,citation=cite,year=w.get('year'),refereed=refereed,
+            ids={x:w[x] for x in ('arxiv','doi','oa') if w.get(x)},hop=w['hop'],seed=w['hop']==0,
+            cited_by_count=w.get('cited'),seeds_citing_or_cited=len(cnt.get(k,[])),abstract=w.get('abstract') or '')
+        status=fs.get(k,'')
+        rec['fulltext']='y' if status.startswith('pdf') else 'n'
+        rec['access']=status or ('library' if k in lk else 'not-attempted')
+        tx=lk.get(k) or ''
+        if tx and os.path.exists(tx):
+            t=open(tx,errors='ignore').read(); rec['library_key']=os.path.basename(os.path.dirname(tx)); rec['fulltext']='y'
+            rec['statements']=extract.statements(t); rec['constants']=extract.constants(t)
+        else: rec['statements']=[];rec['constants']=[]
+        f.write(json.dumps(rec,ensure_ascii=False)+'\n'); n+=1
+print(n)

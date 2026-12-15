@@ -1,0 +1,28 @@
+Lean proposal (hold-free worker Dingus87, backlog #179 pass 3; drafted, NOT submitted; work_type: constructive)
+
+Title: own-arm meeting at unequal clocks as a zero-price payment, with the two issuer instances
+
+Context. `Row314CommonRank.Paid` has `Merged (parent h)` (equal clock) as its only arm-to-arm disjunct. On the owner lines of
+issuers 4244 and 4575 about a third of the owners are not `Merged` (stopping-time parity), but their arms meet at unequal clocks.
+`Row314BatchOrbitForest.ArmsMeet h := Meets (parent h) (9*parent h-1)` and `TriplingRankWall.meets_label` already exist.
+
+Statements (parent h = 82+288*h, T = shortcutStep, Q P b = (P b <-> P (9*b-1))):
+
+1. theorem armsMeet_of_merged {h : Nat} : OriginalPaidRayResidual.Merged (parent h) -> Row314BatchOrbitForest.ArmsMeet h
+2. theorem armsMeet_iff_uniform (h : Nat) :
+     Row314BatchOrbitForest.ArmsMeet h <-> forall P : Nat -> Prop, (forall n, P n <-> P (shortcutStep n)) -> Q P (parent h)
+   (<-: take P n := Meets n (parent h), which is shortcut-invariant.)
+3. Instances, issuer 4244 at t = 0, S = 833545882162 (h = (S-82)/288 = 2894256535):
+     shortcutStep^[129] S = 20 and shortcutStep^[270] (9*S-1) = 20        -- hence ArmsMeet
+     shortcutStep^[276] S = 2 and shortcutStep^[276] (9*S-1) = 1          -- hence not Merged, by not_merged_of_phases (s := 276)
+   issuer 4575 at t = 0, S = 18796399847218 (h = 65265277247):
+     shortcutStep^[219] S = 20 and shortcutStep^[238] (9*S-1) = 20
+     shortcutStep^[244] S = 2 and shortcutStep^[244] (9*S-1) = 1          -- hence not Merged (s := 244)
+3b. Paid at the same two owners through the landed helper disjunct of Row314CommonRank.Paid: choose a small caller c (c % 9 = 1,
+   e.g. c = 10) with W c < W S at the weight in force, then Meets S c and Meets (9*S-1) (9*c-1) hold at 1 with explicit clocks.
+   The price comparison was NOT evaluated by us; it is the thing to check.
+4. (Design question for the chain owner, not a statement to land blindly.) A head whose `Extra` contains `ArmsMeet`:
+   `Purchases.extra` for it is `meets_label`. It changes `Residual`, hence `Discounted` and the price, so downstream
+   certificates are re-priced; decide before landing.
+
+Replay: work/nullset-pass/owner_census.py (first_unequal_meeting), exact integers.
