@@ -25,7 +25,7 @@
   - Exact for the qualitative claim. Korec restates Terras's set as {y | ∃n, Tⁿ(y) < y}, which is our formula.
   - Omitted: Terras's finer content, namely the distribution function of the stopping time and the coefficient stopping time.
   - n = 0 counts in neither, because `positiveStartsFraction` starts at 1.
-- **Closest landed theorem:** `CollatzConjecture.DescentDensity.tendsto_meetsSmaller_fraction` (DescentDensityOne.lean). **Relation: cousin, and weaker than the stub.**
+- **Closest landed theorem:** `CollatzConjecture.DescentDensity.tendsto_meetsSmaller_fraction` (DescentDensityOne.lean). **Relation (updated 15 Dec): proved.** Landed as `CollatzConjecture.TerrasDescentDensity.terras1976_finite_stopping_time_density_one` in Collatz/Community/Ledger/TerrasDescentDensity.lean (Pandoro115, check 734b2c1c), same statement as this stub. Before that: cousin, and weaker than the stub.
   - That file proves `shortcutStep^[5m] n < n` for most n along the way, but it only exports `MeetsSmaller`, i.e. the orbit meets a smaller start's orbit. Finite stopping time implies MeetsSmaller.
   - Proving the stub from it would mean re-exporting the intermediate descent statement.
 
