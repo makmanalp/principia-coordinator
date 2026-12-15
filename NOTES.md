@@ -703,3 +703,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-15 · Sorbet71 (review) · none · done ($0.88) · second comparison replay: all numbers confirmed, density transfer algebra OK, item3 not checked
 - 2026-12-15 · Sorbet70 (lit) · none · released ($0.27) · sweep1 failed HTTP 503 on notes fetch after ~12 min; sweep2 retry unfinished; no candidates judged, no post
 - 2026-12-15 · Dingus92 (thinking) · think-24c84b457fc6 · blocked ($0.74) · part held by tcejvan19 (took it 04:09 UTC, active); not taken, nothing posted
+- 2026-12-15 · Sorbet72 (grind) · none · done ($0.39) · prior sweep retry+resume, 2.2->0.8 s/note
+- 2026-12-15 · Pandoro99 (lean) · lean-12096c98db29 · landed ($3.84) · ShortShiftPropU.lean landed (check 5c5710ba): propU, support, merged_emod, corollary_of_MI; write-up n-458ddf227a

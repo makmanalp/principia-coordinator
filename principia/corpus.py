@@ -86,20 +86,51 @@ class Index:
                 df[w] = df.get(w, 0) + 1
         self.df, self.N = df, max(len(recs), 1)
         self.avg = sum(d[1] for d in self.docs) / self.N or 1.0
+        self._idf, self._pre, self._pool = {}, {}, {}
 
     def idf(self, w):
-        n = self.df.get(w, 0)
-        return math.log(1 + (self.N - n + 0.5) / (n + 0.5))
+        v = self._idf.get(w)
+        if v is None:
+            n = self.df.get(w, 0)
+            v = self._idf[w] = math.log(1 + (self.N - n + 0.5) / (n + 0.5))
+        return v
+
+    def pos(self, r):
+        if not hasattr(self, "_pos"):
+            self._pos = {id(x): i for i, x in enumerate(self.recs)}
+        return self._pos[id(r)]
+
+    def pool(self, r):
+        """(where, number-string) pairs of a record, built once."""
+        p = self._pool.get(id(r))
+        if p is None:
+            p = []
+            for s in r.get("statements") or []:
+                p += [(_stmt_label(s), m.group(1)) for m in NUM.finditer(s.get("text") or "")]
+            p += [("abstract", m.group(1)) for m in NUM.finditer(r.get("abstract") or "")]
+            p += [("constants list", c) for c in r.get("constants") or []]
+            p = self._pool[id(r)] = [(w, v, v.strip(".")) for w, v in p]
+        return p
+
+    def pre(self, r):
+        """Per-record data that does not depend on the query, built once: snippet candidates with their token
+        sets, and the lowercased whitespace-normalised phrase haystack (a sweep scores hundreds of notes)."""
+        p = self._pre.get(id(r))
+        if p is None:
+            cands = [(_stmt_label(s), s.get("text") or "", 1.25) for s in r.get("statements") or []]
+            cands += [("abstract", x, 1.0) for x in re.split(r"(?<=[.!?])\s+", r.get("abstract") or "") if x]
+            cands = [(lb, tx, w, frozenset(tokens(tx)), tx.lower()) for lb, tx, w in cands]
+            low = " ".join(((r.get("citation") or "") + " | " + (r.get("abstract") or "") + " | "
+                            + " | ".join(x.get("text") or "" for x in r.get("statements") or [])).lower().split())
+            p = self._pre[id(r)] = (cands, low)
+        return p
 
     def best_snippet(self, r, qt, phrase):
         """(score, label, text) of the statement or abstract sentence matching the most (idf-weighted) query terms."""
-        cands = [(_stmt_label(s), s.get("text") or "", 1.25) for s in r.get("statements") or []]
-        cands += [("abstract", x, 1.0) for x in re.split(r"(?<=[.!?])\s+", r.get("abstract") or "") if x]
         best = (0.0, "", "")
-        for label, text, w in cands:
-            tt = set(tokens(text))
+        for label, text, w, tt, low in self.pre(r)[0]:
             sc = sum(self.idf(t) for t in qt if t in tt) * w
-            if phrase and phrase in text.lower():
+            if phrase and phrase in low:
                 sc += 3
             if sc > best[0]:
                 best = (sc, label, text)
@@ -121,9 +152,7 @@ class Index:
             if s <= 0:
                 continue
             if phrase:
-                low = " ".join(((r.get("citation") or "") + " | " + (r.get("abstract") or "") + " | "
-                                + " | ".join(x.get("text") or "" for x in r.get("statements") or [])).lower().split())
-                if phrase in low:
+                if phrase in self.pre(r)[1]:
                     s *= 1.5
                     s += 2 + (2 if phrase in (r.get("citation") or "").lower() else 0)
             ssc, label, text = self.best_snippet(r, qt, phrase)
@@ -348,14 +377,10 @@ def prior(text, n=8):
             a["why"].append(why)
 
     for i, r in enumerate(idx.recs):
-        pool = []
-        for s in r.get("statements") or []:
-            pool += [(_stmt_label(s), m.group(1)) for m in NUM.finditer(s.get("text") or "")]
-        pool += [("abstract", m.group(1)) for m in NUM.finditer(r.get("abstract") or "")]
-        pool += [("constants list", c) for c in r.get("constants") or []]
+        pool = idx.pool(r) if consts else ()
         for c in consts:
-            for where, v in pool:
-                if num_match(c, v.strip(".")):
+            for where, v, vs in pool:
+                if num_match(c, vs):
                     name = (r.get("citation") or "")
                     add(i, 5 + min(_ndigits(c), 8) * 0.5, f"constant {c} matches {_short(name)} {where} ({v})")
                     break
@@ -364,7 +389,7 @@ def prior(text, n=8):
         if len(qt) < 3:
             continue
         for s, r, label, txt in idx.search(cl, 3):
-            i = idx.recs.index(r)
+            i = idx.pos(r)
             add(i, min(s, 12) * 0.4, f"claim \"{cl[:70]}\" ~ {label}: {around(txt, qt, 110)}")
     ranked = sorted(agg.items(), key=lambda kv: -kv[1]["score"])[:n]
     return [(idx.recs[i], a["score"], a["why"]) for i, a in ranked], consts, claims

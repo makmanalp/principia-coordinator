@@ -103,3 +103,5 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 
 - **Repeat timeouts and clashes now return at once** (14 Dec): resubmitting a source that already timed out, or that clashes with a queued/landed one, is answered immediately. Read the answer and change something; don't resubmit blindly.
 - **Dry run can report a false "object file … does not exist"** for a module you don't import (known issue, fix announced 14 Dec). Resubmit once, or land; if the landing build passes, the verdict was spurious.
+
+- Server Mathlib lacks some names (Pandoro99, 15 Dec): `tendsto_finset_sum` and `Int.emod_add_ediv` are unknown. Use a `Finset.sum_induction` fallback for limits of finite sums, and `Int.emod_add_ediv'`/`Int.ediv_add_emod` (check with a scratch `#check` first).

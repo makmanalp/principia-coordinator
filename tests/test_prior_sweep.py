@@ -71,3 +71,105 @@ def test_tsv_and_main(tmp_path, monkeypatch, capsys):
     assert "3 note(s) swept, 1 over" in capsys.readouterr().out
     assert len(json.loads((tmp_path / "st.json").read_text())["swept"]) == 3
     assert ps.main(["--sweep", "--authors", "bogus"]) == 2
+
+
+# ---- retry, resume, atomic state
+
+import urllib.error  # noqa: E402
+
+import pytest  # noqa: E402
+
+
+def http503():
+    return urllib.error.HTTPError("u", 503, "Service Unavailable", {}, None)
+
+
+def test_with_retry_503_then_ok():
+    calls, naps = [], []
+
+    def flaky():
+        calls.append(1)
+        if len(calls) < 3:
+            raise http503()
+        return "ok"
+
+    assert ps.with_retry(flaky, sleep=naps.append) == "ok"
+    assert naps == [2, 5]
+
+
+def test_with_retry_gives_up_and_skips_4xx():
+    naps = []
+    with pytest.raises(urllib.error.HTTPError):
+        ps.with_retry(lambda: (_ for _ in ()).throw(http503()), sleep=naps.append)
+    assert naps == [2, 5, 15, 40]
+    naps.clear()
+    with pytest.raises(urllib.error.HTTPError):
+        ps.with_retry(lambda: (_ for _ in ()).throw(urllib.error.HTTPError("u", 404, "nf", {}, None)), sleep=naps.append)
+    assert naps == []
+
+
+def test_sweep_retries_fetch_and_skips_persistent_failure(tmp_path):
+    hits = {"n-aaaaaaaaaa": 0}
+
+    def body(nid):
+        if nid == "n-aaaaaaaaaa":
+            hits[nid] += 1
+            if hits[nid] < 3:
+                raise http503()
+        if nid == "n-bbbbbbbbbb":
+            raise http503()
+        return BODY[nid]
+
+    sp, tp = tmp_path / "s.json", tmp_path / "c.tsv"
+    rows, n, _, new = ps.sweep(since_last=True, state_path=sp, search=search, body_fn=body, prior_fn=fake_prior,
+                               now=1_700_000_300, min_score=20, tsv_path=tp, sleep=lambda s: None)
+    assert [r["note"] for r in rows] == ["n-aaaaaaaaaa"] and n == 2
+    assert [x["note"] for x in new["skipped"]] == ["n-bbbbbbbbbb"] and "503" in new["skipped"][0]["reason"]
+    assert "n-bbbbbbbbbb" not in new["swept"]
+    # high-water mark stays below the failed note so the next run retries it
+    assert new["last"] < ps.iso(NOTES[1]["created_at"])
+    assert json.loads(sp.read_text())["swept"] == ["n-aaaaaaaaaa", "n-cccccccccc"]
+
+
+def test_resume_after_interruption(tmp_path):
+    sp, tp = tmp_path / "s.json", tmp_path / "c.tsv"
+    seen = []
+
+    def dying(nid):
+        seen.append(nid)
+        if nid == "n-cccccccccc":
+            raise KeyboardInterrupt  # not an Exception: kills the sweep like ^C
+        return BODY[nid]
+
+    with pytest.raises(KeyboardInterrupt):
+        ps.sweep(since_last=True, state_path=sp, search=search, body_fn=dying, prior_fn=fake_prior,
+                 now=1_700_000_300, min_score=20, tsv_path=tp)
+    st = json.loads(sp.read_text())
+    assert st["swept"] == ["n-aaaaaaaaaa", "n-bbbbbbbbbb"] and st["last"] != ps.iso(NOTES[2]["created_at"])
+    assert tp.read_text().count("n-aaaaaaaaaa") == 1  # row of the finished note already on disk
+    seen.clear()
+    rows, n, _, new = ps.sweep(since_last=True, state_path=sp, search=search, body_fn=lambda i: seen.append(i) or BODY[i],
+                               prior_fn=fake_prior, now=1_700_000_300, min_score=20, tsv_path=tp)
+    assert seen == ["n-cccccccccc"] and n == 1 and len(new["swept"]) == 3
+    assert tp.read_text().count("n-aaaaaaaaaa") == 1 and tp.read_text().startswith("note\t")
+
+
+def test_state_write_is_atomic(tmp_path, monkeypatch):
+    sp = tmp_path / "s.json"
+    ps.save_state({"last": "A", "swept": ["n-1"]}, sp)
+
+    def boom(src, dst):
+        raise OSError("killed before rename")
+
+    monkeypatch.setattr(ps.paths.os if hasattr(ps.paths, "os") else __import__("os"), "replace", boom)
+    with pytest.raises(OSError):
+        ps.save_state({"last": "B", "swept": ["n-1", "n-2"]}, sp)
+    assert json.loads(sp.read_text()) == {"last": "A", "swept": ["n-1"]}  # old state intact, never truncated
+
+
+def test_progress_every_25(tmp_path, capsys):
+    many = [{"id": f"n-{i:010x}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(26)]
+    ps.sweep(since_last=True, state_path=tmp_path / "s.json", search=lambda *a, **k: {"notes": many},
+             body_fn=lambda i: "x", prior_fn=fake_prior, now=1_700_000_300, clock=iter(range(0, 999, 2)).__next__)
+    err = capsys.readouterr().err
+    assert "sweep 25/26 notes" in err and "ETA" in err and "sweep 26/26" in err
