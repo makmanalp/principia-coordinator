@@ -3,7 +3,8 @@
 
 The local, network-free parts (rosetta from docs/ROSETTA.md, the cheap-tests matrix, the barriers table)
 are re-read from their sources on every build and written back into data.json; the graph and the forest
-come from data.json as build_data.py last wrote them.  Run from anywhere:  python3 -I work/viz-ideas/build_site.py
+come from data.json as build_data.py last wrote them. Also refreshed: kg (Rosetta rows with a knowledge-graph
+match, read from work/kg/data.json) and survey (survey.json, the "Project vs the literature" section).  Run from anywhere:  python3 -I work/viz-ideas/build_site.py
 """
 import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
@@ -13,6 +14,8 @@ import build_data  # noqa: E402
 dpath = os.path.join(here, "data.json")
 data = json.load(open(dpath, encoding="utf-8"))
 data["rosetta"] = build_data.rosetta()
+data["kg"] = build_data.kg_links(data["rosetta"])  # Rosetta slug -> knowledge-graph link (work/kg/data.json)
+data["survey"] = build_data.survey(data["rosetta"])
 data["matrix"] = build_data.matrix()
 data["barriers"] = build_data.barriers()
 data["tiles"] = build_data.tiles()
@@ -25,4 +28,5 @@ assert s.count("/*DATA*/") == 1
 d = d.replace("</", "<\\/")  # keep the JSON from closing the script tag
 open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(s.replace("/*DATA*/", d))
 print("index.html", len(s) + len(d), "bytes | rosetta", len(data["rosetta"]), "| matrix", len(data["matrix"]["cells"]),
-      "| barriers", len(data["barriers"]["cells"]), "+", len(data["barriers"]["special"]), "special | tiles", len(data["tiles"]["tiles"]))
+      "| barriers", len(data["barriers"]["cells"]), "+", len(data["barriers"]["special"]), "special | tiles", len(data["tiles"]["tiles"]),
+      "| kg links", len(data["kg"]), "| survey rows", len(data["survey"]["rows"]))

@@ -20,6 +20,7 @@ header{padding:10px max(16px,2vw) 8px;display:flex;flex-wrap:wrap;gap:4px 22px;a
 h1{font-weight:300;font-size:clamp(28px,2.8vw,38px);line-height:1.05;margin:0;letter-spacing:-.01em}
 #figs{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;padding-bottom:4px}
 #figs b{color:var(--ink);font-weight:600;font-size:17px}
+#xlinks{font-size:13px;color:var(--mute);flex-basis:100%;margin:-2px 0 2px}#xlinks a{color:var(--sky)}
 #controls{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{background:none;border:0;padding:0 12px;min-height:38px;cursor:pointer;color:var(--mute);font-size:14px}
@@ -143,6 +144,7 @@ code{overflow-wrap:anywhere}
 <header>
   <h1>Collatz project: knowledge graph</h1>
   <div id="figs">Loading the project's notes, Lean files and parts…</div>
+  <div id="xlinks">Terms explained in the <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#rosetta" target="_blank" rel="noopener">Rosetta stone ↗</a> · how our methods compare with published work: <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#survey" target="_blank" rel="noopener">Project vs the literature ↗</a></div>
   <div id="controls">
     <div class="grp"><span class="lab">Group by</span><div class="seg" id="lmode">
       <button data-v="cluster" aria-pressed="true">Direction</button><button data-v="field" aria-pressed="false">Math field</button><button data-v="who" aria-pressed="false">Contributor</button><button data-v="time" aria-pressed="false">Time</button></div></div>
@@ -222,6 +224,8 @@ const REL={cite:['cites','cited by'],lean:['names file','named by'],decl:['names
 const ETYPE={cite:'cites',lean:'names file',decl:'names declaration in',landed:'landed as',part:'part of',partlean:'part lands',paper:'cites paper',rosetta:'Rosetta row','rosetta-term':'Rosetta row (term match)'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
+// node id -> Rosetta row slug on the ideas page (#rosetta-<slug>), filled in by build_site.py from docs/ROSETTA.md
+const ROS=/*ROS*/{};const IDEAS='https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr';
 const fmtD=ms=>{if(!ms)return '';const d=new Date(ms);return d.toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC'};
 const fmtDay=ms=>new Date(ms).toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'});
 let D,N,E,adj,CL,FL,AUT,NOTH=0;
@@ -407,7 +411,7 @@ function renderStatic(){
 }
 function updCount(){const qc=$('qcount');if(!query){qc.textContent='';return}const k=N.filter(n=>visible(n)&&matchQ(n)).length;qc.textContent=k+(k===1?' match':' matches')}
 const clMatch=i=>{if(!query)return -1;const c=CL[i];const k=N.filter(n=>n.c===i&&visible(n)&&matchQ(n)).length;return (c.name+' '+c.blurb).toLowerCase().includes(query)?Math.max(k,0)+0.5:k};
-function matchQ(n){const q=query;return n.t.toLowerCase().includes(q)||(n.a||'').toLowerCase().includes(q)||n.id.toLowerCase().includes(q)||(n.path||'').toLowerCase().includes(q)}
+function matchQ(n){const q=query;return n.t.toLowerCase().includes(q)||(n.a||'').toLowerCase().includes(q)||n.id.toLowerCase().includes(q)||(n.path||'').toLowerCase().includes(q)||(n.term||'').toLowerCase().includes(q)}
 
 let QT=null,qtV=-1;
 function nodeAt(mx,my){ // quadtree over node positions, rebuilt only when they move
@@ -452,7 +456,7 @@ function onF(noHash){
   if(sel<0)showIntro();
   drawLegend();renderDirs();renderFields();if(!noHash)writeHash();fit(true);draw();
 }
-let lastHash='';
+let lastHash='',setQ=null;
 function writeHash(){
   const t=[];F.d.forEach(v=>t.push('d'+v));F.m.forEach(v=>t.push('m'+(v<0?'n':v)));F.w.forEach(v=>t.push('w'+(v==='o'?'o':AUT.indexOf(v))));
   if(cmode!=='dir')t.push('c'+cmode);if(lmode!=='cluster')t.push('l'+lmode);if(!xout)t.push('xin');if(sel>=0)t.push('s'+sel);
@@ -460,7 +464,13 @@ function writeHash(){
   try{history.replaceState(null,'',lastHash?'#'+lastHash:location.pathname+location.search)}catch(e){try{location.hash=lastHash}catch(e2){}}
 }
 function readHash(){
-  const s=decodeURIComponent((location.hash||'').slice(1));if(s===lastHash)return;lastHash=s;
+  // links from outside (the ideas page's Rosetta rows): #node=<id> selects a node, #q=<text> fills the Find box ('+' = space)
+  const raw=(location.hash||'').slice(1),lk=/^(node|q)=(.+)$/.exec(raw);
+  if(lk){if(raw===lastHash)return;lastHash=raw;let v;try{v=decodeURIComponent(lk[2].replace(/\+/g,' '))}catch(e){v=lk[2]}
+    if(lk[1]==='node'){const i=N.findIndex(n=>n.id===v);if(i>=0){if(!visible(N[i])&&N[i].k&&$('kinds')){const b=$('kinds').querySelector(`[data-k="${N[i].k}"][aria-pressed="false"]`);if(b)b.click()}showNode(i,{noHash:1,center:1})}}
+    else if(setQ){setQ(v);const hits=N.map((n,i)=>i).filter(i=>visible(N[i])&&matchQ(N[i]));if(hits.length===1)showNode(hits[0],{noHash:1,center:1})}
+    return}
+  const s=decodeURIComponent(raw);if(s===lastHash)return;lastHash=s;
   F.d.clear();F.m.clear();F.w.clear();let cm='dir',lm='cluster',sv=-1,xo=true;
   for(const tk of s.split('-')){if(!tk)continue;const a=tk[0],v=tk.slice(1);
     if(a==='d'){if(v==='s')F.d.add('s');else if(/^\d+$/.test(v)&&+v<CL.length)F.d.add(+v)}
@@ -506,6 +516,7 @@ function showNode(i,opts={}){
   if(n.k==='x')links.push([n.id.startsWith('X:arXiv')?'arXiv':'doi.org',n.u]);
   if(n.k==='r')(n.lk||[]).forEach(u=>links.push([u.replace('https://','').replace('arxiv.org/abs/','arXiv ').replace('doi.org/','doi '),u]));
   if(n.k==='n'&&n.pt)links.push(['Its part: '+n.pt,null,n.pt]);
+  if(ROS[n.id])links.push(['Rosetta',IDEAS+'#rosetta-'+ROS[n.id]]);
   let extra='';
   if(n.k==='r')extra=`<p class="meta">Rosetta row ${esc(n.row)} · ${esc(n.ch.replace('Rosetta · ',''))}</p><p class="ex"><b>Project term:</b> ${esc(n.term)}<br><b>External:</b> ${esc(n.t)}<br><b>Status:</b> ${esc(n.rs)}</p>`;
   if(n.k==='p')extra=`<p class="meta">Status: <b>${esc(n.st)}</b>${n.rt?' · route '+esc(n.rt):''}${n.dn?' · done '+esc(fmtD(n.dn)):''}</p>`;
@@ -652,6 +663,7 @@ function init(d){
   $('zout').onclick=()=>d3.select(cv).transition().call(zoom.scaleBy,1/1.5);
   $('zfit').onclick=()=>fit(true);
   let qt=0;const onQ=()=>{updCount();renderDirs();renderFields();if(!$('p-node').hidden){sel>=0?showNode(sel,{keepTab:1}):showIntro()}draw()};
+  setQ=v=>{$('q').value=v;query=v.trim().toLowerCase();onQ()};
   $('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();clearTimeout(qt);qt=setTimeout(onQ,160)});
   $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&query){const i=N.findIndex(n=>visible(n)&&matchQ(n));if(i>=0)showNode(i,{center:1})}if(e.key==='Escape'){e.target.value='';query='';onQ()}});
   for(const k of ['node','dir','field','about'])$('t-'+k).onclick=()=>setTab(k);

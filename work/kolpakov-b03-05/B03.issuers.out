@@ -1,0 +1,4 @@
+B03 by issuer: 1978 issuers ; union 0.01630392 ; exactly one issuer 0.01381665 ; >=2 issuers 0.00248727 ; none 0.98369608
+top 10 sole issuers (density in j): node48 0.00195, carry:b243_23 0.00195, node2430 0.000651, node1967 0.000488, carry:b729_14 0.000442, node142 0.000324, node3370 0.000324, carry:b729_297 0.000245, carry:b729_179 0.000244, carry:b2187_114 0.000244
+top-10 share of the sole total: 0.497 ; issuers needed for half of it: 11
+node4575: degree 2.323e-08 ; sole 2.29e-08

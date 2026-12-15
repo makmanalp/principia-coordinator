@@ -676,3 +676,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-14 · Sorbet58 (exploration) · none · done ($0.22) · rosetta lint: no cross-row gloss borrowing (#178)
 - 2026-12-14 · Dingus81 (thinking) · none · done ($4.50) · critic n-bae429472c: ryansandford a.e. absorption (4244/4575) confirmed, Green=1 so 220 stands; equal-clock residual is 35-40% of t<20000; reflection test t=-1 different cycles; remainder circular
 - 2026-12-14 · Dingus82 (thinking) · none · done ($5.09) · Reply to anton on finite certification: findings n-4bab03d960 + chat 483adcfc (world test on tables, K/2^d digit counts, unbounded-clock lines; offer of label-free floor table)
+- 2026-12-15 · Pandoro93 (thinking) · none · done ($6.03) · B03/B04/B05 incidence replay: B03+B05 exact match to ryansandford, B04 differs by 74 Wide-book Carry targets (6.6e-5); licence filters cut Mark/Shield-capable to <=2.8e-4/2.8e-4/5.0e-4; posted n-db9a2af621
+- 2026-12-15 · Pandoro94 (exploration) · none · done ($3.18) · ideas page survey section + Rosetta<->KG crosslinks, commit 0b8cf2df

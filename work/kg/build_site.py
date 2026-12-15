@@ -1,9 +1,39 @@
 #!/usr/bin/env python3 -I
-"""Pandoro71 (#147): index.html from index.src.html (the page fetches data.json beside it; run build_data.py first)."""
-import json, os
+"""Pandoro71 (#147), Pandoro94: index.html from index.src.html (the page fetches data.json beside it; run build_data.py
+first). Also inlines ROS, node id -> Rosetta row slug on the ideas page (#rosetta-<slug>, slugs from
+work/viz-ideas/build_data.py): outside-idea nodes by their term, other nodes whose label is a Rosetta key or term head."""
+import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(here, "..", "viz-ideas"))
+import build_data as ideas  # noqa: E402  (work/viz-ideas/build_data.py: rosetta(), plain_term(), search_phrase())
+
+
+def ros_links(nodes, rows):
+    norm = lambda s: re.sub(r"\s+", " ", ideas.plain_term(s).lower())
+    by_term = {norm(r["term"]): r["slug"] for r in rows}
+    heads = {}
+    for r in rows:  # label heads: the key label and the term up to its first parenthesis / comma / slash
+        for h in (r.get("key"), ideas.search_phrase(r)):
+            if h and len(h) >= 4:
+                heads.setdefault(norm(h), r["slug"])
+    out = {}
+    for n in nodes:
+        if n.get("k") == "r" and n.get("term"):
+            t = norm(n["term"])
+            sl = by_term.get(t) or next((v for k, v in by_term.items() if min(len(k), len(t)) >= 24 and k[:24] == t[:24]), None)
+        else:
+            sl = heads.get(norm(re.sub(r"\.lean$", "", n.get("t", ""))))
+        if sl:
+            out[n["id"]] = sl
+    return out
+
+
 s = open(os.path.join(here, "index.src.html"), encoding="utf-8").read()
 d = json.load(open(os.path.join(here, "data.json"), encoding="utf-8"))
 assert {"nodes", "edges", "clusters", "fields", "snap"} <= set(d), "data.json incomplete"
+ros = ros_links(d["nodes"], ideas.rosetta())
+assert s.count("/*ROS*/{}") == 1
+s = s.replace("/*ROS*/{}", json.dumps(ros, ensure_ascii=False, separators=(",", ":")))
 open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(s)
-print("index.html", len(s), "bytes; data.json", len(d["nodes"]), "nodes", len(d["edges"]), "edges")
+print("index.html", len(s), "bytes; data.json", len(d["nodes"]), "nodes", len(d["edges"]), "edges; Rosetta links", len(ros),
+      "(%d outside ideas)" % sum(1 for k in ros if k.startswith("R:")))

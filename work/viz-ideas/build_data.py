@@ -47,7 +47,81 @@ def rosetta():
         if key is not None:
             r["key"] = key
         rows.append(r)
+    seen = set()
+    for r in rows:  # stable plain-name anchors #rosetta-<slug> (the key label if any, else the term's first words)
+        base = row_slug(r.get("key") or r["term"])
+        sl, i = base, 2
+        while sl in seen:
+            sl, i = "%s-%d" % (base, i), i + 1
+        seen.add(sl)
+        r["slug"] = sl
     return rows
+
+
+def plain_term(s):
+    """A term cell without markdown: **x** -> x, `x` -> x, $x$ -> x."""
+    return re.sub(r"[*`$]", "", s).strip()
+
+
+def row_slug(s, words=4):
+    """Plain-name anchor for a Rosetta row: lowercase ASCII words joined by '-', at most `words` words."""
+    w = re.findall(r"[a-z0-9]+", plain_term(s).lower())
+    return "-".join(w[:words]) or "row"
+
+
+def search_phrase(r):
+    """What a term search on the knowledge graph should look for: the key label, else the term up to its
+    first parenthesis, comma, slash, semicolon or '='; None when that is shorter than 4 characters."""
+    t = plain_term(r.get("key") or r["term"])
+    t = re.split(r"\s*(?:\(|,|;| / |=|<->|<=>|~)\s*", t)[0].strip(' "')
+    return t if len(t) >= 4 else None
+
+
+def kg_links(rows, kg_path=None):
+    """Which Rosetta rows have matches in the knowledge graph (work/kg/data.json): an outside-idea node with the
+    same term gives {"node": id}; else a term search that hits notes / Lean files / parts gives {"q": phrase}.
+    The KG's Find box matches title, author, id, file path and a Rosetta node's term, case-insensitively."""
+    kg_path = kg_path or os.path.join(ROOT, "work/kg/data.json")
+    if not os.path.exists(kg_path):
+        return {}
+    nodes = json.load(open(kg_path, encoding="utf-8"))["nodes"]
+    norm = lambda s: re.sub(r"\s+", " ", plain_term(s).lower())
+    by_term = {norm(n["term"]): n["id"] for n in nodes if n.get("k") == "r" and n.get("term")}
+    hay = [" ".join([n.get("t", ""), n.get("a", ""), n.get("id", ""), n.get("path", ""), n.get("term", "")]).lower() for n in nodes]
+    out = {}
+    for r in rows:
+        t = norm(r["term"])
+        nid = by_term.get(t) or next((v for k, v in by_term.items() if min(len(k), len(t)) >= 24 and k[:24] == t[:24]), None)
+        if nid:
+            out[r["slug"]] = {"node": nid}
+            continue
+        q = search_phrase(r)
+        if q:
+            k = sum(1 for h in hay if q.lower() in h)
+            if k:
+                out[r["slug"]] = {"q": q, "n": k}
+    return out
+
+
+def survey(rows=None):
+    """The 'Project vs the literature' section (survey.json beside this file, hand-condensed from
+    work/survey-compare/RESULT.md): every row's "ros" names the start of a Rosetta term, resolved here to its slug."""
+    d = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "survey.json"), encoding="utf-8"))
+    rows = rows if rows is not None else rosetta()
+    for r in d["rows"]:
+        assert all(p in d["papers"] for p in r["lit"]), r
+        if r.get("ros"):
+            hit = [x for x in rows if plain_term(x["term"]).startswith(r["ros"])]
+            assert hit, "survey row names no Rosetta term: %r" % r["ros"]
+            r["slug"] = hit[0]["slug"]
+    for o in d["ours"]:
+        hit = [x for x in rows if plain_term(x["term"]).startswith(o[1])]
+        assert hit, "survey 'ours' item names no Rosetta term: %r" % o[1]
+        o[1] = hit[0]["slug"]
+    for o in d["open"]:
+        assert all(p in d["papers"] for p in o[1]), o
+    d.pop("_source", None)
+    return d
 
 
 

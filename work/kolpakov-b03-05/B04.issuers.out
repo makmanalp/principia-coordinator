@@ -1,0 +1,4 @@
+B04 by issuer: 669 issuers ; union 0.03189625 ; exactly one issuer 0.02313600 ; >=2 issuers 0.00876025 ; none 0.96810375
+top 10 sole issuers (density in j): node196 0.0078, node5 0.00391, node4273 0.00391, carry:b243_88 0.000975, carry:b729_638 0.000651, node3407 0.00029, node121 0.000289, node114 0.000289, carry:b729_72 0.000244, node3227 0.000244
+top-10 share of the sole total: 0.804 ; issuers needed for half of it: 2
+node4575: degree 2.323e-08 ; sole 2.263e-08

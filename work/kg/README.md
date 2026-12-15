@@ -6,6 +6,11 @@ A force-directed map of the Principia Collatz project: research notes, Lean file
 outside-literature equivalents (docs/ROSETTA.md), with citation, "landed as", part and paper links.
 Group by direction / math field / contributor / time; colour by direction / field / contributor / kind;
 legend, matrix and node selection act as filters; the view is kept in the URL hash.
+Links in: `#node=<id>` selects a node by its stable id (e.g. `#node=R:9`, `#node=L:PartitionLeafBound`) and `#q=<text>`
+fills the Find box (`+` for a space; one match is also selected). The ideas page's Rosetta rows link here this way
+("in the graph ↗", computed by `work/viz-ideas/build_data.py kg_links`). Links out: outside-idea nodes, and nodes whose
+label is a Rosetta key or term head, get a "Rosetta ↗" link to the ideas page's `#rosetta-<slug>` (the map is inlined
+by `build_site.py`); the header links the Rosetta stone and the "Project vs the literature" section.
 Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
 largest relative drop in that range (17 named + "everyone else" (27 people) in the Dec 14 snapshot); colours 1-8 are the
 validated dataviz hues, 9-16 lighter tints, 17-20 a hue with a white ring. Rendering: the layout stops within 2 s of a
@@ -15,7 +20,7 @@ Files:
 - `fetch_meta.py`: fetches note and part metadata from the public Principia API into `raw/` (gitignored).
 - `build_data.py`: builds `data.json` (node selection, edges, Louvain clusters, keyword field votes, status labels).
   `--words` prints top words per cluster, used to name them in `cluster_names.json`.
-- `build_site.py`: inlines `index.src.html` into `index.html`.
+- `build_site.py`: writes `index.html` from `index.src.html`, inlining the node -> Rosetta slug map (reads docs/ROSETTA.md).
 - `data.json`, `index.html`: the published snapshot.
 
 Rebuild:

@@ -1,0 +1,4 @@
+B03 Mark side: selected incidences 42053 (Keep-capable 41335); coarse selected sum 0.00685389 ; Keep-filtered sum 0.00003051  (100s)
+  top issuers by Keep-filtered density sum: [(48, '9.22e-06'), (3370, '2.17e-06'), (142, '2.15e-06'), (4323, '1.05e-06'), (4324, '1.05e-06'), (2951, '1.03e-06'), (755, '9.12e-07'), (2010, '8.93e-07')]
+  issuer 4575: 1.961e-10  records 22
+B03 Shield side: Carry targets 568 (coarse sum 0.00664522) ; with CheapSix-superset parent: 568 gates, sum of exact per-gate densities 0.00024748  (186s)

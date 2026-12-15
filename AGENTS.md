@@ -49,7 +49,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
 - Browser checks: never use the shared Playwright MCP browser (headed, pops up on the user's screen, one instance for
   all). Use your own headless Chrome with a private profile:
   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=<scratch>/<YourName>/chrome --window-size=1280,720 --screenshot=<out.png> <url-or-file>`
-  (`--dump-dom` to read the page, `--virtual-time-budget=5000` to let scripts run). Delete the profile dir when done.
+  (`--dump-dom` to read the page, `--virtual-time-budget=5000` to let scripts run). Delete the profile dir when done. Headless Chrome here often writes its output and then never exits: wrap it in `timeout 60` (or kill your own Chrome by pid once the file exists). The KG canvas renders blank headless.
 
 ## Coordinating with the coordinator (workers read this)
 

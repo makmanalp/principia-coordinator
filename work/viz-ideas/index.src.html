@@ -165,6 +165,18 @@ table.hm{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:2
 .g-Same{background:color-mix(in srgb,var(--s3) 30%,var(--panel))}.g-Special{background:color-mix(in srgb,var(--s1) 26%,var(--panel))}
 .g-Cousin{background:color-mix(in srgb,var(--s5) 26%,var(--panel))}.g-New{background:color-mix(in srgb,var(--s4) 36%,var(--panel))}
 .g-Internal{background:var(--soft);color:var(--muted)}.g-chk{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+/* project vs the literature */
+.sv{width:100%;border-collapse:collapse;font-size:15px}
+.sv th,.sv td{text-align:start;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+.sv th{font:600 13px var(--body);color:var(--muted)}
+.sv td:first-child{font-weight:500;width:26%}.sv td:nth-child(3){width:20%}
+.sv tr.tail{display:none}.sv.all tr.tail{display:table-row}
+@media(max-width:600px){.sv.all tr.tail{display:grid}}
+.sv .lit,.svcols .lit{display:block;font-size:13px;margin-top:3px}
+.sv .rl,.kgl{font-size:13px;white-space:nowrap}
+.svcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:18px}
+@media(max-width:860px){.svcols{grid-template-columns:minmax(0,1fr)}}
+.svcols ul{margin:0;padding-left:18px}.svcols li{margin:0 0 8px;font-size:15px}
 /* ladder + charts */
 svg text{font-family:var(--body);fill:var(--ink)}
 .checks{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
@@ -200,7 +212,7 @@ footer{font-size:14px;color:var(--muted)}
   </div>
 </div></header>
 <nav class="scroll" aria-label="Sections">
-  <a href="#rosetta">Rosetta</a><a href="#tiles">H1 tiles</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
+  <a href="#rosetta">Rosetta</a><a href="#survey">vs the literature</a><a href="#tiles">H1 tiles</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
 </nav>
 <main>
 
@@ -222,6 +234,19 @@ footer{font-size:14px;color:var(--muted)}
   <p class="small" id="rcount"></p>
   <div class="scroll"><table class="stack" id="rt"><thead><tr><th>Project term or result</th><th>Outside equivalent</th><th>Relation</th><th>Source (ours)</th><th>Source (outside)</th></tr></thead><tbody></tbody></table></div>
   </div>
+</div></section>
+
+<section class="idea band" id="survey"><div class="wrap">
+  <div class="ihead"><h2>Project vs the literature</h2><span class="tag" id="svtag"></span></div>
+  <p style="max-width:78ch">Where do our structures sit among published work? An outside comparison survey, written by an AI that was shown a digest of the project, matched each of our methods to its nearest published relative. Its verdict, in short: much of the machinery is known under other names; the method cannot close the conjecture as it stands, because every leaf certificate is an identity that also holds in the sibling 3x+d worlds (the same map read on other rationals, where other cycles exist); and the most valuable output is a machine-checked theory of why this family of methods fails. Read it as a map, not as a judgement: <b>the survey is unrefereed and its claims were not independently verified</b> (some rows of the Rosetta stone above were checked against their sources since).</p>
+  <p class="small" style="max-width:78ch">Grades: <span class="gb g-Same">Known</span> (in the literature, possibly under another name), <span class="gb g-Special">Special case</span>, <span class="gb g-Cousin">Cousin</span> (same idea, different setting), <span class="gb g-New">New</span> (nothing found: searched, not proved absent). Each row links its papers and its Rosetta row.</p>
+  <div class="scroll"><table class="sv stack" id="svt"><thead><tr><th>Our structure or method</th><th>Nearest known work</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
+  <div class="row" style="margin-top:10px"><button id="svall" aria-expanded="false" aria-controls="svt"></button></div>
+  <div class="svcols">
+    <div><h3>What's genuinely ours</h3><ul id="svours"></ul><p class="small" id="svre"></p></div>
+    <div><h3>Open in the literature</h3><ul id="svopen"></ul></div>
+  </div>
+  <p class="small" style="margin-top:10px">Full survey: note <a id="svnote" href="#"></a> on Principia (also <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/survey-compare/RESULT.md">work/survey-compare/RESULT.md</a>, with its prompt and addendum beside it) · <a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/survey.json">data: survey.json</a></p>
 </div></section>
 
 <section class="idea band" id="tiles"><div class="wrap">
@@ -390,7 +415,7 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 
 /* ---------- menu ---------- */
-const MENU=[['Rosetta table','#rosetta',1,'ready'],['H1 tile board','#tiles',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
+const MENU=[['Rosetta table','#rosetta',1,'ready'],['Project vs the literature','#survey',0.5,'ready'],['H1 tile board','#tiles',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
 $('menu').innerHTML=MENU.map(([t,h,d,r])=>`<a href="${h}"><span class="t">${t}</span><span class="e" title="about ${d} days"><i style="width:${Math.min(100,d/10*100)}%"></i></span><span class="r">${r}</span></a>`).join('');
 
 /* ---------- 1. barriers ---------- */
@@ -621,8 +646,13 @@ let rrel=null,rpre=null,keyOnly=true;
 const tn=r=>r.term.replace(/\*\*/g,'');
 const fmtp=s=>fmt(s).replace(/&lt;(\/?)(sup|sub|i)&gt;/g,'<$1$2>');  /* plain words may use <sup>, <sub>, <i> */
 const NKEY=R.filter(r=>r.key!==undefined).length;
+/* "in the graph" links: build_data.kg_links found the row's term in the knowledge graph (an outside-idea node, or a term search) */
+const KGU='https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3';
+const hv=v=>encodeURIComponent(v).replace(/%3A/g,':').replace(/%20/g,'+');
+const kgH=r=>{const g=(DATA.kg||{})[r.slug];if(!g)return '';
+  return `<br><a class="kgl" href="${KGU}#${g.node?'node='+hv(g.node):'q='+hv(g.q)}" target="_blank" rel="noopener" title="${g.node?'Open its outside-idea node in the knowledge graph':esc(`Search the knowledge graph for “${g.q}” (${g.n} node${g.n>1?'s':''})`)}">in the graph ↗</a>`};
 const rowH=(r,km)=>{const t=tn(r),lbl=r.key&&r.key!==t?r.key:'',cl=h=>km?`<div class="cl">${h}</div>`:h;
-  return `<tr${r.key!==undefined?' class="key"':''}${km?' tabindex="0" aria-expanded="false"':''} data-t="${esc(t)}"><td>${r.key!==undefined?'<span class="gb g-key" title="key term">★ key</span>':''}<b>${lbl?esc(lbl):fmt(t)}</b>${lbl?`<br><span class="small">${fmt(t)}</span>`:''}<br><span class="small">${esc(r.sec)}</span>${r.plain?`<p class="plainw"><b>Plain words:</b> ${fmtp(r.plain)}</p>`:''}</td><td>${cl(fmt(r.ext))}</td><td>${badges(r)}<br>${cl(fmt(r.status))}</td><td>${cl(fmt(r.ours))}</td><td>${cl(fmt(r.theirs))}</td></tr>`};
+  return `<tr${r.key!==undefined?' class="key"':''}${km?' tabindex="0" aria-expanded="false"':''} data-t="${esc(t)}"><td>${r.key!==undefined?'<span class="gb g-key" title="key term">★ key</span>':''}<b>${lbl?esc(lbl):fmt(t)}</b>${lbl?`<br><span class="small">${fmt(t)}</span>`:''}<br><span class="small">${esc(r.sec)}</span>${kgH(r)}${r.plain?`<p class="plainw"><b>Plain words:</b> ${fmtp(r.plain)}</p>`:''}</td><td>${cl(fmt(r.ext))}</td><td>${badges(r)}<br>${cl(fmt(r.status))}</td><td>${cl(fmt(r.ours))}</td><td>${cl(fmt(r.theirs))}</td></tr>`};
 $('rf').innerHTML=['All',...RELS].map(r=>`<button data-r="${r}" aria-pressed="${r==='All'}">${r}</button>`).join('');
 const secs=[...new Set(R.map(r=>r.sec))];
 $('rs').innerHTML=`<option value="">All sections</option>`+secs.map(s=>`<option>${esc(s)}</option>`).join('');
@@ -643,6 +673,21 @@ const tog=tr=>{if(!tr.closest('table.keys')||!tr.classList.contains('key'))retur
 $('rt').tBodies[0].addEventListener('click',e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr');if(tr)tog(tr)});
 $('rt').tBodies[0].addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('tr')){e.preventDefault();tog(e.target)}});
 drawR();
+
+/* ---------- Project vs the literature (survey.json via build_site.py) ---------- */
+const SV=DATA.survey;
+const pap=k=>{const [t,u]=SV.papers[k];return u?`<a href="${esc(u)}">${esc(t)}</a>`:esc(t)};
+const rlink=sl=>sl?` <a class="rl" href="#rosetta-${sl}" data-sl="${sl}">Rosetta row</a>`:'';
+const GRN={Same:'Known'};
+const NTOP=SV.rows.filter(r=>r.top).length;
+$('svtag').textContent=`AI-generated comparison survey, ${SV.date}, unrefereed · ${SV.rows.length} rows`;
+$('svt').tBodies[0].innerHTML=SV.rows.map(r=>`<tr${r.top?'':' class="tail"'}><td>${esc(r.ours)}${rlink(r.slug)}</td><td>${esc(r.near)}${r.lit.length?`<span class="lit">${r.lit.map(pap).join('; ')}</span>`:''}</td><td>${r.grade.map(g=>`<span class="gb g-${g.split(' ')[0]}">${GRN[g]||g}</span>`).join('')}<br><span class="small">${esc(r.verdict)}</span></td></tr>`).join('');
+const svBtn=()=>{const o=$('svt').classList.contains('all');$('svall').textContent=o?`Show the main ${NTOP} rows`:`Show all ${SV.rows.length} rows`;$('svall').setAttribute('aria-expanded',o)};
+$('svall').addEventListener('click',()=>{$('svt').classList.toggle('all');svBtn()});svBtn();
+$('svours').innerHTML=SV.ours.map(([t,sl])=>`<li>${esc(t)}${rlink(sl)}</li>`).join('');
+$('svre').textContent=SV.rediscoveries;
+$('svopen').innerHTML=SV.open.map(([t,ps])=>`<li>${esc(t)}<span class="lit small">${ps.map(pap).join('; ')}</span></li>`).join('');
+$('svnote').href=NOTE(SV.note);$('svnote').textContent=SV.note;
 
 /* demo popovers: term -> [start of its Rosetta term cell, label]; the row gives the outside name and the plain words */
 const TERMS={caller:['shortcut map T, Q(P,b)','caller'],thread:['thread point','thread point'],helper:['helper (cheaper caller','helper'],
@@ -678,16 +723,19 @@ const pop=(el)=>{const [rp]=TERMS[el.dataset.k]||[];const row=rp&&R.find(r=>tn(r
   const below=r.bottom+8;tip.style.top=(below+tip.offsetHeight>innerHeight?Math.max(8,r.top-tip.offsetHeight-8):below)+'px'};
 /* click a term: open the Rosetta stone, filter it to that term, scroll there; click again, the badge's ✕ or Escape clears.
    The choice lives in the hash as #rosetta-<key> (a plain name, so the artifact frame can carry it); #rosetta=<key> is read too. */
-const lab=k=>(TERMS[k]&&TERMS[k][1])||k;
+const SLUG={};R.forEach(r=>{if(r.slug)SLUG[r.slug]=r});
+/* a key: a demo term (TERMS) or any row's slug (build_data.rosetta); -> [term prefix to filter on, row] */
+const rowOf=k=>{if(TERMS[k]){const rp=TERMS[k][0];return [rp,R.find(r=>tn(r).startsWith(rp))]}const r=SLUG[k];return r?[tn(r),r]:[null,null]};
+const lab=k=>(TERMS[k]&&TERMS[k][1])||(SLUG[k]&&(SLUG[k].key||tn(SLUG[k]).slice(0,60)))||k;
 let rk=null;
-const hashKey=()=>{const m=/^#rosetta[-=]([a-z]+)$/.exec(location.hash||'');return m&&TERMS[m[1]]?m[1]:null};
+const hashKey=()=>{const m=/^#rosetta[-=]([a-z0-9-]+)$/.exec(location.hash||'');return m&&(TERMS[m[1]]||SLUG[m[1]])?m[1]:null};
 const setHash=k=>{const h=k?'#rosetta-'+k:'';if((location.hash||'')===h)return;
   try{if(k)location.replace(h);else{history.replaceState(null,'',location.pathname+location.search);dispatchEvent(new HashChangeEvent('hashchange'))}}
   catch(e){try{history.replaceState(null,'',h||location.pathname+location.search)}catch(e2){}}};
 const unmark=()=>document.querySelectorAll('.term.on,tr.hit').forEach(x=>{x.classList.remove('on','hit');if(x.classList.contains('term'))x.setAttribute('aria-pressed','false')});
 const rClear=(keepHash)=>{if(!rk)return;rk=null;rpre=null;unmark();$('rpin').hidden=true;$('rpin').innerHTML='';drawR();if(!keepHash)setHash(null)};
 window.rClear=rClear;
-const rShow=(k,o={})=>{const [rp]=TERMS[k]||[];const row=rp&&R.find(r=>tn(r).startsWith(rp));
+const rShow=(k,o={})=>{const [rp,row]=rowOf(k);
   unmark();rk=k;hideTip();
   if($('rbody').hidden){$('rbody').hidden=false;$('ropen').setAttribute('aria-expanded',true)}
   $('rq').value='';$('rs').value='';rrel=null;[...$('rf').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.r==='All'));
@@ -707,6 +755,7 @@ document.querySelectorAll('.term').forEach(el=>{el.tabIndex=0;el.setAttribute('r
   el.addEventListener('mouseleave',()=>{if(document.activeElement!==el)hideTip()});el.addEventListener('blur',hideTip);
   el.addEventListener('keydown',e=>{if(e.key==='Escape')hideTip();if(e.key==='Enter'||e.key===' '){e.preventDefault();rToggle(el)}})});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rk)rClear()});
+$('survey').addEventListener('click',e=>{const a=e.target.closest('a[data-sl]');if(!a||!SLUG[a.dataset.sl])return;e.preventDefault();rShow(a.dataset.sl)});
 const readHash=()=>{const k=hashKey();if(k===rk)return;if(k)rShow(k,{noHash:true,instant:true});else if(rk&&!location.hash)rClear(1)};
 addEventListener('hashchange',readHash);
 if(hashKey()){readHash();addEventListener('load',()=>{if(rk)$('rpin').scrollIntoView({block:'start'})})}
