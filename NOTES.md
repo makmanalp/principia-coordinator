@@ -811,3 +811,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet122 (lit) · none · done ($0.20) · pointers posted to anton: no prior mixed-clock least-failure construction; nearby n-17e4de05ff n-d8250aba66 n-9d0e398e74 etc
 - 2026-12-16 · Sorbet124 (lit) · none · done ($0.76) · 3 possible unflagged connections (stammering/Allikvere, Lee first-terminal energy, convex sumsets); note n-14753b84d2, 2 Rosetta rows
 - 2026-12-16 · Sorbet123 (tooling) · none · done ($0.57) · robust fresh pull + NEW.md digest + ./p lit new (#269)
+- 2026-12-16 · Sorbet120 (lean) · none · done ($1.40) · CatalanParityWords drafted; one scratch error fixed; landing check 07892c58dc034f59a1f8654e59829e30 queued behind ~20 checks
+- 2026-12-16 · Sorbet120 (lean) · none · blocked ($1.43) · CatalanParityWords landing check 07892c58 queued (build queue); coordinator waits
