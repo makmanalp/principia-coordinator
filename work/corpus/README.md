@@ -54,7 +54,7 @@ so text from papers is a local cache only.
 
 ## Public tables (in the public repo)
 - `index_public.jsonl`: the same papers with abstracts and links (one JSON object per line); load it to query the graph without rebuilding.
-- `papers.tsv`: all corpus papers, ranked by PageRank over the in-corpus citation graph. Columns: ids (OpenAlex key, DOI, arXiv, Zenodo), citation, year, refereed, access kind, snowball hop, seed flag, OpenAlex cited-by count, links to seeds, in-corpus cited-by / cites, PageRank. Rebuild: `python3 -I work/corpus/build_public.py`.
+- `papers.tsv`: all corpus papers, ranked by PageRank over the in-corpus citation graph. Columns: ids (OpenAlex key, DOI, arXiv, Zenodo), citation, year, refereed, access kind, snowball hop, seed flag, OpenAlex cited-by count, links to seeds, in-corpus cited-by / cites / cited-by-others, tier (A refereed, B preprint with Lean/Coq/Isabelle in title or abstract, C other, D claims a full proof or disproof; D overrides), machine_checked, claims_full_proof, `pagerank` (quality-weighted: self-citation edges between papers sharing an author are dropped, each paper passes TIER_WEIGHT of its mass along citations, teleport weighted by tier), `pagerank_plain` (old). Rebuild: `python3 -I work/corpus/build_public.py`.
 - `graph.tsv`: the citation edges (OpenAlex ids). `seed.tsv`, `gaps.tsv`: seeds and known gaps. `AUTHORS.md`: the author-hop ranking.
 - Not public (local cache only): theorem statements extracted from full text (`INDEX.jsonl`), full text (`work/library/*/text.txt`), `snow.json`, `fts.sqlite`, PDFs.
 - The project-side graph (notes, Lean files, parts, contributors, directions) is `work/kg/data.json`.

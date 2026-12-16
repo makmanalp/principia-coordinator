@@ -204,3 +204,12 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 8. Limits: the corpus is about 880 papers from a citation snowball with 133 hop-2 papers unexpanded (OpenAlex quota); affiliations come from OpenAlex only; author identity and pseudonymity are unchecked; "notes mentioning" counts are crude (a surname such as "Chang" can match other people).
 
 Files: work/contacts2/rank.py, work/contacts2/ranked.tsv (top 400 with all features).
+
+## Additions (user, 16 Dec 2026)
+
+The user asked that these two go on the invite list. Both published, days before us or alongside us, results that sit right next to project lines:
+
+- **Qiyuan (Alex) Gu** (no affiliation public). "Nontrivial Collatz cycles have at least 170 local minima" (Zenodo doi:10.5281/zenodo.25225225, with the m ≤ 169 version doi:10.5281/zenodo.25217463; preprints, CC BY 4.0). Same endpoint as @ChristianKudeba's 170-minima Lean line, from different inputs; relies on Bařina's 2^71 bound. Missed by the ranking above because `rank.py` drops surnames under 4 letters. Project notes: n-2185720e01 (prior-art matches, 16 Dec), Kudeba's chain (n-012906d32a, n-221245c85d).
+- **Omar Javier Said Duran**, already #4 above. Moved up in priority: "Merging with smaller numbers in the Collatz problem: a Lean-verified residue-class certificate" (Zenodo doi:10.5281/zenodo.25173188, 13 Dec 2026, preprint), with Thm 3.3 in Lean and a no-merging-rule theorem for classes N ≡ −1 mod 2^a. He is the author most directly aligned with the project's Lean-first way of working. Project note: n-2185720e01.
+
+Both: public professional identity only, nobody contacted yet; the user decides who and when.

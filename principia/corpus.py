@@ -157,6 +157,15 @@ def pagerank(r):
     return (papers().get(r.get("key")) or {}).get("pagerank", 0.0)
 
 
+def tier(r):
+    """Evidence tier A/B/C/D from papers.tsv ('' when the table has none)."""
+    return (papers().get(r.get("key")) or {}).get("tier", "")
+
+
+def claims_full_proof(r):
+    return (papers().get(r.get("key")) or {}).get("claims_full_proof") == "True"
+
+
 def boosted(score, r):
     """Text score times a small PageRank boost: 1 + PR_BOOST * sqrt(pr / max_pr)."""
     pr = pagerank(r)
@@ -596,7 +605,7 @@ def around(text, qt, width=240):
 def make_hit(score, r, label, text, qt):
     return {"source": "corpus", "key": r.get("key"), "title": r.get("citation") or r.get("key"), "year": r.get("year"), "authors": [],
             "id": link(r), "url": link(r) if link(r).startswith("http") else None, "score": round(score, 2),
-            "refereed": r.get("refereed"), "pr": pagerank(r), "kind": label, "snippet": around(text, qt), "abstract": "",
+            "refereed": r.get("refereed"), "pr": pagerank(r), "tier": tier(r), "claims_full_proof": claims_full_proof(r), "kind": label, "snippet": around(text, qt), "abstract": "",
             "library_key": r.get("library_key") if r.get("fulltext") == "y" else None,
             "statements": [{"label": _stmt_label(s), "text": s.get("text") or ""} for s in (r.get("statements") or [])[:3]],
             "full_abstract": r.get("abstract") or "", "cards": _cards_for(r.get("key"))}
@@ -646,6 +655,10 @@ def fulltext_lines(h, q, maxn=3):
 def fmt_hit(h, mode="", q=""):
     ref = {"y": "refereed", "preprint": "preprint", "n": "unrefereed"}.get(h.get("refereed"), "?")
     pr = f" | pr={h['pr']:.4f}" if h.get("pr") else ""
+    if h.get("tier"):
+        ref += f", tier {h['tier']}"
+    if h.get("claims_full_proof"):
+        ref += ", CLAIMS FULL PROOF (unverified)"
     head = f"[corpus] {h['title'][:140]} | {ref} | {h['id']}{pr}"
     if mode == "brief":
         return head

@@ -1,5 +1,6 @@
 """lit corpus + prior over a tiny fixture index (no network)."""
 import json
+from pathlib import Path
 
 import pytest
 
@@ -318,3 +319,74 @@ def test_locked_no_db_waits_then_builds(sigenv):
     finally:
         pr.join()
     assert (full / "fts.sqlite").is_file() and not corpus.fts_status()[2]
+
+
+# ---------------------------------------------------------------- #260: tiers, self-citation, weighted PageRank
+
+def _bp():
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("build_public", Path(__file__).resolve().parent.parent / "work" / "corpus" / "build_public.py")
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
+def test_tier_regexes():
+    bp = _bp()
+    assert bp.tier_of("y", "A theorem on stopping times") == "A"
+    assert bp.tier_of("preprint", "We formalize this in Lean 4 and check it") == "B"
+    assert bp.tier_of("n", "Some heuristics") == "C"
+    assert bp.tier_of("preprint", "The lean approach to counting") == "C"  # lowercase English word
+    assert bp.tier_of("preprint", "A Complete Proof of the Collatz Conjecture") == "D"
+    assert bp.tier_of("y", "In this article, we prove the Collatz conjecture.") == "D"
+    assert bp.tier_of("preprint", "The Collatz Conjecture is True") == "D"
+    # partial / hedged results are not D
+    assert bp.tier_of("preprint", "A proof that no cycle of length 5 exists in the 3x+1 problem") == "C"
+    assert bp.tier_of("preprint", "This is not a proof of the Collatz conjecture; we bound drift") == "C"
+    assert bp.tier_of("preprint", "If the Collatz conjecture is true for all n below 2^68 then") == "C"
+    assert bp.tier_of("preprint", "A proof of the Collatz conjecture for numbers below 2^68") == "C"
+    for title in ("A Note on Circular Reasoning in a Claimed Proof of the Collatz Conjecture",
+                  "A partial proof of the collatz conjecture",
+                  "Did We Solve the Collatz Conjecture?",
+                  "Collatz Conjecture Proof for Special Integer Subsets and a Unified Criterion",
+                  "A Numerical Verification for Asymptotic Approach of the Collatz Conjecture",
+                  "The Collatz 3n+1 Conjecture is Unprovable",
+                  "Predictable trajectories and a possible pathway to the proof of the Collatz conjecture"):
+        assert bp.tier_of("preprint", title) == "C", title
+    # abstract matches need a first-person cue; title matches do not
+    t = "Orbits (2026) Some study. We prove the Collatz conjecture by induction."
+    assert bp.tier_of("preprint", t, title_len=len("Orbits (2026) Some study.")) == "D"
+    t = "Orbits (2026) Some study. A previous attempt at the proof of the Collatz conjecture failed."
+    assert bp.tier_of("preprint", t, title_len=len("Orbits (2026) Some study.")) == "C"
+
+
+def test_author_normalisation():
+    bp = _bp()
+    assert bp.norm_author("Jeffrey C. Lagarias") == bp.norm_author("Lagarias, J.") == "lagarias j"
+    assert bp.norm_author("José Ñandú") == "nandu j"
+    assert bp.author_set([], "Riho Terras (1976) A stopping time. Acta") == {"terras r"}
+    assert bp.author_set([], "") == set()
+
+
+def test_self_citation_ring_does_not_lift_and_weighted_sums_to_one():
+    bp = _bp()
+    nodes = ["R1", "R2", "R3", "H", "X"]  # R* a ring by one author citing each other; H honestly cited by X
+    edges = [("R1", "R2"), ("R2", "R3"), ("R3", "R1"), ("X", "H")]
+    auth = {"R1": {"keeble a"}, "R2": {"keeble a"}, "R3": {"keeble a", "z"}, "H": {"h h"}, "X": {"x x"}}
+    clean = [(a, b) for a, b in edges if not (auth[a] & auth[b])]
+    assert clean == [("X", "H")]
+    w = {k: bp.TIER_WEIGHT["C"] for k in nodes}
+    plain = bp.pagerank_weighted(nodes, edges, w)
+    after = bp.pagerank_weighted(nodes, clean, w)
+    assert sum(after.values()) == pytest.approx(1.0) and sum(plain.values()) == pytest.approx(1.0)
+    assert after["R1"] == pytest.approx(after["X"]) and after["H"] > after["R1"]
+    assert plain["R1"] > after["R1"]
+    # a full-proof claimant's citation passes almost nothing on
+    w2 = dict(w, X=bp.TIER_WEIGHT["D"])
+    assert bp.pagerank_weighted(nodes, clean, w2)["H"] < after["H"]
+
+
+def test_fmt_hit_tier_and_flag():
+    h = {"title": "T", "refereed": "preprint", "id": "u", "tier": "C", "pr": 0.0, "kind": "", "snippet": ""}
+    assert "| preprint, tier C |" in corpus.fmt_hit(h, "brief")
+    assert "CLAIMS FULL PROOF" in corpus.fmt_hit(dict(h, tier="D", claims_full_proof=True), "brief")
