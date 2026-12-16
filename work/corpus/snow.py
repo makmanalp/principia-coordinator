@@ -45,7 +45,7 @@ if mode=='hop1':
         print(k,len(nodes),len(edges),flush=True)
 elif mode=='hop3':
     # one more hop from every 2025-2026 node (refs + citing works), skipping ones already expanded at hop1/hop2
-    cand=[o for o,w in nodes.items() if (w['year'] or 0)>=2025 and 'h1:'+o not in done and 'h2:'+o not in done]
+    cand=[o for o,w in nodes.items() if o.startswith('W') and (w['year'] or 0)>=2025 and 'h1:'+o not in done and 'h2:'+o not in done]
     print(len(cand),'hop3 candidates',flush=True)
     for k,oid in enumerate(cand):
         if 'h3:'+oid in done: continue

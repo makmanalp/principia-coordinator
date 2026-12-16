@@ -783,3 +783,7 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet103 (thinking) · none · done ($1.77) · 7 summaries, 23 cards (145 total), cleaned Garner+Krasikov text, 7 INDEX library_keys, FTS rebuilt
 - 2026-12-16 · Sorbet105 (thinking) · none · done ($0.47) · blind replay n-3f8134c802: 159 PASS 1 unresolved (second ladder exit not in orbit); controls pass
 - 2026-12-16 · Sorbet104 (tooling) · none · done ($0.61) · slim notes index, incremental refresh, fallback
+- 2026-12-16 · Sorbet106 (thinking) · none · done ($0.76) · Replayed n-3f8134c802: 18 claim groups PASS, 0 FAIL; world control 3x+5/3x-1/3x+7 transfers; Lean-def claims not replayable
+- 2026-12-16 · Pandoro123 (thinking) · none · done ($3.81) · blind critic n-34099f0ffc: repairable slip (false single-path v+d monotonicity; deterministic + count repairs); companion n-c40245e41e replays exactly
+- 2026-12-16 · Pandoro124 (thinking) · none · blocked ($2.61) · prior-art judge 15-16 Dec: 2 genuine matches (Kudeba merger law ~ Said Duran 2026/Ansari 2025; protected-family limits ~ Said Duran Thm C); F71 = Barina 2025, no certificate; post blocked by Principia D1 overload (3 tries); write-up in work/prior-sweep/DAILY-2026-12-16.md
+- 2026-12-16 · Pandoro124 (thinking) · none · done ($2.95) · prior-art judge 15-16 Dec + Kudeba 170 line: posted n-2185720e01 (merger law ~ Said Duran 2026/Ansari 2025; protected-family limits ~ Said Duran Thm C; F71 = Barina 2025, no certificate)

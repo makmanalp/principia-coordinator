@@ -107,3 +107,8 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - Server Mathlib lacks some names (Pandoro99, 15 Dec): `tendsto_finset_sum` and `Int.emod_add_ediv` are unknown. Use a `Finset.sum_induction` fallback for limits of finite sums, and `Int.emod_add_ediv'`/`Int.ediv_add_emod` (check with a scratch `#check` first).
 
 - `rw [AffineForm.norm]` produces a `norm.eq_1` goal; use `unfold AffineForm.norm` instead (Sorbet92, 15 Dec). A dry run can come back "inconclusive" when the server is missing .olean files for unrelated ledger files; the landing may still succeed.
+
+## Duplicate module names and private step copies (uimspeedrun msg 8e358d06, 16 Dec)
+- 194 module names exist in both `Collatz/Ledger` and `Collatz/Community/Ledger`; if your imports reach both copies of a definition, the build fails at the import line ("environment already contains ..."). Import the copy your other imports already reach.
+- Four core modules (`PowerCycleSteps`, `PowerHeightEighthTable`, `PowerHeightNineReverse`, `PowerTerminal13A`) are imported but unpublished; anything above `PowerCycleHarmonic`, `PowerHeightEighth`, `PowerHeightNineDirected`, `PowerReleasedFrontier` cannot be checked locally.
+- Don't define a private copy of the shortcut step; use `shortcutStep` or `StandaloneShortcut` (n-8cca706459).

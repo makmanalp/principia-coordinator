@@ -27,8 +27,9 @@ def candidates(w):
     if w['arxiv']:
         a=re.sub(r'v\d+$','',w['arxiv']); c.append(('arxiv','https://arxiv.org/pdf/'+a))
     m=re.match(r'10\.5281/zenodo\.(\d+)',w['doi'] or '')
-    if m: c.append(('zenodo','ZEN:'+m.group(1)))
-    if w.get('pdf') and w.get('is_oa'): c.append(('oa',w['pdf']))
+    if w.get('pdf') and w.get('is_oa') and m and 'zenodo.org' in w['pdf']: c.append(('zenodo',w['pdf']))  # direct OA file link: skip the API call
+    elif m: c.append(('zenodo','ZEN:'+m.group(1)))
+    if w.get('pdf') and w.get('is_oa') and not (m and 'zenodo.org' in w['pdf']): c.append(('oa',w['pdf']))
     return c
 def main(nodes,scratch,status):
     ws=json.load(open(nodes)); os.makedirs(scratch,exist_ok=True)
