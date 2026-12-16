@@ -817,3 +817,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet125 (lit) · none · done ($0.30) · 6 pointers to anton (Nashida integer potentials, KL/AL, W limit fn); 3 Rosetta rows
 - 2026-12-16 · Sorbet126 (lean) · none · done ($0.57) · ResidueRankSoundness landed, n-a962c51401
 - 2026-12-16 · Sorbet127 (lit) · none · done ($0.42) · pointers posted: Yang rank bound (weaker), HH/Knight/Fernandez extremal Christoffel; 2 Rosetta rows
+- 2026-12-16 · Sorbet128 (lit) · none · done ($0.25) · posted 4 pointers to anton on 9x->27x; run-of-ones identity, leaf fact, Ross scaling; nothing on x vs 3x
