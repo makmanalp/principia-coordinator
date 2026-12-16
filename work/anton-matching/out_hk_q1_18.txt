@@ -1,0 +1,12 @@
+q=1 X=262144 hk mode=0 lam=1.000 nB=18860 nD=45247 edges=32628154 matched=3755 deficit=15105 def/X=0.05762 def/B=0.8009 firstfail=9
+q=1 X=262144 hk mode=0 lam=2.000 nB=18860 nD=45247 edges=67750868 matched=7117 deficit=11743 def/X=0.04480 def/B=0.6226 firstfail=1763
+q=1 X=262144 hk mode=0 lam=4.000 nB=18860 nD=45247 edges=101618082 matched=10321 deficit=8539 def/X=0.03257 def/B=0.4528 firstfail=12765
+q=1 X=262144 hk mode=0 lam=16.000 nB=18860 nD=45247 edges=173416180 matched=17379 deficit=1481 def/X=0.00565 def/B=0.0785 firstfail=164021
+q=1 X=262144 hk mode=1 lam=2.000 nB=18860 nD=45247 edges=15248379 matched=4114 deficit=14746 def/X=0.05625 def/B=0.7819 firstfail=9
+q=1 X=262144 hk mode=1 lam=4.000 nB=18860 nD=45247 edges=41023722 matched=7293 deficit=11567 def/X=0.04412 def/B=0.6133 firstfail=49
+q=1 X=262144 hk mode=1 lam=16.000 nB=18860 nD=45247 edges=109816460 matched=14142 deficit=4718 def/X=0.01800 def/B=0.2502 firstfail=58045
+q=1 X=262144 hk mode=2 lam=0.000 nB=18860 nD=45247 edges=280919 matched=3565 deficit=15295 def/X=0.05835 def/B=0.8110 firstfail=9
+q=1 X=262144 hk mode=3 lam=0.000 nB=18860 nD=45247 edges=555151 matched=3565 deficit=15295 def/X=0.05835 def/B=0.8110 firstfail=9
+q=1 X=262144 hk mode=4 lam=2.000 nB=18860 nD=45247 edges=71230256 matched=7117 deficit=11743 def/X=0.04480 def/B=0.6226 firstfail=1763
+q=1 X=262144 hk mode=5 lam=1.000 nB=18860 nD=45247 edges=36316154 matched=3755 deficit=15105 def/X=0.05762 def/B=0.8009 firstfail=9
+q=1 X=262144 hk mode=5 lam=4.000 nB=18860 nD=45247 edges=105257498 matched=10321 deficit=8539 def/X=0.03257 def/B=0.4528 firstfail=12765
