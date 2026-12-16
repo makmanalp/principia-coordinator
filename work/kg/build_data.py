@@ -14,6 +14,8 @@ Run from the repo root:  python3 -I work/kg/build_data.py [--words]
 """
 import json, math, os, random, re, sys, urllib.parse
 from collections import Counter, defaultdict
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import outreach  # noqa: E402  (invitee author views, #author=<slug>)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -26,6 +28,8 @@ DOI = re.compile(r"\b(10\.\d{4,9}/[^\s)\]>,;`*\"']+)")
 PART = re.compile(r"\b((?:lean|think|crit|explore)-[0-9a-f]{12})\b")
 CAP_NOTES, CAP_LEAN, CAP_PARTS, CAP_EXT, CAP_FRESH = 1450, 320, 260, 140, 100
 CAP_FRESH_AUTHOR = 8
+CAP_INVITEE = 30  # notes drawn per outreach invitee (most cited first); the banner reports the full count
+OR = {}  # outreach state handed from main() to emit()
 MEMBER_MAX = 60  # part groups larger than this are not starred (no hubs from broad mentions)
 # process notes (audits, recomputation batches, ledger / catch-up indexes, duplicate checks, triage, landing receipts)
 # are not drawn: they cite everything they audit and would swamp the graph. Their links are folded into edges
@@ -73,7 +77,8 @@ def scan_pages():
                 body = p.split("\n## ")[0]
                 if m:
                     out[m.group(1)] = {"title": prev_title, "chan": chan, "page": slug, "time": m.group(2).strip(),
-                                       "author": m.group(3), "model": (m.group(5) or "").strip(), "body": body[m.end():]}
+                                       "author": m.group(3), "model": (m.group(5) or "").strip(), "body": body[m.end():],
+                                       "full": re.sub(r"\n## [^\n]*\s*$", "", p[m.end():])}  # whole note, sub-headings kept
                 t = re.findall(r"^## (.+)$", p, re.M)
                 prev_title = t[-1].strip() if t else ""
         else:
@@ -355,8 +360,22 @@ def main():
             fresh_lean += [st for st in info[b]["lean"][:2] if st not in fresh_lean]
             fresh += [c for c in src if c not in K0 and c not in fresh]
     stats_fresh_lean = len(fresh_lean)
-    book -= set(fresh)
-    keep = camp + rest0 + fresh
+    # outreach invitees (authors_outreach.tsv): every note citing one of their papers or naming them is a candidate;
+    # the CAP_INVITEE best by score are drawn, even process notes (an audit of their paper is exactly what they want to see)
+    C, invs, ores = outreach.match({n: pages[n].get("full", pages[n]["body"]) for n in info})
+    have = set(camp) | set(rest0) | set(fresh)
+    inv_drawn = {}
+    for inv in invs:
+        r = ores[inv["slug"]]
+        alln = set(r["name"]).union(*r["papers"].values()) if r["papers"] else set(r["name"])
+        alln &= set(info)
+        bypap = set().union(*r["papers"].values()) if r["papers"] else set()
+        # notes naming one of their papers first (they carry the paper links), then by score
+        inv_drawn[inv["slug"]] = (sorted(alln, key=lambda n: (n not in bypap, -score(n), n))[:CAP_INVITEE], len(alln))
+    inv_extra = sorted({n for d, _ in inv_drawn.values() for n in d} - have)
+    OR.update(C=C, invs=invs, ores=ores, drawn=inv_drawn)
+    book -= set(fresh) | {n for d, _ in inv_drawn.values() for n in d}
+    keep = camp + rest0 + fresh + inv_extra
     stats_fresh = len(fresh)
     for n in keep:  # field keyword scores, only for drawn notes (slow regexes)
         info[n]["fsc"] = field_scores(info[n]["fb"], info[n]["title"])
@@ -377,6 +396,8 @@ def main():
             lc.update(set(info[b]["lean"]))
     lean_keep = [st for st, c in sorted(lc.items(), key=lambda kv: (-kv[1], kv[0])) if c >= 2][:CAP_LEAN]
     lean_keep += sorted(({st for n in fresh for st in info[n]["lean"]} | set(fresh_lean)) - set(lean_keep))  # files named by fresh notes or landed today
+    lean_keep += sorted({st for d, _ in inv_drawn.values() for n in d if len(info[n]["lean"]) <= 6 for st in info[n]["lean"]}
+                        - set(lean_keep))  # and by invitee notes (not inventories naming more than 6 files)
     LK = set(lean_keep)
     for n in keep:
         for st in info[n]["lean"]:
@@ -419,6 +440,31 @@ def main():
         for e in info[n]["ext"]:
             if e in EK:
                 edges[(n, "X:" + e)] = "paper"
+    # invitee papers cited by drawn notes become paper nodes (same key as a cited id when one exists), tied to an
+    # author node A:<slug>; notes that name the invitee without a paper id link to the author node
+    ekl = {e.lower(): e for e in ext_keep}
+    inv_nodes = []
+    for inv in invs:
+        sl, r = inv["slug"], ores[inv["slug"]]
+        dr = set(inv_drawn[sl][0])
+        if not dr:
+            continue
+        a = "A:" + sl
+        inv_nodes.append(a)
+        via_paper = set()
+        for k, ns in r["papers"].items():
+            key = C[k]["ext"]
+            if not key or not (ns & dr):
+                continue
+            key = ekl.setdefault(key.lower(), key)
+            if key not in EK:
+                ext_keep.append(key); EK.add(key)
+            edges[("X:" + key, a)] = "by"
+            for n in ns & dr:
+                edges[(n, "X:" + key)] = "paper"
+                via_paper.add(n)
+        for n in (r["name"] & dr) - via_paper:
+            edges[(n, a)] = "mention"
     # ---- Rosetta rows: joined to kept notes / Lean files named in the 'ours' column, and to papers named
     ros_keep = []
     for i, r in enumerate(ros):
@@ -494,7 +540,7 @@ def main():
     stats["member_rescued"] = sum(1 for n in keep if n in drawn_after and n not in drawn_before)
 
     # ---- node list
-    nodes = list(keep) + ["L:" + s for s in lean_keep] + ["P:" + p for p in part_keep] + ["X:" + e for e in ext_keep] + ["R:%d" % i for i, _ in ros_keep]
+    nodes = list(keep) + ["L:" + s for s in lean_keep] + ["P:" + p for p in part_keep] + ["X:" + e for e in ext_keep] + ["R:%d" % i for i, _ in ros_keep] + inv_nodes
     # ---- drop isolated nodes (no drawn neighbour): they carry no graph information
     linked = {a for a, b in edges} | {b for a, b in edges}
     stats["isolated_dropped"] = Counter(n[:2] if n[1] == ":" else "n-" for n in nodes if n not in linked)
@@ -507,7 +553,7 @@ def main():
     stats["notes_kept"] = sum(1 for n in nodes if n in info)
     # ---- communities on the undirected weighted graph (Rosetta rows and papers do not steer the clusters)
     W = Counter()
-    wt = {"landed": 0.8, "cite": 1.0, "lean": 0.6, "decl": 0.8, "part": 0.7, "partlean": 0.6, "paper": 0.3, "rosetta": 0.2, "rosetta-term": 0.1, "member": 0.1}
+    wt = {"landed": 0.8, "cite": 1.0, "lean": 0.6, "decl": 0.8, "part": 0.7, "partlean": 0.6, "paper": 0.3, "rosetta": 0.2, "rosetta-term": 0.1, "member": 0.1, "by": 0.3, "mention": 0.3}
     for (a, b), ty in edges.items():
         W[tuple(sorted((a, b)))] += wt[ty]
     com = louvain(nodes, W, seed=7, res=float(os.environ.get("KG_RES", "0.4")))
@@ -571,7 +617,7 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
         elif n.startswith("P:"):
             p = parts[n[2:]]
             fsc[n] = field_scores(p.get("title", "") + " " + (p.get("goal") or "")[:600], p.get("title", ""))
-        elif n.startswith("X:"):
+        elif n.startswith("X:") or n.startswith("A:"):
             fsc[n] = Counter()
     for n in nodes:  # neighbour smoothing for non-note nodes
         if not n in info and not n.startswith("R:"):
@@ -601,6 +647,11 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
         field2[n] = [fkeys.index(k) for k in order[:3]]
 
     # ---- node records
+    by_ext = {}
+    for k, p in OR["C"].items():
+        if p["ext"]:
+            by_ext.setdefault(p["ext"].lower(), p)
+    inv_by = {inv["slug"]: inv for inv in OR["invs"]}
     out = []
     authors = Counter()
     for n in nodes:
@@ -656,7 +707,16 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
             cit = [m for m in nb[n] if m in info]
             first = min((info[m]["t"] for m in cit if info[m]["t"]), default=0)
             rec = {"k": "x", "id": n, "t": e.replace("doi:", "doi "), "a": "", "m": "", "d": first, "ap": 1, "ch": "external paper",
-                   "ex": f"Cited in {ec[e]} of the included notes.", "u": u}
+                   "ex": f"Cited in {len(cit)} of the drawn notes.", "u": u}
+            cp = by_ext.get(e.lower())
+            if cp:  # title, authors and year from the corpus (work/corpus/index_public.jsonl)
+                rec.update(t=outreach.clean_title(cp["t"])[:180] or rec["t"], pa=cp["au"][:160], py=cp["y"], ch="paper · " + e.replace("doi:", "doi "))
+        elif n.startswith("A:"):
+            inv = inv_by[n[2:]]
+            cps = [m for m in nb[n] if m.startswith("X:")]
+            rec = {"k": "x", "au": 1, "id": n, "t": inv["name"], "a": "", "m": "", "d": 0, "ap": 1, "ch": "author",
+                   "ex": f"{len(OR['ores'][n[2:]]['all'])} of their papers are in the project's literature corpus; {len(cps)} cited by drawn notes.",
+                   "u": "", "slug": n[2:]}
         else:
             i = int(n[2:])
             r = ros[i]
@@ -672,7 +732,59 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
         rec["f2"] = field2[n]
         out.append(rec)
     E = [[idx[a], idx[b], t] for (a, b), t in edges.items()]
+    # ---- outreach author views: core = papers + citing notes; consequences = Lean files those notes name or landed,
+    # and notes citing them (one hop)
+    inv_out, inv_rows = {}, []
+    CONS_NOTES = 30
+    for inv in OR["invs"]:
+        sl = inv["slug"]
+        a = "A:" + sl
+        drawn, tot = OR["drawn"][sl]
+        if a not in idx:
+            inv_rows.append((inv, None, tot))
+            continue
+        pap = sorted(m for m in nb[a] if m.startswith("X:"))
+        core = [n for n in drawn if n in idx]
+        cs = set(core)
+        # Lean consequences: files landed from a core note (receipt) or whose declarations it names; notes naming
+        # more than 6 files (inventories, audits) are skipped so one index note can't claim a hundred files
+        nlean = Counter(x for (x, b), t in edges.items() if x in cs and t in ("lean", "decl", "landed"))
+        lean = sorted({b for (x, b), t in edges.items() if x in cs and t in ("decl", "landed") and nlean[x] <= 6})
+        nxt = sorted({x for (x, b), t in edges.items() if b in cs and t == "cite" and x in info and x not in cs},
+                     key=lambda m: (-indeg[m], m))
+        nxt = nxt[:CONS_NOTES]
+        bn, sub = outreach.banner(inv, len(pap), tot, len(core), len(lean), len(nxt))
+        ent = {"nm": inv["name"], "bn": bn, "sub": sub, "a": idx[a], "pap": [idx[m] for m in pap], "core": [idx[m] for m in core],
+               "lean": [idx[m] for m in lean], "next": [idx[m] for m in nxt], "tot": tot}
+        inv_out[sl] = ent
+        inv_rows.append((inv, ent, tot))
 
+    # ---- cluster names follow their members: Louvain indices shift between builds (new nodes, hash order), so each
+    # new cluster takes the name of the previous snapshot's cluster that most of its previously drawn members came from
+    # (at least half of them, each old name used once); cluster_names.json is rewritten in the new order
+    global NAMES
+    prev = os.path.join(HERE, "data.json")
+    if os.path.exists(prev) and "--keep-names" not in sys.argv:
+        try:
+            od = json.load(open(prev, encoding="utf-8"))
+            oc = {r["id"]: r["c"] for r in od["nodes"]}
+            onm = {i: {"name": c["name"], "blurb": c.get("blurb", "")} for i, c in enumerate(od["clusters"]) if not c["name"].startswith("Cluster ")}
+        except (ValueError, KeyError):
+            oc, onm = {}, {}
+        newn, used = {}, set()
+        for c in sorted(range(ncl), key=lambda c: -sum(1 for r in out if r["c"] == c)):
+            cnt = Counter(oc[r["id"]] for r in out if r["c"] == c and r["id"] in oc)
+            tot_old = sum(cnt.values())
+            for b0, k in cnt.most_common(3):
+                if b0 in onm and b0 not in used and k * 2 >= tot_old and k >= 3:
+                    newn[c] = onm[b0]; used.add(b0)
+                    break
+        if newn:
+            lost = [onm[b0]["name"] for b0 in onm if b0 not in used and b0 < 16]
+            if lost:
+                print("cluster names not carried over (check with --words):", lost, file=sys.stderr)
+            NAMES = newn
+            json.dump({str(k): v for k, v in sorted(newn.items())}, open(NAME_FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     # ---- clusters: status from part history + activity
     snap = max(r["d"] for r in out if r["k"] == "n")
     cl = []
@@ -732,7 +844,8 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
     stats["contributors_named"], stats["contributors_other"] = named, len(ae) - named
     import time as _t
     update_readme(named, len(ae) - named, _t.strftime("%b %d", _t.gmtime(snap / 1000)).replace(" 0", " "))
-    data = {"snap": snap, "nodes": out, "edges": E, "clusters": cl, "fields": fields,
+    outreach.write_links(inv_rows, snap=_t.strftime("%b %d", _t.gmtime(snap / 1000)).replace(" 0", " "))
+    data = {"snap": snap, "inv": inv_out, "nodes": out, "edges": E, "clusters": cl, "fields": fields,
             "authors": authors.most_common(12), "stats": {k: (dict(v) if isinstance(v, Counter) else v) for k, v in stats.items()},
             "counts": dict(Counter(r["k"] for r in out)), "nedges": dict(Counter(t for *_, t in E))}
     s = json.dumps(data, separators=(",", ":"), ensure_ascii=False)

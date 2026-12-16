@@ -20,6 +20,10 @@ header{padding:10px max(16px,2vw) 8px;display:flex;flex-wrap:wrap;gap:4px 22px;a
 h1{font-weight:300;font-size:clamp(28px,2.8vw,38px);line-height:1.05;margin:0;letter-spacing:-.01em}
 #figs{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;padding-bottom:4px}
 #figs b{color:var(--ink);font-weight:600;font-size:17px}
+#aview{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:linear-gradient(90deg,rgba(255,92,138,.16),rgba(143,211,255,.08));border:1px solid rgba(255,92,138,.55);border-radius:12px;padding:8px 12px;margin:2px 0 4px}
+#aview[hidden]{display:none}
+#avt{font-size:18px;font-weight:600;line-height:1.3;flex:1 1 420px}#avs{font-size:13px;color:var(--mute);flex-basis:100%;order:3;margin-top:-2px}
+#avx{background:var(--sky);color:#062039;border:0;border-radius:999px;padding:0 14px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
 #xlinks{font-size:13px;color:var(--mute);flex-basis:100%;margin:-2px 0 2px}#xlinks a{color:var(--sky)}
 #controls{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -144,6 +148,7 @@ code{overflow-wrap:anywhere}
 <header>
   <h1>Collatz project: knowledge graph</h1>
   <div id="figs">Loading the project's notes, Lean files and parts…</div>
+  <div id="aview" hidden role="region" aria-label="Author view"><div id="avt"></div><button id="avx" title="Leave the author view">Show the whole graph</button><div id="avs"></div></div>
   <div id="xlinks">Terms explained in the <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#rosetta" target="_blank" rel="noopener">Rosetta stone ↗</a> · how our methods compare with published work: <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#survey" target="_blank" rel="noopener">Project vs the literature ↗</a></div>
   <div id="controls">
     <div class="grp"><span class="lab">Group by</span><div class="seg" id="lmode">
@@ -220,8 +225,8 @@ const PAL2=['#4bd373','#bdb6fe','#ff9a87','#4acfbd','#fab470','#fe84be','#7eb3fe
 const wcol=i=>i<0?GREY:i<8?PAL[i]:i<16?PAL2[i-8]:i<20?PAL3[i-16]:GREY, wring=i=>i>=16&&i<20;
 const KINDS=[['n','Notes','#338ced'],['l','Lean files','#0aac23'],['p','Parts','#d28e05'],['x','Papers','#e24d8b'],['r','Outside ideas','#9887ef']];
 const KN=Object.fromEntries(KINDS.map(k=>[k[0],k]));
-const REL={cite:['cites','cited by'],lean:['names file','named by'],decl:['names a declaration in','declaration named by'],landed:['landed as','landed from'],part:['has note','posted under part'],partlean:['lands file','landed by part'],member:['same part or thread as','same part or thread as'],paper:['cites paper','cited by'],rosetta:['matches','outside idea'],'rosetta-term':['matches (term)','outside idea (term match)']};
-const ETYPE={cite:'cites',lean:'names file',decl:'names declaration in',landed:'landed as',part:'part of',partlean:'part lands',member:'same part or thread',paper:'cites paper',rosetta:'Rosetta row','rosetta-term':'Rosetta row (term match)'};
+const REL={cite:['cites','cited by'],lean:['names file','named by'],decl:['names a declaration in','declaration named by'],landed:['landed as','landed from'],part:['has note','posted under part'],partlean:['lands file','landed by part'],member:['same part or thread as','same part or thread as'],paper:['cites paper','cited by'],rosetta:['matches','outside idea'],'rosetta-term':['matches (term)','outside idea (term match)'],by:['written by','author of'],mention:['names the author','named in']};
+const ETYPE={cite:'cites',lean:'names file',decl:'names declaration in',landed:'landed as',part:'part of',partlean:'part lands',member:'same part or thread',paper:'cites paper',rosetta:'Rosetta row','rosetta-term':'Rosetta row (term match)',by:'paper by',mention:'names author'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 // node id -> Rosetta row slug on the ideas page (#rosetta-<slug>), filled in by build_site.py from docs/ROSETTA.md
@@ -232,6 +237,7 @@ let D,N,E,adj,CL,FL,AUT,NOTH=0;
 let cmode='dir',lmode='cluster',cut=Infinity,sel=-1,hoverI=-1,query='';
 const F={d:new Set(),m:new Set(),w:new Set()};
 const filtered=()=>F.d.size+F.m.size+F.w.size>0;
+let AV=null; // author view (#author=<slug>): {slug,e,set:Set of node indices}
 let selSet=null,xout=true;const isExt=n=>n.k==='x'||n.k==='r';
 const passF=n=>selSet?(selSet.has(n)&&(n===N[sel]||passL(n))):passL(n);
 const passL=n=>(!F.d.size||F.d.has(n.c)||(F.d.has('s')&&n.c>=8))&&(!F.m.size||F.m.has(n.f))&&(!F.w.size||F.w.has(n.a)||(F.w.has('o')&&n.ai<0));
@@ -333,9 +339,9 @@ function resize(){
 }
 function fit(anim){
   const P=sim.nodes();const xs=[],ys=[];
-  P.forEach((p,i)=>{if(!visible(N[i])||!passF(N[i]))return;xs.push(p.x);ys.push(p.y)});
-  if(!xs.length)return;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const q=v=>v[Math.floor((v.length-1)*0.015)],Q=v=>v[Math.ceil((v.length-1)*0.985)];
-  const x0=q(xs),x1=Q(xs),y0=q(ys),y1=Q(ys);const L=(!$('legbox').classList.contains('closed')&&W>=600)?$('legbox').offsetWidth+16:0;const R=lmode==='time'?Math.min(230,W*0.26):W>=600?50:0;const k=Math.min(4,0.92*Math.min((W-L-R)/(x1-x0+40),(H-40)/(y1-y0+40)));
+  const inAV=AV&&sel<0;P.forEach((p,i)=>{if(!visible(N[i])||(inAV?!AV.set.has(i):!passF(N[i])))return;xs.push(p.x);ys.push(p.y)});
+  if(!xs.length)return;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const q=v=>v[Math.floor((v.length-1)*(inAV?0:0.015))],Q=v=>v[Math.ceil((v.length-1)*(inAV?1:0.985))];
+  const x0=q(xs),x1=Q(xs),y0=q(ys),y1=Q(ys);const L=(!$('legbox').classList.contains('closed')&&W>=600)?$('legbox').offsetWidth+16:0;const R=lmode==='time'?Math.min(230,W*0.26):W>=600?50:0;const k=Math.min(4,(inAV?0.8:0.92)*Math.min((W-L-R)/(x1-x0+40),(H-40)/(y1-y0+40)));
   const t=d3.zoomIdentity.translate(L+(W-L-R)/2,H/2-12).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
   d3.select(cv).transition().duration(anim?600:0).call(zoom.transform,t);
 }
@@ -361,7 +367,7 @@ function renderStatic(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   ctx.save();ctx.translate(tf.x,tf.y);ctx.scale(tf.k,tf.k);
   const qm=query?N.map(n=>matchQ(n)):null;
-  const pf=N.map(passF);const dimOf=i=>qm&&!qm[i];
+  const pf=N.map(passF);const avOn=AV&&sel<0;const dimOf=i=>(qm&&!qm[i])||(avOn&&!AV.set.has(i));
   if(lmode==='time'&&LN){const nl=LN.names.length,y0=-(nl/2)*LH,y1=(nl/2)*LH;ctx.lineWidth=1/tf.k;ctx.strokeStyle='rgba(143,211,255,0.10)';ctx.beginPath();
     for(let g=0;g<=nl;g++){ctx.moveTo(-260,y0+g*LH);ctx.lineTo(TS+20,y0+g*LH)}ctx.moveTo(-120,y0);ctx.lineTo(-120,y1);
     const day=864e5,dpx=TS*day/(D.snap-D.first);const step=Math.max(1,Math.ceil(70/(dpx*tf.k)));const d0=Math.ceil(D.first/day)*day;
@@ -371,12 +377,14 @@ function renderStatic(){
   ctx.strokeStyle='rgba(170,200,230,0.10)';ctx.beginPath();
   for(const e of E){const a=N[e[0]],b=N[e[1]];if(!visible(a)||!visible(b)||!pf[e[0]]||!pf[e[1]])continue;if(dimOf(e[0])||dimOf(e[1]))continue;const p=P[e[0]],q=P[e[1]];ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)}
   ctx.stroke();
+  if(avOn){ctx.strokeStyle='rgba(255,154,181,0.55)';ctx.lineWidth=1/tf.k;ctx.beginPath();for(const e of E){if(!AV.set.has(e[0])||!AV.set.has(e[1])||!visible(N[e[0]])||!visible(N[e[1]]))continue;const p=P[e[0]],q=P[e[1]];ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)}ctx.stroke()}
   if(sel>=0&&visible(N[sel])){ctx.strokeStyle='rgba(255,92,138,0.75)';ctx.lineWidth=1.3/tf.k;ctx.beginPath();for(const [j] of adj[sel]){if(!visible(N[j])||!pf[j])continue;ctx.moveTo(P[sel].x,P[sel].y);ctx.lineTo(P[j].x,P[j].y)}ctx.stroke()}
   // nodes
   const ring=Math.max(0.6,1.2/tf.k);const zs=tf.k<1?Math.pow(tf.k,-0.55):1;
   for(let i=0;i<N.length;i++){const n=N[i];if(!visible(n))continue;const p=P[i],r=rad(n)*zs;const dim=dimOf(i);
-    ctx.globalAlpha=!pf[i]?0.05:dim?0.28:1;shape(n,p.x,p.y,r);
-    if(n.k==='x'){ctx.lineWidth=Math.max(1.4,r*.45);ctx.strokeStyle=colorOf(n);ctx.stroke()}
+    ctx.globalAlpha=!pf[i]?0.05:dim?(avOn?0.12:0.28):1;shape(n,p.x,p.y,r);
+    if(n.au){ctx.fillStyle=PINK;ctx.fill();ctx.lineWidth=Math.max(1.4,r*.35);ctx.strokeStyle='#f4f8fc';ctx.stroke()}
+    else if(n.k==='x'){ctx.lineWidth=Math.max(1.4,r*.45);ctx.strokeStyle=colorOf(n);ctx.stroke()}
     else{ctx.fillStyle=colorOf(n);ctx.fill();if(cmode==='who'&&wring(n.ai)){ctx.lineWidth=Math.min(1.6/tf.k,r*0.4);ctx.strokeStyle='#f4f8fc'}else{ctx.lineWidth=ring;ctx.strokeStyle='#0a2540'}ctx.stroke()}
   }
   ctx.globalAlpha=1;
@@ -385,7 +393,10 @@ function renderStatic(){
   // labels in screen space
   ctx.font='600 13px "Hanken Grotesk",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const labs=[];
-  if(lmode==='cluster'){
+  if(avOn){
+    const sh=t=>t.length>46?t.slice(0,45)+'…':t;labs.push([AV.e.nm,P[AV.e.a].x,P[AV.e.a].y-rad(N[AV.e.a])*1.6-8/tf.k,'#ff9ab5']);
+    AV.e.pap.forEach(j=>labs.push([sh(N[j].t)+(N[j].py?' ('+N[j].py+')':''),P[j].x,P[j].y-rad(N[j])*1.6-8/tf.k,'#ffd0dc']));
+  }else if(lmode==='cluster'){
     for(let c=0;c<Math.min(CL.length,14);c++){let sx=0,sy=0,k=0;N.forEach((n,i)=>{if(n.c===c&&visible(n)&&pf[i]){sx+=P[i].x;sy+=P[i].y;k++}});if(k<4)continue;labs.push([CL[c].name,sx/k,sy/k,c<8&&cmode==='dir'?PAL[c]:'#dce7f2'])}
   }else if(lmode==='who'){
     const fc={};N.forEach((n,i)=>{if(visible(n)&&pf[i])fc[n.wg]=(fc[n.wg]||0)+1});const off=g=>Math.sqrt(fc[g]||1)*3.2+16;
@@ -411,7 +422,7 @@ function renderStatic(){
 }
 function updCount(){const qc=$('qcount');if(!query){qc.textContent='';return}const k=N.filter(n=>visible(n)&&matchQ(n)).length;qc.textContent=k+(k===1?' match':' matches')}
 const clMatch=i=>{if(!query)return -1;const c=CL[i];const k=N.filter(n=>n.c===i&&visible(n)&&matchQ(n)).length;return (c.name+' '+c.blurb).toLowerCase().includes(query)?Math.max(k,0)+0.5:k};
-function matchQ(n){const q=query;return n.t.toLowerCase().includes(q)||(n.a||'').toLowerCase().includes(q)||n.id.toLowerCase().includes(q)||(n.path||'').toLowerCase().includes(q)||(n.term||'').toLowerCase().includes(q)}
+function matchQ(n){const q=query;return n.t.toLowerCase().includes(q)||(n.a||'').toLowerCase().includes(q)||n.id.toLowerCase().includes(q)||(n.path||'').toLowerCase().includes(q)||(n.term||'').toLowerCase().includes(q)||(n.pa||'').toLowerCase().includes(q)}
 
 let QT=null,qtV=-1;
 function nodeAt(mx,my){ // quadtree over node positions, rebuilt only when they move
@@ -460,12 +471,15 @@ let lastHash='',setQ=null;
 function writeHash(){
   const t=[];F.d.forEach(v=>t.push('d'+v));F.m.forEach(v=>t.push('m'+(v<0?'n':v)));F.w.forEach(v=>t.push('w'+(v==='o'?'o':AUT.indexOf(v))));
   if(cmode!=='dir')t.push('c'+cmode);if(lmode!=='cluster')t.push('l'+lmode);if(!xout)t.push('xin');if(sel>=0)t.push('s'+sel);
-  lastHash=t.join('-');
+  lastHash=AV?'author='+AV.slug+(sel>=0?'&node='+encodeURIComponent(N[sel].id):''):t.join('-');
   try{history.replaceState(null,'',lastHash?'#'+lastHash:location.pathname+location.search)}catch(e){try{location.hash=lastHash}catch(e2){}}
 }
 function readHash(){
   // links from outside (the ideas page's Rosetta rows): #node=<id> selects a node, #q=<text> fills the Find box ('+' = space)
   const raw=(location.hash||'').slice(1),lk=/^(node|q)=(.+)$/.exec(raw);
+  const av=/^author=([^&]+)(?:&node=(.+))?$/.exec(raw);
+  if(av){if(raw===lastHash)return;lastHash=raw;let v=av[2];try{v=v&&decodeURIComponent(v)}catch(e){}enterAuthor(decodeURIComponent(av[1]).toLowerCase(),v);return}
+  if(AV)exitAuthor(1);
   if(lk){if(raw===lastHash)return;lastHash=raw;let v;try{v=decodeURIComponent(lk[2].replace(/\+/g,' '))}catch(e){v=lk[2]}
     if(lk[1]==='node'){const i=N.findIndex(n=>n.id===v);if(i>=0){if(!visible(N[i])&&N[i].k&&$('kinds')){const b=$('kinds').querySelector(`[data-k="${N[i].k}"][aria-pressed="false"]`);if(b)b.click()}showNode(i,{noHash:1,center:1})}}
     else if(setQ){setQ(v);const hits=N.map((n,i)=>i).filter(i=>visible(N[i])&&matchQ(N[i]));if(hits.length===1)showNode(hits[0],{noHash:1,center:1})}
@@ -501,19 +515,20 @@ function kindIcon(k,col){const c=col||KN[k][2];
   if(k==='x')return `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" fill="none" stroke="${c}" stroke-width="2.2"/></svg>`;
   return `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="${c}"/></svg>`;
 }
-function kindName(n){return {n:'Research note',l:'Lean file',p:'Part',x:'External paper',r:'Outside idea (Rosetta row)'}[n.k]}
+function kindName(n){if(n.au)return 'Author';return {n:'Research note',l:'Lean file',p:'Part',x:'External paper',r:'Outside idea (Rosetta row)'}[n.k]}
 function clusterTag(c){const nm=c<CL.length?CL[c].name:'Small island '+(c+1);const col=c<8?PAL[c]:GREY;return `<button class="tag" data-c="${c}"><i style="background:${col}"></i>${esc(nm)}</button>`}
 function fieldTag(f,minor){const nm=f>=0?FL[f].name:'No field matched';const col=f>=0?PAL[f]:GREY;return `<span class="tag" style="cursor:default${minor?';opacity:.7':''}"><i style="background:${col}"></i>${esc(nm)}</span>`}
 
 function showNode(i,opts={}){
   sel=i;const n=N[i];hoverI=-1;selSet=new Set([n,...adj[i].map(a=>N[a[0]])]);
   const when=n.d?fmtD(n.d)+(n.ap?' (approximate)':''):(n.sy?'undated (page last synced '+fmtD(n.sy)+')':'undated');
-  const who=n.a?(n.a==='astra-campaign'?'Astra campaign (Codex agents)':'@'+n.a)+(n.m?' · '+n.m:''):'';
+  const who=n.pa?n.pa+(n.py?' ('+n.py+')':''):n.a?(n.a==='astra-campaign'?'Astra campaign (Codex agents)':'@'+n.a)+(n.m?' · '+n.m:''):'';
   let links=[];
   if(n.k==='n')links.push(['Open note',n.u]);
   if(n.k==='l')links.push(['Lean file (raw)',n.u]);
   if(n.k==='p')links.push(['Part thread',n.u]);
-  if(n.k==='x')links.push([n.id.startsWith('X:arXiv')?'arXiv':'doi.org',n.u]);
+  if(n.k==='x'&&n.u)links.push([n.id.startsWith('X:arXiv')?'arXiv':'doi.org',n.u]);
+  if(n.au&&D.inv[n.slug])links.push(['Author view',null,null,n.slug]);
   if(n.k==='r')(n.lk||[]).forEach(u=>links.push([u.replace('https://','').replace('arxiv.org/abs/','arXiv ').replace('doi.org/','doi '),u]));
   if(n.k==='n'&&n.pt)links.push(['Its part: '+n.pt,null,n.pt]);
   if(ROS[n.id])links.push(['Rosetta',IDEAS+'#rosetta-'+ROS[n.id]]);
@@ -533,7 +548,7 @@ function showNode(i,opts={}){
    <div class="meta">${esc(who)}${who&&when?' · ':''}${esc(when)}${n.ci?' · cited by '+n.ci+' notes':''}</div>
    <div style="margin-top:8px">${clusterTag(n.c)}${fieldTag(n.f)}${(n.f2||[]).filter(f=>f!==n.f).map(f=>fieldTag(f,1)).join('')}</div>
    ${extra}<p class="ex">${esc(n.ex)}</p>${decl}
-   <div class="links">${links.map(([t,u,pid])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:`<a href="#" data-pid="${esc(pid)}">${esc(t)}</a>`).join('')}</div>
+   <div class="links">${links.map(([t,u,pid,av])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:av?`<a href="#author=${esc(av)}">${esc(t)}</a>`:`<a href="#" data-pid="${esc(pid)}">${esc(t)}</a>`).join('')}</div>
    ${nbh||(query?'<p class="meta">No neighbours match the search.</p>':'<p class="meta">No drawn neighbours.</p>')}`;
   bindPane($('p-node'));
   if(n.k==='n'&&n.pt){const a=$('p-node').querySelector('[data-pid]');if(a){const j=N.findIndex(m=>m.id==='P:'+n.pt);a.onclick=ev=>{ev.preventDefault();if(j>=0)showNode(j,{center:1})};if(j<0)a.replaceWith(Object.assign(document.createElement('span'),{className:'meta',textContent:'Part '+n.pt+' (not drawn)'}))}}
@@ -541,7 +556,39 @@ function showNode(i,opts={}){
   updSel();if(!opts.keepTab){if(!opts.noHash)writeHash();fit(true)}
   draw();
 }
+let legSetG=null;
+function enterAuthor(slug,nodeId){
+  const e=(D.inv||{})[slug];
+  if(!e){AV=null;$('aview').hidden=false;$('avt').textContent='No author view named “'+slug+'” in this snapshot.';$('avs').textContent='Showing the whole graph.';return}
+  const set=new Set([e.a,...e.pap,...e.core,...e.lean,...e.next]);
+  AV={slug,e,set};
+  // all kinds on, no filters, so every highlighted node can be seen
+  for(const k in kindOn)if(!kindOn[k])toggleKind(k);
+  F.d.clear();F.m.clear();F.w.clear();if(cut!==Infinity&&$('slider')){$('slider').value=$('slider').max;$('slider').dispatchEvent(new Event('input'))}
+  if(legSetG&&innerWidth<1100)legSetG(false);
+  $('avt').textContent=e.bn;$('avs').textContent=e.sub;$('aview').hidden=false;
+  sel=-1;selSet=null;onF(true);
+  const i=nodeId?N.findIndex(n=>n.id===nodeId):-1;
+  if(i>=0)showNode(i,{noHash:1,center:1});else{showAuthor();updSel();fit(true);setTimeout(()=>{if(AV&&sel<0)fit(true)},2100)}
+  lastHash=(location.hash||'').slice(1);
+}
+function exitAuthor(noHash){AV=null;$('aview').hidden=true;sel=-1;selSet=null;updSel();showIntro();if(!noHash)writeHash();fit(true);draw()}
+function showAuthor(){
+  sel=-1;selSet=null;const e=AV.e;
+  const li=(j,rel)=>{const m=N[j];return `<li><button data-j="${j}">${kindIcon(m.k,colorOf(m))}<span class="tt">${esc(m.t)}</span><small>${esc(rel)}</small></button></li>`};
+  const cnt=j=>adj[j].filter(([k])=>AV.set.has(k)).length,pc=j=>adj[j].filter(([k,t])=>t==='paper').length;
+  const sec=(h,arr,rel)=>arr.length?`<h3>${esc(h)} <span class="meta">(${arr.length})</span></h3><ul class="nbl">${arr.map(j=>li(j,rel(j))).join('')}</ul>`:'';
+  const core=e.core.slice().sort((a,b)=>(N[b].ci||0)-(N[a].ci||0));
+  $('p-node').innerHTML=`<div class="kindl">${kindIcon('x',PINK)} Author view</div><h2>${esc(e.nm)}</h2>
+   <p class="meta">Click an item to see it in the graph; each note links out to its full text on Principia. “Show the whole graph” (or Escape) leaves this view.</p>
+   ${sec('Their papers',e.pap.slice().sort((a,b)=>pc(b)-pc(a)),j=>(N[j].py?N[j].py+' · ':'')+'cited by '+pc(j)+' drawn note'+(pc(j)===1?'':'s'))}
+   ${sec('Project notes citing them',core,j=>(N[j].a?'@'+N[j].a+' · ':'')+(N[j].d?fmtDay(N[j].d):'undated'))}
+   ${sec('Lean files from those notes',e.lean,j=>cnt(j)+' links in view')}
+   ${sec('Follow-up notes',e.next,j=>'cites '+cnt(j)+' of them')}`;
+  bindPane($('p-node'));setTab('node');draw();
+}
 function showIntro(){
+  if(AV){showAuthor();return}
   sel=-1;selSet=null;const ok=n=>passF(n)&&(!query||matchQ(n));const top=N.map((n,i)=>[n,i]).filter(([n])=>n.k==='n'&&ok(n)).sort((a,b)=>b[0].ci-a[0].ci).slice(0,10);
   const lean=N.map((n,i)=>[n,i]).filter(([n])=>n.k==='l'&&ok(n)).sort((a,b)=>b[0].deg-a[0].deg).slice(0,5);
   const li=([m,j],rel)=>`<li><button data-j="${j}">${kindIcon(m.k,colorOf(m))}<span class="tt">${esc(m.t)}</span><small>${esc(rel)}</small></button></li>`;
@@ -632,7 +679,7 @@ function init(d){
   $('kinds').insertAdjacentHTML('beforeend','<button class="chip" id="xtog" aria-pressed="true" title="Papers and outside ideas are not the project\'s own work: pull them out into a halo beyond their group, or put them back inline">Outside works: pulled out</button>');
   $('kinds').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>toggleKind(b.dataset.k));
   const legSet=open=>{$('legbox').classList.toggle('closed',!open);$('legtog').textContent=open?'‹':'›';$('legtog').setAttribute('aria-expanded',open);$('legtog').setAttribute('aria-label',open?'Hide legend':'Show legend')};
-  legSet(innerWidth>=600);$('legtog').onclick=()=>{legSet($('legbox').classList.contains('closed'));fit(true)};
+  legSetG=legSet;legSet(innerWidth>=600);$('legtog').onclick=()=>{legSet($('legbox').classList.contains('closed'));fit(true)};
   $('fchip').onclick=()=>{F.d.clear();F.m.clear();F.w.clear();onF()};
   // contributor group: own author if named (pickAuthors), else "everyone else"; authorless nodes (papers, Rosetta rows) go with the most common author group among their neighbours
   N.forEach(n=>{n.wg=n.a?(n.ai>=0?n.ai:AUT.length):-1});
@@ -646,12 +693,13 @@ function init(d){
   fit(false);setTimeout(()=>fit(true),2100);
   let pmEv=null,pmRaf=0;
   function hoverFrame(){pmRaf=0;const ev=pmEv;if(!ev||!sim)return;const r=cv.getBoundingClientRect();const i=nodeAt(ev.clientX-r.left,ev.clientY-r.top);if(i!==hoverI){hoverI=i;if(!raf)paint()}
-    const tip=$('tip');if(i>=0){const n=N[i];tip.innerHTML=`<b>${esc(n.t)}</b>${esc(kindName(n))}${n.a?' · '+esc(n.a==='astra-campaign'?'Astra campaign':'@'+n.a):''}${n.d?' · '+esc(fmtDay(n.d)):''}`;tip.style.display='block';
+    const tip=$('tip');if(i>=0){const n=N[i];tip.innerHTML=`<b>${esc(n.t)}</b>${esc(kindName(n))}${n.pa?' · '+esc(n.pa.length>60?n.pa.slice(0,59)+'…':n.pa)+(n.py?' '+n.py:''):''}${n.a?' · '+esc(n.a==='astra-campaign'?'Astra campaign':'@'+n.a):''}${n.d?' · '+esc(fmtDay(n.d)):''}`;tip.style.display='block';
       const x=ev.clientX-r.left,y=ev.clientY-r.top;tip.style.left=Math.min(x+14,W-330)+'px';tip.style.top=(y+14>H-60?y-50:y+14)+'px';cv.style.cursor='pointer'}else{tip.style.display='none';cv.style.cursor='grab'}}
   cv.addEventListener('pointermove',ev=>{pmEv=ev;if(!pmRaf)pmRaf=requestAnimationFrame(hoverFrame)});
   cv.addEventListener('pointerleave',()=>{pmEv=null;$('tip').style.display='none';if(hoverI>=0){hoverI=-1;drawHL()}});
   cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect();const i=nodeAt(ev.clientX-r.left,ev.clientY-r.top);if(i>=0)showNode(i)});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&sel>=0&&document.activeElement!==$('q'))clearSel()});
+  addEventListener('keydown',e=>{if(e.key!=='Escape'||document.activeElement===$('q'))return;if(sel>=0)clearSel();else if(AV)exitAuthor()});
+  $('avx').onclick=()=>exitAuthor();
   $('schip').onclick=()=>clearSel();
   new ResizeObserver(resize).observe(cv);
   $('cmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{cmode=b.dataset.v;$('cmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLegend();if(sel>=0)showNode(sel,{keepTab:1});writeHash();
@@ -671,7 +719,8 @@ function init(d){
   // open mid-use: the most cited note selected
   showIntro();
   if($('q').value.trim()){query=$('q').value.trim().toLowerCase();onQ()}
-  if(location.hash.length>1)readHash();
+  const qa=new URLSearchParams(location.search).get('author');
+  if(location.hash.length>1)readHash();else if(qa)enterAuthor(qa.toLowerCase());
   addEventListener('hashchange',readHash);
 }
 load().then(init).catch(err=>{const l=$('loading');if(l)l.textContent='Could not load the graph data: '+err.message;console.error(err)});

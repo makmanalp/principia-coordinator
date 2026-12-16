@@ -1,0 +1,42 @@
+# Outreach invitees (work/contacts2/LIST.md), hand-curated. slug: stable link key (#author=<slug>). spellings: exact author
+# strings in work/corpus citations (paper match). name_rx: Python regex, case-sensitive, for a by-name note match; empty = papers only
+# (id, Zenodo record number or title). extra_ids: DOIs/arXiv ids of their papers missing from the corpus. group: list / added / near.
+slug	name	spellings	name_rx	extra_ids	group	notes
+leen	David Leen	David Leen|D. Leen	\bLeen\b		list	unique surname in the corpus
+said-duran	Omar Javier Said Duran	Omar Javier Said Duran|Said Duran, Omar Javier	Said[ -]Duran|O\. ?J\. (?:Said )?Duran	10.5281/zenodo.25173188	list	bare 'Duran' not used: Volkan Duran is a corpus homonym
+rozier	Olivier Rozier	Olivier Rozier	\bRozier\b		list	Rozier-Terracol joint paper counts for both
+terracol	Claude Terracol	Claude Terracol	\bTerracol\b		list	
+siegel	Maxwell C. Siegel	Maxwell C. Siegel|Maxwell Siegel	\(Siegel\)|Siegel[–-]O['’]Dwyer|Maxwell (?:C\. )?Siegel|M\. ?C\. Siegel	10.48550/arxiv.2002.12762	list	bare 'Siegel' not used (Siegel space, Siegel transforms, Siegel zeros)
+goncalves	Felipe Gonçalves	Felipe Concalves	Gon[cç]alves|\bGGM\b		list	corpus spells him 'Concalves'; GGM = Gonçalves-Greenfeld-Madrid in our notes
+greenfeld	Rachel Greenfeld	Rachel Greenfeld	\bGreenfeld\b|\bGGM\b		list	
+madrid	José Madrid	José Madrid	Greenfeld[–-]Madrid|Greenfeld and Madrid|\bGGM\b		list	bare 'Madrid' not used (a city)
+novgorodtsev	Aleksei Novgorodtsev	Aleksei Novgorodtsev	\bNovgorodtsev\b		list	
+nashida	Hiroyuki Nashida	Hiroyuki Nashida	\bNashida\b		list	
+merle	Eric Merle	Eric Merle	\bMerle\b		list	'Merle' in our notes is Eric Merle's Lean stack / repository
+kolpakov	Alexander Kolpakov	Alexander Kolpakov		10.2139/ssrn.7434138	list	papers only: no note cites his corpus papers; 'Kolpakov' in notes names project work by the platform users kolpakovale / kolpakovalexander, not checked to be him
+inselmann	Manuel Inselmann	Manuel Inselmann	\bInselmann\b		list	
+ladue	Mark D. LaDue	Mark D. LaDue	\bLaDue\b		list	
+vasilyev	Oleg Vasilyev	Oleg Vasilyev	\bVasilyev\b		list	
+alon	Gil Alon	Gil Alon	Alon[–-]Behajaina		list	bare 'Alon' not used (Noga Alon)
+behajaina	Angelot Behajaina	Angelot Behajaina	\bBehajaina\b		list	
+paran	Elad Paran	Elad Paran	Behajaina[–-]Paran|Behajaina and Paran|Elad Paran		list	
+chang	Edward Y. Chang	Edward Y. Chang	Edward Y\. Chang|E\. ?Y\. Chang		list	bare 'Chang' not used (Kung-Ching Chang in the corpus); his arXiv ids carry the rest
+carelli	Mishel Carelli	Mishel Carelli	\bCarelli\b		list	
+sterin	Tristan Stérin	Tristan Stérin	St[ée]rin\b		list	
+hughes	Tyler B. Hughes	Tyler B. Hughes	Tyler (?:B\. )?Hughes|T\. ?B\. Hughes|\bHughes['’]?s? (?:\(ouroboros|[\"“]?Ouroboros|decimal|repo)		list	bare 'Hughes' not used (Martin Hughes in the corpus)
+redero	Julian Redero	Julian Redero|Julian Redero, Julian Redero	\bRedero\b		list	
+lee-byoungwoo	Byoungwoo Lee	Byoungwoo Lee|Lee, Byoungwoo	Byoungwoo|\bB\. ?Lee\b		list	bare 'Lee' not used (Lee Marshall and four other Lees in the corpus)
+tavares	Renato Tavares	Renato Tavares	Renato Tavares|R\. ?A\. Tavares		list	bare 'Tavares' not used (M. Tavares 2013 in the corpus)
+burson	Roy Burson	Roy Burson	\bBurson\b		list	
+honarvar	Barmak Honarvar Shakibaei Asli	Barmak Honarvar Shakibaei Asli	Honarvar|Shakibaei		list	
+dhiman	Madhav Dhiman	Madhav Dhiman, Rohan Pandey|Madhav Dhiman	\bDhiman\b		list	
+pandey	Rohan Pandey	Madhav Dhiman, Rohan Pandey	Dhiman[–-]Pandey|Dhiman and Pandey|Rohan Pandey		list	bare 'Pandey' not used (Aarav, Neelesh Pandey in the corpus)
+gu-qiyuan	Qiyuan (Alex) Gu	Gu, Qiyuan (Alex)|Gu, Alex	Qiyuan|Alex Gu\b|\bGu(?= 20\d\d|['’]s |-related| theorem| \(20| Zenodo| doi)		added	Qiyuan Gu only, not Zhi-Ming Gu (Physica A 2012)
+shaik	Idris Ali Shaik	Idris Ali Shaik	\bShaik\b		near	
+verger-gaugry	Jean-Louis Verger-Gaugry	Jean-Louis Verger-Gaugry	Verger-Gaugry		near	
+eliahou	Shalom Eliahou	Shalom Eliahou	\bEliahou\b		near	
+winkler	Mike Winkler	Mike Winkler|Winkler, Mike	\bWinkler\b		near	
+elia	Marcus Elia	Marcus Elia	Elia[–-]Tucker|Elia and Tucker		near	
+tucker	Amanda Tucker	Amanda Tucker	Elia[–-]Tucker|Elia and Tucker		near	
+angermund	Sebastian Angermund	Sebastian Angermund	\bAngermund\b		near	
+salone	Jean-Jacques Salone	Jean-Jacques Salone	\bSalone\b		near	

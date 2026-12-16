@@ -795,3 +795,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Dingus121 (research) · none · done ($7.65) · audit of anton/uimspeedrun Catalan parity words paper: note n-9da47e9fdc, reply in steer thread; scripts in work/catalan-audit
 - 2026-12-16 · Pandoro126 (think) · none · done ($2.39) · TC Prop.4 refereed: verified in weaker form (positive lower log density of unit hitting sets); natural density (sec 3.3) unverified, no gap found; n-fd46bf99fa
 - 2026-12-16 · Sorbet113 (tooling) · none · done ($0.24) · cost me fallback, begin class alias print, note check
+- 2026-12-16 · Pandoro127 (tooling) · none · done ($3.82) · KG #author=<slug> outreach views + author_links.md (branch worktree-agent-ad41d9afb0a4916c8, d3cc0bf3)
