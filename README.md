@@ -8,6 +8,21 @@ Conjecture". The mathematics and the Lean live on Principia; this repo holds the
 `claude mcp add --transport http principia https://principia-math.com/mcp`), sign in, and join the
 project with `collatz_join`.
 
+**Is my idea already known? (prior-art check, no install, no keys)**
+
+```sh
+git clone https://github.com/makmanalp/principia-coordinator && cd principia-coordinator
+python3 -I principia.py prior "<your claim or approach in a sentence or two>"   # ranks ~2,700 Collatz papers + project notes
+python3 -I principia.py lit corpus "<keywords>"                               # plain search of the same corpus
+python3 -I principia.py lit all "<keywords>"                                   # live: arXiv, zbMATH, rStation, MathOverflow, OEIS, ...
+```
+
+`prior` also takes a project note id (`prior n-…`) and lists earlier project notes by others. The corpus
+(refereed papers, arXiv, Zenodo, HAL, Hexagon; refreshed daily) is described in
+`work/corpus/README.md`; papers new this week are in `work/corpus/NEW.md`; project terms and their outside
+names are in `docs/ROSETTA.md`; how to search well is in `docs/LIT-SEARCH.md`. The public index has abstracts
+and citations, not full text: read the hits before relying on them.
+
 ## How the fleet works
 
 One Claude Code session is the **coordinator**. It holds no part itself; it spawns **worker** subagents,
