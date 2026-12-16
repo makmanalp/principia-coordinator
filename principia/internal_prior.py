@@ -1,11 +1,14 @@
 """internal_prior: has an EARLIER project note by someone else already said this? (no LLM, no network)
 
   principia prior <n-id>                              (its "earlier in project:" section)
+  [--no-refresh]  (checks the notes listing every 30 min, fetches changed pages; no local notes pages: falls back to the server-side notes search, top ~20 hits only, one line says so)
   principia prior --internal-sweep [--since D] [--limit N] [--channel RE] [--out FILE] [--rebuild]
 
 Index: SQLite FTS5 (work/prior-sweep/internal.sqlite, local, ignored by git) over every note of the local notes page
 cache (`./p notes scan` fills it; default the main checkout's log/notes_cache, override with $PRINCIPIA_NOTES_CACHE).
-Rebuilt when the cache signature (page names, sizes, mtimes) changes, under an flock (same pattern as corpus_fts.py).
+FTS5 is external-content (text stored once, in `notes`). Per-page (size, mtime) is kept in the db: a changed, added or
+removed page only deletes/reinserts its own notes (under an flock); a missing index or --rebuild builds a temp file and
+os.replaces it.
 Per note: id, author, date (UTC), channel, title, body, constants (corpus.constants_of). Ranking of candidates:
 BM25 over the note's rarest terms, + 5..9 per shared constant (corpus.num_match: 0.9499555 == 0.9499555271883305),
 + 0.4 per shared rare word-trigram (phrases); only notes by OTHER authors dated strictly BEFORE the note.
@@ -29,12 +32,23 @@ WORD = re.compile(r"[a-z][a-z0-9]{3,}")
 STOP = set("that this with from have which then there their where when also such into over under each every than "
            "these those them they will would should could about because since while does done same only more most "
            "note proof lemma theorem following".split())
+SCHEMA_VERSION = "2"
+SINGLE = "_single"  # side cache of single notes fetched by the fallback: <cache>/_single/<n-id>.md
+REFRESH_AFTER = 1800  # seconds between listing checks
+MAX_REFRESH_PAGES = 60
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS notes(rowid INTEGER PRIMARY KEY, id TEXT UNIQUE, author TEXT, date TEXT, channel TEXT,
-  title TEXT, body TEXT, consts TEXT);
-CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(title, body, tokenize='porter unicode61');
+  title TEXT, body TEXT, consts TEXT, page TEXT);
+CREATE INDEX IF NOT EXISTS notes_page ON notes(page);
+CREATE VIRTUAL TABLE IF NOT EXISTS notes_fts USING fts5(title, body, content='notes', content_rowid='rowid',
+  tokenize='porter unicode61');
 CREATE VIRTUAL TABLE IF NOT EXISTS notes_voc USING fts5vocab(notes_fts, 'row');
+CREATE TABLE IF NOT EXISTS pages(name TEXT PRIMARY KEY, size INTEGER, mtime_ns INTEGER);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TRIGGER IF NOT EXISTS notes_ai AFTER INSERT ON notes BEGIN
+  INSERT INTO notes_fts(rowid,title,body) VALUES(new.rowid,new.title,new.body); END;
+CREATE TRIGGER IF NOT EXISTS notes_ad AFTER DELETE ON notes BEGIN
+  INSERT INTO notes_fts(notes_fts,rowid,title,body) VALUES('delete',old.rowid,old.title,old.body); END;
 """
 PHRASE_TOP, TRI_CHARS = 40, 12000
 W_BM, W_TRI, TRI_CAP, BM_CAP = 0.15, 0.5, 12.0, 8.0
@@ -55,14 +69,13 @@ def db_path():
     return Path(os.environ.get("PRINCIPIA_INTERNAL_DB") or paths.ROOT / "work" / "prior-sweep" / "internal.sqlite")
 
 
-def cache_sig(cache):
-    h = hashlib.sha256()
-    n = 0
-    for f in sorted(Path(cache).glob("*.md")):
+def page_sigs(cache):
+    """{page file name: (size, mtime_ns)} of the cache."""
+    out = {}
+    for f in sorted(Path(cache).glob("*.md")) + sorted(Path(cache).glob(SINGLE + "/*.md")):
         st = f.stat()
-        h.update(f"{f.name}\0{st.st_size}\0{st.st_mtime_ns}\n".encode())
-        n += 1
-    return h.hexdigest()
+        out[f"{f.parent.name}/{f.name}" if f.parent.name == SINGLE else f.name] = (st.st_size, st.st_mtime_ns)
+    return out
 
 
 def parse_page(slug, body):
@@ -95,24 +108,42 @@ def iter_notes(cache):
             continue
 
 
-def build(cache, out, sig, log=print):
+def _insert_page(db, cache, name):
+    """Insert the notes of one cached page (ids already present, from an earlier page, are skipped)."""
+    n = 0
+    try:
+        text = (Path(cache) / name).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return 0
+    single = name.startswith(SINGLE + "/")
+    if single:  # first line: <!--channel:X-->, then a page-shaped section
+        head, _, text = text.partition("\n")
+        chan = head[len("<!--channel:"):-3] if head.startswith("<!--channel:") else ""
+    for r in parse_page(chan if single else name[:-3], text):
+        if not single:  # the full page copy wins over a fetched single note
+            db.execute("DELETE FROM notes WHERE id=? AND page LIKE ?", (r["id"], SINGLE + "/%"))
+        cur = db.execute("INSERT OR IGNORE INTO notes(id,author,date,channel,title,body,consts,page) VALUES(?,?,?,?,?,?,?,?)",
+                         (r["id"], r["author"], r["date"], r["channel"], r["title"], r["body"],
+                          json.dumps(sig_consts(r["body"])), name))
+        n += cur.rowcount
+    return n
+
+
+def build(cache, out, sigs=None, log=print):
+    """Full build into a temp file, moved into place atomically."""
     t0 = time.time()
+    sigs = page_sigs(cache) if sigs is None else sigs
     tmp = f"{out}.tmp-{os.getpid()}"
     if os.path.exists(tmp):
         os.remove(tmp)
     db = sqlite3.connect(tmp)
     db.executescript(SCHEMA)
-    seen, n = set(), 0
-    for r in iter_notes(cache):
-        if r["id"] in seen:
-            continue
-        seen.add(r["id"])
-        n += 1
-        db.execute("INSERT INTO notes VALUES(?,?,?,?,?,?,?,?)",
-                   (n, r["id"], r["author"], r["date"], r["channel"], r["title"], r["body"],
-                    json.dumps(sig_consts(r["body"]))))
-        db.execute("INSERT INTO notes_fts(rowid,title,body) VALUES(?,?,?)", (n, r["title"], r["body"]))
-    db.execute("INSERT OR REPLACE INTO meta VALUES('sig',?)", (sig,))
+    n = 0
+    for name, (size, mt) in sigs.items():
+        n += _insert_page(db, cache, name)
+        db.execute("INSERT OR REPLACE INTO pages VALUES(?,?,?)", (name, size, mt))
+    db.execute("INSERT INTO notes_fts(notes_fts) VALUES('optimize')")
+    db.execute("INSERT OR REPLACE INTO meta VALUES('schema',?)", (SCHEMA_VERSION,))
     db.commit()
     db.close()
     os.replace(tmp, out)
@@ -120,24 +151,51 @@ def build(cache, out, sig, log=print):
     return n
 
 
-def stored_sig(out):
+def stored_pages(out):
+    """{page: (size, mtime_ns)} stored in the index, or None when it is missing or of another schema."""
     try:
         db = sqlite3.connect(f"file:{out}?mode=ro", uri=True)
         try:
-            r = db.execute("SELECT v FROM meta WHERE k='sig'").fetchone()
+            r = db.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
+            if not r or r[0] != SCHEMA_VERSION:
+                return None
+            return {n: (s, m) for n, s, m in db.execute("SELECT name,size,mtime_ns FROM pages")}
         finally:
             db.close()
-        return r[0] if r else None
     except sqlite3.Error:
         return None
+
+
+def refresh(cache, out, sigs, old, log=print):
+    """Incremental: delete+reinsert the notes of changed/added pages, delete those of removed pages."""
+    t0 = time.time()
+    db = sqlite3.connect(out, timeout=60)
+    ch = [n for n, v in sigs.items() if old.get(n) != v]
+    gone = [n for n in old if n not in sigs]
+    try:
+        with db:
+            for name in ch + gone:
+                db.execute("DELETE FROM notes WHERE page=?", (name,))  # trigger removes the FTS rows
+                db.execute("DELETE FROM pages WHERE name=?", (name,))
+            for name in sorted(ch, key=lambda n: n.startswith(SINGLE + "/")):  # pages before singles
+                _insert_page(db, cache, name)
+                db.execute("INSERT OR REPLACE INTO pages VALUES(?,?,?)", (name, *sigs[name]))
+            if gone or ch:  # a removed page may have shadowed a single note: re-offer them (dups ignored)
+                for name in sigs:
+                    if name.startswith(SINGLE + "/") and name not in ch:
+                        _insert_page(db, cache, name)
+    finally:
+        db.close()
+    log(f"internal index: refreshed {len(ch)} changed/added + {len(gone)} removed page(s), {round(time.time() - t0, 1)}s")
 
 
 def ensure(cache=None, out=None, rebuild=False, wait=300.0, log=print):
     """Open (building or refreshing under an flock when the cache changed) the index; -> read-only connection."""
     cache = Path(cache or cache_dir())
     out = Path(out or db_path())
-    sig = cache_sig(cache)
-    if rebuild or stored_sig(out) != sig:
+    sigs = page_sigs(cache)
+    old = stored_pages(out)
+    if rebuild or old != sigs:
         os.makedirs(out.parent, exist_ok=True)
         with open(f"{out}.lock", "a") as lf:
             t0 = time.time()
@@ -149,10 +207,12 @@ def ensure(cache=None, out=None, rebuild=False, wait=300.0, log=print):
                     if time.time() - t0 >= wait:
                         raise RuntimeError(f"internal index lock busy: {out}.lock")
                     time.sleep(0.2)
-            if rebuild or stored_sig(out) != sig:  # another process may have finished while we waited
-                build(cache, str(out), sig, log=log)
-    db = sqlite3.connect(f"file:{out}?mode=ro", uri=True)
-    return db
+            old = stored_pages(out)  # another process may have finished while we waited
+            if rebuild or old is None:
+                build(cache, str(out), sigs, log=log)
+            elif old != sigs:
+                refresh(cache, str(out), sigs, old, log=log)
+    return sqlite3.connect(f"file:{out}?mode=ro", uri=True, timeout=60)
 
 
 def _words(text):
@@ -251,18 +311,126 @@ def lookup(db, nid):
     return dict(zip(("id", "author", "date", "channel", "title", "body"), r)) if r else None
 
 
-def show(nid, n=5, out=print):
-    """Print the "earlier in project:" section for a note id. Returns the rows."""
-    db = ensure()
+FALLBACK_HITS = 20
+
+
+def _fallback_queries(title, body):
+    """Two short AND-queries for the server search: the note's title words, and its most frequent long body words."""
+    tw = [w for w in dict.fromkeys(_words(title)) if len(w) >= 5][:4]
+    cnt = {}
+    for w in _words(body):
+        if len(w) >= 6:
+            cnt[w] = cnt.get(w, 0) + 1
+    bw = [w for w, _ in sorted(cnt.items(), key=lambda kv: (-kv[1], kv[0]))[:5]]
+    return [" ".join(q) for q in (tw, bw[:3], bw[:2]) if q]
+
+
+def save_single(cache, d):
+    """Save one fetched note (api.note dict) as <cache>/_single/<n-id>.md (page-shaped, for incremental indexing)."""
+    if not re.fullmatch(r"n-[0-9a-f]{6,}", d.get("id") or ""):
+        return
+    dt_ = time.strftime("%Y-%m-%d %H:%M", time.gmtime((d.get("created_at") or 0) / 1000))
+    f = Path(cache) / SINGLE / f"{d['id']}.md"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(f"<!--channel:{d.get('channel') or ''}-->\n## {d.get('title') or ''}\n\n"
+                 f"<a id=\"{d['id']}\"></a>*{dt_} UTC · @{d.get('author') or ''}*\n\n{d.get('body') or ''}\n", encoding="utf-8")
+
+
+def fallback_rows(nid, n=5, cache=None, out=None):
+    """No local notes pages: the server-side notes search finds up to ~20 candidates, only the bodies not yet in the
+    side cache are fetched (one GET per hit) and saved to <cache>/_single, and the index (those singles, refreshed
+    incrementally) is scored by earlier(). Repeat queries are faster and fuller. -> (me, rows) or (None, [])."""
+    from principia import api
+    cache = Path(cache or cache_dir())
+    have = lambda i: (cache / SINGLE / f"{i}.md").exists()  # noqa: E731
+    me = api.note(nid)
+    if not me or not me.get("body"):
+        return None, []
+    save_single(cache, me)
+    hits = {}
+    for q in _fallback_queries(me.get("title") or "", me["body"]):
+        for h in (api.notes_search(q, limit=10) or {}).get("notes") or []:
+            hits.setdefault(h["id"], h)
+        if len(hits) >= FALLBACK_HITS:
+            break
+    for hid in list(hits)[:FALLBACK_HITS]:
+        if hid != nid and not have(hid):
+            d = api.note(hid)
+            if d and d.get("body"):
+                save_single(cache, d)
+    db = ensure(cache, out, log=lambda *_: None)
     try:
-        me = lookup(db, nid)
-        if not me:
-            out("earlier in project: (note not in the local cache; run ./p notes scan)")
-            return []
-        rows = earlier(db, me["title"] + "\n" + me["body"], me["date"], me["author"], n, exclude_id=nid)
+        r = lookup(db, nid)
+        rows = earlier(db, r["title"] + "\n" + r["body"], r["date"], r["author"], n, exclude_id=nid) if r else []
     finally:
         db.close()
-    out(f"earlier in project: (other authors before {me['date']} UTC, top {n})")
+    return (dict(id=nid, date=r["date"], author=r["author"]) if r else None), rows
+
+
+def refresh_cache(cache=None, force=False, log=print, now=None):
+    """Cheap freshness: if the last listing check is older than REFRESH_AFTER, ONE channels-listing request, then fetch
+    only the pages notefetch.stale() flags (its own scan logic). Offline: one line, no error. -> pages fetched or None."""
+    from principia import notefetch
+    cache = Path(cache or cache_dir())
+    if Path(notefetch.CACHE) != cache:
+        return None  # custom cache dir: not ours to refresh
+    stamp = cache / ".listing_checked"
+    now = time.time() if now is None else now
+    try:
+        if not force and now - float(stamp.read_text()) < REFRESH_AFTER:
+            return None
+    except (OSError, ValueError):
+        pass
+    try:
+        chs = notefetch.channels(refresh=True)
+        idx = notefetch.load_index()
+        n = 0
+        for c in notefetch.scan_order(chs):
+            if n >= MAX_REFRESH_PAGES:
+                break
+            if notefetch.stale(c, idx):
+                notefetch.fetch_page(c["slug"], idx, notefetch.page_key(c))
+                n += 1
+        notefetch.save_index(idx)
+        stamp.parent.mkdir(parents=True, exist_ok=True)
+        stamp.write_text(str(now))
+    except Exception as e:  # noqa: BLE001
+        log(f"prior: notes cache refresh skipped ({type(e).__name__}); using the cache as is")
+        return None
+    if n:
+        log(f"prior: refreshed {n} notes page(s) from the server")
+    return n
+
+
+def have_local(cache=None):
+    """True when whole notes pages are cached (the fallback's single-note side cache does not count)."""
+    cache = Path(cache or cache_dir())
+    return cache.is_dir() and any(cache.glob("*.md"))
+
+
+def show(nid, n=5, out=print, refresh=True):
+    """Print the "earlier in project:" section for a note id. Returns the rows."""
+    fb = not have_local()
+    if fb:
+        me, rows = fallback_rows(nid, n)
+        if not me:
+            out("earlier in project: (note not found on the server)")
+            return []
+        out(f"earlier in project (FALLBACK: no local notes pages, server search + top-{FALLBACK_HITS} hits, saved to "
+            "the side cache; ./p notes scan builds the full index):")
+    else:
+        if refresh:
+            refresh_cache(log=lambda m: print(m, file=sys.stderr))
+        db = ensure()
+        try:
+            me = lookup(db, nid)
+            if not me:
+                out("earlier in project: (note not in the local cache; run ./p notes scan)")
+                return []
+            rows = earlier(db, me["title"] + "\n" + me["body"], me["date"], me["author"], n, exclude_id=nid)
+        finally:
+            db.close()
+        out(f"earlier in project: (other authors before {me['date']} UTC, top {n})")
     for r in rows:
         out(f"[{r['score']:5.1f}] {r['id']} @{r['author']} {r['date']} {r['title'][:90]}" + ("  (cited)" if r["cited"] else ""))
         if r["consts"]:

@@ -246,6 +246,13 @@ def note_via_api(nid, full=False, cited=False, chat=False):
                 save_index(idx)
         except Exception:  # noqa: BLE001
             pass
+    try:  # write-through to the prior side cache (files only; the index picks them up on the next `prior`)
+        body = cached_body(d["page"]) if d.get("page") else None
+        if not (body and f'<a id="{nid}"></a>' in body):
+            from principia import internal_prior
+            internal_prior.save_single(CACHE, d)
+    except Exception:  # noqa: BLE001
+        pass
     return True
 
 

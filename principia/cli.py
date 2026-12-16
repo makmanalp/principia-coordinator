@@ -29,7 +29,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
   lit <source>|all <q>  literature search, local first (lit corpus <q> = prior-art index; lit local|cache <q>): arxiv zbmath mo mse oeis crossref loogle leansearch (+ s2 openalex exa
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`
-  prior <n-id|"text">   rank local-corpus papers against a note's claims and constants (no LLM)  (principia/corpus.py)
+  prior <n-id|"text">   rank local-corpus papers against a note's claims and constants (no LLM); an n-id also lists earlier notes by others (no local notes cache: server-search fallback, top ~20 hits)  (principia/corpus.py)
   rosetta <cmd>         terminology: lookup <term> [--external] | dump [--md|--json|--csv] | lint <file|-|n-id>  (principia/rosetta.py)
   stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)
   pj <cmd> <file> …     extractors for spilled MCP outputs: queue | part | find | note | archive | times | chat

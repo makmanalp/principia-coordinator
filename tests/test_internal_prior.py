@@ -71,3 +71,73 @@ def test_rebuild_on_cache_change(tmp_path):
     (cache / "findings--p3.md").write_text("## New\n\n<a id=\"n-eeeeeeeeee\"></a>*2026-12-02 00:00 UTC · @z*\n\nhello\n")
     db = ip.ensure(cache, out, log=lambda *_: None)
     assert ip.lookup(db, "n-eeeeeeeeee")
+
+
+def test_external_content_and_page_refresh(tmp_path):
+    import sqlite3
+    cache, out = setup(tmp_path)
+    ip.ensure(cache, out, log=lambda *_: None).close()
+    raw = sqlite3.connect(out)
+    assert "content='notes'" in raw.execute("select sql from sqlite_master where name='notes_fts'").fetchone()[0]
+    raw.execute("insert into notes_fts(notes_fts) values('integrity-check')")  # raises if index and content disagree
+    raw.close()
+    # change one page, add one, keep another untouched: only those are re-read
+    (cache / "findings--p2.md").write_text(PAGE.replace("Unrelated sieve remark", "Prime gaps zebra remark"))
+    (cache / "other--p1.md").write_text("## Fresh\n\n<a id=\"n-ffffffffff\"></a>*2026-12-03 00:00 UTC · @q*\n\nquokka marsupial words\n")
+    msgs = []
+    db = ip.ensure(cache, out, log=msgs.append)
+    assert any("refreshed 2 changed/added" in m for m in msgs)
+    assert db.execute("select title from notes where id='n-cccccccccc'").fetchone()[0].startswith("Prime gaps zebra")
+    assert db.execute("select count(*) from notes_fts where notes_fts match 'zebra'").fetchone()[0] == 1
+    assert db.execute("select count(*) from notes_fts where notes_fts match 'sieve AND unrelated'").fetchone()[0] == 0
+    assert db.execute("select count(*) from notes_fts where notes_fts match 'quokka'").fetchone()[0] == 1
+    assert db.execute("select count(*) from notes").fetchone()[0] == 5
+    db.close()
+    raw = sqlite3.connect(out)
+    raw.execute("insert into notes_fts(notes_fts) values('integrity-check')")
+    raw.close()
+    (cache / "other--p1.md").unlink()  # removed page
+    db = ip.ensure(cache, out, log=msgs.append)
+    assert db.execute("select count(*) from notes_fts where notes_fts match 'quokka'").fetchone()[0] == 0
+    assert db.execute("select count(*) from notes").fetchone()[0] == 4
+    db.close()
+
+
+def test_fallback_server_search_mocked(monkeypatch):
+    from principia import api
+    rows = ip.parse_page("findings--p2", PAGE)
+    byid = {r["id"]: dict(r, created_at=1000 * 60 * 60 * 24 * 365 * 56 + i * 86400000) for i, r in enumerate(rows)}
+    # all fixtures dated 2026 by the page; give created_at from the parsed date instead
+    import calendar, time
+    for r in byid.values():
+        r["created_at"] = calendar.timegm(time.strptime(r["date"], "%Y-%m-%d %H:%M")) * 1000
+    calls = []
+    monkeypatch.setattr(api, "note", lambda nid, **k: (calls.append(("note", nid)), byid.get(nid))[1])
+    monkeypatch.setattr(api, "notes_search", lambda q, **k: (calls.append(("search", q)), {"notes": [{"id": i} for i in byid]})[1])
+    me, got = ip.fallback_rows("n-bbbbbbbbbb", 5)
+    assert me["id"] == "n-bbbbbbbbbb" and got[0]["id"] == "n-aaaaaaaaaa"
+    assert "n-dddddddddd" not in [r["id"] for r in got]  # same author
+    assert sum(1 for c in calls if c[0] == "note") <= 1 + ip.FALLBACK_HITS
+
+
+def test_show_uses_fallback_without_cache(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("PRINCIPIA_NOTES_CACHE", str(tmp_path / "nocache"))
+    monkeypatch.setenv("PRINCIPIA_INTERNAL_DB", str(tmp_path / "none.sqlite"))
+    monkeypatch.setattr(ip, "fallback_rows", lambda nid, n=5: (dict(id=nid, date="2026-12-14 10:03", author="x"), []))
+    ip.show("n-bbbbbbbbbb")
+    assert "FALLBACK" in capsys.readouterr().out
+
+
+def test_note_fetch_writes_through_to_side_cache(tmp_path, monkeypatch, capsys):
+    from principia import api, notefetch
+    monkeypatch.setattr(notefetch, "CACHE", str(tmp_path))
+    monkeypatch.setattr(notefetch, "INDEX", str(tmp_path / "index.json"))
+    d = {"id": "n-abcdef0123", "title": "T", "channel": "findings", "page": "findings--p9", "author": "a",
+         "created_at": 1_790_000_000_000, "body": "hello 0.9499555"}
+    monkeypatch.setattr(api, "note", lambda nid, **k: d)
+    assert notefetch.note_via_api("n-abcdef0123")
+    f = tmp_path / "_single" / "n-abcdef0123.md"
+    assert f.exists() and "hello" in f.read_text()
+    f.unlink()
+    (tmp_path / "findings--p9.md").write_text('## T\n\n<a id="n-abcdef0123"></a>*x*\n')  # page cached: no single
+    assert notefetch.note_via_api("n-abcdef0123") and not f.exists()

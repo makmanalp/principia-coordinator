@@ -1,7 +1,7 @@
 """corpus: ranked local search over the prior-art index work/corpus/INDEX.jsonl (local-only, may be missing).
 
 usage: principia lit corpus "<query>" [--n N] [--brief|--long] [--fulltext] [--json]
-       principia prior <note-id | "free text"> [--n N]
+       principia prior <note-id | "free text"> [--n N] [--no-refresh]
        principia prior --sweep [--since ISO|--since-last] [--min-score S] [--authors all|others|mali] [--out FILE]
        (the sweep lives in principia/prior_sweep.py; procedure in docs/PRIOR-SWEEP.md)
 
@@ -808,18 +808,20 @@ def prior_main(argv):
     if "--sweep" in argv:
         from principia import prior_sweep
         return prior_sweep.main(argv)
-    n, args = 8, []
+    n, args, refresh = 8, [], True
     it = iter(argv)
     for a in it:
         if a == "--n":
             n = int(next(it, 8))
+        elif a == "--no-refresh":
+            refresh = False
         elif a in ("-h", "--help"):
             print(__doc__)
             return 0
         else:
             args.append(a)
     if not args:
-        print('usage: principia prior <note-id | "free text"> [--n N]', file=sys.stderr)
+        print('usage: principia prior <note-id | "free text"> [--n N] [--no-refresh]', file=sys.stderr)
         return 2
     try:
         text = prior_text(" ".join(args))
@@ -845,7 +847,7 @@ def prior_main(argv):
     if re.fullmatch(r"n-[0-9a-f]+", " ".join(args)):
         try:
             from principia import internal_prior
-            internal_prior.show(" ".join(args), 5)
+            internal_prior.show(" ".join(args), 5, refresh=refresh)
         except Exception as e:  # noqa: BLE001
             print(f"earlier in project: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
     return 0
