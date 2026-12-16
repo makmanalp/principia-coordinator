@@ -818,3 +818,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet126 (lean) · none · done ($0.57) · ResidueRankSoundness landed, n-a962c51401
 - 2026-12-16 · Sorbet127 (lit) · none · done ($0.42) · pointers posted: Yang rank bound (weaker), HH/Knight/Fernandez extremal Christoffel; 2 Rosetta rows
 - 2026-12-16 · Sorbet128 (lit) · none · done ($0.25) · posted 4 pointers to anton on 9x->27x; run-of-ones identity, leaf fact, Ross scaling; nothing on x vs 3x
+- 2026-12-16 · Sorbet129 (lean) · none · done ($0.45) · switched 2 files to ShortcutBasics (5fa97cd8, d9f7eb79); 6 private copies skipped (no shared lemma)
+- 2026-12-16 · Sorbet130 (think) · none · done ($1.69) · exact controls for 1+1==1+4 collision: 4 genuine failing cycles k<=17 (n-5989881b7a)
