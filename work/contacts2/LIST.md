@@ -47,15 +47,15 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 - **Caveat.** Unrefereed; states AI assistance; Lean parts not public (LIT.md item 1). Treat as a strong source to be checked, not a settled one.
 
 ### 2. Omar Javier Said Duran (no affiliation public) — 12.0, rank 10
-- **In the graph.** <!-- kg:line said-duran -->Omar Javier Said Duran: 4 papers · cited in 17 project notes · 1 Lean file · 12 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
+- **In the graph.** <!-- kg:line said-duran -->Omar Javier Said Duran: 4 papers · cited in 17 project notes · 1 Lean file · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
 - **Works.** "Consecutive integers coalesce with density one under the Collatz map: a formally verified proof of a conjecture of Gao", Zenodo 10.5281/zenodo.23003523 (2026). "Balanced merging of consecutive integers under the maps (qx+r)/2", 10.5281/zenodo.25061680. "A formally verified balance criterion for Gao's question...", 10.5281/zenodo.25058808.
 - **Our use.** Consecutive-integer comparisons and pair coalescence, with Lean: the "a.e. absorption of the pair chain" Rosetta row; n-2d7e267995 (literature for the pair form), the `Merged` rows. Leen credits him with the first public proof of Gao's density-one statement.
 - **Why likely to respond.** Closest match to "consecutive integers plus Lean", prolific in 2026, writes about balanced merging in the (qx+r)/2 family (our worlds).
 - **Caveat.** Zenodo only, no refereed version; formal-verification claims should be checked in the repo before leaning on them; may be AI-assisted (the Lean claims are the selling point, read the statement).
 
 ### 3. Olivier Rozier and Claude Terracol (independent researchers; no affiliation recorded) — 12.9, rank 3
-- **In the graph.** <!-- kg:line rozier -->Olivier Rozier: 3 papers · cited in 20 project notes · 1 Lean file · 11 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rozier<!-- /kg:line -->
-- **In the graph.** <!-- kg:line terracol -->Claude Terracol: 1 paper · cited in 18 project notes · 1 Lean file · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terracol<!-- /kg:line -->
+- **In the graph.** <!-- kg:line rozier -->Olivier Rozier: 3 papers · cited in 23 project notes · 4 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rozier<!-- /kg:line -->
+- **In the graph.** <!-- kg:line terracol -->Claude Terracol: 1 paper · cited in 21 project notes · 4 Lean files · 10 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terracol<!-- /kg:line -->
 - **Works.** Rozier, Terracol, "Paradoxical behavior in Collatz sequences", Discrete Math. (2026), arXiv:2502.00948. Rozier, "Parity Sequences of the 3x+1 Map on the 2-adic Integers and Euclidean Embedding", arXiv:1805.00133. Rozier, "The 3x+1 problem: a lower bound hypothesis", Funct. Approx. Comment. Math. (2017), https://doi.org/10.7169/facm/1583 .
 - **Our use.** 2-adic conjugacy of the parity map and stay-up sets: n-c732f02d23 (close reading of Rozier-Terracol paradoxical sequences vs our stay-up set S); also cited in n-e0d7744c9e (literature map). Matches the project's 2-adic residue-class and parity-vector viewpoint.
 - **Why likely to respond.** Refereed, recent, narrow and non-famous, long-term in this exact corner.
@@ -106,7 +106,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 - **Caveat.** Check whether the platform account `kolpakovale` and this author are the same person before assuming so (I did not verify); the two papers are unrefereed preprints.
 
 ### 10. Manuel Inselmann (no affiliation public) — 12.8, rank 4
-- **In the graph.** <!-- kg:line inselmann -->Manuel Inselmann: 2 papers · cited in 62 project notes · 3 Lean files · 26 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-inselmann<!-- /kg:line -->
+- **In the graph.** <!-- kg:line inselmann -->Manuel Inselmann: 2 papers · cited in 62 project notes · 3 Lean files · 27 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-inselmann<!-- /kg:line -->
 - **Works.** "An approximation of the Collatz map and a lower bound for the average total stopping time", arXiv:2402.03276; "Almost all orbits of an analogue of the Collatz map on the reals attain bounded values", arXiv:2401.17241; "On the average stopping time of the Collatz map in F_2[x]", arXiv:2401.12781 (SSRN 2025).
 - **Our use.** Stopping-time density and Tao-style almost-all, cited in about 39 notes (e.g. n-99928fe75d audit of persistent minimum reductions).
 - **Why likely to respond.** Focused independent author with real theorems on stopping-time averages.
@@ -249,6 +249,6 @@ The user asked that these two go on the invite list. Both published, days before
 - **Qiyuan (Alex) Gu** (no affiliation public). "Nontrivial Collatz cycles have at least 170 local minima" (Zenodo doi:10.5281/zenodo.25225225, with the m ≤ 169 version doi:10.5281/zenodo.25217463; preprints, CC BY 4.0). Same endpoint as @ChristianKudeba's 170-minima Lean line, from different inputs; relies on Bařina's 2^71 bound. Missed by the ranking above because `rank.py` drops surnames under 4 letters. Project notes: n-2185720e01 (prior-art matches, 16 Dec), Kudeba's chain (n-012906d32a, n-221245c85d).
   - In the graph: <!-- kg:line gu-qiyuan -->Qiyuan (Alex) Gu: 2 papers · cited in 9 project notes · 4 Lean files · 2 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-gu-qiyuan<!-- /kg:line -->
 - **Omar Javier Said Duran**, already #4 above. Moved up in priority: "Merging with smaller numbers in the Collatz problem: a Lean-verified residue-class certificate" (Zenodo doi:10.5281/zenodo.25173188, 13 Dec 2026, preprint), with Thm 3.3 in Lean and a no-merging-rule theorem for classes N ≡ −1 mod 2^a. He is the author most directly aligned with the project's Lean-first way of working. Project note: n-2185720e01.
-  - In the graph: <!-- kg:line said-duran -->Omar Javier Said Duran: 4 papers · cited in 17 project notes · 1 Lean file · 12 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
+  - In the graph: <!-- kg:line said-duran -->Omar Javier Said Duran: 4 papers · cited in 17 project notes · 1 Lean file · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
 
 Both: public professional identity only, nobody contacted yet; the user decides who and when.

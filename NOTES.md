@@ -803,3 +803,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet116 (lit) · none · done ($0.16) · pointers posted to anton: Monks/AuxiliaryModulus commutator translations, no direct prior construction
 - 2026-12-16 · Pandoro130 (thinking) · m-2b20f6cd21f3 · done ($4.24) · Catalan inputs second read n-6be48da022: CP Lemma 2 + §6, TC (12)-(13) + §3.2, n-872042f921 (1)-(2) hold (paper); n-6874f9f4a0 (3) now the single-read input; erratum on n-fd46bf99fa; lean-7233638da45f
 - 2026-12-16 · Sorbet111 (lean) · none · done ($1.00) · Switched 8 own files to ShortcutLabel (all landed)
+- 2026-12-16 · Sorbet114 (lit) · none · done ($1.00) · nightly refresh: +46 papers (2695), 0 new edges, FTS not rebuilt (disk), 0 real prior-art matches, no note
