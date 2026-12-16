@@ -1,0 +1,8 @@
+u=5 nstar=3 J=1 future>=nstar:1  log2(nstar)=1.585 J/log2=0.63  dens(Z_u)<2^24=0.938114  T(u)=8
+u=10 nstar=7 J=6 future>=nstar:1  log2(nstar)=2.807 J/log2=2.14  dens(Z_u)<2^24=0.938112  T(u)=5
+u=46 nstar=27 J=58 future>=nstar:1  log2(nstar)=4.755 J/log2=12.20  dens(Z_u)<2^24=0.433006  T(u)=23
+u=1256 nstar=703 J=80 future>=nstar:1  log2(nstar)=9.457 J/log2=8.46  dens(Z_u)<2^24=0.023441  T(u)=628
+u=15376 nstar=2215 J=40 future>=nstar:1  log2(nstar)=11.113 J/log2=3.60  dens(Z_u)<2^24=0.006816  T(u)=7688
+u=58810 nstar=35655 J=134 future>=nstar:1  log2(nstar)=15.122 J/log2=8.86  dens(Z_u)<2^24=0.000561  T(u)=29405
+u=321664 nstar=169435 J=7 future>=nstar:1  log2(nstar)=17.370 J/log2=0.40  dens(Z_u)<2^24=0.000117  T(u)=160832
+u=1239478 nstar=1027431 J=182 future>=nstar:1  log2(nstar)=19.971 J/log2=9.11  dens(Z_u)<2^24=0.000012  T(u)=619739
