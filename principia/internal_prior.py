@@ -431,6 +431,11 @@ def show(nid, n=5, out=print, refresh=True):
         finally:
             db.close()
         out(f"earlier in project: (other authors before {me['date']} UTC, top {n})")
+        try:
+            from principia import notefetch
+            out(notefetch.staleness_line(cache=str(cache_dir())))
+        except Exception:  # noqa: BLE001
+            pass
     for r in rows:
         out(f"[{r['score']:5.1f}] {r['id']} @{r['author']} {r['date']} {r['title'][:90]}" + ("  (cited)" if r["cited"] else ""))
         if r["consts"]:

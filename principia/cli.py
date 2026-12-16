@@ -27,6 +27,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   backlog <cmd>         undelegated follow-ups: add | list | next | take | done    (= tools/backlog.py)
   watchlist <cmd>       our notes awaiting replies: add | list | done | match | ids (= tools/watchnotes.py)
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
+  lib ocr <key>         OCR work/library/<key>/*.pdf (macOS Vision) to text.ocr.txt  (tools/ocr.swift)
   lit <source>|all <q>  literature search, local first (lit corpus <q> = prior-art index; lit local|cache <q>): arxiv zbmath mo mse oeis crossref loogle leansearch (+ s2 openalex exa
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`
   prior <n-id|"text">   rank local-corpus papers against a note's claims and constants (no LLM); an n-id also lists earlier notes by others (no local notes cache: server-search fallback, top ~20 hits)  (principia/corpus.py)
@@ -155,7 +156,9 @@ def main(argv=None):
     if cmd == "lib":
         if rest[:1] == ["add"]:
             sys.exit(run("libadd", rest[1:]))
-        sys.exit("usage: principia lib add <key> <pdf> [citation]")
+        if rest[:1] == ["ocr"]:
+            sys.exit(run("libadd", rest))
+        sys.exit("usage: principia lib add <key> <pdf> [citation] | lib ocr <key>")
     if cmd == "checkpoint":
         keep = ["work", "docs", "NOTES.md", "README.md", "AGENTS.md", "CLAUDE.md", "WORKER.md", "COORDINATOR.md", "log/active.md",
                 "log/backlog.json", "log/lines.json", "log/restart_note.md", "log/skip_parts.txt", "log/watch.json",

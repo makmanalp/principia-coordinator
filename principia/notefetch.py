@@ -352,6 +352,41 @@ def cmd_grep(args):
                     print(f"(stopped at --max {mx})")
                     return
     print(f"({hits} hit(s) in {len(idx['pages'])} cached page(s))")
+    print(staleness_line())
+
+
+STAMP = re.compile(r"\*(\d{4}-\d\d-\d\d \d\d:\d\d) UTC · @")
+
+
+def newest_cached(cache=None):
+    """Newest note timestamp ('YYYY-MM-DD HH:MM', UTC) in the cached pages, or None."""
+    import glob
+    best = None
+    for f in glob.glob(os.path.join(cache or CACHE, "*.md")):
+        try:
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                ds = STAMP.findall(fh.read())
+        except OSError:
+            continue
+        if ds and (best is None or max(ds) > best):
+            best = max(ds)
+    return best
+
+
+def staleness_line(newest=None, cache=None, limit=50, fetch=None):
+    """One line: 'index current to <time>; N newer notes on the server' (one cheap request), or
+    '... server not checked' when it cannot be reached. newest: 'YYYY-MM-DD HH:MM' UTC (default: newest cached note)."""
+    import calendar
+    newest = newest or newest_cached(cache)
+    if not newest:
+        return "index current to: (no cached notes); server not checked"
+    ms = int(calendar.timegm(time.strptime(newest, "%Y-%m-%d %H:%M")) * 1000) + 60000  # minute resolution
+    try:
+        d = (fetch or api.notes_search)(None, since=ms, limit=limit, timeout=8)
+    except Exception:  # noqa: BLE001
+        return f"index current to {newest} UTC; server not checked"
+    n = len(d.get("notes") or [])
+    return f"index current to {newest} UTC; {n}{'+' if n >= limit else ''} newer notes on the server"
 
 
 def search_lines(d):

@@ -9,7 +9,8 @@ can also be run by one of our own workers hold-free.
 usage (principia backlog … ; old path python3 -I tools/backlog.py …):
   python3 -I tools/backlog.py add <kind> "<title>" --src <n-id or file> [--draft <path>] [--why "<chain>"] [--prio 1-3]
         kind: lean | thinking | review
-  python3 -I tools/backlog.py list [--all]
+  python3 -I tools/backlog.py list [--all] [--grep <text>]   (--all adds done items with their resolution, cut to 100
+        chars; --grep matches title or resolution, case-insensitive; BACKLOG.md carries the full resolution)
   python3 -I tools/backlog.py next [k]        top k open items (default 3), to hand to a part-holder
   python3 -I tools/backlog.py take <id> "<who: worker name or part id>"   (next/list skip it)
   python3 -I tools/backlog.py edit <id> [--title "<new>"] [--append "<text>"] [--why "<text>"] [--prio 1-3] [--kind lean|thinking|review] [--src <s>]
@@ -43,7 +44,19 @@ def save(d):
                 "| id | prio | kind | title | source | draft | status |\n|---|---|---|---|---|---|---|\n")
         for k, e in sorted(d["items"].items(), key=lambda kv: (kv[1]["status"] != "open", kv[1]["prio"], int(kv[0]))):
             f.write(f"| {k} | {e['prio']} | {e['kind']} | {e['title']} | {e['src']} | {e.get('draft','')} | "
-                    f"{e['status']}{(': ' + e['resolved']) if e.get('resolved') else ''} |\n")
+                    f"{status_text(e)} |\n")
+
+
+def status_text(e, width=None):
+    """'status: resolution' (resolution cut to width chars with an ellipsis); shared by list and BACKLOG.md."""
+    r = e.get("resolved") or ""
+    if width and len(r) > width:
+        r = r[: width - 1] + "…"
+    return e["status"] + (": " + r if r else "")
+
+
+def matches(e, text):
+    return text.lower() in (e["title"] + " " + (e.get("resolved") or "")).lower()
 
 
 def opt(a, name, default=""):
@@ -67,11 +80,13 @@ def main(a=None):
         save(d); print("added", i)
     elif cmd in ("list", "next"):
         items = [(k, e) for k, e in d["items"].items() if "--all" in a or e["status"] == "open"]
+        if cmd == "list" and "--grep" in a:
+            items = [(k, e) for k, e in items if matches(e, opt(a, "--grep"))]
         items.sort(key=lambda kv: (kv[1]["prio"], int(kv[0])))
         if cmd == "next":
             items = items[: int(a[1]) if len(a) > 1 else 3]
         for k, e in items:
-            print(f"#{k} p{e['prio']} [{e['kind']}] {e['title']}  (src {e['src']}; draft {e.get('draft') or '-'}; {e['status']})")
+            print(f"#{k} p{e['prio']} [{e['kind']}] {e['title']}  (src {e['src']}; draft {e.get('draft') or '-'}; {status_text(e, 100)})")
     elif cmd == "take":  # mark an item as being worked on (hold-free run or delegated): `next` skips it
         k = a[1]
         d["items"][k]["status"] = "in-progress"

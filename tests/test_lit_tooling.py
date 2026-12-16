@@ -89,3 +89,29 @@ def test_begin_class_alias_critic(monkeypatch, tmp_path):
     monkeypatch.setattr(begin, "find_agent", lambda w: "agentX")
     begin.main(["W2", "Sonnet", "none", "--class", "critic"])
     assert begin.pop_class("W2") == "review"
+
+
+def test_summary_since(monkeypatch, tmp_path, capsys):
+    old, new = row("old", "done"), row("new", "done")
+    old["end"], new["end"] = "2026-12-01T00:00:00.000Z", "2026-12-16T06:00:00.000Z"
+    _rows(tmp_path, monkeypatch, [old, new])
+    logrun.summary(since="2026-12-10T00:00:00")
+    out = capsys.readouterr().out
+    assert "new" in out and "old " not in out and "total: 1 run(s)" in out
+
+
+def test_lib_ocr(monkeypatch, tmp_path):
+    from types import SimpleNamespace
+    from principia import libadd
+    (tmp_path / "k" ).mkdir()
+    (tmp_path / "k" / "paper.pdf").write_bytes(b"%PDF")
+    monkeypatch.setattr(libadd, "LIB", str(tmp_path))
+    monkeypatch.setattr(libadd.shutil, "which", lambda n: "/usr/bin/swiftc")
+
+    def fake(cmd, **kw):
+        return SimpleNamespace(returncode=0, stdout="=== page 1 ===\nhello\n", stderr="")
+
+    out = libadd.ocr("k", run=fake)
+    assert out == str(tmp_path / "k" / "text.ocr.txt") and "hello" in open(out).read()
+    with pytest.raises(SystemExit):
+        libadd.ocr("../k", run=fake)

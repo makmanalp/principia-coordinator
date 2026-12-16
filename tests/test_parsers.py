@@ -87,3 +87,22 @@ def test_stale_is_stuck():
     assert not stale.is_stuck("python3 -I /r/principia.py parts watch --every 2", 4242)  # has a live parent
     assert stale.is_stuck("bash -c until ! pgrep x; do sleep 60; done principia-collatz", 5)
     assert not stale.is_stuck("vim notes.md", 5)
+
+
+def test_staleness_line():
+    from principia import notefetch
+    seen = {}
+
+    def fake(q, since=None, limit=None, timeout=None):
+        seen["since"] = since
+        return {"notes": [{"id": "n-1"}, {"id": "n-2"}]}
+
+    line = notefetch.staleness_line("2026-12-16 06:01", fetch=fake)
+    assert line == "index current to 2026-12-16 06:01 UTC; 2 newer notes on the server"
+    assert seen["since"] > 1.7e12
+
+    def boom(*a, **k):
+        raise OSError("down")
+
+    assert notefetch.staleness_line("2026-12-16 06:01", fetch=boom).endswith("server not checked")
+    assert "no cached notes" in notefetch.staleness_line(None, cache="/nonexistent")

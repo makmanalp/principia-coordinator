@@ -5,7 +5,7 @@ usage (principia logrun …; old path python3 -I tools/logrun.py …):
       outcome: landed | done | released | blocked
   python3 -I tools/logrun.py plateau [--n 3]   lines where the last n workers had no landing (hint only)
   add ... [--class grind|jump|lit|review]
-  python3 -I tools/logrun.py summary [--last N | --all]   totals + the newest N rows (default 15)
+  python3 -I tools/logrun.py summary [--last N | --all] [--since ISO]   totals (--since: only runs ending at or after that UTC time) + the newest N rows (default 15)
 
 Tokens and cost come from ccusage (run against the worker's transcript alone), so caching and
 streamed duplicate entries are handled the way ccusage handles them. Cost is API-equivalent USD.
@@ -84,7 +84,7 @@ def add(agent_id, worker, track, part, outcome, note="", cls=None):
     print(f"{worker}: {outcome} {part} · {mins} min · {tools} tools · peak {peak:,} · ${row['cost_usd']}")
 
 
-def summary(last=15):
+def summary(last=15, since=None):
     """Totals by model/track/outcome plus the newest `last` rows (--all for every row: ~45 KB at 500 runs)."""
     rows = [json.loads(l) for l in open(LOG) if l.strip()] if LOG.exists() else []
     uniq = {}
@@ -93,6 +93,13 @@ def summary(last=15):
     if len(uniq) < len(rows):
         print(f"({len(rows) - len(uniq)} duplicate row(s) ignored)")
     rows = list(uniq.values())
+    if since:  # ISO strings (Z / date-only / naive = UTC) compare after normalising to a UTC datetime
+        from datetime import datetime, timezone
+        def utc(t):
+            d = datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+            return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+        cut = utc(since)
+        rows = [r for r in rows if r.get("end") and utc(r["end"]) >= cut]
     shown = rows if last is None else rows[-last:]
     print(f"{'worker':14} {'model':10} {'part':22} {'outcome':9} {'min':>6} {'tools':>5} {'peak':>8} {'$':>6}")
     for r in shown:
@@ -158,7 +165,8 @@ def main(argv=None):
     elif a[:1] == ["plateau"]:
         plateau(int(a[a.index("--n") + 1]) if "--n" in a else 3)
     elif a[:1] == ["summary"]:
-        summary(None if "--all" in a else int(a[a.index("--last") + 1]) if "--last" in a else 15)
+        summary(None if "--all" in a else int(a[a.index("--last") + 1]) if "--last" in a else 15,
+                a[a.index("--since") + 1] if "--since" in a else None)
     else:
         sys.exit(__doc__)
 

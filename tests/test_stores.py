@@ -90,3 +90,20 @@ def test_watchlist_round_trip(store, tmp_path, capsys):
     watchnotes.main(["match", str(f)])
     out = capsys.readouterr().out
     assert out.startswith("n-0123456789 (topic A)") and "n-9876543210 (" not in out
+
+
+def test_backlog_list_resolution_and_grep(store, capsys):
+    backlog.main(["add", "thinking", "Alpha idea", "--src", "n-1"])
+    backlog.main(["add", "lean", "Beta idea", "--src", "n-2"])
+    backlog.main(["done", "1", "PARKED: " + "x" * 200])
+    backlog.main(["done", "2", "ran as Foo"])
+    capsys.readouterr()
+    backlog.main(["list"])
+    assert capsys.readouterr().out == ""  # nothing open
+    backlog.main(["list", "--all", "--grep", "parked"])
+    out = capsys.readouterr().out
+    assert "Alpha idea" in out and "Beta idea" not in out
+    assert "done: PARKED" in out and "…" in out and len(out) < 300  # resolution cut to ~100 chars
+    assert "x" * 150 in (store / "BACKLOG.md").read_text()  # BACKLOG.md keeps the full text
+    backlog.main(["list", "--all", "--grep", "beta"])
+    assert "ran as Foo" in capsys.readouterr().out

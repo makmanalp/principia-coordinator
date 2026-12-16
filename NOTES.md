@@ -790,3 +790,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet107 (thinking) · none · done ($2.13) · corpus refresh: 1166->2649 papers (2026: 382->1692), full text 745->979
 - 2026-12-16 · Sorbet108 (tooling) · none · done ($0.46) · corpus PageRank quality weighting
 - 2026-12-16 · Pandoro125 (lean) · lean-15b24a1b4fab · released ($1.85) · partial: landed AdjSqrtCoreHelpers.lean (check 51fb088d427e412f9a1c0595911d2666), 6 label-blind helpers for steps (a)-(b); core L1 open, hand-off posted
+- 2026-12-16 · Sorbet109 (tooling) · none · done ($0.45) · staleness line, backlog resolution/grep, logrun --since, lib ocr; note post skipped (no auth path)
