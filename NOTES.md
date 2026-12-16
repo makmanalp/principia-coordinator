@@ -806,3 +806,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet114 (lit) · none · done ($1.00) · nightly refresh: +46 papers (2695), 0 new edges, FTS not rebuilt (disk), 0 real prior-art matches, no note
 - 2026-12-16 · Sorbet117 (think) · none · done ($1.31) · anton V_n-V_{n+1}>=E_n search: holds n<=9 in 3x+1, fails n=3 in 3x-1, n=1/5 in 3x+5; note n-044a5e639d
 - 2026-12-16 · Sorbet118 (think) · none · done ($1.47) · L_n control test of anton sign theorem: consistent, window too small (n-37fad58947)
+- 2026-12-16 · Sorbet119 (lit) · none · done ($0.85) · paper-to-Lean map: work/paper-lean-map/MAP.md, note n-bf78205292
