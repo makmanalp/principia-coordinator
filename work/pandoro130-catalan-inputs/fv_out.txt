@@ -1,0 +1,2 @@
+fv.py results (exact, each IM exact at depth i=IM):
+1 1.500 2 1.125 3 0.844 4 none 5 0.949 6 0.712 10 0.4505 12 none 14 0.5702 (sup_z A-mass); Haar mean 14: 4.27e-3

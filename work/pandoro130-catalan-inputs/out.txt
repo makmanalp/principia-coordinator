@@ -1,0 +1,15 @@
+CP (4) kernel entries checked: 368
+CP K_m(1,1)=Cat/2^(2m-1) and K_m(1,1-l)=(l+1)/(m+l)P(B_m=1-l): ok, m<=13, l<=9
+CP (4a): max K m^1.5/(b(b+1-z)) over m<200,b<12,z>b-60 = 0.5000
+n-872042f921: P(b_k=J_k)=binom(2k,k)/4^k, k<=12 (series truncated at depth 4k+60): ok
+n-872042f921 survival split criterion vs R-iteration, odd u<200001: mismatches=0, survivors=8928
+  B(2^10)=76  (B-GX/4)/sqrt X = +0.0735
+  B(2^14)=1182  (B-GX/4)/sqrt X = +0.0285
+  B(2^18)=18860  (B-GX/4)/sqrt X = +0.0126
+  B(2^22)=301670  (B-GX/4)/sqrt X = +0.0066
+  B(2^26)=4826526  (B-GX/4)/sqrt X = +0.0027
+  B(2^30)=77224132  (B-GX/4)/sqrt X = +0.0019
+  B(262144)=18860
+TC recovery (P_m,d_m)->word: 6475 words (m<=6, total<=14) injective and algorithm exact
+TC (6): sup_m V_m on the cone <= 1/(2^(7/4)-3) = 2.7504
+TC E sqrt(V_m) series: ratio 0.94729, bound 3^-1/2 * r/(1-r) = 10.376 (finite, not <1)

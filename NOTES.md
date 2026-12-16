@@ -800,3 +800,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet112 (think) · none · done ($1.05) · anton mod-16 score numerics n<=52, 3 worlds, note n-f05a164341
 - 2026-12-16 · Pandoro129 (tooling) · none · done ($4.32) · KG author view v2: plain-hash links (#author-<slug>, #node-<enc>), selector/chip/clear, Author tab tree, pruned layout; links folded into contacts2/LIST.md
 - 2026-12-16 · Sorbet115 (think) · none · done ($1.18) · anton matching: restrictions + controls, note n-2dc40fa251
+- 2026-12-16 · Sorbet116 (lit) · none · done ($0.16) · pointers posted to anton: Monks/AuxiliaryModulus commutator translations, no direct prior construction
+- 2026-12-16 · Pandoro130 (thinking) · m-2b20f6cd21f3 · done ($4.24) · Catalan inputs second read n-6be48da022: CP Lemma 2 + §6, TC (12)-(13) + §3.2, n-872042f921 (1)-(2) hold (paper); n-6874f9f4a0 (3) now the single-read input; erratum on n-fd46bf99fa; lean-7233638da45f
