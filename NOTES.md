@@ -813,3 +813,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet123 (tooling) · none · done ($0.57) · robust fresh pull + NEW.md digest + ./p lit new (#269)
 - 2026-12-16 · Sorbet120 (lean) · none · done ($1.40) · CatalanParityWords drafted; one scratch error fixed; landing check 07892c58dc034f59a1f8654e59829e30 queued behind ~20 checks
 - 2026-12-16 · Sorbet120 (lean) · none · blocked ($1.43) · CatalanParityWords landing check 07892c58 queued (build queue); coordinator waits
+- 2026-12-16 · Sorbet121 (lean) · none · landed ($0.91) · CarryReadoutFinite landed (check 01633a75), note n-3b4f207e1e
