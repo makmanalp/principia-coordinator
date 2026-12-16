@@ -815,3 +815,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet120 (lean) · none · blocked ($1.43) · CatalanParityWords landing check 07892c58 queued (build queue); coordinator waits
 - 2026-12-16 · Sorbet121 (lean) · none · landed ($0.91) · CarryReadoutFinite landed (check 01633a75), note n-3b4f207e1e
 - 2026-12-16 · Sorbet125 (lit) · none · done ($0.30) · 6 pointers to anton (Nashida integer potentials, KL/AL, W limit fn); 3 Rosetta rows
+- 2026-12-16 · Sorbet126 (lean) · none · done ($0.57) · ResidueRankSoundness landed, n-a962c51401

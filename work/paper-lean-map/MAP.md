@@ -66,3 +66,4 @@ Searched: Mathlib raw sources (master), google-deepmind/formal-conjectures (`./p
 3. Row 3: the R-map lemmas and the counting identity are elementary; the comparison is open.
 4. Row 4: finite algebra over a finite set of starts; uses only the shortcut map definitions (ledger has `shortcutStep`).
 5. Row 5: definitions plus finite verification; the sign theorem needs rows 1-2 first.
+| 14 | n-f46bb88521 @anton, H1 residue price game (depths 3, 4) | H1 interval game | 1 (paper) | **Abstract soundness LANDED 16 Dec: ResidueRankSoundness.lean (Sorbet126): descent, linear_drop, descent_residue.** | the weight/move certificate for s=3 (L=1728), s=4 (L=31104) is anton's | certificate and link to P(n)=P(1) via recover open; depths above 4 open |
