@@ -810,3 +810,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Pandoro131 (think) · none · done ($3.21) · referee n-f3a89710db: finite carry core replays exactly, controls pass, matching/thinning unrefereed; critique n-d4da3ab868
 - 2026-12-16 · Sorbet122 (lit) · none · done ($0.20) · pointers posted to anton: no prior mixed-clock least-failure construction; nearby n-17e4de05ff n-d8250aba66 n-9d0e398e74 etc
 - 2026-12-16 · Sorbet124 (lit) · none · done ($0.76) · 3 possible unflagged connections (stammering/Allikvere, Lee first-terminal energy, convex sumsets); note n-14753b84d2, 2 Rosetta rows
+- 2026-12-16 · Sorbet123 (tooling) · none · done ($0.57) · robust fresh pull + NEW.md digest + ./p lit new (#269)

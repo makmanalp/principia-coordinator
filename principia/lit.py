@@ -3490,11 +3490,29 @@ def audit_main(agent, brief=None, root=None):
     return 0
 
 
+def new_papers(av):
+    """lit new [--weeks N] [--all]: rebuild work/corpus/NEW.md from added.tsv and print the newest week (--all: every week)."""
+    import importlib.util
+    d = Path(__file__).resolve().parent.parent / "work" / "corpus"
+    spec = importlib.util.spec_from_file_location("new_digest", d / "new_digest.py")
+    nd = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(nd)
+    show_all = "--all" in av
+    av = [x for x in av if x != "--all"]
+    nd.main(["--corpus", str(d)] + av)
+    txt = (d / "NEW.md").read_text(encoding="utf-8")
+    parts = txt.split("\n## ")
+    print(txt if show_all else "\n## ".join(parts[:2]))
+    return 0
+
+
 def main(argv=None):
     av = list(sys.argv[1:] if argv is None else argv)
     if av and av[0] == "cards":  # result cards: own filter flags (principia/cards.py)
         from principia import cards
         return cards.main(av[1:])
+    if av and av[0] == "new":  # "new this week": regenerate work/corpus/NEW.md and show it (work/corpus/new_digest.py)
+        return new_papers(av[1:])
     ap = argparse.ArgumentParser(prog="principia lit", add_help=False)
     ap.add_argument("source")
     ap.add_argument("query", nargs="*")
