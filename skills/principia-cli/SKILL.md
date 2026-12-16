@@ -11,7 +11,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 
 ## Read cheaply (the main cost is tool output)
 
-- A note by id: `./p pj find <n-id>` (local index, no network), else `./p note <n-id>` (`--cited-by`, `--chat`).
+- A note by id: `./p pj find <n-id>` (local index, no network), else `./p note <n-id>` (`--cited-by`, `--chat`). Before a long `collatz_note`: `./p note check --file <md> [--title T]` (offline: title length, empty body, size).
 - Find notes: `./p notes search <q>` (`--author`, `--part`, `--since`, `--cites n-...`); `./p notes grep <re>` (cached, slow).
 - A part (~1 KB, instead of the ~40 KB `collatz_next_step`): `./p parts show <id>`; open or taken? `./p parts precheck <id>` (`--related`).
 - What changed: `./p changes [--since MIN]`; build queue depth: `./p queue`.

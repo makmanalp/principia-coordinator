@@ -3,6 +3,7 @@ id, part), so the coordinator doesn't have to.
 
 usage: principia begin <Worker> <Opus|Fable|Sonnet> <part-id|"description"> [--class grind|jump|lit|review|blind|audit|synthesis]
   (old path: python3 -I tools/begin.py <Worker> <Opus|Fable|Sonnet> <part-id|"description">)
+  --class aliases: critic=review, research=jump (the recorded class is printed), lean=grind
   --force-repeat   silence the repeat-part warning (printed, never blocking, when log/workers.jsonl shows this
                    part finished or released by a worker in the last 24 h: ask `collatz_next_step` with fresh:true)
 """
@@ -76,14 +77,14 @@ def _rows():
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     argv = list(argv)
-    cls = None
+    cls = asked = None
     force = "--force-repeat" in argv
     argv = [x for x in argv if x != "--force-repeat"]
     if "--class" in argv:
         i = argv.index("--class")
         cls = argv[i + 1] if i + 1 < len(argv) else None
         del argv[i:i + 2]
-        cls = ALIASES.get(cls, cls)
+        asked, cls = cls, ALIASES.get(cls, cls)
         if cls not in CLASSES:
             sys.exit(f"--class must be one of {'|'.join(CLASSES)} (aliases: critic=review, research=jump, lean=grind)")
     if len(argv) != 3:
@@ -105,7 +106,7 @@ def main(argv=None):
     act.write_text(s)
     git("add", str(act))
     git("commit", "-qm", f"begin: {worker} {part}")
-    print("registered:", row.strip(), f"(class {cls})" if cls else "")
+    print("registered:", row.strip(), f"(class {cls}{f', from alias {asked!r}' if asked != cls else ''})" if cls else "")
 
 
 if __name__ == "__main__":

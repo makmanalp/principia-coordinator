@@ -103,3 +103,10 @@ def test_budget_flag_never_blocks(sess, monkeypatch, capsys):
     assert cost.main(["me", "--budget", "6"]) == 0
     assert "NUDGE: 83% of $6" in capsys.readouterr().out
     assert cost.main(["me", "--budget", "x"]) == 2
+
+
+def test_resolve_me_falls_back_to_newest_active(sess, tmp_path, capsys):
+    act = tmp_path / "active.md"
+    act.write_text(f"| name | model | agent id | part |\n|---|---|---|---|\n| Pandoro82 | Opus | {AID} | x |\n")
+    label, p = cost.resolve("me", env={}, cwd="/x", dirs=[sess], active=act)
+    assert label == "Pandoro82" and "newest" in capsys.readouterr().err

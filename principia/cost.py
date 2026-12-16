@@ -100,6 +100,18 @@ def agent_from_active(worker, active=None):
     return None
 
 
+def newest_active_worker(active=None):
+    """Worker of the first data row of log/active.md (`./p begin` inserts new rows at the top)."""
+    active = pathlib.Path(active or paths.ROOT / "log" / "active.md")
+    if not active.exists():
+        return None
+    for line in active.read_text(errors="replace").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 3 and cells[0] and not set(cells[0]) <= set("-: ") and cells[0].lower() not in ("worker", "name"):
+            return cells[0]
+    return None
+
+
 def agent_from_cwd(cwd=None):
     m = re.search(r"/\.claude/worktrees/agent-([0-9a-f]{8,})(/|$)", str(cwd or os.getcwd()))
     return m.group(1) if m else None
@@ -124,6 +136,16 @@ def resolve(target, agent=None, env=None, cwd=None, dirs=None, active=None):
                 if p:
                     return w, p
         elif not cands:
+            w = newest_active_worker(active)
+            if w:
+                print(f"cost me: no PRINCIPIA_WORKER or worktree hint; using newest ./p begin record: {w} (set PRINCIPIA_WORKER to override)", file=sys.stderr)
+                a = agent_from_active(w, active)
+                p = find_transcript(a, dirs) if a else None
+                if p:
+                    return w, p
+                p = find_by_name(w, dirs)
+                if p:
+                    return w, p
             raise SystemExit("cost me: could not tell which worker you are. Run `PRINCIPIA_WORKER=<YourName> ./p cost me`, or `./p cost <name|agent-id>` (names are in log/active.md)")
     elif re.fullmatch(r"[0-9a-f]{8,}", target):
         cands = [(target, target)]

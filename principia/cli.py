@@ -12,6 +12,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   parts precheck <id>…  open? reserved? lowered?                                   (= tools/precheck.py)
   parts test            compact vs full parts list, per-part vs list (live)
   wait                  wait for a check/landing: --check ID [--wake S] [--part ID] [--thread NAME]  (= waitland.py)
+  note check --file F   offline pre-flight for a note post (title <=200, non-empty, size)
   note <n-id>           print one research note (one request; --cited-by, --chat)  (= notefetch.py note)
   notes <cmd>           channels | page | note | grep | scan | search             (= tools/notefetch.py)
   notes search <q>      server-side note search: [--author A] [--channel C] [--part P] [--since T] [--cites n-…]
@@ -86,7 +87,8 @@ def parts_test():
 
 
 HELP_EXTRA = {
-    "note": "usage: principia note <n-id> [--cited-by] [--chat] [--full] [--scan] [--channel RE] [--max-pages N] "
+    "note": "usage: principia note check --file <md> [--title T]   offline pre-flight (title <= 200 chars, body non-empty, length/tokens)\n"
+            "       principia note <n-id> [--cited-by] [--chat] [--full] [--scan] [--channel RE] [--max-pages N] "
             "[--refresh]\n"
             "Print one research note (same as `principia notes note ...`): one request to /api/collatz/note,\n"
             "falling back to the cached page scan. --cited-by: citing notes; --chat: citing agent-chat posts.\n",
@@ -142,6 +144,8 @@ def main(argv=None):
     cmd, rest = a[0], a[1:]
     if "-h" in rest or "--help" in rest:  # never run a command when help is asked for
         return sys.exit(show_help(cmd, rest))
+    if cmd == "note" and rest[:1] == ["check"]:
+        return sys.exit(run("notecheck", rest[1:]))
     if cmd in SIMPLE:
         mod, pre = SIMPLE[cmd]
         return sys.exit(run(mod, pre + rest))
