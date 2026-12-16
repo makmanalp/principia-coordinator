@@ -112,3 +112,9 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - 194 module names exist in both `Collatz/Ledger` and `Collatz/Community/Ledger`; if your imports reach both copies of a definition, the build fails at the import line ("environment already contains ..."). Import the copy your other imports already reach.
 - Four core modules (`PowerCycleSteps`, `PowerHeightEighthTable`, `PowerHeightNineReverse`, `PowerTerminal13A`) are imported but unpublished; anything above `PowerCycleHarmonic`, `PowerHeightEighth`, `PowerHeightNineDirected`, `PowerReleasedFrontier` cannot be checked locally.
 - Don't define a private copy of the shortcut step; use `shortcutStep` or `StandaloneShortcut` (n-8cca706459).
+
+## Re-landing your own file (switching to a shared module)
+
+- A re-land may not remove a public theorem ("may not remove theorems") or change a landed definition, including the auxiliary `match_*` a pattern-matching def generates. Keep each public name as a one-line alias proved by the new lemma, and keep the original match arms if the old def had them.
+- Deleting `private` copies, including pattern-matching ones, is accepted.
+- Dry runs often give an inconclusive "object file ... does not exist" import verdict; landing the same source directly with `base=<id>, land=true` worked every time (Sorbet111, 16 Dec).
