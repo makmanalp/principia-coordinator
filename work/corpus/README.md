@@ -14,21 +14,22 @@ from everything the project has cited. Answer "is this already known?" from disk
   (arXiv ids only), plus DOIs in all of these. Free-text citations without an id (e.g. "Everett 1977" in a memo) were NOT
   resolved: gap.
 - `graph.tsv`  edges (7.3k raw, restricted to kept nodes; 4 hop-3/4 fresh nodes have no edges) `from  to  cites` (OpenAlex W-ids), restricted to kept nodes.
-- `INDEX.jsonl`  1166 papers (98 seeds, 580 hop-1, 227 hop-2, 8 hop-3, 253 hop-4 = found by direct arXiv/Zenodo/HAL search, not by citation). Fields: key (OpenAlex id), citation, year,
+- `INDEX.jsonl`  2649 papers (98 seeds, 580 hop-1, 227 hop-2, 25 hop-3, 1662 hop-4 = found by direct arXiv/Zenodo/HAL search, not by citation). Fields: key (OpenAlex id), citation, year,
   refereed (y = has a journal/venue, preprint = arXiv/Zenodo/dataset, n = no venue), ids {arxiv,doi,oa}, hop, seed,
   cited_by_count, seeds_citing_or_cited (degree inside the kept graph), abstract, fulltext (y/n), access (how it was fetched or why not),
   library_key, statements [{kind,num,text<=300 chars}] (Theorem/Proposition/Lemma/Corollary/Conjecture/Claim/Problem),
   constants (decimal numbers with >=4 digits, deduped, <=40, years dropped).
-- `gaps.tsv`  the 421 abstract-only papers with the reason (no-oa-link = no open copy known to OpenAlex; 403/401 = publisher refused,
+- `gaps.tsv`  the 1670 abstract-only papers with the reason (no-oa-link = no open copy known to OpenAlex; 403/401 = publisher refused,
   not retried or routed around; `-pdf`/`not-pdf` = link led to a landing page, not a PDF; 404; 0 = timeout).
 - Scripts (stdlib): `extract.py` (statements/constants; `--pdf` makes text via pdftotext or tools/pdf2txt.js), `oa.py`, `seed_resolve.py`,
   `seed_build.py`, `snow.py` (rule below), `fetch.py` (open-access only), `ingest.py` (`./p lib add`), `build_index.py` (4th arg = output prefix), `fresh.py` (arXiv/Zenodo/HAL search for 2025+ items), `merge_fresh.py` (adds fresh.py hits to snow.json as hop 4). `snow.py hop3` = one more hop from every 2025-26 node. `oa.py` uses the principia tool's OpenAlex key via its own loader when configured (never printed).
 
-## Counts (after Sorbet68's run, 2026-12-15)
-- total in index 1166: 646 from 2024 or earlier, 138 from 2025, 382 from 2026 (before: 622 / 87 / 169).
-- hop 2 finished (all 574 candidates expanded; +27 nodes). Hop 3: one more hop from every 2025-26 node (56 expanded, +8 nodes, converged: a second pass found nothing). Fresh search (hop 4): 253 items from 2025-26 not linked by any indexed citation (Zenodo ~220, arXiv ~27, HAL ~6); 21 were resolved to OpenAlex ids, the rest carry synthetic keys (`doi:...`, `ax:...`, `hal:...`) with the source's own metadata and no refs.
-- full text 745 (the 193 new ones: Zenodo 155, arXiv 32, other OA 6), all in the library; abstract-only 421 (gaps.tsv).
-- The many fresh 2026 Zenodo items are AI-assisted and UNREFEREED; Zenodo's per-version DOIs were deduplicated by title only, so near-duplicate versions may remain.
+## Counts (after Sorbet107's refresh, 2026-12-15/16)
+- total in index 2649 (was 1166): 665 from 2024 or earlier, 292 from 2025, 1692 from 2026 (before: 646 / 138 / 382). By hop: 98 seeds, 580 hop-1, 227 hop-2, 25 hop-3, 1662 hop-4 (direct search, not by citation), 57 hop-5 (author hop, Sorbet80).
+- full text 979 (was 745), all in the library; abstract-only 1670, see gaps.tsv. The access column says why: `not-attempted-budget` 591 (Zenodo/other items with an OpenAlex file link that were not fetched because Zenodo serves ~6 files/min; fetch priority was Collatz-in-title first), `zenodo-no-oa-link` 541 (Zenodo records with no file link in OpenAlex: not tried, the Zenodo API per record would have been slow), `zenodo-no-pdf` 159 (record has no PDF), `no-oa-link` 262, `oa-403` 62 (publisher refused, not retried), `oa-not-pdf` 33, 404/timeouts 19. Never routed around a block.
+- What the 16 Dec run did: (1) `fresh.py` found 209 candidates (Zenodo 208, arXiv 1), 204 after dedupe; (2) a new OpenAlex pass (`title_and_abstract.search` for collatz / "3x+1" / "3n+1" / syracuse / hailstone since 2025, plus the 38 ranked authors' works since 2025) added ~1360 more items (1134 of them Zenodo): Zenodo's own search API only lists latest versions and under-counts the 2025-26 flood, OpenAlex indexes far more of it. Filter applied: Collatz-type term in the title or twice in the abstract; then a strict second regex dropped chemistry hits ("O3n+1" in Ruddlesden-Popper formulas), Collatz-Wielandt eigenvalue papers and the biologist Jana Collatz; (3) `snow.py hop3` from every 2025-26 OpenAlex node (1334 expanded, 3 passes, converged; +15 relevant nodes); (4) the author refresh (all `authors.tsv` ids, works since 2025) found nothing beyond what OpenAlex search already gave.
+- Caution: the 2026 additions are overwhelmingly unrefereed (Zenodo, Figshare, OSF, SSRN, Preprints.org), many AI-assisted or crank "proofs"; about 1350 of the ~1480 new items are preprint/dataset deposits (about 1250 of them Zenodo). In-corpus PageRank of these is tiny and meaningless (they mostly cite each other or nothing); do not read rank as quality. Zenodo version DOIs were deduplicated by title only, so near-duplicate versions remain.
+- Tool changes: `snow.py hop3` only expands OpenAlex W-ids (synthetic `doi:`/`ax:`/`hal:` nodes have no id to cite from); `fetch.py` takes a Zenodo file link straight from OpenAlex (no API call per record) when there is one; `ingest.py` skips fetch rows for nodes no longer in the snowball.
 
 ## Relevance rule (title or abstract, case-insensitive)
 `collatz | 3x+1 | 3n+1 | 3x(n)+-1 | syracuse (conjecture|problem|map|function|sequence|random) | hailstone | terras | wirsching | 3x+k | qx+r | ulam problem | kakutani`.

@@ -5,7 +5,7 @@ Usage: snow.py hop1 | hop2"""
 import sys,json,re,collections,os
 sys.path.insert(0,'work/corpus')
 import oa
-SP='<scratch>/'
+SP='work/corpus/'  # snowball state lives in the repo (local only; pubsync excludes snow.json)
 RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani',re.I)
 def rel(w): return bool(RX.search((w['title'] or '')+' '+w['abstract']))
 seed=json.load(open(SP+'seed.json'))

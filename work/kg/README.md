@@ -12,7 +12,7 @@ fills the Find box (`+` for a space; one match is also selected). The ideas page
 label is a Rosetta key or term head, get a "Rosetta ↗" link to the ideas page's `#rosetta-<slug>` (the map is inlined
 by `build_site.py`); the header links the Rosetta stone and the "Project vs the literature" section.
 Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
-largest relative drop in that range (<!-- kg:contributors -->18 named + "everyone else" (26 people) in the Dec 15 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
+largest relative drop in that range (<!-- kg:contributors -->18 named + "everyone else" (26 people) in the Dec 16 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
 validated dataviz hues, 9-16 lighter tints, 17-20 a hue with a white ring. Rendering: the layout stops within 2 s of a
 change; the static scene is cached offscreen, so hover only redraws the highlight; hit tests use a quadtree.
 

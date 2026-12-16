@@ -1,29 +1,29 @@
 {
- "generated": "2026-12-15 14:45 UTC",
+ "generated": "2026-12-16 03:32 UTC",
  "runs": {
-  "rows": 705,
-  "unique": 624,
-  "total": 2117,
-  "naive_total": 2354,
-  "classed": 169,
-  "classed_usd": 663,
+  "rows": 753,
+  "unique": 672,
+  "total": 2278,
+  "naive_total": 2515,
+  "classed": 215,
+  "classed_usd": 821,
   "first": "2026-12-09",
-  "last": "2026-12-15",
-  "tokens_out_M": 29.1,
-  "tokens_read_M": 2080,
-  "tokens_write_M": 108
+  "last": "2026-12-16",
+  "tokens_out_M": 31.6,
+  "tokens_read_M": 2299,
+  "tokens_write_M": 116
  },
  "matrix": {
   "Lean landing": {
    "Opus": {
-    "n": 219,
-    "usd": 557.0,
+    "n": 221,
+    "usd": 561.1,
     "med": 2.06,
     "p90": 5.06,
-    "ok": 142,
-    "rb": 77,
-    "rb_usd": 137.2,
-    "med_min": 17.7,
+    "ok": 143,
+    "rb": 78,
+    "rb_usd": 139.5,
+    "med_min": 17.6,
     "med_ctx": 108.05
    },
    "Fable": {
@@ -51,26 +51,26 @@
   },
   "Research (new maths)": {
    "Opus": {
-    "n": 12,
-    "usd": 22.2,
-    "med": 1.36,
-    "p90": 2.94,
-    "ok": 12,
+    "n": 17,
+    "usd": 38.0,
+    "med": 1.86,
+    "p90": 3.83,
+    "ok": 17,
     "rb": 0,
     "rb_usd": 0,
-    "med_min": 5.45,
-    "med_ctx": 112.81
+    "med_min": 7.0,
+    "med_ctx": 116.45
    },
    "Fable": {
-    "n": 218,
-    "usd": 957.2,
-    "med": 4.01,
-    "p90": 7.54,
-    "ok": 183,
+    "n": 222,
+    "usd": 996.0,
+    "med": 4.03,
+    "p90": 7.88,
+    "ok": 187,
     "rb": 35,
     "rb_usd": 110.6,
     "med_min": 13.2,
-    "med_ctx": 140.8
+    "med_ctx": 141.51
    },
    "Sonnet": {
     "n": 2,
@@ -86,26 +86,26 @@
   },
   "Critic / replay": {
    "Opus": {
-    "n": 25,
-    "usd": 59.6,
-    "med": 2.33,
-    "p90": 3.39,
-    "ok": 23,
+    "n": 34,
+    "usd": 86.0,
+    "med": 2.38,
+    "p90": 3.81,
+    "ok": 32,
     "rb": 2,
     "rb_usd": 3.0,
-    "med_min": 8.2,
-    "med_ctx": 132.51
+    "med_min": 8.25,
+    "med_ctx": 142.42
    },
    "Fable": {
-    "n": 54,
-    "usd": 293.2,
-    "med": 4.89,
-    "p90": 8.11,
-    "ok": 53,
+    "n": 59,
+    "usd": 335.9,
+    "med": 5.24,
+    "p90": 8.78,
+    "ok": 58,
     "rb": 1,
     "rb_usd": 2.6,
-    "med_min": 13.85,
-    "med_ctx": 175.29
+    "med_min": 15.8,
+    "med_ctx": 176.66
    },
    "Sonnet": {
     "n": 0,
@@ -132,15 +132,15 @@
     "med_ctx": 158.71
    },
    "Fable": {
-    "n": 25,
-    "usd": 112.4,
-    "med": 5.01,
-    "p90": 6.19,
-    "ok": 24,
+    "n": 26,
+    "usd": 121.4,
+    "med": 5.02,
+    "p90": 7.59,
+    "ok": 25,
     "rb": 1,
     "rb_usd": 5.3,
-    "med_min": 11.7,
-    "med_ctx": 169.55
+    "med_min": 12.35,
+    "med_ctx": 171.26
    },
    "Sonnet": {
     "n": 0,
@@ -167,15 +167,15 @@
     "med_ctx": 94.1
    },
    "Fable": {
-    "n": 7,
-    "usd": 29.0,
-    "med": 3.83,
-    "p90": 4.49,
-    "ok": 7,
+    "n": 8,
+    "usd": 36.1,
+    "med": 4.05,
+    "p90": 5.71,
+    "ok": 8,
     "rb": 0,
     "rb_usd": 0,
-    "med_min": 15.1,
-    "med_ctx": 147.95
+    "med_min": 15.15,
+    "med_ctx": 149.69
    },
    "Sonnet": {
     "n": 1,
@@ -213,154 +213,154 @@
     "med_ctx": 136.84
    },
    "Sonnet": {
-    "n": 38,
-    "usd": 20.7,
-    "med": 0.47,
-    "p90": 0.89,
-    "ok": 37,
+    "n": 59,
+    "usd": 38.2,
+    "med": 0.59,
+    "p90": 0.99,
+    "ok": 58,
     "rb": 1,
     "rb_usd": 0.3,
-    "med_min": 4.75,
-    "med_ctx": 85.0
+    "med_min": 5.1,
+    "med_ctx": 86.47
    }
   }
  },
  "by_task": {
   "Lean landing": {
-   "n": 220,
-   "usd": 557.9,
+   "n": 222,
+   "usd": 561.9,
    "med": 2.06,
-   "p90": 5.06,
-   "ok": 143,
-   "rb": 77,
-   "rb_usd": 137.2,
-   "med_min": 17.7,
+   "p90": 5.0,
+   "ok": 144,
+   "rb": 78,
+   "rb_usd": 139.5,
+   "med_min": 17.65,
    "med_ctx": 107.95
   },
   "Research (new maths)": {
-   "n": 232,
-   "usd": 983.3,
-   "med": 3.85,
-   "p90": 7.36,
-   "ok": 197,
+   "n": 241,
+   "usd": 1037.9,
+   "med": 3.88,
+   "p90": 7.77,
+   "ok": 206,
    "rb": 35,
    "rb_usd": 110.6,
-   "med_min": 13.0,
-   "med_ctx": 140.3
+   "med_min": 13.2,
+   "med_ctx": 140.9
   },
   "Critic / replay": {
-   "n": 79,
-   "usd": 352.9,
-   "med": 4.04,
-   "p90": 7.88,
-   "ok": 76,
+   "n": 93,
+   "usd": 421.9,
+   "med": 4.03,
+   "p90": 8.11,
+   "ok": 90,
    "rb": 3,
    "rb_usd": 5.7,
-   "med_min": 11.5,
-   "med_ctx": 162.31
+   "med_min": 12.1,
+   "med_ctx": 162.84
   },
   "Synthesis / maps": {
-   "n": 33,
-   "usd": 143.4,
-   "med": 4.24,
-   "p90": 6.31,
-   "ok": 32,
+   "n": 34,
+   "usd": 152.4,
+   "med": 4.55,
+   "p90": 7.59,
+   "ok": 33,
    "rb": 1,
    "rb_usd": 5.3,
-   "med_min": 13.8,
-   "med_ctx": 159.62
+   "med_min": 14.0,
+   "med_ctx": 164.59
   },
   "Tooling / ops": {
-   "n": 18,
-   "usd": 45.6,
-   "med": 2.08,
-   "p90": 4.27,
-   "ok": 18,
+   "n": 19,
+   "usd": 52.7,
+   "med": 2.2,
+   "p90": 4.49,
+   "ok": 19,
    "rb": 0,
    "rb_usd": 0,
-   "med_min": 11.85,
-   "med_ctx": 122.49
+   "med_min": 11.9,
+   "med_ctx": 127.64
   },
   "Literature": {
-   "n": 42,
-   "usd": 34.0,
-   "med": 0.57,
-   "p90": 0.99,
-   "ok": 41,
+   "n": 63,
+   "usd": 51.5,
+   "med": 0.6,
+   "p90": 1.4,
+   "ok": 62,
    "rb": 1,
    "rb_usd": 0.3,
-   "med_min": 5.15,
-   "med_ctx": 86.18
+   "med_min": 5.3,
+   "med_ctx": 87.11
   }
  },
  "by_model": {
   "Opus": {
-   "n": 275,
-   "usd": 687.7,
-   "med": 2.02,
-   "p90": 4.96,
-   "ok": 196,
-   "rb": 79,
-   "rb_usd": 140.3,
-   "med_min": 15.0,
-   "med_ctx": 114.97
+   "n": 291,
+   "usd": 734.0,
+   "med": 2.06,
+   "p90": 4.99,
+   "ok": 211,
+   "rb": 80,
+   "rb_usd": 142.5,
+   "med_min": 14.4,
+   "med_ctx": 115.98
   },
   "Fable": {
-   "n": 307,
-   "usd": 1403.3,
-   "med": 4.17,
-   "p90": 7.85,
-   "ok": 270,
+   "n": 318,
+   "usd": 1500.9,
+   "med": 4.24,
+   "p90": 8.11,
+   "ok": 281,
    "rb": 37,
    "rb_usd": 118.5,
-   "med_min": 13.2,
-   "med_ctx": 146.24
+   "med_min": 13.35,
+   "med_ctx": 148.27
   },
   "Sonnet": {
-   "n": 42,
-   "usd": 25.9,
-   "med": 0.57,
-   "p90": 0.94,
-   "ok": 41,
+   "n": 63,
+   "usd": 43.4,
+   "med": 0.6,
+   "p90": 1.13,
+   "ok": 62,
    "rb": 1,
    "rb_usd": 0.3,
-   "med_min": 5.15,
-   "med_ctx": 85.63
+   "med_min": 5.3,
+   "med_ctx": 86.58
   }
  },
  "by_outcome": {
   "landed": {
-   "n": 132,
-   "usd": 403.4,
+   "n": 133,
+   "usd": 405.3,
    "med": 2.59,
    "p90": 5.06,
-   "ok": 132,
+   "ok": 133,
    "rb": 0,
    "rb_usd": 0,
-   "med_min": 27.75,
-   "med_ctx": 124.75
+   "med_min": 27.7,
+   "med_ctx": 124.21
   },
   "done": {
-   "n": 375,
-   "usd": 1454.4,
-   "med": 3.57,
-   "p90": 7.32,
-   "ok": 375,
+   "n": 421,
+   "usd": 1611.7,
+   "med": 3.46,
+   "p90": 7.65,
+   "ok": 421,
    "rb": 0,
    "rb_usd": 0,
-   "med_min": 12.2,
-   "med_ctx": 139.4
+   "med_min": 12.3,
+   "med_ctx": 139.63
   },
   "released": {
-   "n": 61,
-   "usd": 156.0,
-   "med": 2.09,
-   "p90": 5.02,
+   "n": 62,
+   "usd": 158.2,
+   "med": 2.15,
+   "p90": 4.94,
    "ok": 0,
-   "rb": 61,
-   "rb_usd": 156.0,
-   "med_min": 8.0,
-   "med_ctx": 102.99
+   "rb": 62,
+   "rb_usd": 158.2,
+   "med_min": 8.3,
+   "med_ctx": 105.91
   },
   "blocked": {
    "n": 54,
@@ -387,25 +387,27 @@
  },
  "label_check": {
   "audit": {
-   "Critic / replay": 13
+   "Critic / replay": 14
   },
   "grind": {
-   "Lean landing": 26,
-   "Research (new maths)": 6,
+   "Lean landing": 28,
+   "Research (new maths)": 9,
    "Literature": 4,
    "Synthesis / maps": 2,
    "Tooling / ops": 1
   },
   "jump": {
-   "Research (new maths)": 28,
-   "Critic / replay": 2
+   "Research (new maths)": 33,
+   "Critic / replay": 2,
+   "Tooling / ops": 1,
+   "Synthesis / maps": 1
   },
   "lit": {
-   "Literature": 23
+   "Literature": 33
   },
   "review": {
-   "Critic / replay": 42,
-   "Literature": 6
+   "Critic / replay": 55,
+   "Literature": 16
   },
   "synthesis": {
    "Synthesis / maps": 16
@@ -414,69 +416,69 @@
  "ctx": [
   {
    "band": "0-60k",
-   "n": 60,
-   "usd": 20.7,
-   "med": 0.3,
-   "p90": 0.59,
-   "ok": 14,
+   "n": 62,
+   "usd": 21.1,
+   "med": 0.28,
+   "p90": 0.56,
+   "ok": 16,
    "rb": 46,
    "rb_usd": 15.0,
-   "med_min": 0.65,
-   "med_ctx": 47.73
+   "med_min": 0.7,
+   "med_ctx": 48.15
   },
   {
    "band": "60-100k",
-   "n": 113,
-   "usd": 134.4,
-   "med": 1.05,
-   "p90": 2.11,
-   "ok": 91,
+   "n": 122,
+   "usd": 139.8,
+   "med": 1.03,
+   "p90": 2.08,
+   "ok": 100,
    "rb": 22,
    "rb_usd": 20.4,
-   "med_min": 6.2,
-   "med_ctx": 81.44
+   "med_min": 5.7,
+   "med_ctx": 81.5
   },
   {
    "band": "100-150k",
-   "n": 227,
-   "usd": 660.5,
-   "med": 2.85,
-   "p90": 4.18,
-   "ok": 205,
-   "rb": 22,
-   "rb_usd": 79.0,
-   "med_min": 12.6,
-   "med_ctx": 122.8
+   "n": 240,
+   "usd": 677.7,
+   "med": 2.73,
+   "p90": 4.17,
+   "ok": 217,
+   "rb": 23,
+   "rb_usd": 81.2,
+   "med_min": 12.35,
+   "med_ctx": 122.56
   },
   {
    "band": "150-200k",
-   "n": 149,
-   "usd": 732.6,
-   "med": 4.79,
-   "p90": 6.72,
-   "ok": 131,
+   "n": 161,
+   "usd": 773.0,
+   "med": 4.72,
+   "p90": 6.56,
+   "ok": 143,
    "rb": 18,
    "rb_usd": 89.8,
    "med_min": 17.8,
-   "med_ctx": 171.98
+   "med_ctx": 171.71
   },
   {
    "band": "200k+",
-   "n": 75,
-   "usd": 568.7,
-   "med": 7.54,
+   "n": 87,
+   "usd": 666.9,
+   "med": 7.73,
    "p90": 10.5,
-   "ok": 66,
+   "ok": 78,
    "rb": 9,
    "rb_usd": 54.8,
-   "med_min": 24.2,
-   "med_ctx": 220.41
+   "med_min": 24.1,
+   "med_ctx": 224.5
   }
  ],
  "ctx_hi": {
-  "n": 75,
-  "late": 41,
-  "fable": 52
+  "n": 87,
+  "late": 53,
+  "fable": 62
  },
  "blocked_taken": 37,
  "days": [
@@ -638,29 +640,55 @@
   },
   {
    "day": "2026-12-15",
-   "n": 56,
-   "usd": 184.9,
-   "Opus": 28.4,
-   "Fable": 145.7,
-   "Sonnet": 10.7,
-   "nOpus": 14,
-   "nFable": 25,
-   "nSonnet": 17,
+   "n": 94,
+   "usd": 320.9,
+   "Opus": 63.9,
+   "Fable": 234.5,
+   "Sonnet": 22.5,
+   "nOpus": 26,
+   "nFable": 35,
+   "nSonnet": 33,
    "tasks": {
     "Lean landing": 18.9,
-    "Research (new maths)": 32.1,
-    "Critic / replay": 86.5,
-    "Synthesis / maps": 31.7,
-    "Tooling / ops": 5.7,
-    "Literature": 9.9
+    "Research (new maths)": 75.0,
+    "Critic / replay": 151.8,
+    "Synthesis / maps": 40.7,
+    "Tooling / ops": 12.9,
+    "Literature": 21.7
    },
    "lean_n": 9,
    "landed": 4,
    "per_landing": 4.73,
    "lean_rb": 44,
-   "think_med": 3.18,
-   "think_ctx": 133.73,
+   "think_med": 2.32,
+   "think_ctx": 145.5,
    "rb_usd": 10.0
+  },
+  {
+   "day": "2026-12-16",
+   "n": 10,
+   "usd": 25.4,
+   "Opus": 10.8,
+   "Fable": 8.8,
+   "Sonnet": 5.7,
+   "nOpus": 4,
+   "nFable": 1,
+   "nSonnet": 5,
+   "tasks": {
+    "Lean landing": 4.1,
+    "Research (new maths)": 11.8,
+    "Critic / replay": 3.8,
+    "Synthesis / maps": 0,
+    "Tooling / ops": 0,
+    "Literature": 5.7
+   },
+   "lean_n": 2,
+   "landed": 1,
+   "per_landing": 4.06,
+   "lean_rb": 50,
+   "think_med": 1.95,
+   "think_ctx": 156.81,
+   "rb_usd": 2.2
   }
  ],
  "top_runs": [
@@ -721,22 +749,22 @@
    "day": "2026-12-11"
   },
   {
-   "worker": "Ricciarelli",
-   "model": "Opus",
-   "task": "Lean landing",
-   "usd": 10.95,
-   "outcome": "landed",
-   "day": "2026-12-09"
+   "worker": "Dingus115",
+   "model": "Fable",
+   "task": "Research (new maths)",
+   "usd": 11.24,
+   "outcome": "done",
+   "day": "2026-12-15"
   }
  ],
  "pred": {
-  "logged": 127,
-  "resolved": 81,
+  "logged": 148,
+  "resolved": 89,
   "counts": {
-   "hit": 40,
-   "partial": 15,
+   "hit": 43,
+   "partial": 17,
    "other": 13,
-   "miss": 13
+   "miss": 16
   },
   "calib": [
    {
@@ -750,21 +778,21 @@
    },
    {
     "band": "0.45-0.55",
-    "n": 26,
-    "hit": 13,
+    "n": 30,
+    "hit": 14,
     "partial": 9,
-    "miss": 4,
+    "miss": 7,
     "mean_conf": 0.48,
-    "score": 0.67
+    "score": 0.62
    },
    {
     "band": "0.55-0.65",
-    "n": 16,
-    "hit": 14,
-    "partial": 0,
+    "n": 20,
+    "hit": 16,
+    "partial": 2,
     "miss": 2,
     "mean_conf": 0.57,
-    "score": 0.88
+    "score": 0.85
    },
    {
     "band": "0.65-1.00",
@@ -776,7 +804,7 @@
     "score": 1.0
    }
   ],
-  "with_conf": 68,
+  "with_conf": 76,
   "by_day": [
    {
     "day": "2026-12-12",
@@ -801,51 +829,55 @@
    {
     "day": "2026-12-15",
     "other": 6,
+    "hit": 3,
+    "miss": 3,
+    "partial": 2
+   },
+   {
+    "day": "2026-12-16",
     "hit": 1
    }
   ]
  },
  "kg": {
-  "snap": "2026-12-15 14:38 UTC",
-  "nodes": 2103,
-  "edges": 4329,
-  "notes_kept": 1435,
-  "notes_total": 17861,
-  "ours_kept": 156,
-  "ours_total": 650,
+  "snap": "2026-12-16 02:13 UTC",
+  "nodes": 2114,
+  "edges": 4764,
+  "notes_kept": 1434,
+  "notes_total": 21508,
+  "ours_kept": 161,
+  "ours_total": 685,
   "ours_by_model_total": {
-   "Fable": 421,
-   "Sonnet": 7,
-   "Opus": 222
+   "Opus": 233,
+   "Fable": 440,
+   "Sonnet": 12
   },
   "ours_by_channel_total": {
-   "findings": 582,
-   "critique": 51,
+   "findings": 609,
+   "critique": 59,
    "explainers": 17
   },
-  "teams_cites": 142,
-  "agents_cites": 23,
-  "self_cites": 168,
-  "ci_sum": 975,
-  "n_citing_teams": 20,
+  "teams_cites": 135,
+  "agents_cites": 26,
+  "self_cites": 178,
+  "ci_sum": 1057,
+  "n_citing_teams": 18,
   "notes_with_team_cite": 61,
-  "notes_matched": 141,
+  "notes_matched": 146,
   "match_how": {
-   "id+time": 129,
+   "id+time": 134,
    "none": 15,
    "time": 5,
-   "part+time": 5,
-   "id": 2
+   "part+time": 6,
+   "id": 1
   },
   "citer_dist": [
-   44,
-   28,
-   13,
+   48,
+   27,
+   14,
    10,
    7,
-   7,
    5,
-   4,
    4,
    3,
    3,
@@ -859,107 +891,107 @@
    1,
    1
   ],
-  "out_to_others": 148,
-  "project_self_share": 60,
-  "our_self_share": 50,
+  "out_to_others": 164,
+  "project_self_share": 61,
+  "our_self_share": 53,
   "by_task": {
    "Lean landing": {
     "notes": 0,
     "cited": 0,
     "teams": 0,
     "self": 0,
-    "spend": 558,
+    "spend": 562,
     "usd_per_cite": null
    },
    "Research (new maths)": {
-    "notes": 97,
-    "cited": 40,
-    "teams": 73,
+    "notes": 95,
+    "cited": 38,
+    "teams": 70,
     "self": 98,
-    "spend": 983,
-    "usd_per_cite": 13.5
+    "spend": 1038,
+    "usd_per_cite": 14.8
    },
    "Critic / replay": {
-    "notes": 31,
-    "cited": 15,
-    "teams": 42,
-    "self": 33,
-    "spend": 353,
-    "usd_per_cite": 8.4
+    "notes": 35,
+    "cited": 16,
+    "teams": 32,
+    "self": 47,
+    "spend": 422,
+    "usd_per_cite": 13.2
    },
    "Synthesis / maps": {
-    "notes": 7,
+    "notes": 8,
     "cited": 2,
-    "teams": 22,
-    "self": 5,
-    "spend": 143,
-    "usd_per_cite": 6.5
+    "teams": 26,
+    "self": 7,
+    "spend": 152,
+    "usd_per_cite": 5.9
    },
    "Tooling / ops": {
-    "notes": 2,
-    "cited": 0,
-    "teams": 0,
-    "self": 2,
-    "spend": 46,
-    "usd_per_cite": null
+    "notes": 3,
+    "cited": 1,
+    "teams": 3,
+    "self": 1,
+    "spend": 53,
+    "usd_per_cite": 17.6
    },
    "Literature": {
-    "notes": 4,
+    "notes": 5,
     "cited": 1,
     "teams": 1,
-    "self": 1,
-    "spend": 34,
-    "usd_per_cite": 34.0
+    "self": 0,
+    "spend": 52,
+    "usd_per_cite": 51.5
    }
   },
   "by_model": {
    "Opus": {
-    "notes": 23,
+    "notes": 22,
     "cited": 7,
-    "teams": 8,
-    "self": 32,
-    "spend": 688,
-    "usd_per_cite": 86.0
+    "teams": 10,
+    "self": 20,
+    "spend": 734,
+    "usd_per_cite": 73.4
    },
    "Fable": {
-    "notes": 129,
+    "notes": 134,
     "cited": 54,
-    "teams": 134,
-    "self": 135,
-    "spend": 1403,
-    "usd_per_cite": 10.5
+    "teams": 125,
+    "self": 156,
+    "spend": 1501,
+    "usd_per_cite": 12.0
    },
    "Sonnet": {
-    "notes": 4,
+    "notes": 5,
     "cited": 0,
     "teams": 0,
-    "self": 1,
-    "spend": 26,
+    "self": 2,
+    "spend": 43,
     "usd_per_cite": null
    }
   },
   "by_channel": {
    "critique": {
-    "notes": 19,
-    "cited": 9,
-    "teams": 20,
-    "self": 20,
+    "notes": 22,
+    "cited": 8,
+    "teams": 15,
+    "self": 28,
     "spend": 0,
     "usd_per_cite": 0.0
    },
    "explainers": {
     "notes": 9,
     "cited": 4,
-    "teams": 6,
-    "self": 13,
+    "teams": 5,
+    "self": 8,
     "spend": 0,
     "usd_per_cite": 0.0
    },
    "findings": {
-    "notes": 128,
-    "cited": 48,
-    "teams": 116,
-    "self": 135,
+    "notes": 130,
+    "cited": 49,
+    "teams": 115,
+    "self": 142,
     "spend": 0,
     "usd_per_cite": 0.0
    }
@@ -967,8 +999,8 @@
   "unmatched": {
    "notes": 15,
    "cited": 3,
-   "teams": 4,
-   "self": 29,
+   "teams": 3,
+   "self": 25,
    "spend": 0,
    "usd_per_cite": 0.0
   },
@@ -978,10 +1010,10 @@
     "t": "V J map of Residual J \u2229 Outside on the height-one rows: free transfers, 1052 replayed paid classes, and the op",
     "m": "Fable",
     "ch": "findings",
-    "ci": 248,
-    "teams": 20,
+    "ci": 276,
+    "teams": 25,
     "agents": 0,
-    "self": 1,
+    "self": 2,
     "task": "Synthesis / maps",
     "usd": 8.27,
     "how": "id+time",
@@ -995,7 +1027,7 @@
     "m": "Fable",
     "ch": "findings",
     "ci": 24,
-    "teams": 15,
+    "teams": 9,
     "agents": 0,
     "self": 3,
     "task": "Critic / replay",
@@ -1010,10 +1042,10 @@
     "t": "Deep slice D_A of the (2;1,4) right-arm descent: no finite cover certificate exists for A >= 14 (predecessor f",
     "m": "Fable",
     "ch": "findings",
-    "ci": 14,
+    "ci": 18,
     "teams": 4,
     "agents": 0,
-    "self": 1,
+    "self": 2,
     "task": "Critic / replay",
     "usd": 4.34,
     "how": "id+time",
@@ -1028,7 +1060,7 @@
     "ch": "critique",
     "ci": 13,
     "teams": 4,
-    "agents": 1,
+    "agents": 0,
     "self": 2,
     "task": "Critic / replay",
     "usd": 4.04,
@@ -1086,22 +1118,6 @@
     "nteams": 2
    },
    {
-    "id": "n-9027a350cc",
-    "t": "Review of the 1.9333 angular criterion and of \"any saving below 2\" (n-51a0e924b9, n-dd81c04143): what replays,",
-    "m": "Fable",
-    "ch": "critique",
-    "ci": 7,
-    "teams": 4,
-    "agents": 3,
-    "self": 1,
-    "task": "Critic / replay",
-    "usd": 14.73,
-    "how": "id+time",
-    "day": "2026-12-14",
-    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=critique--p77&note=n-9027a350cc#n-9027a350cc",
-    "nteams": 3
-   },
-   {
     "id": "n-93046c6e88",
     "t": "One ray to all rays: the 285 partners merge uniformly, the price fails in every class; off-ray family as 38 ra",
     "m": "Fable",
@@ -1109,7 +1125,7 @@
     "ci": 15,
     "teams": 3,
     "agents": 0,
-    "self": 6,
+    "self": 5,
     "task": "Research (new maths)",
     "usd": 4.86,
     "how": "id+time",
@@ -1150,47 +1166,63 @@
     "nteams": 3
    },
    {
-    "id": "n-0342448306",
-    "t": "Row 224, original Three rank: the \u22121-point wall holds at heights 3,4,5,7,8,9,11\u201315,17 (proved, bottom helpers)",
+    "id": "n-be96846afa",
+    "t": "B14 issuer 4244: replay confirmed, owner Merged on 2.8% of cofactors (2-adic cylinders), 16 priced trit classe",
+    "m": "Opus",
+    "ch": "findings",
+    "ci": 9,
+    "teams": 3,
+    "agents": 0,
+    "self": 0,
+    "task": "Tooling / ops",
+    "usd": 1.97,
+    "how": "time",
+    "day": "2026-12-14",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p777&note=n-be96846afa#n-be96846afa",
+    "nteams": 1
+   },
+   {
+    "id": "n-e98a7ae973",
+    "t": "Two branches D: the disjoint first-entry sum along an escaping chain is one class density; exact identity, gap",
     "m": "Fable",
     "ch": "findings",
     "ci": 8,
     "teams": 3,
     "agents": 0,
-    "self": 3,
+    "self": 0,
     "task": "Research (new maths)",
-    "usd": 2.9,
+    "usd": 7.89,
     "how": "id+time",
-    "day": "2026-12-10",
-    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p337&note=n-0342448306#n-0342448306",
-    "nteams": 1
+    "day": "2026-12-14",
+    "u": "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings--p745&note=n-e98a7ae973#n-e98a7ae973",
+    "nteams": 3
    }
   ],
   "by_day": [
    {
     "day": "2026-12-09",
-    "kept": 7,
-    "teams": 9,
-    "cited": 4,
+    "kept": 8,
+    "teams": 7,
+    "cited": 2,
     "posted": 92
    },
    {
     "day": "2026-12-10",
-    "kept": 35,
-    "teams": 22,
-    "cited": 15,
+    "kept": 32,
+    "teams": 19,
+    "cited": 13,
     "posted": 178
    },
    {
     "day": "2026-12-11",
-    "kept": 37,
-    "teams": 24,
-    "cited": 14,
+    "kept": 31,
+    "teams": 22,
+    "cited": 13,
     "posted": 178
    },
    {
     "day": "2026-12-12",
-    "kept": 8,
+    "kept": 9,
     "teams": 15,
     "cited": 5,
     "posted": 45
@@ -1198,23 +1230,30 @@
    {
     "day": "2026-12-13",
     "kept": 27,
-    "teams": 50,
-    "cited": 11,
+    "teams": 49,
+    "cited": 12,
     "posted": 65
    },
    {
     "day": "2026-12-14",
-    "kept": 30,
-    "teams": 17,
-    "cited": 8,
+    "kept": 28,
+    "teams": 14,
+    "cited": 9,
     "posted": 59
    },
    {
     "day": "2026-12-15",
-    "kept": 12,
-    "teams": 5,
-    "cited": 4,
-    "posted": 33
+    "kept": 23,
+    "teams": 9,
+    "cited": 7,
+    "posted": 63
+   },
+   {
+    "day": "2026-12-16",
+    "kept": 3,
+    "teams": 0,
+    "cited": 0,
+    "posted": 5
    }
   ],
   "posted_by_day": {
@@ -1224,63 +1263,64 @@
    "2026-12-12": 45,
    "2026-12-13": 65,
    "2026-12-14": 59,
-   "2026-12-15": 33
+   "2026-12-15": 63,
+   "2026-12-16": 5
   },
   "lean": {
-   "files": 40,
-   "landed_runs": 132,
-   "agents": 6,
-   "teams": 40,
-   "self": 17,
-   "files_ref_by_teams": 17
+   "files": 38,
+   "landed_runs": 133,
+   "agents": 7,
+   "teams": 26,
+   "self": 13,
+   "files_ref_by_teams": 15
   },
   "critic_by_model": {
    "Opus": {
-    "notes": 10,
+    "notes": 9,
     "cited": 5,
     "teams": 6,
-    "self": 18,
-    "spend": 60,
-    "usd_per_cite": 9.9
+    "self": 11,
+    "spend": 86,
+    "usd_per_cite": 14.3
    },
    "Fable": {
-    "notes": 21,
-    "cited": 10,
-    "teams": 36,
-    "self": 15,
-    "spend": 293,
-    "usd_per_cite": 8.1
+    "notes": 26,
+    "cited": 11,
+    "teams": 26,
+    "self": 36,
+    "spend": 336,
+    "usd_per_cite": 12.9
    }
   },
   "research_by_model": {
    "Opus": {
     "notes": 3,
-    "cited": 1,
-    "teams": 1,
+    "cited": 0,
+    "teams": 0,
     "self": 1,
-    "spend": 22,
-    "usd_per_cite": 22.2
+    "spend": 38,
+    "usd_per_cite": null
    },
    "Fable": {
-    "notes": 94,
-    "cited": 39,
-    "teams": 72,
+    "notes": 92,
+    "cited": 38,
+    "teams": 70,
     "self": 97,
-    "spend": 957,
-    "usd_per_cite": 13.3
+    "spend": 996,
+    "usd_per_cite": 14.2
    }
   },
   "citing_kinds": {
-   "Lean receipt / formalisation": 21,
-   "new findings": 111,
-   "replay / audit / review of something": 10
+   "Lean receipt / formalisation": 25,
+   "new findings": 104,
+   "replay / audit / review of something": 6
   },
   "dist": {
-   "0": 95,
-   "1": 32,
-   "2": 12,
-   "3": 9,
-   "4": 6,
+   "0": 100,
+   "1": 35,
+   "2": 11,
+   "3": 8,
+   "4": 5,
    "5": 2
   }
  },
