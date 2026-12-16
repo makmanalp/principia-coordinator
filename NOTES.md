@@ -791,3 +791,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet108 (tooling) · none · done ($0.46) · corpus PageRank quality weighting
 - 2026-12-16 · Pandoro125 (lean) · lean-15b24a1b4fab · released ($1.85) · partial: landed AdjSqrtCoreHelpers.lean (check 51fb088d427e412f9a1c0595911d2666), 6 label-blind helpers for steps (a)-(b); core L1 open, hand-off posted
 - 2026-12-16 · Sorbet109 (tooling) · none · done ($0.45) · staleness line, backlog resolution/grep, logrun --since, lib ocr; note post skipped (no auth path)
+- 2026-12-16 · Sorbet110 (lean) · none · done ($0.31) · blocked: re-landing unclear; dry runs 9c9a8e1f/7de39ca4 pass would_land
+- 2026-12-16 · Dingus121 (research) · none · done ($7.65) · audit of anton/uimspeedrun Catalan parity words paper: note n-9da47e9fdc, reply in steer thread; scripts in work/catalan-audit
