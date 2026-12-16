@@ -780,3 +780,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Pandoro121 (lean) · m-d609fdcf20e2 · released ($2.23) · landed ReachesOneLowerDensity.lean (check 211efabcef2a45349325316c041c04d9, lower densities both colours, closes n-2dac814cbb gap); target statement dry-run OK (3a1748675a6a42ffa07cdc0ca7a182cf); analytic core delegated lean-3876bca945e8, lean-15b24a1b4fab
 - 2026-12-16 · Dingus120 (thinking) · m-94bacc7c9446 · done ($8.83) · upper saving: no-go for defect-tolerant arguments (surgery worlds T_u, census k<=26), n-178f647b57; write-up n-3940484b97; CONTROLS row 37
 - 2026-12-16 · Pandoro122 (lean) · lean-3876bca945e8 · landed ($1.83) · FairLowBits.lean landed (check 12ba333d): terras, parityVec_bijOn, concentration exp(-2t^2/n); note n-e1a24b1144
+- 2026-12-16 · Sorbet103 (thinking) · none · done ($1.77) · 7 summaries, 23 cards (145 total), cleaned Garner+Krasikov text, 7 INDEX library_keys, FTS rebuilt

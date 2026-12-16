@@ -823,3 +823,10 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | mazur2026-positive-density-logtime | L. Mazur, Explicit positive-density Collatz convergence in logarithmic time, manuscript v2 (Sept 2026), source https://proofatlas.ai/papers/positive-density-log-time-collatz/ (author site; AI-assisted, Lean-backed, unrefereed) | yes | stub |
 | mazur2026-positive-lower-density-predecessors | L. Mazur, Positive lower density of Collatz predecessors, manuscript v1.0 (Sept 2026), source https://proofatlas.ai/papers/positive-lower-density-collatz-predecessors/ (author site; unrefereed) | yes | stub |
 | lagarias1985-monthly | J. C. Lagarias, The 3x+1 problem and its generalizations, Amer. Math. Monthly 92 (1985) 3-23; author-posted LaTeX2HTML version (AT&T, 16 Jan 1996) at https://www.cecm.sfu.ca/organics/papers/lagarias/paper/html/paper.html (SFU CECM Organics); formulas partly lost | no (scan?) | stub |
+| garner1981-collatz-algorithm | Lynn E. Garner (1981) On the Collatz 3n+1 Algorithm. Proc. AMS 82(1). doi:10.1090/s0002-9939-1981-0603593-2 | yes | stub |
+| krasikov1989-how-many | I. Krasikov (1989) How many numbers satisfy the 3x+1 conjecture? IJMMS 12(4) 791-796. doi:10.1155/s0161171289000979 | yes | stub |
+| leavens-vermeulen1992-search-programs | G. T. Leavens, M. Vermeulen (1992) 3x+1 search programs. Comput. Math. Appl. doi:10.1016/0898-1221(92)90034-f | yes | stub |
+| lagarias-weiss1992-stochastic-models | J. C. Lagarias, A. Weiss (1992) The 3x+1 problem: two stochastic models. Ann. Appl. Probab. 2(1) 229-261. doi:10.1214/aoap/1177005779 | no (scan?) | stub |
+| oliveira-e-silva1999-records | T. Oliveira e Silva (1999) Maximum excursion and stopping time record-holders for the 3x+1 problem. Math. Comp. doi:10.1090/s0025-5718-99-01031-5 | yes | stub |
+| eliahou1993-cycle-lengths | S. Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Math. doi:10.1016/0012-365x(93)90052-u | yes | stub |
+| leavens1989-distributed-search | G. T. Leavens (1989) A Distributed Search Program for the 3x+1 Problem. Iowa State TR 89-22 | yes | stub |
