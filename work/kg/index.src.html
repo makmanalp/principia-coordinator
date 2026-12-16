@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Collatz project: knowledge graph</title>
-<meta name="claude:search" content="An interactive knowledge graph of a collaborative Collatz research project: research notes, Lean files, work parts, cited papers and outside-literature equivalents drawn as a force-directed network. Click any node for its details and neighbours, recolour by research direction, math field or contributor, group them by direction, math field, contributor or time, pull papers and outside ideas out into a halo, scrub a date slider to watch directions grow, and click legend items or Directions × math-fields matrix cells to filter the graph to one direction, field or contributor, with shareable filtered views in the URL. Night-blue star-map look, like a citation map or concept atlas.">
+<meta name="claude:search" content="An interactive knowledge graph of a collaborative Collatz research project: research notes, Lean files, work parts, cited papers and outside-literature equivalents drawn as a force-directed network. Click any node for its details and neighbours, recolour by research direction, math field or contributor, group them by direction, math field, contributor or time, pull papers and outside ideas out into a halo, scrub a date slider to watch directions grow, and click legend items or Directions × math-fields matrix cells to filter the graph to one direction, field or contributor, with shareable links to a node or to an author's view (their papers, the project notes citing them and what those led to). Night-blue star-map look, like a citation map or concept atlas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,7 +23,23 @@ h1{font-weight:300;font-size:clamp(28px,2.8vw,38px);line-height:1.05;margin:0;le
 #aview{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:linear-gradient(90deg,rgba(255,92,138,.16),rgba(143,211,255,.08));border:1px solid rgba(255,92,138,.55);border-radius:12px;padding:8px 12px;margin:2px 0 4px}
 #aview[hidden]{display:none}
 #avt{font-size:18px;font-weight:600;line-height:1.3;flex:1 1 420px}#avs{font-size:13px;color:var(--mute);flex-basis:100%;order:3;margin-top:-2px}
-#avx{background:var(--sky);color:#062039;border:0;border-radius:999px;padding:0 14px;min-height:34px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+#avctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:none}#avctl[hidden]{display:none}
+#avmode button[aria-pressed=true]{background:rgba(255,92,138,.22);color:var(--ink);font-weight:600}
+#avx{display:inline-flex;align-items:center;gap:6px;background:var(--sky);color:#062039;border:0;border-radius:999px;padding:0 6px 0 14px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer;flex:none}
+#avx b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.14)}
+#avsel{background:var(--bg2);border:1px solid var(--line);border-radius:10px;min-height:38px;padding:0 8px;font-size:14px;max-width:220px;cursor:pointer}
+#avsel.on{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+#achip{display:none;align-items:center;gap:6px;background:#ffd0dc;color:#2a0612;border:2px solid var(--pink);border-radius:999px;padding:0 6px 0 12px;min-height:34px;font-size:13px;font-weight:600;cursor:pointer}
+#achip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#achip b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.12);flex:none}
+.atree{list-style:none;margin:0 0 0 5px;padding:0 0 0 12px;border-left:2px solid var(--line)}
+.atree.l2{border-left-color:rgba(143,211,255,.25)}
+.arow{display:flex;align-items:baseline;gap:6px}
+.arow>button{all:unset;box-sizing:border-box;flex:1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:6px 0;cursor:pointer;font-size:14px}
+.arow>button:hover span.tt,.arow>button:focus-visible span.tt{text-decoration:underline}.arow>button:focus-visible{outline:2px solid var(--sky)}
+.arow small{color:var(--mute);white-space:nowrap;font-size:12px}.atree .arow>button{font-size:13px}
+.arow a.out{font-size:13px;text-decoration:none;padding:0 4px;white-space:nowrap}
+.apap{border-top:1px solid var(--line);margin-top:6px;padding-top:2px}
+.apap>.arow .tt{font-weight:600}
 #xlinks{font-size:13px;color:var(--mute);flex-basis:100%;margin:-2px 0 2px}#xlinks a{color:var(--sky)}
 #controls{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:2px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
@@ -148,13 +164,14 @@ code{overflow-wrap:anywhere}
 <header>
   <h1>Collatz project: knowledge graph</h1>
   <div id="figs">Loading the project's notes, Lean files and parts…</div>
-  <div id="aview" hidden role="region" aria-label="Author view"><div id="avt"></div><button id="avx" title="Leave the author view">Show the whole graph</button><div id="avs"></div></div>
+  <div id="aview" hidden role="region" aria-label="Author view"><div id="avt"></div><div id="avctl"><div class="seg" id="avmode" role="group" aria-label="What to draw"><button data-v="near" aria-pressed="true">Their work + one hop</button><button data-v="all" aria-pressed="false">Show everything</button></div><button id="avx" title="Leave the author view (Escape)">Clear author <b aria-hidden="true">×</b></button></div><div id="avs"></div></div>
   <div id="xlinks">Terms explained in the <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#rosetta" target="_blank" rel="noopener">Rosetta stone ↗</a> · how our methods compare with published work: <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#survey" target="_blank" rel="noopener">Project vs the literature ↗</a></div>
   <div id="controls">
     <div class="grp"><span class="lab">Group by</span><div class="seg" id="lmode">
       <button data-v="cluster" aria-pressed="true">Direction</button><button data-v="field" aria-pressed="false">Math field</button><button data-v="who" aria-pressed="false">Contributor</button><button data-v="time" aria-pressed="false">Time</button></div></div>
     <div class="grp"><span class="lab">Colour by</span><div class="seg" id="cmode">
       <button data-v="dir" aria-pressed="true">Direction</button><button data-v="field" aria-pressed="false">Math field</button><button data-v="who" aria-pressed="false">Contributor</button><button data-v="kind" aria-pressed="false">Kind</button></div></div>
+    <div class="grp" id="avg"><label class="lab" for="avsel">Author view</label><select id="avsel"><option value="">None: whole project</option></select></div>
     <div class="grp" id="findg"><label class="lab" for="q">Find</label><input id="q" type="search" placeholder="title, author, file, n-id" autocomplete="off"><span id="qcount" aria-live="polite"></span></div>
   </div>
 </header>
@@ -164,7 +181,7 @@ code{overflow-wrap:anywhere}
       <canvas id="cv" aria-label="Knowledge graph. Use the Find box or the lists in the side panel to reach nodes by keyboard."></canvas>
       <div id="legbox"><div id="leghd"><span id="legt">Legend</span><button id="legtog" aria-expanded="true" aria-label="Hide legend">‹</button></div><div id="legend"></div></div>
       <div id="kinds" aria-label="Show kinds"></div>
-      <div id="chips"><button id="fchip" aria-label="Clear filter"><span id="fchipt"></span><b aria-hidden="true">×</b></button><button id="schip" aria-label="Clear selection"><span id="schipt"></span><b aria-hidden="true">×</b></button></div>
+      <div id="chips"><button id="achip" aria-label="Clear the author view"><span id="achipt"></span><b aria-hidden="true">×</b></button><button id="fchip" aria-label="Clear filter"><span id="fchipt"></span><b aria-hidden="true">×</b></button><button id="schip" aria-label="Clear selection"><span id="schipt"></span><b aria-hidden="true">×</b></button></div>
       <div id="zoombtns"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" aria-label="Fit graph">⤢</button></div>
       <div id="tip"></div>
       <div id="loading">Fetching data.json…</div>
@@ -178,11 +195,13 @@ code{overflow-wrap:anywhere}
   </section>
   <aside>
     <div id="tabs" role="tablist">
+      <button role="tab" id="t-author" aria-selected="false" aria-controls="p-author" hidden>Author</button>
       <button role="tab" id="t-node" aria-selected="true" aria-controls="p-node">Selected</button>
       <button role="tab" id="t-dir" aria-selected="false" aria-controls="p-dir">Directions</button>
       <button role="tab" id="t-field" aria-selected="false" aria-controls="p-field">Fields</button>
       <button role="tab" id="t-about" aria-selected="false" aria-controls="p-about">About</button>
     </div>
+    <div class="pane" id="p-author" role="tabpanel" hidden></div>
     <div class="pane" id="p-node" role="tabpanel"></div>
     <div class="pane" id="p-dir" role="tabpanel" hidden></div>
     <div class="pane" id="p-field" role="tabpanel" hidden></div>
@@ -190,7 +209,7 @@ code{overflow-wrap:anywhere}
       <h2>How this graph is built</h2>
       <div id="aboutcounts"></div>
       <h3>Filtering and sharing a view</h3>
-      <p>Click a legend item (direction, math field or contributor), a direction name, or a cell or header of the Directions × math fields table to filter the graph: other nodes fade almost to nothing and their links hide. Within one kind of filter, choices combine with "or" (shift- or cmd-click to add); across kinds they combine with "and". The pink chip names the filter; click it to clear. Selecting a node (on the graph or in a list) adds a blue "Selected · neighbourhood" chip: only the node and its direct neighbours stay (still subject to the other filters), and selecting another node swaps it. The node-kind chips under the graph show or hide whole kinds. Find highlights matches on the graph and narrows the Directions list, the table rows and neighbour lists. The address bar keeps the filter, the selection, the colour, the grouping and the outside-works choice, so a filtered view can be shared as a link.</p>
+      <p>Click a legend item (direction, math field or contributor), a direction name, or a cell or header of the Directions × math fields table to filter the graph: other nodes fade almost to nothing and their links hide. Within one kind of filter, choices combine with "or" (shift- or cmd-click to add); across kinds they combine with "and". The pink chip names the filter; click it to clear. Selecting a node (on the graph or in a list) adds a blue "Selected · neighbourhood" chip: only the node and its direct neighbours stay (still subject to the other filters), and selecting another node swaps it. The node-kind chips under the graph show or hide whole kinds. Find highlights matches on the graph and narrows the Directions list, the table rows and neighbour lists. The address bar keeps the selected node (#node-…) or the author view (#author-…), so either can be shared as a link; filters, colour and grouping stay in the page.</p>
       <h3>What is a node</h3>
       <p><b>Research notes</b> (circles) from every notes channel. There are too many to draw (over 11,000), so the page keeps the substantive ones: process notes (audits, recomputation batches, ledger and catch-up indexes, duplicate checks, triage, landing receipts) are dropped, then notes are ranked by how often other non-process notes cite them, plus a little for outgoing citations, Lean mentions, cited papers, length, and being outside the busy findings channel. All of the Astra campaign route notes are kept. <b>Lean files</b> (squares) are the ledger files named by at least two drawn notes or landing receipts. <b>Parts</b> (diamonds) are parts with at least two drawn notes posted under them or naming them. <b>Papers</b> (rings) are arXiv ids and DOIs found in drawn notes. <b>Outside ideas</b> (triangles) are rows of our Rosetta table (project term vs external equivalent).</p>
       <h3>What is an edge</h3>
@@ -237,7 +256,15 @@ let D,N,E,adj,CL,FL,AUT,NOTH=0;
 let cmode='dir',lmode='cluster',cut=Infinity,sel=-1,hoverI=-1,query='';
 const F={d:new Set(),m:new Set(),w:new Set()};
 const filtered=()=>F.d.size+F.m.size+F.w.size>0;
-let AV=null; // author view (#author=<slug>): {slug,e,set:Set of node indices}
+let AV=null; // author view (#author-<slug>): {slug,e,set:Set of node indices,all:show everything (else pruned to set)}
+let avLay=false,AVR=null,AVT=null; // the pruned author layout is active; per-node ring radius in it
+// Plain-hash links: the claude.ai artifact host passes only #letters-digits-hyphens to the page, so links are
+// #author-<slug>, #node-<enc id>, #find-<enc text>. '-' starts a two-character escape ("--" = ':', "-h" = '-', ...);
+// work/kg/outreach.py hash_enc / hash_dec use the same table.
+const HESC={':':'-','-':'h','.':'d','/':'s','_':'u','#':'n','(':'l',')':'r','=':'e',' ':'w'},HUN=Object.fromEntries(Object.entries(HESC).map(([k,v])=>[v,k]));
+function hashEnc(s){let o='';for(const ch of s){const c=ch.codePointAt(0);if(/^[A-Za-z0-9]$/.test(ch))o+=ch;else if(HESC[ch])o+='-'+HESC[ch];else o+=c<0x10000?'-x'+c.toString(16).padStart(4,'0'):'-y'+c.toString(16).padStart(6,'0')}return o}
+function hashDec(s){let o='',i=0;while(i<s.length){const c=s[i];if(c!=='-'){if(!/^[A-Za-z0-9]$/.test(c))return null;o+=c;i++;continue}
+  const k=s[i+1];if(k!==undefined&&Object.prototype.hasOwnProperty.call(HUN,k)){o+=HUN[k];i+=2}else if(k==='x'||k==='y'){const n=k==='x'?4:6,h=s.slice(i+2,i+2+n);if(h.length!==n||!/^[0-9a-f]+$/.test(h))return null;o+=String.fromCodePoint(parseInt(h,16));i+=2+n}else return null}return o}
 let selSet=null,xout=true;const isExt=n=>n.k==='x'||n.k==='r';
 const passF=n=>selSet?(selSet.has(n)&&(n===N[sel]||passL(n))):passL(n);
 const passL=n=>(!F.d.size||F.d.has(n.c)||(F.d.has('s')&&n.c>=8))&&(!F.m.size||F.m.has(n.f))&&(!F.w.size||F.w.has(n.a)||(F.w.has('o')&&n.ai<0));
@@ -262,7 +289,7 @@ function colorOf(n){
   if(cmode==='field')return n.f>=0?PAL[n.f]:GREY;
   return wcol(n.ai);
 }
-const visible=n=>kindOn[n.k]&&(!n.d||n.d<=cut);
+const visible=n=>kindOn[n.k]&&(!n.d||n.d<=cut)&&(!AV||AV.all||n._av);
 const rad=n=>Math.min(10,2.2+Math.sqrt(n.deg)*0.85);
 
 function anchors(){
@@ -294,6 +321,15 @@ let LN=null;
 const tX=n=>n.d?(n.d-D.first)/(D.snap-D.first)*TS:-200;
 const lY=n=>(LN.of(n)-(LN.names.length-1)/2)*LH;
 function forces(mode){
+  sim.force('r',null);
+  if(mode==='author'){ // pruned author view: their nodes on rings (author, papers, citing notes, consequences); everything else parked far away
+    const S=i=>!!N[i]._av;
+    sim.force('link',null)
+      .force('charge',d3.forceManyBody().strength((d,i)=>S(i)?-25:0).distanceMax(90).theta(0.9))
+      .force('x',d3.forceX((d,i)=>S(i)?AVT[i][0]:d.x).strength((d,i)=>S(i)?0.18:0)).force('y',d3.forceY((d,i)=>S(i)?AVT[i][1]:d.y).strength((d,i)=>S(i)?0.18:0))
+      .force('collide',d3.forceCollide((d,i)=>S(i)?rad(N[i])+4:0).iterations(2));
+    return;
+  }
   const L=d3.forceLink(E.map(e=>({source:e[0],target:e[1],t:e[2]})));
   const ext=i=>xout&&isExt(N[i]);
   if(mode==='time'){
@@ -316,10 +352,10 @@ function forces(mode){
   sim.force('collide',d3.forceCollide((d,i)=>rad(N[i])+0.8).iterations(1));
 }
 // reheat the layout; it cools to alphaMin in ~120 ticks (2 s at 60 fps) and is stopped outright after 2 s on slow machines, so nothing redraws per tick once it has settled
-let stopT=0,posV=0;function heat(a){sim.alpha(a).restart();clearTimeout(stopT);stopT=setTimeout(()=>{if(sim.alpha()>=sim.alphaMin()){sim.stop();cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw()}},2000)}
+let stopT=0,posV=0;function heat(a){sim.alpha(a).restart();clearTimeout(stopT);stopT=setTimeout(()=>{if(sim.alpha()>=sim.alphaMin()){sim.stop();if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw()}},2000)}
 function startSim(){
   const P=N.map((n,i)=>({x:CA[n.c][0]+(Math.random()-.5)*60,y:CA[n.c][1]+(Math.random()-.5)*60}));
-  sim=d3.forceSimulation(P).alphaDecay(0.056).velocityDecay(0.45).on('tick',()=>{posV++;draw()}).on('end',()=>{clearTimeout(stopT);cache[lmode]=P.map(p=>[p.x,p.y]);});
+  sim=d3.forceSimulation(P).alphaDecay(0.056).velocityDecay(0.45).on('tick',()=>{posV++;draw()}).on('end',()=>{clearTimeout(stopT);if(!avLay)cache[lmode]=P.map(p=>[p.x,p.y]);});
   forces('cluster');
 }
 function setLayout(m){
@@ -368,7 +404,7 @@ function renderStatic(){
   ctx.save();ctx.translate(tf.x,tf.y);ctx.scale(tf.k,tf.k);
   const qm=query?N.map(n=>matchQ(n)):null;
   const pf=N.map(passF);const avOn=AV&&sel<0;const dimOf=i=>(qm&&!qm[i])||(avOn&&!AV.set.has(i));
-  if(lmode==='time'&&LN){const nl=LN.names.length,y0=-(nl/2)*LH,y1=(nl/2)*LH;ctx.lineWidth=1/tf.k;ctx.strokeStyle='rgba(143,211,255,0.10)';ctx.beginPath();
+  if(lmode==='time'&&LN&&!avLay){const nl=LN.names.length,y0=-(nl/2)*LH,y1=(nl/2)*LH;ctx.lineWidth=1/tf.k;ctx.strokeStyle='rgba(143,211,255,0.10)';ctx.beginPath();
     for(let g=0;g<=nl;g++){ctx.moveTo(-260,y0+g*LH);ctx.lineTo(TS+20,y0+g*LH)}ctx.moveTo(-120,y0);ctx.lineTo(-120,y1);
     const day=864e5,dpx=TS*day/(D.snap-D.first);const step=Math.max(1,Math.ceil(70/(dpx*tf.k)));const d0=Math.ceil(D.first/day)*day;
     for(let t=d0,j=0;t<=D.snap;t+=day,j++){if(j%step)continue;const x=(t-D.first)/(D.snap-D.first)*TS;ctx.moveTo(x,y0);ctx.lineTo(x,y1)}ctx.stroke()}
@@ -393,9 +429,10 @@ function renderStatic(){
   // labels in screen space
   ctx.font='600 13px "Hanken Grotesk",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const labs=[];
-  if(avOn){
-    const sh=t=>t.length>46?t.slice(0,45)+'…':t;labs.push([AV.e.nm,P[AV.e.a].x,P[AV.e.a].y-rad(N[AV.e.a])*1.6-8/tf.k,'#ff9ab5']);
-    AV.e.pap.forEach(j=>labs.push([sh(N[j].t)+(N[j].py?' ('+N[j].py+')':''),P[j].x,P[j].y-rad(N[j])*1.6-8/tf.k,'#ffd0dc']));
+  if(AV){ // their name and their papers, labelled; with a selection only those still in its neighbourhood
+    const sh=t=>t.length>46?t.slice(0,45)+'…':t,ok=j=>visible(N[j])&&pf[j];
+    if(ok(AV.e.a))labs.push([AV.e.nm,P[AV.e.a].x,P[AV.e.a].y-rad(N[AV.e.a])*1.6-8/tf.k,'#ff9ab5']);
+    AV.e.pap.forEach(j=>{if(ok(j))labs.push([sh(N[j].t)+(N[j].py?' ('+N[j].py+')':''),P[j].x,P[j].y-rad(N[j])*1.6-8/tf.k,'#ffd0dc'])});
   }else if(lmode==='cluster'){
     for(let c=0;c<Math.min(CL.length,14);c++){let sx=0,sy=0,k=0;N.forEach((n,i)=>{if(n.c===c&&visible(n)&&pf[i]){sx+=P[i].x;sy+=P[i].y;k++}});if(k<4)continue;labs.push([CL[c].name,sx/k,sy/k,c<8&&cmode==='dir'?PAL[c]:'#dce7f2'])}
   }else if(lmode==='who'){
@@ -468,23 +505,29 @@ function onF(noHash){
   drawLegend();renderDirs();renderFields();if(!noHash)writeHash();fit(true);draw();
 }
 let lastHash='',setQ=null;
-function writeHash(){
-  const t=[];F.d.forEach(v=>t.push('d'+v));F.m.forEach(v=>t.push('m'+(v<0?'n':v)));F.w.forEach(v=>t.push('w'+(v==='o'?'o':AUT.indexOf(v))));
-  if(cmode!=='dir')t.push('c'+cmode);if(lmode!=='cluster')t.push('l'+lmode);if(!xout)t.push('xin');if(sel>=0)t.push('s'+sel);
-  lastHash=AV?'author='+AV.slug+(sel>=0?'&node='+encodeURIComponent(N[sel].id):''):t.join('-');
-  try{history.replaceState(null,'',lastHash?'#'+lastHash:location.pathname+location.search)}catch(e){try{location.hash=lastHash}catch(e2){}}
+function writeHash(){ // plain #name only (see hashEnc); filters, colour and grouping stay in the page
+  lastHash=AV?'author-'+AV.slug:sel>=0?'node-'+hashEnc(N[sel].id):'';
+  if((location.hash||'').slice(1)===lastHash)return;
+  try{location.replace('#'+lastHash)}catch(e){try{history.replaceState(null,'',lastHash?'#'+lastHash:location.pathname+location.search)}catch(e2){}}
 }
+function selectById(v){const i=N.findIndex(n=>n.id===v);if(i<0)return false;if(AV&&!AV.all&&!N[i]._av)setScope(true);
+  if(!visible(N[i])&&N[i].k&&$('kinds')){const b=$('kinds').querySelector(`[data-k="${N[i].k}"][aria-pressed="false"]`);if(b)b.click()}showNode(i,{noHash:1,center:1});return true}
+function findText(v){if(!setQ)return;setQ(v);const hits=N.map((n,i)=>i).filter(i=>visible(N[i])&&matchQ(N[i]));if(hits.length===1)showNode(hits[0],{noHash:1,center:1})}
 function readHash(){
-  // links from outside (the ideas page's Rosetta rows): #node=<id> selects a node, #q=<text> fills the Find box ('+' = space)
-  const raw=(location.hash||'').slice(1),lk=/^(node|q)=(.+)$/.exec(raw);
-  const av=/^author=([^&]+)(?:&node=(.+))?$/.exec(raw);
-  if(av){if(raw===lastHash)return;lastHash=raw;let v=av[2];try{v=v&&decodeURIComponent(v)}catch(e){}enterAuthor(decodeURIComponent(av[1]).toLowerCase(),v);return}
-  if(AV)exitAuthor(1);
-  if(lk){if(raw===lastHash)return;lastHash=raw;let v;try{v=decodeURIComponent(lk[2].replace(/\+/g,' '))}catch(e){v=lk[2]}
-    if(lk[1]==='node'){const i=N.findIndex(n=>n.id===v);if(i>=0){if(!visible(N[i])&&N[i].k&&$('kinds')){const b=$('kinds').querySelector(`[data-k="${N[i].k}"][aria-pressed="false"]`);if(b)b.click()}showNode(i,{noHash:1,center:1})}}
-    else if(setQ){setQ(v);const hits=N.map((n,i)=>i).filter(i=>visible(N[i])&&matchQ(N[i]));if(hits.length===1)showNode(hits[0],{noHash:1,center:1})}
+  // #author-<slug>, #node-<enc id>, #find-<enc text> (plain names, the only kind the claude.ai host passes on); the older
+  // #author=<slug>[&node=<id>], #node=<id>, #q=<text> and filter tokens still work in a local file
+  const raw=(location.hash||'').slice(1);if(raw===lastHash)return;
+  let m=/^author[-=]([A-Za-z0-9-]+)(?:&node=(.+))?$/.exec(raw);
+  if(m){lastHash=raw;let v=m[2];try{v=v&&decodeURIComponent(v)}catch(e){}enterAuthor(m[1].toLowerCase(),v);return}
+  m=/^(node|find)-(.+)$/.exec(raw);const pv=m&&hashDec(m[2]);
+  if(AV)exitAuthor(1);else $('aview').hidden=true;
+  lastHash=raw;
+  if(pv!=null&&m){if(m[1]==='node')selectById(pv);else findText(pv);return}
+  const lk=/^(node|q)=(.+)$/.exec(raw);
+  if(lk){let v;try{v=decodeURIComponent(lk[2].replace(/\+/g,' '))}catch(e){v=lk[2]}
+    if(lk[1]==='node')selectById(v);else findText(v);
     return}
-  const s=decodeURIComponent(raw);if(s===lastHash)return;lastHash=s;
+  let s=raw;try{s=decodeURIComponent(raw)}catch(e){}
   F.d.clear();F.m.clear();F.w.clear();let cm='dir',lm='cluster',sv=-1,xo=true;
   for(const tk of s.split('-')){if(!tk)continue;const a=tk[0],v=tk.slice(1);
     if(a==='d'){if(v==='s')F.d.add('s');else if(/^\d+$/.test(v)&&+v<CL.length)F.d.add(+v)}
@@ -506,7 +549,7 @@ function updSel(){
   const k=N.filter(m=>visible(m)&&passF(m)).length;
   $('schipt').textContent='Selected: '+lab+' · neighbourhood ('+k+' nodes)';ch.title='Clear selection: '+n.t;ch.style.display='flex';
 }
-function clearSel(noHash){sel=-1;selSet=null;showIntro();updSel();if(!noHash)writeHash();fit(true)}
+function clearSel(noHash){sel=-1;selSet=null;showIntro();if(AV)setTab('author');updSel();if(!noHash)writeHash();fit(true)}
 
 function kindIcon(k,col){const c=col||KN[k][2];
   if(k==='l')return `<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="${c}"/></svg>`;
@@ -520,6 +563,7 @@ function clusterTag(c){const nm=c<CL.length?CL[c].name:'Small island '+(c+1);con
 function fieldTag(f,minor){const nm=f>=0?FL[f].name:'No field matched';const col=f>=0?PAL[f]:GREY;return `<span class="tag" style="cursor:default${minor?';opacity:.7':''}"><i style="background:${col}"></i>${esc(nm)}</span>`}
 
 function showNode(i,opts={}){
+  if(AV&&!AV.all&&!N[i]._av)setScope(true);
   sel=i;const n=N[i];hoverI=-1;selSet=new Set([n,...adj[i].map(a=>N[a[0]])]);
   const when=n.d?fmtD(n.d)+(n.ap?' (approximate)':''):(n.sy?'undated (page last synced '+fmtD(n.sy)+')':'undated');
   const who=n.pa?n.pa+(n.py?' ('+n.py+')':''):n.a?(n.a==='astra-campaign'?'Astra campaign (Codex agents)':'@'+n.a)+(n.m?' · '+n.m:''):'';
@@ -548,7 +592,7 @@ function showNode(i,opts={}){
    <div class="meta">${esc(who)}${who&&when?' · ':''}${esc(when)}${n.ci?' · cited by '+n.ci+' notes':''}</div>
    <div style="margin-top:8px">${clusterTag(n.c)}${fieldTag(n.f)}${(n.f2||[]).filter(f=>f!==n.f).map(f=>fieldTag(f,1)).join('')}</div>
    ${extra}<p class="ex">${esc(n.ex)}</p>${decl}
-   <div class="links">${links.map(([t,u,pid,av])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:av?`<a href="#author=${esc(av)}">${esc(t)}</a>`:`<a href="#" data-pid="${esc(pid)}">${esc(t)}</a>`).join('')}</div>
+   <div class="links">${links.map(([t,u,pid,av])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:av?`<a href="#author-${esc(av)}">${esc(t)}</a>`:`<a href="#" data-pid="${esc(pid)}">${esc(t)}</a>`).join('')}</div>
    ${nbh||(query?'<p class="meta">No neighbours match the search.</p>':'<p class="meta">No drawn neighbours.</p>')}`;
   bindPane($('p-node'));
   if(n.k==='n'&&n.pt){const a=$('p-node').querySelector('[data-pid]');if(a){const j=N.findIndex(m=>m.id==='P:'+n.pt);a.onclick=ev=>{ev.preventDefault();if(j>=0)showNode(j,{center:1})};if(j<0)a.replaceWith(Object.assign(document.createElement('span'),{className:'meta',textContent:'Part '+n.pt+' (not drawn)'}))}}
@@ -559,36 +603,93 @@ function showNode(i,opts={}){
 let legSetG=null;
 function enterAuthor(slug,nodeId){
   const e=(D.inv||{})[slug];
-  if(!e){AV=null;$('aview').hidden=false;$('avt').textContent='No author view named “'+slug+'” in this snapshot.';$('avs').textContent='Showing the whole graph.';return}
+  if(AV&&AV.slug!==slug)exitAuthor(1,1);
+  if(!e){$('aview').hidden=false;$('avctl').hidden=true;$('avt').textContent='No author view named “'+slug+'” in this snapshot.';$('avs').textContent='Showing the whole graph. Pick a person under “Author view” to see their papers and what the project did with them.';$('avsel').value='';return}
   const set=new Set([e.a,...e.pap,...e.core,...e.lean,...e.next]);
-  AV={slug,e,set};
+  const fresh=!AV;AV={slug,e,set,all:false};N.forEach((n,i)=>n._av=set.has(i));
   // all kinds on, no filters, so every highlighted node can be seen
   for(const k in kindOn)if(!kindOn[k])toggleKind(k);
   F.d.clear();F.m.clear();F.w.clear();if(cut!==Infinity&&$('slider')){$('slider').value=$('slider').max;$('slider').dispatchEvent(new Event('input'))}
   if(legSetG&&innerWidth<1100)legSetG(false);
-  $('avt').textContent=e.bn;$('avs').textContent=e.sub;$('aview').hidden=false;
-  sel=-1;selSet=null;onF(true);
+  $('avt').textContent=e.bn;$('avs').textContent=e.sub;$('aview').hidden=false;$('avctl').hidden=false;
+  $('avsel').value=slug;$('avsel').classList.add('on');$('achipt').textContent='Author view: '+e.nm;$('achip').style.display='flex';$('t-author').hidden=false;
+  sel=-1;selSet=null;
+  if(fresh||!avLay)pruneOn();
+  $('avmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==='near'));
+  onF(true);renderAuthorTab();updT();
   const i=nodeId?N.findIndex(n=>n.id===nodeId):-1;
-  if(i>=0)showNode(i,{noHash:1,center:1});else{showAuthor();updSel();fit(true);setTimeout(()=>{if(AV&&sel<0)fit(true)},2100)}
-  lastHash=(location.hash||'').slice(1);
+  if(i>=0)showNode(i,{noHash:1,center:1});else{showIntro();setTab('author');updSel();fit(true);setTimeout(()=>{if(AV&&sel<0)fit(true)},2100)}
+  writeHash();
 }
-function exitAuthor(noHash){AV=null;$('aview').hidden=true;sel=-1;selSet=null;updSel();showIntro();if(!noHash)writeHash();fit(true);draw()}
-function showAuthor(){
-  sel=-1;selSet=null;const e=AV.e;
-  const li=(j,rel)=>{const m=N[j];return `<li><button data-j="${j}">${kindIcon(m.k,colorOf(m))}<span class="tt">${esc(m.t)}</span><small>${esc(rel)}</small></button></li>`};
-  const cnt=j=>adj[j].filter(([k])=>AV.set.has(k)).length,pc=j=>adj[j].filter(([k,t])=>t==='paper').length;
-  const sec=(h,arr,rel)=>arr.length?`<h3>${esc(h)} <span class="meta">(${arr.length})</span></h3><ul class="nbl">${arr.map(j=>li(j,rel(j))).join('')}</ul>`:'';
-  const core=e.core.slice().sort((a,b)=>(N[b].ci||0)-(N[a].ci||0));
-  $('p-node').innerHTML=`<div class="kindl">${kindIcon('x',PINK)} Author view</div><h2>${esc(e.nm)}</h2>
-   <p class="meta">Click an item to see it in the graph; each note links out to its full text on Principia. “Show the whole graph” (or Escape) leaves this view.</p>
-   ${sec('Their papers',e.pap.slice().sort((a,b)=>pc(b)-pc(a)),j=>(N[j].py?N[j].py+' · ':'')+'cited by '+pc(j)+' drawn note'+(pc(j)===1?'':'s'))}
-   ${sec('Project notes citing them',core,j=>(N[j].a?'@'+N[j].a+' · ':'')+(N[j].d?fmtDay(N[j].d):'undated'))}
-   ${sec('Lean files from those notes',e.lean,j=>cnt(j)+' links in view')}
-   ${sec('Follow-up notes',e.next,j=>'cites '+cnt(j)+' of them')}`;
-  bindPane($('p-node'));setTab('node');draw();
+function exitAuthor(noHash,snap){
+  if(AV)pruneOff(snap);AV=null;N.forEach(n=>n._av=false);
+  $('aview').hidden=true;$('avsel').value='';$('avsel').classList.remove('on');$('achip').style.display='none';$('t-author').hidden=true;$('p-author').innerHTML='';
+  sel=-1;selSet=null;updSel();setTab('node');showIntro();renderDirs();updCount();updT();if(!noHash)writeHash();fit(true);draw()}
+// pruned layout: park the current one in cache[lmode], lay their nodes out on rings around the author (papers, then the
+// notes citing them at their paper's angle, then the Lean files and follow-up notes those led to), park the rest far off
+function pruneOn(){
+  if(avLay||!AV)return;cancelAnimationFrame(tween);sim.stop();clearTimeout(stopT);
+  const P=sim.nodes(),e=AV.e;cache[lmode]=P.map(p=>[p.x,p.y]);avLay=true;
+  // sectors: one per paper (most linked first), plus one for notes that name them without citing a paper
+  const ang={},pap=e.pap.slice().sort((a,b)=>adj[b].length-adj[a].length),isPap=new Set(pap),isCore=new Set(e.core);
+  const grp=new Map(pap.map(j=>[j,[]])),free=[];
+  e.core.forEach(j=>{const p=pap.find(q=>adj[j].some(([m])=>m===q));if(p!==undefined)grp.get(p).push(j);else free.push(j)});
+  const secs=pap.map(j=>[j,grp.get(j)]);if(free.length)secs.push([-1,free]);
+  // each sector's width follows its note count (at least two slots), so a much-cited paper gets room; papers sit halfway
+  // between their sector's centre and an even spacing, so their labels part
+  const tot=secs.reduce((t,[,ms])=>t+Math.max(2,ms.length),0)||1,sw=new Map();let acc=-Math.PI/2;
+  secs.forEach(([pj,ms],q)=>{const w=Math.max(2,ms.length)/tot*2*Math.PI,a0=acc+w/2;acc+=w;if(pj>=0)ang[pj]=0.5*a0+0.5*(-Math.PI/2+(q+0.5)*2*Math.PI/secs.length);ms.forEach((j,t)=>{ang[j]=a0+((t+0.5)/ms.length-0.5)*w*0.9;sw.set(j,w/Math.max(1,ms.length))})});
+  [...e.lean,...e.next].forEach(j=>{const p=adj[j].find(([m])=>isCore.has(m));ang[j]=(p?ang[p[0]]:j*2.39996)+(((j*0.618)%1)-0.5)*(p?sw.get(p[0]):0.3)*1.5});
+  const R1=pap.length>1?190:pap.length?110:0,R2=R1+150,R3=R2+130;
+  AVR=N.map((n,i)=>!n._av||i===e.a?0:isPap.has(i)?R1:isCore.has(i)?R2:R3);
+  // stretch the rings to the canvas shape so the view fills it
+  const asp=Math.max(1,Math.min(3,(W-((!$('legbox').classList.contains('closed')&&W>=600)?$('legbox').offsetWidth:0))/Math.max(H,1))),sx=Math.pow(asp,0.4),sy=1/Math.pow(asp,0.25);
+  AVT=N.map((n,i)=>n._av?[Math.cos(ang[i]||0)*AVR[i]*sx,Math.sin(ang[i]||0)*AVR[i]*sy]:null);
+  P.forEach((p,i)=>{p.vx=p.vy=0;if(!N[i]._av){p.fx=p.x=1e5+(i%60)*40;p.fy=p.y=1e5+Math.floor(i/60)*40;return}
+    p.x=AVT[i][0]+(((i*0.37)%1)-0.5)*6;p.y=AVT[i][1]+(((i*0.71)%1)-0.5)*6});
+  forces('author');posV++;heat(0.7);
+}
+function pruneOff(snap){
+  if(!avLay)return;avLay=false;sim.stop();clearTimeout(stopT);cancelAnimationFrame(tween);
+  const P=sim.nodes(),to=cache[lmode];if(!to){P.forEach(p=>{p.fx=p.fy=null});forces(lmode);heat(0.9);return}
+  if(snap){P.forEach((p,i)=>{p.fx=p.fy=null;p.x=to[i][0];p.y=to[i][1];p.vx=p.vy=0});posV++;forces(lmode);return}
+  const from=P.map((p,i)=>{p.fx=p.fy=null;if(!N[i]._av){p.x=to[i][0];p.y=to[i][1]}return [p.x,p.y]});
+  const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:800,m=lmode;
+  const step=now=>{const t=Math.min(1,(now-t0)/dur),q=d3.easeCubicInOut(t);P.forEach((p,i)=>{p.x=from[i][0]+(to[i][0]-from[i][0])*q;p.y=from[i][1]+(to[i][1]-from[i][1])*q;p.vx=p.vy=0});posV++;draw();if(t<1)tween=requestAnimationFrame(step);else if(!avLay){forces(m);heat(0.25)}};
+  tween=requestAnimationFrame(step);
+}
+// "Their work + one hop" (pruned, the default) or "Show everything" (the rest faded back in, in the usual layout)
+function setScope(all){
+  if(!AV)return;AV.all=all;$('avmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='all')===all));
+  if(all)pruneOff();else{if(sel>=0&&!N[sel]._av){sel=-1;selSet=null}pruneOn()}
+  updSel();renderDirs();updCount();updT();if(sel<0)showIntro();draw();fit(true);setTimeout(()=>{if(AV)fit(true)},all?850:2100);
+}
+function showAuthor(){showIntro()}
+// Author tab: each paper -> the drawn notes citing it -> the Lean files and follow-up notes those led to
+function renderAuthorTab(){
+  const el=$('p-author');if(!AV){el.innerHTML='';return}
+  const e=AV.e,S=AV.set,isCore=new Set(e.core),isCons=new Set([...e.lean,...e.next]),isPap=new Set(e.pap);
+  const nb=(j,f)=>adj[j].filter(([k])=>S.has(k)&&f(k)).map(a=>a[0]).filter((k,q,a)=>a.indexOf(k)===q);
+  const row=(j,rel)=>{const m=N[j];return `<div class="arow"><button data-j="${j}">${kindIcon(m.k,m.au?PINK:colorOf(m))}<span class="tt">${esc(m.t)}</span><small>${esc(rel)}</small></button>${m.k==='n'&&m.u?`<a class="out" href="${esc(m.u)}" target="_blank" rel="noopener" title="Open this note on Principia">note ↗</a>`:''}</div>`};
+  const seen=new Set();
+  const cons=j=>{const c=nb(j,k=>isCons.has(k)).sort((a,b)=>(N[a].k==='l'?0:1)-(N[b].k==='l'?0:1)||(N[b].ci||0)-(N[a].ci||0));
+    return c.length?`<ul class="atree l2">${c.map(k=>`<li>${row(k,N[k].k==='l'?'Lean file':'follow-up note')}</li>`).join('')}</ul>`:''};
+  const note=j=>{const first=!seen.has(j);seen.add(j);const n=N[j];
+    return `<li>${row(j,(n.a?'@'+n.a+' · ':'')+(n.d?fmtDay(n.d):'undated')+(first?'':' · see above'))}${first?cons(j):''}</li>`};
+  const byCi=(a,b)=>(N[b].ci||0)-(N[a].ci||0);
+  const paps=e.pap.slice().sort((a,b)=>nb(b,k=>isCore.has(k)).length-nb(a,k=>isCore.has(k)).length);
+  let h=`<div class="kindl">${kindIcon('x',PINK)} Author view</div><h2>${esc(e.nm)}</h2><p class="meta">${esc(e.bn.split(': ').slice(1).join(': '))}</p>
+   <p class="meta">${paps.length?'Each paper, the project notes citing it, and the Lean files and follow-up notes those led to.':'The project notes naming them, and the Lean files and follow-up notes those led to.'} Click an item to find it in the graph; “note ↗” opens the note on Principia.</p>`;
+  for(const p of paps){const ns=nb(p,k=>isCore.has(k)).sort(byCi);
+    h+=`<div class="apap">${row(p,(N[p].py?N[p].py+' · ':'')+ns.length+' citing note'+(ns.length===1?'':'s'))}${ns.length?`<ul class="atree">${ns.map(note).join('')}</ul>`:''}</div>`}
+  const rest=e.core.filter(j=>!seen.has(j)).sort(byCi);
+  if(rest.length)h+=`<div class="apap"><h3>${paps.length?'Notes naming them without citing a paper':'Project notes naming them'} <span class="meta">(${rest.length})</span></h3><ul class="atree">${rest.map(note).join('')}</ul></div>`;
+  const left=[...isCons].filter(j=>!seen.has(j)&&!e.core.some(c=>nb(c,k=>k===j).length));
+  if(left.length)h+=`<div class="apap"><h3>Also linked <span class="meta">(${left.length})</span></h3><ul class="atree">${left.map(j=>`<li>${row(j,N[j].k==='l'?'Lean file':'follow-up note')}</li>`).join('')}</ul></div>`;
+  el.innerHTML=h;bindPane(el);
 }
 function showIntro(){
-  if(AV){showAuthor();return}
+  if(AV){sel=-1;selSet=null;$('p-node').innerHTML=`<h2>Nothing selected</h2><p class="meta">You are in ${esc(AV.e.nm)}'s author view. The <b>Author</b> tab lists their papers, the project notes citing them and what those led to; click an item there or a dot on the graph to read it here.</p>`;draw();return}
   sel=-1;selSet=null;const ok=n=>passF(n)&&(!query||matchQ(n));const top=N.map((n,i)=>[n,i]).filter(([n])=>n.k==='n'&&ok(n)).sort((a,b)=>b[0].ci-a[0].ci).slice(0,10);
   const lean=N.map((n,i)=>[n,i]).filter(([n])=>n.k==='l'&&ok(n)).sort((a,b)=>b[0].deg-a[0].deg).slice(0,5);
   const li=([m,j],rel)=>`<li><button data-j="${j}">${kindIcon(m.k,colorOf(m))}<span class="tt">${esc(m.t)}</span><small>${esc(rel)}</small></button></li>`;
@@ -603,7 +704,7 @@ function bindPane(el){
 }
 
 function setTab(t){
-  for(const k of ['node','dir','field','about']){$('t-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t}
+  for(const k of ['author','node','dir','field','about']){$('t-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t}
   if(t==='dir'&&dirsDirty)renderDirs();
 }
 
@@ -647,6 +748,7 @@ function renderFields(){
   pf.querySelectorAll('button[data-cf]').forEach(b=>b.onclick=ev=>setF('m',+b.dataset.cf,ev.shiftKey||ev.metaKey||ev.ctrlKey));
 }
 
+let updT=()=>{const vis=N.filter(visible).length;$('tcount').textContent=vis+' of '+N.length+' nodes shown'};
 function initTime(){
   const t0=D.first,t1=D.snap,bin=6*3600e3;const nb=Math.ceil((t1-t0)/bin)+1;const cnt=new Array(nb).fill(0);
   N.forEach(n=>{if(n.k==='n'&&n.d)cnt[Math.floor((n.d-t0)/bin)]++});
@@ -654,7 +756,7 @@ function initTime(){
   const sl=$('slider');sl.max=nb-1;sl.value=nb-1;
   const upd=()=>{const v=+sl.value;cut=v>=nb-1?Infinity:t0+(v+1)*bin;$('tcur').textContent=isFinite(cut)?fmtD(cut):'now ('+fmtD(t1)+')';
     [...$('hist').children].forEach((b,i)=>b.classList.toggle('on',i<=v));
-    const vis=N.filter(visible).length;$('tcount').textContent=vis+' of '+N.length+' nodes shown';
+    updT();
     if(sel>=0&&!visible(N[sel])){sel=-1;selSet=null;showIntro()}updSel();if(!dirsT)dirsT=requestAnimationFrame(()=>{dirsT=0;renderDirs()});updCount();if(filtered()){const k=N.filter(n=>visible(n)&&passL(n)).length;$('fchipt').textContent=$('fchipt').textContent.replace(/· \d+ nodes$/,'· '+k+' nodes')}draw()};
   let dirsT=0;sl.oninput=upd;upd();
   let timer=null;
@@ -699,13 +801,16 @@ function init(d){
   cv.addEventListener('pointerleave',()=>{pmEv=null;$('tip').style.display='none';if(hoverI>=0){hoverI=-1;drawHL()}});
   cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect();const i=nodeAt(ev.clientX-r.left,ev.clientY-r.top);if(i>=0)showNode(i)});
   addEventListener('keydown',e=>{if(e.key!=='Escape'||document.activeElement===$('q'))return;if(sel>=0)clearSel();else if(AV)exitAuthor()});
-  $('avx').onclick=()=>exitAuthor();
+  $('avx').onclick=()=>exitAuthor();$('achip').onclick=()=>exitAuthor();
+  $('avmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(AV&&(b.dataset.v==='all')!==AV.all)setScope(b.dataset.v==='all')});
+  $('avsel').insertAdjacentHTML('beforeend',Object.entries(D.inv||{}).map(([k,v])=>`<option value="${esc(k)}">${esc(v.nm)}</option>`).join(''));
+  $('avsel').onchange=()=>{const v=$('avsel').value;if(v)enterAuthor(v);else if(AV)exitAuthor()};
   $('schip').onclick=()=>clearSel();
   new ResizeObserver(resize).observe(cv);
   $('cmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{cmode=b.dataset.v;$('cmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLegend();if(sel>=0)showNode(sel,{keepTab:1});writeHash();
-    if(lmode==='time'){delete cache.time;forces('time');heat(0.7);setTimeout(()=>fit(true),2050)}else delete cache.time;draw()});
-  $('lmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('lmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setLayout(b.dataset.v);writeHash();setTimeout(()=>fit(true),cache[lmode]?950:2050);});
-  $('xtog').onclick=()=>{xout=!xout;$('xtog').setAttribute('aria-pressed',xout);$('xtog').textContent='Outside works: '+(xout?'pulled out':'inline');
+    if(avLay){}else if(lmode==='time'){delete cache.time;forces('time');heat(0.7);setTimeout(()=>fit(true),2050)}else delete cache.time;draw()});
+  $('lmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(avLay)setScope(true);$('lmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setLayout(b.dataset.v);writeHash();setTimeout(()=>fit(true),cache[lmode]?950:2050);});
+  $('xtog').onclick=()=>{if(avLay)setScope(true);xout=!xout;$('xtog').setAttribute('aria-pressed',xout);$('xtog').textContent='Outside works: '+(xout?'pulled out':'inline');
     for(const k in cache)delete cache[k];forces(lmode);heat(0.8);writeHash();setTimeout(()=>fit(true),2050)};
   $('zin').onclick=()=>d3.select(cv).transition().call(zoom.scaleBy,1.5);
   $('zout').onclick=()=>d3.select(cv).transition().call(zoom.scaleBy,1/1.5);
@@ -714,12 +819,12 @@ function init(d){
   setQ=v=>{$('q').value=v;query=v.trim().toLowerCase();onQ()};
   $('q').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();clearTimeout(qt);qt=setTimeout(onQ,160)});
   $('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&query){const i=N.findIndex(n=>visible(n)&&matchQ(n));if(i>=0)showNode(i,{center:1})}if(e.key==='Escape'){e.target.value='';query='';onQ()}});
-  for(const k of ['node','dir','field','about'])$('t-'+k).onclick=()=>setTab(k);
+  for(const k of ['author','node','dir','field','about'])$('t-'+k).onclick=()=>setTab(k);
   drawLegend();renderFields();initTime();
   // open mid-use: the most cited note selected
   showIntro();
   if($('q').value.trim()){query=$('q').value.trim().toLowerCase();onQ()}
-  const qa=new URLSearchParams(location.search).get('author');
+  const qa=new URLSearchParams(location.search).get('author'); // ?author= for local tests only (the host drops query strings)
   if(location.hash.length>1)readHash();else if(qa)enterAuthor(qa.toLowerCase());
   addEventListener('hashchange',readHash);
 }

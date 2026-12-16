@@ -682,7 +682,7 @@ const NKEY=R.filter(r=>r.key!==undefined).length;
 const KGU='https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3';
 const hv=v=>encodeURIComponent(v).replace(/%3A/g,':').replace(/%20/g,'+');
 const kgH=r=>{const g=(DATA.kg||{})[r.slug];if(!g)return '';
-  return `<br><a class="kgl" href="${KGU}#${g.node?'node='+hv(g.node):'q='+hv(g.q)}" target="_blank" rel="noopener" title="${g.node?'Open its outside-idea node in the knowledge graph':esc(`Search the knowledge graph for “${g.q}” (${g.n} node${g.n>1?'s':''})`)}">in the graph ↗</a>`};
+  return `<br><a class="kgl" href="${KGU}#${g.h||(g.node?'node='+hv(g.node):'q='+hv(g.q))}" target="_blank" rel="noopener" title="${g.node?'Open its outside-idea node in the knowledge graph':esc(`Search the knowledge graph for “${g.q}” (${g.n} node${g.n>1?'s':''})`)}">in the graph ↗</a>`};
 const rowH=(r,km)=>{const t=tn(r),lbl=r.key&&r.key!==t?r.key:'',cl=h=>km?`<div class="cl">${h}</div>`:h;
   return `<tr${r.key!==undefined?' class="key"':''}${km?' tabindex="0" aria-expanded="false"':''} data-t="${esc(t)}"><td>${r.key!==undefined?'<span class="gb g-key" title="key term">★ key</span>':''}<b>${lbl?esc(lbl):fmt(t)}</b>${lbl?`<br><span class="small">${fmt(t)}</span>`:''}<br><span class="small">${esc(r.sec)}</span>${kgH(r)}${r.plain?`<p class="plainw"><b>Plain words:</b> ${fmtp(r.plain)}</p>`:''}</td><td>${cl(fmt(r.ext))}</td><td>${badges(r)}<br>${cl(fmt(r.status))}</td><td>${cl(fmt(r.ours))}</td><td>${cl(fmt(r.theirs))}</td></tr>`};
 $('rf').innerHTML=['All',...RELS].map(r=>`<button data-r="${r}" aria-pressed="${r==='All'}">${r}</button>`).join('');

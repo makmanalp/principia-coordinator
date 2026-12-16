@@ -50,3 +50,63 @@ def test_banner_wording():
     line, _ = outreach.banner(inv, 0, 2, 2, 0, 1)
     assert "cited by name in 2 project notes" in line
     assert outreach.banner(inv, 0, 0, 0, 0, 0) == ("", "")
+
+
+# ---- plain-hash links (the claude.ai host passes only #letters-digits-hyphens to the page)
+import re  # noqa: E402
+
+IDS = ["R:9", "L:PartitionLeafBound", "n-9e1770b73d", "X:arXiv:1709.07609", "X:doi:10.5281/zenodo.23268750",
+       "c:other#where-a-collatz-orbit-first-lands", "A:said-duran", "P:a_b(c)=d", "two words", "Gonçalves", "\U0001d53d"]
+
+
+def test_hash_enc_round_trip_and_alphabet():
+    for s in IDS:
+        h = outreach.hash_enc(s)
+        assert re.fullmatch(r"[A-Za-z0-9-]+", h), h
+        assert outreach.hash_dec(h) == s
+    assert outreach.hash_enc("R:9") == "R--9"
+    assert outreach.hash_enc("n-9e1770b73d") == "n-h9e1770b73d"
+    assert outreach.hash_dec("R-q9") is None and outreach.hash_dec("bad=") is None and outreach.hash_dec("x-") is None
+
+
+def test_js_hash_table_matches_python():
+    src = open(os.path.join(os.path.dirname(__file__), "..", "work", "kg", "index.src.html"), encoding="utf-8").read()
+    m = re.search(r"const HESC=\{(.*?)\}", src)
+    js = dict(re.findall(r"'(.)':'(.)'", m.group(1)))
+    assert js == outreach.HASH_ESC
+
+
+def test_author_links_use_plain_hash():
+    assert outreach.author_url("said-duran").endswith("#author-said-duran")
+    assert outreach.node_url("R:9").endswith("#node-R--9")
+
+
+def _rows():
+    invs = outreach.invitees()
+    ent = {"bn": "X's papers in the Collatz project: 2 papers · cited in 3 project notes"}
+    return [(inv, None if inv["slug"] == "kolpakov" else ent, 3) for inv in invs]
+
+
+def test_fill_markers_touches_only_marker_interiors():
+    txt = ("hand text <!-- kg:link leen -->old<!-- /kg:link --> more\n| a | <!-- kg:link merle --><!-- /kg:link --> |\n"
+           "- <!-- kg:line leen -->stale line<!-- /kg:line --> tail\n<!-- kg:line nobody -->keep<!-- /kg:line -->\n")
+    texts = {inv["slug"]: outreach.link_texts(inv, ent) for inv, ent, _ in _rows()}
+    new, seen = outreach.fill_markers(txt, texts)
+    assert outreach.strip_markers(new) == outreach.strip_markers(txt)
+    assert "#author-leen" in new and "stale line" not in new and "keep" in new
+    assert seen == {"leen", "merle", "nobody"}
+    assert outreach.fill_markers(new, texts)[0] == new  # idempotent
+
+
+def test_list_md_rebuild_identical_outside_markers(tmp_path):
+    src = outreach.LIST_MD
+    txt = open(src, encoding="utf-8").read()
+    p = tmp_path / "LIST.md"
+    p.write_text(txt, encoding="utf-8")
+    outreach.write_list(_rows(), path=str(p))
+    new = p.read_text(encoding="utf-8")
+    assert outreach.strip_markers(new) == outreach.strip_markers(txt)
+    assert new != txt or "#author-" in txt
+    # every invitee has at least one marker, so the 16 Dec additions and near misses get links too
+    slugs = set(re.findall(r"<!-- kg:(?:link|line) ([a-z0-9-]+) -->", txt))
+    assert {inv["slug"] for inv in outreach.invitees()} <= slugs

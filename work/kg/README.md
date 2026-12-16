@@ -5,21 +5,32 @@ Live page: https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3 (built by our worke
 A force-directed map of the Principia Collatz project: research notes, Lean files, parts, cited papers and
 outside-literature equivalents (docs/ROSETTA.md), with citation, "landed as", part and paper links.
 Group by direction / math field / contributor / time; colour by direction / field / contributor / kind;
-legend, matrix and node selection act as filters; the view is kept in the URL hash.
-Links in: `#node=<id>` selects a node by its stable id (e.g. `#node=R:9`, `#node=L:PartitionLeafBound`) and `#q=<text>`
-fills the Find box (`+` for a space; one match is also selected). The ideas page's Rosetta rows link here this way
-("in the graph ↗", computed by `work/viz-ideas/build_data.py kg_links`). Links out: outside-idea nodes, and nodes whose
+legend, matrix and node selection act as filters (kept in the page, not the URL).
+Links in use plain hash names only, because the claude.ai artifact host passes nothing else (no `#key=value`, `#/path` or
+query string) between the artifact URL and the page: `#author-<slug>` opens an author view, `#node-<enc id>` selects a node,
+`#find-<enc text>` fills the Find box (one match is also selected). `<enc>` escapes an id into letters, digits and hyphens,
+reversibly: `-` starts a two-character escape (`--` = `:`, `-h` = `-`, `-d` = `.`, `-s` = `/`, `-u` = `_`, `-n` = `#`,
+`-w` = space, `-x`+4 hex for other characters), so `R:9` is `#node-R--9`, `L:PartitionLeafBound` is
+`#node-L--PartitionLeafBound`, `n-9e1770b73d` is `#node-n-h9e1770b73d` (`outreach.hash_enc`/`hash_dec`, mirrored in the page).
+The page writes the same names back (an author view, else the selected node). The older `#author=<slug>`, `#node=<id>`,
+`#q=<text>`, filter tokens and `?author=` still work in a local file. The ideas page's Rosetta rows link here this way
+("in the graph ↗", `work/viz-ideas/build_data.py kg_links`, field `h`). Links out: outside-idea nodes, and nodes whose
 label is a Rosetta key or term head, get a "Rosetta ↗" link to the ideas page's `#rosetta-<slug>` (the map is inlined
 by `build_site.py`); the header links the Rosetta stone and the "Project vs the literature" section.
-Author views (outreach): `#author=<slug>` (slugs in `authors_outreach.tsv`, e.g. `#author=leen`, `#author=said-duran`,
-`#author=gu-qiyuan`; `?author=<slug>` works too, for local tests) shows a banner with counts, highlights that person's papers,
-the notes citing them (at most 30 drawn, paper-citing notes first) and one hop of consequences (Lean files landed from or
-declarations named by those notes, and notes citing them), dims the rest, and frames the view; "Show the whole graph" or
-Escape leaves it. Selecting a node inside it keeps `#author=<slug>&node=<id>`. `outreach.py` does the matching: a note cites an
+Author views (outreach): `#author-<slug>` (slugs in `authors_outreach.tsv`, e.g. `#author-leen`, `#author-said-duran`,
+`#author-gu-qiyuan`), or the "Author view" selector, shows a banner with counts, an "Author view: <name> ×" chip and an
+Author tab: each of their papers → the drawn notes citing it (at most 30, paper-citing notes first) → the Lean files
+(landed from or declarations named by those notes) and follow-up notes citing them; each item selects its node, notes link
+out to Principia. By default the graph is pruned to those nodes, laid out in sectors around the author (one per paper,
+notes at their paper's angle, consequences outside), papers labelled; "Show everything" brings the rest back faded in the
+usual layout. "Clear author", the chip, the selector's "None" or Escape leaves it. `outreach.py` does the matching: a note cites an
 invitee when it names one of their papers (arXiv id, DOI, Zenodo record number or the title's first 40 characters) or matches
 their hand-written name regex (homonyms excluded by hand, e.g. Gu = Qiyuan Gu only). Paper nodes get titles, authors and years
-from work/corpus; author nodes (`A:<slug>`, filled pink) link papers and by-name notes. `author_links.md` (rewritten each build)
-lists every invitee's link and banner, or says why there is none. Edit `authors_outreach.tsv`, not the generated files.
+from work/corpus; author nodes (`A:<slug>`, filled pink) link papers and by-name notes. The outreach links live in
+`work/contacts2/LIST.md`: each build fills only the text between `<!-- kg:link <slug> -->…<!-- /kg:link -->` (the "Graph
+view" column of the Revised order table) and `<!-- kg:line <slug> -->…<!-- /kg:line -->` (the "In the graph" line under each
+person, with the banner counts, or why there is no view) and prints invitees with no marker; everything else in LIST.md is
+hand-written and never touched. Edit `authors_outreach.tsv`, not the generated text.
 Cluster names follow their members: each build gives a new cluster the name of the previous snapshot's cluster most of its
 members came from, and rewrites `cluster_names.json` (names it can't carry over are printed; name them, then rebuild with `--keep-names`).
 Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
@@ -35,7 +46,7 @@ Files:
 - `fetch_meta.py`: fetches note and part metadata from the public Principia API into `raw/` (gitignored).
 - `build_data.py`: builds `data.json` (node selection, edges, Louvain clusters, keyword field votes, status labels).
   `--words` prints top words per cluster, used to name them in `cluster_names.json`.
-- `outreach.py`, `authors_outreach.tsv`: invitee author views and `author_links.md` (see above).
+- `outreach.py`, `authors_outreach.tsv`: invitee author views, plain-hash encoding, and the graph links in `work/contacts2/LIST.md` (see above).
 - `build_site.py`: writes `index.html` from `index.src.html`, inlining the node -> Rosetta slug map (reads docs/ROSETTA.md).
 - `data.json`, `index.html`: the published snapshot.
 

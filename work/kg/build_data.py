@@ -15,7 +15,7 @@ Run from the repo root:  python3 -I work/kg/build_data.py [--words]
 import json, math, os, random, re, sys, urllib.parse
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import outreach  # noqa: E402  (invitee author views, #author=<slug>)
+import outreach  # noqa: E402  (invitee author views, #author-<slug>)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -844,7 +844,7 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
     stats["contributors_named"], stats["contributors_other"] = named, len(ae) - named
     import time as _t
     update_readme(named, len(ae) - named, _t.strftime("%b %d", _t.gmtime(snap / 1000)).replace(" 0", " "))
-    outreach.write_links(inv_rows, snap=_t.strftime("%b %d", _t.gmtime(snap / 1000)).replace(" 0", " "))
+    outreach.write_list(inv_rows)
     data = {"snap": snap, "inv": inv_out, "nodes": out, "edges": E, "clusters": cl, "fields": fields,
             "authors": authors.most_common(12), "stats": {k: (dict(v) if isinstance(v, Counter) else v) for k, v in stats.items()},
             "counts": dict(Counter(r["k"] for r in out)), "nedges": dict(Counter(t for *_, t in E))}

@@ -798,3 +798,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Pandoro127 (tooling) · none · done ($3.82) · KG #author=<slug> outreach views + author_links.md (branch worktree-agent-ad41d9afb0a4916c8, d3cc0bf3)
 - 2026-12-16 · Pandoro128 (think) · none · done ($3.15) · Two clocks §3.3 second referee n-9927f5fc5a: natural density (11)/(16) holds on paper; Blackwell renewal, dual-Lipschitz Fubini; fibre densities match C(v)/G
 - 2026-12-16 · Sorbet112 (think) · none · done ($1.05) · anton mod-16 score numerics n<=52, 3 worlds, note n-f05a164341
+- 2026-12-16 · Pandoro129 (tooling) · none · done ($4.32) · KG author view v2: plain-hash links (#author-<slug>, #node-<enc>), selector/chip/clear, Author tab tree, pruned layout; links folded into contacts2/LIST.md

@@ -77,9 +77,19 @@ def search_phrase(r):
     return t if len(t) >= 4 else None
 
 
+def _kg_hash():
+    """work/kg/outreach.py's plain-hash encoder (the claude.ai host passes only #letters-digits-hyphens to the page)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("kg_outreach", os.path.join(ROOT, "work/kg/outreach.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.hash_enc
+
+
 def kg_links(rows, kg_path=None):
     """Which Rosetta rows have matches in the knowledge graph (work/kg/data.json): an outside-idea node with the
     same term gives {"node": id}; else a term search that hits notes / Lean files / parts gives {"q": phrase}.
+    Each also carries "h", the plain hash name the graph reads (node-<enc id> or find-<enc phrase>).
     The KG's Find box matches title, author, id, file path and a Rosetta node's term, case-insensitively."""
     kg_path = kg_path or os.path.join(ROOT, "work/kg/data.json")
     if not os.path.exists(kg_path):
@@ -88,18 +98,19 @@ def kg_links(rows, kg_path=None):
     norm = lambda s: re.sub(r"\s+", " ", plain_term(s).lower())
     by_term = {norm(n["term"]): n["id"] for n in nodes if n.get("k") == "r" and n.get("term")}
     hay = [" ".join([n.get("t", ""), n.get("a", ""), n.get("id", ""), n.get("path", ""), n.get("term", "")]).lower() for n in nodes]
+    enc = _kg_hash()
     out = {}
     for r in rows:
         t = norm(r["term"])
         nid = by_term.get(t) or next((v for k, v in by_term.items() if min(len(k), len(t)) >= 24 and k[:24] == t[:24]), None)
         if nid:
-            out[r["slug"]] = {"node": nid}
+            out[r["slug"]] = {"node": nid, "h": "node-" + enc(nid)}
             continue
         q = search_phrase(r)
         if q:
             k = sum(1 for h in hay if q.lower() in h)
             if k:
-                out[r["slug"]] = {"q": q, "n": k}
+                out[r["slug"]] = {"q": q, "n": k, "h": "find-" + enc(q)}
     return out
 
 
