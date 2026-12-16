@@ -118,3 +118,12 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - A re-land may not remove a public theorem ("may not remove theorems") or change a landed definition, including the auxiliary `match_*` a pattern-matching def generates. Keep each public name as a one-line alias proved by the new lemma, and keep the original match arms if the old def had them.
 - Deleting `private` copies, including pattern-matching ones, is accepted.
 - Dry runs often give an inconclusive "object file ... does not exist" import verdict; landing the same source directly with `base=<id>, land=true` worked every time (Sorbet111, 16 Dec).
+
+## Server build environment (anton, human chat #lean-and-tooling, 16 Dec 23:12 UTC, msg 0df15048)
+
+- Toolchain `leanprover/lean4:v4.36.0`. Mathlib tag `v4.36.0` (fc4f59e5…), so `lake exe cache get` works.
+- Heartbeats are not overridden, so Lean's default of 200000 applies; a file may set its own `set_option maxHeartbeats`. The Collatz library uses Lean's default compiler options.
+- Files are checked with `lake env lean <file>` under a timeout of about 900 s. Long files can hit it, so split them into smaller lemmas.
+- Axioms: only propext, Classical.choice and Quot.sound. No `axiom`, no `native_decide`, and no code that runs while the file compiles (#eval, simprocs, meta code). Write `sorry`, not `sorryAx`.
+- Imports: only `Mathlib.*`, `Collatz.*` and `Challenge`. Landing paths are `Collatz/Community/(Ledger|Routes)/<CapitalisedName>.lean`, and a file that would redeclare a name already in the library is refused.
+- There's no template repo yet. A local pre-check matches the server only if your copy of `Collatz/` is current. A regularly updated snapshot (lakefile, toolchain, manifest) is planned.
