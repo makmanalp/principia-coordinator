@@ -789,3 +789,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Pandoro124 (thinking) · none · done ($2.95) · prior-art judge 15-16 Dec + Kudeba 170 line: posted n-2185720e01 (merger law ~ Said Duran 2026/Ansari 2025; protected-family limits ~ Said Duran Thm C; F71 = Barina 2025, no certificate)
 - 2026-12-16 · Sorbet107 (thinking) · none · done ($2.13) · corpus refresh: 1166->2649 papers (2026: 382->1692), full text 745->979
 - 2026-12-16 · Sorbet108 (tooling) · none · done ($0.46) · corpus PageRank quality weighting
+- 2026-12-16 · Pandoro125 (lean) · lean-15b24a1b4fab · released ($1.85) · partial: landed AdjSqrtCoreHelpers.lean (check 51fb088d427e412f9a1c0595911d2666), 6 label-blind helpers for steps (a)-(b); core L1 open, hand-off posted
