@@ -276,3 +276,64 @@ def test_lean_in_query_prefers_formal_records(tmp_path, monkeypatch):
     assert ix.search(q, 5, {"kind": "note"})[0]["source"] == "notes"  # an explicit kind filter wins
     assert len(plain) == 2
     ix.close()
+
+
+# ---------------------------------------------------------------------- ranking round 3
+def test_retraction_notice_joins_its_twin_and_stays_a_flag(tmp_path, monkeypatch):
+    p = tmp_path / "r.sqlite"
+    monkeypatch.setattr(U.Builder, "papers", lambda self: ({"R1": _row()}, 1.0))
+    b = U.Builder(p, log=lambda m: None)
+    b.insert(_paper("R1", "Paul S. Bruckman (2008) RETRACTED ARTICLE: A proof of the Collatz conjecture. Int J Math Ed",
+                    date="2008"))
+    b.insert(_paper("BR", "A proof of the Collatz conjecture", src="ccc", date="2008", authors=["Paul S. Bruckman"]))
+    b.regroup()
+    b.close()
+    ix = U.Index(p)
+    r, c = _get(ix, "corpus:R1"), _get(ix, "ccc:BR")
+    assert r["grp"] == c["grp"] and r["grp_weak"]
+    assert "retracted" in r["red_flags"] and "retracted" in c["red_flags"] and r["signals"]["retracted"]
+    assert r["signals"]["claims_full_proof"]  # judged on the title without the notice
+    assert len(ix.search("Bruckman proof Collatz conjecture", 10)) == 1
+    ix.close()
+
+
+def test_high_quality_pool_reaches_a_strong_paper_beyond_the_main_pool(tmp_path, monkeypatch):
+    p = tmp_path / "h.sqlite"
+    papers = {f"N{i}": _row(tier="C") for i in range(12)}
+    papers["T1"] = _row(cbo=40, pr=1.0)
+    monkeypatch.setattr(U.Builder, "papers", lambda self: (papers, 1.0))
+    b = U.Builder(p, log=lambda m: None)
+    for i in range(12):
+        b.insert(_paper(f"N{i}", f"N. Noise{i} (2026) Collatz conjecture Collatz conjecture note {i}. Zenodo",
+                        "Collatz conjecture " * 3))
+    b.insert(_paper("T1", "T. Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum Math Pi",
+                    "Every orbit of the Collatz map is studied; logarithmic density.", extra={"seed": True}))
+    b.regroup()
+    b.close()
+    ix = U.Index(p)
+    assert _get(ix, "corpus:T1")["signals"]["tier"] == "A"
+    monkeypatch.setattr(U, "HQ_K", 0)
+    assert "corpus:T1" not in [h["id"] for h in ix.search("Collatz conjecture", 20, pool=5)]
+    monkeypatch.setattr(U, "HQ_K", 300)
+    assert "corpus:T1" in [h["id"] for h in ix.search("Collatz conjecture", 20, pool=5)]
+    ix.close()
+
+
+def test_decimal_in_query_matches_as_written(tmp_path):
+    p = tmp_path / "d.sqlite"
+    b = U.Builder(p, log=lambda m: None)
+    b.insert(record("sc", "a", "statement", "conjecture", title="Counting integers",
+                    text="at least 84 integers below x and 0 exceptions reach one"))
+    b.insert(record("sc", "b", "statement", "conjecture", title="Counting integers",
+                    text="at least x^{0.84} integers below x reach one"))
+    b.close()
+    ix = U.Index(p)
+    assert ix.search("at least x^0.84 integers reach one", 2)[0]["id"] == "sc:b"
+    ix.close()
+
+
+def test_free_claims_when_no_claim_marker():
+    from principia import corpus
+    t = "No nontrivial cycle consists of one increasing run followed by one decreasing run."
+    assert corpus.claims_of(t) == [] and corpus.free_claims(t) == [t]
+    assert corpus.free_claims("ok. too short") == []

@@ -7,8 +7,9 @@ to every work record: corpus papers whatever their tier, ccchallenge rows, live 
   the title first (a title that announces a proof is a claim, whatever the venue), then on an affirmative first-person
   sentence in the abstract. Exempt: towards/partial/half/attempt/critique/"a note on"/"remarks on"/"not"/conditional/questions/
   restricted statements ("for n < 2^68", "for odd ...") and the generalisations people prove all the time.
-  work/corpus/build_public.py keeps its older rule for tier D (its abstract-wide veto words let many title claims
-  through); the unified index uses this one.
+  work/corpus/build_public.py and the unified index both use this one, so papers.tsv's tier agrees with the index.
+- title_notice(title): a publisher's notice prefix ("RETRACTED ARTICLE:", "Erratum to", "Corrigendum to", ...) split
+  off the title, so dedupe matches the plain copy and the retraction stays a signal (flag `retracted`).
 - venue_class(doi, venue): "repository" (figshare, Zenodo, OSF, SSRN, ...: OpenAlex calls them sources, but nobody
   referees them) or "low-bar" (publishers widely documented as accepting without real review). A small explicit list,
   judged as a signal, not a ranking of sources: a hit from such a venue is shown, just not counted as refereed.
@@ -77,6 +78,22 @@ def claims_full_proof(title, abstract=""):
         if not ABS_HEDGE.search(sent):
             return True
     return False
+
+
+# Notice prefixes a publisher puts in front of the title ("RETRACTED ARTICLE: A proof of ..."): stripped before the weak
+# title + year match, so the notice and the plain copy of the same paper (a ccc row) join; the kind stays a signal.
+TITLE_NOTICE = re.compile(r"^\s*(?:(?P<ret>retracted(?:\s+article)?|retraction(?:\s+note)?(?:\s+(?:to|of|for))?|withdrawn)"
+                          r"|(?P<err>(?:erratum|corrigendum|correction|addendum)(?:\s+(?:to|of|for))?))\b\s*[:.\-–—]?\s*"
+                          r"[\"“”'‘’]*", re.I)
+
+
+def title_notice(t):
+    """(title without a notice prefix, 'retracted' | 'erratum' | '')."""
+    m = TITLE_NOTICE.match(t or "")
+    if not m or m.end() >= len(t):
+        return t or "", ""
+    rest = " ".join(re.sub(r"[\"“”'‘’]\s*(?=\[|$)", " ", t[m.end():]).split())  # the closing quote of 'Erratum to "Title"'
+    return rest, ("retracted" if m.group("ret") else "erratum")
 
 
 def claim_query(q):

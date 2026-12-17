@@ -34,9 +34,10 @@ import time
 from pathlib import Path
 
 from principia import idents, textfold
+from principia.credibility import title_notice
 
 SCHEMA_VERSION = "1"
-SIGNALS_VERSION = "s4"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
+SIGNALS_VERSION = "s5"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
 W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
 W_BODY, BODY_CAP = 0.5, 8.0
 QW = 0.6
@@ -51,7 +52,7 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in os.environ.get("PRINCIPIA_UNIFIED_TUNE", "").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT") and v:
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "DEC_BONUS") and v:
             globals()[k.strip()] = float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
 INTERNAL = ("notes", "work")
@@ -259,6 +260,11 @@ FLAG_PENALTY = 0.15
 # and Lean packages get this extra share, so a note that merely mentions the same words does not outrank them
 LEAN_INTENT = 0.3
 CLAIM_W = 0.6  # score factor for a full-proof claim (demotion())
+PRIOR_QW = 2.5  # quality weight for ./p prior's claim searches (corpus.unified_prior): "is this known?" favours vouched work
+DEC_BONUS = 3.0  # per short decimal of the query (0.84, 6.14) a record holds as a phrase ("0 84"): the tokenizer splits it
+HQ_K = 300  # second candidate pool: best keyword matches among the high-quality papers (HQ_SQL), merged before reranking
+HQ_SQL = ("r.kind='work' AND r.source='corpus' AND json_extract(r.signals,'$.tier')='A' AND "
+          "json_extract(r.signals,'$.on_topic')=1 AND json_extract(r.signals,'$.cited_by_others')>=1")
 STATUS_K = 3  # pinned most-cited papers for a claim-shaped query (Index.status_pins)
 STATUS_NOTE = "the conjecture is open (no accepted proof); pinned as one of the most-cited on-topic refereed papers"
 TRIAGE_PENALTY = 0.05  # records first seen in a free refresh and not yet triaged (work/corpus/triage.json)
@@ -291,7 +297,10 @@ def work_credibility(rec, s):
     from principia import credibility
     ex = rec.get("extra") or {}
     title = paper_title(rec)
-    cfp = credibility.claims_full_proof(title, rec.get("text") or "")
+    bare, notice = title_notice(title)
+    if notice:
+        s[notice] = True
+    cfp = credibility.claims_full_proof(bare, rec.get("text") or "")
     s["claims_full_proof"] = bool(cfp or s.get("triage") == "claims-proof")
     if rec.get("source") == "corpus" and s.get("tier"):
         vc = credibility.venue_class(ex.get("doi") or "", credibility.venue_of(rec.get("title") or ""))
@@ -308,6 +317,8 @@ def red_flags(rec, s):
     f = []
     if s.get("claims_full_proof") or s.get("grp_claims"):
         f.append("claims full proof")
+    if s.get("retracted") or s.get("grp_retracted"):
+        f.append("retracted")
     if s.get("venue") == "low-bar":
         f.append("venue: low-bar publisher")
     if s.get("off_sense"):
@@ -954,7 +965,7 @@ class Builder:
         weak = set()
         bytitle = {}
         for rid, (title, src, yr, fa) in work.items():
-            t = norm_title(paper_title({"title": title, "source": src}))
+            t = norm_title(title_notice(paper_title({"title": title, "source": src}))[0])
             if len(t) >= 25 and yr and fa:
                 bytitle.setdefault((t, yr, fa), []).append(rid)
         for rids in bytitle.values():
@@ -1007,6 +1018,7 @@ class Builder:
                 continue
             sigs = {r[0]: own(r) for r in mem}
             claims = any(x.get("claims_full_proof") for x in sigs.values())
+            retracted = any(x.get("retracted") for x in sigs.values())
             paper = next((r for r in mem if sigs[r[0]].get("tier")), None)
             pq = quality({"kind": "work", "trust": paper[2]}, sigs[paper[0]]) if paper else None
             for r in mem:
@@ -1014,6 +1026,8 @@ class Builder:
                 s = sigs[rid]
                 if claims and not s.get("claims_full_proof"):
                     s["grp_claims"] = True
+                if retracted and not s.get("retracted"):
+                    s["grp_retracted"] = True
                 if pq is not None and not s.get("tier"):
                     s["grp_quality"] = pq
                 s["red_flags"] = red_flags({"kind": kind, "source": r[5]}, s)
@@ -1207,9 +1221,11 @@ class Index:
         return [self.hit(r, 0.0, "id", f"{scheme}:{value}") for r in rows] + \
             [self.hit(r, 0.0, r["rel"], f"{scheme}:{value}") for r in refs if r["id"] not in have]
 
-    def rec_scores(self, terms, f, limit):
+    def rec_scores(self, terms, f, limit, hq=False):
         expr = match_expr(terms)
         where, args = self.filters_sql(f)
+        if hq:
+            where.append(HQ_SQL)
         sql = ("SELECT r.rowid AS rowid, -bm25(fts,?,?,?,?) AS s FROM fts JOIN records r ON r.rowid=fts.rowid "
                "WHERE fts MATCH ?" + "".join(" AND " + w for w in where) + " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
         w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
@@ -1243,16 +1259,37 @@ class Index:
             n = 0
         return n
 
-    def search(self, q, n=10, filters=None, collapse=True, pool=300):
+    def decimal_rows(self, q, f):
+        """{rowid: bonus} for records holding a decimal of the query (0.84 -> the phrase "0 84"; the tokenizer splits on
+        the point, so the two halves alone match every "0" and every "84")."""
+        decs = list(dict.fromkeys(re.findall(r"(?<![\w.])\d+\.\d+(?![\w.])", textfold.canon(q or ""))))[:4]
+        if not DEC_BONUS or not decs:
+            return {}
+        where, args = self.filters_sql(f)
+        out = {}
+        for d in decs:
+            a, b = d.split(".")
+            sql = ("SELECT r.rowid FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
+                   "".join(" AND " + w for w in where) + " LIMIT 300")
+            for (rowid,) in self.db.execute(sql, (f'"{a} {b}"', *args)):
+                out[rowid] = out.get(rowid, 0.0) + DEC_BONUS
+        return out
+
+    def search(self, q, n=10, filters=None, collapse=True, pool=300, qw=None):
         f = dict(filters or {})
         terms = terms_of(q)[:MAXTERMS]
         if not terms:
             return []
+        qw = QW if qw is None else qw
         try:
             rec = self.rec_scores(terms, f, pool)
+            if HQ_K:  # strong papers that rank low on keywords alone still reach the reranker
+                for k, v in self.rec_scores(terms, f, int(HQ_K), hq=True).items():
+                    rec.setdefault(k, v)
             rare = sorted(terms, key=self.idf)[:BODYTERMS] if len(terms) > BODYTERMS else terms
             body = self.body_scores(rare, f, pool * 3)
             phr = self.phrase_rows(terms, f)
+            dec = self.decimal_rows(q, f)
         except sqlite3.OperationalError:
             return []
         scored = []
@@ -1262,6 +1299,7 @@ class Index:
             ts = s + W_BODY * b / (1 + b / BODY_CAP)
             if rowid in phr:
                 ts += 0.5 * s + 2
+            ts += dec.get(rowid, 0.0)
             scored.append((ts, rowid))
         if not scored:
             return []
@@ -1276,7 +1314,7 @@ class Index:
         for ts, rowid in scored:
             r = qrows[rowid]
             w = 1 + LEAN_INTENT if lean_q and (r["kind"] == "formal" or r["subkind"] == "lean-file") else 1
-            res.append((w * ts * (1 + QW * ((r["quality"] if r["quality"] is not None else 0.5) - 0.5))
+            res.append((w * ts * (1 + qw * ((r["quality"] if r["quality"] is not None else 0.5) - 0.5))
                         * demotion(r["signals"]), ts, r))
         res.sort(key=lambda x: (-x[0], x[2]["id"]))
         res = self.status_pins(q, f, res) + res

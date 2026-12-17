@@ -63,9 +63,14 @@ Quick novelty checks (one claim, one search) don't need this; use it when the br
 mechanical (no agent, no judgement): it splits the text into claim sentences and constants, matches them against the
 numbered statements, abstracts and titles of the corpus papers, and lists project notes that share terms, constants or
 phrases (a note id: earlier notes by other authors only; free text: notes by anyone). Use it first, then search by hand.
+Free text with no claim marker (no number, no "theorem"/"we prove") is searched sentence by sentence. Paper rows weigh
+quality more than `lit local` does (`PRIOR_QW` 2.5 vs 0.6: "is this known?" favours vouched work). `--json` prints
+`{claims, constants, hits, notes}` (hits carry `red_flags`).
 
-- **What it is good at:** an exact constant (`0.96590` ~ Lagarias 1985 Thm D), a distinctive phrase, an earlier
-  project note that already said the same thing (it would have caught all four uncited repeats of n-53fc48ca0e).
+- **What it is good at:** a constant a paper prints in its abstract or extracted statements (`x^0.84` ~ Krasikov–Lagarias
+  2003), a distinctive phrase, an earlier project note that already said the same thing (it would have caught all four
+  uncited repeats listed in n-53fc48ca0e). A constant only in a paper we hold no text for is not found (0.9659066 of
+  Lagarias 1985 Thm D, Eliahou's 17087915: titles only).
 - **What it misses:** a result stated in other words or another field's vocabulary; papers whose full text we don't
   have (statements come from a regex over open-access full text, about a third of the corpus); on a public clone it
   sees titles and abstracts only (statements and note bodies stay local). Its paper ranking can still put weak
@@ -78,7 +83,7 @@ phrases (a note id: earlier notes by other authors only; free text: notes by any
 
 ## Local corpus first
 
-`./p lit corpus "<q>" [--n N] [--brief|--long|--fulltext]` ranks the local prior-art index (`work/corpus/INDEX.jsonl`: abstracts, numbered statements, constants; full text in `work/library/*/text.txt`). It is a local cache: no rate limit, no network, no cost beyond context, so use it as often as you like and before any web source; `lit all` lists it first. `./p prior <n-id|"text">` ranks it against a note's claims and constants ("constant 0.96590 matches Lagarias 1985 Thm D"; it only ranks, read the paper). If the tool misses a need, `rg -i "<phrase>" work/corpus/INDEX.jsonl`, or `rg -i -l "<phrase>" work/library/*/text.txt` then `rg -i -C2` on one file. Keep outputs small: `-l` first, then targeted context.
+`./p lit corpus "<q>" [--n N] [--brief|--long|--fulltext]` ranks the local prior-art index (`work/corpus/INDEX.jsonl`: abstracts, numbered statements, constants; full text in `work/library/*/text.txt`). It is a local cache: no rate limit, no network, no cost beyond context, so use it as often as you like and before any web source; `lit all` lists it first. `./p prior <n-id|"text">` ranks it against a note's claims and constants ("constant 0.84 matches Krasikov 2003 abstract"; it only ranks, read the paper). If the tool misses a need, `rg -i "<phrase>" work/corpus/INDEX.jsonl`, or `rg -i -l "<phrase>" work/library/*/text.txt` then `rg -i -C2` on one file. Keep outputs small: `-l` first, then targeted context.
 The corpus is local-only (not in the public repo) and hop 2 of its snowball is incomplete, so **a miss is not evidence of novelty**: web sources stay required for novelty claims. Missing index: `corpus index not built (see work/corpus/README.md)`.
 **Result cards** (`work/result-cards/cards.jsonl`, paraphrased, public): `lit corpus --long` and `prior` print up to 3 `card:` lines per hit (result id, quantifier/map, key constant with role, project links with basis; `+N more`), `--json` carries them as `cards`. `./p lit cards [--quantifier Q --map M --role exponent --min-const X --basis B --world-blind yes --statement-source S --ocr Q --text RE --paper KEY --json]` filters them (same flags as `work/result-cards/query.py`). `index_public.jsonl` has a `cards` array and `papers.tsv` an `n_cards` column.
 
@@ -205,7 +210,11 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
 
 - **One ranking.** BM25 over title (3) / text (1) / statements (1.5) / tags (0.5) across all sources, so scores compare;
   plus the best body chunk, capped (`0.5*b/(1+b/8)`) so full-text preprints no longer bury PDF-less refereed classics;
-  times a quality weight `1 + 0.6*(quality-0.5)`. `quality` (0..1): papers 0.5*tier + 0.25*sqrt(PageRank/max) +
+  times a quality weight `1 + 0.6*(quality-0.5)`. Two candidate pools are reranked: the top 300 BM25 matches overall
+  plus every BM25 match among the ~280 high-quality papers (corpus, tier A, on topic, cited by at least one paper with
+  no shared author: `HQ_SQL`, `HQ_K`), so a strong paper that ranks low on keywords alone still reaches the reranker
+  (`Collatz conjecture` now shows Barina 2025, Eliahou 2022, Yolcu–Aaronson–Heule; +15 ms per query). A decimal in the
+  query (`0.84`) adds +3 to records holding it as written (the tokenizer splits it into `0` and `84`). `quality` (0..1): papers 0.5*tier + 0.25*sqrt(PageRank/max) +
   0.25*cited-by-others (log, saturating at 20); others by trust; -0.15 per red flag; x0.3 for an off-topic sense.
 - **Map spellings.** `3x+1`, `3 x + 1`, `3𝑥+1`, `3X+1`, `$3x+1$`, `3n+1`, `3m+1` are one token (`3xp1`; `3x-1` is `3xm1`)
   at index and query time (`textfold.canon`); `√`, `\sqrt` and "square root" are the word `sqrt`.
@@ -213,7 +222,8 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
   flagged whatever its tier (hedges such as "towards", "almost all", "partial", "critique" exempt) and scores x0.6; the
   flag spreads to its same_as twins and its numbered statements. A claim-shaped query ("proof of the Collatz
   conjecture", "I solved ...") gets the 3 most-cited tier-A on-topic papers pinned on top (`status`); naming a
-  claimant ("Bruckman proof of ...") does not pin. Repository deposits (Zenodo, figshare, SSRN, ...) never count as
+  claimant ("Bruckman proof of ...") does not pin. The pins stay: the high-quality pool alone does not lift Tao or
+  Lagarias above literal claim titles (crank group 0.90 -> 0 without pins, round 3). Repository deposits (Zenodo, figshare, SSRN, ...) never count as
   refereed; low-bar publishers (SCIRP, ...) get a `venue: low-bar publisher` flag and lose tier A.
 - **Lean names as words.** A declaration is also indexed under its CamelCase words and spelled-out abbreviations
   (`eq_genericPoint_iff_finite_fibre` -> generic point, if and only if) and its file path; a Stacks tag and its Lean
@@ -226,7 +236,9 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
   `principia/idents.py` (doi, arxiv, zenodo, openalex, s2, zbmath, mr, hal, isbn, orcid, oeis, stacks, lean, github,
   principia, url; email is local-only, never exported).
 - **Dedupe.** Work records sharing a strong id (doi, arxiv, zenodo, OpenAlex W, isbn) show once with `[corpus+ccc]`;
-  same normalised title + year + first author joins as a weak group. Corpus statements and Stacks Lean declarations fold
+  same normalised title + year + first author joins as a weak group, after a notice prefix ("RETRACTED ARTICLE:",
+  "Erratum to", "Corrigendum to", ...) is stripped; the notice stays a signal (`retracted` red flag on the whole group,
+  `erratum`). Corpus statements and Stacks Lean declarations fold
   into their paper / tag unless you filter on kind.
 - **`lit all`**: the local part comes from the index; live hits are re-scored with its document frequencies (scale fitted
   per query on the local hits) so local + live are one ranked list; live hits gain `record_kind`, `subkind`, `trust`,
@@ -293,7 +305,7 @@ creates the release on first use). The export is deterministic: the same index g
 
 ## Measuring search quality
 
-`tests/eval/lit_queries.jsonl` is a fixed eval set (~50 queries: classic papers, Rosetta jargon to paper, aac/stacks tags, local notes), each with the ids or title substrings that count as right (`{query, source_scope, expect, note}`). `python3 -I tools/lit_eval.py [--scope corpus,stacks] [--show-misses]` runs them through `./p lit <scope> --json` (offline scopes only; `--live` adds network ones), prints hit@1/@5/@10 and MRR per scope, and writes `log/lit_eval/<date>.json` (per-query ranks, for diffing two runs). A hit is right when an `expect` string occurs in the hit's title/id/key/url, never its snippet. Run it before and after any change to tokenizing, weights, synonym expansion or the index; add a line when a real search failed and you know the answer. Misses in the set are deliberate (they are the headroom), so judge changes by the delta, not the absolute number. `--half A` (tuning) / `--half B` (held out) splits the set by sha1(query): tune on A, report both; `PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4"` overrides ranking constants for one run.
+`tests/eval/lit_queries.jsonl` is a fixed eval set (~50 queries: classic papers, Rosetta jargon to paper, aac/stacks tags, local notes), each with the ids or title substrings that count as right (`{query, source_scope, expect, note}`). `python3 -I tools/lit_eval.py [--scope corpus,stacks] [--show-misses]` runs them through `./p lit <scope> --json` (offline scopes only; `--live` adds network ones), prints hit@1/@5/@10 and MRR per scope, and writes `log/lit_eval/<date>.json` (per-query ranks, for diffing two runs). A hit is right when an `expect` string occurs in the hit's title/id/key/url, never its snippet. Scope `prior` runs `./p prior <query> --json --no-refresh` (claim text, or a note id with `"target": "notes"` to score the earlier-notes rows); `"no_flag": {"flag": "claims full proof", "top": 3}` fails a query when a flagged hit is in the top 3. Every `group` has queries in both halves (tests/test_lit_eval.py checks it). Run it before and after any change to tokenizing, weights, synonym expansion or the index; add a line when a real search failed and you know the answer. Misses in the set are deliberate (they are the headroom), so judge changes by the delta, not the absolute number. `--half A` (tuning) / `--half B` (held out) splits the set by sha1(query): tune on A, report both; `PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4"` overrides ranking constants for one run.
 
 ## Downloads and extraction
 

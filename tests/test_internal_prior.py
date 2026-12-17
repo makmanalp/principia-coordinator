@@ -103,8 +103,9 @@ def test_external_content_and_page_refresh(tmp_path):
     db.close()
 
 
-def test_fallback_server_search_mocked(monkeypatch):
+def test_fallback_server_search_mocked(tmp_path, monkeypatch):
     from principia import api
+    monkeypatch.setenv("PRINCIPIA_NOTES_CACHE", str(tmp_path / "cache"))  # save_single writes here, never the real cache
     rows = ip.parse_page("findings--p2", PAGE)
     byid = {r["id"]: dict(r, created_at=1000 * 60 * 60 * 24 * 365 * 56 + i * 86400000) for i, r in enumerate(rows)}
     # all fixtures dated 2026 by the page; give created_at from the parsed date instead

@@ -174,3 +174,16 @@ Import adds a `from_snapshot` column (ALTER, no schema bump) and inserts the rec
 their text from the clone's own file, indexed as body chunks (FTS5 bm25 normalises by whole-row length, and most
 snapshot rows are metadata only). `Builder.clear_source` deletes a source's snapshot records only for ids the local
 source now has. Real data, 17 Dec: 104,281 records, 7.2 MB gz, export 14 s, import into an empty DB 10–14 s (146 MB).
+
+## Ranking round 3 (17 Dec)
+
+- Second candidate pool: every BM25 match among the high-quality papers (`HQ_SQL`: corpus, tier A, on topic,
+  cited_by_others >= 1; ~280 records) joins the top-300 pool before reranking. Neutral on every tracked eval row; its
+  visible effect is on broad queries (`Collatz conjecture`). Status pins kept (without them the crank group drops to 0).
+- `prior`: `--json`, a `prior` eval scope, twins of corpus papers (ccc/oam rows in the same same_as group) count as the
+  corpus paper, free text without claim markers is searched by sentence, claim searches use `PRIOR_QW` 2.5.
+- `build_public.py` tiers use `credibility.claims_full_proof` and `venue_class` (papers.tsv tier = index tier on all
+  2,740 papers) and export a `venue_flag` column; `credibility.title_notice` strips "RETRACTED ARTICLE:" / "Erratum to"
+  before the weak title match and keeps `retracted` / `erratum` as signals (SIGNALS_VERSION s5).
+- Not shipped: synonym expansion for the old names (Syracuse, Kakutani, Hasse, Ulam): the old-name eval queries already
+  hit, and appending `3x+1 Collatz` helped one of the two tuning queries and hurt the other.

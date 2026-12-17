@@ -66,3 +66,16 @@ def test_venue_class():
     assert C.venue_class("10.4064/aa-30-3-241-252", "Acta Arithmetica") == ""
     assert C.venue_of("Xinyi Zhou (2024) Proof of the Collatz Conjecture. Journal of Current Trends in X") == \
         "Journal of Current Trends in X"
+
+
+@pytest.mark.parametrize("t,want", [
+    ("RETRACTED ARTICLE: A proof of the Collatz conjecture", ("A proof of the Collatz conjecture", "retracted")),
+    ("Retraction Note: On cycles", ("On cycles", "retracted")),
+    ("Erratum to: On the 3x+1 problem", ("On the 3x+1 problem", "erratum")),
+    ("Corrigendum to “A matricial view of the Collatz conjecture” [Linear Algebra",
+     ("A matricial view of the Collatz conjecture [Linear Algebra", "erratum")),
+    ("Corrections of drift estimates", ("Corrections of drift estimates", "")),
+    ("Retractions", ("Retractions", "")), ("A proof", ("A proof", "")),
+])
+def test_title_notice(t, want):
+    assert C.title_notice(t) == want

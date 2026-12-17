@@ -1,7 +1,7 @@
 """corpus: ranked local search over the prior-art index work/corpus/INDEX.jsonl (local-only, may be missing).
 
 usage: principia lit corpus "<query>" [--n N] [--brief|--long] [--fulltext] [--json]
-       principia prior <note-id | "free text"> [--n N] [--no-refresh]
+       principia prior <note-id | "free text"> [--n N] [--no-refresh] [--json]
        principia prior --sweep [--since ISO|--since-last] [--min-score S] [--authors all|others|mali] [--out FILE]
        (the sweep lives in principia/prior_sweep.py; procedure in docs/PRIOR-SWEEP.md)
 
@@ -34,6 +34,7 @@ import json
 import math
 import os
 import re
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -796,6 +797,13 @@ def claims_of(text):
     return out[:30]
 
 
+def free_claims(text):
+    """Free text with no claim marker (no number, no "theorem"/"we prove"): its sentences of >= 4 words are the claims,
+    so `prior "No nontrivial cycle has one increasing run"` still searches. A note id's body never gets here empty."""
+    out = [" ".join(s.split()) for s in re.split(r"(?<=[.!?])\s+|\n+", text or "")]
+    return [s[:400] for s in out if len(s.split()) >= 4][:5]
+
+
 def prior_text(arg):
     """The note body for a note id (cache, then API), else the argument itself."""
     if re.fullmatch(r"n-[0-9a-f]+", arg):
@@ -860,7 +868,7 @@ def unified_prior(text, n=8):
     from principia import unified
     idx = load()
     consts = constants_of(text)
-    claims = claims_of(text)
+    claims = claims_of(text) or free_claims(text)
     agg = {}
 
     def add(k, rec, w, why):
@@ -886,12 +894,16 @@ def unified_prior(text, n=8):
             qt = tokens(cl)
             if len(qt) < 3:
                 continue
-            for h in ix.search(cl, 6 if len(claims) <= 2 else 3, {"source": ",".join(unified.LOCAL_SOURCES)}):
+            for h in ix.search(cl, 6 if len(claims) <= 2 else 3, {"source": ",".join(unified.LOCAL_SOURCES)},
+                               qw=unified.PRIOR_QW):
                 if h["source"] == "corpus":
                     rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
                     rec = bykey.get(rid.split(":", 1)[1])
-                else:
-                    rid, rec = h["id"], None
+                else:  # a ccc/oam/... twin of a corpus paper (same_as group) counts as that paper
+                    twin = ix.db.execute("SELECT id FROM records WHERE grp=? AND source='corpus' AND kind='work' ORDER BY id "
+                                         "LIMIT 1", (h["grp"],)).fetchone() if h.get("grp") else None
+                    rec = bykey.get(twin[0].split(":", 1)[1]) if twin else None
+                    rid = twin[0] if rec else h["id"]
                 rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
                               "abstract": h.get("snippet") or ""}
                 add(rid, rec, prior_weight(h["score"]),
@@ -900,6 +912,23 @@ def unified_prior(text, n=8):
         ix.close()
     ranked = sorted(agg.values(), key=lambda a: -a["score"])[:n]
     return [(a["rec"], a["score"], a["why"]) for a in ranked], consts, claims
+
+
+def _prior_flags(r):
+    """Red flags of a prior row from the unified index (corpus key or unified id); [] when it is not built."""
+    from principia import unified
+    if unified.engine() != "unified":
+        return ["claims full proof"] if claims_full_proof(r) else []
+    k = str(r.get("key") or "")
+    try:
+        db = sqlite3.connect(f"file:{unified.db_path()}?mode=ro", uri=True)
+        try:
+            row = db.execute("SELECT signals FROM records WHERE id IN (?,?) LIMIT 1", (k, "corpus:" + k)).fetchone()
+        finally:
+            db.close()
+        return (json.loads(row[0] or "{}").get("red_flags") or []) if row else []
+    except sqlite3.Error:
+        return []
 
 
 def _short(cite):
@@ -917,10 +946,12 @@ def prior_main(argv):
     if "--sweep" in argv:
         from principia import prior_sweep
         return prior_sweep.main(argv)
-    n, args, refresh, engine = 8, [], True, None
+    n, args, refresh, engine, as_json = 8, [], True, None, False
     it = iter(argv)
     for a in it:
-        if a == "--engine":
+        if a == "--json":
+            as_json = True
+        elif a == "--engine":
             engine = next(it, None)
         elif a == "--n":
             n = int(next(it, 8))
@@ -948,6 +979,22 @@ def prior_main(argv):
     except Missing as e:
         print(e, file=sys.stderr)
         return 1
+    is_note = bool(re.fullmatch(r"n-[0-9a-f]+", " ".join(args)))
+    if as_json:  # {"claims", "constants", "hits": papers and other records, "notes": project notes} (tools/lit_eval.py scope prior)
+        hits = [{"title": r.get("citation", ""), "key": r.get("key"), "id": str(r.get("key") or ""), "link": link(r),
+                 "score": round(sc, 2), "why": why[:3], "red_flags": _prior_flags(r)} for r, sc, why in rows]
+        notes = []
+        try:
+            from principia import internal_prior
+            quiet = lambda *_a, **_k: None  # noqa: E731
+            nrows = (internal_prior.show(" ".join(args), 5, out=quiet, refresh=refresh, engine=engine) if is_note
+                     else internal_prior.show_text(text, 5, out=quiet, engine=engine))
+            notes = [{"id": r["id"], "title": r["title"], "author": r["author"], "date": r["date"],
+                      "score": round(r["score"], 2)} for r in nrows]
+        except Exception as e:  # noqa: BLE001
+            print(f"project notes: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+        print(json.dumps({"claims": claims, "constants": consts, "hits": hits, "notes": notes}, ensure_ascii=False))
+        return 0
     print(f"prior: {len(claims)} claim sentence(s), constants: {', '.join(consts) or 'none'}")
     for r, sc, why in rows:
         pr = pagerank(r)
@@ -959,7 +1006,7 @@ def prior_main(argv):
             print(f"        {x}")
     if not rows:
         print("(no matches)")
-    if re.fullmatch(r"n-[0-9a-f]+", " ".join(args)):
+    if is_note:
         try:
             from principia import internal_prior
             internal_prior.show(" ".join(args), 5, refresh=refresh, engine=engine)

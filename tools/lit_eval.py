@@ -7,11 +7,12 @@ Each query line: {"query", "source_scope", "expect": [id or title substrings, ca
 fields: "why" (what it guards against), "group" (extra summary row), "args" (more `./p lit` arguments, e.g. ["--kind","statement"]),
 "private" (needs local-only data such as notes and work memos; skipped with --public), "title_copy" (a sanity-floor query copied
 from the title), "all_match" ({hit field: substring}: every hit must match, else a violation; then "expect" may be []),
-"max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "avoid" ([substrings]:
+"no_flag" ({"flag": substring, "top": k}: no hit among the first k carries that red flag, e.g. "claims full proof"), "max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "avoid" ([substrings]:
 none may rank above the first right hit; with no "expect", none may appear in the first --n). A violated check scores rank 0. A hit is right when any expect
 string occurs in the hit's identity fields (title, id, key, library_key, url, name, tag; never the snippet). Score per query = rank of the
 first right hit (1-based) among the first --n hits; per scope: hit@1 / @5 / @10 and MRR. Offline scopes only unless --live
-(offline = corpus, local, aac, stacks, cache). Writes log/lit_eval/<date>.json (per-query ranks, so two runs can be diffed).
+(offline = corpus, local, aac, stacks, cache, prior). Scope `prior` runs `./p prior <query> --json --no-refresh` (the query is
+claim text or a note id) and scores its paper rows; with "target": "notes" it scores the project-notes rows instead. Writes log/lit_eval/<date>.json (per-query ranks, so two runs can be diffed).
 `--json` shapes differ between sources today: the parser takes the first JSON value in stdout, accepts {"hits": [...]} or a bare list,
 and counts a failed/unparseable run as a miss with an `error` field.
 """
@@ -24,7 +25,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OFFLINE = {"corpus", "local", "aac", "stacks", "cache"}
+OFFLINE = {"corpus", "local", "aac", "stacks", "cache", "prior"}
 IDENT = ("title", "id", "key", "library_key", "url", "name", "tag", "doi", "arxiv")
 
 
@@ -41,13 +42,13 @@ def load_queries(path):
         if l and not l.startswith("#"):
             q = json.loads(l)
             assert q.get("query") and q.get("source_scope") and (q.get("expect") or q.get("all_match") or q.get("max_count")
-                                                                or q.get("avoid")), f"{path}:{i}: need query, source_scope, expect"
+                                                                or q.get("avoid") or q.get("no_flag")), f"{path}:{i}: need query, source_scope, expect"
             q.setdefault("expect", [])
             out.append(q)
     return out
 
 
-def parse_hits(stdout):
+def parse_hits(stdout, key="hits"):
     """First JSON value in stdout (progress lines may precede it) -> list of hit dicts, or None if there is none."""
     dec = json.JSONDecoder()
     for i, ch in enumerate(stdout):
@@ -57,7 +58,7 @@ def parse_hits(stdout):
             except ValueError:
                 continue
             if isinstance(v, dict):
-                v = v.get("hits", v.get("results"))
+                v = v.get(key, v.get("results"))
             return [h for h in v if isinstance(h, dict)] if isinstance(v, list) else None
     return None
 
@@ -77,10 +78,14 @@ def first_rank(hits, expect, n=10):
 
 
 def run_query(q, n, runner=None):
-    cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(n)] + list(q.get("args") or [])
+    if q["source_scope"] == "prior":
+        cmd = [os.path.join(ROOT, "p"), "prior", q["query"], "--json", "--no-refresh", "--n", str(n)]
+    else:
+        cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(n)]
+    cmd += list(q.get("args") or [])
     try:
         r = (runner or subprocess.run)(cmd, capture_output=True, text=True, timeout=180, cwd=ROOT)
-        hits = parse_hits(r.stdout)
+        hits = parse_hits(r.stdout, "notes" if q.get("target") == "notes" else "hits")
     except Exception as e:  # noqa: BLE001
         return dict(q, rank=0, nhits=0, error=f"{type(e).__name__}: {e}"[:200])
     if hits is None:
@@ -102,6 +107,11 @@ def violation(q, hits, rank):
         c = sum(1 for h in hits if any(x in identity(h) for x in alts))
         if c > k:
             return f"{c} hits match {sub!r} (max {k})"
+    nf = q.get("no_flag")
+    if nf:
+        for r, h in enumerate(hits[:int(nf.get("top", 3))], 1):
+            if any(nf["flag"].lower() in str(f).lower() for f in h.get("red_flags") or []):
+                return f"hit {r} ({str(h.get('title'))[:40]}) is flagged {nf['flag']!r}"
     for sub in q.get("avoid") or []:
         for r, h in enumerate(hits[:(rank - 1) if rank else len(hits)] if q.get("expect") else hits, 1):
             if sub.lower() in identity(h):

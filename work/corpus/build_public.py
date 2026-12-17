@@ -12,8 +12,9 @@ Cards (work/result-cards/cards.jsonl, paraphrased) go in as a `cards` array per 
 Ranking quality (#260): `pagerank` is evidence-weighted and self-citation-proof; `pagerank_plain` is the old
 unweighted value over all edges. (1) Edges whose citing and cited papers share an author (normalised "surname
 initial", authors from snow.json, else the first author parsed from the citation string) are dropped.
-(2) `tier` A refereed, B preprint with machine-checked artifacts (Lean/Coq/Isabelle/... in title or abstract),
-C other, D claims a full proof or disproof of the conjecture (D overrides A/B/C). (3) Each paper passes only
+(2) `tier` A refereed (not a repository deposit or a low-bar publisher: column venue_flag), B preprint with
+machine-checked artifacts (Lean/Coq/Isabelle/... in title or abstract), C other, D claims a full proof or disproof of
+the conjecture (principia/credibility.py claims_full_proof, the unified index's rule; D overrides A/B/C). (3) Each paper passes only
 TIER_WEIGHT[tier] of its mass along its citations (the rest teleports), and teleport probability is proportional
 to the same weight. Columns machine_checked, claims_full_proof, in_corpus_cited_by_others (citers not sharing an
 author) are added; in_corpus_cited_by / in_corpus_cites stay the raw degrees. Metadata only, nothing from full text.
@@ -90,11 +91,41 @@ def claims_full_proof(text, title_len=None):
     return False
 
 
-def tier_of(refereed, text, title_len=None):
-    """D if the title/abstract claims a full (dis)proof, else A refereed, B machine-checked preprint, C the rest."""
-    if claims_full_proof(text, title_len):
+_CITE = re.compile(r"^(?P<au>.*?)\s*\((?P<y>\d{4})\)\s*(?P<t>.+)$")
+
+
+def _credibility():
+    """principia/credibility.py (the unified index's rule), importable when this file runs as a script with -I."""
+    import sys
+    root = str(HERE.parent.parent if (HERE.parent.parent / "principia").is_dir() else Path(__file__).resolve().parents[2])
+    if root not in sys.path:
+        sys.path.insert(0, root)
+    from principia import credibility
+    return credibility
+
+
+def venue_flag(citation, doi=""):
+    """'repository' / 'low-bar' / '' (principia/credibility.py venue_class) for a citation 'Authors (year) Title. Venue'."""
+    cr = _credibility()
+    return cr.venue_class(doi or "", cr.venue_of(citation or ""))
+
+
+def tier_of(refereed, text, title_len=None, doi=""):
+    """Same tier as the unified index (principia/unified.py work_credibility): D if the title or an affirmative
+    abstract sentence claims a full (dis)proof (principia/credibility.py claims_full_proof), else A refereed at a real
+    venue (not a repository deposit or a low-bar publisher), B machine-checked, C the rest. text = citation + abstract;
+    title_len = length of the citation prefix (None: all of text is the title)."""
+    cr = _credibility()
+    head = text if title_len is None else text[:title_len]
+    abstract = "" if title_len is None else text[title_len:]
+    m = _CITE.match(head.strip())
+    title = m.group("t") if m else head
+    if m and ". " in title:
+        title = title.rsplit(". ", 1)[0]
+    title = cr.title_notice(title)[0]  # "RETRACTED ARTICLE: A proof of ..." is judged on "A proof of ..."
+    if cr.claims_full_proof(title, abstract):
         return "D"
-    if refereed == "y":
+    if refereed == "y" and not cr.venue_class(doi or "", cr.venue_of(head.strip())):
         return "A"
     return "B" if machine_checked(text) else "C"
 
@@ -205,7 +236,16 @@ def main():
     auth = {k: author_set((snow.get(k) or {}).get("authors"), byk[k].get("citation", "")) for k in nodes}
     text = {k: (byk[k].get("citation") or "") + " " + (byk[k].get("abstract") or "") for k in nodes}
     tlen = {k: len(byk[k].get("citation") or "") for k in nodes}
-    tier = {k: tier_of(byk[k].get("refereed"), text[k], tlen[k]) for k in nodes}
+    def _doi(r):
+        ids = r.get("ids") or {}
+        if isinstance(ids, str):
+            try:
+                ids = ast.literal_eval(ids)
+            except (ValueError, SyntaxError):
+                ids = {}
+        return ids.get("doi") or ""
+    tier = {k: tier_of(byk[k].get("refereed"), text[k], tlen[k], _doi(byk[k])) for k in nodes}
+    venue = {k: venue_flag(byk[k].get("citation") or "", _doi(byk[k])) for k in nodes}
     clean = [(a, b) for a, b in edges if not (auth[a] & auth[b])]
     pr = pagerank_weighted(nodes, clean, {k: TIER_WEIGHT[tier[k]] for k in nodes})
     citers_other = {k: 0 for k in nodes}
@@ -224,7 +264,7 @@ def main():
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
         w.writerow(["rank", *PUBLIC, "doi", "arxiv", "zenodo", "url", "in_corpus_cited_by",
                     "in_corpus_cites", "in_corpus_cited_by_others", "tier", "machine_checked",
-                    "claims_full_proof", "pagerank", "pagerank_plain", "n_cards"])
+                    "claims_full_proof", "venue_flag", "pagerank", "pagerank_plain", "n_cards"])
         pub = open(HERE / "index_public.jsonl", "w")
         for i, r in enumerate(rows, 1):
             ids = r.get("ids") or {}
@@ -238,12 +278,12 @@ def main():
             w.writerow([i, *[str(r.get(c, "")).replace("\t", " ") for c in PUBLIC],
                         ids.get("doi", ""), ids.get("arxiv", ""), ids.get("zenodo", ""), url,
                         indeg[k], outdeg[k], citers_other[k], tier[k], machine_checked(text[k]),
-                        tier[k] == "D", f"{pr[k]:.6f}", f"{pr_plain[k]:.6f}", len(cards.get(k, []))])
+                        tier[k] == "D", venue[k], f"{pr[k]:.6f}", f"{pr_plain[k]:.6f}", len(cards.get(k, []))])
             rec = {"rank": i, **{c: r.get(c, "") for c in PUBLIC},
                    "ids": {a: b for a, b in ids.items() if a != "oa"}, "url": url,
                    "abstract": r.get("abstract", ""), "in_corpus_cited_by": indeg[k],
                    "in_corpus_cites": outdeg[k], "in_corpus_cited_by_others": citers_other[k], "tier": tier[k],
-                   "machine_checked": machine_checked(text[k]), "claims_full_proof": tier[k] == "D",
+                   "machine_checked": machine_checked(text[k]), "claims_full_proof": tier[k] == "D", "venue_flag": venue[k],
                    "pagerank": round(pr[k], 6), "pagerank_plain": round(pr_plain[k], 6), "cards": cards.get(k, [])}
             pub.write(json.dumps(rec, ensure_ascii=False) + "\n")
         pub.close()
