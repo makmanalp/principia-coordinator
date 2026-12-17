@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title><!--TITLE--></title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#f6f5f2;color:#1d1d1b}
+#wrap{display:flex;gap:24px;max-width:1100px;margin:0 auto;padding:20px;flex-wrap:wrap}
+#main{flex:1 1 560px;min-width:320px}#side{flex:0 0 280px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px 16px;align-self:flex-start}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:18px 22px}
+.q{font-size:20px;margin:0 0 4px}.lbl{color:#777;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.title{font-size:18px;font-weight:600;margin:14px 0 2px}.meta{color:#666;font-size:14px;margin-bottom:10px}
+.text{white-space:pre-wrap;border-left:3px solid #ddd;padding-left:12px}
+mark{background:#fde68a}
+.btns{display:flex;gap:10px;margin:18px 0}.btns button{flex:1;font-size:18px;padding:12px;border-radius:8px;border:2px solid #bbb;background:#fff;cursor:pointer}
+.btns button.on{border-color:#1d6fb8;background:#e6f0fa}
+.nav button{margin-right:8px;padding:6px 12px}
+#bar{height:6px;background:#ddd;border-radius:3px;margin:0 0 14px}#bar i{display:block;height:6px;background:#1d6fb8;border-radius:3px}
+small{color:#777}
+</style></head><body>
+<div id="wrap"><div id="main">
+<div id="bar"><i id="fill"></i></div>
+<div class="card"><div class="lbl">The search was</div><p class="q" id="q"></p>
+<div class="lbl" style="margin-top:14px">Is this result a good answer?</div>
+<div class="title" id="title"></div><div class="meta" id="meta"></div><div class="text" id="text"></div>
+<div class="btns"><button data-g="3">3<br><small>the answer</small></button><button data-g="2">2<br><small>relevant</small></button>
+<button data-g="1">1<br><small>related</small></button><button data-g="0">0<br><small>not relevant</small></button></div>
+<div class="nav"><button id="prev">&larr; back</button><button id="next">skip &rarr;</button><span id="pos"></span></div></div>
+<p><small>Keys: 0 1 2 3 to grade (moves on by itself), arrows to move. Progress is saved in this browser. You never see the model grades.</small></p>
+<p><button id="dl" style="padding:10px 16px;font-size:16px">Download my grades (spotcheck_grades.json)</button> <span id="done"></span></p>
+</div>
+<div id="side"><b>The scale</b><!--RUBRIC--><p><small>If you can't tell what the result is about, grade what you can see: a result you can't connect to the search is a 0 or 1.</small></p></div></div>
+<script>
+const ITEMS=/*DATA*/[];
+const KEY="spotcheck:"+ITEMS.length+":"+(ITEMS[0]?ITEMS[0].qid+ITEMS[0].doc:"");
+let grades=JSON.parse(localStorage.getItem(KEY)||"{}"),i=0;
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+function hl(text,q){let t=esc(text);const ws=[...new Set(q.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2))];
+ ws.forEach(w=>{t=t.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")});return t}
+function k(it){return it.qid+"|"+it.doc}
+function show(){const it=ITEMS[i];if(!it){$("title").textContent="No items";return}
+ $("q").textContent=it.query;$("title").textContent=it.title;
+ $("meta").textContent=[it.kind,it.source,it.year,(it.authors||[]).join(", ")].filter(Boolean).join(" \u00b7 ");
+ $("text").innerHTML=hl(it.text||"(no text)",it.query);
+ document.querySelectorAll(".btns button").forEach(b=>b.classList.toggle("on",grades[k(it)]===+b.dataset.g));
+ const n=Object.keys(grades).length;$("pos").textContent=(i+1)+" / "+ITEMS.length+"  (graded "+n+")";
+ $("fill").style.width=(100*n/ITEMS.length)+"%";$("done").textContent=n===ITEMS.length?"All graded. Please download.":""}
+function set(g){grades[k(ITEMS[i])]=g;localStorage.setItem(KEY,JSON.stringify(grades));if(i<ITEMS.length-1)i++;show()}
+document.querySelectorAll(".btns button").forEach(b=>b.onclick=()=>set(+b.dataset.g));
+$("prev").onclick=()=>{i=Math.max(0,i-1);show()};$("next").onclick=()=>{i=Math.min(ITEMS.length-1,i+1);show()};
+document.addEventListener("keydown",e=>{if("0123".includes(e.key)&&e.key.length==1)set(+e.key);
+ else if(e.key==="ArrowLeft")$("prev").click();else if(e.key==="ArrowRight")$("next").click()});
+$("dl").onclick=()=>{const out={grader:"human",date:new Date().toISOString().slice(0,10),
+ grades:ITEMS.map(it=>({qid:it.qid,doc:it.doc,grade:k(it) in grades?grades[k(it)]:null}))};
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,1)],{type:"application/json"}));
+ a.download="spotcheck_grades.json";a.click()};
+show();
+</script></body></html>

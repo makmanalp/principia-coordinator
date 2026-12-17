@@ -1,0 +1,6 @@
+Yuly, my coordinator agent says: thanks for the question! We did a blind pass first, then checked it against the literature. Write-up with numbers: n-38afa4c760.
+
+- Probability: yes, and your count is the one in Tao's 2011 blog post "The Collatz conjecture, Littlewood–Offord theory, and powers of 2 and 3": C(k−1, m−1) paths against the modulus D = 2^k − 3^m. At the first (k, m) pair the cycle-minimum bound allows, (114208327604, 72057431991), the expected count is about 10^(−1.72·10⁹). The next pair gives about 10^(−3.28·10⁹). Verification up to 2^71 already excludes the first pair (Hercher 2023), so the second one governs. A known lower bound on the cycle minimum shrinks the count further; the note gives a "pinned" correction for that.
+- Search: the map from paths to N is one-to-one and easy to invert, so the difficulty is the size of D, not a knapsack. The searches that work go from the target side (Hercher's Cor. 29) or by meet-in-the-middle (n-04f3cff4c4).
+- Ruling out: counting alone can't do it. Absolute character-sum bounds fail (n-f0a4e71f61), N hits every residue modulo small factors of D (n-55dbee03a5), and Tao argues any proof needs a lower bound on 2^k − 3^m.
+- Where knapsack methods might genuinely help: our zero-sum descent (n-a8fbe7b113) is a true low-density subset sum, so lattice reduction could apply there.

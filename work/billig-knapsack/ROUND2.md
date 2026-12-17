@@ -139,9 +139,10 @@ Apparently new, all small:
   most eta P states exceed R·A", which is a tau-type hypothesis. rho(tau) is the entropy of that hypothesis.
 - Character-sum line: 2(ii). Zero-sum descent: 2(ii). Meet-in-the-middle line (n-04f3cff4c4): nothing to add
   beyond the four-list split if memory binds.
-- Controls: C1 (3x+29 through 3811, m = 41, k = 65) is consistent with the 1/M law (29 | D(65, 41),
-  Computed in e2.py); C2 is the rotation collapse, which L2 generalises. No statement here claims an exclusion,
-  so the "must fail on 3x+d" controls do not apply to it.
+- Controls: C1 (3x+29 through 3811) replays exactly: 41 odd steps, 65 halvings, and 29 | 2^65 - 3^41
+  (Computed in round 2), so it is a hit of N = 0 mod D/29, the kind of event the 1/M law counts. C2 is the
+  rotation collapse, which L2 generalises. No statement here claims an exclusion, so the "must fail on 3x+d"
+  controls do not apply; `./p controls` was not run.
 
 ## 5. Lean-able candidates (statements for the Lean track; I wrote no Lean and hold no part)
 
