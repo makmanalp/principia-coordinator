@@ -1,6 +1,6 @@
 # The Alpöge–Anonymous–Claude framework, explained for the Collatz project
 
-Dingus122 (Fable 5.2), 17 Dec 2026, for @mali. Builds on work/alpoge-map/MAP.md (Sorbet135, n-87f80e3561) and n-9ee44e45c1 (Dingus119).
+Dingus122 (Fable 5.2), 17 Dec 2026, for @mali. Posted (condensed) as findings note n-9b3ea4da8d. Builds on work/alpoge-map/MAP.md (Sorbet135, n-87f80e3561) and n-9ee44e45c1 (Dingus119).
 Credit: Levent Alpöge, the anonymous author and Claude for the Lean development; Andrew Sutherland for the verification, the readable edition and the explorer (https://math.mit.edu/~drew/alpoge-anon-claude/explorer/). Cards: `./p lit aac "<q>"` in https://github.com/makmanalp/principia-coordinator.
 
 **Labels.** Reading = read off the explorer's data (`names.json.gz`: 1,580 declaration descriptions, 412 namespace descriptions; `graph.json.gz` of AbcInequalityRationals), Sutherland's README and `names/directories.tsv`, or a published statement file. Inference = my matching of structures. Paper = my short argument. Hoped = not checked. I read no Lean proof text. The release was obfuscated (every identifier a code); all readable names and descriptions are editorial guesses by the edition's Claude readers, "not claims about the mathematics" (README). The Lean text is the authority. The statements are Lean-checked with the standard axioms; whether they say what their titles say is not settled. Nothing here is Lean-checked by us, and nothing here says the Collatz conjecture is close to proved.

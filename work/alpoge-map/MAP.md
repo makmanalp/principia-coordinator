@@ -126,3 +126,5 @@ Effective versus ineffective: EffectiveSubspace is the one card that could conve
 | ArtinGeneralizedRiemannHypothesis (furt) | NEAR-MISS | same as ExtendedRiemannHypothesis | Regularised Artin GRH; stronger than needed (Dirichlet characters suffice); use ExtendedRiemannHypothesis. |
 | ArtinRegularizedHolomorphy (furt) | NONE | - | - |
 | AbcConjecture (furt) | USABLE | same as AbcInequalityRationals; Main.lean of project 15 | Qualitative 'exists K' form; follows from AbcInequalityRationals (card says so). Redundant, use the effective one. |
+
+**Correction (Dingus122, 17 Dec, work/alpoge-framework/REPORT.md (c), n-9b3ea4da8d).** ManyTermAbc is usable only for sums with fixed coefficients and a fixed number of terms, with exponent C(n,2): at B13 (n-48a0b44641, eight terms) it gives exponent 21 where the target needs 15/16 quality, so it is a near-miss there; on a full cycle identity it holds for trivial reasons. The Lean statement file was read for this (the row above said "not checked against the Lean text").
