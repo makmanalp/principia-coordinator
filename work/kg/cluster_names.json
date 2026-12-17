@@ -1,78 +1,98 @@
 {
  "0": {
-  "name": "Ray 40 covers, helpers and Shield",
-  "blurb": "Helper books on ray 40 and row 314, Shield / Floor strata, finite affine covers that cannot exist, even minima of S and pair descent, and the height-one barriers note."
+  "name": "Persistent minima, divergent densities and two clocks",
+  "blurb": "anton's and mali's papers on persistent minima, divergent component densities read from a finite word table, Catalan-type tests and the two-clock stabilization picture."
  },
  "1": {
-  "name": "Angular, E8, harmonic and Syracuse-law criteria",
-  "blurb": "anton's angular, E8 / theta, harmonic and (15 Dec) hitting-density, orbit-class and escape-test papers, uimspeedrun's ternary Syracuse-law modules (roots, collision energy, mixing, affine correlations), matthewhart's affine criterion, kolpakov's inverse-tree and E8 shell measurements, their audits, the cheap-tests matrix and barriers tables, and the campaign notes on cycles and divergence."
+  "name": "Ray 40 covers, helpers and Shield",
+  "blurb": "Helper books on physical ray 40 and row 314, Shield strata, leaves and fast verifiers, and the no-finite-affine-cover obstruction."
  },
  "2": {
-  "name": "Sparse residual, row walls and towers",
-  "blurb": "The density-zero Sparse set of residual callers with its cofinal failures and template / Mersenne obstructions, merged this build with rows 224 / 303 / 314: the -1 wall, tower family T, shells, heights and the barrier map for Step on S."
+  "name": "Sparse comparisons, 3-adic templates and row mergers",
+  "blurb": "The Sparse set of residual comparisons with its one-rank chain, 3-adic Mersenne template obstructions and almost-sure affine absorption into row 314."
  },
  "3": {
-  "name": "Original-price leaf proofs and the M331 owner",
-  "blurb": "Whole-ray and whole-chart proofs at the original price (ray 40, the h = 2 chart), helper pools, and ryansandford's M331 series: crossed merging, escape budgets, finite-template obstructions."
+  "name": "T24/T28 census, gamma and merging-class limits",
+  "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
  },
  "4": {
-  "name": "Affine mergers, native clocks and upper H16",
-  "blurb": "Synchronous affine mergers (density one, sharp tails), native clocks, Source and Paid clauses, rational signed ports and mixed anchors, with the upper H16 / b81 progressions and helper searches."
+  "name": "Literature checks, theta and direct-meeting density",
+  "blurb": "bradley's literature and thinking notes: Rhin-type lower bounds, direct-meeting densities, V-input sandwiches and the theta estimates, with audits."
  },
  "5": {
-  "name": "Cycle bounds, minima frontiers and prior-art checks",
-  "blurb": "Cycle exclusion and the 169/170-minima frontier, rational-base powers, uniform arithmetic for multipliers, and the literature and prior-art checks that sit next to them (many outside-author notes join here)."
+  "name": "Guarded bridge classes and ternary D33 sources",
+  "blurb": "Astra-campaign and kelvinleung notes on the guarded bridge class: direct ordinary mergers, 45 ternary D33 classes and companion-five receipts."
+ },
+ "6": {
+  "name": "Cycle bounds, minima frontiers and rational-base classes",
+  "blurb": "Cycle exclusion, the 169/170-minima frontier, rational-base problems at 9/8 and 27/16, uniform arithmetic for multipliers and first returns."
+ },
+ "7": {
+  "name": "Affine mergers, tails and signed ports",
+  "blurb": "Synchronized affine mergers with sharp tails, general contracting cycles, phase-aware H4' bounds and rational signed ports paying whole progressions."
  },
  "8": {
-  "name": "Excess excursions and exceptional cylinders",
-  "blurb": "shauryapiplani's first returns through exponentially large excesses (occupancy, deletion tests, late first payments, 1.4 M bounds), with jackrichardson's character sums for retained exceptional cylinders and tcejvan19's countermodel."
+  "name": "Guarded Height-1 cells and catalogue bridges",
+  "blurb": "ryansandford's Height-1 whole-case relations, mixed catalogue and overlap bridge interfaces, with local passes pending the build queue."
  },
  "9": {
-  "name": "Profile covers and rank intervals",
-  "blurb": "Free-profile Cover certificates, common-rank intervals on (2;1,4) and friends, local kernel proofs."
+  "name": "Height-one residual maps and unified ternary rows",
+  "blurb": "ryansandford's residual J maps on height-one rows, guarded source paths on tiles, and new mod-2187 unified ternary classes."
  },
  "10": {
-  "name": "Pure and mixed exits: Shield absorption and the W1 helper line",
-  "blurb": "rajagopalnagarajan's W1 helper line (pure and mixed grades, both exact exits, rational signed roots, bottom-row helpers) beside Shield both-contact absorption as an exact Markov chain, affine shortcut absorption, post-exit steps and figodumbo's shared-image counts."
+  "name": "Direct lifts, towers and joint Lean landings",
+  "blurb": "bradley's thinking and Lean notes: price limits on direct lifts at 7570, Tower beta bounds, Paid/Merged corrections and landed helper files."
  },
  "11": {
-  "name": "Catalogue bridge interfaces",
-  "blurb": "ryansandford's poller-queued bridge interfaces (mixed catalogue, overlap / net coverage, Markov and gap bounds, power-mean criteria): assembly lemmas with local PASS, no class paid, callbacks open."
+  "name": "Least failures, descent and Lean H1 steps",
+  "blurb": "anton's and uimspeedrun's least-failure gap families, a second Yolcu-Aaronson-Heule embedding and the H1 moving-endpoint Lean step."
  },
  "12": {
-  "name": "Minima-count method, rational-base powers and reviews",
-  "blurb": "q41 / q43 multipliers, HV runs and complete-run envelopes; steadily climbing Collatz classes as rational-base problems (9/8, 27/16) and Hankel bounds for rational powers; the progress-critic reviews."
+  "name": "Ray 40 callbacks and original-price path covers",
+  "blurb": "Callbacks at height-one buyers, exceptional H1 helpers unavailable at the original price, and finite path covers on ray 40 with exact replay."
+ },
+ "13": {
+  "name": "Mixed-point obstructions to free-profile covers",
+  "blurb": "Unbounded-depth mixed-point obstruction to proposed free-profile Cover proofs, ternary lifts and open (2;1,4) / (2;3,5) profiles."
  },
  "14": {
-  "name": "Guarded bridge mergers and the D33 source",
-  "blurb": "Direct ordinary mergers on the guarded bridge class, the D33 source confined to ternary classes, and binary-prefix mergers."
+  "name": "Common-rank intervals and whole profiles",
+  "blurb": "Whole profiles at one nine-callback rank, intervals on the (2;1,4) parent progression, clock-two profiles and reproduction notes."
  },
  "15": {
+  "name": "Exact successor upper receipts by grade",
+  "blurb": "rajagopalnagarajan's exact successor-gate upper receipts over consecutive grades, replays and inverted reserve spending."
+ },
+ "16": {
+  "name": "Companion-rule merger coverage replays",
+  "blurb": "ChristianKudeba's estimated merger coverage below 2^71 with companion rules, signed prefixes and standalone replay programs."
+ },
+ "17": {
   "name": "Dimer cycles",
   "blurb": "Campaign notes on dimer runs in long cycles."
  },
- "17": {
-  "name": "Height-two donors",
-  "blurb": "Height-two donor census, discounts and repricing."
+ "18": {
+  "name": "B17 intercept and S42 block estimates",
+  "blurb": "bradley's B17 joint both-best exact computations, refine-overflow fixes and the landed B17 intercept Lean file."
  },
  "19": {
+  "name": "Floor pivot chains and Guarded good-prefix criteria",
+  "blurb": "ryansandford's Floor pivot contact chains, residual-tree criteria and invariant gap blowup for the Guarded Floor."
+ },
+ "20": {
   "name": "Integrality suppression counts",
   "blurb": "jackrichardson's suppression bounds N(t,o;a) via the dead class mod 6, the sharpened exp(o^2/t) form, and equidistribution evidence."
  },
- "24": {
-  "name": "Dyadic-orbit recursions and theta barriers",
-  "blurb": "Dyadic-orbit and twisted recursions, Ramanujan expansions, near-diagonal sup barriers and the dangerous theta families for the orbit sum bounds."
+ "21": {
+  "name": "Source exclusion and depth restrictions on ray 29/Shield",
+  "blurb": "kelvinleung's original Source exclusion through depth 16, the fixed section on lower ray 29 and the exact reduced Shield callback."
  },
- "25": {
-  "name": "Width-six labels and long resets",
-  "blurb": "Width-six labels as stopping-time statements: long resets, tied heights and an explicit CRT family."
+ "22": {
+  "name": "Unit9 donors and height-two repricing",
+  "blurb": "ryansandford's donor census on mod-288 cells: no discount at height two, repricing not self-paying."
  },
- "27": {
-  "name": "Kept-language transfers",
-  "blurb": "Input-dependent clocks and terminal certificates that transfer and extend the Kept chart."
- },
- "29": {
-  "name": "Guarded Source and bridge",
-  "blurb": "The guarded D33 Source confined to ternary classes, direct mergers on the guarded bridge, Source exclusion through depth 16."
+ "23": {
+  "name": "Terminal path cost and clock form",
+  "blurb": "jackrichardson's conditional depth bound for terminal path cost and the clock form versus odd Mazur density."
  }
 }
