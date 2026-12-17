@@ -845,6 +845,13 @@ def prior(text, n=8):
     return [(idx.recs[i], a["score"], a["why"]) for i, a in ranked], consts, claims
 
 
+def prior_weight(score):
+    """Claim-match weight of one unified hit: 0.4 per point up to 12 (so --min-score thresholds keep their meaning),
+    then 0.05 per point: the cap no longer ties every strong match at 4.8, and the unified score already carries
+    the quality weight and the full-proof-claim demotion, so ties break toward the better-vouched work."""
+    return 0.4 * min(score, 12) + 0.05 * max(0.0, score - 12)
+
+
 def unified_prior(text, n=8):
     """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
     claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
@@ -879,7 +886,7 @@ def unified_prior(text, n=8):
             qt = tokens(cl)
             if len(qt) < 3:
                 continue
-            for h in ix.search(cl, 3, {"source": ",".join(unified.LOCAL_SOURCES)}):
+            for h in ix.search(cl, 6 if len(claims) <= 2 else 3, {"source": ",".join(unified.LOCAL_SOURCES)}):
                 if h["source"] == "corpus":
                     rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
                     rec = bykey.get(rid.split(":", 1)[1])
@@ -887,7 +894,7 @@ def unified_prior(text, n=8):
                     rid, rec = h["id"], None
                 rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
                               "abstract": h.get("snippet") or ""}
-                add(rid, rec, min(h["score"], 12) * 0.4,
+                add(rid, rec, prior_weight(h["score"]),
                     f"claim \"{cl[:70]}\" ~ {h.get('snippet_label') or 'text'}: {around(h.get('snippet') or '', qt, 110)}")
     finally:
         ix.close()
@@ -933,7 +940,11 @@ def prior_main(argv):
         print(f"prior: could not read the note ({type(e).__name__}: {e})", file=sys.stderr)
         return 1
     try:
-        rows, consts, claims = prior(text, n)
+        from principia import unified
+        if engine:
+            os.environ["PRINCIPIA_LIT_ENGINE"] = engine
+        # the unified index (quality weight, claim demotion, every local source) when built; --engine old: corpus FTS
+        rows, consts, claims = (unified_prior if unified.engine() == "unified" else prior)(text, n)
     except Missing as e:
         print(e, file=sys.stderr)
         return 1

@@ -200,7 +200,7 @@ corpus (papers + extracted statements + paper bodies), stacks, aac, fc, oam, sc,
 notes (`notes`) and memos/Lean under work/ (`work`). ~110k records, ~49k body chunks, ~280 MB, ~55 s from scratch,
 incremental afterwards (a source whose records did not change is skipped; work files and paper bodies per file).
 Local only (`work/corpus/unified.sqlite`, gitignored, pubsync-excluded; a worktree uses the main checkout's). Schema and
-axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus` and `prior --sweep` use it;
+axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `prior` and `prior --sweep` use it;
 `--engine old` (or `PRINCIPIA_LIT_ENGINE=old`) runs the previous per-source path.
 
 - **One ranking.** BM25 over title (3) / text (1) / statements (1.5) / tags (0.5) across all sources, so scores compare;
@@ -208,7 +208,17 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus` an
   times a quality weight `1 + 0.6*(quality-0.5)`. `quality` (0..1): papers 0.5*tier + 0.25*sqrt(PageRank/max) +
   0.25*cited-by-others (log, saturating at 20); others by trust; -0.15 per red flag; x0.3 for an off-topic sense.
 - **Map spellings.** `3x+1`, `3 x + 1`, `3𝑥+1`, `3X+1`, `$3x+1$`, `3n+1`, `3m+1` are one token (`3xp1`; `3x-1` is `3xm1`)
-  at index and query time (`textfold.canon`).
+  at index and query time (`textfold.canon`); `√`, `\sqrt` and "square root" are the word `sqrt`.
+- **Full-proof claims** (`principia/credibility.py`): a title or abstract claiming to prove/disprove/solve Collatz is
+  flagged whatever its tier (hedges such as "towards", "almost all", "partial", "critique" exempt) and scores x0.6; the
+  flag spreads to its same_as twins and its numbered statements. A claim-shaped query ("proof of the Collatz
+  conjecture", "I solved ...") gets the 3 most-cited tier-A on-topic papers pinned on top (`status`); naming a
+  claimant ("Bruckman proof of ...") does not pin. Repository deposits (Zenodo, figshare, SSRN, ...) never count as
+  refereed; low-bar publishers (SCIRP, ...) get a `venue: low-bar publisher` flag and lose tier A.
+- **Lean names as words.** A declaration is also indexed under its CamelCase words and spelled-out abbreviations
+  (`eq_genericPoint_iff_finite_fibre` -> generic point, if and only if) and its file path; a Stacks tag and its Lean
+  declarations index each other's words (the GFDL statement is indexed, not stored). A query containing "Lean" gives
+  formal records (declarations, Lean files, packages) x1.3 unless you filter on kind.
 - **Red flags** print next to the hit (`!! claims full proof`, `other sense: Collatz-Wielandt`, `cited only by its own
   authors`); nothing is dropped at ingestion. `--min-quality Q` is the only cutoff, and only when you ask for it.
 - **Ids.** `./p lit local doi:10.1090/...`, an arXiv id, `0000-0002-...` (ORCID), a Stacks tag (`01ZM`), `lean:Name`,

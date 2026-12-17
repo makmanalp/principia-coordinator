@@ -42,10 +42,12 @@ class Corpus(_Synced):
     licence = "mixed (full text local-only)"
 
     def records(self):
-        from principia import corpus
+        from principia import corpus, credibility
         for r in _jsonl(corpus.index_path()):
             ids = r.get("ids") or {}
-            refereed = r.get("refereed") == "y"
+            # OpenAlex calls figshare/OSF/Zenodo/institutional repositories "sources": a deposit there is not refereed
+            refereed = r.get("refereed") == "y" and credibility.venue_class(
+                ids.get("doi") or "", credibility.venue_of(r.get("citation") or "")) != "repository"
             nid = r.get("key")
             sts = r.get("statements") or []
             yield record("corpus", nid, "work", "paper" if refereed else "preprint",
@@ -86,6 +88,8 @@ class Fc(CloneGrep):
         if not os.path.isdir(root):
             return
         for rel, line, name, doc in lit._fc_units(root):
+            if rel.startswith("FormalConjecturesTest/"):
+                continue  # the repo's own test fixtures (a_solved_problem, ...): not content
             yield record("fc", f"{rel}:{name}", "formal", "decl", trust="curated", title=name, text=doc,
                          url=f"{lit.FC_REPO}/blob/{lit.FC_BRANCH}/{rel}#L{line}",
                          extra={"lean_name": name, "module": rel, "repo": "google-deepmind/formal-conjectures"})

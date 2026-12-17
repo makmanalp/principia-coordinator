@@ -55,6 +55,9 @@ def test_canon():
     assert textfold.canon("The 3 x + 1 map") == "the  3xp1  map"
     assert textfold.canon("(3m+1)/2 and 3x−1") == "( 3xp1 )/2 and  3xm1 "
     assert "3xp1" not in textfold.canon("2^k3x+1")
+    for x in ("The floor-√3 map", r"$\lfloor n\sqrt{3}\rfloor$", "floor of the square root of 3"):
+        assert "sqrt" in textfold.canon(x).split(), x
+    assert "sqrt" not in textfold.canon("squares rooted at 3")
     assert "proetale" in textfold.fts_text("Pro-Étale")
 
 
@@ -139,3 +142,137 @@ def test_match_expr_splits_tokenizer_joined_terms():
     assert u.match_expr(["erdos_1"]) == '("erdos" AND "1")'
     assert u.match_expr(["collatz", "pro"]) == '"collatz" OR "pro"'
     assert u.match_expr(["a_b", "c"], phrase=True) == '"a_b c"'
+
+
+# ---------------------------------------------------------------------- ranking round 2: claims, venues, status pins
+def _row(tier="A", cbo=0, pr=0.0):
+    return {"tier": tier, "pagerank": pr, "pagerank_plain": pr, "in_corpus_cited_by_others": cbo, "in_corpus_cited_by": cbo,
+            "in_corpus_cites": 1, "cited_by_count": cbo, "machine_checked": "False", "claims_full_proof": "False"}
+
+
+@pytest.fixture
+def cix(tmp_path, monkeypatch):
+    """A claimant at a 'refereed' low-bar venue, its ccc twin, a legit landmark, a figshare deposit, a statement."""
+    p = tmp_path / "c.sqlite"
+    papers = {"K1": _row(cbo=0), "T1": _row(cbo=200, pr=1.0), "S1": _row(cbo=3), "F1": _row(cbo=0)}
+    monkeypatch.setattr(U.Builder, "papers", lambda self: (papers, 1.0))
+    b = U.Builder(p, log=lambda m: None)
+    recs = [
+        _paper("K1", "A. Claimant (2024) Proof of the Collatz Conjecture Using Logical Approaches. Advances in Pure "
+               "Mathematics", "Almost 100 years ago the Collatz problem was introduced. Numerical tests.",
+               doi="10.4236/apm.2024.1", extra={"doi": "10.4236/apm.2024.1"}),
+        _paper("CK", "Proof of the Collatz Conjecture Using Logical Approaches", src="ccc", doi="10.4236/apm.2024.1"),
+        _paper("T1", "T. Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum Math Pi",
+               "The Collatz conjecture asserts that every orbit reaches 1.", doi="10.1017/fmp.2022.8",
+               extra={"doi": "10.1017/fmp.2022.8", "seed": True}),
+        _paper("CT", "Almost all orbits of the Collatz map attain almost bounded values", src="ccc",
+               doi="10.1017/fmp.2022.8"),
+        _paper("S1", "D. Solow (2023) Half an Induction Proof of the Collatz Conjecture. College Math J",
+               "A partial induction proof of the Collatz conjecture."),
+        _paper("F1", "B. Depositor (2021) Notes on the Collatz conjecture. Figshare", "Collatz conjecture notes.",
+               doi="10.6084/m9.figshare.9", extra={"doi": "10.6084/m9.figshare.9"}),
+        record("corpus", "K1#1", "statement", "theorem", trust="refereed", title="Theorem 1",
+               text="Every Collatz orbit reaches one: the proof of the Collatz conjecture.",
+               links=[("part_of", "corpus:K1")], local_only=True),
+    ]
+    for r in recs:
+        b.insert(r)
+    b.regroup()
+    b.close()
+    i = U.Index(p)
+    yield i
+    i.close()
+
+
+def _get(ix, rid):
+    return ix.hit(ix.db.execute("SELECT * FROM records WHERE id=?", (rid,)).fetchone(), 0.0)
+
+
+def test_claim_flag_any_tier_and_venue(cix):
+    k = _get(cix, "corpus:K1")
+    assert k["signals"]["claims_full_proof"] and k["signals"]["tier"] == "D" and k["signals"]["tier_build"] == "A"
+    assert k["signals"]["venue"] == "low-bar" and "claims full proof" in k["red_flags"]
+    assert _get(cix, "ccc:CK")["signals"]["claims_full_proof"]  # its own title claims too
+    assert not _get(cix, "corpus:S1")["signals"]["claims_full_proof"]  # "Half an ... proof": hedged
+
+
+def test_group_and_statement_share_the_papers_signals(cix):
+    t, ct = _get(cix, "corpus:T1"), _get(cix, "ccc:CT")
+    assert ct["signals"]["grp_quality"] == t["quality"] and ct["quality"] == t["quality"] > U.TRUST_Q["curated"]
+    st = _get(cix, "corpus:K1#1")
+    assert st["signals"]["grp_claims"] and st["quality"] == _get(cix, "corpus:K1")["quality"]
+    assert U.demotion(cix.db.execute("SELECT signals FROM records WHERE id='corpus:K1#1'").fetchone()[0]) == U.CLAIM_W
+
+
+def test_claim_query_pins_status_and_demotes_claimants(cix):
+    hits = cix.search("proof of the Collatz conjecture", 10)
+    assert hits[0]["id"] == "corpus:T1" and hits[0]["snippet_label"] == "status"
+    ids = [h["id"] for h in hits]
+    pos = {r: i for i, h in enumerate(hits) for r in [h["id"]] + h["also"]}
+    assert pos["corpus:S1"] < pos["corpus:K1"]  # the literal title match no longer leads
+    assert len(ids) == len(set(ids))
+    named = cix.search("Claimant logical approaches Collatz", 3)  # named: no pins, still found first
+    assert named[0]["id"] == "corpus:K1" and named[0]["snippet_label"] != "status"
+
+
+def test_repository_deposit_is_not_refereed(cix):
+    assert _get(cix, "corpus:F1")["signals"]["tier"] == "C" and _get(cix, "corpus:F1")["signals"]["venue"] == "repository"
+
+
+def test_lean_names_as_words():
+    assert U.lean_words("AlgebraicGeometry.eq_genericPoint_iff_finite_fibre").startswith(
+        "algebraic geometry eq generic point iff finite fibre")
+    assert "if and only if" in U.lean_words("foo_iff_bar")
+    assert U.lean_extra("collatz_conjecture_of_le_two_pow_71") == "less equal power"  # no doubled snake words
+    assert U.path_words("FormalConjectures/ErdosProblems/394.lean") == "erdos problems 394"
+
+
+def test_stacks_decl_found_by_its_tags_statement(tmp_path):
+    tag = record("stacks", "02NX", "statement", "lemma", trust="reviewed", title="morphisms-lemma-finite-degree",
+                 text="A point is the generic point if and only if its fibre is finite.", local_only=True,
+                 links=[("formalized_by", "stacks:lean:AG.eq_genericPoint_iff_finite_fibre")])
+    decl = record("stacks", "lean:AG.eq_genericPoint_iff_finite_fibre", "formal", "decl", trust="unreviewed",
+                  title="AG.eq_genericPoint_iff_finite_fibre", links=[("formalizes", "stacks:02NX")],
+                  extra={"lean_name": "AG.eq_genericPoint_iff_finite_fibre", "module": "AG.Morphisms.QuasiFinite"})
+    other = record("stacks", "0559", "statement", "lemma", trust="reviewed", title="lemma-generic-fibre",
+                   text="generic fibre geometrically irreducible", local_only=True)
+    stmts = {}
+    U.Builder.link_stacks([tag, decl, other], stmts)
+    assert "generic point" in stmts["stacks:lean:AG.eq_genericPoint_iff_finite_fibre"][0]
+    assert "generic point" in tag["_fts_tags"]
+    b = U.Builder(tmp_path / "s.sqlite", log=lambda m: None)
+    for r in (tag, decl, other):
+        b.insert(r, "\n".join(stmts.get(r["id"], [])))
+    b.close()
+    ix = U.Index(tmp_path / "s.sqlite")
+    hits = ix.search("generic point iff finite fibre Lean", 5, {"kind": "formal"})
+    assert hits and hits[0]["id"] == "stacks:lean:AG.eq_genericPoint_iff_finite_fibre"
+    assert "point is the generic" not in (hits[0]["snippet"] or "")  # the GFDL statement is indexed, not stored
+    ix.close()
+
+
+def test_prior_weight_breaks_cap_ties():
+    from principia import corpus
+    assert corpus.prior_weight(10) == pytest.approx(4.0)
+    assert abs(corpus.prior_weight(12) - 4.8) < 1e-9 and 4.8 < corpus.prior_weight(20) < corpus.prior_weight(30)
+
+
+def test_lean_in_query_prefers_formal_records(tmp_path, monkeypatch):
+    recs = [record("notes", "n-1", "note", "finding", trust="unreviewed", title="batch 71 duplicate check statement",
+                   text="statement below 71 holds, Collatz conjecture batch"),
+            record("fc", "F/Collatz.lean:collatz_le_two_pow_71", "formal", "decl", trust="curated",
+                   title="collatz_le_two_pow_71", text="the Collatz conjecture holds for n below 2^71",
+                   extra={"lean_name": "collatz_le_two_pow_71"})]
+    b = U.Builder(tmp_path / "l.sqlite", log=lambda m: None)
+    for r in recs:
+        b.insert(r, "")
+    b.close()
+    ix = U.Index(tmp_path / "l.sqlite")
+    q = "Lean statement that the Collatz conjecture holds below 2^71"
+    monkeypatch.setattr(U, "LEAN_INTENT", 0.0)
+    plain = [h["id"] for h in ix.search(q, 5)]
+    monkeypatch.setattr(U, "LEAN_INTENT", 5.0)
+    assert ix.search(q, 5)[0]["source"] == "fc"
+    assert ix.search(q, 5, {"kind": "note"})[0]["source"] == "notes"  # an explicit kind filter wins
+    assert len(plain) == 2
+    ix.close()

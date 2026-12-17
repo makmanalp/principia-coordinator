@@ -8,7 +8,8 @@
   variants(t)   the forms of one query term to look for in a body made by index_text (or in plain text)
   has(t, body)  True when any variant of t occurs in body
   canon(s)      fold + Collatz-type map spellings folded to one token: 3x+1, 3 x + 1, 3𝑥+1, 3X+1, $3x+1$, 3n+1, 3m+1 -> 3xp1
-                (and 5x+1 -> 5xp1, 3x-1 -> 3xm1); used by the unified index at index AND query time
+                (and 5x+1 -> 5xp1, 3x-1 -> 3xm1), and √ / \\sqrt / "square root" -> sqrt; used by the unified index at
+                index AND query time
   fts_text(s)   canon + the joined form of each hyphenated word ("pro-etale" also as "proetale"): FTS input
 """
 import re
@@ -63,9 +64,14 @@ def map_token(a, sign, b):
     return f"{a}x{_SIGN.get(sign, 'p')}{b}"
 
 
+_SQRT = re.compile(r"\u221a|\\sqrt\b|\bsquare[\s-]+roots?\b")
+
+
 def canon(s):
-    """fold(s) with every spelling of an affine map ax+b (variable x or n) replaced by one token, e.g. 3xp1."""
-    return _MAP.sub(lambda m: " " + map_token(m.group(1), m.group(3), m.group(4)) + " ", fold(s or ""))
+    """fold(s) with every spelling of an affine map ax+b (variable x or n) replaced by one token, e.g. 3xp1, and
+    every square root (√, \\sqrt, "square root") by the word sqrt: "floor-√3" and "floor of square root of 3" meet."""
+    c = _MAP.sub(lambda m: " " + map_token(m.group(1), m.group(3), m.group(4)) + " ", fold(s or ""))
+    return _SQRT.sub(" sqrt ", c) if ("\u221a" in c or "sqrt" in c or "square" in c) else c
 
 
 _HYPH = re.compile(r"\b\w+(?:['-]\w+)+\b")

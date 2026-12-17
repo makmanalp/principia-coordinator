@@ -36,6 +36,7 @@ from pathlib import Path
 from principia import idents, textfold
 
 SCHEMA_VERSION = "1"
+SIGNALS_VERSION = "s4"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
 W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
 W_BODY, BODY_CAP = 0.5, 8.0
 QW = 0.6
@@ -50,7 +51,7 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in os.environ.get("PRINCIPIA_UNIFIED_TUNE", "").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY") and v:
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT") and v:
             globals()[k.strip()] = float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
 INTERNAL = ("notes", "work")
@@ -214,11 +215,52 @@ def paper_title(r):
     return t
 
 
+# ---------------------------------------------------------------------- Lean names as words
+LEAN_ABBR = {"eq": "equal", "ne": "not equal", "iff": "if and only if", "le": "less equal", "lt": "less than",
+             "ge": "greater equal", "gt": "greater than", "mem": "member", "comp": "composition", "inj": "injective",
+             "surj": "surjective", "bij": "bijective", "symm": "symmetric", "refl": "reflexive", "trans": "transitive",
+             "pow": "power", "mul": "multiplication", "div": "division", "neg": "negation", "inv": "inverse",
+             "nat": "natural", "int": "integer", "rat": "rational", "fin": "finite", "card": "cardinality",
+             "deriv": "derivative", "fun": "function", "prod": "product", "sq": "square", "sqrt": "square root",
+             "dvd": "divides", "gcd": "greatest common divisor", "dim": "dimension", "iso": "isomorphism",
+             "hom": "homomorphism", "mono": "monomorphism", "epi": "epimorphism", "proj": "projective"}
+_CAMEL = re.compile(r"[A-Z]+(?=[A-Z][a-z])|[A-Z]?[a-z]+|[A-Z]+|\d+")
+
+
+def lean_words(name):
+    """'AlgebraicGeometry.eq_genericPoint_iff_finite_fibre' -> 'algebraic geometry eq generic point iff finite fibre
+    equal if and only if': a declaration or file name as the words a person would type (CamelCase and snake_case
+    split, common Lean abbreviations spelled out once). Indexed next to the name; the name itself stays the title."""
+    words = [w.lower() for w in _CAMEL.findall(name or "")]
+    exp = [LEAN_ABBR[w] for w in dict.fromkeys(words) if w in LEAN_ABBR]
+    return " ".join(words + exp)
+
+
+def lean_extra(name):
+    """The words of lean_words(name) the fts tokenizer does not already get from the name itself (it splits snake_case
+    and dots, not CamelCase): appended to the indexed title without doubling its length."""
+    have = {w.lower() for w in re.findall(r"[^\W_]+", name or "")}
+    return " ".join(w for w in dict.fromkeys(lean_words(name).split()) if w not in have)
+
+
+def path_words(path):
+    """'FormalConjectures/ErdosProblems/394.lean' -> 'erdos problems 394'; a Lean module path likewise. The first
+    segment (the repo's root namespace, shared by thousands of declarations) is left out: it would only flatten idf."""
+    parts = re.split(r"[/.]", re.sub(r"\.(lean|md|tex)$", "", path or ""))
+    return lean_words(" ".join(parts[1:] if len(parts) > 1 else parts))
+
+
 # ---------------------------------------------------------------------- signals and quality
 TIER_Q = {"A": 1.0, "B": 0.8, "C": 0.55, "D": 0.2}
 TRUST_Q = {"refereed": 0.7, "reviewed": 0.7, "lean-checked": 0.7, "internal": 0.6, "curated": 0.55,
            "lean-claimed": 0.55, "preprint": 0.45, "unreviewed": 0.4, "ai-written": 0.35}
 FLAG_PENALTY = 0.15
+# a query naming Lean ("... Lean", "Lean statement that ...") asks for a formal artefact: declarations, Lean files
+# and Lean packages get this extra share, so a note that merely mentions the same words does not outrank them
+LEAN_INTENT = 0.3
+CLAIM_W = 0.6  # score factor for a full-proof claim (demotion())
+STATUS_K = 3  # pinned most-cited papers for a claim-shaped query (Index.status_pins)
+STATUS_NOTE = "the conjecture is open (no accepted proof); pinned as one of the most-cited on-topic refereed papers"
 TRIAGE_PENALTY = 0.05  # records first seen in a free refresh and not yet triaged (work/corpus/triage.json)
 
 
@@ -241,11 +283,33 @@ def paper_signals(key, papers, prmax):
     return s
 
 
+def work_credibility(rec, s):
+    """Source-independent credibility of a work record (ranking round 2, principia/credibility.py), folded into s:
+    claims_full_proof from its own title/abstract (any tier, any source); for corpus papers a venue class ('repository':
+    not refereed, whatever OpenAlex says; 'low-bar': a documented no-review publisher) and the tier recomputed from
+    both (D claims, A refereed at a real venue, B machine-checked, C the rest). papers.tsv's tier is kept as tier_build."""
+    from principia import credibility
+    ex = rec.get("extra") or {}
+    title = paper_title(rec)
+    cfp = credibility.claims_full_proof(title, rec.get("text") or "")
+    s["claims_full_proof"] = bool(cfp or s.get("triage") == "claims-proof")
+    if rec.get("source") == "corpus" and s.get("tier"):
+        vc = credibility.venue_class(ex.get("doi") or "", credibility.venue_of(rec.get("title") or ""))
+        if vc:
+            s["venue"] = vc
+        refereed = rec.get("trust") == "refereed" and vc == ""
+        s["tier_build"] = s["tier"]
+        s["tier"] = "D" if s["claims_full_proof"] else "A" if refereed else "B" if s.get("machine_checked") else "C"
+    return s
+
+
 def red_flags(rec, s):
     """Small rules list -> ['claims full proof', ...] (shown next to the hit, never a drop)."""
     f = []
-    if s.get("claims_full_proof"):
+    if s.get("claims_full_proof") or s.get("grp_claims"):
         f.append("claims full proof")
+    if s.get("venue") == "low-bar":
+        f.append("venue: low-bar publisher")
     if s.get("off_sense"):
         f.append("other sense: " + s["off_sense"])
     if s.get("triage") == "offtopic":
@@ -268,12 +332,21 @@ def quality(rec, s):
         q = TRUST_Q["internal"]  # our own notes and memos: neutral-plus, whatever their review state
     else:
         q = TRUST_Q.get((rec.get("trust") or "").split(" ")[0], 0.5)
-    q -= FLAG_PENALTY * len([x for x in s.get("red_flags", []) if not x.startswith("other sense")])
+    q -= FLAG_PENALTY * len([x for x in s.get("red_flags", []) if not x.startswith(("other sense", "venue:"))])
     if s.get("triage") == "untriaged":
         q -= TRIAGE_PENALTY
     if s.get("off_sense"):
         q *= 0.3
     return round(max(0.0, min(1.0, q)), 4)
+
+
+def demotion(signals_json):
+    """Score factor for records whose own claim makes them unlikely reading: an outright proof/disproof claim of the
+    conjecture (own or of a same_as twin) x CLAIM_W. Decisive on purpose: such a record leads only when the query
+    names it (author, exact title), not on a literal 'proof of the Collatz conjecture' match. 1.0 otherwise."""
+    if signals_json and ('"claims_full_proof": true' in signals_json or '"grp_claims": true' in signals_json):
+        return CLAIM_W
+    return 1.0
 
 
 # ---------------------------------------------------------------------- internal sources
@@ -518,6 +591,8 @@ class Builder:
                 s["triage"] = t
                 if t == "claims-proof":
                     s["claims_full_proof"] = True
+        if rec["kind"] == "work":
+            work_credibility(rec, s)
         ex = rec.get("extra") or {}
         if rec["source"] == "stacks" and rec["kind"] == "formal":
             s["review"] = ex.get("core_or_frontier")
@@ -582,9 +657,17 @@ class Builder:
              json.dumps({k: v for k, v in (rec.get("extra") or {}).items() if v not in (None, "", [], {})}, default=str),
              _parent(rec), rec["id"]))
         rowid = cur.lastrowid
+        ftitle, ftags = rec["title"] or "", " ".join(map(str, rec.get("tags") or []))
+        if rec["kind"] == "formal" or rec.get("subkind") == "lean-file":
+            # a declaration is found by what its name says, and by the file it lives in
+            ex = rec.get("extra") or {}
+            ftitle += " " + lean_extra((ex.get("lean_name") or rec["title"] or "").split(":")[-1] if rec["kind"] == "formal"
+                                       else os.path.basename(rec["id"]))
+            ftags += " " + path_words(ex.get("module") or rec["id"].split(":", 1)[-1])
+        ftags += " " + (rec.get("_fts_tags") or "")
         self.db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
-                        (rowid, fold(rec["title"]), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]), fold(statements),
-                         fold(" ".join(map(str, rec.get("tags") or [])))))
+                        (rowid, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]), fold(statements),
+                         fold(ftags)))
         links = [(rec["id"], l["rel"], l["target"]) for l in rec.get("links") or []]
         for sch, vs in (rec.get("mentions") or {}).items():
             links += [(rec["id"], "mentions", f"{sch}:{v}") for v in vs if not idents.SCHEMES[sch].local_only]
@@ -648,6 +731,8 @@ class Builder:
                     if r["kind"] == "statement":
                         p = _parent(r)
                         stmts.setdefault(p, []).append(r["text"] or "")
+            if name == "stacks":
+                self.link_stacks(recs, stmts)
             for r in recs:
                 self.insert(r, "\n".join(stmts.get(r["id"], [])))
             if name == "corpus":
@@ -662,6 +747,24 @@ class Builder:
                 self.db.commit()
             changed = False
         return dict(source=name, ok=True, records=len(recs), changed=changed, chunks=nb, seconds=round(time.time() - t0, 1))
+
+    @staticmethod
+    def link_stacks(recs, stmts):
+        """Stacks tags and their Lean declarations index each other's words: a declaration carries its tag's name
+        and statement (in its statements column, so "a point is the generic point iff its fibre is finite" finds
+        eq_genericPoint_iff_finite_fibre), a tag carries its declarations' names as words (tags column, low weight).
+        Index only: the GFDL statement is never copied into the declaration's stored text."""
+        tags = {r["id"]: r for r in recs if r["kind"] == "statement"}
+        names = {}
+        for r in recs:
+            if r["kind"] == "formal":
+                tgt = next((l["target"] for l in r.get("links") or [] if l["rel"] == "formalizes"), None)
+                t = tags.get(tgt)
+                if t:
+                    stmts.setdefault(r["id"], []).append(lean_words(t["title"].replace("-", " ")) + "\n" + (t["text"] or ""))
+                    names.setdefault(tgt, []).append(lean_words((r.get("extra") or {}).get("lean_name") or r["title"]))
+        for tid, ws in names.items():
+            tags[tid]["_fts_tags"] = " ".join(ws)[:4000]
 
     # -- notes: incremental per cached page (size, mtime), like internal_prior's own index was
     def delete_ids(self, rids):
@@ -747,7 +850,7 @@ class Builder:
 
     def _extra_sig(self, name):
         if name != "corpus":
-            return ""
+            return SIGNALS_VERSION
         from principia import corpus
         out = []
         for n in ("papers.tsv", "triage.json"):  # triage decisions change signals/quality of unchanged records
@@ -756,7 +859,7 @@ class Builder:
                 out.append(f"{st.st_mtime_ns}:{st.st_size}")
             except OSError:
                 out.append("")
-        return "|".join(out)
+        return "|".join(out + [SIGNALS_VERSION])
 
     def corpus_bodies(self, recs):
         """Library text.txt (+ summary.md) of each corpus paper as body chunks; removed papers' chunks dropped."""
@@ -870,7 +973,72 @@ class Builder:
         for r in work:
             groups.setdefault(find(r), []).append(r)
         multi = [g for g in groups.values() if len(g) > 1]
+        self.group_signals(multi)
+        self.child_signals()
         return dict(groups=len(multi), records=sum(map(len, multi)), weak=len(weak), roots=len(roots))
+
+    def group_signals(self, multi):
+        """Signals belong to the work, not to the copy: within a same_as group (strong ids, or the title + year + first
+        author fallback) a full-proof claim of any member flags them all (grp_claims), and a member without paper signals (a
+        ccchallenge row, curated 0.55) takes the quality of the member that has them (grp_quality from the corpus
+        paper). Recomputed from each member's own signals on every regroup, so nothing sticks when a group splits."""
+        rows = {}
+        for g in multi:
+            for i in range(0, len(g), 500):
+                part = g[i:i + 500]
+                for r in self.db.execute(f"SELECT id, kind, trust, signals, grp_weak, source FROM records WHERE id IN "
+                                         f"({','.join('?' * len(part))})", part):
+                    rows[r[0]] = r
+        stale = [r for r in self.db.execute("SELECT id, kind, trust, signals, grp_weak, source FROM records WHERE kind='work' "
+                                            "AND signals LIKE '%\"grp%'") if r[0] not in rows]
+        upd = []
+
+        def own(r):
+            s = {k: v for k, v in json.loads(r[3] or "{}").items() if not k.startswith("grp_")}
+            s["red_flags"] = red_flags({"kind": r[1], "source": r[5]}, s)
+            return s
+        for r in stale:
+            rid, kind, trust = r[:3]
+            s = own(r)
+            upd.append((json.dumps(s) if any(s.values()) else None, quality({"kind": kind, "trust": trust}, s), rid))
+        for g in multi:
+            mem = [rows[r] for r in g if r in rows]
+            if len(mem) < 2:
+                continue
+            sigs = {r[0]: own(r) for r in mem}
+            claims = any(x.get("claims_full_proof") for x in sigs.values())
+            paper = next((r for r in mem if sigs[r[0]].get("tier")), None)
+            pq = quality({"kind": "work", "trust": paper[2]}, sigs[paper[0]]) if paper else None
+            for r in mem:
+                rid, kind, trust = r[:3]
+                s = sigs[rid]
+                if claims and not s.get("claims_full_proof"):
+                    s["grp_claims"] = True
+                if pq is not None and not s.get("tier"):
+                    s["grp_quality"] = pq
+                s["red_flags"] = red_flags({"kind": kind, "source": r[5]}, s)
+                q = s["grp_quality"] if "grp_quality" in s else quality({"kind": kind, "trust": trust}, s)
+                upd.append((json.dumps(s) if any(s.values()) else None, q, rid))
+        self.db.executemany("UPDATE records SET signals=?, quality=? WHERE id=?", upd)
+        self.db.commit()
+        return len(upd)
+
+    def child_signals(self):
+        """A corpus statement is read as part of its paper and stands for it in results (collapse by parent), so it
+        takes the paper's quality and its full-proof claim (grp_claims) instead of a trust default."""
+        upd = []
+        for rid, sig, pq, psig in self.db.execute(
+                "SELECT c.id, c.signals, p.quality, p.signals FROM records c JOIN records p ON p.id=c.parent "
+                "WHERE c.source='corpus' AND c.kind='statement'"):
+            s = {k: v for k, v in json.loads(sig or "{}").items() if not k.startswith("grp_")}
+            ps = json.loads(psig or "{}")
+            if ps.get("claims_full_proof") or ps.get("grp_claims"):
+                s["grp_claims"] = True
+            s["red_flags"] = list(ps.get("red_flags") or [])
+            upd.append((json.dumps(s) if any(s.values()) else None, pq, rid))
+        self.db.executemany("UPDATE records SET signals=?, quality=? WHERE id=?", upd)
+        self.db.commit()
+        return len(upd)
 
     def close(self):
         self.db.commit()
@@ -1104,24 +1272,34 @@ class Index:
             for row in self.db.execute(f"SELECT * FROM records WHERE rowid IN ({','.join('?' * len(part))})", part):
                 qrows[row["rowid"]] = row
         res = []
+        lean_q = bool(LEAN_INTENT) and "lean" in terms and not (_csv(f.get("kind")) or _csv(f.get("type")))
         for ts, rowid in scored:
             r = qrows[rowid]
-            res.append((ts * (1 + QW * ((r["quality"] if r["quality"] is not None else 0.5) - 0.5)), ts, r))
+            w = 1 + LEAN_INTENT if lean_q and (r["kind"] == "formal" or r["subkind"] == "lean-file") else 1
+            res.append((w * ts * (1 + QW * ((r["quality"] if r["quality"] is not None else 0.5) - 0.5))
+                        * demotion(r["signals"]), ts, r))
         res.sort(key=lambda x: (-x[0], x[2]["id"]))
+        res = self.status_pins(q, f, res) + res
         out, seen = [], {}
         explicit_kind = bool(_csv(f.get("kind")) or _csv(f.get("type")))
         for score, ts, r in res:
             key = r["grp"] or r["id"]
+            if not collapse and ts is not None and any(o["id"] == r["id"] for o in out):
+                continue
             if collapse and r["parent"] and not explicit_kind:
                 key = r["parent"]
             if collapse and key in seen:
                 h = seen[key]
+                if h["id"] == r["id"]:
+                    continue  # a pinned status hit met again in the ordinary list
                 if r["source"] not in h["sources"]:
                     h["sources"].append(r["source"])
                 h["also"].append(r["id"])
                 continue
             snip_label, snip = "", ""
-            if r["rowid"] in body and (not rec.get(r["rowid"]) or body[r["rowid"]][0] > rec[r["rowid"]]):
+            if ts is None:
+                snip_label, snip = "status", STATUS_NOTE
+            elif r["rowid"] in body and (not rec.get(r["rowid"]) or body[r["rowid"]][0] > rec[r["rowid"]]):
                 p, a, ln = body[r["rowid"]][1]
                 snip_label, snip = "text", around(read_span(p, a, ln), terms)
             h = self.hit(r, score, snip_label, snip, terms, ts)
@@ -1132,6 +1310,22 @@ class Index:
             if len(out) >= n:
                 break
         return out
+
+    def status_pins(self, q, f, res):
+        """For a query shaped like a full-proof claim (credibility.claim_query), the STATUS_K most-cited on-topic refereed
+        papers (cited_by_others, i.e. not self-citations) go first, labelled 'status': the honest answer to "proof of the
+        Collatz conjecture" is that it is open and where the real work is, not the best literal title match (which is
+        a claimant). Filters apply; nothing else is reordered. Score: just above the best ordinary hit."""
+        from principia import credibility
+        if not STATUS_K or not credibility.claim_query(q):
+            return []
+        where, args = self.filters_sql(f)
+        sql = ("SELECT * FROM records r WHERE r.kind='work' AND r.source='corpus' AND json_extract(r.signals,'$.tier')='A' "
+               "AND json_extract(r.signals,'$.on_topic')=1" + "".join(" AND " + w for w in where) +
+               " ORDER BY json_extract(r.signals,'$.cited_by_others') DESC, r.id LIMIT ?")
+        top = res[0][0] if res else 1.0
+        return [(top * (1 + 0.01 * (STATUS_K - i)), None, r)
+                for i, r in enumerate(self.db.execute(sql, (*args, int(STATUS_K))))]
 
     def count(self, q, filters=None, pool=2000):
         """Number of records (collapsed groups not merged) matching q under filters: for the footer hints."""
@@ -1351,24 +1545,6 @@ def local_search(q, n=8, filters=None, path=None):
         ix.close()
 
 
-def _claims_full_proof():
-    """work/corpus/build_public.py's claims_full_proof (the tier-D rule), loaded once; None when unavailable."""
-    if "cfp" not in _CFP:
-        _CFP["cfp"] = None
-        try:
-            import importlib.util
-            from principia import paths
-            p = paths.ROOT / "work" / "corpus" / "build_public.py"
-            spec = importlib.util.spec_from_file_location("_build_public", p)
-            mod = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(mod)
-            _CFP["cfp"] = mod.claims_full_proof
-        except Exception:  # noqa: BLE001
-            pass
-    return _CFP["cfp"]
-
-
-_CFP = {}
 LIVE_TRUST = {"arxiv": "preprint", "zbmath": "refereed", "mo": "unreviewed", "mse": "unreviewed", "oeis": "curated",
               "exa": "unreviewed", "anon": "ai-written", "hex": "ai-written", "palomar": "lean-checked"}
 LIVE_KIND = {"loogle": ("formal", "decl"), "leansearch": ("formal", "decl"), "oeis": ("statement", "sequence"),
@@ -1399,14 +1575,13 @@ def merge_live(q, local_hits, remote, path=None):
             h["record_kind"], h["subkind"] = k, sk
             h.setdefault("trust", LIVE_TRUST.get(src, ""))
             h.setdefault("signals", {})
-            cfp = _claims_full_proof()
-            if cfp and h.get("kind") == "work" and cfp((h.get("title") or "") + " " + (h.get("abstract") or ""),
-                                                       len(h.get("title") or "")):
+            from principia import credibility
+            if h.get("kind") == "work" and credibility.claims_full_proof(h.get("title") or "", h.get("abstract") or ""):
                 h["signals"]["claims_full_proof"] = True
                 h["red_flags"] = ["claims full proof"]
             ts = ix.score_text(terms, h.get("title") or "", (h.get("abstract") or "") + " " + (h.get("snippet") or ""))
             qual = TRUST_Q.get((h.get("trust") or "").split(" ")[0], 0.5)
-            h["score"] = round(scale * ts * (1 + QW * (qual - 0.5)), 3)
+            h["score"] = round(scale * ts * (1 + QW * (qual - 0.5)) * (CLAIM_W if h["signals"].get("claims_full_proof") else 1.0), 3)
             h["live"] = True
     finally:
         ix.close()
