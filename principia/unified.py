@@ -219,6 +219,7 @@ TIER_Q = {"A": 1.0, "B": 0.8, "C": 0.55, "D": 0.2}
 TRUST_Q = {"refereed": 0.7, "reviewed": 0.7, "lean-checked": 0.7, "internal": 0.6, "curated": 0.55,
            "lean-claimed": 0.55, "preprint": 0.45, "unreviewed": 0.4, "ai-written": 0.35}
 FLAG_PENALTY = 0.15
+TRIAGE_PENALTY = 0.05  # records first seen in a free refresh and not yet triaged (work/corpus/triage.json)
 
 
 def paper_signals(key, papers, prmax):
@@ -247,6 +248,8 @@ def red_flags(rec, s):
         f.append("claims full proof")
     if s.get("off_sense"):
         f.append("other sense: " + s["off_sense"])
+    if s.get("triage") == "offtopic":
+        f.append("triaged off-topic")
     if rec.get("kind") == "work" and s.get("cited_by", 0) > 0 and s.get("cited_by_others", 0) == 0:
         f.append("cited only by its own authors")
     if rec.get("kind") == "work" and rec.get("source") == "corpus" and not s.get("cites") and not s.get("cited_by") \
@@ -266,6 +269,8 @@ def quality(rec, s):
     else:
         q = TRUST_Q.get((rec.get("trust") or "").split(" ")[0], 0.5)
     q -= FLAG_PENALTY * len([x for x in s.get("red_flags", []) if not x.startswith("other sense")])
+    if s.get("triage") == "untriaged":
+        q -= TRIAGE_PENALTY
     if s.get("off_sense"):
         q *= 0.3
     return round(max(0.0, min(1.0, q)), 4)
@@ -491,6 +496,12 @@ class Builder:
             self._papers = (p, prmax)
         return self._papers
 
+    def triage(self):
+        if getattr(self, "_triage", None) is None:
+            from principia import corpus_refresh
+            self._triage = corpus_refresh.load_triage()
+        return self._triage
+
     def signals(self, rec):
         s = {}
         if rec["source"] == "corpus" and rec["kind"] == "work":
@@ -501,6 +512,12 @@ class Builder:
             if ontopic.off_sense_record(r):
                 s["off_sense"] = "Collatz-Wielandt"
             s["on_topic"] = ontopic.on_topic_record(r)
+            from principia import corpus_refresh
+            t = corpus_refresh.triage_signal(rec["id"].split(":", 1)[1], self.triage())
+            if t and t != "done":
+                s["triage"] = t
+                if t == "claims-proof":
+                    s["claims_full_proof"] = True
         ex = rec.get("extra") or {}
         if rec["source"] == "stacks" and rec["kind"] == "formal":
             s["review"] = ex.get("core_or_frontier")
@@ -732,12 +749,14 @@ class Builder:
         if name != "corpus":
             return ""
         from principia import corpus
-        p = corpus.corpus_file("papers.tsv")
-        try:
-            st = os.stat(p)
-            return f"{st.st_mtime_ns}:{st.st_size}"
-        except OSError:
-            return ""
+        out = []
+        for n in ("papers.tsv", "triage.json"):  # triage decisions change signals/quality of unchanged records
+            try:
+                st = os.stat(corpus.corpus_file(n))
+                out.append(f"{st.st_mtime_ns}:{st.st_size}")
+            except OSError:
+                out.append("")
+        return "|".join(out)
 
     def corpus_bodies(self, recs):
         """Library text.txt (+ summary.md) of each corpus paper as body chunks; removed papers' chunks dropped."""
@@ -1211,6 +1230,8 @@ def fmt_hit(h, width=120):
         line += f" | {h['status']}"
     if h.get("red_flags"):
         line += "  !! " + "; ".join(h["red_flags"])
+    if (h.get("signals") or {}).get("triage") == "untriaged":
+        line += "  ~ untriaged (new, not yet reviewed)"
     out = [line]
     if h.get("snippet"):
         out.append(f"    {h.get('snippet_label') or 'match'}: {h['snippet'][:300]}")

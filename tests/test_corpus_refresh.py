@@ -1,0 +1,127 @@
+"""./p corpus refresh (staged steps with fake runners, no network) and triage (principia/corpus_refresh.py, #284)."""
+import json
+import os
+
+import pytest
+
+from principia import corpus_refresh as cr
+from principia import unified
+
+
+def rec(key, **kw):
+    return {**dict(key=key, citation=f"A ({kw.pop('year', 2026)}) Title {key}", year=2026, ids={}, hop=4, abstract="First line.\nSecond.",
+                   access="abstract-only:no-oa-link", statements=[]), **kw}
+
+
+@pytest.fixture
+def root(tmp_path):
+    c = tmp_path / "work" / "corpus"
+    c.mkdir(parents=True)
+    (c / "snow.json").write_text(json.dumps({"nodes": {"W1": {"hop": 0}}, "edges": [], "done": []}))
+    (c / "INDEX.jsonl").write_text(json.dumps(rec("W1", extra_old=1)) + "\n")
+    (c / "graph.tsv").write_text("from\tto\trelation\n")
+    (c / "fresh_state.json").write_text(json.dumps({"last_ok": "2026-12-15", "last_run": "2026-12-16"}))
+    (c / "added.tsv").write_text("")
+    (c / "papers.tsv").write_text("old\n")
+    return tmp_path
+
+
+def fake(fail=None, calls=None):
+    def run(cmd, cwd, timeout=0):
+        cwd = str(cwd)
+        name = os.path.basename(cmd[2] if cmd[0] != "x" and len(cmd) > 2 and str(cmd[2]).endswith(".py") else cmd[0])
+        if calls is not None:
+            calls.append(name)
+        if fail == name:
+            return 3, "boom"
+        cor = os.path.join(cwd, "work", "corpus")
+        if name == "fresh.py":
+            json.dump({}, open(cmd[3], "w"))
+            return 0, "2 fresh candidates since 2026-12-12 (all sources ok)"
+        if name == "merge_fresh.py":
+            st = json.load(open(os.path.join(cor, "snow.json")))
+            st["nodes"]["W2"] = {"hop": 4}
+            json.dump(st, open(os.path.join(cor, "snow.json"), "w"))
+            return 0, ""
+        if name == "build_index.py":
+            with open(os.path.join(cor, "INDEX.jsonl"), "w") as f:
+                for k in ("W1", "W2"):
+                    f.write(json.dumps(rec(k, rebuilt=True)) + "\n")
+            open(os.path.join(cor, "graph.tsv"), "w").write("from\tto\trelation\nW1\tW2\tcites\n")
+            return 0, ""
+        if name == "build_public.py":
+            open(os.path.join(cor, "papers.tsv"), "w").write("new\n")
+            return 0, "papers.tsv written"
+        if name == "new_digest.py":
+            open(os.path.join(cor, "NEW.md"), "w").write("digest\n")
+        return 0, ""
+    return run
+
+
+def test_refresh_success_marks_new_untriaged_and_keeps_old(root, tmp_path):
+    calls = []
+    s = cr.refresh(root, today="2026-12-17", run=fake(calls=calls), free_gb=lambda: 50, tmp_base=str(tmp_path))
+    assert not s["failed"] and s["stats"]["new_papers"] == 1 and s["stats"]["new_edges"] == 1
+    lines = [json.loads(x) for x in (root / "work/corpus/INDEX.jsonl").read_text().splitlines()]
+    assert [r["key"] for r in lines] == ["W1", "W2"]
+    assert lines[0].get("extra_old") == 1 and "rebuilt" not in lines[0] and lines[1]["rebuilt"]  # old kept verbatim
+    t = json.loads((root / "work/corpus/triage.json").read_text())
+    assert t == {"W2": {"state": "untriaged", "first_seen": "2026-12-17"}}
+    assert (root / "work/corpus/papers.tsv").read_text() == "new\n"
+    assert (root / "log/corpus_refresh/2026-12-17.json").is_file()
+    assert calls.index("fresh.py") < calls.index("merge_fresh.py") < calls.index("snow.py") < calls.index("build_index.py")
+    assert "hop3" not in " ".join(calls) and "--since" not in calls
+    assert not list(tmp_path.glob("corpus-refresh-*"))  # stage removed
+
+
+def test_failed_merge_stops_dependents_and_installs_only_fresh_files(root, tmp_path, capsys):
+    calls = []
+    s = cr.refresh(root, today="2026-12-17", run=fake(fail="merge_fresh.py", calls=calls), free_gb=lambda: 50, tmp_base=str(tmp_path))
+    assert s["failed"] == ["merge"]
+    assert "build_index.py" not in calls and "snow.py" not in calls
+    assert s["steps"]["index"]["status"] == "skipped"
+    assert (root / "work/corpus/INDEX.jsonl").read_text().count("\n") == 1
+    assert not (root / "work/corpus/triage.json").exists()
+    assert "[merge] FAILED" in capsys.readouterr().out
+
+
+def test_failed_public_installs_neither_index_nor_papers(root, tmp_path):
+    s = cr.refresh(root, today="2026-12-17", run=fake(fail="build_public.py"), free_gb=lambda: 50, tmp_base=str(tmp_path))
+    assert s["failed"] == ["public"]
+    assert (root / "work/corpus/INDEX.jsonl").read_text().count("\n") == 1
+    assert (root / "work/corpus/papers.tsv").read_text() == "old\n"
+
+
+def test_disk_guard_and_dry_run_write_nothing(root, tmp_path, capsys):
+    s = cr.refresh(root, today="2026-12-17", run=fake(), free_gb=lambda: 0.5, tmp_base=str(tmp_path))
+    assert s["refused"] == "disk" and not (root / "log").exists()
+    calls = []
+    s = cr.refresh(root, today="2026-12-17", dry_run=True, run=fake(calls=calls), free_gb=lambda: 50, tmp_base=str(tmp_path))
+    out = capsys.readouterr().out
+    assert "since 2026-12-12" in out and "step 1" in out
+    assert calls == ["snow.py"]  # only the local hop3 --dry-run listing
+    assert not (root / "log").exists() and not list(tmp_path.glob("corpus-refresh-*"))
+
+
+def test_triage_list_and_mark(root, monkeypatch, capsys):
+    monkeypatch.setenv("PRINCIPIA_CORPUS_INDEX", str(root / "work/corpus/INDEX.jsonl"))
+    (root / "work/corpus/INDEX.jsonl").write_text("".join(json.dumps(rec(k, ids={"doi": "10.5281/zenodo.1"})) + "\n" for k in ("W1", "W2")))
+    cr.save_triage({"W1": {"state": "untriaged", "first_seen": "2026-12-16"}, "W2": {"state": "done"}})
+    assert cr.triage_main(["--list", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert [r["id"] for r in rows] == ["W1"] and rows[0]["source"] == "zenodo" and rows[0]["abstract"] == "First line."
+    assert cr.triage_main(["--mark", "corpus:W1", "nope", "--as", "offtopic", "--note", "chem"]) == 0
+    assert "unknown ids: nope" in capsys.readouterr().out
+    t = cr.load_triage()
+    assert t["W1"]["state"] == "offtopic" and t["W1"]["note"] == "chem"
+    assert cr.list_untriaged() == []
+
+
+def test_unified_signal_penalty_and_flags():
+    base = {"tier": "C", "pagerank_norm": 0.0}
+    q0 = unified.quality({"kind": "work"}, dict(base))
+    assert unified.quality({"kind": "work"}, dict(base, triage="untriaged")) == pytest.approx(q0 - unified.TRIAGE_PENALTY, abs=1e-4)
+    assert "triaged off-topic" in unified.red_flags({"kind": "work"}, {"triage": "offtopic"})
+    assert unified.red_flags({"kind": "work"}, {"triage": "untriaged"}) == []  # neutral: a tag, not a red flag
+    h = {"kind": "work", "subkind": "paper", "title": "T", "id": "corpus:W9", "source": "corpus", "signals": {"triage": "untriaged"}}
+    assert "untriaged" in unified.fmt_hit(h)

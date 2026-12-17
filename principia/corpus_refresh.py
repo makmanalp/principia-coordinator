@@ -1,0 +1,493 @@
+"""./p corpus refresh | triage: the free (no LLM) nightly corpus refresh and the untriaged-record queue (#284).
+
+  ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--keep-stage]
+      fresh.py -> merge_fresh.py -> snow.py hop3 --since -> author refresh (no script yet: noted) -> OA fetch + ingest of
+      the NEW nodes only -> build_index.py -> build_public.py -> new_digest.py -> corpus FTS -> ./p lit index --build.
+      All data steps run in a staging copy of work/corpus (a failed step never half-writes the real files); the staged
+      files of the steps that succeeded are then moved into place. One status line per step; a failing hard step stops
+      the dependent ones; fetch/ingest failures are warnings (records stay abstract-only). Refuses below 1 GB free disk.
+      Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
+      Writes log/corpus_refresh/<date>.json.
+  ./p corpus triage --list [--json] [--limit N]
+  ./p corpus triage --mark <id...> --as done|offtopic|claims-proof [--note TEXT]
+"""
+import argparse
+import datetime
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from principia import corpus, paths
+
+MIN_FREE_GB = 1.0
+TRIAGE_STATES = ("untriaged", "done", "offtopic", "claims-proof")
+SCRIPTS = ("fresh", "merge_fresh", "snow", "snow_new", "oa", "fetch", "ingest", "build_index", "build_public",
+           "new_digest", "extract", "ids")
+# staged data file -> the step whose success lets it be installed
+DATA = {"snow.json": "hop3", "added.tsv": "fresh", "fresh_state.json": "fresh", "INDEX.jsonl": "index",
+        "graph.tsv": "index", "papers.tsv": "public", "index_public.jsonl": "public", "NEW.md": "digest",
+        "triage.json": "index"}
+
+
+# ------------------------------------------------------------------ triage store (work/corpus/triage.json)
+def triage_path(write=False):
+    return corpus.index_path().with_name("triage.json") if write else corpus.corpus_file("triage.json")
+
+
+def load_triage(path=None):
+    p = Path(path) if path else triage_path()
+    try:
+        d = json.loads(p.read_text(encoding="utf-8"))
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_triage(d, path=None):
+    p = Path(path) if path else triage_path(write=True)
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text(json.dumps(d, indent=0, sort_keys=True), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def triage_signal(key, store=None):
+    """(state, note) of a corpus key from triage.json; None when it has no entry."""
+    e = (store if store is not None else load_triage()).get(key)
+    return e.get("state") if isinstance(e, dict) else None
+
+
+def _source_of(rec):
+    k = rec.get("key", "")
+    doi = (rec.get("ids") or {}).get("doi") or ""
+    if k.startswith("ax:") or (rec.get("ids") or {}).get("arxiv"):
+        return "arxiv"
+    if k.startswith("hal:"):
+        return "hal"
+    if doi.startswith("10.5281/zenodo") or "zenodo" in k:
+        return "zenodo"
+    return "openalex"
+
+
+def list_untriaged(index=None, store=None):
+    store = load_triage() if store is None else store
+    want = {k for k, e in store.items() if isinstance(e, dict) and e.get("state") == "untriaged"}
+    out = []
+    if not want:
+        return out
+    with open(index or corpus.index_path(), encoding="utf-8") as f:
+        for line in f:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if r["key"] in want:
+                ab = (r.get("abstract") or "").strip().split("\n")[0]
+                out.append({"id": r["key"], "title": (r.get("citation") or "")[:200], "year": r.get("year"),
+                            "source": _source_of(r), "first_seen": store[r["key"]].get("first_seen"),
+                            "abstract": ab[:300]})
+    out.sort(key=lambda x: (x["first_seen"] or "", x["id"]))
+    return out
+
+
+def mark(keys, state, note="", store=None, today=None):
+    """Record decisions for keys; returns (done, unknown). Unknown = not in the index."""
+    keys = [k.split(":", 1)[1] if k.startswith("corpus:") else k for k in keys]
+    known = set()
+    with open(corpus.index_path(), encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                known.add(json.loads(line)["key"])
+    store = load_triage() if store is None else store
+    done, unknown = [], []
+    for k in keys:
+        if k not in known:
+            unknown.append(k)
+            continue
+        e = dict(store.get(k) or {})
+        e.update(state=state, decided=today or datetime.date.today().isoformat())
+        if note:
+            e["note"] = note
+        store[k] = e
+        done.append(k)
+    return done, unknown, store
+
+
+def triage_main(argv):
+    ap = argparse.ArgumentParser(prog="principia corpus triage")
+    ap.add_argument("--list", action="store_true")
+    ap.add_argument("--json", action="store_true")
+    ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--mark", nargs="+", metavar="ID")
+    ap.add_argument("--as", dest="state", choices=("done", "offtopic", "claims-proof"))
+    ap.add_argument("--note", default="")
+    a = ap.parse_args(argv)
+    if a.mark:
+        if not a.state:
+            ap.error("--mark needs --as done|offtopic|claims-proof")
+        done, unknown, store = mark(a.mark, a.state, a.note)
+        if done:
+            save_triage(store)
+        print(f"marked {len(done)} as {a.state}" + (f"; unknown ids: {' '.join(unknown)}" if unknown else ""))
+        return 0 if done or not unknown else 1
+    rows = list_untriaged()
+    if a.limit:
+        rows = rows[:a.limit]
+    if a.json:
+        print(json.dumps(rows, indent=1, ensure_ascii=False))
+    else:
+        print(f"{len(rows)} untriaged")
+        for r in rows:
+            print(f"{r['id']} | {r['year']} | {r['source']} | {r['title'][:110]}\n    {r['abstract'][:160]}")
+    return 0
+
+
+# ------------------------------------------------------------------ the refresh
+class Ctx:
+    def __init__(self, root, stage, today, since, run, free_gb):
+        self.root, self.stage, self.today, self.since = Path(root), Path(stage), today, since
+        self.run, self.free_gb = run, free_gb
+        self.cor = self.stage / "work" / "corpus"
+        self.res = {}          # step -> dict(status, line)
+        self.stats = {"new_papers": 0, "new_edges": 0, "pdfs": 0, "indexed": 0, "fetch_attempted": 0}
+        self.new_keys = []
+
+
+def default_run(cmd, cwd, timeout=3600):
+    """Run a command in cwd; (returncode, combined output tail)."""
+    try:
+        p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, timeout=timeout)
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    except subprocess.TimeoutExpired:
+        return 124, "timeout"
+
+
+def _py(script, *args):
+    return [sys.executable, "-I", f"work/corpus/{script}.py", *args]
+
+
+def stage_dir(ctx):
+    """Staging copy of work/corpus (scripts + small data files), with symlinks to the shared trees."""
+    src = ctx.root / "work" / "corpus"
+    ctx.cor.mkdir(parents=True, exist_ok=True)
+    for n in SCRIPTS:
+        f = src / f"{n}.py"
+        if f.is_file():
+            shutil.copy2(f, ctx.cor / f.name)
+    for n in list(DATA) + ["seed.json", "authors.tsv"]:
+        if (src / n).is_file():
+            shutil.copy2(src / n, ctx.cor / n)
+    for rel in ("principia", "p", "principia.py", "work/library", "work/result-cards", "principia.toml"):
+        s = ctx.root / rel
+        if s.exists():
+            d = ctx.stage / rel
+            d.parent.mkdir(parents=True, exist_ok=True)
+            if not d.exists():
+                d.symlink_to(s)
+
+
+def _read_index_keys(path):
+    ks = {}
+    if Path(path).is_file():
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    ks[r["key"]] = r
+    return ks
+
+
+def step(ctx, name, fn, hard=True):
+    t0 = time.time()
+    try:
+        ok, line = fn(ctx) if fn.__name__.startswith('s_') and fn.__code__.co_argcount else fn()
+    except Exception as e:  # noqa: BLE001  one step failing must not traceback the whole night
+        ok, line = False, f"error: {type(e).__name__}: {str(e)[:160]}"
+    st = "ok" if ok else ("FAILED" if hard else "warn")
+    ctx.res[name] = {"status": st, "line": line, "seconds": round(time.time() - t0, 1), "hard": hard}
+    print(f"[{name}] {st}: {line}", flush=True)
+    return ok
+
+
+def s_fresh(ctx):
+    args = ["--index", "work/corpus/INDEX.jsonl"] + (["--since", ctx.since] if ctx.since else [])
+    rc, out = ctx.run(_py("fresh", str(ctx.stage / "fresh.json"), *args), ctx.stage)
+    if rc:
+        return False, f"rc={rc} {out[-200:].strip()}"
+    last = [x for x in out.strip().splitlines() if "fresh candidates" in x]
+    ctx.fresh_line = last[-1] if last else ""
+    for x in out.splitlines():
+        if x.startswith("since "):
+            ctx.since = x.split()[1]
+    return True, ctx.fresh_line or "done"
+
+
+def s_merge(ctx):
+    nodes0 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    rc, out = ctx.run(_py("merge_fresh", str(ctx.stage / "fresh.json"), "work/corpus/snow.json"), ctx.stage)
+    if rc:
+        return False, f"rc={rc} {out[-200:].strip()}"
+    n1 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    return True, f"snow.json {nodes0} -> {n1} nodes"
+
+
+def s_hop3(ctx):
+    since = ctx.since or (datetime.date.fromisoformat(ctx.today) - datetime.timedelta(days=14)).isoformat()
+    n0 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    rc, out = ctx.run(_py("snow", "hop3", "--since", since), ctx.stage)
+    if rc:
+        return False, f"rc={rc} {out[-200:].strip()}"
+    n1 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    return True, f"hop3 since {since}: +{n1 - n0} nodes"
+
+
+def s_authors(ctx):
+    return True, "skipped: no author-refresh script exists yet (authors.tsv is read-only here)"
+
+
+def _rebuild_state(ctx):
+    """fetch status + library map for the nodes already in INDEX.jsonl (the originals are not kept on disk)."""
+    old = _read_index_keys(ctx.root / "work" / "corpus" / "INDEX.jsonl")
+    fs, lm = [], {}
+    for k, r in old.items():
+        acc = r.get("access") or ("library" if r.get("library_key") else "not-attempted")
+        fs.append(f"{k}\t{acc}\t")
+        if r.get("library_key"):
+            lm[k] = f"work/library/{r['library_key']}/text.txt"
+    return old, fs, lm
+
+
+def s_fetch(ctx):
+    old, fs, lm = _rebuild_state(ctx)
+    ctx.old_keys = set(old)
+    ctx.libmap = lm
+    (ctx.stage / "libmap.json").write_text(json.dumps(lm))
+    ctx.fs_old = fs
+    nodes = json.load(open(ctx.cor / "snow.json"))["nodes"]
+    new = {k: w for k, w in nodes.items() if k not in old}
+    (ctx.stage / "nodes.json").write_text(json.dumps(new))
+    (ctx.stage / "fetch.tsv").write_text("")
+    ctx.stats["fetch_attempted"] = len(new)
+    if not new:
+        return True, "no new nodes to fetch"
+    rc, out = ctx.run(_py("fetch", str(ctx.stage / "nodes.json"), str(ctx.stage / "scratch"), str(ctx.stage / "fetch.tsv")), ctx.stage)
+    got = [x for x in (ctx.stage / "fetch.tsv").read_text().splitlines() if x.split("\t")[1:2] and x.split("\t")[1].startswith("pdf")]
+    ctx.stats["pdfs"] = len(got)
+    if rc:
+        return False, f"rc={rc} after {len(got)} PDFs: {out[-160:].strip()}"
+    return True, f"{len(got)} open-access PDFs of {len(new)} new nodes"
+
+
+def s_ingest(ctx):
+    if not ctx.stats["pdfs"]:
+        return True, "nothing to ingest"
+    rc, out = ctx.run(_py("ingest", str(ctx.stage)), ctx.stage)
+    lm = json.load(open(ctx.stage / "libmap.json"))
+    added = len(lm) - len(ctx.libmap)
+    ctx.libmap = lm
+    if rc:
+        return False, f"rc={rc} {out[-200:].strip()}"
+    return True, f"{added} text(s) added to the library"
+
+
+def s_index(ctx):
+    old_idx = ctx.root / "work" / "corpus" / "INDEX.jsonl"
+    old = _read_index_keys(old_idx)
+    fs = list(getattr(ctx, "fs_old", [])) or _rebuild_state(ctx)[1]
+    fs += [x for x in (ctx.stage / "fetch.tsv").read_text().splitlines() if x] if (ctx.stage / "fetch.tsv").is_file() else []
+    (ctx.stage / "fs.tsv").write_text("\n".join(fs) + "\n")
+    lmp = ctx.stage / "libmap.json"
+    if not lmp.is_file():
+        lmp.write_text(json.dumps(_rebuild_state(ctx)[2]))
+    rc, out = ctx.run(_py("build_index", "work/corpus/snow.json", str(ctx.stage / "fs.tsv"), str(lmp), "work/corpus/"), ctx.stage)
+    if rc:
+        return False, f"rc={rc} {out[-200:].strip()}"
+    new = _read_index_keys(ctx.cor / "INDEX.jsonl")
+    # keep every existing record exactly as it was; only the new ones come from the rebuild
+    merged = dict(old)
+    ctx.new_keys = [k for k in new if k not in old]
+    for k in ctx.new_keys:
+        merged[k] = new[k]
+    # a rebuild that lost old nodes (snow.json shrank) must not silently drop records
+    with open(ctx.cor / "INDEX.jsonl", "w", encoding="utf-8") as f:
+        for r in merged.values():
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    g0 = _count_lines(ctx.root / "work" / "corpus" / "graph.tsv")
+    g1 = _count_lines(ctx.cor / "graph.tsv")
+    ctx.stats.update(new_papers=len(ctx.new_keys), new_edges=max(0, g1 - g0), indexed=len(merged))
+    store = load_triage(ctx.cor / "triage.json") if (ctx.cor / "triage.json").is_file() else load_triage(triage_path())
+    for k in ctx.new_keys:
+        store.setdefault(k, {"state": "untriaged", "first_seen": ctx.today})
+    save_triage(store, ctx.cor / "triage.json")
+    return True, f"{len(ctx.new_keys)} new records ({len(merged)} total), {max(0, g1 - g0)} new edges, marked untriaged"
+
+
+def _count_lines(p):
+    try:
+        with open(p, encoding="utf-8") as f:
+            return sum(1 for _ in f)
+    except OSError:
+        return 0
+
+
+def s_public(ctx):
+    rc, out = ctx.run(_py("build_public"), ctx.stage)
+    return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else f"rc={rc}") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
+
+
+def s_digest(ctx):
+    rc, out = ctx.run(_py("new_digest"), ctx.stage)
+    return (rc == 0), "NEW.md regenerated" if rc == 0 else f"rc={rc} {out[-200:].strip()}"
+
+
+def install(ctx, ok_steps):
+    """Move staged data files into the real work/corpus (tmp + rename each). Returns the list installed."""
+    done = []
+    dst = ctx.root / "work" / "corpus"
+    for n, stepname in DATA.items():
+        s = ctx.cor / n
+        if stepname in ok_steps and s.is_file():
+            tmp = dst / (n + ".stagetmp")
+            shutil.copy2(s, tmp)
+            os.replace(tmp, dst / n)
+            done.append(n)
+    return done
+
+
+def s_fts(ctx):
+    rc, out = ctx.run([str(ctx.root / "p"), "lit", "corpus", "--build-fts"], ctx.root)
+    return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
+
+
+def s_unified(ctx):
+    rc, out = ctx.run([str(ctx.root / "p"), "lit", "index", "--build"], ctx.root)
+    return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
+
+
+def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None):
+    """Run the nightly refresh. Returns the summary dict (also written to log/corpus_refresh/<today>.json)."""
+    root = Path(root)
+    today = today or datetime.date.today().isoformat()
+    free = free_gb() if free_gb else shutil.disk_usage(root).free / 1e9
+    summary = {"date": today, "dry_run": dry_run, "free_gb": round(free, 2), "steps": {}, "stats": {}}
+    if free < MIN_FREE_GB:
+        print(f"refused: {free:.2f} GB free disk < {MIN_FREE_GB} GB")
+        summary["refused"] = "disk"
+        return summary
+    if not (root / "work" / "corpus" / "snow.json").is_file():
+        print(f"refused: {root}/work/corpus/snow.json not found (run from the main checkout's data)")
+        summary["refused"] = "no-data"
+        return summary
+    state = {}
+    try:
+        state = json.load(open(root / "work" / "corpus" / "fresh_state.json"))
+    except (OSError, ValueError):
+        pass
+    if since is None and state.get("last_ok"):
+        d = datetime.date.fromisoformat(state["last_ok"]) - datetime.timedelta(days=3)
+        eff = d.isoformat()
+    else:
+        eff = since
+    if dry_run:
+        store = load_triage(root / "work" / "corpus" / "triage.json")
+        print(f"dry-run (no network, nothing written): data {root}/work/corpus, free disk {free:.1f} GB")
+        print(f"  last_ok {state.get('last_ok')}, last_run {state.get('last_run')}; fresh would run since {eff or 'default (14 days ago)'}")
+        plan = ["fresh.py (arXiv, Zenodo, HAL, OpenAlex since-date) -> merge_fresh.py into the staged snow.json",
+                f"snow.py hop3 --since {eff or '<14 days ago>'} (new nodes only)",
+                "author refresh: skipped (no script yet)",
+                "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
+                "build_index.py (existing records kept verbatim, new ones appended as untriaged), build_public.py, new_digest.py",
+                "install staged files; corpus FTS (./p lit corpus --build-fts); ./p lit index --build"]
+        for i, p in enumerate(plan, 1):
+            print(f"  step {i}: {p}")
+        rc, out = run(_py("snow", "hop3", "--since", eff or today, "--dry-run"), root)
+        print("  hop3 candidates now: " + (out.strip().splitlines()[0] if out.strip() else f"rc={rc}"))
+        n_un = sum(1 for e in store.values() if isinstance(e, dict) and e.get("state") == "untriaged")
+        print(f"  triage.json: {len(store)} entries, {n_un} untriaged")
+        summary["dry_run_plan"] = plan
+        return summary
+    base = tmp_base or tempfile.gettempdir()
+    stage = Path(tempfile.mkdtemp(prefix="corpus-refresh-", dir=base))
+    ctx = Ctx(root, stage, today, eff, run, free_gb)
+    ctx.fresh_line = ""
+    try:
+        stage_dir(ctx)
+        chain = [("fresh", s_fresh), ("merge", s_merge), ("hop3", s_hop3)]
+        ok = True
+        for name, fn in chain:
+            if not ok:
+                print(f"[{name}] skipped: an earlier step failed")
+                ctx.res[name] = {"status": "skipped", "line": "earlier step failed", "hard": True}
+                continue
+            ok = step(ctx, name, fn)
+        step(ctx, "authors", s_authors, hard=False)
+        if ok:
+            step(ctx, "fetch", s_fetch, hard=False)
+            step(ctx, "ingest", s_ingest, hard=False)
+            ok = step(ctx, "index", s_index) and step(ctx, "public", s_public) and step(ctx, "digest", s_digest)
+            if not ctx.res.get("index", {}).get("status") == "ok":
+                pass
+        else:
+            for n in ("fetch", "ingest", "index", "public", "digest"):
+                print(f"[{n}] skipped: an earlier step failed")
+                ctx.res[n] = {"status": "skipped", "line": "earlier step failed", "hard": True}
+        okset = {n for n, r in ctx.res.items() if r["status"] == "ok"}
+        if "index" in okset and "public" not in okset:
+            okset.discard("index")   # keep INDEX/graph consistent with papers.tsv: install both or neither
+        installed = install(ctx, okset)
+        print(f"installed {len(installed)} file(s): {', '.join(installed) or 'none'}")
+        if "index" in okset and "public" in okset:
+            step(ctx, "fts", s_fts, hard=False)
+            step(ctx, "unified", s_unified, hard=False)
+        else:
+            for n in ("fts", "unified"):
+                ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
+                print(f"[{n}] skipped: index/public not installed")
+        summary["installed"] = installed
+    finally:
+        if keep_stage:
+            print(f"stage kept: {stage}")
+        else:
+            shutil.rmtree(stage, ignore_errors=True)
+    summary["steps"] = ctx.res
+    summary["stats"] = ctx.stats
+    summary["since"] = ctx.since
+    failed = [n for n, r in ctx.res.items() if r["status"] == "FAILED"]
+    summary["failed"] = failed
+    line = (f"summary: {ctx.stats['new_papers']} new papers, {ctx.stats['new_edges']} new edges, {ctx.stats['pdfs']} PDFs fetched, "
+            f"{ctx.stats['indexed']} records indexed" + (f"; FAILED: {', '.join(failed)}" if failed else ""))
+    summary["summary"] = line
+    print(line)
+    try:
+        ld = root / "log" / "corpus_refresh"
+        ld.mkdir(parents=True, exist_ok=True)
+        (ld / f"{today}.json").write_text(json.dumps(summary, indent=1, default=str))
+    except OSError as e:
+        print(f"(could not write the log: {e})")
+    return summary
+
+
+def refresh_main(argv):
+    ap = argparse.ArgumentParser(prog="principia corpus refresh")
+    ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--since", metavar="YYYY-MM-DD")
+    ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
+    a = ap.parse_args(argv)
+    root = corpus.main_root() or paths.ROOT
+    if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
+        root = paths.ROOT
+    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage)
+    return 1 if s.get("refused") or s.get("failed") else 0
+
+
+def main(argv=None):
+    av = list(sys.argv[1:] if argv is None else argv)
+    if av and av[0] == "refresh":
+        return refresh_main(av[1:])
+    if av and av[0] == "triage":
+        return triage_main(av[1:])
+    print(__doc__)
+    return 0 if not av or av[0] in ("-h", "--help") else 2

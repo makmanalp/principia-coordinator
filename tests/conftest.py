@@ -69,7 +69,7 @@ CATEGORIES = {
     "lit": "test_aac test_atlas test_cards test_idents test_internal_prior test_lit test_lit_audit test_lit_eval "
            "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep "
            "test_stacks test_unified test_unified_export",
-    "corpus": "test_lit_corpus test_fresh_digest",
+    "corpus": "test_lit_corpus test_fresh_digest test_corpus_refresh",
     "kg": "test_kg_outreach",
     "lean": "test_lean",
     "affine": "test_affine test_affine_controls test_affine_maps test_affine_pairs test_affine_sieve "
