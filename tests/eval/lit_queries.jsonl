@@ -98,3 +98,8 @@
 {"query": "pro-etale site", "source_scope": "stacks", "expect": ["proetale"], "why": "accent/hyphen: pro-etale", "group": "tokens"}
 {"query": "proétale cohomology", "source_scope": "stacks", "expect": ["proetale"], "why": "accent fold + joined spelling", "group": "tokens"}
 {"query": "Collatz–Wielandt formula 3x+1 problem", "source_scope": "local", "expect": ["3x+1", "3n+1", "3x + 1"], "why": "off-sense Collatz-Wielandt records rank below real Collatz papers", "group": "tokens", "avoid": ["Wielandt"]}
+{"query": "request 2828", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["atlas:S29", "atlas:D63"], "why": "a request number lookup must reach the atlas records that name it (digits are terms)", "group": "atlas"}
+{"query": "Zero genuine failures at the Sparse price", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["atlas:D88"], "why": "an exact record title ranks that record first", "group": "atlas"}
+{"query": "F_s(196609X-1)<1", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["atlas:D88"], "why": "an inequality phrase from the estimate's quantity/threshold finds it despite punctuation", "group": "atlas"}
+{"query": "PowerHeightReduction line_iff", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["PowerHeightReduction.line_iff"], "why": "a Lean name finds the atlas records for that declaration", "group": "atlas"}
+{"query": "S46", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["atlas:S46"], "why": "a bare rated-step key must resolve to its record", "group": "atlas"}

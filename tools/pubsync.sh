@@ -8,7 +8,7 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DST="$1"
 [ -d "$DST/.git" ] || { echo "not a git checkout: $DST"; exit 1; }
-EXTRA=""; for d in skills .agents .github; do [ -e "$SRC/$d" ] && EXTRA="$EXTRA $SRC/$d"; done
+EXTRA=""; for d in skills .agents .github p; do [ -e "$SRC/$d" ] && EXTRA="$EXTRA $SRC/$d"; done
 rsync -a --delete --max-size=5m \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
   --exclude log --exclude 'work/data' --exclude 'work/kg/raw' --exclude 'work/corpus/INDEX.jsonl' --exclude 'work/corpus/*.sqlite*' --exclude 'work/corpus/seen.jsonl' --exclude 'work/corpus/snow.json' --exclude 'work/corpus/fresh_state.json' --exclude '*.lock' --exclude 'work/corpus/stacks_cards.jsonl' --exclude 'work/ternary-nbr/pool*.json' --exclude 'work/ternary-nbr/*.json.log' --exclude 'work/critic-anton-bounds/src' --exclude '*.pdf' --exclude 'work/library/*/text*.txt' \
@@ -16,7 +16,7 @@ rsync -a --delete --max-size=5m \
   --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' --exclude 'work/review-*' \
   --exclude 'principia.toml' --exclude '.venv' --exclude '.pytest_cache' --exclude '*.egg-info' \
   "$SRC/AGENTS.md" "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" \
-  "$SRC/README.md" "$SRC/LICENSE" "$SRC/LICENSE-docs" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/p" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" $EXTRA "$DST/"
+  "$SRC/README.md" "$SRC/LICENSE" "$SRC/LICENSE-docs" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" $EXTRA "$DST/"
 # rsync --delete never removes files that are excluded, so a file exported before its exclude existed stays forever:
 # delete anything private that is already in the export (full text, caches, local state)
 rm -rf "$DST/log" "$DST/work/data" "$DST/work/kg/raw"

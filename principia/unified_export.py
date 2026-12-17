@@ -48,7 +48,8 @@ CHECK_EVERY = 86400  # seconds between "is there a newer snapshot?" checks of a 
 
 # content (record text) ships only for these sources; every other source ships metadata only
 TEXT_OK = {"corpus": "abstract (paper records only)", "fc": "Lean docstring", "aac": "our own card text",
-           "sc": "entry summary", "oam": "manuscript text (mostly empty)"}
+           "sc": "entry summary", "oam": "manuscript text (mostly empty)",
+           "atlas": "statement text (shared with the author's permission)"}
 LICENCES = {
     "corpus": dict(licence="metadata; abstracts as already published in work/corpus/index_public.jsonl",
                    content="abstracts of paper records; extracted statements and full text are not included"),
@@ -65,6 +66,9 @@ LICENCES = {
     "md": dict(licence="no stated licence", content="none (metadata only)"),
     "pa": dict(licence="no stated licence", content="none (metadata only)"),
     "ccc": dict(licence="no stated licence", content="none (metadata only)"),
+    "atlas": dict(licence="no licence file yet; indexed with the author's permission", url="https://github.com/PrincipiaMathOrg/collatz-approach-rating",
+                  attribution="PrincipiaMathOrg/collatz-approach-rating by anton; indexed with the author's permission (Principia human chat, 17 Dec 2026); no licence file yet",
+                  content="statement text, title, status, links to project ids, atlas url"),
     "reservoir": dict(licence="no stated licence", content="none (metadata only)"),
     "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
     "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
@@ -74,7 +78,7 @@ RECORD_KEYS = ("id", "source", "kind", "subkind", "trust", "status", "title", "t
 EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "n_statements", "has_fulltext", "hop",
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
-            "formalisations", "repos", "stars", "channel", "key_terms"}
+            "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect"}
 REVIEW_OK = {"stacks", "aac", "sc"}  # signals.review is our own wording there; md's is the site's status text
 NOTE_TITLE_MAX = 120
 EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")

@@ -21,8 +21,8 @@ BIG_MB = 300  # a source whose peak disk or download reaches this is "big": skip
 
 REMOTE = ["arxiv", "zbmath", "mo", "crossref", "s2", "openalex", "exa", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts"]
 LOCAL_GREP = ["library", "work", "notes"]  # always available (work/library, work/ memos, fetched notes)
-LOCAL_INDEXED = ["corpus", "fc", "oam", "sc", "aac", "stacks", "reservoir", "pa", "ccc", "md"]  # need a sync
-SYNC_ORDER = ["fc", "oam", "sc", "pa", "ccc", "md", "reservoir", "aac", "stacks", "corpus"]
+LOCAL_INDEXED = ["corpus", "fc", "oam", "sc", "aac", "stacks", "reservoir", "pa", "ccc", "md", "atlas"]  # need a sync
+SYNC_ORDER = ["fc", "oam", "sc", "pa", "ccc", "md", "atlas", "reservoir", "aac", "stacks", "corpus"]
 REMOTE_NEEDS_KEY = {"s2", "openalex", "exa"}
 
 
@@ -42,6 +42,9 @@ def footprint(lit, s):
         return [lit._ccc_index_path()], None
     if s == "md":
         return [lit._md_dir()], None
+    if s == "atlas":
+        from principia import atlas
+        return [atlas.index_path()], None
     if s == "reservoir":
         return [lit._reservoir_index_path()], None
     if s == "aac":
@@ -278,6 +281,10 @@ def _run_step(lit, s, say):
             return True, f"pa: indexed {len(lit.pa_sync())} pages"
         if s == "ccc":
             return True, f"ccc: indexed {len(lit.ccc_sync())} papers"
+        if s == "atlas":
+            from principia import atlas
+            tag, nbytes, changed = atlas.sync(say=say)
+            return True, f"atlas: {tag}, {len(atlas.load()['rows'])} statements" + (f" ({nbytes // 1024} KB)" if changed else " (unchanged)")
         if s == "md":
             recs, stt = lit.md_sync(say=say)
             return True, f"md: indexed {len(recs)} results ({stt['fetched']} fetched, {stt['failed']} failed)"

@@ -66,7 +66,7 @@ def _no_seen_log(tmp_path, monkeypatch):
 # ---- categories and speed markers (see tests/README.md) ----
 # One line per test file: new files only need an entry here (test_categories.py fails otherwise).
 CATEGORIES = {
-    "lit": "test_aac test_cards test_idents test_internal_prior test_lit test_lit_audit test_lit_eval "
+    "lit": "test_aac test_atlas test_cards test_idents test_internal_prior test_lit test_lit_audit test_lit_eval "
            "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep "
            "test_stacks test_unified test_unified_export",
     "corpus": "test_lit_corpus test_fresh_digest",

@@ -284,6 +284,33 @@ class Md(CachedIndex):
                          extra={"status_text": r.get("status_text"), "badges": r.get("status")})
 
 
+class Atlas(CachedIndex):
+    """anton's atlas of sufficient conditions for Collatz (PrincipiaMathOrg/collatz-approach-rating, site
+    principiamathorg.github.io/collatz-approach-rating; built from the project's Lean files, papers, notes and discussions;
+    curated, ratings are AI reviews). PrincipiaMathOrg/collatz-approach-rating by anton; indexed with the author's permission (Principia human chat, 17 Dec 2026); no licence file yet
+    (anton agreed in the human chat; the public snapshot carries the statement text, with that credit). `--sync` reads the latest GitHub release tag (one API call), then All-Z.csv,
+    Criteria.csv, Families.csv, Ratings.csv (~10 MB, SHA256SUMS checked) into ~/.cache/principia/atlas/<tag>/
+    (atomic rename; the same tag again downloads nothing; older tags are removed). Records: statement/sufficient-condition
+    (3,173 'All-Z' rows plus the 453 other-scope rows of Criteria.csv, scope in tags), statement/estimate (the 859
+    Individual estimates, quantity/threshold/prospect in the text), statement/family (254), statement/rated-step (the 50
+    reviewed next steps S01..); ids atlas:<atlas id>, atlas:fam:<key>. refs between records become `refs`/`part_of`/
+    `member_of` links; note, DOI and arXiv ids in the rows become `mentions` links. Lean rows carry the Lean name as
+    lean_name. Estimates.csv and Print-locations.csv add nothing (column subsets); the 39 MB zip and the PDFs are skipped.
+    Cell text is untrusted data, parsed only. Pace 1 s."""
+    peak_mb, resident_mb, net_mb = 22, 11, 10
+    name, host = "atlas", "api.github.com"
+    holds = "sufficient conditions for Collatz (statements, estimates, families, rated next steps)"
+    record_kinds = ("statement/sufficient-condition", "statement/estimate", "statement/family", "statement/rated-step")
+    trust = "curated (ratings are AI reviews)"
+    licence = "no licence file yet (indexed with the author's permission)"
+    ttl_days = 7
+    in_all = "no"
+
+    def records(self):
+        from principia import atlas
+        yield from atlas.records()
+
+
 class Reservoir(CachedIndex):
     """Lean package registry (reservoir.lean-lang.org). No search API: the package list is baked into the site's JS
     bundle, so the first use downloads it (~50 MB) and keeps a slim index (~800 packages) for 7 days. `owner/name`
@@ -302,4 +329,4 @@ class Reservoir(CachedIndex):
                          extra={"stars": row[3] if len(row) > 3 else None})
 
 
-SOURCES = [Corpus, Fc, Oam, Reservoir, Pa, Ccc, Md, Sc, Aac, Stacks]
+SOURCES = [Corpus, Fc, Oam, Reservoir, Pa, Ccc, Md, Atlas, Sc, Aac, Stacks]

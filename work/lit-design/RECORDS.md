@@ -9,7 +9,7 @@ A record is classified along four independent axes, each with its own filter. On
 | axis | values (initial) | filter |
 |---|---|---|
 | **kind**: what the thing is | `work` (a document), `statement` (one theorem, lemma, definition, conjecture or problem), `formal` (Lean declaration, file, package or repo), `internal` (our notes, parts, ledger) | `--kind` |
-| **subkind** | work: `paper`, `preprint`, `manuscript`, `thesis`, `book`, `webpage` · statement: `theorem`, `lemma`, `proposition`, `definition`, `conjecture`, `problem`, `remark`, `section` · formal: `decl`, `file`, `package`, `repo` · internal: `note`, `part`, `ledger-decl` | `--type` |
+| **subkind** | work: `paper`, `preprint`, `manuscript`, `thesis`, `book`, `webpage` · statement: `theorem`, `lemma`, `proposition`, `definition`, `conjecture`, `problem`, `remark`, `section`, atlas: `sufficient-condition`, `estimate`, `family`, `rated-step` · formal: `decl`, `file`, `package`, `repo` · internal: `note`, `part`, `ledger-decl` | `--type` |
 | **trust**: who vouches | `refereed`, `preprint`, `ai-written`, `lean-checked` (built with standard axioms), `lean-claimed` (claimed, not built by us), `reviewed` (human review, e.g. Stacks Core), `unreviewed` (e.g. Stacks Frontier), `curated` | `--trust` |
 | **status** (statements) | `open`, `proved`, `disproved`, `claimed`, `conditional`, `n/a` | `--status` |
 

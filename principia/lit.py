@@ -1888,6 +1888,11 @@ def src_md(q, n, o):
     return out
 
 
+def src_atlas(q, n, o):
+    from principia import atlas
+    return atlas.search(q, n, o)
+
+
 def md_fmt(h, snip=110):
     s = (h.get("snippet") or "")[:snip]
     bits = [h.get("md_status") or "no status badge", "AI-generated, unrefereed"]
@@ -2944,7 +2949,7 @@ def src_corpus(q, n, o):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "aac": src_aac, "stacks": src_stacks, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "atlas": src_atlas, "sc": src_sc, "aac": src_aac, "stacks": src_stacks, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
            "cites": src_cites, "refs": src_refs, "corpus": src_corpus}
 OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang", "date_from", "date_to")
 
@@ -2958,7 +2963,7 @@ def search(source, q, n=8, opts=None, refresh=False):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa", "ccc", "md", "sc", "aac", "stacks", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "pa", "ccc", "md", "atlas", "sc", "aac", "stacks", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -3428,6 +3433,9 @@ def fmt(h, width=100, snip=110):
         return ccc_fmt(h, width)
     if h["source"] == "md":
         return md_fmt(h, snip)
+    if h["source"] == "atlas":
+        from principia import atlas
+        return atlas.fmt(h, width, snip)
     if h["source"] == "sc":
         return sc_fmt(h, snip)
     if h["source"] == "aac":
@@ -3524,6 +3532,9 @@ def ready(source):
         return STACKS_LABEL + ": keyless, " + ("cards present" if STACKS_CARDS.exists() else "no cards (lit stacks --sync)")
     if source == "aac":
         return AAC_LABEL + ": keyless, " + ("cards present" if AAC_CARDS.exists() else "no cards (lit aac --sync)")
+    if source == "atlas":
+        from principia import atlas
+        return "atlas (anton; indexed with his permission): keyless, " + ("synced " + atlas.current()["tag"] if atlas.current() else "not synced (lit sync --only atlas)")
     if source == "md":
         return MD_LABEL + ": keyless, index " + ("cached" if md_index(load=False) else "not cached (lit md --sync)")
     return "keyless"
@@ -3554,6 +3565,10 @@ def not_ready(source):
         return "not-cached", "index not cached: run lit pa --sync"
     if source == "ccc" and not ccc_index(load=False):
         return "not-cached", "index not cached: run lit ccc --sync"
+    if source == "atlas":
+        from principia import atlas
+        if not atlas.current():
+            return "not-cached", "not synced: run lit sync --only atlas"
     if source == "md" and not md_index(load=False):
         return "not-cached", "index not cached: run lit md --sync"
     return None
@@ -3764,7 +3779,7 @@ def litsrc_dispatch():
     return dispatch
 
 
-LOCAL_SOURCES = ("corpus", "aac", "stacks", "sc", "pa", "ccc", "md", "reservoir")
+LOCAL_SOURCES = ("corpus", "aac", "stacks", "sc", "pa", "ccc", "md", "atlas", "reservoir")
 
 
 def local_all(q, a, opts, cmode, timings=None):
@@ -3897,7 +3912,7 @@ def main(argv=None):
     ap.add_argument("--rebuild", action="store_true", help="corpus: refetch open-access full text into work/library (public clones), then build the index")
     ap.add_argument("--dry-run", action="store_true", help="corpus --rebuild: list what would be fetched")
     ap.add_argument("--slow", action="store_true")
-    ap.add_argument("--only", metavar="A,B", help="sync: only these sources (fc,oam,sc,pa,ccc,md,reservoir,aac,stacks,corpus)")
+    ap.add_argument("--only", metavar="A,B", help="sync: only these sources (fc,oam,sc,pa,ccc,md,atlas,reservoir,aac,stacks,corpus)")
     ap.add_argument("--skip", metavar="A,B", help="sync: leave these sources out")
     ap.add_argument("--big", action="store_true", help="sync: include the big sources (oam, stacks), one at a time")
     ap.add_argument("--rotate-big", action="store_true", help="sync: after the small ones, refresh only the stalest big source")
@@ -4033,6 +4048,18 @@ def main(argv=None):
                 return 1
             print(f"sc: {len(recs)} entries from {SC_GH}/blob/main/CONTENTS.md" + ("" if changed else " (unchanged)"))
             return 0
+        if a.source == "atlas":
+            from principia import atlas
+            try:
+                tag, nbytes, changed = atlas.sync(say=lambda m: print(m, flush=True), force=a.refresh)
+            except Unavailable as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"atlas: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print(f"atlas: {tag}, {len(atlas.load()['rows'])} statements" + ("" if changed else " (unchanged)"))
+            return 0
         if a.source == "md":
             try:
                 recs, st = md_sync(refresh_all=a.refresh, limit=a.limit, say=lambda m: print(m, flush=True))
@@ -4045,7 +4072,7 @@ def main(argv=None):
             print(f"md: indexed {len(recs)} results from {MD}/sitemap.xml ({st['fetched']} fetched, {st['failed']} failed)")
             return 0
         if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam, pa, ccc, md, sc, aac and stacks sources only", file=sys.stderr)
+            print("lit: --sync applies to the fc, oam, pa, ccc, md, atlas, sc, aac and stacks sources only", file=sys.stderr)
             return 2
         from principia import lit_cover
         need = lit_cover.disk_refusal(a.source)

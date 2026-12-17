@@ -11,7 +11,8 @@ from principia import lit, litsrc
 from principia.litsrc import base, dispatch, docs, local, seen
 
 VALID = {"work": {"paper", "preprint", "manuscript", "thesis", "book", "webpage"},
-         "statement": {"theorem", "lemma", "proposition", "definition", "conjecture", "problem", "remark", "section"},
+         "statement": {"theorem", "lemma", "proposition", "definition", "conjecture", "problem", "remark", "section",
+                       "sufficient-condition", "estimate", "family", "rated-step"},
          "formal": {"decl", "file", "package", "repo"}, "internal": {"note", "part", "ledger-decl"}}
 NAMES = list(lit.SOURCES)
 

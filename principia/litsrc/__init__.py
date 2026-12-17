@@ -8,7 +8,7 @@ from principia.litsrc.base import (CORE, RESULT_HOOKS, CachedIndex, CardFile, Cl
 
 _CLASSES = {c.name: c for c in live.SOURCES + gh.SOURCES + local.SOURCES}
 ORDER = ["arxiv", "zbmath", "mo", "mse", "oeis", "crossref", "loogle", "leansearch", "fc", "oam", "reservoir", "pa", "ccc",
-         "md", "sc", "aac", "stacks", "hex", "rst", "anon", "gh", "ghrepo", "tc", "axiom", "palomar", "lts", "s2",
+         "md", "atlas", "sc", "aac", "stacks", "hex", "rst", "anon", "gh", "ghrepo", "tc", "axiom", "palomar", "lts", "s2",
          "openalex", "exa", "cites", "refs", "corpus"]  # == lit.SOURCES order (tests check)
 REGISTRY = {n: _CLASSES[n]() for n in ORDER}
 

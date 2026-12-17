@@ -52,7 +52,7 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY") and v:
             globals()[k.strip()] = float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "ccc", "pa", "reservoir")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
 WORK_EXT = (".md", ".tex", ".lean")
@@ -1224,7 +1224,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="principia lit index", description="the unified local index (#276)")
     ap.add_argument("--build", action="store_true", help="build / refresh (incremental; default when the index is missing)")
     ap.add_argument("--rebuild", action="store_true", help="reingest every source")
-    ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,ccc,pa,reservoir,notes,work)")
+    ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,atlas,ccc,pa,reservoir,notes,work)")
     ap.add_argument("--stats", action="store_true", help="record counts by source/kind, chunks, same_as groups (default)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--export-public", metavar="OUT.jsonl.gz", help="write the public snapshot (principia/unified_export.py)")
