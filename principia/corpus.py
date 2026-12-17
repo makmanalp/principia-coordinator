@@ -216,8 +216,8 @@ class Index:
         if p is None:
             p = []
             for s in r.get("statements") or []:
-                p += [(_stmt_label(s), m.group(1)) for m in NUM.finditer(s.get("text") or "")]
-            p += [("abstract", m.group(1)) for m in NUM.finditer(r.get("abstract") or "")]
+                p += [(_stmt_label(s), m.group(1)) for m in num_iter(s.get("text") or "")]
+            p += [("abstract", m.group(1)) for m in num_iter(r.get("abstract") or "")]
             p += [("constants list", c) for c in r.get("constants") or []]
             p = self._pool[id(r)] = [(w, v, v.strip(".")) for w, v in p]
         return p
@@ -795,9 +795,53 @@ def _ndigits(s):
     return sum(c.isdigit() for c in s)
 
 
+_ID_SCHEMES = ("doi", "arxiv", "zbmath", "mr", "zenodo", "openalex", "isbn", "orcid", "hal")
+_BARE_ARXIV = re.compile(r"(?<![\w.])\d{2}(?:0[1-9]|1[0-2])\.\d{4,5}(?:v\d+)?(?![\w.]*\d)")  # 0910.1944 without the arXiv: prefix
+
+
+def mask_ids(text):
+    """text with arXiv ids, DOIs, Zbl/MR numbers, ISBNs, ORCIDs and SHA-like hex runs blanked out, so that
+    constants_of / NUM do not read '0910.1944', '10.4236' or '0567.10006' as numeric constants."""
+    from principia import idents
+    text = text or ""
+    spans = []
+    for name in _ID_SCHEMES:
+        spans += [m.span() for m in idents.SCHEMES[name].find.finditer(text)]
+    spans += [m.span() for m in _BARE_ARXIV.finditer(text)]
+    spans += [m.span() for m in re.finditer(r"\b[0-9a-f]{20,}\b", text, re.I)]
+    if not spans:
+        return text
+    out = list(text)
+    for a, b in spans:
+        out[a:b] = " " * (b - a)
+    return "".join(out)
+
+
+_BARS = re.compile(r"(?<![\w])_+(?:\s+_+)+(?![\w])|_{3,}")  # OCR'd fraction bars: "3 4 _ _", "______"
+
+
+def junk_statement(text):
+    """Is an extracted statement mostly OCR garbage (fraction-bar underscores, words glued together, hardly any letters)?
+    Such text matches nothing honestly and, long and full of the query's symbols, can outrank the right page."""
+    ns = re.sub(r"\s", "", text or "")
+    if not ns:
+        return True
+    toks = (text or "").split()
+    if _BARS.search(text):
+        return True
+    if sum(c.isalpha() for c in ns) / len(ns) < 0.3:
+        return True
+    return len(toks) >= 12 and sum(1 for w in toks if len(re.sub(r"[^A-Za-z]", "", w)) >= 20) / len(toks) > 0.1
+
+
+def num_iter(text):
+    """NUM matches of text outside id-shaped spans."""
+    return NUM.finditer(mask_ids(text))
+
+
 def constants_of(text):
     out = []
-    for m in NUM.finditer(text or ""):
+    for m in num_iter(text):
         s = m.group(1)
         if "." in s and _ndigits(s) < 4:
             continue

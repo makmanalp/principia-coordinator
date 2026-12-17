@@ -18,7 +18,7 @@ fts (title / text / statements / tags; contentless, porter), body (chunks; conte
 Text goes through textfold.fts_text at index AND query time (accents, dashes, Collatz-map spellings -> 3xp1).
 Nothing is dropped at ingestion: off-topic senses (Collatz-Wielandt) become a signal and a red flag.
 Dedupe: records of kind work sharing a strong id (doi, arxiv, zenodo, openalex W, isbn) get one `grp`; papers with no
-strong id in common but the same normalised title + year join a group flagged weak (grp_weak=1).
+strong id in common but the same normalised title, overlapping authors and years within 2 (weak_twin) join a group flagged weak (grp_weak=1).
 
 Ranking (Index.search): bm25 over fts (title 3, text 1, statements 1.5, tags 0.5) + a saturating body term
 W_BODY*b/(1+b/BODY_CAP) + phrase bonus, times the quality weight 1 + QW*(quality-0.5). quality() is documented below.
@@ -204,6 +204,54 @@ def first_author(title, source, authors):
         a = re.split(r",| and ", m.group("au"))[0] if m else ""
     a = textfold.fold(a).strip()
     return re.sub(r"[^a-z]", "", a.split()[-1]) if a.split() else ""
+
+
+def author_tokens(title, source, authors):
+    """Folded name tokens (>= 3 letters) of every author; for a corpus record without an authors list, those of the
+    'Author, Author (year) Title' prefix. Surname-first and surname-last name orders both land in the same set."""
+    names = list(authors or [])
+    if not names and source == "corpus":
+        m = _CITE.match(title or "")
+        names = re.split(r",| and ", m.group("au")) if m else []
+    out = set()
+    for a in names:
+        out |= {w for w in re.sub(r"[^a-z ]", " ", textfold.fold(a)).split() if len(w) >= 3}
+    return out
+
+
+def _tok_close(a, b):
+    if a == b:
+        return True
+    if len(a) < 6 or len(b) < 6 or abs(len(a) - len(b)) > 1:
+        return False
+    if len(a) == len(b):
+        return sum(x != y for x, y in zip(a, b)) <= 1
+    a, b = sorted((a, b), key=len)
+    return any(b[:i] + b[i + 1:] == a for i in range(len(b)))  # one letter dropped: Domenici / Dominici
+
+
+def authors_overlap(x, y):
+    return any(_tok_close(a, b) for a in x for b in y)
+
+
+YEAR_WINDOW = 2          # journal vs preprint, Zenodo versions: same title, years this close
+LONG_TITLE = 45          # normalised characters (norm_title caps at 60): a title this specific identifies the work in any year
+SHORT_OK = 25            # below this a title is generic ("Collatz conjecture"): never a twin by title
+
+
+def weak_twin(t, y1, a1, y2, a2):
+    """Are two work records (same normalised title t, years y1/y2 or None, author-token sets a1/a2) the same work?"""
+    if len(t) < SHORT_OK:
+        return False
+    known = bool(a1) and bool(a2)
+    if known and not authors_overlap(a1, a2):
+        return False
+    if known:
+        if y1 and y2:
+            return abs(y1 - y2) <= YEAR_WINDOW or len(t) >= LONG_TITLE
+        return len(t) >= LONG_TITLE  # a year is missing, authors and a long identical title agree
+    # an author list is missing on one side (an oam/ccc card): only a long title in the same or adjacent year
+    return len(t) >= 40 and bool(y1) and bool(y2) and abs(y1 - y2) <= 1
 
 
 def paper_title(r):
@@ -969,7 +1017,7 @@ class Builder:
         work = {}
         for rid, ids, title, src, yr, au in self.db.execute(
                 "SELECT id, ids, title, source, year, authors FROM records WHERE kind='work'"):
-            work[rid] = (title, src, yr, first_author(title, src, json.loads(au or "[]")))
+            work[rid] = (title, src, yr, author_tokens(title, src, json.loads(au or "[]")))
             parent.setdefault(rid, rid)
             for sch, v in idents.strong_ids(json.loads(ids or "{}")):
                 byid.setdefault((sch, v), []).append(rid)
@@ -978,15 +1026,18 @@ class Builder:
                 union(rids[0], r)
         weak = set()
         bytitle = {}
-        for rid, (title, src, yr, fa) in work.items():
+        for rid, (title, src, yr, au) in work.items():
             t = norm_title(title_notice(paper_title({"title": title, "source": src}))[0])
-            if len(t) >= 25 and yr and fa:
-                bytitle.setdefault((t, yr, fa), []).append(rid)
-        for rids in bytitle.values():
-            for r in rids[1:]:
-                if find(r) != find(rids[0]):
-                    weak.update((r, rids[0]))
-                    union(rids[0], r)
+            if len(t) >= SHORT_OK:
+                bytitle.setdefault(t, []).append((rid, yr, au))
+        for t, rows in bytitle.items():
+            if len(rows) < 2 or len(rows) > 60:
+                continue
+            for i, (r1, y1, a1) in enumerate(rows):
+                for r2, y2, a2 in rows[i + 1:]:
+                    if find(r1) != find(r2) and weak_twin(t, y1, a1, y2, a2):
+                        weak.update((r1, r2))
+                        union(r1, r2)
         self.db.execute("UPDATE records SET grp=id, grp_weak=0")
         rows = [(find(r), int(r in weak), r) for r in work if find(r) != r or r in weak]
         self.db.executemany("UPDATE records SET grp=?, grp_weak=? WHERE id=?", rows)
@@ -1360,14 +1411,24 @@ class Index:
             if not collapse and ts is not None and any(o["id"] == r["id"] for o in out):
                 continue
             if collapse and r["parent"] and not explicit_kind:
-                key = r["parent"]
+                key = self.grp_of(r["parent"])  # a statement joins its paper's twin group, not just the parent record
             if collapse and key in seen:
                 h = seen[key]
                 if h["id"] == r["id"]:
                     continue  # a pinned status hit met again in the ordinary list
+                if (h["kind"] == "work" and r["kind"] == "work" and h["source"] != "corpus" and r["source"] == "corpus"
+                        and not h.get("via")):
+                    # the refereed record heads its group, not the ccc/oam/zenodo copy that happened to score first
+                    nh = self.hit(r, h["score"], h["snippet_label"], h["snippet"], terms, h["text_score"])
+                    nh["sources"] = h["sources"]
+                    nh["also"] = h["also"] + [h["id"]]
+                    seen[key] = nh
+                    out[out.index(h)] = nh
+                    h = nh
                 if r["source"] not in h["sources"]:
                     h["sources"].append(r["source"])
-                h["also"].append(r["id"])
+                if r["id"] != h["id"]:
+                    h["also"].append(r["id"])
                 continue
             snip_label, snip = "", ""
             if ts is None:
@@ -1383,6 +1444,13 @@ class Index:
             if len(out) >= n:
                 break
         return out
+
+    def grp_of(self, rid):
+        c = self.__dict__.setdefault("_grp_cache", {})
+        if rid not in c:
+            row = self.db.execute("SELECT grp FROM records WHERE id=?", (rid,)).fetchone()
+            c[rid] = (row[0] if row and row[0] else None) or rid
+        return c[rid]
 
     def status_pins(self, q, f, res):
         """For a query shaped like a full-proof claim (credibility.claim_query), the STATUS_K most-cited on-topic refereed

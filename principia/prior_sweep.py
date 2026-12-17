@@ -12,7 +12,8 @@ Off-topic filter (default on): papers whose title/abstract has no Collatz-type t
 --order IDS_FILE: sweep the listed note ids first, in that order (one id per line, first column); --only-listed skips the rest.
 --since-last (default when no --since; --resume is the same and also keeps the done ids with --since) reads/updates log/prior_sweep.json: {"last": ISO, "swept": [note ids]}.
 Notes come from the small server-side search (GET /api/collatz/notes?since=) and one GET /api/collatz/note per
-new note; nothing pages whole channels. Output: a candidates TSV (score >= --min-score) and a short summary.
+new note; nothing pages whole channels. Output: a candidates TSV (score >= --min-score) and a short summary ending in a
+"repeat winners" line (the papers that topped the most notes this run, with counts; a hub paper is a symptom).
 Index: the unified local index when built (principia/unified.py: claims also match aac, Stacks, fc, oam, sc, md, ccc, pa and
 reservoir records; constants match corpus papers), else the corpus index; PRINCIPIA_LIT_ENGINE=old forces the corpus one.
 Procedure for the sweep worker: docs/PRIOR-SWEEP.md. A miss is not novelty; a hit only means "read the paper".
@@ -177,7 +178,7 @@ def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic):
 
 
 def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", state_path=None, search=None,
-          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True, ontopic=False, dropped=None, workers=1):
+          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True, ontopic=False, dropped=None, workers=1, wins_out=None):
     """Return (rows_over_threshold, n_swept, scores, new_state).
 
     With tsv_path the sweep is incremental: after every note its candidate row is appended to that TSV and the
@@ -240,6 +241,8 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     if pool:
         pool.close()
         pool.join()
+    if wins_out is not None:
+        wins_out.update(wins)
     rows.sort(key=lambda r: -r["score"])
     last = max([n.get("created_at") or 0 for n in notes] + [0])
     if skipped:  # keep the high-water mark below the first failure so the next run fetches it again
@@ -248,6 +251,14 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     if not last and not st["last"]:
         new["last"] = since
     return rows, len(notes) - len(skipped), scores, new
+
+
+def repeat_footer(wins, top=5):
+    """One line: the papers that topped the most notes this run ('repeat winners', a hubness symptom), with counts."""
+    best = [(p, c) for p, c in sorted(wins.items(), key=lambda kv: (-kv[1], kv[0])) if c >= 2][:top]
+    if not best:
+        return "repeat winners: none (no paper topped two notes)"
+    return "repeat winners: " + "; ".join(f"{p[:60]} x{c}" for p, c in best) + f" (damped past {REPEAT_K} notes)"
 
 
 def tsv(rows):
@@ -293,9 +304,9 @@ def main(argv):
     if not o["since"]:
         o["since_last"] = True
     out = o["out"] or str(paths.LOG / "prior_sweep_candidates.tsv")
-    dropped = []
+    dropped, wins = [], {}
     try:
-        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"], ontopic=o["ontopic"], dropped=dropped, workers=o["workers"])
+        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"], ontopic=o["ontopic"], dropped=dropped, workers=o["workers"], wins_out=wins)
     except Exception as e:  # noqa: BLE001
         print(f"prior --sweep: {type(e).__name__}: {e} (progress so far is saved; re-run to resume)", file=sys.stderr)
         return 1
@@ -307,6 +318,7 @@ def main(argv):
     for r in rows[:10]:
         print(f"[{r['score']:5.1f}] {r['note']} @{r['author']} {r['title'][:50]} -> {r['best_paper'][:60]} "
               f"| {r['link']} (2nd: {r['second_paper'][:30]} {r['second_score']})")
+    print(repeat_footer(wins))
     if o["show"] or dropped:
         import collections
         cnt = collections.Counter((c, l) for c, l, _ in dropped)

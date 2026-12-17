@@ -50,16 +50,19 @@ class Corpus(_Synced):
                 ids.get("doi") or "", credibility.venue_of(r.get("citation") or "")) != "repository"
             nid = r.get("key")
             sts = r.get("statements") or []
-            yield record("corpus", nid, "work", "paper" if refereed else "preprint",
+            blog = r.get("kind") == "blog"
+            yield record("corpus", nid, "work", "webpage" if blog else "paper" if refereed else "preprint",
                          trust="refereed" if refereed else "preprint", title=r.get("citation", ""),
                          text=r.get("abstract", ""), date=str(r["year"]) if r.get("year") else None,
-                         url=("https://doi.org/" + ids["doi"]) if ids.get("doi") else
+                         url=("https://doi.org/" + ids["doi"]) if ids.get("doi") else ids.get("url") if blog else
                          ("https://arxiv.org/abs/" + ids["arxiv"]) if ids.get("arxiv") else None,
                          links=[("same_as", f"{k}:{v}") for k, v in sorted(ids.items()) if k in ("doi", "arxiv", "oa")],
                          extra={"doi": ids.get("doi"), "arxiv": ids.get("arxiv"), "openalex": ids.get("oa"),
                                 "has_fulltext": r.get("fulltext") == "y", "library_key": r.get("library_key"),
                                 "cited_by_count": r.get("cited_by_count"), "n_statements": len(sts), "hop": r.get("hop")})
             for i, s in enumerate(sts):
+                if corpus.junk_statement(s.get("text")):
+                    continue  # OCR garbage (fraction bars, glued words): not a statement anyone could match honestly
                 sub = (s.get("kind") or "theorem").lower()
                 yield record("corpus", f"{nid}#{s.get('num') or i}", "statement",
                              sub if sub in ("theorem", "lemma", "proposition", "definition", "conjecture", "remark")

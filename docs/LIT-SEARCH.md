@@ -242,10 +242,13 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
   `principia/idents.py` (doi, arxiv, zenodo, openalex, s2, zbmath, mr, hal, isbn, orcid, oeis, stacks, lean, github,
   principia, url; email is local-only, never exported).
 - **Dedupe.** Work records sharing a strong id (doi, arxiv, zenodo, OpenAlex W, isbn) show once with `[corpus+ccc]`;
-  same normalised title + year + first author joins as a weak group, after a notice prefix ("RETRACTED ARTICLE:",
+  same normalised title (25+ characters) with overlapping authors and years within 2 (any year for a title of 45+ characters; an
+  author-less card needs a 40+ character title in the same or adjacent year) joins as a weak group, after a notice prefix ("RETRACTED ARTICLE:",
   "Erratum to", "Corrigendum to", ...) is stripped; the notice stays a signal (`retracted` red flag on the whole group,
   `erratum`). Corpus statements and Stacks Lean declarations fold
-  into their paper / tag unless you filter on kind.
+  into their paper / tag unless you filter on kind (a statement collapses into its paper's whole twin group, and the
+  refereed corpus record heads a group over its ccc/oam/zenodo copies). Statements that are mostly OCR garbage (fraction-bar
+  underscores, glued words, hardly any letters) are not indexed.
 - **`lit all`**: the local part comes from the index; live hits are re-scored with its document frequencies (scale fitted
   per query on the local hits) so local + live are one ranked list; live hits gain `record_kind`, `subkind`, `trust`,
   `signals`, `red_flags` in `--json`.

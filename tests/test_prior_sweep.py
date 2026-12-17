@@ -300,3 +300,15 @@ def test_workers_two_gives_the_same_rows(tmp_path, monkeypatch):
     one = ps.sweep(workers=1, **kw)
     two = ps.sweep(workers=2, **kw)
     assert [r["note"] for r in one[0]] == [r["note"] for r in two[0]] and one[1] == two[1] == 6
+
+
+def test_repeat_winner_footer(tmp_path):
+    notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(6)]
+    pr = lambda text, n=8: ([(R("Winner (2026) W"), 100.0, ["constant matches"])], [], [])  # noqa: E731
+    wins = {}
+    ps.sweep(since="2023-01-01T00:00:00Z", since_last=False, search=lambda *a, **k: {"notes": notes},
+             body_fn=lambda nid: "x", prior_fn=pr, min_score=30, progress=0, wins_out=wins)
+    assert list(wins.values()) == [6]
+    line = ps.repeat_footer(wins)
+    assert line.startswith("repeat winners: ") and "x6" in line and "Winner (2026) W" in line
+    assert ps.repeat_footer({"A": 1}).startswith("repeat winners: none")

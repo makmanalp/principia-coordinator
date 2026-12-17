@@ -402,3 +402,42 @@ def test_statement_hits_name_their_paper(tmp_path):
 def test_short_cite():
     c = U.short_cite("Jeffrey C. Lagarias (1985) The 3x+1 problem. Amer. Math. Monthly")
     assert c.startswith("Lagarias 1985: The 3x+1 problem")
+
+
+def test_statement_collapses_into_its_papers_twin_group_and_corpus_heads_it(tmp_path):
+    """The group root is the ccc card (smallest id): the paper must not show twice (card + its statement) and the
+    refereed corpus record, not the card, labels the hit."""
+    b = U.Builder(tmp_path / "t.sqlite", log=lambda m: None)
+    doi = "10.1017/fmp.2022.8"
+    b.insert(_paper("Tao2022", "Almost all orbits of the Collatz map attain almost bounded values", src="ccc", doi=doi,
+                    date="2022"))
+    b.insert(_paper("W9", "Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum Math Pi",
+                    "abstract", doi=doi, date="2022"))
+    b.insert(record("corpus", "W9#1.3", "statement", "theorem", trust="refereed", title="Theorem 1.3",
+                    text="almost all orbits of the Collatz map attain almost bounded values", links=[("part_of", "corpus:W9")],
+                    local_only=True))
+    b.regroup()
+    b.close()
+    ix = U.Index(tmp_path / "t.sqlite")
+    hits = ix.search("Almost all orbits of the Collatz map attain almost bounded values", 10)
+    assert hits[0]["id"] == "corpus:W9" and hits[0]["kind"] == "work"
+    assert not [h for h in hits[1:] if h["id"] in ("corpus:W9", "ccc:Tao2022", "corpus:W9#1.3")]
+    ix.close()
+
+
+def test_weak_twin_year_window_and_author_overlap():
+    t = U.norm_title("Efficient exhaustive verification of the Collatz conjecture using DSP")
+    a = U.author_tokens("Yasuaki Ito, Koji Nakano (2011) X", "corpus", [])
+    assert U.weak_twin(t, 2010, a, 2011, a)                                  # preprint vs journal year
+    assert U.weak_twin(t, 2004, {"simons"}, 2005, {"john", "simons"})
+    assert not U.weak_twin(t, 2004, {"simons"}, 2005, {"other"})             # same title, different authors
+    assert U.weak_twin(t, 2004, {"simons"}, 2012, {"simons"})                # a long identical title: any year
+    short = U.norm_title("Collatz conjecture")
+    assert not U.weak_twin(short, 2020, {"smith"}, 2020, {"smith"})          # generic titles never merge
+    mid = U.norm_title("A note on the Collatz problem and cycles")
+    assert U.weak_twin(mid, 2001, {"smith"}, 2003, {"smith"}) and not U.weak_twin(mid, 2001, {"smith"}, 2008, {"smith"})
+    assert U.weak_twin(t, 2026, set(), 2026, {"ito"})                        # an author-less card, same year, long title
+    assert not U.weak_twin(mid, 2026, set(), 2026, {"ito"})                  # ... but not a mid-length one
+    assert U.authors_overlap({"domenici"}, {"dominici"}) and not U.authors_overlap({"lagarias"}, {"lagerias2"})
+    p = U.author_tokens("", "ccc", ["MARIO SOUSA PEREIRA"])
+    assert U.authors_overlap(p, U.author_tokens("Sousa Pereira Mario, Mazzoni Enzo (2026) T", "corpus", []))

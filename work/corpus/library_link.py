@@ -4,7 +4,7 @@
   library_link.py link        join library folders that no corpus record points to (by arXiv id, DOI, then title)
   library_link.py statements  extract statements for journal/arXiv full-text records that have none (--refresh-all: every record)
   library_link.py abstracts   fill empty abstracts of important papers from OpenAlex, then Crossref (network, >= 1 s apart; most classics have none published, and none is invented)
-  library_link.py extras      add the classic metadata-only records in EXTRAS (Everett 1977, Conway 1972, Allouche 1979)
+  library_link.py extras      add the classic metadata-only records in EXTRAS (Everett 1977, Conway 1972, Allouche 1979, Bohm-Sontacchi 1978, Tao's 2011 blog post, Lagarias-Odlyzko 1985)
   library_link.py all         link + statements + extras (no network)
 
 Options: --index PATH (default work/corpus/INDEX.jsonl), --library DIR (default work/library), --apply, --json.
@@ -13,6 +13,13 @@ shipped in the public table must be what the publisher/OpenAlex/Crossref publish
 import argparse, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+from principia.corpus import junk_statement  # noqa: E402
+
+
+def good_statements(t):
+    return [s for s in extract.statements(t) if not junk_statement(s["text"])]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DOI = re.compile(r"\b(10\.\d{4,9}/[^\s\"'<>),;]+)", re.I)
@@ -34,6 +41,21 @@ EXTRAS = [
      "citation": "Jean-Paul Allouche (1979) Sur la conjecture de \"Syracuse-Kakutani-Collatz\". Seminaire de Theorie des Nombres de Bordeaux 1978-1979, expose 9, 15 pp.",
      "ids": {"oa": "W7249337711"}, "cited_by_count": 0,
      "note": "Lagarias bib I item 2 (MR 81g:10014); OpenAlex holds only a zbMATH Open stub"},
+    {"key": "W7248939990", "year": 1978, "refereed": "y",
+     "citation": "Corrado Böhm, Giovanna Sontacchi (1978) On the existence of cycles of given length in integer sequences like x_{n+1} = x_n/2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise. Atti Accad. Naz. Lincei Rend. Cl. Sci. Fis. Mat. Natur. (8) 64, 260-264",
+     "ids": {"oa": "W7248939990"}, "cited_by_count": 2,
+     "abstract": "The cycle equation of the 3x+1 map: a cycle with m odd steps and k halvings satisfies n (2^k - 3^m) = sum over i of 3^(m-1-i) 2^(a_i), so 2^k - 3^m divides that sum (and n is determined by the parity word). Metadata-only record; this description is ours, from the Lagarias annotated bibliography (item 26, MR 83h:10030) and later citations; no abstract is published.",
+     "note": "volume, pages and title checked against Lagarias bib I item 26 (MR 83h:10030), three later reference lists, and OpenAlex (W7248939990, a zbMATH Open stub)"},
+    {"key": "web:tao-2011-collatz-littlewood-offord", "year": 2011, "refereed": "n", "kind": "blog",
+     "citation": "Terence Tao (2011) The Collatz conjecture, Littlewood-Offord theory, and powers of 2 and 3. What's new (blog), 25 August 2011",
+     "ids": {"url": "https://terrytao.wordpress.com/2011/08/25/the-collatz-conjecture-littlewood-offord-theory-and-powers-of-2-and-3/"},
+     "cited_by_count": 0,
+     "abstract": "Blog post. A counterexample to the weak Collatz conjecture needs k >= 1 and exponents 0 = a_1 < ... < a_{k+1} with (2^{a_{k+1}} - 3^k) n = 3^{k-1} 2^{a_1} + ... + 2^{a_k}. Heuristically each of the binomial(a-1, k-1) choices of exponents is divisible by q = 2^a - 3^k with probability 1/q, so the expected number of counterexamples is sum over a, k of binomial(a-1, k-1)/(2^a - 3^k); with Baker's theorem (q >> 2^a / a^C) and Stirling the terms decay geometrically, so one expects finitely many, probably none. Also on Littlewood-Offord theory for these sums. Description by the project, from the page.",
+     "note": "title, author and date read on the page (terrytao.wordpress.com, 25 Aug 2011); a blog post, not refereed"},
+    {"key": "W2150780437", "year": 1985, "refereed": "y",
+     "citation": "Jeffrey C. Lagarias, Andrew M. Odlyzko (1985) Solving low-density subset sum problems. Journal of the ACM 32(1), 229-246",
+     "ids": {"doi": "10.1145/2455.2461", "oa": "W2150780437"}, "cited_by_count": 446,
+     "note": "OpenAlex W2150780437 (JACM 32(1):229-246). Kept as the lattice-reduction (knapsack) reference for the question of knapsack methods on the cycle equation (findings note n-38afa4c760); it does not mention Collatz itself"},
 ]
 
 
@@ -191,7 +213,7 @@ def cmd_link(recs, a):
         if a.apply:
             t = lib_text(a.library, d)
             tgt = byk[r["key"]]
-            tgt.update(library_key=d, fulltext="y", access="library", statements=extract.statements(t), constants=extract.constants(t))
+            tgt.update(library_key=d, fulltext="y", access="library", statements=good_statements(t), constants=extract.constants(t))
     for d, why in unmatched:
         print(f"NOLINK {d:39} {why}")
     for d, why in skipped:
@@ -220,7 +242,7 @@ def cmd_statements(recs, a):
         if not t:
             continue
         total += 1
-        st = extract.statements(t)
+        st = good_statements(t)
         old = r.get("statements") or []
         if old and not a.refresh_all:
             continue  # records that already have statements keep them (their ranks were tuned on those lists)
@@ -319,6 +341,10 @@ def cmd_extras(recs, a):
         rec = {"key": e["key"], "citation": e["citation"], "year": e["year"], "refereed": e["refereed"], "ids": e["ids"],
                "hop": 1, "seed": False, "cited_by_count": e["cited_by_count"], "seeds_citing_or_cited": 0, "abstract": "",
                "fulltext": "n", "access": "metadata-only", "statements": [], "constants": []}
+        if e.get("abstract"):
+            rec["abstract"], rec["abstract_src"] = e["abstract"], "curated description"
+        if e.get("kind"):
+            rec["kind"] = e["kind"]
         print(f"extras: add {e['key']} {e['citation'][:90]}")
         n += 1
         if a.apply:

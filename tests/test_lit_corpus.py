@@ -430,3 +430,15 @@ def test_parent_row_does_not_carry_its_statements(idx, tmp_path, monkeypatch):
         assert stm and stm[0]["parent_title"].startswith("Lagarias 1985")
     finally:
         ix.close()
+
+
+def test_ids_are_not_constants_and_ocr_junk_statements_are_flagged():
+    from principia import corpus
+    got = corpus.constants_of("arXiv:0910.1944, 2603.11066, doi 10.4236/ijcm.2013.1, Zbl 0567.10006, hal-01234567, "
+                              "gamma = 0.6180339 and 1.5849625, N = 123456, 1909.03562v2")
+    assert got == ["0.6180339", "1.5849625", "123456"]
+    assert corpus.constants_of("the 1.5849625 constant, in 1909.0356") == ["1.5849625"]
+    # Applegate-Lagarias 1995 I "Conjecture B": OCR'd fraction bars; and glued words
+    assert corpus.junk_statement("For each a (mod 3), nk (a)= k( 1 + o( 1 ) ) 3 4 _ _ as k -> inf (1.5) For a not in a cycle")
+    assert corpus.junk_statement("ImpossibilityofamonotonesinglestridestrongLyapunovfunction LetW beastrictlyincreasingfunctionfromtheoddpositiveintegers Thentheredoesnotexistanymonotonestrongfunction Proofbycontradictionusingtheparityvectorofthewords ofthisform a b c d e f g")
+    assert not corpus.junk_statement("For each a not 0 mod 3 there is a positive constant ca such that pi_a(x) >= ca x for all x >= a, and max_value(k) holds")

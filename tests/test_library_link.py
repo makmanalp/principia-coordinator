@@ -74,7 +74,9 @@ def test_apply_writes_link_and_extras_idempotent(tmp_path):
     rows = [json.loads(x) for x in idx.read_text().splitlines()]
     assert rows[0]["library_key"] == "e" and rows[0]["fulltext"] == "y" and rows[0]["statements"][0]["num"] == "2.1"
     keys = {r["key"] for r in rows}
-    assert {"W2013547425", "W7248892298", "W7249337711"} <= keys
+    assert {"W2013547425", "W7248892298", "W7249337711", "W7248939990", "W2150780437", "web:tao-2011-collatz-littlewood-offord"} <= keys
+    blog = next(r for r in rows if r["key"].startswith("web:tao"))
+    assert blog["kind"] == "blog" and blog["ids"]["url"].startswith("https://terrytao.wordpress.com/2011/08/25/") and blog["abstract"]
     ll.main(args + ["--apply"])
     assert len(idx.read_text().splitlines()) == len(rows)
 
