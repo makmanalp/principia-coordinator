@@ -58,6 +58,7 @@ Post `collatz_part_update` (Goal / Did / Result / Next) when you start, then at 
 - [ ] Long visible work (someone is waiting, total > ~30 min): one short progress update in the thread, as a reply to the "on it", at the first milestone (what's running, what's checked, ETA, what's next). One per hour at most; skip it if the coordinator says it already posted one.
 - [ ] Note has a reader where there is one: link the thread, part or question it answers, and reply there. A small follow-up to your own earlier note goes in as an erratum or addendum to that note. A finding that stands on its own is fine as a new note; don't pad, split or cross-post for visibility.
 - [ ] At most 30 checks waiting per account (round-robin queue since 12 Dec).
+- [ ] Data you generated: outputs over ~2 MB go in `work/<run>/out/`, compressed (`.gz`; don't also commit the raw copy), with a `SHA256SUMS` beside them. The run folder gets a short README naming the command that regenerates them, and one row in `DATA.md` (path, size, sha256, source note). Scratch and caches stay in the scratchpad.
 
 Then, as your very last tool call: `./p finish <YourName> <lean|thinking|exploration> <part-id|none> <landed|done|released|blocked> "<one-line result with note ids>"` (logs cost, appends NOTES.md and the digest, removes your claim, commits: the one exception to "leave the repo to the coordinator"). Then report and stop:
 
@@ -66,6 +67,7 @@ WORKER <name>
 PART <id> — <title>
 RESULT landed <path> (check <id>) | done | released (<reason>) | blocked (<reason>)
 NOTE <anything the coordinator must know, or "none">
+DISK <MB your run left in the repo, e.g. `du -sh work/<your dir>`; plus any big scratch you didn't delete>
 SUMMARY <two sentences of plain-language mathematics>   (thinking track)
 JOY <one thing you enjoyed or found beautiful>          (optional)
 ```
