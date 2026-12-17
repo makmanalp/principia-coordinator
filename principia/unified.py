@@ -624,8 +624,14 @@ class Builder:
             self.db.execute("PRAGMA page_size=8192")  # fewer half-empty overflow pages for ~1 KB texts
             self.db.execute("VACUUM")
             self.db.execute("PRAGMA journal_mode=WAL")
+        from principia import unified_parts  # partitioned index (flag PRINCIPIA_INDEX=v2 at build, or already built)
+        self.parts = unified_parts.build_wanted(self.db)
+        if self.parts:
+            unified_parts.pre_schema(self.db)
         self.db.executescript(SCHEMA)
         self.db.execute("INSERT OR REPLACE INTO meta VALUES('schema',?)", (SCHEMA_VERSION,))
+        if self.parts:
+            unified_parts.schema(self.db)
         self.log = log
         self._papers = None
 
@@ -681,6 +687,9 @@ class Builder:
     def delete_where(self, where, args):
         rids = [r[0] for r in self.db.execute(f"SELECT id FROM records WHERE {where}", args)]
         self.db.execute(f"DELETE FROM fts WHERE rowid IN (SELECT rowid FROM records WHERE {where})", args)
+        if self.parts:
+            from principia import unified_parts
+            unified_parts.delete_where(self.db, where, args)
         for i in range(0, len(rids), 500):
             part = rids[i:i + 500]
             qm = ",".join("?" * len(part))
@@ -707,7 +716,7 @@ class Builder:
         self.db.execute("DELETE FROM files WHERE path=?", (path,))
 
     # -- insert
-    def insert(self, rec, statements=""):
+    def insert(self, rec, statements="", stmt_raw=""):
         for k in ("date", "url", "title", "text", "status", "trust", "updated"):
             v = rec.get(k)
             if isinstance(v, (list, tuple)):
@@ -720,6 +729,9 @@ class Builder:
         yr = None
         if rec.get("date") and str(rec["date"])[:4].isdigit():
             yr = int(str(rec["date"])[:4])
+        if self.parts:  # a record id inserted twice replaces the first: drop the first one's partition rows too
+            from principia import unified_parts
+            unified_parts.delete_where(self.db, "id=?", (rec["id"],))
         cur = self.db.execute(
             "INSERT OR REPLACE INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,"
             "signals,quality,local_only,extra,parent,grp) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -740,6 +752,10 @@ class Builder:
         self.db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
                         (rowid, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]), fold(statements),
                          fold(ftags)))
+        if self.parts:
+            from principia import unified_parts
+            unified_parts.add(self.db, rowid, rec, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]),
+                              fold(statements), fold(ftags), stmt_raw, (rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)])
         links = [(rec["id"], l["rel"], l["target"]) for l in rec.get("links") or []]
         for sch, vs in (rec.get("mentions") or {}).items():
             links += [(rec["id"], "mentions", f"{sch}:{v}") for v in vs if not idents.SCHEMES[sch].local_only]
@@ -807,7 +823,7 @@ class Builder:
                 self.link_stacks(recs, stmts)
             for r in recs:
                 st = "\n".join(stmts.get(r["id"], []))
-                self.insert(r, st[:STMT_FTS_MAX] if name == "corpus" else st)
+                self.insert(r, st[:STMT_FTS_MAX] if name == "corpus" else st, st if name == "corpus" else "")
             if name == "corpus":
                 nb = self.corpus_bodies(recs)
             self.db.execute("INSERT OR REPLACE INTO srcsig VALUES(?,?,?,?,?)",
@@ -1146,6 +1162,9 @@ def build(path=None, only=None, force=False, log=print):
         if any((r.get("changed") and (not light or r.get("touched", 0) > 2000)) or r.get("chunks") for r in res):
             b.db.execute("INSERT INTO fts(fts) VALUES('optimize')")
             b.db.execute("INSERT INTO body(body) VALUES('optimize')")
+            if b.parts:
+                from principia import unified_parts
+                unified_parts.optimize(b.db)
         b.close()
     db = sqlite3.connect(str(path))
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -1266,6 +1285,9 @@ class Index:
         """Notes matching an FTS expression under the usual filters (not_author, before...): rows of
         (id, author, dt, title, channel, page, consts, bm25 score), best first. For ./p prior (internal_prior)."""
         f = dict(f, kind="internal", type="note")
+        from principia import unified_parts
+        if unified_parts.active(self) and os.environ.get("PRINCIPIA_PARTS_NOTES", "0") != "0":
+            return unified_parts.note_rows(self, expr, f, limit, weights)
         where, args = self.filters_sql(f)
         sql = ("SELECT r.id, json_extract(r.authors,'$[0]'), json_extract(r.extra,'$.dt'), r.title, json_extract(r.extra,'$.channel'), "
                "json_extract(r.extra,'$.page'), json_extract(r.extra,'$.consts'), -bm25(fts,?,?,?,?) FROM fts "
@@ -1308,6 +1330,19 @@ class Index:
         return out + [self.hit(r, 0.0, r["rel"], f"{scheme}:{value}") for r in refs if r["id"] not in have]
 
     def rec_scores(self, terms, f, limit, hq=False):
+        from principia import unified_parts
+        if unified_parts.active(self):  # PRINCIPIA_INDEX=v2: per-population, per-field statistics
+            a, nt = unified_parts.BLEND, getattr(self, "_qnum", ())
+            if not a:
+                return unified_parts.rec_scores(self, terms, f, limit, hq, nt)
+            out = unified_parts.blend(unified_parts.rec_scores(self, terms, f, limit, hq),
+                                      self.rec_scores_plain(terms, f, limit, hq), a)
+            for r, s in unified_parts.num_scores(self, nt, f, limit, hq).items():  # numbers count in full, not diluted
+                out[r] = out.get(r, 0.0) + s
+            return out
+        return self.rec_scores_plain(terms, f, limit, hq)
+
+    def rec_scores_plain(self, terms, f, limit, hq=False):
         expr = match_expr(terms)
         where, args = self.filters_sql(f)
         if hq:
@@ -1349,7 +1384,8 @@ class Index:
         """{rowid: bonus} for records holding a decimal of the query (0.84 -> the phrase "0 84"; the tokenizer splits on
         the point, so the two halves alone match every "0" and every "84")."""
         decs = list(dict.fromkeys(re.findall(r"(?<![\w.])\d+\.\d+(?![\w.])", textfold.canon(q or ""))))[:4]
-        if not DEC_BONUS or not decs:
+        from principia import unified_parts
+        if not DEC_BONUS or not decs or unified_parts.active(self):  # v2 has the numeric-token field instead
             return {}
         where, args = self.filters_sql(f)
         out = {}
@@ -1362,6 +1398,14 @@ class Index:
         return out
 
     def search(self, q, n=10, filters=None, collapse=True, pool=300, qw=None):
+        from principia import numtok, unified_parts
+        self._qnum = numtok.tokens(q) if unified_parts.active(self) else ()
+        try:
+            return self._search(q, n, filters, collapse, pool, qw)
+        finally:
+            self._qnum = ()
+
+    def _search(self, q, n=10, filters=None, collapse=True, pool=300, qw=None):
         f = dict(filters or {})
         terms = terms_of(q)[:MAXTERMS]
         if not terms:
@@ -1587,6 +1631,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="principia lit index", description="the unified local index (#276)")
     ap.add_argument("--build", action="store_true", help="build / refresh (incremental; default when the index is missing)")
     ap.add_argument("--rebuild", action="store_true", help="reingest every source")
+    ap.add_argument("--parts", action="store_true", help="also build the partitioned per-population tables (implies --rebuild; "
+                    "searched with PRINCIPIA_INDEX=v2, see docs/LIT-SEARCH.md)")
     ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,atlas,ccc,pa,reservoir,notes,work)")
     ap.add_argument("--stats", action="store_true", help="record counts by source/kind, chunks, same_as groups (default)")
     ap.add_argument("--json", action="store_true")
@@ -1595,6 +1641,9 @@ def main(argv=None):
                     "(default: the latest release asset)")
     ap.add_argument("--no-snapshot", action="store_true", help="never download or import the public snapshot")
     a = ap.parse_args(argv)
+    if a.parts:
+        os.environ["PRINCIPIA_INDEX"] = "v2"
+        a.rebuild = True
     if a.no_snapshot:
         os.environ["PRINCIPIA_NO_SNAPSHOT"] = "1"
     if a.export_public or a.import_public is not None:

@@ -34,7 +34,7 @@ def test_run_query_failure_is_a_miss():
 
 def test_query_file_wellformed():
     qs = le.load_queries(ROOT / "tests" / "eval" / "lit_queries.jsonl")
-    assert 90 <= len(qs) <= 160
+    assert 90 <= len(qs) <= 200
     assert all(q.get("why") for q in qs[52:])  # every query added after the first 52 says what it guards against
     assert {q["source_scope"] for q in qs} >= {"corpus", "local", "aac", "stacks", "prior"}
     from collections import Counter

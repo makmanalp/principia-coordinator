@@ -3933,6 +3933,8 @@ def _fail_footer(a, q, entry, elapsed=None):
 
 def main(argv=None):
     av = list(sys.argv[1:] if argv is None else argv)
+    from principia import unified_parts
+    av = unified_parts.take_flag(av)  # --index v2: the partitioned index (docs/LIT-SEARCH.md)
     if av and av[0] == "cards":  # result cards: own filter flags (principia/cards.py)
         from principia import cards
         return cards.main(av[1:])
@@ -4013,7 +4015,7 @@ def main(argv=None):
     ap.add_argument("--engine", choices=("unified", "old"), help="local/corpus: the unified index (default when built) or the old per-source path")
     ap.add_argument("--no-snapshot", action="store_true", help="local/corpus: never download the public index snapshot "
                     "on first use (PRINCIPIA_NO_SNAPSHOT=1)")
-    a = ap.parse_args(argv)
+    a = ap.parse_args(av)
     if a.no_snapshot:
         os.environ["PRINCIPIA_NO_SNAPSHOT"] = "1"
     if a.engine:

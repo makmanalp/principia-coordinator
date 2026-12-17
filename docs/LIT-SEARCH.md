@@ -275,6 +275,26 @@ full-proof claim, a retraction notice, a repository deposit (Zenodo, SSRN, ...; 
 documented no-review publisher (SCIRP, ...; flagged `!! venue: low-bar publisher`), and a live card that is the same
 paper as a local record without a DOI/arXiv id (ccchallenge) is joined into the local row instead of listed twice.
 
+### Partitioned index and numeric tokens (`--index v2`, experimental, default off)
+
+The plain index keeps one `fts` table, so idf and length normalisation are shared by 117k very different rows. The v2 build
+adds a table per population (paper, web, stmt, formal, note, file) and field (title, text, stmt, tags, num), each with its own
+statistics. Field scores are summed with the usual weights; populations are merged by coverage (`PRINCIPIA_PARTS_MERGE=cov`:
+a population's scores are divided by what its title idf could give these terms, so a rare word in a small population does
+not beat a full match elsewhere); and the result is blended 70/30 with the plain index's score (`PRINCIPIA_PARTS_BLEND`,
+0 = pure v2: a little better on some rows but slower and it loses local rows). Numbers are tokens
+(`principia/numtok.py`: `0.84`, `x^{0.84}`, `21/25`, `log_2 3` = `log 3/log 2` = 1.58496 share tokens; ids, years and
+`Theorem 1.3` are not constants) and count in full, outside the blend. A paper's statements are a field of its own. Off by
+default: `PRINCIPIA_PARTS_NOTES=1` (chunked note scoring for `prior`'s note channel; it lost two `prior` rows) and
+`PRINCIPIA_PARTS_NUMPRIOR=0` (the numeric channel of `./p prior`) are knobs. The v2 `body` table also fixes a bm25 bug (below).
+
+```
+./p lit index --parts            # full rebuild with the extra tables (~4 min; index grows ~10%)
+./p lit local "x^{0.84}" --index v2      # or PRINCIPIA_INDEX=v2 in the environment; also ./p prior --index v2
+```
+An index built without `--parts` ignores the flag. `FTS5 detail=column` tables return bm25 = 0: the plain index's `body` table
+(detail=column) therefore contributes nothing to ranking; v2 builds create it with detail=full.
+
 ## Fresh clone: the public snapshot
 
 A fresh clone has no `unified.sqlite`. The first `./p lit local` / `lit corpus` / `lit index` downloads the public

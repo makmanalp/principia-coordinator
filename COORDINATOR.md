@@ -112,4 +112,15 @@ Check the build queue with `./p queue` (one small request, no MCP call). Then:
   landings drain.
 
 
+## Model choice by cost of failure (user, 17 Dec)
+
+Pick the model by how failure shows up, not by list price. Evidence: work/cost-analysis/MODEL-CHOICE-2026-12-17.md.
+
+1. **When failure is caught cheaply, go small.** That covers judging with a validator, Lean with the checker, and code with tests. Cost per success is token price × retries, and the retries are visible. Sonnet is the sweet spot; Haiku's discount mostly disappears into extra turns. On 17 Dec, 10 judge shards cost Haiku $6.92 vs Sonnet $9.97: only ~30% cheaper, with defects.
+2. **When failure is silent, go big.** For synthesis, novelty calls and critiques, a weaker model produces plausible but wrong work. That costs far more than tokens: a bad findings note, a misleading reply to anton. Fable at ~2× Opus is cheap insurance there.
+3. **Context length drives cost more than model choice.** Cache re-reads dominate long runs, so short, focused runs on any model beat one long run. This is our one-part-per-worker rule; shard big mechanical jobs small.
+4. **Opus is the middle gear:** about 3–4× Sonnet, used for design and review where judgement matters but the stakes are below Fable work.
+
+Haiku: only as one of two judges or for bulk work with a strict validator, never alone. Whenever two models do the same task, record the head-to-head (cost, defects, agreement) in the evidence file. A `./p cost model` report is backlogged.
+
 - Token cost: `ccusage session --since <YYYYMMDD> --breakdown --offline` (plan and budget details kept local).

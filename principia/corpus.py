@@ -1010,6 +1010,18 @@ def unified_prior(text, n=8):
     ix = None
     try:
         sig = _db_sig(unified.db_path())
+        from principia import unified_parts
+        if unified_parts.enabled() and os.environ.get("PRINCIPIA_PARTS_NUMPRIOR", "1") != "0":  # v2: numeric tokens, so 21/25 or x^{0.84} meets 0.84 (principia/numtok.py)
+            ix = unified.Index()
+            if unified_parts.active(ix):
+                have = {k for k, a in agg.items() if any(w.startswith("constant") for w in a["why"])}
+                for r, sc, shared in unified_parts.num_hits(ix, text, {"source": "corpus"}):
+                    rid = r["parent"] if r["kind"] == "statement" and r["parent"] else r["id"]
+                    rec = bykey.get(rid.split(":", 1)[1])
+                    if rec is not None and rid not in have:
+                        have.add(rid)
+                        add(rid, rec, min(0.5 + 0.1 * sc, 2.5), f"numeric {', '.join(shared) or 'value'} matches "
+                            f"{_short(rec.get('citation') or '')} ({r['kind']})")
         for cl in claims:
             qt = tokens(cl)
             if len(qt) < 3:
@@ -1059,6 +1071,8 @@ def _short(cite):
 
 
 def prior_main(argv):
+    from principia import unified_parts
+    argv = unified_parts.take_flag(argv)  # --index v2: the partitioned index
     if "--internal-sweep" in argv:
         from principia import internal_prior
         return internal_prior.main(argv)
