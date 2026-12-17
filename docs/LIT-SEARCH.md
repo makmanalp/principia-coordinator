@@ -57,6 +57,25 @@ For an involved question (is this known under another name? what is the prior ar
 
 Quick novelty checks (one claim, one search) don't need this; use it when the brief says exploratory, survey or prior art, or when the first pass finds near misses.
 
+## Prior-art scan (beta): `./p prior`
+
+`./p prior "<claim>"` (or `./p prior n-<note id>`) is a **one-shot starting point**, not a prior-art search. It is
+mechanical (no agent, no judgement): it splits the text into claim sentences and constants, matches them against the
+numbered statements, abstracts and titles of the corpus papers, and lists project notes that share terms, constants or
+phrases (a note id: earlier notes by other authors only; free text: notes by anyone). Use it first, then search by hand.
+
+- **What it is good at:** an exact constant (`0.96590` ~ Lagarias 1985 Thm D), a distinctive phrase, an earlier
+  project note that already said the same thing (it would have caught all four uncited repeats of n-53fc48ca0e).
+- **What it misses:** a result stated in other words or another field's vocabulary; papers whose full text we don't
+  have (statements come from a regex over open-access full text, about a third of the corpus); on a public clone it
+  sees titles and abstracts only (statements and note bodies stay local). Its paper ranking can still put weak
+  preprints that literally match above the canonical answer.
+- **So:** read every hit before citing it, and treat no hit as no evidence. A real check continues with
+  `./p lit local` (the whole index, with filters), `./p lit all` (live sources), and for anything exploratory the
+  snowball below. A novelty claim needs web sources too.
+- The nightly sweep (`./p prior --sweep`, docs/PRIOR-SWEEP.md) runs it over every new project note and posts likely
+  overlaps for a person or agent to read.
+
 ## Local corpus first
 
 `./p lit corpus "<q>" [--n N] [--brief|--long|--fulltext]` ranks the local prior-art index (`work/corpus/INDEX.jsonl`: abstracts, numbered statements, constants; full text in `work/library/*/text.txt`). It is a local cache: no rate limit, no network, no cost beyond context, so use it as often as you like and before any web source; `lit all` lists it first. `./p prior <n-id|"text">` ranks it against a note's claims and constants ("constant 0.96590 matches Lagarias 1985 Thm D"; it only ranks, read the paper). If the tool misses a need, `rg -i "<phrase>" work/corpus/INDEX.jsonl`, or `rg -i -l "<phrase>" work/library/*/text.txt` then `rg -i -C2` on one file. Keep outputs small: `-l` first, then targeted context.
