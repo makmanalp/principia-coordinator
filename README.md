@@ -27,7 +27,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 - **One offline index of ~109k records** across 13 sources: ~2,700 Collatz papers with a citation graph and
   PageRank, every Principia project note (metadata), formal-conjectures and Stacks Project Lean declarations,
   anton's approach atlas (sufficient conditions, estimates, families, rated steps), solved-conjectures, ProofAtlas,
-  ccchallenge, openai/math, the Lean package registry and more. Source by source: [docs/LIT-SOURCES.md](docs/LIT-SOURCES.md).
+  ccchallenge, openai/math, the Lean package registry and more. Source by source: [docs/LIT-SOURCES.md](docs/LIT-SOURCES.md). Real output: [docs/LIT-SHOWCASE.md](docs/LIT-SHOWCASE.md).
 - **Typed records and filters:** papers, preprints, statements, Lean declarations, notes and memos, each with a trust
   label (`refereed`, `reviewed`, `curated`, `lean-claimed`, `unreviewed`). Filter with `--kind`, `--source`, `--trust`,
   `--status`, `--min-quality`, and for notes `--before`, `--not-author`.

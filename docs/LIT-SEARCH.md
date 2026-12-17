@@ -3,6 +3,8 @@
 Appendix to `WORKER.md` §6, for literature runs. Literature reviews end with a short list of
 "X → how it could attack the open link" seeds for the next worker.
 
+Worked examples with real output: [LIT-SHOWCASE.md](LIT-SHOWCASE.md).
+
 ## Where to look, in order
 
 0. Start with `./p lit corpus "<q>"` (local prior-art index, below), then `./p lit all "<q>"`: it shows our own corpus (LOCAL: library, work/ memos, fetched Lean and notes, the formal-conjectures and openai/math snapshots) and earlier results (CACHE) before any API, then the core remote sources. Then go targeted with the "which source for what" table below (`lit <source>`), and only then read in depth.
