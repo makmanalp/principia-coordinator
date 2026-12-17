@@ -56,6 +56,14 @@ Keyless sources:
               12 h; no clone, no page scraping). Hits: title, verdict (solved/partial/consequence/supplement) + Lean
               column, area, statement, site link. --status substr; `lit sc --sync`; `lit sc --show <slug>` prints
               that result's README (raw, cached). In `lit all`
+  aac         Alpoge-Anonymous-Claude Lean results (math.mit.edu/~drew/alpoge-anon-claude; verified by Sutherland;
+              Apache-2.0 repo). Lean-checked with the three standard axioms, but whether the statements match the
+              intended mathematics is not settled. Cards in work/corpus/aac_cards.jsonl (41 published statements,
+              further theorems, ~30 most-referenced shared structures, Formal Conjectures bridges) with field and
+              topic tags (abc, heights, s-unit, ...); searchable offline. `lit aac --sync` rebuilds from the pages
+              (>= 1 s apart, raw data in the lit cache). --status statement|further|structure|bridge. CAUTION: the
+              readable edition's names had collisions across namespaces (e.g. LogRadicalBoundAbove is in fact a
+              LOWER bound on log rad(abc)); prefer the published statement names. In `lit all`
   ghrepo      GitHub repository search (gh api search/repositories): stars, updated, license (NO LICENSE flagged),
               topics, description. --owner O, --topic T, --lang L, --sort stars|updated. In `lit all`
   axiom       gh code search on the AxiomMath org, .lean files (like tc; needs authenticated `gh`)
@@ -121,7 +129,7 @@ from principia import paths
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -2111,6 +2119,80 @@ def sc_show(slug, refresh=False, maxc=6000):
     raise Unavailable(f"sc: no README.md/PROOF.md for results/{base} ({last})", "other")
 
 
+# ---------------------------------------------------------------- aac: Alpoge-Anonymous-Claude Lean results
+AAC_LABEL = ("aac (Alpoge-Anonymous-Claude Lean results, verified by Sutherland; statements Lean-checked with standard "
+             "axioms, but whether they match the intended mathematics is not settled; readable-edition names have "
+             "collision bugs, e.g. LogRadicalBoundAbove is a lower bound: prefer the published statement names)")
+AAC_CARDS = paths.ROOT / "work" / "corpus" / "aac_cards.jsonl"
+
+
+def _aac_dir():
+    return CACHE / "aac"
+
+
+def _aac_get(name, url):
+    """Fetch (paced) into the cache dir, return bytes. Untrusted data: parsed only."""
+    _pace("aac")
+    b = fetch(url)
+    _aac_dir().mkdir(parents=True, exist_ok=True)
+    (_aac_dir() / name).write_bytes(b)
+    return b
+
+
+def aac_sync(say=lambda m: None):
+    """Fetch the verification pages + explorer data into CACHE/aac, rebuild work/corpus/aac_cards.jsonl."""
+    from principia import aac
+    S = aac.SITE
+    main = _aac_get("main.html", S + "/index.html").decode("utf-8", "replace")
+    further = _aac_get("further.html", S + "/further/index.html").decode("utf-8", "replace")
+    bridges = _aac_get("bridges.html", S + "/bridges/index.html").decode("utf-8", "replace")
+    stmts, projects = aac.parse_main(main)
+    fr = aac.parse_further(further)
+    br = aac.parse_bridges(bridges)
+    atlas = aac.gunzip_json(_aac_get("atlas.json.gz", S + "/explorer/data/atlas.json.gz"))
+    names = aac.gunzip_json(_aac_get("names.json.gz", S + "/explorer/data/names.json.gz"))
+    graph = aac.gunzip_json(_aac_get("graph-zp.json.gz", f"{S}/explorer/data/views/{aac.STRUCT_VIEW}/graph.json.gz"))
+    structs = aac.rank_structures(graph, atlas, names=names.get("d"))
+    cards = aac.build_cards(stmts, fr, br, structs, projects)
+    if not stmts or not fr:
+        raise Unavailable("aac: pages parsed to no statements/further theorems (format changed?)", "site-changed")
+    aac.write_cards(cards, AAC_CARDS)
+    say(f"aac: {len(cards)} cards -> {AAC_CARDS}")
+    return cards
+
+
+def src_aac(q, n, o):
+    from principia import aac
+    cards = aac.read_cards(AAC_CARDS)
+    if not cards:
+        raise Unavailable("aac: no cards file (work/corpus/aac_cards.jsonl); run lit aac --sync", "not-cached")
+    terms = terms_of(q) if q.strip() else []
+    kind = (o.get("status") or "").lower() or None  # --status statement|further|structure|bridge
+    found = aac.search_cards(cards, terms, _need(terms) if terms else 0, kind, n)
+    out = []
+    for c in found:
+        links = c.get("links") or {}
+        url = links.get("explorer") or links.get("page") or links.get("file") or aac.SITE + "/index.html"
+        h = hit("aac", c["name"], id=c["id"], url=url, snippet=c["statement"], abstract=c["statement"])
+        h.update(label=AAC_LABEL, kind=c["kind"], project=c.get("project"), tags=c.get("tags"), fields=c.get("fields"),
+                 links=links, note=c.get("note"))
+        out.append(h)
+    return out
+
+
+def Counter_kinds(cards):
+    d = {}
+    for c in cards:
+        d[c["kind"]] = d.get(c["kind"], 0) + 1
+    return d
+
+
+def aac_fmt(h, snip=110):
+    s = (h.get("snippet") or "")[:snip]
+    return (f"[aac] {h.get('kind') or '?'} {h['title'][:80]} | {h.get('project') or ''} | tags: {','.join((h.get('tags') or [])[:5])}"
+            f" | Lean-checked, statement-fidelity not settled" + (f" | {s}" if s else "") + f"  {h.get('url') or ''}")
+
+
 S2_FIELDS = "title,year,authors,externalIds,url,tldr,abstract"
 
 
@@ -2738,7 +2820,7 @@ def src_corpus(q, n, o):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "aac": src_aac, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
            "cites": src_cites, "refs": src_refs, "corpus": src_corpus}
 OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang", "date_from", "date_to")
 
@@ -2752,7 +2834,7 @@ def search(source, q, n=8, opts=None, refresh=False):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa", "ccc", "md", "sc", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "pa", "ccc", "md", "sc", "aac", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -3221,6 +3303,8 @@ def fmt(h, width=100, snip=110):
         return md_fmt(h, snip)
     if h["source"] == "sc":
         return sc_fmt(h, snip)
+    if h["source"] == "aac":
+        return aac_fmt(h, snip)
     if h.get("status") and "ccc" in h["source"].split("+"):
         return (f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | "
                 f"{ident} | ccc: {_ccc_tail(h)}")
@@ -3238,7 +3322,7 @@ def fmt(h, width=100, snip=110):
     return line + (f" | {s}" if s else "")
 
 
-PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "anon", "pa", "md", "sc"}
+PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "anon", "pa", "md", "sc", "aac"}
 
 
 def fmt_full(h, full=False, width=None):
@@ -3276,6 +3360,8 @@ def ready(source):
         return CCC_LABEL + ": keyless, index " + ("cached" if ccc_index(load=False) else "not cached (lit ccc --sync)")
     if source == "sc":
         return SC_LABEL + ": keyless, index " + ("cached" if sc_index(load=False) else "not cached (first use fetches CONTENTS.md, ~380 KB)")
+    if source == "aac":
+        return AAC_LABEL + ": keyless, " + ("cards present" if AAC_CARDS.exists() else "no cards (lit aac --sync)")
     if source == "md":
         return MD_LABEL + ": keyless, index " + ("cached" if md_index(load=False) else "not cached (lit md --sync)")
     return "keyless"
@@ -3611,6 +3697,17 @@ def main(argv=None):
                 return 1
             print(f"ccc: indexed {len(rows)} papers from {CCC}/")
             return 0
+        if a.source == "aac":
+            try:
+                cards = aac_sync(say=lambda m: print(m, flush=True))
+            except Unavailable as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"aac: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print("aac: " + ", ".join(f"{k} {v}" for k, v in sorted(Counter_kinds(cards).items())))
+            return 0
         if a.source == "sc":
             try:
                 recs, changed = sc_sync(force=a.refresh, say=lambda m: print(m, flush=True))
@@ -3634,7 +3731,7 @@ def main(argv=None):
             print(f"md: indexed {len(recs)} results from {MD}/sitemap.xml ({st['fetched']} fetched, {st['failed']} failed)")
             return 0
         if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam, pa, ccc, md and sc sources only", file=sys.stderr)
+            print("lit: --sync applies to the fc, oam, pa, ccc, md, sc and aac sources only", file=sys.stderr)
             return 2
         msg = fc_sync() if a.source == "fc" else oam_sync()
         print(msg)
@@ -3683,7 +3780,7 @@ def main(argv=None):
             print(f"sc: network error {getattr(e, 'reason', e)}", file=sys.stderr)
             return 1
         return 0
-    if not q and not (a.source in ("ccc", "md", "sc") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)) and not (a.source == "anon" and (a.msc or a.date_from or a.date_to)):
+    if not q and not (a.source in ("ccc", "md", "sc", "aac") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)) and not (a.source == "anon" and (a.msc or a.date_from or a.date_to)):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
@@ -3713,7 +3810,7 @@ def main(argv=None):
             hid_lines.append(hidden_line({f"{k}": v for k, v in lhid.items()}, f"lit local {q!r}", "more (local)"))
         srcs = [x for x in a.sources.split(",") if x != "corpus"] if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
-            + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc"]  # fc/oam: local clone if present, else one gh call each
+            + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc", "aac"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
             + (["ccc"] if ccc_index(load=False) else []) + (["md"] if md_index(load=False) else []))
         if not a.sources:

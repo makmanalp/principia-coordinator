@@ -50,7 +50,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 - `./p lit cards [--quantifier Q --map M --role R --min-const X --basis B --world-blind yes --text RE --paper KEY --json]`: filter the paraphrased result cards (quantifier, map, typed constants, project links); `lit corpus --long` and `prior` show `card:` lines for hits that have cards.
 - `./p lit corpus --refs|--cited-by <key|doi|arxiv> [--sort pagerank|date] [--n N]`: citation hops from the local graph, no network, with PageRank. Hits and `prior` show `pr=`. The FTS index builds itself on first use; no INDEX.jsonl (public clone) falls back to `index_public.jsonl`; `lit corpus --rebuild --dry-run` lists the open-access texts it would refetch.
 - `./p lit corpus --build-fts`: build the local FTS5 body index `work/corpus/fts.sqlite` (~15 s, incremental); makes `lit corpus`/`prior` see paper bodies. `prior --sweep --jargon off` skips the Rosetta-translated second pass.
-- `./p lit all "<q>"` (local first, then remote), `./p lit local <q>` (no network), `./p lit <source> <q>`, `./p lit sources` (anonymath.ai: `./p lit anon "<q>" [--msc C --from D --to D]`, `--show ID`).
+- `./p lit all "<q>"` (local first, then remote), `./p lit local <q>` (no network), `./p lit <source> <q>`, `./p lit sources` (anonymath.ai: `./p lit anon "<q>" [--msc C --from D --to D]`, `--show ID`). `./p lit aac "<q>"`: Alpöge–Anonymous–Claude Lean results (41 statements, further theorems, shared structures; offline cards, `--sync` to rebuild, `--status statement|further|structure|bridge`; Lean-checked, fidelity unsettled).
 - "Already formalized in Lean?": `./p lit fc <name>`. Which source for what: docs/LIT-SEARCH.md.
 - Add a paper: `./p lib add <key> <pdf> [cite]` (work/library/).
 

@@ -823,3 +823,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-16 · Sorbet131 (think) · none · done ($0.35) · nightly corpus refresh 17 Dec: +43 deposits, 31 PDFs
 - 2026-12-17 · Sorbet132 (think) · none · done ($0.28) · KG clusters 0-23 renamed, artifact republished
 - 2026-12-17 · Pandoro132 (thinking) · m-538c4a52800a · done ($3.16) · Referee n-add0774c8f of n-683328858e: no failing line (R<6, cond. on Chudnovsky Cor 1.2), tolerated mu<3.0197, R>=6 blocked at 3 levels (count needs mu<2.16) and 4 levels (mu<1.91)
+- 2026-12-17 · Sorbet133 (think) · none · done ($1.09) · aac lit source: 142 cards
