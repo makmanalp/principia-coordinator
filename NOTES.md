@@ -824,3 +824,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Sorbet132 (think) · none · done ($0.28) · KG clusters 0-23 renamed, artifact republished
 - 2026-12-17 · Pandoro132 (thinking) · m-538c4a52800a · done ($3.16) · Referee n-add0774c8f of n-683328858e: no failing line (R<6, cond. on Chudnovsky Cor 1.2), tolerated mu<3.0197, R>=6 blocked at 3 levels (count needs mu<2.16) and 4 levels (mu<1.91)
 - 2026-12-17 · Sorbet133 (think) · none · done ($1.09) · aac lit source: 142 cards
+- 2026-12-17 · Sorbet135 (think) · none · done ($0.77) · AAC map: 6 usable, 10 near-miss, 85 none; note n-87f80e3561
