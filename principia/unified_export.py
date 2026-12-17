@@ -29,13 +29,14 @@ import os
 import re
 import shutil
 import sqlite3
+import subprocess
 import sys
 import tempfile
 import time
 import urllib.request
 from pathlib import Path
 
-from principia import idents, unified
+from principia import idents, paths, unified
 
 FORMAT = "1"
 REPO = "makmanalp/principia-coordinator"
@@ -181,6 +182,66 @@ def sha256_file(path):
     return h.hexdigest()
 
 
+def code_commit():
+    """HEAD of the checkout that builds the snapshot ('' when unknown). Written to the manifest as code_commit and
+    min_code (conservative: the building commit certainly reads its own snapshot); clients decide on the numbers
+    format/unified_schema and use the commit only to say what to pull.
+    PRINCIPIA_CODE_COMMIT overrides: we build in the private repo, whose hashes the public clones never see, so
+    tools/publish_index.sh passes the public repo's main HEAD (push the pubsync first, then publish)."""
+    env = os.environ.get("PRINCIPIA_CODE_COMMIT", "").strip()
+    if env:
+        return env
+    try:
+        r = subprocess.run(["git", "-C", str(paths.ROOT), "rev-parse", "HEAD"], capture_output=True, text=True,
+                           timeout=5)
+        return r.stdout.strip() if r.returncode == 0 else ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+class Incompatible(ValueError):
+    """The snapshot's data model differs from this code's. kind: 'newer' (code too old: git pull) or 'older'."""
+    def __init__(self, kind, msg):
+        super().__init__(msg)
+        self.kind = kind
+
+
+def _ver(v):
+    try:
+        return int(str(v))
+    except ValueError:
+        return None
+
+
+def compat(man):
+    """None when this code can import the manifest's snapshot, else an Incompatible. Checks format, then the unified
+    schema (absent in very old manifests: accepted)."""
+    for field, mine, what in (("format", FORMAT, "snapshot format"), ("unified_schema", unified.SCHEMA_VERSION, "index schema")):
+        theirs = man.get(field)
+        if theirs is None or str(theirs) == str(mine):
+            continue
+        a, b = _ver(theirs), _ver(mine)
+        kind = "older" if a is not None and b is not None and a < b else "newer"  # unparseable: assume the future
+        return Incompatible(kind, f"{what} {theirs} (this code reads {mine})")
+    return None
+
+
+def explain(inc, man=None, have=None):
+    """The one clear line for an Incompatible. have: built_at of the snapshot already in the index, if any."""
+    if inc.kind == "newer":
+        from principia import update_check
+        pub = update_check.is_public_checkout()
+        n = update_check.commits_behind((man or {}).get("code_commit") or "main") if pub else None
+        c = (man or {}).get("code_commit")
+        detail = ", ".join(x for x in ((f"{n} commit{'s' * (n != 1)} behind" if n else ""),
+                                       (f"needs {c[:10]}" if c else "")) if x)
+        return (f"index: the index can't update until you `git pull`" + (f" in {paths.ROOT}" if pub else " (update this checkout)")
+                + (f" ({detail})" if detail else "") + f" [{inc}]" + (f"; keeping the one from {have[:10]}" if have else ""))
+    return (f"index: the public snapshot is older than this code expects [{inc}]; "
+            + (f"keeping your index from {have[:10]}; the next nightly snapshot will replace it."
+               if have else "using the repo's own files until the next nightly snapshot (or build locally: ./p lit index --build)."))
+
+
 def manifest_path(blob):
     return Path(blob).with_name(MANIFEST)
 
@@ -205,7 +266,8 @@ def export(out, path=None, log=say):
         os.remove(tmp)
         raise ValueError(f"export refused: {len(problems)} policy violations, e.g. {problems[:3]}")
     os.replace(tmp, out)
-    man = {"format": FORMAT, "unified_schema": unified.SCHEMA_VERSION,
+    commit = code_commit()
+    man = {"format": FORMAT, "unified_schema": unified.SCHEMA_VERSION, "code_commit": commit, "min_code": commit,
            "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "file": out.name, "records": n,
            "bytes": out.stat().st_size, "sha256": sha256_file(out),
            "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES.get(s, {})}
@@ -283,66 +345,108 @@ def _work_file(rid):
     return p if p.is_file() else None
 
 
+def _drop_wal(p):
+    for suf in ("-wal", "-shm"):
+        try:
+            os.remove(str(p) + suf)
+        except OSError:
+            pass
+
+
+def _prepare(path):
+    """A scratch copy of the index next to it (empty when there is none yet) for an all-or-nothing import."""
+    tmp = Path(str(path) + ".importing")
+    _drop_wal(tmp)
+    if tmp.exists():
+        tmp.unlink()
+    if path.is_file():
+        try:
+            c = sqlite3.connect(str(path))
+            c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            c.close()
+        except sqlite3.Error:
+            pass
+        shutil.copyfile(path, tmp)
+    return tmp
+
+
 def import_snapshot(blob, path=None, manifest=None, log=say):
     """Insert a snapshot's records into the unified index (ids the index already has from local data are skipped;
     earlier snapshot records are replaced). -> dict(records, skipped, seconds)."""
     import fcntl
     t0 = time.time()
+    inc = compat(manifest) if manifest else None
+    if inc:
+        inc.manifest = manifest
+        raise inc
     if manifest and manifest.get("sha256") and sha256_file(blob) != manifest["sha256"]:
         raise ValueError("snapshot sha256 does not match its manifest")
     path = Path(path or unified.db_path())
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(str(path) + ".lock", "a") as lf:
         fcntl.flock(lf, fcntl.LOCK_EX)
-        b = unified.Builder(path, log)
-        db = b.db
-        ensure_column(db)
-        b.delete_where("from_snapshot=1", ())
-        have = {r[0] for r in db.execute("SELECT id FROM records")}
-        n = skipped = 0
-        fold = unified.fold
-        for r in read_records(blob):
-            if r["id"] in have:
-                skipped += 1
-                continue
-            have.add(r["id"])
-            ex = r.get("extra") or {}
-            text = r.get("text") or ""
-            body = _work_file(r["id"]) if r["source"] == "work" else None
-            if body:  # snippet text from the local file; the file itself goes to body chunks, not fts (see below)
-                text = body.read_text(encoding="utf-8", errors="replace")[:unified.STORE_MAX]
-            kt = " ".join(map(str, ex.get("key_terms") or []))
-            date = r.get("date")
-            yr = int(date[:4]) if date and str(date)[:4].isdigit() else None
-            cur = db.execute(
-                "INSERT INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,signals,"
-                "quality,local_only,extra,parent,grp,from_snapshot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,1)",
-                (r["id"], r["source"], r["kind"], r.get("subkind"), r.get("trust"), r.get("status", "n/a"),
-                 r.get("title", ""), text[:unified.STORE_MAX], r.get("url"), date, yr, json.dumps(r.get("authors") or []),
-                 json.dumps(r.get("tags") or []), json.dumps(r["ids"]) if r.get("ids") else None,
-                 json.dumps(r["signals"]) if r.get("signals") else None, r.get("quality"), json.dumps(ex),
-                 r.get("parent"), r["id"]))
-            # FTS5's bm25 normalises by the whole row's length, and most snapshot rows are short (metadata only):
-            # a memo's full text in fts would bury its title match, so a work file is searched through body chunks
-            db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
-                       (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
-                        fold(" ".join(map(str, r.get("tags") or [])))))
-            if body and b.add_body(r["id"], str(body)) is not None:
-                db.execute("UPDATE records SET has_body=1 WHERE rowid=?", (cur.lastrowid,))
-            if r.get("links"):
-                db.executemany("INSERT INTO links VALUES(?,?,?)", [(r["id"], l["rel"], l["target"]) for l in r["links"]])
-            rows = [(s, v, r["id"]) for s, vs in (r.get("ids") or {}).items() for v in vs]
-            if rows:
-                db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
-            n += 1
-        meta = {"snapshot_built_at": (manifest or {}).get("built_at") or "unknown", "snapshot_records": str(n),
-                "snapshot_sha256": (manifest or {}).get("sha256") or sha256_file(blob),
-                "snapshot_imported_at": time.strftime("%Y-%m-%d %H:%M:%S")}
-        db.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)", list(meta.items()))
-        db.commit()
-        b.regroup()
-        db.execute("INSERT INTO fts(fts) VALUES('optimize')")
-        b.close()
+        tmp = _prepare(path)  # all work happens on a copy; the old index stays until the copy is complete
+        b = unified.Builder(tmp, log)
+        try:
+            db = b.db
+            ensure_column(db)
+            b.delete_where("from_snapshot=1", ())
+            have = {r[0] for r in db.execute("SELECT id FROM records")}
+            n = skipped = 0
+            fold = unified.fold
+            for r in read_records(blob):
+                if r["id"] in have:
+                    skipped += 1
+                    continue
+                have.add(r["id"])
+                ex = r.get("extra") or {}
+                text = r.get("text") or ""
+                body = _work_file(r["id"]) if r["source"] == "work" else None
+                if body:  # snippet text from the local file; the file itself goes to body chunks, not fts (see below)
+                    text = body.read_text(encoding="utf-8", errors="replace")[:unified.STORE_MAX]
+                kt = " ".join(map(str, ex.get("key_terms") or []))
+                date = r.get("date")
+                yr = int(date[:4]) if date and str(date)[:4].isdigit() else None
+                cur = db.execute(
+                    "INSERT INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,signals,"
+                    "quality,local_only,extra,parent,grp,from_snapshot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,1)",
+                    (r["id"], r["source"], r["kind"], r.get("subkind"), r.get("trust"), r.get("status", "n/a"),
+                     r.get("title", ""), text[:unified.STORE_MAX], r.get("url"), date, yr, json.dumps(r.get("authors") or []),
+                     json.dumps(r.get("tags") or []), json.dumps(r["ids"]) if r.get("ids") else None,
+                     json.dumps(r["signals"]) if r.get("signals") else None, r.get("quality"), json.dumps(ex),
+                     r.get("parent"), r["id"]))
+                # FTS5's bm25 normalises by the whole row's length, and most snapshot rows are short (metadata only):
+                # a memo's full text in fts would bury its title match, so a work file is searched through body chunks
+                db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
+                           (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
+                            fold(" ".join(map(str, r.get("tags") or [])))))
+                if body and b.add_body(r["id"], str(body)) is not None:
+                    db.execute("UPDATE records SET has_body=1 WHERE rowid=?", (cur.lastrowid,))
+                if r.get("links"):
+                    db.executemany("INSERT INTO links VALUES(?,?,?)", [(r["id"], l["rel"], l["target"]) for l in r["links"]])
+                rows = [(s, v, r["id"]) for s, vs in (r.get("ids") or {}).items() for v in vs]
+                if rows:
+                    db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
+                n += 1
+            meta = {"snapshot_built_at": (manifest or {}).get("built_at") or "unknown", "snapshot_records": str(n),
+                    "snapshot_sha256": (manifest or {}).get("sha256") or sha256_file(blob),
+                    "snapshot_imported_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+            db.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)", list(meta.items()))
+            db.commit()
+            b.regroup()
+            db.execute("INSERT INTO fts(fts) VALUES('optimize')")
+            b.close()
+            os.replace(tmp, path)
+            _drop_wal(path)
+        except BaseException:
+            try:
+                b.db.close()
+            except sqlite3.Error:
+                pass
+            _drop_wal(tmp)
+            if os.path.exists(tmp):
+                os.remove(tmp)
+            raise
     out = dict(records=n, skipped=skipped, seconds=round(time.time() - t0, 1), path=str(path), **meta)
     log(f"import: {n} snapshot records (built {meta['snapshot_built_at']})" +
         (f", {skipped} already local" if skipped else "") + f", {out['seconds']}s -> {path}")
@@ -421,8 +525,10 @@ def fetch(base=None, manifest=None):
     sha256 that does not match the manifest (the partial file is removed; the old cached copy stays)."""
     base = base or base_url()
     man = manifest or fetch_manifest(base)
-    if str(man.get("format")) != FORMAT:
-        raise ValueError(f"snapshot format {man.get('format')} (this checkout reads {FORMAT}; git pull)")
+    inc = compat(man)
+    if inc:
+        inc.manifest = man
+        raise inc
     dest = cache_dir() / BLOB
     tmp = _get(base.rstrip("/") + "/" + BLOB, dest, timeout=120)
     if sha256_file(tmp) != man.get("sha256"):
@@ -446,58 +552,83 @@ def load_source(src):
 _STATE = {}
 
 
+def seeded_stale(p):
+    """True for an index that came purely from a snapshot but has an older schema than this code (after a `git pull`
+    that changed the data model): safe to replace by a fresh import. Never true for an index with local records."""
+    s = info(p)
+    if not s:
+        return False
+    try:
+        db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        try:
+            v = db.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
+            local = db.execute("SELECT count(*) FROM records WHERE from_snapshot=0").fetchone()[0] if _has_col(db, "from_snapshot") else 1
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return False
+    return bool(v and v[0] != unified.SCHEMA_VERSION and not local)
+
+
 def ensure(log=say):
     """First use: import the public snapshot when there is no local index file. True when the unified index is usable."""
     p = unified.db_path()
     if unified.available(p):
         maybe_refresh(p, log)
         return True
-    if disabled() or "tried" in _STATE or p.exists():  # only a missing index (a fresh clone); an old-schema or
-        return False                                        # half-built one is the local build's business
+    if disabled() or "tried" in _STATE:
+        return False
+    if p.exists() and not seeded_stale(p):  # an old-schema or half-built local build is the local build's business
+        return False
     _STATE["tried"] = True
     try:
-        log("index: no local index yet: downloading the public snapshot (one time; --no-snapshot to skip)...")
-        blob, man = fetch()
+        man = fetch_manifest()
+        inc = compat(man)
+        if inc:  # say so before announcing a download that will not happen
+            inc.manifest = man
+            raise inc
+        log("index: no local index yet: downloading the public snapshot (one time; --no-snapshot to skip)..."
+            if not p.exists() else "index: the code's data model changed since your snapshot was imported: re-importing...")
+        blob, man = fetch(manifest=man)
         import_snapshot(blob, p, man, log)
-        _stamp()
         return unified.available(p)
+    except Incompatible as e:
+        from principia import update_check
+        update_check.report_incompatible(e, log)
+        return False
     except Exception as e:  # noqa: BLE001  any failure -> the repo's own files
         log(f"index: public snapshot unavailable ({type(e).__name__}: {str(e)[:120]}); searching the repo's own files "
             f"(work/corpus/index_public.jsonl, aac cards, result cards)")
         return False
 
 
-def _stamp():
-    try:
-        cache_dir().mkdir(parents=True, exist_ok=True)
-        (cache_dir() / "checked").write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n")
-    except OSError:
-        pass
-
-
 def maybe_refresh(path=None, log=say):
-    """A snapshot-seeded index: re-import when the release has a newer snapshot (checked at most once a day)."""
+    """A snapshot-seeded index: re-import when the release has a newer snapshot. Uses the shared once-a-day check
+    (update_check.daily); a snapshot this code cannot read is not imported and the old index stays."""
+    from principia import update_check
     if disabled() or "refresh" in _STATE:
         return False
     _STATE["refresh"] = True
     s = info(path)
     if not s:
         return False  # built locally: never touched automatically
-    st = cache_dir() / "checked"
     try:
-        if time.time() - st.stat().st_mtime < CHECK_EVERY:
+        r = update_check.daily()
+        if not r or not r["manifest"]:
             return False
-    except OSError:
-        pass
-    _stamp()
-    try:
-        man = fetch_manifest()
+        man = r["manifest"]
+        if r["incompatible"]:
+            update_check.report_incompatible(r["incompatible"], log, s["built_at"])
+            return False
         if man.get("built_at", "") <= s["built_at"]:
             return False
         log(f"index: newer public snapshot ({man['built_at'][:10]}): importing...")
         blob, man = fetch(manifest=man)
         import_snapshot(blob, path, man, log)
         return True
+    except Incompatible as e:
+        update_check.report_incompatible(e, log, s["built_at"])
+        return False
     except Exception as e:  # noqa: BLE001
         log(f"index: snapshot refresh skipped ({type(e).__name__}); using the one from {s['built_at'][:10]}")
         return False
@@ -520,9 +651,12 @@ def main(argv):
         res = export(a.export_public)
         m = res
     else:
-        blob, man = load_source(a.import_public) if a.import_public else fetch()
-        res = import_snapshot(blob, None, man)
-        _stamp()
+        try:
+            blob, man = load_source(a.import_public) if a.import_public else fetch()
+            res = import_snapshot(blob, None, man)
+        except Incompatible as e:
+            print(explain(e, getattr(e, "manifest", None)), file=sys.stderr)
+            return 1
         m = man or {}
     if a.json:
         print(json.dumps(res, ensure_ascii=False))

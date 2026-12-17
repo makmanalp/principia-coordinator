@@ -82,7 +82,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 ./p lit ccc "Terras"                                      # is this paper formalised?
 ./p lit sources                                           # which sources are ready here
 
-# keep it fresh
+# keep it fresh (the index snapshot updates itself; a clone prints a hint when `git pull` is due, see docs/LIT-SEARCH.md)
 ./p lit sync                                              # small sources, incremental
 ./p corpus refresh && ./p corpus triage --list            # new papers, then review them
 

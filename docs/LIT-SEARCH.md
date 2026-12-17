@@ -307,6 +307,21 @@ re-imports. If the download fails, search falls back to what ships in the repo (
 cards, result cards: the pre-index path) and says so in one line. `--no-snapshot` (or `PRINCIPIA_NO_SNAPSHOT=1`) skips
 it; `./p lit index --import-public [FILE|URL]` imports one explicitly.
 
+**Staying up to date.** One check a day (one state file, `code_check.json` in the snapshot cache dir), one message, two
+levels. Automatic: an index seeded from the snapshot re-imports a newer release (all-or-nothing: the import runs on a copy,
+so a failure keeps your working index). The manifest carries the data model (`format`, `unified_schema`) and the building
+commit (`code_commit`); your code only imports a snapshot it understands. REQUIRED: the release needs newer code, so
+nothing is imported and you see "the index can't update until you `git pull` (N commits behind, needs <commit>)"; this
+prints even when silenced. OPTIONAL: the snapshot is compatible but the checkout is behind main, so after `./p lit` /
+`./p prior` you get "N commits behind main; `git pull` for the latest fixes" (one unauthenticated GitHub compare call, 4 s
+timeout, silent offline, never with `--json`). New code + an older snapshot: one line, your index is kept (a seeded index
+whose schema the code outgrew is re-imported as soon as a matching snapshot exists; until then the repo's own files answer).
+Nothing ever runs `git pull` for you. `PRINCIPIA_NO_UPDATE_CHECK=1` silences the optional lines; our private coordinator
+checkout (origin is not the public repo) gets no code nudge. Maintainers: bump `unified.SCHEMA_VERSION` /
+`unified_export.FORMAT` with any data-model change (header of tools/publish_index.sh). Longer term (not built): a real
+Python package on PyPI whose version pins the index schema, with `pip install -U` replacing `git pull` and the manifest
+listing the package versions that can read it.
+
 **What is in it.** Metadata for every source: id, source, kind, subkind, trust, status, title, url, date, authors (names;
 orcid/openalex ids only), tags, links, ids (never email), signals, quality, red flags and a whitelist of `extra` fields
 (doi, arXiv, Lean names, Stacks chapter, verdicts, stars, ...). Content (`text`) only where the licence allows it:

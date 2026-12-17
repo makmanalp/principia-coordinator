@@ -70,6 +70,12 @@ def run(module, argv):
     mod = importlib.import_module("principia." + module)
     try:
         rc = mod.main(argv)
+        if module in ("lit", "corpus"):  # `./p lit` / `./p prior`: the once-a-day "your checkout is behind" line
+            try:
+                from principia import update_check
+                update_check.nudge(argv)
+            except Exception:  # noqa: BLE001  a hint must never break a search
+                pass
     except urllib.error.HTTPError as e:  # one line instead of a 30-line traceback in the caller's context
         print(f"principia: HTTP {e.code} {e.reason} for {e.url.split('?')[0]} (check the id; 5xx: retry later)",
               file=sys.stderr)

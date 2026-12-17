@@ -5,6 +5,13 @@
 # release and uploads only when it changed. Creates the release on first use. Needs `gh` logged in with write access.
 # Upload order: blob first, manifest last, so a client never sees a manifest whose blob is not there yet (a client
 # that reads the old manifest mid-upload gets a sha256 mismatch, refuses the file and retries next day).
+#
+# WHEN THE DATA MODEL CHANGES (new/renamed columns, different record shape, a changed export format): bump
+# unified.SCHEMA_VERSION (index schema) and/or unified_export.FORMAT (snapshot file format) in the same commit. Clients
+# compare both numbers with their own code: an older checkout refuses a newer snapshot and says "git pull"; newer code
+# refuses an older snapshot and keeps its index (a seeded one is re-imported once a compatible snapshot exists). So:
+# commit and pubsync the bump, run the nightly build + this script right away, and the clones follow on their own.
+# The manifest records code_commit (public main's HEAD at publish time) so the message can name what to pull.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="makmanalp/principia-coordinator"
@@ -13,6 +20,10 @@ OUT="${1:-$(mktemp -d)}"
 BLOB="$OUT/unified_public.jsonl.gz"
 MAN="$OUT/unified_public.manifest.json"
 mkdir -p "$OUT"
+# The manifest's code_commit must be a PUBLIC hash (clones compare against the public repo): use public main's HEAD,
+# so run the pubsync push BEFORE this script.
+PRINCIPIA_CODE_COMMIT="$(git ls-remote "https://github.com/$REPO" refs/heads/main 2>/dev/null | cut -f1 || true)"
+export PRINCIPIA_CODE_COMMIT
 "$ROOT/p" lit index --export-public "$BLOB"
 sha() { python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("sha256",""))'; }
 NEW="$(sha < "$MAN")"

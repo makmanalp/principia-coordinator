@@ -48,6 +48,7 @@ def _no_corpus_autobuild(monkeypatch):
 def _no_index_snapshot(monkeypatch):
     """Never download the public index snapshot (#282) in tests; test_unified_export.py clears this where it checks it."""
     monkeypatch.setenv("PRINCIPIA_NO_SNAPSHOT", "1")
+    monkeypatch.setenv("PRINCIPIA_NO_UPDATE_CHECK", "1")  # no GitHub call from `./p lit` in tests; test_update_check clears it
 
 
 @pytest.fixture(autouse=True)
@@ -68,7 +69,7 @@ def _no_seen_log(tmp_path, monkeypatch):
 CATEGORIES = {
     "lit": "test_aac test_atlas test_cards test_credibility test_idents test_internal_prior test_lit test_lit_audit test_lit_eval "
            "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep "
-           "test_stacks test_unified test_unified_export test_unified_parts",
+           "test_stacks test_unified test_unified_export test_update_check test_unified_parts",
     "corpus": "test_lit_corpus test_lit_eval2 test_fresh_digest test_corpus_refresh test_library_link",
     "kg": "test_kg_outreach",
     "lean": "test_lean",
