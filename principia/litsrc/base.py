@@ -1,0 +1,186 @@
+"""The Source interface: one class per `./p lit` source, results instead of exceptions.
+
+Every source has metadata (class attributes, rendered by `./p lit sources --md`), a docstring of quirks, and four
+methods it may override:
+
+  search(q, n, opts, refresh) -> SourceResult   never raises; hits in .items, failure in code/reason/fix, .elapsed set
+  sync()                      -> SyncResult     refresh local data (local/cache sources); live sources: nothing to do
+  status()                    -> Status         available | stale | missing, with reason and fix (no network)
+  records()                   -> iter[dict]     unified index records (work/lit-design/RECORDS.md core fields)
+
+Family mixins (LiveApi, CloneGrep, CardFile, CachedIndex) set the defaults for each kind of source. The actual fetching
+and parsing still lives in principia/lit.py (the `src_*` functions in lit.SOURCES, which tests monkeypatch);
+Source.fetch_hits() is the one place that calls it, so a class can override it to move its implementation here.
+"""
+import dataclasses
+import inspect
+import time
+
+from principia.lit_cover import SourceResult  # noqa: F401  (re-exported: the one per-source result record)
+
+KINDS = ("live", "local", "cache")
+IN_ALL = ("default", "keyed", "if-synced", "always", "no")
+RESULT_HOOKS = []  # f(source, q, opts, result): called after every search (seen.jsonl, #257); a hook never fails a search
+
+
+def _lit():
+    from principia import lit
+    return lit
+
+
+@dataclasses.dataclass
+class SyncResult:
+    source: str
+    ok: bool
+    message: str = ""
+    seconds: float = 0.0
+    skipped: bool = False  # nothing to sync (live sources)
+
+
+@dataclasses.dataclass
+class Status:
+    source: str
+    state: str            # available | stale | missing
+    reason: str = ""
+    fix: str = ""
+    code: str = None      # the lit.REASONS / coverage code when not available
+    age_days: float = None
+    ttl_days: float = None
+
+    def available(self):
+        return self.state != "missing"
+
+
+CORE = ("id", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "alt_urls", "date", "updated",
+        "authors", "tags", "links", "local_only", "provenance", "extra")
+
+
+def record(source, native_id, kind, subkind, *, trust="", status="n/a", title="", text="", url=None, alt_urls=None,
+           date=None, updated=None, authors=(), tags=(), links=(), local_only=False, provenance=None, extra=None):
+    """One unified-index record (RECORDS.md core fields; every key always present)."""
+    return {"id": f"{source}:{native_id}", "source": source, "kind": kind, "subkind": subkind, "trust": trust,
+            "status": status, "title": title or "", "text": text or "", "url": url, "alt_urls": dict(alt_urls or {}),
+            "date": date, "updated": updated, "authors": list(authors or ()), "tags": list(tags or ()),
+            "links": [{"rel": r, "target": t} for r, t in links], "local_only": bool(local_only),
+            "provenance": dict(provenance or {}), "extra": dict(extra or {})}
+
+
+class Source:
+    """Base class. The docstring of each subclass is its list of quirks (shown in the generated docs table)."""
+
+    name = ""
+    family = "live-api"
+    kind = "live"            # live (network at query time) | local (files on disk) | cache (downloaded index, refreshed)
+    holds = ""               # one line: what it holds
+    record_kinds = ()        # "kind/subkind" per RECORDS.md
+    trust = ""               # RECORDS.md trust axis (free text where it is mixed)
+    key = None               # lit.KEYS name when an API key is needed
+    host = None              # lit.PACE key (per-host pacing)
+    ttl_days = 7
+    licence = ""
+    local_only = False       # never exported or pushed
+    in_all = "default"       # default | keyed | if-synced | always | no
+    can_sync = False
+
+    # ------------------------------------------------------------------ metadata helpers
+    @classmethod
+    def quirks(cls):
+        return inspect.cleandoc(cls.__doc__ or "")
+
+    @property
+    def pace(self):
+        return _lit().PACE.get(self.host) if self.host else None
+
+    def meta(self):
+        return {"name": self.name, "family": self.family, "kind": self.kind, "holds": self.holds,
+                "record_kinds": list(self.record_kinds), "trust": self.trust, "key": self.key, "host": self.host,
+                "pace": self.pace, "ttl_days": self.ttl_days, "licence": self.licence, "local_only": self.local_only,
+                "in_all": self.in_all, "sync": self.can_sync, "quirks": self.quirks()}
+
+    # ------------------------------------------------------------------ search
+    def fetch_hits(self, q, n, opts, refresh):
+        """The raw call (may raise). Default: lit.search(), i.e. the src_* function with key check and cache."""
+        return _lit().search(self.name, q, n, opts, refresh)
+
+    def search(self, q, n=8, opts=None, refresh=False):
+        """-> SourceResult (never raises). items = hit dicts; on failure code/reason/fix and exc (not serialised)."""
+        lit = _lit()
+        t0 = time.monotonic()
+        try:
+            hits = self.fetch_hits(q, n, opts or {}, refresh)
+            r = SourceResult(self.name, len(hits), items=hits)
+        except Exception as e:  # noqa: BLE001  one source must never sink the caller
+            code, text = lit.classify(self.name, e)
+            from principia import lit_cover
+            r = SourceResult(self.name, None, code, text, lit_cover.fix_for(self.name, code), exc=e)
+        r.elapsed = round(time.monotonic() - t0, 3)
+        for hook in RESULT_HOOKS:
+            try:
+                hook(self, q, opts or {}, r)
+            except Exception:  # noqa: BLE001  hooks are best effort
+                pass
+        return r
+
+    # ------------------------------------------------------------------ sync / status / records
+    def sync(self, say=lambda m: None):
+        return SyncResult(self.name, True, f"{self.name}: nothing to sync (queried live)", skipped=True)
+
+    def status(self):
+        lit = _lit()
+        nr = lit.not_ready(self.name)
+        if nr:
+            from principia import lit_cover
+            return Status(self.name, "missing", nr[1], lit_cover.fix_for(self.name, nr[0]), nr[0])
+        return Status(self.name, "available")
+
+    def records(self):
+        raise NotImplementedError(f"{self.name}: records() not implemented yet (live source: records come from "
+                                  f"fetches via work/corpus/seen.jsonl, #257)" if self.kind == "live" else
+                                  f"{self.name}: records() not implemented yet")
+
+
+# ---------------------------------------------------------------------- family mixins
+class LiveApi(Source):
+    """Network API queried at search time; results cached 7 days in log/lit_cache."""
+    family = "live-api"
+    kind = "live"
+
+
+class _Synced(Source):
+    can_sync = True
+
+    def sync(self, say=lambda m: None):
+        from principia import lit_cover
+        t0 = time.monotonic()
+        ok, msg = lit_cover._run_step(_lit(), self.name, say)
+        return SyncResult(self.name, ok, msg, round(time.monotonic() - t0, 1))
+
+    def status(self):
+        from principia import lit_cover
+        st = lit_cover.status(_lit(), self.name)
+        fix = lit_cover.fix_for(self.name)
+        if st["state"] == "missing":
+            return Status(self.name, "missing", "not synced", fix, "not-synced", None, st["ttl_days"])
+        if st["state"] == "stale":
+            return Status(self.name, "stale", f"older than {st['ttl_days']} d", fix, None, st["age_days"], st["ttl_days"])
+        return Status(self.name, "available", "", "", None, st["age_days"], st["ttl_days"])
+
+
+class CloneGrep(_Synced):
+    """Plain-text grep over a local shallow git clone (refreshed at search time when older than 12 h)."""
+    family = "clone-grep"
+    kind = "local"
+
+
+class CardFile(_Synced):
+    """Cards file in work/corpus, rebuilt by --sync; searched offline."""
+    family = "card-file"
+    kind = "local"
+    in_all = "always"
+
+
+class CachedIndex(_Synced):
+    """A downloaded index kept in log/lit_cache and refreshed when older than its TTL."""
+    family = "cached-index"
+    kind = "cache"
+    in_all = "if-synced"

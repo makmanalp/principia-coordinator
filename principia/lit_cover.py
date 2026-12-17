@@ -115,16 +115,28 @@ class SourceResult:
     fix: str = None
     stale: dict = None    # {age_days, ttl_days}
     elapsed: float = None
+    items: list = dataclasses.field(default=None, repr=False, compare=False)  # the hit dicts (not serialised)
+    exc: BaseException = dataclasses.field(default=None, repr=False, compare=False)  # the failure, for messages
 
     def answered(self):
         return self.hits is not None
 
+    def to_dict(self):
+        """The documented --json `results` row: {source, hits, code, reason, fix, stale, elapsed}."""
+        return {f: getattr(self, f) for f in ("source", "hits", "code", "reason", "fix", "stale", "elapsed")}
 
-def records(ran, failed=()):
-    """{source: hits} + [{source, code, text}] (the shapes lit.main already has) -> [SourceResult]."""
-    out = [SourceResult(s, n) for s, n in ran.items()]
-    out += [SourceResult(e["source"], None, e.get("code"), e.get("text"), fix_for(e["source"], e.get("code")))
-            for e in failed if e["source"] not in ran]
+    def entry(self):
+        """The older {source, code, text} skipped-entry shape (lit all's `skipped:` line)."""
+        return {"source": self.source, "code": self.code, "text": self.reason}
+
+
+def records(ran, failed=(), timings=None):
+    """{source: hits} + [{source, code, text}] (the shapes lit.main already has) -> [SourceResult].
+    timings: {source: elapsed seconds} from the dispatcher."""
+    t = timings or {}
+    out = [SourceResult(s, n, elapsed=t.get(s)) for s, n in ran.items()]
+    out += [SourceResult(e["source"], None, e.get("code"), e.get("text"), fix_for(e["source"], e.get("code")),
+                         elapsed=t.get(e["source"])) for e in failed if e["source"] not in ran]
     return out
 
 
@@ -165,7 +177,7 @@ def coverage(lit, results, scope="all", now=None):
     stale = [{"source": s, "age_days": v["age_days"], "ttl_days": v["ttl_days"], "fix": fix_for(s)}
              for s, v in st.items() if v["state"] == "stale"]
     return {"scanned": [{"source": s, "hits": n} for s, n in ran.items()], "not_scanned": ns, "stale": stale,
-            "results": [dataclasses.asdict(r) for r in results]}
+            "results": [r.to_dict() for r in results]}
 
 
 def _group(rows, key):

@@ -832,3 +832,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Sorbet137 (think) · none · done ($1.30) · lit UX bundle: fold, links, sync, local, footer, json
 - 2026-12-17 · Sorbet138 (think) · none · done ($0.65) · sweep ontopic filter, snow hop3 --since, lit eval set + baseline
 - 2026-12-17 · Pandoro134 (lean) · lean-a1ecbc95266e · landed ($2.27) · CycleBandSubdyadic landed (check 89142c552271): collatzStep cycles with max<(6-3e-19)min trivial, unconditional; bridge cycleWord_of_collatz_cycle; Rhin 6.18 variant; n-1aeb0e7e01
+- 2026-12-17 · Pandoro135 (think) · none · done ($3.50) · lit Source classes + registry + parallel dispatcher + seen.jsonl + generated sources table (#279, #257)

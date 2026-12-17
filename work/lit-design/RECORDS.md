@@ -60,3 +60,68 @@ Links turn the index into a graph. Questions like "show the Lean for this paper'
 | Principia notes, ledger | internal/note·ledger-decl | internal / lean-checked | already searchable via notes and lean grep; index later |
 
 Live-only sources (arXiv, zbMATH, Crossref, S2, OpenAlex, Exa, MO) produce records only when fetched. Those records are logged as `seen` (#257) and enter the corpus at the next refresh.
+
+## Survey of the real data (17 Dec, #279)
+
+`Source.records()` (principia/litsrc/local.py) now yields these core-field records with a shallow `text`. Counts are from the main checkout on 17 Dec.
+
+| source | records | kind/subkind | notes for #276 |
+|---|---|---|---|
+| corpus | 2.6k papers + ~8k statements | work/paper (refereed=y) or work/preprint; statement/theorem·lemma·proposition·definition·… (local_only) | No clean title field: `title` is the citation string "Author (year) Title. Venue". Statement `kind` comes from the extractor; OCR noise in `text`. Ids `corpus:<key>`, statements `corpus:<key>#<num>`. |
+| stacks | 20k tags + 34k Lean decls | statement/* by tag type; formal/decl `stacks:lean:<name>` (deduped) | Tag types outside the subkind list (equation 441, example 354, situation, item, exercise, remarks) map to `remark`: consider adding `example`. Statements are local_only (GFDL); decls are Apache and could be public. Links `formalized_by`/`formalizes`. |
+| aac | 142 | statement/theorem (statements, further), formal/decl (structures), formal/file (bridges) | Bridges link `bridges` → `aac:further:<name>`; `part_of` → `aac-project:<project>` (no project records yet). |
+| fc | 17k | formal/decl | No open/solved status in the grep units (it lives in attributes, e.g. `@[category research open]`): parse that next. Includes test files (`FormalConjecturesTest/`): filter. Many decls have no docstring (`text` empty). |
+| oam | 783 | work/manuscript | Title and date from the folder slug only; `text` empty (first section of the md would be cheap). |
+| sc | 586 | statement/conjecture | status `claimed` for verdict solved/partial (AI-curated), else n/a; verdict and Lean column in `extra`. |
+| md | 136 | statement/theorem | status `claimed`; `formalized_by` the Lean repo, `same_as` palomar id. |
+| ccc | 420 | work/paper | `same_as` doi/arxiv links make it joinable with corpus; formalisation status in `extra`. |
+| pa | 752 | work/webpage | Title from the URL slug; `text` empty unless the page was crawled (log/lit_cache/_pa_pages could fill it). |
+| reservoir | 793 | formal/package | stars, keywords as tags. |
+
+Live sources raise NotImplementedError in records(); their papers reach the index through `work/corpus/seen.jsonl` (#257).
+
+## Credibility signals (user, 17 Dec): a weight, not a cutoff
+
+Each record gets a `signals` object, separate from `trust`. `trust` says who vouches for a record; `signals` says how much the evidence suggests it is worth reading. Fill in what we already compute and leave room for more. Search uses the signals as a soft ranking weight, with an optional `--min-quality`; nothing is hard-dropped by default.
+
+| signal | already computed? | where |
+|---|---|---|
+| `tier` A/B/C/D (refereed / machine-checked preprint / other / claims a full proof or disproof) | yes | work/corpus/build_public.py `tier_of` |
+| `pagerank` (evidence-weighted, self-citations dropped) and `pagerank_plain` | yes | build_public.py |
+| `cited_by_others` (in-corpus citers who share no author) and the raw `cited_by` / `cites` | yes | build_public.py |
+| `machine_checked` (Lean, Coq or Isabelle artifact mentioned) | yes | build_public.py |
+| `claims_full_proof` (red flag) | yes | build_public.py |
+| `self_cite_ratio` (share of a paper's out-edges going to papers that share an author) | derivable from the edges already used | build_public.py |
+| `author_isolation` (author is cited only by themself across the corpus) | derivable once identifiers resolve people | needs the person ids below |
+| `red_flags` list (e.g. "claims full proof", "self-citer cited by no one else", "no references", "no abstract") | partly | new: a small rules list |
+| `review` (Astra verdict for anonymath, Stacks Core/Frontier, aac fidelity unsettled) | per source | source records |
+
+A combined `quality` weight in [0, 1] is derived from these signals by a documented formula, and the weights are tuned with tools/lit_eval.py. Show the red flags in the output next to the hit; don't hide the hit.
+
+**Later, low priority:** for filter impact, after a filtered search report "relaxing X adds N results" for the most limiting filter. Do it cheaply: rerun once per active filter with that filter removed and compare counts. Only worth it once the typed filters exist.
+
+## Identifiers: a registry of understood ids (user, 17 Dec)
+
+`extra` keeps fields specific to one subkind, but identifiers are first-class. Every record has `ids: {scheme: [values]}`, normalized, and people have their own id lists. One module (say `principia/idents.py`) owns, for each scheme, a regex to find it in raw text, a normalizer (case, prefixes, URL forms → canonical form) and a URL template. Everything uses it: sync parsers, the full-text extractors, seen.jsonl and dedupe.
+
+| scheme | canonical form | parse from |
+|---|---|---|
+| doi | `10.xxxx/...` lowercased, trailing punctuation stripped | `doi:`, doi.org URLs, bare `10.` |
+| arxiv | `2611.30820` (no version suffix; version kept separately) / `math/0612345` | `arXiv:`, abs/pdf URLs |
+| zenodo | record number (and its DOI `10.5281/zenodo.N`, linked as same_as) | zenodo URLs and DOIs |
+| openalex | `W…` (works), `A…` (authors) | openalex URLs |
+| s2 | paper id / corpus id | S2 URLs |
+| zbmath / mr | Zbl an, MR number | zbMATH and MathSciNet refs |
+| hal, ssrn, isbn | standard forms | URLs, text |
+| orcid | `0000-0000-0000-000X` (checksum validated) | orcid.org URLs, PDFs, OpenAlex |
+| oeis | `A000000` | text |
+| stacks | 4-character tag | `stacks TAG` attributes, tag URLs |
+| lean | fully qualified declaration name (+ repo) | Lean files |
+| github | `owner/repo` | URLs |
+| principia | `n-…` note, `m-…` / `lean-…` / `think-…` part | text |
+| url | normalized URL (scheme, host, no tracking params), as a last-resort id | anything |
+| email | **local_only, never exported**: used only to merge people within our local cache | PDFs |
+
+Dedupe: two records are `same_as` when they share any strong id (doi, arxiv, zenodo, openalex W, isbn). Title and year similarity is only a fallback, flagged as weaker. People: merge on orcid or openalex A first, then on the locally held email, then on the normalized "surname initial" plus a shared coauthor. This also fixes the author-name normalization question from the knowledge-graph author filter.
+
+**Privacy:** emails (and anything else personal from PDFs) stay in the local cache. The public export carries orcid and openalex author ids only.

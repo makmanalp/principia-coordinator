@@ -5,7 +5,8 @@ usage: principia lit <source> <query> [--n N] [--json] [--short|--brief] [--no-e
        principia lit local <query>        our own corpus only (no network): work/library summaries and paper
                                           texts, work/ memos and fetched Lean, log/notes_cache (Principia notes)
        principia lit cache <query>        earlier API results in log/lit_cache matching the query's words
-       principia lit sources              list sources and whether each is ready (keys present?)
+       principia lit sources [--md [--write]|--json] list sources and whether each is ready (keys present?); --md the
+                                          docs table, --json metadata + status (principia/litsrc/: one class each)
 `all` is local-first: LOCAL hits (round-robin over the corpora library, notes, work, fc, oam; up to 5, but each
 corpus with a hit shows its best one) and CACHE hits come first, then the remote sources. Every remote source that
 returned anything shows at least its rank-1 hit; --n caps the extra hits beyond that floor (so output can exceed --n
@@ -105,6 +106,7 @@ Cache: log/lit_cache/ (7 days). Keys are sent only in headers, never printed, lo
 import argparse
 import concurrent.futures
 import contextlib
+import dataclasses
 import gzip
 import hashlib
 import html
@@ -367,13 +369,25 @@ def _urlopen(req, timeout):
         return r.status, r.headers, raw
 
 
+_PACE_LOCKS = {}
+_PACE_LOCKS_LOCK = threading.Lock()
+
+
 def _pace(host_key):
-    """Keep >= PACE[host_key] seconds between calls, across processes (timestamp file in the cache dir)."""
+    """Keep >= PACE[host_key] seconds between calls, across processes (timestamp file in the cache dir) and across
+    threads of this process (a per-host lock: parallel `lit all`/`lit local` workers on one host queue up)."""
     gap = PACE.get(host_key)
     if slow():
         gap = max(SLOW_MIN_GAP, (gap or 0) * SLOW_MULT)
     if not gap:
         return
+    with _PACE_LOCKS_LOCK:
+        lock = _PACE_LOCKS.setdefault(host_key, threading.Lock())
+    with lock:
+        _pace_file(host_key, gap)
+
+
+def _pace_file(host_key, gap):
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"_pace_{host_key}"
     try:
@@ -3762,7 +3776,15 @@ def local_ran_groups(no_notes=False):
     return ["library"] + ([] if no_notes else ["work", "notes"]) + [n for n, d in (("fc", fc_dir), ("oam", oam_dir)) if os.path.isdir(d())]
 
 
-def local_all(q, a, opts, cmode):
+def litsrc_dispatch():
+    from principia.litsrc import dispatch
+    return dispatch
+
+
+LOCAL_SOURCES = ("corpus", "aac", "stacks", "sc", "pa", "ccc", "md", "reservoir")
+
+
+def local_all(q, a, opts, cmode, timings=None):
     """`lit local`: everything that answers offline: the grep over library/work/notes/fc/oam, the corpus index and the
     cached aac, stacks, sc, pa, ccc, md and reservoir indexes (fetch() refuses while OFFLINE).
     -> (hits, ran {group: found}, failed entries, hidden {group: n})"""
@@ -3776,27 +3798,35 @@ def local_all(q, a, opts, cmode):
         ran.setdefault(g, len(l))
     failed = []
     per = max(3, a.n // 2 + 1)
-    for s in ("corpus", "aac", "stacks", "sc", "pa", "ccc", "md", "reservoir"):
-        if lit_cover.status(me, s)["state"] == "missing":
-            continue  # the footer says: not synced
+    todo = [s for s in LOCAL_SOURCES if lit_cover.status(me, s)["state"] != "missing"]  # missing: footer says not synced
+
+    def opts_for(s):
         o = {"_mode": cmode}
         if s in ("aac", "stacks"):
             o.update({k: v for k, v in opts.items() if k == "status"})
-        try:
-            groups[s] = search(s, q, per, o, False)
-            ran[s] = len(groups[s])
-        except Unavailable as e:
-            failed.append(skipped_entry(s, e))
-        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError, TypeError):
+        return o
+
+    for r in litsrc_dispatch().run_many(todo, q, per, opts_for, False, deadline=600.0):  # parallel, in todo order
+        s = r.source
+        if timings is not None:
+            timings[s] = r.elapsed
+        if r.answered():
+            groups[s] = r.items
+            ran[s] = len(r.items)
+        elif isinstance(r.exc, Unavailable) or r.exc is None:
+            failed.append(r.entry())
+        elif isinstance(r.exc, (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError, TypeError)):
             failed.append({"source": s, "code": "not-synced", "text": "cached index expired (offline)"})
+        else:
+            failed.append(r.entry())
     rows, hid = fair_select(groups, a.n, q)
     return rows, ran, failed, hid
 
 
-def _fail_footer(a, q, entry):
+def _fail_footer(a, q, entry, elapsed=None):
     """A single source that could not answer: its message is already on stderr; --json still gets the one object."""
     from principia import lit_cover
-    cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records({}, [entry]), "single")
+    cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records({}, [entry], {entry["source"]: elapsed}), "single")
     if a.json:
         print(json.dumps({"query": q, "source": a.source, "sources": [], "hits": [], "error": entry["text"], "notes": [],
                           "hidden": {}} | cov, ensure_ascii=False))
@@ -3815,6 +3845,8 @@ def main(argv=None):
     ap.add_argument("query", nargs="*")
     ap.add_argument("--n", type=int, default=8)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--md", action="store_true", help="sources: the sources table as markdown (from the Source classes)")
+    ap.add_argument("--write", action="store_true", help="sources --md: regenerate that table in docs/LIT-SEARCH.md")
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--msc")
     ap.add_argument("--years")
@@ -3871,6 +3903,17 @@ def main(argv=None):
         print(f"lit: slow mode on (pacing x{SLOW_MULT:g}, >= {SLOW_MIN_GAP:g} s per host, up to 3 retries "
               f"on 429/503)", file=sys.stderr)
     if a.source == "sources":
+        if a.md or a.json:
+            from principia import litsrc
+            from principia.litsrc import docs
+            if a.md and a.write:
+                print("docs/LIT-SEARCH.md " + ("updated" if docs.write() else "unchanged"))
+            elif a.md:
+                print(docs.table())
+            else:
+                print(json.dumps([dict(x.meta(), status=dataclasses.asdict(x.status())) for x in litsrc.all()],
+                                 ensure_ascii=False))
+            return 0
         for s in SOURCES:
             why = not_ready(s)
             print(f"{s:11s} {ready(s)}" + (f"  [{why[0]}: {why[1]}]" if why else ""))
@@ -4024,7 +4067,7 @@ def main(argv=None):
     opts["_mode"] = cmode
     notes, skipped = [], []
     hidden_out, hid_lines, local_n = {}, [], 0
-    ran, failed, scope = {}, [], "single"
+    ran, failed, scope, timings = {}, [], "single", {}
     if a.source != "all":
         log_query(a.source, q)
     if a.source == "cache":
@@ -4034,7 +4077,7 @@ def main(argv=None):
         scope = "local"
         OFFLINE[0] = True
         try:
-            hits, ran, failed, lhid = local_all(q, a, opts, cmode)
+            hits, ran, failed, lhid = local_all(q, a, opts, cmode, timings)
         finally:
             OFFLINE[0] = False
         if lhid:
@@ -4048,9 +4091,11 @@ def main(argv=None):
         lrows, lhid = fair_select(lgroups, 5, q)
         corpus_hits = []
         if not a.sources or "corpus" in a.sources.split(","):
-            try:
-                corpus_hits = src_corpus(q, 3, {"_mode": cmode})
-            except Unavailable as e:
+            r = litsrc_dispatch().run_one("corpus", q, 3, {"_mode": cmode})
+            timings["corpus"] = r.elapsed
+            if r.answered():
+                corpus_hits = r.items
+            else:
                 skipped.append({"source": "corpus", "code": "not-cached", "text": "corpus index not built"})
         local_hits = corpus_hits + lrows + cache_search(q, min(a.n, 5))
         local_n = len(local_hits)
@@ -4076,30 +4121,23 @@ def main(argv=None):
         per = max(3, a.n // 2 + 1)
         lists = {}
 
-        def one(s):
+        def opts_for(s):
             o = dict(opts)
             if s != "zbmath":
                 o.pop("msc", None)
-            try:
-                return s, search(s, q, per, o, a.refresh)
-            except Exception as e:  # noqa: BLE001  one failing source must not sink the fan-out
-                return s, e
+            return o
 
         if a.local_only:
             srcs = []
         deadline = a.deadline if a.deadline is not None else (240.0 if slow() else 60.0)
         t0 = time.monotonic()
-        results = _fan_out(srcs, one, deadline)
-        for s in srcs:
-            res = results.get(s)
-            if res is None:
-                skipped.append({"source": s, "code": "timeout", "text": f"timeout after {deadline:g} s"})
-                notes.append(f"{s}: {skipped[-1]['text']}")
-            elif isinstance(res, Exception):
-                skipped.append(skipped_entry(s, res))
-                notes.append(f"{s}: {skipped[-1]['text']}")
+        for r in litsrc_dispatch().run_many(srcs, q, per, opts_for, a.refresh, deadline):  # in srcs order
+            timings[r.source] = r.elapsed
+            if r.answered():
+                lists[r.source] = r.items
             else:
-                lists[s] = res
+                skipped.append(r.entry())
+                notes.append(f"{r.source}: {r.reason}")
         summary = fan_summary(srcs, skipped, time.monotonic() - t0)
         if srcs:
             print(summary["line"], file=sys.stderr)
@@ -4126,29 +4164,30 @@ def main(argv=None):
             print(f"lit: unknown source {a.source!r}; one of: all, local, cache, sources, {', '.join(SOURCES)}",
                   file=sys.stderr)
             return 2
-        try:
-            hits = search(a.source, q, a.n, opts, a.refresh)[:a.n]
-            ran = {a.source: len(hits)}
-        except Unavailable as e:
-            text = classify(a.source, e)[1]
-            print(f"{e}  [skipped: {a.source} ({text})]", file=sys.stderr)
-            return _fail_footer(a, q, skipped_entry(a.source, e))
-        except urllib.error.HTTPError as e:
-            print(f"{a.source}: HTTP {e.code} {e.reason}"
-                  + (" (rate-limited: retry with --slow)" if e.code == 429 and not slow() else ""), file=sys.stderr)
-            return _fail_footer(a, q, skipped_entry(a.source, e))
-        except urllib.error.URLError as e:
-            print(f"{a.source}: network error {e.reason}", file=sys.stderr)
-            return _fail_footer(a, q, skipped_entry(a.source, e))
-        finally:
-            if slow():
-                print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
+        r = litsrc_dispatch().run_one(a.source, q, a.n, opts, a.refresh)  # never raises
+        if slow():
+            print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
+        if not r.answered():
+            e = r.exc
+            if isinstance(e, urllib.error.HTTPError):
+                print(f"{a.source}: HTTP {e.code} {e.reason}"
+                      + (" (rate-limited: retry with --slow)" if e.code == 429 and not slow() else ""), file=sys.stderr)
+            elif isinstance(e, urllib.error.URLError):
+                print(f"{a.source}: network error {e.reason}", file=sys.stderr)
+            elif isinstance(e, Unavailable):
+                print(f"{e}  [skipped: {a.source} ({r.reason})]", file=sys.stderr)
+            else:
+                print(f"{a.source}: {type(e).__name__}: {e}  [skipped: {a.source} ({r.reason})]", file=sys.stderr)
+            return _fail_footer(a, q, r.entry(), r.elapsed)
+        hits = r.items[:a.n]
+        ran = {a.source: len(hits)}
+        timings[a.source] = r.elapsed
     if a.source == "all" and slow():
         print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
     if not a.no_enrich and a.source not in ("local", "cache") and not (a.brief and not a.json):
         enrich(hits, refresh=a.refresh)
     from principia import lit_cover
-    cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records(ran, failed), scope) if a.source != "cache" else \
+    cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records(ran, failed, timings), scope) if a.source != "cache" else \
         {"scanned": [{"source": "cache", "hits": len(hits)}], "not_scanned": [], "stale": []}
     if a.json:
         print(json.dumps({"query": q, "source": a.source, "sources": [r["source"] for r in cov["scanned"]],

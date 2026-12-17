@@ -49,3 +49,9 @@ def _fake_free_disk(monkeypatch):
     """Tests never depend on the real free disk (the guard refuses below 1 GB); subprocesses inherit this too.
     Tests of the guard itself delenv PRINCIPIA_TEST_FREE_GB or monkeypatch guard.free_gb."""
     monkeypatch.setenv("PRINCIPIA_TEST_FREE_GB", "100")
+
+
+@pytest.fixture(autouse=True)
+def _no_seen_log(tmp_path, monkeypatch):
+    """Live lit fetches append new papers to work/corpus/seen.jsonl (#257); tests write to a temp file instead."""
+    monkeypatch.setenv("PRINCIPIA_SEEN", str(tmp_path / "seen.jsonl"))
