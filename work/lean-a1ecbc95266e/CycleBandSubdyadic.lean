@@ -24,7 +24,7 @@ map `collatzStep`, in the shape of the open step `NoNontrivialCycle`.
   `StripPackingGapFree.no_nontrivial_cycle_ratio_206`.
 
 The hypothesis `0 < n` is needed: `n = 0` is a fixed point of `collatzStep`.
-Part lean-a1ecbc95266e, from note n-329c0e76ad.
+Part lean-a1ecbc95266e, from note n-329c0e76ad (dry run 6ed194a4c365).
 -/
 
 namespace CollatzConjecture.CycleBandSubdyadic

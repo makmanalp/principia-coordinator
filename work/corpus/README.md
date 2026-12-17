@@ -64,3 +64,5 @@ so text from papers is a local cache only.
 - `graph.tsv`: the citation edges (OpenAlex ids). `seed.tsv`, `gaps.tsv`: seeds and known gaps. `AUTHORS.md`: the author-hop ranking.
 - Not public (local cache only): theorem statements extracted from full text (`INDEX.jsonl`), full text (`work/library/*/text.txt`), `snow.json`, `fts.sqlite`, PDFs.
 - The project-side graph (notes, Lean files, parts, contributors, directions) is `work/kg/data.json`.
+
+`snow.py hop3 --since YYYY-MM-DD [--dry-run]`: hop only from nodes first seen on/after that date (added.tsv, written by fresh.py), any year.

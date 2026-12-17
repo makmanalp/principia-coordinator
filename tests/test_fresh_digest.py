@@ -116,3 +116,15 @@ def test_digest(tmp_path):
 def test_gist_trims():
     assert nd.gist("Abstract: " + "word " * 100).endswith("…")
     assert nd.gist("") == ""
+
+
+def test_snow_new_candidates(tmp_path):
+    sn = _load("snow_new")
+    p = tmp_path / "added.tsv"
+    p.write_text("2512.20031\t2026-12-10\n10.1/abc\t2026-11-01\nW3\t2026-12-12\nW5\t2026-12-12\n")
+    A = sn.load_added(str(p))
+    nodes = {"W1": {"arxiv": "2512.20031"}, "W2": {"doi": "https://doi.org/10.1/ABC"}, "W3": {}, "W4": {}, "W5": {}, "X9": {}}
+    done = {"h1:W5"}
+    assert sn.new_candidates(nodes, done, A, "2026-12-01") == ["W1", "W3"]
+    assert sn.new_candidates(nodes, done, A, "2026-10-01") == ["W1", "W2", "W3"]
+    assert sn.new_candidates(nodes, {"h3:W1", "h1:W5"}, A, "2026-12-01") == ["W3"]

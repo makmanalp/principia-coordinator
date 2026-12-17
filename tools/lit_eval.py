@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Search-quality eval: run tests/eval/lit_queries.jsonl through `./p lit <scope> --json` and score the rank of the first right answer.
+
+  python3 -I tools/lit_eval.py [--scope corpus,local,aac,stacks] [--queries FILE] [--n 10] [--jobs 4] [--live] [--out FILE] [--show-misses]
+
+Each query line: {"query", "source_scope", "expect": [id or title substrings, case-insensitive], "note"}. A hit is right when any expect
+string occurs in the hit's identity fields (title, id, key, library_key, url, name, tag; never the snippet). Score per query = rank of the
+first right hit (1-based) among the first --n hits; per scope: hit@1 / @5 / @10 and MRR. Offline scopes only unless --live
+(offline = corpus, local, aac, stacks, cache). Writes log/lit_eval/<date>.json (per-query ranks, so two runs can be diffed).
+`--json` shapes differ between sources today: the parser takes the first JSON value in stdout, accepts {"hits": [...]} or a bare list,
+and counts a failed/unparseable run as a miss with an `error` field.
+"""
+import argparse
+import datetime
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OFFLINE = {"corpus", "local", "aac", "stacks", "cache"}
+IDENT = ("title", "id", "key", "library_key", "url", "name", "tag", "doi", "arxiv")
+
+
+def load_queries(path):
+    out = []
+    for i, l in enumerate(open(path, encoding="utf-8"), 1):
+        l = l.strip()
+        if l and not l.startswith("#"):
+            q = json.loads(l)
+            assert q.get("query") and q.get("source_scope") and q.get("expect"), f"{path}:{i}: need query, source_scope, expect"
+            out.append(q)
+    return out
+
+
+def parse_hits(stdout):
+    """First JSON value in stdout (progress lines may precede it) -> list of hit dicts, or None if there is none."""
+    dec = json.JSONDecoder()
+    for i, ch in enumerate(stdout):
+        if ch in "[{" and (i == 0 or stdout[i - 1] == "\n"):
+            try:
+                v, _ = dec.raw_decode(stdout[i:])
+            except ValueError:
+                continue
+            if isinstance(v, dict):
+                v = v.get("hits", v.get("results"))
+            return [h for h in v if isinstance(h, dict)] if isinstance(v, list) else None
+    return None
+
+
+def identity(hit):
+    return " | ".join(str(hit[k]) for k in IDENT if hit.get(k)).lower()
+
+
+def first_rank(hits, expect, n=10):
+    """1-based rank of the first right hit within the first n, else 0."""
+    ex = [e.lower() for e in expect]
+    for r, h in enumerate(hits[:n], 1):
+        t = identity(h)
+        if any(e in t for e in ex):
+            return r
+    return 0
+
+
+def run_query(q, n, runner=None):
+    cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(n)]
+    try:
+        r = (runner or subprocess.run)(cmd, capture_output=True, text=True, timeout=180, cwd=ROOT)
+        hits = parse_hits(r.stdout)
+    except Exception as e:  # noqa: BLE001
+        return dict(q, rank=0, nhits=0, error=f"{type(e).__name__}: {e}"[:200])
+    if hits is None:
+        return dict(q, rank=0, nhits=0, error=("no JSON in output: " + (r.stdout or r.stderr)[:120]).replace("\n", " "))
+    return dict(q, rank=first_rank(hits, q["expect"], n), nhits=len(hits), top=[(h.get("title") or h.get("id") or "")[:70] for h in hits[:3]])
+
+
+def summarize(results, n=10):
+    out = {}
+    for sc in sorted({r["source_scope"] for r in results}):
+        rs = [r for r in results if r["source_scope"] == sc]
+        k = len(rs)
+        out[sc] = dict(n=k, **{f"hit@{c}": round(sum(1 for r in rs if 0 < r["rank"] <= c) / k, 3) for c in (1, 5, 10) if c <= n},
+                       mrr=round(sum(1 / r["rank"] for r in rs if r["rank"]) / k, 3), errors=sum(1 for r in rs if r.get("error")))
+    return out
+
+
+def table(summary):
+    L = [f"{'scope':8} {'n':>3} {'hit@1':>6} {'hit@5':>6} {'hit@10':>7} {'MRR':>6} {'err':>4}"]
+    tot = dict(n=0)
+    for sc, s in summary.items():
+        L.append(f"{sc:8} {s['n']:3d} {s.get('hit@1', 0):6.2f} {s.get('hit@5', 0):6.2f} {s.get('hit@10', 0):7.2f} {s['mrr']:6.3f} {s['errors']:4d}")
+    return "\n".join(L)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--queries", default=os.path.join(ROOT, "tests", "eval", "lit_queries.jsonl"))
+    ap.add_argument("--scope", help="comma list; default every offline scope in the file")
+    ap.add_argument("--n", type=int, default=10)
+    ap.add_argument("--jobs", type=int, default=4)
+    ap.add_argument("--live", action="store_true", help="also run non-offline scopes (network, rate-limited)")
+    ap.add_argument("--out")
+    ap.add_argument("--show-misses", action="store_true")
+    a = ap.parse_args(argv)
+    qs = load_queries(a.queries)
+    want = set(a.scope.split(",")) if a.scope else None
+    qs = [q for q in qs if (want is None or q["source_scope"] in want) and (a.live or q["source_scope"] in OFFLINE)]
+    if not qs:
+        print("no queries selected", file=sys.stderr)
+        return 2
+    with ThreadPoolExecutor(a.jobs) as ex:
+        res = list(ex.map(lambda q: run_query(q, a.n), qs))
+    summ = summarize(res, a.n)
+    print(table(summ))
+    if a.show_misses:
+        for r in res:
+            if not r["rank"]:
+                print(f"MISS [{r['source_scope']}] {r['query']!r} want {r['expect']} {r.get('error') or r.get('top')}")
+    out = a.out or os.path.join(ROOT, "log", "lit_eval", datetime.date.today().isoformat() + ".json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, results=res), open(out, "w"), ensure_ascii=False, indent=1)
+    print("wrote", os.path.relpath(out, ROOT))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

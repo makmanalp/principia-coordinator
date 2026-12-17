@@ -32,3 +32,5 @@ constants), so expect a few candidates per sweep. Judged false matches in `log/p
 the threshold. A sweep costs ~0.8 s per note including the fetch (30-note profile; it was ~2.2 s before the corpus per-record
 caches), about 2 min for 150 notes; run it in the background. The first `--sweep` died with an HTTP 503 after 12 min
 and lost everything: that is what the retries and the per-note saves are for.
+
+Off-topic filter: papers with no Collatz-type term in title/abstract (Collatz-Wielandt, tensor spectra, etc.; `principia/ontopic.py`) never count as matches. `--keep-offtopic` turns it off; `--show-filtered` lists what was dropped.

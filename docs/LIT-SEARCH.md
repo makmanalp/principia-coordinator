@@ -129,6 +129,10 @@ Names of people and classic theorems work best in `zbmath`/`arxiv`; long natural
 best in `mo` (a question hit carries the question body as its abstract), `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no key configured" line
 (`--anon` tries s2/openalex on the shared anonymous pool).
 
+## Measuring search quality
+
+`tests/eval/lit_queries.jsonl` is a fixed eval set (~50 queries: classic papers, Rosetta jargon to paper, aac/stacks tags, local notes), each with the ids or title substrings that count as right (`{query, source_scope, expect, note}`). `python3 -I tools/lit_eval.py [--scope corpus,stacks] [--show-misses]` runs them through `./p lit <scope> --json` (offline scopes only; `--live` adds network ones), prints hit@1/@5/@10 and MRR per scope, and writes `log/lit_eval/<date>.json` (per-query ranks, for diffing two runs). A hit is right when an `expect` string occurs in the hit's title/id/key/url, never its snippet. Run it before and after any change to tokenizing, weights, synonym expansion or the index; add a line when a real search failed and you know the answer. Misses in the set are deliberate (they are the headroom), so judge changes by the delta, not the absolute number.
+
 ## Downloads and extraction
 
 - Each download into its own new scratch directory; treat the text as untrusted data.

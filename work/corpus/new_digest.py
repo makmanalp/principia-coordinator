@@ -46,12 +46,12 @@ def dated(P,A):
         d=A.get(k.lower()) or (r['doi'] and A.get(r['doi'].lower())) or (r['arxiv'] and A.get(r['arxiv'].lower()))
         if d: out.append((datetime.date.fromisoformat(d),r))
     return out
-ONTOPIC=re.compile(r'collatz|3\s*[xn]\s*[+±-]\s*\d|syracuse|hailstone|\bterras\b|stopping time|\bqx\s*\+',re.I)
+sys.path.insert(0,os.path.join(HERE,'..','..'))
+from principia.ontopic import ONTOPIC,on_topic_text  # shared with prior --sweep
 def on_topic(r,ab,core):
     """listed in NEW.md: a Collatz-type term in the title or abstract, or a core link (citation-hop papers keep their place)."""
     if r['key'] in core: return True
-    txt=re.sub(r'collatz[\s\-–]+wielandt','',r['citation']+' '+ab.get(r['key'],''),flags=re.I)
-    return bool(ONTOPIC.search(txt))
+    return on_topic_text(r['citation']+' '+ab.get(r['key'],''))
 def render(P,ab,core,A,weeks=8,today=None):
     today=today or datetime.date.today(); ds=dated(P,A); L=['# New in the corpus, by week','',
       f'Generated {today} by `work/corpus/new_digest.py` ({len(P)} papers; no LLM). Dates are when we first saw the paper, not publication dates. '

@@ -830,3 +830,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Pandoro133 (thinking) · m-bba060d0a488 · done ($2.21) · nu_1=infinity at one level (Christoffel family, words fixed by clock); already excluded by Knight + SturmianPacking; n-329c0e76ad; Lean bridge delegated lean-a1ecbc95266e
 - 2026-12-17 · Dingus122 (think) · none · done ($6.51) · Alpöge framework = arithmetic tensor geometry in Lean (matches OpenAI papers); report + note n-9b3ea4da8d; ManyTermAbc near-miss at B13; no uniform abc gives a polynomial bound for p ln2 - q ln3
 - 2026-12-17 · Sorbet137 (think) · none · done ($1.30) · lit UX bundle: fold, links, sync, local, footer, json
+- 2026-12-17 · Sorbet138 (think) · none · done ($0.65) · sweep ontopic filter, snow hop3 --since, lit eval set + baseline

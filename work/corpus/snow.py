@@ -1,10 +1,11 @@
 """Citation snowball over OpenAlex. Relevance rule (title or abstract, case-insens):
 collatz | 3x+1 | 3n+1 | syracuse (conjecture/problem/function/map/sequence) | hailstone | 'generalized collatz' |
 '(3x' | wirsching | terras | 'qx+r' | 'ax+b problem'-style Collatz-type maps | 'dynamics of the 3x'.
-Usage: snow.py hop1 | hop2"""
+Usage: snow.py hop1 | hop2 | hop3 [--since YYYY-MM-DD]
+hop3 --since D: expand only nodes first seen on/after D (added.tsv, written by fresh.py), any year; --dry-run lists them and exits."""
 import sys,json,re,collections,os
 sys.path.insert(0,'work/corpus')
-import oa
+import oa,snow_new
 SP='work/corpus/'  # snowball state lives in the repo (local only; pubsync excludes snow.json)
 RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani',re.I)
 def rel(w): return bool(RX.search((w['title'] or '')+' '+w['abstract']))
@@ -45,7 +46,11 @@ if mode=='hop1':
         print(k,len(nodes),len(edges),flush=True)
 elif mode=='hop3':
     # one more hop from every 2025-2026 node (refs + citing works), skipping ones already expanded at hop1/hop2
-    cand=[o for o,w in nodes.items() if o.startswith('W') and (w['year'] or 0)>=2025 and 'h1:'+o not in done and 'h2:'+o not in done]
+    if '--since' in sys.argv:
+        since=sys.argv[sys.argv.index('--since')+1]
+        cand=snow_new.new_candidates(nodes,done,snow_new.load_added(SP+'added.tsv'),since)
+        if '--dry-run' in sys.argv: print(len(cand),'new-node hop3 candidates since',since); print('\n'.join(cand[:50])); sys.exit(0)
+    else: cand=[o for o,w in nodes.items() if o.startswith('W') and (w['year'] or 0)>=2025 and 'h1:'+o not in done and 'h2:'+o not in done]
     print(len(cand),'hop3 candidates',flush=True)
     for k,oid in enumerate(cand):
         if 'h3:'+oid in done: continue

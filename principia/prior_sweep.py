@@ -2,9 +2,13 @@
 
   principia prior --sweep [--since ISO | --since-last] [--min-score S] [--authors all|others|mali]
                           [--out FILE] [--resume] [--order IDS_FILE [--only-listed]] [--jargon on|off]
+                          [--keep-offtopic] [--show-filtered]
 
 --jargon off: skip the second (jargon-translated) pass; default on: each note is ranked raw and with project terms swapped for
 outside terms (principia/jargon.py, from docs/ROSETTA.md), the better score kept, column `pass` = raw|jargon.
+Off-topic filter (default on): papers whose title/abstract has no Collatz-type term once Collatz-Wielandt is blanked
+(principia/ontopic.py, shared with work/corpus/new_digest.py) are skipped as matches; --keep-offtopic turns it off,
+--show-filtered prints the papers that were dropped (and how many notes each topped) after the summary.
 --order IDS_FILE: sweep the listed note ids first, in that order (one id per line, first column); --only-listed skips the rest.
 --since-last (default when no --since; --resume is the same and also keeps the done ids with --since) reads/updates log/prior_sweep.json: {"last": ISO, "swept": [note ids]}.
 Notes come from the small server-side search (GET /api/collatz/notes?since=) and one GET /api/collatz/note per
@@ -99,14 +103,25 @@ def _note_index():
     return notefetch.load_index()
 
 
-def rank_note(text, prior_fn=None, jargon=True):
+def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None):
     """-> (score, best_paper, link, why, second_paper, second_score, pass).
 
     Two passes: the raw text, and the text with project terms swapped for outside terms (principia/jargon.py,
     from docs/ROSETTA.md); the better top score wins per note. pass is "raw" or "jargon"; when jargon wins, `why`
     ends with the substitutions used. No substitution found: one pass only."""
     from principia import corpus
-    fn = prior_fn or corpus.prior
+    base = prior_fn or corpus.prior
+    if ontopic:  # ask for more rows, drop off-topic papers (Collatz-Wielandt, tensor spectra), keep the top 2 of the rest
+        from principia import ontopic as ot
+
+        def fn(t, n):
+            rows, c, cl = base(t, 8)
+            keep = [x for x in rows if not ot.off_sense_record(x[0])]
+            if dropped is not None:
+                dropped.extend((x[0].get("citation", ""), corpus.link(x[0]), x[1]) for x in rows if x not in keep)
+            return keep[:n], c, cl
+    else:
+        fn = base
     rows, _consts, _claims = fn(text, 2)
     won, subs = "raw", []
     if jargon:
@@ -141,7 +156,7 @@ def append_rows(path, rows):
 
 
 def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", state_path=None, search=None,
-          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True):
+          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True, ontopic=False, dropped=None):
     """Return (rows_over_threshold, n_swept, scores, new_state).
 
     With tsv_path the sweep is incremental: after every note its candidate row is appended to that TSV and the
@@ -163,7 +178,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     for k, n in enumerate(notes, 1):
         try:
             text = with_retry(body_fn or fetch_body, n["id"], **retry)
-            sc, best, lnk, why, second, sc2, won = rank_note(text, prior_fn, jargon)
+            sc, best, lnk, why, second, sc2, won = rank_note(text, prior_fn, jargon, ontopic, dropped)
         except Exception as e:  # noqa: BLE001
             skipped.append({"note": n["id"], "created_at": n.get("created_at") or 0, "reason": f"{type(e).__name__}: {e}"[:200]})
             print(f"  skipped {n['id']}: {skipped[-1]['reason']}", file=sys.stderr)
@@ -199,7 +214,7 @@ def tsv(rows):
 
 
 def main(argv):
-    o = dict(since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None, order=None, only=False, jargon=True)
+    o = dict(since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None, order=None, only=False, jargon=True, ontopic=True, show=False)
     it = iter(argv)
     for a in it:
         if a == "--since":
@@ -216,6 +231,10 @@ def main(argv):
             o["order"] = [l.split()[0] for l in open(next(it)) if l.strip() and not l.startswith("#")]
         elif a == "--jargon":
             o["jargon"] = next(it, "on") != "off"
+        elif a == "--keep-offtopic":
+            o["ontopic"] = False
+        elif a == "--show-filtered":
+            o["show"] = True
         elif a == "--only-listed":
             o["only"] = True
         elif a in ("-h", "--help"):
@@ -230,8 +249,9 @@ def main(argv):
     if not o["since"]:
         o["since_last"] = True
     out = o["out"] or str(paths.LOG / "prior_sweep_candidates.tsv")
+    dropped = []
     try:
-        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"])
+        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"], ontopic=o["ontopic"], dropped=dropped)
     except Exception as e:  # noqa: BLE001
         print(f"prior --sweep: {type(e).__name__}: {e} (progress so far is saved; re-run to resume)", file=sys.stderr)
         return 1
@@ -243,4 +263,10 @@ def main(argv):
     for r in rows[:10]:
         print(f"[{r['score']:5.1f}] {r['note']} @{r['author']} {r['title'][:50]} -> {r['best_paper'][:60]} "
               f"| {r['link']} (2nd: {r['second_paper'][:30]} {r['second_score']})")
+    if o["show"] or dropped:
+        import collections
+        cnt = collections.Counter((c, l) for c, l, _ in dropped)
+        print(f"off-topic filter: {len(cnt)} paper(s) dropped from matches ({len(dropped)} note-hits)" + ("" if o["show"] else "; --show-filtered lists them"))
+        for (c, l), k in (cnt.most_common() if o["show"] else []):
+            print(f"  x{k} {c[:90]} | {l}")
     return 0
