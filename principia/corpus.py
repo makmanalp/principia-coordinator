@@ -617,9 +617,45 @@ def _cards_for(key):
 
 
 def search_hits(q, n=8):
+    from principia import unified
+    if unified.engine() == "unified":
+        return unified_hits(q, n)
     idx = load()
     qt = tokens(q)
     return [make_hit(s, r, label, text, qt) for s, r, label, text in idx.search(q, n)]
+
+
+def unified_hits(q, n=8):
+    """`lit corpus` over the unified index (source corpus, kind work): same hit shape as the old path, plus red_flags
+    and quality. An id typed alone (doi:, arXiv:, OpenAlex W...) resolves directly."""
+    from principia import idents, unified
+    idx = load()
+    bykey = getattr(idx, "_bykey", None)
+    if bykey is None:
+        bykey = idx._bykey = {r.get("key"): r for r in idx.recs}
+    qt = tokens(q)
+    phrase = " ".join(q.lower().split()) if len(qt) > 1 else ""
+    ix = unified.Index()
+    try:
+        pid = idents.parse(q)
+        uh = [h for h in ix.lookup(*pid) if h["source"] == "corpus" and h["kind"] == "work"] if pid else []
+        if not pid:
+            uh = ix.search(q, n, {"source": "corpus", "kind": "work"})
+    finally:
+        ix.close()
+    out = []
+    for h in uh[:n]:
+        r = bykey.get(h["id"].split(":", 1)[1])
+        if r is None:
+            continue
+        ssc, label, text = idx.best_snippet(r, qt, phrase)
+        if (not label or label == "abstract") and h.get("snippet_label") == "text" and h.get("snippet"):
+            label, text = "text", h["snippet"]
+        mh = make_hit(h["score"], r, label, text, qt)
+        mh.update(red_flags=h.get("red_flags") or [], quality=h.get("quality"), signals=h.get("signals") or {},
+                  trust=h.get("trust"), subkind=h.get("subkind"), record_kind=h.get("kind"))
+        out.append(mh)
+    return out
 
 
 def fulltext_lines(h, q, maxn=3):
@@ -659,6 +695,9 @@ def fmt_hit(h, mode="", q=""):
         ref += f", tier {h['tier']}"
     if h.get("claims_full_proof"):
         ref += ", CLAIMS FULL PROOF (unverified)"
+    flags = [f for f in h.get("red_flags") or [] if f != "claims full proof"]
+    if flags:
+        ref += " | !! " + "; ".join(flags)
     head = f"[corpus] {h['title'][:140]} | {ref} | {h['id']}{pr}"
     if mode == "brief":
         return head
@@ -804,6 +843,56 @@ def prior(text, n=8):
             add(i, min(s, 12) * 0.4, f"claim \"{cl[:70]}\" ~ {label}: {around(txt, qt, 110)}")
     ranked = sorted(agg.items(), key=lambda kv: -kv[1]["score"])[:n]
     return [(idx.recs[i], a["score"], a["why"]) for i, a in ranked], consts, claims
+
+
+def unified_prior(text, n=8):
+    """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
+    claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
+    reservoir), so a note can match a Stacks lemma or an aac theorem. Rows are (record, score, why) as in prior();
+    a non-corpus record is a dict with citation = title, key = unified id (corpus.link() shows the id)."""
+    from principia import unified
+    idx = load()
+    consts = constants_of(text)
+    claims = claims_of(text)
+    agg = {}
+
+    def add(k, rec, w, why):
+        a = agg.setdefault(k, {"rec": rec, "score": 0.0, "why": []})
+        a["score"] += w
+        if why not in a["why"]:
+            a["why"].append(why)
+
+    for r in idx.recs if consts else ():
+        pool = idx.pool(r)
+        for c in consts:
+            for where, v, vs in pool:
+                if num_match(c, vs):
+                    add("corpus:" + str(r.get("key")), r, 5 + min(_ndigits(c), 8) * 0.5,
+                        f"constant {c} matches {_short(r.get('citation') or '')} {where} ({v})")
+                    break
+    bykey = getattr(idx, "_bykey", None)
+    if bykey is None:
+        bykey = idx._bykey = {r.get("key"): r for r in idx.recs}
+    ix = unified.Index()
+    try:
+        for cl in claims:
+            qt = tokens(cl)
+            if len(qt) < 3:
+                continue
+            for h in ix.search(cl, 3, {"source": ",".join(unified.LOCAL_SOURCES)}):
+                if h["source"] == "corpus":
+                    rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
+                    rec = bykey.get(rid.split(":", 1)[1])
+                else:
+                    rid, rec = h["id"], None
+                rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
+                              "abstract": h.get("snippet") or ""}
+                add(rid, rec, min(h["score"], 12) * 0.4,
+                    f"claim \"{cl[:70]}\" ~ {h.get('snippet_label') or 'text'}: {around(h.get('snippet') or '', qt, 110)}")
+    finally:
+        ix.close()
+    ranked = sorted(agg.values(), key=lambda a: -a["score"])[:n]
+    return [(a["rec"], a["score"], a["why"]) for a in ranked], consts, claims
 
 
 def _short(cite):

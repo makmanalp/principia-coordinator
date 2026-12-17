@@ -1,0 +1,1135 @@
+"""unified: one local typed index over every local source (#276; schema in work/lit-design/RECORDS.md).
+
+  ./p lit index [--build] [--rebuild] [--only a,b] [--stats] [--json]     build / refresh / describe it
+
+DB: $PRINCIPIA_UNIFIED_DB, else unified.sqlite next to the corpus index (main checkout's work/corpus in a worktree, so a
+test index never sees the real one). Local only, never pushed (paper text, GFDL statements, note bodies).
+
+Records come from every local Source.records() (corpus, stacks, aac, fc, oam, sc, md, ccc, pa, reservoir) plus two
+internal sources: `notes` (the fetched Principia notes pages, log/notes_cache) and `work` (our memos and fetched Lean under
+work/, minus work/data, work/library, work/kg/raw). Paper bodies (work/library/<key>/text.txt + summary.md) and long
+memos are cut into ~1500-char chunks in a second FTS table; chunk text is not stored (the table is contentless): a
+snippet is read back from the file by offset.
+
+Tables: records (core fields + ids + signals + quality + parent/grp), links (src, rel, dst), idmap (scheme, value, rid),
+fts (title / text / statements / tags; contentless, porter), body (chunks; contentless) + chunks (offsets), files
+(body file signatures), srcsig (per-source digest: a source whose records did not change is skipped), meta.
+
+Text goes through textfold.fts_text at index AND query time (accents, dashes, Collatz-map spellings -> 3xp1).
+Nothing is dropped at ingestion: off-topic senses (Collatz-Wielandt) become a signal and a red flag.
+Dedupe: records of kind work sharing a strong id (doi, arxiv, zenodo, openalex W, isbn) get one `grp`; papers with no
+strong id in common but the same normalised title + year join a group flagged weak (grp_weak=1).
+
+Ranking (Index.search): bm25 over fts (title 3, text 1, statements 1.5, tags 0.5) + a saturating body term
+W_BODY*b/(1+b/BODY_CAP) + phrase bonus, times the quality weight 1 + QW*(quality-0.5). quality() is documented below.
+"""
+import hashlib
+import json
+import math
+import os
+import re
+import sqlite3
+import sys
+import time
+from pathlib import Path
+
+from principia import idents, textfold
+
+SCHEMA_VERSION = "1"
+W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
+W_BODY, BODY_CAP = 0.5, 8.0
+QW = 0.6
+TEXT_MAX = 8000          # characters of a record's text indexed in fts (the rest of a memo goes to body chunks)
+STORE_MAX = 1200         # characters of it stored in records (snippets); the index is contentless
+CHUNK, OVERLAP = 1500, 200
+BODY_MAX = 400_000       # characters of one body file chunked (very long memos and dumps are cut)
+MAXTERMS, BODYTERMS = 16, 6
+
+
+def _tune():
+    """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
+    for kv in os.environ.get("PRINCIPIA_UNIFIED_TUNE", "").split(","):
+        k, _, v = kv.partition("=")
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY") and v:
+            globals()[k.strip()] = float(v)
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "ccc", "pa", "reservoir")
+INTERNAL = ("notes", "work")
+WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
+WORK_EXT = (".md", ".tex", ".lean")
+STOP = set("a an and are as at be by for from has have in is it its of on or that the this to was we with which "
+           "via use using about between into over under not but all any can".split())
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS records(rowid INTEGER PRIMARY KEY, id TEXT UNIQUE, source TEXT, kind TEXT, subkind TEXT,
+  trust TEXT, status TEXT, title TEXT, text TEXT, url TEXT, date TEXT, year INT, authors TEXT, tags TEXT, ids TEXT,
+  signals TEXT, quality REAL, local_only INT, extra TEXT, parent TEXT, grp TEXT, grp_weak INT DEFAULT 0, has_body INT DEFAULT 0);
+CREATE INDEX IF NOT EXISTS rec_src ON records(source);
+CREATE INDEX IF NOT EXISTS rec_grp ON records(grp);
+CREATE INDEX IF NOT EXISTS rec_parent ON records(parent);
+CREATE TABLE IF NOT EXISTS links(src TEXT, rel TEXT, dst TEXT);
+CREATE INDEX IF NOT EXISTS links_src ON links(src);
+CREATE INDEX IF NOT EXISTS links_dst ON links(dst);
+CREATE TABLE IF NOT EXISTS idmap(scheme TEXT, value TEXT, rid TEXT);
+CREATE INDEX IF NOT EXISTS idmap_sv ON idmap(scheme, value);
+CREATE INDEX IF NOT EXISTS idmap_rid ON idmap(rid);
+CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(title, text, statements, tags, tokenize='porter unicode61',
+  content='', contentless_delete=1);
+CREATE VIRTUAL TABLE IF NOT EXISTS body USING fts5(text, tokenize='porter unicode61', content='', contentless_delete=1,
+  detail=column);
+CREATE TABLE IF NOT EXISTS chunks(rowid INTEGER PRIMARY KEY, rid TEXT, path TEXT, start INT, len INT);
+CREATE INDEX IF NOT EXISTS chunks_rid ON chunks(rid);
+CREATE INDEX IF NOT EXISTS chunks_path ON chunks(path);
+CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mtime_ns INT, size INT, rid TEXT);
+CREATE TABLE IF NOT EXISTS srcsig(source TEXT PRIMARY KEY, sig TEXT, n INT, built TEXT, seconds REAL);
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+"""
+
+
+def db_path():
+    e = os.environ.get("PRINCIPIA_UNIFIED_DB")
+    if e:
+        return Path(e)
+    from principia import corpus
+    if os.environ.get("PRINCIPIA_CORPUS_INDEX"):  # a test or custom corpus: its own index next to it
+        return Path(corpus.index_path()).with_name("unified.sqlite")
+    m = corpus.main_root()  # a worktree shares the main checkout's index (worktrees are removed on merge)
+    if m and (m / "work" / "corpus").is_dir():
+        return m / "work" / "corpus" / "unified.sqlite"
+    return Path(corpus.index_path()).with_name("unified.sqlite")
+
+
+def available(path=None):
+    p = Path(path or db_path())
+    if not p.is_file():
+        return False
+    try:
+        db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        try:
+            row = db.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
+            return bool(row and row[0] == SCHEMA_VERSION and db.execute("SELECT 1 FROM records LIMIT 1").fetchone())
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return False
+
+
+# ---------------------------------------------------------------------- text helpers
+def fold(s):
+    return textfold.fts_text(s or "")
+
+
+def terms_of(q):
+    """Query -> FTS terms (folded the same way as the index; stopwords and 1-letter words dropped)."""
+    out = []
+    for w in re.findall(r"[\w]+", textfold.canon(q or "")):
+        if (len(w) >= 2 or w.isdigit()) and w not in STOP and w not in out:
+            out.append(w)
+    return out
+
+
+def match_expr(terms, phrase=False):
+    qs = ['"' + t.replace('"', " ") + '"' for t in terms if t.strip()]
+    if not qs:
+        return ""
+    return '"' + " ".join(t.strip('"') for t in qs) + '"' if phrase else " OR ".join(qs)
+
+
+def chunk_spans(text, size=CHUNK, overlap=OVERLAP):
+    """[(start, length)] windows of about `size` characters cut at whitespace, each overlapping the previous one."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        j = min(n, i + size)
+        if j < n:
+            k = text.rfind("\n\n", i + size // 2, j)
+            k = k if k > 0 else text.rfind(" ", i + size // 2, j)
+            j = k if k > 0 else j
+        out.append((i, j - i))
+        if j >= n:
+            break
+        nxt = j - overlap
+        sp = text.find(" ", nxt, j)
+        i = sp + 1 if sp > 0 else j
+    return out
+
+
+def read_span(path, start, length):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()[start:start + length]
+    except OSError:
+        return ""
+
+
+def around(text, terms, width=240):
+    text = " ".join((text or "").split())
+    low = textfold.canon(text)
+    pos = [low.find(t) for t in terms if t and low.find(t) >= 0]
+    start = max(0, (min(pos) if pos else 0) - width // 4)
+    seg = text[start:start + width]
+    return ("..." if start else "") + seg + ("..." if start + width < len(text) else "")
+
+
+def norm_title(t):
+    return re.sub(r"[^a-z0-9]", "", textfold.fold(t or ""))[:60]
+
+
+_CITE = re.compile(r"^(?P<au>.*?)\s*\((?P<y>\d{4})\)\s*(?P<t>.+)$")
+
+
+def first_author(title, source, authors):
+    """Normalised surname of the first author ('' when unknown)."""
+    a = authors[0] if authors else ""
+    if not a and source == "corpus":
+        m = _CITE.match(title or "")
+        a = re.split(r",| and ", m.group("au"))[0] if m else ""
+    a = textfold.fold(a).strip()
+    return re.sub(r"[^a-z]", "", a.split()[-1]) if a.split() else ""
+
+
+def paper_title(r):
+    """The bare title of a work record (corpus titles are 'Author (year) Title. Venue')."""
+    t = r.get("title") or ""
+    if r.get("source") == "corpus":
+        m = _CITE.match(t)
+        if m:
+            t = m.group("t")
+            if ". " in t:
+                t = t.rsplit(". ", 1)[0]
+    return t
+
+
+# ---------------------------------------------------------------------- signals and quality
+TIER_Q = {"A": 1.0, "B": 0.8, "C": 0.55, "D": 0.2}
+TRUST_Q = {"refereed": 0.7, "reviewed": 0.7, "lean-checked": 0.7, "internal": 0.6, "curated": 0.55,
+           "lean-claimed": 0.55, "preprint": 0.45, "unreviewed": 0.4, "ai-written": 0.35}
+FLAG_PENALTY = 0.15
+
+
+def paper_signals(key, papers, prmax):
+    """Credibility signals of a corpus paper from papers.tsv (build_public.py)."""
+    row = papers.get(key) or {}
+    if not row:
+        return {}
+
+    def num(k, f=int):
+        try:
+            return f(row.get(k) or 0)
+        except ValueError:
+            return 0
+    s = {"tier": row.get("tier") or "", "pagerank": num("pagerank", float), "pagerank_plain": num("pagerank_plain", float),
+         "pagerank_norm": round(math.sqrt(num("pagerank", float) / prmax), 4) if prmax else 0.0,
+         "cited_by_others": num("in_corpus_cited_by_others"), "cited_by": num("in_corpus_cited_by"),
+         "cites": num("in_corpus_cites"), "cited_by_count": num("cited_by_count"),
+         "machine_checked": row.get("machine_checked") == "True", "claims_full_proof": row.get("claims_full_proof") == "True"}
+    return s
+
+
+def red_flags(rec, s):
+    """Small rules list -> ['claims full proof', ...] (shown next to the hit, never a drop)."""
+    f = []
+    if s.get("claims_full_proof"):
+        f.append("claims full proof")
+    if s.get("off_sense"):
+        f.append("other sense: " + s["off_sense"])
+    if rec.get("kind") == "work" and s.get("cited_by", 0) > 0 and s.get("cited_by_others", 0) == 0:
+        f.append("cited only by its own authors")
+    if rec.get("kind") == "work" and rec.get("source") == "corpus" and not s.get("cites") and not s.get("cited_by") \
+            and s.get("tier") in ("C", "D"):
+        f.append("no citation links in corpus")
+    return f
+
+
+def quality(rec, s):
+    """[0, 1] reading weight. Papers with signals: 0.5*tier + 0.25*sqrt(pagerank/max) + 0.25*min(1, log1p(cited_by_others)
+    / log1p(20)); others: by trust (TRUST_Q, default 0.5). Minus FLAG_PENALTY per red flag; an off-topic sense x0.3."""
+    if s.get("tier"):
+        q = 0.5 * TIER_Q.get(s["tier"], 0.5) + 0.25 * s.get("pagerank_norm", 0) + \
+            0.25 * min(1.0, math.log1p(s.get("cited_by_others", 0)) / math.log1p(20))
+    elif rec.get("kind") == "internal":
+        q = TRUST_Q["internal"]  # our own notes and memos: neutral-plus, whatever their review state
+    else:
+        q = TRUST_Q.get((rec.get("trust") or "").split(" ")[0], 0.5)
+    q -= FLAG_PENALTY * len([x for x in s.get("red_flags", []) if not x.startswith("other sense")])
+    if s.get("off_sense"):
+        q *= 0.3
+    return round(max(0.0, min(1.0, q)), 4)
+
+
+# ---------------------------------------------------------------------- internal sources
+def note_records():
+    """internal/note records from the fetched notes pages (first copy of each id wins)."""
+    from principia import internal_prior
+    from principia.litsrc.base import record
+    cache = internal_prior.cache_dir()
+    if not Path(cache).is_dir():
+        return
+    seen = set()
+    for r in internal_prior.iter_notes(cache):
+        if r["id"] in seen:
+            continue
+        seen.add(r["id"])
+        body = r["body"]
+        rec = record("notes", r["id"], "internal", "note", trust="unreviewed", title=r["title"] or r["id"],
+                     text=body[:TEXT_MAX], date=(r.get("date") or "")[:10] or None, authors=[r["author"]], local_only=True,
+                     tags=[r["channel"]] if r.get("channel") else [], extra={"channel": r.get("channel")})
+        rec["ids"] = {"principia": [r["id"]]}
+        rec["mentions"] = idents.find_all(body, ("doi", "arxiv", "oeis", "principia", "stacks", "github"))
+        yield rec
+
+
+def work_root():
+    """work/ of the main checkout when this is a worktree (the index lives there too), else this checkout's."""
+    from principia import corpus, paths
+    e = os.environ.get("PRINCIPIA_UNIFIED_WORK")
+    if e:
+        return Path(e)
+    m = corpus.main_root()
+    return (m / "work") if m and (m / "work").is_dir() else paths.ROOT / "work"
+
+
+def work_files(root=None):
+    root = Path(root or work_root())
+    if not root.is_dir():
+        return
+    for dp, dns, fns in os.walk(root):
+        rel = os.path.relpath(dp, root)
+        if any(rel == s or rel.startswith(s + "/") for s in WORK_SKIP):
+            dns[:] = []
+            continue
+        dns[:] = sorted(d for d in dns if not d.startswith((".", "__")))
+        for fn in sorted(fns):
+            if fn.endswith(WORK_EXT):
+                yield Path(dp) / fn
+
+
+def work_record(path, root=None):
+    from principia.litsrc.base import record
+    root = Path(root or work_root())
+    rel = os.path.relpath(path, root)
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    head = next((l.lstrip("# ").strip() for l in text.splitlines() if l.startswith("#")), "")
+    lean = rel.endswith(".lean")
+    rec = record("work", rel, "internal", "lean-file" if lean else "memo", trust="internal",
+                 title=f"work/{rel}" + (f" — {head[:100]}" if head and not lean else ""), text=text[:TEXT_MAX],
+                 tags=[rel.split("/")[0]] if "/" in rel else [], url=f"work/{rel}")
+    rec["ids"] = {}
+    rec["mentions"] = idents.find_all(text[:BODY_MAX], ("doi", "arxiv", "oeis", "principia", "stacks", "github"))
+    rec["_body"] = (str(path), TEXT_MAX) if len(text) > TEXT_MAX else None
+    return rec
+
+
+# ---------------------------------------------------------------------- build
+def _ids_of(rec):
+    ids = dict(rec.get("ids") or {})
+    ids = idents.merge(ids)
+    ex = rec.get("extra") or {}
+    for k, sch in (("doi", "doi"), ("arxiv", "arxiv"), ("openalex", "openalex"), ("zenodo", "zenodo"), ("isbn", "isbn"),
+                   ("lean_name", "lean")):
+        if ex.get(k):
+            idents.add(ids, sch, ex[k])
+    for l in rec.get("links") or []:
+        if l["rel"] == "same_as" and ":" in l["target"]:
+            sch, v = l["target"].split(":", 1)
+            sch = {"oa": "openalex"}.get(sch, sch)
+            if sch in idents.SCHEMES:
+                idents.add(ids, sch, v)
+    if rec["source"] == "stacks" and rec["kind"] == "statement":
+        idents.add(ids, "stacks", rec["id"].split(":", 1)[1])
+    if rec.get("url") and rec["kind"] in ("work", "formal"):
+        for sch in ("github", "arxiv", "doi"):
+            if idents.SCHEMES[sch].find.search(rec["url"]) and not ids.get(sch):
+                idents.add(ids, sch, rec["url"])
+    if rec["source"] == "reservoir":
+        idents.add(ids, "github", "github.com/" + rec["id"].split(":", 1)[1])
+    return ids
+
+
+def _parent(rec):
+    for l in rec.get("links") or []:
+        if rec["source"] == "corpus" and l["rel"] == "part_of":
+            return l["target"]
+        if rec["source"] == "stacks" and l["rel"] == "formalizes":
+            return l["target"]
+    return None
+
+
+def _digest(recs):
+    h = hashlib.sha256()
+    for r in recs:
+        h.update(json.dumps({k: v for k, v in r.items() if not k.startswith("_")}, sort_keys=True, default=str).encode())
+    return h.hexdigest()
+
+
+class Builder:
+    def __init__(self, path, log=print):
+        self.path = str(path)
+        os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
+        self.db = sqlite3.connect(self.path)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        old = None
+        try:
+            old = self.db.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
+        except sqlite3.Error:
+            pass
+        if old and old[0] != SCHEMA_VERSION:
+            self.db.close()
+            os.remove(self.path)
+            self.db = sqlite3.connect(self.path)
+        if not self.db.execute("SELECT 1 FROM sqlite_master LIMIT 1").fetchone():
+            self.db.execute("PRAGMA journal_mode=DELETE")
+            self.db.execute("PRAGMA page_size=8192")  # fewer half-empty overflow pages for ~1 KB texts
+            self.db.execute("VACUUM")
+            self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.executescript(SCHEMA)
+        self.db.execute("INSERT OR REPLACE INTO meta VALUES('schema',?)", (SCHEMA_VERSION,))
+        self.log = log
+        self._papers = None
+
+    # -- signals
+    def papers(self):
+        if self._papers is None:
+            from principia import corpus
+            try:
+                p = corpus.papers()
+                prmax = corpus._CACHE.get("prmax") or 1.0
+            except Exception:  # noqa: BLE001
+                p, prmax = {}, 1.0
+            self._papers = (p, prmax)
+        return self._papers
+
+    def signals(self, rec):
+        s = {}
+        if rec["source"] == "corpus" and rec["kind"] == "work":
+            p, prmax = self.papers()
+            s = paper_signals(rec["id"].split(":", 1)[1], p, prmax)
+            from principia import ontopic
+            r = {"citation": rec["title"], "abstract": rec["text"], "seed": (rec.get("extra") or {}).get("seed")}
+            if ontopic.off_sense_record(r):
+                s["off_sense"] = "Collatz-Wielandt"
+            s["on_topic"] = ontopic.on_topic_record(r)
+        ex = rec.get("extra") or {}
+        if rec["source"] == "stacks" and rec["kind"] == "formal":
+            s["review"] = ex.get("core_or_frontier")
+        elif rec["source"] == "aac":
+            s["review"] = "Sutherland-verified; fidelity unsettled"
+        elif rec["source"] == "sc" and ex.get("verdict"):
+            s["review"] = "AI-curated verdict: " + ex["verdict"]
+        elif rec["source"] == "md" and ex.get("status_text"):
+            s["review"] = ex["status_text"]
+        s["red_flags"] = red_flags(rec, s)
+        return s
+
+    # -- delete
+    def delete_where(self, where, args):
+        rids = [r[0] for r in self.db.execute(f"SELECT id FROM records WHERE {where}", args)]
+        self.db.execute(f"DELETE FROM fts WHERE rowid IN (SELECT rowid FROM records WHERE {where})", args)
+        for i in range(0, len(rids), 500):
+            part = rids[i:i + 500]
+            qm = ",".join("?" * len(part))
+            self.db.execute(f"DELETE FROM links WHERE src IN ({qm})", part)
+            self.db.execute(f"DELETE FROM idmap WHERE rid IN ({qm})", part)
+        self.db.execute(f"DELETE FROM records WHERE {where}", args)
+        return rids
+
+    def drop_body(self, path):
+        self.db.execute("DELETE FROM body WHERE rowid IN (SELECT rowid FROM chunks WHERE path=?)", (path,))
+        self.db.execute("DELETE FROM chunks WHERE path=?", (path,))
+        self.db.execute("DELETE FROM files WHERE path=?", (path,))
+
+    # -- insert
+    def insert(self, rec, statements=""):
+        for k in ("date", "url", "title", "text", "status", "trust", "updated"):
+            v = rec.get(k)
+            if isinstance(v, (list, tuple)):
+                rec[k] = str(v[0]) if v else None
+            elif v is not None and not isinstance(v, str):
+                rec[k] = str(v)
+        s = self.signals(rec)
+        ids = _ids_of(rec)
+        q = quality(rec, s)
+        yr = None
+        if rec.get("date") and str(rec["date"])[:4].isdigit():
+            yr = int(str(rec["date"])[:4])
+        cur = self.db.execute(
+            "INSERT OR REPLACE INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,"
+            "signals,quality,local_only,extra,parent,grp) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (rec["id"], rec["source"], rec["kind"], rec["subkind"], rec["trust"], rec["status"], rec["title"],
+             (rec["text"] or "")[:STORE_MAX], rec.get("url"), rec.get("date"), yr, json.dumps(rec.get("authors") or []),
+             json.dumps(rec.get("tags") or []), json.dumps(ids) if ids else None, json.dumps(s) if any(s.values()) else None, q, int(bool(rec.get("local_only"))),
+             json.dumps({k: v for k, v in (rec.get("extra") or {}).items() if v not in (None, "", [], {})}, default=str),
+             _parent(rec), rec["id"]))
+        rowid = cur.lastrowid
+        self.db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
+                        (rowid, fold(rec["title"]), fold((rec["text"] or "")[:TEXT_MAX]), fold(statements),
+                         fold(" ".join(map(str, rec.get("tags") or [])))))
+        links = [(rec["id"], l["rel"], l["target"]) for l in rec.get("links") or []]
+        for sch, vs in (rec.get("mentions") or {}).items():
+            links += [(rec["id"], "mentions", f"{sch}:{v}") for v in vs if not idents.SCHEMES[sch].local_only]
+        if links:
+            self.db.executemany("INSERT INTO links VALUES(?,?,?)", links)
+        rows = [(sch, v, rec["id"]) for sch, vs in ids.items() for v in vs]
+        if rows:
+            self.db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
+        return rowid
+
+    def add_body(self, rid, path, skip=0):
+        """Chunk a body file (from character `skip`) for record rid, unless its signature is unchanged."""
+        try:
+            st = os.stat(path)
+        except OSError:
+            return 0
+        old = self.db.execute("SELECT mtime_ns,size,rid FROM files WHERE path=?", (path,)).fetchone()
+        if old and old[0] == st.st_mtime_ns and old[1] == st.st_size and old[2] == rid:
+            return 0
+        self.drop_body(path)
+        try:
+            text = Path(path).read_text(encoding="utf-8", errors="replace")[:BODY_MAX]
+        except OSError:
+            return 0
+        n = 0
+        for a, ln in chunk_spans(text):
+            if a + ln <= skip:
+                continue
+            c = self.db.execute("INSERT INTO chunks(rid,path,start,len) VALUES(?,?,?,?)", (rid, path, a, ln))
+            self.db.execute("INSERT INTO body(rowid,text) VALUES(?,?)", (c.lastrowid, fold(text[a:a + ln])))
+            n += 1
+        self.db.execute("INSERT OR REPLACE INTO files VALUES(?,?,?,?)", (path, st.st_mtime_ns, st.st_size, rid))
+        return n
+
+    # -- per source
+    def records_of(self, name):
+        if name == "notes":
+            return list(note_records())
+        if name == "work":
+            return None  # per file, see sync_work
+        from principia import litsrc
+        return list(litsrc.get(name).records())
+
+    def sync_source(self, name, force=False):
+        t0 = time.time()
+        if name == "work":
+            return self.sync_work(force)
+        try:
+            recs = self.records_of(name)
+        except Exception as e:  # noqa: BLE001  one source never sinks the build
+            self.log(f"index: {name}: records() failed: {type(e).__name__}: {e}")
+            return dict(source=name, ok=False, records=0, changed=False)
+        sig = _digest(recs) + ":" + self._extra_sig(name)
+        old = self.db.execute("SELECT sig FROM srcsig WHERE source=?", (name,)).fetchone()
+        nb = 0
+        if force or not old or old[0] != sig:
+            self.delete_where("source=?", (name,))
+            stmts = {}
+            if name == "corpus":
+                for r in recs:
+                    if r["kind"] == "statement":
+                        p = _parent(r)
+                        stmts.setdefault(p, []).append(r["text"] or "")
+            for r in recs:
+                self.insert(r, "\n".join(stmts.get(r["id"], [])))
+            if name == "corpus":
+                nb = self.corpus_bodies(recs)
+            self.db.execute("INSERT OR REPLACE INTO srcsig VALUES(?,?,?,?,?)",
+                            (name, sig, len(recs), time.strftime("%Y-%m-%d %H:%M"), round(time.time() - t0, 1)))
+            self.db.commit()
+            changed = True
+        else:
+            if name == "corpus":
+                nb = self.corpus_bodies(recs)
+                self.db.commit()
+            changed = False
+        return dict(source=name, ok=True, records=len(recs), changed=changed, chunks=nb, seconds=round(time.time() - t0, 1))
+
+    def _extra_sig(self, name):
+        if name != "corpus":
+            return ""
+        from principia import corpus
+        p = corpus.corpus_file("papers.tsv")
+        try:
+            st = os.stat(p)
+            return f"{st.st_mtime_ns}:{st.st_size}"
+        except OSError:
+            return ""
+
+    def corpus_bodies(self, recs):
+        """Library text.txt (+ summary.md) of each corpus paper as body chunks; removed papers' chunks dropped."""
+        from principia import corpus
+        lib = Path(corpus.library_dir())
+        want = {}
+        for r in recs:
+            lk = (r.get("extra") or {}).get("library_key")
+            if r["kind"] == "work" and lk:
+                for fn in ("text.txt", "summary.md"):
+                    p = lib / lk / fn
+                    if p.is_file():
+                        want[str(p)] = r["id"]
+        n = 0
+        for p, rid in want.items():
+            n += self.add_body(rid, p)
+            self.db.execute("UPDATE records SET has_body=1 WHERE id=?", (rid,))
+        for (p,) in self.db.execute("SELECT path FROM files WHERE rid LIKE 'corpus:%'").fetchall():
+            if p not in want:
+                self.drop_body(p)
+        return n
+
+    def sync_work(self, force=False):
+        t0 = time.time()
+        root = work_root()
+        files = {str(p): p for p in work_files(root)}
+        have = {r[0]: (r[1], r[2]) for r in self.db.execute("SELECT path, mtime_ns, size FROM files WHERE rid LIKE 'work:%'")}
+        known = {r[0] for r in self.db.execute("SELECT id FROM records WHERE source='work'")}
+        n_new = nb = 0
+        cur_ids = set()
+        for sp, p in files.items():
+            rid = "work:" + os.path.relpath(sp, root)
+            cur_ids.add(rid)
+            try:
+                st = os.stat(sp)
+            except OSError:
+                continue
+            if not force and rid in known and have.get(sp) == (st.st_mtime_ns, st.st_size):
+                continue
+            rec = work_record(p, root)
+            if rec is None:
+                continue
+            self.delete_where("id=?", (rid,))
+            self.drop_body(sp)
+            self.insert(rec)
+            if rec["_body"]:
+                nb += self.add_body(rid, sp, rec["_body"][1])
+                self.db.execute("UPDATE records SET has_body=1 WHERE id=?", (rid,))
+            else:  # remember the signature so an unchanged short memo is skipped next time
+                self.db.execute("INSERT OR REPLACE INTO files VALUES(?,?,?,?)", (sp, st.st_mtime_ns, st.st_size, rid))
+            n_new += 1
+        gone = known - cur_ids
+        for rid in gone:
+            self.delete_where("id=?", (rid,))
+        for (p,) in self.db.execute("SELECT path FROM files WHERE rid LIKE 'work:%'").fetchall():
+            if p not in files:
+                self.drop_body(p)
+        self.db.execute("INSERT OR REPLACE INTO srcsig VALUES(?,?,?,?,?)",
+                        ("work", f"files:{len(files)}", len(files), time.strftime("%Y-%m-%d %H:%M"), round(time.time() - t0, 1)))
+        self.db.commit()
+        return dict(source="work", ok=True, records=len(files), changed=bool(n_new or gone), updated=n_new,
+                    removed=len(gone), chunks=nb, seconds=round(time.time() - t0, 1))
+
+    # -- dedupe
+    def regroup(self):
+        """grp = smallest record id of each same_as group of work records (strong ids); weak title+year fallback."""
+        parent = {}
+
+        def find(x):
+            while parent.get(x, x) != x:
+                parent[x] = parent.get(parent[x], parent[x])
+                x = parent[x]
+            return x
+
+        def union(a, b):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[max(ra, rb)] = min(ra, rb)
+        byid = {}
+        work = {}
+        for rid, ids, title, src, yr, au in self.db.execute(
+                "SELECT id, ids, title, source, year, authors FROM records WHERE kind='work'"):
+            work[rid] = (title, src, yr, first_author(title, src, json.loads(au or "[]")))
+            parent.setdefault(rid, rid)
+            for sch, v in idents.strong_ids(json.loads(ids or "{}")):
+                byid.setdefault((sch, v), []).append(rid)
+        for rids in byid.values():
+            for r in rids[1:]:
+                union(rids[0], r)
+        weak = set()
+        bytitle = {}
+        for rid, (title, src, yr, fa) in work.items():
+            t = norm_title(paper_title({"title": title, "source": src}))
+            if len(t) >= 25 and yr and fa:
+                bytitle.setdefault((t, yr, fa), []).append(rid)
+        for rids in bytitle.values():
+            for r in rids[1:]:
+                if find(r) != find(rids[0]):
+                    weak.update((r, rids[0]))
+                    union(rids[0], r)
+        self.db.execute("UPDATE records SET grp=id, grp_weak=0")
+        rows = [(find(r), int(r in weak), r) for r in work if find(r) != r or r in weak]
+        self.db.executemany("UPDATE records SET grp=?, grp_weak=? WHERE id=?", rows)
+        roots = {find(r) for r in work if find(r) != r}
+        self.db.executemany("UPDATE records SET grp_weak=? WHERE id=?",
+                            [(1, r) for r in weak if find(r) == r])
+        self.db.commit()
+        groups = {}
+        for r in work:
+            groups.setdefault(find(r), []).append(r)
+        multi = [g for g in groups.values() if len(g) > 1]
+        return dict(groups=len(multi), records=sum(map(len, multi)), weak=len(weak), roots=len(roots))
+
+    def close(self):
+        self.db.commit()
+        self.db.close()
+
+
+def build(path=None, only=None, force=False, log=print):
+    """Refresh the unified index (incremental per source / per file). Returns a summary dict."""
+    import fcntl
+    t0 = time.time()
+    path = Path(path or db_path())
+    os.makedirs(path.parent, exist_ok=True)
+    with open(str(path) + ".lock", "a") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        b = Builder(path, log)
+        res = []
+        for name in (only or (LOCAL_SOURCES + INTERNAL)):
+            r = b.sync_source(name, force)
+            res.append(r)
+            if r.get("changed") or r.get("chunks"):
+                log(f"index: {name}: {r['records']} records" + (f", {r['chunks']} chunks" if r.get("chunks") else "")
+                    + f" ({r.get('seconds', 0)}s)")
+        dd = b.regroup()
+        b.db.execute("INSERT OR REPLACE INTO meta VALUES('built',?)", (time.strftime("%Y-%m-%d %H:%M:%S"),))
+        if any(r.get("changed") or r.get("chunks") for r in res):
+            b.db.execute("INSERT INTO fts(fts) VALUES('optimize')")
+            b.db.execute("INSERT INTO body(body) VALUES('optimize')")
+        b.close()
+    db = sqlite3.connect(str(path))
+    db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    db.close()
+    out = dict(sources=res, dedupe=dd, seconds=round(time.time() - t0, 1), path=str(path),
+               mb=round(path.stat().st_size / 1e6, 1))
+    log(f"index: {path}: {out['mb']} MB, {out['seconds']}s; same_as groups {dd['groups']} ({dd['records']} records, "
+        f"{dd['weak']} by title+year only)")
+    return out
+
+
+def stats(path=None):
+    db = sqlite3.connect(f"file:{path or db_path()}?mode=ro", uri=True)
+    try:
+        by = [dict(source=s, kind=k, subkind=sk, n=n) for s, k, sk, n in db.execute(
+            "SELECT source, kind, subkind, count(*) FROM records GROUP BY 1,2,3 ORDER BY 1,2,3")]
+        tot = db.execute("SELECT count(*) FROM records").fetchone()[0]
+        ch = db.execute("SELECT count(*) FROM chunks").fetchone()[0]
+        grp = db.execute("SELECT count(*), sum(c) FROM (SELECT grp, count(*) c FROM records WHERE kind='work' GROUP BY grp "
+                         "HAVING c>1)").fetchone()
+        weak = db.execute("SELECT count(*) FROM records WHERE grp_weak=1").fetchone()[0]
+        srcs = [dict(source=s, n=n, built=b, seconds=sec) for s, n, b, sec in db.execute("SELECT source,n,built,seconds FROM srcsig")]
+        built = (db.execute("SELECT v FROM meta WHERE k='built'").fetchone() or [None])[0]
+        flags = db.execute("SELECT count(*) FROM records WHERE signals LIKE '%red_flags\": [\"%'").fetchone()[0]
+    finally:
+        db.close()
+    return dict(records=tot, chunks=ch, by=by, same_as_groups=grp[0], same_as_records=grp[1] or 0, weak=weak,
+                sources=srcs, built=built, flagged=flags, mb=round(os.path.getsize(path or db_path()) / 1e6, 1))
+
+
+# ---------------------------------------------------------------------- search
+def _csv(v):
+    if not v:
+        return []
+    if isinstance(v, (list, tuple)):
+        return [x for x in v if x]
+    return [x.strip() for x in str(v).split(",") if x.strip()]
+
+
+class Index:
+    """Read side. search() -> [dict(rec fields..., score, text_score, snippet, snippet_label, also)]."""
+
+    def __init__(self, path=None):
+        self.path = str(path or db_path())
+        self.db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True)
+        self.db.row_factory = sqlite3.Row
+
+    def close(self):
+        self.db.close()
+
+    def filters_sql(self, f):
+        where, args = [], []
+        for col, key in (("kind", "kind"), ("subkind", "type"), ("source", "source"), ("status", "status")):
+            vals = _csv(f.get(key))
+            if vals:
+                where.append(f"r.{col} IN ({','.join('?' * len(vals))})")
+                args += vals
+        tr = _csv(f.get("trust"))
+        if tr:
+            where.append("(" + " OR ".join("r.trust LIKE ?" for _ in tr) + ")")
+            args += [t + "%" for t in tr]
+        if f.get("min_quality") is not None:
+            where.append("r.quality >= ?")
+            args.append(float(f["min_quality"]))
+        if f.get("no_offsense"):
+            where.append("r.signals NOT LIKE '%\"off_sense\"%'")
+        if f.get("public"):
+            where.append("r.local_only = 0")
+        return where, args
+
+    def lookup(self, scheme, value, limit=20):
+        """Records holding this id, then records linking to it (mentions/same_as)."""
+        rows = list(self.db.execute("SELECT r.* FROM idmap m JOIN records r ON r.id=m.rid WHERE m.scheme=? AND m.value=? "
+                                    "LIMIT ?", (scheme, value, limit)))
+        if scheme == "lean" and not rows:
+            rows = list(self.db.execute("SELECT r.* FROM idmap m JOIN records r ON r.id=m.rid WHERE m.scheme='lean' AND "
+                                        "m.value LIKE ? LIMIT ?", ("%." + value, limit)))
+        pre = {"openalex": "oa"}.get(scheme, scheme)
+        refs = list(self.db.execute("SELECT r.*, l.rel AS rel FROM links l JOIN records r ON r.id=l.src WHERE l.dst IN (?,?) "
+                                    "LIMIT ?", (f"{scheme}:{value}", f"{pre}:{value}", limit)))
+        have = {r["id"] for r in rows}
+        return [self.hit(r, 0.0, "id", f"{scheme}:{value}") for r in rows] + \
+            [self.hit(r, 0.0, r["rel"], f"{scheme}:{value}") for r in refs if r["id"] not in have]
+
+    def rec_scores(self, terms, f, limit):
+        expr = match_expr(terms)
+        where, args = self.filters_sql(f)
+        sql = ("SELECT r.rowid AS rowid, -bm25(fts,?,?,?,?) AS s FROM fts JOIN records r ON r.rowid=fts.rowid "
+               "WHERE fts MATCH ?" + "".join(" AND " + w for w in where) + " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
+        w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
+        return {row[0]: row[1] for row in self.db.execute(sql, (*w, expr, *args, *w, limit))}
+
+    def phrase_rows(self, terms, f):
+        if len(terms) < 2:
+            return set()
+        where, args = self.filters_sql(f)
+        sql = ("SELECT r.rowid FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
+               "".join(" AND " + w for w in where) + " LIMIT 500")
+        return {row[0] for row in self.db.execute(sql, (match_expr(terms, True), *args))}
+
+    def body_scores(self, terms, f, limit):
+        expr = match_expr(terms)
+        where, args = self.filters_sql(f)
+        sql = ("SELECT r.rowid, -bm25(body) AS s, c.path, c.start, c.len FROM body JOIN chunks c ON c.rowid=body.rowid "
+               "JOIN records r ON r.id=c.rid WHERE body MATCH ?" + "".join(" AND " + w for w in where) +
+               " ORDER BY bm25(body) LIMIT ?")
+        out = {}
+        for rowid, s, p, a, ln in self.db.execute(sql, (expr, *args, limit)):
+            if rowid not in out:
+                out[rowid] = (s, (p, a, ln))
+        return out
+
+    def idf(self, term):
+        """Approximate idf from the fts vocabulary is not stored (contentless); rank by df over a MATCH count."""
+        try:
+            n = self.db.execute("SELECT count(*) FROM fts WHERE fts MATCH ?", (match_expr([term]),)).fetchone()[0]
+        except sqlite3.Error:
+            n = 0
+        return n
+
+    def search(self, q, n=10, filters=None, collapse=True, pool=300):
+        f = dict(filters or {})
+        terms = terms_of(q)[:MAXTERMS]
+        if not terms:
+            return []
+        try:
+            rec = self.rec_scores(terms, f, pool)
+            rare = sorted(terms, key=self.idf)[:BODYTERMS] if len(terms) > BODYTERMS else terms
+            body = self.body_scores(rare, f, pool * 3)
+            phr = self.phrase_rows(terms, f)
+        except sqlite3.OperationalError:
+            return []
+        scored = []
+        for rowid in set(rec) | set(body):
+            s = rec.get(rowid, 0.0)
+            b = body[rowid][0] if rowid in body else 0.0
+            ts = s + W_BODY * b / (1 + b / BODY_CAP)
+            if rowid in phr:
+                ts += 0.5 * s + 2
+            scored.append((ts, rowid))
+        if not scored:
+            return []
+        qrows = {}
+        ids = [r for _, r in scored]
+        for i in range(0, len(ids), 900):
+            part = ids[i:i + 900]
+            for row in self.db.execute(f"SELECT * FROM records WHERE rowid IN ({','.join('?' * len(part))})", part):
+                qrows[row["rowid"]] = row
+        res = []
+        for ts, rowid in scored:
+            r = qrows[rowid]
+            res.append((ts * (1 + QW * ((r["quality"] if r["quality"] is not None else 0.5) - 0.5)), ts, r))
+        res.sort(key=lambda x: (-x[0], x[2]["id"]))
+        out, seen = [], {}
+        explicit_kind = bool(_csv(f.get("kind")) or _csv(f.get("type")))
+        for score, ts, r in res:
+            key = r["grp"] or r["id"]
+            if collapse and r["parent"] and not explicit_kind:
+                key = r["parent"]
+            if collapse and key in seen:
+                h = seen[key]
+                if r["source"] not in h["sources"]:
+                    h["sources"].append(r["source"])
+                h["also"].append(r["id"])
+                continue
+            snip_label, snip = "", ""
+            if r["rowid"] in body and (not rec.get(r["rowid"]) or body[r["rowid"]][0] > rec[r["rowid"]]):
+                p, a, ln = body[r["rowid"]][1]
+                snip_label, snip = "text", around(read_span(p, a, ln), terms)
+            h = self.hit(r, score, snip_label, snip, terms, ts)
+            if collapse and r["parent"] and not explicit_kind and r["parent"] != r["id"]:
+                h["via"] = r["id"]
+            seen[key] = h
+            out.append(h)
+            if len(out) >= n:
+                break
+        return out
+
+    def count(self, q, filters=None, pool=2000):
+        """Number of records (collapsed groups not merged) matching q under filters: for the footer hints."""
+        terms = terms_of(q)[:MAXTERMS]
+        if not terms:
+            return 0
+        try:
+            return len(set(self.rec_scores(terms, filters or {}, pool)) | set(self.body_scores(terms, filters or {}, pool)))
+        except sqlite3.OperationalError:
+            return 0
+
+    def kind_counts(self, q, filters=None, pool=2000):
+        terms = terms_of(q)[:MAXTERMS]
+        if not terms:
+            return {}
+        rows = set(self.rec_scores(terms, filters or {}, pool)) | set(self.body_scores(terms, filters or {}, pool))
+        out = {}
+        rows = list(rows)
+        for i in range(0, len(rows), 900):
+            part = rows[i:i + 900]
+            for k, c in self.db.execute(f"SELECT kind, count(*) FROM records WHERE rowid IN ({','.join('?' * len(part))}) "
+                                        "GROUP BY kind", part):
+                out[k] = out.get(k, 0) + c
+        return out
+
+    def hit(self, r, score, label="", snippet="", terms=(), text_score=None):
+        sig = json.loads(r["signals"] or "{}")
+        ids = json.loads(r["ids"] or "{}")
+        if not snippet:
+            snippet = around(r["text"] or "", terms) if terms else (r["text"] or "")[:240]
+            label = label or ("statement" if r["kind"] == "statement" else "text")
+        h = {"source": r["source"], "id": r["id"], "title": r["title"], "url": r["url"], "kind": r["kind"],
+             "subkind": r["subkind"], "trust": r["trust"], "status": r["status"], "date": r["date"], "year": r["year"],
+             "score": round(score, 3), "text_score": round(text_score, 3) if text_score is not None else None,
+             "quality": r["quality"], "signals": sig, "red_flags": sig.get("red_flags") or [], "ids": idents.exportable(ids),
+             "snippet": snippet, "snippet_label": label, "local_only": bool(r["local_only"]), "grp": r["grp"],
+             "grp_weak": bool(r["grp_weak"]), "parent": r["parent"], "sources": [r["source"]], "also": [],
+             "authors": json.loads(r["authors"] or "[]")}
+        if ids.get("doi"):
+            h["doi"] = ids["doi"][0]
+        if ids.get("arxiv"):
+            h["arxiv"] = ids["arxiv"][0]
+        return h
+
+    # ---- statistics for re-scoring live hits (lit all)
+    def stats(self):
+        if not hasattr(self, "_stats"):
+            n = self.db.execute("SELECT count(*) FROM records").fetchone()[0]
+            self._stats = dict(N=max(n, 1), df={})
+        return self._stats
+
+    def df(self, term):
+        st = self.stats()
+        if term not in st["df"]:
+            st["df"][term] = self.idf(term)
+        return st["df"][term]
+
+    def score_text(self, terms, title, text, avg_title=12, avg_text=120, k1=1.2, b=0.75):
+        """BM25 of an outside document (a live hit) with this index's document frequencies, so it lands on the same
+        scale as rec scores: title weight W_TITLE, text W_TEXT."""
+        N = self.stats()["N"]
+        s = 0.0
+        tt = re.findall(r"\w+", fold(title))
+        xt = re.findall(r"\w+", fold(text))
+        from principia.textfold import fold as _f  # noqa: F401
+        stem = _stemmer()
+        tt = [stem(w) for w in tt]
+        xt = [stem(w) for w in xt]
+        for t in terms:
+            st = stem(t)
+            n = self.df(t)
+            idf = math.log(1 + (N - n + 0.5) / (n + 0.5))
+            for toks, w, avg in ((tt, W_TITLE, avg_title), (xt, W_TEXT, avg_text)):
+                f = toks.count(st)
+                if f:
+                    s += w * idf * f * (k1 + 1) / (f + k1 * (1 - b + b * len(toks) / avg))
+        return s
+
+
+def _stemmer():
+    """A light suffix stripper close enough to porter for re-scoring short live texts."""
+    def stem(w):
+        for suf in ("ations", "ation", "ings", "ing", "ies", "es", "ed", "ly", "s"):
+            if len(w) > len(suf) + 2 and w.endswith(suf):
+                return w[:-len(suf)]
+        return w
+    return stem
+
+
+# ---------------------------------------------------------------------- output
+def fmt_hit(h, width=120):
+    src = "+".join(h.get("sources") or [h["source"]])
+    tag = f"{h['kind']}/{h['subkind']}" + (f" {h['trust']}" if h.get("trust") else "")
+    line = f"[{src}] {h['title'][:width]} | {tag} | {h['id']}"
+    if h.get("status") and h["status"] != "n/a":
+        line += f" | {h['status']}"
+    if h.get("red_flags"):
+        line += "  !! " + "; ".join(h["red_flags"])
+    out = [line]
+    if h.get("snippet"):
+        out.append(f"    {h.get('snippet_label') or 'match'}: {h['snippet'][:300]}")
+    if h.get("url") and not str(h["url"]).startswith("work/"):
+        out.append(f"    {h['url']}")
+    return "\n".join(out)
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(prog="principia lit index", description="the unified local index (#276)")
+    ap.add_argument("--build", action="store_true", help="build / refresh (incremental; default when the index is missing)")
+    ap.add_argument("--rebuild", action="store_true", help="reingest every source")
+    ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,ccc,pa,reservoir,notes,work)")
+    ap.add_argument("--stats", action="store_true", help="record counts by source/kind, chunks, same_as groups (default)")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args(argv)
+    p = db_path()
+    if a.build or a.rebuild or not available(p):
+        build(p, _csv(a.only) or None, force=a.rebuild, log=lambda m: print(m, file=sys.stderr))
+    st = stats(p)
+    if a.json:
+        print(json.dumps(st, ensure_ascii=False))
+        return 0
+    print(f"unified index {p}: {st['records']} records, {st['chunks']} body chunks, {st['mb']} MB, built {st['built']}")
+    print(f"  same_as groups: {st['same_as_groups']} ({st['same_as_records']} records; {st['weak']} joined by title+year only)"
+          f"; records with red flags: {st['flagged']}")
+    agg = {}
+    for r in st["by"]:
+        agg.setdefault(r["source"], []).append(f"{r['kind']}/{r['subkind']} {r['n']}")
+    for s, parts in agg.items():
+        print(f"  {s:10s} " + ", ".join(parts))
+    return 0
+
+
+_tune()
+
+
+# ---------------------------------------------------------------------- callers (lit local / lit corpus / lit all)
+def engine():
+    """'unified' when the index is built and PRINCIPIA_LIT_ENGINE is not 'old' (the pre-#276 code path), else 'old'."""
+    if os.environ.get("PRINCIPIA_LIT_ENGINE", "").lower() == "old":
+        return "old"
+    return "unified" if available() else "old"
+
+
+def source_counts(ix, q, filters=None, pool=3000):
+    terms = terms_of(q)[:MAXTERMS]
+    if not terms:
+        return {}, {}
+    try:
+        rows = list(set(ix.rec_scores(terms, filters or {}, pool)) | set(ix.body_scores(terms, filters or {}, pool)))
+    except sqlite3.OperationalError:
+        return {}, {}
+    by_src, by_kind = {}, {}
+    for i in range(0, len(rows), 900):
+        part = rows[i:i + 900]
+        for s, k, c in ix.db.execute(f"SELECT source, kind, count(*) FROM records WHERE rowid IN "
+                                     f"({','.join('?' * len(part))}) GROUP BY 1,2", part):
+            by_src[s] = by_src.get(s, 0) + c
+            by_kind[k] = by_kind.get(k, 0) + c
+    return by_src, by_kind
+
+
+def local_search(q, n=8, filters=None, path=None):
+    """`lit local` on the unified index -> (hits, ran {source: matches}, hidden {source: matches not shown}, hint)."""
+    ix = Index(path)
+    try:
+        hits = []
+        pid = idents.parse(q)
+        if pid:
+            hits = ix.lookup(*pid, limit=n)
+        elif re.fullmatch(r"[A-Z][\w']*(?:\.[\w']+)*", q.strip()) and ("." in q or re.search(r"[a-z][A-Z]", q)):
+            hits = ix.lookup("lean", q.strip(), limit=3)  # a Lean-looking name: exact declarations first
+        have = {h["id"] for h in hits}
+        if not pid:
+            hits += [h for h in ix.search(q, n, filters) if h["id"] not in have][:max(0, n - len(hits))]
+        if pid:
+            ran, kinds = {}, {}
+            for h in hits:
+                ran[h["source"]] = ran.get(h["source"], 0) + 1
+        else:
+            ran, kinds = source_counts(ix, q, filters)
+        shown = {}
+        for h in hits:
+            shown[h["source"]] = shown.get(h["source"], 0) + 1 + len(h.get("also") or [])
+        hidden = {s: c - shown.get(s, 0) for s, c in ran.items() if c - shown.get(s, 0) > 0}
+        hint = ""
+        if not (filters or {}).get("kind") and kinds:
+            shown_k = {}
+            for h in hits:
+                shown_k[h["kind"]] = shown_k.get(h["kind"], 0) + 1
+            hid_k = {k: c - shown_k.get(k, 0) for k, c in kinds.items() if c - shown_k.get(k, 0) > 0}
+            tot = sum(hid_k.values())
+            if tot:
+                k, c = max(hid_k.items(), key=lambda kv: kv[1])
+                if c >= 0.5 * tot and c >= 10:
+                    hint = f"{c} more as --kind {k}"
+        return hits, ran, hidden, hint
+    finally:
+        ix.close()
+
+
+def _claims_full_proof():
+    """work/corpus/build_public.py's claims_full_proof (the tier-D rule), loaded once; None when unavailable."""
+    if "cfp" not in _CFP:
+        _CFP["cfp"] = None
+        try:
+            import importlib.util
+            from principia import paths
+            p = paths.ROOT / "work" / "corpus" / "build_public.py"
+            spec = importlib.util.spec_from_file_location("_build_public", p)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _CFP["cfp"] = mod.claims_full_proof
+        except Exception:  # noqa: BLE001
+            pass
+    return _CFP["cfp"]
+
+
+_CFP = {}
+LIVE_TRUST = {"arxiv": "preprint", "zbmath": "refereed", "mo": "unreviewed", "mse": "unreviewed", "oeis": "curated",
+              "exa": "unreviewed", "anon": "ai-written", "hex": "ai-written", "palomar": "lean-checked"}
+LIVE_KIND = {"loogle": ("formal", "decl"), "leansearch": ("formal", "decl"), "oeis": ("statement", "sequence"),
+             "mo": ("work", "webpage"), "mse": ("work", "webpage"), "gh": ("formal", "file"), "ghrepo": ("formal", "repo")}
+
+
+def merge_live(q, local_hits, remote, path=None):
+    """One list: local hits keep their unified score; each live hit gets score = bm25 of its title + abstract/snippet
+    with the unified index's document frequencies, times the quality weight of its source's trust, times a scale
+    fitted per query (median of local score / the same scorer on the local hits' title + snippet). Adds kind,
+    subkind, trust, signals to live hits (the --json schema keeps every old key)."""
+    terms = terms_of(q)[:MAXTERMS]
+    ix = Index(path)
+    try:
+        # calibrate: the same outside-document scorer applied to the local hits, against their real scores
+        ratios = []
+        for h in local_hits:
+            if h.get("score") and not str(h.get("source", "")).startswith("CACHE"):
+                t = ix.score_text(terms, h.get("title") or "", h.get("snippet") or "")
+                if t > 0:
+                    ratios.append(h["score"] / t)
+        ratios.sort()
+        scale = ratios[len(ratios) // 2] if ratios else 1.0
+        for h in remote:
+            src = h["source"].split("+")[0]
+            k, sk = LIVE_KIND.get(src, ("work", "paper"))
+            h.setdefault("kind", k)
+            h["record_kind"], h["subkind"] = k, sk
+            h.setdefault("trust", LIVE_TRUST.get(src, ""))
+            h.setdefault("signals", {})
+            cfp = _claims_full_proof()
+            if cfp and h.get("kind") == "work" and cfp((h.get("title") or "") + " " + (h.get("abstract") or ""),
+                                                       len(h.get("title") or "")):
+                h["signals"]["claims_full_proof"] = True
+                h["red_flags"] = ["claims full proof"]
+            ts = ix.score_text(terms, h.get("title") or "", (h.get("abstract") or "") + " " + (h.get("snippet") or ""))
+            qual = TRUST_Q.get((h.get("trust") or "").split(" ")[0], 0.5)
+            h["score"] = round(scale * ts * (1 + QW * (qual - 0.5)), 3)
+            h["live"] = True
+    finally:
+        ix.close()
+    loc = [h for h in local_hits if not str(h.get("source", "")).startswith("CACHE")]
+    cache = [h for h in local_hits if str(h.get("source", "")).startswith("CACHE")]
+    both = sorted(loc + remote, key=lambda h: -(h.get("score") or 0.0))
+    return both + cache

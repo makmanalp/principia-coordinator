@@ -125,3 +125,35 @@ A combined `quality` weight in [0, 1] is derived from these signals by a documen
 Dedupe: two records are `same_as` when they share any strong id (doi, arxiv, zenodo, openalex W, isbn). Title and year similarity is only a fallback, flagged as weaker. People: merge on orcid or openalex A first, then on the locally held email, then on the normalized "surname initial" plus a shared coauthor. This also fixes the author-name normalization question from the knowledge-graph author filter.
 
 **Privacy:** emails (and anything else personal from PDFs) stay in the local cache. The public export carries orcid and openalex author ids only.
+
+## What was built (#276, 17 Dec): `principia/unified.py`, `principia/idents.py`
+
+- **DB** `work/corpus/unified.sqlite` (local only; gitignored and pubsync-excluded): `records` (core fields + `ids` +
+  `signals` + `quality` + `parent` + `grp`/`grp_weak`), `links`, `idmap` (scheme, value, record), contentless FTS5 `fts`
+  (title / text / statements / tags) and `body` (chunks; text read back from the file by offset), `files`, `srcsig`.
+  ~110k records, ~49k chunks, ~280 MB, ~55 s cold; per-source digests and per-file signatures make refreshes incremental.
+- **Sources**: every local `Source.records()` plus `notes` (internal/note, trust unreviewed, local_only; from the notes
+  cache via `internal_prior.iter_notes`) and `work` (internal/memo, internal/lean-file; work/ minus data, library, kg/raw).
+  Subkinds added beyond the draft: internal `memo`, `lean-file`. Corpus statements fold into their paper and Stacks Lean
+  decls into their tag in results unless a kind filter is given.
+- **ids** come from each record's own fields (extra doi/arxiv/openalex/lean_name, `same_as` links, Stacks tags, repo URLs).
+  Ids mined from note/memo text become `mentions` links, not ids, so a note citing a paper never joins its same_as group.
+- **signals**: corpus papers carry tier, pagerank (+plain, +norm), cited_by_others, cited_by, cites, cited_by_count,
+  machine_checked, claims_full_proof, on_topic, off_sense; aac/stacks/sc/md carry `review`. `red_flags` rules: claims full
+  proof; other sense (Collatz-Wielandt); cited only by its own authors; tier C/D with no citation links. `quality` formula:
+  docs/LIT-SEARCH.md. Not yet: self_cite_ratio and author_isolation (need person ids), filter-impact ("relaxing X adds N").
+- **Dedupe**: union-find over strong ids of work records; title+year+first-author fallback flagged `grp_weak`.
+- **Notes and `./p prior`**: notes are in the index (one query path: `lit local --kind internal --type note`), but
+  `./p prior <n-id>`'s "earlier in project" section still uses `work/prior-sweep/internal.sqlite` (author/date filters,
+  constants, trigram phrases). Folding it in needs: an author/date filter in `Index.search`, a per-page incremental notes
+  sync (internal_prior's page signatures) instead of the per-source digest, and constants per note. `prior --sweep`
+  (notes vs literature) does use the unified index.
+
+## Plan: term dictionary (stretch, not built)
+
+Mine phrases once per build and store them in a `terms(phrase, token, variants, source)` table: (1) principia/jargon.py
+and docs/ROSETTA.md rows; (2) Lean declaration names split at CamelCase/dots; (3) high-PMI bigrams/trigrams over notes +
+corpus titles/abstracts (count >= 5, PMI above a cutoff, stopword-free). At index time, append a compound token
+(`stoppingtime`, `parityvector`) after each occurrence of a phrase (the parts stay, so recall is unchanged and the
+compound adds precision); at query time, add the compound when the query contains the phrase and expand jargon to its
+outside variants (OR group). Judge on tools/lit_eval.py halves; the risk is over-weighting frequent project phrases.

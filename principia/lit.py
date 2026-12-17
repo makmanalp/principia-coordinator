@@ -3381,6 +3381,9 @@ def _authors(a):
 
 def fmt(h, width=100, snip=110):
     """One line per hit: [source] year authors: title | id | snippet."""
+    if h.get("unified"):
+        from principia import unified
+        return unified.fmt_hit(h).split("\n")[0]
     if h["source"] == "corpus":
         from principia import corpus
         return corpus.fmt_hit(h, h.get("mode") or "brief", h.get("q", ""))
@@ -3454,11 +3457,16 @@ PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse"
 def fmt_full(h, full=False, width=None):
     """Header line (fmt) plus the indented abstract: all of it wrapped to the terminal width (default), or a
     ~280-char word-boundary preview when not full (--short). Paper-like sources without one get '(no abstract)'; code/local hits get nothing."""
+    if h.get("unified"):
+        from principia import unified
+        return unified.fmt_hit(h)
     if h["source"] == "corpus":
         from principia import corpus
         return corpus.fmt_hit(h, h.get("mode", ""), h.get("q", ""))
     ab = h.get("abstract") or ""
     ind = "    "
+    if h.get("red_flags"):
+        return fmt_full({k: v for k, v in h.items() if k != "red_flags"}, full, width) + f"\n{ind}!! " + "; ".join(h["red_flags"])
     if h["source"] == "stacks":
         return _fmt_full_plain(h, ab, ind, full, width) + stacks_link_lines(h, ind)
     return _fmt_full_plain(h, ab, ind, full, width)
@@ -3798,6 +3806,27 @@ def local_all(q, a, opts, cmode, timings=None):
     return rows, ran, failed, hid
 
 
+def unified_engine():
+    from principia import unified
+    return unified.engine() == "unified"
+
+
+def unified_filters(a):
+    f = {"kind": a.kind, "type": a.subkind, "trust": a.trust, "source": a.src_filter, "status": a.status}
+    if a.min_quality is not None:
+        f["min_quality"] = a.min_quality
+    return {k: v for k, v in f.items() if v is not None}
+
+
+def unified_local(q, a):
+    """`lit local` on the unified index (principia/unified.py): one BM25 ranking over every local source."""
+    from principia import unified
+    hits, ran, hidden, hint = unified.local_search(q, a.n, unified_filters(a))
+    for h in hits:
+        h["unified"] = True
+    return hits, ran, hidden, hint
+
+
 def _fail_footer(a, q, entry, elapsed=None):
     """A single source that could not answer: its message is already on stderr; --json still gets the one object."""
     from principia import lit_cover
@@ -3813,6 +3842,9 @@ def main(argv=None):
     if av and av[0] == "cards":  # result cards: own filter flags (principia/cards.py)
         from principia import cards
         return cards.main(av[1:])
+    if av and av[0] == "index":  # the unified typed index (principia/unified.py, #276)
+        from principia import unified
+        return unified.main(av[1:])
     if av and av[0] == "new":  # "new this week": regenerate work/corpus/NEW.md and show it (work/corpus/new_digest.py)
         return new_papers(av[1:])
     ap = argparse.ArgumentParser(prog="principia lit", add_help=False)
@@ -3873,7 +3905,15 @@ def main(argv=None):
     ap.add_argument("--short", action="store_true", help="~280-char abstract preview instead of the full abstract")
     ap.add_argument("--abstracts", action="store_true", help=argparse.SUPPRESS)  # old flag; full is now the default
     ap.add_argument("--no-enrich", action="store_true", help="do not look up missing abstracts by DOI/arXiv id")
+    ap.add_argument("--kind", help="local: record kinds, comma list (work, statement, formal, internal)")
+    ap.add_argument("--type", dest="subkind", help="local: subkinds, comma list (paper, preprint, lemma, decl, note, memo, ...)")
+    ap.add_argument("--trust", help="local: trust levels, comma list (refereed, reviewed, lean-claimed, ai-written, internal, ...)")
+    ap.add_argument("--source", dest="src_filter", metavar="A,B", help="local: only records from these sources (corpus, stacks, notes, work, ...)")
+    ap.add_argument("--min-quality", type=float, metavar="Q", help="local: only records with quality >= Q (0..1; see docs/LIT-SEARCH.md)")
+    ap.add_argument("--engine", choices=("unified", "old"), help="local/corpus: the unified index (default when built) or the old per-source path")
     a = ap.parse_args(argv)
+    if a.engine:
+        os.environ["PRINCIPIA_LIT_ENGINE"] = a.engine
     if getattr(a, "full", False):
         os.environ["PRINCIPIA_SNAPSHOT_FULL"] = "1"
     global SLOW_FLAG
@@ -4057,6 +4097,12 @@ def main(argv=None):
     if a.source == "cache":
         hits = cache_search(q, a.n)
         ran, scope = {}, "cache"
+    elif a.source == "local" and unified_engine():
+        scope = "local"
+        hits, ran, lhid, uhint = unified_local(q, a)
+        if lhid:
+            hidden_out["local"] = lhid
+            hid_lines.append(hidden_line(lhid, (uhint + "; " if uhint else "") + "filters: --kind/--type/--trust/--source or --n N"))
     elif a.source == "local":
         scope = "local"
         OFFLINE[0] = True
@@ -4070,11 +4116,17 @@ def main(argv=None):
     elif a.source == "all":
         scope = "all"
         lgroups = {}
-        for h in local_search(q, 40, no_notes=a.no_notes, offline=a.local_only):
-            lgroups.setdefault(h["corpus"], []).append(h)
-        lrows, lhid = fair_select(lgroups, 5, q)
+        uni = unified_engine()
+        if uni:  # one ranked local list from the unified index (corpus included)
+            lrows, uran, lhid, _uh = unified_local(q, argparse.Namespace(**dict(vars(a), n=5)))
+        else:
+            for h in local_search(q, 40, no_notes=a.no_notes, offline=a.local_only):
+                lgroups.setdefault(h["corpus"], []).append(h)
+            lrows, lhid = fair_select(lgroups, 5, q)
         corpus_hits = []
-        if not a.sources or "corpus" in a.sources.split(","):
+        if uni:
+            pass
+        elif not a.sources or "corpus" in a.sources.split(","):
             r = litsrc_dispatch().run_one("corpus", q, 3, {"_mode": cmode})
             timings["corpus"] = r.elapsed
             if r.answered():
@@ -4133,9 +4185,15 @@ def main(argv=None):
         if rhid:
             hidden_out["remote"] = rhid
             hid_lines.append(hidden_line(rhid, f"lit <src> {q!r} or --n N"))
-        hits = local_hits + remote
-        ran = {g: len(lgroups.get(g, [])) for g in local_ran_groups(a.no_notes)}
-        if not any(e["source"] == "corpus" for e in skipped) and (not a.sources or "corpus" in a.sources.split(",")):
+        if uni:  # live hits re-scored with the unified index's statistics: local + live form one ranked list
+            from principia import unified
+            hits = unified.merge_live(q, local_hits, remote)
+            local_n = 0
+            ran = dict(uran)
+        else:
+            hits = local_hits + remote
+            ran = {g: len(lgroups.get(g, [])) for g in local_ran_groups(a.no_notes)}
+        if not uni and not any(e["source"] == "corpus" for e in skipped) and (not a.sources or "corpus" in a.sources.split(",")):
             ran["corpus"] = len(corpus_hits)
         for s_, l_ in lists.items():
             ran[s_] = ran.get(s_, 0) + len(l_)

@@ -172,9 +172,51 @@ Names of people and classic theorems work best in `zbmath`/`arxiv`; long natural
 best in `mo` (a question hit carries the question body as its abstract), `s2` and `exa`. Without keys, `s2`/`openalex`/`exa` print one "no key configured" line
 (`--anon` tries s2/openalex on the shared anonymous pool).
 
+## Unified local index (`lit local`, `lit corpus`, `prior --sweep`)
+
+`./p lit index [--build] [--rebuild] [--only a,b] [--json]` builds and describes one typed index over every local source:
+corpus (papers + extracted statements + paper bodies), stacks, aac, fc, oam, sc, md, ccc, pa, reservoir, our fetched
+notes (`notes`) and memos/Lean under work/ (`work`). ~110k records, ~49k body chunks, ~280 MB, ~55 s from scratch,
+incremental afterwards (a source whose records did not change is skipped; work files and paper bodies per file).
+Local only (`work/corpus/unified.sqlite`, gitignored, pubsync-excluded; a worktree uses the main checkout's). Schema and
+axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus` and `prior --sweep` use it;
+`--engine old` (or `PRINCIPIA_LIT_ENGINE=old`) runs the previous per-source path.
+
+- **One ranking.** BM25 over title (3) / text (1) / statements (1.5) / tags (0.5) across all sources, so scores compare;
+  plus the best body chunk, capped (`0.5*b/(1+b/8)`) so full-text preprints no longer bury PDF-less refereed classics;
+  times a quality weight `1 + 0.6*(quality-0.5)`. `quality` (0..1): papers 0.5*tier + 0.25*sqrt(PageRank/max) +
+  0.25*cited-by-others (log, saturating at 20); others by trust; -0.15 per red flag; x0.3 for an off-topic sense.
+- **Map spellings.** `3x+1`, `3 x + 1`, `3𝑥+1`, `3X+1`, `$3x+1$`, `3n+1`, `3m+1` are one token (`3xp1`; `3x-1` is `3xm1`)
+  at index and query time (`textfold.canon`).
+- **Red flags** print next to the hit (`!! claims full proof`, `other sense: Collatz-Wielandt`, `cited only by its own
+  authors`); nothing is dropped at ingestion. `--min-quality Q` is the only cutoff, and only when you ask for it.
+- **Ids.** `./p lit local doi:10.1090/...`, an arXiv id, `0000-0002-...` (ORCID), a Stacks tag (`01ZM`), `lean:Name`,
+  `n-…`: records holding that id, then records that mention it (notes and memos citing a paper). Registry:
+  `principia/idents.py` (doi, arxiv, zenodo, openalex, s2, zbmath, mr, hal, isbn, orcid, oeis, stacks, lean, github,
+  principia, url; email is local-only, never exported).
+- **Dedupe.** Work records sharing a strong id (doi, arxiv, zenodo, OpenAlex W, isbn) show once with `[corpus+ccc]`;
+  same normalised title + year + first author joins as a weak group. Corpus statements and Stacks Lean declarations fold
+  into their paper / tag unless you filter on kind.
+- **`lit all`**: the local part comes from the index; live hits are re-scored with its document frequencies (scale fitted
+  per query on the local hits) so local + live are one ranked list; live hits gain `record_kind`, `subkind`, `trust`,
+  `signals`, `red_flags` in `--json`.
+
+**Filter recipes** (comma lists; combine freely; the footer suggests one when a kind dominates the hidden hits, e.g.
+`2236 more as --kind internal`):
+
+| looking for | flags |
+|---|---|
+| a Lean-checked or Lean-claimed statement | `--kind statement,formal --trust lean-checked,lean-claimed` |
+| a refereed paper only | `--kind work --trust refereed` (or `--type paper`) |
+| what we already wrote | `--kind internal` (`--type note` or `--type memo`) |
+| a Stacks lemma with its Lean | `--source stacks --type lemma` |
+| formal declarations anywhere | `--kind formal` |
+| AI-written claims to check | `--trust ai-written` |
+| skip weak hits | `--min-quality 0.5` |
+
 ## Measuring search quality
 
-`tests/eval/lit_queries.jsonl` is a fixed eval set (~50 queries: classic papers, Rosetta jargon to paper, aac/stacks tags, local notes), each with the ids or title substrings that count as right (`{query, source_scope, expect, note}`). `python3 -I tools/lit_eval.py [--scope corpus,stacks] [--show-misses]` runs them through `./p lit <scope> --json` (offline scopes only; `--live` adds network ones), prints hit@1/@5/@10 and MRR per scope, and writes `log/lit_eval/<date>.json` (per-query ranks, for diffing two runs). A hit is right when an `expect` string occurs in the hit's title/id/key/url, never its snippet. Run it before and after any change to tokenizing, weights, synonym expansion or the index; add a line when a real search failed and you know the answer. Misses in the set are deliberate (they are the headroom), so judge changes by the delta, not the absolute number.
+`tests/eval/lit_queries.jsonl` is a fixed eval set (~50 queries: classic papers, Rosetta jargon to paper, aac/stacks tags, local notes), each with the ids or title substrings that count as right (`{query, source_scope, expect, note}`). `python3 -I tools/lit_eval.py [--scope corpus,stacks] [--show-misses]` runs them through `./p lit <scope> --json` (offline scopes only; `--live` adds network ones), prints hit@1/@5/@10 and MRR per scope, and writes `log/lit_eval/<date>.json` (per-query ranks, for diffing two runs). A hit is right when an `expect` string occurs in the hit's title/id/key/url, never its snippet. Run it before and after any change to tokenizing, weights, synonym expansion or the index; add a line when a real search failed and you know the answer. Misses in the set are deliberate (they are the headroom), so judge changes by the delta, not the absolute number. `--half A` (tuning) / `--half B` (held out) splits the set by sha1(query): tune on A, report both; `PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4"` overrides ranking constants for one run.
 
 ## Downloads and extraction
 
@@ -221,7 +263,7 @@ Every gh-backed source (`gh`, `tc`, `axiom`, `ghrepo`, the `fc`/`oam` fallbacks)
 ## Coverage footer, `lit local`, `lit sync`, `--json`
 
 - **Footer.** Every search ends with `scanned: a 3, b 0`, `not scanned: ... (reason: fix)` and, when a local source is older than its TTL (7 days; corpus 2), `stale: stacks 9 d: run ./p lit sync --only stacks`; fc/oam hits add `snapshots: oam snapshot 3 d old`. `--brief` makes it one `coverage:` line. A miss in a source that was not scanned says nothing about it: read the `not scanned` line before concluding.
-- **`./p lit local <q>`**: everything that answers offline: grep over library/work memos/fetched notes, fc/oam clones, the corpus index, and the synced aac, stacks, sc, pa, ccc, md, reservoir indexes (never touches the network; unsynced ones are listed under `not scanned`). `lit all` = local + network.
+- **`./p lit local <q>`**: with the unified index built, one ranked list over it (section above). Otherwise (or `--engine old`) everything that answers offline: grep over library/work memos/fetched notes, fc/oam clones, the corpus index, and the synced aac, stacks, sc, pa, ccc, md, reservoir indexes (never touches the network; unsynced ones are listed under `not scanned`). `lit all` = local + network.
 - **`./p lit sync [--only a,b] [--skip a,b] [--big] [--rotate-big] [--margin-gb G]`** (alias `--all`): fc, sc, pa, ccc, md, reservoir, aac, corpus FTS build. **Big sources** (peak disk or download >= 300 MB: `stacks` ~400 MB; `oam` only while it needs the full ~1 GB tarball, i.e. first sync or `--full`; later fc/oam refreshes use the GitHub compare API and fetch just the changed md/tex/lean files, print `+added ~modified -removed` and new manuscript names, and append to `work/corpus/<src>_new.md`; truncated or diverged compares fall back to the tarball) are skipped by default with a `skipped (big): ...` line; `--big` adds them (run last, one at a time), `--only oam` always works, `--rotate-big` adds only the stalest big one (the nightly choice: at most one big download per night). Every source re-checks free disk first against its own need = `peak_mb` + margin (1 GB; `--margin-gb` or env `PRINCIPIA_SYNC_MARGIN_GB`), never below the 1 GB floor; one that does not fit is refused, the rest still run. Per-source `peak_mb` / `resident_mb` / `net_mb` are class attributes (table above). Prints per-source time and size and free disk before/after; a failing source is reported, not fatal. (`pa --crawl` pages are not included.)
 - **Search matching** (corpus-free card sources and the local grep): one shared fold (`principia/textfold.py`): accents, case, hyphen/dash/apostrophe variants. `pro-etale`, `pro-étale`, `pro etale`, `proetale` match alike.
 - **Stacks links.** Hits print `tex:` and `lean:` GitHub links with blame, pinned to the commits of the last `--sync` (`work/corpus/stacks_cards.meta.json`) and the statement's line (`#L<n>`); cards synced before line numbers existed link to HEAD without a line. Cards stay local-only (GFDL).

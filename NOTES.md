@@ -835,3 +835,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Pandoro135 (think) · none · done ($3.50) · lit Source classes + registry + parallel dispatcher + seen.jsonl + generated sources table (#279, #257)
 - 2026-12-17 · Sorbet139 (think) · none · done ($1.19) · lit sync: big skip, snapshots, rotate-big
 - 2026-12-17 · Sorbet140 (think) · none · done ($0.58) · incremental snapshots
+- 2026-12-17 · Pandoro136 (think) · none · done ($5.68) · unified typed index #276: idents registry, unified.sqlite over 12 local sources, lit local/corpus/all + prior sweep on it; corpus MRR .552->.776, local .290->.717

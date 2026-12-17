@@ -13,6 +13,8 @@ Off-topic filter (default on): papers whose title/abstract has no Collatz-type t
 --since-last (default when no --since; --resume is the same and also keeps the done ids with --since) reads/updates log/prior_sweep.json: {"last": ISO, "swept": [note ids]}.
 Notes come from the small server-side search (GET /api/collatz/notes?since=) and one GET /api/collatz/note per
 new note; nothing pages whole channels. Output: a candidates TSV (score >= --min-score) and a short summary.
+Index: the unified local index when built (principia/unified.py: claims also match aac, Stacks, fc, oam, sc, md, ccc, pa and
+reservoir records; constants match corpus papers), else the corpus index; PRINCIPIA_LIT_ENGINE=old forces the corpus one.
 Procedure for the sweep worker: docs/PRIOR-SWEEP.md. A miss is not novelty; a hit only means "read the paper".
 """
 import datetime as dt
@@ -109,8 +111,8 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None):
     Two passes: the raw text, and the text with project terms swapped for outside terms (principia/jargon.py,
     from docs/ROSETTA.md); the better top score wins per note. pass is "raw" or "jargon"; when jargon wins, `why`
     ends with the substitutions used. No substitution found: one pass only."""
-    from principia import corpus
-    base = prior_fn or corpus.prior
+    from principia import corpus, unified
+    base = prior_fn or (corpus.unified_prior if unified.engine() == "unified" else corpus.prior)
     if ontopic:  # ask for more rows, drop off-topic papers (Collatz-Wielandt, tensor spectra), keep the top 2 of the rest
         from principia import ontopic as ot
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Search-quality eval: run tests/eval/lit_queries.jsonl through `./p lit <scope> --json` and score the rank of the first right answer.
 
-  python3 -I tools/lit_eval.py [--scope corpus,local,aac,stacks] [--queries FILE] [--n 10] [--jobs 4] [--live] [--out FILE] [--show-misses]
+  python3 -I tools/lit_eval.py [--scope corpus,local,aac,stacks] [--queries FILE] [--n 10] [--jobs 4] [--live] [--out FILE] [--show-misses] [--half A|B]
 
 Each query line: {"query", "source_scope", "expect": [id or title substrings, case-insensitive], "note"}. A hit is right when any expect
 string occurs in the hit's identity fields (title, id, key, library_key, url, name, tag; never the snippet). Score per query = rank of the
@@ -21,6 +21,12 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OFFLINE = {"corpus", "local", "aac", "stacks", "cache"}
 IDENT = ("title", "id", "key", "library_key", "url", "name", "tag", "doi", "arxiv")
+
+
+def half_of(query):
+    """'A' (tuning) or 'B' (held out): a fixed split by the first byte of sha1(query)."""
+    import hashlib
+    return "A" if hashlib.sha1(query.encode()).digest()[0] % 2 == 0 else "B"
 
 
 def load_queries(path):
@@ -102,10 +108,13 @@ def main(argv=None):
     ap.add_argument("--live", action="store_true", help="also run non-offline scopes (network, rate-limited)")
     ap.add_argument("--out")
     ap.add_argument("--show-misses", action="store_true")
+    ap.add_argument("--half", choices=("A", "B"), help="deterministic split by sha1(query): A = tuning half, B = held out")
     a = ap.parse_args(argv)
     qs = load_queries(a.queries)
     want = set(a.scope.split(",")) if a.scope else None
     qs = [q for q in qs if (want is None or q["source_scope"] in want) and (a.live or q["source_scope"] in OFFLINE)]
+    if a.half:
+        qs = [q for q in qs if half_of(q["query"]) == a.half]
     if not qs:
         print("no queries selected", file=sys.stderr)
         return 2

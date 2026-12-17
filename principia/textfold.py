@@ -7,6 +7,9 @@
   index_text(s) spaced + joined views in one string: a card's searchable body
   variants(t)   the forms of one query term to look for in a body made by index_text (or in plain text)
   has(t, body)  True when any variant of t occurs in body
+  canon(s)      fold + Collatz-type map spellings folded to one token: 3x+1, 3 x + 1, 3𝑥+1, 3X+1, $3x+1$, 3n+1, 3m+1 -> 3xp1
+                (and 5x+1 -> 5xp1, 3x-1 -> 3xm1); used by the unified index at index AND query time
+  fts_text(s)   canon + the joined form of each hyphenated word ("pro-etale" also as "proetale"): FTS input
 """
 import re
 import unicodedata
@@ -50,3 +53,25 @@ def has(t, body):
 
 def count(t, body):
     return max(body.count(v) for v in variants(t))
+
+
+_MAP = re.compile(r"(?<![\w.^/])(\d{1,3})\s*(?:\\,|\\cdot|\*|\u00b7)?\s*([xnm])\s*(\+|-|\\pm|\u00b1)\s*(\d{1,3})(?![\w.])")
+_SIGN = {"+": "p", "-": "m", "\\pm": "pm", "\u00b1": "pm"}
+
+
+def map_token(a, sign, b):
+    return f"{a}x{_SIGN.get(sign, 'p')}{b}"
+
+
+def canon(s):
+    """fold(s) with every spelling of an affine map ax+b (variable x or n) replaced by one token, e.g. 3xp1."""
+    return _MAP.sub(lambda m: " " + map_token(m.group(1), m.group(3), m.group(4)) + " ", fold(s or ""))
+
+
+_HYPH = re.compile(r"\b\w+(?:['-]\w+)+\b")
+
+
+def fts_text(s):
+    c = canon(s)
+    extra = {_SEP.sub("", w) for w in _HYPH.findall(c)}
+    return c + (" " + " ".join(sorted(extra)) if extra else "")
