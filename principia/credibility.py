@@ -160,3 +160,24 @@ def venue_class(doi="", venue=""):
     if pre in LOW_BAR_PREFIXES or (venue and LOW_BAR_VENUE.search(venue)):
         return "low-bar"
     return ""
+
+
+# Hosts whose landing pages mark a deposit or a no-review publisher, for live hits that carry a URL but no DOI prefix.
+REPOSITORY_HOSTS = re.compile(r"(?:zenodo\.org|figshare\.com|osf\.io|ssrn\.com|researchgate\.net|preprints\.org|vixra\.org|"
+                              r"techrxiv\.org|researchsquare\.com|authorea\.com|philpapers\.org|qeios\.com|hal\.science)", re.I)
+LOW_BAR_HOSTS = re.compile(r"(?:scirp\.org|sciencedomain\.org|journalrepository\.org|sciencepublishinggroup\.com|iosrjournals\.org|"
+                           r"globaljournals\.org|ccsenet\.org|hikari\.com|iiste\.org|academicjournals\.org|opast\.org)", re.I)
+VENUE_IN_SNIPPET = {"openalex", "crossref", "s2"}  # live sources whose snippet is the venue name
+
+
+def live_venue(h):
+    """'repository', 'low-bar' or '' for a live hit (dict of lit.hit): its DOI prefix, its url host, and for the sources
+    whose snippet is the venue name, that name. The same classes the offline corpus records get (venue_class)."""
+    venue = (h.get("snippet") or "")[:160] if str(h.get("source", "")).split("+")[0] in VENUE_IN_SNIPPET else ""
+    vc = venue_class(h.get("doi") or "", venue)
+    if vc:
+        return vc
+    url = h.get("url") or ""
+    if LOW_BAR_HOSTS.search(url):
+        return "low-bar"
+    return "repository" if REPOSITORY_HOSTS.search(url) else ""

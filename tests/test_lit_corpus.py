@@ -77,6 +77,7 @@ def test_prior_free_text(idx, capsys):
     out = capsys.readouterr().out
     assert "Lagarias" in out and "constant 0.96590 matches Lagarias 1985 Thm D" in out
     assert "ergodic" not in out
+    assert "coverage: searched" in out and "not searched: live sources" in out
 
 
 def test_prior_note_id(idx, monkeypatch, capsys):

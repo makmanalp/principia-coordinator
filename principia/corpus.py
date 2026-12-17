@@ -1018,7 +1018,20 @@ def prior_main(argv):
             internal_prior.show_text(text, 5, engine=engine)
         except Exception as e:  # noqa: BLE001
             print(f"in the project: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+    print(prior_footer())
     return 0
+
+
+def prior_footer():
+    """One coverage line for `prior` (a first pass over the offline index only, like the footer of `lit <source>`)."""
+    try:
+        from principia import unified
+        st = unified.stats() if unified.engine() == "unified" else None
+    except Exception:  # noqa: BLE001  a footer never fails the command
+        st = None
+    what = (f"the offline unified index ({st['records']} records, built {(st['built'] or 'never')[:10]})" if st
+            else "the corpus index (offline)")
+    return f"coverage: searched {what} | not searched: live sources (arXiv, zbMATH, ...) -> ./p lit all \"<keywords>\""
 
 
 def main(argv=None):

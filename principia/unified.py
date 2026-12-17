@@ -216,6 +216,17 @@ def paper_title(r):
     return t
 
 
+def short_cite(title, source="corpus", width=80):
+    """'Terence Tao (2022) Almost all orbits ... values. Forum of Mathematics Pi' -> 'Tao 2022: Almost all orbits ...'."""
+    m = _CITE.match(title or "") if source == "corpus" else None
+    if not m:
+        return (title or "")[:width]
+    au = [a.strip() for a in m.group("au").split(",") if a.strip()]
+    first = au[0].split()[-1] if au else ""
+    t = m.group("t").rsplit(". ", 1)[0] if ". " in m.group("t") else m.group("t")
+    return f"{first}{' et al.' if len(au) > 2 else ''} {m.group('y')}: {t}"[:width]
+
+
 # ---------------------------------------------------------------------- Lean names as words
 LEAN_ABBR = {"eq": "equal", "ne": "not equal", "iff": "if and only if", "le": "less equal", "lt": "less than",
              "ge": "greater equal", "gt": "greater than", "mem": "member", "comp": "composition", "inj": "injective",
@@ -1169,6 +1180,10 @@ class Index:
         for au in _csv(f.get("not_author")):  # records none of whose authors is this one
             where.append("NOT EXISTS (SELECT 1 FROM json_each(r.authors) WHERE value=?)")
             args.append(au)
+        if f.get("years"):  # (lo, hi) publication years, either end open; undated records (Lean files, ...) are excluded
+            lo, hi = f["years"]
+            where.append("CAST(substr(r.date,1,4) AS INTEGER) BETWEEN ? AND ?")
+            args += [lo if lo is not None else 0, hi if hi is not None else 9999]
         if f.get("before"):  # strict upper bound on the date (notes carry minutes: extra.dt)
             where.append("COALESCE(json_extract(r.extra,'$.dt'), r.date) < ?")
             args.append(str(f["before"]))
@@ -1218,8 +1233,22 @@ class Index:
         refs = list(self.db.execute("SELECT r.*, l.rel AS rel FROM links l JOIN records r ON r.id=l.src WHERE l.dst IN (?,?) "
                                     "LIMIT ?", (f"{scheme}:{value}", f"{pre}:{value}", limit)))
         have = {r["id"] for r in rows}
-        return [self.hit(r, 0.0, "id", f"{scheme}:{value}") for r in rows] + \
-            [self.hit(r, 0.0, r["rel"], f"{scheme}:{value}") for r in refs if r["id"] not in have]
+        # the record that holds the id, best first (a refereed paper before its ccc card), same_as twins joined into it
+        rows.sort(key=lambda r: (-TRUST_Q.get((r["trust"] or "").split(" ")[0], 0.5), -(r["quality"] or 0.0),
+                                 r["source"] == "ccc", r["id"]))
+        out, by_grp = [], {}
+        for r in rows:
+            h = self.hit(r, 0.0, "id", f"{scheme}:{value}")
+            first = by_grp.get(r["grp"]) if r["grp"] else None
+            if first is not None:
+                if r["source"] not in first["sources"]:
+                    first["sources"].append(r["source"])
+                first["also"].append(r["id"])
+                continue
+            if r["grp"]:
+                by_grp[r["grp"]] = h
+            out.append(h)
+        return out + [self.hit(r, 0.0, r["rel"], f"{scheme}:{value}") for r in refs if r["id"] not in have]
 
     def rec_scores(self, terms, f, limit, hq=False):
         expr = match_expr(terms)
@@ -1406,6 +1435,10 @@ class Index:
             h["doi"] = ids["doi"][0]
         if ids.get("arxiv"):
             h["arxiv"] = ids["arxiv"][0]
+        if r["parent"] and r["parent"] != r["id"] and r["kind"] == "statement":
+            row = self.db.execute("SELECT title, source FROM records WHERE id=?", (r["parent"],)).fetchone()
+            if row:
+                h["parent_title"] = short_cite(row["title"], row["source"])
         return h
 
     # ---- statistics for re-scoring live hits (lit all)
@@ -1457,7 +1490,10 @@ def _stemmer():
 def fmt_hit(h, width=120):
     src = "+".join(h.get("sources") or [h["source"]])
     tag = f"{h['kind']}/{h['subkind']}" + (f" {h['trust']}" if h.get("trust") else "")
-    line = f"[{src}] {h['title'][:width]} | {tag} | {h['id']}"
+    title = h["title"][:width]
+    if h.get("parent_title"):  # a bare "Lemma 5.2" says nothing: name the paper it is in
+        title += f" (in {h['parent_title']})"
+    line = f"[{src}] {title} | {tag} | {h['id']}"
     if h.get("status") and h["status"] != "n/a":
         line += f" | {h['status']}"
     if h.get("red_flags"):
@@ -1589,12 +1625,72 @@ LIVE_KIND = {"loogle": ("formal", "decl"), "leansearch": ("formal", "decl"), "oe
              "mo": ("work", "webpage"), "mse": ("work", "webpage"), "gh": ("formal", "file"), "ghrepo": ("formal", "repo")}
 
 
+def drop_local_twins(local_hits, remote):
+    """Live hits that are the same paper/card as a local hit are dropped and their source joined onto the local hit:
+    same DOI or arXiv id, or (for local hits that have neither) the same normalised title (>= 25 chars, one a prefix
+    of the other: live cards truncate). Needed for ccc cards without a DOI/arXiv id: the local ccc record and the
+    live card share only a title."""
+    ids, titles = {}, []
+    for h in local_hits:
+        if str(h.get("source", "")).startswith("CACHE"):
+            continue
+        for scheme in ("doi", "arxiv"):
+            for v in (h.get("ids") or {}).get(scheme) or []:
+                ids[(scheme, str(v).lower())] = h
+        t = norm_title(h.get("title") or "")
+        if len(t) >= 25 and not any((h.get("ids") or {}).get(k) for k in ("doi", "arxiv")):
+            titles.append((t, h))  # titles join only where there is no stronger id to join on
+    keep = []
+    for r in remote:
+        twin = None
+        if r.get("doi"):
+            twin = ids.get(("doi", r["doi"].lower()))
+        if twin is None and r.get("arxiv"):
+            twin = ids.get(("arxiv", re.sub(r"v\d+$", "", r["arxiv"].lower())))
+        if twin is None:
+            t = norm_title(r.get("title") or "")
+            if len(t) >= 25:
+                twin = next((h for lt, h in titles if lt.startswith(t) or t.startswith(lt)), None)
+        if twin is None:
+            keep.append(r)
+            continue
+        src = r["source"].split("+")[0]
+        if src not in (twin.get("sources") or []):
+            twin.setdefault("sources", []).append(src)
+    return keep
+
+
+def live_credibility(h, credibility):
+    """The offline work_credibility rules for a live paper hit: a full-proof claim (flag, CLAIM_W via merge_live), a
+    retraction/erratum notice in the title, and the venue class (a repository deposit is not refereed whatever the
+    source says; a documented no-review publisher is flagged). Shown as `!!` flags, trust lowered, never a drop."""
+    flags = list(h.get("red_flags") or [])
+    bare, notice = title_notice(h.get("title") or "")
+    if notice:
+        h["signals"][notice] = True
+        if notice == "retracted":
+            flags.append("retracted")
+    if credibility.claims_full_proof(bare, h.get("abstract") or ""):
+        h["signals"]["claims_full_proof"] = True
+        flags.append("claims full proof")
+    vc = credibility.live_venue(h)
+    if vc:
+        h["signals"]["venue"] = vc
+        if vc == "low-bar":
+            flags.append("venue: low-bar publisher")
+        if (h.get("trust") or "") in ("", "refereed", "curated"):
+            h["trust"] = "unreviewed" if vc == "low-bar" else "preprint"
+    if flags:
+        h["red_flags"] = list(dict.fromkeys(flags))
+
+
 def merge_live(q, local_hits, remote, path=None):
     """One list: local hits keep their unified score; each live hit gets score = bm25 of its title + abstract/snippet
     with the unified index's document frequencies, times the quality weight of its source's trust, times a scale
     fitted per query (median of local score / the same scorer on the local hits' title + snippet). Adds kind,
     subkind, trust, signals to live hits (the --json schema keeps every old key)."""
     terms = terms_of(q)[:MAXTERMS]
+    remote = drop_local_twins(local_hits, remote)
     ix = Index(path)
     try:
         # calibrate: the same outside-document scorer applied to the local hits, against their real scores
@@ -1614,11 +1710,11 @@ def merge_live(q, local_hits, remote, path=None):
             h.setdefault("trust", LIVE_TRUST.get(src, ""))
             h.setdefault("signals", {})
             from principia import credibility
-            if h.get("kind") == "work" and credibility.claims_full_proof(h.get("title") or "", h.get("abstract") or ""):
-                h["signals"]["claims_full_proof"] = True
-                h["red_flags"] = ["claims full proof"]
+            if h.get("kind") == "work":
+                live_credibility(h, credibility)
             ts = ix.score_text(terms, h.get("title") or "", (h.get("abstract") or "") + " " + (h.get("snippet") or ""))
             qual = TRUST_Q.get((h.get("trust") or "").split(" ")[0], 0.5)
+            qual = max(0.0, qual - FLAG_PENALTY * len([x for x in h.get("red_flags") or [] if not x.startswith(("other sense", "venue:"))]))
             h["score"] = round(scale * ts * (1 + QW * (qual - 0.5)) * (CLAIM_W if h["signals"].get("claims_full_proof") else 1.0), 3)
             h["live"] = True
     finally:

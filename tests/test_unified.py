@@ -83,7 +83,7 @@ def test_off_sense_is_a_signal_not_a_drop(ix):
 
 def test_lookup_ids_and_mentions(ix):
     hits = ix.lookup("doi", "10.1080/00029890.1985.11971528")
-    ids = [h["id"] for h in hits]
+    ids = [h["id"] for h in hits] + [a for h in hits for a in h.get("also", [])]
     assert "corpus:W1" in ids and "ccc:C1" in ids
     assert [h["snippet_label"] for h in hits if h["id"] == "notes:n-0123456789"] == ["mentions"]
     assert ix.lookup("principia", "n-0123456789")[0]["id"] == "notes:n-0123456789"
@@ -337,3 +337,68 @@ def test_free_claims_when_no_claim_marker():
     t = "No nontrivial cycle consists of one increasing run followed by one decreasing run."
     assert corpus.claims_of(t) == [] and corpus.free_claims(t) == [t]
     assert corpus.free_claims("ok. too short") == []
+
+
+# ---------------------------------------------------------------------- live hits: credibility, twins, year window (#287)
+def test_merge_live_flags_venue_claims_and_notices(ix):
+    live = [{"source": "crossref", "title": "A complete proof of the Collatz conjecture", "doi": "10.4236/jamp.2020.1",
+             "snippet": "Journal of Applied Mathematics and Physics", "abstract": ""},
+            {"source": "openalex", "title": "Collatz notes", "doi": "10.5281/zenodo.123", "snippet": "Zenodo (CERN)",
+             "abstract": ""},
+            {"source": "crossref", "title": "RETRACTED ARTICLE: Collatz notes two", "doi": "10.1007/x", "snippet": "Springer",
+             "abstract": ""},
+            {"source": "arxiv", "title": "Honest bounds for 3x+1 generalizations", "arxiv": "2001.00001", "snippet": "", "abstract": ""}]
+    U.merge_live("3x+1 generalizations", [], live, path=ix.path)
+    a, b, c, d = live
+    assert "claims full proof" in a["red_flags"] and "venue: low-bar publisher" in a["red_flags"] and a["trust"] == "unreviewed"
+    assert b["signals"]["venue"] == "repository" and b["trust"] == "preprint" and not b.get("red_flags")
+    assert c["red_flags"] == ["retracted"]
+    assert not d.get("red_flags") and d["trust"] == "preprint"
+    assert a["score"] < d["score"] or a["score"] == 0
+
+
+def test_merge_live_drops_twin_of_local_card_without_ids(ix):
+    local = [{"source": "ccc", "title": "Exact Synchronized Coalescence Clocks and Peak-Envelope Transfer for a Positive Family",
+              "ids": {}, "sources": ["ccc"], "score": 5.0}]
+    live = [{"source": "ccc", "title": "Exact Synchronized Coalescence Clocks and Peak-Envelope Transfer for a Posi",
+             "abstract": "", "snippet": ""},
+            {"source": "arxiv", "title": "Something else entirely about Collatz", "abstract": "", "snippet": ""}]
+    out = U.merge_live("coalescence clocks", local, live, path=ix.path)
+    assert [h["title"][:10] for h in out if h.get("live")] == ["Something "]
+    assert len(out) == 2
+
+
+def test_years_filter_in_local_search(ix):
+    hits, *_ = U.local_search("generalizations iterations", 10, {"years": (1980, 1990)})
+    assert hits and all(1980 <= int(h["date"][:4]) <= 1990 for h in hits)
+    none, *_ = U.local_search("generalizations iterations", 10, {"years": (2030, None)})
+    assert none == []
+
+
+def test_id_lookup_shows_the_refereed_record_with_its_ccc_twin_joined(ix):
+    hits = ix.lookup("doi", "10.1080/00029890.1985.11971528")
+    first = hits[0]
+    assert first["id"] == "corpus:W1" and first["trust"] == "refereed"
+    assert first["sources"] == ["corpus", "ccc"] and first["also"] == ["ccc:C1"]
+    assert [h["id"] for h in hits].count("ccc:C1") == 0
+
+
+def test_statement_hits_name_their_paper(tmp_path):
+    b = U.Builder(tmp_path / "s.sqlite", log=lambda m: None)
+    b.insert(_paper("W9", "Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum Math Pi",
+                    "abstract"))
+    st = record("corpus", "W9#5.2", "statement", "lemma", trust="refereed", title="Lemma 5.2",
+                text="the density of exceptional starting values is small", links=[("part_of", "corpus:W9")], local_only=True)
+    b.insert(st)
+    b.regroup()
+    b.close()
+    ix = U.Index(tmp_path / "s.sqlite")
+    h = [h for h in ix.search("density exceptional starting values", 5, {"kind": "statement"}) if h["kind"] == "statement"][0]
+    assert h["parent_title"].startswith("Tao 2022: Almost all orbits")
+    assert "(in Tao 2022: Almost all orbits" in U.fmt_hit(h)
+    ix.close()
+
+
+def test_short_cite():
+    c = U.short_cite("Jeffrey C. Lagarias (1985) The 3x+1 problem. Amer. Math. Monthly")
+    assert c.startswith("Lagarias 1985: The 3x+1 problem")

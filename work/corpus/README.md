@@ -21,7 +21,7 @@ from everything the project has cited. Answer "is this already known?" from disk
   constants (decimal numbers with >=4 digits, deduped, <=40, years dropped).
 - `gaps.tsv`  the 1670 abstract-only papers with the reason (no-oa-link = no open copy known to OpenAlex; 403/401 = publisher refused,
   not retried or routed around; `-pdf`/`not-pdf` = link led to a landing page, not a PDF; 404; 0 = timeout).
-- Scripts (stdlib): `extract.py` (statements/constants; `--pdf` makes text via pdftotext or tools/pdf2txt.js), `oa.py`, `seed_resolve.py`,
+- Scripts (stdlib): `library_link.py` (dry-run by default; `link` ties unlinked work/library folders to records by DOI/arXiv id/title, `statements` fills missing statements, `abstracts` fills from OpenAlex/Crossref only, `extras` adds metadata-only classics; `--apply` writes, `--skip` holds back folders or record keys), `extract.py` (statements/constants; `--pdf` makes text via pdftotext or tools/pdf2txt.js), `oa.py`, `seed_resolve.py`,
   `seed_build.py`, `snow.py` (rule below), `fetch.py` (open-access only), `ingest.py` (`./p lib add`), `build_index.py` (4th arg = output prefix), `fresh.py` (daily pull, see "Fresh pull"), `merge_fresh.py` (adds fresh.py hits to snow.json as hop 4). `snow.py hop3` = one more hop from every 2025-26 node. `oa.py` uses the principia tool's OpenAlex key via its own loader when configured (never printed).
 
 ## Counts (after Sorbet107's refresh, 2026-12-15/16)

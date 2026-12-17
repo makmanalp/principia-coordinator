@@ -1712,3 +1712,33 @@ def test_anon_show_reads_paper_and_reviews_get_only(net, capsys):
     assert "cite: Ten proofs, anonymath.ai AAAAAAAAAAAA, 15 December 2026" in out
     assert all(c[2] is None and "retract" not in c[0] for c in n.calls) and len(n.calls) == 3
     assert lit.main(["anon", "--show", "bad id"]) == 1
+
+
+# ---------------------------------------------------------------- date windows (#287)
+def test_years_parsing_and_windows():
+    assert lit.parse_years("1970-1990") == (1970, 1990) and lit.parse_years("1985") == (1985, 1985)
+    assert lit.parse_years("1990-") == (1990, None) and lit.parse_years("-1990") == (None, 1990)
+    assert lit.parse_years(None) is None
+    with pytest.raises(ValueError):
+        lit.parse_years("last year")
+    assert lit.year_window({"years": "2000-2020", "date_from": "2005-03-01"}) == (2005, 2020)
+    assert lit.year_window({}) is None
+
+
+def test_filter_years_drops_outside_and_undated():
+    hs = [lit.hit("x", "a", year=1976), lit.hit("x", "b", year=2020), lit.hit("x", "c")]
+    kept, out, und = lit.filter_years(hs, (1970, 1990))
+    assert [h["title"] for h in kept] == ["a"] and (out, und) == (1, 1)
+    assert lit.filter_years(hs, None)[0] == hs
+
+
+def test_arxiv_gets_a_real_date_filter(net):
+    n = net({"export.arxiv.org": ARXIV})
+    lit.search("arxiv", "Tao almost all", 3, {"years": "2019-2020"})
+    assert "submittedDate%3A%5B201901010000%20TO%20202012312359%5D" in n.calls[0][0]
+    n2 = net({"export.arxiv.org": ARXIV})
+    lit.search("arxiv", "Tao almost all", 3, {"date_from": "2019-09-01", "date_to": "2019-10-02"})
+    assert "submittedDate%3A%5B201909010000%20TO%20201910022359%5D" in n2.calls[0][0]
+    n3 = net({"export.arxiv.org": ARXIV})
+    lit.search("arxiv", "Tao almost all", 3)
+    assert "submittedDate" not in n3.calls[0][0]

@@ -532,6 +532,73 @@ def hit(source, title, *, year=None, authors=(), id=None, url=None, doi=None, ar
             "abstract": _abstract(abstract)}
 
 
+# ---------------------------------------------------------------- date windows (--years, --from, --to)
+
+def parse_years(spec):
+    """'1970-1990', '1985', '1990-', '-1990', '1990..2000', '1990:' -> (lo, hi) with None for an open end; None when empty.
+    Raises ValueError on anything else (a typo must not silently mean 'no filter')."""
+    if not spec:
+        return None
+    m = re.fullmatch(r"\s*(\d{4})?\s*(?:(?:-|:|\.\.)\s*(\d{4})?)?\s*", str(spec))
+    if not m or not (m.group(1) or m.group(2)):
+        raise ValueError(f"--years {spec!r}: expected YYYY, YYYY-YYYY, YYYY- or -YYYY")
+    lo, hi = m.group(1), m.group(2)
+    if lo and hi is None and re.fullmatch(r"\s*\d{4}\s*", str(spec)):
+        hi = lo
+    return (int(lo) if lo else None, int(hi) if hi else None)
+
+
+def year_window(o):
+    """The year window of a command's options: --years, narrowed by the years of --from / --to. None when unfiltered."""
+    lo, hi = parse_years(o.get("years")) or (None, None)
+    for key, side in (("date_from", 0), ("date_to", 1)):
+        m = re.match(r"(\d{4})", str(o.get(key) or ""))
+        if m:
+            y = int(m.group(1))
+            if side == 0:
+                lo = y if lo is None else max(lo, y)
+            else:
+                hi = y if hi is None else min(hi, y)
+    return None if lo is None and hi is None else (lo, hi)
+
+
+def window_text(win):
+    return f"{win[0] or ''}-{win[1] or ''}" if win[0] != win[1] else str(win[0])
+
+
+def filter_years(hits, win):
+    """Post-hoc year filter for live hits -> (kept, outside_count, undated_count). A hit with no year (code, Lean files,
+    forum threads) cannot be in a year window, so it is dropped and counted; the caller says so."""
+    if not win:
+        return list(hits), 0, 0
+    kept, outside, undated = [], 0, 0
+    for h in hits:
+        y = h.get("year")
+        if y is None:
+            undated += 1
+        elif (win[0] is None or y >= win[0]) and (win[1] is None or y <= win[1]):
+            kept.append(h)
+        else:
+            outside += 1
+    return kept, outside, undated
+
+
+def arxiv_date_clause(o):
+    """arXiv's own submittedDate range for --years/--from/--to ('' when none): the API filters server-side."""
+    win = year_window(o)
+    if not win:
+        return ""
+    lo = re.sub(r"\D", "", str(o.get("date_from") or ""))[:8].ljust(8, "0") if o.get("date_from") else None
+    hi = re.sub(r"\D", "", str(o.get("date_to") or ""))[:8] if o.get("date_to") else None
+    a = (lo if lo and len(lo) == 8 and not lo.endswith("00") else (f"{win[0]}0101" if win[0] else "19910101")) + "0000"
+    b = (hi if hi and len(hi) == 8 else (f"{win[1]}1231" if win[1] else "20991231")) + "2359"
+    if win[0] and lo and lo[:4] < str(win[0]):  # --years narrows --from
+        a = f"{win[0]}0101" + "0000"
+    if win[1] and hi and hi[:4] > str(win[1]):
+        b = f"{win[1]}1231" + "2359"
+    return f"submittedDate:[{a} TO {b}]"
+
+
 def _arxiv_from_doi(doi):
     m = re.match(r"10\.48550/arxiv\.(.+)", doi or "", re.I)
     return m.group(1) if m else None
@@ -570,7 +637,11 @@ def _arxiv_query(q, relaxed=False):
 def src_arxiv(q, n, o):
     """All words must match (AND); if nothing does and there are >= 3 words, retry once relaxed: the first
     name-like word AND any of the others (arXiv ranks by relevance, so more matching words come first)."""
+    clause = arxiv_date_clause(o)
+
     def run(sq):
+        if clause:
+            sq = f"({sq}) AND {clause}"
         url = "https://export.arxiv.org/api/query?" + _q({"search_query": sq, "start": 0, "max_results": n,
                                                            "sortBy": "relevance"})
         return ET.fromstring(fetch(url, pace="arxiv", headers={"Accept": "application/atom+xml"})).findall(
@@ -3834,6 +3905,10 @@ def unified_filters(a):
         f["not_author"] = a.not_author
     if getattr(a, "before", None):
         f["before"] = a.before
+    win = year_window({"years": getattr(a, "years", None), "date_from": getattr(a, "date_from", None),
+                       "date_to": getattr(a, "date_to", None)})
+    if win:
+        f["years"] = win
     return {k: v for k, v in f.items() if v is not None}
 
 
@@ -3875,9 +3950,13 @@ def main(argv=None):
     ap.add_argument("--write", action="store_true", help="sources --md: regenerate that table in docs/LIT-SEARCH.md")
     ap.add_argument("--refresh", action="store_true")
     ap.add_argument("--msc")
-    ap.add_argument("--years")
-    ap.add_argument("--from", dest="date_from", metavar="YYYY-MM-DD", help="anon: published on/after")
-    ap.add_argument("--to", dest="date_to", metavar="YYYY-MM-DD", help="anon: published on/before")
+    ap.add_argument("--years", metavar="YYYY[-YYYY]", help="publication years (1990, 1970-1990, 1990-, -1990): honoured by "
+                    "local, zbmath, arxiv and anon; every other live hit is filtered after the fact, and hits with no year are "
+                    "dropped (a stderr line says how many)")
+    ap.add_argument("--from", dest="date_from", metavar="YYYY-MM-DD", help="published on/after: arxiv (submittedDate), anon; "
+                    "others by year only")
+    ap.add_argument("--to", dest="date_to", metavar="YYYY-MM-DD", help="published on/before: arxiv (submittedDate), anon; "
+                    "others by year only")
     ap.add_argument("--recs", action="store_true")
     ap.add_argument("--cites", action="store_true")
     ap.add_argument("--snippets", action="store_true")
@@ -4127,6 +4206,19 @@ def main(argv=None):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
+    try:
+        win = year_window(opts)
+    except ValueError as e:
+        print(f"lit: {e}", file=sys.stderr)
+        return 2
+    year_drop = {}
+
+    def by_year(source, items):
+        """Post-hoc year filter of one live source's hits (the source's own filter, where it has one, ran first)."""
+        kept, outside, undated = filter_years(items, win)
+        if outside or undated:
+            year_drop[source] = (outside, undated)
+        return kept
     cmode = "fulltext" if a.fulltext else "long" if a.long else "brief" if a.brief else ""
     opts["_mode"] = cmode
     notes, skipped = [], []
@@ -4210,7 +4302,7 @@ def main(argv=None):
         for r in litsrc_dispatch().run_many(srcs, q, per, opts_for, a.refresh, deadline):  # in srcs order
             timings[r.source] = r.elapsed
             if r.answered():
-                lists[r.source] = r.items
+                lists[r.source] = by_year(r.source, r.items) if win else r.items
             else:
                 skipped.append(r.entry())
                 notes.append(f"{r.source}: {r.reason}")
@@ -4261,11 +4353,19 @@ def main(argv=None):
             else:
                 print(f"{a.source}: {type(e).__name__}: {e}  [skipped: {a.source} ({r.reason})]", file=sys.stderr)
             return _fail_footer(a, q, r.entry(), r.elapsed)
-        hits = r.items[:a.n]
+        hits = (by_year(a.source, r.items) if win else r.items)[:a.n]
         ran = {a.source: len(hits)}
         timings[a.source] = r.elapsed
     if a.source == "all" and slow():
         print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
+    if year_drop:
+        out_n = sum(o for o, _ in year_drop.values())
+        und = {k: u for k, (_, u) in year_drop.items() if u}
+        notes.append(f"--years/--from/--to {window_text(win)}: dropped {out_n} live hits outside the window"
+                     + (f" and {sum(und.values())} without a year ({', '.join(und)})" if und else ""))
+        print("lit: " + notes[-1], file=sys.stderr)
+    if win and a.source in ("cache",):
+        print(f"lit: --years does not apply to the {a.source} source", file=sys.stderr)
     if not a.no_enrich and a.source not in ("local", "cache") and not (a.brief and not a.json):
         enrich(hits, refresh=a.refresh)
     from principia import lit_cover

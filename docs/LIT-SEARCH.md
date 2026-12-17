@@ -74,7 +74,8 @@ quality more than `lit local` does (`PRIOR_QW` 2.5 vs 0.6: "is this known?" favo
   uncited repeats listed in n-53fc48ca0e). A constant only in a paper we hold no text for is not found (0.9659066 of
   Lagarias 1985 Thm D, Eliahou's 17087915: titles only).
 - **What it misses:** a result stated in other words or another field's vocabulary; papers whose full text we don't
-  have (statements come from a regex over open-access full text, about a third of the corpus); on a public clone it
+  have (statements come from a regex over open-access full text, about two thirds of the full-text papers; headings
+  `THEOREM 1.1`, `COROLLARY 13.` and `Teorema`/`Lemme`/`Satz` are read, but a short note with no numbered statements has none); on a public clone it
   sees titles and abstracts only (statements and note bodies stay local). Its paper ranking can still put weak
   preprints that literally match above the canonical answer.
 - **So:** read every hit before citing it, and treat no hit as no evidence. A real check continues with
@@ -82,6 +83,8 @@ quality more than `lit local` does (`PRIOR_QW` 2.5 vs 0.6: "is this known?" favo
   snowball below. A novelty claim needs web sources too.
 - The nightly sweep (`./p prior --sweep`, docs/PRIOR-SWEEP.md) runs it over every new project note and posts likely
   overlaps for a person or agent to read.
+
+`prior` ends with a `coverage:` line (offline index only; live sources are not searched).
 
 ## Local corpus first
 
@@ -258,6 +261,15 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
 | formal declarations anywhere | `--kind formal` |
 | AI-written claims to check | `--trust ai-written` |
 | skip weak hits | `--min-quality 0.5` |
+| a period | `--years 1970-1990` (`1990-`, `-1990`, `1985`); `--from/--to YYYY-MM-DD` on arxiv and anon |
+
+`--years` filters the unified index in SQL (records with no date, e.g. Lean files, are excluded); arXiv gets a real
+`submittedDate` range (also from `--from/--to`) and zbMATH its own `py:` filter; every other live source is filtered
+after the fact, and hits with no year (code, forum threads) are dropped. `lit all` prints one stderr line saying how many
+were dropped. Live hits pass the same credibility rules as local ones (`principia/unified.py live_credibility`): a
+full-proof claim, a retraction notice, a repository deposit (Zenodo, SSRN, ...; trust lowered to preprint) or a
+documented no-review publisher (SCIRP, ...; flagged `!! venue: low-bar publisher`), and a live card that is the same
+paper as a local record without a DOI/arXiv id (ccchallenge) is joined into the local row instead of listed twice.
 
 ## Fresh clone: the public snapshot
 
