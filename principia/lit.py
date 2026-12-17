@@ -56,6 +56,13 @@ Keyless sources:
               12 h; no clone, no page scraping). Hits: title, verdict (solved/partial/consequence/supplement) + Lean
               column, area, statement, site link. --status substr; `lit sc --sync`; `lit sc --show <slug>` prints
               that result's README (raw, cached). In `lit all`
+  stacks      Stacks Project (de Jong et al., GFDL) with AxiomMath Lean formalization; Core = human-reviewed,
+              Frontier = AI-written, unreviewed. One card per tag (statement, chapter, field, Lean declarations
+              with module and Core/Frontier, file dates, tag page) in work/corpus/stacks_cards.jsonl; offline.
+              `lit stacks --sync` streams both repos (no clone on disk, ~400 MB download), rewrites the cards and
+              work/corpus/stacks_new.md (new/promoted tags since the last sync). --status core|frontier|formalized|
+              unformalized|lemma|theorem|definition|section. Search matches labels, statements and Lean names.
+              In `lit all`
   aac         Alpoge-Anonymous-Claude Lean results (math.mit.edu/~drew/alpoge-anon-claude; verified by Sutherland;
               Apache-2.0 repo). Lean-checked with the three standard axioms, but whether the statements match the
               intended mathematics is not settled. Cards in work/corpus/aac_cards.jsonl (41 published statements,
@@ -108,6 +115,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tarfile
 import textwrap
 import threading
 import time
@@ -129,7 +137,7 @@ from principia import paths
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "codeload.github.com": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -2180,6 +2188,126 @@ def src_aac(q, n, o):
     return out
 
 
+# ---------------------------------------------------------------- stacks: Stacks Project tags + AxiomMath Lean formalization
+STACKS_LABEL = ("Stacks Project (de Jong et al., GFDL) with AxiomMath Lean formalization; Core = human-reviewed, "
+                "Frontier = AI-written, unreviewed")
+STACKS_CARDS = paths.ROOT / "work" / "corpus" / "stacks_cards.jsonl"
+STACKS_NEW = paths.ROOT / "work" / "corpus" / "stacks_new.md"
+
+
+def _stacks_dir():
+    return CACHE / "stacks"
+
+
+def _stacks_stream(url, handle, say):
+    """Stream a codeload tarball (untrusted data: members only parsed, never extracted to disk)."""
+    from principia import stacks
+    _pace("codeload.github.com")
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        return stacks.stream_tar(resp, handle)
+
+
+def _stacks_history(say):
+    """Per-file git history from a blobless clone (commits and trees only), deleted afterwards. {} when git/network fail."""
+    from principia import stacks
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix="stacks_hist_", dir=str(_stacks_dir()))
+    try:
+        r = subprocess.run(["git", "clone", "--filter=blob:none", "--no-checkout", "-q", stacks.AX_REPO + ".git", tmp + "/h"],
+                           capture_output=True, text=True, timeout=300)
+        if r.returncode:
+            say("stacks: history clone failed (" + r.stderr.strip()[:100] + "); no per-file dates")
+            return {}
+        log = subprocess.run(["git", "-C", tmp + "/h", "log", "--reverse", "--name-status", "-M100%", "--format=C\t%h\t%aI\t%an",
+                              "--", "StacksCore", "StacksFrontier"], capture_output=True, text=True, timeout=300).stdout
+        return stacks.parse_history(log)
+    except (OSError, subprocess.SubprocessError) as e:
+        say(f"stacks: history unavailable ({e})")
+        return {}
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def stacks_sync(say=lambda m: None):
+    """Stream the Stacks tex + the Lean repo, join per tag, rewrite cards, print/write what's new since the last sync."""
+    from principia import stacks
+    d = _stacks_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    texts = {}
+
+    def on_sp(path, b):
+        if path == "tags/tags" or (path.endswith(".tex") and "/" not in path):
+            texts[path] = b.decode("utf-8", "replace")
+    _stacks_stream("https://codeload.github.com/stacks/stacks-project/tar.gz/HEAD", on_sp, say)
+    chapters = [p[:-4] for p in texts if p.endswith(".tex")]
+    tags = stacks.parse_tags(texts.get("tags/tags", ""), chapters)
+    if len(tags) < 1000:
+        raise Unavailable("stacks: tags/tags parsed to almost nothing (format changed?)", "site-changed")
+    tex = {c: stacks.parse_tex(texts[c + ".tex"]) for c in chapters}
+    del texts
+    say(f"stacks: {len(tags)} tags, {sum(len(v) for v in tex.values())} labelled items from the tex source")
+    lean = []
+
+    def on_ax(path, b):
+        if path.endswith(".lean") and path.startswith(("StacksCore/", "StacksFrontier/")) and b"stacks" in b:
+            lean.extend(stacks.extract_decls(b.decode("utf-8", "replace"), path))
+    sha = _stacks_stream("https://codeload.github.com/AxiomMath/Stacks/tar.gz/HEAD", on_ax, say)
+    say(f"stacks: {len(lean)} (tag, declaration) pairs from AxiomMath/Stacks {sha[:10]}")
+    hist = _stacks_history(say)
+    cards, full, allc = stacks.build_cards(tags, tex, lean, hist)
+    if not lean:
+        raise Unavailable("stacks: no @[stacks] attributes found in the Lean repo (layout changed?)", "site-changed")
+    stacks.write_cards(cards, STACKS_CARDS)
+    stacks.write_cards(allc, d / "all_cards.jsonl")
+    (d / "full_text.json").write_text(json.dumps(full, ensure_ascii=False))
+    snap = stacks.snapshot(allc, full)
+    sf = d / "state.json"
+    old = None
+    try:
+        old = json.loads(sf.read_text()).get("tags")
+    except (OSError, ValueError):
+        pass
+    diff = stacks.diff_state(old or {}, snap)
+    today = time.strftime("%Y-%m-%d")
+    by_tag = {c["tag"]: c for c in allc}
+    report = stacks.new_report(diff, by_tag, today, first=old is None)
+    STACKS_NEW.write_text(report)
+    sf.write_text(json.dumps({"date": today, "sha": sha, "tags": snap}))
+    say(report.split("\n\n")[1] if "\n\n" in report else report)
+    return cards, allc
+
+
+def src_stacks(q, n, o):
+    from principia import stacks
+    cards = stacks.read_cards(STACKS_CARDS)
+    if not cards:
+        raise Unavailable("stacks: no cards file (work/corpus/stacks_cards.jsonl); run lit stacks --sync", "not-cached")
+    terms = terms_of(q) if q.strip() else []
+    status = (o.get("status") or "").lower() or None  # core|frontier|formalized|unformalized|<type>
+    found = stacks.search_cards(cards, terms, _need(terms) if terms else 0, status, n)
+    out = []
+    for c in found:
+        lean = c.get("lean") or []
+        h = hit("stacks", f"{c['tag']} {c['name']}", id=c["id"], url=stacks.TAG_URL + c["tag"], snippet=c["statement"],
+                abstract=c["statement"])
+        h.update(label=STACKS_LABEL, tag=c["tag"], kind=c["type"], chapter=c["chapter"], field=c["field"], status=c.get("status", ""),
+                 n_decls=c.get("n_decls", 0), first_added=c.get("first_added"), last_modified=c.get("last_modified"),
+                 promoted_on=c.get("promoted_on"),
+                 lean=[{"decl": x[0], "module": stacks.full_module(x), "side": "Core" if x[2] == "C" else "Frontier", "kind": x[3],
+                        "file": stacks.gh_file(stacks.full_module(x))} for x in lean])
+        out.append(h)
+    return out
+
+
+def stacks_fmt(h, snip=110):
+    lean = h.get("lean") or []
+    ln = (f" | Lean {h.get('status')}: " + ", ".join(f"{x['decl']} ({x['side'][0]})" for x in lean[:2])
+          + (f" +{h['n_decls'] - 2}" if h.get("n_decls", 0) > 2 else "")) if lean else " | not formalized"
+    s = (h.get("snippet") or "")[:snip]
+    return f"[stacks] {h['title'][:90]} | {h.get('kind')} | {h.get('field')}{ln}" + (f" | {s}" if s else "") + f"  {h.get('url') or ''}"
+
+
 def Counter_kinds(cards):
     d = {}
     for c in cards:
@@ -2820,7 +2948,7 @@ def src_corpus(q, n, o):
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
            "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
-           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "aac": src_aac, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
+           "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "sc": src_sc, "aac": src_aac, "stacks": src_stacks, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
            "cites": src_cites, "refs": src_refs, "corpus": src_corpus}
 OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang", "date_from", "date_to")
 
@@ -2834,7 +2962,7 @@ def search(source, q, n=8, opts=None, refresh=False):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa", "ccc", "md", "sc", "aac", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "pa", "ccc", "md", "sc", "aac", "stacks", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -3305,6 +3433,8 @@ def fmt(h, width=100, snip=110):
         return sc_fmt(h, snip)
     if h["source"] == "aac":
         return aac_fmt(h, snip)
+    if h["source"] == "stacks":
+        return stacks_fmt(h, snip)
     if h.get("status") and "ccc" in h["source"].split("+"):
         return (f"[{h['source']}] {h.get('year') or '----'} {_authors(h.get('authors'))}: {h['title'][:width]} | "
                 f"{ident} | ccc: {_ccc_tail(h)}")
@@ -3322,7 +3452,7 @@ def fmt(h, width=100, snip=110):
     return line + (f" | {s}" if s else "")
 
 
-PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "anon", "pa", "md", "sc", "aac"}
+PAPER_SRC = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "mo", "mse", "hex", "rst", "anon", "pa", "md", "sc", "aac", "stacks"}
 
 
 def fmt_full(h, full=False, width=None):
@@ -3360,6 +3490,8 @@ def ready(source):
         return CCC_LABEL + ": keyless, index " + ("cached" if ccc_index(load=False) else "not cached (lit ccc --sync)")
     if source == "sc":
         return SC_LABEL + ": keyless, index " + ("cached" if sc_index(load=False) else "not cached (first use fetches CONTENTS.md, ~380 KB)")
+    if source == "stacks":
+        return STACKS_LABEL + ": keyless, " + ("cards present" if STACKS_CARDS.exists() else "no cards (lit stacks --sync)")
     if source == "aac":
         return AAC_LABEL + ": keyless, " + ("cards present" if AAC_CARDS.exists() else "no cards (lit aac --sync)")
     if source == "md":
@@ -3697,6 +3829,17 @@ def main(argv=None):
                 return 1
             print(f"ccc: indexed {len(rows)} papers from {CCC}/")
             return 0
+        if a.source == "stacks":
+            try:
+                cards, allc = stacks_sync(say=lambda m: print(m, flush=True))
+            except Unavailable as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, tarfile.TarError) as e:
+                print(f"stacks: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print(f"stacks: {len(cards)} cards committed ({sum(1 for c in cards if c.get('lean'))} formalized) of {len(allc)} tags -> {STACKS_CARDS}")
+            return 0
         if a.source == "aac":
             try:
                 cards = aac_sync(say=lambda m: print(m, flush=True))
@@ -3731,7 +3874,7 @@ def main(argv=None):
             print(f"md: indexed {len(recs)} results from {MD}/sitemap.xml ({st['fetched']} fetched, {st['failed']} failed)")
             return 0
         if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam, pa, ccc, md, sc and aac sources only", file=sys.stderr)
+            print("lit: --sync applies to the fc, oam, pa, ccc, md, sc, aac and stacks sources only", file=sys.stderr)
             return 2
         msg = fc_sync() if a.source == "fc" else oam_sync()
         print(msg)
@@ -3780,7 +3923,7 @@ def main(argv=None):
             print(f"sc: network error {getattr(e, 'reason', e)}", file=sys.stderr)
             return 1
         return 0
-    if not q and not (a.source in ("ccc", "md", "sc", "aac") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)) and not (a.source == "anon" and (a.msc or a.date_from or a.date_to)):
+    if not q and not (a.source in ("ccc", "md", "sc", "aac", "stacks") and (a.status or (a.source == "md" and a.tag))) and not (a.source == "palomar" and (a.msc or a.repo)) and not (a.source == "anon" and (a.msc or a.date_from or a.date_to)):
         print("usage: principia lit <source>|all <query> [--n N] [--json]  (principia lit --help)", file=sys.stderr)
         return 2
     opts = {k: getattr(a, k) for k in OPT_KEYS}
@@ -3810,7 +3953,7 @@ def main(argv=None):
             hid_lines.append(hidden_line({f"{k}": v for k, v in lhid.items()}, f"lit local {q!r}", "more (local)"))
         srcs = [x for x in a.sources.split(",") if x != "corpus"] if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
-            + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc", "aac"]  # fc/oam: local clone if present, else one gh call each
+            + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc", "aac", "stacks"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
             + (["ccc"] if ccc_index(load=False) else []) + (["md"] if md_index(load=False) else []))
         if not a.sources:
