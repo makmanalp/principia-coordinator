@@ -24,3 +24,8 @@ fresh digest), `kg`, `lean`, `affine`, `controls`, `watch` (watcher, inbox, chat
 `notes` (note checks, parsers), `api` (http, endpoints), `docs` (rosetta), `cli` (begin, jobs, help, cost, init, portability).
 
 Slow tests: add `"test_x.py::test_name"` to `SLOW` in `tests/conftest.py` (parametrized variants share the name).
+
+Regression rule (17 Dec): every bug or miss we fix gets a case that would have caught it. For search, scoring and
+ranking (lit, prior, sweeps, unified index), add a line to `tests/eval/lit_queries.jsonl` and check it with
+`python3 -I tools/lit_eval.py`. For everything else, add a pytest. A case that can't pass yet goes in as a known miss.
+No existing eval row may drop.

@@ -211,3 +211,19 @@ def test_show_text_without_index_says_how_to_build(monkeypatch):
 def test_safe_pages_tolerates_missing_cache(tmp_path):
     from principia import internal_prior as ip
     assert ip._SafePages(tmp_path / "nope").body(("page", "n-1")) == ""
+
+
+def test_boilerplate_trigrams_are_not_phrases(tmp_path):
+    """The sweep drops word trigrams that sit in many notes of the whole cache (template lines)."""
+    cache = tmp_path / "c"
+    cache.mkdir()
+    page = "".join(f'## T{i}\n\n<a id="n-{i:010d}"></a>*2026-12-0{1 + i % 9} 10:00 UTC · @a{i}*\n\nneither callback discharged here, topic{i}word unique{i}word.\n\n' for i in range(12))
+    (cache / "findings--p1.md").write_text(page)
+    boiler = ip.Pages(cache).boilerplate(min_notes=6, frac=0.0)
+    assert "neither callback discharged" in boiler and not any("unique3word" in g for g in boiler)
+    cands = [("n-x", "a", "2026-12-01 10:00", "t", "c", "[]", 1.0, "ref")]
+    text = "neither callback discharged here, with unique3word claim"
+    body = lambda ref: text  # noqa: E731
+    plain = ip._rank(cands, text, [], 3, None, body)[0]["phrases"]
+    damped = ip._rank(cands, text, [], 3, None, body, boiler)[0]["phrases"]
+    assert "neither callback discharged" in plain and "neither callback discharged" not in damped

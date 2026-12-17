@@ -72,6 +72,29 @@ def test_constants_tolerate_rounding():
     assert not corpus.num_match("0.5", "0.5")  # too few digits to mean anything
 
 
+def test_short_decimals_are_not_constants():
+    # backlog #272: 0.005 "agreed" with 0.004 (one unit of the shorter's last digit) and 0.614 with 0.6131, so one
+    # deposit paper topped a sweep on 3-digit coincidences. Both sides need 4 significant digits.
+    assert not corpus.num_match("0.005", "0.004")
+    assert not corpus.num_match("0.009711", "0.010")
+    assert not corpus.num_match("0.6131", "0.614")
+    assert corpus.num_match("0.6131", "0.6131") and corpus.num_match("0.7925", "0.79248")
+    assert corpus.sig_digits("0.006180") == 4 and corpus.sig_digits("1.5849") == 5
+
+
+def test_const_matches_agree_with_a_full_scan(idx):
+    ix = corpus.load()
+    consts = ["0.96590", "0.9659066", "12345678", "1.5849", "0.84", "99999"]
+    old = []
+    for r in ix.recs:
+        for c in consts:
+            for where, v, vs in ix.pool(r):
+                if corpus.num_match(c, vs):
+                    old.append((r.get("key"), c, where, v))
+                    break
+    assert [(r.get("key"), c, w, v) for r, c, w, v in ix.const_matches(consts)] == old and old
+
+
 def test_prior_free_text(idx, capsys):
     assert corpus.prior_main(["0.96590"]) == 0
     out = capsys.readouterr().out
@@ -391,3 +414,19 @@ def test_fmt_hit_tier_and_flag():
     h = {"title": "T", "refereed": "preprint", "id": "u", "tier": "C", "pr": 0.0, "kind": "", "snippet": ""}
     assert "| preprint, tier C |" in corpus.fmt_hit(h, "brief")
     assert "CLAIMS FULL PROOF" in corpus.fmt_hit(dict(h, tier="D", claims_full_proof=True), "brief")
+
+
+def test_parent_row_does_not_carry_its_statements(idx, tmp_path, monkeypatch):
+    """A long statement list in the paper's own fts row lengthens it and sinks the paper in bm25 (library_link made
+    Lagarias 1985 fall from 2 to 6); the statements stay searchable as their own records, named after the paper."""
+    from principia import unified
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(tmp_path / "u.sqlite"))
+    unified.build(only=["corpus"], log=lambda *_: None)
+    ix = unified.Index()
+    try:
+        works = ix.search("density", 5, {"kind": "work"})
+        assert "corpus:W1" not in [h["id"] for h in works]  # only a statement holds "density"
+        stm = [h for h in ix.search("density", 5, {"kind": "statement"})]
+        assert stm and stm[0]["parent_title"].startswith("Lagarias 1985")
+    finally:
+        ix.close()

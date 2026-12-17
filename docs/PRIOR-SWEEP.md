@@ -33,4 +33,6 @@ the threshold. A sweep costs ~0.8 s per note including the fetch (30-note profil
 caches), about 2 min for 150 notes; run it in the background. The first `--sweep` died with an HTTP 503 after 12 min
 and lost everything: that is what the retries and the per-note saves are for.
 
+Noise (backlog #272): a decimal counts as a shared constant only when both sides have at least 4 significant digits (`0.005` no longer "equals" `0.004`; `corpus.MIN_SIG`); a paper that tops more than `REPEAT_K` (4) notes of one sweep has the score of each further win scaled by K/wins and the `why` says `[repeat winner xN, score damped]`.
+Speed: `--workers 2` ranks notes in two processes (about 20% faster on top of the speed-ups that are always on: a sorted-float constant index, a per-process cache of claim searches; bodies come from `log/notes_cache` when the note is there, else one API call). `./p prior --internal-sweep` ignores word trigrams that sit in at least 60 notes (and 0.3% of all notes) of the cache (Lean axiom lines, ledger headers) and memoises term counts.
 Off-topic filter: papers with no Collatz-type term in title/abstract (Collatz-Wielandt, tensor spectra, etc.; `principia/ontopic.py`) never count as matches. `--keep-offtopic` turns it off; `--show-filtered` lists what was dropped.

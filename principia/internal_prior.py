@@ -53,6 +53,7 @@ CREATE TRIGGER IF NOT EXISTS notes_ad AFTER DELETE ON notes BEGIN
 PHRASE_TOP, TRI_CHARS = 40, 12000
 W_BM, W_TRI, TRI_CAP, BM_CAP = 0.15, 0.5, 12.0, 8.0
 INT_W, INT_CAP, DEC_CAP = 1.5, 6.0, 25.0
+BOILER_MIN, BOILER_FRAC = 60, 0.003  # a trigram in this many notes (and this fraction of all) is boilerplate (sweep only)
 
 
 def cache_dir():
@@ -276,7 +277,7 @@ def earlier(db, text, date, author, n=5, exclude_id=None, pool=200):
     return _rank(cands, text, consts, n, exclude_id, lambda ref: ref)
 
 
-def _rank(cands, text, consts, n, exclude_id, getbody):
+def _rank(cands, text, consts, n, exclude_id, getbody, boiler=None):
     """cands: [(id, author, date, title, channel, consts json, bm25, ref)] -> the n best earlier-note dicts.
     Score = bm25 + shared constants + shared rare word-trigrams (bodies via getbody(ref), best candidates only)."""
     tri = _trigrams(text[:TRI_CHARS])
@@ -309,6 +310,8 @@ def _rank(cands, text, consts, n, exclude_id, getbody):
             for g in t:
                 cnt[g] = cnt.get(g, 0) + 1
         common = {g for g, k in cnt.items() if k > 0.25 * len(tops)}
+    if boiler:  # template text shared with many notes of the whole project (Lean axiom lines, ledger headers)
+        common |= boiler
     for i, (sc, nid, au, dt_, title, chan, ref, sh) in enumerate(pre):
         if i < PHRASE_TOP:  # trigrams are the slow part: only for the best candidates after bm25 + constants
             ph = sorted(tops[i] - common, key=lambda s: (-len(s), s))
@@ -337,105 +340,22 @@ class Pages:
         page, nid = ref
         return self.bodies(page).get(nid, "")
 
-
-def ustem_terms(ix, text, k=24):
-    """The k rarest words of the text (by df in the unified fts vocabulary), rarest first, as fts-folded words."""
-    from principia import unified
-    ws = list(dict.fromkeys(_words(text)))
-    st = unified.stem_words(ws)
-    df = ix.vocab_df(set(st.values()))
-    scored = sorted((df[st[w]], w) for w in ws if st.get(w) and df.get(st[w]))
-    return [w for _, w in scored[:k]]
-
-
-def earlier(db, text, date, author, n=5, exclude_id=None, pool=200):
-    """-> [dict(id, author, date, title, channel, score, consts, phrases, cited)] best earlier notes by other authors."""
-    terms = query_terms(db, text)
-    if not terms:
-        return []
-    expr = " OR ".join(f'"{t}"' for t in terms)
-    consts = sig_consts(text)
-    tri = _trigrams(text[:TRI_CHARS])
-    cites = set(re.findall(r"\bn-[0-9a-f]{6,}\b", text or ""))
-    rows = db.execute(
-        "SELECT n.id,n.author,n.date,n.title,n.channel,n.body,n.consts,-bm25(notes_fts,3.0,1.0) FROM notes_fts "
-        "JOIN notes n ON n.rowid=notes_fts.rowid WHERE notes_fts MATCH ? AND n.date < ? AND n.author != ? "
-        "ORDER BY bm25(notes_fts,3.0,1.0) LIMIT ?", (expr, date, author, pool)).fetchall()
-    # second candidate source: notes holding a long constant of this text (FTS prefix on its first digits), whatever
-    # their bm25 rank (a 0.9499555 note must not be lost behind notes that merely share vocabulary)
-    have = {r[0] for r in rows}
-    for c in sorted(consts, key=len, reverse=True)[:6]:
-        digs = c.replace(".", "").lstrip("0")
-        if "." in c and len(digs) >= 7:
-            rows += [r for r in db.execute(
-                "SELECT n.id,n.author,n.date,n.title,n.channel,n.body,n.consts,0.0 FROM notes_fts "
-                "JOIN notes n ON n.rowid=notes_fts.rowid WHERE notes_fts MATCH ? AND n.date < ? AND n.author != ? LIMIT 100",
-                (f'"{digs[:7]}" *', date, author)) if r[0] not in have]
-            have |= {r[0] for r in rows}
-    cands = [(nid, au, dt_, title, chan, cj, bm, body) for nid, au, dt_, title, chan, body, cj, bm in rows]
-    return _rank(cands, text, consts, n, exclude_id, lambda ref: ref)
-
-
-def _rank(cands, text, consts, n, exclude_id, getbody):
-    """cands: [(id, author, date, title, channel, consts json, bm25, ref)] -> the n best earlier-note dicts.
-    Score = bm25 + shared constants + shared rare word-trigrams (bodies via getbody(ref), best candidates only)."""
-    tri = _trigrams(text[:TRI_CHARS])
-    cites = set(re.findall(r"\bn-[0-9a-f]{6,}\b", text or ""))
-    pre = []
-    for nid, au, dt_, title, chan, cj, bm, ref in cands:
-        if nid == exclude_id:
-            continue
-        sc = min(min(bm, 60.0) * W_BM, BM_CAP)
-        sh, dec, isc = [], 0.0, 0.0
-        for c in consts:
-            for v in json.loads(cj or "[]"):
-                if corpus.num_match(c, v):
-                    sh.append(c)
-                    if "." in c:  # a shared decimal (an exponent, a density) is a claim signal
-                        sc += 5 + min(corpus._ndigits(c), 8) * 0.5
-                        dec += 5 + min(corpus._ndigits(c), 8) * 0.5
-                    else:  # a shared big integer is usually one computation campaign's data: weak
-                        isc += INT_W
-                    break
-        sc = sc - dec + min(dec, DEC_CAP) + min(isc, INT_CAP)
-        pre.append([sc, nid, au, dt_, title, chan, ref, list(dict.fromkeys(sh))])
-    pre.sort(key=lambda r: -r[0])
-    out = []
-    tops = [_trigrams(getbody(r[6])[:TRI_CHARS]) & tri for r in pre[:PHRASE_TOP]]
-    common = set()  # boilerplate: a trigram shared with over 25% of the best candidates is template text, not a claim
-    if len(tops) >= 8:
-        cnt = {}
-        for t in tops:
-            for g in t:
-                cnt[g] = cnt.get(g, 0) + 1
-        common = {g for g, k in cnt.items() if k > 0.25 * len(tops)}
-    for i, (sc, nid, au, dt_, title, chan, ref, sh) in enumerate(pre):
-        if i < PHRASE_TOP:  # trigrams are the slow part: only for the best candidates after bm25 + constants
-            ph = sorted(tops[i] - common, key=lambda s: (-len(s), s))
-            sc += min(len(ph) * W_TRI, TRI_CAP)
-        else:
-            ph = []
-        out.append(dict(id=nid, author=au, date=dt_, title=title, channel=chan, score=sc, consts=sh, phrases=ph,
-                        cited=nid in cites))
-    out.sort(key=lambda r: -r["score"])
-    return out[:n]
-
-
-# ---- the same ranking on the unified index (principia/unified.py): notes are records of source `notes`
-class Pages:
-    """Bodies of notes by (page, id), read from the notes cache pages (memoised parse)."""
-
-    def __init__(self, cache):
-        self.cache, self.memo = Path(cache), {}
-
-    def bodies(self, page):
-        if page not in self.memo:
-            self.memo[page] = {r["id"]: r["body"] for r in page_notes(self.cache, page)}
-        return self.memo[page]
-
-    def body(self, ref):
-        page, nid = ref
-        return self.bodies(page).get(nid, "")
+    def boilerplate(self, min_notes=BOILER_MIN, frac=BOILER_FRAC):
+        """Word trigrams that occur in at least max(min_notes, frac of all notes) distinct notes of the cache: template
+        text ("callback discharged collatz", "propext classical choice"), not a shared claim. One pass over the cache
+        pages (a few seconds), used by the internal sweep only; interactive `prior <n-id>` stays as it was."""
+        if getattr(self, "_boiler", None) is None:
+            cnt, seen = {}, set()
+            for f in sorted(self.cache.glob("*.md")):
+                for r in page_notes(self.cache, f.name):
+                    if r["id"] in seen:
+                        continue
+                    seen.add(r["id"])
+                    for g in _trigrams((r.get("title") or "") + "\n" + (r.get("body") or "")[:TRI_CHARS]):
+                        cnt[g] = cnt.get(g, 0) + 1
+            lim = max(min_notes, frac * len(seen))
+            self._boiler = {g for g, k in cnt.items() if k >= lim}
+        return self._boiler
 
 
 def ustem_terms(ix, text, k=24):
@@ -458,7 +378,7 @@ def unified_lookup(ix, nid, pages):
     return dict(id=nid, author=au, date=dt_, channel=chan, title=title or "", page=page, body=pages.body((page, nid)))
 
 
-def earlier_u(ix, pages, text, date, author, n=5, exclude_id=None, pool=200):
+def earlier_u(ix, pages, text, date, author, n=5, exclude_id=None, pool=200, boiler=None):
     """earlier() on the unified index: best earlier notes by other authors (author/date filtered in the query)."""
     from principia import unified
     terms = ustem_terms(ix, text)
@@ -475,7 +395,7 @@ def earlier_u(ix, pages, text, date, author, n=5, exclude_id=None, pool=200):
             rows += [r for r in more if r[0] not in have]
             have |= {r[0] for r in rows}
     cands = [(r[0].split(":", 1)[1], r[1], r[2], r[3], r[4], r[6], r[7], (r[5], r[0].split(":", 1)[1])) for r in rows]
-    return _rank(cands, text, consts, n, exclude_id, pages.body)
+    return _rank(cands, text, consts, n, exclude_id, pages.body, boiler)
 
 
 def lookup(db, nid):
@@ -709,7 +629,8 @@ def sweep(out_path, since=None, limit=None, channel="findings", rebuild=False, c
             "json_extract(extra,'$.page') FROM records WHERE source='notes' ORDER BY json_extract(extra,'$.dt')")
             if rx.match(r[3] or "") and (not since or r[2] >= since)]
         notes = [(r[0].split(":", 1)[1], r[1], r[2], r[3], r[4], pages.body((r[5], r[0].split(":", 1)[1]))) for r in rows]
-        search = lambda nid, au, dt_, title, body: earlier_u(ix, pages, title + "\n" + body, dt_, au, 20, exclude_id=nid)  # noqa: E731
+        boiler = pages.boilerplate()
+        search = lambda nid, au, dt_, title, body: earlier_u(ix, pages, title + "\n" + body, dt_, au, 20, exclude_id=nid, boiler=boiler)  # noqa: E731
         close = ix.close
     else:
         db = ensure(cache, db_file, rebuild, log=log)

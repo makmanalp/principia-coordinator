@@ -77,7 +77,8 @@ quality more than `lit local` does (`PRIOR_QW` 2.5 vs 0.6: "is this known?" favo
   have (statements come from a regex over open-access full text, about two thirds of the full-text papers; headings
   `THEOREM 1.1`, `COROLLARY 13.` and `Teorema`/`Lemme`/`Satz` are read, but a short note with no numbered statements has none); on a public clone it
   sees titles and abstracts only (statements and note bodies stay local). Its paper ranking can still put weak
-  preprints that literally match above the canonical answer.
+  preprints that literally match above the canonical answer. A claim phrased without the words "3x+1"/"Collatz" (the bare
+  cycle equation "2^k - 3^m divides N = sum of 3^(m-1-i) 2^(a_i)") matches generic lemmas of other fields: say what map it is about.
 - **So:** read every hit before citing it, and treat no hit as no evidence. A real check continues with
   `./p lit local` (the whole index, with filters), `./p lit all` (live sources), and for anything exploratory the
   snowball below. A novelty claim needs web sources too.

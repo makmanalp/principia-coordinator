@@ -42,6 +42,8 @@ W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
 W_BODY, BODY_CAP = 0.5, 8.0
 QW = 0.6
 TEXT_MAX = 8000          # characters of a record's text indexed in fts (the rest of a memo goes to body chunks)
+STMT_FTS_MAX = 0         # characters of a paper's statements put in the paper's own fts row (each statement is also its own record). A long list
+                         # lengthens the row and bm25's length normalisation sinks the paper below title-only matches (Lagarias 1985, 17 statements)
 STORE_MAX = 1200         # characters of it stored in records (snippets); the index is contentless
 CHUNK, OVERLAP = 1500, 200
 BODY_MAX = 400_000       # characters of one body file chunked (very long memos and dumps are cut)
@@ -52,8 +54,8 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in os.environ.get("PRINCIPIA_UNIFIED_TUNE", "").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "DEC_BONUS") and v:
-            globals()[k.strip()] = float(v)
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "DEC_BONUS", "STMT_FTS_MAX") and v:
+            globals()[k.strip()] = int(v) if k.strip() == "STMT_FTS_MAX" else float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
@@ -756,7 +758,8 @@ class Builder:
             if name == "stacks":
                 self.link_stacks(recs, stmts)
             for r in recs:
-                self.insert(r, "\n".join(stmts.get(r["id"], [])))
+                st = "\n".join(stmts.get(r["id"], []))
+                self.insert(r, st[:STMT_FTS_MAX] if name == "corpus" else st)
             if name == "corpus":
                 nb = self.corpus_bodies(recs)
             self.db.execute("INSERT OR REPLACE INTO srcsig VALUES(?,?,?,?,?)",
@@ -881,7 +884,7 @@ class Builder:
                 out.append(f"{st.st_mtime_ns}:{st.st_size}")
             except OSError:
                 out.append("")
-        return "|".join(out + [SIGNALS_VERSION])
+        return "|".join(out + [SIGNALS_VERSION, f"stmt{STMT_FTS_MAX}"])
 
     def corpus_bodies(self, recs):
         """Library text.txt (+ summary.md) of each corpus paper as body chunks; removed papers' chunks dropped."""
@@ -1199,11 +1202,14 @@ class Index:
 
     def note_df(self, term):
         """Number of notes holding one (folded) term."""
-        try:
-            return self.db.execute("SELECT count(*) FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ? AND "
-                                   "r.source='notes'", ('"' + term.replace('"', " ") + '"',)).fetchone()[0]
-        except sqlite3.Error:
-            return 0
+        memo = self.__dict__.setdefault("_ndf", {})  # a sweep asks for the same common words for every note
+        if term not in memo:
+            try:
+                memo[term] = self.db.execute("SELECT count(*) FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ? AND "
+                                             "r.source='notes'", ('"' + term.replace('"', " ") + '"',)).fetchone()[0]
+            except sqlite3.Error:
+                return 0
+        return memo[term]
 
     def note_rows(self, expr, f, limit, weights=(W_TITLE, W_TEXT, 0.0, 0.0)):
         """Notes matching an FTS expression under the usual filters (not_author, before...): rows of

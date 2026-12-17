@@ -29,6 +29,7 @@ Citation hops without network: `lit corpus --refs <key|doi|arxiv>` / `--cited-by
 (work/corpus/graph.tsv). `lit corpus --rebuild [--dry-run] [--limit N]`: public clones refetch open-access full text
 (access pdf:oa / pdf:arxiv / pdf:zenodo) into work/library (local only), then build the FTS index.
 """
+import bisect
 import functools
 import json
 import math
@@ -220,6 +221,47 @@ class Index:
             p += [("constants list", c) for c in r.get("constants") or []]
             p = self._pool[id(r)] = [(w, v, v.strip(".")) for w, v in p]
         return p
+
+    def const_matches(self, consts):
+        """[(record, constant, where, value)] for every record whose pool holds a number equal to one of consts
+        (num_match; the first pool entry per record and constant), in record order, then constant order.
+        Same answer as scanning every record's pool for every constant, but through a sorted-float index built once
+        (a sweep used to spend half its time in that scan)."""
+        if not hasattr(self, "_cix"):
+            ints, decs = {}, []
+            for ri, r in enumerate(self.recs):
+                for pi, (where, v, vs) in enumerate(self.pool(r)):
+                    if "." in vs:
+                        try:
+                            decs.append((float(vs), ri, pi))
+                        except ValueError:
+                            pass
+                    else:
+                        ints.setdefault(vs, []).append((ri, pi))
+            decs.sort()
+            self._cix = (ints, decs, [d[0] for d in decs])
+        ints, decs, keys = self._cix
+        found = {}
+        for ci, c in enumerate(consts):
+            if "." in c:
+                try:
+                    x = float(c)
+                except ValueError:
+                    continue
+                lo, hi = bisect.bisect_left(keys, x - 1.0011e-3), bisect.bisect_right(keys, x + 1.0011e-3)
+                cand = [(ri, pi) for _, ri, pi in decs[lo:hi] if num_match(c, self.pool(self.recs[ri])[pi][2])]
+            else:
+                cand = ints.get(c.strip("."), [])
+            for ri, pi in cand:
+                k = (ri, ci)
+                if k not in found or pi < found[k]:
+                    found[k] = pi
+        out = []
+        for (ri, ci), pi in sorted(found.items()):
+            r = self.recs[ri]
+            where, v, _ = self.pool(r)[pi]
+            out.append((r, consts[ci], where, v))
+        return out
 
     def pre(self, r):
         """Per-record data that does not depend on the query, built once: snippet candidates with their token
@@ -767,6 +809,14 @@ def constants_of(text):
     return out
 
 
+MIN_SIG = 4  # significant digits both decimals need to count as the same constant
+
+
+def sig_digits(s):
+    """Significant digits of a decimal string: 0.006180 -> 4, 1.5849 -> 5."""
+    return len(s.replace(".", "").lstrip("0"))
+
+
 def num_match(a, b):
     """Do two decimal strings agree to the digits of the shorter one (rounding or truncation)?"""
     if ("." in a) != ("." in b):
@@ -775,8 +825,8 @@ def num_match(a, b):
         return a == b
     da, db = len(a.split(".")[1]), len(b.split(".")[1])
     d = min(da, db)
-    if d < 3:
-        return False
+    if d < 3 or min(sig_digits(a), sig_digits(b)) < MIN_SIG:
+        return False  # 0.005 ~ 0.004 "agree" to the shorter's last digit: a short decimal is a coincidence, not a constant
     try:
         return abs(float(a) - float(b)) <= 10.0 ** (-d) * 1.0001
     except ValueError:
@@ -834,14 +884,8 @@ def prior(text, n=8):
         if why not in [x for x in a["why"]]:
             a["why"].append(why)
 
-    for i, r in enumerate(idx.recs):
-        pool = idx.pool(r) if consts else ()
-        for c in consts:
-            for where, v, vs in pool:
-                if num_match(c, vs):
-                    name = (r.get("citation") or "")
-                    add(i, 5 + min(_ndigits(c), 8) * 0.5, f"constant {c} matches {_short(name)} {where} ({v})")
-                    break
+    for r, c, where, v in idx.const_matches(consts):
+        add(idx.pos(r), 5 + min(_ndigits(c), 8) * 0.5, f"constant {c} matches {_short(r.get('citation') or '')} {where} ({v})")
     for cl in claims:
         qt = tokens(cl)
         if len(qt) < 3:
@@ -858,6 +902,42 @@ def prior_weight(score):
     then 0.05 per point: the cap no longer ties every strong match at 4.8, and the unified score already carries
     the quality weight and the full-proof-claim demotion, so ties break toward the better-vouched work."""
     return 0.4 * min(score, 12) + 0.05 * max(0.0, score - 12)
+
+
+_CLAIM_CACHE = {}
+
+
+def _db_sig(path):
+    """Cheap identity of the unified index file (path, mtime, size, wal size): a cache key that a rebuild invalidates."""
+    try:
+        st, w = os.stat(path), 0
+        try:
+            w = os.stat(str(path) + "-wal").st_size
+        except OSError:
+            pass
+        return (str(path), st.st_mtime_ns, st.st_size, w)
+    except OSError:
+        return (str(path), 0, 0, 0)
+
+
+def _claim_hits(ix, bykey, cl, qt, nn):
+    """[(record id, record, weight, why)] for one claim sentence searched in every local source (see unified_prior)."""
+    from principia import unified
+    out = []
+    for h in ix.search(cl, nn, {"source": ",".join(unified.LOCAL_SOURCES)}, qw=unified.PRIOR_QW):
+        if h["source"] == "corpus":
+            rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
+            rec = bykey.get(rid.split(":", 1)[1])
+        else:  # a ccc/oam/... twin of a corpus paper (same_as group) counts as that paper
+            twin = ix.db.execute("SELECT id FROM records WHERE grp=? AND source='corpus' AND kind='work' ORDER BY id "
+                                 "LIMIT 1", (h["grp"],)).fetchone() if h.get("grp") else None
+            rec = bykey.get(twin[0].split(":", 1)[1]) if twin else None
+            rid = twin[0] if rec else h["id"]
+        rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
+                      "abstract": h.get("snippet") or ""}
+        out.append((rid, rec, prior_weight(h["score"]),
+                    f"claim \"{cl[:70]}\" ~ {h.get('snippet_label') or 'text'}: {around(h.get('snippet') or '', qt, 110)}"))
+    return out
 
 
 def unified_prior(text, n=8):
@@ -877,39 +957,34 @@ def unified_prior(text, n=8):
         if why not in a["why"]:
             a["why"].append(why)
 
-    for r in idx.recs if consts else ():
-        pool = idx.pool(r)
-        for c in consts:
-            for where, v, vs in pool:
-                if num_match(c, vs):
-                    add("corpus:" + str(r.get("key")), r, 5 + min(_ndigits(c), 8) * 0.5,
-                        f"constant {c} matches {_short(r.get('citation') or '')} {where} ({v})")
-                    break
+    for r, c, where, v in idx.const_matches(consts):
+        add("corpus:" + str(r.get("key")), r, 5 + min(_ndigits(c), 8) * 0.5,
+            f"constant {c} matches {_short(r.get('citation') or '')} {where} ({v})")
     bykey = getattr(idx, "_bykey", None)
     if bykey is None:
         bykey = idx._bykey = {r.get("key"): r for r in idx.recs}
-    ix = unified.Index()
+    ix = None
     try:
+        sig = _db_sig(unified.db_path())
         for cl in claims:
             qt = tokens(cl)
             if len(qt) < 3:
                 continue
-            for h in ix.search(cl, 6 if len(claims) <= 2 else 3, {"source": ",".join(unified.LOCAL_SOURCES)},
-                               qw=unified.PRIOR_QW):
-                if h["source"] == "corpus":
-                    rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
-                    rec = bykey.get(rid.split(":", 1)[1])
-                else:  # a ccc/oam/... twin of a corpus paper (same_as group) counts as that paper
-                    twin = ix.db.execute("SELECT id FROM records WHERE grp=? AND source='corpus' AND kind='work' ORDER BY id "
-                                         "LIMIT 1", (h["grp"],)).fetchone() if h.get("grp") else None
-                    rec = bykey.get(twin[0].split(":", 1)[1]) if twin else None
-                    rid = twin[0] if rec else h["id"]
-                rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
-                              "abstract": h.get("snippet") or ""}
-                add(rid, rec, prior_weight(h["score"]),
-                    f"claim \"{cl[:70]}\" ~ {h.get('snippet_label') or 'text'}: {around(h.get('snippet') or '', qt, 110)}")
+            nn = 6 if len(claims) <= 2 else 3
+            ck = (sig, cl, nn)
+            hits = _CLAIM_CACHE.get(ck)
+            if hits is None:  # the same sentence recurs across passes (raw/jargon) and notes of one sweep
+                if ix is None:
+                    ix = unified.Index()
+                hits = _claim_hits(ix, bykey, cl, qt, nn)
+                if len(_CLAIM_CACHE) > 6000:
+                    _CLAIM_CACHE.clear()
+                _CLAIM_CACHE[ck] = hits
+            for rid, rec, w, why in hits:
+                add(rid, rec, w, why)
     finally:
-        ix.close()
+        if ix is not None:
+            ix.close()
     ranked = sorted(agg.values(), key=lambda a: -a["score"])[:n]
     return [(a["rec"], a["score"], a["why"]) for a in ranked], consts, claims
 

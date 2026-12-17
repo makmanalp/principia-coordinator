@@ -278,3 +278,25 @@ def test_ontopic_module():
     assert ot.on_topic_text("a 3x+1 map") and ot.on_topic_text("stopping time of Terras")
     assert ot.on_topic_record({"citation": "Xu Collatz-Wielandt", "seed": "True"})
     assert not ot.on_topic_record({"citation": "Xu Collatz-Wielandt", "abstract": "tensors"})
+
+
+def test_repeat_winner_is_damped(tmp_path):
+    """backlog #272: one paper topping many notes of a sweep loses score from the (K+1)th win on."""
+    notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(10)]
+    pr = lambda text, n=8: ([(R("Winner (2026) W"), 100.0, ["constant matches"])], [], [])  # noqa: E731
+    rows, n, scores, new = ps.sweep(since="2023-01-01T00:00:00Z", since_last=False, search=lambda *a, **k: {"notes": notes},
+                                    body_fn=lambda nid: "x", prior_fn=pr, min_score=30, progress=0)
+    by = sorted(r["score"] for r in rows)
+    assert by[-ps.REPEAT_K:] == [100.0] * ps.REPEAT_K and "repeat winner" in rows[-1]["why"] + rows[0]["why"]
+    assert rows[0]["score"] == 100.0 and rows[-1]["score"] < 100.0 * ps.REPEAT_K / 5 + 0.1
+    assert len(scores) == 10 and min(scores) < 50
+
+
+def test_workers_two_gives_the_same_rows(tmp_path, monkeypatch):
+    notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(6)]
+    monkeypatch.setattr(ps, "rank_note", lambda text, *a, **k: (50.0 + len(text), "P (2026)", "lnk", "why", "", 0.0, "raw"))
+    kw = dict(since="2023-01-01T00:00:00Z", since_last=False, search=lambda *a, **k: {"notes": notes}, min_score=30, progress=0,
+              body_fn=lambda nid: nid[-1] * int(nid[-1]))
+    one = ps.sweep(workers=1, **kw)
+    two = ps.sweep(workers=2, **kw)
+    assert [r["note"] for r in one[0]] == [r["note"] for r in two[0]] and one[1] == two[1] == 6
