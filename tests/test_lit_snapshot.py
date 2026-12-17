@@ -20,7 +20,15 @@ def make_tar(files, sha="a1b2c3d4e5f60718293a4b5c6d7e8f9012345678", top="repo-HE
     return buf.getvalue()
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)
+def new_dir(monkeypatch, tmp_path):
+    (tmp_path / "corpus").mkdir()
+    monkeypatch.setattr(lit, "NEW_DIR", str(tmp_path / "corpus"))
+    monkeypatch.delenv("PRINCIPIA_SNAPSHOT_FULL", raising=False)
+    return tmp_path / "corpus"
+
+
+@pytest.fixture(autouse=True)
 def ext(monkeypatch, tmp_path):
     monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "ext"))
     return tmp_path / "ext"
@@ -96,7 +104,7 @@ def disk(monkeypatch):
     return Disk
 
 
-def test_source_disk_metadata_and_big_flags():
+def test_source_disk_metadata_and_big_flags(ext):
     big = {s.name for s in litsrc.all() if s.can_sync and s.is_big()}
     assert big == {"oam", "stacks"}  # corpus peaks at ~320 MB but is core, forced small
     for n in lit_cover.SYNC_ORDER:
@@ -164,3 +172,141 @@ def test_footer_names_snapshot_age(monkeypatch, ext):
     cov = lit_cover.coverage(lit, [lit_cover.SourceResult("oam", 2), lit_cover.SourceResult("fc", 1)])
     lines = lit_cover.footer_lines(cov)
     assert "snapshots: fc snapshot 3 d old, oam snapshot 3 d old" in lines
+
+
+# ---------------------------------------------------------------- incremental updates
+OLD = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678"
+NEW = "ffff111122223333444455556666777788889999"
+OAM0 = {"history.md": b"h\n", "preprints/Old-Thing-March-1-2026/main.tex": b"\\title{Old}", "preprints/Old-Thing-March-1-2026/a.pdf": b"x"}
+
+
+def fake_compare(files, status="ahead", total=1):
+    def f(repo, base, head, page):
+        assert base == OLD
+        chunk = files[(page - 1) * 100:page * 100]
+        return {"status": status, "total_commits": total, "commits": [{"sha": NEW}], "files": chunk}
+    return f
+
+
+def serve_raw(monkeypatch, blobs, sha=None):
+    urls = []
+
+    def op(url):
+        urls.append(url)
+        pre = f"https://raw.githubusercontent.com/openai/math/{sha or NEW}/"
+        assert url.startswith(pre), url
+        import urllib.parse
+        return io.BytesIO(blobs[urllib.parse.unquote(url[len(pre):])])
+    monkeypatch.setattr(ghsnap, "_open", op)
+    return urls
+
+
+def first_oam(monkeypatch, ext, files=OAM0):
+    serve(monkeypatch, files, sha=OLD)
+    assert lit.main(["oam", "--sync"]) == 0
+    return ext / "openai-math"
+
+
+def test_incremental_fetches_only_changed_kept_files_and_reports(monkeypatch, ext, capsys, new_dir):
+    d = first_oam(monkeypatch, ext)
+    capsys.readouterr()
+    assert not (new_dir / "oam_new.md").exists()  # first sync: nothing to compare
+    cf = fake_compare([
+        {"filename": "preprints/New-Result-June-2-2026/main.tex", "status": "added"},
+        {"filename": "preprints/New-Result-June-2-2026/fig.pdf", "status": "added"},
+        {"filename": "history.md", "status": "modified"},
+        {"filename": "preprints/Old-Thing-March-1-2026/main.tex", "status": "removed"},
+        {"filename": "lean/X.lean", "status": "added"}])
+    monkeypatch.setattr(ghsnap, "compare", cf)
+    monkeypatch.setattr(ghsnap, "gh_authed", lambda: False)
+    urls = serve_raw(monkeypatch, {"preprints/New-Result-June-2-2026/main.tex": b"\\title{N}", "history.md": b"h2\n"})
+    assert lit.main(["oam", "--sync"]) == 0
+    out = capsys.readouterr().out
+    assert len(urls) == 2 and "incremental update to ffff111122" in out and "+1 ~1 -1" in out
+    assert "new: New Result (2026-06-02)" in out and "downloaded 12 bytes" in out
+    assert (d / "history.md").read_text() == "h2\n" and not (d / "preprints/Old-Thing-March-1-2026/main.tex").exists()
+    m = json.loads((d / "snapshot.json").read_text())
+    assert m["commit"] == NEW and m["files"] == 2 and "changes" not in m
+    rep = (new_dir / "oam_new.md").read_text()
+    assert "added 1, modified 1, removed 1" in rep and "New Result (2026-06-02)" in rep and not (ext / "openai-math.new").exists()
+
+
+def test_report_appends_and_ignores_empty_diffs(monkeypatch, ext, capsys, new_dir):
+    first_oam(monkeypatch, ext)
+    monkeypatch.setattr(ghsnap, "compare", fake_compare([{"filename": "history.md", "status": "modified"}]))
+    serve_raw(monkeypatch, {"history.md": b"h2\n"})
+    lit.main(["oam", "--sync"])
+    first = (new_dir / "oam_new.md").read_text()
+    # unchanged repo: identical compare, no report change, no downloads
+    monkeypatch.setattr(ghsnap, "compare", lambda *a: {"status": "identical", "total_commits": 0, "files": []})
+    serve_raw(monkeypatch, {})
+    capsys.readouterr()
+    assert lit.main(["oam", "--sync"]) == 0
+    assert "unchanged at" in capsys.readouterr().out and (new_dir / "oam_new.md").read_text() == first
+    assert ghsnap.read_meta(str(ext / "openai-math"))["commit"] == NEW  # identical: same sha, stamp refreshed
+    # a later non-empty diff adds a dated section above the old one
+    monkeypatch.setattr(ghsnap, "compare", lambda r, b, h, p: {"status": "ahead", "total_commits": 1, "commits": [{"sha": NEW}],
+                                                            "files": [{"filename": "history.md", "status": "modified"}]})
+    serve_raw(monkeypatch, {"history.md": b"h3\n"}, sha=NEW)
+    lit.main(["oam", "--sync"])
+    assert (new_dir / "oam_new.md").read_text().count("\n## ") == 2
+
+
+@pytest.mark.parametrize("bad", [
+    lambda: fake_compare([], status="diverged"),
+    lambda: fake_compare([{"filename": f"x{i}.md", "status": "added"} for i in range(300)]),  # truncated list
+    lambda: fake_compare([{"filename": f"x{i}.md", "status": "added"} for i in range(50)], total=300),  # truncated commits
+])
+def test_falls_back_to_full_tarball(monkeypatch, ext, capsys, bad):
+    d = first_oam(monkeypatch, ext)
+    monkeypatch.setattr(ghsnap, "compare", bad())
+    serve(monkeypatch, {"history.md": b"full\n"}, sha=NEW)
+    capsys.readouterr()
+    assert lit.main(["oam", "--sync"]) == 0
+    out = capsys.readouterr().out
+    assert "not possible" in out and "snapshot ffff111122" in out and (d / "history.md").read_text() == "full\n"
+    assert not (d / "preprints").exists()  # the tarball is the truth
+
+
+def test_too_many_kept_files_falls_back(monkeypatch, ext, capsys):
+    first_oam(monkeypatch, ext)
+    monkeypatch.setattr(ghsnap, "MAX_INCREMENTAL", 2)
+    monkeypatch.setattr(ghsnap, "compare", fake_compare([{"filename": f"x{i}.md", "status": "added"} for i in range(3)]))
+    serve(monkeypatch, {"history.md": b"full\n"}, sha=NEW)
+    lit.main(["oam", "--sync"])
+    assert "not possible" in capsys.readouterr().out
+
+
+def test_fetch_error_keeps_old_and_falls_back_then_failure_keeps_old(monkeypatch, ext, capsys):
+    d = first_oam(monkeypatch, ext)
+    monkeypatch.setattr(ghsnap, "compare", fake_compare([{"filename": "history.md", "status": "modified"}]))
+
+    def boom(url):
+        raise OSError("net down")
+    monkeypatch.setattr(ghsnap, "_open", boom)
+    assert lit.main(["oam", "--sync"]) == 1
+    assert "sync failed" in capsys.readouterr().out and (d / "history.md").read_text() == "h\n"
+    assert not (ext / "openai-math.new").exists()
+
+
+def test_full_flag_and_big_follows_need_for_tarball(monkeypatch, ext, capsys):
+    oam = litsrc.get("oam")
+    assert oam.is_big()  # no snapshot yet: full tarball needed
+    d = first_oam(monkeypatch, ext)
+    assert not oam.is_big() and litsrc.get("stacks").is_big()
+    monkeypatch.setattr(ghsnap, "compare", lambda *a: pytest.fail("compare must not run"))
+    serve(monkeypatch, {"history.md": b"z\n"}, sha=NEW)
+    assert lit.main(["sync", "--only", "oam", "--full"]) in (0, 1)
+    assert (d / "history.md").read_text() == "z\n"
+    assert oam.is_big()  # forced: needs the tarball
+
+
+def test_fc_new_files_named(monkeypatch, ext, capsys, new_dir):
+    serve(monkeypatch, FC_FILES, sha=OLD)
+    lit.main(["fc", "--sync"])
+    monkeypatch.setattr(ghsnap, "compare", fake_compare([{"filename": "FormalConjectures/B.lean", "status": "added"}]))
+    monkeypatch.setattr(ghsnap, "_open", lambda url: io.BytesIO(b"theorem b : True := trivial\n"))
+    capsys.readouterr()
+    lit.main(["fc", "--sync"])
+    out = capsys.readouterr().out
+    assert "+1 ~0 -0" in out and "new: B.lean" in out and "B.lean" in (new_dir / "fc_new.md").read_text()

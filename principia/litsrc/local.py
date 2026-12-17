@@ -93,11 +93,19 @@ class Fc(CloneGrep):
 
 class Oam(CloneGrep):
     """openai/math (OpenAI model-written manuscripts, unrefereed): grep over a local md+tex snapshot
-    (~/.cache/principia/openai-math, ~150 MB; never PDFs, lean/ or verification/). BIG: the sync streams the ~1 GB
-    tarball (nothing of it kept but md/tex), so `lit sync` skips it by default (--big, --only oam, --rotate-big).
+    (~/.cache/principia/openai-math, ~150 MB; never PDFs, lean/ or verification/). BIG only for the first sync: that streams the ~1 GB
+    tarball (nothing of it kept but md/tex), so `lit sync` skips it by default then (--big, --only oam, --rotate-big);
+    later refreshes fetch just the changed md/tex files (compare API), a few MB, and run in the default sync.
     history.md / CONTENTS.md hits name the manuscript. Stale note and gh fallback as for fc."""
     peak_mb, resident_mb, net_mb = 300, 148, 1000
     name = "oam"
+
+    def is_big(self):
+        """Big only when a full ~1 GB tarball is needed (no usable snapshot, or forced); refreshes are incremental."""
+        from principia import ghsnap
+        lit = _lit()
+        return not ghsnap.can_update(lit.oam_dir(), "openai/math")
+
     holds = "AI-written manuscripts (md + tex)"
     record_kinds, trust = ("work/manuscript",), "ai-written"
     in_all = "always"

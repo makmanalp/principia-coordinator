@@ -139,7 +139,7 @@ from principia import paths, textfold
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "codeload.github.com": 1.0, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "codeload.github.com": 1.0, "api.github.com": 1.0, "raw.githubusercontent.com": 0.2, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -823,12 +823,63 @@ def _snapshot_sync(label, d, repo, keep, max_mb, free_floor_gb=None):
     if os.path.basename(d) not in ("formal-conjectures", "openai-math"):  # we only ever replace our own cache dirs
         return f"{label}: refusing to replace {d}"
     legacy = os.path.isdir(os.path.join(d, ".git"))
+    notes = []
     try:
-        m = ghsnap.snapshot(repo, d, keep, max_mb=max_mb)
+        m = ghsnap.refresh(repo, d, keep, max_mb=max_mb, say=notes.append)
     except ghsnap.SnapshotError as e:
         return f"{label}: sync failed: {e}"
-    return (f"{label}: snapshot {m['commit'][:10] or '?'} of {repo}: {m['files']} files, {m['size_mb']:.0f} MB in {d}"
-            + (" (replaced the git clone)" if legacy else ""))
+    head = f"{label}: " + {"incremental": "incremental update to", "unchanged": "unchanged at"}.get(m.get("mode"), "snapshot")
+    line = (f"{head} {m['commit'][:10] or '?'} of {repo}: {m['files']} files, {m['size_mb']:.0f} MB in {d}"
+            + (" (replaced the git clone)" if legacy else "") + f"; downloaded {m.get('downloaded_bytes', 0):,} bytes")
+    ch = m.get("changes")
+    if ch is not None:
+        line += f"; changes +{len(ch['added'])} ~{len(ch['modified'])} -{len(ch['removed'])}"
+        new_titles = snapshot_news(label, ch)
+        if new_titles:
+            line += "; new: " + ", ".join(new_titles[:5]) + (f" (+{len(new_titles) - 5} more)" if len(new_titles) > 5 else "")
+        write_new_report(label, repo, m, ch, new_titles)
+    return "; ".join(notes + [line]) if notes else line
+
+
+def snapshot_news(label, ch):
+    """Short names of what is new: oam manuscripts (preprint folders with no kept file before), fc new files."""
+    if label == "oam":
+        units = {}
+        for rel in ch["added"]:
+            key, title, date = _oam_unit(rel)
+            if key.startswith("preprints/"):
+                units[key] = f"{title} ({date})" if date else title
+        return sorted(units.values())
+    return [r.rsplit("/", 1)[-1] for r in ch["added"] if r.endswith(".lean")]
+
+
+NEW_DIR = None  # tests point this elsewhere; default work/corpus
+
+
+def write_new_report(label, repo, m, ch, news):
+    """Append a dated section to work/corpus/<label>_new.md when something changed (never records an empty diff)."""
+    if not (ch["added"] or ch["modified"] or ch["removed"]):
+        return
+    from principia import paths
+    d = NEW_DIR or str(paths.ROOT / "work" / "corpus")
+    if not os.path.isdir(d):
+        return
+    p = os.path.join(d, f"{label}_new.md")
+    cap = lambda xs: "\n".join(f"  - {x}" for x in xs[:40]) + (f"\n  - ... +{len(xs) - 40} more" if len(xs) > 40 else "")
+    sec = [f"## {m['date']} - {repo} @ {m['commit'][:10]} ({m.get('mode')})", "",
+           f"- added {len(ch['added'])}, modified {len(ch['modified'])}, removed {len(ch['removed'])} kept files"]
+    if news:
+        sec += ["- new:", cap(news)]
+    sec.append("")
+    head = "" if os.path.exists(p) else f"# {label}: what changed in each snapshot refresh\n\nNewest section first.\n\n"
+    old = open(p).read() if head == "" else ""
+    if old:
+        i = old.index("\n## ") + 1 if "\n## " in old else len(old)
+        old = old[:i] + "\n".join(sec) + "\n" + old[i:]
+    else:
+        old = head + "\n".join(sec) + "\n"
+    with open(p, "w") as f:
+        f.write(old)
 
 
 def snapshot_hint(label, d):
@@ -917,7 +968,7 @@ def oam_dir():
 
 
 def oam_sync():
-    """Snapshot openai/math: md + tex only from the streamed tarball (~1 GB download, ~150 MB kept)."""
+    """Snapshot openai/math: md + tex only. First sync streams the ~1 GB tarball; later ones fetch only changed files."""
     return _snapshot_sync("oam", oam_dir(), "openai/math", oam_keep, OAM_MAX_MB)
 
 
@@ -3816,12 +3867,15 @@ def main(argv=None):
     ap.add_argument("--rotate-big", action="store_true", help="sync: after the small ones, refresh only the stalest big source")
     ap.add_argument("--margin-gb", type=float, metavar="GB", help="sync: free disk kept beyond a source's peak (default 1, env PRINCIPIA_SYNC_MARGIN_GB)")
     ap.add_argument("--all", action="store_true", help="sync: every source (the default)")
+    ap.add_argument("--full", action="store_true", help="sync: fc/oam fetch the full tarball instead of an incremental update")
     ap.add_argument("--deadline", type=float, metavar="SECONDS",
                     help="all: overall time limit; unfinished sources are skipped as timeout (default 60, --slow 240)")
     ap.add_argument("--short", action="store_true", help="~280-char abstract preview instead of the full abstract")
     ap.add_argument("--abstracts", action="store_true", help=argparse.SUPPRESS)  # old flag; full is now the default
     ap.add_argument("--no-enrich", action="store_true", help="do not look up missing abstracts by DOI/arXiv id")
     a = ap.parse_args(argv)
+    if getattr(a, "full", False):
+        os.environ["PRINCIPIA_SNAPSHOT_FULL"] = "1"
     global SLOW_FLAG
     SLOW_FLAG = a.slow or SLOW_FLAG
     del RATE_LIMITED[:]

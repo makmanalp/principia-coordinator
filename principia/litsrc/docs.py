@@ -18,6 +18,8 @@ def table():
             "|---|---|---|---|---|---|---|---|---|---|"]
     for s in litsrc.all():
         m = s.meta()
+        from principia.litsrc.base import Source
+        m["big"] = Source.is_big(s)  # static rule: the table must not depend on this machine's snapshots
         lic = f" Licence: {m['licence']}." if m["licence"] else ""
         lo = " Local-only." if m["local_only"] else ""
         rows.append("| " + " | ".join(_cell(x) for x in (
