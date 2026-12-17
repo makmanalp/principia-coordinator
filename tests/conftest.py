@@ -55,3 +55,82 @@ def _fake_free_disk(monkeypatch):
 def _no_seen_log(tmp_path, monkeypatch):
     """Live lit fetches append new papers to work/corpus/seen.jsonl (#257); tests write to a temp file instead."""
     monkeypatch.setenv("PRINCIPIA_SEEN", str(tmp_path / "seen.jsonl"))
+
+
+# ---- categories and speed markers (see tests/README.md) ----
+# One line per test file: new files only need an entry here (test_categories.py fails otherwise).
+CATEGORIES = {
+    "lit": "test_aac test_cards test_idents test_internal_prior test_lit test_lit_audit test_lit_eval "
+           "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep "
+           "test_stacks test_unified",
+    "corpus": "test_lit_corpus test_fresh_digest",
+    "kg": "test_kg_outreach",
+    "lean": "test_lean",
+    "affine": "test_affine test_affine_controls test_affine_maps test_affine_pairs test_affine_sieve "
+              "test_affine_ternary test_affine_ternary_paired",
+    "controls": "test_controls test_controls_check test_controls_mapred",
+    "watch": "test_watch test_watchd test_partwatch_prune test_waitland",
+    "backlog": "test_stores",
+    "notes": "test_notecheck test_parsers",
+    "api": "test_core test_endpoints test_network",
+    "docs": "test_rosetta",
+    "cli": "test_begin test_behaviors test_cost test_help test_init test_jobs test_portability test_categories",
+}
+FILE_CATEGORY = {f: cat for cat, files in CATEGORIES.items() for f in files.split()}
+
+# Tests over ~1 s (measured with --durations; parametrized variants share the base name). Add new ones here.
+SLOW = {
+    "test_affine_maps.py::test_forest_matches_ctl",
+    "test_affine_pairs.py::test_pandoro_complete_D_le_S_line_straight",
+    "test_affine_pairs.py::test_price_and_residue_filters",
+    "test_affine_sieve.py::test_estimate_matches_exact_counts",
+    "test_affine_ternary.py::test_c_core_equals_python_scan_both_orientations_and_procs",
+    "test_affine_ternary.py::test_generated_pool_closes_a_neighbour_leaf",
+    "test_affine_ternary_paired.py::test_generator_recall_on_anton_p_hops",
+    "test_affine_ternary_paired.py::test_paired_scan_makes_p_hops_on_neighbour",
+    "test_controls.py::test_cli_run_and_matrix",
+    "test_controls_mapred.py::test_chunked_reduce_equals_single_run",
+    "test_help.py::test_every_subcommand_help_prints_and_never_runs",
+    "test_internal_prior.py::test_fallback_server_search_mocked",
+    "test_jobs.py::test_log_and_tail",
+    "test_jobs.py::test_mem_cap_kills_and_says_why",
+    "test_jobs.py::test_sigkill_after_grace",
+    "test_lit.py::test_all_default_includes_new_sources",
+    "test_lit.py::test_all_degrades_gh_sources_to_skipped_when_spent",
+    "test_lit.py::test_all_fanout_merges_and_reports_failures",
+    "test_lit.py::test_all_includes_palomar_lts_axiom_and_sources_ready",
+    "test_lit.py::test_ccc_all_membership_dedupe_and_skip",
+    "test_lit.py::test_md_all_membership_and_palomar_dedupe",
+    "test_lit_corpus.py::test_locked_no_db_waits_then_builds",
+    "test_lit_corpus.py::test_locked_second_caller_uses_old_db",
+    "test_lit_ux.py::test_json_single_source_and_local",
+    "test_litsrc.py::test_run_many_parallel_ordered_with_timeout",
+    "test_watchd.py::test_wait_times_out_on_routine_only",
+    "test_watchd.py::test_wait_wakes_on_urgent",
+}
+OPT_IN = ("network", "heavy")  # skipped unless named in -m
+
+
+def pytest_configure(config):
+    for cat in CATEGORIES:
+        config.addinivalue_line("markers", f"{cat}: tests of the {cat} area (assigned by tests/conftest.py)")
+
+
+def pytest_collection_modifyitems(config, items):
+    expr = config.option.markexpr or ""
+    keep, dropped = [], []
+    for item in items:
+        stem = os.path.basename(str(item.fspath))[:-3]
+        cat = FILE_CATEGORY.get(stem)
+        if cat:
+            item.add_marker(getattr(pytest.mark, cat))
+        base = item.nodeid.split("::", 1)[-1].split("[")[0]
+        if f"{os.path.basename(str(item.fspath))}::{base}" in SLOW:
+            item.add_marker(pytest.mark.slow)
+        if any(item.get_closest_marker(m) and m not in expr for m in OPT_IN):
+            dropped.append(item)
+        else:
+            keep.append(item)
+    if dropped:
+        config.hook.pytest_deselected(items=dropped)
+        items[:] = keep

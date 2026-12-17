@@ -21,8 +21,13 @@ packages = ["principia", "principia.affine"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["network: live smoke tests against principia-math.com (run with -m network)", "slow: heavy affine reproductions (run with -m slow; minutes, GBs of RAM)"]
-addopts = "-m 'not network and not slow'"
+markers = [
+    "network: live smoke tests against principia-math.com (opt in: -m network)",
+    "heavy: minutes-long affine reproductions, GBs of RAM (opt in: -m heavy)",
+    "slow: tests over ~1 s (assigned in tests/conftest.py; -m \"not slow\" is the fast loop)",
+]
+# categories (lit, corpus, ...) are registered by tests/conftest.py; network and heavy are skipped unless named in -m
+addopts = "--strict-markers"
 
 [tool.setuptools.package-data]
 "principia.affine" = ["forest.c", "ternary_core.c", "data/*.tsv", "data/*.json.gz", "README.md"]

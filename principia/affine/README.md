@@ -149,7 +149,7 @@ A new price is a `Price` subclass with `fit(A, S, X, Y, cls) -> ''|reason` (and 
 `module:Class` in `[price]`. Memory: the C core keeps one label array per depth (about 32 bytes × labels × depth;
 1.3 GB for a million labels at depth 40).
 
-## Reproduced (tests/test_affine.py; the slow ones run with `-m slow`)
+## Reproduced (tests/test_affine.py; the heavy ones run with `-m heavy`)
 
 | run | leaves sha256 |
 |---|---|

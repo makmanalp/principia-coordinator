@@ -836,3 +836,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Sorbet139 (think) · none · done ($1.19) · lit sync: big skip, snapshots, rotate-big
 - 2026-12-17 · Sorbet140 (think) · none · done ($0.58) · incremental snapshots
 - 2026-12-17 · Pandoro136 (think) · none · done ($5.68) · unified typed index #276: idents registry, unified.sqlite over 12 local sources, lit local/corpus/all + prior sweep on it; corpus MRR .552->.776, local .290->.717
+- 2026-12-17 · Sorbet141 (think) · none · done ($0.24) · pytest categories + slow markers

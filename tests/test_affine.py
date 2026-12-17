@@ -1,4 +1,4 @@
-"""principia.affine: unit tests (fast, Python engine) and slow reproductions (-m slow)."""
+"""principia.affine: unit tests (fast, Python engine) and heavy reproductions (-m heavy)."""
 import json
 import os
 import pathlib
@@ -250,7 +250,7 @@ SHAS = {
 }
 
 
-@pytest.mark.slow
+@pytest.mark.heavy
 @pytest.mark.parametrize("name", sorted(SHAS))
 def test_reproduce_published_leaves(name, tmp_path):
     """Dingus33's a, b, c and DoC's (3,7,2) v1/v2 leaf files, through the package, with the replay."""

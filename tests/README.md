@@ -1,0 +1,26 @@
+# Tests
+
+Plain `pytest` runs the whole suite (the merge gate, ~2.5 min). Every test file has a category and
+tests over ~1 s are marked `slow`; both are assigned in `tests/conftest.py` (tables `CATEGORIES` and `SLOW`),
+so a new test file needs one line there (`test_categories.py` fails until it has one).
+
+Use `.venv/bin/python -m pytest -q ...`:
+
+| Want | Command |
+|---|---|
+| everything (gate) | `pytest -q` |
+| fast loop (no slow tests) | `pytest -q -m "not slow"` |
+| one area | `pytest -q -m lit` |
+| one area, fast | `pytest -q -m "lit and not slow"` |
+| two areas | `pytest -q -m "lit or corpus"` |
+| only the slow ones | `pytest -q -m slow` |
+| live smoke tests | `pytest -q -m network` |
+| minutes-long affine reproductions | `pytest -q -m heavy` |
+
+`network` and `heavy` are opt-in: skipped unless named in `-m`. List categories with `pytest --markers | grep assigned`.
+
+Categories: `lit` (lit sources, unified index, idents, cards, stacks, eval, snapshots), `corpus` (local corpus FTS,
+fresh digest), `kg`, `lean`, `affine`, `controls`, `watch` (watcher, inbox, chat, waits), `backlog` (stores),
+`notes` (note checks, parsers), `api` (http, endpoints), `docs` (rosetta), `cli` (begin, jobs, help, cost, init, portability).
+
+Slow tests: add `"test_x.py::test_name"` to `SLOW` in `tests/conftest.py` (parametrized variants share the name).

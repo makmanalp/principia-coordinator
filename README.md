@@ -166,7 +166,7 @@ python3 -I principia.py --help             # works from a plain checkout, no ins
 # optional: a console script in a venv
 python3 -m venv .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/principia --help                 # also: .venv/bin/python -I -m principia ...
-.venv/bin/python -m pytest -q              # unit + behavior tests; add -m network for live smoke tests
+.venv/bin/python -m pytest -q              # unit + behavior tests; `-m "not slow"` is the fast loop, `-m <category>` one area (tests/README.md), `-m network` live smoke tests
 ```
 
 `principia.toml` is gitignored. `PRINCIPIA_USER` and `PRINCIPIA_PROJECT` override it, and
