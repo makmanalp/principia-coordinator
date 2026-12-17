@@ -966,7 +966,9 @@ def test_text_output_and_empty_case(net, monkeypatch, capsys):
     assert "skipped" not in out
     monkeypatch.setitem(lit.SOURCES, "zbmath", lambda q, n, o: (_ for _ in ()).throw(RuntimeError("bad")))
     assert lit.main(["all", "collatz", "--sources", "arxiv,zbmath", "--refresh"]) == 0
-    assert capsys.readouterr().out.splitlines()[-1] == "skipped: zbmath (bad)"
+    out = capsys.readouterr().out.splitlines()
+    assert "skipped: zbmath (bad)" in out and any(l.startswith("scanned:") and "arxiv 1" in l for l in out)
+    assert not any("zbmath" in l for l in out if l.startswith("not scanned:"))  # already on the skipped line
     assert lit.main(["all", "collatz", "--sources", "arxiv", "--refresh", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["skipped"] == []
 
@@ -1293,7 +1295,9 @@ def test_main_default_brief_and_no_enrich(net, capsys):
     n = net({"api.crossref.org": CROSSREF, "api.openalex.org": OA_ENRICH, "export.arxiv.org": ARXIV})
     assert lit.main(["crossref", "tao", "--brief"]) == 0
     brief = capsys.readouterr().out.splitlines()
-    assert len(brief) == 2 and all(l.startswith("[crossref] ") for l in brief)
+    assert brief[-1].startswith("coverage: scanned 1") and len(brief) == 3  # one-line footer
+    brief = brief[:2]
+    assert all(l.startswith("[crossref] ") for l in brief)
     assert not any("openalex" in c[0] or "export.arxiv" in c[0] for c in n.calls)
     assert lit.main(["crossref", "tao", "--no-enrich"]) == 0
     out = capsys.readouterr().out.splitlines()

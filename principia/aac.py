@@ -17,6 +17,8 @@ import json
 import re
 from collections import Counter
 
+from principia import textfold
+
 SITE = "https://math.mit.edu/~drew/alpoge-anon-claude"
 REPO = "https://github.com/AndrewVSutherland/alpoge-anon-claude"
 RAW = "https://raw.githubusercontent.com/AndrewVSutherland/alpoge-anon-claude/main"
@@ -319,9 +321,10 @@ def build_cards(main, further, bridges, structures, projects=None, stmt_text=Non
 
 
 def card_text(c):
-    return " ".join([c["name"], c["name"].replace(".", " "), c.get("statement", ""), " ".join(c.get("tags", [])),
+    return textfold.index_text(" ".join([c["name"], c["name"].replace(".", " "), c.get("statement", ""), " ".join(c.get("tags", [])),
                      " ".join(c.get("fields", [])), c.get("project", ""), c.get("source_name", ""),
-                     " ".join(c.get("uses", [])), " ".join(c.get("parts", []))]).lower()
+                     " ".join(c.get("uses", [])), " ".join(c.get("parts", []))]))
+
 
 
 def search_cards(cards, terms, need, kind=None, n=8):
@@ -331,11 +334,11 @@ def search_cards(cards, terms, need, kind=None, n=8):
         if kind and c["kind"] != kind:
             continue
         body = card_text(c)
-        nm, tg = c["name"].lower(), " ".join(c.get("tags", []))
-        found = {t for t in terms if t in body}
+        nm, tg = textfold.index_text(c["name"]), textfold.index_text(" ".join(c.get("tags", [])))
+        found = {t for t in terms if textfold.has(t, body)}
         if len(found) < need:
             continue
-        sc = sum((3 if t in nm else 0) + (2 if t in tg else 0) + min(body.count(t), 5) ** 0.5 for t in found)
+        sc = sum((3 if textfold.has(t, nm) else 0) + (2 if textfold.has(t, tg) else 0) + min(textfold.count(t, body), 5) ** 0.5 for t in found)
         sc += {"statement": 1.0, "further": 0.5}.get(c["kind"], 0) + (min(c.get("refs", 0), 10000) / 20000 if c["kind"] == "structure" else 0)
         scored.append((-len(found), -sc, c["id"], c))
     scored.sort(key=lambda x: x[:3])

@@ -33,7 +33,7 @@ def test_tags_and_tex():
     assert [(t[0], t[1], t[2]) for t in tags] == [("00AA", "algebra", "lemma"), ("00AB", "more-algebra", "definition"),
                                                   ("00AC", "algebra", "section"), ("00AD", "etale-cohomology", "theorem")]
     tex = stacks.parse_tex(TEX["algebra"])
-    assert tex["lemma-foo"][0] == "lemma" and tex["section-intro"] == ("section", "Intro")
+    assert tex["lemma-foo"][0] == "lemma" and tex["section-intro"] == ("section", "Intro", 1) and tex["lemma-foo"][2] == 3
     txt = stacks.strip_tex(tex["lemma-foo"][1])
     assert "S ⊗_R S → S" in txt and "surjective" in txt and "\\" not in txt and "$" not in txt
     assert "Smooth" not in stacks.parse_tex(TEX["etale-cohomology"])["theorem-smooth-base-change"][1]

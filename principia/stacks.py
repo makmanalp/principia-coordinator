@@ -9,8 +9,10 @@ Tarballs are streamed (nothing is written to disk but the cards and a small cach
 import hashlib
 import json
 import re
-import unicodedata
+import bisect
 import tarfile
+
+from principia import textfold
 
 SP_REPO = "https://github.com/stacks/stacks-project"
 AX_REPO = "https://github.com/AxiomMath/Stacks"
@@ -92,15 +94,22 @@ _HEAD = re.compile(r"\\(section|subsection|subsubsection)\{((?:[^{}]|\{[^{}]*\})
 _LAB = re.compile(r"\\label\{([^}]+)\}")
 
 
+def _line_index(text):
+    nl = [i for i, ch in enumerate(text) if ch == "\n"]
+    return lambda pos: bisect.bisect_left(nl, pos) + 1
+
+
 def parse_tex(text):
-    """-> {label: (env, raw statement)}. Environments carry their body up to \\end; sections their title."""
+    """-> {label: (env, raw statement, line)}. Environments carry their body up to \\end; sections their title;
+    line = 1-based line of the \\begin / \\section in the chapter file (for source and blame links)."""
     out = {}
+    ln = _line_index(text)
     for m in _BEGIN.finditer(text):
         env, lab = m.group(1), m.group(2)
         end = text.find("\\end{" + env + "}", m.end())
-        out[lab] = (env, text[m.end(): end if end >= 0 else m.end() + 3000][:6000])
+        out[lab] = (env, text[m.end(): end if end >= 0 else m.end() + 3000][:6000], ln(m.start()))
     for m in _HEAD.finditer(text):
-        out[m.group(3)] = (m.group(1), m.group(2))
+        out[m.group(3)] = (m.group(1), m.group(2), ln(m.start()))
     return out
 
 
@@ -131,6 +140,7 @@ def extract_decls(t, rel):
             elif st:
                 st.pop()
         return ".".join(x for x in st if x)
+    ln = _line_index(t)
     out, i = [], 0
     while True:
         m = t.find("@[", i)
@@ -156,7 +166,7 @@ def extract_decls(t, rel):
             full = (ns + "." if ns else "") + "«instance»"
         cm = " ".join(re.findall(r'"((?:[^"\\]|\\.)*)"', body))[:160]
         for tg in dict.fromkeys(tags):
-            out.append({"tag": tg, "decl": full, "kind": kind, "module": mod, "side": side, "comment": cm})
+            out.append({"tag": tg, "decl": full, "kind": kind, "module": mod, "side": side, "comment": cm, "line": ln(dm.start(1))})
     return out
 
 
@@ -216,9 +226,12 @@ def build_cards(tags, tex, lean, hist=None):
         sides = sorted({d["side"] for d in decls})
         c = {"id": f"stacks:{tag}", "tag": tag, "name": label, "chapter": ch, "type": ty, "field": field_of(ch),
              "statement": text[:STMT_SHORT] + ("..." if len(text) > STMT_SHORT else "")}
+        if env_raw and len(env_raw) > 2:
+            c["ln"] = env_raw[2]  # line in <chapter>.tex; URLs are built at print time (links())
         if decls:
-            c["lean"] = [[d["decl"], d["module"].split(".", 1)[1], d["side"][0], d["kind"]] + ([d["comment"][:60]] if d["comment"] else [])
-                         for d in decls][:8]  # module without its StacksCore./StacksFrontier. prefix (see full_module)
+            # [decl, module without its StacksCore./StacksFrontier. prefix (see full_module), C|F, kind, line in the .lean file (0 unknown), comment?]
+            c["lean"] = [[d["decl"], d["module"].split(".", 1)[1], d["side"][0], d["kind"], d.get("line", 0)]
+                         + ([d["comment"][:60]] if d["comment"] else []) for d in decls][:8]
             c["n_decls"] = len(decls)
             c["status"] = "+".join(sides)
             if hist:
@@ -243,17 +256,15 @@ def build_cards(tags, tex, lean, hist=None):
 def card_text(c):
     s = " ".join([c["tag"], c["name"].replace("-", " "), c["chapter"].replace("-", " "), c["type"], c.get("field", ""),
                   c.get("statement", ""), c.get("status", "")] + [d[0].replace(".", " ") + " " + d[0] + " " + d[1] for d in c.get("lean", [])])
-    return fold(s)
+    return textfold.index_text(s)
 
 
-def fold(s):
-    return "".join(ch for ch in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(ch))
+fold = textfold.fold  # accents, case, dash/apostrophe variants (shared with aac and the local grep)
 
 
 def search_cards(cards, terms, need, status=None, n=8):
     """Rank: label/Lean-name hits count most; formalized (Core more) and theorem/definition-type tags get a small bonus.
     status: core|frontier|formalized|unformalized or a type (lemma, theorem, definition, section, ...)."""
-    terms = [fold(t) for t in terms]
     scored = []
     for c in cards:
         if status:
@@ -269,16 +280,41 @@ def search_cards(cards, terms, need, status=None, n=8):
             elif c["type"] != status:
                 continue
         body = c.get("_t") or card_text(c)
-        nm = fold(c["name"].replace("-", " ") + " " + " ".join(d[0] for d in c.get("lean", [])))
-        found = {t for t in terms if t in body}
+        nm = textfold.index_text(c["name"] + " " + " ".join(d[0] for d in c.get("lean", [])))
+        found = {t for t in terms if textfold.has(t, body)}
         if len(found) < need:
             continue
-        sc = sum((3 if t in nm else 0) + min(body.count(t), 5) ** 0.5 for t in found)
+        sc = sum((3 if textfold.has(t, nm) else 0) + min(textfold.count(t, body), 5) ** 0.5 for t in found)
         sc += {"theorem": 0.8, "proposition": 0.6, "lemma": 0.4, "definition": 0.6}.get(c["type"], 0)
         sc += (0.6 if "Core" in c.get("status", "") else 0.3 if c.get("lean") else 0)
         scored.append((-len(found), -sc, c["id"], c))
     scored.sort(key=lambda x: x[:3])
     return [x[3] for x in scored[:n]]
+
+
+# ---------------------------------------------------------------- source and blame links (built at print time)
+def gh_url(repo, kind, ref, path, line=None):
+    return f"{repo}/{kind}/{ref}/{path}" + (f"#L{line}" if line else "")
+
+
+def links(c, meta=None):
+    """{tex, tex_blame, lean: [{decl, file, line, blob, blame}]} for one card. `meta` = {sp_sha, ax_sha} from the sync;
+    without it links point at HEAD / main, and cards from before line numbers were stored get no #L."""
+    meta = meta or {}
+    sp, ax = meta.get("sp_sha") or "HEAD", meta.get("ax_sha") or "main"
+    out = {}
+    if c.get("chapter"):
+        f = c["chapter"] + ".tex"
+        out["tex"], out["tex_blame"] = (gh_url(SP_REPO, k, sp, f, c.get("ln")) for k in ("blob", "blame"))
+    ls = []
+    for d in c.get("lean", []):
+        ln = d[4] if len(d) > 4 and isinstance(d[4], int) and d[4] > 0 else None
+        f = module_path(full_module(d))
+        ls.append({"decl": d[0], "file": f, "line": ln,
+                   "blob": gh_url(AX_REPO, "blob", ax, f, ln), "blame": gh_url(AX_REPO, "blame", ax, f, ln)})
+    if ls:
+        out["lean"] = ls
+    return out
 
 
 def write_cards(cards, path):

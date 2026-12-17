@@ -132,7 +132,7 @@ try:
 except ImportError:  # pragma: no cover  (non-POSIX: the budget is then per process only)
     fcntl = None
 
-from principia import paths
+from principia import paths, textfold
 
 CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
@@ -144,6 +144,7 @@ KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
 ALL_DEFAULT = ["arxiv", "zbmath", "mo", "crossref"]
 ALL_KEYED = ["s2", "openalex", "exa"]
 SLEEP = time.sleep  # tests patch this
+OFFLINE = [False]  # `lit local`: fetch() refuses, so cached indexes are used as they are
 SLOW_FLAG = False  # set by --slow
 SLOW_MULT, SLOW_MIN_GAP = 3.0, 3.0  # --slow: PACE x3, never under 3 s between calls to one host
 SLOW_BACKOFF = (10, 30, 90)  # --slow: waits before retry 1..3 when no Retry-After
@@ -388,6 +389,8 @@ def _pace(host_key):
 def fetch(url, *, data=None, headers=None, pace=None, timeout=40, tries=4):
     """GET (or POST JSON when data is given) -> body bytes. Exponential backoff on 429/503/network errors.
     Error messages never include headers (where keys live)."""
+    if OFFLINE[0]:
+        raise urllib.error.URLError("offline (lit local never uses the network)")
     h = {"User-Agent": UA, "Accept": "application/json", "Accept-Encoding": "gzip"}
     h.update(headers or {})
     body = None
@@ -2193,6 +2196,14 @@ STACKS_LABEL = ("Stacks Project (de Jong et al., GFDL) with AxiomMath Lean forma
                 "Frontier = AI-written, unreviewed")
 STACKS_CARDS = paths.ROOT / "work" / "corpus" / "stacks_cards.jsonl"
 STACKS_NEW = paths.ROOT / "work" / "corpus" / "stacks_new.md"
+STACKS_META = STACKS_CARDS.with_suffix(".meta.json")  # commit shas of the two repos at the last sync (links are built at print time)
+
+
+def stacks_meta():
+    try:
+        return json.loads(STACKS_META.read_text())
+    except (OSError, ValueError):
+        return {}
 
 
 def _stacks_dir():
@@ -2239,7 +2250,7 @@ def stacks_sync(say=lambda m: None):
     def on_sp(path, b):
         if path == "tags/tags" or (path.endswith(".tex") and "/" not in path):
             texts[path] = b.decode("utf-8", "replace")
-    _stacks_stream("https://codeload.github.com/stacks/stacks-project/tar.gz/HEAD", on_sp, say)
+    sp_sha = _stacks_stream("https://codeload.github.com/stacks/stacks-project/tar.gz/HEAD", on_sp, say)
     chapters = [p[:-4] for p in texts if p.endswith(".tex")]
     tags = stacks.parse_tags(texts.get("tags/tags", ""), chapters)
     if len(tags) < 1000:
@@ -2259,6 +2270,7 @@ def stacks_sync(say=lambda m: None):
     if not lean:
         raise Unavailable("stacks: no @[stacks] attributes found in the Lean repo (layout changed?)", "site-changed")
     stacks.write_cards(cards, STACKS_CARDS)
+    STACKS_META.write_text(json.dumps({"sp_sha": sp_sha, "ax_sha": sha, "date": time.strftime("%Y-%m-%d")}))
     stacks.write_cards(allc, d / "all_cards.jsonl")
     (d / "full_text.json").write_text(json.dumps(full, ensure_ascii=False))
     snap = stacks.snapshot(allc, full)
@@ -2287,13 +2299,14 @@ def src_stacks(q, n, o):
     status = (o.get("status") or "").lower() or None  # core|frontier|formalized|unformalized|<type>
     found = stacks.search_cards(cards, terms, _need(terms) if terms else 0, status, n)
     out = []
+    meta = stacks_meta()
     for c in found:
         lean = c.get("lean") or []
         h = hit("stacks", f"{c['tag']} {c['name']}", id=c["id"], url=stacks.TAG_URL + c["tag"], snippet=c["statement"],
                 abstract=c["statement"])
         h.update(label=STACKS_LABEL, tag=c["tag"], kind=c["type"], chapter=c["chapter"], field=c["field"], status=c.get("status", ""),
                  n_decls=c.get("n_decls", 0), first_added=c.get("first_added"), last_modified=c.get("last_modified"),
-                 promoted_on=c.get("promoted_on"),
+                 promoted_on=c.get("promoted_on"), links=stacks.links(c, meta),
                  lean=[{"decl": x[0], "module": stacks.full_module(x), "side": "Core" if x[2] == "C" else "Frontier", "kind": x[3],
                         "file": stacks.gh_file(stacks.full_module(x))} for x in lean])
         out.append(h)
@@ -3139,7 +3152,7 @@ def _grep_lines(terms, roots):
             cmd = [rg, "--json", "-i", "-F", "--max-count", "400", "-M", "600", "--max-columns-preview"]
             for g in LOCAL_GLOBS:
                 cmd += ["-g", g]
-            for t in terms:
+            for t in dict.fromkeys(v for t in terms for v in textfold.variants(t)):
                 cmd += ["-e", t]
             r = subprocess.run(cmd + [str(root)], capture_output=True, text=True, errors="replace")
             try:  # JSON events: robust to ':' in Windows drive paths
@@ -3165,8 +3178,8 @@ def _grep_lines(terms, roots):
                     with open(fp, errors="replace") as f:
                         k = 0
                         for i, line in enumerate(f, 1):
-                            lo = line.lower()
-                            if any(t in lo for t in terms):
+                            lo = textfold.index_text(line)
+                            if any(textfold.has(t, lo) for t in terms):
                                 k += 1
                                 yield fp, i, line.rstrip("\n")[:600]
                                 if k >= 400:
@@ -3213,8 +3226,8 @@ def local_search(q, n=8, roots=None, no_notes=False, offline=False):
     roots = roots or local_roots(no_notes, offline)
     units, memo = {}, {}
     for path, ln, text in _grep_lines(terms, roots):
-        lo = text.lower()
-        found = {t for t in terms if t in lo}
+        lo = textfold.index_text(text)
+        found = {t for t in terms if textfold.has(t, lo)}
         if not found:
             continue
         corpus = "work"
@@ -3463,6 +3476,26 @@ def fmt_full(h, full=False, width=None):
         return corpus.fmt_hit(h, h.get("mode", ""), h.get("q", ""))
     ab = h.get("abstract") or ""
     ind = "    "
+    if h["source"] == "stacks":
+        return _fmt_full_plain(h, ab, ind, full, width) + stacks_link_lines(h, ind)
+    return _fmt_full_plain(h, ab, ind, full, width)
+
+
+def stacks_link_lines(h, ind="    "):
+    """Source and blame links of a stacks hit (built from the card's line numbers and the sync's commit shas)."""
+    L = h.get("links") or {}
+    out = []
+    if L.get("tex"):
+        out.append(f"{ind}tex:  {L['tex']}  blame: {L['tex_blame']}")
+    seen = set()
+    for d in (L.get("lean") or []):
+        if d["blob"] not in seen and len(seen) < 2:
+            seen.add(d["blob"])
+            out.append(f"{ind}lean: {d['blob']}  blame: {d['blame']}")
+    return ("\n" + "\n".join(out)) if out else ""
+
+
+def _fmt_full_plain(h, ab, ind, full, width):
     if not ab:
         paper = set(h["source"].split("+")) <= PAPER_SRC
         return fmt(h) + (f"\n{ind}(no abstract)" if paper else "")
@@ -3724,6 +3757,52 @@ def new_papers(av):
     return 0
 
 
+def local_ran_groups(no_notes=False):
+    """Names of the local grep groups a search scans (library, work memos, fetched notes, fc/oam clones when present)."""
+    return ["library"] + ([] if no_notes else ["work", "notes"]) + [n for n, d in (("fc", fc_dir), ("oam", oam_dir)) if os.path.isdir(d())]
+
+
+def local_all(q, a, opts, cmode):
+    """`lit local`: everything that answers offline: the grep over library/work/notes/fc/oam, the corpus index and the
+    cached aac, stacks, sc, pa, ccc, md and reservoir indexes (fetch() refuses while OFFLINE).
+    -> (hits, ran {group: found}, failed entries, hidden {group: n})"""
+    from principia import lit_cover
+    me = sys.modules[__name__]
+    groups = {}
+    for h in local_search(q, 40, no_notes=a.no_notes, offline=True):
+        groups.setdefault(h["corpus"], []).append(h)
+    ran = {g: len(groups.get(g, [])) for g in local_ran_groups(a.no_notes)}
+    for g, l in groups.items():
+        ran.setdefault(g, len(l))
+    failed = []
+    per = max(3, a.n // 2 + 1)
+    for s in ("corpus", "aac", "stacks", "sc", "pa", "ccc", "md", "reservoir"):
+        if lit_cover.status(me, s)["state"] == "missing":
+            continue  # the footer says: not synced
+        o = {"_mode": cmode}
+        if s in ("aac", "stacks"):
+            o.update({k: v for k, v in opts.items() if k == "status"})
+        try:
+            groups[s] = search(s, q, per, o, False)
+            ran[s] = len(groups[s])
+        except Unavailable as e:
+            failed.append(skipped_entry(s, e))
+        except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError, TypeError):
+            failed.append({"source": s, "code": "not-synced", "text": "cached index expired (offline)"})
+    rows, hid = fair_select(groups, a.n, q)
+    return rows, ran, failed, hid
+
+
+def _fail_footer(a, q, entry):
+    """A single source that could not answer: its message is already on stderr; --json still gets the one object."""
+    from principia import lit_cover
+    cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records({}, [entry]), "single")
+    if a.json:
+        print(json.dumps({"query": q, "source": a.source, "sources": [], "hits": [], "error": entry["text"], "notes": [],
+                          "hidden": {}} | cov, ensure_ascii=False))
+    return 1
+
+
 def main(argv=None):
     av = list(sys.argv[1:] if argv is None else argv)
     if av and av[0] == "cards":  # result cards: own filter flags (principia/cards.py)
@@ -3775,6 +3854,9 @@ def main(argv=None):
     ap.add_argument("--rebuild", action="store_true", help="corpus: refetch open-access full text into work/library (public clones), then build the index")
     ap.add_argument("--dry-run", action="store_true", help="corpus --rebuild: list what would be fetched")
     ap.add_argument("--slow", action="store_true")
+    ap.add_argument("--only", metavar="A,B", help="sync: only these sources (fc,oam,sc,pa,ccc,md,reservoir,aac,stacks,corpus)")
+    ap.add_argument("--skip", metavar="A,B", help="sync: leave these sources out")
+    ap.add_argument("--all", action="store_true", help="sync: every source (the default)")
     ap.add_argument("--deadline", type=float, metavar="SECONDS",
                     help="all: overall time limit; unfinished sources are skipped as timeout (default 60, --slow 240)")
     ap.add_argument("--short", action="store_true", help="~280-char abstract preview instead of the full abstract")
@@ -3793,6 +3875,17 @@ def main(argv=None):
             why = not_ready(s)
             print(f"{s:11s} {ready(s)}" + (f"  [{why[0]}: {why[1]}]" if why else ""))
         return 0
+    if a.source == "sync":
+        from principia import lit_cover
+        split = lambda v: [x for x in (v or "").split(",") if x]  # noqa: E731
+        rc, res = lit_cover.sync_all(sys.modules[__name__], split(a.only) or None, split(a.skip), as_json=a.json)
+        if a.json:
+            print(json.dumps({"query": "", "source": "sync", "sources": [r["source"] for r in res.get("sources", [])],
+                              "hits": [], "scanned": [r["source"] for r in res.get("sources", []) if r["ok"]],
+                              "not_scanned": [{"source": r["source"], "reason": r["message"], "fix": f"./p lit sync --only {r['source']}"}
+                                              for r in res.get("sources", []) if not r["ok"]],
+                              "stale": [], "sync": res}, ensure_ascii=False))
+        return rc
     if a.crawl:
         if a.source != "pa":
             print("lit: --crawl applies to the pa source only", file=sys.stderr)
@@ -3931,11 +4024,24 @@ def main(argv=None):
     opts["_mode"] = cmode
     notes, skipped = [], []
     hidden_out, hid_lines, local_n = {}, [], 0
+    ran, failed, scope = {}, [], "single"
     if a.source != "all":
         log_query(a.source, q)
-    if a.source in ("local", "cache"):
-        hits = local_search(q, a.n, no_notes=a.no_notes, offline=True) if a.source == "local" else cache_search(q, a.n)
+    if a.source == "cache":
+        hits = cache_search(q, a.n)
+        ran, scope = {}, "cache"
+    elif a.source == "local":
+        scope = "local"
+        OFFLINE[0] = True
+        try:
+            hits, ran, failed, lhid = local_all(q, a, opts, cmode)
+        finally:
+            OFFLINE[0] = False
+        if lhid:
+            hidden_out["local"] = lhid
+            hid_lines.append(hidden_line(lhid, f"lit <src> {q!r} or --n N"))
     elif a.source == "all":
+        scope = "all"
         lgroups = {}
         for h in local_search(q, 40, no_notes=a.no_notes, offline=a.local_only):
             lgroups.setdefault(h["corpus"], []).append(h)
@@ -4006,6 +4112,12 @@ def main(argv=None):
             hidden_out["remote"] = rhid
             hid_lines.append(hidden_line(rhid, f"lit <src> {q!r} or --n N"))
         hits = local_hits + remote
+        ran = {g: len(lgroups.get(g, [])) for g in local_ran_groups(a.no_notes)}
+        if not any(e["source"] == "corpus" for e in skipped) and (not a.sources or "corpus" in a.sources.split(",")):
+            ran["corpus"] = len(corpus_hits)
+        for s_, l_ in lists.items():
+            ran[s_] = ran.get(s_, 0) + len(l_)
+        failed = skipped
         log_query("all", q, shown=dict(src_counts(remote), **{"local:" + k: v for k, v in
                   src_counts_corpus(local_hits).items()}),
                   hidden=dict(rhid, **{"local:" + k: v for k, v in hidden_out.get("local", {}).items()}))
@@ -4016,17 +4128,18 @@ def main(argv=None):
             return 2
         try:
             hits = search(a.source, q, a.n, opts, a.refresh)[:a.n]
+            ran = {a.source: len(hits)}
         except Unavailable as e:
             text = classify(a.source, e)[1]
             print(f"{e}  [skipped: {a.source} ({text})]", file=sys.stderr)
-            return 1
+            return _fail_footer(a, q, skipped_entry(a.source, e))
         except urllib.error.HTTPError as e:
             print(f"{a.source}: HTTP {e.code} {e.reason}"
                   + (" (rate-limited: retry with --slow)" if e.code == 429 and not slow() else ""), file=sys.stderr)
-            return 1
+            return _fail_footer(a, q, skipped_entry(a.source, e))
         except urllib.error.URLError as e:
             print(f"{a.source}: network error {e.reason}", file=sys.stderr)
-            return 1
+            return _fail_footer(a, q, skipped_entry(a.source, e))
         finally:
             if slow():
                 print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
@@ -4034,9 +4147,13 @@ def main(argv=None):
         print(f"lit: slow mode waited {WAITED[0]:.0f} s in total", file=sys.stderr)
     if not a.no_enrich and a.source not in ("local", "cache") and not (a.brief and not a.json):
         enrich(hits, refresh=a.refresh)
+    from principia import lit_cover
+    cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records(ran, failed), scope) if a.source != "cache" else \
+        {"scanned": [{"source": "cache", "hits": len(hits)}], "not_scanned": [], "stale": []}
     if a.json:
-        print(json.dumps({"query": q, "hits": hits, "notes": notes, "hidden": hidden_out}
-                         | ({"skipped": skipped, "summary": summary} if a.source == "all" else {}),
+        print(json.dumps({"query": q, "source": a.source, "sources": [r["source"] for r in cov["scanned"]],
+                          "hits": [lit_cover.norm_hit(h) for h in hits], "notes": notes, "hidden": hidden_out}
+                         | cov | ({"skipped": skipped, "summary": summary} if a.source == "all" else {}),
                          ensure_ascii=False))
     else:
         for i, h in enumerate(hits):
@@ -4051,6 +4168,10 @@ def main(argv=None):
             print("(no hits)")
         if skipped:
             print(skipped_line(skipped))
+        if a.source == "local" and hidden_out.get("local") and hid_lines:
+            print(hid_lines[0])
+        if a.source != "cache":
+            print("\n".join(lit_cover.footer_lines(cov, brief=bool(a.brief), hide={e["source"] for e in skipped})))
         hint = long_query_hint(q, a.source)
         if hint:
             print(hint)
