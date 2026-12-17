@@ -40,6 +40,9 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
   skipped, and why.
 - **Prior-art checks:** `prior "<claim>"` or `prior n-<note id>` extracts the claim sentences and ranks earlier papers and project notes (for a note id: earlier notes by others);
   `prior --sweep` checks every new project note against the corpus.
+- **For agents:** the `principia-cli` skill (`skills/principia-cli/SKILL.md`, loaded from `.claude/skills/` and
+  `.agents/skills/`) maps every `lit` command by task; [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) is the search
+  procedure (where to look in what order, search hygiene, snowballing, and the beta prior-art scan).
 - **Stays fresh:** `lit sync` pulls source snapshots incrementally; `corpus refresh` finds new Collatz papers every
   night (arXiv, Zenodo, HAL, OpenAlex, plus a citation hop) and marks them `untriaged` until reviewed. The public
   snapshot is republished whenever it changes.

@@ -1,7 +1,7 @@
 # Prior-art sweep (procedure for the sweep worker, every few hours, Sonnet, about $1)
 
 Goal: new project notes from ALL authors, checked against the local corpus; flag what is already in the literature.
-A hit only says "someone should read the paper". Never claim novelty from a miss (the corpus is incomplete).
+A hit only says "someone should read the paper". Never claim novelty from a miss (the corpus is incomplete). `prior` is a beta first pass (docs/LIT-SEARCH.md "Prior-art scan"); close matches get a follow-up `./p lit local` / `lit all` before you post.
 
 1. `./p prior --sweep --since-last` (state: `log/prior_sweep.json`; nothing is checked twice). It writes
    `log/prior_sweep_candidates.tsv` (note, author, title, score, best paper, link, why, 2nd paper) and prints the top 10.
