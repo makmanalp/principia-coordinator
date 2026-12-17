@@ -235,3 +235,9 @@ def test_refresh_only_for_snapshot_seeded_index(env, monkeypatch):
     assert X.info(seeded)["built_at"] == man["built_at"]
     monkeypatch.setattr(X, "_STATE", {})
     assert X.maybe_refresh(seeded, log=lambda m: None) is False         # checked less than a day ago
+
+
+def test_scan_flags_keys_not_words():
+    from principia import unified_export as ue
+    assert ue._keys_named({"extra": {"key_terms": ["chunks", "body"]}}, ("body", "chunks")) is False
+    assert ue._keys_named({"extra": {"body": "x"}}, ("body",)) is True

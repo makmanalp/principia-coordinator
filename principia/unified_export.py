@@ -216,6 +216,15 @@ def export(out, path=None, log=say):
     return man
 
 
+
+def _keys_named(obj, names):
+    """True when a dict anywhere inside obj has a key in names."""
+    if isinstance(obj, dict):
+        return any(k in names for k in obj) or any(_keys_named(v, names) for v in obj.values())
+    if isinstance(obj, list):
+        return any(_keys_named(v, names) for v in obj)
+    return False
+
 def scan(path):
     """Policy check of a snapshot file -> ['line N id: problem', ...] (empty when clean)."""
     bad = []
@@ -242,7 +251,7 @@ def scan(path):
                 bad.append(f"{where}: extra keys not whitelisted {sorted(bk)}")
             if src == "work" and not work_public(rid.split(":", 1)[1]):
                 bad.append(f"{where}: private work file")
-            if any(k in line for k in ('"body"', '"chunks"', '"statements"')):
+            if _keys_named(r, ("body", "chunks", "statements")):  # as keys, not as words (a key term can be "chunks")
                 bad.append(f"{where}: body/chunk/statement field")
     return bad
 
