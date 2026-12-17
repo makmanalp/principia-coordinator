@@ -1,0 +1,523 @@
+"""unified_export: the public snapshot of the unified index (#282). A fresh clone gets every public record offline.
+
+  ./p lit index --export-public OUT.jsonl.gz    write the snapshot + OUT's manifest (unified_public.manifest.json)
+  ./p lit index --import-public [FILE|URL]      import a snapshot into unified.sqlite (default: the release asset)
+  ./p lit index --no-snapshot ...               (and PRINCIPIA_NO_SNAPSHOT=1) never download or import one
+
+Export: one gzip JSONL, one record per line, sorted by id, keys sorted, gzip mtime 0, so the same index gives
+byte-identical output (the nightly publish compares sha256 and uploads only on change). The manifest carries the
+format, built_at, per-source counts, sha256, size and the licence of each source.
+
+Field policy (docs/LIT-SEARCH.md "Fresh clone: the public snapshot"): METADATA ships for every source (id, source, kind,
+subkind, trust, status, title, url, date, authors, tags, links, ids without email, signals, quality, whitelisted extra
+keys). CONTENT (`text`) ships only where the source's licence allows it: TEXT_OK. Never: corpus statements extracted
+from full text, body chunks, Stacks statement text (GFDL), note bodies, emails. scan() checks a file against this
+policy; export() runs it and refuses to write a file that fails.
+
+Import (first use): engine() in unified.py calls ensure() when no local index exists. It downloads the manifest and the
+blob from the GitHub release `index-latest` (plain HTTPS, sha256 checked, atomic write into the cache dir) and inserts
+the records flagged from_snapshot=1. Local data wins: import skips ids the local index already has, and a later local
+sync of a source replaces its snapshot records of the same id (Builder.clear_source). A source with no local data keeps
+its snapshot records. A snapshot-seeded index checks for a newer snapshot at most once a day (maybe_refresh); an index
+built entirely from local sources is never touched automatically. When the download fails, search falls back to the
+repo's own files (the pre-#276 path: work/corpus/index_public.jsonl, aac cards, result cards) and says so in one line.
+"""
+import gzip
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import sys
+import tempfile
+import time
+import urllib.request
+from pathlib import Path
+
+from principia import idents, unified
+
+FORMAT = "1"
+REPO = "makmanalp/principia-coordinator"
+TAG = "index-latest"
+BLOB = "unified_public.jsonl.gz"
+MANIFEST = "unified_public.manifest.json"
+BASE_URL = f"https://github.com/{REPO}/releases/download/{TAG}/"
+UA = "principia-cli (index snapshot)"
+CHECK_EVERY = 86400  # seconds between "is there a newer snapshot?" checks of a snapshot-seeded index
+
+# content (record text) ships only for these sources; every other source ships metadata only
+TEXT_OK = {"corpus": "abstract (paper records only)", "fc": "Lean docstring", "aac": "our own card text",
+           "sc": "entry summary", "oam": "manuscript text (mostly empty)"}
+LICENCES = {
+    "corpus": dict(licence="metadata; abstracts as already published in work/corpus/index_public.jsonl",
+                   content="abstracts of paper records; extracted statements and full text are not included"),
+    "aac": dict(licence="our own paraphrase cards (this repo's licence)", content="card text"),
+    "fc": dict(licence="Apache-2.0", url="https://github.com/google-deepmind/formal-conjectures",
+               attribution="formal-conjectures, Copyright Google DeepMind, Apache License 2.0", content="Lean docstrings"),
+    "oam": dict(licence="Apache-2.0", url="https://github.com/openai/math",
+                attribution="openai/math, Copyright OpenAI, Apache License 2.0", content="manuscript text (mostly empty)"),
+    "stacks": dict(licence="Stacks Project text GFDL (not included); AxiomMath/Stacks Lean Apache-2.0",
+                   url="https://github.com/AxiomMath/Stacks", attribution="AxiomMath/Stacks, Apache License 2.0",
+                   content="none: tag, title, chapter, status and Lean declaration names only"),
+    "sc": dict(licence="MIT", url="https://github.com/1337isnot1337/solved-conjectures",
+               attribution="solved-conjectures, MIT License", content="entry summaries"),
+    "md": dict(licence="no stated licence", content="none (metadata only)"),
+    "pa": dict(licence="no stated licence", content="none (metadata only)"),
+    "ccc": dict(licence="no stated licence", content="none (metadata only)"),
+    "reservoir": dict(licence="no stated licence", content="none (metadata only)"),
+    "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
+    "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
+}
+RECORD_KEYS = ("id", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
+               "links", "ids", "signals", "quality", "extra", "parent")
+EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "n_statements", "has_fulltext", "hop",
+            "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
+            "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
+            "formalisations", "repos", "stars", "channel", "key_terms"}
+REVIEW_OK = {"stacks", "aac", "sc"}  # signals.review is our own wording there; md's is the site's status text
+NOTE_TITLE_MAX = 120
+EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
+# work/ paths that tools/pubsync.sh keeps out of the public repo (fnmatch on the path under work/; keep in step)
+WORK_PRIVATE = ("data/*", "kg/raw/*", "*strategy*", "*memo*", "anton-platform-suggestions.md", "ultra-decision.md",
+                "review-*", "critic-anton-bounds/src/*", "library/*/text*.txt", "corpus/stacks_cards.jsonl")
+
+
+def say(msg):
+    print(msg, file=sys.stderr, flush=True)
+
+
+# ---------------------------------------------------------------------- export
+def work_public(rel):
+    """True when work/<rel> is in the public repo (mirror of pubsync.sh's excludes; top-level patterns stay top-level)."""
+    from fnmatch import fnmatchcase
+    for pat in WORK_PRIVATE:
+        if "/" in pat or not pat.startswith("*"):
+            if fnmatchcase(rel, pat):
+                return False
+        elif "/" not in rel and fnmatchcase(rel, pat):
+            return False
+    return True
+
+
+def _redact(s):
+    return EMAIL.sub("[email]", s) if s and "@" in s else s
+
+
+def public_record(row, links, key_terms=None):
+    """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships."""
+    src, kind, rid = row["source"], row["kind"], row["id"]
+    if row["local_only"] and src not in ("stacks", "notes"):
+        return None  # corpus statements from full text (and anything else marked local_only)
+    if src == "corpus" and kind != "work":
+        return None
+    if src == "work" and not work_public(rid.split(":", 1)[1]):
+        return None
+    extra = {k: v for k, v in json.loads(row["extra"] or "{}").items() if k in EXTRA_OK and v not in (None, "", [], {})}
+    if key_terms:
+        extra["key_terms"] = key_terms
+    sig = json.loads(row["signals"] or "{}")
+    if "review" in sig and src not in REVIEW_OK:
+        sig.pop("review")
+    text = row["text"] or ""
+    if src not in TEXT_OK or (src == "corpus" and kind != "work"):
+        text = ""
+    title = row["title"] or ""
+    if src == "notes" and len(title) > NOTE_TITLE_MAX:
+        title = title[:NOTE_TITLE_MAX - 3].rstrip() + "..."
+    rec = {"id": rid, "source": src, "kind": kind, "subkind": row["subkind"], "trust": row["trust"],
+           "status": row["status"], "title": _redact(title), "text": _redact(text), "url": row["url"], "date": row["date"],
+           "authors": [a for a in json.loads(row["authors"] or "[]") if not EMAIL.search(str(a))],
+           "tags": json.loads(row["tags"] or "[]"),
+           "links": sorted({(rel, dst) for rel, dst in links if not (rel == "mentions" and dst.startswith("email:"))}),
+           "ids": idents.exportable(json.loads(row["ids"] or "{}")), "signals": sig, "quality": row["quality"],
+           "extra": extra, "parent": row["parent"]}
+    rec["links"] = [{"rel": r, "target": t} for r, t in rec["links"]]
+    return {k: v for k, v in rec.items() if v not in (None, "", [], {})}
+
+
+def _key_terms(row, cols):
+    if "key_terms" in cols and row["key_terms"]:
+        v = row["key_terms"]
+        try:
+            v = json.loads(v)
+        except (TypeError, ValueError):
+            pass
+        return v if isinstance(v, list) else [x.strip() for x in str(v).split(",") if x.strip()]
+    kt = json.loads(row["extra"] or "{}").get("key_terms")
+    return kt or None
+
+
+def iter_public(path=None):
+    """Exported dicts of an index, in id order."""
+    db = sqlite3.connect(f"file:{path or unified.db_path()}?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    try:
+        links = {}
+        for src, rel, dst in db.execute("SELECT src, rel, dst FROM links"):
+            links.setdefault(src, []).append((rel, dst))
+        cols = {r[1] for r in db.execute("PRAGMA table_info(records)")}
+        for row in db.execute("SELECT * FROM records ORDER BY id"):
+            rec = public_record(row, links.get(row["id"], ()), _key_terms(row, cols))
+            if rec:
+                yield rec
+    finally:
+        db.close()
+
+
+def line_of(rec):
+    return json.dumps(rec, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def manifest_path(blob):
+    return Path(blob).with_name(MANIFEST)
+
+
+def export(out, path=None, log=say):
+    """Write the snapshot to `out` (+ the manifest next to it). Deterministic; refuses a file scan() rejects."""
+    t0 = time.time()
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    counts, n = {}, 0
+    tmp = out.with_name(out.name + ".tmp")
+    with open(tmp, "wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as gz:
+            for rec in iter_public(path):
+                gz.write(line_of(rec).encode())
+                key = f"{rec['kind']}/{rec['subkind']}"
+                counts.setdefault(rec["source"], {}).setdefault(key, 0)
+                counts[rec["source"]][key] += 1
+                n += 1
+    problems = scan(tmp)
+    if problems:
+        os.remove(tmp)
+        raise ValueError(f"export refused: {len(problems)} policy violations, e.g. {problems[:3]}")
+    os.replace(tmp, out)
+    man = {"format": FORMAT, "unified_schema": unified.SCHEMA_VERSION,
+           "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "file": out.name, "records": n,
+           "bytes": out.stat().st_size, "sha256": sha256_file(out),
+           "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES.get(s, {})}
+                       for s, c in sorted(counts.items())},
+           "policy": "metadata for every source; text only for " + ", ".join(sorted(TEXT_OK)) +
+                     "; never: full text, extracted statements, Stacks statement text, note bodies, emails",
+           "url": BASE_URL + BLOB}
+    tmpm = manifest_path(out).with_name(MANIFEST + ".tmp")
+    tmpm.write_text(json.dumps(man, indent=1, sort_keys=True) + "\n")
+    os.replace(tmpm, manifest_path(out))
+    log(f"export: {n} records, {man['bytes'] / 1e6:.1f} MB gz, sha256 {man['sha256'][:12]}, {time.time() - t0:.1f}s -> {out}")
+    return man
+
+
+def scan(path):
+    """Policy check of a snapshot file -> ['line N id: problem', ...] (empty when clean)."""
+    bad = []
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for i, line in enumerate(f, 1):
+            r = json.loads(line)
+            rid, src = r.get("id", "?"), r.get("source")
+            where = f"line {i} {rid}"
+            extra_keys = set(r) - set(RECORD_KEYS)
+            if extra_keys:
+                bad.append(f"{where}: unexpected fields {sorted(extra_keys)}")
+            if EMAIL.search(line):
+                bad.append(f"{where}: email-like string")
+            if "email" in (r.get("ids") or {}):
+                bad.append(f"{where}: email id")
+            if r.get("text") and (src not in TEXT_OK or (src == "corpus" and r.get("kind") != "work")):
+                bad.append(f"{where}: text from a metadata-only source")
+            if src == "corpus" and (r.get("kind") != "work" or "#" in rid):
+                bad.append(f"{where}: extracted statement")
+            if src == "notes" and len(r.get("title") or "") > NOTE_TITLE_MAX:
+                bad.append(f"{where}: note title longer than {NOTE_TITLE_MAX}")
+            bk = set(r.get("extra") or {}) - EXTRA_OK
+            if bk:
+                bad.append(f"{where}: extra keys not whitelisted {sorted(bk)}")
+            if src == "work" and not work_public(rid.split(":", 1)[1]):
+                bad.append(f"{where}: private work file")
+            if any(k in line for k in ('"body"', '"chunks"', '"statements"')):
+                bad.append(f"{where}: body/chunk/statement field")
+    return bad
+
+
+# ---------------------------------------------------------------------- import
+def read_records(path):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                yield json.loads(line)
+
+
+def _has_col(db, col):
+    return col in {r[1] for r in db.execute("PRAGMA table_info(records)")}
+
+
+def ensure_column(db):
+    if not _has_col(db, "from_snapshot"):
+        db.execute("ALTER TABLE records ADD COLUMN from_snapshot INT DEFAULT 0")
+
+
+def _work_file(rid):
+    """This checkout's own copy of a work record's file (the snapshot ships only the path), or None."""
+    p = unified.work_root() / rid.split(":", 1)[1]
+    return p if p.is_file() else None
+
+
+def import_snapshot(blob, path=None, manifest=None, log=say):
+    """Insert a snapshot's records into the unified index (ids the index already has from local data are skipped;
+    earlier snapshot records are replaced). -> dict(records, skipped, seconds)."""
+    import fcntl
+    t0 = time.time()
+    if manifest and manifest.get("sha256") and sha256_file(blob) != manifest["sha256"]:
+        raise ValueError("snapshot sha256 does not match its manifest")
+    path = Path(path or unified.db_path())
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(str(path) + ".lock", "a") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        b = unified.Builder(path, log)
+        db = b.db
+        ensure_column(db)
+        b.delete_where("from_snapshot=1", ())
+        have = {r[0] for r in db.execute("SELECT id FROM records")}
+        n = skipped = 0
+        fold = unified.fold
+        for r in read_records(blob):
+            if r["id"] in have:
+                skipped += 1
+                continue
+            have.add(r["id"])
+            ex = r.get("extra") or {}
+            text = r.get("text") or ""
+            body = _work_file(r["id"]) if r["source"] == "work" else None
+            if body:  # snippet text from the local file; the file itself goes to body chunks, not fts (see below)
+                text = body.read_text(encoding="utf-8", errors="replace")[:unified.STORE_MAX]
+            kt = " ".join(map(str, ex.get("key_terms") or []))
+            date = r.get("date")
+            yr = int(date[:4]) if date and str(date)[:4].isdigit() else None
+            cur = db.execute(
+                "INSERT INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,signals,"
+                "quality,local_only,extra,parent,grp,from_snapshot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,1)",
+                (r["id"], r["source"], r["kind"], r.get("subkind"), r.get("trust"), r.get("status", "n/a"),
+                 r.get("title", ""), text[:unified.STORE_MAX], r.get("url"), date, yr, json.dumps(r.get("authors") or []),
+                 json.dumps(r.get("tags") or []), json.dumps(r["ids"]) if r.get("ids") else None,
+                 json.dumps(r["signals"]) if r.get("signals") else None, r.get("quality"), json.dumps(ex),
+                 r.get("parent"), r["id"]))
+            # FTS5's bm25 normalises by the whole row's length, and most snapshot rows are short (metadata only):
+            # a memo's full text in fts would bury its title match, so a work file is searched through body chunks
+            db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
+                       (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
+                        fold(" ".join(map(str, r.get("tags") or [])))))
+            if body and b.add_body(r["id"], str(body)) is not None:
+                db.execute("UPDATE records SET has_body=1 WHERE rowid=?", (cur.lastrowid,))
+            if r.get("links"):
+                db.executemany("INSERT INTO links VALUES(?,?,?)", [(r["id"], l["rel"], l["target"]) for l in r["links"]])
+            rows = [(s, v, r["id"]) for s, vs in (r.get("ids") or {}).items() for v in vs]
+            if rows:
+                db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
+            n += 1
+        meta = {"snapshot_built_at": (manifest or {}).get("built_at") or "unknown", "snapshot_records": str(n),
+                "snapshot_sha256": (manifest or {}).get("sha256") or sha256_file(blob),
+                "snapshot_imported_at": time.strftime("%Y-%m-%d %H:%M:%S")}
+        db.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)", list(meta.items()))
+        db.commit()
+        b.regroup()
+        db.execute("INSERT INTO fts(fts) VALUES('optimize')")
+        b.close()
+    out = dict(records=n, skipped=skipped, seconds=round(time.time() - t0, 1), path=str(path), **meta)
+    log(f"import: {n} snapshot records (built {meta['snapshot_built_at']})" +
+        (f", {skipped} already local" if skipped else "") + f", {out['seconds']}s -> {path}")
+    return out
+
+
+def info(path=None):
+    """{built_at, records, imported_at} of the snapshot in an index, or None (no snapshot / no index)."""
+    p = Path(path or unified.db_path())
+    if not p.is_file():
+        return None
+    try:
+        db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        try:
+            m = dict(db.execute("SELECT k, v FROM meta WHERE k LIKE 'snapshot_%'").fetchall())
+            if not m.get("snapshot_built_at"):
+                return None
+            live = db.execute("SELECT count(*) FROM records WHERE from_snapshot=1").fetchone()[0] \
+                if _has_col(db, "from_snapshot") else 0
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return None
+    return {"built_at": m["snapshot_built_at"], "records": live, "imported_at": m.get("snapshot_imported_at")}
+
+
+def info_line(path=None):
+    s = info(path)
+    if not s:
+        return ""
+    return (f"index: public snapshot built {s['built_at'][:10]}, {s['records']} records from it "
+            f"(./p lit index --build adds your local data)")
+
+
+# ---------------------------------------------------------------------- download
+def cache_dir():
+    e = os.environ.get("PRINCIPIA_SNAPSHOT_DIR")
+    if e:
+        return Path(e)
+    return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "principia" / "snapshot"
+
+
+def base_url():
+    return os.environ.get("PRINCIPIA_SNAPSHOT_URL") or BASE_URL
+
+
+def disabled():
+    return os.environ.get("PRINCIPIA_NO_SNAPSHOT", "").lower() not in ("", "0", "no", "false")
+
+
+def _get(url, dest=None, timeout=30):
+    """GET url -> bytes, or streamed into dest (atomic: a temp file in the same directory, then rename)."""
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        if dest is None:
+            return r.read()
+        dest = Path(dest)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=dest.parent, prefix=dest.name + ".")
+        try:
+            with os.fdopen(fd, "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            return tmp
+        except BaseException:
+            os.remove(tmp)
+            raise
+
+
+def fetch_manifest(base=None):
+    base = base or base_url()
+    return json.loads(_get(base.rstrip("/") + "/" + MANIFEST))
+
+
+def fetch(base=None, manifest=None):
+    """Download the release snapshot into cache_dir() -> (blob path, manifest). Raises on any failure, including a
+    sha256 that does not match the manifest (the partial file is removed; the old cached copy stays)."""
+    base = base or base_url()
+    man = manifest or fetch_manifest(base)
+    if str(man.get("format")) != FORMAT:
+        raise ValueError(f"snapshot format {man.get('format')} (this checkout reads {FORMAT}; git pull)")
+    dest = cache_dir() / BLOB
+    tmp = _get(base.rstrip("/") + "/" + BLOB, dest, timeout=120)
+    if sha256_file(tmp) != man.get("sha256"):
+        os.remove(tmp)
+        raise ValueError("downloaded snapshot sha256 does not match the manifest")
+    os.replace(tmp, dest)
+    (cache_dir() / MANIFEST).write_text(json.dumps(man, indent=1, sort_keys=True) + "\n")
+    return dest, man
+
+
+def load_source(src):
+    """FILE or URL (of the blob or of its directory) -> (blob path, manifest or None)."""
+    if src.startswith(("http://", "https://")):
+        base = src.rsplit("/", 1)[0] + "/" if src.endswith(".gz") else src
+        return fetch(base)
+    p = Path(src)
+    mp = manifest_path(p)
+    return p, (json.loads(mp.read_text()) if mp.is_file() else None)
+
+
+_STATE = {}
+
+
+def ensure(log=say):
+    """First use: import the public snapshot when there is no local index file. True when the unified index is usable."""
+    p = unified.db_path()
+    if unified.available(p):
+        maybe_refresh(p, log)
+        return True
+    if disabled() or "tried" in _STATE or p.exists():  # only a missing index (a fresh clone); an old-schema or
+        return False                                        # half-built one is the local build's business
+    _STATE["tried"] = True
+    try:
+        log("index: no local index yet: downloading the public snapshot (one time; --no-snapshot to skip)...")
+        blob, man = fetch()
+        import_snapshot(blob, p, man, log)
+        _stamp()
+        return unified.available(p)
+    except Exception as e:  # noqa: BLE001  any failure -> the repo's own files
+        log(f"index: public snapshot unavailable ({type(e).__name__}: {str(e)[:120]}); searching the repo's own files "
+            f"(work/corpus/index_public.jsonl, aac cards, result cards)")
+        return False
+
+
+def _stamp():
+    try:
+        cache_dir().mkdir(parents=True, exist_ok=True)
+        (cache_dir() / "checked").write_text(time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()) + "\n")
+    except OSError:
+        pass
+
+
+def maybe_refresh(path=None, log=say):
+    """A snapshot-seeded index: re-import when the release has a newer snapshot (checked at most once a day)."""
+    if disabled() or "refresh" in _STATE:
+        return False
+    _STATE["refresh"] = True
+    s = info(path)
+    if not s:
+        return False  # built locally: never touched automatically
+    st = cache_dir() / "checked"
+    try:
+        if time.time() - st.stat().st_mtime < CHECK_EVERY:
+            return False
+    except OSError:
+        pass
+    _stamp()
+    try:
+        man = fetch_manifest()
+        if man.get("built_at", "") <= s["built_at"]:
+            return False
+        log(f"index: newer public snapshot ({man['built_at'][:10]}): importing...")
+        blob, man = fetch(manifest=man)
+        import_snapshot(blob, path, man, log)
+        return True
+    except Exception as e:  # noqa: BLE001
+        log(f"index: snapshot refresh skipped ({type(e).__name__}); using the one from {s['built_at'][:10]}")
+        return False
+
+
+# ---------------------------------------------------------------------- CLI (from `./p lit index`)
+FLAGS = ("--export-public", "--import-public")
+
+
+def main(argv):
+    import argparse
+    ap = argparse.ArgumentParser(prog="principia lit index", description="public snapshot of the unified index (#282)")
+    ap.add_argument("--export-public", metavar="OUT.jsonl.gz", help="write the public snapshot + its manifest")
+    ap.add_argument("--import-public", nargs="?", const="", metavar="FILE|URL",
+                    help="import a snapshot (default: the latest release asset)")
+    ap.add_argument("--no-snapshot", action="store_true", help="never download or import a snapshot")
+    ap.add_argument("--json", action="store_true")
+    a, _ = ap.parse_known_args(argv)
+    if a.export_public:
+        res = export(a.export_public)
+        m = res
+    else:
+        blob, man = load_source(a.import_public) if a.import_public else fetch()
+        res = import_snapshot(blob, None, man)
+        _stamp()
+        m = man or {}
+    if a.json:
+        print(json.dumps(res, ensure_ascii=False))
+    elif m.get("sources"):
+        for s, v in m["sources"].items():
+            print(f"  {s:10s} {v['records']:6d}  " + ", ".join(f"{k} {n}" for k, n in v["by_kind"].items()))
+    return 0
+
+
+if __name__ == "__main__":  # pragma: no cover
+    sys.exit(main(sys.argv[1:]))

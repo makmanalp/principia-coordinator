@@ -82,6 +82,10 @@ CREATE INDEX IF NOT EXISTS chunks_path ON chunks(path);
 CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY, mtime_ns INT, size INT, rid TEXT);
 CREATE TABLE IF NOT EXISTS srcsig(source TEXT PRIMARY KEY, sig TEXT, n INT, built TEXT, seconds REAL);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS notepages(page TEXT PRIMARY KEY, size INT, mtime_ns INT);
+CREATE TABLE IF NOT EXISTS notepage_ids(rid TEXT PRIMARY KEY, page TEXT);
+CREATE INDEX IF NOT EXISTS notepage_ids_page ON notepage_ids(page);
+CREATE VIRTUAL TABLE IF NOT EXISTS fts_voc USING fts5vocab(fts, 'row');
 """
 
 
@@ -127,11 +131,23 @@ def terms_of(q):
     return out
 
 
+def _term(t):
+    """One query term as an FTS5 expression. A term the tokenizer splits (erdos_1, pro-etale) becomes an AND of its
+    parts, not a quoted phrase: phrase queries fail on the detail=column body table, and the error used to empty the
+    whole search."""
+    parts = re.findall(r"[^\W_]+", t)  # the unicode61 tokenizer splits on "_" too
+    if len(parts) <= 1:
+        return '"' + t.replace('"', " ") + '"'
+    return "(" + " AND ".join('"' + x + '"' for x in parts) + ")"
+
+
 def match_expr(terms, phrase=False):
-    qs = ['"' + t.replace('"', " ") + '"' for t in terms if t.strip()]
-    if not qs:
+    terms = [t for t in terms if t.strip()]
+    if not terms:
         return ""
-    return '"' + " ".join(t.strip('"') for t in qs) + '"' if phrase else " OR ".join(qs)
+    if phrase:
+        return '"' + " ".join(t.replace('"', " ") for t in terms) + '"'
+    return " OR ".join(_term(t) for t in terms)
 
 
 def chunk_spans(text, size=CHUNK, overlap=OVERLAP):
@@ -256,25 +272,100 @@ def quality(rec, s):
 
 
 # ---------------------------------------------------------------------- internal sources
+NOTE_FTS_MAX = 60000  # notes are indexed nearly whole (the prior check must see terms and constants deep in long notes)
+NOTES_SIG = "pages4"  # srcsig of the notes source: bump to force one full re-ingest (extra fields changed)
+NOTE_EXPORT_FIELDS = ("id", "title", "authors", "date", "channel", "key_terms")  # a public export may carry these (+ links to ids); never the text
+_LEAN_NAME = re.compile(r"\b[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)+\b")
+_FILE_EXT = ("md", "py", "lean", "json", "tsv", "txt", "toml", "sh", "tex", "pdf", "com", "org", "io", "net")
+_WORD = re.compile(r"[a-z][a-z0-9]{4,}")
+_STEM_DB = []
+
+
+def stem_words(words):
+    """{word: porter stem} as the fts tokenizer sees it (one tiny in-memory fts5 table, rows deleted again)."""
+    words = list(dict.fromkeys(words))
+    if not words:
+        return {}
+    if not _STEM_DB:
+        d = sqlite3.connect(":memory:")
+        d.execute("CREATE VIRTUAL TABLE t USING fts5(w, tokenize='porter unicode61')")
+        d.execute("CREATE VIRTUAL TABLE tv USING fts5vocab(t, 'instance')")
+        _STEM_DB.append(d)
+    d = _STEM_DB[0]
+    d.executemany("INSERT INTO t(rowid, w) VALUES(?,?)", list(enumerate(words, 1)))
+    out = {words[doc - 1]: term for term, doc in d.execute("SELECT term, doc FROM tv")}
+    d.execute("DELETE FROM t")
+    return out
+
+
+def key_terms(title, body, df, n_docs, k=8):
+    """A bag of the note's most telling terms, no LLM: Lean names, long decimal constants, and the words with the best
+    tf*idf (df: {porter stem: documents holding it}). Not sentences: safe to export without the body."""
+    from principia import corpus
+    text = f"{title}\n{body}"
+    lean = {}
+    for m in _LEAN_NAME.finditer(text):
+        w = m.group(0)
+        if w.rsplit(".", 1)[-1].lower() in _FILE_EXT or not (re.search(r"[A-Z]", w) or "_" in w):
+            continue
+        lean[w] = lean.get(w, 0) + 1
+    consts = [c for c in corpus.constants_of(text) if "." in c and sum(ch.isdigit() for ch in c) >= 7]
+    low = re.sub(r"\bn-[0-9a-f]{6,}\b|https?://\S+|`", " ", text.lower())
+    tf = {}
+    for w in _WORD.findall(low):
+        if w not in STOP:
+            tf[w] = tf.get(w, 0) + 1
+    st = stem_words(tf)
+    scored = []
+    for w, c in tf.items():
+        d = df(st.get(w, w))
+        if d:
+            scored.append((-(1 + math.log(c)) * math.log((n_docs + 1) / d), w))
+    scored.sort()
+    out = [w for w, _ in sorted(lean.items(), key=lambda kv: (-kv[1], kv[0]))[:3]] + consts[:2]
+    out += [w for _, w in scored[:k - len(out)]]
+    return out[:k]
+
+
+def note_page_records(cache, name):
+    """internal/note records of ONE cached notes page (or single-note side-cache file)."""
+    from principia import internal_prior
+    from principia.litsrc.base import record
+    for r in internal_prior.page_notes(cache, name):
+        body = r["body"]
+        rec = record("notes", r["id"], "internal", "note", trust="unreviewed", title=r["title"] or r["id"],
+                     text=body[:NOTE_FTS_MAX], date=(r.get("date") or "")[:10] or None, authors=[r["author"]], local_only=True,
+                     tags=[r["channel"]] if r.get("channel") else [],
+                     extra={"channel": r.get("channel"), "dt": r.get("date"), "page": name,
+                            "consts": internal_prior.sig_consts(body)})
+        rec["ids"] = {"principia": [r["id"]]}
+        rec["mentions"] = idents.find_all(body, ("doi", "arxiv", "oeis", "principia", "stacks", "github"))
+        rec["_full"] = body
+        rec["fts_max"] = NOTE_FTS_MAX
+        yield rec
+
+
 def note_records():
     """internal/note records from the fetched notes pages (first copy of each id wins)."""
     from principia import internal_prior
-    from principia.litsrc.base import record
     cache = internal_prior.cache_dir()
     if not Path(cache).is_dir():
         return
     seen = set()
-    for r in internal_prior.iter_notes(cache):
-        if r["id"] in seen:
-            continue
-        seen.add(r["id"])
-        body = r["body"]
-        rec = record("notes", r["id"], "internal", "note", trust="unreviewed", title=r["title"] or r["id"],
-                     text=body[:TEXT_MAX], date=(r.get("date") or "")[:10] or None, authors=[r["author"]], local_only=True,
-                     tags=[r["channel"]] if r.get("channel") else [], extra={"channel": r.get("channel")})
-        rec["ids"] = {"principia": [r["id"]]}
-        rec["mentions"] = idents.find_all(body, ("doi", "arxiv", "oeis", "principia", "stacks", "github"))
-        yield rec
+    for name in internal_prior.page_sigs(cache):
+        for rec in note_page_records(cache, name):
+            if rec["id"] not in seen:
+                seen.add(rec["id"])
+                yield rec
+
+
+def exportable_note(row):
+    """The part of a notes record a public export may carry: title, authors, date, channel tag, key terms, links to ids.
+    Never the text (bodies stay local_only)."""
+    ex = json.loads(row["extra"] or "{}") if not isinstance(row["extra"], dict) else row["extra"]
+    au = json.loads(row["authors"] or "[]") if isinstance(row["authors"], str) else row["authors"]
+    return {"id": row["id"], "title": row["title"], "authors": au, "date": row["date"], "channel": ex.get("channel"),
+            "key_terms": ex.get("key_terms") or []}
 
 
 def work_root():
@@ -434,6 +525,18 @@ class Builder:
         self.db.execute(f"DELETE FROM records WHERE {where}", args)
         return rids
 
+    def clear_source(self, name, recs):
+        """Delete a source's records before it is re-inserted. Records imported from the public snapshot (#282,
+        unified_export) go only when the local source now has the same id: local wins, and a source with no local
+        data keeps its snapshot records."""
+        if "from_snapshot" not in {r[1] for r in self.db.execute("PRAGMA table_info(records)")}:
+            return self.delete_where("source=?", (name,))
+        self.delete_where("source=? AND from_snapshot=0", (name,))
+        ids = [r["id"] for r in recs]
+        for i in range(0, len(ids), 500):
+            part = ids[i:i + 500]
+            self.delete_where(f"from_snapshot=1 AND id IN ({','.join('?' * len(part))})", part)
+
     def drop_body(self, path):
         self.db.execute("DELETE FROM body WHERE rowid IN (SELECT rowid FROM chunks WHERE path=?)", (path,))
         self.db.execute("DELETE FROM chunks WHERE path=?", (path,))
@@ -463,7 +566,7 @@ class Builder:
              _parent(rec), rec["id"]))
         rowid = cur.lastrowid
         self.db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
-                        (rowid, fold(rec["title"]), fold((rec["text"] or "")[:TEXT_MAX]), fold(statements),
+                        (rowid, fold(rec["title"]), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]), fold(statements),
                          fold(" ".join(map(str, rec.get("tags") or [])))))
         links = [(rec["id"], l["rel"], l["target"]) for l in rec.get("links") or []]
         for sch, vs in (rec.get("mentions") or {}).items():
@@ -501,8 +604,6 @@ class Builder:
 
     # -- per source
     def records_of(self, name):
-        if name == "notes":
-            return list(note_records())
         if name == "work":
             return None  # per file, see sync_work
         from principia import litsrc
@@ -512,6 +613,8 @@ class Builder:
         t0 = time.time()
         if name == "work":
             return self.sync_work(force)
+        if name == "notes":
+            return self.sync_notes(force)
         try:
             recs = self.records_of(name)
         except Exception as e:  # noqa: BLE001  one source never sinks the build
@@ -521,7 +624,7 @@ class Builder:
         old = self.db.execute("SELECT sig FROM srcsig WHERE source=?", (name,)).fetchone()
         nb = 0
         if force or not old or old[0] != sig:
-            self.delete_where("source=?", (name,))
+            self.clear_source(name, recs)
             stmts = {}
             if name == "corpus":
                 for r in recs:
@@ -542,6 +645,88 @@ class Builder:
                 self.db.commit()
             changed = False
         return dict(source=name, ok=True, records=len(recs), changed=changed, chunks=nb, seconds=round(time.time() - t0, 1))
+
+    # -- notes: incremental per cached page (size, mtime), like internal_prior's own index was
+    def delete_ids(self, rids):
+        rids = list(rids)
+        for i in range(0, len(rids), 500):
+            part = rids[i:i + 500]
+            self.delete_where(f"id IN ({','.join('?' * len(part))})", part)
+
+    def sync_notes(self, force=False):
+        from principia import internal_prior as ip
+        t0 = time.time()
+        cache = ip.cache_dir()
+        if not Path(cache).is_dir():
+            # no local notes cache (fresh clone): keep whatever notes the public snapshot provided
+            return dict(source="notes", ok=True, records=0, changed=False, chunks=0, seconds=0.0,
+                        skipped="no notes cache (./p notes scan)")
+        sigs = ip.page_sigs(cache)
+        old_sig = self.db.execute("SELECT sig FROM srcsig WHERE source='notes'").fetchone()
+        if force or not old_sig or not old_sig[0].startswith(NOTES_SIG):
+            self.delete_where("source=?", ("notes",))
+            self.db.execute("DELETE FROM notepages")
+            self.db.execute("DELETE FROM notepage_ids")
+        old = {r[0]: (r[1], r[2]) for r in self.db.execute("SELECT page,size,mtime_ns FROM notepages")}
+        ch = [n for n, v in sigs.items() if old.get(n) != v]
+        gone = [n for n in old if n not in sigs]
+        if not ch and not gone:
+            n = self.db.execute("SELECT count(*) FROM records WHERE source='notes'").fetchone()[0]
+            self.db.execute("INSERT OR REPLACE INTO srcsig VALUES('notes',?,?,?,?)",
+                            (f"{NOTES_SIG}:{len(sigs)}", n, time.strftime("%Y-%m-%d %H:%M"), 0.0))
+            self.db.commit()
+            return dict(source="notes", ok=True, records=n, changed=False, touched=0, seconds=round(time.time() - t0, 1))
+        for name in ch + gone:
+            self.delete_ids([r[0] for r in self.db.execute("SELECT rid FROM notepage_ids WHERE page=?", (name,))])
+            self.db.execute("DELETE FROM notepage_ids WHERE page=?", (name,))
+            self.db.execute("DELETE FROM notepages WHERE page=?", (name,))
+        added, bodies = [], {}
+
+        def offer(name):
+            single = name.startswith(ip.SINGLE + "/")
+            for rec in note_page_records(cache, name):
+                prev = self.db.execute("SELECT page FROM notepage_ids WHERE rid=?", (rec["id"],)).fetchone()
+                if prev:
+                    if single or not prev[0].startswith(ip.SINGLE + "/"):
+                        continue  # first copy wins; a full page replaces a fetched single note
+                    self.delete_ids([rec["id"]])
+                self.insert(rec)
+                self.db.execute("INSERT OR REPLACE INTO notepage_ids VALUES(?,?)", (rec["id"], name))
+                added.append(rec["id"])
+                bodies[rec["id"]] = (rec["title"], rec["_full"])
+        for name in sorted(ch, key=lambda n: n.startswith(ip.SINGLE + "/")):
+            offer(name)
+            self.db.execute("INSERT OR REPLACE INTO notepages VALUES(?,?,?)", (name, *sigs[name]))
+        for name in sigs:  # a removed or changed page may have shadowed a single note: re-offer them (dups skipped)
+            if name.startswith(ip.SINGLE + "/") and name not in ch:
+                offer(name)
+                self.db.execute("INSERT OR REPLACE INTO notepages VALUES(?,?,?)", (name, *sigs[name]))
+        self.note_key_terms(bodies)
+        n = self.db.execute("SELECT count(*) FROM records WHERE source='notes'").fetchone()[0]
+        self.db.execute("INSERT OR REPLACE INTO srcsig VALUES('notes',?,?,?,?)",
+                        (f"{NOTES_SIG}:{len(sigs)}", n, time.strftime("%Y-%m-%d %H:%M"), round(time.time() - t0, 1)))
+        self.db.commit()
+        return dict(source="notes", ok=True, records=n, changed=True, touched=len(added),
+                    pages=len(ch), removed=len(gone), added=len(added), seconds=round(time.time() - t0, 1))
+
+    def note_key_terms(self, bodies):
+        """key_terms (a bag of rare terms, no body text) for freshly added notes, df from the fts vocabulary."""
+        if not bodies:
+            return
+        n_docs = max(self.db.execute("SELECT count(*) FROM records").fetchone()[0], 1)
+        cache = {}
+
+        def df(stem):
+            if stem not in cache:
+                r = self.db.execute("SELECT doc FROM fts_voc WHERE term=?", (stem,)).fetchone()
+                cache[stem] = r[0] if r else 0
+            return cache[stem]
+        rows = []
+        for rid, (title, body) in bodies.items():
+            ex = json.loads(self.db.execute("SELECT extra FROM records WHERE id=?", (rid,)).fetchone()[0] or "{}")
+            ex["key_terms"] = key_terms(title, body, df, n_docs)
+            rows.append((json.dumps(ex, default=str), rid))
+        self.db.executemany("UPDATE records SET extra=? WHERE id=?", rows)
 
     def _extra_sig(self, name):
         if name != "corpus":
@@ -580,7 +765,9 @@ class Builder:
         root = work_root()
         files = {str(p): p for p in work_files(root)}
         have = {r[0]: (r[1], r[2]) for r in self.db.execute("SELECT path, mtime_ns, size FROM files WHERE rid LIKE 'work:%'")}
-        known = {r[0] for r in self.db.execute("SELECT id FROM records WHERE source='work'")}
+        snap = "from_snapshot" in {r[1] for r in self.db.execute("PRAGMA table_info(records)")}
+        known = {r[0] for r in self.db.execute("SELECT id FROM records WHERE source='work'" +
+                                               (" AND from_snapshot=0" if snap else ""))}
         n_new = nb = 0
         cur_ids = set()
         for sp, p in files.items():
@@ -687,9 +874,10 @@ def build(path=None, only=None, force=False, log=print):
             if r.get("changed") or r.get("chunks"):
                 log(f"index: {name}: {r['records']} records" + (f", {r['chunks']} chunks" if r.get("chunks") else "")
                     + f" ({r.get('seconds', 0)}s)")
-        dd = b.regroup()
+        light = bool(only) and all(x == "notes" for x in only)  # a notes refresh: no regroup, optimize only if big
+        dd = dict(groups=0, records=0, weak=0, roots=0) if light else b.regroup()
         b.db.execute("INSERT OR REPLACE INTO meta VALUES('built',?)", (time.strftime("%Y-%m-%d %H:%M:%S"),))
-        if any(r.get("changed") or r.get("chunks") for r in res):
+        if any((r.get("changed") and (not light or r.get("touched", 0) > 2000)) or r.get("chunks") for r in res):
             b.db.execute("INSERT INTO fts(fts) VALUES('optimize')")
             b.db.execute("INSERT INTO body(body) VALUES('optimize')")
         b.close()
@@ -701,6 +889,23 @@ def build(path=None, only=None, force=False, log=print):
     log(f"index: {path}: {out['mb']} MB, {out['seconds']}s; same_as groups {dd['groups']} ({dd['records']} records, "
         f"{dd['weak']} by title+year only)")
     return out
+
+
+def notes_stale(path=None, cache=None):
+    """True when the notes pages in the cache differ from what the index last ingested (one cheap stat pass)."""
+    from principia import internal_prior as ip
+    cache = Path(cache or ip.cache_dir())
+    sigs = ip.page_sigs(cache) if cache.is_dir() else {}
+    db = sqlite3.connect(f"file:{path or db_path()}?mode=ro", uri=True)
+    try:
+        sg = db.execute("SELECT sig FROM srcsig WHERE source='notes'").fetchone()
+        if not sg or not sg[0].startswith(NOTES_SIG):
+            return True
+        return {r[0]: (r[1], r[2]) for r in db.execute("SELECT page,size,mtime_ns FROM notepages")} != sigs
+    except sqlite3.Error:
+        return True
+    finally:
+        db.close()
 
 
 def stats(path=None):
@@ -760,7 +965,46 @@ class Index:
             where.append("r.signals NOT LIKE '%\"off_sense\"%'")
         if f.get("public"):
             where.append("r.local_only = 0")
+        for au in _csv(f.get("not_author")):  # records none of whose authors is this one
+            where.append("NOT EXISTS (SELECT 1 FROM json_each(r.authors) WHERE value=?)")
+            args.append(au)
+        if f.get("before"):  # strict upper bound on the date (notes carry minutes: extra.dt)
+            where.append("COALESCE(json_extract(r.extra,'$.dt'), r.date) < ?")
+            args.append(str(f["before"]))
         return where, args
+
+    def vocab_df(self, stems):
+        """{fts stem: document frequency} over every record (the fts vocabulary)."""
+        out = {}
+        for t in stems:
+            r = self.db.execute("SELECT doc FROM fts_voc WHERE term=?", (t,)).fetchone()
+            out[t] = r[0] if r else 0
+        return out
+
+    def note_df(self, term):
+        """Number of notes holding one (folded) term."""
+        try:
+            return self.db.execute("SELECT count(*) FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ? AND "
+                                   "r.source='notes'", ('"' + term.replace('"', " ") + '"',)).fetchone()[0]
+        except sqlite3.Error:
+            return 0
+
+    def note_rows(self, expr, f, limit, weights=(W_TITLE, W_TEXT, 0.0, 0.0)):
+        """Notes matching an FTS expression under the usual filters (not_author, before...): rows of
+        (id, author, dt, title, channel, page, consts, bm25 score), best first. For ./p prior (internal_prior)."""
+        f = dict(f, kind="internal", type="note")
+        where, args = self.filters_sql(f)
+        sql = ("SELECT r.id, json_extract(r.authors,'$[0]'), json_extract(r.extra,'$.dt'), r.title, json_extract(r.extra,'$.channel'), "
+               "json_extract(r.extra,'$.page'), json_extract(r.extra,'$.consts'), -bm25(fts,?,?,?,?) FROM fts "
+               "JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" + "".join(" AND " + w for w in where) +
+               " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
+        return self.db.execute(sql, (*weights, expr, *args, *weights, limit)).fetchall()
+
+    def note_by_id(self, nid):
+        r = self.db.execute("SELECT r.id, json_extract(r.authors,'$[0]'), json_extract(r.extra,'$.dt'), r.title, "
+                            "json_extract(r.extra,'$.channel'), json_extract(r.extra,'$.page') FROM records r "
+                            "WHERE r.id=? AND r.source='notes'", ("notes:" + nid,)).fetchone()
+        return tuple(r) if r else None
 
     def lookup(self, scheme, value, limit=20):
         """Records holding this id, then records linking to it (mentions/same_as)."""
@@ -983,15 +1227,30 @@ def main(argv=None):
     ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,ccc,pa,reservoir,notes,work)")
     ap.add_argument("--stats", action="store_true", help="record counts by source/kind, chunks, same_as groups (default)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--export-public", metavar="OUT.jsonl.gz", help="write the public snapshot (principia/unified_export.py)")
+    ap.add_argument("--import-public", nargs="?", const="", metavar="FILE|URL", help="import a public snapshot "
+                    "(default: the latest release asset)")
+    ap.add_argument("--no-snapshot", action="store_true", help="never download or import the public snapshot")
     a = ap.parse_args(argv)
+    if a.no_snapshot:
+        os.environ["PRINCIPIA_NO_SNAPSHOT"] = "1"
+    if a.export_public or a.import_public is not None:
+        from principia import unified_export
+        return unified_export.main(argv)
     p = db_path()
+    if not (a.build or a.rebuild) and not available(p):
+        from principia import unified_export
+        unified_export.ensure()  # a fresh clone: the public snapshot first (#282)
     if a.build or a.rebuild or not available(p):
         build(p, _csv(a.only) or None, force=a.rebuild, log=lambda m: print(m, file=sys.stderr))
     st = stats(p)
     if a.json:
         print(json.dumps(st, ensure_ascii=False))
         return 0
-    print(f"unified index {p}: {st['records']} records, {st['chunks']} body chunks, {st['mb']} MB, built {st['built']}")
+    print(f"unified index {p}: {st['records']} records, {st['chunks']} body chunks, {st['mb']} MB, built {st['built'] or 'never locally'}")
+    from principia import unified_export
+    if unified_export.info_line(p):
+        print("  " + unified_export.info_line(p))
     print(f"  same_as groups: {st['same_as_groups']} ({st['same_as_records']} records; {st['weak']} joined by title+year only)"
           f"; records with red flags: {st['flagged']}")
     agg = {}
@@ -1010,7 +1269,8 @@ def engine():
     """'unified' when the index is built and PRINCIPIA_LIT_ENGINE is not 'old' (the pre-#276 code path), else 'old'."""
     if os.environ.get("PRINCIPIA_LIT_ENGINE", "").lower() == "old":
         return "old"
-    return "unified" if available() else "old"
+    from principia import unified_export  # first use: import the public snapshot (#282); else the repo's own files
+    return "unified" if unified_export.ensure() else "old"
 
 
 def source_counts(ix, q, filters=None, pool=3000):

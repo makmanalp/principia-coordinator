@@ -3,7 +3,12 @@
 
   python3 -I tools/lit_eval.py [--scope corpus,local,aac,stacks] [--queries FILE] [--n 10] [--jobs 4] [--live] [--out FILE] [--show-misses] [--half A|B]
 
-Each query line: {"query", "source_scope", "expect": [id or title substrings, case-insensitive], "note"}. A hit is right when any expect
+Each query line: {"query", "source_scope", "expect": [id or title substrings, case-insensitive], "note"} plus optional
+fields: "why" (what it guards against), "group" (extra summary row), "args" (more `./p lit` arguments, e.g. ["--kind","statement"]),
+"private" (needs local-only data such as notes and work memos; skipped with --public), "title_copy" (a sanity-floor query copied
+from the title), "all_match" ({hit field: substring}: every hit must match, else a violation; then "expect" may be []),
+"max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "avoid" ([substrings]:
+none may rank above the first right hit; with no "expect", none may appear in the first --n). A violated check scores rank 0. A hit is right when any expect
 string occurs in the hit's identity fields (title, id, key, library_key, url, name, tag; never the snippet). Score per query = rank of the
 first right hit (1-based) among the first --n hits; per scope: hit@1 / @5 / @10 and MRR. Offline scopes only unless --live
 (offline = corpus, local, aac, stacks, cache). Writes log/lit_eval/<date>.json (per-query ranks, so two runs can be diffed).
@@ -35,7 +40,9 @@ def load_queries(path):
         l = l.strip()
         if l and not l.startswith("#"):
             q = json.loads(l)
-            assert q.get("query") and q.get("source_scope") and q.get("expect"), f"{path}:{i}: need query, source_scope, expect"
+            assert q.get("query") and q.get("source_scope") and (q.get("expect") or q.get("all_match") or q.get("max_count")
+                                                                or q.get("avoid")), f"{path}:{i}: need query, source_scope, expect"
+            q.setdefault("expect", [])
             out.append(q)
     return out
 
@@ -70,7 +77,7 @@ def first_rank(hits, expect, n=10):
 
 
 def run_query(q, n, runner=None):
-    cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(n)]
+    cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(n)] + list(q.get("args") or [])
     try:
         r = (runner or subprocess.run)(cmd, capture_output=True, text=True, timeout=180, cwd=ROOT)
         hits = parse_hits(r.stdout)
@@ -78,7 +85,28 @@ def run_query(q, n, runner=None):
         return dict(q, rank=0, nhits=0, error=f"{type(e).__name__}: {e}"[:200])
     if hits is None:
         return dict(q, rank=0, nhits=0, error=("no JSON in output: " + (r.stdout or r.stderr)[:120]).replace("\n", " "))
-    return dict(q, rank=first_rank(hits, q["expect"], n), nhits=len(hits), top=[(h.get("title") or h.get("id") or "")[:70] for h in hits[:3]])
+    rank = first_rank(hits, q["expect"], n) if q["expect"] else (1 if hits else 0)
+    bad = violation(q, hits[:n], rank)
+    return dict(q, rank=0 if bad else rank, nhits=len(hits), top=[(h.get("title") or h.get("id") or "")[:70] for h in hits[:3]],
+                **({"violation": bad} if bad else {}))
+
+
+def violation(q, hits, rank):
+    """First broken optional check (all_match, max_count, avoid) of a query, or ''."""
+    for k, sub in (q.get("all_match") or {}).items():
+        for h in hits:
+            if sub.lower() not in str(h.get(k, "")).lower():
+                return f"hit {h.get('id')} has {k}={h.get(k)!r}, not {sub!r}"
+    for sub, k in (q.get("max_count") or {}).items():
+        alts = sub.lower().split("|")  # "a|b": a hit holding either
+        c = sum(1 for h in hits if any(x in identity(h) for x in alts))
+        if c > k:
+            return f"{c} hits match {sub!r} (max {k})"
+    for sub in q.get("avoid") or []:
+        for r, h in enumerate(hits[:(rank - 1) if rank else len(hits)] if q.get("expect") else hits, 1):
+            if sub.lower() in identity(h):
+                return f"{sub!r} ranks {r}" + (f" above the right answer (rank {rank})" if rank else "")
+    return ""
 
 
 def summarize(results, n=10):
@@ -89,6 +117,11 @@ def summarize(results, n=10):
         out[sc] = dict(n=k, **{f"hit@{c}": round(sum(1 for r in rs if 0 < r["rank"] <= c) / k, 3) for c in (1, 5, 10) if c <= n},
                        mrr=round(sum(1 / r["rank"] for r in rs if r["rank"]) / k, 3), errors=sum(1 for r in rs if r.get("error")))
     return out
+
+
+def summarize_groups(results, n=10):
+    gs = [dict(r, source_scope=r["group"]) for r in results if r.get("group")]
+    return summarize(gs, n) if gs else {}
 
 
 def table(summary):
@@ -108,11 +141,14 @@ def main(argv=None):
     ap.add_argument("--live", action="store_true", help="also run non-offline scopes (network, rate-limited)")
     ap.add_argument("--out")
     ap.add_argument("--show-misses", action="store_true")
+    ap.add_argument("--public", action="store_true", help="skip queries marked private (notes, work memos: absent on a public clone)")
     ap.add_argument("--half", choices=("A", "B"), help="deterministic split by sha1(query): A = tuning half, B = held out")
     a = ap.parse_args(argv)
     qs = load_queries(a.queries)
     want = set(a.scope.split(",")) if a.scope else None
     qs = [q for q in qs if (want is None or q["source_scope"] in want) and (a.live or q["source_scope"] in OFFLINE)]
+    if a.public:
+        qs = [q for q in qs if not q.get("private")]
     if a.half:
         qs = [q for q in qs if half_of(q["query"]) == a.half]
     if not qs:
@@ -122,13 +158,16 @@ def main(argv=None):
         res = list(ex.map(lambda q: run_query(q, a.n), qs))
     summ = summarize(res, a.n)
     print(table(summ))
+    gsum = summarize_groups(res, a.n)
+    if gsum:
+        print(table(gsum))
     if a.show_misses:
         for r in res:
             if not r["rank"]:
-                print(f"MISS [{r['source_scope']}] {r['query']!r} want {r['expect']} {r.get('error') or r.get('top')}")
+                print(f"MISS [{r['source_scope']}] {r['query']!r} want {r['expect']} {r.get('error') or r.get('violation') or r.get('top')}")
     out = a.out or os.path.join(ROOT, "log", "lit_eval", datetime.date.today().isoformat() + ".json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, results=res), open(out, "w"), ensure_ascii=False, indent=1)
+    json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, groups=gsum, results=res), open(out, "w"), ensure_ascii=False, indent=1)
     print("wrote", os.path.relpath(out, ROOT))
     return 0
 

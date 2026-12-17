@@ -143,11 +143,16 @@ Dedupe: two records are `same_as` when they share any strong id (doi, arxiv, zen
   proof; other sense (Collatz-Wielandt); cited only by its own authors; tier C/D with no citation links. `quality` formula:
   docs/LIT-SEARCH.md. Not yet: self_cite_ratio and author_isolation (need person ids), filter-impact ("relaxing X adds N").
 - **Dedupe**: union-find over strong ids of work records; title+year+first-author fallback flagged `grp_weak`.
-- **Notes and `./p prior`**: notes are in the index (one query path: `lit local --kind internal --type note`), but
-  `./p prior <n-id>`'s "earlier in project" section still uses `work/prior-sweep/internal.sqlite` (author/date filters,
-  constants, trigram phrases). Folding it in needs: an author/date filter in `Index.search`, a per-page incremental notes
-  sync (internal_prior's page signatures) instead of the per-source digest, and constants per note. `prior --sweep`
-  (notes vs literature) does use the unified index.
+- **Notes and `./p prior`** (done 17 Dec): `./p prior <n-id>` and `--internal-sweep` run on the unified index
+  (`internal_prior.earlier_u`; `--engine old` keeps internal.sqlite for one release). Notes are ingested per cached
+  page (tables `notepages`, `notepage_ids`; a changed page only touches its own notes, full pages replace fetched single
+  notes) and indexed up to 60k characters. `extra` holds channel, `dt` (minutes), page, `consts` (corpus.constants_of,
+  decimals of >= 5 digits) and `key_terms`. Filters `not_author` and `before` (strict, on `dt`) exist for every query
+  (`lit local --not-author --before`). Ranking is the old one: bm25 over the note's rarest terms (df from the fts
+  vocabulary), + 5..9 per shared decimal, + 0.4 per shared rare trigram, `cited`. Bodies (trigrams) are read from the cache pages.
+- **key_terms (for #282)**: a bag of <= 8 terms per note, no LLM: up to 3 Lean names, 2 long decimals, then the
+  highest tf*idf words (df from the fts vocabulary). Exportable with title, authors, date, channel and links
+  (`unified.exportable_note`); the body stays local_only.
 
 ## Plan: term dictionary (stretch, not built)
 
@@ -157,3 +162,15 @@ corpus titles/abstracts (count >= 5, PMI above a cutoff, stopword-free). At inde
 (`stoppingtime`, `parityvector`) after each occurrence of a phrase (the parts stay, so recall is unchanged and the
 compound adds precision); at query time, add the compound when the query contains the phrase and expand jargon to its
 outside variants (OR group). Judge on tools/lit_eval.py halves; the risk is over-weighting frequent project phrases.
+
+## Public snapshot (#282, 17 Dec): `principia/unified_export.py`
+
+`./p lit index --export-public F` writes the public part of the index as one deterministic gzip JSONL (sorted by id,
+sorted keys, gzip mtime 0) + `unified_public.manifest.json` (format, built_at, per-source counts and licences, sha256).
+Record shape: the core fields above minus `local_only`, `provenance`, `alt_urls` (not stored in the index); `text` only
+for sources in `TEXT_OK` (corpus abstracts, fc, oam, sc, aac); `extra` through a whitelist; notes keep `key_terms`.
+Out: corpus statements, body chunks, Stacks statement text, note bodies, pubsync-private memos, emails (`scan()`).
+Import adds a `from_snapshot` column (ALTER, no schema bump) and inserts the records with that flag; work records get
+their text from the clone's own file, indexed as body chunks (FTS5 bm25 normalises by whole-row length, and most
+snapshot rows are metadata only). `Builder.clear_source` deletes a source's snapshot records only for ids the local
+source now has. Real data, 17 Dec: 104,281 records, 7.2 MB gz, export 14 s, import into an empty DB 10–14 s (146 MB).

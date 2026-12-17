@@ -123,7 +123,7 @@ def test_fallback_server_search_mocked(monkeypatch):
 def test_show_uses_fallback_without_cache(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("PRINCIPIA_NOTES_CACHE", str(tmp_path / "nocache"))
     monkeypatch.setenv("PRINCIPIA_INTERNAL_DB", str(tmp_path / "none.sqlite"))
-    monkeypatch.setattr(ip, "fallback_rows", lambda nid, n=5: (dict(id=nid, date="2026-12-14 10:03", author="x"), []))
+    monkeypatch.setattr(ip, "fallback_rows", lambda nid, n=5, **k: (dict(id=nid, date="2026-12-14 10:03", author="x"), []))
     ip.show("n-bbbbbbbbbb")
     assert "FALLBACK" in capsys.readouterr().out
 
@@ -141,3 +141,59 @@ def test_note_fetch_writes_through_to_side_cache(tmp_path, monkeypatch, capsys):
     f.unlink()
     (tmp_path / "findings--p9.md").write_text('## T\n\n<a id="n-abcdef0123"></a>*x*\n')  # page cached: no single
     assert notefetch.note_via_api("n-abcdef0123") and not f.exists()
+
+
+# ---- unified-index engine (notes source, filters, incremental pages, key_terms)
+def uni(tmp_path, monkeypatch):
+    from principia import unified
+    cache, _ = setup(tmp_path)
+    monkeypatch.setenv("PRINCIPIA_NOTES_CACHE", str(cache))
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(tmp_path / "u.sqlite"))
+    return unified, cache
+
+
+def test_unified_earlier_and_filters(tmp_path, monkeypatch):
+    unified, cache = uni(tmp_path, monkeypatch)
+    unified.build(only=["notes"], log=lambda *_: None)
+    ix = unified.Index()
+    pages = ip.Pages(cache)
+    me = ip.unified_lookup(ix, "n-bbbbbbbbbb", pages)
+    rows = ip.earlier_u(ix, pages, me["title"] + "\n" + me["body"], me["date"], me["author"], 5, exclude_id=me["id"])
+    assert rows[0]["id"] == "n-aaaaaaaaaa" and rows[0]["consts"] == ["0.9499555"] and rows[0]["cited"] and rows[0]["phrases"]
+    assert "n-dddddddddd" not in [r["id"] for r in rows]  # own earlier note excluded
+    f = {"kind": "internal", "type": "note"}
+    assert {h["id"] for h in ix.search("counting exponent survivors", 10, dict(f, not_author="jackrichardson"))} == {"notes:n-aaaaaaaaaa"}
+    got = {h["id"] for h in ix.search("counting exponent survivors", 10, dict(f, before="2026-12-10 00:00"))}
+    assert "notes:n-aaaaaaaaaa" in got and "notes:n-bbbbbbbbbb" not in got
+    assert "notes:n-aaaaaaaaaa" not in {h["id"] for h in ix.search("counting exponent survivors", 10, dict(f, before="2026-12-09 18:17"))}  # strict bound
+    ix.close()
+
+
+def test_unified_incremental_pages(tmp_path, monkeypatch):
+    unified, cache = uni(tmp_path, monkeypatch)
+    unified.build(only=["notes"], log=lambda *_: None)
+    assert not unified.notes_stale()
+    (cache / "findings--p3.md").write_text("## New\n\n<a id=\"n-eeeeeeeeee\"></a>*2026-12-02 00:00 UTC · @z*\n\nhello zebra\n")
+    assert unified.notes_stale()
+    r = unified.build(only=["notes"], log=lambda *_: None)["sources"][0]
+    assert r["pages"] == 1 and r["added"] == 1 and r["records"] == 5  # only the new page was read
+    (cache / "findings--p3.md").unlink()
+    r = unified.build(only=["notes"], log=lambda *_: None)["sources"][0]
+    assert r["removed"] == 1 and r["records"] == 4 and not unified.notes_stale()
+    assert unified.build(only=["notes"], log=lambda *_: None)["sources"][0]["changed"] is False
+
+
+def test_note_key_terms_and_export(tmp_path, monkeypatch):
+    import sqlite3
+    unified, cache = uni(tmp_path, monkeypatch)
+    (cache / "findings--p3.md").write_text(
+        "## Lean\n\n<a id=\"n-ffffffffff\"></a>*2026-12-02 00:00 UTC · @z*\n\nUses Nat.collatz_step and "
+        "0.123456789 with the quixotic zymurgy lemma lemma.\n")
+    unified.build(only=["notes"], log=lambda *_: None)
+    db = sqlite3.connect(unified.db_path())
+    db.row_factory = sqlite3.Row
+    row = db.execute("SELECT * FROM records WHERE id='notes:n-ffffffffff'").fetchone()
+    kt = __import__("json").loads(row["extra"])["key_terms"]
+    assert "Nat.collatz_step" in kt and "0.123456789" in kt and "zymurgy" in kt and len(kt) <= 8
+    out = unified.exportable_note(row)
+    assert out["key_terms"] == kt and "Uses Nat" not in str(out) and "text" not in out and set(out) == set(unified.NOTE_EXPORT_FIELDS) and row["local_only"] == 1

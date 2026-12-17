@@ -214,6 +214,52 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus` an
 | AI-written claims to check | `--trust ai-written` |
 | skip weak hits | `--min-quality 0.5` |
 
+## Fresh clone: the public snapshot
+
+A fresh clone has no `unified.sqlite`. The first `./p lit local` / `lit corpus` / `lit index` downloads the public
+snapshot of the unified index from the GitHub release `index-latest` of makmanalp/principia-coordinator
+(`unified_public.jsonl.gz` + `unified_public.manifest.json`, ~7 MB, plain HTTPS, sha256 checked, cached in
+`~/.cache/principia/snapshot`) and imports it (~10 s, ~150 MB on disk): ~104k records, the same ranking and filters as
+the full local index. Records it brought are flagged `from_snapshot`; the footer and `lit sources` show its date and
+count. The snapshot is rebuilt nightly; an index seeded from it checks for a newer one at most once a day and
+re-imports. If the download fails, search falls back to what ships in the repo (work/corpus/index_public.jsonl, aac
+cards, result cards: the pre-index path) and says so in one line. `--no-snapshot` (or `PRINCIPIA_NO_SNAPSHOT=1`) skips
+it; `./p lit index --import-public [FILE|URL]` imports one explicitly.
+
+**What is in it.** Metadata for every source: id, source, kind, subkind, trust, status, title, url, date, authors (names;
+orcid/openalex ids only), tags, links, ids (never email), signals, quality, red flags and a whitelist of `extra` fields
+(doi, arXiv, Lean names, Stacks chapter, verdicts, stars, ...). Content (`text`) only where the licence allows it:
+
+| source | content shipped | licence |
+|---|---|---|
+| corpus | abstracts of paper records (already public in index_public.jsonl) | per publisher; metadata + abstracts |
+| fc (formal-conjectures) | Lean docstrings | Apache-2.0, attribution in the manifest |
+| oam (openai/math) | manuscript text (mostly empty) | Apache-2.0 |
+| sc (solved-conjectures) | entry summaries | MIT, attribution in the manifest |
+| aac | card text (our own paraphrase) | this repo |
+| stacks | none: tag, title, chapter, status, AxiomMath Lean declaration names | Stacks text GFDL (left out); AxiomMath Lean Apache-2.0 |
+| md, pa, ccc, reservoir | none (titles, urls, authors, tags) | no stated licence |
+| notes | none: id, author, date, channel, title (cut at 120 chars), links, key_terms | Principia notes |
+| work | none: the path (the file ships with the clone; its text is indexed from your copy on import) | this repo |
+
+**What is not, and why.** Full text and body chunks of papers, theorem statements extracted from full text (copyright),
+Stacks statement text (GFDL, incompatible with redistribution here), note bodies (they live on Principia), memos that
+tools/pubsync.sh keeps private, and emails. `principia/unified_export.py` holds the policy; `scan()` checks every export
+and the export refuses to write a file that fails it.
+
+**Local data on top.** `./p lit sync` and `./p lit index --build` add what you have locally (paper bodies you
+downloaded, Stacks statement text, your fetched notes with bodies). Local wins: a synced source replaces its snapshot
+records of the same id, and a source you have no local data for keeps its snapshot records. An index built entirely
+from local sources is never touched automatically.
+
+**Quality.** On tools/lit_eval.py (17 Dec), the snapshot alone matches the full local index on the `local` scope
+(MRR 0.72 vs 0.72) and on hit@10 for `corpus` (0.94 vs 0.94); hit@1 for `corpus` drops (0.57 vs 0.69, MRR 0.71 vs 0.78)
+because extracted statements and paper bodies are missing.
+
+**Publishing** (coordinator, nightly after `./p lit index --build`): `tools/publish_index.sh` exports, compares the
+sha256 with the release manifest and uploads only when it changed (`gh release upload index-latest ... --clobber`;
+creates the release on first use). The export is deterministic: the same index gives byte-identical output.
+
 ## Measuring search quality
 
 `tests/eval/lit_queries.jsonl` is a fixed eval set (~50 queries: classic papers, Rosetta jargon to paper, aac/stacks tags, local notes), each with the ids or title substrings that count as right (`{query, source_scope, expect, note}`). `python3 -I tools/lit_eval.py [--scope corpus,stacks] [--show-misses]` runs them through `./p lit <scope> --json` (offline scopes only; `--live` adds network ones), prints hit@1/@5/@10 and MRR per scope, and writes `log/lit_eval/<date>.json` (per-query ranks, for diffing two runs). A hit is right when an `expect` string occurs in the hit's title/id/key/url, never its snippet. Run it before and after any change to tokenizing, weights, synonym expansion or the index; add a line when a real search failed and you know the answer. Misses in the set are deliberate (they are the headroom), so judge changes by the delta, not the absolute number. `--half A` (tuning) / `--half B` (held out) splits the set by sha1(query): tune on A, report both; `PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4"` overrides ranking constants for one run.
@@ -258,7 +304,7 @@ Every gh-backed source (`gh`, `tc`, `axiom`, `ghrepo`, the `fc`/`oam` fallbacks)
 
 **PDF text layers lose superscripts and roots.** In Gu (Zenodo 25225225), text.txt shows "2^86" as "286" and drops the square roots in Prop 5.1 (Pandoro117, 15 Dec). Before quoting a number or formula from text.txt, check it against the PDF, or against the author's .tex when the deposit has one (Zenodo/arXiv source). Use a `./p lib add` entry with the .tex when one is available.
 
-**Earlier in the project.** `./p prior <n-id>` ends with the top 5 earlier notes by OTHER authors (shared constants and phrases; "(cited)" if already credited). `./p prior --internal-sweep` writes work/prior-sweep/internal.tsv (local). Use its earliest5 column for priority, not the score. Before posting a "new" result, run `./p prior` on your draft's key constant or note. Usage is in the docstring of principia/internal_prior.py. The index is external-content FTS5 (about 170 MB) and refreshes per changed page; with no local notes cache or index, `./p prior <n-id>` prints one FALLBACK line and scores only the top ~20 server-search hits.
+**Earlier in the project.** `./p prior <n-id>` ends with the top 5 earlier notes by OTHER authors (shared constants and phrases; "(cited)" if already credited). `./p prior --internal-sweep` writes work/prior-sweep/internal.tsv (local). Use its earliest5 column for priority, not the score. Before posting a "new" result, run `./p prior` on your draft's key constant or note. Usage is in the docstring of principia/internal_prior.py. It runs on the unified index (notes source, refreshed per changed page; `--engine old` or no unified index: the old work/prior-sweep/internal.sqlite, about 190 MB, no longer built by default and safe to delete; `lit local --kind internal --type note --not-author X --before 'YYYY-MM-DD HH:MM'` is the same filter); with no local notes cache or index, `./p prior <n-id>` prints one FALLBACK line and scores only the top ~20 server-search hits.
 
 ## Coverage footer, `lit local`, `lit sync`, `--json`
 

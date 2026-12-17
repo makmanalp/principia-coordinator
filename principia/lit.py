@@ -3815,6 +3815,10 @@ def unified_filters(a):
     f = {"kind": a.kind, "type": a.subkind, "trust": a.trust, "source": a.src_filter, "status": a.status}
     if a.min_quality is not None:
         f["min_quality"] = a.min_quality
+    if getattr(a, "not_author", None):
+        f["not_author"] = a.not_author
+    if getattr(a, "before", None):
+        f["before"] = a.before
     return {k: v for k, v in f.items() if v is not None}
 
 
@@ -3910,8 +3914,14 @@ def main(argv=None):
     ap.add_argument("--trust", help="local: trust levels, comma list (refereed, reviewed, lean-claimed, ai-written, internal, ...)")
     ap.add_argument("--source", dest="src_filter", metavar="A,B", help="local: only records from these sources (corpus, stacks, notes, work, ...)")
     ap.add_argument("--min-quality", type=float, metavar="Q", help="local: only records with quality >= Q (0..1; see docs/LIT-SEARCH.md)")
+    ap.add_argument("--not-author", metavar="NAME", help="local (unified): skip records by this author (notes: the handle)")
+    ap.add_argument("--before", metavar="DATE", help="local (unified): only records dated strictly before DATE (notes carry minutes: 'YYYY-MM-DD HH:MM')")
     ap.add_argument("--engine", choices=("unified", "old"), help="local/corpus: the unified index (default when built) or the old per-source path")
+    ap.add_argument("--no-snapshot", action="store_true", help="local/corpus: never download the public index snapshot "
+                    "on first use (PRINCIPIA_NO_SNAPSHOT=1)")
     a = ap.parse_args(argv)
+    if a.no_snapshot:
+        os.environ["PRINCIPIA_NO_SNAPSHOT"] = "1"
     if a.engine:
         os.environ["PRINCIPIA_LIT_ENGINE"] = a.engine
     if getattr(a, "full", False):
@@ -3938,6 +3948,9 @@ def main(argv=None):
         for s in SOURCES:
             why = not_ready(s)
             print(f"{s:11s} {ready(s)}" + (f"  [{why[0]}: {why[1]}]" if why else ""))
+        from principia import unified_export
+        if unified_export.info_line():
+            print(unified_export.info_line())
         return 0
     if a.source == "sync":
         from principia import lit_cover

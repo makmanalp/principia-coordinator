@@ -131,3 +131,11 @@ def test_chunk_spans_cover_text():
     sp = U.chunk_spans(t)
     assert sp[0][0] == 0 and sp[-1][0] + sp[-1][1] == len(t)
     assert all(ln <= U.CHUNK for _, ln in sp)
+
+
+def test_match_expr_splits_tokenizer_joined_terms():
+    # "erdos_1" used to become a quoted phrase, which fails on the detail=column body table and emptied the search
+    from principia import unified as u
+    assert u.match_expr(["erdos_1"]) == '("erdos" AND "1")'
+    assert u.match_expr(["collatz", "pro"]) == '"collatz" OR "pro"'
+    assert u.match_expr(["a_b", "c"], phrase=True) == '"a_b c"'

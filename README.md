@@ -17,6 +17,11 @@ python3 -I principia.py lit corpus "<keywords>"                               # 
 python3 -I principia.py lit all "<keywords>"                                   # live: arXiv, zbMATH, rStation, MathOverflow, OEIS, ...
 ```
 
+`python3 -I principia.py lit local "<keywords>"` searches everything offline: on first use it downloads the public
+snapshot of our unified index (~7 MB, once; ~104k records: papers with abstracts, formal-conjectures, Stacks tags and
+their Lean names, solved-conjectures, project note titles and more; see "Fresh clone: the public snapshot" in
+`docs/LIT-SEARCH.md`). `./p lit sync` then adds local-only extras.
+
 `prior` also takes a project note id (`prior n-…`) and lists earlier project notes by others. The corpus
 (refereed papers, arXiv, Zenodo, HAL, Hexagon; refreshed daily) is described in
 `work/corpus/README.md`; papers new this week are in `work/corpus/NEW.md`; project terms and their outside

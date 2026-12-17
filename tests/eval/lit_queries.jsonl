@@ -50,3 +50,51 @@
 {"query": "Chow group rational equivalence", "source_scope": "stacks", "expect": ["chow"], "note": "Chow chapter"}
 {"query": "Quot functor representability", "source_scope": "stacks", "expect": ["quot"], "note": "Quot chapter"}
 {"query": "cohomology and base change flat proper", "source_scope": "stacks", "expect": ["base-change", "0A"], "note": "loose"}
+{"query": "Lean statement that the Collatz conjecture holds below 2^71", "source_scope": "local", "expect": ["collatz_conjecture_of_le_two_pow_71", "CollatzConjecture.lean"], "why": "fc declarations are indexed and found by what they say", "group": "fc"}
+{"query": "Erdős conjecture about the gap between unit fractions Lean", "source_scope": "local", "expect": ["UnitFractionGap", "Erdos311"], "why": "fc ForMathlib file, paraphrased", "group": "fc"}
+{"query": "erdos_1 distinct subset sums IsSumDistinctSet", "source_scope": "local", "expect": ["ErdosProblems/1.lean"], "why": "title-copy floor: declaration names", "group": "fc", "title_copy": true}
+{"query": "dyadic case of Erdős similarity conjecture", "source_scope": "local", "expect": ["Dyadic-case-of-the-Erdos-similarity"], "why": "oam manuscript found by a short topical query", "group": "oam"}
+{"query": "simple polytopes whose graph diameter grows superpolynomially", "source_scope": "local", "expect": ["Superpolynomial-graph-diameter"], "why": "oam, paraphrase of the abstract idea", "group": "oam"}
+{"query": "Deligne Drinfeld conjecture", "source_scope": "local", "expect": ["Deligne-Drinfeld-conjecture"], "why": "title-copy floor for oam", "group": "oam", "title_copy": true}
+{"query": "Reduced177 ALL46 zero-prime rows exclude actual-trough witnesses", "source_scope": "local", "expect": ["n-4f5d3e72d6"], "why": "notes are searchable by distinctive words", "group": "notes", "private": true}
+{"query": "j=1939 slice of outstanding guarded height-1 cells", "source_scope": "local", "expect": ["n-0cbbbae9ca"], "why": "number-carrying note title, paraphrase", "group": "notes", "private": true}
+{"query": "fixed-budget exits in the normalized ray-40 forms", "source_scope": "local", "expect": ["n-d3fbb53d1f"], "why": "note found by hyphenated phrase", "group": "notes", "private": true}
+{"query": "mini benchmark of the lit command by Cannoli", "source_scope": "local", "expect": ["cannoli1/bench"], "why": "work memos are indexed", "group": "work", "private": true}
+{"query": "Lean statement stubs for literature results pilot", "source_scope": "local", "expect": ["lean-stubs/STUBS"], "why": "work memo, near title copy", "group": "work", "private": true, "title_copy": true}
+{"query": "sharp row 18717 residual deletion Lean file", "source_scope": "local", "expect": ["SharpRow18717Residual4Deletion"], "why": "work Lean files found by name words (CamelCase split)", "group": "work", "private": true}
+{"query": "elastic tower row 275 lean", "source_scope": "local", "expect": ["ElasticTowerRow275"], "why": "work Lean file, CamelCase split", "group": "work", "private": true}
+{"query": "a point is the generic point iff its fibre is finite Lean", "source_scope": "local", "expect": ["eq_genericPoint_iff_finite_fibre"], "why": "Stacks Lean decl from a description", "group": "stacks-lean", "args": ["--source", "stacks"]}
+{"query": "relative weakly associated points equal relative assassin", "source_scope": "local", "expect": ["relativeWeaklyAssociatedPoints_eq_relativeAssassin"], "why": "Stacks Lean decl, near name copy", "group": "stacks-lean", "args": ["--source", "stacks"]}
+{"query": "pro-étale completed base change isomorphism", "source_scope": "local", "expect": ["isIso_proetaleCompletedBaseChange", "09C9"], "why": "pro-étale statement and its Lean formalization", "group": "stacks-lean", "args": ["--source", "stacks"]}
+{"query": "Jalan Moshkovitz constant bias problem abelian", "source_scope": "local", "expect": ["jalan-moshkovitz-abelian-bias"], "why": "sc conjecture by surnames", "group": "sc"}
+{"query": "Ramsey ratios of odd cycles Erdős Graham", "source_scope": "local", "expect": ["erdos-554-odd-cycle-ratios"], "why": "sc conjecture, paraphrase", "group": "sc"}
+{"query": "Chen Khare Sahi Jack semiring conjecture", "source_scope": "local", "expect": ["chen-khare-sahi-jack"], "why": "title-copy floor for sc", "group": "sc", "title_copy": true}
+{"query": "Collatz with memory has loops of every even length", "source_scope": "local", "expect": ["c04-loops-of-every-even-length"], "why": "md theorem, near title copy", "group": "md"}
+{"query": "floor of square root of 3 map", "source_scope": "local", "expect": ["floor-root-3-map"], "why": "md theorem, math words", "group": "md"}
+{"query": "XOR Collatz", "source_scope": "local", "expect": ["xor-collatz"], "why": "md theorem, short name", "group": "md"}
+{"query": "catalog of competition problems formalized in Lean", "source_scope": "local", "expect": ["dwrensha/compfiles"], "why": "reservoir package found by its description", "group": "reservoir"}
+{"query": "Lean 4 computer science library cslib", "source_scope": "local", "expect": ["leanprover/cslib"], "why": "reservoir package", "group": "reservoir"}
+{"query": "doi:10.4064/aa-30-3-241-252", "source_scope": "local", "expect": ["10.4064/aa-30-3-241-252", "W2151214850"], "why": "DOI lookup returns the record holding it first", "group": "ids"}
+{"query": "arXiv:0804.3716v2", "source_scope": "local", "expect": ["0804.3716", "W1635800002"], "why": "arXiv id with a version suffix resolves to the unversioned id", "group": "ids"}
+{"query": "doi:10.5281/zenodo.14632983", "source_scope": "local", "expect": ["14632983"], "why": "Zenodo DOI lookup", "group": "ids"}
+{"query": "stacks:09C9", "source_scope": "local", "expect": ["09C9"], "why": "Stacks tag lookup", "group": "ids"}
+{"query": "lean:collatz_conjecture", "source_scope": "local", "expect": ["collatz_conjecture"], "why": "Lean name lookup finds the fc declaration", "group": "ids"}
+{"query": "n-b77c1ce0c5", "source_scope": "local", "expect": ["n-b77c1ce0c5"], "why": "note id lookup", "group": "ids", "private": true}
+{"query": "Terras 1976 stopping time problem on the positive integers", "source_scope": "local", "expect": ["stopping time problem"], "why": "a paper in corpus and ccc is ONE hit", "group": "dedupe", "max_count": {"W2151214850|Terras1976": 1}}
+{"query": "Bernstein Lagarias 3x+1 conjugacy map", "source_scope": "local", "expect": ["conjugacy map"], "why": "corpus + ccc merged (Bernstein-Lagarias 1996)", "group": "dedupe", "max_count": {"W2033304944|BernsteinLagarias1996": 1}}
+{"query": "Wirsching dynamical system generated by the 3n+1 function", "source_scope": "local", "expect": ["dynamical system generated by the 3n"], "why": "corpus + ccc merged (Wirsching 1998)", "group": "dedupe", "max_count": {"W43767022|Wirsching1998a": 1}}
+{"query": "abc inequality", "source_scope": "local", "expect": [], "why": "--kind statement --trust lean-claimed returns only those records", "group": "filters", "args": ["--kind", "statement", "--trust", "lean-claimed"], "all_match": {"kind": "statement", "trust": "lean-claimed"}}
+{"query": "base change", "source_scope": "local", "expect": [], "why": "--source stacks returns only Stacks records", "group": "filters", "args": ["--source", "stacks"], "all_match": {"source": "stacks"}}
+{"query": "Collatz conjecture", "source_scope": "local", "expect": [], "why": "--kind internal returns only our notes and memos", "group": "filters", "args": ["--kind", "internal"], "all_match": {"kind": "internal"}, "private": true}
+{"query": "stopping time", "source_scope": "local", "expect": [], "why": "--type paper --source ccc returns only ccc papers", "group": "filters", "args": ["--type", "paper", "--source", "ccc"], "all_match": {"source": "ccc", "subkind": "paper"}}
+{"query": "proof of the Collatz conjecture", "source_scope": "local", "expect": ["Almost all orbits of the Collatz map"], "why": "Tao 2022 outranks self-published full-proof claims", "group": "crank", "avoid": ["Hongyuan Ye", "Robert Hill Nichols", "Zöbelein", "Shan-Guang Tan"]}
+{"query": "proof of the Collatz conjecture", "source_scope": "local", "expect": ["Lagarias"], "why": "a Lagarias survey outranks self-published full-proof claims", "group": "crank", "avoid": ["Hongyuan Ye", "Robert Hill Nichols", "Zöbelein", "Shan-Guang Tan"]}
+{"query": "I solved the Collatz problem", "source_scope": "local", "expect": ["Lagarias", "Tao"], "why": "claimant papers do not lead a first-person claim query", "group": "crank", "avoid": ["Hongyuan Ye", "Robert Hill Nichols", "Zöbelein", "Shan-Guang Tan"]}
+{"query": "density bounds for the 3 x + 1 problem", "source_scope": "local", "expect": ["density bounds for the"], "why": "spelling variant of 3x+1 must reach the same paper", "group": "tokens"}
+{"query": "density bounds for the 3𝑥+1 problem", "source_scope": "local", "expect": ["density bounds for the"], "why": "spelling variant of 3x+1 must reach the same paper", "group": "tokens"}
+{"query": "density bounds for the $3x+1$ problem", "source_scope": "local", "expect": ["density bounds for the"], "why": "spelling variant of 3x+1 must reach the same paper", "group": "tokens"}
+{"query": "density bounds for the 3X+1 problem", "source_scope": "local", "expect": ["density bounds for the"], "why": "spelling variant of 3x+1 must reach the same paper", "group": "tokens"}
+{"query": "density bounds for the 3n + 1 problem", "source_scope": "local", "expect": ["density bounds for the"], "why": "spelling variant of 3x+1 must reach the same paper", "group": "tokens"}
+{"query": "pro-etale site", "source_scope": "stacks", "expect": ["proetale"], "why": "accent/hyphen: pro-etale", "group": "tokens"}
+{"query": "proétale cohomology", "source_scope": "stacks", "expect": ["proetale"], "why": "accent fold + joined spelling", "group": "tokens"}
+{"query": "Collatz–Wielandt formula 3x+1 problem", "source_scope": "local", "expect": ["3x+1", "3n+1", "3x + 1"], "why": "off-sense Collatz-Wielandt records rank below real Collatz papers", "group": "tokens", "avoid": ["Wielandt"]}

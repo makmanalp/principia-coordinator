@@ -45,6 +45,12 @@ def _no_corpus_autobuild(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_index_snapshot(monkeypatch):
+    """Never download the public index snapshot (#282) in tests; test_unified_export.py clears this where it checks it."""
+    monkeypatch.setenv("PRINCIPIA_NO_SNAPSHOT", "1")
+
+
+@pytest.fixture(autouse=True)
 def _fake_free_disk(monkeypatch):
     """Tests never depend on the real free disk (the guard refuses below 1 GB); subprocesses inherit this too.
     Tests of the guard itself delenv PRINCIPIA_TEST_FREE_GB or monkeypatch guard.free_gb."""
@@ -62,7 +68,7 @@ def _no_seen_log(tmp_path, monkeypatch):
 CATEGORIES = {
     "lit": "test_aac test_cards test_idents test_internal_prior test_lit test_lit_audit test_lit_eval "
            "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep "
-           "test_stacks test_unified",
+           "test_stacks test_unified test_unified_export",
     "corpus": "test_lit_corpus test_fresh_digest",
     "kg": "test_kg_outreach",
     "lean": "test_lean",

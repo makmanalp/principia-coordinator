@@ -182,8 +182,17 @@ def coverage(lit, results, scope="all", now=None):
     for s in ("fc", "oam"):
         if st[s]["state"] != "missing":
             snaps.append({"source": s, "age_days": st[s]["age_days"]})
-    return {"scanned": [{"source": s, "hits": n} for s, n in ran.items()], "not_scanned": ns, "stale": stale,
-            "snapshots": snaps, "results": [r.to_dict() for r in results]}
+    out = {"scanned": [{"source": s, "hits": n} for s, n in ran.items()], "not_scanned": ns, "stale": stale,
+           "snapshots": snaps, "results": [r.to_dict() for r in results]}
+    if scope in ("local", "all"):
+        try:
+            from principia import unified_export
+            snap = unified_export.info()
+        except Exception:  # noqa: BLE001  the footer never fails a search
+            snap = None
+        if snap:
+            out["index_snapshot"] = snap
+    return out
 
 
 def _group(rows, key):
@@ -226,6 +235,10 @@ def footer_lines(cov, brief=False, hide=()):
     if st:
         out.append("stale: " + ", ".join(f"{r['source']} {r['age_days']:.0f} d (TTL {r['ttl_days']})" for r in st)
                    + ": run ./p lit sync --only " + ",".join(r["source"] for r in st))
+    if cov.get("index_snapshot"):
+        z = cov["index_snapshot"]
+        out.append(f"index: public snapshot built {z['built_at'][:10]}, {z['records']} records from it "
+                   "(./p lit index --build adds your local data)")
     snaps = [r for r in cov.get("snapshots", []) if r["source"] in {x["source"] for x in sc}]
     if snaps:
         out.append("snapshots: " + ", ".join(f"{r['source']} snapshot " + ("age unknown" if r["age_days"] is None

@@ -1,0 +1,237 @@
+"""principia/unified_export.py: the public snapshot of the unified index (#282): export determinism, field policy,
+import into an empty index, local-sync override, first-use download, fallback, sha256 checks. No network."""
+import gzip
+import json
+import os
+import shutil
+import sqlite3
+import urllib.error
+from pathlib import Path
+
+import pytest
+
+from principia import unified as U, unified_export as X
+from principia.litsrc.base import record
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _recs(work):
+    paper = record("corpus", "W1", "work", "paper", trust="refereed", date="1985",
+                   title="J. Lagarias (1985) The 3x+1 problem and its generalizations. Amer. Math. Monthly",
+                   text="A survey of the 3x+1 problem. Contact lagarias@example.edu for reprints.",
+                   links=[("same_as", "doi:10.1080/00029890.1985.11971528")],
+                   extra={"doi": "10.1080/00029890.1985.11971528", "library_key": "lagarias1985"})
+    stmt = record("corpus", "W1#3", "statement", "theorem", title="Theorem 3", text="Every orbit is bounded by ...",
+                  links=[("part_of", "corpus:W1")], local_only=True)
+    stacks = record("stacks", "01ZM", "statement", "lemma", trust="reviewed", title="limits-lemma-descend",
+                    text="Let S be a scheme. GFDL statement text that must stay local.", local_only=True,
+                    url="https://stacks.math.columbia.edu/tag/01ZM", extra={"chapter": "limits", "line": 12})
+    decl = record("stacks", "lean:Limits.descend", "formal", "decl", trust="reviewed", title="Limits.descend",
+                  text="docstring quoting the statement", links=[("formalizes", "stacks:01ZM")],
+                  extra={"lean_name": "Limits.descend", "core_or_frontier": "Core"})
+    note = record("notes", "n-0123456789", "internal", "note", trust="unreviewed", title="T" * 300,
+                  text="The body of the note: never exported.", authors=["anton"], local_only=True,
+                  extra={"channel": "findings", "key_terms": ["stopping time", "parity vector"]})
+    note["ids"] = {"principia": ["n-0123456789"]}
+    note["mentions"] = {"doi": ["10.1080/00029890.1985.11971528"]}
+    md = record("md", "some-result", "statement", "theorem", trust="ai-written", title="A discovery",
+                text="Site abstract without a licence.", extra={"status_text": "Proved: 5 of 5", "badges": ["Proved"]})
+    fc = record("fc", "FC/Erdos/1.lean:erdos_1", "formal", "decl", trust="curated", title="erdos_1",
+                text="Is every sufficiently large odd number a sum of three primes?", extra={"lean_name": "erdos_1"})
+    return [paper, stmt, stacks, decl, note, md, fc]
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    """A small local index (+ a work/ tree with one public and one private memo) and an empty snapshot cache."""
+    work = tmp_path / "work"
+    (work / "abc-map").mkdir(parents=True)
+    (work / "abc-map" / "NOTE.md").write_text("# abc map\n\nAlpoge effective abc, rosetta grades.\n" + "filler words " * 300)
+    (work / "big-strategy.md").write_text("# private strategy\n")
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_WORK", str(work))
+    monkeypatch.setenv("PRINCIPIA_SNAPSHOT_DIR", str(tmp_path / "cache"))
+    monkeypatch.setattr(X, "_STATE", {})
+    db = tmp_path / "full.sqlite"
+    b = U.Builder(db, log=lambda m: None)
+    for r in _recs(work):
+        b.insert(r, "extracted statement text" if r["id"] == "corpus:W1" else "")
+    b.sync_work()
+    b.regroup()
+    b.close()
+    return dict(tmp=tmp_path, db=db, work=work)
+
+
+def _lines(path):
+    return [json.loads(l) for l in gzip.open(path, "rt")]
+
+
+def test_export_is_deterministic(env):
+    a, b = env["tmp"] / "a" / X.BLOB, env["tmp"] / "b" / X.BLOB
+    ma = X.export(a, env["db"], log=lambda m: None)
+    mb = X.export(b, env["db"], log=lambda m: None)
+    assert a.read_bytes() == b.read_bytes()
+    assert ma["sha256"] == mb["sha256"] == X.sha256_file(a)
+    ids = [r["id"] for r in _lines(a)]
+    assert ids == sorted(ids)
+    man = json.loads((a.parent / X.MANIFEST).read_text())
+    assert man["records"] == len(ids) and man["sources"]["fc"]["licence"] == "Apache-2.0"
+    assert "attribution" in man["sources"]["fc"] and man["format"] == X.FORMAT
+
+
+def test_field_policy(env):
+    out = env["tmp"] / X.BLOB
+    X.export(out, env["db"], log=lambda m: None)
+    recs = {r["id"]: r for r in _lines(out)}
+    raw = gzip.open(out, "rt").read()
+    assert X.scan(out) == []
+    assert "corpus:W1#3" not in recs and "extracted statement text" not in raw   # statements from full text
+    assert "@example.edu" not in raw and "[email]" in recs["corpus:W1"]["text"]  # emails redacted
+    assert "library_key" not in recs["corpus:W1"].get("extra", {})
+    assert "text" not in recs["stacks:01ZM"] and "GFDL" not in raw                # Stacks statement text (GFDL)
+    assert recs["stacks:01ZM"]["extra"]["chapter"] == "limits"
+    assert "text" not in recs["stacks:lean:Limits.descend"]
+    note = recs["notes:n-0123456789"]
+    assert "text" not in note and "never exported" not in raw                     # note bodies
+    assert len(note["title"]) <= X.NOTE_TITLE_MAX and note["authors"] == ["anton"]
+    assert note["extra"]["key_terms"] == ["stopping time", "parity vector"] and note["extra"]["channel"] == "findings"
+    assert "text" not in recs["md:some-result"] and "status_text" not in recs["md:some-result"].get("extra", {})
+    assert "review" not in recs["md:some-result"].get("signals", {})
+    assert recs["fc:FC/Erdos/1.lean:erdos_1"]["text"].startswith("Is every")      # Apache-2.0 content ships
+    assert "work:abc-map/NOTE.md" in recs and "text" not in recs["work:abc-map/NOTE.md"]
+    assert "work:big-strategy.md" not in recs                                      # pubsync-excluded memo
+
+
+def test_scan_flags_forbidden_content(tmp_path):
+    bad = tmp_path / "bad.jsonl.gz"
+    rows = [{"id": "notes:n-1", "source": "notes", "kind": "internal", "text": "a note body"},
+            {"id": "stacks:01ZM", "source": "stacks", "kind": "statement", "text": "GFDL text"},
+            {"id": "corpus:W1#2", "source": "corpus", "kind": "statement", "text": "x"},
+            {"id": "corpus:W2", "source": "corpus", "kind": "work", "title": "mail me: someone@uni.ac.uk"},
+            {"id": "corpus:W3", "source": "corpus", "kind": "work", "body": "chunk"},
+            {"id": "work:x-strategy.md", "source": "work", "kind": "internal"}]
+    with gzip.open(bad, "wt") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows)
+    probs = " | ".join(X.scan(bad))
+    for frag in ("notes:n-1: text", "stacks:01ZM: text", "extracted statement", "email-like", "unexpected fields",
+                 "private work file"):
+        assert frag in probs, frag
+
+
+def test_work_excludes_mirror_pubsync():
+    sync = (ROOT / "tools" / "pubsync.sh").read_text()
+    for pat in X.WORK_PRIVATE:
+        assert "work/" + pat.removesuffix("/*") in sync, pat
+    assert X.work_public("abc-map/NOTE.md") and not X.work_public("ultra-decision.md")
+    assert X.work_public("ccc-mapping/MEMO.md")  # pubsync's work/*memo* is top-level only
+
+
+def _snapshot(env):
+    out = env["tmp"] / "rel" / X.BLOB
+    man = X.export(out, env["db"], log=lambda m: None)
+    return out, man
+
+
+def test_import_into_empty_db_then_local_override(env, monkeypatch):
+    blob, man = _snapshot(env)
+    fresh = env["tmp"] / "fresh.sqlite"
+    res = X.import_snapshot(blob, fresh, man, log=lambda m: None)
+    assert res["records"] == len(_lines(blob)) and U.available(fresh)
+    ix = U.Index(fresh)
+    try:
+        assert ix.search("3x+1 generalizations", 3)[0]["id"] == "corpus:W1"
+        assert any(h["id"] == "notes:n-0123456789" for h in ix.search("parity vector", 5))  # key_terms searchable
+        assert ix.search("rosetta grades", 3)[0]["id"] == "work:abc-map/NOTE.md"           # local file as body chunks
+        assert ix.lookup("doi", "10.1080/00029890.1985.11971528")
+    finally:
+        ix.close()
+    assert X.info(fresh)["records"] == res["records"]
+    # a local sync of fc replaces the snapshot record of the same id; md (no local data) keeps its snapshot record
+    local_fc = record("fc", "FC/Erdos/1.lean:erdos_1", "formal", "decl", trust="curated", title="erdos_1 local",
+                      text="local text")
+    b = U.Builder(fresh, log=lambda m: None)
+    monkeypatch.setattr(b, "records_of", lambda name: {"fc": [local_fc], "md": []}[name])
+    b.sync_source("fc")
+    b.sync_source("md")
+    db = b.db
+    assert db.execute("SELECT title, from_snapshot FROM records WHERE id='fc:FC/Erdos/1.lean:erdos_1'").fetchone() == \
+        ("erdos_1 local", 0)
+    assert db.execute("SELECT from_snapshot FROM records WHERE id='md:some-result'").fetchone() == (1,)
+    assert db.execute("SELECT count(*) FROM records WHERE id='fc:FC/Erdos/1.lean:erdos_1'").fetchone() == (1,)
+    b.close()
+    # re-import: local records win, snapshot records are replaced
+    res2 = X.import_snapshot(blob, fresh, man, log=lambda m: None)
+    assert res2["skipped"] == 1 and res2["records"] == res["records"] - 1
+
+
+def test_import_rejects_sha_mismatch(env):
+    blob, man = _snapshot(env)
+    with pytest.raises(ValueError, match="sha256"):
+        X.import_snapshot(blob, env["tmp"] / "x.sqlite", dict(man, sha256="0" * 64), log=lambda m: None)
+
+
+def _fake_release(monkeypatch, folder, fail=False):
+    def get(url, dest=None, timeout=30):
+        if fail:
+            raise urllib.error.URLError("offline")
+        src = Path(folder) / url.rsplit("/", 1)[1]
+        if dest is None:
+            return src.read_bytes()
+        Path(dest).parent.mkdir(parents=True, exist_ok=True)
+        tmp = str(dest) + ".part"
+        shutil.copy(src, tmp)
+        return tmp
+    monkeypatch.setattr(X, "_get", get)
+
+
+def test_first_use_downloads_and_imports(env, monkeypatch, capsys):
+    blob, man = _snapshot(env)
+    _fake_release(monkeypatch, blob.parent)
+    monkeypatch.delenv("PRINCIPIA_NO_SNAPSHOT", raising=False)
+    monkeypatch.delenv("PRINCIPIA_LIT_ENGINE", raising=False)
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(env["tmp"] / "first.sqlite"))
+    assert U.engine() == "unified"
+    assert (env["tmp"] / "cache" / X.BLOB).read_bytes() == blob.read_bytes()
+    assert "downloading the public snapshot" in capsys.readouterr().err
+    assert X.info()["built_at"] == man["built_at"]
+
+
+def test_download_sha_mismatch_keeps_old_copy(env, monkeypatch):
+    blob, man = _snapshot(env)
+    (blob.parent / X.MANIFEST).write_text(json.dumps(dict(man, sha256="f" * 64)))
+    _fake_release(monkeypatch, blob.parent)
+    with pytest.raises(ValueError, match="sha256"):
+        X.fetch("https://example.invalid/")
+    assert not (env["tmp"] / "cache" / X.BLOB).exists()
+    assert not list((env["tmp"] / "cache").glob("*.part"))
+
+
+def test_fallback_when_download_fails(env, monkeypatch, capsys):
+    _fake_release(monkeypatch, env["tmp"], fail=True)
+    monkeypatch.delenv("PRINCIPIA_NO_SNAPSHOT", raising=False)
+    monkeypatch.delenv("PRINCIPIA_LIT_ENGINE", raising=False)
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(env["tmp"] / "none.sqlite"))
+    assert U.engine() == "old"
+    err = capsys.readouterr().err
+    assert "snapshot unavailable" in err and "index_public.jsonl" in err
+    assert U.engine() == "old" and capsys.readouterr().err == ""  # said once per process
+
+
+def test_no_snapshot_env_skips_download(env, monkeypatch):
+    _fake_release(monkeypatch, env["tmp"], fail=True)
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(env["tmp"] / "none.sqlite"))
+    assert U.engine() == "old"  # conftest sets PRINCIPIA_NO_SNAPSHOT=1: no attempt, no message
+
+
+def test_refresh_only_for_snapshot_seeded_index(env, monkeypatch):
+    blob, man = _snapshot(env)
+    seeded = env["tmp"] / "seeded.sqlite"
+    X.import_snapshot(blob, seeded, dict(man, built_at="2026-01-01T00:00:00Z"), log=lambda m: None)
+    _fake_release(monkeypatch, blob.parent)
+    monkeypatch.delenv("PRINCIPIA_NO_SNAPSHOT", raising=False)
+    assert X.maybe_refresh(env["db"], log=lambda m: None) is False      # built locally: never touched
+    monkeypatch.setattr(X, "_STATE", {})
+    assert X.maybe_refresh(seeded, log=lambda m: None) is True          # newer release snapshot: re-imported
+    assert X.info(seeded)["built_at"] == man["built_at"]
+    monkeypatch.setattr(X, "_STATE", {})
+    assert X.maybe_refresh(seeded, log=lambda m: None) is False         # checked less than a day ago

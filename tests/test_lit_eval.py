@@ -34,6 +34,23 @@ def test_run_query_failure_is_a_miss():
 
 def test_query_file_wellformed():
     qs = le.load_queries(ROOT / "tests" / "eval" / "lit_queries.jsonl")
-    assert 40 <= len(qs) <= 80
+    assert 90 <= len(qs) <= 160
+    assert all(q.get("why") for q in qs[52:])  # every query added after the first 52 says what it guards against
     assert {q["source_scope"] for q in qs} >= {"corpus", "local", "aac", "stacks"}
     assert all(isinstance(q["expect"], list) for q in qs)
+
+
+def test_violation_checks():
+    hits = [{"id": "x:1", "title": "Crank (2020) proof", "kind": "work"}, {"id": "x:2", "title": "Tao 2022", "kind": "work"}]
+    assert le.violation({"expect": ["tao"], "avoid": ["crank"]}, hits, 2).startswith("'crank' ranks 1")
+    assert le.violation({"expect": ["crank"], "avoid": ["tao"]}, hits, 1) == ""  # below the right answer: fine
+    assert le.violation({"expect": [], "avoid": ["tao"]}, hits, 1)  # no expect: must not appear at all
+    assert le.violation({"all_match": {"kind": "work"}}, hits, 1) == ""
+    assert "kind" in le.violation({"all_match": {"kind": "statement"}}, hits, 1)
+    assert le.violation({"max_count": {"x:1|crank": 1}}, hits, 1) == ""  # one hit holds either
+    assert le.violation({"max_count": {"x:": 1}}, hits, 1)
+    q = dict(query="q", source_scope="local", expect=[], all_match={"kind": "work"}, args=["--kind", "work"])
+
+    class R:
+        stdout = '{"hits": [{"id": "a", "kind": "work"}]}'
+    assert le.run_query(q, 10, runner=lambda cmd, **k: R)["rank"] == 1
