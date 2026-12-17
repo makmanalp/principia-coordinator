@@ -826,3 +826,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Sorbet133 (think) · none · done ($1.09) · aac lit source: 142 cards
 - 2026-12-17 · Sorbet135 (think) · none · done ($0.77) · AAC map: 6 usable, 10 near-miss, 85 none; note n-87f80e3561
 - 2026-12-17 · Sorbet134 (think) · none · done ($0.80) · lit stacks source
+- 2026-12-17 · Sorbet136 (review) · none · done ($0.33) · Cor 1.2 n=2 matches LinearFormBound23; Lean ancillary read not built; n-ed8ff7e0e4
