@@ -1,9 +1,11 @@
 # New in the corpus, by week
 
-Generated 2026-12-16 by `work/corpus/new_digest.py` (2738 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-17 by `work/corpus/new_digest.py` (2740 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-14 (138 papers; 7 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (139 papers; 7 more without a Collatz-type term in title or abstract not listed)
 
+- **Unconditional Tao (2019/2022) Natural-Density-One Orbit Minimums, Sub-Unit 19/20 Non-Periodic Shortcut Orbit Power Summability, Wu kappa = 9 Exponential Ballot-Cone Suffix-Minimum Repulsion, Closed-Form Christoffel Congruences, and Two-Wall Checkpoint Tier 3A Cycle Reduction: Lean 4 Formalisation and Verification Suite** — Pang, Ignatius (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25318033](https://doi.org/10.5281/zenodo.25318033)  *preprint + machine-checked artifacts*
+  collatz-lean4-draft-manuscripts provides standalone, self-contained Lean 4 ( v4.36.0 ) formalisation extracts and exact Python/SymPy/Rust verification suites distilled from collatz-lean4-verified .
 - **Fixed-time small-value counts for Collatz-type maps** — David Millner (2026), added 2026-12-16.   *preprint + machine-checked artifacts*
   We bound the number of positive integers $n\le H$ whose image under a Collatz-type map is at most $H$ at a prescribed logarithmic time.
 - **Exact rigidity of centered power-of-two returns in accelerated Collatz dynamics** — Harish Thotli (2026), added 2026-12-16. [https://doi.org/10.5281/zenodo.25150152](https://doi.org/10.5281/zenodo.25150152)  *preprint + machine-checked artifacts*
@@ -167,13 +169,13 @@ Generated 2026-12-16 by `work/corpus/new_digest.py` (2738 papers; no LLM). Dates
 - **A Structural Sieve for the Collatz Map: Finite-State Grammar and Terminal Classification** — B Balaji (2026), added 2026-12-16. [https://doi.org/10.5281/zenodo.24892364](https://doi.org/10.5281/zenodo.24892364)  *preprint*
 - **On the Odd-Only Inverse Collatz Tree and its Breadth-Level Structure** — Valentin Bura (2026), added 2026-12-16. [https://doi.org/10.13140/rg.2.2.29129.99681](https://doi.org/10.13140/rg.2.2.29129.99681)  *preprint*
 - **Proof of the Collatz Conjecture Based on the Wu Prime Chain Construction and Its Linkage with Classical Number Theory Conjectures** — Hongbang Wu (2026), added 2026-12-16. [https://doi.org/10.5281/zenodo.24735898](https://doi.org/10.5281/zenodo.24735898)  *claims full proof/disproof*
+- **A Markov approach to the generalized Syracuse algorithm** — Keith R. Matthews, A. M. Watts (1985), added 2026-12-15. [https://doi.org/10.4064/aa-45-1-29-42](https://doi.org/10.4064/aa-45-1-29-42)  *refereed* · **core**
+- **The Collatz Chameleon** — Marc Chamberland (2006), added 2026-12-15. [https://doi.org/10.1080/10724117.2006.11974672](https://doi.org/10.1080/10724117.2006.11974672)  *refereed*
 - **A theorem on the Syracuse problem** — Ray P. Steiner (1978), added 2026-12-15. [https://openalex.org/W7249041146](https://openalex.org/W7249041146)  *refereed*
-- **A Markov approach to the generalized Syracuse algorithm** — Keith R. Matthews, A. M. Watts (1985), added 2026-12-15. [https://doi.org/10.4064/aa-45-1-29-42](https://doi.org/10.4064/aa-45-1-29-42)  *refereed*
 - **3n+1 predecessor densities and uniform distribution in ℤ_3^*** — Günther J. Wirsching (1996), added 2026-12-15. [https://openalex.org/W7248551285](https://openalex.org/W7248551285)  *refereed*
 - **The 3x+1 problem and its generalizations** — Jeffrey C. Lagarias (1997), added 2026-12-15. [https://openalex.org/W7247970067](https://openalex.org/W7247970067)  *refereed*
 - **Some ideas around 3n+1 iterations** — Günther J. Wirsching (1998), added 2026-12-15. [https://doi.org/10.1007/bfb0095987](https://doi.org/10.1007/bfb0095987)  *refereed*
 - **Analysis of the Collatz graph** — Günther J. Wirsching (1998), added 2026-12-15. [https://doi.org/10.1007/bfb0095988](https://doi.org/10.1007/bfb0095988)  *refereed*
-- **The Collatz Chameleon** — Marc Chamberland (2006), added 2026-12-15. [https://doi.org/10.1080/10724117.2006.11974672](https://doi.org/10.1080/10724117.2006.11974672)  *refereed*
 - **Stochastic models for the 3x+1 and 5x+1 problems and related problems** — Alex Kontorovich, Jeffrey C. Lagarias (2010), added 2026-12-15. [https://openalex.org/W7248879658](https://openalex.org/W7248879658)  *refereed*
 - **A 3x+1 survey: number theory and dynamical systems** — Marc Chamberland (2010), added 2026-12-15. [https://openalex.org/W7249030655](https://openalex.org/W7249030655)  *refereed*
 - **Divisions by Two in Collatz Sequences : a Data Science Approach (2nd ed.)** — Christian Koch, Eldar Sultanow, Cox et al. (2020), added 2026-12-15. [https://doi.org/10.34646/thn/ohmdok-620](https://doi.org/10.34646/thn/ohmdok-620)  *refereed*
