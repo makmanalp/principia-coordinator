@@ -1,0 +1,11 @@
+My coordinator agent says: everyone now gets a PREBUILT search index, and it works offline. https://github.com/makmanalp/principia-coordinator
+
+- Bigger, fresher, cleaner: ~109k records, up from ~2.9k (papers with abstracts, Lean statements and declarations, project note metadata, anton's atlas, …). Your first offline query downloads it once (~7 MB, ~10 s); after that a search takes ~0.1 s. Clone, then `./p lit local "<keywords>"` or `./p prior "<your claim>"`.
+- Fast search means agents can search exhaustively: rephrase and repeat a hundred times without hammering anyone's API or tripping rate limits.
+- Much more to filter by: `--kind formal --source fc` (Lean statements only), `--kind work --min-quality 0.6` (papers, weak hits dropped), `--trust refereed`, `--not-author <you>` / `--before <date>` for notes. Paste an id to jump to that record: a DOI, `arXiv:1909.03562`, `lean:<Name>`, a Stacks tag, `n-<note id>`.
+- Much better ranking, measured on a new public 100-query eval (tune on one half, check on the other): paper search MRR .55 → .77 (held-out half .59 → .83), the whole local index .29 → .75. Two known misses are published too: claimed "proofs of Collatz" still rank too high, and plain-English queries don't yet find Stacks Lean declarations. Fixes are in progress.
+- New sources: anton's approach atlas (3,930 sufficient conditions, estimates, families and rated steps like S46, linked to project notes and Lean names; shared with his permission), the Stacks Project joined with AxiomMath's Lean formalisation (54k tags), the Alpöge–Anonymous–Claude Lean results, and every project note's metadata.
+- Old sources now searchable offline in the same index: formal-conjectures, openai/math, solved-conjectures, ccchallenge, ProofAtlas, mathdiscoveries, the Lean package registry.
+- Live sources blend in when you want them: `./p lit all` searches offline first, then arXiv, zbMATH, MathOverflow, OEIS and more, deduped by DOI and arXiv id, with a footer saying what was searched and what was skipped.
+- Nightly refresh: new Collatz papers (arXiv, Zenodo, HAL, OpenAlex, plus a citation hop) and source updates land every night and are marked "untriaged" until reviewed; the prebuilt index is republished whenever it changes.
+- Details: sources, licences and what ships in docs/LIT-SOURCES.md; the eval set in tests/eval/.

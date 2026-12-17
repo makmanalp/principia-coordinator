@@ -954,6 +954,12 @@ def prior_main(argv):
             internal_prior.show(" ".join(args), 5, refresh=refresh, engine=engine)
         except Exception as e:  # noqa: BLE001
             print(f"earlier in project: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+    else:
+        try:
+            from principia import internal_prior
+            internal_prior.show_text(text, 5, engine=engine)
+        except Exception as e:  # noqa: BLE001
+            print(f"in the project: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
     return 0
 
 

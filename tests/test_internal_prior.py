@@ -197,3 +197,16 @@ def test_note_key_terms_and_export(tmp_path, monkeypatch):
     assert "Nat.collatz_step" in kt and "0.123456789" in kt and "zymurgy" in kt and len(kt) <= 8
     out = unified.exportable_note(row)
     assert out["key_terms"] == kt and "Uses Nat" not in str(out) and "text" not in out and set(out) == set(unified.NOTE_EXPORT_FIELDS) and row["local_only"] == 1
+
+
+def test_show_text_without_index_says_how_to_build(monkeypatch):
+    from principia import internal_prior as ip
+    monkeypatch.setattr(ip, "unified_index", lambda *a, **k: None)
+    out = []
+    assert ip.show_text("some claim about 0.9659", out=out.append) == []
+    assert "lit index --build" in out[0]
+
+
+def test_safe_pages_tolerates_missing_cache(tmp_path):
+    from principia import internal_prior as ip
+    assert ip._SafePages(tmp_path / "nope").body(("page", "n-1")) == ""

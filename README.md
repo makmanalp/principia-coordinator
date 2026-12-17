@@ -38,7 +38,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
   Math.SE, OEIS, Loogle and LeanSearch for Mathlib, OpenAlex citation chasing, GitHub code and repo search, and
   AI-math registries, each labelled and cached for 7 days. A coverage footer says what was scanned, what was
   skipped, and why.
-- **Prior-art checks:** `prior "<claim>"` or `prior n-<note id>` extracts the claim sentences and ranks earlier work;
+- **Prior-art checks:** `prior "<claim>"` or `prior n-<note id>` extracts the claim sentences and ranks earlier papers and project notes (for a note id: earlier notes by others);
   `prior --sweep` checks every new project note against the corpus.
 - **Stays fresh:** `lit sync` pulls source snapshots incrementally; `corpus refresh` finds new Collatz papers every
   night (arXiv, Zenodo, HAL, OpenAlex, plus a citation hop) and marks them `untriaged` until reviewed. The public

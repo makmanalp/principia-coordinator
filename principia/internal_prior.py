@@ -582,6 +582,41 @@ def refresh_cache(cache=None, force=False, log=print, now=None):
     return n
 
 
+class _SafePages(Pages):
+    """Pages whose missing or unreadable pages give empty bodies (a fresh clone has only snapshot metadata)."""
+
+    def bodies(self, page):
+        try:
+            return super().bodies(page)
+        except Exception:  # noqa: BLE001
+            self.memo[page] = {}
+            return {}
+
+
+def show_text(text, n=5, out=print, engine=None):
+    """The "in the project:" section for free text: the best project notes by anyone, any date (unified index only)."""
+    engine = engine or os.environ.get("PRINCIPIA_PRIOR_ENGINE") or "unified"
+    ix = unified_index(log=lambda m: print(m, file=sys.stderr)) if engine != "old" else None
+    if not ix:
+        out("in the project: (needs the unified index: ./p lit index --build)")
+        return []
+    try:
+        rows = earlier_u(ix, _SafePages(cache_dir()), text, None, None, n)
+    finally:
+        ix.close()
+    out(f"in the project: (project notes by anyone, top {n}" +
+        ("" if have_local() else "; titles and key terms only, ./p notes scan adds the bodies") + ")")
+    for r in rows:
+        out(f"[{r['score']:5.1f}] {r['id']} @{r['author']} {r['date']} {r['title'][:90]}")
+        if r["consts"]:
+            out(f"        - shared constants: {', '.join(r['consts'][:6])}")
+        if r["phrases"]:
+            out(f"        - shared phrases: {'; '.join(r['phrases'][:4])}")
+    if not rows:
+        out("(none)")
+    return rows
+
+
 def have_local(cache=None):
     """True when whole notes pages are cached (the fallback's single-note side cache does not count)."""
     cache = Path(cache or cache_dir())
