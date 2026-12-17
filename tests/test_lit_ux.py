@@ -105,6 +105,6 @@ def test_sync_only_skip_and_refuse(monkeypatch, capsys):
     d = json.loads(capsys.readouterr().out)
     assert calls == ["aac"] and d["not_scanned"][0]["source"] == "aac" and "free_gb_before" in d["sync"]
     assert lit.main(["sync", "--only", "nope"]) == 2
-    monkeypatch.setattr(lit_cover, "MIN_FREE_GB", 10**9)
+    monkeypatch.setattr(lit_cover, "FLOOR_GB", 10**9)
     calls.clear()
     assert lit.main(["sync", "--only", "aac"]) == 1 and calls == []

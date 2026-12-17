@@ -335,7 +335,7 @@ def fc_clone(monkeypatch, tmp_path):
 def test_fc_without_clone_says_so(net, monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
     assert lit.main(["fc", "collatz"]) == 1
-    assert "lit fc --sync" in capsys.readouterr().err
+    assert "lit sync --only fc" in capsys.readouterr().err
     assert "missing" in lit.ready("fc")
 
 
@@ -350,32 +350,6 @@ def test_fc_grep_names_and_docstrings(net, fc_clone, capsys):
     assert line.endswith("https://github.com/google-deepmind/formal-conjectures/blob/main/"
                          "FormalConjectures/Wikipedia/Collatz.lean#L5")
     assert "present" in lit.ready("fc")
-
-
-def test_fc_sync_clone_pull_and_disk_guard(monkeypatch, tmp_path, capsys):
-    import shutil
-    import subprocess
-    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "ext"))
-    monkeypatch.setattr(shutil, "which", lambda n: "/usr/bin/" + n)
-    calls = []
-
-    def fake_run(cmd, **kw):
-        calls.append(cmd)
-        if "clone" in cmd:
-            (tmp_path / "ext" / "formal-conjectures" / ".git").mkdir(parents=True)
-            (tmp_path / "ext" / "formal-conjectures" / "A.lean").write_text("theorem a : True := trivial\n")
-        return subprocess.CompletedProcess(cmd, 0, "", "")
-    monkeypatch.setattr(subprocess, "run", fake_run)
-    Usage = type("U", (), {"free": 50e9})
-    monkeypatch.setattr(shutil, "disk_usage", lambda p: Usage)
-    assert lit.main(["fc", "--sync"]) == 0
-    assert "--depth" in calls[0] and "clone" in calls[0] and "1 .lean files" in capsys.readouterr().out
-    assert lit.main(["fc", "--sync"]) == 0
-    assert "fetch" in calls[1]
-    Usage.free = 1e9
-    assert lit.main(["fc", "--sync"]) == 1 and "refusing" in capsys.readouterr().out
-    assert len(calls) == 3  # clone, fetch, reset
-    assert lit.main(["arxiv", "--sync"]) == 2
 
 
 RES_JS = ('const o=[],s=[{name:"mathlib",owner:"leanprover-community",fullName:"leanprover-community/mathlib",'
@@ -478,7 +452,7 @@ def oam_clone(monkeypatch, tmp_path):
 def test_oam_without_clone_says_so(net, monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "none"))
     assert lit.main(["oam", "collatz"]) == 1
-    assert "lit oam --sync" in capsys.readouterr().err
+    assert "lit sync --only oam" in capsys.readouterr().err
     assert "missing" in lit.ready("oam")
 
 
@@ -505,85 +479,14 @@ def test_oam_local_roots_and_all(oam_clone):
     assert h and h[0]["id"].startswith("oam:") or h[0]["id"].startswith("preprints/")
 
 
-def test_oam_sync_sparse_before_checkout_and_size_guard(monkeypatch, tmp_path, capsys):
-    import shutil
-    import subprocess
-    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "ext"))
-    monkeypatch.setattr(shutil, "which", lambda n: "/usr/bin/" + n)
-    d = tmp_path / "ext" / "openai-math"
-    calls = []
-    big = {"on": False}
-
-    def fake_run(cmd, **kw):
-        calls.append(cmd)
-        if "clone" in cmd:
-            (d / ".git").mkdir(parents=True)
-        if "checkout" in cmd:
-            (d / "history.md").write_text("# H\n")
-            if big["on"]:
-                monkeypatch.setattr(lit, "OAM_MAX_MB", -1)
-        return subprocess.CompletedProcess(cmd, 0, "", "")
-    monkeypatch.setattr(subprocess, "run", fake_run)
-    Usage = type("U", (), {"free": 50e9})
-    monkeypatch.setattr(shutil, "disk_usage", lambda p: Usage)
-    assert lit.main(["oam", "--sync"]) == 0
-    kinds = [c[3] if "-C" in c else c[1] for c in calls]  # git -C d <sub> ... / git <sub> ...
-    assert "--filter=blob:none" in calls[0] and "--no-checkout" in calls[0]
-    assert kinds == ["clone", "sparse-checkout", "sparse-checkout", "checkout"]
-    assert "set" in calls[2] and "*.tex" in calls[2] and "!/lean/" in calls[2]
-    assert not any("ls-tree" in c for c in calls)
-    assert (d / lit.STAMP).exists() and "1 md/tex files" in capsys.readouterr().out
-    assert lit.main(["oam", "--sync"]) == 0 and "reset" in calls[-1]
-    Usage.free = 1e9
-    assert lit.main(["oam", "--sync"]) == 1 and "refusing" in capsys.readouterr().out
-    # size guard: fresh clone over the limit is removed
-    shutil.rmtree(d)
-    Usage.free = 50e9
-    big["on"] = True
-    assert lit.main(["oam", "--sync"]) == 1 and "aborted" in capsys.readouterr().out
-    assert not d.exists()
-
-
-def test_autosync_stale_pulls_then_stamps(monkeypatch, oam_clone, capsys):
-    import subprocess
-    calls = []
-    monkeypatch.setattr(subprocess, "run", lambda cmd, **kw: (calls.append((cmd, kw)),
-                        subprocess.CompletedProcess(cmd, 0, "", ""))[1])
-    import shutil
-    monkeypatch.setattr(shutil, "disk_usage", lambda p: type("U", (), {"free": 50e9}))
+def test_stale_snapshot_hint_once_and_never_fetches(monkeypatch, oam_clone, capsys):
+    monkeypatch.setattr(lit.urllib.request, "urlopen", lambda *a, **k: pytest.fail("no network at search time"))
     t0 = lit._now()
-    monkeypatch.setattr(lit, "_now", lambda: t0 + 13 * 3600)  # 13 h later
-    lit.search("oam", "collatz", 3)
-    assert len(calls) == 2 and "fetch" in calls[0][0] and "reset" in calls[1][0] and calls[0][1]["timeout"] == lit.AUTO_TIMEOUT
-    assert abs(lit._stamp_age_h(str(oam_clone))) < 0.01
-    lit.search("oam", "collatz", 3)  # fresh again, and once per process
-    assert len(calls) == 2
-
-
-def test_autosync_failure_searches_stale_copy(monkeypatch, oam_clone, capsys):
-    import shutil
-    import subprocess
-    t0 = lit._now()
-    monkeypatch.setattr(lit, "_now", lambda: t0 + 30 * 3600)
-    monkeypatch.setattr(shutil, "disk_usage", lambda p: type("U", (), {"free": 50e9}))
-
-    def boom(cmd, **kw):
-        raise subprocess.TimeoutExpired(cmd, 20)
-    monkeypatch.setattr(subprocess, "run", boom)
+    monkeypatch.setattr(lit, "_now", lambda: t0 + 10 * 86400)
     assert lit.search("oam", "collatz", 3)
-    err = capsys.readouterr().err
-    assert "oam: stale copy (last sync 30h ago), sync failed: TimeoutExpired" in err
-
-
-def test_autosync_never_clones_and_respects_disk_floor(monkeypatch, tmp_path, oam_clone, capsys):
-    import shutil
-    import subprocess
-    monkeypatch.setattr(subprocess, "run", lambda *a, **k: pytest.fail("git must not run"))
-    monkeypatch.setattr(shutil, "disk_usage", lambda p: type("U", (), {"free": 1e9}))
-    (oam_clone / lit.STAMP).unlink()  # never stamped = stale
-    assert lit.search("oam", "collatz", 3)
-    assert "less than 3 GB free" in capsys.readouterr().err
-    lit.autosync("fc", str(tmp_path / "no-clone"))  # no .git: nothing happens
+    assert "oam: snapshot 10 d old (TTL 7); refresh with ./p lit sync --only oam" in capsys.readouterr().err
+    lit.search("oam", "collatz", 3)  # once per process
+    assert capsys.readouterr().err == ""
 
 
 # ---------------------------------------------------------------- ProofAtlas (fake sitemap + HTML)
@@ -1190,27 +1093,19 @@ def test_grep_lines_bad_rg_output_falls_back(monkeypatch, tmp_path):
     assert [h[1:] for h in lit._grep_lines(["collatz"], [(tmp_path, "work")])] == [(2, "collatz here")]
 
 
-def test_local_only_and_local_never_pull_but_all_does(monkeypatch, tmp_path):
+def test_local_roots_never_fetch_only_hint(monkeypatch, tmp_path, capsys):
     ext = tmp_path / "ext"
     monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(ext))
     for n in ("formal-conjectures", "openai-math"):
-        (ext / n / ".git").mkdir(parents=True)
-    monkeypatch.setattr(lit, "fc_dir", lambda: str(ext / "formal-conjectures"))
-    monkeypatch.setattr(lit, "oam_dir", lambda: str(ext / "openai-math"))
-    old = lit._now() - 13 * 3600
+        (ext / n).mkdir(parents=True)
+    old = lit._now() - 9 * 86400
     for n in ("formal-conjectures", "openai-math"):
         (ext / n / lit.STAMP).write_text(f"{old:.0f}\n")
-    pulls = []
-    monkeypatch.setattr(lit, "_pull", lambda d, t: pulls.append(d))
     monkeypatch.setattr(lit, "_autosynced", set())
-    monkeypatch.setattr(shutil, "disk_usage", lambda p: shutil._ntuple_diskusage(10**12, 0, 10**12))  # independent of the real disk
-    lit.main(["local", "collatz"])
-    lit.main(["all", "collatz", "--local-only"])
-    assert pulls == []
-    lit.main(["all", "collatz", "--local-only", "--no-notes"])
-    assert pulls == []
-    lit.local_roots()  # the default (what a normal `lit all` uses) still auto-syncs
-    assert len(pulls) == 2
+    monkeypatch.setattr(lit.urllib.request, "urlopen", lambda *a, **k: pytest.fail("no network at search time"))
+    lit.local_roots()
+    err = capsys.readouterr().err
+    assert "oam: snapshot 9 d old (TTL 7); refresh with ./p lit sync --only oam" in err and "fc: snapshot 9 d old" in err
 
 
 # ---------------------------------------------------------------- abstracts

@@ -33,6 +33,7 @@ class Corpus(_Synced):
     (work/corpus/fts.sqlite, built on first use when missing or its signature changed; PRINCIPIA_CORPUS_AUTOBUILD=0
     stops it). In a worktree without INDEX.jsonl the main checkout's is used. Hop 2 of the snowball is incomplete:
     a miss is not evidence of novelty. Paper bodies and extracted statements are local-only."""
+    peak_mb, resident_mb, big = 320, 160, False
     name, family, kind = "corpus", "corpus-index", "local"
     holds = "Collatz prior-art papers: abstracts, statements, constants, full text"
     record_kinds = ("work/paper", "work/preprint", "statement/theorem")
@@ -68,10 +69,11 @@ class Corpus(_Synced):
 
 # ---------------------------------------------------------------------- clones
 class Fc(CloneGrep):
-    """google-deepmind/formal-conjectures: grep over declaration names + docstrings of a local shallow clone in
-    ~/.cache/principia/formal-conjectures (PRINCIPIA_EXT_DIR overrides; ~20 MB). Pulled automatically when older than
-    12 h (20 s cap; never auto-clones; skipped under 3 GB free). Without a clone, one `gh` code-search call on the
-    upstream repo instead. Not cached."""
+    """google-deepmind/formal-conjectures: grep over declaration names + docstrings of a local snapshot (tarball, only
+    .lean/.md/.tex/text.txt, no .git) in ~/.cache/principia/formal-conjectures (PRINCIPIA_EXT_DIR overrides; ~11 MB;
+    snapshot.json records commit and date). Refreshed only by `lit sync`; a snapshot past its 7-day TTL prints one stale
+    note. Without a snapshot, one `gh` code-search call on the upstream repo instead. Not cached."""
+    peak_mb, resident_mb, net_mb = 22, 11, 6
     name = "fc"
     holds = "formalized conjectures (Erdos problems, Wikipedia conjectures, ...) in Lean"
     record_kinds, trust = ("formal/decl", "statement/conjecture"), "curated"
@@ -90,9 +92,11 @@ class Fc(CloneGrep):
 
 
 class Oam(CloneGrep):
-    """openai/math (OpenAI model-written manuscripts, unrefereed): grep over a local sparse md+tex clone
-    (~/.cache/principia/openai-math, ~150 MB; never the ~1 GB of PDFs, lean/ or verification/). history.md /
-    CONTENTS.md hits name the manuscript. Auto-pull and gh fallback as for fc."""
+    """openai/math (OpenAI model-written manuscripts, unrefereed): grep over a local md+tex snapshot
+    (~/.cache/principia/openai-math, ~150 MB; never PDFs, lean/ or verification/). BIG: the sync streams the ~1 GB
+    tarball (nothing of it kept but md/tex), so `lit sync` skips it by default (--big, --only oam, --rotate-big).
+    history.md / CONTENTS.md hits name the manuscript. Stale note and gh fallback as for fc."""
+    peak_mb, resident_mb, net_mb = 300, 148, 1000
     name = "oam"
     holds = "AI-written manuscripts (md + tex)"
     record_kinds, trust = ("work/manuscript",), "ai-written"
@@ -120,6 +124,7 @@ class Aac(CardFile):
     bridges, with field/topic tags. Lean-checked with the standard axioms, but statement fidelity is not settled.
     CAUTION: the readable edition's names collide across namespaces (LogRadicalBoundAbove is a LOWER bound): prefer
     the published statement names. `--sync` refetches the pages (>= 1 s apart, ~6 s)."""
+    peak_mb, resident_mb, net_mb = 20, 9, 1
     name, host = "aac", "aac"
     holds = "Lean-checked statements, further theorems, structures, bridges"
     record_kinds = ("statement/theorem", "formal/decl", "formal/file")
@@ -149,6 +154,7 @@ class Stacks(CardFile):
     chapter, field, Lean declarations with module and Core/Frontier, file dates). Core = human-reviewed, Frontier =
     AI-written, unreviewed. Statement text is GFDL: cards stay local-only. `--sync` streams both repos (~400 MB
     download, ~35 s, nothing cloned) and writes work/corpus/stacks_new.md. Links pin the commits of the last sync."""
+    peak_mb, resident_mb, net_mb, big = 110, 54, 400, True
     name, host = "stacks", "codeload.github.com"
     holds = "Stacks tags (statements) and their Lean declarations"
     record_kinds = ("statement/lemma", "statement/theorem", "statement/definition", "statement/section", "formal/decl")
@@ -189,6 +195,7 @@ class Sc(CachedIndex):
     """solved-conjectures (1337isnot1337/solved-conjectures, itsdavis.com/solved-conjectures; curated by OpenAI Codex
     and Cinna Davis; AI-curated, UNREFEREED). Index parsed from the repo's CONTENTS.md alone (one ETag-conditional
     GET; no clone, no page scraping); auto-refresh after 12 h. `--show <slug>` prints one README (cached 7 d)."""
+    peak_mb, resident_mb = 2, 1
     name, host = "sc", "sc"
     holds = "catalogue of AI-claimed solved conjectures (verdict, Lean column)"
     record_kinds, trust = ("statement/conjecture",), "ai-written (curated)"
@@ -210,6 +217,7 @@ class Pa(CachedIndex):
     """ProofAtlas (proofatlas.ai; AI-first formal math site; AI-produced, claims unrefereed). No API: `--sync` reads
     sitemap.xml into a URL+slug index (7 days); pages are fetched on demand (>= 1 s apart) and cached as cleaned text;
     `--crawl` fetches all (~13 min). Page HTML is untrusted data: parsed only."""
+    peak_mb, resident_mb = 20, 17
     name, host = "pa", "proofatlas"
     holds = "conjecture pages, research workspaces, Lean pages"
     record_kinds, trust = ("work/webpage", "statement/conjecture"), "ai-written"
@@ -226,6 +234,7 @@ class Ccc(CachedIndex):
     """ccchallenge.org (Collatz Conjecture Challenge, ~420 papers): one fetch of the index page. robots.txt
     disallows /api/ and /htmx/, so per-paper formalisation records are NOT indexed. "audited" only for status
     Formalised; other statuses are as listed there."""
+    peak_mb, resident_mb = 1, 1
     name, host = "ccc", "ccchallenge"
     holds = "Collatz papers with formalisation status"
     record_kinds, trust = ("work/paper",), "curated"
@@ -247,6 +256,7 @@ class Md(CachedIndex):
     """mathdiscoveries.org (Tyler B. Hughes' gallery, ~130 results; AI-generated, Lean-backed, UNREFEREED; statuses as
     the site states them). `--sync` reads sitemap.xml then each result page (0.5 s apart, robots.txt allows all);
     incremental, auto after 12 h. A hit sharing a Palomar id with a palomar hit is merged into it."""
+    peak_mb, resident_mb = 2, 1
     name, host = "md", "mathdiscoveries"
     holds = "AI-generated Lean-backed results (statement, status badges, repo, preprint)"
     record_kinds, trust = ("statement/theorem", "formal/repo"), "ai-written (Lean-backed)"
@@ -270,6 +280,7 @@ class Reservoir(CachedIndex):
     """Lean package registry (reservoir.lean-lang.org). No search API: the package list is baked into the site's JS
     bundle, so the first use downloads it (~50 MB) and keeps a slim index (~800 packages) for 7 days. `owner/name`
     queries use the small per-package JSON API. Descriptions are untrusted data."""
+    peak_mb, resident_mb = 1, 1
     name = "reservoir"
     holds = "Lean packages (name, description, keywords, stars)"
     record_kinds, trust = ("formal/package",), "unreviewed"

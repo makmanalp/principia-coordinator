@@ -14,15 +14,16 @@ def _cell(s):
 
 def table():
     from principia import litsrc
-    rows = ["| source | kind | holds | record kinds | trust | in `all` | key | sync | quirks |",
-            "|---|---|---|---|---|---|---|---|---|"]
+    rows = ["| source | kind | holds | record kinds | trust | in `all` | key | sync | disk MB (peak/kept/download) | quirks |",
+            "|---|---|---|---|---|---|---|---|---|---|"]
     for s in litsrc.all():
         m = s.meta()
         lic = f" Licence: {m['licence']}." if m["licence"] else ""
         lo = " Local-only." if m["local_only"] else ""
         rows.append("| " + " | ".join(_cell(x) for x in (
             f"`{m['name']}`", m["kind"], m["holds"], ", ".join(m["record_kinds"]), m["trust"], IN_ALL[m["in_all"]],
-            m["key"] or "", f"`lit sync --only {m['name']}`" if m["sync"] else "",
+            m["key"] or "", f"`lit sync --only {m['name']}`" + (" (big: opt in)" if m["big"] else "") if m["sync"] else "",
+            f"{m['peak_mb']}/{m['resident_mb']}/{m['net_mb']}" if m["sync"] else "",
             m["quirks"] + lic + lo + (f" Pace {m['pace']:g} s." if m["pace"] else ""))) + " |")
     return "\n".join(rows)
 

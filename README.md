@@ -84,8 +84,8 @@ It looks things up in this order and labels every hit:
 | `oeis` | OEIS sequences | — |
 | `loogle`, `leansearch` | Mathlib by type pattern / natural language | — |
 | `reservoir` | Lean package registry (index cached 7 days) | — |
-| `fc` | google-deepmind/formal-conjectures (Lean statements) | local clone via `lit fc --sync`, else `gh` |
-| `oam` | openai/math preprint/manuscript corpus (unrefereed) | local clone via `lit oam --sync`, else `gh` |
+| `fc` | google-deepmind/formal-conjectures (Lean statements) | local snapshot via `lit sync --only fc`, else `gh` |
+| `oam` | openai/math preprint/manuscript corpus (unrefereed) | local snapshot via `lit sync --only oam` (big), else `gh` |
 | `pa` | ProofAtlas (AI-produced, unrefereed) | index via `lit pa --sync` |
 | `ccc` | ccchallenge.org: is paper X formalised? (`--status`) | index via `lit ccc --sync` |
 | `md` | mathdiscoveries.org: AI-generated Lean-backed results incl. generalised Collatz maps (unrefereed; `--status`, `--tag`) | index via `lit md --sync` |

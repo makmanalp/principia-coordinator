@@ -81,6 +81,18 @@ class Source:
     local_only = False       # never exported or pushed
     in_all = "default"       # default | keyed | if-synced | always | no
     can_sync = False
+    # disk footprint of a sync (MB; measured, see docs/LIT-SEARCH.md): worst case during the sync incl. temp data, what stays,
+    # what is downloaded. big=None derives from them (lit_cover.BIG_MB); True/False forces it.
+    peak_mb = 0
+    resident_mb = 0
+    net_mb = 0
+    big = None
+
+    def is_big(self):
+        from principia import lit_cover
+        if self.big is not None:
+            return bool(self.big)
+        return max(self.peak_mb, self.net_mb) >= lit_cover.BIG_MB
 
     # ------------------------------------------------------------------ metadata helpers
     @classmethod
@@ -95,7 +107,8 @@ class Source:
         return {"name": self.name, "family": self.family, "kind": self.kind, "holds": self.holds,
                 "record_kinds": list(self.record_kinds), "trust": self.trust, "key": self.key, "host": self.host,
                 "pace": self.pace, "ttl_days": self.ttl_days, "licence": self.licence, "local_only": self.local_only,
-                "in_all": self.in_all, "sync": self.can_sync, "quirks": self.quirks()}
+                "in_all": self.in_all, "sync": self.can_sync, "peak_mb": self.peak_mb,
+                "resident_mb": self.resident_mb, "net_mb": self.net_mb, "big": self.is_big(), "quirks": self.quirks()}
 
     # ------------------------------------------------------------------ search
     def fetch_hits(self, q, n, opts, refresh):

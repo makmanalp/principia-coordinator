@@ -15,7 +15,9 @@ from principia import paths
 
 STALE_DAYS = 7
 CORPUS_DAYS = 2  # the corpus index is refreshed nightly
-MIN_FREE_GB = 1.5  # `lit sync` refuses below this
+FLOOR_GB = 1.0  # AGENTS.md: nothing syncs below this much free disk
+MARGIN_GB = 1.0  # default free space kept beyond a source's peak (env PRINCIPIA_SYNC_MARGIN_GB, --margin-gb)
+BIG_MB = 300  # a source whose peak disk or download reaches this is "big": skipped by default, opt in
 
 REMOTE = ["arxiv", "zbmath", "mo", "crossref", "s2", "openalex", "exa", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts"]
 LOCAL_GREP = ["library", "work", "notes"]  # always available (work/library, work/ memos, fetched notes)
@@ -28,10 +30,10 @@ REMOTE_NEEDS_KEY = {"s2", "openalex", "exa"}
 def footprint(lit, s):
     """(paths to measure/age, stamp getter or None) for a locally synced source."""
     c = lit.CACHE
-    if s == "fc":
-        return [lit.fc_dir()], lambda: lit._stamp_age_h(lit.fc_dir()) / 24
-    if s == "oam":
-        return [lit.oam_dir()], lambda: lit._stamp_age_h(lit.oam_dir()) / 24
+    if s in ("fc", "oam"):
+        from principia import ghsnap
+        d = lit.fc_dir() if s == "fc" else lit.oam_dir()
+        return [d], lambda: (lambda a: float("inf") if a is None else a)(ghsnap.age_days(d))
     if s == "sc":
         return [c / "sc"], None
     if s == "pa":
@@ -176,8 +178,12 @@ def coverage(lit, results, scope="all", now=None):
                        "fix": "./p lit local" if local else "./p lit all", "code": "not-in-set"})
     stale = [{"source": s, "age_days": v["age_days"], "ttl_days": v["ttl_days"], "fix": fix_for(s)}
              for s, v in st.items() if v["state"] == "stale"]
+    snaps = []
+    for s in ("fc", "oam"):
+        if st[s]["state"] != "missing":
+            snaps.append({"source": s, "age_days": st[s]["age_days"]})
     return {"scanned": [{"source": s, "hits": n} for s, n in ran.items()], "not_scanned": ns, "stale": stale,
-            "results": [r.to_dict() for r in results]}
+            "snapshots": snaps, "results": [r.to_dict() for r in results]}
 
 
 def _group(rows, key):
@@ -220,6 +226,10 @@ def footer_lines(cov, brief=False, hide=()):
     if st:
         out.append("stale: " + ", ".join(f"{r['source']} {r['age_days']:.0f} d (TTL {r['ttl_days']})" for r in st)
                    + ": run ./p lit sync --only " + ",".join(r["source"] for r in st))
+    snaps = [r for r in cov.get("snapshots", []) if r["source"] in {x["source"] for x in sc}]
+    if snaps:
+        out.append("snapshots: " + ", ".join(f"{r['source']} snapshot " + ("age unknown" if r["age_days"] is None
+                                              else f"{r['age_days']:.0f} d old") for r in snaps))
     return out
 
 
@@ -279,23 +289,82 @@ def _run_step(lit, s, say):
     return False, f"{s}: unknown"
 
 
-def sync_all(lit, only=None, skip=None, as_json=False, out=sys.stdout):
-    """Run every local-source sync in turn. Failures are reported, never fatal. Returns (exit code, result dict)."""
-    names = [s for s in SYNC_ORDER if (not only or s in only) and s not in (skip or ())]
+def margin_gb(margin=None):
+    if margin is not None:
+        return float(margin)
+    try:
+        return float(os.environ.get("PRINCIPIA_SYNC_MARGIN_GB") or MARGIN_GB)
+    except ValueError:
+        return MARGIN_GB
+
+
+def need_gb(s, margin=None):
+    """Free disk a source's sync needs: its peak + the margin, never below the AGENTS.md floor."""
+    from principia import litsrc
+    return max(litsrc.get(s).peak_mb / 1000 + margin_gb(margin), FLOOR_GB)
+
+
+def disk_refusal(s, margin=None):
+    """None when there is room to sync s, else the one-line refusal."""
+    free = shutil.disk_usage(paths.ROOT).free / 1e9
+    need = need_gb(s, margin)
+    if free < need:
+        return f"{s}: refusing to sync, {free:.1f} GB free < {need:.1f} GB needed (peak ~{need_gb(s, 0):.2f} GB + margin)"
+    return None
+
+
+def big_sources(names):
+    from principia import litsrc
+    return [s for s in names if litsrc.get(s).is_big()]
+
+
+def _stalest(lit, names):
+    """The big source with the oldest data (never synced counts as oldest)."""
+    def age(s):
+        a = status(lit, s)["age_days"]
+        return float("inf") if a is None else a
+    return max(names, key=age) if names else None
+
+
+def sync_all(lit, only=None, skip=None, as_json=False, out=None, big=False, rotate_big=False, margin_gb=None):
+    """Sync local sources one after another. Big ones (peak disk or download >= BIG_MB) are skipped unless --big, --only
+    names them, or --rotate-big picks the stalest one. Each source re-checks free disk first (peak + margin).
+    Failures are reported, never fatal. Returns (exit code, result dict)."""
     bad = [s for s in (list(only or []) + list(skip or [])) if s not in SYNC_ORDER]
     if bad:
         print(f"lit sync: unknown source(s) {bad}; one of: {', '.join(SYNC_ORDER)}", file=sys.stderr)
         return 2, {}
+    names = [s for s in SYNC_ORDER if (not only or s in only) and s not in (skip or ())]
+    bigs = big_sources(names)
+    skipped = []
+    if not only:
+        if rotate_big and not big:
+            pick = _stalest(lit, bigs)
+            skipped = [s for s in bigs if s != pick]
+            names = [s for s in names if s not in skipped]
+        elif not big:
+            skipped = bigs
+            names = [s for s in names if s not in skipped]
+    # small ones first, big ones last, one at a time
+    names = [s for s in names if s not in bigs] + [s for s in names if s in bigs]
+    from principia import litsrc
+
+    out = out or sys.stdout
 
     def say(m):
         print("  " + m, file=sys.stderr if as_json else out, flush=True)
 
     free0 = shutil.disk_usage(paths.ROOT).free / 1e9
-    res = {"free_gb_before": round(free0, 2), "sources": []}
+    res = {"free_gb_before": round(free0, 2), "sources": [], "skipped_big": [
+        {"source": s, "peak_mb": litsrc.get(s).peak_mb, "net_mb": litsrc.get(s).net_mb} for s in skipped]}
     p = (lambda m: None) if as_json else (lambda m: print(m, file=out, flush=True))
     p(f"lit sync: {len(names)} sources ({', '.join(names)}); {free0:.1f} GB free")
-    if free0 < MIN_FREE_GB:
-        p(f"lit sync: refusing, only {free0:.1f} GB free (< {MIN_FREE_GB} GB)")
+    if skipped:
+        show = ", ".join(f"{s} ~{max(litsrc.get(s).peak_mb, litsrc.get(s).net_mb)} MB" for s in skipped)
+        p(f"skipped (big): {show} - opt in: ./p lit sync --big, or ./p lit sync --only {skipped[0]}"
+          + ("" if rotate_big else ", or --rotate-big (one per run)"))
+    if free0 < FLOOR_GB:
+        p(f"lit sync: refusing, only {free0:.1f} GB free (< {FLOOR_GB} GB)")
         res.update(refused=True, free_gb_after=round(free0, 2))
         return 1, res
     for i, s in enumerate(names, 1):
@@ -303,7 +372,10 @@ def sync_all(lit, only=None, skip=None, as_json=False, out=sys.stdout):
         before = sum(_size(x) for x in ps)
         p(f"[{i}/{len(names)}] {s} ...")
         t0 = time.time()
-        ok, msg = _run_step(lit, s, say)
+        msg = disk_refusal(s, margin_gb)
+        ok = msg is None
+        if ok:
+            ok, msg = _run_step(lit, s, say)
         after = sum(_size(x) for x in footprint(lit, s)[0])
         row = {"source": s, "ok": ok, "seconds": round(time.time() - t0, 1), "size_mb": round(after / 1e6, 1),
                "delta_mb": round((after - before) / 1e6, 1), "message": msg}

@@ -33,14 +33,14 @@ Keyless sources:
   crossref    Crossref works (DOI metadata). Polite pool if [lit] crossref_mailto is set
   loogle      Loogle: Lean/Mathlib search by name and type pattern (e.g. "Nat.Prime, Nat.factorial")
   leansearch  LeanSearch: natural-language Mathlib search
-  fc          google-deepmind/formal-conjectures, plain-text grep over a local shallow clone of its .lean files
-              (declaration names + docstrings). `lit fc --sync` clones/pulls it into
+  fc          google-deepmind/formal-conjectures, plain-text grep over a local snapshot of its .lean files
+              (declaration names + docstrings). `lit sync --only fc` (or `lit fc --sync`) fetches it into
               ~/.cache/principia/formal-conjectures (env PRINCIPIA_EXT_DIR overrides the parent dir).
               Not network, not cached; `lit local` and `lit all` include it once the clone exists
-  oam         openai/math (OpenAI model-written manuscripts, unrefereed): grep over a local sparse clone of its
-              md + tex files only (never the ~1 GB of PDFs; `lit oam --sync`, ~150 MB, into
+  oam         openai/math (OpenAI model-written manuscripts, unrefereed): grep over a local snapshot of its
+              md + tex files only (never PDFs; `lit sync --only oam`, ~1 GB download, ~150 MB kept, into
               ~/.cache/principia/openai-math). Hits: path:line, manuscript title and date, snippet, GitHub link.
-              history.md / CONTENTS.md hits name the manuscript. Like fc: not cached, in `lit local`/`all` once cloned
+              history.md / CONTENTS.md hits name the manuscript. Like fc: not cached, in `lit local`/`all` once synced
   reservoir   Lean package registry (reservoir.lean-lang.org): package names, descriptions, keywords. The site
               has no search API (the package list is baked into its JS bundle), so the first use downloads that
               ~50 MB bundle once and keeps a slim index in log/lit_cache for 7 days. `owner/name` queries use
@@ -185,7 +185,7 @@ REASON_ORDER = ("no-gh", "gh-auth", "no-clone", "no-key", "not-cached", "auth-re
 
 def _code_from_message(msg):
     m = msg.lower()
-    if "no local clone" in m:
+    if "no local clone" in m or "no local snapshot" in m:
         return "no-clone"
     if "no key" in m or "needs a key" in m:
         return "no-key"
@@ -762,14 +762,13 @@ def src_leansearch(q, n, o):
 
 FC_REPO = "https://github.com/google-deepmind/formal-conjectures"
 FC_BRANCH = "main"
-MIN_FREE_GB = 3
 RESERVOIR = "https://reservoir.lean-lang.org"
 DECL = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|partial|unsafe)\s+)*"
                   r"(theorem|lemma|def|abbrev|structure|inductive|class|instance|axiom|opaque)\s+([^\s:({\[]+)")
 
 
 def ext_dir():
-    """Parent directory for local clones of external corpora (env PRINCIPIA_EXT_DIR overrides)."""
+    """Parent directory for local snapshots of external corpora (env PRINCIPIA_EXT_DIR overrides)."""
     return os.path.expanduser(os.environ.get("PRINCIPIA_EXT_DIR") or "~/.cache/principia")
 
 
@@ -788,22 +787,12 @@ def _dir_size(p):
     return tot
 
 
-STALE_HOURS = 12
-AUTO_TIMEOUT = 20
 STAMP = ".principia-sync"
 _autosynced = set()
 
 
 def _now():
     return time.time()
-
-
-def _stamp_write(d):
-    try:
-        with open(os.path.join(d, STAMP), "w") as f:
-            f.write(f"{_now():.0f}\n")
-    except OSError:
-        pass
 
 
 def _stamp_age_h(d):
@@ -814,73 +803,52 @@ def _stamp_age_h(d):
         return float("inf")
 
 
-def _pull(d, timeout):
-    """Shallow incremental update (fetch --depth 1 + hard reset: `pull --ff-only` fails on a moved shallow tip,
-    and the clones are read-only caches). Returns None on success, else a short reason."""
-    import shutil
-    import subprocess
-    git = shutil.which("git")
-    if not git:
-        return "git not found"
+FC_KEEP_EXT = (".lean", ".md", ".tex")
+
+
+def fc_keep(rel):
+    """Files of formal-conjectures that search reads (declarations, docs, text)."""
+    return rel.endswith(FC_KEEP_EXT) or rel.endswith("/text.txt")
+
+
+def oam_keep(rel):
+    """openai/math: md + tex only, never lean/ (~210k Lean files) or verification/ data (and no ~1 GB of PDFs)."""
+    return rel.endswith(OAM_TEXT) and not rel.startswith("lean/") and "/verification/" not in rel
+
+
+def _snapshot_sync(label, d, repo, keep, max_mb, free_floor_gb=None):
+    """Replace the local snapshot of `repo` in d (one status line). The old copy (a legacy git clone too) stays until the
+    new one is complete; then it is deleted. Disk need is checked by lit_cover before the step, not here."""
+    from principia import ghsnap
+    if os.path.basename(d) not in ("formal-conjectures", "openai-math"):  # we only ever replace our own cache dirs
+        return f"{label}: refusing to replace {d}"
+    legacy = os.path.isdir(os.path.join(d, ".git"))
     try:
-        for cmd in ([git, "-C", d, "fetch", "--depth", "1", "-q", "origin", "HEAD"],
-                    [git, "-C", d, "reset", "--hard", "-q", "FETCH_HEAD"]):
-            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
-            if r.returncode:
-                return (r.stderr.strip().splitlines() or ["git error"])[-1][:120]
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return type(e).__name__
-    return None
+        m = ghsnap.snapshot(repo, d, keep, max_mb=max_mb)
+    except ghsnap.SnapshotError as e:
+        return f"{label}: sync failed: {e}"
+    return (f"{label}: snapshot {m['commit'][:10] or '?'} of {repo}: {m['files']} files, {m['size_mb']:.0f} MB in {d}"
+            + (" (replaced the git clone)" if legacy else ""))
 
 
-def autosync(label, d):
-    """Search-time refresh: a clone older than STALE_HOURS gets a quick pull (once per process, ~20 s cap).
-    Never clones. On failure the stale copy is searched anyway, with one line on stderr."""
-    import shutil
-    if label in _autosynced or not os.path.isdir(os.path.join(d, ".git")):
+def snapshot_hint(label, d):
+    """Search-time note (stderr, once per process) when a snapshot is past its TTL. Never fetches."""
+    from principia import ghsnap, lit_cover
+    if label in _autosynced or not os.path.isdir(d):
         return
-    age = _stamp_age_h(d)
-    if age <= STALE_HOURS:
-        return
-    _autosynced.add(label)
-    if shutil.disk_usage(os.path.dirname(d)).free / 1e9 < MIN_FREE_GB:
-        err = f"less than {MIN_FREE_GB} GB free"
-    else:
-        err = _pull(d, AUTO_TIMEOUT)
-    if err is None:
-        _stamp_write(d)
-    else:
-        ago = "never synced" if age == float("inf") else f"last sync {age:.0f}h ago"
-        print(f"{label}: stale copy ({ago}), sync failed: {err}", file=sys.stderr)
+    age = ghsnap.age_days(d, _now())
+    if age is not None and age > lit_cover.STALE_DAYS:
+        _autosynced.add(label)
+        print(f"{label}: snapshot {age:.0f} d old (TTL {lit_cover.STALE_DAYS}); refresh with ./p lit sync --only {label}",
+              file=sys.stderr)
+
+
+autosync = snapshot_hint  # kept name: local_roots/src_* call it
 
 
 def fc_sync():
-    """git clone --depth 1 (or pull) formal-conjectures; returns one status line. Refuses on a nearly full disk."""
-    import shutil
-    import subprocess
-    d = fc_dir()
-    os.makedirs(os.path.dirname(d), exist_ok=True)
-    free = shutil.disk_usage(os.path.dirname(d)).free / 1e9
-    if free < MIN_FREE_GB:
-        return f"fc: refusing to sync, only {free:.1f} GB free (< {MIN_FREE_GB} GB)"
-    git = shutil.which("git")
-    if not git:
-        return "fc: git not found"
-    if os.path.isdir(os.path.join(d, ".git")):
-        e = _pull(d, 600)
-        if e:
-            return "fc: sync failed: " + e
-    else:
-        try:
-            r = subprocess.run([git, "clone", "--depth", "1", "-q", FC_REPO, d], capture_output=True, text=True,
-                               timeout=600)
-        except (OSError, subprocess.TimeoutExpired) as e:
-            return f"fc: sync failed: {type(e).__name__}"
-        if r.returncode:
-            return "fc: sync failed: " + (r.stderr.strip().splitlines() or ["git error"])[-1][:200]
-    _stamp_write(d)
-    n = sum(1 for _, _, fns in os.walk(d) for f in fns if f.endswith(".lean"))
-    return f"fc: synced {d} ({n} .lean files, {_dir_size(d) / 1e6:.0f} MB)"
+    """Snapshot formal-conjectures (tarball, no .git); returns one status line."""
+    return _snapshot_sync("fc", fc_dir(), "google-deepmind/formal-conjectures", fc_keep, 100)
 
 
 def _fc_units(root):
@@ -915,7 +883,7 @@ def _fc_units(root):
 def src_fc(q, n, o):
     root = fc_dir()
     if not os.path.isdir(root):
-        raise Unavailable("fc: no local clone; run `./p lit fc --sync` first (shallow clone, small)", "no-clone")
+        raise Unavailable("fc: no local snapshot; run `./p lit sync --only fc` first (small)", "no-clone")
     autosync("fc", root)
     terms = terms_of(q)
     need = _need(terms)
@@ -939,7 +907,6 @@ OAM_REPO = "https://github.com/openai/math"
 OAM_BRANCH = "main"
 OAM_MAX_MB = 150  # working tree (without .git)
 OAM_TEXT = (".md", ".tex")
-OAM_PATTERNS = ["*.md", "*.tex", "!/lean/", "!/**/verification/"]  # lean/ is ~210k Lean files; verification/ data
 OAM_DATE = re.compile(r"^(.*?)-((?:January|February|March|April|May|June|July|August|September|October|November|December)"
                       r"-\d{1,2}-\d{4})$")
 MONTHS = "January February March April May June July August September October November December".split()
@@ -949,58 +916,9 @@ def oam_dir():
     return os.path.join(ext_dir(), "openai-math")
 
 
-def _tree_mb(d):
-    return sum(_dir_size(os.path.join(d, x)) for x in os.listdir(d) if x != ".git") / 1e6
-
-
 def oam_sync():
-    """Blobless sparse shallow clone of openai/math (md + tex only; the repo is ~1 GB of PDFs). One status line.
-    Blob sizes/contents outside the sparse set are never requested: names come from ls-tree --name-only."""
-    import shutil
-    import subprocess
-    d = oam_dir()
-    os.makedirs(os.path.dirname(d), exist_ok=True)
-    free = shutil.disk_usage(os.path.dirname(d)).free / 1e9
-    if free < MIN_FREE_GB:
-        return f"oam: refusing to sync, only {free:.1f} GB free (< {MIN_FREE_GB} GB)"
-    git = shutil.which("git")
-    if not git:
-        return "oam: git not found"
-
-    def run(*cmd):
-        return subprocess.run([git, *cmd], capture_output=True, text=True, timeout=900)
-
-    def err(r):
-        return (r.stderr.strip().splitlines() or ["git error"])[-1][:200]
-    try:
-        if os.path.isdir(os.path.join(d, ".git")):
-            e = _pull(d, 900)
-            if e:
-                return "oam: sync failed: " + e
-        else:
-            r = run("clone", "--filter=blob:none", "--no-checkout", "--depth", "1", "-q", OAM_REPO, d)
-            if r.returncode:
-                shutil.rmtree(d, ignore_errors=True)
-                return "oam: sync failed: " + err(r)
-            for cmd in (("sparse-checkout", "init", "--no-cone"),
-                        ("sparse-checkout", "set", "--no-cone", *OAM_PATTERNS)):  # before checkout: fetch only these
-                r = run("-C", d, *cmd)
-                if r.returncode:
-                    shutil.rmtree(d, ignore_errors=True)
-                    return "oam: sync failed: " + err(r)
-            r = run("-C", d, "checkout", "HEAD")
-            if r.returncode:
-                shutil.rmtree(d, ignore_errors=True)
-                return "oam: sync failed: " + err(r)
-            mb = _tree_mb(d)
-            if mb > OAM_MAX_MB:
-                shutil.rmtree(d, ignore_errors=True)
-                return f"oam: aborted and removed, checkout is {mb:.0f} MB (> {OAM_MAX_MB} MB)"
-    except (OSError, subprocess.TimeoutExpired) as e:
-        return f"oam: sync failed: {type(e).__name__}"
-    _stamp_write(d)
-    n = sum(1 for _ in _oam_files(d))
-    return f"oam: synced {d} ({n} md/tex files, {_tree_mb(d):.0f} MB working tree, {_dir_size(d) / 1e6:.0f} MB with .git)"
+    """Snapshot openai/math: md + tex only from the streamed tarball (~1 GB download, ~150 MB kept)."""
+    return _snapshot_sync("oam", oam_dir(), "openai/math", oam_keep, OAM_MAX_MB)
 
 
 def _oam_files(root):
@@ -1035,7 +953,7 @@ LINK = re.compile(r"\[([^\]]+)\]\((preprints/([^/)]+)/[^)]*)\)")
 def src_oam(q, n, o):
     root = oam_dir()
     if not os.path.isdir(root):
-        raise Unavailable("oam: no local clone; run `./p lit oam --sync` first (sparse md/tex clone, ~150 MB)", "no-clone")
+        raise Unavailable("oam: no local snapshot; run `./p lit sync --only oam` first (md/tex snapshot, ~150 MB, ~1 GB download)", "no-clone")
     autosync("oam", root)
     terms = terms_of(q)
     need = _need(terms)
@@ -2948,12 +2866,12 @@ def gh_fallback(source, q, n):
     """fc/oam without a local clone: search the upstream repo through gh (one note line on stderr)."""
     repo = GH_FALLBACK[source]
     print(f"{source}: no local clone; falling back to GitHub code search on {repo} "
-          f"(`./p lit {source} --sync` for the full local grep)", file=sys.stderr)
+          f"(`./p lit sync --only {source}` for the full local grep)", file=sys.stderr)
     try:
         out = gh_code(q, n, repo=repo, ext="lean" if source == "fc" else "md")
     except Unavailable as e:
         code, text = classify("gh", e)
-        raise Unavailable(f"{e}; no local clone either: run `./p lit {source} --sync`", code,
+        raise Unavailable(f"{e}; no local snapshot either: run `./p lit sync --only {source}`", code,
                           f"no clone; gh fallback failed: {text}") from None
     for h in out:
         h["source"], h["label"] = source, GH_LABEL
@@ -3520,13 +3438,19 @@ def _fmt_full_plain(h, ab, ind, full, width):
     return line + "\n" + textwrap.fill(text, width=max(width - 2, 40), initial_indent=ind, subsequent_indent=ind)
 
 
+def _snap_age(label, d):
+    from principia import ghsnap
+    a = ghsnap.age_days(d, _now())
+    return "present" + ("" if a is None else f", {a:.0f} d old" + (f" (stale: ./p lit sync --only {label})" if a > 7 else ""))
+
+
 def ready(source):
     if source in KEYS:
         return "key configured" if key_for(source) else "no key configured"
     if source == "fc":
-        return "keyless, local clone " + ("present" if os.path.isdir(fc_dir()) else "missing (lit fc --sync)")
+        return "keyless, local snapshot " + (_snap_age("fc", fc_dir()) if os.path.isdir(fc_dir()) else "missing (lit sync --only fc)")
     if source == "oam":
-        return "keyless, local clone " + ("present" if os.path.isdir(oam_dir()) else "missing (lit oam --sync)")
+        return "keyless, local snapshot " + (_snap_age("oam", oam_dir()) if os.path.isdir(oam_dir()) else "missing (lit sync --only oam)")
     if source in LABELS:
         return LABELS[source] + ": keyless" + (", needs `gh` CLI (authenticated)" if source in GH_ALIASES else "")
     if source == "reservoir":
@@ -3888,6 +3812,9 @@ def main(argv=None):
     ap.add_argument("--slow", action="store_true")
     ap.add_argument("--only", metavar="A,B", help="sync: only these sources (fc,oam,sc,pa,ccc,md,reservoir,aac,stacks,corpus)")
     ap.add_argument("--skip", metavar="A,B", help="sync: leave these sources out")
+    ap.add_argument("--big", action="store_true", help="sync: include the big sources (oam, stacks), one at a time")
+    ap.add_argument("--rotate-big", action="store_true", help="sync: after the small ones, refresh only the stalest big source")
+    ap.add_argument("--margin-gb", type=float, metavar="GB", help="sync: free disk kept beyond a source's peak (default 1, env PRINCIPIA_SYNC_MARGIN_GB)")
     ap.add_argument("--all", action="store_true", help="sync: every source (the default)")
     ap.add_argument("--deadline", type=float, metavar="SECONDS",
                     help="all: overall time limit; unfinished sources are skipped as timeout (default 60, --slow 240)")
@@ -3921,7 +3848,8 @@ def main(argv=None):
     if a.source == "sync":
         from principia import lit_cover
         split = lambda v: [x for x in (v or "").split(",") if x]  # noqa: E731
-        rc, res = lit_cover.sync_all(sys.modules[__name__], split(a.only) or None, split(a.skip), as_json=a.json)
+        rc, res = lit_cover.sync_all(sys.modules[__name__], split(a.only) or None, split(a.skip), as_json=a.json,
+                                    big=a.big, rotate_big=a.rotate_big, margin_gb=a.margin_gb)
         if a.json:
             print(json.dumps({"query": "", "source": "sync", "sources": [r["source"] for r in res.get("sources", [])],
                               "hits": [], "scanned": [r["source"] for r in res.get("sources", []) if r["ok"]],
@@ -4012,7 +3940,9 @@ def main(argv=None):
         if a.source not in ("fc", "oam"):
             print("lit: --sync applies to the fc, oam, pa, ccc, md, sc, aac and stacks sources only", file=sys.stderr)
             return 2
-        msg = fc_sync() if a.source == "fc" else oam_sync()
+        from principia import lit_cover
+        need = lit_cover.disk_refusal(a.source)
+        msg = need or (fc_sync() if a.source == "fc" else oam_sync())
         print(msg)
         return 1 if ("refusing" in msg or "aborted" in msg or "failed" in msg or "not found" in msg) else 0
     if a.source == "audit":
