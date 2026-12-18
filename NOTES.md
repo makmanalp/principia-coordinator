@@ -865,3 +865,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-18 · Dingus131 (thinking) · none · done ($6.11) · tower21-split n-a57ff0607a: cells 35,36 are arm merges; class misses S at cells 19-55 (all rays); cell 78 residual stated; drafts in work/tower21-split/DRAFTS.md
 - 2026-12-18 · Sorbet173 (lean) · tower21-merge · landed ($0.57) · D0+D1 landed SameCofactorCashTwentyOneMerge (check 572969a7b8594609ab4c40434beba688); addendum on n-a57ff0607a
 - 2026-12-18 · Pandoro155 (lean) · lean-b49970a55500 · landed ($1.11) · NestedResidueMultiplicity.lean: pair_count_le_396 (+general, +448 for Q<=462), check a8a35b53, n-70dcbee8ab
+- 2026-12-18 · Pandoro156 (lean) · lean-caaedbdd94f4 · landed ($1.62) · QuotaPruneBias.lean: abstract single-prune Ed bias bound, bucket + state level, first try (check f170f93a, n-7795293a95)
