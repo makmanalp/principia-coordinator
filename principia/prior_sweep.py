@@ -2,7 +2,7 @@
 
   principia prior --sweep [--since ISO | --since-last] [--min-score S] [--authors all|others|mali]
                           [--out FILE] [--resume] [--order IDS_FILE [--only-listed]] [--jargon on|off]
-                          [--keep-offtopic] [--show-filtered] [--workers 1|2]
+                          [--keep-offtopic] [--with-project] [--show-filtered] [--workers 1|2]
 
 --jargon off: skip the second (jargon-translated) pass; default on: each note is ranked raw and with project terms swapped for
 outside terms (principia/jargon.py, from docs/ROSETTA.md), the better score kept, column `pass` = raw|jargon.
@@ -110,14 +110,14 @@ def _note_index():
     return notefetch.load_index()
 
 
-def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None):
+def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit_only=True):
     """-> (score, best_paper, link, why, second_paper, second_score, pass).
 
     Two passes: the raw text, and the text with project terms swapped for outside terms (principia/jargon.py,
     from docs/ROSETTA.md); the better top score wins per note. pass is "raw" or "jargon"; when jargon wins, `why`
     ends with the substitutions used. No substitution found: one pass only."""
     from principia import corpus, unified
-    base = prior_fn or (corpus.unified_prior if unified.engine() == "unified" else corpus.prior)
+    base = prior_fn or ((lambda t, n: corpus.unified_prior(t, n, lit_only=lit_only)) if unified.engine() == "unified" else corpus.prior)
     if ontopic:  # ask for more rows, drop off-topic papers (Collatz-Wielandt, tensor spectra), keep the top 2 of the rest
         from principia import ontopic as ot
 
@@ -172,18 +172,18 @@ def _run_job(n):
     return _JOB(n)
 
 
-def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic):
+def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):
     """Fetch and rank one note (runs in a worker process when --workers > 1). -> result tuple, or the exception."""
     try:
         text = with_retry(body_fn or fetch_body, n["id"], **retry)
         drop = []
-        return rank_note(text, prior_fn, jargon, ontopic, drop) + (drop,)
+        return rank_note(text, prior_fn, jargon, ontopic, drop, lit_only) + (drop,)
     except Exception as e:  # noqa: BLE001
         return e
 
 
 def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", state_path=None, search=None,
-          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True, ontopic=False, dropped=None, workers=1, wins_out=None):
+          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True, ontopic=False, dropped=None, workers=1, wins_out=None, lit_only=True):
     """Return (rows_over_threshold, n_swept, scores, new_state).
 
     With tsv_path the sweep is incremental: after every note its candidate row is appended to that TSV and the
@@ -204,7 +204,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     wins = collections.Counter(st.get("wins") or {}) if since_last else collections.Counter()  # best paper -> notes it topped over min_score; kept in the state file until the sweep finishes, so a resumed run keeps damping
     t0, clock = (clock or time.time)(), clock or time.time
     global _JOB
-    _JOB = lambda n: _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic)  # noqa: E731
+    _JOB = lambda n: _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only)  # noqa: E731
     pool = None
     if workers > 1 and len(notes) > workers and prior_fn is None:  # fork: each worker opens its own index connection
         import multiprocessing
@@ -272,7 +272,7 @@ def tsv(rows):
 
 
 def main(argv):
-    o = dict(workers=1, since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None, order=None, only=False, jargon=True, ontopic=True, show=False)
+    o = dict(workers=1, since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None, order=None, only=False, jargon=True, ontopic=True, show=False, lit_only=True)
     it = iter(argv)
     for a in it:
         if a == "--since":
@@ -291,6 +291,8 @@ def main(argv):
             o["workers"] = max(1, min(2, int(next(it, 1))))
         elif a == "--jargon":
             o["jargon"] = next(it, "on") != "off"
+        elif a == "--with-project":
+            o["lit_only"] = False
         elif a == "--keep-offtopic":
             o["ontopic"] = False
         elif a == "--show-filtered":
@@ -311,7 +313,7 @@ def main(argv):
     out = o["out"] or str(paths.LOG / "prior_sweep_candidates.tsv")
     dropped, wins = [], {}
     try:
-        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"], ontopic=o["ontopic"], dropped=dropped, workers=o["workers"], wins_out=wins)
+        rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"], ontopic=o["ontopic"], dropped=dropped, workers=o["workers"], wins_out=wins, lit_only=o["lit_only"])
     except Exception as e:  # noqa: BLE001
         print(f"prior --sweep: {type(e).__name__}: {e} (progress so far is saved; re-run to resume)", file=sys.stderr)
         return 1

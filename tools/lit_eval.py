@@ -7,7 +7,7 @@ Each query line: {"query", "source_scope", "expect": [id or title substrings, ca
 fields: "why" (what it guards against), "group" (extra summary row), "args" (more `./p lit` arguments, e.g. ["--kind","statement"]),
 "private" (needs local-only data such as notes and work memos; skipped with --public), "title_copy" (a sanity-floor query copied
 from the title), "all_match" ({hit field: substring}: every hit must match, else a violation; then "expect" may be []),
-"no_flag" ({"flag": substring, "top": k}: no hit among the first k carries that red flag, e.g. "claims full proof"), "max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "avoid" ([substrings]:
+"min_score" (number: the first right hit's `score` must reach it; for `prior` rows, the sweep's --min-score), "max_rank" (the first right hit must rank at most this), "no_flag" ({"flag": substring, "top": k}: no hit among the first k carries that red flag, e.g. "claims full proof"), "max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "avoid" ([substrings]:
 none may rank above the first right hit; with no "expect", none may appear in the first --n). A violated check scores rank 0. A hit is right when any expect
 string occurs in the hit's identity fields (title, id, key, library_key, url, name, tag; never the snippet). Score per query = rank of the
 first right hit (1-based) among the first --n hits; per scope: hit@1 / @5 / @10 and MRR. Offline scopes only unless --live
@@ -109,6 +109,12 @@ def violation(q, hits, rank):
         c = sum(1 for h in hits if any(x in identity(h) for x in alts))
         if c > k:
             return f"{c} hits match {sub!r} (max {k})"
+    if rank and q.get("max_rank") and rank > q["max_rank"]:
+        return f"right hit ranks {rank}, wanted at most {q['max_rank']}"
+    if rank and q.get("min_score") is not None:
+        sc = hits[rank - 1].get("score")
+        if sc is None or float(sc) < float(q["min_score"]):
+            return f"right hit scores {sc}, wanted at least {q['min_score']}"
     nf = q.get("no_flag")
     if nf:
         for r, h in enumerate(hits[:int(nf.get("top", 3))], 1):

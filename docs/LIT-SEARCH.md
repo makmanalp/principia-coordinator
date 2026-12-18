@@ -69,7 +69,10 @@ numbered statements, abstracts and titles of the corpus papers, and lists projec
 phrases (a note id: earlier notes by other authors only; free text: notes by anyone). Use it first, then search by hand.
 Free text with no claim marker (no number, no "theorem"/"we prove") is searched sentence by sentence. Paper rows weigh
 quality more than `lit local` does (`PRIOR_QW` 2.5 vs 0.6: "is this known?" favours vouched work). `--json` prints
-`{claims, constants, hits, notes}` (hits carry `red_flags`).
+`{claims, constants, hits, notes}` (hits carry `red_flags`). Claim searches run in two lanes (#316): literature (corpus papers and their
+twins) and project (atlas, fc, stacks), each with its own top slots, so the project's own statements, written in a note's
+vocabulary, cannot crowd the papers out. `--lit-only` drops the project lane and ranks papers with the sweep's weights
+(`corpus.LIT_LANE`: quality weight 1.0, top 6 per claim, weight cap 20); the sweep always does (`--with-project` undoes it).
 
 - **What it is good at:** a constant a paper prints in its abstract or extracted statements (`x^0.84` ~ Krasikov–Lagarias
   2003), a distinctive phrase, an earlier project note that already said the same thing (it would have caught all four

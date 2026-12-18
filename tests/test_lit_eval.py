@@ -76,3 +76,15 @@ def test_prior_scope_and_no_flag():
     assert r["rank"] == 1
     r = le.run_query(dict(query="n-2", source_scope="prior", target="notes", expect=["n-1"]), 10, runner=run)
     assert r["rank"] == 1
+
+
+def test_min_score_and_max_rank_checks():
+    """backlog #316: prior rows can demand that the right paper tops the list (max_rank) and reaches the sweep's --min-score."""
+    hits = [{"title": "Other 2020", "score": 40.0}, {"title": "Leen 2026", "score": 25.0}]
+    q = dict(query="n-x", source_scope="prior", expect=["leen"], min_score=30)
+    assert le.violation(q, hits, 2).startswith("right hit scores 25.0")
+    assert not le.violation(dict(q, min_score=20), hits, 2)
+    assert le.violation(dict(q, min_score=20, max_rank=1), hits, 2).startswith("right hit ranks 2")
+    assert not le.violation(dict(q, min_score=30, max_rank=1), [dict(hits[1], score=32.0)], 1)
+    assert le.violation(dict(query="n-x", source_scope="prior", expect=["leen"]), [{"title": "Leen 2026"}], 1) == ""  # no min_score asked
+    assert le.violation(q, [{"title": "Leen 2026"}], 1)  # asked, but the hit has no score

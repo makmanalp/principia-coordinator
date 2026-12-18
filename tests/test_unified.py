@@ -478,3 +478,40 @@ def test_prior_claim_search_leaves_common_words_out_of_match(tmp_path, monkeypat
     assert ix.prune_common(["common", "words", "again", "paper", "about", "title"]) != []  # only common words: the rarest stay
     assert len(ix.prune_common(["common", "words", "again", "paper", "about", "title"])) >= U.DF_KEEP
     ix.close()
+
+
+def test_prior_lanes_keep_project_statements_out_of_the_literature_slots(tmp_path, monkeypatch):
+    """backlog #316: one claim search over every source took the top 3 per claim, and [atlas] statements (written in the
+    note's own vocabulary) took all of them, so the paper that really covers the claim never scored (the calibration pair
+    fell from 48 to 21.7). The literature lane has its own slots; lit_only leaves the project lane (atlas, fc, stacks) out."""
+    from principia import corpus
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(tmp_path / "u.sqlite"))
+    b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
+    b.insert(_paper("LEEN", "D. Leen (2026) Pair absorption for the synchronized walk", "canonical absorption of every integer pair by time t"))
+    for i in range(60):  # filler, so that the claim's words are not "common" (PRINCIPIA_DF_MAX prunes words in >30% of records)
+        b.insert(_paper(f"F{i}", f"Filler paper {i} on unrelated sequences", f"sequence number {i} theory of partitions"))
+    for i in range(8):  # the project's own statements, closer to the note's wording than the paper is
+        b.insert(record("atlas", f"S{i}", "statement", "sufficient-condition", trust="unreviewed",
+                        title=f"Issuer absorption pair row {i}", text="issuer pair absorption merged measure canonical row " + "pair absorption " * 6))
+    b.stats = b.regroup()
+    b.close()
+
+    class Idx:
+        recs = [{"key": "LEEN", "citation": "David Leen (2026) Pair absorption"}]
+
+        def const_matches(self, consts):
+            return []
+    monkeypatch.setattr(corpus, "load", lambda: Idx())
+    text = "We prove that issuer pair absorption merged measure canonical holds for 4244 rows."
+    both, _, _ = corpus.unified_prior(text, 20)
+    lit, _, _ = corpus.unified_prior(text, 20, lit_only=True)
+    names = lambda rows: [r.get("citation", "") for r, _s, _w in rows]  # noqa: E731
+    assert any(c.startswith("[atlas") for c in names(both)) and any("Leen" in c for c in names(both)), names(both)
+    assert names(lit) and not any(c.startswith("[atlas") for c in names(lit)), names(lit)
+    assert "Leen" in names(lit)[0]
+
+
+def test_round_numbers_are_not_constants():
+    """18 Dec sweep: '10000' in a compute note matched a paper's constants list. Round integers are not constants."""
+    from principia import corpus
+    assert corpus.constants_of("We ran 10000 trials, 200000 steps and 17087915 odd terms; 123000 too.") == ["17087915", "123000"]

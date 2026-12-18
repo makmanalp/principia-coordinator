@@ -1,7 +1,7 @@
 """corpus: ranked local search over the prior-art index work/corpus/INDEX.jsonl (local-only, may be missing).
 
 usage: principia lit corpus "<query>" [--n N] [--brief|--long] [--fulltext] [--json]
-       principia prior <note-id | "free text"> [--n N] [--no-refresh] [--json]
+       principia prior <note-id | "free text"> [--n N] [--no-refresh] [--json] [--lit-only]
        principia prior --sweep [--since ISO|--since-last] [--min-score S] [--authors all|others|mali] [--out FILE]
        (the sweep lives in principia/prior_sweep.py; procedure in docs/PRIOR-SWEEP.md)
 
@@ -858,6 +858,8 @@ def constants_of(text):
             continue
         if "." not in s and (len(s) == 4 or 1900 <= int(s) <= 2100):
             continue
+        if "." not in s and len(s.rstrip("0")) < 3:
+            continue  # 10000, 200000: a round number, not a constant (it "matched" a paper's constants list in the 18 Dec sweep)
         s = s.strip(".")
         if s and s not in out:
             out.append(s)
@@ -952,11 +954,23 @@ def prior(text, n=8):
     return [(idx.recs[i], a["score"], a["why"]) for i, a in ranked], consts, claims
 
 
-def prior_weight(score):
-    """Claim-match weight of one unified hit: 0.4 per point up to 12 (so --min-score thresholds keep their meaning),
-    then 0.05 per point: the cap no longer ties every strong match at 4.8, and the unified score already carries
-    the quality weight and the full-proof-claim demotion, so ties break toward the better-vouched work."""
-    return 0.4 * min(score, 12) + 0.05 * max(0.0, score - 12)
+def prior_weight(score, cap=12):
+    """Claim-match weight of one unified hit: 0.4 per point up to `cap`, then 0.05 per point: the cap no longer ties every
+    strong match at 4.8, and the unified score already carries the quality weight and the full-proof-claim demotion,
+    so ties break toward the better-vouched work. The literature lane uses LIT_CAP (see LIT_LANE)."""
+    return 0.4 * min(score, cap) + 0.05 * max(0.0, score - cap)
+
+
+# Claim searches run in two lanes (backlog #316). The literature lane is papers and their twins (corpus, aac, oam, sc, md, ccc,
+# pa, reservoir): its own top-NN per claim, a lower quality weight (the vouched survey papers Tao/Lagarias/Guy no longer win
+# every note) and a higher weight cap (a strong statement match counts more than a weak one). The project lane (atlas, fc, stacks:
+# the project's own statements, Lean declarations, Stacks lemmas) is searched on its own, so it can no longer fill the literature
+# slots; `lit_only=True` (the sweep, `prior --lit-only`) leaves it out. Before this, one search over every source took the
+# top 3 per claim and the [atlas] statements, written in the note's own vocabulary, took them: the two calibration
+# true positives fell from 48/38 to 21.7/15.5 (PRIOR-SWEEP.md).
+LIT_SOURCES = ("corpus", "aac", "oam", "sc", "md", "ccc", "pa", "reservoir")
+PROJECT_SOURCES = ("atlas", "fc", "stacks")
+LIT_LANE = dict(nn=6, qw=1.0, cap=20)
 
 
 _CLAIM_CACHE = {}
@@ -975,13 +989,19 @@ def _db_sig(path):
         return (str(path), 0, 0, 0)
 
 
-def _claim_hits(ix, bykey, cl, qt, nn):
-    """[(record id, record, weight, why)] for one claim sentence searched in every local source (see unified_prior)."""
+def _claim_hits(ix, bykey, cl, qt, nn, lane="lit"):
+    """[(record id, record, weight, why)] for one claim sentence searched in one lane's local sources (see unified_prior)."""
     from principia import unified
     out = []
     from principia import unified_parts
+    if lane == "lit":
+        srcs, qw, cap = LIT_SOURCES, LIT_LANE["qw"], LIT_LANE["cap"]
+    elif lane == "lit-canon":
+        srcs, qw, cap = LIT_SOURCES, unified.PRIOR_QW, 12
+    else:
+        srcs, qw, cap = tuple(s for s in unified.LOCAL_SOURCES if s not in LIT_SOURCES), unified.PRIOR_QW, 12
     with unified_parts.route("prior"):  # the plain scoring ranks claim sentences better (#297)
-        found = ix.search(cl, nn, {"source": ",".join(unified.LOCAL_SOURCES)}, qw=unified.PRIOR_QW)
+        found = ix.search(cl, nn, {"source": ",".join(srcs)}, qw=qw)
     for h in found:
         if h["source"] == "corpus":
             rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
@@ -993,7 +1013,7 @@ def _claim_hits(ix, bykey, cl, qt, nn):
             rid = twin[0] if rec else h["id"]
         rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
                       "abstract": h.get("snippet") or ""}
-        out.append((rid, rec, prior_weight(h["score"]),
+        out.append((rid, rec, prior_weight(h["score"], cap),
                     f"claim \"{cl[:70]}\" ~ {h.get('snippet_label') or 'text'}: {around(h.get('snippet') or '', qt, 110)}"))
     return out
 
@@ -1012,11 +1032,12 @@ def const_hits(idx, consts):
     return out
 
 
-def unified_prior(text, n=8):
+def unified_prior(text, n=8, lit_only=False):
     """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
     claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
     reservoir), so a note can match a Stacks lemma or an aac theorem. Rows are (record, score, why) as in prior();
-    a non-corpus record is a dict with citation = title, key = unified id (corpus.link() shows the id)."""
+    a non-corpus record is a dict with citation = title, key = unified id (corpus.link() shows the id).
+    lit_only: leave the project lane (atlas, fc, stacks) out, as the sweep does: those are not literature."""
     from principia import unified
     idx = load()
     consts = constants_of(text)
@@ -1053,18 +1074,19 @@ def unified_prior(text, n=8):
             qt = tokens(cl)
             if len(qt) < 3:
                 continue
-            nn = 6 if len(claims) <= 2 else 3
-            ck = (sig, cl, nn)
-            hits = _CLAIM_CACHE.get(ck)
-            if hits is None:  # the same sentence recurs across passes (raw/jargon) and notes of one sweep
-                if ix is None:
-                    ix = unified.Index()
-                hits = _claim_hits(ix, bykey, cl, qt, nn)
-                if len(_CLAIM_CACHE) > 6000:
-                    _CLAIM_CACHE.clear()
-                _CLAIM_CACHE[ck] = hits
-            for rid, rec, w, why in hits:
-                add(rid, rec, w, why)
+            for lane in ("lit",) if lit_only else ("lit-canon", "project"):
+                nn = LIT_LANE["nn"] if lane == "lit" else (6 if len(claims) <= 2 else 3)
+                ck = (sig, cl, nn, lane)
+                hits = _CLAIM_CACHE.get(ck)
+                if hits is None:  # the same sentence recurs across passes (raw/jargon) and notes of one sweep
+                    if ix is None:
+                        ix = unified.Index()
+                    hits = _claim_hits(ix, bykey, cl, qt, nn, lane)
+                    if len(_CLAIM_CACHE) > 6000:
+                        _CLAIM_CACHE.clear()
+                    _CLAIM_CACHE[ck] = hits
+                for rid, rec, w, why in hits:
+                    add(rid, rec, w, why)
     finally:
         if ix is not None:
             ix.close()
@@ -1106,7 +1128,7 @@ def prior_main(argv):
     if "--sweep" in argv:
         from principia import prior_sweep
         return prior_sweep.main(argv)
-    n, args, refresh, engine, as_json = 8, [], True, None, False
+    n, args, refresh, engine, as_json, lit_only = 8, [], True, None, False, False
     it = iter(argv)
     for a in it:
         if a == "--json":
@@ -1117,6 +1139,8 @@ def prior_main(argv):
             n = int(next(it, 8))
         elif a == "--no-refresh":
             refresh = False
+        elif a == "--lit-only":
+            lit_only = True
         elif a in ("-h", "--help"):
             print(__doc__)
             return 0
@@ -1135,7 +1159,7 @@ def prior_main(argv):
         if engine:
             os.environ["PRINCIPIA_LIT_ENGINE"] = engine
         # the unified index (quality weight, claim demotion, every local source) when built; --engine old: corpus FTS
-        rows, consts, claims = (unified_prior if unified.engine() == "unified" else prior)(text, n)
+        rows, consts, claims = (unified_prior(text, n, lit_only=lit_only) if unified.engine() == "unified" else prior(text, n))
     except Missing as e:
         print(e, file=sys.stderr)
         return 1

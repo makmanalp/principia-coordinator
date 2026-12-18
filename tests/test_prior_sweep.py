@@ -374,3 +374,15 @@ def test_one_paper_number_counts_once():
     hits = corpus.const_hits(Idx(), ["1.253142", "1.2532", "1.252977987", "7"])
     assert [h[3].split()[1] for h in hits] == ["1.253142", "7"]  # the integer is its own value
     assert hits[0][2] == 5 + 4 * 0.5  # weight follows the shorter side (1.253: four digits), not the note's nine
+
+
+def test_sweep_ranks_literature_only_unless_asked(monkeypatch):
+    """backlog #316: the sweep checks notes against literature; atlas/fc/stacks statements are searched only with --with-project."""
+    from principia import corpus, unified
+    monkeypatch.setattr(unified, "engine", lambda: "unified")
+    seen = []
+    monkeypatch.setattr(corpus, "unified_prior", lambda t, n=8, lit_only=False: (seen.append(lit_only), ([], [], []))[1])
+    ps.rank_note("x", jargon=False)
+    ps.rank_note("x", jargon=False, lit_only=False)
+    assert seen == [True, False]
+    assert "--with-project" in ps.__doc__
