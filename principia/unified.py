@@ -36,10 +36,10 @@ from pathlib import Path
 from principia import idents, textfold
 from principia.credibility import title_notice
 
-SCHEMA_VERSION = "1"
+SCHEMA_VERSION = "2"  # 2: body table detail=full (detail=column made bm25(body) 0 for every row, #296)
 SIGNALS_VERSION = "s5"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
 W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
-W_BODY, BODY_CAP = 0.5, 8.0
+W_BODY, BODY_CAP = 0.1, 8.0  # W_BODY was 0.5 while body bm25 was always 0 (#296); 0.1: neutral on eval v2, 0.5 hurt prior
 QW = 0.6
 TEXT_MAX = 8000          # characters of a record's text indexed in fts (the rest of a memo goes to body chunks)
 STMT_FTS_MAX = 0         # characters of a paper's statements put in the paper's own fts row (each statement is also its own record). A long list
@@ -78,8 +78,7 @@ CREATE INDEX IF NOT EXISTS idmap_sv ON idmap(scheme, value);
 CREATE INDEX IF NOT EXISTS idmap_rid ON idmap(rid);
 CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(title, text, statements, tags, tokenize='porter unicode61',
   content='', contentless_delete=1);
-CREATE VIRTUAL TABLE IF NOT EXISTS body USING fts5(text, tokenize='porter unicode61', content='', contentless_delete=1,
-  detail=column);
+CREATE VIRTUAL TABLE IF NOT EXISTS body USING fts5(text, tokenize='porter unicode61', content='', contentless_delete=1);
 CREATE TABLE IF NOT EXISTS chunks(rowid INTEGER PRIMARY KEY, rid TEXT, path TEXT, start INT, len INT);
 CREATE INDEX IF NOT EXISTS chunks_rid ON chunks(rid);
 CREATE INDEX IF NOT EXISTS chunks_path ON chunks(path);
@@ -137,7 +136,7 @@ def terms_of(q):
 
 def _term(t):
     """One query term as an FTS5 expression. A term the tokenizer splits (erdos_1, pro-etale) becomes an AND of its
-    parts, not a quoted phrase: phrase queries fail on the detail=column body table, and the error used to empty the
+    parts, not a quoted phrase: phrase queries failed on the old detail=column body table, and the error used to empty the
     whole search."""
     parts = re.findall(r"[^\W_]+", t)  # the unicode61 tokenizer splits on "_" too
     if len(parts) <= 1:
@@ -626,8 +625,6 @@ class Builder:
             self.db.execute("PRAGMA journal_mode=WAL")
         from principia import unified_parts  # partitioned index (flag PRINCIPIA_INDEX=v2 at build, or already built)
         self.parts = unified_parts.build_wanted(self.db)
-        if self.parts:
-            unified_parts.pre_schema(self.db)
         self.db.executescript(SCHEMA)
         self.db.execute("INSERT OR REPLACE INTO meta VALUES('schema',?)", (SCHEMA_VERSION,))
         if self.parts:

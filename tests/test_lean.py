@@ -121,3 +121,12 @@ def test_cli_decls_show_ls_grep(fake, capsys, tmp_path):
     assert "Row314CompFiveGraph.lean:12:" in out
     L.main(["get", "Row314Other", "--out", str(tmp_path / "o.lean")])
     assert (tmp_path / "o.lean").read_text().startswith("theorem t")
+
+
+def test_grep_bad_regex_and_fixed(fake, capsys):
+    # '(2^' crashed with a re.PatternError traceback (#270)
+    with pytest.raises(SystemExit) as e:
+        L.main(["grep", "(2^", "--files", "*Row314*", "--fetch"])
+    assert "not a valid regex" in str(e.value) and "--fixed" in str(e.value)
+    L.main(["grep", "compFive(", "--fixed", "--files", "*Row314*", "--fetch"])
+    capsys.readouterr()  # literal match: no crash, whatever it finds

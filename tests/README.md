@@ -28,4 +28,4 @@ Slow tests: add `"test_x.py::test_name"` to `SLOW` in `tests/conftest.py` (param
 Regression rule (17 Dec): every bug or miss we fix gets a case that would have caught it. For search, scoring and
 ranking (lit, prior, sweeps, unified index), add a line to `tests/eval/lit_queries.jsonl` and check it with
 `python3 -I tools/lit_eval.py`. For everything else, add a pytest. A case that can't pass yet goes in as a known miss.
-No existing eval row may drop.
+No existing eval row may drop. Breakages too (user, 18 Dec): when a change breaks an eval row or a test, or something breaks in use, add a new focused case for that exact breakage (the input that broke) alongside the fix, so the same break can't come back unnoticed.

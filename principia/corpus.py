@@ -968,7 +968,10 @@ def _claim_hits(ix, bykey, cl, qt, nn):
     """[(record id, record, weight, why)] for one claim sentence searched in every local source (see unified_prior)."""
     from principia import unified
     out = []
-    for h in ix.search(cl, nn, {"source": ",".join(unified.LOCAL_SOURCES)}, qw=unified.PRIOR_QW):
+    from principia import unified_parts
+    with unified_parts.route("prior"):  # the plain scoring ranks claim sentences better (#297)
+        found = ix.search(cl, nn, {"source": ",".join(unified.LOCAL_SOURCES)}, qw=unified.PRIOR_QW)
+    for h in found:
         if h["source"] == "corpus":
             rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
             rec = bykey.get(rid.split(":", 1)[1])
@@ -1011,7 +1014,7 @@ def unified_prior(text, n=8):
     try:
         sig = _db_sig(unified.db_path())
         from principia import unified_parts
-        if unified_parts.enabled() and os.environ.get("PRINCIPIA_PARTS_NUMPRIOR", "1") != "0":  # v2: numeric tokens, so 21/25 or x^{0.84} meets 0.84 (principia/numtok.py)
+        if unified_parts.forced() != "v1" and os.environ.get("PRINCIPIA_PARTS_NUMPRIOR", "1") != "0":  # v2: numeric tokens, so 21/25 or x^{0.84} meets 0.84 (principia/numtok.py)
             ix = unified.Index()
             if unified_parts.active(ix):
                 have = {k for k, a in agg.items() if any(w.startswith("constant") for w in a["why"])}

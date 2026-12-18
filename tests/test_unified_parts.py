@@ -75,8 +75,8 @@ def test_v2_delete_and_rebuild(v2, tmp_path, monkeypatch):
     b.close()
 
 
-def test_flag_off_ignores_parts(v2, monkeypatch):
-    monkeypatch.delenv("PRINCIPIA_INDEX")
+def test_flag_v1_ignores_parts(v2, monkeypatch):
+    monkeypatch.setenv("PRINCIPIA_INDEX", "v1")
     v2._parts = None
     assert not P.active(v2)
     assert v2.search("density", 3, {"source": "corpus"})
@@ -87,3 +87,26 @@ def test_take_flag(monkeypatch):
     assert P.take_flag(["corpus", "x", "--index", "v2", "--n", "3"]) == ["corpus", "x", "--n", "3"]
     import os
     assert os.environ["PRINCIPIA_INDEX"] == "v2"
+
+
+def test_auto_routing_prior_uses_plain_scoring(v2, monkeypatch):
+    """#297: with no flag the partitioned scoring is on for search, but off inside a `prior` claim search; the flag forces either."""
+    monkeypatch.delenv("PRINCIPIA_INDEX")
+    v2._parts = None
+    assert P.active(v2) and P.forced() is None
+    with P.route("prior"):
+        assert not P.active(v2)
+    assert P.active(v2)  # the route ends with its scope
+    monkeypatch.setenv("PRINCIPIA_INDEX", "v2")
+    with P.route("prior"):
+        assert P.active(v2)  # forced v2 beats the route
+    monkeypatch.setenv("PRINCIPIA_INDEX", "v1")
+    assert not P.active(v2)
+
+
+def test_unset_flag_does_not_build_parts(tmp_path, monkeypatch):
+    """Building the partitioned tables stays opt-in (`./p lit index --parts`); only an index that has them keeps them."""
+    monkeypatch.delenv("PRINCIPIA_INDEX", raising=False)
+    b = U.Builder(tmp_path / "p.sqlite", log=lambda m: None)
+    assert not b.parts
+    b.close()

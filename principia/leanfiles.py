@@ -7,7 +7,7 @@
   lean decls <path|stem> [--kind theorem,def,...]  one line per declaration: line kind qualified-name signature
   lean show <path|stem> <decl> [--max-lines N]     one declaration's body (default 80 lines)
   lean imports <path|stem>                         the file's `import` lines
-  lean grep <regex> [--files GLOB] [--fetch] [--limit N] [--max N]   grep cached files (--fetch downloads the
+  lean grep <regex> [--fixed] [--files GLOB] [--fetch] [--limit N] [--max N]   grep cached files (--fetch downloads the
                                                    matching ones first, at most --limit, politely paced)
 """
 import argparse
@@ -317,7 +317,12 @@ def cmd_imports(a):
 
 def cmd_grep(a):
     files = load_index()
-    rx = re.compile(a.regex)
+    pat = re.escape(a.regex) if a.fixed else a.regex
+    try:
+        rx = re.compile(pat)
+    except re.error as e:  # '(2^' crashed with a traceback (#270)
+        raise SystemExit(f"lean grep: not a valid regex ({e}); use --fixed for a literal string, or escape it: "
+                         f"{re.escape(a.regex)!r}")
     sel = [f for f in files if not a.files or fnmatch.fnmatch(f["path"], a.files) or
            (not any(c in a.files for c in "*?[") and a.files in f["path"])]
     if a.fetch:
@@ -363,7 +368,7 @@ def build_parser():
     x = s.add_parser("show"); x.add_argument("name"); x.add_argument("decl"); x.add_argument("--max-lines", type=int, default=80)
     x.set_defaults(fn=cmd_show)
     x = s.add_parser("imports"); x.add_argument("name"); x.set_defaults(fn=cmd_imports)
-    x = s.add_parser("grep"); x.add_argument("regex"); x.add_argument("--files"); x.add_argument("--fetch", action="store_true")
+    x = s.add_parser("grep"); x.add_argument("regex"); x.add_argument("--files"); x.add_argument("--fixed", action="store_true", help="match the text literally, not as a regex"); x.add_argument("--fetch", action="store_true")
     x.add_argument("--limit", type=int, default=25); x.add_argument("--max", type=int, default=60); x.set_defaults(fn=cmd_grep)
     return p
 

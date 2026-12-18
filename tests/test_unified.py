@@ -97,6 +97,15 @@ def test_body_term_is_capped(ix):
     assert U.W_BODY * 1e9 / (1 + 1e9 / U.BODY_CAP) <= U.W_BODY * U.BODY_CAP + 1e-6
 
 
+def test_body_bm25_is_not_zero(ix):
+    """#296: the body table was detail=column, where bm25() is 0 for every row, so body text never counted in search."""
+    sc = ix.body_scores(["iterations", "generic"], {}, 10)
+    assert sc and all(v[0] > 0 for v in sc.values())
+    sql = ix.db.execute("SELECT sql FROM sqlite_master WHERE name='body'").fetchone()[0]
+    assert "detail=column" not in sql
+    assert ix.db.execute("SELECT count(*) FROM body WHERE body MATCH ?", ('"generic map"',)).fetchone()[0] > 0  # phrases work
+
+
 def test_local_search_and_hint(ix, monkeypatch):
     hits, ran, hidden, hint = U.local_search("doi:10.1080/00029890.1985.11971528", 5, path=ix.path)
     assert hits and ran.get("corpus") == 1

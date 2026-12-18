@@ -1,4 +1,4 @@
-"""Partitioned index (P1 of work/lit-design/ARCH-REVIEW-2026-12-17.md), behind a flag: PRINCIPIA_INDEX=v2.
+"""Partitioned index (P1 of work/lit-design/ARCH-REVIEW-2026-12-17.md), automatic when the index holds the tables (PRINCIPIA_INDEX=v2|v1 forces either; `prior` claim searches use v1, see enabled()).
 
 The one `fts` table gives every record the same idf and normalises scores by the length of the *whole* row, so long full
 texts, 34k Lean declarations and 25k notes distort each other. Here each population has its own FTS5 table per field
@@ -11,9 +11,9 @@ own length only. Scores are summed with the usual field weights and merged acros
                 tags | num (numeric tokens, principia/numtok.py)
 
 Build: `./p lit index --rebuild --parts` (the old `fts` stays; a build without the flag leaves no pt_* tables and the flag
-is then ignored at search time). Search: PRINCIPIA_INDEX=v2 (or `./p lit --index v2 ...`), only used when the index holds
-the tables (meta parts=1).
+is then ignored at search time). Search: used by default when the index holds the tables (meta parts=1); PRINCIPIA_INDEX=v1 (or `--index v1`) turns it off.
 """
+import contextlib
 import math
 import os
 import re
@@ -58,8 +58,33 @@ def tab(pop, field):
     return f"pt_{pop}_{field}"
 
 
+_ROUTE = []
+
+
+def forced():
+    """'v2', 'v1' or None: PRINCIPIA_INDEX (or --index) forces the scoring everywhere, prior included."""
+    v = os.environ.get("PRINCIPIA_INDEX", "").lower()
+    return "v2" if v in ("v2", "2", "parts") else "v1" if v in ("v1", "1", "plain", "off") else None
+
+
+@contextlib.contextmanager
+def route(name):
+    """Scope in which search routes as `name` (see enabled)."""
+    _ROUTE.append(name)
+    try:
+        yield
+    finally:
+        _ROUTE.pop()
+
+
 def enabled():
-    return os.environ.get("PRINCIPIA_INDEX", "").lower() in ("v2", "2", "parts")
+    """Whether the partitioned scoring is on (it is still used only when the index holds the tables). Unset: automatic, on
+    for everything except `prior`'s claim searches (route "prior"), which lose to the plain scoring (#297: .468 -> .437).
+    PRINCIPIA_INDEX=v2 / v1 forces either, prior included."""
+    f = forced()
+    if f:
+        return f == "v2"
+    return "prior" not in _ROUTE
 
 
 def schema(db):
@@ -74,16 +99,9 @@ def schema(db):
     db.execute("INSERT OR REPLACE INTO meta VALUES('parts',?)", (PARTS_VERSION,))
 
 
-def pre_schema(db):
-    """Before SCHEMA: the body table with detail=full. With detail=column FTS5's bm25() returns 0 for every row (measured:
-    the plain index's body scores are all -0.0, so body text never counted), and phrase queries fail."""
-    db.execute("CREATE VIRTUAL TABLE IF NOT EXISTS body USING fts5(text, tokenize='porter unicode61', content='', "
-               "contentless_delete=1)")
-
-
 def build_wanted(db):
     """True when this builder should maintain the pt_* tables: asked for now (flag) or the index already has them."""
-    if enabled():
+    if forced() == "v2":
         return True
     try:
         return bool(db.execute("SELECT 1 FROM meta WHERE k='parts'").fetchone())

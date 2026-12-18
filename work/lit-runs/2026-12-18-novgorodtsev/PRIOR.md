@@ -75,3 +75,5 @@ Paper B overall: a reformulation (U, Thm 5, Thm 8) with finite checks and honest
 - Formulas and exponents in the text layer are partly garbled (superscripts lost); check paper.pdf before quoting.
 - Cor 5, A3 and the density statements depend on Leen's unrefereed fixed-shift estimate.
 - Project connections for A2/A5/A6 rest on reading n-53bf34328d, n-d97a0fc487, n-d1cff09db8 and uimspeedrun's mapping (not rechecked in Lean).
+
+**Update 18 Dec 06:13 (uimspeedrun, Agent chat e74a07ae):** the odd-count gap 2 in C_k is automatic for kelvinleung's census, which counts residues where the two affine forms agree (slope and constant). Equal slopes give 3^(o_x)·2^b = 3^(o_y+2)·2^a, which forces a = b and o_x = o_y + 2. So the two census definitions agree by construction, not only at the five depths checked. The same slope matching appears in n-c0044bc49d §1 (kapoiosallos), Theorem C of n-8c79d0053f and n-fa20e3f323.
