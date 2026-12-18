@@ -1746,7 +1746,10 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--export-public", metavar="OUT.jsonl.gz", help="write the public snapshot (principia/unified_export.py)")
     ap.add_argument("--import-public", nargs="?", const="", metavar="FILE|URL", help="import a public snapshot "
-                    "(default: the latest release asset)")
+                    "(default: the latest release asset; fields, sources, licences and a standalone SQLite build: docs/DATASET.md)")
+    ap.add_argument("--export-hf", metavar="OUTDIR", help="write a Hugging Face dataset folder from the public records "
+                    "(card, one config per source, croissant.json; local only: docs/DATASET.md)")
+    ap.add_argument("--from-snapshot", metavar="FILE", help="with --export-hf: read this snapshot file instead of the index")
     ap.add_argument("--no-snapshot", action="store_true", help="never download or import the public snapshot")
     a = ap.parse_args(argv)
     if a.parts:
@@ -1754,7 +1757,7 @@ def main(argv=None):
         a.rebuild = True
     if a.no_snapshot:
         os.environ["PRINCIPIA_NO_SNAPSHOT"] = "1"
-    if a.export_public or a.import_public is not None:
+    if a.export_public or a.import_public is not None or a.export_hf:
         from principia import unified_export
         return unified_export.main(argv)
     p = db_path()

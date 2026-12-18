@@ -226,8 +226,7 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
   plus every BM25 match among the ~280 high-quality papers (corpus, tier A, on topic, cited by at least one paper with
   no shared author: `HQ_SQL`, `HQ_K`), so a strong paper that ranks low on keywords alone still reaches the reranker
   (`Collatz conjecture` now shows Barina 2025, Eliahou 2022, Yolcu–Aaronson–Heule; +15 ms per query). A decimal in the
-  query (`0.84`) adds +3 to records holding it as written (the tokenizer splits it into `0` and `84`). `quality` (0..1): papers 0.5*tier + 0.25*sqrt(PageRank/max) +
-  0.25*cited-by-others (log, saturating at 20); others by trust; -0.15 per red flag; x0.3 for an off-topic sense.
+  query (`0.84`) adds +3 to records holding it as written (the tokenizer splits it into `0` and `84`). `quality` (0..1): formula in [DATASET.md](DATASET.md#cleaning).
 - **Map spellings.** `3x+1`, `3 x + 1`, `3𝑥+1`, `3X+1`, `$3x+1$`, `3n+1`, `3m+1` are one token (`3xp1`; `3x-1` is `3xm1`)
   at index and query time (`textfold.canon`); `√`, `\sqrt` and "square root" are the word `sqrt`.
 - **Full-proof claims** (`principia/credibility.py`): a title or abstract claiming to prove/disprove/solve Collatz is
@@ -346,39 +345,17 @@ checkout (origin is not the public repo) gets no code nudge. Maintainers: bump `
 Python package on PyPI whose version pins the index schema, with `pip install -U` replacing `git pull` and the manifest
 listing the package versions that can read it.
 
-**What is in it.** Metadata for every source: id, source, kind, subkind, trust, status, title, url, date, authors (names;
-orcid/openalex ids only), tags, links, ids (never email), signals, quality, red flags and a whitelist of `extra` fields
-(doi, arXiv, Lean names, Stacks chapter, verdicts, stars, ...). Content (`text`) only where the licence allows it:
-
-| source | content shipped | licence |
-|---|---|---|
-| corpus | abstracts of paper records (already public in index_public.jsonl) | per publisher; metadata + abstracts |
-| fc (formal-conjectures) | Lean docstrings | Apache-2.0, attribution in the manifest |
-| oam (openai/math) | manuscript text (mostly empty) | Apache-2.0 |
-| sc (solved-conjectures) | entry summaries | MIT, attribution in the manifest |
-| aac | card text (our own paraphrase) | this repo |
-| stacks | none: tag, title, chapter, status, AxiomMath Lean declaration names | Stacks text GFDL (left out); AxiomMath Lean Apache-2.0 |
-| md, pa, ccc, reservoir | none (titles, urls, authors, tags) | no stated licence |
-| notes | none: id, author, date, channel, title (cut at 120 chars), links, key_terms | Principia notes |
-| work | none: the path (the file ships with the clone; its text is indexed from your copy on import) | this repo |
-
-**What is not, and why.** Full text and body chunks of papers, theorem statements extracted from full text (copyright),
-Stacks statement text (GFDL, incompatible with redistribution here), note bodies (they live on Principia), memos that
-tools/pubsync.sh keeps private, and emails. `principia/unified_export.py` holds the policy; `scan()` checks every export
-and the export refuses to write a file that fails it.
+**What is in it** (sources, counts, licences, what content ships and what never does, cleaning, the record schema, a standalone
+SQLite build): [DATASET.md](DATASET.md), the one description of the dataset. In short: metadata for every source, `text` only where
+the licence allows it; `principia/unified_export.py` holds the policy, and the export refuses a file that fails `scan()` or the JSON
+Schema.
 
 **Local data on top.** `./p lit sync` and `./p lit index --build` add what you have locally (paper bodies you
 downloaded, Stacks statement text, your fetched notes with bodies). Local wins: a synced source replaces its snapshot
 records of the same id, and a source you have no local data for keeps its snapshot records. An index built entirely
 from local sources is never touched automatically.
 
-**Quality.** On tools/lit_eval.py (17 Dec), the snapshot alone matches the full local index on the `local` scope
-(MRR 0.72 vs 0.72) and on hit@10 for `corpus` (0.94 vs 0.94); hit@1 for `corpus` drops (0.57 vs 0.69, MRR 0.71 vs 0.78)
-because extracted statements and paper bodies are missing.
-
-**Publishing** (coordinator, nightly after `./p lit index --build`): `tools/publish_index.sh` exports, compares the
-sha256 with the release manifest and uploads only when it changed (`gh release upload index-latest ... --clobber`;
-creates the release on first use). The export is deterministic: the same index gives byte-identical output.
+**Publishing** (coordinator, nightly after `./p lit index --build`): `tools/publish_index.sh` (details in DATASET.md, "Collection and refresh").
 
 ## Measuring search quality
 

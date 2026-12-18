@@ -43,6 +43,8 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 - **For agents:** the `principia-cli` skill (`skills/principia-cli/SKILL.md`, loaded from `.claude/skills/` and
   `.agents/skills/`) maps every `lit` command by task; [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) is the search
   procedure (where to look in what order, search hygiene, snowballing, and the beta prior-art scan).
+- **Open data:** the public part of the index is a nightly dataset (release `index-latest`): sources, licences, cleaning,
+  record schema and a one-command SQLite build in [docs/DATASET.md](docs/DATASET.md).
 - **Stays fresh:** `lit sync` pulls source snapshots incrementally; `corpus refresh` finds new Collatz papers every
   night (arXiv, Zenodo, HAL, OpenAlex, plus a citation hop) and marks them `untriaged` until reviewed. The public
   snapshot is republished whenever it changes.
@@ -139,7 +141,7 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[test]'    # optional: conso
 Nothing in the code is tied to one account. API keys for the three keyed sources are optional; see
 [docs/LIT-SOURCES.md](docs/LIT-SOURCES.md#api-keys).
 
-More: [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) (searching well, ranking, the snapshot),
+More: [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) (searching well, ranking, the snapshot), [docs/DATASET.md](docs/DATASET.md) (the index as a dataset),
 [docs/SOURCES.md](docs/SOURCES.md) (every source we've met, wired in or not),
 [docs/ROSETTA.md](docs/ROSETTA.md) (project terms and their outside names), `work/corpus/README.md` (the corpus),
 `work/corpus/NEW.md` (papers new this week), [DATA.md](DATA.md) (generated datasets), `principia/affine/README.md`.
@@ -149,4 +151,4 @@ More: [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) (searching well, ranking, the sna
 Code (principia/, principia.py, tools/, tests/, scripts under work/): Apache License 2.0, see [LICENSE](LICENSE).
 Docs, memos, notes and data: CC BY 4.0, see [LICENSE-docs](LICENSE-docs). Data and ideas from others are credited
 where used; their own code is not included. Third-party records in the index keep their own licences; the snapshot's
-manifest lists them.
+manifest and [docs/DATASET.md](docs/DATASET.md#sources) list them.

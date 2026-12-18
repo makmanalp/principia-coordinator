@@ -9,6 +9,9 @@ PY="$ROOT/.venv/bin/python"
 [ -x "$PY" ] || PY="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)/.venv/bin/python"  # a worktree borrows the main checkout's venv
 [ -x "$PY" ] || PY=python3
 cd "$ROOT" || exit 1
+# Git runs hooks with GIT_DIR / GIT_INDEX_FILE / GIT_WORK_TREE set; tests that build temp repos would then act on THIS
+# repo (on 18 Dec they set core.bare=true and replaced .git/hooks). Clear every repo-local git variable first.
+unset $(git rev-parse --local-env-vars)
 rc=0
 if echo "$STAGED" | grep -qE '^(principia/|tools/|tests/|principia\.py$)'; then
   echo "pre-commit: pytest -q -m 'not slow' -n 4 (skip: PRINCIPIA_SKIP_HOOKS=1 or --no-verify)"

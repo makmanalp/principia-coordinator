@@ -2,12 +2,15 @@
 # Publish the public snapshot of the unified index (#282) as the GitHub release asset `index-latest`.
 # usage: tools/publish_index.sh [out-dir]          (default: a temp dir; run after the nightly `./p lit index --build`)
 # Builds the export (deterministic: same index -> same bytes), compares its sha256 with the manifest of the current
-# release and uploads only when it changed. Creates the release on first use. Needs `gh` logged in with write access.
+# release and uploads only when it changed. Creates the release on first use; every run sets the release body (NOTES
+# below) and re-attaches tools/snapshot_to_sqlite.py (small), so both follow the repo. Needs `gh` logged in with write access.
+# What the dataset is, its fields and licences: docs/DATASET.md.
 # Upload order: blob first, manifest last, so a client never sees a manifest whose blob is not there yet (a client
 # that reads the old manifest mid-upload gets a sha256 mismatch, refuses the file and retries next day).
 #
 # WHEN THE DATA MODEL CHANGES (new/renamed columns, different record shape, a changed export format): bump
-# unified.SCHEMA_VERSION (index schema) and/or unified_export.FORMAT (snapshot file format) in the same commit. Clients
+# unified.SCHEMA_VERSION (index schema) and/or unified_export.FORMAT (snapshot file format) in the same commit, and update
+# docs/dataset/record.schema.json (the export refuses records it rejects) and docs/DATASET.md. Clients
 # compare both numbers with their own code: an older checkout refuses a newer snapshot and says "git pull"; newer code
 # refuses an older snapshot and keeps its index (a seeded one is re-imported once a compatible snapshot exists). So:
 # commit and pubsync the bump, run the nightly build + this script right away, and the clones follow on their own.
@@ -35,11 +38,21 @@ print(f"snapshot: {m['records']} records, {m['bytes'] / 1e6:.1f} MB gz, sha256 {
 for s, v in m["sources"].items():
     print(f"  {s:10s} {v['records']:6d}")
 EOF
-if [ -n "$OLD" ] && [ "$OLD" = "$NEW" ]; then echo "unchanged since the current release: nothing uploaded"; exit 0; fi
+NOTES="Public part of the Principia Collatz unified literature index (papers, statements, Lean declarations, project notes; ~113k records), cleaned and refreshed nightly.
+
+- \`unified_public.jsonl.gz\`: one JSON record per line (metadata for every source; text only where the licence allows).
+- \`unified_public.manifest.json\`: per-source counts, licences and attribution, sha256, data-model version.
+- \`snapshot_to_sqlite.py\`: build a SQLite with ids, authors, links and full-text tables: \`python3 snapshot_to_sqlite.py\` (standard library only; downloads and checks the two files).
+
+In a clone of the repo, the first \`./p lit local\` downloads and imports it automatically.
+Sources, cleaning, record schema and tables: https://github.com/$REPO/blob/main/docs/DATASET.md"
 if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
-  gh release create "$TAG" -R "$REPO" --latest=false --title "Unified index snapshot (latest)" \
-    --notes "Public part of the unified literature index, refreshed nightly. A fresh clone downloads it on first use of \`./p lit local\` / \`./p lit corpus\` (see docs/LIT-SEARCH.md, 'Fresh clone: the public snapshot'). Metadata for every source; content only where the licence allows; licences per source in unified_public.manifest.json."
+  gh release create "$TAG" -R "$REPO" --latest=false --title "Unified index snapshot (latest)" --notes "$NOTES"
+else
+  gh release edit "$TAG" -R "$REPO" --notes "$NOTES"
 fi
+gh release upload "$TAG" "$ROOT/tools/snapshot_to_sqlite.py" -R "$REPO" --clobber
+if [ -n "$OLD" ] && [ "$OLD" = "$NEW" ]; then echo "unchanged since the current release: snapshot not re-uploaded"; exit 0; fi
 gh release upload "$TAG" "$BLOB" -R "$REPO" --clobber
 gh release upload "$TAG" "$MAN" -R "$REPO" --clobber
 echo "uploaded to https://github.com/$REPO/releases/tag/$TAG"

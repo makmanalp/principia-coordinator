@@ -1,0 +1,491 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://github.com/makmanalp/principia-coordinator/blob/main/docs/dataset/record.schema.json",
+ "title": "unified index public record",
+ "description": "One line of unified_public.jsonl.gz (docs/DATASET.md). Kept within the JSON Schema subset that principia/unified_export.validate() implements: type, required, properties, enum, items, additionalProperties, pattern. Empty values are omitted from records.",
+ "type": "object",
+ "required": [
+  "id",
+  "source",
+  "kind",
+  "subkind",
+  "trust",
+  "status",
+  "title",
+  "quality"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z]+:.+",
+   "description": "<source>:<native id>, stable"
+  },
+  "source": {
+   "type": "string",
+   "enum": [
+    "aac",
+    "atlas",
+    "ccc",
+    "corpus",
+    "fc",
+    "md",
+    "notes",
+    "oam",
+    "pa",
+    "reservoir",
+    "sc",
+    "stacks",
+    "work"
+   ]
+  },
+  "kind": {
+   "type": "string",
+   "enum": [
+    "work",
+    "statement",
+    "formal",
+    "internal"
+   ]
+  },
+  "subkind": {
+   "type": "string",
+   "description": "paper, preprint, manuscript, webpage, theorem, lemma, conjecture, decl, file, package, note, memo, lean-file, ..."
+  },
+  "trust": {
+   "type": "string",
+   "enum": [
+    "refereed",
+    "preprint",
+    "ai-written",
+    "lean-checked",
+    "lean-claimed",
+    "reviewed",
+    "unreviewed",
+    "curated",
+    "internal"
+   ]
+  },
+  "status": {
+   "type": "string",
+   "description": "statements: open, proved, disproved, claimed, conditional; atlas status phrases; n/a"
+  },
+  "title": {
+   "type": "string",
+   "description": "title (corpus: the citation string; notes: cut at 120 characters)"
+  },
+  "text": {
+   "type": "string",
+   "description": "content, only for sources whose licence allows it (manifest policy)"
+  },
+  "url": {
+   "type": "string"
+  },
+  "date": {
+   "type": "string",
+   "pattern": "^[0-9]{4}(-[0-9]{2}-[0-9]{2})?$"
+  },
+  "authors": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "names; never emails"
+  },
+  "tags": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "links": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "rel",
+     "target"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "rel": {
+      "type": "string",
+      "enum": [
+       "mentions",
+       "formalized_by",
+       "formalizes",
+       "same_as",
+       "refs",
+       "member_of",
+       "part_of",
+       "bridges",
+       "cites",
+       "cited_by",
+       "uses",
+       "solves",
+       "claims"
+      ]
+     },
+     "target": {
+      "type": "string",
+      "description": "a record id or an external id (doi:, arxiv:, ...)"
+     }
+    }
+   }
+  },
+  "ids": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "normalised identifiers by scheme (principia/idents.py); email never",
+   "properties": {
+    "doi": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "arxiv": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "zenodo": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "openalex": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "s2": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "zbmath": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "mr": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "hal": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "isbn": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "orcid": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "oeis": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "stacks": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "lean": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "github": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "principia": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "url": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "signals": {
+   "type": "object",
+   "properties": {
+    "tier": {
+     "type": "string",
+     "description": "A refereed, B machine-checked preprint, C other, D claims a full proof"
+    },
+    "tier_build": {
+     "type": "string"
+    },
+    "pagerank": {
+     "type": "number",
+     "description": "evidence-weighted citation PageRank, self-citations dropped"
+    },
+    "pagerank_plain": {
+     "type": "number"
+    },
+    "pagerank_norm": {
+     "type": "number",
+     "description": "pagerank / max, sqrt-scaled, 0..1"
+    },
+    "cited_by": {
+     "type": "integer",
+     "description": "in-corpus citers"
+    },
+    "cited_by_others": {
+     "type": "integer",
+     "description": "in-corpus citers sharing no author"
+    },
+    "cites": {
+     "type": "integer"
+    },
+    "cited_by_count": {
+     "type": "integer"
+    },
+    "machine_checked": {
+     "type": "boolean"
+    },
+    "claims_full_proof": {
+     "type": "boolean",
+     "description": "claims to prove/disprove Collatz outright (principia/credibility.py)"
+    },
+    "on_topic": {
+     "type": "boolean"
+    },
+    "off_sense": {
+     "type": "string",
+     "description": "another sense of the name, e.g. Collatz-Wielandt (principia/ontopic.py)"
+    },
+    "red_flags": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "review": {
+     "type": "string",
+     "description": "source's own review label (Stacks Core/Frontier, aac, sc)"
+    },
+    "venue": {
+     "type": "string",
+     "description": "venue class: repository, low-bar"
+    },
+    "triage": {
+     "type": "string",
+     "description": "untriaged for papers found by the nightly refresh"
+    },
+    "retracted": {
+     "type": "boolean"
+    },
+    "erratum": {
+     "type": "boolean"
+    },
+    "grp_quality": {
+     "type": "number"
+    },
+    "grp_retracted": {
+     "type": "boolean"
+    },
+    "grp_claims": {
+     "type": "boolean"
+    }
+   },
+   "additionalProperties": {
+    "type": [
+     "string",
+     "number",
+     "boolean",
+     "array"
+    ]
+   }
+  },
+  "quality": {
+   "type": "number",
+   "description": "reading weight 0..1 (docs/DATASET.md)"
+  },
+  "extra": {
+   "type": "object",
+   "additionalProperties": false,
+   "properties": {
+    "doi": {
+     "type": "string",
+     "description": "DOI (lowercase, no prefix)"
+    },
+    "openalex": {
+     "type": "string",
+     "description": "OpenAlex work id W..."
+    },
+    "arxiv": {
+     "type": "string",
+     "description": "arXiv id, no version"
+    },
+    "zenodo": {
+     "type": "string",
+     "description": "Zenodo record number"
+    },
+    "isbn": {
+     "type": "string"
+    },
+    "cited_by_count": {
+     "type": "integer",
+     "description": "OpenAlex cited-by count"
+    },
+    "n_statements": {
+     "type": "number",
+     "description": "statements extracted from the paper (not shipped) / in an atlas family"
+    },
+    "has_fulltext": {
+     "type": "boolean",
+     "description": "we hold the full text locally (not shipped)"
+    },
+    "hop": {
+     "type": "integer",
+     "description": "citation hops from the seed papers"
+    },
+    "label": {
+     "type": "string",
+     "description": "Stacks tag label / atlas label"
+    },
+    "chapter": {
+     "type": "string",
+     "description": "Stacks chapter"
+    },
+    "formal_status": {
+     "type": "string",
+     "description": "Stacks: none, Core, Frontier"
+    },
+    "lean_name": {
+     "type": "string",
+     "description": "fully qualified Lean declaration name"
+    },
+    "module": {
+     "type": "string",
+     "description": "Lean module"
+    },
+    "core_or_frontier": {
+     "type": "string",
+     "description": "AxiomMath/Stacks: Core or Frontier"
+    },
+    "decl_type": {
+     "type": "string",
+     "description": "theorem, def, ..."
+    },
+    "line": {
+     "type": [
+      "string",
+      "integer"
+     ],
+     "description": "line in the source file / atlas line"
+    },
+    "repo": {
+     "type": "string",
+     "description": "owner/repo"
+    },
+    "aac_kind": {
+     "type": "string"
+    },
+    "project": {
+     "type": "string"
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "lab": {
+     "type": "string",
+     "description": "openai/math lab"
+    },
+    "verdict": {
+     "type": "string",
+     "description": "solved-conjectures verdict"
+    },
+    "lean": {
+     "type": "string",
+     "description": "solved-conjectures Lean column"
+    },
+    "repo_url": {
+     "type": "string"
+    },
+    "badges": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "formalisation_status": {
+     "type": "string",
+     "description": "ccchallenge status"
+    },
+    "formalisations": {
+     "type": "integer"
+    },
+    "repos": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "stars": {
+     "type": "integer"
+    },
+    "channel": {
+     "type": "string",
+     "description": "Principia notes channel"
+    },
+    "key_terms": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "scope": {
+     "type": "string",
+     "description": "atlas scope"
+    },
+    "group_key": {
+     "type": "string",
+     "description": "atlas family key"
+    },
+    "prospect": {
+     "type": "number",
+     "description": "atlas prospect rating"
+    }
+   }
+  },
+  "parent": {
+   "type": "string",
+   "description": "record this one folds into (a Stacks Lean declaration -> its tag)"
+  }
+ }
+}

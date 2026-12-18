@@ -12,7 +12,9 @@ Field policy (docs/LIT-SEARCH.md "Fresh clone: the public snapshot"): METADATA s
 subkind, trust, status, title, url, date, authors, tags, links, ids without email, signals, quality, whitelisted extra
 keys). CONTENT (`text`) ships only where the source's licence allows it: TEXT_OK. Never: corpus statements extracted
 from full text, body chunks, Stacks statement text (GFDL), note bodies, emails. scan() checks a file against this
-policy; export() runs it and refuses to write a file that fails.
+policy; export() runs it and refuses to write a file that fails. Every record is also checked against the JSON Schema
+docs/dataset/record.schema.json (validate(), a small stdlib validator for the subset the schema uses); a record that
+fails it stops the export too. Dataset documentation (fields, cleaning, the SQLite side): docs/DATASET.md.
 
 Import (first use): engine() in unified.py calls ensure() when no local index exists. It downloads the manifest and the
 blob from the GitHub release `index-latest` (plain HTTPS, sha256 checked, atomic write into the cache dir) and inserts
@@ -86,6 +88,45 @@ EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
 # work/ paths that tools/pubsync.sh keeps out of the public repo (fnmatch on the path under work/; keep in step)
 WORK_PRIVATE = ("data/*", "kg/raw/*", "*strategy*", "*memo*", "anton-platform-suggestions.md", "ultra-decision.md",
                 "review-*", "critic-anton-bounds/src/*", "library/*/text*.txt", "corpus/stacks_cards.jsonl")
+
+
+SCHEMA_FILE = paths.ROOT / "docs" / "dataset" / "record.schema.json"
+_JTYPES = {"string": lambda v: isinstance(v, str), "boolean": lambda v: isinstance(v, bool),
+           "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
+           "number": lambda v: isinstance(v, (int, float)) and not isinstance(v, bool),
+           "array": lambda v: isinstance(v, list), "object": lambda v: isinstance(v, dict), "null": lambda v: v is None}
+
+
+def validate(obj, schema, where="$"):
+    """obj against a JSON Schema (draft 2020-12 subset: type, required, properties, enum, items, additionalProperties,
+    pattern; other keywords are annotations and ignored) -> ['$.path: problem', ...], empty when valid."""
+    errs = []
+    t = schema.get("type")
+    if t is not None and not any(_JTYPES[x](obj) for x in ([t] if isinstance(t, str) else t)):
+        return [f"{where}: expected {t}, got {type(obj).__name__}"]
+    if "enum" in schema and obj not in schema["enum"]:
+        errs.append(f"{where}: {obj!r} not in enum")
+    if "pattern" in schema and isinstance(obj, str) and not re.search(schema["pattern"], obj):
+        errs.append(f"{where}: {obj!r} does not match {schema['pattern']}")
+    if isinstance(obj, dict):
+        props = schema.get("properties", {})
+        errs += [f"{where}: missing {k}" for k in schema.get("required", ()) if k not in obj]
+        extra = schema.get("additionalProperties", True)
+        for k, v in obj.items():
+            if k in props:
+                errs += validate(v, props[k], f"{where}.{k}")
+            elif extra is False:
+                errs.append(f"{where}: unexpected key {k}")
+            elif isinstance(extra, dict):
+                errs += validate(v, extra, f"{where}.{k}")
+    if isinstance(obj, list) and isinstance(schema.get("items"), dict):
+        for i, v in enumerate(obj):
+            errs += validate(v, schema["items"], f"{where}[{i}]")
+    return errs
+
+
+def record_schema():
+    return json.loads(SCHEMA_FILE.read_text(encoding="utf-8"))
 
 
 def say(msg):
@@ -251,16 +292,24 @@ def export(out, path=None, log=say):
     t0 = time.time()
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    counts, n = {}, 0
+    counts, n, invalid = {}, 0, []
+    sch = record_schema()
     tmp = out.with_name(out.name + ".tmp")
     with open(tmp, "wb") as raw:
         with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=9) as gz:
             for rec in iter_public(path):
+                errs = validate(rec, sch)
+                if errs:
+                    invalid.append(f"{rec.get('id')}: {errs[0]}")
                 gz.write(line_of(rec).encode())
                 key = f"{rec['kind']}/{rec['subkind']}"
                 counts.setdefault(rec["source"], {}).setdefault(key, 0)
                 counts[rec["source"]][key] += 1
                 n += 1
+    if invalid:
+        os.remove(tmp)
+        raise ValueError(f"export refused: {len(invalid)} records fail {SCHEMA_FILE.name} (docs/DATASET.md), "
+                         f"e.g. {invalid[:3]}")
     problems = scan(tmp)
     if problems:
         os.remove(tmp)
@@ -657,7 +706,7 @@ def maybe_refresh(path=None, log=say):
 
 
 # ---------------------------------------------------------------------- CLI (from `./p lit index`)
-FLAGS = ("--export-public", "--import-public")
+FLAGS = ("--export-public", "--import-public", "--export-hf")
 
 
 def main(argv):
@@ -665,10 +714,18 @@ def main(argv):
     ap = argparse.ArgumentParser(prog="principia lit index", description="public snapshot of the unified index (#282)")
     ap.add_argument("--export-public", metavar="OUT.jsonl.gz", help="write the public snapshot + its manifest")
     ap.add_argument("--import-public", nargs="?", const="", metavar="FILE|URL",
-                    help="import a snapshot (default: the latest release asset)")
+                    help="import a snapshot (default: the latest release asset; what is in it: docs/DATASET.md)")
+    ap.add_argument("--export-hf", metavar="OUTDIR", help="write a Hugging Face dataset folder (card, per-source configs, "
+                    "croissant.json); local only, nothing is uploaded (docs/DATASET.md)")
+    ap.add_argument("--from-snapshot", metavar="FILE", help="with --export-hf: read this snapshot instead of the local index")
     ap.add_argument("--no-snapshot", action="store_true", help="never download or import a snapshot")
     ap.add_argument("--json", action="store_true")
     a, _ = ap.parse_known_args(argv)
+    if a.export_hf:
+        from principia import unified_hf
+        res = unified_hf.export_hf(a.export_hf, a.from_snapshot)
+        print(json.dumps(res) if a.json else "\n".join(f"  {s:10s} {n:6d}" for s, n in res.items()))
+        return 0
     if a.export_public:
         res = export(a.export_public)
         m = res
