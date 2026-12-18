@@ -4,6 +4,8 @@ id, part), so the coordinator doesn't have to.
 usage: principia begin <Worker> <Opus|Fable|Sonnet> <part-id|"description"> [--class grind|jump|lit|review|blind|audit|synthesis]
   (old path: python3 -I tools/begin.py <Worker> <Opus|Fable|Sonnet> <part-id|"description">)
   --class aliases: critic=review, research=jump (the recorded class is printed), lean=grind
+  --claim NAME     the .claims/<NAME> folder you made when it differs from the part id (default: .claims/<part-id> if it exists);
+                   `finish` removes exactly this folder
   --force-repeat   silence the repeat-part warning (printed, never blocking, when log/workers.jsonl shows this
                    part finished or released by a worker in the last 24 h: ask `collatz_next_step` with fresh:true)
 """
@@ -37,6 +39,43 @@ def pop_class(worker):
     if cls:
         CLASS_FILE.write_text(json.dumps(d, indent=1) + "\n")
     return cls
+
+
+CLAIM_FILE = REPO / "log" / "claims.json"
+
+
+def _claims():
+    try:
+        return json.loads(CLAIM_FILE.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def set_claim(worker, name):
+    d = _claims()
+    d[worker] = name
+    CLAIM_FILE.write_text(json.dumps(d, indent=1) + "\n")
+
+
+def pop_claim(worker):
+    """Claim folder name registered by `begin`, removed once finish has used it."""
+    d = _claims()
+    name = d.pop(worker, None)
+    if name:
+        CLAIM_FILE.write_text(json.dumps(d, indent=1) + "\n")
+    return name
+
+
+def active_part(worker):
+    """Part cell of the worker's row in log/active.md, or None."""
+    act = REPO / "log" / "active.md"
+    if act.exists():
+        for l in act.read_text().splitlines():
+            if l.startswith(f"| {worker} |"):
+                cells = [c.strip() for c in l.strip().strip("|").split("|")]
+                if len(cells) >= 4:
+                    return cells[3]
+    return None
 
 
 def recent_repeat(part, rows, now=None, hours=24):
@@ -77,7 +116,11 @@ def _rows():
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     argv = list(argv)
-    cls = asked = None
+    cls = asked = claim = None
+    if "--claim" in argv:
+        i = argv.index("--claim")
+        claim = argv[i + 1] if i + 1 < len(argv) else None
+        del argv[i:i + 2]
     force = "--force-repeat" in argv
     argv = [x for x in argv if x != "--force-repeat"]
     if "--class" in argv:
@@ -96,6 +139,12 @@ def main(argv=None):
             print(w)
     if cls:
         set_class(worker, cls)
+    if claim is None and "/" not in part and (REPO / ".claims" / part).is_dir():
+        claim = part
+    if claim:
+        if "/" in claim or claim in ("", ".", ".."):
+            sys.exit("--claim must be a plain folder name under .claims/")
+        set_claim(worker, claim)
     agent = find_agent(worker) or "?"
     act = REPO / "log" / "active.md"
     s = act.read_text() if act.exists() else "| Worker | Model | Agent ID | Part |\n|---|---|---|---|\n"

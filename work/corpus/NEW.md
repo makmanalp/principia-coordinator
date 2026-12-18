@@ -1,8 +1,8 @@
 # New in the corpus, by week
 
-Generated 2026-12-18 by `work/corpus/new_digest.py` (2790 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-18 by `work/corpus/new_digest.py` (2792 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-14 (168 papers; 7 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (168 papers; 9 more without a Collatz-type term in title or abstract not listed)
 
 - **Efficient ice-nucleating particles and their potential biological sources in hailstones** — Zeyu Jia, Rui Du, Hua Zhao et al. (2026), added 2026-12-18. [https://doi.org/10.1016/j.atmosenv.2026.122579](https://doi.org/10.1016/j.atmosenv.2026.122579)  *refereed*
 - **Two rotations and the first connection to a smaller integer in a Collatz graph** — Omar Javier Said Duran (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25330580](https://doi.org/10.5281/zenodo.25330580)  *preprint + machine-checked artifacts*

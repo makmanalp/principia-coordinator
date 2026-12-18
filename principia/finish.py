@@ -2,7 +2,7 @@
 coordinator doesn't have to.
 
 usage:
-  principia finish <Worker>   (old path: python3 -I tools/finish.py, same arguments)
+  principia finish <Worker>   short form: part from your log/active.md row, outcome done (old path: python3 -I tools/finish.py, same arguments)
   python3 -I tools/finish.py <Worker> <track> <part|none> <outcome> "<one-line result>"
       track: lean | thinking | exploration     outcome: landed | done | released | blocked
 
@@ -12,7 +12,8 @@ It does, in order:
      and logs tokens/cost/minutes to log/workers.jsonl (via principia logrun; cost is near-final,
      the worker's last turn is still being written);
   2. appends one line to NOTES.md and to log/digest.md (the coordinator's unread digest);
-  3. removes the worker's row from log/active.md and its .claims/<part> folder;
+  3. removes the worker's row from log/active.md and its claim folder (the name recorded by `begin`, else .claims/<part>,
+     never one another active worker holds); prints one "claim:" line saying what was removed or why not;
   4. commits (local only), retrying if another worker holds the git lock.
 """
 import datetime, json, re, subprocess, sys, time
@@ -52,6 +53,31 @@ def git(*args):
     return r
 
 
+def release_claim(worker, part, recorded, active_text=""):
+    """Remove the worker's own claim folder; return the one-line message. `recorded` is the name saved by `begin`."""
+    import shutil
+    base = REPO / ".claims"
+    others = set()
+    for l in active_text.splitlines():
+        if l.startswith("| ") and not l.startswith(f"| {worker} |"):
+            cells = [c.strip() for c in l.strip().strip("|").split("|")]
+            if len(cells) >= 4:
+                others.add(cells[3])
+    name, how = (recorded, "recorded at begin") if recorded else (part, "part id")
+    if not name or name == "none" or "/" in name or name in (".", ".."):
+        return f"claim: none removed (no claim recorded at begin and part is {part!r})"
+    d = base / name
+    if not d.is_dir():
+        return f"claim: .claims/{name} not found ({how}); nothing removed"
+    if not recorded and name in others:
+        return f"claim: .claims/{name} left in place (another active worker holds part {name})"
+    try:
+        shutil.rmtree(d)
+    except OSError as e:
+        return f"claim: could not remove .claims/{name}: {e}"
+    return f"claim: removed .claims/{name} ({how})"
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     argv = list(argv)
@@ -60,10 +86,16 @@ def main(argv=None):
         i = argv.index("--class")
         cls = argv[i + 1] if i + 1 < len(argv) else None
         del argv[i:i + 2]
-    if len(argv) != 5:
+    if len(argv) not in (1, 5):
         sys.exit(__doc__)
-    worker, track, part, outcome, result = argv
     from principia import begin
+    if len(argv) == 1:  # short form: take the part from the active row
+        worker = argv[0]
+        part = begin.active_part(worker) or "none"
+        track, outcome, result = "thinking", "done", "(short form finish)"
+    else:
+        worker, track, part, outcome, result = argv
+    recorded = begin.pop_claim(worker)
     cls = begin.pop_class(worker) or cls
     try:
         from principia import jobs
@@ -93,14 +125,10 @@ def main(argv=None):
     with open(REPO / "log" / "digest.md", "a") as f:
         f.write(f"{now:%H:%M} UTC {line[2:]}")
     act = REPO / "log" / "active.md"
+    active_text = act.read_text() if act.exists() else ""
     if act.exists():
-        act.write_text("".join(l for l in act.read_text().splitlines(True) if not l.startswith(f"| {worker} |")))
-    claim = REPO / ".claims" / part
-    if part != "none" and claim.is_dir():
-        try:
-            claim.rmdir()
-        except OSError:
-            pass
+        act.write_text("".join(l for l in active_text.splitlines(True) if not l.startswith(f"| {worker} |")))
+    print(release_claim(worker, part, recorded, active_text))
     git("add", "-A", "NOTES.md", "log")
     r = git("commit", "-qm", f"finish: {worker} {outcome} {part}")
     print("finished:", line.strip(), "" if r.returncode == 0 else f"(commit: {r.stderr.strip()[:200]})")
