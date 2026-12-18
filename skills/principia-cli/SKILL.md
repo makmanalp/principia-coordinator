@@ -82,7 +82,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 ## Worker bookkeeping, cost
 
 - `./p begin <Name> <Opus|Fable|Sonnet> <part|"desc"> --class <c>` at the start; `./p finish <Name> <track> <part|none> <outcome> "<result>"` as the last call.
-- Your spend: `./p cost me` (`--ccusage` for the exact figure); anyone's: `./p cost <agent-id|name>`; log: `./p logrun summary`.
+- Your spend: `./p cost me` (needs `./p begin` or `PRINCIPIA_WORKER`; it refuses rather than guess; `--ccusage` for the exact figure); anyone's: `./p cost <agent-id|name>`; log: `./p logrun summary`.
 
 ## House habits
 

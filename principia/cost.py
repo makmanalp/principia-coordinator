@@ -7,6 +7,7 @@ usage: principia cost me [--agent ID] [--ccusage] [--budget USD]   the calling w
 `me` finds your transcript in this order: --agent ID; the worktree folder name (.claude/worktrees/agent-<id>);
 $PRINCIPIA_WORKER mapped to its agent id in log/active.md (recorded by `./p begin`); else the newest subagent
 transcript whose first user message contains "WORKER <name>".
+With none of these it refuses (never guesses the latest ./p begin record): run ./p begin first or set PRINCIPIA_WORKER.
 
 Cost uses list rates per model (same figures ./p logrun gets from ccusage, within rounding; 1 h cache
 writes at 2x input). --ccusage runs ccusage on the transcript instead (exact, slower).
@@ -137,17 +138,7 @@ def resolve(target, agent=None, env=None, cwd=None, dirs=None, active=None):
                 if p:
                     return w, p
         elif not cands:
-            w = newest_active_worker(active)
-            if w:
-                print(f"cost me: no PRINCIPIA_WORKER or worktree hint; using newest ./p begin record: {w} (set PRINCIPIA_WORKER to override)", file=sys.stderr)
-                a = agent_from_active(w, active)
-                p = find_transcript(a, dirs) if a else None
-                if p:
-                    return w, p
-                p = find_by_name(w, dirs)
-                if p:
-                    return w, p
-            raise SystemExit("cost me: could not tell which worker you are. Run `PRINCIPIA_WORKER=<YourName> ./p cost me`, or `./p cost <name|agent-id>` (names are in log/active.md)")
+            raise SystemExit("cost me: could not tell which worker you are (run ./p begin first or set PRINCIPIA_WORKER). Run `PRINCIPIA_WORKER=<YourName> ./p cost me`, or `./p cost <name|agent-id>` (names are in log/active.md)")
     elif re.fullmatch(r"[0-9a-f]{8,}", target):
         cands = [(target, target)]
     else:
