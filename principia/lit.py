@@ -118,6 +118,7 @@ import re
 import shutil
 import socket
 import subprocess
+from principia import flags
 import sys
 import tarfile
 import textwrap
@@ -138,7 +139,7 @@ except ImportError:  # pragma: no cover  (non-POSIX: the budget is then per proc
 
 from principia import paths, textfold
 
-CACHE = Path(os.environ.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
+CACHE = Path(flags.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
 PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "codeload.github.com": 1.0, "api.github.com": 1.0, "raw.githubusercontent.com": 0.2, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
@@ -158,7 +159,7 @@ RATE_LIMITED = []  # sources/hosts that stayed 429 in normal mode (for the hint)
 
 
 def slow():
-    return SLOW_FLAG or os.environ.get("PRINCIPIA_LIT_SLOW", "").strip().lower() not in ("", "0", "false", "no")
+    return SLOW_FLAG or flags.get("PRINCIPIA_LIT_SLOW")
 
 
 def _sleep(sec):
@@ -316,7 +317,7 @@ def skipped_line(entries):
 # ---------------------------------------------------------------- config (keys never leave this module)
 
 def _conf():
-    path = os.environ.get("PRINCIPIA_CONFIG") or str(paths.ROOT / "principia.toml")
+    path = flags.get("PRINCIPIA_CONFIG") or str(paths.ROOT / "principia.toml")
     try:
         with open(path, "rb") as f:
             return tomllib.load(f).get("lit", {}) or {}
@@ -331,7 +332,7 @@ def _secrets_env():
     """KEY=value pairs from ~/.config/principia/secrets.env (`export ` prefix and quotes allowed).
     Lets processes that started before the user's shell profile sourced it still find the keys."""
     out = {}
-    path = os.environ.get("PRINCIPIA_SECRETS_ENV") or SECRETS_ENV
+    path = flags.get("PRINCIPIA_SECRETS_ENV") or SECRETS_ENV
     try:
         with open(path) as f:
             for line in f:
@@ -849,7 +850,7 @@ DECL = re.compile(r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable
 
 def ext_dir():
     """Parent directory for local snapshots of external corpora (env PRINCIPIA_EXT_DIR overrides)."""
-    return os.path.expanduser(os.environ.get("PRINCIPIA_EXT_DIR") or "~/.cache/principia")
+    return os.path.expanduser(flags.get("PRINCIPIA_EXT_DIR") or "~/.cache/principia")
 
 
 def fc_dir():
@@ -3670,7 +3671,7 @@ def log_query(source, q, shown=None, hidden=None):
         p = Path(paths.LOG) / "lit_queries.jsonl"
         p.parent.mkdir(exist_ok=True)
         row = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime()), "source": source, "query": q,
-               "worker": os.environ.get("PRINCIPIA_WORKER", "")}
+               "worker": flags.get("PRINCIPIA_WORKER") or ""}
         if shown is not None:
             row["shown"], row["hidden"] = shown, hidden or {}
         with open(p, "a", encoding="utf-8") as f:
@@ -3833,7 +3834,7 @@ def audit_main(agent, brief=None, root=None):
         nflag += bool(tags)
         share = f" [brief {sh:.0%}]" if sh is not None else ""
         print(f"{i:3d} {kind:14s} {q}{share}" + ("  <-- " + " ".join(tags) if tags else ""))
-    sh = shown_hidden_summary(os.environ.get("PRINCIPIA_WORKER") or agent)
+    sh = shown_hidden_summary(flags.get("PRINCIPIA_WORKER") or agent)
     if sh:
         print(sh)
     summ = f"summary: {len(qs)} queries, {nflag} flagged"
@@ -4036,11 +4037,11 @@ def main(argv=None):
                     "on first use (PRINCIPIA_NO_SNAPSHOT=1)")
     a = ap.parse_args(av)
     if a.no_snapshot:
-        os.environ["PRINCIPIA_NO_SNAPSHOT"] = "1"
+        flags.override("PRINCIPIA_NO_SNAPSHOT", "1")
     if a.engine:
-        os.environ["PRINCIPIA_LIT_ENGINE"] = a.engine
+        flags.override("PRINCIPIA_LIT_ENGINE", a.engine)
     if getattr(a, "full", False):
-        os.environ["PRINCIPIA_SNAPSHOT_FULL"] = "1"
+        flags.override("PRINCIPIA_SNAPSHOT_FULL", "1")
     global SLOW_FLAG
     SLOW_FLAG = a.slow or SLOW_FLAG
     del RATE_LIMITED[:]
@@ -4399,7 +4400,8 @@ def main(argv=None):
     if a.json:
         print(json.dumps({"query": q, "source": a.source, "sources": [r["source"] for r in cov["scanned"]],
                           "hits": [lit_cover.norm_hit(h) for h in hits], "notes": notes, "hidden": hidden_out}
-                         | cov | ({"skipped": skipped, "summary": summary} if a.source == "all" else {}),
+                         | cov | ({"skipped": skipped, "summary": summary} if a.source == "all" else {})
+                         | ({"experiments_active": flags.active_experiments()} if flags.active_experiments() else {}),
                          ensure_ascii=False))
     else:
         for i, h in enumerate(hits):

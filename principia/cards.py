@@ -11,19 +11,18 @@ $PRINCIPIA_CARDS overrides). Cards are indexed by paper_key, which equals the co
 """
 import argparse
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
-from principia import paths
+from principia import flags, paths
 
 _CACHE = {}
 SHOW = 3
 
 
 def cards_path():
-    e = os.environ.get("PRINCIPIA_CARDS")
+    e = flags.get("PRINCIPIA_CARDS")
     if e:
         return Path(e)
     own = paths.ROOT / "work" / "result-cards" / "cards.jsonl"

@@ -16,6 +16,8 @@ only recognised by parse() (a query that is just the id) or with a prefix/URL in
 import re
 import urllib.parse
 
+from principia.litkit import snapshot_db
+
 _TRAIL = ".,;:)]}>'\"”’"
 
 
@@ -310,14 +312,9 @@ def merge(*idss):
 
 
 def strong_ids(ids):
-    """[(scheme, value)] that identify the same work across sources (openalex: works only)."""
-    out = []
-    for k in STRONG:
-        for v in ids.get(k) or []:
-            if k == "openalex" and not v.startswith("W"):
-                continue
-            out.append((k, v))
-    return out
+    """[(scheme, value)] that identify the same work across sources (openalex: works only). One implementation, shared with
+    the standalone snapshot builder (litkit/snapshot_db.py; its STRONG tuple must equal STRONG here: tests/test_snapshot_db.py)."""
+    return snapshot_db.strong_ids(ids)
 
 
 def exportable(ids):

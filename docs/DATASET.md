@@ -55,7 +55,7 @@ are sorted by id, keys are sorted, and the gzip timestamp is 0, so the same inde
   are lowercased with prefixes stripped, and arXiv ids lose their version suffix (v1, v2 ... fold into one id). Also zenodo, OpenAlex,
   isbn, orcid, Stacks tags, Lean names, GitHub repos and Principia ids. Work records that share a strong id (doi, arxiv, zenodo, OpenAlex
   W, isbn) form one group. Papers with the same normalised title, overlapping authors and close years join as a weaker group. The snapshot
-  ships the ids and `same_as` links, and readers rebuild the groups (snapshot_to_sqlite.py fills `grp`).
+  ships the ids and `same_as` links, and readers rebuild the groups (snapshot_to_sqlite.py fills `grp` from the strong ids; the CLI index adds the weaker title group).
 - **People.** Authors are names only. Emails are stripped everywhere (author lists, titles and text are redacted, and `email` ids are
   dropped). Person ids are ORCID or OpenAlex A ids, never emails.
 - **Kind and trust labels** ([work/lit-design/RECORDS.md](../work/lit-design/RECORDS.md)). Each record has three independent axes:
@@ -99,8 +99,8 @@ refuses to publish a file with a failing record.
 
 ## SQLite
 
-**Standalone, no repo needed:** [`tools/snapshot_to_sqlite.py`](../tools/snapshot_to_sqlite.py) (standard library only; also attached to
-the release):
+**Standalone, no repo needed:** [`principia/litkit/snapshot_db.py`](../principia/litkit/snapshot_db.py) (standard library only; attached to
+the release as `snapshot_to_sqlite.py`; `./p lit index --import-public` uses the same module for reading, the sha256 check, the id/link rows and the same-paper groups, then adds its local search tables):
 
 ```sh
 python3 snapshot_to_sqlite.py                          # downloads the latest release, checks sha256, writes unified_public.sqlite
@@ -140,7 +140,7 @@ tables come from `SCHEMA` in [`principia/unified.py`](../principia/unified.py):
 | table | for |
 |---|---|
 | `records` (+ `rec_src`, `rec_grp`, `rec_parent`) | core fields, JSON columns, `grp`/`grp_weak` dedupe groups, `from_snapshot`, `has_body` |
-| `links` (`links_src`, `links_dst`), `idmap` (`idmap_sv`, `idmap_rid`) | edges and the id lookup |
+| `links` (`links_src`, `links_dst`), `idmap` (`idmap_sv`, `idmap_rid`) | edges and the id lookup (rows built by the same code as the standalone `links` and `ids` tables; `idmap` is the standalone `ids`, the index's older name) |
 | `fts` (contentless FTS5: title, text, statements, tags), `fts_voc` | the main ranking (bm25 with field weights) |
 | `body` + `chunks` (`chunks_rid`, `chunks_path`) | paper and memo bodies as chunks (local data only; text read back from the file) |
 | `files`, `srcsig`, `notepages`, `notepage_ids`, `meta` | incremental build bookkeeping and snapshot info |

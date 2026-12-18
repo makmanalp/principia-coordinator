@@ -9,7 +9,7 @@ import os
 import threading
 import time
 
-from principia import paths
+from principia import flags, paths
 
 PAPER_SOURCES = {"arxiv", "zbmath", "crossref", "s2", "openalex", "exa", "cites", "refs", "hex", "anon"}
 _LOCK = threading.Lock()
@@ -17,7 +17,7 @@ _KNOWN = [None]  # lazily loaded set of keys
 
 
 def path():
-    e = os.environ.get("PRINCIPIA_SEEN")
+    e = flags.get("PRINCIPIA_SEEN")
     if e is not None:
         return None if e in ("", "0") else e
     return str(paths.ROOT / "work" / "corpus" / "seen.jsonl")

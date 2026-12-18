@@ -11,7 +11,7 @@ import shutil
 import sys
 import time
 
-from principia import paths
+from principia import flags, paths
 
 STALE_DAYS = 7
 CORPUS_DAYS = 2  # the corpus index is refreshed nightly
@@ -313,7 +313,7 @@ def margin_gb(margin=None):
     if margin is not None:
         return float(margin)
     try:
-        return float(os.environ.get("PRINCIPIA_SYNC_MARGIN_GB") or MARGIN_GB)
+        return flags.get("PRINCIPIA_SYNC_MARGIN_GB")
     except ValueError:
         return MARGIN_GB
 

@@ -56,6 +56,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 
 ## Terminology, controls and tables
 
+- `./p flags [--json] [--stale]`: every `PRINCIPIA_*` env flag with its value, decision and evidence; ranking experiments are declared in `principia/flags.py` (never read `os.environ` for them).
 - `./p rosetta lookup <term> [--external]`; `./p rosetta lint <draft|n-id>` (before posting; exit 1 if flagged); `./p rosetta dump --md`.
 - `./p controls check --kind K --input FILE [--predict FILE] [--md]`: every cheap test on a candidate, misses first; `./p controls template --kind K` prints an example input (kinds: identity, chain, pair, density).
 - `./p controls list|run|matrix|cycle`: map/reduce, never `run all` on a big input without `--chunk`. Verdicts: breaks, blind, sees, holds, n.a. Formats and flags: controls-reference.md beside this file.

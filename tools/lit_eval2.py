@@ -34,6 +34,7 @@ import random
 import re
 import subprocess
 import sys
+from principia import flags
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V2 = os.path.join(ROOT, "tests", "eval", "v2")
@@ -42,7 +43,7 @@ LOCAL_DIR = os.path.join(ROOT, "log", "lit_eval2")
 
 def default_log():
     """The query log: $PRINCIPIA_LIT_LOG, else this checkout's log/lit_queries.jsonl, else (a worktree has only a stub) the main checkout's."""
-    e = os.environ.get("PRINCIPIA_LIT_LOG")
+    e = flags.get("PRINCIPIA_LIT_LOG")
     own = os.path.join(ROOT, "log", "lit_queries.jsonl")
     if e:
         return e

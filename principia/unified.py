@@ -34,7 +34,8 @@ import sys
 import time
 from pathlib import Path
 
-from principia import idents, textfold
+from principia import flags, idents, textfold
+from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
 SCHEMA_VERSION = "2"  # 2: body table detail=full (detail=column made bm25(body) 0 for every row, #296)
@@ -52,13 +53,13 @@ MAXTERMS, BODYTERMS = 16, 6
 # A term in more than DF_MAX of all records adds almost no ranking signal but forces bm25 over most of the index (an OR of
 # "if", "two", "1" matched 75% of 121k records: 0.33 s a query, 0.03 s without). Such terms are left out of the MATCH, but
 # the DF_KEEP rarest terms always stay. PRINCIPIA_DF_MAX=0 turns it off.
-DF_MAX = float(os.environ.get("PRINCIPIA_DF_MAX", "0.30"))
+DF_MAX = flags.get("PRINCIPIA_DF_MAX")
 DF_KEEP = 4
 
 
 def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
-    for kv in os.environ.get("PRINCIPIA_UNIFIED_TUNE", "").split(","):
+    for kv in flags.get("PRINCIPIA_UNIFIED_TUNE").split(","):
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX") and v:
             globals()[k.strip()] = int(v) if k.strip() == "STMT_FTS_MAX" else float(v)
@@ -99,11 +100,11 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_voc USING fts5vocab(fts, 'row');
 
 
 def db_path():
-    e = os.environ.get("PRINCIPIA_UNIFIED_DB")
+    e = flags.get("PRINCIPIA_UNIFIED_DB")
     if e:
         return Path(e)
     from principia import corpus
-    if os.environ.get("PRINCIPIA_CORPUS_INDEX"):  # a test or custom corpus: its own index next to it
+    if flags.get("PRINCIPIA_CORPUS_INDEX"):  # a test or custom corpus: its own index next to it
         return Path(corpus.index_path()).with_name("unified.sqlite")
     m = corpus.main_root()  # a worktree shares the main checkout's index (worktrees are removed on merge)
     if m and (m / "work" / "corpus").is_dir():
@@ -549,7 +550,7 @@ def exportable_note(row):
 def work_root():
     """work/ of the main checkout when this is a worktree (the index lives there too), else this checkout's."""
     from principia import corpus, paths
-    e = os.environ.get("PRINCIPIA_UNIFIED_WORK")
+    e = flags.get("PRINCIPIA_UNIFIED_WORK")
     if e:
         return Path(e)
     m = corpus.main_root()
@@ -1055,17 +1056,14 @@ class Builder:
             ra, rb = find(a), find(b)
             if ra != rb:
                 parent[max(ra, rb)] = min(ra, rb)
-        byid = {}
         work = {}
+        strong = {}
         for rid, ids, title, src, yr, au in self.db.execute(
                 "SELECT id, ids, title, source, year, authors FROM records WHERE kind='work'"):
             work[rid] = (title, src, yr, author_tokens(title, src, json.loads(au or "[]")))
-            parent.setdefault(rid, rid)
-            for sch, v in idents.strong_ids(json.loads(ids or "{}")):
-                byid.setdefault((sch, v), []).append(rid)
-        for rids in byid.values():
-            for r in rids[1:]:
-                union(rids[0], r)
+            strong[rid] = idents.strong_ids(json.loads(ids or "{}"))
+        # the strong-id grouping is the shared one (litkit/snapshot_db.py: also what the standalone SQLite build uses)
+        parent.update(snapshot_db.group_strong(strong.items()))
         weak = set()
         bytitle = {}
         for rid, (title, src, yr, au) in work.items():
@@ -1372,7 +1370,7 @@ class Index:
         (id, author, dt, title, channel, page, consts, bm25 score), best first. For ./p prior (internal_prior)."""
         f = dict(f, kind="internal", type="note")
         from principia import unified_parts
-        if unified_parts.active(self) and os.environ.get("PRINCIPIA_PARTS_NOTES", "0") != "0":
+        if unified_parts.active(self) and flags.get("PRINCIPIA_PARTS_NOTES"):
             return unified_parts.note_rows(self, expr, f, limit, weights)
         where, args = self.filters_sql(f)
         sql = ("SELECT r.id, json_extract(r.authors,'$[0]'), json_extract(r.extra,'$.dt'), r.title, json_extract(r.extra,'$.channel'), "
@@ -1753,10 +1751,10 @@ def main(argv=None):
     ap.add_argument("--no-snapshot", action="store_true", help="never download or import the public snapshot")
     a = ap.parse_args(argv)
     if a.parts:
-        os.environ["PRINCIPIA_INDEX"] = "v2"
+        flags.override("PRINCIPIA_INDEX", "v2")
         a.rebuild = True
     if a.no_snapshot:
-        os.environ["PRINCIPIA_NO_SNAPSHOT"] = "1"
+        flags.override("PRINCIPIA_NO_SNAPSHOT", "1")
     if a.export_public or a.import_public is not None or a.export_hf:
         from principia import unified_export
         return unified_export.main(argv)
@@ -1790,10 +1788,20 @@ _tune()
 # ---------------------------------------------------------------------- callers (lit local / lit corpus / lit all)
 def engine():
     """'unified' when the index is built and PRINCIPIA_LIT_ENGINE is not 'old' (the pre-#276 code path), else 'old'."""
-    if os.environ.get("PRINCIPIA_LIT_ENGINE", "").lower() == "old":
+    if flags.get("PRINCIPIA_LIT_ENGINE") == "old":
         return "old"
     from principia import unified_export  # first use: import the public snapshot (#282); else the repo's own files
-    return "unified" if unified_export.ensure() else "old"
+    if unified_export.ensure():
+        return "unified"
+    if not _ENGINE_SAID[0]:  # never silent: the ranker that answers is the old one
+        _ENGINE_SAID[0] = True
+        why = "snapshot download disabled (PRINCIPIA_NO_SNAPSHOT)" if unified_export.disabled() else "no usable index and the snapshot download failed or is incompatible"
+        print(f"lit: using the old engine: no usable unified index at {db_path()} ({why}); `./p lit index --build` or fix the download",
+              file=sys.stderr)
+    return "old"
+
+
+_ENGINE_SAID = [False]
 
 
 def source_counts(ix, q, filters=None, pool=3000):
@@ -1960,7 +1968,7 @@ def merge_live(q, local_hits, remote, path=None):
         ix.close()
     loc = [h for h in local_hits if not str(h.get("source", "")).startswith("CACHE")]
     cache = [h for h in local_hits if str(h.get("source", "")).startswith("CACHE")]
-    if os.environ.get("PRINCIPIA_LIT_FUSION", "rrf") == "fit":  # the old order: by the fitted score
+    if flags.get("PRINCIPIA_LIT_FUSION") == "fit":  # the old order: by the fitted score
         both = sorted(loc + remote, key=lambda h: -(h.get("score") or 0.0))
     else:
         both = rank_fusion(loc, remote)

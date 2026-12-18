@@ -16,7 +16,7 @@ import sys
 import time
 import urllib.request
 
-from principia import paths
+from principia import flags, paths
 
 REPO = "makmanalp/principia-coordinator"
 API = f"https://api.github.com/repos/{REPO}/compare/%s...main"
@@ -25,7 +25,7 @@ EVERY = 86400
 
 
 def disabled():
-    return os.environ.get("PRINCIPIA_NO_UPDATE_CHECK", "").lower() not in ("", "0", "no", "false")
+    return flags.get("PRINCIPIA_NO_UPDATE_CHECK")
 
 
 def _git(*args):

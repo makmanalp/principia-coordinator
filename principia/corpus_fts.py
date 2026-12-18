@@ -16,6 +16,7 @@ import shutil
 import sqlite3
 import sys
 import time
+from principia import flags
 
 CHUNK, OVERLAP = 1500, 200
 W_TITLE, W_ABS, W_STMT, W_BODY = 3.0, 1.0, 1.5, 0.5
@@ -31,7 +32,7 @@ CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
 
 
 def fts_path(index_path):
-    p = os.environ.get("PRINCIPIA_CORPUS_FTS")
+    p = flags.get("PRINCIPIA_CORPUS_FTS")
     from pathlib import Path
     return Path(p) if p else Path(index_path).with_name("fts.sqlite")
 

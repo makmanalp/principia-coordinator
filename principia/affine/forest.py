@@ -22,6 +22,7 @@ import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from principia import flags
 
 HERE = Path(__file__).resolve().parent
 C_SRC = HERE / "forest.c"
@@ -174,7 +175,7 @@ def py_forest(L, ncomp, limit, classes=None, witness=True, maxnodes=0):
 
 
 def cache_dir():
-    base = os.environ.get("PRINCIPIA_AFFINE_CACHE") or os.path.join(
+    base = flags.get("PRINCIPIA_AFFINE_CACHE") or os.path.join(
         os.environ.get("XDG_CACHE_HOME") or os.path.expanduser("~/.cache"), "principia-affine")
     return Path(base)
 

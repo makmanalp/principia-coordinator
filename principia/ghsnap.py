@@ -17,6 +17,7 @@ import tarfile
 import time
 import urllib.parse
 import urllib.request
+from principia import flags
 
 SNAP = "snapshot.json"
 STAMP = ".principia-sync"
@@ -321,7 +322,7 @@ def incremental(repo, dest, keep, *, branch="HEAD", max_mb=None, open_url=None, 
 
 def can_update(dest, repo):
     """True when a refresh of dest can be incremental (a snapshot with a commit sha, not a legacy clone, not forced)."""
-    if os.environ.get(FULL_ENV):
+    if flags.get(FULL_ENV):
         return False
     m = read_meta(dest)
     return bool(m and m.get("commit") and m.get("repo") == repo and not os.path.isdir(os.path.join(dest, ".git")))

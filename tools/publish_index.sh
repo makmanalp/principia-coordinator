@@ -3,7 +3,7 @@
 # usage: tools/publish_index.sh [out-dir]          (default: a temp dir; run after the nightly `./p lit index --build`)
 # Builds the export (deterministic: same index -> same bytes), compares its sha256 with the manifest of the current
 # release and uploads only when it changed. Creates the release on first use; every run sets the release body (NOTES
-# below) and re-attaches tools/snapshot_to_sqlite.py (small), so both follow the repo. Needs `gh` logged in with write access.
+# below) and re-attaches principia/litkit/snapshot_db.py as snapshot_to_sqlite.py (small), so both follow the repo. Needs `gh` logged in with write access.
 # What the dataset is, its fields and licences: docs/DATASET.md.
 # Upload order: blob first, manifest last, so a client never sees a manifest whose blob is not there yet (a client
 # that reads the old manifest mid-upload gets a sha256 mismatch, refuses the file and retries next day).
@@ -51,7 +51,10 @@ if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
 else
   gh release edit "$TAG" -R "$REPO" --notes "$NOTES"
 fi
-gh release upload "$TAG" "$ROOT/tools/snapshot_to_sqlite.py" -R "$REPO" --clobber
+# the asset keeps its old name so the release link in docs/DATASET.md works; it is the same file the CLI imports from
+ASSET_DIR="$(mktemp -d)"
+cp "$ROOT/principia/litkit/snapshot_db.py" "$ASSET_DIR/snapshot_to_sqlite.py"
+gh release upload "$TAG" "$ASSET_DIR/snapshot_to_sqlite.py" -R "$REPO" --clobber
 if [ -n "$OLD" ] && [ "$OLD" = "$NEW" ]; then echo "unchanged since the current release: snapshot not re-uploaded"; exit 0; fi
 gh release upload "$TAG" "$BLOB" -R "$REPO" --clobber
 gh release upload "$TAG" "$MAN" -R "$REPO" --clobber

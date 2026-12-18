@@ -15,6 +15,7 @@ import os
 import shutil
 import sys
 import time
+from principia import flags
 
 try:
     import resource
@@ -79,7 +80,7 @@ def MEMORY_HINT(mb):
 
 
 def free_gb(path="."):
-    fake = os.environ.get("PRINCIPIA_TEST_FREE_GB")  # set by tests/conftest.py so tests never depend on the real disk
+    fake = flags.get("PRINCIPIA_TEST_FREE_GB")  # set by tests/conftest.py so tests never depend on the real disk
     if fake:
         return float(fake)
     return shutil.disk_usage(path).free / (1 << 30)

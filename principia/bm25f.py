@@ -24,9 +24,9 @@ Switch (one build serves a sweep): PRINCIPIA_BM25F="variant=bm25f,k1=1.2,b=0.75,
 Without bf_len / bf_stat the switch is ignored (FTS5's bm25 is used), so an old index keeps working.
 """
 import math
-import os
 import re
 import sqlite3
+from principia import flags
 
 FIELDS = ("title", "text", "statements", "tags")   # the columns of fts, in order
 KEYS = ("t", "x", "s", "g")                         # their parameter suffixes: bt, wt, ...
@@ -91,7 +91,7 @@ def _has(db, name):
 # ------------------------------------------------------------------ switch
 def config(env=None):
     """None when off, else the parameter dict of PRINCIPIA_BM25F."""
-    s = (os.environ.get("PRINCIPIA_BM25F", "") if env is None else env).strip()
+    s = (flags.get("PRINCIPIA_BM25F") if env is None else env).strip()
     if not s or s.lower() in ("0", "off", "fts5"):
         return None
     c = dict(variant="bm25f", k1=1.2, delta=None, scale=1.0, group="none", avg="all", brow=0.75)

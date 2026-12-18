@@ -23,6 +23,7 @@ from itertools import combinations
 from math import gcd
 
 from . import ternary as TN
+from principia import flags
 
 
 def _prefix(cls):
@@ -280,7 +281,7 @@ def make_engine(kind="auto"):
     """CEngine, or None for the Python reference.  kind: auto (C when a compiler exists), c (error without), python.
     Environment PRINCIPIA_TERNARY_ENGINE overrides `auto`."""
     if kind == "auto":
-        kind = os.environ.get("PRINCIPIA_TERNARY_ENGINE", "auto")
+        kind = flags.get("PRINCIPIA_TERNARY_ENGINE")
     if kind == "python":
         return None
     exe = compile_core()

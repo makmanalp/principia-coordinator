@@ -38,7 +38,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-from principia import idents, paths, unified
+from principia import flags, idents, paths, unified
+from principia.litkit import snapshot_db as sdb
+from principia.litkit.snapshot_db import read_records, sha256_file  # one reader / hash for the snapshot (the standalone module)
 
 FORMAT = "1"
 REPO = "makmanalp/principia-coordinator"
@@ -215,21 +217,13 @@ def line_of(rec):
     return json.dumps(rec, sort_keys=True, ensure_ascii=False, separators=(",", ":")) + "\n"
 
 
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
-    return h.hexdigest()
-
-
 def code_commit():
     """HEAD of the checkout that builds the snapshot ('' when unknown). Written to the manifest as code_commit and
     min_code (conservative: the building commit certainly reads its own snapshot); clients decide on the numbers
     format/unified_schema and use the commit only to say what to pull.
     PRINCIPIA_CODE_COMMIT overrides: we build in the private repo, whose hashes the public clones never see, so
     tools/publish_index.sh passes the public repo's main HEAD (push the pubsync first, then publish)."""
-    env = os.environ.get("PRINCIPIA_CODE_COMMIT", "").strip()
+    env = flags.get("PRINCIPIA_CODE_COMMIT").strip()
     if env:
         return env
     try:
@@ -372,13 +366,6 @@ def scan(path):
 
 
 # ---------------------------------------------------------------------- import
-def read_records(path):
-    with gzip.open(path, "rt", encoding="utf-8") as f:
-        for line in f:
-            if line.strip():
-                yield json.loads(line)
-
-
 def _has_col(db, col):
     return col in {r[1] for r in db.execute("PRAGMA table_info(records)")}
 
@@ -463,7 +450,7 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                     text = body.read_text(encoding="utf-8", errors="replace")[:unified.STORE_MAX]
                 kt = " ".join(map(str, ex.get("key_terms") or []))
                 date = r.get("date")
-                yr = int(date[:4]) if date and str(date)[:4].isdigit() else None
+                yr = sdb.year_of(date)
                 cur = db.execute(
                     "INSERT INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,signals,"
                     "quality,local_only,extra,parent,grp,from_snapshot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,1)",
@@ -484,8 +471,8 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                 if body and b.add_body(r["id"], str(body)) is not None:
                     db.execute("UPDATE records SET has_body=1 WHERE rowid=?", (cur.lastrowid,))
                 if r.get("links"):
-                    db.executemany("INSERT INTO links VALUES(?,?,?)", [(r["id"], l["rel"], l["target"]) for l in r["links"]])
-                rows = [(s, v, r["id"]) for s, vs in (r.get("ids") or {}).items() for v in vs]
+                    db.executemany("INSERT INTO links VALUES(?,?,?)", sdb.link_rows(r))
+                rows = sdb.id_rows(r)
                 if rows:
                     db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
                 n += 1
@@ -547,18 +534,18 @@ def info_line(path=None):
 
 # ---------------------------------------------------------------------- download
 def cache_dir():
-    e = os.environ.get("PRINCIPIA_SNAPSHOT_DIR")
+    e = flags.get("PRINCIPIA_SNAPSHOT_DIR")
     if e:
         return Path(e)
     return Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "principia" / "snapshot"
 
 
 def base_url():
-    return os.environ.get("PRINCIPIA_SNAPSHOT_URL") or BASE_URL
+    return flags.get("PRINCIPIA_SNAPSHOT_URL") or BASE_URL
 
 
 def disabled():
-    return os.environ.get("PRINCIPIA_NO_SNAPSHOT", "").lower() not in ("", "0", "no", "false")
+    return flags.get("PRINCIPIA_NO_SNAPSHOT")
 
 
 def _get(url, dest=None, timeout=30):

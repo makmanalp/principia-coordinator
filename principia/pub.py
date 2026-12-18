@@ -11,11 +11,11 @@ import pathlib
 import subprocess
 import sys
 
-from principia import paths
+from principia import flags, paths
 
 
 def export_dir(arg=None):
-    cand = arg or os.environ.get("PRINCIPIA_EXPORT_DIR")
+    cand = arg or flags.get("PRINCIPIA_EXPORT_DIR")
     if not cand:
         try:
             from principia import config

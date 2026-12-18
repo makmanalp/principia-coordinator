@@ -15,11 +15,10 @@ is then ignored at search time). Search: used by default when the index holds th
 """
 import contextlib
 import math
-import os
 import re
 import sqlite3
 
-from principia import numtok
+from principia import flags, numtok
 
 POPS = ("paper", "web", "stmt", "formal", "note", "file")
 FIELDS = ("title", "text", "stmt", "tags", "num")
@@ -29,7 +28,7 @@ W_NUM = 1.5            # weight of the numeric-token field
 MERGE = "cov"          # how populations are merged: raw | norm | cov (see merge())
 CAND = 2               # per-field candidate pool = CAND * limit
 PARTS_VERSION = "p2"
-BLEND = float(os.environ.get("PRINCIPIA_PARTS_BLEND", "0.7") or 0)  # weight of the plain index's score in the final one
+BLEND = flags.get("PRINCIPIA_PARTS_BLEND")  # weight of the plain index's score in the final one
 
 # which populations a source can hold (prunes tables when a source filter is given)
 SOURCE_POPS = {"corpus": ("paper", "stmt"), "ccc": ("paper",), "oam": ("web",), "pa": ("web",), "stacks": ("stmt", "formal"),
@@ -43,10 +42,10 @@ def take_flag(av):
     av, out, i = list(av), [], 0
     while i < len(av):
         if av[i] == "--index" and i + 1 < len(av):
-            os.environ["PRINCIPIA_INDEX"] = av[i + 1]
+            flags.override("PRINCIPIA_INDEX", av[i + 1])
             i += 2
         elif av[i].startswith("--index="):
-            os.environ["PRINCIPIA_INDEX"] = av[i].split("=", 1)[1]
+            flags.override("PRINCIPIA_INDEX", av[i].split("=", 1)[1])
             i += 1
         else:
             out.append(av[i])
@@ -63,7 +62,7 @@ _ROUTE = []
 
 def forced():
     """'v2', 'v1' or None: PRINCIPIA_INDEX (or --index) forces the scoring everywhere, prior included."""
-    v = os.environ.get("PRINCIPIA_INDEX", "").lower()
+    v = flags.get("PRINCIPIA_INDEX")
     return "v2" if v in ("v2", "2", "parts") else "v1" if v in ("v1", "1", "plain", "off") else None
 
 
@@ -251,7 +250,7 @@ def rec_scores(ix, terms, f, limit, hq=False, num_terms=()):
                 acc[rowid] = acc.get(rowid, 0.0) + w[field] * s
         if acc:
             per_pop[pop] = acc
-    att = {p: attainable(ix, p, terms) for p in per_pop} if os.environ.get("PRINCIPIA_PARTS_MERGE", MERGE) == "cov" else None
+    att = {p: attainable(ix, p, terms) for p in per_pop} if flags.get("PRINCIPIA_PARTS_MERGE") == "cov" else None
     return merge(per_pop, limit, att)
 
 
@@ -287,7 +286,7 @@ def attainable(ix, pop, terms):
 def merge(per_pop, limit, att=None):
     """raw: scores of the populations side by side. norm: each population's scores divided by its best, times the best of
     all populations, times the population's prior (POP_PRIOR)."""
-    mode = os.environ.get("PRINCIPIA_PARTS_MERGE", MERGE)
+    mode = flags.get("PRINCIPIA_PARTS_MERGE")
     out = {}
     if mode == "cov" and per_pop and att:
         g = max(max(a.values()) for a in per_pop.values())

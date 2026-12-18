@@ -28,11 +28,10 @@ import io
 import pathlib
 import json, re, signal, sys, time, datetime
 
-from principia import api, config, http, paths
+from principia import api, config, flags, http, paths
 
-import os
-STATE = os.environ.get("PRINCIPIA_PARTS_STATE") or str(paths.PARTS_STATE)  # watchd uses its own state files
-CHLOG = os.environ.get("PRINCIPIA_PARTS_CHANGES") or str(paths.PARTS_CHANGES)
+STATE = flags.get("PRINCIPIA_PARTS_STATE") or str(paths.PARTS_STATE)  # watchd uses its own state files
+CHLOG = flags.get("PRINCIPIA_PARTS_CHANGES") or str(paths.PARTS_CHANGES)
 ARGV = []  # this run's arguments (set by main/selftest)
 
 

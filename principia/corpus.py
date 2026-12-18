@@ -41,7 +41,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from principia import paths
+from principia import flags, paths
 
 MISSING = "corpus index not built (see work/corpus/README.md)"
 STOP = set("a an and are as at be by for from has have in is it its of on or that the this to was we with which "
@@ -74,7 +74,7 @@ def main_root():
 
 def index_path():
     """$PRINCIPIA_CORPUS_INDEX, else this checkout's INDEX.jsonl, else the main checkout's (worktrees), else the former."""
-    e = os.environ.get("PRINCIPIA_CORPUS_INDEX")
+    e = flags.get("PRINCIPIA_CORPUS_INDEX")
     if e:
         return Path(e)
     own = paths.ROOT / "work" / "corpus" / "INDEX.jsonl"
@@ -88,7 +88,7 @@ def index_path():
 def corpus_file(name):
     """A table next to the index (papers.tsv, graph.tsv, index_public.jsonl); falls back to the main checkout."""
     p = index_path().with_name(name)
-    if not p.is_file() and not os.environ.get("PRINCIPIA_CORPUS_INDEX"):
+    if not p.is_file() and not flags.get("PRINCIPIA_CORPUS_INDEX"):
         m = main_root()
         if m and (m / "work" / "corpus" / name).is_file():
             return m / "work" / "corpus" / name
@@ -96,7 +96,7 @@ def corpus_file(name):
 
 
 def library_dir():
-    e = os.environ.get("PRINCIPIA_CORPUS_LIBRARY")
+    e = flags.get("PRINCIPIA_CORPUS_LIBRARY")
     if e:
         return Path(e)
     m = main_root()
@@ -372,7 +372,7 @@ def _fts():
     missing or its content signature (index, cards, library) differs (not in public-table mode: no body text)."""
     p = fts_path()
     ip = index_path()
-    if ip.is_file() and os.environ.get("PRINCIPIA_CORPUS_AUTOBUILD") != "0":
+    if ip.is_file() and flags.get("PRINCIPIA_CORPUS_AUTOBUILD"):
         key = (str(p), p.stat().st_mtime_ns if p.is_file() else None)
         if _CACHE.get("sigkey") != key or not p.is_file():
             st, cur, due = fts_status()
@@ -786,7 +786,7 @@ def run_lit(q, n, mode="", as_json=False):
         print(f"{e}  [skipped: corpus (index not built)]", file=sys.stderr)
         return 1
     if as_json:
-        print(json.dumps({"query": q, "hits": hits}, ensure_ascii=False))
+        print(json.dumps({"query": q, "hits": hits} | ({"experiments_active": flags.active_experiments()} if flags.active_experiments() else {}), ensure_ascii=False))
         return 0
     for h in hits:
         print(fmt_hit(h, mode, q))
@@ -1064,7 +1064,7 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0):
     try:
         sig = _db_sig(unified.db_path())
         from principia import unified_parts
-        if unified_parts.forced() != "v1" and os.environ.get("PRINCIPIA_PARTS_NUMPRIOR", "1") != "0":  # v2: numeric tokens, so 21/25 or x^{0.84} meets 0.84 (principia/numtok.py)
+        if unified_parts.forced() != "v1" and flags.get("PRINCIPIA_PARTS_NUMPRIOR"):  # v2: numeric tokens, so 21/25 or x^{0.84} meets 0.84 (principia/numtok.py)
             ix = unified.Index()
             if unified_parts.active(ix):
                 have = {k for k, a in agg.items() if any(w.startswith("constant") for w in a["why"])}
@@ -1162,7 +1162,7 @@ def prior_main(argv):
     try:
         from principia import unified
         if engine:
-            os.environ["PRINCIPIA_LIT_ENGINE"] = engine
+            flags.override("PRINCIPIA_LIT_ENGINE", engine)
         # the unified index (quality weight, claim demotion, every local source) when built; --engine old: corpus FTS
         rows, consts, claims = (unified_prior(text, n, lit_only=lit_only) if unified.engine() == "unified" else prior(text, n))
     except Missing as e:
@@ -1182,7 +1182,8 @@ def prior_main(argv):
                       "score": round(r["score"], 2)} for r in nrows]
         except Exception as e:  # noqa: BLE001
             print(f"project notes: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
-        print(json.dumps({"claims": claims, "constants": consts, "hits": hits, "notes": notes}, ensure_ascii=False))
+        print(json.dumps({"claims": claims, "constants": consts, "hits": hits, "notes": notes}
+                         | ({"experiments_active": flags.active_experiments()} if flags.active_experiments() else {}), ensure_ascii=False))
         return 0
     print(f"prior: {len(claims)} claim sentence(s), constants: {', '.join(consts) or 'none'}")
     for r, sc, why in rows:

@@ -6,6 +6,7 @@ named by $PRINCIPIA_CONFIG. Environment overrides: PRINCIPIA_USER, PRINCIPIA_PRO
 import os
 import pathlib
 import tomllib
+from principia import flags
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_PATH = ROOT / "principia.toml"
@@ -37,15 +38,15 @@ _CFG = None
 
 
 def load(path=None):
-    path = pathlib.Path(path or os.environ.get("PRINCIPIA_CONFIG") or DEFAULT_PATH)
+    path = pathlib.Path(path or flags.get("PRINCIPIA_CONFIG") or DEFAULT_PATH)
     if not path.exists():
         raise ConfigError(f"principia: config file {path} not found. Copy {EXAMPLE} to principia.toml in the "
                           f"repo root and fill in your account, or set PRINCIPIA_CONFIG.")
     with open(path, "rb") as f:
         d = tomllib.load(f)
     acct = d.get("account", {})
-    user = os.environ.get("PRINCIPIA_USER") or acct.get("user")
-    project = os.environ.get("PRINCIPIA_PROJECT") or acct.get("project")
+    user = flags.get("PRINCIPIA_USER") or acct.get("user")
+    project = flags.get("PRINCIPIA_PROJECT") or acct.get("project")
     if not user or not project:
         raise ConfigError(f"principia: {path} needs [account] user and project (or PRINCIPIA_USER/PRINCIPIA_PROJECT)")
     return Config(user, project, acct.get("maintainers", []), d.get("site", {}).get("url", "https://principia-math.com"),

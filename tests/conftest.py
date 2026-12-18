@@ -143,7 +143,7 @@ def _isolate_ext_snapshots(tmp_path, monkeypatch):
 CATEGORIES = {
     "lit": "test_aac test_atlas test_cards test_credibility test_idents test_internal_prior test_lit test_lit_fanout test_lit_sources test_lit_audit test_lit_eval test_lit_baseline "
            "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep test_prior_precision "
-           "test_stacks test_unified test_unified_export test_update_check test_unified_parts test_search_ops test_intent test_bm25f test_dataset",
+           "test_stacks test_unified test_unified_export test_update_check test_unified_parts test_search_ops test_intent test_bm25f test_dataset test_flags test_snapshot_db",
     "corpus": "test_lit_corpus test_lit_eval2 test_fresh_digest test_corpus_refresh test_corpus_seed test_library_link",
     "kg": "test_kg_outreach",
     "lean": "test_lean",

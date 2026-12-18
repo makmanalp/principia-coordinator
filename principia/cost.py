@@ -20,7 +20,7 @@ import pathlib
 import re
 import sys
 
-from principia import paths
+from principia import flags, paths
 
 # $ per million tokens: input, output, cache write (5 min), cache write (1 h), cache read
 RATES = {
@@ -125,7 +125,7 @@ def resolve(target, agent=None, env=None, cwd=None, dirs=None, active=None):
     if agent:
         cands = [(agent, agent)]
     elif target == "me":
-        cands, w = [], env.get("PRINCIPIA_WORKER")
+        cands, w = [], flags.get("PRINCIPIA_WORKER", env=env)
         a = agent_from_cwd(cwd)
         if a:
             cands.append((w or a, a))

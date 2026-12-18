@@ -1,5 +1,5 @@
 """The public dataset (#344): the record JSON Schema + its stdlib validator, export refusing invalid records,
-tools/snapshot_to_sqlite.py (standalone), and the Hugging Face folder (card YAML, configs, croissant.json). No network."""
+principia/litkit/snapshot_db.py (standalone, released as snapshot_to_sqlite.py), and the Hugging Face folder (card YAML, configs, croissant.json). No network."""
 import gzip
 import hashlib
 import importlib.util
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _load_tool():
-    spec = importlib.util.spec_from_file_location("snapshot_to_sqlite", ROOT / "tools" / "snapshot_to_sqlite.py")
+    spec = importlib.util.spec_from_file_location("snapshot_to_sqlite", ROOT / "principia" / "litkit" / "snapshot_db.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
     return m
@@ -172,7 +172,7 @@ def test_snapshot_to_sqlite_refuses_sha_mismatch_and_leaves_no_file(tmp_path):
 
 
 def test_snapshot_to_sqlite_is_standalone():
-    src = (ROOT / "tools" / "snapshot_to_sqlite.py").read_text()
+    src = (ROOT / "principia" / "litkit" / "snapshot_db.py").read_text()
     assert "from principia" not in src and "import principia" not in src
     T = _load_tool()
     assert T.BASE_URL == X.BASE_URL and T.BLOB == X.BLOB and T.MANIFEST == X.MANIFEST

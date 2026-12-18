@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import corpus, paths
+from principia import corpus, flags, paths
 
 ANCHOR = re.compile(r'<a id="(n-[0-9a-f]{6,})"></a>\*(\d{4}-\d\d-\d\d \d\d:\d\d) UTC · @(\S+?)( .*?)?\*')
 PAGE_N = re.compile(r"--p\d+$")
@@ -57,17 +57,17 @@ BOILER_MIN, BOILER_FRAC = 60, 0.003  # a trigram in this many notes (and this fr
 
 
 def cache_dir():
-    p = os.environ.get("PRINCIPIA_NOTES_CACHE")
+    p = flags.get("PRINCIPIA_NOTES_CACHE")
     if p:
         return Path(p)
     if paths.NOTES_CACHE.is_dir():
         return paths.NOTES_CACHE
-    cfg = os.environ.get("PRINCIPIA_CONFIG")
+    cfg = flags.get("PRINCIPIA_CONFIG")
     return (Path(cfg).parent / "log" / "notes_cache") if cfg else paths.NOTES_CACHE
 
 
 def db_path():
-    return Path(os.environ.get("PRINCIPIA_INTERNAL_DB") or paths.ROOT / "work" / "prior-sweep" / "internal.sqlite")
+    return Path(flags.get("PRINCIPIA_INTERNAL_DB") or paths.ROOT / "work" / "prior-sweep" / "internal.sqlite")
 
 
 def page_sigs(cache):
@@ -515,7 +515,7 @@ class _SafePages(Pages):
 
 def show_text(text, n=5, out=print, engine=None):
     """The "in the project:" section for free text: the best project notes by anyone, any date (unified index only)."""
-    engine = engine or os.environ.get("PRINCIPIA_PRIOR_ENGINE") or "unified"
+    engine = engine or flags.get("PRINCIPIA_PRIOR_ENGINE")
     ix = unified_index(log=lambda m: print(m, file=sys.stderr)) if engine != "old" else None
     if not ix:
         out("in the project: (needs the unified index: ./p lit index --build)")
@@ -558,7 +558,7 @@ def unified_index(cache=None, log=print):
 def show(nid, n=5, out=print, refresh=True, engine=None):
     """Print the "earlier in project:" section for a note id. Returns the rows.
     engine: "unified" (default; the unified index, falling back to old when none is built) or "old" (internal.sqlite)."""
-    engine = engine or os.environ.get("PRINCIPIA_PRIOR_ENGINE") or "unified"
+    engine = engine or flags.get("PRINCIPIA_PRIOR_ENGINE")
     fb = not have_local()
     if fb:
         me, rows = fallback_rows(nid, n, engine=engine)
@@ -679,7 +679,7 @@ def sweep(out_path, since=None, limit=None, channel="findings", rebuild=False, c
 
 def main(argv):
     o = dict(since=None, limit=None, out=str(paths.ROOT / "work" / "prior-sweep" / "internal.tsv"), channel="findings",
-             rebuild=False, engine=os.environ.get("PRINCIPIA_PRIOR_ENGINE") or "unified")
+             rebuild=False, engine=flags.get("PRINCIPIA_PRIOR_ENGINE"))
     it = iter(argv)
     for a in it:
         if a == "--since":

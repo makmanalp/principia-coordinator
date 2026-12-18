@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build a SQLite database from the public snapshot of the Principia Collatz unified index.
 
-Standalone: Python 3.8+ standard library only, no repo imports, so it can be downloaded on its own from the release
+Standalone: Python 3.8+ standard library only, no repo imports, so this one file is also the release asset
+`snapshot_to_sqlite.py`. The repo's own `./p lit index --import-public` uses its helpers too (reading, sha256 check, row
+mapping, same-paper groups), so there is one implementation of those. Download from the release
 https://github.com/makmanalp/principia-coordinator/releases/tag/index-latest . Docs: docs/DATASET.md in that repo.
 
   python3 snapshot_to_sqlite.py                          download the latest snapshot + manifest, build unified_public.sqlite
@@ -20,7 +22,7 @@ Schema (one row per record; JSON columns hold the record's nested values as JSON
   links    (src, rel, dst)           typed edges: same_as, formalized_by, mentions, part_of, ...
   records_fts  FTS5 over title, text, tags (external content = records), when this SQLite has FTS5
   meta     (k, v)                    manifest fields and build info
-grp: set on records of kind `work` with a strong id; those that share a strong id (doi, arxiv, zenodo, openalex, isbn) get the same grp (the smallest
+grp: set on records of kind `work` with a strong id; those that share a strong id (doi, arxiv, zenodo, openalex W-ids, isbn) get the same grp (the smallest
 member id), so one paper seen by several sources is one group: SELECT grp, count(*) FROM records GROUP BY grp.
 """
 import argparse
@@ -109,12 +111,49 @@ def read_records(path):
                 yield json.loads(line)
 
 
-def _j(v):
+def json_col(v):
+    """A record's nested value as JSON text for a column (None when empty)."""
     return json.dumps(v, ensure_ascii=False, sort_keys=True) if v not in (None, "", [], {}) else None
 
 
-def groups(db):
-    """grp for work records: union-find over shared strong ids; the group's name is its smallest member id."""
+_j = json_col
+
+
+def year_of(date):
+    return int(date[:4]) if date and str(date)[:4].isdigit() else None
+
+
+def id_rows(r):
+    """[(scheme, value, rid)] of a record's ids."""
+    return [(s, v, r["id"]) for s, vs in (r.get("ids") or {}).items() for v in vs]
+
+
+def link_rows(r):
+    return [(r["id"], l["rel"], l["target"]) for l in r.get("links") or []]
+
+
+def author_rows(r):
+    return [(r["id"], i, a) for i, a in enumerate(r.get("authors") or [])]
+
+
+def tag_rows(r):
+    return [(r["id"], str(t)) for t in r.get("tags") or []]
+
+
+def strong_ids(ids):
+    """[(scheme, value)] of an ids dict that identify the same work across sources (OpenAlex: work ids `W...` only)."""
+    out = []
+    for k in STRONG:
+        for v in (ids or {}).get(k) or []:
+            if k == "openalex" and not v.startswith("W"):
+                continue
+            out.append((k, v))
+    return out
+
+
+def group_strong(items):
+    """items: iterable of (record id, [(scheme, value), ...]) for work records -> {record id: group name} where records
+    that share any strong id are joined transitively (union-find) and the group is named by its smallest member id."""
     parent = {}
 
     def find(x):
@@ -124,20 +163,38 @@ def groups(db):
         return x
 
     first = {}
-    q = ("SELECT i.scheme, i.value, i.rid FROM ids i JOIN records r ON r.id = i.rid WHERE r.kind = 'work' AND i.scheme IN (%s)"
-         % ",".join("?" * len(STRONG)))
-    for scheme, value, rid in db.execute(q, STRONG):
-        k = (scheme, value)
-        if k in first:
-            a, b = find(first[k]), find(rid)
-            if a != b:
-                parent[max(a, b)] = min(a, b)
-        else:
-            first[k] = rid
-            parent.setdefault(rid, rid)
-    rows = [(find(r), r) for r in parent]
-    db.executemany("UPDATE records SET grp = ? WHERE id = ?", rows)
-    return len({g for g, _ in rows})
+    for rid, sids in items:
+        parent.setdefault(rid, rid)
+        for k in sids:
+            if k in first:
+                a, b = find(first[k]), find(rid)
+                if a != b:
+                    parent[max(a, b)] = min(a, b)
+            else:
+                first[k] = rid
+    return {r: find(r) for r in parent}
+
+
+def groups(db):
+    """Fill grp for work records that have a strong id (see group_strong) -> number of groups."""
+    rows = {}
+    for rid, ids in db.execute("SELECT id, ids FROM records WHERE kind = 'work' AND ids IS NOT NULL"):
+        sids = strong_ids(json.loads(ids))
+        if sids:
+            rows[rid] = sids
+    g = group_strong(rows.items())
+    db.executemany("UPDATE records SET grp = ? WHERE id = ?", [(v, k) for k, v in g.items()])
+    return len(set(g.values()))
+
+
+def verify_sha256(blob, manifest):
+    """Raise ValueError when the manifest's sha256 is not the blob's (no manifest or no sha256: nothing to check)."""
+    if manifest and manifest.get("sha256"):
+        got = sha256_file(blob)
+        if got != manifest["sha256"]:
+            raise ValueError(f"sha256 mismatch: {blob} is {got[:12]}, the manifest says {manifest['sha256'][:12]}")
+        return got
+    return None
 
 
 def build(blob, out, manifest=None, fts=True, log=say):
@@ -155,19 +212,17 @@ def build(blob, out, manifest=None, fts=True, log=say):
         n = 0
         for r in read_records(blob):
             date = r.get("date") or None
-            year = int(date[:4]) if date and date[:4].isdigit() else None
+            year = year_of(date)
             tags = r.get("tags") or []
             db.execute("INSERT INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,quality,parent,"
                        "authors,tags,ids,signals,extra) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (r["id"], r["source"], r.get("kind"), r.get("subkind"), r.get("trust"), r.get("status"),
                         r.get("title"), r.get("text"), r.get("url"), date, year, r.get("quality"), r.get("parent"),
                         _j(r.get("authors")), _j(tags), _j(r.get("ids")), _j(r.get("signals")), _j(r.get("extra"))))
-            rid = r["id"]
-            db.executemany("INSERT INTO ids VALUES(?,?,?)",
-                           [(s, v, rid) for s, vs in (r.get("ids") or {}).items() for v in vs])
-            db.executemany("INSERT INTO authors VALUES(?,?,?)", [(rid, i, a) for i, a in enumerate(r.get("authors") or [])])
-            db.executemany("INSERT INTO tags VALUES(?,?)", [(rid, str(t)) for t in tags])
-            db.executemany("INSERT INTO links VALUES(?,?,?)", [(rid, l["rel"], l["target"]) for l in r.get("links") or []])
+            db.executemany("INSERT INTO ids VALUES(?,?,?)", id_rows(r))
+            db.executemany("INSERT INTO authors VALUES(?,?,?)", author_rows(r))
+            db.executemany("INSERT INTO tags VALUES(?,?)", tag_rows(r))
+            db.executemany("INSERT INTO links VALUES(?,?,?)", link_rows(r))
             n += 1
         db.executescript(INDEXES)
         ngrp = groups(db)
@@ -221,9 +276,10 @@ def resolve(src, verify=True, workdir=None, log=say):
         log(f"downloading {base}{BLOB} ({man.get('bytes', 0) / 1e6:.1f} MB)")
         download(base + BLOB, blob)
     if verify and man and man.get("sha256"):
-        got = sha256_file(blob)
-        if got != man["sha256"]:
-            raise SystemExit(f"sha256 mismatch: {blob} is {got[:12]}, the manifest says {man['sha256'][:12]}")
+        try:
+            got = verify_sha256(blob, man)
+        except ValueError as e:
+            raise SystemExit(str(e))
         log(f"sha256 ok ({got[:12]})")
     elif verify:
         log("no manifest next to the file: sha256 not checked")

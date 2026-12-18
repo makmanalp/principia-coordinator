@@ -33,6 +33,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`; `lit new [--weeks N]` = papers new this week (work/corpus/NEW.md)
   corpus refresh [--dry-run] | seed <id>... | triage --list|--mark   free nightly corpus refresh (no LLM; new records enter search as "untriaged"), add known papers by arXiv id/DOI/Zenodo id, the triage queue  (principia/corpus_refresh.py, corpus_seed.py)
   prior <n-id|"text">   rank local-corpus papers against a note's claims and constants (no LLM); an n-id also lists earlier notes by others (no local notes cache: server-search fallback, top ~20 hits)  (principia/corpus.py)
+  flags [--json|--stale]  every PRINCIPIA_* flag: value, decision, evidence (principia/flags.py)
   rosetta <cmd>         terminology: lookup <term> [--external] | dump [--md|--json|--csv] | lint <file|-|n-id>  (principia/rosetta.py)
   stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)
   pj <cmd> <file> …     extractors for spilled MCP outputs: queue | part | find | note | archive | times | chat
@@ -60,7 +61,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []), "cost": ("cost", []),
-    "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "prior": ("corpus", []), "corpus": ("corpus_refresh", []), "rosetta": ("rosetta", []), "_stophook": ("stophook", []),
+    "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "prior": ("corpus", []), "corpus": ("corpus_refresh", []), "rosetta": ("rosetta", []), "flags": ("flags", []), "_stophook": ("stophook", []),
     "affine": ("affine.cli", []), "controls": ("controls.cli", []), "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
@@ -69,6 +70,13 @@ PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck
 def run(module, argv):
     import urllib.error
     mod = importlib.import_module("principia." + module)
+    if module in ("lit", "corpus") and argv[:1] != ["--help"]:  # the ranker that runs is never invisible
+        try:
+            from principia import flags
+            flags.announce()
+        except ValueError as e:
+            print(f"principia: {e}", file=sys.stderr)
+            return 2
     try:
         rc = mod.main(argv)
         if module in ("lit", "corpus"):  # `./p lit` / `./p prior`: the once-a-day "your checkout is behind" line

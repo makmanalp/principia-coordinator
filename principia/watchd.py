@@ -24,7 +24,7 @@ Only one daemon runs at a time (log/watchd.pid). SIGTERM stops it cleanly.
 import json, os, re, signal, subprocess, sys, time
 from pathlib import Path
 
-from principia import config, guard, paths, watch, watchall
+from principia import config, flags, guard, paths, watch, watchall
 
 INBOX = paths.LOG / "inbox.jsonl"
 MODE_FILE = paths.LOG / "mode"
@@ -251,8 +251,8 @@ def parts_state_mtime():
 
 
 def launch_parts():
-    env = dict(os.environ, PRINCIPIA_PARTS_STATE=str(paths.LOG / "watchd_parts_state.json"),
-               PRINCIPIA_PARTS_CHANGES=str(paths.LOG / "watchd_parts_changes.log"))
+    env = flags.environ({"PRINCIPIA_PARTS_STATE": str(paths.LOG / "watchd_parts_state.json"),
+                         "PRINCIPIA_PARTS_CHANGES": str(paths.LOG / "watchd_parts_changes.log")})
     return subprocess.Popen(watchall.self_cmd("parts", "watch", "--every", "2", "--max", "30"),
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, env=env)
 

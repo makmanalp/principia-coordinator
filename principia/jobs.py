@@ -24,7 +24,7 @@ import subprocess
 import sys
 import time
 
-from principia import guard, paths
+from principia import flags, guard, paths
 
 
 def jobs_dir():
@@ -135,8 +135,8 @@ def run(name, cmd, owner="", cwd=None, min_gb=guard.MIN_FREE_GB, mem_gb=guard.MA
     ex = jobs_dir() / f"{name}.exit"
     ex.unlink(missing_ok=True)
     mb = guard.mem_mb_from_gb(mem_gb)
-    env = dict(os.environ, PRINCIPIA_JOB_MEM_MB=str(mb), PRINCIPIA_JOB_LOG=str(log),
-               PRINCIPIA_JOB_MEM_POLL="" if guard.cap_kind() else "1")
+    env = flags.environ({"PRINCIPIA_JOB_MEM_MB": str(mb), "PRINCIPIA_JOB_LOG": str(log),
+                         "PRINCIPIA_JOB_MEM_POLL": "" if guard.cap_kind() else "1"})
     pre = None
     if mb and guard.cap_kind():  # Linux: the kernel enforces RLIMIT_AS on the command; macOS: the wrapper polls RSS
         def pre():
