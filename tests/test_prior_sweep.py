@@ -312,3 +312,65 @@ def test_repeat_winner_footer(tmp_path):
     line = ps.repeat_footer(wins)
     assert line.startswith("repeat winners: ") and "x6" in line and "Winner (2026) W" in line
     assert ps.repeat_footer({"A": 1}).startswith("repeat winners: none")
+
+
+# ---- 18 Dec noise (Sorbet168 judged 33 of the top 40 false): resumed runs, Stacks, audit notes, repeated constants
+
+def test_repeat_damping_survives_an_interrupted_run(tmp_path):
+    """The sweep was split by a reboot: the second run started its win counts at 0 and McKoy won 23 of the top 40 undamped."""
+    notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(10)]
+    sp, tp = tmp_path / "s.json", tmp_path / "c.tsv"
+    pr = lambda text, n=8: ([(R("Winner (2026) W"), 100.0, ["constant matches"])], [], [])  # noqa: E731
+
+    def dying(nid):
+        if nid == "n-0000000006":
+            raise KeyboardInterrupt
+        return "x"
+
+    kw = dict(since_last=True, state_path=sp, search=lambda *a, **k: {"notes": notes}, prior_fn=pr, now=1_700_000_300,
+              min_score=30, progress=0, tsv_path=tp)
+    with pytest.raises(KeyboardInterrupt):
+        ps.sweep(body_fn=dying, **kw)
+    assert json.loads(sp.read_text())["wins"] == {"Winner (2026) W": 6}
+    rows, n, _, new = ps.sweep(body_fn=lambda nid: "x", **kw)
+    assert n == 4 and all(r["score"] < 100.0 * ps.REPEAT_K / 7 + 0.1 for r in rows)  # wins 7..10, not 1..4
+    assert new["wins"] == {}  # a finished sweep starts the next one from zero
+
+
+def test_stacks_lemma_is_not_prior_art():
+    """n-63f36ad082 (a decimal-heavy compute note) topped at 80 on a Stacks Project lemma."""
+    stacks = {"citation": "[stacks statement/lemma] examples-defos-lemma-continuity", "key": "stacks:x"}
+    paper = {"citation": "Kari (2012) Cellular Automata, the Collatz Conjecture and Powers of 3/2", "key": "k"}
+    pr = lambda t, n=8: ([(stacks, 80.0, ["claim"]), (paper, 12.0, ["claim"])], [], [])  # noqa: E731
+    dropped = []
+    r = ps.rank_note("mu=0.430 Gamma=1.5459247877", pr, jargon=False, ontopic=True, dropped=dropped)
+    assert r[0] == 12.0 and "Kari" in r[1] and dropped and dropped[0][0].startswith("[stacks")
+    assert ps.rank_note("x", pr, jargon=False, ontopic=False)[0] == 80.0  # --keep-offtopic keeps it
+
+
+def test_audit_note_of_its_own_paper_is_marked():
+    """bradley "[literature...]" pin notes match the paper they pin (7 'related' rows of the 18 Dec judging)."""
+    paper = {"citation": "Kevin Knight (2025) Collatz high cycles do not exist", "key": "k"}
+    pr = lambda t, n=8: ([(paper, 65.0, ["claim"])], [], [])  # noqa: E731
+    pin = "## [literature-b] Knight HAL original pin: Lemma3.3=Ellison\n\n<a id=...></a>"
+    r = ps.rank_note(pin, pr, jargon=False, ontopic=True)
+    assert r[0] == 65.0 and r[3].startswith("[audit of this paper")
+    assert not ps.rank_note("## [compute] Knight-style table", pr, jargon=False)[3].startswith("[audit")  # not a literature note
+    gu = {"citation": "Gu, Alex (2026) There are no Collatz m-cycles", "key": "g"}
+    assert ps.rank_note("## [literature] Gu170 Table4 recomputed", lambda t, n=8: ([(gu, 70.0, ["c"])], [], []), jargon=False)[3].startswith("[audit")
+    other = {"citation": "Lagarias (1985) The 3x+1 problem", "key": "l"}
+    assert not ps.rank_note(pin, lambda t, n=8: ([(other, 40.0, ["c"])], [], []), jargon=False)[3].startswith("[audit")  # other paper
+
+
+def test_one_paper_number_counts_once():
+    """n-2f0e886c37: 1.253142, 1.2532 and 1.252977987 each 'matched' Caldin's abstract 1.253 and added 8 points apiece (87.5)."""
+    from principia import corpus
+
+    class Idx:
+        def const_matches(self, consts):
+            r = {"key": "cal", "citation": "Caldin (2026) Structural Gaps"}
+            return [(r, c, "abstract", "1.253" if "." in c else c) for c in consts]
+
+    hits = corpus.const_hits(Idx(), ["1.253142", "1.2532", "1.252977987", "7"])
+    assert [h[3].split()[1] for h in hits] == ["1.253142", "7"]  # the integer is its own value
+    assert hits[0][2] == 5 + 4 * 0.5  # weight follows the shorter side (1.253: four digits), not the note's nine

@@ -998,6 +998,20 @@ def _claim_hits(ix, bykey, cl, qt, nn):
     return out
 
 
+def const_hits(idx, consts):
+    """[(key, record, weight, why)] for the constants of a text that equal a number in a paper's pool. One paper number counts
+    once however many of the note's constants round to it (1.253142, 1.2532 and 1.25297 all "match" an abstract's 1.253);
+    the weight follows the digits both sides share."""
+    out, seen = [], set()
+    for r, c, where, v in idx.const_matches(consts):
+        if "." in c and (r.get("key"), str(v)) in seen:
+            continue
+        seen.add((r.get("key"), str(v)))
+        out.append(("corpus:" + str(r.get("key")), r, 5 + min(_ndigits(c), _ndigits(str(v)), 8) * 0.5,
+                    f"constant {c} matches {_short(r.get('citation') or '')} {where} ({v})"))
+    return out
+
+
 def unified_prior(text, n=8):
     """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
     claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
@@ -1015,9 +1029,8 @@ def unified_prior(text, n=8):
         if why not in a["why"]:
             a["why"].append(why)
 
-    for r, c, where, v in idx.const_matches(consts):
-        add("corpus:" + str(r.get("key")), r, 5 + min(_ndigits(c), 8) * 0.5,
-            f"constant {c} matches {_short(r.get('citation') or '')} {where} ({v})")
+    for k, r, w, why in const_hits(idx, consts):
+        add(k, r, w, why)
     bykey = getattr(idx, "_bykey", None)
     if bykey is None:
         bykey = idx._bykey = {r.get("key"): r for r in idx.recs}

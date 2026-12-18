@@ -123,7 +123,7 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None):
 
         def fn(t, n):
             rows, c, cl = base(t, 8)
-            keep = [x for x in rows if not ot.off_sense_record(x[0])]
+            keep = [x for x in rows if not ot.off_sense_record(x[0]) and not ot.non_collatz_source(x[0])]
             if dropped is not None:
                 dropped.extend((x[0].get("citation", ""), corpus.link(x[0]), x[1]) for x in rows if x not in keep)
             return keep[:n], c, cl
@@ -145,6 +145,9 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None):
     w = why[0] if why else ""
     if won == "jargon":
         w = f"{w[:140]} [jargon: {'; '.join(subs)[:90]}]"
+    from principia import ontopic as ot
+    if ot.audit_of(text, r.get("citation", "")):  # a pin/audit note of the very paper it matches: mark, so a judge skips it
+        w = f"[audit of this paper: the note pins it] {w}"
     return (sc, r.get("citation", ""), corpus.link(r), w,
             s2[0].get("citation", "") if s2 else "", s2[1] if s2 else 0.0, won)
 
@@ -198,7 +201,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
         notes = [n for n in notes if not only_listed or n.get('id') in rank]
         notes.sort(key=lambda n: (rank.get(n.get('id'), len(rank)), n.get('created_at') or 0))
     rows, scores, skipped, done = [], [], [], set(seen)
-    wins = collections.Counter()  # best paper -> notes it topped over min_score in this run
+    wins = collections.Counter(st.get("wins") or {}) if since_last else collections.Counter()  # best paper -> notes it topped over min_score; kept in the state file until the sweep finishes, so a resumed run keeps damping
     t0, clock = (clock or time.time)(), clock or time.time
     global _JOB
     _JOB = lambda n: _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic)  # noqa: E731
@@ -235,7 +238,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
                 if tsv_path:
                     append_rows(tsv_path, [row])
         if tsv_path and since_last:
-            save_state(dict(st, swept=sorted(done)[-50000:], skipped=skipped), state_path)
+            save_state(dict(st, swept=sorted(done)[-50000:], skipped=skipped, wins=dict(wins)), state_path)
         if progress and (k % progress == 0 or k == len(notes)):
             el = clock() - t0
             eta = el / k * (len(notes) - k)
@@ -249,7 +252,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     last = max([n.get("created_at") or 0 for n in notes] + [0])
     if skipped:  # keep the high-water mark below the first failure so the next run fetches it again
         last = min(last, min(x["created_at"] for x in skipped) - 1)
-    new = {"last": iso(last) if last > 0 else st["last"], "swept": sorted(done)[-50000:], "skipped": skipped}
+    new = {"last": iso(last) if last > 0 else st["last"], "swept": sorted(done)[-50000:], "skipped": skipped, "wins": {}}
     if not last and not st["last"]:
         new["last"] = since
     return rows, len(notes) - len(skipped), scores, new
