@@ -50,6 +50,6 @@ Gu's notation for any orbit: x_i + 1 = 2^(k_i)·a_i (a_i odd), peak 3^(k_i)a_i �
 
 ## Next steps
 
-1. Lean (backlog #240): `dbPrime_unconditional` from the ledger's Evertse bound, then the upper-arm theorems with no hypothesis.
-2. Lean (backlog #241): `run_growth_evertse`, and `run_growth_of_abc` with `habc` explicit.
+1. **Done 18 Dec (Lean)**: `Collatz.AbcChain.dbPrime_unconditional` (DBPrimeEvertse.lean) and `upperArm_equidistribution_unconditional` / `upperArm_residue_counts_unconditional` (UpperArmEquidistributionUnconditional.lean), Pandoro144; addendum 1.
+2. **Done 18 Dec (Lean)**: `run_growth_evertse` (RunGrowthEvertse.lean, no hypothesis, ineffective C; Pandoro147, addendum 2) and `run_growth_of_abc` (RunGrowthAbc.lean, `habc : Released.Statement` explicit; Pandoro150, addendum 3).
 3. For anyone wanting abc to matter numerically at 170: the need is a small explicit constant for the single equation 3^k a + 2^ℓ − 1 = 2^(ℓ+k′)a′, with coefficient near 1 on log a. Gu's two-peak estimate is such a result; a sharper one would raise 170, and abc as released cannot.
