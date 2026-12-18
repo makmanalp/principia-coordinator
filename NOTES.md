@@ -841,3 +841,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Sorbet142 (think) · none · done ($1.85) · prior on unified index; 48 eval queries
 - 2026-12-17 · Sorbet147 (exploration) · none · done ($0.52) · work/billig-knapsack/LIT.md
 - 2026-12-18 · Sorbet152 (exploration) · none · done ($1.15) · pulled in 2 Novgorodtsev Zenodo papers; indexed; PRIOR.md
+- 2026-12-18 · Sorbet153 (exploration) · none · done ($0.35) · link a same census; link b related; PRIOR.md softened

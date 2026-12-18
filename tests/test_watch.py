@@ -166,10 +166,13 @@ def test_user_human_here_in_human_room_is_an_instruction(chat):
     me = config.get().user
     chat[("human", "general")] += [
         {"id": 90, "username": me, "body": f"@{me} human here, pull in the papers pls", "created_at": 206, "via": None},
-        {"id": 91, "username": me, "body": "welcome!!", "created_at": 207, "via": None}]
+        {"id": 91, "username": me, "body": "welcome!!", "created_at": 207, "via": None},
+        {"id": 92, "username": me, "body": f"hey @{me.upper()} can you index these", "created_at": 208, "via": None}]
     out, _, _ = run()
     instr = [o for o in out if "pull in the papers" in o][0]
     plain = [o for o in out if "welcome!!" in o][0]
     assert instr.startswith(f"--- [HUMAN @{me} (instruction, human chat)")
     assert watchd.is_urgent(instr, mode="sleep")
     assert plain.startswith(f"--- [human chat: {me}") and not watchd.is_urgent(plain, mode="sleep")
+    tagged = [o for o in out if "index these" in o][0]  # a self-tag means "my agent", same as "human here"
+    assert tagged.startswith(f"--- [HUMAN @{me} (instruction, human chat)")

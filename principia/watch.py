@@ -123,7 +123,7 @@ def check(state):
                     continue
                 # the user's own "@<user> human here" in the HUMAN room is an instruction too (missed 17 Dec 21:05:
                 # it was tagged "human chat: <user>", which watchd never wakes on); tag it so sleep mode wakes
-                if who == me() and re.search(r"human here", body, re.I):
+                if who == me() and re.search(r"human here|@" + re.escape(who) + r"\b", body, re.I):  # or a self-tag: the user tags @<user> to mean us
                     tag = f"HUMAN @{who} (instruction, human chat)"
                 else:
                     tag = f"human chat: {who}"
