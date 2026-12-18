@@ -87,6 +87,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 ./p corpus refresh && ./p corpus triage --list            # new papers, then review them
 # troubleshooting (odd results, "can't update" message, errors after an update), in order:
 git checkout main && git pull                             # 1. latest code: most fixes are in code
+#   if pull refuses (local edits or a diverged clone): git fetch origin && git reset --hard origin/main   (discards YOUR local changes; plain `git pull --force` does not do this)
 ./p lit index --import-public                             # 2. re-import the latest public snapshot
 rm -rf ~/.cache/principia/snapshot work/corpus/unified.sqlite*   # 3. last resort: drop the cached index, re-downloaded on the next query (~10 s; a local --build must be redone)
 

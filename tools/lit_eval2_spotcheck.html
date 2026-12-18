@@ -33,8 +33,14 @@ const KEY="spotcheck:"+ITEMS.length+":"+(ITEMS[0]?ITEMS[0].qid+ITEMS[0].doc:"");
 let grades=JSON.parse(localStorage.getItem(KEY)||"{}"),i=0;
 const $=id=>document.getElementById(id);
 function esc(s){return String(s==null?"":s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
-function hl(text,q){let t=esc(text);const ws=[...new Set(q.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w.length>2))];
- ws.forEach(w=>{t=t.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<mark>$1</mark>")});return t}
+function hl(text,q){const t=esc(text),ws=new Set();
+ // whole query words (so "2-adic" and "3x+1" stay whole), plus their parts of 3+ letters; Unicode-aware (Erdős);
+ // one alternation pass, longest first, so a word never matches inside an inserted <mark> tag
+ for(const raw of q.toLowerCase().split(/\s+/)){const w=raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,"");if(!w)continue;
+  if(w.length>1)ws.add(w);for(const p of w.split(/[^\p{L}\p{N}]+/u))if(p.length>2)ws.add(p)}
+ if(!ws.size)return t;
+ const alt=[...ws].sort((a,b)=>b.length-a.length).map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|");
+ return t.replace(new RegExp("("+alt+")","giu"),"<mark>$1</mark>")}
 function k(it){return it.qid+"|"+it.doc}
 function show(){const it=ITEMS[i];if(!it){$("title").textContent="No items";return}
  $("q").textContent=it.query;$("title").textContent=it.title;
