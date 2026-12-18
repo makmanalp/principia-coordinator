@@ -117,7 +117,8 @@ def default_get(url, tries=3, key=None):
             h = {"User-Agent": UA}
             if key and "api.openalex.org" in url:
                 h["Authorization"] = "Bearer " + key
-            return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40).read(), ""
+            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
+                return r.read(), ""
         except Exception as e:  # noqa: BLE001
             err = str(e)[:80]
             if "404" in err:

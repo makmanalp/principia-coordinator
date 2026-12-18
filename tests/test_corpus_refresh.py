@@ -1,4 +1,5 @@
 """./p corpus refresh (staged steps with fake runners, no network) and triage (principia/corpus_refresh.py, #284)."""
+import pathlib
 import json
 import os
 
@@ -36,24 +37,24 @@ def fake(fail=None, calls=None):
             return 3, "boom"
         cor = os.path.join(cwd, "work", "corpus")
         if name == "fresh.py":
-            json.dump({}, open(cmd[3], "w"))
+            pathlib.Path(cmd[3]).write_text(json.dumps({}))
             return 0, "2 fresh candidates since 2026-12-12 (all sources ok)"
         if name == "merge_fresh.py":
-            st = json.load(open(os.path.join(cor, "snow.json")))
+            st = json.loads(pathlib.Path(os.path.join(cor, "snow.json")).read_text())
             st["nodes"]["W2"] = {"hop": 4}
-            json.dump(st, open(os.path.join(cor, "snow.json"), "w"))
+            pathlib.Path(os.path.join(cor, "snow.json")).write_text(json.dumps(st))
             return 0, ""
         if name == "build_index.py":
             with open(os.path.join(cor, "INDEX.jsonl"), "w") as f:
                 for k in ("W1", "W2"):
                     f.write(json.dumps(rec(k, rebuilt=True)) + "\n")
-            open(os.path.join(cor, "graph.tsv"), "w").write("from\tto\trelation\nW1\tW2\tcites\n")
+            pathlib.Path(os.path.join(cor, "graph.tsv")).write_text("from\tto\trelation\nW1\tW2\tcites\n")
             return 0, ""
         if name == "build_public.py":
-            open(os.path.join(cor, "papers.tsv"), "w").write("new\n")
+            pathlib.Path(os.path.join(cor, "papers.tsv")).write_text("new\n")
             return 0, "papers.tsv written"
         if name == "new_digest.py":
-            open(os.path.join(cor, "NEW.md"), "w").write("digest\n")
+            pathlib.Path(os.path.join(cor, "NEW.md")).write_text("digest\n")
         return 0, ""
     return run
 

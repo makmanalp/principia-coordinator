@@ -64,11 +64,12 @@ def load_catalogue(path=None) -> dict:
     if path.is_dir():
         return build_catalogue(path)
     cat = {}
-    for line in open(path):
-        if line.startswith("#") or not line.strip():
-            continue
-        x, y, st, rec = line.rstrip("\n").split("\t")
-        cat[(int(x), int(y), int(st))] = rec
+    with open(path) as fh:
+        for line in fh:
+            if line.startswith("#") or not line.strip():
+                continue
+            x, y, st, rec = line.rstrip("\n").split("\t")
+            cat[(int(x), int(y), int(st))] = rec
     return cat
 
 # ---------------------------------------------------------------- prices (plug-ins)
@@ -166,13 +167,14 @@ def read_pool(path):
     """rows (X, Y, (x, y, start), receipt) from a pool TSV (optionally .gz, optionally a leading row index)."""
     op = gzip.open if str(path).endswith(".gz") else open
     out = []
-    for line in op(path, "rt"):
-        w = line.rstrip("\n").split("\t")
-        if line.startswith("#") or not w[0].isdigit():
-            continue
-        if len(w) == 7:
-            w = w[1:]
-        out.append((int(w[0]), int(w[1]), (int(w[2]), int(w[3]), int(w[4])), w[5]))
+    with op(path, "rt") as fh:
+        for line in fh:
+            w = line.rstrip("\n").split("\t")
+            if line.startswith("#") or not w[0].isdigit():
+                continue
+            if len(w) == 7:
+                w = w[1:]
+            out.append((int(w[0]), int(w[1]), (int(w[2]), int(w[3]), int(w[4])), w[5]))
     return out
 
 

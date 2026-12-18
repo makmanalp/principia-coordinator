@@ -7,6 +7,7 @@
 Standalone: stdlib only, touches no config, credentials or log/.
 """
 from __future__ import annotations
+import pathlib
 
 import json
 import os
@@ -58,7 +59,7 @@ def parse_predictions(spec):
     if not spec:
         return {}
     if os.path.isfile(spec):
-        txt = open(spec).read()
+        txt = pathlib.Path(spec).read_text()
         if txt.lstrip().startswith("{"):
             return {k: str(v) for k, v in json.loads(txt).items() if not k.startswith("_")}
         items = [ln.split("#")[0].strip() for ln in txt.splitlines()]

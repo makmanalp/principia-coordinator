@@ -12,6 +12,7 @@
   ./p corpus triage --list [--json] [--limit N]
   ./p corpus triage --mark <id...> --as done|offtopic|claims-proof [--note TEXT]
 """
+import pathlib
 import argparse
 import datetime
 import json
@@ -227,21 +228,21 @@ def s_fresh(ctx):
 
 
 def s_merge(ctx):
-    nodes0 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    nodes0 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
     rc, out = ctx.run(_py("merge_fresh", str(ctx.stage / "fresh.json"), "work/corpus/snow.json"), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
-    n1 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    n1 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
     return True, f"snow.json {nodes0} -> {n1} nodes"
 
 
 def s_hop3(ctx):
     since = ctx.since or (datetime.date.fromisoformat(ctx.today) - datetime.timedelta(days=14)).isoformat()
-    n0 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    n0 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
     rc, out = ctx.run(_py("snow", "hop3", "--since", since), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
-    n1 = len(json.load(open(ctx.cor / "snow.json"))["nodes"])
+    n1 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
     return True, f"hop3 since {since}: +{n1 - n0} nodes"
 
 
@@ -267,7 +268,7 @@ def s_fetch(ctx):
     ctx.libmap = lm
     (ctx.stage / "libmap.json").write_text(json.dumps(lm))
     ctx.fs_old = fs
-    nodes = json.load(open(ctx.cor / "snow.json"))["nodes"]
+    nodes = json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"]
     new = {k: w for k, w in nodes.items() if k not in old}
     (ctx.stage / "nodes.json").write_text(json.dumps(new))
     (ctx.stage / "fetch.tsv").write_text("")
@@ -384,7 +385,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         return summary
     state = {}
     try:
-        state = json.load(open(root / "work" / "corpus" / "fresh_state.json"))
+        state = json.loads(pathlib.Path(root / "work" / "corpus" / "fresh_state.json").read_text())
     except (OSError, ValueError):
         pass
     if since is None and state.get("last_ok"):

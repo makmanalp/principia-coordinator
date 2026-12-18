@@ -5,6 +5,7 @@ names are noise to the corpus. `translate(text)` swaps each known project term f
 Rosetta row. Only multi-word terms (a single word is too often plain English) that are not on STOP are kept, and
 only rows graded Same / Special case / Cousin. Used by principia/prior_sweep.py as a second ranking pass.
 """
+import pathlib
 import re
 
 from principia import paths
@@ -75,7 +76,7 @@ def load(path=None):
     key = str(p)
     if key not in _CACHE:
         try:
-            _CACHE[key] = parse(open(p, encoding="utf-8").read())
+            _CACHE[key] = parse(pathlib.Path(p).read_text(encoding="utf-8"))
         except OSError:
             _CACHE[key] = {}
     return _CACHE[key]

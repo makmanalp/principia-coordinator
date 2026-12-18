@@ -271,6 +271,9 @@ class CEngine:
             self.p.wait(timeout=5)
         except Exception:
             self.p.kill()
+            self.p.wait()
+        finally:
+            self.p.stdout.close()
 
 
 def make_engine(kind="auto"):

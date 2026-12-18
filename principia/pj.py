@@ -13,6 +13,7 @@ Run with `principia pj <command> <file> [args]` (old path: python3 -I tools/pj.p
 
 For an archive split across two notes, pass both ids joined by a comma: n-aaa,n-bbb
 """
+import pathlib
 import base64
 import hashlib
 import io
@@ -113,7 +114,7 @@ def cmd_part(path):
 
 
 def page_body(path):
-    txt = open(path, errors="replace").read()
+    txt = pathlib.Path(path).read_text(errors="replace")
     try:
         d = unwrap(json.loads(txt))
         return d["body"] if isinstance(d, dict) and "body" in d else (d if isinstance(d, str) else txt)

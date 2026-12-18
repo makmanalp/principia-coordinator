@@ -45,15 +45,16 @@ def test_run_list_stop(capsys):
 
 def test_log_and_tail(capsys):
     jobs.run("p", ["python3", "-c", "print('hello'); print('last line')"])
-    time.sleep(1)
+    assert _wait_exit("p") is not None
     _reap()
     assert jobs.main(["tail", "p", "-n", "1"]) == 0
     assert capsys.readouterr().out.strip() == "last line"
 
 
 def test_sigkill_after_grace():
-    rec = jobs.run("stub", ["python3", "-c", "import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);time.sleep(30)"])
-    time.sleep(0.5)
+    rec = jobs.run("stub", ["python3", "-c", "import signal,time;signal.signal(signal.SIGTERM,signal.SIG_IGN);"
+                                             "print('armed',flush=True);time.sleep(30)"])
+    _wait_log("stub", "armed")  # SIGTERM is ignored from here on
     ok, msg = jobs.stop(rec, grace=0.5)
     assert ok and "SIGKILL" in msg
     _reap()
@@ -69,7 +70,7 @@ def test_start_time_mismatch_refused():
 
 def test_dead_pid_refused():
     rec = jobs.run("c", ["true"])
-    time.sleep(0.5)
+    assert _wait_exit("c") is not None
     _reap()
     ok, msg = jobs.stop(rec)
     assert not ok and "not alive" in msg
@@ -103,7 +104,7 @@ def test_finish_stops_owner_jobs(monkeypatch, capsys):
 def test_gc(capsys):
     jobs.run("old", ["true"])
     jobs.run("new", ["true"])
-    time.sleep(0.5)
+    assert _wait_exit("old") is not None and _wait_exit("new") is not None
     _reap()
     p = paths.LOG / "jobs" / "old.json"
     t = time.time() - 8 * 86400
@@ -111,6 +112,16 @@ def test_gc(capsys):
     jobs.cmd_gc()
     assert not p.exists() and not (paths.LOG / "jobs" / "old.log").exists()
     assert (paths.LOG / "jobs" / "new.json").exists()
+
+
+def _wait_log(name, marker, secs=25):
+    """Poll a job's log until it holds `marker` (the job says when it is ready)."""
+    log = paths.LOG / "jobs" / f"{name}.log"
+    for _ in range(secs * 20):
+        if log.exists() and marker in log.read_text():
+            return
+        time.sleep(0.05)
+    raise AssertionError(f"{name}: no {marker!r} in its log after {secs} s")
 
 
 def _wait_exit(name, secs=25):

@@ -23,6 +23,7 @@ def fetch_parts(ids):
             except urllib.error.HTTPError as e:
                 if e.code != 404:
                     raise
+                e.close()
                 out[pid] = None
         return out
     except Exception as e:

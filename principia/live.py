@@ -160,6 +160,7 @@ def cmd_chat(args):
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
+        e.close()
         # the endpoint only knows full ids: resolve a prefix (e.g. the 8 chars of "reply to …") and retry
         mid = resolve_prefix(args[0], room, thread)
         if mid is None:

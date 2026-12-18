@@ -17,6 +17,7 @@ usage (principia backlog … ; old path python3 -I tools/backlog.py …):
         (--append adds " <text>" to the title; the rest replace; works on open, taken and done items)
   python3 -I tools/backlog.py done <id> "<how: delegated as <part-id> / ran as <worker> / dropped (why)>"
 """
+import pathlib
 import datetime, json, os, sys
 
 from principia import paths
@@ -31,12 +32,12 @@ def now():
 
 
 def load():
-    return json.load(open(JS)) if os.path.exists(JS) else {"next_id": 1, "items": {}}
+    return json.loads(pathlib.Path(JS).read_text()) if os.path.exists(JS) else {"next_id": 1, "items": {}}
 
 
 def save(d):
     tmp = JS + ".tmp"
-    json.dump(d, open(tmp, "w"), indent=1, ensure_ascii=False, sort_keys=True)
+    pathlib.Path(tmp).write_text(json.dumps(d, indent=1, ensure_ascii=False, sort_keys=True))
     os.replace(tmp, JS)
     with open(MD, "w") as f:
         f.write("# Research backlog (generated from log/backlog.json by tools/backlog.py; don't edit)\n\n"

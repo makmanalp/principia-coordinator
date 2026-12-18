@@ -29,6 +29,8 @@ markers = [
 ]
 # categories (lit, corpus, ...) are registered by tests/conftest.py; network and heavy are skipped unless named in -m
 addopts = "--strict-markers"
+# a leaked file, socket, sqlite connection or subprocess fails the suite instead of piling up as warnings
+filterwarnings = ["error::ResourceWarning"]
 
 [tool.setuptools.package-data]
 "principia.affine" = ["forest.c", "ternary_core.c", "data/*.tsv", "data/*.json.gz", "README.md"]

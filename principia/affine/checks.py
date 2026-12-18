@@ -173,27 +173,30 @@ def write_manifest(outdir, params=None):
 
 
 def read_leaves(path):
-    return [tuple(map(int, l.split())) for l in open(path) if l.strip() and not l.startswith("#")]
+    with open(path) as fh:
+        return [tuple(map(int, l.split())) for l in fh if l.strip() and not l.startswith("#")]
 
 
 def read_wit(path):
     leaves, wits = [], []
-    for line in open(path):
-        w = line.split()
-        if w[0] == "L":
-            leaves.append((int(w[1]), int(w[2])))
-            wits.append([])
-        else:
-            wits[-1].append((int(w[1]), int(w[2])))
+    with open(path) as fh:
+        for line in fh:
+            w = line.split()
+            if w[0] == "L":
+                leaves.append((int(w[1]), int(w[2])))
+                wits.append([])
+            else:
+                wits[-1].append((int(w[1]), int(w[2])))
     return leaves, wits
 
 
 def read_classes(path):
     """class file lines 'residue bits' ('#' comments)."""
     out = []
-    for l in open(path):
-        if l.startswith("#") or not l.strip():
-            continue
-        r, b = map(int, l.split()[:2])
-        out.append((r, b))
+    with open(path) as fh:
+        for l in fh:
+            if l.startswith("#") or not l.strip():
+                continue
+            r, b = map(int, l.split()[:2])
+            out.append((r, b))
     return out

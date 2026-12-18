@@ -1,5 +1,6 @@
 """tools/lit_eval2.py: log cleaning, classification, sampling and the C-set rule, miss mining, pooling, batches, judge
 validation, kappa, nDCG and the paired tests, calibration, the spot-check page. No index, no model calls."""
+import pathlib
 import importlib.util
 import json
 from pathlib import Path
@@ -304,7 +305,7 @@ def test_adjudicate_batch_output_format_lists_only_its_own_items(tmp_path):
     _judge(tmp_path, "j", "haiku-b", [3, 3, 3, 1])
     args = ["--judgments", str(tmp_path / "j"), "--batches", str(tmp_path / "batches")]
     assert le.main(["adjudicate", *args, "--out", str(tmp_path / "adj")]) == 0
-    sub = json.load(open(tmp_path / "adj" / "sq1.json"))
+    sub = json.loads(pathlib.Path(tmp_path / "adj" / "sq1.json").read_text())
     labels = {i["item"] for i in sub["items"]}
     assert len(labels) == 1 and set(sub["output_format"]["grades"]) == labels and sub["output_format"]["judge"] == "adjudicator"
 
@@ -324,7 +325,7 @@ def test_validate_accepts_partial_adjudicator_file(tmp_path, capsys):
     (d / "sq1.json").write_text(json.dumps(dict(qid="sq1", judge="adjudicator", grades={})))
     assert le.main(["validate", *args, *none]) == 1
     # a non-adjudicator must still grade everything
-    bp = json.load(open(tmp_path / "batches" / "sq1.json"))
+    bp = json.loads(pathlib.Path(tmp_path / "batches" / "sq1.json").read_text())
     assert le.validate_judgement(bp, dict(qid="sq1", judge="x-a", grades={le.item_label("sq1", "d2"): 1}))
 
 

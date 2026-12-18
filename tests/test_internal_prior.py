@@ -51,6 +51,7 @@ def test_earlier_other_author_only(tmp_path):
     assert ids[0] == "n-aaaaaaaaaa"  # edwinhou first; own note (dddd) and later notes never appear
     assert "n-dddddddddd" not in ids
     assert rows[0]["consts"] == ["0.9499555"] and rows[0]["cited"] and rows[0]["phrases"]
+    db.close()
 
 
 def test_sweep_resumable(tmp_path):
@@ -71,6 +72,7 @@ def test_rebuild_on_cache_change(tmp_path):
     (cache / "findings--p3.md").write_text("## New\n\n<a id=\"n-eeeeeeeeee\"></a>*2026-12-02 00:00 UTC · @z*\n\nhello\n")
     db = ip.ensure(cache, out, log=lambda *_: None)
     assert ip.lookup(db, "n-eeeeeeeeee")
+    db.close()
 
 
 def test_external_content_and_page_refresh(tmp_path):
@@ -198,6 +200,7 @@ def test_note_key_terms_and_export(tmp_path, monkeypatch):
     assert "Nat.collatz_step" in kt and "0.123456789" in kt and "zymurgy" in kt and len(kt) <= 8
     out = unified.exportable_note(row)
     assert out["key_terms"] == kt and "Uses Nat" not in str(out) and "text" not in out and set(out) == set(unified.NOTE_EXPORT_FIELDS) and row["local_only"] == 1
+    db.close()
 
 
 def test_show_text_without_index_says_how_to_build(monkeypatch):

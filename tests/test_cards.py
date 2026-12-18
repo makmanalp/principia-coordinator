@@ -1,4 +1,6 @@
 """result cards: loader, card lines in lit corpus / prior, lit cards filters, build_public (fixtures only)."""
+import io
+import pathlib
 import importlib.util
 import json
 from pathlib import Path
@@ -93,7 +95,7 @@ def test_build_public_cards(tmp_path, monkeypatch):
     (corp / "graph.tsv").write_text("from\tto\trelation\nW2\tW1\tcites\n")
     monkeypatch.setattr(bp, "HERE", corp)
     bp.main()
-    pub = {json.loads(l)["key"]: json.loads(l) for l in open(corp / "index_public.jsonl")}
+    pub = {json.loads(l)["key"]: json.loads(l) for l in io.StringIO(pathlib.Path(corp / "index_public.jsonl").read_text())}
     assert len(pub["W1"]["cards"]) == 5 and pub["W3"]["cards"] == []
-    rows = [l.split("\t") for l in open(corp / "papers.tsv").read().splitlines()]
+    rows = [l.split("\t") for l in pathlib.Path(corp / "papers.tsv").read_text().splitlines()]
     assert rows[0][-1] == "n_cards" and {r[1]: r[-1] for r in rows[1:]}["W1"] == "5"

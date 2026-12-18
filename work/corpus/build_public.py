@@ -21,6 +21,8 @@ author) are added; in_corpus_cited_by / in_corpus_cites stay the raw degrees. Me
 
 Usage: python3 -I work/corpus/build_public.py
 """
+import io
+import pathlib
 import ast
 import csv
 import json
@@ -161,7 +163,7 @@ def load_cards():
     p = HERE.parent / "result-cards" / "cards.jsonl"
     out = {}
     if p.is_file():
-        for l in open(p):
+        for l in io.StringIO(pathlib.Path(p).read_text()):
             if l.strip():
                 c = json.loads(l)
                 out.setdefault(c["paper_key"], []).append(c)
@@ -218,7 +220,7 @@ def link(k, ids):
 
 
 def main():
-    rows = [json.loads(l) for l in open(HERE / "INDEX.jsonl")]
+    rows = [json.loads(l) for l in io.StringIO(pathlib.Path(HERE / "INDEX.jsonl").read_text())]
     keys = {r["key"] for r in rows}
     edges = []
     with open(HERE / "graph.tsv") as f:

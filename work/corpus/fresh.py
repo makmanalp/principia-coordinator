@@ -5,6 +5,8 @@ Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
 The state file keeps last_ok (only advanced when every source answered), per-source status, and added.tsv (first-seen dates for NEW.md).
 Generic User-Agent only; the OpenAlex key (if configured) goes through oa.py's loader and is never printed. Stdlib only."""
+import io
+import pathlib
 import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
@@ -145,7 +147,7 @@ RUNNERS={'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_open
 def record_added(path,keys,today):
     """added.tsv: key<TAB>first-seen date (NEW.md groups by it); keys = doi / arXiv id / OpenAlex id."""
     have=set()
-    if os.path.exists(path): have={l.split('\t')[0] for l in open(path,encoding='utf-8') if l.strip()}
+    if os.path.exists(path): have={l.split('\t')[0] for l in io.StringIO(pathlib.Path(path).read_text(encoding='utf-8')) if l.strip()}
     new=[k for k in keys if k not in have]
     if new:
         with open(path,'a',encoding='utf-8') as f:

@@ -1,5 +1,6 @@
 """./p corpus seed (principia/corpus_seed.py, #298): id parsing, resolve fallbacks, edges, idempotency, staged install. No network."""
 import json
+from pathlib import Path
 import os
 
 import pytest
@@ -62,16 +63,16 @@ def fake_run(fail=None, calls=None):
             return 3, "boom"
         cor = os.path.join(str(cwd), "work", "corpus")
         if name == "build_index.py":
-            st = json.load(open(os.path.join(cor, "snow.json")))
+            st = json.loads(Path(cor, "snow.json").read_text())
             with open(os.path.join(cor, "INDEX.jsonl"), "w") as f:
                 for k in st["nodes"]:
                     f.write(json.dumps(rec(k, ids={"doi": st["nodes"][k].get("doi", "")} if st["nodes"][k].get("doi") else {})) + "\n")
-            open(os.path.join(cor, "graph.tsv"), "w").write("from\tto\trelation\n" + "".join(f"{a}\t{b}\tcites\n" for a, b, _ in st["edges"]))
+            Path(cor, "graph.tsv").write_text("from\tto\trelation\n" + "".join(f"{a}\t{b}\tcites\n" for a, b, _ in st["edges"]))
         if name == "build_public.py":
-            open(os.path.join(cor, "papers.tsv"), "w").write("new\n")
+            Path(cor, "papers.tsv").write_text("new\n")
             return 0, "papers.tsv written"
         if name == "new_digest.py":
-            open(os.path.join(cor, "NEW.md"), "w").write("digest\n")
+            Path(cor, "NEW.md").write_text("digest\n")
         return 0, ""
     return run
 

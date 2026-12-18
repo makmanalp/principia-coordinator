@@ -199,12 +199,13 @@ def compile_c(force=False):
 
 def _parse_wit(path):
     blocks = []
-    for line in open(path):
-        w = line.split()
-        if w[0] == "L":
-            blocks.append(((int(w[1]), int(w[2])), []))
-        else:
-            blocks[-1][1].append((int(w[1]), int(w[2])))
+    with open(path) as fh:
+        for line in fh:
+            w = line.split()
+            if w[0] == "L":
+                blocks.append(((int(w[1]), int(w[2])), []))
+            else:
+                blocks[-1][1].append((int(w[1]), int(w[2])))
     return blocks
 
 
@@ -228,13 +229,15 @@ def c_forest_one(exe, labels_path, limit, classes, tmpdir, tag, witness=True):
     head = r.stdout.splitlines()[0]
     if not head.startswith("DONE"):
         raise RuntimeError("forest core: " + head)
-    leaves = [tuple(map(int, l.split())) for l in open(lv)]
+    with open(lv) as fh:
+        leaves = [tuple(map(int, l.split())) for l in fh]
     if witness:
         blocks = _parse_wit(env["WIT"])
         assert [b[0] for b in blocks] == leaves
     else:
         blocks = [(x, None) for x in leaves]
-    opened = [tuple(map(int, l.split())) for l in open(op)]
+    with open(op) as fh:
+        opened = [tuple(map(int, l.split())) for l in fh]
     return blocks, opened, head
 
 

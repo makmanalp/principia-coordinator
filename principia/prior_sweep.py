@@ -67,6 +67,8 @@ def with_retry(fn, *args, waits=None, sleep=None, **kw):
         except Exception as e:  # noqa: BLE001
             if i >= len(waits) or not http._retryable(e):
                 raise
+            if hasattr(e, "close"):
+                e.close()  # a retried HTTPError holds its response
             print(f"  transient {type(e).__name__}: {e}; retry {i + 1}/{len(waits)} in {waits[i]}s", file=sys.stderr)
             (sleep or time.sleep)(waits[i])
 

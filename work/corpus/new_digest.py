@@ -3,6 +3,8 @@ Per paper: title, authors, year, link, one-line gist (first sentence of the abst
 is cited by a core (seed) paper in graph.tsv. Public line: titles, abstracts, links only (reads papers.tsv, index_public.jsonl, graph.tsv, added.tsv).
 First-seen dates come from added.tsv (written by fresh.py; `--backfill-git` fills older rows from the git history of papers.tsv).
 Usage: new_digest.py [--weeks N] [--out FILE] [--corpus DIR] [--today YYYY-MM-DD] [--backfill-git]"""
+import io
+import pathlib
 import sys,os,re,csv,json,argparse,datetime,subprocess
 HERE=os.path.dirname(os.path.abspath(__file__))
 TIERS={'A':'refereed','B':'preprint + machine-checked artifacts','C':'preprint','D':'claims full proof/disproof'}
@@ -26,17 +28,17 @@ def link_md(r):
     return f'[{u}]({u})' if u else ''
 def week_start(d): return d-datetime.timedelta(days=d.weekday())
 def load(corpus):
-    P={r['key']:r for r in csv.DictReader(open(os.path.join(corpus,'papers.tsv'),encoding='utf-8'),delimiter='\t')}
+    P={r['key']:r for r in csv.DictReader(io.StringIO(pathlib.Path(os.path.join(corpus,'papers.tsv')).read_text(encoding='utf-8')),delimiter='\t')}
     ab={}; p=os.path.join(corpus,'index_public.jsonl')
     if os.path.exists(p):
-        for l in open(p,encoding='utf-8'): r=json.loads(l); ab[r['key']]=r.get('abstract','')
+        for l in io.StringIO(pathlib.Path(p).read_text(encoding='utf-8')): r=json.loads(l); ab[r['key']]=r.get('abstract','')
     seeds={k for k,r in P.items() if r['seed']=='True'}; core=set()
-    for r in csv.DictReader(open(os.path.join(corpus,'graph.tsv'),encoding='utf-8'),delimiter='\t'):
+    for r in csv.DictReader(io.StringIO(pathlib.Path(os.path.join(corpus,'graph.tsv')).read_text(encoding='utf-8')),delimiter='\t'):
         if r['from'] in seeds: core.add(r['to'])
         if r['to'] in seeds: core.add(r['from'])
     A={}; p=os.path.join(corpus,'added.tsv')
     if os.path.exists(p):
-        for l in open(p,encoding='utf-8'):
+        for l in io.StringIO(pathlib.Path(p).read_text(encoding='utf-8')):
             if '\t' in l: k,d=l.rstrip('\n').split('\t')[:2]; A.setdefault(k.lower(),d)
     return P,ab,core,A
 def dated(P,A):
@@ -99,6 +101,6 @@ def main(argv=None):
         print('backfilled',len([k for k in new if k.lower() not in A]),'rows from git')
     P,ab,core,A=load(a.corpus)
     md=render(P,ab,core,A,a.weeks,datetime.date.fromisoformat(a.today) if a.today else None)
-    out=a.out or os.path.join(a.corpus,'NEW.md'); open(out,'w',encoding='utf-8').write(md+'\n')
+    out=a.out or os.path.join(a.corpus,'NEW.md'); pathlib.Path(out).write_text(md+'\n', encoding='utf-8')
     print(out,len(md.split('\n')),'lines')
 if __name__=='__main__': main()

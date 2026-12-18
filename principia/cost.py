@@ -14,6 +14,7 @@ Output, e.g.:  Pandoro82: $3.41 so far (in 120 / out 18k / cache r 2.1M w 140k),
 """
 import json
 import os
+import io
 import pathlib
 import re
 import sys
@@ -169,7 +170,7 @@ def usage_totals(path):
     """Sum usage over assistant messages, one per (message id, request id): streamed copies repeat it."""
     seen, t = set(), dict(input=0, output=0, cache_read=0, cache_write=0, cost=0.0, turns=0, context=0)
     models = []
-    for line in open(path, errors="replace"):
+    for line in io.StringIO(pathlib.Path(path).read_text(errors="replace")):
         try:
             d = json.loads(line)
         except ValueError:

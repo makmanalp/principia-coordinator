@@ -18,6 +18,8 @@
 
 Stdlib only. No command calls a model.
 """
+import io
+import pathlib
 import argparse
 import collections
 import contextlib
@@ -72,7 +74,7 @@ def read_jsonl(path):
     out = []
     if not os.path.isfile(path):
         return out
-    for l in open(path, encoding="utf-8"):
+    for l in io.StringIO(pathlib.Path(path).read_text(encoding="utf-8")):
         l = l.strip()
         if l and not l.startswith("#"):
             out.append(json.loads(l))
@@ -594,11 +596,11 @@ RUBRIC_SHORT = ("<ul><li><b>3</b> the answer: exactly what the query is looking 
 
 
 def build_spotcheck(items, rubric_html, out_path, title="Search spot-check"):
-    tpl = open(HTML_TEMPLATE, encoding="utf-8").read()
+    tpl = pathlib.Path(HTML_TEMPLATE).read_text(encoding="utf-8")
     data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
     page = tpl.replace("/*DATA*/[]", data).replace("<!--RUBRIC-->", rubric_html).replace("<!--TITLE-->", html.escape(title))
     os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
-    open(out_path, "w", encoding="utf-8").write(page)
+    pathlib.Path(out_path).write_text(page, encoding="utf-8")
     return out_path
 
 
@@ -808,7 +810,7 @@ def judgments(jdir):
                 for f in sorted(os.listdir(d)):
                     if f.endswith(".json"):
                         try:
-                            out[judge][f[:-5]] = json.load(open(os.path.join(d, f)))
+                            out[judge][f[:-5]] = json.loads(pathlib.Path(os.path.join(d, f)).read_text())
                         except ValueError:
                             out[judge][f[:-5]] = None
     return out
@@ -825,7 +827,7 @@ def cmd_validate(a):
         for judge, per in judgments(jd).items():
             for qid, o in per.items():
                 bp = os.path.join(bd, qid + ".json")
-                probs = ["no such batch"] if not os.path.isfile(bp) else validate_judgement(json.load(open(bp)), o, partial=judge == a.adjudicator)
+                probs = ["no such batch"] if not os.path.isfile(bp) else validate_judgement(json.loads(pathlib.Path(bp).read_text()), o, partial=judge == a.adjudicator)
                 if probs:
                     bad += 1
                     print(f"BAD {judge}/{qid}: {'; '.join(probs)}")
@@ -843,7 +845,7 @@ def cmd_collect(a):
         bp = os.path.join(a.batches, qid + ".json")
         if not os.path.isfile(bp):
             continue
-        batch = json.load(open(bp))
+        batch = json.loads(pathlib.Path(bp).read_text())
         lab = {item_label(qid, d["doc"]): d["doc"] for d in p["docs"]}
         per = {j: o["grades"] for j, d in js.items() if (o := d.get(qid)) and not validate_judgement(batch, o)}
         adj = (adjd.get(qid) or {}).get("grades", {})
@@ -872,13 +874,13 @@ def cmd_adjudicate(a):
     n = 0
     for fn in sorted(os.listdir(a.batches)):
         qid = fn[:-5]
-        batch = json.load(open(os.path.join(a.batches, fn)))
+        batch = json.loads(pathlib.Path(os.path.join(a.batches, fn)).read_text())
         per = [d[qid]["grades"] for d in js.values() if d.get(qid) and not validate_judgement(batch, d[qid])]
         dis = {it["item"] for it in batch["items"] if len(per) >= 2 and max(p[it["item"]] for p in per) - min(p[it["item"]] for p in per) >= 2}
         if dis:
             sub = dict(batch, items=[i for i in batch["items"] if i["item"] in dis])
             sub["output_format"] = dict(batch_output_format(qid, sub["items"]), judge="adjudicator")
-            json.dump(sub, open(os.path.join(a.out, fn), "w"), ensure_ascii=False, indent=1)
+            pathlib.Path(os.path.join(a.out, fn)).write_text(json.dumps(sub, ensure_ascii=False, indent=1))
             n += len(dis)
     print(f"{n} disputed items -> {a.out}")
     return 0
@@ -918,7 +920,7 @@ def calib_grades(calib_judgments, pools):
 
 
 def human_grades(path):
-    return {(g["qid"], g["doc"]): g["grade"] for g in json.load(open(path))["grades"] if g.get("grade") is not None}
+    return {(g["qid"], g["doc"]): g["grade"] for g in json.loads(pathlib.Path(path).read_text())["grades"] if g.get("grade") is not None}
 
 
 def cmd_calib_report(a):
@@ -944,7 +946,7 @@ def cmd_calib_report(a):
     # swap analysis: calibration queries only, each model's grades as the qrels, every run file scored against each
     runs = {}
     for r in a.runs or []:
-        o = json.load(open(r))
+        o = json.loads(pathlib.Path(r).read_text())
         runs[o["label"]] = o
     if runs:
         qr = {j: collections.defaultdict(dict) for j in names}

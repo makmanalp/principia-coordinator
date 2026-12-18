@@ -89,6 +89,7 @@ def research_tracker(etag=None, timeout=90):
                               timeout=timeout)
     except urllib.error.HTTPError as e:
         if e.code == 304:
+            e.close()
             return None, etag
         raise
     import json

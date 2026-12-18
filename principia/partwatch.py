@@ -24,6 +24,8 @@ Cheapest poll (11 Dec): GET /api/collatz/changes?since=<ms> lists only the parts
 next_since is kept in state as "_since". Falls back to the compact list on any error, when there is no
 "_since" yet, or when it is older than 6 h. `--test` also checks the changes path against the full list.
 """
+import io
+import pathlib
 import json, re, signal, sys, time, datetime
 
 from principia import api, config, http, paths
@@ -214,7 +216,7 @@ def main(argv=None):
     if "--burst" in ARGV:
         every, mx = 0.5, 10
     try:
-        state = json.load(open(STATE))
+        state = json.loads(pathlib.Path(STATE).read_text())
     except Exception:
         state = {}
     first_seen_open = state.pop("_open_since", {})
@@ -279,7 +281,7 @@ def main(argv=None):
             extra["_full_at"] = FULL_AT[0]
             paths.write_json(STATE, dict(state, _open_since=first_seen_open, **extra))
             try:
-                skip = {l.split()[0] for l in open(paths.SKIP_PARTS) if l.strip() and not l.startswith("#")}
+                skip = {l.split()[0] for l in io.StringIO(pathlib.Path(paths.SKIP_PARTS).read_text()) if l.strip() and not l.startswith("#")}
             except Exception:
                 skip = set()
             actionable = [a for a in actionable if a not in skip]
@@ -298,7 +300,7 @@ def main(argv=None):
 def free_slots(limit=5):
     """True when fewer than `limit` workers are registered as running in log/active.md."""
     try:
-        txt = open(paths.ACTIVE).read().split("## Running", 1)[1].split("\n## ", 1)[0]
+        txt = pathlib.Path(paths.ACTIVE).read_text().split("## Running", 1)[1].split("\n## ", 1)[0]
     except Exception:
         return True
     rows = [l for l in txt.splitlines() if l.startswith("| ") and not l.startswith("| name") and not l.startswith("|---")]
@@ -317,7 +319,7 @@ def selftest():
     """--test: compare the compact poll, and the /changes poll, with the full list (state is read, never written).
     The changes poll starts from the full list as baseline with since = 10 minutes ago."""
     try:
-        state = json.load(open(STATE))
+        state = json.loads(pathlib.Path(STATE).read_text())
     except Exception:
         state = {}
     state.pop("_open_since", None)

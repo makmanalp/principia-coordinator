@@ -15,6 +15,8 @@ again); `literal` evaluates the same integers under the control's map.  `auto`: 
 3x+D worlds, literal otherwise.
 """
 from __future__ import annotations
+import io
+import pathlib
 
 import ast
 import itertools
@@ -89,7 +91,7 @@ def load_chain_tsv(path, meta):
     if M % (1 << K):
         raise ValueError("modulus %d is not divisible by 2^clock" % M)
     leaves = {}
-    for ln in open(path):
+    for ln in io.StringIO(pathlib.Path(path).read_text()):
         f = ln.split("\t")
         if ln.startswith("#") or not f[0].strip().isdigit() or len(f) < 8:
             continue
@@ -367,7 +369,7 @@ def replay_pair_leaves(w, path, a, o1=1):
     w = 0..3; the statement is about y = o1 + 3^a n, y + 1 with n = d + 2^k w.  Returns (leaves, bad, first)."""
     import re
     n_ok, bad, first = 0, 0, None
-    for ln in open(path):
+    for ln in io.StringIO(pathlib.Path(path).read_text()):
         f = ln.split()
         if not f or f[0] not in ("MERGE", "PAIR", "CENTRE"):
             continue

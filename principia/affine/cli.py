@@ -292,7 +292,8 @@ def _pairs(a):
     else:
         pairs.write_tsv("/dev/stdout", src, rows, sm)
     if a.summary:
-        json.dump(sm, open(a.summary, "w"), indent=1)
+        with open(a.summary, "w") as fh:
+            json.dump(sm, fh, indent=1)
     print(json.dumps(sm), file=sys.stderr)
     return 0 if sm["complete"] else 3
 

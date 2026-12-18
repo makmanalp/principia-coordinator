@@ -7,6 +7,7 @@ library_key), rec_fts (FTS5 over title/abstract/statements, porter), body_fts (F
 text.txt, porter), files (library_key, mtime_ns, size: what is already chunked), meta.
 Path: $PRINCIPIA_CORPUS_FTS, else fts.sqlite next to the index (so a test index never sees the real one).
 """
+import pathlib
 import hashlib
 import json
 import os
@@ -203,7 +204,7 @@ def build(index_path, library, out_path, log=print, enrich=None, sig=None):
         p, m, s = lib[lk]
         db.execute("DELETE FROM body_fts WHERE lk=?", (lk,))
         try:
-            text = open(p, encoding="utf-8", errors="replace").read()
+            text = pathlib.Path(p).read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
         for n, c in enumerate(chunk_text(text)):
@@ -230,6 +231,12 @@ class Fts:
 
     def __init__(self, path):
         self.db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+
+    def __del__(self):  # no leaked read-only connection when a cache replaces or drops this object
+        try:
+            self.db.close()
+        except Exception:  # noqa: BLE001
+            pass
 
     @staticmethod
     def match_expr(terms, phrase=False):

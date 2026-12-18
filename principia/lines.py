@@ -11,6 +11,8 @@ usage (principia lines … ; old path python3 -I tools/lines.py …):
   python3 -I tools/lines.py unskip <part-id>          remove a part from skip_parts.txt
   python3 -I tools/lines.py render                    rewrite LINES.md from lines.json
 """
+import io
+import pathlib
 import datetime, json, os, re, sys
 
 from principia import paths
@@ -39,11 +41,11 @@ def now():
 
 def load():
     if os.path.exists(JS):
-        return json.load(open(JS))
+        return json.loads(pathlib.Path(JS).read_text())
     # first run: import the existing LINES.md table
     d = {}
     if os.path.exists(MD):
-        for ln in open(MD):
+        for ln in io.StringIO(pathlib.Path(MD).read_text()):
             m = re.match(r"\|\s*(.+?)\s*\|\s*(ACTIVE|SELECTIVE|SKIP|OTHERS)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*$", ln)
             if m:
                 d[m.group(1)] = {"verdict": m.group(2), "why": m.group(3), "since": m.group(4)}
@@ -52,7 +54,7 @@ def load():
 
 def save(d):
     tmp = JS + ".tmp"
-    json.dump(d, open(tmp, "w"), indent=1, ensure_ascii=False, sort_keys=True)
+    pathlib.Path(tmp).write_text(json.dumps(d, indent=1, ensure_ascii=False, sort_keys=True))
     os.replace(tmp, JS)
     render(d)
 
@@ -84,7 +86,7 @@ def main(a=None):
         print("set", verdict, line)
     elif cmd == "skip":
         pid, why = a[1], a[2]
-        have = open(SKIP).read() if os.path.exists(SKIP) else ""
+        have = pathlib.Path(SKIP).read_text() if os.path.exists(SKIP) else ""
         if re.search(rf"^{re.escape(pid)}\b", have, re.M):
             print("already skipped", pid)
             return
@@ -93,9 +95,9 @@ def main(a=None):
         print("skipped", pid)
     elif cmd == "unskip":
         pid = a[1]
-        lines = open(SKIP).read().splitlines(True)
+        lines = pathlib.Path(SKIP).read_text().splitlines(True)
         keep = [l for l in lines if not re.match(rf"{re.escape(pid)}\b", l)]
-        open(SKIP, "w").write("".join(keep))
+        pathlib.Path(SKIP).write_text("".join(keep))
         print("unskipped", pid, f"({len(lines) - len(keep)} line(s) removed)")
     elif cmd == "render":
         render(d)

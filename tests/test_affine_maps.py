@@ -2,7 +2,6 @@
 import importlib.util
 import json
 import pathlib
-import shutil
 
 import pytest
 
@@ -138,13 +137,6 @@ def test_ray_pipeline_refuses_other_maps(tmp_path):
 def package(tmp_path_factory):
     d = tmp_path_factory.mktemp("mp")
     mapforest.run(cfg("5x+1", "relay", 12, 8), str(d), log=lambda *a: None)
-    return d
-
-
-@pytest.fixture
-def pkg(package, tmp_path):
-    d = tmp_path / "p"
-    shutil.copytree(package, d)
     return d
 
 

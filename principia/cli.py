@@ -77,6 +77,7 @@ def run(module, argv):
             except Exception:  # noqa: BLE001  a hint must never break a search
                 pass
     except urllib.error.HTTPError as e:  # one line instead of a 30-line traceback in the caller's context
+        e.close()
         print(f"principia: HTTP {e.code} {e.reason} for {e.url.split('?')[0]} (check the id; 5xx: retry later)",
               file=sys.stderr)
         return 1

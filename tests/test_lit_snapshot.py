@@ -310,3 +310,12 @@ def test_fc_new_files_named(monkeypatch, ext, capsys, new_dir):
     lit.main(["fc", "--sync"])
     out = capsys.readouterr().out
     assert "+1 ~0 -0" in out and "new: B.lean" in out and "B.lean" in (new_dir / "fc_new.md").read_text()
+
+
+def test_suite_passes_with_low_real_disk(monkeypatch):
+    """Regression (18 Dec): 12 snapshot tests failed when the machine's real free disk was ~1 GB (lit_cover read the real
+    disk). The autouse fixture in conftest masks the real value; this simulates a nearly full real disk under it."""
+    import conftest
+    monkeypatch.setattr(conftest, "_REAL_DISK_USAGE", lambda p: shutil._ntuple_diskusage(10**12, 10**12 - 10**9, 10**9))
+    assert shutil.disk_usage(".").free >= 100 * 10**9
+    assert lit_cover.disk_refusal("oam") is None

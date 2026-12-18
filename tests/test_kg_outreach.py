@@ -1,5 +1,6 @@
 """work/kg/outreach.py: invitee paper matching (hand-curated spellings, homonyms) and banner wording."""
 import os
+import pathlib
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "work", "kg"))
@@ -70,7 +71,7 @@ def test_hash_enc_round_trip_and_alphabet():
 
 
 def test_js_hash_table_matches_python():
-    src = open(os.path.join(os.path.dirname(__file__), "..", "work", "kg", "index.src.html"), encoding="utf-8").read()
+    src = pathlib.Path(os.path.dirname(__file__), "..", "work", "kg", "index.src.html").read_text(encoding="utf-8")
     m = re.search(r"const HESC=\{(.*?)\}", src)
     js = dict(re.findall(r"'(.)':'(.)'", m.group(1)))
     assert js == outreach.HASH_ESC

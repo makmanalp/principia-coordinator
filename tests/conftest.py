@@ -1,5 +1,7 @@
 import os
+import shutil
 import sys
+import urllib.error
 
 import pytest
 
@@ -51,11 +53,48 @@ def _no_index_snapshot(monkeypatch):
     monkeypatch.setenv("PRINCIPIA_NO_UPDATE_CHECK", "1")  # no GitHub call from `./p lit` in tests; test_update_check clears it
 
 
+@pytest.fixture
+def pkg(package, tmp_path):
+    """A private copy of the module's `package` fixture (an exported affine package) for tests that mutate it."""
+    d = tmp_path / "p"
+    shutil.copytree(package, d)
+    return d
+
+
+_REAL_DISK_USAGE = shutil.disk_usage
+
+
+def _roomy_disk_usage(path):
+    """The real usage, but never less than 100 GB free: the suite must not depend on the machine's disk."""
+    u = _REAL_DISK_USAGE(path)
+    return shutil._ntuple_diskusage(max(u.total, 10 ** 12), u.used, max(u.free, 100 * 10 ** 9))
+
+
 @pytest.fixture(autouse=True)
 def _fake_free_disk(monkeypatch):
     """Tests never depend on the real free disk (the guard refuses below 1 GB); subprocesses inherit this too.
     Tests of the guard itself delenv PRINCIPIA_TEST_FREE_GB or monkeypatch guard.free_gb."""
     monkeypatch.setenv("PRINCIPIA_TEST_FREE_GB", "100")
+    # in-process readers of shutil.disk_usage (lit_cover's sync guard) see 100 GB too; tests of the refusal path
+    # monkeypatch shutil.disk_usage themselves (later patch wins)
+    monkeypatch.setattr(shutil, "disk_usage", _roomy_disk_usage)
+
+
+@pytest.fixture(autouse=True)
+def _close_http_errors(monkeypatch):
+    """Tests build urllib HTTPErrors for fake transports; production paths that swallow them can't close what a test
+    made, and an unclosed HTTPError is a ResourceWarning. Close every one at teardown."""
+    made = []
+    orig = urllib.error.HTTPError.__init__
+
+    def init(self, *a, **k):
+        orig(self, *a, **k)
+        made.append(self)
+
+    monkeypatch.setattr(urllib.error.HTTPError, "__init__", init)
+    yield
+    for e in made:
+        e.close()
 
 
 @pytest.fixture(autouse=True)
@@ -83,7 +122,7 @@ def _isolate_ext_snapshots(tmp_path, monkeypatch):
 # ---- categories and speed markers (see tests/README.md) ----
 # One line per test file: new files only need an entry here (test_categories.py fails otherwise).
 CATEGORIES = {
-    "lit": "test_aac test_atlas test_cards test_credibility test_idents test_internal_prior test_lit test_lit_audit test_lit_eval "
+    "lit": "test_aac test_atlas test_cards test_credibility test_idents test_internal_prior test_lit test_lit_fanout test_lit_sources test_lit_audit test_lit_eval "
            "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep "
            "test_stacks test_unified test_unified_export test_update_check test_unified_parts test_search_ops test_intent test_bm25f",
     "corpus": "test_lit_corpus test_lit_eval2 test_fresh_digest test_corpus_refresh test_corpus_seed test_library_link",
@@ -118,12 +157,12 @@ SLOW = {
     "test_jobs.py::test_log_and_tail",
     "test_jobs.py::test_mem_cap_kills_and_says_why",
     "test_jobs.py::test_sigkill_after_grace",
-    "test_lit.py::test_all_default_includes_new_sources",
-    "test_lit.py::test_all_degrades_gh_sources_to_skipped_when_spent",
+    "test_lit_fanout.py::test_all_default_includes_new_sources",
+    "test_lit_fanout.py::test_all_degrades_gh_sources_to_skipped_when_spent",
     "test_lit.py::test_all_fanout_merges_and_reports_failures",
-    "test_lit.py::test_all_includes_palomar_lts_axiom_and_sources_ready",
-    "test_lit.py::test_ccc_all_membership_dedupe_and_skip",
-    "test_lit.py::test_md_all_membership_and_palomar_dedupe",
+    "test_lit_sources.py::test_all_includes_palomar_lts_axiom_and_sources_ready",
+    "test_lit_sources.py::test_ccc_all_membership_dedupe_and_skip",
+    "test_lit_sources.py::test_md_all_membership_and_palomar_dedupe",
     "test_lit_corpus.py::test_locked_no_db_waits_then_builds",
     "test_lit_corpus.py::test_locked_second_caller_uses_old_db",
     "test_lit_ux.py::test_json_single_source_and_local",

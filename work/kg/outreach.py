@@ -7,6 +7,8 @@ invitee's by-name regex (whole-word surname, narrowed by hand where the corpus h
 without its weights). Paper metadata (titles, authors, years) comes from work/corpus/index_public.jsonl.
 Stdlib only; imported by build_data.py; write_list() fills the graph links in work/contacts2/LIST.md.
 """
+import io
+import pathlib
 import json, os, re, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,7 +48,7 @@ def corpus():
 
 def invitees():
     rows = []
-    for line in open(os.path.join(HERE, "authors_outreach.tsv"), encoding="utf-8"):
+    for line in io.StringIO(pathlib.Path(os.path.join(HERE, "authors_outreach.tsv")).read_text(encoding="utf-8")):
         if line.startswith("#") or not line.strip():
             continue
         c = line.rstrip("\n").split("\t")

@@ -84,6 +84,7 @@ def test_switch_is_off_by_default_and_ignored_without_tables(ix, monkeypatch):
     ix2 = U.Index(ix.path)
     assert not bm25f.available(ix2.db)
     assert ix2.search("stopping time density", 3)
+    ix2.close()
 
 
 def test_bad_variant_is_an_error():

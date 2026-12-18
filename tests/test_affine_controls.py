@@ -6,8 +6,8 @@ Idea from DreamingOfClouds, collatz-ray40-witness (negctl), read as specificatio
 """
 import json
 import math
+import io
 import pathlib
-import shutil
 
 import pytest
 
@@ -28,13 +28,6 @@ def cfg_dict(**kw):
 def package(tmp_path_factory):
     d = tmp_path_factory.mktemp("pkg")
     ray.run(config.from_dict(cfg_dict()), str(d), log=lambda *a: None)
-    return d
-
-
-@pytest.fixture
-def pkg(package, tmp_path):
-    d = tmp_path / "p"
-    shutil.copytree(package, d)
     return d
 
 
@@ -60,7 +53,7 @@ def resign(d, derived=True):
     for n in m["files"]:
         m["files"][n] = checks.sha256_file(d / n)
     res = m["params"].setdefault("result", {})
-    res["leaves"] = sum(1 for l in open(d / "leaves.txt") if l.strip())
+    res["leaves"] = sum(1 for l in io.StringIO(pathlib.Path(d / "leaves.txt").read_text()) if l.strip())
     res["leaves_sha256"] = m["files"]["leaves.txt"]
     mp.write_text(json.dumps(m, indent=1, sort_keys=True))
 

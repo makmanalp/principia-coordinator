@@ -1,3 +1,4 @@
+import pathlib
 import csv
 import io
 import json
@@ -153,7 +154,7 @@ def test_lint_exit_codes_and_cli(tmp_path, capsys, monkeypatch):
 
 
 def test_real_table_smoke():
-    rs, skipped = rosetta.parse_text(open(rosetta.ROSETTA, encoding="utf-8").read())
+    rs, skipped = rosetta.parse_text(pathlib.Path(rosetta.ROSETTA).read_text(encoding="utf-8"))
     assert len(rs) >= 80
     assert sum(r["kind"] == "row" for r in rs) >= 75
     assert not skipped

@@ -18,6 +18,8 @@ and counts a failed/unparseable run as a miss with an `error` field.
 """
 import argparse
 import datetime
+import io
+import pathlib
 import json
 import os
 import subprocess
@@ -37,7 +39,7 @@ def half_of(query):
 
 def load_queries(path):
     out = []
-    for i, l in enumerate(open(path, encoding="utf-8"), 1):
+    for i, l in enumerate(io.StringIO(pathlib.Path(path).read_text(encoding="utf-8")), 1):
         l = l.strip()
         if l and not l.startswith("#"):
             q = json.loads(l)

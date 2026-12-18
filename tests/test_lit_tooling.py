@@ -1,3 +1,4 @@
+import pathlib
 import json
 
 import pytest
@@ -112,6 +113,6 @@ def test_lib_ocr(monkeypatch, tmp_path):
         return SimpleNamespace(returncode=0, stdout="=== page 1 ===\nhello\n", stderr="")
 
     out = libadd.ocr("k", run=fake)
-    assert out == str(tmp_path / "k" / "text.ocr.txt") and "hello" in open(out).read()
+    assert out == str(tmp_path / "k" / "text.ocr.txt") and "hello" in pathlib.Path(out).read_text()
     with pytest.raises(SystemExit):
         libadd.ocr("../k", run=fake)

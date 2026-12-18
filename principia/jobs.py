@@ -15,6 +15,7 @@ Safety: a job is signalled only if its record exists, its pid is alive and the O
 matches the recorded one (guards against pid reuse). Never matches by pattern. `principia finish` runs
 `stop --owner <worker>` for you.
 """
+import pathlib
 import argparse
 import json
 import os
@@ -144,7 +145,9 @@ def run(name, cmd, owner="", cwd=None, min_gb=guard.MIN_FREE_GB, mem_gb=guard.MA
         proc = subprocess.Popen([sys.executable, "-I", "-c", WRAP, str(ex), *cmd], cwd=cwd, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT,
                                 start_new_session=True, env=env, preexec_fn=pre)
     start = os_start(proc.pid)
-    rec = {"name": name, "pid": proc.pid, "pgid": os.getpgid(proc.pid) if alive(proc.pid) else proc.pid,
+    pid = proc.pid
+    proc.returncode = 0  # detached on purpose: we never wait, so keep Popen.__del__ from warning "still running"
+    rec = {"name": name, "pid": pid, "pgid": os.getpgid(pid) if alive(pid) else pid,
            "start": start, "owner": owner, "cmd": cmd, "cwd": cwd,
            "started_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "started_ts": time.time(), "log": str(log)}
     paths.write_json(jobs_dir() / f"{name}.json", rec)
@@ -293,7 +296,7 @@ def main(argv=None):
             print(f"{a.name}: no record")
             return 1
         try:
-            print("\n".join(open(rec["log"], errors="replace").read().splitlines()[-a.n:]))
+            print("\n".join(pathlib.Path(rec["log"]).read_text(errors="replace").splitlines()[-a.n:]))
         except OSError as e:
             print(e)
             return 1

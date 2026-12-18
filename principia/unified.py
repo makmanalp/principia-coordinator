@@ -23,6 +23,7 @@ strong id in common but the same normalised title, overlapping authors and years
 Ranking (Index.search): bm25 over fts (title 3, text 1, statements 1.5, tags 0.5) + a saturating body term
 W_BODY*b/(1+b/BODY_CAP) + phrase bonus, times the quality weight 1 + QW*(quality-0.5). quality() is documented below.
 """
+import atexit
 import hashlib
 import json
 import math
@@ -462,6 +463,7 @@ def stem_words(words):
         d.execute("CREATE VIRTUAL TABLE t USING fts5(w, tokenize='porter unicode61')")
         d.execute("CREATE VIRTUAL TABLE tv USING fts5vocab(t, 'instance')")
         _STEM_DB.append(d)
+        atexit.register(d.close)  # the cached in-memory stemmer connection: closed at exit, no ResourceWarning
     d = _STEM_DB[0]
     d.executemany("INSERT INTO t(rowid, w) VALUES(?,?)", list(enumerate(words, 1)))
     out = {words[doc - 1]: term for term, doc in d.execute("SELECT term, doc FROM tv")}
@@ -1252,6 +1254,18 @@ class Index:
 
     def close(self):
         self.db.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def __del__(self):  # a forgotten Index must not leak its read-only connection (ResourceWarning)
+        try:
+            self.db.close()
+        except Exception:  # noqa: BLE001
+            pass
 
     def filters_sql(self, f):
         where, args = [], []

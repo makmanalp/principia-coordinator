@@ -32,6 +32,7 @@ Run it with run_in_background. With --check it polls the public check API
 DONE ok=… landed=… or FAILED with the first lines of the verdict, or TIMEOUT.
 With a path it only sees successful landings (files API).
 """
+import pathlib
 import re, sys, time, urllib.error
 
 from principia import api, config, paths
@@ -193,6 +194,7 @@ def wait_check(o):
         try:
             d = get_check(cid)
         except urllib.error.HTTPError as e:
+            e.close()
             if e.code == 404:  # a mistyped id used to wait silently for 45 min
                 print(f"UNKNOWN {cid}: no such check (HTTP 404). Check the id; use the one collatz_lean_check returned.")
                 return
@@ -261,7 +263,7 @@ def wait_job(o):
             status = f"exit={st}" if st is not None else "exit=unknown (stopped or killed)"
             print(f"{'DONE' if st == 0 else 'ENDED'} job {name} {status} after {took}")
             try:
-                tail = open(rec["log"], errors="replace").read().splitlines()[-10:]
+                tail = pathlib.Path(rec["log"]).read_text(errors="replace").splitlines()[-10:]
             except OSError:
                 tail = []
             for l in tail:

@@ -1,10 +1,12 @@
 """Pure helper for `snow.py hop3 --since DATE`: which snow.json nodes were first seen on/after DATE (per added.tsv) and not yet expanded."""
+import io
+import pathlib
 import os,datetime
 def load_added(path):
     """added.tsv: key<TAB>first-seen date (keys: doi / arXiv id / OpenAlex id, any case) -> {lowercase key: date}."""
     A={}
     if os.path.exists(path):
-        for l in open(path,encoding='utf-8'):
+        for l in io.StringIO(pathlib.Path(path).read_text(encoding='utf-8')):
             if '\t' in l:
                 k,d=l.rstrip('\n').split('\t')[:2]; A.setdefault(k.strip().lower(),d.strip())
     return A

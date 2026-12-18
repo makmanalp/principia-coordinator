@@ -104,6 +104,7 @@ search 30/min, core by `gh api rate_limit`) in log/lit_cache/gh_budget.json, acr
 rate-limited (--slow waits for the reset, at most 90 s).
 Cache: log/lit_cache/ (7 days). Keys are sent only in headers, never printed, logged or cached.
 """
+import pathlib
 import argparse
 import concurrent.futures
 import contextlib
@@ -436,7 +437,9 @@ def fetch(url, *, data=None, headers=None, pace=None, timeout=40, tries=4):
             return _urlopen(req, timeout)[2]
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and attempt < tries - 1:
-                _sleep(backoff(attempt, e))
+                delay_s = backoff(attempt, e)
+                e.close()
+                _sleep(delay_s)
                 delay *= 2
                 continue
             if e.code == 429:
@@ -673,6 +676,7 @@ def _zb_search(s, n):
             {"search_string": s, "page": 0, "results_per_page": n})).get("result") or []
     except urllib.error.HTTPError as e:
         if e.code == 404:  # zbMATH answers 404 for "no documents found"
+            e.close()
             return []
         raise
 
@@ -944,7 +948,7 @@ def write_new_report(label, repo, m, ch, news):
         sec += ["- new:", cap(news)]
     sec.append("")
     head = "" if os.path.exists(p) else f"# {label}: what changed in each snapshot refresh\n\nNewest section first.\n\n"
-    old = open(p).read() if head == "" else ""
+    old = pathlib.Path(p).read_text() if head == "" else ""
     if old:
         i = old.index("\n## ") + 1 if "\n## " in old else len(old)
         old = old[:i] + "\n".join(sec) + "\n" + old[i:]
@@ -983,7 +987,7 @@ def _fc_units(root):
                 continue
             fp = os.path.join(dp, fn)
             try:
-                lines = open(fp, errors="replace").read().splitlines()
+                lines = pathlib.Path(fp).read_text(errors="replace").splitlines()
             except OSError:
                 continue
             rel = os.path.relpath(fp, root)
@@ -1087,7 +1091,7 @@ def src_oam(q, n, o):
             best[key] = (w, rel, ln, title, date, snip)
     for fp in _oam_files(root):
         try:
-            text = open(fp, errors="replace").read()
+            text = pathlib.Path(fp).read_text(errors="replace")
         except OSError:
             continue
         low = text.lower()
@@ -1216,6 +1220,7 @@ def src_reservoir(q, n, o):
         except urllib.error.HTTPError as e:
             if e.code != 404:
                 raise
+            e.close()
         else:
             return [hit("reservoir", d.get("fullName", q), id=d.get("fullName"),
                         url=f"{RESERVOIR}/@{d.get('owner')}/{d.get('name')}", year=(d.get("updatedAt") or "")[:4],
@@ -2095,6 +2100,7 @@ def sc_sync(force=False, say=lambda m: None):
         _, hdrs, raw = _urlopen(req, 40)
     except urllib.error.HTTPError as e:
         if e.code == 304 and d:
+            e.close()
             d["t"] = time.time()
             _sc_save(d)
             say("sc: unchanged (304)")
@@ -2182,6 +2188,7 @@ def sc_show(slug, refresh=False, maxc=6000):
         except urllib.error.HTTPError as e:
             last = e
             if e.code == 404:
+                e.close()
                 continue
             raise
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -4188,6 +4195,7 @@ def main(argv=None):
                 return 1
             except urllib.error.HTTPError as e:
                 print(f"anon: HTTP {e.code} {e.reason}", file=sys.stderr)
+                e.close()
                 return 1
             except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
                 print(f"anon: network error {getattr(e, 'reason', e)}", file=sys.stderr)

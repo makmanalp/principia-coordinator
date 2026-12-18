@@ -6,6 +6,8 @@ One card per Stacks tag (work/corpus/stacks_cards.jsonl). Sources, all untrusted
                                      StacksFrontier = AI-written, unreviewed; per-file git history (blobless clone)
 Tarballs are streamed (nothing is written to disk but the cards and a small cache); the Lean repo is ~400 MB compressed.
 """
+import io
+import pathlib
 import hashlib
 import json
 import re
@@ -326,7 +328,7 @@ def write_cards(cards, path):
 
 def read_cards(path):
     try:
-        return [json.loads(l) for l in open(path) if l.strip()]
+        return [json.loads(l) for l in io.StringIO(pathlib.Path(path).read_text()) if l.strip()]
     except OSError:
         return []
 

@@ -40,7 +40,7 @@ LC_ALL=C find "$DST" -path "$DST/.git" -prune -o -type f \( -name '*.md' -o -nam
 # privacy check: no email or credentials (captured first: under pipefail a SIGPIPE from head made the old `if` pipeline
 # fail silently). The user's address is checked everywhere; "oauth"/"secret" skip paper metadata, where they are ordinary words.
 HITS="$(cd "$DST" && { rg -n -i 'akmanalp\.com' . -g '!.git' -g '!tools/pubsync.sh' || true
-           rg -n -i 'oauth|\bsecret\b' . -g '!.git' -g '!tools/pubsync.sh' -g '!**/test_lit.py' -g '!work/corpus/**' -g '!work/library/**' -g '!work/lit-design/**' || true; } \
+           rg -n -i 'oauth|\bsecret\b' . -g '!.git' -g '!tools/pubsync.sh' -g '!**/test_lit*.py' -g '!**/lit_common.py' -g '!work/corpus/**' -g '!work/library/**' -g '!work/lit-design/**' || true; } \
          | rg -v 'secrets file|\.secret file|secrets\.env' || true)"
 if [ -n "$HITS" ]; then printf '%s\n' "$HITS" | head -5 | cut -c1-200; echo "PRIVACY CHECK HIT: review before pushing"; exit 2; fi
 # real key values from the local secrets file must never appear in the export (values are never printed)

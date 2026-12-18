@@ -1,3 +1,4 @@
+import pathlib
 import json
 
 import pytest
@@ -19,7 +20,7 @@ def store(tmp_path, monkeypatch):
 def test_lines_round_trip(store, capsys):
     lines.main(["set", "Row 303", "skip", "dead end (n-1234567890)"])
     lines.main(["set", "Alpha", "ACTIVE", "good"])
-    d = json.load(open(store / "lines.json"))
+    d = json.loads(pathlib.Path(store / "lines.json").read_text())
     assert d["Row 303"]["verdict"] == "SKIP" and d["Alpha"]["why"] == "good"
     md = (store / "LINES.md").read_text()
     assert md.index("| Alpha | ACTIVE") < md.index("| Row 303 | SKIP")  # ordered by verdict
@@ -41,13 +42,13 @@ def test_lines_imports_existing_md(store):
 def test_backlog_round_trip(store, capsys):
     backlog.main(["add", "lean", "Land X", "--src", "n-1", "--prio", "1"])
     backlog.main(["add", "thinking", "Think Y", "--src", "n-2", "--draft", "d.txt"])
-    d = json.load(open(store / "backlog.json"))
+    d = json.loads(pathlib.Path(store / "backlog.json").read_text())
     assert d["next_id"] == 3 and d["items"]["2"]["draft"] == "d.txt" and d["items"]["1"]["prio"] == 1
     capsys.readouterr()
     backlog.main(["next", "1"])
     assert capsys.readouterr().out.startswith("#1 p1 [lean] Land X")
     backlog.main(["done", "1", "delegated as lean-x"])
-    d = json.load(open(store / "backlog.json"))
+    d = json.loads(pathlib.Path(store / "backlog.json").read_text())
     assert d["items"]["1"]["status"] == "done" and d["items"]["1"]["resolved"].startswith("delegated as lean-x")
     assert "| 1 | 1 | lean | Land X |" in (store / "BACKLOG.md").read_text()
     with pytest.raises(SystemExit):
@@ -80,7 +81,7 @@ def test_watchlist_round_trip(store, tmp_path, capsys):
     with pytest.raises(SystemExit):
         watchnotes.main(["add", "bad-id", "x"])
     watchnotes.main(["done", "n-9876543210", "answered"])
-    d = json.load(open(store / "watch.json"))
+    d = json.loads(pathlib.Path(store / "watch.json").read_text())
     assert d["n-0123456789"]["asks"] == "@bob" and d["n-9876543210"]["status"] == "done"
     capsys.readouterr()
     watchnotes.main(["ids"])

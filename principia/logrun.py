@@ -10,7 +10,7 @@ usage (principia logrun …; old path python3 -I tools/logrun.py …):
 Tokens and cost come from ccusage (run against the worker's transcript alone), so caching and
 streamed duplicate entries are handled the way ccusage handles them. Cost is API-equivalent USD.
 """
-import json, os, pathlib, shutil, subprocess, sys, tempfile
+import io, json, os, pathlib, shutil, subprocess, sys, tempfile
 
 from principia import paths
 
@@ -86,7 +86,7 @@ def add(agent_id, worker, track, part, outcome, note="", cls=None):
 
 def summary(last=15, since=None):
     """Totals by model/track/outcome plus the newest `last` rows (--all for every row: ~45 KB at 500 runs)."""
-    rows = [json.loads(l) for l in open(LOG) if l.strip()] if LOG.exists() else []
+    rows = [json.loads(l) for l in io.StringIO(pathlib.Path(LOG).read_text()) if l.strip()] if LOG.exists() else []
     uniq = {}
     for r in rows:  # older logs hold duplicate rows per agent: keep the latest
         uniq[r.get("agent_id") or id(r)] = r
@@ -130,7 +130,7 @@ def plateau(n=3):
     without a landed row). A "line" is the part id (non-'none'), plus note-thread keywords (n-ids and
     CamelCase / b<digits>_<digits> identifiers) found in the result text. Not a gate."""
     import re
-    rows = [json.loads(l) for l in open(LOG) if l.strip()] if LOG.exists() else []
+    rows = [json.loads(l) for l in io.StringIO(pathlib.Path(LOG).read_text()) if l.strip()] if LOG.exists() else []
     lines = {}
     for r in rows:
         keys = set()

@@ -62,6 +62,8 @@ def load_index(refresh=False):
         raw, rh = _get(f"{BASE}/files", hdr)
     except Exception as e:  # noqa: BLE001
         import urllib.error
+        if isinstance(e, urllib.error.HTTPError):
+            e.close()
         if isinstance(e, urllib.error.HTTPError) and e.code == 304 and cur:
             cur["fetched"] = time.time()
             paths.write_json(p, cur)

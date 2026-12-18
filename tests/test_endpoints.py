@@ -1,5 +1,6 @@
 """Endpoints added 11 Dec 2026: note by id, note search, changes, build queue, chat message, parts?since.
 Fixtures follow the live response shapes (probed with curl, no cookies); no network here."""
+import pathlib
 import json
 import urllib.error
 
@@ -82,7 +83,7 @@ def test_note_uses_endpoint_first(monkeypatch, notecache, capsys):
     out = capsys.readouterr().out
     assert calls == [("n-aaaaaaaaaa", True)]
     assert out.startswith("[n-aaaaaaaaaa] channel=findings--p7") and "--- cited by (2 notes and chat posts)" in out
-    assert json.load(open(notecache / "index.json"))["notes"]["n-aaaaaaaaaa"] == "findings--p7"
+    assert json.loads(pathlib.Path(notecache / "index.json").read_text())["notes"]["n-aaaaaaaaaa"] == "findings--p7"
 
 
 def test_note_falls_back_to_page_scan(monkeypatch, notecache, capsys):
@@ -259,8 +260,8 @@ def test_main_persists_since(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(partwatch, "CHLOG", str(tmp_path / "changes.log"))
     monkeypatch.setattr(paths, "SKIP_PARTS", tmp_path / "skip.txt")
     monkeypatch.setattr(partwatch, "our_ids", lambda: set())
-    json.dump({"a": {"s": "held", "h": "q", "t": "A", "f": "", "pos": 1}, "_since": 10 ** 13},
-              open(tmp_path / "state.json", "w"))
+    (tmp_path / "state.json").write_text(json.dumps(
+        {"a": {"s": "held", "h": "q", "t": "A", "f": "", "pos": 1}, "_since": 10 ** 13}))
     seen = []
 
     def fake_fetch(state=None):
@@ -269,7 +270,7 @@ def test_main_persists_since(monkeypatch, tmp_path, capsys):
         return [P("a", "open")]
     monkeypatch.setattr(partwatch, "fetch", fake_fetch)
     partwatch.main(["--max", "0"])
-    st = json.load(open(tmp_path / "state.json"))
+    st = json.loads(pathlib.Path(tmp_path / "state.json").read_text())
     assert seen == [10 ** 13] and st["_since"] == 777 and "_since" not in {k for k in st if not k.startswith("_")}
     assert "FREED  a (was q)" in capsys.readouterr().out
     partwatch.SINCE[0] = None

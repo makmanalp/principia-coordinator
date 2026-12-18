@@ -310,15 +310,16 @@ def write_tsv(path, src, rows, summary):
 
 def read_tsv(path):
     src, rows = None, []
-    for ln in open(path):
-        ln = ln.rstrip("\n")
-        if ln.startswith("# source"):
-            kv = dict(p.split("=") for p in ln.split()[2:])
-            R, M = (int(x) for x in kv["sub"].split(","))
-            src = Source(int(kv["S0"]), int(kv["S1"]), int(kv["K"]), (R, M))
-        elif ln and not ln.startswith("#") and not ln.startswith("kind\t"):
-            t = ln.split("\t")
-            rows.append(dict(kind=t[0], clock=int(t[1]), odd=int(t[2]), D0=int(t[3]), D1=int(t[4]), word=t[8] if len(t) > 8 else ""))
+    with open(path) as fh:
+        for ln in fh:
+            ln = ln.rstrip("\n")
+            if ln.startswith("# source"):
+                kv = dict(p.split("=") for p in ln.split()[2:])
+                R, M = (int(x) for x in kv["sub"].split(","))
+                src = Source(int(kv["S0"]), int(kv["S1"]), int(kv["K"]), (R, M))
+            elif ln and not ln.startswith("#") and not ln.startswith("kind\t"):
+                t = ln.split("\t")
+                rows.append(dict(kind=t[0], clock=int(t[1]), odd=int(t[2]), D0=int(t[3]), D1=int(t[4]), word=t[8] if len(t) > 8 else ""))
     return src, rows
 
 

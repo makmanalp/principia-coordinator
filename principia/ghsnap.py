@@ -6,6 +6,7 @@ complete is the old snapshot replaced (rename old aside, rename new in, delete o
 old snapshot untouched and deletes its temp directory. Tarball members are untrusted data: only regular files with a
 clean relative path are written, nothing is executed.
 """
+import pathlib
 import json
 import os
 import posixpath
@@ -61,7 +62,7 @@ def age_days(d, now=None):
     if m and m.get("time"):
         return (now - m["time"]) / 86400
     try:
-        return (now - float(open(os.path.join(d, STAMP)).read().strip())) / 86400
+        return (now - float(pathlib.Path(os.path.join(d, STAMP)).read_text().strip())) / 86400
     except (OSError, ValueError):
         return None
 
@@ -163,7 +164,7 @@ def diff_dirs(old, new):
     mod = []
     for r in sorted(a.keys() & b.keys()):
         try:
-            if os.path.getsize(a[r]) != os.path.getsize(b[r]) or open(a[r], "rb").read() != open(b[r], "rb").read():
+            if os.path.getsize(a[r]) != os.path.getsize(b[r]) or pathlib.Path(a[r]).read_bytes() != pathlib.Path(b[r]).read_bytes():
                 mod.append(r)
         except OSError:
             mod.append(r)
@@ -289,7 +290,7 @@ def incremental(repo, dest, keep, *, branch="HEAD", max_mb=None, open_url=None, 
             out = os.path.join(tmp, *rel.split("/"))
             existed = os.path.isfile(out)
             os.makedirs(os.path.dirname(out), exist_ok=True)
-            if existed and open(out, "rb").read() == data:
+            if existed and pathlib.Path(out).read_bytes() == data:
                 continue
             with open(out, "wb") as g:
                 g.write(data)

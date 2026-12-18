@@ -13,6 +13,7 @@ usage (principia watchlist … ; old path python3 -I tools/watchnotes.py …):
 notes: `principia note <n-id> --cited-by --chat` (public note endpoint); `match <file>` still scans a
 spilled list_notifications or any text file.
 """
+import pathlib
 import datetime, json, os, re, sys
 
 from principia import paths
@@ -25,7 +26,7 @@ NID = re.compile(r"^n-[0-9a-f]{10}$")
 def load():
     if not os.path.exists(PATH):
         return {}
-    return json.load(open(PATH))
+    return json.loads(pathlib.Path(PATH).read_text())
 
 
 def save(d):
@@ -71,7 +72,7 @@ def main(a=None):
     elif cmd == "ids":
         print(" ".join(k for k, e in d.items() if e.get("status") == "open"))
     elif cmd == "match":
-        txt = open(a[1], errors="replace").read()
+        txt = pathlib.Path(a[1]).read_text(errors="replace")
         for nid, e in d.items():
             if e.get("status") != "open":
                 continue

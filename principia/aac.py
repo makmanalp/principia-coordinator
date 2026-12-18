@@ -11,6 +11,8 @@ statements say what is intended is not settled. Names in the readable edition ca
 name collisions across namespaces (Jack McCarthy's PR): some identifiers are wrong or misleading
 (e.g. LogRadicalBoundAbove is a lower bound on log rad(abc)). Prefer the published statement names.
 """
+import io
+import pathlib
 import gzip
 import html
 import json
@@ -354,7 +356,7 @@ def write_cards(cards, path):
 
 def read_cards(path):
     try:
-        return [json.loads(l) for l in open(path) if l.strip()]
+        return [json.loads(l) for l in io.StringIO(pathlib.Path(path).read_text()) if l.strip()]
     except OSError:
         return []
 

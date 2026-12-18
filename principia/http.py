@@ -45,6 +45,8 @@ def request(url, headers=None, timeout=60, retries=1, retry_wait=2):
         except Exception as e:  # noqa: BLE001
             if attempt >= retries or not _retryable(e):
                 raise
+            if isinstance(e, urllib.error.HTTPError):
+                e.close()
             time.sleep(retry_wait)
 
 

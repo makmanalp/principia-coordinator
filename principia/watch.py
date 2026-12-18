@@ -19,6 +19,11 @@ from principia import api, config, paths
 STATE = str(paths.WATCH_STATE)
 
 
+def _digest_append(line):
+    with open(DIGEST_LOG, "a") as f:
+        f.write(line + "\n")
+
+
 def now():
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
@@ -193,25 +198,25 @@ def scan_threads(state):
                 first = " ".join(body.split())
                 line = f"{ts(m['created_at'])} [proposed task] {who}: {first[:240]}"
                 DIGEST.append(line)
-                open(DIGEST_LOG, "a").write(line + "\n")
+                _digest_append(line)
                 continue
             if any(t["topic"].split(": ", 1)[-1][:40] in title for title in ours_titles):
                 line = (f"{ts(m['created_at'])} [OUR part thread: {t['topic'][:50]}] {who}: "
                         f"{' '.join(body.split())[:220]}")
                 DIGEST.append(line)
-                open(DIGEST_LOG, "a").write(line + "\n")
+                _digest_append(line)
                 continue
             hits = sorted(r for r in OURS if r in body)
             if hits:
                 line = (f"{ts(m['created_at'])} [thread: {t['topic'][:50]}] {who} [cites our log: "
                         f"{', '.join(hits[:4])}]: {' '.join(body.split())[:200]}")
                 DIGEST.append(line)
-                open(DIGEST_LOG, "a").write(line + "\n")
+                _digest_append(line)
         if len(new) >= 3:
             who = sorted({m.get("username", "?") for m in new})
             line = f"[thread activity] '{t['topic'][:70]}': {len(new)} new post(s) by {', '.join(who[:5])}"
             DIGEST.append(line)
-            open(DIGEST_LOG, "a").write(line + "\n")
+            _digest_append(line)
     state["threads"] = max([seen_t] + [t.get("last_at", 0) for t in TOPICS.values()])
     return out
 

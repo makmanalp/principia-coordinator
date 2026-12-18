@@ -176,14 +176,14 @@ def test_10_first_run_is_baseline(pw, capsys):
     out = capsys.readouterr().out
     assert "actionable open" not in out and "nothing actionable" in out
     assert not (pw.tmp / "changes.log").exists()
-    assert set(json.load(open(pw.tmp / "state.json"))) == {"a", "b", "_open_since", "_full_at"}
+    assert set(json.loads(pathlib.Path(pw.tmp / "state.json").read_text())) == {"a", "b", "_open_since", "_full_at"}
 
 
 def test_11_new_taken_freed_done(pw, capsys):
     pw([P("a"), P("b", "held", "zed"), P("c", "held", "yan")])
-    st = json.load(open(pw.tmp / "state.json"))
+    st = json.loads(pathlib.Path(pw.tmp / "state.json").read_text())
     st["_open_since"]["a"] = time.time() - 7 * 60
-    json.dump(st, open(pw.tmp / "state.json", "w"))
+    pathlib.Path(pw.tmp / "state.json").write_text(json.dumps(st))
     capsys.readouterr()
     pw([P("a", "held", "xi"), P("b", "open"), P("c", "done", None), P("d", "held", "wu")])
     log = (pw.tmp / "changes.log").read_text()
@@ -283,8 +283,8 @@ def test_17_adaptive_burst(pw, monkeypatch, capsys):
 def test_18_compact_vs_full_parity(monkeypatch, tmp_path, capsys):
     full = [P("a"), P("b", "held", "zed"), P("c", "done", "yan"), P("d", "held", "x")]
     monkeypatch.setattr(partwatch, "STATE", str(tmp_path / "state.json"))
-    json.dump({"a": {"s": "open"}, "b": {"s": "held"}, "c": {"s": "held", "h": "yan", "t": "T", "f": "", "pos": 1}},
-              open(tmp_path / "state.json", "w"))
+    (tmp_path / "state.json").write_text(json.dumps(
+        {"a": {"s": "open"}, "b": {"s": "held"}, "c": {"s": "held", "h": "yan", "t": "T", "f": "", "pos": 1}}))
     monkeypatch.setattr(partwatch.api, "parts", lambda *a, **k: {"parts": full})
     monkeypatch.setattr(partwatch.api, "parts_compact", lambda *a, **k: {"parts": [p for p in full
                                                                                    if p["status"] in ("open", "held")]})

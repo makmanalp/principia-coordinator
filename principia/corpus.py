@@ -29,6 +29,7 @@ Citation hops without network: `lit corpus --refs <key|doi|arxiv>` / `--cited-by
 (work/corpus/graph.tsv). `lit corpus --rebuild [--dry-run] [--limit N]`: public clones refetch open-access full text
 (access pdf:oa / pdf:arxiv / pdf:zenodo) into work/library (local only), then build the FTS index.
 """
+import atexit
 import bisect
 import functools
 import json
@@ -392,9 +393,16 @@ def _fts():
             if _CACHE.get("fts"):
                 _CACHE["fts"].close()
             _CACHE.update(fkey=key, fts=corpus_fts.Fts(p))
+            atexit.register(_close_cached_fts)
         except Exception:  # noqa: BLE001
             _CACHE.update(fkey=key, fts=None)
     return _CACHE.get("fts")
+
+
+def _close_cached_fts():
+    f = _CACHE.get("fts")
+    if f:
+        f.close()
 
 
 def source_path():
