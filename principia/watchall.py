@@ -96,14 +96,16 @@ def _log_queue(q):
         pass
 
 
-def queue_stuck(limit_min):
+def queue_stuck(limit_min, on_error=None):
     """One QUEUE STUCK line if the oldest waiting check is older than limit_min and the server is online."""
     if limit_min <= 0:
         return None
     try:
         from principia import http
         q = http.get_json("https://principia-math.com/api/collatz/queue")
-    except Exception:
+    except Exception as e:
+        if on_error:
+            on_error(str(e))
         return None
     _log_queue(q)
     oldest = q.get("oldest_waiting_at")

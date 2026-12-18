@@ -145,8 +145,8 @@ def expiring_holds(state, warn_min=12):
     try:
         d = api.parts("held", "id,title,holder,held_until", timeout=20)
         ps = d.get("parts", d) if isinstance(d, dict) else d
-    except Exception:
-        return out
+    except Exception as e:
+        return [f"[hold check failed: {e}]"]
     warned = state.setdefault("hold_warned", {})
     for p in ps:
         if p.get("holder") != me() or not p.get("held_until"):

@@ -15,6 +15,8 @@ def box(monkeypatch, tmp_path):
     monkeypatch.setattr(watchd, "MODE_FILE", tmp_path / "mode")
     monkeypatch.setattr(watchd, "WANT_PARTS", tmp_path / "want-parts")
     monkeypatch.setattr(watchd, "PIDFILE", tmp_path / "watchd.pid")
+    monkeypatch.setattr(watchd, "HEALTH", tmp_path / "health.json")
+    watchd._errs.clear()
     monkeypatch.setattr(inbox, "CURSOR", tmp_path / "inbox.cursor")
     return tmp_path
 

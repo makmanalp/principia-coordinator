@@ -8,6 +8,7 @@ import json
 import socket
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 UA = "curl/8.7.1"
@@ -30,6 +31,23 @@ def _retryable(e):
     return isinstance(e, (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError))
 
 
+def _annotate(e, url):
+    """Put method, URL path (never the query string: it may carry tokens), status and the first 200 bytes of the
+    server's body into the error text, so 'HTTP Error 500' becomes 'GET /api/x -> 500 D1 overloaded'."""
+    path = urllib.parse.urlsplit(url).path or "/"
+    if isinstance(e, urllib.error.HTTPError):
+        try:
+            body = e.read(200)
+            if body[:2] == b"\x1f\x8b":
+                body = gzip.decompress(body)
+        except Exception:  # noqa: BLE001  (truncated gzip, closed socket)
+            body = b""
+        snippet = " ".join(body[:200].decode("utf-8", errors="replace").split())
+        e.msg = f"GET {path}: {e.msg}" + (f" | {snippet}" if snippet else "")
+    elif isinstance(e, urllib.error.URLError):
+        e.reason = f"GET {path}: {e.reason}"
+
+
 def request(url, headers=None, timeout=60, retries=1, retry_wait=2):
     """GET url -> (body bytes (gunzipped), response headers). Retries once on network errors/5xx.
     HTTPError for 3xx-not-followed/4xx (e.g. 304, 404) propagates unchanged."""
@@ -44,6 +62,7 @@ def request(url, headers=None, timeout=60, retries=1, retry_wait=2):
                 return raw, r.headers
         except Exception as e:  # noqa: BLE001
             if attempt >= retries or not _retryable(e):
+                _annotate(e, url)
                 raise
             if isinstance(e, urllib.error.HTTPError):
                 e.close()

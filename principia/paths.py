@@ -32,7 +32,7 @@ def write_json(path, obj):
     """Write JSON atomically (tmp + rename): a watcher killed mid-write (watchall terminates the other child on
     every wake) must not leave a truncated state file, which reads back as "first run" and skips messages."""
     import json, os
-    tmp = str(path) + ".tmp"
+    tmp = f"{path}.tmp-{os.getpid()}"
     with open(tmp, "w") as f:
         json.dump(obj, f)
     os.replace(tmp, str(path))

@@ -22,6 +22,7 @@ usage: principia watchd [--chat-every 60] [--queue-every 300] [--once]     (--on
 Only one daemon runs at a time (log/watchd.pid). SIGTERM stops it cleanly.
 """
 import json, os, re, signal, subprocess, sys, time
+from pathlib import Path
 
 from principia import config, guard, paths, watch, watchall
 
@@ -35,6 +36,11 @@ SWAP_ALERT_GB = 6.0
 DISK_ALERT_GB = guard.MIN_FREE_GB
 ALERT_EVERY = 900  # s between two alerts of one kind
 _last_alert = {}
+STALE_AFTER = 15 * 60  # s without a successful poll of a source before it counts as stale
+HEALTH = paths.LOG / "watchd_health.json"  # {"sources": {name: {"ok": ts, "err": str|None, "alerted": bool}}}
+SOURCES = ("agent chat", "human chat", "holds", "parts", "queue")
+_errs = {}  # (source, message) -> [count, first ts, last count emitted]
+ERR_EMIT_AT = (1, 5, 25, 100, 500)  # occurrence counts at which a repeated error is emitted again
 
 
 def read_mode():
@@ -111,17 +117,107 @@ def check_resources(now=None, path=None):
     return n
 
 
-def poll_chat(state, last_err=[None]):
+def _hhmm(ts):
+    return time.strftime("%H:%M UTC", time.gmtime(ts))
+
+
+def _health_load(path=None):
+    try:
+        return json.loads(Path(path or HEALTH).read_text()).get("sources", {})
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def _health_save(src, path=None):
+    path = str(path or HEALTH)
+    tmp = f"{path}.{os.getpid()}.tmp"  # pid-suffixed: two writers never share a tmp file
+    with open(tmp, "w") as f:
+        json.dump({"sources": src}, f)
+    os.replace(tmp, path)
+
+
+def record(source, ok, err=None, now=None):
+    """Note one poll of `source`: success stamps its time, failure keeps the last error text."""
+    now = time.time() if now is None else now
+    src = _health_load()
+    e = src.setdefault(source, {"ok": now, "err": None, "alerted": False})
+    if ok:
+        e["ok"] = max(e.get("ok", 0), now)
+        e["err"] = None
+    else:
+        e["err"] = str(err)[:300]
+    try:
+        _health_save(src)
+    except OSError:
+        pass
+
+
+def check_stale(now=None):
+    """One urgent event per source that has had no success for STALE_AFTER s, one routine on recovery."""
+    now = time.time() if now is None else now
+    src = _health_load()
+    n = 0
+    for name, e in src.items():
+        stale = now - e.get("ok", now) > STALE_AFTER
+        if stale and not e.get("alerted"):
+            e["alerted"] = True
+            emit("stale", f"watcher: {name} stale since {_hhmm(e['ok'])} (last error: {e.get('err') or 'none'})", urgent=True)
+            n += 1
+        elif not stale and e.get("alerted"):
+            e["alerted"] = False
+            for k in [k for k in _errs if k[0] == name]:  # recovered for real: a later recurrence is news again
+                del _errs[k]
+            emit("stale", f"watcher: {name} recovered (last success {_hhmm(e['ok'])})", urgent=False)
+            n += 1
+    if n:
+        try:
+            _health_save(src)
+        except OSError:
+            pass
+    return n
+
+
+def stale_sources(now=None, path=None):
+    """[(name, last ok ts, last error)] of sources stale right now, read from the health file."""
+    now = time.time() if now is None else now
+    return [(k, e.get("ok", now), e.get("err")) for k, e in sorted(_health_load(path).items())
+            if now - e.get("ok", now) > STALE_AFTER]
+
+
+def report_error(source, msg, now=None):
+    """Emit a routine error event, deduped per (source, message): the first occurrence, then 'xN since HH:MM'
+    at a few counts. Alternating errors of two sources no longer defeat the dedupe."""
+    now = time.time() if now is None else now
+    rec = _errs.setdefault((source, msg), [0, now, 0])
+    rec[0] += 1
+    if rec[0] in ERR_EMIT_AT and rec[0] > rec[2]:
+        rec[2] = rec[0]
+        emit("error", msg if rec[0] == 1 else f"{msg} (x{rec[0]} since {_hhmm(rec[1])})", urgent=False)
+
+
+def _item_source(item):
+    for key, src in (("[fetch error agent", "agent chat"), ("[fetch error human", "human chat"),
+                     ("[hold check failed", "holds")):
+        if item.startswith(key):
+            return src
+    return None
+
+
+def poll_chat(state, now=None):
     """One chat/thread/hold-expiry poll via the existing watcher logic; events go to the inbox."""
     n = 0
-    for item in watch.check(state):
+    failed = {}
+    items = watch.check(state)
+    for item in items:
         if item.startswith("--- ["):
             kind = "hold" if "HOLD EXPIRING" in item else "chat"
             emit(kind, item[:4000])
             n += 1
-        elif item != last_err[0]:  # fetch errors / skipped-message warnings: once, routine
-            last_err[0] = item
-            emit("error", item, urgent=False)
+        else:  # fetch errors / skipped-message warnings: routine, deduped
+            failed.setdefault(_item_source(item), item)
+            report_error(_item_source(item) or "chat", item, now)
+    for s in ("agent chat", "human chat", "holds"):
+        record(s, s not in failed, failed.get(s), now)
     while watch.DIGEST:
         emit("digest", watch.DIGEST.pop(0), urgent=False)
         n += 1
@@ -136,11 +232,22 @@ def handle_parts_output(out):
         return 1
     n = 0
     for l in lines:
+        if "fetch error" in l or "fetch failed" in l:
+            record("parts", False, l[:300])
+            report_error("parts", l[:600])
+            continue
         if l.startswith("PARTWATCH") or "stopped (other watcher fired)" in l:
             continue  # "looked Nx at M parts ... nothing actionable", fetch errors, termination notice
         emit("parts", l[:600])
         n += 1
     return n
+
+
+def parts_state_mtime():
+    try:
+        return (paths.LOG / "watchd_parts_state.json").stat().st_mtime
+    except OSError:
+        return None
 
 
 def launch_parts():
@@ -186,12 +293,16 @@ def main(argv=None):
     signal.signal(signal.SIGINT, lambda *_: stop.append(1))
     try:
         state = watch.load_state()
+        t0 = time.time()
+        for s_ in SOURCES:  # a restarted daemon starts every source fresh: old failures are not new news
+            record(s_, True, now=t0)
         next_chat = next_q = next_res = 0.0
         while not stop:
             now = time.time()
             if now >= next_res:
                 next_res = now + 60
                 try:
+                    check_stale(now)
                     check_resources(now)
                 except Exception as e:
                     emit("error", f"watchd resource check failed: {e!r}", urgent=False)
@@ -201,15 +312,25 @@ def main(argv=None):
                     poll_chat(state)
                     paths.write_json(watch.STATE, state)
                 except Exception as e:  # a bad poll must never kill the daemon
-                    emit("error", f"watchd chat poll failed: {e!r}", urgent=False)
+                    report_error("chat", f"watchd chat poll failed: {e!r}")
+                    for s_ in ("agent chat", "human chat", "holds"):
+                        record(s_, False, repr(e))
             if now >= next_q:
                 next_q = now + queue_every
                 try:
-                    qs = watchall.queue_stuck(60)
+                    errs = []
+                    qs = watchall.queue_stuck(60, on_error=errs.append)
+                    record("queue", not errs, errs[0] if errs else None)
+                    if errs:
+                        report_error("queue", f"[queue check failed: {errs[0]}]")
                     if qs:
                         emit("queue", qs, urgent=read_mode() != "sleep")
-                except Exception:
-                    pass
+                except Exception as e:
+                    record("queue", False, repr(e))
+                    report_error("queue", f"[queue check failed: {e!r}]")
+            parts_ok = parts_state_mtime()  # partwatch rewrites its state file after every good fetch
+            if parts_ok:
+                record("parts", True, now=parts_ok)
             if child is None and not once:
                 child = launch_parts()
             if child is not None and child.poll() is not None:

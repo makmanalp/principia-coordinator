@@ -145,12 +145,12 @@ CATEGORIES = {
     "affine": "test_affine test_affine_controls test_affine_maps test_affine_pairs test_affine_sieve "
               "test_affine_ternary test_affine_ternary_paired",
     "controls": "test_controls test_controls_check test_controls_mapred",
-    "watch": "test_watch test_watchd test_partwatch_prune test_waitland",
+    "watch": "test_watch test_watchd test_watchd_health test_partwatch_prune test_waitland",
     "backlog": "test_stores",
     "notes": "test_notecheck test_parsers test_notetop",
     "api": "test_core test_endpoints test_network",
     "docs": "test_rosetta",
-    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck",
+    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck test_fileio_locking",
 }
 FILE_CATEGORY = {f: cat for cat, files in CATEGORIES.items() for f in files.split()}
 

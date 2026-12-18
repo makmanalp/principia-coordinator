@@ -13,6 +13,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 
 from principia import paths
 
@@ -50,12 +51,21 @@ def watchd_alive():
     return watchd.daemon_alive()
 
 
+def stale_note(check):
+    """'; stale: parts since 12:00 UTC, ...' for sources with no successful poll lately (watchd health file)."""
+    if not check:
+        return ""
+    from principia import watchd
+    st = watchd.stale_sources()
+    return "; stale: " + ", ".join(f"{n} since {time.strftime('%H:%M UTC', time.gmtime(ok))}" for n, ok, _ in st) if st else ""
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     v2 = V2_FLAG.exists()
     if "--status" in argv:
         alive = watchd_alive() if v2 else watcher_alive()
-        print(("watchd: " if v2 else "watcher: ") + ("alive" if alive else "DEAD"))
+        print(("watchd: " if v2 else "watcher: ") + ("alive" if alive else "DEAD") + stale_note(v2 and alive))
         return 0 if alive else 1
     try:
         data = json.loads(sys.stdin.read() or "{}")
@@ -64,7 +74,11 @@ def main(argv=None):
     if data.get("stop_hook_active"):  # already blocked once this stop: don't loop
         return 0
     if v2:
-        if OPT_OUT.exists() or watchd_alive():
+        if OPT_OUT.exists():
+            return 0
+        if watchd_alive():
+            # A stale source is reported once, as an urgent inbox event (watchd), not here: blocking every stop
+            # during a long platform outage would cost a turn per stop. `--status` still shows it.
             return 0
         print("watchd is not running, so nothing will wake you. Start `./p watchd` with the Bash tool's "
               "run_in_background before ending the turn, or `touch log/no-watch` if it is off on purpose.",

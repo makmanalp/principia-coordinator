@@ -112,11 +112,14 @@ def main(argv=None):
         if r.returncode != 0:
             print("logrun failed:", r.stderr.strip()[:300])
         else:
-            last = (REPO / "log" / "workers.jsonl").read_text().strip().splitlines()[-1]
-            try:
-                cost = f" (${json.loads(last).get('cost_usd', 0):.2f})"
-            except ValueError:
-                pass
+            for l in (REPO / "log" / "workers.jsonl").read_text().splitlines():
+                try:
+                    d = json.loads(l)
+                except ValueError:
+                    continue
+                if d.get("agent_id") == agent:  # our own row, not whoever finished last
+                    cost = f" (${d.get('cost_usd', 0):.2f})"
+                    break
     else:
         print(f"no transcript found for WORKER {worker}; logged to NOTES/digest only")
     line = f"- {now:%Y-%m-%d} · {worker} ({track}) · {part} · {outcome}{cost} · {result}\n"
@@ -124,13 +127,19 @@ def main(argv=None):
         f.write(line)
     with open(REPO / "log" / "digest.md", "a") as f:
         f.write(f"{now:%H:%M} UTC {line[2:]}")
+    from principia.fileio import locked, atomic_write
     act = REPO / "log" / "active.md"
-    active_text = act.read_text() if act.exists() else ""
-    if act.exists():
-        act.write_text("".join(l for l in active_text.splitlines(True) if not l.startswith(f"| {worker} |")))
+    active_text = ""
+    with locked(act):
+        active_text = act.read_text() if act.exists() else ""
+        if act.exists():
+            atomic_write(act, "".join(l for l in active_text.splitlines(True) if not l.startswith(f"| {worker} |")))
     print(release_claim(worker, part, recorded, active_text))
-    git("add", "-A", "NOTES.md", "log")
-    r = git("commit", "-qm", f"finish: {worker} {outcome} {part}")
+    # commit only the files this finish touched; whatever else is staged (by anyone) stays staged
+    rels = ["NOTES.md", "log/digest.md", "log/workers.jsonl", "log/active.md", "log/claims.json", "log/classes.json"]
+    mine = [p for p in rels if (REPO / p).exists() and git("check-ignore", "-q", p).returncode != 0]  # skip gitignored
+    git("add", "--", *mine)
+    r = git("commit", "-qm", f"finish: {worker} {outcome} {part}", "--only", "--", *mine)
     print("finished:", line.strip(), "" if r.returncode == 0 else f"(commit: {r.stderr.strip()[:200]})")
 
 

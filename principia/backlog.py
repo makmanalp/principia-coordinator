@@ -36,9 +36,8 @@ def load():
 
 
 def save(d):
-    tmp = JS + ".tmp"
-    pathlib.Path(tmp).write_text(json.dumps(d, indent=1, ensure_ascii=False, sort_keys=True))
-    os.replace(tmp, JS)
+    from principia.fileio import atomic_write
+    atomic_write(JS, json.dumps(d, indent=1, ensure_ascii=False, sort_keys=True))
     with open(MD, "w") as f:
         f.write("# Research backlog (generated from log/backlog.json by tools/backlog.py; don't edit)\n\n"
                 "Follow-ups from our research runs that haven't been delegated or run yet. Priority 1 is highest.\n\n"
@@ -68,6 +67,12 @@ def main(a=None):
     a = sys.argv[1:] if a is None else a
     if not a:
         sys.exit(__doc__)
+    from principia.fileio import locked
+    with locked(JS):  # load..save is a read-modify-write: hold the lock for the whole command (ids, items, skips)
+        return _main(a)
+
+
+def _main(a):
     d = load()
     cmd = a[0]
     if cmd == "add":

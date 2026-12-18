@@ -83,6 +83,9 @@ def render(events, heartbeat=False):
                 cap = 1500 if re.search(r"coordinator|human here", body, re.I) else 160
                 lines.append(f"you (human chat {time.strftime('%H:%M', time.gmtime(e.get('ts', 0)))}): "
                              + (body[:cap] + ("…" if len(body) > cap else "")))
+    for name, ok, err in watchd.stale_sources():  # not only unread events: shown on every look until it recovers
+        lines.append(f"STALE: {name} no success since {time.strftime('%H:%M UTC', time.gmtime(ok))}"
+                     + (f" (last error: {err})" if err else ""))
     if not events:
         lines.append("no unread events")
     return "\n".join(lines)

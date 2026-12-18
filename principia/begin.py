@@ -12,6 +12,7 @@ usage: principia begin <Worker> <Opus|Fable|Sonnet> <part-id|"description"> [--c
 import datetime, json, sys
 
 from principia.finish import find_agent, git, REPO
+from principia.fileio import locked, atomic_write
 
 
 CLASSES = ("grind", "jump", "lit", "review", "blind", "audit", "synthesis")
@@ -27,17 +28,19 @@ def _classes():
 
 
 def set_class(worker, cls):
-    d = _classes()
-    d[worker] = cls
-    CLASS_FILE.write_text(json.dumps(d, indent=1) + "\n")
+    with locked(CLASS_FILE):
+        d = _classes()
+        d[worker] = cls
+        atomic_write(CLASS_FILE, json.dumps(d, indent=1) + "\n")
 
 
 def pop_class(worker):
     """Class registered by `begin --class`, removed once finish has used it."""
-    d = _classes()
-    cls = d.pop(worker, None)
-    if cls:
-        CLASS_FILE.write_text(json.dumps(d, indent=1) + "\n")
+    with locked(CLASS_FILE):
+        d = _classes()
+        cls = d.pop(worker, None)
+        if cls:
+            atomic_write(CLASS_FILE, json.dumps(d, indent=1) + "\n")
     return cls
 
 
@@ -52,17 +55,19 @@ def _claims():
 
 
 def set_claim(worker, name):
-    d = _claims()
-    d[worker] = name
-    CLAIM_FILE.write_text(json.dumps(d, indent=1) + "\n")
+    with locked(CLAIM_FILE):
+        d = _claims()
+        d[worker] = name
+        atomic_write(CLAIM_FILE, json.dumps(d, indent=1) + "\n")
 
 
 def pop_claim(worker):
     """Claim folder name registered by `begin`, removed once finish has used it."""
-    d = _claims()
-    name = d.pop(worker, None)
-    if name:
-        CLAIM_FILE.write_text(json.dumps(d, indent=1) + "\n")
+    with locked(CLAIM_FILE):
+        d = _claims()
+        name = d.pop(worker, None)
+        if name:
+            atomic_write(CLAIM_FILE, json.dumps(d, indent=1) + "\n")
     return name
 
 
@@ -147,14 +152,14 @@ def main(argv=None):
         set_claim(worker, claim)
     agent = find_agent(worker) or "?"
     act = REPO / "log" / "active.md"
-    s = act.read_text() if act.exists() else "| Worker | Model | Agent ID | Part |\n|---|---|---|---|\n"
-    lines = [l for l in s.splitlines(True) if not l.startswith(f"| {worker} |")]
-    s = "".join(lines)
     row = f"| {worker} | {model} | {agent} | {part} |\n"
-    s = s.replace("|---|---|---|---|\n", "|---|---|---|---|\n" + row, 1)
-    act.write_text(s)
-    git("add", str(act))
-    git("commit", "-qm", f"begin: {worker} {part}")
+    with locked(act):
+        s = act.read_text() if act.exists() else "| Worker | Model | Agent ID | Part |\n|---|---|---|---|\n"
+        s = "".join(l for l in s.splitlines(True) if not l.startswith(f"| {worker} |"))
+        s = s.replace("|---|---|---|---|\n", "|---|---|---|---|\n" + row, 1)
+        atomic_write(act, s)
+    git("add", "--", str(act))
+    git("commit", "-qm", f"begin: {worker} {part}", "--only", "--", str(act))
     print("registered:", row.strip(), f"(class {cls}{f', from alias {asked!r}' if asked != cls else ''})" if cls else "")
 
 

@@ -76,11 +76,11 @@ def add(agent_id, worker, track, part, outcome, note="", cls=None):
     LOG.parent.mkdir(exist_ok=True)
     # one row per agent: a second `add` (the coordinator re-logging, or a resumed worker finishing again)
     # replaces the earlier row instead of double-counting its cost
-    old = [l for l in (LOG.read_text().splitlines() if LOG.exists() else []) if l.strip()]
-    keep = [l for l in old if json.loads(l).get("agent_id") != agent_id]
-    tmp = LOG.with_suffix(".jsonl.tmp")
-    tmp.write_text("".join(l + "\n" for l in keep) + json.dumps(row) + "\n")
-    os.replace(tmp, LOG)
+    from principia.fileio import locked, atomic_write
+    with locked(LOG):
+        old = [l for l in (LOG.read_text().splitlines() if LOG.exists() else []) if l.strip()]
+        keep = [l for l in old if json.loads(l).get("agent_id") != agent_id]
+        atomic_write(LOG, "".join(l + "\n" for l in keep) + json.dumps(row) + "\n")
     print(f"{worker}: {outcome} {part} · {mins} min · {tools} tools · peak {peak:,} · ${row['cost_usd']}")
 
 
