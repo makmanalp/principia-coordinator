@@ -1,0 +1,12 @@
+import Collatz.Community.Ledger.Row314EnvelopePaths
+
+namespace CollatzConjecture.Row314CompFiveData
+open Row314EnvelopePaths (Claim)
+
+def h152 (i : ℕ) : Option Claim := (#[ 
+  ⟨⟨33529906,35831808⟩,3263004851763629692173991746922307313787892606227420750535023259013552426010335925733044338⟩
+  ] : Array Claim)[i]?
+
+theorem firstHeader4 : h152 0 = some ⟨⟨33529906,35831808⟩,3263004851763629692173991746922307313787892606227420750535023259013552426010335925733044338⟩ := rfl
+
+end CollatzConjecture.Row314CompFiveData

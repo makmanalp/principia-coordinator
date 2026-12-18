@@ -450,3 +450,31 @@ def test_weak_twin_year_window_and_author_overlap():
     assert U.authors_overlap({"domenici"}, {"dominici"}) and not U.authors_overlap({"lagarias"}, {"lagerias2"})
     p = U.author_tokens("", "ccc", ["MARIO SOUSA PEREIRA"])
     assert U.authors_overlap(p, U.author_tokens("Sousa Pereira Mario, Mazzoni Enzo (2026) T", "corpus", []))
+
+
+def test_prior_claim_search_leaves_common_words_out_of_match(tmp_path, monkeypatch):
+    """Sweep speed: a claim sentence is an OR of every word, and a word in most records ("two", "1") makes bm25 visit most of
+    the index (0.3 s a query). On the prior route those words stay out of the MATCH, but the rare ones and the DF_KEEP
+    rarest of a query made only of common words stay in; a plain search keeps every word."""
+    from principia import unified_parts
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(tmp_path / "u.sqlite"))
+    b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
+    for i in range(40):
+        b.insert(_paper(f"P{i}", f"Paper {i} about common words", "common words again " + ("zebra quokka okapi tapir lemur " if i == 3 else "")))
+    b.stats = b.regroup()
+    b.close()
+    ix = U.Index(tmp_path / "u.sqlite")
+    seen = []
+    orig = U.Index.rec_scores_plain
+    monkeypatch.setattr(U.Index, "rec_scores_plain", lambda self, terms, *a, **k: (seen.append(list(terms)), orig(self, terms, *a, **k))[1])
+    q = "common words again zebra quokka okapi tapir lemur"
+    with unified_parts.route("prior"):
+        hits = ix.search(q, 5)
+    assert seen and all("common" not in t and "words" not in t and "zebra" in t for t in seen)
+    assert hits and hits[0]["id"] == "corpus:P3"
+    seen.clear()
+    ix.search(q, 5)  # not the prior route: nothing dropped
+    assert "common" in seen[0]
+    assert ix.prune_common(["common", "words", "again", "paper", "about", "title"]) != []  # only common words: the rarest stay
+    assert len(ix.prune_common(["common", "words", "again", "paper", "about", "title"])) >= U.DF_KEEP
+    ix.close()

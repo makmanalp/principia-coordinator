@@ -49,6 +49,11 @@ STORE_MAX = 1200         # characters of it stored in records (snippets); the in
 CHUNK, OVERLAP = 1500, 200
 BODY_MAX = 400_000       # characters of one body file chunked (very long memos and dumps are cut)
 MAXTERMS, BODYTERMS = 16, 6
+# A term in more than DF_MAX of all records adds almost no ranking signal but forces bm25 over most of the index (an OR of
+# "if", "two", "1" matched 75% of 121k records: 0.33 s a query, 0.03 s without). Such terms are left out of the MATCH, but
+# the DF_KEEP rarest terms always stay. PRINCIPIA_DF_MAX=0 turns it off.
+DF_MAX = float(os.environ.get("PRINCIPIA_DF_MAX", "0.30"))
+DF_KEEP = 4
 
 
 def _tune():
@@ -1321,6 +1326,36 @@ class Index:
             out[t] = r[0] if r else 0
         return out
 
+    def term_df(self, term):
+        """Document frequency of one query term over all records (fts vocabulary, folded and stemmed as indexed; a term
+        the tokenizer splits counts as its rarest part, the AND of them). Cached per index object."""
+        memo = self.__dict__.setdefault("_tdf", {})
+        if term not in memo:
+            parts = re.findall(r"[^\W_]+", term) or [term]
+            st = stem_words(parts)
+            try:
+                dfs = self.vocab_df([st.get(x, x) for x in parts])
+                memo[term] = min(dfs.values())
+            except sqlite3.Error:
+                memo[term] = 0
+        return memo[term]
+
+    def prune_common(self, terms):
+        """terms without those in more than DF_MAX of all records, keeping at least the DF_KEEP rarest (order kept)."""
+        if not DF_MAX or len(terms) <= DF_KEEP:
+            return terms
+        n = self.__dict__.get("_nrec")
+        if n is None:
+            try:
+                n = self._nrec = max(self.db.execute("SELECT count(*) FROM records").fetchone()[0], 1)
+            except sqlite3.Error:
+                return terms
+        df = {t: self.term_df(t) for t in terms}
+        keep = {t for t in terms if df[t] <= DF_MAX * n}
+        if len(keep) < DF_KEEP:
+            keep = set(sorted(terms, key=lambda t: (df[t], terms.index(t)))[:DF_KEEP])
+        return [t for t in terms if t in keep]
+
     def note_df(self, term):
         """Number of notes holding one (folded) term."""
         memo = self.__dict__.setdefault("_ndf", {})  # a sweep asks for the same common words for every note
@@ -1470,6 +1505,9 @@ class Index:
         mterms = terms_of(q, joined=True)[:MAXTERMS + 2]
         qw = QW if qw is None else qw
         try:
+            from principia import unified_parts
+            if "prior" in unified_parts._ROUTE:  # long claim sentences only; plain searches lost eval rows when pruned
+                mterms = self.prune_common(mterms)
             rec = self.rec_scores(mterms, f, pool)
             if HQ_K:  # strong papers that rank low on keywords alone still reach the reranker
                 for k, v in self.rec_scores(mterms, f, int(HQ_K), hq=True).items():

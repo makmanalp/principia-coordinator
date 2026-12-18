@@ -1,0 +1,6 @@
+# Dingus129: (1,2)-absorbed class b 8 (shortest hard-cut crossing), free cut, lower-arm classes c 2 and c 3, crest row with merge
+184 256 8 554 768 8
+2 4 2 8 12 2
+8 16 4 10 16 4
+10 64 6 13 64 6
+547066 1179648 17 4923593 10616832 17
