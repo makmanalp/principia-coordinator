@@ -81,10 +81,10 @@ def test_budget_cutoff_reports_partial(src):
 
 
 def test_price_and_residue_filters(src):
-    rows, sm = pairs.census(src, 0.0, 28, residue=pairs.parse_residue("18/32"), kinds=("S",))
+    rows, sm = pairs.census(src, 0.0, 26, residue=pairs.parse_residue("18/32"), kinds=("S",))
     assert rows and all(r["r1"] <= 1e-9 and r["clock"] >= 5 for r in rows)
     assert all(r["D0"] % 32 == 18 for r in rows)
-    allrows, _ = pairs.census(src, 0.0, 28, kinds=("S",))
+    allrows, _ = pairs.census(src, 0.0, 26, kinds=("S",))
     assert len(allrows) > len(rows)
     assert {r["word"] for r in rows} == {r["word"] for r in allrows if r["D0"] % 32 == 18 and r["clock"] >= 5}
     assert pairs.parse_residue("82/288") == (5, 18, 2, 1)

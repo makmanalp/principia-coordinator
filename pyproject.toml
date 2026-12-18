@@ -12,6 +12,7 @@ dependencies = []
 
 [project.optional-dependencies]
 test = ["pytest"]
+dev = ["pytest", "pytest-xdist"]  # xdist: `pytest -n 4` (tests/README.md); never a runtime dependency
 
 [project.scripts]
 principia = "principia.cli:main"

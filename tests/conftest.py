@@ -64,6 +64,22 @@ def _no_seen_log(tmp_path, monkeypatch):
     monkeypatch.setenv("PRINCIPIA_SEEN", str(tmp_path / "seen.jsonl"))
 
 
+@pytest.fixture(autouse=True)
+def _isolate_internal_prior(tmp_path, monkeypatch):
+    """The internal-notes index (work/prior-sweep/internal.sqlite) and the notes cache are real data: a test that reaches
+    ensure()/refresh() would rebuild or rewrite them (a 60 s build of the real notes, and the real index changed).
+    Tests get an empty private pair; the ones that need a cache or db set their own."""
+    monkeypatch.setenv("PRINCIPIA_INTERNAL_DB", str(tmp_path / "internal.sqlite"))
+    monkeypatch.setenv("PRINCIPIA_NOTES_CACHE", str(tmp_path / "notes_cache"))
+
+
+@pytest.fixture(autouse=True)
+def _isolate_ext_snapshots(tmp_path, monkeypatch):
+    """`lit all` fans out to fc/oam, which walk the real ~/.cache/principia snapshots (tens of thousands of files, ~3 s a
+    run, and results that depend on the machine). Tests see an empty dir; the ones that build snapshots set their own."""
+    monkeypatch.setenv("PRINCIPIA_EXT_DIR", str(tmp_path / "ext_none"))
+
+
 # ---- categories and speed markers (see tests/README.md) ----
 # One line per test file: new files only need an entry here (test_categories.py fails otherwise).
 CATEGORIES = {
@@ -92,7 +108,7 @@ SLOW = {
     "test_affine_pairs.py::test_price_and_residue_filters",
     "test_affine_sieve.py::test_estimate_matches_exact_counts",
     "test_affine_ternary.py::test_c_core_equals_python_scan_both_orientations_and_procs",
-    "test_affine_ternary.py::test_generated_pool_closes_a_neighbour_leaf",
+    "test_affine_ternary.py::test_generated_pool_replays_on_a_neighbour",
     "test_affine_ternary_paired.py::test_generator_recall_on_anton_p_hops",
     "test_affine_ternary_paired.py::test_paired_scan_makes_p_hops_on_neighbour",
     "test_controls.py::test_cli_run_and_matrix",

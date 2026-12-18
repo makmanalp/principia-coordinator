@@ -105,8 +105,12 @@ def test_prior_free_text(idx, capsys):
 
 def test_prior_note_id(idx, monkeypatch, capsys):
     monkeypatch.setattr(corpus, "prior_text", lambda a: "We prove balanced coalescence gives absorption almost surely.")
+    from principia import internal_prior
+    shown = []  # the project-notes half has its own tests (test_internal_prior.py); here only that a note id reaches it
+    monkeypatch.setattr(internal_prior, "show", lambda nid, n=5, **k: shown.append(nid) or [])
     assert corpus.prior_main(["n-abc123"]) == 0
     assert "Petojevic" in capsys.readouterr().out
+    assert shown == ["n-abc123"]
 
 
 # ---------------------------------------------------------------- FTS5 index (principia/corpus_fts.py)
@@ -306,7 +310,8 @@ def test_no_tmp_files_after_build(sigenv):
     assert left == ["fts.sqlite", "fts.sqlite.lock"]
 
 
-def test_locked_second_caller_uses_old_db(sigenv, capsys):
+def test_locked_second_caller_uses_old_db(sigenv, capsys, monkeypatch):
+    monkeypatch.setattr(corpus, "AUTOBUILD_WAIT", 0.3)  # production waits 2 s; the lock is held 3x longer than that
     import multiprocessing as mp
     import time
     full, cards = sigenv
@@ -314,13 +319,13 @@ def test_locked_second_caller_uses_old_db(sigenv, capsys):
     old = (full / "fts.sqlite").read_bytes()
     cards.write_text('{"a": 3}\n')
     ev = mp.Event()
-    pr = mp.Process(target=_hold_lock, args=(str(full / "fts.sqlite.lock"), 4, ev))
+    pr = mp.Process(target=_hold_lock, args=(str(full / "fts.sqlite.lock"), 1.2, ev))
     pr.start()
     try:
         assert ev.wait(10)
         t0 = time.time()
         assert corpus.build_fts(quiet=True, autobuild=True) == 0
-        assert time.time() - t0 < 3.5
+        assert time.time() - t0 < 1.0  # waits its 0.3 s, not the 1.2 s hold
         assert "rebuild in progress; using previous index" in capsys.readouterr().err
         assert (full / "fts.sqlite").read_bytes() == old  # untouched, readable
         from principia import corpus_fts
@@ -335,7 +340,7 @@ def test_locked_no_db_waits_then_builds(sigenv):
     import multiprocessing as mp
     full, _ = sigenv
     ev = mp.Event()
-    pr = mp.Process(target=_hold_lock, args=(str(full / "fts.sqlite.lock"), 1.5, ev))
+    pr = mp.Process(target=_hold_lock, args=(str(full / "fts.sqlite.lock"), 1.0, ev))
     pr.start()
     try:
         assert ev.wait(10)

@@ -424,6 +424,9 @@ def _enrich(r):
     return r
 
 
+AUTOBUILD_WAIT = 2.0  # seconds an autobuild waits on a busy lock when an old index exists (tests shorten it)
+
+
 def build_fts(quiet=False, autobuild=False):
     """Build under a lock. Autobuild callers wait ~2 s for a busy lock when an old db exists (then use it), else
     up to 120 s; explicit callers always wait up to 120 s."""
@@ -433,7 +436,7 @@ def build_fts(quiet=False, autobuild=False):
         print(MISSING, file=sys.stderr)
         return 1
     out = fts_path()
-    wait = 2.0 if autobuild and out.is_file() else 120.0
+    wait = AUTOBUILD_WAIT if autobuild and out.is_file() else 120.0
     try:
         corpus_fts.build_locked(p, library_dir(), out, current_signature(), log=(lambda *_: None) if quiet else print,
                                 enrich=_enrich if p != index_path() else None, wait=wait)

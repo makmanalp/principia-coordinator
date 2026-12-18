@@ -1,6 +1,6 @@
 # Tests
 
-Plain `pytest` runs the whole suite (the merge gate, ~2.5 min). Every test file has a category and
+Plain `pytest` runs the whole suite (the merge gate, ~2 min serial; ~45 s with `-n 4`, needs `pip install pytest-xdist`). Every test file has a category and
 tests over ~1 s are marked `slow`; both are assigned in `tests/conftest.py` (tables `CATEGORIES` and `SLOW`),
 so a new test file needs one line there (`test_categories.py` fails until it has one).
 
@@ -9,6 +9,7 @@ Use `.venv/bin/python -m pytest -q ...`:
 | Want | Command |
 |---|---|
 | everything (gate) | `pytest -q` |
+| parallel gate (4 workers, never `auto`: CPU is shared) | `pytest -q -n 4` |
 | fast loop (no slow tests) | `pytest -q -m "not slow"` |
 | one area | `pytest -q -m lit` |
 | one area, fast | `pytest -q -m "lit and not slow"` |
@@ -16,6 +17,8 @@ Use `.venv/bin/python -m pytest -q ...`:
 | only the slow ones | `pytest -q -m slow` |
 | live smoke tests | `pytest -q -m network` |
 | minutes-long affine reproductions | `pytest -q -m heavy` |
+
+Tests must not touch real data: conftest points the notes cache, internal index and `PRINCIPIA_EXT_DIR` snapshots at empty tmp dirs (autouse), and a test that needs its own sets them.
 
 `network` and `heavy` are opt-in: skipped unless named in `-m`. List categories with `pytest --markers | grep assigned`.
 

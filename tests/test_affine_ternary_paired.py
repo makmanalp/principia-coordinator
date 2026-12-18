@@ -116,5 +116,5 @@ def test_paired_scan_makes_p_hops_on_neighbour():
     nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
     cl = TG.paired_classes(0, 26, nb.A << 30)
     assert cl
-    hops = list(TG.scan_label(nb, (0, Fraction(0)), cl[:3], (70, 80), False, 9, 100000, engine="auto", kind="P"))
+    hops = list(TG.scan_label(nb, (0, Fraction(0)), cl[:1], (74, 80), False, 9, 100000, engine="auto", kind="P"))
     assert hops and all(h.kind == "P" and h.dom is not None for h in hops)

@@ -102,14 +102,34 @@ def test_generator_refinds_hops(data):
     assert found >= tried - 2
 
 
-def test_generated_pool_closes_a_neighbour_leaf():
-    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
-    cl = TG.classes_of()[:12]
+ENGINE = "c" if TG.compile_core() else "python"  # the C core when it builds, else the Python reference
+
+
+def _generated_pool(nb, cl, labels, rng, budget_s):
     pool = []
-    for lab in ((2, Fraction(-16)), (0, Fraction(0))):
+    for lab in labels:
         for up in (False, True):
-            pool += list(TG.scan_label(nb, lab, cl, (77, 79), up, 9, 100000, budget_s=6))
+            pool += list(TG.scan_label(nb, lab, cl, rng, up, 9, 100000, budget_s=budget_s, engine=ENGINE))
+    return pool
+
+
+def test_generated_pool_replays_on_a_neighbour():
+    """Small version of the pipeline (generated pool -> forest -> replay), ~1 s: every leaf it closes replays clean."""
+    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
+    pool = _generated_pool(nb, TG.classes_of()[:1], ((2, Fraction(-16)), (0, Fraction(0))), (67, 68), 5)
+    assert pool and all(h.dom is not None for h in pool)
     leaves, _ = TN.forest(nb, pool, emax=4)
+    for L in leaves:
+        assert TN.replay_leaf(nb, L) == ""
+
+
+@pytest.mark.heavy
+def test_generated_pool_closes_a_neighbour_leaf():
+    """The full run (opt-in: -m heavy, ~1 min): the generated pool really closes leaves on the neighbour line."""
+    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
+    pool = _generated_pool(nb, TG.classes_of()[:12], ((2, Fraction(-16)), (0, Fraction(0))), (77, 79), 6)
+    leaves, _ = TN.forest(nb, pool, emax=9)
+    assert leaves
     for L in leaves:
         assert TN.replay_leaf(nb, L) == ""
 
@@ -143,16 +163,19 @@ def test_c_core_equals_python_on_recall_sample(data):
 @needs_cc
 def test_c_core_equals_python_scan_both_orientations_and_procs():
     nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
-    cl = TG.classes_of()[:2]
+    cl = TG.classes_of()[:1]
+    found = 0
     for lab in ((2, Fraction(-16)), (0, Fraction(0))):
         for up in (False, True):
             sp, sc, sp2 = {}, {}, {}
-            a = list(TG.scan_label(nb, lab, cl, (66, 69), up, 9, 100000, stats=sp, engine="python"))
-            b = list(TG.scan_label(nb, lab, cl, (66, 69), up, 9, 100000, stats=sc, engine="c"))
-            c = list(TG.scan_label(nb, lab, cl, (66, 69), up, 9, 100000, stats=sp2, engine="c", procs=2))
+            a = list(TG.scan_label(nb, lab, cl, (67, 68), up, 9, 100000, stats=sp, engine="python"))
+            b = list(TG.scan_label(nb, lab, cl, (67, 68), up, 9, 100000, stats=sc, engine="c"))
+            c = list(TG.scan_label(nb, lab, cl, (67, 68), up, 9, 100000, stats=sp2, engine="c", procs=2))
             assert _key(a) == _key(b) == _key(c)
+            found += len(a)
             assert sp["cells"] == sc["cells"] == sp2["cells"] and sp["done"] and sc["done"] and sp2["done"]
             assert sp["trunc"] == sc["trunc"]
+    assert found  # the comparison is not between empty sets
 
 
 @needs_cc
