@@ -150,7 +150,7 @@ CATEGORIES = {
     "notes": "test_notecheck test_parsers",
     "api": "test_core test_endpoints test_network",
     "docs": "test_rosetta",
-    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories",
+    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck",
 }
 FILE_CATEGORY = {f: cat for cat, files in CATEGORIES.items() for f in files.split()}
 

@@ -4,7 +4,7 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CMDS = ["init", "watch", "chatwatch", "wait", "note", "notes", "feed", "tracker", "lines", "backlog",
-        "watchlist", "stale", "pj", "begin", "finish", "logrun", "cost", "pubsync", "parts", "parts watch",
+        "watchlist", "stale", "pj", "begin", "finish", "logrun", "cost", "pubsync", "pub", "parts", "parts watch",
         "parts show", "parts precheck", "lib add", "lit", "affine", "lean", "controls"]
 
 

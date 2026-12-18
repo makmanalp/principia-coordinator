@@ -1,0 +1,95 @@
+"""principia pub "msg" [--dir D] [--no-push] [--dry-run]: sync the public export, commit and push it, print one line.
+
+Export dir: --dir, else $PRINCIPIA_EXPORT_DIR, else principia.toml [paths] export_dir, else the newest
+<scratchpad>/pubexport clone under /private/tmp/claude-*/s/*/scratchpad. The commit author is read from that
+checkout's own git config (user.name/user.email), else its latest commit; never invented. The checks of
+tools/pubcheck.sh run inside pubsync and again in the export's pre-commit hook (tools/install_export_hooks.sh);
+any failure refuses the push. Nothing runs automatically: the coordinator calls this on purpose."""
+import glob
+import os
+import pathlib
+import subprocess
+import sys
+
+from principia import paths
+
+
+def export_dir(arg=None):
+    cand = arg or os.environ.get("PRINCIPIA_EXPORT_DIR")
+    if not cand:
+        try:
+            from principia import config
+            cand = (getattr(config.get(), "export_dir", None) or None)
+        except Exception:
+            cand = None
+        if not cand:
+            try:
+                import tomllib
+                f = paths.ROOT / "principia.toml"
+                if f.exists():
+                    cand = tomllib.loads(f.read_text()).get("paths", {}).get("export_dir")
+            except Exception:
+                cand = None
+    if cand:
+        return pathlib.Path(cand).expanduser()
+    found = [p for p in glob.glob("/private/tmp/claude-*/s/*/scratchpad/pubexport") if os.path.isdir(p + "/.git")]
+    return pathlib.Path(max(found, key=os.path.getmtime)) if found else None
+
+
+def _git(d, *a):
+    return subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True)
+
+
+def identity(d):
+    """(name, email) from the export checkout's git config, else its latest commit; None when neither exists."""
+    n, e = _git(d, "config", "user.name").stdout.strip(), _git(d, "config", "user.email").stdout.strip()
+    if n and e:
+        return n, e
+    r = _git(d, "log", "-1", "--format=%an%n%ae").stdout.split("\n")
+    return (r[0], r[1]) if len(r) >= 2 and r[0] and r[1] else None
+
+
+def run(msg, dst, sync=None, push=True, dry=False):
+    """Return (ok, one-line text)."""
+    sync = sync or paths.TOOLS / "pubsync.sh"
+    if not dst or not (pathlib.Path(dst) / ".git").exists():
+        return False, f"pub: refused: no export checkout (set PRINCIPIA_EXPORT_DIR or --dir): {dst}"
+    who = identity(dst)
+    if not who:
+        return False, "pub: refused: no author identity in the export checkout (git config or a past commit)"
+    r = subprocess.run(["bash", str(sync), str(dst)], capture_output=True, text=True)
+    if r.returncode != 0:
+        tail = (r.stdout + r.stderr).strip().splitlines()[-1:] or ["failed"]
+        return False, f"pub: refused (pubsync exit {r.returncode}): {tail[0][:150]}"
+    if dry:
+        return True, "pub: dry run, checks passed; nothing committed"
+    _git(dst, "add", "-A")
+    if _git(dst, "diff", "--cached", "--quiet").returncode == 0:
+        return True, "pub: nothing to commit"
+    c = _git(dst, "-c", f"user.name={who[0]}", "-c", f"user.email={who[1]}", "commit", "-q", "-m", msg)
+    if c.returncode != 0:
+        return False, "pub: refused (commit failed, hook?): " + ((c.stdout + c.stderr).strip().splitlines() or ["?"])[-1][:150]
+    sha = _git(dst, "rev-parse", "--short", "HEAD").stdout.strip()
+    if not push:
+        return True, f"pub: committed {sha} as {who[0]} (not pushed)"
+    p = _git(dst, "push", "-q")
+    if p.returncode != 0:
+        return False, f"pub: committed {sha}, push failed: " + ((p.stderr.strip().splitlines() or ["?"])[-1][:150])
+    return True, f"pub: pushed {sha} as {who[0]}: {msg[:60]}"
+
+
+def main(argv):
+    args, msg, d, push, dry = list(argv), [], None, True, False
+    while args:
+        a = args.pop(0)
+        if a == "--dir" and args: d = args.pop(0)
+        elif a == "--no-push": push = False
+        elif a == "--dry-run": dry = True
+        else: msg.append(a)
+    ok, line = run(" ".join(msg) or "public export sync", export_dir(d), push=push, dry=dry)
+    print(line)
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

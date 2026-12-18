@@ -1,0 +1,15 @@
+world 3x+1 X=2^10: |T^L E|=294 (X^0.820)  starts with >3L/5 odd steps=176  |U∩E|=309 (X^0.827)  (L+1)|T^L E|=3234  ok=True
+world 3x+1 X=2^12: |T^L E|=1023 (X^0.833)  starts with >3L/5 odd steps=794  |U∩E|=1091 (X^0.841)  (L+1)|T^L E|=13299  ok=True
+world 3x+1 X=2^14: |T^L E|=3625 (X^0.845)  starts with >3L/5 odd steps=3473  |U∩E|=4022 (X^0.855)  (L+1)|T^L E|=54375  ok=True
+world 3x+1 X=2^16: |T^L E|=12866 (X^0.853)  starts with >3L/5 odd steps=14893  |U∩E|=14782 (X^0.866)  (L+1)|T^L E|=218722  ok=True
+world 3x+1 X=2^18: |T^L E|=45909 (X^0.860)  starts with >3L/5 odd steps=63004  |U∩E|=53999 (X^0.873)  (L+1)|T^L E|=872271  ok=True
+world 3x-1 X=2^10: |T^L E|=289 (X^0.817)  starts with >3L/5 odd steps=176  |U∩E|=299 (X^0.822)  (L+1)|T^L E|=3179  ok=True
+world 3x-1 X=2^12: |T^L E|=1022 (X^0.833)  starts with >3L/5 odd steps=794  |U∩E|=1102 (X^0.842)  (L+1)|T^L E|=13286  ok=True
+world 3x-1 X=2^14: |T^L E|=3612 (X^0.844)  starts with >3L/5 odd steps=3473  |U∩E|=3984 (X^0.854)  (L+1)|T^L E|=54180  ok=True
+world 3x-1 X=2^16: |T^L E|=12839 (X^0.853)  starts with >3L/5 odd steps=14893  |U∩E|=14702 (X^0.865)  (L+1)|T^L E|=218263  ok=True
+world 3x-1 X=2^18: |T^L E|=45875 (X^0.860)  starts with >3L/5 odd steps=63004  |U∩E|=53869 (X^0.873)  (L+1)|T^L E|=871625  ok=True
+world 3x+5 X=2^10: |T^L E|=296 (X^0.821)  starts with >3L/5 odd steps=176  |U∩E|=312 (X^0.829)  (L+1)|T^L E|=3256  ok=True
+world 3x+5 X=2^12: |T^L E|=1026 (X^0.834)  starts with >3L/5 odd steps=794  |U∩E|=1132 (X^0.845)  (L+1)|T^L E|=13338  ok=True
+world 3x+5 X=2^14: |T^L E|=3626 (X^0.845)  starts with >3L/5 odd steps=3473  |U∩E|=4038 (X^0.856)  (L+1)|T^L E|=54390  ok=True
+world 3x+5 X=2^16: |T^L E|=12864 (X^0.853)  starts with >3L/5 odd steps=14893  |U∩E|=14732 (X^0.865)  (L+1)|T^L E|=218688  ok=True
+world 3x+5 X=2^18: |T^L E|=45898 (X^0.860)  starts with >3L/5 odd steps=63004  |U∩E|=54065 (X^0.873)  (L+1)|T^L E|=872062  ok=True

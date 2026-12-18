@@ -9,3 +9,4 @@ command's full options: `./p <cmd> --help`; the list: `./p --help`.
 - Controls input formats, map/reduce flags and a worked example: `skills/principia-cli/controls-reference.md`.
 - Forests: `principia/affine/README.md`. Literature sources: `docs/LIT-SOURCES.md` (what each holds, keys), `docs/LIT-SEARCH.md` (searching well). Terminology: `docs/ROSETTA.md`.
 - Prior-art sweep (new notes vs the local corpus): `./p prior --sweep --since-last`; procedure `docs/PRIOR-SWEEP.md`.
+- Public export: `./p pubsync <dir>` syncs; `./p pub "msg"` syncs, commits (the export checkout's own author) and pushes, one line, refusing on any check hit (dir: `--dir`, `PRINCIPIA_EXPORT_DIR`, `[paths] export_dir`). The forbidden-path and privacy scan is `tools/pubcheck.sh`, shared with the export's pre-commit hook (`tools/install_export_hooks.sh <dir>`, re-run after changing the scan). `tools/sparse.sh code|lit|kg|research|off` narrows a tooling worktree.

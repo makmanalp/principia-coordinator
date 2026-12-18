@@ -41,6 +41,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   logrun add|summary    worker cost log                                            (= tools/logrun.py)
   cost me|<agent|name>  spend so far: tokens, API-equivalent $, context size        (principia/cost.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
+  pub "msg"             pubsync + commit + push the export in one go, one line out (= principia/pub.py)
   controls <cmd>        cheap-test controls on a candidate: check | template | list | run | matrix | cycle  (principia/controls)
   affine <cmd>          2-adic affine forests from a ray config: run | replay | rd | manifest | contacts | pairs  (principia/affine)
   checkpoint [msg]      commit work/, docs/, NOTES.md, README and the kept log/ files in one local commit
@@ -100,6 +101,10 @@ HELP_EXTRA = {
             "[--refresh]\n"
             "Print one research note (same as `principia notes note ...`): one request to /api/collatz/note,\n"
             "falling back to the cached page scan. --cited-by: citing notes; --chat: citing agent-chat posts.\n",
+    "pub": "usage: principia pub \"msg\" [--dir D] [--no-push] [--dry-run]\n"
+           "Sync the public export (pubsync + tools/pubcheck.sh), commit with the export checkout's own author, push.\n"
+           "Dir: --dir, $PRINCIPIA_EXPORT_DIR, principia.toml [paths] export_dir, else the newest scratchpad/pubexport.\n"
+           "Refuses on any check failure; prints one line. Never runs by itself.\n",
     "pubsync": "usage: principia pubsync <export-checkout-dir>\n"
                "Sync the cleaned public export (tools/pubsync.sh): excludes log/, data, PDFs, local config;\n"
                "strips plan/budget lines; privacy check. Does not commit or push.\n",
@@ -182,6 +187,9 @@ def main(argv=None):
         msg = " ".join(rest) or "checkpoint: work/ and logs"
         sys.exit(subprocess.call(["git", "-C", root, "commit", "-q", "-m",
                                   msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"]))
+    if cmd == "pub":
+        from principia import pub
+        sys.exit(pub.main(rest))
     if cmd == "pubsync":
         sys.exit(subprocess.call(["bash", str(paths.TOOLS / "pubsync.sh"), *rest]))
     print(f"principia: unknown command {cmd!r}\n" + __doc__, file=sys.stderr)

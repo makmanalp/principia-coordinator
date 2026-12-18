@@ -1,0 +1,10 @@
+#!/bin/bash
+# pre-commit hook for the PUBLIC EXPORT checkout (not for the main repo): runs tools/pubcheck.sh on the staged tree
+# and blocks the commit on any hit, however the file got there. Install: tools/install_export_hooks.sh <export-dir>
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+CHECK="$HERE/pubcheck.sh"
+[ -f "$CHECK" ] || { echo "pre-commit-export: $CHECK missing; reinstall with tools/install_export_hooks.sh" >&2; exit 1; }
+TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+git checkout-index -a --prefix="$TMP/"
+if ! bash "$CHECK" "$TMP"; then echo "pre-commit-export: commit blocked" >&2; exit 1; fi

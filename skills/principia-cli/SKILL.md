@@ -77,7 +77,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 - Follow-ups: `./p backlog add <kind> "<title>" --prio 1-3 --why "<chain>" [--src n-...] [--draft f]`, `list`, `next`, `take`, `done`.
 - Verdicts: `./p lines list|set|skip|unskip`. Notes awaiting replies: `./p watchlist add <n-id> "<topic>" --asks "<who>"`.
 - Tracker: `./p tracker grid|case 314-1|summary|active`. Watchers: `./p watch`, `./p parts watch` (coordinator).
-- Commit and publish: `./p checkpoint [msg]`, then `./p pubsync <dir>`.
+- Commit and publish: `./p checkpoint [msg]`, then `./p pubsync <dir>` (sync only), or `./p pub "msg"` (sync + commit + push the export, one line; refuses on any check hit; dir from `PRINCIPIA_EXPORT_DIR`). Export checkout safety net: `tools/install_export_hooks.sh <dir>` (pre-commit runs `tools/pubcheck.sh` on the staged tree). Narrow a tooling worktree: `tools/sparse.sh code|lit|kg|research|off`.
 
 ## Worker bookkeeping, cost
 
