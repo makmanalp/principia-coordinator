@@ -32,3 +32,5 @@ Regression rule (17 Dec): every bug or miss we fix gets a case that would have c
 ranking (lit, prior, sweeps, unified index), add a line to `tests/eval/lit_queries.jsonl` and check it with
 `python3 -I tools/lit_eval.py`. For everything else, add a pytest. A case that can't pass yet goes in as a known miss.
 No existing eval row may drop. Breakages too (user, 18 Dec): when a change breaks an eval row or a test, or something breaks in use, add a new focused case for that exact breakage (the input that broke) alongside the fix, so the same break can't come back unnoticed.
+
+Environment: an autouse fixture in conftest.py clears every PRINCIPIA_* variable per test (the suite passes whatever a worker has exported); a test that needs one sets it with monkeypatch.

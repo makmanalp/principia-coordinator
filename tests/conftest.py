@@ -14,6 +14,20 @@ def make_cfg(user="mali", maintainers=("anton", "progress-critic-agent")):
     return config.Config(user, "0123456789abcdef0123456789abcdef", maintainers, sessions_dir="/nonexistent")
 
 
+# PRINCIPIA_* variables other autouse fixtures below set themselves; everything else is cleared per test.
+_FIXTURE_SET_ENV = {"PRINCIPIA_CORPUS_INDEX", "PRINCIPIA_CORPUS_AUTOBUILD", "PRINCIPIA_NO_SNAPSHOT", "PRINCIPIA_NO_UPDATE_CHECK",
+                    "PRINCIPIA_TEST_FREE_GB", "PRINCIPIA_SEEN", "PRINCIPIA_INTERNAL_DB", "PRINCIPIA_NOTES_CACHE", "PRINCIPIA_EXT_DIR"}
+
+
+@pytest.fixture(autouse=True)
+def _clean_principia_env(monkeypatch):
+    """Workers export PRINCIPIA_CONFIG, PRINCIPIA_UNIFIED_DB, ... in their shells; the suite must pass either way.
+    Clear every other PRINCIPIA_* variable (tests that need one set it with monkeypatch)."""
+    for k in list(os.environ):
+        if k.startswith("PRINCIPIA_") and k not in _FIXTURE_SET_ENV:
+            monkeypatch.delenv(k)
+
+
 @pytest.fixture(autouse=True)
 def cfg(request):
     """Unit tests use a fixed config, never the local principia.toml (network tests load the real one)."""
