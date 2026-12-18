@@ -853,3 +853,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-18 · Pandoro146 (lean) · lean-6efbfa7d888d · blocked ($3.60) · E81 parent pinned B=(2^666927-914570)/3^9; short arm kernel-checked (scratch 1620d693); other arm hit kernel deep recursion (39238349); fixed file + HANDOFF in work/lean-6efbfa7d888d, hold kept
 - 2026-12-18 · Pandoro147 (lean) · run-growth-evertse · landed ($1.95) · run_growth_evertse unconditional (Evertse Cor.1, Fin 4, S0={2,3}): RunGrowthEvertse.lean (check 450a4ceb), draft statement exact; prop-d3e93b3f03df withdrawn as done; addendum 2 on n-be3218d283
 - 2026-12-18 · Pandoro148 (lean) · lean-21a8434a7dd5 · landed ($2.53) · SameCofactorCashTwentyOne.step landed (check 9f578bb947a7), uniform in h>=81, n-8980157b87 from n-375b7a9257
+- 2026-12-18 · Sorbet168 (exploration) · none · done ($0.18) · judged 40: same 0, special 0, related 7, false 33; no post
+- 2026-12-18 · Pandoro150 (lean) · run-growth-abc · landed ($1.98) · run_growth_of_abc (draft 3, exact statement, habc explicit): RunGrowthAbc.lean (check 4b24389c), first try; prop-d445edd80f68 withdrawn as done; addendum 3 on n-be3218d283
