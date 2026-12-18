@@ -1,0 +1,1165 @@
+PRINCIPIA / COLLATZ The ternary Syracuse law
+COLLATZ INVERSE TREES / LOCAL DIMENSION
+Every root of the ternary
+Syracuse law
+The density of the Syracuse oﬀset has a canonical value at every 3-adic integer, possibly infinite.
+We prove this by splitting the inverse tree into disjoint pieces at a maximum of its clock deficit.
+The divergent set is residual among the units and has Hausdorﬀ dimension H2(log3 2). On
+rational inputs divergence has a precise dynamical meaning involving negative cycles. At the
+other end of the scale,−1 is the unique most likely residue at every positive depth. We determine
+the second most likely residue and count the residues within a fixed factor of the maximum.
+1 A density at a specified point
+Let λ be Haar probability on Z3, put γ = log2 3 and β = 1/γ, and let Gi be independent with
+P(Gi = e) = 2−e for e ≥ 1. Write
+si = G1 +· · · + Gi, Ai = 3i2−si , Vi =
+i
+l=1
+3l−12−sl , Z = lim
+i
+Vi in Z3.
+The same letters apply to a specified word w, with subscripts w at its endpoint. All comparisons
+involving size use the ordinary real values unless a diﬀerent absolute value is indicated. Put
+Cw = Vw + 3|w|Z3, xw(z) = (z− Vw)/Aw (z ∈ Cw), Wn(z) = 3nP(Z ≡ z mod 3n).
+The empty word has s = V = 0, A = 1. A word is legal at z if z ∈ Cw. Writing Fe(x) =
+2−e(1 + 3x), we have Fw(x) = Vw + Awx in composition order Fe1 ◦ · · · ◦ Fen , and
+Wn(z) =
+|w|=n, z∈Cw
+Aw. (1)
+For a positive odd target z, xw(z) is an odd ancestor and sn counts shortcut steps. The ith
+inverse gap chooses the odd antecedent (2Gi xi−1− 1)/3. It is important to allow nonunits at the
+last step.
+Theorem 1 (Pointwise trace). For every z ∈ Z3 the limit H(z) = limn Wn(z) exists in [0, ∞].
+It is lower semicontinuous and gives a version of the Haar density of Z. It vanishes oﬀ the
+units and is bounded below by a positive constant thereon. On the units supn Wn(z) ≪ H(z),
+and everywhere
+H(z) =
+3· 2−eH(xe(z)). (2)
+e: z∈Ce
+At each unit with H(z) < ∞, conditioning on the first n digits of Z stabilizes in total variation
+on each fixed number of initial gaps. The limiting probability of w is
+Pz [w] = 1Cw (z)AwH(xw(z))/H(z), (3)
+where an illegal term always means zero. The law is a countable mixture of finite prefixes followed
+by paths above a linear clock boundary.
+1
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+The trace connects three questions.
+• On rational inputs the only obstruction to finiteness is reaching a negative cycle in the
+inverse direction after clearing a dyadic denominator (Theorem 3). In particular every
+positive integer has finite trace. We give a uniform truncation by the size of an ancestor
+in (14).
+• Among all units, let E= {H= ∞}. Then dimH E= H2(β), where H2 is binary entropy
+in bits. We give the Hausdorﬀ dimension for all prescribed lower and upper exponential
+rates of Wn in Theorem 5. The corresponding packing dimensions in Theorem 6 have a
+further transition.
+• At depth n the top mass is asymptotic to L2−n
+, 1.462120 < L < 1.462261. Theorems 7, 10
+and 13 describe the largest atoms. For example for fixed d ≥ 1 the atom of rank nd−1/2
+has mass 3L/2d+1 + o(1) 2−n
+.
+Relation to previous work. Tao’s fine-scale estimate gives convergence in mean. The
+positive-integer trace has a substantial prior theory. See the results of Valbuena as recorded
+by Weaver in paper 12, §§8–10, and the ordinary-depth result for fixed odd inputs in paper
+176, Theorem 2. Those results also identify the arithmetic trace with a weighted first-arrival
+density. We use a diﬀerent construction to handle every ternary input, with no prior assumption
+of a finite trace. The linear boundary method builds on the incoming-word estimates in the
+interval and first-entry paper. For the exceptional point−1, paper 354, Theorems 1–4, proves
+1.450928 < L < 1.494950, exponential decay of the rescaled mass at other integers, and a
+dense family of dyadic exceptions to such decay. Anton, n-7264d24cab, already proves unique
+maximality at−1 for fair gaps with gap at least 1/48, and gives the maximum-multiplier bound
+used in (17). We include an independent short certificate, extend the comparison in the geometric
+parameter, and analyze the next ranks. For the dimension formula, n-d78e904b26 gives the same
+entropy curve for a related one-arm incidence problem. Here the sets are specified directly by the
+density of the Syracuse law. These are claims about inverse words. None rules out a divergent
+positive orbit or a second positive cycle.
+2 Uniform convergence above a clock boundary
+Fix γ < κ < 2. A word is in the cone if si ≥ κi for every prefix, including the whole word.
+Denote by JN (z) the measure in (1) restricted to this cone, using the same symbol for its total
+mass. Its projection to m initial gaps is written JN (z)|m. We compare finite measures on words
+in the sum of absolute masses.
+Lemma 2. There is a consistent limiting measure J∞(z) on infinite cone paths. For every
+D > 0 and N ≥ m,
+sup
+z
+∥(JN (z)− J∞(z))|m∥1 ≪κ,D (1 + N )(1 + N− m)−D
+. (4)
+Its total mass is continuous and bounded above, and has a uniform positive lower bound on the
+units. The mass of legal prefixes first leaving the cone at gap i is Oκ(exp(−cκi)) uniformly in
+the root.
+Proof. We use only the following smoothing input and a crude norm bound,
+∥Wa+1− Wa∥1 ≪D (1 + a)−D
+, ∥Wa∥2 ≪ (1 + a)2
+. (5)
+2
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+The first follows from Tao, Proposition 1.14, by comparing adjacent trit levels. Alternatively take
+no marks and one extra digit in the entropy-threshold theorem. Here and below the function
+norms use λ. For both the second assertion and the cone estimates we record the following
+spacing argument.
+At fixed i, si = s, the integers Pw = 2sVi are distinct. Subtract 3i−1 and take the 2-adic
+valuation to recover the last gap if i > 1, then repeat. For any finite depth calculation one can
+represent z by an odd positive integer with the required trits. Legal Vi = z− Aixw are spaced
+by at least Ai, or by Ai3a if xw is prescribed modulo 3a. For the L2 estimate discard s > 10i
+at exponentially small sup cost by 3iP(si > 10i), using E(5/3)si = 5i. On R ≤ Vi < 2R, R ≥ 1,
+Ai ≤ 3Vi gives sup norm O(iR) by spacing. The L1 norm is at most i/(3R) since EVi = i/3.
+There are O(i) dyadic bins by Vi ≤ (3/2)i
+− 1. The part with Vi < 1 has sup norm O(i) as well.
+This proves (5) for i ≥ 1, and W0 = 1.
+On the cone, Vi ≤ (2κ
+− 3)−1. At a first violation at i we still have Vi ≪κ 1 and κi− Oκ(1) ≤
+si < κi. Every suﬃx of j gaps then has duration < κj. Code a gap by 0e−11. Reading these
+bits backwards from xw gives the parity bits of the shortcut T (x) = (3x mod 2x + (x mod 2))/2.
+Every initial run of l bits in this direction contains more than l/κ ones, by considering the
+shortest complete run of gaps containing it. Test l= ⌊si− γi⌋ bits for large i. The possible
+xw lie in an interval of length Oκ(A−1
+i ), and 2l ≍ A−1
+i . The first l parity bits give a bijection
+modulo 2l, by successively solving one bit since the remaining multiplier is odd. A binomial
+large-deviation bound therefore gives Oκ(A−1
+i e−cκi) choices. Multiplication by Ai proves the
+first-violation estimate.
+Choose γ/κ < θ < 1 and set l = max(m, ⌈θN ⌉). To compare N, N + 1, keep the cone
+only through l. The cost is exponentially small even with all continuations. Indeed, for a first
+violation i > l, the pushed mass at xw mod 3a
+, a = N− i or N + 1− i, has bounded Haar density
+by spacing, since 3aAi ≪ 1 and there are boundedly many si. Its L1 mass is exponentially
+small, so Cauchy–Schwarz against Wa proves the claim. This argument bounds the error after
+projection as well.
+The new diﬀerence after a particular prefix of length l is the prefix weight times (WN +1−l−
+WN−l)(xw). For sl ≤ 10(N +1) the pushed density at precision N +1−l is Oκ(1+N ) by the same
+spacing. Larger clocks have exponentially small total cost as above. Since 1+N−l ≫κ 1+N−m,
+(5) gives the right side of (4) for adjacent depths, with arbitrarily large D. Sum over depths,
+increasing D first. The ℓ1 limits are consistent, and give the stated measure by extension on the
+countable alphabet.
+In particular J∞ as a function of the root is a uniform limit of locally constant totals. Its
+integral is the ordinary probability of staying in the cone forever, positive by positive drift of
+si− κi and an arbitrarily large first gap. Thus there is a residue cylinder on which J∞ is
+bounded below. For any unit z, one bounded gap e ≥ κ can send z into that cylinder. Solve
+2ez ≡ 1 + 3x mod 3a+1 for its center x and depth a, using that 2 generates the units at every
+level (v3(43j
+− 1) = j + 1). Prepending this gap to cone paths preserves the boundary. Its weight
+is uniformly positive.
+3 The trace and its inverse paths
+Call a nonempty word a record if
+sj− si < κ(j− i) (0 ≤ i < j= |w|). (6)
+3
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+Include the empty word. Each finite word splits uniquely at the first maximum of κi− si into a
+record w and a cone path. Thus
+WN (z) =
+w record, |w|≤N
+z∈Cw
+AwJN −|w|(xw(z)). (7)
+The formula for H is the same with all records and J∞.
+Proof of Theorem 1. Call a legal record live if xw is a unit. If the sum of live weights is infinite,
+(7), Lemma 2 and Fatou give WN → +∞. Otherwise all record weights are summable. To see
+this at a unit, remove the part after the preceding strict record time from each nonlive record.
+This earlier record is live, as the word continues. The removed part is a first violation of the cone,
+so its total possible weight is bounded by the lemma, summed over lengths. At a nonunit no
+nonempty word is legal. It follows that in the finite case one can pass to the limit by domination
+in (7). We have proved, on the units,
+H(z) =
+w live
+AwJ∞(xw(z)) ≍κ
+w live
+Aw ≍κ
+w legal record
+Aw, sup
+WN (z) ≪κ H(z). (8)
+N
+The summands in the first formula, extended by zero, are continuous, which gives lower semi-
+continuity. By (5) the limit agrees almost everywhere with an L1 density, which represents the
+law by the exact cylinder probabilities. The one-step identity gives (2) by Fatou if the right side
+is infinite and by domination otherwise (W0 can be omitted).
+At a finite positive trace, use the same domination on each cylinder in (7). Its normalized
+limit is the mixture obtained by choosing w with masses in the first sum of (8), divided by
+H(z), and then sampling the normalized J∞(xw(z)). The pieces are disjoint because the record
+is the first global maximum. Alternatively, for any legal fixed prefix v the unnormalized mass
+is Av WN −|v|(xv (z)). Its limit gives (3), and the limit masses sum to one by (2). Pointwise
+convergence of probability vectors on a countable set gives total variation convergence.
+4 Rational roots and the cost of an ancestor
+Write z = a/(2hb) ∈ Q ∩ Z3 in lowest terms with b > 0, (b, 6) = 1 and h ≥ 0. Use the signed
+shortcut
+Tb(v) = v/2 v even,
+(3v + b)/2 v odd.
+For a binary string u of length h, with ones in positions s1 <· · · < sj , put Pu = j
+i=1 3i−12h−si
+.
+Theorem 3 (Rational test). H(z) = ∞ if and only if at least one of the 2h quantities
+cu = (a− bPu)/3j
+is an integer on a strictly negative cycle of Tb. For h = 0 the only test is whether a itself is on
+such a cycle. In the infinite case Wn grows exponentially. For a single negative cycle with k odd
+states in ℓ shortcut steps the growth factor per gap is (3k/2ℓ)1/k, with bounded positive factors
+that can depend on the depth modulo k. Take the largest factor among the qualifying cycles.
+The test requires membership in a cycle. Eventual entry alone is insuﬃcient. We first give
+two counting observations. All constants here may depend on b. They are uniform in signed
+targets.
+4
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+Simple paths. For any finite segment of distinct nonzero integer states under Tb,
+1
+|v| ≪b R−δ0 (R ≥ 1) |v|≥R
+(9)
+for some δ0 > 0, where the sum runs over states of the segment. This is an elementary form of
+the reciprocal packing used by Valbuena. We use the synchronous count as in n-bb2d6c87b3,
+§7. In a shell 2r ≤ |v| < 2r+1, the next r parity bits are fair on each complete residue system.
+Apart from O(2(1−c)r) exceptions there are at most.57r ones. Then
+|T r
+b v| ≤ 2r+13.57r2−r + b(3/2)r ≪b 2.91r
+.
+Those states with at least r further steps have distinct images, and at most r others occur. This
+proves (9) by summing geometrically. The same bound applies with a repeated final point by
+allowing one extra term.
+For h = 0, a legal nonempty word at a/b gives the odd integer N= bxw = (2sj a− bPw)/3j
+with T sj
+b N= a. Conversely, a path from an odd N to a after exactly t > 0 steps determines one
+such word, by reversing its parity string. It has sj= t. A first arrival is simple. If a ̸= 0, no
+point is zero, and
+Aw|N |
+|a|=
+on the path before arrival
+3v
+3v + b
+≍b 1. (10)
+v odd
+Indeed the large factors have absolute logarithms Ob(1/|v|) and the bounded set of other factors
+is nonzero since 3 ∤ b. For a = 0 the trace is zero.
+Counting record origins. in 2r ≤ |N | < 2r+1 is
+At fixed target a, the number of possible origins N of record paths
+≪b,κ (1 + r)22rH2(1/κ)
+. (11)
+For sj ≥ r, the first r forward bits contain more than r/κ ones, by (6). The parity bijection
+works for every odd b. For t= sj < r fix also j. The possible N lie in an interval of length at
+most b2t−j since 0 ≤ Vj ≤ (3/2)j . Use j > t/κ and include one empty path. This proves (11)
+since 1− 1/κ < H2(1/κ).
+There is a stronger version using the shifted Fourier count, Theorem 1. Take κ suﬃciently
+close to γ from above. For sj < 5r/3 the interval argument costs Ob((1 + r)22(5/3)(1−1/κ)r).
+Otherwise for i ≤ ⌊5r/3⌋ the parity counts di obey γdi− i ≥ −(1− γ/κ)5r/3. The signed parity
+version of that theorem on each of the two intervals bounds the latter count by
+Ob 2(.93084+.989(1−γ/κ)5/3)r
+.
+Consequently any exponent strictly above.93084 works in place of H2(1/κ) with κ chosen
+accordingly. Only this sharpening uses the ineﬀective arithmetic input of that paper.
+Proof of Theorem 3. First suppose h = 0 and a ̸= 0. If a is nonperiodic there is at most one
+word for each origin. Equations (10) and (11) prove summability of record weights. If a is
+periodic, extra arrivals from the same origin append whole laps, each multiplying the weight by
+Λ = 3k/2ℓ. For a lap the aﬃne equation is a = Λa + bV with V > 0. Every cycle here has
+constant sign, since positive integers remain positive and no nonzero point maps to zero. Hence
+a positive cycle has Λ < 1 and the sum is again finite.
+At a negative odd periodic a, the inverse word around a lap returns to a/b with multiplier
+Λ > 1. In fact
+Wn+k(a/b) = ΛWn(a/b) + Bn, 0 ≤ Bn ≪a,b 1. (12)
+5
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+The other words omit the lap as a prefix. In (7) each record of length at least k for such a word
+omits it as well, and thus corresponds to a first arrival from its origin. Any earlier arrival would
+force the last ℓ forward steps to be a lap. The shorter records have bounded total weight, and J
+is bounded. This proves (12) by the same summation. Iteration gives Wdk+i = ΛdLi + Oa,b(1)
+with 0 < Li < ∞, 0 ≤ i < k. Here every cycle state is a unit modulo three, and Wi is positive
+at all units by choosing gaps that preserve this condition. For an even negative cycle state,
+separate the first inverse gap along the cycle, back to its preceding odd state. The rest of the
+sum is bounded by the same first-arrival argument, since an earlier visit would force precisely
+this gap. This proves the asserted growth.
+Finally, expose the first h fair bits at the ternary root. For n > h
+Wn(z) =
+u∈{0,1}h
+cu∈Z
+3j 2−h Wn−j (cu/b). (13)
+Indeed the prefix contributes oﬀset Pu2−h, and the remaining bits are fresh. This finite positive
+sum gives the result.
+Corollary 4 (Truncation by forward orbits). Suppose h = 0, a ̸= 0 and a is not on a negative
+cycle. Set Λ = 0 oﬀ cycles, and use the lap multiplier on positive cycles. Let H<R retain the
+terms of (8) with |bxw| < R. For 0 < δ < 1−H2(β), choosing κ suﬃciently close to γ, uniformly
+in a,
+1− Λ
+0 ≤
+|a| H(a/b)− H<R(a/b) ≪b,δ R−δ
+. (14)
+With the shifted Fourier count this holds for 0 < δ < .06916. Thus all targets with (1−
+Λ)H(a/b)/|a| ≥ ϵ > 0 lie on the forward orbits of finitely many integers of size Ob,δ (ϵ−1/δ ) for
+0 < ϵ ≤ 1.
+Proof. Sum (10) over origins in (11), use the uniform upper bound on J∞ and sum all possible
+laps. For a record origin the first arrival also satisfies the strict forward prefix condition. This
+gives (14), including the possible empty path at an even target. Take R large enough that the
+remainder is < ϵ.
+For b = 1 this relates to the escaping-chain question in the two-branch project. On positive
+odd units, (1− Λ)H(a)/a → 0 as a → ∞ if and only if every positive orbit is eventually periodic.
+One implication is immediate from the corollary. For the converse take an odd unit v on a
+divergent orbit. Each subsequent odd point a satisfies H(a) ≥ AwH(v) by (2), and Aw ≍ a/v
+by (10). This also explains a limitation of the truncation. It controls the origin size, with no
+time bound on its forward path. It leaves periodic orbits as a separate issue.
+Uniformity down a nonrepeating path
+A pointwise limit gives a useful pathwise limit as well. Consider any sequence of trit units
+yi = Fei (yi−1) with finite traces, put pi =
+i
+j=1 3· 2−ej
+, p0 = 1, and suppose Gi = H(yi)/pi is
+bounded. In particular this holds on every nonrepeating positive odd Syracuse orbit starting at
+a unit. Indeed (10) gives pi ≍ yi/y0, and (14) with R = 1 bounds H(yi)/yi.
+For a root y write Rm,t(y) for the vector on m-gap words with entries 1Cw (y)AwWt(xw(y)).
+Replace Wt by H to get Rm,∞. Then, for every fixed k ≥ 0,
+lim
+t→∞
+∥Ri+k,t(yi)− Ri+k,∞(yi)∥1
+= 0. (15)
+sup
+i≥0
+pi
+6
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+To see this, partition at the first departure from the specified reverse path. Those following it
+to y0 cost the fixed k-prefix error there. Departures at yj for 1 ≤ j ≤ i cost exactly
+1
+pj e̸=ej
+yj ∈Ce
+3· 2−e∥Rj+k−1,t(xe(yj ))− Rj+k−1,∞(xe(yj ))∥1.
+For each fixed j this tends to zero by Theorem 1 and domination. For t ≥ 1 it is bounded by
+a constant times Gj− Gj−1 by (8) and (2). These diﬀerences are nonnegative and summable.
+This proves (15), and Gi ≥ G0 > 0 gives uniform convergence for the normalized probability
+vectors as well.
+In particular the scalar and first-branch pair comparison in n-bb2d6c87b3, (7), holds along all
+oﬀsets tending to infinity. For the pair term, normalize first branches by pi. Their total masses
+are bounded uniformly. In each ordered product of diﬀerent branches at least one member is
+a departure, of total mass O(Gi− Gi−1). The same series therefore dominates the pair errors
+summed over i, and each fixed-i error tends to zero. This gives no relative estimate on a small
+departure mass and no uniformity in the choice of orbit.
+, x= γ(1− v), 0 ≤ v ≤ a∗. (16)
+5 The exceptional set and its rates
+Use the metric |z− z′|3, so a cylinder of depth n has diameter 3−n. On the units let a−(z), a+(z)
+be the lower and upper limits of n−1 log3 Wn(z). Thus the lower local dimension of the law is
+1− a+, and the upper one is 1− a−. Put
+a∗ = 1− 1/γ, D(v) = xH2(1/x)
+γ
+In particular D(0) = H2(β) < 1.
+Theorem 5 (Dimension spectrum). On the units 0 ≤ a− ≤ a+ ≤ a∗. For 0 ≤ u ≤ v ≤ a∗ with
+v > 0,
+dimH{a−
+= u, a+ = v}= D(v).
+When u = v > 0 the packing dimension is also D(v). The finite-trace set has full Haar measure
+relative to the units and both dimensions one. The set E= {H= ∞} is a dense Gδ in the
+units, with Hausdorﬀ dimension D(0) and packing dimension one. Even {H= ∞, a+ = 0} has
+Hausdorﬀ dimension D(0).
+Proof. Use the split (7) with boundary exactly γ, independently of the choice in (8). We need
+only polynomial bounds. A cone suﬃx of length l has Al ≤ 1 and Vl ≤ l/3, so its total mass
+is O((l + 1)2) by spacing over sl ≤ 10l and the tail bound. For a record of length j one has
+Ai ≤ Aj at every earlier time. Hence Vj /Aj ≤ j/3, and for each fixed j, sj at most 1 + j/3 such
+words can be legal at the same z. Summing gives
+max
+Aj ≥
+legal records
+Wn(z)
+C(n + 1)5 , 0 ≤ j ≤ n. (17)
+Here the maximum includes the empty record. Since Aj ≤ (3/2)j and the trace is positive on
+units, the claimed range follows.
+For 1 ≤ x ≤ γ, there are ⌊xj⌋
+j ≤ 2jxH2(1/x) words of j gaps and total duration at most xj,
+by choosing the positions of the ones. Each supplies one depth-j cylinder. If a+ ≥ v > 0, (17)
+7
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+gives arbitrarily large j with Aj ≥ 3(v−ϵ)j . The sum of the sth powers of the cylinder diameters
+converges for s > D(v− ϵ). This proves the Hausdorﬀ upper bound. When a−
+= a+ = v > 0, an
+exposing record at each large n has length j= n− o(n), since Aj ≤ Wj (z). Taking all depth-n
+refinements costs a factor 3n−j . More explicitly, impose v− ϵ ≤ n−1 log3 Wn ≤ v + ϵ for every
+n ≥ n0. Then for large n the bounded initial j < n0 cannot qualify and j ≥ n(v− 2ϵ)/(v + ϵ).
+The upper box dimension of this set is at most D(v− 2ϵ) + 3ϵ/(v + ϵ). Use the countable union
+over n0 and then let ϵ ↓ 0 to bound packing dimension.
+If H= ∞, (8) gives infinitely many records at each κ > γ suﬃciently near γ, with sj < κj.
+The same cylinder cover, now with x = κ, gives the bound D(0) on sending κ ↓ γ. Lower
+semicontinuity gives the Gδ assertion. The point−1 has infinite trace by its repeated gap one.
+Equation (2) propagates this to Fe(−1) =−21−e for every e ≥ 1, dense in the units. A residual
+subset of the units has packing dimension one. Indeed in any countable cover some member has
+closure containing an open cylinder by Baire, hence has upper box dimension one. This uses
+the countable-cover characterization of packing dimension. The assertion for finite trace follows
+from Theorem 1.
+Constructing the lower bounds. We detail the role of overlaps. Take independent geometric
+gaps with prescribed means xi ∈ [1, γ], using the point mass at one for xi = 1. For now allow
+just two diﬀerent means. Write mj= i≤j xi and h(x) = xH2(1/x), the gap entropy in bits.
+The strong law for independent variables of bounded variance gives, almost surely,
+max
+i≤j |si− mi|= o(j),− log2 Pnew([wj ]) =
+h(xi) + o(j). (18)
+i≤j
+Here wj is the sampled length-j prefix. For this auxiliary law the trit series still converges, and
+(1) still uses the original fair weights. Since γi− mi is nondecreasing, on the paths in (18) we
+have
+Vj /Aj ≤ (j/3)2o(j)
+.
+Restrict to a positive probability set on which (18) is uniform, using almost uniform convergence,
+and push its restricted law to the trits. At each depth-j cylinder only 2o(j) allowed words occur,
+by spacing at each total and O(j) choices of the total. Consequently its mass is at most
+2−
+i≤j h(xi)+o(j)
+. (19)
+This bound proves a dimension lower bound by the mass distribution principle, and also controls
+any chosen subsequence of covers.
+For v > 0 take alternate blocks of means γ(1− u) and γ(1− v), with each block length much
+larger than the entire preceding length, for example 2l2 at block l. Then Aj = 3j 2−sj ≤ Wj gives
+a− ≥ u, a+ ≥ v. The entropy in (19) gives dimension at least D(v), since h increases on [1, γ].
+The upper bound for {a+ ≥ v + ϵ} is strictly smaller when v + ϵ ≤ a∗, so a+ = v almost surely
+under the restricted law. At the ends n of the blocks for u, (19) gives mass at most 3−nD(u)+o(n)
+per cylinder. To deduce a− ≤ u we must also account for potentially shorter exposing records.
+Choose a small ϵ > 0. At these block ends, if Wn > 3(u+ϵ)n then some j ≤ n in (17) has
+Aj > 3(u+ϵ/2)n, hence j ≫ϵ n. Each such j is still far into this last block, so the depth-j mass
+bound is 3−jD(u)+o(j) uniformly. There are at most 3jD(u+ϵ/2) candidate cylinders (none if the
+argument exceeds a∗). The total is exponentially small in n. Borel–Cantelli proves a− ≤ u,
+including u = 0. At u = v = a∗ the all-ones path also supplies the required point.
+Finally take constant mean γ. The walk log Aj is centered with nonzero finite variance and has
+unbounded positive excursions almost surely, for instance by the law of the iterated logarithm.
+Thus H= ∞ by Theorem 1 and Aj ≤ Wj . Equation (19) gives dimension at least D(0), and
+the strict dimension bounds at positive rates give a+ = 0 almost surely.
+8
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+= u, a+ = v} on the
+u(1− d/a∗)
+w− ud/a∗. (P)
+Packing dimension when growth oscillates
+One can also determine the packing dimension in the entire triangle. The calculation uses
+the time needed to recover a previous maximum after a period of decreasing gain. Define
+h(x) = xH2(1/x) for x ≥ 1. Let x0 ∈ (γ, 2) solve h(x0) = γ and put d0 = 1− x0/γ < 0. Extend
+D by (16) to [d0, a∗]. In particular D(d0) = 1.
+Theorem 6 (Packing spectrum). For 0 ≤ u ≤ v ≤ a∗, put S(u, v) = {a−
+units. For u > 0,
+dimP S(u, v) = max
+d0≤d≤0
+tD(w) + (1− t)D(d) , t=
+u≤w≤v
+For u = 0, dimP S(0, v) = 1 for every v, including on restricting to H= ∞.
+Proof. For a unit let Bj be the largest log3 Aw among legal words of exactly j gaps and let
+Cj = maxi≤j Bi, including B0 = 0. Equations (7) and (17) give
+Cj− O(1) ≤ log3 Wj ≤ Cj + O(log(j + 2)).
+Indeed any prefix with a unit endpoint extends with a uniformly positive total weight at every
+remaining depth by Lemma 2 and the finitely many smaller depths of W . A prefix of positive
+length with nonunit endpoint may lose its last letter, decreasing log gain by at most a∗. Also
+Bj+m ≤ Bj + a∗m.
+Counting extensions. Given the first j trits, d0 ≤ d ≤ a∗ and e ≥ 0, the number of depth-
+(j + m) subcylinders on which Bj+m ≥ Cj + dm + e is at most
+O (j + 1)3mD(d)−ηe , η= h′(x0) = log2(x0/(x0− 1)) > 1. (Q)
+For the word giving Bj+m group its possible j-prefixes by ℓ ≤ Cj− log3 Aprefix < ℓ + 1. There
+are O(1) clocks per group and O((j + 1)3ℓ) choices by spacing, since Vj ≤ j3Cj /3. The rest has
+duration at most γ((1− d)m− e− ℓ). The binomial count used above bounds its possibilities
+by 3mD(d)−η(e+ℓ), since h has derivative at least η on (1, x0]. If the duration bound is below m
+there are no choices. Sum the geometric series.
+Upper bound. For 0 < ϵ < u/3, impose (u− ϵ)i ≤ Ci ≤ (v + ϵ)i for all i ≥ i0. At large n, take
+j ≤ n with Cn = Bj , write t= j/n, w = Cn/j, and let r > n be the first strict new maximum.
+Such r exists and r− 1 ≤ Cn/(u− ϵ). Truncating the word at r back to n gives
+r
+tw
+Bn ≥ Cn− a∗(r− n),
+for all suﬃciently large n. There are at most 3jD(w) choices through j, and j and the clock have
+only O(n2) possibilities. For j < n use
+d = max d0,−a∗
+tw/(u− 2ϵ)− 1
+1− t
+For d > d0 apply (Q) with e = 0 and m = n− j. For d= d0 count all 3n−j extensions. In both
+cases the combined exponent is at most tD(w) + (1− t)D(d), up to o(1), with tw + (1− t)(u−
+2ϵ)d/a∗ ≥ u− 2ϵ. The same bound holds with t = 1 when j= n. Use upper box dimension on
+these sets, take the countable union in i0 and let ϵ ↓ 0. By compactness the limiting parameters
+≤
+n
+u− 2ϵ
+.
+9
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+satisfy w ∈ [u, v] and tw + (1− t)ud/a∗ ≥ u. The least allowed t maximizes the expression for
+fixed w, d since D(w) ≤ D(d). This gives (P) as an upper bound.
+Blocks at a chosen slope. Here we use Leen, Tilted 3-adic Syracuse laws, Theorem C. For
+each fixed d ∈ [d0, a∗] and x = γ(1− d), there are 3LD(d)+o(L) length-L words with distinct
+residues and clocks xL + o(L), as L → ∞. Indeed the geometric law of mean x > 1 has output
+entropy (D(d) + o(1))L log 3 by that theorem. Restrict to |sL− xL| ≤ L2/3, losing o(L) entropy
+since the exceptional probability is o(1) and there are 3L outputs. Take one representative of
+each attained residue. We may keep only one common clock by pigeonholing the O(L) choices.
+The opposite bound follows by counting words. For x = 1 simply take all gaps one.
+Start a block after p gaps and take any length, using independent uniform choices from such
+lists in consecutive groups of L= √p gaps. In a last incomplete group use a fixed prefix from
+the same list. For every initial length m in the block, the log gain of the chosen segment is
+dm + o(p + m) uniformly as p → ∞. Given the earlier words, each extension of their trit cylinder
+by m trits has probability at most 3−mD(d)+o(p+m). In fact the high digits, transformed by the
+inverse of the fixed earlier aﬃne map, determine the first complete group, then the next, and so
+on. An incomplete group costs only O(L) in either estimate.
+We can enforce simultaneously for all these m that
+Bp+m ≤ Cp + dm + o(p + m). (R)
+Choose ϵp ↓ 0 slowly enough that ϵp ≥ p−1/4 and the mass bound has exponent loss at most
+ϵp(p + m)/2. Apply (Q) with e = ϵp(p + m). The sum of the resulting probability bounds over
+m ≥ 1 is o(1), uniformly in the earlier choices. Discard the failures and condition on success
+at cost at most two in the mass bound. Each test depends only on the trits already assigned.
+These prescriptions work for any fixed finite list of slopes.
+Lower bound. Choose d, w, t as in (P). Use successive stages, starting after any suﬃciently
+long fixed prefix. In each stage take a block of slope v whose length dominates all earlier lengths,
+then a block of slope w whose length again dominates everything so far. For instance square the
+current total for each of these two lengths. Call the resulting total j. Add a block of slope d to
+reach n = ⌊j/t⌋ and then
+l= ⌊−d(n− j)/a∗⌋
+forced gaps one. Empty blocks are allowed. These successive conditional choices define a prob-
+ability measure on infinite paths. Let bi be the actual log gain of the chosen prefix of length
+i.
+At the start of each rising block the deficit Cp− bp is o(p). To check this, on any rising block
+(R) bounds Cp+m above by Cp + dm + o(p + m) with d there the rising slope. The chosen word
+attains bp + dm + o(p + m). Thus any incoming error of size O(p) is negligible at the end of a
+dominating block. In particular bj= Cj + o(j) = wj + o(j). At every date i in the block of
+nonpositive slope, Cj ≤ Ci ≤ Cj + o(i) by (R). At n even the largest endpoint gain satisfies
+Bn ≤ Cj + d(n− j) + o(n). It can rise by at most a∗l in the forced segment, while the chosen
+word gains exactly a∗l there. This restores bn+l = Cn+l + o(n) = wj + o(n), proving the assertion
+for the next stage. A bounded initial transient has no eﬀect. The running maximum divided by
+time therefore has upper limit v and lower limit
+lim wj
+n + l=
+= u.
+1− (1− t)d/a∗
+During the rising blocks the ratios are between their starting values and the chosen slopes up to
+vanishing errors.
+tw
+10
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+At the intermediate depths n, the mass of any cylinder in the constructed law is at most
+3−jD(w)−(n−j)D(d)+o(n). Indeed the choices in completed groups are determined by their cylinders,
+and every incomplete final group is fixed. The number of gaps before the block of slope w is
+negligible in this bound. Every subset of positive outer mass has upper box dimension at least
+tD(w)+(1−t)D(d) along these depths. The countable cover characterization proves the packing
+lower bound.
+For u = 0 < v use a dominating rising block of slope v to reach j, then take d= d0 and n = j2
+,
+with the same restoration. The uniform Ci ≤ Cj + o(i) on j ≤ i ≤ n controls even the early
+part of this long block. During restoration Ci ≤ Cj + o(n). The mass estimate gives packing
+dimension one. For u = v = 0, replace the rising block by √p forced ones after a restoration
+ending at p. Use deterministic restoration lengths by choosing l to be the least integer with a∗l
+at least the loss of the chosen word during the falling block, which is fixed by these common
+clocks. This is l=−d0(n− j)/a∗ + o(n) by the uniform clock bound. Thus the selected word
+recovers at least its own gain at j in every stage. Its gains become unbounded because of the
+extra √p ones. Meanwhile Cj ≤ Cp + o(p) and Ci ≤ Cj + o(i) throughout the falling block by
+(R). During restoration Ci ≤ Cj + o(n) as before. Thus Ci/i → 0, and at the common depths
+n the cylinder bound again gives packing dimension one. This proves the last assertion.
+Evaluating the maximum. Only one scalar equation is needed. Write
+vc = 1−
+4
+1− w
+, m(w) =−D′(w) = log2
+3γ
+.
+Then D(vc) = 1− 2vc, m(vc) = 2. For 0 < u < vc let w0(u) be the unique root in (0, vc] of
+D(w) + (w− d0u/a∗)m(w) = 1.
+In (P) take d= d0 and w = min(v, max(u, w0(u))) for u < vc, or w = u for u ≥ vc. In particular
+for 0 < u < v the packing dimension exceeds D(u) precisely when u < uc, where w0(uc) = uc
+(uc ≃ .125174). For larger u it is D(u) independently of v.
+Indeed the expression to maximize is the height at u of the chord from (du/a∗, D(d)) to
+(w, D(w)). For vc ≤ u < a∗ the tangent to D at u has intercept D(u) + um(u) ≥ 1, so it bounds
+every such chord. Equality is available at w = u. For u < vc, suppose a maximizing chord beats
+D(u). Its slope is−K where
+a∗− w
+D(d)− D(w)
+1− D(u)
+K=
+≤
+w− du/a∗
+.
+u
+Thus uK/a∗ ≤ 2vc/a∗ < 1 < m(d). Diﬀerentiating K in d gives a strictly negative derivative,
+and the height is D(w) + (w− u)K with w > u. Hence d= d0. If there is no improvement, w = u
+works with this same d. It remains to minimize (1− D(w))/(w− d0u/a∗). The derivative has the
+sign of D(w) + (w− d0u/a∗)m(w)− 1, strictly increasing from a negative value to a nonnegative
+one on [0, vc] and positive beyond. At zero this follows from 1− D(0) = 0
+d0
+m(s) ds >−d0, while
+(vc/a∗)m(0) < 1 since 2vc < a∗. For larger u take w = u directly. The root decreases strictly
+with u, yielding the stated boundary. The case u = a∗ follows by continuity.
+11
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+A STAGE OF THE CONSTRUCTION Running maximum
+EXCESS OVER D(u)
+Rise Fall
+Recover
+Log gain of
+one path
+.05
+.04
+.03
+.02
+.01
+0
+v = .16
+v = .055
+0 j n
+Depth in gaps
+n + l
+0 .04 .08 .125 .16
+Lower growth rate u
+Figure 1: On the left, the path loses log gain in the block ending at n and uses a final string
+of gaps one to regain it. On the right, the diﬀerence between dimP S(u, v) and D(u) from (P),
+with upper rate v fixed. The two panels use diﬀerent scales.
+6 The largest atom at every depth
+Use a second normalization and allow the geometric law Pq (G= e) = (1− q)qe−1 with 0 < q ≤
+1/2. Set
+M (q)
+n (z) = (1− q)−nPq (Z ≡ z mod 3n) =
+qsn−n, Ln(q) = M (q)
+n (−1). (20)
+|w|=n, z∈Cw
+Write U (q)
+n for the same sum restricted to unit endpoints. Omit the parameter for the fair law, so
+Mn = (2/3)nWn and Ln = Ln(1/2). In this normalization the gap-one loop at−1 costs exactly
+one.
+Theorem 7 (Peak). For every n ≥ 1 and 0 < q ≤ 1/2 the unique maximum is at−1 mod 3n
+.
+Every other value is < .97Ln(q). The increasing limits L(q) = lim Ln(q) satisfy 1 < L(q) ≤ L=
+L(1/2) < 1.485. Section 8 narrows the interval for L.
+Departures from the loop. ∆m = Lm− Lm−1 is the mass of words leaving−1 immediately,
+by separating those beginning with gap one. It is positive because gap five ends at the unit−11
+and every unit admits a unit child. Along an inverse path of negative integers write xi for the
+positive magnitudes. Then
+xi = (2Gi xi−1 + 1)/3, 2sm = (xm/x0)m
+(3− 1/xi). (21)
+i=1
+For odd x0 ≥ 11 all new magnitudes are at least nine. In fact the complete lists of possible parent
+magnitudes of 1, 3, 5, 7 are respectively {1}, {1, 2, 4}, {7}, {5, 10}, from the factors of 3xi− 1. An
+immediate departure from magnitude one, if it lasts at least two gaps, starts with a gap at least
+five, and has this same bound.
+The endpoint at fixed sm identifies the word. If every new magnitude is at least nine, then
+xm ≤ x02sm (9/26)m. Count possible integers up to this bound and multiply by 2m−sm . Sum
+over sm ≤ 6m and bound the rest by 2mP(sm > 6m) ≤ 2−m since 10(3/5)6 < 1/2. In particular
+Mm(−x0) ≤ 6mx0(9/13)m + 2−m ∆m ≤ 6m(9/13)m + 2−m (x0 ≥ 11 odd),
+(m ≥ 2).
+(22)
+12
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+A short certificate. 1 and 1Z×
+3
+Both M and U are obtained by the same positive operator, starting at
+respectively. Given a previous level P , the new level Q satisfies
+Q(z) = 1{2z≡1 mod 3}P ((2z− 1)/3) + qQ(2z). (23)
+This is the conditioning recurrence obtained by lowering the first gap by one when it exceeds
+one. It also follows by summing around the doubling cycle, as in paper 354, §4. Here are all
+finite inputs needed for Theorem 7, at q = 1/2.
+k= v3(z + 1) max Mk+1(z) max Uk+1(z)
+0 2/3 40/63
+1 64/63 214208/262143
+1.460612 < L11 < 1.460613,
+U11(−1)− U10(−1) < .000621597.
+(24)
+The two short rows use exact geometric sums. The attached atoms.py evaluates the remaining
+entries from both sides on the grid 2−70Z. In applying (23), traverse the unit residues by division
+by two, starting an auxiliary value at zero below or twice the upper maximum of P above. These
+enclose the exact starting value by the geometric series. Round each halving outward, traverse
+at least 80 steps in complete cycles and then retain a complete cycle. At nonunits the result is
+zero. All claims are comparisons of integers or fractions. The underlying table for U11 uses 312
+entries.
+Proof of Theorem 7. First take q = 1/2. Induct jointly on depth for the ceiling on Ln and the
+maximum comparison. Monotonicity gives the ceiling to depth 11. For 11 < m ≤ n, immediate
+departures must still be live at step 11. Their continuations cost ≤ 3/2 by induction at depth
+m− 11. Thus with r = 9/13,
+Ln ≤ L11 + 24·
+3
+2 U11(−1)− U10(−1) + 6r36 36− 35r
+(1− r)2 + 2−35 < 1.485 (25)
+for n > 11, using (22) beyond step 35.
+For a diﬀerent class let t= v3(z + 1) < n, k = min(t, 1). The prefixes of length t departing
+within the first t− k gaps have mass Lt− Lk. Indeed the first t trits agree with−1, and the
+omitted initial ones leave exactly k free gaps at that root. If t ≥ 1 their continuation is bounded
+by Ln by induction and monotonicity. For t = 0 this term is absent. The remaining words take
+t− k ones, at cost one, to a root of exact order k after adding one. For n ≥ t + 2 use Uk+1 there
+and induction on the remainder. Thus for t ≥ 1 the ratio to Ln is at most
+1.485− 4/3 + 214208/262143 < .97.
+When n = t + 1 use Mk+1 instead, dividing by at least L1 = 4/3, while the early-departure term
+still costs at most 1.485− 4/3 in ratio. The bound is smaller. For t = 0 the first row alone
+suﬃces.
+Now fix 0 < q < 1/2 and apply the same induction on the comparison. Ln(q) increases and is
+bounded above by Ln. The early-departure mass is bounded by the fair one term by term, as is
+U (q)
+k+1. For n = t + 1, the ratio M (q)
+k+1(y)/L1(q) = (1− q2)M (q)
+k+1(y) is nondecreasing in q. Indeed
+summing the final gap at a unit gives either 1 or q after this multiplication. This completes the
+induction.
+Sharp rate at the other integers. For fixed integers x ≥ 2 other than 5, 7, 10, (22) applies
+to Mn(−x) at n ≥ 2 by the short parent lists, even when x is even. An endpoint 3 at the
+first step cannot continue. At 5, 7 in negative magnitude one can follow the cycle with gaps
+13
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+2, 1 alternately. From 10 take gap one to enter 7. A run of t such steps has weight ≍ 2−t/2
+.
+The part leaving the cycle on the next step and continuing for m steps including the exit costs
+O(m(9/13)m + 2−m) by (21)–(22), because all the new magnitudes are at least nine. Summation
+over t + m = n and the unbroken run give
+Mn(−5), Mn(−7), Mn(−10) ≍ 2−n/2
+.
+Positive integer targets give Ox((2/3)n) by Theorem 3. Hence the sharp common geometric
+rate over fixed integer targets other than−1, with target-dependent prefactor, is 2−1/2. Also
+L− Ln = O(n(9/13)n) by (22). For general q the common rate is √q. On the paths used in
+(22), sn− n ≥ n log2(13/9)− log2 x0 ≥ n/2− log2 x0. At positive targets use the identity with
+3 + 1/xi in (21) for the same bound. Thus each fair bound gains a factor ≪x0,q (2q)n/2. The
+intact cycle costs ≍q qn/2, giving the same conclusion after summing exits.
+7 How many atoms are large?
+Write the binary inverse word 0G1−11· · · 0Gn−11. If it has j zeros, let al be the number of ones
+before zero l, so 0 ≤ a1 ≤ · · · ≤ aj < n. Put r = 3/2. Then
+z + 1 ≡ P (a) =
+j
+l=1
+2−lral (mod 3n). (26)
+Indeed in the coordinate x + 1 a one multiplies by r and a zero sends y to (y + 1)/2. Evaluate
+the composition on x =−1. Each tuple satisfying (26) contributes qj to M (q)
+n (z).
+Lemma 8. At any residue the total contribution with j > J is at most 40(15/16)J+1 uniformly
+in n ≥ 1, 0 < q ≤ 1/2. At a specified positive rational value of P (a) there is at most one tuple
+for each j, and every representing tuple has the same aj + j.
+Proof. For fixed j split oﬀ the last l = min(n, ⌊j/4⌋) gaps. If they contain i zeros the prefix has
+fixed total s = n− l + j− i. Its required residue modulo 3n is fixed once the suﬃx is fixed since
+An−l is known. Its numerators are distinct and lie in an interval of length ≤ 3n−l2j−i, giving at
+most 1 + 2j−i/3l choices. For l= n use one choice. After summing suﬃxes and multiplying by
+2−j the bound is
+2−j j + l
+l + 1{l<n}(2/3)l
+.
+The second term follows by summing 2−i over all suﬃx words, including the empty word if l = 0.
+The first term is at most (5/8)j 5l ≤ (15/16)j by the binomial theorem, and the second is at
+most (3/2)(15/16)j . Summing proves the claim.
+In the exact rational sum the final summand has uniquely largest dyadic denominator 2aj +j
+.
+Clearing it and reading the remaining numerator modulo two identifies this denominator. At
+fixed j this determines aj . Subtract the last summand and repeat to recover the entire tuple.
+Corollary 9 (Pointwise limits on the peak scale). At every trit root,
+lim
+M (q)
+n→∞
+n (z) = L(q)
+a: P (a)=z+1
+q|a|
+. (27)
+The sum includes the empty tuple and uses equality in Z3, with nonnegative, nondecreasing
+integer positions. It is positive exactly on the finite binary images of−1. At a fixed dyadic
+rational the error is Oz,q (qn/2).
+14
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+Proof. If M (q)
+n stays bounded away from zero along a subsequence, Lemma 8 gives representations
+with boundedly many zeros. After passing to a subsequence each position stabilizes or tends to
+infinity. Only the stabilized prefix remains in the trit limit. This gives an exact representation
+and in particular a dyadic rational.
+For z = a/2h in lowest terms use the bit split (13) in the normalization (20). The factor for j
+ones in h bits is qh−j . Every integral endpoint except−1 contributes Oz,q (qn/2) by the integer
+estimate. At−1 use the estimate for the immediate departures. The prefixes giving−1 are
+exactly the tuples in (27) since their last zero occurs at position h by the denominator test. For
+h = 0 the only surviving case is the empty word at−1.
+Theorem 10 (Polynomial counts near the maximum). Fix 0 < q ≤ 1/2 and define
+bd = (1 + q)qdL(q) (d ≥ 1), Nn(t) = #{z mod 3n : M (q)
+n (z) > t}.
+If bd+1 < t < bd then Nn(t) ≍q,t nd. For t > b1, Nn(t) = Oq,t(1). In particular the atom of rank
+kn in decreasing order, where nd−1 = o(kn) and kn = o(nd), has probability (bd + o(1))(1− q)n
+.
+Away from a locally finite set of thresholds inside each open interval (bd+1, bd) there is a positive
+integer m(t) such that
+Nn(t) = m(t) nd
+d! + Oq,t(nd−1). (28)
+Proof. We first bound the total weight of exact prefix representations. Suppose a common
+positive rational sum in (26) is split into D ≥ 1 prescribed positive consecutive increments, and
+all competing prefixes must match each partial sum exactly. If there is no representation by D
+zeros the total weight is at most qD+1/(1− q) ≤ qD by Lemma 8. Otherwise the D-zero prefix
+consists of singletons. Consider a singleton at a and a competitor using u zeros for it, with c
+more zeros than the reference in preceding increments. Here c ≥ 0. The last position b satisfies
+b + u + c = a + 1 by the denominator calculation, and
+1
+2 ra ≤ 2−c(1− 2−u)ra+1−u−c
+. (29)
+The bound is impossible for c ≥ 1 or u ≥ 3. For u = 2, c = 0 both positions must be a− 1. Such
+a split can occur only at the last increment because it leaves c = 1 for the next. In all cases the
+prefix weight is at most (1 + q)qD
+.
+Choose J so large that the omitted mass in Lemma 8 is less than t− bd+1, increasing J if
+needed. Take a representing tuple with at most J zeros. Group its positions and the end marker
+n by joining consecutive entries at distance ≤ (J + 1)2. Call the group containing n terminal. If
+there are D other groups, each interval separating these groups from the next contains a gap > J
+in the union with any competing tuple of at most J zeros. Cut inside such a gap. If the largest
+preceding position in the union is a, the preceding partial sums agree modulo 3a+J+1 by (26).
+Clearing 2a+J , their diﬀerence has absolute value ≤ 2J 3a < 3a+J+1, so they agree exactly. Thus
+the successive D rational increments are matched, even if the cuts depend on the competitor.
+After the last matched zero arbitrary continuations cost at most L(q) by Theorem 7. If D ≥ d+1
+this gives at most bd+1 plus the omitted mass. Therefore D ≤ d for any counted residue. Each
+group has bounded width and there are only D freely placed nonterminal groups. This gives the
+upper bound, including d = 0 if t > b1.
+For the lower bound choose d distinct positive positions separated by at least two, the last
+one ad ≤ n− C for a large fixed C. Use the residue−1 + P (a). The last singleton can also be
+split into two positions ad− 1. At both prefixes the terminal root is−1. The two disjoint sets
+of continuations give mass at least
+qd Ln−ad (q) + qLn−ad+1(q) > t.
+15
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+Distinct tuples give distinct residues for 2d < 3C by the same integer comparison and Lemma 8.
+This proves the order and, by taking thresholds on both sides, the rank assertion.
+Leading coeﬃcient. Use the shortest representing tuple, breaking ties lexicographically. Only
+the D= d case matters at order nd. A shape specifies the positions of each nonterminal group
+relative to its first position, and those of the terminal group relative to n. There are finitely
+many such shapes for fixed J . The d free first positions have nd/d! + OJ,B (nd−1) placements if
+their separations and distances to both endpoints exceed any fixed B.
+For fixed K ≥ J , the list of competitors with at most K zeros is independent of suﬃciently
+separated placements, up to translating the groups. To see this, regroup the union of both
+tuples and n at gaps > K. Each group has width at most (K + J )K. The integer comparison
+at those gaps forces every nonterminal group to meet the reference tuple by positivity. Thus
+all competitors lie within bounded distances of the reference groups. For B suﬃciently large,
+increments near each free first position match exactly and remain equal after translation since
+both sides acquire the same power of r. Shifting the terminal group from n to n′ multiplies
+its diﬀerence by rn′
+−n, preserving the congruence at the new depth. These translations are
+inverse bijections and preserve lexicographic comparisons. Taking K= J decides canonical
+status. Letting K grow, the uniform tail bound gives a limiting mass for each shape as the
+minimum separation tends to infinity. Except at these finitely many limits, either all or none of
+the suﬃciently separated placements of each canonical shape count. The discarded placements
+cost Oq,t(nd−1). On any compact subinterval of the step one J suﬃces throughout, proving the
+local finiteness assertion and (28).
+POWER OF n IN THE NUMBER OF ATOMS Threshold as a fraction of the limiting peak
+4
+3
+2
+1
+0
+At a rank of n raised to the power 3/2,
+the mass approaches 3/8 of the peak.
+0 .09375 .1875 .375 .75 1
+Figure 2: The fair law. At a fixed fraction of the limiting maximum, the horizontal segments
+show the exponent of n in the count. Open endpoints are excluded. For example, the atom of
+rank n3/2 has mass asymptotic to 3L2−n/8.
+Counts down to exponentially smaller masses
+Proposition 11. For fixed ϵ > 0 and 0 < q ≤ 1/2, uniformly over 0 ≤ u ≤ (1/3− ϵ)n, j= ⌊u⌋,
+n + j
+n
+≪ϵ Nn(qu) ≪ϵ,q
+n + j + C
+n (30)
+for a fixed integer C= C(ϵ, q). In particular the order isn+j
+n on compact subintervals of
+0 < u/n < 1/3. If u → ∞ and u = o(n), then log Nn(qu)∼ u log(n/u).
+16
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+Proof. Split at the first maximum as before, this time with the boundary 1 + η < γ where η is
+suﬃciently close to γ− 1. At a record of length k,
+Vk/Ak ≤ 1
+3
+(21+η /3)l
+.
+l≥0
+Thus at fixed surplus j′
+= sk− k the multiplicity in a trit cylinder of depth k is bounded. At
+fixed total sn = n + j, a positive fraction of then+j−1
+n−1 words are records. Indeed the reversed
+increments 1 + η− Gi have sum ηn− j ≫ n and are bounded above by η. Extend their partial
+sums periodically with this positive increment over each period. The minimum of the future
+partial sums starting at each date increases by ηn− j in a period. Each strict increase is at most
+η and identifies a rotation with all nonempty partial sums strictly positive. Cyclic invariance
+gives the fraction claimed. Each such word supplies qj ≥ qu, and there are other representations
+in its cylinder by adding a period of two modulo 3n to the first gap. This proves the strict lower
+bound in (30).
+For a cone suﬃx of length l we have Vl ≪η 2(γ−1−η)l and sl ≥ (1 + η)l. At each total sl ≤ 10l,
+spacing bounds the fair Ml contribution by 2l−sl + (2/3)lOη (2(γ−1−η)l) ≪η 2−ηl. The tail costs
+at most 2−l. Multiply by at most (2q)ηl for the new weights. Hence a cone costs Oη ((1 + l)qηl).
+For fixed l use the bounded multiplicity at each record surplus, summing geometrically in that
+surplus. If M (q)
+n (z) > qu, for some l there must be a record of length n− l with j′ ≤ J− cl,
+J= j + C, for c < η close to η. Otherwise the total is Oη,q (qJ
+l≥0(1 + l)q(η−c)l) < qu for C
+large enough.
+The number of lifts is therefore bounded by
+0≤l≤n
+3l n− l + ⌊J− cl⌋
+n− l .
+J≥cl
+For large n let x = J/n ≤ 1/3− ϵ/2. By Stirling’s inequalities and the tangent bound for the
+concave entropy (a + b)H2(b/(a + b)) at (n, J ), the lth binomial divided byn+J
+n
+is at most
+C1√1 + l (1 + x)(1 + 1/x)c−l
+.
+Indeed the square-root factors are comparable to (1 + min(a, b))−1/2, and the smaller coordinate
+drops by at most l + 1. For c = γ− 1 the base is decreasing up to x = 1/3 and equals three
+there. Choose c < η < γ− 1 close enough to keep a uniform gap above three throughout the
+stated range, using 0 < 1/3− ϵ < 1/3 (or a smaller ϵ). This proves the upper bound.
+From the critical count to positive mass
+For the fair law one can cover the other side of u/n = 1/3 as well. Here we give an order estimate.
+Weaver’s paper 146 proves the precise tail at infinite depth, and n-75aefa0730 gives a Gaussian
+profile for the transition at finite depth. We include a direct argument for the two-sided bounds
+to show how the same record split explains the change of exponent in the count.
+Proposition 12. Put ω = γ− 4/3. For n ≥ 1,
+λ{Wn > T } ≍ T−2 (1 ≤ T ≤ 2ωn), λ{sup
+n
+Wn > T } ≪ T−2 (T ≥ 1). Consequently for u ≥ n/3, Nn(2−u) ≍ 3n min(1, 2−2((γ−1)n−u)).
+(31)
+17
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+Proof. Take now κ = γ− δ with fixed suﬃciently small δ > 0. On a record ending at k,
+Ai, Vi ≪δ Ak2−δ(k−i) (0 ≤ i ≤ k).
+Group records with R ≤ Ak < 2R, fixing a dyadic R ≥ 1. Let Ek be the union of their cylinders
+at depth k. Multiplicity at fixed k is bounded by spacing, since the total clock is fixed. Under
+the tilted law P∗(G= e) = 3· 4−e a length-k word has probability A2
+k3−k. A path visits only
+Oδ (1) record times in the band since gains grow by at least 2δ between successive records. Thus
+λEk ≪ R−2, λ(Ei ∩ Ek) ≪ λ(Ei) 2−2δ(k−i) (i < k). (32)
+k
+For the second bound, on a specified i-cylinder a qualifying prefix of a k-record has Vi, Ai ≤
+B= Cδ R2−δ(k−i). At fixed Ai there are at most 1 + B/Ai such prefixes. Summing their tilted
+weights over dyadically spaced Ai ≤ B gives O(B23−i). Their extensions cost at most one under
+the tilt. Convert back to cylinder volume using Ak ≥ R and sum over Ei. The proof works also
+for a fixed constant multiple of the band width on a logarithmic scale and for any subsets of
+records.
+For the lower bound let a = log2 T be large and k∗ = a/ω ≤ n. For each integer k ∈
+[k∗− √k∗, k∗] take the records with sk = ⌊γk− a− C⌋, for a fixed large C. This is within
+O(√k) of 4k/3, the tilted mean. The tilted probability is ≍ k−1/2 by Stirling and the rotation
+argument above, since δ < ω. All the gains lie between 2C T and 2C+1T . Thus λEk ≍ T−2k−1/2
+.
+For each such cylinder choose one witness and keep the fraction 2/3 of lifts with unit endpoint,
+or the entire cylinder when k= n. These have Wn > T by the uniform floor from Lemma 2 and
+a suﬃciently large C. Indeed that lemma gives the floor for all large lengths, and every unit
+has a unit child, giving it also at the remaining finite levels. By (32) the second moment of the
+sum of these indicators is O(T−2) and the first moment is ≫ T−2. Cauchy–Schwarz gives the
+lower bound. Bounded a follows by monotonicity for large n and by the peak for the remaining
+finitely many n.
+For the upper bound let G(z) be the supremum of cone masses Jl(z) at this lower boundary
+κ. We claim ∥G∥6 < ∞. Split these cone words again, at the first maximum for κ′ = (γ + 2)/2.
+Their new suﬃx contributes a bounded mass by Lemma 2. At prefix length i > 0 we have
+sj ≥ κj through i and si < κ′i. The corresponding mass has L1 norm O(e−ci) by the latter
+condition and sup norm Oδ (i2δi) by Ai, Vi ≪δ 2δi and spacing. Interpolate and sum in i, taking
+δ suﬃciently small.
+Let N count the record cylinders in a band containing the point. Then N 5 ≪ R−2 by
+(32). In the expansion, retain only the earliest and latest depths, with at most a constant times
+(1+k−i)3 choices of the intermediate ones and bounded multiplicity per depth. The contribution
+to supn Wn from this band is at most 2R w 1Cw G(xw). By Hölder and then Cauchy–Schwarz,
+3
+1Cw G(xw)
+≤ N 2
+1Cw G(xw)3 ≤ N 5
+w
+w
+w Cw
+G(xw)6 1/2
+≪ R−2
+,
+using that xw is Haar under conditional Haar on Cw. Sum the L3 norms for R ≤ T , obtaining
+O(T 1/3), and use Markov’s inequality. The union of larger bands costs O(T−2) directly by
+(32).
+18
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+The width of the transition
+The constants in (30) need not be uniform near 1/3. For the fair law the precise extra factor in
+order of magnitude is
+Nn(2−u) ≍
+n+⌊u⌋
+n
+1/3− x + n−1/2 , x= u/n, 1/4 ≤ x ≤ 1/3. (33)
+We supply the details, since simply extrapolating the fixed-ratio binomial estimate would miss
+a factor √n at the boundary.
+Let λ0 = γ− 1, a = λ0n− u, and use the same tilt as in (32). For real y put
+pk(y) = P∗(sk = ⌊γk− y⌋), Pn(y) =n
+pk(y).
+k=0
+In this range, with D = 1/3− x + n−1/2
+,
+Pn(a) ≍ pn(a)/D, Pn(a− h) ≪ (1 + h)(5/4)hPn(a) (h = 0, 1, . . .). (34)
+For the first comparison k= n− l, j= ⌊λ0k− a⌋, and the probability for j ≥ 0 is exactly
+k+j−1
+j 3k4−(k+j). Before flooring, its base-two exponential term by Stirling is
+F (k, j) = (k + j)H2(j/(k + j)) + γk− 2(k + j).
+Along j= λ0k− a, writing y= j/k, the derivative in k is log2(1 + y) + λ0 log2(1 + 1/y)− γ.
+At k= n it is comparable to 1/3− x, vanishing at x = 1/3. The second derivative is−(λ0−
+y)2/((ln 2)ky(1 + y)). It is ≤ −c/n all the way back to j = 0, and of order−1/n when l is at
+most a suﬃciently small constant times n. Flooring changes the exponent by O(1) in this latter
+range, and elsewhere only reduces it since y ≤ 1/3. Stirling thus bounds the probability ratio
+by C2−c((1/3−x)l+l2/n), absorbing any polynomial at l ≫ n by reducing c. For 0 ≤ l ≤ c1/D the
+ratio is bounded below as well, even if a is increased by any fixed constant. Summing proves
+the first comparison.
+Increasing the terminal number of zeros by one multiplies its probability by (n+j)/(4(j+1)) ≤
+5/4 when j ≥ n/4− 1. The factor 1/D increases by a ratio at most 1 + h after h such steps
+up to the central count. After reaching it use Pn(y) ≪ 1 for all y, since the tilted walk log2 Ak
+has positive drift and a finite exponential moment on both sides. After the first visit to any
+interval of length one the expected number of returns is bounded by summing an exponential
+large-deviation bound. At the last integer shift before the central count the first comparison
+gives Pn ≫ 1. This proves (34).
+In the upper proof of (31) stop at depth n and take bands with lower endpoints R = 2a−h for
+positive integers h, down to the band containing one. Now k λEk ≪ R−2Pn(a− h) because
+these are the precise total-clock slices for the band (an upper endpoint of a band is excluded).
+The same factor Pn(a− h) carries through the fifth moment and cubic integral bounds. Hence
+the L3 norms sum to O((2aPn(a))1/3) by (34). For gains ≥ 2a take the first crossing on each
+witnessing path. It lands in [a, a + λ0] in logarithmic coordinates since log2 A1 ≤ λ0 < 1. Union
+over the corresponding cylinders costs O(2−2aPn(a)). This is also the upper bound from the
+lower bands after cubing and applying Markov’s inequality.
+For the lower bound use the same selection as for (31) with 0 ≤ n− k ≤ c1/D, total
+⌊γk− a− C⌋. The rotation argument retains a fixed proportion, and each chosen depth has
+tilted mass ≫ pn(a). Equation (32) and the unit lifts give the reverse bound ≫ 2−2aPn(a).
+Multiplying by 3n and substituting pn(a) gives (33).
+19
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+1
+A distinction between counts and persistent growth. for 0 ≤ v ≤ a∗ the single-depth count obeys
+Combining (30), (31) and (33),
+lim
+n→∞
+n
+log3 #{z mod 3n : Wn(z) > 3vn}=
+1− 2v, D(v), 0 ≤ v ≤ ω/γ,
+ω/γ ≤ v ≤ a∗.
+(35)
+The two curves are tangent at ω/γ. For 0 < v < ω/γ the count exponent is strictly larger than
+the Hausdorﬀ dimension D(v) for the same upper growth rate. A large value at a given depth
+can come from an earlier large gain followed by many ordinary extensions. Infinitely many large
+values force infinitely many distinct witnessing prefixes.
+FULL RANGE
+LOWER RATES IN DETAIL
+1
+.9
+.8
+.7
+1
+.75
+.5
+.25
+0
+Single-depth
+count exponent
+Persistent
+growth
+Hausdorff dimension
+at a positive rate
+0 .08 .159 .24 .32 .369
+0 .04 .08 .12 .159
+Growth rate v
+Growth rate v
+Figure 3: The exponent for counts at one depth in (35) and the dimension at prescribed upper
+growth rate v > 0 in Theorem 5. At v = 0 the green endpoint denotes the dimension of the
+divergent set with zero growth rate. The right panel enlarges the range where the curves diﬀer.
+8 The second largest atom
+Return to q = 1/2. Put zt =−1 + 3t/2t+1 = F t
+1 (−1/2).
+Theorem 13. At depth n ≥ 5 the unique second largest atom is at zn−3 mod 3n. For n =
+1, 2, 3, 4 it is at zt with t = 0, 1, 1, 2, respectively. Moreover,
+1.462120 < L < 1.462261,
+1.100626 < lim
+Mn(zn−3) < 1.100839.
+n→∞
+(36)
+The largest limiting value at any fixed root other than−1 is 3L/4 < 1.096696, attained at every
+zt with t ≥ 1.
+Proof. The last assertion follows from (27). If there is a one-zero representation, (29) permits
+just the additional split when its position is positive. Without one, all representations together
+weigh at most j≥2 2−j = 1/2.
+Reduction to the displayed family. We prove inductively that the nonmaximal values are
+below 1.11 and identify the largest of them. The first eleven levels are checked directly. For a
+unit other than the maximum let t= v3(z + 1) < n, j= n− t, z = F t
+1 (y) with y + 1 a unit. If
+t = 0 the first gap is even, and Mn(z) = Mn(2z)/2. For t ≥ 1 departures in the first t− 1 gaps
+20
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+cost at most (L− 4/3)L as before. The other words reach F1(y). If y ≡ 0 mod 3 the gap-one
+term dies, and larger gaps cost at most L/3. If y ≡ 1 mod 3, gaps one and three contribute
+1
+2 Mj (2y) + 1
+4 Mj (1 + 4y).
+Gaps 5 mod 6 give a nonunit and the other gaps cost at most (5/252)L. Unless y ≡ −1/2 mod 3j
+,
+neither argument in the display is maximal. Thus away from zt the total is bounded by
+3
+4 (1.11) + (L− 4/3 + 5/252)L < 1.06 (37)
+using the bound for L proved below independently of this induction. The cases t = 0 and 3 | y
+give smaller bounds.
+One tree for all remaining candidates. Let T consist of the empty word and all finite
+paths from−1 leaving its loop immediately. Include sterile endpoints. Write h for a path’s
+depth, a = sh− h, x for the final magnitude, w = 2−a for its weight, and Y = 2a−1
+− x for
+nonempty paths. Then T w = L by the departure identity. The same path is legal at zh and
+its endpoint there is Y . For t ≥ 1 separate the departure by the number h of steps still to be
+taken through depth t, including the departing step. This gives
+Mt+j (zt) = 3
+4 Lj +
+wMj (Y ). (38)
+T , 1≤h≤t
+x̸=3
+The all-ones prefix gives Mj (−1/2) = Lj /2. The only path to magnitude three is the single gap
+three, giving Y=−1 with weight 1/4. The right side is increasing in the weak sense with t and
+has a finite limit. For t = 0 use Lj /2.
+Certifying the omitted mass. Keep the subtree on which magnitudes never exceed B=
+8 000 000. At a unit x begin with gap one for x ≡ 1 mod 3 or two for x ≡ 2 mod 3, except that
+at one we start with gap three. Successive children are y = (2g x + 1)/3 and 4y− 1, with the
+weight divided by four. Stop at the first omitted child y0. All omitted children at this parent
+have yi ≤ 4B 4i and weights v0 4−i including the path to them. Their subtrees are disjoint as
+word sets. For K = 11, Ti = 74 + 5i, r0 = 7/10, put
+E0 = 24B
+mrm
+0 + 2−74
+.
+m>74
+The sum beyond Ti of Mm(−yi) is at most E0 by (22), since 4r5
+0 (80/75) < 1 bounds the term
+ratios after shifting by five. For i < 8 bound the whole continuation, including the omitted child
+itself, by
+K
+m=0
+Mm(−yi) + 3
+2 (Ti− K)UK (−yi) + E0. (39)
+For i ≥ 8 use 1 + 3
+2 Ti + E0 and sum the geometric weights exactly. This uses only Theorem 7.
+Finite comparisons. The attached maximum.py yields 780 226 retained nodes through depth
+127. With the rounding below, the retained lower sum L− and the full upper sum L+ satisfy
+1.462120 < L− ≤ L ≤ L+ < 1.462261, L+− L− < .000141.
+For 1 ≤ j ≤ 9 let Cj (n) be the lower sum in (38) at t= n− j, using retained nodes only. For
+n ≥ 12,
+0 ≤ Mn(zn−j )− Cj (n) < .000212,
+min
+(C3(n)− Cj (n)) > .0002145. n≥12, 1≤j≤9
+j̸=3
+(40)
+21
+Proof and finite checks / 15 December 2026
+PRINCIPIA / COLLATZ The ternary Syracuse law
+The first line uses 3/2 times the missing weight plus rounding on the short tables. For the
+second, checking through n = 137 suﬃces since all sums then stabilize. The smallest gap occurs
+at (n, j) = (14, 2). For j ≥ 10, Mj (Y ) ≤ LU9(Y ) yields
+Mn(zn−j ) ≤ L+
+   3
+4 +
+retained, h≥1
+x̸=3
+w−U +
+9 (Y ) + L+− L−
+   < 1.099136 < C3(12)
+using lower weights and upper table values. Here n ≥ 12. The stabilized C3 is between 1.100626
+and 1.100627. Together with (37) and (40) these inequalities close the induction, including its
+1.11 ceiling, and prove both limits in (36).
+For clarity, the second computation uses lower tables in units of 1/S with S = 248. In (23)
+start at zero, take 80 preparatory steps and store the next complete cycle, flooring each halving.
+The initial tail is less than one unit using the trivial bound 211, the cumulative halving loss is
+less than one unit, and earlier errors cost a factor at most two. Thus the level-k errors in units
+satisfy e0 = 0, ek+1 ≤ 2ek + 2. Round each retained weight down, adding one unit per node
+to the upper bound. Round exit weights, E0 and (39) upward. For (40) the total allowance is
+2e9/S + 3
+2 (L+− L−). The scripts use integer arithmetic for every comparison.
+Independent check and reproduction. A second implementation, second_check.py, gen-
+erates legal children by division with remainder and checks that retained endpoints are distinct.
+It takes B = 8 200 000, prices the first ten omitted children separately, and uses the ratio 9/13
+in (22). The weights in the tree have denominator dividing 2256. The short tables are bounded
+in both directions by atoms.py in units of 2−70. This gives 799 882 retained nodes and 5 334 230
+individual prices for omitted branches. Outward rounding gives
+1.462122362110 ≤ L ≤ 1.462257393216,
+1.100627559280 ≤ lim
+Mn(zn−3) ≤ 1.100825009513.
+n
+The least certified margin after all errors in the finite comparisons for n ≥ 12, j ≤ 9 occurs at
+n = 14 and exceeds 0.00001686.
+The attached source archive contains the paper, figures, and four checks. Run python -B
+replay.py with Python 3.10 or later and assertions enabled. The arithmetic needs only the
+standard library. The last check tests 43 757 zero tuples, 6 415 inverse endpoints and 20 short
+comparisons for (38). The computations verify the stated finite inequalities and identities. All
+infinite tails and inductions are justified in the text.
+22
+Proof and finite checks / 15 December 2026
