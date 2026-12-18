@@ -40,22 +40,22 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 ## The list
 
 ### 1. David Leen (independent; no affiliation public) — score 16.4, rank 1 of 401
-- **In the graph.** <!-- kg:line leen -->David Leen: 7 papers · cited in 175 project notes · 6 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-leen<!-- /kg:line -->
+- **In the graph.** <!-- kg:line leen -->David Leen: 7 papers · cited in 212 project notes · 6 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-leen<!-- /kg:line -->
 - **Works.** "Exact rates in Collatz synchronization", Zenodo 10.5281/zenodo.23268750 (2026), https://doi.org/10.5281/zenodo.23268750 . "Quantitative synchronization of Collatz trajectories", Zenodo 10.5281/zenodo.23268755. "Late synchronization and the geometry of Collatz families", 10.5281/zenodo.23268752. Also "Gao's dyadic density-one coalescence conjecture", 10.5281/zenodo.23268761.
 - **Our use.** Pair coalescence and absorption: the pair chain row and the a.e.-absorption row of docs/ROSETTA.md (Leen cited as the Same-status source); canonical pair process, k^(-1/2) survival rate (work/lit-nullset/LIT.md items 1 and 4). Mentioned in about 58 cached notes; e.g. n-4a703cfe73 (Leen pair estimate behind the E8 angular target), n-fd2ca7adb0 (Leen's family partition law and capacity for the H1 pair states).
 - **Why likely to respond.** The most-used recent author we have, working on exactly our pair-walk question, and he is already tracking Said Duran's and others' parallel results (his Gao paper credits Duran). Small independent community.
 - **Caveat.** Unrefereed; states AI assistance; Lean parts not public (LIT.md item 1). Treat as a strong source to be checked, not a settled one.
 
 ### 2. Omar Javier Said Duran (no affiliation public) — 12.0, rank 10
-- **In the graph.** <!-- kg:line said-duran -->Omar Javier Said Duran: 5 papers · cited in 25 project notes · 1 Lean file · 10 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
+- **In the graph.** <!-- kg:line said-duran -->Omar Javier Said Duran: 5 papers · cited in 28 project notes · 1 Lean file · 10 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
 - **Works.** "Consecutive integers coalesce with density one under the Collatz map: a formally verified proof of a conjecture of Gao", Zenodo 10.5281/zenodo.23003523 (2026). "Balanced merging of consecutive integers under the maps (qx+r)/2", 10.5281/zenodo.25061680. "A formally verified balance criterion for Gao's question...", 10.5281/zenodo.25058808.
 - **Our use.** Consecutive-integer comparisons and pair coalescence, with Lean: the "a.e. absorption of the pair chain" Rosetta row; n-2d7e267995 (literature for the pair form), the `Merged` rows. Leen credits him with the first public proof of Gao's density-one statement.
 - **Why likely to respond.** Closest match to "consecutive integers plus Lean", prolific in 2026, writes about balanced merging in the (qx+r)/2 family (our worlds).
 - **Caveat.** Zenodo only, no refereed version; formal-verification claims should be checked in the repo before leaning on them; may be AI-assisted (the Lean claims are the selling point, read the statement).
 
 ### 3. Olivier Rozier and Claude Terracol (independent researchers; no affiliation recorded) — 12.9, rank 3
-- **In the graph.** <!-- kg:line rozier -->Olivier Rozier: 3 papers · cited in 31 project notes · 3 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rozier<!-- /kg:line -->
-- **In the graph.** <!-- kg:line terracol -->Claude Terracol: 1 paper · cited in 28 project notes · 3 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terracol<!-- /kg:line -->
+- **In the graph.** <!-- kg:line rozier -->Olivier Rozier: 3 papers · cited in 46 project notes · 2 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rozier<!-- /kg:line -->
+- **In the graph.** <!-- kg:line terracol -->Claude Terracol: 1 paper · cited in 42 project notes · 2 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terracol<!-- /kg:line -->
 - **Works.** Rozier, Terracol, "Paradoxical behavior in Collatz sequences", Discrete Math. (2026), arXiv:2502.00948. Rozier, "Parity Sequences of the 3x+1 Map on the 2-adic Integers and Euclidean Embedding", arXiv:1805.00133. Rozier, "The 3x+1 problem: a lower bound hypothesis", Funct. Approx. Comment. Math. (2017), https://doi.org/10.7169/facm/1583 .
 - **Our use.** 2-adic conjugacy of the parity map and stay-up sets: n-c732f02d23 (close reading of Rozier-Terracol paradoxical sequences vs our stay-up set S); also cited in n-e0d7744c9e (literature map). Matches the project's 2-adic residue-class and parity-vector viewpoint.
 - **Why likely to respond.** Refereed, recent, narrow and non-famous, long-term in this exact corner.
@@ -69,30 +69,30 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 - **Caveat.** Mostly arXiv preprints (Part II appeared in a journal); heavy machinery, so a reviewer would need to target a single statement.
 
 ### 5. Felipe Concalves, Rachel Greenfeld, José Madrid ("GGM"; affiliations not recorded) — Madrid 10.0, rank 18
-- **In the graph.** <!-- kg:line goncalves -->Felipe Gonçalves: 1 paper · cited in 12 project notes · 4 Lean files · 20 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-goncalves<!-- /kg:line -->
-- **In the graph.** <!-- kg:line greenfeld -->Rachel Greenfeld: 1 paper · cited in 12 project notes · 4 Lean files · 20 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-greenfeld<!-- /kg:line -->
-- **In the graph.** <!-- kg:line madrid -->José Madrid: 1 paper · cited in 11 project notes · 4 Lean files · 6 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-madrid<!-- /kg:line -->
+- **In the graph.** <!-- kg:line goncalves -->Felipe Gonçalves: 1 paper · cited in 12 project notes · 3 Lean files · 20 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-goncalves<!-- /kg:line -->
+- **In the graph.** <!-- kg:line greenfeld -->Rachel Greenfeld: 1 paper · cited in 12 project notes · 3 Lean files · 20 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-greenfeld<!-- /kg:line -->
+- **In the graph.** <!-- kg:line madrid -->José Madrid: 1 paper · cited in 11 project notes · 3 Lean files · 6 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-madrid<!-- /kg:line -->
 - **Work.** "Generalized Collatz maps with almost bounded orbits", Indiana Univ. Math. J. (2025), arXiv:2111.06170.
 - **Our use.** Rosetta rows "Tao-type almost-all statement in world d" and "offset law of a forest/ray" (both Same, ref n-ff874d07b3). Notes: n-ff874d07b3, n-e0d7744c9e.
 - **Why likely to respond.** Refereed; the exact generalisation (dividing by p, multiplying by q) our worlds need; harmonic-analysis authors who are not tied to Collatz reputations.
 - **Caveat.** Rank score for Greenfeld is low (3.0) only because of an author-parsing quirk in the index ("Concalves" is a corpus spelling); check spelling and affiliation before any approach. Authors may consider the problem done.
 
 ### 6. Aleksei Novgorodtsev (no affiliation public) — 13.0, rank 2
-- **In the graph.** <!-- kg:line novgorodtsev -->Aleksei Novgorodtsev: 1 paper · cited in 7 project notes · 2 Lean files · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-novgorodtsev<!-- /kg:line -->
+- **In the graph.** <!-- kg:line novgorodtsev -->Aleksei Novgorodtsev: 1 paper · cited in 11 project notes · 2 Lean files · 7 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-novgorodtsev<!-- /kg:line -->
 - **Work.** "Exact Synchronized Coalescence Clocks and Peak-Envelope Transfer for a Positive-Density Family of Consecutive Collatz Trajectories", Zenodo 10.5281/zenodo.21848912 (2026), https://doi.org/10.5281/zenodo.21848912 .
 - **Our use.** "Merge clock" rows of Rosetta (Same); n-cf425f0e2c (merge clock and Yolcu-Aaronson-Heule rewriting vs our pumps); n-94514c1ab2. Extends LaDue's criterion into dyadic coordinates.
 - **Why likely to respond.** One short paper, recent, directly the same criterion; likely happy to be asked.
 - **Caveat.** Single unrefereed Zenodo item; no other output found, could be a pseudonym.
 
 ### 7. Hiroyuki Nashida (no affiliation public) — 12.3, rank 7
-- **In the graph.** <!-- kg:line nashida -->Hiroyuki Nashida: 2 papers · cited in 20 project notes · 5 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-nashida<!-- /kg:line -->
+- **In the graph.** <!-- kg:line nashida -->Hiroyuki Nashida: 3 papers · cited in 24 project notes · 6 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-nashida<!-- /kg:line -->
 - **Works.** "Expanding cycles are not enough: a dichotomy for termination certificates of generalized Collatz maps", Zenodo 10.5281/zenodo.23081447; "Dimension-free barriers for matrix interpretations of the Collatz rewriting system...", 10.5281/zenodo.23081491; "A power-saving bound, uniform in the endpoint, for Collatz orbits that stay above a fixed barrier", 10.5281/zenodo.22986670 (all 2026).
 - **Our use.** Finite certificates and rewriting termination: the "matrix rule removal" Rosetta row (with Yolcu-Aaronson-Heule, list 1), "interpretation barriers"; also mirrored by Merle's "mirror barrier" paper. n-cf425f0e2c, n-3975e50522.
 - **Why likely to respond.** Proves impossibility results, not claims of victory, which matches our barrier-first habit and the tone of our notes.
 - **Caveat.** Unrefereed Zenodo; AI-assisted flag appears on neighbouring items by the same corpus detection (5 papers flagged, treat as likely).
 
 ### 8. Eric Merle (no affiliation public) — 11.3, rank 12
-- **In the graph.** <!-- kg:line merle -->Eric Merle: 1 paper · cited in 43 project notes · 8 Lean files · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-merle<!-- /kg:line -->
+- **In the graph.** <!-- kg:line merle -->Eric Merle: 1 paper · cited in 43 project notes · 10 Lean files · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-merle<!-- /kg:line -->
 - **Works.** "A mirror barrier: without a lower bound, staged valuation certificates still cannot rule out cycles of the 3x+1 map", Zenodo 10.5281/zenodo.24059252 (2026); "One Obstruction, Three Faces: Merle Lean stack", 10.5281/zenodo.23498095 (Lean 4 formalisations of Halbeisen-Hungerbuhler 1997, Lagarias 1990 and others); "Minor errata to Halbeisen-Hungerbuhler (1997) and Lagarias (1990)...", Zenodo 2026.
 - **Our use.** Lean formalisation of classical cycle facts; mentioned in about 38 notes (e.g. n-3b3d42b96d cycle words and Diophantine bounds, n-f05cd4f979). Complements list 1's note about auditing the Lean m-cycle repositories.
 - **Why likely to respond.** Finds and reports errata in classical papers; a natural reviewer of our cycle-half Lean statements.
@@ -106,21 +106,21 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 - **Caveat.** Check whether the platform account `kolpakovale` and this author are the same person before assuming so (I did not verify); the two papers are unrefereed preprints.
 
 ### 10. Manuel Inselmann (no affiliation public) — 12.8, rank 4
-- **In the graph.** <!-- kg:line inselmann -->Manuel Inselmann: 2 papers · cited in 73 project notes · 10 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-inselmann<!-- /kg:line -->
+- **In the graph.** <!-- kg:line inselmann -->Manuel Inselmann: 2 papers · cited in 76 project notes · 10 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-inselmann<!-- /kg:line -->
 - **Works.** "An approximation of the Collatz map and a lower bound for the average total stopping time", arXiv:2402.03276; "Almost all orbits of an analogue of the Collatz map on the reals attain bounded values", arXiv:2401.17241; "On the average stopping time of the Collatz map in F_2[x]", arXiv:2401.12781 (SSRN 2025).
 - **Our use.** Stopping-time density and Tao-style almost-all, cited in about 39 notes (e.g. n-99928fe75d audit of persistent minimum reductions).
 - **Why likely to respond.** Focused independent author with real theorems on stopping-time averages.
 - **Caveat.** Preprints only (no journal found); relation to Alon-Behajaina-Paran's F_2[x] paper is not checked.
 
 ### 11. Mark D. LaDue (affiliation not recorded) — 10.7, rank 13
-- **In the graph.** <!-- kg:line ladue -->Mark D. LaDue: 1 paper · cited in 8 project notes · 1 Lean file · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-ladue<!-- /kg:line -->
+- **In the graph.** <!-- kg:line ladue -->Mark D. LaDue: 1 paper · cited in 10 project notes · 4 Lean files · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-ladue<!-- /kg:line -->
 - **Work.** "Clusters of Integers With Equal Total Stopping Times in the 3x+1 Problem", Fibonacci Quarterly (2018), arXiv:1709.02979.
 - **Our use.** Rosetta rows "contact", "Merged", "merge clock", "absorption", "charge law" (Same status; LaDue is the external anchor). n-cf425f0e2c, n-b686dcd6b8 (charge law).
 - **Why likely to respond.** Refereed; the original source of the criterion Novgorodtsev translated; likely flattered.
 - **Caveat.** Older (2017) and apparently not active in Collatz since; may have left the area.
 
 ### 12. Oleg Vasilyev (no affiliation public) — 11.7, rank 11
-- **In the graph.** <!-- kg:line vasilyev -->Oleg Vasilyev: 2 papers · cited in 14 project notes · 6 Lean files · 7 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-vasilyev<!-- /kg:line -->
+- **In the graph.** <!-- kg:line vasilyev -->Oleg Vasilyev: 2 papers · cited in 23 project notes · 6 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-vasilyev<!-- /kg:line -->
 - **Works.** "Up or down at every integer: Collatz-type maps of arbitrary sets and the up-down graph", arXiv:2611.20344; "Up or down by half: a family of Collatz-type maps", arXiv:2611.10311; "Real step maps: a Terras theorem and a map whose orbits almost all diverge", arXiv:2612.13882 (all 2026).
 - **Our use.** Mahler comparisons and the worlds picture (n-c6780e3319, HV18 audit); a sibling-map family that gives test cases for our world-transfer claims.
 - **Why likely to respond.** Three fresh arXiv papers, building directly on Terras.
@@ -150,14 +150,14 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 - **Caveat.** Low score because the corpus links him weakly; the match is conceptual, not result-by-result.
 
 ### 16. Tristan Stérin (Maynooth University) — 8.7, rank 34
-- **In the graph.** <!-- kg:line sterin -->Tristan Stérin: 2 papers · cited in 1 project note · 1 follow-up note citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-sterin<!-- /kg:line -->
+- **In the graph.** <!-- kg:line sterin -->Tristan Stérin: 2 papers · cited in 2 project notes · 1 follow-up note citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-sterin<!-- /kg:line -->
 - **Work.** "Binary Expression of Ancestors in the Collatz Graph", Lecture Notes in Computer Science (RP 2019), arXiv:1907.00775.
 - **Our use.** Predecessor trees and the mod-2^k graph viewpoint (De Bruijn rows of Rosetta).
 - **Why likely to respond.** Refereed, with a strong automata and computing background.
 - **Caveat.** Paper is from 2019; he moved to DNA-computing and tiling, so likelihood of renewed interest is modest.
 
 ### 17. Tyler B. Hughes (mathdiscoveries.org; no affiliation public) — 10.5, rank 14
-- **In the graph.** <!-- kg:line hughes -->Tyler B. Hughes: 2 papers · cited in 9 project notes · 1 Lean file · 6 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-hughes<!-- /kg:line -->
+- **In the graph.** <!-- kg:line hughes -->Tyler B. Hughes: 2 papers · cited in 9 project notes · 6 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-hughes<!-- /kg:line -->
 - **Works.** "Almost-Bounded Orbits in Natural Density for the Decimal Last-Digit Ouroboros Map (with a Lean 4 Formalization for Classical Collatz)", Zenodo 10.5281/zenodo.25102049; "Breaking the One-Window Barrier for Classical Collatz Infinite Stopping Times", 10.5281/zenodo.24758732 (2026).
 - **Our use.** n-ff874d07b3 reads his Lean statement and compares with Tao's template; Rosetta row "class X(p,Q)" (Cousin).
 - **Why likely to respond.** Posts Lean sources and a prior-work log publicly, so presumably open to review.
@@ -185,7 +185,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 - **Caveat.** Preprint; claims are partial (two of three conjectures), so use as targeted.
 
 ### 21. Roy Burson (California State University, Northridge) — 10.0, rank 17
-- **In the graph.** <!-- kg:line burson -->Roy Burson: 2 papers · cited in 25 project notes · 7 Lean files · 9 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-burson<!-- /kg:line -->
+- **In the graph.** <!-- kg:line burson -->Roy Burson: 2 papers · cited in 26 project notes · 7 Lean files · 11 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-burson<!-- /kg:line -->
 - **Work.** "Integer Representations and Trajectories of the 3x+1 Problem", arXiv:1906.10566 (2019).
 - **Our use.** "Shortcut map" and "tower jump, crest link" rows (Cousin and Same); n-c732f02d23 (Burson's odd link is the tower jump), about 14 notes.
 - **Why likely to respond.** Active academic in a university; his link reduction is cited repeatedly in our pair-form note.
@@ -210,16 +210,16 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ## Near misses (considered, not in top list)
 - **Idris Ali Shaik** (score 12.2): four SSRN/Zenodo papers on natural-density descent, n-856c14c67c audits them (E8/E4 density inputs). Dropped because the notes audit raises reliability concerns and all output is unrefereed single-author.
-  - In the graph: <!-- kg:line shaik -->Idris Ali Shaik: 2 papers · cited in 37 project notes · 8 Lean files · 21 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-shaik<!-- /kg:line -->
+  - In the graph: <!-- kg:line shaik -->Idris Ali Shaik: 2 papers · cited in 41 project notes · 7 Lean files · 18 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-shaik<!-- /kg:line -->
 - **Jean-Louis Verger-Gaugry** (Universite Savoie Mont Blanc / Grenoble): refereed S-unit paper (UDT 2026), but his result is conditional on divergent trajectories; more senior; weak link to our fronts.
   - In the graph: <!-- kg:line verger-gaugry -->Jean-Louis Verger-Gaugry: 3 papers · cited in 10 project notes · 2 Lean files · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-verger-gaugry<!-- /kg:line -->
 - **Shalom Eliahou** (CNRS, Universite du Littoral): active (rational-base-3/2 papers with Andrieu and Vivion, Math. Comp. 2026) but senior, penalised; Rosetta row "Barrier 6" cites his 1993 cycle paper.
-  - In the graph: <!-- kg:line eliahou -->Shalom Eliahou: 4 papers · cited in 45 project notes · 2 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-eliahou<!-- /kg:line -->
+  - In the graph: <!-- kg:line eliahou -->Shalom Eliahou: 4 papers · cited in 48 project notes · 4 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-eliahou<!-- /kg:line -->
 - **Mike Winkler**: older arXiv:1709.03385 coefficient stopping time; cited in two Rosetta rows; not recently active in the corpus.
   - In the graph: <!-- kg:line winkler -->Mike Winkler: 4 papers · cited in 9 project notes · 2 Lean files · 7 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-winkler<!-- /kg:line -->
 - **Marcus Elia and Amanda Tucker**: arXiv:1511.09141 consecutive integers and Garner's conjecture; early-career paper from 2015, probably left the area.
-  - In the graph: <!-- kg:line elia -->Marcus Elia: 1 paper · cited in 4 project notes · 5 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-elia<!-- /kg:line -->
-  - In the graph: <!-- kg:line tucker -->Amanda Tucker: 1 paper · cited in 4 project notes · 5 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-tucker<!-- /kg:line -->
+  - In the graph: <!-- kg:line elia -->Marcus Elia: 1 paper · cited in 4 project notes · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-elia<!-- /kg:line -->
+  - In the graph: <!-- kg:line tucker -->Amanda Tucker: 1 paper · cited in 4 project notes · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-tucker<!-- /kg:line -->
 - **Sebastian Angermund**: arXiv:2506.19115 two-operator calculus for arithmetic progressions; related to our rays, in the library, but no note use.
   - In the graph: <!-- kg:line angermund -->Sebastian Angermund: 1 paper · cited in 8 project notes · 1 Lean file · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-angermund<!-- /kg:line -->
 - **Salone** (HAL 2026, pair (y, 3y+2) thin exponential families): relevant (LIT.md item 5) but only a single HAL preprint, full name not in the corpus; look it up before listing.
@@ -249,6 +249,6 @@ The user asked that these two go on the invite list. Both published, days before
 - **Qiyuan (Alex) Gu** (no affiliation public). "Nontrivial Collatz cycles have at least 170 local minima" (Zenodo doi:10.5281/zenodo.25225225, with the m ≤ 169 version doi:10.5281/zenodo.25217463; preprints, CC BY 4.0). Same endpoint as @ChristianKudeba's 170-minima Lean line, from different inputs; relies on Bařina's 2^71 bound. Missed by the ranking above because `rank.py` drops surnames under 4 letters. Project notes: n-2185720e01 (prior-art matches, 16 Dec), Kudeba's chain (n-012906d32a, n-221245c85d).
   - In the graph: <!-- kg:line gu-qiyuan -->Qiyuan (Alex) Gu: 2 papers · cited in 14 project notes · 4 Lean files · 2 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-gu-qiyuan<!-- /kg:line -->
 - **Omar Javier Said Duran**, already #4 above. Moved up in priority: "Merging with smaller numbers in the Collatz problem: a Lean-verified residue-class certificate" (Zenodo doi:10.5281/zenodo.25173188, 13 Dec 2026, preprint), with Thm 3.3 in Lean and a no-merging-rule theorem for classes N ≡ −1 mod 2^a. He is the author most directly aligned with the project's Lean-first way of working. Project note: n-2185720e01.
-  - In the graph: <!-- kg:line said-duran -->Omar Javier Said Duran: 5 papers · cited in 25 project notes · 1 Lean file · 10 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
+  - In the graph: <!-- kg:line said-duran -->Omar Javier Said Duran: 5 papers · cited in 28 project notes · 1 Lean file · 10 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
 
 Both: public professional identity only, nobody contacted yet; the user decides who and when.
