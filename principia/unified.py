@@ -125,12 +125,22 @@ def fold(s):
     return textfold.fts_text(s or "")
 
 
-def terms_of(q):
+def terms_of(q, joined=False):
     """Query -> FTS terms (folded the same way as the index; stopwords and 1-letter words dropped)."""
     out = []
-    for w in re.findall(r"[\w]+", textfold.canon(q or "")):
+    c = textfold.canon(q or "")
+    for w in re.findall(r"[\w]+", c):
         if (len(w) >= 2 or w.isdigit()) and w not in STOP and w not in out:
             out.append(w)
+    if joined:  # a query made only of hyphenated words: pro-etale also finds "proetale" (#277). Mixed queries keep their
+        # terms (adding "artinrees" to "Artin-Rees lemma Lean" pushed the expected hit from 1 to 4); only the match
+        # expression gets these, never the phrase bonus
+        hy = re.findall(r"(?<![\w-])[^\W\d_]+(?:-[^\W\d_]+)+(?![\w-])", c)
+        if hy and all(w in {x for h in hy for x in h.split("-")} for w in out):
+            for h in hy:
+                j = h.replace("-", "")
+                if j not in out:
+                    out.append(j)
     return out
 
 
@@ -142,6 +152,17 @@ def _term(t):
     if len(parts) <= 1:
         return '"' + t.replace('"', " ") + '"'
     return "(" + " AND ".join('"' + x + '"' for x in parts) + ")"
+
+
+def qparse_split(q, filters=None):
+    from principia import qparse
+    return qparse.split(q, filters)
+
+
+def _phrase(text):
+    """One FTS5 phrase for operator text (folded like the index); "" when it has no word."""
+    t = " ".join(re.findall(r"[^\W_]+", textfold.canon(text or "")))
+    return '"' + t + '"' if t else ""
 
 
 def match_expr(terms, phrase=False):
@@ -1257,6 +1278,22 @@ class Index:
         if f.get("before"):  # strict upper bound on the date (notes carry minutes: extra.dt)
             where.append("COALESCE(json_extract(r.extra,'$.dt'), r.date) < ?")
             args.append(str(f["before"]))
+        # search operators (principia/qparse.py): "phrase" required, -word excluded, title:x, author:x
+        for key, neg in (("phrases", ""), ("exclude", "NOT ")):
+            for ph in f.get(key) or []:
+                e = _phrase(ph)
+                if e:
+                    where.append(f"{neg}(r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?) OR r.id IN "
+                                 "(SELECT c.rid FROM body JOIN chunks c ON c.rowid=body.rowid WHERE body MATCH ?))")
+                    args += [e, e]
+        for ph in f.get("title_has") or []:
+            e = _phrase(ph)
+            if e:
+                where.append("r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?)")
+                args.append("title : " + e)
+        for au in f.get("author_has") or []:
+            where.append("r.authors LIKE ? ESCAPE '\\'")
+            args.append("%" + re.sub(r"([%_\\])", r"\\\1", au.strip()) + "%")
         return where, args
 
     def vocab_df(self, stems):
@@ -1298,15 +1335,15 @@ class Index:
                             "WHERE r.id=? AND r.source='notes'", ("notes:" + nid,)).fetchone()
         return tuple(r) if r else None
 
-    def lookup(self, scheme, value, limit=20):
-        """Records holding this id, then records linking to it (mentions/same_as)."""
+    def lookup(self, scheme, value, limit=20, mentions=True):
+        """Records holding this id, then (mentions=True) records linking to it (mentions/same_as)."""
         rows = list(self.db.execute("SELECT r.* FROM idmap m JOIN records r ON r.id=m.rid WHERE m.scheme=? AND m.value=? "
                                     "LIMIT ?", (scheme, value, limit)))
         if scheme == "lean" and not rows:
             rows = list(self.db.execute("SELECT r.* FROM idmap m JOIN records r ON r.id=m.rid WHERE m.scheme='lean' AND "
                                         "m.value LIKE ? LIMIT ?", ("%." + value, limit)))
         pre = {"openalex": "oa"}.get(scheme, scheme)
-        refs = list(self.db.execute("SELECT r.*, l.rel AS rel FROM links l JOIN records r ON r.id=l.src WHERE l.dst IN (?,?) "
+        refs = [] if not mentions else list(self.db.execute("SELECT r.*, l.rel AS rel FROM links l JOIN records r ON r.id=l.src WHERE l.dst IN (?,?) "
                                     "LIMIT ?", (f"{scheme}:{value}", f"{pre}:{value}", limit)))
         have = {r["id"] for r in rows}
         # the record that holds the id, best first (a refereed paper before its ccc card), same_as twins joined into it
@@ -1380,7 +1417,8 @@ class Index:
     def decimal_rows(self, q, f):
         """{rowid: bonus} for records holding a decimal of the query (0.84 -> the phrase "0 84"; the tokenizer splits on
         the point, so the two halves alone match every "0" and every "84")."""
-        decs = list(dict.fromkeys(re.findall(r"(?<![\w.])\d+\.\d+(?![\w.])", textfold.canon(q or ""))))[:4]
+        from principia import numtok
+        decs = list(dict.fromkeys(re.findall(r"(?<![\w.])\d+\.\d+(?![\w.])", numtok.comma_decimals(textfold.canon(q or "")))))[:4]
         from principia import unified_parts
         if not DEC_BONUS or not decs or unified_parts.active(self):  # v2 has the numeric-token field instead
             return {}
@@ -1395,7 +1433,8 @@ class Index:
         return out
 
     def search(self, q, n=10, filters=None, collapse=True, pool=300, qw=None):
-        from principia import numtok, unified_parts
+        from principia import numtok, qparse, unified_parts
+        q, filters = qparse.split(q, filters)
         self._qnum = numtok.tokens(q) if unified_parts.active(self) else ()
         try:
             return self._search(q, n, filters, collapse, pool, qw)
@@ -1407,13 +1446,14 @@ class Index:
         terms = terms_of(q)[:MAXTERMS]
         if not terms:
             return []
+        mterms = terms_of(q, joined=True)[:MAXTERMS + 2]
         qw = QW if qw is None else qw
         try:
-            rec = self.rec_scores(terms, f, pool)
+            rec = self.rec_scores(mterms, f, pool)
             if HQ_K:  # strong papers that rank low on keywords alone still reach the reranker
-                for k, v in self.rec_scores(terms, f, int(HQ_K), hq=True).items():
+                for k, v in self.rec_scores(mterms, f, int(HQ_K), hq=True).items():
                     rec.setdefault(k, v)
-            rare = sorted(terms, key=self.idf)[:BODYTERMS] if len(terms) > BODYTERMS else terms
+            rare = sorted(mterms, key=self.idf)[:BODYTERMS] if len(mterms) > BODYTERMS else mterms
             body = self.body_scores(rare, f, pool * 3)
             phr = self.phrase_rows(terms, f)
             dec = self.decimal_rows(q, f)
@@ -1437,7 +1477,8 @@ class Index:
             for row in self.db.execute(f"SELECT * FROM records WHERE rowid IN ({','.join('?' * len(part))})", part):
                 qrows[row["rowid"]] = row
         res = []
-        lean_q = bool(LEAN_INTENT) and "lean" in terms and not (_csv(f.get("kind")) or _csv(f.get("type")))
+        from principia import intent
+        lean_q = bool(LEAN_INTENT) and intent.classify(q) == "lean" and not (_csv(f.get("kind")) or _csv(f.get("type")))
         for ts, rowid in scored:
             r = qrows[rowid]
             w = 1 + LEAN_INTENT if lean_q and (r["kind"] == "formal" or r["subkind"] == "lean-file") else 1
@@ -1511,6 +1552,7 @@ class Index:
 
     def count(self, q, filters=None, pool=2000):
         """Number of records (collapsed groups not merged) matching q under filters: for the footer hints."""
+        q, filters = qparse_split(q, filters)
         terms = terms_of(q)[:MAXTERMS]
         if not terms:
             return 0
@@ -1520,6 +1562,7 @@ class Index:
             return 0
 
     def kind_counts(self, q, filters=None, pool=2000):
+        q, filters = qparse_split(q, filters)
         terms = terms_of(q)[:MAXTERMS]
         if not terms:
             return {}
@@ -1683,6 +1726,7 @@ def engine():
 
 
 def source_counts(ix, q, filters=None, pool=3000):
+    q, filters = qparse_split(q, filters)
     terms = terms_of(q)[:MAXTERMS]
     if not terms:
         return {}, {}
@@ -1706,8 +1750,8 @@ def local_search(q, n=8, filters=None, path=None):
     try:
         hits = []
         pid = idents.parse(q)
-        if pid:
-            hits = ix.lookup(*pid, limit=n)
+        if pid:  # intent "id": the id map only; records that merely mention the id (memos, notes) follow only when nothing holds it
+            hits = ix.lookup(*pid, limit=n, mentions=False) or ix.lookup(*pid, limit=n)
         elif re.fullmatch(r"[A-Z][\w']*(?:\.[\w']+)*", q.strip()) and ("." in q or re.search(r"[a-z][A-Z]", q)):
             hits = ix.lookup("lean", q.strip(), limit=3)  # a Lean-looking name: exact declarations first
         have = {h["id"] for h in hits}
@@ -1724,6 +1768,10 @@ def local_search(q, n=8, filters=None, path=None):
             shown[h["source"]] = shown.get(h["source"], 0) + 1 + len(h.get("also") or [])
         hidden = {s: c - shown.get(s, 0) for s, c in ran.items() if c - shown.get(s, 0) > 0}
         hint = ""
+        if pid and hits:
+            more = len(ix.lookup(*pid, limit=50)) - len(hits)
+            if more > 0:
+                hint = f"{more} more records link to or mention this id (not shown for an id lookup)"
         if not (filters or {}).get("kind") and kinds:
             shown_k = {}
             for h in hits:
@@ -1841,5 +1889,32 @@ def merge_live(q, local_hits, remote, path=None):
         ix.close()
     loc = [h for h in local_hits if not str(h.get("source", "")).startswith("CACHE")]
     cache = [h for h in local_hits if str(h.get("source", "")).startswith("CACHE")]
-    both = sorted(loc + remote, key=lambda h: -(h.get("score") or 0.0))
+    if os.environ.get("PRINCIPIA_LIT_FUSION", "rrf") == "fit":  # the old order: by the fitted score
+        both = sorted(loc + remote, key=lambda h: -(h.get("score") or 0.0))
+    else:
+        both = rank_fusion(loc, remote)
     return both + cache
+
+
+RRF_K = 10.0  # rank-fusion constant for lit all: 1/(K+rank); small K keeps the top of each list apart from its tail
+
+
+def rank_fusion(local, remote):
+    """Reciprocal rank fusion (#290, P10): the local list (already ranked by the index) and each live source's list (in
+    the order its source gave) are merged by 1/(RRF_K + rank), times the record's quality factor (trust, red flags: the
+    `score` / text-score ratio). Scores of different engines are never compared. A live hit that shares no word with the
+    query (fitted score 0) goes after everything that does."""
+    fused, per_src = [], {}
+    for i, h in enumerate(local, 1):
+        fused.append((1.0 / (RRF_K + i), -i, h))
+    for h in remote:
+        src = (h.get("source") or "").split("+")[0]
+        per_src[src] = per_src.get(src, 0) + 1
+        r = per_src[src]
+        w = 1.0 / (RRF_K + r) if (h.get("score") or 0) > 0 else 0.0
+        trust_q = TRUST_Q.get((h.get("trust") or "").split(" ")[0], 0.5)
+        fused.append((w * (1 + QW * (trust_q - 0.5)), -r, h))
+    fused.sort(key=lambda x: (-x[0], x[1]))
+    for sc, _, h in fused:
+        h["fused"] = round(sc, 5)
+    return [h for _, _, h in fused]

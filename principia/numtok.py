@@ -103,9 +103,20 @@ def _exact_decimal(fr):
     return None
 
 
+# European decimal comma: x^0,84, 0,9499. Not a thousands separator (1,000; 196,609: one digit, then exactly 3), not a list
+# element ("1,2,3", "3,14,15") and not a pair of a list inside words ("a1,25").
+_COMMA = re.compile(r"(?<![\w.,])(\d),(\d{2,})(?![\w]|,\d|\.\d)")
+
+
+def comma_decimals(text):
+    """text with decimal commas written as points (same length minus nothing: ',' -> '.')."""
+    return _COMMA.sub(lambda m: m.group(0) if len(m.group(2)) == 3 and m.group(1) != "0" else m.group(1) + "." + m.group(2),
+                      text or "")
+
+
 def numbers(text, cap=CAP):
     """[(canonical value key, [tokens])] in order of appearance, closed forms evaluated, at most `cap` values."""
-    t = mask_ids(text or "")
+    t = comma_decimals(mask_ids(text or ""))
     out = []
 
     def emit(key, toks):

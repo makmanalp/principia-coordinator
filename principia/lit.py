@@ -15,6 +15,7 @@ fetched but not shown are listed in a `more: arxiv +3, exa +4  (...)` line (`mor
 has them in `hidden`. Shown/hidden counts per source go into the query log.
 --local-only skips the remote sources. --no-notes drops log/notes_cache and work/ memos from LOCAL (keeps
 work/library and the formal-conjectures clone): topic-first searching before reading our own notes.
+Operators in the query (local/all/corpus): "a phrase" required, -word excluded, title:x author:x year:2000-2010 source:x kind:x.
 Every query is appended to log/lit_queries.jsonl (ts, source, query, worker=$PRINCIPIA_WORKER; `all`: shown, hidden).
        principia lit audit --agent <agent-id> [--brief <file>]
                                           list a worker's searches from its transcript (WebSearch, lit, notes/feed

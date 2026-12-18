@@ -32,6 +32,8 @@ python3 -I tools/lit_eval2.py adjudicate        # -> batches_adjudicate/: only i
 python3 -I tools/lit_eval2.py collect           # -> tests/eval/v2/qrels.jsonl (grade, every judge's grade, split, date)
 ```
 Consensus: equal -> that grade; differ by 1 -> the lower; differ by 2+ -> the adjudicator, else left out (counted as unresolved).
+
+Id and known-item batches (`batches --kinds id,known_item`) show each record's `id` and external `ids` (arxiv, doi, ...), so a judge can tell whether the record IS the looked-up item. Those queries are re-judged by one judge `sonnet-r` (3 = is the item, 0 = not, 1-2 = related version); `collect` lets it replace the other judges for the queries it covers (`--rejudge ""` turns that off). A partial adjudicator file (disputed items only) is valid.
 Judge identity is kept per grade in `qrels.jsonl`.
 
 **Calibration sample** (is the cheap judge good enough?). `calibrate` picks ~100 pairs (whole queries, stratified by kind, fixed seed, never

@@ -368,17 +368,30 @@ def snippet_text(text, n=700):
     return t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + " ..."
 
 
+ID_KINDS = ("id", "known_item")
+
+
+def batch_output_format(qid, items):
+    """The output_format example of a batch: the labels of the items actually in it."""
+    return {"qid": qid, "judge": "<your judge id, e.g. haiku-a>", "grades": {it["item"]: "0|1|2|3" for it in items[:2]}}
+
+
 def make_batch(qid, query, kind, items, seed=SEED):
     """items: [{"doc", "title", "text", "kind", "source", "year", "authors"}] -> system-blind batch with opaque, shuffled labels."""
     its = [{"item": item_label(qid, i["doc"]), "title": i["title"], "kind": i.get("kind", ""), "source": i.get("source", ""),
             "year": i.get("year"), "authors": (i.get("authors") or [])[:4], "text": snippet_text(i.get("text"))} for i in items]
+    if kind in ID_KINDS:  # a judge can only tell whether a record IS the looked-up item if it sees the record id
+        for it, src in zip(its, items):
+            it["id"] = src.get("id") or ""
+            it["ids"] = src.get("ids") or {}  # external ids of the record: arxiv, doi, openalex, ...
     its.sort(key=lambda x: sha(f"{seed}|{qid}|{x['item']}"))
     return {"qid": qid, "query": query, "query_kind": kind, "rubric": "tests/eval/v2/RUBRIC.md", "items": its,
-            "output_format": {"qid": qid, "judge": "<your judge id, e.g. haiku-a>", "grades": {it["item"]: "0|1|2|3" for it in its[:2]}}}
+            "output_format": batch_output_format(qid, its)}
 
 
-def validate_judgement(batch, out):
-    """Problems of a judge output against its batch ([] when fine)."""
+def validate_judgement(batch, out, partial=False):
+    """Problems of a judge output against its batch ([] when fine). `partial`: the file may grade only some items
+    (an adjudicator grades the disputed ones only), but must still grade at least one and nothing unknown."""
     probs = []
     if not isinstance(out, dict):
         return ["output is not a JSON object"]
@@ -390,7 +403,9 @@ def validate_judgement(batch, out):
     if not isinstance(g, dict):
         return probs + ["grades must be an object {item: grade}"]
     want = {i["item"] for i in batch["items"]}
-    if want - set(g):
+    if partial and not g:
+        probs.append("no grades")
+    if not partial and want - set(g):
         probs.append("missing items: " + ",".join(sorted(want - set(g))[:5]))
     if set(g) - want:
         probs.append("unknown items: " + ",".join(sorted(set(g) - want)[:5]))
@@ -727,7 +742,7 @@ def fetch_records(db, reps):
     reps = list(reps)
     for i in range(0, len(reps), 800):
         part = reps[i:i + 800]
-        for r in con.execute(f"SELECT id, title, text, kind, subkind, source, year, authors, parent FROM records WHERE id IN ({','.join('?' * len(part))})", part):
+        for r in con.execute(f"SELECT id, title, text, kind, subkind, source, year, authors, ids, parent FROM records WHERE id IN ({','.join('?' * len(part))})", part):
             out[r["id"]] = dict(r)
     con.close()
     return out
@@ -747,7 +762,7 @@ def write_batches(pools, db, out_dir, only=None):
             title = r["title"] or d["rep"]
             if r["kind"] == "statement" and r.get("parent") and r["parent"] in recs:
                 title = f"{title} (in: {recs[r['parent']]['title']})"
-            items.append(dict(doc=d["doc"], title=title, text=r["text"], kind=f"{r['kind']}/{r['subkind']}", source=r["source"], year=r["year"],
+            items.append(dict(doc=d["doc"], id=d["rep"], ids=json.loads(r["ids"] or "{}"), title=title, text=r["text"], kind=f"{r['kind']}/{r['subkind']}", source=r["source"], year=r["year"],
                               authors=json.loads(r["authors"] or "[]")))
         if not items:
             continue
@@ -760,7 +775,10 @@ def write_batches(pools, db, out_dir, only=None):
 
 
 def cmd_batches(a):
-    nb, ni, ch = write_batches(read_jsonl(a.pools), a.db, a.out)
+    pools = read_jsonl(a.pools)
+    if a.kinds:
+        pools = [p for p in pools if p["kind"] in a.kinds.split(",")]
+    nb, ni, ch = write_batches(pools, a.db, a.out)
     print(f"{nb} batches, {ni} items, ~{ch // 4} input tokens per judge pass (one subagent call per batch) -> {a.out}")
     print("batches hold paper abstracts and note text: local only, never commit or post them")
     return 0
@@ -807,7 +825,7 @@ def cmd_validate(a):
         for judge, per in judgments(jd).items():
             for qid, o in per.items():
                 bp = os.path.join(bd, qid + ".json")
-                probs = ["no such batch"] if not os.path.isfile(bp) else validate_judgement(json.load(open(bp)), o)
+                probs = ["no such batch"] if not os.path.isfile(bp) else validate_judgement(json.load(open(bp)), o, partial=judge == a.adjudicator)
                 if probs:
                     bad += 1
                     print(f"BAD {judge}/{qid}: {'; '.join(probs)}")
@@ -819,6 +837,7 @@ def cmd_collect(a):
     pools = {p["qid"]: p for p in read_jsonl(a.pools)}
     js = judgments(a.judgments)
     adjd = js.pop(a.adjudicator, {})
+    rej = js.pop(a.rejudge, {}) if a.rejudge else {}  # authoritative single-judge grades (id lookups judged with record ids visible)
     rows, unresolved, today = [], 0, datetime.date.today().isoformat()
     for qid, p in sorted(pools.items()):
         bp = os.path.join(a.batches, qid + ".json")
@@ -828,9 +847,12 @@ def cmd_collect(a):
         lab = {item_label(qid, d["doc"]): d["doc"] for d in p["docs"]}
         per = {j: o["grades"] for j, d in js.items() if (o := d.get(qid)) and not validate_judgement(batch, o)}
         adj = (adjd.get(qid) or {}).get("grades", {})
+        ro = rej.get(qid)
+        if ro and not validate_judgement(batch, ro):
+            per, adj = {a.rejudge: ro["grades"]}, {}
         for item, doc in lab.items():
             g = {j: gr[item] for j, gr in per.items() if item in gr}
-            if len(g) < a.min_judges:
+            if len(g) < (1 if ro and a.rejudge in per else a.min_judges):
                 continue
             c = consensus(g, adj.get(item))
             if c is None:
@@ -855,7 +877,7 @@ def cmd_adjudicate(a):
         dis = {it["item"] for it in batch["items"] if len(per) >= 2 and max(p[it["item"]] for p in per) - min(p[it["item"]] for p in per) >= 2}
         if dis:
             sub = dict(batch, items=[i for i in batch["items"] if i["item"] in dis])
-            sub["output_format"] = dict(sub["output_format"], judge="adjudicator")
+            sub["output_format"] = dict(batch_output_format(qid, sub["items"]), judge="adjudicator")
             json.dump(sub, open(os.path.join(a.out, fn), "w"), ensure_ascii=False, indent=1)
             n += len(dis)
     print(f"{n} disputed items -> {a.out}")
@@ -959,6 +981,8 @@ def run_system(a):
 
 
 def metrics_of(path, qrels=None, gold=None):
+    if isinstance(qrels, str):
+        qrels = load_qrels(qrels)
     run = json.load(open(path))
     pq = per_query_metrics(run["runs"], qrels if qrels is not None else load_qrels(), gold if gold is not None else load_gold())
     for q, m in pq.items():
@@ -980,7 +1004,7 @@ def fmt(x):
 
 
 def cmd_report(a):
-    run, pq = metrics_of(a.run)
+    run, pq = metrics_of(a.run, a.qrels)
     print(f"{run['label']} @ {run['commit']} ({run['date']})")
     print(f"{'tier/split':14} {'n':>4} {'nDCG@10':>8} {'MRR':>6} {'R@5':>6} {'R@10':>6} {'judged@10':>9}")
     for tier, splits in (("gold", (None,)), ("silver", (None, "A", "B", "C"))):
@@ -994,8 +1018,8 @@ def cmd_report(a):
 
 
 def cmd_compare(a):
-    ra, pa = metrics_of(a.a)
-    rb, pb = metrics_of(a.b)
+    ra, pa = metrics_of(a.a, a.qrels)
+    rb, pb = metrics_of(a.b, a.qrels)
     print(f"A = {ra['label']} @ {ra['commit']}   B = {rb['label']} @ {rb['commit']}   (delta = B - A)")
     res = {}
     for tier in ("gold", "silver"):
@@ -1120,6 +1144,7 @@ def main(argv=None):
     p.add_argument("--db")
     p.add_argument("--out", default=pools)
     p = add("batches", cmd_batches)
+    p.add_argument("--kinds", help="comma list of query kinds (default all), e.g. id,known_item")
     p.add_argument("--pools", default=pools)
     p.add_argument("--db")
     p.add_argument("--out", default=bd)
@@ -1131,6 +1156,7 @@ def main(argv=None):
     p.add_argument("--pairs", default=cpairs)
     p.add_argument("--out", default=cbd)
     p = add("validate", cmd_validate)
+    p.add_argument("--adjudicator", default="adjudicator")
     p.add_argument("--judgments", default=jd)
     p.add_argument("--batches", default=bd)
     p.add_argument("--calib-judgments", default=cjd)
@@ -1141,6 +1167,7 @@ def main(argv=None):
     p.add_argument("--adjudicator", default="adjudicator")
     p.add_argument("--pools", default=pools)
     p.add_argument("--min-judges", type=int, default=2)
+    p.add_argument("--rejudge", default="sonnet-r", help="judge id whose files replace the other judges' grades for the queries it covers ('' = off)")
     p.add_argument("--out", default=os.path.join(V2, "qrels.jsonl"))
     p = add("adjudicate", cmd_adjudicate)
     p.add_argument("--judgments", default=jd)
@@ -1162,9 +1189,11 @@ def main(argv=None):
     p.add_argument("--out", required=True)
     p = add("report", cmd_report)
     p.add_argument("run")
+    p.add_argument("--qrels", help="qrels file (default tests/eval/v2/qrels.jsonl)")
     p = add("compare", cmd_compare)
     p.add_argument("a")
     p.add_argument("b")
+    p.add_argument("--qrels", help="qrels file (default tests/eval/v2/qrels.jsonl)")
     p.add_argument("--per-query", action="store_true", help="list changed queries (never C-set queries)")
     p = add("spotcheck", cmd_spotcheck)
     p.add_argument("--qrels", default=os.path.join(V2, "qrels.jsonl"))

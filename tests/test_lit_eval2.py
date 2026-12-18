@@ -295,3 +295,53 @@ def test_gold_counts_only_the_first_matching_hit():
     run = {"g1": [dict(doc="a", ident="terras 1976"), dict(doc="b", ident="terras 1976 statement"), dict(doc="c", ident="x")]}
     m = le.per_query_metrics(run, {}, {"g1": dict(expect=["terras"])})["g1"]
     assert m["ndcg"] == 1.0 and m["r5"] == 1.0 and m["rank"] == 1
+
+
+def test_adjudicate_batch_output_format_lists_only_its_own_items(tmp_path):
+    # regression: the adjudication batch's output_format example still named items of the full batch
+    _fixture(tmp_path)
+    _judge(tmp_path, "j", "haiku-a", [3, 2, 0, 1])
+    _judge(tmp_path, "j", "haiku-b", [3, 3, 3, 1])
+    args = ["--judgments", str(tmp_path / "j"), "--batches", str(tmp_path / "batches")]
+    assert le.main(["adjudicate", *args, "--out", str(tmp_path / "adj")]) == 0
+    sub = json.load(open(tmp_path / "adj" / "sq1.json"))
+    labels = {i["item"] for i in sub["items"]}
+    assert len(labels) == 1 and set(sub["output_format"]["grades"]) == labels and sub["output_format"]["judge"] == "adjudicator"
+
+
+def test_validate_accepts_partial_adjudicator_file(tmp_path, capsys):
+    # regression: validate flagged "missing items" on an adjudicator file that grades only the disputed items
+    _fixture(tmp_path)
+    _judge(tmp_path, "j", "haiku-a", [3, 2, 0, 1])
+    d = tmp_path / "j" / "adjudicator"
+    d.mkdir(parents=True)
+    (d / "sq1.json").write_text(json.dumps(dict(qid="sq1", judge="adjudicator", grades={le.item_label("sq1", "d2"): 1})))
+    none = ["--calib-judgments", str(tmp_path / "none"), "--calib-batches", str(tmp_path / "none")]
+    args = ["--judgments", str(tmp_path / "j"), "--batches", str(tmp_path / "batches")]
+    assert le.main(["validate", *args, *none]) == 0
+    (d / "sq1.json").write_text(json.dumps(dict(qid="sq1", judge="adjudicator", grades={"zzz": 1})))
+    assert le.main(["validate", *args, *none]) == 1  # unknown items are still caught
+    (d / "sq1.json").write_text(json.dumps(dict(qid="sq1", judge="adjudicator", grades={})))
+    assert le.main(["validate", *args, *none]) == 1
+    # a non-adjudicator must still grade everything
+    bp = json.load(open(tmp_path / "batches" / "sq1.json"))
+    assert le.validate_judgement(bp, dict(qid="sq1", judge="x-a", grades={le.item_label("sq1", "d2"): 1}))
+
+
+def test_id_batches_show_record_ids_and_others_do_not():
+    items = [dict(doc="d0", id="corpus:W1", ids={"arxiv": ["1909.03562"]}, title="T", text="x", kind="work/paper", source="corpus", year=2019, authors=[])]
+    assert le.make_batch("sid", "1909.03562", "id", items)["items"][0]["ids"] == {"arxiv": ["1909.03562"]}
+    assert le.make_batch("sid", "Barina 2025", "known_item", items)["items"][0]["id"] == "corpus:W1"
+    assert not {"id", "ids"} & set(le.make_batch("sid", "collatz", "topic", items)["items"][0])
+
+
+def test_collect_rejudge_overrides_other_judges_for_its_queries(tmp_path):
+    _fixture(tmp_path)
+    _judge(tmp_path, "j", "haiku-a", [0, 0, 0, 0])
+    _judge(tmp_path, "j", "sonnet-b", [1, 0, 0, 0])
+    _judge(tmp_path, "j", "sonnet-r", [3, 0, 1, 0])
+    args = ["--judgments", str(tmp_path / "j"), "--batches", str(tmp_path / "batches"), "--pools", str(tmp_path / "pools.jsonl"),
+            "--out", str(tmp_path / "q.jsonl")]
+    assert le.main(["collect", *args]) == 0
+    q = {r["doc"]: r for r in le.read_jsonl(str(tmp_path / "q.jsonl"))}
+    assert {d: r["grade"] for d, r in q.items()} == {"d0": 3, "d1": 0, "d2": 1, "d3": 0} and set(q["d0"]["judges"]) == {"sonnet-r"}
