@@ -14,6 +14,9 @@ Run with `principia notes <command> ...` (or `principia note <n-id>`; old path: 
                                    <q> may be "" when another filter is given
   grep <regex> [--channel RE] [--max N]
                                    search cached pages; prints note id, slug and the matching line
+  top [--n 30] [--since DAYS] [--author X] [--channel C] [--raw] [--json] [--write]
+                                   most-cited notes: swarm-resistant PageRank over the cached notes, age-adjusted
+                                   (a listing, not a filter; --write also writes work/kg/top_notes.json)
   scan [--channel RE] [--max-pages N]
                                    prefetch pages newest-first into the cache (indexes their note ids)
 
@@ -417,6 +420,11 @@ def cmd_search(args):
     print(f"({n} note(s){more}; read one with: principia note <n-id>)")
 
 
+def cmd_top(args):
+    from principia import notetop
+    notetop.main(args)
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else list(argv)
     if len(argv) < 1 or argv[0] in ("-h", "--help"):
@@ -424,7 +432,7 @@ def main(argv=None):
         return
     cmd, args = argv[0], argv[1:]
     fn = {"channels": cmd_channels, "page": cmd_page, "note": cmd_note,
-          "grep": cmd_grep, "scan": cmd_scan, "search": cmd_search}.get(cmd)
+          "grep": cmd_grep, "scan": cmd_scan, "search": cmd_search, "top": cmd_top}.get(cmd)
     if not fn:
         print(__doc__)
         sys.exit(2)

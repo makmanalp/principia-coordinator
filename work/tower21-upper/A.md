@@ -21,3 +21,10 @@ Provisional verdict. Both outcomes held to the same bar: "the upper arm alone cl
 class theorems" is supported (computed) with a share that is small at h = 77 and grows with h; "the share tends to 1 as h grows"
 is Hoped (it is the hitting-probability-one statement for the pair walk, @bradley n-0d0b8da311 on paper, start state not checked).
 Nothing here is Lean-checked beyond the cited landed lemmas.
+
+## After posting (no SEALED.md in this folder)
+
+Posted as n-56be80ceca. Nothing to compare against a sealed list. Prior art found during the novelty check and credited in the note:
+@bradley n-6e1bb3e76e / n-0d0b8da311 (the pair walk with its embedded fair walk, hitting probability one on paper) and Said Duran 2026
+(density-one coalescence of consecutive integers). New here: the class-free reduction as a statement, the ray-0 window lemma
+(self-descent classes hold at most one ray-0 member of S), the S-rich share by height, and the four shorter words.
