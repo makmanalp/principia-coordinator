@@ -798,6 +798,10 @@ def src_crossref(q, n, o):
     mailto = _conf().get("crossref_mailto")
     if mailto:
         p["mailto"] = mailto
+    win = year_window(o)
+    if win:  # Crossref's own date filter
+        p["filter"] = ",".join(x for x in (f"from-pub-date:{win[0]}" if win[0] else "",
+                                           f"until-pub-date:{win[1]}" if win[1] else "") if x)
     d = fetch_json("https://api.crossref.org/works?" + _q(p))
     out = []
     for r in (d.get("message") or {}).get("items") or []:
@@ -2444,8 +2448,11 @@ def src_s2(q, n, o):
                            id=f"S2corpus:{p.get('corpusId')}", doi=ext.get("DOI"), arxiv=ext.get("ArXiv"),
                            snippet=(r.get("snippet") or {}).get("text", "")))
         return out[:n]
-    d = fetch_json(f"{base}/graph/v1/paper/search?" + _q({"query": q, "limit": n, "fields": S2_FIELDS}),
-                   headers=h, pace="s2")
+    sp = {"query": q, "limit": n, "fields": S2_FIELDS}
+    win = year_window(o)
+    if win:  # Semantic Scholar's own year filter: YYYY, YYYY-YYYY, YYYY-, -YYYY
+        sp["year"] = f"{win[0] or ''}-{win[1] or ''}" if win[0] != win[1] else str(win[0])
+    d = fetch_json(f"{base}/graph/v1/paper/search?" + _q(sp), headers=h, pace="s2")
     return [_s2_hit(p) for p in d.get("data") or []][:n]
 
 
@@ -2458,6 +2465,10 @@ def src_openalex(q, n, o):
         p["filter"] = f"cites:{wid}"
     else:
         p["search"] = q
+        win = year_window(o)
+        if win:  # OpenAlex's own date filter
+            p["filter"] = ",".join(x for x in (f"from_publication_date:{win[0]}-01-01" if win[0] else "",
+                                               f"to_publication_date:{win[1]}-12-31" if win[1] else "") if x)
     d = fetch_json("https://api.openalex.org/works?" + _q(p), headers=h)
     return [_oa_hit(r) for r in d.get("results") or []]
 
@@ -4375,6 +4386,9 @@ def main(argv=None):
         notes.append(f"--years/--from/--to {window_text(win)}: dropped {out_n} live hits outside the window"
                      + (f" and {sum(und.values())} without a year ({', '.join(und)})" if und else ""))
         print("lit: " + notes[-1], file=sys.stderr)
+        for src_, (_, u_) in sorted(year_drop.items()):
+            if u_:  # this source cannot say when a hit is from: warn once per source
+                print(f"lit: {src_}: has no per-hit year; {u_} hit(s) dropped by the year window", file=sys.stderr)
     if win and a.source in ("cache",):
         print(f"lit: --years does not apply to the {a.source} source", file=sys.stderr)
     if not a.no_enrich and a.source not in ("local", "cache") and not (a.brief and not a.json):

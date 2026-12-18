@@ -70,7 +70,14 @@ theorem lap_nonvanishing (r : ℕ) :
     ∀ I : Finset (Fin (r + 2)), I.Nonempty → I ≠ Finset.univ → ∑ i ∈ I, lap r i ≠ 0 := by
   intro I hI hIu
   by_cases h0 : (0 : Fin (r + 2)) ∈ I
-  · have hc : Iᶜ.Nonempty := Finset.nonempty_compl.mpr hIu
+  · have hc : Iᶜ.Nonempty := by
+      have hex : ∃ i, i ∉ I := by
+        by_contra hne
+        exact hIu (Finset.eq_univ_of_forall fun i => by
+          by_contra hi
+          exact hne ⟨i, hi⟩)
+      obtain ⟨i, hi⟩ := hex
+      exact ⟨i, Finset.mem_compl.mpr hi⟩
     have hpt : ∀ i ∈ Iᶜ, 0 < -lap r i := by
       intro i hi
       have hi0 : i ≠ 0 := by
@@ -134,7 +141,9 @@ theorem lap_max (r : ℕ) : (⨆ k, |lap r k| : ℤ) = 4 ^ r := by
   · calc (4 : ℤ) ^ r = |lap r 0| := by
           simp only [lap, Matrix.cons_val_zero]
           rw [abs_of_nonneg (by positivity)]
-      _ ≤ ⨆ k, |lap r k| := le_ciSup (Finite.bddAbove_range _) 0
+      _ ≤ ⨆ k, |lap r k| :=
+          le_ciSup (f := fun k => |lap r k|)
+            (Finite.bddAbove_range (fun k : Fin (r + 2) => |lap r k|)) 0
 
 /-- Every term is `±2^a 3^b` with `a ≤ 2r`, `b ≤ r`. -/
 theorem lap_natAbs_form (r : ℕ) (k : Fin (r + 2)) :
@@ -175,6 +184,7 @@ theorem lap_rad (r : ℕ) (hr : 1 ≤ r) : naturalRadical (∏ k, (lap r k).natA
     positivity
   have h12 : (12 : ℕ) ^ r = 2 ^ (2 * r) * 3 ^ r := by
     rw [pow_mul, ← mul_pow]
+    norm_num
   have hdvd : (∏ k, (lap r k).natAbs) ∣ (12 ^ r) ^ (r + 2) := by
     have : (∏ k, (lap r k).natAbs) ∣ ∏ _k : Fin (r + 2), (12 : ℕ) ^ r := by
       apply Finset.prod_dvd_prod_of_dvd
@@ -210,6 +220,7 @@ theorem lap_rad (r : ℕ) (hr : 1 ≤ r) : naturalRadical (∏ k, (lap r k).natA
           ⟨Nat.prime_three, dvd_trans (dvd_pow_self 3 (by omega)) h3, hP0⟩
   unfold naturalRadical
   rw [hpf, Finset.prod_pair (by norm_num)]
+  norm_num
 
 /-- Removing the 3-part and the 2-part of `2^a 3^b` leaves `1`. -/
 theorem ordCompl_two_three (a b : ℕ) : ordCompl[2] (ordCompl[3] (2 ^ a * 3 ^ b)) = 1 := by

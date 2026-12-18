@@ -274,9 +274,10 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
 | a period | `--years 1970-1990` (`1990-`, `-1990`, `1985`); `--from/--to YYYY-MM-DD` on arxiv and anon |
 
 `--years` filters the unified index in SQL (records with no date, e.g. Lean files, are excluded); arXiv gets a real
-`submittedDate` range (also from `--from/--to`) and zbMATH its own `py:` filter; every other live source is filtered
+`submittedDate` range (also from `--from/--to`) and zbMATH its own `py:` filter, and Crossref, OpenAlex and Semantic Scholar their own year filters (`--from/--to` count by
+year there); every other live source is filtered
 after the fact, and hits with no year (code, forum threads) are dropped. `lit all` prints one stderr line saying how many
-were dropped. Live hits pass the same credibility rules as local ones (`principia/unified.py live_credibility`): a
+were dropped, plus one line per source that gives no year (it cannot be windowed, so its hits are dropped). Live hits pass the same credibility rules as local ones (`principia/unified.py live_credibility`): a
 full-proof claim, a retraction notice, a repository deposit (Zenodo, SSRN, ...; trust lowered to preprint) or a
 documented no-review publisher (SCIRP, ...; flagged `!! venue: low-bar publisher`), and a live card that is the same
 paper as a local record without a DOI/arXiv id (ccchallenge) is joined into the local row instead of listed twice.

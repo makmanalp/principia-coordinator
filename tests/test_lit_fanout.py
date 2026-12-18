@@ -426,3 +426,52 @@ def test_all_deadline_times_out_slow_source(net, monkeypatch, capsys):
     assert j["skipped"][0]["text"] == "timeout after 0.5 s"
     assert j["summary"]["timeout"] == ["zbmath"] and j["summary"]["answered"] == 2
     assert "lit all: 3 sources, 2 answered, 1 timeout (zbmath) in" in cap.err
+
+
+# ---------------------------------------------------------------- #287: --years / --from / credibility on live hits
+
+def test_native_year_filters_for_crossref_openalex_s2(net, monkeypatch):
+    monkeypatch.setattr(lit, "_need_key", lambda *a, **k: None)
+    n = net({"api.crossref.org": CROSSREF, "api.openalex.org": {"results": []}, "api.semanticscholar.org": {"data": []}})
+    for s in ("crossref", "openalex", "s2"):
+        lit.search(s, "collatz", 3, {"years": "1970-1990"})
+    urls = [c[0] for c in n.calls]
+    assert "from-pub-date%3A1970%2Cuntil-pub-date%3A1990" in urls[0]
+    assert "from_publication_date%3A1970-01-01%2Cto_publication_date%3A1990-12-31" in urls[1]
+    assert "year=1970-1990" in urls[2]
+    n2 = net({"api.crossref.org": CROSSREF})
+    lit.search("crossref", "collatz", 3, {})
+    assert "filter" not in n2.calls[0][0]
+
+
+def test_all_years_filters_every_live_source_and_warns_per_undated_source(net, monkeypatch, capsys):
+    def fake(src, q, n, o, r):
+        h = [lit.hit(src, "old collatz paper", year=1976, url="https://x/1"), lit.hit(src, "new collatz paper", year=2020, url="https://x/2")]
+        return h + [lit.hit(src, "undated collatz thing", url="https://x/3")] if src == "mo" else h
+    monkeypatch.setattr(lit, "search", fake)
+    monkeypatch.setattr(lit, "cache_search", lambda q, n: [])
+    assert lit.main(["all", "collatz", "--years", "1970-1990", "--sources", "mo,crossref,openalex", "--json"]) == 0
+    cap = capsys.readouterr()
+    j = json.loads(cap.out)
+    assert {h["title"] for h in j["hits"]} == {"old collatz paper"}  # nothing outside the window, from any live source
+    assert "dropped 3 live hits outside the window and 1 without a year (mo)" in cap.err
+    assert "lit: mo: has no per-hit year; 1 hit(s) dropped" in cap.err
+    assert "crossref: has no per-hit year" not in cap.err
+
+
+def test_arxiv_from_is_a_real_date_filter_in_lit_all(net, monkeypatch):
+    n = net({"export.arxiv.org": ARXIV})
+    lit.search("arxiv", "Tao almost all", 3, {"date_from": "2019-09-01"})
+    assert "submittedDate%3A%5B201909010000%20TO%2020991231" in n.calls[0][0]  # --from alone: open upper end
+
+
+def test_all_live_hits_carry_credibility_flags(net, monkeypatch, capsys):
+    from principia import unified
+    live = [lit.hit("crossref", "A complete proof of the Collatz conjecture", year=2020, doi="10.4236/jamp.2020.1",
+                    snippet="Journal of Applied Mathematics and Physics", url="https://doi.org/10.4236/jamp.2020.1"),
+            lit.hit("openalex", "Collatz notes", year=2021, doi="10.5281/zenodo.123", snippet="Zenodo (CERN)", url="https://doi.org/10.5281/zenodo.123")]
+    for h in live:
+        h.setdefault("signals", {})
+        unified.live_credibility(h, __import__("principia.credibility", fromlist=["x"]))
+    assert "claims full proof" in live[0]["red_flags"] and "venue: low-bar publisher" in live[0]["red_flags"]
+    assert live[1]["signals"]["venue"] == "repository" and live[1]["trust"] == "preprint"

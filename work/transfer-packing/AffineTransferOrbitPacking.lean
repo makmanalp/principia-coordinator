@@ -209,7 +209,7 @@ theorem orbit_packing_of_two_preimages (T : ℕ → ℕ)
     (_htwo : ∀ (y : ℕ) (s : Finset ℕ), (∀ x ∈ s, T x = y) → s.card ≤ 2)
     (E : Finset ℕ) (L : ℕ) :
     (E.filter (fun x => ∃ t, L ≤ t ∧ ∃ e ∈ E, T^[t] e = x)).card ≤
-      (L + 1) * (E.image (T^[L])).card :=
-  orbit_packing T E L
+      (L + 1) * (E.image (T^[L])).card := by
+  convert orbit_packing T E L
 
 end CollatzConjecture.AffineTransferOrbitPacking
