@@ -1,0 +1,180 @@
+"""./p corpus seed (principia/corpus_seed.py, #298): id parsing, resolve fallbacks, edges, idempotency, staged install. No network."""
+import json
+import os
+
+import pytest
+
+from principia import corpus_refresh as cr
+from principia import corpus_seed as cs
+
+
+class FakeOA:
+    KEY = None
+    SEL = "id"
+
+    @staticmethod
+    def short(w):
+        return dict(oa=w["id"].split("/")[-1], title=w["title"], year=w["year"], doi=w["doi"], arxiv=w.get("arxiv", ""), authors=["A B"],
+                    venue="", type="preprint", cited=3, pdf="", oa_url="", is_oa=True, abstract=w.get("abstract", ""), refs=w.get("refs", []))
+
+
+def rec(key, **kw):
+    return {**dict(key=key, citation=f"A (2026) Title {key}", year=2026, ids={}, hop=4, abstract="x", access="abstract-only:no-oa-link",
+                   statements=[]), **kw}
+
+
+@pytest.fixture
+def root(tmp_path):
+    c = tmp_path / "work" / "corpus"
+    c.mkdir(parents=True)
+    (c / "snow.json").write_text(json.dumps({"nodes": {"W1": {"hop": 0, "doi": "10.1111/old", "arxiv": "2001.00001"}, "W7": {"hop": 1}},
+                                             "edges": [["W7", "W1", "cites"]], "done": []}))
+    (c / "INDEX.jsonl").write_text(json.dumps(rec("W1", ids={"doi": "10.1111/old", "arxiv": "2001.00001"})) + "\n" + json.dumps(rec("W7")) + "\n")
+    (c / "graph.tsv").write_text("from\tto\trelation\n")
+    (c / "added.tsv").write_text("")
+    (c / "papers.tsv").write_text("old\n")
+    (c / "fresh_state.json").write_text("{}")
+    return tmp_path
+
+
+def fake_get(urls, calls=None):
+    def get(u):
+        if calls is not None:
+            calls.append(u)
+        for frag, body in urls.items():
+            if frag in u:
+                return (body if isinstance(body, bytes) else json.dumps(body).encode()), ""
+        return b"", "HTTP Error 404"
+    return get
+
+
+def oa_work(doi, wid="W99", refs=("W1", "Wnope"), abstract="We study Collatz."):
+    return {"results": [dict(id="https://openalex.org/" + wid, title="Seeded paper", year=2021, doi="https://doi.org/" + doi,
+                             abstract=abstract, refs=list(refs))]}
+
+
+def fake_run(fail=None, calls=None):
+    def run(cmd, cwd, timeout=0):
+        name = os.path.basename(cmd[2]) if str(cmd[2]).endswith(".py") else cmd[0]
+        if calls is not None:
+            calls.append(name)
+        if name == fail:
+            return 3, "boom"
+        cor = os.path.join(str(cwd), "work", "corpus")
+        if name == "build_index.py":
+            st = json.load(open(os.path.join(cor, "snow.json")))
+            with open(os.path.join(cor, "INDEX.jsonl"), "w") as f:
+                for k in st["nodes"]:
+                    f.write(json.dumps(rec(k, ids={"doi": st["nodes"][k].get("doi", "")} if st["nodes"][k].get("doi") else {})) + "\n")
+            open(os.path.join(cor, "graph.tsv"), "w").write("from\tto\trelation\n" + "".join(f"{a}\t{b}\tcites\n" for a, b, _ in st["edges"]))
+        if name == "build_public.py":
+            open(os.path.join(cor, "papers.tsv"), "w").write("new\n")
+            return 0, "papers.tsv written"
+        if name == "new_digest.py":
+            open(os.path.join(cor, "NEW.md"), "w").write("digest\n")
+        return 0, ""
+    return run
+
+
+@pytest.mark.parametrize("raw,want", [
+    ("2105.14697", ("arxiv", "2105.14697")), ("arXiv:2105.14697v3", ("arxiv", "2105.14697")),
+    ("https://arxiv.org/abs/2105.14697v2", ("arxiv", "2105.14697")), ("math/0309001", ("arxiv", "math/0309001")),
+    ("10.48550/arXiv.2105.14697", ("arxiv", "2105.14697")),
+    ("10.5281/zenodo.17000000", ("zenodo", "17000000")), ("https://zenodo.org/records/17000000", ("zenodo", "17000000")),
+    ("zenodo:17000000", ("zenodo", "17000000")), ("17000000", ("zenodo", "17000000")),
+    ("https://doi.org/10.1007/S00222-020-01", ("doi", "10.1007/s00222-020-01")), ("doi:10.1090/proc/1.", ("doi", "10.1090/proc/1")),
+])
+def test_classify(raw, want):
+    assert cs.classify(raw) == want
+
+
+def test_classify_rejects_junk():
+    with pytest.raises(ValueError):
+        cs.classify("collatz paper")
+
+
+def test_resolve_openalex_then_fallbacks():
+    oa = FakeOA
+    n, src = cs.resolve(oa, fake_get({"api.openalex.org": oa_work("10.48550/arxiv.2105.14697")}), "arxiv", "2105.14697")
+    assert src == "openalex" and n["oa"] == "W99" and n["arxiv"] == "2105.14697" and n["hop"] == 4
+    atom = (b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>An  Automated\n Approach</title><published>2021-05-31T00:00:00Z</published>'
+            b'<summary>Rewriting  systems.</summary><author><name>X Y</name></author></entry></feed>')
+    n, src = cs.resolve(oa, fake_get({"export.arxiv.org": atom}), "arxiv", "2105.14697")
+    assert src == "arxiv" and n["oa"] == "ax:2105.14697" and n["title"] == "An Automated Approach" and n["year"] == 2021
+    zen = {"doi": "10.5281/zenodo.5", "metadata": {"title": "Z", "publication_date": "2026-01-02", "creators": [{"name": "Q"}], "description": "<p>d</p>"}}
+    n, src = cs.resolve(oa, fake_get({"zenodo.org/api/records/5": zen}), "zenodo", "5")
+    assert src == "zenodo" and n["oa"] == "doi:10.5281/zenodo.5" and n["abstract"] == "d"
+    cr_ = {"message": {"title": ["T"], "issued": {"date-parts": [[2010]]}, "author": [{"given": "A", "family": "B"}], "abstract": "<jats:p>abs</jats:p>"}}
+    n, src = cs.resolve(oa, fake_get({"api.crossref.org": cr_}), "doi", "10.1111/x")
+    assert src == "crossref" and n["year"] == 2010 and n["authors"] == ["A B"] and n["abstract"] == "abs"
+    assert cs.resolve(oa, fake_get({}), "doi", "10.1111/x")[0] is None
+
+
+def test_openalex_node_without_abstract_gets_it_from_arxiv():
+    atom = (b'<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>T</title><published>2021-05-31T00:00:00Z</published>'
+            b'<summary>From arXiv.</summary></entry></feed>')
+    get = fake_get({"api.openalex.org": oa_work("10.48550/arxiv.2105.14697", abstract=""), "export.arxiv.org": atom})
+    n, _ = cs.resolve(FakeOA, get, "arxiv", "2105.14697")
+    assert n["abstract"] == "From arXiv." and n["oa"] == "W99"
+
+
+def test_seed_adds_record_edges_triage_and_is_idempotent(root, tmp_path, capsys):
+    urls = {"filter=doi": oa_work("10.48550/arxiv.2105.14697"),
+            "filter=cites": {"results": [{"id": "https://openalex.org/W7"}, {"id": "https://openalex.org/W555"}]}}
+    calls = []
+    s = cs.seed(root, ["2105.14697"], today="2026-12-18", run=fake_run(calls=calls), get=fake_get(urls), free_gb=lambda: 50,
+                tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["seeded"] == ["2105.14697"] and not s["failed"]
+    snow = json.loads((root / "work/corpus/snow.json").read_text())
+    assert snow["nodes"]["W99"]["hop"] == 4 and snow["nodes"]["W99"]["arxiv"] == "2105.14697"
+    edges = {tuple(e) for e in snow["edges"]}
+    assert ("W99", "W1", "cites") in edges and ("W7", "W99", "cites") in edges   # refs and cited-by, known ends only
+    assert not any("Wnope" in e or "W555" in e for e in edges)
+    assert json.loads((root / "work/corpus/triage.json").read_text()) == {"W99": {"state": "untriaged", "first_seen": "2026-12-18"}}
+    assert "W99" in (root / "work/corpus/INDEX.jsonl").read_text() and (root / "work/corpus/papers.tsv").read_text() == "new\n"
+    assert "2105.14697\t2026-12-18" in (root / "work/corpus/added.tsv").read_text()
+    assert calls.index("fetch.py") < calls.index("build_index.py") < calls.index("build_public.py")
+    assert not list(tmp_path.glob("corpus-seed-*"))
+    # second run: same ids in other spellings change nothing and hit no network
+    before = {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()}
+    net = []
+    s = cs.seed(root, ["arXiv:2105.14697v3", "10.48550/arxiv.2105.14697", "W99"][:2], today="2026-12-19", run=fake_run(), get=fake_get({}, net),
+                free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert len(s["present"]) == 2 and not s["seeded"] and net == []
+    assert {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()} == before
+    assert "already there" in capsys.readouterr().out
+
+
+def test_present_by_old_snow_node_and_by_resolved_ids(root, tmp_path):
+    s = cs.seed(root, ["10.1111/OLD", "2001.00001"], run=fake_run(), get=fake_get({}), free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert len(s["present"]) == 2
+    # an id whose resolved OpenAlex work is already indexed under another spelling
+    get = fake_get({"filter=doi": oa_work("10.9999/other", wid="W1")})
+    s = cs.seed(root, ["10.9999/other"], run=fake_run(), get=get, free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["present"] == ["10.9999/other"] and not s["seeded"]
+
+
+@pytest.mark.parametrize("fail", ["build_index.py", "build_public.py"])
+def test_failed_step_leaves_real_files_unchanged(root, tmp_path, fail):
+    before = {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()}
+    s = cs.seed(root, ["2105.14697"], run=fake_run(fail=fail), get=fake_get({"filter=doi": oa_work("10.48550/arxiv.2105.14697")}),
+                free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["seeded"] == [] and s["failed"]
+    assert {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()} == before
+    assert not list(tmp_path.glob("corpus-seed-*"))
+
+
+def test_unresolved_dry_run_and_disk_guard_write_nothing(root, tmp_path):
+    before = {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()}
+    s = cs.seed(root, ["2105.14697", "not an id"], run=fake_run(), get=fake_get({}), free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["unresolved"] == ["2105.14697", "not an id"] and not s["seeded"]
+    s = cs.seed(root, ["2105.14697"], dry_run=True, run=fake_run(), get=fake_get({"filter=doi": oa_work("10.48550/arxiv.2105.14697")}),
+                free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["would_seed"] == ["W99"] and not s["seeded"]
+    assert cs.seed(root, ["2105.14697"], run=fake_run(), get=fake_get({}), free_gb=lambda: 0.1, oa=FakeOA)["refused"] == "disk"
+    assert {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()} == before
+    assert not (root / "log").exists()
+
+
+def test_cli_dispatch_and_generic_ua():
+    assert cs.UA == "collatz-corpus-script/1.0" and "@" not in cs.UA

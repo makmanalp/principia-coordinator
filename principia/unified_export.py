@@ -370,9 +370,11 @@ def _prepare(path):
     return tmp
 
 
-def import_snapshot(blob, path=None, manifest=None, log=say):
+def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
     """Insert a snapshot's records into the unified index (ids the index already has from local data are skipped;
-    earlier snapshot records are replaced). -> dict(records, skipped, seconds)."""
+    earlier snapshot records are replaced). parts: build the partitioned v2 tables and bm25f too (an index that already
+    has them keeps them either way); ~+70 s and +10% disk on the full snapshot, so the automatic paths pass False.
+    -> dict(records, skipped, seconds)."""
     import fcntl
     t0 = time.time()
     inc = compat(manifest) if manifest else None
@@ -381,6 +383,7 @@ def import_snapshot(blob, path=None, manifest=None, log=say):
         raise inc
     if manifest and manifest.get("sha256") and sha256_file(blob) != manifest["sha256"]:
         raise ValueError("snapshot sha256 does not match its manifest")
+    from principia import bm25f, unified_parts
     path = Path(path or unified.db_path())
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(str(path) + ".lock", "a") as lf:
@@ -391,6 +394,11 @@ def import_snapshot(blob, path=None, manifest=None, log=say):
             db = b.db
             ensure_column(db)
             b.delete_where("from_snapshot=1", ())
+            if parts and not b.parts and not db.execute("SELECT 1 FROM records LIMIT 1").fetchone():
+                # a clone with no local records yet: build the partitioned (v2) tables as we import, so it scores like the
+                # source index. With local records already in a plain index they would be invisible to v2: stay plain.
+                unified_parts.schema(db)
+                b.parts = True
             have = {r[0] for r in db.execute("SELECT id FROM records")}
             n = skipped = 0
             fold = unified.fold
@@ -420,6 +428,10 @@ def import_snapshot(blob, path=None, manifest=None, log=say):
                 db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
                            (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
                             fold(" ".join(map(str, r.get("tags") or [])))))
+                if b.parts:
+                    ft = fold("" if body else (text + " " + kt).strip())
+                    unified_parts.add(db, cur.lastrowid, r, fold(r.get("title", "")), ft, "",
+                                      fold(" ".join(map(str, r.get("tags") or []))), "", ft)
                 if body and b.add_body(r["id"], str(body)) is not None:
                     db.execute("UPDATE records SET has_body=1 WHERE rowid=?", (cur.lastrowid,))
                 if r.get("links"):
@@ -435,6 +447,9 @@ def import_snapshot(blob, path=None, manifest=None, log=say):
             db.commit()
             b.regroup()
             db.execute("INSERT INTO fts(fts) VALUES('optimize')")
+            if b.parts:
+                unified_parts.optimize(db)
+            bm25f.build(db)
             b.close()
             os.replace(tmp, path)
             _drop_wal(path)
@@ -570,6 +585,10 @@ def seeded_stale(p):
     return bool(v and v[0] != unified.SCHEMA_VERSION and not local)
 
 
+HINT = ("index: plain (v1) scoring; for the v2 scoring of the main index run `./p lit index --import-public` "
+        "(~2 min, +10% disk).")
+
+
 def ensure(log=say):
     """First use: import the public snapshot when there is no local index file. True when the unified index is usable."""
     p = unified.db_path()
@@ -589,8 +608,11 @@ def ensure(log=say):
             raise inc
         log("index: no local index yet: downloading the public snapshot (one time; --no-snapshot to skip)..."
             if not p.exists() else "index: the code's data model changed since your snapshot was imported: re-importing...")
+        first = not p.exists()
         blob, man = fetch(manifest=man)
-        import_snapshot(blob, p, man, log)
+        import_snapshot(blob, p, man, log, parts=False)
+        if first:
+            log(HINT)
         return unified.available(p)
     except Incompatible as e:
         from principia import update_check
@@ -624,7 +646,7 @@ def maybe_refresh(path=None, log=say):
             return False
         log(f"index: newer public snapshot ({man['built_at'][:10]}): importing...")
         blob, man = fetch(manifest=man)
-        import_snapshot(blob, path, man, log)
+        import_snapshot(blob, path, man, log, parts=False)
         return True
     except Incompatible as e:
         update_check.report_incompatible(e, log, s["built_at"])

@@ -31,7 +31,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   lib ocr <key>         OCR work/library/<key>/*.pdf (macOS Vision) to text.ocr.txt  (tools/ocr.swift)
   lit <source>|all <q>  literature search, local first (lit corpus <q> = prior-art index; lit local|cache <q>): arxiv zbmath mo mse oeis crossref loogle leansearch (+ s2 openalex exa
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`; `lit new [--weeks N]` = papers new this week (work/corpus/NEW.md)
-  corpus refresh [--dry-run] | triage --list|--mark   free nightly corpus refresh (no LLM; new records enter search as "untriaged") and the triage queue  (principia/corpus_refresh.py)
+  corpus refresh [--dry-run] | seed <id>... | triage --list|--mark   free nightly corpus refresh (no LLM; new records enter search as "untriaged"), add known papers by arXiv id/DOI/Zenodo id, the triage queue  (principia/corpus_refresh.py, corpus_seed.py)
   prior <n-id|"text">   rank local-corpus papers against a note's claims and constants (no LLM); an n-id also lists earlier notes by others (no local notes cache: server-search fallback, top ~20 hits)  (principia/corpus.py)
   rosetta <cmd>         terminology: lookup <term> [--external] | dump [--md|--json|--csv] | lint <file|-|n-id>  (principia/rosetta.py)
   stale [--min M] [--kill]     stuck worker wait shells                            (= tools/stale.py)

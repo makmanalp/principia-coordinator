@@ -72,6 +72,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 ./p lit local "pro-étale site" --source stacks            # Stacks tags with their Lean names
 ./p lit local arXiv:1909.03562                            # by id; also a DOI, lean:<Name>, a Stacks tag, n-<note id>
 ./p lit corpus "Krasikov Lagarias" --long                 # the paper corpus, with matching statements
+./p lit local '"stopping time" -lean year:..1990'          # operators: "exact phrase", -exclude, title: author: year: source: kind:
 
 # live sources
 ./p lit all "coalescence of Collatz trajectories"
@@ -88,7 +89,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 # troubleshooting (odd results, "can't update" message, errors after an update), in order:
 git checkout main && git pull                             # 1. latest code: most fixes are in code
 #   if pull refuses (local edits or a diverged clone): git fetch origin && git reset --hard origin/main   (discards YOUR local changes; plain `git pull --force` does not do this)
-./p lit index --import-public                             # 2. re-import the latest public snapshot
+./p lit index --import-public                             # 2. re-import the latest public snapshot (also builds the v2 scoring tables, ~2 min)
 rm -rf ~/.cache/principia/snapshot work/corpus/unified.sqlite*   # 3. last resort: drop the cached index, re-downloaded on the next query (~10 s; a local --build must be redone)
 
 # Principia
@@ -131,7 +132,7 @@ expensive).
 ./p init                                     # writes principia.toml: your username, project, maintainers
 ./p parts precheck <part-id>                 # checks that the API and config work
 python3 -m venv .venv && .venv/bin/pip install -e '.[test]'    # optional: console script + tests
-.venv/bin/python -m pytest -q -m "not slow"  # ~30 s; categories and the full suite in tests/README.md
+.venv/bin/python -m pytest -q -m "not slow"  # ~30 s; full suite: pytest -q -n 4 (~1 min, needs pytest-xdist); see tests/README.md
 ```
 
 `principia.toml` is gitignored; `PRINCIPIA_USER`, `PRINCIPIA_PROJECT` and `PRINCIPIA_CONFIG=<file>` override it.

@@ -1,9 +1,38 @@
 # New in the corpus, by week
 
-Generated 2026-12-17 by `work/corpus/new_digest.py` (2761 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-18 by `work/corpus/new_digest.py` (2790 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-14 (152 papers; 7 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (168 papers; 7 more without a Collatz-type term in title or abstract not listed)
 
+- **Efficient ice-nucleating particles and their potential biological sources in hailstones** — Zeyu Jia, Rui Du, Hua Zhao et al. (2026), added 2026-12-18. [https://doi.org/10.1016/j.atmosenv.2026.122579](https://doi.org/10.1016/j.atmosenv.2026.122579)  *refereed*
+- **Two rotations and the first connection to a smaller integer in a Collatz graph** — Omar Javier Said Duran (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25330580](https://doi.org/10.5281/zenodo.25330580)  *preprint + machine-checked artifacts*
+  How high must a path climb to connect a positive integer to a smaller one?
+- **Uniform Growth of Collatz Inverse Trees: Lean 4 Formalization of Applegate–Lagarias Conjectures B and C** — singletaps (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25312360](https://doi.org/10.5281/zenodo.25312360)  *preprint + machine-checked artifacts*
+  Complete end-to-end Lean 4 (v4.36.0 / Mathlib v4.36.0) formalization and accompanying mathematical manuscript proving uniform exponential growth A_k(t), A_k*(t) = (4/3)^{k + o(k)} for the depth-k…
+- **Even-Length Cycles Through Length 36 and Per-Length Finiteness for a Second-Order Collatz Map** — Tyler B. Hughes (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25338131](https://doi.org/10.5281/zenodo.25338131)  *preprint + machine-checked artifacts*
+  The second-order map x_{n+1} = odd(2x_n + x_{n-1} + 1) seems to have a loop of every even length L ≥ 12 (open); all 5 of 5 proved structural and computational results — ring independent-set trace…
+- **Finite Parity Words and Exact Descent Tests for Shortcut Collatz** — Ilakkuvaselvi Manoharan (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25266003](https://doi.org/10.5281/zenodo.25266003)  *preprint + machine-checked artifacts*
+  This note formalizes classical finite parity coding for shortcut Collatz, exact affine block composition, and integer descent tests.
+- **Finite parity precision and a fixed-residue quotient obstruction for shortcut Collatz** — Ilakkuvaselvi Manoharan (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25345597](https://doi.org/10.5281/zenodo.25345597)  *preprint + machine-checked artifacts*
+  For shortcut Collatz, starts congruent modulo 2^k share their first k parities and remain congruent modulo 2^(k-j) after j steps, for every j at most k.
+- **XOR Collatz: Structural Companion Theorems, Two-Phase Carry Drift, and Computational Evidence Below 2^36** — Tyler B. Hughes (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25338021](https://doi.org/10.5281/zenodo.25338021)  *preprint + machine-checked artifacts*
+  Halve an even n; for an odd n, take (3n + 1) XOR 2n.
+- **Synchronized Collatz Seeds with Exact First Hitting Times** — Ilakkuvaselvi Manoharan (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25345737](https://doi.org/10.5281/zenodo.25345737)  *preprint + machine-checked artifacts*
+  A ternary inverse code with six shortcut steps per symbol gives 3^d distinct Collatz seeds at depth d.
+- **Finite-count bridges for Collatz predecessor density** — Ilakkuvaselvi Manoharan (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25345656](https://doi.org/10.5281/zenodo.25345656)  *preprint + machine-checked artifacts*
+  We translate published lower-density results for ordinary Collatz predecessors into exact registered all-cutoff, dyadic, and odd-index finite-count hypotheses.
+- **LifeCollatz: Autonomous Collatz Computation in Conway's Game of Life** — T Oishi (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25317978](https://doi.org/10.5281/zenodo.25317978)  *preprint*
+  LifeCollatz presents a concrete realization of autonomous Collatz computation within Conway’s standard two-state Game of Life (B3/S23).
+- **Papanda Research — Mathematical Results and Reproducible Evidence** — Ruslan Nazarov (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25326238](https://doi.org/10.5281/zenodo.25326238)  *preprint*
+  Second scientific release (v0.2.0) of Papanda Research: nine preprints and 65 classified research-result records, including proofs, counterexamples, algorithms, conditional results, and reproducible…
+- **Collatz, the Only Possible Resolution: The Theorem of the Scale (Everything Descends by 2, Everything Climbs by 3)** — Filipe Bastos (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25313205](https://doi.org/10.5281/zenodo.25313205)  *preprint*
+  This paper does not deliver the line that the received language expects.
+- **Affine Stabilizer Rigidity and Finite-Horizon Residual Width of Partial Radix-Affine Systems** — Ruslan Nazarov (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25349507](https://doi.org/10.5281/zenodo.25349507)  *preprint*
+  We study finite-horizon survival languages of deterministic partial radix-affine systems in a prime-power base.
+- **Formalización de Collatz, sistema unificado** — Noé González L (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25311320](https://doi.org/10.5281/zenodo.25311320)  *preprint*
+  Propuesta formalizada espistemológica del sistema unificado de la Conjetura de Collatz.
+- **Information Balance and the Reversible Structure of Collatz Orbits** — Eŝa Sakkinen (2026), added 2026-12-18. [https://doi.org/10.13140/rg.2.2.19943.48800](https://doi.org/10.13140/rg.2.2.19943.48800)  *preprint*
+- **The Collatz Tree as a Dirichlet Series: Stopping-Time Layers and the Meinardus Equation** — Arif Rafiq (2026), added 2026-12-18. [https://doi.org/10.13140/rg.2.2.32775.43681](https://doi.org/10.13140/rg.2.2.32775.43681)  *preprint*
 - **Unconditional Tao (2019/2022) Natural-Density-One Orbit Minimums, Sub-Unit 19/20 Non-Periodic Shortcut Orbit Power Summability, Wu kappa = 9 Exponential Ballot-Cone Suffix-Minimum Repulsion, Closed-Form Christoffel Congruences, and Two-Wall Checkpoint Tier 3A Cycle Reduction: Lean 4 Formalisation and Verification Suite** — Pang, Ignatius (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25318033](https://doi.org/10.5281/zenodo.25318033)  *preprint + machine-checked artifacts*
   collatz-lean4-draft-manuscripts provides standalone, self-contained Lean 4 ( v4.36.0 ) formalisation extracts and exact Python/SymPy/Rust verification suites distilled from collatz-lean4-verified .
 - **Re-examining Logical Consistency and Formal Verification of "Convergence via Infinity Avoidance" in the Roots-Collatz Model: Bridging Unverified Gaps from Part I and Deterministic Descent on the Minimal Ergodic Equilibrium Unit W0 = 9 x 2^14** — Snowball Laboratory (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25298882](https://doi.org/10.5281/zenodo.25298882)  *preprint + machine-checked artifacts*

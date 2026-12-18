@@ -241,3 +241,57 @@ def test_scan_flags_keys_not_words():
     from principia import unified_export as ue
     assert ue._keys_named({"extra": {"key_terms": ["chunks", "body"]}}, ("body", "chunks")) is False
     assert ue._keys_named({"extra": {"body": "x"}}, ("body",)) is True
+
+
+def test_import_builds_partitioned_and_bm25f_tables(env):
+    """#304: a clone's import must score like main (pt_* tables + bm25f), not stay on plain v1."""
+    blob, man = _snapshot(env)
+    fresh = env["tmp"] / "parts.sqlite"
+    res = X.import_snapshot(blob, fresh, man, log=lambda m: None)
+    db = sqlite3.connect(str(fresh))
+    assert db.execute("SELECT v FROM meta WHERE k='parts'").fetchone()
+    assert db.execute("SELECT v FROM meta WHERE k='bm25f'").fetchone()
+    assert db.execute("SELECT count(*) FROM pt_rec").fetchone()[0] == res["records"]
+    db.close()
+    ix = U.Index(fresh)
+    try:
+        from principia import unified_parts
+        assert unified_parts.active(ix)
+        assert ix.search("3x+1 generalizations", 3)[0]["id"] == "corpus:W1"
+    finally:
+        ix.close()
+    # re-import replaces the snapshot's partition rows instead of doubling them
+    X.import_snapshot(blob, fresh, man, log=lambda m: None)
+    db = sqlite3.connect(str(fresh))
+    assert db.execute("SELECT count(*) FROM pt_rec").fetchone()[0] == res["records"]
+    db.close()
+
+
+def test_import_keeps_plain_index_with_local_records_plain(env):
+    """Local records in a plain index have no partition rows: v2 would hide them, so the import stays v1."""
+    blob, man = _snapshot(env)
+    db = sqlite3.connect(str(env["db"]))
+    assert not db.execute("SELECT 1 FROM meta WHERE k='parts'").fetchone()  # built locally without --parts
+    db.close()
+    local = env["tmp"] / "local.sqlite"
+    shutil.copy(env["db"], local)
+    X.import_snapshot(blob, local, man, log=lambda m: None)
+    db = sqlite3.connect(str(local))
+    assert not db.execute("SELECT 1 FROM meta WHERE k='parts'").fetchone()
+    db.close()
+
+
+def test_first_use_import_stays_plain_and_hints(env, monkeypatch, capsys):
+    """The automatic first-query import is the fast plain one (the parts build adds ~70 s) and says how to upgrade."""
+    blob, man = _snapshot(env)
+    _fake_release(monkeypatch, blob.parent)
+    dbp = env["tmp"] / "auto.sqlite"
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(dbp))
+    monkeypatch.delenv("PRINCIPIA_NO_SNAPSHOT", raising=False)
+    monkeypatch.setattr(X, "_STATE", {})
+    msgs = []
+    assert X.ensure(msgs.append)
+    db = sqlite3.connect(str(dbp))
+    assert not db.execute("SELECT 1 FROM meta WHERE k='parts'").fetchone()
+    db.close()
+    assert any("--import-public" in m and "v2" in m for m in msgs)

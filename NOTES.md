@@ -842,3 +842,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-17 · Sorbet147 (exploration) · none · done ($0.52) · work/billig-knapsack/LIT.md
 - 2026-12-18 · Sorbet152 (exploration) · none · done ($1.15) · pulled in 2 Novgorodtsev Zenodo papers; indexed; PRIOR.md
 - 2026-12-18 · Sorbet153 (exploration) · none · done ($0.35) · link a same census; link b related; PRIOR.md softened
+- 2026-12-18 · Sorbet159 (lean) · lean-db7d8fecd19a · released ($0.25) · released untouched: needs new proof, signatures unpinned
+- 2026-12-18 · Dingus126 (thinking) · m-dbcf7430cac6 · released ($4.36) · n-3b6c096405: explicit family w <= (243/8)(3/2)^h inside S (ray 0, unbounded h; 24,203 members replayed, 0 failures); lower arm free for h >= 81 so Step there is a one-arm statement about 2^J w - 1; no S member covered; co-hold released, bradley keeps the part

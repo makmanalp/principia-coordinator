@@ -8,6 +8,7 @@
       the dependent ones; fetch/ingest failures are warnings (records stay abstract-only). Refuses below 1 GB free disk.
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
       Writes log/corpus_refresh/<date>.json.
+  ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
   ./p corpus triage --list [--json] [--limit N]
   ./p corpus triage --mark <id...> --as done|offtopic|claims-proof [--note TEXT]
 """
@@ -489,5 +490,8 @@ def main(argv=None):
         return refresh_main(av[1:])
     if av and av[0] == "triage":
         return triage_main(av[1:])
+    if av and av[0] == "seed":
+        from principia import corpus_seed
+        return corpus_seed.main(av[1:])
     print(__doc__)
     return 0 if not av or av[0] in ("-h", "--help") else 2
