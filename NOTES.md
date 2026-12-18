@@ -859,3 +859,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-18 · Pandoro151 (lean) · lean-db7d8fecd19a · blocked ($5.55) · landing blocked by permission classifier (brief said skip this part); ready file + census in work/lean-db7d8fecd19a/HANDOFF.md, unchecked
 - 2026-12-18 · Dingus129 (thinking) · none · done ($6.22) · n-5d10c21d4f: CrestLadder rows all in cells h<=6, tower-21 deep: disjoint, one pair chain; landed class extends to h>=62 (not 78) on paper; gap = 10/11 tower jumps; backlog #313 #314
 - 2026-12-18 · Pandoro152 (lean) · tower21-shallow · landed ($1.31) · SameCofactorCashTwentyOneShallow.step_shallow: Step for the tower-21 class at 62<=h, h!=78 (check 9f15d172; addendum on n-5d10c21d4f; prop-ccee4719d60d withdrawn done)
+- 2026-12-18 · Sorbet170 (lean) · none · landed ($0.42) · SameCofactorCashTwentyOneLower: step_lower for 30 cells h=23..61 (check 2fe5c07cdb25422caa7b8092e9738833); erratum on n-5d10c21d4f
