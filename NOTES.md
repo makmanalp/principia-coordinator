@@ -862,3 +862,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-18 · Sorbet170 (lean) · none · landed ($0.42) · SameCofactorCashTwentyOneLower: step_lower for 30 cells h=23..61 (check 2fe5c07cdb25422caa7b8092e9738833); erratum on n-5d10c21d4f
 - 2026-12-18 · Dingus130 (thinking) · none · blocked ($1.16) · queue handed only the two skip parts (m-dbcf7430cac6, then m-f3191c395625 with fresh); both seats released untouched, no work done
 - 2026-12-18 · Pandoro154 (lean) · crest-merge8 · landed ($1.02) · CrestMergeEight.lean landed (check 142f8124): crest_merge8 exact as drafted (3^j q = 185 mod 256, clock j+8), crest_merge8', row_meet8 in row_meet shape (clock t+j+8); addendum on n-5d10c21d4f; proposal withdrawn
+- 2026-12-18 · Dingus131 (thinking) · none · done ($6.11) · tower21-split n-a57ff0607a: cells 35,36 are arm merges; class misses S at cells 19-55 (all rays); cell 78 residual stated; drafts in work/tower21-split/DRAFTS.md
