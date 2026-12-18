@@ -57,6 +57,8 @@ traps before every landing. Each entry cost someone a failed check.
 - `omega` times out on residues like `n % 81` from equations with big coefficients, or with many unused
   hypotheses in context: split into small lemmas with explicit inverse witnesses and `clear` what you don't
   need.
+- Don't trust the server's "unused tactic" linter warning on a closing `rfl` (or similar): removing it can
+  break the build. Pandoro144's landing failed that way on 18 Dec; keep the tactic and ignore the warning.
 - Even an unused equality with a big coefficient in context (e.g. `2*y = 3*(136947890+129140163*t)`) can
   make `omega` time out at whnf: prove such steps in standalone lemmas or with
   `Nat.sub_eq_of_eq_add (by ring)` / `.trans_eq`.
