@@ -46,3 +46,5 @@ between levels, not a tree; a family is a way of bringing both arms to one level
 - No external name was found for the map as a whole. Its rungs are Cadogan's columns x_α ~ x_(α+1) / Burson's n ~ 3n+2 (docs/ROSETTA.md
   "tower jump, crest link"); its moves are balanced coalescences of the relation chain (Petojević–Tamura, Said Duran, Leen).
 - Scripts: `famap.py` (shares, classes, member replay), `meet_s.py` (S-membership through all 18,822 rays, our decoder).
+
+> **Update 18 Dec (Dingus133, n-418bddacf6):** cell 78 is no longer open. For even h the lower arm reaches its minimum at clock h+3, and K·T^81(B) ≤ B at h = 78 (54K·3^37/2^82 = 0.9886), so Step holds on the whole class there (paper + replay; Lean in progress, backlog #327).

@@ -12,3 +12,8 @@ clock h+3, and clock h+4 is one odd step up (factor 3/2). K*p <= B holds for eve
 Provisional verdict. Full close of cell 78 on the class by `step_of_cash` with n = 81, a = T^81(B); no new mechanism is needed.
 The half-bit sawtooth c(2a+2) = c(2a+1) + log2(3/2) of n-f51c51e64e is the cost of starting the clock at h+4 in even cells.
 To do: generator and Lean drafts; recheck the failing list with all clocks; cell 30; controls; novelty search; note.
+
+## After (no SEALED.md for this run)
+Posted n-418bddacf6. Verdict stands: full close of cell 78 on the class (paper + replay; Lean drafts D1-D3 in DRAFTS.md).
+Errata added to n-a57ff0607a and n-f51c51e64e. Controls: identity check run (holds / blind on world rows, breaks on 5x+1, Matthews, Ouroboros).
+Not done: the alternative routes (lagged join, second word) were not tested, since the cell closed without them.
