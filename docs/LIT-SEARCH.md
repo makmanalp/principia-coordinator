@@ -301,6 +301,15 @@ fields, outrank the papers that state the claim). `PRINCIPIA_INDEX=v2` forces v2
 always uses the plain scoring. The plain index's `body` table used to be `detail=column`, where FTS5 bm25 is 0, so body text
 never counted; it is `detail=full` since schema 2 (`W_BODY` 0.1).
 
+### BM25F and variants (`principia/bm25f.py`, #302; off by default)
+
+Exact per-field BM25F, BM25+, BM25L and tf-idf in SQL over every FTS5 match (no candidate cutoff), switched by
+`PRINCIPIA_BM25F="variant=bm25f,k1=1.2,b=0.75,delta=1,group=none|pop,..."` (variants and parameters: module docstring). Term
+frequencies come from `fts5vocab(fts,'instance')`, so the index only gains two tables, `bf_len` / `bf_stat` (~10 MB, built in 2 s
+by `bm25f.build(db)` at the end of `./p lit index`; an index without them ignores the switch). `variant=bm25` reproduces
+FTS5's `bm25()` to 1e-15 (tested). On eval the variants do not beat the default (numbers: backlog #302), so the default
+stays FTS5's weighted `bm25()`; the machinery is for sweeps. Cost: about 100 ms to 1.2 s per query in pure SQL, 2-5x FTS5's `bm25()`.
+
 ## Fresh clone: the public snapshot
 
 A fresh clone has no `unified.sqlite`. The first `./p lit local` / `lit corpus` / `lit index` downloads the public

@@ -54,7 +54,7 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in os.environ.get("PRINCIPIA_UNIFIED_TUNE", "").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "DEC_BONUS", "STMT_FTS_MAX") and v:
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX") and v:
             globals()[k.strip()] = int(v) if k.strip() == "STMT_FTS_MAX" else float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
 INTERNAL = ("notes", "work")
@@ -341,6 +341,7 @@ FLAG_PENALTY = 0.15
 # and Lean packages get this extra share, so a note that merely mentions the same words does not outrank them
 LEAN_INTENT = 0.3
 CLAIM_W = 0.6  # score factor for a full-proof claim (demotion())
+PR_SHARE = 0.25  # PageRank's weight inside quality() (tier gets 0.75 - PR_SHARE); applied at query time, no rebuild
 PRIOR_QW = 2.5  # quality weight for ./p prior's claim searches (corpus.unified_prior): "is this known?" favours vouched work
 DEC_BONUS = 3.0  # per short decimal of the query (0.84, 6.14) a record holds as a phrase ("0 84"): the tokenizer splits it
 HQ_K = 300  # second candidate pool: best keyword matches among the high-quality papers (HQ_SQL), merged before reranking
@@ -1183,6 +1184,8 @@ def build(path=None, only=None, force=False, log=print):
             if b.parts:
                 from principia import unified_parts
                 unified_parts.optimize(b.db)
+            from principia import bm25f
+            bm25f.build(b.db)  # per-field lengths for BM25F (#302), from FTS5's own docsize rows
         b.close()
     db = sqlite3.connect(str(path))
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -1381,6 +1384,10 @@ class Index:
         where, args = self.filters_sql(f)
         if hq:
             where.append(HQ_SQL)
+        from principia import bm25f
+        cfg = bm25f.config()  # PRINCIPIA_BM25F: exact BM25F / BM25+ / BM25L / tf-idf in SQL (#302); off by default
+        if cfg and bm25f.available(self.db):
+            return bm25f.scores(self.db, terms, where, args, limit, cfg)
         sql = ("SELECT r.rowid AS rowid, -bm25(fts,?,?,?,?) AS s FROM fts JOIN records r ON r.rowid=fts.rowid "
                "WHERE fts MATCH ?" + "".join(" AND " + w for w in where) + " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
         w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
@@ -1482,7 +1489,7 @@ class Index:
         for ts, rowid in scored:
             r = qrows[rowid]
             w = 1 + LEAN_INTENT if lean_q and (r["kind"] == "formal" or r["subkind"] == "lean-file") else 1
-            res.append((w * ts * (1 + qw * ((r["quality"] if r["quality"] is not None else 0.5) - 0.5))
+            res.append((w * ts * (1 + qw * (self.quality_of(r) - 0.5))
                         * demotion(r["signals"]), ts, r))
         res.sort(key=lambda x: (-x[0], x[2]["id"]))
         res = self.status_pins(q, f, res) + res
@@ -1526,6 +1533,15 @@ class Index:
             if len(out) >= n:
                 break
         return out
+
+    def quality_of(self, r):
+        """Stored quality, with PageRank's share re-weighted when PR_SHARE differs from the build's 0.25 (papers with a tier)."""
+        q = r["quality"] if r["quality"] is not None else 0.5
+        if PR_SHARE != 0.25 and r["signals"] and '"tier"' in r["signals"]:
+            sg = json.loads(r["signals"])
+            if sg.get("tier"):
+                q += (PR_SHARE - 0.25) * (sg.get("pagerank_norm", 0) - TIER_Q.get(sg["tier"], 0.5))
+        return max(0.0, min(1.0, q))
 
     def grp_of(self, rid):
         c = self.__dict__.setdefault("_grp_cache", {})
