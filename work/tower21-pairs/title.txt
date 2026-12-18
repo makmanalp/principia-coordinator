@@ -1,0 +1,1 @@
+Tower-21 failing heights: a closed rule (stopping time with a handicap), an exact pair lemma, open share = word count (density 0, never empty), merges in cells 7-18
