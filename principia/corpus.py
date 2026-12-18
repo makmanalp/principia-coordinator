@@ -850,7 +850,9 @@ def num_iter(text):
     return NUM.finditer(mask_ids(text))
 
 
-def constants_of(text):
+def constants_of(text, min_sig=0):
+    """The numeric constants of a text. min_sig > 0 also drops decimals with fewer significant digits (the sweep passes 5:
+    a constant of 4 digits or fewer, 0.0025 or 1.253, is a coincidence, not evidence; backlog #338)."""
     out = []
     for m in num_iter(text):
         s = m.group(1)
@@ -861,6 +863,8 @@ def constants_of(text):
         if "." not in s and len(s.rstrip("0")) < 3:
             continue  # 10000, 200000: a round number, not a constant (it "matched" a paper's constants list in the 18 Dec sweep)
         s = s.strip(".")
+        if "." in s and min_sig and sig_digits(s) < min_sig:
+            continue
         if s and s not in out:
             out.append(s)
     return out
@@ -929,9 +933,9 @@ def prior_text(arg):
     return arg
 
 
-def prior(text, n=8):
+def prior(text, n=8, min_sig=0):
     idx = load()
-    consts = constants_of(text)
+    consts = constants_of(text, min_sig)
     claims = claims_of(text)
     agg = {}  # record index -> {"score", "why": [(w, str)]}
 
@@ -1032,15 +1036,16 @@ def const_hits(idx, consts):
     return out
 
 
-def unified_prior(text, n=8, lit_only=False):
+def unified_prior(text, n=8, lit_only=False, min_sig=0):
     """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
     claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
     reservoir), so a note can match a Stacks lemma or an aac theorem. Rows are (record, score, why) as in prior();
     a non-corpus record is a dict with citation = title, key = unified id (corpus.link() shows the id).
-    lit_only: leave the project lane (atlas, fc, stacks) out, as the sweep does: those are not literature."""
+    lit_only: leave the project lane (atlas, fc, stacks) out, as the sweep does: those are not literature.
+    min_sig: decimals with fewer significant digits are not constant evidence (the sweep passes 5)."""
     from principia import unified
     idx = load()
-    consts = constants_of(text)
+    consts = constants_of(text, min_sig)
     claims = claims_of(text) or free_claims(text)
     agg = {}
 

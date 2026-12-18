@@ -11,7 +11,7 @@ class R:  # fake corpus record
         return {"citation": self.cite, "ids": {"arxiv": "1234.5"}}.get(k, d)
 
 
-def fake_prior(text, n=8):
+def fake_prior(text, n=8, min_sig=0):
     if "pair" in text:
         return [(R("Leen (2026) X"), 48.0, ["constant matches"]), (R("Tamura (2026) Y"), 30.0, ["claim"])], [], []
     return [(R("Other (2000) Z"), 3.0, ["weak"])], [], []
@@ -289,7 +289,7 @@ def test_repeat_winner_is_damped(tmp_path):
     by = sorted(r["score"] for r in rows)
     assert by[-ps.REPEAT_K:] == [100.0] * ps.REPEAT_K and "repeat winner" in rows[-1]["why"] + rows[0]["why"]
     assert rows[0]["score"] == 100.0 and rows[-1]["score"] < 100.0 * ps.REPEAT_K / 5 + 0.1
-    assert len(scores) == 10 and min(scores) < 50
+    assert len(scores) == 10 and min(scores) < 60
 
 
 def test_workers_two_gives_the_same_rows(tmp_path, monkeypatch):
@@ -381,7 +381,7 @@ def test_sweep_ranks_literature_only_unless_asked(monkeypatch):
     from principia import corpus, unified
     monkeypatch.setattr(unified, "engine", lambda: "unified")
     seen = []
-    monkeypatch.setattr(corpus, "unified_prior", lambda t, n=8, lit_only=False: (seen.append(lit_only), ([], [], []))[1])
+    monkeypatch.setattr(corpus, "unified_prior", lambda t, n=8, lit_only=False, min_sig=0: (seen.append(lit_only), ([], [], []))[1])
     ps.rank_note("x", jargon=False)
     ps.rank_note("x", jargon=False, lit_only=False)
     assert seen == [True, False]

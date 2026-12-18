@@ -23,6 +23,7 @@ import datetime as dt
 import json
 import functools
 import os
+import re
 import sys
 import time
 
@@ -31,7 +32,11 @@ from principia import paths
 STATE = paths.LOG / "prior_sweep.json"
 DEFAULT_MIN = 30.0
 FIRST_RUN_HOURS = 6
-REPEAT_K = 4  # a paper may top this many notes of one sweep at full score; each win after that is scaled by K/wins (backlog #272)
+REPEAT_K = 5  # a paper may top this many notes of one sweep at full score; each win after that is folded (one "+N more notes" line per paper) and, unless the note is a pin/audit, scaled by K/wins (#272, #338)
+MIN_SIG = 5  # a decimal with 4 or fewer significant digits is not constant evidence in the sweep (#338)
+PIN_BOOST = 1.3  # a literature pin / audit / validation note: it reports on a paper, so a hit is benign and usually the paper it names (77% of the judged pin hits at >= 30 are positive, 20% of the others)
+STMT_BOOST = 1.05  # the evidence is a statement match, not abstract vocabulary (a tie-breaker: on the judged rows statement evidence is 35% positive, other evidence 31%)
+_PIN_HEAD = re.compile(r"\[\s*(?:literature|lit\b|auditor|audit)|\b(?:validation|audit)\b", re.I)
 COLS = ["note", "author", "title", "score", "best_paper", "link", "why", "second_paper", "second_score", "pass"]
 
 
@@ -110,14 +115,52 @@ def _note_index():
     return notefetch.load_index()
 
 
-def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit_only=True):
+def head_of(text):
+    """The note's title line ('## [literature] ...' or the first line)."""
+    return ((text or "").lstrip()[:400].split("\n", 1)[0]).lstrip("# ").strip()
+
+
+def is_pin(text):
+    """A literature pin / audit / validation note, from its title (or leading channel tag)."""
+    return bool(_PIN_HEAD.search(head_of(text)))
+
+
+def boosts(text, whys):
+    """(factor, tags) for a top row: PIN_BOOST for a pin/audit/validation note, STMT_BOOST when a claim matched a paper's
+    statement (not only its abstract or text)."""
+    f, tags = 1.0, []
+    if is_pin(text):
+        f *= PIN_BOOST
+        tags.append("pin")
+    if any("~ statement:" in w for w in whys or []):
+        f *= STMT_BOOST
+        tags.append("statement")
+    return f, tags
+
+
+def apply_repeat(wins, best, sc, why, pin=False, k=None, fold=True):
+    """Count one more over-threshold win for `best` (wins is a Counter). Past the k-th win the hit is folded (marked in `why`,
+    shown once per paper as '+N more notes') and its score scaled by k/wins, except a pin/audit note, which keeps its score
+    (it names the paper: benign). -> (score, why, folded)."""
+    k = REPEAT_K if k is None else k
+    wins[best] += 1
+    if wins[best] <= k:
+        return sc, why, False
+    if not (pin and fold):
+        sc *= k / wins[best]
+    mark = f"[repeat winner x{wins[best]}, " + ("folded" if fold else "score damped") + (", pin note keeps its score" if pin and fold else "") + "]"
+    return sc, f"{why[:240]} {mark}", bool(fold)
+
+
+def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit_only=True, min_sig=0, boost=False):
     """-> (score, best_paper, link, why, second_paper, second_score, pass).
 
     Two passes: the raw text, and the text with project terms swapped for outside terms (principia/jargon.py,
     from docs/ROSETTA.md); the better top score wins per note. pass is "raw" or "jargon"; when jargon wins, `why`
     ends with the substitutions used. No substitution found: one pass only."""
     from principia import corpus, unified
-    base = prior_fn or ((lambda t, n: corpus.unified_prior(t, n, lit_only=lit_only)) if unified.engine() == "unified" else corpus.prior)
+    base = prior_fn or ((lambda t, n: corpus.unified_prior(t, n, lit_only=lit_only, min_sig=min_sig)) if unified.engine() == "unified"
+                        else (lambda t, n: corpus.prior(t, n, min_sig=min_sig)))
     if ontopic:  # ask for more rows, drop off-topic papers (Collatz-Wielandt, tensor spectra), keep the top 2 of the rest
         from principia import ontopic as ot
 
@@ -143,6 +186,10 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit
     r, sc, why = rows[0]
     s2 = rows[1] if len(rows) > 1 else None
     w = why[0] if why else ""
+    bf, btags = boosts(text, why) if boost else (1.0, [])
+    sc = sc * bf
+    if btags:
+        w = f"[boost: {'+'.join(btags)}] {w}"
     if won == "jargon":
         w = f"{w[:140]} [jargon: {'; '.join(subs)[:90]}]"
     from principia import ontopic as ot
@@ -150,6 +197,30 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit
         w = f"[audit of this paper: the note pins it] {w}"
     return (sc, r.get("citation", ""), corpus.link(r), w,
             s2[0].get("citation", "") if s2 else "", s2[1] if s2 else 0.0, won)
+
+
+def rank_pairs(text, prior_fn, jargon=True, ontopic=True, boost=False):
+    """{paper link: (score, why list, pass)}: the score each of a note's top matches gets, the better of the raw and jargon passes,
+    with the boosts when asked. The eval (tools/prior_eval.py) scores a judged note+paper pair with it even when the paper
+    is no longer the note's top match; rank_note picks the top of the same rows."""
+    from principia import corpus, jargon as jg, ontopic as ot
+    out = {}
+    texts = [(text, "raw")]
+    if jargon:
+        t2, subs = jg.translate(text)
+        if subs:
+            texts.append((t2, "jargon"))
+    bf, tags = boosts(text, None) if boost else (1.0, [])
+    for t, name in texts:
+        rows, _c, _cl = prior_fn(t, 8)
+        for r, sc, why in rows:
+            if ontopic and (ot.off_sense_record(r) or ot.non_collatz_source(r)):
+                continue
+            f = bf * (STMT_BOOST if boost and any("~ statement:" in w for w in why) else 1.0)
+            link = corpus.link(r)
+            if link not in out or sc * f > out[link][0]:
+                out[link] = (sc * f, why, name)
+    return out
 
 
 def wanted(author, authors):
@@ -172,12 +243,12 @@ def _run_job(n):
     return _JOB(n)
 
 
-def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):
+def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):  # sweep: min_sig and boosts are on
     """Fetch and rank one note (runs in a worker process when --workers > 1). -> result tuple, or the exception."""
     try:
         text = with_retry(body_fn or fetch_body, n["id"], **retry)
         drop = []
-        return rank_note(text, prior_fn, jargon, ontopic, drop, lit_only) + (drop,)
+        return rank_note(text, prior_fn, jargon, ontopic, drop, lit_only, min_sig=MIN_SIG, boost=True) + (drop, is_pin(text))
     except Exception as e:  # noqa: BLE001
         return e
 
@@ -216,7 +287,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
         try:
             if isinstance(res, Exception):
                 raise res
-            sc, best, lnk, why, second, sc2, won, drop = res
+            sc, best, lnk, why, second, sc2, won, drop, pin = res
             if dropped is not None:
                 dropped.extend(drop)
         except Exception as e:  # noqa: BLE001
@@ -224,10 +295,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
             print(f"  skipped {n['id']}: {skipped[-1]['reason']}", file=sys.stderr)
         else:
             if sc >= min_score and best:  # one paper winning for many unrelated notes is a symptom, not evidence
-                wins[best] += 1
-                if wins[best] > REPEAT_K:
-                    sc *= REPEAT_K / wins[best]
-                    why = f"{why[:240]} [repeat winner x{wins[best]}, score damped]"
+                sc, why, _ = apply_repeat(wins, best, sc, why, pin)
             scores.append(sc)
             done.add(n["id"])
             if sc >= min_score:
@@ -263,7 +331,12 @@ def repeat_footer(wins, top=5):
     best = [(p, c) for p, c in sorted(wins.items(), key=lambda kv: (-kv[1], kv[0])) if c >= 2][:top]
     if not best:
         return "repeat winners: none (no paper topped two notes)"
-    return "repeat winners: " + "; ".join(f"{p[:60]} x{c}" for p, c in best) + f" (damped past {REPEAT_K} notes)"
+    return "repeat winners: " + "; ".join(f"{p[:60]} x{c}" for p, c in best) + f" (folded past {REPEAT_K} notes)"
+
+
+def folded_lines(wins):
+    """One line per paper that topped more than REPEAT_K notes: the hits past the K-th, kept in the TSV (marked) but not listed."""
+    return [f"  {p[:80]}: +{c - REPEAT_K} more notes" for p, c in sorted(wins.items(), key=lambda kv: (-kv[1], kv[0])) if c > REPEAT_K]
 
 
 def tsv(rows):
@@ -322,10 +395,15 @@ def main(argv):
     sk = new.get("skipped") or []
     print(f"prior sweep: {n} note(s) swept, {len(rows)} over min-score {o['min_score']:g}; candidates: {out}"
           + (f"; {len(sk)} skipped (see {STATE.name}, retried next run)" if sk else ""))
-    for r in rows[:10]:
+    shown = [r for r in rows if "folded" not in r["why"]]
+    for r in shown[:10]:
         print(f"[{r['score']:5.1f}] {r['note']} @{r['author']} {r['title'][:50]} -> {r['best_paper'][:60]} "
               f"| {r['link']} (2nd: {r['second_paper'][:30]} {r['second_score']})")
     print(repeat_footer(wins))
+    fl = folded_lines(wins)
+    if fl:
+        print(f"folded ({sum(1 for r in rows if 'folded' in r['why'])} per-note rows kept in the TSV, marked [repeat winner ... folded]):")
+        print("\n".join(fl))
     if o["show"] or dropped:
         import collections
         cnt = collections.Counter((c, l) for c, l, _ in dropped)
