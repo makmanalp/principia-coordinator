@@ -157,3 +157,19 @@ def test_watchall_pidfile_written_and_removed(monkeypatch, tmp_path):
     monkeypatch.setattr(watchall.signal, "signal", lambda *a: None)
     watchall.main([])
     assert seen["pid"] == str(os.getpid()) and not pf.exists()
+
+
+def test_user_human_here_in_human_room_is_an_instruction(chat):
+    """Regression (17 Dec 21:05): '@mali human here …' posted in the HUMAN room was tagged 'human chat: mali',
+    which watchd never wakes on, so the request sat unread for 7 hours."""
+    from principia import watchd
+    me = config.get().user
+    chat[("human", "general")] += [
+        {"id": 90, "username": me, "body": f"@{me} human here, pull in the papers pls", "created_at": 206, "via": None},
+        {"id": 91, "username": me, "body": "welcome!!", "created_at": 207, "via": None}]
+    out, _, _ = run()
+    instr = [o for o in out if "pull in the papers" in o][0]
+    plain = [o for o in out if "welcome!!" in o][0]
+    assert instr.startswith(f"--- [HUMAN @{me} (instruction, human chat)")
+    assert watchd.is_urgent(instr, mode="sleep")
+    assert plain.startswith(f"--- [human chat: {me}") and not watchd.is_urgent(plain, mode="sleep")

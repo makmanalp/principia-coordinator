@@ -1,11 +1,36 @@
 # New in the corpus, by week
 
-Generated 2026-12-17 by `work/corpus/new_digest.py` (2740 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-17 by `work/corpus/new_digest.py` (2761 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-14 (139 papers; 7 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (152 papers; 7 more without a Collatz-type term in title or abstract not listed)
 
 - **Unconditional Tao (2019/2022) Natural-Density-One Orbit Minimums, Sub-Unit 19/20 Non-Periodic Shortcut Orbit Power Summability, Wu kappa = 9 Exponential Ballot-Cone Suffix-Minimum Repulsion, Closed-Form Christoffel Congruences, and Two-Wall Checkpoint Tier 3A Cycle Reduction: Lean 4 Formalisation and Verification Suite** — Pang, Ignatius (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25318033](https://doi.org/10.5281/zenodo.25318033)  *preprint + machine-checked artifacts*
   collatz-lean4-draft-manuscripts provides standalone, self-contained Lean 4 ( v4.36.0 ) formalisation extracts and exact Python/SymPy/Rust verification suites distilled from collatz-lean4-verified .
+- **Re-examining Logical Consistency and Formal Verification of "Convergence via Infinity Avoidance" in the Roots-Collatz Model: Bridging Unverified Gaps from Part I and Deterministic Descent on the Minimal Ergodic Equilibrium Unit W0 = 9 x 2^14** — Snowball Laboratory (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25298882](https://doi.org/10.5281/zenodo.25298882)  *preprint + machine-checked artifacts*
+  The Roots-Collatz Model — Part VI (Series Finale): Re-examining Logical Consistency and Formal Verification of "Convergence via Infinity Avoidance" on the Minimal Ergodic Equilibrium Unit W0 = 9 ×…
+- **Cotas explícitas para la longitud de los bloques de exponentes unitarios en los ciclos no triviales del problema 3x+1** — Cerdá Bennassar, Miguel (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25336226](https://doi.org/10.5281/zenodo.25336226)  *preprint + machine-checked artifacts*
+  Para la aplicaci&oacute;n de Collatz acelerada sobre los impares positivos se estudia la longitud de los bloques de exponentes iguales a 1 en un ciclo no trivial.
+- **Explicit bounds for the lengths of the runs of unit valuations in nontrivial 3x+1 cycles** — Cerdá Bennassar, Miguel (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25336329](https://doi.org/10.5281/zenodo.25336329)  *preprint + machine-checked artifacts*
+  For the accelerated Collatz map on odd positive integers, we study the lengths of the runs of exponents equal to 1 in a nontrivial cycle.
+- **Formalizing Universal m-Circuit Valley Telescoping, the (4/3)m Ratio Envelope, and Non-Enumerative 3-Circuit Cycle Exclusion Through Period 20 in Lean 4** — Jovian Wilson Simon (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25296247](https://doi.org/10.5281/zenodo.25296247)  *preprint + machine-checked artifacts*
+  We formalize in Lean 4 three structural facts about cycles of the accelerated Syracuse map T(n) = (3n+1)/2^{v2(3n+1)}.
+- **Hierarchical Modular Sieving, Relative Exhaustion Dynamics, and Diophantine Cycle Extinction in the 3n+1 Problem** — maite illescas (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25271832](https://doi.org/10.5281/zenodo.25271832)  *preprint + machine-checked artifacts*
+  This unified preprint (Version 2) consolidates and expands our three-part technical note series into a single self-contained dynamical, spectral, and Diophantine framework for analyzing trajectories…
+- **A 2-Adic, Modular, and Block-Bounce Conditional Reduction of the Collatz Dynamical System: The Beale Framework** — Andrew C. Beale (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25294638](https://doi.org/10.5281/zenodo.25294638)  *preprint + machine-checked artifacts*
+  We present an algebraic, 2-adic, and modular conditional reduction of the Collatz dynamical system on the positive integers.
+- **Ouroboros and Collatz: One Rule, Bases 4 and 10, and the Structural Limits of Descent and Cycle Exclusion** — Tyler B. Hughes (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25275581](https://doi.org/10.5281/zenodo.25275581)  *preprint + machine-checked artifacts* · **core**
+  The map f_b(n)=n/2 (even) or (n\bmod b)n+1 (odd) unites 3x+1 Collatz (f_4^{2k}(2y+1)=2T_{C}^k(y)+1) with decimal Ouroboros (b=10).
+- **Expansion and Contraction Structure in Collatz Orbits: A Three-Corridor Model and 12-State DFA on the mod12 × v2 Product Space** — Yohei Miura (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25260962](https://doi.org/10.5281/zenodo.25260962)  *preprint*
+  AbstractThis study presents a framework for describing the internal structure of orbit dynamics in the Collatz map by formalizing trajectories on the direct product state space S = X × {0, 1, 2…
+- **Cotas efectivas mejoradas para la concentración de los bloques de exponentes unitarios en los ciclos no triviales del problema 3x+1** — Cerdá Bennassar, Miguel (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25358247](https://doi.org/10.5281/zenodo.25358247)  *preprint*
+  En un ciclo no trivial de la aplicaci&oacute;n de Collatz acelerada sobre los impares, los exponentes iguales a 1 forman bloques c&iacute;clicos m&aacute;ximos.
+- **Reversal–Collatz Dynamics** — Patrizio Gelosi (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25231830](https://doi.org/10.5281/zenodo.25231830)  *preprint*
+  This paper introduces Reversal–Collatz dynamics, a family of discrete dynamical systems combining the parity-dependent contraction of the classical Collatz map with the digit reversal operation…
+- **Improved effective bounds for the concentration of the runs of unit valuations in nontrivial 3x+1 cycles** — Cerdá Bennassar, Miguel (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25344349](https://doi.org/10.5281/zenodo.25344349)  *preprint*
+  In a nontrivial cycle of the accelerated Collatz map on odd integers, the exponents equal to 1 form maximal cyclic runs.
+- **Collatz XVI: Research Notes** — Irina Yaroshevskaya (2026), added 2026-12-17. [https://doi.org/10.13140/rg.2.2.20965.84967](https://doi.org/10.13140/rg.2.2.20965.84967)  *preprint*
+- **Shinsuke-Hamaji/collatz-proof-lean4: Formalization of Structural Depth Bounds (Boundedness Proof) in the Collatz Infinite Tree (Without Mathlib)** — Shinsuke Hamaji (2026), added 2026-12-17. [https://doi.org/10.5281/zenodo.25304311](https://doi.org/10.5281/zenodo.25304311)  *claims full proof/disproof*
+  Overview Formal verification of 1D, 2D, and 3D potentially infinite generative trees, generation upper bounds (n > k), and constructive Collatz reachability in Pure Lean 4 (without mathlib, sorry…
 - **Fixed-time small-value counts for Collatz-type maps** — David Millner (2026), added 2026-12-16.   *preprint + machine-checked artifacts*
   We bound the number of positive integers $n\le H$ whose image under a Collatz-type map is at most $H$ at a prescribed logarithmic time.
 - **Exact rigidity of centered power-of-two returns in accelerated Collatz dynamics** — Harish Thotli (2026), added 2026-12-16. [https://doi.org/10.5281/zenodo.25150152](https://doi.org/10.5281/zenodo.25150152)  *preprint + machine-checked artifacts*
@@ -255,12 +280,12 @@ Generated 2026-12-17 by `work/corpus/new_digest.py` (2740 papers; no LLM). Dates
   Overview This paper establishes the concept of the Topological Inverse within the framework of the Primitive Architecture and the Cosmos Scenario.
 - **4m-Core Decomposition for Closed-Form Total Steps in Collatz Orbits** — Silva Catarina, Emanuel (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.20150919](https://doi.org/10.5281/zenodo.20150919)  *preprint*
   We partition the natural numbers into five residue classes using 2-adic valuation and define the first-odd-after-4m operator, denoted IP(n).
+- **PSQ Recurrence and Finite Growth Bounds Prove Collatz convergence** — Silva Catarina, Emanuel (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.20014804](https://doi.org/10.5281/zenodo.20014804)  *preprint*
+  We prove the Collatz conjecture by partitioning the natural numbers into five disjoint classes modulo 8.
 - **A Local Lyapunov Function for the Collatz Map on n ≡ 6 (mod 8)** — Silva Catarina, Emanuel (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.19922039](https://doi.org/10.5281/zenodo.19922039)  *preprint*
   We prove an explicit formula for the number of consecutive odd steps of the Collatz map for integers n &equiv; 6 (mod 8).
 - **Proof of the Collatz Conjecture by Residual Reduction and Effective Certification of 64 Admissible Affine Families** — Julian Redero, Julian Redero (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.19539050](https://doi.org/10.5281/zenodo.19539050)  *claims full proof/disproof*
   We present a self-contained two-layer version.
-- **PSQ Recurrence and Finite Growth Bounds Prove Collatz convergence** — Silva Catarina, Emanuel (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.20014804](https://doi.org/10.5281/zenodo.20014804)  *claims full proof/disproof*
-  We prove the Collatz conjecture by partitioning the natural numbers into five disjoint classes modulo 8.
 - **The Crystalline Structure of Collatz: Complete Resolution via 2-adic Geometric Laws Modulo 16** — Silva Catarina, Emanuel (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.19926988](https://doi.org/10.5281/zenodo.19926988)  *claims full proof/disproof*
   We present a complete resolution of the Collatz conjecture by proving deterministic descent for all positive integers.&nbsp; &nbsp; Using the Syracuse map T(n) = n/2 if n even, (3n+1)/2 if n odd, we…
 

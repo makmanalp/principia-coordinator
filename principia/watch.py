@@ -121,7 +121,12 @@ def check(state):
                     with open(DIGEST_LOG, "a") as f:
                         f.write(line + "\n")
                     continue
-                tag = f"human chat: {who}"
+                # the user's own "@<user> human here" in the HUMAN room is an instruction too (missed 17 Dec 21:05:
+                # it was tagged "human chat: <user>", which watchd never wakes on); tag it so sleep mode wakes
+                if who == me() and re.search(r"human here", body, re.I):
+                    tag = f"HUMAN @{who} (instruction, human chat)"
+                else:
+                    tag = f"human chat: {who}"
             out.append(f"--- [{tag} · {ts(at)} · {m.get('id')}]\n{body[:4000]}")
     out += scan_threads(state)
     out += expiring_holds(state)
