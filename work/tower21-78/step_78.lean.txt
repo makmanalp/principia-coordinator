@@ -1,0 +1,12 @@
+/-- Cell `h = 78`: `w ≡ 742947099067969 (mod 2^50)`, lower arm cashed after `81 = h+3` letters. -/
+theorem step_78 {P : ℕ → Prop} (hp : ∀ n, P n ↔ P (shortcutStep n)) (w k : ℕ)
+    (cell : 243*k + 17 = 2^78 * w) (cls : (3^(78-19) * w) % 2^50 = 491007206725627)
+    (below : TriplingAgreementBelowWith OneFamilyChainEndToEnd.V P (10 + 144*k)) :
+    TriplingOneFamilySparseRequests.Q P (10 + 144*k) :=
+  step_of_lower hp 78 w k (by norm_num) cell cls below 81 (2^78*2^50)
+    187169122564413907494709254650884482069 135524319890255631337722018513667687 246389659339967706338405609040248832
+    (k_class_gen k w 742947099067969 187169122564413907494709254650884482069 (2^78) (2^50) cell
+      (w_class (3^(78-19)) w 491007206725627 491096840706547 742947099067969 (2^50) cls
+        (by decide +kernel) (by decide +kernel) (by decide +kernel))
+      (by decide +kernel) (by decide +kernel) (by decide +kernel))
+    (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)

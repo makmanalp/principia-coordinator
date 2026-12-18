@@ -1,0 +1,1 @@
+Tower-21 cell 78 closes one letter earlier: for even h the lower arm's forced minimum is at clock h+3, so the lower arm is free on every cell h >= 77 (every w)
