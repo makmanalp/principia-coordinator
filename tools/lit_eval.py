@@ -2,6 +2,7 @@
 """Search-quality eval: run tests/eval/lit_queries.jsonl through `./p lit <scope> --json` and score the rank of the first right answer.
 
   python3 -I tools/lit_eval.py [--scope corpus,local,aac,stacks] [--queries FILE] [--n 10] [--jobs 4] [--live] [--out FILE] [--show-misses] [--half A|B]
+            [--check [--quick] [--tolerance K]] [--update-baseline]
 
 Each query line: {"query", "source_scope", "expect": [id or title substrings, case-insensitive], "note"} plus optional
 fields: "why" (what it guards against), "group" (extra summary row), "args" (more `./p lit` arguments, e.g. ["--kind","statement"]),
@@ -13,11 +14,18 @@ string occurs in the hit's identity fields (title, id, key, library_key, url, na
 first right hit (1-based) among the first --n hits; per scope: hit@1 / @5 / @10 and MRR. Offline scopes only unless --live
 (offline = corpus, local, aac, stacks, cache, prior). Scope `prior` runs `./p prior <query> --json --no-refresh` (the query is
 claim text or a note id) and scores its paper rows; with "target": "notes" it scores the project-notes rows instead. Writes log/lit_eval/<date>.json (per-query ranks, so two runs can be diffed).
+Baseline (the "no eval row may drop" gate): each row has a stable id (`row_id`: scope + hash of query/args/target, not its position).
+`--update-baseline` writes tests/eval/lit_baseline.json (id -> rank, 0 = miss, null = unmeasurable here) from a full offline run;
+`--check` exits 1 listing every row that went pass -> miss or got worse by more than --tolerance, and prints improvements and rows
+missing from the baseline. The full offline run takes ~3 min; `--check --quick` skips the slow `prior` scope. Rows that error
+because local data is absent (a clean clone) are `unmeasured`, never failures. Offline only: nothing here touches the network.
 `--json` shapes differ between sources today: the parser takes the first JSON value in stdout, accepts {"hits": [...]} or a bare list,
 and counts a failed/unparseable run as a miss with an `error` field.
 """
 import argparse
 import datetime
+import hashlib
+import time
 import io
 import pathlib
 import json
@@ -47,6 +55,11 @@ def load_queries(path):
                                                                 or q.get("avoid") or q.get("no_flag")), f"{path}:{i}: need query, source_scope, expect"
             q.setdefault("expect", [])
             out.append(q)
+    seen = {}
+    for q in out:  # the same query asked twice with different expectations: later ones get #2, #3 (file order)
+        i = row_id(q)
+        seen[i] = seen.get(i, 0) + 1
+        q["id"] = i if seen[i] == 1 else f"{i}#{seen[i]}"
     return out
 
 
@@ -79,7 +92,19 @@ def first_rank(hits, expect, n=10):
     return 0
 
 
+def row_id(q):
+    """Stable id of a query row: `<scope>:<sha1 of query + args + target>`; independent of its position in the file."""
+    key = json.dumps([q["query"], list(q.get("args") or []), q.get("target") or ""], ensure_ascii=False)
+    return f"{q['source_scope']}:{hashlib.sha1(key.encode()).hexdigest()[:10]}"
+
+
 def run_query(q, n, runner=None):
+    t0 = time.time()
+    r = _run_query(q, n, runner)
+    return dict(r, id=q.get("id") or row_id(q), secs=round(time.time() - t0, 2))
+
+
+def _run_query(q, n, runner=None):
     if q["source_scope"] == "prior":
         cmd = [os.path.join(ROOT, "p"), "prior", q["query"], "--json", "--no-refresh", "--n", str(n)]
     else:
@@ -127,6 +152,58 @@ def violation(q, hits, rank):
     return ""
 
 
+def baseline_entry(r):
+    """What the baseline keeps per row: rank (0 = miss; None = could not be measured here, e.g. missing local data)."""
+    return {"rank": None if r.get("error") else r["rank"], "scope": r["source_scope"], "query": r["query"][:90]}
+
+
+def compare(results, baseline, tolerance=0):
+    """Compare results with a baseline {id: {"rank": r}} -> dict(regressed, improved, new, unmeasured, skipped).
+    A row regresses when it went pass -> miss, or its rank got worse by more than `tolerance`; it improves on the reverse.
+    Rows whose current or baseline rank is None (error: data missing here) are `unmeasured`, never failures."""
+    out = {k: [] for k in ("regressed", "improved", "new", "unmeasured")}
+    seen = set()
+    for r in results:
+        i = r.get("id") or row_id(r)
+        seen.add(i)
+        b = baseline.get(i)
+        new = None if r.get("error") else r["rank"]
+        if b is None:
+            out["new"].append((i, r["query"], new))
+        elif new is None or b["rank"] is None:
+            out["unmeasured"].append((i, r["query"], b["rank"], new))
+        else:
+            old = b["rank"]
+            if old and (new == 0 or new > old + tolerance):
+                out["regressed"].append((i, r["query"], old, new))
+            elif (new and not old) or (old and new and new < old):
+                out["improved"].append((i, r["query"], old, new))
+    out["skipped"] = len(set(baseline) - seen)  # baseline rows not run now (subset run)
+    return out
+
+
+def report_check(cmp, tolerance=0):
+    """Print the comparison; return the exit code (1 when any row regressed)."""
+    for i, q, old, new in cmp["improved"]:
+        print(f"IMPROVED {i} rank {old or 'miss'} -> {new}: {q[:70]!r}")
+    for i, q, new in cmp["new"]:
+        print(f"NEW      {i} rank {new if new else 'miss'} (not in baseline; run --update-baseline): {q[:70]!r}")
+    for i, q, old, new in cmp["regressed"]:
+        print(f"REGRESSED {i} rank {old} -> {new or 'miss'}: {q[:70]!r}")
+    print(f"baseline check: {len(cmp['regressed'])} regressed, {len(cmp['improved'])} improved, {len(cmp['new'])} new, "
+          f"{len(cmp['unmeasured'])} unmeasured (data missing here), {cmp['skipped']} not run now (tolerance {tolerance})")
+    return 1 if cmp["regressed"] else 0
+
+
+def load_baseline(path):
+    return json.loads(pathlib.Path(path).read_text(encoding="utf-8"))["rows"]
+
+
+def write_baseline(path, results, n):
+    rows = {r["id"]: baseline_entry(r) for r in results}
+    pathlib.Path(path).write_text(json.dumps(dict(n=n, rows=dict(sorted(rows.items()))), ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
+
+
 def summarize(results, n=10):
     out = {}
     for sc in sorted({r["source_scope"] for r in results}):
@@ -161,7 +238,14 @@ def main(argv=None):
     ap.add_argument("--show-misses", action="store_true")
     ap.add_argument("--public", action="store_true", help="skip queries marked private (notes, work memos: absent on a public clone)")
     ap.add_argument("--half", choices=("A", "B"), help="deterministic split by sha1(query): A = tuning half, B = held out")
+    ap.add_argument("--check", action="store_true", help="compare per-row ranks with --baseline; exit 1 if any row regressed (pass -> miss, or rank worse)")
+    ap.add_argument("--update-baseline", action="store_true", help="write this run's per-row ranks to --baseline (run on the full offline set)")
+    ap.add_argument("--baseline", default=os.path.join(ROOT, "tests", "eval", "lit_baseline.json"))
+    ap.add_argument("--tolerance", type=int, default=0, help="--check: a rank may worsen by this many places before it counts (default 0)")
+    ap.add_argument("--quick", action="store_true", help="skip the slow `prior` scope (the pre-commit hook's subset)")
     a = ap.parse_args(argv)
+    if a.quick and not a.scope:
+        a.scope = ",".join(sorted(OFFLINE - {"prior"}))
     qs = load_queries(a.queries)
     want = set(a.scope.split(",")) if a.scope else None
     qs = [q for q in qs if (want is None or q["source_scope"] in want) and (a.live or q["source_scope"] in OFFLINE)]
@@ -187,6 +271,14 @@ def main(argv=None):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, groups=gsum, results=res), open(out, "w"), ensure_ascii=False, indent=1)
     print("wrote", os.path.relpath(out, ROOT))
+    if a.update_baseline:
+        if a.scope or a.public or a.half:
+            print("refusing to write a baseline from a subset run (--scope/--public/--half/--quick)", file=sys.stderr)
+            return 2
+        write_baseline(a.baseline, res, a.n)
+        print("wrote baseline", os.path.relpath(a.baseline, ROOT), f"({len(res)} rows)")
+    if a.check:
+        return report_check(compare(res, load_baseline(a.baseline), a.tolerance), a.tolerance)
     return 0
 
 

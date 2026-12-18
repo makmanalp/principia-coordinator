@@ -132,7 +132,7 @@ expensive).
 ./p init                                     # writes principia.toml: your username, project, maintainers
 ./p parts precheck <part-id>                 # checks that the API and config work
 python3 -m venv .venv && .venv/bin/pip install -e '.[test]'    # optional: console script + tests
-.venv/bin/python -m pytest -q -m "not slow"  # ~30 s; full suite: pytest -q -n 4 (~1 min, needs pytest-xdist); see tests/README.md
+.venv/bin/python -m pytest -q -m "not slow"  # quick loop; commands and timings: tests/README.md
 ```
 
 `principia.toml` is gitignored; `PRINCIPIA_USER`, `PRINCIPIA_PROJECT` and `PRINCIPIA_CONFIG=<file>` override it.

@@ -7,7 +7,7 @@ description: Map of the `./p` (principia) CLI for Collatz work on Principia: rea
 
 Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; config in `principia.toml`, copy
 `principia.example.toml`). This page says which command to reach for; **for everything else: `./p <cmd> --help`**
-(and `./p --help` for the full list). Tests: `.venv/bin/python -m pytest -q`.
+(and `./p --help` for the full list). Tests: see tests/README.md.
 
 ## Read cheaply (the main cost is tool output)
 

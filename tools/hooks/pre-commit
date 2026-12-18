@@ -1,0 +1,21 @@
+#!/bin/bash
+# pre-commit gate for the main repo: the quick test suite when code/tests are staged, the eval baseline when ranking code is staged.
+# Skip: `git commit --no-verify`, or PRINCIPIA_SKIP_HOOKS=1 (see tests/README.md). Install: tools/install_hooks.sh
+set -uo pipefail
+[ -n "${PRINCIPIA_SKIP_HOOKS:-}" ] && exit 0
+ROOT="$(git rev-parse --show-toplevel)"
+STAGED="$(git diff --cached --name-only --diff-filter=ACMR)"
+PY="$ROOT/.venv/bin/python"
+[ -x "$PY" ] || PY="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)/.venv/bin/python"  # a worktree borrows the main checkout's venv
+[ -x "$PY" ] || PY=python3
+cd "$ROOT" || exit 1
+rc=0
+if echo "$STAGED" | grep -qE '^(principia/|tools/|tests/|principia\.py$)'; then
+  echo "pre-commit: pytest -q -m 'not slow' -n 4 (skip: PRINCIPIA_SKIP_HOOKS=1 or --no-verify)"
+  "$PY" -m pytest -q -m "not slow" -n 4 -p no:cacheprovider || { echo "pre-commit: tests failed" >&2; rc=1; }
+fi
+if echo "$STAGED" | grep -qE '^(principia/(lit[^/]*\.py|unified[^/]*\.py|bm25f\.py|qparse\.py|textfold\.py|credibility\.py|corpus[^/]*\.py|internal_prior\.py|prior_sweep\.py|litsrc/)|tests/eval/lit_)'; then
+  echo "pre-commit: eval baseline check (tools/lit_eval.py --check --quick)"
+  "$PY" tools/lit_eval.py --check --quick --out "${TMPDIR:-/tmp}/lit_eval_precommit.json" || { echo "pre-commit: an eval row dropped (or fix with --update-baseline if intended and justified)" >&2; rc=1; }
+fi
+exit $rc

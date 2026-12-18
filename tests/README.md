@@ -1,8 +1,10 @@
 # Tests
 
-Plain `pytest` runs the whole suite (the merge gate, ~2 min serial; ~45 s with `-n 4`, needs `pip install pytest-xdist`). Every test file has a category and
-tests over ~1 s are marked `slow`; both are assigned in `tests/conftest.py` (tables `CATEGORIES` and `SLOW`),
-so a new test file needs one line there (`test_categories.py` fails until it has one).
+This is the one place for test commands and timings (other docs point here; timings: `-m "not slow"` about a minute serial (measured 68 s under load 19, was 100 s under similar load before the slow list was refreshed), the full suite about 1.5 min with `-n 4`; `test_jobs.py::test_mem_cap_kills_and_says_why` can fail under heavy machine load but passes alone).
+Plain `pytest` runs the whole suite (the merge gate; use `-n 4`, needs `pip install pytest-xdist`). Every test file has a category
+(table `CATEGORIES` in `tests/conftest.py`), so a new test file needs one line there (`test_categories.py` fails until it has one).
+Tests over ~1 s are marked `slow` from `tests/slow_tests.txt`, which is measured, not hand-kept: when the quick loop
+drifts, run `.venv/bin/python tools/update_slow.py` (serial full run, rewrites the file).
 
 Use `.venv/bin/python -m pytest -q ...`:
 
@@ -26,11 +28,17 @@ Categories: `lit` (lit sources, unified index, idents, cards, stacks, eval, snap
 fresh digest), `kg`, `lean`, `affine`, `controls`, `watch` (watcher, inbox, chat, waits), `backlog` (stores),
 `notes` (note checks, parsers), `api` (http, endpoints), `docs` (rosetta), `cli` (begin, jobs, help, cost, init, portability).
 
-Slow tests: add `"test_x.py::test_name"` to `SLOW` in `tests/conftest.py` (parametrized variants share the name).
+Hooks: `tools/install_hooks.sh` installs `tools/hooks/pre-commit`: with files under principia/, tools/ or tests/ staged it
+runs `pytest -q -m "not slow" -n 4`; with ranking/index code staged (lit*, unified*, bm25f, qparse, textfold, credibility,
+corpus*, internal_prior, prior_sweep, litsrc/) it also runs `tools/lit_eval.py --check --quick`. Skip with `git commit --no-verify`
+or `PRINCIPIA_SKIP_HOOKS=1`; the full suite stays the merge gate.
 
 Regression rule (17 Dec): every bug or miss we fix gets a case that would have caught it. For search, scoring and
 ranking (lit, prior, sweeps, unified index), add a line to `tests/eval/lit_queries.jsonl` and check it with
 `python3 -I tools/lit_eval.py`. For everything else, add a pytest. A case that can't pass yet goes in as a known miss.
-No existing eval row may drop. Breakages too (user, 18 Dec): when a change breaks an eval row or a test, or something breaks in use, add a new focused case for that exact breakage (the input that broke) alongside the fix, so the same break can't come back unnoticed.
+No existing eval row may drop: `tests/eval/lit_baseline.json` holds each row's rank (stable id, not position), and
+`python3 -I tools/lit_eval.py --check` (full offline run; `--quick` skips the slow `prior` scope) exits 1 listing every row
+that dropped, and reports improvements and new rows. After adding rows or genuinely improving ranks, refresh it with
+`--update-baseline` (full run only) and commit the file. Needs the local data (corpus, notes cache); rows that can't run are `unmeasured`. Breakages too (user, 18 Dec): when a change breaks an eval row or a test, or something breaks in use, add a new focused case for that exact breakage (the input that broke) alongside the fix, so the same break can't come back unnoticed.
 
 Environment: an autouse fixture in conftest.py clears every PRINCIPIA_* variable per test (the suite passes whatever a worker has exported); a test that needs one sets it with monkeypatch.
