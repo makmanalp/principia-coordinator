@@ -127,6 +127,11 @@ Follow-ups go to `principia backlog`, line verdicts to `principia lines`, and ea
 `log/workers.jsonl` (`principia logrun summary`; `work/cost-analysis/REPORT.md` shows what makes Lean landings
 expensive).
 
+Code reviews, debugging and design choices for the tooling follow the [book of Mali](https://github.com/makmanalp/book-of-mali),
+an agent skill of practical engineering advice (review, debugging, design, deciding, changing live systems,
+performance, observability). The coordinator reaches for it before a push, on a weird bug and before picking a
+design; `work/review/` holds its per-component reviews of this repo.
+
 ## Install and setup
 
 ```sh
