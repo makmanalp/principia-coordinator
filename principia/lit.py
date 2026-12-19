@@ -139,7 +139,7 @@ except ImportError:  # pragma: no cover  (non-POSIX: the budget is then per proc
 
 from principia import paths, textfold
 
-CACHE = Path(flags.get("PRINCIPIA_LIT_CACHE") or paths.LOG / "lit_cache")
+CACHE = paths.data_path("lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
 PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "codeload.github.com": 1.0, "api.github.com": 1.0, "raw.githubusercontent.com": 0.2, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
@@ -317,7 +317,7 @@ def skipped_line(entries):
 # ---------------------------------------------------------------- config (keys never leave this module)
 
 def _conf():
-    path = flags.get("PRINCIPIA_CONFIG") or str(paths.ROOT / "principia.toml")
+    path = paths.data_path("config", quiet=True)
     try:
         with open(path, "rb") as f:
             return tomllib.load(f).get("lit", {}) or {}
@@ -3045,7 +3045,58 @@ SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("matho
 OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang", "date_from", "date_to")
 
 
+# Our own query operators ("phrase", -word, title:x, author:x, year:, source:, kind:, ...; principia.qparse) are understood
+# by the local indexes only. A live API would read the quotes, the minus and `title:` as text or as its own syntax. So
+# what goes over the wire is the plain words (plus the words of phrases, title: and author: values); -word is applied to
+# the answers instead. loogle has syntax of its own (quoted name parts, |-) and gets the query as typed; GitHub code
+# search means the same by "phrase" and -word, so those two stay; arXiv keeps phrases (its words_of reads them).
+RAW_QUERY = {"loogle"}
+GH_QUERY = {"gh", "tc", "axiom", "ghrepo"}
+LOCAL_QUERY = {"fc", "oam", "pa", "ccc", "md", "atlas", "sc", "aac", "stacks", "corpus"}
+
+
+LEAN_LIVE = ["loogle", "leansearch"]  # added to `lit all` when the query asks for a Lean declaration (principia.intent)
+
+
+def lean_intent(q):
+    from principia import intent
+    return intent.classify(q) == "lean"
+
+
+def live_query(source, q):
+    """(query text to send to this live source, [excluded words to drop from its answers]). A query without operators,
+    and the sources above that take it as typed, come back unchanged."""
+    from principia import qparse
+    if source in RAW_QUERY or source in LOCAL_QUERY or not qparse.has_ops(q):
+        return q, []
+    o = qparse.parse(q)
+    if not o:
+        return q, []
+    words = " ".join([o.plain] + o.title + o.author)
+    if source in GH_QUERY or source == "arxiv":
+        sent = " ".join([words] + [f'"{p}"' for p in o.phrases] + (
+            [f'-{x}' for x in o.exclude if " " not in x] if source in GH_QUERY else []))
+        return re.sub(r"\s+", " ", sent).strip() or q, ([] if source in GH_QUERY else o.exclude)
+    return re.sub(r"\s+", " ", " ".join([words] + o.phrases)).strip() or q, o.exclude
+
+
+def drop_excluded(hits, excluded):
+    """Hits whose title, snippet or abstract holds an excluded word or phrase (whole words, case-insensitive) removed."""
+    pats = [re.compile(r"(?<!\w)" + re.escape(x) + r"(?!\w)", re.I) for x in excluded if x]
+    if not pats:
+        return hits
+    return [h for h in hits if not any(p.search(" ".join(str(h.get(k) or "") for k in ("title", "snippet", "abstract")))
+                                       for p in pats)]
+
+
 def search(source, q, n=8, opts=None, refresh=False):
+    if source in LOCAL_QUERY:
+        return _search(source, q, n, opts, refresh)
+    sent, excluded = live_query(source, q)
+    return drop_excluded(_search(source, sent, n, opts, refresh), excluded)
+
+
+def _search(source, q, n, opts, refresh):
     o = {k: v for k, v in (opts or {}).items() if (k in OPT_KEYS or k == "_mode") and v}
     fn = SOURCES[source]
     if source in KEYS:
@@ -3198,7 +3249,7 @@ def local_roots(no_notes=False, offline=False):
     if no_notes:
         roots = [(paths.ROOT / "work" / "library", "work")]
     else:
-        roots = [(paths.ROOT / "work", "work"), (paths.NOTES_CACHE, "note")]
+        roots = [(paths.ROOT / "work", "work"), (paths.data_path("notes_cache"), "note")]
     if os.path.isdir(fc_dir()):
         if not offline:
             autosync("fc", fc_dir())
@@ -4298,6 +4349,8 @@ def main(argv=None):
             + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc", "aac", "stacks"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
             + (["ccc"] if ccc_index(load=False) else []) + (["md"] if md_index(load=False) else []))
+        if not a.sources and lean_intent(q):  # a Lean-declaration query: the Lean search engines join the fan-out
+            srcs += [s for s in LEAN_LIVE if s not in srcs]
         if not a.sources:
             skipped += [{"source": s, "code": "no-key", "text": REASONS["no-key"]} for s in ALL_KEYED if not key_for(s)]
             skipped += [{"source": s, "code": "not-cached", "text": f"index not cached: run lit {s} "

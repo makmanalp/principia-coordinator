@@ -25,7 +25,7 @@ def export_dir(arg=None):
         if not cand:
             try:
                 import tomllib
-                f = paths.ROOT / "principia.toml"
+                f = paths.data_path("config", quiet=True)
                 if f.exists():
                     cand = tomllib.loads(f.read_text()).get("paths", {}).get("export_dir")
             except Exception:

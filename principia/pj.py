@@ -142,7 +142,7 @@ def default_globs():
 
 def cmd_find(nid, *dirs):
     import glob
-    cache = str(paths.NOTE_INDEX)
+    cache = str(paths.data_path("note_index"))
     dl = [os.path.expanduser(x) for x in dirs] or [p for g in default_globs() for p in glob.glob(os.path.expanduser(g))]
     try:
         idx = json.load(open(cache))

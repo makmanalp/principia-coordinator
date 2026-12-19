@@ -21,7 +21,8 @@ def make_cfg(user="mali", maintainers=("anton", "progress-critic-agent")):
 
 # PRINCIPIA_* variables other autouse fixtures below set themselves; everything else is cleared per test.
 _FIXTURE_SET_ENV = {"PRINCIPIA_CORPUS_INDEX", "PRINCIPIA_CORPUS_AUTOBUILD", "PRINCIPIA_NO_SNAPSHOT", "PRINCIPIA_NO_UPDATE_CHECK",
-                    "PRINCIPIA_TEST_FREE_GB", "PRINCIPIA_SEEN", "PRINCIPIA_INTERNAL_DB", "PRINCIPIA_NOTES_CACHE", "PRINCIPIA_EXT_DIR"}
+                    "PRINCIPIA_TEST_FREE_GB", "PRINCIPIA_SEEN", "PRINCIPIA_INTERNAL_DB", "PRINCIPIA_NOTES_CACHE", "PRINCIPIA_EXT_DIR",
+                    "PRINCIPIA_DATA_ROOT"}
 
 
 @pytest.fixture(autouse=True)
@@ -132,6 +133,15 @@ def _isolate_internal_prior(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolate_data_root(request, tmp_path, monkeypatch):
+    """Local data (caches, indexes, config, library; principia/paths.py REGISTRY) resolves through the data root, which in a
+    worktree is the MAIN checkout: a test that writes a cache would write main's (19 Dec: test_lean replaced the real
+    lean index with a fake). Tests get an empty private data root; network tests keep the real one (they need the config)."""
+    if not request.node.get_closest_marker("network"):
+        monkeypatch.setenv("PRINCIPIA_DATA_ROOT", str(tmp_path / "data_root"))
+
+
+@pytest.fixture(autouse=True)
 def _isolate_ext_snapshots(tmp_path, monkeypatch):
     """`lit all` fans out to fc/oam, which walk the real ~/.cache/principia snapshots (tens of thousands of files, ~3 s a
     run, and results that depend on the machine). Tests see an empty dir; the ones that build snapshots set their own."""
@@ -143,7 +153,7 @@ def _isolate_ext_snapshots(tmp_path, monkeypatch):
 CATEGORIES = {
     "lit": "test_aac test_atlas test_card_lane test_cards test_credibility test_idents test_internal_prior test_lit test_lit_fanout test_lit_sources test_lit_audit test_lit_eval test_lit_baseline "
            "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep test_prior_precision "
-           "test_stacks test_unified test_unified_links test_unified_export test_update_check test_unified_parts test_search_ops test_intent test_bm25f test_dataset test_flags test_snapshot_db test_stale_index_notice test_litkit_boundary test_curie test_cids",
+           "test_stacks test_unified test_unified_links test_unified_export test_update_check test_unified_parts test_search_ops test_lit_queryops test_intent test_bm25f test_dataset test_flags test_snapshot_db test_data_root test_stale_index_notice test_litkit_boundary test_curie test_cids",
     "corpus": "test_lit_corpus test_lit_eval2 test_fresh_digest test_fresh_sources test_corpus_refresh test_corpus_seed test_library_link test_librender",
     "kg": "test_kg_outreach",
     "lean": "test_lean",

@@ -882,3 +882,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-18 · Pandoro161 (lean) · none · landed ($3.67) · TowerMergeClassShare.lean (check 44580b91): class_share (D4) + share_9/10/15 (D1-D3) + tower_merge_h x9 (D5); addendum on n-1f519c47a9
 - 2026-12-18 · Sorbet182 (lean) · none · landed ($0.64) · TowerMergeClassShareMore landed: share_h for h=7,8,11,12,13,14,16,17,18 (check fc2e79ff)
 - 2026-12-19 · Sorbet207 (exploration) · none · done ($0.81) · Redero 13 items vs notes (only 23885956 touches ours, confirms); library entries for El Jaouhari x2 + Mazur x0.90 added
+- 2026-12-19 · Sorbet206 (exploration) · none · done ($1.13) · litmap for anton 15 Dec papers: work/review/anton-15dec-litmap.md

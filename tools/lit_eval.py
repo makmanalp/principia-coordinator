@@ -189,7 +189,40 @@ def compare(results, baseline, tolerance=0):
     return out
 
 
-def report_check(cmp, tolerance=0):
+def data_fingerprint():
+    """Resolved local-data paths a run reads (size, mtime, record counts): two evals that differ here are not comparable.
+    [] when the principia package can't be imported. The data layer is principia/paths.py (REGISTRY)."""
+    try:
+        sys.path.insert(0, ROOT)
+        from principia import paths
+        return paths.data_fingerprint()
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def fingerprint_text(rows):
+    out = ["data (what this run reads; docs/LIT-SEARCH.md 'Worktrees'):"]
+    for r in rows:
+        when = time.strftime("%m-%d %H:%M", time.localtime(r["mtime"])) if r["mtime"] else "-"
+        sz = f"{r['size'] / 1e6:.1f}MB" if r["size"] else "-"
+        n = r["records"] if r["records"] is not None else "-"
+        out.append(f"  {r['name']:<12} {r['how']:<9} {'ok' if r['exists'] else 'MISSING':<7} {sz:>9} {when:>11} n={n!s:<7} {r['path']}")
+    return "\n".join(out)
+
+
+def fingerprint_warnings(rows):
+    """Lines for every data file this run reads that is not the main checkout's (missing, an env override elsewhere, a copy)."""
+    out = []
+    for r in rows:
+        if r["same_as_main"] is False:
+            out.append(f"WARNING: {r['name']} is not the main checkout's data ({r['how']}: {r['path']}); "
+                       "ranks here may not match main's. Unset the override or set PRINCIPIA_DATA_ROOT.")
+        elif not r["exists"] and not r["name"] in ("fts", "internal_db", "lean_cache", "note_index", "lit_cache", "cards"):
+            out.append(f"WARNING: {r['name']} not found at {r['path']}: rows that need it score as misses or fall back to defaults.")
+    return out
+
+
+def report_check(cmp, tolerance=0, fingerprint=()):
     """Print the comparison; return the exit code (1 when any row regressed)."""
     for i, q, old, new in cmp["improved"]:
         print(f"IMPROVED {i} rank {old or 'miss'} -> {new}: {q[:70]!r}")
@@ -197,6 +230,8 @@ def report_check(cmp, tolerance=0):
         print(f"NEW      {i} rank {new if new else 'miss'} (not in baseline; run --update-baseline): {q[:70]!r}")
     for i, q, old, new in cmp["regressed"]:
         print(f"REGRESSED {i} rank {old} -> {new or 'miss'}: {q[:70]!r}")
+    for w in fingerprint_warnings(fingerprint):
+        print(w)
     print(f"baseline check: {len(cmp['regressed'])} regressed, {len(cmp['improved'])} improved, {len(cmp['new'])} new, "
           f"{len(cmp['unmeasured'])} unmeasured (data missing here), {cmp['skipped']} not run now (tolerance {tolerance})")
     return 1 if cmp["regressed"] else 0
@@ -400,6 +435,9 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.quick and not a.scope:
         a.scope = ",".join(sorted(OFFLINE - {"prior"}))
+    fp = data_fingerprint()
+    if fp:
+        print(fingerprint_text(fp), file=sys.stderr if a.json else sys.stdout)
     qs = load_queries(a.queries)
     want = set(a.scope.split(",")) if a.scope else None
     qs = [q for q in qs if (want is None or q["source_scope"] in want) and (a.live or q["source_scope"] in OFFLINE)]
@@ -416,6 +454,7 @@ def main(argv=None):
     gsum = summarize_groups(res, a.n)
     jrows = [j for j in (load_judged(a.judged) if a.judged else []) if j["source_scope"] in {q["source_scope"] for q in qs}]
     rep = build_report(res, a.n, a.cover_depth, judged_report(jrows, a.n) if jrows else None)
+    rep["data"] = fp
     if a.json:
         print(json.dumps(rep, ensure_ascii=False, indent=1))
     else:
@@ -440,7 +479,7 @@ def main(argv=None):
         write_baseline(a.baseline, res, a.n)
         print("wrote baseline", os.path.relpath(a.baseline, ROOT), f"({len(res)} rows)")
     if a.check:
-        return report_check(compare(res, load_baseline(a.baseline), a.tolerance), a.tolerance)
+        return report_check(compare(res, load_baseline(a.baseline), a.tolerance), a.tolerance, fp)
     return 0
 
 

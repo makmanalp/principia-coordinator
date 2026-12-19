@@ -20,7 +20,7 @@ import os, shutil, subprocess, sys
 from principia import paths
 
 ROOT = str(paths.ROOT)
-LIB = str(paths.LIBRARY)
+LIB = str(paths.ROOT / "work" / "library")  # `lib add` writes tracked files: this checkout's own library
 
 
 def ocr(key, run=subprocess.run):

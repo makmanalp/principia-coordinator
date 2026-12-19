@@ -56,54 +56,28 @@ class Missing(Exception):
 
 
 def main_root():
-    """Root of the main checkout when this is a git worktree (else None). Cached."""
-    if "main_root" not in _CACHE:
-        r = None
-        try:
-            out = subprocess.run(["git", "rev-parse", "--git-common-dir"], cwd=paths.ROOT, capture_output=True,
-                                 text=True, timeout=10).stdout.strip()
-            if out:
-                c = (paths.ROOT / out).resolve()
-                if c.name == ".git" and c.parent != paths.ROOT.resolve():
-                    r = c.parent
-        except (OSError, subprocess.SubprocessError):
-            pass
-        _CACHE["main_root"] = r
-    return _CACHE["main_root"]
+    """Root of the main checkout when this is a git worktree (else None). See paths.main_checkout."""
+    return paths.main_checkout()
 
 
 def index_path():
-    """$PRINCIPIA_CORPUS_INDEX, else this checkout's INDEX.jsonl, else the main checkout's (worktrees), else the former."""
-    e = flags.get("PRINCIPIA_CORPUS_INDEX")
-    if e:
-        return Path(e)
-    own = paths.ROOT / "work" / "corpus" / "INDEX.jsonl"
-    if not own.is_file():
-        m = main_root()
-        if m and (m / "work" / "corpus" / "INDEX.jsonl").is_file():
-            return m / "work" / "corpus" / "INDEX.jsonl"
-    return own
+    """$PRINCIPIA_CORPUS_INDEX, else this checkout's INDEX.jsonl, else the data root's (a sparse worktree)."""
+    return paths.data_path("index", quiet=True)
 
 
 def corpus_file(name):
-    """A table next to the index (papers.tsv, graph.tsv, index_public.jsonl); falls back to the main checkout."""
+    """A table next to the index (papers.tsv, graph.tsv, index_public.jsonl); falls back to the data root."""
     p = index_path().with_name(name)
     if not p.is_file() and not flags.get("PRINCIPIA_CORPUS_INDEX"):
-        m = main_root()
-        if m and (m / "work" / "corpus" / name).is_file():
-            return m / "work" / "corpus" / name
+        d = paths.data_root() / "work" / "corpus" / name
+        if d.is_file():
+            return d
     return p
 
 
 def library_dir():
-    e = flags.get("PRINCIPIA_CORPUS_LIBRARY")
-    if e:
-        return Path(e)
-    m = main_root()
-    own = paths.LIBRARY
-    if m and not any(own.glob("*/text.txt")) and (m / "work" / "library").is_dir():
-        return m / "work" / "library"  # worktree: the texts live in the main checkout
-    return paths.LIBRARY
+    """$PRINCIPIA_CORPUS_LIBRARY, else the data root's work/library (the texts are gitignored: a worktree has none)."""
+    return paths.data_path("library", quiet=True)
 
 
 def tokens(text):
@@ -350,8 +324,18 @@ class Index:
 
 
 def fts_path():
+    """The corpus body index: $PRINCIPIA_CORPUS_FTS, else next to the index. In a worktree without its own, the data root's
+    is used while its signature still matches this checkout's index, cards and library (same data, no rebuild);
+    when they differ (edited INDEX.jsonl) the worktree builds its own."""
     from principia import corpus_fts
-    return corpus_fts.fts_path(source_path() or index_path())
+    own = corpus_fts.fts_path(source_path() or index_path())
+    if flags.get("PRINCIPIA_CORPUS_FTS") or flags.get("PRINCIPIA_CORPUS_INDEX") or own.is_file() or paths.data_root().resolve() == paths.ROOT.resolve():
+        return own
+    shared = paths.data_path("fts", quiet=True)
+    if "fts_shared" not in _CACHE or _CACHE["fts_shared"][0] != str(shared):
+        ok = shared.is_file() and corpus_fts.stored_signature(shared) == current_signature()
+        _CACHE["fts_shared"] = (str(shared), ok)
+    return shared if _CACHE["fts_shared"][1] else own
 
 
 def current_signature():
@@ -376,7 +360,9 @@ def _fts():
         key = (str(p), p.stat().st_mtime_ns if p.is_file() else None)
         if _CACHE.get("sigkey") != key or not p.is_file():
             st, cur, due = fts_status()
-            if due:
+            if due and paths.under_shared_data(p):  # never rewrite the main checkout's index from a worktree
+                note(f"corpus: {p} differs from this checkout's index/cards/library; not rebuilding it from a worktree")
+            elif due:
                 note(f"corpus: building {p.name} (missing or index/cards/library changed), about 15 s once ...")
                 try:
                     if build_fts(quiet=True, autobuild=True) == 0 and p.is_file():

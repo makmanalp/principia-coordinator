@@ -375,7 +375,7 @@ def main(argv):
     ap.add_argument("--dry-run", action="store_true", help="resolve the ids and report; write nothing")
     ap.add_argument("--keep-stage", action="store_true")
     a = ap.parse_args(argv)
-    root = corpus.main_root() or paths.ROOT
+    root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
     s = seed(root, a.ids, dry_run=a.dry_run, keep_stage=a.keep_stage)

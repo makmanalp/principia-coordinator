@@ -55,6 +55,7 @@ def _x(name, typ, default, help, owner, decision, **kw):
 FLAGS = [
     # ------------------------------------------------------------------ configuration
     _c("PRINCIPIA_WORKER", str, None, "your worker name (query log, `cost me`)", "principia/lit.py", added="2026-12-12"),
+    _c("PRINCIPIA_DATA_ROOT", str, None, "checkout whose gitignored data (indexes, caches, config, library texts) to read; default: the main checkout in a worktree", "principia/paths.py", added="2026-12-19"),
     _c("PRINCIPIA_CONFIG", str, None, "path of the principia.toml to use", "principia/config.py", added="2026-12-10"),
     _c("PRINCIPIA_USER", str, None, "account user, overrides principia.toml", "principia/config.py", added="2026-12-10"),
     _c("PRINCIPIA_PROJECT", str, None, "project id, overrides principia.toml", "principia/config.py", added="2026-12-10"),
@@ -123,7 +124,8 @@ FLAGS = [
        "undecided", added="2026-12-17", evidence="", why_kept="tuning harness for tools/lit_eval.py (no ranker of its own); not for normal use"),
     _x("PRINCIPIA_LIT_FUSION", "choice", "rrf", "`lit all` merge order: rrf (rank fusion) or fit (the fitted score)",
        "principia/unified.py", "undecided", choices=("rrf", "fit"), added="2026-12-18",
-       evidence="", why_kept="fit is the order before rank fusion (#290); the comparison numbers are not recorded"),
+       evidence="28 `lit all` eval rows, 59 judged hits (#305): plain RRF recall@10 0.82, precision@10 0.38; fit 0.89, 0.52 (replay); gated RRF 0.89, 0.53",
+       why_kept="fit is the order before rank fusion (#290); kept as the comparison until #351 retires it"),
     _x("PRINCIPIA_LIT_ENGINE", "choice", "", "'old' runs the pre-#276 per-source search path (also `--engine old`)",
        "principia/unified.py", "loser-kept", choices=("", "unified", "old"), lower=True, added="2026-12-17",
        evidence="unified index is the default since #276",

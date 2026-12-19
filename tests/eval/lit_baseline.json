@@ -356,6 +356,11 @@
 "scope": "local",
 "query": "Collatz conjecture finally solved"
 },
+"local:3223c1d263": {
+"rank": 1,
+"scope": "local",
+"query": "lemma artinRees_stability"
+},
 "local:3366cba209": {
 "rank": 1,
 "scope": "local",
@@ -401,6 +406,11 @@
 "scope": "local",
 "query": "Ramsey ratios of odd cycles Erdős Graham"
 },
+"local:4b91319103": {
+"rank": 1,
+"scope": "local",
+"query": "IsLocalRing.exists_isPrime_height_eq_one_of_mem_maximalIdeal Mathlib"
+},
 "local:4e2ba71e37": {
 "rank": 1,
 "scope": "local",
@@ -436,10 +446,20 @@
 "scope": "local",
 "query": "doi:10.4064/aa-30-3-241-252"
 },
+"local:5bd1a60e90": {
+"rank": 1,
+"scope": "local",
+"query": "erdos_721.upper_bound"
+},
 "local:5fb89d0751": {
 "rank": 1,
 "scope": "local",
 "query": "PowerHeightReduction line_iff"
+},
+"local:68110b2767": {
+"rank": 1,
+"scope": "local",
+"query": "erdos_1169"
 },
 "local:6ea9fe07c5": {
 "rank": 4,
@@ -492,9 +512,14 @@
 "query": "relative weakly associated points equal relative assassin"
 },
 "local:8e5ff7c3d9": {
-"rank": 8,
+"rank": 9,
 "scope": "local",
 "query": "iterating n to floor(n√3)"
+},
+"local:904cca385d": {
+"rank": 1,
+"scope": "local",
+"query": "Mathlib Ideal.isPrime_of_maximal_disjoint_nonZeroDivisors"
 },
 "local:914210d313": {
 "rank": 1,
@@ -525,6 +550,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Chen Khare Sahi Jack semiring conjecture"
+},
+"local:9946e483da": {
+"rank": 1,
+"scope": "local",
+"query": "theorem isLocallyConstructible_iff_forall_affineOpens in Lean"
 },
 "local:9b35416ff7": {
 "rank": 1,
@@ -557,7 +587,7 @@
 "query": "doi:10.5281/zenodo.14632983"
 },
 "local:b3b257a816": {
-"rank": 9,
+"rank": 10,
 "scope": "local",
 "query": "Collatz positive density"
 },

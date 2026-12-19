@@ -47,6 +47,7 @@ class Fake:
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "LOG", tmp_path)
+    monkeypatch.setenv("PRINCIPIA_DATA_ROOT", str(tmp_path / "data"))  # the lean cache is local data, found via the data root
     files = [{"path": "Collatz/Community/Ledger/Row314CompFiveGraph.lean", "sha": "s1", "size": 10, "sorries": 0, "updated_at": 1700000000000},
              {"path": "Collatz/Other/Row314Other.lean", "sha": "s2", "size": 5, "sorries": 2, "updated_at": "2026-01-01T00:00:00Z"},
              {"path": "Collatz/A/Dup.lean", "sha": "s3", "size": 1, "sorries": 0, "updated_at": 1},

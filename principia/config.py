@@ -6,10 +6,10 @@ named by $PRINCIPIA_CONFIG. Environment overrides: PRINCIPIA_USER, PRINCIPIA_PRO
 import os
 import pathlib
 import tomllib
-from principia import flags
+from principia import flags, paths
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEFAULT_PATH = ROOT / "principia.toml"
+DEFAULT_PATH = ROOT / "principia.toml"  # where `init` writes it; `load` reads paths.data_path("config") (the main checkout's in a worktree)
 EXAMPLE = "principia.example.toml"
 
 
@@ -38,7 +38,7 @@ _CFG = None
 
 
 def load(path=None):
-    path = pathlib.Path(path or flags.get("PRINCIPIA_CONFIG") or DEFAULT_PATH)
+    path = pathlib.Path(path) if path else paths.data_path("config", quiet=True)  # env override, else the data root's
     if not path.exists():
         raise ConfigError(f"principia: config file {path} not found. Copy {EXAMPLE} to principia.toml in the "
                           f"repo root and fill in your account, or set PRINCIPIA_CONFIG.")

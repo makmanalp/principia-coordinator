@@ -34,7 +34,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import flags, idents, textfold
+from principia import flags, idents, paths, textfold
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
@@ -43,6 +43,9 @@ SIGNALS_VERSION = "s5"   # part of every source's srcsig: bump when signals()/qu
 W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
 W_BODY, BODY_CAP = 0.1, 8.0  # W_BODY was 0.5 while body bm25 was always 0 (#296); 0.1: neutral on eval v2, 0.5 hurt prior
 QW = 0.6
+RRF_K = 10.0  # rank-fusion constant for lit all: 1/(K+rank); small K keeps the top of each list apart from its tail
+RRF_REL = 1.0  # relevance gate of the fusion: a hit's weight is times (its fitted score / the best score of the query) ** RRF_REL; 0 = plain RRF
+RRF_QW = None  # trust weight of a live hit in the fusion (None: QW, the local index's); 1 + RRF_QW * (trust - 0.5)
 TEXT_MAX = 8000          # characters of a record's text indexed in fts (the rest of a memo goes to body chunks)
 STMT_FTS_MAX = 0         # characters of a paper's statements put in the paper's own fts row (each statement is also its own record). A long list
                          # lengthens the row and bm25's length normalisation sinks the paper below title-only matches (Lagarias 1985, 17 statements)
@@ -61,7 +64,7 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in flags.get("PRINCIPIA_UNIFIED_TUNE").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP") and v:
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
 INTERNAL = ("notes", "work")
@@ -110,10 +113,7 @@ def db_path():
     from principia import corpus
     if flags.get("PRINCIPIA_CORPUS_INDEX"):  # a test or custom corpus: its own index next to it
         return Path(corpus.index_path()).with_name("unified.sqlite")
-    m = corpus.main_root()  # a worktree shares the main checkout's index (worktrees are removed on merge)
-    if m and (m / "work" / "corpus").is_dir():
-        return m / "work" / "corpus" / "unified.sqlite"
-    return Path(corpus.index_path()).with_name("unified.sqlite")
+    return paths.data_path("unified_db", quiet=True)  # a worktree shares the main checkout's index
 
 
 def available(path=None):
@@ -563,12 +563,11 @@ def exportable_note(row):
 
 def work_root():
     """work/ of the main checkout when this is a worktree (the index lives there too), else this checkout's."""
-    from principia import corpus, paths
     e = flags.get("PRINCIPIA_UNIFIED_WORK")
     if e:
         return Path(e)
-    m = corpus.main_root()
-    return (m / "work") if m and (m / "work").is_dir() else paths.ROOT / "work"
+    d = paths.data_root() / "work"
+    return d if d.is_dir() else paths.ROOT / "work"
 
 
 def work_files(root=None):
@@ -2094,28 +2093,38 @@ def merge_live(q, local_hits, remote, path=None):
     if flags.get("PRINCIPIA_LIT_FUSION") == "fit":  # the old order: by the fitted score
         both = sorted(loc + remote, key=lambda h: -(h.get("score") or 0.0))
     else:
-        both = rank_fusion(loc, remote)
+        from principia import intent
+        both = rank_fusion(loc, remote, lean=intent.classify(q) == "lean")
     return both + cache
 
 
-RRF_K = 10.0  # rank-fusion constant for lit all: 1/(K+rank); small K keeps the top of each list apart from its tail
+
+def _formal(h):
+    return h.get("kind") == "formal" or h.get("subkind") in ("lean-file", "decl")
 
 
-def rank_fusion(local, remote):
+def rank_fusion(local, remote, lean=False):
     """Reciprocal rank fusion (#290, P10): the local list (already ranked by the index) and each live source's list (in
     the order its source gave) are merged by 1/(RRF_K + rank), times the record's quality factor (trust, red flags: the
-    `score` / text-score ratio). Scores of different engines are never compared. A live hit that shares no word with the
-    query (fitted score 0) goes after everything that does."""
+    `score` / text-score ratio) and a relevance gate: (score / best score) ** RRF_REL. Without the gate the first hit of
+    every source (a title that shares one word with the query) outranks the second-best local answer; the fitted scores
+    are on one scale (merge_live), so the gate compares them fairly. A live hit that shares no word with the query
+    (fitted score 0) goes after everything that does. lean: the query asks for a Lean declaration (principia.intent), so
+    formal records (declarations, Lean files, repos) of either list get LEAN_INTENT extra, as in the local ranking."""
+    top = max([h.get("score") or 0.0 for h in list(local) + list(remote)] or [0.0])
+
+    def gate(h):
+        return ((h.get("score") or 0.0) / top) ** RRF_REL if RRF_REL and top > 0 else 1.0
     fused, per_src = [], {}
     for i, h in enumerate(local, 1):
-        fused.append((1.0 / (RRF_K + i), -i, h))
+        fused.append((1.0 / (RRF_K + i) * gate(h) * (1 + LEAN_INTENT if lean and _formal(h) else 1), -i, h))
     for h in remote:
         src = (h.get("source") or "").split("+")[0]
         per_src[src] = per_src.get(src, 0) + 1
         r = per_src[src]
-        w = 1.0 / (RRF_K + r) if (h.get("score") or 0) > 0 else 0.0
+        w = 1.0 / (RRF_K + r) * gate(h) if (h.get("score") or 0) > 0 else 0.0
         trust_q = TRUST_Q.get((h.get("trust") or "").split(" ")[0], 0.5)
-        fused.append((w * (1 + QW * (trust_q - 0.5)), -r, h))
+        fused.append((w * (1 + (QW if RRF_QW is None else RRF_QW) * (trust_q - 0.5)) * (1 + LEAN_INTENT if lean and _formal(h) else 1), -r, h))
     fused.sort(key=lambda x: (-x[0], x[1]))
     for sc, _, h in fused:
         h["fused"] = round(sc, 5)

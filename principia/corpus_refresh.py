@@ -487,7 +487,7 @@ def refresh_main(argv):
     ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare)")
     ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
     a = ap.parse_args(argv)
-    root = corpus.main_root() or paths.ROOT
+    root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
     s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources)

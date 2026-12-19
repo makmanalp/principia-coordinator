@@ -64,11 +64,25 @@ def test_lean_intent_boosts_formal_records(ix):
 
 def test_rank_fusion_interleaves_by_rank_not_by_score():
     local = [{"id": "l1", "score": 90.0}, {"id": "l2", "score": 80.0}, {"id": "l3", "score": 70.0}]
-    live = [{"id": "a1", "source": "arxiv", "score": 3.0, "trust": "preprint"}, {"id": "a2", "source": "arxiv", "score": 2.0},
+    live = [{"id": "a1", "source": "arxiv", "score": 85.0, "trust": "preprint"}, {"id": "a2", "source": "arxiv", "score": 60.0},
             {"id": "z1", "source": "zbmath", "score": 0, "trust": "refereed"}]
     out = [h["id"] for h in U.rank_fusion(local, live)]
     assert out[0] == "l1" and out.index("a1") < out.index("l3") and out[-1] == "z1"  # no shared word goes last
     assert all("fused" in h for h in local + live)
+
+
+def test_rank_fusion_gate_keeps_a_weak_first_hit_below_a_strong_local_one():
+    """The break (#305): the first hit of each live/local source shares one word with the query and used to outrank the
+    third-ranked, strongly matching local record."""
+    local = [{"id": "l1", "score": 90.0}, {"id": "l2", "score": 80.0}, {"id": "l3", "score": 70.0}]
+    weak = [{"id": "w1", "source": "oam", "score": 6.0}, {"id": "w2", "source": "lts", "score": 5.0}]
+    assert [h["id"] for h in U.rank_fusion(local, weak)] == ["l1", "l2", "l3", "w1", "w2"]
+    old = U.RRF_REL
+    try:
+        U.RRF_REL = 0  # plain RRF: both weak first hits jump the queue (the behaviour the gate replaced)
+        assert [h["id"] for h in U.rank_fusion([dict(h) for h in local], [dict(h) for h in weak])].index("w1") < 3
+    finally:
+        U.RRF_REL = old
 
 
 def test_merge_live_keeps_local_score_and_orders_by_fusion(ix):

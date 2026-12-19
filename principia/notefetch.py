@@ -39,7 +39,7 @@ import time
 
 from principia import api, paths
 
-CACHE = str(paths.NOTES_CACHE)
+CACHE = str(paths.data_path("notes_cache", quiet=True))
 INDEX = os.path.join(CACHE, "index.json")
 CHANNELS = os.path.join(CACHE, "channels.json")
 CHANNELS_TTL = 300  # seconds

@@ -24,16 +24,7 @@ COVERAGE = ("direct", "partial", "corrected", "refuted", "open")  # labels from 
 
 
 def cards_path():
-    e = flags.get("PRINCIPIA_CARDS")
-    if e:
-        return Path(e)
-    own = paths.ROOT / "work" / "result-cards" / "cards.jsonl"
-    if not own.is_file():
-        from principia import corpus
-        m = corpus.main_root()
-        if m and (m / "work" / "result-cards" / "cards.jsonl").is_file():
-            return m / "work" / "result-cards" / "cards.jsonl"
-    return own
+    return paths.data_path("cards")  # $PRINCIPIA_CARDS, else this checkout's file, else the data root's
 
 
 def load(path=None):

@@ -177,10 +177,10 @@ def line(r):
 def load(cache=None, meta=None, lean_index=None):
     """(info, book) from the local notes cache (nothing fetched)."""
     ng = _kg()
-    cache = cache or str(paths.NOTES_CACHE)
+    cache = cache or str(paths.data_path("notes_cache"))
     meta = ng.load_meta(meta)
     stem2path = {}
-    li = lean_index or os.path.join(str(paths.LOG), "lean_cache", "index.json")
+    li = lean_index or os.path.join(str(paths.data_path("lean_cache", quiet=True)), "index.json")
     if os.path.exists(li):
         with open(li) as fh:
             files = json.load(fh)["files"]

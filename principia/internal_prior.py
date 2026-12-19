@@ -57,17 +57,11 @@ BOILER_MIN, BOILER_FRAC = 60, 0.003  # a trigram in this many notes (and this fr
 
 
 def cache_dir():
-    p = flags.get("PRINCIPIA_NOTES_CACHE")
-    if p:
-        return Path(p)
-    if paths.NOTES_CACHE.is_dir():
-        return paths.NOTES_CACHE
-    cfg = flags.get("PRINCIPIA_CONFIG")
-    return (Path(cfg).parent / "log" / "notes_cache") if cfg else paths.NOTES_CACHE
+    return paths.data_path("notes_cache", quiet=True)  # $PRINCIPIA_NOTES_CACHE, else the data root's log/notes_cache
 
 
 def db_path():
-    return Path(flags.get("PRINCIPIA_INTERNAL_DB") or paths.ROOT / "work" / "prior-sweep" / "internal.sqlite")
+    return paths.data_path("internal_db")
 
 
 def page_sigs(cache):
@@ -556,6 +550,9 @@ def have_local(cache=None):
     return cache.is_dir() and any(cache.glob("*.md"))
 
 
+_SAID = set()
+
+
 def unified_index(cache=None, log=print):
     """Index handle on the unified index with its notes source refreshed (page by page); None when no unified index
     is built (then the caller falls back to the old internal.sqlite engine)."""
@@ -564,7 +561,12 @@ def unified_index(cache=None, log=print):
     if not unified.available(path):
         return None
     if unified.notes_stale(path, cache):
-        unified.build(path, only=["notes"], log=log)
+        if paths.under_shared_data(path):  # a worktree never rewrites the main checkout's index (its notes cache is the same one anyway)
+            if "stale" not in _SAID:
+                _SAID.add("stale")
+                log(f"notes: the shared index {path} is older than its notes cache; not rebuilding it from a worktree (run `./p lit index` in the main checkout)")
+        else:
+            unified.build(path, only=["notes"], log=log)
     return unified.Index(path)
 
 

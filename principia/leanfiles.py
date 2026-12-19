@@ -30,7 +30,7 @@ KINDS = ("theorem", "lemma", "def", "structure", "abbrev", "inductive", "instanc
 
 
 def cache_dir():
-    return paths.LOG / "lean_cache"
+    return paths.data_path("lean_cache", quiet=True)
 
 
 def _get(url, headers=None):
