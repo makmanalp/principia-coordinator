@@ -13,6 +13,14 @@ cd "$ROOT" || exit 1
 # repo (on 18 Dec they set core.bare=true and replaced .git/hooks). Clear every repo-local git variable first.
 unset $(git rev-parse --local-env-vars)
 rc=0
+# A worktree borrows main's .venv and log/lit_cache through symlinks. Committing one and merging it replaced main's real
+# (ignored) .venv with a self-link on 19 Dec, deleting the environment. Never commit an absolute symlink (relative ones,
+# like the skills links, are fine).
+LINKS=""
+for f in $(git diff --cached --diff-filter=AT --raw | awk '$2=="120000"{print $NF}'); do
+  case "$(git cat-file -p ":$f")" in /*) LINKS="$LINKS $f";; esac
+done
+if [ -n "$LINKS" ]; then echo "pre-commit: refusing to commit absolute symlinks (worktree links to main's data?):$LINKS" >&2; exit 1; fi
 if echo "$STAGED" | grep -qE '^(principia/|tools/|tests/|principia\.py$)'; then
   echo "pre-commit: pytest -q -m 'not slow' -n 4 (skip: PRINCIPIA_SKIP_HOOKS=1 or --no-verify)"
   "$PY" -m pytest -q -m "not slow" -n 4 -p no:cacheprovider || { echo "pre-commit: tests failed" >&2; rc=1; }

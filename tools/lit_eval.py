@@ -430,7 +430,8 @@ def main(argv=None):
                 print(f"MISS [{r['source_scope']}] {r['query']!r} want {r['expect']} {r.get('error') or r.get('violation') or r.get('top')}")
     out = a.out or os.path.join(ROOT, "log", "lit_eval", datetime.date.today().isoformat() + ".json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, groups=gsum, report=rep, results=res), open(out, "w"), ensure_ascii=False, indent=1)
+    with open(out, "w") as fh:
+        json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, groups=gsum, report=rep, results=res), fh, ensure_ascii=False, indent=1)
     print("wrote", os.path.relpath(out, ROOT), file=sys.stderr if a.json else sys.stdout)
     if a.update_baseline:
         if a.scope or a.public or a.half:

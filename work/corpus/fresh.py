@@ -309,14 +309,16 @@ def main(argv=None):
         try: RUNNERS[n](col,s)
         except Exception as e: s.fail('error: '+str(e)[:80])
         print(s.line(),file=sys.stderr)
-    json.dump(col.C,open(a.out,'w',encoding='utf-8'),ensure_ascii=False)
-    if col.twins: json.dump(col.twins,open(a.out+'.twins.json','w',encoding='utf-8'),ensure_ascii=False,indent=1); print(len(col.twins),'twin records linked, not added (see',a.out+'.twins.json)',file=sys.stderr)
+    with open(a.out,'w',encoding='utf-8') as fh: json.dump(col.C,fh,ensure_ascii=False)
+    if col.twins:
+        with open(a.out+'.twins.json','w',encoding='utf-8') as fh: json.dump(col.twins,fh,ensure_ascii=False,indent=1)
+        print(len(col.twins),'twin records linked, not added (see',a.out+'.twins.json)',file=sys.stderr)
     ok=all(s.status in ('ok','skipped') for s in srcs)
     print('\n'.join(s.line() for s in srcs)); print(len(col.C),'fresh candidates since',since,'(all sources ok)' if ok else '(INCOMPLETE: failed sources above; last_ok not advanced)')
     if not a.no_record:
         st=dict(state,last_run=today,sources={s.name:dict(status=s.status,hits=s.hits,calls=s.calls) for s in srcs})
         if ok: st['last_ok']=today
-        json.dump(st,open(a.state,'w'),indent=1)
+        with open(a.state,'w') as fh: json.dump(st,fh,indent=1)
         record_added(os.path.join(os.path.dirname(a.state),'added.tsv'),[ (c['arxiv'] and clean_ax(c['arxiv'])) or c['doi'].lower() or c['hal'] or c.get('id','') for c in col.C.values()],today)
     return 0
 if __name__=='__main__': sys.exit(main())

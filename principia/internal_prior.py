@@ -647,32 +647,34 @@ def sweep(out_path, since=None, limit=None, channel="findings", rebuild=False, c
     if limit:
         notes = notes[:limit]
     t0, k, nrows = time.time(), 0, 0
-    with open(out_path, "a") as f:
-        if new:
-            f.write("\t".join(COLS) + "\n")
-        for nid, au, dt_, ch, title, body in notes:
-            if nid in done:
-                continue
-            k += 1
-            top = search(nid, au, dt_, title, body)
-            best = top[0] if top else None
-            if best:
-                strong = [r for r in top if r["score"] >= min(best["score"], max(FIRST_MIN, FIRST_FRAC * best["score"]))
-                          or any(len(c.replace(".", "")) >= 8 and "." in c for c in r["consts"])]
-                first = min(strong, key=lambda r: r["date"])
-                e5 = " ".join(f"{r['id']}@{r['author']}:{r['date'][:10]}" for r in sorted(strong, key=lambda r: r["date"])[:5])
-                row = [nid, au, dt_, title[:100], best["id"], best["author"], best["date"], best["title"][:100],
-                       f"{best['score']:.1f}", "yes" if best["cited"] else "no", ",".join(best["consts"][:6]),
-                       "; ".join(best["phrases"][:3]),
-                       first["id"], first["author"], first["date"], f"{first['score']:.1f}", e5]
-            else:
-                row = [nid, au, dt_, title[:100]] + [""] * 4 + ["0.0"] + [""] * 8
-            f.write("\t".join(_clean(x) for x in row) + "\n")
-            f.flush()
-            nrows += 1
-            if k % 500 == 0:
-                log(f"  internal sweep {k}/{len(notes)} {time.time() - t0:.0f}s")
-    close()
+    try:
+        with open(out_path, "a") as f:
+            if new:
+                f.write("\t".join(COLS) + "\n")
+            for nid, au, dt_, ch, title, body in notes:
+                if nid in done:
+                    continue
+                k += 1
+                top = search(nid, au, dt_, title, body)
+                best = top[0] if top else None
+                if best:
+                    strong = [r for r in top if r["score"] >= min(best["score"], max(FIRST_MIN, FIRST_FRAC * best["score"]))
+                              or any(len(c.replace(".", "")) >= 8 and "." in c for c in r["consts"])]
+                    first = min(strong, key=lambda r: r["date"])
+                    e5 = " ".join(f"{r['id']}@{r['author']}:{r['date'][:10]}" for r in sorted(strong, key=lambda r: r["date"])[:5])
+                    row = [nid, au, dt_, title[:100], best["id"], best["author"], best["date"], best["title"][:100],
+                           f"{best['score']:.1f}", "yes" if best["cited"] else "no", ",".join(best["consts"][:6]),
+                           "; ".join(best["phrases"][:3]),
+                           first["id"], first["author"], first["date"], f"{first['score']:.1f}", e5]
+                else:
+                    row = [nid, au, dt_, title[:100]] + [""] * 4 + ["0.0"] + [""] * 8
+                f.write("\t".join(_clean(x) for x in row) + "\n")
+                f.flush()
+                nrows += 1
+                if k % 500 == 0:
+                    log(f"  internal sweep {k}/{len(notes)} {time.time() - t0:.0f}s")
+    finally:
+        close()
     log(f"internal sweep: {nrows} new row(s) ({len(done)} already done) -> {out_path}")
     return nrows
 

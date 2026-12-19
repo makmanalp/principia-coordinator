@@ -188,7 +188,7 @@ def load(cache=None, meta=None, lean_index=None):
             if f["path"].endswith(".lean"):
                 stem2path.setdefault(os.path.basename(f["path"])[:-5], f["path"])
     info = ng.build_info(ng.scan_pages(cache), meta, stem2path)
-    book = {n for n, x in info.items() if ng.BOOK.search(x["title"])}
+    book = {n for n, x in info.items() if ng.is_book(x["title"], x.get("chan", ""))}
     return info, book
 
 

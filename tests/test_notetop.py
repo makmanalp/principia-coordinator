@@ -56,6 +56,14 @@ def test_book_notes_do_not_cite():
     assert ("a", "t1") not in notetop.graph_edges(info, book={"a"})
 
 
+def test_critique_audit_is_not_process_note():
+    ng = notetop._kg()
+    assert ng.is_book("Audit of the ledger", "findings")
+    assert not ng.is_book("Audit of the 2-adic claim", "critique")  # a review, not bookkeeping
+    assert ng.is_book("Ledger index audit", "critique")  # still BOOK without the word audit
+    assert not ng.is_book("A plain finding", "findings")
+
+
 def test_pagerank_sums_to_one_with_dangling():
     nodes = ["x", "y", "z"]
     pr = notetop.pagerank(nodes, {("x", "y"): 1.0})

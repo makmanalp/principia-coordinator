@@ -45,7 +45,8 @@ def fetch(room, thread="general", limit=100):
 
 def load_state():
     try:
-        return json.load(open(STATE))
+        with open(STATE) as f:
+            return json.load(f)
     except Exception:
         return {}
 
@@ -60,7 +61,8 @@ def our_refs():
     for m in OURS_RE.finditer(txt):
         refs.add(m.group(1) or m.group(0))
     try:
-        w = json.load(open(paths.WATCH_JSON))
+        with open(paths.WATCH_JSON) as f:
+            w = json.load(f)
         refs |= {k for k, e in w.items() if e.get('status') == 'open'}
     except Exception:
         pass

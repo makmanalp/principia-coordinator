@@ -40,7 +40,8 @@ def _run(target, args_list):
 def test_backlog_concurrent_add_no_lost_ids(tmp_path):
     js, md = str(tmp_path / "backlog.json"), str(tmp_path / "BACKLOG.md")
     _run(_backlog_worker, [(js, md, k) for k in range(N_PROC)])
-    d = json.loads(open(js).read())
+    with open(js) as fh:
+        d = json.load(fh)
     assert len(d["items"]) == N_PROC * N_EACH
     assert sorted(int(i) for i in d["items"]) == list(range(1, N_PROC * N_EACH + 1))
 

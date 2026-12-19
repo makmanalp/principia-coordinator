@@ -17,7 +17,8 @@ pytestmark = pytest.mark.skipif(not LEAVES.exists(), reason="work/line-family/le
 @pytest.fixture(scope="module")
 def data():
     line = TN.Line(A0, S0)
-    raw = json.load(open(LEAVES))
+    with open(LEAVES) as fh:
+        raw = json.load(fh)
     pool = TN.pool_from_leaves(line, raw)
     return line, raw, pool
 

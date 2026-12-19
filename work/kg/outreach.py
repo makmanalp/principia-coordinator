@@ -35,7 +35,9 @@ def ext_id(ids):
 def corpus():
     """key -> {t, y, au, ids:{arxiv, doi}, ext}; ids normalised to lower case."""
     out = {}
-    for line in open(os.path.join(ROOT, "work/corpus/index_public.jsonl"), encoding="utf-8"):
+    with open(os.path.join(ROOT, "work/corpus/index_public.jsonl"), encoding="utf-8") as fh:
+        lines = fh.readlines()
+    for line in lines:
         r = json.loads(line)
         m = re.match(r"(.*?) \((\d{4})\) (.*)", r["citation"])
         au, y, rest = (m.group(1), int(m.group(2)), m.group(3)) if m else ("", r.get("year") or 0, r["citation"])
@@ -241,13 +243,15 @@ def write_list(inv_rows, path=LIST_MD):
     """inv_rows: list of (inv, entry or None, total_notes). Fills the kg markers of work/contacts2/LIST.md."""
     if not os.path.exists(path):
         return
-    txt = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        txt = fh.read()
     new, seen = fill_markers(txt, {inv["slug"]: link_texts(inv, ent) for inv, ent, _ in inv_rows})
     miss = [inv["slug"] for inv, _, _ in inv_rows if inv["slug"] not in seen]
     if miss:
         print("LIST.md has no kg marker for:", ", ".join(miss))
     if new != txt:
-        open(path, "w", encoding="utf-8").write(new)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(new)
 
 
 def clean_title(t):

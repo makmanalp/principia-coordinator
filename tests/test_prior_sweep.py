@@ -386,3 +386,21 @@ def test_sweep_ranks_literature_only_unless_asked(monkeypatch):
     ps.rank_note("x", jargon=False, lit_only=False)
     assert seen == [True, False]
     assert "--with-project" in ps.__doc__
+
+
+def test_trim_swept_keeps_newest_by_created_at_not_hash_order():
+    from principia import prior_sweep as ps
+    done = {"zzz", "aaa", "mmm", "old"}
+    created = {"zzz": 10, "aaa": 30, "mmm": 20}  # "old" has no date: oldest
+    assert ps.trim_swept(done, created, cap=2) == ["aaa", "mmm"]
+    assert ps.trim_swept(done, created, cap=10) == sorted(done)
+
+
+def test_state_saved_every_25_notes_not_per_note(tmp_path, monkeypatch):
+    notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(60)]
+    calls = []
+    real = ps.save_state
+    monkeypatch.setattr(ps, "save_state", lambda s, p=None: (calls.append(len(s["swept"])), real(s, p)))
+    ps.sweep(since_last=True, state_path=tmp_path / "s.json", search=lambda *a, **k: {"notes": notes},
+             body_fn=lambda nid: "x", prior_fn=fake_prior, now=1_700_000_300, min_score=20, progress=0, tsv_path=tmp_path / "c.tsv")
+    assert calls == [25, 50, 60]

@@ -31,3 +31,26 @@ def test_git_tests_under_hook_env_leave_decoy_repo_alone(tmp_path):
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     assert cfg.read_text() == before
     assert not (decoy / ".git" / "hooks" / "pubcheck.sh").exists()
+
+
+def test_no_symlinks_tracked():
+    # 19 Dec: a worker committed its worktree's .venv symlink; merging it replaced main's real .venv with a self-link
+    import subprocess, pathlib
+    root = pathlib.Path(__file__).resolve().parent.parent
+    out = subprocess.run(["git", "-C", str(root), "ls-files", "-s"], capture_output=True, text=True).stdout
+    links = [l.split("\t", 1)[1] for l in out.splitlines() if l.startswith("120000 ")]
+    absolute = [f for f in links if subprocess.run(["git", "-C", str(root), "cat-file", "-p", f":{f}"], capture_output=True,
+                                                   text=True).stdout.startswith("/")]
+    assert not absolute, f"absolute symlinks are tracked (worktree links to main's data?): {absolute}"
+
+
+def test_hook_refuses_staged_symlink(tmp_path):
+    import os, subprocess, pathlib
+    hook = pathlib.Path(__file__).resolve().parent.parent / "tools" / "hooks" / "pre-commit"
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_") and k != "PRINCIPIA_SKIP_HOOKS"}
+    g = lambda *a: subprocess.run(["git", "-C", str(tmp_path), *a], capture_output=True, text=True, env=env)
+    g("init", "-q"); (tmp_path / "real").mkdir(); os.symlink(tmp_path / "real", tmp_path / ".venv"); g("add", "-f", ".venv")
+    r = subprocess.run(["bash", str(hook)], cwd=tmp_path, capture_output=True, text=True, env=env)
+    assert r.returncode == 1 and "symlinks" in r.stderr
+    g("rm", "-q", "--cached", ".venv"); os.remove(tmp_path / ".venv"); os.symlink("real", tmp_path / "rel"); g("add", "rel")
+    assert subprocess.run(["bash", str(hook)], cwd=tmp_path, capture_output=True, text=True, env=env).returncode == 0

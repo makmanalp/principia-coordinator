@@ -17,10 +17,22 @@ BOOK = re.compile(r"catch-up batch|ledger index|duplicate check|note verificatio
                   r"\bEmber [A-Z]\b|^Formalize a claim|formali[sz]ed standalone|newly landed|^Landed\b|batch \d+ index", re.I)
 PART = re.compile(r"\b((?:lean|think|crit|explore)-[0-9a-f]{12})\b")
 
+def is_book(title, chan=""):
+    """Process note (audit, ledger index, receipt...)? A critique titled "... audit" is a review, not bookkeeping,
+    unless something else in BOOK matches too."""
+    if not BOOK.search(title):
+        return False
+    return not (chan == "critique" and not BOOK.search(re.sub(r"\baudit", "", title, flags=re.I)))
+
+
 def load_meta(p=None):
     meta = {}
     p = p or os.path.join(HERE, "raw/notes.json")
-    for n in json.load(open(p)) if os.path.exists(p) else []:
+    rows = []
+    if os.path.exists(p):
+        with open(p) as fh:
+            rows = json.load(fh)
+    for n in rows:
         meta[n["id"]] = n
     return meta
 
@@ -38,7 +50,8 @@ def scan_pages(cache=None):
     Astra campaign route pages (<a id="slug"></a> + '# Title')."""
     CACHE = cache or globals()["CACHE"]
     out = {}
-    chans = json.load(open(os.path.join(CACHE, "channels.json")))
+    with open(os.path.join(CACHE, "channels.json")) as fh:
+        chans = json.load(fh)
     upd = {c["slug"]: c.get("updated_at") or 0 for c in chans}
     for fn in sorted(os.listdir(CACHE)):
         if not fn.endswith(".md"):
@@ -47,7 +60,8 @@ def scan_pages(cache=None):
         chan = re.sub(r"--p\d+$", "", slug)
         if chan in ("ledger", "overview"):
             continue
-        txt = open(os.path.join(CACHE, fn), encoding="utf-8", errors="replace").read()
+        with open(os.path.join(CACHE, fn), encoding="utf-8", errors="replace") as fh:
+            txt = fh.read()
         if '<a id="n-' in txt:
             parts = re.split(r'(?=<a id="n-[0-9a-f]{10}"></a>)', txt)
             prev_title = ""

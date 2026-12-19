@@ -39,7 +39,8 @@ def anton():
     if not LEAVES.exists():
         pytest.skip("work/line-family/leaves119.json missing")
     line = TN.Line(A0, S0)
-    raw = json.load(open(LEAVES))
+    with open(LEAVES) as fh:
+        raw = json.load(fh)
     return line, raw, TN.pool_from_leaves(line, raw)
 
 

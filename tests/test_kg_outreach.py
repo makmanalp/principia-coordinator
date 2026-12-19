@@ -101,7 +101,8 @@ def test_fill_markers_touches_only_marker_interiors():
 
 def test_list_md_rebuild_identical_outside_markers(tmp_path):
     src = outreach.LIST_MD
-    txt = open(src, encoding="utf-8").read()
+    with open(src, encoding="utf-8") as fh:
+        txt = fh.read()
     p = tmp_path / "LIST.md"
     p.write_text(txt, encoding="utf-8")
     outreach.write_list(_rows(), path=str(p))

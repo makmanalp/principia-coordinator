@@ -161,7 +161,8 @@ FILE_CATEGORY = {f: cat for cat, files in CATEGORIES.items() for f in files.spli
 
 # Tests over ~1 s live in tests/slow_tests.txt ("test_x.py::test_name", parametrized variants share the name).
 # Regenerate with tools/update_slow.py (measured, not hand-kept).
-SLOW = {l.strip() for l in open(os.path.join(os.path.dirname(__file__), "slow_tests.txt")) if l.strip() and not l.startswith("#")}
+with open(os.path.join(os.path.dirname(__file__), "slow_tests.txt")) as _f:
+    SLOW = {l.strip() for l in _f if l.strip() and not l.startswith("#")}
 OPT_IN = ("network", "heavy")  # skipped unless named in -m
 
 

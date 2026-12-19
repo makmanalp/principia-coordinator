@@ -59,6 +59,18 @@ def save_state(s, path=None):
     paths.write_json(path or STATE, s)
 
 
+SWEPT_CAP = 50000
+SAVE_EVERY = 25  # notes between state-file rewrites (and once at the end)
+
+
+def trim_swept(done, created, cap=SWEPT_CAP):
+    """Sorted ids to keep in the state: all of them, or the `cap` newest by created_at (ids are hashes, so sorting
+    them says nothing about age; ids with no known date count as oldest)."""
+    if len(done) <= cap:
+        return sorted(done)
+    return sorted(sorted(done, key=lambda i: (created.get(i, 0), i))[-cap:])
+
+
 RETRY_WAITS = (2, 5, 15, 40)  # seconds before tries 2..5 (so up to 5 attempts in all)
 
 
@@ -272,6 +284,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
         notes = [n for n in notes if not only_listed or n.get('id') in rank]
         notes.sort(key=lambda n: (rank.get(n.get('id'), len(rank)), n.get('created_at') or 0))
     rows, scores, skipped, done = [], [], [], set(seen)
+    created = {n["id"]: n.get("created_at") or 0 for n in notes}
     wins = collections.Counter(st.get("wins") or {}) if since_last else collections.Counter()  # best paper -> notes it topped over min_score; kept in the state file until the sweep finishes, so a resumed run keeps damping
     t0, clock = (clock or time.time)(), clock or time.time
     global _JOB
@@ -283,34 +296,42 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
         results = pool.imap(_run_job, notes, chunksize=1)
     else:
         results = map(_run_job, notes)
-    for k, (n, res) in enumerate(zip(notes, results), 1):
-        try:
-            if isinstance(res, Exception):
-                raise res
-            sc, best, lnk, why, second, sc2, won, drop, pin = res
-            if dropped is not None:
-                dropped.extend(drop)
-        except Exception as e:  # noqa: BLE001
-            skipped.append({"note": n["id"], "created_at": n.get("created_at") or 0, "reason": f"{type(e).__name__}: {e}"[:200]})
-            print(f"  skipped {n['id']}: {skipped[-1]['reason']}", file=sys.stderr)
-        else:
-            if sc >= min_score and best:  # one paper winning for many unrelated notes is a symptom, not evidence
-                sc, why, _ = apply_repeat(wins, best, sc, why, pin)
-            scores.append(sc)
-            done.add(n["id"])
-            if sc >= min_score:
-                row = dict(note=n["id"], author=n.get("author") or "", title=(n.get("title") or "")[:120],
-                           score=round(sc, 1), best_paper=best[:140], link=lnk, why=why[:300],
-                           second_paper=second[:140], second_score=round(sc2, 1), **{"pass": won})
-                rows.append(row)
-                if tsv_path:
-                    append_rows(tsv_path, [row])
+    def checkpoint():
         if tsv_path and since_last:
-            save_state(dict(st, swept=sorted(done)[-50000:], skipped=skipped, wins=dict(wins)), state_path)
-        if progress and (k % progress == 0 or k == len(notes)):
-            el = clock() - t0
-            eta = el / k * (len(notes) - k)
-            print(f"  sweep {k}/{len(notes)} notes, {el:.0f}s elapsed, ETA {eta:.0f}s", file=sys.stderr)
+            save_state(dict(st, swept=trim_swept(done, created), skipped=skipped, wins=dict(wins)), state_path)
+
+    try:
+        for k, (n, res) in enumerate(zip(notes, results), 1):
+            try:
+                if isinstance(res, Exception):
+                    raise res
+                sc, best, lnk, why, second, sc2, won, drop, pin = res
+                if dropped is not None:
+                    dropped.extend(drop)
+            except Exception as e:  # noqa: BLE001
+                skipped.append({"note": n["id"], "created_at": n.get("created_at") or 0, "reason": f"{type(e).__name__}: {e}"[:200]})
+                print(f"  skipped {n['id']}: {skipped[-1]['reason']}", file=sys.stderr)
+            else:
+                if sc >= min_score and best:  # one paper winning for many unrelated notes is a symptom, not evidence
+                    sc, why, _ = apply_repeat(wins, best, sc, why, pin)
+                scores.append(sc)
+                done.add(n["id"])
+                if sc >= min_score:
+                    row = dict(note=n["id"], author=n.get("author") or "", title=(n.get("title") or "")[:120],
+                               score=round(sc, 1), best_paper=best[:140], link=lnk, why=why[:300],
+                               second_paper=second[:140], second_score=round(sc2, 1), **{"pass": won})
+                    rows.append(row)
+                    if tsv_path:
+                        append_rows(tsv_path, [row])
+            if k % SAVE_EVERY == 0 or k == len(notes):
+                checkpoint()
+            if progress and (k % progress == 0 or k == len(notes)):
+                el = clock() - t0
+                eta = el / k * (len(notes) - k)
+                print(f"  sweep {k}/{len(notes)} notes, {el:.0f}s elapsed, ETA {eta:.0f}s", file=sys.stderr)
+    except BaseException:  # ^C or a crash between the periodic saves: the TSV rows are already on disk, so keep the state in step
+        checkpoint()
+        raise
     if pool:
         pool.close()
         pool.join()
@@ -320,7 +341,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     last = max([n.get("created_at") or 0 for n in notes] + [0])
     if skipped:  # keep the high-water mark below the first failure so the next run fetches it again
         last = min(last, min(x["created_at"] for x in skipped) - 1)
-    new = {"last": iso(last) if last > 0 else st["last"], "swept": sorted(done)[-50000:], "skipped": skipped, "wins": {}}
+    new = {"last": iso(last) if last > 0 else st["last"], "swept": trim_swept(done, created), "skipped": skipped, "wins": {}}
     if not last and not st["last"]:
         new["last"] = since
     return rows, len(notes) - len(skipped), scores, new
