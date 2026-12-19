@@ -188,8 +188,8 @@ def card(configs, man):
             f"{' built ' + built if built else ''} ({REPO_URL}/releases/tag/{X.TAG}). Load one config with "
             f"`datasets.load_dataset(\"<repo>\", \"corpus\")`; the record schema is "
             f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json).\n\n" + "\n".join(rows) + "\n\n"
-            f"Attribution for third-party sources is in `unified_public.manifest.json` and in the Sources table below. "
-            f"The rest of this card is docs/DATASET.md from the repository.\n\n")
+            f"Attribution for third-party sources is in `unified_public.manifest.json` and in the Sources table below. "  # noqa: F541
+            f"The rest of this card is docs/DATASET.md from the repository.\n\n")  # noqa: F541
     body = DOC.read_text(encoding="utf-8") if DOC.is_file() else ""
     body = re.sub(r"\A# [^\n]*\n", "", body)  # its own title: the card has one
     return head + _abs_links(body)

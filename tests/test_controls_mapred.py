@@ -3,7 +3,7 @@
 Golden results (tests/data/controls_golden.jsonl) were produced by the single-process harness before the
 map/reduce rewrite, on the cases of controls_golden_cases.json; every chunking must reproduce them exactly."""
 import json
-import os
+import os  # noqa: F401
 import pathlib
 import subprocess
 import sys

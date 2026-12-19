@@ -3,9 +3,11 @@
 The only module that reads (or sets) a PRINCIPIA_* name; tests/test_flags.py fails on any other file that does. Two kinds:
 
   config      where things live, who you are, switches for the environment (PRINCIPIA_WORKER, PRINCIPIA_CONFIG, ...).
-  experiment  a ranking / indexing variant left from an A/B test. Declared with a decision (winner | undecided |
-              loser-kept), the evidence for it, why a loser is kept, and a review date. Nothing is deleted on sight:
-              retire one at a time, gated on the eval (`./p flags --stale` lists the candidates).
+  experiment  a ranking / indexing variant left from an A/B test. Declared once, here, with: name, default, choices, the
+              backlog item that owns it (`item`), a decision (winner | undecided | loser-kept), the evidence (eval numbers and
+              where the table is recorded), why a loser is kept, `retire_when` (the condition that deletes it) and a review
+              date. Retire one at a time, gated on the eval (`./p flags --stale` lists the candidates); a retired name moves to
+              RETIRED below, so setting it prints one stderr line ("retired, ignored") instead of failing.
 
   flags.get("PRINCIPIA_X")       parsed, validated value (env if set and non-empty, else the default)
   flags.source("PRINCIPIA_X")    "env" or "default"
@@ -42,6 +44,8 @@ class Flag:
     evidence: str = ""        # experiments: the numbers behind the decision, with where they are recorded
     why_kept: str = ""        # experiments: why the losing / non-default side still exists
     review_by: str = None     # experiments: YYYY-MM-DD
+    item: str = ""            # experiments: the backlog item that owns it (e.g. "#305")
+    retire_when: str = ""     # experiments: the condition under which the flag and its losing branch are deleted
 
 
 def _c(name, typ, default, help, owner, **kw):
@@ -98,44 +102,40 @@ FLAGS = [
        "(v2 except for `prior` claim searches)", "principia/unified_parts.py", "undecided",
        choices=("", "v2", "2", "parts", "v1", "1", "plain", "off"), lower=True, added="2026-12-17",
        evidence="eval 17 Dec (#297): v2 lifts corpus .85->.90, local .73->.77, drops prior .47->.44 (docs/LIT-SEARCH.md)",
-       why_kept="v1 is still the route for `prior` claim searches; the forced values are the A/B switch", review_by="2027-01-15"),
-    _x("PRINCIPIA_PARTS_BLEND", float, 0.7, "weight of the plain index's score in the v2 score (0 = pure v2)",
-       "principia/unified_parts.py", "winner", empty=0.0, added="2026-12-17",
-       evidence="0.7 chosen; 0 = pure v2: a little better on some rows, slower, loses local rows (docs/LIT-SEARCH.md); no table of numbers recorded",
-       review_by="2027-01-15"),
-    _x("PRINCIPIA_PARTS_MERGE", "choice", "cov", "how v2 merges populations: raw | norm | cov", "principia/unified_parts.py", "winner",
-       choices=("raw", "norm", "cov"), added="2026-12-17",
-       evidence="cov is the default (aec10a3e, 'partitioned index v2: ... coverage merge'); raw/norm numbers not recorded",
-       why_kept="raw and norm are the losing merges kept for sweeps", review_by="2027-01-15"),
-    _x("PRINCIPIA_PARTS_NOTES", bool, False, "chunked v2 note scoring for `prior`'s note channel", "principia/unified.py",
-       "loser-kept", added="2026-12-17", evidence="lost two `prior` rows (docs/LIT-SEARCH.md, partitioned index section)",
-       why_kept="off by default; may win once v2 stops losing on prior (#297)", review_by="2027-01-15"),
+       why_kept="v1 is still the route for `prior` claim searches; the forced values are the A/B switch", review_by="2027-01-15",
+       item="#297", retire_when="the partitioned index ships in the public snapshot and `prior` claim searches no longer lose on v2"),
     _x("PRINCIPIA_PARTS_NUMPRIOR", bool, True, "numeric-token channel of `./p prior` (0 turns it off)", "principia/corpus.py",
-       "undecided", added="2026-12-17", evidence="", why_kept="knob for A/B; eval numbers for on vs off not recorded"),
-    _x("PRINCIPIA_BM25F", str, "", "exact BM25F / BM25+ / BM25L / tf-idf in SQL: 'variant=bm25f,k1=1.2,...' (unset or 0/off: FTS5 bm25())",
-       "principia/bm25f.py", "loser-kept", added="2026-12-18",
-       evidence="variants do not beat FTS5's weighted bm25() on eval (backlog #302, docs/LIT-SEARCH.md)",
-       why_kept="machinery for sweeps (parameters, variants); 2-5x slower per query", review_by="2027-01-15"),
-    _x("PRINCIPIA_DF_MAX", float, 0.30, "claim searches drop words in more than this share of records (0 = off; the 4 rarest stay)",
-       "principia/unified.py", "winner", added="2026-12-18",
-       evidence="1.31 -> 1.09 s per note, every eval row unchanged (docs/PRIOR-SWEEP.md); 10% cut lost rows",
-       review_by="2027-01-15"),
+       "undecided", added="2026-12-17", evidence="eval 19 Dec (#351): on vs off identical on all 190 rows (the eval has no row only the numeric channel answers)", why_kept="no row can decide it either way",
+       item="#297", retire_when="the eval gains a `prior` row only the numeric channel can answer, or a row it hurts"),
     _x("PRINCIPIA_UNIFIED_TUNE", str, "", "override ranking constants for tuning runs: 'QW=0.8,BODY_CAP=4'", "principia/unified.py",
-       "undecided", added="2026-12-17", evidence="", why_kept="tuning harness for tools/lit_eval.py (no ranker of its own); not for normal use"),
+       "winner", added="2026-12-17", evidence="no default behaviour of its own: the harness behind the RRF_K / RRF_QW / RRF_REL sweeps of #305 (K 3..60, trust .3..1: no change)", why_kept="tuning harness for tools/lit_eval.py; not for normal use",
+       item="#351", retire_when="tools/lit_eval.py takes ranking constants as its own arguments (the harness replaces the env string)"),
     _x("PRINCIPIA_LIT_FUSION", "choice", "rrf", "`lit all` merge order: rrf (rank fusion) or fit (the fitted score)",
        "principia/unified.py", "undecided", choices=("rrf", "fit"), added="2026-12-18",
-       evidence="28 `lit all` eval rows, 59 judged hits (#305): plain RRF recall@10 0.82, precision@10 0.38; fit 0.89, 0.52 (replay); gated RRF 0.89, 0.53",
-       why_kept="fit is the order before rank fusion (#290); kept as the comparison until #351 retires it"),
+       evidence="eval 19 Dec (#351), 28 `lit all` rows + 8 judged queries: gated RRF recall@10 .96, hit@1 .39, MRR .634, judged precision .531; fit .96, .50, .702, .543 (docs/LIT-SEARCH.md, 'Measured')",
+       why_kept="fit is better on hit@1 and MRR, so the gated RRF does not yet retire it (#351)",
+       item="#305", retire_when="the gated RRF matches `fit` on MRR in the `lit all` eval (28 rows) and judged precision, then `fit` and its code go"),
     _x("PRINCIPIA_LIT_ENGINE", "choice", "", "'old' runs the pre-#276 per-source search path (also `--engine old`)",
        "principia/unified.py", "loser-kept", choices=("", "unified", "old"), lower=True, added="2026-12-17",
        evidence="unified index is the default since #276",
        why_kept="the documented fallback when the snapshot download fails (unified.engine() says so on stderr); removal is a cleanup item (work/review/indexing.md #1)",
-       review_by="2027-01-15"),
+       review_by="2027-01-15",
+       item="#276", retire_when="the snapshot download no longer fails in practice and work/review/indexing.md #1 removes the old path"),
     _x("PRINCIPIA_PRIOR_ENGINE", "choice", "unified", "`prior`'s notes engine: unified index or old (internal.sqlite)",
        "principia/internal_prior.py", "loser-kept", choices=("unified", "old"), added="2026-12-17",
        evidence="unified is the default (e257e31b); `tools/prior_eval.py` covers the unified path only",
-       why_kept="old path still tested and used when no unified index exists (work/review/indexing.md #1)", review_by="2027-01-15"),
+       why_kept="old path still tested and used when no unified index exists (work/review/indexing.md #1)", review_by="2027-01-15",
+       item="#276", retire_when="every checkout has a unified index and the old internal.sqlite path is deleted (work/review/indexing.md #1)"),
 ]
+
+# Retired experiments: name -> one line (what replaced it, where the numbers are). Setting one only prints a stderr line.
+RETIRED = {
+    "PRINCIPIA_PARTS_BLEND": "now the constant unified_parts.BLEND = 0.7: 0, 0.35 and 1 lose 9, 7 and 12 rows (#351, docs/LIT-SEARCH.md 'Measured')",
+    "PRINCIPIA_PARTS_MERGE": "cov is the only merge: raw and norm lost 7 and 10 rows in six groups (#351, docs/LIT-SEARCH.md 'Measured')",
+    "PRINCIPIA_PARTS_NOTES": "deleted: chunked note scoring for `prior` lost a row for +.003 note MRR (#351, docs/LIT-SEARCH.md 'Measured')",
+    "PRINCIPIA_BM25F": "deleted: no BM25F / BM25+ / BM25L / tf-idf variant beat FTS5's weighted bm25() on the eval (#302, #351, docs/LIT-SEARCH.md)",
+    "PRINCIPIA_DF_MAX": "now the constant unified.DF_MAX = 0.30: 1.31 -> 1.09 s per note, every eval row unchanged (#351, docs/PRIOR-SWEEP.md)",
+}
 
 _BY_NAME = {f.name: f for f in FLAGS}
 NAMES = tuple(_BY_NAME)
@@ -241,6 +241,10 @@ def experiments_line(env=None):
 
 def announce(env=None, file=None):
     """Print the experiments line to stderr (once per distinct line per process) and return the dict for --json."""
+    for name, why in RETIRED.items():
+        if (os.environ if env is None else env).get(name) is not None and _SAID.get(name) is None:
+            _SAID[name] = True
+            print(f"principia: {name} is retired and ignored ({why})", file=file or sys.stderr)
     act = active_experiments(env)
     line = experiments_line(env)
     if line and _SAID.get(line) is None:
@@ -259,7 +263,7 @@ def rows(env=None):
         out.append({"name": f.name, "kind": f.kind, "type": "choice" if f.type == "choice" else f.type.__name__,
                     "default": f.default, "value": get(f.name, env), "source": source(f.name, env),
                     "choices": list(f.choices), "owner": f.owner_module, "added": f.added, "decision": f.decision,
-                    "evidence": f.evidence, "why_kept": f.why_kept, "review_by": f.review_by, "help": f.help})
+                    "evidence": f.evidence, "why_kept": f.why_kept, "review_by": f.review_by, "item": f.item, "retire_when": f.retire_when, "help": f.help})
     return out
 
 
@@ -275,6 +279,8 @@ def stale(today=None):
             why.append(f"past review_by {f.review_by}")
         if f.decision == "undecided" and not f.evidence:
             why.append("undecided, no evidence")
+        if not f.item or not f.retire_when:
+            why.append("no owner item / retire_when")
         if why:
             out.append((f, "; ".join(why)))
     return out
@@ -310,9 +316,11 @@ def main(argv):
     for r in rs:
         line = f"{r['name']}  {r['kind']}  = {r['value']!r} ({r['source']})"
         if r["kind"] == "experiment":
-            line += f"  decision={r['decision']}  review_by={r['review_by'] or '-'}"
+            line += f"  decision={r['decision']}  item={r['item'] or '-'}  review_by={r['review_by'] or '-'}"
             if r["evidence"]:
                 line += f"\n    evidence: {r['evidence']}"
+            if r["retire_when"]:
+                line += f"\n    retire when: {r['retire_when']}"
         print(line)
     n_x = sum(1 for r in rs if r["kind"] == "experiment")
     print(f"\n{len(rs)} flags ({n_x} experiments, {len(rs) - n_x} config); `./p flags --stale`, `--json`")

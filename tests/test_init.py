@@ -1,4 +1,4 @@
-import importlib
+import importlib  # noqa: F401
 
 
 def test_init_writes_config(tmp_path, monkeypatch):

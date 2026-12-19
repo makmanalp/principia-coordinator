@@ -21,25 +21,25 @@ _SEP = re.compile(r"[-_']+")
 _WS = re.compile(r"\s+")
 
 
-def fold(s):
+def fold(s: str) -> str:
     s = unicodedata.normalize("NFKD", s.lower()).translate(_DASHES).translate(_QUOTES)
     return "".join(ch for ch in s if not unicodedata.combining(ch))
 
 
-def spaced(s):
+def spaced(s: str) -> str:
     return _WS.sub(" ", _SEP.sub(" ", fold(s))).strip()
 
 
-def joined(s):
+def joined(s: str) -> str:
     return _SEP.sub("", fold(s))
 
 
-def index_text(s):
+def index_text(s: str) -> str:
     f = fold(s)
     return _WS.sub(" ", _SEP.sub(" ", f)) + " \x00 " + _SEP.sub("", f)
 
 
-def variants(t):
+def variants(t: str) -> list[str]:
     f = fold(t).strip()
     out = [f]
     for v in (_WS.sub(" ", _SEP.sub(" ", f)).strip(), _SEP.sub("", f)):
@@ -48,11 +48,11 @@ def variants(t):
     return out
 
 
-def has(t, body):
+def has(t: str, body: str) -> bool:
     return any(v in body for v in variants(t))
 
 
-def count(t, body):
+def count(t: str, body: str) -> int:
     return max(body.count(v) for v in variants(t))
 
 
@@ -60,14 +60,14 @@ _MAP = re.compile(r"(?<![\w.^/])(\d{1,3})\s*(?:\\,|\\cdot|\*|\u00b7)?\s*([xnm])\
 _SIGN = {"+": "p", "-": "m", "\\pm": "pm", "\u00b1": "pm"}
 
 
-def map_token(a, sign, b):
+def map_token(a: str, sign: str, b: str) -> str:
     return f"{a}x{_SIGN.get(sign, 'p')}{b}"
 
 
 _SQRT = re.compile(r"\u221a|\\sqrt\b|\bsquare[\s-]+roots?\b")
 
 
-def canon(s):
+def canon(s: str | None) -> str:
     """fold(s) with every spelling of an affine map ax+b (variable x or n) replaced by one token, e.g. 3xp1, and
     every square root (√, \\sqrt, "square root") by the word sqrt: "floor-√3" and "floor of square root of 3" meet."""
     c = _MAP.sub(lambda m: " " + map_token(m.group(1), m.group(3), m.group(4)) + " ", fold(s or ""))
@@ -77,7 +77,7 @@ def canon(s):
 _HYPH = re.compile(r"\b\w+(?:['-]\w+)+\b")
 
 
-def fts_text(s):
+def fts_text(s: str | None) -> str:
     c = canon(s)
     extra = {_SEP.sub("", w) for w in _HYPH.findall(c)}
     return c + (" " + " ".join(sorted(extra)) if extra else "")

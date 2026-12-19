@@ -9,7 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from principia import idents, unified, unified_export as X
+from principia import idents, unified, unified_export as X  # noqa: F401
 from principia.litkit import snapshot_db as S
 
 ROOT = Path(__file__).resolve().parents[1]

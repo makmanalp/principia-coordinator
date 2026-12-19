@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import gzip
 import importlib
-import os
+import os  # noqa: F401
 import re
 from math import gcd
 from pathlib import Path

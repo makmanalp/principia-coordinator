@@ -66,7 +66,7 @@ def test_wait_check_wake(monkeypatch, capsys):
 def test_wait_check_poll_interval_queued_vs_running(monkeypatch):
     for status, want in (("queued", 150), ("running", 60)):
         sleeps, seq = [], iter([{"status": status}, {"status": "done", "ok": True, "landed": True, "path": "p"}])
-        monkeypatch.setattr(waitland, "get_check", lambda cid: next(seq))
+        monkeypatch.setattr(waitland, "get_check", lambda cid: next(seq))  # noqa: B023
         monkeypatch.setattr(waitland.time, "sleep", sleeps.append)
         waitland.wait_check(waitland.parse(["--check", "c1"]))
         assert sleeps == [want], status

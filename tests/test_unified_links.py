@@ -2,7 +2,7 @@
 a doi/arxiv resolved to the work record, and the dangling-link count per relation (build summary, meta, export manifest)."""
 import gzip
 import json
-import sqlite3
+import sqlite3  # noqa: F401
 
 import pytest
 

@@ -202,7 +202,7 @@ def test_control_leaf_half_cylinder_overlap(pkg):
 def test_control_sha_and_tokens(pkg):
     (pkg / "leaves.tsv").write_text((pkg / "leaves.tsv").read_text() + "\n")
     rejected(pkg, "sha")
-    d2 = pkg
+    d2 = pkg  # noqa: F841
     t = (pkg / "open.tsv").read_text()
     (pkg / "open.tsv").write_text(t.replace("\n0 ", "\n+0 ", 1) if "\n0 " in t else t + "+1 2\n")
     resign(pkg)
@@ -223,7 +223,7 @@ def test_control_result_lies(pkg):
 
 
 def test_ray_package_declaring_other_map_is_rejected(tmp_path):
-    from principia.affine import ray
+    from principia.affine import ray  # noqa: F401
     d = tmp_path / "r"
     d.mkdir()
     # minimal: a manifest with a foreign map and no files must stop at the map stage before anything else

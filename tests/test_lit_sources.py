@@ -2,7 +2,7 @@
 import io
 import json
 import shutil
-import subprocess
+import subprocess  # noqa: F401
 import urllib.error
 
 import pytest

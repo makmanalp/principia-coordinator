@@ -91,7 +91,7 @@ def plain_text(s):
     import html
     for tag, mark in (("sup", "^"), ("sub", "_")):  # x<sup>j</sup>w -> x^(j)w, but 2<sup>k</sup> -> 2^k
         s = re.sub(r"<%s>([^<]*)</%s>(?=(\w?))" % (tag, tag),
-                   lambda m: mark + (m.group(1) if len(m.group(1)) == 1 and not m.group(2) else "(" + m.group(1) + ")"), s)
+                   lambda m: mark + (m.group(1) if len(m.group(1)) == 1 and not m.group(2) else "(" + m.group(1) + ")"), s)  # noqa: B023
     s = re.sub(r"<[^>]+>", "", s)
     return clean(html.unescape(s))
 

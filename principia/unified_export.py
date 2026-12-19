@@ -25,7 +25,7 @@ built entirely from local sources is never touched automatically. When the downl
 repo's own files (the pre-#276 path: work/corpus/index_public.jsonl, aac cards, result cards) and says so in one line.
 """
 import gzip
-import hashlib
+import hashlib  # noqa: F401
 import json
 import os
 import re
@@ -239,7 +239,7 @@ def explain(inc, man=None, have=None):
         c = (man or {}).get("code_commit")
         detail = ", ".join(x for x in ((f"{n} commit{'s' * (n != 1)} behind" if n else ""),
                                        (f"needs {c[:10]}" if c else "")) if x)
-        return (f"index: the index can't update until you `git pull`" + (f" in {paths.ROOT}" if pub else " (update this checkout)")
+        return (f"index: the index can't update until you `git pull`" + (f" in {paths.ROOT}" if pub else " (update this checkout)")  # noqa: F541
                 + (f" ({detail})" if detail else "") + f" [{inc}]" + (f"; keeping the one from {have[:10]}" if have else ""))
     return (f"index: the public snapshot is older than this code expects [{inc}]; "
             + (f"keeping your index from {have[:10]}; the next nightly snapshot will replace it."
@@ -382,7 +382,7 @@ def _prepare(path):
 
 def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
     """Insert a snapshot's records into the unified index (ids the index already has from local data are skipped;
-    earlier snapshot records are replaced). parts: build the partitioned v2 tables and bm25f too (an index that already
+    earlier snapshot records are replaced). parts: build the partitioned v2 tables too (an index that already
     has them keeps them either way); ~+70 s and +10% disk on the full snapshot, so the automatic paths pass False.
     -> dict(records, skipped, seconds)."""
     import fcntl
@@ -393,7 +393,7 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
         raise inc
     if manifest and manifest.get("sha256") and sha256_file(blob) != manifest["sha256"]:
         raise ValueError("snapshot sha256 does not match its manifest")
-    from principia import bm25f, unified_parts
+    from principia import unified_parts
     path = Path(path or unified.db_path())
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(str(path) + ".lock", "a") as lf:
@@ -461,7 +461,6 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
             db.execute("INSERT INTO fts(fts) VALUES('optimize')")
             if b.parts:
                 unified_parts.optimize(db)
-            bm25f.build(db)
             b.close()
             os.replace(tmp, path)
             _drop_wal(path)

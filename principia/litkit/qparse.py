@@ -12,6 +12,7 @@ A `-` counts as an operator only at a word start followed by a letter or a quote
 not); an unbalanced quote is dropped and the rest read as plain words.
 """
 import re
+from typing import Any
 
 QUOTES = '"“”„«»'
 FIELDS = {"title", "author", "year", "source", "kind", "type", "status", "trust"}
@@ -22,15 +23,15 @@ _YEAR = re.compile(r"^(\d{4})?(?:\s*(?:\.\.|-|–)\s*(\d{4})?)?$")
 class Ops:
     """plain: the query without operators; phrases/exclude/title/author: lists of texts; filters: filter dict entries."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.plain = ""
         self.phrases, self.exclude, self.title, self.author = [], [], [], []
         self.filters = {}
 
-    def __bool__(self):
+    def __bool__(self) -> bool:
         return bool(self.phrases or self.exclude or self.title or self.author or self.filters)
 
-    def apply(self, filters):
+    def apply(self, filters: dict[str, Any] | None) -> dict[str, Any]:
         """The caller's filter dict plus ours (a copy; explicit filters of the caller win over source:/kind:/... words)."""
         f = dict(filters or {})
         for k, v in self.filters.items():
@@ -42,11 +43,11 @@ class Ops:
         return f
 
 
-def has_ops(q):
+def has_ops(q: str | None) -> bool:
     return bool(q) and bool(re.search(r'["“”„«»]|(?<!\S)-[^\W\d_]|(?<!\S)(?:%s):\S' % "|".join(FIELDS), q))
 
 
-def parse(q):
+def parse(q: str) -> Ops:
     """-> Ops (ops.plain == q when there is no operator)."""
     o = Ops()
     q = q or ""
@@ -104,7 +105,7 @@ def parse(q):
     return o
 
 
-def split(q, filters=None):
+def split(q: str, filters: dict[str, Any] | None = None) -> tuple[str, dict[str, Any] | None]:
     """(scoring text, filters) for the unified index: the plain words plus the words of phrases and title: values (they
     score too; exclusions do not), and the caller's filters plus the operators'. Unchanged inputs when q has no operator."""
     o = parse(q)

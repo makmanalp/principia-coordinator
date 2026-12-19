@@ -3,7 +3,7 @@
 The one `fts` table gives every record the same idf and normalises scores by the length of the *whole* row, so long full
 texts, 34k Lean declarations and 25k notes distort each other. Here each population has its own FTS5 table per field
 (title, text, stmt, tags, num): every table has its own idf and its own average length, and a field is normalised by its
-own length only. Scores are summed with the usual field weights and merged across populations (see MERGE).
+own length only. Scores are summed with the usual field weights and merged across populations by coverage (see merge()).
 
   populations   paper (corpus/ccc works) | web (other works: oam, pa) | stmt (statements) | formal (Lean decls, files)
                 | note (our notes; text chunked like memos) | file (other internal files)
@@ -15,7 +15,7 @@ is then ignored at search time). Search: used by default when the index holds th
 """
 import contextlib
 import math
-import re
+import re  # noqa: F401
 import sqlite3
 
 from principia import flags, numtok
@@ -25,10 +25,9 @@ FIELDS = ("title", "text", "stmt", "tags", "num")
 CHUNK, OVERLAP = 1500, 200
 STMT_MAX = 20000       # characters of a paper's statements in its stmt field
 W_NUM = 1.5            # weight of the numeric-token field
-MERGE = "cov"          # how populations are merged: raw | norm | cov (see merge())
 CAND = 2               # per-field candidate pool = CAND * limit
 PARTS_VERSION = "p2"
-BLEND = flags.get("PRINCIPIA_PARTS_BLEND")  # weight of the plain index's score in the final one
+BLEND = 0.7            # weight of the plain index's score in the final one (0, .35 and 1 all lose rows: docs/LIT-SEARCH.md 'Measured', #351)
 
 # which populations a source can hold (prunes tables when a source filter is given)
 SOURCE_POPS = {"corpus": ("paper", "stmt"), "ccc": ("paper",), "oam": ("web",), "pa": ("web",), "stacks": ("stmt", "formal"),
@@ -250,7 +249,7 @@ def rec_scores(ix, terms, f, limit, hq=False, num_terms=()):
                 acc[rowid] = acc.get(rowid, 0.0) + w[field] * s
         if acc:
             per_pop[pop] = acc
-    att = {p: attainable(ix, p, terms) for p in per_pop} if flags.get("PRINCIPIA_PARTS_MERGE") == "cov" else None
+    att = {p: attainable(ix, p, terms) for p in per_pop}
     return merge(per_pop, limit, att)
 
 
@@ -283,48 +282,19 @@ def attainable(ix, pop, terms):
     return max(tot * unified.W_TITLE * 2.2, 1.0)
 
 
-def merge(per_pop, limit, att=None):
-    """raw: scores of the populations side by side. norm: each population's scores divided by its best, times the best of
-    all populations, times the population's prior (POP_PRIOR)."""
-    mode = flags.get("PRINCIPIA_PARTS_MERGE")
+def merge(per_pop, limit, att):
+    """Populations side by side by coverage: each score divided by what the population's title idf could give these terms
+    (`attainable`), times the best score of all populations, times the population's prior (POP_PRIOR). (raw and norm
+    merges lost rows in six groups and were retired in #351: docs/LIT-SEARCH.md 'Measured'.)"""
     out = {}
-    if mode == "cov" and per_pop and att:
+    if per_pop:
         g = max(max(a.values()) for a in per_pop.values())
-        gm = max(att.values())
         for p, a in per_pop.items():
             for r, s in a.items():
                 out[r] = s / att[p] * g * POP_PRIOR.get(p, 1.0)
-    elif mode != "raw" and per_pop:
-        tops = {p: max(a.values()) for p, a in per_pop.items()}
-        g = max(tops.values())
-        for p, a in per_pop.items():
-            for r, s in a.items():
-                out[r] = s * g / tops[p] * POP_PRIOR.get(p, 1.0)
-    else:
-        for a in per_pop.values():
-            out.update(a)
     if len(out) > limit:
         out = dict(sorted(out.items(), key=lambda kv: -kv[1])[:int(limit)])
     return out
-
-
-def note_rows(ix, expr, f, limit, weights):
-    """Index.note_rows from the note population: title + chunked text, each with its own statistics (same row shape)."""
-    where, args = ix.filters_sql(f)
-    acc = {}
-    for field, w in zip(("title", "text", "stmt", "tags"), weights):
-        if w:
-            for rowid, s in _field_rows(ix, "note", field, expr, where, args, max(int(limit) * CAND, 50)):
-                acc[rowid] = acc.get(rowid, 0.0) + w * s
-    top = sorted(acc.items(), key=lambda kv: -kv[1])[:int(limit)]
-    out = []
-    for rowid, s in top:
-        r = ix.db.execute("SELECT r.id, json_extract(r.authors,'$[0]'), json_extract(r.extra,'$.dt'), r.title, "
-                          "json_extract(r.extra,'$.channel'), json_extract(r.extra,'$.page'), json_extract(r.extra,'$.consts') "
-                          "FROM records r WHERE r.rowid=?", (rowid,)).fetchone()
-        out.append((*r, s))
-    return out
-
 
 def num_hits(ix, text, f=None, limit=30, pops=("paper", "web", "stmt")):
     """Records whose numeric tokens (numtok) meet those of `text`: [(record row, score, [shared stored tokens])], best first.

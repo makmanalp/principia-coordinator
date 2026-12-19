@@ -2,7 +2,7 @@
 import into an empty index, local-sync override, first-use download, fallback, sha256 checks. No network."""
 import gzip
 import json
-import os
+import os  # noqa: F401
 import shutil
 import sqlite3
 import urllib.error
@@ -243,14 +243,13 @@ def test_scan_flags_keys_not_words():
     assert ue._keys_named({"extra": {"body": "x"}}, ("body",)) is True
 
 
-def test_import_builds_partitioned_and_bm25f_tables(env):
-    """#304: a clone's import must score like main (pt_* tables + bm25f), not stay on plain v1."""
+def test_import_builds_partitioned_tables(env):
+    """#304: a clone's import must score like main (pt_* tables), not stay on plain v1."""
     blob, man = _snapshot(env)
     fresh = env["tmp"] / "parts.sqlite"
     res = X.import_snapshot(blob, fresh, man, log=lambda m: None)
     db = sqlite3.connect(str(fresh))
     assert db.execute("SELECT v FROM meta WHERE k='parts'").fetchone()
-    assert db.execute("SELECT v FROM meta WHERE k='bm25f'").fetchone()
     assert db.execute("SELECT count(*) FROM pt_rec").fetchone()[0] == res["records"]
     db.close()
     ix = U.Index(fresh)

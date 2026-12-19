@@ -1,5 +1,5 @@
 """Local data resolves through principia/paths.py: a worktree reads the main checkout's gitignored data (#367)."""
-import json
+import json  # noqa: F401
 import os
 import pathlib
 import shutil

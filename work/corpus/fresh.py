@@ -1,10 +1,12 @@
-"""Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare (since-date passes).
+"""Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare (since-date passes), plus a poll of rStation's Collatz papers (rst).
 Writes candidate nodes (snow.json node format, hop=4) to <out json>; skips anything already in papers.tsv / snow.json.
 Every source is retried with backoff and reports a status line (ok / timeout / error, hits), so a silent failure cannot recur.
-Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare] [--state F] [--no-record] [--max-calls N]
+Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst] [--state F] [--no-record] [--max-calls N]
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
 The state file keeps last_ok (only advanced when every source answered), per-source status, and added.tsv (first-seen dates for NEW.md).
 Generic User-Agent only; the OpenAlex / Semantic Scholar keys (if configured) go through the lit loader and are never printed (no s2 key: that source is 'skipped').
+rst is not a since-date pass: it lists every Collatz paper on rstation.ai (principia/rstation.py), stores them in the local lit cache (the unified index reads them
+as local-only records), and counts papers new to the store and new versions as its hits; the titles go to stderr. Candidates are not added (unrefereed AI-agent posts).
 Blocked or API-less (see docs/SOURCES.md): Preprints.org (bot check), Research Square (no API). Claimed proofs are kept (credibility tagging happens later).
 Zenodo twins (translations, other versions): a record whose related identifiers / concept DOI point at a record we know, or that shares first creator + date
 with another candidate in the same run, is linked (written to <out>.twins.json), not added as a new candidate. Stdlib only."""
@@ -159,7 +161,6 @@ def run_zenodo(col,src):
             for h in hs:
                 m=h['metadata']
                 if m.get('resource_type',{}).get('type') in ('image','video'): continue
-                dsc=re.sub(r'<[^>]+>',' ',m.get('description') or '')
                 col.add(zenodo_cand(h),src)
             if len(hs)<25 or hs[-1]['metadata']['publication_date']<col.since: break
 def run_hal(col,src):
@@ -284,7 +285,14 @@ def _post(src,u,body):
     BUD.left-=1
     try: return urllib.request.urlopen(urllib.request.Request(u,data=body,headers={'User-Agent':UA,'Content-Type':'application/json'}),timeout=45).read(),''
     except Exception as e: src.fail('error: '+str(e)[:80]); return b'',str(e)
-RUNNERS={'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
+def run_rst(col,src):
+    """rStation Collatz papers: list API (+ detail for new/updated ones), paced 1 s by lit.fetch; hits = new papers + new versions."""
+    from principia import rstation
+    try: res=rstation.sync(say=lambda m: print(' ',m,file=sys.stderr))
+    except Exception as e: src.fail('timeout' if 'time' in str(e).lower() else 'error: '+str(e)[:80]); return
+    src.calls=res['calls']; src.hits=len(res['new'])+len(res['updated'])
+    print('  rst:',rstation.describe(res),file=sys.stderr)
+RUNNERS={'rst':run_rst,'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
 def record_added(path,keys,today):
     """added.tsv: key<TAB>first-seen date (NEW.md groups by it); keys = doi / arXiv id / OpenAlex id."""
     have=set()
@@ -297,7 +305,7 @@ def record_added(path,keys,today):
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('out'); ap.add_argument('--since'); ap.add_argument('--min-year',type=int,default=2025)
-    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
+    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
     ap.add_argument('--state',default=os.path.join(HERE,'fresh_state.json')); ap.add_argument('--no-record',action='store_true',help='do not write state / added.tsv')
     ap.add_argument('--max-calls',type=int,default=10**9)
     a=ap.parse_args(argv); BUD.left=a.max_calls

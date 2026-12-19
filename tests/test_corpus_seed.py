@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from principia import corpus_refresh as cr
+from principia import corpus_refresh as cr  # noqa: F401
 from principia import corpus_seed as cs
 
 

@@ -1,5 +1,6 @@
 """Tiny JSON Schema validator (draft 2020-12 subset), stdlib only. validate(obj, schema) -> list of problems."""
 import re
+from typing import Any
 
 _JTYPES = {"string": lambda v: isinstance(v, str), "boolean": lambda v: isinstance(v, bool),
            "integer": lambda v: isinstance(v, int) and not isinstance(v, bool),
@@ -7,7 +8,7 @@ _JTYPES = {"string": lambda v: isinstance(v, str), "boolean": lambda v: isinstan
            "array": lambda v: isinstance(v, list), "object": lambda v: isinstance(v, dict), "null": lambda v: v is None}
 
 
-def validate(obj, schema, where="$"):
+def validate(obj: Any, schema: dict[str, Any], where: str = "$") -> list[str]:
     """obj against a JSON Schema (draft 2020-12 subset: type, required, properties, enum, items, additionalProperties,
     pattern; other keywords are annotations and ignored) -> ['$.path: problem', ...], empty when valid."""
     errs = []

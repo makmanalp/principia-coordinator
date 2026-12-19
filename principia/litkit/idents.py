@@ -14,6 +14,8 @@ only recognised by parse() (a query that is just the id) or with a prefix/URL in
 1234.5678 are too common in prose. Emails are local_only: never exported, used only to merge people locally.
 """
 import re
+from collections.abc import Callable, Collection
+from typing import Any
 import urllib.parse
 
 from principia.litkit import snapshot_db
@@ -21,7 +23,7 @@ from principia.litkit import snapshot_db
 _TRAIL = ".,;:)]}>'\"”’"
 
 
-def _strip_trail(s):
+def _strip_trail(s: str) -> str:
     s = s.strip()
     while s and s[-1] in _TRAIL:
         if s[-1] == ")" and s.count("(") >= s.count(")"):  # balanced: 10.1016/0022-314x(76)90012-2 keeps its ')'
@@ -31,7 +33,7 @@ def _strip_trail(s):
 
 
 # ---------------------------------------------------------------------- normalizers
-def norm_doi(v):
+def norm_doi(v: str) -> str | None:
     v = urllib.parse.unquote(v.strip())
     v = re.sub(r"^(?:https?://)?(?:dx\.)?doi\.org/|^doi:\s*|^https?://(?:www\.)?doi\.org/", "", v, flags=re.I)
     v = _strip_trail(v)
@@ -44,7 +46,7 @@ _AX_OLD = r"[a-z][a-z\-]*(?:\.[A-Za-z]{2})?/\d{7}"
 _AX = re.compile(rf"^({_AX_NEW}|{_AX_OLD})(v\d+)?$", re.I)
 
 
-def arxiv_split(v):
+def arxiv_split(v: str) -> tuple[str, str] | None:
     """-> (canonical id, version or '') or None."""
     v = v.strip()
     v = re.sub(r"^(?:https?://)?(?:www\.|export\.)?arxiv\.org/(?:abs|pdf|html)/", "", v, flags=re.I)
@@ -63,28 +65,28 @@ def arxiv_split(v):
     return ident, (m.group(2) or "").lower()
 
 
-def norm_arxiv(v):
+def norm_arxiv(v: str) -> str | None:
     r = arxiv_split(v)
     return r[0] if r else None
 
 
-def arxiv_version(v):
+def arxiv_version(v: str) -> str:
     r = arxiv_split(v)
     return r[1] if r else ""
 
 
-def norm_zenodo(v):
+def norm_zenodo(v: str) -> str | None:
     m = re.search(r"(?:zenodo\.org/(?:records?|deposit|doi/10\.5281/zenodo\.)/?|10\.5281/zenodo\.|^zenodo:\s*|^)(\d{4,9})\b",
                   v.strip(), re.I)
     return m.group(1) if m else None
 
 
-def norm_openalex(v):
+def norm_openalex(v: str) -> str | None:
     m = re.search(r"(?:openalex\.org/(?:works/|authors/)?|^openalex:\s*|^oa:\s*|^)([WAwa]\d{4,12})$", _strip_trail(v.strip()))
     return m.group(1).upper() if m else None
 
 
-def norm_s2(v):
+def norm_s2(v: str) -> str | None:
     v = _strip_trail(v.strip())
     m = re.search(r"corpusid:\s*(\d+)", v, re.I)
     if m:
@@ -93,31 +95,31 @@ def norm_s2(v):
     return m.group(1).lower() if m else None
 
 
-def norm_zbmath(v):
+def norm_zbmath(v: str) -> str | None:
     m = re.search(r"(?:zbl\.?\s*|an:\s*|^zbmath:\s*|^)(\d{3,4}\.\d{5})\b", v.strip(), re.I)
     return m.group(1) if m else None
 
 
-def norm_mr(v):
+def norm_mr(v: str) -> str | None:
     m = re.search(r"(?:\bmr\s*|mr=|^mr:\s*|^)(\d{5,8})\b", v.strip(), re.I)
     return m.group(1).lstrip("0") or None if m else None
 
 
-def norm_hal(v):
+def norm_hal(v: str) -> str | None:
     m = re.search(r"\b((?:hal|tel|inria|cea|halshs|insu)-\d{8})(?:v\d+)?\b", v.strip(), re.I)
     return m.group(1).lower() if m else None
 
 
-def _isbn10_ok(d):
+def _isbn10_ok(d: str) -> bool:
     s = sum((10 - i) * (10 if c in "Xx" else int(c)) for i, c in enumerate(d))
     return s % 11 == 0
 
 
-def _isbn13_ok(d):
+def _isbn13_ok(d: str) -> bool:
     return sum((1 if i % 2 == 0 else 3) * int(c) for i, c in enumerate(d)) % 10 == 0
 
 
-def norm_isbn(v):
+def norm_isbn(v: str) -> str | None:
     """Canonical ISBN-13 (digits only); ISBN-10 is converted. Checksums validated."""
     d = re.sub(r"[\s\-]", "", re.sub(r"^isbn(?:-1[03])?:?\s*", "", v.strip(), flags=re.I)).upper()
     if re.fullmatch(r"\d{9}[\dX]", d) and _isbn10_ok(d):
@@ -129,7 +131,7 @@ def norm_isbn(v):
     return None
 
 
-def orcid_ok(v):
+def orcid_ok(v: str) -> bool:
     d = v.replace("-", "")
     if not re.fullmatch(r"\d{15}[\dX]", d):
         return False
@@ -140,7 +142,7 @@ def orcid_ok(v):
     return d[15] == ("X" if r == 10 else str(r))
 
 
-def norm_orcid(v):
+def norm_orcid(v: str) -> str | None:
     m = re.search(r"(\d{4})-?(\d{4})-?(\d{4})-?(\d{3}[\dXx])", v.strip())
     if not m:
         return None
@@ -148,12 +150,12 @@ def norm_orcid(v):
     return o if orcid_ok(o) else None
 
 
-def norm_oeis(v):
+def norm_oeis(v: str) -> str | None:
     m = re.search(r"(?:oeis\.org/|^oeis:\s*|^)(A\d{6})\b", v.strip(), re.I)
     return m.group(1).upper() if m else None
 
 
-def norm_stacks(v):
+def norm_stacks(v: str) -> str | None:
     m = re.search(r"(?:stacks\.math\.columbia\.edu/tag/|^stacks:\s*|^tag\s+|^)([0-9A-Za-z]{4})$", _strip_trail(v.strip()), re.I)
     if not m:
         return None
@@ -165,20 +167,20 @@ _LEAN_NAME = re.compile(r"^[A-Za-z_À-ɏͰ-Ͽ][\w'!?₀-ₜÀ-ɏͰ-Ͽ]*"
                         r"(?:\.[A-Za-z_À-ɏͰ-Ͽ\d][\w'!?₀-ₜÀ-ɏͰ-Ͽ]*)*$")
 
 
-def norm_lean(v):
+def norm_lean(v: str) -> str | None:
     v = _strip_trail(v.strip().strip("`"))
     v = re.sub(r"^lean:\s*", "", v, flags=re.I)
     v = re.sub(r"^_root_\.", "", v)
     return v if v and _LEAN_NAME.match(v) else None
 
 
-def norm_github(v):
+def norm_github(v: str) -> str | None:
     m = re.search(r"(?:github\.com[/:]|^github:\s*|^gh:\s*)([A-Za-z0-9][\w.\-]*)/([\w.\-]+?)(?:\.git)?(?:[/#?].*)?$",
                   _strip_trail(v.strip()), re.I)
     return f"{m.group(1)}/{m.group(2)}".lower() if m else None
 
 
-def norm_principia(v):
+def norm_principia(v: str) -> str | None:
     m = re.search(r"\b(n-[0-9a-f]{10}|(?:m|lean|think)-[0-9a-f]{12})\b", v.strip())
     return m.group(1) if m else None
 
@@ -186,7 +188,7 @@ def norm_principia(v):
 _TRACK = re.compile(r"^(utm_\w+|fbclid|gclid|mc_eid|mc_cid|ref|ref_src)$", re.I)
 
 
-def norm_url(v):
+def norm_url(v: str) -> str | None:
     v = _strip_trail(v.strip())
     try:
         p = urllib.parse.urlsplit(v)
@@ -203,7 +205,7 @@ def norm_url(v):
     return f"https://{host}{path}" + (f"?{q}" if q else "")
 
 
-def norm_email(v):
+def norm_email(v: str) -> str | None:
     v = _strip_trail(v.strip())
     v = re.sub(r"^mailto:", "", v, flags=re.I)
     return v.lower() if re.fullmatch(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+", v) else None
@@ -211,11 +213,12 @@ def norm_email(v):
 
 # ---------------------------------------------------------------------- the registry
 class Scheme:
-    def __init__(self, name, find, norm, url=None, strong=False, local_only=False):
+    def __init__(self, name: str, find: re.Pattern[str], norm: Callable[[str], str | None], url: str | None = None,
+                 strong: bool = False, local_only: bool = False) -> None:
         self.name, self.find, self.norm, self.url, self.strong, self.local_only = name, find, norm, url, strong, local_only
 
 
-def _r(p, f=re.I):
+def _r(p: str, f: int = re.I) -> re.Pattern[str]:
     return re.compile(p, f)
 
 
@@ -247,7 +250,7 @@ SCHEMES = {s.name: s for s in [
 STRONG = tuple(n for n, s in SCHEMES.items() if s.strong)
 
 
-def normalize(scheme, value):
+def normalize(scheme: str, value: object) -> str | None:
     s = SCHEMES.get(scheme)
     if s is None or value is None:
         return None
@@ -257,13 +260,13 @@ def normalize(scheme, value):
         return None
 
 
-def url(scheme, value):
+def url(scheme: str, value: object) -> str | None:
     s = SCHEMES.get(scheme)
     v = normalize(scheme, value)
     return s.url.format(v) if s and s.url and v else None
 
 
-def add(ids, scheme, value):
+def add(ids: dict[str, list[str]], scheme: str, value: object) -> dict[str, list[str]]:
     """Normalize and add value to ids {scheme: [..]} (no duplicates). Also derives arxiv/zenodo ids from their DOIs."""
     v = normalize(scheme, value)
     if not v:
@@ -283,7 +286,7 @@ def add(ids, scheme, value):
     return ids
 
 
-def find_all(text, schemes=None, url_fallback=False):
+def find_all(text: str | None, schemes: Collection[str] | None = None, url_fallback: bool = False) -> dict[str, list[str]]:
     """{scheme: [canonical, ...]} for every id found in raw text. URLs are kept only when url_fallback (or asked for)
     and no other scheme claimed them."""
     ids = {}
@@ -302,7 +305,7 @@ def find_all(text, schemes=None, url_fallback=False):
     return ids
 
 
-def merge(*idss):
+def merge(*idss: dict[str, Any] | None) -> dict[str, list[str]]:
     out = {}
     for ids in idss:
         for k, vs in (ids or {}).items():
@@ -311,13 +314,13 @@ def merge(*idss):
     return out
 
 
-def strong_ids(ids):
+def strong_ids(ids: dict[str, Any] | None) -> list[tuple[str, str]]:
     """[(scheme, value)] that identify the same work across sources (openalex: works only). One implementation, shared with
     the standalone snapshot builder (litkit/snapshot_db.py; its STRONG tuple must equal STRONG here: tests/test_snapshot_db.py)."""
     return snapshot_db.strong_ids(ids)
 
 
-def exportable(ids):
+def exportable(ids: dict[str, Any] | None) -> dict[str, Any]:
     return {k: v for k, v in (ids or {}).items() if not SCHEMES.get(k) or not SCHEMES[k].local_only}
 
 
@@ -325,7 +328,7 @@ _PREFIXED = re.compile(r"^([a-z0-9]+):\s*(\S.*)$", re.I)
 _PREFIX_ALIAS = {"oa": "openalex", "gh": "github", "zbl": "zbmath", "tag": "stacks", "n": "principia"}
 
 
-def parse(q):
+def parse(q: str | None) -> tuple[str, str] | None:
     """One id typed alone (`doi:10.1/x`, `arXiv:2101.00001v2`, `0000-0002-1825-0097`, `stacks:01ZM`, a DOI URL...)
     -> (scheme, canonical) or None. Bare words are tried in a fixed order; bare Lean names are not ids here (a
     CamelCase word is also an ordinary query): use `lean:Name`."""
@@ -355,5 +358,6 @@ def parse(q):
         if v and (sch != "stacks" or re.fullmatch(r"0[0-9A-Z]{3}", q)):  # every Stacks tag starts with 0 (not a year)
             return sch, v
     if re.fullmatch(r"MR\s?\d{5,8}", q):
-        return "mr", norm_mr(q)
+        v = norm_mr(q)
+        return ("mr", v) if v else None
     return None

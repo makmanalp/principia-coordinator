@@ -1,5 +1,5 @@
 """principia/unified.py: the unified typed index (build, fold, filters, dedupe, ids, signals, ranking, live merge)."""
-import os
+import os  # noqa: F401
 
 import pytest
 
@@ -488,7 +488,7 @@ def test_prior_lanes_keep_project_statements_out_of_the_literature_slots(tmp_pat
     monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(tmp_path / "u.sqlite"))
     b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
     b.insert(_paper("LEEN", "D. Leen (2026) Pair absorption for the synchronized walk", "canonical absorption of every integer pair by time t"))
-    for i in range(60):  # filler, so that the claim's words are not "common" (PRINCIPIA_DF_MAX prunes words in >30% of records)
+    for i in range(60):  # filler, so that the claim's words are not "common" (unified.DF_MAX prunes words in >30% of records)
         b.insert(_paper(f"F{i}", f"Filler paper {i} on unrelated sequences", f"sequence number {i} theory of partitions"))
     for i in range(8):  # the project's own statements, closer to the note's wording than the paper is
         b.insert(record("atlas", f"S{i}", "statement", "sufficient-condition", trust="unreviewed",

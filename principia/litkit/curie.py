@@ -17,6 +17,7 @@ Rules: lower-case prefixes; the local part is normalised per prefix (DOI lower, 
 `0.84`, `foo:bar`, `1234`.
 """
 import re
+from collections.abc import Callable, Iterable
 from collections import namedtuple
 
 from principia.litkit import idents
@@ -25,24 +26,24 @@ Curie = namedtuple("Curie", "prefix local version fragment", defaults=("", ""))
 Prefix = namedtuple("Prefix", "name kind norm pattern url aliases frag")
 
 
-def _same(v):
+def _same(v: str) -> str:
     return v.strip()
 
 
-def _lower(v):
+def _lower(v: str) -> str:
     return v.strip().lower()
 
 
-def _upper(v):
+def _upper(v: str) -> str:
     return v.strip().upper()
 
 
-def _openalex(v):
+def _openalex(v: str) -> str | None:
     m = re.fullmatch(r"([WACSIFwacsif]\d{4,12})", v.strip())
     return m.group(1).upper() if m else None
 
 
-def _num(v):
+def _num(v: str) -> str:
     """num:0.84 and num:n0p84 are one token (numtok's canonical token: n + digits, `p` for the point, no trailing zeros)."""
     v = v.strip().lower()
     m = re.fullmatch(r"(\d+)\.(\d+)", v)
@@ -52,20 +53,21 @@ def _num(v):
     return v
 
 
-def _gh(v):
+def _gh(v: str) -> str | None:
     return idents.norm_github("github.com/" + v.strip())
 
 
-def _norm_lean(v):
+def _norm_lean(v: str) -> str | None:
     pkg, _, decl = v.strip().rpartition(":")
     return f"{pkg}:{decl}" if pkg and decl else None
 
 
-def _re(p):
+def _re(p: str) -> re.Pattern[str]:
     return re.compile(rf"(?:{p})\Z")
 
 
-def _P(name, kind, norm, pattern=None, url=None, aliases=(), frag=False):
+def _P(name: str, kind: str, norm: Callable[[str], str | None], pattern: str | None = None, url: str | None = None,
+       aliases: Iterable[str] = (), frag: bool = False) -> Prefix:
     return Prefix(name, kind, norm, _re(pattern) if pattern else None, url, tuple(aliases), frag)
 
 
@@ -121,7 +123,7 @@ _PART = re.compile(PART_ID)
 _PREFIXED = re.compile(r"([A-Za-z][A-Za-z0-9]*)(?::([a-z]+))?:\s*(\S.*)", re.S)
 
 
-def _split_version(name, local):
+def _split_version(name: str, local: str) -> tuple[str | None, str]:
     """-> (local without version, version) or (None, '') when the local part is not that kind of id."""
     if name == "arxiv":
         r = idents.arxiv_split(local)
@@ -133,7 +135,7 @@ def _split_version(name, local):
     return local, ""
 
 
-def _make(name, local):
+def _make(name: str, local: str) -> Curie | None:
     if name == "doi" and local.strip().lower().startswith("10.48550/arxiv."):
         name, local = "arxiv", local.strip()[len("10.48550/arxiv."):]  # the arXiv DOI is the arXiv id
     p = BY[name]
@@ -145,9 +147,10 @@ def _make(name, local):
         local, _, frag = local.partition("#")
         if not _FRAG.fullmatch(frag):
             return None
-    local, ver = _split_version(name, local)
-    if local is None:
+    base, ver = _split_version(name, local)
+    if base is None:
         return None
+    local = base
     v = p.norm(local)
     if not v or (p.pattern and not p.pattern.match(v)):
         return None
@@ -156,7 +159,7 @@ def _make(name, local):
     return Curie(name, v, ver, frag)
 
 
-def decode(text):
+def decode(text: str | None) -> Curie | None:
     """Anything we accept -> Curie, or None when it is not an id (`0.84`, `foo:bar`, bare `1234`)."""
     t = (text or "").strip().strip("`<>")
     if not t:
@@ -184,7 +187,7 @@ def decode(text):
     return _from_idents(t)
 
 
-def _from_idents(t):
+def _from_idents(t: str) -> Curie | None:
     p = idents.parse(t)  # URLs, bare DOIs, bare arXiv ids, `Zbl 0820.11006`, ORCID ...
     if not p:
         return None
@@ -203,7 +206,7 @@ def _from_idents(t):
     return _make(sch, v)
 
 
-def encode(c, version=False):
+def encode(c: Curie, version: bool = False) -> str:
     """The canonical string. `version=True` appends the version (`arxiv:1909.03562v2`, `doi:...v7`) for display only."""
     s = f"{c.prefix}:{c.local}"
     if version and c.version:
@@ -211,21 +214,21 @@ def encode(c, version=False):
     return s + (f"#{c.fragment}" if c.fragment else "")
 
 
-def url(c):
+def url(c: Curie) -> str | None:
     u = BY[c.prefix].url
     return u.format(c.local) if u else None
 
 
-def display(c):
+def display(c: Curie) -> str:
     """`n-ad11718588` for a note, the bare part id for a part, else the CURIE: what a table or a note should show."""
     return c.local if c.prefix in ("principia:note", "principia:part") else encode(c)
 
 
-def kind(c):
+def kind(c: Curie) -> str:
     return BY[c.prefix].kind
 
 
-def is_curie(text):
+def is_curie(text: str | None) -> bool:
     return decode(text) is not None
 
 
@@ -235,7 +238,7 @@ _BARE = re.compile(rf"(?<![\w-])(?:{NOTE_ID}|{PART_ID}|PALOMAR-\d{{4}}-\d{{2}}-\
 _TRIM = ".,;:'\"”’)]}>"
 
 
-def spans(text, urls=True):
+def spans(text: str | None, urls: bool = True) -> list[tuple[int, int, Curie]]:
     """[(start, end, Curie)] for every id in the text, in order and without overlaps: ids with any alias prefix
     (`zbl:0820.11006`, `hexagon:2612.03291`, `PALOMAR-2026-12-13-000034`), DOIs and arXiv/OEIS/Stacks/... forms and
     URLs (the registry finders of litkit.idents), bare `n-...` and part ids. A bare `1234.5678` is not an id in running text."""
@@ -274,7 +277,7 @@ def spans(text, urls=True):
     return out
 
 
-def mask(text, urls=True):
+def mask(text: str | None, urls: bool = True) -> str:
     """The text with every id span replaced by spaces (same length)."""
     text = text or ""
     ss = spans(text, urls)

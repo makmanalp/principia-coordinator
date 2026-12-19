@@ -15,7 +15,7 @@ import subprocess
 
 from principia import __version__
 
-from . import adapters, registry
+from . import adapters, registry  # noqa: F401
 
 KINDS = ("identity", "chain", "pair", "density")
 

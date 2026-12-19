@@ -36,4 +36,4 @@ Design: [work/lit-design/IDS-WORKS-CONCEPTS.md](../../work/lit-design/IDS-WORKS-
 Build SQLite from a snapshot: `python3 snapshot_db.py unified_public.jsonl.gz -o out.sqlite` (no argument downloads the latest;
 see [docs/DATASET.md](../../docs/DATASET.md#sqlite)).
 
-Not here: `bm25f` (needs the repo's flags and the unified index's tokenizer), and the search/ranking layers (`unified.py`, `corpus.py`).
+Not here: the search/ranking layers (`unified.py`, `corpus.py`).

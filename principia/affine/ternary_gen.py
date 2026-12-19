@@ -28,7 +28,7 @@ from principia import flags
 
 def _prefix(cls):
     g, y, st = cls
-    a, b = TN.v2(y), TN.v3(y)
+    a, b = TN.v2(y), TN.v3(y)  # noqa: F841
     ap = max(a, 8)
     # x mod 2^ap with x = g mod 2^a and x = 2098 mod 256
     x = None

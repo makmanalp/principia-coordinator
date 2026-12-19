@@ -63,7 +63,7 @@ def test_all_local_round_robin_across_corpora(net, monkeypatch, capsys):
     monkeypatch.setattr(lit, "cache_search", lambda q, n: [])
     assert lit.main(["all", "collatz", "--local-only"]) == 0
     out = capsys.readouterr().out.splitlines()
-    ids = [l.split("| ")[0] for l in out if l.startswith("[LOCAL]")]
+    ids = [l.split("| ")[0] for l in out if l.startswith("[LOCAL]")]  # noqa: F841
     assert any("notes0" in l for l in out) and any("fc0" in l for l in out)  # notes and fc not crowded out by work
     assert any(l.startswith("more (local): work +") for l in out)
 

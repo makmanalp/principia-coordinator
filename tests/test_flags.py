@@ -92,6 +92,7 @@ def test_declarations_are_complete():
         assert f.added == "unknown" or re.fullmatch(r"\d{4}-\d\d-\d\d", f.added), f.name
         if f.kind == "experiment":
             assert f.decision in ("winner", "undecided", "loser-kept"), f.name
+            assert f.item.startswith("#") and f.retire_when and f.evidence, f"{f.name}: an experiment declares its item, retire_when and evidence"
             assert f.review_by is None or re.fullmatch(r"\d{4}-\d\d-\d\d", f.review_by), f.name
             if f.decision == "loser-kept":
                 assert f.why_kept, f"{f.name}: a kept loser needs why_kept"
@@ -102,11 +103,12 @@ def test_declarations_are_complete():
 
 
 def test_defaults_and_env(monkeypatch):
-    monkeypatch.delenv("PRINCIPIA_DF_MAX", raising=False)
-    assert flags.get("PRINCIPIA_DF_MAX") == 0.30 and flags.source("PRINCIPIA_DF_MAX") == "default"
-    monkeypatch.setenv("PRINCIPIA_DF_MAX", "0.1")
-    assert flags.get("PRINCIPIA_DF_MAX") == 0.1 and flags.source("PRINCIPIA_DF_MAX") == "env"
-    assert flags.get("PRINCIPIA_DF_MAX", env={"PRINCIPIA_DF_MAX": "0"}) == 0.0  # an explicit env mapping wins
+    n = "PRINCIPIA_SYNC_MARGIN_GB"
+    monkeypatch.delenv(n, raising=False)
+    assert flags.get(n) == 1.0 and flags.source(n) == "default"
+    monkeypatch.setenv(n, "0.1")
+    assert flags.get(n) == 0.1 and flags.source(n) == "env"
+    assert flags.get(n, env={n: "0"}) == 0.0  # an explicit env mapping wins
 
 
 def test_unknown_flag_raises_keyerror_naming_it():
@@ -114,7 +116,7 @@ def test_unknown_flag_raises_keyerror_naming_it():
         flags.get("PRINCIPIA_NOPE")
 
 
-@pytest.mark.parametrize("name,bad", [("PRINCIPIA_DF_MAX", "lots"), ("PRINCIPIA_PARTS_MERGE", "mean"),
+@pytest.mark.parametrize("name,bad", [("PRINCIPIA_SYNC_MARGIN_GB", "lots"), ("PRINCIPIA_INDEX", "mean"),
                                       ("PRINCIPIA_NO_SNAPSHOT", "maybe"), ("PRINCIPIA_LIT_FUSION", "x")])
 def test_bad_value_raises_valueerror_naming_flag_value_and_allowed(monkeypatch, name, bad):
     monkeypatch.setenv(name, bad)
@@ -135,8 +137,8 @@ def test_bool_choice_and_empty_parsing(monkeypatch):
     assert flags.get("PRINCIPIA_CORPUS_AUTOBUILD") is True
     monkeypatch.setenv("PRINCIPIA_LIT_ENGINE", "OLD")
     assert flags.get("PRINCIPIA_LIT_ENGINE") == "old"  # case-folded choice
-    monkeypatch.setenv("PRINCIPIA_PARTS_BLEND", "")
-    assert flags.get("PRINCIPIA_PARTS_BLEND") == 0.0  # the old `float(env or 0)`
+    f = flags.Flag("PRINCIPIA_X", "experiment", float, 0.7, "x", "principia/flags.py", empty=0.0)
+    assert flags._parse(f, "") == 0.0 and flags._parse(f, "0.2") == 0.2  # `empty`: the value of a set-but-empty variable
     monkeypatch.setenv("PRINCIPIA_SEEN", "")
     assert flags.get("PRINCIPIA_SEEN") == ""  # str keeps an empty value: litsrc/seen.py reads it as "off"
 
@@ -148,7 +150,7 @@ def test_override_and_environ(monkeypatch):
     flags.override("PRINCIPIA_INDEX", None)
     assert "PRINCIPIA_INDEX" not in os.environ
     with pytest.raises(ValueError):
-        flags.override("PRINCIPIA_PARTS_MERGE", "bogus")
+        flags.override("PRINCIPIA_LIT_FUSION", "bogus")
     env = flags.environ({"PRINCIPIA_JOB_LOG": "/x"}, base={"A": "1"})
     assert env == {"A": "1", "PRINCIPIA_JOB_LOG": "/x"}
 
@@ -157,21 +159,32 @@ def test_experiments_line(monkeypatch):
     for f in flags.FLAGS:
         monkeypatch.delenv(f.name, raising=False)
     assert flags.experiments_line() == ""
-    monkeypatch.setenv("PRINCIPIA_PARTS_BLEND", "0.7")  # set, but equal to the default
+    monkeypatch.setenv("PRINCIPIA_PARTS_NUMPRIOR", "1")  # set, but equal to the default
     monkeypatch.setenv("PRINCIPIA_WORKER", "x")  # config flags are never listed
     assert flags.experiments_line() == ""
-    monkeypatch.setenv("PRINCIPIA_PARTS_BLEND", "0.5")
+    monkeypatch.setenv("PRINCIPIA_PARTS_NUMPRIOR", "0")
     monkeypatch.setenv("PRINCIPIA_LIT_FUSION", "fit")
-    assert flags.experiments_line() == "experiments active: PRINCIPIA_PARTS_BLEND=0.5, PRINCIPIA_LIT_FUSION=fit"
+    assert flags.experiments_line() == "experiments active: PRINCIPIA_PARTS_NUMPRIOR=False, PRINCIPIA_LIT_FUSION=fit"
 
 
 def test_stale(monkeypatch):
     names = {f.name for f, _ in flags.stale()}
-    assert "PRINCIPIA_UNIFIED_TUNE" in names  # undecided, no evidence
-    assert "PRINCIPIA_DF_MAX" not in names  # winner with evidence
+    assert "PRINCIPIA_PARTS_NUMPRIOR" not in names  # undecided, but with evidence
+    assert "PRINCIPIA_UNIFIED_TUNE" not in names  # winner with evidence
     from datetime import date
     late = {f.name for f, _ in flags.stale(today=date(2030, 1, 1))}
-    assert "PRINCIPIA_DF_MAX" in late  # past review_by
+    assert "PRINCIPIA_UNIFIED_TUNE" not in late and "PRINCIPIA_INDEX" in late  # past review_by
+
+
+def test_retired_flag_prints_one_line_and_is_ignored(monkeypatch, capsys):
+    monkeypatch.setitem(flags.RETIRED, "PRINCIPIA_GONE", "pinned at 1 (docs/LIT-SEARCH.md)")
+    monkeypatch.setenv("PRINCIPIA_GONE", "7")
+    monkeypatch.setattr(flags, "_SAID", {})
+    flags.announce()
+    flags.announce()
+    err = capsys.readouterr().err
+    assert err.count("PRINCIPIA_GONE is retired and ignored") == 1 and "pinned at 1" in err
+    assert flags.active_experiments() == {}
 
 
 def _p(*args, env=None):
@@ -180,18 +193,19 @@ def _p(*args, env=None):
 
 
 def test_cli_flags_json_and_stale():
-    r = _p("flags", "--json", env={"PRINCIPIA_PARTS_BLEND": "0.5"})
+    r = _p("flags", "--json", env={"PRINCIPIA_PARTS_NUMPRIOR": "0"})
     assert r.returncode == 0, r.stderr
     d = json.loads(r.stdout)
     by = {x["name"]: x for x in d["flags"]}
     assert set(by) == set(flags.NAMES)
-    assert by["PRINCIPIA_PARTS_BLEND"]["value"] == 0.5 and by["PRINCIPIA_PARTS_BLEND"]["source"] == "env"
-    assert by["PRINCIPIA_DF_MAX"]["source"] == "default" and by["PRINCIPIA_DF_MAX"]["decision"] == "winner"
-    assert d["experiments_active"] == {"PRINCIPIA_PARTS_BLEND": 0.5}
+    assert by["PRINCIPIA_PARTS_NUMPRIOR"]["value"] is False and by["PRINCIPIA_PARTS_NUMPRIOR"]["source"] == "env"
+    assert by["PRINCIPIA_UNIFIED_TUNE"]["source"] == "default" and by["PRINCIPIA_UNIFIED_TUNE"]["decision"] == "winner"
+    assert "PRINCIPIA_DF_MAX" not in by
+    assert d["experiments_active"] == {"PRINCIPIA_PARTS_NUMPRIOR": False}
     r = _p("flags", "--stale")
-    assert r.returncode == 0 and "PRINCIPIA_UNIFIED_TUNE" in r.stdout
+    assert r.returncode == 0 and "no stale experiments" in r.stdout
     r = _p("flags")
-    assert r.returncode == 0 and "PRINCIPIA_BM25F" in r.stdout and "decision=loser-kept" in r.stdout
+    assert r.returncode == 0 and "PRINCIPIA_LIT_ENGINE" in r.stdout and "decision=loser-kept" in r.stdout
 
 
 def test_lit_prints_experiments_active_line(tmp_path):
@@ -201,6 +215,43 @@ def test_lit_prints_experiments_active_line(tmp_path):
     assert r.stderr.count("experiments active") == 1
     r = _p("lit", "sources", env={"PRINCIPIA_NO_UPDATE_CHECK": "1", "PRINCIPIA_LIT_FUSION": ""})
     assert "experiments active" not in r.stderr
+
+
+def test_retired_df_max_is_a_constant_and_the_env_var_only_prints_a_line():
+    """#351: PRINCIPIA_DF_MAX (0 = off, 0.1 ...) used to change claim searches; now it must be ignored, with one stderr line."""
+    r = _p("lit", "sources", env={"PRINCIPIA_DF_MAX": "0.1", "PRINCIPIA_NO_UPDATE_CHECK": "1"})
+    assert r.returncode == 0 and r.stderr.count("PRINCIPIA_DF_MAX is retired and ignored") == 1, r.stderr
+    r = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, %r); from principia import unified; print(unified.DF_MAX)" % str(ROOT)],
+                       capture_output=True, text=True, env=dict(os.environ, PRINCIPIA_DF_MAX="0"))
+    assert r.stdout.strip() == "0.3", r.stdout + r.stderr
+
+
+def test_retired_bm25f_env_var_prints_a_line_and_changes_nothing():
+    """#351: PRINCIPIA_BM25F=variant=bm25f used to switch the scorer; now it is only reported as retired."""
+    r = _p("lit", "sources", env={"PRINCIPIA_BM25F": "variant=bm25f", "PRINCIPIA_NO_UPDATE_CHECK": "1"})
+    assert r.returncode == 0 and r.stderr.count("PRINCIPIA_BM25F is retired and ignored") == 1, r.stderr
+
+
+def test_retired_parts_notes_env_var_prints_a_line():
+    r = _p("lit", "sources", env={"PRINCIPIA_PARTS_NOTES": "1", "PRINCIPIA_NO_UPDATE_CHECK": "1"})
+    assert r.returncode == 0 and r.stderr.count("PRINCIPIA_PARTS_NOTES is retired and ignored") == 1, r.stderr
+
+
+def test_retired_parts_merge_env_var_prints_a_line_and_cov_is_the_only_merge(monkeypatch):
+    r = _p("lit", "sources", env={"PRINCIPIA_PARTS_MERGE": "raw", "PRINCIPIA_NO_UPDATE_CHECK": "1"})
+    assert r.returncode == 0 and r.stderr.count("PRINCIPIA_PARTS_MERGE is retired and ignored") == 1, r.stderr
+    from principia import unified_parts as P
+    monkeypatch.setenv("PRINCIPIA_PARTS_MERGE", "raw")  # no longer read: a population's scores are divided by its attainable score
+    out = P.merge({"stmt": {1: 2.0}, "paper": {2: 8.0}}, 10, {"stmt": 2.0, "paper": 16.0})
+    assert out == {1: 8.0, 2: 4.0}
+
+
+def test_retired_parts_blend_env_var_prints_a_line_and_blend_stays_0_7():
+    r = _p("lit", "sources", env={"PRINCIPIA_PARTS_BLEND": "0", "PRINCIPIA_NO_UPDATE_CHECK": "1"})
+    assert r.returncode == 0 and r.stderr.count("PRINCIPIA_PARTS_BLEND is retired and ignored") == 1, r.stderr
+    r = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, %r); from principia import unified_parts as P; print(P.BLEND)" % str(ROOT)],
+                       capture_output=True, text=True, env=dict(os.environ, PRINCIPIA_PARTS_BLEND="0"))
+    assert r.stdout.strip() == "0.7", r.stdout + r.stderr
 
 
 def test_engine_fallback_says_so(monkeypatch, capsys):

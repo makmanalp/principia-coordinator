@@ -1,7 +1,7 @@
 """`principia lit` adapters, cache, backoff, merge and key handling, abstracts, citation chasing and years, with small fixtures (no network)."""
 import io
 import json
-import shutil
+import shutil  # noqa: F401
 import urllib.error
 
 import pytest
@@ -357,7 +357,7 @@ def _w(i, title, cites, date="2020-01-01"):
 
 
 def test_oa_resolve_forms(net):
-    n = net({"/works/doi:10.48550/arxiv.2105.14697": {"id": "https://openalex.org/W9", "display_name": "T",
+    n = net({"/works/doi:10.48550/arxiv.2105.14697": {"id": "https://openalex.org/W9", "display_name": "T",  # noqa: F841
                                                       "publication_year": 2021, "referenced_works": ["https://openalex.org/W1"]},
              "/works/doi:10.1017/fmp.2022.8": {"id": "https://openalex.org/W7", "display_name": "U", "publication_year": 2022},
              "search=collatz%20orbits": {"results": [{"id": "https://openalex.org/W5", "display_name": "Best",

@@ -28,8 +28,16 @@ Categories: `lit` (lit sources, unified index, idents, cards, stacks, eval, snap
 fresh digest), `kg`, `lean`, `affine`, `controls`, `watch` (watcher, inbox, chat, waits), `backlog` (stores),
 `notes` (note checks, parsers), `api` (http, endpoints), `docs` (rosetta), `cli` (begin, jobs, help, cost, init, portability).
 
+Python tooling (uv, ruff, ty; nothing is published, the CLI stays stdlib only): `uv sync` (dev group: pytest, pytest-xdist, ruff, ty;
+creates `.venv`, `uv.lock` is committed), `uv run pytest -q -n 4`, `uv run ruff check`, `uv run ty check principia/litkit`
+(`principia/litkit/` is the first fully typed package: ty clean, annotations required). `.venv/bin/python -m pytest -q -n 4`
+stays the merge gate. New Python gets types: the pre-commit hook runs `ruff check` on every staged .py, and on newly ADDED
+files also `ruff format --check`, annotations on functions (ruff ANN; tests/ exempt) and `ty check`; existing files are
+not reformatted or retyped (other branches would conflict). The hook skips with a one-line message when ruff/ty are missing.
+`ruff` config is in pyproject.toml (E9, F, a few B bug-catchers; existing hits carry `# noqa`: fix them when you touch the line).
+
 Hooks: `tools/install_hooks.sh` installs `tools/hooks/pre-commit`: with files under principia/, tools/ or tests/ staged it
-runs `pytest -q -m "not slow" -n 4`; with ranking/index code staged (lit*, unified*, bm25f, qparse, textfold, credibility,
+runs `pytest -q -m "not slow" -n 4`; with ranking/index code staged (lit*, unified*, qparse, textfold, credibility,
 corpus*, internal_prior, prior_sweep, litsrc/) it also runs `tools/lit_eval.py --check --quick`. Skip with `git commit --no-verify`
 or `PRINCIPIA_SKIP_HOOKS=1`; the full suite stays the merge gate.
 

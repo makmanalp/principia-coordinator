@@ -56,6 +56,10 @@ EXTRAS = [
      "citation": "Jeffrey C. Lagarias, Andrew M. Odlyzko (1985) Solving low-density subset sum problems. Journal of the ACM 32(1), 229-246",
      "ids": {"doi": "10.1145/2455.2461", "oa": "W2150780437"}, "cited_by_count": 446,
      "note": "OpenAlex W2150780437 (JACM 32(1):229-246). Kept as the lattice-reduction (knapsack) reference for the question of knapsack methods on the cycle equation (findings note n-38afa4c760); it does not mention Collatz itself"},
+    {"key": "bib:cadogan-2000-towards-a-solution", "year": 2000, "refereed": "y",
+     "citation": "C. C. Cadogan (2000) The 3x+1 problem: towards a solution. Caribbean J. Math. Comput. Sci. 10, paper 2, 11 pp.",
+     "ids": {}, "cited_by_count": 0,
+     "note": "not in OpenAlex; MR 2005g:11032, Lagarias bib II (arXiv:math/0608208) entry 20; full text in library cadogan2000 (copy supplied by the user)"},
 ]
 
 

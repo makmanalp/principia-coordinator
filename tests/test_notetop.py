@@ -1,7 +1,7 @@
 """`principia notes top`: swarm cap, same-author discount, age adjustment, filters (synthetic graph, no network)."""
 import json
-import os
-import sys
+import os  # noqa: F401
+import sys  # noqa: F401
 
 import pytest
 

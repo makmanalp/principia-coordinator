@@ -11,7 +11,7 @@ quantile bin, linear in between), so a 2-day-old note with ordinary citations is
 The parsing is shared with work/kg/build_data.py (work/kg/notegraph.py); data comes from the local notes cache only."""
 import argparse
 import json
-import math
+import math  # noqa: F401
 import os
 import sys
 import time

@@ -1,9 +1,9 @@
 """Shared state files survive concurrent writers (regression: parallel workers lost rows/ids, finish swept in staged files)."""
-import json, multiprocessing as mp, os, subprocess, time
+import json, multiprocessing as mp, os, subprocess, time  # noqa: F401
 
 import pytest
 
-from principia import begin, finish, fileio, logrun, backlog, lines
+from principia import begin, finish, fileio, logrun, backlog, lines  # noqa: F401
 
 N_PROC, N_EACH = 8, 25
 

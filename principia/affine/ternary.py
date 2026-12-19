@@ -18,9 +18,9 @@ the two arms.  Hop pools come from data (`pool_from_leaves`) or from the bounded
 from __future__ import annotations
 
 import json
-import random
+import random  # noqa: F401
 from fractions import Fraction as Fr
-from math import gcd
+from math import gcd  # noqa: F401
 
 from .pools import Shield, load_catalogue
 

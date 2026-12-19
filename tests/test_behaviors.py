@@ -1,7 +1,7 @@
 """Behavior-preservation tests, one per refined behavior of the old tools (fixtures only, no network).
 Numbers refer to the coordinator's checklist."""
 import json
-import os
+import os  # noqa: F401
 import pathlib
 import shutil
 import subprocess

@@ -241,7 +241,6 @@ def main(argv=None):
         for h in hops:
             print("k=%d xw=%d %s -> %s e_dom=%d" % (h.k, h.xw, TN.lab_str(h.lo), TN.lab_str(h.up), h.dom[0]))
         if a.out:
-            import os
             old = TN.load_pool(a.out) if os.path.exists(a.out) else []
             TN.save_pool(old + hops, a.out)
         return 0

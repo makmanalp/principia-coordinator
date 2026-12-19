@@ -15,6 +15,7 @@ to every work record: corpus papers whatever their tier, ccchallenge rows, live 
   judged as a signal, not a ranking of sources: a hit from such a venue is shown, just not counted as refereed.
 """
 import re
+from typing import Any
 
 _COLLATZ = r"(?:collatz|3 ?[xnm] ?\+ ?1|3xp1|syracuse|hailstone|ulam|kakutani|hasse)"
 _PROB = r"(?:conjectures?|problems?|hypothes[ie]s|map|function)"
@@ -61,7 +62,7 @@ ABS_HEDGE = re.compile(r"\b(?:not|no|cannot|can't|never|if|assum\w*|suppos\w*|wo
                        r"modulo|for\s+almost\s+all|almost\s+all|in\s+density|conditional\w*)(?!\w)", re.I)
 
 
-def claims_full_proof(title, abstract=""):
+def claims_full_proof(title: str, abstract: str = "") -> bool:
     """True when the title (or an affirmative first-person abstract sentence) claims an outright proof or disproof of the
     Collatz conjecture. A title claim stands unless the title itself hedges; an abstract claim stands unless the
     sentence around it hedges or restricts."""
@@ -87,16 +88,17 @@ TITLE_NOTICE = re.compile(r"^\s*(?:(?P<ret>retracted(?:\s+article)?|retraction(?
                           r"[\"“”'‘’]*", re.I)
 
 
-def title_notice(t):
+def title_notice(t: str | None) -> tuple[str, str]:
     """(title without a notice prefix, 'retracted' | 'erratum' | '')."""
-    m = TITLE_NOTICE.match(t or "")
+    t = t or ""
+    m = TITLE_NOTICE.match(t)
     if not m or m.end() >= len(t):
-        return t or "", ""
+        return t, ""
     rest = " ".join(re.sub(r"[\"“”'‘’]\s*(?=\[|$)", " ", t[m.end():]).split())  # the closing quote of 'Erratum to "Title"'
     return rest, ("retracted" if m.group("ret") else "erratum")
 
 
-def claim_query(q):
+def claim_query(q: str) -> bool:
     """True when a search query is nothing but a full-proof claim ("proof of the Collatz conjecture", "I solved the
     Collatz problem", "Collatz conjecture solved"): the searcher wants the state of the problem, which a literal match
     answers with claimants. Hedged queries ("towards a proof") and queries naming more (an author, a method: "Bruckman
@@ -146,13 +148,13 @@ LOW_BAR_VENUE = re.compile(
     r"open access library journal|journal of current trends in)\b", re.I)
 
 
-def venue_of(citation):
+def venue_of(citation: str | None) -> str:
     """The venue part of a corpus citation 'Authors (year) Title. Venue' ('' when there is none)."""
     m = re.match(r"^.*?\(\d{4}\)\s*.+?\.\s+([^.]+(?:\.[^.]+)?)$", citation or "")
     return m.group(1).strip() if m else ""
 
 
-def venue_class(doi="", venue=""):
+def venue_class(doi: str = "", venue: str = "") -> str:
     """'repository', 'low-bar' or '' for a DOI and/or venue name."""
     pre = (doi or "").lower().split("/", 1)[0]
     if pre in REPOSITORY_PREFIXES or (venue and REPOSITORY_VENUE.search(venue)):
@@ -170,7 +172,7 @@ LOW_BAR_HOSTS = re.compile(r"(?:scirp\.org|sciencedomain\.org|journalrepository\
 VENUE_IN_SNIPPET = {"openalex", "crossref", "s2"}  # live sources whose snippet is the venue name
 
 
-def live_venue(h):
+def live_venue(h: dict[str, Any]) -> str:
     """'repository', 'low-bar' or '' for a live hit (dict of lit.hit): its DOI prefix, its url host, and for the sources
     whose snippet is the venue name, that name. The same classes the offline corpus records get (venue_class)."""
     venue = (h.get("snippet") or "")[:160] if str(h.get("source", "")).split("+")[0] in VENUE_IN_SNIPPET else ""

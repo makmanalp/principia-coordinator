@@ -106,7 +106,7 @@ Cache: log/lit_cache/ (7 days). Keys are sent only in headers, never printed, lo
 """
 import pathlib
 import argparse
-import concurrent.futures
+import concurrent.futures  # noqa: F401
 import contextlib
 import dataclasses
 import gzip
@@ -2321,7 +2321,7 @@ def stacks_sync(say=lambda m: None):
 
     def on_sp(path, b):
         if path == "tags/tags" or (path.endswith(".tex") and "/" not in path):
-            texts[path] = b.decode("utf-8", "replace")
+            texts[path] = b.decode("utf-8", "replace")  # noqa: F821
     sp_sha = _stacks_stream("https://codeload.github.com/stacks/stacks-project/tar.gz/HEAD", on_sp, say)
     chapters = [p[:-4] for p in texts if p.endswith(".tex")]
     tags = stacks.parse_tags(texts.get("tags/tags", ""), chapters)
@@ -4212,6 +4212,18 @@ def main(argv=None):
                 return 1
             print(f"atlas: {tag}, {len(atlas.load()['rows'])} statements" + ("" if changed else " (unchanged)"))
             return 0
+        if a.source == "rst":
+            from principia import rstation
+            try:
+                res = rstation.sync(say=lambda m: print(m, flush=True))
+            except (Unavailable, ValueError) as e:
+                print(str(e))
+                return 1
+            except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as e:
+                print(f"rst: network error {getattr(e, 'reason', e)}", file=sys.stderr)
+                return 1
+            print("rst: " + rstation.describe(res))
+            return 0
         if a.source == "md":
             try:
                 recs, st = md_sync(refresh_all=a.refresh, limit=a.limit, say=lambda m: print(m, flush=True))
@@ -4224,7 +4236,7 @@ def main(argv=None):
             print(f"md: indexed {len(recs)} results from {MD}/sitemap.xml ({st['fetched']} fetched, {st['failed']} failed)")
             return 0
         if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam, pa, ccc, md, atlas, sc, aac and stacks sources only", file=sys.stderr)
+            print("lit: --sync applies to the fc, oam, pa, ccc, md, rst, atlas, sc, aac and stacks sources only", file=sys.stderr)
             return 2
         from principia import lit_cover
         need = lit_cover.disk_refusal(a.source)

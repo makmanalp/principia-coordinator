@@ -1,7 +1,7 @@
 """Windows portability: no POSIX-only imports at module load, LF-only canonical outputs, UTF-8 streams."""
 import importlib
 import io
-import os
+import os  # noqa: F401
 import sys
 
 from principia import cli, guard

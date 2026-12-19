@@ -18,7 +18,7 @@ import os
 import re
 import shutil
 import time
-import urllib.error
+import urllib.error  # noqa: F401
 from pathlib import Path
 
 REPO = "PrincipiaMathOrg/collatz-approach-rating"

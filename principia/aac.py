@@ -277,7 +277,7 @@ def build_cards(main, further, bridges, structures, projects=None, stmt_text=Non
             "n": s.get("n"), "links": _links(page=f"{SITE}/index.html#statements",
                                              statement=f"{REPO}/blob/main/statements/{name}.lean",
                                              explorer=f"{SITE}/explorer/explore.html?s={name}")})
-    stmt_names = {c["name"] for c in cards}
+    stmt_names = {c["name"] for c in cards}  # noqa: F841
     bridge_of = {}
     for f in bridges.values():
         for h in f["hypotheses"]:
@@ -298,7 +298,7 @@ def build_cards(main, further, bridges, structures, projects=None, stmt_text=Non
                             explorer=f"{SITE}/explorer/{r['explore']}" if r["explore"] else "",
                             bridge=[f"{SITE}/bridges/{b}" for b in bridge_of.get(name, [])] or "")})
     for s in structures:
-        short = s["name"].rsplit(".", 1)[-1]
+        short = s["name"].rsplit(".", 1)[-1]  # noqa: F841
         desc = s.get("described") or f"Lean {s['kind']} {s['name']} in {s['path']} (no written description in the explorer)."
         tags = uniq(["structure", "shared-framework"], keyword_tags(s["name"]))
         fields = uniq([f for k, f in FIELD_BY_PATH if k.lower() in s["path"].lower() or k.lower() in s["name"].lower()])

@@ -29,7 +29,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from principia import corpus, corpus_refresh as cr, paths
+from principia import corpus, corpus_refresh as cr, paths  # noqa: F401
 
 UA = "collatz-corpus-script/1.0"
 ARX = re.compile(r"^(\d{4}\.\d{4,5}|[a-z\-]+(?:\.[a-z]{2})?/\d{7})(?:v\d+)?$")

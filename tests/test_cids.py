@@ -1,5 +1,5 @@
 """records.cid and xref in the unified index: every source's records carry their own decodable, unique CURIE (#291)."""
-import json
+import json  # noqa: F401
 import sqlite3
 
 import pytest

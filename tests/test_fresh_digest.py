@@ -4,7 +4,7 @@ import importlib.util
 import json
 from pathlib import Path
 
-import pytest
+import pytest  # noqa: F401
 
 D = Path(__file__).resolve().parent.parent / "work" / "corpus"
 

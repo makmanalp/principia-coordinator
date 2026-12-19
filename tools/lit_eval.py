@@ -263,7 +263,7 @@ def summarize_groups(results, n=10):
 
 def table(summary):
     L = [f"{'scope':8} {'n':>3} {'hit@1':>6} {'hit@5':>6} {'hit@10':>7} {'MRR':>6} {'err':>4}"]
-    tot = dict(n=0)
+    tot = dict(n=0)  # noqa: F841
     for sc, s in summary.items():
         L.append(f"{sc:8} {s['n']:3d} {s.get('hit@1', 0):6.2f} {s.get('hit@5', 0):6.2f} {s.get('hit@10', 0):7.2f} {s['mrr']:6.3f} {s['errors']:4d}")
     return "\n".join(L)

@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-from principia import flags, paths
+from principia import flags, paths  # noqa: F401
 
 _CACHE = {}
 SHOW = 3

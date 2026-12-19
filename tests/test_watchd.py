@@ -6,7 +6,7 @@ import time
 
 import pytest
 
-from principia import inbox, paths, watch, watchd
+from principia import inbox, paths, watch, watchd  # noqa: F401
 
 
 @pytest.fixture

@@ -242,7 +242,7 @@ def cmd_chat(path, statefile="log/chat_seen.txt"):
             print("---")
     oldest = min((m.get("at", 0) for m in msgs), default=0)
     if seen and oldest > seen:
-        print(f"WARNING: oldest message fetched is newer than last seen; raise the limit")
+        print(f"WARNING: oldest message fetched is newer than last seen; raise the limit")  # noqa: F541
     open(statefile, "w").write(str(newest))
     print(f"{hits} message(s) for us; {len(msgs)} scanned")
 

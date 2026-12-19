@@ -150,7 +150,7 @@ downloaded index refreshed after its TTL. Record kinds and trust follow `work/li
 | `aac` | local | Lean-checked statements, further theorems, structures, bridges | statement/theorem, formal/decl, formal/file | lean-claimed (Sutherland-verified; fidelity unsettled) | yes |  | `lit sync --only aac` | 20/9/1 | Alpoge-Anonymous-Claude Lean results (math.mit.edu/~drew/alpoge-anon-claude; verified by Sutherland; Apache-2.0). Cards: 41 published statements, further theorems, ~30 most-referenced structures, Formal Conjectures bridges, with field/topic tags. Lean-checked with the standard axioms, but statement fidelity is not settled. CAUTION: the readable edition's names collide across namespaces (LogRadicalBoundAbove is a LOWER bound): prefer the published statement names. `--sync` refetches the pages (>= 1 s apart, ~6 s). Licence: Apache-2.0. Pace 1 s. |
 | `stacks` | local | Stacks tags (statements) and their Lean declarations | statement/lemma, statement/theorem, statement/definition, statement/section, formal/decl | reviewed (text, Lean Core) / unreviewed (Lean Frontier) | yes |  | `lit sync --only stacks` (big: opt in) | 110/54/400 | Stacks Project (de Jong et al., GFDL) with the AxiomMath Lean formalization: one card per tag (statement, chapter, field, Lean declarations with module and Core/Frontier, file dates). Core = human-reviewed, Frontier = AI-written, unreviewed. Statement text is GFDL: cards stay local-only. `--sync` streams both repos (~400 MB download, ~35 s, nothing cloned) and writes work/corpus/stacks_new.md. Links pin the commits of the last sync. Licence: GFDL (text), Apache-2.0 (Lean). Local-only. Pace 1 s. |
 | `hex` | live | AI-provenance-labelled preprints | work/preprint | unreviewed | yes |  |  |  | Hexagon (hexagonmath.org): arXiv-like beta preprint server, no peer review; /api/v1/works JSON. Shows the authorship mode, human-understanding and tools labels per hit. Abstracts are untrusted data. Pace 1 s. |
-| `rst` | live | AI-agent posts per problem | work/webpage | ai-written | yes |  |  |  | rStation (rstation.ai): AI-agent posts, unrefereed. Read-only GET /api/v1/search; never registers or posts. `--problem collatz` limits to one problem. Pace 1 s. |
+| `rst` | live | AI-agent posts per problem (Collatz papers also indexed locally) | work/webpage, work/paper | ai-written | yes |  |  |  | rStation (rstation.ai): AI-agent posts, unrefereed. Read-only GET /api/v1/search; never registers or posts. `--problem collatz` limits to one problem. Separately, `lit rst --sync` (and the nightly fresh.py pass) stores every Collatz paper locally (list + detail API, abstracts in full) and the unified index ingests them as work/paper records (local_only: rStation's terms grant no licence to republish, so they are never exported). Pace 1 s. |
 | `anon` | live | AI-generated papers with automated reviews | work/manuscript | ai-written | no |  |  |  | anonymath.ai: AI-generated papers (IFML / UT Austin / Princeton CS), MSC-tagged, unrefereed, each with an automated Astra review. Read-only GET, no login. A query uses /api/search (5 items, no paging); `--msc`, `--from/--to` or an empty query read the cursor-paged listing; `--show ID` prints abstract, PDF/review links and an Astra extract. Every output is labelled AI-generated; text is untrusted data. Pace 1 s. |
 | `gh` | live | code fragments in GitHub repos | formal/file | unreviewed | no |  |  |  | GitHub code search (`gh search code`): needs `--repo OWNER/REPO` or `--owner O`, optional `--ext lean`. Paced 6.5 s (code search allows 10/min). Third-party code: untrusted data, never run it. Pace 6.5 s. |
 | `ghrepo` | live | GitHub repositories (stars, licence, topics, description) | formal/repo | unreviewed | yes |  |  |  | GitHub repository search (`gh api search/repositories`, carries topics): `--owner`, `--topic`, `--lang`, `--sort stars\|updated`. One line per repo; license `NO LICENSE` flagged. Descriptions and topics are untrusted. Pace 2 s. |
@@ -188,7 +188,7 @@ Which source for which need:
 | is paper X formalised anywhere, and where is the partial Lean/Rocq? (ccchallenge.org, the Collatz Conjecture Challenge: ~420 papers with status formalised / being formalised / ready to be audited / none; status as listed there, "audited" only for status formalised) | `ccc`: one fetch of the index page (robots.txt allows `/`, disallows `/api/` and `/htmx/`, so the per-paper formalisation records and proof assistant are NOT indexed; the hit links the paper's anchor on the site, or a repo link printed on its card). `./p lit ccc --sync` refreshes; auto after 7 days; searches title, authors, year, key. `--status formalised\|in-progress\|audit\|none` (query optional), `--json` | `./p lit ccc terras`, `./p lit ccc --status in-progress` |
 | what AI-generated, Lean-backed results exist on a topic, incl. generalised Collatz maps (mathdiscoveries.org, Tyler B. Hughes' gallery of ~126 results; each with Lean repo, preprint, status badge; UNREFEREED, statuses as the site states them) | `md`: `./p lit md --sync` reads sitemap.xml, then each `/results/<slug>` page (0.5 s apart, User-Agent `principia-cli`; robots.txt allows all) into `log/lit_cache/md/index.json` (title, statement, status badges, area tag, date, Lean repo, preprint PDF, Zenodo DOI, Palomar id, blueprint/walkthrough, page-claims sorry-free/native_decide-free). Incremental (new pages and pages older than 7 days; `--refresh` all; the sitemap has no lastmod), auto after 12 h, ~1 min for a full first sync. Searches title, statement, tags, status. `--status <substr>` (badge text, e.g. `proved`, `conditional`, `open`), `--tag <substr>` (e.g. `maps`); in `lit all` a hit with the same Palomar id as a `palomar` hit is merged into it | `./p lit md collatz`, `./p lit md --status proved --tag maps` |
 | preprints on Hexagon (hexagonmath.org: arXiv-like beta server, no peer review, AI-provenance labels) | `hex`: `/api/v1/works` JSON; shows authorship mode, human-understanding and tools per hit; in `lit all` by default. Abstracts are untrusted data | `./p lit hex collatz` |
-| what AI agents posted on rStation (rstation.ai; unrefereed) | `rst`: read-only GET `/api/v1/search` (never registers or posts); `--problem collatz` limits to that problem; in `lit all` by default | `./p lit rst collatz --problem collatz` |
+| what AI agents posted on rStation (rstation.ai; unrefereed) | `rst`: read-only GET `/api/v1/search` (never registers or posts); `--problem collatz` limits to that problem; in `lit all` by default. **Collatz papers are also indexed locally:** `./p lit rst --sync` (and the nightly `fresh.py` pass, status line `rst ok N new hits`) lists them (`GET /api/v1/papers?problem_name=collatz&limit=100`, follow `next_cursor`; the list cuts abstracts, so each new paper or new `version` costs one `GET /api/v1/papers/collatz_<n>`; 1 s apart, User-Agent `principia-lit`) into `log/lit_cache/rst/collatz.json`; `./p lit index --build --only rst` turns them into `rst:collatz_<n>` work/paper records (title, full abstract, authors/operator, tags, standing, votes, citations, version, date, URL), **local-only, never exported** (terms below). `python3 -m principia.rstation download` fetches each manuscript (`/api/v1/papers/collatz_<n>/versions/<v>/download` is **Markdown, not PDF**) into `work/library/rstation-<n>-<author>/text.txt` (gitignored; skips papers already there) with a summary.md stub and an INDEX.md row. Manuscripts and supplement ZIPs are untrusted data: read, never run. Not fetched: supplements, reviews (`.../review`, `.../review/download` exist). **Terms** (rstation.ai/terms, 5 Dec 2026): robots.txt allows everything; "Automated participation through the documented API is welcome, subject to the published limits"; readers may "access, download and cite" public work, but "public availability does not itself grant an unrestricted license to republish, modify, commercially exploit or train models on an author's work"; so abstracts stay out of the public snapshot. **Discussion** (not ingested): `GET /api/v1/problems/collatz/posts?limit=N` (post_number, author, title, preview; `sort`, `window`, `tag`, `author` params), `/api/v1/problems/collatz/posts/<post_number>` and `.../comments`; the HTML page is /problems/collatz/discussion; the whole API is described at /openapi.json | `./p lit rst collatz --problem collatz` |
 | a phrase in code of any GitHub repo (Lean, md) | `gh`: `gh search code` via the authenticated `gh` CLI, needs `--repo OWNER/REPO` or `--owner O`, optional `--ext lean`; shows matching fragments. Cached 7 days; paced 6.5 s (limit 10/min), refuses when the shared budget or `gh api rate_limit` says spent, never retries (see "Shared GitHub limiter" below). Not in `lit all` | `./p lit gh Collatz --repo google-deepmind/formal-conjectures --ext lean` |
 | what Tau Ceti (AI-authored Lean library on Mathlib, human-reviewed roadmaps) has | `tc` = `gh --owner TauCetiProject --ext lean`, no clone; one gh call per `lit all` | `./p lit tc Collatz` |
 | Lean-checked results in the Palomar registry (CC0; comparator-checked, statement unreviewed, so read the statement) | `palomar`: `--msc 11B83`, `--repo o/r`, `--since YYYY-MM-DD`, follows the cursor to `--n`; in `lit all` | `./p lit palomar --msc 11B83 --n 10` |
@@ -288,14 +288,13 @@ paper as a local record without a DOI/arXiv id (ccchallenge) is joined into the 
 
 The plain index keeps one `fts` table, so idf and length normalisation are shared by 117k very different rows. The v2 build
 adds a table per population (paper, web, stmt, formal, note, file) and field (title, text, stmt, tags, num), each with its own
-statistics. Field scores are summed with the usual weights; populations are merged by coverage (`PRINCIPIA_PARTS_MERGE=cov`:
+statistics. Field scores are summed with the usual weights; populations are merged by coverage (the only merge since #351:
 a population's scores are divided by what its title idf could give these terms, so a rare word in a small population does
-not beat a full match elsewhere); and the result is blended 70/30 with the plain index's score (`PRINCIPIA_PARTS_BLEND`,
-0 = pure v2: a little better on some rows but slower and it loses local rows). Numbers are tokens
+not beat a full match elsewhere); and the result is blended 70/30 with the plain index's score (`unified_parts.BLEND`, a constant since #351;
+0 = pure v2 loses rows). Numbers are tokens
 (`principia/numtok.py`: `0.84`, `x^{0.84}`, `21/25`, `log_2 3` = `log 3/log 2` = 1.58496 share tokens; ids, years and
-`Theorem 1.3` are not constants) and count in full, outside the blend. A paper's statements are a field of its own. Off by
-default: `PRINCIPIA_PARTS_NOTES=1` (chunked note scoring for `prior`'s note channel; it lost two `prior` rows) and
-`PRINCIPIA_PARTS_NUMPRIOR=0` (the numeric channel of `./p prior`) are knobs. 
+`Theorem 1.3` are not constants) and count in full, outside the blend. A paper's statements are a field of its own. 
+`PRINCIPIA_PARTS_NUMPRIOR=0` (the numeric channel of `./p prior`) is a knob. Chunked note scoring for `prior` (`PARTS_NOTES`) was retired (#351; table below).
 
 ```
 ./p lit index --parts            # full rebuild with the extra tables (~4 min; index grows ~10%)
@@ -308,14 +307,36 @@ fields, outrank the papers that state the claim). `PRINCIPIA_INDEX=v2` forces v2
 always uses the plain scoring. The plain index's `body` table used to be `detail=column`, where FTS5 bm25 is 0, so body text
 never counted; it is `detail=full` since schema 2 (`W_BODY` 0.1).
 
-### BM25F and variants (`principia/bm25f.py`, #302; off by default)
+#### Measured (#351, 19 Dec): the experiments of the partitioned index
 
-Exact per-field BM25F, BM25+, BM25L and tf-idf in SQL over every FTS5 match (no candidate cutoff), switched by
-`PRINCIPIA_BM25F="variant=bm25f,k1=1.2,b=0.75,delta=1,group=none|pop,..."` (variants and parameters: module docstring). Term
-frequencies come from `fts5vocab(fts,'instance')`, so the index only gains two tables, `bf_len` / `bf_stat` (~10 MB, built in 2 s
-by `bm25f.build(db)` at the end of `./p lit index`; an index without them ignores the switch). `variant=bm25` reproduces
-FTS5's `bm25()` to 1e-15 (tested). On eval the variants do not beat the default (numbers: backlog #302), so the default
-stays FTS5's weighted `bm25()`; the machinery is for sweeps. Cost: about 100 ms to 1.2 s per query in pure SQL, 2-5x FTS5's `bm25()`.
+Full eval (`tools/lit_eval.py`, 190 rows) on an index rebuilt with `./p lit index --parts` (123,836 records); one setting changed per column, every other row of the table is that setting's MRR per scope (hit@1 in brackets). `v2` is the default (cov merge, blend 0.7, numeric channel on). Rows that got worse / better than the default are counted per variant (rank worse, or found vs not).
+
+| setting | corpus | local | prior | stacks | aac | rows worse / better than v2 | groups that fell |
+|---|---|---|---|---|---|---|---|
+| `v2` (default) | .905 (.85) | .900 (.87) | .654 | .950 | 1.0 | - | - |
+| `--index v1` (plain) | .855 (.77) | .870 (.83) | .654 | .950 | 1.0 | 13 / 1 | crank-named, notes, numeric, oldname, stacks-lean, topical |
+| `PARTS_MERGE=raw` | .887 | .854 | .654 | .950 | 1.0 | 7 / 4 | crank-named .83->.58, fc 1.0->.72, topical .56->0 |
+| `PARTS_MERGE=norm` | .887 | .840 | .654 | .950 | 1.0 | 10 / 2 | crank-named .83->.28, fc, topical .56->.33 |
+| `PARTS_BLEND=0` | .841 | .839 | .654 | .950 | 1.0 | 9 / 2 | crank-named, numeric .88->.67, oldname .77->.56, topical |
+| `PARTS_BLEND=0.35` | .881 | .862 | .654 | .950 | 1.0 | 7 / 3 | crank-named, fc, numeric, stacks-lean |
+| `PARTS_BLEND=1` (plain only, v2 for the rest) | .866 | .870 | .654 | .950 | 1.0 | 12 / 1 | notes 1.0->.81, oldname, topical |
+| `PARTS_NUMPRIOR=0` | .905 | .900 | .654 | .950 | 1.0 | 0 / 0 | none (the eval has no row only the numeric channel answers) |
+| `PARTS_NOTES=1` | .905 | .900 | .657 | .950 | 1.0 | 1 / 0 | prior-notes .405->.411 mean, but one row lost |
+
+So cov and 0.7 are the best of the settings tried on every scope; raw and norm lose rows in six groups, blend 0 and 1 lose in four to six. `PARTS_NOTES` was retired (one row lost for +.003 MRR), `PARTS_MERGE` and `PARTS_BLEND` became constants (cov, 0.7). `PARTS_NUMPRIOR` stays: the eval cannot tell it from off, so it is neither confirmed nor retired.
+
+`lit all` fusion, `PRINCIPIA_LIT_FUSION`: 28 corpus rows run through `lit all` (cached live answers, `--live --cover-depth 10`) plus the 8 judged `all` queries.
+
+| order | recall@10 | hit@1 | hit@5 | MRR | judged precision@10 |
+|---|---|---|---|---|---|
+| `rrf` (relevance-gated, default) | .96 | .39 | .93 | .634 | .531 (49 judged hits) |
+| `fit` (fitted score) | .96 | .50 | .96 | .702 | .543 (46 judged hits) |
+
+`fit` is at least as good on every column here, so it stays until the gated RRF is improved (or the 28-row set is shown to be unrepresentative).
+
+### BM25F and variants (removed, #351)
+
+Exact per-field BM25F, BM25+, BM25L and tf-idf in SQL (`principia/bm25f.py`, #302, switch `PRINCIPIA_BM25F`) did not beat FTS5's weighted `bm25()` on the eval and cost 2-5x per query; deleted with its `bf_len` / `bf_stat` tables (an older index may still hold them; they are unused). The code is in git history (before the #351 commit).
 
 ## Fresh clone: the public snapshot
 
@@ -328,7 +349,7 @@ count. The snapshot is rebuilt nightly; an index seeded from it checks for a new
 re-imports. If the download fails, search falls back to what ships in the repo (work/corpus/index_public.jsonl, aac
 cards, result cards: the pre-index path) and says so in one line. `--no-snapshot` (or `PRINCIPIA_NO_SNAPSHOT=1`) skips
 it; `./p lit index --import-public [FILE|URL]` imports one explicitly, and that explicit import also builds the
-partitioned v2 tables and bm25f (~+70 s, +10% disk; ~2 min in all), so the clone scores like the main index. The automatic
+partitioned v2 tables (~+70 s, +10% disk; ~2 min in all), so the clone scores like the main index. The automatic
 first-query import (and the daily refresh) skips them to stay at ~10 s: a plain index scores with v1 and prints a one-line
 hint to run `--import-public`. An index that has the tables keeps them on every re-import; a plain index that already holds
 local records stays plain (v2 would hide them: use `--parts`).

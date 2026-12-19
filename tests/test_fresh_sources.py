@@ -4,7 +4,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-import pytest
+import pytest  # noqa: F401
 
 D = Path(__file__).resolve().parent.parent / "work" / "corpus"
 sys.path.insert(0, str(D))

@@ -3,19 +3,19 @@
 
 Data lives in log/backlog.json; BACKLOG.md is regenerated on every change. collatz_delegate needs a
 held part, so hold-free research workers park their task drafts here. When one of our workers holds
-any part, the coordinator can have it delegate the top items (`tools/backlog.py next`). A lone idea
+any part, the coordinator can have it delegate the top items (`./p backlog next`). A lone idea
 can also be run by one of our own workers hold-free.
 
-usage (principia backlog … ; old path python3 -I tools/backlog.py …):
-  python3 -I tools/backlog.py add <kind> "<title>" --src <n-id or file> [--draft <path>] [--why "<chain>"] [--prio 1-3]
+usage (old path tools/backlog.py still works):
+  ./p backlog add <kind> "<title>" --src <n-id or file> [--draft <path>] [--why "<chain>"] [--prio 1-3]
         kind: lean | thinking | review
-  python3 -I tools/backlog.py list [--all] [--grep <text>]   (--all adds done items with their resolution, cut to 100
+  ./p backlog list [--all] [--grep <text>]   (--all adds done items with their resolution, cut to 100
         chars; --grep matches title or resolution, case-insensitive; BACKLOG.md carries the full resolution)
-  python3 -I tools/backlog.py next [k]        top k open items (default 3), to hand to a part-holder
-  python3 -I tools/backlog.py take <id> "<who: worker name or part id>"   (next/list skip it)
-  python3 -I tools/backlog.py edit <id> [--title "<new>"] [--append "<text>"] [--why "<text>"] [--prio 1-3] [--kind lean|thinking|review] [--src <s>]
+  ./p backlog next [k]        top k open items (default 3), to hand to a part-holder
+  ./p backlog take <id> "<who: worker name or part id>"   (next/list skip it)
+  ./p backlog edit <id> [--title "<new>"] [--append "<text>"] [--why "<text>"] [--prio 1-3] [--kind lean|thinking|review] [--src <s>]
         (--append adds " <text>" to the title; the rest replace; works on open, taken and done items)
-  python3 -I tools/backlog.py done <id> "<how: delegated as <part-id> / ran as <worker> / dropped (why)>"
+  ./p backlog done <id> "<how: delegated as <part-id> / ran as <worker> / dropped (why)>"
 """
 import pathlib
 import datetime, json, os, sys

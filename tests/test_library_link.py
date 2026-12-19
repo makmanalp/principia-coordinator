@@ -28,9 +28,17 @@ def test_extract_uppercase_and_foreign_headings():
     assert got == {("Theorem", "1.1"), ("Corollary", "1"), ("Theorem", "2"), ("Lemma", "3.4"), ("Proposition", "IV")}
 
 
+def test_extract_ocr_split_unnumbered_and_section_headings():
+    t = ("T HEOREM 2. " + BODY + "\n\nL EMMA 3.1 " + BODY + "\n\nTheorem l " + BODY +
+         "\n\nTheorem. " + BODY + "\n\nLemma (Divisibility). " + BODY + "\n\nLemma \u00a71.2 (Uniform). " + BODY)
+    got = [(s["kind"], s["num"]) for s in extract.statements(t)]
+    assert got == [("Theorem", "2"), ("Lemma", "3.1"), ("Theorem", "1"), ("Theorem", ""), ("Lemma", ""), ("Lemma", "1.2")]
+
+
 def test_extract_ignores_running_text_and_short_refs():
     t = "by theorem 3 we get that " + BODY + "\ntheorem 4 is used\nTheorem 5.\nLemma 2 shows"
     assert extract.statements(t) == []
+    assert extract.statements("Thanks. " + BODY + "\nTheorem. short") == []
 
 
 def mk_lib(tmp, name, summary, text="x " * 2000):

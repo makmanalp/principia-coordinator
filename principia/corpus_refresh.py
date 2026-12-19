@@ -1,7 +1,7 @@
 """./p corpus refresh | triage: the free (no LLM) nightly corpus refresh and the untriaged-record queue (#284).
 
   ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--sources a,b,..] [--keep-stage]
-      fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar [needs key], OSF, figshare; --sources picks, one status line each)
+      fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar [needs key], OSF, figshare, rStation Collatz papers (rst: new papers and versions, local store); --sources picks, one status line each)
       -> merge_fresh.py -> snow.py hop3 --since -> author refresh (no script yet: noted) -> OA fetch + ingest of
       the NEW nodes only -> build_index.py -> build_public.py -> new_digest.py -> corpus FTS -> ./p lit index --build.
       All data steps run in a staging copy of work/corpus (a failed step never half-writes the real files); the staged
@@ -402,7 +402,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         store = load_triage(root / "work" / "corpus" / "triage.json")
         print(f"dry-run (no network, nothing written): data {root}/work/corpus, free disk {free:.1f} GB")
         print(f"  last_ok {state.get('last_ok')}, last_run {state.get('last_run')}; fresh would run since {eff or 'default (14 days ago)'}")
-        plan = ["fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare since-date) -> merge_fresh.py into the staged snow.json",
+        plan = ["fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare since-date, rStation poll) -> merge_fresh.py into the staged snow.json",
                 f"snow.py hop3 --since {eff or '<14 days ago>'} (new nodes only)",
                 "author refresh: skipped (no script yet)",
                 "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
@@ -484,7 +484,7 @@ def refresh_main(argv):
     ap = argparse.ArgumentParser(prog="principia corpus refresh")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--since", metavar="YYYY-MM-DD")
-    ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare)")
+    ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst)")
     ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
     a = ap.parse_args(argv)
     root = paths.data_root()

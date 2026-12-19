@@ -26,6 +26,8 @@ grp: set on records of kind `work` with a strong id; those that share a strong i
 member id), so one paper seen by several sources is one group: SELECT grp, count(*) FROM records GROUP BY grp.
 """
 import argparse
+from collections.abc import Callable, Iterable, Iterator
+from typing import Any
 import gzip
 import hashlib
 import json
@@ -72,11 +74,11 @@ FTS = ("CREATE VIRTUAL TABLE records_fts USING fts5(title, text, tags, content='
        "tokenize='porter unicode61 remove_diacritics 2')")
 
 
-def say(msg):
+def say(msg: str) -> None:
     print(msg, file=sys.stderr, flush=True)
 
 
-def sha256_file(path):
+def sha256_file(path: str) -> str:
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for b in iter(lambda: f.read(1 << 20), b""):
@@ -84,18 +86,18 @@ def sha256_file(path):
     return h.hexdigest()
 
 
-def download(url, dest):
+def download(url: str, dest: str) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "snapshot_to_sqlite"})
     with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
         shutil.copyfileobj(r, f, 1 << 20)
 
 
-def read_json(path):
+def read_json(path: str) -> Any:
     with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 
-def has_fts5():
+def has_fts5() -> bool | None:
     try:
         c = sqlite3.connect(":memory:")
         c.execute("CREATE VIRTUAL TABLE t USING fts5(x)")
@@ -105,14 +107,14 @@ def has_fts5():
         return False
 
 
-def read_records(path):
+def read_records(path: str) -> Iterator[dict[str, Any]]:
     with gzip.open(path, "rt", encoding="utf-8") as f:
         for line in f:
             if line.strip():
                 yield json.loads(line)
 
 
-def json_col(v):
+def json_col(v: Any) -> str | None:
     """A record's nested value as JSON text for a column (None when empty)."""
     return json.dumps(v, ensure_ascii=False, sort_keys=True) if v not in (None, "", [], {}) else None
 
@@ -120,28 +122,28 @@ def json_col(v):
 _j = json_col
 
 
-def year_of(date):
+def year_of(date: str | None) -> int | None:
     return int(date[:4]) if date and str(date)[:4].isdigit() else None
 
 
-def id_rows(r):
+def id_rows(r: dict[str, Any]) -> list[tuple[str, str, str]]:
     """[(scheme, value, rid)] of a record's ids."""
     return [(s, v, r["id"]) for s, vs in (r.get("ids") or {}).items() for v in vs]
 
 
-def link_rows(r):
+def link_rows(r: dict[str, Any]) -> list[tuple[str, str, str]]:
     return [(r["id"], l["rel"], l["target"]) for l in r.get("links") or []]
 
 
-def author_rows(r):
+def author_rows(r: dict[str, Any]) -> list[tuple[str, int, Any]]:
     return [(r["id"], i, a) for i, a in enumerate(r.get("authors") or [])]
 
 
-def tag_rows(r):
+def tag_rows(r: dict[str, Any]) -> list[tuple[str, str]]:
     return [(r["id"], str(t)) for t in r.get("tags") or []]
 
 
-def strong_ids(ids):
+def strong_ids(ids: dict[str, Any] | None) -> list[tuple[str, str]]:
     """[(scheme, value)] of an ids dict that identify the same work across sources (OpenAlex: work ids `W...` only)."""
     out = []
     for k in STRONG:
@@ -152,12 +154,12 @@ def strong_ids(ids):
     return out
 
 
-def group_strong(items):
+def group_strong(items: Iterable[tuple[str, list[tuple[str, str]]]]) -> dict[str, str]:
     """items: iterable of (record id, [(scheme, value), ...]) for work records -> {record id: group name} where records
     that share any strong id are joined transitively (union-find) and the group is named by its smallest member id."""
     parent = {}
 
-    def find(x):
+    def find(x: str) -> str:
         while parent.get(x, x) != x:
             parent[x] = parent.get(parent[x], parent[x])
             x = parent[x]
@@ -176,7 +178,7 @@ def group_strong(items):
     return {r: find(r) for r in parent}
 
 
-def groups(db):
+def groups(db: sqlite3.Connection) -> int:
     """Fill grp for work records that have a strong id (see group_strong) -> number of groups."""
     rows = {}
     for rid, ids in db.execute("SELECT id, ids FROM records WHERE kind = 'work' AND ids IS NOT NULL"):
@@ -188,7 +190,7 @@ def groups(db):
     return len(set(g.values()))
 
 
-def verify_sha256(blob, manifest):
+def verify_sha256(blob: str, manifest: dict[str, Any] | None) -> str | None:
     """Raise ValueError when the manifest's sha256 is not the blob's (no manifest or no sha256: nothing to check)."""
     if manifest and manifest.get("sha256"):
         got = sha256_file(blob)
@@ -198,7 +200,8 @@ def verify_sha256(blob, manifest):
     return None
 
 
-def build(blob, out, manifest=None, fts=True, log=say):
+def build(blob: str, out: str, manifest: dict[str, Any] | None = None, fts: bool = True,
+          log: Callable[[str], None] = say) -> dict[str, Any]:
     """Build out (sqlite) from blob (gz JSONL) -> counts dict. Atomic: written to a temp file, then renamed."""
     t0 = time.time()
     out = os.path.abspath(out)
@@ -227,7 +230,7 @@ def build(blob, out, manifest=None, fts=True, log=say):
             n += 1
         db.executescript(INDEXES)
         ngrp = groups(db)
-        fts = fts and has_fts5()
+        fts = fts and bool(has_fts5())
         if fts:
             db.execute(FTS)
             db.execute("INSERT INTO records_fts(rowid, title, text, tags) SELECT rowid, title, text, tags FROM records")
@@ -261,7 +264,8 @@ def build(blob, out, manifest=None, fts=True, log=say):
     return counts
 
 
-def resolve(src, verify=True, workdir=None, log=say):
+def resolve(src: str | None, verify: bool = True, workdir: str | None = None,
+            log: Callable[[str], None] = say) -> tuple[str, dict[str, Any] | None]:
     """src (a local .jsonl.gz, a URL of the blob or its directory, or None = the latest release) -> (blob, manifest)."""
     if src and not src.startswith(("http://", "https://")):
         mp = os.path.join(os.path.dirname(os.path.abspath(src)), MANIFEST)
@@ -281,13 +285,13 @@ def resolve(src, verify=True, workdir=None, log=say):
             got = verify_sha256(blob, man)
         except ValueError as e:
             raise SystemExit(str(e))
-        log(f"sha256 ok ({got[:12]})")
+        log(f"sha256 ok ({(got or '')[:12]})")
     elif verify:
         log("no manifest next to the file: sha256 not checked")
     return blob, man
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
                                  epilog="Tables, indexes and example queries: docs/DATASET.md")
     ap.add_argument("snapshot", nargs="?", help="unified_public.jsonl.gz or its URL (default: download the latest release)")

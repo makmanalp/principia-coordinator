@@ -50,6 +50,8 @@ Counts are from the 18 Dec 2026 snapshot (113,129 records). The manifest has the
 | `md` | 159 | mathdiscoveries.org AI-generated, Lean-backed results | none | no stated licence |
 | `aac` | 142 | Alpöge–Anonymous–Claude Lean results, as our own paraphrase cards | card text | this repo |
 
+**Local-only sources:** `rst` (400 rStation Collatz papers, AI-agent posts; abstracts, standing, votes, citations) is indexed locally and marked `local_only` on every record, so the export skips it. rStation's terms (5 Dec 2026) let readers download and cite public work but say public availability grants no licence to republish or train on it; ask before changing that.
+
 **Never shipped:** paper full text and body chunks, theorem statements extracted from full text, Stacks statement text (GFDL), note
 bodies, memos that tools/pubsync.sh keeps private, and email addresses. [`principia/unified_export.py`](../principia/unified_export.py)
 holds this policy. Its `scan()` checks every export, and the export refuses to write a file that fails.
@@ -180,7 +182,6 @@ tables come from `SCHEMA` in [`principia/unified.py`](../principia/unified.py):
 | `body` + `chunks` (`chunks_rid`, `chunks_path`) | paper and memo bodies as chunks (local data only; text read back from the file) |
 | `files`, `srcsig`, `notepages`, `notepage_ids`, `meta` | incremental build bookkeeping and snapshot info |
 | `pt_*`, `pt_rec`, `pt_chunk` ([`unified_parts.py`](../principia/unified_parts.py)) | per-population FTS tables for v2 scoring (explicit import or `--parts`) |
-| `bf_len`, `bf_stat` ([`bm25f.py`](../principia/bm25f.py)) | BM25F statistics (off by default) |
 
 ## Extra fields in the Hugging Face configs
 

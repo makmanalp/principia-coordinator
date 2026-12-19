@@ -55,8 +55,9 @@ BODY_MAX = 400_000       # characters of one body file chunked (very long memos 
 MAXTERMS, BODYTERMS = 16, 6
 # A term in more than DF_MAX of all records adds almost no ranking signal but forces bm25 over most of the index (an OR of
 # "if", "two", "1" matched 75% of 121k records: 0.33 s a query, 0.03 s without). Such terms are left out of the MATCH, but
-# the DF_KEEP rarest terms always stay. PRINCIPIA_DF_MAX=0 turns it off.
-DF_MAX = flags.get("PRINCIPIA_DF_MAX")
+# the DF_KEEP rarest terms always stay. Measured (docs/PRIOR-SWEEP.md): 0.30 is 1.31 -> 1.09 s per note with every eval row
+# unchanged; a 10% cut lost rows. (An env var until #351; see flags.RETIRED.)
+DF_MAX = 0.30
 DF_KEEP = 4
 
 
@@ -66,7 +67,7 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst")
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
 WORK_EXT = (".md", ".tex", ".lean")
@@ -1300,8 +1301,6 @@ def build(path=None, only=None, force=False, log=print):
             if b.parts:
                 from principia import unified_parts
                 unified_parts.optimize(b.db)
-            from principia import bm25f
-            bm25f.build(b.db)  # per-field lengths for BM25F (#302), from FTS5's own docsize rows
         b.close()
     db = sqlite3.connect(str(path))
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
@@ -1452,7 +1451,7 @@ class Index:
 
     def prune_common(self, terms):
         """terms without those in more than DF_MAX of all records, keeping at least the DF_KEEP rarest (order kept)."""
-        if not DF_MAX or len(terms) <= DF_KEEP:
+        if len(terms) <= DF_KEEP:
             return terms
         n = self.__dict__.get("_nrec")
         if n is None:
@@ -1481,9 +1480,6 @@ class Index:
         """Notes matching an FTS expression under the usual filters (not_author, before...): rows of
         (id, author, dt, title, channel, page, consts, bm25 score), best first. For ./p prior (internal_prior)."""
         f = dict(f, kind="internal", type="note")
-        from principia import unified_parts
-        if unified_parts.active(self) and flags.get("PRINCIPIA_PARTS_NOTES"):
-            return unified_parts.note_rows(self, expr, f, limit, weights)
         where, args = self.filters_sql(f)
         sql = ("SELECT r.id, json_extract(r.authors,'$[0]'), json_extract(r.extra,'$.dt'), r.title, json_extract(r.extra,'$.channel'), "
                "json_extract(r.extra,'$.page'), json_extract(r.extra,'$.consts'), -bm25(fts,?,?,?,?) FROM fts "
@@ -1543,10 +1539,6 @@ class Index:
         where, args = self.filters_sql(f)
         if hq:
             where.append(HQ_SQL)
-        from principia import bm25f
-        cfg = bm25f.config()  # PRINCIPIA_BM25F: exact BM25F / BM25+ / BM25L / tf-idf in SQL (#302); off by default
-        if cfg and bm25f.available(self.db):
-            return bm25f.scores(self.db, terms, where, args, limit, cfg)
         sql = ("SELECT r.rowid AS rowid, -bm25(fts,?,?,?,?) AS s FROM fts JOIN records r ON r.rowid=fts.rowid "
                "WHERE fts MATCH ?" + "".join(" AND " + w for w in where) + " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
         w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)

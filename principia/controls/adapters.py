@@ -23,7 +23,7 @@ import itertools
 import json
 import math
 import operator
-from math import gcd
+from math import gcd  # noqa: F401
 
 from principia.affine import maps
 

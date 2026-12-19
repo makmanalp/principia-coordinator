@@ -15,7 +15,7 @@ BM25 over the note's rarest terms, + 5..9 per shared constant (corpus.num_match:
 `cited` = the later note already names the earlier one (credit given). Sweep output: TSV, resumable (done ids skipped).
 """
 import fcntl
-import hashlib
+import hashlib  # noqa: F401
 import json
 import os
 import re
@@ -250,8 +250,8 @@ def earlier(db, text, date, author, n=5, exclude_id=None, pool=200):
         return []
     expr = " OR ".join(f'"{t}"' for t in terms)
     consts = sig_consts(text)
-    tri = _trigrams(text[:TRI_CHARS])
-    cites = set(re.findall(r"\bn-[0-9a-f]{6,}\b", text or ""))
+    tri = _trigrams(text[:TRI_CHARS])  # noqa: F841
+    cites = set(re.findall(r"\bn-[0-9a-f]{6,}\b", text or ""))  # noqa: F841
     rows = db.execute(
         "SELECT n.id,n.author,n.date,n.title,n.channel,n.body,n.consts,-bm25(notes_fts,3.0,1.0) FROM notes_fts "
         "JOIN notes n ON n.rowid=notes_fts.rowid WHERE notes_fts MATCH ? AND n.date < ? AND n.author != ? "

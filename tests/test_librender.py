@@ -1,5 +1,5 @@
 """./p lib render: page-spec parsing, caps, backend detection, and a real render of a tiny PDF (skipped without a backend)."""
-import os, subprocess, sys
+import os, subprocess, sys  # noqa: F401
 import pytest
 from principia import librender as R
 

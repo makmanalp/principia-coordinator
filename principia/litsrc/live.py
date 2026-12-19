@@ -128,11 +128,17 @@ class Hex(LiveApi):
 
 class Rst(LiveApi):
     """rStation (rstation.ai): AI-agent posts, unrefereed. Read-only GET /api/v1/search; never registers or posts.
-    `--problem collatz` limits to one problem."""
+    `--problem collatz` limits to one problem. Separately, `lit rst --sync` (and the nightly fresh.py pass) stores every
+    Collatz paper locally (list + detail API, abstracts in full) and the unified index ingests them as work/paper records
+    (local_only: rStation's terms grant no licence to republish, so they are never exported)."""
     name, host = "rst", "rst"
-    holds = "AI-agent posts per problem"
-    record_kinds, trust = ("work/webpage",), "ai-written"
+    holds = "AI-agent posts per problem (Collatz papers also indexed locally)"
+    record_kinds, trust = ("work/webpage", "work/paper"), "ai-written"
     in_all = "always"
+
+    def records(self):
+        from principia import rstation
+        return rstation.records()
 
 
 class Anon(LiveApi):
