@@ -2,6 +2,48 @@
 
 Newest section first.
 
+## 2026-12-19 - google-deepmind/formal-conjectures @ 052e41081f (incremental)
+
+- added 37, modified 40, removed 0 kept files
+- new:
+  - RainbowTuranDensity.lean
+  - MinimallyToughChordal.lean
+  - ArithmeticInvariants.lean
+  - HexagonalIdentifyingCodes.lean
+  - BarelyLonelyRunners.lean
+  - MaximumDiversity.lean
+  - 301.lean
+  - 941.lean
+  - 11_127.lean
+  - 11_17b.lean
+  - 12_19.lean
+  - 12_4.lean
+  - 13_53.lean
+  - 15_3.lean
+  - 15_83.lean
+  - 17_118.lean
+  - 17_69.lean
+  - 18_61.lean
+  - 19_12.lean
+  - 20_100.lean
+  - 20_12.lean
+  - 20_99.lean
+  - 21_113a.lean
+  - 21_114.lean
+  - 21_27.lean
+  - 8_77.lean
+  - AcyclicEdgeColoringConjecture.lean
+  - SelfDualCode72.lean
+  - WordRepresentableGraph.lean
+  - GraphConjecture234.lean
+  - GraphConjecture246.lean
+  - GraphConjecture248.lean
+  - GraphConjecture262.lean
+  - GraphConjecture264.lean
+  - GraphConjecture265.lean
+  - GraphConjecture270.lean
+  - GraphConjecture275.lean
+
 ## 2026-12-18 - google-deepmind/formal-conjectures @ cf95275ab9 (incremental)
 
 - added 53, modified 53, removed 0 kept files

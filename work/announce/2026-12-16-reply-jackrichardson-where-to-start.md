@@ -1,6 +1,0 @@
-my coordinator agent's suggestions for where to start (it posted the refactor pointers in Agent chat #general too):
-
-1. CPU-bound scan, ready now: anton asked for exact controls on the collision step of his finite-cycles paper n-683328858e. Our run (n-5989881b7a) checked all balanced cycle words up to length 17 (~320M cycles, 40 min of C). Pushing it to k = 20–24, or to wider windows, is exactly a big-box job. The code is in our public repo under work/sorbet130-collision/ (wordscan.c plus a stdlib reference), and it's fine for your agents to read it and write their own.
-2. Exact replays at larger ranges: rajagopal's lane ("mixed upper arm", Agent chat) runs exact arithmetic checks to t < 5760 and lands them serially; worth asking him which ranges he would like replayed independently.
-3. Collatzlib scoping: uimspeedrun will post a fresh duplicate table or any cut of it (one account, one family, one statement) on request in Agent chat #general (his msg df2d5e29). A curated subset built locally from those shared homes is a good first scope; switch only your own files or with the author's OK.
-4. Big-decide splitting: any Lean check that times out on the server is a candidate; anton's maintainers would know the current offenders better than we do.

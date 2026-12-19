@@ -1,14 +1,33 @@
 # New in the corpus, by week
 
-Generated 2026-12-19 by `work/corpus/new_digest.py` (2796 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-19 by `work/corpus/new_digest.py` (2806 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-14 (170 papers; 10 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (179 papers; 11 more without a Collatz-type term in title or abstract not listed)
 
 - **Unconditional 93.18% Mellin Conductor-Shell Bit-Clearance, Positive-Offset Cycle Ballot-Exit & Residue Dictionary, Unified Ballot-Cone Collatz Reductions, Tao Natural-Density-One & Harmonic Convergence, and a 247-Entry Formal Barrier Atlas: Lean 4 Formalisation and Consolidated Manuscripts** — Pang, Ignatius (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25404243](https://doi.org/10.5281/zenodo.25404243)  *preprint + machine-checked artifacts*
   collatz-lean4-draft-manuscripts provides standalone, self-contained Lean 4 ( v4.36.0 ) formalisation extracts and exact Python/SymPy/Rust verification suites distilled from collatz-lean4-verified .
 - **Arithmetic Tensor Geometry, Two-Layer p-Adic Jets, and Cross-Framework Boundary Mapping Against Finite-Support Zeta, 2-Adic Collatz, and Formal-Conjectures Tracks** — Honeycutt III, E. M. (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25407831](https://doi.org/10.5281/zenodo.25407831)  *preprint + machine-checked artifacts*
   An independent primary-source architecture brief, static Lean 4 trust-boundary audit, deterministic numerical and symbolic verification pass, and cross-framework boundary map comparing OpenAI's…
-- **Efficient ice-nucleating particles and their potential biological sources in hailstones** — Zeyu Jia, Rui Du, Hua Zhao et al. (2026), added 2026-12-18. [https://doi.org/10.1016/j.atmosenv.2026.122579](https://doi.org/10.1016/j.atmosenv.2026.122579)  *refereed*
+- **Unified Theory of Power-Synchronized Minimal Periods M_pow, Double-Helix Exponential State Compression, and Variational Translation Control (Research Note & Lean 4 Formalization) (最小同期周期 M_pow と二重らせん・多重暗号空間における指数状態圧縮および変分発現制御の統合理論(公開研究ノート・Lean 4 形式検証))** — Snowball Laboratory (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25366959](https://doi.org/10.5281/zenodo.25366959)  *preprint + machine-checked artifacts*
+  [English Summary]This repository archives an integrated research note and formal verification suite (Lean 4) extending the "Roots-Collatz Model (Parts I–VI)" framework—minimal synchronization period…
+- **Bidirectional Collatz Arithmetic Fractals and Integer Counting 2-Adic Future Coding, 3-Adic Past Coding, and Collision Bounds** — IT (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25349378](https://doi.org/10.5281/zenodo.25349378)  *preprint + machine-checked artifacts*
+  This paper uses ChatGPT and Gemini.
+- **(2026) Bridge Structure of Collatz Trajectories, version 2.1, with a 13-part Lean 4 formalization and measurements** — mahmoud sabri jaber (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25321686](https://doi.org/10.5281/zenodo.25321686)  *preprint + machine-checked artifacts*
+  Version 2.1 of the MSJS framework paper on the 3n+1 (Collatz) problem, with a machine-checked Lean 4 formalization in 13 parts (34 formal statements).
+- **Sistema Formal Unificado Collatz–Terras–P frente a NP** — Noé González L (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25366793](https://doi.org/10.5281/zenodo.25366793)  *preprint + machine-checked artifacts*
+  Sistema formal unificado en Lean 4 (4.16.0) para ciclos no triviales de Collatz y el puente simbólico de Terras hacia P frente a NP.
+- **Collatz Conjecture: Zero-Dependency Pure Lean 4 Kernel Verification Excluding All Nontrivial m-Cycles for m <= 109** — Josef Bertil Engblom (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25395009](https://doi.org/10.5281/zenodo.25395009)  *preprint + machine-checked artifacts*
+  Self-contained, zero-dependency Pure Lean 4 formal verification (no Mathlib, zero sorry, zero native_decide) excluding all nontrivial Collatz m-cycles for m ≤ 109, accompanied by an independent O(N)…
+- **Earliest Collatz Meetings in a Shared Multiplier Corridor** — Elias De Jesus (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25388901](https://doi.org/10.5281/zenodo.25388901)  *preprint*
+  This preprint investigates the arithmetic and combinatorial conditions governing synchronization between two trajectories of the shortcut Collatz map under a shared multiplicative constraint.
+- **Cotas efectivas para la concentración de los bloques de unos y de doses en los ciclos no triviales del problema 3x+1** — Cerdá Bennassar, Miguel (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25413722](https://doi.org/10.5281/zenodo.25413722)  *preprint*
+  En un ciclo no trivial de la aplicaci&oacute;n de Collatz acelerada sobre los impares, los exponentes iguales a uno y los iguales a dos forman rachas c&iacute;clicas m&aacute;ximas, que llamamos…
+- **コラッツ予想における2進数ビットシフトダイナミクスと4層ガイドレールによる軌道逸脱不可能の代数的証明** — 小澤直也 (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25382596](https://doi.org/10.5281/zenodo.25382596)  *preprint*
+  本論文(プレプリント)は、コラッツ予想(3n+1問題)において完全解決の条件となる「無限発散軌道の不在」および「非自明な周期ループの排除」の双対条件に対し、2進数空間 Z_2 上のビットシフトダイナミクスに基づく「4層ガイドレール構造」を用いた決定論的代数証明フレームワークを提示する。 本 v2 改訂版では、1と0が複雑に混ざり合う任意の2進ビット配列に対し、対数ポテンシャル上限不等式…
+- **Effective bounds for the concentration of the runs of ones and of twos in nontrivial 3x+1 cycles** — Cerdá Bennassar, Miguel (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25414143](https://doi.org/10.5281/zenodo.25414143)  *preprint*
+  In a nontrivial cycle of the accelerated Collatz map on odd integers, the exponents equal to one and those equal to two form maximal cyclic runs, which we call runs of ones and runs of twos.
+- **Cycles of the lattice Collatz map in every dimension: answers to two open problems of Albertin, Bradshaw and Nguyen** — Salvatore R. MANGANO (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25399582](https://doi.org/10.5281/zenodo.25399582)  *preprint*
+  Albertin, Bradshaw and Nguyen study a Collatz-type map on Z2 and its extension Cn to Zn, in which all coordinates are halved when all are even and otherwise every coordinate x is sent to (3x+ (xmod…
 - **Two rotations and the first connection to a smaller integer in a Collatz graph** — Omar Javier Said Duran (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25330580](https://doi.org/10.5281/zenodo.25330580)  *preprint + machine-checked artifacts*
   How high must a path climb to connect a positive integer to a smaller one?
 - **Uniform Growth of Collatz Inverse Trees: Lean 4 Formalization of Applegate–Lagarias Conjectures B and C** — singletaps (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25312360](https://doi.org/10.5281/zenodo.25312360)  *preprint + machine-checked artifacts*
@@ -321,4 +340,19 @@ Generated 2026-12-19 by `work/corpus/new_digest.py` (2796 papers; no LLM). Dates
   We present a self-contained two-layer version.
 - **The Crystalline Structure of Collatz: Complete Resolution via 2-adic Geometric Laws Modulo 16** — Silva Catarina, Emanuel (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.19926988](https://doi.org/10.5281/zenodo.19926988)  *claims full proof/disproof*
   We present a complete resolution of the Collatz conjecture by proving deterministic descent for all positive integers.&nbsp; &nbsp; Using the Syracuse map T(n) = n/2 if n even, (3n+1)/2 if n odd, we…
+
+## New GitHub repos
+
+Polled 2026-12-19 (since 2026-11-19); top 10 of 30 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted, not in the index.
+
+- [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) score 99.0, *164, Lean, Apache-2.0, pushed 2026-12-19, 200+ Lean files, README 7488 chars, links doi:10.5281/zenodo.20513444, doi:10.48550/arxiv.2609.25199
+- [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) score 83.0, *1559, Lean, Apache-2.0, pushed 2026-12-19, 200+ Lean files, README 7099 chars, links arxiv:2605.13171
+- [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-19, 200+ Lean files, README 21377 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25399583
+- [facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean) score 75.0, *399, Lean, NOASSERTION, pushed 2026-12-19, 37+ Lean files, README 9522 chars
+- [Clickybunty/Collatz](https://github.com/Clickybunty/Collatz) score 62.8, *2, Lean, none, pushed 2026-12-19, 107 Lean files, README 13535 chars
+- [aaddbda/collatz-explicit-density-e146](https://github.com/aaddbda/collatz-explicit-density-e146) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-19, 200+ Lean files, README 9092 chars
+- [op15066212/josephus-collatz-bridge](https://github.com/op15066212/josephus-collatz-bridge) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-19, 44 Lean files, README 6798 chars
+- [EvanOman/collatz-lean](https://github.com/EvanOman/collatz-lean) score 58.0, *0, Lean, MIT, pushed 2026-12-19, 200+ Lean files, README 52896 chars
+- [TOTOGT/Collatz-Spectral-Geometry](https://github.com/TOTOGT/Collatz-Spectral-Geometry) score 58.0, *0, Python, none, pushed 2026-12-19, 56 Lean files, README 12203 chars
+- [duyvt6663/collatz](https://github.com/duyvt6663/collatz) score 54.2, *0, Python, MIT, pushed 2026-12-19, 25 Lean files, README 3103 chars
 
