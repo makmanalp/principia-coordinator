@@ -147,7 +147,7 @@
 "query": "Markov chains generalized 3x+1 mappings"
 },
 "corpus:73718cc11e": {
-"rank": 1,
+"rank": 2,
 "scope": "corpus",
 "query": "exponent 21/25 for integers whose forward orbit reaches 1"
 },
@@ -167,7 +167,7 @@
 "query": "density bounds for the 3x+1 problem"
 },
 "corpus:8c06bd3732": {
-"rank": 1,
+"rank": 2,
 "scope": "corpus",
 "query": "consecutive integers and the Collatz conjecture"
 },
@@ -177,12 +177,12 @@
 "query": "x^0,84 exponent"
 },
 "corpus:8ee66e667c": {
-"rank": 1,
+"rank": 2,
 "scope": "corpus",
 "query": "almost all orbits of the Collatz map attain almost bounded values"
 },
 "corpus:9113ad1525": {
-"rank": 3,
+"rank": 7,
 "scope": "corpus",
 "query": "Syracuse random variable stochastic model 2-adic invariant measure"
 },
@@ -227,7 +227,7 @@
 "query": "3x+1 problem an annotated bibliography"
 },
 "corpus:b9af7ef0e3": {
-"rank": 2,
+"rank": 3,
 "scope": "corpus",
 "query": "density zero set of exceptional integers 3x+1"
 },
@@ -252,7 +252,7 @@
 "query": "clusters of integers with equal total stopping times"
 },
 "corpus:f22bf8f9b4": {
-"rank": 1,
+"rank": 2,
 "scope": "corpus",
 "query": "Kakutani problem bounds using difference inequalities"
 },
@@ -287,7 +287,7 @@
 "query": "erdos_1 distinct subset sums IsSumDistinctSet"
 },
 "local:10fdb6d82f": {
-"rank": 2,
+"rank": 7,
 "scope": "local",
 "query": "fixed-budget exits in the normalized ray-40 forms"
 },
@@ -317,7 +317,7 @@
 "query": "sharp row 18717 residual deletion Lean file"
 },
 "local:1ee932bed9": {
-"rank": 1,
+"rank": 2,
 "scope": "local",
 "query": "Artin-Rees lemma Lean"
 },
@@ -407,7 +407,7 @@
 "query": "dyadic case of Erdős similarity conjecture"
 },
 "local:4faaaded1e": {
-"rank": 1,
+"rank": 2,
 "scope": "local",
 "query": "tao collatz paper"
 },
@@ -437,7 +437,7 @@
 "query": "PowerHeightReduction line_iff"
 },
 "local:6ea9fe07c5": {
-"rank": 3,
+"rank": 4,
 "scope": "local",
 "query": "abc map Alpoge effective abc"
 },
@@ -487,7 +487,7 @@
 "query": "relative weakly associated points equal relative assassin"
 },
 "local:8e5ff7c3d9": {
-"rank": 4,
+"rank": 9,
 "scope": "local",
 "query": "iterating n to floor(n√3)"
 },
@@ -532,7 +532,7 @@
 "query": "Erdős conjecture about the gap between unit fractions Lean"
 },
 "local:a1acbff227": {
-"rank": 3,
+"rank": 2,
 "scope": "local",
 "query": "Bruckman retracted proof of the Collatz conjecture"
 },
@@ -552,7 +552,7 @@
 "query": "doi:10.5281/zenodo.14632983"
 },
 "local:b3b257a816": {
-"rank": 5,
+"rank": 0,
 "scope": "local",
 "query": "Collatz positive density"
 },
@@ -652,7 +652,7 @@
 "query": "Monks sufficient sets Lean inventory 20 mod 27"
 },
 "local:faff05ee02": {
-"rank": 1,
+"rank": 2,
 "scope": "local",
 "query": "Bruckman proof of the Collatz conjecture"
 },
@@ -690,6 +690,11 @@
 "rank": 1,
 "scope": "prior",
 "query": "Compute note: shares 0.0079 and 0.007, defects 0.013 and 0.0125, margins 0.0026, 0.000318 "
+},
+"prior:2879186cca": {
+"rank": 0,
+"scope": "prior",
+"query": "Unified ternary mod 6561 row (2,12): 15479341056 new classes, as in zbl:0726.65102"
 },
 "prior:2c06b254c6": {
 "rank": 0,
@@ -751,6 +756,11 @@
 "scope": "prior",
 "query": "There is no nontrivial cycle with at most 68 local minima."
 },
+"prior:8e05dede29": {
+"rank": 1,
+"scope": "prior",
+"query": "lower bound exponent 0.8892 for integers reaching 1 (zbl:0726.65102, arXiv:2611.39424)"
+},
 "prior:9d5cc9d98e": {
 "rank": 1,
 "scope": "prior",
@@ -810,6 +820,11 @@
 "rank": 1,
 "scope": "prior",
 "query": "If only two stochastic models are used, then the 3x+1 iteration behaves like a random walk"
+},
+"prior:da46a16471": {
+"rank": 1,
+"scope": "prior",
+"query": "lower bound exponent 0.8892 for integers reaching 1 (see arXiv:2611.39424)"
 },
 "prior:dfe2dba7c4": {
 "rank": 0,

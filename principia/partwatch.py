@@ -29,6 +29,7 @@ import pathlib
 import json, re, signal, sys, time, datetime
 
 from principia import api, config, flags, http, paths
+from principia.litkit import curie
 
 STATE = flags.get("PRINCIPIA_PARTS_STATE") or str(paths.PARTS_STATE)  # watchd uses its own state files
 CHLOG = flags.get("PRINCIPIA_PARTS_CHANGES") or str(paths.PARTS_CHANGES)
@@ -142,7 +143,7 @@ def slim(p):
 def our_ids():
     """Our note/part ids and landed file names (NOTES.md + log/watch.json), to spot pickups."""
     txt = paths.NOTES_MD.read_text(errors="replace")
-    ids = set(re.findall(r"\b(?:n-[0-9a-f]{10}|(?:lean|think|m)-[0-9a-f]{12})\b", txt))
+    ids = set(curie.OUR_ID.findall(txt))
     ids |= set(re.findall(r"Ledger/(\w{8,})\.lean", txt))
     try:
         ids |= set(json.load(open(paths.WATCH_JSON)).keys())
@@ -151,7 +152,7 @@ def our_ids():
     return ids
 
 
-NOTE_ID = re.compile(r"^n-[0-9a-f]{10}$")
+NOTE_ID = re.compile(rf"^{curie.NOTE_ID}$")
 
 
 def _authors_path():

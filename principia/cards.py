@@ -4,6 +4,7 @@ usage: principia lit cards [filters] [--json]      (same filters as work/result-
   --quantifier Q --map M --kind K --world-blind yes|no|unknown --paper KEY --refereed y|n
   --min-const X --max-const X [--role ROLE] --basis B --statement-source S --ocr Q
   --links --link-target ID --object RE --text RE --conditional --min-conf C --file F
+  --coverage direct|partial|corrected|refuted|open|any|none   (optional per-card coverage vs our Lean/notes)
 
 cards.jsonl is read from work/result-cards/ (the main checkout's when this is a worktree without one;
 $PRINCIPIA_CARDS overrides). Cards are indexed by paper_key, which equals the corpus record key; `lit corpus` and
@@ -19,6 +20,7 @@ from principia import flags, paths
 
 _CACHE = {}
 SHOW = 3
+COVERAGE = ("direct", "partial", "corrected", "refuted", "open")  # labels from allpapers-lean (docs/SOURCES.md)
 
 
 def cards_path():
@@ -87,6 +89,9 @@ def card_line(c):
     lk = ",".join(f"{x['relation']}:{x['target']}[{x['basis']}]" for x in c.get("project_links") or [])
     if lk:
         parts.append("links " + lk)
+    cov = c.get("coverage")
+    if cov:
+        parts.append(f"coverage {cov['label']} ({cov['level']})")
     return "card: " + " | ".join(parts)
 
 
@@ -112,6 +117,11 @@ def matches(c, a):
     if a.ocr and c.get("ocr_quality") != a.ocr: return False
     if a.conditional and not c.get("conditional_on"): return False
     if c.get("confidence", 0) < a.min_conf: return False
+    if a.coverage:
+        cov = (c.get("coverage") or {}).get("label")
+        if a.coverage == "any" and not cov: return False
+        if a.coverage == "none" and cov: return False
+        if a.coverage not in ("any", "none") and cov != a.coverage: return False
     if a.object and not any(re.search(a.object, o, re.I) for o in c.get("objects") or []): return False
     if a.text and not re.search(a.text, " ".join([c["claim"]] + (c.get("objects") or []) + (c.get("rosetta_terms") or [])), re.I): return False
     if a.min_const is not None or a.max_const is not None or a.role:
@@ -140,6 +150,8 @@ def parser():
     ap.add_argument("--text", help="regex on claim+objects+rosetta terms")
     ap.add_argument("--conditional", action="store_true")
     ap.add_argument("--min-conf", type=float, default=0)
+    ap.add_argument("--coverage", choices=COVERAGE + ("any", "none"),
+                    help="coverage label vs our Lean/notes (any = assessed, none = not assessed)")
     ap.add_argument("--file", help="cards.jsonl (default: work/result-cards/cards.jsonl)")
     ap.add_argument("--json", action="store_true")
     return ap
@@ -167,6 +179,9 @@ def main(argv=None):
         lk = ",".join(f"{x['relation']}:{x['target']}[{x['basis']}]" for x in c.get("project_links") or [])
         print(f"{c['paper_key']} {c['result_id']} [{c['kind']}/{c['map']}/{c['quantifier']}/wb={c['world_blind']}] {c['claim']}"
               + (f"\n    consts: {ks}" if ks else "") + (f"\n    links: {lk}" if lk else ""))
+        cov = c.get("coverage")
+        if cov:
+            print(f"    coverage: {cov['label']} ({cov['level']}: {', '.join(cov.get('targets') or []) or '-'}) {cov.get('gap', '')}")
     if not a.json:
         print(f"-- {n} card(s)")
     return 0

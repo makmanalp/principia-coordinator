@@ -78,7 +78,7 @@ LICENCES = {
     "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
     "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
 }
-RECORD_KEYS = ("id", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
+RECORD_KEYS = ("id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
                "links", "ids", "signals", "quality", "extra", "parent")
 EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "n_statements", "has_fulltext", "hop",
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
@@ -142,7 +142,7 @@ def public_record(row, links, key_terms=None):
     title = row["title"] or ""
     if src == "notes" and len(title) > NOTE_TITLE_MAX:
         title = title[:NOTE_TITLE_MAX - 3].rstrip() + "..."
-    rec = {"id": rid, "source": src, "kind": kind, "subkind": row["subkind"], "trust": row["trust"],
+    rec = {"id": rid, "cid": row["cid"] if "cid" in row.keys() else None, "source": src, "kind": kind, "subkind": row["subkind"], "trust": row["trust"],
            "status": row["status"], "title": _redact(title), "text": _redact(text), "url": row["url"], "date": row["date"],
            "authors": [a for a in json.loads(row["authors"] or "[]") if not EMAIL.search(str(a))],
            "tags": json.loads(row["tags"] or "[]"),
@@ -422,12 +422,14 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                 yr = sdb.year_of(date)
                 cur = db.execute(
                     "INSERT INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,signals,"
-                    "quality,local_only,extra,parent,grp,from_snapshot) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,1)",
+                    "quality,local_only,extra,parent,grp,from_snapshot,cid) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?,?,?,1,?)",
                     (r["id"], r["source"], r["kind"], r.get("subkind"), r.get("trust"), r.get("status", "n/a"),
                      r.get("title", ""), text[:unified.STORE_MAX], r.get("url"), date, yr, json.dumps(r.get("authors") or []),
                      json.dumps(r.get("tags") or []), json.dumps(r["ids"]) if r.get("ids") else None,
                      json.dumps(r["signals"]) if r.get("signals") else None, r.get("quality"), json.dumps(ex),
-                     r.get("parent"), r["id"]))
+                     r.get("parent"), r["id"], r.get("cid")))
+                if r.get("cid"):
+                    db.executemany("INSERT OR IGNORE INTO xref VALUES(?,?,?)", unified.xref_rows(r["cid"], r.get("ids")))
                 # FTS5's bm25 normalises by the whole row's length, and most snapshot rows are short (metadata only):
                 # a memo's full text in fts would bury its title match, so a work file is searched through body chunks
                 db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",

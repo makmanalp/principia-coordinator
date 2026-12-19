@@ -806,19 +806,17 @@ def _ndigits(s):
     return sum(c.isdigit() for c in s)
 
 
-_ID_SCHEMES = ("doi", "arxiv", "zbmath", "mr", "zenodo", "openalex", "isbn", "orcid", "hal")
 _BARE_ARXIV = re.compile(r"(?<![\w.])\d{2}(?:0[1-9]|1[0-2])\.\d{4,5}(?:v\d+)?(?![\w.]*\d)")  # 0910.1944 without the arXiv: prefix
 
 
 def mask_ids(text):
-    """text with arXiv ids, DOIs, Zbl/MR numbers, ISBNs, ORCIDs and SHA-like hex runs blanked out, so that
-    constants_of / NUM do not read '0910.1944', '10.4236' or '0567.10006' as numeric constants."""
-    from principia import idents
-    text = text or ""
-    spans = []
-    for name in _ID_SCHEMES:
-        spans += [m.span() for m in idents.SCHEMES[name].find.finditer(text)]
-    spans += [m.span() for m in _BARE_ARXIV.finditer(text)]
+    """text with every id blanked out (same length): the registry's CURIEs in any spelling (`arXiv:2611.39424`, `zbl:0820.11006`,
+    `PALOMAR-2026-12-13-000034`, DOIs, ORCIDs, ISBNs, Stacks tags, `n-...`; litkit.curie.spans), a bare arXiv-shaped
+    `0910.1944`, and SHA-like hex runs, so that constants_of / NUM do not read '0910.1944', '10.4236', '0567.10006' or
+    '2611.39424' as numeric constants."""
+    from principia.litkit import curie
+    text = curie.mask(text or "", urls=False)
+    spans = [m.span() for m in _BARE_ARXIV.finditer(text)]
     spans += [m.span() for m in re.finditer(r"\b[0-9a-f]{20,}\b", text, re.I)]
     if not spans:
         return text

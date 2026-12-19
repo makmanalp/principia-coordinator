@@ -15,6 +15,7 @@ Usage: principia chatwatch [--every 5] [--max 30]   (old path: python3 -I tools/
 import json, re, signal, sys, time, datetime
 
 from principia import api, config, paths
+from principia.litkit import curie
 
 STATE = str(paths.WATCH_STATE)
 
@@ -49,7 +50,7 @@ def load_state():
         return {}
 
 
-OURS_RE = re.compile(r"\b(?:n-[0-9a-f]{10}|(?:lean|think|m)-[0-9a-f]{12})\b|Ledger/(\w+)\.lean")
+OURS_RE = re.compile(rf"\b(?:{curie.NOTE_ID}|{curie.PART_ID})\b|Ledger/(\w+)\.lean")
 
 
 def our_refs():

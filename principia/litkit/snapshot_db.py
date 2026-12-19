@@ -46,7 +46,7 @@ VERSION = "1"
 SCHEMA = """
 CREATE TABLE records(rowid INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, source TEXT NOT NULL, kind TEXT, subkind TEXT,
   trust TEXT, status TEXT, title TEXT, text TEXT, url TEXT, date TEXT, year INTEGER, quality REAL, parent TEXT, grp TEXT,
-  authors TEXT, tags TEXT, ids TEXT, signals TEXT, extra TEXT);
+  authors TEXT, tags TEXT, ids TEXT, signals TEXT, extra TEXT, cid TEXT);
 CREATE TABLE ids(scheme TEXT NOT NULL, value TEXT NOT NULL, rid TEXT NOT NULL);
 CREATE TABLE authors(rid TEXT NOT NULL, pos INTEGER NOT NULL, name TEXT NOT NULL);
 CREATE TABLE tags(rid TEXT NOT NULL, tag TEXT NOT NULL);
@@ -59,6 +59,7 @@ CREATE INDEX records_year ON records(year);
 CREATE INDEX records_quality ON records(quality);
 CREATE INDEX records_grp ON records(grp);
 CREATE INDEX records_parent ON records(parent);
+CREATE INDEX records_cid ON records(cid);
 CREATE INDEX ids_scheme_value ON ids(scheme, value);
 CREATE INDEX ids_rid ON ids(rid);
 CREATE INDEX authors_name ON authors(name COLLATE NOCASE);
@@ -215,10 +216,10 @@ def build(blob, out, manifest=None, fts=True, log=say):
             year = year_of(date)
             tags = r.get("tags") or []
             db.execute("INSERT INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,quality,parent,"
-                       "authors,tags,ids,signals,extra) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       "authors,tags,ids,signals,extra,cid) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                        (r["id"], r["source"], r.get("kind"), r.get("subkind"), r.get("trust"), r.get("status"),
                         r.get("title"), r.get("text"), r.get("url"), date, year, r.get("quality"), r.get("parent"),
-                        _j(r.get("authors")), _j(tags), _j(r.get("ids")), _j(r.get("signals")), _j(r.get("extra"))))
+                        _j(r.get("authors")), _j(tags), _j(r.get("ids")), _j(r.get("signals")), _j(r.get("extra")), r.get("cid")))
             db.executemany("INSERT INTO ids VALUES(?,?,?)", id_rows(r))
             db.executemany("INSERT INTO authors VALUES(?,?,?)", author_rows(r))
             db.executemany("INSERT INTO tags VALUES(?,?)", tag_rows(r))

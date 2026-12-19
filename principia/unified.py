@@ -38,7 +38,7 @@ from principia import flags, idents, textfold
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
-SCHEMA_VERSION = "2"  # 2: body table detail=full (detail=column made bm25(body) 0 for every row, #296)
+SCHEMA_VERSION = "3"  # 3: records.cid (the record's own CURIE) and the xref table (#291); 2: body table detail=full (detail=column made bm25(body) 0 for every row, #296)
 SIGNALS_VERSION = "s5"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
 W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
 W_BODY, BODY_CAP = 0.1, 8.0  # W_BODY was 0.5 while body bm25 was always 0 (#296); 0.1: neutral on eval v2, 0.5 hurt prior
@@ -73,8 +73,10 @@ STOP = set("a an and are as at be by for from has have in is it its of on or tha
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS records(rowid INTEGER PRIMARY KEY, id TEXT UNIQUE, source TEXT, kind TEXT, subkind TEXT,
   trust TEXT, status TEXT, title TEXT, text TEXT, url TEXT, date TEXT, year INT, authors TEXT, tags TEXT, ids TEXT,
-  signals TEXT, quality REAL, local_only INT, extra TEXT, parent TEXT, grp TEXT, grp_weak INT DEFAULT 0, has_body INT DEFAULT 0);
+  signals TEXT, quality REAL, local_only INT, extra TEXT, parent TEXT, grp TEXT, grp_weak INT DEFAULT 0, has_body INT DEFAULT 0,
+  cid TEXT);
 CREATE INDEX IF NOT EXISTS rec_src ON records(source);
+CREATE INDEX IF NOT EXISTS rec_cid ON records(cid);
 CREATE INDEX IF NOT EXISTS rec_grp ON records(grp);
 CREATE INDEX IF NOT EXISTS rec_parent ON records(parent);
 CREATE TABLE IF NOT EXISTS links(src TEXT, rel TEXT, dst TEXT);
@@ -83,6 +85,8 @@ CREATE INDEX IF NOT EXISTS links_dst ON links(dst);
 CREATE TABLE IF NOT EXISTS idmap(scheme TEXT, value TEXT, rid TEXT);
 CREATE INDEX IF NOT EXISTS idmap_sv ON idmap(scheme, value);
 CREATE INDEX IF NOT EXISTS idmap_rid ON idmap(rid);
+CREATE TABLE IF NOT EXISTS xref(cid TEXT NOT NULL, rid TEXT NOT NULL, origin TEXT, PRIMARY KEY(cid, rid));
+CREATE INDEX IF NOT EXISTS xref_rid ON xref(rid);
 CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(title, text, statements, tags, tokenize='porter unicode61',
   content='', contentless_delete=1);
 CREATE VIRTUAL TABLE IF NOT EXISTS body USING fts5(text, tokenize='porter unicode61', content='', contentless_delete=1);
@@ -451,7 +455,7 @@ def demotion(signals_json):
 
 # ---------------------------------------------------------------------- internal sources
 NOTE_FTS_MAX = 60000  # notes are indexed nearly whole (the prior check must see terms and constants deep in long notes)
-NOTES_SIG = "pages4"  # srcsig of the notes source: bump to force one full re-ingest (extra fields changed)
+NOTES_SIG = "pages5"  # srcsig of the notes source: bump to force one full re-ingest (extra fields changed; pages5: ids masked before consts)
 NOTE_EXPORT_FIELDS = ("id", "title", "authors", "date", "channel", "key_terms")  # a public export may carry these (+ links to ids); never the text
 _LEAN_NAME = re.compile(r"\b[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)+\b")
 _FILE_EXT = ("md", "py", "lean", "json", "tsv", "txt", "toml", "sh", "tex", "pdf", "com", "org", "io", "net")
@@ -617,6 +621,27 @@ def _ids_of(rec):
     return ids
 
 
+_XREF_PREFIX = {"zbmath": "zbl", "github": "gh"}
+
+
+def xref_rows(cid, ids):
+    """[(cid, other CURIE, origin)]: the record's own id (`own`) and every external id it carries (`ext`), as CURIEs.
+    Schemes without a CURIE prefix (s2, orcid, lean: Lean names need a package) are left to idmap."""
+    from principia.litkit import curie
+    out, seen = [], set()
+    for sch, vs in sorted((ids or {}).items()):
+        for v in vs:
+            c = curie.decode(f"{_XREF_PREFIX.get(sch, sch)}:{v}") if sch != "principia" else curie.decode(v)
+            if c and c.prefix in curie.BY:
+                e = curie.encode(c)
+                if e not in seen:
+                    seen.add(e)
+                    out.append((cid, e, "own" if e == cid else "ext"))
+    if cid and cid not in seen:
+        out.insert(0, (cid, cid, "own"))
+    return out
+
+
 def _parent(rec):
     for l in rec.get("links") or []:
         if rec["source"] == "corpus" and l["rel"] == "part_of":
@@ -722,6 +747,7 @@ class Builder:
             qm = ",".join("?" * len(part))
             self.db.execute(f"DELETE FROM links WHERE src IN ({qm})", part)
             self.db.execute(f"DELETE FROM idmap WHERE rid IN ({qm})", part)
+            self.db.execute(f"DELETE FROM xref WHERE cid IN (SELECT cid FROM records WHERE id IN ({qm}))", part)
         self.db.execute(f"DELETE FROM records WHERE {where}", args)
         return rids
 
@@ -753,6 +779,8 @@ class Builder:
         s = self.signals(rec)
         ids = _ids_of(rec)
         q = quality(rec, s)
+        from principia.litsrc.base import cid_of
+        cid = rec.get("cid") or cid_of(rec["source"], rec["id"].split(":", 1)[1])
         yr = None
         if rec.get("date") and str(rec["date"])[:4].isdigit():
             yr = int(str(rec["date"])[:4])
@@ -761,12 +789,12 @@ class Builder:
             unified_parts.delete_where(self.db, "id=?", (rec["id"],))
         cur = self.db.execute(
             "INSERT OR REPLACE INTO records(id,source,kind,subkind,trust,status,title,text,url,date,year,authors,tags,ids,"
-            "signals,quality,local_only,extra,parent,grp) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "signals,quality,local_only,extra,parent,grp,cid) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (rec["id"], rec["source"], rec["kind"], rec["subkind"], rec["trust"], rec["status"], rec["title"],
              (rec["text"] or "")[:STORE_MAX], rec.get("url"), rec.get("date"), yr, json.dumps(rec.get("authors") or []),
              json.dumps(rec.get("tags") or []), json.dumps(ids) if ids else None, json.dumps(s) if any(s.values()) else None, q, int(bool(rec.get("local_only"))),
              json.dumps({k: v for k, v in (rec.get("extra") or {}).items() if v not in (None, "", [], {})}, default=str),
-             _parent(rec), rec["id"]))
+             _parent(rec), rec["id"], cid))
         rowid = cur.lastrowid
         ftitle, ftags = rec["title"] or "", " ".join(map(str, rec.get("tags") or []))
         if rec["kind"] == "formal" or rec.get("subkind") == "lean-file":
@@ -791,6 +819,8 @@ class Builder:
         rows = [(sch, v, rec["id"]) for sch, vs in ids.items() for v in vs]
         if rows:
             self.db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
+        if cid:
+            self.db.executemany("INSERT OR IGNORE INTO xref VALUES(?,?,?)", xref_rows(cid, ids))
         return rowid
 
     def add_body(self, rid, path, skip=0):
@@ -1648,7 +1678,7 @@ class Index:
         if not snippet:
             snippet = around(r["text"] or "", terms) if terms else (r["text"] or "")[:240]
             label = label or ("statement" if r["kind"] == "statement" else "text")
-        h = {"source": r["source"], "id": r["id"], "title": r["title"], "url": r["url"], "kind": r["kind"],
+        h = {"source": r["source"], "id": r["id"], "id_curie": r["cid"] if "cid" in r.keys() else None, "title": r["title"], "url": r["url"], "kind": r["kind"],
              "subkind": r["subkind"], "trust": r["trust"], "status": r["status"], "date": r["date"], "year": r["year"],
              "score": round(score, 3), "text_score": round(text_score, 3) if text_score is not None else None,
              "quality": r["quality"], "signals": sig, "red_flags": sig.get("red_flags") or [], "ids": idents.exportable(ids),

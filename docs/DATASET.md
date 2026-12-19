@@ -82,6 +82,7 @@ refuses to publish a file with a failing record.
 | field | type | meaning |
 |---|---|---|
 | `id` | string | `<source>:<native id>`, stable (`corpus:W2011112931`, `stacks:01ZM`, `stacks:lean:<name>`, `notes:n-…`) |
+| `cid` | string | the record's own canonical id, a CURIE (`openalex:W…`, `doi:…`, `arxiv:…`, `lean:<package>:<name>`, `stacks:<tag>`, `principia:note:n-…`, …); `id` stays the stable `<source>:<native id>`. Decode and encode with [`litkit/curie.py`](../principia/litkit/curie.py) |
 | `source` | string | one of the 13 sources above |
 | `kind`, `subkind` | string | what the thing is (see Cleaning) |
 | `trust` | string | who vouches for it |
@@ -115,6 +116,7 @@ The full snapshot gives roughly a 160 MB database in about 15 s (estimated from 
 |---|---|
 | `records` (`id` unique) | one row per record; nested values (`authors`, `tags`, `ids`, `signals`, `extra`) as JSON text; `year` from `date`; `grp` = same-paper group |
 | `records_source_kind` (source, kind, subkind), `records_year`, `records_quality`, `records_grp`, `records_parent` | the usual filters, twin groups, folding Lean declarations into their tag |
+| `records.cid`, `records_cid` | the record's own CURIE |
 | `ids` (scheme, value, rid); `ids_scheme_value`, `ids_rid` | look up by DOI, arXiv id, OpenAlex id, Lean name, Stacks tag, ... |
 | `authors` (rid, pos, name); `authors_name` (NOCASE), `authors_rid` | papers by an author, co-authors |
 | `tags` (rid, tag); `tags_tag` | by topic or keyword |
@@ -143,6 +145,7 @@ tables come from `SCHEMA` in [`principia/unified.py`](../principia/unified.py):
 |---|---|
 | `records` (+ `rec_src`, `rec_grp`, `rec_parent`) | core fields, JSON columns, `grp`/`grp_weak` dedupe groups, `from_snapshot`, `has_body` |
 | `links` (`links_src`, `links_dst`), `idmap` (`idmap_sv`, `idmap_rid`) | edges and the id lookup (rows built by the same code as the standalone `links` and `ids` tables; `idmap` is the standalone `ids`, the index's older name) |
+| `xref` (cid, rid, origin), `xref_rid` | the record's CURIE and every external id it carries as CURIEs (`own` = the cid itself, `ext` = the others); `cid` is also a column of `records` |
 | `fts` (contentless FTS5: title, text, statements, tags), `fts_voc` | the main ranking (bm25 with field weights) |
 | `body` + `chunks` (`chunks_rid`, `chunks_path`) | paper and memo bodies as chunks (local data only; text read back from the file) |
 | `files`, `srcsig`, `notepages`, `notepage_ids`, `meta` | incremental build bookkeeping and snapshot info |

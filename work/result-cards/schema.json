@@ -1,6 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "title": "Collatz result card v2",
+ "title": "Collatz result card v2 (+ optional coverage)",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -207,6 +207,55 @@
     "fair",
     "poor"
    ]
+  },
+  "coverage": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "level",
+    "targets",
+    "gap"
+   ],
+   "description": "Optional. How far our own Lean or notes cover THIS statement as printed (labels from allpapers-lean, docs/SOURCES.md). Absent = not assessed. Set only from a read of both sides; never guess.",
+   "properties": {
+    "label": {
+     "enum": [
+      "direct",
+      "partial",
+      "corrected",
+      "refuted",
+      "open"
+     ],
+     "description": "direct=proved as printed (same objects, quantifiers, no extra hypotheses); partial=proved with different hypotheses, a weaker conclusion or rate, a special case, or under a named hypothesis; corrected=printed statement is wrong but a repaired version is proved (gap says the repair); refuted=false as printed, with a checked counterexample (a failed proof attempt is not a refutation); open=assessed, neither proved nor refuted by us"
+    },
+    "level": {
+     "enum": [
+      "lean",
+      "notes"
+     ],
+     "description": "lean=a landed Lean declaration (kernel-checked); notes=a paper argument or computation in our notes only"
+    },
+    "targets": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Lean declaration names and/or note ids that carry the coverage (empty for open)"
+    },
+    "gap": {
+     "type": "string",
+     "description": "one sentence: what differs from the printed statement, or what is missing; 'none' for direct"
+    },
+    "source": {
+     "type": "string",
+     "description": "where the comparison was made (note id, memo path, review)"
+    },
+    "date": {
+     "type": "string",
+     "description": "YYYY-MM-DD of the assessment"
+    }
+   }
   }
  }
 }

@@ -51,14 +51,44 @@ class Status:
         return self.state != "missing"
 
 
-CORE = ("id", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "alt_urls", "date", "updated",
+CORE = ("id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "alt_urls", "date", "updated",
         "authors", "tags", "links", "local_only", "provenance", "extra")
+
+
+def cid_of(source, native_id):
+    """The record's own canonical id (a CURIE, litkit.curie) from its source and native id, or None when the native id is not
+    one the registry knows. Pure and stable: a record's cid never depends on the other records. A paper's numbered
+    statement keeps its paper's id plus `#label`; Lean declarations name their package (`lean:stacks-axiom:...`)."""
+    from principia.litkit import curie
+    n = str(native_id)
+    if source == "corpus":
+        head, _, frag = n.partition("#")
+        pre, _, rest = head.partition(":")
+        scheme = {"doi": "doi", "ax": "arxiv", "hal": "hal", "oa": "openalex"}.get(pre)
+        c = (f"{scheme}:{rest}" if scheme else f"openalex:{head}") + (f"#{frag}" if frag else "")
+    elif source == "notes":
+        c = f"principia:note:{n}"
+    elif source == "work":
+        c = f"principia:file:{n}"
+    elif source == "oam":
+        c = "oam:" + n.removeprefix("preprints/")
+    elif source == "stacks":
+        c = "lean:stacks-axiom:" + n[5:] if n.startswith("lean:") else f"stacks:{n}"
+    elif source == "fc":
+        rel, _, name = n.partition(":")
+        c = f"lean:fc:{rel.removesuffix('.lean')}#{name}" if name else None
+    elif source == "reservoir":
+        c = f"gh:{n}"
+    else:
+        c = f"{source}:{n}"
+    d = curie.decode(c) if c else None
+    return curie.encode(d) if d else None
 
 
 def record(source, native_id, kind, subkind, *, trust="", status="n/a", title="", text="", url=None, alt_urls=None,
            date=None, updated=None, authors=(), tags=(), links=(), local_only=False, provenance=None, extra=None):
     """One unified-index record (RECORDS.md core fields; every key always present)."""
-    return {"id": f"{source}:{native_id}", "source": source, "kind": kind, "subkind": subkind, "trust": trust,
+    return {"id": f"{source}:{native_id}", "cid": cid_of(source, native_id), "source": source, "kind": kind, "subkind": subkind, "trust": trust,
             "status": status, "title": title or "", "text": text or "", "url": url, "alt_urls": dict(alt_urls or {}),
             "date": date, "updated": updated, "authors": list(authors or ()), "tags": list(tags or ()),
             "links": [{"rel": r, "target": t} for r, t in links], "local_only": bool(local_only),

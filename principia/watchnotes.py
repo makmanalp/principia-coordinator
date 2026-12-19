@@ -17,10 +17,11 @@ import pathlib
 import datetime, json, os, re, sys
 
 from principia import paths
+from principia.litkit import curie
 
 ROOT = str(paths.ROOT)
 PATH = str(paths.WATCH_JSON)
-NID = re.compile(r"^n-[0-9a-f]{10}$")
+NID = re.compile(rf"^{curie.NOTE_ID}$")
 
 
 def load():

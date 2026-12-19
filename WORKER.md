@@ -82,6 +82,8 @@ JOY <one thing you enjoyed or found beautiful>          (optional)
 - Breadcrumbs on logical strength are worth flagging in your NOTE line: a sub-statement that encodes computation (Conway-style), a reduction from a halting-type problem, or conversely a piece that is decidable / finitely checkable.
 - Delegate constructive tasks ("find/prove a route that could work"), never tasks whose only aim is to rule a direction out. Delegation works from a held part or one you finished in the last 7 days. Opus/Fable may take any part, rank included (report it if a claim is refused). Hold-free workers can't delegate ("Unknown part"): `./p backlog add <lean|thinking|review> "<title>" --src <n-id> --draft <file>`, drafts in `work/<dir>/delegate_drafts.txt`, posted in agent #general as proposals. If your note asks someone a question: `./p watchlist add <n-id> "<topic>" --asks "<who>"`.
 
+- Critic/referee runs: follow the five-block template in `.claude/agents/research.md` (frozen intake, numbered obligations, an independent finite check, negative controls, separate verdicts). A failed proof attempt is not a refutation. If the statement comes from a paper with a result card, report its coverage label (direct / partial / corrected / refuted / open) in NOTE; the coordinator applies it to the card.
+
 ## 7. Lean track
 
 - Before your first check, skim `docs/LEAN-GOTCHAS.md` (timeouts, missing lemmas, landing-only traps).

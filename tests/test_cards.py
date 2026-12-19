@@ -99,3 +99,49 @@ def test_build_public_cards(tmp_path, monkeypatch):
     assert len(pub["W1"]["cards"]) == 5 and pub["W3"]["cards"] == []
     rows = [l.split("\t") for l in pathlib.Path(corp / "papers.tsv").read_text().splitlines()]
     assert rows[0][-1] == "n_cards" and {r[1]: r[-1] for r in rows[1:]}["W1"] == "5"
+
+
+COV = {"label": "partial", "level": "lean", "targets": ["Foo.bar"], "gap": "only under a named hypothesis"}
+
+
+def test_coverage_filter_and_line(tmp_path, monkeypatch, capsys):
+    p = tmp_path / "cards.jsonl"
+    p.write_text("\n".join(json.dumps(c) for c in [card("W1", "Thm 1", coverage=COV), card("W1", "Thm 2")]))
+    monkeypatch.setenv("PRINCIPIA_CARDS", str(p))
+    cards._CACHE.clear()
+    assert "coverage partial (lean)" in cards.card_line(card("W1", "Thm 1", coverage=COV))
+    assert "coverage" not in cards.card_line(card("W1", "Thm 2"))
+    for flag, n in (("partial", 1), ("any", 1), ("none", 1), ("direct", 0)):
+        lit.main(["cards", "--coverage", flag])
+        assert f"-- {n} card(s)" in capsys.readouterr().out, flag
+    lit.main(["cards", "--coverage", "partial"])
+    assert "coverage: partial (lean: Foo.bar) only under" in capsys.readouterr().out
+
+
+VALIDATE = Path(__file__).resolve().parent.parent / "work" / "result-cards" / "validate.py"
+
+
+def _validate(path):
+    import subprocess, sys
+    return subprocess.run([sys.executable, "-I", str(VALIDATE), str(path)], capture_output=True, text=True)
+
+
+def test_repo_cards_validate_against_schema():
+    # the shipped cards (incl. the coverage worked example) must pass the schema
+    r = _validate(VALIDATE.parent / "cards.jsonl")
+    assert r.returncode == 0, r.stdout[-2000:]
+
+
+@pytest.mark.parametrize("cov,ok", [
+    (COV, True),
+    (dict(COV, label="proved"), False),          # not one of the five labels
+    ({k: v for k, v in COV.items() if k != "gap"}, False),  # gap is required
+    (dict(COV, level="paper"), False),
+    (dict(COV, extra=1), False),
+])
+def test_coverage_schema(tmp_path, cov, ok):
+    c = json.loads(VALIDATE.parent.joinpath("cards.jsonl").read_text().splitlines()[0])
+    c["coverage"] = cov
+    p = tmp_path / "c.jsonl"
+    p.write_text(json.dumps(c))
+    assert (_validate(p).returncode == 0) is ok

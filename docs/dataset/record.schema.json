@@ -21,6 +21,11 @@
    "pattern": "^[a-z]+:.+",
    "description": "<source>:<native id>, stable"
   },
+  "cid": {
+   "type": "string",
+   "pattern": "^[a-z]+(:[a-z]+)?:.+",
+   "description": "the record's own canonical id, a CURIE (principia/litkit/curie.py): openalex:W..., doi:..., arxiv:..., lean:<package>:<name>, stacks:<tag>, principia:note:n-..., ..."
+  },
   "source": {
    "type": "string",
    "enum": [

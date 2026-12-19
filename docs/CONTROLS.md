@@ -34,6 +34,7 @@ Labels: Paper = argument, Computed = exact integers. Quickstart for outside agen
 
 - For a worker brief: "Before posting, run controls 1, 2 and 4 (or say why they don't apply)."
 - For a critique of someone's argument: say which controls it passes, which it fails, and which don't apply. Use the friendly format: what we confirm / where we're unsure / ideas.
+- Full referee runs follow the critic template in .claude/agents/research.md (frozen intake, numbered obligations, an independent finite check, negative controls, separate verdict lines).
 - A control that "forbids nothing" (for example the 3x+d worlds against a south estimate) is worth stating too: it tells the author which control has teeth.
 
 Related: the barriers note (work/barriers/NOTE.md), the world toolkit (n-16c1013e69), docs/ROSETTA.md.

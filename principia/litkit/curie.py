@@ -1,0 +1,286 @@
+"""One canonical id for every thing: a CURIE `prefix:local` from a single registry (design: work/lit-design/IDS-WORKS-CONCEPTS.md, sec. 1).
+
+  decode(text) -> Curie or None     anything we accept: a CURIE in any alias or case, a URL, a bare n-/part id, a bare DOI
+  encode(c)    -> "prefix:local"    the one canonical spelling (never an alias, no version)
+  url(c)       -> str or None       where the thing lives on the web
+  display(c)   -> str               short form for tables and notes: `n-ad11718588` for a note, else the CURIE
+  spans(text)  -> [(a, b, Curie)]   every id inside running text (to mask them before reading numbers, say)
+
+`decode(encode(c)) == c` for every id (the version is not identity: it is kept on the Curie but never encoded). Built on
+litkit.idents: its normalisers do the per-scheme work (case, URL forms, version splits), this module adds the prefix registry,
+the sub-prefixes of our own namespaces (`principia:note`, `principia:part`, `principia:file`), `lean:<package>:<Decl>`, fragments
+(`openalex:W123#4.5` is statement 4.5 of that paper) and the ids we mint (`work:`, `concept:`) or compute (`num:`).
+
+Rules: lower-case prefixes; the local part is normalised per prefix (DOI lower, OpenAlex upper, Stacks tags upper); the arXiv DOI
+`10.48550/arXiv.X` is the arXiv id; `n-...` and bare part ids decode to `principia:note:` / `principia:part:` (agents keep writing
+`n-...`); bare forms are accepted only where they cannot be prose (a DOI, an arXiv id typed alone, `n-...`). Junk is None:
+`0.84`, `foo:bar`, `1234`.
+"""
+import re
+from collections import namedtuple
+
+from principia.litkit import idents
+
+Curie = namedtuple("Curie", "prefix local version fragment", defaults=("", ""))
+Prefix = namedtuple("Prefix", "name kind norm pattern url aliases frag")
+
+
+def _same(v):
+    return v.strip()
+
+
+def _lower(v):
+    return v.strip().lower()
+
+
+def _upper(v):
+    return v.strip().upper()
+
+
+def _openalex(v):
+    m = re.fullmatch(r"([WACSIFwacsif]\d{4,12})", v.strip())
+    return m.group(1).upper() if m else None
+
+
+def _num(v):
+    """num:0.84 and num:n0p84 are one token (numtok's canonical token: n + digits, `p` for the point, no trailing zeros)."""
+    v = v.strip().lower()
+    m = re.fullmatch(r"(\d+)\.(\d+)", v)
+    if m:
+        frac = m.group(2).rstrip("0")
+        return f"n{m.group(1)}p{frac}" if frac else f"n{m.group(1)}"
+    return v
+
+
+def _gh(v):
+    return idents.norm_github("github.com/" + v.strip())
+
+
+def _norm_lean(v):
+    pkg, _, decl = v.strip().rpartition(":")
+    return f"{pkg}:{decl}" if pkg and decl else None
+
+
+def _re(p):
+    return re.compile(rf"(?:{p})\Z")
+
+
+def _P(name, kind, norm, pattern=None, url=None, aliases=(), frag=False):
+    return Prefix(name, kind, norm, _re(pattern) if pattern else None, url, tuple(aliases), frag)
+
+
+# kind: manifestation (a copy of a work) | statement | formal | internal | work | concept | token
+# frag: the local may end in `#<label>` (a numbered statement inside a paper)
+REGISTRY = [
+    _P("doi", "manifestation", idents.norm_doi, r"10\.\d{4,9}/\S+", "https://doi.org/{}", ("DOI",), True),
+    _P("arxiv", "manifestation", idents.norm_arxiv, None, "https://arxiv.org/abs/{}", ("arXiv", "ax"), True),
+    _P("openalex", "manifestation", _openalex, r"[WACSIF]\d{4,12}", "https://openalex.org/{}", ("oa",), True),
+    _P("zbl", "manifestation", idents.norm_zbmath, r"\d{3,4}\.\d{5}", "https://zbmath.org/?q=an:{}", ("zbmath",)),
+    _P("mr", "manifestation", idents.norm_mr, r"[1-9]\d{4,7}", "https://mathscinet.ams.org/mathscinet-getitem?mr=MR{}"),
+    _P("zenodo", "manifestation", idents.norm_zenodo, None, "https://zenodo.org/records/{}"),
+    _P("hal", "manifestation", idents.norm_hal, None, "https://hal.science/{}", frag=True),
+    _P("isbn", "manifestation", idents.norm_isbn, None, None),
+    _P("hexagon", "manifestation", _same, r"\d{4}\.\d{5}", "https://hexagonmath.org/{}", ("hex",)),
+    _P("ccc", "manifestation", _same, r"[A-Za-z][\w\-]*"),
+    _P("oam", "manifestation", _same, r"\S+", "https://github.com/openai/math/tree/main/preprints/{}"),
+    _P("palomar", "manifestation", _same, r"\d{4}-\d{2}-\d{2}-\d{6}"),
+    _P("rst", "manifestation", _same, r"[a-z]+_\d+", "https://rstation.ai/papers/{}"),
+    _P("library", "manifestation", _lower, r"[a-z0-9][a-z0-9_.\-]*", None, ("lib",)),
+    _P("url", "manifestation", idents.norm_url, r"https?://\S+", "{}"),
+    _P("pa", "manifestation", _same, r"[\w./\-~%]+"),
+    # statements, formal objects, problems
+    _P("stacks", "statement", idents.norm_stacks, r"0[0-9A-Z]{3}", "https://stacks.math.columbia.edu/tag/{}", ("tag",)),
+    _P("oeis", "statement", idents.norm_oeis, r"A\d{6}", "https://oeis.org/{}"),
+    _P("atlas", "statement", _same, r"[A-Za-z][\w\-]*(?::[\w\-]+)?"),
+    _P("sc", "statement", _same, r"\S+"),
+    _P("md", "statement", _same, r"\S+"),
+    _P("aac", "statement", _same, r"[a-z]+:\S+"),
+    _P("fc", "formal", _same, r"\S+"),
+    _P("lean", "formal", _norm_lean, r"(?:palomar:[A-Za-z0-9_.\-]+|[a-z][a-z0-9\-]*):[^\s:]+"),  # lean:<package>:<Decl>
+    _P("gh", "formal", _gh, r"[a-z0-9][\w.\-]*/[\w.\-]+", "https://github.com/{}", ("github",)),
+    # our own
+    _P("principia:note", "internal", _same, r"n-[0-9a-f]{10}", "https://principia-math.com/notes/{}", ("n",)),
+    _P("principia:part", "internal", _same, r"(?:m|lean|think)-[0-9a-f]{12}"),
+    _P("principia:file", "internal", _same, r"[^\s#:]+"),
+    _P("work", "work", _lower, r"[0-9a-hjkmnp-tv-z]{7}"),   # minted, 7 chars of Crockford base32
+    _P("concept", "concept", _lower, r"[a-z0-9]+(?:-[a-z0-9]+)*"),
+    _P("wikidata", "concept", _upper, r"Q\d+", "https://www.wikidata.org/wiki/{}", ("wd",)),
+    _P("num", "token", _num, r"n\d+(?:p\d+)?"),
+]
+BY = {p.name: p for p in REGISTRY}
+ALIAS = {a.lower(): p.name for p in REGISTRY for a in p.aliases + (p.name,)}
+KINDS = sorted({p.kind for p in REGISTRY})
+
+_DOI_VER = re.compile(r"^(10\.20944/preprints\d+\.\d+|10\.22541/au\.\d+)\.(v\d+)$|^(10\.21203/rs\.3\.rs-\d+)/(v\d+)$", re.I)
+_FRAG = re.compile(r"[\w.\-]+")
+NOTE_ID = r"n-[0-9a-f]{10}"                       # the pattern strings other modules embed in their own regexes
+PART_ID = r"(?:m|lean|think)-[0-9a-f]{12}"
+OUR_ID = re.compile(rf"\b(?:{NOTE_ID}|{PART_ID})\b")  # a note or part id inside running text
+_NOTE = re.compile(NOTE_ID)
+_PART = re.compile(PART_ID)
+_PREFIXED = re.compile(r"([A-Za-z][A-Za-z0-9]*)(?::([a-z]+))?:\s*(\S.*)", re.S)
+
+
+def _split_version(name, local):
+    """-> (local without version, version) or (None, '') when the local part is not that kind of id."""
+    if name == "arxiv":
+        r = idents.arxiv_split(local)
+        return (r[0], r[1]) if r else (None, "")
+    if name == "doi":
+        m = _DOI_VER.match(local.strip())
+        if m:
+            return (m.group(1) or m.group(3)).lower(), (m.group(2) or m.group(4)).lower()
+    return local, ""
+
+
+def _make(name, local):
+    if name == "doi" and local.strip().lower().startswith("10.48550/arxiv."):
+        name, local = "arxiv", local.strip()[len("10.48550/arxiv."):]  # the arXiv DOI is the arXiv id
+    p = BY[name]
+    local = local.strip()
+    if not local or (re.search(r"\s", local) and name != "isbn"):
+        return None
+    frag = ""
+    if p.frag and "#" in local:
+        local, _, frag = local.partition("#")
+        if not _FRAG.fullmatch(frag):
+            return None
+    local, ver = _split_version(name, local)
+    if local is None:
+        return None
+    v = p.norm(local)
+    if not v or (p.pattern and not p.pattern.match(v)):
+        return None
+    if name == "palomar" and v.upper().startswith("PALOMAR-"):
+        return None
+    return Curie(name, v, ver, frag)
+
+
+def decode(text):
+    """Anything we accept -> Curie, or None when it is not an id (`0.84`, `foo:bar`, bare `1234`)."""
+    t = (text or "").strip().strip("`<>")
+    if not t:
+        return None
+    if _NOTE.fullmatch(t):
+        return Curie("principia:note", t)
+    if _PART.fullmatch(t):
+        return Curie("principia:part", t)
+    low = t.lower()
+    if low.startswith(("http:", "https:")):
+        return _from_idents(t)
+    m = _PREFIXED.fullmatch(t)
+    if m:
+        pre = m.group(1).lower() + (":" + m.group(2) if m.group(2) else "")
+        name, local = ALIAS.get(pre), m.group(3)
+        if name is None and m.group(2):  # `aac:bridge:Name`, `lean:fc:Name`: the second segment belongs to the local part
+            name, local = ALIAS.get(m.group(1).lower()), m.group(2) + ":" + m.group(3)
+        if name is None:
+            return None
+        if name == "palomar" and local.upper().startswith("PALOMAR-"):
+            local = local[8:]
+        return _make(name, local)
+    if low.startswith("palomar-"):
+        return _make("palomar", t[8:])
+    return _from_idents(t)
+
+
+def _from_idents(t):
+    p = idents.parse(t)  # URLs, bare DOIs, bare arXiv ids, `Zbl 0820.11006`, ORCID ...
+    if not p:
+        return None
+    sch, v = p
+    sch = {"zbmath": "zbl", "github": "gh"}.get(sch, sch)
+    if sch == "principia":
+        sch = "principia:note" if v.startswith("n-") else "principia:part"
+    if sch == "doi" and v.startswith("10.48550/arxiv."):
+        sch = "arxiv"
+    if sch == "url":
+        return _make("url", t)
+    if sch not in BY:
+        return None
+    if sch == "doi":
+        return _make("doi", t)  # keeps versions and fragments out of the DOI path as _make sees them
+    return _make(sch, v)
+
+
+def encode(c, version=False):
+    """The canonical string. `version=True` appends the version (`arxiv:1909.03562v2`, `doi:...v7`) for display only."""
+    s = f"{c.prefix}:{c.local}"
+    if version and c.version:
+        s += c.version if c.prefix == "arxiv" else "." + c.version
+    return s + (f"#{c.fragment}" if c.fragment else "")
+
+
+def url(c):
+    u = BY[c.prefix].url
+    return u.format(c.local) if u else None
+
+
+def display(c):
+    """`n-ad11718588` for a note, the bare part id for a part, else the CURIE: what a table or a note should show."""
+    return c.local if c.prefix in ("principia:note", "principia:part") else encode(c)
+
+
+def kind(c):
+    return BY[c.prefix].kind
+
+
+def is_curie(text):
+    return decode(text) is not None
+
+
+# ---------------------------------------------------------------------- ids inside running text
+_CAND = re.compile(r"(?<![\w.])((?:[A-Za-z][A-Za-z0-9]*)(?::[a-z]+)?:\s?[^\s,;\"“”<>()\[\]{}|]+)")
+_BARE = re.compile(rf"(?<![\w-])(?:{NOTE_ID}|{PART_ID}|PALOMAR-\d{{4}}-\d{{2}}-\d{{2}}-\d{{6}})(?![\w-])")
+_TRIM = ".,;:'\"”’)]}>"
+
+
+def spans(text, urls=True):
+    """[(start, end, Curie)] for every id in the text, in order and without overlaps: ids with any alias prefix
+    (`zbl:0820.11006`, `hexagon:2612.03291`, `PALOMAR-2026-12-13-000034`), DOIs and arXiv/OEIS/Stacks/... forms and
+    URLs (the registry finders of litkit.idents), bare `n-...` and part ids. A bare `1234.5678` is not an id in running text."""
+    text = text or ""
+    found = []
+    for name, s in idents.SCHEMES.items():
+        if name == "email" or (name == "url" and not urls):
+            continue
+        for m in s.find.finditer(text):
+            c = decode(m.group(0)) or (decode(f"{name}:{m.group(0)}") if name not in ("url", "lean") else None)
+            if c:
+                found.append((m.start(), m.end(), c))
+    for m in _CAND.finditer(text):
+        cand = m.group(1)
+        while cand:
+            c = decode(cand)
+            if c:
+                found.append((m.start(1), m.start(1) + len(cand), c))
+                break
+            if cand[-1] not in _TRIM:
+                break
+            cand = cand[:-1]
+    for m in _BARE.finditer(text):
+        c = decode(m.group(0))
+        if c:
+            found.append((m.start(), m.end(), c))
+    found.sort(key=lambda x: (x[0], -(x[1] - x[0])))
+    out, end = [], -1
+    for a, b, c in found:
+        if a >= end:
+            out.append((a, b, c))
+            end = b
+        elif b > end and out and c.prefix == out[-1][2].prefix:
+            out[-1] = (out[-1][0], b, out[-1][2])
+            end = b
+    return out
+
+
+def mask(text, urls=True):
+    """The text with every id span replaced by spaces (same length)."""
+    text = text or ""
+    ss = spans(text, urls)
+    if not ss:
+        return text
+    out = list(text)
+    for a, b, _ in ss:
+        out[a:b] = " " * (b - a)
+    return "".join(out)
