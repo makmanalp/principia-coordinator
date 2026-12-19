@@ -1,4 +1,4 @@
-"""Works linker: groups the index's manifestations (source records) into works. Offline, read-only, not used by search yet.
+"""Works linker: groups the index's manifestations (source records) into works. Offline, read-only; search reads the ledger through `membership()` (one hit per work).
 
 Design: work/lit-design/IDS-WORKS-CONCEPTS.md sections 2.3 and 2.4 (migration steps 4 and 5).
 
@@ -824,6 +824,70 @@ def write_queue(path: Path, res: Result, titles: dict[str, str] | None = None) -
 # ----------------------------------------------------------------------------------------------- driver and CLI
 def lit_dir() -> Path:
     return paths.ROOT / "work" / "lit"
+
+
+# ----------------------------------------------------------------------------------------------- membership (search side)
+ROLE_RANK = {
+    "vor": 0,
+    "preprint": 1,
+    "reprint": 2,
+    "card": 3,
+    "webpage": 4,
+}  # which copy heads a work's hit
+
+
+def ledger_path() -> Path:
+    """The ledger file: this checkout's own, else the data root's (a sparse worktree may lack work/lit)."""
+    own = lit_dir() / "works.tsv"
+    if own.exists():
+        return own
+    return paths.data_root() / "work" / "lit" / "works.tsv"
+
+
+class Membership:
+    """rid -> work (and role) from the ledger, read once. Search collapses hits on `work_of`; `members` lists a work's
+    copies. An empty Membership (no ledger) collapses nothing, so callers fall back to the index's own grouping."""
+
+    def __init__(self, rows: Iterable[Row] = ()) -> None:
+        self.work: dict[str, str] = {}
+        self.role: dict[str, str] = {}
+        self.members: dict[str, list[str]] = {}
+        for r in rows:
+            self.work[r.rid] = r.work
+            self.role[r.rid] = r.role
+            self.members.setdefault(r.work, []).append(r.rid)
+
+    def __bool__(self) -> bool:
+        return bool(self.work)
+
+    def work_of(self, rid: str) -> str | None:
+        return self.work.get(rid)
+
+    def rank(self, rid: str) -> int:
+        """Display preference of a copy (lower heads the work): vor, preprint, reprint, card, webpage."""
+        return ROLE_RANK.get(self.role.get(rid, ""), 5)
+
+    def siblings(self, rid: str) -> list[str]:
+        w = self.work.get(rid)
+        return [m for m in self.members.get(w or "", []) if m != rid]
+
+
+_MEMBERS: dict[str, tuple[int, Membership]] = {}
+
+
+def membership(path: Path | str | None = None) -> Membership:
+    """The ledger as a Membership, cached per file and mtime. Missing file: an empty Membership."""
+    p = Path(path) if path else ledger_path()
+    try:
+        mt = p.stat().st_mtime_ns
+    except OSError:
+        return Membership()
+    hit = _MEMBERS.get(str(p))
+    if hit and hit[0] == mt:
+        return hit[1]
+    m = Membership(read_ledger(p))
+    _MEMBERS[str(p)] = (mt, m)
+    return m
 
 
 def build(

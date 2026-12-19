@@ -15,7 +15,7 @@ is then ignored at search time). Search: used by default when the index holds th
 """
 import contextlib
 import math
-import re  # noqa: F401
+import re
 import sqlite3
 
 from principia import flags, numtok
@@ -206,6 +206,17 @@ def pops_for(ix, f):
     return [p for p in POPS if p in pops]
 
 
+def _squash(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def title_copy(title: str | None, text: str | None) -> bool:
+    """True when a record's text only repeats its title (the author, year and venue the title carries aside), however
+    the math is written: '$3x+1$' and '3x + 1' compare equal."""
+    t = _squash(text)
+    return bool(t) and t in _squash(title)
+
+
 def _field_rows(ix, pop, field, expr, where, args, k):
     t = tab(pop, field)
     chunked = pop == "note" and field == "text"
@@ -220,8 +231,14 @@ def _field_rows(ix, pop, field, expr, where, args, k):
                 best[rec] = sc
         return sorted(best.items(), key=lambda kv: -kv[1])[:k]
     else:
-        sql = (f"SELECT {t}.rowid, -bm25({t}) AS s FROM {t} " + f"JOIN records r ON r.rowid={t}.rowid "
+        sql = (f"SELECT {t}.rowid, -bm25({t}) AS s, r.title, r.text FROM {t} " + f"JOIN records r ON r.rowid={t}.rowid "
                + f"WHERE {t} MATCH ?" + "".join(" AND " + w for w in where) + f" ORDER BY bm25({t}) LIMIT ?")
+        rows = ix.db.execute(sql, (expr, *args, k)).fetchall()
+        if field == "text" and pop in ("paper", "web"):
+            # a work whose whole "text" is its own title (no abstract: Korec 1994) would count the title match twice, and its
+            # one-line field is so short that bm25 length normalisation rates it far above a real abstract
+            rows = [r for r in rows if not title_copy(r[2], r[3])]
+        return [(r[0], r[1]) for r in rows]
     return ix.db.execute(sql, (expr, *args, k)).fetchall()
 
 

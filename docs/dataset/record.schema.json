@@ -33,6 +33,7 @@
     "atlas",
     "ccc",
     "corpus",
+    "erd",
     "fc",
     "md",
     "notes",
@@ -128,7 +129,8 @@
        "cited_by",
        "uses",
        "solves",
-       "claims"
+       "claims",
+       "bears_on"
       ]
      },
      "target": {
@@ -359,6 +361,29 @@
     },
     "isbn": {
      "type": "string"
+    },
+    "claim": {
+     "type": "string",
+     "description": "erd claim pages: proved | disproved | none"
+    },
+    "evidence": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "erd claim pages: checks that happened (reviewed, refereed, formalized)"
+    },
+    "problem": {
+     "type": "string",
+     "description": "erd claim pages: the problem page the claim is filed under"
+    },
+    "published": {
+     "type": "string",
+     "description": "erd claim pages: date the result was published"
+    },
+    "year": {
+     "type": "string",
+     "description": "erd library cards: year read from the card name"
     },
     "cited_by_count": {
      "type": "integer",

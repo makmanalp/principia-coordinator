@@ -54,7 +54,8 @@ CHECK_EVERY = 86400  # seconds between "is there a newer snapshot?" checks of a 
 # content (record text) ships only for these sources; every other source ships metadata only
 TEXT_OK = {"corpus": "abstract (paper records only)", "fc": "Lean docstring", "aac": "our own card text",
            "sc": "entry summary", "oam": "manuscript text (mostly empty)",
-           "atlas": "statement text (shared with the author's permission)"}
+           "atlas": "statement text (shared with the author's permission)",
+           "erd": "page text (CC-BY-4.0, with attribution)"}
 LICENCES = {
     "corpus": dict(licence="metadata; abstracts as already published in work/corpus/index_public.jsonl",
                    content="abstracts of paper records; extracted statements and full text are not included"),
@@ -68,6 +69,9 @@ LICENCES = {
                    content="none: tag, title, chapter, status and Lean declaration names only"),
     "sc": dict(licence="MIT", url="https://github.com/1337isnot1337/solved-conjectures",
                attribution="solved-conjectures, MIT License", content="entry summaries"),
+    "erd": dict(licence="CC-BY-4.0 (writing under wiki/ and library/; code Apache-2.0, not included)", url="https://github.com/plasma-ai/erdos",
+                attribution="erdosproblems.ai / plasma-ai/erdos, Creative Commons Attribution 4.0 International; pages shortened and re-keyed",
+                content="Collatz-relevant library cards, problem pages and claim pages (text capped at 12,000 characters)"),
     "md": dict(licence="no stated licence", content="none (metadata only)"),
     "pa": dict(licence="no stated licence", content="none (metadata only)"),
     "ccc": dict(licence="no stated licence", content="none (metadata only)"),
@@ -78,12 +82,17 @@ LICENCES = {
     "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
     "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
 }
+TABLE_LICENCES = {
+    "works": dict(licence="this repo (ids and metadata of the public records)", content="work id, heading title/authors/date, merged ids, member record ids"),
+    "concepts": dict(licence="this repo (CC0 for the labels; sources cited per row)", content="concept id, label, aliases, status, links to papers and Lean names, ROSETTA project terms"),
+}
 RECORD_KEYS = ("id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
                "links", "ids", "signals", "quality", "extra", "parent")
 EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "n_statements", "has_fulltext", "hop",
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
-            "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect"}
+            "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect",
+            "claim", "evidence", "problem", "published", "year"}
 REVIEW_OK = {"stacks", "aac", "sc"}  # signals.review is our own wording there; md's is the site's status text
 NOTE_TITLE_MAX = 120
 EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
@@ -257,6 +266,9 @@ def export(out, path=None, log=say):
     out.parent.mkdir(parents=True, exist_ok=True)
     counts, n, invalid = {}, 0, []
     edges, rids = [], set()  # the exported graph, for the dangling count in the manifest
+    from principia import works as _works
+    mem = _works.membership()
+    wrecs = {}  # exported records that belong to a work, for the works table
     sch = record_schema()
     tmp = out.with_name(out.name + ".tmp")
     with open(tmp, "wb") as raw:
@@ -267,6 +279,8 @@ def export(out, path=None, log=say):
                     invalid.append(f"{rec.get('id')}: {errs[0]}")
                 gz.write(line_of(rec).encode())
                 rids.add(rec["id"])
+                if mem.work_of(rec["id"]):
+                    wrecs[rec["id"]] = rec
                 edges += [(l["rel"], l["target"], rec["id"]) for l in rec.get("links") or []]
                 key = f"{rec['kind']}/{rec['subkind']}"
                 counts.setdefault(rec["source"], {}).setdefault(key, 0)
@@ -280,6 +294,12 @@ def export(out, path=None, log=say):
     if problems:
         os.remove(tmp)
         raise ValueError(f"export refused: {len(problems)} policy violations, e.g. {problems[:3]}")
+    from principia import unified_tables
+    tables = unified_tables.export_tables(out, wrecs)  # raises (nothing replaced yet) when a row fails its schema
+    bad_t = [f"{n}: {p}" for n, t in tables.items() for p in scan_table(out.with_name(t["file"]))]
+    if bad_t:
+        os.remove(tmp)
+        raise ValueError(f"export refused: {len(bad_t)} policy violations in the works/concepts tables, e.g. {bad_t[:3]}")
     os.replace(tmp, out)
     commit = code_commit()
     graph = unified.count_links((rel, dst, dst in rids) for rel, dst, _ in edges)
@@ -289,6 +309,7 @@ def export(out, path=None, log=say):
            "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES.get(s, {})}
                        for s, c in sorted(counts.items())},
            "links": graph,
+           "tables": {n: {**t, "url": BASE_URL + t["file"]} for n, t in sorted(tables.items())},
            "policy": "metadata for every source; text only for " + ", ".join(sorted(TEXT_OK)) +
                      "; never: full text, extracted statements, Stacks statement text, note bodies, emails",
            "url": BASE_URL + BLOB}
@@ -307,6 +328,22 @@ def _keys_named(obj, names):
     if isinstance(obj, list):
         return any(_keys_named(v, names) for v in obj)
     return False
+
+def scan_table(path):
+    """Policy check of a works / concepts sidecar -> problems: no emails, no body/chunk/statement keys, only public member ids."""
+    bad = []
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        for i, line in enumerate(f, 1):
+            r = json.loads(line)
+            if EMAIL.search(line):
+                bad.append(f"line {i} {r.get('id')}: email-like string")
+            if _keys_named(r, ("body", "chunks", "statements", "text")):
+                bad.append(f"line {i} {r.get('id')}: body/text field")
+            for m in r.get("members") or []:
+                if m["id"].startswith("work:") and not work_public(m["id"].split(":", 1)[1]):
+                    bad.append(f"line {i} {r.get('id')}: non-public member {m['id']}")
+    return bad
+
 
 def scan(path):
     """Policy check of a snapshot file -> ['line N id: problem', ...] (empty when clean)."""

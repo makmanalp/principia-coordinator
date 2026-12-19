@@ -10,3 +10,4 @@ Links the user saved for their own reading. Agents: don't fetch Reddit (refused 
   - Stefan Kohl's RCWA package (residue-class-wise affine groups, GAP): https://stefan-kohl.github.io/rcwa/doc/chap0.html
   - K. R. Matthews, slides on generalized Collatz problems (Markov-chain models; Leigh 1985's map on Z[sqrt 2]): https://www.numbertheory.org/PDFS/matthews-final-revised.pdf
   - Siegel's YouTube intro: https://youtu.be/xRb8q5DR78E
+  - Library stubs (19 Dec, metadata only, nothing fetched): matthews-slides-generalized-collatz, kohl-rcwa-docs, roosendaal-wondrous, siegel-collatz-research-page in work/library/.

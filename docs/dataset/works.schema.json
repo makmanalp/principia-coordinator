@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "works table row",
+ "description": "One line of unified_public_works.jsonl.gz (docs/DATASET.md, 'Works and concepts'). Same JSON Schema subset as record.schema.json. Empty values are omitted.",
+ "type": "object",
+ "required": [
+  "id",
+  "title",
+  "members",
+  "n_members"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^work:[0-9a-z]+$",
+   "description": "work:<id>, minted once, never reused (a merged id redirects in the ledger)"
+  },
+  "title": {
+   "type": "string",
+   "description": "title of the member that heads the work"
+  },
+  "authors": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "date": {
+   "type": "string"
+  },
+  "ids": {
+   "type": "object",
+   "description": "scheme -> sorted list: union of the members' public ids"
+  },
+  "members": {
+   "type": "array",
+   "description": "the work's public records, heading copy first",
+   "items": {
+    "type": "object",
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z]+:.+"
+     },
+     "cid": {
+      "type": "string"
+     },
+     "role": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "n_members": {
+   "type": "integer"
+  }
+ }
+}

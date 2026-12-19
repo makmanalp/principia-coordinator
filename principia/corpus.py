@@ -977,17 +977,28 @@ def _db_sig(path):
         return (str(path), 0, 0, 0)
 
 
+# Sources the claim lanes never read. erd (erdosproblems.ai library pages, 19 Dec) are twins of corpus papers: in the project lane
+# their text hit resolved to the paper and was added on top of its own score (+5 to +6), so Simons-de Weger, Bernstein 1994 and
+# Terras, the papers that happen to have an erd page, jumped over the right answer in four eval rows (prior:cdb0e921c4,
+# 6fc933b158, 2c06b254c6, dfe2dba7c4). A page's presence is no evidence that the paper states the claim.
+CLAIM_SKIP = ("erd",)
+
+
+def lane_sources(lane):
+    """The unified sources one claim lane searches: lit / lit-canon the literature sources, project the other local ones."""
+    from principia import unified
+    if lane in ("lit", "lit-canon"):
+        return LIT_SOURCES
+    return tuple(s for s in unified.LOCAL_SOURCES if s not in LIT_SOURCES and s not in CLAIM_SKIP)
+
+
 def _claim_hits(ix, bykey, cl, qt, nn, lane="lit"):
     """[(record id, record, weight, why)] for one claim sentence searched in one lane's local sources (see unified_prior)."""
     from principia import unified
     out = []
     from principia import unified_parts
-    if lane == "lit":
-        srcs, qw, cap = LIT_SOURCES, LIT_LANE["qw"], LIT_LANE["cap"]
-    elif lane == "lit-canon":
-        srcs, qw, cap = LIT_SOURCES, unified.PRIOR_QW, 12
-    else:
-        srcs, qw, cap = tuple(s for s in unified.LOCAL_SOURCES if s not in LIT_SOURCES), unified.PRIOR_QW, 12
+    srcs = lane_sources(lane)
+    qw, cap = (LIT_LANE["qw"], LIT_LANE["cap"]) if lane == "lit" else (unified.PRIOR_QW, 12)
     with unified_parts.route("prior"):  # the plain scoring ranks claim sentences better (#297)
         found = ix.search(cl, nn, {"source": ",".join(srcs)}, qw=qw)
     for h in found:
@@ -995,10 +1006,14 @@ def _claim_hits(ix, bykey, cl, qt, nn, lane="lit"):
             rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
             rec = bykey.get(rid.split(":", 1)[1])
         else:  # a ccc/oam/... twin of a corpus paper (same_as group) counts as that paper
-            twin = ix.db.execute("SELECT id FROM records WHERE grp=? AND source='corpus' AND kind='work' ORDER BY id "
-                                 "LIMIT 1", (h["grp"],)).fetchone() if h.get("grp") else None
-            rec = bykey.get(twin[0].split(":", 1)[1]) if twin else None
-            rid = twin[0] if rec else h["id"]
+            mem = ix.membership().members.get(h.get("work") or "", [])
+            twin = next((m for m in sorted(mem) if m.startswith("corpus:")), None)  # same work, the corpus copy
+            if twin is None and h.get("grp"):  # no ledger entry: the build-time same_as group
+                row = ix.db.execute("SELECT id FROM records WHERE grp=? AND source='corpus' AND kind='work' ORDER BY id "
+                                    "LIMIT 1", (h["grp"],)).fetchone()
+                twin = row[0] if row else None
+            rec = bykey.get(twin.split(":", 1)[1]) if twin else None
+            rid = twin if rec else h["id"]
         rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
                       "abstract": h.get("snippet") or ""}
         out.append((rid, rec, prior_weight(h["score"], cap),
@@ -1077,10 +1092,12 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0):
                 for rid, rec, w, why in hits:
                     add(rid, rec, w, why)
             from principia import card_lane  # result-card claims: stand in for a paper with no abstract or statements (#354)
+            if ix is None:
+                ix = unified.Index()
             for c, w, sc in card_lane.search(cl):
                 rec = bykey.get(c["paper_key"])
                 if rec is not None:
-                    if rec.get("abstract") or rec.get("statements"):  # the other lanes read this paper: a card only supplements them
+                    if card_lane.covered(rec, c, _voc_df(ix)):  # the other lanes read this paper: a card only supplements them
                         if sc < card_lane.COVERED_MIN:
                             continue
                         w *= card_lane.COVERED
@@ -1091,6 +1108,17 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0):
             ix.close()
     ranked = sorted(agg.values(), key=lambda a: -a["score"])[:n]
     return [(a["rec"], a["score"], a["why"]) for a in ranked], consts, claims
+
+
+def _voc_df(ix):
+    """word -> document frequency of the word as an fts term in the unified index (0 when absent); for card_lane.garbled."""
+    def df(word):
+        try:
+            row = ix.db.execute("SELECT doc FROM fts_voc WHERE term=?", (word,)).fetchone()
+        except sqlite3.Error:
+            return 10**9  # no vocabulary: no evidence of garbling
+        return row[0] if row else 0
+    return df
 
 
 def _prior_flags(r):
@@ -1121,6 +1149,9 @@ def _short(cite):
 def prior_main(argv):
     from principia import unified_parts
     argv = unified_parts.take_flag(argv)  # --index v2: the partitioned index
+    if argv[:1] == ["rediscovery"]:
+        from principia import rediscovery
+        return rediscovery.main(argv)
     if "--internal-sweep" in argv:
         from principia import internal_prior
         return internal_prior.main(argv)

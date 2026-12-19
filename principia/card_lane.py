@@ -36,6 +36,35 @@ def _db():
     return _CACHE["db"], _CACHE["cards"]
 
 
+GARBLE_MIN_DF = 10     # a word of 3+ letters in fewer than this many index records is not a word (OCR junk)
+GARBLE_MAX = 0.42      # share of such words in a paper's statements above which the extraction is garbled: Terras .44, Lagarias 1990 .44,
+                       # Everett .57 against Sander .27, Kontorovich-Sinai .32, Eliahou .38, Leavens-Vermeulen .35, Buttsworth .35
+_GARBLE = {}
+
+
+def garbled(rec, df):
+    """Are the paper's extracted statements mostly OCR junk? `df(word)` is the word's document frequency in the unified index
+    (Index.term_df). Memoised per paper key (the index changes only with a rebuild, which is a new process)."""
+    key = rec.get("key")
+    if key not in _GARBLE:
+        words = re.findall(r"[A-Za-z]{3,}", " ".join(s.get("text") or "" for s in rec.get("statements") or []).lower())
+        _GARBLE[key] = bool(words) and sum(df(w) < GARBLE_MIN_DF for w in words) / len(words) > GARBLE_MAX
+    return _GARBLE[key]
+
+
+def covered(rec, card, df=None):
+    """Do the paper's own abstract and statements read it well enough that a card only supplements them? An abstract does.
+    Statements do unless they are garbled (see garbled; without `df` they always do). Terras 1976 got 11 statements from the
+    extractor on 19 Dec (f286281c), full of "encoding vectors" and broken formulas; counting them as coverage took his card
+    out of the full-weight lane and cost five prior rows. Sander 1990 and Kontorovich-Sinai 2002, fair scans with readable
+    statements, stay covered: a full-weight card on top pushed them over Krasikov-Lagarias and Kurtz."""
+    if rec.get("abstract"):
+        return True
+    if not rec.get("statements"):
+        return False
+    return not (df is not None and garbled(rec, df))
+
+
 def search(claim, n=5):
     """[(card, weight, bm25)] best cards for one claim sentence (at most n, bm25 >= MIN_BM)."""
     toks = [t for t in dict.fromkeys(corpus.tokens(claim)) if re.fullmatch(r"[a-z0-9]+", t)]

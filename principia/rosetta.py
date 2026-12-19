@@ -68,6 +68,18 @@ TERM_BREAK = re.compile(r"\s*<br\s*/?>\s*", re.I)
 PLAIN_TAG = re.compile(r"^(?:\*\*|\*|_)?Plain(?:\s+words)?:(?:\*\*|\*|_)?\s*", re.I)
 
 
+CONCEPT_TAG = re.compile(r"^Concepts?:\s*", re.I)
+
+
+def concepts_of(cell):
+    """Concept slugs of a term cell's 'Concept: a, b' lines (work/lit/concepts.jsonl ids without the 'concept:' prefix)."""
+    out = []
+    for p in TERM_BREAK.split(cell.strip())[1:]:
+        if CONCEPT_TAG.match(p):
+            out += [x.strip().removeprefix("concept:") for x in CONCEPT_TAG.sub("", p).split(",") if x.strip()]
+    return out
+
+
 def split_term(cell):
     """(term, key, plain) of a term cell 'term<br>★ label<br>Plain: text'. key is None for a non-key row, else
     its label (the term itself when the ★ line has no label). plain keeps its inline HTML (see plain_text)."""
@@ -76,6 +88,8 @@ def split_term(cell):
     for p in parts[1:]:
         if p.startswith("★"):
             key = p[1:].strip()
+        elif CONCEPT_TAG.match(p):
+            continue  # a concept link, read by concepts_of
         elif PLAIN_TAG.match(p):
             plain.append(PLAIN_TAG.sub("", p))
         elif p:
@@ -159,7 +173,7 @@ def parse_text(text):
                 rows.append(dict(id=len(rows) + 1, line=ln, section=section, kind="prose", term=name,
                                  keys=terms_of(name), external=rest, status="", grade="", grades=[],
                                  caveats=[], source_ours="", source_external="", key=False, key_label="",
-                                 plain=""))
+                                 plain="", concepts=[]))
             continue
         if len(cells) == 5 and all(re.fullmatch(r":?-{2,}:?", c) for c in cells):
             continue
@@ -174,6 +188,7 @@ def parse_text(text):
             skipped.append((ln, line.strip()[:80]))
             continue
         term, ext, status, ours, theirs = cells
+        cons = concepts_of(term)
         term, key, plain = split_term(term)
         gl = grades_in(status)
         cav = []
@@ -187,7 +202,7 @@ def parse_text(text):
         rows.append(dict(id=len(rows) + 1, line=ln, section=section, kind="row", term=clean(term),
                          keys=terms_of(term), external=clean(ext), status=low, grade=gl[0] if gl else "",
                          grades=gl, caveats=cav, source_ours=clean(ours), source_external=clean(theirs),
-                         key=key is not None, key_label=key or "", plain=plain_text(plain)))
+                         key=key is not None, key_label=key or "", plain=plain_text(plain), concepts=cons))
     return rows, skipped
 
 
@@ -260,6 +275,8 @@ def fmt_row(r, score=None):
            + (f"   [match {score:.2f}]" if score is not None else "")]
     if r.get("plain"):
         out.append(f"  plain: {r['plain']}")
+    if r.get("concepts"):
+        out.append("  concepts: " + ", ".join("concept:" + c for c in r["concepts"]))
     out.append(f"  = {r['external']}")
     if r["kind"] == "row":
         out.append(f"  grade: {r['grade'] or '?'}" + (f"  (status: {r['status']})" if r["status"] != r["grade"] else ""))
@@ -281,18 +298,18 @@ def dump(rows, fmt, grade=None):
         rows = [r for r in rows if r["grade"].lower() == g or g in [x.lower() for x in r["grades"]]]
     if fmt == "json":
         return json.dumps(rows, indent=1, ensure_ascii=False)
-    cols = ["id", "section", "term", "key_label", "plain", "external", "grade", "source_ours", "source_external"]
+    cols = ["id", "section", "term", "key_label", "plain", "external", "grade", "source_ours", "source_external", "concepts"]
     if fmt == "csv":
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
         w.writerow(cols + ["caveats"])
         for r in rows:
-            w.writerow([r[c] for c in cols] + [" || ".join(r["caveats"])])
+            w.writerow([",".join(r[c]) if c == "concepts" else r[c] for c in cols] + [" || ".join(r["caveats"])])
         return buf.getvalue().rstrip("\n")
     esc = lambda s: str(s).replace("|", "\\|")
     lines = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     for r in rows:
-        lines.append("| " + " | ".join(esc(r[c]) for c in cols) + " |")
+        lines.append("| " + " | ".join(esc(",".join(r[c]) if c == "concepts" else r[c]) for c in cols) + " |")
     return "\n".join(lines)
 
 

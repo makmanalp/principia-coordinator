@@ -1,12 +1,13 @@
 """Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare (since-date passes), plus a poll of rStation's Collatz papers (rst).
 Writes candidate nodes (snow.json node format, hop=4) to <out json>; skips anything already in papers.tsv / snow.json.
 Every source is retried with backoff and reports a status line (ok / timeout / error, hits), so a silent failure cannot recur.
-Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst] [--state F] [--no-record] [--max-calls N]
+Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst,erd,oeis] [--state F] [--no-record] [--max-calls N]
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
 The state file keeps last_ok (only advanced when every source answered), per-source status, and added.tsv (first-seen dates for NEW.md).
 Generic User-Agent only; the OpenAlex / Semantic Scholar keys (if configured) go through the lit loader and are never printed (no s2 key: that source is 'skipped').
 rst is not a since-date pass: it lists every Collatz paper on rstation.ai (principia/rstation.py), stores them in the local lit cache (the unified index reads them
 as local-only records), and counts papers new to the store and new versions as its hits; the titles go to stderr. Candidates are not added (unrefereed AI-agent posts).
+erd (principia/erdosai.py) and oeis (principia/oeisidx.py) work the same way: pages / sequences go to the local lit cache and the unified index; candidates are not added. oeis is 'skipped' while oeis.org serves its Cloudflare challenge.
 Blocked or API-less (see docs/SOURCES.md): Preprints.org (bot check), Research Square (no API). Claimed proofs are kept (credibility tagging happens later).
 Zenodo twins (translations, other versions): a record whose related identifiers / concept DOI point at a record we know, or that shares first creator + date
 with another candidate in the same run, is linked (written to <out>.twins.json), not added as a new candidate. Stdlib only."""
@@ -292,7 +293,29 @@ def run_rst(col,src):
     except Exception as e: src.fail('timeout' if 'time' in str(e).lower() else 'error: '+str(e)[:80]); return
     src.calls=res['calls']; src.hits=len(res['new'])+len(res['updated'])
     print('  rst:',rstation.describe(res),file=sys.stderr)
-RUNNERS={'rst':run_rst,'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
+def run_erd(col,src):
+    """erdosproblems.ai (plasma-ai/erdos) Collatz pages: raw markdown GETs, paced; hits = new or changed pages."""
+    from principia import erdosai
+    try: res=erdosai.sync(say=lambda m: print(' ',m,file=sys.stderr))
+    except Exception as e: src.fail('timeout' if 'time' in str(e).lower() else 'error: '+str(e)[:80]); return
+    src.calls=res['calls']; src.hits=len(res['new'])+len(res['changed'])
+    print('  erd:',erdosai.describe(res),file=sys.stderr)
+def run_oeis(col,src):
+    """OEIS Collatz / 3x+1 sequences (principia/oeisidx.py); hits = new A-numbers. oeis.org answers a Cloudflare challenge: reported as skipped, never routed around."""
+    from principia import oeisidx
+    try: res=oeisidx.sync(say=lambda m: print(' ',m,file=sys.stderr))
+    except oeisidx.OeisBlocked: src.status='skipped'; src.errs.append('blocked by oeis.org (Cloudflare 403); import a saved search by hand'); return
+    except Exception as e: src.fail('timeout' if 'time' in str(e).lower() else 'error: '+str(e)[:80]); return
+    src.calls=res['calls']; src.hits=len(res['new'])
+    print('  oeis:',oeisidx.describe(res),file=sys.stderr)
+def run_ghpoll(col,src):
+    """GitHub repos about Collatz (principia/ghpoll.py): new or updated since the last run, ranked; hits = repos reported. Not added to the index."""
+    from principia import ghpoll
+    try: res=ghpoll.run()  # own seen list and last-run date, not fresh.py's since
+    except Exception as e: src.fail('timeout' if 'time' in str(e).lower() else 'error: '+str(e)[:80]); return
+    src.hits=len(res['repos'])
+    print('  ghpoll:',ghpoll.describe(res),file=sys.stderr)
+RUNNERS={'ghpoll':run_ghpoll,'erd':run_erd,'oeis':run_oeis,'rst':run_rst,'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
 def record_added(path,keys,today):
     """added.tsv: key<TAB>first-seen date (NEW.md groups by it); keys = doi / arXiv id / OpenAlex id."""
     have=set()
@@ -305,7 +328,7 @@ def record_added(path,keys,today):
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('out'); ap.add_argument('--since'); ap.add_argument('--min-year',type=int,default=2025)
-    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
+    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst,erd,oeis,ghpoll',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
     ap.add_argument('--state',default=os.path.join(HERE,'fresh_state.json')); ap.add_argument('--no-record',action='store_true',help='do not write state / added.tsv')
     ap.add_argument('--max-calls',type=int,default=10**9)
     a=ap.parse_args(argv); BUD.left=a.max_calls

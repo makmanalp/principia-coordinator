@@ -1,9 +1,13 @@
 # New in the corpus, by week
 
-Generated 2026-12-18 by `work/corpus/new_digest.py` (2792 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-19 by `work/corpus/new_digest.py` (2796 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-14 (168 papers; 9 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (170 papers; 10 more without a Collatz-type term in title or abstract not listed)
 
+- **Unconditional 93.18% Mellin Conductor-Shell Bit-Clearance, Positive-Offset Cycle Ballot-Exit & Residue Dictionary, Unified Ballot-Cone Collatz Reductions, Tao Natural-Density-One & Harmonic Convergence, and a 247-Entry Formal Barrier Atlas: Lean 4 Formalisation and Consolidated Manuscripts** — Pang, Ignatius (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25404243](https://doi.org/10.5281/zenodo.25404243)  *preprint + machine-checked artifacts*
+  collatz-lean4-draft-manuscripts provides standalone, self-contained Lean 4 ( v4.36.0 ) formalisation extracts and exact Python/SymPy/Rust verification suites distilled from collatz-lean4-verified .
+- **Arithmetic Tensor Geometry, Two-Layer p-Adic Jets, and Cross-Framework Boundary Mapping Against Finite-Support Zeta, 2-Adic Collatz, and Formal-Conjectures Tracks** — Honeycutt III, E. M. (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25407831](https://doi.org/10.5281/zenodo.25407831)  *preprint + machine-checked artifacts*
+  An independent primary-source architecture brief, static Lean 4 trust-boundary audit, deterministic numerical and symbolic verification pass, and cross-framework boundary map comparing OpenAI's…
 - **Efficient ice-nucleating particles and their potential biological sources in hailstones** — Zeyu Jia, Rui Du, Hua Zhao et al. (2026), added 2026-12-18. [https://doi.org/10.1016/j.atmosenv.2026.122579](https://doi.org/10.1016/j.atmosenv.2026.122579)  *refereed*
 - **Two rotations and the first connection to a smaller integer in a Collatz graph** — Omar Javier Said Duran (2026), added 2026-12-18. [https://doi.org/10.5281/zenodo.25330580](https://doi.org/10.5281/zenodo.25330580)  *preprint + machine-checked artifacts*
   How high must a path climb to connect a positive integer to a smaller one?

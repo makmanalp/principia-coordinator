@@ -1,0 +1,1206 @@
+{
+"search": {
+"items": [
+{
+"full_name": "EvanOman/collatz-lean",
+"html_url": "https://github.com/EvanOman/collatz-lean",
+"created_at": "2026-12-09T20:39:53Z",
+"pushed_at": "2026-12-19T07:09:07Z",
+"stargazers_count": 0,
+"language": "Lean",
+"license": {
+"key": "mit",
+"name": "MIT License",
+"spdx_id": "MIT",
+"url": "https://api.github.com/licenses/mit",
+"node_id": "MDc6TGljZW5zZTEz"
+},
+"description": "Lean 4 + Mathlib4 formal research program on the Collatz conjecture (4,826 kernel-checked theorems across 94 modules)",
+"topics": []
+},
+{
+"full_name": "mathdiscoveries/ouroboros-and-collatz",
+"html_url": "https://github.com/mathdiscoveries/ouroboros-and-collatz",
+"created_at": "2026-12-16T02:32:43Z",
+"pushed_at": "2026-12-19T06:28:49Z",
+"stargazers_count": 0,
+"language": "Lean",
+"license": {
+"key": "apache-2.0",
+"name": "Apache License 2.0",
+"spdx_id": "Apache-2.0",
+"url": "https://api.github.com/licenses/apache-2.0",
+"node_id": "MDc6TGljZW5zZTI="
+},
+"description": "Lean 4 formalization: Ouroboros and Collatz: Unified Structural Theorems, Contraction Certificates, and Four Structural Walls",
+"topics": [
+"formal-verification",
+"lean4"
+]
+},
+{
+"full_name": "aaddbda/collatz-explicit-density-e146",
+"html_url": "https://github.com/aaddbda/collatz-explicit-density-e146",
+"created_at": "2026-12-11T08:23:56Z",
+"pushed_at": "2026-12-19T06:13:43Z",
+"stargazers_count": 1,
+"language": "Lean",
+"license": {
+"key": "apache-2.0",
+"name": "Apache License 2.0",
+"spdx_id": "Apache-2.0",
+"url": "https://api.github.com/licenses/apache-2.0",
+"node_id": "MDc6TGljZW5zZTI="
+},
+"description": "Explicit Collatz predecessor bounds in Lean 4. R130 prescribed first entries (K = 764137, L = 425280), research prerelease pending independent replay. Earlier E146 and E135 density bounds, inverse paths and reproducible evidence.",
+"topics": []
+},
+{
+"full_name": "selectist377/A11-Induced-Collatz-Dynamics",
+"html_url": "https://github.com/selectist377/A11-Induced-Collatz-Dynamics",
+"created_at": "2026-12-10T09:00:00Z",
+"pushed_at": "2026-12-14T10:30:00Z",
+"stargazers_count": 0,
+"language": "Python",
+"license": null,
+"description": "A11 induced dynamics",
+"topics": []
+},
+{
+"full_name": "selectist377/A11-Induced-Collatz-Cycle-Analysis",
+"html_url": "https://github.com/selectist377/A11-Induced-Collatz-Cycle-Analysis",
+"created_at": "2026-12-11T09:00:00Z",
+"pushed_at": "2026-12-14T10:31:00Z",
+"stargazers_count": 0,
+"language": "Python",
+"license": null,
+"description": "cycle analysis",
+"topics": []
+},
+{
+"full_name": "selectist377/A11-Block-Arithmetic-Theory",
+"html_url": "https://github.com/selectist377/A11-Block-Arithmetic-Theory",
+"created_at": "2026-12-12T09:00:00Z",
+"pushed_at": "2026-12-14T10:32:00Z",
+"stargazers_count": 1,
+"language": null,
+"license": {
+"spdx_id": "MIT",
+"name": "MIT License"
+},
+"description": "Block arithmetic\ntheory",
+"topics": []
+}
+]
+},
+"code": [
+{
+"repository": {
+"id": "MDEwOlJlcG9zaXRvcnkxMjUwNzA3MTg4",
+"isFork": false,
+"isPrivate": false,
+"nameWithOwner": "facebookresearch/atlas-lean",
+"url": "https://github.com/facebookresearch/atlas-lean"
+}
+},
+{
+"repository": {
+"id": "MDEwOlJlcG9zaXRvcnkxNDgzNzk0MTYz",
+"isFork": false,
+"isPrivate": false,
+"nameWithOwner": "google-deepmind/formal-papers",
+"url": "https://github.com/google-deepmind/formal-papers"
+}
+},
+{
+"repository": {
+"nameWithOwner": "EvanOman/collatz-lean"
+}
+}
+],
+"repo_extra": {
+"full_name": "LeanPool308/extra",
+"html_url": "https://github.com/LeanPool308/extra",
+"created_at": "2026-11-01T00:00:00Z",
+"pushed_at": "2026-12-05T00:00:00Z",
+"stargazers_count": 3,
+"language": "Lean",
+"license": {
+"spdx_id": "Apache-2.0"
+},
+"description": "x",
+"topics": []
+},
+"trees": {
+"EvanOman/collatz-lean": {
+"tree": [
+{
+"path": "Collatz.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Basic.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Statement.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/ChebyshevAndSharpPade.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/CobhamTheorem.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/ContinuedFractionsAndWords.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/EffectiveIrrationality.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/EffectiveLinearFormsAndPade.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/FourierAndRenewal.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/HigherOrderPadeAndMeasures.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/InterpolationDeterminantTwoLogs.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/KrasikovLagariasAndDensity.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/KrasikovLagariasLP.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/PadeSmoothSeparation.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/PadicBakerAndInterpolation.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/PadicLinearFormsAndPrimePowerDens.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/PrimeCancellationPadeAndPairWall.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/RhinWuTwoLogAndHermitePade.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/SharpPadicBakerAndWieferich.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/SharperThreeLogBaker.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/SharperZeroEstimateAndFeldman.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/SmoothPartsAndSUnits.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/SymmetricPadeAndThreeVarDet.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/SyracuseAndCircuits.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/ThreeLogZeroEstimateAndBaker.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Theory/ValuationsAndOrders.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave1/AdelicSpectral.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave1/AdversarialBarriers.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave1/DiophantineCycles.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave1/ReverseTree.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave10/BaseSixCAAndWavefrontForcing.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave10/IrreducibilityAndShellDecay.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave10/TwoAdicConjugacyAndTransfer.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave10/Wave10RedTeam.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave11/AnalyticAndUndecidability.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave11/ArchimedeanSignAndPadicBaker.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave11/CunninghamCRTForcing.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave11/SmoothFactorAndChamberlandForcing.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave11/Wave11RedTeam.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave12/ShadowTrackingAndDivergence.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave12/SignSensitiveTaoAndThinClass.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave12/SimonsDeWegerAndT11Wiring.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave12/UnbalancedBlockAndExactForcing.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave12/Wave12RedTeam.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave13/CarryAutomatonAndDriftForcing.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave13/GlobalCutCouplingAndSignAsymmetry.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave13/MersenneCoalescenceAndCarryRenewal.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave13/TwoSwitchCollisionsAndValleyForcing.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave13/Wave13RedTeam.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave14/DilationInvarianceAndAutomaticity.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave14/GlobalResidueObstructions.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave14/HalfPeriodDescentAndSpreadForcing.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave14/SignSensitiveBackwardTree.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave14/ThreeCircuitCouplingAndSeventyTwo.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave14/UnsteeredCarryCorrelation.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave14/Wave14RedTeam.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave15/ConvergentCloseCorridor.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave15/FlatWordCorridorAndBoundedRise.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave15/MultiPerturbationExclusion.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave16/AlternatingFourPertAndFloorTable.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave16/ChristoffelCocycleAndFourPert.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave16/SeventyTwoUnconditional.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave16/Wave16RedTeam.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorCore.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard0.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard1.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard2.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard3.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard4.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard5.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard6.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/DropFloorShards/Shard7.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/GlobalSixPertAndStripSwaps.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/MultiSwapCorridorAndEscapeDensity.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/OddFloor190537AndSeventyThree.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoCore.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoExcluded.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard00.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard01.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard02.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard03.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard04.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard05.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard06.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard07.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard08.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard09.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard10.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard11.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard12.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard13.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard14.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard15.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard16.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard17.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard18.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard19.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard20.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard21.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard22.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard23.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard24.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard25.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard26.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard27.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard28.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard29.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard30.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard31.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard32.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard33.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard34.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard35.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard36.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard37.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard38.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard39.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard40.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard41.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard42.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard43.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard44.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard45.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard46.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard47.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard48.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard49.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard50.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard51.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard52.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard53.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/SeventyTwoShards/Shard54.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/ThreeCircuitWindowAndSixPert.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave17/Wave17RedTeam.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/EscapeDriftAndUniversalMultiSwap.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyFourPinningAndEscapeDecay.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeCore.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeCorridorAndDensity.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeExcluded.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard000.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard001.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard002.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard003.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard004.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard005.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard006.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard007.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard008.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard009.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard010.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard011.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard012.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard013.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard014.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard015.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard016.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard017.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard018.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard019.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard020.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard021.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard022.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard023.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard024.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard025.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard026.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard027.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard028.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard029.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard030.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard031.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard032.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard033.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard034.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard035.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard036.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard037.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard038.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard039.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard040.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard041.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard042.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard043.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard044.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard045.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard046.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard047.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard048.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard049.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard050.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard051.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard052.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard053.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard054.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard055.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard056.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard057.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard058.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard059.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard060.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard061.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard062.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard063.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard064.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard065.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard066.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard067.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard068.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard069.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard070.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard071.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard072.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard073.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard074.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard075.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard076.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard077.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard078.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard079.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard080.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard081.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard082.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard083.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard084.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard085.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard086.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard087.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard088.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard089.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard090.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard091.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard092.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard093.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard094.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard095.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard096.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard097.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard098.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard099.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard100.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard101.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard102.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard103.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard104.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard105.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard106.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard107.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard108.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard109.lean",
+"type": "blob"
+},
+{
+"path": "Collatz/Wave18/SeventyThreeShards/Shard110.lean",
+"type": "blob"
+},
+{
+"path": ".github",
+"type": "blob"
+},
+{
+"path": ".github/workflows",
+"type": "blob"
+},
+{
+"path": ".github/workflows/lean-ci.yml",
+"type": "blob"
+}
+],
+"truncated": false
+},
+"selectist377/A11-Block-Arithmetic-Theory": {
+"tree": [
+{
+"path": "README.md",
+"type": "blob"
+},
+{
+"path": "src",
+"type": "tree"
+},
+{
+"path": "a.py",
+"type": "blob"
+},
+{
+"path": "Foo.lean",
+"type": "blob"
+}
+],
+"truncated": false
+},
+"selectist377/A11-Induced-Collatz-Dynamics": {
+"tree": [
+{
+"path": "a.py",
+"type": "blob"
+}
+],
+"truncated": false
+},
+"selectist377/A11-Induced-Collatz-Cycle-Analysis": {
+"tree": [
+{
+"path": "a.py",
+"type": "blob"
+}
+],
+"truncated": false
+}
+},
+"readmes": {
+"EvanOman/collatz-lean": {
+"content": "IyBjb2xsYXR6LWxlYW4KCioqQSBMZWFuIDQgKyBNYXRobGliNCBmb3JtYWwgcmVzZWFyY2ggcHJvZ3JhbSBvbiB0aGUgQ29sbGF0eiBjb25qZWN0dXJlOiA3LDM5MSBrZXJuZWwtY2hlY2tlZCBwdWJsaWMgdGhlb3JlbXMgYWNyb3NzIDE4MiBwcmltYXJ5IG1vZHVsZXMgKCsgMjcxIHplcm8taW1wb3J0L3B1cmUtY29yZSBzaGFyZCBmaWxlcyA9IDQ1MyBMZWFuIGZpbGVzKS4qKgoKPiAqKkVwaXN0ZW1pYyBTdGF0dXM6IGBDb2xsYXR6LkNvbmplY3R1cmVgIHJlbWFpbnMgT1BFTi4qKgo+IE5vdGhpbmcgaW4gdGhpcyByZXBvc2l0b3J5IHByb3ZlcyBvciBkaXNwcm92ZXMgdGhlIENvbGxhdHogY29uamVjdHVyZS4gRXZlcnkgcmVzdWx0IGlzIGNsYXNzaWZpZWQgdHJhbnNwYXJlbnRseSBpbnRvIGtlcm5lbC12ZXJpZmllZCBMZWFuIHRoZW9yZW1zLCBleGFjdC1hcml0aG1ldGljIGNvbXB1dGF0aW9uYWwgZXZpZGVuY2UsIGZvcm1hbGl6ZWQgcHJvb2YgYmFycmllcnMsIGFuZCBvcGVuIGJvdHRsZW5lY2tzLgoKLS0tCgojIyBGcm96ZW4gQ2Fub25pY2FsIFRhcmdldAoKQWxsIHRoZW9yZW1zIHRhcmdldCB0aGUgdW5tb2RpZmllZCBjYW5vbmljYWwgc3RhdGVtZW50IGluIFtgQ29sbGF0ei9TdGF0ZW1lbnQubGVhbmBdKENvbGxhdHovU3RhdGVtZW50LmxlYW4pICgqKlNIQS0yNTY6KiogYDk5MzJiOTA0NWZlODQxYTYxOTEyMWRkNTVmY2YzNzE3ZTQxYzlkNjFkNWI1MTc3M2YzYTRiYzA5ZjAzMWM3NGZgKToKCmBgYGxlYW4KbmFtZXNwYWNlIENvbGxhdHoKCmRlZiBzdGVwIChuIDogTmF0KSA6IE5hdCA6PQogIGlmIG4gJSAyID0gMCB0aGVuIG4gLyAyIGVsc2UgMyAqIG4gKyAxCgpkZWYgaXRlciA6IE5hdCDihpIgTmF0IOKGkiBOYXQKICB8IDAsIG4gPT4gbgogIHwgayArIDEsIG4gPT4gaXRlciBrIChzdGVwIG4pCgpkZWYgQ29uamVjdHVyZSA6IFByb3AgOj0KICDiiIAgbiA6IE5hdCwgMCA8IG4g4oaSIOKIgyBrIDogTmF0LCBpdGVyIGsgbiA9IDEKCmVuZCBDb2xsYXR6CmBgYAoKKipUcnVzdCBQb2xpY3k6KiogRXZlcnkgcHVibGljIHRoZW9yZW0gaXMgY2hlY2tlZCBieSB0aGUgTGVhbiBgdjQuMzYuMGAga2VybmVsIChgbGFrZSBidWlsZGApIHdpdGggKip6ZXJvIGBzb3JyeWAqKiwgKip6ZXJvIGBhZG1pdGAqKiwgKip6ZXJvIGBuYXRpdmVfZGVjaWRlYCoqLCBhbmQgKip6ZXJvIGN1c3RvbSBheGlvbXMqKiDigJQgZXZlcnkgRU9GIGAjcHJpbnQgYXhpb21zYCBjaGVjayB1c2VzIG9ubHkgc3Vic2V0cyBvZiB0aGUgc3RhbmRhcmQgTGVhbiBheGlvbXMgYFtwcm9wZXh0LCBDbGFzc2ljYWwuY2hvaWNlLCBRdW90LnNvdW5kXWAuCgotLS0KCiMjIEhlYWRsaW5lIFZlcmlmaWVkIE1pbGVzdG9uZXMKCiMjIyAxLiBVbmNvbmRpdGlvbmFsICYgQ29uZGl0aW9uYWwgQ3ljbGUgRXhjbHVzaW9ucwotICoqTEFORE1BUksg4oCUIGB3YXZlLXJlc2VhcmNoYCBNRVRIT0RPTE9HWSAoV0FWRVMgNDbigJM1NyksIDQ5LVRFU1QgRUxJTUlOQVRJT04gRklMVEVSLCAmIFNUQUdFLTIgQ0VSVElGSUVEIGBDU1JgIChgcCA9IDFgIFdBTEwtQ1JPU1NJTkcgQlJFQUtUSFJPVUdIOiBgVEhFT1JFTVMgMSwgMiwgMyAmIDMnYCk6KioKICAtIEFkb3B0ZWQgW2Bkb2NzL01FVEhPRE9MT0dZLm1kYF0oZG9jcy9NRVRIT0RPTE9HWS5tZCkgKGZhc3Qta2lsbCBleGFjdCBQeXRob24gZ2F1bnRsZXRzLCB6ZXJvIExlYW4gb24gZGVhZCBlbmRzLCBzZWxlY3RpdmUgTGVhbiBvbmx5IGFmdGVyIFN0YWdlLTIgYWR2ZXJzYXJpYWwgcmVmZXJlZWluZyksIGV4cGFuZGluZyB0aGUgRWxpbWluYXRpb24gRmlsdGVyIGZyb20gYDMxYCB0byAqKmA0OWAgdGVzdHMqKiBhY3Jvc3MgYDE3YCBtYXRoZW1hdGljYWwgY29udGluZW50cyAoYEwx4oCTTDhgIGluY2x1ZGluZyBwYXJ0aWNsZeKAk2hvbGUgZHVhbGl0eSBgfigzbisxKSA9IDMofm4pKzFgLCBgTjHigJNONWAsIEJIViBgSyDiiaUgS18wYCBjb25zdHJhaW50cyBgQzHigJNDNWAgJiBjb3ByaW1lIGBDNSpgLCBleGFjdCBgYl9taW4oSywgUylgIE1JVE0gY2Vuc3VzIHRocm91Z2ggYEsgPSAzMGAsIGBtID0gMzZgIGBLX3s4Lzl9YCBiZW5jaG1hcmssIGFuZCBgMjIsMDAyYCBkZWVwIGAyXns2NH0uLjJeezUxMn1gIGNvdW50ZXJleGFtcGxlIGh1bnRzKS4KICAtICoqU3RhZ2UtMiBDZXJ0aWZpZWQgYENTUmAgKENyaXRpY2FsLVNsb3BlIFJlbmV3YWwgKyBSaWRvdXQsIFtgcmVzZWFyY2gvdGhlb3JlbXMvY3NyLWNvbnRpbnVhdGlvbi1lcXVpZGlzdHJpYnV0aW9uLm1kYF0ocmVzZWFyY2gvdGhlb3JlbXMvY3NyLWNvbnRpbnVhdGlvbi1lcXVpZGlzdHJpYnV0aW9uLm1kKSk6KiogRmlyc3QgY29uc3RydWN0aW9uIGNsZWFyaW5nIGJvdGggVGVzdCAzOCdzIGBUX2dgIG9mZnNldC1zY3JhbWJsZSBkZXB0aCB3YWxsIChgQTRgKSBhbmQgUsOpbnlpLTIgY3JpdGljYWxpdHkgKGBBNWAsIGBIXzIoR2VvbSgxLzIpKSA9IGxvZ+KCgiAzYCkgc2ltdWx0YW5lb3VzbHkg4oCUIGdpdmluZyBjb21wbGV0ZSBTdGFnZS0yIHJlZmVyZWVkIHByb29mcyAobW9kdWxvIGNsYXNzaWNhbCBgUmlkb3V0VHdvVGhyZWVIeXBgLCB6ZXJvIGN1c3RvbSBheGlvbXMsIGAwIC8gMSw2NjAsMjE1YCB3aGl0ZS13YWxsIHZpb2xhdGlvbnMgJiBgMy8zYCByYXRlL0NGLXRyYXAgY2hlY2tzIHBhc3NpbmcgdGhyb3VnaCBgTCA9IDQwOTZgKSBvZiBgUyhMKSA9IOKIkV97eCDiiIggRV8xfSAoLTEpXntUXkwoeCl9ID0gbyh8RV8xfClgICgqKlRoZW9yZW0gMSoqKSwgZml4ZWQtYGpgIGNvbnRpbnVhdGlvbi1ibG9jayBlcXVpZGlzdHJpYnV0aW9uIHBhc3QgVGVycmFzJ3MgYHAgPSAxYCBjZWlsaW5nICgqKlRoZW9yZW0gMioqKSwgYW5kIGpvaW50IEFyY2hpbWVkZWFuIFdleWwgZXF1aWRpc3RyaWJ1dGlvbiBvZiBgKHhfMCAvIDJeTCwgYl9MLCAuLi4sIGJfe0wrai0xfSlgICgqKlRoZW9yZW1zIDMgJiBgMydgKiopLgotICoqTEFORE1BUksg4oCUIFNQQVJTRSBURVNUIDI4YiwgTU9ELTc2OCBQRVJJT0RJQyBNQVAsIEhBUk1PTklDIFJJR0lESVRZIChgZCDiiaEgMWApLCBQUklN",
+"encoding": "base64"
+},
+"selectist377/A11-Induced-Collatz-Dynamics": {
+"content": "U2VlIGh0dHBzOi8vZG9pLm9yZy8xMC41MjgxL3plbm9kby4xMjM0NTY3LiBhbmQgYXJYaXY6MjUwMS4wMTIzNCBhbmQgaHR0cHM6Ly9hcnhpdi5vcmcvYWJzLzI1MDEuMDEyMzR2Mgo=",
+"encoding": "base64"
+},
+"selectist377/A11-Block-Arithmetic-Theory": {
+"content": "c2hvcnQ=",
+"encoding": "base64"
+}
+}
+}

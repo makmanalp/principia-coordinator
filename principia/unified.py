@@ -67,7 +67,7 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis")
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
 WORK_EXT = (".md", ".tex", ".lean")
@@ -350,8 +350,10 @@ TRUST_Q = {"refereed": 0.7, "reviewed": 0.7, "lean-checked": 0.7, "internal": 0.
            "lean-claimed": 0.55, "preprint": 0.45, "unreviewed": 0.4, "ai-written": 0.35}
 FLAG_PENALTY = 0.15
 # a query naming Lean ("... Lean", "Lean statement that ...") asks for a formal artefact: declarations, Lean files
-# and Lean packages get this extra share, so a note that merely mentions the same words does not outrank them
-LEAN_INTENT = 0.3
+# and Lean packages get this extra share, so a note or a paper card that merely mentions the same words does not outrank them
+# (0.3 -> 0.5, 19 Dec: erd's Barina 2025 library card, text score 20.2, outranked fc's collatz_conjecture_of_le_two_pow_71, 16.2,
+# for "Lean statement that the Collatz conjecture holds below 2^71"; row local:bcfe7330d6)
+LEAN_INTENT = 0.5
 CLAIM_W = 0.6  # score factor for a full-proof claim (demotion())
 PR_SHARE = 0.25  # PageRank's weight inside quality() (tier gets 0.75 - PR_SHARE); applied at query time, no rebuild
 PRIOR_QW = 2.5  # quality weight for ./p prior's claim searches (corpus.unified_prior): "is this known?" favours vouched work
@@ -453,6 +455,15 @@ def quality(rec, s):
     if s.get("off_sense"):
         q *= 0.3
     return round(max(0.0, min(1.0, q)), 4)
+
+
+NAME_DF = 2  # a query word that this few paper titles hold names its record: no claim demotion for it (names_it)
+
+
+def names_it(title, named):
+    """True when the title holds one of the `named` query words (whole word, case and accents folded)."""
+    w = set(re.findall(r"\w+", textfold.canon(title or "")))
+    return any(t in w for t in named)
 
 
 def demotion(signals_json):
@@ -873,6 +884,10 @@ class Builder:
     def records_of(self, name):
         if name == "work":
             return None  # per file, see sync_work
+        if name == "erd":  # no live lit source: the erdosproblems.ai pages are read by principia/erdosai.py only
+            from principia import erdosai
+
+            return list(erdosai.records())
         from principia import litsrc
         return list(litsrc.get(name).records())
 
@@ -1365,6 +1380,32 @@ class Index:
         self.path = str(path or db_path())
         self.db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True)
         self.db.row_factory = sqlite3.Row
+        self.works = None  # works.Membership; set to override, else read from the ledger on first use
+
+    def membership(self):
+        """rid -> work from the works ledger (work/lit/works.tsv). Only the registered index uses it: another index
+        (a test's, a snapshot) has its own ids and falls back to the build-time grp."""
+        if self.works is None:
+            from principia import works
+            try:
+                same = Path(self.path).resolve() == Path(paths.data_path("unified_db", quiet=True)).resolve()
+            except OSError:
+                same = False
+            self.works = works.membership() if same else works.Membership()
+        return self.works
+
+    def work_key(self, rid, grp=None):
+        """The collapse key of a record: its work, else the build-time same_as group, else itself."""
+        m = self.membership()
+        w = m.work_of(rid)
+        if w or not grp or not m:
+            return w or grp or rid
+        # a record newer than the ledger: it joins the work its same_as group-mates are in, else keeps the group
+        c = self.__dict__.setdefault("_grp_work", {})
+        if grp not in c:
+            c[grp] = next((x for (x,) in self.db.execute("SELECT id FROM records WHERE grp=?", (grp,)) if m.work_of(x)), None)
+            c[grp] = m.work_of(c[grp]) if c[grp] else grp
+        return c[grp]
 
     def close(self):
         self.db.close()
@@ -1507,17 +1548,16 @@ class Index:
         # the record that holds the id, best first (a refereed paper before its ccc card), same_as twins joined into it
         rows.sort(key=lambda r: (-TRUST_Q.get((r["trust"] or "").split(" ")[0], 0.5), -(r["quality"] or 0.0),
                                  r["source"] == "ccc", r["id"]))
-        out, by_grp = [], {}
+        out, by_work = [], {}
         for r in rows:
             h = self.hit(r, 0.0, "id", f"{scheme}:{value}")
-            first = by_grp.get(r["grp"]) if r["grp"] else None
+            key = self.work_key(r["id"], r["grp"]) if r["kind"] == "work" else None
+            first = by_work.get(key) if key else None
             if first is not None:
-                if r["source"] not in first["sources"]:
-                    first["sources"].append(r["source"])
-                first["also"].append(r["id"])
+                self.join_copy(first, r)
                 continue
-            if r["grp"]:
-                by_grp[r["grp"]] = h
+            if key:
+                by_work[key] = h
             out.append(h)
         return out + [self.hit(r, 0.0, r["rel"], f"{scheme}:{value}") for r in refs if r["id"] not in have]
 
@@ -1543,6 +1583,21 @@ class Index:
                "WHERE fts MATCH ?" + "".join(" AND " + w for w in where) + " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
         w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
         return {row[0]: row[1] for row in self.db.execute(sql, (*w, expr, *args, *w, limit))}
+
+    def name_terms(self, terms):
+        """Query terms that name a record: a word (5+ letters) that at most NAME_DF paper titles hold, 'bruckman' in
+        "Bruckman retracted proof of the Collatz conjecture". Needs the partitioned index (its title vocabulary); () without."""
+        from principia import unified_parts
+        if not NAME_DF or not unified_parts.active(self):
+            return ()
+        out = []
+        for t in terms:
+            if len(t) < 5 or not t.isalpha():
+                continue
+            n = self.db.execute("SELECT count(*) FROM pt_paper_title WHERE pt_paper_title MATCH ?", (_term(t),)).fetchone()[0]
+            if 0 < n <= NAME_DF:
+                out.append(t)
+        return tuple(out)
 
     def phrase_rows(self, terms, f):
         if len(terms) < 2:
@@ -1638,6 +1693,8 @@ class Index:
             for row in self.db.execute(f"SELECT * FROM records WHERE rowid IN ({','.join('?' * len(part))})", part):
                 qrows[row["rowid"]] = row
         res = []
+        claims = any(r["signals"] and demotion(r["signals"]) != 1.0 for r in qrows.values())
+        named = self.name_terms(terms) if claims else ()  # a claim record the query names is not demoted
         tmpl_on = TEMPLATE_W != 1.0 and "notes" not in _csv(f.get("source")) and not TEMPLATE_RE.match(q.strip())
         from principia import intent
         lean_q = bool(LEAN_INTENT) and intent.classify(q) == "lean" and not (_csv(f.get("kind")) or _csv(f.get("type")))
@@ -1646,35 +1703,38 @@ class Index:
             w = 1 + LEAN_INTENT if lean_q and (r["kind"] == "formal" or r["subkind"] == "lean-file") else 1
             tw = TEMPLATE_W if tmpl_on and r["source"] == "notes" and TEMPLATE_RE.match(r["title"] or "") else 1.0
             res.append((w * tw * ts * (1 + qw * (self.quality_of(r) - 0.5))
-                        * demotion(r["signals"]), ts, r))
+                        * (1.0 if named and names_it(r["title"], named) else demotion(r["signals"])), ts, r))
         res.sort(key=lambda x: (-x[0], x[2]["id"]))
         res = self.status_pins(q, f, res) + res
         out, seen, tcount, deferred = [], {}, {}, []
         cap_on = PA_CAP > 0 and "pa" not in _csv(f.get("source"))
         explicit_kind = bool(_csv(f.get("kind")) or _csv(f.get("type")))
         for score, ts, r in res:
-            key = r["grp"] or r["id"]
+            key = self.work_key(r["id"], r["grp"])
             if not collapse and ts is not None and any(o["id"] == r["id"] for o in out):
                 continue
             if collapse and r["parent"] and not explicit_kind:
-                key = self.grp_of(r["parent"])  # a statement joins its paper's twin group, not just the parent record
+                key = self.grp_of(r["parent"])  # a statement joins its paper's work, not just the parent record
             if collapse and key in seen:
                 h = seen[key]
                 if h["id"] == r["id"]:
                     continue  # a pinned status hit met again in the ordinary list
-                if (h["kind"] == "work" and r["kind"] == "work" and h["source"] != "corpus" and r["source"] == "corpus"
-                        and not h.get("via")):
-                    # the refereed record heads its group, not the ccc/oam/zenodo copy that happened to score first
+                if self.heads(r, h) and not h.get("via"):
+                    # the better copy (refereed record before preprint before card) heads its work
                     nh = self.hit(r, h["score"], h["snippet_label"], h["snippet"], terms, h["text_score"])
                     nh["sources"] = h["sources"]
                     nh["also"] = h["also"] + [h["id"]]
+                    nh["signals"] = self.merge_signals(nh["signals"], h["signals"])
+                    nh["quality"] = max(nh["quality"] or 0.0, h["quality"] or 0.0)
+                    nh["trust"] = self.better_trust(nh["trust"], h["trust"])
+                    nh["red_flags"] = list(dict.fromkeys(nh["red_flags"] + h["red_flags"]))
                     seen[key] = nh
                     out[out.index(h)] = nh
                     h = nh
-                if r["source"] not in h["sources"]:
-                    h["sources"].append(r["source"])
-                if r["id"] != h["id"]:
-                    h["also"].append(r["id"])
+                    if r["source"] not in h["sources"]:
+                        h["sources"].append(r["source"])
+                    continue
+                self.join_copy(h, r)
                 continue
             snip_label, snip = "", ""
             if ts is None:
@@ -1711,8 +1771,50 @@ class Index:
         c = self.__dict__.setdefault("_grp_cache", {})
         if rid not in c:
             row = self.db.execute("SELECT grp FROM records WHERE id=?", (rid,)).fetchone()
-            c[rid] = (row[0] if row and row[0] else None) or rid
+            c[rid] = self.work_key(rid, row[0] if row and row[0] else None)
         return c[rid]
+
+    def heads(self, r, h):
+        """Should record row `r` head the work's hit instead of the hit `h` (a copy of the same work)? By ledger role
+        (vor < preprint < reprint < card < webpage); outside the ledger the old rule: a corpus record heads a non-corpus one."""
+        if h["kind"] != "work" or r["kind"] != "work":
+            return False
+        m = self.membership()
+        if m.work_of(r["id"]) and m.work_of(h["id"]):
+            return m.rank(r["id"]) < m.rank(h["id"])
+        return h["source"] != "corpus" and r["source"] == "corpus"
+
+    @staticmethod
+    def better_trust(a, b):
+        return a if TRUST_Q.get((a or "").split(" ")[0], 0.5) >= TRUST_Q.get((b or "").split(" ")[0], 0.5) else b
+
+    @staticmethod
+    def merge_signals(into, other):
+        """Signals belong to the work: a full-proof claim or retraction of any copy flags the hit (grp_claims,
+        grp_retracted), and paper signals (tier, citations, PageRank) the shown copy lacks are taken from the other."""
+        into = dict(into)
+        if (other.get("claims_full_proof") or other.get("grp_claims")) and not into.get("claims_full_proof"):
+            into["grp_claims"] = True
+        if (other.get("retracted") or other.get("grp_retracted")) and not into.get("retracted"):
+            into["grp_retracted"] = True
+        for k, v in other.items():
+            if k not in into and k not in ("red_flags", "claims_full_proof", "retracted") and not k.startswith("grp_"):
+                into[k] = v
+        return into
+
+    def join_copy(self, h, r):
+        """Fold another copy (record row `r`) of the work into hit `h`: its source, its id in `also`, merged signals."""
+        if r["source"] not in h["sources"]:
+            h["sources"].append(r["source"])
+        if r["id"] != h["id"] and r["id"] not in h["also"]:
+            h["also"].append(r["id"])
+        sig = json.loads(r["signals"] or "{}")
+        h["signals"] = self.merge_signals(h["signals"], sig)
+        h["trust"] = self.better_trust(h["trust"], r["trust"])
+        if r["quality"] is not None and (h["quality"] is None or r["quality"] > h["quality"]):
+            h["quality"] = r["quality"]
+        extra = [x for x in (sig.get("red_flags") or []) if x not in h["red_flags"]]
+        h["red_flags"] += extra
 
     def status_pins(self, q, f, res):
         """For a query shaped like a full-proof claim (credibility.claim_query), the STATUS_K most-cited on-topic refereed
@@ -1768,6 +1870,7 @@ class Index:
              "quality": r["quality"], "signals": sig, "red_flags": sig.get("red_flags") or [], "ids": idents.exportable(ids),
              "snippet": snippet, "snippet_label": label, "local_only": bool(r["local_only"]), "grp": r["grp"],
              "grp_weak": bool(r["grp_weak"]), "parent": r["parent"], "sources": [r["source"]], "also": [],
+             "work": self.membership().work_of(r["id"]) or (self.membership().work_of(r["parent"]) if r["parent"] else None),
              "authors": json.loads(r["authors"] or "[]")}
         if ids.get("doi"):
             h["doi"] = ids["doi"][0]
@@ -1843,6 +1946,9 @@ def fmt_hit(h, width=120):
         out.append(f"    {h.get('snippet_label') or 'match'}: {h['snippet'][:300]}")
     if h.get("url") and not str(h["url"]).startswith("work/"):
         out.append(f"    {h['url']}")
+    also = [x for x in h.get("also") or [] if "#" not in x]  # other copies of the same work (not its statements)
+    if also:
+        out.append("    also: " + ", ".join(also[:6]) + (f" (+{len(also) - 6})" if len(also) > 6 else ""))
     return "\n".join(out)
 
 
@@ -1986,29 +2092,61 @@ LIVE_KIND = {"loogle": ("formal", "decl"), "leansearch": ("formal", "decl"), "oe
              "mo": ("work", "webpage"), "mse": ("work", "webpage"), "gh": ("formal", "file"), "ghrepo": ("formal", "repo")}
 
 
-def drop_local_twins(local_hits, remote):
-    """Live hits that are the same paper/card as a local hit are dropped and their source joined onto the local hit:
-    same DOI or arXiv id, or (for local hits that have neither) the same normalised title (>= 25 chars, one a prefix
-    of the other: live cards truncate). Needed for ccc cards without a DOI/arXiv id: the local ccc record and the
-    live card share only a title."""
-    ids, titles = {}, []
+def live_cids(ix, r):
+    """Record ids a live hit stands for, through xref (external id -> canonical id -> records) and idmap: its DOI, arXiv id
+    and OpenAlex id. [] when the index knows none of them."""
+    keys = []
+    if r.get("doi"):
+        keys.append(f"doi:{r['doi'].lower()}")
+    if r.get("arxiv"):
+        keys.append("arxiv:" + re.sub(r"v\d+$", "", r["arxiv"].lower()))
+    if r.get("openalex"):
+        keys.append(f"openalex:{r['openalex']}")
+    out = []
+    for k in keys:
+        for (cid,) in ix.db.execute("SELECT cid FROM xref WHERE rid=?", (k,)):
+            out += [x[0] for x in ix.db.execute("SELECT id FROM records WHERE cid=? OR id=?", (cid, cid))]
+        scheme, _, val = k.partition(":")
+        out += [x[0] for x in ix.db.execute("SELECT rid FROM idmap WHERE scheme=? AND value=?", (scheme, val))]
+    return list(dict.fromkeys(out))
+
+
+def drop_local_twins(local_hits, remote, ix=None):
+    """Live hits that are a copy of the same work as a local hit are dropped and their source joined onto the local hit.
+    The join goes through the id: the live hit's DOI / arXiv / OpenAlex id is looked up in xref (and idmap), the records it
+    names are mapped to their work (works ledger), and the local hit that is that work, or lists the record among its
+    `also`, takes the source. With `ix` unset only the ids on the local hits are compared. Title matching is the
+    fallback for live hits that carry no id at all (a live card with a truncated title): the same normalised title
+    (>= 25 chars, one a prefix of the other) as a local hit that lists no DOI or arXiv id."""
+    ids, titles, byrec = {}, [], {}
     for h in local_hits:
         if str(h.get("source", "")).startswith("CACHE"):
             continue
+        for k in [h.get("id"), *(h.get("also") or [])]:
+            if k:
+                byrec[k] = h
+        if h.get("work"):
+            byrec.setdefault(h["work"], h)
         for scheme in ("doi", "arxiv"):
             for v in (h.get("ids") or {}).get(scheme) or []:
                 ids[(scheme, str(v).lower())] = h
         t = norm_title(h.get("title") or "")
         if len(t) >= 25 and not any((h.get("ids") or {}).get(k) for k in ("doi", "arxiv")):
-            titles.append((t, h))  # titles join only where there is no stronger id to join on
+            titles.append((t, h))
+    mem = ix.membership() if ix is not None else None
     keep = []
     for r in remote:
         twin = None
-        if r.get("doi"):
+        if ix is not None:
+            for rid in live_cids(ix, r):
+                twin = byrec.get(rid) or byrec.get(mem.work_of(rid) or "")
+                if twin is not None:
+                    break
+        if twin is None and r.get("doi"):
             twin = ids.get(("doi", r["doi"].lower()))
         if twin is None and r.get("arxiv"):
             twin = ids.get(("arxiv", re.sub(r"v\d+$", "", r["arxiv"].lower())))
-        if twin is None:
+        if twin is None and not r.get("doi") and not r.get("arxiv"):
             t = norm_title(r.get("title") or "")
             if len(t) >= 25:
                 twin = next((h for lt, h in titles if lt.startswith(t) or t.startswith(lt)), None)
@@ -2051,8 +2189,8 @@ def merge_live(q, local_hits, remote, path=None):
     fitted per query (median of local score / the same scorer on the local hits' title + snippet). Adds kind,
     subkind, trust, signals to live hits (the --json schema keeps every old key)."""
     terms = terms_of(q)[:MAXTERMS]
-    remote = drop_local_twins(local_hits, remote)
     ix = Index(path)
+    remote = drop_local_twins(local_hits, remote, ix)
     try:
         # calibrate: the same outside-document scorer applied to the local hits, against their real scores
         ratios = []

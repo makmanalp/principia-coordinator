@@ -49,8 +49,11 @@ Counts are from the 18 Dec 2026 snapshot (113,129 records). The manifest has the
 | `ccc` | 430 | ccchallenge papers and their formalisation status | none | no stated licence |
 | `md` | 159 | mathdiscoveries.org AI-generated, Lean-backed results | none | no stated licence |
 | `aac` | 142 | Alpöge–Anonymous–Claude Lean results, as our own paraphrase cards | card text | this repo |
+| `erd` | (see manifest) | Collatz-relevant pages of erdosproblems.ai (plasma-ai/erdos): library cards, problem pages E1135/E1134, claim pages | page text, capped at 12,000 characters | writing CC-BY-4.0 (attribution: erdosproblems.ai / plasma-ai/erdos, shortened and re-keyed); their code is Apache-2.0 and not included |
 
 **Local-only sources:** `rst` (400 rStation Collatz papers, AI-agent posts; abstracts, standing, votes, citations) is indexed locally and marked `local_only` on every record, so the export skips it. rStation's terms (5 Dec 2026) let readers download and cite public work but say public availability grants no licence to republish or train on it; ask before changing that.
+
+`oeis` (Collatz / 3x+1 sequences from the OEIS: name, first terms, keywords, comments) is also indexed locally and marked `local_only`: OEIS text is CC BY-SA 4.0, and this export has no share-alike policy, so it is not shipped until one is decided.
 
 **Never shipped:** paper full text and body chunks, theorem statements extracted from full text, Stacks statement text (GFDL), note
 bodies, memos that tools/pubsync.sh keeps private, and email addresses. [`principia/unified_export.py`](../principia/unified_export.py)
@@ -112,6 +115,25 @@ refuses to publish a file with a failing record.
 | `quality` | number | reading weight 0..1 (see Cleaning) |
 | `extra` | object | per-source fields: doi, cited_by_count, lean_name, module, chapter, verdict, channel, key_terms, ... (whitelist: `EXTRA_OK`) |
 | `parent` | string | the record this one folds into (a Stacks Lean declaration -> its tag) |
+
+## Works and concepts
+
+Two small tables ship next to the record snapshot (not inside it; the record schema is unchanged). Each is one gzip JSONL file,
+sorted by id, deterministic, validated against its schema before it is written, and listed under `tables` in the manifest (file,
+records, bytes, sha256, url). The Hugging Face folder carries them as the configs `works` and `concepts`.
+
+- `unified_public_works.jsonl.gz` ([works.schema.json](dataset/works.schema.json)): one row per work, the unit the search collapses
+  on (one paper seen as an arXiv preprint, a journal version and a library card is one work). `id` is `work:<id>`, minted once and
+  never reused. `title`, `authors`, `date` come from the copy that heads the work (journal version, then preprint, reprint, card,
+  web page); `ids` is the union of the members' public ids; `members` lists the public records of the work (`id`, `cid`, `role`),
+  heading copy first. Members that are not public records (local-only statements) are left out, and a work with none is not
+  shipped. How a member was linked (the ledger's `how`/`decided`) stays in the repo (`work/lit/works.tsv`).
+- `unified_public_concepts.jsonl.gz` ([concepts.schema.json](dataset/concepts.schema.json)): the concepts table, things the outside
+  literature names (Collatz conjecture, stopping time, coalescence, ...). `id` is `concept:<slug>`; `label`, `aliases`, `kind`,
+  `status` (with `status_note`, `asof`, `status_src`), links as CURIEs (`canonical` papers, `lean` names, `exact_match` Wikidata
+  and OpenAlex ids, `broader`, `related`, `not`), `sources` (required on every row) and `project_terms` (our ROSETTA terms that map to
+  it). The file is `work/lit/concepts.jsonl`; the project terms are read from `docs/ROSETTA.md` (`Concept:` lines), never copied.
+  Browse with `./p lit concepts [list|show <phrase>|lint]`.
 
 ## Graph
 

@@ -18,6 +18,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from principia import works
+
 ALPHA = 0.2  # restart probability
 ITERS = 25
 TOL = 1e-7
@@ -150,29 +152,58 @@ class Graph:
 _CACHE: dict[tuple[str, int], Graph] = {}
 
 
-def load(path: str | Path | None = None, rels: tuple[str, ...] = RELS) -> Graph:
+def works_on(path: str) -> bool:
+    """The ledger names records of the registered index only; another index (a test's) is walked per cid."""
+    from principia import paths
+
+    try:
+        return (
+            Path(path).resolve()
+            == Path(paths.data_path("unified_db", quiet=True)).resolve()
+        )
+    except OSError:
+        return False
+
+
+def load(
+    path: str | Path | None = None,
+    rels: tuple[str, ...] = RELS,
+    members: works.Membership | None = None,
+) -> Graph:
     """Load (and cache per process) the entity graph from the unified index, read-only."""
     from principia import unified
 
     p = str(path or unified.db_path())
     key = (p, int(Path(p).stat().st_mtime_ns) ^ hash(rels))
-    if key in _CACHE:
+    if key in _CACHE and members is None:
         return _CACHE[key]
     t0 = time.time()
     g = Graph()
     db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
     try:
         rid2n: dict[str, int] = {}
+        mem = members or (works.membership() if works_on(p) else works.Membership())
         for rid, src, cid in db.execute("SELECT id, source, cid FROM records"):
-            cid = cid or rid
+            own = cid or rid
+            cid = (
+                mem.work_of(rid) or own
+            )  # one node per work; records outside the ledger keep their cid
             n = g.index.get(cid)
             if n is None:
                 n = g.add_node(cid, rid, src)
             elif (
-                g.srcs[n] not in PAPER_SRC and src in PAPER_SRC
-            ):  # prefer a paper record as the representative
+                (g.srcs[n] not in PAPER_SRC and src in PAPER_SRC)
+                or (
+                    src in PAPER_SRC
+                    and g.srcs[n] in PAPER_SRC
+                    and mem.rank(rid) < mem.rank(g.rids[n])
+                )
+            ):  # prefer a paper record, then the best copy of the work, as the representative
                 g.rids[n], g.srcs[n] = rid, src
             rid2n[rid] = n
+            rid2n.setdefault(
+                own, n
+            )  # the record's own cid still names its node (links and xref use it)
         g.index.update(rid2n)
         for cid, rid in db.execute("SELECT cid, rid FROM xref"):
             if cid in g.index and rid not in g.index:
@@ -205,7 +236,8 @@ def load(path: str | Path | None = None, rels: tuple[str, ...] = RELS) -> Graph:
     finally:
         db.close()
     g.load_seconds = time.time() - t0
-    _CACHE[key] = g
+    if members is None:
+        _CACHE[key] = g
     return g
 
 

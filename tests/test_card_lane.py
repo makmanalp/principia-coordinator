@@ -61,3 +61,27 @@ def test_keep_close_cutoff():
     assert len(ip.keep_close([dict(score=10.0)] + [dict(score=1.0)] * 9, 5)) == 5   # a lone strong hit does not flood
     assert len(ip.keep_close([dict(score=5.0)] * 40, 5)) == 20  # capped
     assert ip.keep_close([], 5) == []
+
+
+def test_scan_with_garbled_statements_is_not_covered():
+    """Terras 1976 got 11 OCR-garbled statements from the extractor (f286281c, 19 Dec) and left the full-weight card lane:
+    prior:dfe2dba7c4 fell from rank 1 to a miss. Sander 1990 / Kontorovich-Sinai 2002 (fair scans, readable statements) must
+    stay covered: a full-weight card on top pushed them over Krasikov-Lagarias and Kurtz (prior:ca791bf067, b4b0817129)."""
+    vocab = {"the", "number", "integers", "that", "reach", "under", "map", "for", "every", "there", "exists", "such"}
+    df = lambda w: 1000 if w in vocab else 0  # noqa: E731
+    garbled = [{"text": "Remainder representation Xo X t Iiin hF er encoding vectors Tnu Si Iiin hF"}]
+    readable = [{"text": "For every integer there exists such that the map reach under the number of integers"}]
+    assert not card_lane.covered({"key": "t", "statements": garbled}, {}, df)
+    assert card_lane.covered({"key": "s", "statements": readable}, {}, df)
+    assert card_lane.covered({"key": "t2", "statements": garbled}, {})  # no vocabulary: no evidence of garbling
+    assert card_lane.covered({"key": "a", "abstract": "We show", "statements": garbled}, {}, df)
+    assert not card_lane.covered({"key": "n"}, {}, df)
+
+
+def test_erd_twin_pages_are_not_claim_evidence():
+    """erd library pages twin corpus papers; in the project lane their text hit was resolved to the paper and added to its score,
+    lifting Simons-de Weger, Bernstein 1994 and Terras over the right answer (prior:cdb0e921c4, 6fc933b158, 2c06b254c6)."""
+    from principia import corpus
+    assert "erd" not in corpus.lane_sources("project")
+    assert "erd" not in corpus.lane_sources("lit-canon")
+    assert "atlas" in corpus.lane_sources("project") and "corpus" in corpus.lane_sources("lit")

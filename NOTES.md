@@ -884,3 +884,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-19 · Sorbet207 (exploration) · none · done ($0.81) · Redero 13 items vs notes (only 23885956 touches ours, confirms); library entries for El Jaouhari x2 + Mazur x0.90 added
 - 2026-12-19 · Sorbet206 (exploration) · none · done ($1.13) · litmap for anton 15 Dec papers: work/review/anton-15dec-litmap.md
 - 2026-12-19 · Sorbet212 (exploration) · none · done ($0.78) · 7 PDFs identified+summarised, Weaver 181 reachable; 4.137 not in App C
+- 2026-12-19 · Dingus138 (thinking) · none · done ($10.08) · referee n-fabe79aeec: anton's n-882e89ecee holds, n-d5c549377f holds given Schlickewei, n-1f8016899d no gap found (pp.7-9 lower confidence); world-blind, forbids nothing in 3x-1/3x+5

@@ -41,6 +41,7 @@ EOF
 NOTES="Public part of the Principia Collatz unified literature index (papers, statements, Lean declarations, project notes; ~113k records), cleaned and refreshed nightly.
 
 - \`unified_public.jsonl.gz\`: one JSON record per line (metadata for every source; text only where the licence allows).
+- \`unified_public_works.jsonl.gz\`, \`unified_public_concepts.jsonl.gz\`: the works (one row per paper across its copies) and concepts tables.
 - \`unified_public.manifest.json\`: per-source counts, licences and attribution, sha256, data-model version.
 - \`snapshot_to_sqlite.py\`: build a SQLite with ids, authors, links and full-text tables: \`python3 snapshot_to_sqlite.py\` (standard library only; downloads and checks the two files).
 
@@ -58,4 +59,7 @@ gh release upload "$TAG" "$ASSET_DIR/snapshot_to_sqlite.py" -R "$REPO" --clobber
 if [ -n "$OLD" ] && [ "$OLD" = "$NEW" ]; then echo "unchanged since the current release: snapshot not re-uploaded"; exit 0; fi
 gh release upload "$TAG" "$BLOB" -R "$REPO" --clobber
 gh release upload "$TAG" "$MAN" -R "$REPO" --clobber
+for T in unified_public_works.jsonl.gz unified_public_concepts.jsonl.gz; do  # the works and concepts tables (#291)
+  [ -f "$OUT/$T" ] && gh release upload "$TAG" "$OUT/$T" -R "$REPO" --clobber
+done
 echo "uploaded to https://github.com/$REPO/releases/tag/$TAG"

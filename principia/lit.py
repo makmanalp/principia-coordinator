@@ -4024,12 +4024,18 @@ def main(argv=None):
     if av and av[0] == "index":  # the unified typed index (principia/unified.py, #276)
         from principia import unified
         return unified.main(av[1:])
+    if av and av[0] == "concepts":  # concepts table: list|show|lint (principia/concepts.py, #291)
+        from principia import concepts
+        return concepts.main(av[1:])
     if av and av[0] == "works":  # works ledger: build|show|why|merge|split|queue (principia/works.py, #291)
         from principia import works
         return works.main(av[1:])
     if av and av[0] == "leans-on":  # papers the project's notes lean on (principia/graphwalk.py, #196)
         from principia import graphwalk
         return graphwalk.leans_main(av[1:])
+    if av and av[0] == "ghpoll":  # nightly GitHub poll for Collatz repos (principia/ghpoll.py, #370)
+        from principia import ghpoll
+        return ghpoll.main(av[1:])
     if av and av[0] == "new":  # "new this week": regenerate work/corpus/NEW.md and show it (work/corpus/new_digest.py)
         return new_papers(av[1:])
     ap = argparse.ArgumentParser(prog="principia lit", add_help=False)

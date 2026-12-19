@@ -110,3 +110,22 @@ def test_unset_flag_does_not_build_parts(tmp_path, monkeypatch):
     b = U.Builder(tmp_path / "p.sqlite", log=lambda m: None)
     assert not b.parts
     b.close()
+
+
+def test_title_copy_text_is_not_a_second_title_match():
+    from principia import unified_parts
+
+    # Korec 1994 has no abstract: its text is the title minus author/year, written without the $..$ of the title
+    assert unified_parts.title_copy("Ivan Korec (1994) A density estimate for the $3x+1$ problem. Czech digital library",
+                                    "A density estimate for the 3x + 1 problem")
+    assert not unified_parts.title_copy("Ivan Korec (1994) A density estimate for the $3x+1$ problem.",
+                                        "We prove a density estimate for the 3x+1 problem by a sieve.")
+    assert not unified_parts.title_copy("Some title", "") and not unified_parts.title_copy("Some title", None)
+
+
+def test_names_it_whole_word_and_folded():
+    from principia import unified
+
+    assert unified.names_it("Paul S. Bruckman (2008) RETRACTED ARTICLE: A proof", ("bruckman",))
+    assert not unified.names_it("Paul S. Bruckmann (2008) A proof", ("bruckman",))
+    assert not unified.names_it("A proof of the Collatz conjecture", ())

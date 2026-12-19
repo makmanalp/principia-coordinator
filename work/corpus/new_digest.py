@@ -49,12 +49,12 @@ def dated(P,A):
         if d: out.append((datetime.date.fromisoformat(d),r))
     return out
 sys.path.insert(0,os.path.join(HERE,'..','..'))
-from principia.ontopic import ONTOPIC,on_topic_text  # shared with prior --sweep
+from principia.ontopic import on_topic_text  # shared with prior --sweep
 def on_topic(r,ab,core):
     """listed in NEW.md: a Collatz-type term in the title or abstract, or a core link (citation-hop papers keep their place)."""
     if r['key'] in core: return True
     return on_topic_text(r['citation']+' '+ab.get(r['key'],''))
-def render(P,ab,core,A,weeks=8,today=None):
+def render(P,ab,core,A,weeks=8,today=None,gh_lines=()):
     today=today or datetime.date.today(); ds=dated(P,A); L=['# New in the corpus, by week','',
       f'Generated {today} by `work/corpus/new_digest.py` ({len(P)} papers; no LLM). Dates are when we first saw the paper, not publication dates. '
       'Gist = first sentence of the paper\'s own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof '
@@ -73,6 +73,7 @@ def render(P,ab,core,A,weeks=8,today=None):
             L.append(f"- **{t}** — {authors_of(r['citation'])} ({r['year']}), added {d}. {link_md(r)}  "
                      f"*{TIERS.get(r['tier'],r['tier'])}*{' · **core**' if r['key'] in core else ''}"+(f"\n  {g}" if g else ''))
         L.append('')
+    L+=list(gh_lines)  # ghpoll section (#370): top new GitHub repos, metadata only
     return '\n'.join(L)
 def backfill_git(corpus,A,bulk=300):
     """first-appearance date of each key in papers.tsv, from `git log` of that file (oldest commit first); adds only unseen keys. Commits adding more than `bulk` keys are rebuilds/imports, left undated."""
@@ -88,6 +89,13 @@ def backfill_git(corpus,A,bulk=300):
                 for k in keys-seen: new[k]=d
         seen|=keys
     return new
+def github_section():
+    """Lines of the latest ghpoll run (principia/ghpoll.py); nothing when the module or the run is missing."""
+    try:
+        sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        from principia import ghpoll
+        return ghpoll.digest_section(ghpoll.latest())
+    except Exception: return []
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--weeks',type=int,default=8); ap.add_argument('--corpus',default=HERE); ap.add_argument('--out'); ap.add_argument('--today')
@@ -100,7 +108,7 @@ def main(argv=None):
                 if k.lower() not in A: f.write(f'{k}\t{d}\n')
         print('backfilled',len([k for k in new if k.lower() not in A]),'rows from git')
     P,ab,core,A=load(a.corpus)
-    md=render(P,ab,core,A,a.weeks,datetime.date.fromisoformat(a.today) if a.today else None)
+    md=render(P,ab,core,A,a.weeks,datetime.date.fromisoformat(a.today) if a.today else None,github_section())
     out=a.out or os.path.join(a.corpus,'NEW.md'); pathlib.Path(out).write_text(md+'\n', encoding='utf-8')
     print(out,len(md.split('\n')),'lines')
 if __name__=='__main__': main()

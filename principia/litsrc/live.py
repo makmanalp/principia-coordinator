@@ -49,6 +49,12 @@ class Oeis(LiveApi):
     record_kinds, trust = ("statement/definition",), "curated"
     in_all = "no"
 
+    def records(self):
+        """Collatz / 3x+1 sequences polled by principia/oeisidx.py (local_only: OEIS is CC BY-SA 4.0)."""
+        from principia import oeisidx
+
+        return oeisidx.records()
+
 
 class Crossref(LiveApi):
     """Crossref works (DOI metadata). Matches ANY word, so topic searches are noisy (many 2025-26 "proofs"): add

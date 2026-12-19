@@ -1,0 +1,120 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "concepts table row",
+ "description": "One line of unified_public_concepts.jsonl.gz (docs/DATASET.md, 'Works and concepts'). Source of truth: work/lit/concepts.jsonl; project_terms come from docs/ROSETTA.md.",
+ "type": "object",
+ "required": [
+  "id",
+  "label",
+  "kind",
+  "sources"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^concept:[a-z0-9]+(-[a-z0-9]+)*$"
+  },
+  "label": {
+   "type": "string"
+  },
+  "kind": {
+   "type": "string",
+   "enum": [
+    "problem",
+    "result",
+    "notion",
+    "object",
+    "constant",
+    "tool",
+    "collection",
+    "project-term",
+    "disambiguation"
+   ]
+  },
+  "status": {
+   "type": "string"
+  },
+  "status_note": {
+   "type": "string"
+  },
+  "asof": {
+   "type": "string"
+  },
+  "value": {
+   "type": "string"
+  },
+  "aliases": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "canonical": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "lean": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "constants": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "exact_match": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "broader": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "related": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "not": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "status_src": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "sources": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "project_terms": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "rosetta": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

@@ -191,3 +191,11 @@ def test_short_row_padded_not_skipped():
     txt = "| T | E | Cousin (x). Sources: y |\\n".replace("\\n", "\n")
     rs, skipped = rosetta.parse_text(txt)
     assert not skipped and rs[0]["grade"] == "Cousin"
+
+
+def test_concept_lines_parse_and_dump():
+    rs = rosetta.parse_text("| Project term / result | E | S | O | X |\n|---|---|---|---|---|\n"
+                            "| contact<br>Concept: coalescence, concept:sufficient-sets<br>★ contact | coalescence | Same | n-a | |\n")[0]
+    assert rs[0]["concepts"] == ["coalescence", "sufficient-sets"] and rs[0]["key"] and rs[0]["term"] == "contact"
+    assert "concept:coalescence, concept:sufficient-sets" in rosetta.fmt_row(rs[0])
+    assert json.loads(rosetta.dump(rs, "json"))[0]["concepts"] == ["coalescence", "sufficient-sets"]

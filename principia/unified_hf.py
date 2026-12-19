@@ -27,6 +27,11 @@ DOC = paths.ROOT / "docs" / "DATASET.md"
 NAME = "principia-collatz-unified-index"
 PRETTY = "Principia Collatz unified literature index"
 TOP = X.RECORD_KEYS  # column order
+TABLE_COLUMNS = {  # the works and concepts configs (docs/dataset/works.schema.json, concepts.schema.json)
+    "works": ("id", "title", "authors", "date", "ids", "members", "n_members"),
+    "concepts": ("id", "label", "kind", "aliases", "status", "status_note", "asof", "value", "canonical", "lean", "constants",
+                 "exact_match", "broader", "related", "not", "status_src", "sources", "project_terms", "rosetta"),
+}
 
 
 # ---------------------------------------------------------------------- feature inference
@@ -87,13 +92,13 @@ def cast(v, node):
     return v
 
 
-def features(records):
-    """{column: node} for one config, columns in TOP order."""
+def features(records, columns=TOP):
+    """{column: node} for one config, columns in `columns` order (TOP for records; a table passes its own, see TABLE_COLUMNS)."""
     seen = {}
     for r in records:
         for k, v in r.items():
             seen[k] = merge(seen.get(k), infer(v))
-    return {k: seen[k] for k in TOP if k in seen}
+    return {k: seen[k] for k in columns if k in seen}
 
 
 def _sorted_node(node):
@@ -181,7 +186,7 @@ def _abs_links(md):
 def card(configs, man):
     rows = ["| config | records | licence | content shipped |", "|---|---|---|---|"]
     for src, (_, n, _b) in configs.items():
-        lic = X.LICENCES.get(src, {})
+        lic = X.LICENCES.get(src) or X.TABLE_LICENCES.get(src, {})
         rows.append(f"| `{src}` | {n} | {lic.get('licence', '')} | {lic.get('content', '')} |")
     built = (man or {}).get("built_at", "")
     head = (f"# {PRETTY}\n\nOne config per source; each row is one record of the nightly public snapshot"
@@ -236,7 +241,7 @@ def croissant(configs, files, man):
         fo = f"{src}-jsonl"
         dist.append({"@type": "cr:FileObject", "@id": fo, "name": fo, "contentUrl": f"data/{src}.jsonl",
                      "encodingFormat": "application/jsonlines", "sha256": files[src]})
-        lic = X.LICENCES.get(src, {})
+        lic = X.LICENCES.get(src) or X.TABLE_LICENCES.get(src, {})
         rsets.append({"@type": "cr:RecordSet", "@id": src, "name": src,
                       "description": f"{n} records from source `{src}`. Licence: {lic.get('licence', '')}. "
                                      f"Content: {lic.get('content', '')}.",
@@ -281,10 +286,27 @@ def export_hf(outdir, snapshot=None, index=None, log=X.say):
         by.setdefault(r["source"], []).append(r)
     if bad:
         raise ValueError(f"export-hf refused: {len(bad)} records fail {X.SCHEMA_FILE.name}, e.g. {bad[:3]}")
+    from principia import unified_tables as T
+    side = {"works": T.WORKS_FILE, "concepts": T.CONCEPTS_FILE}
+    for name, fn in side.items():  # the works and concepts tables: the snapshot's sidecar when there is one, else computed
+        sp = Path(snapshot).with_name(fn) if snapshot else None
+        if sp is not None and sp.is_file():
+            rows = T.read_table(sp)
+        elif snapshot:
+            rows = []
+        elif name == "works":
+            rows = T.works_rows({r["id"]: r for rs in by.values() for r in rs})
+        else:
+            rows = T.concepts.public_rows()
+        bad_t = [f"{r.get('id')}: {e[0]}" for r in rows if (e := X.validate(r, T.schema(name)))]
+        if bad_t:
+            raise ValueError(f"export-hf refused: {len(bad_t)} {name} rows fail their schema, e.g. {bad_t[:3]}")
+        if rows:
+            by[name] = rows
     (out / "data").mkdir(parents=True, exist_ok=True)
     configs, files = {}, {}
     for src in sorted(by):
-        feats = {k: _sorted_node(n) for k, n in features(by[src]).items()}
+        feats = {k: _sorted_node(n) for k, n in features(by[src], TABLE_COLUMNS.get(src, TOP)).items()}
         p = out / "data" / f"{src}.jsonl"
         h = hashlib.sha256()
         with open(p, "w", encoding="utf-8") as f:

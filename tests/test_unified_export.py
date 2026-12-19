@@ -294,3 +294,35 @@ def test_first_use_import_stays_plain_and_hints(env, monkeypatch, capsys):
     assert not db.execute("SELECT 1 FROM meta WHERE k='parts'").fetchone()
     db.close()
     assert any("--import-public" in m and "v2" in m for m in msgs)
+
+
+def test_export_ships_works_and_concepts_tables(env, monkeypatch):
+    """#291 step 11: sidecar tables next to the snapshot, listed in the manifest, schema-valid, public members only."""
+    from principia import unified_tables as T, works
+
+    mem = works.Membership([works.Row("work:t1", "corpus:W1", "vor", "founder", "auto", "2026-12-19"),
+                            works.Row("work:t1", "notes:n-0123456789", "card", "score:0.97", "auto", "2026-12-19"),
+                            works.Row("work:t2", "corpus:W1#3", "vor", "founder", "auto", "2026-12-19")])
+    monkeypatch.setattr(works, "membership", lambda path=None: mem)
+    out, man = _snapshot(env)
+    assert set(man["tables"]) == {"works", "concepts"}
+    ws = T.read_table(out.with_name(T.WORKS_FILE))
+    assert [w["id"] for w in ws] == ["work:t1"]  # work:t2's only member is a local-only statement: never exported
+    assert {m["id"] for m in ws[0]["members"]} == {"corpus:W1", "notes:n-0123456789"}
+    assert man["tables"]["works"]["sha256"] and man["tables"]["concepts"]["records"] >= 30
+    assert X.scan_table(out.with_name(T.WORKS_FILE)) == [] and X.scan_table(out.with_name(T.CONCEPTS_FILE)) == []
+    out2 = env["tmp"] / "rel2" / X.BLOB
+    man2 = X.export(out2, env["db"], log=lambda m: None)
+    assert man2["tables"]["works"]["sha256"] == man["tables"]["works"]["sha256"]
+
+
+def test_every_link_rel_the_sources_emit_is_in_the_schema():
+    """A rel missing from record.schema.json makes export() refuse the whole snapshot (the erd 'bears_on' links did, 19 Dec)."""
+    import re
+
+    enum = set(record_enum := X.record_schema()["properties"]["links"]["items"]["properties"]["rel"]["enum"])
+    assert record_enum and "bears_on" in enum
+    emitted = set()
+    for f in (ROOT / "principia").rglob("*.py"):
+        emitted |= set(re.findall(r'\(\s*"(bears_on|solves|claims|uses|cites|cited_by)"\s*,\s*f?"', f.read_text(encoding="utf-8")))
+    assert emitted <= enum

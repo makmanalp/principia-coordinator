@@ -147,7 +147,7 @@
 "query": "Markov chains generalized 3x+1 mappings"
 },
 "corpus:73718cc11e": {
-"rank": 2,
+"rank": 1,
 "scope": "corpus",
 "query": "exponent 21/25 for integers whose forward orbit reaches 1"
 },
@@ -167,7 +167,7 @@
 "query": "density bounds for the 3x+1 problem"
 },
 "corpus:8c06bd3732": {
-"rank": 2,
+"rank": 1,
 "scope": "corpus",
 "query": "consecutive integers and the Collatz conjecture"
 },
@@ -177,12 +177,12 @@
 "query": "x^0,84 exponent"
 },
 "corpus:8ee66e667c": {
-"rank": 2,
+"rank": 1,
 "scope": "corpus",
 "query": "almost all orbits of the Collatz map attain almost bounded values"
 },
 "corpus:9113ad1525": {
-"rank": 7,
+"rank": 3,
 "scope": "corpus",
 "query": "Syracuse random variable stochastic model 2-adic invariant measure"
 },
@@ -227,7 +227,7 @@
 "query": "3x+1 problem an annotated bibliography"
 },
 "corpus:b9af7ef0e3": {
-"rank": 3,
+"rank": 2,
 "scope": "corpus",
 "query": "density zero set of exceptional integers 3x+1"
 },
@@ -252,7 +252,7 @@
 "query": "clusters of integers with equal total stopping times"
 },
 "corpus:f22bf8f9b4": {
-"rank": 2,
+"rank": 1,
 "scope": "corpus",
 "query": "Kakutani problem bounds using difference inequalities"
 },
@@ -287,7 +287,7 @@
 "query": "erdos_1 distinct subset sums IsSumDistinctSet"
 },
 "local:10fdb6d82f": {
-"rank": 4,
+"rank": 1,
 "scope": "local",
 "query": "fixed-budget exits in the normalized ray-40 forms"
 },
@@ -317,7 +317,7 @@
 "query": "sharp row 18717 residual deletion Lean file"
 },
 "local:1ee932bed9": {
-"rank": 2,
+"rank": 1,
 "scope": "local",
 "query": "Artin-Rees lemma Lean"
 },
@@ -335,6 +335,11 @@
 "rank": 1,
 "scope": "local",
 "query": "elastic tower row 275 lean"
+},
+"local:29db54904f": {
+"rank": 1,
+"scope": "local",
+"query": "orbit falls below x or positive proportion of even departures above 58x/9 Collatz"
 },
 "local:2b418278c9": {
 "rank": 1,
@@ -366,8 +371,13 @@
 "scope": "local",
 "query": "density bounds for the $3x+1$ problem"
 },
+"local:34b13b3578": {
+"rank": 0,
+"scope": "local",
+"query": "halving and tripling steps to reach 1 in 3x+1 problem"
+},
 "local:34dcfa7863": {
-"rank": 3,
+"rank": 1,
 "scope": "local",
 "query": "Collatz positive lower density predecessors"
 },
@@ -400,6 +410,11 @@
 "rank": 1,
 "scope": "local",
 "query": "simple polytopes whose graph diameter grows superpolynomially"
+},
+"local:4aba2e2a40": {
+"rank": 1,
+"scope": "local",
+"query": "Contandriopoulos proof of the Collatz conjecture"
 },
 "local:4b56070d1b": {
 "rank": 1,
@@ -451,6 +466,11 @@
 "scope": "local",
 "query": "erdos_721.upper_bound"
 },
+"local:5d6dda5da1": {
+"rank": 1,
+"scope": "local",
+"query": "Weaver Collatz descent or positive occupation above the initial height"
+},
 "local:5fb89d0751": {
 "rank": 1,
 "scope": "local",
@@ -462,7 +482,7 @@
 "query": "erdos_1169"
 },
 "local:6ea9fe07c5": {
-"rank": 4,
+"rank": 3,
 "scope": "local",
 "query": "abc map Alpoge effective abc"
 },
@@ -496,10 +516,20 @@
 "scope": "local",
 "query": "Collatz coalescence random walk local limit"
 },
+"local:7d18d1feca": {
+"rank": 0,
+"scope": "local",
+"query": "OEIS A396960 Collatz"
+},
 "local:82a487a2d6": {
 "rank": 1,
 "scope": "local",
 "query": "arXiv:0804.3716v2"
+},
+"local:83598813a4": {
+"rank": 1,
+"scope": "local",
+"query": "AxiomProver Lean proof lower density zero 2x+1 3x+1 6x+1"
 },
 "local:8744c1506c": {
 "rank": 1,
@@ -512,7 +542,7 @@
 "query": "relative weakly associated points equal relative assassin"
 },
 "local:8e5ff7c3d9": {
-"rank": 9,
+"rank": 5,
 "scope": "local",
 "query": "iterating n to floor(n√3)"
 },
@@ -567,7 +597,7 @@
 "query": "Erdős conjecture about the gap between unit fractions Lean"
 },
 "local:a1acbff227": {
-"rank": 2,
+"rank": 1,
 "scope": "local",
 "query": "Bruckman retracted proof of the Collatz conjecture"
 },
@@ -575,6 +605,11 @@
 "rank": 1,
 "scope": "local",
 "query": "floor of square root of 3 map"
+},
+"local:a5c48a4fe2": {
+"rank": 1,
+"scope": "local",
+"query": "Lagarias 1985 The 3x+1 problem and its generalizations"
 },
 "local:ab80d0bdaa": {
 "rank": 1,
@@ -587,7 +622,7 @@
 "query": "doi:10.5281/zenodo.14632983"
 },
 "local:b3b257a816": {
-"rank": 10,
+"rank": 4,
 "scope": "local",
 "query": "Collatz positive density"
 },
@@ -661,6 +696,11 @@
 "scope": "local",
 "query": "Rosetta grades selective grading"
 },
+"local:d5e1ee221a": {
+"rank": 1,
+"scope": "local",
+"query": "erdosproblems.ai claim Lagarias reconstruction Crampin Hilton disproof"
+},
 "local:d8a6d3434f": {
 "rank": 1,
 "scope": "local",
@@ -681,13 +721,18 @@
 "scope": "local",
 "query": "request 2828"
 },
+"local:f500125672": {
+"rank": 1,
+"scope": "local",
+"query": "Tao 2022 almost all orbits attain almost bounded values"
+},
 "local:f7d573856f": {
 "rank": 1,
 "scope": "local",
 "query": "Monks sufficient sets Lean inventory 20 mod 27"
 },
 "local:faff05ee02": {
-"rank": 2,
+"rank": 1,
 "scope": "local",
 "query": "Bruckman proof of the Collatz conjecture"
 },
