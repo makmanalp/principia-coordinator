@@ -1,17 +1,20 @@
-"""Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL and an OpenAlex since-date pass.
+"""Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare (since-date passes).
 Writes candidate nodes (snow.json node format, hop=4) to <out json>; skips anything already in papers.tsv / snow.json.
 Every source is retried with backoff and reports a status line (ok / timeout / error, hits), so a silent failure cannot recur.
-Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex] [--state F] [--no-record] [--max-calls N]
+Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare] [--state F] [--no-record] [--max-calls N]
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
 The state file keeps last_ok (only advanced when every source answered), per-source status, and added.tsv (first-seen dates for NEW.md).
-Generic User-Agent only; the OpenAlex key (if configured) goes through oa.py's loader and is never printed. Stdlib only."""
+Generic User-Agent only; the OpenAlex / Semantic Scholar keys (if configured) go through the lit loader and are never printed (no s2 key: that source is 'skipped').
+Blocked or API-less (see docs/SOURCES.md): Preprints.org (bot check), Research Square (no API). Claimed proofs are kept (credibility tagging happens later).
+Zenodo twins (translations, other versions): a record whose related identifiers / concept DOI point at a record we know, or that shares first creator + date
+with another candidate in the same run, is linked (written to <out>.twins.json), not added as a new candidate. Stdlib only."""
 import io
 import pathlib
 import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
 UA='collatz-corpus-script/1.0'
-RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani',re.I)
+RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
 EXC=re.compile(r'wielandt|perron|nonlocal dispersal',re.I)
 # strict second regex: chemistry formulae (Ruddlesden-Popper O_{3n+1}), eigenvalue work, the biologist Jana Collatz
 CHEM=re.compile(r'O\s*_?\{?\s*3n\s*\+\s*1|ruddlesden|perovskite|oxide|dielectric|\bsrtio',re.I)
@@ -29,26 +32,30 @@ def clean_ax(a): return re.sub(r'v\d+$','',(a or '').strip()).lower()
 class Known:
     """ids already in the corpus: DOI / arXiv id / normalized title."""
     def __init__(s): s.doi=set(); s.ax=set(); s.t=set()
-    def add(s,doi='',arxiv='',title=''):
+    def add(s,doi='',arxiv='',title='',alt=()):
+        for x in alt: s.doi.add(x.lower().replace('https://doi.org/',''))
         if doi: s.doi.add(doi.lower().replace('https://doi.org/',''))
         if arxiv: s.ax.add(clean_ax(arxiv))
         if title: s.t.add(norm(title)[:60])
     def has(s,c):
         d=(c.get('doi') or '').lower().replace('https://doi.org/','')
+        if any(x.lower().replace('https://doi.org/','') in s.doi for x in c.get('alt_dois') or []): return True
         return bool((c.get('arxiv') and clean_ax(c['arxiv']) in s.ax) or (d and d in s.doi) or (d.startswith('10.48550/arxiv.') and d[15:] in s.ax)
                     or norm(c.get('title'))[:60] in s.t)
 def cit_title(cit): return (cit or '').split(') ',1)[-1].split('. ')[0]
 def load_known(corpus=HERE,index=None):
     k=Known(); p=os.path.join(corpus,'papers.tsv')
     if os.path.exists(p):
-        for r in csv.DictReader(open(p,encoding='utf-8'),delimiter='\t'):
-            k.add(r.get('doi',''),r.get('arxiv',''),cit_title(r.get('citation','')))
+        with open(p,encoding='utf-8') as f:
+            for r in csv.DictReader(f,delimiter='\t'): k.add(r.get('doi',''),r.get('arxiv',''),cit_title(r.get('citation','')))
     p=os.path.join(corpus,'snow.json')
     if os.path.exists(p):
-        for w in json.load(open(p,encoding='utf-8')).get('nodes',{}).values(): k.add(w.get('doi') or '',w.get('arxiv') or '',w.get('title') or '')
+        with open(p,encoding='utf-8') as f: nodes=json.load(f).get('nodes',{})
+        for w in nodes.values(): k.add(w.get('doi') or '',w.get('arxiv') or '',w.get('title') or '')
     if index and os.path.exists(index):
-        for l in open(index,encoding='utf-8'):
-            r=json.loads(l); i=r.get('ids',{}); k.add(i.get('doi',''),i.get('arxiv',''),cit_title(r.get('citation','')))
+        with open(index,encoding='utf-8') as f:
+            for l in f:
+                r=json.loads(l); i=r.get('ids',{}); k.add(i.get('doi',''),i.get('arxiv',''),cit_title(r.get('citation','')))
     return k
 # ---- state
 def load_state(path):
@@ -63,13 +70,13 @@ def default_since(state,today=None,margin=3,fallback=14):
 class Budget:
     def __init__(s,n): s.left=n
 BUD=Budget(10**9)
-def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=urllib.request.urlopen):
+def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=urllib.request.urlopen,headers=None):
     """-> (bytes, err). err is '' on success, else 'timeout' or 'error: ...' after exhausting retries."""
     err=''
     for i in range(tries):
         if BUD.left<=0: return b'','budget'
         BUD.left-=1
-        try: return opener(urllib.request.Request(u,headers={'User-Agent':UA}),timeout=timeout).read(),''
+        try: return opener(urllib.request.Request(u,headers=dict({'User-Agent':UA},**(headers or {}))),timeout=timeout).read(),''
         except Exception as e:
             s=str(e); err='timeout' if 'timed out' in s or 'timeout' in s.lower() else 'error: '+s[:80]
             print('  retry',i+1,'/',tries,u.split('?')[0][:60],err,file=sys.stderr)
@@ -82,18 +89,49 @@ class Src:
         if err=='budget': s.status='budget'
         elif s.status=='ok': s.status='timeout' if err=='timeout' else 'error'
     def line(s): return f"{s.name:8s} {s.status:8s} {s.hits} new hits in {s.calls} calls"+(f" ({s.errs[0]})" if s.errs else '')
-def fetch(src,u,pace=0):
-    src.calls+=1; x,err=get(u)
+def fetch(src,u,pace=0,headers=None):
+    src.calls+=1; x,err=get(u,headers=headers)
     if err: src.fail(err)
     if pace: time.sleep(pace)
     return x
+TWIN_REL={'isidenticalto','isalternateidentifier','isversionof','isvariantformof','isoriginalformof','isderivedfrom','issourceof','isnewversionof','ispreviousversionof'}
+def _tid(x):
+    """normalized DOI / arXiv id of a related identifier ('' if neither)."""
+    x=(x or '').strip().lower().replace('https://doi.org/','').replace('http://doi.org/','')
+    m=re.search(r'arxiv(?:\.org/abs/|:)([\w.\-/]+)',x)
+    return 'ax:'+clean_ax(m.group(1)) if m else x if x.startswith('10.') else ''
+def script(t):
+    """'cjk' / 'latin' by the majority of the letters of a title (twins: same work, different language)."""
+    l=[ch for ch in t or '' if ch.isalpha()]
+    return 'cjk' if l and sum(ord(ch)>0x2e80 for ch in l)>len(l)/2 else 'latin'
 class Collector:
-    def __init__(s,known,miny,since): s.C={}; s.known=known; s.miny=miny; s.since=since
+    def __init__(s,known,miny,since): s.C={}; s.known=known; s.miny=miny; s.since=since; s.twins=[]; s.by_day={}
+    def _twin_known(s,c):
+        for x in c.get('twin_ids') or []:
+            t=_tid(x)
+            if t and (t in s.known.doi or (t.startswith('ax:') and t[3:] in s.known.ax)): return t
+        return ''
+    def _twin_batch(s,c):
+        """another candidate this run with the same first creator and date, in another script or sharing a related id."""
+        au=norm((c.get('authors') or [''])[0]); d=c.get('date')
+        if not (au and d): return ''
+        o=s.by_day.get((au,d))
+        if not o: return ''
+        sh=set(map(_tid,c.get('twin_ids') or []))&(set(map(_tid,o.get('twin_ids') or []))|{_tid(o.get('doi'))})
+        return s.key_of(o) if (script(c['title'])!=script(o['title']) or sh) else ''
+    @staticmethod
+    def key_of(c): return c.get('arxiv') and 'ax:'+clean_ax(c['arxiv']) or c.get('doi') and 'doi:'+c['doi'].lower() or c.get('hal') and 'hal:'+c['hal'] or c.get('id') or 'title:'+norm(c.get('title'))
     def add(s,c,src):
         if (c.get('year') or 0)<s.miny or not relevant(c) or s.known.has(c): return
-        k=c['arxiv'] and 'ax:'+clean_ax(c['arxiv']) or c['doi'] and 'doi:'+c['doi'].lower() or 'hal:'+c['hal']
-        if k not in s.C: s.C[k]=c; src.hits+=1
-        s.known.add(c.get('doi',''),c.get('arxiv',''),c.get('title',''))
+        t=s._twin_known(c)
+        if t: s.twins.append(dict(title=c['title'],src=c.get('src'),doi=c.get('doi'),twin_of=t)); s.known.add(c.get('doi',''),'',c.get('title','')); return
+        t=s._twin_batch(c)
+        if t: s.twins.append(dict(title=c['title'],src=c.get('src'),doi=c.get('doi'),twin_of=t)); s.known.add(c.get('doi',''),'',c.get('title','')); return
+        k=s.key_of(c)
+        if k not in s.C:
+            s.C[k]=c; src.hits+=1
+            if c.get('date') and c.get('authors'): s.by_day[(norm(c['authors'][0]),c['date'])]=c
+        s.known.add(c.get('doi',''),c.get('arxiv',''),c.get('title',''),c.get('alt_dois') or ())
 def run_arxiv(col,src):
     NS={'a':'http://www.w3.org/2005/Atom'}; d0=col.since.replace('-','')
     for q in ['all:collatz','all:"3x+1"','abs:"3n+1" AND (cat:math.NT OR cat:math.DS OR cat:cs.LO)','all:syracuse AND (all:conjecture OR all:map)','all:hailstone AND all:sequence']:
@@ -105,6 +143,11 @@ def run_arxiv(col,src):
             for e in es:
                 col.add(dict(title=' '.join(e.find('a:title',NS).text.split()),year=int(e.find('a:published',NS).text[:4]),arxiv=re.sub(r'v\d+$','',e.find('a:id',NS).text.split('/abs/')[-1]),doi='',hal='',abstract=' '.join(e.find('a:summary',NS).text.split()),authors=[a.find('a:name',NS).text for a in e.findall('a:author',NS)],venue='arXiv',src='arxiv'),src)
             if len(es)<100: break
+def zenodo_cand(h):
+    m=h['metadata']; dsc=re.sub(r'<[^>]+>',' ',m.get('description') or '')
+    rel=[r.get('identifier','') for r in m.get('related_identifiers') or [] if (r.get('relation') or '').lower() in TWIN_REL]
+    return dict(title=m['title'],year=int(m['publication_date'][:4]),date=m['publication_date'],arxiv='',doi=h.get('doi',''),hal='',abstract=' '.join(dsc.split()),
+                authors=[c['name'] for c in m.get('creators',[])],venue='Zenodo',src='zenodo',twin_ids=rel,alt_dois=[x for x in (h.get('conceptdoi'),) if x])
 def run_zenodo(col,src):
     for q in ['collatz','"3x+1"','"3n+1"','syracuse conjecture','hailstone sequence']:
         for pg in range(1,40):
@@ -117,7 +160,7 @@ def run_zenodo(col,src):
                 m=h['metadata']
                 if m.get('resource_type',{}).get('type') in ('image','video'): continue
                 dsc=re.sub(r'<[^>]+>',' ',m.get('description') or '')
-                col.add(dict(title=m['title'],year=int(m['publication_date'][:4]),arxiv='',doi=h.get('doi',''),hal='',abstract=' '.join(dsc.split()),authors=[c['name'] for c in m.get('creators',[])],venue='Zenodo',src='zenodo'),src)
+                col.add(zenodo_cand(h),src)
             if len(hs)<25 or hs[-1]['metadata']['publication_date']<col.since: break
 def run_hal(col,src):
     for q in ['collatz','"3x+1"','syracuse conjecture']:
@@ -143,7 +186,105 @@ def run_openalex(col,src):
                 s=oa.short(w)
                 col.add(dict(title=s['title'] or '',year=s['year'],arxiv=s['arxiv'],doi=s['doi'],hal='',abstract=s['abstract'],authors=s['authors'],venue=s['venue'] or 'OpenAlex',src='openalex'),src)
             if len(rs)<100: break
-RUNNERS={'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex}
+def _strip(x): return ' '.join(re.sub(r'<[^>]+>',' ',x or '').split())
+def _key(name):
+    try:
+        from principia import lit
+        return lit.key_for(name)
+    except Exception: return None
+def zbmath_cand(r):
+    ln={l.get('type'):l.get('identifier') for l in r.get('links') or []}
+    t=((r.get('title') or {}).get('title')) or ''
+    ab=next((_strip(e.get('text')) for e in r.get('editorial_contributions') or [] if e.get('text')),'')
+    au=[a.get('name') or (a.get('codes') or [''])[0].split('.')[0].capitalize() for a in (r.get('contributors') or {}).get('authors') or []]
+    so=(r.get('source') or {}); ven=so.get('source') or ' '.join(str(x) for x in ((so.get('series') or [{}])[0].get('short_title'),) if x) or 'zbMATH'
+    return dict(title=_strip(t),year=int(r.get('year') or 0),arxiv=ln.get('arxiv') or '',doi=ln.get('doi') or '',hal='',abstract=ab+' '+' '.join(r.get('keywords') or []),
+                authors=au,venue=_strip(ven),src='zbmath',id='zbl:'+str(r.get('identifier') or r.get('id')),datestamp=(r.get('datestamp') or '')[:10],url=r.get('zbmath_url') or '')
+def run_zbmath(col,src):
+    """zbMATH Open new entries: MSC 11B83 and Collatz text queries restricted to recent years; keep records whose datestamp is >= since
+    (a record zbMATH added or revised since the last run), whatever its publication year >= --min-year."""
+    y0=col.miny
+    for q in [f'cc:11B83 & py:{y0}-{y0+3}','Collatz','"3x+1"','"3n+1"','Syracuse conjecture']:
+        qq=q if q.startswith('cc:') else f'{q} & py:{y0}-{y0+3}'
+        x=fetch(src,'https://api.zbmath.org/v1/document/_search?'+urllib.parse.urlencode({'search_string':qq,'page':0,'results_per_page':100}),1)
+        try: rs=json.loads(x).get('result') or []
+        except Exception:
+            if x: src.fail('error: bad json')
+            continue
+        for r in rs:
+            c=zbmath_cand(r)
+            if c['datestamp'] and c['datestamp']<col.since: continue
+            col.add(c,src)
+def crossref_cand(r):
+    d=((r.get('issued') or {}).get('date-parts') or [[None]])[0] or [None]
+    return dict(title=_strip(' '.join(r.get('title') or [])),year=d[0] or 0,arxiv='',doi=r.get('DOI') or '',hal='',abstract=_strip(r.get('abstract')),
+                authors=[(a.get('given','')+' '+a.get('family','')).strip() or a.get('name','') for a in r.get('author') or []],
+                venue='; '.join(r.get('container-title') or []) or r.get('type') or 'Crossref',src='crossref',url='https://doi.org/'+(r.get('DOI') or ''))
+def run_crossref(col,src):
+    """Crossref since-date pass: works with the term in the title, indexed since --since (from-index-date), newest first. Noisy; claimed proofs kept."""
+    for q in ['collatz','3x+1','3n+1','syracuse conjecture','hailstone']:
+        x=fetch(src,'https://api.crossref.org/works?'+urllib.parse.urlencode({'query.title':q,'filter':'from-index-date:'+col.since,'rows':100,'sort':'indexed','order':'desc',
+              'select':'DOI,title,author,issued,container-title,abstract,type'}),1)
+        try: its=json.loads(x)['message']['items']
+        except Exception:
+            if x: src.fail('error: bad json')
+            continue
+        for r in its: col.add(crossref_cand(r),src)
+def s2_cand(p):
+    e=p.get('externalIds') or {}
+    return dict(title=p.get('title') or '',year=p.get('year') or 0,arxiv=e.get('ArXiv') or '',doi=e.get('DOI') or '',hal='',abstract=p.get('abstract') or '',
+                authors=[a.get('name','') for a in p.get('authors') or []],venue=p.get('venue') or 'Semantic Scholar',src='s2',id='s2:'+str(p.get('paperId')))
+def run_s2(col,src):
+    k=_key('s2')
+    if not k: src.status='skipped'; src.errs.append('no s2 key configured'); return
+    for q in ['collatz','"3x+1"','"3n+1"','syracuse conjecture','hailstone sequence']:
+        x=fetch(src,'https://api.semanticscholar.org/graph/v1/paper/search/bulk?'+urllib.parse.urlencode({'query':q,'publicationDateOrYear':col.since+':','sort':'publicationDate:desc',
+              'fields':'title,year,authors,externalIds,abstract,venue,publicationDate'}),1.1,headers={'x-api-key':k})
+        try: ps=json.loads(x).get('data') or []
+        except Exception:
+            if x: src.fail('error: bad json')
+            continue
+        for p in ps: col.add(s2_cand(p),src)
+def osf_cand(d):
+    a=d['attributes']; base=re.sub(r'_v\d+$','',d['id'])
+    return dict(title=a.get('title') or '',year=int((a.get('date_published') or a.get('date_created') or '0')[:4]),arxiv='',doi=(a.get('doi') or '').replace('https://doi.org/',''),hal='',
+                abstract=_strip(a.get('description')),authors=[],venue='OSF Preprints',src='osf',id='osf:'+base,url='https://osf.io/preprints/osf/'+base,
+                date=(a.get('date_created') or '')[:10],claimed=True)
+def run_osf(col,src):
+    """OSF Preprints (api.osf.io, all OSF-hosted servers: OSF Preprints, EdArXiv, engrXiv, ...): title contains the term, created since --since. Authors need a
+    second call per record, so are left empty (the title carries the dedupe)."""
+    for term in ['collatz','3x+1','3n+1','syracuse','hailstone']:
+        u='https://api.osf.io/v2/preprints/?'+urllib.parse.urlencode({'filter[title][icontains]':term,'filter[date_created][gte]':col.since,'sort':'-date_created','page[size]':50})
+        for pg in range(3):
+            x=fetch(src,u,0.5)
+            try: j=json.loads(x)
+            except Exception:
+                if x: src.fail('error: bad json')
+                break
+            for d in j.get('data') or []: col.add(osf_cand(d),src)
+            u=((j.get('links') or {}).get('next')) or ''
+            if not u: break
+def figshare_cand(r):
+    return dict(title=_strip(r.get('title')),year=int((r.get('published_date') or '0')[:4]),arxiv='',doi=r.get('doi') or '',hal='',abstract='',authors=[],venue='figshare',src='figshare',
+                id='fig:'+str(r.get('id')),url=r.get('url_public_html') or '')
+def run_figshare(col,src):
+    """figshare public search (POST /v2/articles/search, `search_for`, published_since). The hit has no abstract, so a record counts only when its title
+    carries a Collatz term."""
+    for q in ['collatz','"3x+1"','"3n+1"','syracuse conjecture']:
+        body=json.dumps({'search_for':q,'published_since':col.since,'page_size':100,'order':'published_date','order_direction':'desc'}).encode()
+        src.calls+=1; x,err=_post(src,'https://api.figshare.com/v2/articles/search',body)
+        try: rs=json.loads(x)
+        except Exception:
+            if x: src.fail('error: bad json')
+            continue
+        for r in rs if isinstance(rs,list) else []: col.add(figshare_cand(r),src)
+        time.sleep(0.5)
+def _post(src,u,body):
+    if BUD.left<=0: src.fail('budget'); return b'','budget'
+    BUD.left-=1
+    try: return urllib.request.urlopen(urllib.request.Request(u,data=body,headers={'User-Agent':UA,'Content-Type':'application/json'}),timeout=45).read(),''
+    except Exception as e: src.fail('error: '+str(e)[:80]); return b'',str(e)
+RUNNERS={'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
 def record_added(path,keys,today):
     """added.tsv: key<TAB>first-seen date (NEW.md groups by it); keys = doi / arXiv id / OpenAlex id."""
     have=set()
@@ -156,7 +297,7 @@ def record_added(path,keys,today):
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('out'); ap.add_argument('--since'); ap.add_argument('--min-year',type=int,default=2025)
-    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
+    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
     ap.add_argument('--state',default=os.path.join(HERE,'fresh_state.json')); ap.add_argument('--no-record',action='store_true',help='do not write state / added.tsv')
     ap.add_argument('--max-calls',type=int,default=10**9)
     a=ap.parse_args(argv); BUD.left=a.max_calls
@@ -169,12 +310,13 @@ def main(argv=None):
         except Exception as e: s.fail('error: '+str(e)[:80])
         print(s.line(),file=sys.stderr)
     json.dump(col.C,open(a.out,'w',encoding='utf-8'),ensure_ascii=False)
-    ok=all(s.status=='ok' for s in srcs)
+    if col.twins: json.dump(col.twins,open(a.out+'.twins.json','w',encoding='utf-8'),ensure_ascii=False,indent=1); print(len(col.twins),'twin records linked, not added (see',a.out+'.twins.json)',file=sys.stderr)
+    ok=all(s.status in ('ok','skipped') for s in srcs)
     print('\n'.join(s.line() for s in srcs)); print(len(col.C),'fresh candidates since',since,'(all sources ok)' if ok else '(INCOMPLETE: failed sources above; last_ok not advanced)')
     if not a.no_record:
         st=dict(state,last_run=today,sources={s.name:dict(status=s.status,hits=s.hits,calls=s.calls) for s in srcs})
         if ok: st['last_ok']=today
         json.dump(st,open(a.state,'w'),indent=1)
-        record_added(os.path.join(os.path.dirname(a.state),'added.tsv'),[ (c['arxiv'] and clean_ax(c['arxiv'])) or c['doi'].lower() or c['hal'] for c in col.C.values()],today)
+        record_added(os.path.join(os.path.dirname(a.state),'added.tsv'),[ (c['arxiv'] and clean_ax(c['arxiv'])) or c['doi'].lower() or c['hal'] or c.get('id','') for c in col.C.values()],today)
     return 0
 if __name__=='__main__': sys.exit(main())

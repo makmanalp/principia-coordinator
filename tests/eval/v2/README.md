@@ -39,7 +39,7 @@ Judge identity is kept per grade in `qrels.jsonl`.
 **Calibration sample** (is the cheap judge good enough?). `calibrate` picks ~100 pairs (whole queries, stratified by kind, fixed seed, never
 C-set) that **every judge model we try** grades: `log/lit_eval2/judgments_calib/<judge-id>/<qid>.json`, same format.
 ```
-python3 -I tools/lit_eval2.py run --system main --label main --out log/lit_eval2/run_main.json   # also --system bm25
+python3 -I tools/lit_eval2.py run --system main --label main --out log/lit_eval2/run_main.json   # also --system bm25; regenerate BOTH on the same data before any `compare` (a run from older data shows spurious regressions; #319), ~3 min each
 python3 -I tools/lit_eval2.py calib-report --human spotcheck_grades.json --runs log/lit_eval2/run_main.json log/lit_eval2/run_bm25.json
 ```
 It prints kappa between models, human vs each model, and nDCG@10 of each run under each model's grades with whether the system order

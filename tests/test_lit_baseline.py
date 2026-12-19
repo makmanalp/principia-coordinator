@@ -82,10 +82,10 @@ def test_main_check_exit_code(tmp_path, monkeypatch):
     bl = tmp_path / "b.json"
     bl.write_text(json.dumps(dict(n=10, rows={le.row_id(q): dict(rank=1)})))
     out = str(tmp_path / "o.json")
-    monkeypatch.setattr(le, "run_query", lambda q, n, runner=None: dict(q, rank=1))
+    monkeypatch.setattr(le, "run_query", lambda q, n, runner=None, cover=0: dict(q, rank=1))
     args = ["--queries", str(qf), "--baseline", str(bl), "--check", "--out", out]
     assert le.main(args) == 0
-    monkeypatch.setattr(le, "run_query", lambda q, n, runner=None: dict(q, rank=0))
+    monkeypatch.setattr(le, "run_query", lambda q, n, runner=None, cover=0: dict(q, rank=0))
     assert le.main(args) == 1
     assert le.main(args + ["--update-baseline", "--scope", "corpus"]) == 2  # no baseline from a subset
 

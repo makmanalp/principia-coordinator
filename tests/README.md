@@ -42,3 +42,5 @@ that dropped, and reports improvements and new rows. After adding rows or genuin
 `--update-baseline` (full run only) and commit the file. Needs the local data (corpus, notes cache); rows that can't run are `unmeasured`. Breakages too (user, 18 Dec): when a change breaks an eval row or a test, or something breaks in use, add a new focused case for that exact breakage (the input that broke) alongside the fix, so the same break can't come back unnoticed.
 
 Environment: an autouse fixture in conftest.py clears every PRINCIPIA_* variable per test (the suite passes whatever a worker has exported); a test that needs one sets it with monkeypatch.
+
+The eval prints a report after its tables (recall@10, coverage, rank distribution, guard rows, the never-returned list, judged precision; `--json`, `--cover-depth N`): see docs/LIT-SEARCH.md, "What is wrong, not just the mean".

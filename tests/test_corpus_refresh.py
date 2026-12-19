@@ -38,7 +38,8 @@ def fake(fail=None, calls=None):
         cor = os.path.join(cwd, "work", "corpus")
         if name == "fresh.py":
             pathlib.Path(cmd[3]).write_text(json.dumps({}))
-            return 0, "2 fresh candidates since 2026-12-12 (all sources ok)"
+            sel = cmd[cmd.index("--sources") + 1] if "--sources" in cmd else "all"
+            return 0, f"zbmath   ok       1 new hits in 5 calls\ns2       skipped  0 new hits in 0 calls (no s2 key configured)\nsources={sel}\n2 fresh candidates since 2026-12-12 (all sources ok)"
         if name == "merge_fresh.py":
             st = json.loads(pathlib.Path(os.path.join(cor, "snow.json")).read_text())
             st["nodes"]["W2"] = {"hop": 4}
@@ -57,6 +58,15 @@ def fake(fail=None, calls=None):
             pathlib.Path(os.path.join(cor, "NEW.md")).write_text("digest\n")
         return 0, ""
     return run
+
+
+def test_refresh_logs_per_source_lines_and_passes_sources(root, tmp_path):
+    seen = []
+    base = fake()
+    s = cr.refresh(root, today="2026-12-17", run=lambda cmd, cwd, timeout=0: (seen.append(list(cmd)), base(cmd, cwd, timeout))[1],
+                   free_gb=lambda: 50, tmp_base=str(tmp_path), sources="zbmath,s2")
+    assert [x.split()[0] for x in s["fresh_sources"]] == ["zbmath", "s2"]
+    assert any("--sources" in c and "zbmath,s2" in c for c in seen)
 
 
 def test_refresh_success_marks_new_untriaged_and_keeps_old(root, tmp_path):

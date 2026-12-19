@@ -7,14 +7,20 @@ Status: **lit** wired in · **cand** candidate, not yet assessed · **skip** ass
 ## Classic literature and bibliographic
 | source | url | status | notes |
 |---|---|---|---|
-| zbMATH Open | zbmath.org | lit `zbmath` | MSC 11B83 = Collatz/3x+1 |
-| arXiv | arxiv.org | lit `arxiv` | rate-limited; `--slow` |
-| Semantic Scholar | semanticscholar.org | lit `s2` (key) | recs, cites, snippets |
-| OpenAlex | openalex.org | lit `openalex` (key) | |
-| Crossref | crossref.org | lit `crossref` | noisy (many "proofs") |
+| zbMATH Open | zbmath.org | lit `zbmath`; nightly `fresh.py zbmath` | MSC 11B83 = Collatz/3x+1. Nightly: `cc:11B83` and Collatz/3x+1/Syracuse text queries, recent years, kept when zbMATH's `datestamp` >= since |
+| arXiv | arxiv.org | lit `arxiv`; nightly `fresh.py arxiv` | rate-limited; `--slow` |
+| Semantic Scholar | semanticscholar.org | lit `s2` (key); nightly `fresh.py s2` | recs, cites, snippets. Nightly: bulk search with publicationDateOrYear=since:; needs the key, else the source reports `skipped` (does not block last_ok); not live-tested without a key |
+| OpenAlex | openalex.org | lit `openalex` (key); nightly `fresh.py openalex` | |
+| Crossref | crossref.org | lit `crossref`; nightly `fresh.py crossref` | noisy (many "proofs"); nightly: title query, `from-index-date` = since, newest-indexed first; claimed proofs are kept (credibility tagging comes later) |
 | Exa | exa.ai | lit `exa` (key) | semantic web search |
 | OEIS | oeis.org | lit `oeis` | Cloudflare sometimes |
 | MathOverflow / Math.SE | mathoverflow.net, math.stackexchange.com | lit `mo`, `mse` (API) | the fetch tool refuses math.stackexchange.com pages; don't route around it |
+| OSF Preprints (OSF-hosted servers) | api.osf.io/v2/preprints | nightly `fresh.py osf` | public JSON API, no key; `filter[title][icontains]` + `filter[date_created][gte]`; versions (`id_v2`) collapse to one record; no DOI until later, no authors without a second call per record. Several claimed proofs live here. |
+| figshare | api.figshare.com/v2/articles/search | nightly `fresh.py figshare` | public POST search (`search_for`, `published_since`, newest first); the hit carries only a title, so a record counts when the title has a Collatz term. (`search_text` is ignored by the API; use `search_for`.) |
+| Zenodo | zenodo.org/api/records | nightly `fresh.py zenodo` | five queries, newest first. Twins (translations, other versions): related identifiers (isVersionOf, isIdenticalTo, ...) and the concept DOI link a record to one we know; same first creator + same day in a different script links within a run. Linked twins go to `<fresh.json>.twins.json`, not into the candidates. An unlinked translation with no related identifier of a known record still comes in as new. |
+| Preprints.org | preprints.org | blocked | search page answers with a bot-check redirect (bm-verify); no public API found; not routed around. |
+| Research Square | researchsquare.com | cand (no API) | Next.js site, no documented public search API; browse pages are JS-driven. Not polled. |
+| TechRxiv, SSRN, viXra | techrxiv.org, ssrn.com, vixra.org | cand (not assessed) | TechRxiv is on figshare infrastructure (partly covered by the figshare poll); SSRN has no public API; viXra pages not assessed. |
 | Lagarias annotated bibliographies | arXiv math/0309224, math/0608208 | cand (not assessed this round; out of scope of the 12 Dec mining run) | the canonical Collatz bibliography; could be indexed locally |
 | r/Collatz | reddit.com/r/Collatz | blocked | fetch tool refuses reddit; amateur pulse, high noise |
 

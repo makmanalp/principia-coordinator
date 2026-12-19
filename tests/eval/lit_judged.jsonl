@@ -1,0 +1,6 @@
+# Judged pool for precision@10: {"query", "source_scope", "relevant": [identity substrings], "irrelevant": [...], "args"?}.
+# A hit matching a relevant string is relevant, one matching an irrelevant string is not, anything else is unjudged and ignored.
+# Add rows only for hits you have actually read; precision = relevant / (relevant + irrelevant) over the judged hits in the top 10.
+{"query": "Terras stopping time density of integers", "source_scope": "prior", "relevant": ["Terras (1976)", "Lagarias (1985)"], "irrelevant": ["Nichols (2016)"], "note": "Terras proved the stopping-time density; Nichols is the polynomial-ring analogue"}
+{"query": "T28 per-class terminal gamma: argmin 0.578923, all classes above 0.55, S_g between 0.624 and 0.962. Row sums reproduce S_g and G_g in every class to 6dp; mass 4993.6222. Descriptive computation only, not a uniform floor.", "source_scope": "prior", "irrelevant": ["McKoy", "Hamzah"], "note": "from the avoid list of the prior-guard row (backlog #272): the H = 1 - log6(3)/2 deposit is a 3-digit coincidence"}
+{"query": "Terras stopping time density", "source_scope": "corpus", "relevant": ["aa-30-3-241-252"], "note": "Terras (1976), the stopping-time paper itself (DOI 10.4064/aa-30-3-241-252)"}

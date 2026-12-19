@@ -346,3 +346,12 @@ def test_collect_rejudge_overrides_other_judges_for_its_queries(tmp_path):
     assert le.main(["collect", *args]) == 0
     q = {r["doc"]: r for r in le.read_jsonl(str(tmp_path / "q.jsonl"))}
     assert {d: r["grade"] for d, r in q.items()} == {"d0": 3, "d1": 0, "d2": 1, "d3": 0} and set(q["d0"]["judges"]) == {"sonnet-r"}
+
+
+def test_runs_under_isolated_python():
+    """The documented call is `python3 -I tools/lit_eval2.py ...`; -I leaves the repo root off sys.path (it once died on `import principia`)."""
+    import subprocess
+    import sys
+    r = subprocess.run([sys.executable, "-I", str(Path(__file__).resolve().parent.parent / "tools" / "lit_eval2.py"), "--help"],
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and "compare" in r.stdout, r.stderr[-300:]

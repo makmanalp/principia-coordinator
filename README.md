@@ -49,7 +49,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
   into your own project: text folding for matching, query parsing, id normalisation and extraction (DOI, arXiv, ORCID, OEIS, Lean names, ...),
   credibility signals (venue class, "claims a full proof"), a JSON-Schema validator and the snapshot-to-SQLite builder. It imports nothing else from this repo.
 - **Stays fresh:** `lit sync` pulls source snapshots incrementally; `corpus refresh` finds new Collatz papers every
-  night (arXiv, Zenodo, HAL, OpenAlex, plus a citation hop) and marks them `untriaged` until reviewed. The public
+  night (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare, plus a citation hop) and marks them `untriaged` until reviewed. The public
   snapshot is republished whenever it changes.
 
 **Working on Principia** (`principia` CLI; reads the public API only, never cookies)

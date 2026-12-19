@@ -98,17 +98,20 @@ def row_id(q):
     return f"{q['source_scope']}:{hashlib.sha1(key.encode()).hexdigest()[:10]}"
 
 
-def run_query(q, n, runner=None):
+def run_query(q, n, runner=None, cover=0):
+    """Run one row. `cover` > n fetches that many hits once: ranks, checks and the baseline still use the first n; the extra
+    depth only feeds `deep` (rank of the first right hit at any depth <= cover, ignoring the violation checks)."""
     t0 = time.time()
-    r = _run_query(q, n, runner)
+    r = _run_query(q, n, runner, max(cover, n))
     return dict(r, id=q.get("id") or row_id(q), secs=round(time.time() - t0, 2))
 
 
-def _run_query(q, n, runner=None):
+def _run_query(q, n, runner=None, fetch=None):
+    fetch = fetch or n
     if q["source_scope"] == "prior":
-        cmd = [os.path.join(ROOT, "p"), "prior", q["query"], "--json", "--no-refresh", "--n", str(n)]
+        cmd = [os.path.join(ROOT, "p"), "prior", q["query"], "--json", "--no-refresh", "--n", str(fetch)]
     else:
-        cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(n)]
+        cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(fetch)]
     cmd += list(q.get("args") or [])
     try:
         r = (runner or subprocess.run)(cmd, capture_output=True, text=True, timeout=180, cwd=ROOT)
@@ -119,7 +122,11 @@ def _run_query(q, n, runner=None):
         return dict(q, rank=0, nhits=0, error=("no JSON in output: " + (r.stdout or r.stderr)[:120]).replace("\n", " "))
     rank = first_rank(hits, q["expect"], n) if q["expect"] else (1 if hits else 0)
     bad = violation(q, hits[:n], rank)
-    return dict(q, rank=0 if bad else rank, nhits=len(hits), top=[(h.get("title") or h.get("id") or "")[:70] for h in hits[:3]],
+    deep = first_rank(hits, q["expect"], fetch) if q["expect"] else 0
+    return dict(q, rank=0 if bad else rank, nhits=len(hits[:n]), nhits_deep=len(hits), deep=deep,
+                top=[(h.get("title") or h.get("id") or "")[:70] for h in hits[:3]],
+                top3=[dict(id=str(h.get("id") or h.get("key") or "")[:60], title=(h.get("title") or h.get("name") or "")[:70],
+                           **({"score": h["score"]} if h.get("score") is not None else {})) for h in hits[:3]],
                 **({"violation": bad} if bad else {}))
 
 
@@ -227,6 +234,149 @@ def table(summary):
     return "\n".join(L)
 
 
+def is_guard(r):
+    """A negative row: it expects no particular answer, only that its checks (avoid / all_match / max_count / no_flag) hold."""
+    return not r.get("expect")
+
+
+def pct(xs, p):
+    """Nearest-rank percentile (p in 0..100) of a non-empty list."""
+    xs = sorted(xs)
+    return xs[max(0, min(len(xs) - 1, -(-len(xs) * p // 100) - 1))]
+
+
+def rank_stats(ranks):
+    """Median / p75 / p90 / max of the ranks of the answers that were found (None when none was)."""
+    if not ranks:
+        return dict(median=None, p75=None, p90=None, max=None)
+    xs = sorted(ranks)
+    mid = (xs[(len(xs) - 1) // 2] + xs[len(xs) // 2]) / 2
+    return dict(median=mid, p75=pct(xs, 75), p90=pct(xs, 90), max=xs[-1])
+
+
+def answer_stats(rs, n=10):
+    """Headline numbers of rows that expect an answer: recall@n = answer in the first n (the default result size),
+    coverage = answer at any fetched depth, found/missing at that depth, rank distribution of the found answers, MRR (the
+    classic number: a violated check zeroes a row there, but not in recall/coverage, which only ask 'did it show up'),
+    plus the count of rows whose extra checks failed. Rows that errored (data missing here) are left out and counted."""
+    err = sum(1 for r in rs if r.get("error"))
+    rs = [r for r in rs if not r.get("error") and not is_guard(r)]
+    k = len(rs)
+    deep = [r.get("deep", r["rank"]) for r in rs]
+    top = [d for d in deep if 0 < d <= n]
+    found = [d for d in deep if d]
+    f = lambda x: round(x / k, 3) if k else None  # noqa: E731
+    return dict(n=k, errors=err, **{f"recall@{n}": f(len(top))}, coverage=f(len(found)), found=len(found), missing=k - len(found),
+                ranks=rank_stats(found), mrr=round(sum(1 / r["rank"] for r in rs if r["rank"]) / k, 3) if k else None,
+                violations=sum(1 for r in rs if r.get("violation")))
+
+
+def guard_stats(rs):
+    """Negative rows kept apart from MRR: how many pass their checks and how many hits they return (first n)."""
+    rs = [r for r in rs if is_guard(r) and not r.get("error")]
+    fails = [dict(id=r["id"], query=r["query"][:90], violation=r.get("violation") or "no hits at all", nhits=r.get("nhits", 0),
+                  top3=r.get("top3", [])) for r in rs if not r["rank"]]
+    return dict(n=len(rs), passed=len(rs) - len(fails), mean_hits=round(sum(r.get("nhits", 0) for r in rs) / len(rs), 1) if rs else None,
+                failing=fails)
+
+
+def never_returned(results):
+    """Rows whose answer is not among the hits at any fetched depth: query, expected ids, and the top 3 hits returned instead."""
+    return [dict(id=r["id"], scope=r["source_scope"], group=r.get("group"), query=r["query"][:120], expect=r["expect"],
+                 top3=r.get("top3", [])) for r in results if r["expect"] and not r.get("error") and not r.get("deep", r["rank"])]
+
+
+def load_judged(path):
+    """tests/eval/lit_judged.jsonl: {"query", "source_scope", "relevant": [...], "irrelevant": [...], ("args")}; the lists hold
+    identity substrings like `expect`. Hits matching neither list are unjudged and ignored by precision."""
+    out = []
+    p = pathlib.Path(path)
+    if p.is_file():
+        for l in p.read_text(encoding="utf-8").splitlines():
+            l = l.strip()
+            if l and not l.startswith("#"):
+                q = json.loads(l)
+                assert q.get("query") and q.get("source_scope") and (q.get("relevant") or q.get("irrelevant")), f"{path}: bad row {l[:60]}"
+                out.append(q)
+    return out
+
+
+def judged_precision(q, hits, n=10):
+    """(relevant, irrelevant) counts among the first n hits; a hit on both lists counts as relevant."""
+    rel, irr = [x.lower() for x in q.get("relevant") or []], [x.lower() for x in q.get("irrelevant") or []]
+    a = b = 0
+    for h in hits[:n]:
+        t = identity(h)
+        if any(x in t for x in rel):
+            a += 1
+        elif any(x in t for x in irr):
+            b += 1
+    return a, b
+
+
+def judged_report(rows, n, runner=None):
+    """Run each judged query and pool: precision@n over judged hits (relevant / (relevant + irrelevant)) and the judged share of the top n."""
+    per, A, B = [], 0, 0
+    for q in rows:
+        if q["source_scope"] == "prior":
+            cmd = [os.path.join(ROOT, "p"), "prior", q["query"], "--no-refresh"]
+        else:
+            cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"]]
+        cmd += ["--json", "--n", str(n)] + list(q.get("args") or [])
+        try:
+            hits = parse_hits((runner or subprocess.run)(cmd, capture_output=True, text=True, timeout=180, cwd=ROOT).stdout) or []
+        except Exception:  # noqa: BLE001
+            continue
+        a, b = judged_precision(q, hits, n)
+        A, B = A + a, B + b
+        per.append(dict(query=q["query"][:80], scope=q["source_scope"], relevant=a, irrelevant=b, shown=min(n, len(hits))))
+    shown = sum(p["shown"] for p in per)
+    return dict(queries=len(per), judged_hits=A + B, precision=round(A / (A + B), 3) if A + B else None,
+                judged_share=round((A + B) / shown, 3) if shown else None, rows=per)
+
+
+def build_report(results, n=10, cover=100, judged=None):
+    """The whole 'what is wrong' report as one dict: per scope and per group answer stats, guard rows, the never-returned list."""
+    scopes = sorted({r["source_scope"] for r in results})
+    groups = sorted({r["group"] for r in results if r.get("group")})
+    return dict(n=n, cover_depth=max(cover, n),
+                scopes={sc: answer_stats([r for r in results if r["source_scope"] == sc], n) for sc in scopes},
+                groups={g: answer_stats([r for r in results if r.get("group") == g], n) for g in groups},
+                all=answer_stats(results, n), guards=guard_stats(results), never_returned=never_returned(results),
+                **({"judged": judged} if judged else {}))
+
+
+def report_text(rep):
+    n, c = rep["n"], rep["cover_depth"]
+    fm = lambda v: "-" if v is None else f"{v:g}"  # noqa: E731
+    L = ["", f"ANSWER FOUND (rows with an expected answer; recall@{n} = in the first {n}; coverage = at any depth up to {c}; MRR as above)",
+         f"{'':14} {'rows':>4} {'recall@' + str(n):>9} {'coverage':>8} {'found':>5} {'miss':>4} {'rank med':>8} {'p75':>4} {'p90':>4} {'max':>4} {'MRR':>6} {'viol':>4}"]
+
+    def row(name, s):
+        rk = s["ranks"]
+        return (f"{name:14.14} {s['n']:4d} {s.get(f'recall@{n}') or 0:9.2f} {s['coverage'] or 0:8.2f} {s['found']:5d} {s['missing']:4d} "
+                f"{fm(rk['median']):>8} {fm(rk['p75']):>4} {fm(rk['p90']):>4} {fm(rk['max']):>4} {s['mrr'] or 0:6.3f} {s['violations']:4d}")
+    L += [row(sc, s) for sc, s in rep["scopes"].items()]
+    L.append(row("ALL", rep["all"]))
+    if rep["groups"]:
+        L.append("groups:")
+        L += [row(g, s) for g, s in rep["groups"].items()]
+    g = rep["guards"]
+    L += ["", f"GUARD ROWS (expect no particular answer; not in the numbers above): {g['passed']}/{g['n']} pass, "
+              f"mean {g['mean_hits']} hits returned in the first {n}"]
+    L += [f"  FAIL {f['id']} {f['query']!r}: {f['violation']}" for f in g["failing"]]
+    nr = rep["never_returned"]
+    L += ["", f"NEVER RETURNED (answer not found at any depth up to {c}): {len(nr)}"]
+    for r in nr:
+        top = " | ".join(f"{h['id'][:24]} {h['title'][:36]}".strip() for h in r["top3"]) or "(no hits)"
+        L.append(f"  [{r['scope']}] {r['query'][:70]!r} want {r['expect'][:2]}\n      got: {top}")
+    j = rep.get("judged")
+    if j:
+        L += ["", f"JUDGED PRECISION@{n}: {j['precision']} over {j['judged_hits']} judged hits in {j['queries']} queries "
+                  f"({j['judged_share']} of the shown hits are judged; unjudged hits are ignored)"]
+    return "\n".join(L)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--queries", default=os.path.join(ROOT, "tests", "eval", "lit_queries.jsonl"))
@@ -242,6 +392,10 @@ def main(argv=None):
     ap.add_argument("--update-baseline", action="store_true", help="write this run's per-row ranks to --baseline (run on the full offline set)")
     ap.add_argument("--baseline", default=os.path.join(ROOT, "tests", "eval", "lit_baseline.json"))
     ap.add_argument("--tolerance", type=int, default=0, help="--check: a rank may worsen by this many places before it counts (default 0)")
+    ap.add_argument("--cover-depth", type=int, default=100, help="fetch this many hits per query for the coverage numbers and the never-returned list (ranks/checks still use --n)")
+    ap.add_argument("--json", action="store_true", help="print the report as JSON on stdout (instead of the tables); the same data is in the --out file under `report`")
+    ap.add_argument("--report", action="store_true", help="print the text report even with --check (default: shown unless --check)")
+    ap.add_argument("--judged", default=os.path.join(ROOT, "tests", "eval", "lit_judged.jsonl"), help="judged pool for precision@n ('' to skip)")
     ap.add_argument("--quick", action="store_true", help="skip the slow `prior` scope (the pre-commit hook's subset)")
     a = ap.parse_args(argv)
     if a.quick and not a.scope:
@@ -257,20 +411,27 @@ def main(argv=None):
         print("no queries selected", file=sys.stderr)
         return 2
     with ThreadPoolExecutor(a.jobs) as ex:
-        res = list(ex.map(lambda q: run_query(q, a.n), qs))
+        res = list(ex.map(lambda q: run_query(q, a.n, cover=a.cover_depth), qs))
     summ = summarize(res, a.n)
-    print(table(summ))
     gsum = summarize_groups(res, a.n)
-    if gsum:
-        print(table(gsum))
+    jrows = [j for j in (load_judged(a.judged) if a.judged else []) if j["source_scope"] in {q["source_scope"] for q in qs}]
+    rep = build_report(res, a.n, a.cover_depth, judged_report(jrows, a.n) if jrows else None)
+    if a.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=1))
+    else:
+        print(table(summ))
+        if gsum:
+            print(table(gsum))
+        if a.report or not a.check:
+            print(report_text(rep))
     if a.show_misses:
         for r in res:
             if not r["rank"]:
                 print(f"MISS [{r['source_scope']}] {r['query']!r} want {r['expect']} {r.get('error') or r.get('violation') or r.get('top')}")
     out = a.out or os.path.join(ROOT, "log", "lit_eval", datetime.date.today().isoformat() + ".json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, groups=gsum, results=res), open(out, "w"), ensure_ascii=False, indent=1)
-    print("wrote", os.path.relpath(out, ROOT))
+    json.dump(dict(date=datetime.date.today().isoformat(), n=a.n, summary=summ, groups=gsum, report=rep, results=res), open(out, "w"), ensure_ascii=False, indent=1)
+    print("wrote", os.path.relpath(out, ROOT), file=sys.stderr if a.json else sys.stdout)
     if a.update_baseline:
         if a.scope or a.public or a.half:
             print("refusing to write a baseline from a subset run (--scope/--public/--half/--quick)", file=sys.stderr)

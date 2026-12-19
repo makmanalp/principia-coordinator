@@ -1,7 +1,8 @@
 """./p corpus refresh | triage: the free (no LLM) nightly corpus refresh and the untriaged-record queue (#284).
 
-  ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--keep-stage]
-      fresh.py -> merge_fresh.py -> snow.py hop3 --since -> author refresh (no script yet: noted) -> OA fetch + ingest of
+  ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--sources a,b,..] [--keep-stage]
+      fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar [needs key], OSF, figshare; --sources picks, one status line each)
+      -> merge_fresh.py -> snow.py hop3 --since -> author refresh (no script yet: noted) -> OA fetch + ingest of
       the NEW nodes only -> build_index.py -> build_public.py -> new_digest.py -> corpus FTS -> ./p lit index --build.
       All data steps run in a staging copy of work/corpus (a failed step never half-writes the real files); the staged
       files of the steps that succeeded are then moved into place. One status line per step; a failing hard step stops
@@ -13,6 +14,7 @@
   ./p corpus triage --mark <id...> --as done|offtopic|claims-proof [--note TEXT]
 """
 import pathlib
+import re
 import argparse
 import datetime
 import json
@@ -215,12 +217,15 @@ def step(ctx, name, fn, hard=True):
 
 
 def s_fresh(ctx):
-    args = ["--index", "work/corpus/INDEX.jsonl"] + (["--since", ctx.since] if ctx.since else [])
+    args = ["--index", "work/corpus/INDEX.jsonl"] + (["--since", ctx.since] if ctx.since else []) + (["--sources", ctx.sources] if getattr(ctx, "sources", None) else [])
     rc, out = ctx.run(_py("fresh", str(ctx.stage / "fresh.json"), *args), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
     last = [x for x in out.strip().splitlines() if "fresh candidates" in x]
     ctx.fresh_line = last[-1] if last else ""
+    ctx.fresh_sources = [x.strip() for x in out.splitlines() if re.match(r"\w+\s+(ok|timeout|error|budget|skipped)\s+\d+ new hits", x)]
+    for x in ctx.fresh_sources:
+        print("  fresh source:", x, flush=True)
     for x in out.splitlines():
         if x.startswith("since "):
             ctx.since = x.split()[1]
@@ -369,7 +374,7 @@ def s_unified(ctx):
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
 
 
-def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None):
+def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None):
     """Run the nightly refresh. Returns the summary dict (also written to log/corpus_refresh/<today>.json)."""
     root = Path(root)
     today = today or datetime.date.today().isoformat()
@@ -397,7 +402,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         store = load_triage(root / "work" / "corpus" / "triage.json")
         print(f"dry-run (no network, nothing written): data {root}/work/corpus, free disk {free:.1f} GB")
         print(f"  last_ok {state.get('last_ok')}, last_run {state.get('last_run')}; fresh would run since {eff or 'default (14 days ago)'}")
-        plan = ["fresh.py (arXiv, Zenodo, HAL, OpenAlex since-date) -> merge_fresh.py into the staged snow.json",
+        plan = ["fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare since-date) -> merge_fresh.py into the staged snow.json",
                 f"snow.py hop3 --since {eff or '<14 days ago>'} (new nodes only)",
                 "author refresh: skipped (no script yet)",
                 "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
@@ -415,6 +420,8 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     stage = Path(tempfile.mkdtemp(prefix="corpus-refresh-", dir=base))
     ctx = Ctx(root, stage, today, eff, run, free_gb)
     ctx.fresh_line = ""
+    ctx.sources = sources
+    ctx.fresh_sources = []
     try:
         stage_dir(ctx)
         chain = [("fresh", s_fresh), ("merge", s_merge), ("hop3", s_hop3)]
@@ -457,6 +464,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     summary["steps"] = ctx.res
     summary["stats"] = ctx.stats
     summary["since"] = ctx.since
+    summary["fresh_sources"] = getattr(ctx, "fresh_sources", [])
     failed = [n for n, r in ctx.res.items() if r["status"] == "FAILED"]
     summary["failed"] = failed
     line = (f"summary: {ctx.stats['new_papers']} new papers, {ctx.stats['new_edges']} new edges, {ctx.stats['pdfs']} PDFs fetched, "
@@ -476,12 +484,13 @@ def refresh_main(argv):
     ap = argparse.ArgumentParser(prog="principia corpus refresh")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--since", metavar="YYYY-MM-DD")
+    ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare)")
     ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
     a = ap.parse_args(argv)
     root = corpus.main_root() or paths.ROOT
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
-    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage)
+    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources)
     return 1 if s.get("refused") or s.get("failed") else 0
 
 

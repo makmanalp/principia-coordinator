@@ -124,3 +124,12 @@ def test_sparse_profiles(tmp_path):
     assert run("research").returncode == 0 and (r / "work/other/o.md").exists()
     assert run("off").returncode == 0 and (r / "work/library/l.md").exists()
     assert run("bogus").returncode == 2
+
+
+def test_word_inside_a_longer_word_is_not_a_hit(tmp_path):
+    # 19 Dec: "coauthor" tripped the credential-word check and refused a publish
+    OA = "oa" + "uth"
+    (tmp_path / "a.md").write_text(f"the citation/co{OA}or graph, co{OA}orship counts\n")
+    assert check(tmp_path).returncode == 0
+    (tmp_path / "b.md").write_text(f"an {OA.upper()} flow\n")
+    assert check(tmp_path).returncode == 2

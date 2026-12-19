@@ -88,3 +88,75 @@ def test_min_score_and_max_rank_checks():
     assert not le.violation(dict(q, min_score=30, max_rank=1), [dict(hits[1], score=32.0)], 1)
     assert le.violation(dict(query="n-x", source_scope="prior", expect=["leen"]), [{"title": "Leen 2026"}], 1) == ""  # no min_score asked
     assert le.violation(q, [{"title": "Leen 2026"}], 1)  # asked, but the hit has no score
+
+
+# ---------------------------------------------------------------- the "what is wrong" report (#353)
+
+class _R:
+    def __init__(self, hits):
+        import json
+        self.stdout = json.dumps({"hits": hits})
+
+
+def _runner(hits_by_fetch):
+    """A runner that returns hits[:--n] like `./p lit` would."""
+    def run(cmd, **k):
+        n = int(cmd[cmd.index("--n") + 1])
+        return _R(hits_by_fetch[:n])
+    return run
+
+
+def test_cover_depth_finds_answers_beyond_n_without_changing_rank():
+    hits = [{"id": f"x:{i}", "title": f"T{i}"} for i in range(1, 31)]
+    q = dict(query="q", source_scope="corpus", expect=["x:25"])
+    r = le.run_query(q, 10, runner=_runner(hits), cover=100)
+    assert r["rank"] == 0 and r["deep"] == 25  # not in the first 10 (baseline rank unchanged), found at depth 25
+    assert [t["id"] for t in r["top3"]] == ["x:1", "x:2", "x:3"] and r["nhits"] == 10 and r["nhits_deep"] == 30
+    assert le.run_query(q, 10, runner=_runner(hits))["deep"] == 0  # without a deeper fetch: not found at all
+    near = le.run_query(dict(q, expect=["x:3"]), 10, runner=_runner(hits), cover=100)
+    assert near["rank"] == 3 and near["deep"] == 3
+
+
+def test_answer_stats_distribution_and_never_returned():
+    rows = [dict(id=f"r{i}", source_scope="s", query=f"q{i}", expect=["a"], rank=min(d, 11) if d <= 10 else 0, deep=d, top3=[])
+            for i, d in enumerate([1, 2, 3, 12, 40, 0, 0], 1)]
+    rows.append(dict(id="g", source_scope="s", query="guard", expect=[], rank=1, deep=0, top3=[]))  # guards stay out
+    rows.append(dict(id="e", source_scope="s", query="err", expect=["a"], rank=0, deep=0, error="boom", top3=[]))
+    s = le.answer_stats(rows, 10)
+    assert (s["n"], s["errors"], s["found"], s["missing"]) == (7, 1, 5, 2)
+    assert s["recall@10"] == round(3 / 7, 3) and s["coverage"] == round(5 / 7, 3)
+    assert s["ranks"] == dict(median=3, p75=12, p90=40, max=40)
+    rep = le.build_report(rows, 10, 100)
+    assert [r["id"] for r in rep["never_returned"]] == ["r6", "r7"]  # errors are unmeasured, not 'never returned'
+    assert "NEVER RETURNED" in le.report_text(rep) and "recall@10" in le.report_text(rep)
+    import json
+    json.dumps(rep)
+
+
+def test_violation_keeps_recall_but_zeroes_mrr():
+    r = dict(id="v", source_scope="s", query="q", expect=["a"], rank=0, deep=2, violation="avoid ranks 1", top3=[])
+    s = le.answer_stats([r], 10)
+    assert s["recall@10"] == 1.0 and s["mrr"] == 0 and s["violations"] == 1
+
+
+def test_guard_rows_are_reported_apart():
+    ok = dict(id="g1", source_scope="prior", query="ok", expect=[], rank=1, nhits=3, top3=[])
+    bad = dict(id="g2", source_scope="prior", query="Compute note", expect=[], rank=0, nhits=8, violation="'McKoy' ranks 1", top3=[dict(id="x", title="McKoy")])
+    g = le.guard_stats([ok, bad, dict(id="a", source_scope="s", query="q", expect=["a"], rank=1)])
+    assert (g["n"], g["passed"], g["mean_hits"]) == (2, 1, 5.5) and g["failing"][0]["violation"].startswith("'McKoy'")
+    assert le.answer_stats([ok, bad], 10)["n"] == 0  # not mixed into the answer numbers
+
+
+def test_rank_stats_percentiles():
+    assert le.rank_stats([]) == dict(median=None, p75=None, p90=None, max=None)
+    assert le.rank_stats([1, 2, 3, 4]) == dict(median=2.5, p75=3, p90=4, max=4)
+
+
+def test_judged_precision_ignores_unjudged_and_file_is_wellformed():
+    q = dict(relevant=["Terras (1976)"], irrelevant=["McKoy"])
+    hits = [{"title": "Riho Terras (1976) A stopping time"}, {"title": "McKoy (2020) H"}, {"title": "Somebody else"}, {"title": "McKoy again"}]
+    assert le.judged_precision(q, hits) == (1, 2)
+    rep = le.judged_report([dict(query="q", source_scope="corpus", **q)], 10, runner=_runner(hits))
+    assert rep["precision"] == round(1 / 3, 3) and rep["judged_share"] == 0.75
+    rows = le.load_judged(ROOT / "tests" / "eval" / "lit_judged.jsonl")
+    assert len(rows) >= 3 and all(r.get("relevant") or r.get("irrelevant") for r in rows)

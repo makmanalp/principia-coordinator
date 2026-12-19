@@ -447,3 +447,23 @@ def test_ids_are_not_constants_and_ocr_junk_statements_are_flagged():
     assert corpus.junk_statement("For each a (mod 3), nk (a)= k( 1 + o( 1 ) ) 3 4 _ _ as k -> inf (1.5) For a not in a cycle")
     assert corpus.junk_statement("ImpossibilityofamonotonesinglestridestrongLyapunovfunction LetW beastrictlyincreasingfunctionfromtheoddpositiveintegers Thentheredoesnotexistanymonotonestrongfunction Proofbycontradictionusingtheparityvectorofthewords ofthisform a b c d e f g")
     assert not corpus.junk_statement("For each a not 0 mod 3 there is a positive constant ca such that pi_a(x) >= ca x for all x >= a, and max_value(k) holds")
+
+
+# ---------------------------------------------------------------- #319: FTS vs pure-Python `prior` scores
+
+def test_prior_score_is_capped_per_claim_in_both_paths(fts):
+    """The 28.8 vs 43.2 gap of #319 (= 6 vs 9 times the 4.8 cap): `prior` adds min(score, 12) * 0.4 per claim in which a paper is in
+    the claim's top 3, so a total is a count of capped claim hits and moves in steps of 4.8 when the two rankers (FTS bm25 vs plain
+    BM25) put a paper in the top 3 of a different number of claims. Not a scale bug: per claim neither path can exceed the cap."""
+    text = ("We prove that under balanced coalescence the chain is absorbed almost surely. "
+            "We prove that balanced coalescence for generalized Collatz maps holds. "
+            "We prove that coalescence of orbits for Collatz-type maps is balanced.")
+    plain, c0, claims = corpus.prior(text, 3)  # no fts.sqlite yet: the pure-Python path
+    assert corpus.build_fts() == 0
+    corpus._CACHE.clear()
+    with_fts, _, claims2 = corpus.prior(text, 3)
+    assert claims == claims2 and len(claims) >= 2
+    for rows in (plain, with_fts):
+        assert rows and rows[0][0]["key"] == "W2"  # the obvious paper wins in both
+        assert rows[0][1] <= 0.4 * 12 * len(claims) + 1e-9  # at most the cap per claim
+        assert all(len(set(r[2])) == len(r[2]) for r in rows)

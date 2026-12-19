@@ -34,9 +34,10 @@ import random
 import re
 import subprocess
 import sys
-from principia import flags
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)  # `python3 -I tools/lit_eval2.py ...` (the documented call) has no repo root on sys.path
+from principia import flags  # noqa: E402
 V2 = os.path.join(ROOT, "tests", "eval", "v2")
 LOCAL_DIR = os.path.join(ROOT, "log", "lit_eval2")
 

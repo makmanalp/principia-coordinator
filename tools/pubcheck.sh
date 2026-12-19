@@ -14,7 +14,7 @@ FORBID = [r"(^|/)log(/|$)", r"^work/data(/|$)", r"^work/kg/raw(/|$)", r"\.pdf$",
           r"(^|/)GLOSSARY\.local\.md$", r"^principia\.toml$", r"^\.claude/(?!skills/)", r"^\.claims(/|$)"]
 FORBID = [re.compile(p) for p in FORBID]
 MAIL = re.compile(r"akmanalp\." + "com", re.I)
-WORDS = re.compile(r"oauth|\bsecret\b", re.I)
+WORDS = re.compile(r"\boauth|\bsecret\b", re.I)  # \b: "coauthor" is not a credential
 WORDS_SKIP_PATH = re.compile(r"(^|/)(test_lit[^/]*\.py|lit_common\.py)$|^work/(corpus|library|lit-design)/")
 LINE_OK = re.compile(r"secrets file|\.secret file|secrets\.env")
 # files that hold these patterns themselves

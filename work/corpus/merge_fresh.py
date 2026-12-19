@@ -29,6 +29,6 @@ for k,c in uniq.items():
         nodes[s['oa']]=dict(s,hop=4); n_oa+=1
     elif k not in res:
         nodes[k]=dict(oa=k,title=c['title'],year=c['year'],doi=c['doi'],arxiv=c['arxiv'],authors=c['authors'],venue=c['venue'],type='preprint',cited=0,
-            pdf='',oa_url='',is_oa=True,abstract=c['abstract'],refs=[],hop=4)
+            pdf='',oa_url=c.get('url',''),is_oa=True,abstract=c['abstract'],refs=[],hop=4)
 print('openalex-resolved',n_oa,'synthetic',len(uniq)-len(res))
 json.dump(st,open(sys.argv[2],'w'))
