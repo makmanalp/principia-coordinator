@@ -596,6 +596,21 @@ HINT = ("index: plain (v1) scoring; for the v2 scoring of the main index run `./
         "(~2 min, +10% disk).")
 
 
+def _why_unusable(p):
+    """Short reason a local index file is not usable: old schema, or no records (an interrupted build)."""
+    try:
+        db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
+        try:
+            v = db.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
+        finally:
+            db.close()
+    except sqlite3.Error:
+        v = None
+    if v and v[0] != unified.SCHEMA_VERSION:
+        return f"from older code (index schema {v[0]}, this code needs {unified.SCHEMA_VERSION})"
+    return "incomplete (no records; an interrupted build?)"
+
+
 def ensure(log=say):
     """First use: import the public snapshot when there is no local index file. True when the unified index is usable."""
     p = unified.db_path()
@@ -605,6 +620,10 @@ def ensure(log=say):
     if disabled() or "tried" in _STATE:
         return False
     if p.exists() and not seeded_stale(p):  # an old-schema or half-built local build is the local build's business
+        if "stale_said" not in _STATE:  # ...but say so once, or searches quietly lose the index
+            _STATE["stale_said"] = True
+            log(f"index: {p} is {_why_unusable(p)}; searching without it until you run `./p lit index --build` "
+                f"(rebuilds it, a few minutes)")
         return False
     _STATE["tried"] = True
     try:

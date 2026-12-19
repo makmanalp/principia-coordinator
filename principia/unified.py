@@ -670,6 +670,8 @@ class Builder:
         except sqlite3.Error:
             pass
         if old and old[0] != SCHEMA_VERSION:
+            log(f"index: {self.path} has schema {old[0]}, this code needs {SCHEMA_VERSION}: deleting it and rebuilding "
+                f"from scratch (one time, a few minutes)")
             self.db.close()
             os.remove(self.path)
             self.db = sqlite3.connect(self.path)
