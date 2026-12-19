@@ -99,6 +99,8 @@ refuses to publish a file with a failing record.
 
 ## SQLite
 
+Reusable pieces (ids, query parser, validator, snapshot builder): [`principia/litkit/README.md`](../principia/litkit/README.md).
+
 **Standalone, no repo needed:** [`principia/litkit/snapshot_db.py`](../principia/litkit/snapshot_db.py) (standard library only; attached to
 the release as `snapshot_to_sqlite.py`; `./p lit index --import-public` uses the same module for reading, the sha256 check, the id/link rows and the same-paper groups, then adds its local search tables):
 

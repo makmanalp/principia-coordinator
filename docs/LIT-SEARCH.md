@@ -212,6 +212,8 @@ best in `mo` (a question hit carries the question body as its abstract), `s2` an
 
 ## Unified local index (`lit local`, `lit corpus`, `prior --sweep`)
 
+Reusable, repo-free parts (query parser, id normaliser, credibility rules, snapshot-to-SQLite): [`principia/litkit/`](../principia/litkit/README.md).
+
 `./p lit index [--build] [--rebuild] [--only a,b] [--json]` builds and describes one typed index over every local source:
 corpus (papers + extracted statements + paper bodies), stacks, aac, fc, oam, sc, md, ccc, pa, reservoir, our fetched
 notes (`notes`) and memos/Lean under work/ (`work`). ~110k records, ~49k body chunks, ~280 MB, ~55 s from scratch,
