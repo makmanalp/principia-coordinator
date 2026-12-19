@@ -34,7 +34,7 @@ def test_run_query_failure_is_a_miss():
 
 def test_query_file_wellformed():
     qs = le.load_queries(ROOT / "tests" / "eval" / "lit_queries.jsonl")
-    assert 90 <= len(qs) <= 200
+    assert 90 <= len(qs) <= 260
     assert all(q.get("why") for q in qs[52:])  # every query added after the first 52 says what it guards against
     assert {q["source_scope"] for q in qs} >= {"corpus", "local", "aac", "stacks", "prior"}
     from collections import Counter
@@ -160,3 +160,15 @@ def test_judged_precision_ignores_unjudged_and_file_is_wellformed():
     assert rep["precision"] == round(1 / 3, 3) and rep["judged_share"] == 0.75
     rows = le.load_judged(ROOT / "tests" / "eval" / "lit_judged.jsonl")
     assert len(rows) >= 3 and all(r.get("relevant") or r.get("irrelevant") for r in rows)
+
+
+def test_concept_card_checks():
+    out = 'progress\n{"query": "q", "hits": [], "concepts": [{"id": "concept:a"}, {"id": "concept:b"}]}\n'
+    assert le.parse_cards(out) == ["concept:a", "concept:b"]
+    assert le.parse_cards('{"hits": []}') == [] and le.parse_cards("no json") == []
+    cards = le.parse_cards(out)
+    assert le.violation({"card": ["concept:a"]}, [], 1, cards) == ""
+    assert "concept:z not shown" in le.violation({"card": ["concept:z"]}, [], 1, cards)
+    assert "concept:b shown" in le.violation({"no_card": ["concept:b"]}, [], 1, cards)
+    assert le.violation({"no_card": ["concept:z"]}, [], 1, cards) == ""
+    assert le.violation({"card": ["concept:a"]}, [], 1) != ""  # no card shown at all

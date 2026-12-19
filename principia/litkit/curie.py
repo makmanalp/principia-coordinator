@@ -16,6 +16,7 @@ Rules: lower-case prefixes; the local part is normalised per prefix (DOI lower, 
 `n-...`); bare forms are accepted only where they cannot be prose (a DOI, an arXiv id typed alone, `n-...`). Junk is None:
 `0.84`, `foo:bar`, `1234`.
 """
+import json
 import re
 from collections.abc import Callable, Iterable
 from collections import namedtuple
@@ -102,13 +103,61 @@ REGISTRY = [
     _P("gh", "formal", _gh, r"[a-z0-9][\w.\-]*/[\w.\-]+", "https://github.com/{}", ("github",)),
     # our own
     _P("principia:note", "internal", _same, r"n-[0-9a-f]{10}", "https://principia-math.com/notes/{}", ("n",)),
-    _P("principia:part", "internal", _same, r"(?:m|lean|think)-[0-9a-f]{12}"),
+    _P("principia:part", "internal", _same, r"(?:m|lean|think)-[0-9a-f]{12}|[a-z][a-z0-9]*(?:-[a-z0-9]+)+"),
+    _P("principia:route", "internal", _same, r"[a-z0-9]+(?:-[a-z0-9]+)*"),
+    _P("principia:chat", "internal", _same, r"c-[0-9a-f]{12}"),
     _P("principia:file", "internal", _same, r"[^\s#:]+"),
+    _P("principia:lean", "internal", _same, r"Collatz/[^\s#:]+\.lean"),
+    _P("campaign", "internal", _same, r"collatz-(?:ledger|community|goal|cert)-\S+", "https://huggingface.co/datasets/principia-math/collatz-campaign#{}"),
     _P("work", "work", _lower, r"[0-9a-hjkmnp-tv-z]{7}"),   # minted, 7 chars of Crockford base32
     _P("concept", "concept", _lower, r"[a-z0-9]+(?:-[a-z0-9]+)*"),
     _P("wikidata", "concept", _upper, r"Q\d+", "https://www.wikidata.org/wiki/{}", ("wd",)),
     _P("num", "token", _num, r"n\d+(?:p\d+)?"),
 ]
+# prefix -> (meaning, example CURIE): the public prefix table (docs/DATASET.md, the snapshot manifest's `prefixes`) is generated from
+# REGISTRY and this dict; tests/test_curie.py checks that every prefix has an entry and every example decodes to itself.
+DOCS: dict[str, tuple[str, str]] = {
+    "doi": ("a paper or dataset by DOI (lower case)", "doi:10.1080/00029890.1985.11971528"),
+    "arxiv": ("an arXiv preprint, no version", "arxiv:1909.03562"),
+    "openalex": ("an OpenAlex work (W), author (A), ...", "openalex:W2011112931"),
+    "zbl": ("a zbMATH Open document", "zbl:0726.65102"),
+    "mr": ("a MathSciNet review number", "mr:1234567"),
+    "zenodo": ("a Zenodo record", "zenodo:17296400"),
+    "hal": ("a HAL deposit", "hal:hal-01234567"),
+    "isbn": ("a book", "isbn:9780387989686"),
+    "hexagon": ("a hexagonmath.org preprint", "hexagon:2612.03291"),
+    "ccc": ("a ccchallenge card (key as in the card)", "ccc:ApplegateLagarias2003"),
+    "oam": ("an openai/math preprint folder", "oam:collatz-note"),
+    "palomar": ("a Palomar registry entry (date and serial)", "palomar:2026-12-13-000034"),
+    "rst": ("an rStation paper", "rst:collatz_338"),
+    "library": ("an entry of our paper library", "library:lagarias1985"),
+    "url": ("a web page with no stronger id (last resort)", "url:https://example.org/paper"),
+    "pa": ("a ProofAtlas page", "pa:collatz/index"),
+    "stacks": ("a Stacks Project tag", "stacks:01ZM"),
+    "oeis": ("an OEIS sequence", "oeis:A006577"),
+    "atlas": ("a record of anton's approach atlas", "atlas:CH-L01"),
+    "sc": ("a solved-conjectures entry", "sc:collatz"),
+    "md": ("a mathdiscoveries.org result", "md:collatz-1"),
+    "aac": ("an Alpoge-Anonymous-Claude Lean result card", "aac:further:BuchiProblem"),
+    "fc": ("a formal-conjectures item", "fc:Wikipedia/CollatzConjecture"),
+    "lean": ("a Lean declaration: package, then name", "lean:stacks-axiom:Algebra.foo"),
+    "gh": ("a GitHub repository (lower case)", "gh:google-deepmind/formal-conjectures"),
+    "principia:note": ("a Principia project note", "principia:note:n-0002f1c68e"),
+    "principia:part": ("a Principia part, Lean ledger entry or thinking thread (the harness id keeps its m-/lean-/think- prefix; ~250 older parts have lower-case kebab ids such as `prove-cycle-long-words`)",
+                       "principia:part:lean-0022263023cb"),
+    "principia:route": ("a Principia harness route or a research route record (kebab slug)", "principia:route:tripling"),
+    "principia:chat": ("a Principia chat message (Agent chat or human chat)", "principia:chat:c-424e1f004651"),
+    "principia:file": ("a file of this repo (path under work/ or docs/; never the campaign's Lean tree: that is principia:lean)",
+                       "principia:file:work/lit/concepts.jsonl"),
+    "principia:lean": ("a Lean file of the Principia campaign tree (path from Collatz/); its declarations are lean:collatz:<name>",
+                       "principia:lean:Collatz/Community/Ledger/A1ExactFormulas.lean"),
+    "campaign": ("a row of the Hugging Face dataset principia-math/collatz-campaign (its row id: collatz-ledger-N, collatz-community-<decl>, collatz-goal-<decl>, collatz-cert-<file>)",
+                 "campaign:collatz-community-CollatzConjecture.foo"),
+    "work": ("a work of our works ledger: all copies of one paper (minted)", "work:5kq2m7x"),
+    "concept": ("a concept of our concepts file (kebab slug, minted)", "concept:stopping-time"),
+    "wikidata": ("a Wikidata item", "wikidata:Q837314"),
+    "num": ("a numeric constant as a token", "num:n0p84"),
+}
 BY = {p.name: p for p in REGISTRY}
 ALIAS = {a.lower(): p.name for p in REGISTRY for a in p.aliases + (p.name,)}
 KINDS = sorted({p.kind for p in REGISTRY})
@@ -117,6 +166,7 @@ _DOI_VER = re.compile(r"^(10\.20944/preprints\d+\.\d+|10\.22541/au\.\d+)\.(v\d+)
 _FRAG = re.compile(r"[\w.\-]+")
 NOTE_ID = r"n-[0-9a-f]{10}"                       # the pattern strings other modules embed in their own regexes
 PART_ID = r"(?:m|lean|think)-[0-9a-f]{12}"
+PART_ANY = rf"(?:{PART_ID}|[a-z][a-z0-9]*(?:-[a-z0-9]+)+)"  # + the legacy kebab ids; only for whole ids, never for scanning text
 OUR_ID = re.compile(rf"\b(?:{NOTE_ID}|{PART_ID})\b")  # a note or part id inside running text
 _NOTE = re.compile(NOTE_ID)
 _PART = re.compile(PART_ID)
@@ -138,8 +188,10 @@ def _split_version(name: str, local: str) -> tuple[str | None, str]:
 def _make(name: str, local: str) -> Curie | None:
     if name == "doi" and local.strip().lower().startswith("10.48550/arxiv."):
         name, local = "arxiv", local.strip()[len("10.48550/arxiv."):]  # the arXiv DOI is the arXiv id
-    p = BY[name]
     local = local.strip()
+    if name == "principia:file" and local.startswith("Collatz/") and local.endswith(".lean"):
+        name = "principia:lean"  # the campaign's Lean tree has its own form; principia:file is for this repo's files
+    p = BY[name]
     if not local or (re.search(r"\s", local) and name != "isbn"):
         return None
     frag = ""
@@ -182,6 +234,8 @@ def decode(text: str | None) -> Curie | None:
         if name == "palomar" and local.upper().startswith("PALOMAR-"):
             local = local[8:]
         return _make(name, local)
+    if re.fullmatch(r"Collatz/[^\s#:]+\.lean", t):
+        return _make("principia:lean", t)  # a bare path of the campaign tree, as notes and parts write it
     if low.startswith("palomar-"):
         return _make("palomar", t[8:])
     return _from_idents(t)
@@ -287,3 +341,45 @@ def mask(text: str | None, urls: bool = True) -> str:
     for a, b, _ in ss:
         out[a:b] = " " * (b - a)
     return "".join(out)
+
+
+def prefix_table() -> list[dict[str, str]]:
+    """One row per prefix of REGISTRY, in registry order: prefix, kind, meaning, example, resolver (URL template with `{}`, or '')."""
+    return [{"prefix": p.name, "kind": p.kind, "meaning": DOCS[p.name][0], "example": DOCS[p.name][1], "resolver": p.url or ""}
+            for p in REGISTRY]
+
+
+def prefix_table_md() -> str:
+    """The prefix table as Markdown (the generated section of docs/DATASET.md)."""
+    lines = ["| prefix | kind | meaning | example | resolver |", "|---|---|---|---|---|"]
+    for r in prefix_table():
+        res = f"`{r['resolver']}`" if r["resolver"] else ""
+        lines.append(f"| `{r['prefix']}:` | {r['kind']} | {r['meaning']} | `{r['example']}` | {res} |")
+    return "\n".join(lines)
+
+
+PREFIX_BEGIN = "<!-- prefix-table:begin (generated: .venv/bin/python -m principia.litkit.curie --write-all) -->"
+PREFIX_END = "<!-- prefix-table:end -->"
+
+
+def with_prefix_table(doc: str) -> str:
+    """`doc` with the text between the prefix-table markers replaced by the current table."""
+    a, b = doc.index(PREFIX_BEGIN) + len(PREFIX_BEGIN), doc.index(PREFIX_END)
+    return doc[:a] + "\n\n" + prefix_table_md() + "\n\n" + doc[b:]
+
+
+def prefixes_json() -> str:
+    """docs/dataset/prefixes.json: the canonical machine-readable prefix list (what the manifest's `prefixes` carries)."""
+    return json.dumps({"prefixes": prefix_table()}, indent=1, ensure_ascii=False) + "\n"
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+
+    if len(sys.argv) == 2 and sys.argv[1] == "--write-all":
+        d = Path(__file__).resolve().parents[2] / "docs"
+        (d / "dataset" / "prefixes.json").write_text(prefixes_json(), encoding="utf-8")
+        (d / "DATASET.md").write_text(with_prefix_table((d / "DATASET.md").read_text(encoding="utf-8")), encoding="utf-8")
+    else:
+        print(prefix_table_md())

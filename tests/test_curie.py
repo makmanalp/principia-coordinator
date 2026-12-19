@@ -152,3 +152,58 @@ def test_note_consts_and_key_terms_use_the_mask():
     from principia import internal_prior
     body = "Collatz 1991 zbl:0726.65102, PALOMAR-2026-12-13-000034 and 3.14159265 hold."
     assert internal_prior.sig_consts(body) == ["3.14159265"]
+
+
+# ---- the public prefix table (docs/DATASET.md, docs/dataset/prefixes.json, manifest `prefixes`): generated from the registry ----
+
+def test_every_prefix_is_documented_with_a_canonical_example():
+    assert set(C.DOCS) == {p.name for p in C.REGISTRY}
+    for r in C.prefix_table():
+        c = C.decode(r["example"])
+        assert c and C.encode(c) == r["example"] and c.prefix == r["prefix"], r
+        assert r["meaning"]
+
+
+def test_prefix_files_match_curie_py():
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    fix = "stale: .venv/bin/python -m principia.litkit.curie --write-all"
+    md = (docs / "DATASET.md").read_text(encoding="utf-8")
+    assert C.with_prefix_table(md) == md, "docs/DATASET.md prefix table " + fix
+    assert (docs / "dataset" / "prefixes.json").read_text(encoding="utf-8") == C.prefixes_json(), "prefixes.json " + fix
+
+
+def test_chat_and_part_prefixes():
+    assert C.encode(C.decode("principia:chat:c-424e1f004651")) == "principia:chat:c-424e1f004651"
+    assert C.decode("c-424e1f004651") is None  # bare chat ids could be prose
+    for h in ("lean-0022263023cb", "m-00f5894b9736", "think-000600f034cb"):
+        assert C.encode(C.decode(f"principia:part:{h}")) == f"principia:part:{h}"
+
+
+def test_legacy_part_ids_and_route_prefix():
+    for pid in ("prove-cycle-long-words", "step-3a", "tripling"):
+        c = f"principia:part:{pid}"
+        if "-" in pid:
+            assert C.encode(C.decode(c)) == c
+    assert C.decode("principia:part:Prove Cycle") is None
+    assert C.encode(C.decode("principia:route:tripling")) == "principia:route:tripling"
+    assert C.decode("principia:route:Bad Slug") is None
+    assert C.OUR_ID.findall("see prove-cycle-long-words") == []  # running text still matches only hex ids
+
+
+@pytest.mark.parametrize("pid", ["lean-f6f26490b647", "think-2b0996b55ddf", "explore-gcd-period", "step-ef3c6f2bb28b55"])
+def test_part_ids_from_the_campaign_dataset(pid):
+    """real part_id values of principia-math/collatz-campaign (hex of 12 or 14 digits, kebab names)"""
+    assert C.encode(C.decode(f"principia:part:{pid}")) == f"principia:part:{pid}"
+
+
+def test_campaign_lean_tree_forms():
+    f = "principia:lean:Collatz/Community/Ledger/A1ExactFormulas.lean"
+    assert C.encode(C.decode(f)) == f
+    assert C.encode(C.decode("Collatz/Community/Ledger/A1ExactFormulas.lean")) == f  # bare path
+    assert C.encode(C.decode("principia:file:Collatz/Community/Ledger/A1ExactFormulas.lean")) == f  # the old clash
+    assert C.encode(C.decode("principia:file:work/lit/concepts.jsonl")) == "principia:file:work/lit/concepts.jsonl"
+    d = "lean:collatz:CollatzConjecture.ActualBlockCertificates.denominator_pos"
+    assert C.encode(C.decode(d)) == d
+    for row in ("collatz-ledger-12", "collatz-community-CollatzConjecture.foo", "collatz-goal-X.y", "collatz-cert-ActualBlockCertificates"):
+        assert C.encode(C.decode(f"campaign:{row}")) == f"campaign:{row}"
+    assert C.decode("campaign:other-12") is None

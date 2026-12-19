@@ -27,7 +27,7 @@ def test_manifest_records_code_commit_and_schema(env):
     assert "code_commit" in man and man["min_code"] == man["code_commit"]
 
 
-@pytest.mark.parametrize("field,val,kind", [("unified_schema", "99", "newer"), ("format", "2", "newer"),
+@pytest.mark.parametrize("field,val,kind", [("unified_schema", "99", "newer"), ("format", "4", "newer"), ("format", "2", "older"), ("format", "1", "older"),
                                             ("unified_schema", "0", "older"), ("format", "x", "newer")])
 def test_compat_kinds(field, val, kind):
     inc = X.compat({"format": X.FORMAT, "unified_schema": U.SCHEMA_VERSION, field: val})

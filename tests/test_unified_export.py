@@ -326,3 +326,141 @@ def test_every_link_rel_the_sources_emit_is_in_the_schema():
     for f in (ROOT / "principia").rglob("*.py"):
         emitted |= set(re.findall(r'\(\s*"(bears_on|solves|claims|uses|cites|cited_by)"\s*,\s*f?"', f.read_text(encoding="utf-8")))
     assert emitted <= enum
+
+
+# ---- public ids: link targets are CURIEs (format 2, 19 Dec) ----
+
+@pytest.mark.parametrize("old,want", [
+    ("notes:n-0123456789", "principia:note:n-0123456789"),
+    ("principia:n-0123456789", "principia:note:n-0123456789"),
+    ("principia:lean-0022263023cb", "principia:part:lean-0022263023cb"),
+    ("principia:think-000600f034cb", "principia:part:think-000600f034cb"),
+    ("principia:m-00f5894b9736", "principia:part:m-00f5894b9736"),
+    ("oa:W1012432664", "openalex:W1012432664"),
+    ("github:abd0r/collatz-m-cycles-launch-gate", "gh:abd0r/collatz-m-cycles-launch-gate"),
+    ("corpus:W1012432664", "openalex:W1012432664"),
+    ("stacks:lean:Limits.descend", "lean:stacks-axiom:Limits.descend"),
+    ("doi:10.1002/2014jd022004", "doi:10.1002/2014jd022004"),
+    ("arxiv:0103054", "arxiv:0103054"),
+    ("atlas:CH-L01", "atlas:CH-L01"),
+])
+def test_public_target_forms(old, want):
+    assert X.public_target(old) == want
+
+
+def test_index_target_is_the_inverse_for_externals():
+    c2r = {"openalex:W1": "corpus:W1"}
+    assert X.index_target("openalex:W1", c2r) == "corpus:W1"
+    assert X.index_target("openalex:W2", c2r) == "oa:W2"
+    assert X.index_target("principia:part:lean-0022263023cb", c2r) == "principia:lean-0022263023cb"
+    assert X.index_target("principia:note:n-0123456789", c2r) == "notes:n-0123456789"
+    assert X.index_target("gh:a/b", c2r) == "github:a/b" and X.index_target("doi:10.1/x", c2r) == "doi:10.1/x"
+
+
+def test_export_writes_cid_targets_and_manifest_prefixes(env):
+    from principia.litkit import curie
+
+    out, man = _snapshot(env)
+    recs = _lines(out)
+    assert man["format"] == "3" == X.FORMAT
+    n = 0
+    for r in recs:
+        for l in r.get("links", []):
+            c = curie.decode(l["target"])
+            n += 1
+            assert c and curie.encode(c) == l["target"], (r["id"], l)  # canonical CURIE, never a record id or `oa:`
+    assert n
+    assert man["prefixes"] == curie.prefix_table() and {p["prefix"] for p in man["prefixes"]} >= {"principia:part", "principia:chat"}
+    assert man["links"]["formalizes"]["dangling"] == 0
+
+
+def test_import_resolves_cid_links_to_records(env):
+    """The imported index keeps record-to-record links on record ids (what search reads) although the snapshot has cids."""
+    blob, man = _snapshot(env)
+    fresh = env["tmp"] / "fresh2.sqlite"
+    X.import_snapshot(blob, fresh, man, log=lambda m: None)
+    db = sqlite3.connect(fresh)
+    try:
+        ids = {r[0] for r in db.execute("SELECT id FROM records")}
+        dst = [r[0] for r in db.execute("SELECT dst FROM links WHERE rel IN ('formalizes', 'same_as', 'part_of')")]
+        assert dst and any(d in ids for d in dst)
+        assert all(not d.startswith(("principia:part:", "gh:", "openalex:")) for d in dst)
+    finally:
+        db.close()
+
+
+def test_format_versions_old_client_and_old_snapshot():
+    """An old CLI (format 1) refuses this snapshot with the 'git pull' line; this code meets a format-1 snapshot as 'older'."""
+    assert X.compat({"format": "3", "unified_schema": U.SCHEMA_VERSION}) is None
+    assert X.compat({"format": "2", "unified_schema": U.SCHEMA_VERSION}).kind == "older"
+    assert "git pull" in X.explain(X.Incompatible("newer", "snapshot format 3 (this code reads 2)"), {"code_commit": "abc1234567"})
+    inc = X.compat({"format": "1", "unified_schema": U.SCHEMA_VERSION})
+    assert inc is not None and inc.kind == "older" and "older than this code expects" in X.explain(inc)
+
+
+def test_tables_refuse_non_canonical_ids(tmp_path):
+    from principia import unified_tables as T
+
+    with pytest.raises(ValueError, match="canonical"):
+        T.write_table(tmp_path / "x", [{"id": "work:abc1234", "title": "t", "n_members": 1, "members": [{"id": "corpus:W1", "cid": "oa:W1"}]}], "works")
+    assert T.non_canonical([{"id": "concept:x", "canonical": ["doi:10.1/X"], "lean": ["lean:fc:a"]}], "concepts") == ["concept:x: doi:10.1/X"]
+
+
+def test_parent_is_exported_as_cid_and_imported_as_record_id(env):
+    """format 3: `parent` is the parent's cid (a format-2 reader would mis-join it as an id); the index keeps record ids."""
+    db = sqlite3.connect(env["db"])
+    try:
+        db.execute("UPDATE records SET parent='stacks:01ZM' WHERE id='stacks:lean:Limits.descend'")
+        pcid = db.execute("SELECT cid FROM records WHERE id='stacks:01ZM'").fetchone()[0]
+        db.commit()
+    finally:
+        db.close()
+    blob, man = _snapshot(env)
+    kid = next(r for r in _lines(blob) if r["id"] == "stacks:lean:Limits.descend")
+    assert kid["parent"] == pcid and ":" in pcid
+    fresh = env["tmp"] / "fresh_parent.sqlite"
+    X.import_snapshot(blob, fresh, man, log=lambda m: None)
+    db = sqlite3.connect(fresh)
+    try:
+        rows = db.execute("SELECT r.parent, p.id FROM records r JOIN records p ON p.id = r.parent WHERE r.id='stacks:lean:Limits.descend'").fetchall()
+        assert rows and rows[0][0] == "stacks:01ZM"
+    finally:
+        db.close()
+
+
+def _route(**kw):
+    rec = {"id": "jack:r1", "cid": "jack:route:r1", "source": "work", "kind": "internal", "subkind": "route", "trust": "unreviewed",
+           "title": "a route", "status": "n/a", "quality": 0.5, "extra": {"outcome": "open"}}
+    rec.update(kw)
+    return rec
+
+
+def _link(rel, target="principia:part:m-0123456789ab"):
+    return [{"rel": rel, "target": target}]
+
+
+@pytest.mark.parametrize("rec,ok", [
+    (_route(), True),
+    (_route(extra={"outcome": "abandoned"}), True),
+    (_route(extra={"outcome": "refuted"}, links=_link("refuted_by")), True),
+    (_route(extra={"outcome": "refuted"}), False),  # refuted without evidence
+    (_route(extra={"outcome": "refuted"}, links=_link("same_as", "doi:10.1/x")), False),
+    (_route(extra={"outcome": "refuted"}, links=_link("refutes")), False),  # wrong direction: route is the one refuted
+    (_route(extra={"outcome": "blocked"}, links=_link("blocked_by", "principia:note:n-0123456789")), True),
+    (_route(extra={"outcome": "blocked"}), False),
+    (_route(extra={"outcome": "dead"}), False),
+    (_route(kind="work"), False),
+    (_route(subkind="note"), False),  # outcome only on routes
+    ({k: v for k, v in _route(subkind="steer", links=_link("responds_to", "principia:chat:c-424e1f004651")).items() if k != "extra"}, True),
+    ({k: v for k, v in _route(subkind="steer", kind="statement").items() if k != "extra"}, False),
+])
+def test_route_and_steer_rules(rec, ok):
+    assert (X.validate(rec, X.record_schema()) == []) is ok
+
+
+def test_export_refuses_a_refuted_route_without_evidence(env):
+    b = U.Builder(env["db"], log=lambda m: None)
+    b.insert(record("work", "x", "internal", "route", trust="unreviewed", title="r", extra={"outcome": "refuted"}), "")
+    b.close()
+    with pytest.raises(ValueError, match="fail record.schema"):
+        X.export(env["tmp"] / "bad.jsonl.gz", env["db"])

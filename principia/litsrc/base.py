@@ -70,6 +70,8 @@ def cid_of(source, native_id):
         c = f"principia:note:{n}"
     elif source == "work":
         c = f"principia:file:{n}"
+    elif source == "parts":
+        c = f"principia:part:{n}"
     elif source == "oam":
         c = "oam:" + n.removeprefix("preprints/")
     elif source == "stacks":

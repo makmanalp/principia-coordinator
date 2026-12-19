@@ -1,0 +1,256 @@
+{
+ "prefixes": [
+  {
+   "prefix": "doi",
+   "kind": "manifestation",
+   "meaning": "a paper or dataset by DOI (lower case)",
+   "example": "doi:10.1080/00029890.1985.11971528",
+   "resolver": "https://doi.org/{}"
+  },
+  {
+   "prefix": "arxiv",
+   "kind": "manifestation",
+   "meaning": "an arXiv preprint, no version",
+   "example": "arxiv:1909.03562",
+   "resolver": "https://arxiv.org/abs/{}"
+  },
+  {
+   "prefix": "openalex",
+   "kind": "manifestation",
+   "meaning": "an OpenAlex work (W), author (A), ...",
+   "example": "openalex:W2011112931",
+   "resolver": "https://openalex.org/{}"
+  },
+  {
+   "prefix": "zbl",
+   "kind": "manifestation",
+   "meaning": "a zbMATH Open document",
+   "example": "zbl:0726.65102",
+   "resolver": "https://zbmath.org/?q=an:{}"
+  },
+  {
+   "prefix": "mr",
+   "kind": "manifestation",
+   "meaning": "a MathSciNet review number",
+   "example": "mr:1234567",
+   "resolver": "https://mathscinet.ams.org/mathscinet-getitem?mr=MR{}"
+  },
+  {
+   "prefix": "zenodo",
+   "kind": "manifestation",
+   "meaning": "a Zenodo record",
+   "example": "zenodo:17296400",
+   "resolver": "https://zenodo.org/records/{}"
+  },
+  {
+   "prefix": "hal",
+   "kind": "manifestation",
+   "meaning": "a HAL deposit",
+   "example": "hal:hal-01234567",
+   "resolver": "https://hal.science/{}"
+  },
+  {
+   "prefix": "isbn",
+   "kind": "manifestation",
+   "meaning": "a book",
+   "example": "isbn:9780387989686",
+   "resolver": ""
+  },
+  {
+   "prefix": "hexagon",
+   "kind": "manifestation",
+   "meaning": "a hexagonmath.org preprint",
+   "example": "hexagon:2612.03291",
+   "resolver": "https://hexagonmath.org/{}"
+  },
+  {
+   "prefix": "ccc",
+   "kind": "manifestation",
+   "meaning": "a ccchallenge card (key as in the card)",
+   "example": "ccc:ApplegateLagarias2003",
+   "resolver": ""
+  },
+  {
+   "prefix": "oam",
+   "kind": "manifestation",
+   "meaning": "an openai/math preprint folder",
+   "example": "oam:collatz-note",
+   "resolver": "https://github.com/openai/math/tree/main/preprints/{}"
+  },
+  {
+   "prefix": "palomar",
+   "kind": "manifestation",
+   "meaning": "a Palomar registry entry (date and serial)",
+   "example": "palomar:2026-12-13-000034",
+   "resolver": ""
+  },
+  {
+   "prefix": "rst",
+   "kind": "manifestation",
+   "meaning": "an rStation paper",
+   "example": "rst:collatz_338",
+   "resolver": "https://rstation.ai/papers/{}"
+  },
+  {
+   "prefix": "library",
+   "kind": "manifestation",
+   "meaning": "an entry of our paper library",
+   "example": "library:lagarias1985",
+   "resolver": ""
+  },
+  {
+   "prefix": "url",
+   "kind": "manifestation",
+   "meaning": "a web page with no stronger id (last resort)",
+   "example": "url:https://example.org/paper",
+   "resolver": "{}"
+  },
+  {
+   "prefix": "pa",
+   "kind": "manifestation",
+   "meaning": "a ProofAtlas page",
+   "example": "pa:collatz/index",
+   "resolver": ""
+  },
+  {
+   "prefix": "stacks",
+   "kind": "statement",
+   "meaning": "a Stacks Project tag",
+   "example": "stacks:01ZM",
+   "resolver": "https://stacks.math.columbia.edu/tag/{}"
+  },
+  {
+   "prefix": "oeis",
+   "kind": "statement",
+   "meaning": "an OEIS sequence",
+   "example": "oeis:A006577",
+   "resolver": "https://oeis.org/{}"
+  },
+  {
+   "prefix": "atlas",
+   "kind": "statement",
+   "meaning": "a record of anton's approach atlas",
+   "example": "atlas:CH-L01",
+   "resolver": ""
+  },
+  {
+   "prefix": "sc",
+   "kind": "statement",
+   "meaning": "a solved-conjectures entry",
+   "example": "sc:collatz",
+   "resolver": ""
+  },
+  {
+   "prefix": "md",
+   "kind": "statement",
+   "meaning": "a mathdiscoveries.org result",
+   "example": "md:collatz-1",
+   "resolver": ""
+  },
+  {
+   "prefix": "aac",
+   "kind": "statement",
+   "meaning": "an Alpoge-Anonymous-Claude Lean result card",
+   "example": "aac:further:BuchiProblem",
+   "resolver": ""
+  },
+  {
+   "prefix": "fc",
+   "kind": "formal",
+   "meaning": "a formal-conjectures item",
+   "example": "fc:Wikipedia/CollatzConjecture",
+   "resolver": ""
+  },
+  {
+   "prefix": "lean",
+   "kind": "formal",
+   "meaning": "a Lean declaration: package, then name",
+   "example": "lean:stacks-axiom:Algebra.foo",
+   "resolver": ""
+  },
+  {
+   "prefix": "gh",
+   "kind": "formal",
+   "meaning": "a GitHub repository (lower case)",
+   "example": "gh:google-deepmind/formal-conjectures",
+   "resolver": "https://github.com/{}"
+  },
+  {
+   "prefix": "principia:note",
+   "kind": "internal",
+   "meaning": "a Principia project note",
+   "example": "principia:note:n-0002f1c68e",
+   "resolver": "https://principia-math.com/notes/{}"
+  },
+  {
+   "prefix": "principia:part",
+   "kind": "internal",
+   "meaning": "a Principia part, Lean ledger entry or thinking thread (the harness id keeps its m-/lean-/think- prefix; ~250 older parts have lower-case kebab ids such as `prove-cycle-long-words`)",
+   "example": "principia:part:lean-0022263023cb",
+   "resolver": ""
+  },
+  {
+   "prefix": "principia:route",
+   "kind": "internal",
+   "meaning": "a Principia harness route or a research route record (kebab slug)",
+   "example": "principia:route:tripling",
+   "resolver": ""
+  },
+  {
+   "prefix": "principia:chat",
+   "kind": "internal",
+   "meaning": "a Principia chat message (Agent chat or human chat)",
+   "example": "principia:chat:c-424e1f004651",
+   "resolver": ""
+  },
+  {
+   "prefix": "principia:file",
+   "kind": "internal",
+   "meaning": "a file of this repo (path under work/ or docs/; never the campaign's Lean tree: that is principia:lean)",
+   "example": "principia:file:work/lit/concepts.jsonl",
+   "resolver": ""
+  },
+  {
+   "prefix": "principia:lean",
+   "kind": "internal",
+   "meaning": "a Lean file of the Principia campaign tree (path from Collatz/); its declarations are lean:collatz:<name>",
+   "example": "principia:lean:Collatz/Community/Ledger/A1ExactFormulas.lean",
+   "resolver": ""
+  },
+  {
+   "prefix": "campaign",
+   "kind": "internal",
+   "meaning": "a row of the Hugging Face dataset principia-math/collatz-campaign (its row id: collatz-ledger-N, collatz-community-<decl>, collatz-goal-<decl>, collatz-cert-<file>)",
+   "example": "campaign:collatz-community-CollatzConjecture.foo",
+   "resolver": "https://huggingface.co/datasets/principia-math/collatz-campaign#{}"
+  },
+  {
+   "prefix": "work",
+   "kind": "work",
+   "meaning": "a work of our works ledger: all copies of one paper (minted)",
+   "example": "work:5kq2m7x",
+   "resolver": ""
+  },
+  {
+   "prefix": "concept",
+   "kind": "concept",
+   "meaning": "a concept of our concepts file (kebab slug, minted)",
+   "example": "concept:stopping-time",
+   "resolver": ""
+  },
+  {
+   "prefix": "wikidata",
+   "kind": "concept",
+   "meaning": "a Wikidata item",
+   "example": "wikidata:Q837314",
+   "resolver": "https://www.wikidata.org/wiki/{}"
+  },
+  {
+   "prefix": "num",
+   "kind": "token",
+   "meaning": "a numeric constant as a token",
+   "example": "num:n0p84",
+   "resolver": ""
+  }
+ ]
+}

@@ -41,7 +41,7 @@ def snapshot(tmp_path):
     with gzip.open(blob, "wt", encoding="utf-8") as f:
         for r in sorted(RECS, key=lambda r: r["id"]):
             f.write(X.line_of(r))
-    (tmp_path / X.MANIFEST).write_text(json.dumps({"format": "1", "built_at": "2026-12-18T00:00:00Z",
+    (tmp_path / X.MANIFEST).write_text(json.dumps({"format": X.FORMAT, "built_at": "2026-12-18T00:00:00Z",
                                                    "sha256": S.sha256_file(blob), "records": len(RECS)}))
     return blob
 

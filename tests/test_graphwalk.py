@@ -230,3 +230,23 @@ def test_leans_main_json(
     monkeypatch.setattr(unified, "db_path", lambda: tiny_db)
     assert gw.leans_main(["--json", "--n", "5"]) == 0
     assert json.loads(capsys.readouterr().out)["papers"][0]["id"] == "corpus:P2"
+
+
+def test_expand_drops_neighbour_that_copies_a_main_hit(tiny_db: str) -> None:
+    """A neighbour with the same title as a listed hit (another source's copy of the work) is not a neighbour (#352)."""
+    g = gw.load(tiny_db)
+    db = sqlite3.connect(tiny_db)
+    title = "Alpha (2000) Stopping times"
+    row = db.execute("SELECT title FROM records WHERE id='corpus:P1'").fetchone()
+    assert row[0] == title
+    db.close()
+    hits = [
+        {"id": "corpus:P2", "id_curie": "openalex:P2", "title": "Beta (2010) Cycles"},
+        {
+            "id": "x:copy",
+            "id_curie": "",
+            "title": title,
+        },  # main list holds a copy of P1 under another id
+    ]
+    res = gw.expand(hits, "", g=g, db_path=tiny_db)
+    assert "corpus:P1" not in [r["id"] for r in res["related"]]

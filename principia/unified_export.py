@@ -39,10 +39,11 @@ import urllib.request
 from pathlib import Path
 
 from principia import flags, idents, paths, unified
+from principia.litkit import curie
 from principia.litkit import snapshot_db as sdb
 from principia.litkit.snapshot_db import read_records, sha256_file  # one reader / hash for the snapshot (the standalone module)
 
-FORMAT = "1"
+FORMAT = "3"  # 3: `parent` is a cid, not a record id (record.schema.json also gains route/steer rules); 2: link targets are CURIEs (cid), not record ids (docs/DATASET.md "Ids and links"); 1: record ids
 REPO = "makmanalp/principia-coordinator"
 TAG = "index-latest"
 BLOB = "unified_public.jsonl.gz"
@@ -79,6 +80,7 @@ LICENCES = {
                   attribution="PrincipiaMathOrg/collatz-approach-rating by anton; indexed with the author's permission (Principia human chat, 17 Dec 2026); no licence file yet",
                   content="statement text, title, status, links to project ids, atlas url"),
     "reservoir": dict(licence="no stated licence", content="none (metadata only)"),
+    "parts": dict(licence="Principia project parts (public list)", content="stub records only: id, title, status, track, route, dates, holder handle, links; no goal, steer or result text"),
     "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
     "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
 }
@@ -87,12 +89,12 @@ TABLE_LICENCES = {
     "concepts": dict(licence="this repo (CC0 for the labels; sources cited per row)", content="concept id, label, aliases, status, links to papers and Lean names, ROSETTA project terms"),
 }
 RECORD_KEYS = ("id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
-               "links", "ids", "signals", "quality", "extra", "parent")
+               "links", "ids", "signals", "quality", "extra", "parent", "stub")
 EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "n_statements", "has_fulltext", "hop",
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
             "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect",
-            "claim", "evidence", "problem", "published", "year"}
+            "claim", "evidence", "problem", "published", "year", "track", "route", "work_type", "updated", "done_at", "lean_file", "outcome"}
 REVIEW_OK = {"stacks", "aac", "sc"}  # signals.review is our own wording there; md's is the site's status text
 NOTE_TITLE_MAX = 120
 EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
@@ -130,10 +132,84 @@ def _redact(s):
     return EMAIL.sub("[email]", s) if s and "@" in s else s
 
 
-def public_record(row, links, key_terms=None):
-    """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships."""
+_PART_TARGET = re.compile(rf"principia:({curie.PART_ID})\Z")
+_NOTE_TARGET = re.compile(rf"(?:principia|notes):({curie.NOTE_ID})\Z")
+
+
+def public_target(dst, cidmap=None):
+    """A link target of the index (a record id `notes:n-…`, or an external id in any spelling: `principia:lean-…`, `oa:W…`,
+    `github:…`) -> its canonical CURIE, the one id outsiders join on: a record's own cid (`cidmap`: record id -> cid, else
+    litsrc.base.cid_of), `principia:part:<harness id>`, the registry's spelling for everything else. A target no prefix of
+    litkit/curie.py covers is returned as it is."""
+    if cidmap and dst in cidmap:
+        return cidmap[dst]
+    m = _NOTE_TARGET.fullmatch(dst)
+    if m:
+        return "principia:note:" + m.group(1)
+    m = _PART_TARGET.fullmatch(dst)
+    if m:
+        return "principia:part:" + m.group(1)
+    c = curie.decode(dst)
+    if c:
+        return curie.encode(c)
+    src, _, native = dst.partition(":")
+    if native and src in _SOURCES:
+        from principia.litsrc.base import cid_of
+        return cid_of(src, native) or dst
+    return dst
+
+
+_SOURCES = frozenset(LICENCES) | {"corpus", "work", "notes", "atlas", "stacks"}
+_LEGACY_PREFIX = {"openalex": "oa", "gh": "github"}  # the spellings the index keeps for external targets
+
+
+def _resolve_parents(db):
+    """Format 3 writes `parent` as the parent's cid; the index keeps the parent's record id (a format-2 value already is one)."""
+    c2r = {}
+    for rid, cid in db.execute("SELECT id, cid FROM records WHERE cid IS NOT NULL"):
+        c2r.setdefault(cid, rid)
+    rows = [(c2r[p], p) for (p,) in db.execute("SELECT DISTINCT parent FROM records WHERE parent IS NOT NULL") if p in c2r and c2r[p] != p]
+    db.executemany("UPDATE records SET parent=? WHERE parent=? AND from_snapshot=1", rows)
+
+
+def index_target(cid, cid2rid):
+    """The inverse of public_target for the importer: a CURIE that names a record of the index -> that record's id; the
+    external CURIEs -> the spelling the local build uses (`principia:part:lean-…` -> `principia:lean-…`, `openalex:` -> `oa:`,
+    `gh:` -> `github:`), so a snapshot-seeded index links the way a locally built one does."""
+    if cid in cid2rid:
+        return cid2rid[cid]
+    m = re.fullmatch(rf"principia:part:({curie.PART_ANY})", cid)
+    if m:
+        return "principia:" + m.group(1)
+    m = re.fullmatch(rf"principia:note:({curie.NOTE_ID})", cid)
+    if m:
+        return "notes:" + m.group(1)
+    pre, _, rest = cid.partition(":")
+    return f"{_LEGACY_PREFIX[pre]}:{rest}" if pre in _LEGACY_PREFIX else cid
+
+
+# CURIE prefixes of things the snapshot should hold as records: a target with one of them that is not a record is dangling
+OWN_PREFIXES = frozenset({"stacks", "atlas", "aac", "sc", "md", "pa", "ccc", "oam", "fc", "principia:note", "principia:file"})
+
+
+def link_stats(edges, cids):
+    """The manifest's `links` object from the exported edges (rel, target CURIE, src): per relation total, resolved (target is a
+    record's cid), external (anything else outside our own namespaces), dangling (names one of our own records that is absent)."""
+    out = {}
+    for rel, dst, _ in edges:
+        c = out.setdefault(rel, dict(total=0, resolved=0, external=0, dangling=0))
+        c["total"] += 1
+        pre = dst.split(":", 1)[0]
+        pre2 = ":".join(dst.split(":", 2)[:2])
+        c["resolved" if dst in cids else "dangling" if pre in OWN_PREFIXES or pre2 in OWN_PREFIXES else "external"] += 1
+    return dict(sorted(out.items()))
+
+
+def public_record(row, links, key_terms=None, cidmap=None):
+    """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships. Link targets are
+    CURIEs (public_target)."""
     src, kind, rid = row["source"], row["kind"], row["id"]
-    if row["local_only"] and src not in ("stacks", "notes"):
+    if row["local_only"] and src not in ("stacks", "notes", "parts"):
         return None  # corpus statements from full text (and anything else marked local_only)
     if src == "corpus" and kind != "work":
         return None
@@ -157,8 +233,10 @@ def public_record(row, links, key_terms=None):
            "tags": json.loads(row["tags"] or "[]"),
            "links": sorted({(rel, dst) for rel, dst in links if not (rel == "mentions" and dst.startswith("email:"))}),
            "ids": idents.exportable(json.loads(row["ids"] or "{}")), "signals": sig, "quality": row["quality"],
-           "extra": extra, "parent": row["parent"]}
-    rec["links"] = [{"rel": r, "target": t} for r, t in rec["links"]]
+           "extra": extra, "parent": row["parent"] and ((cidmap or {}).get(row["parent"]) or row["parent"])}
+    rec["links"] = [{"rel": r, "target": t} for r, t in sorted({(r, public_target(t, cidmap)) for r, t in rec["links"]})]
+    if src == "parts":
+        rec["stub"] = True  # every exported part is thin, whatever the local record holds (principia/partstubs.py)
     return {k: v for k, v in rec.items() if v not in (None, "", [], {})}
 
 
@@ -183,8 +261,9 @@ def iter_public(path=None):
         for src, rel, dst in db.execute("SELECT src, rel, dst FROM links"):
             links.setdefault(src, []).append((rel, dst))
         cols = {r[1] for r in db.execute("PRAGMA table_info(records)")}
+        cidmap = {r[0]: r[1] for r in db.execute("SELECT id, cid FROM records WHERE cid IS NOT NULL")} if "cid" in cols else {}
         for row in db.execute("SELECT * FROM records ORDER BY id"):
-            rec = public_record(row, links.get(row["id"], ()), _key_terms(row, cols))
+            rec = public_record(row, links.get(row["id"], ()), _key_terms(row, cols), cidmap)
             if rec:
                 yield rec
     finally:
@@ -265,7 +344,7 @@ def export(out, path=None, log=say):
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     counts, n, invalid = {}, 0, []
-    edges, rids = [], set()  # the exported graph, for the dangling count in the manifest
+    edges, rids = [], set()  # the exported graph (targets are cids), for the dangling count in the manifest
     from principia import works as _works
     mem = _works.membership()
     wrecs = {}  # exported records that belong to a work, for the works table
@@ -278,7 +357,7 @@ def export(out, path=None, log=say):
                 if errs:
                     invalid.append(f"{rec.get('id')}: {errs[0]}")
                 gz.write(line_of(rec).encode())
-                rids.add(rec["id"])
+                rids.add(rec.get("cid") or rec["id"])
                 if mem.work_of(rec["id"]):
                     wrecs[rec["id"]] = rec
                 edges += [(l["rel"], l["target"], rec["id"]) for l in rec.get("links") or []]
@@ -302,13 +381,13 @@ def export(out, path=None, log=say):
         raise ValueError(f"export refused: {len(bad_t)} policy violations in the works/concepts tables, e.g. {bad_t[:3]}")
     os.replace(tmp, out)
     commit = code_commit()
-    graph = unified.count_links((rel, dst, dst in rids) for rel, dst, _ in edges)
+    graph = link_stats(edges, rids)
     man = {"format": FORMAT, "unified_schema": unified.SCHEMA_VERSION, "code_commit": commit, "min_code": commit,
            "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "file": out.name, "records": n,
            "bytes": out.stat().st_size, "sha256": sha256_file(out),
            "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES.get(s, {})}
                        for s, c in sorted(counts.items())},
-           "links": graph,
+           "links": graph, "prefixes": curie.prefix_table(),
            "tables": {n: {**t, "url": BASE_URL + t["file"]} for n, t in sorted(tables.items())},
            "policy": "metadata for every source; text only for " + ", ".join(sorted(TEXT_OK)) +
                      "; never: full text, extracted statements, Stacks statement text, note bodies, emails",
@@ -371,6 +450,8 @@ def scan(path):
                 bad.append(f"{where}: extra keys not whitelisted {sorted(bk)}")
             if src == "work" and not work_public(rid.split(":", 1)[1]):
                 bad.append(f"{where}: private work file")
+            if src == "parts" and (r.get("stub") is not True or r.get("text")):
+                bad.append(f"{where}: part record is not a text-free stub")
             if _keys_named(r, ("body", "chunks", "statements")):  # as keys, not as words (a key term can be "chunks")
                 bad.append(f"{where}: body/chunk/statement field")
     return bad
@@ -447,6 +528,7 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                 unified_parts.schema(db)
                 b.parts = True
             have = {r[0] for r in db.execute("SELECT id FROM records")}
+            pending_links = []  # (src, rel, target CURIE): resolved to record ids once every record is in
             n = skipped = 0
             fold = unified.fold
             for r in read_records(blob):
@@ -455,6 +537,8 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                     continue
                 have.add(r["id"])
                 ex = r.get("extra") or {}
+                if r.get("stub"):
+                    ex = dict(ex, stub=True)
                 text = r.get("text") or ""
                 body = _work_file(r["id"]) if r["source"] == "work" else None
                 if body:  # snippet text from the local file; the file itself goes to body chunks, not fts (see below)
@@ -474,21 +558,27 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                     db.executemany("INSERT OR IGNORE INTO xref VALUES(?,?,?)", unified.xref_rows(r["cid"], r.get("ids")))
                 # FTS5's bm25 normalises by the whole row's length, and most snapshot rows are short (metadata only):
                 # a memo's full text in fts would bury its title match, so a work file is searched through body chunks
-                db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
-                           (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
-                            fold(" ".join(map(str, r.get("tags") or [])))))
-                if b.parts:
-                    ft = fold("" if body else (text + " " + kt).strip())
-                    unified_parts.add(db, cur.lastrowid, r, fold(r.get("title", "")), ft, "",
-                                      fold(" ".join(map(str, r.get("tags") or []))), "", ft)
+                if r["source"] != "parts":  # stubs are in no search table (unified.Builder.insert)
+                    db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
+                               (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
+                                fold(" ".join(map(str, r.get("tags") or [])))))
+                    if b.parts:
+                        ft = fold("" if body else (text + " " + kt).strip())
+                        unified_parts.add(db, cur.lastrowid, r, fold(r.get("title", "")), ft, "",
+                                          fold(" ".join(map(str, r.get("tags") or []))), "", ft)
                 if body and b.add_body(r["id"], str(body)) is not None:
                     db.execute("UPDATE records SET has_body=1 WHERE rowid=?", (cur.lastrowid,))
-                if r.get("links"):
-                    db.executemany("INSERT INTO links VALUES(?,?,?)", [(a, b, unified.norm_target(c)) for a, b, c in sdb.link_rows(r)])
+                pending_links += sdb.link_rows(r)
                 rows = sdb.id_rows(r)
                 if rows:
                     db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
                 n += 1
+            if pending_links:
+                cid2rid: dict[str, str] = {}
+                for rid, cid in db.execute("SELECT id, cid FROM records WHERE cid IS NOT NULL"):
+                    cid2rid.setdefault(cid, rid)
+                db.executemany("INSERT INTO links VALUES(?,?,?)", [(a, b, unified.norm_target(index_target(c, cid2rid))) for a, b, c in pending_links])
+            _resolve_parents(db)
             meta = {"snapshot_built_at": (manifest or {}).get("built_at") or "unknown", "snapshot_records": str(n),
                     "snapshot_sha256": (manifest or {}).get("sha256") or sha256_file(blob),
                     "snapshot_imported_at": time.strftime("%Y-%m-%d %H:%M:%S")}

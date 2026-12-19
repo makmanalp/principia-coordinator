@@ -4004,6 +4004,28 @@ def unified_local(q, a):
     return hits, ran, hidden, hint
 
 
+def concept_cards(q):
+    """Cards of the concepts the query names (principia/concepts.py), canonical papers titled from the local index when it is
+    built. [] for a query that names none; never raises (a card is a courtesy above the hits)."""
+    try:
+        from principia import concepts, unified
+        cs = concepts.load()
+        if not concepts.card_matches(q, cs):
+            return []
+        ix = unified.Index() if unified.available() else None
+
+        def title_of(cur):
+            if ix is None:
+                return ""
+            sch, _, val = cur.partition(":")
+            hits = ix.lookup(sch, val.lower() if sch == "doi" else val, limit=1, mentions=False)
+            return hits[0]["title"] if hits else ""
+
+        return concepts.card(q, cs, title_of)
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def _fail_footer(a, q, entry, elapsed=None):
     """A single source that could not answer: its message is already on stderr; --json still gets the one object."""
     from principia import lit_cover
@@ -4024,6 +4046,9 @@ def main(argv=None):
     if av and av[0] == "index":  # the unified typed index (principia/unified.py, #276)
         from principia import unified
         return unified.main(av[1:])
+    if av and av[0] == "parts":  # harness parts cache for the `parts` index source (principia/partstubs.py)
+        from principia import partstubs
+        return partstubs.main(av[1:])
     if av and av[0] == "concepts":  # concepts table: list|show|lint (principia/concepts.py, #291)
         from principia import concepts
         return concepts.main(av[1:])
@@ -4033,6 +4058,9 @@ def main(argv=None):
     if av and av[0] == "leans-on":  # papers the project's notes lean on (principia/graphwalk.py, #196)
         from principia import graphwalk
         return graphwalk.leans_main(av[1:])
+    if av and av[0] == "watchlist":  # Left to Solve Collatz problems and what of ours touches them (principia/lts_watch.py, #383)
+        from principia import lts_watch
+        return lts_watch.main(av[1:])
     if av and av[0] == "ghpoll":  # nightly GitHub poll for Collatz repos (principia/ghpoll.py, #370)
         from principia import ghpoll
         return ghpoll.main(av[1:])
@@ -4488,6 +4516,7 @@ def main(argv=None):
     from principia import lit_cover
     cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records(ran, failed, timings), scope) if a.source != "cache" else \
         {"scanned": [{"source": "cache", "hits": len(hits)}], "not_scanned": [], "stale": []}
+    cards = concept_cards(q) if a.source in ("local", "corpus", "all") and unified_engine() else []
     expanded = None
     if a.expand and a.source in ("local", "all"):
         expanded = expand_hits(hits, q)
@@ -4496,10 +4525,14 @@ def main(argv=None):
                           "hits": [lit_cover.norm_hit(h) | ({"related": h["related"]} if "related" in h else {}) for h in hits],
                           "notes": notes, "hidden": hidden_out}
                          | ({"related": expanded["related"]} if expanded else {})
+                         | ({"concepts": cards} if cards else {})
                          | cov | ({"skipped": skipped, "summary": summary} if a.source == "all" else {})
                          | ({"experiments_active": flags.active_experiments()} if flags.active_experiments() else {}),
                          ensure_ascii=False))
     else:
+        if cards:
+            from principia import concepts
+            print("\n".join(concepts.card_lines(cards)))
         for i, h in enumerate(hits):
             if i == local_n and a.source == "all" and hid_lines and hidden_out.get("local"):
                 print(hid_lines[0])

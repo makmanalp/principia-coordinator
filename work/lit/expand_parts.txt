@@ -1,0 +1,4 @@
+# Parts that become full records (goal, steer, result as text; local_only) in the LOCAL unified index.
+# The public export ships only stub fields for every part, whatever is listed here.
+# One entry per line: an id (m-7b2ee6b43fc2), an fnmatch pattern (lean-db7*), route:<slug>, track:<harness kind>, status:<status>.
+# Example: route:last-exit

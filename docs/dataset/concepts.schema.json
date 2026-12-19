@@ -1,13 +1,10 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "concepts table row",
- "description": "One line of unified_public_concepts.jsonl.gz (docs/DATASET.md, 'Works and concepts'). Source of truth: work/lit/concepts.jsonl; project_terms come from docs/ROSETTA.md.",
+ "description": "One line of unified_public_concepts.jsonl.gz (docs/DATASET.md, 'Works and concepts'). Source of truth: work/lit/concepts.jsonl; project_terms come from docs/ROSETTA.md. A retired id ships as a tombstone row: id, retired=true, merged_into or replaced_by (absent when retired without a successor), reason, asof; resolve it to the live concept.",
  "type": "object",
  "required": [
-  "id",
-  "label",
-  "kind",
-  "sources"
+  "id"
  ],
  "additionalProperties": false,
  "properties": {
@@ -115,6 +112,20 @@
    "items": {
     "type": "string"
    }
+  },
+  "retired": {
+   "type": "boolean"
+  },
+  "merged_into": {
+   "type": "string",
+   "pattern": "^concept:[a-z0-9]+(-[a-z0-9]+)*$"
+  },
+  "replaced_by": {
+   "type": "string",
+   "pattern": "^concept:[a-z0-9]+(-[a-z0-9]+)*$"
+  },
+  "reason": {
+   "type": "string"
   }
  }
 }

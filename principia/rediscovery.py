@@ -9,6 +9,9 @@ Offline, from outputs we already have (never writes note bodies; the TSV holds i
   work/prior-sweep/internal.tsv     note-vs-earlier-note sweep (one row per swept note; cited yes/no)
   note n-53fc48ca0e                 the hand-read list of internal repeats (confirmed pairs, parsed from its text)
   work/corpus/unified.sqlite        note dates/authors, who links what (read-only), paper years and text
+Step 2 (labels, first-seen dates, weekly line, tooling actions):
+  principia prior rediscovery label|queue|actions   decisions in log/prior_labels.jsonl (principia/prior_labels.py); a source's first-seen
+  day from added.tsv and git history (principia/first_seen.py): a source that entered our index after the note is `not_indexed`.
 Not covered yet: Lean landings (no sweep output exists), LLM labels (items without a verdict count as unconfirmed).
 """
 
@@ -24,7 +27,10 @@ import sys
 from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+
+from principia import prior_labels
+from principia.first_seen import FirstSeen
 
 KNOWN_REPEATS_NOTE = "n-53fc48ca0e"
 CONFIRMED = ("same", "special")
@@ -36,6 +42,7 @@ BURIED_INDEG = 2  # an earlier note linked from at most this many notes: buried
 TSV_FIELDS = [
     "later", "later_date", "later_author", "source_kind", "source", "source_year", "source_date", "lag_days",
     "lag_precision", "cited", "rank", "score", "verdict", "origin", "overlap", "source_indegree", "why_missed",
+    "first_seen", "first_seen_via", "findable",
 ]  # fmt: skip
 WHY_CODES = (
     "cited",
@@ -73,6 +80,9 @@ class Item:
     overlap: float | None = None
     source_indegree: int | None = None
     why_missed: str = ""
+    first_seen: str = ""  # day the source entered our index/library (principia/first_seen.py), "" unknown
+    first_seen_via: str = ""
+    findable: str = ""  # yes | no | unknown: was the source in our index on the note's posting day
     extra: dict[str, Any] = field(default_factory=dict)
 
 
@@ -119,6 +129,14 @@ def overlap(a: str, b: str) -> float | None:
     if not ta or not tb:
         return None
     return round(len(ta & tb) / min(len(ta), len(tb)), 3)
+
+
+def missing_terms(note_text: str, source_text: str, n: int = 6) -> list[str]:
+    """The source's most frequent terms the note never uses (the ROSETTA row to write is between these and the note's words).
+    Terms of the source only, never of the note."""
+    have = terms(note_text)
+    freq = Counter(w for w in _WORD.findall((source_text or "").lower()) if w not in _STOP and w not in have)
+    return [w for w, _ in freq.most_common(n)]
 
 
 def why_missed(
@@ -402,9 +420,14 @@ def build_items(
     meta: Meta,
     notes: dict[str, tuple[str, str]],
     added: dict[str, str] | None = None,
+    first_seen: Callable[[str, str, str], tuple[str, str]] | None = None,
 ) -> tuple[list[Item], dict[str, int]]:
-    """Confirmed items plus counts of what was left out (related, false, unjudged candidates, related repeats)."""
-    added = added or {}
+    """Confirmed items plus counts of what was left out (related, false, unjudged candidates, related repeats).
+    first_seen(kind, source, source_date) -> (date, via) dates the source in our index (default: added.tsv only)."""
+    from principia.first_seen import FirstSeen, findable
+
+    if first_seen is None:
+        first_seen = FirstSeen(added or {}, use_git=False)
     cand_by_note = {r["note"]: r for r in cands}
     int_by_note = {r["note"]: r for r in internal}
     items: list[Item] = []
@@ -429,14 +452,16 @@ def build_items(
             or (cand_by_note.get(nid) or {}).get("title", ""),
             meta.paper_text(link) or paper,
         )
-        add = next((added[k] for k in keys if k in added), "")
-        late = bool(add and ndate and add[:10] > ndate[:10])
+        fs, via = first_seen("paper", link or paper, "")
+        fnd = findable(fs, ndate)
         it = Item(
             later=nid, later_date=ndate, later_author=author or r.get("author", ""), source_kind="paper", source=link or paper,
             source_year=year, lag_days=lag, lag_precision=prec, cited=cited, rank=rank, score=r.get("score"),
-            verdict=v, origin="prior_sweep", overlap=ovl,
+            verdict=v, origin=r.get("origin") or "prior_sweep", overlap=ovl, first_seen=fs, first_seen_via=via, findable=fnd,
         )  # fmt: skip
-        it.why_missed = why_missed(cited, rank, ovl, None, late)
+        it.why_missed = why_missed(cited, rank, ovl, None, fnd == "no")
+        if it.why_missed == "vocab_gap":
+            it.extra["source_terms"] = missing_terms(meta.text_of("notes:" + nid), meta.paper_text(link) or paper)
         items.append(it)
     cand_unjudged = [r["note"] for r in cands if r["note"] not in judged_notes]
     n["candidates_unjudged"] = len(set(cand_unjudged))
@@ -467,13 +492,15 @@ def build_items(
                 elif e in (row.get("first") or "") or e in (row.get("earliest5") or ""):
                     rank = TOP_K
             ovl = overlap(meta.text_of("notes:" + lid), meta.text_of("notes:" + e))
+            fs, via = first_seen("note", e, edate)
             it = Item(
                 later=lid, later_date=ndate, later_author=author, source_kind="note", source=e, source_date=edate,
                 lag_days=lag, lag_precision=prec, cited=cited, rank=rank,
                 score=float(row["score"]) if row and row.get("score") else None,
-                verdict="known", origin="known_repeats", overlap=ovl, source_indegree=indeg,
+                verdict="known", origin=c.get("origin") or "known_repeats", overlap=ovl, source_indegree=indeg,
+                first_seen=fs, first_seen_via=via, findable=findable(fs, ndate),
             )  # fmt: skip
-            it.why_missed = why_missed(cited, rank, ovl, indeg)
+            it.why_missed = why_missed(cited, rank, ovl, indeg, it.findable == "no")
             items.append(it)
     items = _dedupe(items)
     return items, dict(n)
@@ -616,8 +643,9 @@ def format_items(items: list[Item]) -> str:
         c = {True: "cited", False: "uncited", None: "cite?"}[it.cited]
         rk = f"rank {it.rank}" if it.rank is not None else "unranked"
         src = it.source if len(it.source) < 40 else it.source[:37] + "..."
+        fnd = {"yes": "indexed", "no": "NOT indexed yet", "unknown": "first-seen ?"}.get(it.findable, "")
         out.append(
-            f"  {it.later} {it.later_date[:10]} {it.verdict:<7} <- {it.source_kind} {src}  lag {lag}  {c}  {rk}  [{it.why_missed}]"
+            f"  {it.later} {it.later_date[:10]} {it.verdict:<7} <- {it.source_kind} {src}  lag {lag}  {c}  {rk}  {fnd} ({it.first_seen or '-'})  [{it.why_missed}]"
         )
     return "\n".join(out)
 
@@ -634,6 +662,96 @@ def write_tsv(items: list[Item], path: Path) -> None:
     tmp.replace(path)
 
 
+# ---------------------------------------------------------------- labels (step 2a)
+
+
+def apply_labels(
+    judged: list[dict[str, Any]],
+    cases: list[dict[str, Any]],
+    labels: dict[tuple[str, str], dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], dict[str, int]]:
+    """A label overrides the hand verdict of its (note, source) pair: `confirmed` becomes a `same` row / a one-pair repeat case
+    (origin "label"), `not` drops the pair, `unsure` changes nothing (counted). Pairs are matched by source key."""
+    skey = prior_labels.source_key
+    n: Counter[str] = Counter()
+    out_j = [r for r in judged if (r.get("note", ""), skey(r.get("link") or r.get("paper") or "")) not in labels]
+    out_c: list[dict[str, Any]] = []
+    for c in cases:
+        keep = [x for x in c["later"] if (x, c["earlier"]) not in labels]
+        if keep:
+            out_c.append({**c, "later": keep})
+    for (note, key), r in labels.items():
+        lab = r["label"]
+        n["label_" + lab] += 1
+        if lab == "unsure":  # undecided: the old verdict stays as it was
+            out_j += [j for j in judged if (j.get("note", ""), skey(j.get("link") or j.get("paper") or "")) == (note, key)]
+            out_c += [{**c, "later": [note]} for c in cases if note in c["later"] and c["earlier"] == key]
+        elif lab == "confirmed":
+            if r.get("kind") == "note":
+                out_c.append({"title": "label", "earlier": r["source"], "later": [note], "related": False, "origin": "label"})
+            else:
+                out_j.append({"note": note, "author": "", "score": None, "paper": "", "link": r["source"], "verdict": "same", "origin": "label"})
+    return out_j, out_c, dict(n)
+
+
+# ---------------------------------------------------------------- weekly line and tooling actions (step 2c)
+
+
+def weekly_line(rows: list[dict[str, Any]], items: list[Item], queued: int = 0) -> str:
+    """One line for the nightly summary: the latest week with a sweep, its rate, lag, why-missed, findable share and the label queue."""
+    if not rows:
+        return "no sweep data"
+    r = rows[-1]
+    rate = f"{100 * r['rate']:.2f}%" if r["rate"] is not None else "-"
+    lag = f", median lag {r['median_lag_days']}d" if r["median_lag_days"] is not None else ""
+    why = " ".join(f"{k} {v}" for k, v in sorted(r["why"].items(), key=lambda kv: -kv[1])) or "none"
+    mine = [i for i in items if str(week_of(i.later_date)) == r["week"]]
+    known = [i for i in mine if i.findable in ("yes", "no")]
+    fnd = f"; findable at posting {sum(1 for i in known if i.findable == 'yes')}/{len(known)}" if known else ""
+    thin = " (thin)" if r["thin"] else ""
+    return f"week {r['week']}: {r['later_notes']} of {r['swept']} swept notes had prior art ({rate}{thin}{lag}); why missed: {why}{fnd}; {queued} to label"
+
+
+ACTION_TEXT = {
+    "not_indexed": "source missing at posting time: add or fetch earlier",
+    "vocab_gap": "ROSETTA row candidate",
+    "nobody_searched": "ranked top-5 but not cited: surface the match where the note is written",
+    "buried": "source note barely linked: link it from a hub or concept page",
+    "unranked": "sweep did not rank it: add an eval row (tests/eval/lit_queries.jsonl)",
+}
+
+
+def actions(items: list[Item], per: int = 3) -> list[str]:
+    """Short tooling actions from the why-missed codes, biggest group first; names ids and source terms of papers, never note text."""
+    by: dict[str, list[Item]] = defaultdict(list)
+    for i in items:
+        if i.why_missed in ACTION_TEXT:
+            by[i.why_missed].append(i)
+    out: list[str] = []
+    for code, its in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        srcs = Counter(i.source for i in its)
+        top = ", ".join(f"{s if len(s) < 46 else s[:43] + '...'} x{k}" for s, k in srcs.most_common(per))
+        line = f"{code} ({len(its)}): {ACTION_TEXT[code]}. Sources: {top}"
+        if code == "vocab_gap":
+            tm = [f"{i.later} vs {i.source[-24:]}: {', '.join(i.extra.get('source_terms', [])[:4])}" for i in its if i.extra.get("source_terms")][:per]
+            line += ("; source terms the note lacks: " + " | ".join(tm)) if tm else ""
+        if code == "not_indexed":
+            line += "; first seen " + ", ".join(sorted({i.first_seen for i in its if i.first_seen})[:per])
+        out.append(line)
+    return out
+
+
+def nightly(root: Path, today: str, queued: int | None = None) -> tuple[bool, str]:
+    """The soft nightly step: refresh work/corpus/rediscovery.tsv under `root` and return the weekly line."""
+    try:
+        items, rows, _ = run(8, root=root)
+        write_tsv(items, root / "work" / "corpus" / "rediscovery.tsv")
+        q = len(prior_labels.queue(root)) if queued is None else queued
+        return True, weekly_line(rows, items, q)
+    except Exception as e:  # noqa: BLE001  one soft step must not fail the night
+        return False, f"rediscovery: {type(e).__name__}: {str(e)[:80]}"
+
+
 # ---------------------------------------------------------------- CLI
 
 
@@ -642,6 +760,7 @@ def run(
     known_text: str | None = None,
     root: Path | None = None,
     meta: Meta | None = None,
+    use_git: bool = True,
 ) -> tuple[list[Item], list[dict[str, Any]], dict[str, int]]:
     from principia import paths
 
@@ -659,7 +778,10 @@ def run(
         cases = parse_known_repeats(text, {n: d for n, (d, _a) in notes.items()})
         for r in internal:  # an internal.tsv date fills a note the index lacks
             notes.setdefault(r["note"], (r.get("date", ""), r.get("author", "")))
-        items, counts = build_items(judged, cands, internal, cases, meta, notes, added)
+        judged, cases, lab_counts = apply_labels(judged, cases, prior_labels.read_labels(base))
+        fs = FirstSeen(added, use_git=use_git)
+        items, counts = build_items(judged, cands, internal, cases, meta, notes, added, fs)
+        counts.update(lab_counts)
         covered = set(swept) | {r["note"] for r in internal}
         swept_dates = {n: notes[n][0] for n in covered if n in notes and notes[n][0]}
         all_dates = {n: d for n, (d, _a) in notes.items() if d}
@@ -673,7 +795,55 @@ def run(
             meta.close()
 
 
+def _sub_main(argv: list[str]) -> int:
+    """`rediscovery label|queue|actions`."""
+    import argparse
+
+    from principia import paths
+
+    base = paths.data_root()
+    cmd = argv[1]
+    if cmd == "label":
+        ap = argparse.ArgumentParser(prog="prior rediscovery label")
+        ap.add_argument("note")
+        ap.add_argument("source", help="paper link/DOI/arXiv id, or an earlier note id")
+        ap.add_argument("label", choices=prior_labels.LABELS)
+        ap.add_argument("--who", required=True)
+        ap.add_argument("--why", required=True)
+        ap.add_argument("--kind", choices=prior_labels.KINDS, default="")
+        a = ap.parse_args(argv[2:])
+        try:
+            row = prior_labels.record(base, a.note, a.source, a.label, a.who, a.why, a.kind)
+        except ValueError as e:
+            print(f"prior rediscovery label: {e}", file=sys.stderr)
+            return 2
+        print(f"recorded: {row['note']} <- {row['source']}: {row['label']} by {row['who']}")
+        return 0
+    ap = argparse.ArgumentParser(prog=f"prior rediscovery {cmd}")
+    if cmd == "queue":
+        ap.add_argument("--limit", type=int, default=20)
+        ap.add_argument("--origin", choices=("lit", "internal", "digest"), default="")
+        ap.add_argument("--unsure", action="store_true", help="show the ones labelled unsure instead")
+        ap.add_argument("--min-internal", type=float, default=prior_labels.DEFAULT_MIN_INTERNAL)
+        ap.add_argument("--json", action="store_true")
+        a = ap.parse_args(argv[2:])
+        rows = prior_labels.queue(base, a.origin, a.unsure, a.min_internal)
+        if a.json:
+            print(json.dumps([asdict(c) for c in rows[: a.limit]], indent=1))
+        else:
+            print(prior_labels.format_queue(rows, a.limit))
+        return 0
+    ap.add_argument("--weeks", type=int, default=8)
+    a = ap.parse_args(argv[2:])
+    items, rows, _ = run(a.weeks)
+    print(weekly_line(rows, items, len(prior_labels.queue(base))))
+    print("\n".join(["Tooling actions from why-missed:", *["  - " + x for x in actions(items)]]) if actions(items) else "No actions.")
+    return 0
+
+
 def main(argv: list[str]) -> int:
+    if argv[:1] == ["rediscovery"] and argv[1:2] and argv[1] in ("label", "queue", "actions"):
+        return _sub_main(argv)
     weeks, as_json, out, write, known = 8, False, None, True, None
     it = iter(argv)
     for a in it:
@@ -713,4 +883,8 @@ def main(argv: list[str]) -> int:
     why = Counter(i.why_missed for i in items)
     print(format_table(rows, items, counts, why))
     print(format_items(items))
+    acts = actions(items)
+    if acts:
+        print("\nTooling actions (from why-missed):")
+        print("\n".join("  - " + a for a in acts))
     return 0

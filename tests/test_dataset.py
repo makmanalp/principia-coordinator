@@ -101,7 +101,7 @@ def test_schema_matches_export_policy():
     walk(sch)
     keywords = used - {k for k in used if k in X.RECORD_KEYS or k in X.EXTRA_OK}
     assert keywords <= {"$schema", "$id", "title", "description", "type", "required", "properties", "enum", "items",
-                        "additionalProperties", "pattern"} | set(sch["properties"]["signals"]["properties"]) | \
+                        "additionalProperties", "pattern", "const", "contains", "allOf", "if", "then"} | set(sch["properties"]["signals"]["properties"]) | \
         set(sch["properties"]["ids"]["properties"]) | {"rel", "target"}
 
 

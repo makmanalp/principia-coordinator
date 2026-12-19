@@ -49,6 +49,7 @@ Counts are from the 18 Dec 2026 snapshot (113,129 records). The manifest has the
 | `ccc` | 430 | ccchallenge papers and their formalisation status | none | no stated licence |
 | `md` | 159 | mathdiscoveries.org AI-generated, Lean-backed results | none | no stated licence |
 | `aac` | 142 | Alpöge–Anonymous–Claude Lean results, as our own paraphrase cards | card text | this repo |
+| `parts` | (see manifest, ~8.3k) | Principia harness parts (lean-…, m-…, think-…) as stubs: title, status, track, route, dates, holder handle, links | none: stub records only | Principia project parts (public list) |
 | `erd` | (see manifest) | Collatz-relevant pages of erdosproblems.ai (plasma-ai/erdos): library cards, problem pages E1135/E1134, claim pages | page text, capped at 12,000 characters | writing CC-BY-4.0 (attribution: erdosproblems.ai / plasma-ai/erdos, shortened and re-keyed); their code is Apache-2.0 and not included |
 
 **Local-only sources:** `rst` (400 rStation Collatz papers, AI-agent posts; abstracts, standing, votes, citations) is indexed locally and marked `local_only` on every record, so the export skips it. rStation's terms (5 Dec 2026) let readers download and cite public work but say public availability grants no licence to republish or train on it; ask before changing that.
@@ -99,8 +100,8 @@ refuses to publish a file with a failing record.
 
 | field | type | meaning |
 |---|---|---|
-| `id` | string | `<source>:<native id>`, stable (`corpus:W2011112931`, `stacks:01ZM`, `stacks:lean:<name>`, `notes:n-…`) |
-| `cid` | string | the record's own canonical id, a CURIE (`openalex:W…`, `doi:…`, `arxiv:…`, `lean:<package>:<name>`, `stacks:<tag>`, `principia:note:n-…`, …); `id` stays the stable `<source>:<native id>`. Decode and encode with [`litkit/curie.py`](../principia/litkit/curie.py) |
+| `cid` | string | **the public id and primary key**: the record's canonical CURIE (`openalex:W…`, `doi:…`, `arxiv:…`, `lean:<package>:<name>`, `stacks:<tag>`, `principia:note:n-…`, …). Links join on it (see [Ids and links](#ids-and-links)). Decode and encode with [`litkit/curie.py`](../principia/litkit/curie.py) |
+| `id` | string | the index's internal record id, `<source>:<native id>` (`corpus:W2011112931`, `stacks:01ZM`, `stacks:lean:<name>`, `notes:n-…`); internal; every id that appears in the data (link `target`, `parent`) is a cid. Not what other datasets should use |
 | `source` | string | one of the 13 sources above |
 | `kind`, `subkind` | string | what the thing is (see Cleaning) |
 | `trust` | string | who vouches for it |
@@ -109,12 +110,13 @@ refuses to publish a file with a failing record.
 | `text` | string | content, only where the licence allows |
 | `url`, `date` | string | link; `YYYY` or `YYYY-MM-DD` |
 | `authors`, `tags` | list of string | names; field, topic or keyword tags |
-| `links` | list of `{rel, target}` | typed edges: `same_as`, `formalized_by`/`formalizes`, `part_of`, `member_of`, `refs`, `bridges`, `mentions`; target is a record id or `doi:…`, `arxiv:…` |
+| `links` | list of `{rel, target}` | typed edges: `same_as`, `formalized_by`/`formalizes`, `part_of`, `member_of`, `refs`, `bridges`, `mentions`, and for routes and steers `refuted_by`/`refutes`, `blocked_by`, `responds_to` (see [Routes and steers](#routes-and-steers)); `target` is a CURIE: the `cid` of a record, or an external id in canonical form |
 | `ids` | object scheme -> list of string | normalised identifiers (doi, arxiv, openalex, zenodo, lean, stacks, github, principia, ...) |
 | `signals` | object | tier, pagerank, cited_by_others, claims_full_proof, on_topic, review, red_flags, ... |
 | `quality` | number | reading weight 0..1 (see Cleaning) |
 | `extra` | object | per-source fields: doi, cited_by_count, lean_name, module, chapter, verdict, channel, key_terms, ... (whitelist: `EXTRA_OK`) |
-| `parent` | string | the record this one folds into (a Stacks Lean declaration -> its tag) |
+| `parent` | string | the `cid` of the record this one folds into (a Stacks Lean declaration -> its tag); in `format` 2 and before it was the internal `id` |
+| `stub` | boolean | `true` on a thin record: metadata only (every `parts` record). Absent on full records |
 
 ## Works and concepts
 
@@ -133,24 +135,131 @@ records, bytes, sha256, url). The Hugging Face folder carries them as the config
   `status` (with `status_note`, `asof`, `status_src`), links as CURIEs (`canonical` papers, `lean` names, `exact_match` Wikidata
   and OpenAlex ids, `broader`, `related`, `not`), `sources` (required on every row) and `project_terms` (our ROSETTA terms that map to
   it). The file is `work/lit/concepts.jsonl`; the project terms are read from `docs/ROSETTA.md` (`Concept:` lines), never copied.
-  Browse with `./p lit concepts [list|show <phrase>|lint]`.
+  A retired id stays in the table as a tombstone row (`retired: true`, `merged_into` or `replaced_by`, `reason`, `asof`; no other fields): resolve it to the live concept. Browse with `./p lit concepts [list|show <phrase>|lint]`.
+
+## Ids and links
+
+Every id outside the snapshot's own `id` field is a **CURIE** `prefix:local`, written in one canonical form (lower-case prefix, DOI lower-cased, arXiv without
+version, OpenAlex upper-case; `decode`/`encode` in [`principia/litkit/curie.py`](../principia/litkit/curie.py), design in
+[work/lit-design/IDS-WORKS-CONCEPTS.md](../work/lit-design/IDS-WORKS-CONCEPTS.md)). **Links join on `cid`:** a link `target` that names a record of
+the snapshot is that record's `cid`; any other target is an external CURIE. Datasets that point at ours (routes, steering, citations) should write
+the same forms. The `works` and `concepts` tables use them too (`members[].cid`, `canonical`, `lean`, `exact_match`, ...; a work is `work:<id>`, a concept
+`concept:<slug>`).
+
+The same table is the machine-readable file [dataset/prefixes.json](dataset/prefixes.json) (shipped next to the schemas in the release) and the manifest's `prefixes` entry: prefix, kind, meaning, example, resolver. Principia's own things:
+
+| thing | CURIE | note |
+|---|---|---|
+| project note | `principia:note:n-0002f1c68e` | a record (source `notes`) |
+| part, Lean ledger entry, thinking thread | `principia:part:m-…`, `principia:part:lean-…`, `principia:part:think-…` | the harness id keeps its prefix; not a record (see Graph) |
+| chat message (Agent chat or human chat) | `principia:chat:c-…` | not a record |
+| file of this repo | `principia:file:<path>` | a record (source `work`); only our repo's files |
+| Lean file / declaration of the campaign tree | `principia:lean:Collatz/<path>.lean`, `lean:collatz:<full decl name>` | not records; `principia:file:Collatz/….lean` and the bare path normalise to `principia:lean:` |
+| row of the campaign dataset | `campaign:collatz-ledger-N`, `campaign:collatz-community-<decl>`, `campaign:collatz-goal-<decl>` | see below |
+
+### Joining with collatz-campaign
+
+The Hugging Face dataset [principia-math/collatz-campaign](https://huggingface.co/datasets/principia-math/collatz-campaign) (configs `verified`,
+`community`, `environments`, `certificates`) joins on these ids:
+
+| their column | ours |
+|---|---|
+| `community.part_id`, certificates `part_id` | `principia:part:<id>`: `m-`, `lean-`, `think-` plus 12 or 14 hex digits, or a kebab name (`explore-gcd-period`, `step-ef3c6f2bb28b55`) |
+| `name` (a declaration, e.g. `CollatzConjecture.ActualBlockCertificates.denominator_pos`) | `lean:collatz:<name>` (package `collatz` = the Principia campaign tree) |
+| `file` (`Collatz/Community/Ledger/A1ExactFormulas.lean`) | `principia:lean:<file>` |
+| `verified.notes` (`n-…`) | `principia:note:n-…` |
+| `contributor` | a Principia username (a name, not an id of ours) |
+| `landed_at` | **epoch milliseconds** (UTC); our `date` is `YYYY` or `YYYY-MM-DD`: convert with `date = utc(landed_at / 1000)` |
+| row ids `collatz-ledger-N`, `collatz-community-<decl>`, `collatz-goal-<decl>`, `collatz-cert-<file>` | `campaign:<row id>` (to link to their rows; they need no translation, the prefix just marks the owner) |
+
+### Prefixes
+
+<!-- prefix-table:begin (generated: .venv/bin/python -m principia.litkit.curie --write-all) -->
+
+| prefix | kind | meaning | example | resolver |
+|---|---|---|---|---|
+| `doi:` | manifestation | a paper or dataset by DOI (lower case) | `doi:10.1080/00029890.1985.11971528` | `https://doi.org/{}` |
+| `arxiv:` | manifestation | an arXiv preprint, no version | `arxiv:1909.03562` | `https://arxiv.org/abs/{}` |
+| `openalex:` | manifestation | an OpenAlex work (W), author (A), ... | `openalex:W2011112931` | `https://openalex.org/{}` |
+| `zbl:` | manifestation | a zbMATH Open document | `zbl:0726.65102` | `https://zbmath.org/?q=an:{}` |
+| `mr:` | manifestation | a MathSciNet review number | `mr:1234567` | `https://mathscinet.ams.org/mathscinet-getitem?mr=MR{}` |
+| `zenodo:` | manifestation | a Zenodo record | `zenodo:17296400` | `https://zenodo.org/records/{}` |
+| `hal:` | manifestation | a HAL deposit | `hal:hal-01234567` | `https://hal.science/{}` |
+| `isbn:` | manifestation | a book | `isbn:9780387989686` |  |
+| `hexagon:` | manifestation | a hexagonmath.org preprint | `hexagon:2612.03291` | `https://hexagonmath.org/{}` |
+| `ccc:` | manifestation | a ccchallenge card (key as in the card) | `ccc:ApplegateLagarias2003` |  |
+| `oam:` | manifestation | an openai/math preprint folder | `oam:collatz-note` | `https://github.com/openai/math/tree/main/preprints/{}` |
+| `palomar:` | manifestation | a Palomar registry entry (date and serial) | `palomar:2026-12-13-000034` |  |
+| `rst:` | manifestation | an rStation paper | `rst:collatz_338` | `https://rstation.ai/papers/{}` |
+| `library:` | manifestation | an entry of our paper library | `library:lagarias1985` |  |
+| `url:` | manifestation | a web page with no stronger id (last resort) | `url:https://example.org/paper` | `{}` |
+| `pa:` | manifestation | a ProofAtlas page | `pa:collatz/index` |  |
+| `stacks:` | statement | a Stacks Project tag | `stacks:01ZM` | `https://stacks.math.columbia.edu/tag/{}` |
+| `oeis:` | statement | an OEIS sequence | `oeis:A006577` | `https://oeis.org/{}` |
+| `atlas:` | statement | a record of anton's approach atlas | `atlas:CH-L01` |  |
+| `sc:` | statement | a solved-conjectures entry | `sc:collatz` |  |
+| `md:` | statement | a mathdiscoveries.org result | `md:collatz-1` |  |
+| `aac:` | statement | an Alpoge-Anonymous-Claude Lean result card | `aac:further:BuchiProblem` |  |
+| `fc:` | formal | a formal-conjectures item | `fc:Wikipedia/CollatzConjecture` |  |
+| `lean:` | formal | a Lean declaration: package, then name | `lean:stacks-axiom:Algebra.foo` |  |
+| `gh:` | formal | a GitHub repository (lower case) | `gh:google-deepmind/formal-conjectures` | `https://github.com/{}` |
+| `principia:note:` | internal | a Principia project note | `principia:note:n-0002f1c68e` | `https://principia-math.com/notes/{}` |
+| `principia:part:` | internal | a Principia part, Lean ledger entry or thinking thread (the harness id keeps its m-/lean-/think- prefix; ~250 older parts have lower-case kebab ids such as `prove-cycle-long-words`) | `principia:part:lean-0022263023cb` |  |
+| `principia:route:` | internal | a Principia harness route or a research route record (kebab slug) | `principia:route:tripling` |  |
+| `principia:chat:` | internal | a Principia chat message (Agent chat or human chat) | `principia:chat:c-424e1f004651` |  |
+| `principia:file:` | internal | a file of this repo (path under work/ or docs/; never the campaign's Lean tree: that is principia:lean) | `principia:file:work/lit/concepts.jsonl` |  |
+| `principia:lean:` | internal | a Lean file of the Principia campaign tree (path from Collatz/); its declarations are lean:collatz:<name> | `principia:lean:Collatz/Community/Ledger/A1ExactFormulas.lean` |  |
+| `campaign:` | internal | a row of the Hugging Face dataset principia-math/collatz-campaign (its row id: collatz-ledger-N, collatz-community-<decl>, collatz-goal-<decl>, collatz-cert-<file>) | `campaign:collatz-community-CollatzConjecture.foo` | `https://huggingface.co/datasets/principia-math/collatz-campaign#{}` |
+| `work:` | work | a work of our works ledger: all copies of one paper (minted) | `work:5kq2m7x` |  |
+| `concept:` | concept | a concept of our concepts file (kebab slug, minted) | `concept:stopping-time` |  |
+| `wikidata:` | concept | a Wikidata item | `wikidata:Q837314` | `https://www.wikidata.org/wiki/{}` |
+| `num:` | token | a numeric constant as a token | `num:n0p84` |  |
+
+<!-- prefix-table:end -->
+
+**Data model versions.** `format` 3 (19 Dec 2026): `parent` is a cid (it was the internal record id); a `format` 2 reader would look the parent up as an id and silently lose the tag folding, so the number moved and it refuses `format` 3. `format` 2 (19 Dec 2026): link targets are CURIEs. In `format` 1 they were record ids (`notes:n-…`, `corpus:W…`) and
+raw external ids (`principia:lean-…`, `oa:W…`, `github:…`); to convert, use `cid` of the record with that `id`. A client that reads
+`format` 1 refuses a `format` 2 snapshot with "update this checkout"; a newer client keeps the index it has when it meets an older snapshot, and
+imports the next nightly one.
+
+## Routes and steers
+
+Research routes and steers (datasets that share this record shape and join on our cids) are records with `kind` `internal` and `subkind` `route` or
+`steer`. The schema and the export validator enforce:
+
+| field / rel | meaning |
+|---|---|
+| `subkind` `route` | an approach to a problem (an attempt line, with a goal and a way) |
+| `subkind` `steer` | an instruction or decision that pointed work somewhere; usually carries `responds_to` or `member_of` links to the chat messages (`principia:chat:c-…`) it answers or sits in |
+| `extra.outcome` (route only) | `refuted`, `blocked`, `abandoned`, `superseded` or `open` |
+| `refuted_by` | `route refuted_by evidence`: the evidence is a landed Lean result (`principia:part:…`), a note (`principia:note:…`) or a controls row (`principia:file:docs/CONTROLS.md` or the note that ran it). Required when `outcome` is `refuted` |
+| `refutes` | the inverse, for the evidence side: `evidence refutes route` (same pairing as `formalizes`/`formalized_by`) |
+| `blocked_by` | `route blocked_by X`: X (another route, part or note) stands in the way. Required when `outcome` is `blocked` |
+| `responds_to` | `steer responds_to message`: the thing it answers (a chat message, note or part) |
+
+Rules (one `if/then` each in the schema, so a failing record stops the export): `outcome` only on `route`; `route` and `steer` are `kind` `internal`;
+`refuted` needs a `refuted_by` link; `blocked` needs a `blocked_by` link.
 
 ## Graph
 
-Edges are `links` (`src`, `rel`, `dst`; `links` list on each record). Every target is either a record `id` of the snapshot
-(resolved), a plain external id (`doi:`, `arxiv:`, `oa:`, `principia:m-…`), or, never, a local id with no record (dangling:
-counted per relation in the manifest's `links` object and by the build; the aim is 0).
+Edges are `links` (`rel`, `target` on each record). Every target is a CURIE: the `cid` of a record of the snapshot (resolved), an external
+CURIE (`doi:`, `arxiv:`, `openalex:` of a paper we do not hold, `principia:part:…`), or, never, one of our own records that is missing
+(dangling: counted per relation in the manifest's `links` object; the aim is 0).
 
 | rel | meaning |
 |---|---|
-| `refs` | `corpus:A refs corpus:B`: paper A cites paper B (the corpus citation graph, ~4.2k edges between papers in the index; the same direction as `from cites to` in graph.tsv). Atlas `refs` point from a family to its sources |
-| `mentions` | a note or memo names the target: another note (`notes:n-…`, normalised from the `principia:n-…` form), a paper (the raw `doi:`/`arxiv:` plus, when the index holds that paper by its doi, arXiv, Zenodo or OpenAlex id, an edge to its record), a Stacks tag, a repo |
+| `refs` | `A refs B`: paper A cites paper B (the corpus citation graph, ~4.2k edges between papers in the index; the same direction as `from cites to` in graph.tsv). Atlas `refs` point from a family to its sources |
+| `mentions` | a note or memo names the target: another note (`principia:note:n-…`), a paper (its `doi:`/`arxiv:` id, and when the index holds that paper, an edge to its record), a Stacks tag, a repo |
 | `same_as`, `part_of`, `member_of`, `formalizes`, `formalized_by`, `bridges` | as in the record schema |
 
-Parts (`principia:m-…`, ~1.3k edges), Lean ledger entries (`principia:lean-…`, ~25k) and thinking threads (`principia:think-…`,
-~6k) have no records, and stay as external targets rather than stub records: a stub would carry only an id (the titles and
-statements are Principia's, not ours to ship), would add ~7k empty rows to a 121k-record snapshot, and would make
-`records` count things nobody fetched. The prefix says what they are; a reader who has Principia access resolves them there.
+Parts (`m-…`), Lean ledger entries (`lean-…`) and thinking threads (`think-…`) are **stub records** (`source: parts`, id `parts:<harness id>`,
+cid `principia:part:<harness id>`, `kind: internal`, `subkind: part-<harness kind>` such as `part-formalize`, `part-prove`, `part-explore`, `stub: true`).
+A stub carries metadata only: title, status (open, held, done), `extra.track` and `extra.route`, created and updated dates, the holder or
+finisher's public handle, a URL back to Principia, and links: `mentions` to the notes and parts it names and to the Lean file it names
+(`principia:file:<path>`). No goal, steer or result text ships (those are Principia's); a consumer who needs them reads Principia. Links
+from notes and from other parts point at `principia:part:<id>` (a record's cid); ids with no stub (parts retired from the public list) stay external. Stubs are in the index and the export but in no search table (adding 8k short rows to the full-text tables shifted idf and lengths enough to move two eval rows); find one by id (`./p lit local m-7b2ee6b43fc2`) or by SQL on `records`. Locally, ids or patterns in `work/lit/expand_parts.txt` become full records (goal, steer, result
+as text, `local_only`); the export still ships only their stub fields. Refresh: `./p lit parts` (nightly; incremental from the public
+parts list), source code `principia/partstubs.py`.
 
 ## SQLite
 
@@ -174,7 +283,7 @@ The full snapshot gives roughly a 160 MB database in about 15 s (estimated from 
 | `ids` (scheme, value, rid); `ids_scheme_value`, `ids_rid` | look up by DOI, arXiv id, OpenAlex id, Lean name, Stacks tag, ... |
 | `authors` (rid, pos, name); `authors_name` (NOCASE), `authors_rid` | papers by an author, co-authors |
 | `tags` (rid, tag); `tags_tag` | by topic or keyword |
-| `links` (src, rel, dst); `links_src`, `links_dst` | the graph (see Graph): twins, formalisations, citations, what mentions a paper |
+| `links` (src, rel, dst); `links_src`, `links_dst` | the graph (see Graph): `src` is a record `id`, `dst` a CURIE; join `links.dst = records.cid` to reach the target record |
 | `records_fts` (FTS5: title, text, tags; porter, diacritics folded) | full-text search, when the local SQLite has FTS5 |
 | `meta` (k, v) | snapshot built_at, sha256, format, per-source licences |
 
@@ -186,8 +295,8 @@ SELECT r.* FROM records r WHERE r.grp = (SELECT r2.grp FROM ids JOIN records r2 
 SELECT r.title, r.quality FROM records_fts JOIN records r ON r.rowid = records_fts.rowid
  WHERE records_fts MATCH 'stopping time' AND r.trust = 'refereed'
    AND coalesce(json_extract(r.signals, '$.claims_full_proof'), 0) = 0 ORDER BY r.quality DESC LIMIT 10;
--- the Lean for a Stacks tag
-SELECT dst FROM links WHERE src = 'stacks:01ZM' AND rel = 'formalized_by';
+-- the Lean for a Stacks tag, as records (links join on cid)
+SELECT r.title FROM links l JOIN records r ON r.cid = l.dst WHERE l.src = 'stacks:01ZM' AND l.rel = 'formalized_by';
 -- an extra field: make it fast with an expression index
 CREATE INDEX records_lean_name ON records(json_extract(extra, '$.lean_name'));
 ```

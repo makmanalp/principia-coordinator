@@ -46,6 +46,7 @@ NOTES="Public part of the Principia Collatz unified literature index: papers, st
 - \`unified_public.jsonl.gz\`: one JSON record per line (metadata for every source; text only where the licence allows). Schema: [record.schema.json]($DOCS/dataset/record.schema.json)
 - \`unified_public_works.jsonl.gz\`: works, one row per paper across its copies. Schema: [works.schema.json]($DOCS/dataset/works.schema.json)
 - \`unified_public_concepts.jsonl.gz\`: concepts (labels, aliases, links). Schema: [concepts.schema.json]($DOCS/dataset/concepts.schema.json)
+- ids: every id is a CURIE; the prefix list is [prefixes.json]($DOCS/dataset/prefixes.json) (also the manifest's \`prefixes\`), links join on \`cid\`
 - \`unified_public.manifest.json\`: per-source counts, licences and attribution, sha256, data-model version.
 - \`snapshot_to_sqlite.py\`: builds a SQLite with ids, authors, links and full-text tables: \`python3 snapshot_to_sqlite.py\` (standard library only; downloads and checks the snapshot and its manifest).
 

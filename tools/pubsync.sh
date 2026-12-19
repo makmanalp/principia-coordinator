@@ -8,6 +8,10 @@ set -euo pipefail
 SRC="$(cd "$(dirname "$0")/.." && pwd)"
 DST="$1"
 [ -d "$DST/.git" ] || { echo "not a git checkout: $DST"; exit 1; }
+# step timings: one "pubsync-times" line on stderr at the end (read by ./p pub); also printed on a refusal
+now() { perl -MTime::HiRes=time -e 'printf "%.1f", time'; }
+T0="$(now)"; TIMES=""
+step() { local t; t="$(now)"; TIMES="$TIMES $1=$(perl -e "printf '%.1f', $t - $T0")s"; T0="$t"; }
 EXTRA=""; for d in skills .agents .github p; do [ -e "$SRC/$d" ] && EXTRA="$EXTRA $SRC/$d"; done
 rsync -a --delete --max-size=5m \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
@@ -19,11 +23,13 @@ rsync -a --delete --max-size=5m \
   "$SRC/README.md" "$SRC/LICENSE" "$SRC/LICENSE-docs" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" $EXTRA "$DST/"
 # rsync --delete never removes files that are excluded, so a file exported before its exclude existed stays forever:
 # delete anything private that is already in the export (full text, caches, local state)
+step rsync
 rm -rf "$DST/log" "$DST/work/data" "$DST/work/kg/raw"
 find "$DST/work" \( -path '*/library/*/text*.txt' -o -name '*.pdf' -o -name '*.sqlite*' -o -name '*.lock' -o -name 'INDEX.jsonl' \
   -o -name 'seen.jsonl' -o -name 'snow.json' -o -name 'triage.json' -o -name 'PRIOR-NEW.md' -o -name 'fresh_state.json' -o -name 'stacks_cards.jsonl' \) -print -delete | sed 's/^/removed private: /'
 # Claude Code reads .claude/skills; .claude itself stays private, so add only the skill symlink
 [ -e "$SRC/skills/principia-cli" ] && mkdir -p "$DST/.claude/skills" && ln -sfn ../../skills/principia-cli "$DST/.claude/skills/principia-cli"
+step cleanup
 # AGENTS.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
 for F in "$DST/AGENTS.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'
 import re, sys
@@ -40,5 +46,9 @@ LC_ALL=C find "$DST" -path "$DST/.git" -prune -o -type f \( -name '*.md' -o -nam
 # forbidden-path scan + privacy check (emails, credentials, secrets.env values): shared with the export's pre-commit hook
 # (tools/hooks/pre-commit-export), so the two never drift. Exit codes: 2/3 privacy, 4 forbidden path. Under pipefail
 # a pipe into tail would still fail; do not run pubsync through a pipe without it.
-bash "$SRC/tools/pubcheck.sh" "$DST" || exit $?
+step rewrite
+RC=0; bash "$SRC/tools/pubcheck.sh" "$DST" || RC=$?
+step check
+echo "pubsync-times:$TIMES" >&2
+[ "$RC" -eq 0 ] || exit "$RC"
 echo "synced to $DST"

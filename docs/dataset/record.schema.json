@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://github.com/makmanalp/principia-coordinator/blob/main/docs/dataset/record.schema.json",
  "title": "unified index public record",
- "description": "One line of unified_public.jsonl.gz (docs/DATASET.md). Kept within the JSON Schema subset that principia/unified_export.validate() implements: type, required, properties, enum, items, additionalProperties, pattern. Empty values are omitted from records.",
+ "description": "One line of unified_public.jsonl.gz (docs/DATASET.md). Kept within the JSON Schema subset that principia/unified_export.validate() implements: type, required, properties, enum, items, additionalProperties, pattern, plus const, contains, allOf and if/then (the route/steer rules). Empty values are omitted from records.",
  "type": "object",
  "required": [
   "id",
@@ -39,6 +39,7 @@
     "notes",
     "oam",
     "pa",
+    "parts",
     "reservoir",
     "sc",
     "stacks",
@@ -56,7 +57,7 @@
   },
   "subkind": {
    "type": "string",
-   "description": "paper, preprint, manuscript, webpage, theorem, lemma, conjecture, decl, file, package, note, memo, lean-file, ..."
+   "description": "paper, preprint, manuscript, webpage, theorem, lemma, conjecture, decl, file, package, note, memo, lean-file, ..., part-<harness kind> (part-formalize, part-explore, part-prove, part-critique, ...). Research routes and steers: `route`, `steer` (kind internal, docs/DATASET.md Routes and steers)."
   },
   "trust": {
    "type": "string",
@@ -130,12 +131,17 @@
        "uses",
        "solves",
        "claims",
-       "bears_on"
+       "bears_on",
+       "refutes",
+       "refuted_by",
+       "blocked_by",
+       "responds_to"
       ]
      },
      "target": {
       "type": "string",
-      "description": "a record id or an external id (doi:, arxiv:, ...)"
+      "pattern": "^[a-z][a-z0-9-]*(:[a-z]+)?:\\S+$",
+      "description": "a CURIE: the cid of a snapshot record, or an external id in canonical form (doi:, arxiv:, principia:part:, ...); prefix table in docs/DATASET.md"
      }
     }
    }
@@ -510,12 +516,179 @@
     "prospect": {
      "type": "number",
      "description": "atlas prospect rating"
+    },
+    "track": {
+     "type": "string",
+     "description": "parts: the harness kind (formalize, explore, prove, critique, understand)"
+    },
+    "route": {
+     "type": "string",
+     "description": "parts: the proof route the part belongs to"
+    },
+    "work_type": {
+     "type": "string",
+     "description": "parts: Principia's work type (constructive, rank, other)"
+    },
+    "updated": {
+     "type": "string",
+     "description": "parts: date of the last change"
+    },
+    "done_at": {
+     "type": "string",
+     "description": "parts: date the part was finished"
+    },
+    "lean_file": {
+     "type": "string",
+     "description": "parts: the Lean file the part names"
+    },
+    "outcome": {
+     "type": "string",
+     "enum": [
+      "refuted",
+      "blocked",
+      "abandoned",
+      "superseded",
+      "open"
+     ],
+     "description": "routes only: how the route ended (refuted needs a refuted_by link, blocked a blocked_by link)"
     }
    }
   },
   "parent": {
    "type": "string",
-   "description": "record this one folds into (a Stacks Lean declaration -> its tag)"
+   "description": "cid of the record this one folds into (a Stacks Lean declaration -> its tag); format 3 (before: the internal id)"
+  },
+  "stub": {
+   "type": "boolean",
+   "description": "true on a thin record: metadata only, no content text. Every `parts` record is a stub (Principia harness parts: lean-\u2026, m-\u2026, think-\u2026); the full goal text stays in local indexes"
   }
- }
+ },
+ "allOf": [
+  {
+   "if": {
+    "required": [
+     "subkind"
+    ],
+    "properties": {
+     "subkind": {
+      "enum": [
+       "route",
+       "steer"
+      ]
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "kind": {
+      "const": "internal"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "required": [
+     "extra"
+    ],
+    "properties": {
+     "extra": {
+      "required": [
+       "outcome"
+      ]
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "subkind"
+    ],
+    "properties": {
+     "subkind": {
+      "const": "route"
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "required": [
+     "extra"
+    ],
+    "properties": {
+     "extra": {
+      "required": [
+       "outcome"
+      ],
+      "properties": {
+       "outcome": {
+        "const": "refuted"
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "links"
+    ],
+    "properties": {
+     "links": {
+      "type": "array",
+      "contains": {
+       "type": "object",
+       "required": [
+        "rel"
+       ],
+       "properties": {
+        "rel": {
+         "const": "refuted_by"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "required": [
+     "extra"
+    ],
+    "properties": {
+     "extra": {
+      "required": [
+       "outcome"
+      ],
+      "properties": {
+       "outcome": {
+        "const": "blocked"
+       }
+      }
+     }
+    }
+   },
+   "then": {
+    "required": [
+     "links"
+    ],
+    "properties": {
+     "links": {
+      "type": "array",
+      "contains": {
+       "type": "object",
+       "required": [
+        "rel"
+       ],
+       "properties": {
+        "rel": {
+         "const": "blocked_by"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
 }

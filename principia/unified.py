@@ -67,7 +67,7 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts")
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
 WORK_EXT = (".md", ".tex", ".lean")
@@ -372,7 +372,15 @@ HQ_K = 300  # second candidate pool: best keyword matches among the high-quality
 HQ_SQL = ("r.kind='work' AND r.source='corpus' AND json_extract(r.signals,'$.tier')='A' AND "
           "json_extract(r.signals,'$.on_topic')=1 AND json_extract(r.signals,'$.cited_by_others')>=1")
 STATUS_K = 3  # pinned most-cited papers for a claim-shaped query (Index.status_pins)
-STATUS_NOTE = "the conjecture is open (no accepted proof); pinned as one of the most-cited on-topic refereed papers"
+STATUS_NOTE = "the conjecture is open (no accepted proof); pinned as one of the most-cited on-topic refereed papers"  # fallback
+
+
+def status_note():
+    """The snippet of a pinned status hit: the status comes from the collatz-conjecture concept (work/lit/concepts.jsonl, one
+    place to keep it current), the rest is fixed. Falls back to STATUS_NOTE when the concept has no status."""
+    from principia import concepts
+    st = concepts.status_line("concept:collatz-conjecture")
+    return f"the conjecture is {st}; pinned as one of the most-cited on-topic refereed papers" if st else STATUS_NOTE
 TRIAGE_PENALTY = 0.05  # records first seen in a free refresh and not yet triaged (work/corpus/triage.json)
 
 
@@ -666,7 +674,7 @@ def xref_rows(cid, ids):
 def norm_target(dst):
     """A link target as a record id where one exists: `principia:n-<hex>` (the id scheme a note mentions another by) is
     the record `notes:n-<hex>`. Parts (`principia:m-`), Lean ledger entries (`lean-`) and thinking threads (`think-`)
-    have no records: they stay as `principia:` targets (external, see docs/DATASET.md "Graph")."""
+    become `parts:<id>` in finish_links() once the index holds that part's stub record (principia/partstubs.py)."""
     if dst.startswith("principia:n-"):
         return "notes:" + dst[len("principia:"):]
     return dst
@@ -828,21 +836,22 @@ class Builder:
              json.dumps({k: v for k, v in (rec.get("extra") or {}).items() if v not in (None, "", [], {})}, default=str),
              _parent(rec), rec["id"], cid))
         rowid = cur.lastrowid
-        ftitle, ftags = rec["title"] or "", " ".join(map(str, rec.get("tags") or []))
-        if rec["kind"] == "formal" or rec.get("subkind") == "lean-file":
-            # a declaration is found by what its name says, and by the file it lives in
-            ex = rec.get("extra") or {}
-            ftitle += " " + lean_extra((ex.get("lean_name") or rec["title"] or "").split(":")[-1] if rec["kind"] == "formal"
-                                       else os.path.basename(rec["id"]))
-            ftags += " " + path_words(ex.get("module") or rec["id"].split(":", 1)[-1])
-        ftags += " " + (rec.get("_fts_tags") or "")
-        self.db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
-                        (rowid, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]), fold(statements),
-                         fold(ftags)))
-        if self.parts:
-            from principia import unified_parts
-            unified_parts.add(self.db, rowid, rec, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]),
-                              fold(statements), fold(ftags), stmt_raw, (rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)])
+        if rec["source"] != "parts":  # part stubs are graph nodes: in no search table (they shifted idf and lengths: 2 eval rows)
+            ftitle, ftags = rec["title"] or "", " ".join(map(str, rec.get("tags") or []))
+            if rec["kind"] == "formal" or rec.get("subkind") == "lean-file":
+                # a declaration is found by what its name says, and by the file it lives in
+                ex = rec.get("extra") or {}
+                ftitle += " " + lean_extra((ex.get("lean_name") or rec["title"] or "").split(":")[-1] if rec["kind"] == "formal"
+                                           else os.path.basename(rec["id"]))
+                ftags += " " + path_words(ex.get("module") or rec["id"].split(":", 1)[-1])
+            ftags += " " + (rec.get("_fts_tags") or "")
+            self.db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
+                            (rowid, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]), fold(statements),
+                             fold(ftags)))
+            if self.parts:
+                from principia import unified_parts
+                unified_parts.add(self.db, rowid, rec, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]),
+                                  fold(statements), fold(ftags), stmt_raw, (rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)])
         links = [(rec["id"], l["rel"], norm_target(l["target"])) for l in rec.get("links") or []]
         for sch, vs in (rec.get("mentions") or {}).items():
             links += [(rec["id"], "mentions", norm_target(f"{sch}:{v}")) for v in vs if not idents.SCHEMES[sch].local_only]
@@ -888,6 +897,10 @@ class Builder:
             from principia import erdosai
 
             return list(erdosai.records())
+        if name == "parts":  # harness parts as stub records, from the local cache (principia/partstubs.py)
+            from principia import partstubs
+
+            return list(partstubs.records())
         from principia import litsrc
         return list(litsrc.get(name).records())
 
@@ -1260,6 +1273,11 @@ def finish_links(db, log=print):
        (the raw `mentions doi:...` edge stays). Only ids already in idmap; nothing is fetched.
     Returns the link_stats()."""
     db.execute("UPDATE links SET dst='notes:'||substr(dst,11) WHERE dst LIKE 'principia:n-%'")
+    db.execute("UPDATE links SET dst='parts:'||substr(dst,11) WHERE dst LIKE 'principia:%-%' AND "
+               "'parts:'||substr(dst,11) IN (SELECT id FROM records WHERE source='parts')")
+    # a part names a note the index never fetched: an external id, not a dangling local one
+    db.execute("UPDATE links SET dst='principia:'||substr(dst,7) WHERE src LIKE 'parts:%' AND dst LIKE 'notes:%' AND "
+               "dst NOT IN (SELECT id FROM records WHERE source='notes')")
     gp = None
     try:
         from principia import corpus
@@ -1429,6 +1447,8 @@ class Index:
             if vals:
                 where.append(f"r.{col} IN ({','.join('?' * len(vals))})")
                 args += vals
+        if "parts" not in _csv(f.get("source")) and not any(t.startswith("part") for t in _csv(f.get("type"))):
+            where.append("r.source <> 'parts'")  # part stubs are graph nodes, not search results, unless asked for
         tr = _csv(f.get("trust"))
         if tr:
             where.append("(" + " OR ".join("r.trust LIKE ?" for _ in tr) + ")")
@@ -1738,7 +1758,7 @@ class Index:
                 continue
             snip_label, snip = "", ""
             if ts is None:
-                snip_label, snip = "status", STATUS_NOTE
+                snip_label, snip = "status", status_note()
             elif r["rowid"] in body and (not rec.get(r["rowid"]) or body[r["rowid"]][0] > rec[r["rowid"]]):
                 p, a, ln = body[r["rowid"]][1]
                 snip_label, snip = "text", around(read_span(p, a, ln), terms)

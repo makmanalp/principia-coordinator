@@ -369,6 +369,12 @@ def s_fts(ctx):
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
 
 
+def s_parts(ctx):
+    """Harness parts for the unified index's `parts` source: incremental fetch of the public parts list (principia/partstubs.py)."""
+    rc, out = ctx.run([str(ctx.root / "p"), "lit", "parts"], ctx.root)
+    return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "refreshed") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
+
+
 def s_unified(ctx):
     rc, out = ctx.run([str(ctx.root / "p"), "lit", "index", "--build"], ctx.root)
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
@@ -389,6 +395,24 @@ def s_prior_digest(ctx):
         return True, "skipped: no unified index under this root"
     state = ctx.root / "log" / "prior_digest.json"
     return prior_digest.nightly(ctx.root / "work" / "corpus", list(ctx.new_keys), ctx.today, state)
+
+
+def s_rediscovery(ctx):
+    """#379 step 2: refresh work/corpus/rediscovery.tsv, report the weekly rediscovery line (soft; needs the unified index)."""
+    from principia import rediscovery
+
+    if not (ctx.root / "work" / "corpus" / "unified.sqlite").is_file():
+        return True, "skipped: no unified index under this root"
+    ok, line = rediscovery.nightly(ctx.root, ctx.today)
+    return ok, line
+
+
+def s_lts_watch(ctx):
+    """#383: Left to Solve Collatz problems: nightly sync, state diff, near hits -> a section of PRIOR-NEW.md (local only)."""
+    from principia import lts_watch
+
+    db = ctx.root / "work" / "corpus" / "unified.sqlite"
+    return lts_watch.nightly(ctx.root / "work" / "corpus", ctx.today, db, ctx.root / "log" / "lts_watch")
 
 
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None):
@@ -424,8 +448,8 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 "author refresh: skipped (no script yet)",
                 "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
                 "build_index.py (existing records kept verbatim, new ones appended as untriaged), build_public.py, new_digest.py",
-                "install staged files; corpus FTS (./p lit corpus --build-fts); ./p lit index --build",
-                "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md)"]
+                "install staged files; corpus FTS (./p lit corpus --build-fts); harness parts cache (./p lit parts); ./p lit index --build",
+                "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/)"]
         for i, p in enumerate(plan, 1):
             print(f"  step {i}: {p}")
         rc, out = run(_py("snow", "hop3", "--since", eff or today, "--dry-run"), root)
@@ -468,11 +492,14 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         print(f"installed {len(installed)} file(s): {', '.join(installed) or 'none'}")
         if "index" in okset and "public" in okset:
             step(ctx, "fts", s_fts, hard=False)
+            step(ctx, "parts", s_parts, hard=False)
             if step(ctx, "unified", s_unified, hard=False):
                 step(ctx, "history", s_history, hard=False)
                 step(ctx, "prior_digest", s_prior_digest, hard=False)
+                step(ctx, "rediscovery", s_rediscovery, hard=False)
+                step(ctx, "lts_watch", s_lts_watch, hard=False)
         else:
-            for n in ("fts", "unified", "history", "prior_digest"):
+            for n in ("fts", "parts", "unified", "history", "prior_digest", "rediscovery", "lts_watch"):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
         summary["installed"] = installed
@@ -488,7 +515,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     failed = [n for n, r in ctx.res.items() if r["status"] == "FAILED"]
     summary["failed"] = failed
     line = (f"summary: {ctx.stats['new_papers']} new papers, {ctx.stats['new_edges']} new edges, {ctx.stats['pdfs']} PDFs fetched, "
-            f"{ctx.stats['indexed']} records indexed" + (f"; prior digest: {ctx.res['prior_digest']['line']}" if ctx.res.get("prior_digest", {}).get("line", "")[:1].isdigit() else "") + (f"; FAILED: {', '.join(failed)}" if failed else ""))
+            f"{ctx.stats['indexed']} records indexed" + (f"; prior digest: {ctx.res['prior_digest']['line']}" if ctx.res.get("prior_digest", {}).get("line", "")[:1].isdigit() else "") + (f"; rediscovery: {ctx.res['rediscovery']['line']}" if ctx.res.get("rediscovery", {}).get("status") == "ok" and ctx.res["rediscovery"]["line"].startswith("week ") and datetime.date.fromisoformat(str(today)).weekday() == 0 else "") + (f"; FAILED: {', '.join(failed)}" if failed else ""))
     summary["summary"] = line
     print(line)
     try:

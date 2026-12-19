@@ -144,3 +144,4 @@ def test_refresh_runs_history_and_prior_digest_steps_without_an_index(root, tmp_
     assert s["steps"]["history"]["status"] == "warn" and "no index" in s["steps"]["history"]["line"]  # soft failure
     assert s["steps"]["prior_digest"]["status"] == "ok" and "skipped" in s["steps"]["prior_digest"]["line"]
     assert not s["failed"]
+    assert s["steps"]["rediscovery"]["status"] == "ok" and "skipped" in s["steps"]["rediscovery"]["line"]

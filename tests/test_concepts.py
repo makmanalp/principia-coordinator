@@ -125,13 +125,17 @@ def test_shipped_table_is_sound():
     cs = concepts.load()
     assert len(cs) >= 30
     assert concepts.lint(cs) == []
+    assert concepts.lint() == []  # with the real tombstones and id ledger
     terms = {c["id"]: c.get("project_terms") for c in cs}
     assert terms["concept:coalescence"] and terms["concept:price-rank"]
 
 
 def test_public_rows_have_only_public_keys_and_validate():
+    tomb_keys = {"id", "retired", "merged_into", "replaced_by", "reason", "asof"}
     for r in concepts.public_rows():
-        assert set(r) <= set(concepts.PUBLIC_KEYS)
+        assert set(r) <= set(concepts.PUBLIC_KEYS) | (
+            tomb_keys if r.get("retired") else set()
+        )
         assert validate(r, T.schema("concepts")) == [], r["id"]
 
 
@@ -148,13 +152,13 @@ MEM = works.Membership(
 RECS = {
     "corpus:W1": {
         "id": "corpus:W1",
-        "cid": "openalex:W1",
+        "cid": "openalex:W1000001",
         "title": "preprint title",
         "ids": {"arxiv": ["1"]},
     },
     "corpus:W2": {
         "id": "corpus:W2",
-        "cid": "openalex:W2",
+        "cid": "openalex:W1000002",
         "title": "VOR title",
         "authors": ["Lagarias"],
         "date": "1985",
@@ -201,3 +205,228 @@ def test_scan_table_flags_text_and_emails(tmp_path: Path):
         )
     bad = X.scan_table(p)
     assert any("email" in b for b in bad) and any("body/text" in b for b in bad)
+
+
+# ---- id stability: tombstones, the id ledger, redirects (#291)
+T0 = {
+    "id": "concept:old-name",
+    "relation": "merged_into",
+    "target": "concept:collatz-conjecture",
+    "reason": "same problem under its old name",
+    "asof": "2026-12-19",
+}
+
+
+def test_resolve_follows_chains_and_stops_on_loops():
+    t = [
+        T0,
+        {
+            **T0,
+            "id": "concept:older",
+            "relation": "replaced_by",
+            "target": "concept:old-name",
+        },
+        {**T0, "id": "concept:gone", "relation": "retired", "target": ""},
+        {**T0, "id": "concept:a", "target": "concept:b"},
+        {**T0, "id": "concept:b", "target": "concept:a"},
+    ]
+    assert concepts.resolve("concept:older", t) == "concept:collatz-conjecture"
+    assert (
+        concepts.resolve("concept:collatz-conjecture", t)
+        == "concept:collatz-conjecture"
+    )
+    assert concepts.resolve("concept:gone", t) == ""
+    assert concepts.resolve("concept:a", t) in ("concept:a", "concept:b")  # loop ends
+
+
+def test_lint_refuses_a_removed_id_without_tombstone():
+    ledger = ["concept:coalescence", "concept:collatz-conjecture", "concept:vanished"]
+    bad = concepts.lint([dict(c) for c in CS], [], [], ledger)
+    assert any("concept:vanished" in p and "no tombstone" in p for p in bad)
+    ok = concepts.lint(
+        [dict(c) for c in CS], [], [{**T0, "id": "concept:vanished"}], ledger
+    )
+    assert ok == []
+
+
+def test_lint_checks_tombstone_rows():
+    cs = [dict(c) for c in CS]
+    for t, needle in (
+        ({**T0, "id": "concept:coalescence"}, "live again"),
+        ({**T0, "target": "concept:nowhere"}, "does not resolve"),
+        ({**T0, "relation": "renamed"}, "relation"),
+        ({**T0, "reason": ""}, "no reason"),
+        ({**T0, "asof": "yesterday"}, "date"),
+        ({**T0, "id": "old-name"}, "kebab"),
+    ):
+        assert any(needle in p for p in concepts.lint(cs, [], [t], [])), needle
+    assert any("duplicate" in p for p in concepts.lint(cs, [], [T0, T0], []))
+
+
+def test_links_to_a_retired_id_are_stale_not_unknown():
+    cs = [{**CS[0], "related": ["concept:old-name"]}, dict(CS[1])]
+    bad = concepts.lint(cs, [], [T0], [])
+    assert any("retired" in p and "concept:collatz-conjecture" in p for p in bad)
+    rr = rosetta.parse_text(
+        ROSETTA_FIXTURE.replace("concept:no-such-thing", "old-name")
+    )[0]
+    assert any("retired" in p for p in concepts.lint(cs[1:], rr, [T0], []))
+
+
+def test_tombstones_roundtrip_in_tsv_sqlite_and_export(tmp_path: Path):
+    f = tmp_path / "r.tsv"
+    f.write_text(
+        "# head\nconcept:old-name\tmerged_into\tconcept:collatz-conjecture\tsame\t2026-12-19\n"
+        "concept:dead\tretired\t\tnot a thing\t2026-12-19\n"
+    )
+    ts = concepts.read_tombstones(f)
+    assert [t["id"] for t in ts] == ["concept:old-name", "concept:dead"]
+    db = sqlite3.connect(":memory:")
+    concepts.tables(db, [dict(c) for c in CS], ts)
+    assert db.execute(
+        "select target from concept_redirects where concept='concept:old-name'"
+    ).fetchone() == ("concept:collatz-conjecture",)
+    rows_ = concepts.public_rows([dict(c) for c in CS], ts)
+    by = {r["id"]: r for r in rows_}
+    assert by["concept:old-name"] == {
+        "id": "concept:old-name",
+        "retired": True,
+        "reason": "same",
+        "merged_into": "concept:collatz-conjecture",
+        "asof": "2026-12-19",
+    }
+    assert "merged_into" not in by["concept:dead"] and by["concept:dead"]["retired"]
+    assert [r["id"] for r in rows_] == sorted(by)
+    for r in rows_:
+        assert validate(r, T.schema("concepts")) == [], r["id"]
+
+
+def test_retire_moves_the_row_to_a_tombstone(tmp_path: Path):
+    cf, rf, lf = tmp_path / "c.jsonl", tmp_path / "r.tsv", tmp_path / "ids.txt"
+    cf.write_text("\n".join(json.dumps(c) for c in CS) + "\n")
+    lf.write_text("concept:coalescence\nconcept:collatz-conjecture\n")
+    msg = concepts.retire(
+        "concept:coalescence",
+        "merged_into",
+        "concept:collatz-conjecture",
+        "test",
+        "2026-12-19",
+        concepts_file=cf,
+        redirects_file=rf,
+        ledger_file=lf,
+    )
+    assert "retired concept:coalescence" in msg
+    live = [json.loads(x)["id"] for x in cf.read_text().splitlines()]
+    assert live == ["concept:collatz-conjecture"]
+    ts = concepts.read_tombstones(rf)
+    assert ts[0]["target"] == "concept:collatz-conjecture"
+    assert concepts.lint([{**c} for c in CS[1:]], [], ts, concepts.read_ledger(lf)) == [
+        p for p in concepts.lint(CS[1:], [], ts, concepts.read_ledger(lf))
+    ]  # deterministic
+    assert not any(
+        "tombstone" in p
+        for p in concepts.lint(CS[1:], [], ts, concepts.read_ledger(lf))
+    )
+    for bad in (
+        ("concept:nope", "retired", ""),
+        ("concept:collatz-conjecture", "merged_into", "concept:ghost"),
+    ):
+        with pytest.raises(ValueError):
+            concepts.retire(
+                *bad,
+                "r",
+                "2026-12-19",
+                concepts_file=cf,
+                redirects_file=rf,
+                ledger_file=lf,
+            )
+
+
+# ---- the concept card above search results (#291 step 9)
+CARD_CS = [
+    {
+        **CS[1],
+        "aliases": ["Syracuse problem", "Kakutani's problem", "Kakutani problem"],
+        "status_note": "no accepted proof",
+        "canonical": ["doi:10.1/a", "doi:10.1/b"],
+        "lean": ["lean:fc:collatz_conjecture"],
+        "project_terms": ["Sparse", "merge clock (two-parameter)"],
+        "rosetta": ["12:Same", "13:Same"],
+    },
+    {
+        "id": "concept:collatz-wielandt",
+        "label": "Collatz-Wielandt formula (other sense)",
+        "kind": "disambiguation",
+        "aliases": ["Collatz-Wielandt"],
+        "note": "a different Collatz",
+        "sources": ["url:https://en.wikipedia.org/wiki/Perron-Frobenius_theorem"],
+    },
+]
+CARD_CS[0]["not"] = ["concept:collatz-wielandt"]
+
+
+def test_card_for_an_old_name_has_status_papers_and_the_other_sense():
+    titles = {"doi:10.1/a": "Paper A"}
+    [c] = concepts.card("Syracuse problem status", CARD_CS, lambda x: titles.get(x, ""))
+    assert (
+        c["id"] == "concept:collatz-conjecture" and c["matched"] == "Syracuse problem"
+    )
+    assert c["status"] == "open" and c["asof"] == "2026-12-17"
+    assert c["canonical"] == [
+        {"id": "doi:10.1/a", "title": "Paper A"},
+        {"id": "doi:10.1/b"},
+    ]
+    assert c["not"] == [
+        {
+            "id": "concept:collatz-wielandt",
+            "label": "Collatz-Wielandt formula (other sense)",
+        }
+    ]
+    text = "\n".join(concepts.card_lines([c]))
+    assert (
+        "status: open (asof 2026-12-17): no accepted proof" in text
+        and "Paper A" in text
+    )
+    assert "not: Collatz-Wielandt formula" in text
+
+
+def test_card_folds_apostrophes_and_variants():
+    for q in ("Kakutani's problem", "kakutani problem solved", "SYRACUSE PROBLEM"):
+        assert concepts.card(q, CARD_CS)[0]["id"] == "concept:collatz-conjecture", q
+
+
+def test_disambiguation_card_and_no_card_for_plain_words():
+    [d] = concepts.card("Collatz-Wielandt formula for tensors", CARD_CS)
+    assert d["kind"] == "disambiguation" and d["note"] == "a different Collatz"
+    assert (
+        concepts.card("sparse matrix solver library", CARD_CS) == []
+    )  # 'Sparse' alone is a plain word
+    assert concepts.card(
+        "merge clock of two orbits", CARD_CS
+    )  # a several-word project term still earns one
+
+
+def test_card_is_at_most_two_and_status_line_is_the_one_liner():
+    assert len(concepts.card("Syracuse problem and Collatz-Wielandt", CARD_CS)) == 2
+    assert (
+        concepts.status_line("concept:collatz-conjecture", CARD_CS)
+        == "open (no accepted proof; asof 2026-12-17)"
+    )
+    assert concepts.status_line("concept:collatz-wielandt", CARD_CS) == ""
+
+
+def test_pinned_status_hit_quotes_the_concept_status():
+    from principia import unified
+
+    assert "open (" in unified.status_note() and "asof" in unified.status_note()
+
+
+def test_offsense_regex_is_documented_by_the_disambiguation_concept():
+    """ontopic.OFFSENSE stays code; the concept names the same phrase, so the card and the filter cannot drift apart."""
+    from principia import ontopic
+
+    cs = concepts.read()
+    [d] = [c for c in cs if c["id"] == "concept:collatz-wielandt"]
+    assert d["kind"] == "disambiguation"
+    assert any(ontopic.OFFSENSE.search(a) for a in [d["label"], *d["aliases"]])
+    assert concepts.card("Collatz–Wielandt formula", cs)[0]["id"] == d["id"]

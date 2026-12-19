@@ -88,15 +88,22 @@ def test_pub_refuses_on_privacy_hit_and_commits_nothing(tmp_path):
     for f in ("pubsync.sh", "pubcheck.sh"):
         shutil.copy(T / f, src / "tools" / f)
     (src / "docs").mkdir(); (src / "README.md").write_text("contact " + MAIL + "\n")
-    for f in ("AGENTS.md", "CLAUDE.md", "COORDINATOR.md", "BACKLOG.md", "WORKER.md", "NOTES.md", "LINES.md", "principia.py", "pyproject.toml", "principia.example.toml"):
+    for f in ("AGENTS.md", "CLAUDE.md", "COORDINATOR.md", "BACKLOG.md", "WORKER.md", "NOTES.md", "LINES.md", "LICENSE", "LICENSE-docs", "principia.py", "pyproject.toml", "principia.example.toml"):
         (src / f).write_text("x\n")
     for dd in ("principia", "tests", "work"):
         (src / dd).mkdir()
     dst = export_repo(tmp_path)
     before = git(dst, "rev-parse", "HEAD").stdout
     ok, line = pub.run("msg", dst, sync=src / "tools" / "pubsync.sh", push=False)
-    assert not ok and "refused" in line and "\n" not in line
+    assert not ok and "refused" in line and "total" in line
+    assert "README.md:1" in line  # the refusal names the line that tripped the check (user 19 Dec)
     assert git(dst, "rev-parse", "HEAD").stdout == before
+
+
+def test_pub_step_times_lists_slow_steps():
+    out = pub.step_times("noise\npubsync-times: rsync=3.1s cleanup=0.2s rewrite=0.4s check=9.0s\n", [("push", 1.5)])
+    assert out == " [rsync 3.1s, check 9.0s, push 1.5s; total 14.2s]"
+    assert pub.step_times("", [("commit", 0.3)]) == " [total 0.3s]"
 
 
 def test_pub_refuses_without_checkout_or_identity(tmp_path, monkeypatch):

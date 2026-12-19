@@ -265,6 +265,11 @@ def _label(g: Graph, seed: int, nb: int) -> str:
     return "2+ hops"
 
 
+def _norm_title(t: str) -> str:
+    """Title folded for duplicate checks: lower case, alphanumerics only."""
+    return re.sub(r"[^a-z0-9]+", " ", t.lower()).strip()
+
+
 _SENT = re.compile(r"(?<=[.!?])\s+")
 
 
@@ -328,7 +333,24 @@ def expand(
     cand.sort(reverse=True)
     taken: dict[int, int] = {}
     picked: list[tuple[float, int, int]] = []
+    main_titles = {_norm_title(h.get("title") or "") for h in hits} - {""}
+    title_of = {}
+    with (
+        unified.Index(db_path) as tix
+    ):  # a neighbour that is another copy of a listed work (same title) is a duplicate
+        for _w, u in cand[: 40 * max(total, 1)]:
+            r0 = tix.db.execute(
+                "SELECT title FROM records WHERE id=?", (g.rids[u],)
+            ).fetchone()
+            title_of[u] = _norm_title(r0["title"] or "") if r0 is not None else ""
     for w, u in cand:
+        if title_of.get(u) and any(
+            len(title_of[u]) >= 20
+            and len(mt) >= 20
+            and (title_of[u] in mt or mt in title_of[u])
+            for mt in main_titles
+        ):
+            continue
         owner = max(seeds, key=lambda sn: per_seed[sn[1]].get(u, 0.0))
         if taken.get(owner[1], 0) >= cap:
             continue

@@ -981,7 +981,7 @@ def _db_sig(path):
 # their text hit resolved to the paper and was added on top of its own score (+5 to +6), so Simons-de Weger, Bernstein 1994 and
 # Terras, the papers that happen to have an erd page, jumped over the right answer in four eval rows (prior:cdb0e921c4,
 # 6fc933b158, 2c06b254c6, dfe2dba7c4). A page's presence is no evidence that the paper states the claim.
-CLAIM_SKIP = ("erd",)
+CLAIM_SKIP = ("erd", "parts")
 
 
 def lane_sources(lane):

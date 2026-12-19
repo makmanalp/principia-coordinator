@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from principia import concepts, paths, works
+from principia.litkit import curie
 from principia.litkit.jsonschema_lite import validate
 from principia.litkit.snapshot_db import sha256_file
 
@@ -70,6 +71,32 @@ def works_rows(recs: dict[str, Row], mem: works.Membership | None = None) -> lis
     return rows
 
 
+CONCEPT_LINKS = ("canonical", "lean", "exact_match", "broader", "related", "not")
+
+
+def non_canonical(rows: list[Row], name: str) -> list[str]:
+    """Ids of a table that are not in canonical CURIE form (curie.encode(curie.decode(x)) != x): the works' member `cid`s and the
+    concepts' link lists. A table with such an id would not join with the records or with other datasets."""
+    vals: list[tuple[str, str]] = []
+    for r in rows:
+        if name == "works":
+            vals += [(r["id"], m["cid"]) for m in r.get("members", []) if m.get("cid")]
+        else:
+            for k in CONCEPT_LINKS:
+                v = r.get(k) or []
+                vals += [
+                    (r["id"], x)
+                    for x in (v if isinstance(v, list) else [v])
+                    if isinstance(x, str)
+                ]
+    out = []
+    for rid, v in vals:
+        c = curie.decode(v)
+        if not c or curie.encode(c) != v:
+            out.append(f"{rid}: {v}")
+    return out
+
+
 def write_table(path: Path, rows: list[Row], name: str) -> dict[str, Any]:
     """Validate `rows` against the table's schema, write them (deterministic gzip JSONL) -> manifest entry."""
     sch = schema(name)
@@ -77,6 +104,11 @@ def write_table(path: Path, rows: list[Row], name: str) -> dict[str, Any]:
     if bad:
         raise ValueError(
             f"export refused: {len(bad)} {name} rows fail {SCHEMAS[name]}, e.g. {bad[:3]}"
+        )
+    odd = non_canonical(rows, name)
+    if odd:
+        raise ValueError(
+            f"export refused: {len(odd)} {name} ids are not canonical CURIEs, e.g. {odd[:3]}"
         )
     tmp = path.with_name(path.name + ".tmp")
     with (

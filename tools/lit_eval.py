@@ -10,7 +10,8 @@ Each query line: {"query", "source_scope", "expect": [id or title substrings, ca
 fields: "why" (what it guards against), "group" (extra summary row), "args" (more `./p lit` arguments, e.g. ["--kind","statement"]),
 "private" (needs local-only data such as notes and work memos; skipped with --public), "title_copy" (a sanity-floor query copied
 from the title), "all_match" ({hit field: substring}: every hit must match, else a violation; then "expect" may be []),
-"min_score" (number: the first right hit's `score` must reach it; for `prior` rows, the sweep's --min-score), "max_rank" (the first right hit must rank at most this), "no_flag" ({"flag": substring, "top": k}: no hit among the first k carries that red flag, e.g. "claims full proof"), "max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "avoid" ([substrings]:
+"min_score" (number: the first right hit's `score` must reach it; for `prior` rows, the sweep's --min-score), "max_rank" (the first right hit must rank at most this), "no_flag" ({"flag": substring, "top": k}: no hit among the first k carries that red flag, e.g. "claims full proof"), "max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "card" ([concept ids]: the concept card of the answer, `concepts` in the --json, must show every one; "no_card": none may show),
+"avoid" ([substrings]:
 none may rank above the first right hit; with no "expect", none may appear in the first --n). A violated check scores rank 0. A hit is right when any expect
 string occurs in the hit's identity fields (title, id, key, library_key, url, name, tag; never the snippet). Score per query = rank of the
 first right hit (1-based) among the first --n hits; per scope: hit@1 / @5 / @10 and MRR. Offline scopes only unless --live
@@ -54,7 +55,7 @@ def load_queries(path):
         if l and not l.startswith("#"):
             q = json.loads(l)
             assert q.get("query") and q.get("source_scope") and (q.get("expect") or q.get("all_match") or q.get("max_count")
-                                                                or q.get("avoid") or q.get("no_flag")), f"{path}:{i}: need query, source_scope, expect"
+                                                                or q.get("avoid") or q.get("no_flag") or q.get("card") or q.get("no_card")), f"{path}:{i}: need query, source_scope, expect"
             q.setdefault("expect", [])
             out.append(q)
     seen = {}
@@ -78,6 +79,19 @@ def parse_hits(stdout, key="hits"):
                 v = v.get(key, v.get("results"))
             return [h for h in v if isinstance(h, dict)] if isinstance(v, list) else None
     return None
+
+
+def parse_cards(stdout):
+    """Concept ids on the card(s) of a `--json` answer (`concepts`), [] when there is none."""
+    dec = json.JSONDecoder()
+    for i, ch in enumerate(stdout):
+        if ch == "{" and (i == 0 or stdout[i - 1] == "\n"):
+            try:
+                v, _ = dec.raw_decode(stdout[i:])
+            except ValueError:
+                continue
+            return [c.get("id") for c in v.get("concepts") or []] if isinstance(v, dict) else []
+    return []
 
 
 def identity(hit):
@@ -123,7 +137,7 @@ def _run_query(q, n, runner=None, fetch=None):
     if hits is None:
         return dict(q, rank=0, nhits=0, error=("no JSON in output: " + (r.stdout or r.stderr)[:120]).replace("\n", " "))
     rank = first_rank(hits, q["expect"], n) if q["expect"] else (1 if hits else 0)
-    bad = violation(q, hits[:n], rank)
+    bad = violation(q, hits[:n], rank, parse_cards(r.stdout) if q.get("card") or q.get("no_card") else None)
     deep = first_rank(hits, q["expect"], fetch) if q["expect"] else 0
     return dict(q, rank=0 if bad else rank, nhits=len(hits[:n]), nhits_deep=len(hits), deep=deep,
                 top=[(h.get("title") or h.get("id") or "")[:70] for h in hits[:3]],
@@ -132,8 +146,15 @@ def _run_query(q, n, runner=None, fetch=None):
                 **({"violation": bad} if bad else {}))
 
 
-def violation(q, hits, rank):
-    """First broken optional check (all_match, max_count, avoid) of a query, or ''."""
+def violation(q, hits, rank, cards=None):
+    """First broken optional check (all_match, max_count, avoid, card, no_card) of a query, or ''. `cards`: concept ids shown."""
+    cards = cards or []
+    for c in q.get("card") or []:
+        if c not in cards:
+            return f"concept card {c} not shown (cards: {cards})"
+    for c in q.get("no_card") or []:
+        if c in cards:
+            return f"concept card {c} shown"
     for k, sub in (q.get("all_match") or {}).items():
         for h in hits:
             if sub.lower() not in str(h.get(k, "")).lower():
