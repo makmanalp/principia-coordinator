@@ -25,7 +25,10 @@ from principia import index_release, paths, unified_export as X, unified_tables 
 REPO_URL = "https://github.com/" + X.REPO
 DOC = paths.ROOT / "docs" / "DATASET.md"
 NAME = "principia-collatz-unified-index"
-PRETTY = "Principia Collatz unified literature index"
+PRETTY = "Principia Collatz knowledge graph"
+HF_REPO = index_release.HF_REPO
+KG_URL = index_release.KG_URL
+LICENSE_NAME = "mixed-per-source"  # HF requires ^[a-z0-9-.]+$; the per-source licences are in the card's table
 TOP = X.RECORD_KEYS  # column order
 TABLE_COLUMNS = {  # the works and concepts configs (docs/dataset/works.schema.json, concepts.schema.json)
     "works": ("id", "title", "authors", "date", "ids", "members", "n_members"),
@@ -193,7 +196,7 @@ def size_category(n):
 def front_matter(configs, man):
     """configs: {source: (features, n_rows, nbytes)} -> the card's YAML header (without the --- lines)."""
     total = sum(c[1] for c in configs.values())
-    y = [f"pretty_name: {_q(PRETTY)}", "license: other", f"license_name: {_q('mixed, per source (see the table below)')}",
+    y = [f"pretty_name: {_q(PRETTY)}", "license: other", f"license_name: {LICENSE_NAME}",
          f"license_link: {_q(REPO_URL + '/blob/main/docs/DATASET.md#sources')}",
          "language:", "- en", "size_categories:", f"- {size_category(total)}",
          "task_categories:", "- text-retrieval", "task_ids:", "- document-retrieval",
@@ -278,8 +281,9 @@ def card(configs, man):
              + f"; the moving pointer is [{X.TAG}]({REPO_URL}/releases/tag/{X.TAG}).\n\n") if ver else ""
     head = (f"# {PRETTY}\n\n{vline}One config per source; each row is one record of the nightly public snapshot"
             f"{' built ' + built if built else ''} ({REPO_URL}/releases/tag/{X.TAG}). Load one config with "
-            f"`datasets.load_dataset(\"<repo>\", \"corpus\")`; the record schema is "
-            f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json).\n\n" + "\n".join(rows) + "\n\n" + schema_section(configs) +
+            f"`datasets.load_dataset(\"{HF_REPO}\", \"corpus\")`; the record schema is "
+            f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json). "
+            f"Explore the project's notes, Lean files, parts and papers as an interactive graph: [knowledge graph]({KG_URL}).\n\n" + "\n".join(rows) + "\n\n" + schema_section(configs) +
             f"Attribution for third-party sources is in `unified_public.manifest.json` and in the Sources table below. "  # noqa: F541
             f"The rest of this card is docs/DATASET.md from the repository.\n\n")  # noqa: F541
     body = DOC.read_text(encoding="utf-8") if DOC.is_file() else ""

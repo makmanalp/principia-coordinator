@@ -105,6 +105,11 @@ def _link(repo: str, tag: str) -> str:
     return f"https://github.com/{repo}/releases/tag/{tag}"
 
 
+KG_URL = "https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3"  # the public interactive knowledge-graph page
+HF_REPO = "principia-math/collatz-knowledge-graph"  # the Hugging Face copy (unified_hf writes its card)
+HF_URL = "https://huggingface.co/datasets/" + HF_REPO
+
+
 def files_notes(repo: str, recs: str) -> str:
     docs = f"https://github.com/{repo}/blob/main/docs"
     return f"""Public part of the Principia Collatz unified literature index: papers, statements, Lean declarations and project notes ({recs} records), cleaned and refreshed nightly.
@@ -116,6 +121,8 @@ def files_notes(repo: str, recs: str) -> str:
 - ids: every id is a CURIE; the prefix list is [prefixes.json]({docs}/dataset/prefixes.json) (also the manifest's `prefixes`), links join on `cid`
 - `unified_public.manifest.json`: per-source counts, licences and attribution, sha256, data-model version, version and release.
 - `snapshot_to_sqlite.py`: builds a SQLite with ids, authors, links and full-text tables: `python3 snapshot_to_sqlite.py` (standard library only; downloads and checks the snapshot and its manifest).
+
+**Also**: the same data on Hugging Face, one config per source: [{HF_REPO}]({HF_URL}). An interactive view of the project's notes, Lean files, parts and papers: [knowledge graph]({KG_URL}).
 
 **Docs**: sources, cleaning, ids and tables in [DATASET.md]({docs}/DATASET.md). In a clone of the repo, the first `./p lit local` downloads and imports the snapshot automatically."""
 

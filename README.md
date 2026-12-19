@@ -44,7 +44,9 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
   `.agents/skills/`) maps every `lit` command by task; [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) is the search
   procedure (where to look in what order, search hygiene, snowballing, and the beta prior-art scan).
 - **Open data:** the public part of the index is a nightly dataset (release `index-latest`): sources, licences, cleaning,
-  record schema and a one-command SQLite build in [docs/DATASET.md](docs/DATASET.md).
+  record schema and a one-command SQLite build in [docs/DATASET.md](docs/DATASET.md). Also on Hugging Face as
+  [principia-math/collatz-knowledge-graph](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph), and explorable as an
+  interactive [knowledge graph](https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3).
 - **Reusable pieces:** [`principia/litkit/`](principia/litkit/README.md) is a small standard-library toolkit you can copy
   into your own project: text folding for matching, query parsing, id normalisation and extraction (DOI, arXiv, ORCID, OEIS, Lean names, ...),
   credibility signals (venue class, "claims a full proof"), a JSON-Schema validator and the snapshot-to-SQLite builder. It imports nothing else from this repo.

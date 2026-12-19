@@ -9,6 +9,8 @@ is the one place it is described. README.md and docs/LIT-SEARCH.md link here.
 sha256, data-model version). A clone of this repo downloads it on the first `./p lit local` (see [LIT-SEARCH.md](LIT-SEARCH.md#fresh-clone-the-public-snapshot)).
 To use it without the repo, see [SQLite](#sqlite).
 
+**Also on Hugging Face:** [principia-math/collatz-knowledge-graph](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph), the same snapshot with one config per source (`datasets.load_dataset("principia-math/collatz-knowledge-graph", "corpus")`). Its card is this page. **Explore it:** the project's notes, Lean files, parts and papers as an interactive [knowledge graph](https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3).
+
 ## Motivation
 
 People and agents working on the Collatz problem on [Principia](https://principia-math.com) keep asking the same question: is this idea
