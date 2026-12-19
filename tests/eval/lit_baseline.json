@@ -287,7 +287,7 @@
 "query": "erdos_1 distinct subset sums IsSumDistinctSet"
 },
 "local:10fdb6d82f": {
-"rank": 7,
+"rank": 4,
 "scope": "local",
 "query": "fixed-budget exits in the normalized ray-40 forms"
 },
@@ -361,6 +361,11 @@
 "scope": "local",
 "query": "density bounds for the $3x+1$ problem"
 },
+"local:34dcfa7863": {
+"rank": 3,
+"scope": "local",
+"query": "Collatz positive lower density predecessors"
+},
 "local:35a2fcab49": {
 "rank": 1,
 "scope": "local",
@@ -407,7 +412,7 @@
 "query": "dyadic case of Erdős similarity conjecture"
 },
 "local:4faaaded1e": {
-"rank": 2,
+"rank": 1,
 "scope": "local",
 "query": "tao collatz paper"
 },
@@ -487,7 +492,7 @@
 "query": "relative weakly associated points equal relative assassin"
 },
 "local:8e5ff7c3d9": {
-"rank": 9,
+"rank": 8,
 "scope": "local",
 "query": "iterating n to floor(n√3)"
 },
@@ -552,7 +557,7 @@
 "query": "doi:10.5281/zenodo.14632983"
 },
 "local:b3b257a816": {
-"rank": 0,
+"rank": 9,
 "scope": "local",
 "query": "Collatz positive density"
 },

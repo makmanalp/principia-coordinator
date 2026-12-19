@@ -61,8 +61,8 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in flags.get("PRINCIPIA_UNIFIED_TUNE").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX") and v:
-            globals()[k.strip()] = int(v) if k.strip() == "STMT_FTS_MAX" else float(v)
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP") and v:
+            globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir")
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
@@ -355,6 +355,16 @@ CLAIM_W = 0.6  # score factor for a full-proof claim (demotion())
 PR_SHARE = 0.25  # PageRank's weight inside quality() (tier gets 0.75 - PR_SHARE); applied at query time, no rebuild
 PRIOR_QW = 2.5  # quality weight for ./p prior's claim searches (corpus.unified_prior): "is this known?" favours vouched work
 DEC_BONUS = 3.0  # per short decimal of the query (0.84, 6.14) a record holds as a phrase ("0 84"): the tokenizer splits it
+# queue-task / audit / feed notes ("Formalize a claim: ...", "Find the missing step: ...", "Outside news ...") are
+# near-identical in their thousands: each matches a topic's words and crowds the papers out. TEMPLATE_W scales their
+# score (query time, no rebuild). pa:* pages and artifacts repeat one theorem under several near-identical titles: at
+# most PA_CAP lead the first PA_TOP hits (the rest follow, none dropped) unless the query filters to pa.
+TEMPLATE_RE = re.compile(r"^(Find the missing step|Formalize a claim|Resolve the remaining|Prove it in Lean|Note verification|"
+                         r"Support audit|Adversarial audit|Check the claims|Outside news|Poller monitor|Historian \d|"
+                         r"Audit \(Big Proof\))", re.I)
+TEMPLATE_W = 0.4
+PA_CAP = 2
+PA_TOP = 10
 HQ_K = 300  # second candidate pool: best keyword matches among the high-quality papers (HQ_SQL), merged before reranking
 HQ_SQL = ("r.kind='work' AND r.source='corpus' AND json_extract(r.signals,'$.tier')='A' AND "
           "json_extract(r.signals,'$.on_topic')=1 AND json_extract(r.signals,'$.cited_by_others')>=1")
@@ -1566,16 +1576,19 @@ class Index:
             for row in self.db.execute(f"SELECT * FROM records WHERE rowid IN ({','.join('?' * len(part))})", part):
                 qrows[row["rowid"]] = row
         res = []
+        tmpl_on = TEMPLATE_W != 1.0 and "notes" not in _csv(f.get("source")) and not TEMPLATE_RE.match(q.strip())
         from principia import intent
         lean_q = bool(LEAN_INTENT) and intent.classify(q) == "lean" and not (_csv(f.get("kind")) or _csv(f.get("type")))
         for ts, rowid in scored:
             r = qrows[rowid]
             w = 1 + LEAN_INTENT if lean_q and (r["kind"] == "formal" or r["subkind"] == "lean-file") else 1
-            res.append((w * ts * (1 + qw * (self.quality_of(r) - 0.5))
+            tw = TEMPLATE_W if tmpl_on and r["source"] == "notes" and TEMPLATE_RE.match(r["title"] or "") else 1.0
+            res.append((w * tw * ts * (1 + qw * (self.quality_of(r) - 0.5))
                         * demotion(r["signals"]), ts, r))
         res.sort(key=lambda x: (-x[0], x[2]["id"]))
         res = self.status_pins(q, f, res) + res
-        out, seen = [], {}
+        out, seen, tcount, deferred = [], {}, {}, []
+        cap_on = PA_CAP > 0 and "pa" not in _csv(f.get("source"))
         explicit_kind = bool(_csv(f.get("kind")) or _csv(f.get("type")))
         for score, ts, r in res:
             key = r["grp"] or r["id"]
@@ -1611,10 +1624,17 @@ class Index:
             if collapse and r["parent"] and not explicit_kind and r["parent"] != r["id"]:
                 h["via"] = r["id"]
             seen[key] = h
+            if cap_on and r["source"] == "pa" and len(out) < PA_TOP:
+                tcount["pa"] = tcount.get("pa", 0) + 1
+                if tcount["pa"] > PA_CAP:
+                    deferred.append(h)  # follows the first PA_TOP, in score order
+                    continue
             out.append(h)
             if len(out) >= n:
                 break
-        return out
+        if deferred:
+            out = out[:PA_TOP] + deferred + out[PA_TOP:]
+        return out[:n]
 
     def quality_of(self, r):
         """Stored quality, with PageRank's share re-weighted when PR_SHARE differs from the build's 0.25 (papers with a tier)."""

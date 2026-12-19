@@ -259,6 +259,7 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
 - **`lit all`**: the local part comes from the index; live hits are re-scored with its document frequencies (scale fitted
   per query on the local hits) so local + live are one ranked list; live hits gain `record_kind`, `subkind`, `trust`,
   `signals`, `red_flags` in `--json`.
+- Crowding (backlog #357): queue-task and feed notes (`unified.TEMPLATE_RE`: "Formalize a claim", "Find the missing step", "Outside news", ...) score x`TEMPLATE_W` 0.4 at query time (not when the query filters to notes or starts with a template title), and at most `PA_CAP` 2 pa:* pages lead the first 10 (the rest follow). Both tunable via `PRINCIPIA_UNIFIED_TUNE`; no rebuild.
 
 **Filter recipes** (comma lists; combine freely; the footer suggests one when a kind dominates the hidden hits, e.g.
 `2236 more as --kind internal`):

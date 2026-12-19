@@ -515,3 +515,31 @@ def test_round_numbers_are_not_constants():
     """18 Dec sweep: '10000' in a compute note matched a paper's constants list. Round integers are not constants."""
     from principia import corpus
     assert corpus.constants_of("We ran 10000 trials, 200000 steps and 17087915 odd terms; 123000 too.") == ["17087915", "123000"]
+
+
+def test_template_notes_do_not_crowd_a_paper_and_pa_pages_are_capped(tmp_path, monkeypatch):
+    """Near-identical queue-task notes ("Formalize a claim: ...") and pa:* artifact pages with one theorem's title
+    must not fill the first ten ahead of a paper that matches the same words (Collatz positive density)."""
+    assert U.TEMPLATE_RE.match("Formalize a claim: x") and U.TEMPLATE_RE.match("Outside news 2026-12-08")
+    assert not U.TEMPLATE_RE.match("A note on Formalize a claim")
+    b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
+    b.insert(_paper("P1", "Kenny Lau (2026) Positive lower density for the Collatz problem", "positive density collatz " * 20))
+    for i in range(12):
+        b.insert(record("notes", f"n-{i:010d}", "internal", "note", trust="unreviewed", local_only=True,
+                        title=f"Formalize a claim: positive density collatz variant {i}",
+                        text="positive density collatz " * 20))
+    for i in range(6):
+        b.insert(record("pa", f"proofs/a{i}", "work", "webpage", trust="unreviewed", local_only=True,
+                        title=f"artifact positive density collatz v{i}", text="positive density collatz " * 10))
+    b.stats = b.regroup()
+    b.close()
+    path = tmp_path / "u.sqlite"
+    hits = U.local_search("positive density collatz", 19, path=path)[0]
+    ids = [h["id"] for h in hits]
+    assert sum(i.startswith("pa:") for i in ids[:10]) <= U.PA_CAP
+    assert ids.index("corpus:P1") < min(i for i, x in enumerate(ids) if x.startswith("notes:"))
+    monkeypatch.setattr(U, "TEMPLATE_W", 1.0)
+    monkeypatch.setattr(U, "PA_CAP", 0)
+    ids0 = [h["id"] for h in U.local_search("positive density collatz", 19, path=path)[0]]
+    assert ids0.index("corpus:P1") >= ids.index("corpus:P1")
+    assert len(ids) == len(ids0)  # the cap defers hits, never drops them
