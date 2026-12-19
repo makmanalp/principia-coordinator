@@ -13,9 +13,22 @@ To use it without the repo, see [SQLite](#sqlite).
 
 People and agents working on the Collatz problem on [Principia](https://principia-math.com) keep asking the same question: is this idea
 already known? The answer is spread over thousands of papers and preprints (many of them claimed proofs), formal libraries, curated
-problem lists, and about 30k project notes. We needed one offline index that ranks the literature well, labels who vouches for each item,
-flags the cranks without hiding them, and links a paper to its Lean. The snapshot publishes the part of that index we are allowed to
-redistribute, so anyone can rebuild our search or study the data.
+problem lists, and Principia's own project notes (about 30k). We needed one index that answers that question well, and three things
+about it mattered.
+
+- **Local and fast.** Everything runs offline on a laptop, with no API calls or rate limits: a query takes well under a second once warm.
+  That is fast enough to check exhaustively rather than sample: our nightly sweep runs the prior-art check over every new project note
+  against the whole index, and the same works for any large batch of your own.
+- **Good at math-shaped queries.** General search engines handle these badly. The same object is written `3x+1`, `3 x + 1`, `$3x+1$`,
+  `3𝑥+1` and `3n+1`, or under an old name (Kakutani's problem, Hasse's algorithm, Ulam's problem). A result is often identified by a
+  constant (`x^0.84`, written `21/25` or `0,84` elsewhere, later improved to `0.8892`) or by an identifier (`zbl:0726.65102`, an old-style
+  arXiv number, a Lean declaration name) that a tokenizer breaks apart. The answer is often in a numbered theorem statement rather than the
+  abstract. The index folds notation, accents and old names, matches constants and identifiers, ranks statements as well as papers, and
+  is checked against a fixed set of such queries (see `tests/eval/`) so that changes can't quietly make it worse.
+- **Honest about provenance.** Every record says who vouches for it: refereed, preprint, machine-checked, AI-produced, or one of the many
+  claimed proofs. Cranks are flagged, not hidden, and a paper links to its Lean where a formalization exists.
+
+The snapshot publishes the part of that index we are allowed to redistribute, so anyone can rebuild our search or study the data.
 
 ## Sources
 
