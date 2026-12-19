@@ -652,6 +652,15 @@ def xref_rows(cid, ids):
     return out
 
 
+def norm_target(dst):
+    """A link target as a record id where one exists: `principia:n-<hex>` (the id scheme a note mentions another by) is
+    the record `notes:n-<hex>`. Parts (`principia:m-`), Lean ledger entries (`lean-`) and thinking threads (`think-`)
+    have no records: they stay as `principia:` targets (external, see docs/DATASET.md "Graph")."""
+    if dst.startswith("principia:n-"):
+        return "notes:" + dst[len("principia:"):]
+    return dst
+
+
 def _parent(rec):
     for l in rec.get("links") or []:
         if rec["source"] == "corpus" and l["rel"] == "part_of":
@@ -823,9 +832,10 @@ class Builder:
             from principia import unified_parts
             unified_parts.add(self.db, rowid, rec, fold(ftitle), fold((rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)]),
                               fold(statements), fold(ftags), stmt_raw, (rec["text"] or "")[:rec.get("fts_max", TEXT_MAX)])
-        links = [(rec["id"], l["rel"], l["target"]) for l in rec.get("links") or []]
+        links = [(rec["id"], l["rel"], norm_target(l["target"])) for l in rec.get("links") or []]
         for sch, vs in (rec.get("mentions") or {}).items():
-            links += [(rec["id"], "mentions", f"{sch}:{v}") for v in vs if not idents.SCHEMES[sch].local_only]
+            links += [(rec["id"], "mentions", norm_target(f"{sch}:{v}")) for v in vs if not idents.SCHEMES[sch].local_only]
+        links = list(dict.fromkeys(links))
         if links:
             self.db.executemany("INSERT INTO links VALUES(?,?,?)", links)
         rows = [(sch, v, rec["id"]) for sch, vs in ids.items() for v in vs]
@@ -1206,6 +1216,65 @@ class Builder:
         self.db.close()
 
 
+RESOLVE_SCHEMES = ("doi", "arxiv", "zenodo", "openalex")  # ids a mention can be matched to a work record by
+
+
+def link_stats(db):
+    """{rel: {total, resolved, external, dangling}}: a link target is resolved when it is a record id, dangling when
+    it names a local source (`corpus:`, `notes:`, ...) but no such record exists, external otherwise (`doi:`, `arxiv:`,
+    `oa:`, `principia:m-` ...). Dangling must stay 0 (tests/test_unified_links.py, build summary, export manifest)."""
+    return count_links(db.execute("SELECT l.rel, l.dst, r.id IS NOT NULL FROM links l LEFT JOIN records r ON r.id=l.dst"))
+
+
+def count_links(rows):
+    """rows of (rel, dst, resolved) -> the link_stats() dict."""
+    local = set(LOCAL_SOURCES + INTERNAL)
+    out = {}
+    for rel, dst, ok in rows:
+        c = out.setdefault(rel, dict(total=0, resolved=0, external=0, dangling=0))
+        c["total"] += 1
+        c["resolved" if ok else "dangling" if dst.split(":", 1)[0] in local else "external"] += 1
+    return dict(sorted(out.items()))
+
+
+def finish_links(db, log=print):
+    """Graph layers computed from the whole index, re-derived each build (idempotent):
+    1. `principia:n-` targets (older rows, snapshot imports) -> the note record id;
+    2. corpus `refs`: `corpus:A refs corpus:B` = paper A cites paper B (graph.tsv `from cites to`), both in the index;
+    3. `mentions` of a doi/arxiv/zenodo/openalex id a work record carries -> a `mentions` edge to that record
+       (the raw `mentions doi:...` edge stays). Only ids already in idmap; nothing is fetched.
+    Returns the link_stats()."""
+    db.execute("UPDATE links SET dst='notes:'||substr(dst,11) WHERE dst LIKE 'principia:n-%'")
+    gp = None
+    try:
+        from principia import corpus
+        gp = corpus.corpus_file("graph.tsv")
+    except Exception:  # noqa: BLE001
+        pass
+    if gp is not None and Path(gp).is_file():
+        have = {r[0] for r in db.execute("SELECT id FROM records WHERE source='corpus'")}
+        edges = set()
+        with open(gp, encoding="utf-8") as f:
+            next(f, None)
+            for line in f:
+                c = line.rstrip("\n").split("\t")
+                if len(c) >= 2 and (len(c) < 3 or c[2] == "cites"):
+                    a, b = "corpus:" + c[0], "corpus:" + c[1]
+                    if a in have and b in have and a != b:
+                        edges.add((a, "refs", b))
+        db.execute("DELETE FROM links WHERE rel='refs' AND src LIKE 'corpus:%'")
+        db.executemany("INSERT INTO links VALUES(?,?,?)", sorted(edges))
+    db.execute("DELETE FROM links WHERE rel='mentions' AND dst IN (SELECT id FROM records WHERE kind='work')")
+    for sch in RESOLVE_SCHEMES:
+        db.execute("INSERT INTO links SELECT DISTINCT l.src,'mentions',m.rid FROM idmap m JOIN links l ON l.dst=? || m.value "
+                   "JOIN records r ON r.id=m.rid AND r.kind='work' WHERE m.scheme=? AND l.rel='mentions' AND l.src<>m.rid",
+                   (sch + ":", sch))
+    st = link_stats(db)
+    db.execute("INSERT OR REPLACE INTO meta VALUES('link_stats',?)", (json.dumps(st),))
+    db.commit()
+    return st
+
+
 def build(path=None, only=None, force=False, log=print):
     """Refresh the unified index (incremental per source / per file). Returns a summary dict."""
     import fcntl
@@ -1225,6 +1294,7 @@ def build(path=None, only=None, force=False, log=print):
         light = bool(only) and all(x == "notes" for x in only)  # a notes refresh: no regroup, optimize only if big
         dd = dict(groups=0, records=0, weak=0, roots=0) if light else b.regroup()
         b.db.execute("INSERT OR REPLACE INTO meta VALUES('built',?)", (time.strftime("%Y-%m-%d %H:%M:%S"),))
+        lk = finish_links(b.db, log)
         if any((r.get("changed") and (not light or r.get("touched", 0) > 2000)) or r.get("chunks") for r in res):
             b.db.execute("INSERT INTO fts(fts) VALUES('optimize')")
             b.db.execute("INSERT INTO body(body) VALUES('optimize')")
@@ -1237,10 +1307,11 @@ def build(path=None, only=None, force=False, log=print):
     db = sqlite3.connect(str(path))
     db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
     db.close()
-    out = dict(sources=res, dedupe=dd, seconds=round(time.time() - t0, 1), path=str(path),
+    out = dict(sources=res, dedupe=dd, links=lk, seconds=round(time.time() - t0, 1), path=str(path),
                mb=round(path.stat().st_size / 1e6, 1))
     log(f"index: {path}: {out['mb']} MB, {out['seconds']}s; same_as groups {dd['groups']} ({dd['records']} records, "
         f"{dd['weak']} by title+year only)")
+    log("index: links " + ", ".join(f"{k} {v['total']}" + (f" ({v['dangling']} dangling)" if v["dangling"] else "") for k, v in lk.items()))
     return out
 
 

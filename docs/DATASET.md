@@ -111,6 +111,23 @@ refuses to publish a file with a failing record.
 | `extra` | object | per-source fields: doi, cited_by_count, lean_name, module, chapter, verdict, channel, key_terms, ... (whitelist: `EXTRA_OK`) |
 | `parent` | string | the record this one folds into (a Stacks Lean declaration -> its tag) |
 
+## Graph
+
+Edges are `links` (`src`, `rel`, `dst`; `links` list on each record). Every target is either a record `id` of the snapshot
+(resolved), a plain external id (`doi:`, `arxiv:`, `oa:`, `principia:m-…`), or, never, a local id with no record (dangling:
+counted per relation in the manifest's `links` object and by the build; the aim is 0).
+
+| rel | meaning |
+|---|---|
+| `refs` | `corpus:A refs corpus:B`: paper A cites paper B (the corpus citation graph, ~4.2k edges between papers in the index; the same direction as `from cites to` in graph.tsv). Atlas `refs` point from a family to its sources |
+| `mentions` | a note or memo names the target: another note (`notes:n-…`, normalised from the `principia:n-…` form), a paper (the raw `doi:`/`arxiv:` plus, when the index holds that paper by its doi, arXiv, Zenodo or OpenAlex id, an edge to its record), a Stacks tag, a repo |
+| `same_as`, `part_of`, `member_of`, `formalizes`, `formalized_by`, `bridges` | as in the record schema |
+
+Parts (`principia:m-…`, ~1.3k edges), Lean ledger entries (`principia:lean-…`, ~25k) and thinking threads (`principia:think-…`,
+~6k) have no records, and stay as external targets rather than stub records: a stub would carry only an id (the titles and
+statements are Principia's, not ours to ship), would add ~7k empty rows to a 121k-record snapshot, and would make
+`records` count things nobody fetched. The prefix says what they are; a reader who has Principia access resolves them there.
+
 ## SQLite
 
 Reusable pieces (ids, query parser, validator, snapshot builder): [`principia/litkit/README.md`](../principia/litkit/README.md).
@@ -133,7 +150,7 @@ The full snapshot gives roughly a 160 MB database in about 15 s (estimated from 
 | `ids` (scheme, value, rid); `ids_scheme_value`, `ids_rid` | look up by DOI, arXiv id, OpenAlex id, Lean name, Stacks tag, ... |
 | `authors` (rid, pos, name); `authors_name` (NOCASE), `authors_rid` | papers by an author, co-authors |
 | `tags` (rid, tag); `tags_tag` | by topic or keyword |
-| `links` (src, rel, dst); `links_src`, `links_dst` | the graph: twins, formalisations, what mentions a paper |
+| `links` (src, rel, dst); `links_src`, `links_dst` | the graph (see Graph): twins, formalisations, citations, what mentions a paper |
 | `records_fts` (FTS5: title, text, tags; porter, diacritics folded) | full-text search, when the local SQLite has FTS5 |
 | `meta` (k, v) | snapshot built_at, sha256, format, per-source licences |
 

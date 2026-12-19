@@ -256,6 +256,7 @@ def export(out, path=None, log=say):
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     counts, n, invalid = {}, 0, []
+    edges, rids = [], set()  # the exported graph, for the dangling count in the manifest
     sch = record_schema()
     tmp = out.with_name(out.name + ".tmp")
     with open(tmp, "wb") as raw:
@@ -265,6 +266,8 @@ def export(out, path=None, log=say):
                 if errs:
                     invalid.append(f"{rec.get('id')}: {errs[0]}")
                 gz.write(line_of(rec).encode())
+                rids.add(rec["id"])
+                edges += [(l["rel"], l["target"], rec["id"]) for l in rec.get("links") or []]
                 key = f"{rec['kind']}/{rec['subkind']}"
                 counts.setdefault(rec["source"], {}).setdefault(key, 0)
                 counts[rec["source"]][key] += 1
@@ -279,11 +282,13 @@ def export(out, path=None, log=say):
         raise ValueError(f"export refused: {len(problems)} policy violations, e.g. {problems[:3]}")
     os.replace(tmp, out)
     commit = code_commit()
+    graph = unified.count_links((rel, dst, dst in rids) for rel, dst, _ in edges)
     man = {"format": FORMAT, "unified_schema": unified.SCHEMA_VERSION, "code_commit": commit, "min_code": commit,
            "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "file": out.name, "records": n,
            "bytes": out.stat().st_size, "sha256": sha256_file(out),
            "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES.get(s, {})}
                        for s, c in sorted(counts.items())},
+           "links": graph,
            "policy": "metadata for every source; text only for " + ", ".join(sorted(TEXT_OK)) +
                      "; never: full text, extracted statements, Stacks statement text, note bodies, emails",
            "url": BASE_URL + BLOB}
@@ -442,7 +447,7 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                 if body and b.add_body(r["id"], str(body)) is not None:
                     db.execute("UPDATE records SET has_body=1 WHERE rowid=?", (cur.lastrowid,))
                 if r.get("links"):
-                    db.executemany("INSERT INTO links VALUES(?,?,?)", sdb.link_rows(r))
+                    db.executemany("INSERT INTO links VALUES(?,?,?)", [(a, b, unified.norm_target(c)) for a, b, c in sdb.link_rows(r)])
                 rows = sdb.id_rows(r)
                 if rows:
                     db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
