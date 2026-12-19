@@ -45,6 +45,9 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
   procedure (where to look in what order, search hygiene, snowballing, and the beta prior-art scan).
 - **Open data:** the public part of the index is a nightly dataset (release `index-latest`): sources, licences, cleaning,
   record schema and a one-command SQLite build in [docs/DATASET.md](docs/DATASET.md).
+- **Reusable pieces:** [`principia/litkit/`](principia/litkit/README.md) is a small standard-library toolkit you can copy
+  into your own project: text folding for matching, query parsing, id normalisation and extraction (DOI, arXiv, ORCID, OEIS, Lean names, ...),
+  credibility signals (venue class, "claims a full proof"), a JSON-Schema validator and the snapshot-to-SQLite builder. It imports nothing else from this repo.
 - **Stays fresh:** `lit sync` pulls source snapshots incrementally; `corpus refresh` finds new Collatz papers every
   night (arXiv, Zenodo, HAL, OpenAlex, plus a citation hop) and marks them `untriaged` until reviewed. The public
   snapshot is republished whenever it changes.
