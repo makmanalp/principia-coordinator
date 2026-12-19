@@ -253,6 +253,7 @@ footer{font-size:14px;color:var(--muted)}
 <section class="idea band" id="survey"><div class="wrap">
   <div class="ihead"><h2>Project vs the literature</h2><span class="tag" id="svtag"></span></div>
   <p style="max-width:78ch">Where do our structures sit among published work? An outside comparison survey, written by an AI that was shown a digest of the project, matched each of our methods to its nearest published relative. Its verdict, in short: much of the machinery is known under other names; the method cannot close the conjecture as it stands, because every leaf certificate is an identity that also holds in the sibling 3x+d worlds (the same map read on other rationals, where other cycles exist); and the most valuable output is a machine-checked theory of why this family of methods fails. Read it as a map, not as a judgement: <b>the survey is unrefereed and its claims were not independently verified</b> (some rows of the Rosetta stone above were checked against their sources since).</p>
+  <p class="small" style="max-width:78ch"><b>Refreshed 19 Dec 2026</b> (AI-generated, unrefereed): each row re-graded against the Rosetta stone as it stands now; the verdict line says what moved and why (“unchanged”, “moved from … to …”, “new row”). Rows for ideas that became significant after 13 Dec were added, and four minor rows left this view (they stay in the Rosetta table). Credit for collaborators' ideas is by handle.</p>
   <p class="small" style="max-width:78ch">Grades: <span class="gb g-Same">Known</span> (in the literature, possibly under another name), <span class="gb g-Special">Special case</span>, <span class="gb g-Cousin">Cousin</span> (same idea, different setting), <span class="gb g-New">New</span> (nothing found: searched, not proved absent). Each row links its papers and its Rosetta row.</p>
   <div class="scroll"><table class="sv stack" id="svt"><thead><tr><th>Our structure or method</th><th>Nearest known work</th><th>Verdict</th></tr></thead><tbody></tbody></table></div>
   <div class="row" style="margin-top:10px"><button id="svall" aria-expanded="false" aria-controls="svt"></button></div>
@@ -260,7 +261,7 @@ footer{font-size:14px;color:var(--muted)}
     <div><h3>What's genuinely ours</h3><ul id="svours"></ul><p class="small" id="svre"></p></div>
     <div><h3>Open in the literature</h3><ul id="svopen"></ul></div>
   </div>
-  <p class="small" style="margin-top:10px">Full survey: note <a id="svnote" href="#"></a> on Principia (also <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/survey-compare/RESULT.md">work/survey-compare/RESULT.md</a>, with its prompt and addendum beside it) · <a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/survey.json">data: survey.json</a></p>
+  <p class="small" style="margin-top:10px">Full survey (13 Dec): note <a id="svnote" href="#"></a> on Principia<span id="svrefresh"></span> (also <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/survey-compare/RESULT.md">work/survey-compare/RESULT.md</a>, with its prompt and addendum beside it) · <a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/viz-ideas/survey.json">data: survey.json</a></p>
 </div></section>
 
 <section class="idea band" id="tiles"><div class="wrap">
@@ -720,6 +721,7 @@ $('svours').innerHTML=SV.ours.map(([t,sl])=>`<li>${esc(t)}${rlink(sl)}</li>`).jo
 $('svre').textContent=SV.rediscoveries;
 $('svopen').innerHTML=SV.open.map(([t,ps])=>`<li>${esc(t)}<span class="lit small">${ps.map(pap).join('; ')}</span></li>`).join('');
 $('svnote').href=NOTE(SV.note);$('svnote').textContent=SV.note;
+if(SV.refresh_note)$('svrefresh').innerHTML=` · what changed by 19 Dec: note <a href="${NOTE(SV.refresh_note)}">${esc(SV.refresh_note)}</a>`;
 
 /* ---------- The E8 thread (e8.json via build_site.py; Dingus83) ---------- */
 {const E=DATA.e8,SW={lean:'Lean',computed:'Computed',paper:'Paper',claimed:'Claimed',open:'Open',fails:'Does not hold',goal:''};

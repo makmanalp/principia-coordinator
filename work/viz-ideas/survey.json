@@ -1,64 +1,568 @@
 {
-  "_source": "Hand-condensed from work/survey-compare/RESULT.md (posted as note n-28071bf935): an AI-generated, unrefereed, non-blind comparison survey of 13 Dec 2026. Papers link only where the survey names an arXiv id, DOI or URL (Tao 2022: its arXiv id). 'ros' is the start of the matching Rosetta term (docs/ROSETTA.md).",
-  "note": "n-28071bf935",
-  "date": "13 Dec 2026",
-  "papers": {
-    "AL06": ["Applegate–Lagarias 2006, J. Number Theory 117 (the “−1 wall”, §2)", "https://arxiv.org/abs/math/0411140"],
-    "AL95": ["Applegate–Lagarias 1995, Exp. Math. 4 (3x+1 tree distribution)", ""],
-    "YAH23": ["Yolcu–Aaronson–Heule 2023, J. Automated Reasoning 67 (Thm 3.8)", "https://arxiv.org/abs/2105.14697"],
-    "PT26": ["Petojević–Tamura 2026, preprint", "https://arxiv.org/abs/2611.39424"],
-    "SUL26": ["Sultanow 2026, Preprints.org 202610.2552, preprint", "https://www.preprints.org/manuscript/202610.2552"],
-    "TER76": ["Terras 1976, Acta Arith.", ""],
-    "LAG85": ["Lagarias 1985, Amer. Math. Monthly", ""],
-    "BL96": ["Bernstein–Lagarias 1996", ""],
-    "AND": ["Andaloro 2000, 2002 (Fibonacci Q.) and Monks 2006, via Lagarias’ annotated bibliography II", "https://arxiv.org/abs/math/0608208"],
-    "EZ15": ["Endrullis–Zantema 2015, RTA (LIPIcs 36): non-termination by finite automata", ""],
-    "KON": ["Konieczny, asymptotic Cobham theorem, Acta Arith.", "https://arxiv.org/abs/2209.09588"],
-    "DP26": ["Dhiman–Pandey 2026, preprint (non-definability in Büchi arithmetic)", "https://arxiv.org/abs/2602.06066"],
-    "BAR25": ["Bařina 2025, J. Supercomputing 81:810 (verified to 2^71)", "https://doi.org/10.1007/s11227-025-07337-0"],
-    "HER23": ["Hercher 2023, J. Integer Seq. 26, Art. 23.3.5 (m ≥ 92 local minima)", ""],
-    "KS07": ["Kurtz–Simon 2007, TAMC, LNCS 4484 (generalized Collatz is Π⁰₂-complete)", "https://doi.org/10.1007/978-3-540-72504-6_49"],
-    "TAO22": ["Tao 2022, Forum Math. Pi 10 e12 (almost all orbits attain almost bounded values)", "https://arxiv.org/abs/1909.03562"],
-    "GGM25": ["Gonçalves–Greenfeld–Madrid 2025, Indiana Univ. Math. J. 74", ""],
-    "KL03": ["Krasikov–Lagarias 2003, Acta Arith. 109 (x^0.84 lower bound)", "https://arxiv.org/abs/math/0205002"],
-    "KL10": ["Kontorovich–Lagarias, stochastic models for 3x+1 and 5x+1", "https://arxiv.org/abs/0910.1944"],
-    "MAT10": ["Matthews, generalized 3x+1 mappings (provably divergent examples)", "http://www.numbertheory.org/PDFS/matthews-final-revised.pdf"],
-    "SIE24": ["Siegel, (p,q)-adic analysis and the Collatz conjecture, preprint", "https://arxiv.org/abs/2412.02902"],
-    "MS23": ["Mirkowska–Salwicki, preprint (headline claim judged unreliable)", "https://arxiv.org/abs/2310.13035"]
-  },
-  "rows": [
-    {"ours": "World transfer (L1/L3/N1): a closed forest (a finite case split on 2-adic classes, one certificate per leaf) holds in every 3x+d world", "lit": ["AL06", "SUL26"], "near": "Applegate–Lagarias prove the class −1 mod 2^j can never be cleared by finite multiplier lists (one world, size rank); Sultanow: local predecessor statistics of 3x+1 and 3x−1 coincide", "grade": ["Cousin", "New"], "verdict": "known in germ for world −1; new as a general formal statement for non-size ranks and worlds d > 0", "ros": "L1/L3/N1", "top": true},
-    {"ours": "Price/rank induction on callers, steps certified by 2-adic identities", "lit": ["AL06", "YAH23"], "near": "Applegate–Lagarias “uphill” multiplier induction for the weak conjecture; well-founded monotone algebras in termination proving", "grade": ["Cousin"], "verdict": "cousin; blocked by the world barrier while every step is a 2-adic identity", "ros": "price/rank induction", "top": true},
-    {"ours": "Forests: prefix-free 2-adic class trees closed by merges", "lit": ["TER76", "LAG85", "AL06"], "near": "strong-stopping-time trees of residue classes; A–L Tables 1–2 (a prefix code covering every class mod 4096 except −1)", "grade": ["Same"], "verdict": "known", "ros": "forest, leaf", "top": true},
-    {"ours": "3-adic slope lemma", "lit": ["TER76", "BL96"], "near": "the Terras/Lagarias affine form T^k(x) = 3^o x/2^k + ρ; Bernstein–Lagarias conjugacy", "grade": ["Special case"], "verdict": "special case: an elementary corollary", "ros": "3-adic slope lemma", "top": true},
-    {"ours": "Pair coalescence: Haar-a.e. synchronous merging with a t^(−1/2) tail", "lit": ["PT26"], "near": "f_n(c) ≍ (n+1)^(−1/2) for two orbits at integer gap c", "grade": ["Same"], "verdict": "known", "ros": "pair coalescence", "top": true},
-    {"ours": "Ray-29 sufficiency: every point of one progression reaches 1 ⇔ Collatz", "lit": ["AND"], "near": "sufficient progressions (Andaloro: n ≡ 1 mod 16 suffices)", "grade": ["Same"], "verdict": "known (a Monks/Andaloro sufficient set)", "ros": "ray-29 sufficiency", "top": true},
-    {"ours": "Generation lemma G1", "lit": ["AND"], "near": "compressed 3x+1 graphs: the conjecture ⇔ the graph is weakly connected", "grade": ["Same"], "verdict": "known (a connectivity reformulation)", "ros": "generation lemma G1", "top": true},
-    {"ours": "Bounded gaps ⇔ Banach density 0 of the non-reaching set", "lit": ["PT26", "SUL26"], "near": "density of invariant sets (natural and log density)", "grade": ["New"], "verdict": "new as stated; a cousin of invariant-set density work", "ros": "bounded gaps", "top": true},
-    {"ours": "Never-closes world certificate (B2)", "lit": ["AL06", "EZ15"], "near": "A–L’s −1 argument is a one-world instance; counter-model and non-termination certificates in rewriting", "grade": ["Cousin", "New"], "verdict": "cousin; new in this form", "ros": "never-closes certificate", "top": true},
-    {"ours": "Matrix rule removal for ⌈px/q⌉ string systems", "lit": ["YAH23"], "near": "no natural matrix interpretation proves termination of the unary Collatz system", "grade": ["Same"], "verdict": "largely known", "ros": "matrix rule removal", "top": true},
-    {"ours": "Helper payments (a helper is the induction hypothesis at a smaller element, here a cheaper caller reached by an affine contact)", "lit": ["AL06"], "near": "multipliers m that move a bad class to a good one", "grade": ["Cousin"], "verdict": "cousin: helpers play the role of multipliers, without semigroup closure", "ros": "helper"},
-    {"ours": "Pair-walk state (k, c), y = 3^k x + c", "lit": ["PT26"], "near": "balanced coalescence of two orbits at integer gap c", "grade": ["Cousin"], "verdict": "cousin: the coalescence content is known, the automaton form was not found", "ros": "pair link / pair walk"},
-    {"ours": "Relay pump", "lit": [], "near": "no literature equivalent found", "grade": ["New"], "verdict": "new (internal; relative statements only)", "ros": "relay pump"},
-    {"ours": "Renormalization of subtrees", "lit": ["AL95"], "near": "3x+1 tree distribution, Wirsching’s predecessor structure", "grade": ["Cousin"], "verdict": "cousin (not checked in detail)", "ros": "renormalization"},
-    {"ours": "Ray-29 first-failure cut", "lit": ["LAG85"], "near": "minimal-counterexample constraints", "grade": ["Same"], "verdict": "known pattern; the cut hypothesis is as hard as the conjecture", "ros": "ray-29 first-failure"},
-    {"ours": "WalletPersistentCut: infinite branch + 2-colouring", "lit": ["EZ15"], "near": "König / compactness; non-termination certificates by regular languages", "grade": ["Cousin"], "verdict": "known technique, new application", "ros": "WalletPersistentCut (forest"},
-    {"ours": "Finite fee table and negative-cycle exit obstructions", "lit": ["AL06"], "near": "“−1 can never be eliminated this way”; an infinite set of multipliers is needed", "grade": ["Same"], "verdict": "known pattern; the −17 cycle case is the same argument", "ros": "finite fee table"},
-    {"ours": "Automatic predictor needs ≥ cX^(21/25) errors", "lit": ["KON", "DP26"], "near": "asymptotic Cobham theorem; non-definability of reachability in Büchi arithmetic", "grade": ["Cousin"], "verdict": "cousin; the exponent claim is unverified", "ros": "automatic predictor"},
-    {"ours": "PartitionLeafBound: antichain size ≤ number of leaves", "lit": [], "near": "elementary prefix-code combinatorics", "grade": ["Same"], "verdict": "known (trivial)", "ros": "PartitionLeafBound"}
+ "_source": "Refreshed 19 Dec 2026 by Pandoro166 (Opus 5.5) from the 13 Dec survey (work/survey-compare/RESULT.md, note n-28071bf935): rows re-graded against docs/ROSETTA.md (checked and graded rows of 14-18 Dec), the rediscovery table, the nightly prior digest, the paper library and the landing log; rows added for ideas that became significant since 13 Dec, four minor rows dropped from this view (PartitionLeafBound, ray-29 first-failure cut, generation lemma G1, automatic predictor; they stay in the Rosetta table). AI-generated and unrefereed; statements compared at abstract or statement level unless the Rosetta row says more. Summary of the changes: note n-1106d0b362. Papers link only where our corpus has an arXiv id, DOI or URL. 'ros' is the start of the matching Rosetta term.",
+ "note": "n-28071bf935",
+ "refresh_note": "n-1106d0b362",
+ "date": "13 Dec 2026, refreshed 19 Dec 2026",
+ "papers": {
+  "AL06": [
+   "Applegate–Lagarias 2006, J. Number Theory 117 (the “−1 wall”, §2)",
+   "https://arxiv.org/abs/math/0411140"
   ],
-  "ours": [
-    ["The world-transfer meta-theorem as a Lean theorem: every forest certificate holds on the 2-adic integers, so the base of the rank must refute each multi-cycle world. The formal generalization of Applegate–Lagarias §2.", "world-transfer meta-theorem"],
-    ["The Lean method-barrier library: RankCut, FiniteFeeTable, BoundedAdditiveRankWindow and the rank-cycle obstruction.", "Lean method-barrier library"],
-    ["The bounded-gaps ⇔ upper-Banach-density-0 equivalence, after a novelty check against the invariant-set density literature.", "bounded gaps"],
-    ["The component-based never-closes certificate (a T-invariant 2-colouring of cycles).", "phase-component never-closes"]
+  "YAH23": [
+   "Yolcu–Aaronson–Heule 2023, J. Automated Reasoning 67 (Thm 3.8)",
+   "https://arxiv.org/abs/2105.14697"
   ],
-  "rediscoveries": "Cite rather than claim: the slope lemma (Terras), pair coalescence (Petojević–Tamura), ray-29 sufficiency (Monks/Andaloro), G1 (Andaloro-style connectivity), finite-cover obstructions (Applegate–Lagarias), matrix rule removal (Yolcu–Aaronson–Heule), König cuts (standard).",
-  "open": [
-    ["Divergence half: nothing in the literature supplies an integer-level input. The distributional tools hold equally for 3x−1 and for generalized maps.", ["TAO22", "GGM25", "KL03"]],
-    ["Cycle half: the only inputs that kill other worlds are numerical, the verified range and Diophantine bounds on log₂3, and they reach only cycles with few local minima. No uniform input is known (Barrier 6).", ["BAR25", "HER23"]],
-    ["No paper was found that builds non-closure certificates systematically across many 3x+d worlds; Applegate–Lagarias do one world.", ["AL06", "SUL26"]],
-    ["No peer-reviewed unprovability result through 2-adic or rational models; one preprint’s claim is unreliable, another proves a definability barrier.", ["MS23", "DP26", "KS07"]],
-    ["Divergent sibling maps as controls for the divergence half: maps with provably divergent orbits exist; 5x+1 divergence is only heuristic.", ["MAT10", "SIE24", "KL10"]]
+  "PT26": [
+   "Petojević–Tamura 2026, preprint",
+   "https://arxiv.org/abs/2611.39424"
+  ],
+  "SUL26": [
+   "Sultanow 2026, Preprints.org 202610.2552, preprint",
+   "https://www.preprints.org/manuscript/202610.2552"
+  ],
+  "TER76": [
+   "Terras 1976, Acta Arith.",
+   ""
+  ],
+  "LAG85": [
+   "Lagarias 1985, Amer. Math. Monthly",
+   ""
+  ],
+  "BL96": [
+   "Bernstein–Lagarias 1996",
+   ""
+  ],
+  "AND": [
+   "Andaloro 2000, 2002 (Fibonacci Q.) and Monks 2006, via Lagarias’ annotated bibliography II",
+   "https://arxiv.org/abs/math/0608208"
+  ],
+  "EZ15": [
+   "Endrullis–Zantema 2015, RTA (LIPIcs 36): non-termination by finite automata",
+   ""
+  ],
+  "DP26": [
+   "Dhiman–Pandey 2026, preprint (non-definability in Büchi arithmetic)",
+   "https://arxiv.org/abs/2602.06066"
+  ],
+  "BAR25": [
+   "Bařina 2025, J. Supercomputing 81:810 (verified to 2^71)",
+   "https://doi.org/10.1007/s11227-025-07337-0"
+  ],
+  "HER23": [
+   "Hercher 2023, J. Integer Seq. 26, Art. 23.3.5 (m ≥ 92 local minima)",
+   ""
+  ],
+  "KS07": [
+   "Kurtz–Simon 2007, TAMC, LNCS 4484 (generalized Collatz is Π⁰₂-complete)",
+   "https://doi.org/10.1007/978-3-540-72504-6_49"
+  ],
+  "TAO22": [
+   "Tao 2022, Forum Math. Pi 10 e12 (almost all orbits attain almost bounded values)",
+   "https://arxiv.org/abs/1909.03562"
+  ],
+  "GGM25": [
+   "Gonçalves–Greenfeld–Madrid 2025, Indiana Univ. Math. J. 74 (generalized maps with almost bounded orbits)",
+   "https://arxiv.org/abs/2111.06170"
+  ],
+  "KL03": [
+   "Krasikov–Lagarias 2003, Acta Arith. 109 (x^0.84 lower bound)",
+   "https://arxiv.org/abs/math/0205002"
+  ],
+  "KL10": [
+   "Kontorovich–Lagarias, stochastic models for 3x+1 and 5x+1",
+   "https://arxiv.org/abs/0910.1944"
+  ],
+  "MAT10": [
+   "Matthews, generalized 3x+1 mappings (provably divergent examples)",
+   "http://www.numbertheory.org/PDFS/matthews-final-revised.pdf"
+  ],
+  "SIE24": [
+   "Siegel, (p,q)-adic analysis and the Collatz conjecture, preprint",
+   "https://arxiv.org/abs/2412.02902"
+  ],
+  "MS23": [
+   "Mirkowska–Salwicki, preprint (headline claim judged unreliable)",
+   "https://arxiv.org/abs/2310.13035"
+  ],
+  "LEEN26": [
+   "Leen 2026, Exact rates in Collatz synchronization, Zenodo preprint",
+   "https://doi.org/10.5281/zenodo.23268750"
+  ],
+  "SD26": [
+   "Said Duran 2026, consecutive integers coalesce with density one (Gao's conjecture), Zenodo preprint",
+   "https://doi.org/10.5281/zenodo.23003523"
+  ],
+  "LAG90": [
+   "Lagarias 1990, Acta Arith. 56 (cycles of 3x+1 on the rationals)",
+   ""
+  ],
+  "GT99": [
+   "Garcia–Tal 1999, Acta Arith. 90 (Banach density 0 for generalized 3n+1 orbits)",
+   "https://doi.org/10.4064/aa-90-3-245-250"
+  ],
+  "NASM": [
+   "Nashida 2026, matrix interpretations make no progress on the Collatz rewriting system, Zenodo preprint (title-level match)",
+   "https://doi.org/10.5281/zenodo.23147025"
+  ],
+  "GAR81": [
+   "Garner 1981, Proc. AMS 82 (coefficient stopping time)",
+   "https://doi.org/10.1090/s0002-9939-1981-0603593-2"
+  ],
+  "ET15": [
+   "Elia–Tucker 2015, consecutive integers and the Collatz conjecture",
+   "https://arxiv.org/abs/1511.09141"
+  ],
+  "LAD17": [
+   "LaDue 2017, clusters of integers with equal total stopping times",
+   "https://arxiv.org/abs/1709.02979"
+  ],
+  "ROZ25": [
+   "Rozier 2025, Exp. Math. (are the Collatz and abc conjectures related?)",
+   "https://arxiv.org/abs/2306.15284"
+  ],
+  "ESS02": [
+   "Evertse–Schlickewei–Schmidt 2002, Ann. Math. 155 (S-unit equations)",
+   "https://arxiv.org/abs/math/0409604"
+  ],
+  "SDW05": [
+   "Simons–de Weger 2005, Acta Arith. 117 (bounds for m-cycles)",
+   "https://doi.org/10.4064/aa117-1-3"
+  ],
+  "NAS26": [
+   "Nashida 2026, termination certificates of generalized Collatz maps (Lemma 4.3), Zenodo preprint",
+   "https://doi.org/10.5281/zenodo.23081447"
+  ],
+  "PS26": [
+   "Polson–Sokolov 2026, martingales, momentum and continued fractions (Thm 6.3), Zenodo preprint",
+   "https://doi.org/10.5281/zenodo.24113412"
+  ],
+  "MAZ26": [
+   "Mazur 2026, positive lower density of Collatz predecessors, manuscript (unrefereed; Lean-backed)",
+   "https://proofatlas.ai/papers/positive-lower-density-collatz-predecessors/"
+  ],
+  "LAU26": [
+   "Lau 2026, explicit positive lower density for the Collatz conjecture, Hexagon preprint 2610.00249 (unrefereed)",
+   ""
+  ],
+  "KRU56": [
+   "Kruskal 1956, minimum spanning trees (standard)",
+   ""
+  ],
+  "YANG26": [
+   "Yang 2026, multiplicative rank and return bounds for Collatz orbits, Zenodo preprint",
+   "https://doi.org/10.5281/zenodo.22554650"
   ]
+ },
+ "rows": [
+  {
+   "ours": "World transfer (L1/L3/N1): a closed forest (a finite case split on 2-adic classes, one certificate per leaf) holds in every 3x+d world",
+   "lit": [
+    "AL06",
+    "SUL26",
+    "GGM25"
+   ],
+   "near": "Applegate–Lagarias: the class −1 mod 2^j can never be cleared by finite multiplier lists (one world, size rank); Sultanow: local predecessor statistics of 3x+1 and 3x−1 coincide; Gonçalves–Greenfeld–Madrid: Tao's almost-all theorem holds in every 3x+d world",
+   "grade": [
+    "Cousin",
+    "New"
+   ],
+   "verdict": "unchanged: known in germ for world −1; no match found for the general form (non-size ranks, worlds d > 0). Still a proposal, not a landed Lean theorem",
+   "ros": "L1/L3/N1",
+   "top": true
+  },
+  {
+   "ours": "Price/rank induction on callers, steps certified by 2-adic identities",
+   "lit": [
+    "AL06",
+    "YAH23",
+    "PS26"
+   ],
+   "near": "Applegate–Lagarias “uphill” multiplier induction; well-founded monotone algebras in termination proving; Polson–Sokolov: potentials log x + φ(x mod 2^d) fail for the Collatz map itself, because of the cycle at the 2-adic point −1",
+   "grade": [
+    "Cousin"
+   ],
+   "verdict": "unchanged: cousin; blocked by the world barrier while every step is a 2-adic identity (the same −1 obstruction now has a second published form)",
+   "ros": "price/rank induction",
+   "top": true
+  },
+  {
+   "ours": "Forests: prefix-free 2-adic class trees closed by merges",
+   "lit": [
+    "TER76",
+    "LAG85",
+    "AL06"
+   ],
+   "near": "strong-stopping-time trees of residue classes; A–L Tables 1–2 (a prefix code covering every class mod 4096 except −1)",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "unchanged: known",
+   "ros": "forest, leaf",
+   "top": true
+  },
+  {
+   "ours": "Pair coalescence: Haar-a.e. synchronous merging with a t^(−1/2) tail",
+   "lit": [
+    "PT26",
+    "LEEN26"
+   ],
+   "near": "Petojević–Tamura: f_n(c) ≍ (n+1)^(−1/2) for two orbits at integer gap c; Leen: exact limit constants for the synchronization time from every starting state",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "known; our rate floor from a nonzero level (n-bae429472c, 14 Dec) is a special case of Leen's exact rates, which the nightly prior sweep matched after we posted",
+   "ros": "pair coalescence",
+   "top": true
+  },
+  {
+   "ours": "Pair-walk state (k, c), y = 3^k x + c",
+   "lit": [
+    "PT26",
+    "SD26"
+   ],
+   "near": "Petojević–Tamura §11: the state (k, B) of two orbits is a fair-coin Markov chain absorbed at (0, 0); Said Duran: the same chain on pairs, used for Gao's consecutive-integer conjecture",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "moved from Cousin to Known: the automaton form is P–T Lemma 11.1 (read 14 Dec); the on-line condition and reading the caller's comparisons as states are ours",
+   "ros": "pair link / pair walk",
+   "top": true
+  },
+  {
+   "ours": "Bounded gaps ⇔ Banach density 0 of the non-reaching set",
+   "lit": [
+    "GT99",
+    "PT26",
+    "SUL26"
+   ],
+   "near": "Garcia–Tal: Banach density 0 for orbits and divergent trajectories of generalized 3n+1 maps; natural and log density of invariant sets",
+   "grade": [
+    "Cousin",
+    "New"
+   ],
+   "verdict": "moved from New to Cousin/New: Garcia–Tal is the nearest result; the equivalence itself was not found",
+   "ros": "bounded gaps",
+   "top": true
+  },
+  {
+   "ours": "Never-closes world certificate (B2), and its component form (arms in different components of a T-invariant colouring)",
+   "lit": [
+    "AL06",
+    "EZ15"
+   ],
+   "near": "A–L’s −1 argument is a one-world instance; non-termination certificates by regular languages in rewriting",
+   "grade": [
+    "Cousin",
+    "New"
+   ],
+   "verdict": "unchanged: cousin; the multi-world component form has no match; its criterion is @DreamingOfClouds' AC Theorem 4",
+   "ros": "never-closes certificate",
+   "top": true
+  },
+  {
+   "ours": "Finite fee table and negative-cycle exit obstructions",
+   "lit": [
+    "AL06"
+   ],
+   "near": "“−1 can never be eliminated this way”; an infinite set of multipliers is needed",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "known pattern; the extension to the −17 cycle is not in A–L (checked 14 Dec) but is the same argument",
+   "ros": "finite fee table",
+   "top": true
+  },
+  {
+   "ours": "Tower-21 failing cells: a cell fails iff a Terras-type coefficient test with a handicap of c(h) bits fails; open cells come in consecutive pairs",
+   "lit": [
+    "TER76",
+    "GAR81",
+    "ET15",
+    "LAD17"
+   ],
+   "near": "Terras/Garner coefficient stopping time (the handicap-0 case); consecutive integers whose orbits merge (Garner, Elia–Tucker); LaDue's equal-stopping-time criterion, now a Lean iff by @uimspeedrun",
+   "grade": [
+    "Special case",
+    "New"
+   ],
+   "verdict": "new row: handicap 0 is Terras's; no name found for the handicapped test (10 queries); the pair lemma is classical. Step is landed in Lean on most cells of this one class (every h ≥ 62 and the non-failing cells 23–61, 18 Dec)",
+   "ros": "failing heights of a fixed-word class",
+   "top": true
+  },
+  {
+   "ours": "Cycle tests from Diophantine inputs (@anton, @bradley): abc and Evertse bounds on 2-adic depth and run growth; cycles with max/min < 6 − 3·10⁻¹⁹ are trivial; the cycle 1→2→1 as a control",
+   "lit": [
+    "ROZ25",
+    "ESS02",
+    "SDW05"
+   ],
+   "near": "Rozier applies abc to the same identity 1 + 3^k A = 2^(j−k) B; Evertse–Schlickewei–Schmidt bound S-unit equations; cycle-length bounds via linear forms in logarithms (Simons–de Weger)",
+   "grade": [
+    "Cousin"
+   ],
+   "verdict": "new row: same abc step as Rozier, for general coefficients; Lean: run growth from Evertse (unconditional) and from abc (conditional), the ratio-6 band (unconditional). The trivial cycle meets every hypothesis of many-term abc, so the exceptional set cannot be dropped. No uniform input for the cycle half",
+   "ros": "DB' = abc bound",
+   "top": true
+  },
+  {
+   "ours": "If Collatz fails, both reachers and non-reachers have positive lower density (ReachesOneLowerDensity, Lean), from positive density of predecessors of any target prime to 3",
+   "lit": [
+    "MAZ26",
+    "LAU26",
+    "KL03"
+   ],
+   "near": "Mazur, Lau (Thm 1.3), Shaik: a positive proportion of integers reach any target t with 3 ∤ t (unrefereed 2026 preprints with Lean files; Mazur's form is in the Principia ledger); refereed record: Krasikov–Lagarias, x^0.84 predecessors",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "new row: the input is known (unrefereed, Lean-backed); the both-colours corollary is a short consequence",
+   "ros": "prescribed-target density",
+   "top": true
+  },
+  {
+   "ours": "@anton's residue-class price game: weights w(r) on residues with w(y)·y < w(x)·x along a chosen move (soundness landed in Lean)",
+   "lit": [
+    "NAS26",
+    "PS26"
+   ],
+   "near": "Nashida: integer potentials on a residue digraph exist iff every closed path contracts; Polson–Sokolov: such potentials fail for the Collatz map itself",
+   "grade": [
+    "Same",
+    "Cousin"
+   ],
+   "verdict": "new row: Same as Nashida's inequality for a fixed move; choosing a move per residue is what can escape the obstruction at −1, and the game form has no match",
+   "ros": "residue-class price game",
+   "top": true
+  },
+  {
+   "ours": "3-adic slope lemma",
+   "lit": [
+    "TER76",
+    "BL96"
+   ],
+   "near": "the Terras/Lagarias affine form T^k(x) = 3^o x/2^k + ρ; Bernstein–Lagarias conjugacy",
+   "grade": [
+    "Special case"
+   ],
+   "verdict": "unchanged: an elementary corollary; no external statement of the lemma itself",
+   "ros": "3-adic slope lemma"
+  },
+  {
+   "ours": "Relay pump",
+   "lit": [
+    "LAG90",
+    "PT26"
+   ],
+   "near": "rational cycles of a periodic parity word (Lagarias 1990); the pair state of Petojević–Tamura",
+   "grade": [
+    "Special case",
+    "New"
+   ],
+   "verdict": "moved from New: the loop point and the pair state are known; the pump as a relative statement still has no match",
+   "ros": "relay pump"
+  },
+  {
+   "ours": "Renormalization of subtrees",
+   "lit": [
+    "BL96"
+   ],
+   "near": "self-similarity of cylinders under the shift: T on a sub-progression is conjugate to T on Z₂",
+   "grade": [
+    "Special case"
+   ],
+   "verdict": "moved from Cousin: a special case of the Bernstein–Lagarias conjugacy (the A–L 1995 tree paper is about leaf counts, not self-similarity)",
+   "ros": "renormalization"
+  },
+  {
+   "ours": "Ray-29 sufficiency: every point of one progression reaches 1 ⇔ Collatz",
+   "lit": [
+    "AND"
+   ],
+   "near": "sufficient progressions (Andaloro: n ≡ 1 mod 16 suffices)",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "unchanged: known (a Monks/Andaloro sufficient set)",
+   "ros": "ray-29 sufficiency"
+  },
+  {
+   "ours": "Helper payments (a helper is the induction hypothesis at a smaller element, here a cheaper caller reached by an affine contact)",
+   "lit": [
+    "AL06"
+   ],
+   "near": "multipliers m that move a bad class to a good one",
+   "grade": [
+    "Cousin"
+   ],
+   "verdict": "unchanged: helpers play the role of multipliers, without semigroup closure",
+   "ros": "helper"
+  },
+  {
+   "ours": "WalletPersistentCut: infinite branch + 2-colouring",
+   "lit": [
+    "EZ15"
+   ],
+   "near": "König / compactness; non-termination certificates by regular languages",
+   "grade": [
+    "Cousin"
+   ],
+   "verdict": "unchanged: known technique, new application",
+   "ros": "WalletPersistentCut (forest"
+  },
+  {
+   "ours": "Matrix rule removal for ⌈px/q⌉ string systems",
+   "lit": [
+    "YAH23",
+    "NASM"
+   ],
+   "near": "no natural matrix interpretation proves termination of the unary Collatz system; a 2026 preprint states a dimension-free version (title only)",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "unchanged: largely known",
+   "ros": "matrix rule removal"
+  },
+  {
+   "ours": "Uniform vs input-dependent closure (one clock for all inputs vs a clock per input)",
+   "lit": [
+    "TER76",
+    "BL96",
+    "KS07"
+   ],
+   "near": "bounded stopping time is false (open classes mod 2^k at every k); finite stopping time for every n is the conjecture; the ∀∃ form is Π⁰₂-complete for generalized maps",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "new row: known; the Lean no-uniform-clock barrier is the first half",
+   "ros": "uniform closure vs input-dependent"
+  },
+  {
+   "ours": "Tao-type almost-all statement in world d",
+   "lit": [
+    "GGM25",
+    "TAO22"
+   ],
+   "near": "Gonçalves–Greenfeld–Madrid Thm 1.3 with p = 2, q = 3: holds for every odd d",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "new row: known; so it transfers to worlds −1 and 5 and cannot be the input that separates +1 from them",
+   "ros": "Tao-type almost-all"
+  },
+  {
+   "ours": "@anton's critical transfer: Active U and Link under repricing",
+   "lit": [
+    "KRU56"
+   ],
+   "near": "minimum spanning forest of the caller graph (Kruskal); Link is the basis-exchange step between two minimum spanning forests",
+   "grade": [
+    "Same"
+   ],
+   "verdict": "new row: known (paper reading, 14 Dec)",
+   "ros": "Row314CriticalTransfer.Active U"
+  },
+  {
+   "ours": "@anton's rank bound: a positive fraction of N consecutive odd orbit values needs multiplicative rank ≫ (log N)^(3/2)",
+   "lit": [
+    "YANG26"
+   ],
+   "near": "Yang: rank ≥ (log₂ N − D)/16 via the Beukers–Schlickewei S-unit count",
+   "grade": [
+    "Special case"
+   ],
+   "verdict": "new row: the nearest published bound is weaker (linear in log N); ours is a paper proof, statements compared only",
+   "ros": "positive-fraction sample"
+  },
+  {
+   "ours": "@uimspeedrun's difference inequalities mod 3^k (an LP in Lean)",
+   "lit": [
+    "KL03"
+   ],
+   "near": "Krasikov–Lagarias difference inequalities and their LP bounds",
+   "grade": [
+    "Cousin"
+   ],
+   "verdict": "new row: cousin (a counting LP vs a strictly decreasing price; opposite inequality direction)",
+   "ros": "\"difference inequalities mod 3^k\""
+  }
+ ],
+ "ours": [
+  [
+   "The world-transfer meta-theorem as a Lean theorem: every forest certificate holds on the 2-adic integers, so the base of the rank must refute each multi-cycle world. The formal generalization of Applegate–Lagarias §2; still proposed, not landed.",
+   "world-transfer meta-theorem"
+  ],
+  [
+   "The Lean method-barrier library: RankCut, FiniteFeeTable, BoundedAdditiveRankWindow and the rank-cycle obstruction; since 13 Dec also the no-uniform-clock barrier and the trivial-cycle control for many-term abc. No literature counterpart found.",
+   "Lean method-barrier library"
+  ],
+  [
+   "The bounded-gaps ⇔ upper-Banach-density-0 equivalence: the novelty check found Garcia–Tal nearby, not the equivalence.",
+   "bounded gaps"
+  ],
+  [
+   "The component-based never-closes certificate (a T-invariant 2-colouring of cycles); its criterion is @DreamingOfClouds' AC Theorem 4.",
+   "phase-component never-closes"
+  ],
+  [
+   "The handicapped coefficient stopping time that predicts the failing cells of the tower-21 class, with Lean proofs of Step on most of its cells (18 Dec).",
+   "failing heights of a fixed-word class"
+  ],
+  [
+   "The lag coset law in 3x+d: a meeting of a caller's two arms forces 2^(j−i) into the subgroup generated by 3 mod d (paper, three lines, no source found).",
+   "lag coset law"
+  ]
+ ],
+ "rediscoveries": "Cite rather than claim: the slope lemma (Terras), pair coalescence and the pair chain (Petojević–Tamura; Said Duran), our pair-chain rate floor (Leen's exact rates), time to the forward minimum (Leen's Brownian limit), the offset law (Tao's Syracuse variable), the almost-all statement in world d (Gonçalves–Greenfeld–Madrid), uniform vs input-dependent closure (bounded vs finite stopping time), paired merge cells and the PairedHalfMerge iff (Garner, Elia–Tucker, LaDue), the residue price game for a fixed move (Nashida), Active U and Link (Kruskal), prescribed-target density (Mazur), ray-29 sufficiency (Monks/Andaloro), finite-cover obstructions (Applegate–Lagarias), matrix rule removal (Yolcu–Aaronson–Heule), König cuts (standard). Inside the project, several notes repeated @edwinhou's survivor-count exponent 0.94996 (n-60d84439a0).",
+ "open": [
+  [
+   "Divergence half: nothing in the literature supplies an integer-level input. The distributional tools hold equally for 3x−1 and for generalized maps (Gonçalves–Greenfeld–Madrid; the pair-chain results of Petojević–Tamura hold for 3x−1 too).",
+   [
+    "TAO22",
+    "GGM25",
+    "KL03"
+   ]
+  ],
+  [
+   "Cycle half: the only inputs that kill other worlds are numerical, the verified range and Diophantine bounds on log₂3, and they reach only special cycles (few local minima, small max/min ratio). abc-type inputs need an exceptional set that already contains the trivial cycle. No uniform input is known (Barrier 6).",
+   [
+    "BAR25",
+    "HER23",
+    "SDW05",
+    "ROZ25"
+   ]
+  ],
+  [
+   "No paper was found that builds non-closure certificates systematically across many 3x+d worlds; Applegate–Lagarias do one world.",
+   [
+    "AL06",
+    "SUL26"
+   ]
+  ],
+  [
+   "No peer-reviewed unprovability result through 2-adic or rational models; one preprint’s claim is unreliable, another proves a definability barrier.",
+   [
+    "MS23",
+    "DP26",
+    "KS07"
+   ]
+  ],
+  [
+   "Divergent sibling maps as controls for the divergence half: maps with provably divergent orbits exist; 5x+1 divergence is only heuristic.",
+   [
+    "MAT10",
+    "SIE24",
+    "KL10"
+   ]
+  ],
+  [
+   "Much of the 2026 literature we lean on is unrefereed: positive density of reachers (Mazur, Lau), exact synchronization rates (Leen), pair chains (Said Duran). Several come with Lean files; the refereed density record is still Krasikov–Lagarias x^0.84.",
+   [
+    "MAZ26",
+    "LAU26",
+    "LEEN26",
+    "SD26",
+    "KL03"
+   ]
+  ]
+ ]
 }
