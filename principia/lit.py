@@ -3983,6 +3983,18 @@ def unified_filters(a):
     return {k: v for k, v in f.items() if v is not None}
 
 
+def expand_hits(hits, q):
+    """--expand: graph neighbours of the top hits (principia/graphwalk.py); adds `related` to each hit, returns the flat result."""
+    from principia import graphwalk
+    try:
+        res = graphwalk.expand(hits, q)
+    except Exception as e:  # noqa: BLE001  an optional extra never fails the search
+        print(f"lit: --expand unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+        return None
+    graphwalk.attach_json(hits, res)
+    return res
+
+
 def unified_local(q, a):
     """`lit local` on the unified index (principia/unified.py): one BM25 ranking over every local source."""
     from principia import unified
@@ -4012,6 +4024,12 @@ def main(argv=None):
     if av and av[0] == "index":  # the unified typed index (principia/unified.py, #276)
         from principia import unified
         return unified.main(av[1:])
+    if av and av[0] == "works":  # works ledger: build|show|why|merge|split|queue (principia/works.py, #291)
+        from principia import works
+        return works.main(av[1:])
+    if av and av[0] == "leans-on":  # papers the project's notes lean on (principia/graphwalk.py, #196)
+        from principia import graphwalk
+        return graphwalk.leans_main(av[1:])
     if av and av[0] == "new":  # "new this week": regenerate work/corpus/NEW.md and show it (work/corpus/new_digest.py)
         return new_papers(av[1:])
     ap = argparse.ArgumentParser(prog="principia lit", add_help=False)
@@ -4030,6 +4048,8 @@ def main(argv=None):
                     "others by year only")
     ap.add_argument("--to", dest="date_to", metavar="YYYY-MM-DD", help="published on/before: arxiv (submittedDate), anon; "
                     "others by year only")
+    ap.add_argument("--expand", action="store_true", help="local/all: also list graph neighbours of the top hits that are not in the "
+                    "list (personalized PageRank on the entity graph, principia/graphwalk.py); the main list is unchanged")
     ap.add_argument("--recs", action="store_true")
     ap.add_argument("--cites", action="store_true")
     ap.add_argument("--snippets", action="store_true")
@@ -4462,9 +4482,14 @@ def main(argv=None):
     from principia import lit_cover
     cov = lit_cover.coverage(sys.modules[__name__], lit_cover.records(ran, failed, timings), scope) if a.source != "cache" else \
         {"scanned": [{"source": "cache", "hits": len(hits)}], "not_scanned": [], "stale": []}
+    expanded = None
+    if a.expand and a.source in ("local", "all"):
+        expanded = expand_hits(hits, q)
     if a.json:
         print(json.dumps({"query": q, "source": a.source, "sources": [r["source"] for r in cov["scanned"]],
-                          "hits": [lit_cover.norm_hit(h) for h in hits], "notes": notes, "hidden": hidden_out}
+                          "hits": [lit_cover.norm_hit(h) | ({"related": h["related"]} if "related" in h else {}) for h in hits],
+                          "notes": notes, "hidden": hidden_out}
+                         | ({"related": expanded["related"]} if expanded else {})
                          | cov | ({"skipped": skipped, "summary": summary} if a.source == "all" else {})
                          | ({"experiments_active": flags.active_experiments()} if flags.active_experiments() else {}),
                          ensure_ascii=False))
@@ -4472,7 +4497,10 @@ def main(argv=None):
         for i, h in enumerate(hits):
             if i == local_n and a.source == "all" and hid_lines and hidden_out.get("local"):
                 print(hid_lines[0])
-            print(fmt(h) if a.brief else fmt_full(h, not a.short))
+            print((f"#{i + 1} " if expanded else "") + (fmt(h) if a.brief else fmt_full(h, not a.short)))
+        if expanded:
+            from principia import graphwalk
+            print("\n".join(graphwalk.format_related(hits, expanded)))
         if a.source == "all" and hidden_out.get("local") and local_n >= len(hits):
             print(hid_lines[0])
         if a.source == "all" and hidden_out.get("remote"):

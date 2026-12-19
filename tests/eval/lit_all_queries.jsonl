@@ -1,0 +1,52 @@
+# `lit all` offline eval rows (backlog #378): same shape as lit_queries.jsonl, run through the recorded live answers (docs/LIT-SEARCH.md, "lit all fusion eval").
+# Rows are reused from lit_queries.jsonl (expect ids) plus the judged `all` queries; no fetched text is stored here.
+{"query": "density zero set of exceptional integers 3x+1", "source_scope": "all", "expect": ["Krasikov", "Applegate"], "group": "all-classic", "note": "from corpus"}
+{"query": "conjugacy map 2-adic Bernstein Lagarias", "source_scope": "all", "expect": ["Conjugacy Map"], "group": "all-classic", "note": "from corpus"}
+{"query": "Collatz and abc conjectures related", "source_scope": "all", "expect": ["Rozier (2025)"], "group": "all-classic", "note": "from corpus"}
+{"query": "Syracuse random variable stochastic model 2-adic invariant measure", "source_scope": "all", "expect": ["Wirsching", "Kontorovich", "Tao"], "group": "all-classic", "note": "from corpus"}
+{"query": "Collatz-Wielandt formula tensor spectral radius", "source_scope": "all", "expect": ["Xu"], "group": "all-classic", "note": "from corpus"}
+{"query": "almost all orbits of the Collatz map attain almost bounded values", "source_scope": "all", "expect": ["Terence Tao (2022)"], "group": "all-classic", "note": "from corpus"}
+{"query": "3x+1 problem an annotated bibliography", "source_scope": "all", "expect": ["Lagarias"], "group": "all-classic", "note": "from corpus"}
+{"query": "Restklassenweise affine Gruppen residue class wise affine groups", "source_scope": "all", "expect": ["Kohl"], "group": "all-classic", "note": "from corpus"}
+{"query": "Terras stopping time density almost all integers", "source_scope": "all", "expect": ["Terras (1976)"], "group": "all-classic", "note": "from corpus"}
+{"query": "stochastic models for the 3x+1 and 5x+1 problems", "source_scope": "all", "expect": ["Kontorovich"], "group": "all-classic", "note": "from corpus"}
+{"query": "the 3x+1 problem and its generalizations", "source_scope": "all", "expect": ["Lagarias (1985)"], "group": "all-classic", "note": "from corpus"}
+{"query": "no Collatz m-cycles with m at most 91", "source_scope": "all", "expect": ["Hercher"], "group": "all-classic", "note": "from corpus"}
+{"query": "Markov chains generalized 3x+1 mappings", "source_scope": "all", "expect": ["Matthews"], "group": "all-classic", "note": "from corpus"}
+{"query": "the 3x+1 semigroup", "source_scope": "all", "expect": ["3x+1 semigroup"], "group": "all-classic", "note": "from corpus"}
+{"query": "consecutive integers and the Collatz conjecture", "source_scope": "all", "expect": ["Elia", "Tucker (2015)"], "group": "all-classic", "note": "from corpus"}
+{"query": "Collatz conjecture and De Bruijn graphs", "source_scope": "all", "expect": ["De Bruijn"], "group": "all-classic", "note": "from corpus"}
+{"query": "Ulam problem 2-adic conjugacy map", "source_scope": "all", "expect": ["Bernstein, Jeffrey C. Lagarias (1996)", "Conjugacy Map"], "group": "all-classic", "note": "from corpus:oldname"}
+{"query": "x^0,84 exponent", "source_scope": "all", "expect": ["Bounds for the 3x+1 problem using difference inequalities"], "group": "all-classic", "note": "from corpus:numeric"}
+{"query": "Hasse algorithm stopping time problem", "source_scope": "all", "expect": ["Terras (1976)"], "group": "all-classic", "note": "from corpus:oldname"}
+{"query": "solving low-density subset sum problems lattice reduction", "source_scope": "all", "expect": ["Odlyzko"], "group": "all-classic", "note": "from corpus:bohm-tao"}
+{"query": "Tao blog Collatz conjecture Littlewood-Offord theory powers of 2 and 3", "source_scope": "all", "expect": ["Littlewood-Offord"], "group": "all-classic", "note": "from corpus:bohm-tao"}
+{"query": "exponent 21/25 for integers whose forward orbit reaches 1", "source_scope": "all", "expect": ["Bounds for the 3x+1 problem using difference inequalities"], "group": "all-classic", "note": "from corpus:numeric"}
+{"query": "Erdős conjecture about the gap between unit fractions Lean", "source_scope": "all", "expect": ["UnitFractionGap", "Erdos311"], "group": "all-lean", "note": "from local:fc"}
+{"query": "IsLocalRing.exists_isPrime_height_eq_one_of_mem_maximalIdeal Mathlib", "source_scope": "all", "expect": ["exists_isPrime_height_eq_one"], "group": "all-lean", "note": "from local:lean-intent"}
+{"query": "Lean 4 computer science library cslib", "source_scope": "all", "expect": ["leanprover/cslib"], "group": "all-lean", "note": "from local:reservoir"}
+{"query": "erdos_721.upper_bound", "source_scope": "all", "expect": ["erdos_721.upper_bound"], "group": "all-lean", "note": "from local:lean-intent"}
+{"query": "Mathlib Ideal.isPrime_of_maximal_disjoint_nonZeroDivisors", "source_scope": "all", "expect": ["isPrime_of_maximal_disjoint_nonZeroDivisors"], "group": "all-lean", "note": "from local:lean-intent"}
+{"query": "Artin-Rees lemma Lean", "source_scope": "all", "expect": ["artin_rees", "00IN"], "group": "all-lean", "note": "from local:stacks-lean"}
+{"query": "erdos_1169", "source_scope": "all", "expect": ["erdos_1169"], "group": "all-lean", "note": "from local:lean-intent"}
+{"query": "Lean statement that the Collatz conjecture holds below 2^71", "source_scope": "all", "expect": ["collatz_conjecture_of_le_two_pow_71", "CollatzConjecture.lean"], "group": "all-lean", "note": "from local:fc"}
+{"query": "iterating n to floor(n√3)", "source_scope": "all", "expect": ["floor-root-3-map"], "group": "all-recent", "note": "from local:md"}
+{"query": "Collatz positive density", "source_scope": "all", "expect": ["Explicit positive lower density"], "group": "all-recent", "note": "from local:topical"}
+{"query": "XOR Collatz", "source_scope": "all", "expect": ["xor-collatz"], "group": "all-recent", "note": "from local:md"}
+{"query": "Collatz positive lower density predecessors", "source_scope": "all", "expect": ["Wirsching (2003)"], "group": "all-recent", "note": "from local:topical"}
+{"query": "orbit falls below x or positive proportion of even departures above 58x/9 Collatz", "source_scope": "all", "expect": ["Descent or positive occupation above the initial height"], "group": "all-recent", "note": "from local:rst", "private": true}
+{"query": "domino flips on a rectangle", "source_scope": "all", "expect": ["md:domino-flips"], "group": "all-recent", "note": "from local:md"}
+{"query": "density bounds for the 3𝑥+1 problem", "source_scope": "all", "expect": ["density bounds for the"], "group": "all-recent", "note": "from local:tokens"}
+{"query": "Weaver Collatz descent or positive occupation above the initial height", "source_scope": "all", "expect": ["Descent or positive occupation above the initial height"], "group": "all-recent", "note": "from local:rst", "private": true}
+{"query": "elastic tower row 275 lean", "source_scope": "all", "expect": ["ElasticTowerRow275"], "group": "all-notes", "note": "from local:work", "private": true}
+{"query": "Monks sufficient sets Lean inventory 20 mod 27", "source_scope": "all", "expect": ["n-64327d3082"], "group": "all-notes", "note": "from local:notes"}
+{"query": "sharp row 18717 residual deletion Lean file", "source_scope": "all", "expect": ["SharpRow18717Residual4Deletion"], "group": "all-notes", "note": "from local:work", "private": true}
+{"query": "Reduced177 ALL46 zero-prime rows exclude actual-trough witnesses", "source_scope": "all", "expect": ["n-4f5d3e72d6"], "group": "all-notes", "note": "from local:notes", "private": true}
+{"query": "stopping time problem on the positive integers", "source_scope": "all", "expect": ["corpus:W2151214850", "ccc:Wu1993", "md:collatz-two-window"], "group": "all-judged", "note": "judged all query: any relevant id counts"}
+{"query": "density bounds for the 3x+1 problem", "source_scope": "all", "expect": ["zbl:0820.11006", "corpus:W2028956244", "doi:10.2307/2153346"], "group": "all-judged", "note": "judged all query: any relevant id counts"}
+{"query": "non-existence of 2-cycles for the 3x+1 problem", "source_scope": "all", "expect": ["ccc:Simons2005", "aa-56-1-33-53", "rst:collatz_57"], "group": "all-judged", "note": "judged all query: any relevant id counts"}
+{"query": "Tao Syracuse conjecture survey of the almost all result", "source_scope": "all", "expect": ["corpus:W4280510256", "Almost all orbits of the Collatz map"], "group": "all-judged", "note": "judged all query: any relevant id counts"}
+{"query": "Jalan Moshkovitz constant bias problem abelian", "source_scope": "all", "expect": ["sc:jalan-moshkovitz-abelian-bias"], "group": "all-judged", "note": "judged all query: any relevant id counts"}
+{"query": "proof of the Collatz conjecture", "source_scope": "all", "expect": ["corpus:W2076882011", "collatz_conjecture", "rembov/proof-of-the-Collatz-conjecture", "A Proof of the Collatz Conjecture", "arXiv:1911.02400", "corpus:W2972077893", "Collatz conjecture | ProofAtlas"], "group": "all-judged", "note": "judged all query: any relevant id counts"}
+{"query": "Kakutani problem stopping time density", "source_scope": "all", "expect": ["zbl:0786.11013", "corpus:W996094551", "ccc:Terras1976", "corpus:W2151214850", "md:collatz-two-window", "doi:10.4236/apm.2025.156018"], "group": "all-judged", "note": "judged all query: any relevant id counts"}
+{"query": "x^{0.84} lower bound for the number of integers reaching 1", "source_scope": "all", "expect": ["corpus:W2093458350", "doi:10.5281/zenodo.22254618", "notes:n-53e7ee29f6", "Collatz predecessor bound 0.90"], "group": "all-judged", "note": "judged all query: any relevant id counts"}

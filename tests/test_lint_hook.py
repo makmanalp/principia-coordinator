@@ -86,11 +86,14 @@ def test_edited_old_file_with_a_ruff_error_is_refused(repo):
     assert _hook(repo).returncode == 1
 
 
-def test_missing_tools_skip_with_a_message(repo):
+def test_missing_tools_fail_with_a_fix(repo):
     (repo / "new.py").write_text(UNTYPED)
     _git(repo, "add", "new.py")
     env = _env()
     env["PATH"] = "/usr/bin:/bin"  # no uv-installed ruff here
     env.pop("PRINCIPIA_LINT_BIN", None)
     r = subprocess.run(["bash", str(HOOK)], cwd=repo, env=env, capture_output=True, text=True, timeout=120)
-    assert r.returncode == 0 and "ruff not installed" in r.stderr
+    assert r.returncode == 1 and "run uv sync" in r.stderr
+    env["PRINCIPIA_SKIP_HOOKS"] = "1"  # the escape hatch still works
+    r = subprocess.run(["bash", str(HOOK)], cwd=repo, env=env, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0

@@ -1,0 +1,3253 @@
+{
+ "title": "principia-collatz: repo review (Pandoro164, 19 Dec 2026)",
+ "groups": [
+  {
+   "id": "entry",
+   "label": "Front door"
+  },
+  {
+   "id": "core",
+   "label": "principia \u00b7 core"
+  },
+  {
+   "id": "reads",
+   "label": "principia \u00b7 reads"
+  },
+  {
+   "id": "ops",
+   "label": "principia \u00b7 ops"
+  },
+  {
+   "id": "watch",
+   "label": "principia \u00b7 watchers"
+  },
+  {
+   "id": "tools",
+   "label": "tools/"
+  },
+  {
+   "id": "lit",
+   "label": "principia \u00b7 lit search"
+  },
+  {
+   "id": "litsrc",
+   "label": "principia/litsrc"
+  },
+  {
+   "id": "litkit",
+   "label": "principia/litkit"
+  },
+  {
+   "id": "index",
+   "label": "principia \u00b7 index"
+  },
+  {
+   "id": "wcorpus",
+   "label": "work/corpus"
+  },
+  {
+   "id": "wkg",
+   "label": "work/kg"
+  },
+  {
+   "id": "affine",
+   "label": "principia/affine"
+  },
+  {
+   "id": "controls",
+   "label": "principia/controls"
+  },
+  {
+   "id": "rest",
+   "label": "tests, research, docs"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "p",
+   "label": "./p",
+   "group": "entry",
+   "path": "p",
+   "files": [
+    "p"
+   ],
+   "lines": 3,
+   "n_functions": 0,
+   "longest_function": null,
+   "severity": "good",
+   "comment": "Three-line POSIX launcher: cd to the repo and exec python3 -I principia.py. Exactly as much as a front door needs. Keep it this dumb."
+  },
+  {
+   "id": "launcher",
+   "label": "principia.py",
+   "group": "entry",
+   "path": "principia.py",
+   "files": [
+    "principia.py",
+    "principia/__main__.py",
+    "principia/__init__.py"
+   ],
+   "lines": 18,
+   "n_functions": 0,
+   "longest_function": null,
+   "severity": "good",
+   "comment": "principia.py puts the repo root on sys.path (needed under -I) and calls cli.main. It does sys.exit(main()), so cli.main could simply return codes instead of calling sys.exit in every branch."
+  },
+  {
+   "id": "cli",
+   "label": "cli.py",
+   "group": "entry",
+   "path": "principia/cli.py",
+   "files": [
+    "principia/cli.py"
+   ],
+   "lines": 212,
+   "n_functions": 5,
+   "longest_function": "main (48 lines, principia/cli.py:160-207)",
+   "severity": "watch",
+   "comment": "The dispatcher: a SIMPLE table (command -> module, argv prefix) plus hand-written branches for parts, lib, note check, checkpoint, pub and pubsync. The table is a good, data-driven start for #377. But CLI verbs and module names differ (prior->corpus, corpus->corpus_refresh, watch->watchall, chatwatch->watch). checkpoint is 15 lines of git inline (192-201) with a hard-coded 'Claude Opus 5.5' trailer, and main never returns (return sys.exit(...)). The planned argparse front door should replace the hand branches, not add to them."
+  },
+  {
+   "id": "paths",
+   "label": "paths",
+   "group": "core",
+   "path": "principia/paths.py",
+   "files": [
+    "principia/paths.py"
+   ],
+   "lines": 186,
+   "n_functions": 9,
+   "longest_function": "_count (24 lines, principia/paths.py:115-138)",
+   "severity": "good",
+   "comment": "The most imported module (55 importers). It keeps per-checkout state apart from shared local data (data_root(): env, then main checkout via git, then this checkout) and explains why in the docstring. Nine modules still work out the repo root from __file__ themselves (config, gistbacklog, lit:3901, corpus_seed:141, controls/check:49): point them here."
+  },
+  {
+   "id": "config",
+   "label": "config",
+   "group": "core",
+   "path": "principia/config.py",
+   "files": [
+    "principia/config.py"
+   ],
+   "lines": 67,
+   "n_functions": 5,
+   "longest_function": "load (14 lines, principia/config.py:40-53)",
+   "severity": "ok",
+   "comment": "Small loader for principia.toml (user, project, maintainers). Fine. It imports paths and paths imports it back, which is the only cycle in core. A cheap fix is to move ROOT into paths only."
+  },
+  {
+   "id": "flags",
+   "label": "flags",
+   "group": "core",
+   "path": "principia/flags.py",
+   "files": [
+    "principia/flags.py"
+   ],
+   "lines": 332,
+   "n_functions": 15,
+   "longest_function": "main (39 lines, principia/flags.py:289-327)",
+   "severity": "good",
+   "comment": "Exemplary. Every PRINCIPIA_* variable is declared once with type, default, owner, decision, evidence and retire_when, and a test fails if any other file reads the environment. Correct by design: a wrong flag can't even be written down. Use this as the model for other cross-cutting rules (wake rules, HTTP policy)."
+  },
+  {
+   "id": "http",
+   "label": "http",
+   "group": "core",
+   "path": "principia/http.py",
+   "files": [
+    "principia/http.py"
+   ],
+   "lines": 80,
+   "n_functions": 6,
+   "longest_function": "request (19 lines, principia/http.py:51-69)",
+   "severity": "watch",
+   "comment": "Says 'The one HTTP client' and drops cookie/auth headers by construction, which is good. But it only serves the Principia API: lit.py has its own client (pacing, backoff, cache, lit.py:361-488), five modules call urlopen directly (ghsnap, corpus_seed, update_check, unified_export, litkit/snapshot_db), and there are 7 User-Agent strings. Make it true: one module per destination (Principia API, outside literature), with one UA."
+  },
+  {
+   "id": "api",
+   "label": "api",
+   "group": "core",
+   "path": "principia/api.py",
+   "files": [
+    "principia/api.py"
+   ],
+   "lines": 143,
+   "n_functions": 26,
+   "longest_function": "research_tracker (13 lines, principia/api.py:84-96)",
+   "severity": "good",
+   "comment": "26 thin functions, one per public Principia endpoint, each returning parsed JSON. Exactly the right shape: callers never build URLs. One unused function (file_raw)."
+  },
+  {
+   "id": "fileio",
+   "label": "fileio",
+   "group": "core",
+   "path": "principia/fileio.py",
+   "files": [
+    "principia/fileio.py"
+   ],
+   "lines": 38,
+   "n_functions": 2,
+   "longest_function": "locked (18 lines, principia/fileio.py:11-28)",
+   "severity": "watch",
+   "comment": "Correct flock plus atomic-write helpers, with a docstring that explains when no lock is needed (O_APPEND under 4 KB). But only 5 modules use it: 19 files do their own os.replace and 43 sites hand-parse jsonl. Add read_json(path, default) with a narrow except, plus write_json and read_jsonl, so new code has one obvious way."
+  },
+  {
+   "id": "guard",
+   "label": "guard",
+   "group": "core",
+   "path": "principia/guard.py",
+   "files": [
+    "principia/guard.py"
+   ],
+   "lines": 128,
+   "n_functions": 10,
+   "longest_function": "limit_memory (14 lines, principia/guard.py:49-62)",
+   "severity": "good",
+   "comment": "Memory cap and free-disk floor in 128 lines, used by long jobs. Small and does one thing. MEMORY_HINT is unused."
+  },
+  {
+   "id": "jobs",
+   "label": "jobs",
+   "group": "core",
+   "path": "principia/jobs.py",
+   "files": [
+    "principia/jobs.py"
+   ],
+   "lines": 312,
+   "n_functions": 17,
+   "longest_function": "main (66 lines, principia/jobs.py:242-307)",
+   "severity": "ok",
+   "comment": "The scoped job manager ('stop only what we started') is an excellent safety idea. The wrapper is a 40-line Python program in a string (WRAP, golfed: try: out=subprocess.run(...) on one line) run with -c, so ruff and the tests can't see inside it. Move it to principia/jobwrap.py and run that file instead."
+  },
+  {
+   "id": "init",
+   "label": "init",
+   "group": "core",
+   "path": "principia/init.py",
+   "files": [
+    "principia/init.py"
+   ],
+   "lines": 75,
+   "n_functions": 4,
+   "longest_function": "main (26 lines, principia/init.py:45-70)",
+   "severity": "good",
+   "comment": "Creates principia.toml interactively or with flags. Small and clear."
+  },
+  {
+   "id": "update_check",
+   "label": "update_check",
+   "group": "core",
+   "path": "principia/update_check.py",
+   "files": [
+    "principia/update_check.py"
+   ],
+   "lines": 155,
+   "n_functions": 14,
+   "longest_function": "daily (23 lines, principia/update_check.py:94-116)",
+   "severity": "ok",
+   "comment": "Once-a-day 'your checkout is behind' nudge after lit/prior. cli.run correctly wraps it so a hint never breaks a search. It has its own urlopen and its own UA: route it through the shared HTTP layer."
+  },
+  {
+   "id": "notefetch",
+   "label": "notefetch",
+   "group": "reads",
+   "path": "principia/notefetch.py",
+   "files": [
+    "principia/notefetch.py"
+   ],
+   "lines": 444,
+   "n_functions": 28,
+   "longest_function": "cmd_note (51 lines, principia/notefetch.py:262-312)",
+   "severity": "ok",
+   "comment": "Note reads through the public API with a cached-scan fallback. 444 lines and a 51-line cmd_note: fine. It hand-parses argv. Its utc() is identical to live.utc."
+  },
+  {
+   "id": "notecheck",
+   "label": "notecheck",
+   "group": "reads",
+   "path": "principia/notecheck.py",
+   "files": [
+    "principia/notecheck.py"
+   ],
+   "lines": 66,
+   "n_functions": 2,
+   "longest_function": "main (32 lines, principia/notecheck.py:30-61)",
+   "severity": "good",
+   "comment": "Offline pre-flight for a note post (title length, empty body, size). Small, focused, saves real mistakes."
+  },
+  {
+   "id": "notetop",
+   "label": "notetop",
+   "group": "reads",
+   "path": "principia/notetop.py",
+   "files": [
+    "principia/notetop.py"
+   ],
+   "lines": 232,
+   "n_functions": 11,
+   "longest_function": "main (33 lines, principia/notetop.py:195-227)",
+   "severity": "ok",
+   "comment": "Most-cited notes listing, sharing parsing with work/kg/notegraph.py. It has one of three pagerank implementations in the repo (also corpus and work/corpus/build_public). They are weighted variants, so check that they really differ before merging."
+  },
+  {
+   "id": "live",
+   "label": "live",
+   "group": "reads",
+   "path": "principia/live.py",
+   "files": [
+    "principia/live.py"
+   ],
+   "lines": 227,
+   "n_functions": 16,
+   "longest_function": "cmd_chat (35 lines, principia/live.py:138-172)",
+   "severity": "ok",
+   "comment": "Compact live views (changes, queue, chat, steer). Fine as is. Has its own opt() argv helper (one of five) and a utc() duplicate."
+  },
+  {
+   "id": "feed",
+   "label": "feed",
+   "group": "reads",
+   "path": "principia/feed.py",
+   "files": [
+    "principia/feed.py"
+   ],
+   "lines": 266,
+   "n_functions": 17,
+   "longest_function": "main (51 lines, principia/feed.py:211-261)",
+   "severity": "watch",
+   "comment": "Theorem feed and search. Its opt() mutates a module-global ARGV and raises IndexError when a flag comes last (feed.py:104-110), and it has a broad except Exception in 3 places. No direct test imports it. It will be replaced by #377's argparse anyway: don't polish it, but don't copy it either."
+  },
+  {
+   "id": "pj",
+   "label": "pj",
+   "group": "reads",
+   "path": "principia/pj.py",
+   "files": [
+    "principia/pj.py"
+   ],
+   "lines": 265,
+   "n_functions": 16,
+   "longest_function": "cmd_find (41 lines, principia/pj.py:143-183)",
+   "severity": "ok",
+   "comment": "Extractors for oversized MCP outputs that spilled to files. Useful. The name 'pj' is opaque (spill.py?). 5 open() calls without with, and 3 broad excepts."
+  },
+  {
+   "id": "leanfiles",
+   "label": "leanfiles",
+   "group": "reads",
+   "path": "principia/leanfiles.py",
+   "files": [
+    "principia/leanfiles.py"
+   ],
+   "lines": 386,
+   "n_functions": 21,
+   "longest_function": "parse (58 lines, principia/leanfiles.py:162-219)",
+   "severity": "good",
+   "comment": "Principia Lean files with a local cache, replacing hand-rolled curl+grep. It writes through a temp file (fixed after a race in #208). Its parse() is 58 lines, borderline but readable."
+  },
+  {
+   "id": "precheck",
+   "label": "precheck",
+   "group": "reads",
+   "path": "principia/precheck.py",
+   "files": [
+    "principia/precheck.py"
+   ],
+   "lines": 118,
+   "n_functions": 6,
+   "longest_function": "main (24 lines, principia/precheck.py:90-113)",
+   "severity": "ok",
+   "comment": "'Is this part still open, unreserved, lowered?' plus parts show. Small. Two broad excepts."
+  },
+  {
+   "id": "tracker",
+   "label": "tracker",
+   "group": "reads",
+   "path": "principia/tracker.py",
+   "files": [
+    "principia/tracker.py"
+   ],
+   "lines": 194,
+   "n_functions": 11,
+   "longest_function": "main (49 lines, principia/tracker.py:141-189)",
+   "severity": "ok",
+   "comment": "Research tracker views through the public API. Hand-parsed argv with a module-global ARGV. No direct test import."
+  },
+  {
+   "id": "begin",
+   "label": "begin",
+   "group": "ops",
+   "path": "principia/begin.py",
+   "files": [
+    "principia/begin.py"
+   ],
+   "lines": 168,
+   "n_functions": 11,
+   "longest_function": "main (43 lines, principia/begin.py:121-163)",
+   "severity": "ok",
+   "comment": "Worker registration into log/active.md under fileio.locked. Good use of the shared lock helper. begin and finish import each other (2-cycle): move the shared bits into a small ops/state module."
+  },
+  {
+   "id": "finish",
+   "label": "finish",
+   "group": "ops",
+   "path": "principia/finish.py",
+   "files": [
+    "principia/finish.py"
+   ],
+   "lines": 148,
+   "n_functions": 4,
+   "longest_function": "main (63 lines, principia/finish.py:81-143)",
+   "severity": "watch",
+   "comment": "One-shot end-of-worker bookkeeping. It shells out to its own CLI (finish.py:110 runs principia.py logrun add) instead of calling logrun.add(): a Python startup per call, and errors arrive as stderr text. A direct call is a two-line change."
+  },
+  {
+   "id": "logrun",
+   "label": "logrun",
+   "group": "ops",
+   "path": "principia/logrun.py",
+   "files": [
+    "principia/logrun.py"
+   ],
+   "lines": 176,
+   "n_functions": 8,
+   "longest_function": "summary (39 lines, principia/logrun.py:87-125)",
+   "severity": "ok",
+   "comment": "Cost log to workers.jsonl via ccusage. Fine. It has a nested utc() (a fifth date helper)."
+  },
+  {
+   "id": "cost",
+   "label": "cost",
+   "group": "ops",
+   "path": "principia/cost.py",
+   "files": [
+    "principia/cost.py"
+   ],
+   "lines": 264,
+   "n_functions": 15,
+   "longest_function": "resolve (36 lines, principia/cost.py:122-157)",
+   "severity": "ok",
+   "comment": "Spend for one worker from one transcript read. Clean. newest_active_worker is unused."
+  },
+  {
+   "id": "backlog",
+   "label": "backlog",
+   "group": "ops",
+   "path": "principia/backlog.py",
+   "files": [
+    "principia/backlog.py"
+   ],
+   "lines": 135,
+   "n_functions": 8,
+   "longest_function": "_main (56 lines, principia/backlog.py:75-130)",
+   "severity": "watch",
+   "comment": "Backlog store plus generated BACKLOG.md, under fileio.locked: good. Its main() body is byte-for-byte identical to lines.main(). Both should call one helper for the 'store plus render' pattern."
+  },
+  {
+   "id": "lines",
+   "label": "lines",
+   "group": "ops",
+   "path": "principia/lines.py",
+   "files": [
+    "principia/lines.py"
+   ],
+   "lines": 117,
+   "n_functions": 6,
+   "longest_function": "_main (34 lines, principia/lines.py:79-112)",
+   "severity": "watch",
+   "comment": "Research-line verdicts and skip lists. Same store/render pattern as backlog, and an identical main() body. Merge the shared part into one small helper (third copy rule: watchnotes is the third)."
+  },
+  {
+   "id": "gistbacklog",
+   "label": "gistbacklog",
+   "group": "ops",
+   "path": "principia/gistbacklog.py",
+   "files": [
+    "principia/gistbacklog.py"
+   ],
+   "lines": 72,
+   "n_functions": 4,
+   "longest_function": "render (26 lines, principia/gistbacklog.py:26-51)",
+   "severity": "ok",
+   "comment": "Renders backlog.json to the public gist. Two open() calls without with. Works out the repo root from __file__ (use paths.ROOT). No direct test."
+  },
+  {
+   "id": "pub",
+   "label": "pub",
+   "group": "ops",
+   "path": "principia/pub.py",
+   "files": [
+    "principia/pub.py"
+   ],
+   "lines": 96,
+   "n_functions": 5,
+   "longest_function": "run (27 lines, principia/pub.py:52-78)",
+   "severity": "good",
+   "comment": "pubsync + check + commit + push of the export in one command that prints one line and refuses on any check failure. Safe by default."
+  },
+  {
+   "id": "watch",
+   "label": "watch (chat)",
+   "group": "watch",
+   "path": "principia/watch.py",
+   "files": [
+    "principia/watch.py"
+   ],
+   "lines": 256,
+   "n_functions": 14,
+   "longest_function": "check (58 lines, principia/watch.py:84-141)",
+   "severity": "watch",
+   "comment": "Chat watcher, which the CLI calls 'chatwatch' (watch runs watchall). 6 unannotated except Exception, and state loads that silently reset to {} on any error. Use fileio.read_json with a narrow except and one stderr line."
+  },
+  {
+   "id": "watchall",
+   "label": "watchall",
+   "group": "watch",
+   "path": "principia/watchall.py",
+   "files": [
+    "principia/watchall.py"
+   ],
+   "lines": 219,
+   "n_functions": 10,
+   "longest_function": "_main (72 lines, principia/watchall.py:143-214)",
+   "severity": "watch",
+   "comment": "Runs chat and part watchers together. One of three is_urgent() functions (with waitland and watchd), which have drifted: only watchd ignores the user's own human-chat posts and 'Joined this shared part' notices. 5 broad excepts. Put the wake rule in one module (wake.py) and call it from all three."
+  },
+  {
+   "id": "watchd",
+   "label": "watchd",
+   "group": "watch",
+   "path": "principia/watchd.py",
+   "files": [
+    "principia/watchd.py"
+   ],
+   "lines": 359,
+   "n_functions": 21,
+   "longest_function": "main (78 lines, principia/watchd.py:277-354)",
+   "severity": "watch",
+   "comment": "The v2 never-exiting poller ('[prototype]'), running beside v1 (watchall + watch + partwatch). Building new beside old is right, but now set the end date for v1. main is 78 lines. pid_alive is identical to stophook's copy. Its is_urgent has the newest rules: make it the shared one."
+  },
+  {
+   "id": "partwatch",
+   "label": "partwatch",
+   "group": "watch",
+   "path": "principia/partwatch.py",
+   "files": [
+    "principia/partwatch.py"
+   ],
+   "lines": 353,
+   "n_functions": 17,
+   "longest_function": "main (88 lines, principia/partwatch.py:210-297)",
+   "severity": "fix",
+   "comment": "The densest except-Exception module: 11 unannotated broad excepts, several turning a corrupt state file into {} without a word (partwatch.py:167, :220, :323). main is 88 lines. This is where 'silence is not good news' applies most: a reset state file re-reports every part. Narrow the excepts and log one line when state can't be read."
+  },
+  {
+   "id": "waitland",
+   "label": "waitland",
+   "group": "watch",
+   "path": "principia/waitland.py",
+   "files": [
+    "principia/waitland.py"
+   ],
+   "lines": 350,
+   "n_functions": 17,
+   "longest_function": "wait_check (52 lines, principia/waitland.py:188-239)",
+   "severity": "watch",
+   "comment": "Waits for a check or landing, then exits with one line. 10 unannotated broad excepts (waitland.py:49, :55, :101, :122, :130, ...) and its own is_urgent. The function sizes are fine. The error handling is what needs a pass."
+  },
+  {
+   "id": "watchnotes",
+   "label": "watchnotes",
+   "group": "watch",
+   "path": "principia/watchnotes.py",
+   "files": [
+    "principia/watchnotes.py"
+   ],
+   "lines": 90,
+   "n_functions": 4,
+   "longest_function": "main (42 lines, principia/watchnotes.py:44-85)",
+   "severity": "ok",
+   "comment": "Watch list for our posted notes. Small, the third 'json store' module next to backlog and lines."
+  },
+  {
+   "id": "inbox",
+   "label": "inbox",
+   "group": "watch",
+   "path": "principia/inbox.py",
+   "files": [
+    "principia/inbox.py"
+   ],
+   "lines": 184,
+   "n_functions": 9,
+   "longest_function": "rewake (38 lines, principia/inbox.py:118-155)",
+   "severity": "ok",
+   "comment": "Reads watchd's event inbox with a cursor. Small. 4 except-pass blocks. Part of the v2 watcher pair."
+  },
+  {
+   "id": "stophook",
+   "label": "stophook",
+   "group": "watch",
+   "path": "principia/stophook.py",
+   "files": [
+    "principia/stophook.py"
+   ],
+   "lines": 97,
+   "n_functions": 5,
+   "longest_function": "main (30 lines, principia/stophook.py:63-92)",
+   "severity": "ok",
+   "comment": "Stop hook refusing to end the turn with no watcher running. Pidfile first, pgrep -f fallback. pid_alive is duplicated in watchd. Fine otherwise."
+  },
+  {
+   "id": "stale",
+   "label": "stale",
+   "group": "watch",
+   "path": "principia/stale.py",
+   "files": [
+    "principia/stale.py"
+   ],
+   "lines": 77,
+   "n_functions": 4,
+   "longest_function": "main (29 lines, principia/stale.py:44-72)",
+   "severity": "good",
+   "comment": "Lists stuck background shells via ps/lsof. Small and scoped to listing, with --kill explicit."
+  },
+  {
+   "id": "lit",
+   "label": "lit.py",
+   "group": "lit",
+   "path": "principia/lit.py",
+   "files": [
+    "principia/lit.py"
+   ],
+   "lines": 4480,
+   "n_functions": 247,
+   "longest_function": "main (475 lines, principia/lit.py:4005-4479)",
+   "severity": "fix",
+   "comment": "4,480 lines, 247 functions, 15% of the package, and growing (3,651 on 15 Dec). main is 475 lines at complexity 109, with one argparse of ~50 flags shared by ~30 sources. About 1,500 lines of source adapters (842-2766) belong in litsrc/, whose base class already has the hook (fetch_hits). 134 test monkeypatches on lit.* internals pin it in place. Move one source family at a time with its tests, and add a line-count ratchet today."
+  },
+  {
+   "id": "lit_cover",
+   "label": "lit_cover",
+   "group": "lit",
+   "path": "principia/lit_cover.py",
+   "files": [
+    "principia/lit_cover.py"
+   ],
+   "lines": 411,
+   "n_functions": 23,
+   "longest_function": "sync_all (62 lines, principia/lit_cover.py:349-410)",
+   "severity": "ok",
+   "comment": "Coverage footer, lit sync and hit normalising. 411 lines, sync_all at 62. Holds SourceResult, which litsrc re-exports, so it sits in an odd middle layer. Move SourceResult into litsrc/base."
+  },
+  {
+   "id": "atlas",
+   "label": "atlas",
+   "group": "lit",
+   "path": "principia/atlas.py",
+   "files": [
+    "principia/atlas.py"
+   ],
+   "lines": 259,
+   "n_functions": 16,
+   "longest_function": "records (60 lines, principia/atlas.py:152-211)",
+   "severity": "ok",
+   "comment": "anton's atlas of sufficient conditions as a lit source. Imports lit and lit imports it back (2-cycle). records() is 60 lines. It would sit naturally in litsrc/ as a local source."
+  },
+  {
+   "id": "aac",
+   "label": "aac",
+   "group": "lit",
+   "path": "principia/aac.py",
+   "files": [
+    "principia/aac.py"
+   ],
+   "lines": 366,
+   "n_functions": 15,
+   "longest_function": "build_cards (59 lines, principia/aac.py:264-322)",
+   "severity": "ok",
+   "comment": "Alpoge-Anonymous-Claude Lean results as cards. read_cards() is identical to stacks.read_cards(). Another card-file source that fits litsrc.CardFile."
+  },
+  {
+   "id": "stacks",
+   "label": "stacks",
+   "group": "lit",
+   "path": "principia/stacks.py",
+   "files": [
+    "principia/stacks.py"
+   ],
+   "lines": 401,
+   "n_functions": 22,
+   "longest_function": "extract_decls (48 lines, principia/stacks.py:125-172)",
+   "severity": "ok",
+   "comment": "Stacks Project plus AxiomMath Lean join. 401 lines, clean sections. Shares read_cards with aac: one CardFile helper."
+  },
+  {
+   "id": "ghsnap",
+   "label": "ghsnap",
+   "group": "lit",
+   "path": "principia/ghsnap.py",
+   "files": [
+    "principia/ghsnap.py"
+   ],
+   "lines": 340,
+   "n_functions": 17,
+   "longest_function": "incremental (65 lines, principia/ghsnap.py:256-320)",
+   "severity": "watch",
+   "comment": "Streams GitHub tarballs and swaps them in atomically: a good design. It uses lit.UA and its own urlopen (ghsnap.py:37), which makes the lit<->ghsnap import cycle. Move to the shared fetch module."
+  },
+  {
+   "id": "cards",
+   "label": "cards, card_lane",
+   "group": "lit",
+   "path": "principia/cards.py",
+   "files": [
+    "principia/cards.py",
+    "principia/card_lane.py"
+   ],
+   "lines": 236,
+   "n_functions": 14,
+   "longest_function": "matches (29 lines, principia/cards.py:96-124)",
+   "severity": "ok",
+   "comment": "Result cards and the claim-sentence lane (#354). Small. corpus imports card_lane and card_lane imports corpus (2-cycle). These are ranking inputs, yet they don't trigger the eval gate."
+  },
+  {
+   "id": "lithelpers",
+   "label": "query helpers (4)",
+   "group": "lit",
+   "path": "principia/intent.py",
+   "files": [
+    "principia/intent.py",
+    "principia/jargon.py",
+    "principia/ontopic.py",
+    "principia/numtok.py"
+   ],
+   "lines": 403,
+   "n_functions": 24,
+   "longest_function": "numbers (53 lines, principia/numtok.py:117-169)",
+   "severity": "watch",
+   "comment": "intent, jargon, ontopic, numtok: small, well-named query helpers that unified and corpus call while ranking. None of them triggers the pre-commit eval gate (its path regex predates them), so a ranking change here skips the 'no eval row may drop' check."
+  },
+  {
+   "id": "library",
+   "label": "libadd, librender",
+   "group": "lit",
+   "path": "principia/libadd.py",
+   "files": [
+    "principia/libadd.py",
+    "principia/librender.py"
+   ],
+   "lines": 240,
+   "n_functions": 10,
+   "longest_function": "main (39 lines, principia/libadd.py:53-91)",
+   "severity": "ok",
+   "comment": "libadd (add a paper, OCR via Swift) and librender (PDF pages to PNG). Test seams are injected run= parameters, which is nicer than module-global patching. corpus.py:608 runs './p lib add' as a subprocess instead of calling libadd."
+  },
+  {
+   "id": "litsrc_reg",
+   "label": "registry, dispatch",
+   "group": "litsrc",
+   "path": "principia/litsrc/__init__.py",
+   "files": [
+    "principia/litsrc/__init__.py",
+    "principia/litsrc/dispatch.py"
+   ],
+   "lines": 67,
+   "n_functions": 6,
+   "longest_function": "run_many (17 lines, principia/litsrc/dispatch.py:19-35)",
+   "severity": "good",
+   "comment": "Registry of Source instances in a fixed order (tests check it equals lit.SOURCES) and a parallel runner where nothing raises. Small and clear. dispatch.run_many reaches back into lit._fan_out (an upward import): move _fan_out here."
+  },
+  {
+   "id": "litsrc_base",
+   "label": "base (Source)",
+   "group": "litsrc",
+   "path": "principia/litsrc/base.py",
+   "files": [
+    "principia/litsrc/base.py"
+   ],
+   "lines": 230,
+   "n_functions": 15,
+   "longest_function": "cid_of (28 lines, principia/litsrc/base.py:58-85)",
+   "severity": "good",
+   "comment": "The Source interface: metadata as class attributes, results instead of exceptions, family mixins (LiveApi, CloneGrep, CardFile, CachedIndex). This is the clean boundary lit.py should shrink into. The docstring already admits the gap honestly."
+  },
+  {
+   "id": "litsrc_src",
+   "label": "sources (5 files)",
+   "group": "litsrc",
+   "path": "principia/litsrc/live.py",
+   "files": [
+    "principia/litsrc/live.py",
+    "principia/litsrc/gh.py",
+    "principia/litsrc/local.py",
+    "principia/litsrc/docs.py",
+    "principia/litsrc/seen.py"
+   ],
+   "lines": 696,
+   "n_functions": 21,
+   "longest_function": "records (29 lines, principia/litsrc/local.py:44-72)",
+   "severity": "ok",
+   "comment": "One class per source with metadata and a docstring of quirks. Most still delegate the actual fetch to lit.src_* functions. As each family moves its implementation here, this grows and lit.py shrinks."
+  },
+  {
+   "id": "litkit_text",
+   "label": "text kit (4 files)",
+   "group": "litkit",
+   "path": "principia/litkit/",
+   "files": [
+    "principia/litkit/idents.py",
+    "principia/litkit/qparse.py",
+    "principia/litkit/textfold.py",
+    "principia/litkit/curie.py",
+    "principia/litkit/__init__.py"
+   ],
+   "lines": 856,
+   "n_functions": 69,
+   "longest_function": "parse (56 lines, principia/litkit/qparse.py:50-105)",
+   "severity": "good",
+   "comment": "The reusable core (idents, qparse, textfold, curie): typed, ty-clean, with boundary tests and a README. Exactly the 'contain, then clean inside' result. Watch out: changes here don't trigger the eval gate, and internal code still imports these through the old shims."
+  },
+  {
+   "id": "litkit_cred",
+   "label": "credibility",
+   "group": "litkit",
+   "path": "principia/litkit/credibility.py",
+   "files": [
+    "principia/litkit/credibility.py"
+   ],
+   "lines": 186,
+   "n_functions": 6,
+   "longest_function": "claims_full_proof (17 lines, principia/litkit/credibility.py:65-81)",
+   "severity": "good",
+   "comment": "The full-proof-claim and venue rules, in one place, typed. work/corpus/build_public.py still carries a dead older copy of claims_full_proof plus its five regexes (lines 43-95). Delete that copy so nobody edits the wrong one."
+  },
+  {
+   "id": "litkit_snap",
+   "label": "snapshot_db",
+   "group": "litkit",
+   "path": "principia/litkit/snapshot_db.py",
+   "files": [
+    "principia/litkit/snapshot_db.py",
+    "principia/litkit/jsonschema_lite.py"
+   ],
+   "lines": 354,
+   "n_functions": 21,
+   "longest_function": "build (62 lines, principia/litkit/snapshot_db.py:203-264)",
+   "severity": "ok",
+   "comment": "Snapshot download into sqlite plus a 37-line JSON-Schema validator. Fine. Its own urlopen with UA 'snapshot_to_sqlite'. Its union-find find() is copied verbatim in unified.py:1101."
+  },
+  {
+   "id": "shims",
+   "label": "old-path shims (4)",
+   "group": "litkit",
+   "path": "principia/credibility.py",
+   "files": [
+    "principia/credibility.py",
+    "principia/idents.py",
+    "principia/qparse.py",
+    "principia/textfold.py"
+   ],
+   "lines": 20,
+   "n_functions": 0,
+   "longest_function": null,
+   "severity": "watch",
+   "comment": "Four 5-line modules that alias principia.X to principia.litkit.X via sys.modules, so old imports and monkeypatches keep working. Good migration scaffolding. But internal code still uses them (unified.py:39, idents via 9 files). Repoint internal imports now and give the shims a removal date."
+  },
+  {
+   "id": "corpus",
+   "label": "corpus",
+   "group": "index",
+   "path": "principia/corpus.py",
+   "files": [
+    "principia/corpus.py"
+   ],
+   "lines": 1223,
+   "n_functions": 71,
+   "longest_function": "prior_main (86 lines, principia/corpus.py:1121-1206)",
+   "severity": "watch",
+   "comment": "1,223 lines mixing the old pure-Python BM25 index, citation hops, the public-clone rebuild and prior. It sits in five 2-cycles (lit, unified, internal_prior, prior_sweep, card_lane) held apart by ~30 function-local imports. corpus.py:608 shells out to ./p lib add. Once the loser-kept engine retires, split along its section comments."
+  },
+  {
+   "id": "corpus_fts",
+   "label": "corpus_fts",
+   "group": "index",
+   "path": "principia/corpus_fts.py",
+   "files": [
+    "principia/corpus_fts.py"
+   ],
+   "lines": 296,
+   "n_functions": 15,
+   "longest_function": "build (62 lines, principia/corpus_fts.py:164-225)",
+   "severity": "ok",
+   "comment": "SQLite FTS5 over records and paper bodies. Self-contained. Its __del__ is identical to unified's. Closing connections explicitly (context manager) beats __del__ in a suite that errors on ResourceWarning."
+  },
+  {
+   "id": "corpus_refresh",
+   "label": "corpus_refresh",
+   "group": "index",
+   "path": "principia/corpus_refresh.py",
+   "files": [
+    "principia/corpus_refresh.py"
+   ],
+   "lines": 508,
+   "n_functions": 31,
+   "longest_function": "refresh (104 lines, principia/corpus_refresh.py:377-480)",
+   "severity": "watch",
+   "comment": "The nightly corpus refresh, with a good staging design: a failed step never half-writes. But the steps are work/corpus/*.py scripts run by path (corpus_refresh.py:173), outside ruff, ty and the eval gate. refresh() is 104 lines. Bring those scripts into the package and call them as functions."
+  },
+  {
+   "id": "corpus_seed",
+   "label": "corpus_seed",
+   "group": "index",
+   "path": "principia/corpus_seed.py",
+   "files": [
+    "principia/corpus_seed.py"
+   ],
+   "lines": 387,
+   "n_functions": 18,
+   "longest_function": "seed (107 lines, principia/corpus_seed.py:252-358)",
+   "severity": "watch",
+   "comment": "Adds known papers by id. seed() is 107 lines. It has its own urlopen (corpus_seed.py:120) and runs work/corpus/oa.py by path (:141). corpus_seed and corpus_refresh import each other. Same fix as corpus_refresh."
+  },
+  {
+   "id": "unified",
+   "label": "unified.py",
+   "group": "index",
+   "path": "principia/unified.py",
+   "files": [
+    "principia/unified.py"
+   ],
+   "lines": 2124,
+   "n_functions": 119,
+   "longest_function": "_search (98 lines, principia/unified.py:1602-1699)",
+   "severity": "watch",
+   "comment": "2,124 lines but tidy: Builder and Index classes, labelled sections (text, signals, internal sources, build, search, output, callers). The longest method is 98 (_search). It is the hub of the search-core cycles (corpus, internal_prior, unified_export, unified_parts). Fine for now. Give it a layer and split it along its sections if it keeps growing."
+  },
+  {
+   "id": "unified_parts",
+   "label": "unified_parts",
+   "group": "index",
+   "path": "principia/unified_parts.py",
+   "files": [
+    "principia/unified_parts.py"
+   ],
+   "lines": 337,
+   "n_functions": 22,
+   "longest_function": "rec_scores (26 lines, principia/unified_parts.py:228-253)",
+   "severity": "ok",
+   "comment": "The partitioned (v2) index behind PRINCIPIA_INDEX, 'undecided'. Clean, small functions. unified imports it and it imports unified. Decide the experiment, then fold it in or delete it."
+  },
+  {
+   "id": "unified_export",
+   "label": "unified_export",
+   "group": "index",
+   "path": "principia/unified_export.py",
+   "files": [
+    "principia/unified_export.py"
+   ],
+   "lines": 731,
+   "n_functions": 37,
+   "longest_function": "import_snapshot (97 lines, principia/unified_export.py:383-479)",
+   "severity": "ok",
+   "comment": "Public snapshot export and import. import_snapshot is 97 lines. Its own urlopen and UA. It imports update_check and unified_hf both ways (2-cycles)."
+  },
+  {
+   "id": "unified_hf",
+   "label": "unified_hf",
+   "group": "index",
+   "path": "principia/unified_hf.py",
+   "files": [
+    "principia/unified_hf.py"
+   ],
+   "lines": 304,
+   "n_functions": 16,
+   "longest_function": "export_hf (43 lines, principia/unified_hf.py:261-303)",
+   "severity": "good",
+   "comment": "Prepares the Hugging Face dataset folder locally, and uploads nothing (upload needs the user's approval, by design). Small functions."
+  },
+  {
+   "id": "internal_prior",
+   "label": "internal_prior",
+   "group": "index",
+   "path": "principia/internal_prior.py",
+   "files": [
+    "principia/internal_prior.py"
+   ],
+   "lines": 724,
+   "n_functions": 38,
+   "longest_function": "sweep (60 lines, principia/internal_prior.py:636-695)",
+   "severity": "ok",
+   "comment": "'Has an earlier note by someone else said this?' 724 lines, sweep 60. Two-way imports with corpus, unified and notefetch. PRINCIPIA_PRIOR_ENGINE marks its old sqlite path loser-kept: retiring it deletes code."
+  },
+  {
+   "id": "prior_sweep",
+   "label": "prior_sweep",
+   "group": "index",
+   "path": "principia/prior_sweep.py",
+   "files": [
+    "principia/prior_sweep.py"
+   ],
+   "lines": 435,
+   "n_functions": 25,
+   "longest_function": "sweep (80 lines, principia/prior_sweep.py:268-347)",
+   "severity": "ok",
+   "comment": "Ranks every new note against the corpus. sweep is 80 lines. 6 broad excepts. Reasonable. Its two-way import with corpus should become one-way (pipelines above engines)."
+  },
+  {
+   "id": "rosetta",
+   "label": "rosetta",
+   "group": "index",
+   "path": "principia/rosetta.py",
+   "files": [
+    "principia/rosetta.py"
+   ],
+   "lines": 533,
+   "n_functions": 26,
+   "longest_function": "lint_text (63 lines, principia/rosetta.py:361-423)",
+   "severity": "good",
+   "comment": "Terminology tool over docs/ROSETTA.md: lookup, dump, lint. One 63-line function (lint_text). Self-contained."
+  },
+  {
+   "id": "affine_cli",
+   "label": "cli",
+   "group": "affine",
+   "path": "principia/affine/cli.py",
+   "files": [
+    "principia/affine/cli.py"
+   ],
+   "lines": 302,
+   "n_functions": 2,
+   "longest_function": "main (233 lines, principia/affine/cli.py:32-264)",
+   "severity": "ok",
+   "comment": "argparse subparsers with flat if a.cmd == ... dispatch. main is 233 lines, but they're declarations, which are long and harmless. This is the template the #377 front door can copy. Two open() calls without with (205, 224)."
+  },
+  {
+   "id": "affine_engine",
+   "label": "engine (10 files)",
+   "group": "affine",
+   "path": "principia/affine/forest.py",
+   "files": [
+    "principia/affine/forest.py",
+    "principia/affine/ray.py",
+    "principia/affine/maps.py",
+    "principia/affine/config.py",
+    "principia/affine/mapforest.py",
+    "principia/affine/labels.py",
+    "principia/affine/forms.py",
+    "principia/affine/pools.py",
+    "principia/affine/sieve.py",
+    "principia/affine/__init__.py"
+   ],
+   "lines": 1746,
+   "n_functions": 118,
+   "longest_function": "py_forest (96 lines, principia/affine/forest.py:77-172)",
+   "severity": "good",
+   "comment": "Forest, ray, maps, labels and pools with C fast paths (forest.c) and pure-Python references, per the 'fast + stdlib' rule. Walled off: nothing outside affine imports its insides. py_forest is 96 lines, a hot loop where length is acceptable."
+  },
+  {
+   "id": "affine_ternary",
+   "label": "ternary (3)",
+   "group": "affine",
+   "path": "principia/affine/ternary.py",
+   "files": [
+    "principia/affine/ternary.py",
+    "principia/affine/ternary_gen.py",
+    "principia/affine/ternary_paired.py"
+   ],
+   "lines": 892,
+   "n_functions": 54,
+   "longest_function": "gen_cell (119 lines, principia/affine/ternary_gen.py:83-201)",
+   "severity": "ok",
+   "comment": "Ternary generators with a C core. gen_cell is 119 lines with two globals. ternary_paired opens three files without with. Contained, so clean it when you next touch it."
+  },
+  {
+   "id": "affine_pairs",
+   "label": "pairs, contacts",
+   "group": "affine",
+   "path": "principia/affine/pairs.py",
+   "files": [
+    "principia/affine/pairs.py",
+    "principia/affine/contacts.py"
+   ],
+   "lines": 495,
+   "n_functions": 30,
+   "longest_function": "_py_search (109 lines, principia/affine/pairs.py:91-199)",
+   "severity": "ok",
+   "comment": "Pairs search (C plus a Python reference); _py_search is 109 lines with a nested 91-line rec(). It's a reference implementation, so readability matters more than in the C path: split rec out."
+  },
+  {
+   "id": "affine_checks",
+   "label": "checks, export (4)",
+   "group": "affine",
+   "path": "principia/affine/checks.py",
+   "files": [
+    "principia/affine/checks.py",
+    "principia/affine/export.py",
+    "principia/affine/estimate.py",
+    "principia/affine/lean.py"
+   ],
+   "lines": 626,
+   "n_functions": 30,
+   "longest_function": "check_export (144 lines, principia/affine/export.py:163-306)",
+   "severity": "watch",
+   "comment": "Replay and the strict check-export verifier. check_export is 144 lines at complexity 47, the second most complex function in the repo. It is a verifier of foreign packages, so every branch is a rule: list the rules as a table of named checks."
+  },
+  {
+   "id": "controls_cli",
+   "label": "cli",
+   "group": "controls",
+   "path": "principia/controls/cli.py",
+   "files": [
+    "principia/controls/cli.py",
+    "principia/controls/__main__.py",
+    "principia/controls/__init__.py"
+   ],
+   "lines": 262,
+   "n_functions": 8,
+   "longest_function": "main (110 lines, principia/controls/cli.py:140-249)",
+   "severity": "good",
+   "comment": "argparse subparsers for the cheap-test controls: a clean CLI with a 110-line main of declarations. Same template as affine."
+  },
+  {
+   "id": "controls_core",
+   "label": "core (4 files)",
+   "group": "controls",
+   "path": "principia/controls/check.py",
+   "files": [
+    "principia/controls/check.py",
+    "principia/controls/checks.py",
+    "principia/controls/registry.py",
+    "principia/controls/worlds.py"
+   ],
+   "lines": 541,
+   "n_functions": 32,
+   "longest_function": "rational_cycle (28 lines, principia/controls/checks.py:13-40)",
+   "severity": "good",
+   "comment": "Registry of controls and worlds with small functions (longest 28). Clean. controls.worlds has no direct test import."
+  },
+  {
+   "id": "controls_adapters",
+   "label": "adapters, mapred",
+   "group": "controls",
+   "path": "principia/controls/adapters.py",
+   "files": [
+    "principia/controls/adapters.py",
+    "principia/controls/mapred.py"
+   ],
+   "lines": 737,
+   "n_functions": 43,
+   "longest_function": "map_chain (49 lines, principia/controls/adapters.py:285-333)",
+   "severity": "ok",
+   "comment": "Adapters from candidate formats to controls: 617 lines of many small mappers (longest 49). Fine. mapred runs cells as subprocesses with chunking, as AGENTS.md asks."
+  },
+  {
+   "id": "tools_shims",
+   "label": "wrappers (17)",
+   "group": "tools",
+   "path": "tools/watch.py",
+   "files": [
+    "tools/backlog.py",
+    "tools/begin.py",
+    "tools/feed.py",
+    "tools/finish.py",
+    "tools/libadd.py",
+    "tools/lines.py",
+    "tools/logrun.py",
+    "tools/notefetch.py",
+    "tools/partwatch.py",
+    "tools/pj.py",
+    "tools/precheck.py",
+    "tools/stale.py",
+    "tools/tracker.py",
+    "tools/waitland.py",
+    "tools/watch.py",
+    "tools/watchall.py",
+    "tools/watchnotes.py"
+   ],
+   "lines": 187,
+   "n_functions": 0,
+   "longest_function": null,
+   "severity": "watch",
+   "comment": "17 eleven-line wrappers kept so 'python3 -I tools/x.py' still works (docs call ~30 tool paths). Fine scaffolding, but scaffolding should come down: once #377 lands and the docs say ./p, delete them on a date written in their docstring."
+  },
+  {
+   "id": "tools_eval",
+   "label": "lit_eval, prior_eval",
+   "group": "tools",
+   "path": "tools/lit_eval.py",
+   "files": [
+    "tools/lit_eval.py",
+    "tools/prior_eval.py"
+   ],
+   "lines": 664,
+   "n_functions": 40,
+   "longest_function": "main (69 lines, tools/lit_eval.py:415-483)",
+   "severity": "good",
+   "comment": "lit_eval.py is the merge gate for ranking ('no eval row may drop'). prior_eval scores prior. The gate itself is a strong idea. Its trigger in the pre-commit hook is the weak part (see git hooks)."
+  },
+  {
+   "id": "tools_eval2",
+   "label": "lit_eval2",
+   "group": "tools",
+   "path": "tools/lit_eval2.py",
+   "files": [
+    "tools/lit_eval2.py"
+   ],
+   "lines": 1224,
+   "n_functions": 80,
+   "longest_function": "main (100 lines, tools/lit_eval2.py:1120-1219)",
+   "severity": "ok",
+   "comment": "Eval v2: sampled queries, pooled rankers, graded judgements, nDCG and paired tests. 1,224 lines in one script with 15 subcommands, main 100 lines. It's an eval program, not a tool: it could live as principia/eval/ under 'p eval' (#377). Two evals side by side need an end date for one."
+  },
+  {
+   "id": "tools_hooks",
+   "label": "git hooks",
+   "group": "tools",
+   "path": "tools/hooks/",
+   "files": [
+    "tools/hooks/pre-commit",
+    "tools/hooks/pre-commit-export",
+    "tools/install_hooks.sh",
+    "tools/install_export_hooks.sh"
+   ],
+   "lines": 98,
+   "n_functions": 0,
+   "longest_function": null,
+   "severity": "fix",
+   "comment": "The pre-commit hook carries real incident lessons (it clears git env vars and refuses absolute symlinks), which is great. Two holes: (1) the eval gate's path regex predates the litkit move, so litkit/*, intent, numtok, jargon, cards and card_lane skip it, and it still names a deleted bm25f.py; (2) ruff and ty aren't in the main .venv, so lint is 'skipped' on every commit there. Derive the gate from the import graph and fail when a locked linter is missing."
+  },
+  {
+   "id": "tools_scripts",
+   "label": "sh / swift / js",
+   "group": "tools",
+   "path": "tools/",
+   "files": [
+    "tools/pubsync.sh",
+    "tools/pubcheck.sh",
+    "tools/publish_index.sh",
+    "tools/sparse.sh",
+    "tools/ocr.swift",
+    "tools/render.swift",
+    "tools/pdf2txt.js",
+    "tools/agent_row.py",
+    "tools/update_slow.py"
+   ],
+   "lines": 395,
+   "n_functions": 2,
+   "longest_function": "main (22 lines, tools/update_slow.py:36-57)",
+   "severity": "ok",
+   "comment": "Shell, Swift and JS helpers (pubsync, pubcheck, publish_index, OCR and render via PDFKit, pdf2txt). Each is reasonable. They are macOS-only paths, and the Python side calls them by path. Fine as tools/ assets."
+  },
+  {
+   "id": "wc_pipeline",
+   "label": "pipeline (9)",
+   "group": "wcorpus",
+   "path": "work/corpus/",
+   "files": [
+    "work/corpus/fresh.py",
+    "work/corpus/merge_fresh.py",
+    "work/corpus/build_index.py",
+    "work/corpus/build_public.py",
+    "work/corpus/new_digest.py",
+    "work/corpus/snow.py",
+    "work/corpus/snow_new.py",
+    "work/corpus/seed_build.py",
+    "work/corpus/seed_resolve.py"
+   ],
+   "lines": 969,
+   "n_functions": 78,
+   "longest_function": "main (71 lines, work/corpus/build_public.py:222-292)",
+   "severity": "fix",
+   "comment": "The nightly corpus refresh steps (fresh, merge_fresh, build_index, build_public, new_digest, snow*, seed_*), run by corpus_refresh as scripts by path, and excluded from ruff and ty because they live in work/. build_public.py keeps a dead copy of claims_full_proof (43-95) beside the call into litkit's. lit.py loads new_digest.py with spec_from_file_location. This is production code on the fattest path you have: move it into the package."
+  },
+  {
+   "id": "wc_fetch",
+   "label": "fetch, oa, ingest",
+   "group": "wcorpus",
+   "path": "work/corpus/fetch.py",
+   "files": [
+    "work/corpus/fetch.py",
+    "work/corpus/oa.py",
+    "work/corpus/extract.py",
+    "work/corpus/ingest.py",
+    "work/corpus/ids.py"
+   ],
+   "lines": 204,
+   "n_functions": 14,
+   "longest_function": "main (26 lines, work/corpus/fetch.py:34-59)",
+   "severity": "watch",
+   "comment": "Open-access PDF fetch and ingest. fetch.py is golfed (multi-imports on one line, one-letter names) and its http() swallows every error with except Exception: time.sleep(4). Its own UA and pacing duplicate lit's. Fine for a one-off, not for something corpus_seed runs."
+  },
+  {
+   "id": "wc_liblink",
+   "label": "library_link",
+   "group": "wcorpus",
+   "path": "work/corpus/library_link.py",
+   "files": [
+    "work/corpus/library_link.py"
+   ],
+   "lines": 385,
+   "n_functions": 21,
+   "longest_function": "match_folders (66 lines, work/corpus/library_link.py:134-199)",
+   "severity": "ok",
+   "comment": "Links library folders to corpus records. match_folders is 66 lines. It has its own read_jsonl/write_jsonl and get_json (copies of helpers that exist in principia). Imports principia.corpus."
+  },
+  {
+   "id": "kg",
+   "label": "kg site build",
+   "group": "wkg",
+   "path": "work/kg/",
+   "files": [
+    "work/kg/build_data.py",
+    "work/kg/build_site.py",
+    "work/kg/fetch_meta.py",
+    "work/kg/notegraph.py",
+    "work/kg/outreach.py"
+   ],
+   "lines": 1250,
+   "n_functions": 45,
+   "longest_function": "main (312 lines, work/kg/build_data.py:167-478)",
+   "severity": "watch",
+   "comment": "Knowledge-graph site build: build_data.main is 312 lines and emit 266, the two longest functions outside lit. It's a site generator, so long is survivable, but emit is a list of independent sections that would read better as named functions. notegraph.py shares parsing with notetop: good."
+  },
+  {
+   "id": "tests",
+   "label": "tests/ (86 files)",
+   "group": "rest",
+   "path": "tests/",
+   "files": [],
+   "lines": 14616,
+   "n_functions": 1300,
+   "longest_function": "test_export_hf_card_configs_and_croissant (46 lines, tests/test_dataset.py:217-262)",
+   "severity": "good",
+   "comment": "86 files, about 1,380 tests with categories, a slow marker, golden files and an eval set. ResourceWarning is an error, and every bug fix gets a regression test (house rule). The weak spot is coupling: 454 monkeypatches, 134 of them on lit.* internals, so moving code breaks tests that never tested behaviour. New source tests should go through litsrc.get(name).search()."
+  },
+  {
+   "id": "work_research",
+   "label": "research (545)",
+   "group": "rest",
+   "path": "work/",
+   "files": [],
+   "lines": 93745,
+   "n_functions": null,
+   "longest_function": null,
+   "severity": "ok",
+   "comment": "545 top-level folders and 1,645 Python files (94k lines, three times the package) of research runs, many named after their worker (goober x9, jester x4). That's fine for research. Two missing things: a rule that anything another command runs moves into principia/, and a generated work/INDEX.md (folder, date, author, part or line, purpose)."
+  },
+  {
+   "id": "docs",
+   "label": "docs + root .md",
+   "group": "rest",
+   "path": "docs/",
+   "files": [],
+   "lines": 4766,
+   "n_functions": null,
+   "longest_function": null,
+   "severity": "good",
+   "comment": "AGENTS/WORKER/COORDINATOR plus docs/ (PRIMER, LEAN-GOTCHAS, LIT-SEARCH, CONTROLS, ROSETTA, ...) and module docstrings that say where data lives and why. Rich, with decisions recorded. The plans in docs/ideas (cli-structure) are the right place to steer the refactors above."
+  }
+ ],
+ "edges": [
+  {
+   "from": "aac",
+   "to": "shims",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "affine_checks",
+   "to": "affine_engine",
+   "kind": "imports",
+   "count": 8
+  },
+  {
+   "from": "affine_cli",
+   "to": "affine_checks",
+   "kind": "imports",
+   "count": 3
+  },
+  {
+   "from": "affine_cli",
+   "to": "affine_engine",
+   "kind": "imports",
+   "count": 7
+  },
+  {
+   "from": "affine_cli",
+   "to": "affine_pairs",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "affine_cli",
+   "to": "affine_ternary",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "affine_engine",
+   "to": "affine_checks",
+   "kind": "imports",
+   "count": 4
+  },
+  {
+   "from": "affine_engine",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "affine_pairs",
+   "to": "affine_engine",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "affine_ternary",
+   "to": "affine_engine",
+   "kind": "imports",
+   "count": 3
+  },
+  {
+   "from": "affine_ternary",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "api",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "api",
+   "to": "http",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "atlas",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "atlas",
+   "to": "litsrc_base",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "atlas",
+   "to": "shims",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "backlog",
+   "to": "fileio",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "backlog",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "begin",
+   "to": "fileio",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "begin",
+   "to": "finish",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cards",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cards",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cards",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "affine_cli",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "backlog",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "begin",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "controls_cli",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "corpus",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "corpus_refresh",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "cost",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "feed",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "finish",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "flags",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "gistbacklog",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "inbox",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "init",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "jobs",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "leanfiles",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "library",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "lines",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "lit",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "live",
+   "kind": "dispatches",
+   "count": 4
+  },
+  {
+   "from": "cli",
+   "to": "logrun",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "notecheck",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "notefetch",
+   "kind": "dispatches",
+   "count": 2
+  },
+  {
+   "from": "cli",
+   "to": "partwatch",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "partwatch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "pj",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "precheck",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "precheck",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "pub",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "pub",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "rosetta",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "stale",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "stophook",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "tools_scripts",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "tracker",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "update_check",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "waitland",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "watch",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "watchall",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "watchd",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "cli",
+   "to": "watchnotes",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "config",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "config",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_adapters",
+   "to": "affine_engine",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_adapters",
+   "to": "controls_core",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_adapters",
+   "to": "guard",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_adapters",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_cli",
+   "to": "controls_adapters",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "controls_cli",
+   "to": "controls_core",
+   "kind": "imports",
+   "count": 3
+  },
+  {
+   "from": "controls_cli",
+   "to": "guard",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_core",
+   "to": "affine_engine",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_core",
+   "to": "controls_adapters",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "controls_core",
+   "to": "launcher",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "cards",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "corpus",
+   "to": "corpus_fts",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "internal_prior",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "litkit_text",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "notefetch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "p",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "prior_sweep",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "shims",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "unified",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus",
+   "to": "unified_parts",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_fts",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_refresh",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_refresh",
+   "to": "corpus_seed",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_refresh",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_refresh",
+   "to": "wc_fetch",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "corpus_refresh",
+   "to": "wc_pipeline",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "corpus_seed",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_seed",
+   "to": "corpus_refresh",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_seed",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "corpus_seed",
+   "to": "wc_fetch",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "corpus_seed",
+   "to": "wc_pipeline",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "cost",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cost",
+   "to": "logrun",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "cost",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "feed",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "feed",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "feed",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "finish",
+   "to": "begin",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "finish",
+   "to": "fileio",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "finish",
+   "to": "jobs",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "finish",
+   "to": "launcher",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "finish",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "ghsnap",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "ghsnap",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "guard",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "inbox",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "inbox",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "inbox",
+   "to": "watchd",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "init",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "init",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "internal_prior",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "internal_prior",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "internal_prior",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "internal_prior",
+   "to": "notefetch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "internal_prior",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "internal_prior",
+   "to": "unified",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "jobs",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "jobs",
+   "to": "guard",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "jobs",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "launcher",
+   "to": "cli",
+   "kind": "imports",
+   "count": 3
+  },
+  {
+   "from": "leanfiles",
+   "to": "http",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "leanfiles",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "library",
+   "to": "paths",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "library",
+   "to": "tools_scripts",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "lines",
+   "to": "fileio",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lines",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "aac",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "atlas",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "cards",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "cards",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "ghsnap",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "lit_cover",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "lithelpers",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "litsrc_reg",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "lit",
+   "to": "litsrc_src",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "shims",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "lit",
+   "to": "stacks",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "unified",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "unified",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "unified_export",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "unified_parts",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit",
+   "to": "wc_pipeline",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "lit_cover",
+   "to": "atlas",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit_cover",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit_cover",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit_cover",
+   "to": "ghsnap",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit_cover",
+   "to": "litsrc_reg",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit_cover",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lit_cover",
+   "to": "unified_export",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lithelpers",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lithelpers",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lithelpers",
+   "to": "rosetta",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "lithelpers",
+   "to": "shims",
+   "kind": "imports",
+   "count": 4
+  },
+  {
+   "from": "litkit_text",
+   "to": "litkit_snap",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_base",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_base",
+   "to": "lit_cover",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_base",
+   "to": "litkit_text",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_reg",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_reg",
+   "to": "litsrc_base",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "litsrc_reg",
+   "to": "litsrc_src",
+   "kind": "imports",
+   "count": 4
+  },
+  {
+   "from": "litsrc_src",
+   "to": "atlas",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_src",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "litsrc_src",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_src",
+   "to": "ghsnap",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_src",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_src",
+   "to": "litsrc_base",
+   "kind": "imports",
+   "count": 4
+  },
+  {
+   "from": "litsrc_src",
+   "to": "litsrc_reg",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "litsrc_src",
+   "to": "paths",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "litsrc_src",
+   "to": "shims",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "live",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "logrun",
+   "to": "fileio",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "logrun",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "notefetch",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "notefetch",
+   "to": "internal_prior",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "notefetch",
+   "to": "notetop",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "notefetch",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "notetop",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "p",
+   "to": "launcher",
+   "kind": "dispatches",
+   "count": 1
+  },
+  {
+   "from": "partwatch",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "partwatch",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "partwatch",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "partwatch",
+   "to": "http",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "partwatch",
+   "to": "litkit_text",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "partwatch",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "paths",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "paths",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "pj",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "pj",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "precheck",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "prior_sweep",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "prior_sweep",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "prior_sweep",
+   "to": "http",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "prior_sweep",
+   "to": "lithelpers",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "prior_sweep",
+   "to": "notefetch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "prior_sweep",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "prior_sweep",
+   "to": "unified",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "pub",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "pub",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "pub",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "pub",
+   "to": "tools_scripts",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "rosetta",
+   "to": "notefetch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "rosetta",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "shims",
+   "to": "litkit_cred",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "shims",
+   "to": "litkit_text",
+   "kind": "imports",
+   "count": 3
+  },
+  {
+   "from": "stacks",
+   "to": "shims",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "stophook",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "stophook",
+   "to": "watchd",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_eval",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_eval",
+   "to": "notefetch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_eval",
+   "to": "paths",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "tools_eval",
+   "to": "prior_sweep",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_eval2",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_eval2",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_eval2",
+   "to": "unified",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_hooks",
+   "to": "tests",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "tools_hooks",
+   "to": "tools_eval",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "backlog",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "begin",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "feed",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "finish",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "library",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "lines",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "logrun",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "notefetch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "partwatch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "pj",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "precheck",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "stale",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "tracker",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "waitland",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "watch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "watchall",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tools_shims",
+   "to": "watchnotes",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tracker",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "tracker",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "corpus_refresh",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "internal_prior",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "lithelpers",
+   "kind": "imports",
+   "count": 3
+  },
+  {
+   "from": "unified",
+   "to": "litkit_snap",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "litkit_text",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "litsrc_base",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "litsrc_reg",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "shims",
+   "kind": "imports",
+   "count": 4
+  },
+  {
+   "from": "unified",
+   "to": "unified_export",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified",
+   "to": "unified_parts",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_export",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_export",
+   "to": "litkit_snap",
+   "kind": "imports",
+   "count": 2
+  },
+  {
+   "from": "unified_export",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_export",
+   "to": "shims",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_export",
+   "to": "unified",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_export",
+   "to": "unified_hf",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_export",
+   "to": "unified_parts",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_export",
+   "to": "update_check",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_hf",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_hf",
+   "to": "unified_export",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_parts",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_parts",
+   "to": "lithelpers",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "unified_parts",
+   "to": "unified",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "update_check",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "update_check",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "update_check",
+   "to": "unified_export",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "waitland",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "waitland",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "waitland",
+   "to": "jobs",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "waitland",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watch",
+   "to": "api",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watch",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watch",
+   "to": "litkit_text",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watch",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchall",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchall",
+   "to": "http",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchall",
+   "to": "launcher",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "watchall",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchd",
+   "to": "config",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchd",
+   "to": "flags",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchd",
+   "to": "guard",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchd",
+   "to": "launcher",
+   "kind": "shells-out",
+   "count": 1
+  },
+  {
+   "from": "watchd",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchd",
+   "to": "watch",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchd",
+   "to": "watchall",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchnotes",
+   "to": "litkit_text",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "watchnotes",
+   "to": "paths",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "wc_fetch",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "wc_liblink",
+   "to": "corpus",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "wc_pipeline",
+   "to": "lit",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "wc_pipeline",
+   "to": "lithelpers",
+   "kind": "imports",
+   "count": 1
+  },
+  {
+   "from": "wc_pipeline",
+   "to": "shims",
+   "kind": "imports",
+   "count": 1
+  }
+ ],
+ "top": [
+  {
+   "title": "Close the two holes in the commit gates",
+   "effort": "S",
+   "nodes": [
+    "tools_hooks",
+    "lithelpers",
+    "litkit_text"
+   ],
+   "text": "The pre-commit eval gate matches ranking files with a path regex that predates the litkit move: litkit/*, intent, numtok, jargon, cards and card_lane skip it (and it still names a deleted bm25f.py). The main .venv has no ruff or ty, so lint is skipped on every commit there. Derive the gate from the import graph; fail when a locked linter is missing."
+  },
+  {
+   "title": "Finish the litsrc migration, then cut lit.py along its own sections",
+   "effort": "M, in steps",
+   "nodes": [
+    "lit",
+    "litsrc_base",
+    "litsrc_src",
+    "tests"
+   ],
+   "text": "lit.py: 4,480 lines, 247 functions, a 475-line main at complexity 109. About 1,500 lines of source adapters belong in litsrc/, which already has the hook. 134 test patches on lit.* internals pin it: move one family with its tests at a time, and add a line-count ratchet today."
+  },
+  {
+   "title": "One HTTP layer for outside APIs",
+   "effort": "S-M",
+   "nodes": [
+    "http",
+    "lit",
+    "ghsnap",
+    "corpus_seed",
+    "update_check",
+    "unified_export",
+    "litkit_snap"
+   ],
+   "text": "http.py says 'the one HTTP client', but lit.py has its own (pacing, backoff, cache), five modules call urlopen directly, and there are 7 User-Agent strings. Move lit's HTTP section into a fetch module and route the stragglers through it."
+  },
+  {
+   "title": "Give the search core a layer order; retire the losing engines",
+   "effort": "M",
+   "nodes": [
+    "corpus",
+    "unified",
+    "internal_prior",
+    "prior_sweep",
+    "unified_export"
+   ],
+   "text": "18 two-way import pairs, nearly all among lit/corpus/unified/internal_prior/prior_sweep, hidden by 183 function-local imports. Four retrieval engines run side by side, two marked loser-kept. Write the order down (litkit, then engines, then pipelines, then commands), test it with a shrinking allowlist, and delete the losers when flags --stale says so."
+  },
+  {
+   "title": "Bring the nightly pipeline scripts in from work/",
+   "effort": "M, with #377",
+   "nodes": [
+    "wc_pipeline",
+    "wc_fetch",
+    "corpus_refresh",
+    "corpus_seed"
+   ],
+   "text": "corpus_refresh runs work/corpus/*.py by path, and lit.py loads new_digest.py from a file path. Those scripts sit outside ruff, ty and the eval gate, some are golfed, and build_public.py keeps a dead copy of claims_full_proof next to litkit's. Move them into the package as functions."
+  }
+ ],
+ "facts": {
+  "principia_lines": 29842,
+  "growth": "8.4k (13 Dec), 15.7k (15 Dec), 22.5k (17 Dec), 29.8k (19 Dec)",
+  "median_function_lines": 8,
+  "functions_over_100": 10,
+  "two_way_import_pairs": 18,
+  "function_local_imports": 183,
+  "tests": "86 files, ~1,380 tests",
+  "unannotated_broad_except": 59,
+  "lit_monkeypatches": 134,
+  "commit": "329e57e9"
+ },
+ "edge_kinds": {
+  "imports": "Python import (module level or function-local)",
+  "dispatches": "CLI routes a command to it",
+  "shells-out": "runs it as a subprocess or loads it by file path"
+ }
+}

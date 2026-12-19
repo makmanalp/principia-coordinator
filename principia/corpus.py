@@ -1128,6 +1128,7 @@ def prior_main(argv):
         from principia import prior_sweep
         return prior_sweep.main(argv)
     n, args, refresh, engine, as_json, lit_only = 8, [], True, None, False, False
+    expand = False
     it = iter(argv)
     for a in it:
         if a == "--json":
@@ -1140,6 +1141,8 @@ def prior_main(argv):
             refresh = False
         elif a == "--lit-only":
             lit_only = True
+        elif a == "--expand":
+            expand = True
         elif a in ("-h", "--help"):
             print(__doc__)
             return 0
@@ -1176,13 +1179,15 @@ def prior_main(argv):
                       "score": round(r["score"], 2)} for r in nrows]
         except Exception as e:  # noqa: BLE001
             print(f"project notes: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+        exp = _prior_expand(rows, text) if expand else None
         print(json.dumps({"claims": claims, "constants": consts, "hits": hits, "notes": notes}
+                         | ({"related": exp["related"]} if exp else {})
                          | ({"experiments_active": flags.active_experiments()} if flags.active_experiments() else {}), ensure_ascii=False))
         return 0
     print(f"prior: {len(claims)} claim sentence(s), constants: {', '.join(consts) or 'none'}")
-    for r, sc, why in rows:
+    for i, (r, sc, why) in enumerate(rows, 1):
         pr = pagerank(r)
-        print(f"[{sc:5.1f}] {r.get('citation', '')[:130]} | {link(r)}" + (f" | pr={pr:.4f}" if pr else ""))
+        print((f"#{i} " if expand else "") + f"[{sc:5.1f}] {r.get('citation', '')[:130]} | {link(r)}" + (f" | pr={pr:.4f}" if pr else ""))
         for w in why[:3]:
             print(f"        - {w}")
         from principia import cards
@@ -1190,6 +1195,11 @@ def prior_main(argv):
             print(f"        {x}")
     if not rows:
         print("(no matches)")
+    if expand:
+        from principia import graphwalk
+        exp = _prior_expand(rows, text)
+        if exp:
+            print("\n".join(graphwalk.format_related([], exp)))
     if is_note:
         try:
             from principia import internal_prior
@@ -1204,6 +1214,17 @@ def prior_main(argv):
             print(f"in the project: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
     print(prior_footer())
     return 0
+
+
+def _prior_expand(rows, text):
+    """prior --expand: graph neighbours of the paper rows (principia/graphwalk.py); None when the graph is unavailable."""
+    from principia import graphwalk
+    hits = [{"id": str(r.get("key") or ""), "id_curie": "openalex:" + str(r.get("key") or "")} for r, _sc, _why in rows]
+    try:
+        return graphwalk.expand(hits, text)
+    except Exception as e:  # noqa: BLE001  an optional extra never fails prior
+        print(f"prior: --expand unavailable ({type(e).__name__}: {e})", file=sys.stderr)
+        return None
 
 
 def prior_footer():

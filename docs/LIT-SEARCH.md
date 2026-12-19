@@ -36,6 +36,16 @@ Google Scholar, ResearchGate and Academia block scripts; don't scrape them. For 
 paper, put the exact citation in your report's NOTE line: the user can download it, and the coordinator
 will pass on the path.
 
+## Graph neighbours: `--expand` and `lit leans-on`
+
+`principia/graphwalk.py` loads the entity graph from the unified index (read-only, ~1 s, cached per process): nodes keyed by
+`records.cid`, edges from `links` (cites, note->paper, note->note, memo links; link targets that are not records become bare
+nodes) and runs personalized PageRank (random walk with restart, 0.2). `./p lit local|all <q> --expand` and `./p prior ... --expand`
+(default off, main list byte-identical) add a `related` list: neighbours of the top hits that are not in the list, ranked by walk
+mass, each nested "via #k, <edge>" with a snippet (query passage, else the citing sentence, else the lead); a neighbour that is
+itself a main hit becomes a "linked to #k" note; `--json` gives each hit `related` and a flat `related` with `mass`.
+`./p lit leans-on [--n 30] [--author mali|--all-notes] [--json]`: papers the project's notes lean on (walk seeded at the notes).
+
 ## Search hygiene
 
 - **Deadline.** `lit all` stops waiting after 60 s (`--slow` 240 s, `--deadline SECONDS`): unfinished sources are skipped as `timeout`, and stderr gets a one-line `lit all: N sources, M answered, ...` summary (`summary` in `--json`).
@@ -334,6 +344,15 @@ So cov and 0.7 are the best of the settings tried on every scope; raw and norm l
 
 `fit` is at least as good on every column here, so it stays until the gated RRF is improved (or the 28-row set is shown to be unrepresentative).
 
+**Offline `lit all` eval (#378).** `tests/eval/lit_all_queries.jsonl` holds 50 `all` rows (reused eval queries with their expected ids: 22 classic papers, 8 recent preprints, 8 Lean, 4 notes, plus the 8 judged `all` queries). Live-source answers are recorded once (`python3 -I tools/lit_eval.py --all-record`, network, paced, ~8 min) into `log/lit_cache/all_fixture.jsonl` (`PRINCIPIA_LIT_RECORD`; third-party titles and abstracts, so gitignored and never committed) and replayed with no network (`PRINCIPIA_LIT_REPLAY`: every `live` source answers from the file, no TTL; a query it never recorded counts as a skipped source; local and cache sources run as usual). `python3 -I tools/lit_eval.py --all-offline [--fusion rrf|fit|both]` runs the rows once per order (~2.5 min each, the local index is the cost). 19 Dec, 50 rows, `--n 10`:
+
+| order | recall@10 | hit@1 | hit@5 | MRR | judged precision@10 |
+|---|---|---|---|---|---|
+| `rrf` (default) | .88 | .44 | .80 | .605 | .531 (49 judged hits) |
+| `fit` | .86 | .42 | .80 | .583 | .543 (46 judged hits) |
+
+By group (MRR rrf / fit): classic .470 / .452, judged .875 / .875, Lean .606 / .578, notes 1.0 / .875, recent .504 / .510. On this larger set the gated RRF is ahead on recall@10, hit@1 and MRR and the judged precision matches the 28-row run, so the earlier lead of `fit` (hit@1 .50, MRR .702) does not hold on rows that were not picked for it; the two orders differ on one row's recall. Not changed: the default stays for the coordinator to decide.
+
 ### BM25F and variants (removed, #351)
 
 Exact per-field BM25F, BM25+, BM25L and tf-idf in SQL (`principia/bm25f.py`, #302, switch `PRINCIPIA_BM25F`) did not beat FTS5's weighted `bm25()` on the eval and cost 2-5x per query; deleted with its `bf_len` / `bf_stat` tables (an older index may still hold them; they are unused). The code is in git history (before the #351 commit).
@@ -458,3 +477,7 @@ Every gh-backed source (`gh`, `tc`, `axiom`, `ghrepo`, the `fc`/`oam` fallbacks)
 - **Architecture.** One class per source in `principia/litsrc/` (`live.py`, `gh.py`, `local.py`; base and family mixins in `base.py`): metadata, a quirks docstring, `search()` (returns a `SourceResult`, never raises, sets `elapsed`), `sync()`, `status()`, `records()` (unified-index records per `work/lit-design/RECORDS.md`, local sources only so far). `lit all` and `lit local` run them in parallel through `litsrc/dispatch.py` (per-host pacing lock, output in a fixed order). The fetch/parse code is still the `src_*` functions in `principia/lit.py`.
 - **Seen papers (#257).** Every live paper search (arxiv, zbmath, crossref, s2, openalex, exa, cites, refs, hex, anon) appends papers not seen before (by DOI, arXiv id or title, against earlier rows and the corpus index) to `work/corpus/seen.jsonl`: `{ts, source, query, id, doi, arxiv, title, year, abstract}`. Local-only and gitignored; the next snowball folds them in. `PRINCIPIA_SEEN=0` turns it off.
 - **`--json`**, every command, one object: `{query, source, sources, hits:[{source,id,title,url,year,kind,status,snippet,score,links,...}], scanned:[{source,hits}], not_scanned:[{source,reason,fix,code}], stale:[{source,age_days,ttl_days,fix}], results:[{source,hits,code,reason,fix,stale,elapsed}]}`; `all` adds `skipped`, `summary`, `hidden`; a failed single source adds `error`; `lit sync --json` adds `sync:{free_gb_before,free_gb_after,sources:[{source,ok,seconds,size_mb,delta_mb,message}]}`. The footer and the JSON are both built from the per-source `SourceResult` records (`principia/lit_cover.py`).
+
+## Works ledger (offline, not used by search yet)
+
+`./p lit works build [--write] [--samples N]` links the index's records into works (`principia/works.py`; design in `work/lit-design/IDS-WORKS-CONCEPTS.md`): strong ids, scored titles with guards, then a fuzzy title tier that is queue only (never merged without a `same` override; series-suffix pairs dropped, pairs with differing abstracts downgraded to review). It writes `work/lit/works.tsv` (the ledger: work ids are minted once), `works-redirects.tsv` and `works-queue.tsv`. `works show|why <id>`, `works queue [--kind fuzzy]`, `works merge|split A B [reason]` (appends `same`/`differ` to `work/lit/works-overrides.txt`; applied at the next build).

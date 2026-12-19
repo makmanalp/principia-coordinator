@@ -145,12 +145,32 @@ class Source:
         """The raw call (may raise). Default: lit.search(), i.e. the src_* function with key check and cache."""
         return _lit().search(self.name, q, n, opts, refresh)
 
+    def _replayed(self, q, n):
+        """PRINCIPIA_LIT_REPLAY: a live source answers from the recorded file (raises Unavailable when it has no row)."""
+        from principia.litsrc import replay
+        path = replay.replay_path()
+        if not path or self.kind != "live":
+            return None
+        hits = replay.lookup(path, self.name, q, n)
+        if hits is None:
+            raise _lit().Unavailable(f"{self.name}: not in the replay file", code="not-cached", text="not in the replay file")
+        return hits
+
+    def _recorded(self, q, hits):
+        from principia.litsrc import replay
+        path = replay.record_path()
+        if path and self.kind == "live":
+            replay.record(path, self.name, q, hits)
+
     def search(self, q, n=8, opts=None, refresh=False):
         """-> SourceResult (never raises). items = hit dicts; on failure code/reason/fix and exc (not serialised)."""
         lit = _lit()
         t0 = time.monotonic()
         try:
-            hits = self.fetch_hits(q, n, opts or {}, refresh)
+            hits = self._replayed(q, n)
+            if hits is None:
+                hits = self.fetch_hits(q, n, opts or {}, refresh)
+                self._recorded(q, hits)
             r = SourceResult(self.name, len(hits), items=hits)
         except Exception as e:  # noqa: BLE001  one source must never sink the caller
             code, text = lit.classify(self.name, e)

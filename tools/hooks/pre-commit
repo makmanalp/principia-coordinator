@@ -24,12 +24,12 @@ if [ -n "$LINKS" ]; then echo "pre-commit: refusing to commit absolute symlinks 
 # Python lint and types (uv/ruff/ty; tests/README.md "Python tooling"). Every staged .py gets `ruff check`; a NEWLY ADDED .py
 # (git diff --cached --diff-filter=A) must also pass `ruff format --check`, annotations on public functions (ruff ANN), and
 # `ty check` (tests/ are exempt from ANN and ty). Old files are not reformatted or retyped: other branches would conflict.
-# Tools are looked up in $PRINCIPIA_LINT_BIN, the venv next to the python used here, then PATH; missing = one-line skip.
+# Tools are looked up in $PRINCIPIA_LINT_BIN, the venv next to the python used here, then PATH; missing = the hook FAILS with a one-line fix (uv sync).
 LINTBIN() { for d in "${PRINCIPIA_LINT_BIN:-}" "$(dirname "$PY")"; do [ -n "$d" ] && [ -x "$d/$1" ] && { echo "$d/$1"; return; }; done; command -v "$1"; }
 PYSTAGED="$(echo "$STAGED" | grep -E '\.py$' || true)"
 if [ -n "$PYSTAGED" ]; then
   RUFF="$(LINTBIN ruff || true)"
-  if [ -z "$RUFF" ]; then echo "pre-commit: ruff not installed, skipping lint (uv sync installs it)" >&2
+  if [ -z "$RUFF" ]; then echo "pre-commit: ruff is pinned in uv.lock but not installed: run uv sync (escape: PRINCIPIA_SKIP_HOOKS=1)" >&2; rc=1
   else
     # shellcheck disable=SC2086
     "$RUFF" check --quiet $PYSTAGED || { echo "pre-commit: ruff check failed" >&2; rc=1; }
@@ -42,7 +42,7 @@ if [ -n "$PYSTAGED" ]; then
         # shellcheck disable=SC2086
         "$RUFF" check --quiet --isolated --select ANN --ignore ANN401 $NEWSRC || { echo "pre-commit: new file(s) need type annotations on functions" >&2; rc=1; }
         TY="$(LINTBIN ty || true)"
-        if [ -z "$TY" ]; then echo "pre-commit: ty not installed, skipping type check of new files" >&2
+        if [ -z "$TY" ]; then echo "pre-commit: ty is pinned in uv.lock but not installed: run uv sync (escape: PRINCIPIA_SKIP_HOOKS=1)" >&2; rc=1
         else
           # shellcheck disable=SC2086
           "$TY" check --quiet $NEWSRC || { echo "pre-commit: ty check failed on new file(s)" >&2; rc=1; }
@@ -55,7 +55,8 @@ if echo "$STAGED" | grep -qE '^(principia/|tools/|tests/|principia\.py$)'; then
   echo "pre-commit: pytest -q -m 'not slow' -n 4 (skip: PRINCIPIA_SKIP_HOOKS=1 or --no-verify)"
   "$PY" -m pytest -q -m "not slow" -n 4 -p no:cacheprovider || { echo "pre-commit: tests failed" >&2; rc=1; }
 fi
-if echo "$STAGED" | grep -qE '^(principia/(lit[^/]*\.py|unified[^/]*\.py|bm25f\.py|qparse\.py|textfold\.py|credibility\.py|corpus[^/]*\.py|internal_prior\.py|prior_sweep\.py|litsrc/)|tests/eval/lit_)'; then
+# Trigger set = import closure of lit/unified/corpus/prior_sweep/internal_prior (tools/search_deps.py), so it can't drift.
+if [ -n "$STAGED" ] && echo "$STAGED" | xargs "$PY" tools/search_deps.py --match; then
   echo "pre-commit: eval baseline check (tools/lit_eval.py --check --quick)"
   "$PY" tools/lit_eval.py --check --quick --out "${TMPDIR:-/tmp}/lit_eval_precommit.json" || { echo "pre-commit: an eval row dropped (or fix with --update-baseline if intended and justified)" >&2; rc=1; }
 fi

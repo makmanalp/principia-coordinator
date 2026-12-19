@@ -3,6 +3,8 @@
 
   python3 -I tools/lit_eval.py [--scope corpus,local,aac,stacks] [--queries FILE] [--n 10] [--jobs 4] [--live] [--out FILE] [--show-misses] [--half A|B]
             [--check [--quick] [--tolerance K]] [--update-baseline]
+  python3 -I tools/lit_eval.py --all-offline [--fusion rrf|fit|both] [--fixture FILE] [--all-queries FILE]   (`lit all` from recorded live answers)
+  python3 -I tools/lit_eval.py --all-record [--fixture FILE]                                                  (records them: network, paced)
 
 Each query line: {"query", "source_scope", "expect": [id or title substrings, case-insensitive], "note"} plus optional
 fields: "why" (what it guards against), "group" (extra summary row), "args" (more `./p lit` arguments, e.g. ["--kind","statement"]),
@@ -349,7 +351,7 @@ def judged_precision(q, hits, n=10):
     return a, b
 
 
-def judged_report(rows, n, runner=None):
+def judged_report(rows, n, runner=None, extra=()):
     """Run each judged query and pool: precision@n over judged hits (relevant / (relevant + irrelevant)) and the judged share of the top n."""
     per, A, B = [], 0, 0
     for q in rows:
@@ -357,7 +359,7 @@ def judged_report(rows, n, runner=None):
             cmd = [os.path.join(ROOT, "p"), "prior", q["query"], "--no-refresh"]
         else:
             cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"]]
-        cmd += ["--json", "--n", str(n)] + list(q.get("args") or [])
+        cmd += ["--json", "--n", str(n)] + list(q.get("args") or []) + list(extra)
         try:
             hits = parse_hits((runner or subprocess.run)(cmd, capture_output=True, text=True, timeout=180, cwd=ROOT).stdout) or []
         except Exception:  # noqa: BLE001
@@ -412,6 +414,67 @@ def report_text(rep):
     return "\n".join(L)
 
 
+def all_fixture_default():
+    sys.path.insert(0, ROOT)
+    from principia.litsrc import replay
+    return replay.default_path()
+
+
+def run_all_eval(a):
+    """`lit all` over tests/eval/lit_all_queries.jsonl with every live source answered from the recorded fixture
+    (PRINCIPIA_LIT_REPLAY), once per fusion order; prints recall@10 (= hit@10), hit@1, hit@5, MRR and judged P@10 for each.
+    --all-record runs the same rows live once (network, paced) and appends the answers to the fixture."""
+    sys.path.insert(0, ROOT)
+    from principia import flags
+    fixture = a.fixture or all_fixture_default()
+    qs = load_queries(a.all_queries)
+    if a.public:
+        qs = [q for q in qs if not q.get("private")]
+    for q in qs:
+        q["args"] = list(q.get("args") or []) + ["--no-enrich"]  # enrichment calls the network after the merge; it never changes the order
+    if a.all_record:
+        flags.override("PRINCIPIA_LIT_RECORD", fixture)
+        flags.override("PRINCIPIA_LIT_REPLAY", None)
+        orders = ["rrf"]
+    else:
+        if not os.path.exists(fixture):
+            print(f"no fixture at {fixture}: run --all-record first (local-only file, never committed)", file=sys.stderr)
+            return 2
+        flags.override("PRINCIPIA_LIT_REPLAY", fixture)
+        flags.override("PRINCIPIA_LIT_RECORD", None)
+        orders = ["rrf", "fit"] if a.fusion == "both" else [a.fusion]
+    judged = [j for j in (load_judged(a.judged) if a.judged else []) if j["source_scope"] == "all"]
+    report = {}
+    for order in orders:
+        flags.override("PRINCIPIA_LIT_FUSION", order)
+        with ThreadPoolExecutor(a.jobs) as ex:
+            res = list(ex.map(lambda q: run_query(q, a.n), qs))
+        jr = judged_report(judged, a.n, extra=["--no-enrich"]) if judged else None
+        report[order] = dict(summary=summarize(res, a.n)["all"], groups=summarize_groups(res, a.n),
+                             judged=jr and {k: jr[k] for k in ("queries", "judged_hits", "precision", "judged_share")},
+                             misses=[r["query"] for r in res if not r["rank"]], errors=sum(1 for r in res if r.get("error")))
+    if a.all_record:
+        print(f"recorded {len(qs)} queries into {fixture}")
+        return 0
+    print(fusion_table(report, a.n))
+    out = a.out or os.path.join(ROOT, "log", "lit_eval", "all-offline-" + datetime.date.today().isoformat() + ".json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w") as fh:
+        json.dump(report, fh, ensure_ascii=False, indent=1)
+    print("wrote", os.path.relpath(out, ROOT))
+    return 0
+
+
+def fusion_table(report, n=10):
+    L = [f"{'fusion':7} {'n':>3} {'recall@10':>9} {'hit@1':>6} {'hit@5':>6} {'MRR':>6} {'judged P@10':>12} {'err':>4}"]
+    for order, r in report.items():
+        s, j = r["summary"], r.get("judged") or {}
+        p = j.get("precision")
+        L.append(f"{order:7} {s['n']:3d} {s.get('hit@10', 0):9.2f} {s.get('hit@1', 0):6.2f} {s.get('hit@5', 0):6.2f} {s['mrr']:6.3f} "
+                 f"{(f'{p:.3f}' if p is not None else '-'):>12} {r['errors']:4d}")
+    return "\n".join(L)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--queries", default=os.path.join(ROOT, "tests", "eval", "lit_queries.jsonl"))
@@ -432,7 +495,14 @@ def main(argv=None):
     ap.add_argument("--report", action="store_true", help="print the text report even with --check (default: shown unless --check)")
     ap.add_argument("--judged", default=os.path.join(ROOT, "tests", "eval", "lit_judged.jsonl"), help="judged pool for precision@n ('' to skip)")
     ap.add_argument("--quick", action="store_true", help="skip the slow `prior` scope (the pre-commit hook's subset)")
+    ap.add_argument("--all-offline", action="store_true", help="run the `lit all` rows (--all-queries) from recorded live answers, per fusion order (#378)")
+    ap.add_argument("--all-record", action="store_true", help="run those rows live once and record the live answers to --fixture (network; local file)")
+    ap.add_argument("--fusion", choices=("rrf", "fit", "both"), default="both", help="--all-offline: which PRINCIPIA_LIT_FUSION order(s)")
+    ap.add_argument("--fixture", help="recorded live answers (default log/lit_cache/all_fixture.jsonl, local-only)")
+    ap.add_argument("--all-queries", default=os.path.join(ROOT, "tests", "eval", "lit_all_queries.jsonl"))
     a = ap.parse_args(argv)
+    if a.all_offline or a.all_record:
+        return run_all_eval(a)
     if a.quick and not a.scope:
         a.scope = ",".join(sorted(OFFLINE - {"prior"}))
     fp = data_fingerprint()

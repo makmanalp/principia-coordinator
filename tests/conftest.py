@@ -152,10 +152,11 @@ def _isolate_ext_snapshots(tmp_path, monkeypatch):
 # One line per test file: new files only need an entry here (test_categories.py fails otherwise).
 CATEGORIES = {
     "lit": "test_aac test_atlas test_card_lane test_cards test_credibility test_idents test_internal_prior test_lit test_lit_fanout test_lit_sources test_lit_audit test_lit_eval test_lit_baseline "
-           "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep test_prior_precision "
-           "test_stacks test_unified test_unified_links test_unified_export test_update_check test_unified_parts test_search_ops test_lit_queryops test_intent test_dataset test_flags test_snapshot_db test_data_root test_stale_index_notice test_litkit_boundary test_curie test_cids test_rstation",
+           "test_lit_slow test_lit_snapshot test_lit_tooling test_lit_ux test_litsrc test_prior_sweep test_prior_precision test_lit_all_replay "
+           "test_stacks test_unified test_unified_links test_unified_export test_update_check test_unified_parts test_search_ops test_lit_queryops test_intent test_dataset test_flags test_snapshot_db test_data_root test_stale_index_notice test_litkit_boundary test_curie test_cids test_works test_rstation",
     "corpus": "test_lit_corpus test_lit_eval2 test_fresh_digest test_fresh_sources test_corpus_refresh test_corpus_seed test_library_link test_librender",
     "kg": "test_kg_outreach",
+    "graph": "test_graphwalk",
     "lean": "test_lean",
     "affine": "test_affine test_affine_controls test_affine_maps test_affine_pairs test_affine_sieve "
               "test_affine_ternary test_affine_ternary_paired",
@@ -165,7 +166,7 @@ CATEGORIES = {
     "notes": "test_notecheck test_parsers test_notetop",
     "api": "test_core test_endpoints test_network",
     "docs": "test_rosetta",
-    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck test_fileio_locking test_git_env_guard test_lint_hook",
+    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck test_fileio_locking test_git_env_guard test_lint_hook test_search_deps test_cli_contract",
 }
 FILE_CATEGORY = {f: cat for cat, files in CATEGORIES.items() for f in files.split()}
 

@@ -112,3 +112,56 @@ def test_prior_eval_metrics_and_latest_verdict(tmp_path):
     assert m["precision"] == 0.5 and m["recall"] == 0.5 and m["headline"] == 1
     assert [x[0] for x in m["lost"]] == [("n-3", "L3")]  # the lost positive is listed
     assert pe.recorded(j, 30.0) == (3, 2)
+
+
+# ---- tools/prior_eval.py: progress, resume, shards (backlog #365)
+class _FakeCorpus:
+    def __init__(self):
+        self.calls = []
+
+    def unified_prior(self, text, n=8, lit_only=False, min_sig=0):
+        self.calls.append((text, min_sig))
+        return [({"citation": f"Gu (2026) {len(text) % 3}"}, 60.0 + len(text) % 7, ["claim ~ text: x"])], [], []
+
+
+_TEXTS = {f"n-{i}": f"claim number {i % 3} about collatz stopping times" for i in range(6)}  # 3 distinct texts, each twice
+
+
+def _scores(pe, cache):
+    cfgs = [dict(c, min_score=30.0, min_sig=0 if c["min_sig"] is None else c["min_sig"], k=4 if c["k"] is None else c["k"])
+            for c in pe.CONFIGS.values()]
+    return [{n: v for n, v in pe.score_notes(_TEXTS, ps, _FakeCorpus(), c, cache).items()} for c in cfgs], cfgs
+
+
+def test_prior_eval_dedup_progress_and_resume(tmp_path):
+    pe = _load_eval()
+    _, cfgs = _scores(pe, {})
+    found = pe.discover(_TEXTS, ps, cfgs)
+    assert len(found) == 3 * len({c["min_sig"] for c in cfgs})  # exact duplicates are one query
+    out, fc, logs = tmp_path / "o.jsonl", _FakeCorpus(), []
+    assert pe.fill_cache(found, {}, fc, str(out), progress=2, log=logs.append) == len(found)
+    assert any("queries" in m and "ETA" in m for m in logs[1:])  # a progress line appears
+    assert len(out.read_text().splitlines()) == len(found)
+    with open(out, "a") as f:
+        f.write('{"k": ["trunc')  # a killed run's half line
+    cache = pe.load_rows([str(out)])
+    fc2 = _FakeCorpus()
+    assert pe.fill_cache(found, cache, fc2, str(out), log=logs.append) == 0 and not fc2.calls  # resume skips done rows
+
+
+def test_prior_eval_sharded_matches_unsharded(tmp_path):
+    pe = _load_eval()
+    _, cfgs = _scores(pe, {})
+    found = pe.discover(_TEXTS, ps, cfgs)
+    outs = []
+    for i in range(2):
+        o = str(tmp_path / f"s{i}.jsonl")
+        pe.fill_cache(found, {}, _FakeCorpus(), o, pe.parse_shard(f"{i}/2"), progress=0, log=lambda m: None)
+        outs.append(o)
+    merged = pe.load_rows(outs)
+    assert set(merged) == set(found)
+    whole = {}
+    pe.fill_cache(found, whole, _FakeCorpus(), None, None, progress=0, log=lambda m: None)
+    a, _ = _scores(pe, merged)
+    b, _ = _scores(pe, whole)
+    assert a == b

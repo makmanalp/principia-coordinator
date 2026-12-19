@@ -9,6 +9,12 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 `principia.example.toml`). This page says which command to reach for; **for everything else: `./p <cmd> --help`**
 (and `./p --help` for the full list). Tests: see tests/README.md.
 
+## Front doors (#377)
+
+`./p help` lists groups; `./p <group> --help` the verbs. One door per job, flags pass through to the script behind it:
+`./p search <q>` (= `lit all`); `./p fetch <n-id|m-id|lean:<stem>>`; `./p eval check|baseline|lit|prior|judge` (`check` = lit_eval.py `--check`, run before every ranking commit);
+`./p index build|stats|publish|db`; `./p dev test|lint|hooks` (`test` = pytest `-n 4`, the merge gate).
+
 ## Read cheaply (the main cost is tool output)
 
 - A note by id: `./p pj find <n-id>` (local index, no network), else `./p note <n-id>` (`--cited-by`, `--chat`). Before a long `collatz_note`: `./p note check --file <md> [--title T]` (offline: title length, empty body, size).

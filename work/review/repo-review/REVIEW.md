@@ -162,7 +162,7 @@ cleanly walled off: almost nothing outside imports their insides.
    Move each family into a sub-package when #377 gives it a CLI group: `principia/watch/`, `principia/search/` (lit + index),
    `principia/ops/` (begin, finish, logrun, cost, backlog, lines, pub). Then the CLI group, the package and the folder-level
    AGENTS.md (#374) all line up.
-2. **`tools/` is four things in one folder:** 15 eleven-line compatibility wrappers, three eval programs, git hooks, and
+2. **`tools/` is four things in one folder:** 17 eleven-line compatibility wrappers, three eval programs, git hooks, and
    shell/Swift/JS helpers. Once the docs stop calling `tools/x.py` by path (cli-structure.md counts ~30 such references),
    delete the wrappers. Until then, put a removal date in their docstring so they don't become permanent.
 3. **`work/`** has 545 top-level directories, many named after the worker who made them (`goober` ×9, `jester` ×4,
@@ -269,7 +269,7 @@ under 4 KB). `jobs.py` scopes every stop to jobs we started. `http.py` drops coo
   `unified_export.import_snapshot` (97), `partwatch.main` (88), `corpus.prior_main` (86), `watchd.main` (78), and in work/kg
   `build_data.main` (312) and `emit` (266). Long argparse tables (`affine.cli.main` 233, `controls.cli.main` 110) are
   long but flat, so leave them alone.
-- **Too short:** the four 5-line shims (`principia/{credibility,idents,qparse,textfold}.py`) and the 15 tool wrappers are
+- **Too short:** the four 5-line shims (`principia/{credibility,idents,qparse,textfold}.py`) and the 17 tool wrappers are
   scaffolding, which is fine, but internal code still imports through the shims (`unified.py:39` imports
   `principia.credibility`, and `idents` is reached through the shim from 9 files). Point internal imports at
   `principia.litkit.*` now, so the shims only serve outside callers and can be deleted on a date.

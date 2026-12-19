@@ -44,8 +44,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
 - Keep-warm waits: any computation expected to take more than ~5 minutes runs via `./p jobs run <name> --owner <you> -- <cmd>`;
   wait on it with `./p wait --job <name> --wake 270` in the background, not with a bare background shell (its single
   notification arrives after the 5-minute prompt cache expired, and the whole context is rewritten at write prices).
-- Tests: commands, categories and timings are in `tests/README.md` (only there). The merge gate is `.venv/bin/python -m pytest -q -n 4` (never `-n auto`, the CPU is shared), required for changes to shared code (principia/, principia.py, tools/); the eval gate is `python3 -I tools/lit_eval.py --check` (no eval row may drop). A new test file needs one line in the CATEGORIES table in tests/conftest.py.
-- Python in the repo (user rule 19 Dec): environment via `uv sync` (uv.lock); new .py files get type annotations, `ruff format` and a clean `ty check`, and every touched .py passes `ruff check`. The pre-commit hook enforces it; commands in tests/README.md. Scratch scripts are exempt.
+- Tests, gates, regression rule and Python style (uv, ruff, ty, types on new files): `principia/AGENTS.md`, `.claude/rules/python.md` and `tests/README.md`.
 - Disk and memory: long jobs refuse to start below 1 GB free disk (`./p jobs run`, `./p controls`); keep each process under ~3 GB, chunk instead (`./p controls run … --chunk N`).
 - CPU is shared: at most ~2 heavy searches at once per worker. Stop your own jobs with `./p jobs stop`; never `pkill`/`killall` by pattern (not even for your own runs). Don't wait on a process with a `pgrep -f` shell loop: it matches its own command line and spins forever; use `./p wait --job`.
 - Long jobs that write as they go put their output in the scratchpad, and copy the final result into the repo at the end (other agents' commands in this folder may see growing repo files).

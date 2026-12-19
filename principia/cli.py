@@ -160,10 +160,21 @@ def utf8_streams():
 def main(argv=None):
     utf8_streams()
     a = sys.argv[1:] if argv is None else list(argv)
+    from principia import registry
     if not a or a[0] in ("-h", "--help", "help"):
-        print(__doc__)
+        print(__doc__ if a[1:2] == ["--all"] else registry.list_help(), end="" if a[1:2] != ["--all"] else "\n")
         return 0 if a else 2
     cmd, rest = a[0], a[1:]
+    reg_cmd, reg_rest = registry.resolve(a)  # registered handlers (front doors); legacy commands fall through
+    if reg_cmd is not None and reg_cmd.handler is not None:
+        if ("-h" in reg_rest or "--help" in reg_rest) and not reg_cmd.passthrough_help:
+            print(f"./p {reg_cmd.name}: {reg_cmd.help}\n  e.g. {reg_cmd.example}")
+            return sys.exit(0)
+        return sys.exit(reg_cmd.handler(reg_rest))
+    grp = registry.groups().get(cmd, [])
+    if grp and all(c.handler for c in grp) and not any(not c.verb for c in grp):  # a front-door group with no/unknown verb
+        print(registry.group_help(cmd), end="", file=sys.stdout if rest[:1] in (["-h"], ["--help"]) else sys.stderr)
+        return sys.exit(0 if rest[:1] in (["-h"], ["--help"]) else 2)
     if "-h" in rest or "--help" in rest:  # never run a command when help is asked for
         return sys.exit(show_help(cmd, rest))
     if cmd == "note" and rest[:1] == ["check"]:

@@ -1,0 +1,203 @@
+same   ccc:Inclan2026 ccc:Inclan2026b   # same Zenodo DOI, retitled version
+differ corpus:W7223837361 corpus:W7224020946   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:doi:10.5281/zenodo.17971540 corpus:doi:10.5281/zenodo.24482756   # different titles/abstracts (follow-up, part or distinct paper)
+same   corpus:W7162250985 corpus:W7162255024   # same text, v2 retitle of one concept paper
+differ corpus:W7171420840 corpus:W7203493053   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7237257242 corpus:W7239861271   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7169724722 corpus:W7201981585   # separately generated E8 report, different findings text
+differ ccc:WuHuang2001 ccc:WuHuang2001b   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7203752475 corpus:W7223837361   # separately generated E8 report, different findings text
+same   ccc:Lagarias2003 corpus:W1626442361   # arXiv copy of the same bibliography
+differ corpus:doi:10.5281/zenodo.18397188 corpus:doi:10.5281/zenodo.18398945   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W4414951238 corpus:W7104658639   # different titles/abstracts (follow-up, part or distinct paper)
+same   corpus:W7162246782 corpus:ax:2601.04289   # arXiv and journal version, same abstract
+same   corpus:W7221002058 corpus:W7221007547   # SSRN and Zenodo copy; Zenodo body title identical (Version 2)
+differ corpus:doi:10.5281/zenodo.25336226 corpus:doi:10.5281/zenodo.25358247   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7252462532 corpus:oa:W7252523795   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7204054268 corpus:W7212036088   # separately generated E8 report, different findings text
+differ corpus:W7197049652 corpus:W7210294718   # different titles/abstracts (follow-up, part or distinct paper)
+same   ccc:Wirsching1998a corpus:W1024242765   # Habilitation 1996 and LNM 1681 book
+same   ccc:Keller1999 corpus:W2982169368   # same paper, retitled in journal
+differ corpus:doi:10.5281/zenodo.20636301 corpus:doi:10.5281/zenodo.20984636   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:HoffmanKlarner1978 ccc:HoffmanKlarner1979   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7204487795 corpus:W7208828104   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:Cadogan1991 corpus:W1585862188   # different authors or different venue/DOI and content
+differ ccc:Cadogan2006 corpus:W278497717   # different authors or different venue/DOI and content
+differ ccc:Cadogan2006 corpus:W4382727949   # different authors or different venue/DOI and content
+same   ccc:Capco2015 corpus:W2924454642   # HAL copy
+same   ccc:CookSterinWoods2021 corpus:W3173269693   # same paper, DROPS and ETH repository
+same   ccc:Domenici2009 corpus:W283643702   # same paper, author spelling
+same   ccc:Lagarias2021 corpus:W7248879297   # overview, zbMATH and arXiv copies
+same   ccc:MAZZONI2026 corpus:W7250329572   # adjacent Zenodo version records
+differ ccc:Mignosi1995 ccc:Venturini1997   # different authors or different venue/DOI and content
+differ ccc:Mignosi1995 corpus:W2463169724   # different authors or different venue/DOI and content
+same   ccc:PEREIRAMAZONNI2026 corpus:W7225904913   # adjacent Zenodo version records
+same   ccc:PEREIRAMAZZONI2026f corpus:W7250350454   # adjacent Zenodo version records
+same   ccc:Pe2004 corpus:W2037554224   # same paper, author mis-attribution in OpenAlex
+same   ccc:PereiraMazzoni2026b corpus:W7234788080   # adjacent Zenodo version records
+same   ccc:PereiraMazzoni2026d corpus:W7240550109   # adjacent Zenodo version records
+same   ccc:PereiraMazzoni2026e corpus:W7240529131   # adjacent Zenodo version records
+differ ccc:VanBendegem2005 corpus:W4404343528   # different authors or different venue/DOI and content
+differ ccc:Venturini1997 corpus:W2474394141   # different authors or different venue/DOI and content
+same   ccc:YolcuAaronsonHeule2021 corpus:W3166186589   # conference and journal version, same abstract
+same   corpus:W2067140889 corpus:W2322119331   # Russian original and English translation
+differ corpus:W2112053931 corpus:W4404343528   # different authors or different venue/DOI and content
+differ corpus:W2463169724 corpus:W2474394141   # different authors or different venue/DOI and content
+differ corpus:W278497717 corpus:W4382727949   # different authors or different venue/DOI and content
+differ corpus:W2966650585 corpus:W7128706950   # different authors or different venue/DOI and content
+same   corpus:W3015954328 corpus:W4411930908   # preprint and journal version
+differ corpus:W3126010267 corpus:W7167733426   # different authors or different venue/DOI and content
+same   corpus:W3166186589 corpus:W3184383014   # conference and journal version
+differ corpus:W3194441886 corpus:W4377111738   # different authors or different venue/DOI and content
+same   corpus:W3208231123 corpus:W7248879297   # overview, arXiv and zbMATH copies
+differ corpus:W4416311410 corpus:W7148765064   # different authors or different venue/DOI and content
+differ corpus:W7112809908 corpus:W7219637238   # different authors or different venue/DOI and content
+differ corpus:W7112809908 corpus:W7222925346   # different authors or different venue/DOI and content
+differ corpus:W7117434638 corpus:W7131098947   # different authors or different venue/DOI and content
+differ corpus:W7219637238 corpus:W7222925346   # different authors or different venue/DOI and content
+same   oam:preprints/The-Quasi-Riemann-Hypothesis-October-5-2026 oam:preprints/The-Quasi-Riemann-Hypothesis-September-30-2026   # same title, two oam postings
+differ corpus:W7168164656 corpus:W7233593182   # different authors or different venue/DOI and content
+differ ccc:Atkin1966 ccc:Shanks1965   # different authors or different venue/DOI and content
+same   corpus:W7225872197 corpus:W7225908616   # V4 and V5 of one preprint
+same   ccc:Wirsching2000 corpus:W1486935931   # same paper, encoding damage
+differ oam:preprints/Termination-of-generalized-canonical-flips-on-compact-Kahler-fourfolds-October-5-2026 oam:preprints/Termination-of-generalized-log-canonical-flips-on-compact-Kahler-fourfolds-October-5-2026   # different titles (distinct oam preprints)
+differ oam:preprints/Termination-of-generalized-canonical-flips-on-compact-Kahler-fourfolds-October-5-2026 oam:preprints/Termination-of-generalized-log-canonical-flips-on-compact-Kahler-fourfolds-October-7-2026   # different titles (distinct oam preprints)
+differ oam:preprints/Termination-of-generalized-canonical-flips-on-compact-Kahler-fourfolds-October-6-2026 oam:preprints/Termination-of-generalized-log-canonical-flips-on-compact-Kahler-fourfolds-October-5-2026   # different titles (distinct oam preprints)
+differ oam:preprints/Termination-of-generalized-canonical-flips-on-compact-Kahler-fourfolds-October-6-2026 oam:preprints/Termination-of-generalized-log-canonical-flips-on-compact-Kahler-fourfolds-October-7-2026   # different titles (distinct oam preprints)
+differ corpus:W7112809908 corpus:doi:10.5281/zenodo.20069763   # different authors or different venue/DOI and content
+differ corpus:W7219637238 corpus:doi:10.5281/zenodo.20069763   # different authors or different venue/DOI and content
+differ corpus:W7222925346 corpus:doi:10.5281/zenodo.20069763   # different authors or different venue/DOI and content
+differ corpus:W7221025220 corpus:doi:10.5281/zenodo.23249527   # companion code/data vs paper
+differ ccc:ApplegateLagarias2003 corpus:W7244890714   # different authors or different venue/DOI and content
+differ ccc:DumontReiter2001 ccc:WangYu2007   # different authors or different venue/DOI and content
+differ ccc:DumontReiter2001 corpus:W2003073348   # different authors or different venue/DOI and content
+differ ccc:Lagarias2010 corpus:W114348425   # different authors or different venue/DOI and content
+differ ccc:OhiraYamashita2004 corpus:W1535250787   # different authors or different venue/DOI and content
+differ ccc:WangYu2007 corpus:W2013675905   # different authors or different venue/DOI and content
+same   corpus:W1503841077 corpus:W2244561658   # conference extended abstract and journal version
+differ corpus:W2003073348 corpus:W2013675905   # different authors or different venue/DOI and content
+differ corpus:W2013372732 corpus:W7244890714   # different authors or different venue/DOI and content
+differ corpus:W3126010267 corpus:W4407685408   # different authors or different venue/DOI and content
+differ corpus:W3126010267 corpus:W7213996256   # different authors or different venue/DOI and content
+differ corpus:W4407685408 corpus:W7167733426   # different authors or different venue/DOI and content
+differ corpus:W4416652618 corpus:W7169754981   # different authors or different venue/DOI and content
+differ corpus:W7117965172 corpus:W7202135707   # different authors or different venue/DOI and content
+same   corpus:W7159662970 corpus:W7160625807   # Zenodo and ResearchHub copy, same abstract
+differ corpus:W7167625136 corpus:W7242243225   # different authors or different venue/DOI and content
+differ corpus:W7167733426 corpus:W7213996256   # different authors or different venue/DOI and content
+differ corpus:W7244890714 corpus:ax:math/0103054   # different authors or different venue/DOI and content
+differ corpus:W4396736008 corpus:W4402192491   # different authors or different venue/DOI and content
+differ oam:preprints/Pointwise-convergence-of-fourfold-ergodic-averages-for-mixing-transformations-October-4-2026 oam:preprints/Pointwise-convergence-of-triple-ergodic-averages-for-mixing-transformations-October-4-2026   # different titles (distinct oam preprints)
+differ oam:preprints/Strong-diffeomorphic-approximation-in-three-dimensions-for-1-le-p-le-2-September-24-2026 oam:preprints/Strong-diffeomorphic-approximation-in-three-dimensions-for-p-gt-2-September-24-2026   # different titles (distinct oam preprints)
+differ corpus:W7171420840 corpus:W7203493053   # different titles/abstracts (follow-up, part or distinct paper)
+same   ccc:Keller1999 corpus:W2982169368   # same paper, retitled
+differ oam:preprints/Abundance-in-numerical-dimension-one-for-terminal-threefolds-in-positive-characteristic-September-24-2026 oam:preprints/Log-abundance-in-numerical-dimension-one-for-threefolds-in-positive-characteristic-October-5-2026   # different titles (distinct oam preprints)
+differ corpus:W4392866164 corpus:W7126466505   # different titles/abstracts (follow-up, part or distinct paper)
+differ oam:preprints/A-spectral-gap-throughout-the-high-temperature-Sherrington-Kirkpatrick-phase-September-24-2026 oam:preprints/Cutoff-throughout-the-high-temperature-Sherrington-Kirkpatrick-phase-September-24-2026   # different titles (distinct oam preprints)
+same   corpus:W1585869535 corpus:W2580265317   # conference and extended journal version
+differ corpus:W1535250787 corpus:W4322617895   # different authors or different venue/DOI and content
+differ corpus:W3177262575 corpus:W7133214588   # different authors or different venue/DOI and content
+differ corpus:W3126010267 corpus:W7120989516   # different authors or different venue/DOI and content
+differ corpus:W7120989516 corpus:W7167733426   # different authors or different venue/DOI and content
+differ corpus:doi:10.5281/zenodo.25105633 corpus:doi:10.5281/zenodo.25106747   # companion code/data vs paper
+differ ccc:AndreiMasalagiu1998 corpus:W1513226951   # different authors or different venue/DOI and content
+differ corpus:W1513226951 corpus:W1986359124   # different authors or different venue/DOI and content
+differ corpus:W1926251365 corpus:W2966650585   # different authors or different venue/DOI and content
+differ corpus:W1926251365 corpus:W7128706950   # different authors or different venue/DOI and content
+differ corpus:W2966010236 corpus:W2971898312   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7240554526 corpus:W7240555921   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W4407711775 corpus:W7162094236   # different authors or different venue/DOI and content
+differ ccc:Muller1991 corpus:W1486935931   # different authors or different venue/DOI and content
+differ corpus:doi:10.5281/zenodo.17971540 corpus:doi:10.5281/zenodo.24482756   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7104658639 corpus:W7163827654   # different authors or different venue/DOI and content
+differ corpus:W2943700283 corpus:W4409204027   # different authors or different venue/DOI and content
+differ corpus:W7105699025 corpus:W7124532226   # different authors or different venue/DOI and content
+differ corpus:W4318594629 corpus:W7112809908   # different authors or different venue/DOI and content
+differ corpus:W4318594629 corpus:W7219637238   # different authors or different venue/DOI and content
+differ corpus:W4318594629 corpus:W7222925346   # different authors or different venue/DOI and content
+differ oam:preprints/A-degenerate-counterexample-to-the-critical-number-Arnold-bound-September-23-2026 oam:preprints/A-nondegenerate-counterexample-to-the-Morse-number-Arnold-bound-September-23-2026   # different titles (distinct oam preprints)
+differ corpus:W2999115804 corpus:W4363609468   # different authors or different venue/DOI and content
+differ corpus:W7171059485 corpus:W7224900320   # different titles/abstracts (follow-up, part or distinct paper)
+differ oam:preprints/The-dyadic-case-of-the-Erdos-similarity-conjecture-September-25-2026 oam:preprints/The-geometric-case-of-the-Erdos-similarity-conjecture-October-5-2026   # different titles (distinct oam preprints)
+differ corpus:W7203689492 corpus:W7203948833   # different titles/abstracts (follow-up, part or distinct paper)
+differ oam:preprints/The-crossing-number-of-complete-bipartite-graphs-September-23-2026 oam:preprints/The-crossing-number-of-complete-graphs-September-23-2026   # different titles (distinct oam preprints)
+differ ccc:Muller1991 ccc:Wirsching2000   # different authors or different venue/DOI and content
+differ corpus:W4396736008 corpus:W7238537110   # different authors or different venue/DOI and content
+differ corpus:W4294554670 corpus:W7152385110   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:Mignosi1995 corpus:W795173601   # different authors or different venue/DOI and content
+differ ccc:Venturini1997 corpus:W795173601   # different authors or different venue/DOI and content
+differ corpus:W2463169724 corpus:W795173601   # different authors or different venue/DOI and content
+differ corpus:W2474394141 corpus:W795173601   # different authors or different venue/DOI and content
+differ corpus:doi:10.5281/zenodo.25180662 corpus:doi:10.5281/zenodo.25181074   # companion code/data vs paper
+differ oam:preprints/Quenched-SLE3-Universality-for-the-Weak-Random-Bond-Ising-Model-October-5-2026 oam:preprints/Quenched-SLE3-limits-for-general-weak-random-bond-Ising-models-October-5-2026   # different titles (distinct oam preprints)
+differ corpus:W7117422293 corpus:W7161702017   # different authors or different venue/DOI and content
+differ corpus:W7203689492 corpus:W7225564125   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:Gao1993 ccc:Wu1993   # different authors or different venue/DOI and content
+differ ccc:Wu1993 corpus:W2056297253   # different authors or different venue/DOI and content
+differ ccc:Brocco1995 corpus:W795173601   # different authors or different venue/DOI and content
+differ ccc:Zhang1990 corpus:W4322617895   # different authors or different venue/DOI and content
+differ corpus:W2090767000 corpus:W795173601   # different authors or different venue/DOI and content
+differ oam:preprints/Nonuniqueness-for-the-periodic-hard-sphere-Boltzmann-equation-September-23-2026 oam:preprints/Nonuniqueness-with-local-conservation-for-the-hard-sphere-Boltzmann-equation-October-5-2026   # different titles (distinct oam preprints)
+differ ccc:Urata2002 ccc:UrataHamada2005   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:UrataHamada2005 corpus:W297482792   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W4318594629 corpus:doi:10.5281/zenodo.20069763   # different authors or different venue/DOI and content
+differ corpus:W2588435041 corpus:W3092882533   # different authors or different venue/DOI and content
+differ oam:preprints/A-boundary-only-obstruction-to-four-dimensional-disk-embedding-September-24-2026 oam:preprints/A-marked-tensor-obstruction-to-four-dimensional-disk-embedding-September-24-2026   # different titles (distinct oam preprints)
+differ corpus:W7203752475 corpus:W7223837361   # separately generated E8 report, different findings text
+differ corpus:W4414951238 corpus:W7104658639   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:Brocco1995 ccc:Mignosi1995   # different authors or different venue/DOI and content
+differ ccc:Brocco1995 ccc:Venturini1997   # different authors or different venue/DOI and content
+differ ccc:Brocco1995 corpus:W2463169724   # different authors or different venue/DOI and content
+differ ccc:Brocco1995 corpus:W2474394141   # different authors or different venue/DOI and content
+differ ccc:Mignosi1995 corpus:W2090767000   # different authors or different venue/DOI and content
+differ ccc:Venturini1997 corpus:W2090767000   # different authors or different venue/DOI and content
+differ corpus:W2090767000 corpus:W2463169724   # different authors or different venue/DOI and content
+differ corpus:W2090767000 corpus:W2474394141   # different authors or different venue/DOI and content
+same   ccc:Joseph1998 corpus:W4402832044   # same paper
+differ oam:preprints/The-free-energy-of-the-Ising-random-perceptron-September-24-2026 oam:preprints/The-free-energy-of-the-spherical-random-perceptron-September-24-2026   # different titles (distinct oam preprints)
+differ corpus:W4402192491 corpus:W7238537110   # different authors or different venue/DOI and content
+same   corpus:W7162246782 corpus:ax:2601.04289   # arXiv and journal version
+differ oam:preprints/Deterministic-quasipolynomial-time-mean-payoff-games-September-25-2026 oam:preprints/Randomized-quasipolynomial-time-mean-payoff-games-September-25-2026   # different titles (distinct oam preprints)
+same   corpus:W4385968267 corpus:W7127270759   # HAL preprint and journal version
+same   ccc:Wirsching1998a corpus:W1024242765   # Habilitation 1996 and LNM 1681 book
+same   corpus:W1024242765 corpus:W43767022   # Habilitation 1996 and LNM 1681 book
+differ ccc:Qiu1997 corpus:W1603162901   # different authors or different venue/DOI and content
+differ ccc:Li2003 ccc:WuHuang2001b   # different authors or different venue/DOI and content
+differ corpus:W4414951238 corpus:W7116401074   # different authors or different venue/DOI and content
+differ oam:preprints/Approximation-Paving-over-Arbitrary-Maximal-Abelian-Subalgebras-September-25-2026 oam:preprints/Quadratic-Strong-Operator-Paving-over-Arbitrary-Maximal-Abelian-Subalgebras-September-25-2026   # different titles (distinct oam preprints)
+differ ccc:Ke2001 ccc:Mignosi1995   # different authors or different venue/DOI and content
+differ ccc:Ke2001 ccc:Venturini1997   # different authors or different venue/DOI and content
+differ ccc:Ke2001 corpus:W2463169724   # different authors or different venue/DOI and content
+differ ccc:Ke2001 corpus:W2474394141   # different authors or different venue/DOI and content
+differ oam:preprints/Ergodicity-of-triangular-billiards-with-an-irrational-angle-September-25-2026 oam:preprints/Weak-mixing-of-triangular-billiards-with-an-irrational-angle-October-5-2026   # different titles (distinct oam preprints)
+differ corpus:W7228825987 corpus:W7237257242   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:Leigh1986 ccc:MatthewsWatts1985   # different authors or different venue/DOI and content
+differ ccc:Leigh1986 corpus:W995303445   # different authors or different venue/DOI and content
+differ corpus:W7204104457 corpus:W7223551542   # different titles/abstracts (follow-up, part or distinct paper)
+differ oam:preprints/The-p-adic-Schanuel-conjecture-December-11-2026 oam:preprints/The-p-adic-section-conjecture-October-6-2026   # different titles (distinct oam preprints)
+differ oam:preprints/The-p-adic-Schanuel-conjecture-December-11-2026 oam:preprints/The-p-adic-section-conjecture-September-24-2026   # different titles (distinct oam preprints)
+differ ccc:Li2002 ccc:Li2003   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7118069846 corpus:W7154328271   # different authors or different venue/DOI and content
+differ ccc:Mignosi1995 ccc:OhiraYamashita2004   # different authors or different venue/DOI and content
+differ ccc:OhiraYamashita2004 ccc:Venturini1997   # different authors or different venue/DOI and content
+differ ccc:OhiraYamashita2004 corpus:W2463169724   # different authors or different venue/DOI and content
+differ ccc:OhiraYamashita2004 corpus:W2474394141   # different authors or different venue/DOI and content
+differ corpus:W2907975058 corpus:W7204580093   # different authors or different venue/DOI and content
+differ oam:preprints/Boundedness-and-persistence-of-weakly-reversible-mass-action-systems-September-25-2026 oam:preprints/Uniform-Permanence-in-Weakly-Reversible-Mass-Action-Systems-October-5-2026   # different titles (distinct oam preprints)
+differ corpus:W7228825987 corpus:W7233548641   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W4408831500 corpus:W7171094155   # different authors or different venue/DOI and content
+differ oam:preprints/A-counterexample-to-Hadwigers-conjecture-September-23-2026 oam:preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026   # different titles (distinct oam preprints)
+differ corpus:W7117413174 corpus:W7150378362   # different authors or different venue/DOI and content
+differ oam:preprints/The-Margulis-Platonov-conjecture-over-global-function-fields-October-5-2026 oam:preprints/The-Margulis-Platonov-conjecture-over-number-fields-September-23-2026   # different titles (distinct oam preprints)
+differ corpus:W4318594629 corpus:W4381244987   # different authors or different venue/DOI and content
+differ ccc:Volkov2006 corpus:W7248879658   # different authors or different venue/DOI and content
+differ corpus:W7203689492 corpus:W7203889948   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7203915068 corpus:W7223144412   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:Li2004 ccc:Li2006   # different titles/abstracts (follow-up, part or distinct paper)
+differ corpus:W7228825987 corpus:W7239861271   # different titles/abstracts (follow-up, part or distinct paper)
+differ oam:preprints/Spacetime-Penrose-inequalities-enclosing-area-charge-and-rigidity-October-5-2026 oam:preprints/The-spacetime-Penrose-inequality-and-enclosing-area-September-27-2026   # different titles (distinct oam preprints)
+differ corpus:W7223649017 corpus:W7242183886   # different authors or different venue/DOI and content
+differ corpus:W7170270071 corpus:W7170562918   # different titles/abstracts (follow-up, part or distinct paper)
+differ ccc:AndreiMasalagiu1998 corpus:W7154897889   # different authors or different venue/DOI and content
+differ corpus:W1986359124 corpus:W7154897889   # different authors or different venue/DOI and content
+differ corpus:W7204520873 corpus:W7212319177   # different titles/abstracts (follow-up, part or distinct paper)

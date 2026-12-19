@@ -52,6 +52,8 @@ def test_planted_email_fails_and_token_words_skip_lit_paths(tmp_path):
     assert r.returncode == 2 and "n.md:1" in r.stdout
     ok = tmp_path / "ok"; (ok / "work/library/k").mkdir(parents=True)
     (ok / "work/library/k/s.md").write_text(f"an {OA} paper, a {SE} sauce\n")
+    (ok / "work/lit").mkdir(parents=True)  # works ledger holds paper titles, e.g. a quantum key-distillation preprint
+    (ok / "work/lit/works.tsv").write_text(f"work:x\toam:Entanglement-with-zero-distillable-{SE}-key\n")
     assert check(ok).returncode == 0
     (ok / "x.md").write_text(f"the {OA} token\n")
     assert check(ok).returncode == 2

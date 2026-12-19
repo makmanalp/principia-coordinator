@@ -4,6 +4,14 @@ The map of commands (what to reach for, with the most-used switches) is the **pr
 `skills/principia-cli/SKILL.md` (Claude Code and Codex load it from `.claude/skills/` and `.agents/skills/`). For any
 command's full options: `./p <cmd> --help`; the list: `./p --help`.
 
+
+**Registry and front doors (backlog #377).** Every command is registered once (`principia/registry.py`; existing ones in
+`principia/commands.py`, front doors in `principia/frontdoor.py`): `./p help` lists groups with one example, `./p <group> --help`
+its verbs. Front doors wrap the existing scripts (nothing moved, flags pass through): `./p eval lit|prior|judge|check|baseline`
+(lit_eval.py, prior_eval.py, lit_eval2.py; check = `--check`, baseline = `--update-baseline`), `./p index build|stats|publish|db`,
+`./p search <q>` (= `lit all`), `./p fetch <n-id|m-id|lean:<stem>|doi:|arxiv:>`, `./p dev test|lint|hooks` (`-n 4`, never auto).
+tests/test_cli_contract.py checks `--help` of every command and that each `./p ...` line in the docs names a real group/verb.
+
 - Launcher: `./p` (a 3-line wrapper for `python3 -I principia.py`), or `.venv/bin/principia` after `pip install -e .`. Config: `principia.toml` (gitignored; copy `principia.example.toml`).
 - Tests: see tests/README.md.
 - Controls input formats, map/reduce flags and a worked example: `skills/principia-cli/controls-reference.md`.

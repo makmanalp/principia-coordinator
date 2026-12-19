@@ -2,6 +2,7 @@
 """Offline eval of the prior-sweep scoring against hand judgements (backlog #338).
 
   .venv/bin/python tools/prior_eval.py [--judged FILE] [--cutoff 30] [--cache FILE] [--limit N] [--show-lost] [--json]
+                                       [--out FILE] [--merge FILE ...] [--shard i/n] [--progress N]
 
 Reads log/prior_sweep_judged.jsonl (latest verdict per note + paper; positives are same / related / special), re-ranks each
 judged note from the local note cache (log/notes_cache; no network, no sweep) under two settings, and prints for each:
@@ -10,7 +11,11 @@ judged positives, and the positives that fell below the cutoff (hard rule: list 
   before = the sweep as of 18 Dec (decimals of 3+ digits count, no boosts, a paper is damped after its 4th win);
   after  = principia.prior_sweep today (MIN_SIG 5, pin/statement boosts, repeat cap REPEAT_K with folding).
 The sweep is replayed in judged-file order, so the repeat counts cover the judged notes only. `--cache FILE` keeps the raw
-index rows per (text, min_sig) in a pickle, so re-tuning the boosts or the cap re-scores in seconds. Notes whose body is not in
+index rows per (text, min_sig) in a pickle, so re-tuning the boosts or the cap re-scores in seconds.
+Long runs (the index queries are ~all the time): `--out FILE` appends one JSONL line per finished query as it goes and skips the
+queries already in it (resume); a progress line goes to stderr every `--progress N` queries (done/total, elapsed, ETA).
+`--shard i/n` computes only every query with hash%n == i (write each shard to its own --out, then run unsharded with
+`--merge shard files...` for the same summary an unsharded run prints). Notes whose body is not in
 the cache are skipped and counted. `headline` = rows not folded into a "+N more notes" line.
 """
 import collections
@@ -19,6 +24,7 @@ import json
 import os
 import pickle
 import sys
+import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -77,6 +83,81 @@ CONFIGS = {
 }
 
 
+def _key(text, min_sig):
+    return (hashlib.sha1(text.encode()).hexdigest(), min_sig)
+
+
+class _Collect:
+    """Stands in for `corpus` to list the index queries a scoring pass would make, without running them."""
+
+    def __init__(self, found):
+        self.found = found
+
+    def unified_prior(self, text, n=8, lit_only=False, min_sig=0):
+        self.found.setdefault(_key(text, min_sig), text)
+        return [], [], []
+
+
+def discover(texts, ps, cfgs):
+    """Ordered {(sha, min_sig): text}: every distinct index query both configs make (exact duplicates folded)."""
+    found = {}
+    for cfg in cfgs:
+        score_notes(texts, ps, _Collect(found), cfg, {})
+    return found
+
+
+def load_rows(paths):
+    """Cache entries from --out / --merge JSONL files; a truncated last line (killed run) is ignored."""
+    cache = {}
+    for p in paths:
+        if not os.path.exists(p):
+            continue
+        with open(p) as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                    cache[(r["k"][0], r["k"][1])] = tuple(r["v"])
+                except (ValueError, KeyError, IndexError):
+                    continue
+    return cache
+
+
+def parse_shard(spec):
+    i, n = (int(x) for x in spec.split("/"))
+    if not 0 <= i < n:
+        raise ValueError(f"--shard {spec}: need 0 <= i < n")
+    return i, n
+
+
+def in_shard(key, shard):
+    return shard is None or int(key[0][:8], 16) % shard[1] == shard[0]
+
+
+def fill_cache(found, cache, corpus, out=None, shard=None, progress=10, log=None, clock=time.time):
+    """Run the queries in `found` that are not cached and fall in this shard; append each to `out` as it finishes."""
+    todo = [k for k in found if k not in cache and in_shard(k, shard)]
+    mine = [k for k in found if in_shard(k, shard)]
+    log = log or (lambda m: print(m, file=sys.stderr, flush=True))
+    t0, base = clock(), len(mine) - len(todo)
+    log(f"prior_eval: {len(found)} distinct queries, {len(mine)} in this shard, {base} already done, {len(todo)} to run")
+    f = open(out, "a") if out else None
+    try:
+        for i, k in enumerate(todo, 1):
+            t1 = clock()
+            v = corpus.unified_prior(found[k], 8, lit_only=True, min_sig=k[1])
+            cache[k] = v
+            if f:
+                f.write(json.dumps({"k": list(k), "v": v, "secs": round(clock() - t1, 2)}) + "\n")
+                f.flush()
+            if progress and (i % progress == 0 or i == len(todo)):
+                el = clock() - t0
+                log(f"prior_eval: {base + i}/{len(mine)} queries, {el:.0f}s elapsed, ETA {el / i * (len(todo) - i):.0f}s")
+    finally:
+        if f:
+            f.close()
+    return len(todo)
+
+
 def metrics(judged, scored, cutoff):
     """Precision / recall over the judged pairs under one scoring."""
     pos = [k for k, r in judged.items() if r["verdict"] in POSITIVE and k[0] in scored]
@@ -116,6 +197,10 @@ def main(argv):
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--show-lost", action="store_true")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--out", help="append one JSONL line per finished query here; queries already in it are skipped (resume)")
+    ap.add_argument("--merge", nargs="*", default=[], help="more JSONL files (e.g. shard outputs) to read results from")
+    ap.add_argument("--shard", help="i/n: run only this share of the queries (needs --out; no summary is printed)")
+    ap.add_argument("--progress", type=int, default=10, help="progress line to stderr every N queries (0 = off)")
     a = ap.parse_args(argv)
     from principia import corpus, notefetch, paths, prior_sweep as ps
     path = a.judged or str(paths.LOG / "prior_sweep_judged.jsonl")
@@ -136,11 +221,17 @@ def main(argv):
     if a.cache and os.path.exists(a.cache):
         with open(a.cache, "rb") as f:
             cache = pickle.load(f)
-    res = {}
-    for name, cfg in CONFIGS.items():
-        cfg = dict(cfg, min_score=a.cutoff, min_sig=ps.MIN_SIG if cfg["min_sig"] is None else cfg["min_sig"],
-                   k=ps.REPEAT_K if cfg["k"] is None else cfg["k"])
-        res[name] = metrics(judged, score_notes(texts, ps, corpus, cfg, cache), a.cutoff)
+    cfgs = {name: dict(cfg, min_score=a.cutoff, min_sig=ps.MIN_SIG if cfg["min_sig"] is None else cfg["min_sig"],
+                       k=ps.REPEAT_K if cfg["k"] is None else cfg["k"]) for name, cfg in CONFIGS.items()}
+    shard = parse_shard(a.shard) if a.shard else None
+    if shard and not a.out:
+        ap.error("--shard needs --out")
+    cache.update(load_rows(([a.out] if a.out else []) + a.merge))
+    fill_cache(discover(texts, ps, list(cfgs.values())), cache, corpus, a.out, shard, a.progress)
+    if shard:
+        print(f"shard {a.shard} done; merge with --merge {a.out} ...", file=sys.stderr)
+        return 0
+    res = {name: metrics(judged, score_notes(texts, ps, corpus, cfg, cache), a.cutoff) for name, cfg in cfgs.items()}
     if a.cache:
         with open(a.cache, "wb") as f:
             pickle.dump(cache, f)
