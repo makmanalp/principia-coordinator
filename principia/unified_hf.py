@@ -275,20 +275,19 @@ def card(configs, man):
     for src, (_, n, _b) in configs.items():
         lic = X.LICENCES.get(src) or X.TABLE_LICENCES.get(src, {})
         rows.append(f"| `{src}` | {n} | {lic.get('licence', '')} | {lic.get('content', '')} |")
-    built = (man or {}).get("built_at", "")
+    built = (man or {}).get("built_at", "")[:10]
     ver, rel = (man or {}).get("version"), (man or {}).get("release")
-    vline = (f"**Version {ver}**" + (f" (release [{rel}]({REPO_URL}/releases/tag/{rel}), never overwritten)" if rel else "")
-             + f"; the moving pointer is [{X.TAG}]({REPO_URL}/releases/tag/{X.TAG}).\n\n") if ver else ""
-    head = (f"# {PRETTY}\n\n{vline}One config per source; each row is one record of the nightly public snapshot"
-            f"{' built ' + built if built else ''} ({REPO_URL}/releases/tag/{X.TAG}). Load one config with "
-            f"`datasets.load_dataset(\"{HF_REPO}\", \"corpus\")`; the record schema is "
-            f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json). "
-            f"Explore the project's notes, Lean files, parts and papers as an interactive graph: [knowledge graph]({KG_URL}).\n\n" + "\n".join(rows) + "\n\n" + schema_section(configs) +
-            f"Attribution for third-party sources is in `unified_public.manifest.json` and in the Sources table below. "  # noqa: F541
-            f"The rest of this card is docs/DATASET.md from the repository.\n\n")  # noqa: F541
+    vline = (f"**Version {ver}**" + (f" · release [{rel}]({REPO_URL}/releases/tag/{rel}) (never overwritten)" if rel else "")
+             + (f" · built {built}" if built else "") + f" · latest: [{X.TAG}]({REPO_URL}/releases/tag/{X.TAG})\n\n") if ver else ""
     body = DOC.read_text(encoding="utf-8") if DOC.is_file() else ""
     body = re.sub(r"\A# [^\n]*\n", "", body)  # its own title: the card has one
-    return head + _abs_links(body)
+    cut = body.find("\n## Sources")  # DATASET.md's opening (what it is, why, get it) leads the card
+    top, rest = (body[:cut], body[cut:]) if cut >= 0 else ("", body)
+    configs_md = ("\n\n## Configs\n\nOne config per source; each row is one record of the snapshot, in the shape of "
+                  f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json).\n\n" + "\n".join(rows) + "\n\n"
+                  + schema_section(configs) + "Attribution for third-party sources is in `unified_public.manifest.json` and in the Sources "
+                  f"table below. The rest of this card is [docs/DATASET.md]({REPO_URL}/blob/main/docs/DATASET.md) from the repository.\n")
+    return f"# {PRETTY}\n\n{vline}" + _abs_links(top.strip("\n")) + configs_md + _abs_links(rest)
 
 
 # ---------------------------------------------------------------------- Croissant

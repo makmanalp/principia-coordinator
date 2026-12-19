@@ -358,5 +358,8 @@ def test_hf_card_front_matter_passes_hub_rules_and_links_graph(tmp_path):
     (name,) = re.findall(r"^license_name: (.*)$", front, re.M)
     assert re.fullmatch(r"[a-z0-9-.]+", name)
     assert f"({index_release.KG_URL})" in text and f'load_dataset("{index_release.HF_REPO}"' in text
+    assert "[docs/DATASET.md](https://github.com/makmanalp/principia-coordinator/blob/main/docs/DATASET.md)" in text
+    assert text.index("## Why it exists") < text.index("## Configs") < text.index("## Sources")  # motivation leads (user 19 Dec)
+    assert text.count("## Why it exists") == 1
     notes = index_release.files_notes("makmanalp/principia-coordinator", "10")
     assert f"({index_release.HF_URL})" in notes and f"({index_release.KG_URL})" in notes

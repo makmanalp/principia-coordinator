@@ -1,36 +1,37 @@
 # The unified index dataset
 
-A public, nightly snapshot of the literature index behind `./p lit` and `./p prior`. It holds metadata for the Collatz papers we know, the
-theorem statements and Lean declarations around them, and our own project notes and memos, all cleaned and in one record shape. This page
-is the one place it is described. README.md and docs/LIT-SEARCH.md link here.
+A nightly, versioned snapshot of everything around the Collatz (3x+1) problem that the [Principia](https://principia-math.com) project
+touches: papers and preprints, theorem statements, Lean declarations, curated problem lists, and the project's own notes and work items,
+about 127k records with typed links between them.
 
-**Get it:** the GitHub release [`index-latest`](https://github.com/makmanalp/principia-coordinator/releases/tag/index-latest) has
-`unified_public.jsonl.gz` (one JSON record per line, about 10 MB) and `unified_public.manifest.json` (per-source counts, licences,
-sha256, data-model version). A clone of this repo downloads it on the first `./p lit local` (see [LIT-SEARCH.md](LIT-SEARCH.md#fresh-clone-the-public-snapshot)).
-To use it without the repo, see [SQLite](#sqlite).
+## Why it exists
 
-**Also on Hugging Face:** [principia-math/collatz-knowledge-graph](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph), the same snapshot with one config per source (`datasets.load_dataset("principia-math/collatz-knowledge-graph", "corpus")`). Its card is this page. **Explore it:** the project's notes, Lean files, parts and papers as an interactive [knowledge graph](https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3).
+**1. To answer "is this already known?"** People and agents on Principia's Collatz project ask it all the time, and the answer is spread
+over thousands of papers, formal libraries, problem lists and about 30k project notes. This is the index behind our prior-art search (`./p lit`, `./p prior`):
 
-## Motivation
+- **Local and fast:** offline, well under a second a query, so a nightly sweep can check every new note against everything.
+- **Good at math-shaped queries:** it folds notation (`3x+1`, `$3x+1$`, `3n+1`) and old names (Kakutani's problem, Hasse's algorithm),
+  matches constants (`x^0.84`, `21/25`) and identifiers, ranks numbered theorem statements as well as papers, and is checked against a
+  fixed set of such queries (`tests/eval/`) so changes can't quietly make it worse.
+- **Honest about provenance:** every record says who vouches for it: refereed, preprint, Lean-checked, AI-produced, or claimed proof.
+  Cranks are flagged, not hidden.
 
-People and agents working on the Collatz problem on [Principia](https://principia-math.com) keep asking the same question: is this idea
-already known? The answer is spread over thousands of papers and preprints (many of them claimed proofs), formal libraries, curated
-problem lists, and Principia's own project notes (about 30k). We needed one index that answers that question well, and three things
-about it mattered.
+**2. To study how a research field grows.** Records carry dates, kinds and typed links (cites, mentions, formalizes, uses, refutes),
+so the snapshot is also data about knowledge itself: how often an active project rediscovers known results and how long it takes to notice,
+where ideas cross between areas (dynamics, Diophantine approximation, ergodic theory, formal methods), how AI-produced and human work
+interleave, and which parts of the literature a project actually leans on. Each nightly release is kept, so the growth itself can be studied.
 
-- **Local and fast.** Everything runs offline on a laptop, with no API calls or rate limits: a query takes well under a second once warm.
-  That is fast enough to check exhaustively rather than sample: our nightly sweep runs the prior-art check over every new project note
-  against the whole index, and the same works for any large batch of your own.
-- **Good at math-shaped queries.** General search engines handle these badly. The same object is written `3x+1`, `3 x + 1`, `$3x+1$`,
-  `3𝑥+1` and `3n+1`, or under an old name (Kakutani's problem, Hasse's algorithm, Ulam's problem). A result is often identified by a
-  constant (`x^0.84`, written `21/25` or `0,84` elsewhere, later improved to `0.8892`) or by an identifier (`zbl:0726.65102`, an old-style
-  arXiv number, a Lean declaration name) that a tokenizer breaks apart. The answer is often in a numbered theorem statement rather than the
-  abstract. The index folds notation, accents and old names, matches constants and identifiers, ranks statements as well as papers, and
-  is checked against a fixed set of such queries (see `tests/eval/`) so that changes can't quietly make it worse.
-- **Honest about provenance.** Every record says who vouches for it: refereed, preprint, machine-checked, AI-produced, or one of the many
-  claimed proofs. Cranks are flagged, not hidden, and a paper links to its Lean where a formalization exists.
+## Get it
 
-The snapshot publishes the part of that index we are allowed to redistribute, so anyone can rebuild our search or study the data.
+- **Hugging Face:** [principia-math/collatz-knowledge-graph](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph), one config
+  per source: `datasets.load_dataset("principia-math/collatz-knowledge-graph", "corpus")`.
+- **GitHub releases:** dated releases `index-<date>` (never overwritten; see [Versions and releases](#versions-and-releases)) and the moving
+  pointer [`index-latest`](https://github.com/makmanalp/principia-coordinator/releases/tag/index-latest): `unified_public.jsonl.gz` (one JSON
+  record per line, about 12 MB) plus a manifest (per-source counts, licences, sha256). Without the repo, build a SQLite: see [SQLite](#sqlite).
+- **In a clone of the repo:** the first `./p lit local` downloads and imports it (see [LIT-SEARCH.md](LIT-SEARCH.md#fresh-clone-the-public-snapshot)).
+- **Explore:** the project's notes, Lean files, parts and papers as an interactive [knowledge graph](https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3).
+
+The snapshot holds the part of the index we may redistribute: metadata for every source, text only where the licence allows.
 
 ## Sources
 
