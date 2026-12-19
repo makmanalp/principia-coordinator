@@ -38,15 +38,18 @@ print(f"snapshot: {m['records']} records, {m['bytes'] / 1e6:.1f} MB gz, sha256 {
 for s, v in m["sources"].items():
     print(f"  {s:10s} {v['records']:6d}")
 EOF
-NOTES="Public part of the Principia Collatz unified literature index (papers, statements, Lean declarations, project notes; ~113k records), cleaned and refreshed nightly.
+RECS="$(python3 -I -c 'import json,sys; print(format(json.load(open(sys.argv[1]))["records"], ","))' "$MAN")"
+DOCS="https://github.com/$REPO/blob/main/docs"
+NOTES="Public part of the Principia Collatz unified literature index: papers, statements, Lean declarations and project notes ($RECS records), cleaned and refreshed nightly.
 
-- \`unified_public.jsonl.gz\`: one JSON record per line (metadata for every source; text only where the licence allows).
-- \`unified_public_works.jsonl.gz\`, \`unified_public_concepts.jsonl.gz\`: the works (one row per paper across its copies) and concepts tables.
+**Files**
+- \`unified_public.jsonl.gz\`: one JSON record per line (metadata for every source; text only where the licence allows). Schema: [record.schema.json]($DOCS/dataset/record.schema.json)
+- \`unified_public_works.jsonl.gz\`: works, one row per paper across its copies. Schema: [works.schema.json]($DOCS/dataset/works.schema.json)
+- \`unified_public_concepts.jsonl.gz\`: concepts (labels, aliases, links). Schema: [concepts.schema.json]($DOCS/dataset/concepts.schema.json)
 - \`unified_public.manifest.json\`: per-source counts, licences and attribution, sha256, data-model version.
-- \`snapshot_to_sqlite.py\`: build a SQLite with ids, authors, links and full-text tables: \`python3 snapshot_to_sqlite.py\` (standard library only; downloads and checks the two files).
+- \`snapshot_to_sqlite.py\`: builds a SQLite with ids, authors, links and full-text tables: \`python3 snapshot_to_sqlite.py\` (standard library only; downloads and checks the snapshot and its manifest).
 
-In a clone of the repo, the first \`./p lit local\` downloads and imports it automatically.
-Sources, cleaning, record schema and tables: https://github.com/$REPO/blob/main/docs/DATASET.md"
+**Docs**: sources, cleaning, ids and tables in [DATASET.md]($DOCS/DATASET.md). In a clone of the repo, the first \`./p lit local\` downloads and imports the snapshot automatically."
 if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
   gh release create "$TAG" -R "$REPO" --latest=false --title "Unified index snapshot (latest)" --notes "$NOTES"
 else
@@ -56,10 +59,10 @@ fi
 ASSET_DIR="$(mktemp -d)"
 cp "$ROOT/principia/litkit/snapshot_db.py" "$ASSET_DIR/snapshot_to_sqlite.py"
 gh release upload "$TAG" "$ASSET_DIR/snapshot_to_sqlite.py" -R "$REPO" --clobber
+for T in unified_public_works.jsonl.gz unified_public_concepts.jsonl.gz; do  # the works and concepts tables (#291): small, uploaded every night even when the records are unchanged
+  if [ -f "$OUT/$T" ]; then gh release upload "$TAG" "$OUT/$T" -R "$REPO" --clobber; fi
+done
 if [ -n "$OLD" ] && [ "$OLD" = "$NEW" ]; then echo "unchanged since the current release: snapshot not re-uploaded"; exit 0; fi
 gh release upload "$TAG" "$BLOB" -R "$REPO" --clobber
 gh release upload "$TAG" "$MAN" -R "$REPO" --clobber
-for T in unified_public_works.jsonl.gz unified_public_concepts.jsonl.gz; do  # the works and concepts tables (#291)
-  [ -f "$OUT/$T" ] && gh release upload "$TAG" "$OUT/$T" -R "$REPO" --clobber
-done
 echo "uploaded to https://github.com/$REPO/releases/tag/$TAG"

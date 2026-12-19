@@ -128,3 +128,26 @@ def test_snow_new_candidates(tmp_path):
     assert sn.new_candidates(nodes, done, A, "2026-12-01") == ["W1", "W3"]
     assert sn.new_candidates(nodes, done, A, "2026-10-01") == ["W1", "W2", "W3"]
     assert sn.new_candidates(nodes, {"h3:W1", "h1:W5"}, A, "2026-12-01") == ["W3"]
+
+
+ICE = "Ice-nucleating particles in hailstones"
+
+
+def test_hailstone_meteorology_is_not_collatz():
+    """Regression (19 Dec): 'ice-nucleating particles in hailstones' headed NEW.md because 'hailstone' counted alone."""
+    from principia import ontopic
+
+    assert not ontopic.on_topic_text(ICE)
+    assert not ontopic.on_topic_text("Hailstone growth in a thunderstorm. We study hailstone size and hailstone fall speed in hail storms.")
+    assert not fresh.relevant(cand(ICE, "Hailstones carry ice-nucleating particles; hailstones form in clouds."))
+    assert not fresh.relevant(cand("Hailstones in the atmosphere", "hailstone hailstone hailstone"))
+    assert not nd.on_topic({"key": "x", "citation": f"A Smith (2026) {ICE}. Journal of Atmospheric Science"}, {}, set())
+
+
+def test_hailstone_sequence_still_counts():
+    from principia import ontopic
+
+    assert ontopic.on_topic_text("The hailstone sequence of integers")
+    assert ontopic.on_topic_text("Hailstone numbers and the Collatz conjecture")
+    assert ontopic.on_topic_text("Hailstones, the Syracuse problem")  # another Collatz-type term decides
+    assert fresh.relevant(cand("Hailstone sequences revisited"))

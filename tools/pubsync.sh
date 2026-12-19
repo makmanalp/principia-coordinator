@@ -11,7 +11,7 @@ DST="$1"
 EXTRA=""; for d in skills .agents .github p; do [ -e "$SRC/$d" ] && EXTRA="$EXTRA $SRC/$d"; done
 rsync -a --delete --max-size=5m \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
-  --exclude log --exclude 'work/data' --exclude 'work/kg/raw' --exclude 'work/corpus/INDEX.jsonl' --exclude 'work/corpus/*.sqlite*' --exclude 'work/corpus/seen.jsonl' --exclude 'work/corpus/snow.json' --exclude 'work/corpus/triage.json' --exclude 'work/corpus/fresh_state.json' --exclude '*.lock' --exclude 'work/corpus/stacks_cards.jsonl' --exclude 'work/ternary-nbr/pool*.json' --exclude 'work/ternary-nbr/*.json.log' --exclude 'work/critic-anton-bounds/src' --exclude '*.pdf' --exclude 'work/library/*/text*.txt' \
+  --exclude log --exclude 'work/data' --exclude 'work/kg/raw' --exclude 'work/corpus/INDEX.jsonl' --exclude 'work/corpus/*.sqlite*' --exclude 'work/corpus/seen.jsonl' --exclude 'work/corpus/snow.json' --exclude 'work/corpus/triage.json' --exclude 'work/corpus/PRIOR-NEW.md' --exclude 'work/corpus/fresh_state.json' --exclude '*.lock' --exclude 'work/corpus/stacks_cards.jsonl' --exclude 'work/ternary-nbr/pool*.json' --exclude 'work/ternary-nbr/*.json.log' --exclude 'work/critic-anton-bounds/src' --exclude '*.pdf' --exclude 'work/library/*/text*.txt' \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
   --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' --exclude 'work/review-*' \
   --exclude 'principia.toml' --exclude '.venv' --exclude '.pytest_cache' --exclude '*.egg-info' \
@@ -21,7 +21,7 @@ rsync -a --delete --max-size=5m \
 # delete anything private that is already in the export (full text, caches, local state)
 rm -rf "$DST/log" "$DST/work/data" "$DST/work/kg/raw"
 find "$DST/work" \( -path '*/library/*/text*.txt' -o -name '*.pdf' -o -name '*.sqlite*' -o -name '*.lock' -o -name 'INDEX.jsonl' \
-  -o -name 'seen.jsonl' -o -name 'snow.json' -o -name 'triage.json' -o -name 'fresh_state.json' -o -name 'stacks_cards.jsonl' \) -print -delete | sed 's/^/removed private: /'
+  -o -name 'seen.jsonl' -o -name 'snow.json' -o -name 'triage.json' -o -name 'PRIOR-NEW.md' -o -name 'fresh_state.json' -o -name 'stacks_cards.jsonl' \) -print -delete | sed 's/^/removed private: /'
 # Claude Code reads .claude/skills; .claude itself stays private, so add only the skill symlink
 [ -e "$SRC/skills/principia-cli" ] && mkdir -p "$DST/.claude/skills" && ln -sfn ../../skills/principia-cli "$DST/.claude/skills/principia-cli"
 # AGENTS.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line

@@ -374,6 +374,23 @@ def s_unified(ctx):
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
 
 
+def s_history(ctx):
+    """#364: diff the unified index's kind/trust/status against last night's snapshot (log/record_history/)."""
+    from principia import record_history
+
+    return record_history.nightly(ctx.root / "work" / "corpus" / "unified.sqlite", ctx.root / "log" / "record_history", ctx.today)
+
+
+def s_prior_digest(ctx):
+    """#369 part 2: new notes vs known papers, new papers vs notes -> work/corpus/PRIOR-NEW.md."""
+    from principia import prior_digest
+
+    if not (ctx.root / "work" / "corpus" / "unified.sqlite").is_file():
+        return True, "skipped: no unified index under this root"
+    state = ctx.root / "log" / "prior_digest.json"
+    return prior_digest.nightly(ctx.root / "work" / "corpus", list(ctx.new_keys), ctx.today, state)
+
+
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None):
     """Run the nightly refresh. Returns the summary dict (also written to log/corpus_refresh/<today>.json)."""
     root = Path(root)
@@ -407,7 +424,8 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 "author refresh: skipped (no script yet)",
                 "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
                 "build_index.py (existing records kept verbatim, new ones appended as untriaged), build_public.py, new_digest.py",
-                "install staged files; corpus FTS (./p lit corpus --build-fts); ./p lit index --build"]
+                "install staged files; corpus FTS (./p lit corpus --build-fts); ./p lit index --build",
+                "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md)"]
         for i, p in enumerate(plan, 1):
             print(f"  step {i}: {p}")
         rc, out = run(_py("snow", "hop3", "--since", eff or today, "--dry-run"), root)
@@ -450,9 +468,11 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         print(f"installed {len(installed)} file(s): {', '.join(installed) or 'none'}")
         if "index" in okset and "public" in okset:
             step(ctx, "fts", s_fts, hard=False)
-            step(ctx, "unified", s_unified, hard=False)
+            if step(ctx, "unified", s_unified, hard=False):
+                step(ctx, "history", s_history, hard=False)
+                step(ctx, "prior_digest", s_prior_digest, hard=False)
         else:
-            for n in ("fts", "unified"):
+            for n in ("fts", "unified", "history", "prior_digest"):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
         summary["installed"] = installed
@@ -468,7 +488,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     failed = [n for n, r in ctx.res.items() if r["status"] == "FAILED"]
     summary["failed"] = failed
     line = (f"summary: {ctx.stats['new_papers']} new papers, {ctx.stats['new_edges']} new edges, {ctx.stats['pdfs']} PDFs fetched, "
-            f"{ctx.stats['indexed']} records indexed" + (f"; FAILED: {', '.join(failed)}" if failed else ""))
+            f"{ctx.stats['indexed']} records indexed" + (f"; prior digest: {ctx.res['prior_digest']['line']}" if ctx.res.get("prior_digest", {}).get("line", "")[:1].isdigit() else "") + (f"; FAILED: {', '.join(failed)}" if failed else ""))
     summary["summary"] = line
     print(line)
     try:
@@ -500,6 +520,9 @@ def main(argv=None):
         return refresh_main(av[1:])
     if av and av[0] == "triage":
         return triage_main(av[1:])
+    if av and av[0] == "history":
+        from principia import record_history
+        return record_history.main(av[1:])
     if av and av[0] == "seed":
         from principia import corpus_seed
         return corpus_seed.main(av[1:])

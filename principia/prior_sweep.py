@@ -266,13 +266,14 @@ def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):  # s
 
 
 def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", state_path=None, search=None,
-          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True, ontopic=False, dropped=None, workers=1, wins_out=None, lit_only=True):
+          body_fn=None, prior_fn=None, now=None, tsv_path=None, progress=25, waits=None, sleep=None, clock=None, order=None, only_listed=False, jargon=True, ontopic=False, dropped=None, workers=1, wins_out=None, lit_only=True, limit=None, stats=None):
     """Return (rows_over_threshold, n_swept, scores, new_state).
 
     With tsv_path the sweep is incremental: after every note its candidate row is appended to that TSV and the
     state file (processed ids; `last` stays at the run's start until it finishes) is rewritten atomically, so an
     interrupted run loses nothing and a re-run skips the done notes. A note that still fails after the retries is
-    recorded in state["skipped"] (id + reason) and the sweep goes on; the next run tries it again."""
+    recorded in state["skipped"] (id + reason) and the sweep goes on; the next run tries it again.
+    limit: rank only the newest `limit` new notes (stats["listed"] gets the full count)."""
     st = load_state(state_path)
     if since_last and not since:
         since = st["last"] or iso((now or time.time()) * 1000 - FIRST_RUN_HOURS * 3600e3)
@@ -283,6 +284,10 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
         rank = {nid: i for i, nid in enumerate(order)}
         notes = [n for n in notes if not only_listed or n.get('id') in rank]
         notes.sort(key=lambda n: (rank.get(n.get('id'), len(rank)), n.get('created_at') or 0))
+    if stats is not None:
+        stats["listed"] = len(notes)
+    if limit and len(notes) > limit:  # a bounded run (the nightly digest): the newest `limit` notes only
+        notes = notes[-limit:]
     rows, scores, skipped, done = [], [], [], set(seen)
     created = {n["id"]: n.get("created_at") or 0 for n in notes}
     wins = collections.Counter(st.get("wins") or {}) if since_last else collections.Counter()  # best paper -> notes it topped over min_score; kept in the state file until the sweep finishes, so a resumed run keeps damping

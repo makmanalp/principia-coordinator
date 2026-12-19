@@ -17,11 +17,11 @@ import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
 UA='collatz-corpus-script/1.0'
-RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
+RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone[\s\-]+(?:sequence|number|map|function|problem|conjecture)|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
 EXC=re.compile(r'wielandt|perron|nonlocal dispersal',re.I)
 # strict second regex: chemistry formulae (Ruddlesden-Popper O_{3n+1}), eigenvalue work, the biologist Jana Collatz
 CHEM=re.compile(r'O\s*_?\{?\s*3n\s*\+\s*1|ruddlesden|perovskite|oxide|dielectric|\bsrtio',re.I)
-CORE=re.compile(r'collatz|syracuse|hailstone|3\s*[xn]\s*\+\s*1\s*(?:problem|conjecture|map|function)',re.I)
+CORE=re.compile(r'collatz|syracuse|hailstone[\s\-]+(?:sequence|number|map|function|problem|conjecture)|3\s*[xn]\s*\+\s*1\s*(?:problem|conjecture|map|function)',re.I)
 BADAUTH=re.compile(r'jana\s+collatz',re.I)
 norm=lambda t:re.sub(r'[^a-z0-9]','',(t or '').lower())
 def relevant(c):

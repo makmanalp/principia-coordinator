@@ -136,3 +136,11 @@ def test_unified_signal_penalty_and_flags():
     assert unified.red_flags({"kind": "work"}, {"triage": "untriaged"}) == []  # neutral: a tag, not a red flag
     h = {"kind": "work", "subkind": "paper", "title": "T", "id": "corpus:W9", "source": "corpus", "signals": {"triage": "untriaged"}}
     assert "untriaged" in unified.fmt_hit(h)
+
+
+def test_refresh_runs_history_and_prior_digest_steps_without_an_index(root, tmp_path):
+    """The new nightly steps run after the unified build and never touch the shared index or network from a temp root."""
+    s = cr.refresh(root, today="2026-12-17", run=fake(), free_gb=lambda: 50, tmp_base=str(tmp_path))
+    assert s["steps"]["history"]["status"] == "warn" and "no index" in s["steps"]["history"]["line"]  # soft failure
+    assert s["steps"]["prior_digest"]["status"] == "ok" and "skipped" in s["steps"]["prior_digest"]["line"]
+    assert not s["failed"]
