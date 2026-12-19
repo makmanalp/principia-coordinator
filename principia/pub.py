@@ -13,7 +13,7 @@ import subprocess
 import sys
 import time
 
-from principia import flags, paths
+from principia import flags, index_release, paths
 
 
 def export_dir(arg=None):
@@ -72,7 +72,7 @@ def hit_lines(out, n=5):
     return keep[-n:]
 
 
-def run(msg, dst, sync=None, push=True, dry=False):
+def run(msg, dst, sync=None, push=True, dry=False, source=""):
     """Return (ok, one-line text)."""
     sync = sync or paths.TOOLS / "pubsync.sh"
     if not dst or not (pathlib.Path(dst) / ".git").exists():
@@ -87,8 +87,12 @@ def run(msg, dst, sync=None, push=True, dry=False):
         tail = [x for x in out.splitlines() if not x.startswith("pubsync-times:")][-1:] or ["failed"]
         hits = "".join(f"\n  {x[:200]}" for x in hit_lines(out) if x != tail[0])
         return False, f"pub: refused (pubsync exit {r.returncode}): {tail[0][:150]}{step_times(r.stderr, own)}{hits}"
+    if source and (why := index_release.check_unchanged(source)):  # the tree moved while pubsync ran
+        return False, "pub: " + why.replace("nothing was uploaded", "nothing was committed")
     if dry:
         return True, "pub: dry run, checks passed; nothing committed" + step_times(r.stderr, own)
+    if source:
+        msg = f"{msg}\n\nfrom {source}"  # the private commit whose working tree this export is
     _git(dst, "add", "-A")
     if _git(dst, "diff", "--cached", "--quiet").returncode == 0:
         return True, "pub: nothing to commit"
@@ -120,7 +124,11 @@ def main(argv):
             dry = True
         else:
             msg.append(a)
-    ok, line = run(" ".join(msg) or "public export sync", export_dir(d), push=push, dry=dry)
+    source, why = index_release.check_start()  # the export copies the working tree: it must be a commit we have
+    if why:
+        print("pub: " + why.replace("nothing was uploaded", "nothing was pushed"))
+        return 1
+    ok, line = run(" ".join(msg) or "public export sync", export_dir(d), push=push, dry=dry, source=source)
     print(line)
     return 0 if ok else 1
 

@@ -52,7 +52,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
 - On macOS make tarballs with `COPYFILE_DISABLE=1 tar ...` (else `._*` junk entries).
 - Browser checks: never use the shared Playwright MCP browser (headed, pops up on the user's screen, one instance for
   all). Use your own headless Chrome with a private profile:
-  `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --user-data-dir=<scratch>/<YourName>/chrome --window-size=1280,720 --screenshot=<out.png> <url-or-file>`
+  `"$HOME/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell" --user-data-dir=<scratch>/<YourName>/chrome --window-size=1280,720 --screenshot=<out.png> <url-or-file>` (Playwright's headless shell; Google Chrome is no longer installed, 19 Dec)
   (`--dump-dom` to read the page, `--virtual-time-budget=5000` to let scripts run). Delete the profile dir when done. Headless Chrome here often writes its output and then never exits: wrap it in `perl -e 'alarm 60; exec @ARGV' <chrome> …` (macOS has no `timeout`), or kill your own Chrome by pid once the file exists. `--screenshot` of a `#hash` URL gives a blank frame: screenshot a scratch copy instead. The KG canvas renders blank headless.
 
 ## Coordinating with the coordinator (workers read this)

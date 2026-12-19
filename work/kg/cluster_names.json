@@ -4,95 +4,115 @@
   "blurb": "Helper books on physical ray 40 and row 314, Shield strata, leaves and fast verifiers, and the no-finite-affine-cover obstruction."
  },
  "1": {
+  "name": "Sparse comparisons, mixed-point walls and thread theorems",
+  "blurb": "The one-rank chain through the sparse comparisons, mixed-point and 3-adic template obstructions to Cover proofs, cofactor walls on rows 303 and 314, and the thread theorems on −1."
+ },
+ "2": {
+  "name": "T24/T28 census, gamma and merging-class limits",
+  "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
+ },
+ "3": {
   "name": "Persistent minima, divergent densities and two clocks",
   "blurb": "anton's and mali's papers on persistent minima, divergent component densities read from a finite word table, Catalan-type tests and the two-clock stabilization picture."
  },
  "4": {
-  "name": "Sparse comparisons, 3-adic templates and row mergers",
-  "blurb": "The Sparse set of residual comparisons with its one-rank chain, 3-adic Mersenne template obstructions and almost-sure affine absorption into row 314."
+  "name": "Catalan words, dimers and cycle sums",
+  "blurb": "Catalan parity words, dimer and cycle sums, and the finite word table that gives divergent component densities."
  },
  "5": {
-  "name": "T24/T28 census, gamma and merging-class limits",
-  "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
+  "name": "Cycle bounds, minima frontiers and rational-base classes",
+  "blurb": "Cycle exclusion, the 169/170-minima frontier, rational-base problems at 9/8 and 27/16, and uniform arithmetic for q43 multipliers."
  },
  "6": {
-  "name": "Gamma frontier and per-class typing",
-  "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
+  "name": "S41/S46 least failures and cofactor minima",
+  "blurb": "The S41 least opposite pair, S46 first rejection at minimum cofactor and the Lean steps for global cofactor minima."
  },
- "10": {
+ "7": {
+  "name": "Rational-base climbing classes and HV06 restarts",
+  "blurb": "Steadily climbing classes as rational-base problems at 9/8 and 27/16, finite Hankel bounds for rational powers, the q43 multipliers, and HV06 low-intercept restarts and bridges."
+ },
+ "8": {
   "name": "Guarded Height-1 cells and catalogue bridges",
   "blurb": "ryansandford's Height-1 whole-case relations, mixed catalogue and overlap bridge interfaces, with local passes pending the build queue."
  },
- "11": {
+ "9": {
   "name": "Height-one residual maps and unified ternary rows",
   "blurb": "ryansandford's residual J maps on height-one rows, guarded source paths on tiles, and new mod-2187 unified ternary classes."
  },
+ "10": {
+  "name": "Gamma frontier and per-class typing",
+  "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
+ },
+ "11": {
+  "name": "Signed defects and joint gamma floors",
+  "blurb": "bradley's thinking-f and thinking-g slices: signed defect models and allowances, eta floors, the per-class joint gamma frontier and the T28 budget."
+ },
+ "12": {
+  "name": "Sharp merger scales and synchronized coalescence",
+  "blurb": "Sharp uniform merger scales for affine arms, 2-adic pairs that coalesce almost surely, and density one for post-center Mersenne identities."
+ },
  "13": {
-  "name": "Shell transfer weights and entry-density QSD",
-  "blurb": "bradley's thinking-e notes: shell transfer weight sup S(x)=0.595, the entry-density quasi-stationary distribution and gap bounds."
+  "name": "S46 cofactor minima and forced rungs",
+  "blurb": "S46 at the first rejection of the minimum cofactor, two global cofactor minima in Lean, and S41 witnesses against the lag condition."
  },
  "14": {
   "name": "Mod-2187 paying progressions and first returns",
   "blurb": "Every residue mod 2187 with a merged one-step paying progression, the pinned table with six Lean slices, and first returns through large excesses."
+ },
+ "15": {
+  "name": "Shell transfer weights and entry-density QSD",
+  "blurb": "bradley's thinking-e notes: shell transfer weight sup S(x)=0.595, the entry-density quasi-stationary distribution and gap bounds."
+ },
+ "16": {
+  "name": "Gap45/46 helper bounds and Shield eligibility",
+  "blurb": "bradley's thinking-h and thinking-k notes: iterated bidder bounds at depth r>=15, two-helper eligibility and Shield-Marked slices."
+ },
+ "17": {
+  "name": "Long dimer cycles and retained runs",
+  "blurb": "Astra-campaign notes on long dimer cycles: mismatches under macro shifts, cutoffs forcing the retained dimer runs, and high phases in the integer return."
  },
  "18": {
   "name": "Guarded bridge classes and ternary D33 sources",
   "blurb": "Astra-campaign and kelvinleung notes on the guarded bridge class: direct ordinary mergers, 45 ternary D33 classes and companion-five receipts."
  },
  "19": {
-  "name": "Mixed-point obstructions to free-profile covers",
-  "blurb": "Unbounded-depth mixed-point obstruction to proposed free-profile Cover proofs, ternary lifts and open (2;1,4) / (2;3,5) profiles."
+  "name": "Pair counts and finite-K guards",
+  "blurb": "bradley's thinking-k slices: pair-count bounds N_m ≤ 3^(m−1), large-Q density, finite-K bootstrap obstructions and det-chain representatives."
  },
  "20": {
   "name": "Jacobi charge, H1 Source density and ray 0 donors",
   "blurb": "Original H1 Source density below 1/1000, Jacobi coefficients recovering donors on 729 ternary subballs and the adaptive charge gap."
  },
  "21": {
-  "name": "Common-rank intervals and whole profiles",
-  "blurb": "Whole profiles at one nine-callback rank, intervals on the (2;1,4) parent progression, clock-two profiles and reproduction notes."
+  "name": "Q(B) phase-order eliminations",
+  "blurb": "bradley's thinking-e slices on Q(B): the 3-order maxima of beta_k, the ECDA elimination and the corrected four-phase threshold c_r."
  },
  "22": {
-  "name": "Source exclusion and depth restrictions on ray 29/Shield",
-  "blurb": "kelvinleung's original Source exclusion through depth 16, the fixed section on lower ray 29 and the exact reduced Shield callback."
+  "name": "E8 words, ray 29 and sphere regions",
+  "blurb": "Why a whole Collatz word gives E8, ray 29 and two regions on the sphere, and world controls of the two E8 pole tests."
  },
- "2": {
-  "name": "Cycle bounds, minima frontiers and rational-base classes",
-  "blurb": "Cycle exclusion, the 169/170-minima frontier, rational-base problems at 9/8 and 27/16, and uniform arithmetic for q43 multipliers."
+ "23": {
+  "name": "Bidder bounds and two-helper eligibility",
+  "blurb": "bradley's thinking-h and thinking-k slices: iterated bidder bounds at depth r ≥ 15, Shield versus Eligible Marked, and the two-helper eligibility closure."
  },
- "3": {
-  "name": "Barrier tests, ternary stopping tables and thread theorems",
-  "blurb": "Whether the reduction chain escapes the known barriers, exact ternary stopping tables for bypass antichains, and the thread theorem on -1."
- },
- "7": {
-  "name": "Catalan words, dimers and cycle sums",
-  "blurb": "Catalan parity words, dimer and cycle sums, and the finite word table that gives divergent component densities."
- },
- "8": {
-  "name": "S41/S46 least failures and cofactor minima",
-  "blurb": "The S41 least opposite pair, S46 first rejection at minimum cofactor and the Lean steps for global cofactor minima."
- },
- "9": {
-  "name": "Sharp merger scales and synchronized coalescence",
-  "blurb": "Sharp uniform merger scales for affine arms, 2-adic pairs that coalesce almost surely, and density one for post-center Mersenne identities."
- },
- "12": {
-  "name": "Gap45/46 helper bounds and Shield eligibility",
-  "blurb": "bradley's thinking-h and thinking-k notes: iterated bidder bounds at depth r>=15, two-helper eligibility and Shield-Marked slices."
- },
- "15": {
+ "24": {
   "name": "Band plateaus and shift-averaged excess",
   "blurb": "bradley's thinking-i notes: shift-averaged AP excess certified, band plateau length o(H) and the conditional threshold near 120."
  },
- "16": {
+ "25": {
+  "name": "Fixed-offset donor formulas and odd-helper caps",
+  "blurb": "rajagopalnagarajan's signed fixed-offset donor families (in Lean at both ranks), direct donor formulas with caps 56 to 64, and safe odd helpers modulo 2^16 and 2^17."
+ },
+ "26": {
+  "name": "Common-rank intervals and whole profiles",
+  "blurb": "Whole profiles at one nine-callback rank, intervals on the (2;1,4) parent progression, clock-two profiles and reproduction notes."
+ },
+ "28": {
+  "name": "Source exclusion and depth restrictions on ray 29/Shield",
+  "blurb": "kelvinleung's original Source exclusion through depth 16, the fixed section on lower ray 29 and the exact reduced Shield callback."
+ },
+ "43": {
   "name": "Below-quarter lower contacts and affine intercepts",
   "blurb": "Affine-intercept ranges pruning parity prefixes, signed-template reduction for canonical lower contacts and cap 34 on same-row donors."
- },
- "17": {
-  "name": "Odd-od residue spacing Lean landings",
-  "blurb": "bradley's lean-e landings: OddodResidueSpacing, OddodBelowComposition and the sharpness of the r>=6 threshold."
- },
- "23": {
-  "name": "Joined cylinder family packing landings",
-  "blurb": "bradley's lean-g landings: JoinedCylinderFamilyPacking and its sharp version with the attained 0105 bound."
  }
 }

@@ -60,11 +60,24 @@ Counts are from the 18 Dec 2026 snapshot (113,129 records). The manifest has the
 bodies, memos that tools/pubsync.sh keeps private, and email addresses. [`principia/unified_export.py`](../principia/unified_export.py)
 holds this policy. Its `scan()` checks every export, and the export refuses to write a file that fails.
 
+## Versions and releases
+
+Every snapshot that changed gets a version `<format>.<YYYY-MM-DD>` (UTC; a second changed publish the same day is `.2`, then `.3`; e.g.
+`3.2026-12-19`) and its own GitHub release `index-2026-12-19[.n]`, with the same assets. Dated releases are never overwritten, and their
+git tag points at the public commit that built them, so a version names the exact code. `index-latest` stays the moving pointer clients
+read; its notes begin with "This is index-2026-12-19, version ..., built from <commit>". The manifest records `version`, `release`,
+`code_commit` (the public repo commit made by `./p pub`), `source_commit` (our private HEAD the run used) and `code_clean: true`.
+A dated release's manifest has its own `url` fields pointing at that release's assets, so a pinned version never fetches the latest blob. The Hugging Face card (first line; `--export-hf` reads the manifest's version, else computes it from the release tags) and `croissant.json` (`version`) carry the same string.
+
+Guard: `tools/publish_index.sh` and `./p pub` refuse (one line, nothing uploaded or pushed) when `principia/ principia.py p tools tests
+docs/dataset` have uncommitted changes, or when git HEAD or those paths change during the run. Data files are not checked. The public
+commit message made by `./p pub` ends with `from <private HEAD>`. Logic and tests: `principia/index_release.py`, `tests/test_index_release.py`.
+
 ## Collection and refresh
 
 Each source is synced locally (`./p lit sync`; papers via `./p corpus refresh`, which runs nightly and marks new papers `untriaged`), and
 `./p lit index --build` merges them into the local unified index ([`principia/unified.py`](../principia/unified.py)). Each night
-`tools/publish_index.sh` exports the public records and uploads them only when the sha256 changed. The export is deterministic: records
+`tools/publish_index.sh` exports the public records and uploads them (as a new dated release, see above) only when the sha256 changed. The export is deterministic: records
 are sorted by id, keys are sorted, and the gzip timestamp is 0, so the same index gives the same bytes. The manifest's `format` and
 `unified_schema` change only when the data model changes.
 

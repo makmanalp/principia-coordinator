@@ -102,7 +102,8 @@ K = {
     "cites_late": sum(d["teams"] for d in KG["by_day"] if d["day"] >= "2026-12-12"),
     "hi_late": D["ctx_hi"]["late"], "hi_fable": D["ctx_hi"]["fable"], "blocked_taken": D["blocked_taken"],
     "ctx_ratio": f'{D["ctx"][-1]["med"] / D["ctx"][0]["med"]:.0f}',
-    "span": "9 to 15 December 2026", "cr_run_share": pct(T["Critic / replay"]["n"], R["unique"]),
+    "span": f'{int(D["days"][0]["day"][8:])} to {int(D["days"][-1]["day"][8:])} December 2026',
+    "ndays": ["eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen"][len(D["days"]) - 8] if 8 <= len(D["days"]) <= 14 else str(len(D["days"])), "cr_run_share": pct(T["Critic / replay"]["n"], R["unique"]),
     "tok_out": R["tokens_out_M"], "tok_read": f'{R["tokens_read_M"]:,}', "tok_write": R["tokens_write_M"],
 }
 K["cpn_early"] = f'{K["cites_early"] / K["posted_early"]:.2f}'

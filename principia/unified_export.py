@@ -38,7 +38,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from principia import flags, idents, paths, unified
+from principia import flags, idents, index_release, paths, unified
 from principia.litkit import curie
 from principia.litkit import snapshot_db as sdb
 from principia.litkit.snapshot_db import read_records, sha256_file  # one reader / hash for the snapshot (the standalone module)
@@ -384,6 +384,9 @@ def export(out, path=None, log=say):
     commit = code_commit()
     graph = link_stats(edges, rids)
     man = {"format": FORMAT, "unified_schema": unified.SCHEMA_VERSION, "code_commit": commit, "min_code": commit,
+           "version": flags.get("PRINCIPIA_INDEX_VERSION").strip() or index_release.next_version(FORMAT, [])[0],
+           "release": flags.get("PRINCIPIA_INDEX_RELEASE").strip(), "code_clean": index_release.code_clean(),
+           "source_commit": index_release.head(),
            "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "file": out.name, "records": n,
            "bytes": out.stat().st_size, "sha256": sha256_file(out),
            "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES.get(s, {})}

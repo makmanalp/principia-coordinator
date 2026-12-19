@@ -20,7 +20,7 @@ import re
 import time
 from pathlib import Path
 
-from principia import paths, unified_export as X, unified_tables as T
+from principia import index_release, paths, unified_export as X, unified_tables as T
 
 REPO_URL = "https://github.com/" + X.REPO
 DOC = paths.ROOT / "docs" / "DATASET.md"
@@ -273,7 +273,10 @@ def card(configs, man):
         lic = X.LICENCES.get(src) or X.TABLE_LICENCES.get(src, {})
         rows.append(f"| `{src}` | {n} | {lic.get('licence', '')} | {lic.get('content', '')} |")
     built = (man or {}).get("built_at", "")
-    head = (f"# {PRETTY}\n\nOne config per source; each row is one record of the nightly public snapshot"
+    ver, rel = (man or {}).get("version"), (man or {}).get("release")
+    vline = (f"**Version {ver}**" + (f" (release [{rel}]({REPO_URL}/releases/tag/{rel}), never overwritten)" if rel else "")
+             + f"; the moving pointer is [{X.TAG}]({REPO_URL}/releases/tag/{X.TAG}).\n\n") if ver else ""
+    head = (f"# {PRETTY}\n\n{vline}One config per source; each row is one record of the nightly public snapshot"
             f"{' built ' + built if built else ''} ({REPO_URL}/releases/tag/{X.TAG}). Load one config with "
             f"`datasets.load_dataset(\"<repo>\", \"corpus\")`; the record schema is "
             f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json).\n\n" + "\n".join(rows) + "\n\n" + schema_section(configs) +
@@ -340,7 +343,7 @@ def croissant(configs, files, man):
             "url": f"{REPO_URL}/releases/tag/{X.TAG}", "sameAs": REPO_URL + "/blob/main/docs/DATASET.md",
             "license": lic_urls, "creator": {"@type": "sc:Organization", "name": "Principia Collatz coordinator",
                                              "url": REPO_URL},
-            "datePublished": built[:10], "version": built,
+            "datePublished": built[:10], "version": (man or {}).get("version") or built,
             "keywords": ["Collatz conjecture", "mathematics literature", "Lean", "citation graph", "bibliographic metadata"],
             "isLiveDataset": True, "citeAs": f"Principia Collatz coordinator, unified literature index ({built[:10]}), {REPO_URL}",
             "distribution": dist, "recordSet": rsets}
@@ -361,6 +364,8 @@ def export_hf(outdir, snapshot=None, index=None, log=X.say):
         recs = X.read_records(snapshot)
     else:
         recs = X.iter_public(index)
+    if not (man or {}).get("version"):  # no snapshot manifest (or an old one): name the version this export belongs to
+        man = {**(man or {}), **index_release.version_info(X.flags)}
     sch = X.record_schema()
     by, bad = {}, []
     for r in recs:

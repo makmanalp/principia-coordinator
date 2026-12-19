@@ -237,7 +237,7 @@ def build(blob: str, out: str, manifest: dict[str, Any] | None = None, fts: bool
             db.execute("INSERT INTO records_fts(records_fts) VALUES('optimize')")
         meta = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "script_version": VERSION,
                 "records": str(n), "fts5": str(int(fts))}
-        for k in ("built_at", "sha256", "format", "unified_schema", "code_commit", "policy", "url"):
+        for k in ("built_at", "sha256", "format", "unified_schema", "code_commit", "source_commit", "version", "release", "policy", "url"):
             if manifest and manifest.get(k) is not None:
                 meta["snapshot_" + k] = str(manifest[k])
         if manifest and manifest.get("sources"):

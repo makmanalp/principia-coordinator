@@ -1,9 +1,15 @@
 #!/bin/bash
-# Publish the public snapshot of the unified index (#282) as the GitHub release asset `index-latest`.
+# Publish the public snapshot of the unified index (#282) as a dated GitHub release `index-<YYYY-MM-DD>[.n]` plus the moving pointer `index-latest`.
 # usage: tools/publish_index.sh [out-dir]          (default: a temp dir; run after the nightly `./p lit index --build`)
-# Builds the export (deterministic: same index -> same bytes), compares its sha256 with the manifest of the current
-# release and uploads only when it changed. Creates the release on first use; every run sets the release body (NOTES
-# below) and re-attaches principia/litkit/snapshot_db.py as snapshot_to_sqlite.py (small), so both follow the repo. Needs `gh` logged in with write access.
+# Builds the export (deterministic: same index -> same bytes), compares its sha256 with the manifest of index-latest
+# and uploads only when it changed. A changed snapshot gets version <FORMAT>.<YYYY-MM-DD>[.n] and a NEW release
+# index-<YYYY-MM-DD>[.n] (tag created at the manifest's code_commit, never overwritten); then index-latest gets the
+# same assets and its notes say which dated release it is. Every run refreshes index-latest's notes and
+# snapshot_to_sqlite.py. The logic is in principia/index_release.py (tested with a mocked gh). Needs `gh` logged in.
+# CODE GUARD: refuses (one line, nothing uploaded) when principia/ principia.py p tools tests docs/dataset have
+# uncommitted changes, or when git HEAD / those paths change during the run; the manifest records source_commit
+# (private HEAD) and code_commit (public commit made by `./p pub`, which has the same guard). Data files are not checked.
+# Order: commit, `./p pub "msg"`, nightly build, then this script.
 # What the dataset is, its fields and licences: docs/DATASET.md.
 # Upload order: blob first, manifest last, so a client never sees a manifest whose blob is not there yet (a client
 # that reads the old manifest mid-upload gets a sha256 mismatch, refuses the file and retries next day).
@@ -20,50 +26,23 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="makmanalp/principia-coordinator"
 TAG="index-latest"
 OUT="${1:-$(mktemp -d)}"
-BLOB="$OUT/unified_public.jsonl.gz"
 MAN="$OUT/unified_public.manifest.json"
+IR="$ROOT/principia/index_release.py"
 mkdir -p "$OUT"
+START_HEAD="$(python3 -I "$IR" guard)" || { echo "publish_index: $START_HEAD"; exit 1; }
 # The manifest's code_commit must be a PUBLIC hash (clones compare against the public repo): use public main's HEAD,
 # so run the pubsync push BEFORE this script.
 PRINCIPIA_CODE_COMMIT="$(git ls-remote "https://github.com/$REPO" refs/heads/main 2>/dev/null | cut -f1 || true)"
 export PRINCIPIA_CODE_COMMIT
-"$ROOT/p" lit index --export-public "$BLOB"
-sha() { python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("sha256",""))'; }
-NEW="$(sha < "$MAN")"
-OLD="$(curl -sfL --max-time 30 "https://github.com/$REPO/releases/download/$TAG/unified_public.manifest.json" | sha 2>/dev/null || true)"
+read -r PRINCIPIA_INDEX_VERSION PRINCIPIA_INDEX_RELEASE < <(python3 -I "$IR" next "$REPO")
+export PRINCIPIA_INDEX_VERSION PRINCIPIA_INDEX_RELEASE
+"$ROOT/p" lit index --export-public "$OUT/unified_public.jsonl.gz"
+curl -sfL --max-time 30 "https://github.com/$REPO/releases/download/$TAG/unified_public.manifest.json" -o "$OUT/old.manifest.json" 2>/dev/null || rm -f "$OUT/old.manifest.json"
 python3 -I - "$MAN" <<'EOF'
 import json, sys
 m = json.load(open(sys.argv[1]))
-print(f"snapshot: {m['records']} records, {m['bytes'] / 1e6:.1f} MB gz, sha256 {m['sha256'][:12]}")
+print(f"snapshot {m['version']}: {m['records']} records, {m['bytes'] / 1e6:.1f} MB gz, sha256 {m['sha256'][:12]}")
 for s, v in m["sources"].items():
     print(f"  {s:10s} {v['records']:6d}")
 EOF
-RECS="$(python3 -I -c 'import json,sys; print(format(json.load(open(sys.argv[1]))["records"], ","))' "$MAN")"
-DOCS="https://github.com/$REPO/blob/main/docs"
-NOTES="Public part of the Principia Collatz unified literature index: papers, statements, Lean declarations and project notes ($RECS records), cleaned and refreshed nightly.
-
-**Files**
-- \`unified_public.jsonl.gz\`: one JSON record per line (metadata for every source; text only where the licence allows). Schema: [record.schema.json]($DOCS/dataset/record.schema.json)
-- \`unified_public_works.jsonl.gz\`: works, one row per paper across its copies. Schema: [works.schema.json]($DOCS/dataset/works.schema.json)
-- \`unified_public_concepts.jsonl.gz\`: concepts (labels, aliases, links). Schema: [concepts.schema.json]($DOCS/dataset/concepts.schema.json)
-- ids: every id is a CURIE; the prefix list is [prefixes.json]($DOCS/dataset/prefixes.json) (also the manifest's \`prefixes\`), links join on \`cid\`
-- \`unified_public.manifest.json\`: per-source counts, licences and attribution, sha256, data-model version.
-- \`snapshot_to_sqlite.py\`: builds a SQLite with ids, authors, links and full-text tables: \`python3 snapshot_to_sqlite.py\` (standard library only; downloads and checks the snapshot and its manifest).
-
-**Docs**: sources, cleaning, ids and tables in [DATASET.md]($DOCS/DATASET.md). In a clone of the repo, the first \`./p lit local\` downloads and imports the snapshot automatically."
-if ! gh release view "$TAG" -R "$REPO" >/dev/null 2>&1; then
-  gh release create "$TAG" -R "$REPO" --latest=false --title "Unified index snapshot (latest)" --notes "$NOTES"
-else
-  gh release edit "$TAG" -R "$REPO" --notes "$NOTES"
-fi
-# the asset keeps its old name so the release link in docs/DATASET.md works; it is the same file the CLI imports from
-ASSET_DIR="$(mktemp -d)"
-cp "$ROOT/principia/litkit/snapshot_db.py" "$ASSET_DIR/snapshot_to_sqlite.py"
-gh release upload "$TAG" "$ASSET_DIR/snapshot_to_sqlite.py" -R "$REPO" --clobber
-for T in unified_public_works.jsonl.gz unified_public_concepts.jsonl.gz; do  # the works and concepts tables (#291): small, uploaded every night even when the records are unchanged
-  if [ -f "$OUT/$T" ]; then gh release upload "$TAG" "$OUT/$T" -R "$REPO" --clobber; fi
-done
-if [ -n "$OLD" ] && [ "$OLD" = "$NEW" ]; then echo "unchanged since the current release: snapshot not re-uploaded"; exit 0; fi
-gh release upload "$TAG" "$BLOB" -R "$REPO" --clobber
-gh release upload "$TAG" "$MAN" -R "$REPO" --clobber
-echo "uploaded to https://github.com/$REPO/releases/tag/$TAG"
+python3 -I "$IR" publish "$OUT" "$REPO" "$START_HEAD" "$OUT/old.manifest.json"
