@@ -1090,6 +1090,16 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0):
                     _CLAIM_CACHE[ck] = hits
                 for rid, rec, w, why in hits:
                     add(rid, rec, w, why)
+            from principia import card_lane  # result-card claims: stand in for a paper with no abstract or statements (#354)
+            for c, w, sc in card_lane.search(cl):
+                rec = bykey.get(c["paper_key"])
+                if rec is not None:
+                    if rec.get("abstract") or rec.get("statements"):  # the other lanes read this paper: a card only supplements them
+                        if sc < card_lane.COVERED_MIN:
+                            continue
+                        w *= card_lane.COVERED
+                    add("corpus:" + c["paper_key"], rec, w,
+                        f"claim \"{cl[:70]}\" ~ card {c.get('result_id')}: {c['claim'][:110]}")
     finally:
         if ix is not None:
             ix.close()

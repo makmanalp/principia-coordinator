@@ -378,6 +378,19 @@ def unified_lookup(ix, nid, pages):
     return dict(id=nid, author=au, date=dt_, channel=chan, title=title or "", page=page, body=pages.body((page, nid)))
 
 
+REL_KEEP, KEEP_MAX = 0.45, 20  # show(): past the first n, keep notes scoring >= REL_KEEP * top, at most KEEP_MAX in all
+
+
+def keep_close(rows, n):
+    """The first n rows, plus every further row within REL_KEEP of the top score (<= KEEP_MAX rows). A cutoff at a fixed n
+    hid the right note when a family of notes shares the same decimals and ties within 5% (backlog #354: n-60d84439a0 at
+    rank 17 of 26.8 ... 25.4)."""
+    if not rows:
+        return rows
+    floor = REL_KEEP * rows[0]["score"]
+    return rows[:n] + [r for r in rows[n:KEEP_MAX] if r["score"] >= floor]
+
+
 def earlier_u(ix, pages, text, date, author, n=5, exclude_id=None, pool=200, boiler=None):
     """earlier() on the unified index: best earlier notes by other authors (author/date filtered in the query)."""
     from principia import unified
@@ -521,7 +534,7 @@ def show_text(text, n=5, out=print, engine=None):
         out("in the project: (needs the unified index: ./p lit index --build)")
         return []
     try:
-        rows = earlier_u(ix, _SafePages(cache_dir()), text, None, None, n)
+        rows = keep_close(earlier_u(ix, _SafePages(cache_dir()), text, None, None, max(n, KEEP_MAX)), n)
     finally:
         ix.close()
     out(f"in the project: (project notes by anyone, top {n}" +
@@ -578,7 +591,8 @@ def show(nid, n=5, out=print, refresh=True, engine=None):
                 if not me:
                     out("earlier in project: (note not in the local cache; run ./p notes scan)")
                     return []
-                rows = earlier_u(ix, pages, me["title"] + "\n" + me["body"], me["date"], me["author"], n, exclude_id=nid)
+                rows = earlier_u(ix, pages, me["title"] + "\n" + me["body"], me["date"], me["author"], max(n, KEEP_MAX), exclude_id=nid)
+                rows = keep_close(rows, n)
             finally:
                 ix.close()
         else:

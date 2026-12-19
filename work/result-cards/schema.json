@@ -197,9 +197,10 @@
    "enum": [
     "statements",
     "fulltext",
-    "abstract"
+    "abstract",
+    "secondary"
    ],
-   "description": "where the card claim was read from (INDEX statements, rg of local text, abstract only)"
+   "description": "where the card claim was read from (INDEX statements, rg of local text, abstract only, or secondary: how other papers state and cite it, paper itself unread)"
   },
   "ocr_quality": {
    "enum": [

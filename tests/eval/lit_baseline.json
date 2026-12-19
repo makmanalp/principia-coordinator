@@ -702,7 +702,7 @@
 "query": "Unified ternary mod 6561 row (2,12): 15479341056 new classes, as in zbl:0726.65102"
 },
 "prior:2c06b254c6": {
-"rank": 0,
+"rank": 2,
 "scope": "prior",
 "query": "For almost every n (natural density one), some iterate of the 3x+1 map drops below n."
 },
@@ -776,6 +776,11 @@
 "scope": "prior",
 "query": "n-657722f03c"
 },
+"prior:a829be85f3": {
+"rank": 1,
+"scope": "prior",
+"query": "We prove that every orbit of the Collatz map reaches 1; so the conjecture is settled."
+},
 "prior:ad1c8a7dc2": {
 "rank": 1,
 "scope": "prior",
@@ -801,10 +806,20 @@
 "scope": "prior",
 "query": "We prove that every orbit of the Collatz map reaches 1."
 },
+"prior:c22ba7b495": {
+"rank": 0,
+"scope": "prior",
+"query": "Besides 1 2 4 there is no cycle that rises in one block and then falls in one block."
+},
 "prior:c2ac7dff9b": {
 "rank": 1,
 "scope": "prior",
 "query": "n-140238ec0b"
+},
+"prior:c2e65c6937": {
+"rank": 1,
+"scope": "prior",
+"query": "For every k, the integers with stopping time at least k have a natural density."
 },
 "prior:ca791bf067": {
 "rank": 1,
@@ -817,7 +832,7 @@
 "query": "At least x^0.84 of the integers up to x eventually reach 1."
 },
 "prior:cdb0e921c4": {
-"rank": 0,
+"rank": 1,
 "scope": "prior",
 "query": "No nontrivial cycle consists of one increasing run followed by one decreasing run."
 },
@@ -832,7 +847,7 @@
 "query": "lower bound exponent 0.8892 for integers reaching 1 (see arXiv:2611.39424)"
 },
 "prior:dfe2dba7c4": {
-"rank": 0,
+"rank": 1,
 "scope": "prior",
 "query": "The first k parities of the orbit of n depend only on n mod 2^k, and every parity pattern "
 },
