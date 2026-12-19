@@ -20,7 +20,7 @@ import re
 import time
 from pathlib import Path
 
-from principia import paths, unified_export as X
+from principia import paths, unified_export as X, unified_tables as T
 
 REPO_URL = "https://github.com/" + X.REPO
 DOC = paths.ROOT / "docs" / "DATASET.md"
@@ -99,6 +99,55 @@ def features(records, columns=TOP):
         for k, v in r.items():
             seen[k] = merge(seen.get(k), infer(v))
     return {k: seen[k] for k in columns if k in seen}
+
+
+_JSON_SCALARS = {"string": "string", "integer": "int64", "number": "float64", "boolean": "bool"}
+
+
+def _schema_scalar(t: object) -> str:
+    """A JSON Schema `type` (name or list of names) -> 'string'|'int64'|'float64'|'bool'; mixed types become text."""
+    names = {t} if isinstance(t, str) else set(t) if isinstance(t, list) else set()
+    if not names <= set(_JSON_SCALARS):
+        return "string"
+    got = {_JSON_SCALARS[n] for n in names}
+    if got == {"int64", "float64"}:
+        return "float64"
+    return got.pop() if len(got) == 1 else "string"
+
+
+def schema_node(prop: dict, seen: object = None, prune: bool = True) -> object:
+    """One JSON Schema property -> feature node (the schema is the single source of the columns and their types).
+
+    string -> string, integer -> int64, number -> float64, boolean -> bool, array -> ('list', items), object with `properties`
+    -> ('struct', ...), an enum stays a plain string (see docs/DATASET.md, "Feature types"). `seen` is the node inferred from
+    this config's data: it widens a scalar the data outgrew (int64 seen under a number column), keeps the keys of a struct the
+    data uses (prune: a struct the rows use lists only the keys they use; one no row uses is declared in full) and types the parts the
+    schema leaves free (an object without `properties`, a property without `type`)."""
+    t = prop.get("type")
+    seen_struct = seen[1] if isinstance(seen, tuple) and seen[0] == "struct" else {}
+    if t == "array":
+        items = prop.get("items") or {}
+        return ("list", schema_node(items, seen[1] if isinstance(seen, tuple) and seen[0] == "list" else None, prune))
+    if t == "object":
+        props = prop.get("properties")
+        if not props:
+            return seen if isinstance(seen, tuple) and seen[0] == "struct" and seen[1] else "string"
+        keys = {k: schema_node(v, seen_struct.get(k), prune) for k, v in props.items() if not (prune and seen_struct) or k in seen_struct}
+        keys.update({k: n for k, n in seen_struct.items() if k not in props})  # data the schema doesn't name: keep it
+        return ("struct", keys) if keys else "string"
+    node = _schema_scalar(t) if t else "string"
+    return merge(node, seen) if isinstance(seen, str) and t else node
+
+
+def schema_features(schema: dict, records: list, columns: tuple = TOP) -> dict:
+    """{column: node} for one config, generated from its JSON Schema (docs/dataset/*.schema.json) at run time.
+
+    Columns: `columns` first (the established order), then any other schema property, so a field added to the schema appears
+    here with no edit in this module; each is declared on every config, whether or not its rows use it."""
+    props = schema.get("properties", {})
+    seen = features(records, tuple(props))
+    order = [c for c in columns if c in props] + [c for c in props if c not in columns]
+    return {c: schema_node(props[c], seen.get(c), prune=True) for c in order}
 
 
 def _sorted_node(node):
@@ -183,6 +232,41 @@ def _abs_links(md):
     return re.sub(r"(\[[^\]]*\])\(([^)\s]+)\)", fix, md)
 
 
+def enums(schema: dict, path: str = "") -> list[tuple[str, list]]:
+    """[(column path, allowed values)] for every enum in a JSON Schema, nested ones as `links[].rel`."""
+    out = []
+    if "enum" in schema:
+        out.append((path, list(schema["enum"])))
+    for k, v in schema.get("properties", {}).items():
+        out += enums(v, f"{path}.{k}" if path else k)
+    if isinstance(schema.get("items"), dict):
+        out += enums(schema["items"], path + "[]")
+    return out
+
+
+def schema_section(configs: dict) -> str:
+    """The card's links to each config's JSON Schema and the prefix table, the allowed values of every enum column
+    (the features keep them as plain strings), and where Croissant and column statistics come from."""
+    blob = f"{REPO_URL}/blob/main/docs/dataset/"
+    names = {"works": "works.schema.json", "concepts": "concepts.schema.json"}
+    rows = ["| config | JSON Schema |", "|---|---|"]
+    for src in configs:
+        rows.append(f"| `{src}` | [{names.get(src, 'record.schema.json')}]({blob}{names.get(src, 'record.schema.json')}) |")
+    enum_lines = []
+    for fn in ("record", "works", "concepts"):
+        for path, vals in enums(json.loads((paths.ROOT / "docs" / "dataset" / f"{fn}.schema.json").read_text("utf-8"))):
+            enum_lines.append(f"- `{path}` ({fn}): " + ", ".join(f"`{v}`" for v in vals))
+    return ("## Schemas, columns and metadata\n\n"
+            "The `dataset_info.features` in this card's header are generated from the JSON Schemas below when the folder is "
+            "built (string, int64, float64, bool; lists; nested objects as structs), so the schemas stay the single source. "
+            f"Identifier prefixes (`cid`, link targets): [prefixes.json]({blob}prefixes.json).\n\n" + "\n".join(rows) + "\n\n"
+            "Enumerated columns are plain strings in the features (a `class_label` would fail the whole load on a value the "
+            "card has not listed yet, and the Hub viewer already shows a histogram for a low-cardinality string column). "
+            "Allowed values:\n\n" + "\n".join(enum_lines) + "\n\n"
+            "Croissant metadata and per-column statistics are also generated by Hugging Face from the viewer (its "
+            "`/croissant` endpoint and the Statistics tab); `croissant.json` here is the same metadata from our side.\n\n")
+
+
 def card(configs, man):
     rows = ["| config | records | licence | content shipped |", "|---|---|---|---|"]
     for src, (_, n, _b) in configs.items():
@@ -192,7 +276,7 @@ def card(configs, man):
     head = (f"# {PRETTY}\n\nOne config per source; each row is one record of the nightly public snapshot"
             f"{' built ' + built if built else ''} ({REPO_URL}/releases/tag/{X.TAG}). Load one config with "
             f"`datasets.load_dataset(\"<repo>\", \"corpus\")`; the record schema is "
-            f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json).\n\n" + "\n".join(rows) + "\n\n"
+            f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json).\n\n" + "\n".join(rows) + "\n\n" + schema_section(configs) +
             f"Attribution for third-party sources is in `unified_public.manifest.json` and in the Sources table below. "  # noqa: F541
             f"The rest of this card is docs/DATASET.md from the repository.\n\n")  # noqa: F541
     body = DOC.read_text(encoding="utf-8") if DOC.is_file() else ""
@@ -286,7 +370,6 @@ def export_hf(outdir, snapshot=None, index=None, log=X.say):
         by.setdefault(r["source"], []).append(r)
     if bad:
         raise ValueError(f"export-hf refused: {len(bad)} records fail {X.SCHEMA_FILE.name}, e.g. {bad[:3]}")
-    from principia import unified_tables as T
     side = {"works": T.WORKS_FILE, "concepts": T.CONCEPTS_FILE}
     for name, fn in side.items():  # the works and concepts tables: the snapshot's sidecar when there is one, else computed
         sp = Path(snapshot).with_name(fn) if snapshot else None
@@ -306,7 +389,8 @@ def export_hf(outdir, snapshot=None, index=None, log=X.say):
     (out / "data").mkdir(parents=True, exist_ok=True)
     configs, files = {}, {}
     for src in sorted(by):
-        feats = {k: _sorted_node(n) for k, n in features(by[src], TABLE_COLUMNS.get(src, TOP)).items()}
+        sch_src = T.schema(src) if src in TABLE_COLUMNS else sch
+        feats = {k: _sorted_node(n) for k, n in schema_features(sch_src, by[src], TABLE_COLUMNS.get(src, TOP)).items()}
         p = out / "data" / f"{src}.jsonl"
         h = hashlib.sha256()
         with open(p, "w", encoding="utf-8") as f:

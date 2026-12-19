@@ -36,6 +36,7 @@
     "erd",
     "fc",
     "md",
+    "missing",
     "notes",
     "oam",
     "pa",
@@ -551,6 +552,18 @@
       "open"
      ],
      "description": "routes only: how the route ended (refuted needs a refuted_by link, blocked a blocked_by link)"
+    },
+    "cited_by_corpus": {
+     "type": "integer",
+     "description": "missing stubs: records of our corpus whose reference lists name this paper"
+    },
+    "mentioned_by_notes": {
+     "type": "integer",
+     "description": "missing stubs: project notes that name this paper's id"
+    },
+    "oa": {
+     "type": "string",
+     "description": "missing stubs: open-access status as far as OpenAlex says (open, closed, unknown)"
     }
    }
   },
@@ -560,7 +573,7 @@
   },
   "stub": {
    "type": "boolean",
-   "description": "true on a thin record: metadata only, no content text. Every `parts` record is a stub (Principia harness parts: lean-\u2026, m-\u2026, think-\u2026); the full goal text stays in local indexes"
+   "description": "true on a thin record: metadata only, no content text. Every `parts` and `missing` record is a stub (`missing`: a paper the project cites or names but does not hold; ids and OpenAlex metadata only, status `missing` or `missing-closed`; replaced by the full record once the paper is in the index). Every `parts` record is a stub (Principia harness parts: lean-…, m-…, think-…); the full goal text stays in local indexes"
   }
  },
  "allOf": [

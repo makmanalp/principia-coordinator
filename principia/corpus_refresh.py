@@ -10,6 +10,7 @@
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
       Writes log/corpus_refresh/<date>.json.
   ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
+  ./p corpus latex run|import|status   theorem statements and constants from arXiv LaTeX (ar5iv pages; hand-fetched source archives) into latex_statements.jsonl (principia/latex_stmts.py)
   ./p corpus triage --list [--json] [--limit N]
   ./p corpus triage --mark <id...> --as done|offtopic|claims-proof [--note TEXT]
 """
@@ -375,6 +376,12 @@ def s_parts(ctx):
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "refreshed") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
 
 
+def s_missing(ctx):
+    """Stub records of papers we lack, for the unified index's `missing` source (principia/missing.py); looks titles up in OpenAlex."""
+    rc, out = ctx.run([str(ctx.root / "p"), "lit", "missing", "--write-stubs", "--resolve"], ctx.root)
+    return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "written") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
+
+
 def s_unified(ctx):
     rc, out = ctx.run([str(ctx.root / "p"), "lit", "index", "--build"], ctx.root)
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
@@ -493,13 +500,14 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         if "index" in okset and "public" in okset:
             step(ctx, "fts", s_fts, hard=False)
             step(ctx, "parts", s_parts, hard=False)
+            step(ctx, "missing", s_missing, hard=False)
             if step(ctx, "unified", s_unified, hard=False):
                 step(ctx, "history", s_history, hard=False)
                 step(ctx, "prior_digest", s_prior_digest, hard=False)
                 step(ctx, "rediscovery", s_rediscovery, hard=False)
                 step(ctx, "lts_watch", s_lts_watch, hard=False)
         else:
-            for n in ("fts", "parts", "unified", "history", "prior_digest", "rediscovery", "lts_watch"):
+            for n in ("fts", "parts", "missing", "unified", "history", "prior_digest", "rediscovery", "lts_watch"):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
         summary["installed"] = installed
@@ -553,5 +561,8 @@ def main(argv=None):
     if av and av[0] == "seed":
         from principia import corpus_seed
         return corpus_seed.main(av[1:])
+    if av and av[0] == "latex":
+        from principia import latex_stmts
+        return latex_stmts.main(av[1:])
     print(__doc__)
     return 0 if not av or av[0] in ("-h", "--help") else 2

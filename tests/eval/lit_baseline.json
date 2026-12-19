@@ -351,6 +351,11 @@
 "scope": "local",
 "query": "arxiv:2105.14697v3"
 },
+"local:2d76c42417": {
+"rank": 1,
+"scope": "local",
+"query": "Kakutani's problem"
+},
 "local:2fa17eb50c": {
 "rank": 1,
 "scope": "local",
@@ -380,6 +385,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Collatz positive lower density predecessors"
+},
+"local:353934d0f8": {
+"rank": 1,
+"scope": "local",
+"query": "sparse matrix solver library"
 },
 "local:35a2fcab49": {
 "rank": 1,
@@ -411,6 +421,11 @@
 "scope": "local",
 "query": "simple polytopes whose graph diameter grows superpolynomially"
 },
+"local:49d391bd6b": {
+"rank": 1,
+"scope": "local",
+"query": "Collatz-Wielandt formula for nonnegative tensors"
+},
 "local:4aba2e2a40": {
 "rank": 1,
 "scope": "local",
@@ -440,6 +455,11 @@
 "rank": 1,
 "scope": "local",
 "query": "tao collatz paper"
+},
+"local:5144532b40": {
+"rank": 1,
+"scope": "local",
+"query": "Syracuse problem status"
 },
 "local:56f76b8b5e": {
 "rank": 1,
@@ -476,13 +496,23 @@
 "scope": "local",
 "query": "PowerHeightReduction line_iff"
 },
+"local:667aa8ea05": {
+"rank": 1,
+"scope": "local",
+"query": "Is the Syracuse problem solved"
+},
 "local:68110b2767": {
 "rank": 1,
 "scope": "local",
 "query": "erdos_1169"
 },
+"local:6b29662abe": {
+"rank": 1,
+"scope": "local",
+"query": "status of the 3n+1 conjecture"
+},
 "local:6ea9fe07c5": {
-"rank": 3,
+"rank": 4,
 "scope": "local",
 "query": "abc map Alpoge effective abc"
 },
@@ -626,10 +656,20 @@
 "scope": "local",
 "query": "Collatz positive density"
 },
+"local:b3ce57e9f3": {
+"rank": 1,
+"scope": "local",
+"query": "Perron-Frobenius Collatz-Wielandt"
+},
 "local:b5d8f4fd4d": {
 "rank": 1,
 "scope": "local",
 "query": "Pro–Étale cohomology"
+},
+"local:b71202407d": {
+"rank": 1,
+"scope": "local",
+"query": "Kakutani's problem solved"
 },
 "local:ba179e728d": {
 "rank": 1,
@@ -651,6 +691,11 @@
 "scope": "local",
 "query": "catalog of competition problems formalized in Lean"
 },
+"local:c174dcea58": {
+"rank": 1,
+"scope": "local",
+"query": "x^0.84 bound via difference inequalities"
+},
 "local:c5160c9e32": {
 "rank": 1,
 "scope": "local",
@@ -665,6 +710,11 @@
 "rank": 1,
 "scope": "local",
 "query": "stopping time"
+},
+"local:ccc8af07f5": {
+"rank": 1,
+"scope": "local",
+"query": "Hasse algorithm"
 },
 "local:cf7e680cdc": {
 "rank": 1,
@@ -807,12 +857,12 @@
 "query": "n-174f1b1d7b"
 },
 "prior:5b46d7780e": {
-"rank": 0,
+"rank": 9,
 "scope": "prior",
 "query": "n-9cf1a2cd21"
 },
 "prior:5ea2afe1cc": {
-"rank": 0,
+"rank": 5,
 "scope": "prior",
 "query": "n-5cb23ea59a"
 },
@@ -872,7 +922,7 @@
 "query": "Deciding whether a generalised Collatz map, affine on residue classes, eventually reaches "
 },
 "prior:b7b7dedc8d": {
-"rank": 0,
+"rank": 3,
 "scope": "prior",
 "query": "n-99feebbf04"
 },
@@ -882,7 +932,7 @@
 "query": "We prove that every orbit of the Collatz map reaches 1."
 },
 "prior:c22ba7b495": {
-"rank": 0,
+"rank": 1,
 "scope": "prior",
 "query": "Besides 1 2 4 there is no cycle that rises in one block and then falls in one block."
 },

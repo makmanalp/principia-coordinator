@@ -461,7 +461,10 @@ def load():
     if public:
         note("corpus: INDEX.jsonl not found; searching index_public.jsonl (abstract + citation, no theorem statements)."
              " `lit corpus --rebuild` fetches open-access full text.")
-    key = (str(p), p.stat().st_mtime_ns)
+    from principia import latex_stmts as _ls
+
+    sp = _ls.store_path(p)
+    key = (str(p), p.stat().st_mtime_ns, sp.stat().st_mtime_ns if sp and sp.is_file() else 0)
     if _CACHE.get("key") != key:
         recs = []
         with open(p, encoding="utf-8") as f:
@@ -472,6 +475,10 @@ def load():
                         recs.append(json.loads(line))
                     except ValueError:
                         pass
+        if not public:  # LaTeX statements (latex_statements.jsonl) replace the regex ones; every other statement is tagged pdf-regex
+            from principia import latex_stmts
+
+            recs = list(latex_stmts.overlay(recs, latex_stmts.store_path(p)))
         _CACHE.update(key=key, idx=Index(recs))
     papers()
     _CACHE.setdefault("prmax", 1.0)
@@ -981,7 +988,7 @@ def _db_sig(path):
 # their text hit resolved to the paper and was added on top of its own score (+5 to +6), so Simons-de Weger, Bernstein 1994 and
 # Terras, the papers that happen to have an erd page, jumped over the right answer in four eval rows (prior:cdb0e921c4,
 # 6fc933b158, 2c06b254c6, dfe2dba7c4). A page's presence is no evidence that the paper states the claim.
-CLAIM_SKIP = ("erd", "parts")
+CLAIM_SKIP = ("erd", "parts", "missing")
 
 
 def lane_sources(lane):
@@ -1074,7 +1081,14 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0):
                         have.add(rid)
                         add(rid, rec, min(0.5 + 0.1 * sc, 2.5), f"numeric {', '.join(shared) or 'value'} matches "
                             f"{_short(rec.get('citation') or '')} ({r['kind']})")
-        for cl in claims:
+        searched = list(claims)
+        if flags.get("PRINCIPIA_PRIOR_ROSETTA") in ("jargon", "both"):  # the same claims in the outside terms of docs/ROSETTA.md
+            from principia import jargon
+            for cl in claims:
+                t2, subs = jargon.translate(cl)
+                if subs and t2 not in searched:
+                    searched.append(t2)
+        for cl in searched:
             qt = tokens(cl)
             if len(qt) < 3:
                 continue

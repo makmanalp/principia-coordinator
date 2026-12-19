@@ -1534,3 +1534,8 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | siegel-collatz-research-page | Maxwell C. Siegel (web) | Collatz research (blog page) | https://siegelmaxwellc.wordpress.com/mathematics/collatz-research | web-resource | Siegel's own overview of his (p,q)-adic programme on Collatz; his papers are in the corpus (W4396804142, W4410321216, W4405035954). Linked from his AMA. | no | stub |
 | oa-doi-10-5281-zenodo-25373764 | 樋川, 和伸 (2026) Terrasの係数停止回数問題に関する研究ノートⅡ―パリティベクトルによる対象候補集合の構成と数論的解析―; doi:10.5281/zenodo.25373764 [corpus snowball, abstract-level only] | yes | stub |
 | oa-doi-10-5281-zenodo-25407831 | Honeycutt III, E. M. (2026) Arithmetic Tensor Geometry, Two-Layer p-Adic Jets, and Cross-Framework Boundary Mapping Against Finite-Support Zeta, 2-Adic Collatz, and Formal-Conjectures Tracks; doi:10.5281/zenodo.25407831 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2002.11068 | Sharper bounds for the Chebyshev function 𝜃(𝑥) (2021) [arxiv:2002.11068] | yes | stub |
+| arxiv-1204.3904 | Strongly sufficient sets and the distribution of arithmetic sequences in the 3x+1 graph (2012) [arxiv:1204.3904] | yes | stub |
+| arxiv-2105.14697 | An Automated Approach to the Collatz Conjecture (2023) [arxiv:2105.14697] | yes | stub |
+| zenodo-23268751 | Exact rates in Collatz synchronization (2026) [zenodo:23268751] | yes | stub |
+| arxiv-2104.12593 | On sums of Fibonacci numbers with few binary digits (2021) [arxiv:2104.12593] | yes | stub |

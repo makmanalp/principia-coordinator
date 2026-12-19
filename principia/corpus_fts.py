@@ -106,7 +106,13 @@ def _lib_sig(library):
 
 def signature(index_path, library, cards_path=None):
     """Content signature of everything the index is built from: dict(index, cards, library) of hex digests."""
-    return dict(index=_sha_file(index_path), cards=_sha_file(cards_path), library=_lib_sig(library))
+    sig = dict(index=_sha_file(index_path), cards=_sha_file(cards_path), library=_lib_sig(library))
+    from principia import latex_stmts
+
+    sp = latex_stmts.store_path(index_path)
+    if sp and sp.is_file():  # only when present, so databases built before the store existed keep matching
+        sig["latex"] = _sha_file(sp)
+    return sig
 
 
 def stored_signature(db_path):
@@ -176,7 +182,9 @@ def build(index_path, library, out_path, log=print, enrich=None, sig=None):
     if not old or old[0] != isig or not nrec or enrich:
         db.execute("DELETE FROM records")
         db.execute("DELETE FROM rec_fts")
-        for i, r in enumerate(read_records(index_path), 1):
+        from principia import latex_stmts
+
+        for i, r in enumerate(latex_stmts.overlay(read_records(index_path), latex_stmts.store_path(index_path)), 1):
             if enrich:
                 r = enrich(r)
             st = "\n".join(s.get("text") or "" for s in r.get("statements") or [])

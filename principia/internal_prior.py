@@ -17,6 +17,7 @@ BM25 over the note's rarest terms, + 5..9 per shared constant (corpus.num_match:
 import fcntl
 import hashlib  # noqa: F401
 import json
+import math
 import os
 import re
 import sqlite3
@@ -385,6 +386,20 @@ def keep_close(rows, n):
     return rows[:n] + [r for r in rows[n:KEEP_MAX] if r["score"] >= floor]
 
 
+def short_decimal_prefixes(digs, all_digs=()):
+    """FTS prefixes that find a decimal written to few digits in another note, which may have rounded it or cut it:
+    0.94996 is the rounding of 0.9499555..., whose digits start 94995. From 7 digits on the first 7 are enough. A 5-digit
+    decimal gets the rounding variant, but only when the note has no longer decimal (`all_digs`: the digit strings of all
+    its decimals) to anchor on: with one, the extra candidates only crowd out the note it was already finding
+    (prior:5482a072d9 fell from rank 1 to 2 with 0.63093 beside 0.949956). Backlog #354: n-60d84439a0 was never a candidate
+    for n-99feebbf04, which quotes 0.94996 and nothing longer."""
+    if len(digs) >= 7:
+        return [digs[:7]]
+    if len(digs) == 5 and max(map(len, all_digs), default=0) <= 5:
+        return [digs, str(int(digs) - 1).zfill(5)]
+    return []
+
+
 def earlier_u(ix, pages, text, date, author, n=5, exclude_id=None, pool=200, boiler=None):
     """earlier() on the unified index: best earlier notes by other authors (author/date filtered in the query)."""
     from principia import unified
@@ -393,16 +408,35 @@ def earlier_u(ix, pages, text, date, author, n=5, exclude_id=None, pool=200, boi
         return []
     f = {"not_author": author, "before": date}
     consts = sig_consts(text)
+    all_digs = [c.replace(".", "").lstrip("0") for c in consts if "." in c]
     rows = ix.note_rows(" OR ".join(f'"{unified.fold(t).strip()}"' for t in terms), f, pool)
     have = {r[0] for r in rows}
     for c in sorted(consts, key=len, reverse=True)[:6]:
         digs = c.replace(".", "").lstrip("0")
-        if "." in c and len(digs) >= 7:
-            more = ix.note_rows(f'"{digs[:7]}" *', f, 100)
-            rows += [r for r in more if r[0] not in have]
-            have |= {r[0] for r in rows}
+        if "." in c and len(digs) >= 5:
+            for pre in short_decimal_prefixes(digs, all_digs):
+                more = ix.note_rows(f'"{pre}" *', f, 100)
+                rows += [r for r in more if r[0] not in have]
+                have |= {r[0] for r in rows}
     cands = [(r[0].split(":", 1)[1], r[1], r[2], r[3], r[4], r[6], r[7], (r[5], r[0].split(":", 1)[1])) for r in rows]
-    return _rank(cands, text, consts, n, exclude_id, pages.body, boiler)
+    ranked = _rank(cands, text, consts, max(n, TIE_POOL), exclude_id, pages.body, boiler)
+    return cited_tiebreak(ix, ranked)[:n]
+
+
+TIE_W, TIE_POOL = 0.3, 60  # tie-break by in-links: weight per log(1 + notes linking to the candidate); ranked rows re-sorted
+
+
+def cited_tiebreak(ix, rows):
+    """A family of notes can share the same decimals and score within a point of each other (backlog #354: edwinhou's
+    n-60d84439a0 at rank 17 of 20+ equal-looking notes). The note the others link to is the one that stated it: add
+    TIE_W * ln(1 + in-links) and re-sort. Small enough to reorder ties, never to lift a weak match over a strong one."""
+    if not rows:
+        return rows
+    ids = ["notes:" + r["id"] for r in rows]
+    cnt = dict(ix.db.execute("SELECT dst, COUNT(DISTINCT src) FROM links WHERE dst IN (%s) GROUP BY dst" % ",".join("?" * len(ids)), ids).fetchall())
+    for r, i in zip(rows, ids):
+        r["score"] += TIE_W * math.log1p(cnt.get(i, 0))
+    return sorted(rows, key=lambda r: -r["score"])
 
 
 def lookup(db, nid):

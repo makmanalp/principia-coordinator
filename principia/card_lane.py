@@ -10,7 +10,7 @@ only (no index build): a small in-memory FTS5 table over the cards, bm25 over cl
 import re
 import sqlite3
 
-from principia import cards, corpus
+from principia import cards, corpus, flags
 
 MIN_BM = 8.0   # raw bm25 a card needs (about one distinctive shared phrase); below it a card is noise
 W_CARD = 0.6   # weight per bm25 point, up to CARD_CAP points (a unified statement hit is 0.4 per point up to 12-20)
@@ -20,6 +20,26 @@ _CACHE = {}
 # Rosetta (docs/ROSETTA.md): "stopping time" is the outside name of "some iterate drops below n" (Terras 1976); a claim in the
 # plain words must meet a card in the classic ones
 _STOPPING = re.compile(r"\b(?:drops?|falls?|dips?|goes|descends?|reaches?|attains?)\s+below\b|\biterates?\b.{0,40}\bbelow\b", re.I)
+
+
+# Query-side synonym groups for the plain words of a claim against the classic words of a card (PRINCIPIA_PRIOR_ROSETTA=cards):
+# "rises in one block and then falls" is Steiner's "one run of ascending steps followed by one run of descending steps".
+SYNONYMS = (("rise", "rises", "rising", "ascend", "ascending", "increase", "increasing"),
+            ("fall", "falls", "falling", "descend", "descending", "decrease", "decreasing"),
+            ("block", "blocks", "run", "runs", "segment", "stretch"))
+
+
+def expand(toks):
+    """toks plus the other members of every synonym group a token belongs to (order kept, no repeats), when the claim uses
+    at least two of the groups (a rise-and-fall claim); one group alone is common words ('run', 'block') and its expansion put a
+    stray card on top of prior:0bb9816b65."""
+    hit = [g for g in SYNONYMS if any(t in g for t in toks)]
+    if len(hit) < 2:
+        return list(toks)
+    out = list(toks)
+    for g in hit:
+        out += [w for w in g if w not in out]
+    return out
 
 
 def _db():
@@ -72,6 +92,8 @@ def search(claim, n=5):
         return []
     if _STOPPING.search(claim or ""):
         toks += ["stopping", "time"]
+    if flags.get("PRINCIPIA_PRIOR_ROSETTA") in ("cards", "both"):
+        toks = expand(toks)
     db, cs = _db()
     q = " OR ".join(f'"{t}"' for t in toks)
     try:

@@ -67,7 +67,8 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing")
+STUB_SOURCES = ("parts", "missing")  # metadata-only graph nodes: in no search table, hidden from results unless asked for
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
 WORK_EXT = (".md", ".tex", ".lean")
@@ -836,7 +837,7 @@ class Builder:
              json.dumps({k: v for k, v in (rec.get("extra") or {}).items() if v not in (None, "", [], {})}, default=str),
              _parent(rec), rec["id"], cid))
         rowid = cur.lastrowid
-        if rec["source"] != "parts":  # part stubs are graph nodes: in no search table (they shifted idf and lengths: 2 eval rows)
+        if rec["source"] not in STUB_SOURCES:  # stubs are graph nodes: in no search table (they shifted idf and lengths: 2 eval rows)
             ftitle, ftags = rec["title"] or "", " ".join(map(str, rec.get("tags") or []))
             if rec["kind"] == "formal" or rec.get("subkind") == "lean-file":
                 # a declaration is found by what its name says, and by the file it lives in
@@ -901,6 +902,13 @@ class Builder:
             from principia import partstubs
 
             return list(partstubs.records())
+        if name == "missing":  # papers we lack, as stubs: yield to any record already carrying one of their ids
+            from principia import missing
+
+            def held(sch, v):
+                return self.db.execute("SELECT 1 FROM idmap WHERE scheme=? AND value=? AND rid NOT LIKE 'missing:%' LIMIT 1",
+                                       (sch, v)).fetchone() is not None
+            return list(missing.records(held))
         from principia import litsrc
         return list(litsrc.get(name).records())
 
@@ -1297,6 +1305,15 @@ def finish_links(db, log=print):
                         edges.add((a, "refs", b))
         db.execute("DELETE FROM links WHERE rel='refs' AND src LIKE 'corpus:%'")
         db.executemany("INSERT INTO links VALUES(?,?,?)", sorted(edges))
+    db.execute("DELETE FROM links WHERE rel='refs' AND dst LIKE 'missing:%'")
+    try:
+        from principia import missing
+        have_m = {r[0] for r in db.execute("SELECT id FROM records WHERE source='missing'")}
+        have_c = {r[0] for r in db.execute("SELECT id FROM records WHERE source='corpus'")}
+        db.executemany("INSERT INTO links VALUES(?,'refs',?)",
+                       sorted({(a, b) for a, b in missing.edges() if a in have_c and b in have_m}))
+    except Exception:  # noqa: BLE001  no stub cache: nothing to add
+        pass
     db.execute("DELETE FROM links WHERE rel='mentions' AND dst IN (SELECT id FROM records WHERE kind='work')")
     for sch in RESOLVE_SCHEMES:
         db.execute("INSERT INTO links SELECT DISTINCT l.src,'mentions',m.rid FROM idmap m JOIN links l ON l.dst=? || m.value "
@@ -1449,6 +1466,8 @@ class Index:
                 args += vals
         if "parts" not in _csv(f.get("source")) and not any(t.startswith("part") for t in _csv(f.get("type"))):
             where.append("r.source <> 'parts'")  # part stubs are graph nodes, not search results, unless asked for
+        if "missing" not in _csv(f.get("source")):
+            where.append("r.source <> 'missing'")  # so are the stubs of papers we lack
         tr = _csv(f.get("trust"))
         if tr:
             where.append("(" + " OR ".join("r.trust LIKE ?" for _ in tr) + ")")

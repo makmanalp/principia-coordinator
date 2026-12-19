@@ -85,3 +85,40 @@ def test_erd_twin_pages_are_not_claim_evidence():
     assert "erd" not in corpus.lane_sources("project")
     assert "erd" not in corpus.lane_sources("lit-canon")
     assert "atlas" in corpus.lane_sources("project") and "corpus" in corpus.lane_sources("lit")
+
+
+def test_short_decimal_prefixes_cover_rounding():
+    """n-99feebbf04 wrote 0.94996; edwinhou's n-60d84439a0 wrote 0.9499555..., whose rounding it is. The 7-digit prefix probe
+    never found it (digits 94996 only reach 7 with 7 digits) and the note was not even a candidate (#354)."""
+    assert ip.short_decimal_prefixes("94996") == ["94996", "94995"]
+    assert ip.short_decimal_prefixes("9499555272") == ["9499555"]
+    assert ip.short_decimal_prefixes("949956") == []   # 6 digits: not a rounded form
+    assert ip.short_decimal_prefixes("63093", ["63093", "949956"]) == []  # a longer decimal anchors the note: prior:5482a072d9
+
+
+def test_cited_tiebreak_orders_a_tie_by_inlinks():
+    """A family of notes with the same decimals scores within a point; the note the others link to is the one that stated it."""
+    import sqlite3
+    db = sqlite3.connect(":memory:")
+    db.execute("CREATE TABLE links(src TEXT, dst TEXT)")
+    db.executemany("INSERT INTO links VALUES(?,?)", [(f"notes:n-x{i}", "notes:n-b") for i in range(20)])
+
+    class Ix:
+        pass
+
+    ix = Ix()
+    ix.db = db
+    rows = [dict(id="n-a", score=26.0), dict(id="n-b", score=25.4), dict(id="n-c", score=9.0)]
+    out = ip.cited_tiebreak(ix, rows)
+    assert [r["id"] for r in out] == ["n-b", "n-a", "n-c"]       # cited note over the tie; the weak match stays last
+    assert ip.cited_tiebreak(ix, []) == []
+
+
+def test_synonym_expansion_for_steiner_wording(cf, monkeypatch):
+    """'rises in one block and then falls in one block' is Steiner's 'one run of ascending steps ... one run of descending steps'."""
+    claim = "Besides 1 2 4 there is no cycle that rises in one block and then falls in one block."
+    assert "ascending" in card_lane.expand(["rises", "falls", "block"])
+    assert card_lane.expand(["block", "census"]) == ["block", "census"]   # one group alone is common words
+    monkeypatch.setenv("PRINCIPIA_PRIOR_ROSETTA", "cards")
+    hits = card_lane.search(claim)
+    assert hits and hits[0][0]["paper_key"] == "WS"

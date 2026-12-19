@@ -210,7 +210,7 @@ def load_db(db_path: Path | str) -> list[Manif]:
         cid = "cid" if "cid" in cols else "''"
         text = "substr(text, 1, 2000)" if "text" in cols else "''"
         rows = db.execute(
-            f"SELECT id, source, title, year, authors, ids, subkind, {cid}, {text} FROM records WHERE kind='work' ORDER BY id"
+            f"SELECT id, source, title, year, authors, ids, subkind, {cid}, {text} FROM records WHERE kind='work' AND source<>'missing' ORDER BY id"
         ).fetchall()
     finally:
         db.close()

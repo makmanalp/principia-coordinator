@@ -80,6 +80,7 @@ LICENCES = {
                   attribution="PrincipiaMathOrg/collatz-approach-rating by anton; indexed with the author's permission (Principia human chat, 17 Dec 2026); no licence file yet",
                   content="statement text, title, status, links to project ids, atlas url"),
     "reservoir": dict(licence="no stated licence", content="none (metadata only)"),
+    "missing": dict(licence="OpenAlex (CC0) ids and metadata", content="stub records of papers cited or named by the project but not held: ids, title, authors, year, open-access status, citation counts; no text"),
     "parts": dict(licence="Principia project parts (public list)", content="stub records only: id, title, status, track, route, dates, holder handle, links; no goal, steer or result text"),
     "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
     "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
@@ -90,7 +91,7 @@ TABLE_LICENCES = {
 }
 RECORD_KEYS = ("id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
                "links", "ids", "signals", "quality", "extra", "parent", "stub")
-EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "n_statements", "has_fulltext", "hop",
+EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "cited_by_corpus", "mentioned_by_notes", "oa", "n_statements", "has_fulltext", "hop",
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
             "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect",
@@ -209,7 +210,7 @@ def public_record(row, links, key_terms=None, cidmap=None):
     """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships. Link targets are
     CURIEs (public_target)."""
     src, kind, rid = row["source"], row["kind"], row["id"]
-    if row["local_only"] and src not in ("stacks", "notes", "parts"):
+    if row["local_only"] and src not in ("stacks", "notes", "parts", "missing"):
         return None  # corpus statements from full text (and anything else marked local_only)
     if src == "corpus" and kind != "work":
         return None
@@ -235,7 +236,7 @@ def public_record(row, links, key_terms=None, cidmap=None):
            "ids": idents.exportable(json.loads(row["ids"] or "{}")), "signals": sig, "quality": row["quality"],
            "extra": extra, "parent": row["parent"] and ((cidmap or {}).get(row["parent"]) or row["parent"])}
     rec["links"] = [{"rel": r, "target": t} for r, t in sorted({(r, public_target(t, cidmap)) for r, t in rec["links"]})]
-    if src == "parts":
+    if src in ("parts", "missing"):
         rec["stub"] = True  # every exported part is thin, whatever the local record holds (principia/partstubs.py)
     return {k: v for k, v in rec.items() if v not in (None, "", [], {})}
 
@@ -450,8 +451,8 @@ def scan(path):
                 bad.append(f"{where}: extra keys not whitelisted {sorted(bk)}")
             if src == "work" and not work_public(rid.split(":", 1)[1]):
                 bad.append(f"{where}: private work file")
-            if src == "parts" and (r.get("stub") is not True or r.get("text")):
-                bad.append(f"{where}: part record is not a text-free stub")
+            if src in ("parts", "missing") and (r.get("stub") is not True or r.get("text")):
+                bad.append(f"{where}: {src} record is not a text-free stub")
             if _keys_named(r, ("body", "chunks", "statements")):  # as keys, not as words (a key term can be "chunks")
                 bad.append(f"{where}: body/chunk/statement field")
     return bad
@@ -558,7 +559,7 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                     db.executemany("INSERT OR IGNORE INTO xref VALUES(?,?,?)", unified.xref_rows(r["cid"], r.get("ids")))
                 # FTS5's bm25 normalises by the whole row's length, and most snapshot rows are short (metadata only):
                 # a memo's full text in fts would bury its title match, so a work file is searched through body chunks
-                if r["source"] != "parts":  # stubs are in no search table (unified.Builder.insert)
+                if r["source"] not in ("parts", "missing"):  # stubs are in no search table (unified.Builder.insert)
                     db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
                                (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
                                 fold(" ".join(map(str, r.get("tags") or [])))))

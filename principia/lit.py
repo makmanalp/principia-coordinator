@@ -4055,6 +4055,9 @@ def main(argv=None):
     if av and av[0] == "works":  # works ledger: build|show|why|merge|split|queue (principia/works.py, #291)
         from principia import works
         return works.main(av[1:])
+    if av and av[0] == "missing":  # papers we lack, ranked by what they would unblock (principia/missing.py, #372)
+        from principia import missing
+        return missing.main(av[1:])
     if av and av[0] == "leans-on":  # papers the project's notes lean on (principia/graphwalk.py, #196)
         from principia import graphwalk
         return graphwalk.leans_main(av[1:])
