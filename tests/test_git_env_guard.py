@@ -54,3 +54,25 @@ def test_hook_refuses_staged_symlink(tmp_path):
     assert r.returncode == 1 and "symlinks" in r.stderr
     g("rm", "-q", "--cached", ".venv"); os.remove(tmp_path / ".venv"); os.symlink("real", tmp_path / "rel"); g("add", "rel")
     assert subprocess.run(["bash", str(hook)], cwd=tmp_path, capture_output=True, text=True, env=env).returncode == 0
+
+
+def test_worktree_symlink_dirs_are_ignored_as_links(tmp_path):
+    # 19 Dec: '.venv/' (trailing slash) matched only directories, so the worktree's .venv LINK was committable.
+    # Every worktree.symlinkDirectories entry must be ignored when it is a symlink.
+    import json, os, subprocess, pathlib, shutil
+    root = pathlib.Path(__file__).resolve().parent.parent
+    cfg = root / ".claude" / "settings.local.json"
+    dirs = json.loads(cfg.read_text()).get("worktree", {}).get("symlinkDirectories", []) if cfg.is_file() else []
+    if not dirs:
+        import pytest; pytest.skip("no symlinkDirectories configured here")
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    shutil.copy(root / ".gitignore", tmp_path / ".gitignore")
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True, env=env)
+    (tmp_path / "target").mkdir()
+    for d in dirs:
+        (tmp_path / d).parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(tmp_path / "target", tmp_path / d)
+    out = subprocess.run(["git", "-C", str(tmp_path), "status", "--porcelain", "--untracked-files=all"],
+                         capture_output=True, text=True, env=env).stdout
+    leaked = [l for l in out.splitlines() if not l.endswith(".gitignore") and "target" not in l]
+    assert not leaked, f"symlinkDirectories entries not ignored as links (drop the trailing / in .gitignore): {leaked}"

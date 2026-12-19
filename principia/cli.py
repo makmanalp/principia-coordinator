@@ -28,6 +28,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   backlog <cmd>         undelegated follow-ups: add | list | next | take | done    (= tools/backlog.py)
   watchlist <cmd>       our notes awaiting replies: add | list | done | match | ids (= tools/watchnotes.py)
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
+  lib render <pdf|key> --pages 3,5-7  render pages to PNG (macOS; Swift PDFKit)       (tools/render.swift)
   lib ocr <key>         OCR work/library/<key>/*.pdf (macOS Vision) to text.ocr.txt  (tools/ocr.swift)
   lit <source>|all <q>  literature search, local first (lit corpus <q> = prior-art index; lit local|cache <q>): arxiv zbmath mo mse oeis crossref loogle leansearch (+ s2 openalex exa
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`; `lit new [--weeks N]` = papers new this week (work/corpus/NEW.md)
@@ -137,7 +138,7 @@ def show_help(cmd, rest):
                   "  test             compact vs full parts list, per-part vs list (live)")
             return 0
     elif cmd == "lib":
-        mod = "libadd"
+        mod = "librender" if rest[:1] == ["render"] else "libadd"
     elif cmd in SIMPLE:
         mod = SIMPLE[cmd][0]
     else:
@@ -183,7 +184,9 @@ def main(argv=None):
             sys.exit(run("libadd", rest[1:]))
         if rest[:1] == ["ocr"]:
             sys.exit(run("libadd", rest))
-        sys.exit("usage: principia lib add <key> <pdf> [citation] | lib ocr <key>")
+        if rest[:1] == ["render"]:
+            sys.exit(run("librender", rest[1:]))
+        sys.exit("usage: principia lib add <key> <pdf> [citation] | lib ocr <key> | lib render <pdf|key> --pages 3,5-7")
     if cmd == "checkpoint":
         keep = ["work", "docs", "NOTES.md", "README.md", "AGENTS.md", "CLAUDE.md", "WORKER.md", "COORDINATOR.md", "log/active.md",
                 "log/backlog.json", "log/lines.json", "log/restart_note.md", "log/skip_parts.txt", "log/watch.json",

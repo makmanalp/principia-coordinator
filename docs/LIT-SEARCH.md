@@ -377,6 +377,10 @@ from local sources is never touched automatically.
   `curl -sL https://arxiv.org/e-print/<id> -o src.tar` (often gzip/tar), in an isolated directory. A wrong
   "gap in Burson's proof" came from exactly this (n-25028a93f5).
 
+- To look at a figure, table or scanned page: `./p lib render <pdf|library key> --pages 3,5-7 [--dpi 150] [--out DIR]`
+  renders pages to PNG (macOS, Swift PDFKit; `sips` fallback = page 1 only; max 20 pages, 300 dpi, 4000 px), prints
+  the paths; open them with the image-reading tool. Output goes to the scratchpad, never next to the PDF.
+
 ## Library and citations
 
 - Every paper you download goes into the library with `./p lib add <key> <pdf> "<citation>"` (copies the

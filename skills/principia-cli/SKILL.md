@@ -53,6 +53,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 - `./p lit all "<q>"` (local first, then remote), `./p lit local <q>` (no network), `./p lit <source> <q>`, `./p lit sources` (anonymath.ai: `./p lit anon "<q>" [--msc C --from D --to D]`, `--show ID`). `./p lit aac "<q>"`: Alpöge–Anonymous–Claude Lean results (41 statements, further theorems, shared structures; offline cards, `--sync` to rebuild, `--status statement|further|structure|bridge`; Lean-checked, fidelity unsettled). `./p lit stacks "<q>"`: Stacks Project tags joined with the AxiomMath Lean formalization (Core human-reviewed, Frontier AI-written; offline cards; `--sync` streams both repos and writes work/corpus/stacks_new.md; `--status core|frontier|formalized|unformalized|lemma|theorem|definition|section`).
 - "Already formalized in Lean?": `./p lit fc <name>`. Which source for what: docs/LIT-SEARCH.md. Worked examples with real output: docs/LIT-SHOWCASE.md.
 - Add a paper: `./p lib add <key> <pdf> [cite]` (work/library/).
+- Look at PDF pages (figures, tables, scans): `./p lib render <pdf|key> --pages 3,5-7 [--dpi 150] [--out DIR]` -> PNG paths (macOS), then open them as images.
 
 ## Terminology, controls and tables
 

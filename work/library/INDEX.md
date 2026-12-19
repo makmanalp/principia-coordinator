@@ -1118,3 +1118,7 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7252725097 | Ilakkuvaselvi Manoharan (2026) Finite-count bridges for Collatz predecessor density; doi:10.5281/zenodo.25345656 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7252684420 | Noé González L (2026) Formalización de Collatz, sistema unificado; doi:10.5281/zenodo.25311320 [corpus snowball, abstract-level only] | yes | stub |
 | arxiv-2610.28079 | Gregory V. Chudnovsky (2026) Irrationality exponents of logarithmic numbers: Values, quotients, and graded approximation; arXiv:2610.28079 [corpus snowball, abstract-level only] | yes | stub |
+| mazur2026-certified-x090 | L. Mazur, Certified x^0.90 Lower Bounds for Collatz Predecessor Sets, v2, 17 Jul 2026, 16 pp., ProofAtlas, https://proofatlas.ai/collatz-predecessor-090/ (author site, hosting authorized, no open-content licence: full text local only; AI-assisted, Lean-backed, unrefereed) | yes | stub |
+| arxiv-math-0409604 | Evertse, Schlickewei, Schmidt (2002) Linear equations in variables which lie in a multiplicative group, Ann. Math. 155; arXiv:math/0409604 | yes | stub |
+| arxiv-1008.2268 | Evertse (2010) On the Quantitative Subspace Theorem (survey); arXiv:1008.2268 | yes | stub |
+| arxiv-0907.2098 | Bilu (2009) The Many Faces of the Subspace Theorem; arXiv:0907.2098 | yes | stub |
