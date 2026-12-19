@@ -4,6 +4,8 @@ A nightly, versioned snapshot of everything around the Collatz (3x+1) problem th
 touches: papers and preprints, theorem statements, Lean declarations, curated problem lists, and the project's own notes and work items,
 about 127k records with typed links between them.
 
+**Explore it interactively:** [the Collatz knowledge graph](https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3), the project's notes, Lean files, parts and papers as a clickable graph.
+
 ## Why it exists
 
 **1. To answer "is this already known?"** People and agents on Principia's Collatz project ask it all the time, and the answer is spread
@@ -29,7 +31,6 @@ interleave, and which parts of the literature a project actually leans on. Each 
   pointer [`index-latest`](https://github.com/makmanalp/principia-coordinator/releases/tag/index-latest): `unified_public.jsonl.gz` (one JSON
   record per line, about 12 MB) plus a manifest (per-source counts, licences, sha256). Without the repo, build a SQLite: see [SQLite](#sqlite).
 - **In a clone of the repo:** the first `./p lit local` downloads and imports it (see [LIT-SEARCH.md](LIT-SEARCH.md#fresh-clone-the-public-snapshot)).
-- **Explore:** the project's notes, Lean files, parts and papers as an interactive [knowledge graph](https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3).
 
 The snapshot holds the part of the index we may redistribute: metadata for every source, text only where the licence allows.
 
