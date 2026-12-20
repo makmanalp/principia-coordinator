@@ -137,3 +137,32 @@ def test_main_sources_off_switch_and_skipped_keeps_last_ok(tmp_path, monkeypatch
     st = tmp_path / "st.json"
     assert fresh.main([str(tmp_path / "o.json"), "--sources", "crossref,s2", "--state", str(st), "--since", "2026-12-01"]) == 0
     assert calls == ["crossref"] and json.loads(st.read_text())["last_ok"]
+
+
+def test_s2_key_reaches_fresh_through_the_lit_loader(monkeypatch, tmp_path):
+    """#361: fresh.py's `_key` is the lit loader (env, then secrets.env, then principia.toml [lit]); a key there is used and never printed."""
+    sec = tmp_path / "secrets.env"
+    sec.write_text("export S2_API_KEY='k-from-secrets-env'\n")
+    monkeypatch.delenv("S2_API_KEY", raising=False)
+    monkeypatch.delenv("SEMANTIC_SCHOLAR_API_KEY", raising=False)
+    monkeypatch.setenv("PRINCIPIA_SECRETS_ENV", str(sec))
+    assert fresh._key("s2") == "k-from-secrets-env"
+    seen = feed(monkeypatch, {"search/bulk": {"data": []}})
+    col, s = run(fresh.run_s2)
+    assert s.status != "skipped" and seen[0][1] == {"x-api-key": "k-from-secrets-env"}
+    assert "k-from-secrets-env" not in s.line()
+
+
+def test_s2_skip_line_says_where_the_key_was_looked_for(monkeypatch, tmp_path):
+    monkeypatch.delenv("S2_API_KEY", raising=False)
+    monkeypatch.delenv("SEMANTIC_SCHOLAR_API_KEY", raising=False)
+    monkeypatch.setenv("PRINCIPIA_SECRETS_ENV", str(tmp_path / "none.env"))
+    from principia import lit
+
+    monkeypatch.setattr(lit, "_conf", lambda: {})
+    col, s = run(fresh.run_s2)
+    assert s.status == "skipped" and "secrets.env" in s.line() and "[lit] s2_key" in s.line()
+    monkeypatch.setattr(fresh, "_key", lambda name: (fresh.LOADER_ERR.append("ImportError"), None)[1])
+    col, s = run(fresh.run_s2)
+    assert "loader unavailable (ImportError)" in s.line()
+    fresh.LOADER_ERR.clear()

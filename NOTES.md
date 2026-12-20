@@ -942,3 +942,7 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Dingus153 (thinking) · none · done ($6.28) · n-a089edc3e5: predictor steer, no-slack lemma (least ordered error = one-orientation count), orbit-minimum family with three sign entries, per-link deadline variant dead, 3x-1 control for first-entrance recursions; replies 9437565b, 839a6860; backlog 422, 423
 - 2026-12-20 · Sorbet257 (thinking) · none · done ($0.44) · (short form finish)
 - 2026-12-20 · Sorbet256 (thinking) · none · done ($1.19) · (short form finish)
+- 2026-12-20 · Pandoro206 (thinking) · none · done ($2.37) · #423 (65,41) tail test n-a4b5f7a9e3: balanced class unseen below 2^24 (<1e-4); orbit-min floor ~d/mu ~2^41 scale-free
+- 2026-12-20 · Sorbet259 (thinking) · none · done ($0.77) · (short form finish)
+- 2026-12-20 · Sorbet260 (thinking) · none · done ($1.42) · (short form finish)
+- 2026-12-20 · Sorbet258 (thinking) · none · done ($0.41) · (short form finish)

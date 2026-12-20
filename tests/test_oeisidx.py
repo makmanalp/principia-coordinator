@@ -176,8 +176,9 @@ def test_records_schema_local_only_and_links(store):
 def test_records_never_exported():
     from principia import unified_export as X
 
-    row = {"source": "oeis", "kind": "statement", "id": "oeis:A006577", "local_only": 1}
-    assert X.public_record(row, []) is None
+    row = {"source": "oeis", "kind": "statement", "id": "oeis:A006577", "local_only": 1, "title": "name", "text": "comments", "url": "u", "quality": 0.5}
+    stub = X.public_record(row, [])  # a text-free stub since #399
+    assert stub and stub["stub"] is True and "text" not in stub
     assert "oeis" not in X.TEXT_OK
 
 

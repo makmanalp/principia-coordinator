@@ -263,10 +263,14 @@ def test_dot_notation_suffix_edges(
     # `U.mass_le` with U : S.St -> unique declaration ending in `.mass_le`
     assert "S.St.mass_le" in edges(g, "nextLine_name")
     assert g["suffix_edges"]["nextLine_name"] == ["S.St.mass_le"]
-    # two declarations end in `.ambig_lemma`: no edge, counted; plain `U.map` is left alone
-    assert edges(g, "priv_next") == {"S.St"}  # the type only
-    assert g["ambiguous"]["priv_next"] == ["U.ambig_lemma"]
-    assert "U.map" in g["unresolved"]["priv_next"]
+    # two in-scope declarations end in `.ambig_lemma`: both kept; plain `U.map` resolves in scope (S.St is declared here)
+    assert edges(g, "priv_next") == {
+        "S.St",
+        "S.St.ambig_lemma",
+        "S.Other.ambig_lemma",
+        "S.St.map",
+    }
+    assert "priv_next" not in g["suffix_global"]
 
 
 def test_export_marks_suffix_edges(
@@ -297,3 +301,118 @@ def test_erdos_closure_reaches_dropped_lemmas() -> None:
     qs = {g["nodes"][k]["q"] for k in D.closure(g["edges"], root)}
     assert any(q.endswith(".ndCommonZEdgeDefect_nonneg") for q in qs)
     assert any(q.endswith("_source_mul_atom_le_root") for q in qs)
+    assert any(q.endswith("RegenerativeState.denominator") for q in qs)  # #424
+    assert (
+        len(qs) < 3200
+    )  # was 3010 with global suffix matches only; Pandoro's hand closure is 2364
+
+
+# ---------------------------------------------------------------- scoped suffix matches (#424, 20 Dec)
+A_FILE = """namespace Lib
+structure State where
+  n : Nat
+def State.denominator (U : State) : Nat := U.n
+def State.size_le : True := trivial
+end Lib
+"""
+OTHER_FILE = """namespace Elsewhere
+def Thing.denominator : Nat := 1
+def Thing.size_le : True := trivial
+def Thing.only_here_lemma : True := trivial
+end Elsewhere
+"""
+USER_FILE = """import Lib.A
+namespace Lib
+structure Wrap where
+  state : State
+def Wrap.denominator (W : Wrap) : Nat := W.state.denominator
+theorem useSize (U : State) : True := U.size_le
+theorem useUnique (U : Foo) : True := U.only_here_lemma
+theorem useDup : True := coefficient_cast
+end Lib
+"""
+DUP1 = "theorem coefficient_cast : True := trivial\n"
+DUP2 = "theorem coefficient_cast : True := trivial\ntheorem viaDup : True := coefficient_cast\n"
+
+
+def _files_graph(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, files: dict[str, str]
+) -> D.Graph:
+    monkeypatch.setenv("PRINCIPIA_DATA_ROOT", str(tmp_path / "data"))
+    fs = []
+    for i, (p, t) in enumerate(files.items()):
+        f = {"path": p, "sha": f"x{i}", "size": 1, "sorries": 0, "updated_at": 1}
+        lp = L.local_path(f)
+        lp.parent.mkdir(parents=True, exist_ok=True)
+        lp.write_text(t)
+        fs.append(f)
+    return D.build_graph(fs)
+
+
+def test_suffix_restricted_to_namespaces_in_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    g = _files_graph(
+        tmp_path,
+        monkeypatch,
+        {"Lib/A.lean": A_FILE, "Other.lean": OTHER_FILE, "Lib/U.lean": USER_FILE},
+    )
+    # `U.size_le` also matches Elsewhere.Thing.size_le, which is not in scope of Lib/U (not imported)
+    assert "Lib.State.size_le" in edges(g, "Lib.useSize")
+    assert "Elsewhere.Thing.size_le" not in edges(g, "Lib.useSize")
+    assert "Lib.useSize" not in g["suffix_global"]
+    # plain-word tail through a field chain: `W.state.denominator` -> the in-scope State.denominator only
+    assert edges(g, "Lib.Wrap.denominator") >= {"Lib.State.denominator"}
+    assert "Elsewhere.Thing.denominator" not in edges(g, "Lib.Wrap.denominator")
+
+
+def test_suffix_global_fallback_is_marked(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    g = _files_graph(
+        tmp_path,
+        monkeypatch,
+        {"Lib/A.lean": A_FILE, "Other.lean": OTHER_FILE, "Lib/U.lean": USER_FILE},
+    )
+    assert edges(g, "Lib.useUnique") == {"Elsewhere.Thing.only_here_lemma"}
+    assert g["suffix_global"]["Lib.useUnique"] == ["Elsewhere.Thing.only_here_lemma"]
+    out = tmp_path / "e.jsonl"
+    D.export(g, str(out))
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert {
+        "src": "lean:collatz:Lib.useUnique",
+        "dst": "lean:collatz:Elsewhere.Thing.only_here_lemma",
+        "resolved_by": "suffix-global",
+    } in rows
+
+
+def test_self_is_not_a_suffix_candidate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `State.denominator` body `U.n.denominator`-style chains must not pick the declaration itself
+    g = _files_graph(
+        tmp_path,
+        monkeypatch,
+        {
+            "Lib/A.lean": A_FILE,
+            "Lib/B.lean": "import Lib.A\nnamespace Lib\n"
+            "def Wrap2.denominator (W : State) : Nat := W.state.denominator\n"
+            "end Lib\n",
+        },
+    )
+    assert edges(g, "Lib.Wrap2.denominator") >= {"Lib.State.denominator"}
+
+
+def test_duplicate_names_keep_separate_edges_and_export_ids(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    g = _files_graph(tmp_path, monkeypatch, {"D1.lean": DUP1, "D2.lean": DUP2})
+    assert set(g["nodes"]) == {"coefficient_cast", "coefficient_cast@D2", "viaDup"}
+    # the same-file copy is the edge target; the other copy is not
+    assert edges(g, "viaDup") == {"coefficient_cast@D2"}
+    out = tmp_path / "e.jsonl"
+    D.export(g, str(out))
+    rows = [json.loads(x) for x in out.read_text().splitlines()]
+    assert rows == [
+        {"src": "lean:collatz:viaDup", "dst": "lean:collatz:coefficient_cast@D2"}
+    ]

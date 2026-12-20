@@ -16,9 +16,15 @@ docstring-stripped statement and body (comments removed) that resolve to a decla
     overload: all hits kept, narrowed by file and imports), as written and under the active `open` namespaces (file-level, section-level and `open X in` for the next declaration; `open X (a b)` and `hiding`
     are treated as `open X`), then as written; `_root_.` skips the prefixes;
   * several declarations with one qualified name: the same file wins, then a directly imported file, else all of them;
-  * dot-notation on locals (`U.foo`, `U : SomeStruct`): when nothing else resolves, the token minus its first segment
-    (when it has an underscore, a capital or a dot, so `x.map` is left alone) is matched against declared names ending in `.foo`; a unique match is an edge (`resolved_by: "suffix"`, listed in
-    the graph's `suffix_edges`), several matches give no edge (counted as `ambiguous` in --stats);
+  * dot-notation on locals (`U.foo`, `U : SomeStruct`; `U.state.denominator` also tries `denominator`): when nothing
+    else resolves, the token minus its first segment is matched against declared names `<P>.foo` whose namespace P is
+    in scope: declared in this file or a direct import (a name's parent, or a structure/def/inductive itself), or the
+    enclosing/opened namespaces. Plain lowercase tails are allowed then. Up to 3 in-scope candidates are all kept
+    (one in the same file wins); more give no edge (`ambiguous`). Edge: `resolved_by: "suffix"`. With nothing in
+    scope, a unique global match of a specific tail (underscore, capital or dot) is a fallback edge,
+    `resolved_by: "suffix-global"` (also in the graph's `suffix_global`);
+  * a name declared in several files has the key `q@File` (`q` for the first): edges, `--export` ids and `--compare`
+    all use that key, so the copies keep separate edges;
   * not modelled: `variable`, `export`, `alias`, `private` name mangling, `local notation`, macros and tactics that name lemmas
     indirectly (`simp [foo]` IS seen, `grind` and `decide` are not). A local variable named like a declaration
     (rare in this ledger) gives a false edge. Mathlib/core references are not edges; the dotted or snake_case tokens
@@ -60,10 +66,14 @@ _SKIP = {
     "do",
     "this",
 }
+_TYPE_KINDS = {"structure", "inductive", "class", "abbrev", "def"}
+_MAX_SCOPED = (
+    3  # in-scope candidates for one `x.foo` kept together when none is in the same file
+)
 _SPECIFIC = re.compile(
     r"[_A-Z]|\."
 )  # a suffix specific enough to trust: snake_case, camelCase or dotted
-GRAPH_VERSION = 3  # bump when resolution changes (invalidates cached graphs)
+GRAPH_VERSION = 7  # bump when resolution changes (invalidates cached graphs)
 Graph = dict[str, Any]
 
 
@@ -217,27 +227,74 @@ def build_graph(files: list[dict[str, Any]]) -> Graph:
         parts = q.split(".")
         for j in range(1, len(parts)):
             by_suffix.setdefault(".".join(parts[j:]), set()).add(q)
+    # namespaces "in scope" of a file: the parents of the names it and its direct imports declare, and the
+    # structures/types themselves (their fields live in `<Type>.field`)
+    path_ns: dict[str, set[str]] = {}
+    for n in nodes.values():
+        s_ = path_ns.setdefault(n["path"], set())
+        s_.add(n["q"].rpartition(".")[0])
+        if n["kind"] in _TYPE_KINDS:
+            s_.add(n["q"])
+    file_scope: dict[str, set[str]] = {}
+
+    def scope_of(path: str) -> set[str]:
+        if path not in file_scope:
+            sc = set(path_ns.get(path, ()))
+            for imp in imports.get(path, ()):
+                sc |= path_ns.get(imp, set())
+            file_scope[path] = sc
+        return file_scope[path]
+
     suffix_edges: dict[str, list[str]] = {}
+    suffix_global: dict[str, list[str]] = {}
     ambiguous: dict[str, list[str]] = {}
 
-    def by_local_suffix(tok: str) -> tuple[list[str], bool]:
-        """-> (node keys, ambiguous): the token minus its first segment, longest tail first."""
+    def by_local_suffix(
+        tok: str, path: str, ns: tuple[str, ...], opens: tuple[str, ...], me: str
+    ) -> tuple[list[str], bool, bool]:
+        """-> (node keys, ambiguous, global): the token minus its first segment, longest tail first.
+
+        Candidates are declared names `<P>.<tail>` whose namespace P is in scope (declared in this file or a direct
+        import, or the enclosing/opened namespace); any tail is allowed then, plain lowercase words included. With
+        none in scope, a unique match of a specific tail (snake_case, camelCase, dotted) anywhere is the fallback."""
         parts = tok.split(".")
-        for cut in range(len(parts), 1, -1):
-            tail = ".".join(parts[1:cut])
+        scope = set(scope_of(path))
+        scope |= {".".join(ns[:j]) for j in range(1, len(ns) + 1)}
+        scope |= {".".join(ns[:j] + (o,)) for o in opens for j in range(len(ns) + 1)}
+        tails = [".".join(parts[1:cut]) for cut in range(len(parts), 1, -1)]
+        if (
+            len(parts) > 2
+        ):  # `U.state.denominator`: the field's type is unknown, try the last segment alone
+            tails.append(parts[-1])
+        for tail in tails:
+            qs = by_suffix.get(tail)
+            if not qs:
+                continue
+            near = {q for q in qs if q[: -len(tail) - 1] in scope and q != me}
+            if near:
+                if len(near) > 1:
+                    here = {
+                        q
+                        for q in near
+                        if any(nodes[k]["path"] == path for k in by_q[q])
+                    }
+                    if len(here) == 1:
+                        near = here
+                    elif len(near) > _MAX_SCOPED:
+                        return [], True, False
+                return [k for q in sorted(near) for k in by_q[q]], False, False
             if not _SPECIFIC.search(tail):
                 continue  # a plain lowercase word (`x.map`, `s.image`) is as likely Mathlib as ours
-            qs = by_suffix.get(tail)
-            if qs:
-                if len(qs) > 1:
-                    return [], True
-                return list(by_q[next(iter(qs))]), False
-        return [], False
+            if len(qs) > 1:
+                return [], True, False
+            return list(by_q[next(iter(qs))]), False, True
+        return [], False, False
 
     for key, path, _i, _stop, body, ns, opens, _q in raw:
         deps: set[str] = set()
         unres: set[str] = set()
         sfx: set[str] = set()
+        glob: set[str] = set()
         amb: set[str] = set()
         for tok in TOKEN.findall("\n".join(body)):
             tok = tok.rstrip(".")
@@ -251,9 +308,15 @@ def build_graph(files: list[dict[str, Any]]) -> Graph:
                     got = same or imp or got
                 deps.update(got)
             else:
-                hit, is_amb = by_local_suffix(tok) if "." in tok else ([], False)
+                hit, is_amb, is_glob = (
+                    by_local_suffix(tok, path, ns, opens, nodes[key]["q"])
+                    if "." in tok
+                    else ([], False, False)
+                )
                 if hit:
                     sfx.update(hit)
+                    if is_glob:
+                        glob.update(hit)
                     deps.update(hit)
                 elif "." in tok or "_" in tok:
                     unres.add(tok)
@@ -261,8 +324,11 @@ def build_graph(files: list[dict[str, Any]]) -> Graph:
                         amb.add(tok)
         deps.discard(key)
         sfx.discard(key)
+        glob.discard(key)
         if sfx:
             suffix_edges[key] = sorted(sfx)
+        if glob:
+            suffix_global[key] = sorted(glob)
         if amb:
             ambiguous[key] = sorted(amb)
         if deps:
@@ -275,7 +341,8 @@ def build_graph(files: list[dict[str, Any]]) -> Graph:
         "nodes": nodes,
         "edges": edges,
         "unresolved": unresolved,
-        "suffix_edges": suffix_edges,  # the `resolved_by: "suffix"` edges (also in `edges`)
+        "suffix_edges": suffix_edges,  # the `resolved_by: "suffix"` and "suffix-global" edges (also in `edges`)
+        "suffix_global": suffix_global,  # the subset resolved only by a unique global match
         "ambiguous": ambiguous,  # suffix matched several declarations: no edge
     }
 
@@ -380,16 +447,16 @@ def compare(g: Graph, a: set[str], b: set[str]) -> dict[str, Any]:
 
 def export(g: Graph, path: str) -> int:
     n = 0
-    nodes = g["nodes"]
     with open(path, "w") as fh:
         for s in sorted(g["edges"]):
             sfx = set(g.get("suffix_edges", {}).get(s, ()))
+            glob = set(g.get("suffix_global", {}).get(s, ()))
             for d in g["edges"][s]:
-                row = {
-                    "src": ID_PREFIX + nodes[s]["q"],
-                    "dst": ID_PREFIX + nodes[d]["q"],
-                }
-                if d in sfx:
+                # the node key (`q@File` for a name declared in several files), so such copies keep their own edges
+                row = {"src": ID_PREFIX + s, "dst": ID_PREFIX + d}
+                if d in glob:
+                    row["resolved_by"] = "suffix-global"
+                elif d in sfx:
                     row["resolved_by"] = "suffix"
                 fh.write(json.dumps(row) + "\n")
                 n += 1
@@ -427,7 +494,8 @@ def cmd_deps(a: argparse.Namespace) -> None:
         print(
             f"lean deps: {g['nfiles']} cached files, {len(nodes)} declarations, "
             f"{sum(len(v) for v in edges.values())} edges "
-            f"({sum(len(v) for v in g.get('suffix_edges', {}).values())} resolved_by suffix), "
+            f"({sum(len(v) for v in g.get('suffix_edges', {}).values())} resolved_by suffix, "
+            f"{sum(len(v) for v in g.get('suffix_global', {}).values())} of them suffix-global), "
             f"{sum(len(v) for v in g['unresolved'].values())} unresolved refs "
             f"({sum(len(v) for v in g.get('ambiguous', {}).values())} ambiguous suffix)"
         )

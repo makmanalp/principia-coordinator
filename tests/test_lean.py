@@ -131,3 +131,15 @@ def test_grep_bad_regex_and_fixed(fake, capsys):
     assert "not a valid regex" in str(e.value) and "--fixed" in str(e.value)
     L.main(["grep", "compFive(", "--fixed", "--files", "*Row314*", "--fetch"])
     capsys.readouterr()  # literal match: no crash, whatever it finds
+
+
+def test_show_follows_definition_into_defining_file(fake, capsys):
+    # #403: `lean show <File> <decl>` said NOTFOUND when <decl> is defined in another cached file
+    L.main(["get", "Row314CompFiveGraph"])
+    L.main(["get", "Row314Other"])
+    capsys.readouterr()
+    L.main(["show", "Row314Other", "a_thm"])
+    out = capsys.readouterr().out
+    assert "defined in Collatz/Community/Ledger/Row314CompFiveGraph.lean" in out and "theorem a_thm" in out
+    with pytest.raises(SystemExit, match="no declaration"):
+        L.main(["show", "Row314Other", "nowhere_at_all"])

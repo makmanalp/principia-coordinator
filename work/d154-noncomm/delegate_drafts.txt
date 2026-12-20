@@ -1,0 +1,13 @@
+DRAFT 1 (lean, work_type other; cheap affine identity). Title: common-coin relative step for several affine forms (any odd d)
+Statement. Let d be an odd integer, Y0, Y integers, h an integer, a = max(0,-h), b = max(0,h), c = 3^a*Y - 3^b*Y0.
+(P) Y % 2 = (Y0 + c) % 2.
+(EE) Y0, Y even:            3^a*(Y/2) - 3^b*(Y0/2) = c/2.
+(OO) Y0, Y odd:             3^a*((3Y+d)/2) - 3^b*((3Y0+d)/2) = (3c + d*(3^a - 3^b))/2.
+(OE+) Y odd, Y0 even, h>=0: (3Y+d)/2 - 3^(h+1)*(Y0/2) = (3c+d)/2.
+(OE-) Y odd, Y0 even, h<0:  3^(-h-1)*((3Y+d)/2) - Y0/2 = (c + d*3^(-h-1))/2.
+(EO+) Y even, Y0 odd, h>=1: Y/2 - 3^(h-1)*((3Y0+d)/2) = (c - d*3^(h-1))/2.
+(EO-) Y even, Y0 odd, h<=0: 3^(1-h)*(Y/2) - (3Y0+d)/2 = (3c - d)/2.
+(R) the same identities with (d, Y, Y0, c) replaced by (-d, -Y, -Y0, -c).
+All divisions are exact. Source: work/d154-noncomm/multichain.py (step_relative), checked against literal enumeration for j <= 12 in worlds 1, -1, 5.
+Why: gives the joint coalescing chain of m Hart-Leen columns on one coin, the finite input for a three-block bound on the column Gram matrix; it supports the route
+adaptive rank defect => collatz_of_affine_rare_orientation => noNontrivialCycle and noDivergentOrbit, and proves no link of it by itself.

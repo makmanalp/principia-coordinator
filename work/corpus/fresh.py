@@ -189,11 +189,13 @@ def run_openalex(col,src):
                 col.add(dict(title=s['title'] or '',year=s['year'],arxiv=s['arxiv'],doi=s['doi'],hal='',abstract=s['abstract'],authors=s['authors'],venue=s['venue'] or 'OpenAlex',src='openalex'),src)
             if len(rs)<100: break
 def _strip(x): return ' '.join(re.sub(r'<[^>]+>',' ',x or '').split())
+LOADER_ERR=[]
 def _key(name):
     try:
         from principia import lit
         return lit.key_for(name)
-    except Exception: return None
+    except Exception as e:
+        LOADER_ERR.append(type(e).__name__); return None
 def zbmath_cand(r):
     ln={l.get('type'):l.get('identifier') for l in r.get('links') or []}
     t=((r.get('title') or {}).get('title')) or ''
@@ -238,7 +240,7 @@ def s2_cand(p):
                 authors=[a.get('name','') for a in p.get('authors') or []],venue=p.get('venue') or 'Semantic Scholar',src='s2',id='s2:'+str(p.get('paperId')))
 def run_s2(col,src):
     k=_key('s2')
-    if not k: src.status='skipped'; src.errs.append('no s2 key configured'); return
+    if not k: src.status='skipped'; src.errs.append('lit key loader unavailable ('+LOADER_ERR[-1]+')' if LOADER_ERR else 'no s2 key configured (S2_API_KEY, secrets.env or [lit] s2_key)'); return
     for q in ['collatz','"3x+1"','"3n+1"','syracuse conjecture','hailstone sequence']:
         x=fetch(src,'https://api.semanticscholar.org/graph/v1/paper/search/bulk?'+urllib.parse.urlencode({'query':q,'publicationDateOrYear':col.since+':','sort':'publicationDate:desc',
               'fields':'title,year,authors,externalIds,abstract,venue,publicationDate'}),1.1,headers={'x-api-key':k})

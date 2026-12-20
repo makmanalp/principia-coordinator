@@ -84,6 +84,11 @@ LICENCES = {
     "reservoir": dict(licence="no stated licence", content="none (metadata only)"),
     "missing": dict(licence="OpenAlex (CC0) ids and metadata", content="stub records of papers cited or named by the project but not held: ids, title, authors, year, open-access status, citation counts; no text"),
     "parts": dict(licence="Principia project parts (public list)", content="stub records only: id, title, status, track, route, dates, holder handle, links; no goal, steer or result text"),
+    "rst": dict(licence="rStation terms: readers may cite public work, no licence to republish", url="https://rstation.ai",
+                content="stub records only: id and url (no title, abstract, authors or text), so links to rStation papers resolve"),
+    "oeis": dict(licence="OEIS, CC BY-SA 4.0 (A-number, sequence name and link only; no terms, comments or formulas)", url="https://oeis.org",
+                 attribution="OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, https://oeis.org, CC BY-SA 4.0",
+                 content="stub records only: A-number, name where known, url"),
     "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
     "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
 }
@@ -93,7 +98,7 @@ TABLE_LICENCES = {
 }
 RECORD_KEYS = ("id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
                "links", "ids", "signals", "quality", "extra", "parent", "stub")
-EXTRA_OK = {"doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "cited_by_corpus", "mentioned_by_notes", "oa", "n_statements", "has_fulltext", "hop",
+EXTRA_OK = {"stub_note", "doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "cited_by_corpus", "mentioned_by_notes", "oa", "n_statements", "has_fulltext", "hop",
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
             "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect",
@@ -104,6 +109,27 @@ EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
 # work/ paths that tools/pubsync.sh keeps out of the public repo (fnmatch on the path under work/; keep in step)
 WORK_PRIVATE = ("data/*", "kg/raw/*", "*strategy*", "*memo*", "anton-platform-suggestions.md", "ultra-decision.md",
                 "review-*", "critic-anton-bounds/src/*", "library/*/text*.txt", "corpus/stacks_cards.jsonl")
+
+
+# Local-only sources that still ship thin stubs, so links to them resolve (#399): source -> (url pattern, licence note).
+# rst: id + url only (its terms give no licence to republish); oeis: A-number + name + url (CC BY-SA, attributed in the manifest).
+STUB_ONLY = ("parts", "missing", "rst", "oeis")
+STUB_NOTES = {"rst": "stub: id and url only; rStation grants no licence to republish its papers",
+              "oeis": "stub: A-number, name and url; OEIS is CC BY-SA 4.0, https://oeis.org"}
+OEIS_ID = re.compile(r"A\d{6}\Z")
+
+
+def stub_record(src, native, title="", cid=None, quality=0):
+    """A text-free stub for a local-only source: no abstract, authors, date, links or text."""
+    if src == "rst":
+        rec = {"id": f"rst:{native}", "cid": cid or f"rst:{native}", "source": "rst", "kind": "work", "subkind": "paper",
+               "trust": "ai-written", "status": "n/a", "title": f"rStation paper {native}",
+               "url": f"https://rstation.ai/papers/{native}"}
+    else:
+        rec = {"id": f"oeis:{native}", "cid": cid or f"oeis:{native}", "source": "oeis", "kind": "statement", "subkind": "sequence",
+               "trust": "curated", "status": "n/a", "title": title or f"OEIS {native}", "url": f"https://oeis.org/{native}"}
+    rec.update(quality=quality or 0, stub=True, extra={"stub_note": STUB_NOTES[src]})
+    return rec
 
 
 SCHEMA_FILE = paths.ROOT / "docs" / "dataset" / "record.schema.json"
@@ -192,7 +218,7 @@ def index_target(cid, cid2rid):
 
 
 # CURIE prefixes of things the snapshot should hold as records: a target with one of them that is not a record is dangling
-OWN_PREFIXES = frozenset({"stacks", "atlas", "aac", "sc", "md", "pa", "ccc", "oam", "fm", "fc", "principia:note", "principia:file"})
+OWN_PREFIXES = frozenset({"rst", "oeis", "stacks", "atlas", "aac", "sc", "md", "pa", "ccc", "oam", "fm", "fc", "principia:note", "principia:file"})
 
 
 def link_stats(edges, cids):
@@ -212,6 +238,14 @@ def public_record(row, links, key_terms=None, cidmap=None):
     """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships. Link targets are
     CURIEs (public_target)."""
     src, kind, rid = row["source"], row["kind"], row["id"]
+    if src in ("rst", "oeis"):
+        native = rid.split(":", 1)[1]
+        if src == "oeis" and not OEIS_ID.match(native):
+            return None
+        rec = stub_record(src, native, _redact(row["title"] or "") if src == "oeis" else "", row["cid"] if "cid" in row.keys() else None, row["quality"])
+        if src == "rst" and row["url"]:
+            rec["url"] = row["url"]
+        return rec
     if row["local_only"] and src not in ("stacks", "notes", "parts", "missing"):
         return None  # corpus statements from full text (and anything else marked local_only)
     if src == "corpus" and kind != "work":
@@ -265,10 +299,16 @@ def iter_public(path=None):
             links.setdefault(src, []).append((rel, dst))
         cols = {r[1] for r in db.execute("PRAGMA table_info(records)")}
         cidmap = {r[0]: r[1] for r in db.execute("SELECT id, cid FROM records WHERE cid IS NOT NULL")} if "cid" in cols else {}
+        have, want = set(), set()
         for row in db.execute("SELECT * FROM records ORDER BY id"):
             rec = public_record(row, links.get(row["id"], ()), _key_terms(row, cols), cidmap)
             if rec:
+                have.add(rec.get("cid") or rec["id"])
+                want.update(l["target"] for l in rec.get("links") or [] if l["target"].startswith("oeis:"))
                 yield rec
+        for t in sorted(want - have):  # sequences named by a link but absent from the index (OEIS is unreachable from here)
+            if OEIS_ID.match(t[5:]):
+                yield stub_record("oeis", t[5:])
     finally:
         db.close()
 
@@ -456,7 +496,9 @@ def scan(path):
                 bad.append(f"{where}: extra keys not whitelisted {sorted(bk)}")
             if src == "work" and not work_public(rid.split(":", 1)[1]):
                 bad.append(f"{where}: private work file")
-            if src in ("parts", "missing") and (r.get("stub") is not True or r.get("text")):
+            if src in ("rst", "oeis") and set(r) & {"authors", "date", "links", "tags", "signals", "ids", "parent"}:
+                bad.append(f"{where}: {src} stub carries more than id, title and url")
+            if src in STUB_ONLY and (r.get("stub") is not True or r.get("text")):
                 bad.append(f"{where}: {src} record is not a text-free stub")
             if _keys_named(r, ("body", "chunks", "statements")):  # as keys, not as words (a key term can be "chunks")
                 bad.append(f"{where}: body/chunk/statement field")
@@ -564,7 +606,7 @@ def import_snapshot(blob, path=None, manifest=None, log=say, parts=True):
                     db.executemany("INSERT OR IGNORE INTO xref VALUES(?,?,?)", unified.xref_rows(r["cid"], r.get("ids")))
                 # FTS5's bm25 normalises by the whole row's length, and most snapshot rows are short (metadata only):
                 # a memo's full text in fts would bury its title match, so a work file is searched through body chunks
-                if r["source"] not in ("parts", "missing"):  # stubs are in no search table (unified.Builder.insert)
+                if not r.get("stub"):  # stubs are in no search table (unified.Builder.insert)
                     db.execute("INSERT INTO fts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
                                (cur.lastrowid, fold(r.get("title", "")), fold("" if body else (text + " " + kt).strip()), "",
                                 fold(" ".join(map(str, r.get("tags") or [])))))

@@ -291,7 +291,7 @@ def test_scan_refuses_a_part_with_text(tmp_path: Path) -> None:
     assert len(msgs) >= 3 and any("not a text-free stub" in m for m in msgs)
 
 
-def test_import_keeps_the_stub_flag(index, tmp_path: Path) -> None:
+def test_import_keeps_the_stub_flag(index, tmp_path: Path, request) -> None:
     _, _, path = index
     out = tmp_path / "snap.jsonl.gz"
     X.export(out, path, log=lambda m: None)
@@ -300,6 +300,7 @@ def test_import_keeps_the_stub_flag(index, tmp_path: Path) -> None:
     import sqlite3
 
     con = sqlite3.connect(dest)
+    request.addfinalizer(con.close)
     ex = json.loads(
         con.execute(
             "SELECT extra FROM records WHERE id=?", (f"parts:{PROVE}",)

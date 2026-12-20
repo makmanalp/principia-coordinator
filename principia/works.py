@@ -107,7 +107,7 @@ class Edge:
 
 @dataclass
 class QueueRow:
-    kind: str  # review | fuzzy | conflict
+    kind: str  # review | fuzzy | conflict | translation
     a: str
     b: str
     score: float
@@ -501,7 +501,10 @@ class Clusters:
 
 
 def link(
-    manifs: list[Manif], overrides: Overrides | None = None, fuzzy: bool = True
+    manifs: list[Manif],
+    overrides: Overrides | None = None,
+    fuzzy: bool = True,
+    zlinks: list[tuple[str, str, str, str]] | None = None,
 ) -> Result:
     """Passes 0-3 over `manifs` (pass 0 is make_manif). Deterministic: same input, same Result."""
     ov = overrides or Overrides()
@@ -534,6 +537,17 @@ def link(
         xs, ys = sorted(ix.get(a, ())), sorted(ix.get(b, ()))
         if xs and ys:
             accept(xs[0], ys[0], "override", 1.0, "override:same")
+    # zenodo-links.tsv (principia/zenodo_links.py): concept/version DOIs and explicit related identifiers merge;
+    # translation_of is a link only (a `translation` queue row), never a merge
+    for kind, da, db, why in zlinks or []:
+        xs, ys = sorted(ix.get(f"doi:{da}", ())), sorted(ix.get(f"doi:{db}", ()))
+        if not xs or not ys:
+            continue
+        if kind in ("version", "identical"):
+            for x in xs + ys:
+                accept(xs[0], x, "strong", 1.0, f"zenodo:{kind}")
+        elif kind == "translation_of" and cl.find(xs[0]) != cl.find(ys[0]):
+            queue.append(QueueRow("translation", xs[0], ys[0], 1.0, f"translation_of ({why})"))
     # pass 1: strong ids
     byid: dict[str, list[str]] = collections.defaultdict(list)
     for m in ms.values():
@@ -898,7 +912,14 @@ def build(
     today: str | None = None,
 ) -> tuple[Result, list[Row]]:
     today = today or datetime.date.today().isoformat()
-    res = link(manifs, load_overrides(lit / "works-overrides.txt"), fuzzy=fuzzy)
+    from principia import zenodo_links
+
+    res = link(
+        manifs,
+        load_overrides(lit / "works-overrides.txt"),
+        fuzzy=fuzzy,
+        zlinks=zenodo_links.read_links(lit / "zenodo-links.tsv"),
+    )
     rows, redirects = assign(
         res,
         read_ledger(lit / "works.tsv"),
@@ -996,8 +1017,13 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("a")
         p.add_argument("b")
         p.add_argument("reason", nargs="*")
+    z = sub.add_parser(
+        "zenodo",
+        help="ask the Zenodo API for concept/version DOIs and translation twins among the index's Zenodo records",
+    )
+    z.add_argument("--write", action="store_true", help="write work/lit/zenodo-links.tsv (else a dry run)")
     q = sub.add_parser("queue", help="the review queue")
-    q.add_argument("--kind", choices=["review", "fuzzy", "conflict"])
+    q.add_argument("--kind", choices=["review", "fuzzy", "conflict", "translation"])
     q.add_argument("--n", type=int, default=20)
     a = ap.parse_args(argv)
     lit = lit_dir()
@@ -1016,6 +1042,23 @@ def main(argv: list[str] | None = None) -> int:
             )
         if not a.write:
             print("dry run; --write to update work/lit/works.tsv", file=sys.stderr)
+        return 0
+    if a.cmd == "zenodo":
+        from principia import zenodo_links as zl
+
+        dois: set[str] = set()
+        for m in load_db(paths.data_path("unified_db")):
+            dois |= {d.lower() for d in m.ids.get("doi", []) if zl.zenodo_id(d)}
+        recs = zl.fetch_all([i for i in map(zl.zenodo_id, dois) if i])
+        idx = paths.ROOT / "work" / "library" / "INDEX.md"  # DOIs the library holds count as known too
+        lib = {d.lower() for d in re.findall(r"10\.5281/zenodo\.\d+", idx.read_text(encoding="utf-8"))} if idx.exists() else set()
+        links = zl.derive(recs, dois | lib)
+        kinds = collections.Counter(x[0] for x in links)
+        print(json.dumps({"zenodo_dois": len(dois), "records": len(recs), "links": dict(kinds)}))
+        if a.write:
+            zl.write_links(lit / "zenodo-links.tsv", links)
+        else:
+            print("dry run; --write to update work/lit/zenodo-links.tsv", file=sys.stderr)
         return 0
     if a.cmd in ("merge", "split"):
         line = append_override(

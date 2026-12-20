@@ -110,8 +110,35 @@ def term_curve(path: str) -> dict[int, dict[str, int]]:
     return {k: {"n": v[0], "terminal": v[1], "other": v[2]} for k, v in sorted(out.items())}
 
 
+def hi_table(path: str) -> dict[int, dict[str, object]]:
+    """Full-mode samples by octave: terminal share, tail shares #{Sigma > V}, where Sigma sits."""
+    by: dict[int, list[list[str]]] = defaultdict(list)
+    for r in rows(path):
+        by[octave(int(r[0]))].append(r)
+    out: dict[int, dict[str, object]] = {}
+    for k, rs in sorted(by.items()):
+        ok = [r for r in rs if r[1] == "ok"]
+        sig = sorted(int(r[3]) for r in ok)
+        out[k] = {
+            "n": len(rs),
+            "not_ok": len(rs) - len(ok),
+            "terminal": sum(r[2] == "-1" for r in ok),
+            "balanced": sum(int(r[4]) == M_BAL for r in ok),
+            "sigma_is_cycle_min": sum(r[3] == r[4] for r in ok),
+            "tail_share": {f"2^{v}": sum(s > (1 << v) for s in sig) / len(ok) for v in (10, 20, 30, 40, 50, 60)},
+            "log2_sigma_q": [round(math.log2(sig[int(q * (len(sig) - 1))]), 2) for q in (0, 0.01, 0.1, 0.5, 0.9, 1)],
+        }
+    return out
+
+
 def main(argv: list[str]) -> int:
     rng, smp, term, p198, out = argv[1:6]
+    if len(argv) > 6:
+        hi = hi_table(argv[6])
+        for k, v in hi.items():
+            print(k, json.dumps(v))
+        with open(out.replace(".json", "_hi.json"), "w") as fh:
+            json.dump(hi, fh, indent=1)
     res = {
         "range": summarize_full(rng, "exhaustive odd admissible [1, 2^18]"),
         "range_fibres": fibres_and_tail(rng, [1 << 10, 1 << 14]),

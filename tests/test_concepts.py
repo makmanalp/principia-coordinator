@@ -105,8 +105,9 @@ def test_match_phrases_and_no_plain_words():
     assert concepts.match("an a b", cs) == []
 
 
-def test_tables_roundtrip_in_sqlite():
+def test_tables_roundtrip_in_sqlite(request):
     db = sqlite3.connect(":memory:")
+    request.addfinalizer(db.close)
     assert concepts.tables(db, [dict(c) for c in CS]) == 2
     assert (
         db.execute(
@@ -273,7 +274,7 @@ def test_links_to_a_retired_id_are_stale_not_unknown():
     assert any("retired" in p for p in concepts.lint(cs[1:], rr, [T0], []))
 
 
-def test_tombstones_roundtrip_in_tsv_sqlite_and_export(tmp_path: Path):
+def test_tombstones_roundtrip_in_tsv_sqlite_and_export(tmp_path: Path, request):
     f = tmp_path / "r.tsv"
     f.write_text(
         "# head\nconcept:old-name\tmerged_into\tconcept:collatz-conjecture\tsame\t2026-12-19\n"
@@ -282,6 +283,7 @@ def test_tombstones_roundtrip_in_tsv_sqlite_and_export(tmp_path: Path):
     ts = concepts.read_tombstones(f)
     assert [t["id"] for t in ts] == ["concept:old-name", "concept:dead"]
     db = sqlite3.connect(":memory:")
+    request.addfinalizer(db.close)
     concepts.tables(db, [dict(c) for c in CS], ts)
     assert db.execute(
         "select target from concept_redirects where concept='concept:old-name'"

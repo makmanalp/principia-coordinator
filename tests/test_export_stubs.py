@@ -1,0 +1,212 @@
+"""Thin stubs of local-only sources in the public export (#399) and the HF upload step's skip/tag logic (#400, hf mocked)."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import subprocess
+from pathlib import Path
+from typing import Any
+
+from principia import hf_upload, unified_export as X
+
+TEXT_FIELDS = ("text", "authors", "date", "links", "tags", "signals", "ids", "parent")
+
+
+def _row(**kw: Any) -> sqlite3.Row:
+    db = sqlite3.connect(":memory:")
+    db.row_factory = sqlite3.Row
+    base = dict(
+        id="x",
+        source="x",
+        kind="work",
+        subkind="paper",
+        trust="ai-written",
+        status="n/a",
+        title="A hidden title",
+        text="abstract words",
+        url="https://rstation.ai/problems/collatz/papers/1/v3",
+        date="2026-10-25",
+        authors='["Someone"]',
+        tags='["t"]',
+        ids='{"doi": "10.1/x"}',
+        signals='{"a": 1}',
+        quality=0.35,
+        local_only=1,
+        extra='{"standing": "accepted", "citations": 16}',
+        parent=None,
+        cid=None,
+    )
+    base.update(kw)
+    db.execute("CREATE TABLE r(" + ",".join(base) + ")")
+    db.execute(
+        "INSERT INTO r VALUES(" + ",".join("?" * len(base)) + ")", list(base.values())
+    )
+    row = db.execute("SELECT * FROM r").fetchone()
+    db.close()
+    return row
+
+
+def _ok(rec: dict[str, Any]) -> None:
+    assert X.validate(rec, X.record_schema()) == []
+    assert rec["stub"] is True and rec["extra"]["stub_note"]
+    assert not set(rec) & set(TEXT_FIELDS)
+
+
+def test_rst_stub_has_id_and_url_only() -> None:
+    rec = X.public_record(
+        _row(id="rst:collatz_1", source="rst", cid="rst:collatz_1"),
+        [("same_as", "doi:10.1/x")],
+    )
+    assert rec
+    _ok(rec)
+    assert rec["url"].startswith("https://rstation.ai/")
+    assert (
+        "hidden" not in json.dumps(rec)
+        and "abstract" not in json.dumps(rec)
+        and "Someone" not in json.dumps(rec)
+    )
+    assert "standing" not in rec["extra"]
+
+
+def test_oeis_stub_keeps_name_and_url_but_no_text() -> None:
+    rec = X.public_record(
+        _row(
+            id="oeis:A006577",
+            source="oeis",
+            kind="statement",
+            title="Number of halving and tripling steps",
+            text="comments, formulas",
+            url="https://oeis.org/A006577",
+        ),
+        [],
+    )
+    assert rec
+    _ok(rec)
+    assert (
+        rec["title"] == "Number of halving and tripling steps"
+        and rec["url"] == "https://oeis.org/A006577"
+    )
+    assert "formulas" not in json.dumps(rec)
+
+
+def test_oeis_junk_id_is_not_shipped() -> None:
+    assert X.public_record(_row(id="oeis:notanumber", source="oeis"), []) is None
+
+
+def test_stub_for_a_bare_oeis_target() -> None:
+    rec = X.stub_record("oeis", "A000001")
+    _ok(rec)
+    assert rec["title"] == "OEIS A000001" and rec["id"] == rec["cid"] == "oeis:A000001"
+
+
+def test_scan_rejects_a_stub_with_text_or_links(tmp_path: Path) -> None:
+    import gzip
+
+    rec = X.stub_record("rst", "collatz_1")
+    f = tmp_path / "s.jsonl.gz"
+    for bad, key in (
+        ({"text": "t"}, "text"),
+        ({"links": [{"rel": "mentions", "target": "doi:1"}]}, "links"),
+        ({"authors": ["A"]}, "authors"),
+    ):
+        with gzip.open(f, "wt") as g:
+            g.write(X.line_of({**rec, **bad}))
+        assert X.scan(f), key
+    with gzip.open(f, "wt") as g:
+        g.write(X.line_of(rec))
+    assert X.scan(f) == []
+
+
+def test_stub_prefixes_count_as_own_so_dangling_is_visible() -> None:
+    edges = [("mentions", "oeis:A006577", "a"), ("mentions", "oeis:A1", "a")]
+    assert X.link_stats(edges, {"oeis:A006577"})["mentions"] == dict(
+        total=2, resolved=1, external=0, dangling=1
+    )
+
+
+# ---------------------------------------------------------------- HF upload (hf mocked)
+def _out(tmp: Path, version: str = "3.2026-12-20", sha: str = "aa") -> Path:
+    (tmp / "unified_public.manifest.json").write_text(
+        json.dumps({"version": version, "sha256": sha})
+    )
+    return tmp
+
+
+class FakeHf:
+    def __init__(self, tags: str = "", fail: str = "") -> None:
+        self.calls: list[list[str]] = []
+        self.tags, self.fail = tags, fail
+
+    def __call__(self, args: list[str]) -> subprocess.CompletedProcess[str]:
+        self.calls.append(args)
+        if args[:3] == ["repos", "tag", "list"]:
+            return subprocess.CompletedProcess(args, 0, self.tags, "")
+        rc = (
+            1
+            if args[0] == self.fail
+            or args[:3] == ["repos", "tag", "create"][: len(args[:3])]
+            and self.fail == "tag"
+            else 0
+        )
+        return subprocess.CompletedProcess(args, rc, "", "boom" if rc else "")
+
+
+def test_upload_stages_uploads_and_tags(tmp_path: Path) -> None:
+    hf, built = FakeHf(), []
+    code, line = hf_upload.upload(_out(tmp_path), None, "o/r", hf, build=built.append)
+    assert code == 0 and "uploaded 3.2026-12-20" in line and built == [tmp_path]
+    up = next(c for c in hf.calls if c[0] == "upload")
+    assert up[up.index("--commit-message") + 1] == "3.2026-12-20" and "dataset" in up
+    assert [
+        "repos",
+        "tag",
+        "create",
+        "o/r",
+        "3.2026-12-20",
+        "--type",
+        "dataset",
+        "-m",
+        "index snapshot 3.2026-12-20",
+    ] in hf.calls
+
+
+def test_upload_skips_when_version_already_tagged(tmp_path: Path) -> None:
+    hf = FakeHf(tags="3.2026-12-19\n3.2026-12-20\n")
+    code, line = hf_upload.upload(
+        _out(tmp_path), None, "o/r", hf, build=lambda o: 1 / 0
+    )
+    assert code == 0 and "nothing to upload" in line
+    assert all(c[0] != "upload" for c in hf.calls)
+
+
+def test_unchanged_snapshot_uses_the_current_release_version(tmp_path: Path) -> None:
+    old = {"version": "3.2026-12-19", "sha256": "aa"}
+    hf = FakeHf(tags="3.2026-12-19")
+    code, line = hf_upload.upload(
+        _out(tmp_path, "3.2026-12-20", "aa"), old, "o/r", hf, build=lambda o: 1 / 0
+    )
+    assert code == 0 and "3.2026-12-19" in line and "nothing" in line
+
+
+def test_changed_snapshot_gets_the_new_version(tmp_path: Path) -> None:
+    assert (
+        hf_upload.release_version(
+            {"version": "3.2026-12-20", "sha256": "bb"},
+            {"version": "3.2026-12-19", "sha256": "aa"},
+        )
+        == "3.2026-12-20"
+    )
+
+
+def test_upload_failure_reports_and_does_not_tag(tmp_path: Path) -> None:
+    hf = FakeHf(fail="upload")
+    code, line = hf_upload.upload(_out(tmp_path), None, "o/r", hf, build=lambda o: None)
+    assert code == 1 and "failed" in line
+    assert not any(c[:3] == ["repos", "tag", "create"] for c in hf.calls)
+
+
+def test_dry_run_runs_nothing(tmp_path: Path) -> None:
+    hf = FakeHf()
+    code, line = hf_upload.upload(_out(tmp_path), None, "o/r", hf, dry=True)
+    assert code == 0 and "dry run" in line and hf.calls == []

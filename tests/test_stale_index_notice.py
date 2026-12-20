@@ -17,7 +17,7 @@ def test_builder_says_it_deletes_an_old_schema_index(tmp_path):
     p = tmp_path / "u.sqlite"
     _old_index(p)
     msgs = []
-    U.Builder(p, log=msgs.append)
+    U.Builder(p, log=msgs.append).db.close()
     assert any("schema 1" in m and "rebuilding" in m for m in msgs), msgs
 
 

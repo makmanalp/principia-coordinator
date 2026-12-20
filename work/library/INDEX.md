@@ -34,9 +34,9 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | arxiv-1602.01617 | Ahmed (2016), The intricate labyrinth of Collatz sequences, arXiv:1602.01617 | yes | stub |
 | arxiv-2506.19115 | Angermund (2025), A two-operator calculus for arithmetic-progression paths in the Collatz graph, arXiv:2506.19115 | yes | stub |
 | arxiv-1907.00775 | Sterin (2019/2020), Binary expression of ancestors in the Collatz graph, arXiv:1907.00775 | yes | stub |
-| leen2026-rates | Leen (2026), Exact rates in Collatz synchronization, Zenodo doi:10.5281/zenodo.23268751 (unrefereed) | yes | summary: statements + seeds |
-| leen2026-geometry | Leen (2026), Late synchronization and the geometry of Collatz families, Zenodo doi:10.5281/zenodo.23268753 (unrefereed) | yes | summary: statements + seeds |
-| leen2026-quant | Leen (2026), Quantitative synchronization of Collatz trajectories, Zenodo doi:10.5281/zenodo.23268755 (unrefereed) | yes | summary: statements + seeds |
+| leen2026-rates | Leen (2026), Exact rates in Collatz synchronization, Zenodo doi:10.5281/zenodo.23268751 (concept doi:10.5281/zenodo.23268750) (unrefereed) | yes | summary: statements + seeds |
+| leen2026-geometry | Leen (2026), Late synchronization and the geometry of Collatz families, Zenodo doi:10.5281/zenodo.23268753 (concept doi:10.5281/zenodo.23268752) (unrefereed) | yes | summary: statements + seeds |
+| leen2026-quant | Leen (2026), Quantitative synchronization of Collatz trajectories, Zenodo doi:10.5281/zenodo.23268755 (concept doi:10.5281/zenodo.23268754) (unrefereed) | yes | summary: statements + seeds |
 | lee2026-triples | Lee (2026), Live Collatz triple coalescences with mixed periodic ancestry and a finite fast-anchor obstruction, Zenodo doi:10.5281/zenodo.23854775 (unrefereed) | yes | summary: statements + seeds |
 | arxiv-1209.3495 | Laarhoven, de Weger (2013), The Collatz conjecture and De Bruijn graphs, Indag. Math. 24; arXiv:1209.3495 | yes | summary: statements + seed |
 | novgorodtsev2026 | Novgorodtsev (2026), Exact synchronized coalescence clocks and peak-envelope transfer for a positive-density family of consecutive Collatz trajectories, Zenodo doi:10.5281/zenodo.21848912 (unrefereed) | yes | summary: statements + seeds |
@@ -103,16 +103,12 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7214676410 | Omar Javier Said Duran (2026) Consecutive integers coalesce with density one under the Collatz map: a formally verified proof of a conjecture of Gao; doi:10.5281/zenodo.23003523 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w2151214850 | Riho Terras (1976) A stopping time problem on the positive integers; doi:10.4064/aa-30-3-241-252 [corpus snowball, abstract-level only] | no (scan?) | stub |
 | oa-w4410036968 | David Barina (2025) Improved verification limit for the convergence of the Collatz conjecture; doi:10.1007/s11227-025-07337-0 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7221131320 | David Leen (2026) Exact rates in Collatz synchronization; doi:10.5281/zenodo.23268750 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7221189363 | David Leen (2026) Quantitative synchronization of Collatz trajectories; doi:10.5281/zenodo.23268754 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7221159728 | David Leen (2026) Late synchronization and the geometry of Collatz families; doi:10.5281/zenodo.23268752 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w328102545 | Jeffrey C. Lagarias (1990) The set of rational cycles for the 3x+1 problem; doi:10.4064/aa-56-1-33-53 [corpus snowball, abstract-level only] | no (scan?) | stub |
 | oa-w7215069218 | Hiroyuki Nashida (2026) Expanding cycles are not enough: a dichotomy for termination certificates of generalized Collatz maps; doi:10.5281/zenodo.23081447 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7215069854 | Hiroyuki Nashida (2026) Dimension-free barriers for matrix interpretations of the Collatz rewriting system, and the maximal one-class weakenings of the modulo-8 conjectures of Yolcu, Aaronson and Heule provable by finite abstractions; doi:10.5281/zenodo.23081491 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w2033304944 | Daniel J. Bernstein, Jeffrey C. Lagarias (1996) The 3x+ 1 Conjugacy Map; doi:10.4153/cjm-1996-060-x [corpus snowball, abstract-level only] | yes | stub |
 | oa-w2244561658 | Amir M. Ben-Amram (2013) Mortality of Iterated Piecewise Affine Functions over the Integers: Decidability and Complexity (Extended Abstract); doi:10.4230/lipics.stacs.2013.514 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7162993985 | Kilder Alexis Urrutia Martinez (2026) No Finite Modular Obstructions for the Inverse Collatz Tree; doi:10.5281/zenodo.20479806 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7201980378 | Aleksei Novgorodtsev (2026) Exact Synchronized Coalescence Clocks and Peak-Envelope Transfer for a Positive-Density Family of Consecutive Collatz Trajectories; doi:10.5281/zenodo.21848912 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7223686022 | Benjamin Frohman (2026) Collatz Covering Claim in Lean 4: Type-Checked Formal Specification of the Open 2-Adic Cylinder Covering Conjecture; doi:10.5281/zenodo.23653006 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7225040991 | Byoungwoo Lee (2026) Live Collatz Triple Coalescences with Mixed Periodic Ancestry and a Finite Fast-Anchor Obstruction; doi:10.5281/zenodo.23854775 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7225125057 | Julian Redero (2026) Hausdorff dimension of the 2-adic set of Collatz points with infinite coefficient stopping time; doi:10.5281/zenodo.23885956 [corpus snowball, abstract-level only] | yes | stub |
@@ -602,7 +598,7 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7221097981 | David Leen (2026) Supplement to "Gaussian but not locally Gaussian": a computer-assisted bound for the terminal residue; doi:10.5281/zenodo.23252398 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w3206187537 | Pedro Almenar, Lucas Jódar (2021) The principal eigenvalue of some nth order linear boundary value problems; doi:10.1186/s13661-021-01561-2 [corpus snowball, abstract-level only] | yes | stub |
 | arxiv-1110.0724 | Sk. Sarif Hassan, Pabitra Pal Choudhury, Birendra Kumar Nayak (2015) Integral Value Transformations: A Class of Affine Discrete Dynamical Systems and an Application; arXiv:1110.0724 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7221118183 | David Leen (2026) Tilted 3-adic Syracuse laws: absolute continuity, dimension and the limits of L²; doi:10.5281/zenodo.23268831 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221118183 | David Leen (2026) Tilted 3-adic Syracuse laws: absolute continuity, dimension and the limits of L²; doi:10.5281/zenodo.23268831 (concept; version doi:10.5281/zenodo.23268832) [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7106490227 | ammar HAMDOUS (2026) Structural Analysis of the Generalized Collatz Tree (k-Tree); doi:10.33774/coe-2026-p5gb7 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7221142096 | David Leen (2026) Gaussian but not locally Gaussian: the teeth of the Collatz stopping-time histogram; doi:10.5281/zenodo.23252396 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7222398880 | David Leen (2026) A question of Gao on neighboring Collatz trajectories; doi:10.5281/zenodo.23427779 [corpus snowball, abstract-level only] | yes | stub |
@@ -929,7 +925,7 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7135044762 | Juan R Marchionatto (2026) A Finite 3-Adic Obstruction to Odd Collatz Cycles; doi:10.5281/zenodo.18991640 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7135095402 | Clifford Keeble (2026) Negative Feedback: The Collatz Conjecture as a Discrete Control System; doi:10.5281/zenodo.18976342 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7213506434 | Sreehari Sreekanth Laly (2026) Lalys Structural Theory: Skeletal Realizability and The Collatz Conjecture; doi:10.5281/zenodo.22804580 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7234901014 | Anthony Garcia-Labiad (2026) The growth of 3x+1 trees: extremal leaf counts and tilted 3-adic Syracuse laws; doi:10.5281/zenodo.24295034 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7234901014 | Anthony Garcia-Labiad (2026) The growth of 3x+1 trees: extremal leaf counts and tilted 3-adic Syracuse laws; doi:10.5281/zenodo.24295034 [corpus snowball, abstract-level only] | yes | summary: statements + seeds |
 | oa-w7172349220 | Chou Cosmo (2026) Conditional 2-Adic Solenoid and Variational--Homological Reduction of the Collatz 3x+1 Problem: 3D Cosserat Manifolds, Finite Parity Matroids, Lawful Lenses, and Integer Sign Contraction; doi:10.5281/zenodo.21780950 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7125589804 | Aaron Schutza (2026) Arithmetic Homeostasis: A Physical and Ergodic Proof of the Collatz Conjecture via Vacuum Stiffness; doi:10.5281/zenodo.18361880 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7161485593 | Jianming Wang (2026) Applications of Sequence Operator Methods: Arithmetic, Geometric, and Recurrence Dynamics Beyond the Collatz Problem; doi:10.5281/zenodo.20260052 [corpus snowball, abstract-level only] | yes | stub |
@@ -1537,7 +1533,6 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | arxiv-2002.11068 | Sharper bounds for the Chebyshev function 𝜃(𝑥) (2021) [arxiv:2002.11068] | yes | stub |
 | arxiv-1204.3904 | Strongly sufficient sets and the distribution of arithmetic sequences in the 3x+1 graph (2012) [arxiv:1204.3904] | yes | stub |
 | arxiv-2105.14697 | An Automated Approach to the Collatz Conjecture (2023) [arxiv:2105.14697] | yes | stub |
-| zenodo-23268751 | Exact rates in Collatz synchronization (2026) [zenodo:23268751] | yes | stub |
 | arxiv-2104.12593 | On sums of Fibonacci numbers with few binary digits (2021) [arxiv:2104.12593] | yes | stub |
 | oa-w7252895133 | Elias De Jesus (2026) Earliest Collatz Meetings in a Shared Multiplier Corridor; doi:10.5281/zenodo.25388901 [corpus snowball, abstract-level only] | yes | stub |
 | oa-doi-10-5281-zenodo-25413722 | Cerdá Bennassar, Miguel (2026) Cotas efectivas para la concentración de los bloques de unos y de doses en los ciclos no triviales del problema 3x+1; doi:10.5281/zenodo.25413722 [corpus snowball, abstract-level only] | yes | stub |

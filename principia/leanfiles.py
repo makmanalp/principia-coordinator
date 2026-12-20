@@ -314,9 +314,34 @@ def cmd_decls(a):
     print(f"({n} declaration{'s' if n != 1 else ''})")
 
 
+def _defining_file(want):
+    """decl name -> (index entry, qualified name) of its unique declaration in the deps graph, else SystemExit."""
+    from principia import leandeps
+
+    files = load_index()
+    g = leandeps.load_graph(files)
+    ks = leandeps.select(g, want, files)
+    where = {(g["nodes"][k]["path"], g["nodes"][k]["q"]) for k in ks}
+    if len(where) != 1:
+        raise SystemExit(f"lean show: {want!r} is declared in {len(where)} files: " + ", ".join(sorted(p for p, _ in where)[:6]))
+    path, q = next(iter(where))
+    return resolve(path, files), q
+
+
 def cmd_show(a):
     f, t = text_of(a.name)
-    d = find_decl(parse(t), a.decl)
+    try:
+        d = find_decl(parse(t), a.decl)
+    except SystemExit as e:
+        if "no declaration" not in str(e):
+            raise
+        # not in this file: follow the definition into its defining file (the deps graph's declaration index)
+        try:
+            f, q = _defining_file(a.decl)
+        except SystemExit:
+            raise e from None
+        print(f"# {a.decl} is not in {a.name}; defined in {f['path']}")
+        d = find_decl(parse(fetch(f).read_text(errors="replace")), q)
     body = list(d["body"])
     while body and not body[-1].strip():
         body.pop()

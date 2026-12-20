@@ -1,6 +1,7 @@
 """principia/rstation.py: rStation Collatz papers (list + detail API, local store, unified records, library, nightly pass).
 Fixtures are shaped like recorded responses of /api/v1/papers (17 and 19 Dec 2026); no network."""
 
+import json
 import importlib.util
 from pathlib import Path
 
@@ -155,12 +156,12 @@ def test_records_are_local_only_and_never_exported(store):
         and r["extra"]["standing"] == "accepted"
         and r["extra"]["citations"] == 4
     )
-    assert (
-        X.public_record(
-            {"source": "rst", "kind": "work", "id": r["id"], "local_only": 1}, []
-        )
-        is None
+    # exported only as a text-free stub (#399): id and url, no abstract, authors or date
+    stub = X.public_record(
+        {"source": "rst", "kind": "work", "id": r["id"], "local_only": 1, "title": r["title"], "url": r["url"], "quality": 0.3}, []
     )
+    assert stub and stub["stub"] is True and r["title"] not in json.dumps(stub)
+    assert not {"text", "authors", "date"} & set(stub)
 
 
 def test_unified_index_finds_a_paper_and_hides_it_from_public(

@@ -80,7 +80,15 @@ def test_08_expiring_holds_once_per_held_until(monkeypatch):
     assert len(watch.expiring_holds(state)) == 1
 
 
-def test_09b_watchall_batches_routine_wakes_on_urgent(monkeypatch, capsys):
+@pytest.fixture
+def iso_watchall(monkeypatch, tmp_path):
+    """watchall without live state: no network queue poll, pidfile and logs in tmp."""
+    monkeypatch.setattr(watchall, "queue_stuck", lambda *a, **k: None)
+    monkeypatch.setattr(paths, "LOG", tmp_path)
+    monkeypatch.setattr(watchall, "PIDFILE", tmp_path / "watch.pid")
+
+
+def test_09b_watchall_batches_routine_wakes_on_urgent(iso_watchall, monkeypatch, capsys):
     """Routine news is held and the child relaunched; an urgent item (@mali) wakes at once."""
     launched = []
     chat_outs = iter(["thread activity: x", "@mali mention in thread y"])
@@ -109,7 +117,7 @@ def test_09b_watchall_batches_routine_wakes_on_urgent(monkeypatch, capsys):
     assert "thread activity: x" in out and "@mali mention" in out
 
 
-def test_09_watchall_prints_stale_shells(monkeypatch, capsys):
+def test_09_watchall_prints_stale_shells(iso_watchall, monkeypatch, capsys):
     class P:
         def __init__(self, cmd, **kw):
             self.cmd = cmd
@@ -135,7 +143,7 @@ def test_09_watchall_prints_stale_shells(monkeypatch, capsys):
     assert ran[0][-1] == "stale"
 
 
-def test_09b_watchall_quiet_when_no_stale(monkeypatch, capsys):
+def test_09b_watchall_quiet_when_no_stale(iso_watchall, monkeypatch, capsys):
     monkeypatch.setattr(watchall.subprocess, "Popen", lambda cmd, **kw: types.SimpleNamespace(
         poll=lambda: 0, terminate=lambda: None, communicate=lambda timeout=None: ("", None)))
     monkeypatch.setattr(watchall.subprocess, "run", lambda *a, **k: types.SimpleNamespace(stdout="no stale shells\n"))

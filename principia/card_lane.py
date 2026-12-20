@@ -7,6 +7,7 @@ match counts, at half weight (generic Collatz words in a short card otherwise ou
 Banach-density card at 9.7). Query-time
 only (no index build): a small in-memory FTS5 table over the cards, bm25 over claim (1.0) and objects/terms/result id (0.5).
 """
+import atexit
 import re
 import sqlite3
 
@@ -42,16 +43,26 @@ def expand(toks):
     return out
 
 
+def reset():
+    """Close the cached in-memory index and forget it."""
+    if _CACHE.get("db") is not None:
+        _CACHE["db"].close()
+    _CACHE.clear()
+
+
+atexit.register(reset)
+
+
 def _db():
     cs = cards.load()
     key = id(cs)
     if _CACHE.get("key") != key:
+        reset()  # close the replaced index now, not at GC
         db = sqlite3.connect(":memory:")
         db.execute("CREATE VIRTUAL TABLE f USING fts5(claim, aux, tokenize='porter unicode61')")
         for i, c in enumerate(cs):
             aux = " ".join(list(c.get("objects") or []) + list(c.get("rosetta_terms") or []) + [c.get("result_id") or ""])
             db.execute("INSERT INTO f(rowid,claim,aux) VALUES(?,?,?)", (i, c.get("claim") or "", aux))
-        _CACHE.clear()
         _CACHE.update(key=key, db=db, cards=cs)
     return _CACHE["db"], _CACHE["cards"]
 

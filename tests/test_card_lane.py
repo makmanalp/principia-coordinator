@@ -26,11 +26,11 @@ def cf(tmp_path, monkeypatch):
     p.write_text("\n".join(json.dumps(c) for c in cs))
     monkeypatch.setenv("PRINCIPIA_CARDS", str(p))
     cards._CACHE.clear()
-    card_lane._CACHE.clear()
+    card_lane.reset()
     monkeypatch.setattr(card_lane, "MIN_BM", 0.0)  # the 4-card fixture has no real idf; the real floor is tested by the eval rows
     yield
     cards._CACHE.clear()
-    card_lane._CACHE.clear()
+    card_lane.reset()
 
 
 def test_parity_vector_claim_finds_terras_card(cf):
@@ -96,10 +96,11 @@ def test_short_decimal_prefixes_cover_rounding():
     assert ip.short_decimal_prefixes("63093", ["63093", "949956"]) == []  # a longer decimal anchors the note: prior:5482a072d9
 
 
-def test_cited_tiebreak_orders_a_tie_by_inlinks():
+def test_cited_tiebreak_orders_a_tie_by_inlinks(request):
     """A family of notes with the same decimals scores within a point; the note the others link to is the one that stated it."""
     import sqlite3
     db = sqlite3.connect(":memory:")
+    request.addfinalizer(db.close)
     db.execute("CREATE TABLE links(src TEXT, dst TEXT)")
     db.executemany("INSERT INTO links VALUES(?,?)", [(f"notes:n-x{i}", "notes:n-b") for i in range(20)])
 

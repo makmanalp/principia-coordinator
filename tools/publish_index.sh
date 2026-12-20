@@ -46,3 +46,6 @@ for s, v in m["sources"].items():
     print(f"  {s:10s} {v['records']:6d}")
 EOF
 python3 -I "$IR" publish "$OUT" "$REPO" "$START_HEAD" "$OUT/old.manifest.json"
+# Hugging Face copy (#400): staged from this snapshot, uploaded with the version as commit message and tag; skipped when HF already has the
+# version. A failure here never fails the release (the line says why; rerun: python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json").
+(cd "$ROOT" && python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json") || echo "publish_index: hf upload did not finish (see above)"
