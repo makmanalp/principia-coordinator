@@ -1,0 +1,34 @@
+q: 3
+m: 5
+N: 162
+L: 1620
+cap: 0
+W: 164 bits
+Ybits: 2570
+s: 161
+start_reaches_Y: True
+price_uncertified_depths_if_pruned: 1347..1620
+start_reaches_Y_early: False
+rev_gaps_head: [161, 2, 1, 1, 1, 1]
+rev_gaps_as_claimed: True
+start_excess: 161
+nodes: 6
+max_level_size: 1
+best_unit_price_depth: 5
+kept_unit_cheaper_than_start: False
+kept_unit_at_most_start_price_other_than_start: False
+best_unit_price_is_start: False
+best_unit_price_unique_among_kept: True
+price_certified_vs_pruned: False
+best_unit_int_is_start: False
+best_int_all_is_start: False
+best_int_all: (False, 5)
+int_certified_vs_pruned: False
+start_price_log2: -786.639251168273
+certified_depths: 6 of 1621, uncertified: [6, 7, 8, 9, 10, 11, 12, 13, 14, 15]...
+min_unit_excess_profile: 0-5:0 6-1620:None
+depths_where_start_path_is_unique_least_unit: 0
+depths_with_other_least_unit_at_same_excess: []
+argmin_at_L: None
+interval: [{'k': 2, 'ones_min': True, 'min_unit_excess': 0, 'y_excess': 161, 'ratio_le': True, 'y_ge_2s_n': True, 'log2_ratio': -161}, {'k': 3, 'ones_min': True, 'min_unit_excess': 0, 'y_excess': 161, 'ratio_le': True, 'y_ge_2s_n': True, 'log2_ratio': -161}, {'k': 4, 'ones_min': True, 'min_unit_excess': 0, 'y_excess': 161, 'ratio_le': True, 'y_ge_2s_n': True, 'log2_ratio': -161}]
+secs: 0.02
