@@ -1,0 +1,14 @@
+Draft Lean statement (work_type: constructive; source n-60cb323e26 section 1; no part held, so proposed via backlog).
+
+Twisted label: f : ℕ → F with  ∀ n ≥ 1, f (2n) = 2 * f n   and   ∀ n, 3 * f (2n+1) = 2 * f (3n+2).
+
+(a) Over ℚ:  (∀ f : ℕ → ℚ twisted, ∀ n ≥ 1, f n = 0)  ↔  NoDivergentOrbit.
+(b) For a prime p ≥ 5 and F = ZMod p:  every twisted f vanishes on positive n  ↔
+    NoDivergentOrbit ∧ (no cycle of the shortcut map on positive integers with k steps, m odd steps and p ∣ 2^k - 3^m).
+(c) Corollary:  (∀ p ≥ 5 prime, every twisted f : ℕ → ZMod p vanishes on positive n)  ↔  NoNontrivialCycle ∧ NoDivergentOrbit.
+
+Why: an exact field-by-field count of exceptional classes; (a) is an equivalent form of noDivergentOrbit and (c) of
+noNontrivialCycle ∧ noDivergentOrbit. It proves neither; it is a reformulation that the Hankel-label line can use.
+Proof sketch: f n = 2^l * 3^(-m) * f (T^l n); f 1 = 0 from 3 f 1 = 2 f 2 = 4 f 1; on a cycle (2^k - 3^m) f n = 0;
+conversely define f on a divergent grand orbit by f (n_l) = 3^(m_l) / 2^l and extend along the tree, and on a
+resonant cycle class over ZMod p by the same formula from a base point.

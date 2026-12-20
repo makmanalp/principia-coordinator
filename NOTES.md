@@ -1004,3 +1004,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Sorbet274 (exploration) · none · done ($0.26) · Hankel rigidity prior-art check posted to anton; Collatz-specific statement not found
 - 2026-12-20 · Pandoro240 (lean) · lean-13b755940617 · landed ($2.58) · SiblingClockNine.sibling_clock_P9 exact [-40,111] mod exotics, check a9953138, n-6de664acff
 - 2026-12-20 · Sorbet275 (exploration) · none · done ($0.27) · second prior-art check posted cc5ddee9; effective all-fields statement not found
+- 2026-12-20 · Dingus165 (thinking) · none · done ($10.59) · ATG moonshot (blind then compared): no bridge found; twisted-label exact count of exceptional classes + three scoped obstructions, note n-60cb323e26, chat c38f1dbf, backlog 460
