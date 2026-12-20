@@ -60,10 +60,18 @@ def read_unread():
     return events, pos + end
 
 
+def local_clock(now=None):
+    """The user's local time, a bell tower for the coordinator: 'Sun 1:31 PM EST, afternoon'."""
+    t = time.localtime(now)
+    h = t.tm_hour
+    part = "night" if h < 6 else "morning" if h < 12 else "afternoon" if h < 17 else "evening" if h < 22 else "night"
+    return f"{time.strftime('%a', t)} {(h % 12) or 12}:{t.tm_min:02d} {'AM' if h < 12 else 'PM'} {time.strftime('%Z', t)}, {part}"
+
+
 def render(events, heartbeat=False):
     urgent = [e for e in events if e.get("urgent")]
     routine = [e for e in events if not e.get("urgent")]
-    lines = [f"inbox {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())}: mode={watchd.read_mode()}, "
+    lines = [f"inbox {time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime())} ({local_clock()}): mode={watchd.read_mode()}, "
              f"watchd {'alive' if watchd.daemon_alive() else 'DEAD (start: ./p watchd, or launchd)'}"
              + (", heartbeat" if heartbeat and not urgent else "")]
     for e in urgent:

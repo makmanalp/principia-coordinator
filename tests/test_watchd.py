@@ -253,3 +253,15 @@ def test_swap_parse(monkeypatch):
     monkeypatch.setattr(watchd.sys, "platform", "darwin")
     monkeypatch.setattr(watchd.subprocess, "run", lambda *a, **k: type("R", (), {"stdout": out})())
     assert abs(watchd.swap_used_gb() - 8123.5 / 1024) < 1e-9
+
+
+def test_inbox_local_clock_bell_tower():
+    """The inbox header carries the user's local time and part of day (user, 20 Dec: 'a bell-tower clock')."""
+    import time as _time
+
+    from principia import inbox as _inbox
+
+    for hour, part in ((0, "night"), (7, "morning"), (13, "afternoon"), (18, "evening"), (23, "night")):
+        s = _inbox.local_clock(_time.mktime((2026, 12, 20, hour, 5, 0, 0, 0, -1)))
+        assert s.startswith("Sun ") and s.endswith(", " + part), s
+        assert (" AM " in s) == (hour < 12), s

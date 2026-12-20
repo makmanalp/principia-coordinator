@@ -1,0 +1,163 @@
+[check] Cquad/Cdouble hold on 26000 (x,k) pairs; broken H (no Good test) fails Cdouble at x=1: H'(2x+1)=0, H'(x)=0
+
+## q=3 root 31, B=1e+07: phases 0..155 (offsets -159..-4), d {1: 58, 2: 89, 3: 8}
+- rule=sticky Lean H, start phase 0 (55 restarts X_(j+1) != S X_j):
+  B: max 15 at h=43, min -1, mean 7.59; price s_h max 15
+  nonzero terms: max 35, mean 14.97; unmerged pairs (q=3): max 36, mean 16.87; distinct particles: max 17
+  cancellation: sum_h sum|terms| = 7636, sum_h |B| = 1186 (ratio 6.44); max_h sum|terms| = 106
+  longest run of consecutive h with B > M: M=0:147, M=1:140, M=2:95, M=3:89, M=4:83, M=6:40, M=8:25
+  B(h) profile: 00233344544455677887899988888999999999999999999999986778899999999988999999999999999999999999955333233224323344566889888889977788998887999966431232331-113430
+  all start phases: 12245 (start, h) values; B max 15, min -1; max nonzero terms 35; max sum|terms| 106
+    B histogram {-1: 122, 0: 2302, 1: 1217, 2: 1484, 3: 1616, 4: 1627, 5: 1041, 6: 928, 7: 636, 8: 554, 9: 292, 10: 220, 11: 100, 12: 54, 13: 22, 14: 20, 15: 10}
+    longest run with B > M over all starts: M=2:113, M=4:83, M=6:48
+- rule=small Lean H, start phase 0 (60 restarts X_(j+1) != S X_j):
+  B: max 15 at h=43, min -1, mean 7.57; price s_h max 15
+  nonzero terms: max 42, mean 17.49; unmerged pairs (q=3): max 42, mean 19.78; distinct particles: max 19
+  cancellation: sum_h sum|terms| = 8677, sum_h |B| = 1183 (ratio 7.33); max_h sum|terms| = 131
+  longest run of consecutive h with B > M: M=0:147, M=1:140, M=2:95, M=3:89, M=4:83, M=6:40, M=8:25
+  B(h) profile: 00233344544455677887899988888999999999999999999999986778899999999988999999999999999999999999955333233224323344566889888889977788998887999966431232331-012430
+  all start phases: 12245 (start, h) values; B max 15, min -1; max nonzero terms 42; max sum|terms| 131
+    B histogram {-1: 165, 0: 2385, 1: 1163, 2: 1480, 3: 1549, 4: 1626, 5: 1041, 6: 939, 7: 625, 8: 554, 9: 292, 10: 222, 11: 98, 12: 54, 13: 22, 14: 20, 15: 10}
+    longest run with B > M over all starts: M=2:113, M=4:83, M=6:48
+- rule=sticky raw(H=0), start phase 0 (55 restarts X_(j+1) != S X_j):
+  B: max 15 at h=43, min 0, mean 8.24; price s_h max 15
+  nonzero terms: max 37, mean 15.24; unmerged pairs (q=3): max 36, mean 16.87; distinct particles: max 17
+  cancellation: sum_h sum|terms| = 7439, sum_h |B| = 1285 (ratio 5.79); max_h sum|terms| = 103
+  longest run of consecutive h with B > M: M=0:155, M=1:148, M=2:95, M=3:94, M=4:85, M=6:79, M=8:37
+  B(h) profile: 012444556644556778889999988889999999999999999999999998788999999999999999999999999999999999999966532332243233445667898888899997889999889999966443454522123453
+  all start phases: 12245 (start, h) values; B max 15, min 0; max nonzero terms 37; max sum|terms| 103
+    B histogram {0: 1131, 1: 1342, 2: 1541, 3: 1538, 4: 1578, 5: 1617, 6: 979, 7: 924, 8: 681, 9: 386, 10: 230, 11: 122, 12: 80, 13: 54, 14: 30, 15: 12}
+    longest run with B > M over all starts: M=2:120, M=4:85, M=6:79
+  defect reading |s_h - log2(S^h X_0 / X_h)|: max 0.013 over all h; max 0.012 over h with X_h > 1e4 (worst at h=123, X_h=15175)
+
+## q=3 root 7, B=1e+07: phases 0..168 (offsets -172..-4), d {1: 59, 2: 102, 3: 7}
+- rule=sticky Lean H, start phase 0 (57 restarts X_(j+1) != S X_j):
+  B: max 13 at h=76, min -1, mean 5.70; price s_h max 14
+  nonzero terms: max 33, mean 18.13; unmerged pairs (q=3): max 34, mean 20.64; distinct particles: max 15
+  cancellation: sum_h sum|terms| = 10629, sum_h |B| = 965 (ratio 11.01); max_h sum|terms| = 131
+  longest run of consecutive h with B > M: M=0:101, M=1:95, M=2:92, M=3:82, M=4:77, M=6:54, M=8:33
+  B(h) profile: 00111223301-0233212233334456335444477778988889999999889999999999999999999999999999999997966898898856565665666555210222110111122346666778765635577767522345556673411100000
+  all start phases: 14364 (start, h) values; B max 20, min -1; max nonzero terms 33; max sum|terms| 131
+    B histogram {-1: 21, 0: 3514, 1: 1410, 2: 1341, 3: 1389, 4: 1394, 5: 1228, 6: 1106, 7: 802, 8: 735, 9: 541, 10: 331, 11: 252, 12: 129, 13: 52, 14: 52, 15: 38, 16: 8, 17: 13, 18: 3, 19: 4, 20: 1}
+    longest run with B > M over all starts: M=2:112, M=4:97, M=6:69
+- rule=small Lean H, start phase 0 (59 restarts X_(j+1) != S X_j):
+  B: max 13 at h=76, min -1, mean 5.69; price s_h max 14
+  nonzero terms: max 36, mean 19.71; unmerged pairs (q=3): max 37, mean 22.43; distinct particles: max 17
+  cancellation: sum_h sum|terms| = 11332, sum_h |B| = 964 (ratio 11.76); max_h sum|terms| = 145
+  longest run of consecutive h with B > M: M=0:101, M=1:95, M=2:92, M=3:82, M=4:77, M=6:54, M=8:33
+  B(h) profile: 00111223301-0233212233334456335444477778988889999999889999999999999999999999999999999997966798898856565665666555210222110111122346666778765635577767522345556673411100000
+  all start phases: 14364 (start, h) values; B max 20, min -1; max nonzero terms 36; max sum|terms| 145
+    B histogram {-1: 29, 0: 3506, 1: 1410, 2: 1341, 3: 1399, 4: 1403, 5: 1217, 6: 1133, 7: 775, 8: 728, 9: 540, 10: 332, 11: 251, 12: 129, 13: 52, 14: 52, 15: 38, 16: 8, 17: 13, 18: 4, 19: 3, 20: 1}
+    longest run with B > M over all starts: M=2:112, M=4:97, M=6:69
+- rule=sticky raw(H=0), start phase 0 (57 restarts X_(j+1) != S X_j):
+  B: max 14 at h=76, min 0, mean 6.25; price s_h max 14
+  nonzero terms: max 33, mean 18.64; unmerged pairs (q=3): max 34, mean 20.64; distinct particles: max 15
+  cancellation: sum_h sum|terms| = 10572, sum_h |B| = 1056 (ratio 10.01); max_h sum|terms| = 125
+  longest run of consecutive h with B > M: M=0:119, M=1:97, M=2:93, M=3:83, M=4:78, M=6:54, M=8:36
+  B(h) profile: 0123122333221244412233334456534444467778988889999999989999999999999999999999999999999999996798899876566777566675622122110111122345666778766785678898862345556676551110010
+  all start phases: 14364 (start, h) values; B max 21, min 0; max nonzero terms 33; max sum|terms| 126
+    B histogram {0: 1463, 1: 1991, 2: 1797, 3: 1619, 4: 1326, 5: 1371, 6: 1178, 7: 996, 8: 889, 9: 560, 10: 421, 11: 306, 12: 177, 13: 131, 14: 65, 15: 29, 16: 12, 17: 11, 18: 17, 19: 4, 21: 1}
+    longest run with B > M over all starts: M=2:131, M=4:101, M=6:81
+  defect reading |s_h - log2(S^h X_0 / X_h)|: max 0.032 over all h; max 0.032 over h with X_h > 1e4 (worst at h=83, X_h=54271)
+
+## q=3 root 19, B=1e+07: phases 0..162 (offsets -166..-4), d {1: 61, 2: 90, 3: 11}
+- rule=sticky Lean H, start phase 0 (47 restarts X_(j+1) != S X_j):
+  B: max 14 at h=57, min 0, mean 3.71; price s_h max 15
+  nonzero terms: max 17, mean 7.68; unmerged pairs (q=3): max 17, mean 8.80; distinct particles: max 11
+  cancellation: sum_h sum|terms| = 5060, sum_h |B| = 604 (ratio 8.38); max_h sum|terms| = 82
+  longest run of consecutive h with B > M: M=0:74, M=1:67, M=2:65, M=3:37, M=4:33, M=6:31, M=8:24
+  B(h) profile: 0000000000001211221223333556765433333455778899999999999999999999999987845634445577778700000000000000000000000000000000000010110200000102333444333412343351334655000
+  all start phases: 13365 (start, h) values; B max 16, min -1; max nonzero terms 17; max sum|terms| 82
+    B histogram {-1: 189, 0: 4587, 1: 1282, 2: 983, 3: 1217, 4: 1095, 5: 655, 6: 601, 7: 900, 8: 691, 9: 567, 10: 261, 11: 126, 12: 54, 13: 112, 14: 40, 15: 4, 16: 1}
+    longest run with B > M over all starts: M=2:76, M=4:54, M=6:34
+- rule=small Lean H, start phase 0 (53 restarts X_(j+1) != S X_j):
+  B: max 14 at h=57, min 0, mean 3.72; price s_h max 15
+  nonzero terms: max 19, mean 8.15; unmerged pairs (q=3): max 20, mean 9.34; distinct particles: max 11
+  cancellation: sum_h sum|terms| = 5311, sum_h |B| = 607 (ratio 8.75); max_h sum|terms| = 96
+  longest run of consecutive h with B > M: M=0:74, M=1:67, M=2:65, M=3:37, M=4:33, M=6:31, M=8:24
+  B(h) profile: 0000000000001211221223333556765433333455778899999999999999999999999987945634445577778700000000000000000000000000000000000010110200000102333444333413353351334655000
+  all start phases: 13365 (start, h) values; B max 16, min -1; max nonzero terms 19; max sum|terms| 96
+    B histogram {-1: 186, 0: 4474, 1: 1379, 2: 877, 3: 1342, 4: 1020, 5: 730, 6: 593, 7: 906, 8: 681, 9: 579, 10: 261, 11: 125, 12: 55, 13: 112, 14: 40, 15: 4, 16: 1}
+    longest run with B > M over all starts: M=2:76, M=4:54, M=6:34
+- rule=sticky raw(H=0), start phase 0 (47 restarts X_(j+1) != S X_j):
+  B: max 15 at h=61, min 0, mean 4.16; price s_h max 15
+  nonzero terms: max 18, mean 8.49; unmerged pairs (q=3): max 17, mean 8.80; distinct particles: max 11
+  cancellation: sum_h sum|terms| = 5362, sum_h |B| = 678 (ratio 7.91); max_h sum|terms| = 84
+  longest run of consecutive h with B > M: M=0:77, M=1:68, M=2:66, M=3:38, M=4:37, M=6:31, M=8:26
+  B(h) profile: 0000200000001211121223333456777533333455678899999999999999999999999999885553445577778891202001000111120100002000000000000010111232000102333344445432344456445675410
+  all start phases: 13365 (start, h) values; B max 16, min 0; max nonzero terms 18; max sum|terms| 84
+    B histogram {0: 3087, 1: 1812, 2: 1473, 3: 1129, 4: 1305, 5: 733, 6: 664, 7: 740, 8: 861, 9: 623, 10: 402, 11: 276, 12: 84, 13: 106, 14: 41, 15: 28, 16: 1}
+    longest run with B > M over all starts: M=2:77, M=4:58, M=6:36
+  defect reading |s_h - log2(S^h X_0 / X_h)|: max 0.010 over all h; max 0.009 over h with X_h > 1e4 (worst at h=67, X_h=325295)
+
+## q=3 root 1, B=1e+08: phases 0..260 (offsets -264..-4), d {1: 101, 2: 144, 3: 15}
+- rule=sticky Lean H, start phase 0 (90 restarts X_(j+1) != S X_j):
+  B: max 20 at h=177, min -1, mean 7.99; price s_h max 19
+  nonzero terms: max 54, mean 23.32; unmerged pairs (q=3): max 55, mean 25.77; distinct particles: max 30
+  cancellation: sum_h sum|terms| = 28378, sum_h |B| = 2090 (ratio 13.58); max_h sum|terms| = 323
+  longest run of consecutive h with B > M: M=0:235, M=1:153, M=2:148, M=3:138, M=4:133, M=6:109, M=8:67
+  B(h) profile: 022223434411000222222233354454534643444342333434445345678985566676778987889999999996777897763231245577773334444455666677899998667786677998799999999999999999999999999999999999999999999999999999999999999999998999999999999899999999999999999998985552443101-001-0000
+  all start phases: 34190 (start, h) values; B max 23, min -1; max nonzero terms 54; max sum|terms| 323
+    B histogram {-1: 163, 0: 6175, 1: 2204, 2: 2258, 3: 2543, 4: 3154, 5: 2714, 6: 2259, 7: 2342, 8: 2150, 9: 2002, 10: 1468, 11: 1325, 12: 1052, 13: 649, 14: 496, 15: 402, 16: 303, 17: 226, 18: 127, 19: 58, 20: 84, 21: 21, 22: 12, 23: 3}
+    longest run with B > M over all starts: M=2:169, M=4:152, M=6:138
+- rule=small Lean H, start phase 0 (96 restarts X_(j+1) != S X_j):
+  B: max 20 at h=177, min -1, mean 7.99; price s_h max 19
+  nonzero terms: max 59, mean 26.25; unmerged pairs (q=3): max 61, mean 29.08; distinct particles: max 33
+  cancellation: sum_h sum|terms| = 31145, sum_h |B| = 2089 (ratio 14.91); max_h sum|terms| = 327
+  longest run of consecutive h with B > M: M=0:235, M=1:153, M=2:148, M=3:138, M=4:133, M=6:109, M=8:67
+  B(h) profile: 022223434411000222222233354454534543444342333434445345678985566676878987889999999996777897763231245577773334444455666677899998667786677998799999999999999999999999999999999999999999999999999999999999999999998999999999999899999999999999999998985552343101-001-0000
+  all start phases: 34190 (start, h) values; B max 23, min -1; max nonzero terms 59; max sum|terms| 327
+    B histogram {-1: 330, 0: 6020, 1: 2175, 2: 2262, 3: 2573, 4: 3137, 5: 2707, 6: 2256, 7: 2329, 8: 2147, 9: 2032, 10: 1473, 11: 1317, 12: 1051, 13: 642, 14: 506, 15: 399, 16: 303, 17: 223, 18: 127, 19: 61, 20: 84, 21: 21, 22: 12, 23: 3}
+    longest run with B > M over all starts: M=2:169, M=4:152, M=6:138
+- rule=sticky raw(H=0), start phase 0 (90 restarts X_(j+1) != S X_j):
+  B: max 19 at h=177, min 0, mean 8.72; price s_h max 19
+  nonzero terms: max 55, mean 24.11; unmerged pairs (q=3): max 55, mean 25.77; distinct particles: max 30
+  cancellation: sum_h sum|terms| = 28497, sum_h |B| = 2277 (ratio 12.52); max_h sum|terms| = 319
+  longest run of consecutive h with B > M: M=0:235, M=1:234, M=2:154, M=3:149, M=4:133, M=6:125, M=8:100
+  B(h) profile: 012223445551100122222233345566545676556343433445556656789997566676789997889999999999888999785232346678896454444455666677899999978899797898899999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999998999554344501021222020
+  all start phases: 34190 (start, h) values; B max 23, min 0; max nonzero terms 55; max sum|terms| 319
+    B histogram {0: 4408, 1: 1930, 2: 2325, 3: 2622, 4: 3192, 5: 2724, 6: 2744, 7: 2472, 8: 2401, 9: 2143, 10: 1590, 11: 1403, 12: 1148, 13: 862, 14: 648, 15: 513, 16: 398, 17: 262, 18: 172, 19: 90, 20: 77, 21: 33, 22: 30, 23: 3}
+    longest run with B > M over all starts: M=2:170, M=4:165, M=6:145
+  defect reading |s_h - log2(S^h X_0 / X_h)|: max 0.119 over all h; max 0.119 over h with X_h > 1e4 (worst at h=95, X_h=2091647)
+
+## q=5 orbit of 7, B=2e+06: phases 0..133 (offsets -107..26), d {1: 42, 2: 42, 3: 22, 4: 23, 5: 2, 6: 2}
+- rule=sticky raw(H=0), start phase 0 (34 restarts X_(j+1) != S X_j):
+  B: max 21 at h=75, min 0, mean 4.72; price s_h max 21
+  nonzero terms: max 29, mean 11.95; unmerged pairs (q=3): max 0, mean 0.00; distinct particles: max 16
+  cancellation: sum_h sum|terms| = 9651, sum_h |B| = 633 (ratio 15.25); max_h sum|terms| = 208
+  longest run of consecutive h with B > M: M=0:52, M=1:49, M=2:38, M=3:36, M=4:35, M=6:32, M=8:30
+  B(h) profile: 00000100110031232321463534575558990131332332335668799999999999999999999999999999942434400052300002222324004000000000000000000000000000
+  all start phases: 9044 (start, h) values; B max 29, min 0; max nonzero terms 29; max sum|terms| 208
+    B histogram {0: 4593, 1: 301, 2: 647, 3: 417, 4: 566, 5: 470, 6: 360, 7: 327, 8: 191, 9: 194, 10: 139, 11: 249, 12: 130, 13: 128, 14: 62, 15: 46, 16: 51, 17: 20, 18: 53, 19: 29, 20: 34, 21: 22, 23: 1, 24: 7, 25: 2, 27: 1, 28: 2, 29: 2}
+    longest run with B > M over all starts: M=2:91, M=4:60, M=6:46
+- rule=small raw(H=0), start phase 0 (42 restarts X_(j+1) != S X_j):
+  B: max 21 at h=75, min 0, mean 4.72; price s_h max 21
+  nonzero terms: max 37, mean 15.28; unmerged pairs (q=3): max 0, mean 0.00; distinct particles: max 18
+  cancellation: sum_h sum|terms| = 11953, sum_h |B| = 633 (ratio 18.88); max_h sum|terms| = 270
+  longest run of consecutive h with B > M: M=0:52, M=1:49, M=2:38, M=3:36, M=4:35, M=6:32, M=8:30
+  B(h) profile: 00000100110031232321463534575558990131332332335668799999999999999999999999999999942434400052300002222324004000000000000000000000000000
+  all start phases: 9044 (start, h) values; B max 29, min 0; max nonzero terms 37; max sum|terms| 270
+    B histogram {0: 4593, 1: 301, 2: 647, 3: 417, 4: 566, 5: 470, 6: 360, 7: 327, 8: 191, 9: 194, 10: 139, 11: 249, 12: 130, 13: 128, 14: 62, 15: 46, 16: 51, 17: 20, 18: 53, 19: 29, 20: 34, 21: 22, 23: 1, 24: 7, 25: 2, 27: 1, 28: 2, 29: 2}
+    longest run with B > M over all starts: M=2:91, M=4:60, M=6:46
+  defect reading |s_h - log2(S^h X_0 / X_h)|: max 0.107 over all h; max 0.107 over h with X_h > 1e4 (worst at h=45, X_h=251911)
+
+## q=7 orbit of 3, B=2e+06: phases 0..52 (offsets -35..17), d {1: 15, 2: 12, 3: 9, 4: 11, 6: 1, 7: 2, 8: 2}
+- rule=sticky raw(H=0), start phase 0 (20 restarts X_(j+1) != S X_j):
+  B: max 18 at h=14, min 0, mean 5.85; price s_h max 18
+  nonzero terms: max 9, mean 3.26; unmerged pairs (q=3): max 0, mean 0.00; distinct particles: max 7
+  cancellation: sum_h sum|terms| = 788, sum_h |B| = 310 (ratio 2.54); max_h sum|terms| = 48
+  longest run of consecutive h with B > M: M=0:30, M=1:26, M=2:26, M=3:24, M=4:24, M=6:21, M=8:21
+  B(h) profile: 03321335599999999999999999999960223300300000000000000
+  all start phases: 1430 (start, h) values; B max 25, min 0; max nonzero terms 9; max sum|terms| 48
+    B histogram {0: 868, 1: 7, 2: 77, 3: 164, 4: 6, 5: 34, 6: 45, 7: 46, 8: 18, 9: 51, 10: 29, 11: 10, 12: 14, 13: 9, 14: 4, 15: 3, 16: 19, 17: 7, 18: 11, 20: 4, 22: 2, 25: 2}
+    longest run with B > M over all starts: M=2:30, M=4:27, M=6:21
+- rule=small raw(H=0), start phase 0 (21 restarts X_(j+1) != S X_j):
+  B: max 18 at h=14, min 0, mean 5.85; price s_h max 18
+  nonzero terms: max 11, mean 3.64; unmerged pairs (q=3): max 0, mean 0.00; distinct particles: max 8
+  cancellation: sum_h sum|terms| = 830, sum_h |B| = 310 (ratio 2.68); max_h sum|terms| = 48
+  longest run of consecutive h with B > M: M=0:30, M=1:26, M=2:26, M=3:24, M=4:24, M=6:21, M=8:21
+  B(h) profile: 03321335599999999999999999999960223300300000000000000
+  all start phases: 1430 (start, h) values; B max 25, min 0; max nonzero terms 11; max sum|terms| 48
+    B histogram {0: 868, 1: 7, 2: 77, 3: 164, 4: 6, 5: 34, 6: 45, 7: 46, 8: 18, 9: 51, 10: 29, 11: 10, 12: 14, 13: 9, 14: 4, 15: 3, 16: 19, 17: 7, 18: 11, 20: 4, 22: 2, 25: 2}
+    longest run with B > M over all starts: M=2:30, M=4:27, M=6:21
+  defect reading |s_h - log2(S^h X_0 / X_h)|: max 0.059 over all h; max 0.005 over h with X_h > 1e4 (worst at h=3, X_h=917879)

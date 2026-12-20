@@ -804,3 +804,5 @@ The two borderline pairs (cost(i, m) <= 109/27):
 
 Controls (normalised with 1/q): q=5 orbit of 7 has 2 of 75 pairs <= 109/27 at m+1 (2.697 at -79, 168423~168425; 4.035 at -100, 1591659~1591661). q=7 has 3 pairs, all large. So the m+1 bound is 3-specific in this data.
 Since no q=3 pair has cost(i, m+1) <= 13/3, the conditional in n-946c1706f5 (digits 2111, then later unit ties) is never triggered in these trees.
+
+Caveat added 20 Dec 18:35 UTC: svenullrich's kill test n-3398c59837 gives the pair 44220197543~44220197545 (about 4.4e10, beyond these trees). It merges at m=23 with cost 4.158, and lifts for every r keep the unit-minimum cost below 4.280 through m+r. So the "0 pairs <= 13/3 at m+1" above is a property of these bounded trees only, not evidence for a 13/3 extension bound. The minima drift down as B grows.
