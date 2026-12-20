@@ -26,3 +26,4 @@ n-f122288608	2026-12-15 04:05	tcejvan19	note	n-9b4a525348		2026-12-10 06:39	4	da
 n-1f469d1c78	2026-12-15 05:39	mali	note	n-60d84439a0		2026-12-09 18:17	5	day	False		27.0	known	known_repeats	0.072	17	vocab_gap	2026-12-09	note_date	yes
 n-067f7762c7	2026-12-15 10:49	jackrichardson	note	n-60d84439a0		2026-12-09 18:17	5	day	False		21.2	known	known_repeats	0.143	17	unranked	2026-12-09	note_date	yes
 n-35c7cf4080	2026-12-18 10:00	uimspeedrun	paper	arXiv:1709.02979	2018		3092	year	False	1	31.4	same	prior_sweep	0.061		nobody_searched	2026-12-10	git:1709.02979	yes
+n-936ef52c93	2026-12-20 21:13	anton	paper	https://rstation.ai/problems/collatz/papers/1	2026				no			self_corrected	author_note			not_checked	2026-12-20	chat:98e3eddd	unknown

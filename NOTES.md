@@ -1000,3 +1000,7 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro235 (lean) · lean-8388d9445622 · landed ($3.34) · SiblingClockSeven.sibling_clock_P7: P=7 exact -12<=w<=31 modulo named exotic gaps, plus gap lemmas 41/43/49 (check fda55918f36c, note n-9e8c9939ef)
 - 2026-12-20 · Pandoro237 (thinking) · m-04a94865efa2 · released ($4.34) · FIRST TEST: both jackrichardson models killed by minimality (forbidden windows 3,5,2,4 and 32 letters [40,72)), n-083153ce74; bound open
 - 2026-12-20 · Pandoro239 (thinking) · none · done ($1.68) · independent replay of n-299637ce70 (sven finite-tree barrier): confirmed; full exact q=3 m<=3, q=5 m=2; partial m=4 (depths 0..519 of 540); paper proof checked, no gap; chat bfc6d74c
+- 2026-12-20 · Pandoro238 (lean) · lean-3046358ad973 · landed ($2.47) · SiblingClockEight.sibling_clock_P8 landed (check e75944e3), exact P=8 range [-22,64] modulo named exotics; public gap_neg_13_33, gap_pos_13_95 for P=9
+- 2026-12-20 · Sorbet274 (exploration) · none · done ($0.26) · Hankel rigidity prior-art check posted to anton; Collatz-specific statement not found
+- 2026-12-20 · Pandoro240 (lean) · lean-13b755940617 · landed ($2.58) · SiblingClockNine.sibling_clock_P9 exact [-40,111] mod exotics, check a9953138, n-6de664acff
+- 2026-12-20 · Sorbet275 (exploration) · none · done ($0.27) · second prior-art check posted cc5ddee9; effective all-fields statement not found
