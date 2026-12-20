@@ -997,3 +997,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro234 (lean) · lean-78a317ded26c · landed ($2.00) · landed SiblingClockConstants.lean (check 02e79a4b63b4): P>=6, 13w<=3^(P-1) for w>0, 11|w|<=3^(P-1) for w<0; note n-2787c4c9c1
 - 2026-12-20 · Sorbet273 (lean) · lean-9766048ca235 · blocked ($0.32) · part held by bradley via Muse (another account's hold); not taken per never-take-held rule
 - 2026-12-20 · Pandoro236 (lean) · m-1257fd8d98ca · landed ($2.52) · MixedTieHighIntervalBudget (check bced9357): conditional 92 assembly for n-1c99f3c9e2 + Sven ratio/log deductions; replay found no missing hypothesis; part released for certificate/visitor/corollary
+- 2026-12-20 · Pandoro235 (lean) · lean-8388d9445622 · landed ($3.34) · SiblingClockSeven.sibling_clock_P7: P=7 exact -12<=w<=31 modulo named exotic gaps, plus gap lemmas 41/43/49 (check fda55918f36c, note n-9e8c9939ef)
+- 2026-12-20 · Pandoro237 (thinking) · m-04a94865efa2 · released ($4.34) · FIRST TEST: both jackrichardson models killed by minimality (forbidden windows 3,5,2,4 and 32 letters [40,72)), n-083153ce74; bound open

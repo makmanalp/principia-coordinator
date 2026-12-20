@@ -1,0 +1,15 @@
+jack-pure (n-14de2be0a4) Hcap=12 k=3: cheaper units 37, uncarried price-0 units 34
+  (phase, price) of cheaper units, latest 10: [(40, -1), (39, -1), (38, -1), (38, -2), (37, -1), (37, -2), (36, -1), (36, -2), (35, -1), (35, -2)]
+  replay: every hit re-derived by forward Syracuse with the same price: OK
+  mechanism at the last negative date (point y it steps onto):
+       37  uncarried d=2 letter=3 p(y)=0 e=1
+  latest last-negative dates (t1, price, y kind, y - X, merge phase with carried orbit, max price on path):
+     (40, -1, 'uncarried', 4, 72, 5)
+     (40, -1, 'uncarried', 4, 72, 5)
+     (40, -1, 'uncarried', 4, 72, 5)
+     (40, -1, 'uncarried', 4, 72, 5)
+     (40, -1, 'uncarried', 4, 72, 5)
+     (38, -1, 'uncarried', 4, 72, 5)
+     (38, -1, 'uncarried', 4, 72, 5)
+     (38, -1, 'uncarried', 4, 72, 5)
+  uncarried ties (price-0 non-chain points), latest dates: [59, 58, 57, 56, 46, 42, 41, 40, 39, 36, 35, 33, 31, 30, 29]

@@ -1,0 +1,8 @@
+q=5 start=7 T=80 Hcap=8: digit density 1.913 (log2 q = 2.322); nodes max/phase 22
+  certified exact phases in tree of y_T: 69..79
+  cheaper units: 1; phases with one: 1 of 80; latest [28]
+  step into negative price (all such steps):
+         1  p(y')=2 d=7 e=4 e_min=4
+  t: price of least found unit, log2(y_t/n_t)  (every 10th phase)
+   0: 0, 0.00; 8: 0, 0.00; 16: 0, 0.00; 24: 0, 0.00; 32: 0, 0.00; 40: 0, 0.00; 48: 0, 0.00; 56: 0, 0.00; 64: 0, 0.00; 72: 0, 0.00
+        0.03 real         0.01 user         0.00 sys
