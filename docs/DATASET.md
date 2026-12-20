@@ -206,6 +206,7 @@ The Hugging Face dataset [principia-math/collatz-campaign](https://huggingface.c
 | `hexagon:` | manifestation | a hexagonmath.org preprint | `hexagon:2612.03291` | `https://hexagonmath.org/{}` |
 | `ccc:` | manifestation | a ccchallenge card (key as in the card) | `ccc:ApplegateLagarias2003` |  |
 | `oam:` | manifestation | an openai/math preprint folder | `oam:collatz-note` | `https://github.com/openai/math/tree/main/preprints/{}` |
+| `fm:` | manifestation | an anthropics/formal-math project folder | `fm:vp-vnp` | `https://github.com/anthropics/formal-math/tree/main/{}` |
 | `palomar:` | manifestation | a Palomar registry entry (date and serial) | `palomar:2026-12-13-000034` |  |
 | `rst:` | manifestation | an rStation paper | `rst:collatz_338` | `https://rstation.ai/papers/{}` |
 | `library:` | manifestation | an entry of our paper library | `library:lagarias1985` |  |

@@ -30,7 +30,7 @@ PARTS_VERSION = "p2"
 BLEND = 0.7            # weight of the plain index's score in the final one (0, .35 and 1 all lose rows: docs/LIT-SEARCH.md 'Measured', #351)
 
 # which populations a source can hold (prunes tables when a source filter is given)
-SOURCE_POPS = {"corpus": ("paper", "stmt"), "ccc": ("paper",), "oam": ("web",), "pa": ("web",), "stacks": ("stmt", "formal"),
+SOURCE_POPS = {"corpus": ("paper", "stmt"), "ccc": ("paper",), "oam": ("web",), "fm": ("web",), "pa": ("web",), "stacks": ("stmt", "formal"),
                "aac": ("stmt", "formal"), "fc": ("formal", "stmt"), "sc": ("stmt",), "md": ("stmt",), "atlas": ("stmt",),
                "reservoir": ("formal",), "notes": ("note",), "work": ("file", "formal")}
 KIND_POPS = {"work": ("paper", "web"), "statement": ("stmt",), "formal": ("formal",), "internal": ("note", "file", "formal")}

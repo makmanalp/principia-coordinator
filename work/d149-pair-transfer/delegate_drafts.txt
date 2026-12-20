@@ -1,0 +1,8 @@
+Proposed Lean statement (constructive; source n-15ddb06585, n-012906d32a, n-749afb56c1):
+Sharp one-orientation criterion for a column pair. For P = <2^k, r>, Q = <2^k, r'> with P.norm != Q.norm, delta > 0, C, k0:
+  (forall m >= k0, #{n in Ico (2^m) (2^(m+1)) : reachesOneBool (P n) = true /\ reachesOneBool (Q n) = false} <= C * 2^m / m^(1/2+delta))
+  -> NoNontrivialCycle /\ NoDivergentOrbit.
+Known Lean neighbours: collatz_of_adjChanges_sqrt_saving (adjacent pair, two-sided), collatz_of_affine_rare_orientation (general pair, exponent B).
+Cheap affine lemmas on the way: (i) the relative-state transition table of n-15ddb06585 section 1;
+(ii) pairs die only from B = 3A + 1 with A odd; (iii) survival floor: #unmerged classes mod 2^j >= c 2^j / sqrt j.
+Status of the mathematics: paper (anton n-012906d32a, relying on W (3), (7)); not proved here.

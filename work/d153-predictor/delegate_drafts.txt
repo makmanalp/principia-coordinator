@@ -1,0 +1,11 @@
+Lean draft (Dingus153, 20 Dec 2026; source n-a089edc3e5 with its erratum). Not checked.
+Title: Orbit-minimum (terminal) partition for the shortcut map T.
+Statements, for x > 0 (T = shortcutStep, orbit x = {T^i x : i >= 0}):
+ (1) exists_orbit_min : ∃ y ∈ orbit x, ∀ z ∈ orbit x, y ≤ z.            -- define Sigma x := that y (Nat.find / sInf)
+ (2) sigma_step : Sigma x = min x (Sigma (T x)).
+ (3) sigma_drop : T^j x < x → Sigma x = Sigma (T^j x).
+ (4) reachesOne_iff_sigma : ReachesOne x ↔ Sigma x = 1.
+ (5) verified_range : (∀ y, 1 < y → y ≤ V → ∃ j, T^j y < y) → ¬ ReachesOne x → V < Sigma x.
+ (6) sigma_never_drops : ∀ j, Sigma x ≤ T^j (Sigma x).
+Why: supports the hypothesis of collatz_of_affine_rare_orientation (noNontrivialCycle, noDivergentOrbit) by
+giving the exact charging map "violation n ↦ Sigma(Q n) > V"; it proves no link of the chain by itself.

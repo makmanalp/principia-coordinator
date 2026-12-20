@@ -1,0 +1,240 @@
+{
+ "d": 420491770248316829,
+ "balanced_min": 364625035073295549935,
+ "starts_done": 205811,
+ "last_start": 450033,
+ "multiples_of_3": 68604,
+ "status": {
+  "ok": 205811
+ },
+ "distinct_cycles": 137223,
+ "cycles_by_length": {
+  "41": 118538,
+  "82": 15961,
+  "123": 2310,
+  "164": 344,
+  "205": 57,
+  "246": 10,
+  "287": 2,
+  "369": 1
+ },
+ "starts_by_cycle_length": {
+  "41": 177745,
+  "82": 23946,
+  "123": 3484,
+  "164": 525,
+  "205": 91,
+  "246": 13,
+  "287": 6,
+  "369": 1
+ },
+ "top_cycles": [
+  {
+   "min": 93488417295209801971,
+   "len": 41,
+   "starts": 12,
+   "least_start": 1,
+   "log2_min": 66.341
+  },
+  {
+   "min": 83635793819653934083,
+   "len": 41,
+   "starts": 11,
+   "least_start": 5,
+   "log2_min": 66.181
+  },
+  {
+   "min": 102563474481603103267,
+   "len": 41,
+   "starts": 11,
+   "least_start": 7,
+   "log2_min": 66.475
+  },
+  {
+   "min": 53226085643501830243,
+   "len": 41,
+   "starts": 10,
+   "least_start": 11,
+   "log2_min": 65.529
+  },
+  {
+   "min": 66550133821048784995,
+   "len": 41,
+   "starts": 10,
+   "least_start": 13,
+   "log2_min": 65.851
+  },
+  {
+   "min": 74377447263108658339,
+   "len": 41,
+   "starts": 10,
+   "least_start": 17,
+   "log2_min": 66.011
+  },
+  {
+   "min": 22310287401825482851,
+   "len": 123,
+   "starts": 9,
+   "least_start": 23,
+   "log2_min": 64.274
+  },
+  {
+   "min": 86320437542743925611,
+   "len": 41,
+   "starts": 9,
+   "least_start": 25,
+   "log2_min": 66.226
+  },
+  {
+   "min": 80508603626403002467,
+   "len": 41,
+   "starts": 9,
+   "least_start": 31,
+   "log2_min": 66.126
+  },
+  {
+   "min": 68242055017490499715,
+   "len": 41,
+   "starts": 9,
+   "least_start": 35,
+   "log2_min": 65.887
+  },
+  {
+   "min": 96964487628607576207,
+   "len": 41,
+   "starts": 9,
+   "least_start": 37,
+   "log2_min": 66.394
+  },
+  {
+   "min": 37218931758533281891,
+   "len": 82,
+   "starts": 9,
+   "least_start": 41,
+   "log2_min": 65.013
+  },
+  {
+   "min": 48497349062636681827,
+   "len": 41,
+   "starts": 9,
+   "least_start": 43,
+   "log2_min": 65.395
+  },
+  {
+   "min": 51158402315200109443,
+   "len": 41,
+   "starts": 9,
+   "least_start": 47,
+   "log2_min": 65.472
+  },
+  {
+   "min": 61060009295920144015,
+   "len": 41,
+   "starts": 9,
+   "least_start": 49,
+   "log2_min": 65.727
+  }
+ ],
+ "smallest_minima": [
+  {
+   "min": 9513349902642694243,
+   "len": 205,
+   "starts": 3,
+   "least_start": 41297
+  },
+  {
+   "min": 9534313786602551395,
+   "len": 205,
+   "starts": 1,
+   "least_start": 436985
+  },
+  {
+   "min": 9565141896439773283,
+   "len": 205,
+   "starts": 2,
+   "least_start": 95639
+  },
+  {
+   "min": 9604260283340357731,
+   "len": 205,
+   "starts": 1,
+   "least_start": 172063
+  },
+  {
+   "min": 9783409499566259299,
+   "len": 205,
+   "starts": 2,
+   "least_start": 142879
+  }
+ ],
+ "largest_minima": [
+  {
+   "min": 262265518889075907055,
+   "len": 41,
+   "starts": 1,
+   "least_start": 369163,
+   "log2_min": 67.83
+  },
+  {
+   "min": 263633970596186593775,
+   "len": 41,
+   "starts": 1,
+   "least_start": 311291,
+   "log2_min": 67.837
+  },
+  {
+   "min": 267180216933259581935,
+   "len": 41,
+   "starts": 1,
+   "least_start": 301201,
+   "log2_min": 67.856
+  },
+  {
+   "min": 269123692354331965327,
+   "len": 41,
+   "starts": 2,
+   "least_start": 69409,
+   "log2_min": 67.867
+  },
+  {
+   "min": 273455899795172268527,
+   "len": 41,
+   "starts": 2,
+   "least_start": 106669,
+   "log2_min": 67.89
+  }
+ ],
+ "reached_balanced": false,
+ "balanced_starts": [],
+ "cycles_with_min_above_balanced": 0,
+ "mu": {
+  "mean": 598765.3101437726,
+  "median": 413483,
+  "p90": 1377395,
+  "p99": 2760638,
+  "max": 7292835,
+  "argmax": 364607
+ },
+ "rho": {
+  "mean": 598812.8765663643,
+  "median": 413529,
+  "max": 7292876
+ },
+ "largest_excursion": {
+  "value": 279395510358177077043349105033,
+  "start": 289211,
+  "log2": 97.818
+ },
+ "verified_top": [],
+ "verified_all": {
+  "len123_A195_ok": 2310,
+  "len164_A260_ok": 344,
+  "len205_A325_ok": 57,
+  "len246_A390_ok": 10,
+  "len287_A455_ok": 2,
+  "len369_A585_ok": 1,
+  "len41_A65_ok": 118538,
+  "len82_A130_ok": 15961
+ },
+ "singletons": 91495
+}

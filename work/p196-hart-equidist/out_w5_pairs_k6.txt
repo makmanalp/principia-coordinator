@@ -1,0 +1,6 @@
+k=1 X=2^16: pairs=1 one-way=0 min share=0.1225 at (r,r',n10,n01)=(0, 1, 8080, 8026)
+k=2 X=2^16: pairs=6 one-way=0 min share=0.1217 at (r,r',n10,n01)=(1, 3, 7976, 8030)
+k=3 X=2^16: pairs=28 one-way=0 min share=0.0491 at (r,r',n10,n01)=(2, 7, 3290, 3219)
+k=4 X=2^16: pairs=118 one-way=0 min share=0.0475 at (r,r',n10,n01)=(6, 11, 3193, 3116)
+k=5 X=2^16: pairs=487 one-way=0 min share=0.0460 at (r,r',n10,n01)=(1, 6, 3146, 3016)
+k=6 X=2^16: pairs=1989 one-way=0 min share=0.0446 at (r,r',n10,n01)=(22, 27, 2920, 3051)

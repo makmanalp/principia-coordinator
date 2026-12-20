@@ -65,6 +65,8 @@ LICENCES = {
                attribution="formal-conjectures, Copyright Google DeepMind, Apache License 2.0", content="Lean docstrings"),
     "oam": dict(licence="Apache-2.0", url="https://github.com/openai/math",
                 attribution="openai/math, Copyright OpenAI, Apache License 2.0", content="manuscript text (mostly empty)"),
+    "fm": dict(licence="Apache-2.0", url="https://github.com/anthropics/formal-math",
+               attribution="anthropics/formal-math, Apache License 2.0", content="none: project folder names, links only"),
     "stacks": dict(licence="Stacks Project text GFDL (not included); AxiomMath/Stacks Lean Apache-2.0",
                    url="https://github.com/AxiomMath/Stacks", attribution="AxiomMath/Stacks, Apache License 2.0",
                    content="none: tag, title, chapter, status and Lean declaration names only"),
@@ -190,7 +192,7 @@ def index_target(cid, cid2rid):
 
 
 # CURIE prefixes of things the snapshot should hold as records: a target with one of them that is not a record is dangling
-OWN_PREFIXES = frozenset({"stacks", "atlas", "aac", "sc", "md", "pa", "ccc", "oam", "fc", "principia:note", "principia:file"})
+OWN_PREFIXES = frozenset({"stacks", "atlas", "aac", "sc", "md", "pa", "ccc", "oam", "fm", "fc", "principia:note", "principia:file"})
 
 
 def link_stats(edges, cids):

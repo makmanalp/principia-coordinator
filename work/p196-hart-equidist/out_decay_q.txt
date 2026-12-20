@@ -1,0 +1,55 @@
+Traceback (most recent call last):
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 120, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in main
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+    ^^^^^^^^^^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in <genexpr>
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+                   ~~~^^^
+ValueError: invalid literal for int() with base 10: '3 1 5 0'
+Traceback (most recent call last):
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 120, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in main
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+    ^^^^^^^^^^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in <genexpr>
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+                   ~~~^^^
+ValueError: invalid literal for int() with base 10: '3 -1 5 0'
+Traceback (most recent call last):
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 120, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in main
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+    ^^^^^^^^^^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in <genexpr>
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+                   ~~~^^^
+ValueError: invalid literal for int() with base 10: '3 5 5 0'
+Traceback (most recent call last):
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 120, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in main
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+    ^^^^^^^^^^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in <genexpr>
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+                   ~~~^^^
+ValueError: invalid literal for int() with base 10: '3 5 7 0'
+Traceback (most recent call last):
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 120, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in main
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+    ^^^^^^^^^^^
+  File "<repo>/work/p196-hart-equidist/transfer.py", line 93, in <genexpr>
+    a, d, q, r0 = (int(x) for x in sys.argv[1:5])
+                   ~~~^^^
+ValueError: invalid literal for int() with base 10: '3 1 7 0'

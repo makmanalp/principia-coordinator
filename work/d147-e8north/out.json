@@ -1,0 +1,207 @@
+{
+ "T1_T2": [
+  {
+   "world": "3x-1",
+   "log2|d|": 0.0,
+   "min": 1,
+   "n": 1,
+   "A": 1,
+   "sign_D": "-",
+   "sign_d": "-",
+   "xstar_den": 1,
+   "min/|d|": 1.0,
+   "lattice": "II(4,4)",
+   "cap_lap_L": 4,
+   "cap_depth_N": 4
+  },
+  {
+   "world": "3x-1",
+   "log2|d|": 0.0,
+   "min": 5,
+   "n": 2,
+   "A": 3,
+   "sign_D": "-",
+   "sign_d": "-",
+   "xstar_den": 1,
+   "min/|d|": 5.0,
+   "lattice": "II(4,4)",
+   "cap_lap_L": 37,
+   "cap_depth_N": 74
+  },
+  {
+   "world": "3x-1",
+   "log2|d|": 0.0,
+   "min": 17,
+   "n": 7,
+   "A": 11,
+   "sign_D": "-",
+   "sign_d": "-",
+   "xstar_den": 1,
+   "min/|d|": 17.0,
+   "lattice": "II(4,4)",
+   "cap_lap_L": 100,
+   "cap_depth_N": 700
+  },
+  {
+   "world": "3x+5",
+   "log2|d|": 2.32,
+   "min": 19,
+   "n": 3,
+   "A": 5,
+   "sign_D": "+",
+   "sign_d": "+",
+   "xstar_den": 5,
+   "min/|d|": 3.8,
+   "lattice": "E8",
+   "cap_lap_L": 26,
+   "cap_depth_N": 78
+  },
+  {
+   "world": "3x+5",
+   "log2|d|": 2.32,
+   "min": 23,
+   "n": 3,
+   "A": 5,
+   "sign_D": "+",
+   "sign_d": "+",
+   "xstar_den": 5,
+   "min/|d|": 4.6,
+   "lattice": "E8",
+   "cap_lap_L": 26,
+   "cap_depth_N": 78
+  },
+  {
+   "world": "3x+5",
+   "log2|d|": 2.32,
+   "min": 187,
+   "n": 17,
+   "A": 27,
+   "sign_D": "+",
+   "sign_d": "+",
+   "xstar_den": 5,
+   "min/|d|": 37.4,
+   "lattice": "E8",
+   "cap_lap_L": 213,
+   "cap_depth_N": 3621
+  },
+  {
+   "world": "3x+5",
+   "log2|d|": 2.32,
+   "min": 347,
+   "n": 17,
+   "A": 27,
+   "sign_D": "+",
+   "sign_d": "+",
+   "xstar_den": 5,
+   "min/|d|": 69.4,
+   "lattice": "E8",
+   "cap_lap_L": 213,
+   "cap_depth_N": 3621
+  },
+  {
+   "world": "W(8,5)",
+   "log2|d|": 3.7,
+   "min": 319,
+   "n": 5,
+   "A": 8,
+   "sign_D": "+",
+   "sign_d": "+",
+   "xstar_den": 13,
+   "min/|d|": 24.538,
+   "lattice": "E8",
+   "cap_lap_L": 124,
+   "cap_depth_N": 620
+  },
+  {
+   "world": "W(65,41)",
+   "log2|d|": 58.54,
+   "min": "2^68.30",
+   "n": 41,
+   "A": 65,
+   "sign_D": "+",
+   "sign_d": "+",
+   "xstar_den": "2^58.54",
+   "min/|d|": 867.14,
+   "lattice": "E8",
+   "cap_lap_L": 920,
+   "cap_depth_N": 37720
+  },
+  {
+   "world": "W(485,306)",
+   "log2|d|": 475.07,
+   "min": "2^491.20",
+   "n": 306,
+   "A": 485,
+   "sign_D": "+",
+   "sign_d": "+",
+   "xstar_den": "2^475.07",
+   "min/|d|": 72058.065,
+   "lattice": "E8",
+   "cap_lap_L": 15007,
+   "cap_depth_N": 4592142
+  }
+ ],
+ "T3": {
+  "cycles": 47,
+  "sign_ok": 47,
+  "classes": 47,
+  "prefix_checks": 469,
+  "prefix_fail": 0,
+  "lap_supercritical_dneg": [
+   [
+    1,
+    1,
+    1,
+    2,
+    3
+   ],
+   [
+    5,
+    3,
+    2,
+    8,
+    9
+   ],
+   [
+    17,
+    11,
+    7,
+    2048,
+    2187
+   ]
+  ]
+ },
+ "theta_mismatches_n<=300": 0,
+ "T4": [
+  {
+   "label": "3x-1 {1}",
+   "N": 5,
+   "D/N^3": 0.03747
+  },
+  {
+   "label": "3x-1 {1,5}",
+   "N": 17,
+   "D/N^3": 0.05762
+  },
+  {
+   "label": "3x+5 {1,5,19,23}",
+   "N": 123,
+   "D/N^3": 0.04248
+  },
+  {
+   "label": "3x+5 {1,5,19,23,187}",
+   "N": 171,
+   "D/N^3": 0.03551
+  },
+  {
+   "label": "3x+13 all classes but the balanced one (cycle min 319); classes [1, 13, 131, 211, 227, 251, 259, 283, 287, 319]",
+   "N": 319,
+   "D/N^3": 0.06212
+  }
+ ],
+ "T5": {
+  "words_depth<=6": 1274,
+  "words_with_integer_in_gap": 0,
+  "words_with_fifth_in_gap": 22
+ }
+}

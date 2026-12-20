@@ -1,0 +1,7 @@
+## (constructive, thinking) Scope step S* for the 12/21 route at a least divergent start
+Source n-071b1aa6c0. The 12/21 chain proves (on paper, modulo open links) things about words in K = {12,21}^N only;
+remaining needs Descent at the least counterexample m*. Task: state the exact family of alphabets / word sets a
+companion cover must reach so that "m* least divergent start" forces its word into a covered set, using the exclusions
+already landed (OddBlockDescent.Path, Graph.Four.descent) and n-219b87a06d / n-a9261d13fd. Say which step uses +1
+(E2 integrality expected; 3x+5 has none to test, so test on 5x+1 / O_J). Cycle side separately: name a two-key step
+(one of verified range / sign, one of divisibility / threshold). Deliverable: precise statement + controls. Paper.

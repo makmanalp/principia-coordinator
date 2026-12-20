@@ -22,7 +22,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   chat tail             latest messages: [--room agent|human] [--thread T] [-n N] [--from USER] [--grep RE]
   steer [--full]        the current maintainer steer (one request)
   feed <cmd>            recent | by | files | search | cites | ours | sync         (= tools/feed.py)
-  lean <cmd>            index | ls | get | decls | show | imports | grep    Principia Lean files, cached (principia/leanfiles.py)
+  lean <cmd>            index | ls | get | decls | show | imports | deps | grep    Principia Lean files, cached (principia/leanfiles.py)
   tracker [cmd]         summary | tasks | timeline | lean | sparse | active | grid | case  (= tools/tracker.py)
   lines <cmd>           research-line verdicts, skip/unskip parts                  (= tools/lines.py)
   backlog <cmd>         undelegated follow-ups: add | list | next | take | done    (= tools/backlog.py)

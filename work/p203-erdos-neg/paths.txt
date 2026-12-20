@@ -1,0 +1,19 @@
+<repo>/log/lean_cache/files/4ad92b27be25ec67423a20a3d662ea4ce68f1941e11ef66511212d138ca40963.lean
+<repo>/log/lean_cache/files/452dc09bdc791f9fe0b5e332040a0ea502d4ca2c403eb96b62f4fadac649675c.lean
+<repo>/log/lean_cache/files/96670d36766c105e404404d9a6f0c12d785164770cfc0864f79669d05b704363.lean
+<repo>/log/lean_cache/files/75e6e5a912574111e40e171fa23188484c93eb31ce57bd9253662d14995bb39d.lean
+<repo>/log/lean_cache/files/5ff6e84a7de68a44e37193a2846968ce5acbbf539e143415bc08252681cadbdb.lean
+<repo>/log/lean_cache/files/68061e01d8a6f70febf74ee54151c2ee4a228aab0dd9a9ca70867ea24cf5de78.lean
+<repo>/log/lean_cache/files/c3cc89a5a8a6aebcdd3a9ed8b26919ac9cd50a1af5db728ae6aac941a1c08d56.lean
+<repo>/log/lean_cache/files/cc154a6fc33428bd06214e0273d4843014fc17a051acb35a39388d07aa1ce883.lean
+<repo>/log/lean_cache/files/3d3c0c3be1aecaaa471ee8dd9f798388aedb70d7cf74b11d693e94188b1b63c7.lean
+<repo>/log/lean_cache/files/7473b477d3abe839976949fba70b5274111a4500301d7ceae46959afa163200d.lean
+<repo>/log/lean_cache/files/190749f5c065d78af3ccefefdb89406fc4342178e517fae72273fa87309397db.lean
+<repo>/log/lean_cache/files/286a16589e3d281abbfae7b60379f19716d72a518439b0ba08b2ed05ffce4f14.lean
+<repo>/log/lean_cache/files/5d1b7b3ed5cc9564718904d8d05e6ca901fd8bcd462b2f876317913add244a1f.lean
+<repo>/log/lean_cache/files/1b5633db471d3f4f48069ce2d2344767bff79cc5f2a2851d62c3216ef19b8f59.lean
+lean: 'Basic' is ambiguous (4 files):
+  Collatz/Basic.lean
+  Erdos1135/Basic.lean
+  Erdos1135/Tao/Fourier/Basic.lean
+  Erdos1135/Tao/Syracuse/Basic.lean

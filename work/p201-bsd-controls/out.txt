@@ -1,0 +1,36 @@
+# check: 3x+1 attractors below 2^22: [1]
+# check: 3x+5 attractors below 2^22: [1, 5, 19, 23, 187, 347]
+# density g5 = 0.0619; f5 = 0.1407
+
+## T3 (k = 4, all 120 pairs)
+T3 | 3x+1, f1 (baseline) | j=8 | mean s_j 0.8561 | mean dis 0.0005 | dis 15 | on merged n 0
+T3 | 3x+1, f1 (baseline) | j=12 | mean s_j 0.8199 | mean dis 0.0000 | dis 15 | on merged n 0
+T3 | 3x+1, f1 (baseline) | j=16 | mean s_j 0.7925 | mean dis 0.0000 | dis 15 | on merged n 0
+T3 | 3x+1, g5 avoid-5 (cell) | j=8 | mean s_j 0.8561 | mean dis 0.1002 | dis 3078 | on merged n 26
+T3 | 3x+1, g5 avoid-5 (cell) | j=12 | mean s_j 0.8199 | mean dis 0.0891 | dis 43783 | on merged n 26
+T3 | 3x+1, g5 avoid-5 (cell) | j=16 | mean s_j 0.7925 | mean dis 0.0838 | dis 659154 | on merged n 26
+T3 | 3x+5, f5 (cell) | j=8 | mean s_j 0.9537 | mean dis 0.2409 | dis 7400 | on merged n 0
+T3 | 3x+5, f5 (cell) | j=12 | mean s_j 0.9491 | mean dis 0.2352 | dis 115624 | on merged n 0
+T3 | 3x+5, f5 (cell) | j=16 | mean s_j 0.9459 | mean dis 0.2305 | dis 1812519 | on merged n 0
+T3 | 3x+5, div5 | j=8 | mean s_j 0.9537 | mean dis 0.3402 | dis 10452 | on merged n 0
+T3 | 3x+5, div5 | j=12 | mean s_j 0.9491 | mean dis 0.3400 | dis 167124 | on merged n 0
+T3 | 3x+5, div5 | j=16 | mean s_j 0.9459 | mean dis 0.3400 | dis 2673876 | on merged n 0
+T3 | BROKEN: 3x+1, random label | j=8 | mean s_j 0.8561 | mean dis 0.4180 | dis 12842 | on merged n 1856
+T3 | BROKEN: 3x+1, random label | j=12 | mean s_j 0.8199 | mean dis 0.4230 | dis 207931 | on merged n 37446
+T3 | BROKEN: 3x+1, random label | j=16 | mean s_j 0.7925 | mean dis 0.4211 | dis 3312013 | on merged n 686555
+T3 | BROKEN: 3x+5 label f5 with the 3x+1 chain (mutated constant) | j=8 | mean s_j 0.8561 | mean dis 0.2409 | dis 7400 | on merged n 1005
+T3 | BROKEN: 3x+5 label f5 with the 3x+1 chain (mutated constant) | j=12 | mean s_j 0.8199 | mean dis 0.2352 | dis 115624 | on merged n 20825
+T3 | BROKEN: 3x+5 label f5 with the 3x+1 chain (mutated constant) | j=16 | mean s_j 0.7925 | mean dis 0.2305 | dis 1812519 | on merged n 378914
+
+## T5 (K = 12, atypical = |#odd - K/2| >= 4)
+T5 | 3x+1, f1 (baseline) | bijection mod 2^12: True | atypical share 0.0386 | colour-0 density all 0.0000 | on typical columns 0.0000
+T5 | 3x+1, g5 avoid-5 (cell) | bijection mod 2^12: True | atypical share 0.0386 | colour-0 density all 0.9381 | on typical columns 0.9380
+T5 | 3x+5, f5 (cell) | bijection mod 2^12: True | atypical share 0.0386 | colour-0 density all 0.8593 | on typical columns 0.8594
+T5 | BROKEN: 3x+5, planted label 0 exactly on atypical columns | bijection mod 2^12: True | atypical share 0.0386 | colour-0 density all 0.0386 | on typical columns 0.0000
+
+## T2 (GF(2) column rank)
+T2 | 3x+1, f1 (baseline) | GF(2) rank, n in [4096,6144) | k=3: 1/8 | k=4: 1/16 | k=5: 1/32 | k=6: 1/64 | k=7: 1/128 | k=8: 1/256
+T2 | 3x+1, g5 avoid-5 (cell) | GF(2) rank, n in [4096,6144) | k=3: 7/8 | k=4: 12/16 | k=5: 21/32 | k=6: 38/64 | k=7: 69/128 | k=8: 127/256
+T2 | 3x+5, f5 | GF(2) rank, n in [4096,6144) | k=3: 8/8 | k=4: 14/16 | k=5: 24/32 | k=6: 42/64 | k=7: 74/128 | k=8: 133/256
+T2 | 3x+5, div5 (periodic; expect <= 5) | GF(2) rank, n in [4096,6144) | k=3: 5/8 | k=4: 5/16 | k=5: 5/32 | k=6: 5/64 | k=7: 5/128 | k=8: 5/256
+T2 | BROKEN: random label (expect full) | GF(2) rank, n in [4096,6144) | k=3: 8/8 | k=4: 16/16 | k=5: 32/32 | k=6: 64/64 | k=7: 128/128 | k=8: 256/256

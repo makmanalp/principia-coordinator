@@ -74,6 +74,8 @@ def cid_of(source, native_id):
         c = n  # the native id is the stub's own CURIE (doi:/arxiv:/openalex:W...)
     elif source == "parts":
         c = f"principia:part:{n}"
+    elif source == "fm":
+        c = "fm:" + n.split("/")[0].split(":")[0]
     elif source == "oam":
         c = "oam:" + n.removeprefix("preprints/")
     elif source == "stacks":

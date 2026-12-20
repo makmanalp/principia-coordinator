@@ -6,6 +6,7 @@ Checks (all exact integers / Fractions):
   C3 fates in 3x+5 for 1 <= m <= N: least start not reaching 1 is m = 3; Descent(3) is false.
   C4 words of the witnesses (3, 19, 23): none lies in K.
   C5 a genuine companion in 3x+5: cycle 23 (word 122) tracked by cycle 19 (word 113) with Y = X - 4.
+  C7 3x-1: the least non-1 start is the centre 5 = -5d, with word a^inf in K.
   C6 negative controls: 3x+1 has no failing start <= N; a mutated companion state (c = 3) fails the Check identity.
 """
 
@@ -146,6 +147,14 @@ def main() -> None:
         assert dd * Y + c == a * X + b and Y % 2 == 1 and Y > 4
     print("C5 PASS: 3x+5 companion Y = X - 4 at period cuts (u=122 on 23, v=113 on 19), Check identity holds for all X;"
           " z=19 < m=23, bounded, never 1: Descent(23) holds through a genuine (non-merging) companion")
+
+    # C7: 3x-1 (sign flips): the least start not reaching 1 is the centre -5d = 5, word (12)^inf = a^inf, inside K
+    fm = {m: fate(m, -1) for m in range(1, 200)}
+    m1 = min(m for m in fm if fm[m] != 1)
+    w = odd_word(m1, -1, 20)
+    assert m1 == 5 and fW([1, 2], Fr(5), -1) == 5 and in_K_prefix(w) and w[:2] == [1, 2]
+    print(f"C7 PASS: 3x-1 least non-1 start m=5 = -5d, word {''.join(map(str, w))} lies in K (a^inf):"
+          " the K-cover itself fails there, so the route must use the sign of d")
 
     # C6 negative controls
     f1 = [m for m in range(1, N + 1) if fate(m, 1) != 1]

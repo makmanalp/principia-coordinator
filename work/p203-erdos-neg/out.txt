@@ -1,0 +1,16 @@
+C1 cleared identity, sign d in front of the same offset: PASS
+C2' edge defect identity, defect sign = d: PASS
+C2 3x+1 source*atom <= root (n < 20001 , s <= 8 ): PASS
+C2 3x-1 transcription false, first witness (n, s, M): (1, 1, 1)
+C3 3x-1 repaired bound source*atom <= M + 3^s: PASS ; worst ratio under room 2*3^s<M: 1.071429 (<= 3/2 expected)
+C5 seed root R_k = (3r-1)src(k)+r in 3x-1: PASS
+C6 fan 4x+d: PASS
+  C7 n=1 m=1 osc(+1)=0 osc(-1)=0 equal=True
+  C7 n=2 m=1 osc(+1)=0.47619 osc(-1)=0.47619 equal=True
+  C7 n=2 m=2 osc(+1)=0 osc(-1)=0 equal=True
+  C7 n=3 m=1 osc(+1)=0.656161 osc(-1)=0.656161 equal=True
+  C7 n=3 m=2 osc(+1)=0.40574 osc(-1)=0.40574 equal=True
+  C7 n=3 m=3 osc(+1)=0 osc(-1)=0 equal=True
+C7 Syrac law negation and oscillation invariance: PASS
+C4 chained constant: log10 of the summed excess sum_j 3(9/16)^b_j = -49.33
+NEG control (3x+1 atom bound fed to 3x-1 at n=5) rejected: True

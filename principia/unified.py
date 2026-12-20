@@ -67,7 +67,7 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing")
 STUB_SOURCES = ("parts", "missing")  # metadata-only graph nodes: in no search table, hidden from results unless asked for
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")

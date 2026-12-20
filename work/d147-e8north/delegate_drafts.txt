@@ -1,0 +1,14 @@
+# Dingus147 delegate drafts (hold-free; source n-881fd31f70)
+
+1. [thinking / computation, constructive] Least member of the class of the balanced (65,41) cycle in 3x + 420491770248316829.
+   Task: follow small odd starts under x -> (3x+d)/2^a (C, 128-bit; about sqrt(d) steps per start) and decide whether any start
+   below the cycle minimum 364625035073295549935 joins the balanced cycle. If none does, this world has a first failure
+   N = 2^68.3 for the label "every class except the balanced one".
+   Why: it would give a first-failure control above 2^68 for any argument at a least nonreacher (E8 point test, first-failure
+   shapes) on the way to noNontrivialCycle; no known chain to a proof, it sharpens a control.
+
+2. [lean, cheap affine identity; check the ledger first, it may exist under the sum rule] Order inequality at a class minimum:
+   for integers M > 0, x >= M, P >= 0, d, and naturals k, q with 2^k * x = 3^q * M + d * P:
+   (2^k - 3^q) * M <= d * P;  and if d < 0 and P > 0 then 2^k < 3^q.
+   Why: the one step where a first-failure argument sees the sign of d (false-in-3x-1 form of the lap condition); it is the
+   sign key of the two-key rule for noNontrivialCycle. Supports a link, proves none.

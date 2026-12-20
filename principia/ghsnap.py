@@ -24,11 +24,16 @@ STAMP = ".principia-sync"
 MAX_FILE_MB = 4
 MAX_INCREMENTAL = 500  # kept-type files changed; more than this -> full tarball
 COMPARE_PAGES = 3  # x100 files; a full last page means truncated
+COMPARE_FILE_CAP = 300  # GitHub's hard cap on files in one compare response (page 1 already returns up to 300)
 FULL_ENV = "PRINCIPIA_SNAPSHOT_FULL"  # =1 forces the full tarball (`lit sync --full`)
 
 
 class SnapshotError(RuntimeError):
     pass
+
+
+class Truncated(SnapshotError):
+    """The compare API cut its file list (it never returns more than 300 files, whatever per_page says)."""
 
 
 def _open(url):
@@ -198,6 +203,115 @@ def compare(repo, base, head, page, use_gh=None):
         raise SnapshotError(f"compare: {type(e).__name__}: {getattr(e, 'reason', e)}") from e
 
 
+def _api(path, use_gh=None):
+    """GET one GitHub REST path as a dict (authenticated `gh` when there is one, else the paced unauthenticated API)."""
+    use_gh = gh_authed() if use_gh is None else use_gh
+    try:
+        if use_gh:
+            r = subprocess.run(["gh", "api", "-X", "GET", path], capture_output=True, text=True, timeout=120)
+            if r.returncode:
+                raise SnapshotError(f"api {path}: gh failed ({r.stderr.strip()[:120]})")
+            return json.loads(r.stdout)
+        with _open(f"https://api.github.com/{path}") as resp:
+            return json.load(resp)
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
+        raise SnapshotError(f"api {path}: {type(e).__name__}: {getattr(e, 'reason', e)}") from e
+
+
+def _dir_wanted(keep, path):
+    """False for a directory none of whose files could be kept (lean/, .../verification/): never walked."""
+    return any(keep(f"{path}/x{ext}") for ext in (".md", ".tex", ".lean", ".txt"))
+
+
+def _tree(repo, sha, api):
+    d = api(f"repos/{repo}/git/trees/{sha}")
+    if d.get("truncated"):
+        raise SnapshotError(f"tree {sha[:10]} truncated")
+    return {e["path"]: e for e in d.get("tree", [])}
+
+
+def _walk_trees(repo, prefix, a, b, keep, api, fetch, remove):
+    """Diff two git trees (shas, either may be None) by sha, descending only into directories that differ."""
+    la = _tree(repo, a, api) if a else {}
+    lb = _tree(repo, b, api) if b else {}
+    for name in sorted(la.keys() | lb.keys()):
+        ea, eb = la.get(name), lb.get(name)
+        if ea and eb and ea["sha"] == eb["sha"]:
+            continue
+        path = prefix + name
+        ta = ea if ea and ea["type"] == "tree" else None
+        tb = eb if eb and eb["type"] == "tree" else None
+        if (ta or tb) and _dir_wanted(keep, path):
+            _walk_trees(repo, path + "/", ta["sha"] if ta else None, tb["sha"] if tb else None, keep, api, fetch, remove)
+        fa = ea if ea and ea["type"] == "blob" else None
+        fb = eb if eb and eb["type"] == "blob" else None
+        if fa and not fb and keep(path):
+            remove.append(path)
+        if fb and keep(path):
+            fetch.append((path, "modified" if fa else "added"))
+
+
+def plan_by_trees(repo, old_sha, head, keep, api=None):
+    """Like plan_changes but by walking git trees (no 300-file cap): (new_sha, {'fetch', 'remove'})."""
+    api = api or _api
+    new = api(f"repos/{repo}/commits/{head}")
+    old = api(f"repos/{repo}/commits/{old_sha}")
+    new_sha = new.get("sha", "")
+    if not new_sha:
+        raise SnapshotError("trees: no head sha")
+    if new_sha == old.get("sha"):
+        return old_sha, {"fetch": [], "remove": [], "identical": True}
+    fetch, remove = [], []
+    _walk_trees(repo, "", old["commit"]["tree"]["sha"], new["commit"]["tree"]["sha"], keep, api, fetch, remove)
+    if len(fetch) > MAX_INCREMENTAL:
+        raise SnapshotError(f"trees: {len(fetch)} kept files changed (> {MAX_INCREMENTAL})")
+    return new_sha, {"fetch": fetch, "remove": remove}
+
+
+def top_up(repo, dest, keep, units_dir, *, max_mb=None, api=None, open_url=None, stats=None):
+    """Safety net: fetch every folder of `units_dir` (e.g. 'preprints') that the remote head has and dest lacks, kept
+    files only. Repairs a snapshot that missed folders (a truncated compare once did) and reports new folders whatever
+    the compare said. Returns the added relpaths (also written into dest); [] when nothing is missing."""
+    dest = os.path.abspath(dest)
+    meta = read_meta(dest)
+    if not meta or not os.path.isdir(os.path.join(dest, units_dir)):
+        return []
+    api = api or _api
+    head = api(f"repos/{repo}/commits/{meta.get('branch') or 'HEAD'}")
+    root = _tree(repo, head["commit"]["tree"]["sha"], api)
+    if units_dir not in root:
+        return []
+    remote = {n: e for n, e in _tree(repo, root[units_dir]["sha"], api).items() if e["type"] == "tree"}
+    have = set(os.listdir(os.path.join(dest, units_dir)))
+    got, size = {}, 0
+    for name in sorted(remote.keys() - have):
+        fetch, remove = [], []
+        _walk_trees(repo, f"{units_dir}/{name}/", None, remote[name]["sha"], keep, api, fetch, remove)
+        for rel, _ in fetch:
+            url = f"https://raw.githubusercontent.com/{repo}/{head['sha']}/{urllib.parse.quote(rel)}"
+            with (open_url or _open)(url) as resp:
+                data = resp.read(MAX_FILE_MB * 1000000 + 1)
+            if len(data) <= MAX_FILE_MB * 1e6:
+                got[rel] = data
+                size += len(data)
+    if not got:
+        return []
+    total = meta.get("size_mb", 0) + size / 1e6
+    if max_mb is not None and total > max_mb:
+        raise SnapshotError(f"top-up would exceed {max_mb} MB")
+    for rel, data in got.items():
+        out = os.path.join(dest, *rel.split("/"))
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open(out, "wb") as g:
+            g.write(data)
+    meta.update(files=meta.get("files", 0) + len(got), size_mb=round(total, 1))
+    with open(os.path.join(dest, SNAP), "w") as f:
+        json.dump(meta, f)
+    if stats is not None:
+        stats["bytes"] = size
+    return sorted(got)
+
+
 def plan_changes(repo, old_sha, head, keep, compare_fn=None):
     """Compare old_sha...head -> (new_sha, {'fetch': [(rel, status)], 'remove': [rel]}) or raises SnapshotError when it
     cannot be done incrementally (diverged, truncated, too many kept files)."""
@@ -219,7 +333,9 @@ def plan_changes(repo, old_sha, head, keep, compare_fn=None):
         if len(fs) < 100:
             break
     else:
-        raise SnapshotError("compare: file list truncated")
+        raise Truncated("compare: file list truncated")
+    if len(files) >= COMPARE_FILE_CAP:  # the API stops at 300 files and says nothing: a silent truncation
+        raise Truncated("compare: file list truncated at the API cap")
     if not new_sha:
         raise SnapshotError("compare: no head sha")
     fetch, remove = [], []
@@ -253,7 +369,7 @@ def _clone_tree(src, dst):
     shutil.copytree(src, dst)
 
 
-def incremental(repo, dest, keep, *, branch="HEAD", max_mb=None, open_url=None, compare_fn=None):
+def incremental(repo, dest, keep, *, branch="HEAD", max_mb=None, open_url=None, compare_fn=None, tree_api=None):
     """Update the snapshot in `dest` to the branch head by fetching only changed kept files. Raises SnapshotError when
     that is not possible (no usable snapshot, diverged/truncated/big compare, fetch error); nothing is changed then."""
     dest = os.path.abspath(dest)
@@ -261,7 +377,10 @@ def incremental(repo, dest, keep, *, branch="HEAD", max_mb=None, open_url=None, 
     if not old or not old.get("commit") or old.get("repo") != repo or os.path.isdir(os.path.join(dest, ".git")):
         raise SnapshotError("no usable snapshot to update")
     t0 = time.time()
-    new_sha, plan = plan_changes(repo, old["commit"], branch, keep, compare_fn)
+    try:
+        new_sha, plan = plan_changes(repo, old["commit"], branch, keep, compare_fn)
+    except Truncated:
+        new_sha, plan = plan_by_trees(repo, old["commit"], branch, keep, tree_api)
     tmp = dest + ".new"
     shutil.rmtree(tmp, ignore_errors=True)
     changes = {"added": [], "modified": [], "removed": []}
@@ -328,12 +447,28 @@ def can_update(dest, repo):
     return bool(m and m.get("commit") and m.get("repo") == repo and not os.path.isdir(os.path.join(dest, ".git")))
 
 
-def refresh(repo, dest, keep, *, say=lambda m: None, **kw):
-    """Incremental update when possible, else (first sync, forced, any problem) the full tarball. Meta has mode/changes."""
+def refresh(repo, dest, keep, *, say=lambda m: None, units_dir=None, tree_api=None, **kw):
+    """Incremental update when possible, else (first sync, forced, any problem) the full tarball. Meta has mode/changes.
+    With units_dir, folders of it that the remote has and dest lacks are fetched afterwards (and listed as added)."""
+    meta = None
     if can_update(dest, repo):
         try:
-            return incremental(repo, dest, keep, **kw)
+            meta = incremental(repo, dest, keep, tree_api=tree_api, **kw)
         except SnapshotError as e:
             say(f"incremental update not possible ({e}); fetching the full tarball")
-    kw.pop("compare_fn", None)
-    return snapshot(repo, dest, keep, **kw)
+    if meta is None:
+        kw.pop("compare_fn", None)
+        meta = snapshot(repo, dest, keep, **kw)
+        return meta
+    if units_dir:
+        st = {"bytes": 0}
+        try:
+            added = top_up(repo, dest, keep, units_dir, max_mb=kw.get("max_mb"), api=tree_api, open_url=kw.get("open_url"), stats=st)
+        except SnapshotError as e:
+            say(f"folder top-up skipped ({e})")
+            added = []
+        if added:
+            meta = dict(meta, files=meta["files"] + len(added), downloaded_bytes=meta.get("downloaded_bytes", 0) + st["bytes"], mode="incremental" if meta.get("mode") == "unchanged" else meta.get("mode"))
+            ch = meta.get("changes") or {"added": [], "modified": [], "removed": []}
+            meta["changes"] = dict(ch, added=sorted(ch["added"] + added))
+    return meta

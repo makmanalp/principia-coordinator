@@ -21,8 +21,8 @@ BIG_MB = 300  # a source whose peak disk or download reaches this is "big": skip
 
 REMOTE = ["arxiv", "zbmath", "mo", "crossref", "s2", "openalex", "exa", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts"]
 LOCAL_GREP = ["library", "work", "notes"]  # always available (work/library, work/ memos, fetched notes)
-LOCAL_INDEXED = ["corpus", "fc", "oam", "sc", "aac", "stacks", "reservoir", "pa", "ccc", "md", "atlas"]  # need a sync
-SYNC_ORDER = ["fc", "oam", "sc", "pa", "ccc", "md", "atlas", "reservoir", "aac", "stacks", "corpus"]
+LOCAL_INDEXED = ["corpus", "fc", "oam", "fm", "sc", "aac", "stacks", "reservoir", "pa", "ccc", "md", "atlas"]  # need a sync
+SYNC_ORDER = ["fc", "oam", "fm", "sc", "pa", "ccc", "md", "atlas", "reservoir", "aac", "stacks", "corpus"]
 REMOTE_NEEDS_KEY = {"s2", "openalex", "exa"}
 
 
@@ -30,9 +30,9 @@ REMOTE_NEEDS_KEY = {"s2", "openalex", "exa"}
 def footprint(lit, s):
     """(paths to measure/age, stamp getter or None) for a locally synced source."""
     c = lit.CACHE
-    if s in ("fc", "oam"):
+    if s in ("fc", "oam", "fm"):
         from principia import ghsnap
-        d = lit.fc_dir() if s == "fc" else lit.oam_dir()
+        d = {"fc": lit.fc_dir, "oam": lit.oam_dir, "fm": lit.fm_dir}[s]()
         return [d], lambda: (lambda a: float("inf") if a is None else a)(ghsnap.age_days(d))
     if s == "sc":
         return [c / "sc"], None
@@ -83,6 +83,8 @@ def _exists(lit, s):
         return os.path.isdir(lit.fc_dir())
     if s == "oam":
         return os.path.isdir(lit.oam_dir())
+    if s == "fm":
+        return os.path.isdir(lit.fm_dir())
     ps, _ = footprint(lit, s)
     return bool(ps) and os.path.exists(str(ps[0]))
 
@@ -173,7 +175,7 @@ def coverage(lit, results, scope="all", now=None):
         if s in REMOTE_NEEDS_KEY and not lit.key_for(s):
             ns.append({"source": s, "reason": "no key", "fix": fix_for(s, "no-key"), "code": "no-key"})
         elif s in st and st[s]["state"] == "missing":
-            why = "clone missing" if s in ("fc", "oam") else "not synced"
+            why = "clone missing" if s in ("fc", "oam", "fm") else "not synced"
             ns.append({"source": s, "reason": why, "fix": fix_for(s), "code": "not-synced"})
         else:
             local = s in LOCAL_GREP or s in LOCAL_INDEXED
@@ -182,7 +184,7 @@ def coverage(lit, results, scope="all", now=None):
     stale = [{"source": s, "age_days": v["age_days"], "ttl_days": v["ttl_days"], "fix": fix_for(s)}
              for s, v in st.items() if v["state"] == "stale"]
     snaps = []
-    for s in ("fc", "oam"):
+    for s in ("fc", "oam", "fm"):
         if st[s]["state"] != "missing":
             snaps.append({"source": s, "age_days": st[s]["age_days"]})
     out = {"scanned": [{"source": s, "hits": n} for s, n in ran.items()], "not_scanned": ns, "stale": stale,
@@ -271,8 +273,8 @@ def _run_step(lit, s, say):
     import tarfile
     import urllib.error
     try:
-        if s in ("fc", "oam"):
-            msg = lit.fc_sync() if s == "fc" else lit.oam_sync()
+        if s in ("fc", "oam", "fm"):
+            msg = {"fc": lit.fc_sync, "oam": lit.oam_sync, "fm": lit.fm_sync}[s]()
             return not any(w in msg for w in ("refusing", "aborted", "failed", "not found")), msg
         if s == "sc":
             recs, changed = lit.sc_sync(say=say)

@@ -1,0 +1,74 @@
+{
+ "B1 k=6": {
+  "ntriples": 20000,
+  "degenerate": 0,
+  "duplicate": 20000,
+  "used": 0,
+  "classes": 1,
+  "columns": 64
+ },
+ "B1 k=7": {
+  "ntriples": 20000,
+  "degenerate": 0,
+  "duplicate": 20000,
+  "used": 0,
+  "classes": 1,
+  "columns": 128
+ },
+ "B1 k=8": {
+  "ntriples": 20000,
+  "degenerate": 0,
+  "duplicate": 20000,
+  "used": 0,
+  "classes": 1,
+  "columns": 256
+ },
+ "B5 k=6": {
+  "ntriples": 20000,
+  "degenerate": 35,
+  "duplicate": 19965,
+  "used": 0,
+  "classes": 7,
+  "columns": 64
+ },
+ "B5 k=7": {
+  "ntriples": 20000,
+  "degenerate": 35,
+  "duplicate": 19965,
+  "used": 0,
+  "classes": 7,
+  "columns": 128
+ },
+ "B5 k=8": {
+  "ntriples": 20000,
+  "degenerate": 35,
+  "duplicate": 19965,
+  "used": 0,
+  "classes": 7,
+  "columns": 256
+ },
+ "B7 k=6": {
+  "ntriples": 20000,
+  "degenerate": 35,
+  "duplicate": 19965,
+  "used": 0,
+  "classes": 7,
+  "columns": 64
+ },
+ "B7 k=7": {
+  "ntriples": 20000,
+  "degenerate": 35,
+  "duplicate": 19965,
+  "used": 0,
+  "classes": 7,
+  "columns": 128
+ },
+ "B7 k=8": {
+  "ntriples": 20000,
+  "degenerate": 35,
+  "duplicate": 19965,
+  "used": 0,
+  "classes": 7,
+  "columns": 256
+ }
+}

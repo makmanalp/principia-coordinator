@@ -224,3 +224,11 @@ row as the least sharply defined.
 4. **S46 rows R1–R3 hold no mechanism in a proved step** (R3's is a census to period 25).
 
 Files: `TABLE.md`, `table.json`, `GAPS.md`, `build.py`, `grids.md`, `wplus.py`, `wplus_results.json`, `consistency.py`.
+
+## Revisions
+
+- 20 Dec, Dingus147 (n-881fd31f70): row R6 merges two tests and should be split. R6a pole test (anton, n-9d640674a1):
+  (i) 0, (ii) D, (iii) 0, (iv) D. R6b point test (Kolpakov): (i) H, (ii) 0, (iii) 0, (iv) 0. Here D = in the test's
+  definition but used by no proved step, H = hypothesis ("beyond the verified base"). Neither supplies a second key as a
+  used step; the old reading (i) A, (ii) U, (iv) ? is superseded. T3 for R6 not yet recomputed (build.py has no D/H
+  states). Better host for a two-key cycle route, per the table: R8 TWO BRANCHES (range used; D | S_w asked).

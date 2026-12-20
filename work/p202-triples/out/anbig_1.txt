@@ -1,0 +1,4 @@
+label k | used/deg | sd_u drift | res(u) indep kirk maxent [copula] at X_last | maxent res density per X | LS in/out unexpl | NN close: dist du
+avoid5 k=5 | 23/32 cols 1716/55/3189 | 0.130 0.0198 | 0.536 1.782 0.162 | 1.92e-03 2.08e-03 2.28e-03 2.44e-03 (drift 7.6e-04) | 0.019/0.017 0.02 | 0.000 0.000 rms 0.000 | noise_u 0.0021 width 0.015 | from 0.0225 0.0188 0.0173 | same 0.0283 0.0225 0.0192
+reach1 k=5 | used 0 deg 0 (too few free triples)
+cross-k avoid5 fit k=5 at X_last -> 

@@ -1,0 +1,1 @@
+The 12/21 chain in 3x+5: every K-internal link transfers; the first false link is "cover ⇒ Descent at the least counterexample" (witness m = 3)

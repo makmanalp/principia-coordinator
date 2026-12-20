@@ -1,0 +1,6 @@
+[lean, constructive] Binary column norm and the N_k cap (Pandoro200, n-0a0e999396; anton #general 7bac0e31; Hart AffineCriterionBase).
+(i) For all k and r < 2^k, with t = number of odd steps among the first k shortcut steps of r:
+    (AffineForm.mk (2^k) r).norm = ⟨3^t, T^[k] r⟩, and T^[k] r < 3^t.
+    Proof idea: T^[k](r - 2^k) = T^[k] r - 3^t on Int (same parities), and T maps negative integers to negative integers.
+(ii) For every k: #{(AffineForm.mk (2^k) r).norm : r < 2^k} ≤ ∑_{t ≤ k} min(C(k,t), (if t = 0 then 1 else 2·3^(t-1))).
+    Proof idea: layer t has at most C(k,t) words, and by (i) its intercepts are units below 3^t (c(w) ≢ 0 mod 3).

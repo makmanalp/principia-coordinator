@@ -34,6 +34,13 @@ def ext(monkeypatch, tmp_path):
     return tmp_path / "ext"
 
 
+@pytest.fixture(autouse=True)
+def offline_api(monkeypatch):
+    def no(path, use_gh=None):
+        raise ghsnap.SnapshotError("offline in tests")
+    monkeypatch.setattr(ghsnap, "_api", no)
+
+
 def serve(monkeypatch, files, **kw):
     data = make_tar(files, **kw)
     urls = []
@@ -319,3 +326,79 @@ def test_suite_passes_with_low_real_disk(monkeypatch):
     monkeypatch.setattr(conftest, "_REAL_DISK_USAGE", lambda p: shutil._ntuple_diskusage(10**12, 10**12 - 10**9, 10**9))
     assert shutil.disk_usage(".").free >= 100 * 10**9
     assert lit_cover.disk_refusal("oam") is None
+
+
+# ---------------------------------------------------------------- regression: 20 Dec oam missed the Dec 19 folders
+class FakeRepo:
+    """Minimal GitHub API over {commit_sha: {path: bytes}}: commits, non-recursive trees (sha = content hash)."""
+    def __init__(self, commits):
+        import hashlib
+        self.h = lambda x: hashlib.sha1(repr(x).encode()).hexdigest()
+        self.commits, self.trees = commits, {}
+        self.top = {c: self.build(files) for c, files in commits.items()}
+
+    def build(self, files):
+        kids = {}
+        for p, data in files.items():
+            head, _, rest = p.partition("/")
+            kids.setdefault(head, {})[rest] = data
+        ents = []
+        for name, sub in kids.items():
+            if "" in sub:
+                ents.append({"path": name, "type": "blob", "sha": self.h(sub[""])})
+            else:
+                ents.append({"path": name, "type": "tree", "sha": self.build(sub)})
+        sha = self.h(sorted((e["path"], e["sha"]) for e in ents))
+        self.trees[sha] = ents
+        return sha
+
+    def api(self, path, use_gh=None):
+        parts = path.split("/")
+        if parts[3] == "commits":
+            c = parts[4] if parts[4] in self.commits else list(self.commits)[-1]  # HEAD/main -> newest
+            return {"sha": c, "commit": {"tree": {"sha": self.top[c]}}}
+        if parts[3] == "git":
+            return {"truncated": False, "tree": self.trees[parts[5]]}
+        raise AssertionError(path)
+
+
+def test_compare_cap_300_falls_back_to_trees_and_fetches_new_folder(monkeypatch, ext, capsys, new_dir):
+    d = first_oam(monkeypatch, ext)
+    new = dict(OAM0, **{"preprints/Tate-December-19-2026/build/main.tex": b"\\title{Tate}",
+                        "preprints/Tate-December-19-2026/README.md": b"r", "preprints/Tate-December-19-2026/paper.pdf": b"pdf",
+                        "lean/X.lean": b"x", "history.md": b"h2\n"})
+    repo = FakeRepo({OLD: OAM0, NEW: new})
+    monkeypatch.setattr(ghsnap, "_api", repo.api)
+    monkeypatch.setattr(ghsnap, "compare", fake_compare([{"filename": f"lean/x{i}.lean", "status": "added"} for i in range(300)]))
+    urls = serve_raw(monkeypatch, {k: v for k, v in new.items()})
+    assert lit.main(["oam", "--sync"]) == 0
+    out = capsys.readouterr().out
+    assert "incremental update to ffff111122" in out and "Tate (2026-12-19)" in out, out
+    assert (d / "preprints/Tate-December-19-2026/build/main.tex").read_bytes() == b"\\title{Tate}"
+    assert not (d / "preprints/Tate-December-19-2026/paper.pdf").exists() and not (d / "lean").exists()
+    assert len(urls) == 3  # main.tex, README.md, history.md
+
+
+def test_top_up_repairs_snapshot_that_claims_head_but_lacks_folder(monkeypatch, ext, capsys):
+    """The real 20 Dec state: snapshot.json said head, 4 folders were absent, compare said 'identical'."""
+    d = first_oam(monkeypatch, ext)
+    full = dict(OAM0, **{"preprints/BSD-December-19-2026/build/main.tex": b"\\title{BSD}"})
+    repo = FakeRepo({OLD: full})
+    monkeypatch.setattr(ghsnap, "_api", repo.api)
+    monkeypatch.setattr(ghsnap, "compare", lambda *a: {"status": "identical", "total_commits": 0, "files": []})
+    urls = serve_raw(monkeypatch, full, sha=OLD)
+    capsys.readouterr()
+    assert lit.main(["oam", "--sync"]) == 0
+    out = capsys.readouterr().out
+    assert "BSD (2026-12-19)" in out and len(urls) == 1, out
+    assert (d / "preprints/BSD-December-19-2026/build/main.tex").exists()
+    # second run: nothing missing, nothing fetched
+    urls.clear()
+    assert lit.main(["oam", "--sync"]) == 0
+    assert not urls and "new:" not in capsys.readouterr().out
+
+
+def test_compare_exactly_at_cap_is_treated_as_truncated():
+    files = [{"filename": f"a{i}.md", "status": "added"} for i in range(300)]
+    with pytest.raises(ghsnap.Truncated):
+        ghsnap.plan_changes("o/r", OLD, "HEAD", lambda r: r.endswith(".md"), fake_compare(files))

@@ -132,6 +132,31 @@ class Oam(CloneGrep):
                          url=f"{lit.OAM_REPO}/tree/{lit.OAM_BRANCH}/{unit}", extra={"lab": "OpenAI"})
 
 
+class Fm(CloneGrep):
+    """anthropics/formal-math (Apache-2.0; Lean projects with paper-to-Lean docs, e.g. vp-vnp): grep over a local md+tex
+    snapshot (~/.cache/principia/formal-math, a few MB; the Lean and pdfs are not kept). Records are one per project
+    folder, metadata only in the public index (full text stays local)."""
+    peak_mb, resident_mb, net_mb = 60, 10, 32
+    name = "fm"
+    holds = "Lean formalisation projects (README/docs text)"
+    record_kinds, trust = ("work/webpage",), "curated"
+    in_all = "always"
+
+    def records(self):
+        lit = _lit()
+        root = lit.fm_dir()
+        if not os.path.isdir(root):
+            return
+        seen = set()
+        for p in lit._fm_files(root):
+            unit, title = lit._fm_unit(os.path.relpath(p, root))
+            if unit in seen or unit == "README.md":
+                continue
+            seen.add(unit)
+            yield record("fm", unit, "work", "webpage", trust="curated", title=title,
+                         url=f"{lit.FM_REPO}/tree/{lit.FM_BRANCH}/{unit}", extra={"lab": "Anthropic"})
+
+
 # ---------------------------------------------------------------------- card files
 class Aac(CardFile):
     """Alpoge-Anonymous-Claude Lean results (math.mit.edu/~drew/alpoge-anon-claude; verified by Sutherland;
@@ -336,4 +361,4 @@ class Reservoir(CachedIndex):
                          extra={"stars": row[3] if len(row) > 3 else None})
 
 
-SOURCES = [Corpus, Fc, Oam, Reservoir, Pa, Ccc, Md, Atlas, Sc, Aac, Stacks]
+SOURCES = [Corpus, Fc, Oam, Fm, Reservoir, Pa, Ccc, Md, Atlas, Sc, Aac, Stacks]

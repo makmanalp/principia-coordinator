@@ -28,7 +28,7 @@ RELS = (
     "mentions",
     "bridges",
 )  # edge relations loaded by default (stacks formalizes/part_of are noise here)
-PAPER_SRC = {"corpus", "oam", "fc", "sc", "ccc", "md", "pa", "atlas", "aac"}
+PAPER_SRC = {"corpus", "oam", "fm", "fc", "sc", "ccc", "md", "pa", "atlas", "aac"}
 
 
 def edge_kind(rel: str, s_src: str, d_src: str) -> str:

@@ -1,0 +1,7 @@
+world 3x-1: cycles met from n < 2^16 (min: share) = {1: 0.3307, 5: 0.3232, 17: 0.3461}; basins = 3
+   reach1 column rank (lower bound): k=3: 7/8, k=4: 12/16, k=5: 21/32, k=6: 38/64, k=7: 69/128
+world 3x+5: cycles met from n < 2^16 (min: share) = {1: 0.1418, 5: 0.2, 19: 0.4959, 23: 0.0923, 187: 0.0322, 347: 0.0379}; basins = 6
+   reach1 column rank (lower bound): k=3: 8/8, k=4: 14/16, k=5: 24/32, k=6: 42/64, k=7: 74/128
+world 3x+1, label visits5 (2 colours): column rank (lower bound): k=3: 7/8, k=4: 12/16, k=5: 21/32, k=6: 38/64, k=7: 69/128
+control, constant label k=6: 1
+control, label [5 | n] k=6: 5

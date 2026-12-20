@@ -59,7 +59,8 @@ Status: **lit** wired in · **cand** candidate, not yet assessed · **skip** ass
 ## AI-produced mathematics (unrefereed; label provenance)
 | source | url | status | notes |
 |---|---|---|---|
-| openai/math | github.com/openai/math | lit `oam` | sparse clone, 12 h refresh |
+| openai/math | github.com/openai/math | lit `oam` | md/tex snapshot, 12 h refresh; every `preprints/` folder is checked against the remote tree, so new folders always arrive (not just what the compare API lists) |
+| anthropics/formal-math | github.com/anthropics/formal-math | lit `fm` | md/tex snapshot (Lean not kept), local grep, CURIE `fm:<project>`; full text local only |
 | ProofAtlas | proofatlas.ai | lit `pa` | Mazur; sitemap index, pages cached |
 | Hexagon | hexagonmath.org | lit `hex` | AI-provenance labels |
 | rStation | rstation.ai | lit `rst` | read-only |

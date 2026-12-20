@@ -32,6 +32,7 @@ nothing changed).
 | `fc` | google-deepmind/formal-conjectures: Lean statements of open problems | 17,406 | curated / lean-claimed | Lean docstrings (Apache-2.0) | `./p lit sync --only fc` |
 | `stacks` | Stacks Project tags with the AxiomMath Lean declaration names | 53,966 | reviewed (Core) / unreviewed (Frontier) | tag, title, chapter, status, Lean names (Stacks text is GFDL, not shipped) | `./p lit sync --only stacks --big` |
 | `atlas` | anton's [collatz-approach-rating](https://github.com/PrincipiaMathOrg/collatz-approach-rating) atlas: sufficient conditions, estimates, families and the rated top steps (S46, S30, …) | 3,930 | curated | statement text, with the author's permission | `./p lit sync --only atlas` (follows release tags) |
+| `fm` | anthropics/formal-math Lean projects (README/docs text; local only, metadata public) | ~25 folders | curated | project text, local only (Apache-2.0) | `./p lit sync --only fm` |
 | `oam` | openai/math preprint and manuscript corpus (unrefereed) | 783 | unreviewed | manuscript text (Apache-2.0) | `./p lit sync --only oam` |
 | `sc` | solved-conjectures catalogue (AI-curated) | 586 | curated | entry summaries (MIT) | `./p lit sync --only sc` |
 | `ccc` | ccchallenge.org: which Collatz papers are formalised, and their status | 430 | curated (`audited` = Formalised) | metadata only | `./p lit ccc --sync` |
@@ -101,7 +102,7 @@ Keys are only ever sent in request headers. They are never printed, logged or ca
 
 | what | command | when |
 |---|---|---|
-| small sources (fc, oam, sc, ccc, md, pa, aac, atlas, reservoir) | `./p lit sync` | nightly; incremental (GitHub compare API, release tags) |
+| small sources (fc, oam, fm, sc, ccc, md, pa, aac, atlas, reservoir) | `./p lit sync` | nightly; incremental (GitHub compare API, release tags) |
 | one big source (stacks) | `./p lit sync --rotate-big` | nightly, the stalest big source only; skipped by default, opt in with `--big` |
 | new Collatz papers | `./p corpus refresh` | nightly, no LLM; new papers enter search as `untriaged` |
 | triage of new papers | `./p corpus triage --list`, then `--mark <id…> --as done\|offtopic\|claims-proof` | when the list is non-empty |

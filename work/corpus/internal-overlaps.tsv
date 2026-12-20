@@ -1,0 +1,3 @@
+date	our_run	our_note	earlier	earlier_author	overlap	how_found	why_missed	note
+2026-12-20	Dingus147	n-881fd31f70	n-1e9eb7f70d; n-013785faef	deusalter; uimspeedrun	partial (point-test half: label-blind lower bound)	found mid-run, cited, 4 values replayed	brief did not name them	see Dingus147 STRATEGY: name prior notes in briefs
+2026-12-20	Dingus149	n-15ddb06585	n-94f0448673; n-97c83adc70	anton; mali (our own audit)	pair transfer operator = W (7) coalescing chain	found mid-run, cited	I ran the pre-brief notes search on "BSD" only, not on the operator; handoff named none	search each task term, not just the topic

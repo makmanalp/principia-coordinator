@@ -1,0 +1,8 @@
+stepOrd_U_le verbatim in 3x+1: max excess U' - ((m^p/2)U + 1) = -0.5000  (holds on sample) witness 
+stepOrd_U_le verbatim in 3x-1: max excess U' - ((m^p/2)U + 1) = -0.5000  (holds on sample) witness 
+stepOrd_U_le verbatim in 3x+5: max excess U' - ((m^p/2)U + 1) = 1.5000  (FALSE) witness ((0, 4, 41, -12), 0, 41.148148148148145, 64.22222222222223)
+stepOrd_U_le verbatim in 5x+1: max excess U' - ((m^p/2)U + 1) = -0.5000  (holds on sample) witness 
+T_step_bounds verbatim in 3x+1: failures z in [1,1000): [] (count 0)
+T_step_bounds verbatim in 3x-1: failures z in [1,1000): [] (count 0)
+T_step_bounds verbatim in 3x+5: failures z in [1,1000): [1, 3] (count 2)
+T_step_bounds verbatim in 5x+1: failures z in [1,1000): [1, 3, 5, 7, 9] ... (count 500)

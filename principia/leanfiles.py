@@ -7,6 +7,7 @@
   lean decls <path|stem> [--kind theorem,def,...]  one line per declaration: line kind qualified-name signature
   lean show <path|stem> <decl> [--max-lines N]     one declaration's body (default 80 lines)
   lean imports <path|stem>                         the file's `import` lines
+  lean deps <decl> [--rdeps|--compare A B|--export F]   source-level dependency graph (principia/leandeps.py)
   lean grep <regex> [--fixed] [--files GLOB] [--fetch] [--limit N] [--max N]   grep cached files (--fetch downloads the
                                                    matching ones first, at most --limit, politely paced)
 """
@@ -127,9 +128,16 @@ def text_of(name, files=None):
 _MODS = r"(?:(?:private|protected|noncomputable|partial|unsafe|nonrec|scoped|local)\s+)*"
 DECL = re.compile(r"^(?:@\[[^\]]*\]\s*)*" + _MODS + r"(?:class\s+(?=inductive|abbrev|structure))?"
                   r"(" + "|".join(KINDS) + r")\b\s*([^\s:({\[⦃]*)")
+DECL_NAME = re.compile(r"([^\s:({\[⦃]+)")
 NS = re.compile(r"^namespace\s+(\S+)")
 SEC = re.compile(r"^section\b\s*(\S*)")
 END = re.compile(r"^end\b\s*(\S*)")
+# top-level commands that end a declaration body (`#print axioms` after a theorem is not part of it)
+CMD = re.compile(
+    r"^(?:#\w+|example\b|open\b|set_option\b|attribute\b|variable\b|universe\b|export\b|"
+    r"(?:(?:private|scoped|local|noncomputable)\s+)*(?:open|section)\b|"
+    r"(?:local\s+|scoped\s+)?(?:notation|infix|infixl|infixr|prefix|postfix|macro|syntax)\b)"
+)
 
 
 def strip_comments(lines):
@@ -184,9 +192,20 @@ def parse(text):
                 stack.pop()
             breaks.append(i)
             continue
+        if CMD.match(c) and not DECL.match(c):
+            breaks.append(i)
+            continue
         m = DECL.match(c)
         if m:
             kind, name = m.group(1), m.group(2).rstrip(":")
+            if not name and not c[m.end():].strip():
+                # the name sits on the next non-blank line (`theorem\n  foo_bar ...`)
+                j = i + 1
+                while j < len(code) and not code[j].strip():
+                    j += 1
+                nm = DECL_NAME.match(code[j].strip()) if j < len(code) else None
+                if nm:
+                    name = nm.group(1).rstrip(":")
             prefix = ".".join(s[1] for s in stack if s[0] == "ns")
             if name.startswith("_root_."):
                 q = name[7:]
@@ -196,6 +215,7 @@ def parse(text):
             decls.append({"line": i + 1, "kind": kind, "name": name or "(anonymous)", "qname": q or "(anonymous)",
                           "sig": sig, "_i": i})
             breaks.append(i)
+    breaks.extend(i for i, ln in enumerate(lines) if ln.startswith("/-!"))  # module docs
     breaks.sort()
     for d in decls:
         s = d["_i"]
@@ -372,6 +392,8 @@ def build_parser():
     x = s.add_parser("imports"); x.add_argument("name"); x.set_defaults(fn=cmd_imports)
     x = s.add_parser("grep"); x.add_argument("regex"); x.add_argument("--files"); x.add_argument("--fixed", action="store_true", help="match the text literally, not as a regex"); x.add_argument("--fetch", action="store_true")
     x.add_argument("--limit", type=int, default=25); x.add_argument("--max", type=int, default=60); x.set_defaults(fn=cmd_grep)
+    from principia import leandeps
+    leandeps.add_parser(s)
     return p
 
 

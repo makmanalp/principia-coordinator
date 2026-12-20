@@ -1,0 +1,2 @@
+Posted version (canonical): n-15ddb06585 with one erratum; this local draft predates three small wording fixes in 5(b)-(d).
+Note (20 Dec, Pandoro201): pairchain's relative chain loses which coin is which bit of n, so per-n 'merged' status needs both full forms. survivors_bad.py only uses the survivor COUNT (correct) and per-n labels computed directly, so its 0.4 figure is unaffected (Dingus151 got 0.38 independently).

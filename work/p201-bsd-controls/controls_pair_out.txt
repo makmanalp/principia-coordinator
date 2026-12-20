@@ -1,0 +1,29 @@
+map/reduce: 27 cells, 27 chunks, peak RSS per cell 94 MB (5x+1)
+control    row       world          verdict first witness
+collatz    0         collatz        holds
+w-1        1,12,16   3x+-1          blind   failed = 1137 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w-1, n=2: arms 35 and 43 have different fates, 5 vs 1
+w5         1,2,12,18 3x+5           blind   failed = 1466 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w5, n=2: arms 35 and 43 have different fates, 5 vs 19
+w-5        1         3x+-5          blind   failed = 800 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w-5, n=2: arms 35 and 43 have different fates, 25 vs -4
+w7         1,15,17   3x+7           blind   failed = 572 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w7, n=2: arms 35 and 43 have different fates, 7 vs 5
+w-7        1         3x+-7          blind   failed = 572 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w-7, n=2: arms 35 and 43 have different fates, 35 vs -20
+w11        1         3x+11          blind   failed = 935 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w11, n=5: arms 83 and 91 have different fates, 13 vs 1
+w-11       1         3x+-11         blind   failed = 772 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w-11, n=2: arms 35 and 43 have different fates, 19 vs -16
+w13        1         3x+13          blind   failed = 1465 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w13, n=1: arms 19 and 27 have different fates, 131 vs 1
+w-13       1         3x+-13         blind   failed = 307 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w-13, n=5: arms 83 and 91 have different fates, -8 vs 65
+w31        1,17      3x+31          blind   failed = 129 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w31, n=9: arms 147 and 155 have different fates, 13 vs 31
+w37        1,17      3x+37          blind   failed = 1276 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w37, n=2: arms 35 and 43 have different fates, 19 vs 23
+w233       1         3x+233         blind   failed = 1108 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w233, n=2: arms 35 and 43 have different fates, 5 vs 919
+w269       1         3x+269         blind   failed = 1721 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w269, n=1: arms 19 and 27 have different fates, 55 vs 323
+w-139      1         3x+-139        blind   failed = 715 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world w-139, n=8: arms 131 and 139 have different fates, -6422 vs 139
+5x+1       5         5x+1           blind   failed = 199 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world 5x+1, n=1: arms 19 and 27 have different fates, 1 vs 17
+matthews   6         matthews-example holds
+ouroboros  7         ouroboros      blind   failed = 12 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world ouroboros, n=12: arms 195 and 203 have different fates, 1 vs 5
+planted3   4,11      planted3^1     blind   failed = 1333 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world planted3, n=1: arms 19 and 27 have different fates, 1 vs 'div'
+planted3pow 4,11      collatz        blind   failed = 4 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world planted3pow, n=1: arms 19 and 27 have different fates, 1 vs 'div'
+plant5     13,19     collatz        blind   failed = 213 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world plant5, n=4: arms 67 and 75 have different fates, 5 vs 1
+visits5    13        collatz        blind   failed = 213 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world visits5, n=4: arms 67 and 75 have different fates, True vs False
+planted341 23        collatz        blind   failed = 129 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world planted341, n=14: arms 227 and 235 have different fates, 'pending' vs 1
+mod5-w5    14        3x+5           blind   failed = 800 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world mod5-w5, n=2: arms 35 and 43 have different fates, True vs False
+pm17-w-1   19        3x+-1          blind   failed = 1207 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world pm17-w-1, n=2: arms 35 and 43 have different fates, (5, None) vs (1, None)
+pm5-w-1    19        3x+-1          blind   failed = 1204 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world pm5-w-1, n=1: arms 19 and 27 have different fates, (5, 7) vs (5, 27)
+pm23-w5    19        3x+5           blind   failed = 1478 of 2000 arm pairs with different fates (not a test of agreement with ray P); first: world pm23-w5, n=2: arms 35 and 43 have different fates, (5, None) vs (19, None)

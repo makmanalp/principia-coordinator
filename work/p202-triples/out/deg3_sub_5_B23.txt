@@ -1,0 +1,7 @@
+label k | used/deg | sd_u drift | res(u) indep kirk maxent [copula] at X_last | maxent res density per X | LS in/out unexpl | NN close: dist du
+B23 k=6 | 42/64 cols 8920/5/11075 | 0.170 0.0125 | 0.214 0.229 0.021 | 3.74e-04 3.95e-04 4.34e-04 4.72e-04 (drift 2.3e-04) | 0.008/0.005 0.00 | 0.004 0.003 rms 0.005 | noise_u 0.0049 width 0.008 | from 0.0079 0.0067 0.0055 | same 0.0281 0.0153 0.0082
+B23 k=7 | 74/128 cols 15361/1/4638 | 0.158 0.0124 | 0.201 0.214 0.023 | 4.03e-04 4.27e-04 4.69e-04 5.10e-04 (drift 2.4e-04) | 0.008/0.005 0.00 | 0.004 0.003 rms 0.005 | noise_u 0.0048 width 0.008 | from 0.0066 0.0076 0.0049 | same 0.0281 0.0151 0.0080
+B23 k=8 | 133/256 cols 18559/2/1439 | 0.149 0.0125 | 0.191 0.182 0.024 | 4.05e-04 4.26e-04 4.71e-04 5.16e-04 (drift 2.4e-04) | 0.008/0.005 0.00 | 0.005 0.003 rms 0.005 | noise_u 0.0048 width 0.008 | from 0.0070 0.0054 0.0047 | same 0.0286 0.0148 0.0079
+cross-k B23 fit k=6 at X_last -> k7:0.005 k8:0.005
+cross-k B23 fit k=7 at X_last -> k6:0.005 k8:0.005
+cross-k B23 fit k=8 at X_last -> k6:0.005 k7:0.005

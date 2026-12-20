@@ -1,0 +1,35 @@
+literal relMergeStep 3x+1: box h<=8, |b|<=400: 7209 states, non-terminating = 0, max merge time among terminating = 31
+literal relMergeStep 3x-1: box h<=8, |b|<=400: 7209 states, non-terminating = 7024, max merge time among terminating = 9
+   from (0, -400): cycle [(0, 1), (1, 1)]
+   from (0, -399): cycle [(0, 1), (1, 1)]
+   from (0, -398): cycle [(0, 1), (1, 1)]
+literal relMergeStep 3x+5: box h<=8, |b|<=400: 7209 states, non-terminating = 5760, max merge time among terminating = 29
+   from (0, -399): cycle [(0, 1), (1, 4), (1, 2), (1, 1), (0, 2)]
+   from (0, -398): cycle [(0, 1), (1, 4), (1, 2), (1, 1), (0, 2)]
+   from (0, -397): cycle [(0, 2), (0, 1), (1, 4), (1, 2), (1, 1)]
+literal relMergeStep 5x+1: box h<=8, |b|<=400: 7209 states, non-terminating = 3867, max merge time among terminating = 40
+   from (0, -400): cycle [(1, 3), (0, 1)]
+   from (0, -398): cycle [(1, 3), (0, 1)]
+   from (0, -397): cycle [(1, 3), (0, 1)]
+conjugated relMergeStep 3x-1: box h<=8, |b|<=400: 7209 states, non-terminating = 0, max merge time among terminating = 31
+drift 3x+1: (sqrt(1/2)+sqrt(3/2))/2 = 0.965926; large-U states: avg-over-bits sqrt(U')/sqrt(U) min 0.707107 max 0.965926  -> contraction YES
+drift 3x-1: (sqrt(1/2)+sqrt(3/2))/2 = 0.965926; large-U states: avg-over-bits sqrt(U')/sqrt(U) min 0.707107 max 0.965926  -> contraction YES
+drift 3x+5: (sqrt(1/2)+sqrt(3/2))/2 = 0.965926; large-U states: avg-over-bits sqrt(U')/sqrt(U) min 0.707107 max 0.965926  -> contraction YES
+drift 5x+1: (sqrt(1/2)+sqrt(5/2))/2 = 1.144123; large-U states: avg-over-bits sqrt(U')/sqrt(U) min 0.707107 max 1.144123  -> contraction NO
+witness 3x+5: g = 1_(5|x) is T5-invariant on [0,1e5) (FinDefect g 0); adjChanges on [X,2X), X=16384: 6554 = 0.4000 X
+  k=3: pairs r<r' with r=r' mod 5: 3, with distinct 3x+5 norms: 3; max P/Q discrepancy on [X/4,4X]: 0; e.g. (0, 5): norms (1, 0) vs (9, 10)
+  k=4: pairs r<r' with r=r' mod 5: 18, with distinct 3x+5 norms: 16; max P/Q discrepancy on [X/4,4X]: 0; e.g. (0, 5): norms (1, 0) vs (9, 5)
+  k=5: pairs r<r' with r=r' mod 5: 87, with distinct 3x+5 norms: 78; max P/Q discrepancy on [X/4,4X]: 0; e.g. (0, 5): norms (1, 0) vs (27, 10)
+  k=6: pairs r<r' with r=r' mod 5: 378, with distinct 3x+5 norms: 351; max P/Q discrepancy on [X/4,4X]: 0; e.g. (0, 5): norms (1, 0) vs (27, 5)
+  k=7: pairs r<r' with r=r' mod 5: 1575, with distinct 3x+5 norms: 1499; max P/Q discrepancy on [X/4,4X]: 0; e.g. (0, 5): norms (1, 0) vs (81, 10)
+  k=8: pairs r<r' with r=r' mod 5: 6426, with distinct 3x+5 norms: 6222; max P/Q discrepancy on [X/4,4X]: 0; e.g. (0, 5): norms (1, 0) vs (81, 5)
+game 3x+1: region h<=12, |b|<=6000; box h<=6, |b|<=60: 787 states, can reach (0,0): 787, not reached: 0
+game 3x-1: region h<=12, |b|<=6000; box h<=6, |b|<=60: 787 states, can reach (0,0): 787, not reached: 0
+game 3x+5: region h<=12, |b|<=6000; box h<=6, |b|<=60: 787 states, can reach (0,0): 163, not reached: 624  e.g. [(0, 1), (0, 2), (0, 3), (0, 4), (0, 6), (0, 7)]
+   of the unreached, offset not = 0 mod 5: 624 (mod-5 invariant predicts all with 5 not| b)
+   box states with 5 not| b that DO reach (0,0): 0
+game 5x+1: region h<=12, |b|<=6000; box h<=6, |b|<=60: 787 states, can reach (0,0): 786, not reached: 1  e.g. [(6, 0)]
+table 3x+1: 20000 random arm states x 2 bits, mismatches = 0
+table 3x-1: 20000 random arm states x 2 bits, mismatches = 0
+table 3x+5: 20000 random arm states x 2 bits, mismatches = 0
+table 5x+1: 20000 random arm states x 2 bits, mismatches = 0

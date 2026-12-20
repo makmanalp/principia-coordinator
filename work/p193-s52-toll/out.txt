@@ -1,0 +1,8 @@
+
+3x+1: every 2^b-1, 1<=b<=3000, reaches 1 (max steps/b = 13.40 at b=5)
+pairing lemma (b odd: 2^b-1 ~ 2^(b+1)-1, meet after b+2 steps) checked b<200
+3x+5: class-of-1 key 1; least rejected m=3; least price Z=1 (at n=3); first rejected 2^j-d: j=3 (3); rejected unit share (n<=20000) 0.824; 3^b-d rejected for 230/299 b<=300 (first b=3)
+3x-1: class-of-1 key 1; least rejected m=5; least price Z=1 (at n=5); first rejected 2^j-d: j=2 (5); rejected unit share (n<=20000) 0.673; 3^b-d rejected for 217/300 b<=300 (first b=2)
+3x+11: class-of-1 key 1; least rejected m=3; least price Z=1 (at n=5); first rejected 2^j-d: j=4 (5); rejected unit share (n<=20000) 0.779; 3^b-d rejected for 273/298 b<=300 (first b=4)
+3x+13: class-of-1 key 1; least rejected m=19; least price Z=1 (at n=19); first rejected 2^j-d: j=5 (19); rejected unit share (n<=20000) 0.485; 3^b-d rejected for 94/298 b<=300 (first b=5)
+3x+7: class-of-1 key 5; least rejected m=None; least price Z=None (at n=None); first rejected 2^j-d: j=None (None); rejected unit share (n<=20000) 0.000; 3^b-d rejected for 0/299 b<=300 (first b=None)

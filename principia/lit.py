@@ -897,16 +897,16 @@ def oam_keep(rel):
     return rel.endswith(OAM_TEXT) and not rel.startswith("lean/") and "/verification/" not in rel
 
 
-def _snapshot_sync(label, d, repo, keep, max_mb, free_floor_gb=None):
+def _snapshot_sync(label, d, repo, keep, max_mb, free_floor_gb=None, units_dir=None):
     """Replace the local snapshot of `repo` in d (one status line). The old copy (a legacy git clone too) stays until the
     new one is complete; then it is deleted. Disk need is checked by lit_cover before the step, not here."""
     from principia import ghsnap
-    if os.path.basename(d) not in ("formal-conjectures", "openai-math"):  # we only ever replace our own cache dirs
+    if os.path.basename(d) not in ("formal-conjectures", "openai-math", "formal-math"):  # we only ever replace our own cache dirs
         return f"{label}: refusing to replace {d}"
     legacy = os.path.isdir(os.path.join(d, ".git"))
     notes = []
     try:
-        m = ghsnap.refresh(repo, d, keep, max_mb=max_mb, say=notes.append)
+        m = ghsnap.refresh(repo, d, keep, max_mb=max_mb, say=notes.append, units_dir=units_dir)
     except ghsnap.SnapshotError as e:
         return f"{label}: sync failed: {e}"
     head = f"{label}: " + {"incremental": "incremental update to", "unchanged": "unchanged at"}.get(m.get("mode"), "snapshot")
@@ -924,6 +924,8 @@ def _snapshot_sync(label, d, repo, keep, max_mb, free_floor_gb=None):
 
 def snapshot_news(label, ch):
     """Short names of what is new: oam manuscripts (preprint folders with no kept file before), fc new files."""
+    if label == "fm":
+        return sorted({r.split("/")[0] for r in ch["added"] if "/" in r})
     if label == "oam":
         units = {}
         for rel in ch["added"]:
@@ -1037,7 +1039,7 @@ def src_fc(q, n, o):
 
 OAM_REPO = "https://github.com/openai/math"
 OAM_BRANCH = "main"
-OAM_MAX_MB = 150  # working tree (without .git)
+OAM_MAX_MB = 200  # working tree (without .git)
 OAM_TEXT = (".md", ".tex")
 OAM_DATE = re.compile(r"^(.*?)-((?:January|February|March|April|May|June|July|August|September|October|November|December)"
                       r"-\d{1,2}-\d{4})$")
@@ -1050,7 +1052,7 @@ def oam_dir():
 
 def oam_sync():
     """Snapshot openai/math: md + tex only. First sync streams the ~1 GB tarball; later ones fetch only changed files."""
-    return _snapshot_sync("oam", oam_dir(), "openai/math", oam_keep, OAM_MAX_MB)
+    return _snapshot_sync("oam", oam_dir(), "openai/math", oam_keep, OAM_MAX_MB, units_dir="preprints")
 
 
 def _oam_files(root):
@@ -1146,6 +1148,75 @@ def src_oam(q, n, o):
         h = hit("oam", title, id=f"{rel}:{ln}", url=url, snippet=snip, year=date[:4] or None)
         h["date"] = date
         out.append(h)
+    return out
+
+
+FM_REPO = "https://github.com/anthropics/formal-math"
+FM_BRANCH = "main"
+FM_MAX_MB = 60  # md + tex working tree (the repo is ~32 MB, mostly Lean we do not keep)
+FM_TEXT = (".md", ".tex")
+
+
+def fm_dir():
+    return os.path.join(ext_dir(), "formal-math")
+
+
+def fm_keep(rel):
+    """anthropics/formal-math: md + tex only (project READMEs and docs); never the Lean (6.5k files), pdf or json."""
+    return rel.endswith(FM_TEXT) and not rel.startswith(".")
+
+
+def fm_sync():
+    """Snapshot anthropics/formal-math (~32 MB tarball, md/tex kept). Local only: full text is never published."""
+    return _snapshot_sync("fm", fm_dir(), "anthropics/formal-math", fm_keep, FM_MAX_MB, units_dir=None)
+
+
+def _fm_files(root):
+    for dp, dn, fns in os.walk(root):
+        dn[:] = sorted(x for x in dn if not x.startswith("."))
+        for fn in sorted(fns):
+            if fn.endswith(FM_TEXT):
+                yield os.path.join(dp, fn)
+
+
+def _fm_unit(rel):
+    """Unit key and title for a repo-relative path: one unit per top-level project folder (vp-vnp, zeta23, ...)."""
+    top = rel.split("/")[0]
+    return (top, top) if "/" in rel else ("README.md", "formal-math")
+
+
+def src_fm(q, n, o):
+    root = fm_dir()
+    if not os.path.isdir(root):
+        raise Unavailable("fm: no local snapshot; run `./p lit sync --only fm` first (md/tex snapshot, small)", "no-clone")
+    autosync("fm", root)
+    terms = terms_of(q)
+    need = _need(terms)
+    best = {}
+    for fp in _fm_files(root):
+        try:
+            text = pathlib.Path(fp).read_text(errors="replace")
+        except OSError:
+            continue
+        low = text.lower()
+        rel = os.path.relpath(fp, root).replace(os.sep, "/")
+        key, title = _fm_unit(rel)
+        found = {t for t in terms if t in low or t in rel.lower()}
+        if len(found) < need:
+            continue
+        m = re.search(r"^#+\s+(.+)$", text, re.M)
+        w = len(found) + 0.5 * sum(1 for t in terms if t in title.lower()) \
+            + min(0.4, 0.05 * sum(low.count(t) for t in terms)) + (0.1 if rel.endswith("README.md") else 0)
+        ln, snip = 1, m.group(1) if m else ""
+        for i, line in enumerate(text.splitlines(), 1):
+            if any(t in line.lower() for t in terms):
+                ln, snip = i, re.sub(r"\s+", " ", line).strip()[:300]
+                break
+        if key not in best or w > best[key][0]:
+            best[key] = (w, rel, ln, title + (f": {m.group(1)}" if m and key != rel else ""), snip)
+    out = []
+    for w, rel, ln, title, snip in sorted(best.values(), key=lambda x: (-x[0], x[1]))[:n]:
+        out.append(hit("fm", title, id=f"{rel}:{ln}", url=f"{FM_REPO}/blob/{FM_BRANCH}/{urllib.parse.quote(rel)}#L{ln}", snippet=snip))
     return out
 
 
@@ -3039,7 +3110,7 @@ def src_corpus(q, n, o):
 
 SOURCES = {"arxiv": src_arxiv, "zbmath": src_zbmath, "mo": _stackexchange("mathoverflow", "mo"),
            "mse": _stackexchange("math", "mse"), "oeis": src_oeis, "crossref": src_crossref, "loogle": src_loogle,
-           "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam,
+           "leansearch": src_leansearch, "fc": src_fc, "oam": src_oam, "fm": src_fm,
            "reservoir": src_reservoir, "pa": src_pa, "ccc": src_ccc, "md": src_md, "atlas": src_atlas, "sc": src_sc, "aac": src_aac, "stacks": src_stacks, "hex": src_hex, "rst": src_rst, "anon": src_anon, "gh": src_gh, "ghrepo": src_ghrepo, "tc": src_tc, "axiom": src_axiom, "palomar": src_palomar, "lts": src_lts, "s2": src_s2, "openalex": src_openalex, "exa": src_exa,
            "cites": src_cites, "refs": src_refs, "corpus": src_corpus}
 OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "repo", "owner", "ext", "status", "since", "sort", "tag", "topic", "lang", "date_from", "date_to")
@@ -3052,7 +3123,7 @@ OPT_KEYS = ("msc", "years", "recs", "cites", "snippets", "anon", "problem", "rep
 # search means the same by "phrase" and -word, so those two stay; arXiv keeps phrases (its words_of reads them).
 RAW_QUERY = {"loogle"}
 GH_QUERY = {"gh", "tc", "axiom", "ghrepo"}
-LOCAL_QUERY = {"fc", "oam", "pa", "ccc", "md", "atlas", "sc", "aac", "stacks", "corpus"}
+LOCAL_QUERY = {"fc", "oam", "fm", "pa", "ccc", "md", "atlas", "sc", "aac", "stacks", "corpus"}
 
 
 LEAN_LIVE = ["loogle", "leansearch"]  # added to `lit all` when the query asks for a Lean declaration (principia.intent)
@@ -3105,7 +3176,7 @@ def _search(source, q, n, opts, refresh):
         _se_backoff_check()
     if source in GH_FALLBACK and not os.path.isdir((fc_dir if source == "fc" else oam_dir)()):
         return cached(source, q, dict(o, n=n, via="gh"), lambda: gh_fallback(source, q, n), refresh=refresh)
-    if source in ("fc", "oam", "pa", "ccc", "md", "atlas", "sc", "aac", "stacks", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
+    if source in ("fc", "oam", "fm", "pa", "ccc", "md", "atlas", "sc", "aac", "stacks", "corpus"):  # local grep of a clone that --sync changes: a cache would only go stale
         return fn(q, n, o)
     params = dict(o, n=n)
     params.pop("anon", None)
@@ -3658,6 +3729,8 @@ def ready(source):
         return "key configured" if key_for(source) else "no key configured"
     if source == "fc":
         return "keyless, local snapshot " + (_snap_age("fc", fc_dir()) if os.path.isdir(fc_dir()) else "missing (lit sync --only fc)")
+    if source == "fm":
+        return "keyless, local snapshot " + (_snap_age("fm", fm_dir()) if os.path.isdir(fm_dir()) else "missing (lit sync --only fm)")
     if source == "oam":
         return "keyless, local snapshot " + (_snap_age("oam", oam_dir()) if os.path.isdir(oam_dir()) else "missing (lit sync --only oam)")
     if source in LABELS:
@@ -3913,7 +3986,7 @@ def new_papers(av):
 
 def local_ran_groups(no_notes=False):
     """Names of the local grep groups a search scans (library, work memos, fetched notes, fc/oam clones when present)."""
-    return ["library"] + ([] if no_notes else ["work", "notes"]) + [n for n, d in (("fc", fc_dir), ("oam", oam_dir)) if os.path.isdir(d())]
+    return ["library"] + ([] if no_notes else ["work", "notes"]) + [n for n, d in (("fc", fc_dir), ("oam", oam_dir), ("fm", fm_dir)) if os.path.isdir(d())]
 
 
 def litsrc_dispatch():
@@ -4295,12 +4368,12 @@ def main(argv=None):
                 return 1
             print(f"md: indexed {len(recs)} results from {MD}/sitemap.xml ({st['fetched']} fetched, {st['failed']} failed)")
             return 0
-        if a.source not in ("fc", "oam"):
-            print("lit: --sync applies to the fc, oam, pa, ccc, md, rst, atlas, sc, aac and stacks sources only", file=sys.stderr)
+        if a.source not in ("fc", "oam", "fm"):
+            print("lit: --sync applies to the fc, oam, fm, pa, ccc, md, rst, atlas, sc, aac and stacks sources only", file=sys.stderr)
             return 2
         from principia import lit_cover
         need = lit_cover.disk_refusal(a.source)
-        msg = need or (fc_sync() if a.source == "fc" else oam_sync())
+        msg = need or {"fc": fc_sync, "oam": oam_sync, "fm": fm_sync}[a.source]()
         print(msg)
         return 1 if ("refusing" in msg or "aborted" in msg or "failed" in msg or "not found" in msg) else 0
     if a.source == "audit":
@@ -4418,7 +4491,7 @@ def main(argv=None):
             hid_lines.append(hidden_line({f"{k}": v for k, v in lhid.items()}, f"lit local {q!r}", "more (local)"))
         srcs = [x for x in a.sources.split(",") if x != "corpus"] if a.sources else (
             ALL_DEFAULT + [s for s in ALL_KEYED if key_for(s)]
-            + ["fc", "oam", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc", "aac", "stacks"]  # fc/oam: local clone if present, else one gh call each
+            + ["fc", "oam", "fm", "hex", "rst", "tc", "axiom", "ghrepo", "palomar", "lts", "sc", "aac", "stacks"]  # fc/oam: local clone if present, else one gh call each
             + (["reservoir"] if reservoir_index(load=False) else []) + (["pa"] if pa_index(load=False) else [])
             + (["ccc"] if ccc_index(load=False) else []) + (["md"] if md_index(load=False) else []))
         if not a.sources and lean_intent(q):  # a Lean-declaration query: the Lean search engines join the fan-out

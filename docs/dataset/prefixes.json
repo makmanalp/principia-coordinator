@@ -78,6 +78,13 @@
    "resolver": "https://github.com/openai/math/tree/main/preprints/{}"
   },
   {
+   "prefix": "fm",
+   "kind": "manifestation",
+   "meaning": "an anthropics/formal-math project folder",
+   "example": "fm:vp-vnp",
+   "resolver": "https://github.com/anthropics/formal-math/tree/main/{}"
+  },
+  {
    "prefix": "palomar",
    "kind": "manifestation",
    "meaning": "a Palomar registry entry (date and serial)",

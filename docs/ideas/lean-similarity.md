@@ -1,0 +1,17 @@
+# Lean similarity: finding shared subsets of proofs (user idea, 20 Dec)
+
+Compare two Lean blobs at the Lean level (not terms-as-text) to find related subsets of different proofs.
+
+Levels, cheapest first:
+1. Dependency sets/graphs: constants each decl references; containment and Jaccard; shared cores; clusters.
+   Source-level approximation now (cached ledger, `./p lean decls/show`); exact via `Expr.getUsedConstants` needs a
+   Lean environment (only Principia's build server; ask whether an #eval-only check file is allowed).
+   Output: `uses` links in the knowledge graph.
+2. Statement containment: A is a special case of B iff B's binders instantiate to A (isDefEq with metavariables;
+   Loogle / exact? / DiscrTree). Needs Lean.
+3. Anti-unification (least general generalization) of two statement or proof trees: the shared shape with holes.
+   Works on Expr; roughly on normalized source.
+4. Embeddings (LeanDojo/ReProver premise retrieval): fuzzy relatedness, not containment.
+
+First use: Hart's criterion (AffineCriterion*, AffinePowerSaving) vs Q1'/12-21 charts (ResidueRigidity1221,
+GreedyEdgeChartsQ1Prime): overlap at lemma level, for anton's steer of 20 Dec (can Q1' supply the extra condition?).
