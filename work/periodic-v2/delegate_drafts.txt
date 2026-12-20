@@ -1,0 +1,22 @@
+# Drafts for thinking-track parts (hold-free worker; proposals only). Source: n-4851607ea3, work/periodic-v2/GAPS.md.
+
+## D1 (constructive): the (Q1') chain in 3x+5: which link carries +1?
+Chain (n-951a58aed6): (Q1') + core completeness + Theorem C' => (Q) with bound 3^2 => sup E < infinity on real-bounded
+K-chart trees => full-cylinder companion cover (finite-slope universality) => OddSubstitution.Graph.propagate =>
+OddBlockDescent.Graph.remaining => noDivergentOrbit and noNontrivialCycle.
+(Q1') transfers to 3x+d by scaling (its own section 4). In 3x+5 the word 122 is the positive cycle 23 -> 37 -> 29, so the
+chain's conclusion is false there. Task: write each link in 3x+5 (centres -5d, -7d; letters unchanged) and find the first
+link that is false, with the witness; say which of range / integrality / threshold / sign the 3x+1 version of that link
+would have to use. Deliverable: the link, the witness, exact-integer replay. Paper + Computed; no Lean.
+
+## D2 (constructive): E8 north in W+ and in 3x-1
+W+ = 3x + (2^485 - 3^306) has a unit cycle with minimum 2^491.2 (work/periodic-v2/wplus.py); the (65,41) world
+3x + 420491770248316829 has one with minimum 364625035073295549935. For the north test of n-a73b1db906: (a) which step
+sees 3x-1 (matrix C x r16 says "sees", from the page)? (b) state the test in the (65,41) world and say through which
+quantity the lattice index d enters the bound D <= 0.01 N^3. Deliverable: the two cells of work/periodic-v2/TABLE.md
+(R6 x (iv), R6 x W+) with sources.
+
+## D3 (computation, C): fate of small starts in the (65,41) world
+For odd units x < 2000 of 3x + 420491770248316829: the cycle each reaches (Brent, about 2^29 steps per start, 128-bit
+integers), cycle minima and periods, and whether the balanced cycle attracts any of them. Fills the cell (i) x W+ in its
+literal form. Stdlib reference on a small world first (3x+13, 3x-7153).

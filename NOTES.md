@@ -914,3 +914,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro187 (thinking) · none · done ($2.80) · anton 12/21 restart/tree: E>=0, endpoint bound (C named), shortest-word step confirmed; M>=10 gap repaired by M,E>=1; posted d71afd4d
 - 2026-12-20 · Pandoro188 (thinking) · think-0a430e5778dd · done ($3.43) · Q1' on paper completing anton's argument: item 2 all r (induction) + greedy-chart step; n-951a58aed6; Lean lean-7edc7c0d5045
 - 2026-12-20 · Pandoro189 (lean) · lean-7edc7c0d5045 · landed ($4.32) · ResidueRigidity1221.residue_rigidity (S4b of n-951a58aed6) landed, check f8e45aeb; write-up n-850ca3ebed
+- 2026-12-20 · Pandoro190 (lean) · lean-f519797b8b6f · landed ($7.52) · Conjecture G 4-phase optimality landed: Collatz/Community/Ledger/ConjectureGFourPhase.lean (check 15a68bdf), theorem conjectureG, statement verbatim
+- 2026-12-20 · Dingus145 (thinking) · none · done ($6.21) · periodic-v2 table posted n-4851607ea3: routes x +1 mechanisms x controls; W+ control (d>0, min 2^491); two-key rule; backlog 406, 407
