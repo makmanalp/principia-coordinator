@@ -1,0 +1,11 @@
+x <= 3000000, Ecap 13: {'A min+incoming': 10640, 'A under cap': 478, 'A wrong incoming': 2073, 'B min+incoming': 11461, 'B under cap': 52, 'B wrong incoming': 1438, 'collision': 83467, 'deeper A collision off branch': 53, 'deeper A collision on branch': 2, 'deeper B collision off branch': 106, 'deeper B collision on branch': 5, 'not exact': 33683, 'not least': 24172}
+under-cap A (terminal at the common hit): 478; first: x=12031 m=14 F=1.1797 uniq=True; x=18079 m=10 F=1.4294 uniq=True; x=18943 m=16 F=1.0640 uniq=True; x=21535 m=10 F=1.6570 uniq=True; x=22975 m=11 F=1.2246 uniq=True; x=25279 m=11 F=1.3763 uniq=True
+under-cap B (terminal at the common hit): 52; first: x=149503 m=15 F=1.0506 uniq=True; x=172543 m=14 F=1.1298 uniq=True; x=257791 m=13 F=1.1272 uniq=True; x=269311 m=16 F=1.0925 uniq=True; x=321151 m=12 F=1.1497 uniq=True; x=405247 m=16 F=1.1544 uniq=True
+two A/B collisions on one branch (deeper one any F): 7
+  A x1=2352967 D1=22 F1=325186063027/94143178827 (3.4542) -> B x=2826751 m=13 F=5458297/4782969 (1.1412), Z=17191909
+  B x1=1427179 D1=26 F1=49862266990615/7625597484987 (6.5388) -> B x=1446655 m=14 F=17334635/14348907 (1.2081), Z=13197539
+  A x1=4356745 D1=23 F1=2273412697879/282429536481 (8.0495) -> B x=1962751 m=13 F=5582969/4782969 (1.1673), Z=23874365
+  B x1=6274579 D1=23 F1=2695631683043/282429536481 (9.5444) -> B x=2826751 m=13 F=5458297/4782969 (1.1412), Z=17191909
+  B x1=13130977 D1=20 F1=142056480205/10460353203 (13.5805) -> A x=1971871 m=11 F=706385/531441 (1.3292), Z=10660133
+  B x1=368455 D1=22 F1=1532277572719/94143178827 (16.2760) -> A x=49183 m=15 F=72212257/43046721 (1.6775), Z=673049
+  B x1=39262369 D1=16 F1=3887872573/129140163 (30.1058) -> A x=2620447 m=9 F=93065/59049 (1.5761), Z=6296177

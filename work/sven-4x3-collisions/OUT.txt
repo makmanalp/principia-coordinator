@@ -1,0 +1,163 @@
+
+### q=3 root 19, B=1e+07: 179 certified phases, 270 unit minima tested, 64 collisions
+  (class, incoming d, x mod 9): count  ->  ('A', 3, 7): 2, ('B', 2, 4): 8, ('other', 1, 1): 5, ('other', 1, 2): 6, ('other', 1, 4): 6, ('other', 1, 7): 5, ('other', 1, 8): 9, ('other', 2, 1): 8, ('other', 2, 5): 9, ('other', 2, 7): 5, ('other', None, 7): 1
+  inherited along a gap-1 step from a colliding minimum at the previous phase: 15; first gap of x: {1: 47, 2: 17}; unique minimum-price point: 19
+  case A: depths [31, 86]; density 0.0112 per phase
+  case B: depths [13, 19, 19, 41, 42, 91, 119, 122]; density 0.0447 per phase
+  case A: 2 collisions; cost(i,m) <= 7/4: 0; truncated F <= 7/4: 0; min cost(i,m) = 2.432
+  case B: 8 collisions; cost(i,m) <= 29/24: 0; truncated F <= 29/24: 0; min cost(i,m) = 3.635
+  | offset | x | x mod 9 | inc d | out d | class | gap | m | cost(i,m) | cost(i,m+1) | D_m(x) | trunc F | unique | inherited |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | -13 | 787 | 4 | 2 | 3 | B | 1 | 6 | 5.063 | 6.936 | 2.421 | 15.95 | False | False |
+  | -31 | 2185 | 7 | 3 | 2 | A | 2 | 8 | 2.432 | 2.641 | 1.906 | 51.09 | True | False |
+  | -19 | 2191 | 4 | 2 | 2 | B | 1 | 9 | 8.488 | 10.71 | 3.189 | 48.21 | False | False |
+  | -19 | 2209 | 4 | 2 | 2 | B | 2 | 7 | 4.326 | 6.823 | 2.877 | 48.21 | False | False |
+  | -41 | 9697 | 4 | 2 | 2 | B | 2 | 6 | 4.619 | 5.555 | 2.204 | 234.4 | False | False |
+  | -42 | 12937 | 4 | 2 | 2 | B | 2 | 7 | 6.492 | 7.74 | 1.828 | 312.9 | False | False |
+  | -86 | 30715 | 7 | 3 | 1 | A | 1 | 11 | 4.895 | 5.882 | 2.907 | 856.6 | True | False |
+  | -91 | 64831 | 4 | 2 | 2 | B | 1 | 18 | 15.51 | 19.21 | 3.058 | 1807 | True | False |
+  | -119 | 200335 | 4 | 2 | 2 | B | 1 | 7 | 3.635 | 4.883 | 1.914 | 5575 | True | False |
+  | -122 | 237433 | 4 | 2 | 2 | B | 2 | 10 | 5.382 | 6.862 | 3.343 | 6609 | True | False |
+  | -14 | 1049 | 5 | 2 | 2 | other | 2 | 14 | - | - | 17.34 | 21.6 | False | False |
+  | -17 | 1243 | 1 | 2 | 2 | other | 1 | 17 | - | - | 20.81 | 26.68 | False | False |
+  rays (83 maximal forward orbits of minima), all collisions: hits per ray {0: 19, 1: 6, 2: 20, 3: 12, 4: 6, 5: 6, 6: 5, 7: 3, 8: 1, 9: 4, 10: 1}; spacing (phases) {1: 62, 2: 41, 3: 3, 4: 5, 9: 1, 11: 34, 13: 2, 31: 2, 42: 2, 46: 2, 48: 1, 51: 2} ...
+    max 10 on the ray of 234239: [(-134, 234239, 'other'), (-133, 351359, 'other'), (-132, 527039, 'other'), (-131, 790559, 'other'), (-130, 1185839, 'other'), (-21, 1963, 'other'), (-20, 2945, 'other'), (-19, 2209, 'B')] ...
+  rays (83 maximal forward orbits of minima), primary (not inherited): hits per ray {0: 19, 1: 7, 2: 21, 3: 13, 4: 9, 5: 7, 6: 5, 7: 2}; spacing (phases) {1: 3, 2: 63, 3: 3, 4: 3, 6: 2, 9: 1, 11: 34, 13: 1, 14: 1, 31: 2, 43: 1, 46: 1} ...
+    max 7 on the ray of 1000537: [(-124, 211051, 'other'), (-122, 237433, 'B'), (-119, 200335, 'B'), (-21, 1963, 'other'), (-19, 2209, 'B'), (-17, 1243, 'other'), (-15, 1399, 'other')]
+  rays (83 maximal forward orbits of minima), cases A or B: hits per ray {0: 55, 1: 26, 3: 2}; spacing (phases) {3: 2, 100: 2}
+    max 3 on the ray of 1000537: [(-122, 237433, 'B'), (-119, 200335, 'B'), (-19, 2209, 'B')]
+  Sven backward Chain (phases 162): collisions at X_i 33 {'other': 25, 'B': 6, 'A': 2}, spacing {1: 20, 2: 1, 3: 4, 4: 2, 7: 1, 9: 1, 10: 1, 19: 1, 44: 1}
+    A/B on the Chain: [(-122, 237433, 'B'), (-119, 200335, 'B'), (-91, 64831, 'B'), (-86, 30715, 'A'), (-41, 9697, 'B'), (-31, 2185, 'A'), (-19, 2191, 'B'), (-13, 787, 'B')]
+  Z vs X on the Chain: {'Z=X': 133, 'Z>X': 15, 'Z<X': 14}; five-type pairs (|z-x| in 2,4) by charge {-6: 1, -4: 4, 6: 1, 12: 1, 14: 1}
+
+### q=3 root 1, B=1e+08: 266 certified phases, 457 unit minima tested, 55 collisions
+  (class, incoming d, x mod 9): count  ->  ('A', 3, 7): 3, ('B', 2, 4): 6, ('other', 1, 1): 6, ('other', 1, 2): 7, ('other', 1, 4): 1, ('other', 1, 5): 4, ('other', 1, 7): 6, ('other', 1, 8): 7, ('other', 2, 1): 8, ('other', 2, 5): 5, ('other', 2, 7): 1, ('other', None, 7): 1
+  inherited along a gap-1 step from a colliding minimum at the previous phase: 14; first gap of x: {1: 43, 2: 12}; unique minimum-price point: 11
+  case A: depths [43, 197, 248]; density 0.0113 per phase
+  case B: depths [20, 53, 90, 192, 202, 234]; density 0.0226 per phase
+  case A: 3 collisions; cost(i,m) <= 7/4: 0; truncated F <= 7/4: 0; min cost(i,m) = 3.214
+  case B: 6 collisions; cost(i,m) <= 29/24: 0; truncated F <= 29/24: 0; min cost(i,m) = 4.983
+  | offset | x | x mod 9 | inc d | out d | class | gap | m | cost(i,m) | cost(i,m+1) | D_m(x) | trunc F | unique | inherited |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | -43 | 97 | 7 | 3 | 2 | A | 2 | 5 | 3.214 | 3.916 | 2.029 | 21.72 | True | False |
+  | -20 | 283 | 4 | 2 | 1 | B | 1 | 12 | 8.547 | 9.863 | 1.617 | 38.83 | True | False |
+  | -53 | 859 | 4 | 2 | 2 | B | 1 | 10 | 7.122 | 10.08 | 2.25 | 200 | False | False |
+  | -90 | 8959 | 4 | 2 | 1 | B | 1 | 14 | 4.983 | 5.568 | 1.198 | 2093 | True | False |
+  | -192 | 1413787 | 4 | 2 | 1 | B | 1 | 26 | 8.981 | 10.13 | 1.675 | 3.384e+05 | True | False |
+  | -197 | 1564063 | 7 | 3 | 2 | A | 1 | 15 | 5.971 | 6.361 | 1.9 | 3.565e+05 | False | False |
+  | -202 | 3066367 | 4 | 2 | 1 | B | 1 | 17 | 12.12 | 12.82 | 1.054 | 7.512e+05 | True | False |
+  | -248 | 6649279 | 7 | 3 | 1 | A | 1 | 25 | 4.416 | 4.632 | 1.117 | 1.601e+06 | True | False |
+  | -234 | 15820267 | 4 | 2 | 1 | B | 1 | 12 | 6.657 | 7.315 | 2.006 | 3.651e+06 | False | False |
+  | -19 | 425 | 2 | 1 | 2 | other | 2 | 11 | 12.32 | 14.29 | 1.925 | 57.75 | False | True |
+  | -52 | 649 | 1 | 2 | 2 | other | 2 | 7 | 3.635 | 4.259 | 1.828 | 149.7 | False | False |
+  | -69 | 5351 | 5 | 2 | 2 | other | 1 | 31 | 243.9 | 282.8 | 132 | 1269 | False | False |
+  rays (169 maximal forward orbits of minima), all collisions: hits per ray {0: 33, 1: 11, 2: 65, 3: 26, 4: 17, 5: 8, 6: 4, 7: 4, 8: 1}; spacing (phases) {1: 166, 2: 3, 7: 9, 10: 11, 15: 1, 23: 23, 32: 2, 49: 2, 50: 1, 63: 1, 69: 7, 78: 1} ...
+    max 8 on the ray of 233191: [(-135, 233191, 'other'), (-120, 99721, 'other'), (-113, 26623, 'other'), (-112, 39935, 'other'), (-111, 59903, 'other'), (-110, 89855, 'other'), (-20, 283, 'B'), (-19, 425, 'other')]
+  rays (169 maximal forward orbits of minima), primary (not inherited): hits per ray {0: 39, 1: 73, 2: 33, 3: 20, 4: 4}; spacing (phases) {2: 1, 3: 2, 7: 9, 10: 11, 15: 1, 23: 23, 32: 2, 49: 2, 50: 1, 63: 1, 70: 7, 78: 1} ...
+    max 4 on the ray of 59259083: [(-241, 59259083, 'other'), (-234, 15820267, 'B'), (-231, 13348351, 'other'), (-20, 283, 'B')]
+  rays (169 maximal forward orbits of minima), cases A or B: hits per ray {0: 47, 1: 88, 2: 23, 3: 11}; spacing (phases) {10: 11, 23: 23, 70: 7, 172: 1, 177: 1, 214: 2}
+    max 3 on the ray of 2270335: [(-53, 859, 'B'), (-43, 97, 'A'), (-20, 283, 'B')]
+  Sven backward Chain (phases 260): collisions at X_i 31 {'other': 22, 'A': 3, 'B': 6}, spacing {1: 14, 2: 2, 4: 2, 5: 1, 7: 1, 9: 1, 10: 1, 13: 1, 16: 1, 22: 1, 23: 1, 24: 1, 26: 1, 28: 1, 36: 1}
+    A/B on the Chain: [(-248, 6649279, 'A'), (-234, 15820267, 'B'), (-202, 3066367, 'B'), (-197, 1564063, 'A'), (-192, 1413787, 'B'), (-90, 8959, 'B'), (-53, 859, 'B'), (-43, 97, 'A'), (-20, 283, 'B')]
+  Z vs X on the Chain: {'Z>X': 34, 'Z=X': 188, 'Z<X': 38}; five-type pairs (|z-x| in 2,4) by charge {-6: 1, -4: 2, 6: 3, 12: 3}
+
+### q=3 root 31, B=1e+07: 164 certified phases, 297 unit minima tested, 53 collisions
+  (class, incoming d, x mod 9): count  ->  ('B', 2, 4): 8, ('other', 1, 1): 3, ('other', 1, 2): 8, ('other', 1, 4): 7, ('other', 1, 5): 2, ('other', 1, 7): 1, ('other', 1, 8): 3, ('other', 2, 1): 11, ('other', 2, 5): 5, ('other', 2, 7): 3, ('other', None, 1): 1, ('other', None, 4): 1
+  inherited along a gap-1 step from a colliding minimum at the previous phase: 11; first gap of x: {1: 40, 2: 13}; unique minimum-price point: 9
+  case A: depths []; density 0.0000 per phase
+  case B: depths [21, 34, 60, 66, 68, 108, 147, 153]; density 0.0488 per phase
+  case A: 0 collisions; cost(i,m) <= 7/4: 0; truncated F <= 7/4: 0
+  case B: 8 collisions; cost(i,m) <= 29/24: 0; truncated F <= 29/24: 0; min cost(i,m) = 6.007
+  | offset | x | x mod 9 | inc d | out d | class | gap | m | cost(i,m) | cost(i,m+1) | D_m(x) | trunc F | unique | inherited |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | -21 | 3199 | 4 | 2 | 2 | B | 1 | 11 | 10.94 | 11.93 | 1.09 | 30.15 | False | False |
+  | -34 | 8455 | 4 | 2 | 2 | B | 1 | 25 | 39.15 | 42.61 | 5.89 | 87.1 | False | False |
+  | -60 | 59071 | 4 | 2 | 1 | B | 1 | 52 | 310 | 342 | 85.34 | 617.9 | False | False |
+  | -66 | 82975 | 4 | 2 | 2 | B | 1 | 58 | 437.8 | 482.7 | 119.8 | 870.3 | False | False |
+  | -68 | 145633 | 4 | 2 | 2 | B | 2 | 16 | 10.76 | 11.8 | 2.549 | 1548 | False | False |
+  | -153 | 1413787 | 4 | 2 | 1 | B | 1 | 26 | 6.007 | 7.16 | 1.675 | 1.513e+04 | True | False |
+  | -108 | 1775263 | 4 | 2 | 1 | B | 1 | 11 | 6.732 | 8.705 | 1.163 | 1.89e+04 | False | False |
+  | -147 | 4025983 | 4 | 2 | 1 | B | 1 | 28 | 35.68 | 37.73 | 1.453 | 4.307e+04 | True | False |
+  | -13 | 649 | 1 | 2 | 2 | other | 2 | 7 | 2.354 | 2.979 | 1.828 | 4.921 | True | False |
+  | -22 | 4321 | 1 | 1 | 2 | other | 2 | 9 | 7.766 | 9.986 | 2.452 | 40.54 | False | False |
+  | -33 | 6319 | 1 | 2 | 1 | other | 1 | 19 | 14.12 | 16.58 | 3.75 | 65.07 | True | False |
+  | -26 | 6737 | 5 | 2 | 3 | other | 2 | 17 | 28.85 | 31.62 | 6.097 | 67.25 | False | False |
+  rays (96 maximal forward orbits of minima), all collisions: hits per ray {0: 46, 1: 23, 2: 15, 3: 6, 4: 4, 5: 2}; spacing (phases) {1: 25, 2: 2, 3: 3, 4: 1, 5: 5, 6: 1, 13: 1, 17: 1, 19: 1, 25: 1, 29: 1, 30: 2} ...
+    max 5 on the ray of 4545403: [(-143, 5113579, 'other'), (-141, 5752777, 'other'), (-140, 4314583, 'other'), (-137, 1820215, 'other'), (-107, 2662895, 'other')]
+  rays (96 maximal forward orbits of minima), primary (not inherited): hits per ray {0: 52, 1: 26, 2: 15, 3: 2, 4: 1}; spacing (phases) {1: 5, 2: 2, 3: 2, 4: 2, 5: 2, 6: 4, 13: 1, 19: 1, 43: 1, 46: 1, 73: 1}
+    max 4 on the ray of 4545403: [(-143, 5113579, 'other'), (-141, 5752777, 'other'), (-140, 4314583, 'other'), (-137, 1820215, 'other')]
+  rays (96 maximal forward orbits of minima), cases A or B: hits per ray {0: 85, 1: 8, 2: 3}; spacing (phases) {6: 3}
+    max 2 on the ray of 9414607: [(-153, 1413787, 'B'), (-147, 4025983, 'B')]
+  Sven backward Chain (phases 155): collisions at X_i 22 {'B': 5, 'other': 17}, spacing {1: 11, 2: 1, 3: 1, 5: 1, 6: 1, 8: 2, 9: 2, 11: 1, 68: 1}
+    A/B on the Chain: [(-153, 1413787, 'B'), (-147, 4025983, 'B'), (-68, 145633, 'B'), (-60, 59071, 'B'), (-21, 3199, 'B')]
+  Z vs X on the Chain: {'Z=X': 119, 'Z<X': 18, 'Z>X': 18}; five-type pairs (|z-x| in 2,4) by charge {-6: 2, -4: 2}
+
+### q=3 root 7, B=1e+07: 186 certified phases, 279 unit minima tested, 49 collisions
+  (class, incoming d, x mod 9): count  ->  ('A', 3, 7): 1, ('B', 2, 4): 11, ('other', 1, 1): 4, ('other', 1, 2): 7, ('other', 1, 4): 1, ('other', 1, 5): 2, ('other', 1, 7): 4, ('other', 1, 8): 6, ('other', 2, 1): 8, ('other', 2, 5): 3, ('other', 2, 7): 2
+  inherited along a gap-1 step from a colliding minimum at the previous phase: 13; first gap of x: {1: 33, 2: 16}; unique minimum-price point: 21
+  case A: depths [137]; density 0.0054 per phase
+  case B: depths [10, 16, 21, 21, 29, 34, 59, 63, 81, 128, 197]; density 0.0591 per phase
+  case A: 1 collisions; cost(i,m) <= 7/4: 0; truncated F <= 7/4: 0; min cost(i,m) = 13.45
+  case B: 11 collisions; cost(i,m) <= 29/24: 0; truncated F <= 29/24: 0; min cost(i,m) = 2.995
+  | offset | x | x mod 9 | inc d | out d | class | gap | m | cost(i,m) | cost(i,m+1) | D_m(x) | trunc F | unique | inherited |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | -10 | 481 | 4 | 2 | 2 | B | 2 | 6 | 4.092 | 7.838 | 2.204 | 7.838 | False | False |
+  | -16 | 679 | 4 | 2 | 2 | B | 1 | 12 | 8.391 | 13.65 | 3.686 | 13.65 | False | False |
+  | -29 | 895 | 4 | 2 | 2 | B | 1 | 14 | 4.607 | 5.191 | 1.656 | 22.13 | True | False |
+  | -21 | 1417 | 4 | 2 | 2 | B | 2 | 6 | 2.995 | 3.931 | 1.711 | 31.06 | False | False |
+  | -21 | 1435 | 4 | 2 | 2 | B | 1 | 17 | 19.97 | 31.06 | 3.416 | 31.06 | False | False |
+  | -34 | 3739 | 4 | 2 | 2 | B | 1 | 24 | 35.43 | 38.03 | 2.219 | 96.46 | False | False |
+  | -59 | 4891 | 4 | 2 | 1 | B | 1 | 31 | 12.82 | 15.25 | 5.062 | 132 | True | False |
+  | -63 | 15457 | 4 | 2 | 2 | B | 2 | 5 | 3.214 | 3.916 | 2.029 | 419.3 | True | False |
+  | -81 | 42835 | 4 | 2 | 3 | B | 1 | 16 | 12.37 | 13.41 | 4.139 | 1176 | False | False |
+  | -128 | 486913 | 4 | 2 | 2 | B | 2 | 8 | 6.804 | 7.636 | 4.697 | 1.345e+04 | True | False |
+  | -137 | 802303 | 7 | 3 | 2 | A | 1 | 16 | 13.45 | 15.53 | 1.125 | 2.24e+04 | False | False |
+  | -197 | 3066367 | 4 | 2 | 1 | B | 1 | 17 | - | - | 1.054 | 0.7037+ | True | False |
+  rays (94 maximal forward orbits of minima), all collisions: hits per ray {0: 36, 1: 22, 2: 19, 3: 10, 4: 3, 5: 1, 6: 3}; spacing (phases) {1: 27, 2: 3, 4: 15, 5: 2, 11: 4, 19: 1, 22: 1, 31: 2, 64: 5, 125: 3, 127: 1, 133: 1} ...
+    max 6 on the ray of 2161609: [(-130, 432811, 'other'), (-129, 649217, 'other'), (-128, 486913, 'B'), (-126, 273889, 'other'), (-62, 11593, 'other'), (-58, 7337, 'other')]
+  rays (94 maximal forward orbits of minima), primary (not inherited): hits per ray {0: 37, 1: 34, 2: 18, 3: 3, 4: 2}; spacing (phases) {1: 3, 2: 5, 4: 1, 7: 1, 11: 4, 19: 1, 22: 1, 31: 1, 32: 1, 64: 5, 126: 3, 127: 1} ...
+    max 4 on the ray of 2161609: [(-130, 432811, 'other'), (-128, 486913, 'B'), (-126, 273889, 'other'), (-62, 11593, 'other')]
+  rays (94 maximal forward orbits of minima), cases A or B: hits per ray {0: 60, 1: 29, 2: 5}; spacing (phases) {11: 4, 127: 1}
+    max 2 on the ray of 802303: [(-137, 802303, 'A'), (-10, 481, 'B')]
+  Sven backward Chain (phases 168): collisions at X_i 29 {'A': 1, 'other': 21, 'B': 7}, spacing {1: 16, 2: 2, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 11: 2, 15: 1, 16: 1, 29: 1}
+    A/B on the Chain: [(-137, 802303, 'A'), (-128, 486913, 'B'), (-81, 42835, 'B'), (-63, 15457, 'B'), (-59, 4891, 'B'), (-29, 895, 'B'), (-21, 1417, 'B'), (-10, 481, 'B')]
+  Z vs X on the Chain: {'Z>X': 23, 'Z=X': 129, 'Z<X': 16}; five-type pairs (|z-x| in 2,4) by charge {-6: 1, -4: 2}
+
+### q=5 orbit of 7, B=2e+06: 161 certified phases, 195 unit minima tested, 27 collisions
+  (class, incoming d, x mod 9): count  ->  ('B', 2, 4): 3, ('other', 1, 0): 2, ('other', 1, 3): 2, ('other', 1, 4): 1, ('other', 1, 5): 2, ('other', 1, 6): 3, ('other', 1, 8): 1, ('other', 2, 2): 1, ('other', 2, 3): 2, ('other', 2, 5): 1, ('other', 2, 7): 1, ('other', 2, 8): 1, ('other', 3, 6): 1, ('other', 4, 3): 3, ('other', 4, 5): 1, ('other', 4, 7): 1, ('other', None, 5): 1
+  inherited along a gap-1 step from a colliding minimum at the previous phase: 0; first gap of x: {4: 19, 1: 3, 2: 5}; unique minimum-price point: 18
+  case A: depths []; density 0.0000 per phase
+  case B: depths [42, 60, 100]; density 0.0186 per phase
+  case A: 0 collisions; cost(i,m) <= 7/4: 0; truncated F <= 7/4: 0
+  case B: 3 collisions; cost(i,m) <= 29/24: 2; truncated F <= 29/24: 0; min cost(i,m) = 0.84
+  | offset | x | x mod 9 | inc d | out d | class | gap | m | cost(i,m) | cost(i,m+1) | D_m(x) | trunc F | unique | inherited |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | -60 | 98329 | 4 | 2 | 1 | B | 1 | 13 | 2.661 | 3.013 | 0.9846 | 9794+ | True | False |
+  | -42 | 170563 | 4 | 2 | 4 | B | 4 | 2 | 0.84 | 1.096 | 0.84 | 1.698e+04+ | False | False |
+  | -100 | 1590691 | 4 | 2 | 4 | B | 4 | 2 | 0.84 | 2.888 | 0.84 | 1.707e+05+ | False | False |
+  | -5 | 291 | 3 | 2 | 4 | other | 4 | 2 | 0.84 | 1.864 | 0.84 | 29.15+ | True | False |
+  | -16 | 423 | 0 | 1 | 2 | other | 2 | 10 | 1.326 | 1.67 | 0.9133 | 41.74+ | True | False |
+  | -15 | 529 | 7 | 2 | 1 | other | 1 | 9 | 1.408 | 1.837 | 0.8916 | 51.92+ | True | False |
+  | -7 | 771 | 6 | 3 | 4 | other | 4 | 2 | 0.84 | 1.352 | 0.84 | 75.47+ | True | False |
+  | -11 | 1219 | 4 | 1 | 4 | other | 4 | 2 | 0.84 | 1.096 | 0.84 | 124.9+ | False | False |
+  | -14 | 1251 | 0 | 1 | 4 | other | 4 | 2 | 0.84 | 1.352 | 0.84 | 129.3+ | False | False |
+  | -31 | 7203 | 3 | 1 | 4 | other | 4 | 2 | 0.84 | 1.864 | 0.84 | 771.3+ | True | False |
+  | -33 | 9219 | 3 | 4 | 4 | other | 4 | 2 | 0.84 | 1.096 | 0.84 | 988.1+ | True | False |
+  | -36 | 37763 | 8 | 2 | 4 | other | 4 | 2 | 0.84 | 1.096 | 0.84 | 4048+ | True | False |
+  rays (39 maximal forward orbits of minima), all collisions: hits per ray {5: 18, 6: 11, 7: 5, 8: 1, 9: 1, 10: 2, 12: 1}; spacing (phases) {1: 88, 2: 2, 3: 39, 5: 4, 6: 1, 9: 39, 17: 4, 22: 7, 24: 1, 31: 7, 32: 3, 51: 1} ...
+    max 12 on the ray of 1590691: [(-100, 1590691, 'B'), (-99, 497091, 'other'), (-97, 388353, 'other'), (-96, 970883, 'other'), (-36, 37763, 'other'), (-31, 7203, 'other'), (-14, 1251, 'other'), (17, 85443, 'other')] ...
+  rays (39 maximal forward orbits of minima), primary (not inherited): hits per ray {5: 18, 6: 11, 7: 5, 8: 1, 9: 1, 10: 2, 12: 1}; spacing (phases) {1: 88, 2: 2, 3: 39, 5: 4, 6: 1, 9: 39, 17: 4, 22: 7, 24: 1, 31: 7, 32: 3, 51: 1} ...
+    max 12 on the ray of 1590691: [(-100, 1590691, 'B'), (-99, 497091, 'other'), (-97, 388353, 'other'), (-96, 970883, 'other'), (-36, 37763, 'other'), (-31, 7203, 'other'), (-14, 1251, 'other'), (17, 85443, 'other')] ...
+  rays (39 maximal forward orbits of minima), cases A or B: hits per ray {0: 36, 1: 3}; spacing (phases) {}
+    max 1 on the ray of 1590691: [(-100, 1590691, 'B')]
+
+### q=7 orbit of 3, B=2e+06: 53 certified phases, 55 unit minima tested, 0 collisions
+  rays (20 maximal forward orbits of minima), all collisions: hits per ray {0: 20}; spacing (phases) {}
+    max 0 on the ray of 1365831: []
+  rays (20 maximal forward orbits of minima), primary (not inherited): hits per ray {0: 20}; spacing (phases) {}
+    max 0 on the ray of 1365831: []
+  rays (20 maximal forward orbits of minima), cases A or B: hits per ray {0: 20}; spacing (phases) {}
+    max 0 on the ray of 1365831: []
+
+### q=3 totals
+  collisions 221; by class {'other': 182, 'B': 33, 'A': 6}; min cost(i,m) overall 2.132

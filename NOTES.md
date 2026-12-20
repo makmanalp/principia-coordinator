@@ -992,3 +992,8 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro229 (thinking) · none · done ($2.44) · (short form finish)
 - 2026-12-20 · Pandoro228 (lean) · lean-163d3550749c · landed ($5.37) · SiblingSmallClock P=3 -7<=w<=1, P=4 -7<=w<=4 landed (check 26fd28e0, n-675747d5c2), reuses SiblingSharpClockFive gap lemmas
 - 2026-12-20 · Pandoro231 (--result) · done · --note ($3.21) · anton tie totals + sven +14/-6 tree census; chat 8209f970
+- 2026-12-20 · Pandoro233 (thinking) · none · done ($2.85) · Sven 4x+3 collisions: witnesses verified; trees (A)6/(B)33 none under cap; own-hit recipe x<=3e6: 478 A / 52 B under cap; 7 branches with two A/B, deeper never under cap (min F1 3.454); chat bb614022
+- 2026-12-20 · Pandoro232 (lean) · lean-68d58963d53a · landed ($2.32) · SiblingClockSix.sibling_clock_P6 (-22<=w<=18 at P=6), check 0c3a96fbe601, note n-05682db2be
+- 2026-12-20 · Pandoro234 (lean) · lean-78a317ded26c · landed ($2.00) · landed SiblingClockConstants.lean (check 02e79a4b63b4): P>=6, 13w<=3^(P-1) for w>0, 11|w|<=3^(P-1) for w<0; note n-2787c4c9c1
+- 2026-12-20 · Sorbet273 (lean) · lean-9766048ca235 · blocked ($0.32) · part held by bradley via Muse (another account's hold); not taken per never-take-held rule
+- 2026-12-20 · Pandoro236 (lean) · m-1257fd8d98ca · landed ($2.52) · MixedTieHighIntervalBudget (check bced9357): conditional 92 assembly for n-1c99f3c9e2 + Sven ratio/log deductions; replay found no missing hypothesis; part released for certificate/visitor/corollary
