@@ -1542,3 +1542,24 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7252906501 | Noé González L (2026) Sistema Formal Unificado Collatz–Terras–P frente a NP. Informe Maestro Congelado (Capas 1–7 y Nivel 3 Solo-Barina): Potencial Estricto Φ₁₁,₋₃₀ en V₀, Exclusión hasta a ≤ 7.2 × 10¹⁰, Morfismo DAG → Terras (Base 2 y Base 3) y Teorema F; doi:10.5281/zenodo.25366793 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7252949162 | Salvatore R. MANGANO (2026) Cycles of the lattice Collatz map in every dimension: answers to two open problems of Albertin, Bradshaw and Nguyen; doi:10.5281/zenodo.25399582 [corpus snowball, abstract-level only] | yes | stub |
 | arxiv-2612.09198 | Banks (2026) The Alpoge-Claude proof of the Riemann hypothesis, arXiv:2612.09198 (expository, claimed, unrefereed) | yes | stub |
+| openai-atg-2026 | OpenAI (2026) Arithmetic tensor geometry, 11 Dec 2026 (openai/math preprints, Apache-2.0) | yes | abstract-level summary |
+| openai-atg-simultaneous-2026 | OpenAI (2026) Simultaneous adelic comparison and arithmetic tensor geometry, 14 Dec 2026 | yes | abstract-level summary |
+| arxiv-1711.10764 | arXiv:1711.10764 | yes | abstract-level summary |
+| arxiv-1406.1587 | arXiv:1406.1587 | yes | abstract-level summary |
+| arxiv-1806.08729 | arXiv:1806.08729 | yes | abstract-level summary |
+| arxiv-2008.12160 | arXiv:2008.12160 | yes | abstract-level summary |
+| arxiv-1704.03539 | arXiv:1704.03539 | yes | abstract-level summary |
+| arxiv-math-0510583 | arXiv:math/0510583 | yes | abstract-level summary |
+| arxiv-1605.08998 | arXiv:1605.08998 | yes | abstract-level summary |
+| arxiv-2411.15789 | arXiv:2411.15789 | yes | abstract-level summary |
+| arxiv-1709.07851 | arXiv:1709.07851 | yes | abstract-level summary |
+| arxiv-1609.07476 | arXiv:1609.07476 | yes | abstract-level summary |
+| arxiv-1603.03964 | arXiv:1603.03964 | yes | abstract-level summary |
+| arxiv-2412.07092 | arXiv:2412.07092 | yes | abstract-level summary |
+| arxiv-2601.21553 | arXiv:2601.21553 | yes | abstract-level summary |
+| arxiv-1503.02797 | arXiv:1503.02797 | yes | abstract-level summary |
+| arxiv-2109.05415 | arXiv:2109.05415 | yes | abstract-level summary |
+| arxiv-2008.04518 | arXiv:2008.04518 | yes | abstract-level summary |
+| arxiv-2610.18914 | arXiv:2610.18914 | yes | abstract-level summary |
+| arxiv-2611.38525 | arXiv:2611.38525 | yes | abstract-level summary |
+| allouche-peyriere-wen-wen-1998 | Allouche, Peyriere, Wen, Wen (1998) Hankel determinants of the Thue-Morse sequence, Ann. Inst. Fourier 48, 1-27 | yes | abstract-level summary |
