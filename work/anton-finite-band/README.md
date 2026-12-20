@@ -51,4 +51,83 @@ our own stdlib Python, written from the statements; we did not run anton's code.
 
 ## 4. Results
 
-RESULTS_PLACEHOLDER
+### 4a. Main table at the point 1 (Computed, exact given the band theorem of section 2)
+
+Box: odd y ≤ 2141 (band needs y ≤ 13·L^β ≈ 2131 at L = 10^6), every a ≤ min(10^6, S^i y / 2) with 3 ∤ a (larger a
+admit no k ≥ 1 with d < V0), the forced k, and every cheap legal continuation with j ≤ 27 (band at L = 10^6:
+7 + 19 = 26). i = 1..80. For i ≥ 67 no y ≤ 2131 is still alive (largest odd-step count below 2131 is 66, at y = 1161),
+so larger i are empty for a trivial reason.
+
+| L range | i range | witnesses found | covered i |
+|---|---|---|---|
+| 1 ≤ L ≤ 10^6 (all 3-units a ≤ L) | 1..80 (complete for all i ≥ 1) | **0** | **none** |
+
+So: **for every L ≤ 10^6 and every i ≥ 1, x_i ∉ B_L.** The least covering L(i) exceeds 10^6 for every i. The
+"finite initial segment" in anton's shape statement is empty in this range, and every x_i is a hole at exact
+distance 3^-i. No positive or negative final sources occur at all (there are no witnesses to split).
+Output: out/scan_p1_L1e6.jsonl (one `done` line per i, hits = 0). Wall time about 4 min on 2 processes.
+
+Why the point 1 is so hard to cover (reading, from section 2 plus the controls): after the cut, a witness ends at a
+final source z < 2 + η < 10. Positive z ∈ {1,3,5,7,9} have orbits whose integral marks are ≤ 26, and W must be one of
+their formal forward images, exactly equal to y + a/2^b with c'/A in the window (η/2, η). Negative z only give
+witnesses dominated by a smaller a. At base points 3, 5, 7, 9 the bound on z is larger and z = 7, 11, 13 do the
+covering (4c).
+
+### 4b. Cross-check against brute force (Computed)
+
+`compare.py` (trial sets (a, k, c) with a witness of depth i < h ≤ H; brute also reports h ≤ i):
+
+| base p | direction u | i | L | H | brute | decomposition | verdict | brute h ≤ i |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1 (x_i) | 1..6 | 16 | 16 | 0 | 0 | AGREE | 0 |
+| 1 | 1 (x_i) | 2..6 | 40 | 20 | 0 | 0 | AGREE | 0 |
+| 1 | 7 | 2, 4 | 40 | 20 | 4, 3 | 4, 3 | AGREE | 0 |
+| 1 | −777781 | 2 | 40 | 18 | 4 | 4 | AGREE | 0 |
+| 1 | −1, −5, 1000003 | 2..6 | 40 | 18–20 | 0 | 0 | AGREE | 0 |
+| −1 | 1 | 4..7 | 40 | 18–20 | 1, 1, 4, 4 | same | AGREE | 3, 3, 7, 12 |
+| 3, 7, 9 | 1 | 2..6 | 40 | 20 | 0 | 0 | AGREE | 0 |
+| 5 | 1 | 2 | 40 | 20 | 1 | 1 | AGREE | 0 |
+
+At x_i the band covers h ≤ i + 7 + ⌊log₂ 40⌋ = i + 12 ≤ H, so the brute force searched strictly beyond the band. It
+found nothing, and no witness with h ≤ i (as anton's 1 ∉ B_L argument requires).
+
+**Negative control (teeth).** `python3 compare.py -1 6 6 40 18 3000 1 -11` caps the decomposition at j ≤ 1:
+MISMATCH, only_brute = [(5, 1, 9)] (the witness through y = −1 needs j = 2, word (2, 1), final source 3). With cap
+j ≤ 2 (`... -10`) it agrees again. At x_i itself an off-by-one band **cannot** be shown to fail: there are no
+positives to lose. This is a limit of the data, not evidence that the bound is sharp.
+
+### 4c. Controls at other base points (Computed; decomposition with caps y ≤ 301, a ≤ 2000, j ≤ 18, i ≤ 30)
+
+| base p | in B_L? | covered i (hits) | witnesses |
+|---|---|---|---|
+| 3 | no (paper + brute) | 26, 28, 30 | y = 31, 27; final source 7 |
+| 5 | no for B_L (yes for the k = 0 set of n-a6511fdf36) | 2, 26, 28, 30 | i = 2: y = 9, a = 1; later y = 31, 27; source 7 |
+| 7 | no | 25, 26, 28 | y = 31, 27; sources 11, 7 |
+| 9 | no | 24, 26, 28 | e.g. i = 24: y = 27, a = 25, word (1,1,1), source 11 |
+| −1 | yes (source −1) | every i ≥ 4; counts 1, 2, 6, 5, 13, …, 31833 at i = 30 | sources −1, −3 |
+
+The band theorem is specific to p = 1, so these runs are capped searches (exact inside the caps), not band decisions.
+Files: out/ctl_p{3,5,7,9}.jsonl (the p = −1 file, 14 MB, was not kept; rerun with the command below).
+
+### 4d. What the data can and cannot say
+
+- At fixed L, eventual failure at x_i is equivalent to boundedness of the finitely many starts ≤ 13·L^β (anton's
+  obstruction). Those starts are verified, so a finite table is **consistent** with the target and proves nothing
+  about all L. Our table says more than "eventually" (failure at every i ≥ 1 for L ≤ 10^6), but that is still a
+  statement about small numbers.
+- No escape exists in range, so the prediction least-L ≍ M^(log_{3/2} 3) cannot be tested: there is no M to compare.
+  The only check available is the necessary condition A_y(i) < max(13, 4L^β) for a covering source y. It is far from
+  sufficient here: many (i, y) satisfy it and still no witness exists.
+- No periodicity in i or digit structure can be read off: the covered set is empty.
+
+## 5. Commands
+
+```
+python3 work/anton-finite-band/scan.py 1 80 2141 1000000 27 OUT.jsonl 1 2     # main table (about 4 min, 2 procs)
+python3 work/anton-finite-band/compare.py 1 1 6 16 16 1500                    # cross-check at x_i
+python3 work/anton-finite-band/compare.py 1 2 6 40 20 3000 7                  # generic direction u = 7
+python3 work/anton-finite-band/compare.py -1 6 6 40 18 3000 1 -11             # negative control (MISMATCH expected)
+python3 work/anton-finite-band/scan.py 1 30 301 2000 18 OUT.jsonl P 1         # controls, P in 3 5 7 9 -1
+python3 work/anton-finite-band/brute.py 1 4 40 20                             # brute force alone
+```
+(run from work/anton-finite-band, or with that folder on the path.)

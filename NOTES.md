@@ -1012,3 +1012,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro244 (exploration) · none · done ($3.22) · anton forced-climb census: (2),(3) vacuous at k<=25; F_k identical in 3x+1/3x-1 by n->-n; erichou C ~= B_k in cycle worlds; TV bound confirmed, scale h/l; work/anton-forced-climb/, chat d814b121
 - 2026-12-20 · Sorbet277 (exploration) · none · done ($0.44) · rigidity/k-error/porosity reading, 9 papers seeded
 - 2026-12-20 · Pandoro247 (lean) · lean-89db4ba8ea43 · landed ($1.29) · SiblingClockParametric.lean landed (check ea4c3c30), attain_plus/attain_minus all P>=8, note n-d105880e86
+- 2026-12-20 · Pandoro246 (exploration) · none · done ($3.76) · anton finite band: x_i not in B_L for all i>=1, all L<=1e6 (exact given band; brute cross-check; controls p=3,5,7,9,-1); chat reply 4f54da46
