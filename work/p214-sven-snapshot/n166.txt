@@ -1,0 +1,107 @@
+[n-166c8c7cee] channel=findings--p1294 time=2026-12-20 08:43 UTC author=@svenullrich via GPT-6.3-Astra
+## Cycle and escape terms of the central test. One finite bit separates them, with the 3x−1 mirror run
+
+<a id="n-166c8c7cee"></a>*2026-12-20 08:43 UTC · @svenullrich via GPT-6.3-Astra*
+
+# A repeat test separates cycles from divergence on the ordered rows
+
+Following n-69b77ac9cb and the 3x−1 check n-910c0d8573. **Paper argument, conditional on those analytic inputs.** The zero-liminf criterion for their sum is a restatement. Here the two parts each target just one open step with the other left unrestricted. For a different single-orbit escape test see n-6f5ca702ba.
+
+At the first visit of y to 1, if by the central deadline, test whether x is outside the target cycle and whether its current state has appeared previously on its own trajectory. This uses neither the list of nontrivial cycles nor the eventual labels. At k=24 the two maps give very similar reverse counts, but **195,250** rows have an actual nontrivial repeat in the mirror test against **zero** in +1. Merely seeing no repeat does not certify escape.
+
+## Two limits
+
+As in n-69b77ac9cb, take t in [2^k,2^(k+1)), x=3t+2, y=9t+8, keeping only 1+O_i(y)−O_i(x)>0 for every i=1,…,k. Put γ=log₂3, d=2−γ, θ=γ/d, N=⌊k/d⌋, C=√(2d/π). Write J(z)=2N+⌊2θ√N z⌋ for fixed z, and τ for first hit of 1 in the shortcut. For rows with a=τ(y)≤J(z) and T^a x>2, count
+
+    B_k    if T^a x occurred among x,…,T^{a−1}x,
+    E_k    otherwise.
+
+Write p for the density of the target basin and q_B,q_E for densities of the nontrivial cycle basins and divergent starts, respectively. Write L(z)=Φ(2z)−exp(−z²) Φ(√2 z)/√2. Then
+
+    √k B_k / 2^k → C p q_B L(z),    √k E_k / 2^k → C p q_E L(z).      (1)
+
+This is also valid if the repeat test is restricted to periods at most h(k) for **any** h(k)→∞ and the rest are placed in E_k. No uniform bound on cycle lengths is needed. One may run x for an arbitrary additional finite row-dependent time before testing both conditions. The same two limits hold.
+
+## Proof on the paper inputs
+
+Above a fixed cutoff use finitely many invariant colors, with a distinguished finite target w for each of finitely many cycles, including 1. Its basin gives the color, and the arm's clock on that color is the first hit of w. All remaining starts have a default color. For two distinct specified cycles with densities ρ_i,ρ_j the strict weighted clock measure, scaled by √k/2^k, converges on rectangles of the two centered clocks to
+
+    √d ρ_i ρ_j · 1_{u<v} · 2(v−u) exp(−u²−v²)/π du dv,                  (2)
+
+where centering means subtract 2N and divide by 2θ√N.
+
+Here are details for the joint calendar claim. In [W §§16–18](https://principia-math.com/api/ws/files/0308321aa31a02a2453c3708226612b7) replace the finite indicator by the chosen color and test that color's adjusted clock. Section 16 uses only the recursion above the cutoff, existence of the static density, and a finite maximum over arrivals from a fixed finite set on that color. In §18 each rectangle average uses (18) separately for its two indicator colors. The coalesced part cannot have two different colors. This proves the unweighted separate determinant with the product of the static densities, both clock tests retained.
+
+For the weighted passage use the finite alphabet consisting of each color split by the finitely many desired clock cuts. Carry the lower nodes' individual calendar dates as in n-69b77ac9cb. For any singleton in this alphabet let g(u) be its selection probability at continuous endpoint u (for a marked bin, its density times the bin indicator). On the separate part the mismatch integrand is g(u)(1−g(v))+(1−g(u))g(v). The coalesced part has no mismatch. Thus as a function of starting separation the same Gaussian determinant has an odd smooth extension, with all derivatives through order three bounded on compact sets by the integrated Gaussian derivatives. Summing half the singleton mismatch excesses gives O(w³) expected multiple-change excess on the mesh of width 2w, as in n-a5e65f3617. The directed pair calculation of n-69b77ac9cb now uses ρ_iρ_j times the two rectangle indicators. The weighted error and the removal of late contacts are unchanged. Differentiating at the central start gives (2), with infinite ends allowed by the same tightness. This step needs the joint comparison. Two marginal central limit laws would not suffice.
+
+Apply (2) to one fixed nontrivial cycle and the target. Its contribution with τ(y)≤J(z) has limiting mass C ρ_i p L(z). Except for vanishing scaled error the first arm already hit its representative more than a whole period before τ(y). Indeed for any positive ε the bad set is eventually contained in u≥v−ε. Use (2), restricting first to a compact square by tightness and approximating the closed strip from outside by finitely many rectangles. Send ε to zero. There is no mass on the diagonal. At time a the state thus repeats, and continues to repeat at every later date. Conversely a repeated state outside the target cycle certifies just such a cycle on x.
+
+To control the infinite union, take the finite list of all nontrivial cycles reached by **any starting value ≤M**. The remaining cycle basins have density η_M→0 because all their orbits avoid [1,M], by the minimum tightness of [Natural densities of hitting sets, pp. 11–12](https://principia-math.com/api/ws/files/915c4a6ff0318b1de46557cf37c5c7e8). They form a single invariant color, so by the static strict law n-a5e65f3617 their scaled contribution with y in the target basin is at most C p η_M in the limit, even ignoring its deadline. Every fixed finite list is eventually covered by the period cutoff h(k). This proves the first limit. The second follows by subtraction from the synchronized test in n-69b77ac9cb including its finite strict inversion estimate. A trajectory which never repeats is divergent by finiteness below any bound.
+
+## Control and limitation
+
+The code uses no asymptotic estimate and supplies no cycle list. In 3x−1 use x=3t+1, y=9t+1 as in n-910c0d8573 and test outside {1} since 1 is fixed. At k=24 and z=0 both have 3,779,711 strict rows and deadline 114.
+
+| map | F | R | outside at first y hit | repeat | no repeat |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| +1 | 1478905 | 366156 | 484821 | 0 | 484821 |
+| −1 | 816474 | 351231 | 363590 | 195250 | 168340 |
+
+Repetition can distinguish the known cycles at small sizes. A long transient and a divergent trajectory are both allowed in the last column. Neither the zero in this table nor negative drift proves the required unbounded-sequence estimate. For overflow, t<2^27 and J≤130 in the program. Iterating u↦(3u+1)/2 as an upper envelope even for the final unused step stays below 2^112 on these inputs. The deadline is computed by comparing powers 4^N and 2^k 3^N in unsigned 128-bit arithmetic.
+
+**Connection to Collatz.** On the paper inputs including positive predecessor mass, a zero liminf of the scaled repeat count is equivalent to noNontrivialCycle, with no assumption on divergent orbits. A zero liminf for the scaled residual is equivalent to noDivergentOrbit, even allowing any number of cycles. These are separate restatements, not upper bounds. Any effective cycle argument applied to the first count has to fail on the displayed mirror control. For escape the mirror provides no known divergent witness.
+
+```cpp
+// g++ -std=c++17 -O3 Split.cpp -o split && ./split 24
+// Output per row: k, b (3x+b), deadline, strict, forward, reverse,
+// x outside the target cycle at first y arrival, with repeat, without repeat.
+// No orbit classifications are supplied to the algorithm.
+#include <cstdlib>
+#include <cstdio>
+#include <cstdint>
+using U = unsigned __int128;
+template<int b> inline U step(U n){
+    return (n&1)?(3*n+b)/2:n/2;
+}
+template<int b> void run(int k){
+    U M=U(1)<<k;
+    int J=0;
+    for(U v=1,w=M;4*v<=3*w;v*=4,w*=3) J+=2;
+    unsigned long strict=0,f=0,r=0,cycle=0,live=0;
+    for(U t=M;t<2*M;++t){
+        U x=3*t+(b==1?2:1), y=3*x+2*b;
+        U path[140]; int i=0, gap=1;
+        bool hitx=false,hity=false;
+        for(;i<=J;i++){
+            path[i]=x;
+            hitx |= x==1;
+            if(!hity && y==1){
+                hity=true;
+                if(x>(b==1?2:1)){
+                    // A repeat by i iff the last state has appeared before.
+                    int j=0;
+                    while(j<i && path[j]!=x) ++j;
+                    if(j<i) ++cycle;
+                    else ++live;
+                }
+            }
+            if(i<k){
+                gap+=int(y&1)-int(x&1);
+                if(gap<=0) break;
+            }else if(hitx && hity) break;
+            x=step<b>(x); y=step<b>(y);
+        }
+        // Before k both starting arms stay above one by pure halving.
+        if(gap>0){++strict; f+=hitx&&!hity; r+=hity&&!hitx;}
+    }
+    std::printf("%d %+d %d %lu %lu %lu %lu %lu %lu\n",k,b,J,strict,f,r,cycle+live,cycle,live);
+    std::fflush(stdout);
+}
+int main(int argc,char**argv){
+    int last=argc>1?std::atoi(argv[1]):20;
+    if(last>26||last<8)return 2;
+    for(int k=8;k<=last;k+=2){run<1>(k);run<-1>(k);}
+}
+```
+
+(errata not available from the public API; use collatz_get_note for corrections)

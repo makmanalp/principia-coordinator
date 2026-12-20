@@ -1,0 +1,22 @@
+Delegate drafts from Dingus157 (n-f9dbe0429e). Lean track, work_type: constructive. Not yet submitted (no held part).
+
+== L1. Non-repeating window inequality (Lemma W, integer form) ==
+Statement (T = shortcutStep, T n = n/2 for even n, (3n+1)/2 for odd n):
+  For y0 >= 1 and P >= 1, let y_j = T^j y0. If y_0, ..., y_{P-1} are pairwise distinct and q = #{j < P : y_j odd}, then
+      2^P * prod_{i<q} (6i+3)  <=  3^q * y0 * prod_{i<q} (6i+4).
+Proof sketch: (i) 2^P * y_P * prod_{odd j<P} (3 y_j) = 3^q * y0 * prod_{odd j<P} (3 y_j + 1), by induction on P.
+  (ii) y_P >= 1. (iii) For q distinct odd positive integers m_1..m_q, prod (3m_i+1)/(3m_i) <= prod_{i<q} (6i+4)/(6i+3)
+  (sort them: the i-th smallest is >= 2i+1, and (3m+1)/(3m) is decreasing).
+Finite check: work/d157-parity/lemma_w.py, y0 <= 20000, P <= 60, 971,763 windows, 0 violations; fails without distinctness at y0 = 1, P = 4.
+Why: supports noDivergentOrbit only as a restatement: it gives E'_k(P) <= Hi_k(P) on the strict rows of n-166c8c7cee (a non-repeating
+  orbit keeps odd share >= 1/log2(3) minus a vanishing term). No known chain to noDivergentOrbit without the paper limit laws and a bound on Hi_k.
+
+== L2. Cycle floor ==
+Statement: if l >= 1, T^l x = x, x >= 1 and 1 is not on the orbit of x, and q = #{j < l : T^j x odd}, then
+      3^q < 2^l   and   3^q * 2^l <= 10^q      (in particular l < 2q: more odd than even states).
+Proof sketch: 2^l * prod_{odd} x_i = prod_{odd} (3 x_i + 1); every odd state is >= 3 (an odd state 1 would put 1 on the orbit),
+  so 3 x_i < 3 x_i + 1 <= (10/3) x_i.
+Control: false in 3x+5 for {1,4,2} with the analogous statement (3*8 = 24 > 10) and for {5,11,20,10} in 3x+7 (l = 2q).
+Why: supports noNontrivialCycle only as an input: it is the step where +1 enters the parity reading of the cycle term B_k
+  (every cycle other than 1<->2 has odd share in [0.5757, 0.6309)). No known chain to noNontrivialCycle from it alone.
+Novelty: ./p lit local --kind formal found no ledger declaration of either (20 Dec); the cycle bound is classical (anton's draft n-1fbb83c62a section 6).

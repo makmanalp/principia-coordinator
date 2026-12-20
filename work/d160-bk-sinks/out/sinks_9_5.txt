@@ -1,0 +1,28 @@
+(9,5): 14 primitive words, D = 269
+  odd: norms done in 0.0s; unit words 3
+  odd: candidate pairs 4, arrows among non-units 4, 0.0s
+  even: norms done in 0.0s; unit words 1
+  even: candidate pairs 6, arrows among non-units 3, 0.0s
+odd: sinks 9 of 14 (64.29%), reducible 5; units 3; arrows among non-units 4
+even: sinks 11 of 14 (78.57%), reducible 3; units 1; arrows among non-units 3
+union: sinks 9 of 14 (64.29%), reducible 5; units 3; arrows among non-units 7
+largest-minimum word: rank-from-top of first sink = 2; max min = 1.602230, largest sink min = 1.423792, ratio = 0.888631
+top 12 words by minimum (word, min, sink?, best reachable rank):
+  010101011 1.60223 red -> rank 0
+  001010111 1.46840 red -> rank 0
+  001011011 1.42379 SINK -> rank 11
+  001101011 1.36431 red -> rank 0
+  001011101 1.28996 red -> rank 3
+  001100111 1.23048 red -> rank 0
+  000101111 1.20074 SINK -> rank 7
+  001101101 1.18587 SINK -> rank 6
+  000110111 1.06691 SINK -> rank 5
+  001110101 1.05204 SINK -> rank 4
+  001001111 0.96283 SINK -> rank 3
+  000111011 0.93309 SINK -> rank 2
+non-sinks by rank decile (0 = least minima): [0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
+odd unit words: 001100111(r8) 001101011(r10) 010101011(r13)
+odd smallest non-unit norms (q, word, out-arrows): [(5, '001010111', 2), (13, '001001111', 1), (13, '001011101', 1), (23, '001110101', 0), (35, '001101101', 0), (37, '001011011', 0), (83, '000111101', 0), (419, '000101111', 0), (625, '000011111', 0), (1121, '000111011', 0), (1129, '000110111', 0)]
+even unit words: 010101011(r13)
+even smallest non-unit norms (q, word, out-arrows): [(19, '001101011', 0), (53, '001011011', 0), (97, '001101101', 0), (211, '001100111', 2), (361, '001011101', 1), (571, '001110101', 0), (601, '001010111', 0), (1537, '000110111', 0), (16297, '000111011', 0), (76171, '001001111', 0), (82921, '000101111', 0), (84571, '000111101', 0)]
+REDUCIBLE 001010111 001011101 001100111 001101011 010101011

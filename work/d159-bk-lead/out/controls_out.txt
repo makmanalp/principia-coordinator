@@ -1,0 +1,60 @@
+=== 1. 3x-1 (reflection: words with D < 0; values are -y) ===
+-- 3x-1 cycle of 5 [5, 7, 10]: word 110 (P,K)=(3,2) D=-1
+   odd: gaps 12  parameter sets with all hypotheses: 0
+     (M) alone: 2 sets; (M)+(S): 1; (M)+(G) without (S): 0
+   even: n=1 (no lag possible)
+-- 3x-1 cycle of 17 [17, 25, 37, 55, 82, 41, 61, 91, 136, 68, 34]: word 11110111000 (P,K)=(11,7) D=-139
+   odd: gaps 1112114  parameter sets with all hypotheses: 0
+     (M) alone: 6 sets; (M)+(S): 3; (M)+(G) without (S): 0
+   even: gaps 4115  parameter sets with all hypotheses: 0
+     (M) alone: 0 sets; (M)+(S): 0; (M)+(G) without (S): 0
+   census of all primitive words with D<0, P<=14: instances with (S),(M),(G) all true
+   instances 340: new word non-primitive 0, rotation of itself 8, |min| down 332, |min| up 0; forward match holds at i0 in 204
+   first '|min| up' witness: None
+   first non-primitive witness: None
+-- anton's block word (11)(12)(13)(12) (D<0): word 111101100110 (P,K)=(12,8) D=-2465
+   odd: gaps 11121312  parameter sets with all hypotheses: 2
+     (h,a,r,b)=(2,3,2,3) identity=True same_counts=True primitive_new=True rotation=True fwd_at_i0=True |min| 109/29 -> 109/29 val=(0,0) min_mode=1.0000
+     (h,a,r,b)=(6,9,6,9) identity=True same_counts=True primitive_new=True rotation=True fwd_at_i0=False |min| 109/29 -> 109/29 val=(0,0) min_mode=1.0000
+   even: gaps 3135  parameter sets with all hypotheses: 2
+     (h,a,r,b)=(1,3,1,3) identity=True same_counts=True primitive_new=True rotation=True fwd_at_i0=True |min| 109/29 -> 109/29 val=(0,0) min_mode=1.0000
+     (h,a,r,b)=(3,9,3,9) identity=True same_counts=True primitive_new=True rotation=True fwd_at_i0=False |min| 109/29 -> 109/29 val=(0,0) min_mode=1.0000
+=== 2. 3x+5 ===
+-- 3x+5 cycle of 19 (min 19, len 5): word 11100 (P,K)=(5,3) D=5
+   odd: gaps 113  parameter sets with all hypotheses: 0
+     (M) alone: 6 sets; (M)+(S): 3; (M)+(G) without (S): 0
+   even: gaps 14  parameter sets with all hypotheses: 0
+     (M) alone: 2 sets; (M)+(S): 1; (M)+(G) without (S): 0
+-- 3x+5 cycle of 23 (min 23, len 5): word 11010 (P,K)=(5,3) D=5
+   odd: gaps 122  parameter sets with all hypotheses: 1
+     (h,a,r,b)=(2,3,2,3) identity=True same_counts=True primitive_new=True rotation=False fwd_at_i0=False |min| 23/5 -> 19/5 val=(1/3,-1/3) min_mode=1.0536
+   even: gaps 23  parameter sets with all hypotheses: 1
+     (h,a,r,b)=(1,3,1,3) identity=True same_counts=True primitive_new=True rotation=False fwd_at_i0=False |min| 23/5 -> 19/5 val=(-1/2,1/2) min_mode=1.0412
+     odd (2,3,2,3) -> integer cycle with minimum 19
+     even (1,3,1,3) -> integer cycle with minimum 19
+-- 3x+5 cycle of 187 (min 187, len 27): word 111111011101101001011110000 (P,K)=(27,17) D=5077565
+   odd: gaps 11111211212321115  parameter sets with all hypotheses: 0
+     (M) alone: 0 sets; (M)+(S): 0; (M)+(G) without (S): 0
+   even: gaps 4321251117  parameter sets with all hypotheses: 0
+     (M) alone: 0 sets; (M)+(S): 0; (M)+(G) without (S): 0
+-- 3x+5 cycle of 347 (min 347, len 27): word 111110011111010100011011010 (P,K)=(27,17) D=5077565
+   odd: gaps 11113111122412122  parameter sets with all hypotheses: 0
+     (M) alone: 0 sets; (M)+(S): 0; (M)+(G) without (S): 0
+   even: gaps 1622113326  parameter sets with all hypotheses: 0
+     (M) alone: 0 sets; (M)+(S): 0; (M)+(G) without (S): 0
+=== 3. W+ (3x + 2^485 - 3^306) and balanced words at near-critical pairs ===
+   (8,5) balanced word: log2(min numerator)=8.317; [('odd', 3, (2, 3, 2, 3, True, 8.145)), ('even', 3, (1, 3, 1, 3, True, 8.145))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+   (19,12) balanced word: log2(min numerator)=22.081; [('odd', 21, (2, 3, 2, 3, False, 22.267)), ('even', 21, (1, 3, 1, 3, False, 22.267))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+   (27,17) balanced word: log2(min numerator)=29.031; [('odd', 45, (2, 3, 2, 3, True, 28.876)), ('even', 45, (1, 3, 1, 3, True, 28.876))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+   (46,29) balanced word: log2(min numerator)=48.800; [('odd', 136, (2, 3, 2, 3, True, 48.648)), ('even', 136, (1, 3, 1, 3, True, 48.648))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+   (65,41) balanced word: log2(min numerator)=68.305; [('odd', 276, (2, 3, 2, 3, True, 68.154)), ('even', 276, (1, 3, 1, 3, True, 68.154))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+   (84,53) balanced word: log2(min numerator)=89.249; [('odd', 465, (2, 3, 2, 3, False, 89.438)), ('even', 465, (1, 3, 1, 3, False, 89.438))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+   (149,94) balanced word: log2(min numerator)=153.497; [('odd', 1485, (2, 3, 2, 3, True, 153.347)), ('even', 1485, (1, 3, 1, 3, True, 153.347))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+   (485,306) balanced word: log2(min numerator)=491.202; [('odd', 15931, (2, 3, 2, 3, True, 491.052)), ('even', 15931, (1, 3, 1, 3, True, 491.052))]; least-min word 1^K 0^(P-K) candidates [0, 0]
+=== 4. Mutations ===
+   (a) (G) dropped: word, odd gaps, params, 'new gaps', old min, formula value at i0, value<min: ('00011', [1, 4], (1, 1, 1, 1), [7, -2], '5/23', '13/92', True)
+   (b) (S) dropped, D>0, P<=14, odd row: 754 instances with (M),(G) but not (S); 42 of them give no descent or a non-primitive word; first: ('00101101', [2, 1, 2, 3], (1, 2, 1, 2), [2, 3, 2, 1], '17/25', '17/25', True)
+   (c) offset b-a replaced by b-a+1 on gaps 1213: identity holds? False (true rule: True)
+=== 5. Fourier modes, exhaustive small n (odd row: n=K; even row: n=P-K) ===
+   odd: 132997 parameter cases, valuations of opposite sign in all; least |eigenvalue| (0.003569238173271705, (13, 8, 2, 3, 7, 9))
+   even: 137065 parameter cases, valuations of opposite sign in all; least |eigenvalue| (0.002207341668241547, (26, 16, 4, 11, 3, 11))

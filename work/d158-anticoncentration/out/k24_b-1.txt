@@ -1,0 +1,77 @@
+# k=24 b=-1 rows=16777216 strict=3779711 sqrtk*strict/rows=1.1037
+F all arm=x fates: min1=0.3268 min5=0.3246 min17=0.3486 undecided=0
+F all arm=y fates: min1=0.3267 min5=0.3249 min17=0.3484 undecided=0
+F strict arm=x fates: min1=0.3278 min5=0.3237 min17=0.3486 undecided=0
+F strict arm=y fates: min1=0.3265 min5=0.3254 min17=0.3481 undecided=0
+A all arm=x w=1 mass=0.3268 sqrtk*maxP=0.0434 at=93 count=148800  (sqrtk*maxP/mass=0.1329)
+A all arm=x w=2 mass=0.3268 sqrtk*maxP=0.0434 at=92 count=148800  (sqrtk*maxP/mass=0.1329)
+A all arm=x w=4 mass=0.3268 sqrtk*maxP=0.0434 at=91 count=148800  (sqrtk*maxP/mass=0.1329)
+A all arm=x w=5 mass=0.3246 sqrtk*maxP=0.0416 at=89 count=142558  (sqrtk*maxP/mass=0.1283)
+A all arm=x w=7 mass=0.2687 sqrtk*maxP=0.0353 at=87 count=120849  (sqrtk*maxP/mass=0.1313)
+A all arm=x w=8 mass=0.3268 sqrtk*maxP=0.0434 at=90 count=148800  (sqrtk*maxP/mass=0.1329)
+A all arm=x w=10 mass=0.3246 sqrtk*maxP=0.0416 at=88 count=142558  (sqrtk*maxP/mass=0.1283)
+A all arm=x w=11 mass=0.1334 sqrtk*maxP=0.0186 at=88 count=63753  (sqrtk*maxP/mass=0.1395)
+A all arm=x w=13 mass=0.1292 sqrtk*maxP=0.0184 at=83 count=63036  (sqrtk*maxP/mass=0.1425)
+A all arm=x w=14 mass=0.2687 sqrtk*maxP=0.0353 at=86 count=120849  (sqrtk*maxP/mass=0.1313)
+A all arm=x w=16 mass=0.3268 sqrtk*maxP=0.0434 at=89 count=148800  (sqrtk*maxP/mass=0.1329)
+A all arm=y w=1 mass=0.3267 sqrtk*maxP=0.0410 at=93 count=140510  (sqrtk*maxP/mass=0.1256)
+A all arm=y w=2 mass=0.3267 sqrtk*maxP=0.0410 at=92 count=140510  (sqrtk*maxP/mass=0.1256)
+A all arm=y w=4 mass=0.3267 sqrtk*maxP=0.0410 at=91 count=140510  (sqrtk*maxP/mass=0.1256)
+A all arm=y w=5 mass=0.3249 sqrtk*maxP=0.0390 at=89 count=133537  (sqrtk*maxP/mass=0.1200)
+A all arm=y w=7 mass=0.2689 sqrtk*maxP=0.0327 at=87 count=112154  (sqrtk*maxP/mass=0.1218)
+A all arm=y w=8 mass=0.3267 sqrtk*maxP=0.0410 at=90 count=140510  (sqrtk*maxP/mass=0.1256)
+A all arm=y w=10 mass=0.3249 sqrtk*maxP=0.0390 at=88 count=133537  (sqrtk*maxP/mass=0.1200)
+A all arm=y w=11 mass=0.1336 sqrtk*maxP=0.0181 at=88 count=62028  (sqrtk*maxP/mass=0.1356)
+A all arm=y w=13 mass=0.1293 sqrtk*maxP=0.0169 at=83 count=57984  (sqrtk*maxP/mass=0.1309)
+A all arm=y w=14 mass=0.2689 sqrtk*maxP=0.0327 at=86 count=112154  (sqrtk*maxP/mass=0.1218)
+A all arm=y w=16 mass=0.3267 sqrtk*maxP=0.0410 at=89 count=140510  (sqrtk*maxP/mass=0.1256)
+AMAX all sqrtk*max_{w,s,arm}P=0.0434 (w=1 arm=x s=93)
+A strict arm=x w=1 mass=0.3278 sqrtk*maxP=0.0507 at=74 count=39131  (sqrtk*maxP/mass=0.1547)
+A strict arm=x w=2 mass=0.3278 sqrtk*maxP=0.0507 at=73 count=39131  (sqrtk*maxP/mass=0.1547)
+A strict arm=x w=4 mass=0.3278 sqrtk*maxP=0.0507 at=72 count=39131  (sqrtk*maxP/mass=0.1547)
+A strict arm=x w=5 mass=0.3237 sqrtk*maxP=0.0480 at=70 count=37015  (sqrtk*maxP/mass=0.1482)
+A strict arm=x w=7 mass=0.2679 sqrtk*maxP=0.0402 at=68 count=31010  (sqrtk*maxP/mass=0.1501)
+A strict arm=x w=8 mass=0.3278 sqrtk*maxP=0.0507 at=71 count=39131  (sqrtk*maxP/mass=0.1547)
+A strict arm=x w=10 mass=0.3237 sqrtk*maxP=0.0480 at=69 count=37015  (sqrtk*maxP/mass=0.1482)
+A strict arm=x w=11 mass=0.1336 sqrtk*maxP=0.0230 at=69 count=17755  (sqrtk*maxP/mass=0.1723)
+A strict arm=x w=13 mass=0.1289 sqrtk*maxP=0.0207 at=64 count=15993  (sqrtk*maxP/mass=0.1609)
+A strict arm=x w=14 mass=0.2679 sqrtk*maxP=0.0402 at=67 count=31010  (sqrtk*maxP/mass=0.1501)
+A strict arm=x w=16 mass=0.3278 sqrtk*maxP=0.0507 at=70 count=39131  (sqrtk*maxP/mass=0.1547)
+A strict arm=y w=1 mass=0.3265 sqrtk*maxP=0.0395 at=120 count=30502  (sqrtk*maxP/mass=0.1211)
+A strict arm=y w=2 mass=0.3265 sqrtk*maxP=0.0395 at=119 count=30502  (sqrtk*maxP/mass=0.1211)
+A strict arm=y w=4 mass=0.3265 sqrtk*maxP=0.0395 at=118 count=30502  (sqrtk*maxP/mass=0.1211)
+A strict arm=y w=5 mass=0.3254 sqrtk*maxP=0.0376 at=116 count=29041  (sqrtk*maxP/mass=0.1157)
+A strict arm=y w=7 mass=0.2694 sqrtk*maxP=0.0320 at=114 count=24689  (sqrtk*maxP/mass=0.1188)
+A strict arm=y w=8 mass=0.3265 sqrtk*maxP=0.0395 at=117 count=30502  (sqrtk*maxP/mass=0.1211)
+A strict arm=y w=10 mass=0.3254 sqrtk*maxP=0.0376 at=115 count=29041  (sqrtk*maxP/mass=0.1157)
+A strict arm=y w=11 mass=0.1338 sqrtk*maxP=0.0168 at=107 count=12947  (sqrtk*maxP/mass=0.1254)
+A strict arm=y w=13 mass=0.1295 sqrtk*maxP=0.0166 at=110 count=12811  (sqrtk*maxP/mass=0.1283)
+A strict arm=y w=14 mass=0.2694 sqrtk*maxP=0.0320 at=113 count=24689  (sqrtk*maxP/mass=0.1188)
+A strict arm=y w=16 mass=0.3265 sqrtk*maxP=0.0395 at=116 count=30502  (sqrtk*maxP/mass=0.1211)
+AMAX strict sqrtk*max_{w,s,arm}P=0.0507 (w=1 arm=x s=74)
+U all arm=x w=min1: sqrtk*maxP(s|hit) pooled=0.1329; over 32 top-bit cells (32 with >=200 hits): min=0.8872 median=1.3983 max=1.8541 (cell 20)
+U all arm=y w=min1: sqrtk*maxP(s|hit) pooled=0.1256; over 32 top-bit cells (32 with >=200 hits): min=0.9417 median=1.3486 max=1.8040 (cell 20)
+U strict arm=x w=min1: sqrtk*maxP(s|hit) pooled=0.1547; over 32 top-bit cells (32 with >=200 hits): min=0.9653 median=1.4799 max=2.0873 (cell 18)
+U strict arm=y w=min1: sqrtk*maxP(s|hit) pooled=0.1211; over 32 top-bit cells (32 with >=200 hits): min=0.8250 median=1.3712 max=1.8114 (cell 22)
+R3 all arm=x: r=0:0.1005 r=1:0.1005 r=2:0.1005
+R5 all arm=x: r=0:0.1002 r=1:0.1009 r=2:0.1005 r=3:0.1000 r=4:0.1008
+R3 all arm=y: r=0:0.0955 r=1:0.0957 r=2:0.0956
+R5 all arm=y: r=0:0.0958 r=1:0.0952 r=2:0.0949 r=3:0.0962 r=4:0.0959
+R3 strict arm=x: r=0:0.1097 r=1:0.1103 r=2:0.1108
+R5 strict arm=x: r=0:0.1111 r=1:0.1102 r=2:0.1105 r=3:0.1104 r=4:0.1093
+R3 strict arm=y: r=0:0.0980 r=1:0.0981 r=2:0.0982
+R5 strict arm=y: r=0:0.0981 r=1:0.0973 r=2:0.0980 r=3:0.0991 r=4:0.0980
+E all arm=x entries=1.0000 values_used=21  sqrtk*max_s P(s)=0.1013  32*max_v P(v)=5.585  domination max P(s,v)/(maxP(s) maxP(v))=1.289  sqrtk*max_{v,s}P(s|v)=0.1787 (v=59)
+E strict arm=x entries=1.0000 values_used=21  sqrtk*max_s P(s)=0.1176  32*max_v P(v)=5.596  domination max P(s,v)/(maxP(s) maxP(v))=1.322  sqrtk*max_{v,s}P(s|v)=0.2158 (v=58)
+D strict fates x->min1 y->min1 share=0.1198  max_c P(tau_x-tau_y=c | pair)=0.32089 at c=0  sqrtk*that=1.5720
+D strict fates x->min1 y->min5 share=0.0963  max_c P(tau_x-tau_y=c | pair)=0.10791 at c=-34  sqrtk*that=0.5286
+D strict fates x->min1 y->min17 share=0.1117  max_c P(tau_x-tau_y=c | pair)=0.15778 at c=-26  sqrtk*that=0.7729
+D strict fates x->min5 y->min1 share=0.1017  max_c P(tau_x-tau_y=c | pair)=0.10671 at c=-23  sqrtk*that=0.5228
+D strict fates x->min5 y->min5 share=0.1171  max_c P(tau_x-tau_y=c | pair)=0.28803 at c=0  sqrtk*that=1.4110
+D strict fates x->min5 y->min17 share=0.1049  max_c P(tau_x-tau_y=c | pair)=0.11251 at c=-68  sqrtk*that=0.5512
+D strict fates x->min17 y->min1 share=0.1051  max_c P(tau_x-tau_y=c | pair)=0.14476 at c=-58  sqrtk*that=0.7092
+D strict fates x->min17 y->min5 share=0.1119  max_c P(tau_x-tau_y=c | pair)=0.12563 at c=-16  sqrtk*that=0.6154
+D strict fates x->min17 y->min17 share=0.1315  max_c P(tau_x-tau_y=c | pair)=0.37836 at c=0  sqrtk*that=1.8536
+T strict x hits 5, y hits 16 (disjoint) share=0.1017  max_c P(diff=c | pair)=0.10671 at c=-19  sqrtk*that=0.5228
+T strict x hits 16, y hits 5 (disjoint) share=0.0963  max_c P(diff=c | pair)=0.10791 at c=-38  sqrtk*that=0.5286
+T strict same transient target (5,5) or (16,16) share=0.2369  max_c P(diff=c | pair)=0.30464 at c=0  sqrtk*that=1.4924

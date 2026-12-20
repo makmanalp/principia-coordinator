@@ -10,6 +10,8 @@ traps before every landing. Each entry cost someone a failed check.
   `<Def>.eq_1`; if that name already exists elsewhere in the ledger, the LANDING is refused even though the
   scratch check passed. Prefer `unfold` / `show` / `rw [Def]`, `have h : <explicit type> := …`, or a local
   `theorem` with a fresh name.
+- If the landing needs a real change from the scratch file, change a docstring (credit, source note) on the
+  actual theorem. Don't add a dummy `theorem … : True` lemma (Sorbet263, ShortRunsForced, 20 Dec).
 
 ## Lexing and parsing
 
@@ -84,6 +86,9 @@ traps before every landing. Each entry cost someone a failed check.
 
 - The build server kills a check after 900 s: split kernel-heavy tables (e.g. more than ~150
   `decide +kernel` chunks) across files.
+- A 900 s kill with NO Lean messages at all (Pandoro205, FamilyACashedAncestor, 20 Dec: one `decide +kernel`
+  evaluating 46 shortcut steps of a 13-digit number) may be the kernel term, not the queue. Split the
+  iterate with `shortcutIterate_add` into shorter `decide` pieces, or try `rfl`, and probe the import alone first.
 - Kernel `decide` over lists of more than ~100 entries needs `set_option maxRecDepth`. Same for proving a big `book.get` literal by `rfl`: use `set_option maxRecDepth 100000 in` (cost a failed landing, 20 Dec, Row314Owner2815MarkedSource).
 - Big DP certificates: a banded DP with no per-cell gate test kernel-checks length 3000 in ~6 min (plain DP
   timed out); see `RowZeroBallotBand.lean`.

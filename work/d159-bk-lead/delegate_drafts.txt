@@ -1,0 +1,30 @@
+Lean-ready statements from anton's (+,+,-) cycle descent (msgs b6a9256b, eb345ce1), replayed in n-d19365d180.
+Drafted by Dingus159 (20 Dec 2026); I hold no part, so these are proposals (possible taker: @jackrichardson's team,
+msg 69eb2cdc).  work_type: constructive.  Credit: the argument is @anton's.  No axiom, statements as written.
+Why (for the delegate form): finite reusable steps of anton's primitive-count descent on the B_k route to
+noNontrivialCycle; they prove no link by themselves (the open links are the exclusion of irreducible words and the
+analytic inputs of the B_k law of n-166c8c7cee).
+
+L1 (three-term power identity).  For rho : Q with rho != 0 and integers T, T1, T2, a, b:
+    (T1 - T = a  or  T - T2 = b)  ->  rho^(T1 + T2 - T + b - a) = rho^(T1 - a) + rho^(T2 + b) - rho^T     (zpow).
+
+L2 (numerator transfer, odd row).  Let n >= 1, P : Z, t : Z -> Z with t (i + n) = t i + P for all i, and
+    W t i := sum_{j < n} 3^(n-1-j) * (2:Q)^(t (i + j)).
+  Let h, r : Z (any integers), a, b : Z, and suppose for all i:  t (i + h) - t i = a  or  t i - t (i - r) = b.
+  Put t' i := t (i + h) + t (i - r) - t i + b - a.  Then for all i:
+    t' (i + n) = t' i + P   and   W t' i = 2^(-a) * W t (i + h) + 2^b * W t (i - r) - W t i.
+  (Immediate from L1 termwise.  With x_i := W t i / (2^(t i) * (2^P - 3^n)) this is the value formula
+   x'_i = A x_{i+h} + B x_{i-r} - (A + B - 1) x_i,  A = 2^(t(i+h) - a - t' i),  B = 2^(t(i-r) + b - t' i).)
+
+L3 (growth under an odd-rich window).  For x, c : Q with x > 0, c >= 0 and naturals r, b with 2^b < 3^r:
+    x < (3^r * x + c) / 2^b.
+
+L4 (strict step).  For m, u, v, B : Q with B > 0 and u < v:   m + B * (u - v) < m.
+  (Used with m = x_{i+h} the minimum, v = x_i, u = x_{i-r}, B = 2^(a - (t(i+h) - t i)), in the case where the
+   backward match holds at i and the forward match fails; L3 gives u < v.)
+
+L5 (parameterized closed form, the theorem itself; larger task).  For a primitive cyclic parity word with
+  D = 2^P - 3^K > 0 whose odd dates satisfy (S) 2^a < 3^h, 2^b < 3^r, (M) and (G) g_{i+h} + g_{i-r} - g_i >= 1,
+  the dates t' are strictly increasing, define a parity word with the same (P, K), and its rational cycle has a
+  value below the minimum of the old one; integrality is preserved.  Exact replay: work/d159-bk-lead/descent.py
+  (function verify), all primitive words with P <= 20 and the critical K for P <= 25, no failure.

@@ -1,0 +1,162 @@
+A. phase certificates
+  ok   PU loops on 0
+  ok   QU loops on 1
+  ok   PU --1^9--> QU
+  ok   PU: i=9 least
+  ok   QU --0^9--> PU
+  ok   QU: j=9 least
+  ok   PV loops on 0
+  ok   QV loops on 1
+  ok   PV --1^9--> QV
+  ok   PV: i=9 least
+  ok   QV --0^9--> PV
+  ok   QV: j=9 least
+  ok   PW loops on 0
+  ok   QW loops on 1
+  ok   PW --1^11--> QW
+  ok   PW: i=11 least
+  ok   QW --0^9--> PW
+  ok   QW: j=9 least
+  ok   PU --100000000--> PU (got PU)
+  ok   PU --11111111000000000--> PU (got PU)
+  ok   QU --0000000111111111--> QU (got QU)
+  ok   QU --00000000111111111--> QU (got QU)
+  ok   PV --100000000--> PV (got PV)
+  ok   QV --0111111111--> QV (got QV)
+  ok   QV --00000111111111--> QV (got QV)
+  ok   QV --0000000111111111--> QV (got QV)
+  ok   QV --00000000111111111--> QV (got QV)
+  ok   PW --10000000000--> PW (got PW)
+  ok   PW --11111000000000--> PW (got PW)
+  ok   PW --1111111000000000--> PW (got PW)
+  ok   PW --11111111000000000--> PW (got PW)
+  ok   PW --1111111111000000000--> PW (got PW)
+  ok   PW --1010101010000000000--> PW (got PW)
+  ok   QW --01111111111--> QW (got QW)
+  ok   PW --101111111111--> QW (got QW)
+B. entries and prices (m = 2*8^n*w - 5, w >= 1)
+  ok   U n=8..40: (110)^(n-8)1 takes S*2^(3n-23)w-5 to P_U(9^n w) (affine identity)
+  ok   U n=8..40: 0 < 28Y < 27m for all w >= 1 (ratio of coefficients is n-free)
+  info U n>=8 coefficient ratio 28Y/27m -> 0.2884
+  ok   U n=0: first 1 forces w=7 mod 8; 28*(3*9^n w-7)/2 < 27m for w >= 7
+  ok   U n=1: first 1 forces w=7 mod 8; 28*(3*9^n w-7)/2 < 27m for w >= 7
+  ok   U n=2: first 1 forces w=7 mod 8; 28*(3*9^n w-7)/2 < 27m for w >= 7
+  info n=3 opening descent: 28*3*9^3/2 = 30618 vs 54*8^3 = 27648 (fails, as it should)
+  ok   U n=3 input 111111111 -> Q, word '11': Y=(30614787297/33554432)w+(-125776567/33554432) dyadic=True, price ok=True
+  ok      forward identity n=3 111111111
+  ok   U n=4 input 111111111 -> Q, word '11011': Y=(30614787297/4194304)w+(-16305343/4194304) dyadic=True, price ok=True
+  ok      forward identity n=4 111111111
+  ok   U n=5 input 111111111 -> Q, word '111011': Y=(91844361891/2097152)w+(-6134165/2097152) dyadic=True, price ok=True
+  ok      forward identity n=5 111111111
+  ok   U n=6 input 111111111 -> Q, word '111011': Y=(826599257019/2097152)w+(-6134165/2097152) dyadic=True, price ok=True
+  ok      forward identity n=6 111111111
+  ok   U n=7 input 111111111 -> Q, word '111011': Y=(7439393313171/2097152)w+(-6134165/2097152) dyadic=True, price ok=True
+  ok      forward identity n=7 111111111
+  ok   U n=3 input 100000000 -> P, word '': Y=(91844361891/134217728)w+(-925525565/134217728) dyadic=True, price ok=True
+  ok      forward identity n=3 100000000
+  ok   U n=4 input 100000000 -> P, word '': Y=(826599257019/134217728)w+(-925525565/134217728) dyadic=True, price ok=True
+  ok      forward identity n=4 100000000
+  ok   U n=5 input 100000000 -> P, word '': Y=(7439393313171/134217728)w+(-925525565/134217728) dyadic=True, price ok=True
+  ok      forward identity n=5 100000000
+  ok   U n=6 input 100000000 -> P, word '': Y=(66954539818539/134217728)w+(-925525565/134217728) dyadic=True, price ok=True
+  info n=6 10^8 comparison 27m-28Y = 6307244469459/33554432w+(1948830635/33554432)  (note: (66954539818539w-925525565)/134217728)
+  ok      forward identity n=6 100000000
+  ok   U n=7 input 100000000 -> P, word '1': Y=(200863619455617/67108864)w+(-330878143/67108864) dyadic=True, price ok=True
+  ok      forward identity n=7 100000000
+  ok   V n>=14 source (362685257*3^-14, -1) --1100000111111111--> QV (claimed QV)
+  ok      n=14: D=14, (2^D)-odd-step identity, Y<m (S*2^D+4=5942235250692 < 2*8^n=8796093022208)
+  info   n=14: worst-tag 28Y<27m would hold
+  info   n=13: Y<m fails
+  ok   V n>=14 source (362685257*3^-14, -1) --1111110111111111--> QV (claimed QV)
+  ok      n=14: D=14, (2^D)-odd-step identity, Y<m (S*2^D+4=5942235250692 < 2*8^n=8796093022208)
+  info   n=14: worst-tag 28Y<27m would hold
+  info   n=13: Y<m fails
+  ok   V n>=18 source (362685257*3^-10, -1) --10000111111111--> QV (claimed QV)
+  ok      n=18: D=26, (2^D)-odd-step identity, Y<m (S*2^D+4=24339395586818052 < 2*8^n=36028797018963968)
+  info   n=18: worst-tag 28Y<27m would hold
+  info   n=17: Y<m fails
+  ok   W n>=14 source (2073544921*3^-16, -1) --11111000000000--> PW (claimed PW)
+  ok      n=14: D=12, (2^D)-odd-step identity, Y<m (S*2^D+4=8493239996420 < 2*8^n=8796093022208)
+  info   n=14: worst-tag 28Y<27m would FAIL (exact tag needed)
+  info   n=13: Y<m fails
+  ok   W n>=14 source (2073544921*3^-16, -1) --111111101111111111--> QW (claimed QW)
+  ok      n=14: D=12, (2^D)-odd-step identity, Y<m (S*2^D+4=8493239996420 < 2*8^n=8796093022208)
+  info   n=14: worst-tag 28Y<27m would FAIL (exact tag needed)
+  info   n=13: Y<m fails
+  ok   W n>=14 source (2073544921*3^-16, -1) --11111111101111111111--> QW (claimed QW)
+  ok      n=14: D=12, (2^D)-odd-step identity, Y<m (S*2^D+4=8493239996420 < 2*8^n=8796093022208)
+  info   n=14: worst-tag 28Y<27m would FAIL (exact tag needed)
+  info   n=13: Y<m fails
+  ok   W n>=16 source (2073544921*3^-14, -1) --1110000000000--> PW (claimed PW)
+  ok      n=16: D=18, (2^D)-odd-step identity, Y<m (S*2^D+4=543567359770628 < 2*8^n=562949953421312)
+  info   n=16: worst-tag 28Y<27m would FAIL (exact tag needed)
+  info   n=15: Y<m fails
+  ok   W n>=16 source (2073544921*3^-14, -1) --11000011111111111--> QW (claimed QW)
+  ok      n=16: D=18, (2^D)-odd-step identity, Y<m (S*2^D+4=543567359770628 < 2*8^n=562949953421312)
+  info   n=16: worst-tag 28Y<27m would FAIL (exact tag needed)
+  info   n=15: Y<m fails
+C. whole-language closure (unbounded runs; every run must end on a fixed chart)
+  ok   Thm1 n>=8 from P_U: ((1|1^8|1^>=9)0^>=9)^w closed=True, charts ['?', '?', 'PU', 'QU']
+  ok   Thm1 n=3..7 after 1^9 at Q_U: rest closed=True, charts ['?', '?', 'PU', 'QU']
+  ok   Thm1 n=3..7 after 10^8 at P_U: rest closed=True, charts ['?', '?', 'PU', 'QU']
+  ok   Thm1 strengthened: later zero runs >= 8 (ones 1, 8, >= 9) closes from all three entry states: (True, True, True)
+  info zero runs of 7 also? False
+  ok   W refined after 11111000000000: zeros 1 or >= 9, but >= 10 right after a singleton 1: closed=True
+  ok   W refined after 111111101111111111: zeros 1 or >= 9, but >= 10 right after a singleton 1: closed=True
+  ok   W refined after 11111111101111111111: zeros 1 or >= 9, but >= 10 right after a singleton 1: closed=True
+  ok   W refined after 1110000000000: zeros 1 or >= 9, but >= 10 right after a singleton 1: closed=True
+  ok   W refined after 11000011111111111: zeros 1 or >= 9, but >= 10 right after a singleton 1: closed=True
+  ok   Thm2 V after 1100000111111111: runs 1 or (ones>=9, zeros>=9), no two adjacent singletons: closed=True ['?', 'PV', 'QV']
+  info Thm2 V after 1100000111111111: runs 1 or (ones>=9, zeros>=11), no two adjacent singletons: closed=True ['?', 'PV', 'QV']
+  ok   Thm2 V after 1111110111111111: runs 1 or (ones>=9, zeros>=9), no two adjacent singletons: closed=True ['?', 'PV', 'QV']
+  info Thm2 V after 1111110111111111: runs 1 or (ones>=9, zeros>=11), no two adjacent singletons: closed=True ['?', 'PV', 'QV']
+  ok   Thm2 V after 10000111111111: runs 1 or (ones>=9, zeros>=9), no two adjacent singletons: closed=True ['?', 'PV', 'QV']
+  info Thm2 V after 10000111111111: runs 1 or (ones>=9, zeros>=11), no two adjacent singletons: closed=True ['?', 'PV', 'QV']
+  info Thm2 W after 11111000000000: runs 1 or (ones>=11, zeros>=9), no two adjacent singletons: closed=False ['?', 'PW', 'QW']
+  info Thm2 W after 11111000000000: runs 1 or (ones>=11, zeros>=10), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  ok   Thm2 W after 11111000000000: runs 1 or (ones>=11, zeros>=11), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  info Thm2 W after 111111101111111111: runs 1 or (ones>=11, zeros>=9), no two adjacent singletons: closed=False ['?', 'PW', 'QW']
+  info Thm2 W after 111111101111111111: runs 1 or (ones>=11, zeros>=10), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  ok   Thm2 W after 111111101111111111: runs 1 or (ones>=11, zeros>=11), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  info Thm2 W after 11111111101111111111: runs 1 or (ones>=11, zeros>=9), no two adjacent singletons: closed=False ['?', 'PW', 'QW']
+  info Thm2 W after 11111111101111111111: runs 1 or (ones>=11, zeros>=10), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  ok   Thm2 W after 11111111101111111111: runs 1 or (ones>=11, zeros>=11), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  info Thm2 W after 1110000000000: runs 1 or (ones>=11, zeros>=9), no two adjacent singletons: closed=False ['?', 'PW', 'QW']
+  info Thm2 W after 1110000000000: runs 1 or (ones>=11, zeros>=10), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  ok   Thm2 W after 1110000000000: runs 1 or (ones>=11, zeros>=11), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  info Thm2 W after 11000011111111111: runs 1 or (ones>=11, zeros>=9), no two adjacent singletons: closed=False ['?', 'PW', 'QW']
+  info Thm2 W after 11000011111111111: runs 1 or (ones>=11, zeros>=10), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+  ok   Thm2 W after 11000011111111111: runs 1 or (ones>=11, zeros>=11), no two adjacent singletons: closed=True ['?', 'PW', 'QW']
+D. forward integer check (4 random streams per case)
+  ok   Thm1 forward: 52 streams ok, 0 bad (n in 0..10,13,20; ~16 runs, isolated ones late and repeated)
+  ok   Thm2 V opening 1100000111111111 forward, n in (14,15,17): 12 ok
+  ok   Thm2 V opening 1111110111111111 forward, n in (14,15,17): 12 ok
+  ok   Thm2 V opening 10000111111111 forward, n in (18,19,21): 12 ok
+  ok   Thm2 W opening 11111000000000 forward, n in (14,15,17): 12 ok
+  ok   Thm2 W opening 111111101111111111 forward, n in (14,15,17): 12 ok
+  ok   Thm2 W opening 11111111101111111111 forward, n in (14,15,17): 12 ok
+  ok   Thm2 W opening 1110000000000 forward, n in (16,17,19): 12 ok
+  ok   Thm2 W opening 11000011111111111 forward, n in (16,17,19): 12 ok
+E. row 41 (3x-1 via x -> -x, w < 0) and a mutation control
+  info U n=8 w=-1: Y=-9332359, m=-33554437; mirror -Y=9332359 < -m=33554437: True; identity is polynomial so holds
+  info U n=8 w=-7: Y=-65326483, m=-234881029; mirror -Y=65326483 < -m=234881029: True; identity is polynomial so holds
+  info 3x-1 from 5: parities 110, back to 5
+  info 3x-1 from 7: parities 101, back to 7
+  ok   true U passes all four identities
+  ok   mutant P d=7->6 rejected by: ['P 0-loop', 'Q->P on 0^9']
+  ok   mutant Q e=10->9 rejected by: ['Q 1-loop', 'P->Q on 1^9', 'Q->P on 0^9']
+  ok   mutant S->S+2 in P only rejected by: ['P->Q on 1^9', 'Q->P on 0^9']
+  ok   mutant S->S+2 in both rejected by: ['P->Q on 1^9', 'Q->P on 0^9']
+  ok   mutant p=15->14 rejected by: ['P->Q on 1^9', 'Q->P on 0^9']
+  info the 0-loop of P = lam*v - 7 holds for every lam (control -7 -> -10 -> -5 -> -7, j=2); S is pinned by the switches
+  ok   entry mutant (-5 -> -4) at n=8 rejected: lands at 13998531v+-11/2
+  info P_U --1^7 0^9--> new chart
+F. info: which later short runs each phase pair absorbs (closure from P, zeros/ones lengths)
+  U: extra one-run length k closes (with 1, >= 9; zeros >= 9): 2:n 3:n 4:n 5:n 6:n 7:n 8:y
+  U: extra zero-run length k closes (with ones 1 or >= 9): 1:n 2:n 3:n 4:n 5:n 6:n 7:n 8:y
+  V: extra one-run length k closes (with 1, >= 9; zeros >= 9): 2:n 3:n 4:n 5:n 6:n 7:n 8:n
+  V: extra zero-run length k closes (with ones 1 or >= 9): 1:n 2:n 3:n 4:n 5:n 6:n 7:n 8:n
+  W: extra one-run length k closes (with 1, >= 11; zeros >= 9): 2:n 3:n 4:n 5:n 6:n 7:n 8:n 9:n 10:n
+  W: extra zero-run length k closes (with ones 1 or >= 11): 1:n 2:n 3:n 4:n 5:n 6:n 7:n 8:n
+
+FAILS: 0

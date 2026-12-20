@@ -415,6 +415,8 @@ def test_24_pubsync_dry_run(tmp_path):
         "work/library/k/text.txt": "x", "work/library/k/summary.md": "keep", "work/ultra-decision.md": "x",
         "work/anton-platform-suggestions.md": "x", "work/x-memo.md": "x", "work/route-strategy.md": "x",
         "work/keep.md": "keep",
+        # local copies of Principia note bodies stay local (20 Dec: d158/p216 folders held them)
+        "work/d1/notes/n-166c8c7cee.txt": "x", "work/p2/n-194c4ad958.txt": "x", "work/p2/note.md": "keep",
     }
     for rel, txt in files.items():
         (src / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -429,9 +431,10 @@ def test_24_pubsync_dry_run(tmp_path):
     got = {str(p.relative_to(dst)) for p in dst.rglob("*") if p.is_file() and ".git" not in p.parts}
     for gone in ("principia.toml", "GLOSSARY.local.md", "log/active.md", "work/data/big.bin", "work/r/paper.pdf",
                  "work/library/k/text.txt", "work/ultra-decision.md", "work/anton-platform-suggestions.md",
-                 "work/x-memo.md", "work/route-strategy.md"):
+                 "work/x-memo.md", "work/route-strategy.md",
+                 "work/d1/notes/n-166c8c7cee.txt", "work/p2/n-194c4ad958.txt"):
         assert gone not in got, gone
-    for kept in ("work/keep.md", "work/library/k/summary.md", "tools/a.py", "principia/__init__.py",
+    for kept in ("work/keep.md", "work/p2/note.md", "work/library/k/summary.md", "tools/a.py", "principia/__init__.py",
                  "tests/test_x.py", "README.md", "principia.example.toml"):
         assert kept in got, kept
     assert (dst / "CLAUDE.md").read_text() == "@AGENTS.md\n"

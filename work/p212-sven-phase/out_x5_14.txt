@@ -1,0 +1,52 @@
+world b=5 cx=4 off=-2 k=14 ncyc=6 cycles: 1/3 19/5 5/2 23/5 187/27 347/27
+N=33 strict=4849 sep=4849 timeout=0 ovf=0
+Jlist: 22 44 66 87 109 131 153 70
+r=1 D: 4849 4847 4802 4708 4657 4633 4615 4782 inf 4612 infsep 4612
+r=2 D: 4849 4812 4633 4451 4367 4331 4304 4592 inf 4298 infsep 4298
+r=3 D: 4849 4802 4578 4358 4233 4178 4142 4528 inf 4131 infsep 4131
+r=4 D: 4849 4744 4447 4135 3986 3913 3869 4386 inf 3856 infsep 3856
+r=5 D: 4849 4708 4315 3923 3764 3678 3624 4227 inf 3600 infsep 3600
+r=10 D: 4839 4647 4232 3886 3744 3665 3617 4150 inf 3600 infsep 3600
+r=11 D: 4839 4638 4205 3875 3737 3660 3617 4131 inf 3600 infsep 3600
+r=12 D: 4831 4605 4185 3863 3734 3658 3615 4107 inf 3599 infsep 3599
+scale 0.000228372643
+joint 1 1 all 109 sep 109
+joint 1 19 all 290 sep 290
+joint 1 5 all 175 sep 175
+joint 1 23 all 63 sep 63
+joint 1 187 all 27 sep 27
+joint 1 347 all 33 sep 33
+joint 19 1 all 304 sep 304
+joint 19 19 all 1094 sep 1094
+joint 19 5 all 582 sep 582
+joint 19 23 all 234 sep 234
+joint 19 187 all 72 sep 72
+joint 19 347 all 93 sep 93
+joint 5 1 all 161 sep 161
+joint 5 19 all 622 sep 622
+joint 5 23 all 100 sep 100
+joint 5 187 all 44 sep 44
+joint 5 347 all 36 sep 36
+joint 23 1 all 46 sep 46
+joint 23 19 all 217 sep 217
+joint 23 5 all 121 sep 121
+joint 23 23 all 46 sep 46
+joint 23 187 all 13 sep 13
+joint 23 347 all 18 sep 18
+joint 187 1 all 23 sep 23
+joint 187 19 all 79 sep 79
+joint 187 5 all 45 sep 45
+joint 187 23 all 14 sep 14
+joint 187 187 all 1 sep 1
+joint 187 347 all 1 sep 1
+joint 347 1 all 26 sep 26
+joint 347 19 all 85 sep 85
+joint 347 5 all 50 sep 50
+joint 347 23 all 14 sep 14
+joint 347 187 all 3 sep 3
+joint 347 347 all 8 sep 8
+phase 1/3: 15 50 44
+phase 19/5: 210 251 121 267 245
+phase 23/5: 12 13 2 8 11
+phase 187/27: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0
+phase 347/27: 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 7 0 0 0 0 0 0 0

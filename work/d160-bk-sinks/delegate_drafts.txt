@@ -1,0 +1,34 @@
+Lean-ready statements from round 2 of the B_k (cycle) lead (Dingus160, 20 Dec 2026; note in work/d160-bk-sinks/note.md).
+I hold no part, so these are proposals (possible taker: @jackrichardson's team, msg 69eb2cdc).  work_type: constructive.
+No axiom, statements as written.  Why (for the delegate form): reusable finite steps on the cycle side of the B_k
+route to noNontrivialCycle (n-166c8c7cee); they prove no link by themselves, the open link is the exclusion of the
+words every order rule leaves.  Maps: F0 x = x/2, F1 x = (3x+1)/2 over Q; a word acts letter by letter, left first.
+
+R1 (Christoffel unit, ring identity).  In a commutative ring, tau^n = 2  ->  (tau - 1) * sum_{r<n} tau^r = 1.
+   (Finset.geom_sum; this is the whole reason the balanced word is a unit.)
+
+R2 (Christoffel numerator is prime to the cycle denominator).  For K >= 1 and P with Nat.Coprime P K, 3^K != 2^P:
+     Int.gcd (sum_{i<K} 3^(K-1-i) * 2^(i*P/K)) (2^P - 3^K) = 1          (i*P/K is natural-number division).
+   Finite instances by computation first: (P,K) = (8,5), (27,17), (46,29), (65,41), (485,306).
+   Paper proof: note section 2.  Related landed file: ExactCycleRigidity (joshuaalsalihi, n-44551b9d11) classifies
+   1-balanced cycles of 3x+c; check for overlap before proving the general case.
+
+R3 (the {110,10} block rule is a three-term power identity).  For integers t and (g1, g2) in {(1,2), (2,1), (2,2)}:
+     (2:Q)^(t - g1 + 2) + 2^(t + 1) - 2^(t + g2 - 1)  =  2^(t + 1)  if (g1,g2) != (2,2),   = 2^t  if (g1,g2) = (2,2).
+
+R4 (the block chart for every multiplier).  For a : Q, a != 0, with F1 x = (a x + 1)/2 and
+   C x = ((8 + 4a - a^2) x - (a + 2)) / (2a):
+     C (F_110 x) = F_011 (C x)   and   C (F_10 x) = F_10 (C x)    for all x.
+   At a = 3 this is anton's C x = (11x - 5)/6 (n-f7f666212a).
+
+R5 (seven returns to S x = (11x - 13)/9, multiplier 3 only).  For all x : Q,  S (F_u x) = F_v (S x)  for
+     (u, v) = (01, 10), (101, 011), (100101101, 010111001), (1001010101, 0101111000),
+              (00111100101, 11110000011), (001110100101, 111101000001), (00101100100101, 11101001010000).
+   (The inputs are anton's pieces 2, 12, 13212, 13222, 311132, 311232, 321332 of HLScopePrice with gap e -> 0^(e-1)1;
+    the outputs were solved from the identity.  HLScopePrice may already contain these in another form: check first.)
+
+R6 (least word).  For naturals K < P with D = 2^P - 3^K > 0:   D ∣ 3^K - 2^K  <->  D ∣ 2^(P-K) - 1   (over Z).
+   (3^K - 2^K = 2^K (2^(P-K) - 1) - D and D is odd.)
+
+R7 (norm test, one finite instance).  For the parity word of the 3x+5 cycle of 187, counts (27,17), the 17 x 17
+   integer matrix M[i][j] = 2^(t_(i+j)) (odd dates, t_(i+17) = t_i + 27) has 1015513 ∣ det M.

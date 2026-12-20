@@ -1,0 +1,33 @@
+world 3x-1, counts (3,2), D=-1: 1 primitive words, integer cycles with minima [Fraction(5, 1)]
+world 3x-1, counts (11,7), D=-139: 30 primitive words, integer cycles with minima [Fraction(17, 1)]
+world 3x+5, counts (5,3), D=5: 2 primitive words, integer cycles with minima [Fraction(19, 1), Fraction(23, 1)]
+world 3x+5, counts (27,17), D=5077565: 312455 primitive words, integer cycles with minima [Fraction(187, 1), Fraction(347, 1)]
+P=3 K=2 done {}
+P=4 K=3 done {}
+P=5 K=4 done {}
+P=6 K=4 done {}
+P=7 K=5 done {('-+', 'down', 'bwd@i0'): 1, ('+-', 'down', 'fwd@i0'): 1}
+P=8 K=6 done {('-+', 'down', 'bwd@i0'): 2, ('+-', 'down', 'fwd@i0'): 2}
+P=9 K=6 done {('-+', 'down', 'bwd@i0'): 2, ('+-', 'down', 'fwd@i0'): 3}
+P=10 K=7 done {('-+', 'down', 'bwd@i0'): 6, ('+-', 'down', 'fwd@i0'): 7}
+P=11 K=7 done {('-+', 'down', 'bwd@i0'): 6, ('+-', 'down', 'fwd@i0'): 16}
+P=12 K=8 done {('-+', 'down', 'bwd@i0'): 6, ('+-', 'down', 'fwd@i0'): 18, ('00', 'rotation', 'fwd@i0'): 2, ('00', 'rotation', 'bwd@i0'): 2}
+P=13 K=9 done {('-+', 'down', 'bwd@i0'): 18, ('+-', 'down', 'fwd@i0'): 33, ('00', 'rotation', 'fwd@i0'): 2, ('00', 'rotation', 'bwd@i0'): 2}
+P=14 K=9 done {('-+', 'down', 'bwd@i0'): 21, ('+-', 'down', 'fwd@i0'): 55, ('00', 'rotation', 'fwd@i0'): 2, ('00', 'rotation', 'bwd@i0'): 2}
+P=15 K=10 done {('-+', 'down', 'bwd@i0'): 21, ('+-', 'down', 'fwd@i0'): 60, ('00', 'rotation', 'fwd@i0'): 2, ('00', 'rotation', 'bwd@i0'): 2, ('00', 'up', 'fwd@i0'): 4, ('00', 'up', 'bwd@i0'): 4, ('00', 'down', 'fwd@i0'): 4, ('00', 'down', 'bwd@i0'): 4}
+P=16 K=11 done {('-+', 'down', 'bwd@i0'): 45, ('+-', 'down', 'fwd@i0'): 84, ('00', 'rotation', 'fwd@i0'): 2, ('00', 'rotation', 'bwd@i0'): 2, ('00', 'up', 'fwd@i0'): 4, ('00', 'up', 'bwd@i0'): 4, ('00', 'down', 'fwd@i0'): 4, ('00', 'down', 'bwd@i0'): 4}
+P=17 K=11 done {('-+', 'down', 'bwd@i0'): 59, ('+-', 'down', 'fwd@i0'): 142, ('00', 'rotation', 'fwd@i0'): 2, ('00', 'rotation', 'bwd@i0'): 2, ('00', 'up', 'fwd@i0'): 4, ('00', 'up', 'bwd@i0'): 4, ('00', 'down', 'fwd@i0'): 4, ('00', 'down', 'bwd@i0'): 4}
+P=18 K=12 done {('-+', 'down', 'bwd@i0'): 62, ('+-', 'down', 'fwd@i0'): 162, ('00', 'rotation', 'fwd@i0'): 6, ('00', 'rotation', 'bwd@i0'): 6, ('00', 'up', 'fwd@i0'): 4, ('00', 'up', 'bwd@i0'): 4, ('00', 'down', 'fwd@i0'): 4, ('00', 'down', 'bwd@i0'): 4, ('00', 'nonprimitive', 'fwd@i0'): 8, ('00', 'nonprimitive', 'bwd@i0'): 8}
+P=19 K=12 done {('-+', 'down', 'bwd@i0'): 62, ('+-', 'down', 'fwd@i0'): 289, ('00', 'rotation', 'fwd@i0'): 6, ('00', 'rotation', 'bwd@i0'): 6, ('00', 'up', 'fwd@i0'): 4, ('00', 'up', 'bwd@i0'): 4, ('00', 'down', 'fwd@i0'): 4, ('00', 'down', 'bwd@i0'): 4, ('00', 'nonprimitive', 'fwd@i0'): 8, ('00', 'nonprimitive', 'bwd@i0'): 8}
+P=20 K=13 done {('-+', 'down', 'bwd@i0'): 119, ('+-', 'down', 'fwd@i0'): 388, ('00', 'rotation', 'fwd@i0'): 6, ('00', 'rotation', 'bwd@i0'): 6, ('00', 'up', 'fwd@i0'): 4, ('00', 'up', 'bwd@i0'): 4, ('00', 'down', 'fwd@i0'): 4, ('00', 'down', 'bwd@i0'): 4, ('00', 'nonprimitive', 'fwd@i0'): 8, ('00', 'nonprimitive', 'bwd@i0'): 8}
+P=21 K=14 done {('-+', 'down', 'bwd@i0'): 147, ('+-', 'down', 'fwd@i0'): 425, ('00', 'rotation', 'fwd@i0'): 6, ('00', 'rotation', 'bwd@i0'): 6, ('00', 'up', 'fwd@i0'): 29, ('00', 'up', 'bwd@i0'): 29, ('00', 'down', 'fwd@i0'): 61, ('00', 'down', 'bwd@i0'): 47, ('00', 'nonprimitive', 'fwd@i0'): 8, ('00', 'nonprimitive', 'bwd@i0'): 8}
+('+-', 'down', 'fwd@i0') 425 ('0110111', '12112', (3, 4, 3, 4), '251/115', '227/115')
+('-+', 'down', 'bwd@i0') 147 ('0110111', '12112', (2, 3, 2, 3), '251/115', '227/115')
+('00', 'down', 'bwd@i0') 47 ('001101111001111', '1211131113', (6, 9, 6, 9), '105305/26281', '103865/26281')
+('00', 'down', 'fwd@i0') 61 ('001101111001111', '1211131113', (4, 6, 4, 6), '105305/26281', '103865/26281')
+('00', 'nonprimitive', 'bwd@i0') 8 ('001101101101111011', '121212111213', (10, 15, 10, 15), '64625/15841', '905/217')
+('00', 'nonprimitive', 'fwd@i0') 8 ('001101101101111011', '121212111213', (2, 3, 2, 3), '64625/15841', '905/217')
+('00', 'rotation', 'bwd@i0') 6 ('001101111011', '12111213', (6, 9, 6, 9), '109/29', '109/29')
+('00', 'rotation', 'fwd@i0') 6 ('001101111011', '12111213', (2, 3, 2, 3), '109/29', '109/29')
+('00', 'up', 'bwd@i0') 29 ('001101101111011', '1212111213', (8, 12, 8, 12), '103865/26281', '105305/26281')
+('00', 'up', 'fwd@i0') 29 ('001101101111011', '1212111213', (2, 3, 2, 3), '103865/26281', '105305/26281')

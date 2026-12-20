@@ -1,0 +1,30 @@
+(12,7): 66 primitive words, D = 1909
+  odd: norms done in 0.0s; unit words 2
+  odd: singular words (zero divisors, treated as having no out-arrow) 0
+  odd: candidate pairs 26, arrows among non-units 25, 0.0s
+  even: norms done in 0.0s; unit words 1
+  even: singular words (zero divisors, treated as having no out-arrow) 0
+  even: candidate pairs 13, arrows among non-units 10, 0.0s
+odd: sinks 57 of 66 (86.36%), reducible 9; units 2; arrows among non-units 25
+even: sinks 62 of 66 (93.94%), reducible 4; units 1; arrows among non-units 10
+union: sinks 57 of 66 (86.36%), reducible 9; units 2; arrows among non-units 35
+largest-minimum word: rank-from-top of first sink = 4; max min = 2.668937, largest sink min = 2.400733, ratio = 0.899509
+top 12 words by minimum (word, min, sink?, best reachable rank):
+  010101101011 2.66894 red -> rank 0
+  001101010111 2.49921 red -> rank 10
+  001011010111 2.46778 red -> rank 10
+  010101011011 2.44264 red -> rank 0
+  001101011011 2.40073 SINK -> rank 61
+  001011100111 2.29806 red -> rank 52
+  001010110111 2.29178 SINK -> rank 59
+  010101010111 2.27292 SINK -> rank 58
+  001011011011 2.24149 SINK -> rank 57
+  001101100111 2.23101 red -> rank 4
+  001101011101 2.19958 SINK -> rank 55
+  001101101011 2.17444 red -> rank 8
+non-sinks by rank decile (0 = least minima): [0, 0, 0, 0, 0, 0, 1, 1, 2, 5]
+odd unit words: 010101011011(r62) 010101101011(r65)
+odd smallest non-unit norms (q, word, out-arrows): [(5, '001110101011', 11), (11, '010101010111', 0), (13, '001101100111', 4), (17, '001011010111', 3), (19, '001101101011', 2), (35, '001101011011', 0), (37, '001100110111', 0), (41, '001011101101', 0), (47, '001101010111', 1), (49, '001011101011', 0), (59, '001101011101', 0), (67, '001010111101', 0), (109, '001010101111', 0), (155, '001010111011', 1), (155, '001011100111', 1)]
+even unit words: 010101101011(r65)
+even smallest non-unit norms (q, word, out-arrows): [(7, '010101011011', 8), (61, '001101100111', 0), (167, '001101101011', 0), (173, '001101011011', 0), (373, '001101010111', 0), (493, '001110101011', 0), (625, '010101010111', 0), (773, '001011011011', 0), (1193, '001011011101', 0), (1487, '001101101101', 0), (2963, '001110101101', 0), (3017, '001110011101', 1), (3053, '001011100111', 1), (3077, '001011010111', 0), (3599, '001011101011', 0)]
+REDUCIBLE 001011010111 001011100111 001101010111 001101100111 001101101011 001110011101 001110101011 010101011011 010101101011

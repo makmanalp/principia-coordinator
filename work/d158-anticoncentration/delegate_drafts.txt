@@ -1,0 +1,16 @@
+LEAN DRAFT (work_type: constructive; source n-2012ff4782, facts A and B). Integer pmfs only, no trajectories.
+
+Statement 1 (calendar shift). Let θ : ℝ with 1 < θ, p : ℤ → ℝ with 0 ≤ p j ≤ ε for all j and finite support,
+g : ℤ → ℝ with 0 ≤ g s for all s and finite support, c : ℤ. Then
+    ∑ j in supp p, p j * g (c + 2 * ⌊θ * j⌋) ≤ ε * ∑ s in supp g, g s.
+Proof: j ↦ ⌊θ * j⌋ is strictly monotone on ℤ when θ > 1 (θ(j+1) ≥ θj + 1), hence injective; reindex.
+
+Statement 2 (convolution does not raise atoms). For p, r : ℤ → ℝ nonnegative with finite support, ∑ r = 1 and p j ≤ ε for all j:
+    ∀ n, ∑ e in supp r, p (n - e) * r e ≤ ε.
+
+Statement 3 (optional, analytic). For G ~ N(0, v), v > 0: P(⌊G⌋ = j) ≤ 1/√(2πv) for every integer j
+(the density is at most its value at 0 and the cell [j, j+1) has length 1).
+
+Use: with ε = 1/√(2πv) from Statement 3 and Statement 2 applied to the remaining displacements, Statement 1 is the step
+"the calendar shift 2⌊θj⌋ has atoms O(1/√k), average the envelope over j first" of n-35a7408435 and the counting step of n-d567952f7e (3).
+Not included: W (9)/(19) and C1358, which are the inputs that connect this to trajectories.

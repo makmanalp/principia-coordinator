@@ -1,0 +1,10 @@
+src --10^10--> (Fraction(28780489241, 387420489), Fraction(-10, 1)) 0-fixed: True
+src --1^11--> (Fraction(28780489241, 3486784401), Fraction(-6087354769, 3486784401)) 1-fixed: True
+ones 1|>=12, zeros 1|>=21: [(True, ['?', 'P*', 'Q*'], True), (True, ['?', 'P*', 'Q*'], True)]
+ones 1|>=12, zeros 1|>=12: [(True, ['?', 'P*', 'Q*'], True), (True, ['?', 'P*', 'Q*'], True)]
+ones 1|>=12, zeros 1|>=11: [(True, ['?', 'P*', 'Q*'], True), (True, ['?', 'P*', 'Q*'], True)]
+ones 1|>=12, zeros 1|>=10: [(False, ['?', 'P*', 'Q*'], True), (False, ['?', 'P*', 'Q*'], True)]
+17 Y<m: False  28Y<27m: False
+18 Y<m: True  28Y<27m: True
+19 Y<m: True  28Y<27m: True
+25 Y<m: True  28Y<27m: True

@@ -2,12 +2,12 @@
 Replaces repeated sleep + check_status polling: one wake-up instead of many.
 
 usage (old path python3 -I tools/waitland.py takes the same arguments):
-  principia wait --check <check-id> [--max-min 40]   # preferred: sees failures too
-  principia wait <Collatz/Community/Ledger/Name.lean> [--max-min 40]
+  principia wait --check <check-id> [--max-min 150]   # preferred: sees failures too
+  principia wait <Collatz/Community/Ledger/Name.lean> [--max-min 150]
   principia wait --check <check-id> --wake 270     # cache-warm mode (workers): exits after
       270 s with "WAITING <id>" if not finished; rerun it. A wake-up every 270 s keeps your prompt cache
       warm (~$0.05 per wake) instead of paying a ~$0.5 cache rewrite after a long silent wait.
-      Total cap: --max-min (default 40) counts across reruns of the same check (first start is remembered in
+      Total cap: --max-min (default 150; the build queue often runs 60-90 min) counts across reruns of the same check (first start is remembered in
       log/wait_start.json); past it, --wake mode prints GAVE UP and stops re-waking, so a stuck queue does
       not burn a cache read every 270 s for hours: do other work, then check the id later.
       (270 s matches the 5-minute subagent prompt-cache TTL; every cache hit resets the timer.)
@@ -67,7 +67,7 @@ def get_check(cid):
 
 
 class Opts:
-    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=40.0, job="", name="", digest_min=25.0):
+    def __init__(self, check="", path="", wake=0, part="", thread="", max_min=150.0, job="", name="", digest_min=25.0):
         self.check, self.path, self.wake, self.part, self.thread, self.max_min = check, path, wake, part, thread, max_min
         self.job, self.name, self.digest_min = job, name, digest_min
 
@@ -82,7 +82,7 @@ def parse(a):
 
     job = val("--job")
     o = Opts(wake=int(val("--wake", 0)), part=val("--part"), thread=api.thread_name(val("--thread")),
-             max_min=float(val("--max-min", 180 if job else 40)), check=val("--check"), job=job,
+             max_min=float(val("--max-min", 180 if job else 150)), check=val("--check"), job=job,
              name=val("--name"), digest_min=float(val("--digest-min", 25)))
     if not o.check and not o.job:
         valued = {"--wake", "--part", "--thread", "--max-min", "--check", "--job", "--name", "--digest-min"}

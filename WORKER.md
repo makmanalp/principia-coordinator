@@ -65,6 +65,7 @@ Post `collatz_part_update` (Goal / Did / Result / Next) when you start, then at 
 - [ ] Note has a reader where there is one: link the thread, part or question it answers, and reply there. A small follow-up to your own earlier note goes in as an erratum or addendum to that note. A finding that stands on its own is fine as a new note; don't pad, split or cross-post for visibility.
 - [ ] At most 30 checks waiting per account (round-robin queue since 12 Dec).
 - [ ] Data you generated: outputs over ~2 MB go in `work/<run>/out/`, compressed (`.gz`; don't also commit the raw copy), with a `SHA256SUMS` beside them. The run folder gets a short README naming the command that regenerates them, and one row in `DATA.md` (path, size, sha256, source note). Scratch and caches stay in the scratchpad.
+- [ ] No copies of Principia note bodies (yours or others') in `work/`: it is published. Keep fetched notes in your scratch directory and cite them by id (the export also drops `work/*/notes/` and `n-<id>.txt`, 20 Dec).
 
 Then, as your very last tool call: `./p finish <YourName> <lean|thinking|exploration> <part-id|none> <landed|done|released|blocked> "<one-line result with note ids>"` (logs cost, appends NOTES.md and the digest, removes your claim, commits: the one exception to "leave the repo to the coordinator"). Then report and stop:
 

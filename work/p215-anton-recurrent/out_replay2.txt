@@ -1,0 +1,62 @@
+A. phases A, B: loops, four edges, emitted words
+  ok   PA stays on 0, QA on 1
+  ok   PA --111111111111--> QA (claimed QA), output word matches: True
+  ok   QA --0000000000--> PA (claimed PA), output word matches: True
+  ok   PA --10000000000--> PA (claimed PA), output word matches: True
+  ok   QA --0111111111111--> QA (claimed QA), output word matches: True
+  ok   A: (i,j)=(12,10) least
+  ok   A: both stay edges emit 011
+  ok   PB stays on 0, QB on 1
+  ok   PB --11111111111--> QB (claimed QB), output word matches: True
+  ok   QB --00000000000--> PB (claimed PB), output word matches: True
+  ok   PB --10000000000--> PB (claimed PB), output word matches: True
+  ok   QB --011111111111--> QB (claimed QB), output word matches: True
+  ok   B: (i,j)=(11,11) least
+  ok   B: both stay edges emit 011
+B. entries and prices
+  ok   entry1 n=3 r=8: formula True, 0<Y<m True
+  ok   entry1 n=4 r=8: formula True, 0<Y<m True
+  ok   entry1 n=5 r=8: formula True, 0<Y<m True
+  info entry1 r=8 at n=6: Y<m False
+  ok   entry1 n=6 r=9: formula True, 0<Y<m True
+  ok   entry1 n=7 r=9: formula True, 0<Y<m True
+  ok   entry1 n=8 r=9: formula True, 0<Y<m True
+  info entry1 r=9 at n=9: Y<m False
+  ok   entry1 n=9 r=10: formula True, 0<Y<m True
+  ok   entry1 n=10 r=10: formula True, 0<Y<m True
+  ok   entry1 n=11 r=10: formula True, 0<Y<m True
+  ok   entry1 n=12 r=10: formula True, 0<Y<m True
+  info entry1 r=10 at n=13: Y<m False
+  ok   entry1 n=13 r=11: formula True, 0<Y<m True
+  ok   entry1 n=14 r=11: formula True, 0<Y<m True
+  ok   entry1 n=15 r=11: formula True, 0<Y<m True
+  info entry1 r=11 at n=16: Y<m False
+  ok   B d=18: source --1^11--> QB; output 011100011000110011111111001100111
+  info B d=18: source --10^10--> ?; output 011011011100001000000000111100001
+  ok   B d=18: odd-step identity and Y<m exactly from n=16
+  ok   B d=16: source --1^11--> QB; output 011001100001010000111111011100111
+  info B d=16: source --10^10--> PB; output 011100011000110011111111001100111
+  ok   B d=16: odd-step identity and Y<m exactly from n=18
+  ok   entry3: d=16 source --10^10--> PB
+  ok   entry4: B 2^-37 (9/8)^18 = 1.74475 < 7/4, and (v0+1)*that < m+1 at v0=512
+C. closure: zeros 1|>=11, ones 1|>=12, no adjacent singletons
+  ok   from PA (run continues): closed=True, ['?', 'PA', 'QA']
+  ok   from QA (run continues): closed=True, ['?', 'PA', 'QA']
+  ok   from PB (run continues): closed=True, ['?', 'PB', 'QB']
+  ok   from QB (run continues): closed=True, ['?', 'PB', 'QB']
+  info A: zeros 1|>=10, ones 1|>=12: closes [True, True]
+  info A: zeros 1|>=11, ones 1|>=11: closes [True, True]
+  info A: zeros 1|>=10, ones 1|>=11: closes [True, True]
+  info A: zeros 1|>=9, ones 1|>=12: closes [False, False]
+  info B: zeros 1|>=10, ones 1|>=12: closes [False, False]
+  info B: zeros 1|>=11, ones 1|>=11: closes [True, True]
+  info B: zeros 1|>=10, ones 1|>=11: closes [False, False]
+  info B: zeros 1|>=9, ones 1|>=12: closes [False, False]
+D. forward integers
+  ok   forward: 92/92 streams (n=3..25, both singletons repeated, ~12 runs)
+E. mutation
+  ok   mutant P_B (d=10->9) rejected
+  ok   mutant Q_B (S+2) rejected
+  ok   control: with k=20 the entry4 coefficient is 3.490 >= 2, so the bound needs k>=21
+
+FAILS: 0

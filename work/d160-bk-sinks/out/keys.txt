@@ -1,0 +1,43 @@
+== 1. Christoffel words are units ==
+coprime (P,K), P <= 60, K, P-K <= 26: 397 pairs (both signs of D); 6-free norm != 1 in some row: 0 []
+gcd(N(Chr), 2^P - 3^K) = 1 on 910 coprime pairs with |P - 1.585K| < 3, P < 400: failures []
+(485,306): gcd(N(Chr), D) = 1
+mutant (one swap from Christoffel): (P, K, 6-free norm, gcd(N, D)) = [(13, 8, 7, 1), (21, 13, 667, 1), (27, 17, 7205, 5), (46, 29, 395633, 1)]
+== 2. block replacement on {110,10}* is linear ==
+  alpha = 3: C(x) = (11/6) x + (-5/6); C F_110 = F_011 C and C F_10 = F_10 C: True
+  alpha = 5: C(x) = (3/10) x + (-7/10); C F_110 = F_011 C and C F_10 = F_10 C: True
+  alpha = 7: C(x) = (-13/14) x + (-9/14); C F_110 = F_011 C and C F_10 = F_10 C: True
+  alpha = 7/3: C(x) = (107/42) x + (-13/14); C F_110 = F_011 C and C F_10 = F_10 C: True
+  primitive block words with both letters, <= 11 blocks: 410; value law + power identity + same word: 410
+  D > 0 instances: 368; new minimum lower: 368, higher: 0; ratio range 0.5180 .. 0.9128
+== 3. HLScopePrice returns to S(x) = (11x-13)/9: do they deform in the multiplier? ==
+  piece                      2 u = 01: output word at alpha = 3: 10
+  piece                     12 u = 101: output word at alpha = 3: 011
+  piece                  13212 u = 100101101: output word at alpha = 3: 010111001
+  piece                  13222 u = 1001010101: output word at alpha = 3: 0101111000
+  piece                 311132 u = 00111100101: output word at alpha = 3: 11110000011
+  piece                 311232 u = 001110100101: output word at alpha = 3: 111101000001
+  piece                 321332 u = 00101100100101: output word at alpha = 3: 11101001010000
+  piece               11253132 u = 110100001001100101: output word at alpha = 3: None
+  piece              112513132 u = 1101000011001100101: output word at alpha = 3: None
+  piece            11251133132 u = 11010000111001001100101: output word at alpha = 3: skipped
+  piece        112112112222212 u = 11011101110101010101101: output word at alpha = 3: skipped
+  piece        112112112222222 u = 110111011101010101010101: output word at alpha = 3: skipped
+  piece      11211212112222212 u = 11011101101110101010101101: output word at alpha = 3: skipped
+  alpha = 5: chart from pieces 2, 12: (3/25) x + (-19/25); same-output identity holds: 2:yes, 12:yes, 13212:NO, 13222:NO, 311132:NO, 311232:NO, 321332:NO
+  alpha = 7: chart from pieces 2, 12: (-13/49) x + (-25/49); same-output identity holds: 2:yes, 12:yes, 13212:NO, 13222:NO, 311132:NO, 311232:NO, 321332:NO
+  alpha = 7/2: chart from pieces 2, 12: (39/49) x + (-58/49); same-output identity holds: 2:yes, 12:yes, 13212:NO, 13222:NO, 311132:NO, 311232:NO, 321332:NO
+== 4. controls ==
+  5x+1 (7,3): D = 3; words and values:
+    0000111: odd values ['13', '33', '83'] integer cycle: True; 6-free norm (odd row) 25, 30-free part 25
+    0001011: odd values ['53/3', '67/3', '169/3'] integer cycle: False; 6-free norm (odd row) 25, 30-free part 25
+    0001101: odd values ['43/3', '109/3', '137/3'] integer cycle: False; 6-free norm (odd row) 23, 30-free part 23
+    0010011: odd values ['27', '17', '43'] integer cycle: True; 6-free norm (odd row) 1, 30-free part 1
+    0010101: odd values ['61/3', '77/3', '97/3'] integer cycle: False; 6-free norm (odd row) 1, 30-free part 1
+  3x-1 cycle of 17: (P,K) = (11,7), D = -139, D/gcd(D,d) = 139; divides 6-free norm: odd row True, even row True
+  3x-1 cycle of 5: (P,K) = (3,2), D = -1, D/gcd(D,d) = 1; divides 6-free norm: odd row True, even row True
+  3x+5 cycle of 187: (P,K) = (27,17), D = 5077565, D/gcd(D,d) = 1015513; divides 6-free norm: odd row True, even row True
+  3x+5 cycle of 347: (P,K) = (27,17), D = 5077565, D/gcd(D,d) = 1015513; divides 6-free norm: odd row True, even row True
+  3x+5 cycle of 19: (P,K) = (5,3), D = 5, D/gcd(D,d) = 1; divides 6-free norm: odd row True, even row True
+  3x+5 cycle of 23: (P,K) = (5,3), D = 5, D/gcd(D,d) = 1; divides 6-free norm: odd row True, even row True
+  mutant ring S^n = 2^(P+1) on the 187 word: 1015513 divides the norm: False

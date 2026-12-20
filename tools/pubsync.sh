@@ -1,7 +1,7 @@
 #!/bin/bash
 # Sync the cleaned public export (github.com/makmanalp/principia-coordinator).
 # usage: tools/pubsync.sh <export-checkout-dir>
-# It excludes: log/, work/data/, PDFs and extracted paper text, strategy memos, GLOSSARY.local.md and
+# It excludes: log/, work/data/, local copies of Principia note bodies (work/*/notes/, n-<id>.txt), PDFs and extracted paper text, strategy memos, GLOSSARY.local.md and
 # local settings. It strips the plan/cost paragraph from AGENTS.md/COORDINATOR.md and replaces local paths.
 # It does not commit or push (see `./p pub`): review `git diff --stat` in the checkout first.
 set -euo pipefail
@@ -17,6 +17,7 @@ rsync -a --delete --max-size=5m \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
   --exclude log --exclude 'work/data' --exclude 'work/kg/raw' --exclude 'work/corpus/INDEX.jsonl' --exclude 'work/corpus/*.sqlite*' --exclude 'work/corpus/seen.jsonl' --exclude 'work/corpus/snow.json' --exclude 'work/corpus/triage.json' --exclude 'work/corpus/PRIOR-NEW.md' --exclude 'work/corpus/fresh_state.json' --exclude '*.lock' --exclude 'work/corpus/stacks_cards.jsonl' --exclude 'work/corpus/latex_statements.jsonl' --exclude 'work/corpus/latex_cache' --exclude 'work/hf-staging' --exclude 'work/announce' --exclude 'work/ternary-nbr/pool*.json' --exclude 'work/ternary-nbr/*.json.log' --exclude 'work/critic-anton-bounds/src' --exclude '*.pdf' --exclude 'work/library/*/text*.txt' \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
+  --exclude 'work/*/notes/' --exclude 'work/**/n-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].txt' \
   --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' --exclude 'work/review-*' \
   --exclude 'principia.toml' --exclude '.venv' --exclude '.pytest_cache' --exclude '*.egg-info' \
   "$SRC/AGENTS.md" "$SRC/CLAUDE.md" "$SRC/COORDINATOR.md" "$SRC/BACKLOG.md" "$SRC/WORKER.md" "$SRC/NOTES.md" "$SRC/LINES.md" "$SRC/tools" "$SRC/work" \

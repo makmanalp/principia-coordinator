@@ -1,0 +1,27 @@
+Pandoro215 delegate drafts (not delegated; offered to anton first). Source: anton n-3e275163a7, row U.
+Replay: work/p215-anton-recurrent/replay.py (0 failures). Meant to sit next to the parameterized `Closed`
+anton proposed in #general msg 683cbf00 (same Next / Edge.advance as Collatz/Ledger/SignedPacketRuns.lean,
+with the maxima of q and d measured on the actual list instead of q <= 2187, d <= 20000).
+
+[D1] U recurrent phase pair as a closed edge list (Lean, decide/norm_num on rationals)
+  Charts (lam, e) : Q x Q, value lam*v + e; Edge.advance b as in SignedPacketRuns (control e - lam*b takes
+  three shortcut steps with j odd steps, lam := lam * 3^(j-2)).
+    PU := (4666177 / 3^15, -7)
+    QU := (4666177 / 3^14, 4666177 / 3^14 - 10)
+  Edges (word read left to right, each letter one packet):
+    PU --0--> PU            QU --1--> QU
+    PU --1^9--> QU          QU --0^9--> PU
+    PU --1 0^8--> PU        PU --1^8 0^9--> PU
+    QU --0^7 1^9--> QU      QU --0^8 1^9--> QU
+  Statement: `ClosedP [PU, QU] U_edges` (every listed edge holds under advance; every chart has lam > 0).
+  Corollary wanted: from PU, every stream in ((1 | 1^8 | 1^{>=9}) 0^{>=8})^omega stays in {PU, QU} at
+  run ends (the closure check in replay.py part C; zero runs >= 8 is our strengthening of anton's >= 9).
+
+[D2] U entry for n >= 8 (Lean, pure integer affine identities, induction on k)
+  (a) forall z : Z, T^[3] (8*z - 5) = 9*z - 5        (parities 1,1,0: 8z-5 odd, 12z-7 odd, 18z-10 even)
+  (b) forall z : Z, T (2*z - 5) = 3*z - 7
+  (c) forall k w : N, T^[3*k + 1] (4666177 * 2^(3*k+1) * w - 5) = 3 * 9^k * 4666177 * w - 7
+      i.e. with n = k + 8, the value of PU at v_n = 9^n w (PU(9^n w) = 4666177 * 9^n w / 3^15 - 7
+      = 4666177 * 3 * 9^(n-8) w - 7).
+  (d) price: forall n >= 8, w >= 1, 28 * (4666177 * 2^(3n-23) * w - 5) < 27 * (2 * 8^n * w - 5).
+  Here T is the shortcut map; the identities are about the integers themselves, no packet hypothesis.

@@ -1,0 +1,8 @@
+347->187 odd: 6-free part of det M has 54 bits, gcd(q,D)=1015513; least 6-free coefficient denominator over rotations: 14041734013; universal arrow: False; denominator prime to D: True
+347->187 even: 6-free part of det M has 75 bits, gcd(q,D)=1015513; least 6-free coefficient denominator over rotations: 55 bits; universal arrow: False; denominator prime to D: True
+187->347 odd: 6-free part of det M has 65 bits, gcd(q,D)=1015513; least 6-free coefficient denominator over rotations: 45 bits; universal arrow: False; denominator prime to D: True
+187->347 even: 6-free part of det M has 93 bits, gcd(q,D)=1015513; least 6-free coefficient denominator over rotations: 70 bits; universal arrow: False; denominator prime to D: False
+23->19 odd: 6-free part of det M has 1 bits, gcd(q,D)=1; least 6-free coefficient denominator over rotations: 1; universal arrow: True; denominator prime to D: True
+23->19 even: 6-free part of det M has 1 bits, gcd(q,D)=1; least 6-free coefficient denominator over rotations: 1; universal arrow: True; denominator prime to D: True
+19->23 odd: 6-free part of det M has 1 bits, gcd(q,D)=1; least 6-free coefficient denominator over rotations: 1; universal arrow: True; denominator prime to D: True
+19->23 even: 6-free part of det M has 5 bits, gcd(q,D)=1; least 6-free coefficient denominator over rotations: 19; universal arrow: False; denominator prime to D: True

@@ -1,0 +1,12 @@
+3x+5 cycle of 23 (5,3) word 11010: piece parsings 2
+    rotation 1: (12)(2) -> 00111: integer cycle of 3x+5 with minimum 19
+    rotation 4: (2)(12) -> 00111: integer cycle of 3x+5 with minimum 19
+3x+5 cycle of 19 (5,3) word 11100: piece parsings 0
+3x+5 cycle of 187 (27,17) word 111111011101101001011110000: piece parsings 0
+3x+5 cycle of 347 (27,17) word 111110011111010100011011010: piece parsings 0
+3x-1 cycle of 5 (3,2) word 110: piece parsings 1
+    rotation 1: (12) -> 011: integer cycle of 3x-1 with minimum 5
+3x-1 cycle of 17 (11,7) word 11110111000: piece parsings 0
+W+ Christoffel word (485,306): piece parsings 179; pieces used: ['12', '2']
+   image is another W+ cycle: integral True, value law True, log2 min 492.0 -> 492.0 bits, falls True
+return identity S F_u = F_v S on 13212: True | mutant chart (11x-11)/9: False | mutant output (letters 0,1 swapped): False

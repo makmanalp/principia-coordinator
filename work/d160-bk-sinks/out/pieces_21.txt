@@ -1,0 +1,44 @@
+cyclic piece words with a piece outside {2,12}, P <= 21: 150
+value law x' = (11x-13)/9 at every boundary: 150 of 150 ; output primitive: 149
+D > 0: 150 words; universal arrow odd row 4, even row 0, neither 146; |min| falls 132, rises 18; ratio range 0.1962..1.1240
+   with sink data: 143; input is a universal SINK: 46; sink AND min falls AND not a universal arrow: 38
+  (9,5) D>0:True (13212): odd-arrow False, even-arrow False, min ratio 1.0313, sink True  001011011 -> 001010111
+  (10,5) D>0:True (13222): odd-arrow True, even-arrow False, min ratio 0.5222, sink False  0010101011 -> 0000101111
+  (11,6) D>0:True (13212)(2): odd-arrow False, even-arrow False, min ratio 0.9330, sink False  00101101011 -> 00101110011
+  (11,6) D>0:True (311132): odd-arrow False, even-arrow False, min ratio 0.6438, sink True  00101001111 -> 00000111111
+  (12,6) D>0:True (13222)(2): odd-arrow False, even-arrow False, min ratio 0.5377, sink False  001010101011 -> 000100101111
+  (12,6) D>0:True (311232): odd-arrow False, even-arrow False, min ratio 0.4488, sink False  001010011101 -> 000001111101
+  (12,7) D>0:True (12)(13212): odd-arrow False, even-arrow False, min ratio 1.1010, sink True  001011011011 -> 001011010111
+  (13,7) D>0:True (12)(13222): odd-arrow False, even-arrow False, min ratio 0.5608, sink False  0010101011011 -> 0000110101111
+  (13,7) D>0:True (13212)(2)(2): odd-arrow False, even-arrow False, min ratio 0.8551, sink False  0010110101011 -> 0010111001101
+  (13,7) D>0:True (2)(311132): odd-arrow False, even-arrow False, min ratio 0.6255, sink True  0010101001111 -> 0000011101111
+  (14,6) D>0:True (321332): odd-arrow False, even-arrow False, min ratio 0.3142, sink False  00100101001011 -> 00001110100101
+  (14,7) D>0:True (13222)(2)(2): odd-arrow False, even-arrow False, min ratio 0.5476, sink False  00101010101011 -> 00010100101111
+  (14,7) D>0:True (2)(311232): odd-arrow False, even-arrow False, min ratio 0.4519, sink False  00101010011101 -> 00000110111101
+  (14,8) D>0:True (12)(13212)(2): odd-arrow False, even-arrow False, min ratio 0.9068, sink False  00101101011011 -> 00110011010111
+  (14,8) D>0:True (12)(2)(13212): odd-arrow False, even-arrow False, min ratio 1.1240, sink False  00101101101011 -> 00101110010111
+  (14,8) D>0:True (12)(311132): odd-arrow False, even-arrow False, min ratio 0.6960, sink True  00101101001111 -> 00000110111111
+  (15,8) D>0:True (12)(13222)(2): odd-arrow False, even-arrow False, min ratio 0.5438, sink False  001010101011011 -> 000100110101111
+  (15,8) D>0:True (12)(2)(13222): odd-arrow False, even-arrow False, min ratio 0.5382, sink False  001010101101011 -> 000011100101111
+  (15,8) D>0:True (12)(311232): odd-arrow False, even-arrow False, min ratio 0.5050, sink True  001011010011101 -> 000001011111101
+  (15,8) D>0:True (13212)(2)(2)(2): odd-arrow False, even-arrow False, min ratio 0.7732, sink False  001011010101011 -> 001011100110101
+  (15,8) D>0:True (2)(2)(311132): odd-arrow False, even-arrow False, min ratio 0.6118, sink True  001010101001111 -> 000001110101111
+  (15,9) D>0:True (12)(12)(13212): odd-arrow False, even-arrow False, min ratio 1.0765, sink True  001011011011011 -> 001011011010111
+  (16,7) D>0:True (2)(321332): odd-arrow False, even-arrow False, min ratio 0.3109, sink False  0010010101001011 -> 0000101110100101
+  (16,8) D>0:True (13222)(2)(2)(2): odd-arrow True, even-arrow False, min ratio 0.5543, sink False  0010101010101011 -> 0001010100101111
+  (16,8) D>0:True (2)(2)(311232): odd-arrow False, even-arrow False, min ratio 0.4540, sink False  0010101010011101 -> 0000011010111101
+  (16,9) D>0:True (12)(12)(13222): odd-arrow False, even-arrow False, min ratio 0.6323, sink False  0010101011011011 -> 0000110110101111
+  (16,9) D>0:True (12)(13212)(2)(2): odd-arrow False, even-arrow False, min ratio 0.7712, sink False  0010110101011011 -> 0011010011010111
+  (16,9) D>0:True (12)(2)(13212)(2): odd-arrow False, even-arrow False, min ratio 0.9358, sink False  0010110101101011 -> 0010111001100111
+  (16,9) D>0:True (12)(2)(2)(13212): odd-arrow False, even-arrow False, min ratio 1.0240, sink True  0010110110101011 -> 0010111001011101
+  (16,9) D>0:True (12)(2)(311132): odd-arrow False, even-arrow False, min ratio 0.6740, sink True  0010110101001111 -> 0000011011101111
+  (16,9) D>0:True (12)(311132)(2): odd-arrow False, even-arrow False, min ratio 0.6829, sink True  0010101101001111 -> 0000011100111111
+  (17,8) D>0:True (12)(321332): odd-arrow False, even-arrow False, min ratio 0.2041, sink False  00100101101001011 -> 00000111110100101
+  (17,9) D>0:True (12)(13222)(2)(2): odd-arrow False, even-arrow False, min ratio 0.5319, sink False  00101010101011011 -> 00010100110101111
+  (17,9) D>0:True (12)(2)(13222)(2): odd-arrow False, even-arrow False, min ratio 0.5277, sink False  00101010101101011 -> 00010011100101111
+  (17,9) D>0:True (12)(2)(2)(13222): odd-arrow False, even-arrow False, min ratio 0.5220, sink False  00101010110101011 -> 00001110100101111
+  (17,9) D>0:True (12)(2)(311232): odd-arrow False, even-arrow False, min ratio 0.4956, sink False  00101101010011101 -> 00000101110111101
+  (17,9) D>0:True (12)(311232)(2): odd-arrow False, even-arrow False, min ratio 0.5043, sink True  00101011010011101 -> 00000110011111101
+  (17,9) D>0:True (13212)(2)(2)(2)(2): odd-arrow False, even-arrow False, min ratio 0.7146, sink False  00101101010101011 -> 00101110011010101
+  (17,9) D>0:True (2)(2)(2)(311132): odd-arrow False, even-arrow False, min ratio 0.6015, sink True  00101010101001111 -> 00000111010101111
+  (17,10) D>0:True (12)(12)(13212)(2): odd-arrow False, even-arrow False, min ratio 0.8666, sink True  00101101011011011 -> 00110011011010111

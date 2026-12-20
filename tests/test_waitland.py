@@ -7,7 +7,7 @@ from principia import waitland
 
 def test_parse_check_wake_part_thread():
     o = waitland.parse(["--check", "c1", "--wake", "270", "--part", "lean-1", "--thread", "Lean: x"])
-    assert (o.check, o.wake, o.part, o.thread, o.path, o.max_min) == ("c1", 270, "lean-1", "Lean: x", "", 40)
+    assert (o.check, o.wake, o.part, o.thread, o.path, o.max_min) == ("c1", 270, "lean-1", "Lean: x", "", 150)  # default raised 20 Dec: queue waits of 60-90 min (Pandoro205)
 
 
 def test_parse_defaults_and_path():
@@ -92,7 +92,7 @@ def test_wake_mode_gives_up_after_cap(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr(waitland, "get_check", lambda cid: {"status": "queued"})
     monkeypatch.setattr(waitland, "hold_note", lambda p: None)
     monkeypatch.setattr(waitland.time, "sleep", lambda s: None)
-    waitland.paths.write_json(str(waitland.START_FILE), {"c1": waitland.time.time() - 50 * 60})
+    waitland.paths.write_json(str(waitland.START_FILE), {"c1": waitland.time.time() - 160 * 60})  # past the 150-min default cap
     waitland.wait_check(waitland.parse(["--check", "c1", "--wake", "270"]))
     assert "GAVE UP" in capsys.readouterr().out
 
