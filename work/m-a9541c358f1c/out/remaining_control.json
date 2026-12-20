@@ -1,0 +1,212 @@
+{
+ "5x+1 from 7": {
+  "q": 5,
+  "x0": 7,
+  "bits_at_N": 3124,
+  "max_gap": 14,
+  "record_gaps": [
+   2,
+   7,
+   12,
+   14
+  ],
+  "K_partial": 7.515850448114879,
+  "prices_first_fail(2^t_p<=q^p)": null,
+  "small_odd_starts": {
+   "1": {
+    "cycle_entry": 1,
+    "meets_orbit": false
+   },
+   "3": {
+    "cycle_entry": 3,
+    "meets_orbit": false
+   },
+   "5": {
+    "cycle_entry": 13,
+    "meets_orbit": false
+   }
+  },
+  "discount_moduli_faithful": [
+   2,
+   10,
+   50,
+   250
+  ],
+  "discount_faithful": [
+   null,
+   {
+    "first_nonzero_u": {
+     "p": 28,
+     "sum_u": 2
+    }
+   }
+  ],
+  "discount_naive_3^i": [
+   null,
+   {
+    "first_nonzero_u": {
+     "p": 15,
+     "sum_u": 1
+    }
+   }
+  ],
+  "highLow": {
+   "breakers": 5085,
+   "first": 3,
+   "last": 9997,
+   "max_spacing": 13,
+   "certified_i_upto": 9997
+  },
+  "distances/spacing/isolated (alphabet {1,2})": {
+   "breakers": 2543,
+   "first": 15,
+   "last": 9996,
+   "max_spacing": 29,
+   "certified_i_upto": 9996
+  },
+  "packet": {
+   "last_breaker_even": 9998,
+   "last_breaker_odd": 9997,
+   "e0+e1": 3
+  },
+  "mixed (alphabet {1,5})": {
+   "breakers": 4657,
+   "first": 0,
+   "last": 9996,
+   "max_spacing": 13,
+   "certified_i_upto": 9996
+  },
+  "eleven (E-only gap with bad neighbours)": {
+   "breakers": 48,
+   "first": 131,
+   "last": 9429,
+   "max_spacing": 718,
+   "certified_i_upto": 9429
+  },
+  "path": {
+   "a,b odd <=": 15,
+   "C": 20,
+   "steps": 2000,
+   "surviving_pairs_a_not_b_mod4": [],
+   "max_death_step": 9
+  }
+ },
+ "7x+1 from 3": {
+  "q": 7,
+  "x0": 3,
+  "bits_at_N": 8281,
+  "max_gap": 12,
+  "record_gaps": [
+   6,
+   12
+  ],
+  "K_partial": 3.2468426228490768,
+  "prices_first_fail(2^t_p<=q^p)": null,
+  "small_odd_starts": {
+   "1": {
+    "cycle_entry": 1,
+    "meets_orbit": false
+   }
+  },
+  "discount_moduli_faithful": [
+   3,
+   21,
+   147,
+   1029
+  ],
+  "discount_faithful": [
+   null,
+   {
+    "first_nonzero_u": {
+     "p": 102,
+     "sum_u": 3
+    }
+   }
+  ],
+  "discount_naive_3^i": [
+   null,
+   {
+    "first_nonzero_u": {
+     "p": 3,
+     "sum_u": 2
+    }
+   }
+  ],
+  "highLow": {
+   "breakers": 4950,
+   "first": 0,
+   "last": 9997,
+   "max_spacing": 21,
+   "certified_i_upto": 9997
+  },
+  "distances/spacing/isolated (alphabet {1,2})": {
+   "breakers": 2467,
+   "first": 3,
+   "last": 9994,
+   "max_spacing": 37,
+   "certified_i_upto": 9994
+  },
+  "packet": {
+   "last_breaker_even": 9998,
+   "last_breaker_odd": 9997,
+   "e0+e1": 2
+  },
+  "mixed (alphabet {1,5})": {
+   "breakers": 4695,
+   "first": 3,
+   "last": 9996,
+   "max_spacing": 12,
+   "certified_i_upto": 9996
+  },
+  "eleven (E-only gap with bad neighbours)": {
+   "breakers": 43,
+   "first": 448,
+   "last": 9892,
+   "max_spacing": 975,
+   "certified_i_upto": 9892
+  },
+  "path": {
+   "a,b odd <=": 15,
+   "C": 20,
+   "steps": 2000,
+   "surviving_pairs_a_not_b_mod4": [
+    [
+     7,
+     1
+    ]
+   ],
+   "max_death_step": 8
+  }
+ },
+ "controls": {
+  "path_on_5x+1_cycle_13": {
+   "3,1": 5,
+   "1,3": 8,
+   "5,3": 5
+  },
+  "discount_M=1_5": [
+   null,
+   {
+    "first_nonzero_u": {
+     "p": 12,
+     "sum_u": 1
+    }
+   }
+  ],
+  "discount_M=1_7": [
+   0,
+   {
+    "p": 0,
+    "t_p": 0,
+    "sum_u": 2,
+    "gaps": [
+     1,
+     1,
+     1
+    ]
+   }
+  ],
+  "criticality_plus1_5": 1,
+  "criticality_plus1_7": null
+ }
+}

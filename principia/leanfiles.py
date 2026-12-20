@@ -105,13 +105,44 @@ def local_path(f):
     return cache_dir() / "files" / f"{f['sha'] or re.sub(r'[^A-Za-z0-9]', '_', f['path'])}.lean"
 
 
+LEDGER_ROOTS = ("Collatz/Community/Ledger", "Collatz/Ledger")  # where ledger files have lived on the server
+
+
+def candidate_paths(path):
+    """The indexed path first, then the known ledger roots: a stem can 500 where another full path works (#449)."""
+    stem = os.path.basename(path)
+    out = [path]
+    for root in LEDGER_ROOTS:
+        c = f"{root}/{stem}"
+        if c not in out:
+            out.append(c)
+    return out
+
+
+def _fetch_text(path):
+    from urllib.parse import quote
+    return _get(f"{BASE}/file?path={quote(path, safe='/')}&raw=1", {"Accept": "text/plain"})[0]
+
+
 def fetch(f):
-    """Download f unless the sha-keyed copy exists; returns the local Path."""
+    """Download f unless the sha-keyed copy exists; returns the local Path.
+    On an HTTP error for the indexed path, tries the other ledger roots; names every path tried if all fail."""
     lp = local_path(f)
     if lp.exists():
         return lp
-    from urllib.parse import quote
-    raw, _ = _get(f"{BASE}/file?path={quote(f['path'], safe='/')}&raw=1", {"Accept": "text/plain"})
+    import urllib.error
+    tried, raw = [], None
+    for path in candidate_paths(f["path"]):
+        try:
+            raw = _fetch_text(path)
+            if tried:
+                print(f"lean: {tried[0][0]} failed ({tried[0][1]}); fetched {path} instead", file=sys.stderr)
+            break
+        except urllib.error.HTTPError as e:
+            e.close()
+            tried.append((path, f"HTTP {e.code}"))
+    if raw is None:
+        raise SystemExit("lean: could not fetch the file; tried " + "; ".join(f"{p} ({w})" for p, w in tried))
     lp.parent.mkdir(parents=True, exist_ok=True)
     tmp = lp.with_name(f"{lp.name}.{os.getpid()}.tmp")  # per-process: concurrent fetches must not share a temp file
     tmp.write_bytes(raw)

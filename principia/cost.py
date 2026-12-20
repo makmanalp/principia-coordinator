@@ -19,6 +19,7 @@ import io
 import pathlib
 import re
 import sys
+import time
 
 from principia import flags, paths
 
@@ -114,6 +115,24 @@ def newest_active_worker(active=None):
     return None
 
 
+def recent_active(active=None, dirs=None, max_age=900.0, now=None):
+    """[(worker, agent id)] from log/active.md (newest row per worker) whose transcript was written in the last `max_age` s."""
+    active = pathlib.Path(active or paths.ROOT / "log" / "active.md")
+    if not active.exists():
+        return []
+    now = time.time() if now is None else now
+    out, seen = [], set()
+    for line in active.read_text(errors="replace").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 3 or cells[0] in seen or not re.fullmatch(r"[0-9a-f]{8,}", cells[2]):
+            continue
+        seen.add(cells[0])
+        t = find_transcript(cells[2], dirs)
+        if t and now - t.stat().st_mtime <= max_age:
+            out.append((cells[0], cells[2]))
+    return out
+
+
 def agent_from_cwd(cwd=None):
     m = re.search(r"/\.claude/worktrees/agent-([0-9a-f]{8,})(/|$)", str(cwd or os.getcwd()))
     return m.group(1) if m else None
@@ -138,6 +157,13 @@ def resolve(target, agent=None, env=None, cwd=None, dirs=None, active=None):
                 if p:
                     return w, p
         elif not cands:
+            live = recent_active(active, dirs)
+            if len(live) == 1:  # only one ./p begin worker has written lately: that is the caller
+                cands.append(live[0])
+            elif live:
+                names = ", ".join(n for n, _ in live)
+                raise SystemExit(f"cost me: several workers are active ({names}); run `PRINCIPIA_WORKER=<YourName> ./p cost me`")
+        if not cands and not w:
             raise SystemExit("cost me: could not tell which worker you are (run ./p begin first or set PRINCIPIA_WORKER). Run `PRINCIPIA_WORKER=<YourName> ./p cost me`, or `./p cost <name|agent-id>` (names are in log/active.md)")
     elif re.fullmatch(r"[0-9a-f]{8,}", target):
         cands = [(target, target)]

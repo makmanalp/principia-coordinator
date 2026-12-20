@@ -1,42 +1,95 @@
 # Outreach invitees (work/contacts2/LIST.md), hand-curated. slug: stable link key (#author=<slug>). spellings: exact author
 # strings in work/corpus citations (paper match). name_rx: Python regex, case-sensitive, for a by-name note match; empty = papers only
 # (id, Zenodo record number or title). extra_ids: DOIs/arXiv ids of their papers missing from the corpus. group: list / added / near.
-slug	name	spellings	name_rx	extra_ids	group	notes
-leen	David Leen	David Leen|D. Leen	\bLeen\b		list	unique surname in the corpus
-said-duran	Omar Javier Said Duran	Omar Javier Said Duran|Said Duran, Omar Javier	Said[ -]Duran|O\. ?J\. (?:Said )?Duran	10.5281/zenodo.25173188	list	bare 'Duran' not used: Volkan Duran is a corpus homonym
-rozier	Olivier Rozier	Olivier Rozier	\bRozier\b		list	Rozier-Terracol joint paper counts for both
-terracol	Claude Terracol	Claude Terracol	\bTerracol\b		list	
-siegel	Maxwell C. Siegel	Maxwell C. Siegel|Maxwell Siegel	\(Siegel\)|Siegel[–-]O['’]Dwyer|Maxwell (?:C\. )?Siegel|M\. ?C\. Siegel	10.48550/arxiv.2002.12762	list	bare 'Siegel' not used (Siegel space, Siegel transforms, Siegel zeros)
-goncalves	Felipe Gonçalves	Felipe Concalves	Gon[cç]alves|\bGGM\b		list	corpus spells him 'Concalves'; GGM = Gonçalves-Greenfeld-Madrid in our notes
-greenfeld	Rachel Greenfeld	Rachel Greenfeld	\bGreenfeld\b|\bGGM\b		list	
-madrid	José Madrid	José Madrid	Greenfeld[–-]Madrid|Greenfeld and Madrid|\bGGM\b		list	bare 'Madrid' not used (a city)
-novgorodtsev	Aleksei Novgorodtsev	Aleksei Novgorodtsev	\bNovgorodtsev\b		list	
-nashida	Hiroyuki Nashida	Hiroyuki Nashida	\bNashida\b		list	
-merle	Eric Merle	Eric Merle	\bMerle\b		list	'Merle' in our notes is Eric Merle's Lean stack / repository
-kolpakov	Alexander Kolpakov	Alexander Kolpakov		10.2139/ssrn.7434138	list	papers only: no note cites his corpus papers; 'Kolpakov' in notes names project work by the platform users kolpakovale / kolpakovalexander, not checked to be him
-inselmann	Manuel Inselmann	Manuel Inselmann	\bInselmann\b		list	
-ladue	Mark D. LaDue	Mark D. LaDue	\bLaDue\b		list	
-vasilyev	Oleg Vasilyev	Oleg Vasilyev	\bVasilyev\b		list	
-alon	Gil Alon	Gil Alon	Alon[–-]Behajaina		list	bare 'Alon' not used (Noga Alon)
-behajaina	Angelot Behajaina	Angelot Behajaina	\bBehajaina\b		list	
-paran	Elad Paran	Elad Paran	Behajaina[–-]Paran|Behajaina and Paran|Elad Paran		list	
-chang	Edward Y. Chang	Edward Y. Chang	Edward Y\. Chang|E\. ?Y\. Chang		list	bare 'Chang' not used (Kung-Ching Chang in the corpus); his arXiv ids carry the rest
-carelli	Mishel Carelli	Mishel Carelli	\bCarelli\b		list	
-sterin	Tristan Stérin	Tristan Stérin	St[ée]rin\b		list	
-hughes	Tyler B. Hughes	Tyler B. Hughes	Tyler (?:B\. )?Hughes|T\. ?B\. Hughes|\bHughes['’]?s? (?:\(ouroboros|[\"“]?Ouroboros|decimal|repo)		list	bare 'Hughes' not used (Martin Hughes in the corpus)
-redero	Julian Redero	Julian Redero|Julian Redero, Julian Redero	\bRedero\b		list	
-lee-byoungwoo	Byoungwoo Lee	Byoungwoo Lee|Lee, Byoungwoo	Byoungwoo|\bB\. ?Lee\b		list	bare 'Lee' not used (Lee Marshall and four other Lees in the corpus)
-tavares	Renato Tavares	Renato Tavares	Renato Tavares|R\. ?A\. Tavares		list	bare 'Tavares' not used (M. Tavares 2013 in the corpus)
-burson	Roy Burson	Roy Burson	\bBurson\b		list	
-honarvar	Barmak Honarvar Shakibaei Asli	Barmak Honarvar Shakibaei Asli	Honarvar|Shakibaei		list	
-dhiman	Madhav Dhiman	Madhav Dhiman, Rohan Pandey|Madhav Dhiman	\bDhiman\b		list	
-pandey	Rohan Pandey	Madhav Dhiman, Rohan Pandey	Dhiman[–-]Pandey|Dhiman and Pandey|Rohan Pandey		list	bare 'Pandey' not used (Aarav, Neelesh Pandey in the corpus)
-gu-qiyuan	Qiyuan (Alex) Gu	Gu, Qiyuan (Alex)|Gu, Alex	Qiyuan|Alex Gu\b|\bGu(?= 20\d\d|['’]s |-related| theorem| \(20| Zenodo| doi)		added	Qiyuan Gu only, not Zhi-Ming Gu (Physica A 2012)
-shaik	Idris Ali Shaik	Idris Ali Shaik	\bShaik\b		near	
-verger-gaugry	Jean-Louis Verger-Gaugry	Jean-Louis Verger-Gaugry	Verger-Gaugry		near	
-eliahou	Shalom Eliahou	Shalom Eliahou	\bEliahou\b		near	
-winkler	Mike Winkler	Mike Winkler|Winkler, Mike	\bWinkler\b		near	
-elia	Marcus Elia	Marcus Elia	Elia[–-]Tucker|Elia and Tucker		near	
-tucker	Amanda Tucker	Amanda Tucker	Elia[–-]Tucker|Elia and Tucker		near	
-angermund	Sebastian Angermund	Sebastian Angermund	\bAngermund\b		near	
-salone	Jean-Jacques Salone	Jean-Jacques Salone	\bSalone\b		near	
+# tier: central = central to the project in general (inputs the project builds on); fringe = central to a promising frontier/fringe direction near the open links.
+slug	name	spellings	name_rx	extra_ids	group	notes	tier
+leen	David Leen	David Leen|D. Leen	\bLeen\b		list	unique surname in the corpus	central
+said-duran	Omar Javier Said Duran	Omar Javier Said Duran|Said Duran, Omar Javier	Said[ -]Duran|O\. ?J\. (?:Said )?Duran	10.5281/zenodo.25173188	list	bare 'Duran' not used: Volkan Duran is a corpus homonym	central
+rozier	Olivier Rozier	Olivier Rozier	\bRozier\b		list	Rozier-Terracol joint paper counts for both	central
+terracol	Claude Terracol	Claude Terracol	\bTerracol\b		list		central
+siegel	Maxwell C. Siegel	Maxwell C. Siegel|Maxwell Siegel	\(Siegel\)|Siegel[–-]O['’]Dwyer|Maxwell (?:C\. )?Siegel|M\. ?C\. Siegel	10.48550/arxiv.2002.12762	list	bare 'Siegel' not used (Siegel space, Siegel transforms, Siegel zeros)	fringe
+goncalves	Felipe Gonçalves	Felipe Concalves	Gon[cç]alves|\bGGM\b		list	corpus spells him 'Concalves'; GGM = Gonçalves-Greenfeld-Madrid in our notes	central
+greenfeld	Rachel Greenfeld	Rachel Greenfeld	\bGreenfeld\b|\bGGM\b		list		central
+madrid	José Madrid	José Madrid	Greenfeld[–-]Madrid|Greenfeld and Madrid|\bGGM\b		list	bare 'Madrid' not used (a city)	central
+novgorodtsev	Aleksei Novgorodtsev	Aleksei Novgorodtsev	\bNovgorodtsev\b		list		fringe
+nashida	Hiroyuki Nashida	Hiroyuki Nashida	\bNashida\b		list		central
+merle	Eric Merle	Eric Merle	\bMerle\b		list	'Merle' in our notes is Eric Merle's Lean stack / repository	central
+kolpakov	Alexander Kolpakov	Alexander Kolpakov		10.2139/ssrn.7434138	list	papers only: no note cites his corpus papers; 'Kolpakov' in notes names project work by the platform users kolpakovale / kolpakovalexander, not checked to be him	fringe
+inselmann	Manuel Inselmann	Manuel Inselmann	\bInselmann\b		list		central
+ladue	Mark D. LaDue	Mark D. LaDue	\bLaDue\b		list		fringe
+vasilyev	Oleg Vasilyev	Oleg Vasilyev	\bVasilyev\b		list		fringe
+alon	Gil Alon	Gil Alon	Alon[–-]Behajaina		list	bare 'Alon' not used (Noga Alon)	fringe
+behajaina	Angelot Behajaina	Angelot Behajaina	\bBehajaina\b		list		fringe
+paran	Elad Paran	Elad Paran	Behajaina[–-]Paran|Behajaina and Paran|Elad Paran		list		fringe
+chang	Edward Y. Chang	Edward Y. Chang	Edward Y\. Chang|E\. ?Y\. Chang		list	bare 'Chang' not used (Kung-Ching Chang in the corpus); his arXiv ids carry the rest	fringe
+carelli	Mishel Carelli	Mishel Carelli	\bCarelli\b		list		fringe
+sterin	Tristan Stérin	Tristan Stérin	St[ée]rin\b		list		fringe
+hughes	Tyler B. Hughes	Tyler B. Hughes	Tyler (?:B\. )?Hughes|T\. ?B\. Hughes|\bHughes['’]?s? (?:\(ouroboros|[\"“]?Ouroboros|decimal|repo)		list	bare 'Hughes' not used (Martin Hughes in the corpus)	fringe
+redero	Julian Redero	Julian Redero|Julian Redero, Julian Redero	\bRedero\b		list		fringe
+lee-byoungwoo	Byoungwoo Lee	Byoungwoo Lee|Lee, Byoungwoo	Byoungwoo|\bB\. ?Lee\b		list	bare 'Lee' not used (Lee Marshall and four other Lees in the corpus)	fringe
+tavares	Renato Tavares	Renato Tavares	Renato Tavares|R\. ?A\. Tavares		list	bare 'Tavares' not used (M. Tavares 2013 in the corpus)	fringe
+burson	Roy Burson	Roy Burson	\bBurson\b		list		central
+honarvar	Barmak Honarvar Shakibaei Asli	Barmak Honarvar Shakibaei Asli	Honarvar|Shakibaei		list		fringe
+dhiman	Madhav Dhiman	Madhav Dhiman, Rohan Pandey|Madhav Dhiman	\bDhiman\b		list		fringe
+pandey	Rohan Pandey	Madhav Dhiman, Rohan Pandey	Dhiman[–-]Pandey|Dhiman and Pandey|Rohan Pandey		list	bare 'Pandey' not used (Aarav, Neelesh Pandey in the corpus)	fringe
+gu-qiyuan	Qiyuan (Alex) Gu	Gu, Qiyuan (Alex)|Gu, Alex	Qiyuan|Alex Gu\b|\bGu(?= 20\d\d|['’]s |-related| theorem| \(20| Zenodo| doi)		added	Qiyuan Gu only, not Zhi-Ming Gu (Physica A 2012)	central
+shaik	Idris Ali Shaik	Idris Ali Shaik	\bShaik\b		near		central
+verger-gaugry	Jean-Louis Verger-Gaugry	Jean-Louis Verger-Gaugry	Verger-Gaugry		near		fringe
+eliahou	Shalom Eliahou	Shalom Eliahou	\bEliahou\b		near		central
+winkler	Mike Winkler	Mike Winkler|Winkler, Mike	\bWinkler\b		near		fringe
+elia	Marcus Elia	Marcus Elia	Elia[–-]Tucker|Elia and Tucker		near		fringe
+tucker	Amanda Tucker	Amanda Tucker	Elia[–-]Tucker|Elia and Tucker		near		fringe
+angermund	Sebastian Angermund	Sebastian Angermund	\bAngermund\b		near		fringe
+salone	Jean-Jacques Salone	Jean-Jacques Salone	\bSalone\b		near		fringe
+mazur	Lech Mazur	L. Mazur|Lech Mazur	\bMazur\b		added	not in corpus (author-site ProofAtlas papers; library mazur2026-*): by-name match only; no Barry Mazur homonym found in notes	central
+lau	Kenny Lau	Kenny Lau	(?s)\A(?=.*(?:2610\.00249|[Hh]exagon|prescribed-target|Mazur|Shaik|Kenny|Inselmann|PALOMAR)).*?\bLau\b|Kenny Lau|K\. ?Lau	hexagon:2610.00249|2610.00249	added	homonym risk (common surname): bare Lau counts only if the note also has a cue (paper id, hexagon, prescribed-target, Mazur, Shaik, Kenny); full name always. Cues are the coordinator's list; notes with bare 'Lau' and no cue are missed	central
+rhin	Georges Rhin	Georges Rhin	\bRhin\b		cand	no corpus paper (Rhin1987 second-hand); by-name only	central
+laurent	Michel Laurent	Michel Laurent	Michel Laurent|Laurent (?:2008|\(2008\)|Cor)|Laurent[–-]Mignotte|\bLMN\b		cand	homonym risk (Laurent series, Pierre Laurent): narrow regex only; by-name only	central
+matveev	Evgeny Matveev	Evgeny Matveev	\bMatveev\b		cand	no corpus paper; by-name only	central
+de-weger	Benne de Weger	Benne de Weger|de Bmm Benne Weger|Benne Weger	\bde Weger\b|Simons[–-]de Weger		cand		central
+simons	John L. Simons	John L. Simons	John L\. Simons|J\. ?L\. Simons|Simons[–-]de Weger		cand	bare Simons not used (Simons Foundation)	central
+chudnovsky	Gregory V. Chudnovsky	Gregory V. Chudnovsky	\bChudnovsky\b		cand		central
+sadeghi	Hamed Sadeghi	Hamed Sadeghi	\bSadeghi\b	hexagon:2612.01142|2612.01142	cand	Sadeghi-Walker-Pasumarthi Padé bounds	central
+pasumarthi	Rama Kumar Pasumarthi	Rama Kumar Pasumarthi	\bPasumarthi\b		cand	co-author of Sadeghi paper	central
+walker-e	Evelyn Walker	Evelyn Walker	Evelyn Walker|Walker.{0,60}2612\.01142		cand	bare Walker not used (homonym risk); co-author of Sadeghi paper	central
+dubickas	Artūras Dubickas	Artūras Dubickas|Arturas Dubickas	\bDubickas\b		cand		central
+rees	Mary Rees	Mary Rees	(?s)\A(?=.*(?:2404\.12279|Push-forward|geometric distribution)).*?\bRees\b|Mary Rees		cand	homonym risk (common surname): bare Rees only with a cue	fringe
+andrieu	Mélodie Andrieu	Mélodie Andrieu|Melodie Andrieu	\bAndrieu\b		cand		fringe
+vivion	Léo Vivion	Léo Vivion|Leo Vivion	\bVivion\b		cand		fringe
+valbuena	Lucas Valbuena	Lucas Valbuena	\bValbuena\b		cand		central
+el-jaouhari	Naoufal El Jaouhari	Naoufal El Jaouhari|El Jaouhari, Naoufal	\bJaouhari\b		cand		central
+younso	Akram Younso	Akram Younso	\bYounso\b		cand		central
+allikvere	Jaan Allikvere	Jaan Allikvere|Allikvere	\bAllikvere\b		cand		central
+marshall	Lee Marshall	Lee Marshall	(?s)\A(?=.*(?:m-cycles|23748153)).*?\bMarshall\b|Lee Marshall		cand	homonym risk (common surname): bare Marshall only with a cue	central
+terras	Riho Terras	Riho Terras	\bTerras\b		cand	classical author; outreach may be moot	central
+angeltveit	Vigleik Angeltveit	Vigleik Angeltveit	\bAngeltveit\b		cand		fringe
+de-jesus	Elias De Jesus	Elias De Jesus	Elias De Jesus|\bDe Jesus\b		cand		fringe
+lopez	Josefina López	Josefina López|Josefina Lopez	Lopez[–-]Stoll|López[–-]Stoll|Josefina L[oó]pez		cand	homonym risk (common surname): joint-paper name or full name only	fringe
+stoll	Peter Stoll	Peter Stoll	Lopez[–-]Stoll|López[–-]Stoll|Peter Stoll		cand	bare Stoll not used	fringe
+bernstein-dj	Daniel J. Bernstein	Daniel J. Bernstein	Bernstein[–-]Lagarias|Daniel J\. Bernstein|D\. ?J\. Bernstein		cand	Bernstein-Lagarias map is D. J. Bernstein; bare Bernstein not used	fringe
+honeycutt	E. M. Honeycutt III	Honeycutt III, E. M.	\bHoneycutt\b		cand		fringe
+fernandez	Carlos Fernández	Carlos Fernández	2607\.24844		cand	homonym risk (common surname): paper id only	fringe
+gonzalez-varas	Santiago González-Varas Ibáñez	Santiago González-Varas Ibáñez	Gonz[aá]lez-Varas|2607\.24844		cand		fringe
+sakk	Eric Sakk	Eric Sakk	\bSakk\b		cand		fringe
+mori	Takehiko Mori	Takehiko Mori	(?s)\A(?=.*(?:Cuntz|2612\.16290)).*?\bMori\b|Takehiko Mori		cand	homonym risk (common surname): bare Mori only with a cue	fringe
+defranco	Mario DeFranco	Mario DeFranco	\bDeFranco\b		cand		fringe
+neklyudov	Mikhail Neklyudov	Mikhail Neklyudov	\bNeklyudov\b		cand		fringe
+sharma-s	Siddharth Sharma	Siddharth Sharma	(?s)\A(?=.*(?:2612\.19161|thermodynamic)).*?\bSharma\b|Siddharth Sharma		cand	homonym risk (very common surname; other Sharmas in corpus): cue only	fringe
+pratiher	Sawon Pratiher	Sawon Pratiher	\bPratiher\b		cand		fringe
+clack	Christopher Clack	Christopher Clack|Christopher T. M. Clack	\bClack\b		cand		fringe
+pang	Ignatius Pang	Ignatius Pang|Pang, Ignatius	Ignatius Pang		cand	bare Pang not used	fringe
+manoharan	Ilakkuvaselvi Manoharan	Ilakkuvaselvi Manoharan	\bManoharan\b		cand		fringe
+mimuro	Tomoaki Mimuro	Tomoaki Mimuro	\bMimuro\b		cand		fringe
+bugeaud	Yann Bugeaud	Yann Bugeaud	\bBugeaud\b		cand	optional: all notes cite the Bugeaud-Laurent valuation bound; no Collatz paper in corpus	central
+lagarias	Jeffrey C. Lagarias	Jeffrey C. Lagarias	\bLagarias\b		added	list 1 (n-fdee201d62)	central
+tao	Terence Tao	Terence Tao	Terence Tao|\bTao\b		added	list 1; bare Tao also covers 'Tao template' (checked in contexts)	central
+barina	David Bařina	David Barina|David Bařina	Ba[rř]ina		added	list 1; verification limit 2^71	central
+hercher	Christian Hercher	Christian Hercher	\bHercher\b		added	list 1; m-cycle bound m>=92	central
+monks	Kenneth G. Monks	Kenneth G. Monks|Kenneth Monks	Kenneth (?:G\. )?Monks|\bMonks\b		added	list 1; other Monks in corpus (Keenan, Kenneth M., Maria): bare surname may mix them	fringe
+petojevic	Aleksandar Petojević	Aleksandar Petojević|Aleksandar V. Petojević|Aleksandar Petojevic	Petojevi[cć]		added	list 1	central
+tamura	Shunya Tamura	Shunya Tamura	\bTamura\b		added	list 1; check homonyms in note contexts	central
+krasikov	Ilia Krasikov	Ilia Krasikov	\bKrasikov\b		added	list 1; Krasikov inequalities	central
+applegate	David Applegate	David Applegate	\bApplegate\b		added	list 1	central
+yolcu	Emre Yolcu	Emre Yolcu	\bYolcu\b		added	list 1; Yolcu-Aaronson-Heule automated approach	fringe
+heule	Marijn J. H. Heule	Marijn J. H. Heule	\bHeule\b		added	list 1	fringe
+aaronson	Scott Aaronson	Scott Aaronson	\bAaronson\b		added	list 1	fringe

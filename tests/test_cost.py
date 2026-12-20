@@ -109,5 +109,21 @@ def test_resolve_me_never_guesses_newest_active(sess, tmp_path):
     """Regression (#307): with no env/cwd hint, another worker's latest ./p begin record must not be used."""
     act = tmp_path / "active.md"
     act.write_text(f"| name | model | agent id | part |\n|---|---|---|---|\n| Pandoro82 | Opus | {AID} | x |\n")
+    act.write_text(act.read_text().replace(AID, "00000000aaaaaaaa"))  # no live transcript: nothing to go on
     with pytest.raises(SystemExit, match="run ./p begin first or set PRINCIPIA_WORKER"):
+        cost.resolve("me", env={}, cwd="/x", dirs=[sess], active=act)
+
+
+def test_resolve_me_after_begin_without_env(sess, tmp_path):
+    """#451: after ./p begin, with no env var and cwd outside a worktree, the one recently active worker is found."""
+    act = tmp_path / "active.md"
+    act.write_text(f"| name | model | agent id | part |\n|---|---|---|---|\n| Pandoro82 | Opus | {AID} | x |\n| Old | Opus | 00000000aaaaaaaa | y |\n")
+    label, p = cost.resolve("me", env={}, cwd="/x", dirs=[sess], active=act)
+    assert label == "Pandoro82" and p.name == f"agent-{AID}.jsonl"
+
+
+def test_resolve_me_ambiguous_says_how_to_set_env(sess, tmp_path):
+    act = tmp_path / "active.md"
+    act.write_text(f"| name | model | agent id | part |\n|---|---|---|---|\n| A1 | Opus | {AID} | x |\n| B2 | Opus | ffff0000ffff0000 | y |\n")
+    with pytest.raises(SystemExit, match="several workers are active.*PRINCIPIA_WORKER"):
         cost.resolve("me", env={}, cwd="/x", dirs=[sess], active=act)

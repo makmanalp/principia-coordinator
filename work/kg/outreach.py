@@ -56,9 +56,10 @@ def invitees():
         c = line.rstrip("\n").split("\t")
         if c[0] == "slug":
             continue
-        slug, name, sp, rx, extra, grp, note = (c + [""] * 7)[:7]
+        slug, name, sp, rx, extra, grp, note, tier = (c + [""] * 8)[:8]
+        tier = tier if tier in ("central", "fringe") else ""
         rows.append({"slug": slug, "name": name, "spell": [s for s in sp.split("|") if s], "rx": re.compile(rx) if rx else None,
-                     "extra": [e.lower() for e in extra.split("|") if e], "group": grp, "note": note})
+                     "extra": [e.lower() for e in extra.split("|") if e], "group": grp, "note": note, "tier": tier})
     return rows
 
 

@@ -47,6 +47,10 @@ traps before every landing. Each entry cost someone a failed check.
   one, so `rw` misses: finish with `convert`.
 - Prefer `simp only [F.eval]` over `unfold` for structure projections.
 - Implicit word arguments may need `@lemma …`.
+- `le_or_lt` is unknown on the server's Mathlib; use `le_or_gt` (Pandoro224, 20 Dec).
+
+- For a `(2:ℤ)^(a+b) = …` goal, `rw [h]; ring` is safer than `rw [pow_add]`, which can rewrite the wrong power (Pandoro228, 20 Dec).
+- Small exponential Diophantine cases (2^t − 3^a = c) land cheaply as `decide +kernel` residue tables over ZMod m (e.g. 128, 17, 3); see SiblingSharpClockFive.lean (Pandoro228).
 
 ## omega / whnf timeouts (the top failure cause)
 

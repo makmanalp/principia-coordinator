@@ -112,3 +112,11 @@ def test_list_md_rebuild_identical_outside_markers(tmp_path):
     # every invitee has at least one marker, so the 16 Dec additions and near misses get links too
     slugs = set(re.findall(r"<!-- kg:(?:link|line) ([a-z0-9-]+) -->", txt))
     assert {inv["slug"] for inv in outreach.invitees()} <= slugs
+
+
+def test_every_invitee_has_a_tier_and_cue_regex_guards_homonyms():
+    invs = outreach.invitees()
+    assert all(i["tier"] in ("central", "fringe") for i in invs)
+    rees = _inv("rees")["rx"]
+    assert not rees.search("Rees was a frequent visitor")
+    assert rees.search("Rees arXiv:2404.12279 conjectures")

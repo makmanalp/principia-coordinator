@@ -143,3 +143,44 @@ def test_show_follows_definition_into_defining_file(fake, capsys):
     assert "defined in Collatz/Community/Ledger/Row314CompFiveGraph.lean" in out and "theorem a_thm" in out
     with pytest.raises(SystemExit, match="no declaration"):
         L.main(["show", "Row314Other", "nowhere_at_all"])
+
+
+def _http_err(code):
+    return urllib.error.HTTPError("http://x", code, "err", {}, None)  # type: ignore[arg-type]
+
+
+def test_get_falls_back_to_ledger_root_on_500(fake, monkeypatch, capsys):
+    """#449: the indexed path 500s (HLScopeScore), the Collatz/Ledger path works."""
+    fake.files.append({"path": "Collatz/Community/Ledger/HLScopeScore.lean", "sha": "s9", "size": 1, "sorries": 0, "updated_at": 1})
+    calls = []
+
+    def g(url, headers=None):
+        calls.append(url)
+        if url.endswith("/files"):
+            return json.dumps(fake.files).encode(), {}
+        if "path=Collatz/Ledger/HLScopeScore.lean" in url:
+            return b"theorem t : True := trivial\n", {}
+        raise _http_err(500)
+
+    monkeypatch.setattr(L, "_get", g)
+    L.main(["get", "HLScopeScore", "--print"])
+    cap = capsys.readouterr()
+    assert "theorem t" in cap.out
+    assert "Collatz/Ledger/HLScopeScore.lean instead" in cap.err
+    assert sum("file?path" in c for c in calls) == 2
+
+
+def test_get_all_candidates_fail_names_paths(fake, monkeypatch):
+    fake.files.append({"path": "Collatz/Community/Ledger/HLScopeLagScore.lean", "sha": "s8", "size": 1, "sorries": 0, "updated_at": 1})
+
+    def g(url, headers=None):
+        if url.endswith("/files"):
+            return json.dumps(fake.files).encode(), {}
+        raise _http_err(500)
+
+    monkeypatch.setattr(L, "_get", g)
+    with pytest.raises(SystemExit) as e:
+        L.main(["get", "HLScopeLagScore"])
+    msg = str(e.value)
+    assert "Collatz/Community/Ledger/HLScopeLagScore.lean (HTTP 500)" in msg
+    assert "Collatz/Ledger/HLScopeLagScore.lean (HTTP 500)" in msg

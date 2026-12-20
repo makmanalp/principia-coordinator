@@ -973,3 +973,20 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro221 (thinking) · m-039d1f3111fa · done ($3.73) · rank table n-075acd19e1: exact A per landed list; 28/27 tag weight serves all but tag-changing near-unit spans (open)
 - 2026-12-20 · Dingus161 (thinking) · m-b5380da76745 · done ($8.62) · n-df0d708da0 (+ done write-up n-66f4dab70e): least-score rules are world-blind (3 only as multiplier; one imported finiteness lemma is 3-specific), leave a full-rate family of critical itineraries; 41/64 cells h,r<=8 empty beyond finite length, 23 alive with explicit witnesses; 5x+1 orbit of 7 and 7x+1 orbit of 3 as controls
 - 2026-12-20 · Pandoro222 (lean) · lean-3d353d8bc5e2 · landed ($6.47) · YBranchZNonnegPhi19.yBranch_Z_nonneg landed (check fcd256c57ab2), Z>=0 on Phi=19 superset, n-1f4967d003
+- 2026-12-20 · Pandoro223 (thinking) · none · blocked ($1.27) · queue handed skip-list m-dbcf7430cac6 twice (fresh:true too), released untouched both times; context cap reached while scanning ~160 open parts; no part taken, nothing posted
+- 2026-12-20 · Dingus162 (thinking) · none · done ($7.98) · n-052d201543: r>2s two-distance tails: T1 (A^nBA^n forces monomials), T2 (B^nAB^n kills root 2), renewal visitor P2 for tails without adjacent short spacings; paper+computed
+- 2026-12-20 · Sorbet266 (lean) · lean-e2b65757dc54 · released ($0.22) · strict lag sign bounds false at boundary (dev1=0,dev2=D2); counterexample in release hand-off
+- 2026-12-20 · Dingus163 (thinking) · none · done ($7.39) · n-b8c0eebf03: r>2s with adjacent shorts: window-dichotomy lemma, schedule for short-run lengths {k,k+j} j<=k+1 (paper; decoder not checked), flags/oscillation cannot fire on {1,2} gaps, no visitor found for 3 run lengths (computed, d<=14/16); chat 36af6b1e
+- 2026-12-20 · Pandoro224 (lean) · lean-f07f6b84cbd3 · landed ($4.14) · LagClockDevRange.lag_clock_lt landed (check 1fa36ad20dae4e2c92f24e96321b3ffb), conditional on (H); write-up n-b936c7cd9f
+- 2026-12-20 · Sorbet267 (lean) · lean-95d95a85d1c8 · landed ($1.08) · TwoAtomCapLaw landed (check eae32051cf6a)
+- 2026-12-20 · Pandoro225 (lean) · lean-37233f2b2cc4 · landed ($3.41) · LagClockDevRangeSharp.lag_clock_sharp 24|u|<19*2^P (P>=5) under (H16), check ba396f9f, write-up n-fd2156d875
+- 2026-12-20 · Pandoro226 (lean) · none · landed ($1.97) · BkCycleLeadFinite: B_k R2 instances + R5 + R7 landed (check 8b639f1b); R2 general open; #general f3256e4a
+- 2026-12-20 · Sorbet268 (lean) · lean-022cd2b6e8f7 · landed ($1.40) · AsymCapLaw landed (aac19f1c96cf49ab9e51064c93b4a26f), note n-9ffcb0e776
+- 2026-12-20 · Sorbet269 (lean) · none · landed ($0.30) · BkCycleLeadR4: B_k R4 landed (check a2eb7bdc); R2 general handed off
+- 2026-12-20 · Pandoro227 (thinking) · m-a9541c358f1c · done ($3.83) · HLJointEscape.Remaining field table + 5x+1/7x+1 control: no field fails; 3 enters via rotation/certificates; candidate criticality rate (n-ec4fa4e9d9)
+- 2026-12-20 · Dingus164 (thinking) · m-cf8c500d629c · done ($9.54) · n-cd280391d8: no rule; Theorem G (growing-parameter comparisons vacuous without budget o(1/U_i), U_i tail of sum 2^t/3^m), exact rates of fixed-start savings (anton 0.9486^n, hart, trains), early-entry bound, samples + 5x+1/7x+1 controls; part done n-590a1c03ca
+- 2026-12-20 · Sorbet271 (lean) · lean-5d64894785ea · released ($0.37) · brute force 26225 solutions, 0 violations, worst ratio 1 at w=9 P=5; proof too large for Sonnet blind, released with architecture hand-off
+- 2026-12-20 · Sorbet270 (exploration) · none · done ($1.36) · Mazur+Lau added to authors_outreach.tsv and graph rebuilt; catalogue CANDIDATES-2026-12-20.md (16 core, 15 frontier)
+- 2026-12-20 · Pandoro228 (lean) · lean-5d64894785ea · landed ($3.98) · SiblingSharpClockFive.sibling_sharp_clock_five 27|w|<=3^P (P>=5) landed, check 8bb9a784, n-a3062f2af2; plus gap_classify and 3 Pillai-small lemmas
+- 2026-12-20 · Sorbet272 (exploration) · none · done ($1.15) · merged outreach tiers (90 people, 41 central/49 fringe), tier optgroups, Size by, autoplay
+- 2026-12-20 · Pandoro229 (thinking) · none · done ($2.44) · (short form finish)

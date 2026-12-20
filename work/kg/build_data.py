@@ -629,6 +629,27 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
         rec["f2"] = field2[n]
         out.append(rec)
     E = [[idx[a], idx[b], t] for (a, b), t in edges.items()]
+    # PageRank (stdlib power iteration, damping 0.85, directed edges a -> b, dangling mass uniform); "Size by: PageRank"
+    npr = len(out)
+    outl = [[] for _ in range(npr)]
+    for a, b, _t in E:  # outreach author nodes (A:<slug>) are navigation aids, not citations: left out
+        if not (out[a]["id"].startswith("A:") or out[b]["id"].startswith("A:")):
+            outl[a].append(b)
+    pr = [1.0 / npr] * npr
+    for _ in range(50):
+        dang = sum(pr[i] for i in range(npr) if not outl[i])
+        nxt = [(0.15 + 0.85 * dang) / npr] * npr
+        for i in range(npr):
+            if outl[i]:
+                sh = 0.85 * pr[i] / len(outl[i])
+                for j in outl[i]:
+                    nxt[j] += sh
+        delta = sum(abs(x - y) for x, y in zip(nxt, pr))
+        pr = nxt
+        if delta < 1e-9:
+            break
+    for i, r in enumerate(out):
+        r["pr"] = float("%.4g" % pr[i])
     # ---- outreach author views: core = papers + citing notes; consequences = Lean files those notes name or landed,
     # and notes citing them (one hop)
     inv_out, inv_rows = {}, []
@@ -652,7 +673,7 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
         nxt = nxt[:CONS_NOTES]
         bn, sub = outreach.banner(inv, len(pap), tot, len(core), len(lean), len(nxt))
         ent = {"nm": inv["name"], "bn": bn, "sub": sub, "a": idx[a], "pap": [idx[m] for m in pap], "core": [idx[m] for m in core],
-               "lean": [idx[m] for m in lean], "next": [idx[m] for m in nxt], "tot": tot}
+               "lean": [idx[m] for m in lean], "next": [idx[m] for m in nxt], "tot": tot, "tier": inv.get("tier", "")}
         inv_out[sl] = ent
         inv_rows.append((inv, ent, tot))
 

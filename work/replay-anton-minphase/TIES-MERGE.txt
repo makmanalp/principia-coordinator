@@ -1,0 +1,12 @@
+  merges within 6 steps of root/orbit: 106  earlier merges: 85 their j min/med/max (9, 174, 404)
+out_q3_r1_1e8.json pairs 191 merge strictly before reaching root/orbit 191 at/after 0 earliest(j,hit,b,u,v) [(9, 19, -8, 65, 67), (10, 49, -25, 593, 595), (12, 30, -14, 185, 187)] latest-before [(409, 412, -244, 33661979, 40075007), (420, 426, -253, 28020007, 28351727)] max j/hit before 0.9927184466019418
+  merges within 6 steps of root/orbit: 32  earlier merges: 61 their j min/med/max (7, 197, 285)
+out_q3_r7_1e7.json pairs 93 merge strictly before reaching root/orbit 93 at/after 0 earliest(j,hit,b,u,v) [(7, 15, -6, 305, 307), (14, 237, -138, 2139473, 2139475), (15, 20, -9, 361, 367)] latest-before [(286, 291, -171, 6950939, 7106587), (288, 293, -172, 9267919, 9451879)] max j/hit before 0.9880952380952381
+  merges within 6 steps of root/orbit: 44  earlier merges: 47 their j min/med/max (8, 50, 215)
+out_q3_r19_1e7.json pairs 91 merge strictly before reaching root/orbit 91 at/after 0 earliest(j,hit,b,u,v) [(8, 242, -142, 2339729, 2339731), (9, 13, -6, 209, 211), (9, 111, -64, 14033, 14035)] latest-before [(292, 293, -173, 8488313, 8546945), (292, 293, -173, 8488313, 8555497)] max j/hit before 0.9965870307167235
+  merges within 6 steps of root/orbit: 95  earlier merges: 38 their j min/med/max (10, 85, 261)
+out_q3_r31_1e7.json pairs 133 merge strictly before reaching root/orbit 133 at/after 0 earliest(j,hit,b,u,v) [(10, 49, -26, 6737, 6739), (12, 13, -6, 343, 347), (12, 133, -76, 182609, 182611)] latest-before [(261, 275, -162, 9406111, 9414607), (274, 275, -162, 9406111, 9539227)] max j/hit before 0.9963636363636363
+  merges within 6 steps of root/orbit: 0  earlier merges: 14 their j min/med/max (21, 238, 265)
+out_q5_a7_2e6.json pairs 34 merge strictly before reaching root/orbit 14 at/after 20 earliest(j,hit,b,u,v) [(21, 33, -11, 1219, 1223), (116, 184, -73, 160623, 160717), (131, 146, -54, 187533, 187549)] latest-before [(240, 252, -101, 1272021, 1275999), (265, 277, -112, 873801, 874491)] max j/hit before 0.9566787003610109
+  merges within 6 steps of root/orbit: 0  earlier merges: 2 their j min/med/max (42, 43, 43)
+out_q7_a3_2e6.json pairs 2 merge strictly before reaching root/orbit 2 at/after 0 earliest(j,hit,b,u,v) [(42, 49, -13, 8999, 9055), (43, 50, -14, 2571, 2587)] latest-before [(42, 49, -13, 8999, 9055), (43, 50, -14, 2571, 2587)] max j/hit before 0.86

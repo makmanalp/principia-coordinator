@@ -34,9 +34,15 @@ hand-written and never touched. Edit `authors_outreach.tsv`, not the generated t
 Cluster names follow their members: each build gives a new cluster the name of the previous snapshot's cluster most of its
 members came from, and rewrites `cluster_names.json` (names it can't carry over are printed; name them, then rebuild with `--keep-names`).
 Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
-largest relative drop in that range (<!-- kg:contributors -->11 named + "everyone else" (30 people) in the Dec 19 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
+largest relative drop in that range (<!-- kg:contributors -->18 named + "everyone else" (21 people) in the Dec 20 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
 validated dataviz hues, 9-16 lighter tints, 17-20 a hue with a white ring. Rendering: the layout stops within 2 s of a
 change; the static scene is cached offscreen, so hover only redraws the highlight; hit tests use a quadtree.
+
+Tiers: each row of `authors_outreach.tsv` has a last `tier` column, `central` (the project builds on their work) or `fringe` (central to a promising frontier direction). The "Author view" selector groups people under those two headings and the banner and chip show the tier; rows without a tier list ungrouped.
+
+Size by: a "Size by" control (Links / PageRank) sets node radius on a log scale from 2 px to 15 px. Links (default) uses log(1+degree); PageRank is computed in `build_data.py` (stdlib power iteration, damping 0.85, directed citation edges, outreach author nodes left out, dangling mass uniform) and stored as `pr` on every node. Changing it re-reads the radii for the collide force and redraws the cached scene.
+
+Autoplay: on a first visit (localStorage flag `kg-autoplayed`; every load if storage is blocked) with no URL hash and no reduced-motion preference, the timeline plays once from the start about 1.5 s after load (fast enough that a run lasts ~18 s at most); any pointer, wheel, key or control change stops it where it is.
 
 Soft edges: notes sharing a part (posted under it or naming it in their text) or whose parts' sources point at each other's thread
 are tied by weak `member` edges (star onto the earliest note, weight 0.1, groups over 60 skipped), so a note citing no note

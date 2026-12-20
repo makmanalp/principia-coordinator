@@ -1,0 +1,309 @@
+{
+ "rates": {
+  "full": 2.8395137304977522,
+  "rows": [
+   {
+    "pattern": "anton 1,1,1,1,2",
+    "rate": 2.69365,
+    "share": 0.948629,
+    "bits_lost_per_visit": 0.076084
+   },
+   {
+    "pattern": "hart g=1",
+    "rate": 2.76224,
+    "share": 0.972787,
+    "bits_lost_per_visit": 0.039804
+   },
+   {
+    "pattern": "hart g=2",
+    "rate": 2.83528,
+    "share": 0.99851,
+    "bits_lost_per_visit": 0.002151
+   },
+   {
+    "pattern": "hart g=3",
+    "rate": 2.83929,
+    "share": 0.999922,
+    "bits_lost_per_visit": 0.000112
+   },
+   {
+    "pattern": "hart g=4",
+    "rate": 2.8395,
+    "share": 0.999996,
+    "bits_lost_per_visit": 6e-06
+   },
+   {
+    "pattern": "hart g=5",
+    "rate": 2.83951,
+    "share": 1.0,
+    "bits_lost_per_visit": 0.0
+   },
+   {
+    "pattern": "hart g=6",
+    "rate": 2.83951,
+    "share": 1.0,
+    "bits_lost_per_visit": 0.0
+   },
+   {
+    "pattern": "hart g=7",
+    "rate": 2.83951,
+    "share": 1.0,
+    "bits_lost_per_visit": 0.0
+   },
+   {
+    "pattern": "hart g=8",
+    "rate": 2.83951,
+    "share": 1.0,
+    "bits_lost_per_visit": 0.0
+   },
+   {
+    "pattern": "train L=1",
+    "rate": 2.68877,
+    "share": 0.946912,
+    "bits_lost_per_visit": 0.078697
+   },
+   {
+    "pattern": "train L=2",
+    "rate": 2.74147,
+    "share": 0.96547,
+    "bits_lost_per_visit": 0.050697
+   },
+   {
+    "pattern": "train L=3",
+    "rate": 2.77644,
+    "share": 0.977788,
+    "bits_lost_per_visit": 0.032406
+   },
+   {
+    "pattern": "train L=4",
+    "rate": 2.79934,
+    "share": 0.985854,
+    "bits_lost_per_visit": 0.020555
+   },
+   {
+    "pattern": "train L=6",
+    "rate": 2.82353,
+    "share": 0.994373,
+    "bits_lost_per_visit": 0.008141
+   },
+   {
+    "pattern": "train L=8",
+    "rate": 2.83322,
+    "share": 0.997784,
+    "bits_lost_per_visit": 0.003201
+   },
+   {
+    "pattern": "train L=10",
+    "rate": 2.83703,
+    "share": 0.999127,
+    "bits_lost_per_visit": 0.001261
+   },
+   {
+    "pattern": "train L=12",
+    "rate": 2.83853,
+    "share": 0.999655,
+    "bits_lost_per_visit": 0.000498
+   },
+   {
+    "pattern": "train L=16",
+    "rate": 2.83936,
+    "share": 0.999946,
+    "bits_lost_per_visit": 7.8e-05
+   }
+  ],
+  "anton_bound_factor_per_visit": 0.9925088106232567
+ },
+ "exact_check": [
+  {
+   "pattern": "none",
+   "log2_count_100": 140.728,
+   "log2_count_200": 289.621,
+   "rate_100_200": 2.8068
+  },
+  {
+   "pattern": "anton",
+   "log2_count_100": 133.26,
+   "log2_count_200": 274.533,
+   "rate_100_200": 2.66239
+  },
+  {
+   "pattern": "train L=2",
+   "log2_count_100": 135.657,
+   "log2_count_200": 279.478,
+   "rate_100_200": 2.70984
+  },
+  {
+   "pattern": "hart g=1",
+   "log2_count_100": 136.941,
+   "log2_count_200": 281.877,
+   "rate_100_200": 2.73086
+  }
+ ],
+ "samples": {
+  "n": 1000,
+  "nsteps": 1600,
+  "seed": 161,
+  "summary": {
+   "max_train": {
+    "min": 8,
+    "median": 12,
+    "max": 30,
+    "samples_with_zero": 0
+   },
+   "11112_count": {
+    "min": 25,
+    "median": 38,
+    "max": 51,
+    "samples_with_zero": 0
+   },
+   "11112_longest_free": {
+    "min": 46,
+    "median": 91,
+    "max": 211,
+    "samples_with_zero": 0
+   },
+   "hart1_count": {
+    "min": 15,
+    "median": 31,
+    "max": 52,
+    "samples_with_zero": 0
+   },
+   "hart1_longest_free": {
+    "min": 71,
+    "median": 142,
+    "max": 338,
+    "samples_with_zero": 0
+   },
+   "hart2_count": {
+    "min": 0,
+    "median": 1,
+    "max": 7,
+    "samples_with_zero": 242
+   },
+   "hart2_longest_free": {
+    "min": 245,
+    "median": 749,
+    "max": 1025,
+    "samples_with_zero": 0
+   },
+   "hart3_count": {
+    "min": 0,
+    "median": 0,
+    "max": 1,
+    "samples_with_zero": 926
+   },
+   "hart3_longest_free": {
+    "min": 519,
+    "median": 1011,
+    "max": 1025,
+    "samples_with_zero": 0
+   }
+  }
+ },
+ "world_q5_from7": {
+  "gaps": 10000,
+  "max_train": 12,
+  "11112": {
+   "count": 151,
+   "first": 114,
+   "longest_free": 367
+  },
+  "hart1": {
+   "count": 638,
+   "first": 9,
+   "longest_free": 126
+  },
+  "hart2": {
+   "count": 79,
+   "first": 161,
+   "longest_free": 624
+  },
+  "hart3": {
+   "count": 14,
+   "first": 784,
+   "longest_free": 2116
+  }
+ },
+ "world_q7_from3": {
+  "gaps": 10000,
+  "max_train": 9,
+  "11112": {
+   "count": 155,
+   "first": 31,
+   "longest_free": 314
+  },
+  "hart1": {
+   "count": 592,
+   "first": 10,
+   "longest_free": 136
+  },
+  "hart2": {
+   "count": 71,
+   "first": 64,
+   "longest_free": 676
+  },
+  "hart3": {
+   "count": 15,
+   "first": 194,
+   "longest_free": 2346
+  }
+ },
+ "vacuity": [
+  {
+   "x0": 27,
+   "y0": 1,
+   "lambda": 5,
+   "steps": 30,
+   "c": 0,
+   "log2_norm_first_last": [
+    9.66,
+    20.55
+   ]
+  },
+  {
+   "x0": 27,
+   "y0": 7,
+   "lambda": 1,
+   "steps": 30,
+   "c": 1,
+   "log2_norm_first_last": [
+    6.3,
+    22.58
+   ]
+  },
+  {
+   "x0": 31,
+   "y0": 1,
+   "lambda": 3,
+   "steps": 30,
+   "c": 0,
+   "log2_norm_first_last": [
+    9.12,
+    21.56
+   ]
+  }
+ ],
+ "train_check": [
+  {
+   "degree": 1,
+   "cmax": 12,
+   "polynomials": 576,
+   "words": 18,
+   "survivors": 0
+  },
+  {
+   "degree": 2,
+   "cmax": 6,
+   "polynomials": 1872,
+   "words": 162,
+   "survivors": 0
+  },
+  {
+   "degree": 3,
+   "cmax": 3,
+   "polynomials": 1764,
+   "words": 1458,
+   "survivors": 0
+  }
+ ]
+}

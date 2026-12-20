@@ -3,7 +3,8 @@ from principia import notecheck
 
 def test_check_limits():
     assert notecheck.check("t", "body")[0] == []
-    assert notecheck.check("x" * 201, "b")[0]
+    assert notecheck.check("x" * 160, "b")[0] == []
+    assert notecheck.check("x" * 161, "b")[0]  # #451: server cap is 160, not 200
     assert notecheck.check("t", "  ")[0]
 
 

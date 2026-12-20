@@ -1,17 +1,15 @@
 """principia note check: offline pre-flight for a research note, before typing a long body into collatz_note.
 
 usage: principia note check --file <md> [--title "..."]
-  Checks what the note post rejects: title non-empty and <= 200 characters, body non-empty. Prints title and body
+  Checks what the note post rejects: title non-empty and <= 160 characters, body non-empty. Prints title and body
   length in characters and an approximate token count (~chars/3.5; Lean/maths text tokenizes denser than prose).
-  No network calls. Exit 0 if OK, 1 if it would be rejected. The 200-character title limit comes from a worker's
-  rejection report (#246); no other limits are known, so none are checked (long bodies of 16k+ chars have posted).
+  No network calls. Exit 0 if OK, 1 if it would be rejected. The 160-character title limit is the server's cap (#451; #246 first saw a rejection); no other limits are known, so none are checked (long bodies of 16k+ chars have posted).
   If the post hits a D1 overload or timeout, `./p notes search "<title>"` before retrying: it may have landed.
 """
 import pathlib
 import sys
 
-TITLE_MAX = 200
-TITLE_HOUSE = 160  # WORKER.md checklist
+TITLE_MAX = 160  # server cap, the single place it is defined (also the WORKER.md house limit)
 
 
 def check(title, body):
@@ -54,8 +52,6 @@ def main(argv=None):
     print(f"title: {st['title_chars']} chars (limit {TITLE_MAX}); body: {st['body_chars']} chars, ~{st['approx_tokens']} tokens")
     for p in problems:
         print("REJECT:", p)
-    if not problems and len(title) > TITLE_HOUSE:
-        print(f"WARN: title over the {TITLE_HOUSE}-char WORKER.md house limit (the post itself accepts {TITLE_MAX})")
     if not problems:
         print("OK: the post would not be rejected for title or empty body.")
     return 1 if problems else 0

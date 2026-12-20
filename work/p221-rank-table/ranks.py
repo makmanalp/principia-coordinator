@@ -231,7 +231,7 @@ def section3() -> None:
     print("no witness found; critical patterns tried:", tried)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--witness" not in __import__("sys").argv:
     section1()
     section2()
     section3()
@@ -379,3 +379,54 @@ def section3c(tries: int = 200000, K: int = 60) -> None:
             print("(28/27)*A ~", float(ALPHA * (1 - G + G * G)))
             return
     print("no witness found")
+
+
+def witness_dates(rows: int = 12) -> list[int]:
+    """svenullrich's tag-changing witness (msg 85c0a8f4): t(29j+i) = 46j + row_j[i], r=h=29, a=b=46."""
+    gap_list = [1, 1, 2, 2, 1, 2, 2] + [1] * 10 + [2] * 12
+    row0 = [0]
+    for g in gap_list[:28]:
+        row0.append(row0[-1] + g)
+    row1 = [v - 1 for v in row0]
+    row1[2], row1[3] = row0[2], row0[3]
+    row2 = row1[:]
+    row2[2] += 1
+    out = list(row0) + [46 + v for v in row1] + [92 + v for v in row2]
+    for j in range(3, rows):
+        out += [46 * j + v - (j - 2) // 2 for v in row2]
+    return out
+
+
+def witness(K: int = 120) -> None:
+    """Fixed regression case for #448: untagged start, tagged visitor, A = 1-G+G^2.
+
+    Asserts: Spans(29,29,46,46) at i = 0..K-1 (forward or backward match), the gap inequality, the critical
+    prefix 2^t(n) <= 3^n, normalized dates 0,1,2,4 (untagged) vs 0,1,3,4,6,7,9,11 (tagged), A ~ 0.975907."""
+    print("== witness: svenullrich tag-changing case (h=r=29, a=b=46) ==")
+    t = witness_dates(rows=(K + 59) // 29 + 2)
+    e = [t[n + 1] - t[n] for n in range(len(t) - 1)]
+    assert all(g >= 1 for g in e)
+    for i in range(K):
+        assert t[i + 58] == t[i + 29] + 46 or t[i + 29] == t[i] + 46, i
+        assert e[i + 29] < e[i] + e[i + 58], i
+    assert all(2 ** t[n] <= 3**n for n in range(len(t))), "critical prefix"
+    f = [e[i] + e[i + 58] - e[i + 29] for i in range(K)]
+    assert min(f) >= 1
+    x0, y0 = from_gaps(e[:K]), from_gaps(f)
+    d_x = [0]
+    for g in e[:7]:
+        d_x.append(d_x[-1] + g)
+    d_y = [0]
+    for g in f[:7]:
+        d_y.append(d_y[-1] + g)
+    print("original dates", d_x, " visitor dates", d_y)
+    assert d_x[:4] == [0, 1, 2, 4] and not tagged(x0)
+    assert d_y == [0, 1, 3, 4, 6, 7, 9, 11] and tagged(y0)
+    G = F(3**29, 2**46)
+    A = 1 - G + G * G
+    assert abs(float(A) - 0.975907) < 1e-6
+    print(f"OK: untagged v2(x0+5)={v2(x0 + 5)}, tagged v2(y0+5)={v2(y0 + 5)}, A={float(A):.6f}")
+
+
+if __name__ == "__main__" and "--witness" in __import__("sys").argv:
+    witness()
