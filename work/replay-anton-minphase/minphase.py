@@ -155,6 +155,12 @@ def analyse(q: int, a: int, B: int, root_only: bool) -> dict:
             best[b], mins[b] = c, [n]
         elif c == cur:
             mins[b].append(n)
+    # all odd points (units or not) at the exact minimum unit score (anton n-c5ed12340f tie test)
+    allpts: dict[int, list[int]] = {}
+    for n in range(1, B + 1, 2):
+        b = bb[n]
+        if b != NONE and best.get(b) == cc[n]:
+            allpts.setdefault(b, []).append(n)
     # certification: K(a) q^b 2^c <= B  (K >= start; all n <= B enumerated)
     cert = {}
     for b, c in best.items():
@@ -261,6 +267,7 @@ def analyse(q: int, a: int, B: int, root_only: bool) -> dict:
     out["d_hist"] = dict(sorted(dhist.items()))
     out["best"] = {b: best[b] for b in bs}
     out["mins"] = {b: mins[b] for b in bs}
+    out["allpts"] = {b: allpts.get(b, []) for b in bs}
     out["edge"] = EDGE
     out["claim3"] = c3
     out["violations"] = {k: {"count": len(v), "first": v[:5]} for k, v in viol.items()}

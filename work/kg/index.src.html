@@ -172,7 +172,9 @@ code{overflow-wrap:anywhere}
     <div class="grp"><span class="lab">Colour by</span><div class="seg" id="cmode">
       <button data-v="dir" aria-pressed="true">Direction</button><button data-v="field" aria-pressed="false">Math field</button><button data-v="who" aria-pressed="false">Contributor</button><button data-v="kind" aria-pressed="false">Kind</button></div></div>
     <div class="grp"><span class="lab">Size by</span><div class="seg" id="smode" role="group" aria-label="Node size">
-      <button data-v="deg" aria-pressed="true" title="Log of the number of links">Links</button><button data-v="pr" aria-pressed="false" title="PageRank over the citation edges, log scale">PageRank</button></div></div>
+      <button data-v="deg" aria-pressed="false" title="Log of the number of links">Links</button><button data-v="pr" aria-pressed="true" title="PageRank over the citation edges, log scale">PageRank</button></div></div>
+    <div class="grp"><span class="lab">Motion</span><div class="seg" id="mmode" role="group" aria-label="Animations">
+      <button data-v="on" aria-pressed="true" title="Animate layout changes and the first-visit timeline">On</button><button data-v="off" aria-pressed="false" title="No animations: layouts jump straight to their settled positions; no autoplay">Off</button></div></div>
     <div class="grp" id="avg"><label class="lab" for="avsel">Author view</label><select id="avsel"><option value="">None: whole project</option></select></div>
     <div class="grp" id="findg"><label class="lab" for="q">Find</label><input id="q" type="search" placeholder="title, author, file, n-id" autocomplete="off"><span id="qcount" aria-live="polite"></span></div>
   </div>
@@ -293,7 +295,7 @@ function colorOf(n){
 }
 const visible=n=>kindOn[n.k]&&(!n.d||n.d<=cut)&&(!AV||AV.all||n._av);
 // node radius: 2 px (least linked) to 15 px (hub), log scale so the long tail of degrees / PageRank spreads out
-let sizeMode='deg';
+let sizeMode='pr';
 const RMIN=2,RMAX=15;
 const rad=n=>n.rs||RMIN;
 function setSizes(){
@@ -361,7 +363,9 @@ function forces(mode){
   sim.force('collide',d3.forceCollide((d,i)=>rad(N[i])+0.8).iterations(1));
 }
 // reheat the layout; it cools to alphaMin in ~120 ticks (2 s at 60 fps) and is stopped outright after 2 s on slow machines, so nothing redraws per tick once it has settled
-let stopT=0,posV=0;function heat(a){sim.alpha(a).restart();clearTimeout(stopT);stopT=setTimeout(()=>{if(sim.alpha()>=sim.alphaMin()){sim.stop();if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw()}},2000)}
+let calm=false;try{calm=localStorage.getItem('kg-calm')==='1'}catch(e){}
+const noMotion=()=>calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+let stopT=0,posV=0;function heat(a){if(noMotion()){sim.stop();sim.alpha(a);for(let k=0;k<400&&sim.alpha()>=sim.alphaMin();k++)sim.tick();posV++;clearTimeout(stopT);if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw();return}sim.alpha(a).restart();clearTimeout(stopT);stopT=setTimeout(()=>{if(sim.alpha()>=sim.alphaMin()){sim.stop();if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw()}},2000)}
 function startSim(){
   const P=N.map((n,i)=>({x:CA[n.c][0]+(Math.random()-.5)*60,y:CA[n.c][1]+(Math.random()-.5)*60}));
   sim=d3.forceSimulation(P).alphaDecay(0.056).velocityDecay(0.45).on('tick',()=>{posV++;draw()}).on('end',()=>{clearTimeout(stopT);if(!avLay)cache[lmode]=P.map(p=>[p.x,p.y]);});
@@ -371,7 +375,7 @@ function setLayout(m){
   if(m===lmode)return;cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);lmode=m;
   const P=sim.nodes();
   if(cache[m]){ // tween to the stored layout
-    sim.stop();const from=P.map(p=>[p.x,p.y]),to=cache[m];const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:900;
+    sim.stop();const from=P.map(p=>[p.x,p.y]),to=cache[m];const t0=performance.now(),dur=noMotion()?1:900;
     cancelAnimationFrame(tween);
     const step=now=>{const t=Math.min(1,(now-t0)/dur),e=d3.easeCubicInOut(t);P.forEach((p,i)=>{p.x=from[i][0]+(to[i][0]-from[i][0])*e;p.y=from[i][1]+(to[i][1]-from[i][1])*e;p.vx=p.vy=0});posV++;draw();if(t<1)tween=requestAnimationFrame(step);else forces(m)};
     tween=requestAnimationFrame(step);
@@ -663,7 +667,7 @@ function pruneOff(snap){
   const P=sim.nodes(),to=cache[lmode];if(!to){P.forEach(p=>{p.fx=p.fy=null});forces(lmode);heat(0.9);return}
   if(snap){P.forEach((p,i)=>{p.fx=p.fy=null;p.x=to[i][0];p.y=to[i][1];p.vx=p.vy=0});posV++;forces(lmode);return}
   const from=P.map((p,i)=>{p.fx=p.fy=null;if(!N[i]._av){p.x=to[i][0];p.y=to[i][1]}return [p.x,p.y]});
-  const t0=performance.now(),dur=matchMedia('(prefers-reduced-motion: reduce)').matches?1:800,m=lmode;
+  const t0=performance.now(),dur=noMotion()?1:800,m=lmode;
   const step=now=>{const t=Math.min(1,(now-t0)/dur),q=d3.easeCubicInOut(t);P.forEach((p,i)=>{p.x=from[i][0]+(to[i][0]-from[i][0])*q;p.y=from[i][1]+(to[i][1]-from[i][1])*q;p.vx=p.vy=0});posV++;draw();if(t<1)tween=requestAnimationFrame(step);else if(!avLay){forces(m);heat(0.25)}};
   tween=requestAnimationFrame(step);
 }
@@ -776,7 +780,7 @@ function initTime(){
   // one autoplay from the beginning on a first visit (flag in localStorage; if storage is blocked, every hash-free load);
   // never with a #hash, with reduced motion, or after any interaction. Whole run ~15-20 s.
   try{
-    if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    if(!location.hash&&!noMotion()){
       let seen=false;try{seen=!!localStorage.getItem('kg-autoplayed')}catch(e){}
       if(!seen){
         const ms=nb*220>25000?Math.max(25,Math.floor(18000/nb)):220;
@@ -834,6 +838,7 @@ function init(d){
   $('avsel').onchange=()=>{const v=$('avsel').value;if(v)enterAuthor(v);else if(AV)exitAuthor()};
   $('schip').onclick=()=>clearSel();
   new ResizeObserver(resize).observe(cv);
+  $('mmode').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',(b.dataset.v==='off')===calm);b.onclick=()=>{calm=b.dataset.v==='off';try{localStorage.setItem('kg-calm',calm?'1':'0')}catch(e){}$('mmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(calm){if($('play').textContent==='❚❚')$('play').click();if(sim&&sim.alpha()>=sim.alphaMin())heat(sim.alpha())}}});
   $('smode').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(sizeMode===b.dataset.v)return;sizeMode=b.dataset.v;$('smode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
     setSizes();const cf=sim.force('collide');if(cf&&cf.initialize)cf.initialize(sim.nodes()); // collide radii are cached by d3: re-read rad()
     posV++;heat(0.12);draw()});

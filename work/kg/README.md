@@ -42,6 +42,7 @@ Tiers: each row of `authors_outreach.tsv` has a last `tier` column, `central` (t
 
 Size by: a "Size by" control (Links / PageRank) sets node radius on a log scale from 2 px to 15 px. Links (default) uses log(1+degree); PageRank is computed in `build_data.py` (stdlib power iteration, damping 0.85, directed citation edges, outreach author nodes left out, dangling mass uniform) and stored as `pr` on every node. Changing it re-reads the radii for the collide force and redraws the cached scene.
 
+Size defaults to PageRank (Links is the alternative). Motion: On/Off (localStorage `kg-calm`); Off, like a reduced-motion preference, makes layouts jump to their settled positions (the force run is ticked synchronously), skips transition tweens and autoplay, and pauses a running timeline.
 Autoplay: on a first visit (localStorage flag `kg-autoplayed`; every load if storage is blocked) with no URL hash and no reduced-motion preference, the timeline plays once from the start about 1.5 s after load (fast enough that a run lasts ~18 s at most); any pointer, wheel, key or control change stops it where it is.
 
 Soft edges: notes sharing a part (posted under it or naming it in their text) or whose parts' sources point at each other's thread

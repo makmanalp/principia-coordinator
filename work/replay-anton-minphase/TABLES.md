@@ -558,3 +558,76 @@ buckets: {'r<6': 2, '6-9': 0, '>=10': 0, 'no 2 before': 7}
 | 313 | 0 | None |
 | 3112 | 0 | None |
 | 3113 | 0 | None |
+
+## Exact-score ties by residue mod q, nonunits allowed (follow-up to anton 15cf3bb9 / n-c5ed12340f; Computed)
+
+Identical odd counts at the merge are automatic for two points at the same phase and price (same offset b and same 2-exponent c); the column checks the computation. Pairs whose merge falls within 6 steps of the root are in the root funnel (e.g. 16, 8, 4, 2, 1) and say little.
+
+### exact-score ties by residue (anton n-c5ed12340f): q=3 root 1, B=1e+08
+
+phases 266 (offsets -278..-4); phases with a different-residue tie (some odd point at score U_i, unit or not, with residue != n_i mod 3): 132; deepest/first 5: [-277, -275, -264, -259, -253]; latest 5: [-14, -13, -12, -10, -8]
+
+| class | pairs | phases | offset range | deep phases (b<=-100) | merge j min/med/max | identical odd counts | merge within 6 steps of root/orbit |
+|---|---|---|---|---|---|---|---|
+| (0,0) | 61 | 31 | -264..-17 | 23 | 17/181/403 | 61/61 | 20 |
+| (1,1) | 150 | 49 | -241..-18 | 35 | 18/168/402 | 150/150 | 48 |
+| (1,2) | 209 | 63 | -253..-8 | 41 | 9/178/420 | 209/209 | 72 |
+| (2,2) | 53 | 36 | -276..-12 | 25 | 17/194/409 | 53/53 | 20 |
+| (unit,0) | 348 | 106 | -277..-10 | 74 | 12/189/438 | 348/348 | 121 |
+
+### exact-score ties by residue (anton n-c5ed12340f): q=3 root 7, B=1e+07
+
+phases 186 (offsets -219..-4); phases with a different-residue tie (some odd point at score U_i, unit or not, with residue != n_i mod 3): 72; deepest/first 5: [-172, -171, -169, -166, -165]; latest 5: [-17, -16, -10, -9, -6]
+
+| class | pairs | phases | offset range | deep phases (b<=-100) | merge j min/med/max | identical odd counts | merge within 6 steps of root/orbit |
+|---|---|---|---|---|---|---|---|
+| (0,0) | 15 | 13 | -172..-32 | 7 | 33/212/288 | 15/15 | 9 |
+| (1,1) | 61 | 21 | -172..-9 | 13 | 15/232/288 | 61/61 | 20 |
+| (1,2) | 76 | 34 | -172..-6 | 19 | 7/229/288 | 76/76 | 32 |
+| (2,2) | 24 | 18 | -172..-18 | 10 | 28/170/285 | 24/24 | 12 |
+| (unit,0) | 149 | 55 | -172..-9 | 29 | 11/226/288 | 149/149 | 66 |
+
+### exact-score ties by residue (anton n-c5ed12340f): q=3 root 19, B=1e+07
+
+phases 179 (offsets -242..-4); phases with a different-residue tie (some odd point at score U_i, unit or not, with residue != n_i mod 3): 68; deepest/first 5: [-178, -174, -173, -172, -166]; latest 5: [-13, -11, -9, -8, -6]
+
+| class | pairs | phases | offset range | deep phases (b<=-100) | merge j min/med/max | identical odd counts | merge within 6 steps of root/orbit |
+|---|---|---|---|---|---|---|---|
+| (0,0) | 52 | 21 | -166..-19 | 9 | 15/161/278 | 52/52 | 25 |
+| (1,1) | 43 | 25 | -172..-15 | 9 | 17/71/290 | 43/43 | 18 |
+| (1,2) | 80 | 36 | -178..-6 | 11 | 8/71/292 | 80/80 | 41 |
+| (2,2) | 31 | 13 | -173..-20 | 7 | 18/164/292 | 31/31 | 20 |
+| (unit,0) | 180 | 47 | -178..-9 | 23 | 14/134/300 | 180/180 | 88 |
+
+### exact-score ties by residue (anton n-c5ed12340f): q=3 root 31, B=1e+07
+
+phases 164 (offsets -176..-4); phases with a different-residue tie (some odd point at score U_i, unit or not, with residue != n_i mod 3): 82; deepest/first 5: [-173, -164, -162, -161, -159]; latest 5: [-17, -10, -9, -8, -6]
+
+| class | pairs | phases | offset range | deep phases (b<=-100) | merge j min/med/max | identical odd counts | merge within 6 steps of root/orbit |
+|---|---|---|---|---|---|---|---|
+| (0,0) | 32 | 18 | -162..-17 | 5 | 20/66/269 | 32/32 | 16 |
+| (1,1) | 79 | 39 | -162..-7 | 11 | 14/73/274 | 79/79 | 58 |
+| (1,2) | 127 | 53 | -146..-6 | 16 | 10/96/243 | 127/127 | 89 |
+| (2,2) | 32 | 18 | -114..-22 | 6 | 34/124/190 | 32/32 | 24 |
+| (unit,0) | 216 | 60 | -173..-8 | 22 | 10/97/286 | 216/216 | 155 |
+
+### exact-score ties by residue (anton n-c5ed12340f): q=5 orbit of 7, B=2e+06
+
+phases 161 (offsets -183..34); phases with a different-residue tie (some odd point at score U_i, unit or not, with residue != n_i mod 5): 27; deepest/first 5: [-117, -109, -104, -101, -100]; latest 5: [-21, -18, -14, -12, -11]
+
+| class | pairs | phases | offset range | deep phases (b<=-100) | merge j min/med/max | identical odd counts | merge within 6 steps of root/orbit |
+|---|---|---|---|---|---|---|---|
+| (0,0) | 2 | 2 | -77..-53 | 0 | 127/200/200 | 2/2 | 1 |
+| (unit,0) | 26 | 13 | -117..-21 | 2 | 14/145/292 | 26/26 | 20 |
+| diff unit res | 38 | 19 | -104..-11 | 3 | 10/145/240 | 38/38 | 18 |
+| same unit res | 12 | 9 | -112..-11 | 3 | 36/223/265 | 12/12 | 6 |
+
+### exact-score ties by residue (anton n-c5ed12340f): q=7 orbit of 3, B=2e+06
+
+phases 53 (offsets -35..17); phases with a different-residue tie (some odd point at score U_i, unit or not, with residue != n_i mod 7): 2; deepest/first 5: [-34, -14]; latest 5: [-34, -14]
+
+| class | pairs | phases | offset range | deep phases (b<=-100) | merge j min/med/max | identical odd counts | merge within 6 steps of root/orbit |
+|---|---|---|---|---|---|---|---|
+| (unit,0) | 1 | 1 | -34..-34 | 0 | 102/102/102 | 1/1 | 0 |
+| diff unit res | 1 | 1 | -14..-14 | 0 | 43/43/43 | 1/1 | 0 |
+| same unit res | 1 | 1 | -13..-13 | 0 | 42/42/42 | 1/1 | 0 |
