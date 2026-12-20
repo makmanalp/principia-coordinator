@@ -1,0 +1,18 @@
+R d=+5 X=512 L=1536 p=7 twist=(1,1): comps=261 vectors=130 violating=6 first=('two-term q=5 lam=6', 172, 2, ([0, 1], {1023: 1, 1531: 1, 1519: 1, 1513: 1}))
+R d=+7 X=512 L=1536 p=5 twist=(1,1): comps=259 vectors=100 violating=4 first=('two-term q=7 lam=4', 170, 2, ([0, 1], {1027: 1, 1023: 1, 1535: 1, 1529: 1}))
+R d=-1 X=512 L=1536 p=5 twist=(1,1): comps=259 vectors=120 violating=0
+R d=-1 X=512 L=1536 p=2 twist=(1,1): comps=259 vectors=75 violating=0
+R d=-1 X=640 L=1920 p=3 twist=(1,1): comps=323 vectors=102 violating=0
+Traceback (most recent call last):
+  File "<repo>/work/d166-hankel-defect/defect_check.py", line 285, in <module>
+    run_relation(d, X, L, p, a, b, nrand, seed=166, affine=mode == "A")
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/work/d166-hankel-defect/defect_check.py", line 225, in run_relation
+    dim, bad, wit = relation_test(bx, X, c, twisted, affine)
+                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/work/d166-hankel-defect/defect_check.py", line 140, in relation_test
+    k = bx.comp[n + j]
+        ~~~~~~~^^^^^^^
+IndexError: list index out of range
+R d=+1 X=512 L=1280 p=5 twist=(1,1): comps=214 vectors=100 violating=0
+R d=+1 X=512 L=1400 p=2 twist=(1,1): comps=234 vectors=55 violating=0

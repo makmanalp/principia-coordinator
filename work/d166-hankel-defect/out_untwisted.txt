@@ -11,3 +11,17 @@ R d=+1 X=640 L=1920 p=3 twist=(1,1): comps=321 vectors=123 violating=0
 R d=+1 X=1024 L=3072 p=3 twist=(1,1): comps=513 vectors=159 violating=0
 R d=+1 X=512 L=1537 p=3 twist=(1,1): comps=258 vectors=111 violating=0
 R d=+1 X=512 L=2048 p=3 twist=(1,1): comps=342 vectors=111 violating=0
+R d=+1 X=2048 L=6144 p=3 twist=(1,1): comps=1025 vectors=224 violating=0
+R d=+1 X=512 L=1536 p=5 twist=(1,1): comps=257 vectors=141 violating=0
+R d=+1 X=544 L=1632 p=5 twist=(1,1): comps=273 vectors=146 violating=0
+R d=+1 X=640 L=1920 p=5 twist=(1,1): comps=321 vectors=161 violating=0
+R d=+1 X=1024 L=3072 p=5 twist=(1,1): comps=513 vectors=221 violating=0
+R d=+1 X=512 L=1537 p=5 twist=(1,1): comps=258 vectors=141 violating=0
+R d=+1 X=512 L=2048 p=5 twist=(1,1): comps=342 vectors=141 violating=0
+R d=+1 X=2048 L=6144 p=5 twist=(1,1): comps=1025 vectors=350 violating=0
+R d=+1 X=512 L=1536 p=7 twist=(1,1): comps=257 vectors=171 violating=0
+R d=+1 X=544 L=1632 p=7 twist=(1,1): comps=273 vectors=178 violating=0
+R d=+1 X=640 L=1920 p=7 twist=(1,1): comps=321 vectors=199 violating=0
+R d=+1 X=1024 L=3072 p=7 twist=(1,1): comps=513 vectors=283 violating=0
+R d=+1 X=512 L=1537 p=7 twist=(1,1): comps=258 vectors=171 violating=0
+R d=+1 X=512 L=2048 p=7 twist=(1,1): comps=342 vectors=171 violating=0

@@ -1,0 +1,21 @@
+R d=+1 X=512 L=1536 p=5 twist=(2,4): comps=256 vectors=120 violating=0
+R d=+1 X=512 L=1536 p=7 twist=(2,3): comps=256 vectors=150 violating=0
+R d=+1 X=512 L=1536 p=11 twist=(2,8): comps=256 vectors=135 violating=0
+R d=+1 X=640 L=1920 p=13 twist=(2,5): comps=320 vectors=159 violating=0
+R d=+1 X=1024 L=3072 p=5 twist=(2,4): comps=512 vectors=200 violating=0
+R d=+1 X=512 L=1536 p=5 twist=(2,3): comps=257 vectors=120 violating=0
+R d=+1 X=512 L=1536 p=7 twist=(2,4): comps=257 vectors=150 violating=0
+R d=+1 X=512 L=1536 p=7 twist=(6,6): comps=257 vectors=150 violating=0
+R d=+1 X=512 L=1536 p=7 twist=(6,1): comps=256 vectors=150 violating=0
+R d=+1 X=512 L=1536 p=7 twist=(1,6): comps=256 vectors=150 violating=0
+R d=+1 X=512 L=1536 p=3 twist=(2,2): comps=257 vectors=90 violating=0
+R d=+1 X=512 L=1536 p=3 twist=(1,2): comps=256 vectors=90 violating=0
+R d=+1 X=640 L=1920 p=5 twist=(4,4): comps=321 vectors=140 violating=0
+R d=-1 X=512 L=1536 p=139 twist=(2,47): comps=257 vectors=135 violating=0
+R d=+5 X=512 L=1536 p=5 twist=(2,4): comps=260 vectors=120 violating=8 first=('two-term q=5 lam=4', 171, 1, ([0, 1, 2, 3, 4], {1023: 1, 1531: 2, 1519: 3, 1513: 1}))
+R d=+7 X=512 L=1536 p=7 twist=(2,3): comps=258 vectors=150 violating=6 first=('two-term q=7 lam=6', 169, 1, ([0, 1, 2, 3, 4, 5], {1027: 1, 1023: 3, 1535: 6, 1529: 2}))
+R d=+1 X=512 L=1536 p=5 twist=(2,4) affine: comps=256 vectors=120 violating=0
+R d=+1 X=512 L=1536 p=7 twist=(2,3) affine: comps=256 vectors=150 violating=0
+R d=+1 X=640 L=1920 p=11 twist=(2,8) affine: comps=320 vectors=159 violating=0
+R d=+1 X=1024 L=3072 p=13 twist=(2,5) affine: comps=512 vectors=231 violating=0
+R d=-1 X=512 L=1536 p=139 twist=(2,47) affine: comps=257 vectors=135 violating=0

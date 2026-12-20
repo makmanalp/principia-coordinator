@@ -1,0 +1,10 @@
+steps 1500, trials 10; growth threshold log_3 2 = 0.6309
+  iid rho=0.50: input density 0.5023, companion density 0.5050, companion grows in 0/10, min D -16
+  iid rho=0.64: input density 0.6376, companion density 0.5768, companion grows in 4/10, min D -218
+  iid rho=0.70: input density 0.7033, companion density 0.5441, companion grows in 2/10, min D -340
+  iid rho=0.80: input density 0.7966, companion density 0.5900, companion grows in 3/10, min D -460
+  iid rho=0.90: input density 0.8990, companion density 0.5369, companion grows in 1/10, min D -633
+  adversary q=0.0: input density 0.5000, companion density 0.0000, companion grows in 0/10
+  adversary q=0.3: input density 0.7222, companion density 0.1194, companion grows in 0/10
+  adversary q=0.6: input density 0.9218, companion density 0.1260, companion grows in 0/10
+  adversary q=0.9: input density 0.9993, companion density 0.0047, companion grows in 0/10

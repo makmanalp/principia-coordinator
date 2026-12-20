@@ -1,0 +1,30 @@
+world 5x+1  starts 14978  x in [87,60000)  horizon 400
+  wait-to-next-strict-success over cuts inside x's glide: total cuts 3086088
+    wait    0:    1282990  cum 0.415733
+    wait    1:     458517  cum 0.564309
+    wait    2:     334609  cum 0.672734
+    wait    3:     252334  cum 0.754499
+    wait    4:     189690  cum 0.815965
+    wait    5:     142282  cum 0.862069
+    wait    6:     106374  cum 0.896538
+    wait    7:      79544  cum 0.922313
+    wait    8:      59385  cum 0.941556
+    wait    9:      44854  cum 0.956090
+    wait   10:      33754  cum 0.967028
+    wait   11:      25369  cum 0.975248
+    wait   12:      19168  cum 0.981459
+    wait   15:       7988  cum 0.992153
+    wait   20:       1888  cum 0.998101
+    wait   25:        442  cum 0.999494
+    wait   30:        112  cum 0.999839
+    wait   35:         26  cum 0.999924
+    wait   40:          4  cum 0.999938
+    wait 1000000:        183  cum 1.000000
+  worst wait (44, 30405, 245)
+  mean share of cuts that start a strict success: 0.4159
+  tiling from cut 0 by consecutive strict successes reaches x's glide end: 0/7287
+  tile length histogram (capped 50): [(0, 12726), (3, 702), (4, 395), (5, 175), (6, 262), (7, 130), (8, 115), (9, 125), (10, 87), (11, 83), (12, 35), (13, 33), (14, 16), (15, 15), (16, 22), (17, 21), (18, 12), (19, 3), (20, 6), (21, 4)]
+  companion Z-condition still true at some T >= x's glide end: 6706/7287
+  companion Z-condition never true in horizon: 644/14978
+  companion Z-condition true at the horizon (still alive): 11988/14978
+  last good T nearer y's glide than x's: 877/5944;  last good < y's glide: 367/5944
