@@ -1576,3 +1576,9 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | meidl-niederreiter2002-kerror | Meidl, Niederreiter. Linear complexity, k-error linear complexity, and the discrete Fourier transform. J. Complexity 18 (2002) 87-103. doi:10.1006/jcom.2001.0621 | yes | stub |
 | stamp-martin1993-kerror | Stamp, Martin. An algorithm for the k-error linear complexity of binary sequences with period 2^n. IEEE Trans. Inform. Theory 39(4) 1993 (author preprint copy) | yes | stub |
 | goldreich-tal2018-toeplitz | Goldreich, Tal. Matrix rigidity of random Toeplitz matrices. computational complexity 27 (2018) 305-350 (publisher abstract page only; ECCC TR15-079) | yes | stub |
+| lokam2009-rigidity-monograph | Lokam. Complexity lower bounds using linear algebra. Foundations and Trends in TCS 4(1-2) 2009. doi:10.1561/0400000011 | yes | stub |
+| valiant1977-graph-theoretic | Valiant. Graph-theoretic arguments in low-level complexity. MFCS 1977, LNCS 53, 162-176. doi:10.1007/3-540-08353-7_135 | yes | stub |
+| arxiv-1609.09494 | Beckermann, Townsend. On the singular values of matrices with displacement structure. arXiv:1609.09494 (SIAM J. Matrix Anal. Appl. 2017) | yes | stub |
+| salagean2005-kerror | Salagean. On the computation of the linear complexity and the k-error linear complexity of binary sequences with period a power of two. IEEE Trans. Inform. Theory 51(3) 2005 (author's repository copy) | yes | stub |
+| arxiv-1512.08904 | Fan, Fan, Liao, Shi. Fuglede's conjecture holds in Q_p. arXiv:1512.08904 | yes | stub |
+| arxiv-1511.06404 | Fan, Fan. Bounded tiles in Q_p are compact open sets. arXiv:1511.06404 | yes | stub |
