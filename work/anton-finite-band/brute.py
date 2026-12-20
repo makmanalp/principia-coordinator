@@ -14,14 +14,14 @@ import sys
 from fractions import Fraction
 
 
-def test_point(p: int, i: int) -> Fraction:
+def test_point(p: int, i: int, u: int = 1) -> Fraction:
     t = 0
     while 2**t < 3**i:
         t += 1
-    return Fraction(p) + Fraction(3**i, 2 ** (t - 3)) if t - 3 >= 0 else Fraction(p) + Fraction(3**i * 2 ** (3 - t))
+    return Fraction(p) + Fraction(u * 3**i, 2 ** (t - 3)) if t - 3 >= 0 else Fraction(p) + Fraction(u * 3**i * 2 ** (3 - t))
 
 
-def has_word(num: int, e: int, d: int, hmax: int) -> tuple[int, ...] | None:
+def has_word(num: int, e: int, d: int, hmax: int, hmin: int = 1) -> tuple[int, ...] | None:
     """Shortest... any legal cheap word from V = num/2^e; returns one word or None (DFS, depth <= hmax)."""
     best: list[tuple[int, ...]] = []
 
@@ -31,7 +31,7 @@ def has_word(num: int, e: int, d: int, hmax: int) -> tuple[int, ...] | None:
             mod = 3**m
             if (num * 2**F - (S << e)) % mod:
                 return False
-            if d * 2**F < 3**m:
+            if m >= hmin and d * 2**F < 3**m:
                 best.append(word)
                 return True
         if m == hmax:
@@ -47,8 +47,8 @@ def has_word(num: int, e: int, d: int, hmax: int) -> tuple[int, ...] | None:
     return best[0] if best else None
 
 
-def member(p: int, i: int, L: int, hmax: int) -> list[tuple[int, int, int, tuple[int, ...]]]:
-    x = test_point(p, i)
+def member(p: int, i: int, L: int, hmax: int, hmin: int = 1, u: int = 1) -> list[tuple[int, int, int, tuple[int, ...]]]:
+    x = test_point(p, i, u)
     out: list[tuple[int, int, int, tuple[int, ...]]] = []
     for a in range(1, L + 1):
         if a % 3 == 0:
@@ -61,7 +61,7 @@ def member(p: int, i: int, L: int, hmax: int) -> list[tuple[int, int, int, tuple
                 n, den = V.numerator, V.denominator
                 e = den.bit_length() - 1
                 assert den == 1 << e
-                w = has_word(n, e, d, hmax)
+                w = has_word(n, e, d, hmax, hmin)
                 if w is not None:
                     out.append((a, k, c, w))
             k += 1
@@ -70,7 +70,8 @@ def member(p: int, i: int, L: int, hmax: int) -> list[tuple[int, int, int, tuple
 
 if __name__ == "__main__":
     P, I, L, H = (int(t) for t in sys.argv[1:5])
-    res = member(P, I, L, H)
+    hm = int(sys.argv[5]) if len(sys.argv) > 5 else 1
+    res = member(P, I, L, H, hm)
     print(f"p={P} i={I} L={L} hmax={H}: {len(res)} witnesses (a,k,c)")
     for r in res[:10]:
         print(r)

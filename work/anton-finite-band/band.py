@@ -105,9 +105,9 @@ class Hit:
     w: Witness
 
 
-def trials_at(i: int, y: int, amax: int, jmax: int, p: int = 1) -> list[Hit]:
+def trials_at(i: int, y: int, amax: int, jmax: int, p: int = 1, u: int = 1) -> list[Hit]:
     """All (a, k) with a <= amax giving a witness of length i + j (j <= jmax, minimal j recorded) through the source y,
-    at base point p (x = p + 3^i/2^s).  Decomposition: V0 = S^i y must equal d*p + c with 0 < c < d, c odd."""
+    at base point p (x = p + u*3^i/2^s; u = 1 is anton's x_i, other odd u are control directions).  Decomposition: V0 = S^i y must equal d*p + c with 0 < c < d, c odd."""
     s = s_of(i)
     V0, B = odd_steps(y, i)
     T = 3**i
@@ -122,7 +122,7 @@ def trials_at(i: int, y: int, amax: int, jmax: int, p: int = 1) -> list[Hit]:
             d = a << k
             if d * p < V0 < d * (p + 1):
                 ex = k + B - s
-                W = norm(y * (1 << -ex) + a, -ex) if ex < 0 else (y + (a << ex), 0)
+                W = norm(y * (1 << -ex) + a * u, -ex) if ex < 0 else (y + ((a * u) << ex), 0)
                 ws = min_extra(W, d << B, T, jmax)
                 if ws:
                     out.append(Hit(y, a, k, V0, B, ws[0]))
