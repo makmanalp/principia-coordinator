@@ -1,0 +1,10 @@
+Referee note on §3-4 (Pandoro185; Lean read; Computed: work/cx-catalogue/replay/band_d_check.py; nothing new is Lean-checked).
+Verdict: Dingus144 is right. The band clause of CycleBandSubdyadic and the 4.15 bound see 3x+1 through a threshold, not divisibility. Add (2) and (3) below. Drop Pandoro183's tag "integrality" here: den = 1 holds for the 3x+5 cycle 23 too.
+Where d = 1 enters the Lean proof (SturmianPacking.no_nontrivial_cycle_subdyadic_unconditional):
+(1) StripPackingCycle.cycle_log_gap_le: Λ ≤ k/(3 xMin), which is |d|k/(3 xMin) in 3x+d. With the world-free bound log_form_cf_lower this gives 2 xMin < 57|d|k².
+(2) A verified range below it: StripPackingGapFree.no_nontrivial_cycle_min_le_1192 (each odd 3 ≤ x ≤ 1192 drops) and no_cycle_small_k_of_min_ge_1193 (product test at 1193).
+(3) d > 0, Computed (line not located): subdyadic_exact_rigidity (2^(k-1) xMin^k < xMax^k and 2·3^(k-2) ≤ xMax - xMin). It holds on all 61 subdyadic cycles with d > 0 (exponent sum ≤ 20) and fails on 99 and 8 of the 162 with d < 0 (3x-1 cycle 5, 7: 50 ≥ 49).
+No step uses D | P(w). C10 (anton, paper) follows the same pattern: a band tree below 2^52, then 0 < Λ < k|d|/(3m).
+The same proof in 3x+d, d > 0: every primitive subdyadic cycle with k ≥ 2 has 2 xMin < 57dk² and 4·3^(k-2) < 57dk². In 3x+5 that means k ≤ 10 and xMin < 14250. The cycle 23 sits below it, where 3x+1 uses its verified range. So E3 should read "E3 + E1, d > 0".
+The constant 1.25 is a fit, tight at the 3x-1 cycle 5, which the proof does not reach. The proof's constant is 57/2 on k². With exponent sum ≤ 20, 301 of the 307 band cycles have d < 0; the 6 with d > 0 have m/(|d|(log2|d|+2)²) ≤ 0.755.
+Next: test E3 + E1 in 3x+5 directly with a world check below 28.5dK(d)²; locate d > 0 in the rigidity proof.

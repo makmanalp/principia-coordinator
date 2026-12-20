@@ -84,7 +84,7 @@ traps before every landing. Each entry cost someone a failed check.
 
 - The build server kills a check after 900 s: split kernel-heavy tables (e.g. more than ~150
   `decide +kernel` chunks) across files.
-- Kernel `decide` over lists of more than ~100 entries needs `set_option maxRecDepth`.
+- Kernel `decide` over lists of more than ~100 entries needs `set_option maxRecDepth`. Same for proving a big `book.get` literal by `rfl`: use `set_option maxRecDepth 100000 in` (cost a failed landing, 20 Dec, Row314Owner2815MarkedSource).
 - Big DP certificates: a banded DP with no per-cell gate test kernel-checks length 3000 in ~6 min (plain DP
   timed out); see `RowZeroBallotBand.lean`.
 
@@ -133,3 +133,5 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - Axioms: only propext, Classical.choice and Quot.sound. No `axiom`, no `native_decide`, and no code that runs while the file compiles (#eval, simprocs, meta code). Write `sorry`, not `sorryAx`.
 - Imports: only `Mathlib.*`, `Collatz.*` and `Challenge`. Landing paths are `Collatz/Community/(Ledger|Routes)/<CapitalisedName>.lean`, and a file that would redeclare a name already in the library is refused.
 - There's no template repo yet. A local pre-check matches the server only if your copy of `Collatz/` is current. A regularly updated snapshot (lakefile, toolchain, manifest) is planned.
+
+- **9 is a unit in ℤ_[2]:** `padicNormE.nat_eq_one_iff` doesn't exist on the server; use `PadicInt.mem_nonunits` + `PadicInt.norm_lt_one_iff_dvd`. A plain `decide` over 4096 `ZMod` cases hits maxRecDepth; `decide +kernel` works. `dif_pos` is deprecated (warning only); `dite_eq_left` replaces it. (Pandoro189, 20 Dec)

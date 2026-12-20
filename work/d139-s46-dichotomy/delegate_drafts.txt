@@ -1,0 +1,19 @@
+LEAN (work_type: other; small, generic; source n-ac4534c879). File: new, imports Collatz.Community.Ledger.S46CoverHLeastMember
+(or HitUniversal) for same_symm / same_trans. Namespace CollatzConjecture.PairedOrbitCover.
+
+def Descent : Prop := ∀ p, 0 < p → ∃ n, 0 < n ∧ n < 2^40 * p ∧ Same (B p) n
+
+theorem coverH_and_descent_iff :
+    ((∀ n, 0 < n → Hit n (n / 2^40 + 1)) ∧ Descent) ↔ ∀ n, 0 < n → Same n 1
+
+theorem class_dichotomy {M : ℕ} (hM : 0 < M) (h1 : ¬ Same M 1)
+    (least : ∀ m, 0 < m → m < M → ¬ Same m M) :
+    Hit M (M / 2^40 + 1) ↔
+      ∃ p, 0 < p ∧ Same (B p) M ∧ ∀ n, 0 < n → n < 2^40 * p → ¬ Same (B p) n
+
+Proof sketch: (⇒ of the first) take the least positive member M of the class of a non-reaching n (Nat.find), apply H at M
+to get p with 2^40*p ≤ M and Same M (B p), then Descent at p gives n < M in the class. (⇐) Same (B p) 1 with n = 1.
+class_dichotomy: forward, p from Hit (the Same M 1 branch is excluded by h1), any n < 2^40*p ≤ M joined to B p is joined
+to M, contradicting least; backward, if M < 2^40*p then n = M contradicts the hypothesis, so p < M/2^40 + 1.
+Why: exact form of how the two S46 gaps divide hypothetical classes; H ∧ Descent ⇔ noNontrivialCycle ∧ noDivergentOrbit
+(restatement; proves no link, no known shorter chain).

@@ -1,0 +1,673 @@
+{
+ "meta": {
+  "N": "2^20",
+  "Amax": 16,
+  "bed_cycles": 8798,
+  "worlds": {
+   "5": {
+    "main": 1,
+    "extra": [
+     [
+      19,
+      5,
+      3
+     ],
+     [
+      23,
+      5,
+      3
+     ],
+     [
+      187,
+      27,
+      17
+     ],
+     [
+      347,
+      27,
+      17
+     ]
+    ]
+   },
+   "-1": {
+    "main": 1,
+    "extra": [
+     [
+      5,
+      3,
+      2
+     ],
+     [
+      17,
+      11,
+      7
+     ]
+    ]
+   }
+  }
+ },
+ "rows": {
+  "C03": {
+   "verdict": "confirmed",
+   "kind": "exact (logs to 60 digits)",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "fails: product fails at [5, 17], m<=|d|o/(3Lambda) fails at [5, 17]"
+   },
+   "literal": {
+    "3x+5": "fails: ([19, 23, 187, 347], [19, 23, 187, 347])",
+    "3x-1": "fails: ([], [5, 17])",
+    "3x-1 sign-flipped product 2^A m^o >= (3m+d)^o": "holds"
+   },
+   "bed": "transferred form fails at 0/7550 bed cycles with d>0 and the product form at 1247/1248 with d<0 (sign of d)"
+  },
+  "C04": {
+   "verdict": "confirmed",
+   "kind": "exact",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "literal": {
+    "3x+5": [
+     [
+      19,
+      [
+       true,
+       true,
+       false
+      ]
+     ],
+     [
+      23,
+      [
+       true,
+       true,
+       false
+      ]
+     ],
+     [
+      187,
+      [
+       true,
+       true,
+       true
+      ]
+     ],
+     [
+      347,
+      [
+       true,
+       true,
+       false
+      ]
+     ]
+    ],
+    "3x-1": [
+     [
+      5,
+      [
+       true,
+       true,
+       false
+      ]
+     ],
+     [
+      17,
+      [
+       true,
+       true,
+       false
+      ]
+     ]
+    ]
+   },
+   "bed": "transferred form fails at 530/8798 bed cycles"
+  },
+  "C07": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "normal forms (reduced, packed, valley frontier, heavy-prime frontier) need Lean definitions not re-read; 'primitive' holds for every real cycle by taking the least period"
+  },
+  "C09": {
+   "verdict": "confirmed",
+   "kind": "exact (logs to 60 digits)",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "bed": "transferred bound fails at 0/8798 bed cycles; literal (d dropped) at 0",
+   "note": "checks Rhin's inequality at each (A, k) and the resulting polynomial bound on the minimum"
+  },
+  "C11": {
+   "verdict": "refuted",
+   "kind": "exact",
+   "per_world": {
+    "3x+5 band clause": "fails: cycles in the 6.18 band (unaccelerated max/min): [23]",
+    "3x+5 cover clause (transferred)": "holds",
+    "3x-1 band clause": "fails: cycles in the 6.18 band (unaccelerated max/min): [5]",
+    "3x-1 cover clause (transferred)": "holds"
+   },
+   "band_ratios": {
+    "3x+5": [
+     [
+      1,
+      8.0
+     ],
+     [
+      19,
+      8.0
+     ],
+     [
+      23,
+      5.043
+     ],
+     [
+      187,
+      44.513
+     ],
+     [
+      347,
+      29.383
+     ]
+    ],
+    "3x-1": [
+     [
+      1,
+      2.0
+     ],
+     [
+      5,
+      4.0
+     ],
+     [
+      17,
+      16.0
+     ]
+    ]
+   },
+   "cover": "3658128 stretches (defect != 0) over 8798 bed cycles + world cycles; site-lemma violations: literal 6 (first [('bed', 55, 1, 0, 1, 1, 3, 2, 1), ('bed', 101, 7, 0, 3, 2, 3, 14, 7), ('bed', 101, 7, 13, 3, 2, 3, 14, 7)]), transferred (H scaled by |d|) 0; cycles with a strong stretch at H=162|d|A^15: 0",
+   "literal_lemma_worlds": [
+    25,
+    55,
+    101,
+    283,
+    1007
+   ]
+  },
+  "C12": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "hypothesis length >= 2^20 * 4^J (FractalCycleExclusion) and g >= 15 seven-tails (JointResidueCycleExclusion) is met by no known real cycle; the conclusion is a denominator lower bound, hence uniform over |d| < e^(k/2) (paper reading)"
+  },
+  "C13": {
+   "verdict": "refuted",
+   "kind": "exact",
+   "per_world": {
+    "3x+5": "fails: [('class min below cycle', 23, 23)]",
+    "3x-1": "fails: [('class min below cycle', 5, 5), ('class min below cycle', 17, 17)]"
+   },
+   "detail": {
+    "3x+5": [
+     {
+      "b": true,
+      "m": 19,
+      "mLambda": 3.228081699112552,
+      "Eodd": 0.625329163923634,
+      "E_C/E_odd": 3.7621816267690726,
+      "class_min": 3,
+      "a": true,
+      "c": true
+     },
+     {
+      "b": true,
+      "m": 23,
+      "mLambda": 3.907677846294142,
+      "Eodd": 0.7590866728797764,
+      "E_C/E_odd": 1.0,
+      "class_min": 23,
+      "a": true,
+      "c": true
+     },
+     {
+      "b": true,
+      "m": 187,
+      "mLambda": 7.211648971243158,
+      "Eodd": 1.4392802532355349,
+      "E_C/E_odd": 2.568069198902643,
+      "class_min": 123,
+      "a": true,
+      "c": true
+     },
+     {
+      "b": true,
+      "m": 347,
+      "mLambda": 13.382043812948535,
+      "Eodd": 2.672228884570438,
+      "E_C/E_odd": 1.5653553975683396,
+      "class_min": 171,
+      "a": true,
+      "c": true
+     }
+    ],
+    "3x-1": [
+     {
+      "b": true,
+      "m": 5,
+      "mLambda": 0.5889151782819173,
+      "Eodd": 0.6071428571428571,
+      "E_C/E_odd": 1.0,
+      "class_min": 5,
+      "a": true,
+      "c": true
+     },
+     {
+      "b": true,
+      "m": 17,
+      "mLambda": 1.1163395867952803,
+      "Eodd": 1.1231845765622255,
+      "E_C/E_odd": 1.6580667596459469,
+      "class_min": 17,
+      "a": true,
+      "c": true
+     }
+    ]
+   }
+  },
+  "C14": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "the disagreement-clock closure is defined in anton's note only; not replayed"
+  },
+  "D01": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "divergent orbit; no 3x+d has one; the cycle statement is C02, a different row"
+  },
+  "D03": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "divergent orbit (running maximum growth); no cycle analogue"
+  },
+  "D04": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "divergent orbit in a monotone tube; no cycle analogue"
+  },
+  "D05": {
+   "verdict": "confirmed",
+   "kind": "exact (cycle analogue: an object with the property that is not divergent)",
+   "per_world": {
+    "3x+5": "n/a (every cycle contracts, 2^A > 3^k; no object of 3x+5 is required to have the property)",
+    "3x-1": "holds (cycle minima [5, 17] never contract)"
+   },
+   "note": "so InfiniteCoefficientStopping's iff uses d>0: in 3x-1 bounded orbits have no coefficient stopping"
+  },
+  "D06": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "least divergent start; centre-based descent (centre -5 in 3x+1 is the real 3x-1 cycle 5, word (12)^w, which is the excluded pattern itself); CONTROLS row 33"
+  },
+  "D07": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "least divergent start; as D06"
+  },
+  "D08": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "least divergent start; as D06"
+  },
+  "D09": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "needs anton's exact height condition; periodic cycle words have Hankel rank <= period but are 'high' only for windows below log2(max)"
+  },
+  "D10": {
+   "verdict": "confirmed",
+   "kind": "exact-bounded (cycle analogue: bounded/unbounded -> basin of 1/extra class)",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "counts": {
+    "3x+5": {
+     "z=2d mod 3, 8z good, 8z+d bad": 4483,
+     "z good, 9z+2d bad": 11996,
+     "32u-d bad, 16u-d good": 1574
+    },
+    "3x-1": {
+     "z=2d mod 3, 8z good, 8z+d bad": 8366,
+     "z good, 9z+2d bad": 22059,
+     "32u-d bad, 16u-d good": 2997
+    }
+   }
+  },
+  "D11": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "divergent orbit (low fourfold visitors); no cycle analogue"
+  },
+  "D12": {
+   "verdict": "untestable",
+   "kind": "cycle analogue (exact rationals)",
+   "detail": {
+    "3x+5": [
+     [
+      19,
+      "excess not summable (2^A > 3^k)"
+     ],
+     [
+      23,
+      "excess not summable (2^A > 3^k)"
+     ],
+     [
+      187,
+      "excess not summable (2^A > 3^k)"
+     ],
+     [
+      347,
+      "excess not summable (2^A > 3^k)"
+     ]
+    ],
+    "3x-1": [
+     [
+      5,
+      "xi = 0"
+     ],
+     [
+      17,
+      "xi = 0"
+     ]
+    ]
+   },
+   "why": "the object is a divergent orbit; on 3x-1 cycles (summable excess) xi = 0 exactly, so the clause xi > 0 must use unboundedness"
+  },
+  "D13": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "a non-repeating orbit is unbounded; none exists in any tested world"
+  },
+  "K03": {
+   "verdict": "refuted",
+   "kind": "exact",
+   "per_world": {
+    "3x+5 min-clause": "fails: (min, stop h) [(19, 5), (23, 5)]",
+    "3x+5 exist-clause": "fails: no cycle point above 10^6 (largest 5098)",
+    "3x-1 min-clause": "holds",
+    "3x-1 exist-clause": "fails: no cycle point above 10^6 (largest 136)"
+   },
+   "bed": "depth-10 sieve fails at 5852/7550 bed cycles with d>0 and 0/1248 with d<0"
+  },
+  "K04": {
+   "verdict": "confirmed",
+   "kind": "proxy",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "worst": {
+    "3x+5": {
+     "min_bad_share": [
+      0.791777896422851,
+      0.208222103577149,
+      28,
+      8
+     ],
+     "min_good_share": [
+      0.8489054991991457,
+      0.1510945008008543,
+      28,
+      12
+     ]
+    },
+    "3x-1": {
+     "min_bad_share": [
+      0.6398974797095258,
+      0.3601025202904742,
+      28,
+      1
+     ],
+     "min_good_share": [
+      0.6952991452991453,
+      0.30470085470085473,
+      28,
+      0
+     ]
+    }
+   },
+   "note": "restricted to starts prime to d (in 3x+5 the class 0 mod 5 is the invariant set 5Z, CONTROLS rows 14/27)"
+  },
+  "K05": {
+   "verdict": "confirmed",
+   "kind": "proxy",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "worst": {
+    "3x+5": {
+     "min_bad_share": [
+      0.791777896422851,
+      0.208222103577149,
+      28,
+      8
+     ],
+     "min_good_share": [
+      0.8489054991991457,
+      0.1510945008008543,
+      28,
+      12
+     ]
+    },
+    "3x-1": {
+     "min_bad_share": [
+      0.6398974797095258,
+      0.3601025202904742,
+      28,
+      1
+     ],
+     "min_good_share": [
+      0.6952991452991453,
+      0.30470085470085473,
+      28,
+      0
+     ]
+    }
+   },
+   "note": "contrapositive form in a world with counterexamples: no class has o(N) failing starts; same data as K04"
+  },
+  "K06": {
+   "verdict": "confirmed",
+   "kind": "exact",
+   "per_world": {
+    "3x+5 extra cycles (2d mod 9=1, 20d mod 27=19)": "holds",
+    "3x+5 every orbit (2d mod 9)": "holds",
+    "3x-1 extra cycles (2d mod 9=7, 20d mod 27=7)": "holds",
+    "3x-1 every orbit (2d mod 9)": "fails: cycle minima [1] miss 7 mod 9"
+   },
+   "literal": {
+    "3x+5": "fails: ([], [19, 23, 347])",
+    "3x-1": "fails: ([1, 5, 17], [5, 17])"
+   },
+   "bed": "bed: 1 cycles miss 2d mod 9, 227 miss 20d mod 27 of 8798; first [(-1, 1)] [(-1, 1), (5, 1), (13, 1)]",
+   "note": "every orbit meets r iff every cycle does (orbits end in cycles), so the orbit clause is exact on cycles"
+  },
+  "K07": {
+   "verdict": "confirmed",
+   "kind": "exact-bounded",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "note": "unbounded-orbit clause untestable (no divergent orbit in any 3x+d)"
+  },
+  "K08": {
+   "verdict": "confirmed",
+   "kind": "exact-bounded (cycle analogue: good = basin of 1, bad = an extra class)",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "counts": {
+    "3x+5": {
+     "transferred": {
+      "u odd good, 3u bad": 14805,
+      "u good, 243u bad": 255,
+      "y good, 9y+2d bad": 11996,
+      "x=6d mod 8 good, x+d bad": 6503,
+      "b odd good, 2b+d bad": 13167,
+      "x good, 8x+7d bad": 14464
+     },
+     "literal": {
+      "y good, 9y+2 bad": 10255,
+      "x=6 mod 8 good, x+1 bad": 11545,
+      "b odd good, 2b+1 bad": 23011,
+      "x good, 8x+7 bad": 11502
+     }
+    },
+    "3x-1": {
+     "transferred": {
+      "u odd good, 3u bad": 27072,
+      "u good, 243u bad": 478,
+      "y good, 9y+2d bad": 22059,
+      "x=6d mod 8 good, x+d bad": 12046,
+      "b odd good, 2b+d bad": 24391,
+      "x good, 8x+7d bad": 27090
+     },
+     "literal": {
+      "y good, 9y+2 bad": 22916,
+      "x=6 mod 8 good, x+1 bad": 20550,
+      "b odd good, 2b+1 bad": 32608,
+      "x good, 8x+7 bad": 26436
+     }
+    }
+   }
+  },
+  "K09": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "a propositional dichotomy (H iff not D) proved for any set; constants 2^63, 2^40 are far beyond any real class, and which side a 3x+5 class falls on is CONTROLS row 39's question, not this row's"
+  },
+  "K10": {
+   "verdict": "confirmed",
+   "kind": "exact-bounded",
+   "per_world": {
+    "3x+5": "holds (|S|=286 in [2^10,2^11), sum of counts 34851 <= N=65536)",
+    "3x-1": "holds (|S|=364 in [2^10,2^11), sum of counts 39827 <= N=65536)"
+   },
+   "note": "world-free by forward determinism; the test could fail only through a harness bug"
+  },
+  "K11": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "divergent orbit; the cycle analogue (pass-through counts non-decreasing along an orbit, constant and positive on a cycle) is a tautology of forward determinism and could not fail"
+  },
+  "K12": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "natural boundary is analytic, not finitely checkable; the functional-equation part is the definition of an invariant class. Bell-Lagarias 2015 Thm 1.3 proves it for 3x-1 (paper, not replayed)"
+  },
+  "K13": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "non-automaticity is not finitely checkable (any finite prefix is automatic)"
+  },
+  "K14": {
+   "verdict": "confirmed",
+   "kind": "exact",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "main_cycle_words": {
+    "3x+5": [
+     1,
+     0,
+     0
+    ],
+    "3x-1": [
+     1
+    ]
+   },
+   "note": "the 'iff' transfers as 'eventually the main cycle's word': 3x+5's main cycle {1,4,2} has word 100 (period 3)"
+  },
+  "K15": {
+   "verdict": "confirmed",
+   "kind": "exact",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "bed": "0 violations of the recurrence clause over 8798 bed cycles",
+   "bounds": "all unit pairs below 2^11; every pair of points on every cycle"
+  },
+  "K16": {
+   "verdict": "confirmed",
+   "kind": "exact",
+   "per_world": {
+    "3x+5 (3d mod 4=3, not 1 mod 3)": "holds",
+    "3x-1 (3d mod 4=1, not 1 mod 3)": "holds"
+   },
+   "least_members_mod4_mod3": {
+    "3x+5": {
+     "19": [
+      3,
+      3,
+      0
+     ],
+     "23": [
+      23,
+      3,
+      2
+     ],
+     "187": [
+      123,
+      3,
+      0
+     ],
+     "347": [
+      171,
+      3,
+      0
+     ]
+    },
+    "3x-1": {
+     "5": [
+      5,
+      1,
+      2
+     ],
+     "17": [
+      17,
+      1,
+      2
+     ]
+    }
+   }
+  },
+  "K17": {
+   "verdict": "confirmed",
+   "kind": "exact-bounded (first clause; the fifteen-field Source form not replayed)",
+   "per_world": {
+    "3x+5": "holds",
+    "3x-1": "holds"
+   },
+   "counts": {
+    "3x+5": {
+     "transferred (b=d mod 9, 9b-d)": 5102,
+     "literal": 4511
+    },
+    "3x-1": {
+     "transferred (b=d mod 9, 9b-d)": 7385,
+     "literal": 7286
+    }
+   }
+  },
+  "K18": {
+   "verdict": "untestable",
+   "kind": "none",
+   "why": "needs the Lean definitions of eps, D and the stationary profile (not re-read); the obvious analogue, a nonconstant invariant function (a class indicator), exists in 3x+5 trivially"
+  }
+ }
+}

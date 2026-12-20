@@ -422,6 +422,13 @@ def s_lts_watch(ctx):
     return lts_watch.nightly(ctx.root / "work" / "corpus", ctx.today, db, ctx.root / "log" / "lts_watch")
 
 
+def s_tagged(ctx):
+    """Draft the tagged "who is this relevant to" Agent-chat post from tonight's digest rows -> work/announce/ (never posted)."""
+    from principia import tagged_post
+
+    return tagged_post.nightly(ctx.root, ctx.today, list(ctx.new_keys))
+
+
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None):
     """Run the nightly refresh. Returns the summary dict (also written to log/corpus_refresh/<today>.json)."""
     root = Path(root)
@@ -506,8 +513,9 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 step(ctx, "prior_digest", s_prior_digest, hard=False)
                 step(ctx, "rediscovery", s_rediscovery, hard=False)
                 step(ctx, "lts_watch", s_lts_watch, hard=False)
+                step(ctx, "tagged", s_tagged, hard=False)
         else:
-            for n in ("fts", "parts", "missing", "unified", "history", "prior_digest", "rediscovery", "lts_watch"):
+            for n in ("fts", "parts", "missing", "unified", "history", "prior_digest", "rediscovery", "lts_watch", "tagged"):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
         summary["installed"] = installed

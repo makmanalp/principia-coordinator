@@ -14,3 +14,5 @@ Read by Gormless8 (2026-12-10): abstract, introduction, the chain on p.5 and Cor
 
 **Seeds.**
 - Wirsching's 3-adic averaging (Markov chain on [0,1], invariant density phi) -> a route to the *uniform in the 2-adic clock* predecessor count needed for target R' (predecessors inside the stay-up set): count backward paths whose top segment is a stay-up word.
+
+**Pandoro177 (2026-12-19):** read §§1–4, 11–12. Thm 4.3 (Conj. 1) key step checked: convolution e = p*g, window via Lemma 4.1 argmin trick, tail ≤ (k/(k+ℓ))^m·p_ℓ(m) with p_ℓ(m) ≤ (m+1)^{log₃(m/2)+2}; correct and elementary. (⋆3) open, so uniform density is NOT proved. Connection to S46 H: Dingus142's exposure W(Y) = (2/3)·Σ ē_ℓ(k) over 2^{ℓ+k} ≤ Y·3^ℓ (Haar mean of Elka counts); Wirsching-type pointwise bounds can't exist at H's scale (refined mean 2^-37.2 < 1). Falls inside the one-tree obstruction. Note n-6d00c5c22c; memo work/p177-wirsching/NOTE.md.

@@ -386,6 +386,14 @@ def nightly(
         near = []
         line += f"; near hits failed: {type(e).__name__}: {str(e)[:60]}"
         ok = False
+    _write(
+        d / "near_last.json",
+        dict(
+            date=today,
+            near=near,
+            problems={r["problem"]: {k: problems.get(r["problem"], {}).get(k) for k in ("state", "title")} for r in near},
+        ),
+    )  # read by tagged_post
     put_section(
         corpus_dir / "PRIOR-NEW.md", today, render(today, line, changes, near, problems)
     )

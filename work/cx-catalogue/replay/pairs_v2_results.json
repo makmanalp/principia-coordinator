@@ -1,0 +1,411 @@
+{
+ "T1 circuits": {
+  "words": 126250,
+  "identity_failures": 0,
+  "integral (k, A, D)": [
+   [
+    1,
+    2,
+    1
+   ],
+   [
+    2,
+    3,
+    -1
+   ]
+  ],
+  "largest log g / log|D| (|D| > 2^20)": [
+   [
+    0.3686,
+    12,
+    24
+   ],
+   [
+    0.34,
+    36,
+    72
+   ],
+   [
+    0.2627,
+    30,
+    50
+   ],
+   [
+    0.26,
+    16,
+    24
+   ],
+   [
+    0.2416,
+    30,
+    54
+   ],
+   [
+    0.2346,
+    24,
+    36
+   ]
+  ],
+  "max exponent, D > 0, k >= 250": 0.102
+ },
+ "T2 least member": {
+  "3x+5": [
+   {
+    "cycle_min": 19,
+    "M": 3,
+    "M/|d|": 0.6,
+    "M*d^-1 mod 48": 39,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   },
+   {
+    "cycle_min": 23,
+    "M": 23,
+    "M/|d|": 4.6,
+    "M*d^-1 mod 48": 43,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   },
+   {
+    "cycle_min": 187,
+    "M": 123,
+    "M/|d|": 24.6,
+    "M*d^-1 mod 48": 15,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   },
+   {
+    "cycle_min": 347,
+    "M": 171,
+    "M/|d|": 34.2,
+    "M*d^-1 mod 48": 15,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   }
+  ],
+  "3x-1": [
+   {
+    "cycle_min": 5,
+    "M": 5,
+    "M/|d|": 5.0,
+    "M*d^-1 mod 48": 43,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   },
+   {
+    "cycle_min": 17,
+    "M": 17,
+    "M/|d|": 17.0,
+    "M*d^-1 mod 48": 31,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   }
+  ],
+  "3x+7": [],
+  "3x+11": [
+   {
+    "cycle_min": 13,
+    "M": 3,
+    "M/|d|": 0.27,
+    "M*d^-1 mod 48": 9,
+    "in survivor set": false,
+    "arms b,9b-d": null,
+    "tower u,3u": true
+   }
+  ],
+  "3x+13": [
+   {
+    "cycle_min": 131,
+    "M": 19,
+    "M/|d|": 1.46,
+    "M*d^-1 mod 48": 31,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   },
+   {
+    "cycle_min": 211,
+    "M": 99,
+    "M/|d|": 7.62,
+    "M*d^-1 mod 48": 15,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   },
+   {
+    "cycle_min": 227,
+    "M": 147,
+    "M/|d|": 11.31,
+    "M*d^-1 mod 48": 15,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   },
+   {
+    "cycle_min": 251,
+    "M": 163,
+    "M/|d|": 12.54,
+    "M*d^-1 mod 48": 31,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   },
+   {
+    "cycle_min": 259,
+    "M": 123,
+    "M/|d|": 9.46,
+    "M*d^-1 mod 48": 39,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   },
+   {
+    "cycle_min": 283,
+    "M": 283,
+    "M/|d|": 21.77,
+    "M*d^-1 mod 48": 7,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   },
+   {
+    "cycle_min": 287,
+    "M": 159,
+    "M/|d|": 12.23,
+    "M*d^-1 mod 48": 27,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   },
+   {
+    "cycle_min": 319,
+    "M": 319,
+    "M/|d|": 24.54,
+    "M*d^-1 mod 48": 43,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   }
+  ],
+  "3x+17": [
+   {
+    "cycle_min": 23,
+    "M": 9,
+    "M/|d|": 0.53,
+    "M*d^-1 mod 48": 9,
+    "in survivor set": false,
+    "arms b,9b-d": null,
+    "tower u,3u": true
+   }
+  ],
+  "3x+23": [
+   {
+    "cycle_min": 5,
+    "M": 5,
+    "M/|d|": 0.22,
+    "M*d^-1 mod 48": 19,
+    "in survivor set": false,
+    "arms b,9b-d": true,
+    "crest/tower": null
+   },
+   {
+    "cycle_min": 7,
+    "M": 7,
+    "M/|d|": 0.3,
+    "M*d^-1 mod 48": 17,
+    "in survivor set": false,
+    "arms b,9b-d": null,
+    "crest/tower": null
+   }
+  ],
+  "3x+29": [
+   {
+    "cycle_min": 11,
+    "M": 3,
+    "M/|d|": 0.1,
+    "M*d^-1 mod 48": 15,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   },
+   {
+    "cycle_min": 3811,
+    "M": 2531,
+    "M/|d|": 87.28,
+    "M*d^-1 mod 48": 31,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "crest y,9y+2d": true
+   },
+   {
+    "cycle_min": 7055,
+    "M": 5859,
+    "M/|d|": 202.03,
+    "M*d^-1 mod 48": 15,
+    "in survivor set": true,
+    "arms b,9b-d": true,
+    "tower u,3u": true
+   }
+  ]
+ },
+ "T3 band": {
+  "cycles": 58633,
+  "band<6 count": 243,
+  "band<6 top (m/|d|, d, m, A, k)": [
+   [
+    219.306,
+    -7153,
+    1568693,
+    19,
+    12
+   ],
+   [
+    27.101,
+    -139,
+    3767,
+    11,
+    7
+   ],
+   [
+    24.538,
+    13,
+    319,
+    8,
+    5
+   ],
+   [
+    12.45,
+    -3299,
+    41071,
+    14,
+    9
+   ],
+   [
+    9.267,
+    -46075,
+    426983,
+    17,
+    11
+   ],
+   [
+    8.891,
+    1631,
+    14501,
+    13,
+    8
+   ]
+  ],
+  "band<6 with m > |d|": 243,
+  "band<6 max m/(|d|(log2|d|+2)^2)": 1.25,
+  "ratio<=4.15 count": 1308,
+  "ratio<=4.15 top": [
+   [
+    219.306,
+    -7153,
+    1568693,
+    19,
+    12
+   ],
+   [
+    210.144,
+    -7153,
+    1503157,
+    19,
+    12
+   ],
+   [
+    209.522,
+    -23,
+    4819,
+    19,
+    12
+   ],
+   [
+    208.998,
+    -7153,
+    1494965,
+    19,
+    12
+   ],
+   [
+    208.299,
+    -7153,
+    1489961,
+    19,
+    12
+   ],
+   [
+    207.71,
+    -7153,
+    1485749,
+    19,
+    12
+   ]
+  ],
+  "ratio<=4.15 max m/(|d|(log2|d|+2)^2)": 4.9233
+ },
+ "T4 planted O_J": {
+  "O_2": {
+   "M": 9,
+   "K16 M=3 mod 4": false,
+   "K16 M!=2 mod 3": true,
+   "tower (M/3 good, M bad)": true,
+   "K06 orbit meets 2 mod 9": false,
+   "K04/K07 K meets a unit class mod 3": false,
+   "D01 odd fraction >= log2/log3": true,
+   "D05 coefficient never contracts": true
+  },
+  "O_3": {
+   "M": 27,
+   "K16 M=3 mod 4": true,
+   "K16 M!=2 mod 3": true,
+   "tower (M/3 good, M bad)": true,
+   "arms: 9b-1 in K": false,
+   "K06 orbit meets 2 mod 9": false,
+   "K04/K07 K meets a unit class mod 3": false,
+   "D01 odd fraction >= log2/log3": true,
+   "D05 coefficient never contracts": true
+  },
+  "O_4": {
+   "M": 81,
+   "K16 M=3 mod 4": false,
+   "K16 M!=2 mod 3": true,
+   "tower (M/3 good, M bad)": true,
+   "K06 orbit meets 2 mod 9": false,
+   "K04/K07 K meets a unit class mod 3": false,
+   "D01 odd fraction >= log2/log3": true,
+   "D05 coefficient never contracts": true
+  },
+  "O_5": {
+   "M": 243,
+   "K16 M=3 mod 4": true,
+   "K16 M!=2 mod 3": true,
+   "tower (M/3 good, M bad)": true,
+   "arms: 9b-1 in K": false,
+   "K06 orbit meets 2 mod 9": false,
+   "K04/K07 K meets a unit class mod 3": false,
+   "D01 odd fraction >= log2/log3": true,
+   "D05 coefficient never contracts": true
+  },
+  "O_9": {
+   "M": 19683,
+   "K16 M=3 mod 4": true,
+   "K16 M!=2 mod 3": true,
+   "tower (M/3 good, M bad)": true,
+   "arms: 9b-1 in K": false,
+   "K06 orbit meets 2 mod 9": false,
+   "K04/K07 K meets a unit class mod 3": false,
+   "D01 odd fraction >= log2/log3": true,
+   "D05 coefficient never contracts": true
+  }
+ },
+ "T5 S46 identities": {
+  "T^40 A_d(p) = 3^40 p - d, T^63 B_d(p) = 3^42 p - 5d = 9u + 4d, T(9u+4d) = 9 T(u) + 2d": true
+ }
+}

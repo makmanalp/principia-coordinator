@@ -1,104 +1,207 @@
 # Principia literature search: a short showcase
 
-Real output from this repo on 17 Dec 2026, trimmed for width. `./p lit local` runs offline on the prebuilt index (~109k records, downloaded once, ~7 MB). `./p lit all` adds live sources.
+Real output from this repo on 19 Dec 2026, trimmed for width ("…" marks a trim). `./p lit local` runs offline on the prebuilt index (~127k records, downloaded once, ~7 MB). `./p lit all` adds live sources. Every example below was run as shown; `--brief` is one line per hit.
 
 ## Offline, about 0.1 s a query
 
-**Claimed proofs don't outrank the classics.**
+**Claimed proofs don't outrank the classics.** A query that names a known concept also gets a short concept card first (cut here).
 ```
-$ ./p lit local "proof of the Collatz conjecture"
-[corpus] Lagarias (1985) The 3x+1 Problem and its Generalizations. Amer. Math. Monthly | refereed
-[corpus] Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum Math. Pi | refereed
-[corpus] Terras (1976) A stopping time problem on the positive integers. Acta Arith. | refereed
-[corpus] Solow (2023) Half an Induction Proof of the Collatz Conjecture. College Math. J. | refereed
+$ ./p lit local "proof of the Collatz conjecture" --brief
+concept: Collatz conjecture  [problem]  concept:collatz-conjecture
+  status: open (asof 2026-12-17): no accepted proof; every orbit checked to 2^71
+  …
+[corpus] Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthly | refereed
+[corpus] Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathematics Pi | refereed
+[corpus] Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica | refereed
+[corpus] Durmagambetov (2024) Collatz Conjecture. PROOF | refereed
+[corpus] Solow (2023) Half an Induction Proof of the Collatz Conjecture. College Mathematics Journal | refereed
 ```
 
 **Stack filters to get only refereed papers, with weak matches dropped.**
 ```
-$ ./p lit local "cycle length lower bound" --kind work --trust refereed --min-quality 0.6
-[corpus] Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Math.
-[corpus] Simons (2004) On the nonexistence of 2-cycles for the 3x+1 problem. Math. Comp.
+$ ./p lit local "cycle length lower bound" --kind work --trust refereed --min-quality 0.6 --brief
+[corpus] Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Mathematics
+[corpus] Simons, de Weger (2005) Theoretical and computational bounds for m-cycles of the 3n+1-problem. Acta Arith.
 [corpus] Halbeisen, Hungerbühler (1997) Optimal bounds for the length of rational Collatz cycles. Acta Arith.
-[corpus] Rozier (2017) The 3x+1 problem: a lower bound hypothesis. Funct. Approx.
-```
-
-**Old names for the problem work too.**
-```
-$ ./p lit local "Kakutani problem" --trust refereed
-[corpus] Möller (1978) Über Hasses Verallgemeinerung des Syracuse-Algorithmus (Kakutanis Problem). Acta Arith.
-[corpus] Vielma, Guale (2019) A topological approach to the Ulam–Kakutani–Collatz conjecture.
+[corpus] Simons (2008) On the (non-)existence of m-cycles for generalized Syracuse sequences. Acta Arith.
 ```
 
 **Lean statements: formal-conjectures, plus the Stacks Project joined with AxiomMath's Lean.**
 ```
-$ ./p lit local "collatz conjecture" --kind formal --source fc
+$ ./p lit local "collatz conjecture" --kind formal --source fc --brief
 [fc] collatz_conjecture                    FormalConjectures/Wikipedia/CollatzConjecture.lean
-[fc] collatz_conjecture_of_le_two_pow_71   FormalConjectures/Wikipedia/CollatzConjecture.lean
 [fc] no_nontrivial_collatz_cycles          FormalConjectures/Wikipedia/CollatzConjecture.lean
+[fc] collatz_conjecture_of_le_two_pow_71   FormalConjectures/Wikipedia/CollatzConjecture.lean
 
-$ ./p lit local "Erdos discrepancy" --kind formal
-[fc] erdos_67                              FormalConjectures/ErdosProblems/67.lean
-
-$ ./p lit local "pro-étale site Lean" --source stacks
+$ ./p lit local "pro-étale site Lean" --source stacks --brief
 [stacks] AlgebraicGeometry.ProEtale.SmallProetale.isSite
-[stacks] AlgebraicGeometry.ProEtale.SmallProetale
+[stacks] AlgebraicGeometry.ProEtale.smallProetale_subcanonical
 ```
 
 **anton's approach atlas: find a step from a paraphrase.**
 ```
-$ ./p lit local "two premise rule r and 3r give 6r+1" --source atlas
+$ ./p lit local "two premise rule r and 3r give 6r+1" --source atlas --brief
 [atlas] D108  An earlier two-premise rule at the simultaneous cut   (sufficient condition)
 [atlas] S46   Earlier two-premise calls at the simultaneous cut     (rated step)
 ```
 
-**Project notes, by someone else, before a date.**
+**Paste an id to look it up** (`arXiv:…`, a DOI, `lean:<Name>`, a Stacks tag, `n-<note id>`):
 ```
-$ ./p lit local "least missing middle" --kind internal --not-author mali --before 2026-12-15
-[notes] Find the missing step: e49 direct plus Middle fee65 window audit
-[notes] Find the missing step: Test a different class of affordable helpers on the single outstanding Middle cell-15 progression
+$ ./p lit local arXiv:1909.03562 --brief
+[corpus+ccc+erd] Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathematics Pi
 ```
 
-**Paste an id to look it up** (`arXiv:…`, a DOI, `lean:<Name>`, a Stacks tag, `n-<note id>`), or add `--json` for scripts:
+## Query operators
+
+For narrowing a query without remembering flags. Put them in the query text of `local` or `all`: `"exact phrase"` (required), `-word` (excluded), `title:x`, `author:x`, `year:A-B`, `source:x` (corpus, erd, ccc, notes, atlas, fc, stacks, …), `kind:x` (work | statement | formal | internal). One realistic query that combines a phrase, an exclusion and a year range:
 ```
-$ ./p lit local arXiv:1909.03562
-Almost all orbits of the Collatz map attain almost bounded values   (+ our memos that cite it)
+$ ./p lit local '"stopping time" Collatz year:1970-2005 -survey' --brief --n 5
+[ccc+corpus+erd] Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica | refereed
+[ccc+corpus] Andaloro (2000) On Total Stopping Times Under 3 x +1 Iteration. The Fibonacci Quarterly | refereed
+[ccc+corpus] Applegate, Lagarias (2002) Lower bounds for the total stopping time of 3𝑥+1 iterates. Math. Comp. | refereed
+[ccc] Generalized inverses and the total stopping time of Collatz sequences | curated
+[corpus] Oliveira e Silva (1999) Maximum excursion and stopping time record-holders for the problem: Computa… | refereed
+more: ccc +5, corpus +10, erd +1  (20 more as --kind work; …)
+
+## Network hops: `--expand`
+
+For finding what sits next to your hits: papers the top hits cite, papers that cite them, and notes that use them, ranked by random-walk mass on the citation graph, without repeating anything already listed.
+```
+$ ./p lit local '"stopping time" Collatz year:1970-2005 -survey' --brief --n 4 --expand
+#1 [ccc+corpus+erd] Terras (1976) A stopping time problem on the positive integers. …
+#2 [ccc+corpus] Andaloro (2000) On Total Stopping Times Under 3 x +1 Iteration. …
+…
+related (graph neighbours of the top hits, not in the list above; ranked by walk mass):
+  [corpus] Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthly
+      via #4, cited by the hit; also via #1, #2  (mass 0.0323)
+  [corpus] Günther J. Wirsching (1998) The Dynamical System Generated by the 3n+1 Function. Lecture notes in mathematics
+      via #4, cited by the hit; also via #2  (mass 0.0182)
+  [corpus] Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathematics Pi
+      via #1, cites the hit; also via #2, #3, #4  (mass 0.0107)
+  [corpus] Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation
+      via #2, cited by the hit; also via #3  (mass 0.0103)
+  [corpus] Alex Kontorovich, Jeffrey C. Lagarias (2010) Stochastic models for the 3x+1 and 5x+1 problems …
+      via #3, cites the hit  (mass 0.0053)
+```
+Each neighbour says which hit it came through and in which direction ("cited by the hit" is a reference of the hit; "cites the hit" is a later paper).
+
+## What the project leans on: `./p lit leans-on`
+
+The papers our own notes rely on most (a citation walk from the notes), for knowing which sources to read first.
+```
+$ ./p lit leans-on
+papers the project leans on (walk from 736 notes by mali; …)
+  1. 0.00134  notes=  4  Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. …
+  2. 0.00101  notes=  9  Aleksandar Petojević, Shunya Tamura (2026) Coalescence of orbits, natural density of invariant sets …
+  3. 0.00069  notes=  0  Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. …
+  …
+  7. 0.00046  notes=  0  Riho Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica
+```
+
+## Concept cards: `./p lit concepts show "<phrase>"`
+
+For one term, what it is, its status, its other names and the papers that define it.
+```
+$ ./p lit concepts show "stopping time"
+concept:stopping-time   stopping time (Terras)   [notion]
+  status: proved: almost every n has finite stopping time (density 1)
+  aliases: coefficient stopping time; first descent time; finite stopping time
+  canonical: doi:10.4064/aa-30-3-241-252, doi:10.1016/0001-8708(77)90087-1
+```
+
+## Cited but not indexed: `./p lit missing`
+
+Papers our corpus or notes cite that we do not hold, ranked by how much they would unblock. Good for choosing the next paper to fetch.
+```
+$ ./p lit missing
+  1. openalex:W2506960244  score 21.4  [open]  Patrick Chisan Hew (2015) Working in binary protects the repetends of 1/3 : Comment on Colussi's … Theoretical Computer Science
+     no full text; why: 12 citing records, 2 notes, 2 pins
+  2. openalex:W2089218984  score 17.3  [open]  Livio Colussi (2011) The convergence classes of Collatz function. Theoretical Computer Science
+     no full text; why: 34 citing records, 1 notes, 1 pins
+  3. openalex:W3038600788  score 15.8  [closed]  David Barina (2020) Convergence verification of the Collatz problem. The Journal of Supercomputing
+     no full text; why: 83 citing records, 1 notes
 ```
 
 ## Prior-art first pass (beta)
 
 ```
 $ ./p prior "at least x^0.84 of the integers up to x eventually reach 1"
-[5.4] Krasikov, Lagarias (2003) Bounds for the 3x+1 problem using difference inequalities. Acta Arith.
+prior: 1 claim sentence(s), constants: none
+[  6.6] Krasikov, Lagarias (2003) Bounds for the 3x+1 problem using difference inequalities. Acta Arithmetica | https://doi.org/10.4064/aa109-3-4
+        - numeric n0p84 matches Krasikov 2003 (work)
+        card: Thm 6.1 lower_bound_count/T | exponent=0.84 (exponent)
+[  5.2] Applegate, Lagarias (1995) Density Bounds for the 3x + 1 Problem. II. Krasikov Inequalities. Math. Comp. | …
+        card: Main result lower_bound_count/T | exponent=0.81 (exponent)
+[  5.2] Applegate, Lagarias (1995) Density Bounds for the 3x + 1 Problem. I. Tree-Search Method. Math. Comp. | …
+        card: Thm 1.2 lower_bound_count/T | exponent=0.65 (exponent)
 ```
-Lists papers and project notes that share the claim's terms and constants. Use it as a starting point for a real search, not a verdict.
+Lists papers and project notes that share the claim's terms and constants (here the exponent 0.84 hits the theorem card). The LaTeX statement matches and the constant cards come from local-only data, so they appear only in a full checkout, not from the public snapshot. Use it as a starting point for a real search, not a verdict.
 
 ## Live sources, when you want them
 
 ```
 $ ./p lit all "coalescence of Collatz trajectories" --brief
-lit all: 22 sources, 22 answered in 9 s
-more (local): corpus +1602, notes +964, atlas +292, ccc +130, work +78 …
-[arxiv+zbmath+exa] Petojević, Tamura (2026) Coalescence of orbits, natural density of invariant sets … for Collatz-type maps
-[openalex] Pirolo (2026) Distance-Dependent Trajectory Coupling and 2-Adic Polynomial Coalescence in the Collatz Graph
-[corpus]   Burson (2020) On the Distribution of the First Point of Coalescence for some Collatz Trajectories
-[ccc]      Novgorodtsev (2026) Exact Synchronized Coalescence Clocks … for a Positive-Density Family of Collatz Trajectories
-[pa]       Collatz Explorer — ProofAtlas
+lit all: 22 sources, 22 answered in 5 s
+concept: coalescence (merging) of trajectories  [notion]  concept:coalescence
+more (local): atlas +765, corpus +1678, notes +1498, work +146, fc +25 …
+[hex] 2026 Frinkle: On Dyadic Coalescence Classes and Terminal-Vector Ticker Tapes of the Collatz Map | hexagon:2612.03291
+[corpus] Said Duran (2026) Consecutive integers coalesce with density one under the Collatz map: a formally verified … | preprint
+[exa] 2026 Petojević: Coalescence of orbits, natural density of invariant sets and primes for Collatz-type maps
+[ccc] 2026 Novgorodtsev: Exact Synchronized Coalescence Clocks and Peak-Envelope Transfer for … zenodo.org/records/21848913
 ```
 One paper found by three sources shows as one line. The footer says what was searched and what was skipped.
 
 **zbMATH by subject code (11B83 is Collatz/3x+1):**
 ```
 $ ./p lit zbmath "stopping time" --msc 11B83
-[zbmath] 2003 Applegate, Lagarias: Lower bounds for the total stopping time of 3x+1 iterates. Math. Comp.
-[zbmath] 2010 Chamberland: A 3x+1 survey: number theory and dynamical systems
+[zbmath] 2003 Applegate, Lagarias: Lower bounds for the total stopping time of \(3x + 1\) iterates | zbl:1052.11017 | [11B83 …]
 ```
 
-**Who cites a paper, newest first:**
+## For scripts: `--json`
+
+`./p lit local "<q>" --json` (also `all`) prints one object: `query`, `hits`, `notes`, `hidden` (counts per source), `scanned`, `not_scanned`. One hit, trimmed (a hit is a full record of the unified index plus ranking fields):
 ```
-$ ./p lit cites arXiv:1909.03562 --sort date
-[cites] 2026 Mori: Representations of the Cuntz Algebra Associated with Certain qx+r Problems  arXiv:2612.16290
-[cites] 2026 Sharma: A denominator-weighted thermodynamic formalism for the Collatz map  arXiv:2612.19161
+$ ./p lit local "Terras stopping time" --kind work --n 2 --json
+{"query": "Terras stopping time", "source": "local", "sources": ["ccc", "corpus", "oam", "pa", "rst", "erd"],
+ "hits": [{
+   "source": "corpus", "id": "corpus:W2151214850", "id_curie": "openalex:W2151214850",
+   "title": "Riho Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica",
+   "url": "https://doi.org/10.4064/aa-30-3-241-252",
+   "kind": "work", "subkind": "paper", "trust": "refereed", "status": "n/a", "date": "1976", "year": 1976,
+   "score": 33.735, "text_score": 26.462, "quality": 0.9581,
+   "signals": {"tier": "A", "pagerank": 0.041298, "cited_by_others": 203, …},
+   "ids": {"doi": ["10.4064/aa-30-3-241-252"], "openalex": ["W2151214850"]},
+   "sources": ["corpus", "erd"], "also": ["erd:library/number_theory/terras_1976_stopping_time_problem"],
+   "work": "work:gfhsjrz", "doi": "10.4064/aa-30-3-241-252", "unified": true, "links": {}},
+  {"source": "corpus", "id": "corpus:W7223548752", …}],
+ "notes": [], "hidden": {"local": {"ccc": 9, "corpus": 878, "oam": 22, "pa": 13, "rst": 192, "erd": 17}},
+ "scanned": [{"source": "ccc", "hits": 9}, …], "not_scanned": […]}
 ```
+
+## A public record
+
+The public snapshot (`unified_public.jsonl.gz`, one JSON record per line, see [DATASET.md](DATASET.md)) has records of this shape, checked by [record.schema.json](dataset/record.schema.json); link and id prefixes are listed in [prefixes.json](dataset/prefixes.json). A short work record with typed links (the `refs` list cut after three of its targets; `same_as` ties the ids together):
+```json
+{
+ "id": "corpus:W2012709580",
+ "cid": "openalex:W2012709580",
+ "source": "corpus", "kind": "work", "subkind": "paper", "trust": "refereed", "status": "n/a",
+ "title": "Shalom Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Mathematics",
+ "url": "https://doi.org/10.1016/0012-365x(93)90052-u",
+ "date": "1993",
+ "links": [
+  {"rel": "refs",    "target": "openalex:W2076882011"},
+  {"rel": "refs",    "target": "openalex:W2313240924"},
+  {"rel": "refs",    "target": "openalex:W4230641081"},
+  {"rel": "same_as", "target": "doi:10.1016/0012-365x(93)90052-u"},
+  {"rel": "same_as", "target": "openalex:W2012709580"}
+ ],
+ "ids": {"doi": ["10.1016/0012-365x(93)90052-u"], "openalex": ["W2012709580"]},
+ "quality": 0.8252,
+ "extra": {"has_fulltext": true, "cited_by_count": 78, "n_statements": 6, "hop": 1}
+}
+```
+Work records carry metadata and links only; note bodies and paper full text are not in the public snapshot.
 
 ---
 Sources, licences and what ships: [docs/LIT-SOURCES.md](LIT-SOURCES.md). The ranking eval: [tests/eval/](../tests/eval/).

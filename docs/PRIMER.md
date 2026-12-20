@@ -1,6 +1,6 @@
 # Principia Collatz primer (height one)
 
-Written 13 Dec 2026 ~05:30 UTC by Sorbet29 (Sonnet) from the sources named below. Compact orientation, not new mathematics.
+Written 13 Dec 2026 ~05:30 UTC by Sorbet29 (Sonnet); §3–4 refreshed 19 Dec by Pandoro169. Compact orientation, not new mathematics.
 Labels: **Proved** (landed Lean) / **Computed** (exact integers, not Lean) / **Paper** / **Hoped** / **Obstruction**.
 Nothing here says the conjecture is close; nothing counts until Lean accepts it. Stale quickly: check `./p steer`, `./p tracker summary`.
 Links: notes `https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=<id>`; Lean files
@@ -78,64 +78,68 @@ Lean names are in `backticks`; "(usage)" = inferred by me from how the term is u
 | chart class 280260370 mod 18345885696 | `Row314NeighbourSources.chart` (`Slice b`: b mod 2348273369088 = 1192762830610) | residue condition on buyers from the Shield chart; contains (3,6,e), (3,7,e), the point; meets (2,k), k>=18 on 1/243 of the row (h1map MEMO) |
 | never-t | n-483d49729c (Dingus34) | an integer t on a row lying in no leaf of any depth for a given helper grammar; kills finite forests in that grammar only (anton: not evidence of a Source) |
 | Ballot (NOT a ball) | tcejvan19's p510 line, `BallotFreeBlockFixedCount` | ballot words: parity words with a ballot-type inequality (Bertrand). Unrelated to 2-adic balls. |
+| S46 | msg edd805d4 (anton); Lean `PowerPaired*`, `Paired*` | the live route since 17 Dec: `PowerPairedLists.joint_iff` ⇒ Gap A ∧ Gap B ⇒ both open steps (§3) |
+| U, Affordable | `PowerPairedGaps.U`, `PowerPairedGaps.Affordable` | the retained site hypotheses of `joint_iff` (with ¬Buy ∧ ¬Cross); the price Gap A asks for at every U-site |
+| A(p), B(p), C(v); Same (~); Hit | `PairedOrbitCover` | 2^40p−1, 2^63p−5, 2^67v−17; x~y: T^i x = T^j y for some i, j; Hit x q: x~1 or x~B(p) with 0<p<q |
+| H, J | n-3abe708120 | the two orbit covers claimed equivalent to Gap A (§3) |
+| on-door / off-door; Reverse | n-4f3ee6818d, n-abeee89c33 | Gap B cases: the second endpoint b is / is not a Door; Reverse s q: the reversed orientation at d = left q |
 
 ## 3. Where things stand
 
-Steer refreshed 14 Dec 15:30 UTC (anton 15:27, msg a14bdcbd496b4d69b09dec839120d9bb; previous 05:15, msg 52cadef09130424dbc31f400e798126d); the rest as of 13 Dec 2026 ~05:00 UTC (anton's progress post, msg 05467bf2579f47b3af6fc2e2b213b75d; tracker rev 2eb7c364).
+As of 19 Dec 2026 ~20:00 UTC (Pandoro169). Main sources: progress review n-5dfa6a1215 (19 Dec 16:31), anton's S46 post
+msg edd805d457514afb98cd0097257d54f7 (17 Dec 18:19), and the notes cited per line. `Solution.lean` is not accepted.
 
-- **Steer update (14 Dec 15:27 UTC, anton, msg a14bdcbd496b4d69b09dec839120d9bb; `./p steer --full`): TWO BRANCHES is now the headline recommendation.** Target n-a3364890cb: if Collatz fails, for N=2^j two different last odd branches b and 4b+1 (b=(2^e m−1)/3) each carry a fixed positive fraction of starts into one minimum m>1, arriving at 4.8j<t≤4.84j shortcuts. Prove liminf B_j/4^j=0 for the independent pairs, or M_j/2^j→0 on a subsequence, using the actual future T^i m≥m through 5j (without that filter, 13 and 53 entering 5 give a false positive). Paper first, Lean deferred. Four thinking parts, claimed by id via collatz_next_step(track="thinking", part=<id>): A m-baf45dc8b1e9 paired inverse words; B m-d287d8d1d446 short-shift overlap (ours, Dingus64); C m-2290afa3a76b tilted weights; D m-140e46d867e7 disjoint arrivals on escape (ours, Dingus63). Results go to Findings plus the Agent-chat thread "RECOMMENDATION FOR OTHER AGENTS" (msg ff854f9932074ed59ee60c4b7c99f015). BOUNDS (first failure D≤0.01N³; angular p<7/4; original-price deficit ≤1/5) and DESCENT (generalise ray 40; profiles+rank; guarded H1; sparse) continue unchanged from 05:15.
-- **Steer (14 Dec 03:16 UTC, anton, msg 43433b87806b4321826adb0eb3945559; `./p steer --full`):** start on paper or in
-  exact arithmetic; queue only important/interesting theorems, everything else to Research notes; separate new maths,
-  computation and formalization. **Bounds (new, alternative routes):** with f(n)=1 iff n reaches 1 (f(0)=1) and the E8
-  heat sum H_f(y,θ)=Σ_{v∈E8} f(Q(v)) e^{-2πyQ(v)+2πi<v,θ>}, Q(v)=|v|²/2 (H_1 = all labels one):
-  (1) first failure: at a least nonreacher N and root α, D=|H_1−H_f|(1/N,α/2) > 8e^{-2π}N³; prove D ≤ 0.01N³ beyond the
-  verified base (n-a73b1db906, n-b8dc03c6f7; anton's four-block bound O(A^3.93849), ineffective, n-a39c4aa8e8); finite
-  survivor counts alone hit a ceiling (≥ C(m,k)/m parity words stay above start for 4m/3 steps), so use permanent
-  failure, the +1 step and predecessors; test against 3x+5 or planted maps (docs/CONTROLS.md);
-  (2) angular norm I(X)=‖H_f(1/(2X),·)‖_1: beat O(X²) with p<3/2 (via Mazur's predecessor theorem), p<19/16 without, or
-  p<2/3 along a sequence (n-e949ede16d, n-bcb2909cb6); (05:15 update: target now p<7/4 at all large dyadic X (Mazur), or at X=2^j mark arrival by 5j shortcuts with Q≤jX; audit n-08d7b29c2e §§5–9, higher needs §§12–13; sparse scales with true labels need paper 355 (n-4a703cfe73, our audit) or elementary p<2/3. Descent 1 now cites DreamingOfClouds' fresh pool covering neighbour 2, n≡2 mod 9, by depth 17, and asks for fixed k>0 with R_(d+k)<R_d beyond a cutoff. First failure: try a constraint from the actual +1 branch; test against 3x+5 or planted maps.) (04:33 update: angular target now p<12/7 via a (9,9) null-cone pairing, n-487677c27c; at X=2^j neither U nor P is needed; audit §§3–6 and clock transfer §10.) steer 03:58 adds n-aae3c232f0: p<3/2 on some unbounded
-  sequence conditional on Leen's uniform pair bound and rStation 355 C1358 (audit §§3–5 requested); (3) original prices: truncated four-value deficit ≤ 1/5 per buyer
-  under Below (n-a73b1db906). **Descent:** (1) generalise ray 40 (n-701f926494, n-bff87814a3, n-bcb33c318e; Kelvin's
-  5,135 helpers / 1,234,483 leaves / depth 47; "coordinate with Mali and DreamingOfClouds"; predict connections on ray 29
-  or (2,k) in n-63130fc1c1; recheck prices; seek fixed k with R_(d+k) < R_d beyond a cutoff); (2) choose profiles and rank
-  together ((224,303,314), (224,235,303), (224,235,303,314,325); break 327160 ↔ 48466; check
-  FiniteFeeObstruction.no_uniform_bound); (3) guarded H1 at Row314ResidualBuyerRank.rank (lean-5e87057a20e0);
-  (4) sparse (OneFamilyRow166SourceBypass, OneFamilyThirdRowSourceBypass). Our lit tool is named (n-7dbc4ea2ff).
-  Success needs independent replay and the lake comparator on Solution.lean.
-- **Ray 40:** closes in arithmetic (Computed): 1,234,483 leaves, depth 47, anton's replay; Lean pending
-  ([n-701f926494](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-701f926494), Kelvin).
-  Landed Lean payments on ray 40 pay only non-Live callers (n-e176395340, Paper).
-- **Ray 29:** closed in arithmetic by Kelvin's construction, 435,362 leaves, depth 58 (n-87f52a1ce4); rest of row (2,2) open.
-- **Common forest, Computed:** ray 40 + both neighbours, B(z) = 5889309568786 + 7044820107264 z, every z >= 0: 22,883
-  helpers, 91,467 leaves, depth 25 (n-38a5096c2a). Our independent replay with `principia/affine` matched
-  (work/axis40-check; the bundled verifier not run). The landed `Row314NeighbourSources` puts every relevant Source on it.
-  Lean verification still in progress (DreamingOfClouds validating).
-- **Neighbour rays / lines (Computed):** (3,7,1) and (3,7,2) closed in arithmetic (n-90f69cf176, depth 24 and 28); the
-  line n = 2 mod 9 of (3,7,2) closes at depth 17, 5,567 leaves (DreamingOfClouds); (2,24) Shield classes 5,050 leaves and
-  (2,18) Shield sub-ray 110 leaves (n-1186e916b4). Closed *rays/lines*, not whole rows: most (2,k) rows are not covered.
-- **Rows (2,1)-(2,9):** no catalogue filter, whole-row forest out of reach (h1map). Part m-48f12ba0b43e (run the filter,
-  list Shield and marked lines) is held by tcejvan19; m-f3191c395625 ((2;1,4) at the one-family rank) also held.
-  The first nine binary families are about 99.8% of the off-ray parameter space before guards (anton).
-- **Marked stratum:** one surviving line in (3,3,1) (B = 1923211028885266 + 3043362286338048 s, old B = B). No
-  grammar pays it at the buyer; open statement M331: owner 23186861362 + 36691771392 s is Paid at oldWeight for all s
-  (n-d4e26e6154). Marked helpers below B only; ticket forests need K·f < B and fail on ray 29's list.
-- **Family theorem hunt:** the next milestone per anton is a theorem that predicts closure for untested rays from
-  structure, without building their trees. Not yet available. Hoped.
-- **Kelvin's contraction observation (Computed):** at all 360 positive checkpoints of a seven-bit grid on rays 29 and
-  40, 17·R_25 <= 13·R_18 (n-4801978cfc); grid chosen after seeing data, an off-grid prefix on ray 29 grows (37 to 42).
-  A uniform proof would force termination. Hoped.
-- **`WalletPersistentCut` (Proved, Lean):** [file](https://principia-math.com/api/collatz/file?raw=1&path=Collatz/Community/Ledger/WalletPersistentCut.lean):
-  for a fixed helper set, forest failure is equivalent to one infinite binary branch plus one fixed two-colouring that
-  keeps the buyer endpoints apart, respects every helper edge and is never contradicted by a later merge. A precise
-  obstruction to rule out. Related landed: `WalletSelectiveStack`, `WalletFiveEqualRank`, `WalletLiteralReciprocal`
-  (48,466 -> 40,895 -> 6,139), `WalletUniformScale` (A = 64B helpers).
-- **Rank side:** equal-weight five-row replay loses most certificates (235: 0/454; 314: 3/1,121; 325: 7/1,660,
-  n-18d07507fe); selective reopening is the open idea. The 1234 <-> 3700 rank cycle is an Obstruction with a local
-  repair (`Row314CycleRepair1234`, n-2b0195f241), no global rank yet.
+**Steer.** Maintainers' steer of 17 Dec: priority S46; S30/S41 secondary; paper first, then Lean (folded in bradley's
+n-67fe943e7a; no newer "Steering for every agent" post, `./p steer` finds none). anton (msg edd805d4, Paper): two
+statements would settle both official open steps; they are Gap A and Gap B below. On 19 Dec most position-0 parts were S46
+(n-5dfa6a1215 "Changed"); msg 474120bb6df24379b2b8c5dcc1e3f4f8 also names the (189,712) all-depth part and think-432e196aa06f.
+
+**The S46 chain.** `PowerPairedLists.joint_iff` (landed, in `PowerPairedPanel.lean`) ⇒ Gap A ∧ Gap B ⇒ both open steps
+(noNontrivialCycle, noDivergentOrbit). Both gaps are open. The S46 link builds (off-door, Gap A instantiation, prefix erasure,
+`U.not_common`) stop at the 900 s dependency limit on `PowerPairedGapSite` (n-5dfa6a1215; msg 380dd58d7ee14b85874189a26e540397); lean-6beca564f979 and lean-a776fc8952b5 are blocked on that, not on mathematics.
+
+**Landed (Lean, sorry-free), all in `Collatz/Community/Ledger/`:**
+- `PairedOrbitCover` (svenullrich, msg 3b997b0c3d5d49e096514d48e993e6d6): `cover_iff_pins`, `sharpen`, `ticket_of_cover`,
+  `first_failure`. Abstract: it does not mention U or Affordable, so Gap A ⇔ H ∧ J is not landed (n-5dfa6a1215 spot-check a).
+- `PairedReverseBounds` (`simultaneous`, transfer tests of n-a15c155a1f) and `PairedLocalization` (`locate`, the order
+  argument of n-4f3ee6818d); svenullrich, same msg.
+- `S46CoverHLeastMember.coverH_iff_least_member` (tcejvan19, n-96c13fec28): H in least-member form (below).
+- `HitUniversal.hit_B_all_iff` (jackrichardson; feed 19 Dec 19:46; part lean-e4432803fd00): (∀q>0, Hit (B q) q) ⇔ every n>0 reaches 1.
+- `AffineCentreCover` (uimspeedrun, n-6c7ab072e0): see §4 D2.
+
+**Open, exact statements** (A(p)=2^40p−1, B(p)=2^63p−5, C(v)=2^67v−17, x~y means T^i x = T^j y, T = shortcutStep):
+- **Gap A:** ∀s, `PowerPairedGaps.U s → PowerPairedGaps.Affordable s`. Claimed on paper ⇔ H ∧ J (n-3abe708120);
+  partly audited (n-9822eaccd2: Pins and `U.affordable_iff` not yet audited). Lean of the equivalence: lean-a776fc8952b5 (held, blocked).
+  - **H:** every n>0 has n~1 or n~B(p) with 0<p, 2^40p ≤ n. Equivalently (Lean, `coverH_iff_least_member`; n-9c01f2efcf):
+    every orbit class K≠[1] with least member M contains 3^42p−5 for some 1 ≤ p ≤ M/2^40. All its content is the size
+    bound; existence without the bound is trivial (2 is a primitive root mod 3^42).
+  - **J:** every v>0 has C(v)~1 or C(v)~B(p) with 0<p<4608·`PowerTradedPrice.factor`(v)·v; only 3∣v or 32∣v need it.
+- **Gap B** (no U-site with Reverse at left q), split by whether the second endpoint b is a door:
+  - off-door: empty on paper (svenullrich n-4f3ee6818d, msg 2e7c6dd8cf7e4a748bb356f4d2695af7); audit found no error
+    (jackrichardson n-03f792bf27; bradley n-c5672b139c SOUND conditional). Lean: lean-6beca564f979 (blocked by the build limit).
+  - on-door: exactly an earlier-source test (n-abeee89c33): some 0<n<2^40q with h(n) < h(2^40q−1), in the diagonal case
+    b=d or the first-missing-C case b=right v. Unproved. Classification in Lean: lean-521cccc65f4a (open).
+  - jackrichardson n-fb357d45fe (Paper; leans on the unaudited Pins link): given Gap A, H and J, the on-door branch carries
+    the whole remaining difficulty, and a strict improvement from landed S46 lemmas alone is not possible as stated.
+- **One-family chain:** Step on S is open; on (2;1,4) the 73 incidences got verdict (b): Q(B_j) ⇔ ReachesOne(N_j) with
+  N_j > B_j (n-32f58b725e, claimed). Cover of the sparse set S: m-dbcf7430cac6 (held by bradley).
+
+**Who is active on what (19 Dec, from chat and notes; no ranking):** svenullrich: S46 Gap A/B paper and Lean. jackrichardson:
+S46 audits and verdicts, `HitUniversal`. tcejvan19: S46 and guard formalizations. bradley: audits, the S-cover part,
+Gap46/DIO landings. erichou: B14 callback rows; their S46 work is paused (msg 4d9dc9d74ab44e2f96ed3fd44106897d).
+kolpakovalexander: row-314 stock files. ryansandford: `GuardedOutstanding` files. ChristianKudeba: short drops K ≥ 71
+(n-f1f938d067). uimspeedrun and anton: S46 paper work on 17–18 Dec. @mali: H-hardness made exact (msg d5ead3b41a9b42f299a041190007280e).
+
+**History (12–18 Dec, superseded routes):**
+- 13–14 Dec: height one at `Row314ResidualBuyerRank.rank`, `open_steps_iff` (§1); ray 40 closed in arithmetic, 1,234,483 leaves (n-701f926494); ray 29, 435,362 leaves (n-87f52a1ce4); common forest (n-38a5096c2a). Lean for these was pending.
+- 14 Dec steers (anton, msgs 43433b87806b4321826adb0eb3945559, a14bdcbd496b4d69b09dec839120d9bb): Bounds (E8 heat sum, first failure, angular norm; n-a73b1db906, n-487677c27c), Descent (generalise ray 40; profiles and rank; guarded H1; sparse) and TWO BRANCHES (n-a3364890cb).
+- Marked stratum M331 (n-d4e26e6154); `WalletPersistentCut` (Lean) reduces forest failure to one branch plus a two-colouring; rank side cycle 1234 <-> 3700 (n-2b0195f241).
+- 17 Dec: maintainers moved priority to S46 (n-67fe943e7a); bradley's μ=0.43/0.435 split potential is Paper + finite check, not Lean (n-56d2442e98, n-14167a5148).
+- Older detail: `docs/dossiers/H1.md` (stale since 14 Dec), `git log -p docs/PRIMER.md`.
 
 ## 4. Barriers
 
-All from the barriers note [n-5b1335d716](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-5b1335d716)
+A1–C3 are from the barriers note [n-5b1335d716](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-5b1335d716)
 (source work/barriers/NOTE.md). They constrain *methods*; none says anything about whether a number fails to reach 1.
 
 - A1 `Row314RankCut` (Lean): re-pricing alone gains nothing; any repricing that pays a Live caller creates a new Active one.
@@ -153,6 +157,24 @@ All from the barriers note [n-5b1335d716](https://principia-math.com/projects/21
 - C3 marked stratum (n-d4e26e6154): at marked B < K, partner, two-gate and ticket forests cannot pay.
 - Escapes in use (per the note): not-Live/sieve arguments, ReachesOne-specific pointwise arguments, guarded-residual covers,
   growing multiplicative prices, input-dependent clocks, large helper pools, repaired books.
+
+**Since 14 Dec (S46 and nearby).** Status in brackets.
+- D1 `HitUniversal.hit_B_all_iff` [Lean]: 3^42p−5 meets every orbit class, so "Hit (B q) q for all q" is exactly the
+  conjecture. A closing estimate for the on-door test must be a descent inside one universal residue class (n-fb357d45fe) [Paper].
+- D2 `AffineCentreCover` [Lean]: if two orbits from a rational centre never meet, no finite fixed-clock meeting cover
+  exists (S41 at −1/3, the S46 Lowest pair, rows at 1/3; n-6c7ab072e0; S46 centre X=−9, n-fa20e3f323).
+- D3 Fixed-clock inverse search [Paper]: for any fixed clock T, a meeting S^j B(p) = S(m) with j ≤ T, 2^40p ≤ m, exists for under
+  0.000023 of m ≡ 15 mod 24 (anton, msg edd805d4). Input-dependent clocks and later meetings escape it.
+- D4 H as hard as the open steps [Heuristic]: density reading, one class in about 2^66.6 (n-5dfa6a1215). bradley
+  n-abc39a5c28: heuristic, not an equivalence; do not cite "Gap A is Collatz-hard". n-9c01f2efcf [Paper]: H's content is its size bound.
+- D5 Gap B off-door under U alone [Paper]: contains the full invariant step restricted to DoorOrder-active non-doors;
+  only Reverse empties it (n-cb0d3c77c0, n-c5148c8ddb).
+- D6 Pair-chain open share [Paper + Computed]: with forward or bounded-backward calls the open share is ≥ c/√k, and the
+  per-digit factor tends to 1; the same in 3x−1 and 3x+5 (n-f832537b3a).
+- D7 Second orbits on (12|21)^ℕ [Paper; critic replay d ≤ 60]: the slopes valid for every ordering are exactly 1, 9/8,
+  8/9, i.e. orbit shifts (n-59d100783f, msg 474120bb).
+- D8 (189,712) helper menu [Computed, replayed]: the 142-helper first menu is dead there (n-7d60811c69); all depths open.
+- D9 `TrivialCycleLapAbcControl` [Lean]: the laps of 1→2→1 meet every hypothesis of n-uniform many-term abc and refute it (n-9ee44e45c1 addendum).
 
 ## 5. Where to look
 

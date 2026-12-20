@@ -1,0 +1,13 @@
+TITLE: T1 for two-valley cycle words: gcd(2^A - 3^k, P(w)) <= C(eps) 2^(eps A)
+TRACK: thinking (constructive)
+SOURCE: n-fa81f5b7d0 section 5 (strengthening S-A); n-433b909196 target T1
+STATEMENT: For primitive parity words w with exactly two valleys, length A and k odd letters, D = 2^A - 3^k and
+P(w) = sum over odd positions of 3^(k-1-i) 2^(t_i): for every eps > 0 there is C(eps) with gcd(D, P(w)) <= C(eps) 2^(eps A),
+outside an explicit exceptional family. The one-valley case is gcd(D, P) = gcd(D, 2^(A-k) - 1) plus Corvaja-Zannier 2005.
+TOOLS: Levin 2019 (gcd of multivariable S-unit polynomials; the exceptional set must be shown to miss the points coming from
+two-valley words), Vojta on blow-ups of tori (Silverman 2005; Vojta is available as an explicit hypothesis on the platform).
+FIRST TEST: exact gcd exponents log gcd / log|D| for all two-valley words up to A about 200 (stdlib), listing the largest.
+CONTROL: CONTROLS row 38 (the lap family): powers of the trivial word are integral, so primitivity must be used.
+WHY: a denominator lower bound for a word family says the family has no cycle in 3x+1 beyond finitely many words; this
+supports noNontrivialCycle for few-valley words only (already known by Simons-de Weger for 3x+1), and its value is the
+uniform-in-d form. No known chain from it to noNontrivialCycle in general.

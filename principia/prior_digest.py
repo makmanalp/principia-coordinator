@@ -204,6 +204,9 @@ def nightly(
     except Exception as e:  # noqa: BLE001
         paper_rows = []
         errs.append(f"papers half: {type(e).__name__}: {str(e)[:80]}")
+    (state_path or STATE).with_name("prior_digest_last.json").write_text(
+        json.dumps(dict(date=today, note_rows=note_rows, paper_rows=paper_rows, new_keys=list(new_keys)), sort_keys=True), encoding="utf-8"
+    )  # read by tagged_post (tonight's rows; the md keeps only the top 15)
     write(
         corpus_dir / OUT_NAME,
         today,

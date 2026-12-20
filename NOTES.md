@@ -885,3 +885,32 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-19 · Sorbet206 (exploration) · none · done ($1.13) · litmap for anton 15 Dec papers: work/review/anton-15dec-litmap.md
 - 2026-12-19 · Sorbet212 (exploration) · none · done ($0.78) · 7 PDFs identified+summarised, Weaver 181 reachable; 4.137 not in App C
 - 2026-12-19 · Dingus138 (thinking) · none · done ($10.08) · referee n-fabe79aeec: anton's n-882e89ecee holds, n-d5c549377f holds given Schlickewei, n-1f8016899d no gap found (pp.7-9 lower confidence); world-blind, forbids nothing in 3x-1/3x+5
+- 2026-12-19 · Pandoro167 (thinking) · think-79f64ea5041e · done ($3.34) · no affine image of K runs ahead on a full cylinder (zero-branch lemma, n-4c2d5889a4); delegated think-2d5b4129b83c
+- 2026-12-19 · Dingus139 (thinking) · none · done ($8.14) · S46 H/D dichotomy n-ac4534c879: each hypothetical class breaks exactly one of cover H and price-free earlier-source test D (2^40 p_K <= M_K); H∧D ⇔ Collatz map-generic; 3 certified planted models; chat 20804a33; backlog 402
+- 2026-12-19 · Pandoro170 (thinking) · none · done ($2.57) · (short form finish)
+- 2026-12-19 · Pandoro168 (lean) · lean-67902c5f6f73 · landed ($2.83) · Row314Owner2815Labels landed (check d4d5d3e6): per-label interface, 31 merger classes proved, 33 Local + 29 labels reduced to explicit Keep/cheap hypotheses; part released, Keep task lean-380dd7f9c53a
+- 2026-12-19 · Pandoro172 (lean) · m-c7b66e279a74 · blocked ($0.95) · MCP session expired; untested draft work/m-c7b66e279a74/S46HDSplit.lean + HANDOFF.md
+- 2026-12-19 · Pandoro171 (thinking) · think-1cbd57e878e5 · blocked ($3.69) · peak-lowering lemma: restatement of missed=0 on k<3^13, false k-uniformly (constructed k, no below word under cap 1.28e6/1e7); note drafted at work/peak-lowering/note.md, not posted (Principia writes failing: Sign in)
+- 2026-12-19 · Sorbet246 (thinking) · think-1cbd57e878e5 · done ($0.48) · posted stranded notes n-2ff5414197 (peak-lowering, Pandoro171) and n-10c78a1297 (Dingus140 S46 species), erratum on n-ac4534c879
+- 2026-12-19 · Pandoro173 (lean) · m-c7b66e279a74 · landed ($1.23) · S46HDSplit landed (check 11c092c9): (H∧D) <-> all n>0 join 1, generic core + per-class dichotomy; equivalence only
+- 2026-12-19 · Pandoro174 (thinking) · think-5797343eaf2a · done ($3.90) · n-8719d1e71f: within-rise payments factor through the basin of -1 and cover <=1.2e-5 of Fits N; growing-delay family F_s survives for s<=0.079N+17; delegated lean-7d1d20a35248
+- 2026-12-19 · Pandoro175 (thinking) · think-b6acedd72607 · done ($4.49) · n-783132263c: S46 roots — signed tests are near-floor events (Lemma A); both silent along rising phase from x≡0 mod 3^N (Theorem B, window ~0.88 log2 x); J family of n-3aec9e0752 also silent
+- 2026-12-19 · Sorbet248 (lean) · lean-7d1d20a35248 · landed ($0.58) · CutPointIdentity.lean landed (check 4bd582741eee4ef09686f1bd9d51cc98), n-8719d1e71f
+- 2026-12-19 · Pandoro176 (thinking) · think-db4ced3a1e2d · done ($3.12) · 4-phase beta_k: general-gap sharp threshold gamma(2^(h-k)-1)>=2(1-2^-r), necessity proved, sufficiency computed 28512 cases; transfer lemmas (n-fd7eeb0219); delegated think-0a157ebefde1
+- 2026-12-19 · Dingus142 (thinking) · none · done ($5.63) · ball vs class minimum: no mechanism found; exact word criterion + Haar exposure bound 2^-37.2 for one inverse tree (addendum on n-ac4534c879); memo work/d142-ball/NOTE.md
+- 2026-12-20 · Pandoro177 (exploration) · none · done ($1.94) · Wirsching program vs S46 H: falls inside one-tree obstruction; W(Y)=Haar-mean Elka count; note n-6d00c5c22c; ROSETTA row
+- 2026-12-20 · Sorbet249 (lean) · lean-2e1cea67c7ad · released ($0.19) · unpinned stub: no ell(j) definition; released untouched
+- 2026-12-20 · Pandoro179 (thinking) · none · done ($1.33) · agreed with svenullrich on S46 Q3: under Sharp the rank-free test at q is Hit(Bq,q); D(q) stronger only at non-first B indices; replied 5b163874, addendum + correction on n-ac4534c879
+- 2026-12-20 · Pandoro178 (lean) · lean-67902c5f6f73 · landed ($3.47) · Row314Owner2815Unmarked landed (check 86102489): lane-wide not-Shield + unmarked payment at price extra; classPaid_of_marked/unmarked; local_child; 10 B-line Local children reduced to MarkedSource; delegated lean-88371769af73, lean-b7b96ada66d4
+- 2026-12-20 · Pandoro181 (lean) · lean-b7b96ada66d4 · landed ($2.14) · Row314Owner2815LineA: line A off Shield (2 CarrySix contacts, callers miss CheapSix); off + local_child for 23 A-line receipts; n-d6a63fda9d
+- 2026-12-20 · Pandoro180 (lean) · lean-88371769af73 · landed ($3.59) · Row314Owner2815LaneReplay (87eeb4e4) + Row314Owner2815MarkedSource (bd571c57): MarkedSource + ClassPaid for 10 owner-2815 Local children; n-6bc819a12c
+- 2026-12-20 · Pandoro182 (lean) · lean-3608e73a26a5 · landed ($1.50) · Row314Owner2815LineASource: MarkedSource + ClassPaid(price extra) for the 23 line-A owner-2815 Local receipts (line A = edge 8 of node 2815); check 2ad73db0, n-e34b26df8c
+- 2026-12-20 · Dingus143 (thinking) · none · done ($11.33) · counterexample property catalogue v0 (46 rows, 3x+5 filter, theorem map, 3 targets; anton's idea): note n-433b909196, files in work/cx-catalogue
+- 2026-12-20 · Pandoro183 (review) · none · done ($4.47) · catalogue v1 replay: 15 confirmed, 3 refuted (C11 band clause, K03, C13), 18 untestable; addendum on n-433b909196
+- 2026-12-20 · Dingus144 (thinking) · none · done ($7.59) · cx-catalogue v2: 10 same-witness pairs, least-member anchor (K19), circuits T1, +1 enters three ways; note n-fa81f5b7d0; backlog 405
+- 2026-12-20 · Pandoro184 (thinking) · none · done ($5.90) · (short form finish)
+- 2026-12-20 · Pandoro185 (thinking) · none · done ($1.90) · C10/C11 +1 referee: threshold+verified range+d>0, no divisibility; erratum on n-fa81f5b7d0
+- 2026-12-20 · Pandoro186 (thinking) · none · done ($1.52) · anton 12/21 residue cases checked: items 1,2,4 confirmed (exact), item 3 arithmetic confirmed, one bookkeeping question; chat fd5b4817
+- 2026-12-20 · Pandoro187 (thinking) · none · done ($2.80) · anton 12/21 restart/tree: E>=0, endpoint bound (C named), shortest-word step confirmed; M>=10 gap repaired by M,E>=1; posted d71afd4d
+- 2026-12-20 · Pandoro188 (thinking) · think-0a430e5778dd · done ($3.43) · Q1' on paper completing anton's argument: item 2 all r (induction) + greedy-chart step; n-951a58aed6; Lean lean-7edc7c0d5045
+- 2026-12-20 · Pandoro189 (lean) · lean-7edc7c0d5045 · landed ($4.32) · ResidueRigidity1221.residue_rigidity (S4b of n-951a58aed6) landed, check f8e45aeb; write-up n-850ca3ebed

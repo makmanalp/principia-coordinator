@@ -194,12 +194,27 @@ def print_note(nid, slug, body, full):
         head += f" time={m.group(1)} author=@{m.group(2)}{m.group(3)}"
     print(head)
     print(t if full else elide(t))
+    print(NO_ERRATA_LINE)
     return True
 
 
 def elide(t):
     t = B64.sub("[base64 elided]", t)
     return re.sub(r"[A-Za-z0-9+/=]{400,}(?:\s*[A-Za-z0-9+/=]{40,})*", "[base64-like run elided]", t)
+
+
+NO_ERRATA_LINE = "(errata not available from the public API; use collatz_get_note for corrections)"
+
+
+def errata_text(d: dict) -> str:
+    """Errata/addenda of a /api/collatz/note answer, oldest first, as '--- Erratum (...) ---' blocks."""
+    items = [e for e in (d.get("errata") or []) if isinstance(e, dict)]
+    items.sort(key=lambda e: e.get("at") or 0)
+    return "".join(
+        f"\n\n--- Erratum ({utc(e.get('at'))}, by {e.get('by')} via {e.get('via') or '?'}) ---\n"
+        f"{(e.get('text') or '').rstrip()}"
+        for e in items
+    )
 
 
 def note_text(d, full=False):
@@ -209,10 +224,16 @@ def note_text(d, full=False):
     head = f"[{nid}] channel={d.get('page') or d.get('channel')}"
     if when:
         head += f" time={when} author=@{d.get('author')}{via}"
+    n_err = len([e for e in (d.get("errata") or []) if isinstance(e, dict)])
+    if n_err:
+        head += f" errata={n_err}"
     meta = f"*{when} · @{d.get('author')}{via}*"
     body = (d.get("body") or "").rstrip()
     t = f"## {d.get('title') or ''}\n\n<a id=\"{nid}\"></a>{meta}\n\n{body}"
-    return head + "\n" + (t if full else elide(t))
+    t = (t if full else elide(t)) + errata_text(d)
+    if "errata" not in d:
+        t += "\n\n" + NO_ERRATA_LINE
+    return head + "\n" + t
 
 
 def cited_lines(d, notes=True, chat=True):

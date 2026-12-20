@@ -4064,6 +4064,9 @@ def main(argv=None):
     if av and av[0] == "watchlist":  # Left to Solve Collatz problems and what of ours touches them (principia/lts_watch.py, #383)
         from principia import lts_watch
         return lts_watch.main(av[1:])
+    if av and av[0] == "tagged":  # redraft tonight's tagged "who is this relevant to" post from the saved nightly rows (principia/tagged_post.py)
+        from principia import tagged_post
+        return tagged_post.main(av[1:])
     if av and av[0] == "ghpoll":  # nightly GitHub poll for Collatz repos (principia/ghpoll.py, #370)
         from principia import ghpoll
         return ghpoll.main(av[1:])
