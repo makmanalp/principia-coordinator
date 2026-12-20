@@ -1563,3 +1563,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | arxiv-2610.18914 | arXiv:2610.18914 | yes | abstract-level summary |
 | arxiv-2611.38525 | arXiv:2611.38525 | yes | abstract-level summary |
 | allouche-peyriere-wen-wen-1998 | Allouche, Peyriere, Wen, Wen (1998) Hankel determinants of the Thue-Morse sequence, Ann. Inst. Fourier 48, 1-27 | yes | abstract-level summary |
+| arxiv-math_0510583 | Harm Derksen (2007) A Skolem–Mahler–Lech theorem in positive characteristic and finite automata; arXiv:math/0510583 [corpus snowball, abstract-level only] | yes | stub |
