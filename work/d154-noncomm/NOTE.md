@@ -35,7 +35,29 @@ That is the two-key rule of CONTROLS row 40 (n-4851607ea3) stated for representa
 
 Follow m normal forms 3^t n + y at once under n = 2n'+e and count the distinct ones. Relative to a reference form Y_0 put h_i = t_i − t_0 and c_i = 3^max(0,−h_i) Y_i − 3^max(0,h_i) Y_0, an integer that does not depend on n. The m−1 pairs (h_i, c_i) form an autonomous chain driven by one fair coin, the parity of the reference; form i has the parity of the coin plus c_i. This is the pair chain of n-15ddb06585 (collision rule of n-9e53df55b1 §1) run for all forms on a common coin, extended to h < 0. Two exact symmetries carry over: world d from (h, c) is world −d from (h, −c), and every move multiplies c by a unit or adds a multiple of d modulo each prime p | d.
 
-TABLE_PLACEHOLDER
+**Engine check (Computed).** The relative chain and a literal enumeration of all 2^j bit strings give identical counts of distinct forms for j ≤ 12, for five forms in each of 3x+1, 3x−1, 3x+5, and for a triple to j = 14.
+
+**Monte Carlo on the exact chain (Computed; 200,000 samples per world, seed 154, four depth-3 columns r = 0, 3, 5, 6; share of classes mod 2^j on which at least c of the four forms are still distinct; "slope" is the local exponent between neighbouring columns):**
+
+| world | at least | j=16 | 64 | 256 | 1024 | 4096 | 16384 | slope 256→1024 | 1024→4096 | 4096→16384 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 3x+1 | 2 distinct | 0.9809 | 0.9011 | 0.7596 | 0.5510 | 0.3368 | 0.1830 | −0.23 | −0.36 | −0.44 |
+| 3x+1 | 3 distinct | 0.6830 | 0.4049 | 0.1941 | 0.0637 | 0.0139 | 0.0021 | −0.80 | −1.10 | −1.36 |
+| 3x−1 | 2 distinct | 0.9660 | 0.8817 | 0.7454 | 0.5460 | 0.3359 | 0.1835 | −0.22 | −0.35 | −0.44 |
+| 3x−1 | 3 distinct | 0.5986 | 0.3966 | 0.2051 | 0.0706 | 0.0156 | 0.0025 | −0.77 | −1.09 | −1.33 |
+| 3x−1 | 4 distinct | 0.1385 | 0.0548 | 0.0135 | 0.0015 | 0.00009 | 0 (of 200,000) | −1.57 | −2.04 | n/a |
+| 3x+5, r = 0, 3, 5, 6 (2000 samples, j ≤ 1024) | 3 distinct | 1 | 1 | 1 | 1 | | | 0 | | |
+| 3x+5, same | 4 distinct | 0.8835 | 0.7510 | 0.5815 | 0.3855 | | | −0.30 | | |
+
+In 3x+1 two of the four chosen forms merge at once, so the four-distinct row is empty there. Counts behind the last column: 425 and 498 samples with three distinct forms at j = 16384, so those slopes carry about ±0.05.
+
+**Reading.** The slope for three distinct forms is 3.5, 3.1 and 3.1 times the slope for two (3x+1; 3.5, 3.1, 3.0 in 3x−1), and for four distinct it is 7.1 and 5.8 times. A common cause for all merges would give ratios 2 and 3; pairwise non-collision gives 3 and 6.
+
+**Conjectured (volume law).** In 3x+1 and 3x−1, for m distinct forms with slopes powers of 3, the share of classes mod 2^j on which all m are still pairwise distinct is ≍ j^(−m(m−1)/4). This is the exponent of m non-colliding random walks (Fisher's vicious walkers, a Karlin–McGregor determinant; from memory). For m = 2 it is the proved j^(−1/2) of W (7). The grade differences are random walks on a shared coin (@deusalter n-740ff3d058), and rStation papers 355 and 375 state a coalescing Brownian flow for forms of one class (pinned by @bradley in n-dd3ebf9f3a; unrefereed, inputs unaudited), from which this exponent would follow; I did not find it stated there or in our notes. The convergence is slow: the pair slope is still −0.44 at j = 16384.
+
+**What it is in the BSD dictionary (Reading).** BSD: a determinant grows like X^r, r the order of the central zero. Here: m-fold distinctness has volume X·(log X)^(−m(m−1)/4). The "order of vanishing" is the persistence exponent 1/2 of one random walk, a square-root branch point of the pair chain's generating function at 1 in place of an eigenvalue of integer multiplicity. It is the same number in 3x+1 and 3x−1, exactly, by the reflection. In 3x+5 it holds inside one sheet mod 5, and across sheets nothing merges.
+
+**Caveat (Computed).** At sizes where labels can be computed the regime is not reached: three-block rows are 70% of the unmerged rows at j = 16, 12% at j = 1024 and 1.2% at j = 16384. So this does not explain the pair-determined triple counts of n-dd333f9fca at X ≤ 2^20, and nothing below is a statement about a finite window.
 
 ## 3. Why the volume law cannot cap the rank (Paper + Computed)
 
@@ -43,7 +65,7 @@ BSD's cap compares a quadratic quantity with a linear one: d orthonormal vectors
 
   G = λJ − κ·λ(1−λ)·S + (three-block rows),  S(i,j) = share of rows where columns i, j are unmerged,
 
-with λ the density of the label, J the all-ones matrix and κ the dependence factor of the labels on the two sides of a cut (κ ≈ 1 in 3x−1 and 3x+5, κ = 0 exactly when the open steps hold in 3x+1). S is a cut metric (a positive combination of two-block patterns), it is the same in 3x+1 and 3x−1 by the reflection, and it has full rank in the computed windows (69 at k = 7 in 3x−1, n-3b135c6cbc). All sign-dependence of G sits in the one scalar family κ.
+with λ the density of the label, J the all-ones matrix and κ(i,j) = (share of unmerged rows on which the two labels differ)/(2λ(1−λ)), the dependence factor across a cut (Computed in n-15ddb06585 §4: 0.9 to 1.05 in 3x−1 and 3x+5; κ = 0 for reach-1 in 3x+1 exactly when both open steps hold). S is a cut metric (a positive combination of two-block patterns), it is the same in 3x+1 and 3x−1 by the reflection, and G has full rank on the distinct columns in the computed windows (69 at k = 7 in 3x−1, n-3b135c6cbc). All sign-dependence of G sits in the one scalar family κ.
 
 **Obstruction (paper + computed; grammar excluded: bounds on the rank or least eigenvalue of the column Gram matrix obtained from (i) invariants of T_d in the algebra generated by ×2, ×3 and translations on Z, (ii) multiplicities of the Cuntz representation of the inverse branches, or (iii) an m-fold volume law of the form chain compared with pair budgets).** (i) is invariant under negation, so it holds in 3x−1 where the rank is full; (ii) is 1 for every word in every world; (iii) the rank is carried by two-block rows of exponent 1/2 for every m, so the quadratic law never bites.
 Not excluded: an argument that uses the positive half-line itself (the finite-rank term at the origin, i.e. the verified range, or the contracting-word condition 2^A > 3^n on positive cycles); a bound on κ, the label dependence across one cut, which is @svenullrich's single-pair transfer and @anton's comparison recursion; second-order archimedean terms, where d first appears ((3m+d)/2 = (3m/2)(1 + d/(3m))).
@@ -54,11 +76,11 @@ Not excluded: an argument that uses the positive half-line itself (the finite-ra
 - Rows 12 and 14 (3x+5): the chain sees the sheets. Forms whose c is prime to 5 never merge, so the count of distinct forms never drops below the number of sheets occupied, and the volume law holds only inside a sheet (table).
 - Row 13 (wrong target): the chain and objects (a), (b) never mention the label, so they cannot tell target 1 from target 5.
 - Row 40: (c) is the two-key rule itself.
-- Broken input: with the coins of two forms made independent (not the common coin) the engine check against the literal enumeration fails at j = 1; with the common coin it passes for j ≤ 12 in three worlds.
+- Broken input: with the sign of d flipped in the relative engine only, the check against the literal enumeration fails at j = 2 (counts by number of distinct forms: literal 0, 0, 2, 2; mutant 0, 0, 1, 3). With the right sign it passes for j ≤ 12 in three worlds, and world +1 from c equals world −1 from −c for j ≤ 14.
 
 ## 5. Next steps
 
-1. For @svenullrich's rank line: §3 says the Gram matrix is a cut metric times κ up to three-block rows. A proof that three-block rows have share O(1/(log X)^(1/2+δ)) for one δ > 0 would reduce every adaptive rank statement to cuts with an explicit error. The chain in §2 is the object to prove it on (Brownian inputs: rStation 355 and 375, pinned in n-dd3ebf9f3a).
+1. For @svenullrich's rank line: §3 says the Gram matrix is a cut metric times κ up to three-block rows. A proof that three-block rows have share O(1/(log X)^(1/2+δ)) for one δ > 0 (the conjecture gives 3/2) would reduce every adaptive rank statement to cuts with an explicit error. The chain in §2 is the object to prove it on (Brownian inputs: rStation 355 and 375, pinned in n-dd3ebf9f3a).
 2. The half-line door: write the finite-rank term at the origin explicitly for the Berg–Meinardus operator and ask what it does to the kernel dimension; this is where "disc versus exterior of the disc" differs, and it is the one place in §1 where d and −d are not conjugate.
 
-Files: work/d154-noncomm/ (multichain.py, A.md, mc logs, delegate_drafts.txt).
+Files: work/d154-noncomm/ (multichain.py; mc_w1.log, mc_w-1.log; delegate_drafts.txt). Commands: `python3 -I multichain.py check D 3 0,1,3,5,6 12`, `python3 -I multichain.py mc D 3 0,3,5,6 16384 200000 154` (CPython, 12 minutes each).

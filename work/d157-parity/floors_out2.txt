@@ -1,0 +1,10 @@
+k=20 b=+1 J=96 P=16 strict=259435 B=0 E=35025 | B: Hi=0 Lo=0 bit=0.0000 share=0.0000 | E: Hi=32652 Lo=2373 (reach target in window 7602) norep=29962 viol=0 bit=0.4152 share=0.4992
+k=20 b=-1 J=96 P=16 strict=259435 B=14781 E=11728 | B: Hi=14781 Lo=0 bit=0.7086 share=0.6549 | E: Hi=11728 Lo=0 (reach target in window 35) norep=9049 viol=0 bit=0.5133 share=0.4980
+k=20 b=+5 J=96 P=16 strict=259435 B=8592 E=5177 | B: Hi=8592 Lo=0 bit=0.8792 share=0.6292 | E: Hi=5177 Lo=0 (reach target in window 0) norep=4784 viol=0 bit=0.4335 share=0.5202
+k=20 b=+1 J=96 P=32 strict=259435 B=0 E=35025 | B: Hi=0 Lo=0 bit=0.0000 share=0.0000 | E: Hi=22842 Lo=12183 (reach target in window 17251) norep=18369 viol=0 bit=0.4152 share=0.4985
+k=20 b=-1 J=96 P=32 strict=259435 B=14781 E=11728 | B: Hi=14781 Lo=0 bit=0.7086 share=0.6494 | E: Hi=11728 Lo=0 (reach target in window 1498) norep=5852 viol=0 bit=0.5133 share=0.5507
+k=20 b=+5 J=96 P=32 strict=259435 B=8592 E=5177 | B: Hi=8592 Lo=0 bit=0.8792 share=0.6127 | E: Hi=5177 Lo=0 (reach target in window 336) norep=1798 viol=0 bit=0.4335 share=0.5380
+k=16 b=+5 J=76 P=16384 strict=18208 B=608 E=374 | B: Hi=0 Lo=608 bit=0.8865 share=0.6034 | E: Hi=0 Lo=374 (reach target in window 49) norep=0 viol=0 bit=0.4893 share=0.5713
+MUTANT gamma=1.45
+k=20 b=+1 J=96 P=32 strict=259435 B=0 E=35025 | B: Hi=0 Lo=0 bit=0.0000 share=0.0000 | E: Hi=17774 Lo=17251 (reach target in window 17251) norep=18369 viol=595 bit=0.4152 share=0.4985
+k=20 b=+5 J=96 P=32 strict=259435 B=8592 E=5177 | B: Hi=8592 Lo=0 bit=0.8792 share=0.6127 | E: Hi=5177 Lo=0 (reach target in window 336) norep=1798 viol=0 bit=0.4335 share=0.5380

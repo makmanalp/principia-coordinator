@@ -1,0 +1,277 @@
+A. phase certificates
+  ok   P49 loops on 0
+  ok   P49 --1^2--> Q49
+  ok   P49: i=2 is the least
+  ok   Q49 loops on 1
+  ok   Q49 --0^3--> P49
+  ok   Q49: j=3 is the least
+  ok   Q49 --0111--> Q49
+  ok   P161 loops on 0
+  ok   P161 --1^3--> Q161
+  ok   P161: i=3 is the least
+  ok   Q161 loops on 1
+  ok   Q161 --0^4--> P161
+  ok   Q161: j=4 is the least
+  ok   Q161 --00111--> Q161
+  ok   P365 loops on 0
+  ok   P365 --1^2--> Q365
+  ok   P365: i=2 is the least
+  ok   Q365 loops on 1
+  ok   Q365 --0^2--> P365
+  ok   Q365: j=2 is the least
+  ok   Q365 --0111--> Q365
+  ok   P437 loops on 0
+  ok   P437 --1^3--> Q437
+  ok   P437: i=3 is the least
+  ok   Q437 loops on 1
+  ok   Q437 --0^4--> P437
+  ok   Q437: j=4 is the least
+  ok   Q437 --00111--> Q437
+  ok   P1693 loops on 0
+  ok   P1693 --1^4--> Q1693
+  ok   P1693: i=4 is the least
+  ok   Q1693 loops on 1
+  ok   Q1693 --0^5--> P1693
+  ok   Q1693: j=5 is the least
+  ok   Q1693 --001111--> Q1693
+  ok   Q1693 --0001111--> Q1693
+  ok   Q1693 --00001111--> Q1693
+  ok   P3325 loops on 0
+  ok   P3325 --1^3--> Q3325
+  ok   P3325: i=3 is the least
+  ok   Q3325 loops on 1
+  ok   Q3325 --0^3--> P3325
+  ok   Q3325: j=3 is the least
+  ok   Q3325 --01111--> Q3325
+  ok   Q3325 --001111--> Q3325
+  ok   P4681 loops on 0
+  ok   P4681 --1^4--> Q4681
+  ok   P4681: i=4 is the least
+  ok   Q4681 loops on 1
+  ok   Q4681 --0^3--> P4681
+  ok   Q4681: j=3 is the least
+  ok   P4823 loops on 0
+  ok   P4823 --1^4--> Q4823
+  ok   P4823: i=4 is the least
+  ok   Q4823 loops on 1
+  ok   Q4823 --0^4--> P4823
+  ok   Q4823: j=4 is the least
+  ok   P33161 loops on 0
+  ok   P33161 --1^4--> Q33161
+  ok   P33161: i=4 is the least
+  ok   Q33161 loops on 1
+  ok   Q33161 --0^4--> P33161
+  ok   Q33161: j=4 is the least
+  ok   Q33161 --011111--> Q33161
+  ok   P4033 loops on 0
+  ok   P4033 --1^4--> Q4033
+  ok   P4033: i=4 is the least
+  ok   Q4033 loops on 1
+  ok   Q4033 --0^3--> P4033
+  ok   Q4033: j=3 is the least
+  ok   P437 loops on 100
+  ok   B=5v-5 loops on 0 and 1
+  ok   R loops on 0
+  ok   R --1^6--> Q3325
+B. closure: every entry chart, whole language 1^a 0^k 1^(>=6) (0^(>=4) 1^(>=4))^omega
+  ok   chart (49,2,1) a=1 k=1: closed=True, 4 run-end charts, lam>0=True; named ['?', 'P49', 'Q49']
+  ok   chart (49,2,1) a=1 k=2: closed=True, 4 run-end charts, lam>0=True; named ['?', 'P49', 'Q49']
+  ok   chart (5,4,1) a=1 k=3: closed=True, 3 run-end charts, lam>0=True; named ['?', 'B']
+  ok   chart (4823,-8,5) a=1 k=('ge', 4): closed=True, 3 run-end charts, lam>0=True; named ['?', 'P4823', 'Q4823']
+  ok   chart (49,2,1) a=2 k=1: closed=True, 4 run-end charts, lam>0=True; named ['?', 'P49', 'Q49']
+  ok   chart (3325,-4,1) a=2 k=('ge', 2): closed=True, 4 run-end charts, lam>0=True; named ['?', 'P3325', 'Q3325', 'R']
+  ok   chart (5,6,1) a=3 k=1: closed=True, 3 run-end charts, lam>0=True; named ['?', 'B']
+  ok   chart (161,-4,10) a=3 k=2: closed=True, 3 run-end charts, lam>0=True; named ['?', 'P161', 'Q161']
+  ok   chart (161,-4,10) a=3 k=('ge', 4): closed=True, 2 run-end charts, lam>0=True; named ['P161', 'Q161']
+  ok   chart (437,0,1) a=3 k=3: closed=True, 4 run-end charts, lam>0=True; named ['?', 'P437', 'Q437']
+  ok   chart (1693,-6,10) a=('ge', 4) k=('ge', 2): closed=True, 5 run-end charts, lam>0=True; named ['?', 'P1693', 'Q1693']
+  ok   chart (5,2,1) a=4 k=1: closed=True, 3 run-end charts, lam>0=True; named ['?', 'B']
+  ok   chart (4681,-4,1) a=5 k=1: closed=True, 4 run-end charts, lam>0=True; named ['?', 'P4681', 'Q4681']
+  ok   chart (4681,-4,1) a=6 k=1: closed=True, 4 run-end charts, lam>0=True; named ['?', 'P4681', 'Q4681']
+  ok   chart (33161,-6,1) a=('ge', 7) k=1: closed=True, 3 run-end charts, lam>0=True; named ['?', 'P33161', 'Q33161']
+  ok   short a=1 k=1 from B after 101, rest [(1, 5, None)]: closed=True, 1 charts, lam>0=True
+  ok   short a=1 k=('ge', 2) from P437 after 100, rest [(0, 0, None), (1, 6, None)]: closed=True, 2 charts, lam>0=True
+  ok   short a=2 k=('ge', 1) from P49 after 110, rest [(0, 0, None), (1, 6, None)]: closed=True, 2 charts, lam>0=True
+  ok   short a=('ge', 3) k=('ge', 1) from Q365 after 111, rest [(1, 0, None), (0, 1, None), (1, 6, None)]: closed=True, 3 charts, lam>0=True
+  ok   any-history chart (4033,-2,1): 1^(>=6) then tail closed=True, 2 charts
+  ok   Q3325 with tail (0^(>=1) 1^(>=4))^omega closed=True
+  info Q49 also closes on (0^(>=3) 1^(>=2))^omega
+  info Q365 also closes on (0^(>=1) 1^(>=3))^omega
+  info Q1693 also closes on (0^(>=2) 1^(>=4))^omega
+  info Q3325 also closes on (0^(>=1) 1^(>=4))^omega
+  info Q4681 also closes on (0^(>=3) 1^(>=4))^omega
+  info Q4033 also closes on (0^(>=2) 1^(>=4))^omega
+C. entry rows: input -> dst (affine identity) and prices
+  ok   chart (49,2,1) --1011111--> Q49 (claimed Q49)
+  ok      price 28Y<27m at least n=7: cost 89915392w-28 vs budget 113246208w-135
+  info n=6: 28Y<27m fails
+  ok   chart (49,2,1) --1001111--> Q49 (claimed Q49)
+  ok      price 28Y<27m at least n=7: cost 89915392w-28 vs budget 113246208w-135
+  info n=6: 28Y<27m fails
+  ok   chart (5,4,1) --100011111--> B (claimed B)
+  ok      price 28Y<27m at least n=7: cost 36700160w-28 vs budget 113246208w-135
+  info n=6: 28Y<27m holds
+  ok   chart (4823,-8,5) --10000--> P4823 (claimed P4823)
+  ok      price 28Y<27m at least n=7: cost 69142528w-140 vs budget 113246208w-135
+  info n=6: 28Y<27m holds
+  ok   chart (49,2,1) --1101111--> Q49 (claimed Q49)
+  ok      price 28Y<27m at least n=7: cost 89915392w-28 vs budget 113246208w-135
+  info n=6: 28Y<27m fails
+  ok   chart (3325,-4,1) --1100--> R (claimed R)
+  ok      price 28Y<27m at least n=7: cost 95334400w-28 vs budget 113246208w-135
+  info n=6: 28Y<27m fails
+  ok   chart (5,6,1) --1110111--> B (claimed B)
+  ok      price 28Y<27m at least n=9: cost 2348810240w-28 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (161,-4,10) --empty--> P161 (claimed P161)
+  ok      price 28Y<27m at least n=9: cost 4726980608w-140 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (161,-4,10) --empty--> P161 (claimed P161)
+  ok      price 28Y<27m at least n=9: cost 4726980608w-140 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (437,0,1) --11100011--> Q437 (claimed Q437)
+  ok      price 28Y<27m at least n=9: cost 3207593984w-28 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (1693,-6,10) --empty--> P1693 (claimed P1693)
+  ok      price 28Y<27m at least n=9: cost 6213337088w-140 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (5,2,1) --11110111--> B (claimed B)
+  ok      price 28Y<27m at least n=9: cost 146800640w-28 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (4681,-4,1) --1111101111--> Q4681 (claimed Q4681)
+  ok      price 28Y<27m at least n=9: cost 2147418112w-28 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (4681,-4,1) --11111101111--> Q4681 (claimed Q4681)
+  ok      price 28Y<27m at least n=9: cost 2147418112w-28 vs budget 7247757312w-135
+  info n=8: 28Y<27m holds
+  ok   chart (33161,-6,1) --1111111--> Q33161 (claimed Q33161)
+  ok      price 28Y<27m at least n=9: cost 3803168768w-28 vs budget 7247757312w-135
+  info n=8: 28Y<27m fails
+  ok   short n=3 a=1 k=1: T^8 with bits 11110111 of Y lands on B at v_(n+3)
+  ok      n=3: 28Y<27m
+  ok   short n=4 a=1 k=1: T^8 with bits 11110111 of Y lands on B at v_(n+3)
+  ok      n=4: 28Y<27m
+  ok   short n=5 a=1 k=1: T^8 with bits 11110111 of Y lands on B at v_(n+3)
+  ok      n=5: 28Y<27m
+  ok   short n=6 a=1 k=1: T^8 with bits 11110111 of Y lands on B at v_(n+3)
+  ok      n=6: 28Y<27m
+  info beyond n=7 a=1: identity True, 28Y<27m True, 27Y<28m True, Y<m True
+  info beyond n=8 a=1: identity True, 28Y<27m False, 27Y<28m False, Y<m False
+  ok   short n=3 a=1 k=('ge', 2): T^8 with bits 11111011 of Y lands on P437 at v_(n+3)
+  ok      n=3: 28Y<27m
+  ok   short n=4 a=1 k=('ge', 2): T^8 with bits 11111011 of Y lands on P437 at v_(n+3)
+  ok      n=4: 28Y<27m
+  ok   short n=5 a=1 k=('ge', 2): T^8 with bits 11111011 of Y lands on P437 at v_(n+3)
+  ok      n=5: 28Y<27m
+  ok   short n=6 a=1 k=('ge', 2): T^8 with bits 11111011 of Y lands on P437 at v_(n+3)
+  ok      n=6: 28Y<27m
+  info beyond n=7 a=1: identity True, 28Y<27m False, 27Y<28m True, Y<m False
+  info beyond n=8 a=1: identity True, 28Y<27m False, 27Y<28m False, Y<m False
+  ok   short n=3 a=2 k=('ge', 1): T^5 with bits 11111 of Y lands on P49 at v_(n+3)
+  ok      n=3: 28Y<27m
+  ok   short n=4 a=2 k=('ge', 1): T^5 with bits 11111 of Y lands on P49 at v_(n+3)
+  ok      n=4: 28Y<27m
+  ok   short n=5 a=2 k=('ge', 1): T^5 with bits 11111 of Y lands on P49 at v_(n+3)
+  ok      n=5: 28Y<27m
+  ok   short n=6 a=2 k=('ge', 1): T^5 with bits 11111 of Y lands on P49 at v_(n+3)
+  ok      n=6,a=2: 27Y<28m holds (True), 28Y<27m fails (True); Y<m ordinary: False
+  info beyond n=7 a=2: identity True, 28Y<27m False, 27Y<28m False, Y<m False
+  info beyond n=8 a=2: identity True, 28Y<27m False, 27Y<28m False, Y<m False
+  ok   short n=3 a=('ge', 3) k=('ge', 1): T^8 with bits 11110111 of Y lands on Q365 at v_(n+3)
+  ok      n=3: 28Y<27m
+  ok   short n=4 a=('ge', 3) k=('ge', 1): T^8 with bits 11110111 of Y lands on Q365 at v_(n+3)
+  ok      n=4: 28Y<27m
+  ok   short n=5 a=('ge', 3) k=('ge', 1): T^8 with bits 11110111 of Y lands on Q365 at v_(n+3)
+  ok      n=5: 28Y<27m
+  ok   short n=6 a=('ge', 3) k=('ge', 1): T^8 with bits 11110111 of Y lands on Q365 at v_(n+3)
+  ok      n=6: 28Y<27m
+  ok   short n=7 a=('ge', 3) k=('ge', 1): T^8 with bits 11110111 of Y lands on Q365 at v_(n+3)
+  ok      n=7: 28Y<27m
+  ok   short n=8 a=('ge', 3) k=('ge', 1): T^8 with bits 11110111 of Y lands on Q365 at v_(n+3)
+  ok      n=8: 28Y<27m
+  info beyond n=9 a=('ge', 3): identity True, 28Y<27m False, 27Y<28m False, Y<m False
+  info beyond n=10 a=('ge', 3): identity True, 28Y<27m False, 27Y<28m False, Y<m False
+  ok   opening i=0: 28*(3*9^i w-7)/2 < 27(2*8^i w-5) at w>=7: True
+  ok   opening i=0
+  ok   opening i=1: 28*(3*9^i w-7)/2 < 27(2*8^i w-5) at w>=7: True
+  ok   opening i=1
+  ok   opening i=2: 28*(3*9^i w-7)/2 < 27(2*8^i w-5) at w>=7: True
+  ok   opening i=2
+  info opening i=3: 28*(3*9^i w-7)/2 < 27(2*8^i w-5) at w>=7: False
+D. forward integer check (3 streams per row and n)
+  ok   forward chart (49,2,1) a=1 k=1 n=7
+  ok   forward chart (49,2,1) a=1 k=1 n=8
+  ok   forward chart (49,2,1) a=1 k=1 n=11
+  ok   forward chart (49,2,1) a=1 k=2 n=7
+  ok   forward chart (49,2,1) a=1 k=2 n=8
+  ok   forward chart (49,2,1) a=1 k=2 n=11
+  ok   forward chart (5,4,1) a=1 k=3 n=7
+  ok   forward chart (5,4,1) a=1 k=3 n=8
+  ok   forward chart (5,4,1) a=1 k=3 n=11
+  ok   forward chart (4823,-8,5) a=1 k=('ge', 4) n=7
+  ok   forward chart (4823,-8,5) a=1 k=('ge', 4) n=8
+  ok   forward chart (4823,-8,5) a=1 k=('ge', 4) n=11
+  ok   forward chart (49,2,1) a=2 k=1 n=7
+  ok   forward chart (49,2,1) a=2 k=1 n=8
+  ok   forward chart (49,2,1) a=2 k=1 n=11
+  ok   forward chart (3325,-4,1) a=2 k=('ge', 2) n=7
+  ok   forward chart (3325,-4,1) a=2 k=('ge', 2) n=8
+  ok   forward chart (3325,-4,1) a=2 k=('ge', 2) n=11
+  ok   forward chart (5,6,1) a=3 k=1 n=9
+  ok   forward chart (5,6,1) a=3 k=1 n=10
+  ok   forward chart (5,6,1) a=3 k=1 n=13
+  ok   forward chart (161,-4,10) a=3 k=2 n=9
+  ok   forward chart (161,-4,10) a=3 k=2 n=10
+  ok   forward chart (161,-4,10) a=3 k=2 n=13
+  ok   forward chart (161,-4,10) a=3 k=('ge', 4) n=9
+  ok   forward chart (161,-4,10) a=3 k=('ge', 4) n=10
+  ok   forward chart (161,-4,10) a=3 k=('ge', 4) n=13
+  ok   forward chart (437,0,1) a=3 k=3 n=9
+  ok   forward chart (437,0,1) a=3 k=3 n=10
+  ok   forward chart (437,0,1) a=3 k=3 n=13
+  ok   forward chart (1693,-6,10) a=('ge', 4) k=('ge', 2) n=9
+  ok   forward chart (1693,-6,10) a=('ge', 4) k=('ge', 2) n=10
+  ok   forward chart (1693,-6,10) a=('ge', 4) k=('ge', 2) n=13
+  ok   forward chart (5,2,1) a=4 k=1 n=9
+  ok   forward chart (5,2,1) a=4 k=1 n=10
+  ok   forward chart (5,2,1) a=4 k=1 n=13
+  ok   forward chart (4681,-4,1) a=5 k=1 n=9
+  ok   forward chart (4681,-4,1) a=5 k=1 n=10
+  ok   forward chart (4681,-4,1) a=5 k=1 n=13
+  ok   forward chart (4681,-4,1) a=6 k=1 n=9
+  ok   forward chart (4681,-4,1) a=6 k=1 n=10
+  ok   forward chart (4681,-4,1) a=6 k=1 n=13
+  ok   forward chart (33161,-6,1) a=('ge', 7) k=1 n=9
+  ok   forward chart (33161,-6,1) a=('ge', 7) k=1 n=10
+  ok   forward chart (33161,-6,1) a=('ge', 7) k=1 n=13
+  ok   forward short a=1 k=1 n=3
+  ok   forward short a=1 k=1 n=4
+  ok   forward short a=1 k=1 n=5
+  ok   forward short a=1 k=1 n=6
+  ok   forward short a=1 k=('ge', 2) n=3
+  ok   forward short a=1 k=('ge', 2) n=4
+  ok   forward short a=1 k=('ge', 2) n=5
+  ok   forward short a=1 k=('ge', 2) n=6
+  ok   forward short a=2 k=('ge', 1) n=3
+  ok   forward short a=2 k=('ge', 1) n=4
+  ok   forward short a=2 k=('ge', 1) n=5
+  ok   forward short a=2 k=('ge', 1) n=6
+  ok   forward short a=('ge', 3) k=('ge', 1) n=3
+  ok   forward short a=('ge', 3) k=('ge', 1) n=4
+  ok   forward short a=('ge', 3) k=('ge', 1) n=5
+  ok   forward short a=('ge', 3) k=('ge', 1) n=6
+  ok   forward short a=('ge', 3) k=('ge', 1) n=7
+  ok   forward short a=('ge', 3) k=('ge', 1) n=8
+E. row 41: 3x-1 via x -> -x (w < 0). Same charts, same identities; where does w>0 enter?
+  chart (49,2,1) n=7 w=-1: Y=-3211265, m=-4194309; mirror Y'=-Y=3211265, m'=-m=4194309; Y'<m' True; 28Y<27m False
+  chart (49,2,1) n=7 w=-7: Y=-22478849, m=-29360133; mirror Y'=-Y=22478849, m'=-m=29360133; Y'<m' True; 28Y<27m False
+  chart (49,2,1) n=7 w=-15: Y=-48168961, m=-62914565; mirror Y'=-Y=48168961, m'=-m=62914565; Y'<m' True; 28Y<27m False
+  chart (49,2,1) n=7 w=-1: Y=-3211265, m=-4194309; mirror Y'=-Y=3211265, m'=-m=4194309; Y'<m' True; 28Y<27m False
+  chart (49,2,1) n=7 w=-7: Y=-22478849, m=-29360133; mirror Y'=-Y=22478849, m'=-m=29360133; Y'<m' True; 28Y<27m False
+  chart (49,2,1) n=7 w=-15: Y=-48168961, m=-62914565; mirror Y'=-Y=48168961, m'=-m=62914565; Y'<m' True; 28Y<27m False
+  chart (5,4,1) n=7 w=-1: Y=-1310721, m=-4194309; mirror Y'=-Y=1310721, m'=-m=4194309; Y'<m' True; 28Y<27m False
+  chart (5,4,1) n=7 w=-7: Y=-9175041, m=-29360133; mirror Y'=-Y=9175041, m'=-m=29360133; Y'<m' True; 28Y<27m False
+  chart (5,4,1) n=7 w=-15: Y=-19660801, m=-62914565; mirror Y'=-Y=19660801, m'=-m=62914565; Y'<m' True; 28Y<27m False
+  3x-1 from 5: bits 110, back to 5 (u=0, stream 0^omega: excluded by the language, ones required)
+
+FAILS: 0

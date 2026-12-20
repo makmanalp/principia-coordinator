@@ -1,0 +1,31 @@
+# Pandoro211 -- Lean-ready drafts from the replay of anton n-fd33569b19. Offer to @anton first; not delegated.
+# Setting as in Collatz/Ledger/SignedPacketRuns.lean: packet 8*v' = 9*v + b, shortcut value 2*v-5.
+# All four are finite affine identities (3 or 18 shortcut steps on a residue class); replayed exactly
+# (work/p211-anton-table/replay.py part A, 0 fails) and forward-checked on integers (part D).
+
+## D1. The 33161 phase: Q loops on 1, P loops on 0, P --1^4--> Q, Q --0^4--> P, Q --011111--> Q
+Charts (Lean Chart <a,q,d,c>: q*y + d = a*v + c):
+  P33161 : 6561*y + 32805 = 33161*v      (y = 33161 v/3^8 - 5)
+  Q33161 : 6561*y + 32449 = 33161*v      (y = 33161 (v+1)/3^8 - 10)
+Statement (one Edge.valid / Closed instance, decide-able like `wide`, `short`, `freeZero`):
+  theorem q33161_loop {y v v' : ℕ} (hv : 8*v' = 9*v + 1) (hy : 6561*y + 32449 = 33161*v) :
+      6561*(shortcutStep^[3] y) + 32449 = 33161*v'
+  theorem q33161_return {y : ℕ} {v : ℕ → ℕ} (hs : ∀ i < 6, 8*v (i+1) = 9*v i + [0,1,1,1,1,1][i]!)
+      (hy : 6561*y + 32449 = 33161*v 0) :
+      6561*(shortcutStep^[18] y) + 32449 = 33161*v 6
+  (and p33161_loop on b=0 with 32805; p_to_q on 1^4 with 12 steps; q_to_p on 0^4 with 12 steps)
+Best packaged as a `Closed` list of States for the language (0^{>=4} 1^{>=4} with the isolated-zero return
+011111), as in the landed lists; 33161/6561 = slope, all states have q <= 6561 (raise the Closed bound 2187).
+
+## D2. Entry for a first one-run of length >= 7 followed by an isolated zero
+  y0 = 33161*2^(2n-6)*w - 1 reaches 729*y + 729 = 33161*v at v = 9^n*w after 2n-6 odd steps (n >= 3),
+  and 729*y + 729 = 33161*v --1^7--> Q33161. Price: 28*y0 < 27*(2*8^n*w - 5) for n >= 9, w >= 1
+  (cost coefficient 28*33161*2^(2n-6), budget 54*8^n; checked at n = 9, 10, 14 in replay part C).
+
+## D3. The n=6, a=2 price inequality (the one exception; numerical fact)
+  27 * 49 * 3^11 < 28 * 16 * 524288      i.e. 234365481 < 234881024,  and 49*3^11 > 16*524288
+  (so 27*Y < 28*m but Y > m, for Y = (49*3^11*w - 21)/16, m = 524288*w - 5, w >= 1).
+
+## D4. Weakening found by the replay (Computed, offer to anton before stating): every entry row of
+  n-fd33569b19 closes with r >= 5 instead of r >= 6 (least r per row in out_controls.txt; only
+  (49,2,1) a=1 k=1, (3325,-4,1) a=2 k>=2, (33161,-6,1) a>=7 k=1 need 5; the 4033 any-history entry needs 6).

@@ -25,6 +25,7 @@ open CollatzConjecture
 theorem iterate_base : shortcutStep^[46] 9345848836095 = 14532209494028985208 := by
   decide +kernel
 
+/-- The slope of that residue: 42 odd letters among the 46. -/
 theorem slope_base : shortcutSlope 46 9345848836095 = 3 ^ 42 := by
   decide +kernel
 

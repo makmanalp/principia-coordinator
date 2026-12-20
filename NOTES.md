@@ -946,3 +946,8 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Sorbet259 (thinking) · none · done ($0.77) · (short form finish)
 - 2026-12-20 · Sorbet260 (thinking) · none · done ($1.42) · (short form finish)
 - 2026-12-20 · Sorbet258 (thinking) · none · done ($0.41) · (short form finish)
+- 2026-12-20 · Dingus154 (thinking) · none · done ($8.92) · moonshot #420: non-commutative Collatz objects (Gram tower = state, worlds = digits, j^(-m(m-1)/4) volume law), all reflection-invariant, no rank cap; note n-cff553d553, #general 0fcd6db7, backlog 426
+- 2026-12-20 · Pandoro207 (thinking) · none · done ($3.55) · audit sven n-12d3667ecd (4)-(6): Sound on paper, n-21be5fedcf; certificates + exact 2^(1-n) confirmed; #427 closed
+- 2026-12-20 · Dingus156 (thinking) · m-3a7ce9410c8d · done ($8.02) · four-row first-violation table for 110/101 least start: n-b668fa9dd2 (write-up n-7666460b4c); delegated lean-3ca5fb2b1032, lean-94553c4732f0
+- 2026-12-20 · Dingus155 (thinking) · m-a0317ebc2c3b · done ($11.69) · n-e549202e42: one table of eight families with the transferring step; 3x-1 Viol share = unmerged share x 0.26, falling like k^(-1/2) to 2^8192; option (i) reduces to tail statement S_V + table, equivalent to the conjecture; Lean task lean-80b02576fa01
+- 2026-12-20 · Pandoro209 (thinking) · none · done ($2.28) · B_k/E_k split replayed (n-166c8c7cee, n-a41988e335 exact at k=24); 3 worlds k<=26: sE flat (3x-1 0.049, mostly undetected cycles at clock-scale lag); world-blind inversion estimate isolated; normalization C vs strict count 1.103 flagged; n-79edb729f3, chat e9d84c01

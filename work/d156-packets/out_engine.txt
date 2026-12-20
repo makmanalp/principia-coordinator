@@ -1,0 +1,70 @@
+replay wide True
+replay short True
+replay freeZero True
+
+== first violations of list wide rule (2, 4) clock 10
+ state (1693, 729, 7775, 1, 3) one-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-12,4] | e.g. []
+ state (1693, 2187, 7865, 1, 2) one-run of length 2 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-13,2] | e.g. []
+ state (1693, 2187, 6326, 1, 1) one-run of length 3 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-11,3] | e.g. []
+ state (1693, 729, 5841, 0, 1) zero-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-14,0] | e.g. []
+ state (1693, 243, 6803, 1, 3) one-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-12,2] | e.g. []
+ state (1693, 2187, 7046, 1, 3) one-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-13,2] | e.g. []
+ state (1693, 729, 6407, 1, 2) one-run of length 2 | returns: 1 share 0.03125 | open at clock: 992 slope 3^[-16,1] | e.g. ['001111']
+
+== first violations of list short rule (2, 2) clock 10
+ state (73, 27, 188, 1, 1) one-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-19,0] | e.g. []
+ state (73, 27, 198, 0, 1) zero-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-19,5] | e.g. []
+
+== first violations of list freeZero rule (1, 3) clock 10
+ state (365, 243, 562, 1, 2) one-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-14,1] | e.g. []
+ state (365, 243, 526, 1, 1) one-run of length 2 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-15,1] | e.g. []
+ state (365, 81, 481, 1, 2) one-run of length 1 | returns: 9 share 0.1171875 | open at clock: 904 slope 3^[-10,4] | e.g. ['000111', '011100', '0000111', '0100011', '00000111']
+ state (365, 81, 400, 1, 2) one-run of length 1 | returns: 0 share 0.0 | open at clock: 1024 slope 3^[-15,0] | e.g. []
+ state (365, 81, 445, 1, 1) one-run of length 2 | returns: 8 share 0.65234375 | open at clock: 356 slope 3^[-11,3] | e.g. ['00', '0111', '01000111', '01011100', '010000111']
+
+== ancestor sieve (opening 000, then word, then every continuation of length c; w mod 3^s)
+len1 '10'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 2/4   s=1: 8/12   s=2: 26/36   s=3: 78/108   s=4: 238/324
+   c=4  s=0: 9/16   s=1: 34/48   s=2: 109/144   s=3: 327/432   s=4: 995/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+len2 '110'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 0/4   s=1: 4/12   s=2: 16/36   s=3: 48/108   s=4: 152/324
+   c=4  s=0: 3/16   s=1: 22/48   s=2: 79/144   s=3: 237/432   s=4: 737/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+len3 '1110'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 0/4   s=1: 4/12   s=2: 16/36   s=3: 48/108   s=4: 152/324
+   c=4  s=0: 2/16   s=1: 20/48   s=2: 74/144   s=3: 222/432   s=4: 695/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+isolated zero '1101'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 1/4   s=1: 6/12   s=2: 21/36   s=3: 63/108   s=4: 195/324
+   c=4  s=0: 4/16   s=1: 24/48   s=2: 84/144   s=3: 252/432   s=4: 780/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+'010'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 2/4   s=1: 8/12   s=2: 26/36   s=3: 78/108   s=4: 238/324
+   c=4  s=0: 9/16   s=1: 34/48   s=2: 109/144   s=3: 327/432   s=4: 995/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+'0110'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 0/4   s=1: 4/12   s=2: 16/36   s=3: 48/108   s=4: 152/324
+   c=4  s=0: 2/16   s=1: 20/48   s=2: 74/144   s=3: 222/432   s=4: 694/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+'01110'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 0/4   s=1: 4/12   s=2: 16/36   s=3: 48/108   s=4: 152/324
+   c=4  s=0: 0/16   s=1: 16/48   s=2: 64/144   s=3: 192/432   s=4: 611/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+'0111101'
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 1/4   s=1: 6/12   s=2: 21/36   s=3: 63/108   s=4: 195/324
+   c=4  s=0: 9/16   s=1: 34/48   s=2: 109/144   s=3: 327/432   s=4: 995/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]
+control: empty word
+   c=0  s=0: 0/1   s=1: 1/3   s=2: 4/9   s=3: 12/27   s=4: 38/81
+   c=2  s=0: 0/4   s=1: 4/12   s=2: 16/36   s=3: 48/108   s=4: 152/324
+   c=4  s=0: 3/16   s=1: 22/48   s=2: 79/144   s=3: 237/432   s=4: 737/1296
+   survivors at c=4, s=4 (continuation, w mod 3^4): [('0000', 2), ('0000', 3), ('0000', 5), ('0000', 6), ('0000', 8), ('0000', 11)]

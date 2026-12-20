@@ -1,0 +1,27 @@
+mutations:
+  P33161 with d=4 loops on 0: False
+  Q33161 with e=9 loops on 1: False ; 011111 returns: False
+  true Q33161: loops True ; 011111 returns True ; 01111 then 0 (r=4 after the isolated zero) returns: False
+  chart (33161,-6,2) instead of D=1 reaches Q33161 on 1^7: False
+least r (third run) per entry row with the tail (0^>=4 1^>=4):
+  (49,2,1) a=1 k=1: least r = 5
+  (49,2,1) a=1 k=2: least r = 4
+  (5,4,1) a=1 k=3: least r = 4
+  (4823,-8,5) a=1 k=('ge', 4): least r = 4
+  (49,2,1) a=2 k=1: least r = 4
+  (3325,-4,1) a=2 k=('ge', 2): least r = 5
+  (5,6,1) a=3 k=1: least r = 2
+  (161,-4,10) a=3 k=2: least r = 3
+  (161,-4,10) a=3 k=('ge', 4): least r = 3
+  (437,0,1) a=3 k=3: least r = 2
+  (1693,-6,10) a=('ge', 4) k=('ge', 2): least r = 4
+  (5,2,1) a=4 k=1: least r = 2
+  (4681,-4,1) a=5 k=1: least r = 4
+  (4681,-4,1) a=6 k=1: least r = 4
+  (33161,-6,1) a=('ge', 7) k=1: least r = 5
+  4033 any-history: least first one-run = 6
+least r for the short table (rest after the input word):
+  short 101 -> B: least r = 1
+  short 100 -> P437: least r = 3
+  short 110 -> P49: least r = 2
+  short 111 -> Q365: least r = 3
