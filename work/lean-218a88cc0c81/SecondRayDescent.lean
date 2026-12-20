@@ -43,20 +43,35 @@ inductive Path : ℕ → List ℕ → ℕ → Prop
   | cons {n a n' : ℕ} {v : List ℕ} {m : ℕ} :
       3 * n + 1 = 2 ^ a * n' → n' % 2 = 1 → Path n' v m → Path n (a :: v) m
 
+theorem pv_eq (N : ℕ) : padicValNat 2 N = multiplicity 2 N := Nat.padicValNat_def
+
+theorem pow_dvd_iff_pv {N : ℕ} (hN : N ≠ 0) (k : ℕ) : 2 ^ k ∣ N ↔ k ≤ padicValNat 2 N := by
+  rw [pv_eq N]
+  exact Nat.pow_dvd_iff_le_multiplicity (by decide) hN
+
 theorem step_val {n a n' : ℕ} (h : 3 * n + 1 = 2 ^ a * n') (hn' : n' % 2 = 1) :
     padicValNat 2 (3 * n + 1) = a ∧ T n = n' := by
+  have hN : 2 ^ a * n' ≠ 0 := Nat.mul_ne_zero (by positivity) (by omega)
   have hv : padicValNat 2 (3 * n + 1) = a := by
-    rw [h, padicValNat.mul (by positivity) (by omega), padicValNat.prime_pow,
-      padicValNat.eq_zero_of_not_dvd (by omega), add_zero]
+    rw [h]
+    apply le_antisymm
+    · by_contra hlt
+      have h1 : 2 ^ (a + 1) ∣ 2 ^ a * n' := (pow_dvd_iff_pv hN (a + 1)).mpr (by omega)
+      rw [pow_succ] at h1
+      have h2 : 2 ∣ n' := (Nat.mul_dvd_mul_iff_left (by positivity : 0 < 2 ^ a)).mp h1
+      omega
+    · exact (pow_dvd_iff_pv hN a).mp (dvd_mul_right _ _)
   refine ⟨hv, ?_⟩
   unfold T
   rw [hv, h, Nat.mul_div_cancel_left _ (by positivity)]
 
 theorem step_exists (n : ℕ) :
     3 * n + 1 = 2 ^ padicValNat 2 (3 * n + 1) * T n ∧ T n % 2 = 1 := by
-  have hd : 2 ^ padicValNat 2 (3 * n + 1) ∣ 3 * n + 1 := pow_padicValNat_dvd
-  have hnd : ¬ 2 ^ (padicValNat 2 (3 * n + 1) + 1) ∣ 3 * n + 1 :=
-    pow_succ_padicValNat_not_dvd (by omega)
+  have hN : 3 * n + 1 ≠ 0 := by omega
+  have hd : 2 ^ padicValNat 2 (3 * n + 1) ∣ 3 * n + 1 := (pow_dvd_iff_pv hN _).mpr le_rfl
+  have hnd : ¬ 2 ^ (padicValNat 2 (3 * n + 1) + 1) ∣ 3 * n + 1 := fun hh => by
+    have := (pow_dvd_iff_pv hN _).mp hh
+    omega
   unfold T
   generalize padicValNat 2 (3 * n + 1) = e at hd hnd ⊢
   obtain ⟨q, hq⟩ := hd
@@ -173,7 +188,7 @@ theorem ones_build : ∀ (j : ℕ) {m n X : ℕ}, n + 1 = 2 ^ j * m → X + 1 = 
     have h4 : 3 ^ (j + 1) * (2 * q) = 3 ^ j * (3 * (2 * q)) := by ring
     generalize 2 ^ j * q = P at hP h3
     rw [hP] at h1
-    refine Path.cons (n' := 3 * (2 * P) - 1) ?_ ?_ (ones_build j ?_ ?_ ?_)
+    refine Path.cons (n' := 3 * (2 * P) - 1) ?_ ?_ (ones_build j (m := 3 * (2 * q)) ?_ ?_ ?_)
     · rw [pow_one]; omega
     · omega
     · rw [h3]; omega
@@ -196,7 +211,7 @@ theorem path_of_affine : ∀ (w : List ℕ) (n M : ℕ), (∀ a ∈ w, 1 ≤ a) 
     have hdvd : 2 ^ a ∣ (3 * n + 1) * 3 ^ w.length :=
       (Nat.dvd_add_left (dvd_mul_right _ _)).mp (by rw [key]; exact dvd_mul_right _ _)
     have hdvd' : 2 ^ a ∣ 3 * n + 1 :=
-      Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.pow a w.length (by norm_num)) hdvd
+      Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.pow a w.length (by norm_num : Nat.Coprime 2 3)) hdvd
     obtain ⟨n', hn'⟩ := hdvd'
     have e : 2 ^ a * (3 ^ w.length * n' + cs w) = 2 ^ a * (2 ^ w.sum * M) := by
       rw [← key, hn']; ring
@@ -239,7 +254,7 @@ theorem second_ray_descent (u w : List ℕ) (g k Z : ℕ)
   have hX : X % 2 = 1 := odd_end hX1 hZ
   have h3 := ones_destruct (g + j) hX1
   have hdvd : 2 ^ (g + j) ∣ Z + 1 :=
-    Nat.Coprime.dvd_of_dvd_mul_left (Nat.Coprime.pow (g + j) (g + j) (by norm_num))
+    Nat.Coprime.dvd_of_dvd_mul_left (Nat.Coprime.pow (g + j) (g + j) (by norm_num : Nat.Coprime 2 3))
       (by rw [h3]; exact dvd_mul_right _ _)
   obtain ⟨m, hm⟩ := hdvd
   have hXm : X + 1 = 3 ^ (g + j) * m := by
@@ -250,7 +265,7 @@ theorem second_ray_descent (u w : List ℕ) (g k Z : ℕ)
     have he : Even (3 ^ (g + j) * m) := by
       rw [← hXm]; exact Nat.even_iff.mpr (by omega)
     rcases Nat.even_mul.mp he with h | h
-    · exact absurd h (Nat.not_even_iff_odd.mpr (Odd.pow ⟨1, rfl⟩))
+    · exact absurd h (Nat.not_even_iff_odd.mpr (Odd.pow (Nat.odd_iff.mpr rfl : Odd 3)))
     · exact Nat.even_iff.mp h
   have hmpos : 0 < m := Nat.pos_of_ne_zero (by rintro rfl; simp at hm)
   have hY1 : (Z + 1) / 2 ^ g = 2 ^ j * m := by
@@ -265,7 +280,7 @@ theorem second_ray_descent (u w : List ℕ) (g k Z : ℕ)
   have hYpath := ones_build j hYv hX' hmeven
   have hAff := affine hX2
   have hc : cs u + 3 ^ (u.length + g) = cs w + 3 ^ u.length := by
-    rw [A_eq, A_eq, ← hsum, hlen, div_left_inj' (by positivity)] at hA
+    rw [A_eq, A_eq, ← hsum, hlen, div_left_inj₀ (by positivity)] at hA
     have : ((cs u + 3 ^ (u.length + g) : ℕ) : ℚ) = ((cs w + 3 ^ u.length : ℕ) : ℚ) := by
       push_cast; linarith
     exact_mod_cast this
@@ -293,7 +308,7 @@ theorem second_ray_descent (u w : List ℕ) (g k Z : ℕ)
   have hg2 : 2 ≤ 2 ^ g := Nat.one_lt_two_pow (by omega)
   refine ⟨hYodd, by omega, by nlinarith, ?_, ?_⟩
   · rw [Nat.add_sub_cancel_left]; exact hYe.1
-  · rw [hYe.2, hMdef]
+  · first | exact hYe.2 | (rw [hYe.2, hMdef])
 
 /-! ## Test instance: `Z = 19`, `Y = 9`, `u = [3]`, `w = [2, 1]`, `k = g = 1`; both reach `11`. -/
 

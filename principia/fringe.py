@@ -154,7 +154,12 @@ def records(path: Path | None = None) -> Iterator[dict[str, Any]]:
     """Unified-index records of the fringe store (source `fringe`, local_only: never exported)."""
     from principia.litsrc.base import record
 
+    core = core_ids((path.parent if path else None) or corpus_dir())
     for oa, r in sorted(load_store(path).items()):
+        if (
+            oa in core
+        ):  # the paper has since become a core record: core wins, one record only
+            continue
         doi, ax = r.get("doi") or "", r.get("arxiv") or ""
         pre = (
             bool(re.search(r"arxiv|zenodo|preprint|ssrn", r.get("venue") or "", re.I))
@@ -681,16 +686,29 @@ def retag(
 
 
 # ------------------------------------------------------------------ CLI
-def _known(cdir: Path) -> set[str]:
-    """OpenAlex ids already in the core index or the fringe store (never re-admitted)."""
-    out = set(load_store(cdir / "fringe.jsonl"))
+def core_ids(cdir: Path) -> set[str]:
+    """Keys and OpenAlex ids of the core index (INDEX.jsonl) in `cdir`."""
     from principia import corpus_refresh as cr
 
+    out: set[str] = set()
     for k, r in cr._read_index_keys(cdir / "INDEX.jsonl").items():
         out.add(k)
         if (r.get("ids") or {}).get("oa"):
             out.add(r["ids"]["oa"])
     return out
+
+
+def _known(cdir: Path) -> set[str]:
+    """OpenAlex ids already in the core index or the fringe store (never re-admitted)."""
+    return set(load_store(cdir / "fringe.jsonl")) | core_ids(cdir)
+
+
+def prune(store: dict[str, dict[str, Any]], core: set[str]) -> list[str]:
+    """Drop fringe rows whose paper is now a core record (a later hop or seed admitted it). Returns the ids dropped."""
+    gone = sorted(k for k in store if k in core)
+    for k in gone:
+        del store[k]
+    return gone
 
 
 def report(counts: dict[str, int], rows: list[dict[str, Any]], show: int = 8) -> None:
@@ -709,11 +727,12 @@ def run_step(
         cdir, get or cached_get(), load_terms(), cap, _known(cdir)
     )
     store = load_store(cdir / "fringe.jsonl")
+    promoted = prune(store, core_ids(cdir))
     n = merge(store, rows)
     save_store(store, cdir / "fringe.jsonl")
     return (
         True,
-        f"admitted {counts['admitted']} ({n} new), rejected: links {counts['links']}, terms {counts['terms']}, core-filter {counts['core_filter']}, no metadata {counts['no_metadata']}; capped {counts['capped']}",
+        f"admitted {counts['admitted']} ({n} new), rejected: links {counts['links']}, terms {counts['terms']}, core-filter {counts['core_filter']}, no metadata {counts['no_metadata']}; capped {counts['capped']}; promoted to core {len(promoted)}",
     )
 
 

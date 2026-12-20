@@ -575,3 +575,20 @@ def test_refresh_fringe_step_writes_staged_store(root):
     ok, line = F.run_step(c, get=get)
     assert ok and line.startswith("admitted 1 (1 new)")
     assert list(F.load_store(c / "fringe.jsonl")) == ["W7"]
+
+
+def test_a_fringe_paper_that_became_core_is_one_record_and_is_pruned(tmp_path):
+    """Regression (20 Dec): a fringe row whose paper a later hop admits as core must not give two records."""
+    cdir = tmp_path / "work" / "corpus"
+    cdir.mkdir(parents=True)
+    (cdir / "INDEX.jsonl").write_text(
+        json.dumps({"key": "W1", "ids": {"oa": "W1"}}) + "\n", encoding="utf-8"
+    )
+    store = {
+        k: {"oa": k, "title": k, "fringe_of": ["W9"], "fringe_reason": "cited-by-core"}
+        for k in ("W1", "W2")
+    }
+    F.save_store(store, cdir / "fringe.jsonl")
+    assert [r["id"] for r in F.records(cdir / "fringe.jsonl")] == ["fringe:W2"]
+    assert F.prune(store, F.core_ids(cdir)) == ["W1"]
+    assert sorted(store) == ["W2"]
