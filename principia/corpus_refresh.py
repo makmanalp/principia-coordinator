@@ -1,6 +1,6 @@
 """./p corpus refresh | triage: the free (no LLM) nightly corpus refresh and the untriaged-record queue (#284).
 
-  ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--sources a,b,..] [--keep-stage]
+  ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--sources a,b,..] [--keep-stage] [--fringe]
       fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar [needs key], OSF, figshare, rStation Collatz papers (rst: new papers and versions, local store); --sources picks, one status line each)
       -> merge_fresh.py -> snow.py hop3 --since -> author refresh (no script yet: noted) -> OA fetch + ingest of
       the NEW nodes only -> build_index.py -> build_public.py -> new_digest.py -> corpus FTS -> ./p lit index --build.
@@ -10,6 +10,7 @@
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
       Writes log/corpus_refresh/<date>.json.
   ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
+  ./p corpus fringe --core | --from <id>... | --retag <id>... [--dry-run]   metadata-only fringe tier, local only (principia/fringe.py)
   ./p corpus latex run|import|status   theorem statements and constants from arXiv LaTeX (ar5iv pages; hand-fetched source archives) into latex_statements.jsonl (principia/latex_stmts.py)
   ./p corpus triage --list [--json] [--limit N]
   ./p corpus triage --mark <id...> --as done|offtopic|claims-proof [--note TEXT]
@@ -31,12 +32,12 @@ from principia import corpus, paths
 
 MIN_FREE_GB = 1.0
 TRIAGE_STATES = ("untriaged", "done", "offtopic", "claims-proof")
-SCRIPTS = ("fresh", "merge_fresh", "snow", "snow_new", "oa", "fetch", "ingest", "build_index", "build_public",
+SCRIPTS = ("fresh", "merge_fresh", "snow", "snow_new", "corerx", "oa", "fetch", "ingest", "build_index", "build_public",
            "new_digest", "extract", "ids")
 # staged data file -> the step whose success lets it be installed
 DATA = {"snow.json": "hop3", "added.tsv": "fresh", "fresh_state.json": "fresh", "INDEX.jsonl": "index",
         "graph.tsv": "index", "papers.tsv": "public", "index_public.jsonl": "public", "NEW.md": "digest",
-        "triage.json": "index"}
+        "triage.json": "index", "fringe_pool.jsonl": "hop3", "fringe.jsonl": "fringe"}  # fringe: only with --fringe
 
 
 # ------------------------------------------------------------------ triage store (work/corpus/triage.json)
@@ -252,6 +253,12 @@ def s_hop3(ctx):
     return True, f"hop3 since {since}: +{n1 - n0} nodes"
 
 
+def s_fringe(ctx):
+    """Core fringe (#260, principia/fringe.py) into the staged fringe.jsonl; local only, installed only when this step is on."""
+    from principia import fringe
+    return fringe.run_step(ctx.cor, get=getattr(ctx, "fringe_get", None))
+
+
 def s_authors(ctx):
     return True, "skipped: no author-refresh script exists yet (authors.tsv is read-only here)"
 
@@ -429,7 +436,8 @@ def s_tagged(ctx):
     return tagged_post.nightly(ctx.root, ctx.today, list(ctx.new_keys))
 
 
-def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None):
+def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None,
+            fringe=False, fringe_get=None):
     """Run the nightly refresh. Returns the summary dict (also written to log/corpus_refresh/<today>.json)."""
     root = Path(root)
     today = today or datetime.date.today().isoformat()
@@ -470,6 +478,8 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         print("  hop3 candidates now: " + (out.strip().splitlines()[0] if out.strip() else f"rc={rc}"))
         n_un = sum(1 for e in store.values() if isinstance(e, dict) and e.get("state") == "untriaged")
         print(f"  triage.json: {len(store)} entries, {n_un} untriaged")
+        if fringe:
+            print("  fringe (--fringe): " + fringe_dry_run(root / "work" / "corpus"))
         summary["dry_run_plan"] = plan
         return summary
     base = tmp_base or tempfile.gettempdir()
@@ -489,6 +499,9 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 continue
             ok = step(ctx, name, fn)
         step(ctx, "authors", s_authors, hard=False)
+        if ok and fringe:
+            ctx.fringe_get = fringe_get
+            step(ctx, "fringe", s_fringe, hard=False)
         if ok:
             step(ctx, "fetch", s_fetch, hard=False)
             step(ctx, "ingest", s_ingest, hard=False)
@@ -543,17 +556,30 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     return summary
 
 
+def fringe_dry_run(cdir, get=None):
+    """Sizes of the core fringe from the cache only (no network): what the step would admit, and what it cannot judge yet."""
+    from principia import fringe
+    try:
+        rows, c = fringe.core_fringe(cdir, get or fringe.cached_get(offline=True), fringe.load_terms(), fringe.MAX_DEFAULT,
+                                     fringe._known(cdir))
+    except (OSError, ValueError) as e:
+        return f"cannot measure: {e}"
+    return (f"would admit {c['admitted']} of {c['candidates']} candidates (rejected: links {c['links']}, terms {c['terms']}, "
+            f"core-filter {c['core_filter']}; no cached metadata {c['no_metadata']}, <= {c['api_calls_max']} API calls to judge them; capped {c['capped']})")
+
+
 def refresh_main(argv):
     ap = argparse.ArgumentParser(prog="principia corpus refresh")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--since", metavar="YYYY-MM-DD")
     ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst)")
     ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
+    ap.add_argument("--fringe", action="store_true", help="also run the core-fringe step (#260; off by default, local only)")
     a = ap.parse_args(argv)
     root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
-    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources)
+    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources, fringe=a.fringe)
     return 1 if s.get("refused") or s.get("failed") else 0
 
 
@@ -569,6 +595,9 @@ def main(argv=None):
     if av and av[0] == "seed":
         from principia import corpus_seed
         return corpus_seed.main(av[1:])
+    if av and av[0] == "fringe":
+        from principia import fringe
+        return fringe.main(av[1:])
     if av and av[0] == "latex":
         from principia import latex_stmts
         return latex_stmts.main(av[1:])

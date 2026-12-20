@@ -1,0 +1,26 @@
+# Adjacent-field terms for the corpus fringe tier (#260; principia/fringe.py). One case-insensitive regex per line;
+# a work matches when its title or abstract matches any line. '#' starts a comment. Edit freely: no code change needed.
+# -- neighbours of the Collatz literature (#260 spec)
+linear forms? in (?:the )?logarithms
+\bbaker'?s (?:theorem|method|bound)
+\b2-adic|\bdyadic\b|\bp-adic|\b3-adic
+\b(?:x|times|×)\s*2\s*(?:x|times|×)\s*3\b|furstenberg
+mahler'?s? (?:z-numbers?|problem|3/2)|z-numbers?|powers of 3/2|\(3/2\)\^n|fractional parts? of \(?3/2
+3x mod 1|mod(?:ulo)? one|equidistribut
+\bergodic\b|mixing
+\bcycles?\b.*\b(?:iterat|map)
+generali[sz]ed (?:collatz|syracuse)|\b\d+\s*[xn]\s*[+-]\s*\d+ (?:problem|map|conjecture|function)
+(?:residue[- ]class[- ]wise|periodically linear|affine) (?:map|function)s?
+\bconway\b.*\b(?:fractran|undecidab)|undecidab
+digit(?:al)? expansions?|base[- ]?(?:2|3) (?:digit|expansion)|beta[- ]expansion
+diophantine approximation|continued fractions?|irrationality (?:exponent|measure)
+s-unit|exponential diophantine|pillai|catalan'?s (?:conjecture|equation)
+automatic sequences?|morphic|substitutive|thue.?morse|rudin.?shapiro
+random walks?|branching process|renewal theor|kesten
+# -- neighbours of the ATG / Hankel / rigidity seeds (20 Dec)
+tensor rank|asymptotic (?:spectrum|rank)|strassen|quantum functionals?|support functionals?
+matrix multiplication exponent|\bomega\b.*matrix multiplication
+hankel (?:determinant|matri)|toeplitz|pad[eé] approximant|pad[eé] approximation
+matrix rigidity|\brigid(?:ity)?\b.*matri|kronecker products?|circulant
+linear complexity|apwenian|paperfolding
+skolem.?mahler.?lech|linear recurrence sequences?

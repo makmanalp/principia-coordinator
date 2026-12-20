@@ -1,0 +1,30 @@
+# The 27 non-Collatz papers hand-seeded on 20 Dec (ATG / Hankel / matrix rigidity; ./p corpus seed). Seeds for
+# ./p corpus fringe --from-file and candidates for the reversible --retag (coordinator decides; not run).
+# id<TAB>OpenAlex id<TAB>short title
+1711.10764	W2774921358	On the Nth linear complexity of automatic sequences
+1406.1587	W1524178053	A Combinatorial Proof of the Non-Vanishing of Hankel Determinants of the Thue-Mo
+1806.08729	W2964040009	On the regularity of the Hankel determinant sequence of the characteristic seque
+2008.12160	W3090185765	Perfect linear complexity profile and apwenian sequences
+1704.03539	W2605437294	Orthogonal polynomials and Smith normal form
+math/0510583	W1992173352	A Skolem–Mahler–Lech theorem in positive characteristic and finite automata
+2411.15789	W4411320012	Asymptotic Tensor Rank Is Characterized by Polynomials
+1709.07851	W2759518176	Universal points in the asymptotic spectrum of tensors
+1609.07476	W2524409436	Asymptotic tensor rank of graph tensors: beyond matrix multiplication
+1603.03964	W2297982685	Entanglement Distillation from Greenberger–Horne–Zeilinger Shares
+2412.07092	W4405254920	Linear and Sublinear Diversities
+2601.21553	W7126152469	Strassen's support functionals coincide with the quantum functionals
+2610.18914	W7221137133	Polynomial Separation of a Shared Tensor Leg and Matrix Multiplication in Arbitr
+2611.38525	W7241984255	Asymptotic Spectral Geometry and the Complexity of Tensors
+1605.08998	W2413001059	Optimal Scalar Linear Index Codes for One-Sided Neighboring Side-Information Pro
+1503.02797	W1834698858	Hankel Determinants, Padé Approximations, and Irrationality Exponents
+2109.05415	W3199786851	On the rank of Hankel matrices over finite fields
+2008.04518	W3048502196	Finding both, the continued fraction and the Laurent series expansion of golden 
+2009.09460	W3087231548	Recent Progress on Matrix Rigidity -- A Survey
+1611.05558	W2951584666	Probabilistic Rank and Matrix Rigidity
+1902.07334	W2965353432	Fourier and Circulant Matrices Are Not Rigid
+1708.01646	W2742203643	Matrix rigidity and the Croot-Lev-Pach lemma
+2103.05631	W3135025487	Improved Upper Bounds for the Rigidity of Kronecker Products
+math/0703648	W2006090044	A probabilistic representation of constants in Kesten’s renewal theorem
+2102.11992	W3132857214	Kronecker Products, Low-Depth Circuits, and Matrix Rigidity
+2212.03619	W4310924696	Attainable measures for certain types of $p$-adic Duffin-Schaeffer sets
+2101.05251	W3120265492	Simultaneous p-adic Diophantine approximation

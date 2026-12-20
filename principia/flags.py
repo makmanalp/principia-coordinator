@@ -81,6 +81,7 @@ FLAGS = [
     _c("PRINCIPIA_CORPUS_FTS", str, None, "path of the corpus body index fts.sqlite", "principia/corpus_fts.py", added="2026-12-14"),
     _c("PRINCIPIA_CORPUS_AUTOBUILD", bool, True, "build the corpus FTS index on first use (0 turns it off)", "principia/corpus.py", added="2026-12-15"),
     _c("PRINCIPIA_LATEX_STATEMENTS", str, None, "latex_statements.jsonl store to overlay on the corpus (default: next to the index; 0 turns it off)", "principia/latex_stmts.py", added="2026-12-19"),
+    _c("PRINCIPIA_CORPUS_FRINGE", str, None, "corpus fringe store fringe.jsonl (tests and custom corpora)", "principia/fringe.py", added="2026-12-20"),
     _c("PRINCIPIA_CARDS", str, None, "result cards file", "principia/cards.py", added="2026-12-15"),
     _c("PRINCIPIA_SEEN", str, None, "seen-papers file ('' or '0' turns it off)", "principia/litsrc/seen.py", added="2026-12-17"),
     _c("PRINCIPIA_NOTES_CACHE", str, None, "fetched-notes cache dir", "principia/internal_prior.py", added="2026-12-15"),

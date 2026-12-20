@@ -246,6 +246,8 @@ def public_record(row, links, key_terms=None, cidmap=None):
         if src == "rst" and row["url"]:
             rec["url"] = row["url"]
         return rec
+    if src == "fringe":
+        return None  # the corpus fringe tier is local only for now (#260; publishing it is a separate decision)
     if row["local_only"] and src not in ("stacks", "notes", "parts", "missing"):
         return None  # corpus statements from full text (and anything else marked local_only)
     if src == "corpus" and kind != "work":
@@ -489,6 +491,8 @@ def scan(path):
                 bad.append(f"{where}: text from a metadata-only source")
             if src == "corpus" and (r.get("kind") != "work" or "#" in rid):
                 bad.append(f"{where}: extracted statement")
+            if src == "fringe" or (r.get("extra") or {}).get("tier") == "fringe":
+                bad.append(f"{where}: corpus fringe record (local only, #260)")
             if src == "notes" and len(r.get("title") or "") > NOTE_TITLE_MAX:
                 bad.append(f"{where}: note title longer than {NOTE_TITLE_MAX}")
             bk = set(r.get("extra") or {}) - EXTRA_OK

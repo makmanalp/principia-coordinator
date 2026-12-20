@@ -20,7 +20,7 @@ def new_candidates(nodes,done,A,since):
     datetime.date.fromisoformat(since)
     out=[]
     for o,w in nodes.items():
-        if not o.startswith('W'): continue
+        if not o.startswith('W') or w.get('tier','core')=='fringe': continue  # fringe is never expanded
         d=first_seen(dict(w,oa=o),A)
         if d and d>=since and not any(p+o in done for p in ('h1:','h2:','h3:')): out.append(o)
     return sorted(out)

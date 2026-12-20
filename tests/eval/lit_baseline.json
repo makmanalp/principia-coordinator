@@ -266,6 +266,11 @@
 "scope": "local",
 "query": "Terras 1976 stopping time problem on the positive integers"
 },
+"local:044f4d6f5d": {
+"rank": 1,
+"scope": "local",
+"query": "2-adic Collatz map ergodic conjugacy"
+},
 "local:060943840a": {
 "rank": 1,
 "scope": "local",
@@ -320,6 +325,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Artin-Rees lemma Lean"
+},
+"local:22e5324105": {
+"rank": 0,
+"scope": "local",
+"query": "matrix rigidity Hankel tier:fringe"
 },
 "local:257995ff9a": {
 "rank": 1,
@@ -452,7 +462,7 @@
 "query": "dyadic case of Erdős similarity conjecture"
 },
 "local:4faaaded1e": {
-"rank": 1,
+"rank": 2,
 "scope": "local",
 "query": "tao collatz paper"
 },
@@ -561,6 +571,11 @@
 "scope": "local",
 "query": "AxiomProver Lean proof lower density zero 2x+1 3x+1 6x+1"
 },
+"local:8590824ca1": {
+"rank": 1,
+"scope": "local",
+"query": "Collatz conjecture cycles linear forms in logarithms"
+},
 "local:8744c1506c": {
 "rank": 1,
 "scope": "local",
@@ -645,6 +660,11 @@
 "rank": 1,
 "scope": "local",
 "query": "I solved the Collatz problem"
+},
+"local:b01b52247a": {
+"rank": 1,
+"scope": "local",
+"query": "Hankel Padé irrationality exponents"
 },
 "local:b1ff9d3b8e": {
 "rank": 1,

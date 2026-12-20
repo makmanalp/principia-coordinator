@@ -1582,3 +1582,5 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | salagean2005-kerror | Salagean. On the computation of the linear complexity and the k-error linear complexity of binary sequences with period a power of two. IEEE Trans. Inform. Theory 51(3) 2005 (author's repository copy) | yes | stub |
 | arxiv-1512.08904 | Fan, Fan, Liao, Shi. Fuglede's conjecture holds in Q_p. arXiv:1512.08904 | yes | stub |
 | arxiv-1511.06404 | Fan, Fan. Bounded tiles in Q_p are compact open sets. arXiv:1511.06404 | yes | stub |
+| arxiv-2612.21913 | Pengbin Feng (2026) Arithmetic Tensor Geometry and the Cost of Sharing Information; arXiv:2612.21913 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2612.00887 | Leonidas Askianakis (2026) Recombining earlier mathematics in an AI-assisted proof: The Alpöge-Claude Lean proof of the Riemann hypothesis; arXiv:2612.00887 [corpus snowball, abstract-level only] | yes | stub |

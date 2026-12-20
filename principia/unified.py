@@ -65,9 +65,9 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in flags.get("PRINCIPIA_UNIFIED_TUNE").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL") and v:
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL", "FRINGE_W") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing", "fringe")
 STUB_SOURCES = ("parts", "missing")  # metadata-only graph nodes: in no search table, hidden from results unless asked for
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
@@ -367,6 +367,7 @@ TEMPLATE_RE = re.compile(r"^(Find the missing step|Formalize a claim|Resolve the
                          r"Support audit|Adversarial audit|Check the claims|Outside news|Poller monitor|Historian \d|"
                          r"Audit \(Big Proof\))", re.I)
 TEMPLATE_W = 0.4
+from principia.fringe import FRINGE_W  # noqa: E402  fringe hits score x this (value and measured reason: principia/fringe.py)
 PA_CAP = 2
 PA_TOP = 10
 HQ_K = 300  # second candidate pool: best keyword matches among the high-quality papers (HQ_SQL), merged before reranking
@@ -902,6 +903,10 @@ class Builder:
             from principia import partstubs
 
             return list(partstubs.records())
+        if name == "fringe":  # metadata-only neighbours of the corpus, local only (principia/fringe.py, #260)
+            from principia import fringe
+
+            return list(fringe.records())
         if name == "missing":  # papers we lack, as stubs: yield to any record already carrying one of their ids
             from principia import missing
 
@@ -1468,6 +1473,13 @@ class Index:
             where.append("r.source <> 'parts'")  # part stubs are graph nodes, not search results, unless asked for
         if "missing" not in _csv(f.get("source")):
             where.append("r.source <> 'missing'")  # so are the stubs of papers we lack
+        from principia import fringe  # the tier is defined there: a fringe record is one of its source
+        for key, neg in (("tier", False), ("not_tier", True)):
+            for t in _csv(f.get(key)):
+                if t not in fringe.TIERS:
+                    continue
+                where.append("r.source " + ("=" if (t == fringe.FRINGE) != neg else "<>") + " ?")
+                args.append(fringe.SOURCE)
         tr = _csv(f.get("trust"))
         if tr:
             where.append("(" + " OR ".join("r.trust LIKE ?" for _ in tr) + ")")
@@ -1740,6 +1752,8 @@ class Index:
         for ts, rowid in scored:
             r = qrows[rowid]
             w = 1 + LEAN_INTENT if lean_q and (r["kind"] == "formal" or r["subkind"] == "lean-file") else 1
+            if r["source"] == "fringe":  # the fringe tier (principia/fringe.py) ranks below core
+                w *= FRINGE_W
             tw = TEMPLATE_W if tmpl_on and r["source"] == "notes" and TEMPLATE_RE.match(r["title"] or "") else 1.0
             res.append((w * tw * ts * (1 + qw * (self.quality_of(r) - 0.5))
                         * (1.0 if named and names_it(r["title"], named) else demotion(r["signals"])), ts, r))
@@ -1915,6 +1929,9 @@ class Index:
             h["doi"] = ids["doi"][0]
         if ids.get("arxiv"):
             h["arxiv"] = ids["arxiv"][0]
+        if r["source"] == "fringe":  # principia/fringe.py: the tier and what it hangs off
+            ex = json.loads(r["extra"] or "{}")
+            h.update(tier="fringe", fringe_of=ex.get("fringe_of") or [], fringe_reason=ex.get("fringe_reason"))
         if r["parent"] and r["parent"] != r["id"] and r["kind"] == "statement":
             row = self.db.execute("SELECT title, source FROM records WHERE id=?", (r["parent"],)).fetchone()
             if row:
@@ -1980,6 +1997,9 @@ def fmt_hit(h, width=120):
         line += "  !! " + "; ".join(h["red_flags"])
     if (h.get("signals") or {}).get("triage") == "untriaged":
         line += "  ~ untriaged (new, not yet reviewed)"
+    if h.get("tier") == "fringe":
+        fo = h.get("fringe_of") or []
+        line += f"  ~ fringe ({h.get('fringe_reason') or '?'}; of {', '.join(fo[:4])}{f' +{len(fo) - 4}' if len(fo) > 4 else ''})"
     out = [line]
     if h.get("snippet"):
         out.append(f"    {h.get('snippet_label') or 'match'}: {h['snippet'][:300]}")

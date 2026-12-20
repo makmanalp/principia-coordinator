@@ -76,6 +76,7 @@ REGISTRY = {
     "fts": ("work/corpus/fts.sqlite", "PRINCIPIA_CORPUS_FTS", "data", "?corpus body index (built on first use)"),
     "internal_db": ("work/prior-sweep/internal.sqlite", "PRINCIPIA_INTERNAL_DB", "data", "?old prior engine's notes index"),
     "index": ("work/corpus/INDEX.jsonl", "PRINCIPIA_CORPUS_INDEX", "sparse", "prior-art corpus index"),
+    "fringe": ("work/corpus/fringe.jsonl", "PRINCIPIA_CORPUS_FRINGE", "data", "?corpus fringe tier (local only, principia/fringe.py)"),
     "cards": ("work/result-cards/cards.jsonl", "PRINCIPIA_CARDS", "sparse", "?result cards"),
     "library": ("work/library", "PRINCIPIA_CORPUS_LIBRARY", "data", "paper library (text.txt files)"),
     "notes_cache": ("log/notes_cache", "PRINCIPIA_NOTES_CACHE", "data", "?fetched Principia notes"),

@@ -6,6 +6,7 @@
   author:name         an author's name contains it
   year:2020  year:2000-2010  year:2000..  year:..1990      publication years
   source:stacks  kind:formal  type:lemma  status:open  trust:refereed    the same filters as --source/--kind/--type
+  tier:fringe  tier:core  -tier:fringe    the corpus tier (fringe = metadata-only neighbours of the corpus)
 
 A query without any operator comes back unchanged (the same string, no filters added), so unquoted queries rank as before.
 A `-` counts as an operator only at a word start followed by a letter or a quote ("-adic" is one, "p-adic", "3x-1", "-5" are
@@ -15,7 +16,7 @@ import re
 from typing import Any
 
 QUOTES = '"“”„«»'
-FIELDS = {"title", "author", "year", "source", "kind", "type", "status", "trust"}
+FIELDS = {"title", "author", "year", "source", "kind", "type", "status", "trust", "tier"}
 _PAT = re.compile(r'(?P<neg>(?<!\S)-)?(?:(?P<field>[a-z]+):)?(?:["“„«](?P<q>[^"“”„«»]*)["”»]|(?P<w>[^\s"“”„«»]+))')
 _YEAR = re.compile(r"^(\d{4})?(?:\s*(?:\.\.|-|–)\s*(\d{4})?)?$")
 
@@ -79,6 +80,9 @@ def parse(q: str) -> Ops:
                 o.filters["years"] = (lo, hi)
                 continue
             keep.append(raw)
+            continue
+        if field == "tier" and text:  # tier:fringe, tier:core, -tier:fringe (a fringe record is a metadata-only neighbour)
+            o.filters["not_tier" if neg else "tier"] = text.lower()
             continue
         if field in ("source", "kind", "type", "status", "trust") and text:
             o.filters[field] = text.lower()
