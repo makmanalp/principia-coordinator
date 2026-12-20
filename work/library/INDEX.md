@@ -1573,3 +1573,6 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | arxiv-2102.11992 | Alman | yes | stub |
 | arxiv-2212.03619 | Mathias Løkkegaard Laursen (2023) Attainable measures for certain types of $p$-adic Duffin-Schaeffer sets; arXiv:2212.03619 [corpus snowball, abstract-level only] | yes | stub |
 | arxiv-2101.05251 | Victor V. Beresnevich, Jeremy Levesley, Benjamin N. Ward (2023) Simultaneous p-adic Diophantine approximation; arXiv:2101.05251 [corpus snowball, abstract-level only] | yes | stub |
+| meidl-niederreiter2002-kerror | Meidl, Niederreiter. Linear complexity, k-error linear complexity, and the discrete Fourier transform. J. Complexity 18 (2002) 87-103. doi:10.1006/jcom.2001.0621 | yes | stub |
+| stamp-martin1993-kerror | Stamp, Martin. An algorithm for the k-error linear complexity of binary sequences with period 2^n. IEEE Trans. Inform. Theory 39(4) 1993 (author preprint copy) | yes | stub |
+| goldreich-tal2018-toeplitz | Goldreich, Tal. Matrix rigidity of random Toeplitz matrices. computational complexity 27 (2018) 305-350 (publisher abstract page only; ECCC TR15-079) | yes | stub |
