@@ -1,0 +1,49 @@
+== Section 1: exact A (lead-coefficient rule) ==
+HLScopePrice descent/mixed/highLow n>=2 A=33/32 ~1.031250  K:FAIL  28/27-weighted:PASS (mt) | mt
+highLow n=0 (a1=T^2 m)             A=3/4 ~0.750000  K:PASS  28/27-weighted:PASS (any) | any
+highLow n=1 (a2=T^5 m)             A=27/32 ~0.843750  K:PASS  28/27-weighted:PASS (any) | any
+short_packet n=0 (T^(3n+2) m)      A=3/4 ~0.750000  K:PASS  28/27-weighted:PASS (any) | any
+short_packet n=1 (T^(3n+2) m)      A=27/32 ~0.843750  K:PASS  28/27-weighted:PASS (any) | any
+short_packet n=2 (T^(3n+2) m)      A=243/256 ~0.949219  K:PASS  28/27-weighted:PASS (any) | any
+SignedPacketRuns.wide_descent      A=1693/2048 ~0.826660  K:PASS  28/27-weighted:PASS (ty) | ty
+SignedPacketRuns.short_descent     A=1971/2048 ~0.962402  K:PASS  28/27-weighted:PASS (any) | m always tagged
+SignedPacketRuns.free_zero n=3     A=1095/2048 ~0.534668  K:PASS  28/27-weighted:PASS (any) | m always tagged
+SignedPacketRuns.free_zero n=4     A=9855/16384 ~0.601501  K:PASS  28/27-weighted:PASS (any) | m always tagged
+SignedPacketRuns.free_zero n=5     A=88695/131072 ~0.676689  K:PASS  28/27-weighted:PASS (any) | m always tagged
+SignedPacketRuns.free_zero n=6     A=798255/1048576 ~0.761275  K:PASS  28/27-weighted:PASS (any) | m always tagged
+SignedPacketRuns.free_zero n=7     A=7184295/8388608 ~0.856435  K:PASS  28/27-weighted:PASS (any) | m always tagged
+SignedPacketRuns.free_zero n=8     A=64658655/67108864 ~0.963489  K:PASS  28/27-weighted:PASS (any) | m always tagged
+Separated.short_start n=3          A=26351893475/34359738368 ~0.766941  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=4          A=237167041275/274877906944 ~0.862809  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=5          A=2134503371475/2199023255552 ~0.970660  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=6          A=6403510114425/8796093022208 ~0.727995  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=7          A=57631591029825/70368744177664 ~0.818994  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=8          A=518684319268425/562949953421312 ~0.921368  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=9          A=1556052957805275/2251799813685248 ~0.691026  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=10         A=14004476620247475/18014398509481984 ~0.777405  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=11         A=126040289582227275/144115188075855872 ~0.874580  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=12         A=1134362606240045475/1152921504606846976 ~0.983903  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=13         A=3403087818720136425/4611686018427387904 ~0.737927  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=14         A=30627790368481227825/36893488147419103232 ~0.830168  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.short_start n=15         A=275650113316331050425/295147905179352825856 ~0.933939  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.signed_start d=18,n=16 (max) A=28780489241/34359738368 ~0.837622  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated.signed_start d=16,n=18 (max) A=28780489241/34359738368 ~0.837622  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Separated restart n=17,k=21 (max)  A=4319797036297102041526957161/4951760157141521099596496896 ~0.872376  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Filters.uniform d=2 L=21 n=54 (max) A=32187851237295641321/38685626227668133590597632 ~0.000001  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Filters.uniform d=6 L=13 n=34 (max) A=1837795016681/9007199254740992 ~0.000204  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Filters.uniform d=8 L=12 n=32 (max) A=241073699041/562949953421312 ~0.000428  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+Filters.uniform8 n=26              A=1412291029253761/2251799813685248 ~0.627183  K:PASS  28/27-weighted:PASS (any) | y%8=7 untagged
+no_reversed_spans (29,46,29,46)    A=4832455386781772153411527273/4951760157141521099596496896 ~0.975907  K:PASS  28/27-weighted:FAIL (ty) | ty
+no_reversed_spans (41,65,41,65)    A=1345792872870856863482101488746043569737/1361129467683753853853498429727072845824 ~0.988732  K:PASS  28/27-weighted:FAIL (ty) | ty
+filtered_descent cases with A > 27/28 (visitor untagged, so still PASS): 29 [(0.9991606668994607, 8, 7, 116, 142), (0.9987973661982014, 6, 7, 147, 178), (0.9960313801508428, 2, 11, 178, 217)]
+33/32 < 28/27: True  (29,46) A >= 32/33: True
+== Section 2: endpoint-score ratios at matched clocks ==
+highLow trial 0: m tagged=True W tagged=False ratio=1.031250000 target 1.031250000
+highLow trial 1: m tagged=True W tagged=False ratio=1.031250000 target 1.031250000
+highLow trial 2: m tagged=True W tagged=False ratio=1.031250000 target 1.031250000
+wide trial 0: m tagged=True y tagged=False ratio=0.826660156 target 0.826660156
+wide trial 1: m tagged=True y tagged=False ratio=0.826660156 target 0.826660156
+wide trial 2: m tagged=True y tagged=False ratio=0.826660156 target 0.826660156
+== Section 3: reversed-span witness (h,a,r,b)=(29,46,29,46) ==
+no witness found
+exit 0
