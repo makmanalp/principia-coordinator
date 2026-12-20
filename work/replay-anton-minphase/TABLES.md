@@ -786,3 +786,21 @@ Certified phases <= edge 53; tied phases 3; with a consecutive certified run to 
 - kstar(7) at tied phases: min 4, median 8, never within the run 0; histogram (smallest) k=4:1, k=8:1, k=10:1. Untied phases: min 3, median 8 (of 28).
 
 Closest crossings (offset, n_i, k, cost(i,k-1) -> cost(i,k)): (-34, 597551, 9, 1.426->4.752); (-14, 2571, 8, 5.583->8.493); (-14, 2571, 7, 3.036->5.583); (-34, 597551, 10, 4.752->8.553)
+
+### cost(i, m+1) at tied pairs (svenullrich n-5db86a55b3, n-946c1706f5): coordinator rerun, 20 Dec
+
+`tiecost.py` now also reports cost(i, m+1), one odd step past the merge (column `cm1`). Computed, not Lean.
+
+| root (q=3) | pairs with m+1 certified | <= 109/27 | <= 13/3 | min cost(i, m+1) (offset, pair, m) |
+|---|---|---|---|---|
+| 1 (B=1e8) | 531 | 0 | 0 | 4.895 (-25, 593~595, m=6) |
+| 7 (B=1e7) | 68 | 0 | 0 | 5.646 (-20, 1063~1065, m=9) |
+| 19 (B=1e7) | 153 | 0 | 0 | 5.168 (-178, 8942417~8942419, m=7) |
+| 31 (B=1e7) | 87 | 0 | 0 | 5.272 (-76, 182609~182611, m=8) |
+
+The two borderline pairs (cost(i, m) <= 109/27):
+- root 19, offset -142, 2339729~2339731, m=4: cost(i,m)=3.988, cost(i,m+1)=6.095.
+- root 7, offset -6, 305~307, m=3: cost(i,m)=3.593. The m+1 window runs past the root, so it is not certified (cut).
+
+Controls (normalised with 1/q): q=5 orbit of 7 has 2 of 75 pairs <= 109/27 at m+1 (2.697 at -79, 168423~168425; 4.035 at -100, 1591659~1591661). q=7 has 3 pairs, all large. So the m+1 bound is 3-specific in this data.
+Since no q=3 pair has cost(i, m+1) <= 13/3, the conditional in n-946c1706f5 (digits 2111, then later unit ties) is never triggered in these trees.

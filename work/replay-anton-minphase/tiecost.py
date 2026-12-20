@@ -153,7 +153,8 @@ def analyse(path: str) -> None:
                 m = merge_odd(q, pts[a], pts[c])
                 cm = ce[m - 1] if 0 < m <= len(ce) else None
                 cm4 = ce[m + 3] if m + 4 <= len(ce) else None
-                pairs.append((m, cm, cm4, pts[a], pts[c]))
+                cm1 = ce[m] if m + 1 <= len(ce) else None
+                pairs.append((m, cm, cm4, pts[a], pts[c], cm1))
         lines.append((b, reach, ce[-1], cr[-1], ks, pairs))
 
     full = [x for x in lines if x[1] == edge]
@@ -206,24 +207,39 @@ def analyse(path: str) -> None:
         f"| (tied pairs: {len(allp)}; merge odd count m min/max "
         f"{min(p[0] for p in allp)}/{max(p[0] for p in allp)}) | | | |"
     )
-    for idx, lab in (
-        (1, "cost(i, m), m = odd steps to merge, per tied pair"),
-        (2, "cost(i, m+4), per tied pair"),
+    for idx, lab, off in (
+        (1, "cost(i, m), m = odd steps to merge, per tied pair", 0),
+        (5, "cost(i, m+1), per tied pair (svenullrich n-5db86a55b3)", 1),
+        (2, "cost(i, m+4), per tied pair", 4),
     ):
-        v = [p[1] if idx == 1 else p[2] for p in allp]
-        ok = [
-            (c, p, x[0])
-            for x in lines
-            for p in x[5]
-            if (c := p[1] if idx == 1 else p[2]) is not None
-        ]
+        v = [p[idx] for p in allp]
+        ok = [(c, p, x[0]) for x in lines for p in x[5] if (c := p[idx]) is not None]
         if not ok:
             print(f"| {lab} | none in range | | |")
             continue
         mn = min(ok, key=lambda t: t[0])
-        k = mn[1][0] + (4 if idx == 2 else 0)
+        k = mn[1][0] + off
         print(
             f"| {lab} | {bucket(v)} | {fmt(mn[0])} | ({mn[2]}, {mn[1][3]}~{mn[1][4]}, {k}, {fmt(mn[0])}) |"
+        )
+    m1 = [(p[5], p, x[0]) for x in lines for p in x[5] if p[5] is not None]
+    t133 = Fraction(13, 3)
+    print(
+        f"\ncost(i, m+1): {sum(1 for c, _, _ in m1 if c <= THETAS['109/27'])} of {len(m1)} pairs <= 109/27, "
+        f"{sum(1 for c, _, _ in m1 if c <= t133)} <= 13/3"
+    )
+    for c, p, b in sorted(m1, key=lambda t: t[0])[:5]:
+        print(
+            f"  low m+1: offset {b}, pair {p[3]}~{p[4]}, m={p[0]}, cost(i,m)={fmt(p[1]) if p[1] is not None else '-'}, cost(i,m+1)={fmt(c)}"
+        )
+    for p, b in [
+        (p, x[0])
+        for x in lines
+        for p in x[5]
+        if p[1] is not None and p[1] <= THETAS["109/27"]
+    ]:
+        print(
+            f"  borderline (cost(i,m) <= 109/27): offset {b}, pair {p[3]}~{p[4]}, m={p[0]}, cost(i,m)={fmt(p[1])}, cost(i,m+1)={fmt(p[5]) if p[5] is not None else 'cut'}"
         )
     print()
     for t in THETAS:
