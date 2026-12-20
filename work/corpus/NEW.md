@@ -1,8 +1,8 @@
 # New in the corpus, by week
 
-Generated 2026-12-20 by `work/corpus/new_digest.py` (2824 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-20 by `work/corpus/new_digest.py` (2833 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-14 (179 papers; 29 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (179 papers; 38 more without a Collatz-type term in title or abstract not listed)
 
 - **Unconditional 93.18% Mellin Conductor-Shell Bit-Clearance, Positive-Offset Cycle Ballot-Exit & Residue Dictionary, Unified Ballot-Cone Collatz Reductions, Tao Natural-Density-One & Harmonic Convergence, and a 247-Entry Formal Barrier Atlas: Lean 4 Formalisation and Consolidated Manuscripts** — Pang, Ignatius (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25404243](https://doi.org/10.5281/zenodo.25404243)  *preprint + machine-checked artifacts*
   collatz-lean4-draft-manuscripts provides standalone, self-contained Lean 4 ( v4.36.0 ) formalisation extracts and exact Python/SymPy/Rust verification suites distilled from collatz-lean4-verified .

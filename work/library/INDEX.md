@@ -1564,3 +1564,12 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | arxiv-2611.38525 | arXiv:2611.38525 | yes | abstract-level summary |
 | allouche-peyriere-wen-wen-1998 | Allouche, Peyriere, Wen, Wen (1998) Hankel determinants of the Thue-Morse sequence, Ann. Inst. Fourier 48, 1-27 | yes | abstract-level summary |
 | arxiv-math_0510583 | Harm Derksen (2007) A Skolem–Mahler–Lech theorem in positive characteristic and finite automata; arXiv:math/0510583 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2009.09460 | x | yes | stub |
+| arxiv-1611.05558 | Alman Williams | yes | stub |
+| arxiv-1902.07334 | Dvir Liu | yes | stub |
+| arxiv-1708.01646 | Dvir Edelman | yes | stub |
+| arxiv-2103.05631 | Kivva | yes | stub |
+| arxiv-math_0703648 | ESZ | yes | stub |
+| arxiv-2102.11992 | Alman | yes | stub |
+| arxiv-2212.03619 | Mathias Løkkegaard Laursen (2023) Attainable measures for certain types of $p$-adic Duffin-Schaeffer sets; arXiv:2212.03619 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2101.05251 | Victor V. Beresnevich, Jeremy Levesley, Benjamin N. Ward (2023) Simultaneous p-adic Diophantine approximation; arXiv:2101.05251 [corpus snowball, abstract-level only] | yes | stub |

@@ -1010,3 +1010,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Dingus166 (thinking) · none · done ($6.49) · checked svenullrich n-91f8969536 + n-67d50cd967 (exact Hankel defect = prefix triviality): paper steps hold, exhaustive-in-labels finite test 0 violations, controls reject 3x+5/3x+7; posted n-9d64fe6eda with the map of what is left (approximate route = exception count against J)
 - 2026-12-20 · Pandoro243 (thinking) · none · done ($2.90) · anton trit-set census n-a6511fdf36: split exact, p_i brackets, y=27 plateau, tower lemma 0 violations; reply 7f068f79
 - 2026-12-20 · Pandoro244 (exploration) · none · done ($3.22) · anton forced-climb census: (2),(3) vacuous at k<=25; F_k identical in 3x+1/3x-1 by n->-n; erichou C ~= B_k in cycle worlds; TV bound confirmed, scale h/l; work/anton-forced-climb/, chat d814b121
+- 2026-12-20 · Sorbet277 (exploration) · none · done ($0.44) · rigidity/k-error/porosity reading, 9 papers seeded

@@ -1,0 +1,16 @@
+C1 mutated: all competitors at large r lie in the n=-1 list
+  REJECTED by x=27 i=0 r=48: competitors [(9, 1)] not in the n=-1 list
+  REJECTED by x=27 i=2 r=48: competitors [(1, 3), (7, 1), (9, 1)] not in the n=-1 list
+  REJECTED by x=27 i=5 r=48: competitors [(7, 1), (9, 1)] not in the n=-1 list
+  REJECTED by x=31 i=0 r=48: competitors [(9, 1), (11, 1)] not in the n=-1 list
+  REJECTED by x=31 i=5 r=48: competitors [(1, 2), (9, 1)] not in the n=-1 list
+  REJECTED by x=63 i=0 r=48: competitors [(9, 2), (11, 2), (25, 1), (27, 1)] not in the n=-1 list
+  REJECTED by x=63 i=5 r=48: competitors [(1, 3), (9, 2), (25, 1), (27, 1)] not in the n=-1 list
+  REJECTED by x=127 i=0 r=48: competitors [(9, 3), (11, 3), (25, 2), (27, 2)] not in the n=-1 list
+  REJECTED by x=127 i=5 r=48: competitors [(1, 4), (9, 3), (25, 2), (27, 2)] not in the n=-1 list
+C2 mutated: drop the j-odd-departures condition (any D-step image of n+(x+1)/3^j)
+  x=9 i=0: 1 extra candidates [(5, 1)]; brute hits at r=40,41,48,49: []
+  x=27 i=2: 1 extra candidates [(5, 1)]; brute hits at r=40,41,48,49: []
+  x=31 i=2: 1 extra candidates [(23, 1)]; brute hits at r=40,41,48,49: []
+  x=63 i=2: 4 extra candidates [(11, 3), (23, 2), (35, 1), (41, 1)]; brute hits at r=40,41,48,49: []
+  x=63 i=5: 2 extra candidates [(5, 1), (7, 2)]; brute hits at r=40,41,48,49: []

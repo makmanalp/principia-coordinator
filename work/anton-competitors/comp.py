@@ -86,6 +86,7 @@ def is_periodic(n: int, d: int, maxlen: int = 2000) -> bool:
     return False
 
 
+@lru_cache(maxsize=100000)
 def cycle_rep(n: int, d: int, maxlen: int = 2000) -> int | None:
     """Representative (min |.|) of the cycle through n, or None if n is not periodic."""
     u, seen = n, [n]
@@ -145,10 +146,10 @@ class Dissection(NamedTuple):
 
 
 def dissect(word: tuple[int, ...], y: int, x: int, D: int, r: int, d: int) -> Dissection:
-    u = Fraction(y)
-    for f in word:
-        u = (2**f * u - d) / 3
-    v = u
+    """Integer-only dissection. N = 3^r v is built by N_k = 2^f N_(k-1) - 3^(k-1) d."""
+    N = y
+    for k, f in enumerate(word):
+        N = (N << f) - d * 3**k
     bits: list[int] = []
     for f in reversed(word):
         bits.append(1)
@@ -158,10 +159,11 @@ def dissect(word: tuple[int, ...], y: int, x: int, D: int, r: int, d: int) -> Di
     if t < 0:
         return Dissection(F, t, 0, 0, 0, None, False)
     j = sum(bits[t:])
-    wq = v - Fraction(2**t * (x + d), 3**r)
-    if wq.denominator != 1 or wq.numerator % 2 == 0:
+    num = N - (x + d) * (1 << t)
+    q, rem = divmod(num, 3**r)
+    if rem or q % 2 == 0:
         return Dissection(F, t, j, 0, 0, None, False)
-    w = wq.numerator
+    w = q
     ok = True
     a = w
     for k in range(t):
@@ -169,17 +171,13 @@ def dissect(word: tuple[int, ...], y: int, x: int, D: int, r: int, d: int) -> Di
             ok = False
         a = t_int(a, d)
     n = a
-    vv = v
-    for _ in range(t):
-        vv = t_step(vv, d)
-    if vv != n + Fraction(x + d, 3**j):
-        ok = False
-    # the last D bits from vv must reach y
+    # T^t v = n + (x+d)/3^j is the shift identity; we follow the last D bits from it:
+    U, sc = 3**j * n + (x + d), 3**j  # u = U / sc
     for k in range(t, F):
-        if vv.numerator % 2 != bits[k]:
+        if U % 2 != bits[k]:
             ok = False
-        vv = t_step(vv, d)
-    if vv != y:
+        U = (3 * U + d * sc) // 2 if U % 2 else U // 2
+    if U != y * sc:
         ok = False
     return Dissection(F, t, j, w, n, cycle_rep(n, d), ok)
 
