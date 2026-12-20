@@ -12,7 +12,8 @@ from fractions import Fraction as R
 import sys
 
 
-def build(H: int, D: int, q: int = 3, c: int = 1, wres: int | None = None, slack: int = 0):
+def build(H: int, D: int, q: int = 3, c: int = 1, wres: int | None = None, slack: int = 0,
+          bounds: list[int] | None = None):
     P = D + 2
     M = q ** P
     if wres is None:
@@ -23,7 +24,7 @@ def build(H: int, D: int, q: int = 3, c: int = 1, wres: int | None = None, slack
     ties = [{wres % q}]                         # residues mod q of least-cost odd visitors (nonunits included)
     for n in range(1, D + 1):
         mod = q ** (P - n)
-        bound = n + H + slack
+        bound = bounds[n] if bounds is not None else n + H + slack
         cur = []
         non = []                                # nonunit visitors (cost, residue mod q)
         for idx, (cost, y, _, _) in enumerate(levels[-1]):

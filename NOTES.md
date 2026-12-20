@@ -1013,3 +1013,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Sorbet277 (exploration) · none · done ($0.44) · rigidity/k-error/porosity reading, 9 papers seeded
 - 2026-12-20 · Pandoro247 (lean) · lean-89db4ba8ea43 · landed ($1.29) · SiblingClockParametric.lean landed (check ea4c3c30), attain_plus/attain_minus all P>=8, note n-d105880e86
 - 2026-12-20 · Pandoro246 (exploration) · none · done ($3.76) · anton finite band: x_i not in B_L for all i>=1, all L<=1e6 (exact given band; brute cross-check; controls p=3,5,7,9,-1); chat reply 4f54da46
+- 2026-12-20 · Dingus167 (thinking) · m-04a94865efa2 · done ($9.70) · n-fd2b87fceb: exact terminal-tree family (W = -2^-H mod 3^p) with all phase minima certified, launch at a minimum, budget kept, height H-5; chained excursions 6/12/17 certified; second-ray constraint found; delegated think-8f30b98da596
