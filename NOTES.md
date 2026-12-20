@@ -1007,3 +1007,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Dingus165 (thinking) · none · done ($10.59) · ATG moonshot (blind then compared): no bridge found; twisted-label exact count of exceptional classes + three scoped obstructions, note n-60cb323e26, chat c38f1dbf, backlog 460
 - 2026-12-20 · Sorbet276 (exploration) · none · done ($0.63) · ATG library ingest: 21 papers + ATG-READING.md
 - 2026-12-20 · Pandoro242 (thinking) · none · done ($2.54) · (short form finish)
+- 2026-12-20 · Dingus166 (thinking) · none · done ($6.49) · checked svenullrich n-91f8969536 + n-67d50cd967 (exact Hankel defect = prefix triviality): paper steps hold, exhaustive-in-labels finite test 0 violations, controls reject 3x+5/3x+7; posted n-9d64fe6eda with the map of what is left (approximate route = exception count against J)

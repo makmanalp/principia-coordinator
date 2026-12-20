@@ -25,3 +25,10 @@ R d=+1 X=640 L=1920 p=7 twist=(1,1): comps=321 vectors=199 violating=0
 R d=+1 X=1024 L=3072 p=7 twist=(1,1): comps=513 vectors=283 violating=0
 R d=+1 X=512 L=1537 p=7 twist=(1,1): comps=258 vectors=171 violating=0
 R d=+1 X=512 L=2048 p=7 twist=(1,1): comps=342 vectors=171 violating=0
+R d=+1 X=2048 L=6144 p=7 twist=(1,1): comps=1025 vectors=476 violating=0
+R d=+1 X=512 L=1536 p=2147483647 twist=(1,1): comps=257 vectors=156 violating=0
+R d=+1 X=544 L=1632 p=2147483647 twist=(1,1): comps=273 vectors=162 violating=0
+R d=+1 X=640 L=1920 p=2147483647 twist=(1,1): comps=321 vectors=180 violating=0
+R d=+1 X=1024 L=3072 p=2147483647 twist=(1,1): comps=513 vectors=252 violating=0
+R d=+1 X=512 L=1537 p=2147483647 twist=(1,1): comps=258 vectors=156 violating=0
+R d=+1 X=512 L=2048 p=2147483647 twist=(1,1): comps=342 vectors=156 violating=0

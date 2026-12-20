@@ -19,10 +19,10 @@ def beta_single(m: int, i: int, r: int, y: int = 1) -> Fraction:
     return Fraction(sw.covered, 3**r)
 
 
-def main_table(imax: int, rs: list[int]) -> None:
+def main_table(imax: int, rs: list[int], imin: int = 1) -> None:
     print("## main table: L_i(r) at x0=1 (exact rational lower bound for p_i)")
     print("i | " + " | ".join(f"r={r}" for r in rs))
-    for i in range(1, imax + 1):
+    for i in range(imin, imax + 1):
         cells = []
         for r in rs:
             sw, _anc, inside = local(1, i, r)
@@ -107,6 +107,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("what", choices=["main", "split", "minprice", "upper", "controls"])
     ap.add_argument("--imax", type=int, default=20)
+    ap.add_argument("--imin", type=int, default=1)
     ap.add_argument("--i", type=int, nargs="+", default=[5])
     ap.add_argument("--r", type=int, nargs="+", default=[8, 12, 16])
     ap.add_argument("--ymax", type=int, default=100001)
@@ -114,7 +115,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     t = time.time()
     if a.what == "main":
-        main_table(a.imax, a.r)
+        main_table(a.imax, a.r, a.imin)
     elif a.what == "split":
         for i in a.i:
             split_table(i, a.r[0], a.top)

@@ -1,0 +1,1 @@
+S d=+1 X=512 L=1536: comps meeting [1,2X]=87 {'atom_tests': 435, 'atom_full': 435, 'random_tests': 100, 'random_full': 100} notfull=[] dependent-rank-formula ok 20/20

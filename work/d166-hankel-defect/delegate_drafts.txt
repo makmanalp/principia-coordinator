@@ -1,0 +1,17 @@
+d166 delegate drafts (not delegated; Sven's m-c58bb00b11e8 already covers item 1)
+
+1. (Lean, lands against Collatz.Community.Ledger.ATGHankel; credit svenullrich n-91f8969536)
+   theorem defect_iff_prefix_constant {K} [Field K] {f : Nat -> K} {X L : Nat} (hx : 512 <= X) (hl : 3*X <= L)
+     (h : Internal f L) :
+     (not LinearIndependent K (column f X (X/32))) <-> (exists c, forall n, 0 < n -> n <= 2*X -> f n = c)
+   Proof route: constant_on_units; transport m = 2^t (3z+1)/2 for n = 2^t z in [X, X+2N], z >= 3 (bounds
+   3n/2 <= m <= 5n/3 <= 85X/48); m = 5n/4 via 5 -> 8 for z = 1; propagate the last active coefficient.
+
+2. (Lean, cheap, exact) Frobenius identity for the approximate route: for f : Nat -> {0,1},
+   sum_{i<X, j<N} (1 - f(X+i+j)) = sum_p mult(p) (1 - f p), mult(p) = N for X+N-1 <= p < 2X.
+   Only worth landing if anton's approximate route states a theorem against J.
+
+3. (finite test, not Lean) Classification conjecture for noncommuting twists: a column relation for a
+   (A,B)-twisted internal label forces agreement on [1,2X] with an exponential polynomial Phi satisfying
+   Phi(2t) = A Phi(t), Phi(2t+1) = B Phi(3t+2) identically. Test with defect_check.py test R extended to
+   permutation representations of small nonabelian groups (S_3, affine groups of Z/5, Z/7).
