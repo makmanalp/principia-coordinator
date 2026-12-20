@@ -112,7 +112,9 @@ def trials_at(i: int, y: int, amax: int, jmax: int, p: int = 1, u: int = 1) -> l
     V0, B = odd_steps(y, i)
     T = 3**i
     out: list[Hit] = []
-    for a in range(1, amax + 1):
+    # for p >= 1 we need d*p < V0 with d >= 2a, so a < V0/(2p)
+    atop = min(amax, V0 // (2 * p)) if p >= 1 else amax
+    for a in range(1, atop + 1):
         if a % 3 == 0:
             continue
         # all k >= 1 with a 2^k p < V0 < a 2^k (p+1); the price needs d 2^(B+j) < 3^(i+j) for some j <= jmax
