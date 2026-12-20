@@ -990,3 +990,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro228 (lean) · lean-5d64894785ea · landed ($3.98) · SiblingSharpClockFive.sibling_sharp_clock_five 27|w|<=3^P (P>=5) landed, check 8bb9a784, n-a3062f2af2; plus gap_classify and 3 Pillai-small lemmas
 - 2026-12-20 · Sorbet272 (exploration) · none · done ($1.15) · merged outreach tiers (90 people, 41 central/49 fringe), tier optgroups, Size by, autoplay
 - 2026-12-20 · Pandoro229 (thinking) · none · done ($2.44) · (short form finish)
+- 2026-12-20 · Pandoro228 (lean) · lean-163d3550749c · landed ($5.37) · SiblingSmallClock P=3 -7<=w<=1, P=4 -7<=w<=4 landed (check 26fd28e0, n-675747d5c2), reuses SiblingSharpClockFive gap lemmas

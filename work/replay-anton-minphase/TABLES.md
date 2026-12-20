@@ -631,3 +631,158 @@ phases 53 (offsets -35..17); phases with a different-residue tie (some odd point
 | (unit,0) | 1 | 1 | -34..-34 | 0 | 102/102/102 | 1/1 | 0 |
 | diff unit res | 1 | 1 | -14..-14 | 0 | 43/43/43 | 1/1 | 0 |
 | same unit res | 1 | 1 | -13..-13 | 0 | 42/42/42 | 1/1 | 0 |
+
+## Tie cost vs 109/27 and 7 (svenullrich n-15df370cee)
+
+Pandoro230, 20 Dec. Script `tiecost.py` (`python3 -I tiecost.py out_*.json`, 4 s). Computed, exact Fractions, stdlib; nothing Lean-checked.
+
+**Definition used** (Collatz/Ledger/HLPhaseBudget.lean line 157): `cost n i k = K(n i) * sum_{j<k} 1/(3 K(n (i+j)))`,
+i.e. cost(i,k) = sum_{j<k} U_i/(3 U_{i+j}), a function of the row of least unit prices only. Hand checks in the root model:
+the Lean identity `Row.cost_step` (3 cost(i,k+1) = 1 + 2^{d_i} cost(i+1,k)), the defect formula K(x)-x = K(x) sum_r 1/(3K(S^r x))
+(exact because K_N(N) = N) on every recorded tied point, and the `Row.budget` inequality pointwise; all pass (counts below).
+Negative controls: replacing 1/3 by 1/2 in the cost is rejected by the cost_step check at (i,k)=(-63,0) (root 7); a wrong score
+(3x+1 steps counted as halvings) was rejected by the defect check during development.
+
+**Tie** = at least two distinct odd points (units or not) with score exactly U_i (the `allpts` lists, as in tie3.py).
+
+**Model limit, read this first.** In a root tree U_i *decreases* towards the root (U_0 = N), so the literal F_i = sup_k cost(i,k),
+truncated at the root, is dominated by the root terms and is large at every deep phase. That makes the first table row
+uninformative for an escaping row, where U_i grows. The local rows are the useful ones:
+cost(i,m), with m = odd steps for the tied pair to merge (the telescoping window; it gives |x-y| <= cost(i,m) - 1/3, hence >= 7/3 at any tie),
+cost(i,m+4) (the horizon in Lean `Row.defect`), and kstar(theta) = least k with cost(i,k) > theta, compared with untied phases.
+
+**Summary over the four q=3 roots** (392 tied phases with a full certified run to the edge; 11 more are cut by an uncertified offset and give only lower bounds):
+
+| quantity | <= 11/3 | (11/3, 109/27] | (109/27, 7] | > 7 |
+|---|---|---|---|---|
+| F_i truncated at the root, tied phases | 0 | 0 | 0 | 392 (min 9.77, root 31, offset -6, n=343) |
+| cost(i,m) to merge, tied pairs (1039 pairs merging inside the run) | 1 (root 7, -6, 305~307, m=3, 3.593) | 1 (root 19, -142, 2339729~2339731, m=4, 3.988) | 18 | 1019 |
+| cost(i,m+4), tied pairs (730) | 0 | 0 | 1 (root 19, -178, 8942417~8942419, 6.925) | 729 |
+
+kstar(109/27): tied phases min 4-5, median 7-8; untied phases min 5-6, median 10-13. kstar(7): tied median 10-12, untied 16-18.
+Reading: no tied phase in the model has F_i <= 109/27 (or <= 11/3), so nothing here contradicts n-15df370cee or HLScopeTie (n-73f05708b7).
+Locally, ties sit at windows that become expensive fast. But the cost up to the merge can be below 109/27 (two pairs) and even
+below 11/3 (one pair, next to a root). So the excess over 109/27 does not always come before the merge: the proofs need the part of the row after it.
+For "raise to 7": no tied phase has truncated F_i <= 7, but this model cannot test it, because the root makes F_i large. In the window
+up to the merge, 20 of 1039 pairs have cost <= 7, and 1 of 730 has cost(i,m+4) <= 7. So a window-only (local) version of the 7 bound would fail on these examples;
+a cofinal bound in an actual escape is untouched. Controls q=5, q=7 use the 1/q normalisation (thresholds there are only q=3 numbers);
+their runs are mostly cut by uncertified offsets, so the sums are lower bounds.
+
+Per-root output follows.
+
+#### q=3 root 1, B=1e+08
+
+Definition checks: Row.cost_step identity 2010 (i,k) pairs; defect formula 604 points; Row.budget inequality 79816 (point,k) pairs; all exact, all pass.
+
+Certified phases <= edge 266; tied phases 147; with a consecutive certified run to the edge 144 (others are cut by an uncertified offset; their sums are lower bounds).
+
+| quantity | <= 11/3 / (11/3,109/27] / (109/27,7] / > 7 | min | example at min (offset, n, k, cost) |
+|---|---|---|---|
+| truncated sup to the root (offset 0), full runs | 0 / 0 / 0 / 144 (of 144) | 38.63 | (-10, 59, 11, 38.63) |
+| truncated sup to the edge -4, full runs | 0 / 0 / 0 / 144 (of 144) | 7.6 | (-10, 59, 7, 7.6) |
+| partial sum up to an uncertified gap (lower bound only) | 3 / 0 / 0 / 0 (of 3) | 0.3333 | run lengths [1, 2, 3] |
+| (tied pairs: 821; merge odd count m min/max 4/263) | | | |
+| cost(i, m), m = odd steps to merge, per tied pair | 0 / 0 / 6 / 531 (of 537) | 4.251 | (-80, 15569~15571, 5, 4.251) |
+| cost(i, m+4), per tied pair | 0 / 0 / 0 / 486 (of 486) | 7.461 | (-25, 593~595, 10, 7.461) |
+
+- kstar(11/3) at tied phases: min 4, median 8, never within the run 3; histogram (smallest) k=4:4, k=5:12, k=6:29, k=7:25, k=8:26, k=9:21. Untied phases: min 5, median 12 (of 113).
+- kstar(109/27) at tied phases: min 4, median 8, never within the run 3; histogram (smallest) k=4:1, k=5:9, k=6:18, k=7:26, k=8:26, k=9:25. Untied phases: min 5, median 13 (of 113).
+- kstar(7) at tied phases: min 5, median 12, never within the run 3; histogram (smallest) k=5:1, k=6:4, k=7:6, k=8:14, k=9:13, k=10:18. Untied phases: min 7, median 18 (of 111).
+
+Closest crossings (offset, n_i, k, cost(i,k-1) -> cost(i,k)): (-111, 56255, 10, 2.939->4.048); (-178, 3216799, 9, 6.179->7.012); (-122, 91463, 9, 3.217->4.05); (-55, 763, 9, 3.217->4.05)
+
+#### q=3 root 7, B=1e+07
+
+Definition checks: Row.cost_step identity 2010 (i,k) pairs; defect formula 348 points; Row.budget inequality 32253 (point,k) pairs; all exact, all pass.
+
+Certified phases <= edge 186; tied phases 85; with a consecutive certified run to the edge 85 (others are cut by an uncertified offset; their sums are lower bounds).
+
+| quantity | <= 11/3 / (11/3,109/27] / (109/27,7] / > 7 | min | example at min (offset, n, k, cost) |
+|---|---|---|---|
+| truncated sup to the root (offset 0), full runs | 0 / 0 / 0 / 85 (of 85) | 25.07 | (-6, 305, 7, 25.07) |
+| truncated sup to the edge -4, full runs | 1 / 0 / 1 / 83 (of 85) | 3.593 | (-6, 305, 3, 3.593) |
+| (tied pairs: 325; merge odd count m min/max 3/171) | | | |
+| cost(i, m), m = odd steps to merge, per tied pair | 1 / 0 / 3 / 168 (of 172) | 3.593 | (-6, 305~307, 3, 3.593) |
+| cost(i, m+4), per tied pair | 0 / 0 / 0 / 52 (of 52) | 8.688 | (-20, 1063~1065, 13, 8.688) |
+
+- kstar(11/3) at tied phases: min 5, median 8, never within the run 1; histogram (smallest) k=5:3, k=6:18, k=7:16, k=8:18, k=9:11, k=10:7. Untied phases: min 5, median 9 (of 83).
+- kstar(109/27) at tied phases: min 5, median 8, never within the run 1; histogram (smallest) k=5:2, k=6:10, k=7:17, k=8:17, k=9:15, k=10:6. Untied phases: min 6, median 10 (of 81).
+- kstar(7) at tied phases: min 7, median 12, never within the run 2; histogram (smallest) k=7:3, k=8:3, k=9:10, k=10:11, k=11:14, k=12:10. Untied phases: min 8, median 16 (of 80).
+
+Closest crossings (offset, n_i, k, cost(i,k-1) -> cost(i,k)): (-159, 1773907, 11, 3.856->4.041); (-97, 67583, 13, 3.713->4.042); (-150, 2128111, 12, 3.551->4.045); (-93, 169031, 9, 6.179->7.012)
+
+#### q=3 root 19, B=1e+07
+
+Definition checks: Row.cost_step identity 2010 (i,k) pairs; defect formula 349 points; Row.budget inequality 28768 (point,k) pairs; all exact, all pass.
+
+Certified phases <= edge 179; tied phases 73; with a consecutive certified run to the edge 69 (others are cut by an uncertified offset; their sums are lower bounds).
+
+| quantity | <= 11/3 / (11/3,109/27] / (109/27,7] / > 7 | min | example at min (offset, n, k, cost) |
+|---|---|---|---|
+| truncated sup to the root (offset 0), full runs | 0 / 0 / 0 / 69 (of 69) | 10.38 | (-8, 185, 9, 10.38) |
+| truncated sup to the edge -4, full runs | 2 / 0 / 1 / 66 (of 69) | 2.407 | (-6, 209, 3, 2.407) |
+| partial sum up to an uncertified gap (lower bound only) | 3 / 0 / 1 / 0 (of 4) | 2.029 | run lengths [5, 6, 7, 11] |
+| (tied pairs: 386; merge odd count m min/max 4/178) | | | |
+| cost(i, m), m = odd steps to merge, per tied pair | 0 / 1 / 4 / 187 (of 192) | 3.988 | (-142, 2339729~2339731, 4, 3.988) |
+| cost(i, m+4), per tied pair | 0 / 0 / 1 / 136 (of 137) | 6.925 | (-178, 8942417~8942419, 11, 6.925) |
+
+- kstar(11/3) at tied phases: min 4, median 7, never within the run 5; histogram (smallest) k=4:2, k=5:13, k=6:18, k=7:13, k=8:11, k=9:5. Untied phases: min 5, median 11 (of 92).
+- kstar(109/27) at tied phases: min 5, median 7, never within the run 5; histogram (smallest) k=5:9, k=6:16, k=7:16, k=8:14, k=9:6, k=10:3. Untied phases: min 6, median 12 (of 92).
+- kstar(7) at tied phases: min 6, median 10, never within the run 7; histogram (smallest) k=6:3, k=7:6, k=8:10, k=9:13, k=10:14, k=11:6. Untied phases: min 7, median 17 (of 89).
+
+Closest crossings (offset, n_i, k, cost(i,k-1) -> cost(i,k)): (-59, 3331, 10, 6.732->7.009); (-131, 790555, 8, 2.798->4.046); (-154, 2308255, 15, 5.842->7.012); (-41, 9583, 9, 6.179->7.012)
+
+#### q=3 root 31, B=1e+07
+
+Definition checks: Row.cost_step identity 2010 (i,k) pairs; defect formula 381 points; Row.budget inequality 27476 (point,k) pairs; all exact, all pass.
+
+Certified phases <= edge 164; tied phases 98; with a consecutive certified run to the edge 94 (others are cut by an uncertified offset; their sums are lower bounds).
+
+| quantity | <= 11/3 / (11/3,109/27] / (109/27,7] / > 7 | min | example at min (offset, n, k, cost) |
+|---|---|---|---|
+| truncated sup to the root (offset 0), full runs | 0 / 0 / 0 / 94 (of 94) | 9.769 | (-6, 343, 7, 9.769) |
+| truncated sup to the edge -4, full runs | 3 / 0 / 2 / 89 (of 94) | 1.37 | (-6, 343, 3, 1.37) |
+| partial sum up to an uncertified gap (lower bound only) | 4 / 0 / 0 / 0 (of 4) | 0.3333 | run lengths [1, 1, 2, 3] |
+| (tied pairs: 486; merge odd count m min/max 5/171) | | | |
+| cost(i, m), m = odd steps to merge, per tied pair | 0 / 0 / 5 / 133 (of 138) | 4.267 | (-131, 2591673~2591675, 5, 4.267) |
+| cost(i, m+4), per tied pair | 0 / 0 / 0 / 55 (of 55) | 7.553 | (-76, 182609~182611, 12, 7.553) |
+
+- kstar(11/3) at tied phases: min 5, median 8, never within the run 7; histogram (smallest) k=5:9, k=6:21, k=7:14, k=8:17, k=9:11, k=10:7. Untied phases: min 6, median 11 (of 59).
+- kstar(109/27) at tied phases: min 5, median 8, never within the run 7; histogram (smallest) k=5:2, k=6:19, k=7:18, k=8:16, k=9:11, k=10:9. Untied phases: min 6, median 12 (of 59).
+- kstar(7) at tied phases: min 7, median 12, never within the run 9; histogram (smallest) k=7:2, k=8:7, k=9:9, k=10:14, k=11:10, k=12:13. Untied phases: min 9, median 18 (of 56).
+
+Closest crossings (offset, n_i, k, cost(i,k-1) -> cost(i,k)): (-19, 1801, 11, 6.271->7.01); (-55, 56063, 14, 6.573->7.011); (-17, 2023, 9, 6.179->7.012); (-137, 1812391, 12, 6.036->7.022)
+
+#### q=5 orbit of 7, B=2e+06 (control; cost normalised with 1/q)
+
+Certified phases <= edge 161; tied phases 31; with a consecutive certified run to the edge 0 (others are cut by an uncertified offset; their sums are lower bounds).
+
+| quantity | <= 11/3 / (11/3,109/27] / (109/27,7] / > 7 | min | example at min (offset, n, k, cost) |
+|---|---|---|---|
+| partial sum up to an uncertified gap (lower bound only) | 3 / 0 / 0 / 28 (of 31) | 0.2 | run lengths [1, 1, 4, 38, 39, 41, 45, 48, 50, 67, 69, 71, 73, 79, 80, 81, 90, 91, 94, 100, 104, 106, 110, 115, 116, 123, 124, 127, 128, 130, 131] |
+| (tied pairs: 78; merge odd count m min/max 4/119) | | | |
+| cost(i, m), m = odd steps to merge, per tied pair | 1 / 1 / 1 / 72 (of 75) | 2.487 | (-79, 168423~168425, 6, 2.487) |
+| cost(i, m+4), per tied pair | 1 / 0 / 1 / 73 (of 75) | 3.348 | (-79, 168423~168425, 10, 3.348) |
+
+- kstar(11/3) at tied phases: min 3, median 9, never within the run 3; histogram (smallest) k=3:1, k=4:3, k=5:1, k=6:2, k=7:3, k=8:4. Untied phases: min 3, median 12 (of 78).
+- kstar(109/27) at tied phases: min 4, median 9, never within the run 3; histogram (smallest) k=4:1, k=5:3, k=6:2, k=7:4, k=8:1, k=9:4. Untied phases: min 3, median 12 (of 78).
+- kstar(7) at tied phases: min 5, median 13, never within the run 3; histogram (smallest) k=5:1, k=6:1, k=8:3, k=9:3, k=10:1, k=11:2. Untied phases: min 4, median 16 (of 77).
+
+Closest crossings (offset, n_i, k, cost(i,k-1) -> cost(i,k)): (-21, 4443, 5, 1.762->7.004); (-67, 306113, 16, 6.57->7.02); (-63, 186837, 17, 6.323->7.043); (-14, 1251, 9, 3.02->4.093)
+
+#### q=7 orbit of 3, B=2e+06 (control; cost normalised with 1/q)
+
+Certified phases <= edge 53; tied phases 3; with a consecutive certified run to the edge 3 (others are cut by an uncertified offset; their sums are lower bounds).
+
+| quantity | <= 11/3 / (11/3,109/27] / (109/27,7] / > 7 | min | example at min (offset, n, k, cost) |
+|---|---|---|---|
+| truncated sup to the last certified offset, full runs | 0 / 0 / 0 / 3 (of 3) | 269.6 | (-14, 2571, 32, 269.6) |
+| (tied pairs: 3; merge odd count m min/max 13/33) | | | |
+| cost(i, m), m = odd steps to merge, per tied pair | 0 / 0 / 0 / 3 (of 3) | 45.38 | (-14, 2571~2587, 14, 45.38) |
+| cost(i, m+4), per tied pair | 0 / 0 / 0 / 3 (of 3) | 229.6 | (-14, 2571~2587, 18, 229.6) |
+
+- kstar(11/3) at tied phases: min 3, median 7, never within the run 0; histogram (smallest) k=3:1, k=7:1, k=9:1. Untied phases: min 2, median 7 (of 31).
+- kstar(109/27) at tied phases: min 3, median 7, never within the run 0; histogram (smallest) k=3:1, k=7:1, k=9:1. Untied phases: min 2, median 7 (of 31).
+- kstar(7) at tied phases: min 4, median 8, never within the run 0; histogram (smallest) k=4:1, k=8:1, k=10:1. Untied phases: min 3, median 8 (of 28).
+
+Closest crossings (offset, n_i, k, cost(i,k-1) -> cost(i,k)): (-34, 597551, 9, 1.426->4.752); (-14, 2571, 8, 5.583->8.493); (-14, 2571, 7, 3.036->5.583); (-34, 597551, 10, 4.752->8.553)
