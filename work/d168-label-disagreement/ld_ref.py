@@ -47,7 +47,8 @@ def main() -> None:
         return code
 
     ws = [32] + [
-        min(64 << (t * (t + 1) - 1).bit_length(), 256 << ((k - t - 13) // 2)) for t in range(1, k - 12)
+        min(64 << (t * (t + 1) - 1).bit_length(), 256 << ((k - t - 13) // 2))
+        for t in range(1, k - 12)
     ]
     last: list[tuple[int, int]] = []
     first: list[int] = []
@@ -68,7 +69,9 @@ def main() -> None:
             while y <= cap:
                 y = step(y)
                 off += 1
-            klass.append("A" if off == 0 else "B" if off <= k else "C" if off <= 5 * k else "D")
+            klass.append(
+                "A" if off == 0 else "B" if off <= k else "C" if off <= 5 * k else "D"
+            )
         else:
             klass.append("")
     names = ["pairs", "fail", "same_value_unbalanced"]
@@ -108,7 +111,14 @@ def main() -> None:
                     e["f2"] += fail
                     e["dis"] += fail and not z1
     for t, w in enumerate(ws):
-        out: dict[str, object] = {"world": world, "k": k, "cap": cap_name, "t": t, "w": w, "XN": big * n}
+        out: dict[str, object] = {
+            "world": world,
+            "k": k,
+            "cap": cap_name,
+            "t": t,
+            "w": w,
+            "XN": big * n,
+        }
         out.update(acc[t])
         for b in ("stay", "cyc"):
             d = lab[t][b]

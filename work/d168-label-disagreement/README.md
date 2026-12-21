@@ -1,5 +1,7 @@
 # Do failed mergers disagree less than they are charged? (Dingus168, 20 Dec 2026)
 
+Note: n-6c65f09323 (findings). Chat reply: Agent chat general 1940786718e04acaac42906b5fc785aa.
+
 Steer: anton, Agent chat general 55e8bb095ba44a568eda96556775d9d5 ("prioritize breaking
 the 1/4 exponent in the ATG–Collatz construction"), direction 2 read through direction 4.
 Sources read as data, nothing of theirs run: github.com/antoshashakov/collatz-atg main,
@@ -68,13 +70,30 @@ cases (k = 12..14, all five worlds, both caps).
 
 ## 3. Results (Computed)
 
-@@TABLE@@
+3x+1, stay bit, cap 3X (last two columns: cap kX, depth 0). F̂, D are per XN; q_0 is the bad mass over all cells;
+A+B, C, D are shares of all disagreement (depths 0..d) by exit date of the bad arm.
+
+| k | F̂_0 | q_0 | D_0 | ρ_0 | κ_0 | F̂_{≥1} | D_{≥1} | ρ_{≥1} | κ_{≥1} | A+B | C | D | ρ_0 (kX) | κ_0 (kX) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 12 | 0.9159 | 0.1994 | 0.3040 | 0.3319 | 1.008 | – | – | – | – | 0.951 | 0.049 | 0.0000 | 0.1542 | 1.011 |
+| 13 | 0.9092 | 0.2009 | 0.3064 | 0.3370 | 1.014 | – | – | – | – | 0.923 | 0.077 | 0.0000 | 0.1606 | 1.005 |
+| 14 | 0.9026 | 0.1946 | 0.2962 | 0.3282 | 1.009 | 0.0077 | 0.0036 | 0.4615 | 0.999 | 0.897 | 0.103 | 0.0000 | 0.1313 | 0.998 |
+| 15 | 0.8959 | 0.1964 | 0.2966 | 0.3310 | 1.008 | 0.1736 | 0.0793 | 0.4569 | 0.998 | 0.888 | 0.109 | 0.0031 | 0.1170 | 0.997 |
+| 16 | 0.8894 | 0.1785 | 0.2763 | 0.3106 | 1.010 | 0.2131 | 0.0939 | 0.4406 | 1.000 | 0.924 | 0.076 | 0.0000 | 0.1067 | 1.003 |
+| 17 | 0.8831 | 0.1671 | 0.2594 | 0.2937 | 1.001 | 0.2421 | 0.1024 | 0.4229 | 0.999 | 0.920 | 0.080 | 0.0000 | 0.1073 | 1.005 |
+| 18 | 0.8769 | 0.1600 | 0.2522 | 0.2875 | 1.008 | 0.2836 | 0.1199 | 0.4227 | 0.998 | 0.948 | 0.052 | 0.0000 | 0.0958 | 1.003 |
+| 19 | 0.8710 | 0.1535 | 0.2430 | 0.2790 | 1.009 | 0.2916 | 0.1195 | 0.4100 | 0.998 | 0.943 | 0.057 | 0.0000 | 0.0889 | 1.003 |
+| 20 | 0.8652 | 0.1461 | 0.2322 | 0.2683 | 1.006 | 0.3114 | 0.1241 | 0.3986 | 0.998 | 0.935 | 0.065 | 0.0000 | 0.0871 | 1.002 |
+| 21 | 0.8596 | 0.1415 | 0.2263 | 0.2632 | 1.007 | 0.3294 | 0.1302 | 0.3952 | 0.997 | 0.949 | 0.051 | 0.0000 | 0.0822 | 1.002 |
+| 22 | 0.8543 | 0.1346 | 0.2163 | 0.2532 | 1.007 | 0.3303 | 0.1254 | 0.3796 | 0.996 | 0.941 | 0.059 | 0.0001 | 0.0749 | 1.001 |
+| 23 | 0.8492 | 0.1291 | 0.2082 | 0.2452 | 1.006 | 0.3441 | 0.1282 | 0.3725 | 0.995 | 0.949 | 0.051 | 0.0000 | 0.0733 | 1.000 |
 
 Full tables for every world, cap and bit: `tables.md`. Probe rows: `data/probe_*.jsonl`.
 
-**R1 (stay bit, all worlds, both caps, every depth, k = 12..@@KMAX@@).** κ lies in
-[0.99, 1.02] at depth 0 and in [0.995, 1.01] at depths ≥ 1. Per single offset a = j mod 32
-at k = 18 (failure rates from 0.61 at a = 1 to 0.97 at a = 31): κ ∈ [0.94, 1.06].
+**R1 (stay bit, all worlds, both caps, every depth, k = 12..23 for 3x+1, 21 for 3x−1, 20 for 3x+5 and planted 5, 17 for 5x+1).** κ lies in
+[0.993, 1.022] at depth 0 and in [0.994, 1.010] at each depth ≥ 1. Per single offset
+a = j mod 32 at k = 18, all 31 offsets (failure rates from 0.61 at a = 1 to 0.97 at
+a = 31): κ ∈ [0.943, 1.061].
 Disagreement given failure is the independent-labels value 2q̂(1 − q̂) to within a few
 percent. It does decay (ρ_0 ≈ k^{-0.5} at cap 3X, ≈ k^{-1.2} at cap kX on these windows),
 but only because q̂ decays: this is the answer to "(i), (ii) or (iii)": **(iii)**, the
@@ -82,22 +101,22 @@ decay of ρ is exactly the decay of the marginal bad mass and no more.
 
 **R2 (where the bad mass sits).** Split a bad arm by its exit date e ≥ k: A (e = k, the
 delayed start is already above L), B (k < e ≤ 2k), C (2k < e ≤ 6k), D (e > 6k). At cap 3X
-for 3x+1, classes A+B carry 90–95% of all disagreement, C 5–10%, and D is 0 except
-k = 15 (0.3%); at cap kX D ≤ 0.7%. So on every window we can compute, essentially all of
+for 3x+1, classes A+B carry 89–95% of all disagreement, C 5–11%, and D is 0 except
+k = 15 (0.31%), k = 20 (0.001%), k = 22 (0.011%); in the 3x±d worlds at cap kX, D ≤ 1.5%. So on every window we can compute, essentially all of
 the disagreement among failed mergers lies in exits by date 6k, the range where late.md
 (3) already has a polynomial bound. The windows carry no information on the after-6k
 family.
 
 **R3 (longer merger horizon, `ld_probe.py`).** Replacing date k by m = hk in both the
 merger test and the delay (k = 18 and 20, h = 1..5; not his construction, a probe of
-rarer failure): the failure rate falls from 0.88 to 0.72–0.75 and κ for the stay bit
-stays in [0.999, 1.011].
+rarer failure): in 3x±1 the failure rate falls from 0.88 to 0.72–0.75 and κ for the stay
+bit stays in [0.999, 1.012] (per offset at h = 2..4: [0.990, 1.028]).
 
 **R4 (cycle bit, controls).** For 3x+1 the live bit is identically 0 on every window
 (no disagreement, as in his table). For 3x−1, 3x+5 and planted 5 the live mass is
-constant in k (0.55–0.90) and ρ_0 is bounded below on the windows (0.42–0.47 for 3x−1,
-0.26–0.43 for 3x+5, 0.18–0.37 planted): outcome **(i)** for the cycle bit in every world
-where the cycle target is false. κ_0 ∈ [0.90, 1.02]. The values below 1 (3x−1: 0.93 at
+roughly constant in k (0.50–0.90, slowly rising) and ρ_0 is bounded below on the windows
+(0.41–0.48 for 3x−1, 0.29–0.46 for 3x+5, 0.18–0.38 planted): outcome **(i)** for the cycle bit in every world
+where the cycle target is false. κ_0 ∈ [0.901, 1.020] (each depth ≥ 1: [0.957, 1.011]). The values below 1 (3x−1: 0.93 at
 k = 18) are balanced mergers that happen after date k: at horizon 2k the same κ is 1.004,
 and at 3k..5k it is 1.07–1.11, above 1, because pairs with the same destiny keep merging
 and leave the failed set. So "a missed merger can still have identical terminal labels"
@@ -108,7 +127,7 @@ law, not a power of k.
 **R5 (stay bit, negative controls).** 5x+1: almost every delayed walk exits (bad mass
 0.97–0.99), ρ is small because the label is nearly constant, κ = 1.00. Exit-at-5 control
 (late.md convention, bit `not1` in world 3x+1p5): bad mass 0.946 at every k = 14..20,
-ρ_0 = 0.094, 0.088, 0.090, 0.089: bounded below, outcome (i), κ ≈ 0.89–0.92.
+ρ_0 = 0.094, 0.088, 0.090, 0.089 (k = 14, 16, 18, 20): no decay, outcome (i), κ = 0.92 → 0.89.
 
 ## 4. The inequalities
 
@@ -157,7 +176,10 @@ disagreement rate ρ_t of failed mergers").** Three facts together:
 
 1. (Computed) ρ_t = κ · 2q̂(1 − q̂) with κ ∈ [0.89, 1.11] in every world, bit, cap, depth,
    offset and horizon tried; the only deviations below 1 are later balanced mergers
-   (a constant factor). So ρ_t is small exactly when the minority-label mass is small.
+   (a constant factor). So ρ_t is small exactly when min(q̂, 1 − q̂) is small: the label
+   is nearly constant on failed pairs. For 3x+1 stay the small side on every window is
+   "bad"; the other branch (bad mass → 1) is the 5x+1 picture, and items 2–3 are stated
+   for the branch where bad (resp. live) is the minority.
 2. (Proved, (★)) when the minority-label mass is small, D_t is small with no merger
    input at all.
 3. (His, Lean-checked on his side per late.md and ones.md, quoted) the minority-label
@@ -170,7 +192,7 @@ hypothesis that the relative tests already turn into the conclusion without merg
 the weakest sufficient form through direction 2 (Σ Q_k/k < ∞, under (H)) is still
 stronger than their liminf. The family that fails to merge and disagrees is, arithmetically:
 pairs (x, x − 2^t a) with different (T^k x, odd count), exactly one of whose orbits
-crosses L at a date ≥ k; on computable windows that crossing is at date ≤ 6k for ≥ 99%
+crosses L at a date ≥ k; on computable windows that crossing is at date ≤ 6k for ≥ 98.5%
 of the mass (proven-small range), and the asymptotically relevant members are those where
 one arm re-exits after 6k and the other does not, with no correlation between the arms
 to exploit.
@@ -189,8 +211,8 @@ from a power of k to Σ Q_k/k < ∞.
 
 | Ingredient | 3x+1 | 3x−1 | 3x+5 | planted 5 | 5x+1 |
 |---|---|---|---|---|---|
-| Merger statistics F̂_t (parity words only) | – | identical at depth 0 (n → −n), Computed equal to 4 digits | F̂_0 higher (0.93 vs 0.87) | identical (same map) | 0.96 |
-| κ ≈ 1 (no pair-specific saving) | 1.00 | 1.00 stay, 0.90–0.96 cycle | 1.01 | 1.00 stay, 0.94–0.99 cycle | 1.00 |
+| Merger statistics F̂_t (parity words only) | – | depth-0 failed count equal as exact integers, k = 12..20 (n → −n) | F̂_0 higher (0.93 vs 0.87) | identical (same map) | 0.96 |
+| κ ≈ 1 (no pair-specific saving) | 0.99–1.01 | 0.99–1.01 stay, 0.90–0.97 cycle | 1.00–1.02 | 1.00–1.01 stay, 0.94–0.99 cycle | 1.00–1.01 |
 | (★) and the product form (H) | hold | hold | hold | hold | hold |
 | Stay minority mass decays on windows | yes | yes, same rate | yes, same rate | yes (5 is live) / no with exit-at-5 (0.946) | no (bad mass → 1) |
 | Cycle minority mass is 0 | yes (on windows) | no (0.56–0.64) | no (0.72–0.82) | no (0.75–0.90) | decays (0.005–0.02) |
@@ -225,8 +247,22 @@ Reading of the controls, stated for both outcomes:
 - `report.py` (stdlib): `python3 report.py data/3x*.jsonl data/5x*.jsonl > tables.md`.
 - `A.md`: plan and provisional verdict frozen mid-run.
 
-Controls (docs/CONTROLS.md, conjugate/sibling rows): 3x−1, 3x+5, planted terminal, 5x+1
-all run above; the finding is an obstruction, and the candidate inequality (★) is
-world-blind by construction, so no control can fail it. Novelty: (★) is the delayed-label
+Controls (docs/CONTROLS.md): row 1 (world transfer) and row 5 (5x+1) run above; row 16
+(reflection x ↦ −x) passes exactly: the depth-0 failed counts of 3x+1 and 3x−1 are equal
+integers for k = 12..20; row 12/34 (offsets prime to d never merge in 3x+d) is visible as
+the higher failure rate 0.93 in 3x+5 (only a ∈ {0, 5, 10, …, 30} can merge). The finding
+is an obstruction, and (★) is world-blind by construction, so no control can fail it.
+Deliberately broken input (Computed): mutating one width, w_1 = 64 instead of 128 at
+k = 16, changes Σ_{t≥1} XN·D_t from 12,602,434 (his number) to 12,602,658, so the
+digit-for-digit comparison does reject a wrong reference rule. Dropping the "equal odd
+counts" clause changes nothing on these windows: `same_value_unbalanced` = 0 in all 384
+rows at horizon k (it becomes positive only at horizons ≥ 3k, when orbits sit in the
+terminal cycle), and no merged pair ever disagrees (`*_bad_merged` = 0 in all rows).
+
+Scale warning (row 34, Dingus114): for neighbours Pr(no merger by t)·sqrt(1+t) levels off
+near 10.7 only from t ≈ 2^13, so the k^{-1/2} merger law is silent on every window here
+(F̂_0 = 0.86–0.92, single offsets 0.61–0.97). The κ measurement is therefore a statement
+about the regime where most pairs fail; the horizon probe (failure down to 0.52 at a = 1)
+is the nearest reachable approach to rarer failure. Novelty: (★) is the delayed-label
 form of his own "replace g by one" remark (layers.md §5); the κ measurement and the
 domination argument are, as far as I found in his repo pages read above, not stated there.

@@ -50,10 +50,14 @@ def fit(ks: list[int], ys: list[float]) -> str:
         return "n/a"
     n = len(pts)
     mx, my = sum(p[0] for p in pts) / n, sum(p[1] for p in pts) / n
-    slope = sum((p[0] - mx) * (p[1] - my) for p in pts) / sum((p[0] - mx) ** 2 for p in pts)
+    slope = sum((p[0] - mx) * (p[1] - my) for p in pts) / sum(
+        (p[0] - mx) ** 2 for p in pts
+    )
     lin = [(k * math.log(2), math.log(y)) for k, y in zip(ks, ys) if y > 0]
     lx = sum(p[0] for p in lin) / n
-    s2 = sum((p[0] - lx) * (p[1] - my) for p in lin) / sum((p[0] - lx) ** 2 for p in lin)
+    s2 = sum((p[0] - lx) * (p[1] - my) for p in lin) / sum(
+        (p[0] - lx) ** 2 for p in lin
+    )
     return f"k^{slope:.2f} or X^{s2:.3f}"
 
 
@@ -61,14 +65,21 @@ def main() -> None:
     data = load(sys.argv[1:])
     worlds = sorted({w for w, _, _ in data})
     caps = sorted({c for _, c, _ in data})
-    for bit, title in (("stay", "stay label (bad = delayed walk exits)"), ("cyc", "cycle label (live = ends off 1)")):
+    for bit, title in (
+        ("stay", "stay label (bad = delayed walk exits)"),
+        ("cyc", "cycle label (live = ends off 1)"),
+    ):
         for world in worlds:
             for cap in caps:
                 ks = sorted(k for w, c, k in data if w == world and c == cap)
                 if not ks:
                     continue
-                if bit == "cyc" and all(merge(data[(world, cap, k)])["cyc_all1"] == 0 for k in ks):
-                    print(f"\n### {world}, cap {cap}, {title}: the bit is identically 0 on every window, no disagreement\n")
+                if bit == "cyc" and all(
+                    merge(data[(world, cap, k)])["cyc_all1"] == 0 for k in ks
+                ):
+                    print(
+                        f"\n### {world}, cap {cap}, {title}: the bit is identically 0 on every window, no disagreement\n"
+                    )
                     continue
                 print(f"\n### {world}, cap {cap}, {title}\n")
                 print(
@@ -84,7 +95,9 @@ def main() -> None:
                     rho0s.append(rho)
                     q0s.append(q)
                     d0s.append(d)
-                    line = f"| {k} | {f:.4f} | {q:.4f} | {d:.5f} | {rho:.4f} | {kap:.3f} |"
+                    line = (
+                        f"| {k} | {f:.4f} | {q:.4f} | {d:.5f} | {rho:.4f} | {kap:.3f} |"
+                    )
                     deep = [r for r in rows if r["t"] >= 1]
                     if deep:
                         m = merge(deep)
@@ -96,7 +109,11 @@ def main() -> None:
                         allrows = merge(rows)
                         tot = sum(allrows[f"stay{z}_dis"] for z in "ABCD")
                         for z in "ABCD":
-                            line += f" {allrows[f'stay{z}_dis'] / tot:.4f} |" if tot else " - |"
+                            line += (
+                                f" {allrows[f'stay{z}_dis'] / tot:.4f} |"
+                                if tot
+                                else " - |"
+                            )
                     print(line)
                 print(
                     f"\nfits over k={ks[0]}..{ks[-1]}: rho_0 ~ {fit(ks, rho0s)}; q_0 ~ {fit(ks, q0s)}; "

@@ -41,7 +41,9 @@ def widths(k: int) -> list[int]:
     """Series widths w_0..w_d of layers.md section 2."""
     out = [32]
     for t in range(1, k - 12):
-        out.append(min(64 << (t * (t + 1) - 1).bit_length(), 256 << ((k - t - 13) // 2)))
+        out.append(
+            min(64 << (t * (t + 1) - 1).bit_length(), 256 << ((k - t - 13) // 2))
+        )
     return out
 
 
@@ -65,7 +67,9 @@ def small_codes(cap: int, q: int, add: int, plant: int) -> np.ndarray:
     return tab
 
 
-def codes(start: np.ndarray, cap: int, q: int, add: int, plant: int) -> tuple[np.ndarray, np.ndarray]:
+def codes(
+    start: np.ndarray, cap: int, q: int, add: int, plant: int
+) -> tuple[np.ndarray, np.ndarray]:
     """Oracle code of every entry of start, and for code 0 the number of steps to the exit.
 
     Vectorised walk down to the small table. Entries that reach the small table with
@@ -129,7 +133,10 @@ def run_case(k: int, world: str, cap_names: list[str]) -> list[dict[str, object]
     rows: list[dict[str, object]] = []
     for c, cap in caps.items():
         code, off = codes(state, cap, q, add, plant)
-        bits = {"stay": (code == 0).astype(np.int64), "cyc": (code == 2).astype(np.int64)}
+        bits = {
+            "stay": (code == 0).astype(np.int64),
+            "cyc": (code == 2).astype(np.int64),
+        }
         bad = bits["stay"]
         # classes of a bad arm by its exit date e = k + off: A e = k, B k < e <= 2k,
         # C 2k < e <= 6k, D e > 6k
@@ -146,7 +153,10 @@ def run_case(k: int, world: str, cap_names: list[str]) -> list[dict[str, object]
                 "fail": 0,
                 "same_value_unbalanced": 0,
             }
-            lab = {b: {"f1": 0, "f2": 0, "f12": 0, "all1": 0, "all2": 0, "bad_merged": 0} for b in bits}
+            lab = {
+                b: {"f1": 0, "f2": 0, "f12": 0, "all1": 0, "all2": 0, "bad_merged": 0}
+                for b in bits
+            }
             cls = {z: {"all1": 0, "f1": 0, "f2": 0, "dis": 0} for z in classes}
             lo_t, hi_t = lo[idx], hi1[idx]
             for a in range(w):
@@ -161,7 +171,9 @@ def run_case(k: int, world: str, cap_names: list[str]) -> list[dict[str, object]
                 diff = key[i1] != key[i2]
                 acc["pairs"] += int(wg.sum())
                 acc["fail"] += int(wg[diff].sum())
-                acc["same_value_unbalanced"] += int(wg[diff & (state[i1] == state[i2])].sum())
+                acc["same_value_unbalanced"] += int(
+                    wg[diff & (state[i1] == state[i2])].sum()
+                )
                 for b, arr in bits.items():
                     u1, u2 = arr[i1], arr[i2]
                     d = lab[b]
@@ -181,7 +193,14 @@ def run_case(k: int, world: str, cap_names: list[str]) -> list[dict[str, object]
                     e["f1"] += int((wf * z1).sum())
                     e["f2"] += int((wf * z2).sum())
                     e["dis"] += int((wf * (z1 * (1 - b2) + z2 * (1 - b1))).sum())
-            row: dict[str, object] = {"world": world, "k": k, "cap": c, "t": t, "w": w, "XN": big * n}
+            row: dict[str, object] = {
+                "world": world,
+                "k": k,
+                "cap": c,
+                "t": t,
+                "w": w,
+                "XN": big * n,
+            }
             row.update(acc)
             for b, d in lab.items():
                 for name, val in d.items():

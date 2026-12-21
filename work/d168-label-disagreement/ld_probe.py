@@ -52,14 +52,25 @@ def probe(k: int, world: str, cap_name: str, h: int) -> list[dict[str, object]]:
         i2 = i1 - a
         wg = wgt[sel]
         diff = key[i1] != key[i2]
-        row: dict[str, object] = {"world": world, "k": k, "cap": cap_name, "h": h, "a": a, "XN": big * n}
+        row: dict[str, object] = {
+            "world": world,
+            "k": k,
+            "cap": cap_name,
+            "h": h,
+            "a": a,
+            "XN": big * n,
+        }
         row["pairs"] = int(wg.sum())
         row["fail"] = int(wg[diff].sum())
         row["same_value_unbalanced"] = int(wg[diff & (state[i1] == state[i2])].sum())
         wf = wg * diff
         for b, arr in bits.items():
             u1, u2 = arr[i1], arr[i2]
-            f1, f2, f12 = int((wf * u1).sum()), int((wf * u2).sum()), int((wf * u1 * u2).sum())
+            f1, f2, f12 = (
+                int((wf * u1).sum()),
+                int((wf * u2).sum()),
+                int((wf * u1 * u2).sum()),
+            )
             row[f"{b}_all1"] = int((wg * u1).sum())
             row[f"{b}_f1"], row[f"{b}_f2"], row[f"{b}_f12"] = f1, f2, f12
             row[f"{b}_dis"] = f1 + f2 - 2 * f12
@@ -79,9 +90,19 @@ def main() -> None:
         for world in ("3x+1", "3x-1", "3x+1p5"):
             ref = run_case(14, world, ["3X"])[0]
             rows = probe(14, world, "3X", 1)
-            for name in ("pairs", "fail", "stay_dis", "stay_f1", "cyc_dis", "cyc_f2", "same_value_unbalanced"):
+            for name in (
+                "pairs",
+                "fail",
+                "stay_dis",
+                "stay_f1",
+                "cyc_dis",
+                "cyc_f2",
+                "same_value_unbalanced",
+            ):
                 assert sum(int(str(r[name])) for r in rows) == ref[name], (world, name)
-        print("check ok: h = 1 rows sum to the t = 0 row of ld.py (k = 14, three worlds)")
+        print(
+            "check ok: h = 1 rows sum to the t = 0 row of ld.py (k = 14, three worlds)"
+        )
         return
     for world in args.world or ["3x+1"]:
         for cap in args.cap or ["3X"]:
