@@ -123,7 +123,9 @@ class Trunk:
     spec: list[tuple[int, int]] = field(default_factory=list)
     launches: list[Launch] = field(default_factory=list)
 
-    def extend(self, H: int, k: int, pw: Pow, stop_at_first: bool = True) -> list[Undercut]:
+    def extend(
+        self, H: int, k: int, pw: Pow, stop_at_first: bool = True
+    ) -> list[Undercut]:
         """Append one excursion; check every new point from every launch not yet undercut.
 
         Returns the FIRST merge point of each launch that becomes undercut here (a merge persists: the longer word
@@ -149,7 +151,11 @@ class Trunk:
         return cuts
 
     def copy(self) -> Trunk:
-        return Trunk(self.q, list(self.spec), [Launch(la.m, la.L, la.t, la.cut) for la in self.launches])
+        return Trunk(
+            self.q,
+            list(self.spec),
+            [Launch(la.m, la.L, la.t, la.cut) for la in self.launches],
+        )
 
 
 def full_check(spec: list[tuple[int, int]], q: int = 3) -> list[Undercut]:

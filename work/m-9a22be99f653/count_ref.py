@@ -45,7 +45,12 @@ def main() -> None:
     t0 = time.time()
     counts = []
     for k in range(1, K + 1):
-        counts.append(sum(all_launches_clean(list(w), q, c) for w in itertools.product(alph, repeat=k)))
+        counts.append(
+            sum(
+                all_launches_clean(list(w), q, c)
+                for w in itertools.product(alph, repeat=k)
+            )
+        )
     print(f"ref {setting} q={q} c={c} counts={counts} {time.time() - t0:.1f}s")
 
 

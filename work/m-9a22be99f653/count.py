@@ -31,7 +31,9 @@ Letter = tuple[int, int]
 
 
 def alphabet(name: str) -> list[Letter]:
-    if name == "const14":  # one height, eight escape-like run lengths (k >= 1.71 (H - 2.2) keeps mean exponent < log2 3)
+    if (
+        name == "const14"
+    ):  # one height, eight escape-like run lengths (k >= 1.71 (H - 2.2) keeps mean exponent < log2 3)
         return [(14, k) for k in range(24, 32)]
     if name == "const10":
         return [(10, k) for k in range(16, 24)]
@@ -44,7 +46,9 @@ def alphabet(name: str) -> list[Letter]:
     raise SystemExit(f"unknown setting {name}")
 
 
-def dfs_counts(alph: list[Letter], Kmax: int, q: int) -> tuple[list[int], int, dict[int, int]]:
+def dfs_counts(
+    alph: list[Letter], Kmax: int, q: int
+) -> tuple[list[int], int, dict[int, int]]:
     """Exact counts N_1..N_Kmax, nodes visited, and histogram of reach (merge excursion - launch) of pruning cuts."""
     pw = Pow(q)
     counts = [0] * (Kmax + 1)
@@ -74,7 +78,9 @@ def window_clean(win: tuple[Letter, ...], q: int) -> bool:
     return not any(u.launch == 0 for u in full_check(list(win), q))
 
 
-def tm_counts(alph: list[Letter], Kmax: int, r: int, q: int) -> tuple[list[int], dict[tuple[int, ...], int]]:
+def tm_counts(
+    alph: list[Letter], Kmax: int, r: int, q: int
+) -> tuple[list[int], dict[tuple[int, ...], int]]:
     """Counts by sliding window of radius r.  State = indices of the last r letters (fewer at the start)."""
     A = len(alph)
     full: dict[tuple[int, ...], bool] = {}
@@ -112,7 +118,10 @@ def spectral_radius(alph: list[Letter], r: int, q: int, iters: int = 400) -> flo
     """Power iteration on the window graph (states = r-tuples, edge s -> s[1:]+(a,) if full[s+(a,)])."""
     A = len(alph)
     states = list(itertools.product(range(A), repeat=r))
-    ok = {w: window_clean(tuple(alph[i] for i in w), q) for w in itertools.product(range(A), repeat=r + 1)}
+    ok = {
+        w: window_clean(tuple(alph[i] for i in w), q)
+        for w in itertools.product(range(A), repeat=r + 1)
+    }
     v = {s: 1.0 for s in states}
     lam = 0.0
     for _ in range(iters):
@@ -129,10 +138,15 @@ def spectral_radius(alph: list[Letter], r: int, q: int, iters: int = 400) -> flo
     return lam
 
 
-def sample_check(alph: list[Letter], K: int, r: int, N: int, seed: int, q: int) -> tuple[int, list[str]]:
+def sample_check(
+    alph: list[Letter], K: int, r: int, N: int, seed: int, q: int
+) -> tuple[int, list[str]]:
     """Uniform samples from the tm-allowed words of length K (backward-count sampling), full exact check each."""
     A = len(alph)
-    ok = {w: window_clean(tuple(alph[i] for i in w), q) for w in itertools.product(range(A), repeat=r + 1)}
+    ok = {
+        w: window_clean(tuple(alph[i] for i in w), q)
+        for w in itertools.product(range(A), repeat=r + 1)
+    }
     part = {
         w: window_clean(tuple(alph[i] for i in w), q)
         for ln in range(1, r + 1)
@@ -144,10 +158,17 @@ def sample_check(alph: list[Letter], K: int, r: int, N: int, seed: int, q: int) 
     def closing(s: tuple[int, ...]) -> bool:
         return all(part[s[i:]] for i in range(len(s)))
 
-    cnt: list[dict[tuple[int, ...], int]] = [{s: (1 if closing(s) else 0) for s in states}]
+    cnt: list[dict[tuple[int, ...], int]] = [
+        {s: (1 if closing(s) else 0) for s in states}
+    ]
     for _ in range(K - r):
         prev = cnt[-1]
-        cnt.append({s: sum(prev[s[1:] + (a,)] for a in range(A) if ok[s + (a,)]) for s in states})
+        cnt.append(
+            {
+                s: sum(prev[s[1:] + (a,)] for a in range(A) if ok[s + (a,)])
+                for s in states
+            }
+        )
     rnd = random.Random(seed)
     bad: list[str] = []
     for _ in range(N):
@@ -186,14 +207,22 @@ def main() -> None:
         Kmax = int(sys.argv[3])
         q = int(sys.argv[4]) if len(sys.argv) > 4 else 3
         counts, nodes, reach = dfs_counts(alph, Kmax, q)
-        ratios = [f"{counts[i + 1] / counts[i]:.4f}" if counts[i] else "-" for i in range(len(counts) - 1)]
+        ratios = [
+            f"{counts[i + 1] / counts[i]:.4f}" if counts[i] else "-"
+            for i in range(len(counts) - 1)
+        ]
         print(f"dfs {setting} q={q} |A|={len(alph)} counts={counts} ratios={ratios}")
-        print(f"   nodes={nodes} reach-of-first-cuts={dict(sorted(reach.items()))} {time.time() - t0:.1f}s")
+        print(
+            f"   nodes={nodes} reach-of-first-cuts={dict(sorted(reach.items()))} {time.time() - t0:.1f}s"
+        )
     elif mode == "tm":
         Kmax, r = int(sys.argv[3]), int(sys.argv[4])
         q = int(sys.argv[5]) if len(sys.argv) > 5 else 3
         counts, _ = tm_counts(alph, Kmax, r, q)
-        ratios = [f"{counts[i + 1] / counts[i]:.4f}" if counts[i] else "-" for i in range(len(counts) - 1)]
+        ratios = [
+            f"{counts[i + 1] / counts[i]:.4f}" if counts[i] else "-"
+            for i in range(len(counts) - 1)
+        ]
         lam = spectral_radius(alph, r, q)
         print(f"tm {setting} q={q} r={r} |A|={len(alph)} counts={counts}")
         print(f"   ratios={ratios} spectral radius={lam:.6f} {time.time() - t0:.1f}s")
@@ -201,7 +230,9 @@ def main() -> None:
         K, r, N, seed = (int(v) for v in sys.argv[3:7])
         q = int(sys.argv[7]) if len(sys.argv) > 7 else 3
         n, bad = sample_check(alph, K, r, N, seed, q)
-        print(f"sample {setting} q={q} K={K} r={r}: {n} words, locality violations {len(bad)} {time.time() - t0:.1f}s")
+        print(
+            f"sample {setting} q={q} K={K} r={r}: {n} words, locality violations {len(bad)} {time.time() - t0:.1f}s"
+        )
         for b in bad[:5]:
             print("   ", b)
 

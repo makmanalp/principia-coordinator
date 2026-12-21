@@ -49,14 +49,41 @@ def main() -> None:
         y = xs
         for e in w:
             y = (3 * y + 1) / 2**e
-        print(f"periodic (H={H}, k={k}) x {K}: undercuts {len(cuts)}; period n={n}, E={E}, 3^n>2^E: {3**n > 2**E}")
-        print(f"   x* = {xs.numerator}/{xs.denominator}  (= {float(xs):.6g}); returns to itself: {y == xs}")
+        print(
+            f"periodic (H={H}, k={k}) x {K}: undercuts {len(cuts)}; period n={n}, E={E}, 3^n>2^E: {3**n > 2**E}"
+        )
+        print(
+            f"   x* = {xs.numerator}/{xs.denominator}  (= {float(xs):.6g}); returns to itself: {y == xs}"
+        )
     else:
         H0, d = int(sys.argv[2]), int(sys.argv[3])
         u = float(sys.argv[4])
         K = int(sys.argv[5])
         # skip heights killed by a single letter: H-1 or H-2 in M (n-460da2f791, m <= 800), or H in {28, 70}
-        M = {5, 11, 15, 19, 29, 47, 63, 79, 83, 89, 99, 117, 119, 145, 167, 185, 195, 221, 291, 327, 357, 363}
+        M = {
+            5,
+            11,
+            15,
+            19,
+            29,
+            47,
+            63,
+            79,
+            83,
+            89,
+            99,
+            117,
+            119,
+            145,
+            167,
+            185,
+            195,
+            221,
+            291,
+            327,
+            357,
+            363,
+        }
         bad = {m + 1 for m in M} | {m + 2 for m in M} | {28, 70}
         hs: list[int] = []
         for i in range(K):
@@ -67,14 +94,18 @@ def main() -> None:
         spec = [(h, math.ceil(u * h)) for h in hs]
         cuts = full_check(spec)
         print(f"rising H0={H0} d={d} u={u} K={K}: heights {[h for h, _ in spec]}")
-        print(f"   undercuts (launch, excursion, pos, gain): {[(c.launch, c.at_exc, c.pos, c.gain) for c in cuts]}")
+        print(
+            f"   undercuts (launch, excursion, pos, gain): {[(c.launch, c.at_exc, c.pos, c.gain) for c in cuts]}"
+        )
         k0 = spec[0][1]
         for KK in (K // 3, 2 * K // 3, K):
             word = [1] * k0
             for H, k in spec[:KK]:
                 word += [2, H - 1] + [1] * k
             x, M = realise(word)
-            print(f"   K={KK}: least start x_K has {x.bit_length()} bits, x_K mod 2^64 = {x % 2**64}")
+            print(
+                f"   K={KK}: least start x_K has {x.bit_length()} bits, x_K mod 2^64 = {x % 2**64}"
+            )
 
 
 if __name__ == "__main__":
