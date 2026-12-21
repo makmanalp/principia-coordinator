@@ -36,6 +36,14 @@ TABLE_COLUMNS = {  # the works and concepts configs (docs/dataset/works.schema.j
                  "exact_match", "broader", "related", "not", "status_src", "sources", "project_terms", "rosetta"),
 }
 
+# one paragraph per config that needs more than the table row (printed under the configs table when the config is present)
+CONFIG_NOTES = {
+    "fringe": ("Papers one citation hop from the Collatz literature or from seed papers of a neighbouring line; metadata and "
+               "abstracts only; ranked below core in search; each row says what it hangs off and why "
+               "(`extra.fringe_of`: the core papers or seeds it links to, `extra.fringe_reason`: cited-by-core, cites-core, "
+               "seed-neighbour, retagged). `extra.tier` is `fringe` on every row; every other config is core."),
+}
+
 
 # ---------------------------------------------------------------------- feature inference
 def _scalar(v):
@@ -283,8 +291,10 @@ def card(configs, man):
     body = re.sub(r"\A# [^\n]*\n", "", body)  # its own title: the card has one
     cut = body.find("\n## Sources")  # DATASET.md's opening (what it is, why, get it) leads the card
     top, rest = (body[:cut], body[cut:]) if cut >= 0 else ("", body)
+    notes = "".join(f"**`{src}`**: {txt}\n\n" for src, txt in CONFIG_NOTES.items() if src in configs)
     configs_md = ("\n\n## Configs\n\nOne config per source; each row is one record of the snapshot, in the shape of "
                   f"[record.schema.json]({REPO_URL}/blob/main/docs/dataset/record.schema.json).\n\n" + "\n".join(rows) + "\n\n"
+                  + notes
                   + schema_section(configs) + "Attribution for third-party sources is in `unified_public.manifest.json` and in the Sources "
                   f"table below. The rest of this card is [docs/DATASET.md]({REPO_URL}/blob/main/docs/DATASET.md) from the repository.\n")
     return f"# {PRETTY}\n\n{vline}" + _abs_links(top.strip("\n")) + configs_md + _abs_links(rest)

@@ -52,6 +52,7 @@ def main() -> None:
     last: list[tuple[int, int]] = []
     first: list[int] = []
     code: list[int] = []
+    klass: list[str] = []
     for x in range(big, 2 * big + n - 1):
         y, odd, ph = x, 0, 0
         for i in range(1, k + 1):
@@ -62,10 +63,19 @@ def main() -> None:
         last.append((y, odd))
         first.append(ph)
         code.append(end(y))
+        off = 0
+        if code[-1] == 0:
+            while y <= cap:
+                y = step(y)
+                off += 1
+            klass.append("A" if off == 0 else "B" if off <= k else "C" if off <= 5 * k else "D")
+        else:
+            klass.append("")
     names = ["pairs", "fail", "same_value_unbalanced"]
     lab_names = ["f1", "f2", "f12", "all1", "all2", "bad_merged"]
     acc = [{nm: 0 for nm in names} for _ in ws]
     lab = [{b: {nm: 0 for nm in lab_names} for b in ("stay", "cyc")} for _ in ws]
+    cls = [{z: {"all1": 0, "f1": 0, "f2": 0, "dis": 0} for z in "ABCD"} for _ in ws]
     for row in range(big, 2 * big):
         for j in range(n):
             i1 = row + j - big
@@ -87,6 +97,16 @@ def main() -> None:
                     d["f2"] += fail and u2
                     d["f12"] += fail and u1 and u2
                     d["bad_merged"] += (not fail) and u1 != u2
+                z1, z2 = klass[i1], klass[i2]
+                if z1:
+                    e = cls[t][z1]
+                    e["all1"] += 1
+                    e["f1"] += fail
+                    e["dis"] += fail and not z2
+                if z2:
+                    e = cls[t][z2]
+                    e["f2"] += fail
+                    e["dis"] += fail and not z1
     for t, w in enumerate(ws):
         out: dict[str, object] = {"world": world, "k": k, "cap": cap_name, "t": t, "w": w, "XN": big * n}
         out.update(acc[t])
@@ -95,6 +115,9 @@ def main() -> None:
             for nm in lab_names:
                 out[f"{b}_{nm}"] = d[nm]
             out[f"{b}_dis"] = d["f1"] + d["f2"] - 2 * d["f12"]
+        for z in "ABCD":
+            for nm, val in cls[t][z].items():
+                out[f"stay{z}_{nm}"] = val
         print(json.dumps(out))
 
 

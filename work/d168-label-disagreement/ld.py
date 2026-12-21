@@ -65,10 +65,15 @@ def small_codes(cap: int, q: int, add: int, plant: int) -> np.ndarray:
     return tab
 
 
-def codes(start: np.ndarray, cap: int, q: int, add: int, plant: int) -> np.ndarray:
-    """Oracle code of every entry of start (vectorised walk down to the small table)."""
+def codes(start: np.ndarray, cap: int, q: int, add: int, plant: int) -> tuple[np.ndarray, np.ndarray]:
+    """Oracle code of every entry of start, and for code 0 the number of steps to the exit.
+
+    Vectorised walk down to the small table. Entries that reach the small table with
+    code 0 are walked on (plain Python) to get their exit offset.
+    """
     tab = small_codes(cap, q, add, plant)
     out = np.full(start.shape, -1, dtype=np.int8)
+    off = np.full(start.shape, -1, dtype=np.int64)
     cur = start.copy()
     act = np.arange(start.size)
     rounds = 0
@@ -76,8 +81,15 @@ def codes(start: np.ndarray, cap: int, q: int, add: int, plant: int) -> np.ndarr
         c = cur[act]
         ex = c > cap
         out[act[ex]] = 0
+        off[act[ex]] = rounds
         sm = (~ex) & (c < SMALL)
         out[act[sm]] = tab[c[sm]]
+        for pos in act[sm & (tab[np.minimum(c, SMALL - 1)] == 0)]:
+            y, r = int(cur[pos]), rounds
+            while y <= cap:
+                y = (q * y + add) // 2 if y & 1 else y // 2
+                r += 1
+            off[pos] = r
         keep = ~(ex | sm)
         act = act[keep]
         c = c[keep]
@@ -85,7 +97,7 @@ def codes(start: np.ndarray, cap: int, q: int, add: int, plant: int) -> np.ndarr
         rounds += 1
         if rounds > 200000:
             raise RuntimeError("walk did not resolve")
-    return out
+    return out, off
 
 
 def count_below(m: np.ndarray, t: int, w: int, a: int) -> np.ndarray:
@@ -116,8 +128,17 @@ def run_case(k: int, world: str, cap_names: list[str]) -> list[dict[str, object]
     ws = widths(k)
     rows: list[dict[str, object]] = []
     for c, cap in caps.items():
-        code = codes(state, cap, q, add, plant)
+        code, off = codes(state, cap, q, add, plant)
         bits = {"stay": (code == 0).astype(np.int64), "cyc": (code == 2).astype(np.int64)}
+        bad = bits["stay"]
+        # classes of a bad arm by its exit date e = k + off: A e = k, B k < e <= 2k,
+        # C 2k < e <= 6k, D e > 6k
+        classes = {
+            "A": (off == 0).astype(np.int64),
+            "B": ((off > 0) & (off <= k)).astype(np.int64),
+            "C": ((off > k) & (off <= 5 * k)).astype(np.int64),
+            "D": (off > 5 * k).astype(np.int64),
+        }
         for t, w in enumerate(ws):
             idx = np.arange(xs.size) if t == 0 else np.flatnonzero(phase[c] == t)
             acc = {
@@ -126,6 +147,7 @@ def run_case(k: int, world: str, cap_names: list[str]) -> list[dict[str, object]
                 "same_value_unbalanced": 0,
             }
             lab = {b: {"f1": 0, "f2": 0, "f12": 0, "all1": 0, "all2": 0, "bad_merged": 0} for b in bits}
+            cls = {z: {"all1": 0, "f1": 0, "f2": 0, "dis": 0} for z in classes}
             lo_t, hi_t = lo[idx], hi1[idx]
             for a in range(w):
                 wgt = count_below(hi_t, t, w, a) - count_below(lo_t, t, w, a)
@@ -150,12 +172,24 @@ def run_case(k: int, world: str, cap_names: list[str]) -> list[dict[str, object]
                     d["f2"] += int((wf * u2).sum())
                     d["f12"] += int((wf * u1 * u2).sum())
                     d["bad_merged"] += int((wg * (~diff) * (u1 != u2)).sum())
+                wf = wg * diff
+                b1, b2 = bad[i1], bad[i2]
+                for z, arr in classes.items():
+                    z1, z2 = arr[i1], arr[i2]
+                    e = cls[z]
+                    e["all1"] += int((wg * z1).sum())
+                    e["f1"] += int((wf * z1).sum())
+                    e["f2"] += int((wf * z2).sum())
+                    e["dis"] += int((wf * (z1 * (1 - b2) + z2 * (1 - b1))).sum())
             row: dict[str, object] = {"world": world, "k": k, "cap": c, "t": t, "w": w, "XN": big * n}
             row.update(acc)
             for b, d in lab.items():
                 for name, val in d.items():
                     row[f"{b}_{name}"] = val
                 row[f"{b}_dis"] = d["f1"] + d["f2"] - 2 * d["f12"]
+            for z, e in cls.items():
+                for name, val in e.items():
+                    row[f"stay{z}_{name}"] = val
             rows.append(row)
     return rows
 

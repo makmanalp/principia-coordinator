@@ -70,6 +70,8 @@ def cid_of(source, native_id):
         c = f"principia:note:{n}"
     elif source == "work":
         c = f"principia:file:{n}"
+    elif source == "fringe":
+        c = f"openalex:{n}"  # the fringe store is keyed by OpenAlex W id (principia/fringe.py)
     elif source == "missing":
         c = n  # the native id is the stub's own CURIE (doi:/arxiv:/openalex:W...)
     elif source == "parts":

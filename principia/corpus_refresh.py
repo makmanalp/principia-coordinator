@@ -10,7 +10,7 @@
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
       Writes log/corpus_refresh/<date>.json.
   ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
-  ./p corpus fringe --core | --from <id>... | --retag <id>... [--dry-run]   metadata-only fringe tier, local only (principia/fringe.py)
+  ./p corpus fringe --core | --from <id>... | --retag <id>... [--dry-run]   metadata-only fringe tier (principia/fringe.py)
   ./p corpus latex run|import|status   theorem statements and constants from arXiv LaTeX (ar5iv pages; hand-fetched source archives) into latex_statements.jsonl (principia/latex_stmts.py)
   ./p corpus triage --list [--json] [--limit N]
   ./p corpus triage --mark <id...> --as done|offtopic|claims-proof [--note TEXT]
@@ -254,7 +254,7 @@ def s_hop3(ctx):
 
 
 def s_fringe(ctx):
-    """Core fringe (#260, principia/fringe.py) into the staged fringe.jsonl; local only, installed only when this step is on."""
+    """Core fringe (#260, principia/fringe.py) into the staged fringe.jsonl; installed only when this step is on."""
     from principia import fringe
     return fringe.run_step(ctx.cor, get=getattr(ctx, "fringe_get", None))
 
@@ -574,7 +574,7 @@ def refresh_main(argv):
     ap.add_argument("--since", metavar="YYYY-MM-DD")
     ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst)")
     ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
-    ap.add_argument("--fringe", action="store_true", help="also run the core-fringe step (#260; off by default, local only)")
+    ap.add_argument("--fringe", action="store_true", help="also run the core-fringe step (#260; off by default)")
     a = ap.parse_args(argv)
     root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():

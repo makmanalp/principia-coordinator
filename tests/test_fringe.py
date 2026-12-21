@@ -80,7 +80,7 @@ def test_tier_is_said_once_and_rows_are_metadata_only():
         F.fringe_row(meta("W9", "x"), [], "because", "2026-12-20")
 
 
-def test_records_are_local_only_and_tagged(tmp_path):
+def test_records_are_public_and_tagged(tmp_path):
     p = tmp_path / "fringe.jsonl"
     F.save_store(
         {
@@ -95,7 +95,7 @@ def test_records_are_local_only_and_tagged(tmp_path):
     )
     (r,) = list(F.records(p))
     assert (
-        r["id"] == "fringe:W9" and r["source"] == "fringe" and r["local_only"] is True
+        r["id"] == "fringe:W9" and r["source"] == "fringe" and r["local_only"] is False
     )
     assert r["extra"]["tier"] == "fringe" and r["extra"]["fringe_of"] == ["W1", "W2"]
     assert r["url"] == "https://doi.org/10.1/x"
@@ -367,68 +367,159 @@ def test_core_only_unchanged_without_fringe_records(tmp_path, monkeypatch):
     b.close()
 
 
-# ------------------------------------------------------------------ never public
+# ------------------------------------------------------------------ public (20 Dec): what the snapshot ships, and nothing more
+WF = "W2000000009"  # a real-shaped OpenAlex id, so the record gets its cid
+TOP_OK = {"id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "links", "ids", "signals", "quality", "extra"}
+
+
 def _export_lines(path: Path) -> list[str]:
     return [X.line_of(r) for r in X.iter_public(path)]
 
 
-def test_fringe_never_reaches_the_public_export(tmp_path, monkeypatch):
-    """The snapshot export (and the HF upload, built from it) is byte-identical with and without fringe records."""
+def _store(tmp_path: Path, monkeypatch) -> Path:
     store = tmp_path / "fringe.jsonl"
     F.save_store(
-        {
-            "W9": F.fringe_row(
-                meta("W9", "Linear forms in logarithms", "an abstract"),
-                ["W1", "W2"],
-                "cited-by-core",
-                "d",
-            )
-        },
+        {WF: F.fringe_row(meta(WF, "Linear forms in logarithms", "an abstract about linear forms", cited=7) | {"doi": "10.1/lf", "type": "article"}, ["W1", "W2"], "cited-by-core", "2026-12-20")},
         store,
     )
+    # the pool of rejected hop records next to it: never read by the export
+    (tmp_path / "fringe_pool.jsonl").write_text(json.dumps({"oa": "W2000000077", "title": "POOLONLY rejected record"}) + "\n")
     monkeypatch.setenv("PRINCIPIA_CORPUS_FRINGE", str(store))
+    return store
+
+
+def _build(path: Path, with_fringe: bool, extra_recs: tuple = ()) -> None:
+    b = U.Builder(path, log=lambda m: None)
+    b.insert(_paper("corpus", "W1", "Bounds on cycles via linear forms in logarithms", "abstract"))
+    for r in extra_recs:
+        b.insert(r)
+    if with_fringe:
+        assert b.sync_source("fringe")["records"] == 1
+    b.regroup()
+    b.close()
+
+
+def test_fringe_records_are_exported_with_exactly_the_whitelisted_fields(tmp_path, monkeypatch):
+    _store(tmp_path, monkeypatch)
+    _build(tmp_path / "u.sqlite", True)
+    recs = {r["id"]: r for r in X.iter_public(tmp_path / "u.sqlite")}
+    f = recs[f"fringe:{WF}"]
+    assert f["source"] == "fringe" and f["cid"] == f"openalex:{WF}" and f["kind"] == "work"
+    assert set(f) <= TOP_OK
+    assert f["text"] == "an abstract about linear forms"  # the OpenAlex abstract ships, like corpus abstracts
+    assert f["extra"] == {"tier": "fringe", "fringe_of": ["W1", "W2"], "fringe_reason": "cited-by-core", "doi": "10.1/lf", "openalex": WF, "cited_by_count": 7}
+    assert set(f["extra"]) <= X.FRINGE_EXTRA
+    assert not X.validate(f, X.record_schema())
+    blob = "".join(_export_lines(tmp_path / "u.sqlite"))
+    assert "POOLONLY" not in blob and "venue" not in blob and "Mathematika" not in blob and "added" not in blob
+    assert "tier" not in json.dumps(recs["corpus:W1"])  # core records carry no tier keys
+
+
+def test_fringe_non_whitelisted_keys_never_leave(tmp_path, monkeypatch):
+    junk = record("fringe", "W2000000010", "work", "paper", title="T", text="abs",
+                  extra={"tier": "fringe", "fringe_of": ["W1"], "fringe_reason": "cites-core", "library_key": "x", "hop": 2, "has_fulltext": True})
+    stmt = record("fringe", "W2000000011#2", "statement", "theorem", title="S", text="statement text", extra={"tier": "fringe"})
+    core = record("corpus", "W2000000012", "work", "paper", title="C", extra={"tier": "fringe", "fringe_of": ["W1"], "doi": "10.1/c"})
+    monkeypatch.setenv("PRINCIPIA_CORPUS_FRINGE", str(tmp_path / "none.jsonl"))
+    _build(tmp_path / "u.sqlite", False, (junk, stmt, core))
+    recs = {r["id"]: r for r in X.iter_public(tmp_path / "u.sqlite")}
+    assert recs["fringe:W2000000010"]["extra"] == {"tier": "fringe", "fringe_of": ["W1"], "fringe_reason": "cites-core"}
+    assert "fringe:W2000000011#2" not in recs  # only paper records
+    assert recs["corpus:W2000000012"]["extra"] == {"doi": "10.1/c"}  # tier keys only on fringe records
+
+
+def test_core_only_export_is_byte_identical_without_fringe_records(tmp_path, monkeypatch):
+    monkeypatch.setenv("PRINCIPIA_CORPUS_FRINGE", str(tmp_path / "none.jsonl"))
     a, b2 = tmp_path / "a.sqlite", tmp_path / "b.sqlite"
-    for path, with_fringe in ((a, False), (b2, True)):
-        b = U.Builder(path, log=lambda m: None)
-        b.insert(
-            _paper(
-                "corpus",
-                "W1",
-                "Bounds on cycles via linear forms in logarithms",
-                "abstract",
-            )
-        )
-        if with_fringe:
-            assert b.sync_source("fringe")["records"] == 1
-        b.regroup()
-        b.close()
+    _build(a, False)
+    bb = U.Builder(b2, log=lambda m: None)
+    bb.insert(_paper("corpus", "W1", "Bounds on cycles via linear forms in logarithms", "abstract"))
+    assert bb.sync_source("fringe")["records"] == 0
+    bb.regroup()
+    bb.close()
     la, lb = _export_lines(a), _export_lines(b2)
-    assert (
-        la
-        and hashlib.sha256("".join(la).encode()).hexdigest()
-        == hashlib.sha256("".join(lb).encode()).hexdigest()
-    )
-    assert not any("fringe" in x for x in lb)
+    assert la and hashlib.sha256("".join(la).encode()).hexdigest() == hashlib.sha256("".join(lb).encode()).hexdigest()
 
 
-def test_public_record_and_scan_refuse_fringe(tmp_path):
-    row = {
-        "source": "fringe",
-        "kind": "work",
-        "id": "fringe:W9",
-        "local_only": 0,
-        "extra": "{}",
-        "signals": "{}",
-    }
-    assert X.public_record(row, ()) is None  # even if local_only were lost
+def _gz(tmp_path: Path, *recs: dict) -> Path:
     import gzip
 
     p = tmp_path / "s.jsonl.gz"
     with gzip.open(p, "wt") as f:
-        f.write(
-            json.dumps({"id": "fringe:W9", "source": "fringe", "kind": "work"}) + "\n"
-        )
-    assert any("fringe" in x for x in X.scan(p))
+        for r in recs:
+            f.write(json.dumps(r) + "\n")
+    return p
+
+
+def test_scan_passes_fringe_rows_and_refuses_anything_outside_the_whitelist(tmp_path):
+    ok = {"id": f"fringe:{WF}", "source": "fringe", "kind": "work", "text": "abstract", "extra": {"tier": "fringe", "fringe_of": ["W1"], "fringe_reason": "cited-by-core", "openalex": WF}}
+    assert X.scan(_gz(tmp_path, ok)) == []
+    for bad in (
+        dict(ok, extra=dict(ok["extra"], hop=1)),            # extra key outside FRINGE_EXTRA (though EXTRA_OK has it)
+        dict(ok, extra={k: v for k, v in ok["extra"].items() if k != "tier"}),  # no tier
+        dict(ok, kind="statement"),
+        {"id": "corpus:W1", "source": "corpus", "kind": "work", "extra": {"tier": "fringe"}},  # tier keys on core
+        dict(ok, body="full text"),
+    ):
+        assert X.scan(_gz(tmp_path, bad)), bad
+
+
+def test_export_manifest_counts_and_licences_fringe(tmp_path, monkeypatch):
+    _store(tmp_path, monkeypatch)
+    _build(tmp_path / "u.sqlite", True)
+    monkeypatch.setenv("PRINCIPIA_SNAPSHOT_DIR", str(tmp_path / "cache"))
+    man = X.export(tmp_path / "rel" / X.BLOB, tmp_path / "u.sqlite", log=lambda m: None)  # runs scan() and the schema
+    assert man["sources"]["fringe"]["records"] == 1 and "OpenAlex" in man["sources"]["fringe"]["licence"]
+    assert "fringe" in man["policy"]
+
+
+def test_snapshot_client_gets_the_same_fringe_behaviour(tmp_path, monkeypatch):
+    """A clone that only has the snapshot: tag, FRINGE_W penalty and the tier operators work as on the local index."""
+    _store(tmp_path, monkeypatch)
+    src = tmp_path / "u.sqlite"
+    b = U.Builder(src, log=lambda m: None)
+    body = "cycles of the map bounded by linear forms in logarithms"
+    b.insert(_paper("corpus", "W2000000001", "Bounds on cycles via linear forms in logarithms", body))
+    b.insert(record("fringe", "W2000000002", "work", "paper", trust="refereed", title="Bounds on cycles via linear forms in logarithms",
+                    text=body, date="1990", extra={"tier": "fringe", "fringe_of": ["W1", "W2"], "fringe_reason": "cited-by-core"}))
+    b.regroup()
+    b.close()
+    monkeypatch.setenv("PRINCIPIA_SNAPSHOT_DIR", str(tmp_path / "cache"))
+    blob = tmp_path / "rel" / X.BLOB
+    man = X.export(blob, src, log=lambda m: None)
+    cli = tmp_path / "client.sqlite"
+    X.import_snapshot(blob, cli, man, log=lambda m: None)
+    ix = U.Index(cli)
+    try:
+        hits = ix.search("cycles linear forms in logarithms", 5, collapse=False)
+        ids = [h["id"] for h in hits]
+        c, f = hits[ids.index("corpus:W2000000001")], hits[ids.index("fringe:W2000000002")]
+        assert ids.index(c["id"]) < ids.index(f["id"])
+        assert f["score"] == pytest.approx(c["score"] * U.FRINGE_W, rel=1e-6)
+        assert f["tier"] == "fringe" and "~ fringe (cited-by-core; of W1, W2)" in U.fmt_hit(f)
+        for q, want in (("cycles logarithms tier:fringe", {"fringe:W2000000002"}), ("cycles logarithms tier:core", {"corpus:W2000000001"}),
+                        ("cycles logarithms -tier:fringe", {"corpus:W2000000001"})):
+            text, flt = qparse.split(q)
+            assert {h["id"] for h in ix.search(text, 5, flt, collapse=False)} == want, q
+    finally:
+        ix.close()
+
+
+def test_schema_fringe_reasons_match_the_code():
+    sch = X.record_schema()
+    assert sch["properties"]["extra"]["properties"]["fringe_reason"]["enum"] == list(F.REASONS)
+    assert "fringe" in sch["properties"]["source"]["enum"]
+
+
+def test_hf_card_has_the_fringe_config_paragraph(tmp_path, monkeypatch):
+    from principia import unified_hf as H
+
+    _store(tmp_path, monkeypatch)
+    _build(tmp_path / "u.sqlite", True)
+    got = H.export_hf(tmp_path / "hf", index=tmp_path / "u.sqlite", log=lambda m: None)
+    assert got["fringe"] == 1
+    card = (tmp_path / "hf" / "README.md").read_text()
+    assert "config_name: fringe" in card and "**`fringe`**: Papers one citation hop" in card
 
 
 def test_fringe_files_are_gitignored_and_pubsync_excluded():

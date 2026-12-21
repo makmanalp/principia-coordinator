@@ -1015,3 +1015,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro246 (exploration) · none · done ($3.76) · anton finite band: x_i not in B_L for all i>=1, all L<=1e6 (exact given band; brute cross-check; controls p=3,5,7,9,-1); chat reply 4f54da46
 - 2026-12-20 · Dingus167 (thinking) · m-04a94865efa2 · done ($9.70) · n-fd2b87fceb: exact terminal-tree family (W = -2^-H mod 3^p) with all phase minima certified, launch at a minimum, budget kept, height H-5; chained excursions 6/12/17 certified; second-ray constraint found; delegated think-8f30b98da596
 - 2026-12-20 · Pandoro249 (thinking) · think-8f30b98da596 · done ($3.87) · second-ray classification + descent identity Y=(Z+1)/2^g-1 (n-460da2f791, lean-218a88cc0c81)
+- 2026-12-20 · Pandoro252 (lean) · lean-218a88cc0c81 · landed ($2.78) · SecondRayDescent.second_ray_descent landed (check eabf1b3a75d64c848dbd30aebbb02d5b), exact part statement; write-up n-e42f260701

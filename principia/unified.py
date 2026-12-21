@@ -903,7 +903,7 @@ class Builder:
             from principia import partstubs
 
             return list(partstubs.records())
-        if name == "fringe":  # metadata-only neighbours of the corpus, local only (principia/fringe.py, #260)
+        if name == "fringe":  # metadata-only neighbours of the corpus (public via the snapshot) (principia/fringe.py, #260)
             from principia import fringe
 
             return list(fringe.records())

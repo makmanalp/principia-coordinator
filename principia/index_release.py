@@ -120,6 +120,7 @@ def files_notes(repo: str, recs: str) -> str:
 - `unified_public_concepts.jsonl.gz`: concepts (labels, aliases, links). Schema: [concepts.schema.json]({docs}/dataset/concepts.schema.json)
 - ids: every id is a CURIE; the prefix list is [prefixes.json]({docs}/dataset/prefixes.json) (also the manifest's `prefixes`), links join on `cid`
 - `unified_public.manifest.json`: per-source counts, licences and attribution, sha256, data-model version, version and release.
+- sources: one per `source` value (counts in the manifest). `fringe` holds papers one citation hop from the Collatz literature or from seed papers of a neighbouring line (metadata and abstracts only, ranked below core in search; `extra.fringe_of` and `extra.fringe_reason` say what each hangs off and why)
 - `snapshot_to_sqlite.py`: builds a SQLite with ids, authors, links and full-text tables: `python3 snapshot_to_sqlite.py` (standard library only; downloads and checks the snapshot and its manifest).
 
 **Also**: the same data on Hugging Face, one config per source: [{HF_REPO}]({HF_URL}). An interactive view of the project's notes, Lean files, parts and papers: [knowledge graph]({KG_URL}).

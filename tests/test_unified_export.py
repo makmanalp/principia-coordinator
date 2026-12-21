@@ -464,3 +464,25 @@ def test_export_refuses_a_refuted_route_without_evidence(env):
     b.close()
     with pytest.raises(ValueError, match="fail record.schema"):
         X.export(env["tmp"] / "bad.jsonl.gz", env["db"])
+
+
+def test_import_tolerates_a_source_this_client_does_not_know(env):
+    """A new source in a snapshot (like `fringe`, 20 Dec) must not break an older client: import keeps it as a plain
+    record, search finds it, nothing source-specific is required. The format number stays (docs/DATASET.md)."""
+    blob, man = _snapshot(env)
+    recs = _lines(blob) + [{"id": "zzfuture:X1", "cid": "openalex:W2000000099", "source": "zzfuture", "kind": "work",
+                            "subkind": "paper", "trust": "refereed", "status": "n/a", "title": "Quasiperiodic tilings of the plane",
+                            "text": "an abstract", "quality": 0.5, "extra": {"tier": "fringe", "new_key": 1}}]
+    blob2 = env["tmp"] / "rel2" / X.BLOB
+    blob2.parent.mkdir()
+    with gzip.open(blob2, "wt") as f:
+        for r in sorted(recs, key=lambda r: r["id"]):
+            f.write(json.dumps(r, sort_keys=True) + "\n")
+    fresh = env["tmp"] / "fresh2.sqlite"
+    res = X.import_snapshot(blob2, fresh, dict(man, sha256=None), log=lambda m: None)
+    assert res["records"] == len(recs)
+    ix = U.Index(fresh)
+    try:
+        assert ix.search("quasiperiodic tilings", 3)[0]["id"] == "zzfuture:X1"
+    finally:
+        ix.close()

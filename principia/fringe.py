@@ -12,10 +12,12 @@
   ./p corpus fringe --stats                        what the fringe store holds
 
 The tier is said once, here: a record is fringe when it lives in the fringe store (work/corpus/fringe.jsonl, unified
-source `fringe`), every other record is core. Fringe records are LOCAL ONLY for now: local_only in the unified index,
-skipped by build_public, the snapshot export and the HF upload. They carry `fringe_of` (the core papers or seeds they
-link to) and `fringe_reason` (REASONS), have no PDF or text, and the snowball never expands them (they are not snow.json
-nodes). OpenAlex responses are cached under the lit cache (fringe/); generic User-Agent, no key, no email.
+source `fringe`), every other record is core. Fringe records are PUBLIC since 20 Dec (user approval): the snapshot
+export ships them as source `fringe` (metadata, ids, the OpenAlex abstract, tier/fringe_of/fringe_reason; the whitelist is
+unified_export.FRINGE_EXTRA) and the HF dataset has a `fringe` config. The store itself (fringe.jsonl) and fringe_pool.jsonl
+stay gitignored and pubsync-excluded: people get the tier through the snapshot only. build_public (index_public.jsonl,
+papers.tsv) reads INDEX.jsonl and never holds them. They carry `fringe_of` (the core papers or seeds they link to) and
+`fringe_reason` (REASONS), have no PDF or full text, and the snowball never expands them (they are not snow.json nodes). OpenAlex responses are cached under the lit cache (fringe/); generic User-Agent, no key, no email.
 """
 
 from __future__ import annotations
@@ -151,7 +153,7 @@ def fringe_row(
 
 
 def records(path: Path | None = None) -> Iterator[dict[str, Any]]:
-    """Unified-index records of the fringe store (source `fringe`, local_only: never exported)."""
+    """Unified-index records of the fringe store (source `fringe`, public: the export ships them, unified_export.FRINGE_EXTRA)."""
     from principia.litsrc.base import record
 
     core = core_ids((path.parent if path else None) or corpus_dir())
@@ -187,7 +189,6 @@ def records(path: Path | None = None) -> Iterator[dict[str, Any]]:
             else f"https://openalex.org/{oa}",
             authors=r.get("authors") or [],
             links=links,
-            local_only=True,
             extra={
                 "tier": FRINGE,
                 "fringe_of": r.get("fringe_of") or [],
@@ -835,7 +836,7 @@ def main(argv: list[str]) -> int:
     n = merge(store, rows)
     save_store(store, cdir / "fringe.jsonl")
     print(
-        f"wrote {cdir / 'fringe.jsonl'}: {n} new, {len(store)} in all. Searchable after ./p lit index --build (local only)."
+        f"wrote {cdir / 'fringe.jsonl'}: {n} new, {len(store)} in all. Searchable after ./p lit index --build; public with the next snapshot export."
     )
     return 0
 

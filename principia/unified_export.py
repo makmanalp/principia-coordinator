@@ -56,10 +56,14 @@ CHECK_EVERY = 86400  # seconds between "is there a newer snapshot?" checks of a 
 TEXT_OK = {"corpus": "abstract (paper records only)", "fc": "Lean docstring", "aac": "our own card text",
            "sc": "entry summary", "oam": "manuscript text (mostly empty)",
            "atlas": "statement text (shared with the author's permission)",
-           "erd": "page text (CC-BY-4.0, with attribution)"}
+           "erd": "page text (CC-BY-4.0, with attribution)",
+           "fringe": "abstract (OpenAlex, on the corpus source's terms)"}
 LICENCES = {
     "corpus": dict(licence="metadata; abstracts as already published in work/corpus/index_public.jsonl",
                    content="abstracts of paper records; extracted statements and full text are not included"),
+    "fringe": dict(licence="metadata and abstracts from OpenAlex (metadata CC0), on the same terms as the corpus source's abstracts",
+                   content="abstracts; title, authors, year, doi/arxiv/openalex ids, citation count, what the paper hangs off "
+                           "(fringe_of) and why (fringe_reason); no PDFs or full text"),
     "aac": dict(licence="our own paraphrase cards (this repo's licence)", content="card text"),
     "fc": dict(licence="Apache-2.0", url="https://github.com/google-deepmind/formal-conjectures",
                attribution="formal-conjectures, Copyright Google DeepMind, Apache License 2.0", content="Lean docstrings"),
@@ -102,7 +106,12 @@ EXTRA_OK = {"stub_note", "doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
             "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect",
-            "claim", "evidence", "problem", "published", "year", "track", "route", "work_type", "updated", "done_at", "lean_file", "outcome"}
+            "claim", "evidence", "problem", "published", "year", "track", "route", "work_type", "updated", "done_at", "lean_file", "outcome",
+            "tier", "fringe_of", "fringe_reason"}
+# the corpus fringe tier (principia/fringe.py, #260): the only extra keys a `fringe` record ships, and the only source that
+# may carry the tier keys (scan() checks both)
+FRINGE_EXTRA = frozenset({"tier", "fringe_of", "fringe_reason", "doi", "arxiv", "openalex", "cited_by_count"})
+TIER_KEYS = frozenset({"tier", "fringe_of", "fringe_reason"})
 REVIEW_OK = {"stacks", "aac", "sc"}  # signals.review is our own wording there; md's is the site's status text
 NOTE_TITLE_MAX = 120
 EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
@@ -246,8 +255,6 @@ def public_record(row, links, key_terms=None, cidmap=None):
         if src == "rst" and row["url"]:
             rec["url"] = row["url"]
         return rec
-    if src == "fringe":
-        return None  # the corpus fringe tier is local only for now (#260; publishing it is a separate decision)
     if row["local_only"] and src not in ("stacks", "notes", "parts", "missing"):
         return None  # corpus statements from full text (and anything else marked local_only)
     if src == "corpus" and kind != "work":
@@ -255,6 +262,12 @@ def public_record(row, links, key_terms=None, cidmap=None):
     if src == "work" and not work_public(rid.split(":", 1)[1]):
         return None
     extra = {k: v for k, v in json.loads(row["extra"] or "{}").items() if k in EXTRA_OK and v not in (None, "", [], {})}
+    if src == "fringe":  # public since 20 Dec (#260): metadata, ids, tier, fringe_of/reason and the OpenAlex abstract only
+        if kind != "work":
+            return None
+        extra = {k: v for k, v in extra.items() if k in FRINGE_EXTRA}
+    else:
+        extra = {k: v for k, v in extra.items() if k not in TIER_KEYS}
     if key_terms:
         extra["key_terms"] = key_terms
     sig = json.loads(row["signals"] or "{}")
@@ -491,8 +504,12 @@ def scan(path):
                 bad.append(f"{where}: text from a metadata-only source")
             if src == "corpus" and (r.get("kind") != "work" or "#" in rid):
                 bad.append(f"{where}: extracted statement")
-            if src == "fringe" or (r.get("extra") or {}).get("tier") == "fringe":
-                bad.append(f"{where}: corpus fringe record (local only, #260)")
+            ex = r.get("extra") or {}
+            if src == "fringe":
+                if r.get("kind") != "work" or ex.get("tier") != "fringe" or set(ex) - FRINGE_EXTRA:
+                    bad.append(f"{where}: fringe record outside its whitelist (work, extra.tier=fringe, {sorted(FRINGE_EXTRA)})")
+            elif set(ex) & TIER_KEYS:
+                bad.append(f"{where}: tier keys on a non-fringe record")
             if src == "notes" and len(r.get("title") or "") > NOTE_TITLE_MAX:
                 bad.append(f"{where}: note title longer than {NOTE_TITLE_MAX}")
             bk = set(r.get("extra") or {}) - EXTRA_OK

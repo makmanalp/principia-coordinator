@@ -80,6 +80,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 ./p lit local arXiv:1909.03562                            # by id; also a DOI, lean:<Name>, a Stacks tag, n-<note id>
 ./p lit corpus "Krasikov Lagarias" --long                 # the paper corpus, with matching statements
 ./p lit local '"stopping time" -lean year:..1990'          # operators: "exact phrase", -exclude, title: author: year: source: kind:
+./p lit local "matrix rigidity Hankel" tier:fringe          # the fringe tier: metadata-only neighbours, ranked below core (also tier:core, -tier:fringe)
 
 # live sources
 ./p lit all "coalescence of Collatz trajectories"
