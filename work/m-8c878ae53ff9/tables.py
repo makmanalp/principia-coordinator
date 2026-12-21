@@ -9,6 +9,8 @@ for lab in ("hit5", "m3", "stay"):
             lines = open(f"lab_{lab}_k{k}.out").read().splitlines()
         except FileNotFoundError:
             continue
+        if not lines:
+            continue
         U = re.search(r"sqrt\(k\)U=([0-9.]+)", lines[0]).group(1)
         d = {int(x.split()[0]): (x.split()[1], x.split()[2]) for x in lines[2:]}
         cells = [f"{d[b][0]}±{float(d[b][1]):.3f}" for b in (4, 8, 12, 15, 18) if b in d]

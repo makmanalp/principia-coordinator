@@ -683,3 +683,29 @@ def test_a_fringe_paper_that_became_core_is_one_record_and_is_pruned(tmp_path):
     assert [r["id"] for r in F.records(cdir / "fringe.jsonl")] == ["fringe:W2"]
     assert F.prune(store, F.core_ids(cdir)) == ["W1"]
     assert sorted(store) == ["W2"]
+
+
+def test_a_core_copy_under_another_id_still_wins_over_the_fringe_row(tmp_path):
+    """#465: the core copy may carry another id (unresolved fresh.py hit, second OpenAlex record): match DOI / arXiv."""
+    cdir = tmp_path / "work" / "corpus"
+    cdir.mkdir(parents=True)
+    core = [
+        {"key": "ax:2401.00001", "ids": {"arxiv": "2401.00001"}},
+        {"key": "W50", "ids": {"oa": "W50", "doi": "https://doi.org/10.1000/ABC"}},
+    ]
+    (cdir / "INDEX.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in core), encoding="utf-8"
+    )
+    base = {"fringe_of": ["W9"], "fringe_reason": "cited-by-core"}
+    store = {
+        "W1": {**base, "doi": "10.48550/arxiv.2401.00001"},
+        "W2": {**base, "doi": "10.1000/abc"},
+        "W3": {**base, "doi": "10.1000/other", "arxiv": "2401.00002"},
+        "W4": {**base, "doi": "10.1000/abc", "fringe_reason": "retagged"},
+    }
+    store = {k: {**r, "oa": k, "title": k} for k, r in store.items()}
+    F.save_store(store, cdir / "fringe.jsonl")
+    ids = [r["id"] for r in F.records(cdir / "fringe.jsonl")]
+    assert ids == ["fringe:W3", "fringe:W4"]
+    assert F.prune(store, F.core_ids(cdir)) == ["W1", "W2"]
+    assert sorted(store) == ["W3", "W4"]

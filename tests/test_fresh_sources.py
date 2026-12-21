@@ -1,7 +1,9 @@
 """work/corpus/fresh.py new sources (zbMATH, Crossref, S2, OSF, figshare) and Zenodo twins: offline fixtures shaped like each API's response (#359)."""
 import json
 import importlib.util
+import re
 import sys
+import time
 from pathlib import Path
 
 import pytest  # noqa: F401
@@ -166,3 +168,23 @@ def test_s2_skip_line_says_where_the_key_was_looked_for(monkeypatch, tmp_path):
     col, s = run(fresh.run_s2)
     assert "loader unavailable (ImportError)" in s.line()
     fresh.LOADER_ERR.clear()
+
+
+def test_a_hanging_source_hits_its_wall_budget_and_the_next_one_runs(tmp_path, monkeypatch, capsys):
+    """#466: zbMATH hung the 20 Dec refresh; each source gets a wall-clock budget."""
+    real_get = fresh.get
+
+    def slow_opener(req, timeout):
+        time.sleep(30)
+        raise OSError("timed out")
+
+    monkeypatch.setattr(fresh, "get", lambda u, **kw: real_get(u, opener=slow_opener, **kw))
+    ran = []
+    monkeypatch.setitem(fresh.RUNNERS, "next", lambda col, src: ran.append(src.name))
+    t0 = time.monotonic()
+    fresh.main([str(tmp_path / "o.json"), "--sources", "zbmath,next", "--source-budget", "0.3",
+                "--state", str(tmp_path / "state.json"), "--no-record", "--since", "2026-12-01"])
+    out = capsys.readouterr().out
+    assert time.monotonic() - t0 < 10 and ran == ["next"]
+    assert re.search(r"zbmath\s+budget\s+0 new hits in 1 calls \(stopped after 0.3 s", out)
+    assert re.search(r"next\s+ok", out) and "INCOMPLETE" in out

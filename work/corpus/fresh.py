@@ -1,7 +1,8 @@
 """Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare (since-date passes), plus a poll of rStation's Collatz papers (rst).
 Writes candidate nodes (snow.json node format, hop=4) to <out json>; skips anything already in papers.tsv / snow.json.
 Every source is retried with backoff and reports a status line (ok / timeout / error, hits), so a silent failure cannot recur.
-Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst,erd,oeis] [--state F] [--no-record] [--max-calls N]
+Each source also gets a wall-clock budget (--source-budget, default 90 s): a hanging one is stopped with status 'budget' and the next runs.
+Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst,erd,oeis] [--state F] [--no-record] [--max-calls N] [--source-budget S]
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
 The state file keeps last_ok (only advanced when every source answered), per-source status, and added.tsv (first-seen dates for NEW.md).
 Generic User-Agent only; the OpenAlex / Semantic Scholar keys (if configured) go through the lit loader and are never printed (no s2 key: that source is 'skipped').
@@ -11,8 +12,12 @@ erd (principia/erdosai.py) and oeis (principia/oeisidx.py) work the same way: pa
 Blocked or API-less (see docs/SOURCES.md): Preprints.org (bot check), Research Square (no API). Claimed proofs are kept (credibility tagging happens later).
 Zenodo twins (translations, other versions): a record whose related identifiers / concept DOI point at a record we know, or that shares first creator + date
 with another candidate in the same run, is linked (written to <out>.twins.json), not added as a new candidate. Stdlib only."""
+import contextlib
 import io
 import pathlib
+import signal
+import threading
+from collections.abc import Iterator
 import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
@@ -85,6 +90,23 @@ def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=urllib.request.urlop
             print('  retry',i+1,'/',tries,u.split('?')[0][:60],err,file=sys.stderr)
             if i<tries-1: sleep(base*(i+1)*(3 if '429' in s else 1))
     return b'',err
+# ---- per-source wall-clock budget (#466: a hanging API, 45 s x 4 tries per query, must not stall the night)
+SOURCE_BUDGET=90.0
+class OverBudget(BaseException):
+    """BaseException, so the retry loops' `except Exception` cannot swallow it."""
+@contextlib.contextmanager
+def wall_budget(seconds: float) -> Iterator[None]:
+    """Raise OverBudget in the block after `seconds` of wall clock (SIGALRM, so it also cuts a blocking read or a backoff
+    sleep). No limit when seconds<=0, off the main thread or without SIGALRM."""
+    if seconds<=0 or not hasattr(signal,'SIGALRM') or threading.current_thread() is not threading.main_thread():
+        yield; return
+    def stop(_sig: int, _frame: object) -> None: raise OverBudget
+    old=signal.signal(signal.SIGALRM,stop)
+    signal.setitimer(signal.ITIMER_REAL,seconds)
+    try: yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL,0)
+        signal.signal(signal.SIGALRM,old)
 class Src:
     def __init__(s,name): s.name=name; s.status='ok'; s.hits=0; s.calls=0; s.errs=[]
     def fail(s,err):
@@ -333,13 +355,16 @@ def main(argv=None):
     ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst,erd,oeis,ghpoll',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
     ap.add_argument('--state',default=os.path.join(HERE,'fresh_state.json')); ap.add_argument('--no-record',action='store_true',help='do not write state / added.tsv')
     ap.add_argument('--max-calls',type=int,default=10**9)
+    ap.add_argument('--source-budget',type=float,default=SOURCE_BUDGET,help='wall-clock seconds per source, then status budget and on to the next (0 = no limit)')
     a=ap.parse_args(argv); BUD.left=a.max_calls
     state=load_state(a.state); since=a.since or default_since(state); today=datetime.date.today().isoformat()
     print('since',since,file=sys.stderr)
     col=Collector(load_known(HERE,a.index),a.min_year,since); srcs=[]
     for n in a.sources.split(','):
         s=Src(n); srcs.append(s)
-        try: RUNNERS[n](col,s)
+        try:
+            with wall_budget(a.source_budget): RUNNERS[n](col,s)
+        except OverBudget: s.status='budget'; s.errs.insert(0,f'stopped after {a.source_budget:g} s wall clock')
         except Exception as e: s.fail('error: '+str(e)[:80])
         print(s.line(),file=sys.stderr)
     with open(a.out,'w',encoding='utf-8') as fh: json.dump(col.C,fh,ensure_ascii=False)

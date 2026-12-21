@@ -39,6 +39,7 @@ from pathlib import Path
 from typing import Any
 
 from principia import paths
+from principia.litkit.idents import norm_arxiv, norm_doi
 
 CORE, FRINGE = "core", "fringe"
 TIERS = (CORE, FRINGE)
@@ -158,8 +159,8 @@ def records(path: Path | None = None) -> Iterator[dict[str, Any]]:
 
     core = core_ids((path.parent if path else None) or corpus_dir())
     for oa, r in sorted(load_store(path).items()):
-        if (
-            oa in core
+        if in_core(
+            oa, r, core
         ):  # the paper has since become a core record: core wins, one record only
             continue
         doi, ax = r.get("doi") or "", r.get("arxiv") or ""
@@ -687,15 +688,42 @@ def retag(
 
 
 # ------------------------------------------------------------------ CLI
+def _id_tags(doi: str | None, arxiv: str | None) -> set[str]:
+    """'doi:..' / 'arxiv:..' tags of one record; an arXiv DOI counts as the arXiv id."""
+    d = norm_doi(doi or "") or ""
+    a = norm_arxiv(arxiv or "")
+    out = set()
+    if d.lower().startswith("10.48550/arxiv."):
+        a = a or norm_arxiv(d)
+    elif d:
+        out.add("doi:" + d.lower())
+    if a:
+        out.add("arxiv:" + a)
+    return out
+
+
+def in_core(oa: str, row: dict[str, Any], core: set[str]) -> bool:
+    """Is this fringe row's paper a core record? By OpenAlex id, or by DOI / arXiv id: the core copy of a work may
+    carry another id (a fresh.py hit OpenAlex did not resolve, or a second OpenAlex record). Retagged rows were moved
+    out by hand, so only their own id counts (dropping one would lose the record kept for --untag)."""
+    if oa in core:
+        return True
+    if row.get("fringe_reason") == "retagged":
+        return False
+    return bool(_id_tags(row.get("doi"), row.get("arxiv")) & core)
+
+
 def core_ids(cdir: Path) -> set[str]:
-    """Keys and OpenAlex ids of the core index (INDEX.jsonl) in `cdir`."""
+    """Keys, OpenAlex ids and DOI / arXiv tags of the core index (INDEX.jsonl) in `cdir`."""
     from principia import corpus_refresh as cr
 
     out: set[str] = set()
     for k, r in cr._read_index_keys(cdir / "INDEX.jsonl").items():
         out.add(k)
-        if (r.get("ids") or {}).get("oa"):
-            out.add(r["ids"]["oa"])
+        ids = r.get("ids") or {}
+        if ids.get("oa"):
+            out.add(ids["oa"])
+        out |= _id_tags(ids.get("doi"), ids.get("arxiv"))
     return out
 
 
@@ -706,7 +734,7 @@ def _known(cdir: Path) -> set[str]:
 
 def prune(store: dict[str, dict[str, Any]], core: set[str]) -> list[str]:
     """Drop fringe rows whose paper is now a core record (a later hop or seed admitted it). Returns the ids dropped."""
-    gone = sorted(k for k in store if k in core)
+    gone = sorted(k for k, r in store.items() if in_core(k, r, core))
     for k in gone:
         del store[k]
     return gone
@@ -728,8 +756,9 @@ def run_step(
         cdir, get or cached_get(), load_terms(), cap, _known(cdir)
     )
     store = load_store(cdir / "fringe.jsonl")
-    promoted = prune(store, core_ids(cdir))
-    n = merge(store, rows)
+    core = core_ids(cdir)
+    promoted = prune(store, core)
+    n = merge(store, (r for r in rows if not in_core(r["oa"], r, core)))
     save_store(store, cdir / "fringe.jsonl")
     return (
         True,
