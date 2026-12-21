@@ -1,0 +1,5 @@
+rising H0=10 d=4 u=2.4 K=12: heights [10, 14, 18, 22, 26, 32, 34, 38, 42, 46, 50, 54]
+   undercuts (launch, excursion, pos, gain): []
+   K=4: least start x_K has 248 bits, x_K mod 2^64 = 5348461925598494719
+   K=8: least start x_K has 696 bits, x_K mod 2^64 = 5348461925598494719
+   K=12: least start x_K has 1354 bits, x_K mod 2^64 = 5348461925598494719

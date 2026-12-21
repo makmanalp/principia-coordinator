@@ -1018,3 +1018,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-20 · Pandoro252 (lean) · lean-218a88cc0c81 · landed ($2.78) · SecondRayDescent.second_ray_descent landed (check eabf1b3a75d64c848dbd30aebbb02d5b), exact part statement; write-up n-e42f260701
 - 2026-12-21 · Dingus168 (exploration) · none · done ($6.75) · anton dir 2: failed mergers carry independent delayed labels (kappa 1.00 stay, 0.90-1.02 cycle controls); obstruction + redirect to after-6k mass; n-6c65f09323; work/d168-label-disagreement/
 - 2026-12-21 · Pandoro255 (thinking) · none · done ($1.80) · anton snapshot peak: 75/75 bands reproduced; sqrt(k)*peak 0.02-0.09 no decay k<=26; chat b3b1d1fa
+- 2026-12-21 · Pandoro256 (thinking) · m-0f30e2025ed8 · done ($3.82) · n-f06e347788: ATG retained low-pair term is 0 in 3x+1 iff open steps hold on [1,B_k]; planted 5 keeps 0.06-0.08 XN on (1,3); world-blind obstruction; erichou charge flat in planted
