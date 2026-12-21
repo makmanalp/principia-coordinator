@@ -1,0 +1,52 @@
+== A. label identities: direct simulation of T_W vs 'T-orbit meets C_W'
+  ray5         tested  18383  mismatches 0
+  ray20        tested  18383  mismatches 0
+  swap         tested  18383  mismatches 0
+  plant5       tested  18383  mismatches 0
+  planted3     tested  18383  mismatches 0
+  planted3pow  tested  18383  mismatches 0
+  ray5 label vs plant5 label on 1 <= n < 2^21: 0 differences
+
+== B. failures on x_t = 991+1458t, 0 < t <= 200000 (swap: Y0 = 7)
+  world        fwd     rev  fwd(cut) rev(cut)  sum 1/t (both)
+  ray5          8998    9016    8906    8943   1.457
+  ray20         8998    9016    8906    8943   1.457
+  swap         37268   37424   36933   37124   4.956
+  plant5        8998    9016    8906    8943   1.457
+  planted3    200000       0  198438       0   12.783
+  planted3pow      0       0       0       0   0.000
+  dyadic block shares (fwd+rev)/#t, t in [2^j, 2^(j+1)):
+   j    ray5       ray20      swap       plant5     planted3   planted3p
+   10   0.0908     0.0908     0.3838     0.0908     1.0000     0.0000   
+   11   0.0947     0.0947     0.4033     0.0947     1.0000     0.0000   
+   12   0.0920     0.0920     0.3728     0.0920     1.0000     0.0000   
+   13   0.0901     0.0901     0.3778     0.0901     1.0000     0.0000   
+   14   0.0917     0.0917     0.3788     0.0917     1.0000     0.0000   
+   15   0.0895     0.0895     0.3738     0.0895     1.0000     0.0000   
+   16   0.0907     0.0907     0.3731     0.0907     1.0000     0.0000   
+   17   0.0891     0.0891     0.3701     0.0891     1.0000     0.0000   
+
+== C. where T_W differs from T, invariance of the label under T, growth cap
+  swap orbit: y_0..y_11 = [7, 11, 17, 25, 37, 55, 83, 125, 187, 281, 421, 631] ; changed points below 2^64: 53
+  swap changed points (first 12): [17, 25, 37, 125, 281, 421, 1421, 3197, 7193, 10789, 36413, 81929]
+  ray5        n < 2^21: T_W != T at      1 odd,     18 even n; above cap (3n+1)/2:     19; T-invariance fails at      1 n
+  ray20       n < 2^21: T_W != T at      0 odd,     17 even n; above cap (3n+1)/2:     17; T-invariance fails at      1 n
+  swap        n < 2^21: T_W != T at     17 odd,      0 even n; above cap (3n+1)/2:      0; T-invariance fails at     10 n
+  plant5      n < 2^21: T_W != T at      1 odd,      0 even n; above cap (3n+1)/2:      1; T-invariance fails at      1 n
+  planted3    n < 2^21: T_W != T at 349525 odd, 349525 even n; above cap (3n+1)/2: 699050; T-invariance fails at 349525 n
+  planted3pow n < 2^21: T_W != T at     12 odd,      0 even n; above cap (3n+1)/2:     12; T-invariance fails at     12 n
+
+== D. colour densities (share of NR among 1 <= n < 2^j) and entry nodes
+  j=12  ray5 0.9373  ray20 0.9341  swap 0.5322  plant5 0.9373  planted3 0.3333  planted3pow 0.0078
+  j=15  ray5 0.9385  ray20 0.9380  swap 0.5501  plant5 0.9385  planted3 0.3333  planted3pow 0.0016
+  j=18  ray5 0.9370  ray20 0.9369  swap 0.5520  plant5 0.9370  planted3 0.3333  planted3pow 0.0003
+  j=21  ray5 0.9380  ray20 0.9380  swap 0.5544  plant5 0.9380  planted3 0.3333  planted3pow 0.0001
+  swap: last odd point of the T-orbit (entry into the powers of 2) of all 172 changed points below 2^200: {5: 152, 85: 20}
+  swap: changed points with 21 in their T-orbit: 0 (Pred(21) inside the reaching colour needs 0 for ALL of V)
+  swap: of these, 20 have 85 in their T-orbit (Pred(85) inside the reaching colour needs 0)
+
+== E. negative controls (mutated worlds) and the ray20 vs ray5 difference set
+  ray5 vs ray20 labels differ at 22 n < 2^21; equal to {5,10} u {3*2^a}: True
+  mutant 1 (5 not planted): label differs from ray5/plant5 at 12 n < 2^12, first [3, 5, 6, 12, 24]
+  mutant 2 (ray at 6): failures on the line, t <= 20000: 0; escaping share below 2^16: 0.00021
+python3 -I teeth.py 200000 7  16.88s user 0.03s system 99% cpu 16.926 total
