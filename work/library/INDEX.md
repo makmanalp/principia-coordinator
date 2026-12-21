@@ -1595,3 +1595,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-doi-10-5281-zenodo-25438736 | Hong, C. M. (2026) Collatz Cycles Cancel at Random: A Sharp Census for 3x + b; doi:10.5281/zenodo.25438736 [corpus snowball, abstract-level only] | yes | stub |
 | oa-doi-10-5281-zenodo-25438707 | Hong, C. M. (2026) How Many Least Periods Can Collatz Cycles Have?; doi:10.5281/zenodo.25438707 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7252979864 | Eason Liu (2026) Partial Results and Structural Investigations on the Collatz Conjecture: An AI-Driven Research Project; doi:10.5281/zenodo.25401947 [corpus snowball, abstract-level only] | yes | stub |
+| oa-doi-10-5281-zenodo-25467065 | Ruiz Castillo, Juan Carlos (2026) Principio de saturación aritmética y rigidez de retornos en la dinámica de Collatz; doi:10.5281/zenodo.25467065 [corpus snowball, abstract-level only] | yes | stub |
