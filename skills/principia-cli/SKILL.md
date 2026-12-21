@@ -32,6 +32,8 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 - Fetch to disk, then read parts: `./p lean get <stem|path>` (prints the local path; cache log/lean_cache/).
 - `./p lean decls <stem> [--kind theorem,def]`; `./p lean show <stem> <decl> [--max-lines N]`.
 - `./p lean ls <glob> [--sorries]`; `./p lean grep <re> --files GLOB [--fetch]`; `./p lean imports <stem>`.
+- Dependencies: `./p lean deps <decl>|--compare A B` (source level); exact ones from a local sandboxed Lean build:
+  `./p lean exact scan|build <stems>` (build is heavy: `./p jobs run ... --mem-gb 8`), then `./p lean deps --exact ...`, `--vs-text`.
 - Raw fallback: `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch file>`.
 - Theorem feed: `./p feed search <q> [--notes]`, `feed recent [--author X] [--since MIN]`, `feed ours`, `feed cites <stem>`.
 

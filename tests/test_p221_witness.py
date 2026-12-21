@@ -3,6 +3,8 @@
 import importlib.util
 import pathlib
 
+import pytest
+
 SRC = (
     pathlib.Path(__file__).resolve().parents[1]
     / "work"
@@ -11,6 +13,9 @@ SRC = (
 )
 
 
+@pytest.mark.skipif(
+    not SRC.exists(), reason="work/p221-rank-table/ranks.py is untracked: absent in git worktrees"
+)
 def test_witness() -> None:
     spec = importlib.util.spec_from_file_location("p221_ranks", SRC)
     assert spec and spec.loader

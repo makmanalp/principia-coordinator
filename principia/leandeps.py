@@ -5,6 +5,8 @@
   lean deps --compare A B                 shared transitive core, A-only, B-only, Jaccard, containment
   lean deps --export FILE.jsonl           all edges as {"src","dst"} with ids lean:collatz:<qualified name>
   lean deps --stats                       graph size
+  lean deps --exact [<decl>|--compare A B|--rdeps]   the same on the exact graph (`lean exact build`, leanexact.py)
+  lean deps --vs-text                     precision/recall of these source-level edges against the exact graph
 
 <decl> is a declaration name (qualified, or a unique suffix), a file (path or stem: all its declarations), or a
 comma-separated list of those (their union). Only files already in the cache (`lean get`) are read; nothing is fetched.
@@ -487,6 +489,11 @@ def _show_levels(g: Graph, dist: dict[str, int], mx: int) -> None:
 
 
 def cmd_deps(a: argparse.Namespace) -> None:
+    if a.exact or a.vs_text:
+        from principia import leanexact
+
+        leanexact.cmd_deps_exact(a)
+        return
     files = leanfiles.load_index()
     g = load_graph(files)
     nodes, edges = g["nodes"], g["edges"]
@@ -564,6 +571,16 @@ def add_parser(sub: Any) -> None:
     x.add_argument("--export", metavar="FILE.jsonl")
     x.add_argument("--stats", action="store_true")
     x.add_argument("--max", type=int, default=60, help="rows per list")
+    x.add_argument(
+        "--exact",
+        action="store_true",
+        help="query the exact graph from `lean exact build` instead of the source-level one",
+    )
+    x.add_argument(
+        "--vs-text",
+        action="store_true",
+        help="precision/recall of the source-level edges against the exact graph",
+    )
     x.set_defaults(fn=cmd_deps)
 
 

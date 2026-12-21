@@ -8,6 +8,7 @@
   lean show <path|stem> <decl> [--max-lines N]     one declaration's body (default 80 lines)
   lean imports <path|stem>                         the file's `import` lines
   lean deps <decl> [--rdeps|--compare A B|--export F]   source-level dependency graph (principia/leandeps.py)
+  lean exact scan|sandbox-test|build|show [targets]  exact deps from a local sandboxed Lean build (principia/leanexact.py)
   lean grep <regex> [--fixed] [--files GLOB] [--fetch] [--limit N] [--max N]   grep cached files (--fetch downloads the
                                                    matching ones first, at most --limit, politely paced)
 """
@@ -448,8 +449,9 @@ def build_parser():
     x = s.add_parser("imports"); x.add_argument("name"); x.set_defaults(fn=cmd_imports)
     x = s.add_parser("grep"); x.add_argument("regex"); x.add_argument("--files"); x.add_argument("--fixed", action="store_true", help="match the text literally, not as a regex"); x.add_argument("--fetch", action="store_true")
     x.add_argument("--limit", type=int, default=25); x.add_argument("--max", type=int, default=60); x.set_defaults(fn=cmd_grep)
-    from principia import leandeps
+    from principia import leandeps, leanexact
     leandeps.add_parser(s)
+    leanexact.add_parser(s)
     return p
 
 

@@ -1025,3 +1025,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-21 · Pandoro260 (thinking) · none · done ($1.84) · #175: escape rays at 5/20 = divergence-side harmonic control with teeth (label = plant5's; ray20 keeps odd law); n-83136719bc; CONTROLS row
 - 2026-12-21 · Sorbet278 (exploration) · none · done ($0.00) · #466 per-source 90 s budget in fresh.py; #465(1) fringe yields to core copy under another id (merged e63f175e)
 - 2026-12-21 · Pandoro259 (thinking) · m-8c878ae53ff9 · done ($3.54) · n-bbf5f7438c: H≈7.7 (1/H≈0.13); 3n+1 linear-cap stay T/U=0.846 all k (V≍W≍1); hit5 control 0.22 at b=18, no plateau; martingale lemma: linear response only overshoots 1/H; lean-0d11adc455c2
+- 2026-12-21 · Pandoro261 (exploration) · none · done ($2.35) · #411 step 2: lean exact (sandboxed local Lean), Hart vs Q1' share 0 ledger decls exactly; text precision 0.91 recall 0.86
