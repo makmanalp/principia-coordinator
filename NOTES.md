@@ -1070,3 +1070,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro288 (thinking) · none · done ($2.68) · irreducible return words: density 1, ~all bit-stuck; incidence grammar collapses to Lemma A there (n-01a5160236)
 - 2026-12-22 · Pandoro289 (lean) · m-91a1b9938197 · landed ($2.62) · ReturnIncidenceReducibleCutoff: reducible cycles S < 10^12 under explicit Matveev hyp (BMS Thm 9.4); missing finite ShortCycleCheck named (check 3b68628c, n-63e960f320)
 - 2026-12-22 · Pandoro290 (lean) · none · landed ($3.28) · ReturnIncidenceRhinCutoff: reducible cycles excluded under Rhin (S<3515), ShortCycleCheckSmall kernel-proved; check 185984696dc2, n-57d63a50ba
+- 2026-12-22 · Pandoro292 (thinking) · none · done ($2.48) · (short form finish)
