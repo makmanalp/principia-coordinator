@@ -1,4 +1,4 @@
-"""Outside (literature) authors for the knowledge graph's "Outside authors" view.
+"""Outside (literature) authors for the knowledge graph's "Outside works: as authors" state.
 
 build_data.py passes every non-process note that cites a paper; this module maps cited ids to corpus papers,
 normalises author names conservatively and counts, per person: citing notes, papers, directions of those notes
@@ -22,8 +22,8 @@ PARTICLES = frozenset(
 )
 TITLE_MAX = 110
 
-# (note id, contributor, direction of the note or None, cited ids "arXiv:..." / "doi:...")
-Citation = tuple[str, str, int | None, Sequence[str]]
+# (note id, contributor, direction of the note or None, date in ms or 0, cited ids "arXiv:..." / "doi:...")
+Citation = tuple[str, str, int | None, int, Sequence[str]]
 
 
 @dataclass(frozen=True)
@@ -186,6 +186,7 @@ class Person:
     papers: dict[str, dict[str, Any]] = field(default_factory=dict)
     dirs: Counter[int] = field(default_factory=Counter)
     who: Counter[str] = field(default_factory=Counter)
+    first: int = 0  # date of the earliest dated citing note (ms), 0 if none is dated
 
 
 def aggregate(
@@ -199,7 +200,7 @@ def aggregate(
     ]
     names = merge_names(a for hs in hits for p in hs for a in p["au"])
     out: dict[str, Person] = {}
-    for (nid, who, direction, _), hs in zip(citing, hits):
+    for (nid, who, direction, date, _), hs in zip(citing, hits):
         here: set[str] = set()
         for p in hs:
             for a in p["au"]:
@@ -214,6 +215,8 @@ def aggregate(
                 person.who[who] += 1
                 if direction is not None:
                     person.dirs[direction] += 1
+                if date and (not person.first or date < person.first):
+                    person.first = date
     return sorted(out.values(), key=lambda p: (-len(p.notes), p.name))
 
 
@@ -233,9 +236,26 @@ def co_cited(
     return [list(r) for r in sorted(rows, key=lambda r: (-r[1], r[0]))[:RING]]
 
 
-def payload(people: Sequence[Person], drawn: Mapping[str, int]) -> dict[str, Any]:
-    """Compact data.json block. a: [name, citing notes, [paper idx], [cluster, count, ...], [who idx, count, ...]];
-    p: [title, year, url, graph node index or -1] (`drawn`: normalised id or url -> node index)."""
+def _top(c: Counter[int], n: int) -> list[int]:
+    return [k for k, _ in sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[:n]]
+
+
+def payload(
+    people: Sequence[Person], nodes: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
+    """Compact data.json block; the page turns each row of `a` into an author node.
+
+    a: [name, citing notes, [paper idx], [cluster, count, ...], [who idx, count, ...],
+    main cluster (-1 if unknown), main field (-1), [up to 3 fields], earliest citing date (ms, 0 undated),
+    [graph node index of each drawn citing note]]; p: [title, year, url, graph node index or -1].
+    `nodes` is data.json's node list. Main cluster: the direction of most citing notes, else of its drawn papers.
+    Fields: those of its drawn papers, else of its drawn citing notes."""
+    paper_at = {
+        n["u"]: i
+        for i, n in enumerate(nodes)
+        if n["k"] == "x" and not n.get("au") and n.get("u")
+    }
+    note_at = {n["id"]: i for i, n in enumerate(nodes) if n["k"] == "n"}
     keep = [p for p in people if len(p.notes) >= MIN_NOTES][:TOP]
     plist: list[list[Any]] = []
     pidx: dict[str, int] = {}
@@ -243,24 +263,44 @@ def payload(people: Sequence[Person], drawn: Mapping[str, int]) -> dict[str, Any
     rows = []
     for p in keep:
         ids = []
+        drawn_papers = []
         for key, rec in sorted(
             p.papers.items(), key=lambda kv: (-(kv[1]["y"] or 0), kv[0])
         ):
+            g = paper_at.get(rec["url"], -1)
             if key not in pidx:
                 pidx[key] = len(plist)
-                plist.append(
-                    [rec["t"], rec["y"], rec["url"], drawn.get(rec["url"], -1)]
-                )
+                plist.append([rec["t"], rec["y"], rec["url"], g])
             ids.append(pidx[key])
-        dirs = [
-            x
-            for c, k in sorted(p.dirs.items(), key=lambda kv: (-kv[1], kv[0]))
-            for x in (c, k)
-        ]
+            if g >= 0:
+                drawn_papers.append(nodes[g])
+        notes = sorted(note_at[n] for n in p.notes if n in note_at)
+        cdirs = p.dirs or Counter(n["c"] for n in drawn_papers)
+        source = drawn_papers or [nodes[i] for i in notes]
+        fields: Counter[int] = Counter(
+            f for n in source for f in {n.get("f", -1), *n.get("f2", [])} if f >= 0
+        )
+        main = Counter(n["f"] for n in source if n.get("f", -1) >= 0)
+        top = _top(main or fields, 1)
+        f2 = top + [f for f in _top(fields, 3) if f not in top]
+        dirs = [x for c in _top(p.dirs, len(p.dirs)) for x in (c, p.dirs[c])]
         ws: list[int] = []
         for w, k in sorted(p.who.items(), key=lambda kv: (-kv[1], kv[0])):
             if w not in who:
                 who.append(w)
             ws += [who.index(w), k]
-        rows.append([p.name, len(p.notes), ids, dirs, ws])
+        rows.append(
+            [
+                p.name,
+                len(p.notes),
+                ids,
+                dirs,
+                ws,
+                (_top(cdirs, 1) or [-1])[0],
+                top[0] if top else -1,
+                f2[:3],
+                p.first,
+                notes,
+            ]
+        )
     return {"a": rows, "p": plist, "w": who, "min": MIN_NOTES, "top": TOP}

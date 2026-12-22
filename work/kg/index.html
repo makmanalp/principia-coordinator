@@ -171,7 +171,7 @@ code{overflow-wrap:anywhere}
   <div id="xlinks">Terms explained in the <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#rosetta" target="_blank" rel="noopener">Rosetta stone ↗</a> · how our methods compare with published work: <a href="https://claude.ai/artifact/TSDw1x8vcUALkXJAdPdeZr#survey" target="_blank" rel="noopener">Project vs the literature ↗</a></div>
   <div id="controls">
     <div class="grp"><span class="lab">Group by</span><div class="seg" id="lmode">
-      <button data-v="cluster" aria-pressed="true">Direction</button><button data-v="field" aria-pressed="false">Math field</button><button data-v="who" aria-pressed="false">Contributor</button><button data-v="time" aria-pressed="false">Time</button><button data-v="oa" aria-pressed="false" title="Literature authors cited by the project's notes, placed by the directions of the notes that cite them">Outside authors</button></div></div>
+      <button data-v="cluster" aria-pressed="true">Direction</button><button data-v="field" aria-pressed="false">Math field</button><button data-v="who" aria-pressed="false">Contributor</button><button data-v="time" aria-pressed="false">Time</button></div></div>
     <div class="grp"><span class="lab">Colour by</span><div class="seg" id="cmode">
       <button data-v="dir" aria-pressed="true">Direction</button><button data-v="field" aria-pressed="false">Math field</button><button data-v="who" aria-pressed="false">Contributor</button><button data-v="kind" aria-pressed="false">Kind</button></div></div>
     <div class="grp"><span class="lab">Size by</span><div class="seg" id="smode" role="group" aria-label="Node size">
@@ -231,7 +231,7 @@ code{overflow-wrap:anywhere}
       <h3>The math-field view, and alternatives</h3>
       <p><b>Group by</b> and <b>Colour by</b> are independent. Group by Direction is the force layout around project clusters; Group by Math field moves every node toward the anchor of its assigned field (see the Fields tab for the keyword rules) while keeping its colour, so a direction that spreads over several anchors shows the fields it borrows from. Other ways this could look, if this one is not right:</p>
       <p>Group by Contributor puts each node at its author's anchor, laid out as a grid in order of output: every author with at least 1% of the authored nodes gets one (at least 10 and at most 20 of them, cut at the largest relative drop in that range), plus "everyone else". Colour by contributor uses the same set: the first eight in solid hues, the next eight in lighter tints of the same hues, any beyond that with a white ring. A node has one author, so work shared between people sits with its author only; papers and Rosetta rows, which have no author, go with the most common author group among their neighbours. Group by Time puts the date on the x axis and makes one lane per Colour-by group (direction, field, contributor or kind; switch Colour by to change the lanes). Undated nodes (Astra campaign route notes, most papers and outside ideas) sit in a separate band at the left. Lean file dates are approximate (index update time).</p>
-      <p><b>Outside works.</b> Papers and outside ideas (Rosetta rows) are not the project's own work. With the "Outside works: pulled out" chip under the graph (the default) they are pushed just beyond their group, on the side facing away from the centre, so each cluster wears a small halo of the literature it touches; their links stay drawn (thin, like all links) so you can see what they connect to. In Group by Time they move to their own band under the lanes. Click the chip to put them back inline among the project nodes.</p>
+      <p><b>Outside works.</b> Papers and outside ideas (Rosetta rows) are not the project's own work. With the "Outside works: pulled out" chip under the graph (the default) they are pushed just beyond their group, on the side facing away from the centre, so each cluster wears a small halo of the literature it touches; their links stay drawn (thin, like all links) so you can see what they connect to. In Group by Time they move to their own band under the lanes. Click the chip again to put them back inline among the project nodes, and a third time for <b>as authors</b>: paper nodes are replaced by the outside authors the notes cite (orange dots, sized by citing notes), placed with the direction that cites them most and linked to the drawn notes citing their work. They work like any other node: colour, grouping, filters, Find and the time slider (an author appears with the first note citing them) all apply.</p>
       <p>1. <b>Field bands:</b> fields as horizontal lanes, time on the x axis: directions become streams crossing lanes (Group by Time with Colour by Math field now does this). 2. <b>Bipartite map:</b> clusters on the left, fields on the right, ribbons sized by shared nodes (a Sankey); the matrix in the Fields tab is a static version. 3. <b>Soft membership:</b> each node pulled toward a weighted mix of its top three field anchors instead of one, so bridging notes sit between fields. 4. <b>Embedding layout:</b> place notes by text similarity (TF-IDF or embeddings) and draw field regions as contours.</p>
       <div class="warn">Field assignment is heuristic keyword matching: it reads vocabulary, not mathematics. A note that says "cycle" in passing can land in Diophantine approximation. Treat the field view as a first sketch for discussion, not a classification.</div>
       <h3>What would improve it</h3>
@@ -251,10 +251,12 @@ const GREY='#56708f', PINK='#ff5c8a', SKY='#8fd3ff';
 // contributors: up to 20 slots. 1-8 the validated hues; 9-16 lighter tints of the same hues (order chosen so legend neighbours stay apart: adjacent normal-vision dE>=16.6, protan/deutan dE>=9.1 on the navy surface, also next to the grey); 17-20 reuse four hues with a white ring
 const PAL2=['#4bd373','#bdb6fe','#ff9a87','#4acfbd','#fab470','#fe84be','#7eb3fe','#ff9aa9'],PAL3=['#d28e05','#00a888','#e76624','#9887ef'];
 const wcol=i=>i<0?GREY:i<8?PAL[i]:i<16?PAL2[i-8]:i<20?PAL3[i-16]:GREY, wring=i=>i>=16&&i<20;
-const KINDS=[['n','Notes','#338ced'],['l','Lean files','#0aac23'],['p','Parts','#d28e05'],['x','Papers','#e24d8b'],['r','Outside ideas','#9887ef']];
+const KINDS=[['n','Notes','#338ced'],['l','Lean files','#0aac23'],['p','Parts','#d28e05'],['x','Papers','#e24d8b'],['r','Outside ideas','#9887ef'],['a','Outside authors','#f0a14a']];
+// the 'a' kind exists only while Outside works is "as authors"
+const kinds=()=>KINDS.filter(k=>k[0]!=='a'||xmode==='as');
 const KN=Object.fromEntries(KINDS.map(k=>[k[0],k]));
-const REL={cite:['cites','cited by'],lean:['names file','named by'],decl:['names a declaration in','declaration named by'],landed:['landed as','landed from'],part:['has note','posted under part'],partlean:['lands file','landed by part'],member:['same part or thread as','same part or thread as'],paper:['cites paper','cited by'],rosetta:['matches','outside idea'],'rosetta-term':['matches (term)','outside idea (term match)'],by:['written by','author of'],mention:['names the author','named in']};
-const ETYPE={cite:'cites',lean:'names file',decl:'names declaration in',landed:'landed as',part:'part of',partlean:'part lands',member:'same part or thread',paper:'cites paper',rosetta:'Rosetta row','rosetta-term':'Rosetta row (term match)',by:'paper by',mention:'names author'};
+const REL={cite:['cites','cited by'],lean:['names file','named by'],decl:['names a declaration in','declaration named by'],landed:['landed as','landed from'],part:['has note','posted under part'],partlean:['lands file','landed by part'],member:['same part or thread as','same part or thread as'],paper:['cites paper','cited by'],rosetta:['matches','outside idea'],'rosetta-term':['matches (term)','outside idea (term match)'],by:['written by','author of'],mention:['names the author','named in'],ocite:['cites their work','cited by']};
+const ETYPE={cite:'cites',lean:'names file',decl:'names declaration in',landed:'landed as',part:'part of',partlean:'part lands',member:'same part or thread',paper:'cites paper',rosetta:'Rosetta row','rosetta-term':'Rosetta row (term match)',by:'paper by',mention:'names author',ocite:'cites work by'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 // node id -> Rosetta row slug on the ideas page (#rosetta-<slug>), filled in by build_site.py from docs/ROSETTA.md
@@ -278,11 +280,11 @@ function hashDec(s){let o='',i=0;while(i<s.length){const c=s[i];if(c!=='-'){if(!
 // A view link is #view-1 followed by "-z<key><value>" tokens; "-z" is not one of hashEnc's escapes, so it separates.
 // #view-<name> is a preset from views.json. State object: {colour,group,size,motion,outside,hide,directions,smaller,
 // fields,contributors,others,until,node,find,author,all,tab}; directions and fields are names (indices shift between builds).
-const VIEW_CHOICES={colour:['c',['dir','field','who','kind']],group:['g',['cluster','field','who','time','oa']],size:['s',['deg','pr']],tab:['p',['author','node','dir','field','about']]};
+const VIEW_CHOICES={colour:['c',['dir','field','who','kind']],group:['g',['cluster','field','who','time']],size:['s',['deg','pr']],tab:['p',['author','node','dir','field','about']]};
 const nameKey=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)};
 function encodeView(v,fieldNames){
   const t=[];for(const k in VIEW_CHOICES)if(v[k])t.push(VIEW_CHOICES[k][0]+v[k]);
-  if(v.motion===false)t.push('a0');if(v.outside===false)t.push('x0');
+  if(v.motion===false)t.push('a0');if(v.outside===false)t.push('x0');else if(v.outside==='authors')t.push('x2');
   if(v.hide&&v.hide.length)t.push('k'+v.hide.join(''));
   for(const n of v.directions||[])t.push('d'+nameKey(n));if(v.smaller)t.push('dS');
   for(const n of v.fields||[]){const i=n==='none'?'N':fieldNames.indexOf(n);if(i!==-1)t.push('f'+i)}
@@ -303,10 +305,11 @@ function decodeView(raw,clusterNames,fieldNames){
   const v={},add=(k,x)=>(v[k]||(v[k]=[])).push(x);
   for(const tk of splitTokens(m[1])){
     const a=tk[0],x=tk.slice(1);if(!a)continue;
+    if(tk==='goa'){v.group='cluster';v.outside='authors';continue} // the old "Group by: Outside authors" links
     const ch=Object.entries(VIEW_CHOICES).find(([,c])=>c[0]===a);
     if(ch){if(ch[1][1].includes(x))v[ch[0]]=x;continue}
-    if(tk==='a0')v.motion=false;else if(tk==='x0')v.outside=false;else if(tk==='e')v.all=true;else if(tk==='o')v.others=true;
-    else if(a==='k'){const h=[...x].filter(c=>'nlpxr'.includes(c));if(h.length)v.hide=h}
+    if(tk==='a0')v.motion=false;else if(tk==='x0')v.outside=false;else if(tk==='x2')v.outside='authors';else if(tk==='e')v.all=true;else if(tk==='o')v.others=true;
+    else if(a==='k'){const h=[...x].filter(c=>'nlpxra'.includes(c));if(h.length)v.hide=h}
     else if(tk==='dS')v.smaller=true;
     else if(a==='d'){const n=clusterNames.find(n=>nameKey(n)===x);if(n!==undefined)add('directions',n)}
     else if(a==='f'){const n=x==='N'?'none':/^\d+$/.test(x)?fieldNames[+x]:undefined;if(n!==undefined)add('fields',n)}
@@ -318,10 +321,13 @@ function decodeView(raw,clusterNames,fieldNames){
 // preset (or decoded) direction names -> cluster indices; a name that no longer exists is skipped with a warning
 function resolveNames(names,list,what){const out=[];for(const n of names||[]){const i=list.indexOf(n);if(i<0)console.warn('view: no '+what+' named "'+n+'" in this snapshot');else out.push(i)}return out}
 // </view-codec>
-let selSet=null,xout=true;const isExt=n=>n.k==='x'||n.k==='r';
+// Outside works chip: 'out' (halo beyond their group), 'in' (inline) or 'as' (authors replace paper nodes, still in the halo)
+let selSet=null,xmode='out';const isExt=n=>n.k==='x'||n.k==='r'||n.k==='a';
+// nodes that do not exist in the current state: authors unless "as authors", papers (not the invitee author nodes) in it
+const modeHidden=n=>n.k==='a'?xmode!=='as':xmode==='as'&&n.k==='x'&&!n.au;
 const passF=n=>selSet?(selSet.has(n)&&(n===N[sel]||passL(n))):passL(n);
 const passL=n=>(!F.d.size||F.d.has(n.c)||(F.d.has('s')&&n.c>=NDIR))&&(!F.m.size||F.m.has(n.f))&&(!F.w.size||F.w.has(n.a)||(F.w.has('o')&&n.ai<0));
-const kindOn={n:true,l:true,p:true,x:true,r:true};
+const kindOn={n:true,l:true,p:true,x:true,r:true,a:true};
 // two layers: the static scene (edges, nodes, labels) renders to an offscreen canvas only when something changes; hover just blits it and adds the ring
 const cv=$('cv'),ctx0=cv.getContext('2d'),sc=document.createElement('canvas'),sctx=sc.getContext('2d');let ctx=ctx0;
 let W=0,H=0,DPR=1,tf=d3.zoomIdentity,sim=null,tween=null;
@@ -342,14 +348,14 @@ function colorOf(n){
   if(cmode==='field')return n.f>=0?PAL[n.f]:GREY;
   return wcol(n.ai);
 }
-const visible=n=>kindOn[n.k]&&(!n.d||n.d<=cut)&&(!AV||AV.all||n._av);
+const visible=n=>kindOn[n.k]&&!modeHidden(n)&&(!n.d||n.d<=cut)&&(!AV||AV.all||n._av);
 // node radius: 2 px (least linked) to 15 px (hub), log scale so the long tail of degrees / PageRank spreads out
 let sizeMode='pr';
 const RMIN=2,RMAX=15;
 const rad=n=>n.rs||RMIN;
 function setSizes(){
-  const pos=N.map(n=>n.pr||0).filter(x=>x>0),pmin=Math.min(...pos),pmax=Math.max(...pos),dmax=Math.max(...N.map(n=>n.deg));
-  N.forEach(n=>{const t=sizeMode==='pr'&&pos.length&&pmax>pmin?Math.log(Math.max(n.pr||pmin,pmin)/pmin)/Math.log(pmax/pmin):Math.log(1+n.deg)/Math.log(1+dmax);n.rs=RMIN+(RMAX-RMIN)*Math.max(0,Math.min(1,t))});
+  const pos=N.map(n=>n.pr||0).filter(x=>x>0),pmin=Math.min(...pos),pmax=Math.max(...pos),dmax=Math.max(...N.filter(n=>n.k!=='a').map(n=>n.deg)),amax=Math.max(1,...N.filter(n=>n.k==='a').map(n=>n.ci));
+  N.forEach(n=>{const t=n.k==='a'?Math.log(1+n.ci)/Math.log(1+amax):sizeMode==='pr'&&pos.length&&pmax>pmin?Math.log(Math.max(n.pr||pmin,pmin)/pmin)/Math.log(pmax/pmin):Math.log(1+n.deg)/Math.log(1+dmax);n.rs=RMIN+(RMAX-RMIN)*Math.max(0,Math.min(1,t))});
 }
 
 function anchors(){
@@ -374,28 +380,29 @@ const TS=1700,LH=78;
 function lanes(){
   if(cmode==='field')return {names:FL.map(f=>f.name).concat(['No field matched']),of:n=>n.f>=0?n.f:FL.length,col:i=>i<FL.length?PAL[i]:GREY};
   if(cmode==='who')return {names:AUT.map(a=>a==='astra-campaign'?'Astra campaign':'@'+a).concat(['Everyone else']),of:n=>n.wg,col:i=>i<AUT.length?wcol(i):GREY};
-  if(cmode==='kind')return {names:KINDS.map(k=>k[1]),of:n=>KINDS.findIndex(k=>k[0]===n.k),col:i=>KINDS[i][2]};
+  if(cmode==='kind'){const K=kinds();return {names:K.map(k=>k[1]),of:n=>Math.max(0,K.findIndex(k=>k[0]===n.k)),col:i=>K[i][2]}}
   return {names:CL.slice(0,NDIR).map(c=>c.name).concat(['Smaller directions']),of:n=>n.c<NDIR?n.c:NDIR,col:i=>i<NDIR?PAL[i]:GREY};
 }
 let LN=null;
 const tX=n=>n.d?(n.d-D.first)/(D.snap-D.first)*TS:-200;
 const lY=n=>(LN.of(n)-(LN.names.length-1)/2)*LH;
 function forces(mode){
-  if(mode==='oa')return; // the outside-authors view has its own static layout
   sim.force('r',null);
   if(mode==='author'){ // pruned author view: their nodes on rings (author, papers, citing notes, consequences); everything else parked far away
-    const S=i=>!!N[i]._av;
+    const S=i=>!!N[i]._av&&!modeHidden(N[i]);
     sim.force('link',null)
       .force('charge',d3.forceManyBody().strength((d,i)=>S(i)?-25:0).distanceMax(90).theta(0.9))
       .force('x',d3.forceX((d,i)=>S(i)?AVT[i][0]:d.x).strength((d,i)=>S(i)?0.18:0)).force('y',d3.forceY((d,i)=>S(i)?AVT[i][1]:d.y).strength((d,i)=>S(i)?0.18:0))
       .force('collide',d3.forceCollide((d,i)=>S(i)?rad(N[i])+4:0).iterations(2));
     return;
   }
-  const L=d3.forceLink(E.map(e=>({source:e[0],target:e[1],t:e[2]})));
-  const ext=i=>xout&&isExt(N[i]);
+    // nodes hidden by the Outside works state stay in the simulation but push, pull and collide with nothing
+  const off=i=>modeHidden(N[i]);
+  const L=d3.forceLink(E.filter(e=>!off(e[0])&&!off(e[1])).map(e=>({source:e[0],target:e[1],t:e[2]})));
+  const ext=i=>xmode!=='in'&&isExt(N[i]);
   if(mode==='time'){
     LN=lanes();const yb=(LN.names.length/2)*LH+LH*0.9;
-    sim.force('link',null).force('charge',d3.forceManyBody().strength(-2.5).distanceMax(50).theta(0.95))
+    sim.force('link',null).force('charge',d3.forceManyBody().strength((d,i)=>off(i)?0:-2.5).distanceMax(50).theta(0.95))
       .force('x',d3.forceX((d,i)=>tX(N[i])).strength(0.5)).force('y',d3.forceY((d,i)=>ext(i)?yb:lY(N[i])).strength(0.22));
   }else{
     const A=mode==='cluster'?CA:mode==='who'?WA:FA,g=mode==='cluster'?(i=>N[i].c):mode==='who'?(i=>N[i].wg):(i=>N[i].f);
@@ -407,10 +414,10 @@ function forces(mode){
     const base=mode==='cluster'?0.07:0.16;
     if(mode==='cluster')L.distance(20).strength(l=>{const a=l.source.index??l.source,b=l.target.index??l.target;return ext(a)||ext(b)?0.01:l.t==='member'?0.03:N[a].c===N[b].c?0.25:0.03});
     else L.distance(30).strength(0.004);
-    sim.force('link',L).force('charge',d3.forceManyBody().strength(mode==='cluster'?-14:-6).distanceMax(mode==='cluster'?220:120).theta(0.95))
+    sim.force('link',L).force('charge',d3.forceManyBody().strength((d,i)=>off(i)?0:mode==='cluster'?-14:-6).distanceMax(mode==='cluster'?220:120).theta(0.95))
       .force('x',d3.forceX((d,i)=>T[i][0]).strength((d,i)=>ext(i)?0.25:base)).force('y',d3.forceY((d,i)=>T[i][1]).strength((d,i)=>ext(i)?0.25:base));
   }
-  sim.force('collide',d3.forceCollide((d,i)=>rad(N[i])+0.8).iterations(1));
+  sim.force('collide',d3.forceCollide((d,i)=>off(i)?0:rad(N[i])+0.8).iterations(1));
 }
 // reheat the layout; it cools to alphaMin in ~120 ticks (2 s at 60 fps) and is stopped outright after 2 s on slow machines, so nothing redraws per tick once it has settled
 let calm=false;try{calm=localStorage.getItem('kg-calm')==='1'}catch(e){}
@@ -422,10 +429,8 @@ function startSim(){
   forces('cluster');
 }
 function setLayout(m){
-  if(m===lmode)return;const from0=lmode;if(from0!=='oa')cache[from0]=sim.nodes().map(p=>[p.x,p.y]);lmode=m;
+  if(m===lmode)return;cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);lmode=m;
   const P=sim.nodes();
-  if(m==='oa'){sim.stop();clearTimeout(stopT);cancelAnimationFrame(tween);sel=-1;selSet=null;oaSel=-1;updSel();showIntro();drawLegend();draw();return}
-  if(from0==='oa'){oaSel=-1;oaHover=-1;$('tip').style.display='none';showIntro();if(cache[m]){P.forEach((p,i)=>{p.x=cache[m][i][0];p.y=cache[m][i][1];p.vx=p.vy=0});posV++;forces(m);draw()}else{forces(m);heat(0.9)}drawLegend();return}
   if(cache[m]){ // tween to the stored layout
     sim.stop();const from=P.map(p=>[p.x,p.y]),to=cache[m];const t0=performance.now(),dur=noMotion()?1:900;
     cancelAnimationFrame(tween);
@@ -440,8 +445,7 @@ function resize(){
 }
 function fit(anim){
   const P=sim.nodes();const xs=[],ys=[];
-  if(lmode==='oa'&&!avLay){oaLayout().forEach(a=>{if(oaShown(a)){xs.push(a.x);ys.push(a.y)}});for(const c of oaAnchorsUsed()){xs.push(c[1]);ys.push(c[2])}}
-  const inAV=AV&&sel<0;if(inAV&&avLay)avRing().forEach(a=>{xs.push(a.x-60,a.x+60);ys.push(a.y)});if(!(lmode==='oa'&&!avLay))P.forEach((p,i)=>{if(!visible(N[i])||(inAV?!AV.set.has(i):!passF(N[i])))return;xs.push(p.x);ys.push(p.y)});
+  const inAV=AV&&sel<0;if(inAV&&avLay)avRing().forEach(a=>{xs.push(a.x-60,a.x+60);ys.push(a.y)});P.forEach((p,i)=>{if(!visible(N[i])||(inAV?!AV.set.has(i):!passF(N[i])))return;xs.push(p.x);ys.push(p.y)});
   if(!xs.length)return;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const q=v=>v[Math.floor((v.length-1)*(inAV?0:0.015))],Q=v=>v[Math.ceil((v.length-1)*(inAV?1:0.985))];
   const x0=q(xs),x1=Q(xs),y0=q(ys),y1=Q(ys);const L=(!$('legbox').classList.contains('closed')&&W>=600)?$('legbox').offsetWidth+16:0;const R=lmode==='time'?Math.min(230,W*0.26):W>=600?50:0;const k=Math.min(4,(inAV?0.8:0.92)*Math.min((W-L-R)/(x1-x0+40),(H-40)/(y1-y0+40)));
   const t=d3.zoomIdentity.translate(L+(W-L-R)/2,H/2-12).scale(k).translate(-(x0+x1)/2,-(y0+y1)/2);
@@ -462,11 +466,9 @@ function paint(){
   raf=0;if(!sim)return;
   if(dirty){dirty=false;ctx=sctx;try{renderStatic()}finally{ctx=ctx0}}
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(sc,0,0);
-  if(lmode==='oa'&&!avLay&&oaHover>=0&&oaHover!==oaSel){const a=oaLayout()[oaHover];ctx.setTransform(DPR,0,0,DPR,0,0);ctx.beginPath();ctx.arc(tf.applyX(a.x),tf.applyY(a.y),a.r*tf.k+3,0,2*Math.PI);ctx.lineWidth=1.5;ctx.strokeStyle=SKY;ctx.stroke()}
   if(hoverI>=0&&hoverI!==sel&&visible(N[hoverI])){const p=sim.nodes()[hoverI],zs=tf.k<1?Math.pow(tf.k,-0.55):1;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.beginPath();ctx.arc(tf.applyX(p.x),tf.applyY(p.y),rad(N[hoverI])*zs*tf.k+3,0,2*Math.PI);ctx.lineWidth=1.5;ctx.strokeStyle=SKY;ctx.stroke()}
 }
 function renderStatic(){
-  if(lmode==='oa'&&!avLay)return renderOA();
   const P=sim.nodes();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
   ctx.save();ctx.translate(tf.x,tf.y);ctx.scale(tf.k,tf.k);
@@ -516,89 +518,49 @@ function renderStatic(){
       ctx.textAlign='center';ctx.font='500 12px "Hanken Grotesk",system-ui,sans-serif';const Yt=Math.max(12,tf.applyY(y0)-12);
       const day=864e5,dpx=TS*day/(D.snap-D.first);const step=Math.max(1,Math.ceil(70/(dpx*tf.k)));const d0=Math.ceil(D.first/day)*day;
       for(let t=d0,j=0;t<=D.snap;t+=day,j++){if(j%step)continue;const X=tf.applyX((t-D.first)/(D.snap-D.first)*TS);if(X<20||X>W-20)continue;ctx.fillStyle='#9fb6cc';ctx.fillText(fmtDay(t),X,Yt)}
-      if(xout){const Y=tf.applyY((nl/2)*LH+LH*0.9);if(Y>8&&Y<H-8){ctx.textAlign='left';const t='Outside works (papers, outside ideas)';const w=ctx.measureText(t).width+12;const X=Math.min(W-w-4,tf.applyX(TS+30));ctx.fillStyle='rgba(6,32,57,0.78)';ctx.fillRect(X,Y-10,w,20);ctx.fillStyle='#ff9ab5';ctx.fillText(t,X+6,Y);ctx.textAlign='center'}}
+      if(xmode!=='in'){const Y=tf.applyY((nl/2)*LH+LH*0.9);if(Y>8&&Y<H-8){ctx.textAlign='left';const t=xmode==='as'?'Outside works (authors, outside ideas)':'Outside works (papers, outside ideas)';const w=ctx.measureText(t).width+12;const X=Math.min(W-w-4,tf.applyX(TS+30));ctx.fillStyle='rgba(6,32,57,0.78)';ctx.fillRect(X,Y-10,w,20);ctx.fillStyle='#ff9ab5';ctx.fillText(t,X+6,Y);ctx.textAlign='center'}}
       const Xu=tf.applyX(-200);if(Xu>20&&Xu<W-20){ctx.fillStyle='#9fb6cc';ctx.fillText('undated',Xu,Yt)}
       ctx.font='600 13px "Hanken Grotesk",system-ui,sans-serif'}
   }else{
     const fc={};N.forEach(n=>{if(visible(n))fc[n.f]=(fc[n.f]||0)+1});const off=f=>Math.sqrt(fc[f]||1)*3.2+16;
     FL.forEach((f,i)=>labs.push([f.name+' · '+(fc[i]||0),FA[i][0],FA[i][1]-off(i),cmode==='field'?PAL[i]:'#dce7f2']));labs.push(['No field matched · '+(fc[-1]||0),0,-off(-1),'#dce7f2']);
   }
+  if(xmode==='as'&&!AV){const top=N.map((n,i)=>i).filter(i=>N[i].k==='a'&&visible(N[i])&&pf[i]&&!dimOf(i)).sort((a,b)=>N[b].ci-N[a].ci).slice(0,sel>=0?40:20);
+    if(sel>=0&&N[sel].k==='a'&&visible(N[sel]))top.unshift(sel);
+    top.forEach(i=>labs.push([N[i].t,P[i].x,P[i].y+rad(N[i])+9/tf.k,'#f4f8fc']))}
   const placed=[];
   for(const [t,x,y,col] of labs){const w=ctx.measureText(t).width+12;let X=tf.applyX(x);const Y=tf.applyY(y);if(X<-w/2||X>W+w/2||Y<0||Y>H)continue;X=Math.max(w/2+4,Math.min(W-w/2-(Y<150&&W>=600?58:4),X)); // keep clear of the zoom buttons
     if(placed.some(b=>Math.abs(b[0]-X)<(b[2]+w)/2&&Math.abs(b[1]-Y)<20))continue;placed.push([X,Y,w]);
     ctx.fillStyle='rgba(6,32,57,0.78)';ctx.beginPath();ctx.roundRect?ctx.roundRect(X-w/2,Y-10,w,20,6):ctx.rect(X-w/2,Y-10,w,20);ctx.fill();ctx.fillStyle=col;ctx.fillText(t,X,Y)}
 }
-// ---- "Outside authors" (Group by): literature authors the notes cite (D.oa, work/kg/outside_authors.py); static layout
-let oaNodes=null,oaSel=-1,oaHover=-1,AVR2=null;
-function oaLayout(){
-  if(oaNodes)return oaNodes;
-  const O=D.oa||{a:[]},S=1.7,A=c=>[CA[c][0]*S,CA[c][1]*S],max=Math.max(1,...O.a.map(a=>a[1]));
-  const pairs=v=>{const o=[];for(let i=0;i<v.length;i+=2)o.push([v[i],v[i+1]]);return o};
-  oaNodes=O.a.map(([name,n,pap,dirs,who],i)=>{const d=pairs(dirs).filter(x=>CA[x[0]]),c=d.length?d[0][0]:-1,tot=d.reduce((t,x)=>t+x[1],0);
-    let tx=0,ty=260;if(c>=0){const m=A(c),g=d.reduce((s,[k,w])=>[s[0]+A(k)[0]*w/tot,s[1]+A(k)[1]*w/tot],[0,0]);tx=m[0]+(g[0]-m[0])*0.5;ty=m[1]+(g[1]-m[1])*0.5}
-    const t=i*2.39996;return {name,n,pap,dirs:d,who:pairs(who).map(([w,k])=>[O.w[w],k]),c,r:3+13*Math.sqrt(n/max),tx,ty,x:tx+Math.cos(t)*20,y:ty+Math.sin(t)*20}});
-  d3.forceSimulation(oaNodes).force('x',d3.forceX(a=>a.tx).strength(0.12)).force('y',d3.forceY(a=>a.ty).strength(0.12))
-    .force('collide',d3.forceCollide(a=>a.r+4).iterations(2)).stop().tick(250);
-  return oaNodes;
-}
-const oaCol=c=>c>=0&&c<NDIR?PAL[c]:GREY;
-// a contributor filter narrows the view to the authors those contributors cite; a direction filter keeps authors feeding it
-const oaWho=a=>!F.w.size||a.who.some(([w])=>F.w.has(w)||(F.w.has('o')&&!AUT.includes(w)));
-const oaDir=a=>!F.d.size||a.dirs.some(([c])=>F.d.has(c)||(F.d.has('s')&&c>=NDIR));
-const oaShown=a=>oaWho(a)&&oaDir(a);
-const oaWhoCount=a=>a.who.reduce((t,[w,k])=>t+(F.w.has(w)||(F.w.has('o')&&!AUT.includes(w))?k:0),0);
-function oaAnchorsUsed(){const used=new Set();oaLayout().forEach(a=>{if(oaShown(a))a.dirs.forEach(x=>used.add(x[0]))});return [...used].map(c=>[c,CA[c][0]*1.7,CA[c][1]*1.7])}
-const oaTop=()=>oaLayout().map((a,i)=>[i,F.w.size?oaWhoCount(a):a.n]).filter(([i])=>oaShown(oaLayout()[i])).sort((a,b)=>b[1]-a[1]);
-function renderOA(){
-  const O=oaLayout(),zs=1;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(tf.x,tf.y);ctx.scale(tf.k,tf.k);
-  const anch=oaAnchorsUsed(),q=query;
-  const dim=a=>q&&!a.name.toLowerCase().includes(q);
-  // links: every author to each direction of its citing notes, width by count
-  O.forEach((a,i)=>{if(!oaShown(a)||dim(a))return;const on=i===oaSel;for(const [c,k] of a.dirs){ctx.globalAlpha=on?0.95:0.13+(c===a.c?0.1:0);ctx.strokeStyle=oaCol(c);ctx.lineWidth=Math.min(4,0.5+Math.sqrt(k)*0.55)/tf.k;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(CA[c][0]*1.7,CA[c][1]*1.7);ctx.stroke()}});
-  ctx.globalAlpha=1;
-  for(const [c,x,y] of anch){ctx.beginPath();ctx.arc(x,y,5/tf.k,0,2*Math.PI);ctx.fillStyle=oaCol(c);ctx.fill()}
-  O.forEach((a,i)=>{if(!oaShown(a))return;ctx.globalAlpha=dim(a)?0.15:1;ctx.beginPath();ctx.arc(a.x,a.y,a.r*zs,0,2*Math.PI);ctx.fillStyle=oaCol(a.c);ctx.fill();ctx.lineWidth=(i===oaSel?2.5:1)/tf.k;ctx.strokeStyle=i===oaSel?PINK:'#0a2540';ctx.stroke()});
-  ctx.globalAlpha=1;ctx.restore();
-  ctx.font='600 13px "Hanken Grotesk",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  const labs=[],top=oaTop().slice(0,F.w.size?RING_N:24).map(x=>x[0]);if(oaSel>=0)top.unshift(oaSel);
-  for(const [c,x,y] of anch){if(c<CL.length&&CL[c]&&c<14)labs.push([CL[c].name,x,y-14/tf.k,c<NDIR?PAL[c]:'#dce7f2'])}
-  for(const i of top){const a=O[i];if(!dim(a))labs.push([a.name,a.x,a.y+a.r+9/tf.k,'#f4f8fc'])}
-  const placed=[];
-  for(const [t,x,y,col] of labs){const w=ctx.measureText(t).width+10,X=tf.applyX(x),Y=tf.applyY(y);if(X<-w/2||X>W+w/2||Y<0||Y>H)continue;
-    if(placed.some(b=>Math.abs(b[0]-X)<(b[2]+w)/2&&Math.abs(b[1]-Y)<18))continue;placed.push([X,Y,w]);
-    ctx.fillStyle='rgba(6,32,57,0.78)';ctx.fillRect(X-w/2,Y-9,w,18);ctx.fillStyle=col;ctx.fillText(t,X,Y)}
-}
-const RING_N=12;
-function oaAt(mx,my){const x=tf.invertX(mx),y=tf.invertY(my),O=oaLayout();let best=-1,bd=Infinity;
-  O.forEach((a,i)=>{if(!oaShown(a))return;const d=(a.x-x)**2+(a.y-y)**2,r=a.r+6/tf.k;if(d<r*r&&d<bd){bd=d;best=i}});return best}
-function tipAt(mx,my,html){const tip=$('tip');tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(mx+14,W-330)+'px';tip.style.top=(my+14>H-60?my-50:my+14)+'px';cv.style.cursor='pointer'}
-function oaHoverAt(mx,my){const i=oaAt(mx,my);if(i!==oaHover){oaHover=i;if(!raf)paint()}
-  if(i<0){$('tip').style.display='none';cv.style.cursor='grab';return}
-  const a=oaLayout()[i];tipAt(mx,my,`<b>${esc(a.name)}</b>${a.n} citing notes · ${a.pap.length} paper${a.pap.length===1?'':'s'}${a.c>=0&&CL[a.c]?' · mostly '+esc(CL[a.c].name):''}`)}
 const whoName=w=>w==='astra-campaign'?'Astra campaign':'@'+w;
-function oaShow(i){
-  oaSel=i;const a=oaLayout()[i],P=D.oa.p;
-  const inv=Object.entries(D.inv||{}).find(([,v])=>v.nm.toLowerCase()===a.name.toLowerCase());
-  const bars=a.dirs.map(([c,k])=>`<li>${clusterTag(c)} <span class="meta">${k}</span></li>`).join('');
-  const papers=a.pap.map(j=>{const [t,y,url,g]=P[j];return `<li>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}${y?' <span class="meta">('+y+')</span>':''}${g>=0?` <button data-g="${g}">in graph</button>`:''}</li>`}).join('');
-  $('p-node').innerHTML=`<div class="kindl">${kindIcon('x',oaCol(a.c))} Outside author</div><h2>${esc(a.name)}</h2><p class="meta">${a.n} project notes cite their work.</p>
-    ${inv?`<p><button id="oaav">Open their author view</button></p>`:''}
+function tipAt(mx,my,html){const tip=$('tip');tip.innerHTML=html;tip.style.display='block';tip.style.left=Math.min(mx+14,W-330)+'px';tip.style.top=(my+14>H-60?my-50:my+14)+'px';cv.style.cursor='pointer'}
+// Outside-author nodes (D.oa, work/kg/outside_authors.py), appended to the graph; their links are to the drawn citing notes.
+// c, f, f2 and d come from the data; the contributor group (wg) is the one whose notes cite them most.
+function addAuthors(){
+  const O=D.oa;if(!O)return;
+  O.a.forEach(([name,ci,pap,dirs,who,c,f,f2,first,notes])=>{
+    if(c<0)return; // no direction known: nowhere to put them
+    const by={},w=[];for(let k=0;k<who.length;k+=2){const a=O.w[who[k]],g=AUT.indexOf(a),G=g<0?AUT.length:g;by[G]=(by[G]||0)+who[k+1];w.push([a,who[k+1]])}
+    const top=Object.entries(by).sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0],wg=top?+top[0]:AUT.length;
+    const ds=[];for(let k=0;k<dirs.length;k+=2)ds.push([dirs[k],dirs[k+1]]);
+    const i=N.length;
+    N.push({k:'a',id:'O:'+name,t:name,a:AUT[wg]||'',ai:wg<AUT.length?wg:-1,wg,m:'',d:first,ci,ch:'outside author',ex:'',c,f,f2,pap,dirs:ds,who:w,deg:notes.length});
+    adj.push([]);
+    notes.forEach(j=>{E.push([j,i,'ocite']);adj[j].push([i,'ocite',true]);adj[i].push([j,'ocite',false])});
+  });
+}
+// the side-panel block for an author: their author view, directions of the citing notes, who cites them, the papers cited
+function authorPane(n){
+  const P=D.oa.p,inv=Object.entries(D.inv||{}).find(([,v])=>v.nm.toLowerCase()===n.t.toLowerCase());
+  const bars=n.dirs.map(([c,k])=>`<li>${clusterTag(c)} <span class="meta">${k}</span></li>`).join('');
+  const papers=n.pap.map(j=>{const [t,y,url,g]=P[j];return `<li>${url?`<a href="${esc(url)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t)}${y?' <span class="meta">('+y+')</span>':''}${g>=0?` <button data-j="${g}">in graph</button>`:''}</li>`}).join('');
+  return `<p class="meta">${n.ci} project notes cite their work.</p>${inv?`<p><a href="#author-${esc(inv[0])}">Open their author view</a></p>`:''}
     <h3>Directions of the citing notes</h3>${bars?`<ul class="atree">${bars}</ul><p class="meta">Counted over the drawn citing notes.</p>`:'<p class="meta">None of the citing notes is drawn in the graph.</p>'}
-    <h3>Cited by</h3><p>${a.who.map(([w,k])=>`${AUT.includes(w)?`<button data-w="${esc(w)}">${esc(whoName(w))}</button>`:esc(whoName(w))} <span class="meta">${k}</span>`).join(' · ')}</p>
+    <h3>Cited by</h3><p>${n.who.map(([w,k])=>`${AUT.includes(w)?`<button data-w="${esc(w)}">${esc(whoName(w))}</button>`:esc(whoName(w))} <span class="meta">${k}</span>`).join(' · ')}</p>
     <h3>Papers the notes cite</h3><ul class="atree">${papers}</ul>`;
-  const el=$('p-node');el.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>showNode(+b.dataset.g,{center:1}));
-  el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{setF('w',b.dataset.w,false)});
-  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>setF('d',+b.dataset.c,false));
-  if(inv)$('oaav').onclick=()=>enterAuthor(inv[0]);
-  setTab('node');draw();
 }
-function oaIntro(){
-  if(oaSel>=0){oaShow(oaSel);return}
-  const who=[...F.w].map(w=>w==='o'?'everyone else':whoName(w)).join(' or '),top=oaTop();
-  $('p-node').innerHTML=`<h2>Outside authors${who?' cited by '+esc(who):''}</h2><p class="meta">Each dot is a literature author the project's notes cite, sized by citing notes, placed by the direction that cites it most, with thin links to its other directions. Click one for papers, directions and who cites it. A contributor in the legend (Colour by: Contributor) narrows the view to that person's citations.</p>
-    <ul class="atree">${top.slice(0,RING_N*2).map(([i,k])=>`<li><div class="arow"><button data-oi="${i}">${kindIcon('x',oaCol(oaLayout()[i].c))}<span class="tt">${esc(oaLayout()[i].name)}</span><small>${k} note${k===1?'':'s'}</small></button></div></li>`).join('')}</ul>`;
-  $('p-node').querySelectorAll('[data-oi]').forEach(b=>b.onclick=()=>oaShow(+b.dataset.oi));
-}
+let AVR2=null;
 // ring of the outside authors the current author view's notes also cite (ent.hop), around the pruned layout
 function avRing(){
   if(!AV||!avLay||!(AV.e.hop||[]).length||!AVT)return Object.assign([],{rx:0,ry:0});
@@ -610,12 +572,12 @@ function avRing(){
 }
 function ringAt(mx,my){if(!AV||!avLay||sel>=0)return null;const x=tf.invertX(mx),y=tf.invertY(my),zs=tf.k<1?Math.pow(tf.k,-0.55):1;
   return avRing().find(a=>(a.x-x)**2+(a.y-y)**2<(a.r*zs+6/tf.k)**2)||null}
-function ringHoverAt(mx,my){const h=ringAt(mx,my);if(!h)return false;hoverI=-1;drawHL();tipAt(mx,my,`<b>${esc(h.name)}</b>${h.k} of these notes cite their work · click to open in Outside authors`);return true}
+function ringHoverAt(mx,my){const h=ringAt(mx,my);if(!h)return false;hoverI=-1;drawHL();tipAt(mx,my,`<b>${esc(h.name)}</b>${h.k} of these notes cite their work · click to select them`);return true}
+// from an author view: switch Outside works to "as authors" and select them
 function openOutside(name){
-  const O=oaLayout(),i=O.findIndex(a=>a.name===name);
-  if(AV)exitAuthor(1,1);press('lmode','oa');writeHash();
-  if(i>=0)oaShow(i);else{showIntro();$('p-node').insertAdjacentHTML('afterbegin',`<p class="meta">${esc(name)} is below the cut for this view (fewer citing notes).</p>`)}
-  fit(true);
+  if(AV)exitAuthor(1,1);setXmode('as');
+  const i=N.findIndex(n=>n.k==='a'&&n.t===name);
+  if(i>=0)showNode(i,{center:1});else{showIntro();$('p-node').insertAdjacentHTML('afterbegin',`<p class="meta">${esc(name)} is below the cut for author nodes (fewer citing notes).</p>`);writeHash();fit(true)}
 }
 function updCount(){const qc=$('qcount');if(!query){qc.textContent='';return}const k=N.filter(n=>visible(n)&&matchQ(n)).length;qc.textContent=k+(k===1?' match':' matches')}
 const clMatch=i=>{if(!query)return -1;const c=CL[i];const k=N.filter(n=>n.c===i&&visible(n)&&matchQ(n)).length;return (c.name+' '+c.blurb).toLowerCase().includes(query)?Math.max(k,0)+0.5:k};
@@ -635,7 +597,7 @@ function drawLegend(){
   if(cmode==='dir'){title='Directions';items=CL.slice(0,NDIR).map((c,i)=>[PAL[i],c.name,'d',i]);items.push([GREY,'Smaller directions','d','s'])}
   else if(cmode==='field'){title='Math field (heuristic)';items=FL.map((f,i)=>[PAL[i],f.name,'m',i]);items.push([GREY,'No field matched','m',-1])}
   else if(cmode==='who'){title='Contributors';items=AUT.map((a,i)=>[wcol(i),a==='astra-campaign'?'Astra campaign (synced)':'@'+a,'w',a,wring(i)]);items.push([GREY,'Everyone else ('+NOTH+' people)','w','o'])}
-  else{title='Kind';items=KINDS.map(k=>[k[2],k[1],'k',k[0]])}
+  else{title='Kind';items=kinds().map(k=>[k[2],k[1],'k',k[0]])}
   $('legt').textContent=title;
   const act=it=>it[2]==='k'?kindOn[it[3]]:F[it[2]].has(it[3]);
   const anyOn=items.some(it=>it[2]!=='k'&&act(it));
@@ -662,15 +624,15 @@ function onF(noHash){
   const parts=[];for(const [t,lab] of [['d','Direction'],['m','Field'],['w','Contributor']])if(F[t].size)parts.push(lab+': '+[...F[t]].map(v=>fname(t,v)).join(' or '));
   const ch=$('fchip');if(parts.length){const k=N.filter(n=>visible(n)&&passL(n)).length;$('fchipt').textContent='Filtered by '+parts.join(' and ')+' · '+k+' nodes';ch.title='Clear filter: '+parts.join(' and ');ch.style.display='flex'}else ch.style.display='none';
   if(sel<0)showIntro();
-  drawLegend();renderDirs();renderFields();if(!noHash)writeHash();if(lmode==='oa'&&!avLay){if(oaSel>=0&&!oaShown(oaLayout()[oaSel]))oaSel=-1;showIntro()}fit(true);draw();
+  drawLegend();renderDirs();renderFields();if(!noHash)writeHash();fit(true);draw();
 }
 let lastHash='',setQ=null;
-const VIEWS={"atg":{"label":"ATG tensors line","state":{"colour":"dir","directions":["ATG tensors and signed comparisons"]}},"cycles":{"label":"Cycles and cycle minima","state":{"colour":"dir","fields":["Diophantine approximation and cycles"]}},"frontier":{"label":"Frontier: directions over time","state":{"colour":"dir","group":"time","hide":["x","r"],"tab":"dir"}},"lean":{"label":"Lean files and the notes behind them","state":{"colour":"kind","hide":["p","x","r"]}},"literature":{"label":"Papers and outside ideas","state":{"colour":"kind","hide":["l","p"]}},"outside-authors":{"label":"Outside authors","state":{"colour":"dir","group":"oa"}},"people":{"label":"Who works on what","state":{"colour":"who","group":"who","hide":["x","r"]}}};const PAGE='https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3';
+const VIEWS={"atg":{"label":"ATG tensors line","state":{"colour":"dir","directions":["ATG tensors and signed comparisons"]}},"cycles":{"label":"Cycles and cycle minima","state":{"colour":"dir","fields":["Diophantine approximation and cycles"]}},"frontier":{"label":"Frontier: directions over time","state":{"colour":"dir","group":"time","hide":["x","r"],"tab":"dir"}},"lean":{"label":"Lean files and the notes behind them","state":{"colour":"kind","hide":["p","x","r"]}},"literature":{"label":"Papers and outside ideas","state":{"colour":"kind","hide":["l","p"]}},"outside-authors":{"label":"Outside authors","state":{"colour":"dir","group":"cluster","outside":"authors"}},"people":{"label":"Who works on what","state":{"colour":"who","group":"who","hide":["x","r"]}}};const PAGE='https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3';
 let applying=false,setCut=null;
 const clusterNames=()=>D.clusters.map(c=>c.name),fieldNames=()=>FL.map(f=>f.name);
 function captureView(){
   const v={colour:cmode,group:lmode,size:sizeMode};
-  if(calm)v.motion=false;if(!xout)v.outside=false;
+  if(calm)v.motion=false;if(xmode==='in')v.outside=false;else if(xmode==='as')v.outside='authors';
   v.hide=Object.keys(kindOn).filter(k=>!kindOn[k]);
   v.directions=[...F.d].filter(c=>c!=='s').map(c=>D.clusters[c].name);if(F.d.has('s'))v.smaller=true;
   v.fields=[...F.m].map(i=>i<0?'none':FL[i].name);
@@ -693,7 +655,7 @@ function applyView(v){
     if(v.author)enterAuthor(v.author);
     press('cmode',v.colour||'dir');press('smode',v.size||'pr');
     if(!v.author)press('lmode',v.group||'cluster');
-    if((v.outside!==false)!==xout)$('xtog').click();
+    setXmode(v.outside===false?'in':v.outside==='authors'?'as':'out');
     if(v.author&&v.all)setScope(true);
     for(const k of v.hide||[])if(kindOn[k])toggleKind(k);
     resolveNames(v.directions,clusterNames(),'direction').forEach(c=>F.d.add(c));if(v.smaller)F.d.add('s');
@@ -767,7 +729,7 @@ function readHash(){
     else if(tk==='xin')xo=false;
     else if(a==='s'&&/^\d+$/.test(v)&&+v<N.length)sv=+v}
   if(cm!==cmode){const b=$('cmode').querySelector(`[data-v="${cm}"]`);if(b)b.click()}
-  if(xo!==xout)$('xtog').click();
+  setXmode(xo?'out':'in');
   if(lm!==lmode){const b=$('lmode').querySelector(`[data-v="${lm}"]`);if(b)b.click()}
   onF(true);
   if(sv>=0&&sv!==sel)showNode(sv,{noHash:1});else if(sv<0&&sel>=0)clearSel(1);
@@ -784,19 +746,20 @@ function kindIcon(k,col){const c=col||KN[k][2];
   if(k==='l')return `<svg width="12" height="12" viewBox="0 0 12 12"><rect x="1.5" y="1.5" width="9" height="9" fill="${c}"/></svg>`;
   if(k==='p')return `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0.5 11.5 6 6 11.5 0.5 6Z" fill="${c}"/></svg>`;
   if(k==='r')return `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 1 11 10.5H1Z" fill="${c}"/></svg>`;
+  if(k==='a')return `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="${c}"/></svg>`;
   if(k==='x')return `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.2" fill="none" stroke="${c}" stroke-width="2.2"/></svg>`;
   return `<svg width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5" fill="${c}"/></svg>`;
 }
-function kindName(n){if(n.au)return 'Author';return {n:'Research note',l:'Lean file',p:'Part',x:'External paper',r:'Outside idea (Rosetta row)'}[n.k]}
+function kindName(n){if(n.au)return 'Author';return {a:'Outside author',n:'Research note',l:'Lean file',p:'Part',x:'External paper',r:'Outside idea (Rosetta row)'}[n.k]}
 function clusterTag(c){const nm=CL[c]?CL[c].name:'Small island '+(c+1);const col=c<NDIR?PAL[c]:GREY;return `<button class="tag" data-c="${c}"><i style="background:${col}"></i>${esc(nm)}</button>`}
 function fieldTag(f,minor){const nm=f>=0?FL[f].name:'No field matched';const col=f>=0?PAL[f]:GREY;return `<span class="tag" style="cursor:default${minor?';opacity:.7':''}"><i style="background:${col}"></i>${esc(nm)}</span>`}
 
 function showNode(i,opts={}){
-  if(lmode==='oa'&&!avLay)press('lmode','cluster');
+  if(modeHidden(N[i]))setXmode(N[i].k==='a'?'as':'out');
   if(AV&&!AV.all&&!N[i]._av)setScope(true);
   sel=i;const n=N[i];hoverI=-1;selSet=new Set([n,...adj[i].map(a=>N[a[0]])]);
   const when=n.d?fmtD(n.d)+(n.ap?' (approximate)':''):(n.sy?'undated (page last synced '+fmtD(n.sy)+')':'undated');
-  const who=n.pa?n.pa+(n.py?' ('+n.py+')':''):n.a?(n.a==='astra-campaign'?'Astra campaign (Codex agents)':'@'+n.a)+(n.m?' · '+n.m:''):'';
+  const who=n.pa?n.pa+(n.py?' ('+n.py+')':''):n.a&&n.k!=='a'?(n.a==='astra-campaign'?'Astra campaign (Codex agents)':'@'+n.a)+(n.m?' · '+n.m:''):'';
   let links=[];
   if(n.k==='n')links.push(['Open note',n.u]);
   if(n.k==='l')links.push(['Lean file (raw)',n.u]);
@@ -810,32 +773,34 @@ function showNode(i,opts={}){
   if(n.k==='r')extra=`<p class="meta">Rosetta row ${esc(n.row)} · ${esc(n.ch.replace('Rosetta · ',''))}</p><p class="ex"><b>Project term:</b> ${esc(n.term)}<br><b>External:</b> ${esc(n.t)}<br><b>Status:</b> ${esc(n.rs)}</p>`;
   if(n.k==='p')extra=`<p class="meta">Status: <b>${esc(n.st)}</b>${n.rt?' · route '+esc(n.rt):''}${n.dn?' · done '+esc(fmtD(n.dn)):''}</p>`;
   if(n.k==='l')extra=`<p class="meta"><code>${esc(n.path)}</code>${n.nth?' · '+n.nth+' theorem(s) in the cached feed':''}</p>`;
-  const nb=adj[i].slice().sort((a,b)=>(N[b[0]].deg-N[a[0]].deg));
+  if(n.k==='a')extra=authorPane(n);
+  const nb=adj[i].filter(a=>!modeHidden(N[a[0]])).sort((a,b)=>(N[b[0]].deg-N[a[0]].deg));
   const groups={};nb.forEach(a=>{(groups[N[a[0]].k]=groups[N[a[0]].k]||[]).push(a)});
   let nbh='';
-  for(const [k,label] of KINDS){const g0=groups[k];if(!g0)continue;const g=query?g0.filter(a=>matchQ(N[a[0]])):g0;if(!g.length)continue;
+  for(const [k,label] of kinds()){const g0=groups[k];if(!g0)continue;const g=query?g0.filter(a=>matchQ(N[a[0]])):g0;if(!g.length)continue;
     nbh+=`<h3>${esc(label)} <span class="meta">(${query?g.length+' of '+g0.length+' match':g.length})</span></h3><ul class="nbl">`+g.slice(0,60).map(([j,ty,out])=>{const m=N[j];const rel=(REL[ty]||[ty,ty])[out?0:1];return `<li><button data-j="${j}">${kindIcon(m.k,colorOf(m))}<span class="tt">${esc(m.t)}</span><small${ty==='rosetta-term'?' style="font-style:italic"':''}>${esc(rel)}${visible(m)?'':' · hidden'}</small></button></li>`}).join('')+(g.length>60?`<li class="meta">…and ${g.length-60} more</li>`:'')+'</ul>';
   }
   const decl=n.dc?'<p class="meta">Declarations named: '+Object.entries(n.dc).map(([f,ds])=>ds.map(d=>'<code>'+esc(f+'.'+d)+'</code>').join(' ')).join(' ')+'</p>':'';
   $('p-node').innerHTML=`<div class="kindl">${kindIcon(n.k)} ${esc(kindName(n))} · ${esc(n.ch)}</div>
    <h2>${esc(n.t)}</h2>
-   <div class="meta">${esc(who)}${who&&when?' · ':''}${esc(when)}${n.ci?' · cited by '+n.ci+' notes':''}</div>
+   <div class="meta">${esc(who)}${who&&when?' · ':''}${n.k==='a'?'first cited ':''}${esc(when)}${n.ci&&n.k!=='a'?' · cited by '+n.ci+' notes':''}</div>
    <div style="margin-top:8px">${clusterTag(n.c)}${fieldTag(n.f)}${(n.f2||[]).filter(f=>f!==n.f).map(f=>fieldTag(f,1)).join('')}</div>
-   ${extra}<p class="ex">${esc(n.ex)}</p>${decl}
+   ${extra}${n.ex?`<p class="ex">${esc(n.ex)}</p>`:''}${decl}
    <div class="links">${links.map(([t,u,pid,av])=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:av?`<a href="#author-${esc(av)}">${esc(t)}</a>`:`<a href="#" data-pid="${esc(pid)}">${esc(t)}</a>`).join('')}</div>
    ${nbh||(query?'<p class="meta">No neighbours match the search.</p>':'<p class="meta">No drawn neighbours.</p>')}`;
   bindPane($('p-node'));
+  $('p-node').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>setF('w',b.dataset.w,false));
   if(n.k==='n'&&n.pt){const a=$('p-node').querySelector('[data-pid]');if(a){const j=N.findIndex(m=>m.id==='P:'+n.pt);a.onclick=ev=>{ev.preventDefault();if(j>=0)showNode(j,{center:1})};if(j<0)a.replaceWith(Object.assign(document.createElement('span'),{className:'meta',textContent:'Part '+n.pt+' (not drawn)'}))}}
   if(!opts.keepTab)setTab('node');
   updSel();if(!opts.keepTab){if(!opts.noHash)writeHash();fit(true)}
   draw();
 }
-let legSetG=null;
+let legSetG=null,setXmode=null;
 function enterAuthor(slug,nodeId){
   const e=(D.inv||{})[slug];
   if(AV&&AV.slug!==slug)exitAuthor(1,1);
   if(!e){$('aview').hidden=false;$('avctl').hidden=true;$('avt').textContent='No author view named “'+slug+'” in this snapshot.';$('avs').textContent='Showing the whole graph. Pick a person under “Author view” to see their papers and what the project did with them.';$('avsel').value='';return}
-  if(lmode==='oa')press('lmode','cluster');
+  if(xmode==='as')setXmode('out'); // an author view is built from paper nodes
   const set=new Set([e.a,...e.pap,...e.core,...e.lean,...e.next]);
   const fresh=!AV;AV={slug,e,set,all:false};N.forEach((n,i)=>n._av=set.has(i));
   // all kinds on, no filters, so every highlighted node can be seen
@@ -921,7 +886,6 @@ function renderAuthorTab(){
   el.innerHTML=h;bindPane(el);el.querySelectorAll('[data-oa]').forEach(b=>b.onclick=()=>openOutside(b.dataset.oa));
 }
 function showIntro(){
-  if(lmode==='oa'&&!AV){oaIntro();return}
   if(AV){sel=-1;selSet=null;$('p-node').innerHTML=`<h2>Nothing selected</h2><p class="meta">You are in ${esc(AV.e.nm)}'s author view. The <b>Author</b> tab lists their papers, the project notes citing them and what those led to; click an item there or a dot on the graph to read it here.</p>`;draw();return}
   sel=-1;selSet=null;const ok=n=>passF(n)&&(!query||matchQ(n));const top=N.map((n,i)=>[n,i]).filter(([n])=>n.k==='n'&&ok(n)).sort((a,b)=>b[0].ci-a[0].ci).slice(0,10);
   const lean=N.map((n,i)=>[n,i]).filter(([n])=>n.k==='l'&&ok(n)).sort((a,b)=>b[0].deg-a[0].deg).slice(0,5);
@@ -954,7 +918,7 @@ function renderDirs(){
     const au=c.authors.map(a=>a[0]==='astra-campaign'?'Astra campaign':'@'+a[0]).join(', ');
     const pc=Object.entries(c.parts).map(([k,v])=>v+' '+k).join(', ')||'none linked';
     return `<div class="cl" data-cl="${i}" style="${F.d.size&&!F.d.has(i)&&!(F.d.has('s')&&i>=NDIR)?'opacity:.55':''}"><button class="nm" data-c="${i}" aria-pressed="${F.d.has(i)}"><i class="sw" style="background:${col}"></i>${esc(c.name)}</button>
-      <div class="meta" style="margin-top:2px"><span class="st ${statusClass(c.status)}" style="margin-left:0">${esc(c.status)}</span> <span title="confidence">confidence ${esc(c.conf)}</span> · ${vis} of ${c.n} nodes shown${query?' · '+Math.floor(cm)+' match':''}</div>
+      <div class="meta" style="margin-top:2px"><span class="st ${statusClass(c.status)}" style="margin-left:0">${esc(c.status)}</span> <span title="confidence">confidence ${esc(c.conf)}</span> · ${vis} of ${c.n+N.filter(n=>n.c===i&&n.k==='a'&&!modeHidden(n)).length-N.filter(n=>n.c===i&&n.k==='x'&&modeHidden(n)).length} nodes shown${query?' · '+Math.floor(cm)+' match':''}</div>
       <div class="spark" aria-hidden="true">${bars}</div>
       <div class="meta">${esc(c.blurb)}</div>
       <div class="meta">Why: ${esc(c.why)}${c.und?' ('+c.und+' undated campaign notes not counted)':''}. Parts: ${esc(pc)}. Most active: ${esc(au)}.</div></div>`}).join('');
@@ -968,20 +932,20 @@ function renderFields(){
   h+='<div class="mg" role="table" aria-label="Directions by math fields">'+`<div class="hd0">Direction</div>`+AB.map((a,fi)=>{const fv=fi<FL.length?fi:-1;const nm=fv<0?'No field matched':FL[fv].name;
     return `<div class="hd"><button data-cf="${fv}" class="${F.m.has(fv)&&!F.d.size?'act':''}" title="${esc(nm)}" aria-label="Filter by field: ${esc(nm)}"><span style="color:${fv<0?GREY:PAL[fv]}">●</span> ${esc(a)}</button></div>`}).join('');
   if(!top.length)h+=`<div class="meta" style="grid-column:1/-1">No direction matches the search.</div>`;
-  top.forEach(([c,ci])=>{const cnt=new Array(FL.length+1).fill(0);N.forEach(n=>{if(n.c===ci)cnt[n.f>=0?n.f:FL.length]++});const tot=cnt.reduce((a,b)=>a+b,0)||1;
+  top.forEach(([c,ci])=>{const cnt=new Array(FL.length+1).fill(0);N.forEach(n=>{if(n.c===ci&&!modeHidden(n))cnt[n.f>=0?n.f:FL.length]++});const tot=cnt.reduce((a,b)=>a+b,0)||1;
     h+=`<button class="rn${F.d.has(ci)&&!F.m.size?' act':''}" data-rc="${ci}" title="${esc(c.name)}">${esc(c.name)}</button>`+cnt.map((k,fi)=>{const s=k/tot;const fv=fi<FL.length?fi:-1;const on=F.d.has(ci)&&F.m.has(fv);
       const bg=k?`rgba(143,211,255,${(0.10+0.85*Math.sqrt(s)).toFixed(2)})`:'transparent';const fg=k&&s>=0.2?'#062039':'#c9d8e6';
       return `<button class="cell${on?' act':''}" data-c2="${ci}" data-f2="${fv}" style="background:${bg};color:${fg};${k?'':'box-shadow:inset 0 0 0 1px #1d4770'}" title="${esc(c.name)} × ${esc(fv<0?'no field':FL[fv].name)}: ${k} of ${tot} nodes" aria-label="${esc(c.name)} × ${esc(fv<0?'no field':FL[fv].name)}: ${k} nodes"${k?'':' disabled'}>${k||''}</button>`}).join('')});
   h+='</div>';
   h+=`<div class="warn">Heuristic: a node's field is the one whose keywords it uses most, relative to how common that field's words are across all drawn notes (score divided by the square root of the field's mean score, at least 3 hits). Title hits count 3×, body hits (first 6,000 characters) 1×. A Rosetta row's "external equivalent" column adds 2× its own field votes to every project node it names. Lean files and parts take 0.3× their neighbours' votes; Lean files with no vote go to Lean engineering.</div>`;
-  h+='<h3>The keyword rules</h3>'+FL.map((f,i)=>`<p class="kw"><b style="color:${PAL[i]}">●</b> <b style="color:#f4f8fc">${esc(f.name)}</b> <span>(${N.filter(n=>n.f===i).length} nodes)</span><br>${f.kw.map(k=>'<code>'+esc(k)+'</code>').join(' ')}</p>`).join('');
+  h+='<h3>The keyword rules</h3>'+FL.map((f,i)=>`<p class="kw"><b style="color:${PAL[i]}">●</b> <b style="color:#f4f8fc">${esc(f.name)}</b> <span>(${N.filter(n=>n.f===i&&!modeHidden(n)).length} nodes)</span><br>${f.kw.map(k=>'<code>'+esc(k)+'</code>').join(' ')}</p>`).join('');
   $('p-field').innerHTML=h;const pf=$('p-field');
   pf.querySelectorAll('button[data-c2]').forEach(b=>b.onclick=()=>setCell(+b.dataset.c2,+b.dataset.f2));
   pf.querySelectorAll('button[data-rc]').forEach(b=>b.onclick=ev=>setF('d',+b.dataset.rc,ev.shiftKey||ev.metaKey||ev.ctrlKey));
   pf.querySelectorAll('button[data-cf]').forEach(b=>b.onclick=ev=>setF('m',+b.dataset.cf,ev.shiftKey||ev.metaKey||ev.ctrlKey));
 }
 
-let updT=()=>{const vis=N.filter(visible).length;$('tcount').textContent=vis+' of '+N.length+' nodes shown'};
+let updT=()=>{const vis=N.filter(visible).length;$('tcount').textContent=vis+' of '+N.filter(n=>!modeHidden(n)).length+' nodes shown'};
 function initTime(){
   const t0=D.first,t1=D.snap,bin=6*3600e3;const nb=Math.ceil((t1-t0)/bin)+1;const cnt=new Array(nb).fill(0);
   N.forEach(n=>{if(n.k==='n'&&n.d)cnt[Math.floor((n.d-t0)/bin)]++});
@@ -1021,14 +985,14 @@ function pickAuthors(ae){const MIN=10,MAX=20,tot=ae.reduce((s,a)=>s+a[1],0);if(a
 function init(d){
   D=d;N=d.nodes;E=d.edges;CL=d.clusters.map(c=>/^Cluster /.test(c.name)?null:c);while(CL.length&&!CL[CL.length-1])CL.pop();CL.forEach((c,i)=>{if(!c)delete CL[i]});FL=d.fields;
   adj=N.map(()=>[]);E.forEach(([a,b,t])=>{adj[a].push([b,t,true]);adj[b].push([a,t,false])});
-  N.forEach((n,i)=>n.deg=adj[i].length);setSizes();
+  N.forEach((n,i)=>n.deg=adj[i].length);
   const ac={};N.forEach(n=>{if(n.a&&n.k!=='x'&&n.k!=='r')ac[n.a]=(ac[n.a]||0)+1});const ae=Object.entries(ac).sort((a,b)=>b[1]-a[1]);AUT=pickAuthors(ae).map(a=>a[0]);NOTH=ae.length-AUT.length;N.forEach(n=>n.ai=n.a?AUT.indexOf(n.a):-1);
   const dated=N.filter(n=>n.k==='n'&&n.d).map(n=>n.d);D.first=Math.min(...dated);
   const c=d.counts,s=d.stats;
   $('figs').innerHTML=`<span><b>${c.n.toLocaleString()}</b> notes (of ${s.notes_total.toLocaleString()})</span><span><b>${c.l}</b> Lean files</span><span><b>${c.p}</b> parts</span><span><b>${c.x}</b> papers</span><span><b>${c.r}</b> outside ideas</span><span><b>${E.length.toLocaleString()}</b> links</span><span>snapshot ${esc(fmtD(d.snap))}</span>`;
   $('aboutcounts').innerHTML=`<p class="meta">This snapshot: ${s.notes_total.toLocaleString()} notes parsed, ${s.notes_process.toLocaleString()} process notes set aside, ${s.notes_candidates.toLocaleString()} candidates, ${s.notes_kept.toLocaleString()} drawn; ${s.edges_folded_from_receipts} note–file edges folded in from landing receipts; ${s.rosetta_linked} of ${s.rosetta_rows} Rosetta rows linked (${s.rosetta_term_joined} of them only by term match). Edge counts: ${Object.entries(d.nedges).map(([k,v])=>esc(ETYPE[k]||k)+' '+v).join(', ')}.</p>`;
-  $('kinds').innerHTML=KINDS.map(k=>`<button class="chip" data-k="${k[0]}" aria-pressed="true">${kindIcon(k[0])}${esc(k[1])}</button>`).join('');
-  $('kinds').insertAdjacentHTML('beforeend','<button class="chip" id="xtog" aria-pressed="true" title="Papers and outside ideas are not the project\'s own work: pull them out into a halo beyond their group, or put them back inline">Outside works: pulled out</button>');
+  $('kinds').innerHTML=KINDS.map(k=>`<button class="chip" data-k="${k[0]}" aria-pressed="true"${k[0]==='a'?' hidden':''}>${kindIcon(k[0])}${esc(k[1])}</button>`).join('');
+  $('kinds').insertAdjacentHTML('beforeend','<button class="chip" id="xtog" aria-pressed="true" title="Papers and outside ideas are not the project\'s own work: pulled out into a halo beyond their group, inline, or as authors (paper nodes replaced by the authors the notes cite)">Outside works: pulled out</button>');
   $('kinds').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>toggleKind(b.dataset.k));
   const legSet=open=>{$('legbox').classList.toggle('closed',!open);$('legtog').textContent=open?'‹':'›';$('legtog').setAttribute('aria-expanded',open);$('legtog').setAttribute('aria-label',open?'Hide legend':'Show legend')};
   legSetG=legSet;legSet(innerWidth>=600);$('legtog').onclick=()=>{legSet($('legbox').classList.contains('closed'));fit(true)};
@@ -1036,6 +1000,8 @@ function init(d){
   // contributor group: own author if named (pickAuthors), else "everyone else"; authorless nodes (papers, Rosetta rows) go with the most common author group among their neighbours
   N.forEach(n=>{n.wg=n.a?(n.ai>=0?n.ai:AUT.length):-1});
   N.forEach((n,i)=>{if(n.wg>=0)return;const c={};adj[i].forEach(([j])=>{const g=N[j].wg;if(g>=0)c[g]=(c[g]||0)+1});const b=Object.entries(c).sort((x,y)=>y[1]-x[1]||x[0]-y[0])[0];n.wg=b?+b[0]:AUT.length});
+  addAuthors(); // after contributor groups and degrees: the base graph is unchanged by them
+  setSizes();
   CA=anchors();FA=fanchors();WA=wanchors();
   $('loading').remove();
   resize();startSim();
@@ -1044,17 +1010,16 @@ function init(d){
   sim.stop();for(let i=0;i<60;i++)sim.tick();posV++;heat(sim.alpha());
   fit(false);setTimeout(()=>fit(true),2100);
   let pmEv=null,pmRaf=0;
-  function hoverFrame(){pmRaf=0;const ev=pmEv;if(!ev||!sim)return;const r=cv.getBoundingClientRect();if(lmode==='oa'&&!avLay)return oaHoverAt(ev.clientX-r.left,ev.clientY-r.top);
+  function hoverFrame(){pmRaf=0;const ev=pmEv;if(!ev||!sim)return;const r=cv.getBoundingClientRect();
     if(ringHoverAt(ev.clientX-r.left,ev.clientY-r.top))return;const i=nodeAt(ev.clientX-r.left,ev.clientY-r.top);if(i!==hoverI){hoverI=i;if(!raf)paint()}
-    const tip=$('tip');if(i>=0){const n=N[i];tip.innerHTML=`<b>${esc(n.t)}</b>${esc(kindName(n))}${n.pa?' · '+esc(n.pa.length>60?n.pa.slice(0,59)+'…':n.pa)+(n.py?' '+n.py:''):''}${n.a?' · '+esc(n.a==='astra-campaign'?'Astra campaign':'@'+n.a):''}${n.d?' · '+esc(fmtDay(n.d)):''}`;tip.style.display='block';
+    const tip=$('tip');if(i>=0){const n=N[i];tip.innerHTML=`<b>${esc(n.t)}</b>${esc(kindName(n))}${n.k==='a'?' · '+n.ci+' citing notes':''}${n.pa?' · '+esc(n.pa.length>60?n.pa.slice(0,59)+'…':n.pa)+(n.py?' '+n.py:''):''}${n.a&&n.k!=='a'?' · '+esc(n.a==='astra-campaign'?'Astra campaign':'@'+n.a):''}${n.d?' · '+esc(fmtDay(n.d)):''}`;tip.style.display='block';
       const x=ev.clientX-r.left,y=ev.clientY-r.top;tip.style.left=Math.min(x+14,W-330)+'px';tip.style.top=(y+14>H-60?y-50:y+14)+'px';cv.style.cursor='pointer'}else{tip.style.display='none';cv.style.cursor='grab'}}
   cv.addEventListener('pointermove',ev=>{pmEv=ev;if(!pmRaf)pmRaf=requestAnimationFrame(hoverFrame)});
   cv.addEventListener('pointerleave',()=>{pmEv=null;$('tip').style.display='none';if(hoverI>=0){hoverI=-1;drawHL()}});
   cv.addEventListener('click',ev=>{const r=cv.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top;
-    if(lmode==='oa'&&!avLay){const i=oaAt(x,y);if(i>=0)oaShow(i);else if(oaSel>=0){oaSel=-1;showIntro();draw()}return}
     const h=ringAt(x,y);if(h){openOutside(h.name);return}
     const i=nodeAt(x,y);if(i>=0)showNode(i)});
-  addEventListener('keydown',e=>{if(e.key!=='Escape'||document.activeElement===$('q'))return;if(oaSel>=0){oaSel=-1;showIntro();draw()}else if(sel>=0)clearSel();else if(AV)exitAuthor()});
+  addEventListener('keydown',e=>{if(e.key!=='Escape'||document.activeElement===$('q'))return;if(sel>=0)clearSel();else if(AV)exitAuthor()});
   $('avx').onclick=()=>exitAuthor();$('achip').onclick=()=>exitAuthor();
   $('avmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(AV&&(b.dataset.v==='all')!==AV.all)setScope(b.dataset.v==='all')});
   {const opt=([k,v])=>`<option value="${esc(k)}">${esc(v.nm)}</option>`,I=Object.entries(D.inv||{});
@@ -1070,8 +1035,15 @@ function init(d){
   $('cmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{cmode=b.dataset.v;$('cmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawLegend();if(sel>=0)showNode(sel,{keepTab:1});writeHash();
     if(avLay){}else if(lmode==='time'){delete cache.time;forces('time');heat(0.7);setTimeout(()=>fit(true),2050)}else delete cache.time;draw()});
   $('lmode').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(avLay)setScope(true);$('lmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));setLayout(b.dataset.v);writeHash();setTimeout(()=>fit(true),cache[lmode]?950:2050);});
-  $('xtog').onclick=()=>{if(avLay)setScope(true);xout=!xout;$('xtog').setAttribute('aria-pressed',xout);$('xtog').textContent='Outside works: '+(xout?'pulled out':'inline');
-    for(const k in cache)delete cache[k];forces(lmode);heat(0.8);writeHash();setTimeout(()=>fit(true),2050)};
+  $('xtog').onclick=()=>{if(avLay)setScope(true);setXmode({out:'in',in:'as',as:'out'}[xmode]);writeHash();setTimeout(()=>fit(true),2050)};
+  setXmode=m=>{
+    if(m===xmode)return;xmode=m;
+    $('xtog').setAttribute('aria-pressed',m!=='in');$('xtog').textContent='Outside works: '+{out:'pulled out',in:'inline',as:'as authors'}[m];
+    const chip=$('kinds').querySelector('[data-k="a"]');if(chip)chip.hidden=m!=='as';
+    if(sel>=0&&modeHidden(N[sel])){sel=-1;selSet=null;showIntro()}
+    drawLegend();renderDirs();renderFields();updCount();updSel();updT();
+    if(!avLay){for(const k in cache)delete cache[k];forces(lmode);heat(0.8)}posV++;draw();
+  };
   $('zin').onclick=()=>d3.select(cv).transition().call(zoom.scaleBy,1.5);
   $('zout').onclick=()=>d3.select(cv).transition().call(zoom.scaleBy,1/1.5);
   $('zfit').onclick=()=>fit(true);

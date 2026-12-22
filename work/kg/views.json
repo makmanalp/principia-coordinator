@@ -21,7 +21,7 @@
  },
  "outside-authors": {
   "label": "Outside authors",
-  "state": {"colour": "dir", "group": "oa"}
+  "state": {"colour": "dir", "group": "cluster", "outside": "authors"}
  },
  "people": {
   "label": "Who works on what",

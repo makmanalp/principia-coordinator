@@ -19,8 +19,8 @@ label is a Rosetta key or term head, get a "Rosetta ↗" link to the ideas page'
 by `build_site.py`); the header links the Rosetta stone and the "Project vs the literature" section.
 Shareable views: "Copy link to this view" packs the page state into `#view-1-z<key><value>-z...` (`encodeView`/`decodeView`
 in the page, between `<view-codec>` markers; "-z" is not one of `hashEnc`'s escapes, so it separates tokens). Keys: `c`
-colour, `g` grouping (`goa` = outside authors), `s` size, `a0` motion off (this visit only), `x0` outside works inline, `k<kinds>` hidden kinds
-(n l p x r), `d<FNV-1a base36 of the cluster name>` (repeatable; `dS` smaller directions), `f<field index|N>`,
+colour, `g` grouping, `s` size, `a0` motion off (this visit only), `x0` outside works inline, `x2` outside works as authors, `k<kinds>` hidden kinds
+(n l p x r a), `d<FNV-1a base36 of the cluster name>` (repeatable; `dS` smaller directions), `f<field index|N>`,
 `w<contributor>` / `o` everyone else, `t<minutes since epoch, base36>` date cut, `n<node>`, `q<find text>`, `u<author slug>`
 with `e` show everything, `p<side tab>`. Unknown or garbled tokens are ignored one by one; a renamed cluster drops its `d`.
 The link stays in the address bar until the reader changes something that writes the hash. Named presets live in
@@ -42,16 +42,22 @@ from work/corpus; author nodes (`A:<slug>`, filled pink) link papers and by-name
 view" column of the Revised order table) and `<!-- kg:line <slug> -->…<!-- /kg:line -->` (the "In the graph" line under each
 person, with the banner counts, or why there is no view) and prints invitees with no marker; everything else in LIST.md is
 hand-written and never touched. Edit `authors_outreach.tsv`, not the generated text.
-Outside authors ("Group by: Outside authors", preset `#view-outside-authors`, view-link token `goa`): the literature authors
-the notes cite. Each is a dot sized by citing notes, placed beside the direction that cites it most, with links to its
-other directions weighted by count; papers and notes are hidden. Click for papers (with links), directions and the
-contributors who cite it; a contributor filter in the legend narrows to their citations (top 12 labelled), Find and the
-direction filter work. Data (`outside_authors.py`, block `oa` in data.json): every paper citation (arXiv id or DOI) in
-any non-process note, drawn or not, matched to corpus papers; authors from `work/corpus/snow.json` (else the first four of
-the public citation). Directions are counted over the drawn citing notes only (only they have a cluster). Names merge only
-on family name plus compatible given names and initials; an initial that fits two people stays separate. Kept: at least 2
-citing notes, at most 150 (cited ids outside the corpus have no authors and are skipped). The invitee author view also
-draws a ring of up to 12 outside authors its citing notes cite (`inv.<slug>.hop`, listed in the Author tab).
+Outside authors are the third state of the "Outside works" chip (pulled out / inline / **as authors**, view-link token `x2`,
+preset `#view-outside-authors`; the old `goa` grouping token opens Group by direction as authors): paper nodes are hidden
+(invitee `A:` nodes stay; an author view switches back to pulled out) and the literature authors the notes cite become
+ordinary nodes (kind `a`, id `O:<name>`, hence `#node-O--…`), so colour, grouping, time slider, filters, Find, selection and
+the halo placement apply to them. The page builds them from the block `oa` in data.json (`outside_authors.py`): `c` = main
+direction by citing-note count (else of their drawn papers; none = left out), `f`/`f2` = main fields of their drawn papers
+(else of the citing notes), `d` = earliest citing note (dated notes only; campaign notes are undated), contributor = the
+group that cites them most, size = citing notes. Links go directly to the drawn citing notes (type `ocite`, about 600 at
+150 or fewer authors), not through papers; they are left out of the layout forces and of other nodes' link counts. A
+contributor filter therefore selects authors by their top citing group, not by anyone who cites them. Citations are every
+paper citation (arXiv id or DOI) in any non-process note, drawn or not, matched to corpus papers; authors come from
+`work/corpus/snow.json` (else the first four of the public citation). Names merge only on family name plus compatible given
+names and initials; an initial that fits two people stays separate. Kept: at least 2 citing notes, at most 150 (cited ids
+outside the corpus have no authors and are skipped). The click pane lists papers with links, directions with counts and
+citing contributors. The invitee author view also draws a ring of up to 12 outside authors its citing notes cite
+(`inv.<slug>.hop`, listed in the Author tab).
 
 Cluster names follow their members: each build gives a new cluster the name of the previous snapshot's cluster most of its
 members came from, and rewrites `cluster_names.json` (names it can't carry over are printed; name them, then rebuild with `--keep-names`).

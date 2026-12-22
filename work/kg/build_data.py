@@ -16,7 +16,7 @@ import json, math, os, random, re, sys, urllib.parse
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import outreach  # noqa: E402  (invitee author views, #author-<slug>)
-import outside_authors  # noqa: E402  (the "Outside authors" view)
+import outside_authors  # noqa: E402  (outside authors, the "as authors" state of Outside works)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -478,7 +478,8 @@ def main():
     # outside authors: every non-process note's paper citations (drawn or not); only drawn notes have a direction
     papers = outside_authors.load_papers(os.path.join(ROOT, "work/corpus"))
     people = outside_authors.aggregate(
-        ((n, x["author"], com.get(n), x["ext"]) for n, x in info.items() if n not in book and x["ext"]), papers)
+        ((n, x["author"], com.get(n), 0 if x["approx_t"] else x["t"], x["ext"])
+         for n, x in info.items() if n not in book and x["ext"]), papers)
     OR["people"] = people
     emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2path, lean_upd, ext_keep, ec, ros, ros_keep, stats)
 
@@ -773,7 +774,7 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
     data = {"snap": snap, "inv": inv_out, "nodes": out, "edges": E, "clusters": cl, "fields": fields,
             "authors": authors.most_common(12), "stats": {k: (dict(v) if isinstance(v, Counter) else v) for k, v in stats.items()},
             "counts": dict(Counter(r["k"] for r in out)), "nedges": dict(Counter(t for *_, t in E)),
-            "oa": outside_authors.payload(OR["people"], {r["u"]: i for i, r in enumerate(out) if r["id"].startswith("X:")})}
+            "oa": outside_authors.payload(OR["people"], out)}
     s = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     open(os.path.join(HERE, "data.json"), "w", encoding="utf-8").write(s)
     print("data.json", len(s), "bytes;", data["counts"], data["nedges"], "clusters", ncl,
