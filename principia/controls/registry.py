@@ -8,6 +8,7 @@ are in MANUAL (with the reason) or have a dedicated check in principia/controls/
 from __future__ import annotations
 
 import re
+from math import gcd
 
 from .worlds import Label, make_world
 
@@ -59,6 +60,11 @@ _ENTRIES = [
     ("pm17-w-1", "3x-1 persistent minimum 17 (entrances 23, 91)", [19], _w(-1), "entrance:17", {"entrances": [23, 91]}),
     ("pm5-w-1", "3x-1 persistent minimum 5 (entrances 107, 427)", [19], _w(-1), "entrance:5", {"entrances": [107, 427]}),
     ("pm23-w5", "3x+5 persistent minimum 23 (entrances 29, 121)", [19], _w(5), "entrance:23", {"entrances": [29, 121]}),
+    # row 50: 3x+1 on fractions n/1091.  Starts prime to d only; `floor` = every such start <= floor reaches the
+    # cycle of 1 (least element 11); the d=1 pair `transport_pair` = (n, 3n+2) is run as `pair` = (n, 3n+2d), never copied by shape.
+    ("w1091", "3x+1091, n prime to 1091 (3x+1 on n/1091; second cycle at 77213)", [1, 50], _w(1091), "cycle",
+     {"cycles": [11], "prime_to": 1091, "floor": 15 * 1091, "transport_pair": [[1, 0], [3, 2]],
+      "pair": [[1, 0], [3, 2 * 1091]]}),
 ]
 
 MANUAL = {  # row -> reason it has no automatic control
@@ -81,6 +87,10 @@ class Control:
         if self._world is None:
             self._world = make_world(dict(self.world_spec, name=self.id))
         return self._world
+
+    def admits(self, n: int) -> bool:
+        """is n one of this control's starts?  (facts["prime_to"]: gcd(n, q) = 1; every n otherwise)"""
+        return gcd(n, self.facts.get("prime_to", 1)) == 1
 
     def label(self, spec=None):
         return Label(spec or self.label_spec)

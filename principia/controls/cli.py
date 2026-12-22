@@ -79,7 +79,25 @@ def _refuse_large(ctls, a):
                          % (len(ctls), a.kind, n, lim, mapred.DEFAULT_CHUNK[a.kind]))
 
 
+def _warn_shape(ctls: list, a: argparse.Namespace) -> None:
+    """one loud stderr line when the candidate's own pair arms, run literally, were copied by shape into a 3x+d
+    world.  (w1091 also says so in its result; the other worlds' verdicts are unchanged.)"""
+    if a.kind != "pair":
+        return
+    arms = adapters.load(a.input, a.kind, _meta(a.meta)).get("arms")
+    if arms is None:
+        return
+    hits = []
+    for ctl in ctls:
+        literal = a.mode != "scaled" and not (a.mode == "auto" and arms == ctl.facts.get("transport_pair"))
+        if literal and (msg := adapters.shape_warning(ctl, arms)):
+            hits.append((ctl.id, msg))
+    if hits:
+        print("principia controls: %s [%s]" % (hits[0][1], ", ".join(h[0] for h in hits)), file=sys.stderr)
+
+
 def _run_all(ctls, a):
+    _warn_shape(ctls, a)
     if a.chunk is not None and a.chunk < 1:
         raise ValueError("--chunk must be >= 1")
     _refuse_large(ctls, a)

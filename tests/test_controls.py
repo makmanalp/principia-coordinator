@@ -249,3 +249,69 @@ def test_density_template_formula_uses_bare_log() -> None:
     with pytest.raises(ValueError, match=r"write log\(x\), not math\.log\(x\)"):
         A.formula("x / math.log(x)")
     assert "not math.log(x)" in cli.check.template("density")
+
+
+# ---------------------------------------------------------------- row 50: the 3x+1091 transported control
+
+
+def test_w1091_second_cycle_through_77213() -> None:
+    w = R.get("w1091").world
+    path, cyc = w.orbit(77213)
+    assert path == [] and cyc is not None and min(cyc) == 77213
+    assert len(cyc) == 130 and sum(x % 2 for x in cyc) == 82
+    assert (2**130 - 3**82) % 1091 == 0
+
+
+def test_w1091_every_start_below_77213_prime_to_d_reaches_1() -> None:
+    c = R.get("w1091")
+    assert c.facts["floor"] == 15 * 1091 < 77213
+    assert not c.admits(2182) and c.admits(77213)
+    one = c.world.cycle_of(1)  # the cycle of 1 (least element 11)
+    assert one == 11 and all(c.world.cycle_of(n) == one for n in range(1, 77213) if c.admits(n))
+    assert c.world.cycle_of(77213) == 77213
+
+
+def test_w1091_pair_is_transported_not_copied_by_shape() -> None:
+    r = run("w1091", "pair", {"arms": [[1, 0], [3, 2]]}, samples=1500, depth=8)
+    assert r["mode"] == "scaled" and r["verdict"] == "holds" and r["counts"]["instances"] == 1499  # n = 1091 skipped
+    r = run("w1091", "pair", {"arms": [[1, 0], [3, 2182]]}, samples=300)
+    assert r["mode"] == "literal" and r["verdict"] == "holds" and "WARNING" not in (r["witness"] or "")
+
+
+def test_shape_copied_pair_warns_loudly() -> None:
+    bad = {"arms": [[1, 0], [3, 547]]}
+    r = run("w1091", "pair", bad, samples=300)
+    assert r["verdict"] == "breaks" and r["witness"].startswith("WARNING: SHAPE-COPIED PAIR (n, 3n+547)")
+    assert "NEVER MERGES" in r["witness"] and "(n, 3n+2182)" in r["witness"]
+    # the d=1 pair forced literally is the same mistake
+    r = run("w1091", "pair", {"arms": [[1, 0], [3, 2]]}, mode="literal", samples=100)
+    assert r["verdict"] == "breaks" and "(n, 3n+2182)" in r["witness"]
+    assert A.shape_warning(R.get("collatz"), bad["arms"]) is None
+    assert A.shape_warning(R.get("w-1"), bad["arms"]) is None
+
+
+def test_shape_copied_pair_never_merges_on_a_residue_class() -> None:
+    w = R.get("w1091").world
+    for const, merges in ((547, False), (2182, True)):
+        got = False
+        for r0 in range(1 << 8):
+            u, _ = A.maps.forced_orbit(w.map, r0, 1 << 8, cap=8)
+            v, _ = A.maps.forced_orbit(w.map, 3 * r0 + const, 3 << 8, cap=8)
+            got = got or any(x == y for x, y in zip(u, v))
+        assert got is merges, const
+
+
+def test_w1091_density_counts_only_starts_prime_to_d() -> None:
+    cand = {"quantity": "fail", "bound": "<=", "f": "0", "xmin": 4096}
+    r = run("w1091", "density", cand, samples=2)  # multiples of 1091 fall in 1091's own cycle: not counted
+    assert r["verdict"] == "holds" and r["counts"]["fail_at_xmax"] == 0
+
+
+@pytest.mark.parametrize("mode,warned", [("auto", True), ("scaled", False)])
+def test_cli_shape_warning_on_stderr(tmp_path: pathlib.Path, capsys: pytest.CaptureFixture, mode: str, warned: bool) -> None:
+    p = tmp_path / "bad.json"
+    p.write_text(json.dumps({"arms": [[1, 0], [3, 547]]}))
+    argv = ["run", "w1091,w5", "--kind", "pair", "--input", str(p), "--samples", "50", "--in-process", "--mode", mode]
+    assert cli.main(argv) == 0
+    err = capsys.readouterr().err
+    assert ("SHAPE-COPIED PAIR (n, 3n+547)" in err and "[w1091, w5]" in err) is warned

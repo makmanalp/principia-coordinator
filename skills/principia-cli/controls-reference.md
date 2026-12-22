@@ -33,7 +33,10 @@ Input formats (JSON with these keys, or the TSV shown):
   Checks the chain identity per buyer, Q(v) = fate(v) = fate(arm v), soundness and descent (a failed call 0 < d < 2^bits v).
 - pair: `{"a": 6}` (P(1 + 3^a n) <-> P(2 + 3^a n)) or `{"class": [c, s], "arms": [[1, 0], [9, -1]]}`; optional
   `"leaves_file"`: lastline.c leaves (MERGE/PAIR/CENTRE lines; a leaves file given directly as `--input` works too).
-  Reports failed pairs, the symbolic merge share at depth k, leaf replay.
+  Reports failed pairs, the symbolic merge share at depth k, leaf replay. Your own `arms` run literally in a 3x+d
+  world with offset not 0 mod d (copied by shape, e.g. (n, 3n+547) for d=1091) print a `WARNING:` on stderr naming the
+  transported pair; in w1091 that row is also `breaks`.
+- w1091 (row 50): every kind samples only n prime to 1091; the d=1 pair `[[1,0],[3,2]]` is run as (n, 3n+2182).
 - density: `{"quantity": "fail"|"reach", "bound": "<="|">=", "f": "x**0.65", "xmin": 1024, "step": 1, "odd": false}`,
   evaluated at x = xmin 2^(i step), i < samples.
 

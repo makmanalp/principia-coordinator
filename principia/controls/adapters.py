@@ -27,6 +27,8 @@ from math import gcd  # noqa: F401
 
 from principia.affine import maps
 
+from . import registry
+
 # ---------------------------------------------------------------------------------------------- loaders
 
 
@@ -114,6 +116,33 @@ def _mode(ctl, kind, mode):
     if mode == "scaled" and not ctl.scalable:
         return None
     return mode
+
+
+def _term(slope: int, const: int) -> str:
+    head = "n" if slope == 1 else "%dn" % slope
+    return head + ("%+d" % const if const else "")
+
+
+def _pair_text(arms: list) -> str:
+    return "(%s)" % ", ".join(_term(a, b) for a, b in arms)
+
+
+def shape_warning(ctl: registry.Control, arms: list) -> str | None:
+    """A pair run literally in 3x+d (|d| > 1) whose offset a1 b2 - a2 b1 is not divisible by d was copied by shape:
+    mod d every step multiplies the offset by a unit, so no residue class of n ever merges.  None if the pair is fine."""
+    d = ctl.world.scale
+    if d is None or abs(d) == 1:
+        return None
+    (a1, b1), (a2, b2) = arms
+    offset = a1 * b2 - a2 * b1
+    if offset % d == 0:
+        return None
+    right = ctl.facts.get("pair")
+    if not right or [a for a, _ in right] != [a1, a2]:
+        right = [[a1, d * b1], [a2, d * b2]]
+    return ("WARNING: SHAPE-COPIED PAIR %s in 3x%+d NEVER MERGES (offset %d is not 0 mod %d and each step only "
+            "multiplies it by a unit). Use the transported pair %s (constants times %d), or --mode scaled on the d=1 "
+            "pair." % (_pair_text(arms), d, offset, abs(d), _pair_text(right), d))
 
 
 def _arm(arm, x, D):
@@ -231,6 +260,8 @@ def map_identity(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="a
         for t, x in _instances(xc, xs, D, samples):
             tick()
             y = D * yc + ys * t
+            if not (ctl.admits(x) and ctl.admits(y)):
+                continue
             st["instances"] += 1
             if w.iterate(x, i) != w.iterate(y, j):
                 st["mech_fail"] += 1
@@ -304,6 +335,8 @@ def map_chain(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="auto
             break
         pos += 1
         tick()
+        if not ctl.admits(N):
+            continue
         lf = next((tab[N % s] for s, tab in idx if N % s in tab), None)
         if lf is None:
             st["unlocated"] += 1
@@ -403,20 +436,25 @@ def map_pair(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="auto"
     """Pair statement P(arm1(x)) <-> P(arm2(x)) on x = c + s n (n = 1..samples), arms affine [alpha, beta];
     default the last-line pair x = 3^a n, arms x+1, x+2.  Mechanics: symbolic merge share at depth k (and the
     leaves file, when given, replayed under the control); both are done by the first chunk (start = 0)."""
+    arms = cand.get("arms", [[1, 1], [1, 2]])
     md = _mode(ctl, "pair", mode)
+    if mode == "auto" and arms == ctl.facts.get("transport_pair"):
+        md = "scaled"  # the d=1 pair, run as the control's own transported pair
     if md is None:
         return _line(ctl, "pair", None, start, 0, True, {}, na="not a 3x+D world: no scaled transfer")
     w, lab = ctl.world, ctl.label(label)
     D = w.scale if md == "scaled" else 1
     a = cand.get("a", 0)
     c, s = cand.get("class", [0, 3 ** a])
-    (a1, b1), (a2, b2) = cand.get("arms", [[1, 1], [1, 2]])
+    (a1, b1), (a2, b2) = arms
     hi = samples if count is None else min(samples, start + count)
     st, wit, ctx = dict(instances=0, failed=0), {}, {}
     for n in range(start + 1, hi + 1):
         tick()
         x = D * c + s * n
         y1, y2 = a1 * x + D * b1, a2 * x + D * b2
+        if not (ctl.admits(y1) and ctl.admits(y2)):
+            continue
         st["instances"] += 1
         if lab(w, y1) != lab(w, y2):
             st["failed"] += 1
@@ -424,6 +462,8 @@ def map_pair(ctl, cand, start=0, count=None, prior=None, tick=_noop, mode="auto"
                            % (ctl.id, n, y1, y2, lab(w, y1), lab(w, y2)))
     if start == 0:
         ctx["depth"] = depth
+        if md == "literal" and "pair" in ctl.facts and (warn := shape_warning(ctl, arms)):
+            ctx["warn"] = warn
         if a1 == a2 == 1:
             ctx["share"] = merge_share(w, D * c, s, D * b1, D * b2, depth, tick)
             ctx["has_share"] = True
@@ -446,6 +486,9 @@ def reduce_pair(chunks):
     if ctx.get("leaves"):
         nl, bad, fl = ctx["leaves"]
         st.update(leaves=nl, leaf_checks_failed=bad)
+    if ctx.get("warn"):
+        return _out(c0, "breaks", md, st, ctx["warn"], note=first)
+    if ctx.get("leaves"):
         if bad:
             return _out(c0, "breaks", md, st, fl, note=first)
     if sh == 0:
@@ -521,7 +564,7 @@ def map_density(ctl, cand, start=0, count=None, prior=None, tick=_noop, samples=
         k += 1
     for n in range(start + 1, hi + 1):
         tick()
-        if not odd or n % 2:
+        if (not odd or n % 2) and ctl.admits(n):
             bad = lab(w, n) != tgt
             fails += bad
             cnt += bad if q == "fail" else not bad
