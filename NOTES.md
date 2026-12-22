@@ -1103,3 +1103,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro318 (lean) · none · landed ($1.25) · MatchingBlockSpacing.lean (check 00914b7c42eb411da5963fdd441d58e2): matching-block identity (any d) + 3-adic spacing 2*3^j <= |diff|, from n-780796ab02 / n-c733f4b082; backlog 506, 507
 - 2026-12-22 · Pandoro319 (thinking) · none · done ($3.33) · (short form finish)
 - 2026-12-22 · Pandoro320 (thinking) · none · done ($1.54) · 64-step route map n-60058a36a2 (Lean/paper/open table, missing-input features, 5 next questions); pointer under 438749fb
+- 2026-12-22 · Pandoro321 (lean) · none · landed ($2.40) · HartTransferLemmas (four-bin at real power rates + half-moment (7)), check 331f9588deb5; #501 plan work/p321-hart-transfer/PLAN.md
