@@ -1,0 +1,13 @@
+test w=0101010110111 S=13 K=8 D=1631 g=gcd(R,D)=1
+   stuck A=0 B=1 lens=[1, 2, 3] n_A=5 Delta=-1 D'=1631 N~A=2087 gcd(D,Delta*N~A)=1 D/gcd=1631 log2(|Delta|N~A/D)=1
+   stuck A=1 B=10 lens=[0, 1, 4] n_A=3 Delta=2 D'=1631 N~A=67 gcd(D,Delta*N~A)=1 D/gcd=1631 log2(|Delta|N~A/D)=0
+   stuck A=10 B=1 lens=[0, 1, 2] n_A=5 Delta=-2 D'=1631 N~A=2087 gcd(D,Delta*N~A)=1 D/gcd=1631 log2(|Delta|N~A/D)=2
+test w=000100111111 S=12 K=7 D=1909 g=gcd(R,D)=23
+   stuck A=0 B=1 lens=[0, 1, 6] n_A=5 Delta=-1 D'=1909 N~A=69 gcd(D,Delta*N~A)=23 D/gcd=83 log2(|Delta|N~A/D)=0
+   stuck A=1 B=0 lens=[0, 2, 3] n_A=7 Delta=1 D'=1909 N~A=2507 gcd(D,Delta*N~A)=23 D/gcd=83 log2(|Delta|N~A/D)=1
+3x+5 cycle min 187 w=111111011101101001011110000 S=27 K=17 D=5077565 g=gcd(R,D)=1015513
+   stuck A=0 B=1 lens=[0, 1, 2, 3, 4, 6] n_A=10 Delta=-1 D'=5077565 N~A=3046539 gcd(D,Delta*N~A)=1015513 D/gcd=5 log2(|Delta|N~A/D)=0
+   stuck A=1 B=0 lens=[0, 1, 2, 4] n_A=17 Delta=1 D'=5077565 N~A=189900931 gcd(D,Delta*N~A)=1015513 D/gcd=5 log2(|Delta|N~A/D)=6
+3x+5 cycle min 347 w=111110011111010100011011010 S=27 K=17 D=5077565 g=gcd(R,D)=1015513
+   stuck A=0 B=1 lens=[0, 1, 2, 5] n_A=10 Delta=-1 D'=5077565 N~A=11170643 gcd(D,Delta*N~A)=1015513 D/gcd=5 log2(|Delta|N~A/D)=2
+   stuck A=1 B=0 lens=[0, 1, 2, 3] n_A=17 Delta=1 D'=5077565 N~A=352383011 gcd(D,Delta*N~A)=1015513 D/gcd=5 log2(|Delta|N~A/D)=7

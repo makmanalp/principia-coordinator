@@ -1,0 +1,1 @@
+worlds 3x+c, c in (5,7,11,13,37,233): 39 positive cycles (min coprime to c), 134 codings (56 stuck); world form D | c*Delta*N~A fails 0; broken form D | Delta*N~A (factor c dropped) fails 132
