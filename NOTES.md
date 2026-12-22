@@ -1072,3 +1072,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro290 (lean) · none · landed ($3.28) · ReturnIncidenceRhinCutoff: reducible cycles excluded under Rhin (S<3515), ShortCycleCheckSmall kernel-proved; check 185984696dc2, n-57d63a50ba
 - 2026-12-22 · Pandoro292 (thinking) · none · done ($2.48) · (short form finish)
 - 2026-12-22 · Pandoro291 (lean) · none · landed ($2.82) · landed ReturnIncidenceMatveevOnly: no reducible cycle under Matveev alone, kernel-checked CF gap replaces Rhin (n-da910441b8, check 7575ee83)
+- 2026-12-22 · Pandoro293 (thinking) · none · done ($2.05) · n-eacb054db6: cut-state target |s'-s|<G(Y,n) is false on every split of every integer orbit (G cancels: c*Delta(X,Y)=D*q, q nonzero integer); Gu's growth bound can't help; next: multi-split / several-point Gu

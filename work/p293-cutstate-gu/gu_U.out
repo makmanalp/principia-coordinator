@@ -1,0 +1,5 @@
+m=  2: U(m) ~ 10^13.98 bits (h_max bound); K <= 10^14.22
+m= 14: U(m) ~ 10^14.83 bits (h_max bound); K <= 10^15.06
+m= 92: U(m) ~ 10^20.06 bits (h_max bound); K <= 10^20.30
+m=170: U(m) ~ 10^30.84 bits (h_max bound); K <= 10^31.07
+m=300: U(m) ~ 10^48.89 bits (h_max bound); K <= 10^49.12

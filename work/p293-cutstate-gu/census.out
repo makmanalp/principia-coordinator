@@ -1,0 +1,8 @@
+== exhaustive: primitive necklaces, cycle range 2^S > 3^K, S <= 16
+   bit-stuck words 6792; with a mixed split n>=2: 6792; mixed excess > kmax: 4814; > log2(3)*kmax: 3480
+   max mixed n histogram [(2, 4613), (3, 1738), (4, 355), (5, 70), (6, 14), (7, 2)]; examples excess>delta*kmax [('00101011', 4, 2), ('00110101', 4, 2), ('000101011', 4, 2)]
+== random tight-band words S=400, K=252, exactly m blocks, N=100 each
+   m=6: not stuck 0, mixed split n>=2 100, excess>kmax 9, max (excess,kmax) (118, 84), median kmax 97
+   m=7: not stuck 0, mixed split n>=2 100, excess>kmax 10, max (excess,kmax) (89, 66), median kmax 83
+   m=20: not stuck 0, mixed split n>=2 100, excess>kmax 12, max (excess,kmax) (54, 33), median kmax 41
+   m=91: not stuck 0, mixed split n>=2 100, excess>kmax 51, max (excess,kmax) (19, 12), median kmax 11

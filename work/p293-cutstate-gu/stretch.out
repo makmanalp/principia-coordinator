@@ -1,0 +1,30 @@
+== integer cycles (positive and negative), map (3x+c)/2, x/2
+c= 5 min= 187 S=27 K=17 w=111111011101101001011110000
+   splits 749 (n>=2: 47, max n 6); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 3 (Y=1, n=6)
+c= 5 min= 347 S=27 K=17 w=111110011111010100011011010
+   splits 742 (n>=2: 40, max n 5); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 5 (Y=0111110, n=2)
+c= 5 min=  19 S=5 K=3 w=11100
+   splits 24 (n>=2: 4, max n 3); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 3 (Y=1, n=3)
+c=-1 min=  17 S=11 K=7 w=11110111000
+   splits 124 (n>=2: 14, max n 4); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 1 (Y=1, n=4)
+c= 1 min=   1 S=2 K=1 w=10
+   splits 2 (n>=2: 0, max n 1); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; no n>=2 split
+c= 1 min=  -1 S=1 K=1 w=1
+   splits 0 (n>=2: 0, max n 0); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; no n>=2 split
+c= 1 min=  -5 S=3 K=2 w=110
+   splits 7 (n>=2: 1, max n 2); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 1 (Y=1, n=2)
+c= 1 min= -17 S=11 K=7 w=11110111000
+   splits 124 (n>=2: 14, max n 4); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 1 (Y=1, n=4)
+c=-1 min=   5 S=3 K=2 w=110
+   splits 7 (n>=2: 1, max n 2); identity(a) fails 0; q non-integer 0, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 1 (Y=1, n=2)
+
+== rational 3x+1 loops (c=1, Fraction states): 187/5, 347/5 and the c-model scaled back
+187-type loop x0=187/5 as c=1 rational: splits 749 (n>=2: 47, max n 6); identity(a) fails 0; q non-integer 571, q=0 0; (b) fails 0; |s'-s|<G 1; height-exclusion fires 0; min|s'-s|/G over n>=2 = 0.6 (Y=1, n=6)
+187-type loop x0=347/5 as c=1 rational: splits 742 (n>=2: 40, max n 5); identity(a) fails 0; q non-integer 561, q=0 0; (b) fails 0; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 1 (Y=0111110, n=2)
+
+== broken input (must be rejected): 3x+5 cycle states fed with c mutated to 1
+   splits 749 (n>=2: 47, max n 6); identity(a) fails 749; q non-integer 659, q=0 0; (b) fails 749; |s'-s|<G 0; height-exclusion fires 0; min|s'-s|/G over n>=2 = 3 (Y=1, n=6)
+   witness: rotation 0, X=1, Y=11111011101101001011110000, n=1: 1*Delta*G = 97489248 != D(s'-s) = 487446240
+
+== random rational 3x+1 laps: (a) and q=(D_Y s'-R_Y)/2^(n|Y|) relation, denominators
+   identity (a) failures 0; relation (b) failures 0 (q rational there; integrality is what makes |q|>=1)
