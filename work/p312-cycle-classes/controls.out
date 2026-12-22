@@ -1,0 +1,31 @@
+# world 3x-1: 3 cycles from starts <= 3000
+d=-1 xmin=1 y=1.000 S=1 K=1 m=1 lam=-0.405465 y*|lam|=0.4055 runbound=1.0000 mass=1.000 pat1=1 pat3=1 lam_err=1.7e-16
+   w = 1
+d=-1 xmin=5 y=5.000 S=3 K=2 m=1 lam=-0.117783 y*|lam|=0.5889 runbound=0.2000 mass=1.714 pat1=2 pat3=1 lam_err=3.6e-16
+   w = 110
+d=-1 xmin=17 y=17.000 S=11 K=7 m=2 lam=-0.065667 y*|lam|=1.1163 runbound=0.0832 mass=3.329 pat1=4 pat3=4 lam_err=3.3e-16
+   w = 11110111000
+# world 3x+5: 5 cycles from starts <= 3000
+d=5 xmin=1 y=0.200 S=3 K=1 m=1 lam=0.980829 y*|lam|=0.1962 runbound=5.0000 mass=1.000 pat1=2 pat3=1 lam_err=3.3e-16
+   w = 100
+d=5 xmin=19 y=3.800 S=5 K=3 m=1 lam=0.169899 y*|lam|=0.6456 runbound=0.2632 mass=2.001 pat1=2 pat3=2 lam_err=5.6e-17
+   w = 11100
+d=5 xmin=23 y=4.600 S=5 K=3 m=2 lam=0.169899 y*|lam|=0.7815 runbound=0.3898 mass=2.415 pat1=4 pat3=2 lam_err=5.6e-17
+   w = 11010
+d=5 xmin=187 y=37.400 S=27 K=17 m=6 lam=0.038565 y*|lam|=1.4423 runbound=0.0514 mass=4.336 pat1=12 pat3=7 lam_err=2.1e-15
+   w = 111111011101101001011110000
+d=5 xmin=347 y=69.400 S=27 K=17 m=7 lam=0.038565 y*|lam|=2.6764 runbound=0.0635 mass=8.042 pat1=14 pat3=7 lam_err=2.1e-15
+   w = 111110011111010100011011010
+# world 3x+29: 4 cycles from starts <= 30000
+d=29 xmin=1 y=0.034 S=5 K=1 m=1 lam=2.36712 y*|lam|=0.0816 runbound=29.0000 mass=1.000 pat1=2 pat3=2 lam_err=0.0e+00
+   w = 10000
+d=29 xmin=11 y=0.379 S=17 K=9 m=5 lam=1.89599 y*|lam|=0.7192 runbound=4.8008 mass=2.576 pat1=10 pat3=4 lam_err=4.4e-16
+   w = 11101011011001000
+d=29 xmin=3811 y=131.414 S=65 K=41 m=13 lam=0.0114629 y*|lam|=1.5064 runbound=0.0161 mass=4.522 pat1=26 pat3=17 lam_err=2.7e-15
+   w = 11111111010011110111011111110111100111000011010111110000010100100
+d=29 xmin=7055 y=243.276 S=65 K=41 m=16 lam=0.0114629 y*|lam|=2.7886 runbound=0.0196 mass=8.369 pat1=32 pat3=16 lam_err=2.7e-15
+   w = 11011110111111110100110101111111011000010011001111100101101010010
+# world 3x+1091: 2 cycles from starts <= 200000
+d=1091 xmin=11 y=0.010 S=290 K=141 m=67 lam=46.1083 y*|lam|=0.4649 runbound=265.8661 mass=3.042 pat1=134 pat3=75 lam_err=7.1e-15
+d=1091 xmin=77213 y=70.773 S=130 K=82 m=30 lam=0.0229258 y*|lam|=1.6225 runbound=0.0308 mass=4.872 pat1=60 pat3=33 lam_err=5.3e-15
+   w = 1111101111111011111011110000110100010111111101101111101111011000101001111111001111010101011011111010110100001000110111011001001000
