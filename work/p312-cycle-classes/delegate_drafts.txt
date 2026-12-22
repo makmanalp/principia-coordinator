@@ -1,0 +1,1 @@
+Lean (d=1, shortcut cycle, positive, primitive, started at minimum x): S*log 2 - K*log 3 < sum over run starts a (odd elements preceded by an even one) of 1/a; corollary: (number of runs m) > x * (S log 2 - K log 3). Proof: within a run, odd elements exceed a*(3/2)^j; ln(1+u)<u; geometric sum. Source n-7d1d8024be section 1c.
