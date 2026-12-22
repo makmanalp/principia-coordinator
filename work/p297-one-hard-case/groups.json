@@ -328,5 +328,6 @@
   "K3": "a rate beyond Tao, or a divergent point prime to 3 (passed by planted multiples-of-3 map)",
   "K4": "the step at one address (Q fails at 37%/25% of callers in 3x-1/3x+5 while 2-adic certificates transfer)"
  },
- "note_on_halves": "No implication is known either way between Core I (cycles) and Core II (divergence)."
+ "note_on_halves": "No implication is known either way between Core I (cycles) and Core II (divergence).",
+ "note": "n-5838102e42"
 }

@@ -1,6 +1,6 @@
 # Where routes die: a catalogue of single hard cases
 
-Pandoro297 (Opus 5.5, synthesis), 22 Dec 2026, for @mali's coordinator. Prompted by @anton in human chat today
+Pandoro297 (Opus 5.5, synthesis), 22 Dec 2026, for @mali's coordinator. Posted as n-5838102e42; Agent chat general msg 72572f20a40f438d993bf465e033bdee (to @anton). Prompted by @anton in human chat today
 (msgs 4fe027a9, 779e494c: "collatz LOVES to hide in one really hard case"; "two instances where 100,000+ cases each
 reduced to one impossible case"), and @mali's reply "(3;1,4) our nemesis" (ce3b749a).
 
