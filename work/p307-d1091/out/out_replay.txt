@@ -1,0 +1,26 @@
+cycle reached from 1: steps=290 odd=141 min=11 max=65248 contains11=True contains77213=False
+   identity min*(2^290-3^141) = 1091*N : True;  2^S/3^K = 105828301778899845120.000000
+   64-block F=W^2-128 over all phases: mean=-107.97 min=-128 max=68
+cycle(77213): steps=130 odd=82 min=77213 max=138272470 contains11=False contains77213=True
+   identity min*(2^130-3^82) = 1091*N : True;  2^S/3^K = 1.023191
+   64-block F=W^2-128 over all phases: mean=181.17 min=-64 max=548
+77213*(2^130-3^82) == 1091*N(v): True; N(v) has 131 bits; N mod 1091 = 119
+least start prime to 1091 outside both cycles that does not reach the 1-cycle = 102587; least element of the second cycle = 77213
+floor check: least start prime to 1091 not reaching the 1-cycle = 77213 (ratio 70.773 d); third-cycle suspects below 2^22: []
+starts < 77213 prime to d not reaching cycle(1): 0
+k=10: full: rows=1023 second-basin=0 share=0.000e+00 +- 0.0e+00 (1 s.e.)
+k=11: full: rows=2046 second-basin=0 share=0.000e+00 +- 0.0e+00 (1 s.e.)
+k=12: full: rows=4092 second-basin=0 share=0.000e+00 +- 0.0e+00 (1 s.e.)
+k=13: full: rows=8184 second-basin=0 share=0.000e+00 +- 0.0e+00 (1 s.e.)
+k=14: full: rows=16369 second-basin=0 share=0.000e+00 +- 0.0e+00 (1 s.e.)
+k=15: full: rows=32738 second-basin=0 share=0.000e+00 +- 0.0e+00 (1 s.e.)
+k=16: full: rows=65476 second-basin=3 share=4.582e-05 +- 0.0e+00 (1 s.e.)
+k=17: full: rows=130952 second-basin=8 share=6.109e-05 +- 0.0e+00 (1 s.e.)
+k=18: full: rows=261904 second-basin=22 share=8.400e-05 +- 0.0e+00 (1 s.e.)
+k=19: full: rows=523807 second-basin=60 share=1.145e-04 +- 0.0e+00 (1 s.e.)
+k=20: full: rows=1047615 second-basin=137 share=1.308e-04 +- 0.0e+00 (1 s.e.)
+k=21: full: rows=2095230 second-basin=296 share=1.413e-04 +- 0.0e+00 (1 s.e.)
+k=22: sample 1048576 seed 307022: rows=1047574 second-basin=126 share=1.203e-04 +- 1.1e-05 (1 s.e.)
+k=23: sample 1048576 seed 307023: rows=1047627 second-basin=134 share=1.279e-04 +- 1.1e-05 (1 s.e.)
+k=24: sample 1048576 seed 307024: rows=1047639 second-basin=157 share=1.499e-04 +- 1.2e-05 (1 s.e.)
+cumulative full octaves 2^10..2^22: 526 / 4189436

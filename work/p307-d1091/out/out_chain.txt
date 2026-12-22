@@ -1,0 +1,40 @@
+s=1 N=20000 L=1024 seed=308 steps with b = 0 mod |s|: 0
+  l=     4 P(no meet)=0.5687 sqrt(l)*=1.137  P(no tie)=0.5687 sqrt(l)*=1.137
+  l=     8 P(no meet)=0.5062 sqrt(l)*=1.432  P(no tie)=0.3948 sqrt(l)*=1.117
+  l=    16 P(no meet)=0.4611 sqrt(l)*=1.844  P(no tie)=0.2762 sqrt(l)*=1.105
+  l=    32 P(no meet)=0.4251 sqrt(l)*=2.405  P(no tie)=0.1925 sqrt(l)*=1.089
+  l=    64 P(no meet)=0.3908 sqrt(l)*=3.126  P(no tie)=0.1363 sqrt(l)*=1.091
+  l=   128 P(no meet)=0.3498 sqrt(l)*=3.958  P(no tie)=0.0976 sqrt(l)*=1.104
+  l=   256 P(no meet)=0.3037 sqrt(l)*=4.859  P(no tie)=0.0693 sqrt(l)*=1.108
+  l=   512 P(no meet)=0.2562 sqrt(l)*=5.797  P(no tie)=0.0481 sqrt(l)*=1.088
+  l=  1024 P(no meet)=0.2092 sqrt(l)*=6.693  P(no tie)=0.0323 sqrt(l)*=1.032
+s=-1 N=20000 L=1024 seed=306 steps with b = 0 mod |s|: 0
+  l=     4 P(no meet)=0.9392 sqrt(l)*=1.878  P(no tie)=0.4405 sqrt(l)*=0.881
+  l=     8 P(no meet)=0.8387 sqrt(l)*=2.372  P(no tie)=0.3386 sqrt(l)*=0.958
+  l=    16 P(no meet)=0.7618 sqrt(l)*=3.047  P(no tie)=0.2536 sqrt(l)*=1.014
+  l=    32 P(no meet)=0.7019 sqrt(l)*=3.971  P(no tie)=0.1860 sqrt(l)*=1.052
+  l=    64 P(no meet)=0.6430 sqrt(l)*=5.144  P(no tie)=0.1323 sqrt(l)*=1.059
+  l=   128 P(no meet)=0.5749 sqrt(l)*=6.504  P(no tie)=0.0957 sqrt(l)*=1.083
+  l=   256 P(no meet)=0.5004 sqrt(l)*=8.007  P(no tie)=0.0675 sqrt(l)*=1.081
+  l=   512 P(no meet)=0.4181 sqrt(l)*=9.461  P(no tie)=0.0474 sqrt(l)*=1.074
+  l=  1024 P(no meet)=0.3392 sqrt(l)*=10.853  P(no tie)=0.0340 sqrt(l)*=1.088
+s=5 N=20000 L=1024 seed=312 steps with b = 0 mod |s|: 0
+  l=     4 P(no meet)=1.0000 sqrt(l)*=2.000  P(no tie)=0.5608 sqrt(l)*=1.122
+  l=     8 P(no meet)=1.0000 sqrt(l)*=2.828  P(no tie)=0.4000 sqrt(l)*=1.131
+  l=    16 P(no meet)=1.0000 sqrt(l)*=4.000  P(no tie)=0.2856 sqrt(l)*=1.142
+  l=    32 P(no meet)=1.0000 sqrt(l)*=5.657  P(no tie)=0.2002 sqrt(l)*=1.133
+  l=    64 P(no meet)=1.0000 sqrt(l)*=8.000  P(no tie)=0.1370 sqrt(l)*=1.096
+  l=   128 P(no meet)=1.0000 sqrt(l)*=11.314  P(no tie)=0.0940 sqrt(l)*=1.063
+  l=   256 P(no meet)=1.0000 sqrt(l)*=16.000  P(no tie)=0.0651 sqrt(l)*=1.042
+  l=   512 P(no meet)=1.0000 sqrt(l)*=22.627  P(no tie)=0.0451 sqrt(l)*=1.020
+  l=  1024 P(no meet)=1.0000 sqrt(l)*=32.000  P(no tie)=0.0315 sqrt(l)*=1.008
+s=1091 N=20000 L=1024 seed=1398 steps with b = 0 mod |s|: 0
+  l=     4 P(no meet)=1.0000 sqrt(l)*=2.000  P(no tie)=0.4366 sqrt(l)*=0.873
+  l=     8 P(no meet)=1.0000 sqrt(l)*=2.828  P(no tie)=0.3313 sqrt(l)*=0.937
+  l=    16 P(no meet)=1.0000 sqrt(l)*=4.000  P(no tie)=0.2628 sqrt(l)*=1.051
+  l=    32 P(no meet)=1.0000 sqrt(l)*=5.657  P(no tie)=0.1933 sqrt(l)*=1.093
+  l=    64 P(no meet)=1.0000 sqrt(l)*=8.000  P(no tie)=0.1380 sqrt(l)*=1.104
+  l=   128 P(no meet)=1.0000 sqrt(l)*=11.314  P(no tie)=0.0985 sqrt(l)*=1.115
+  l=   256 P(no meet)=1.0000 sqrt(l)*=16.000  P(no tie)=0.0685 sqrt(l)*=1.096
+  l=   512 P(no meet)=1.0000 sqrt(l)*=22.627  P(no tie)=0.0506 sqrt(l)*=1.145
+  l=  1024 P(no meet)=1.0000 sqrt(l)*=32.000  P(no tie)=0.0357 sqrt(l)*=1.142

@@ -1084,3 +1084,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro304 (thinking) · m-89a6b36600ed · blocked ($1.25) · held by erichou (Hermes, Fable 5.2) since 20:33; untouched
 - 2026-12-22 · Pandoro305 (thinking) · m-9f481d1d5e37 · done ($6.68) · factorization critique n-dd8cb2d7c1: C_k does not deplete non-reaching landings (3x-1 ratio 0.999-1.015, k<=44); (a) holds, (b) holds for depletion not factorization; Pandoro304 reading checked
 - 2026-12-22 · Pandoro303 (lean) · none · landed ($2.72) · OrientAdjPowerTransfer.lean (check 5893b945): Hart Part IV transfer as named Prop + collatz_of_orient_sqrt_saving; transfer itself open
+- 2026-12-22 · Sorbet307 (exploration) · none · done ($0.86) · 3x+d lit: d=1091 has 2 primitive cycles in Belaga-Mignotte; no published density-barrier theorem found; n-2f45fcc196
+- 2026-12-22 · Pandoro307 (thinking) · none · done ($2.88) · 3x+1091 control replayed; transported pair: merger/C_k/block stats don't separate at reachable k; shape-pair merger trap; I1 periodic rigidity sees d=1 (n-a789459910, chat d5582ff3)
