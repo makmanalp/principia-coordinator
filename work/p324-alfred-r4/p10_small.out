@@ -1,0 +1,10 @@
+(S,K)=(27,17) q=12 p=19 D=5077565 choices=17496 runs=10
+  d=1 integer cycles: 0; bound(1) violations: 0; bound(2) violations: 0
+  world D lemma(3) violations: 0
+  d=1 contradiction (2)<(3) fires at 48164 (start,L') matches; in world D those words are integer cycles with |dx| >= d=1 bound(2) at 48164 and |dx| < D*bound(2) at 48164
+  L=2: no-match fraction 0.164495  <= greedy bound 0.888889 (1 tests): True
+(S,K)=(27,17) q=12 p=19 D=5077565 choices=17496 runs=10
+  d=1 integer cycles: 0; bound(1) violations: 0; bound(2) violations: 0
+  world D lemma(3) violations: 0
+  d=1 contradiction (2)<(3) fires at 48164 (start,L') matches; in world D those words are integer cycles with |dx| >= d=1 bound(2) at 48164 and |dx| < D*bound(2) at 48164
+  L=4: no-match fraction 0.657522  <= greedy bound 0.944444 (1 tests): True

@@ -1,0 +1,3 @@
+(S,K)=(485,306) q=53 L=4: sampled no-match 0.0001 (n=20000) vs greedy bound 0.4178 [21 tests]
+(S,K)=(485,306) q=53 L=6: sampled no-match 0.0858 (n=20000) vs greedy bound 0.8195 [15 tests]
+(S,K)=(1054,665) q=359 L=6: sampled no-match 0.0036 (n=5000) vs greedy bound 0.6429 [34 tests]

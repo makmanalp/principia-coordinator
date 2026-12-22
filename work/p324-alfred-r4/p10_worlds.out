@@ -1,0 +1,22 @@
+d=5 min=1 K=1 S=3 gcd=1: matches=0, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 0 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=None
+d=5 min=19 K=3 S=5 gcd=1: matches=2, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 2 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 1, 1, 12)
+d=5 min=23 K=3 S=5 gcd=1: matches=2, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 2 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 1, 2, 1, 2, 8)
+d=5 min=187 K=17 S=27 gcd=1: matches=122, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 2 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 4, 4, 96)
+d=5 min=347 K=17 S=27 gcd=1: matches=110, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 4 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(2, 12, 3, 2, 3, 48)
+d=29 min=1 K=1 S=5 gcd=1: matches=0, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 0 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=None
+d=29 min=11 K=9 S=17 gcd=1: matches=18, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 18 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 1, 1, 20)
+d=29 min=3811 K=41 S=65 gcd=1: matches=810, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 4 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 6, 6, 1920)
+d=47 min=5 K=7 S=18 gcd=1: matches=6, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 6 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 2, 3, 1, 3, 16)
+d=47 min=25 K=16 S=28 gcd=4: matches=86, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 62 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 1, 1, 36)
+d=47 min=65 K=4 S=7 gcd=1: matches=6, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 6 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 2, 2, 56)
+d=47 min=73 K=4 S=7 gcd=1: matches=2, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 2 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 1, 1, 60)
+d=47 min=85 K=4 S=7 gcd=1: matches=2, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 2 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(2, 0, 3, 1, 1, 40)
+d=47 min=89 K=4 S=7 gcd=1: matches=2, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 2 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 0, 1, 1, 1, 68)
+d=47 min=101 K=4 S=7 gcd=1: matches=6, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 6 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 1, 2, 2, 4, 32)
+d=1091 min=11 K=141 S=290 gcd=1: matches=6764, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 5432 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(1, 6, 1, 2, 2, 824)
+d=1091 min=77213 K=82 S=130 gcd=2: matches=3058, (3) fails=0, (2g) fails=0, d=1 reading would exclude at 16 (|dx|/d < 2^(U+1)); first: q,i,p,L,U,|dx|=(7, 0, 8, 9, 10, 591872)
+
+T_5 cycles at (S,K)=(27,17): near-template rotations and bound (1)
+  min 187: gaps 11111211212321115, max x 2773, d=1 bound(1) 599.2, 5*bound 2995.8, near-template rotations []
+  min 347: gaps 11113111122412122, max x 3397, d=1 bound(1) 599.2, 5*bound 2995.8, near-template rotations []
+     q=12 start 0: L=1 U=1 |dx|=12 2^(U+1)=4 d=1 bound(2)~48.4

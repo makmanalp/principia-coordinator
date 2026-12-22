@@ -1,0 +1,44 @@
+D=11: lists 181; interval span 8470 vs 2(2187+2^D)=8470; min R in set 2899 max 11369 (endpoints attained: True, True)
+   realised by residues: 181, all unique: True
+D=12: lists 390; interval span 12566 vs 2(2187+2^D)=12566; min R in set 2963 max 15529 (endpoints attained: True, True)
+   realised by residues: 390, all unique: True
+
+Section 2 arithmetic quotients (pairs of lists, no trajectory constraint):
+  D=11 d=0: [0]
+  D=11 d=1: [-1, 0, 1, 2, 3]
+  D=11 d=2: [1, 2, 3]
+  D=11 d=3: [2, 3, 4]
+  D=11 d=4: [3, 4, 5]
+  D=11 d=5: [4, 5, 6]
+  D=12 d=0: [0]
+  D=12 d=1: [-1, 0, 1]
+  D=12 d=2: [0, 1, 2]
+  D=12 d=3: [1, 2, 3]
+  D=12 d=4: [1, 2, 3]
+  D=12 d=5: [2, 3]
+
+Section 2 trajectory-consistent (v at z+2d, w at z, z odd mod 2^(D+1)):
+  D=11 d=1: d' values [-1, 1, 2, 3]
+  D=11 d=2: d' values [1, 2, 3]
+  D=11 d=3: d' values [2, 3, 4]  d'>3 pairs: {4: [('2212112', '1211123')]}
+  D=11 d=4: d' values [3, 4, 5]
+  D=11 d=5: d' values [4, 5, 6]
+  D=11 reversals (d,d') found: [(1, -1)]
+  D=12 d=1: d' values [-1, 1]
+  D=12 d=2: d' values [1, 2]
+  D=12 d=3: d' values [1, 2, 3]
+  D=12 d=4: d' values [1, 2, 3]
+  D=12 d=5: d' values [2, 3]
+  D=12 reversals (d,d') found: [(1, -1)]
+
+Section 3 triples x, x+a, x+6 (a in 2,4), distinct outputs:
+  D=11: survivors [(297, 2, [319, 323, 325], 6), (3749, 2, [4009, 4007, 4013], 6), (4035, 4, [4313, 4315, 4319], 6)]  (coincident-output rows discarded: 1)
+  D=12: survivors []  (coincident-output rows discarded: 3)
+
+Section 5 pair:
+   4111112 1121213 11 11 1
+   2312111 1113113 11 11 3
+   2212112 1211123 11 11 4
+   1141121 1113122 11 11 5
+   1124211 3111213 12 12 3
+   1111152 2122221 12 12 1

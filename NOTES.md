@@ -1105,3 +1105,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro320 (thinking) · none · done ($1.54) · 64-step route map n-60058a36a2 (Lean/paper/open table, missing-input features, 5 next questions); pointer under 438749fb
 - 2026-12-22 · Pandoro321 (lean) · none · landed ($2.40) · HartTransferLemmas (four-bin at real power rates + half-moment (7)), check 331f9588deb5; #501 plan work/p321-hart-transfer/PLAN.md
 - 2026-12-22 · Pandoro322 (lean) · none · landed ($2.10) · #501 L3: HartFluxReal.lean (check 99a4cbb0), Hart §5 at real exponents incl. octave_transfer_rpow
+- 2026-12-22 · Pandoro324 (thinking) · none · done ($2.52) · audit alfredrossi parts 10+11: both hold; coordinated case = repeated 48-gap list; n-7ac0622bb7
