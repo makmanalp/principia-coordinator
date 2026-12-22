@@ -1078,3 +1078,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro296 (thinking) · none · done ($1.37) · (short form finish)
 - 2026-12-22 · Pandoro297 (thinking) · none · done ($2.73) · one-hard-case catalogue n-5838102e42: 25 routes -> Core I (D|R_w), Core II (NoDivergentOrbit density form), Core III (their conjunction); four keys; chat 72572f20
 - 2026-12-22 · Pandoro298 (thinking) · none · done ($2.59) · Restart audit of anton's pp.2-3 checked on paper (n-6afe26e238); 64-block target needs post-landing correlation (obstruction for landing-law routes)
+- 2026-12-22 · Pandoro300 (thinking) · none · done ($4.69) · n-b03d82140d: Hart-side audit of anton 64-step proposal; threshold crossed on paper (Hart sqrt test, not Lean B), costs in 2^k ok granting P/(1)/(3); subsequence route needs 355 density; 3x-1 breaks only at open inequality; chat bf95cbbf

@@ -1,0 +1,4 @@
+c=-1 k=32 U=8 violations by first failed clause: {'tie': 1574, 'window': 893, 'gap': 35, 'in': 173}
+c=-1 k=64 U=8 violations by first failed clause: {'window': 718, 'tie': 1380, 'in': 139, 'gap': 20}
+c=-1 k=128 U=8 violations by first failed clause: {'window': 552, 'tie': 1124, 'in': 146, 'gap': 15}
+c=-1 k=256 U=8 violations by first failed clause: {'tie': 816, 'window': 445, 'in': 119, 'gap': 18}

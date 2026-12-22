@@ -1,0 +1,16 @@
+s=-1 l=     4 P(no meet)=0.9347 *sqrt(l)=1.869   P(no tie)=0.4453 *sqrt(l)=0.891
+s=-1 l=     8 P(no meet)=0.8343 *sqrt(l)=2.360   P(no tie)=0.3423 *sqrt(l)=0.968
+s=-1 l=    16 P(no meet)=0.7613 *sqrt(l)=3.045   P(no tie)=0.2543 *sqrt(l)=1.017
+s=-1 l=    32 P(no meet)=0.7087 *sqrt(l)=4.009   P(no tie)=0.1880 *sqrt(l)=1.063
+s=-1 l=    64 P(no meet)=0.6533 *sqrt(l)=5.227   P(no tie)=0.1373 *sqrt(l)=1.099
+s=-1 l=   128 P(no meet)=0.5830 *sqrt(l)=6.596   P(no tie)=0.0953 *sqrt(l)=1.079
+s=-1 l=   256 P(no meet)=0.5083 *sqrt(l)=8.133   P(no tie)=0.0693 *sqrt(l)=1.109
+s=-1 l=   512 P(no meet)=0.4147 *sqrt(l)=9.383   P(no tie)=0.0457 *sqrt(l)=1.033
+s=-1 l=  1024 P(no meet)=0.3393 *sqrt(l)=10.859   P(no tie)=0.0347 *sqrt(l)=1.109
+s=-1 l=  2048 P(no meet)=0.2770 *sqrt(l)=12.536   P(no tie)=0.0233 *sqrt(l)=1.056
+s=-1 l=  4096 P(no meet)=0.2110 *sqrt(l)=13.504   P(no tie)=0.0173 *sqrt(l)=1.109
+s=-1 l=  8192 P(no meet)=0.1573 *sqrt(l)=14.240   P(no tie)=0.0130 *sqrt(l)=1.177
+s=-1 l= 16384 P(no meet)=0.1217 *sqrt(l)=15.573   P(no tie)=0.0087 *sqrt(l)=1.109
+s=-1 l= 32768 P(no meet)=0.0817 *sqrt(l)=14.783   P(no tie)=0.0057 *sqrt(l)=1.026
+s=-1 l= 65536 P(no meet)=0.0577 *sqrt(l)=14.763   P(no tie)=0.0047 *sqrt(l)=1.195
+s=-1 l=131072 P(no meet)=0.0407 *sqrt(l)=14.723   P(no tie)=0.0043 *sqrt(l)=1.569
