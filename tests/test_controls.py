@@ -195,3 +195,57 @@ def test_pair_failed_names_world_and_witness():
     r = run("w5", "pair", {"a": 6}, samples=200, depth=6)
     txt = (r["note"] or "") + (r["witness"] or "")
     assert r["counts"]["failed"] and "world w5, n=" in txt and "failed = " in txt and "different fates" in txt
+
+
+# ---------------------------------------------------------------- planted maps of the harmonic criterion (#469)
+
+
+def _T(n: int) -> int:
+    return n // 2 if n % 2 == 0 else (3 * n + 1) // 2
+
+
+def _iterates(cid: str, n: int, k: int) -> list[int]:
+    w = R.get(cid).world
+    return [w.iterate(n, i) for i in range(k + 1)]
+
+
+def test_plant5_changes_only_5() -> None:
+    w = R.get("plant5").world
+    assert w.step(5) == 10 and _iterates("plant5", 3, 3) == [3, 5, 10, 5]
+    assert all(w.step(n) == _T(n) for n in range(1, 5000) if n != 5)
+
+
+@pytest.mark.parametrize("cid,m", [("ray5", 5), ("ray20", 20)])
+def test_escape_ray(cid: str, m: int) -> None:
+    w = R.get(cid).world
+    changed = [n for n in range(1, m << 11) if w.step(n) != _T(n)]
+    assert changed == [m << a for a in range(11)]
+    assert _iterates(cid, m, 3) == [m, 2 * m, 4 * m, 8 * m]
+    assert w.cycle_of(m) == "div" and w.cycle_of(85) == 1 and not w.pure and w.scale is None
+    if m == 20:
+        assert all(w.step(n) == _T(n) for n in range(1, 5000, 2))
+
+
+def test_ray_labels_match_plant5() -> None:
+    """n-83136719bc: ray5 has plant5's reach-1 label; ray20 differs from it only on {5, 10} u {3*2^a}."""
+    plant, ray5, ray20 = (R.get(c).world for c in ("plant5", "ray5", "ray20"))
+    ns = range(1, 3000)
+    assert all((ray5.cycle_of(n) == 1) == (plant.cycle_of(n) == 1) for n in ns)
+    diff = [n for n in ns if (ray5.cycle_of(n) == 1) != (ray20.cycle_of(n) == 1)]
+    assert diff == sorted({5, 10} | {3 << a for a in range(10)})
+
+
+def test_swap_flips_the_one_on_the_planted_orbit() -> None:
+    w = R.get("swap").world
+    assert _iterates("swap", 7, 5) == [7, 11, 17, 25, 37, 55]
+    changed = [n for n in range(1, 300) if w.step(n) != _T(n)]
+    assert changed == [17, 25, 37, 125, 281]
+    assert all(w.step(n) == (3 * n - 1) // 2 for n in changed)
+    assert w.cycle_of(17) == "div" and w.cycle_of(5) == 1
+
+
+def test_density_template_formula_uses_bare_log() -> None:
+    A.formula("x / log(x)")
+    with pytest.raises(ValueError, match=r"write log\(x\), not math\.log\(x\)"):
+        A.formula("x / math.log(x)")
+    assert "not math.log(x)" in cli.check.template("density")

@@ -346,24 +346,10 @@ def render(
 
 
 def put_section(path: Path, today: str, block: str) -> None:
-    """Append `block` to tonight's section of PRIOR-NEW.md (creating the section when the prior digest left none);
-    an earlier watchlist block of the same night is replaced."""
+    """The watchlist block of tonight's PRIOR-NEW.md section (prior_digest.put_section)."""
     from principia import prior_digest
 
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    head = f"## {today}\n"
-    i = text.find(head)
-    if i < 0:
-        prior_digest.write(path, today, head + "\n" + block)
-        return
-    j = text.find("\n## ", i + len(head))
-    j = len(text) if j < 0 else j + 1
-    sec = text[i:j]
-    sec = re.sub(r"(?s)### Left to Solve watchlist.*?(?=\n### |\Z)", "", sec).rstrip(
-        "\n"
-    )
-    new = sec + "\n\n" + block.rstrip("\n") + "\n\n"
-    path.write_text(text[:i] + new + text[j:].lstrip("\n"), encoding="utf-8")
+    prior_digest.put_section(path, today, block, "Left to Solve watchlist")
 
 
 def nightly(

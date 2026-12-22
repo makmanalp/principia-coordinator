@@ -1,6 +1,17 @@
 # New in the corpus, by week
 
-Generated 2026-12-20 by `work/corpus/new_digest.py` (2859 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-21 by `work/corpus/new_digest.py` (2875 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+
+## Week of 2026-12-21 (6 papers; 10 more without a Collatz-type term in title or abstract not listed)
+
+- **On Unsettleable Arithmetical Problems** — John Horton Conway (2013), added 2026-12-21. [https://doi.org/10.4169/amer.math.monthly.120.03.192](https://doi.org/10.4169/amer.math.monthly.120.03.192)  *refereed* · **core**
+  It has long been known that there are arithmetic statements that are true but not provable, but it is usually thought that they must necessarily be complicated.
+- **On the range of fractional parts {ξ(p/q)ⁿ}** — Leopold Flatto, Jeffrey C. Lagarias, Andrew D. Pollington (1995), added 2026-12-21. [https://doi.org/10.4064/aa-70-2-125-147](https://doi.org/10.4064/aa-70-2-125-147)  *refereed* · **core**
+- **Variants of the 3𝑁+1 conjecture and multiplicative semigroups** — Hershel M. Farkas (2005), added 2026-12-21. [https://doi.org/10.1090/conm/387/07238](https://doi.org/10.1090/conm/387/07238)  *refereed* · **core**
+- **Functional iteration and the Josephus problem** — Andrew M. Odlyzko, Herbert S. Wilf (1991), added 2026-12-21. [https://doi.org/10.1017/s0017089500008272](https://doi.org/10.1017/s0017089500008272)  *refereed* · **core**
+  The problem of Josephus is the following.
+- **Powers of rationals modulo 1 and rational base number systems** — Shigeki Akiyama, Christiane Frougny, Jacques Sakarovitch (2008), added 2026-12-21. [https://doi.org/10.1007/s11856-008-1056-4](https://doi.org/10.1007/s11856-008-1056-4)  *refereed* · **core**
+- **NON-EXISTENCE OF COLLATZ m-CYCLES FOR m ≤ 95** — Xinjun Wang (2026), added 2026-12-21. [https://doi.org/10.5281/zenodo.21017295](https://doi.org/10.5281/zenodo.21017295)  *preprint* · **core**
 
 ## Week of 2026-12-14 (195 papers; 47 more without a Collatz-type term in title or abstract not listed)
 
@@ -276,6 +287,7 @@ Generated 2026-12-20 by `work/corpus/new_digest.py` (2859 papers; no LLM). Dates
 - **Proof of the Collatz Conjecture Based on the Wu Prime Chain Construction and Its Linkage with Classical Number Theory Conjectures** — Hongbang Wu (2026), added 2026-12-16. [https://doi.org/10.5281/zenodo.24735898](https://doi.org/10.5281/zenodo.24735898)  *claims full proof/disproof*
 - **A Markov approach to the generalized Syracuse algorithm** — Keith R. Matthews, A. M. Watts (1985), added 2026-12-15. [https://doi.org/10.4064/aa-45-1-29-42](https://doi.org/10.4064/aa-45-1-29-42)  *refereed* · **core**
 - **The Collatz Chameleon** — Marc Chamberland (2006), added 2026-12-15. [https://doi.org/10.1080/10724117.2006.11974672](https://doi.org/10.1080/10724117.2006.11974672)  *refereed*
+- **There are no Collatz m-cycles with m ≤ 91** — Christian Hercher (2023), added 2026-12-15. [https://openalex.org/W7252306796](https://openalex.org/W7252306796)  *refereed*
 - **A theorem on the Syracuse problem** — Ray P. Steiner (1978), added 2026-12-15. [https://openalex.org/W7249041146](https://openalex.org/W7249041146)  *refereed*
 - **3n+1 predecessor densities and uniform distribution in ℤ_3^*** — Günther J. Wirsching (1996), added 2026-12-15. [https://openalex.org/W7248551285](https://openalex.org/W7248551285)  *refereed*
 - **The 3x+1 problem and its generalizations** — Jeffrey C. Lagarias (1997), added 2026-12-15. [https://openalex.org/W7247970067](https://openalex.org/W7247970067)  *refereed*
@@ -285,7 +297,6 @@ Generated 2026-12-20 by `work/corpus/new_digest.py` (2859 papers; no LLM). Dates
 - **A 3x+1 survey: number theory and dynamical systems** — Marc Chamberland (2010), added 2026-12-15. [https://openalex.org/W7249030655](https://openalex.org/W7249030655)  *refereed*
 - **Divisions by Two in Collatz Sequences : a Data Science Approach (2nd ed.)** — Christian Koch, Eldar Sultanow, Cox et al. (2020), added 2026-12-15. [https://doi.org/10.34646/thn/ohmdok-620](https://doi.org/10.34646/thn/ohmdok-620)  *refereed*
   The Collatz conjecture is an unsolved number theory problem.
-- **There are no Collatz m-cycles with m ≤ 91** — Christian Hercher (2023), added 2026-12-15. [https://openalex.org/W7252306796](https://openalex.org/W7252306796)  *refereed*
 - **Three lower neighbours before the first descent of a Collatz trajectory** — Omar Javier Said Duran (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.25075273](https://doi.org/10.5281/zenodo.25075273)  *preprint + machine-checked artifacts*
   For the shortcut Collatz map, consider seeds whose initial run of t odd steps is followed by exactly one even step before the next odd step.
 - **Lean 4 formalization of partial results on the Collatz problem (snapshot of 23 November 2026)** — Omar Javier Said Duran (2026), added 2026-12-15. [https://doi.org/10.5281/zenodo.23003499](https://doi.org/10.5281/zenodo.23003499)  *preprint + machine-checked artifacts*

@@ -142,3 +142,16 @@ def test_word_inside_a_longer_word_is_not_a_hit(tmp_path):
     assert check(tmp_path).returncode == 0
     (tmp_path / "b.md").write_text(f"an {OA.upper()} flow\n")
     assert check(tmp_path).returncode == 2
+
+
+def test_sandbox_secret_word_in_lean_exact_files_is_not_a_hit(tmp_path):
+    # 22 Dec: the lean exact sandbox tests and probe name a dummy credential-like file; that refused two pushes
+    d = export_repo(tmp_path)
+    (d / "tests").mkdir()
+    (d / "principia").mkdir()
+    word = "sec" + "ret"
+    (d / "tests" / "test_lean_exact.py").write_text(f"{word} = tmp_path / 'x.lean'\n")
+    (d / "principia" / "leanexact.py").write_text(f"def probe({word}: str) -> None: ...\n")
+    assert check(d).returncode == 0
+    (d / "principia" / "other.py").write_text(f"{word} = 1\n")
+    assert check(d).returncode == 2

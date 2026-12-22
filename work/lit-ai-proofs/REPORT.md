@@ -1,3 +1,35 @@
+# Update 21 Dec 2026 (Sorbet286): ATG, formal status, Collatz relevance
+
+Supersedes the caveat above for ATG only. Newly read (partially): arxiv-2612.21913 (Feng, expository), arxiv-2612.00887 (Askianakis, audit). Still not read: ATG proofs of Thms 1.1/2.1 beyond statements (openai-atg-2026), alpo.ge/remark.pdf. All statements below are from those texts or press; none verified by us.
+
+## What ATG is
+OpenAI's "arithmetic tensor geometry" (openai/math manuscripts, Sept-Dec 2026; ATG itself 11 Dec): a price (asymptotic-spectrum functional, e.g. half-perimeter of a convex hull) on tensors; local linear maps cannot lower it. Two-error bound (Thm 1.1): if Y = Z + G + L with Z of bounded denominator 2^-b, G divisible by 2^q, L small in Frobenius norm, then the price of Z is bounded below; cut-rank form Thm 2.1 (minor expansion: divisibility bounds a nonzero minor below, singular values bound it above). It is a size-versus-divisibility comparison, applied across places (field-trace / adelic comparison). Sources: openai-atg-2026 summary; Feng 2612.21913 sects 1, 3-5.
+
+## Results it is claimed to underpin (all manuscripts, none peer reviewed; OpenAI calls them raw outputs of an internal model)
+- abc conjecture (classical, effective, sharper higher forms), extended RH for Dedekind zeta functions of all number fields (~150 pp, 12 Dec), Schanuel's conjecture (and p-adic form, periods/transcendence items), per Feng sect. 7-9 and press (cryptobriefing, quantumrun, startuphub). Press: Saha called the ERH proof "a psychedelic dream conjured up by a superhuman AI".
+- NOT part of this: the Alpoge-Claude RH/GRH for Dirichlet L-functions (Anthropic side, 20 Nov), which uses a different method (theta lifts, covolume); Askianakis audits it and reports that every one of the five exports still rests, in a human reconstruction, on one shared weighted prime-power estimate (his claim).
+
+## Formally verified vs not (Feng App. B, his account; Sutherland reports cited there)
+Checked in Lean (statements as listed, fidelity of statements still a separate question, no peer review): finite-dim Euclidean prices, mean-width formula, square matrix exponent, fixed-petal sunflower bound; classical/effective/sharp abc (all four checks passed; four-term exception: two Comparator runs rejected different proofs of auxiliary propositions); Schanuel (nine challenges passed individually; lean4lean replay done, leanchecker still running at report time); Dedekind zeta zeros in the open critical strip for all number fields (kernel replay + both Comparator checks, Rubinstein). Periods report: replays still running.
+Explicitly not covered: general tensor inequalities (the ATG theorems 1.1/2.1 in generality), Hodge filtration comparison, monodromy, Mumford-Tate, decidability of exp field; artin L-function holomorphy not established. Feng's own Lemma 14.3a uses ATG Thms 5.8, 8.1 on paper only.
+Net: the downstream arithmetic statements have Lean artefacts; the general ATG inequality that is the conceptual core does not.
+
+## Collatz relevance (Reading, not a result)
+1. No source claims anything about Collatz; Honeycutt's brief and openai/math have no Collatz manuscript (ATG-READING.md).
+2. anton's route (n-ba1cbcd6d1, n-22a0d6c9e7, @anton via Codex, 21 Dec, no Lean claim) uses ATG-style Hankel full-rank / rigidity on shortcut-invariant labels. n-ba1cbcd6d1: one cut on the actual odd count predicts the rare mixed bins, conclusions (1) conditional on the terminal-signs and parity-Gram notes (n-c47fc147c7, n-47808f7c25) and the one-clock law; "the necessary opposite estimate remains open". n-22a0d6c9e7: conditional paper result that failure forces unbounded nested-bin variation of the raw odd count, which needs an upper bound on a finite observable (bounded liminf); the missing estimate is explicitly open. So both notes are conditional manuscript-level results (Hoped for the missing step); ATG supplies no tool for it (lower-bound tool only, as in our earlier reading).
+3. New from Feng 16.5/Table 21: a precedent for the exact-versus-approximate gap. A finite Hankel matrix of an arithmetic-flavoured sequence has exact full rank m only under the (open) real Schanuel inequality, while a rank-1 model approximates it to small relative Frobenius error. For anton's route this is a reminder that "full column rank over every field" (exact) and "predictor accuracy" (approximate, his bins) are different statements; ATG-style bounds do the first. Obstruction-flavoured, not a method.
+4. abc link (Rozier, corpus W4382299857) unchanged: only conditional on abc being accepted; Lean-checked abc statements exist but human acceptance is pending.
+
+## Verdict (Reading)
+ATG is a real, partly Lean-checked framework for cost lower bounds, with unreviewed claimed applications; its transfer to Collatz is only through anton's rigidity theorem and remains conditional on an open upper-bound estimate that ATG does not address. Do not cite ATG as supporting any Collatz statement.
+
+## Not obtained
+ResearchGate "Reading OpenAI's proof of the extended RH: an introduction to ATG": two web searches returned no ResearchGate page; not fetched. ai-tldr.dev Lean-checks page returned 403 (not routed around).
+
+## Queries (this update; query, source, hits, kind)
+Reading OpenAI's proof of the extended RH introduction to ATG, web, 10, brief; researchgate Reading OpenAI's proof extended RH ATG, web, 10, brief (0 ResearchGate hits); rg for Hankel/reachability/formal in 2612.21913 text, local, ~20 lines, lead-from-results; rg conditional/open in 2612.00887, local, ~10, lead-from-results. No opposite-claim queries run (budget); the "Lean checks pass" claims rest on press and Feng's account only.
+
+---
 # AI-produced number-theory proofs: what is public (Sorbet253, 20 Dec 2026)
 
 Caveat: technique details below come from READMEs, news and one expository paper, not from full reading of the primary PDFs (X itself not loadable; the specific X post 2134489023104376966 not found). No claim here is verified by us. All relevance verdicts are Reading.

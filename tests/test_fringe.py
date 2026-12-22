@@ -7,6 +7,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import sqlite3
 from pathlib import Path
 from typing import Any
 
@@ -709,3 +710,107 @@ def test_a_core_copy_under_another_id_still_wins_over_the_fringe_row(tmp_path):
     assert ids == ["fringe:W3", "fringe:W4"]
     assert F.prune(store, F.core_ids(cdir)) == ["W1", "W2"]
     assert sorted(store) == ["W3", "W4"]
+
+
+def _review_dir(tmp_path: Path) -> Path:
+    c = tmp_path / "work" / "corpus"
+    c.mkdir(parents=True)
+    nodes = {f"Wc{i}": {"refs": ["W1"] if i < 3 else []} for i in range(4)}
+    (c / "snow.json").write_text(json.dumps({"nodes": nodes, "edges": []}))
+    (c / "INDEX.jsonl").write_text(
+        "".join(json.dumps({"key": k}) + "\n" for k in nodes)
+    )
+    (c / F.POOL).write_text(
+        json.dumps({"oa": "W1", "core": "Wc3", "dir": "cites"}) + "\n"
+    )
+
+    def row(oa: str, links: list[str], reason: str = "cited-by-core", **kw: str):
+        return F.fringe_row(meta(oa, "Title " + oa) | kw, links, reason, "2026-12-21")
+
+    F.save_store(
+        {
+            "W1": row("W1", ["Wc0"]),
+            "W2": row("W2", ["Wc0", "Wc1"], arxiv="2101.00001"),
+            "W3": row("W3", ["Wc0", "seedX"]),  # a non-core link does not count
+            "W4": row("W4", ["Wc0", "Wc1", "Wc2", "Wc3"], "retagged"),
+        },
+        c / "fringe.jsonl",
+    )
+    con = sqlite3.connect(c / "unified.sqlite")
+    con.execute("CREATE TABLE links(src TEXT, rel TEXT, dst TEXT)")
+    con.executemany(
+        "INSERT INTO links VALUES(?, 'mentions', ?)",
+        [
+            ("notes:n-1", "arxiv:2101.00001"),
+            ("notes:n-1", "fringe:W2"),  # the same note counts once
+            ("notes:n-2", "doi:10.48550/arxiv.2101.00001"),
+            ("parts:x", "arxiv:2101.00001"),
+        ],
+    )
+    con.commit()
+    con.close()
+    return c
+
+
+def test_review_lists_by_core_links_and_note_mentions(tmp_path):
+    c = _review_dir(tmp_path)
+    got, notes_ok = F.review(c, min_core=4, min_notes=2)
+    assert notes_ok
+    assert [(x["oa"], x["core"], x["notes"]) for x in got] == [
+        ("W1", 4, 0),  # 3 reference lists + 1 pool hit
+        ("W2", 2, 2),
+    ]
+    assert "notes>=2" in F.review_line(got[1])
+    before = (c / "fringe.jsonl").read_text()
+    assert F.main(["--review", "--corpus-dir", str(c)]) == 0
+    assert (c / "fringe.jsonl").read_text() == before  # lists only
+    (c / "unified.sqlite").unlink()
+    got, notes_ok = F.review(c, min_core=4, min_notes=2)
+    assert not notes_ok and [x["oa"] for x in got] == ["W1"]
+
+
+def test_review_nightly_section_is_written_once(tmp_path, monkeypatch):
+    c = _review_dir(tmp_path)
+    monkeypatch.setattr(F, "REVIEW_MIN_CORE", 4)
+    out = c / "PRIOR-NEW.md"
+    out.write_text("## 2026-12-21\n\n### Other\n\nkeep\n")
+    for _ in range(2):
+        assert F.review_nightly(c, "2026-12-21")[0]
+    text = out.read_text()
+    assert text.count("### Fringe promotion candidates") == 1 and "keep" in text
+
+
+def test_a_hop_cannot_re_add_a_retagged_paper(root):
+    """Regression (#465): after --retag, a snowball or search hop returning the paper made it core again."""
+    c = root / "work" / "corpus"
+    F.save_store(
+        {
+            "W5": F.fringe_row(
+                meta("W5", "Moved") | {"arxiv": "2101.00005"},
+                [],
+                "retagged",
+                "2026-12-21",
+            )
+        },
+        c / "fringe.jsonl",
+    )
+
+    def run(cmd: list[str], cwd: Path) -> tuple[int, str]:
+        snow = Path(cwd) / "work" / "corpus" / "snow.json"
+        st = json.loads(snow.read_text())
+        st["nodes"]["W5"] = {"title": "Moved"}  # the same OpenAlex id
+        st["nodes"]["ax:2101.00005"] = {"arxiv": "2101.00005"}  # a synthetic copy
+        st["nodes"]["W6"] = {"title": "New"}
+        snow.write_text(json.dumps(st))
+        return 0, "ok"
+
+    from principia import corpus_refresh as cr
+
+    for step in (cr.s_merge, cr.s_hop3):
+        stage = root / f"stage-{step.__name__}"
+        ctx = cr.Ctx(root, stage, "2026-12-21", None, run, None)
+        cr.stage_dir(ctx)
+        ok, line = step(ctx)
+        assert ok and "2 retagged kept out" in line
+        nodes = json.loads((ctx.cor / "snow.json").read_text())["nodes"]
+        assert "W6" in nodes and "W5" not in nodes and "ax:2101.00005" not in nodes

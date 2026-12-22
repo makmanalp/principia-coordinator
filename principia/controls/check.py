@@ -31,7 +31,7 @@ TEMPLATES = {
     "pair": json.dumps({"_comment": "pair: do P(1 + 3^a n) and P(2 + 3^a n) merge? Or give class [c, s] and arms "
                         "[[slope, const], ...]; optional leaves_file (lastline.c leaves).", "a": 6}, indent=1) + "\n",
     "density": json.dumps({"_comment": "density: the stated bound on the count of failing (quantity fail) or reaching "
-                           "(quantity reach) starts below x, bound <= or >=, f a formula in x.",
+                           "(quantity reach) starts below x, bound <= or >=, f a formula in x: write log(x), log2(x), sqrt(x), not math.log(x).",
                            "quantity": "fail", "bound": ">=", "f": "x**0.65", "xmin": 1024, "step": 1, "odd": False},
                           indent=1) + "\n",
 }

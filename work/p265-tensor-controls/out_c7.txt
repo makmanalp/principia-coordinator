@@ -1,0 +1,30 @@
+== A. the cycle step on controls (world, word, S, K, D, gcd(R,D), recursively binary?, prod G, D | prod G?)
+  S20 near-cycle (3x+1, T(20):=9)    S=  8 K=  5 D=13 gcd(R,D)=1 oddsum mod D=3 | rec.binary: yes (3 chains), best chain [('1', 2)] prodG=5 D|prodG=False gcd|prodG=True (gcd | prodG on all chains: True)
+  N92 near-cycle (3x+1, T(92):=47)   S= 54 K= 34 D=1337216809815415 gcd(R,D)=1 oddsum mod D=1337216809815412 | rec.binary: no
+  anton control 11101100             S=  8 K=  5 D=13 gcd(R,D)=1 oddsum mod D=10 | rec.binary: no
+  plant5 lap 5->10->5                S=  2 K=  1 D=1 gcd(R,D)=1 oddsum mod D=0 | rec.binary: yes (1 chains), best chain [] prodG=1 D|prodG=True gcd|prodG=True (gcd | prodG on all chains: True)
+  3x+5 cycle min 1                   S=  3 K=  1 D=5 gcd(R,D)=1 oddsum mod D=1 | rec.binary: yes (1 chains), best chain [] prodG=1 D|prodG=False gcd|prodG=True (gcd | prodG on all chains: True)
+  3x+5 cycle min 5                   S=  2 K=  1 D=1 gcd(R,D)=1 oddsum mod D=0 | rec.binary: yes (1 chains), best chain [] prodG=1 D|prodG=True gcd|prodG=True (gcd | prodG on all chains: True)
+  3x+5 cycle min 19                  S=  5 K=  3 D=5 gcd(R,D)=1 oddsum mod D=1 | rec.binary: yes (2 chains), best chain [('0', 2)] prodG=3 D|prodG=False gcd|prodG=True (gcd | prodG on all chains: True)
+  3x+5 cycle min 23                  S=  5 K=  3 D=5 gcd(R,D)=1 oddsum mod D=2 | rec.binary: yes (2 chains), best chain [('1', 1)] prodG=1 D|prodG=False gcd|prodG=True (gcd | prodG on all chains: True)
+  3x+5 cycle min 187                 S= 27 K= 17 D=5077565 gcd(R,D)=1015513 oddsum mod D=2031026 | rec.binary: no
+  3x+5 cycle min 347                 S= 27 K= 17 D=5077565 gcd(R,D)=1015513 oddsum mod D=2031026 | rec.binary: no
+  5x+1 cycle min 1                   S=  5 K=  2 D=7 gcd(R,D)=7 oddsum mod D=0 | rec.binary: yes (2 chains), best chain [('1', 2)] prodG=7 D|prodG=True gcd|prodG=True (gcd | prodG on all chains: True)
+  5x+1 cycle min 13                  S=  7 K=  3 D=3 gcd(R,D)=3 oddsum mod D=0 | rec.binary: yes (2 chains), best chain [('0', 4)] prodG=15 D|prodG=True gcd|prodG=True (gcd | prodG on all chains: True)
+  5x+1 cycle min 17                  S=  7 K=  3 D=3 gcd(R,D)=3 oddsum mod D=0 | rec.binary: yes (1 chains), best chain [('0', 2)] prodG=3 D|prodG=True gcd|prodG=True (gcd | prodG on all chains: True)
+== B. exhaustive: primitive necklaces length 2..16, every successful chain has gcd(R,D) | prod G
+  q=3: words 8798, recursively binary 622, chains 1845, violations 0; mutated G(B,d-1): violations 298, first ('000011', 5, [('1', 2)], 1)
+  q=5: words 8798, recursively binary 622, chains 1845, violations 0; mutated G(B,d-1): violations 586, first ('00011', 7, [('1', 2)], 1)
+== C. real chain on genuine 3x+5 cycles (D replaced by gcd(R,D) = D/c):
+   (5) (d-1)H(B) < log2 Xmax ; (6) log2 Xmax <= log2 m + S - K - L(W) ; (7) LHS log2(D/c) vs RHS 2log2 S + S/2 + log2 m + S - K
+  min    1 word 100: log2 Xmax=2.000, S-K+log2 m=2.000, log2(D/c)=0.000 <= RHS 6.670: True; (8) K - S/2 = -0.5
+  min    5 word 10: log2 Xmax=3.322, S-K+log2 m=3.322, log2(D/c)=0.000 <= RHS 6.322: True; (8) K - S/2 = 0.0
+  min   19 word 11100: log2 Xmax=6.248, S-K+log2 m=6.248, log2(D/c)=0.000 <= RHS 13.392: True; (8) K - S/2 = 0.5
+  min   23 word 11010: log2 Xmax=5.858, S-K+log2 m=6.524, log2(D/c)=0.000 <= RHS 13.667: True; (8) K - S/2 = 0.5
+  min  187 word 111111011101101001011110000: log2 Xmax=12.023, S-K+log2 m=17.547, log2(D/c)=19.954 <= RHS 40.557: True; (8) K - S/2 = 3.5
+  min  347 word 111110011111010100011011010: log2 Xmax=12.316, S-K+log2 m=18.439, log2(D/c)=19.954 <= RHS 41.449: True; (8) K - S/2 = 3.5
+  5x+1: cycles 13, 17 have (S,K) = (7,3): K - S/2 = -0.5 < 0, so the linear lower bound of (8) (which needs 2^S < (3+1/7)^K, i.e. q < 4) is absent; log2 5 = 2.3219 > 2 vs log2 3 = 1.5850.
+== D. replay of section 5 finite residue (written from the statement)
+  retained K: 179 (note says 179); largest m bound 27155 at K=253, s=401 (note: 27,155 at K=253, s=401)
+  odd starts <= 27155: 13578 all reach 1; max shortcut time 194 from 26623 (note: 194 from 26,623)
+  c/d < log2 3: True; a/b - log2 3 = 2.668E-32 > 2^-110 = 7.704E-34: True; ad - bc = 1; b + d > 2^50: True

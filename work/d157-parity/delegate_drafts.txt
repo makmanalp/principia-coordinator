@@ -20,3 +20,10 @@ Control: false in 3x+5 for {1,4,2} with the analogous statement (3*8 = 24 > 10) 
 Why: supports noNontrivialCycle only as an input: it is the step where +1 enters the parity reading of the cycle term B_k
   (every cycle other than 1<->2 has odd share in [0.5757, 0.6309)). No known chain to noNontrivialCycle from it alone.
 Novelty: ./p lit local --kind formal found no ledger declaration of either (20 Dec); the cycle bound is classical (anton's draft n-1fbb83c62a section 6).
+
+== Sorbet287, 21 Dec: checked, ready to delegate ==
+L1 (Lemma W): statement OK. Lean form: for y P, 1 <= y -> Set.InjOn (fun j => shortcutStep^[j] y) (Set.Iio P) ->
+  with q = sum_{j<P} shortcutStep^[j] y % 2:  2^P * prod_{i<q}(6i+3) <= 3^q * y * prod_{i<q}(6i+4). Route divergence-basins.
+  Exact check: y <= 3000, distinct prefixes up to P = 80, 0 violations. No ledger decl or queue part found.
+L2 (cycle floor): DO NOT DELEGATE, already landed. 3^q < 2^l is CycleNontrivialRatio.three_pow_lt; CycleNontrivialRatio.ratio gives
+  2^l * 99781^q <= 299344^q, which implies 2^l * 3^q <= 10^q (3 * 299344 <= 10 * 99781). CycleOddDensity.density is stronger still.

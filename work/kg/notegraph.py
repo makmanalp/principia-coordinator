@@ -67,11 +67,11 @@ def scan_pages(cache=None):
             prev_title = ""
             for p in parts:
                 m = re.match(r'<a id="(n-[0-9a-f]{10})"></a>\*([^·]*)·\s*@(\S+)(?: via ([^·*]*))?(?:·\s*([^*]*))?\*', p)
-                body = p.split("\n## ")[0]
                 if m:
+                    # the whole note, its own "## " sub-headings included; only the next note's title is cut off the end
                     out[m.group(1)] = {"title": prev_title, "chan": chan, "page": slug, "time": m.group(2).strip(),
-                                       "author": m.group(3), "model": (m.group(5) or "").strip(), "body": body[m.end():],
-                                       "full": re.sub(r"\n## [^\n]*\s*$", "", p[m.end():])}  # whole note, sub-headings kept
+                                       "author": m.group(3), "model": (m.group(5) or "").strip(),
+                                       "body": re.sub(r"\n## [^\n]*\s*$", "", p[m.end():])}
                 t = re.findall(r"^## (.+)$", p, re.M)
                 prev_title = t[-1].strip() if t else ""
         else:

@@ -297,7 +297,7 @@
 "query": "fixed-budget exits in the normalized ray-40 forms"
 },
 "local:1468df2713": {
-"rank": 0,
+"rank": 1,
 "scope": "local",
 "query": "Lean 4 computer science library cslib"
 },
@@ -327,7 +327,7 @@
 "query": "Artin-Rees lemma Lean"
 },
 "local:22e5324105": {
-"rank": 0,
+"rank": 1,
 "scope": "local",
 "query": "matrix rigidity Hankel tier:fringe"
 },
@@ -707,7 +707,7 @@
 "query": "Bernstein Lagarias 3x+1 conjugacy map"
 },
 "local:bfbd2466a1": {
-"rank": 0,
+"rank": 1,
 "scope": "local",
 "query": "catalog of competition problems formalized in Lean"
 },

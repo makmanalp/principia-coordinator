@@ -32,8 +32,17 @@ s = open(os.path.join(here, "index.src.html"), encoding="utf-8").read()
 d = json.load(open(os.path.join(here, "data.json"), encoding="utf-8"))
 assert {"nodes", "edges", "clusters", "fields", "snap"} <= set(d), "data.json incomplete"
 ros = ros_links(d["nodes"], ideas.rosetta())
+views = json.load(open(os.path.join(here, "views.json"), encoding="utf-8"))
+names = {c["name"] for c in d["clusters"]}
+for key, view in views.items():
+    assert re.fullmatch(r"[a-z][a-z0-9-]*", key), "preset key must be lowercase letters, digits and hyphens: " + key
+    for name in view["state"].get("directions", []):
+        if name not in names:
+            print("views.json:", key, "names a direction not in data.json:", name, file=sys.stderr)
+assert s.count("/*VIEWS*/{}") == 1
+s = s.replace("/*VIEWS*/{}", json.dumps(views, ensure_ascii=False, separators=(",", ":")))
 assert s.count("/*ROS*/{}") == 1
 s = s.replace("/*ROS*/{}", json.dumps(ros, ensure_ascii=False, separators=(",", ":")))
 open(os.path.join(here, "index.html"), "w", encoding="utf-8").write(s)
 print("index.html", len(s), "bytes; data.json", len(d["nodes"]), "nodes", len(d["edges"]), "edges; Rosetta links", len(ros),
-      "(%d outside ideas)" % sum(1 for k in ros if k.startswith("R:")))
+      "(%d outside ideas)" % sum(1 for k in ros if k.startswith("R:")), "; views", len(views))

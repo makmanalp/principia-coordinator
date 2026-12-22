@@ -65,7 +65,7 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in flags.get("PRINCIPIA_UNIFIED_TUNE").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "RRF_K", "RRF_QW", "RRF_REL", "FRINGE_W") and v:
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "LOWTRUST_NEAR", "COORD", "RRF_K", "RRF_QW", "RRF_REL", "FRINGE_W") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing", "fringe")
 STUB_SOURCES = ("parts", "missing")  # metadata-only graph nodes: in no search table, hidden from results unless asked for
@@ -370,6 +370,40 @@ TEMPLATE_W = 0.4
 from principia.fringe import FRINGE_W  # noqa: E402  fringe hits score x this (value and measured reason: principia/fringe.py)
 PA_CAP = 2
 PA_TOP = 10
+# proofatlas writes one result twice, as pa:sources/<slug> and pa:formalizations/<slug> with one title: one work, one hit.
+PA_PAIR_RE = re.compile(r"^pa:(?:sources|formalizations)/(.+)$")
+# an ai-written page titled with a topic's words matches them better than any paper (title weight, short record): it
+# scores just under the best refereed work that is on the topic too (text score at least LOWTRUST_NEAR of the page's),
+# never above it. 0 = off. Row local:34dcfa7863 (two pa pages above Wirsching 2003).
+LOWTRUST_NEAR = 0.75
+# a record holding every word of a long query (COORD_TERMS or more) scores x (1 + COORD): without it a title sharing
+# two words ("spectral radius") beat the paper that has all six (row corpus:017a833a5f). 0 = off.
+COORD = 0.02
+COORD_TERMS = 5
+
+
+def pa_pair_key(rid):
+    """'pa-pair:<slug>' for either page of a proofatlas pair, else None."""
+    m = PA_PAIR_RE.match(rid)
+    return "pa-pair:" + m.group(1) if m else None
+
+
+def cap_low_trust(res):
+    """[(score, text score, row)] with each ai-written record held just under the best-scoring refereed (or reviewed)
+    work whose text score is comparable (>= LOWTRUST_NEAR of its own). A claimant is no such work."""
+    if not LOWTRUST_NEAR:
+        return res
+    good = [(sc, ts) for sc, ts, r in res if r["kind"] == "work" and demotion(r["signals"]) == 1.0
+            and (r["trust"] or "").split(" ")[0] in ("refereed", "reviewed")]
+    out = []
+    for sc, ts, r in res:
+        if (r["trust"] or "").split(" ")[0] == "ai-written":
+            cap = max((g for g, gts in good if gts >= LOWTRUST_NEAR * ts), default=None)
+            if cap is not None and sc > cap - 0.001:
+                sc = cap - 0.001
+        out.append((sc, ts, r))
+    return out
+
 HQ_K = 300  # second candidate pool: best keyword matches among the high-quality papers (HQ_SQL), merged before reranking
 HQ_SQL = ("r.kind='work' AND r.source='corpus' AND json_extract(r.signals,'$.tier')='A' AND "
           "json_extract(r.signals,'$.on_topic')=1 AND json_extract(r.signals,'$.cited_by_others')>=1")
@@ -1650,6 +1684,14 @@ class Index:
                 out.append(t)
         return tuple(out)
 
+    def all_term_rows(self, terms, f):
+        """Rowids holding every term (under filters), for the COORD bonus."""
+        where, args = self.filters_sql(f)
+        sql = ("SELECT fts.rowid FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
+               "".join(" AND " + w for w in where))
+        expr = " AND ".join(_phrase(t) for t in terms if _phrase(t))
+        return {r[0] for r in self.db.execute(sql, (expr, *args))} if expr else set()
+
     def phrase_rows(self, terms, f):
         if len(terms) < 2:
             return set()
@@ -1743,6 +1785,8 @@ class Index:
             part = ids[i:i + 900]
             for row in self.db.execute(f"SELECT * FROM records WHERE rowid IN ({','.join('?' * len(part))})", part):
                 qrows[row["rowid"]] = row
+        full = self.all_term_rows(terms, f) if COORD and len(terms) >= COORD_TERMS else set()
+        scored = [(ts * (1 + COORD) if rowid in full else ts, rowid) for ts, rowid in scored]
         res = []
         claims = any(r["signals"] and demotion(r["signals"]) != 1.0 for r in qrows.values())
         named = self.name_terms(terms) if claims else ()  # a claim record the query names is not demoted
@@ -1757,15 +1801,20 @@ class Index:
             tw = TEMPLATE_W if tmpl_on and r["source"] == "notes" and TEMPLATE_RE.match(r["title"] or "") else 1.0
             res.append((w * tw * ts * (1 + qw * (self.quality_of(r) - 0.5))
                         * (1.0 if named and names_it(r["title"], named) else demotion(r["signals"])), ts, r))
+        res = cap_low_trust(res)
         res.sort(key=lambda x: (-x[0], x[2]["id"]))
         res = self.status_pins(q, f, res) + res
         out, seen, tcount, deferred = [], {}, {}, []
+        pair_work = {}
         cap_on = PA_CAP > 0 and "pa" not in _csv(f.get("source"))
         explicit_kind = bool(_csv(f.get("kind")) or _csv(f.get("type")))
         for score, ts, r in res:
             key = self.work_key(r["id"], r["grp"])
             if not collapse and ts is not None and any(o["id"] == r["id"] for o in out):
                 continue
+            pair = pa_pair_key(r["id"]) if collapse else None
+            if pair:  # the second page of a pair joins the first one's work (the ledger gives each its own)
+                key = pair_work.setdefault(pair, key)
             if collapse and r["parent"] and not explicit_kind:
                 key = self.grp_of(r["parent"])  # a statement joins its paper's work, not just the parent record
             if collapse and key in seen:

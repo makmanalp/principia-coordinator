@@ -16,6 +16,7 @@ import json, math, os, random, re, sys, urllib.parse
 from collections import Counter, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import outreach  # noqa: E402  (invitee author views, #author-<slug>)
+import outside_authors  # noqa: E402  (the "Outside authors" view)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -37,7 +38,7 @@ MEMBER_MAX = 60  # part groups larger than this are not starred (no hubs from br
 from notegraph import BOOK  # noqa: E402  (also used by ./p notes top)
 
 
-from notegraph import (load_meta, clean, scan_pages, ms_of, build_info)  # noqa: E402  (shared with ./p notes top)
+from notegraph import (load_meta, clean, scan_pages, build_info)  # noqa: E402  (shared with ./p notes top)
 
 # ---------------------------------------------------------------- rosetta
 def rosetta():
@@ -259,7 +260,7 @@ def main():
     stats_fresh_lean = len(fresh_lean)
     # outreach invitees (authors_outreach.tsv): every note citing one of their papers or naming them is a candidate;
     # the CAP_INVITEE best by score are drawn, even process notes (an audit of their paper is exactly what they want to see)
-    C, invs, ores = outreach.match({n: pages[n].get("full", pages[n]["body"]) for n in info})
+    C, invs, ores = outreach.match({n: pages[n]["body"] for n in info})
     have = set(camp) | set(rest0) | set(fresh)
     inv_drawn = {}
     for inv in invs:
@@ -320,7 +321,6 @@ def main():
         for p in info[n]["parts_in_body"]:
             pn[p].add(n)
     part_keep = [p for p, s in sorted(pn.items(), key=lambda kv: -len(kv[1])) if p in parts and len(s) >= 2][:CAP_PARTS]
-    PK = set(part_keep)
     for p in part_keep:
         for n in pn[p]:
             edges[("P:" + p, n)] = "part"
@@ -475,6 +475,11 @@ def main():
 
     json.dump({"nodes": nodes, "com": com, "edges": [[a, b, t] for (a, b), t in edges.items()], "stats": stats},
               open(os.path.join(HERE, "raw/_graph.json"), "w"))
+    # outside authors: every non-process note's paper citations (drawn or not); only drawn notes have a direction
+    papers = outside_authors.load_papers(os.path.join(ROOT, "work/corpus"))
+    people = outside_authors.aggregate(
+        ((n, x["author"], com.get(n), x["ext"]) for n, x in info.items() if n not in book and x["ext"]), papers)
+    OR["people"] = people
     emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2path, lean_upd, ext_keep, ec, ros, ros_keep, stats)
 
 
@@ -674,6 +679,9 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
         bn, sub = outreach.banner(inv, len(pap), tot, len(core), len(lean), len(nxt))
         ent = {"nm": inv["name"], "bn": bn, "sub": sub, "a": idx[a], "pap": [idx[m] for m in pap], "core": [idx[m] for m in core],
                "lean": [idx[m] for m in lean], "next": [idx[m] for m in nxt], "tot": tot, "tier": inv.get("tier", "")}
+        r = OR["ores"][sl]
+        cited = set(r["name"]).union(*r["papers"].values()) & set(info)
+        ent["hop"] = outside_authors.co_cited(OR["people"], cited, [inv["name"], *inv["spell"]])
         inv_out[sl] = ent
         inv_rows.append((inv, ent, tot))
 
@@ -709,7 +717,6 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
     for c in range(ncl):
         mem = [r for r in out if r["c"] == c]
         notes = [r for r in mem if r["k"] == "n" and r["d"] and not r["ap"]]
-        ps = [parts[r["id"][2:]] for r in mem if r["k"] == "p"]
         # parts touching the cluster's notes (all of them, not only the drawn ones)
         pids = set(r["pt"] for r in mem if r["k"] == "n" and r.get("pt")) | set(r["id"][2:] for r in mem if r["k"] == "p")
         allp = [parts[p] for p in pids if p in parts]
@@ -765,7 +772,8 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
     outreach.write_list(inv_rows)
     data = {"snap": snap, "inv": inv_out, "nodes": out, "edges": E, "clusters": cl, "fields": fields,
             "authors": authors.most_common(12), "stats": {k: (dict(v) if isinstance(v, Counter) else v) for k, v in stats.items()},
-            "counts": dict(Counter(r["k"] for r in out)), "nedges": dict(Counter(t for *_, t in E))}
+            "counts": dict(Counter(r["k"] for r in out)), "nedges": dict(Counter(t for *_, t in E)),
+            "oa": outside_authors.payload(OR["people"], {r["u"]: i for i, r in enumerate(out) if r["id"].startswith("X:")})}
     s = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     open(os.path.join(HERE, "data.json"), "w", encoding="utf-8").write(s)
     print("data.json", len(s), "bytes;", data["counts"], data["nedges"], "clusters", ncl,

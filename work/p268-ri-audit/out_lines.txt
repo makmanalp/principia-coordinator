@@ -1,0 +1,64 @@
+== Part 1: exhaustive, reducible primitive necklaces S<=16, all K, every chain
+  words 622, chains 1845, chains with an expensive step 1628
+  (P) prod d <= S^2: all pass;  (W2) W occurs >= 2 times, 2s_W <= S, 2k_W <= K: all pass
+  (4): all pass; min slack H(W)+L(W)-LHS over chains with j > 0 = 2.5850 at 000101 j=1 W=01
+  (6b) every arc: all pass; min slack over W with L(W) > 0 = 0.0000 at 000101 W=01
+  N1 (4) without L(W) must fail: None
+  N2 (6b) with a once-occurring letter or B_j as W must fail: 0011 W'=011: some arc loses 0.000 < L(W')=1.000
+  N3 (4) with the shorter member as W must fail: 00011011 j=1 W_short=0: sum=1.585 > H+L=1.000
+== Part 2: real cycles of other worlds (each chain; first failing numbered line)
+ world 3x+1: cycles with minima [1]; 'trivial' = cycle of min 1
+  3x+1: min 1 word 10 S=2 K=1 D=1 Xmax=2  -> reduces, 1 chain(s)
+    chain []: first failing line H0 (q^K=3 2^S=4 4^K=4); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=0.0 S/10=0.2)
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4)-(6):ok; (7):ok; (d) delta<=K/(3m):ok; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:ok
+ world 3x+5: cycles with minima [1, 5, 19, 23, 187, 347]; 'trivial' = cycle of min 1
+  3x+5: min 1 word 100 S=3 K=1 D=5 Xmax=4  -> reduces, 1 chain(s)
+    chain []: first failing line H0 (q^K=3 2^S=8 4^K=4); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=-0.5 S/10=0.3)
+      H0:FAIL; (2) literal D|prodG:FAIL; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4)-(6):ok; (7):ok; (d) delta<=K/(3m):FAIL; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:ok
+  3x+5: min 5 word 10 S=2 K=1 D=1 Xmax=10  -> reduces, 1 chain(s)
+    chain []: first failing line H0 (q^K=3 2^S=4 4^K=4); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=0.0 S/10=0.2)
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4)-(6):ok; (7):ok; (d) delta<=K/(3m):FAIL; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+  3x+5: min 19 word 11100 S=5 K=3 D=5 Xmax=76  -> reduces, 2 chain(s)
+    chain [(B=1,d=3)]: first failing line (2) literal D|prodG (prodG=19); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=0.5 S/10=0.5)
+      H0:ok; (2) literal D|prodG:FAIL; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4):ok; (5) bound:ok; (5) Z-diffs:ok; (6a) arc corr <= lap corr:ok; (6b) loss >= L(W):ok; (6):ok; (HW) H(W)<=S/2:ok; (7):ok; (d) delta<=K/(3m):FAIL; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+    chain [(B=0,d=2)]: first failing line (2) literal D|prodG (prodG=3); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=0.5 S/10=0.5)
+      H0:ok; (2) literal D|prodG:FAIL; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4):ok; (5) bound:ok; (5) Z-diffs:ok; (6a) arc corr <= lap corr:ok; (6b) loss >= L(W):ok; (6):ok; (HW) H(W)<=S/2:ok; (7):ok; (d) delta<=K/(3m):FAIL; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+  3x+5: min 23 word 11010 S=5 K=3 D=5 Xmax=58  -> reduces, 2 chain(s)
+    chain [(B=1,d=1)]: first failing line (2) literal D|prodG (prodG=1); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=0.5 S/10=0.5)
+      H0:ok; (2) literal D|prodG:FAIL; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4)-(6):ok; (7):ok; (d) delta<=K/(3m):FAIL; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+    chain [(B=0,d=1)]: first failing line (2) literal D|prodG (prodG=1); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=0.5 S/10=0.5)
+      H0:ok; (2) literal D|prodG:FAIL; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4)-(6):ok; (7):ok; (d) delta<=K/(3m):FAIL; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+  3x+5: min 187 word 111111011101101001011110000 S=27 K=17 D=5077565 Xmax=4162  -> word does not reduce (no chain): the theorem says nothing
+  3x+5: min 347 word 111110011111010100011011010 S=27 K=17 D=5077565 Xmax=5098  -> word does not reduce (no chain): the theorem says nothing
+ world 3x-1 (= negative 3x+1 cycles): cycles with minima [1, 5, 17]; 'trivial' = cycle of min 1
+  3x-1 (= negative 3x+1 cycles): min 1 word 1 S=1 K=1 D=-1 Xmax=1  -> word does not reduce (no chain): the theorem says nothing
+  3x-1 (= negative 3x+1 cycles): min 5 word 110 S=3 K=2 D=-1 Xmax=10  -> reduces, 1 chain(s)
+    chain []: first failing line H0 (q^K=9 2^S=8 4^K=16); skipping H0 and literal (2): (7) (D<=0: log2 D undefined (log2|D|=0.000 vs rhs 7.992))
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4)-(6):ok; (7):FAIL; (d) delta<=K/(3m):ok; (d*) world delta<=cK/(qm):FAIL; (8):FAIL; (lin) K-S/2>S/10:ok; (S5) finite residue:FAIL
+  3x-1 (= negative 3x+1 cycles): min 17 word 11110111000 S=11 K=7 D=-139 Xmax=136  -> word does not reduce (no chain): the theorem says nothing
+ world 5x+1: cycles with minima [1, 13, 17]; 'trivial' = cycle of min 1
+  5x+1: min 1 word 11000 S=5 K=2 D=7 Xmax=8  -> reduces, 2 chain(s)
+    chain [(B=1,d=2)]: first failing line H0 (q^K=25 2^S=32 4^K=16); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=-0.5 S/10=0.5)
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4):ok; (5) bound:ok; (5) Z-diffs:ok; (6a) arc corr <= lap corr:ok; (6b) loss >= L(W):ok; (6):ok; (HW) H(W)<=S/2:ok; (7):ok; (d) delta<=K/(3m):ok; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:ok
+    chain [(B=0,d=3)]: first failing line H0 (q^K=25 2^S=32 4^K=16); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=-0.5 S/10=0.5)
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4):ok; (5) bound:ok; (5) Z-diffs:ok; (6a) arc corr <= lap corr:ok; (6b) loss >= L(W):ok; (6):ok; (HW) H(W)<=S/2:ok; (7):ok; (d) delta<=K/(3m):ok; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:ok
+  5x+1: min 13 word 1110000 S=7 K=3 D=3 Xmax=208  -> reduces, 2 chain(s)
+    chain [(B=1,d=3)]: first failing line H0 (q^K=125 2^S=128 4^K=64); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=-0.5 S/10=0.7)
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4):ok; (5) bound:ok; (5) Z-diffs:ok; (6a) arc corr <= lap corr:ok; (6b) loss >= L(W):ok; (6):ok; (HW) H(W)<=S/2:ok; (7):ok; (d) delta<=K/(3m):ok; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+    chain [(B=0,d=4)]: first failing line H0 (q^K=125 2^S=128 4^K=64); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=-0.5 S/10=0.7)
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4):ok; (5) bound:ok; (5) Z-diffs:ok; (6a) arc corr <= lap corr:ok; (6b) loss >= L(W):ok; (6):ok; (HW) H(W)<=S/2:ok; (7):ok; (d) delta<=K/(3m):ok; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+  5x+1: min 17 word 1100100 S=7 K=3 D=3 Xmax=108  -> reduces, 1 chain(s)
+    chain [(B=0,d=2)]: first failing line H0 (q^K=125 2^S=128 4^K=64); skipping H0 and literal (2): (lin) K-S/2>S/10 (K-S/2=-0.5 S/10=0.7)
+      H0:FAIL; (2) literal D|prodG:ok; (2*) world D*|prodG:ok; (3):ok; (P):ok; (4):ok; (5) bound:ok; (5) Z-diffs:ok; (6a) arc corr <= lap corr:ok; (6b) loss >= L(W):ok; (6):ok; (HW) H(W)<=S/2:ok; (7):ok; (d) delta<=K/(3m):ok; (d*) world delta<=cK/(qm):ok; (8):ok; (lin) K-S/2>S/10:FAIL; (S5) finite residue:FAIL
+== Part 3: sweep 3x+c, c in {-5,-7,-11,-13,7,11,13,233,269,-139}: cycles whose word reduces
+  3x-5: 3 cycles (minima [5, 25, 85]), reducing 1, chains 1 (with an expensive step ~0); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(7)']
+  3x-7: 3 cycles (minima [7, 35, 119]), reducing 1, chains 1 (with an expensive step ~0); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(7)']
+  3x-11: 4 cycles (minima [11, 19, 55, 187]), reducing 2, chains 2 (with an expensive step ~0); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(7)']
+  3x-13: 3 cycles (minima [13, 65, 221]), reducing 1, chains 1 (with an expensive step ~0); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(7)']
+  3x+7: 2 cycles (minima [5, 7]), reducing 2, chains 3 (with an expensive step ~2); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(lin) K-S/2>S/10']
+  3x+11: 3 cycles (minima [1, 11, 13]), reducing 2, chains 3 (with an expensive step ~2); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(lin) K-S/2>S/10']
+  3x+13: 10 cycles (minima [1, 13, 131, 211, 227, 251, 259, 283]...), reducing 5, chains 10 (with an expensive step ~8); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(S5) finite residue', '(lin) K-S/2>S/10']
+  3x+233: 20 cycles (minima [5, 233, 647, 727, 919, 983, 1015, 1079]...), reducing 2, chains 6 (with an expensive step ~5); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(S5) finite residue', '(lin) K-S/2>S/10']
+  3x+269: 19 cycles (minima [55, 139, 179, 211, 223, 227, 251, 259]...), reducing 5, chains 9 (with an expensive step ~6); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(lin) K-S/2>S/10']
+  3x-139: 34 cycles (minima [139, 695, 1291, 1355, 1367, 1495, 1931, 2059]...), reducing 6, chains 14 (with an expensive step ~13); core lines (2*),(3),(P),(4),(5),(6b) failing on 0 chains; first failures after skipping literal lines: ['(6a) arc corr <= lap corr', '(7)']
+     (6a)/(6) fail on 11 chains (expected when c < 0: corrections negative)

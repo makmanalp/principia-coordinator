@@ -1,0 +1,7 @@
+== Construction 5: readouts (1) and injectivity (2) on escape controls (D_i = 2)
+  3x+1   crossings n=4 x=[242, 593, 1619, 3644]: readout (1) fails at 0 (mod 2^12) + 0 (mod 3^3) of 4 crossings; first witness None; injectivity: W distinct True, (U,V) a function of Y True, M > P True
+  ray5   crossings n=10 x=[20, 40, 80, 160, 320]...: readout (1) fails at 10 (mod 2^16) + 6 (mod 3^2) of 10 crossings; first witness (20, 'mod 2^h', 0, 20); injectivity: W distinct True, (U,V) a function of Y True, M > P True
+  ray20  crossings n=10 x=[20, 40, 80, 160, 320]...: readout (1) fails at 10 (mod 2^16) + 6 (mod 3^2) of 10 crossings; first witness (20, 'mod 2^h', 0, 20); injectivity: W distinct True, (U,V) a function of Y True, M > P True
+  swap   crossings n=10 x=[37, 83, 187, 421, 947]...: readout (1) fails at 10 (mod 2^16) + 10 (mod 3^3) of 10 crossings; first witness (37, 'mod 2^h', 65535, 37); injectivity: W distinct True, (U,V) a function of Y False, M > P True
+  5x+1   crossings n=10 x=[3583, 8958, 21873, 54683, 136708]...: readout (1) fails at 0 (mod 2^16) + 0 (mod 5^8) of 10 crossings; first witness None; injectivity: W distinct True, (U,V) a function of Y True, M > P True
+  (ray5/ray20 start at 17: 17 -> 26 -> 13 -> 20 -> ray; past readout uses the odd states 13, 17)

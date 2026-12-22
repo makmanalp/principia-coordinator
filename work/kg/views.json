@@ -1,0 +1,30 @@
+{
+ "atg": {
+  "label": "ATG tensors line",
+  "state": {"colour": "dir", "directions": ["ATG tensors and signed comparisons"]}
+ },
+ "cycles": {
+  "label": "Cycles and cycle minima",
+  "state": {"colour": "dir", "fields": ["Diophantine approximation and cycles"]}
+ },
+ "frontier": {
+  "label": "Frontier: directions over time",
+  "state": {"colour": "dir", "group": "time", "hide": ["x", "r"], "tab": "dir"}
+ },
+ "lean": {
+  "label": "Lean files and the notes behind them",
+  "state": {"colour": "kind", "hide": ["p", "x", "r"]}
+ },
+ "literature": {
+  "label": "Papers and outside ideas",
+  "state": {"colour": "kind", "hide": ["l", "p"]}
+ },
+ "outside-authors": {
+  "label": "Outside authors",
+  "state": {"colour": "dir", "group": "oa"}
+ },
+ "people": {
+  "label": "Who works on what",
+  "state": {"colour": "who", "group": "who", "hide": ["x", "r"]}
+ }
+}

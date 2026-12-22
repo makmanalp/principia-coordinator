@@ -1,0 +1,19 @@
+C1  T'(5) := 10: label differences from [visits 5] on n < 2^14: 0
+C1  T'(5) := 3: label differences from [visits 5] on n < 2^14: 0
+C1  T'(20) := 9: label differences from [visits 20] on n < 2^14: 0
+C1  T'(20) := 7: label differences from [visits 20] on n < 2^14: 0
+C1  T'(20) := 13: label differences from [visits 20] on n < 2^14: 0
+C1  T'(20) := 26: label differences from [visits 20] on n < 2^14: 0
+C1  T'(92) := 47: label differences from [visits 92] on n < 2^14: 0
+C1  T'(92) := 27: label differences from [visits 92] on n < 2^14: 0
+C1  T'(92) := 61: label differences from [visits 92] on n < 2^14: 0
+C1  T'(8) := 5: label differences from [visits 8] on n < 2^14: 0
+C1  T'(8) := 3: label differences from [visits 8] on n < 2^14: 0
+C2  slope gap 2^t 3^J T^t(n) <= 10^J n before the first visit of 1, n < 2^14: violations 0
+C2  planted cycle 5 -> 10 -> 5 (t=2, J=1): 60 <= 50 is False (rejected, as it must be)
+C2  S20 lap (8,5): 2^t 3^J <= 10^J is True; 3^J < 2^t is True
+C2  N92 lap (54,34): 2^t 3^J <= 10^J is True; 3^J < 2^t is True
+C3  q=3 (L,K)=(2,1) D=1 <= 2: integer cycle points [1, 2]
+C3  q=5 (L,K)=(7,3) D=3 <= 4: integer cycle points [13, 17, 26, 27, 33, 34, 43, 52, 54, 68, 83, 104]
+C3  q=7 (L,K)=(3,1) D=1 <= 2: integer cycle points [1, 2, 4]
+C3  q=3: (L,K) with 3 <= L <= 3000 and 0 < D <= min(K, L-K)+1: None

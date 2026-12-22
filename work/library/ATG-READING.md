@@ -8,6 +8,11 @@ Purpose: literature behind anton's ATG/Hankel route (github.com/antoshashakov/co
 - `oa-doi-10-5281-zenodo-25407831`: Honeycutt brief (already held; summary rewritten). Pointer to his 2-adic Collatz preprint zenodo.24839626 (in corpus).
 - Our own: work/atg-scout/A.md, note n-9ee44e45c1.
 
+- `arxiv-2612.21913` Feng, expository ATG (21 Dec update, Sorbet286): Appendix B lists which statements are Lean-checked; sect. 16.5 Hankel example (full rank only under real Schanuel; rank-1 approximation tiny relative error), Table 21 "conditional rank calculation for finite Hankel matrices". AI-assisted, unreviewed.
+- `arxiv-2612.00887` Askianakis: audit of the Alpoge-Claude RH Lean proof (not ATG); all five exports conditional on one weighted prime-power estimate in a human reconstruction (author's claim). Context for formal-vs-human status only.
+- Not obtained: ResearchGate "Reading OpenAI's proof of the extended RH: an introduction to ATG" (no openly reachable page found).
+- anton's conditional notes: n-ba1cbcd6d1 (cut on odd count, opposite estimate open), n-22a0d6c9e7 (nested thresholds; upper bound on finite observable missing). See work/lit-ai-proofs/REPORT.md.
+
 ## B. Lower-bound tools (what ATG and anton's rigidity theorem do)
 - `arxiv-1603.03964` Vrana-Christandl: rate = minimum cut log-rank (the cut-rank fact under ATG Thm 2.1).
 - `arxiv-1709.07851`, `arxiv-2601.21553`: universal spectral points / support functionals = quantum functionals (the P of ATG is such a functional).

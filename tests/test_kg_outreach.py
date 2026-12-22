@@ -1,9 +1,16 @@
 """work/kg/outreach.py: invitee paper matching (hand-curated spellings, homonyms) and banner wording."""
+import json
 import os
 import pathlib
+import shutil
+import subprocess
 import sys
+from typing import Any
+
+import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "work", "kg"))
+import notegraph  # noqa: E402
 import outreach  # noqa: E402
 
 
@@ -120,3 +127,99 @@ def test_every_invitee_has_a_tier_and_cue_regex_guards_homonyms():
     rees = _inv("rees")["rx"]
     assert not rees.search("Rees was a frequent visitor")
     assert rees.search("Rees arXiv:2404.12279 conjectures")
+
+
+# ---- note parsing: a note's own "## " sub-headings must not cut it short
+def test_note_body_keeps_its_own_sub_headings(tmp_path):
+    (tmp_path / "channels.json").write_text('[{"slug": "findings"}]', encoding="utf-8")
+    meta = "*2026-12-21 17:41 UTC · @anton via Codex · GPT-6*"
+    (tmp_path / "findings--p1.md").write_text(
+        f'## First\n\n<a id="n-aaaaaaaaaa"></a>{meta}\n\nIntro.\n\n## Own heading\n\nUses n-cccccccccc.\n\n'
+        f'## Second\n\n<a id="n-bbbbbbbbbb"></a>{meta}\n\nBody two.\n',
+        encoding="utf-8",
+    )
+    pages = notegraph.scan_pages(str(tmp_path))
+    assert "n-cccccccccc" in pages["n-aaaaaaaaaa"]["body"]
+    assert "Second" not in pages["n-aaaaaaaaaa"]["body"]
+    assert pages["n-bbbbbbbbbb"]["title"] == "Second"
+
+
+# ---- view links (#view-...): the codec is the page's own JS, run in node
+def _page_src() -> str:
+    return pathlib.Path(os.path.dirname(__file__), "..", "work", "kg", "index.src.html").read_text(encoding="utf-8")
+
+
+def _find(pattern: str, text: str, flags: int = 0) -> re.Match[str]:
+    m = re.search(pattern, text, flags)
+    assert m, pattern
+    return m
+
+
+def _run_codec(script: str) -> Any:
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    src = _page_src()
+    hesc = _find(r"^const HESC=.*?^let selSet", src, re.M | re.S).group(0)
+    hesc = hesc[: hesc.rindex("let selSet")]
+    out = subprocess.run([node, "-e", hesc + script], capture_output=True, text=True, check=True)
+    return json.loads(out.stdout)
+
+
+def test_view_link_round_trip_and_plain_alphabet():
+    state = {
+        "colour": "who",
+        "group": "time",
+        "size": "deg",
+        "motion": False,
+        "outside": False,
+        "hide": ["x", "r"],
+        "directions": ["ATG tensors and signed comparisons", "Ray 40 covers, helpers and Shield"],
+        "smaller": True,
+        "fields": ["Words", "none"],
+        "contributors": ["mali", "astra-campaign", "said_duran"],
+        "others": True,
+        "until": 1797897540000,
+        "node": "c:other#where-a-z",
+        "find": "a-zb: Gonçalves -z",
+        "author": "said-duran",
+        "all": True,
+        "tab": "dir",
+    }
+    names = json.dumps(state["directions"])
+    hash_, back = _run_codec(
+        f"const h=encodeView({json.dumps(state)},['Words']);"
+        f"process.stdout.write(JSON.stringify([h,decodeView(h,{names},['Words'])]))"
+    )
+    assert re.fullmatch(r"view-1[A-Za-z0-9-]*", hash_), hash_
+    assert back == state
+
+
+def test_view_link_drops_only_the_bad_tokens():
+    got = _run_codec(
+        "process.stdout.write(JSON.stringify(["
+        "decodeView('view-1-zcwho-zcnope-zdzzz-zf9-zn-q9-zwhat-q-zzz-zsdeg',['A'],['F']),"
+        "decodeView('view-atg',[],[]),decodeView('view-10',[],[]),decodeView('view-2-zsdeg',[],[])]))"
+    )
+    assert got == [{"colour": "who", "size": "deg"}, None, None, None]
+
+
+def test_preset_names_resolve_by_name_and_skip_missing():
+    got = _run_codec(
+        "console.warn=()=>{};process.stdout.write(JSON.stringify(resolveNames(['C','gone','A'],['A','B','C'],'direction')))"
+    )
+    assert got == [2, 0]
+
+
+def test_presets_use_names_in_the_snapshot_and_old_links_still_parse():
+    kg = pathlib.Path(os.path.dirname(__file__), "..", "work", "kg")
+    views = json.loads((kg / "views.json").read_text(encoding="utf-8"))
+    names = {c["name"] for c in json.loads((kg / "data.json").read_text(encoding="utf-8"))["clusters"]}
+    for key, view in views.items():
+        assert re.fullmatch(r"[a-z][a-z0-9-]*", key)
+        assert set(view["state"].get("directions", [])) <= names, key
+    src = _page_src()
+    author = _find(r"let m=/(\^author.*?\$)/\.exec", src).group(1)
+    other = _find(r"m=/(\^\(node\|find\).*?\$)/\.exec", src).group(1)
+    assert re.match(author, "author-said-duran") and re.match(other, "node-n-h9e1770b73d") and re.match(other, "find-ray-w29")
+    assert src.index("startsWith('view-')") < src.index("let m=/^author")

@@ -234,13 +234,21 @@ def s_fresh(ctx):
     return True, ctx.fresh_line or "done"
 
 
+def _keep_retagged_out(ctx) -> str:
+    """A search or hop may return a hand-retagged paper again: take it back out of the staged snow.json."""
+    from principia import fringe
+    n = len(fringe.drop_retagged(ctx.cor))
+    return f" ({n} retagged kept out)" if n else ""
+
+
 def s_merge(ctx):
     nodes0 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
     rc, out = ctx.run(_py("merge_fresh", str(ctx.stage / "fresh.json"), "work/corpus/snow.json"), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
+    kept_out = _keep_retagged_out(ctx)
     n1 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
-    return True, f"snow.json {nodes0} -> {n1} nodes"
+    return True, f"snow.json {nodes0} -> {n1} nodes{kept_out}"
 
 
 def s_hop3(ctx):
@@ -249,8 +257,9 @@ def s_hop3(ctx):
     rc, out = ctx.run(_py("snow", "hop3", "--since", since), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
+    kept_out = _keep_retagged_out(ctx)
     n1 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
-    return True, f"hop3 since {since}: +{n1 - n0} nodes"
+    return True, f"hop3 since {since}: +{n1 - n0} nodes{kept_out}"
 
 
 def s_fringe(ctx):
@@ -429,6 +438,12 @@ def s_lts_watch(ctx):
     return lts_watch.nightly(ctx.root / "work" / "corpus", ctx.today, db, ctx.root / "log" / "lts_watch")
 
 
+def s_fringe_review(ctx):
+    """#465: top fringe promotion candidates -> a section of PRIOR-NEW.md (lists only, local only)."""
+    from principia import fringe
+    return fringe.review_nightly(ctx.root / "work" / "corpus", ctx.today)
+
+
 def s_tagged(ctx):
     """Draft the tagged "who is this relevant to" Agent-chat post from tonight's digest rows -> work/announce/ (never posted)."""
     from principia import tagged_post
@@ -471,7 +486,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
                 "build_index.py (existing records kept verbatim, new ones appended as untriaged), build_public.py, new_digest.py",
                 "install staged files; corpus FTS (./p lit corpus --build-fts); harness parts cache (./p lit parts); ./p lit index --build",
-                "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/)"]
+                "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/); fringe promotion candidates"]
         for i, p in enumerate(plan, 1):
             print(f"  step {i}: {p}")
         rc, out = run(_py("snow", "hop3", "--since", eff or today, "--dry-run"), root)
@@ -527,8 +542,9 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 step(ctx, "rediscovery", s_rediscovery, hard=False)
                 step(ctx, "lts_watch", s_lts_watch, hard=False)
                 step(ctx, "tagged", s_tagged, hard=False)
+                step(ctx, "fringe_review", s_fringe_review, hard=False)
         else:
-            for n in ("fts", "parts", "missing", "unified", "history", "prior_digest", "rediscovery", "lts_watch", "tagged"):
+            for n in ("fts", "parts", "missing", "unified", "history", "prior_digest", "rediscovery", "lts_watch", "tagged", "fringe_review"):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
         summary["installed"] = installed

@@ -1,0 +1,12 @@
+== Constructions 2/3 on the controls (word-only quantities vs the closing identity)
+  S20 lap (from 9)             p=  5 s=  8 L<= (46/15)^p: True; B mod D = 9, B - D*x0 = 256; r_M=32 r_L=27 (3^(s-p)=27); log(C/A)/p=-0.0444 <= log lambda=-0.0343: True
+    divisor exponents g = [2, 1, 1, 2, 2]
+  S20 lap (from 9) x3 laps     p= 15 s= 24 L<= (46/15)^p: True; B mod D = 1681137, B - D*x0 = 47819008; r_M=32768 r_L=19683 (3^(s-p)=19683); log(C/A)/p=-0.0444 <= log lambda=-0.0343: True
+  N92 lap (from 47)            p= 34 s= 54 L<= (46/15)^p: True; B mod D = 706636827933826, B - D*x0 = -18014398509481984; r_M=17179869184 r_L=6686349964425 (3^(s-p)=n.a.); log(C/A)/p=-0.0985 <= log lambda=-0.0343: True
+    divisor exponents g = [1, 1, 1, 2, 2, 1, 2, 1, 1, 2, 1, 1, 1, 2, 3, 1, 1, 2, 1, 2, 1, 1, 1, 1, 1, 3, 1, 1, 1, 4, 2, 2, 4, 2]
+  N92 lap (from 47) x3 laps    p=102 s=162 L<= (46/15)^p: True; B mod D = 638147000459849160859589602051136514608867983138, B - D*x0 = -16268377077837286547952658679592432225657806651392; r_M=5070602400912917605986812821504 r_L=298928492267563834867532490883219265625 (3^(s-p)=n.a.); log(C/A)/p=-0.0985 <= log lambda=-0.0343: True
+  anton control (2,4,2,4,4)    p=  5 s=  8 L<= (46/15)^p: True; B mod D = 7; r_M=32 r_L=27 (3^(s-p)=27); log(C/A)/p=-0.0444 <= log lambda=-0.0343: True
+  trivial loop 1 (q=4), p=5    p=  5 s= 10 L<= (46/15)^p: False; B mod D = 0, B - D*x0 = 0; r_M=32 r_L=243 (3^(s-p)=243); log(C/A)/p=0.1178 <= log lambda=-0.0343: False
+  swap prefix p=40 (all q=2)   p= 40 s= 40 L<= (46/15)^p: True; D = -12157664359545301025 <= 0; r_M=1099511627776 r_L=1 (3^(s-p)=1); log(C/A)/p=-0.2877 <= log lambda=-0.0343: True
+    swap: 23 of 40 dates break q x_(i+1) = 3 x_i + 1 (there 2 x_(i+1) = 3 x_i - 1); escape x_40/x_0 = 7.688e+06
+    genuine 3x+1: a run of p dates with q_i = 2 forces x_0 = -1 mod 2^(p+1); swap keeps q_i = 2 forever

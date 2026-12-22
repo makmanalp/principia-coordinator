@@ -8,6 +8,10 @@
   ./p corpus fringe --from <arXiv id|DOI|OpenAlex id>... [--from-file F] [--hops 1] [--max N] [--dry-run]
       references and citing works of the seeds, one hop, capped. Relevance cut: linked to >= 2 seeds, or matching a
       fringe term. Ranked by links, then citation count; --max keeps the top N (default 500).
+  ./p corpus fringe --review [--min-core N] [--min-notes M] [--top K]
+      promotion candidates: fringe papers linked to >= N core papers (citation links, either direction) or mentioned by
+      >= M Principia notes (the unified index's note links). Lists only; nothing moves. The nightly refresh writes the
+      top 10 to PRIOR-NEW.md. (No paper PageRank: fringe papers are not in the citation graph.)
   ./p corpus fringe --retag <id>... [--dry-run]    move core records into the fringe (reversible: --untag <id>...)
   ./p corpus fringe --stats                        what the fringe store holds
 
@@ -30,13 +34,14 @@ import json
 import os
 import re
 import shutil
+import sqlite3
 import sys
 import tempfile
 import time
 import urllib.parse
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 
 from principia import paths
 from principia.litkit.idents import norm_arxiv, norm_doi
@@ -54,6 +59,8 @@ REASONS = (
 # author-catalogue: hook only (name matching needs a judge pass; not built). retagged: a core record moved here by --retag.
 MIN_LINKS = 2  # #260: linked to at least this many core papers (or seeds)
 MAX_DEFAULT = 500
+REVIEW_MIN_CORE = 5  # --review: core papers linked (admission needs only MIN_LINKS)
+REVIEW_MIN_NOTES = 3  # --review: distinct Principia notes mentioning the paper
 # Search weight of a fringe hit (multiplies the final score in unified._search; PRINCIPIA_UNIFIED_TUNE=FRINGE_W=x for runs).
 # Measured 20 Dec on a scratch copy of the real unified index plus 538 fringe records (128 by the core rule, 463 one hop
 # from the 27 seeds): over the 143 local/corpus eval queries a fringe hit reaches the top 10 of 24 queries at 1.0 (top 3: 10;
@@ -740,6 +747,158 @@ def prune(store: dict[str, dict[str, Any]], core: set[str]) -> list[str]:
     return gone
 
 
+# ------------------------------------------------------------------ retagged papers stay out of the snowball
+def drop_retagged(cdir: Path) -> list[str]:
+    """Remove from cdir/snow.json the nodes of hand-retagged fringe records (matched by OpenAlex id, DOI or arXiv id),
+    so a later search or hop cannot quietly make them core again. Edges stay (--untag needs them; build_index skips
+    edges without both ends). Returns the node keys dropped. `corpus seed` adds nodes outside this path."""
+    rows = [
+        r
+        for r in load_store(cdir / "fringe.jsonl").values()
+        if r.get("fringe_reason") == "retagged"
+    ]
+    if not rows:
+        return []
+    keys = {r["oa"] for r in rows}
+    tags: set[str] = set()
+    for r in rows:
+        node = r.get("core_node") or {}
+        tags |= _id_tags(
+            r.get("doi") or node.get("doi"), r.get("arxiv") or node.get("arxiv")
+        )
+    snow = read_snow(cdir)
+    gone = sorted(
+        k
+        for k, w in snow["nodes"].items()
+        if k in keys or _id_tags(w.get("doi"), w.get("arxiv")) & tags
+    )
+    if gone:
+        for k in gone:
+            del snow["nodes"][k]
+        (cdir / "snow.json").write_text(json.dumps(snow), encoding="utf-8")
+    return gone
+
+
+# ------------------------------------------------------------------ promotion review (lists only)
+def note_mentions(db: Path, rows: dict[str, dict[str, Any]]) -> dict[str, int] | None:
+    """Distinct Principia notes that mention each fringe row (by fringe id, DOI or arXiv id) in the unified index.
+    None when there is no index to read."""
+    if not db.is_file():
+        return None
+    by_tag: dict[str, str] = {}
+    for k, r in rows.items():
+        by_tag[f"fringe:{k}".lower()] = k
+        for t in _id_tags(r.get("doi"), r.get("arxiv")):
+            by_tag[t.lower()] = k
+    seen: dict[str, set[str]] = {}
+    try:
+        con = sqlite3.connect(f"{db.resolve().as_uri()}?mode=ro", uri=True)
+        try:
+            # range on src: every id of the source `notes`, served by the links_src index
+            q = "SELECT src, dst FROM links WHERE src >= 'notes:' AND src < 'notes;'"
+            for src, dst in con.execute(q):
+                d = str(dst).lower()
+                if d.startswith("doi:10.48550/arxiv."):
+                    d = "arxiv:" + (norm_arxiv(d[4:]) or "")
+                if d in by_tag:
+                    seen.setdefault(by_tag[d], set()).add(src)
+        finally:
+            con.close()
+    except sqlite3.Error:
+        return None
+    return {k: len(v) for k, v in seen.items()}
+
+
+class Candidate(TypedDict):
+    oa: str
+    title: str
+    core: int
+    notes: int
+    cited: int
+    why: list[str]
+
+
+def review(
+    cdir: Path,
+    min_core: int = REVIEW_MIN_CORE,
+    min_notes: int = REVIEW_MIN_NOTES,
+    db: Path | None = None,
+) -> tuple[list[Candidate], bool]:
+    """Fringe rows that look like core: (candidates best first, whether note mentions could be read).
+    Retagged rows are left out (a person moved them), as are rows that already have a core record."""
+    store = load_store(cdir / "fringe.jsonl")
+    core_known = core_ids(cdir)
+    rows = {
+        k: r
+        for k, r in store.items()
+        if r.get("fringe_reason") != "retagged" and not in_core(k, r, core_known)
+    }
+    nodes: dict[str, Any] = {}
+    if (cdir / "snow.json").is_file():
+        nodes = read_snow(cdir)["nodes"]
+    hops = core_candidates(nodes, read_pool(cdir), set())
+    mentions = note_mentions(db or cdir / "unified.sqlite", rows)
+    out: list[Candidate] = []
+    for k, r in rows.items():
+        links = {x for x in r.get("fringe_of") or [] if x in nodes}
+        links |= set((hops.get(k) or {}).get("links") or {})
+        nn = (mentions or {}).get(k, 0)
+        why = []
+        if len(links) >= min_core:
+            why.append(f"core>={min_core}")
+        if mentions is not None and nn >= min_notes:
+            why.append(f"notes>={min_notes}")
+        if why:
+            out.append(
+                Candidate(
+                    oa=k,
+                    title=r.get("title") or "",
+                    core=len(links),
+                    notes=nn,
+                    cited=r.get("cited") or 0,
+                    why=why,
+                )
+            )
+    out.sort(
+        key=lambda c: (
+            -len(c["why"]),
+            -c["core"],
+            -c["notes"],
+            -c["cited"],
+            c["oa"],
+        )
+    )
+    return out, mentions is not None
+
+
+def review_line(c: Candidate) -> str:
+    return (
+        f"{c['oa']}  core {c['core']}, notes {c['notes']}  "
+        f"[{' '.join(c['why'])}]  {c['title'][:70]}"
+    )
+
+
+def review_nightly(corpus: Path, today: str, top: int = 10) -> tuple[bool, str]:
+    """The top candidates as a section of tonight's PRIOR-NEW.md (local only)."""
+    from principia import prior_digest
+
+    if not (corpus / "fringe.jsonl").is_file():
+        return True, "no fringe store"
+    cands, notes_ok = review(corpus)
+    title = "Fringe promotion candidates"
+    block = [f"### {title} ({today})", ""]
+    block.append(
+        f"{len(cands)} fringe papers linked to >= {REVIEW_MIN_CORE} core papers or "
+        f"mentioned by >= {REVIEW_MIN_NOTES} notes; nothing moves by itself "
+        "(`./p corpus fringe --review`)."
+    )
+    if not notes_ok:
+        block.append("Note mentions unavailable (no unified index).")
+    block += [""] + [f"- {review_line(c)}" for c in cands[:top]]
+    prior_digest.put_section(corpus / "PRIOR-NEW.md", today, "\n".join(block), title)
+    return True, f"{len(cands)} promotion candidate(s)"
+
+
 def report(counts: dict[str, int], rows: list[dict[str, Any]], show: int = 8) -> None:
     print("counts: " + ", ".join(f"{k} {v}" for k, v in counts.items()))
     for r in rows[:show]:
@@ -798,6 +957,10 @@ def main(argv: list[str]) -> int:
         help="move retagged fringe records back into the core",
     )
     g.add_argument("--stats", action="store_true")
+    g.add_argument("--review", action="store_true", help="list promotion candidates")
+    ap.add_argument("--min-core", type=int, default=REVIEW_MIN_CORE)
+    ap.add_argument("--min-notes", type=int, default=REVIEW_MIN_NOTES)
+    ap.add_argument("--top", type=int, default=30, help="--review: candidates to print")
     ap.add_argument(
         "--hops",
         type=int,
@@ -835,6 +998,14 @@ def main(argv: list[str]) -> int:
             f"{len(st)} fringe records in {cdir / 'fringe.jsonl'}"
             + "".join(f"; {k} {v}" for k, v in sorted(by.items()))
         )
+        return 0
+    if a.review:
+        cands, notes_ok = review(cdir, a.min_core, a.min_notes)
+        if not notes_ok:
+            print("note mentions unavailable (no unified index): core links only")
+        print(f"{len(cands)} promotion candidate(s); nothing is moved")
+        for c in cands[: a.top]:
+            print(review_line(c))
         return 0
     if a.retag or a.untag:
         s = retag(

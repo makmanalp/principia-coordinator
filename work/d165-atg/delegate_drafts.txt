@@ -12,3 +12,11 @@ noNontrivialCycle ∧ noDivergentOrbit. It proves neither; it is a reformulation
 Proof sketch: f n = 2^l * 3^(-m) * f (T^l n); f 1 = 0 from 3 f 1 = 2 f 2 = 4 f 1; on a cycle (2^k - 3^m) f n = 0;
 conversely define f on a divergent grand orbit by f (n_l) = 3^(m_l) / 2^l and extend along the tree, and on a
 resonant cycle class over ZMod p by the same formula from a base point.
+
+== Sorbet287, 21 Dec: CORRECTION to (b) before delegating ==
+(b) as written is FALSE-shaped: "no cycle with k steps, m odd and p | 2^k - 3^m" allows any period; the trivial cycle run p-1 times
+gives p | 4^(p-1) - 3^(p-1), so the right side would never hold. Use the minimal period:
+  forall n >= 1, 0 < Function.minimalPeriod shortcutStep n -> not ((p:Z) | 2^k - 3^m),  k = minimalPeriod shortcutStep n,
+  m = sum_{i<k} shortcutStep^[i] n % 2.  (The trivial cycle then gives 2^2 - 3 = 1, no exception needed.)
+(a), (c) OK. (c) uses: nontrivial cycle has 3^m < 2^k (CycleNontrivialRatio.three_pow_lt) and 2^k - 3^m != 1, so has a prime factor >= 5.
+No ledger decl or queue part found. Route divergence-basins.

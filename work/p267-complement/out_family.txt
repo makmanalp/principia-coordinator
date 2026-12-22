@@ -1,0 +1,22 @@
+== margins RHS - LHS of the final inequality on genuine cycles (positive = consistent, as it must be)
+  genuine positive cycles tested 69 (complement 43); smallest margins:
+   4.678  3x+5 min 1 S=3 K=1 complement=False X=1 Y=0 n=2
+   5.300  3x+13 min 1 S=4 K=1 complement=False X=1 Y=0 n=3
+   6.482  3x+11 min 1 S=6 K=2 complement=False X=110 Y=0 n=3
+   7.193  3x+7 min 5 S=4 K=2 complement=False X=00 Y=1 n=2
+   7.322  3x+5 min 5 S=2 K=1 complement=False X=1 Y=0 n=1
+   7.385  5x+1 min 1 S=5 K=2 complement=False X=100 Y=01 n=1
+  all margins > 0: True
+  negative control (Lemma B without the factor Xmax): violated by 41 genuine cycles; first ["3x+5 min 347 S=27 (-0.351, 'X=1010001101101 Y=0111110 n=2')", "3x+11 min 1 S=6 (-0.611, 'X=110 Y=0 n=3')", "3x+11 min 13 S=14 (-0.262, 'X=1110010011 Y=10 n=2')"]
+== X Y^n with a complement seed X and balanced Y: in the complement?  (S, K, complement, H(X)+H(Y))
+  X=11101100 Y=10: n=1..6 -> CCCCCC  H(X)+H(Y)=10.00
+  X=11101100 Y=110: n=1..6 -> CCCCCC  H(X)+H(Y)=11.17
+  X=11101100 Y=11010: n=1..6 -> CCCCCC  H(X)+H(Y)=13.00
+  X=11101100 Y=10110110: n=1..6 -> CCCCCC  H(X)+H(Y)=16.00
+  X=11101100 Y=1011011010110110110: n=1..6 -> CCCCCC  H(X)+H(Y)=27.02
+  X=1110110010 Y=10: n=1..6 -> CCCCCC  H(X)+H(Y)=12.00
+  X=1110110010 Y=110: n=1..6 -> CCCCCC  H(X)+H(Y)=13.17
+  X=1110110010 Y=11010: n=1..6 -> CCCCCC  H(X)+H(Y)=15.00
+  X=1110110010 Y=10110110: n=1..6 -> CCCCCC  H(X)+H(Y)=18.00
+  X=1110110010 Y=1011011010110110110: n=1..6 -> CCCCCC  H(X)+H(Y)=29.02
+gamma=1.584963; R,D of 11101100: (251, 13)

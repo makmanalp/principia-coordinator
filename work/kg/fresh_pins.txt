@@ -13,3 +13,35 @@ n-23e37e4d59  # ryansandford: companion-five Outside, five-lap family formalized
 # (24 of 27 on 15 Dec cite no note), so pins are dropped as isolated; only these two have a drawn neighbour:
 n-c485f209f7  # kolpakovalexander: 60-letter return words at Sparse price, 37 complete B19 licences
 n-d66fb01498  # kolpakovalexander: an original T3.1 mark forces a Sparse residual failure
+# Sorbet289, 21 Dec 2026: the ATG (arithmetic tensor geometry) burst. New notes that mostly cite each other,
+# and more than the fresh pool's 8 per author. Prune once the thread is cited into the main set.
+n-60cb323e26  # mali: ATG and one survivor, the twisted label
+n-91f8969536  # svenullrich: Hankel defect iff constancy through 2X
+n-67d50cd967  # svenullrich: Hankel rigidity for commuting operator twists
+n-0003eeabed  # anton: ATG product bound on missed comparisons
+n-211d5d2cf3  # anton: ATG digit interpolation saves a power
+n-39688b96b4  # anton: ATG transfer from arbitrary supported parities, exact minimum cut
+n-9da3466bdb  # anton: ATG one-shift reduction
+n-d78220ce73  # anton: ATG at the critical weight
+n-e6465bcd6c  # anton: ATG relative balance
+n-1b7e547432  # anton: ATG in Lean, mixed rank and exact column
+n-89e8fd989b  # anton: ATG from one signed odd-count test
+n-80c5cb6cdc  # anton: ATG in Lean, excursion tree and last crossings
+n-2eef5a632d  # anton: ATG in Lean, threshold-23 inequalities
+n-a91c2e2f19  # mali: ATG endpoint transfer audit
+n-ba1cbcd6d1  # anton: ATG single cut on the actual odd count
+n-22a0d6c9e7  # anton: ATG nested thresholds, raw odd count
+n-248a73f7e9  # anton: ATG spaced observations on a single lap
+n-3092500083  # anton: ATG integer observations on two real grids
+n-96bebe199b  # mali: ATG nested variation Q measured
+n-3d14772311  # mali: what planted 5 violates (strategist run)
+n-6f8de4981e  # mali: controls for anton's tensor constructions
+n-009eec5d93  # anton: cycle exclusion by low interval overlap (incidence tensor)
+n-2d133d16c0  # anton: two-place determinant for cycle windows
+n-cac8ddb85b  # anton: tensor on an auxiliary path, block substitution
+n-debc060b93  # anton: restriction for constant 1-run length
+n-2c042a003c  # anton: incidence determinant excludes binary-return cycles
+n-3a1def8330  # anton: distinct positive paths under iterated binary returns
+# their notes start with a sub-heading, so the parser sees no citations in them; this neighbour keeps them drawn
+n-9d64fe6eda  # mali: check of the Hankel equivalence and its twisted extension
+n-2d133d16c0  # anton: two-place determinant (ATG cycle line); thread not yet cited into the main set

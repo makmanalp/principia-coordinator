@@ -482,7 +482,10 @@ def formula(expr):
             return _OPS[type(n.op)](ev(n.operand, x))
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUN and not n.keywords:
             return _FUN[n.func.id](*(ev(a, x) for a in n.args))
-        raise ValueError("formula: unsupported %s in %r" % (ast.dump(n)[:40], expr))
+        hint = ""
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
+            hint = " (write %s(x), not math.%s(x): functions have no module prefix)" % (n.func.attr, n.func.attr)
+        raise ValueError("formula: unsupported %s in %r%s" % (ast.dump(n)[:40], expr, hint))
 
     ev(tree, 2.0)
     return lambda x: ev(tree, x)

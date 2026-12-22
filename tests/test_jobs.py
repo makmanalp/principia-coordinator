@@ -134,9 +134,12 @@ def _wait_exit(name, secs=25):
 
 def test_mem_cap_kills_and_says_why(capsys):
     from principia import guard
-    code = "x = bytearray(600 << 20)\nimport time; time.sleep(30)\n"
+    # The hog keeps writing its pages: under memory pressure macOS compresses idle ones, the RSS the wrapper polls drops
+    # under the cap, and a sleeping hog then exits 0. Under load the 2 s poll and the start-up are slow: long deadlines.
+    code = ("import time\nx = bytearray(600 << 20)\nend = time.time() + 150\nwhile time.time() < end:\n"
+            "    x[::16384] = bytes(len(range(0, len(x), 16384)))\n    time.sleep(0.1)\n")
     jobs.run("hog", ["python3", "-c", code], mem_gb=0.3)
-    st = _wait_exit("hog")
+    st = _wait_exit("hog", secs=120)
     _reap()
     assert st not in (None, 0)
     jobs.main(["tail", "hog", "-n", "3"])

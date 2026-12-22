@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collatz ledger: where Lean build time goes</title>
+<meta name="claude:search" content="Dashboard of Lean compile time and memory per module in the Collatz ledger. Filter and sort a module table, plot time against file features, and compare parallel build schedules and the critical import chain.">
+<style>
+/* one column of panels: summary, then charts, then the full table */
+:root{--bg:#f6f7f9;--surface:#fff;--ink:#191919;--muted:#62666d;--line:#dfe2e7;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--mark:#b0125a;
+--sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111214;--surface:#191919;--ink:#efefef;--muted:#9ca0a8;--line:#31343a;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--mark:#ff6fae}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111214;--surface:#191919;--ink:#efefef;--muted:#9ca0a8;--line:#31343a;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--mark:#ff6fae}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:24px;margin:0;text-wrap:balance}h2{font-size:16px;margin:0 0 4px}
+p{margin:4px 0;max-width:75ch}.sub{color:var(--muted)}
+section{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font:600 22px var(--mono)}.tile span{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:6px 0}
+select,input,button{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:4px 8px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--s1);outline-offset:1px}
+svg{display:block;width:100%;height:auto;font:11px var(--mono)}
+svg text{fill:var(--muted)}.grid{stroke:var(--line)}
+.scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font:12px var(--mono);font-variant-numeric:tabular-nums}
+th,td{padding:3px 8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--surface);cursor:pointer;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--bg)}tr.sel td{color:var(--mark);font-weight:600}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--surface);padding:6px 9px;border-radius:5px;font:12px var(--mono);display:none;z-index:9;max-width:min(420px,90vw);white-space:pre-line;overflow-wrap:anywhere}
+.key{display:inline-flex;gap:5px;align-items:center}.key i{width:14px;height:3px;display:inline-block}
+ul{margin:4px 0;padding-left:18px;max-width:80ch}
+[data-m]{cursor:pointer}
+#detail{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Collatz ledger: where Lean build time goes</h1><p class="sub" id="scope">Loading data.json…</p></header>
+<div class="tiles" id="tiles"></div>
+<section><h2>What this says</h2><ul id="facts"></ul></section>
+<section><h2>Selected module</h2><div id="detail" class="sub">Click a point, bar or row anywhere on the page.</div></section>
+<div class="two">
+<section><h2>How concentrated the time is</h2><p class="sub">Timed modules sorted slowest first; share of total compile seconds.</p><div id="share"></div></section>
+<section><h2>Distributions</h2><p class="sub">Timed modules, logarithmic bins (each bin doubles).</p><div id="hsecs"></div><div id="hfoot"></div></section>
+</div>
+<section><h2>What predicts compile time</h2>
+<div class="ctl"><label>Across <select id="xf"></select></label><label>Up <select id="yf"></select></label><span class="sub" id="rho"></span></div>
+<p class="sub">Both axes are logarithmic (zero counts sit at the left edge).</p><div id="scatter"></div></section>
+<section><h2>Parallel builds</h2><p class="sub">Simulated from measured times: a free worker starts the next module whose imports are done. Untimed modules count as 0 s. It ignores memory limits and slowdown from workers competing.</p>
+<div class="ctl" id="legend"></div><div id="wall"></div>
+<div class="scroll"><table id="simtab"></table></div>
+<p class="sub">Peak memory is the largest sum of private footprints running at once. On a 32 GB machine this, not the core count, limits the job count: the biggest certificate is best run nearly alone.</p>
+<h2 style="margin-top:16px">Build timeline</h2>
+<div class="ctl"><label>Order <select id="ord"></select></label><label>Jobs <select id="jobs"></select></label><span class="sub" id="gsum"></span></div>
+<div id="gantt"></div></section>
+<section><h2>Critical import chain</h2><p class="sub" id="critsum"></p><div class="scroll"><table id="crit"></table></div></section>
+<section><h2>All modules</h2>
+<div class="ctl"><input id="q" type="search" placeholder="Search module name" aria-label="Search module name">
+<label>Status <select id="st"><option value="timed">timed</option><option value="">all</option><option value="untimed">untimed</option><option value="skipped">skipped</option><option value="failed">failed</option></select></label><span class="sub" id="count"></span></div>
+<div class="scroll"><table id="tab"></table></div></section>
+</main>
+<div id="tip"></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const short=m=>m.replace("Collatz.Community.Ledger.","").replace("Collatz.Ledger.","Ledger.");
+const n0=v=>v==null?"–":v.toLocaleString("en-US");
+const dur=s=>s>=3600?(s/3600).toFixed(1)+" h":s>=120?(s/60).toFixed(1)+" min":s+" s";
+const gb=v=>v==null?"–":(v/1024).toFixed(1)+" GB";
+const F={secs:"compile seconds",footprint_mb:"private footprint (MB)",lines:"lines",decide:"decide",native_decide:"native_decide",norm_num:"norm_num",omega:"omega",simp:"simp family",interval_cases:"interval_cases",fin_cases:"fin_cases",theorems:"theorems and lemmas",defs:"defs",maxHeartbeats:"maxHeartbeats",ndirect:"direct ledger imports",dependents:"transitive dependents",peak_mb:"peak resident (MB)"};
+let D,R,T,sel=null,sortKey="secs",sortDir=-1;
+const svg=(w,h,body,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}">${body}</svg>`;
+const txt=(x,y,s,a="middle")=>`<text x="${x}" y="${y}" text-anchor="${a}">${s}</text>`;
+const rule=(x1,y1,x2,y2)=>`<line class="grid" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+const tipOf=i=>{const r=R[i];return `${short(r.module)}\n${r.secs==null?r.status:n0(r.secs)+" s"} · footprint ${gb(r.footprint_mb)}\n${n0(r.lines)} lines · ${r.decide} decide`};
+
+function tiles(){
+ const s=T.map(r=>r.secs).sort((a,b)=>a-b),tot=s.reduce((a,b)=>a+b,0),q=p=>s[Math.min(s.length-1,Math.floor(p*s.length))];
+ const top=s.slice(-10).reduce((a,b)=>a+b,0),wall=(o,j)=>D.sims.find(x=>x.order.startsWith(o)&&x.jobs===j).wall;
+ const list=[[n0(s.length),`timed modules of ${n0(D.snapshot_modules)} in the snapshot`],[dur(tot),`total compile time (${n0(tot)} s)`],[q(.5)+" s","median module"],[q(.9)+" s","90th percentile"],[dur(s.at(-1)),"slowest module"],[Math.round(100*top/tot)+"%","of the time is in the 10 slowest"],[dur(D.critical_secs),"longest import chain (floor on wall time)"],[dur(wall("Current",2)),`simulated wall at 2 jobs${D.run.wall_secs?`, the real run took ${dur(D.run.wall_secs)}`:""}`]];
+ $("tiles").innerHTML=list.map(([b,t])=>`<div class="tile"><b>${b}</b><span>${t}</span></div>`).join("");
+ const big=[...T].sort((a,b)=>b.secs-a.secs)[0],w=(o,j)=>dur(wall(o,j));
+ $("facts").innerHTML=[
+  `<b>${esc(short(big.module))}</b> is ${Math.round(100*big.secs/tot)}% of all compile time: ${n0(big.lines)} lines, ${big.decide} <code>decide</code> calls, ${gb(big.footprint_mb)} private memory. It also heads the longest chain.`,
+  `More workers help only up to the longest chain, ${dur(D.critical_secs)}. Starting the module with the longest remaining chain first reaches it at 3 jobs (${w("Longest remaining",3)}); the current order takes ${w("Current",3)} at 3 jobs and ${w("Current",6)} at 6.`,
+  `Line count and tactic counts predict time poorly. One <code>decide</code> over a large finite case can cost more than hundreds of small ones, so look at measured time and memory.`,
+  `A compiled module (olean) is reused, so a heavy certificate is paid again only when its source or something it imports changes.`,
+  `This is a sample: one machine (Apple M5, 32 GB), Lean and Mathlib v4.36.0, ${D.run.jobs} jobs. ${R.filter(r=>r.status==="untimed").length} further modules reused an existing olean and have no time; ${R.filter(r=>r.status==="skipped").length} were skipped. The chain and the simulations are therefore lower than a build from scratch. The sample is under 3% of the snapshot, so chain length and the useful number of jobs may change a lot on the full ledger.`
+ ].map(x=>`<li>${x}</li>`).join("");
+ $("scope").textContent=`Compile time and memory per module, measured on a sample of the ledger snapshot ${String(D.commit).slice(0,8)}, built ${String(D.built_at).slice(0,10)}.`;
+}
+
+function share(){
+ const s=[...T].sort((a,b)=>b.secs-a.secs),tot=s.reduce((a,r)=>a+r.secs,0),W=480,H=300,L=40,B=30,x=i=>L+(W-L-10)*i/s.length,y=v=>10+(H-B-10)*(1-v);
+ let b="",c=0,d=`M${x(0)},${y(0)}`,hit="";
+ for(const v of [0,.25,.5,.75,1])b+=rule(L,y(v),W-10,y(v))+txt(L-6,y(v)+4,v*100+"%","end");
+ for(let i=0;i<=s.length;i+=50)b+=txt(x(i),H-14,i);
+ s.forEach((r,i)=>{c+=r.secs;d+=`L${x(i+1)},${y(c/tot)}`;hit+=`<rect x="${x(i)}" y="10" width="${x(1)-x(0)}" height="${H-B-10}" fill="transparent" data-m="${r.i}" data-tip="${esc(`${i+1} slowest = ${Math.round(100*c/tot)}% of time\nnext: ${short(r.module)}, ${r.secs} s`)}"/>`});
+ $("share").innerHTML=svg(W,H,b+`<path d="${d}" fill="none" stroke="var(--s1)" stroke-width="2"/>`+txt(W/2,H-2,"number of modules, slowest first")+hit,"Cumulative share of compile time");
+}
+
+function hist(el,vals,unit,title){
+ const bins=[];for(const v of vals){const k=Math.max(0,Math.floor(Math.log2(Math.max(v,1))));bins[k]=(bins[k]||0)+1}
+ let lo=0;while(!bins[lo])lo++;
+ const W=480,H=150,n=bins.length-lo,bw=(W-20)/n,max=Math.max(...bins.filter(Boolean));let b=txt(10,12,title,"start")+rule(10,H-22,W-10,H-22);
+ for(let k=lo;k<bins.length;k++){const c=bins[k]||0,h=(H-55)*c/max,x=10+(k-lo)*bw;
+  b+=`<rect x="${x+1}" y="${H-22-h}" width="${bw-2}" height="${h}" rx="3" fill="var(--s1)" data-tip="${2**k} to ${2**(k+1)} ${unit}\n${c} modules"/>`+(c?txt(x+bw/2,H-26-h,c):"")+txt(x+bw/2,H-8,n0(2**k))}
+ $(el).innerHTML=svg(W,H,b,title);
+}
+
+function ranks(v){const s=v.map((x,i)=>[x,i]).sort((a,b)=>a[0]-b[0]),r=[];for(let i=0,j;i<s.length;i=j){for(j=i;j<s.length&&s[j][0]===s[i][0];j++);for(let k=i;k<j;k++)r[s[k][1]]=(i+j-1)/2}return r}
+function corr(a,b){const m=v=>v.reduce((x,y)=>x+y,0)/v.length,ma=m(a),mb=m(b);let p=0,q=0,s=0;a.forEach((x,i)=>{p+=(x-ma)*(b[i]-mb);q+=(x-ma)**2;s+=(b[i]-mb)**2});return q&&s?p/Math.sqrt(q*s):null}
+
+function scatter(){
+ const fx=$("xf").value,fy=$("yf").value,W=960,H=420,L=55,B=34,lg=v=>Math.log10(1+(v||0));
+ const mx=Math.max(1,...T.map(r=>lg(r[fx]))),my=Math.max(1,...T.map(r=>lg(r[fy])));
+ const x=v=>L+(W-L-12)*lg(v)/mx,y=v=>10+(H-B-10)*(1-lg(v)/my);let b="";
+ for(let e=0;e<8;e++){const v=e?10**(e-1):0;if(lg(v)<=mx)b+=rule(x(v),10,x(v),H-B)+txt(x(v),H-B+14,n0(v));if(lg(v)<=my)b+=rule(L,y(v),W-12,y(v))+txt(L-6,y(v)+4,n0(v),"end")}
+ b+=txt(W/2,H-4,F[fx])+txt(L,9,F[fy],"start");
+ for(const r of T){const on=r.i===sel;b+=`<circle cx="${x(r[fx])}" cy="${y(r[fy])}" r="${on?7:4.5}" fill="var(${on?"--mark":"--s1"})" fill-opacity="${on?1:.65}" stroke="var(--surface)" data-m="${r.i}"/>`}
+ $("scatter").innerHTML=svg(W,H,b,`${F[fy]} against ${F[fx]}`);
+ const c=corr(ranks(T.map(r=>r[fx]||0)),ranks(T.map(r=>r[fy]||0)));
+ $("rho").textContent=c==null?"No variation in this feature.":`rank correlation ${c.toFixed(2)} (1 = same order, 0 = unrelated)`;
+}
+
+const ORD=()=>[...new Set(D.sims.map(s=>s.order))];
+function sims(){
+ const W=960,H=260,L=60,B=34,max=Math.max(...D.sims.map(s=>s.wall)),x=j=>L+(W-L-20)*(j-1)/5,y=v=>10+(H-B-10)*(1-v/max);let b="";
+ for(let v=0;v<=max;v+=1000)b+=rule(L,y(v),W-20,y(v))+txt(L-6,y(v)+4,n0(v)+" s","end");
+ for(let j=1;j<=6;j++)b+=txt(x(j),H-B+16,j);b+=txt(W/2,H-4,"parallel jobs");
+ b+=`<line x1="${L}" x2="${W-20}" y1="${y(D.critical_secs)}" y2="${y(D.critical_secs)}" stroke="var(--muted)" stroke-dasharray="5 4"/>`+txt(W-22,y(D.critical_secs)+14,"longest chain","end");
+ ORD().forEach((o,k)=>{const p=D.sims.filter(s=>s.order===o);b+=`<polyline points="${p.map(s=>x(s.jobs)+","+y(s.wall)).join(" ")}" fill="none" stroke="var(--s${k+1})" stroke-width="2"/>`;
+  for(const s of p)b+=`<circle cx="${x(s.jobs)}" cy="${y(s.wall)}" r="4.5" fill="var(--s${k+1})" stroke="var(--surface)" stroke-width="2" data-tip="${o}, ${s.jobs} jobs\nwall ${dur(s.wall)} · peak ${gb(s.peak_mb)}"/>`});
+ $("wall").innerHTML=svg(W,H,b,"Wall time against number of jobs");
+ $("legend").innerHTML=ORD().map((o,k)=>`<span class="key"><i style="background:var(--s${k+1})"></i>${o}</span>`).join("");
+ $("simtab").innerHTML=`<thead><tr><th>Order (wall time, peak memory)</th>${[1,2,3,4,5,6].map(j=>`<th>${j} job${j>1?"s":""}</th>`).join("")}</tr></thead><tbody>`+ORD().map(o=>`<tr><td>${o}</td>${D.sims.filter(s=>s.order===o).map(s=>`<td>${dur(s.wall)}<br><span class="sub">${gb(s.peak_mb)}</span></td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+
+function gantt(){
+ const s=D.sims.find(s=>s.order===$("ord").value&&s.jobs===+$("jobs").value),W=960,L=50,row=30,H=s.jobs*row+30,x=t=>L+(W-L-10)*t/s.wall;
+ const crit=new Set(D.critical);let b="";
+ for(let j=0;j<s.jobs;j++)b+=txt(L-6,j*row+19,"job "+(j+1),"end")+rule(L,j*row+row,W-10,j*row+row);
+ for(const [i,w,t] of s.bars){const r=R[i],wd=x(t+r.secs)-x(t),on=i===sel;
+  b+=`<rect x="${x(t)}" y="${w*row+5}" width="${Math.max(.8,wd-1)}" height="${row-9}" fill="var(${on?"--mark":crit.has(i)?"--s2":"--s1"})" data-m="${i}" data-at="${t}"/>`}
+ for(let k=0;k<=5;k++)b+=txt(x(s.wall*k/5),H-8,n0(Math.round(s.wall*k/5))+" s",k===5?"end":"middle");
+ $("gantt").innerHTML=svg(W,H,b,"Which module runs when");
+ $("gsum").textContent=`wall ${dur(s.wall)}, peak ${gb(s.peak_mb)}. Orange: on the longest chain.`;
+}
+
+function critical(){
+ let c=0;const max=Math.max(...D.critical.map(i=>R[i].secs));
+ $("critsum").textContent=`${D.critical.length} modules that must build one after another, ${dur(D.critical_secs)} in total. Listed in build order.`;
+ $("crit").innerHTML=`<thead><tr><th>Module</th><th>seconds</th><th>running total</th><th></th></tr></thead><tbody>`+D.critical.map(i=>{const r=R[i];c+=r.secs;return `<tr data-m="${i}"><td>${esc(short(r.module))}</td><td>${n0(r.secs)}</td><td>${n0(c)}</td><td style="width:40%;text-align:left"><div style="height:8px;border-radius:0 4px 4px 0;background:var(--s2);width:${Math.max(1,100*r.secs/max)}%"></div></td></tr>`}).join("")+"</tbody>";
+}
+
+const COLS=[["module","module"],["status","status"],["secs","secs"],["footprint_mb","footprint MB"],["peak_mb","peak MB"],["lines","lines"],["decide","decide"],["native_decide","native_decide"],["norm_num","norm_num"],["omega","omega"],["simp","simp"],["interval_cases","interval_cases"],["fin_cases","fin_cases"],["maxHeartbeats","maxHeartbeats"],["theorems","thms"],["defs","defs"],["ndirect","imports"],["dependents","dependents"],["tail_secs","chain to end s"],["built_at","built"]];
+function shown(){const q=$("q").value.trim().toLowerCase(),st=$("st").value;
+ return R.filter(r=>(!st||r.status===st)&&r.module.toLowerCase().includes(q)).sort((a,b)=>{const u=a[sortKey],v=b[sortKey];if(u==null||v==null)return (u==null)-(v==null);return (u<v?-1:u>v?1:0)*sortDir})}
+function table(){
+ const rows=shown();$("count").textContent=`${rows.length} modules. Click a column to sort.`;
+ $("tab").innerHTML="<thead><tr>"+COLS.map(([k,t])=>`<th data-k="${k}" tabindex="0">${t}${k===sortKey?(sortDir<0?" ▼":" ▲"):""}</th>`).join("")+"</tr></thead><tbody>"+rows.map(r=>`<tr data-m="${r.i}"${r.i===sel?' class="sel"':""}>`+COLS.map(([k])=>{let v=r[k];if(k==="module")v=esc(short(v));else if(k==="built_at")v=v?v.slice(0,10):"–";else if(k==="maxHeartbeats")v=v===0?"no limit":n0(v);else if(typeof v!=="string")v=n0(v);return `<td>${v}</td>`}).join("")+"</tr>").join("")+"</tbody>";
+}
+
+function pick(i){
+ sel=i;const r=R[i],names=a=>a.map(j=>`<a href="#" data-m="${j}" style="color:var(--s1)">${esc(short(R[j].module))}</a>`).join(", ")||"none";
+ const users=R.filter(x=>x.imports.includes(i)).map(x=>x.i);
+ $("detail").className="";$("detail").innerHTML=`<b>${esc(r.module)}</b><br>${r.status==="timed"?`${n0(r.secs)} s · private footprint ${gb(r.footprint_mb)} · peak resident ${gb(r.peak_mb)}`:esc(r.status+": "+r.why)}<br>${n0(r.lines)} lines · ${r.theorems} theorems · ${r.decide} decide · ${r.norm_num} norm_num · ${n0(r.dependents)} modules depend on it${r.source_changed?" · source changed since this measurement":""}<br><span class="sub">Imports:</span> ${names(r.imports)}<br><span class="sub">Imported by (modules listed here):</span> ${names(users.slice(0,30))}${users.length>30?` and ${users.length-30} more`:""}`;
+ scatter();gantt();table();
+}
+
+function start(d){
+ D=d;R=d.rows;R.forEach((r,i)=>{r.i=i;r.ndirect=r.imports.length});T=R.filter(r=>r.status==="timed");
+ const opts=ks=>ks.map(k=>`<option value="${k}">${F[k]}</option>`).join("");
+ $("xf").innerHTML=opts(Object.keys(F).filter(k=>k!=="secs"));$("yf").innerHTML=opts(["secs","footprint_mb","peak_mb"]);$("xf").value="decide";
+ $("ord").innerHTML=ORD().map(o=>`<option>${o}</option>`).join("");$("jobs").innerHTML=[1,2,3,4,5,6].map(j=>`<option>${j}</option>`).join("");$("jobs").value="2";
+ tiles();share();hist("hsecs",T.map(r=>r.secs),"s","compile seconds");hist("hfoot",T.map(r=>r.footprint_mb),"MB","private footprint, MB");scatter();sims();gantt();critical();table();
+ $("xf").onchange=$("yf").onchange=scatter;$("ord").onchange=$("jobs").onchange=gantt;$("q").oninput=$("st").onchange=table;
+}
+addEventListener("click",e=>{const h=e.target.closest("th[data-k]");if(h){const k=h.dataset.k;sortDir=k===sortKey?-sortDir:(k==="module"||k==="status"?1:-1);sortKey=k;table();return}
+ const m=e.target.closest("[data-m]");if(m){e.preventDefault();pick(+m.dataset.m)}});
+addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset.k)e.target.click()});
+addEventListener("mousemove",e=>{const t=$("tip"),el=e.target.closest("svg [data-tip],svg [data-m]");if(!el){t.style.display="none";return}
+ t.textContent=el.dataset.tip||tipOf(+el.dataset.m)+(el.dataset.at!=null?`\nstarts at ${el.dataset.at} s`:"");t.style.display="block";
+ t.style.left=Math.max(4,Math.min(e.clientX+12,innerWidth-t.offsetWidth-8))+"px";t.style.top=Math.min(e.clientY+14,innerHeight-t.offsetHeight-8)+"px"});
+fetch("data.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(start).catch(e=>{$("scope").textContent="Could not load data.json ("+e.message+"). Serve this folder over http and reload."});
+</script>
+</body>
+</html>

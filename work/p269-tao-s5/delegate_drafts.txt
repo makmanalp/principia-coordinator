@@ -1,0 +1,27 @@
+=== L1: Tao §5 fine-scale transfer from syracFineScaleOscillation (lean, constructive) ===
+namespace Erdos1135.Tao
+
+theorem syrac_fineScale_transfer {m n : ℕ} (hmn : m ≤ n)
+    (c : ZMod (3 ^ n) → ℝ) (B : ℝ) (hc : ∀ X, |c X| ≤ B) :
+    |∑ X, c X * syracPMFMassVector n X
+      - ∑ X, c X * (zmodPowFiberAverageScale m n *
+          syracPMFMassVector m (taoZModThreeProjection hmn X))|
+      ≤ B * syracFineScaleOscillation m n
+
+theorem syrac_fineScale_transfer_six {m n : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n)
+    (c : ZMod (3 ^ n) → ℝ) (B : ℝ) (hc : ∀ X, |c X| ≤ B) :
+    |∑ X, c X * syracPMFMassVector n X
+      - ∑ X, c X * (zmodPowFiberAverageScale m n *
+          syracPMFMassVector m (taoZModThreeProjection hmn X))|
+      ≤ B * ((Erdos1135.ND.PositiveDensity.explicitSyracuseMixingCoefficient : ℝ) / (m : ℝ) ^ 6)
+
+Imports: Erdos1135.Tao.Fourier.MixingStatement, Erdos1135.Tao.Section6.UniformLift,
+Erdos1135.Tao.Section6.ModulusProjection, Erdos1135.ND.PositiveDensity.ExplicitNumericalSyracuseMixing.
+Proof: zmodPowFiberSum_syracPMFMassVector_eq_projection, merge sums, |Σ c d| ≤ B Σ|d| (B ≥ 0 from hc 0).
+Why: the only use of Prop 1.14 in Tao §5 (proof of (5.20), p. 28). Plan n-93d5570df3; check_transfer.py.
+
+=== L2: Tao §5 harmonic sum over a residue class (5.25) (lean, constructive) ===
+theorem sum_inv_residue_le (q a M0 M1 : ℕ) (hq : 0 < q) (hM0 : 0 < M0) (hM : M0 ≤ M1) :
+    ∑ M ∈ (Finset.Icc M0 M1).filter (fun M => M % q = a % q), (1 : ℝ) / M
+      ≤ 1 / M0 + (1 / (q : ℝ)) * Real.log ((M1 : ℝ) / M0)
+Mathlib only. hM is needed (M0=10^6, M1=q=1 makes RHS negative). Used in Lemma 5.3 and L5. check_lemmas.py.

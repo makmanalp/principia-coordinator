@@ -1,0 +1,3 @@
+q=3: words 2536, factorisations 441114, Lemma A failures 0; negative control Delta' failures 389037 (first: word,X,Y,n,D,Delta' mod D,R D_Y mod D = ('001', '00', '1', 1, 5, 3, 1))
+   tree link |Delta(C,F)|_6' == prod G_6' on singleton chains: ok 1053, bad 0
+q=5: words 2536, factorisations 441114, Lemma A failures 0; negative control Delta' failures 388932 (first: word,X,Y,n,D,Delta' mod D,R D_Y mod D = ('001', '0', '01', 1, 3, 2, 2))

@@ -1,0 +1,244 @@
+== census S<=24, 3^K<2^S<4^K: necklaces 509555, complement (no binary chain to a singleton) 509070, complement with g=gcd(R,D)>1 41542
+   per S: S necklaces complement complement_g>1
+     5        2        0      0
+     7        5        2      0
+     8        7        4      0
+     9       14       10      0
+    10       20       13      2
+    11       42       36      0
+    12       66       62      2
+    13      231      216     35
+    14      212      198     28
+    15      762      742     67
+    16     1212     1185     38
+    17     2574     2550    285
+    18     4192     4162    682
+    19     8840     8808    279
+    20    14686    14641   2042
+    21    40481    40421   5479
+    22    51982    51928     26
+    23   144058   143991  12317
+    24   240169   240101  20260
+== continuation (i) [g | prod G of partial chain at some stuck state] fails on 41522 of 41542
+== continuation (ii) [g | prod G * ternary minor G(B, n_j-n_i), some stuck state, some pair] fails on 20738 of 41542
+== continuation (ii'), weakest form [g | prod G * product of ALL ternary minors, some stuck state, some letter] fails on 20738 of 41542; first 12: ['000100111111 D=1909 g=23', '001011001111 D=1909 g=23', '0010011110111 D=1631 g=7', '0010111011011 D=1631 g=7', '0011001101111 D=1631 g=7', '0011011011101 D=1631 g=7', '0011100111011 D=1631 g=7', '00000110111111 D=9823 g=11', '00001001111111 D=9823 g=47', '00001101101111 D=9823 g=47', '00001111011101 D=9823 g=11', '00001111100111 D=9823 g=11']
+== own-slope oscillation osc = max-min of J_t - tK/S (balanced iff < 1):
+   S  min osc reducible  min osc complement
+     5    0.800      nan
+     7    0.857    1.286
+     8    0.875    1.250
+     9    0.889    1.111
+    10    1.000    1.200
+    11    0.909    1.091
+    12    0.917    1.167
+    13    0.923    1.077
+    14    1.000    1.143
+    15    0.933    1.000
+    16    0.938    1.125
+    17    0.941    1.059
+    18    0.944    1.111
+    19    0.947    1.053
+    20    0.950    1.000
+    21    0.952    1.000
+    22    0.955    1.045
+    23    0.957    1.043
+    24    0.958    1.000
+== complement words with the largest g (smallest c = D/g), top 25: log2(D/g) word D g
+   c=    11 00100111010111 D=9823 g=893
+   c=    13 000011110011111101101101 D=2428309 g=186793
+   c=    29 00011101011011001 D=111389 g=3841
+   c=    31 00011001111001101010011 D=7857167 g=253457
+   c=    59 0001101111 D=295 g=5
+   c=    59 0001111011 D=295 g=5
+   c=    73 001001110011011 D=26207 g=359
+   c=    79 00001110101111010101111 D=3605639 g=45641
+   c=    79 00011101100111011101101 D=3605639 g=45641
+   c=    83 000100111111 D=1909 g=23
+   c=    83 000110111101110111001001 D=11994247 g=144509
+   c=    83 001011001111 D=1909 g=23
+   c=   151 001001110011110101 D=203095 g=1345
+   c=   167 00010111011001011 D=111389 g=667
+   c=   167 00101001100101111 D=111389 g=667
+   c=   209 00001001111111 D=9823 g=47
+   c=   209 00001101101111 D=9823 g=47
+   c=   209 00101110011011 D=9823 g=47
+   c=   233 0000101111111 D=1631 g=7
+   c=   233 0000111111101 D=1631 g=7
+   c=   233 0001010111111 D=1631 g=7
+   c=   233 0001101011111 D=1631 g=7
+   c=   233 0001110101111 D=1631 g=7
+   c=   233 0001111010111 D=1631 g=7
+   c=   233 0001111101011 D=1631 g=7
+== complement words with g>1 and S<=16 (172): one-shot cost kappa1 = min_(X,Y^n) |Delta|_6'
+   0001101111 S=10 K=6 D=295 g=5 c=59 log2D=8.20 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0001111011 S=10 K=6 D=295 g=5 c=59 log2D=8.20 log2kappa1=4.64 cont(i)=FAIL cont(ii)=div stuck=1
+   000100111111 S=12 K=7 D=1909 g=23 c=83 log2D=10.90 log2kappa1=4.52 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   001011001111 S=12 K=7 D=1909 g=23 c=83 log2D=10.90 log2kappa1=4.52 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0000101111111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=6.27 cont(i)=FAIL cont(ii)=div stuck=1
+   0000111111101 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=2.81 cont(i)=FAIL cont(ii)=div stuck=1
+   0001001011111 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0001001110111 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=5.13 cont(i)=FAIL cont(ii)=div stuck=1
+   0001001111101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=4.64 cont(i)=FAIL cont(ii)=div stuck=1
+   0001010111111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=5.61 cont(i)=FAIL cont(ii)=div stuck=1
+   0001011010111 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0001011011101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=4.64 cont(i)=FAIL cont(ii)=div stuck=1
+   0001011110101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=6.41 cont(i)=FAIL cont(ii)=div stuck=1
+   0001101011111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=2.81 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110010111 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=4.64 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110011101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=5.78 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110101111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=2.81 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110110101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=5.78 cont(i)=FAIL cont(ii)=div stuck=1
+   0001111010111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=5.61 cont(i)=FAIL cont(ii)=div stuck=1
+   0001111100101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=7.88 cont(i)=FAIL cont(ii)=div stuck=1
+   0001111101011 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=8.16 cont(i)=FAIL cont(ii)=div stuck=1
+   0001111110101 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=7.06 cont(i)=FAIL cont(ii)=div stuck=1
+   0010010101111 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0010010111011 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0010011101011 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=6.02 cont(i)=FAIL cont(ii)=div stuck=1
+   0010011110111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=7.06 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0010100110111 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=4.64 cont(i)=FAIL cont(ii)=div stuck=1
+   0010100111101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=5.13 cont(i)=FAIL cont(ii)=div stuck=1
+   0010100111111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=5.61 cont(i)=FAIL cont(ii)=div stuck=1
+   0010101100111 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=5.78 cont(i)=FAIL cont(ii)=div stuck=1
+   0010101101101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=4.64 cont(i)=FAIL cont(ii)=div stuck=1
+   0010110101011 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=5.78 cont(i)=FAIL cont(ii)=div stuck=1
+   0010111001101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0010111011011 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=5.61 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0011001101111 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=2.81 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0011010011101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0011010110101 S=13 K=7 D=6005 g=5 c=1201 log2D=12.55 log2kappa1=5.78 cont(i)=FAIL cont(ii)=div stuck=1
+   0011011011101 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=6.27 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0011100111011 S=13 K=8 D=1631 g=7 c=233 log2D=10.67 log2kappa1=2.81 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00000110111111 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=7.16 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00001001111111 S=14 K=8 D=9823 g=47 c=209 log2D=13.26 log2kappa1=5.55 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00001101101111 S=14 K=8 D=9823 g=47 c=209 log2D=13.26 log2kappa1=5.55 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00001111011101 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=6.92 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00001111100111 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=3.46 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00010011101111 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=4.25 cont(i)=FAIL cont(ii)=div stuck=1
+   00010011111101 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=6.57 cont(i)=FAIL cont(ii)=div stuck=1
+   00010101011111 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=3.46 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00010110111101 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=7.55 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00010111001111 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=6.57 cont(i)=FAIL cont(ii)=div stuck=1
+   00010111011011 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=5.78 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00010111011101 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=7.06 cont(i)=FAIL cont(ii)=div stuck=1
+   00010111111001 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=4.25 cont(i)=FAIL cont(ii)=div stuck=1
+   00011001111011 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=8.32 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00011010110111 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=3.46 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00011110011101 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=4.25 cont(i)=FAIL cont(ii)=div stuck=1
+   00011110111001 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=6.57 cont(i)=FAIL cont(ii)=div stuck=1
+   00011111010011 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=5.78 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00011111100101 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=8.10 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00100111010111 S=14 K=8 D=9823 g=893 c=11 log2D=13.26 log2kappa1=9.80 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00101011101011 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=7.16 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00101100111011 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=5.78 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00101101001111 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=5.78 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00101101101011 S=14 K=8 D=9823 g=19 c=517 log2D=13.26 log2kappa1=4.25 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00101110011011 S=14 K=8 D=9823 g=47 c=209 log2D=13.26 log2kappa1=5.55 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00110011010111 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=3.46 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00110111010101 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=7.55 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   00111001110101 S=14 K=8 D=9823 g=11 c=893 log2D=13.26 log2kappa1=6.27 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000001110111101 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=9.00 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000011001110111 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=6.19 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000011011101011 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=9.00 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000011101011101 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=9.00 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000011111010011 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=8.51 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000100101111111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.39 cont(i)=FAIL cont(ii)=div stuck=1
+   000100111011111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=5.78 cont(i)=FAIL cont(ii)=div stuck=1
+   000100111110111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.63 cont(i)=FAIL cont(ii)=div stuck=1
+   000100111111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.57 cont(i)=FAIL cont(ii)=div stuck=1
+   000101011101101 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=6.19 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000101101011111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.02 cont(i)=FAIL cont(ii)=div stuck=1
+   000101101110111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.47 cont(i)=FAIL cont(ii)=div stuck=1
+   000101101111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=9.72 cont(i)=FAIL cont(ii)=div stuck=1
+   000101111010101 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=8.51 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000101111010111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.59 cont(i)=FAIL cont(ii)=div stuck=1
+   000101111011101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=9.96 cont(i)=FAIL cont(ii)=div stuck=1
+   000101111110101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=9.36 cont(i)=FAIL cont(ii)=div stuck=1
+   000110101100111 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=6.19 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000111001011111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.41 cont(i)=FAIL cont(ii)=div stuck=1
+   000111001110111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.57 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000111001111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.05 cont(i)=FAIL cont(ii)=div stuck=1
+   000111010011101 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=6.19 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   000111011010111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.41 cont(i)=FAIL cont(ii)=div stuck=1
+   000111011011101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.83 cont(i)=FAIL cont(ii)=div stuck=1
+   000111011110101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=10.47 cont(i)=FAIL cont(ii)=div stuck=1
+   000111110010111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.63 cont(i)=FAIL cont(ii)=div stuck=1
+   000111110011101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.41 cont(i)=FAIL cont(ii)=div stuck=1
+   000111110110101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=10.16 cont(i)=FAIL cont(ii)=div stuck=1
+   000111111100101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.10 cont(i)=FAIL cont(ii)=div stuck=1
+   001001001111011 S=15 K=8 D=26207 g=73 c=359 log2D=14.68 log2kappa1=6.19 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   001001010111111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.63 cont(i)=FAIL cont(ii)=div stuck=1
+   001001011101111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.02 cont(i)=FAIL cont(ii)=div stuck=1
+   001001011111011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=9.06 cont(i)=FAIL cont(ii)=div stuck=1
+   001001110011011 S=15 K=8 D=26207 g=359 c=73 log2D=14.68 log2kappa1=8.49 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   001001110101111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.41 cont(i)=FAIL cont(ii)=div stuck=1
+   001001110111011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=9.14 cont(i)=FAIL cont(ii)=div stuck=1
+   001001111101011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.70 cont(i)=FAIL cont(ii)=div stuck=1
+   001010011011111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=7.68 cont(i)=FAIL cont(ii)=div stuck=1
+   001010011110111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=9.72 cont(i)=FAIL cont(ii)=div stuck=1
+   001010011111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=7.68 cont(i)=FAIL cont(ii)=div stuck=1
+   001010110011111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=5.13 cont(i)=FAIL cont(ii)=div stuck=1
+   001010110110111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=5.13 cont(i)=FAIL cont(ii)=div stuck=1
+   001010110111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=7.75 cont(i)=FAIL cont(ii)=div stuck=1
+   001010111100111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   001010111101101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=10.08 cont(i)=FAIL cont(ii)=div stuck=1
+   001011010101111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.02 cont(i)=FAIL cont(ii)=div stuck=1
+   001011010111011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=7.18 cont(i)=FAIL cont(ii)=div stuck=1
+   001011011101011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.97 cont(i)=FAIL cont(ii)=div stuck=1
+   001011100110111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   001011100111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.41 cont(i)=FAIL cont(ii)=div stuck=1
+   001011101100111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=5.13 cont(i)=FAIL cont(ii)=div stuck=1
+   001011101101101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.97 cont(i)=FAIL cont(ii)=div stuck=1
+   001011110101011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=9.90 cont(i)=FAIL cont(ii)=div stuck=1
+   001011111001101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.05 cont(i)=FAIL cont(ii)=div stuck=1
+   001101001110111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=7.75 cont(i)=FAIL cont(ii)=div stuck=1
+   001101001111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.57 cont(i)=FAIL cont(ii)=div stuck=1
+   001101011010111 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   001101011011101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.85 cont(i)=FAIL cont(ii)=div stuck=1
+   001101011110101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.63 cont(i)=FAIL cont(ii)=div stuck=1
+   001101110011101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=5.78 cont(i)=FAIL cont(ii)=div stuck=1
+   001101110110101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=8.05 cont(i)=FAIL cont(ii)=div stuck=1
+   001110011101011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   001110100111101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=2.32 cont(i)=FAIL cont(ii)=div stuck=1
+   001110101101101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=5.13 cont(i)=FAIL cont(ii)=div stuck=1
+   001110110101011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.41 cont(i)=FAIL cont(ii)=div stuck=1
+   001111010110101 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=6.02 cont(i)=FAIL cont(ii)=div stuck=1
+   010101101101011 S=15 K=9 D=13085 g=5 c=2617 log2D=13.68 log2kappa1=2.32 cont(i)=FAIL cont(ii)=FAIL stuck=2
+   0000101101111111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.83 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0000101111110111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=10.36 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0000111110110111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.63 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0001011011101111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.26 cont(i)=FAIL cont(ii)=div stuck=1
+   0001100111011111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=7.95 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0001100111111101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=7.79 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0001101111011101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=10.36 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110011110111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.48 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110101011111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=3.70 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110101111101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=10.44 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110111100111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=3.70 cont(i)=FAIL cont(ii)=div stuck=1
+   0001110111110101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=11.34 cont(i)=FAIL cont(ii)=div stuck=1
+   0001111010110111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.65 cont(i)=FAIL cont(ii)=div stuck=1
+   0001111110011101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.58 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0001111111010101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.13 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0010011011011111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.22 cont(i)=FAIL cont(ii)=div stuck=1
+   0010011011111101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=10.18 cont(i)=FAIL cont(ii)=div stuck=1
+   0010011111101101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.65 cont(i)=FAIL cont(ii)=div stuck=1
+   0010101110110111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.91 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0010110010111111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.56 cont(i)=FAIL cont(ii)=div stuck=1
+   0010110011111011 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.48 cont(i)=FAIL cont(ii)=div stuck=1
+   0010110111001111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=6.02 cont(i)=FAIL cont(ii)=div stuck=1
+   0010110111101011 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=7.40 cont(i)=FAIL cont(ii)=div stuck=1
+   0010111010111011 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.65 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0010111101101101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=7.95 cont(i)=FAIL cont(ii)=div stuck=1
+   0011001101111011 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=6.51 cont(i)=FAIL cont(ii)=div stuck=1
+   0011001110101111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0011010011011111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=7.40 cont(i)=FAIL cont(ii)=div stuck=1
+   0011010011111101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.34 cont(i)=FAIL cont(ii)=div stuck=1
+   0011010111101101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=10.98 cont(i)=FAIL cont(ii)=div stuck=1
+   0011011010011111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.32 cont(i)=FAIL cont(ii)=div stuck=1
+   0011011010111101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=8.22 cont(i)=FAIL cont(ii)=div stuck=1
+   0011011011010111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=3.70 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0011101001111011 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=3.70 cont(i)=FAIL cont(ii)=div stuck=1
+   0011101010101111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=7.40 cont(i)=FAIL cont(ii)=div stuck=1
+   0011101101011011 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=3.70 cont(i)=FAIL cont(ii)=FAIL stuck=1
+   0011110111010101 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=9.43 cont(i)=FAIL cont(ii)=div stuck=1
+   0101011010110111 S=16 K=10 D=6487 g=13 c=499 log2D=12.66 log2kappa1=6.51 cont(i)=FAIL cont(ii)=FAIL stuck=1

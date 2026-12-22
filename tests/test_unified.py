@@ -12,6 +12,47 @@ def _paper(nid, title, text="", doi=None, src="corpus", date="1995", **kw):
     return record(src, nid, "work", "paper", trust="refereed", title=title, text=text, date=date, links=links, **kw)
 
 
+def _topic_index(tmp_path, records) :
+    b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
+    for r in records:
+        b.insert(r)
+    for i in range(20):  # other records, so that the query words are rare enough to carry a score
+        b.insert(_paper(f"F{i}", f"A. Other (2001) Filler {i}", "nothing to see " * 5))
+    b.stats = b.regroup()
+    b.close()
+    return tmp_path / "u.sqlite"
+
+
+def test_pa_pair_is_one_hit_and_ai_written_pages_stay_under_the_paper(tmp_path, monkeypatch):
+    """21 Dec: pa:sources/x and pa:formalizations/x, titled with the query's words, both outranked Wirsching 2003."""
+    title = "positive lower density collatz predecessors"
+    pages = [record("pa", f"{k}/{title.replace(' ', '-')}", "work", "webpage", trust="ai-written", local_only=True,
+                    title=title) for k in ("sources", "formalizations")]
+    paper = _paper("W", "G. Wirsching (2003) On positive predecessor density in 3n+1 dynamics",
+                   "Positive lower density of the collatz predecessors of a given number. " * 2)
+    paper["trust"] = "refereed"
+    path = _topic_index(tmp_path, [paper, *pages])
+    q = "Collatz positive lower density predecessors"
+    hits = U.local_search(q, 5, path=path)[0]
+    assert [h["id"] for h in hits] == ["corpus:W", "pa:formalizations/" + title.replace(" ", "-")]
+    assert hits[1]["also"] == ["pa:sources/" + title.replace(" ", "-")]
+    monkeypatch.setattr(U, "LOWTRUST_NEAR", 0.0)  # off: the page leads again (so the cap is what holds it)
+    assert U.local_search(q, 5, path=path)[0][0]["id"].startswith("pa:")
+
+
+def test_a_record_with_every_query_word_gets_the_coordination_bonus(tmp_path, monkeypatch):
+    """21 Dec: a title sharing "spectral radius" edged out the paper with all six words of the query."""
+    q = "Collatz-Wielandt formula tensor spectral radius"
+    path = _topic_index(tmp_path, [_paper("ALL", "A (2025) Tensors", "Collatz Wielandt formula tensor spectral radius"),
+                                   _paper("PART", "B (2026) Spectral radius", "Collatz Wielandt spectral radius")])
+    score = lambda: {h["id"]: h["score"] for h in U.local_search(q, 5, path=path)[0]}  # noqa: E731
+    on = score()
+    monkeypatch.setattr(U, "COORD", 0.0)
+    off = score()
+    assert on["corpus:ALL"] == pytest.approx(off["corpus:ALL"] * 1.02, rel=1e-3)
+    assert on["corpus:PART"] == off["corpus:PART"]
+
+
 @pytest.fixture
 def ix(tmp_path, monkeypatch):
     monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(tmp_path / "u.sqlite"))

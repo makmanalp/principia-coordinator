@@ -4,6 +4,9 @@ and a fate label evaluated on exact integers (negative integers too; T is never 
 A World is
   * a residue-class Map (presets collatz, 3x+d, 5x+1, ouroboros, matthews-example, planted3), plus
   * `overrides` {n: T(n)} (e.g. the planted persistent minimum T(5) := 10), plus
+  * `ray` m: T(m 2^a) = m 2^(a+1) for a >= 0 (the escape rays of CONTROLS.md, m = 5 or 20), plus
+  * `swap_from` y0: the planted odd orbit y' = (3y+1)/2 if y = 3 mod 4, (3y-1)/2 if y = 1 mod 4, from y0; T is
+    changed only at the points with y = 1 mod 4 (the sign of the 1 is flipped there), plus
   * `pow3_from` J: T(3^j) = 3^(j+1) for j >= J (the planted multiples-of-3 map of CONTROLS row 4).
 `pure` is True when there are no plants, so forced orbits on residue classes are exact symbolic proofs.
 
@@ -26,13 +29,16 @@ class World:
     CACHE_MAX = 1 << 19     # cycle_of memo entries kept (~50-100 MB); cleared when full, never grows past it
 
     def __init__(self, name, mp, overrides=None, pow3_from=None, scale=None, bits=256, max_steps=200000,
-                 cache_max=None):
+                 cache_max=None, ray=None, swap_from=None):
         self.name, self.map = name, mp
         self.overrides = dict(overrides or {})
         self.pow3_from = pow3_from
         self.scale = scale              # D for a 3x+D world (2-adic transfer x -> D x), else None
         self.bits, self.max_steps = bits, max_steps
-        self.pure = not self.overrides and pow3_from is None
+        self.ray, self.swap_from = ray, swap_from
+        self._swap = [swap_from] if swap_from else []   # planted orbit, grown on demand (strictly increasing)
+        self._swap_set = set(self._swap)
+        self.pure = not self.overrides and pow3_from is None and ray is None and swap_from is None
         self._cache = {}
         self.cache_max = self.CACHE_MAX if cache_max is None else cache_max
 
@@ -42,7 +48,19 @@ class World:
             return o
         if self.pow3_from is not None and n >= 3 ** self.pow3_from and _is_pow3(n):
             return 3 * n
+        if self.ray is not None and _on_ray(n, self.ray):
+            return 2 * n
+        if self.swap_from is not None and n % 4 == 1 and self._on_swap(n):
+            return (3 * n - 1) // 2
         return self.map.step(n)
+
+    def _on_swap(self, n: int) -> bool:
+        while self._swap[-1] < n:
+            y = self._swap[-1]
+            z = (3 * y + 1) // 2 if y % 4 == 3 else (3 * y - 1) // 2
+            self._swap.append(z)
+            self._swap_set.add(z)
+        return n in self._swap_set
 
     def iterate(self, n, k):
         for _ in range(k):
@@ -97,6 +115,14 @@ def _is_pow3(n):
     return n == 1
 
 
+def _on_ray(n: int, m: int) -> bool:
+    """n = m 2^a with a >= 0."""
+    if n <= 0 or n % m:
+        return False
+    q = n // m
+    return q & (q - 1) == 0
+
+
 class Label:
     """fate(n) for one label kind; call `lab(world, n)`."""
 
@@ -140,11 +166,13 @@ class Label:
 
 
 def make_world(spec):
-    """spec: {"map": {...maps config...}, "overrides": {n: Tn}, "pow3_from": J, "name": ...}."""
+    """spec: {"map": {...maps config...}, "overrides": {n: Tn}, "pow3_from": J, "ray": m, "swap_from": y0, "name": ...}."""
     mp = maps.from_config(spec.get("map"))
     ov = {int(k): int(v) for k, v in (spec.get("overrides") or {}).items()}
     d = None
     m = spec.get("map") or {}
-    if m.get("preset", "collatz") in ("collatz", "3x+d") and not ov and spec.get("pow3_from") is None:
+    if m.get("preset", "collatz") in ("collatz", "3x+d") and not ov and all(
+        spec.get(k) is None for k in ("pow3_from", "ray", "swap_from")):
         d = m.get("d", 1)
-    return World(spec.get("name", mp.name), mp, ov, spec.get("pow3_from"), scale=d)
+    return World(spec.get("name", mp.name), mp, ov, spec.get("pow3_from"), scale=d,
+                 ray=spec.get("ray"), swap_from=spec.get("swap_from"))

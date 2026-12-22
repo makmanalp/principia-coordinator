@@ -1596,3 +1596,15 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-doi-10-5281-zenodo-25438707 | Hong, C. M. (2026) How Many Least Periods Can Collatz Cycles Have?; doi:10.5281/zenodo.25438707 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7252979864 | Eason Liu (2026) Partial Results and Structural Investigations on the Collatz Conjecture: An AI-Driven Research Project; doi:10.5281/zenodo.25401947 [corpus snowball, abstract-level only] | yes | stub |
 | oa-doi-10-5281-zenodo-25467065 | Ruiz Castillo, Juan Carlos (2026) Principio de saturación aritmética y rigidez de retornos en la dinámica de Collatz; doi:10.5281/zenodo.25467065 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-math-0403046 | Bugeaud, Mignotte, Siksek (2006) Classical and modular approaches to exponential Diophantine equations I. Fibonacci and Lucas perfect powers, Ann. Math. 163; arXiv math/0403046 | yes | stub |
+| oa-w7166569991 | Xinjun Wang (2026) NON-EXISTENCE OF COLLATZ m-CYCLES FOR m ≤ 95; doi:10.5281/zenodo.21017295 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w341217025 | Leopold Flatto, Jeffrey C. Lagarias, Andrew D. Pollington (1995) On the range of fractional parts {ξ(p/q)ⁿ}; doi:10.4064/aa-70-2-125-147 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1609.07802 | Pablo Shmerkin (2019) On Furstenberg's intersection conjecture, self-similar measures, and the $L^q$ norms of convolutions; arXiv:1609.07802 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2008102779 | Artūras Dubickas (2009) Powers of a rational number modulo 1 cannot lie in a small interval; doi:10.4064/aa137-3-4 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7221140704 | Rohit Kumar Jha (2026) Rational approximation to log₂ 3; doi:10.5281/zenodo.23256300 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2123584791 | Andrew M. Odlyzko, Herbert S. Wilf (1991) Functional iteration and the Josephus problem; doi:10.1017/s0017089500008272 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1609.08053 | Meng Wu (2019) A proof of Furstenberg's conjecture on the intersections of $\times p$- and $\times q$-invariant sets; arXiv:1609.08053 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w2084372123 | Alexandre Erëmenko, Mikhail Lyubich (1992) Dynamical properties of some classes of entire functions; doi:10.5802/aif.1318 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1510.00279 | Yann Bugeaud, Dong Han Kim (2018) A new complexity function, repetitions in Sturmian words, and irrationality exponents of Sturmian numbers; arXiv:1510.00279 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-math_0412373 | Laurent Bartholdi, André G. Henriques, Volodymyr V. Nekrashevych (2006) Automata, groups, limit spaces, and tilings; arXiv:math/0412373 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-2611.39117 | Gregory V. Chudnovsky, David V. Chudnovsky (2026) Linear forms in logarithms of algebraic numbers and the rank of conjugate tuples; arXiv:2611.39117 [corpus snowball, abstract-level only] | yes | stub |

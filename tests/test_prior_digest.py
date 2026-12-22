@@ -2,7 +2,16 @@
 
 import json
 
+import pytest
+
 from principia import prior_digest as pd
+
+
+@pytest.fixture(autouse=True)
+def _state_in_tmp(tmp_path, monkeypatch):
+    """nightly() without a state_path writes prior_digest_last.json next to STATE: never into the repo's log/."""
+    monkeypatch.setattr(pd, "STATE", tmp_path / "state" / "prior_digest.json")
+    (tmp_path / "state").mkdir()
 
 
 def rec(key, title, abstract="The Collatz map and its stopping time."):
@@ -94,3 +103,4 @@ def test_a_failing_half_is_reported_not_raised(tmp_path):
 
     ok, line = pd.nightly(tmp_path, [], "2026-12-19", note_fn=boom, rank=lambda t: [])
     assert not ok and "notes half" in line and (tmp_path / pd.OUT_NAME).exists()
+    assert (tmp_path / "state" / "prior_digest_last.json").exists()  # not the repo's log/

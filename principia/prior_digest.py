@@ -175,6 +175,23 @@ def write(path: Path, today: str, section: str) -> None:
     path.write_text(HEAD + body.rstrip("\n") + "\n", encoding="utf-8")
 
 
+def put_section(path: Path, today: str, block: str, title: str) -> None:
+    """Append `block` (starting with `### <title>`) to tonight's section of PRIOR-NEW.md, creating the section when
+    there is none; an earlier block of the same title and night is replaced."""
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    head = f"## {today}\n"
+    i = text.find(head)
+    if i < 0:
+        write(path, today, head + "\n" + block)
+        return
+    j = text.find("\n## ", i + len(head))
+    j = len(text) if j < 0 else j + 1
+    drop = rf"(?s)### {re.escape(title)}.*?(?=\n### |\Z)"
+    sec = re.sub(drop, "", text[i:j]).rstrip("\n")
+    new = sec + "\n\n" + block.rstrip("\n") + "\n\n"
+    path.write_text(text[:i] + new + text[j:].lstrip("\n"), encoding="utf-8")
+
+
 def nightly(
     corpus_dir: Path,
     new_keys: list[str],
