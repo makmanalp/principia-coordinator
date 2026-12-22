@@ -499,6 +499,12 @@ def resolve(ident):
             v = re.sub(r"v\d+$", "", (r.get(f) or "").lower()) if f == "arxiv" else (r.get(f) or "").lower()
             if v and v == x:
                 return r
+    from principia import id_aliases, idents
+
+    pid = id_aliases.parse_hexagon(ident) or idents.parse(ident)
+    for key in id_aliases.keys_for(*pid, direct=False) if pid else []:
+        if key in rows:
+            return rows[key]
     return None
 
 

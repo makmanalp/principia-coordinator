@@ -63,3 +63,5 @@ Append dated, one-line facts with numbers and ids; the other Claude session fold
 - 2026-12-22 ~03:00 UTC: cap hit: TriplingResonantPhaseThreeMinusEightZero 12.5 GB private at 123 s (killed); a second heavy family besides OneFamilyPaper*/Row224.
 - 2026-12-22 ~03:00 UTC: build server refuses direct 'import Erdos1135...' in submissions; workaround import Collatz.Ledger.MazurPredecessorDensity (re-exports the port). Our local lean exact allows Erdos1135. imports: mismatch to note.
 - 2026-12-22 03:12 UTC: queue stuck again: oldest check waiting 60 min, 18 waiting, 6 running, server online (same shape as 02:12; none ours). Likely why jtsonis's TaoFineScaleTransfer landing hasn't shown.
+- 2026-12-22 ~04:00 UTC: cap hit: RowZeroBallotBand 12.8 GB private at 38 s. Rate has dropped to ~115 modules / 25 min (Registry census + Power tables at 80-165 s each); ~1,150 of the ATG closure left.
+- 2026-12-22 ~04:05 UTC: NB the laptop is in macOS Low Power Mode during leanC2 (user); per-module seconds tonight are inflated vs normal, don't use them as baseline runner timings without that caveat.

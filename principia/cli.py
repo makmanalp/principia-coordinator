@@ -200,7 +200,8 @@ def main(argv=None):
         sys.exit("usage: principia lib add <key> <pdf> [citation] | lib ocr <key> | lib render <pdf|key> --pages 3,5-7")
     if cmd == "checkpoint":
         keep = ["work", "docs", "NOTES.md", "README.md", "AGENTS.md", "CLAUDE.md", "WORKER.md", "COORDINATOR.md", "log/active.md",
-                "log/backlog.json", "log/lines.json", "log/restart_note.md", "log/skip_parts.txt", "log/watch.json",
+                "log/backlog.json", "log/lines.json", "log/restart_note.md", "log/skip_parts.txt", "log/skip_rules.json",
+                "log/watch.json",
                 "log/workers.jsonl", "log/predictions.jsonl"]
         root = str(paths.ROOT)
         subprocess.call(["git", "-C", root, "add", "--", *[k for k in keep if (paths.ROOT / k).exists()]])

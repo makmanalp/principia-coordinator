@@ -14,7 +14,7 @@ Usage: principia chatwatch [--every 5] [--max 30]   (old path: python3 -I tools/
 """
 import json, re, signal, sys, time, datetime
 
-from principia import api, config, paths
+from principia import api, config, partwatch, paths
 from principia.litkit import curie
 
 STATE = str(paths.WATCH_STATE)
@@ -70,6 +70,11 @@ def our_refs():
 
 
 OURS = our_refs() if paths.NOTES_MD.exists() else set()
+
+
+def cited(body):
+    """Our ids named in a chat post; a part id counts only if the part is really ours."""
+    return sorted(r for r in OURS if r in body and (not partwatch.PART_ID.match(r) or partwatch.part_is_ours(r)))
 def me():
     return config.get().user
 
@@ -110,7 +115,7 @@ def check(state):
                 if not (human or mention or maint or steer):
                     if who != user:  # everything else goes to the digest, shown on the next exit
                         flag = " [@everyone]" if "@everyone" in body else ""
-                        hits = sorted(r for r in OURS if r in body)
+                        hits = cited(body)
                         if hits:
                             flag += " [cites our log: " + ", ".join(hits[:4]) + "]"
                         line = f"{ts(at)} {who}{flag}: {' '.join(body.split())[:240]}"
@@ -209,7 +214,7 @@ def scan_threads(state):
                 DIGEST.append(line)
                 _digest_append(line)
                 continue
-            hits = sorted(r for r in OURS if r in body)
+            hits = cited(body)
             if hits:
                 line = (f"{ts(m['created_at'])} [thread: {t['topic'][:50]}] {who} [cites our log: "
                         f"{', '.join(hits[:4])}]: {' '.join(body.split())[:200]}")

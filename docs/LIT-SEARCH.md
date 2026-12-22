@@ -396,6 +396,8 @@ By group (MRR rrf / fit): classic .470 / .452, judged .875 / .875, Lean .606 / .
 
 Exact per-field BM25F, BM25+, BM25L and tf-idf in SQL (`principia/bm25f.py`, #302, switch `PRINCIPIA_BM25F`) did not beat FTS5's weighted `bm25()` on the eval and cost 2-5x per query; deleted with its `bf_len` / `bf_stat` tables (an older index may still hold them; they are unused). The code is in git history (before the #351 commit).
 
+**Id aliases (#485).** An id lookup (`lit local <id>`, `corpus` refs/cites) finds a record by any id of the work, not only the one the record stores: Zenodo concept and version DOIs (`zenodo:N` too), its DOI on another repository (SSRN, preprints.org, figshare), its arXiv id, and `hexagon:2612.00599` / `Hexagon 2612.00599` / the bare number. The table is `work/lit/id-aliases.tsv` (tracked, read at lookup time, no index rebuild), built from OpenAlex `doi` / `ids.arxiv` / `locations` for every corpus W id by `python -m principia.id_aliases --write` (about 60 batched calls, 0.5 s apart; a soft step of the nightly refresh). An alias claimed by two works, or owned by another corpus record, is left out. Works without an OpenAlex W id have no aliases.
+
 ## Fresh clone: the public snapshot
 
 A fresh clone has no `unified.sqlite`. The first `./p lit local` / `lit corpus` / `lit index` downloads the public

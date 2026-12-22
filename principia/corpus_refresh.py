@@ -398,6 +398,12 @@ def s_missing(ctx):
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "written") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
 
 
+def s_aliases(ctx):
+    """Rebuild work/lit/id-aliases.tsv (principia/id_aliases.py): the other ids of the corpus works, from OpenAlex."""
+    rc, out = ctx.run([sys.executable, "-m", "principia.id_aliases", "--write"], ctx.root)
+    return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "written") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
+
+
 def s_unified(ctx):
     rc, out = ctx.run([str(ctx.root / "p"), "lit", "index", "--build"], ctx.root)
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
@@ -536,6 +542,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
             step(ctx, "fts", s_fts, hard=False)
             step(ctx, "parts", s_parts, hard=False)
             step(ctx, "missing", s_missing, hard=False)
+            step(ctx, "aliases", s_aliases, hard=False)
             if step(ctx, "unified", s_unified, hard=False):
                 step(ctx, "history", s_history, hard=False)
                 step(ctx, "prior_digest", s_prior_digest, hard=False)
@@ -544,7 +551,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 step(ctx, "tagged", s_tagged, hard=False)
                 step(ctx, "fringe_review", s_fringe_review, hard=False)
         else:
-            for n in ("fts", "parts", "missing", "unified", "history", "prior_digest", "rediscovery", "lts_watch", "tagged", "fringe_review"):
+            for n in ("fts", "parts", "missing", "aliases", "unified", "history", "prior_digest", "rediscovery", "lts_watch", "tagged", "fringe_review"):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
         summary["installed"] = installed

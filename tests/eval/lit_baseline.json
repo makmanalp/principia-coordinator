@@ -1,6 +1,41 @@
 {
 "n": 10,
 "rows": {
+"local:103e8dc48a": {
+"rank": 1,
+"scope": "local",
+"query": "10.5281/zenodo.21017296"
+},
+"local:e6ccc2c785": {
+"rank": 1,
+"scope": "local",
+"query": "doi:10.5281/zenodo.23256301"
+},
+"local:981a4c473b": {
+"rank": 1,
+"scope": "local",
+"query": "10.5281/zenodo.23748154"
+},
+"local:29411871d4": {
+"rank": 1,
+"scope": "local",
+"query": "10.5281/zenodo.22871622"
+},
+"local:7c871a3a59": {
+"rank": 1,
+"scope": "local",
+"query": "2612.00599"
+},
+"local:32e7dc34a1": {
+"rank": 1,
+"scope": "local",
+"query": "hexagon:2610.00249"
+},
+"local:880e56461d": {
+"rank": 1,
+"scope": "local",
+"query": "2303.03203"
+},
 "aac:1433cb2827": {
 "rank": 1,
 "scope": "aac",

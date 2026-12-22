@@ -34,7 +34,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import flags, idents, paths, textfold
+from principia import flags, id_aliases, idents, paths, textfold
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
@@ -1626,6 +1626,11 @@ class Index:
         if scheme == "lean" and not rows:
             rows = list(self.db.execute("SELECT r.* FROM idmap m JOIN records r ON r.id=m.rid WHERE m.scheme='lean' AND "
                                         "m.value LIKE ? LIMIT ?", ("%." + value, limit)))
+        # other ids of the same work (Zenodo version DOI, Hexagon id, ...): work/lit/id-aliases.tsv (#485)
+        for key in id_aliases.keys_for(scheme, value, direct=bool(rows)):
+            found = self.db.execute("SELECT * FROM records WHERE id=?", ("corpus:" + key,)).fetchone()
+            if found is not None and all(r["id"] != found["id"] for r in rows):
+                rows.append(found)
         pre = {"openalex": "oa"}.get(scheme, scheme)
         refs = [] if not mentions else list(self.db.execute("SELECT r.*, l.rel AS rel FROM links l JOIN records r ON r.id=l.src WHERE l.dst IN (?,?) "
                                     "LIMIT ?", (f"{scheme}:{value}", f"{pre}:{value}", limit)))
@@ -2156,7 +2161,9 @@ def local_search(q, n=8, filters=None, path=None):
     ix = Index(path)
     try:
         hits = []
-        pid = idents.parse(q)
+        pid = idents.parse(q) or id_aliases.parse_hexagon(q)
+        if pid and pid[0] == "hexagon" and not ix.lookup(*pid, limit=1):
+            pid = None  # a Hexagon id we don't hold: ordinary search still finds the notes naming it
         if pid:  # intent "id": the id map only; records that merely mention the id (memos, notes) follow only when nothing holds it
             hits = ix.lookup(*pid, limit=n, mentions=False) or ix.lookup(*pid, limit=n)
         elif re.fullmatch(r"[A-Z][\w']*(?:\.[\w']+)*", q.strip()) and ("." in q or re.search(r"[a-z][A-Z]", q)):

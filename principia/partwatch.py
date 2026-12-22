@@ -23,6 +23,8 @@ Cheapest poll (11 Dec): GET /api/collatz/changes?since=<ms> lists only the parts
 ...&since=` request (per-part lookup if missing); unchanged parts are carried over from state. The server's
 next_since is kept in state as "_since". Falls back to the compact list on any error, when there is no
 "_since" yet, or when it is older than 6 h. `--test` also checks the changes path against the full list.
+Skip rules (log/skip_rules.json, a list of {"name", "author", "title_prefix": [...]}): parts with that title
+prefix created by that author are never actionable or listed, only counted ("skipped N <name> parts").
 """
 import io
 import pathlib
@@ -126,9 +128,45 @@ def fetch(state=None):
         return fetch_full()
 
 
+ASKED_BY = re.compile(r"\(Asked for by @([\w-]+) via ")  # the server's trailer on delegated parts
+
+
+def part_creator(p):
+    """Who asked for this part (delegated parts only; None for maintainer parts and slim carried-over ones)."""
+    m = ASKED_BY.search(str(p.get("goal") or ""))
+    return m.group(1) if m else None
+
+
+def load_rules():
+    """Silent-skip rules from log/skip_rules.json; a missing file means none, a broken one is reported."""
+    try:
+        with open(paths.SKIP_RULES) as f:
+            rules = json.load(f)
+        return [(r["name"], r["author"].lower(), tuple(r["title_prefix"])) for r in rules]
+    except FileNotFoundError:
+        return []
+    except Exception as e:  # noqa: BLE001  (a typo in the data file must not stop the watcher)
+        print(f"PARTWATCH {now()}: skip rules unreadable, none applied: {e}")
+        return []
+
+
+def match_rule(p, rules):
+    """Name of the first rule matching this part's title prefix and author (creator, else holder)."""
+    who = str(part_creator(p) or p.get("holder") or "").lower()
+    title = p.get("title") or ""
+    return next((name for name, author, prefixes in rules if who == author and title.startswith(prefixes)), None)
+
+
+def skip_report(counts):
+    """One line per rule; deliberately not prefixed PARTWATCH, so watchd passes it on."""
+    for name, n in sorted(counts.items()):
+        print(f"skipped {n} {name} part{'s' if n != 1 else ''}")
+    counts.clear()
+
+
 def slim(p):
     if p.get("_slim"):  # carried over from state by the compact fetch
-        return {k: p.get(k) for k in ("s", "h", "t", "f", "pos")}
+        return {k: p.get(k) for k in ("s", "h", "t", "f", "pos", "r") if k != "r" or p.get(k)}
     st = p.get("steer") or ""
     flag = "lowered" if re.match(r"\s*(critic[^:]*:\s*)?lowered\b", st.lower()) else ("paused" if re.match(r"\s*(critic[^:]*:\s*)?(paused|retired)\b", st.lower()) else "")
     goal = (p.get("goal") or "").lower()
@@ -153,6 +191,8 @@ def our_ids():
 
 
 NOTE_ID = re.compile(rf"^{curie.NOTE_ID}$")
+PART_ID = re.compile(rf"^{curie.PART_ID}$")
+_OWNER_MEMO = {}  # part id -> ours, for this process (undecided-for-good answers are re-read next run)
 
 
 def _authors_path():
@@ -181,12 +221,47 @@ def note_author(nid):
     return a
 
 
+def _is_me(user):
+    return bool(user) and str(user).lstrip("@").lower() == str(config.get().user).lstrip("@").lower()
+
+
+def part_is_ours(pid):
+    """A part is ours if we asked for it (delegated) or it is marked done by us; holding a seat on a
+    shared part is not ownership (m-f3191c395625 is a maintainer's, with many workers). Cached in
+    log/part_owners.json once the answer cannot change. False when it can't be determined."""
+    path = paths.LOG / "part_owners.json"
+    try:
+        with open(path) as f:
+            cache = json.load(f)
+    except Exception:
+        cache = {}
+    if pid in cache:
+        return cache[pid]
+    if pid in _OWNER_MEMO:
+        return _OWNER_MEMO[pid]
+    try:
+        p = api.part(pid)
+        creator, done_by = part_creator(p), p.get("done_by")
+    except Exception:
+        return False
+    ours = _is_me(creator) or _is_me(done_by)
+    _OWNER_MEMO[pid] = ours
+    if ours or p.get("status") == "done":
+        cache[pid] = ours
+        try:
+            paths.write_json(path, cache)
+        except Exception:
+            pass
+    return ours
+
+
 def is_ours(i):
-    """Non-note ids (parts, landed files) are taken as ours; a note id only if its author is us."""
+    """A note id is ours if we wrote it, a part id per part_is_ours; anything else (landed files) is ours."""
+    if PART_ID.match(i):
+        return part_is_ours(i)
     if not NOTE_ID.match(i):
         return True
-    a = note_author(i)
-    return bool(a) and a.lstrip("@").lower() == str(config.get().user).lstrip("@").lower()
+    return _is_me(note_author(i))
 
 
 def pickup(p, ours):
@@ -202,7 +277,11 @@ def arg(name, default):
     return float(ARGV[ARGV.index(name) + 1]) if name in ARGV else default
 
 
+SKIPPED = {}  # rule name -> parts newly skipped in this run
+
+
 def _on_term(*_):
+    skip_report(SKIPPED)
     print(f"PARTWATCH {now()}: stopped (other watcher fired); see log/parts_changes.log")
     sys.exit(0)
 
@@ -224,6 +303,8 @@ def main(argv=None):
     FULL_AT[0] = state.pop("_full_at", 0.0)
     FORCE_FULL[0] = time.time() - FULL_AT[0] > FULL_EVERY_S
     start, polls, changes, actionable = time.time(), 0, 0, []
+    rules = load_rules()
+    SKIPPED.clear()
     last_event = 0.0  # adaptive burst: poll every 30 s for 8 min after any NEW/FREED/DONE/TAKEN
     while True:
         try:
@@ -239,18 +320,29 @@ def main(argv=None):
                 if gone:
                     print(f"PARTWATCH {now()}: full refresh pruned {len(gone)} stale part(s) from the state")
             cur = {p["id"]: slim(p) for p in parts}
-            lines = []
+            lines, hidden = [], set()  # hidden: indices of lines about rule-skipped parts
             ours = our_ids()
             byid = {p["id"]: p for p in parts}
+            for pid, c in cur.items():
+                rule = c.get("r") or (state.get(pid) or {}).get("r")
+                if not byid[pid].get("_slim"):
+                    rule = match_rule(byid[pid], rules) or rule
+                if rule and any(rule == name for name, _, _ in rules):
+                    c["r"] = rule
+                else:
+                    c.pop("r", None)  # the rule was removed from the data file
             if state:  # skip diff on the very first run (baseline)
                 for pid, c in cur.items():
                     o = state.get(pid)
+                    n0, skipped = len(lines), c.get("r")
                     if o is None:
                         lines.append(f"NEW    {pid} [{c['s']}{' by '+c['h'] if c['h'] else ''}{' '+c['f'] if c['f'] else ''}] {c['t']}")
                         hit = pickup(byid.get(pid, {}), ours)
                         if hit:
                             lines.append(f"PICKUP {pid} cites our {', '.join(hit[:4])}: {c['t']}")
-                        if c["s"] == "open" and not c["f"]:
+                        if skipped:
+                            SKIPPED[skipped] = SKIPPED.get(skipped, 0) + 1
+                        elif c["s"] == "open" and not c["f"]:
                             actionable.append(pid)
                     elif o["s"] != c["s"] or o.get("h") != c.get("h"):
                         if o["s"] == "open" and c["s"] == "held":
@@ -259,12 +351,14 @@ def main(argv=None):
                             lines.append(f"TAKEN  {pid} by {c['h']}{dur}: {c['t']}")
                         elif o["s"] == "held" and c["s"] == "open":
                             lines.append(f"FREED  {pid} (was {o.get('h')}){' '+c['f'] if c['f'] else ''}: {c['t']}")
-                            if not c["f"] and o.get("h") != config.get().user:  # ignore parts we released ourselves
+                            if not c["f"] and not skipped and o.get("h") != config.get().user:  # ignore parts we released ourselves
                                 actionable.append(pid)
                         elif c["s"] == "done":
                             lines.append(f"DONE   {pid} by {c.get('h') or o.get('h')}: {c['t']}")
                         else:
                             lines.append(f"CHANGE {pid} {o['s']}/{o.get('h')} -> {c['s']}/{c.get('h')}: {c['t']}")
+                    if skipped:
+                        hidden.update(range(n0, len(lines)))
             for pid, c in cur.items():
                 if c["s"] == "open":
                     first_seen_open.setdefault(pid, time.time())
@@ -287,12 +381,14 @@ def main(argv=None):
             actionable = [a for a in actionable if a not in skip]
             if actionable:
                 print(f"PARTWATCH {now()}: actionable open part(s): {', '.join(actionable)}")
-                print("\n".join(lines))
+                print("\n".join(l for i, l in enumerate(lines) if i not in hidden))
+                skip_report(SKIPPED)
                 return
         if time.time() - start >= mx * 60:
             nopen = sum(1 for c in state.values() if isinstance(c, dict) and c.get("s") == "open")
             print(f"PARTWATCH {now()}: looked {polls}x at {len(state)} parts ({nopen} open); "
                   f"{changes} change(s) logged to log/parts_changes.log; nothing actionable")
+            skip_report(SKIPPED)
             return
         time.sleep(30 if (time.time() - last_event < 480 and free_slots()) else every * 60)
 

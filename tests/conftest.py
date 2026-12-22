@@ -153,7 +153,7 @@ def _isolate_ext_snapshots(tmp_path, monkeypatch):
 CATEGORIES = {
     "lit": "test_aac test_atlas test_card_lane test_cards test_credibility test_idents test_internal_prior test_lit test_lit_fanout test_lit_sources test_lit_audit test_lit_eval test_lit_baseline "
            "test_lit_slow test_lit_snapshot test_lit_fm test_lit_tooling test_lit_ux test_litsrc test_prior_sweep test_prior_precision test_lit_all_replay "
-           "test_stacks test_unified test_unified_links test_unified_export test_index_release test_update_check test_unified_parts test_search_ops test_lit_queryops test_intent test_dataset test_export_stubs test_flags test_snapshot_db test_data_root test_stale_index_notice test_litkit_boundary test_curie test_cids test_works test_zenodo_links test_works_search test_concepts test_rstation test_erdosai test_partstubs test_oeisidx test_rediscovery test_rediscovery_step2 test_ghpoll test_missing",
+           "test_stacks test_unified test_unified_links test_unified_export test_index_release test_update_check test_unified_parts test_search_ops test_lit_queryops test_intent test_dataset test_export_stubs test_flags test_snapshot_db test_data_root test_stale_index_notice test_litkit_boundary test_curie test_cids test_works test_zenodo_links test_id_aliases test_works_search test_concepts test_rstation test_erdosai test_partstubs test_oeisidx test_rediscovery test_rediscovery_step2 test_ghpoll test_missing",
     "corpus": "test_lit_corpus test_latex_stmts test_lit_eval2 test_fresh_digest test_fresh_sources test_corpus_refresh test_prior_digest test_tagged_post test_lts_watch test_record_history test_corpus_seed test_fringe test_library_link test_librender",
     "kg": "test_kg_outreach test_kg_outside_authors",
     "graph": "test_graphwalk",
@@ -161,7 +161,7 @@ CATEGORIES = {
     "affine": "test_affine test_affine_controls test_affine_maps test_affine_pairs test_affine_sieve "
               "test_affine_ternary test_affine_ternary_paired",
     "controls": "test_controls test_controls_check test_controls_mapred",
-    "watch": "test_watch test_watchd test_watchd_health test_partwatch_prune test_waitland",
+    "watch": "test_watch test_watchd test_watchd_health test_partwatch_prune test_partwatch_skip test_waitland",
     "backlog": "test_stores",
     "notes": "test_notecheck test_parsers test_notetop test_notefetch_errata test_p221_witness",
     "api": "test_core test_endpoints test_network",
