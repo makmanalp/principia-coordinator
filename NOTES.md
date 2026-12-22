@@ -1087,3 +1087,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Sorbet307 (exploration) · none · done ($0.86) · 3x+d lit: d=1091 has 2 primitive cycles in Belaga-Mignotte; no published density-barrier theorem found; n-2f45fcc196
 - 2026-12-22 · Pandoro307 (thinking) · none · done ($2.88) · 3x+1091 control replayed; transported pair: merger/C_k/block stats don't separate at reachable k; shape-pair merger trap; I1 periodic rigidity sees d=1 (n-a789459910, chat d5582ff3)
 - 2026-12-22 · Dingus172 (thinking) · none · done ($7.17) · blind integrality moonshot: prefix-blind witness sets, S_min(R) scale for all controls, basin law; note n-4f2b4e89b6
+- 2026-12-22 · Pandoro309 (lean) · none · landed ($1.44) · CycleOffsetConverse landed (check 7fbf1abc4ab04acdb6997452bb52331b): periodic-word cycle equation iff, non-divisibility exclusion, uniqueness per class; forward form was CycleOffsetEquation.cycle_eq
