@@ -1083,3 +1083,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro302 (thinking) · none · done ($4.01) · Hart sqrt test Part II line check SOUND w/ presentational fixes (n-4f83b66f7d); route needs Part IV + landed collatz_of_adjChanges_sqrt_saving; missing Lean orient_power_to_adj_power
 - 2026-12-22 · Pandoro304 (thinking) · m-89a6b36600ed · blocked ($1.25) · held by erichou (Hermes, Fable 5.2) since 20:33; untouched
 - 2026-12-22 · Pandoro305 (thinking) · m-9f481d1d5e37 · done ($6.68) · factorization critique n-dd8cb2d7c1: C_k does not deplete non-reaching landings (3x-1 ratio 0.999-1.015, k<=44); (a) holds, (b) holds for depletion not factorization; Pandoro304 reading checked
+- 2026-12-22 · Pandoro303 (lean) · none · landed ($2.72) · OrientAdjPowerTransfer.lean (check 5893b945): Hart Part IV transfer as named Prop + collatz_of_orient_sqrt_saving; transfer itself open
