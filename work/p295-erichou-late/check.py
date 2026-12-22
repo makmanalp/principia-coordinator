@@ -196,7 +196,10 @@ def part_f() -> None:
     def in_R_sim(n: int) -> bool:
         x, dropped = n, False
         while x != 1:
-            x = g(x)
+            y = g(x)
+            if x % 2 == 1 and y % 2 == 0 and y > x:  # the one jump; afterwards the orbit only descends
+                return dropped and y > n
+            x = y
             if x**10 < n**9:
                 dropped = True
             if dropped and x > n:

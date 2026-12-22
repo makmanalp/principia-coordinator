@@ -253,3 +253,29 @@ def dev_hooks(argv: list[str]) -> int:
         cwd=paths.ROOT,
         env=os.environ,
     )
+
+
+# ---------------------------------------------------------------- browser
+
+
+@command(
+    "browser path",
+    help="print the headless browser used for page checks",
+    example="./p browser path",
+)
+def browser_path(argv: list[str]) -> int:
+    from principia import browser
+
+    return browser.main(["path", *argv])
+
+
+@command(
+    "browser shot",
+    help="screenshot a URL or file, 1280x720, throwaway profile",
+    example="./p browser shot work/viz-ideas/index.html /tmp/shot.png",
+    passthrough_help=True,
+)
+def browser_shot(argv: list[str]) -> int:
+    from principia import browser
+
+    return browser.main(["shot", *argv])

@@ -1,0 +1,31 @@
+A: guard constants (arms z = 2^a n + 1, z + 1)
+   a   lambda_a     lambda'_a    two-arm g>=   one-arm (z) g>=
+    3  1.125  0.375  0.000000  0.250000   (exact 9/8, 3/8, g2 = 0)
+    5  0.84375  0.28125  0.250000  0.437500   (exact 27/32, 9/32, g2 = 1/4)
+    7  0.632812  0.210938  0.437500  0.578125   (exact 81/128, 27/128, g2 = 7/16)
+    9  0.474609  0.158203  0.578125  0.683594   (exact 243/512, 81/512, g2 = 37/64)
+   15  0.200226  0.0667419  0.822021  0.866516
+   31  0.0200452  0.00668173  0.982182  0.986637
+  127  2.01814e-08  6.72713e-09  1.000000  1.000000
+B: exhaustive guarded fraction, a = 7, bound two-arm 0.4375
+   s= 0 d= 7  guarded 1.000000  ok
+   s= 1 d= 8  guarded 1.000000  ok
+   s= 2 d= 9  guarded 1.000000  ok
+   s= 3 d=10  guarded 0.875000  ok
+   s= 4 d=11  guarded 0.875000  ok
+   s= 5 d=12  guarded 0.750000  ok
+   s= 6 d=13  guarded 0.750000  ok
+   s= 7 d=14  guarded 0.750000  ok
+   s= 8 d=15  guarded 0.699219  ok
+   s= 9 d=16  guarded 0.699219  ok
+   s=10 d=17  guarded 0.699219  ok
+   s=11 d=18  guarded 0.673828  ok
+   s=12 d=19  guarded 0.673828  ok
+   s=13 d=20  guarded 0.644043  ok
+   s=14 d=21  guarded 0.644043  ok
+   s=15 d=22  guarded 0.644043  ok
+   s=16 d=23  guarded 0.629074  ok
+   s=17 d=24  guarded 0.629074  ok
+   s=18 d=25  guarded 0.629074  ok
+C: mutated bound 1 - lambda'_a/(3/2) = 0.8594: REJECTED, witness s=5 guarded 0.750000 < 0.8594
+P: planted3, a = 7, d = 19: pairs 12288, arm in D 0.6667, guarded 0.2246, guarded with arm in D 0

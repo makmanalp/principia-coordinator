@@ -22,7 +22,15 @@ Audit of @erichou's team's [n-fee940505f](https://principia-math.com/projects/21
 - **Side corollary:** the proof is fine (W1 at $X=n^{1+\epsilon}$ before $\tau_{0.99}$, $R(0.99,1+\epsilon)$ after). We did not check its novelty.
 
 ## 4. Finite checks and controls (Computed, stdlib, `work/p295-erichou-late/check.py`; not proofs)
-CHECKTABLE
+| check | bounds | result |
+|---|---|---|
+| Doob, odd starts: $\Pr(\max_{i\le16}\lambda_i\ge t)$ | block of $2^{17}$ odd $n$ from $2^{40}+1$, exhaustive | $t=1.5,2,4$: 1.000, 0.626, 0.252; these exceed $1/t$ (**fix 1 witness**) and stay within $3/(2t)$ |
+| (W1), $\Pr(\exists i\le16: T^i(n)>X)$ | same block, $X/n_{\max}=2..256$ | 0.626 down to 0.00012; within the note's bound and the corrected one |
+| $\max_{i\le20}\mathbb E\sqrt{r_i+1}$, fair bits | exact, all words | 2.07 (2.09 with the first bit odd), below the 5.2 used |
+| stage-m inclusion on the (W2) event | scaled $\alpha=1.25$, all odd $N'\in[2^{16},2^{20}]$, two $X$ | **0 violations**. Broken input (drop (W2)): 7138 pairs exceed after step $s$, first $N'=65827$, $X=2^{18}$, step 51 > 17 |
+| exponents of §3 | $\theta=0.01..0.99$, $\alpha=1.001$ | 99/99 hold |
+| $R(0.9,1)$ share, 3000 samples | odd $n\in[2^k,2^{k+1})$ | 3x+1: 0.123 ($k=24$), 0.022 ($k=48$); 3x+5: 0.130, 0.018. Matches the note's .114/.022 and .118/.022 |
+| **control toy** $g$: odd $n\mapsto n-2$, special odd $2^{2^j}+1\mapsto2^{2^{j+2}}$ (even), even $n\mapsto n-2$ | analytic, plus simulation for $n\le4000$ | all orbits bounded ($D=\emptyset$). (T) and (1.19) hold at every scale with no special in $(x,x^{\alpha^2}]$. $n\in R(0.9,1)$ iff the largest special $<n^{0.9}$: true at $n\approx2^{40},2^{100},2^{200}$, so the upper log density is positive. (W2) fails: after 21 steps, $g$-value$/n=1.0000$ at $n=2^{40}+3$. **Breaks exactly at the stage-m window step** |
 
 CONTROLS.md rows. Row 1 (3x+d): the window lemma and Tao's chaining argument are world-blind, so Theorem A should hold in 3x+5. Cycles are bounded orbits; the table above matches the note's. Row 4 (planted divergence): $D\neq\emptyset$ gives Late $\supseteq D$ of positive density, as Corollary C predicts. Row 5 (5x+1): the input (1.19)/(1.20) fails, so the theorem is silent. Row 8 (density only): applies; the claim is an equivalence, labelled as such. Row 13: n.a.
 

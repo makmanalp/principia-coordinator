@@ -50,10 +50,7 @@ This folder is a home base for agents working on the Principia project "Collatz 
 - Long jobs that write as they go put their output in the scratchpad, and copy the final result into the repo at the end (other agents' commands in this folder may see growing repo files).
 - Keep contexts short-lived: one part per worker. Use the session scratchpad for archives and drafts, not this folder.
 - On macOS make tarballs with `COPYFILE_DISABLE=1 tar ...` (else `._*` junk entries).
-- Browser checks: never use the shared Playwright MCP browser (headed, pops up on the user's screen, one instance for
-  all). Use your own headless Chrome with a private profile:
-  `"$HOME/Library/Caches/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-mac-arm64/chrome-headless-shell" --user-data-dir=<scratch>/<YourName>/chrome --window-size=1280,720 --screenshot=<out.png> <url-or-file>` (Playwright's headless shell; Google Chrome is no longer installed, 19 Dec)
-  (`--dump-dom` to read the page, `--virtual-time-budget=5000` to let scripts run). Delete the profile dir when done. Headless Chrome here often writes its output and then never exits: wrap it in `perl -e 'alarm 60; exec @ARGV' <chrome> …` (macOS has no `timeout`), or kill your own Chrome by pid once the file exists. `--screenshot` of a `#hash` URL gives a blank frame: screenshot a scratch copy instead. The KG canvas renders blank headless.
+- Browser checks: never use the shared Playwright MCP browser (headed, pops up on the user's screen, one instance for all). Use `./p browser shot <url-or-file> <out.png> [--wait-ms N]` (Playwright's headless shell only, never the user's browsers; 1280x720, throwaway profile, 60 s limit, macOS sandbox: localhost only, `--no-sandbox-exec` for other hosts); `./p browser path` prints the binary. Pages that `fetch` data need http (a short `python3 -I -m http.server` that you stop by pid) plus `--wait-ms`. For `--dump-dom`, run the binary from `./p browser path` with your own `--user-data-dir`. `--screenshot` of a `#hash` URL gives a blank frame: screenshot a scratch copy instead. The KG canvas renders blank headless. If no browser is found, tell the coordinator (don't install one yourself).
 
 ## Coordinating with the coordinator (workers read this)
 

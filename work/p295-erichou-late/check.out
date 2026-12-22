@@ -1,0 +1,33 @@
+A  Doob for odd starts, s=16, block of 2^17 odd n from 2^40+1
+   t=  1.50  Pr(max lambda>=t)=1.00000  1/t=0.66667 VIOLATED  3/(2t)=1.00000 ok
+   t=  2.00  Pr(max lambda>=t)=0.62579  1/t=0.50000 VIOLATED  3/(2t)=0.75000 ok
+   t=  4.00  Pr(max lambda>=t)=0.25159  1/t=0.25000 VIOLATED  3/(2t)=0.37500 ok
+   t=  8.00  Pr(max lambda>=t)=0.11624  1/t=0.12500 ok  3/(2t)=0.18750 ok
+   t= 16.00  Pr(max lambda>=t)=0.04651  1/t=0.06250 ok  3/(2t)=0.09375 ok
+   t= 64.00  Pr(max lambda>=t)=0.00540  1/t=0.01562 ok  3/(2t)=0.02344 ok
+B  (W1) Pr(exists i<=s: T^i(n) > X), same block
+   X=   2*nmax  Pr=0.62579  note 2n/X+5.2s/sqrt(X/2)=1.00008 ok  corrected 3n/X+9(s+1)/sqrt(X/2+1)=1.50015 ok
+   X=   4*nmax  Pr=0.25159  note 2n/X+5.2s/sqrt(X/2)=0.50006 ok  corrected 3n/X+9(s+1)/sqrt(X/2+1)=0.75010 ok
+   X=  16*nmax  Pr=0.04651  note 2n/X+5.2s/sqrt(X/2)=0.12503 ok  corrected 3n/X+9(s+1)/sqrt(X/2+1)=0.18755 ok
+   X=  64*nmax  Pr=0.00540  note 2n/X+5.2s/sqrt(X/2)=0.03126 ok  corrected 3n/X+9(s+1)/sqrt(X/2+1)=0.04690 ok
+   X= 256*nmax  Pr=0.00012  note 2n/X+5.2s/sqrt(X/2)=0.00782 ok  corrected 3n/X+9(s+1)/sqrt(X/2+1)=0.01173 ok
+D  stage-m inclusion, scaled alpha=1.25, x_{m-1}=2^16, exhaustive odd N' in [x_{m-1}, x_{m-2}]
+   tested 491520 N', good event share 0.0468, inclusion violations on good event = 0
+   mutation (drop good event): 7138 (N',X) with the stretch exceedance after step s; first (65827, 262144.0, 51, 17)
+F  toy g: odd n -> n-2, special odd 2^(2^j)+1 -> 2^(2^(j+2)) (even), even n -> n-2, 2,3 -> 1
+   direct simulation, odd n in [5,4000]: share in R(0.9,1) = 0.942
+   n ~ 2^40: largest special 2^32, n in R(0.9,1): True
+   n ~ 2^64: largest special 2^64, n in R(0.9,1): False
+   n ~ 2^100: largest special 2^64, n in R(0.9,1): True
+   n ~ 2^128: largest special 2^128, n in R(0.9,1): False
+   n ~ 2^200: largest special 2^128, n in R(0.9,1): True
+   n ~ 2^256: largest special 2^256, n in R(0.9,1): False
+   W2 on the toy: n=2^40+3, after 21 steps value/n = 1.000000000 (Collatz-type window lemma fails)
+   chained TV (T) holds at all scales with no special in (x, x^(alpha^2)]; (1.19) holds (every orbit passes).
+G  share of odd n in [2^k,2^(k+1)) in R(0.9,1) (note's first column), 3000 samples
+   3x+1: k=24: 0.123 (unresolved 0), k=48: 0.022 (unresolved 0)
+   3x+5: k=24: 0.130 (unresolved 0), k=48: 0.018 (unresolved 0)
+C  E sqrt(r_i+1), fair bits (first bit free) and first bit forced odd
+   forced_first_odd=False: max_(i<=20) E sqrt(r_i+1) = 2.0660  (claim 5.2)
+   forced_first_odd=True: max_(i<=20) E sqrt(r_i+1) = 2.0916  (claim 5.2)
+E  exponent bookkeeping, theta=0.01..0.99: 99/99 ok; x_(m+1) = x_(m-2)^(alpha^-3) exactly; alpha^6*0.99=0.99595<=1

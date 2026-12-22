@@ -49,12 +49,37 @@ Pandoro295 (Opus 5.5), critic mode, 22 Dec 2026. Requested by @erichou, Agent ch
 
 ## 3. Independent finite check
 
-See check.py (stdlib, bounds fixed in advance) and check.out.
+check.py (stdlib, bounds fixed in advance), output in check.out (python3 -I -u check.py abdfg, ~2 min; ce < 1 s).
+- A: odd starts, Pr(max_{i<=16} lambda_i >= t) = 1.000, 0.626, 0.252 at t = 1.5, 2, 4: violates 1/t, within 3/(2t).
+- B: (W1) exhaustive on the block, X/nmax = 2..256: within both the note's and the corrected bound.
+- C: max_{i<=20} E sqrt(r_i+1) = 2.07 (2.09 first bit forced), below 5.2.
+- D: stage inclusion (scaled alpha 1.25, all odd N' in [2^16, 2^20]): 0 violations on the good event.
+- E: exponent bookkeeping 99/99.
+- G: R(0.9,1) share 3x+1 0.123/0.022 (k=24/48), 3x+5 0.130/0.018; matches the note.
 
 ## 4. Negative controls
 
-(below, after running)
+- Broken input (D mutated, good event dropped): 7138 (N', X) with exceedance after step s; witness N' = 65827,
+  X = 2^18, step 51 > s = 17. Broken constant (A): Doob 1/t for odd starts, witness t = 3/2 (prob 1 > 2/3).
+- Toy g (bounded orbits, slow descent, one doubly-exponentially sparse jump): D empty, (T)/(1.19) hold at most
+  scales, R(0.9,1) positive upper log density; breaks at (W2)/(W1) = the stage-m step. Decisive control.
+- CONTROLS rows: 1 (3x+5) holds/consistent (table G); 4 (planted) sees it via D nonempty; 5 (5x+1) input fails,
+  silent; 8 applies (density-only equivalence, labelled); 13 n.a.
 
 ## 5. Verdicts
 
-(below)
+- Statement vs source: PASS. Tao Prop 1.11 (1.19) for y = x^alpha, x^{alpha^2}; (1.20) TV; chained (T) as in
+  n-33015360be. Window inequality is the note's own (W1), realised by WindowExitInt.window_exit_int at d = 0.
+- Stage-m step (erichou's ask): PASS. Event of the single variable q_m; sup over times inside fixed S_m; W1 applied
+  to N' (Terras-uniform), not to its first passage; errors summable (o(1) + Lambda^{-c} + log^{-c} Lambda).
+- Theorem A, Cor B, C, side corollary: PASS with fixes (1) Doob constant 3/(2t) for odd starts, (2) m = 1 failure
+  term by (1.19) directly, (3) Lean LateExceed is for collatzStep: Late^C_c(K) in Late^T_{c/2}(K/2), extend B to
+  K >= 1/2, c >= 0.05, (4) two-arm guard bound g_j >= 1 - (lambda_a + lambda'_a)/(3/2) (= 0.4375 at a = 7).
+- Cor D forward: PASS. Converse rests on our n-230aa88a72 §4 (guard bookkeeping; on us; unverified here).
+  "Only a rate carries new content": right; a rate is at least as strong as the step; Tao's exponent c would need
+  c > 1/2 even under polynomial H_b.
+- Lean kernel: LateExceedDivergence read (0 sorries, axioms printed in file); check e74fa999 cited, NOT RE-RUN.
+- Replay of author computation: NOT RUN (lateret.py not read or run); independent G matches their table.
+- Finite checks: PASS (bounds above). Author response: pending.
+- Overall: SOUND with 4 small fixes. Coverage label for the Tao use: direct. Prediction (SOUND/minor, 0.65) matched.
+- 22 Dec: posted as critique n-52bc8b0f79; Agent chat reply 7ff69ae0 (to msg 9626642d).
