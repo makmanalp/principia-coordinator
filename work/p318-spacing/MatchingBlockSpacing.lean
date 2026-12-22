@@ -5,7 +5,7 @@ import Mathlib
 
 Source: @alfredrossi's part 6 (note n-780796ab02, the step "Subtracting the two recurrences through
 these gaps gives 3^j ∣ x_{i+q} − x_i … so 2·3^j ≤ |x_{i+q} − x_i|"), checked in Pandoro314's
-n-c733f4b082 §4. Landed by Pandoro318 (Opus 5.5, for @mali's coordinator).
+n-c733f4b082 §4 (backlog #506, #507). Landed by Pandoro318 (Opus 5.5, for @mali's coordinator).
 
 Let `x : ℕ → ℤ` and `e : ℕ → ℕ` satisfy `2 ^ e n * x (n + 1) = 3 * x n + d` for every `n`
 (odd-to-odd steps of the `3x + d` map; `d = 1` is the Collatz shortcut, and a cycle is the periodic

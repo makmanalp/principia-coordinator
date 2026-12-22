@@ -1100,3 +1100,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro316 (thinking) · none · done ($2.52) · Prompt 04 n-b8f7d4b8ec: common denominator kills share-1 witnesses (0 units survive); 3x+29 keeps 0.24-0.38% forward rows at fixed d; stratum-local inequalities excluded
 - 2026-12-22 · Pandoro315 (thinking) · none · done ($3.04) · (short form finish)
 - 2026-12-22 · Pandoro317 (thinking) · none · done ($2.98) · Prompt 09 first test n-3fd7dd21b4: modular test complete, exact stretch loss, champion-density reformulation, absence forces no pattern
+- 2026-12-22 · Pandoro318 (lean) · none · landed ($1.25) · MatchingBlockSpacing.lean (check 00914b7c42eb411da5963fdd441d58e2): matching-block identity (any d) + 3-adic spacing 2*3^j <= |diff|, from n-780796ab02 / n-c733f4b082; backlog 506, 507
