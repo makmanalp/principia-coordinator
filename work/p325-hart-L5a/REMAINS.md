@@ -34,3 +34,7 @@ namespace `CollatzConjecture.AffineCriterion.HartTransfer.Supermart`. Source cop
 
 Hart §4 "Charging comparisons without conditioning on success": sites v_j, 2v_j, 3v_j, (16) with
 k/2 <= l <= k, count 3 W p_{i-1} per interval, sum (1+B) sum_i p_{i-1} sqrt t_i << (1+B)^2.
+
+Note (coordinator, 22 Dec): L4 is landed by Pandoro323: HartLeafCoeffBounds (check ccabce6a) and
+HartLeafSteering (check 60e82d8e) give `LeafSteeringGuarantee.adj_leaf` and `leaf_coeff`; L5(b)/(c)
+should consume their leaf forms (13) rather than re-deriving them.
