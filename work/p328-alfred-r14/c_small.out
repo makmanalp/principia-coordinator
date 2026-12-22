@@ -1,0 +1,20 @@
+aF 25  |F| 4016377
+range [1, 300000)
+fail future 264084
+reach>=235 3
+reach>=225 3
+reach>=200 3
+reach>=175 3
+reach>=150 3
+reach>=125 3
+reach>=105 4
+reach>=100 6
+reach>=75 15
+reach>=50 262
+reach>=25 3022
+reach>=23 3810
+reach>=13 10207
+reach>=1 35915
+reach>=0 35915
+survivors: 3 5 59
+./scan 1 300000 2  0.84s user 0.00s system 88% cpu 0.955 total

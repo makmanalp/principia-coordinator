@@ -1,0 +1,19 @@
+aF 25  |F| 4016377
+range [1, 65000000000)
+fail future 57219671542
+reach>=235 3
+reach>=225 5
+reach>=200 14
+reach>=175 119
+reach>=150 1291
+reach>=125 20854
+reach>=105 156404
+reach>=100 259434
+reach>=75 3213947
+reach>=50 51068358
+reach>=25 630322492
+reach>=23 810411451
+reach>=13 2214526536
+reach>=1 7780328457
+reach>=0 7780328457
+survivors: 5 3 59
