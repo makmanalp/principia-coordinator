@@ -24,3 +24,6 @@ No claim here proves anything for T itself.
 
 ## OCR doubts
 Vision OCR garbles most displayed formulas (e.g. "log f" is log(4/3), "41.67 7647" digits). Theorem 2.3's constant 2 and Conj 3 are confirmed on p.232; Thm 2.3 statement itself (p.235) only from OCR.
+
+## Addendum (Sorbet302, 22 Dec): front-speed constant
+Thm 3.4 (eqs 3.13-3.16, text p.249-250): first-birth constant beta_BP = 0.02399 (generation = shortcut step, location = ln size, per-step offspring x2 and w.p. 1/3 x2/3), gamma_BP = 1/beta_BP = 41.677647. Equals the odd-step front alpha* = 1.641794 (alpha H(1/alpha)=ln3) via beta = ln2(1 - log2(3)/alpha). Used for note n-a00c72b137 (Paper 09 J). Script work/s302-front-speed/cmp.py. Model theorem, not a statement about a fixed true tree.

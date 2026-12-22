@@ -12,17 +12,18 @@ streamed duplicate entries are handled the way ccusage handles them. Cost is API
 """
 import io, json, os, pathlib, shutil, subprocess, sys, tempfile
 
-from principia import paths
+from principia import cost, paths
 
 REPO = paths.ROOT
 LOG = paths.WORKERS_JSONL
 
 
 def transcript(agent_id):
-    hits = list(paths.sessions().glob(f"*/subagents/agent-{agent_id}.jsonl"))
-    if not hits:
+    # every Claude Code project dir, not just principia.toml's: a worktree's default sessions path is its own
+    hit = cost.find_transcript(agent_id)
+    if not hit:
         sys.exit(f"no transcript for agent {agent_id}")
-    return hits[0]
+    return hit
 
 
 def ccusage(path):
@@ -37,7 +38,9 @@ def ccusage(path):
 
 def scan(path):
     times, tools, seen, peak = [], 0, set(), 0
-    for line in open(path, errors="replace"):
+    with open(path, errors="replace") as f:
+        lines = f.readlines()
+    for line in lines:
         try:
             d = json.loads(line)
         except ValueError:
@@ -57,6 +60,15 @@ def scan(path):
     return (min(times), max(times)) if times else (None, None), tools, peak
 
 
+def price(path, totals):
+    """(cost in USD, source). ccusage reports 0 for a model it has no price for (claude-sonnet-5-6: every run logged
+    $0.00 on 21 Dec), so then the list-rate estimate of `./p cost` is used."""
+    tokens = sum(totals.get(k) or 0 for k in ("inputTokens", "outputTokens", "cacheCreationTokens", "cacheReadTokens"))
+    if totals.get("unpricedModels") or (tokens and not totals.get("totalCost")):
+        return cost.usage_totals(path)["cost"], "list-rate"
+    return totals["totalCost"], "ccusage"
+
+
 def add(agent_id, worker, track, part, outcome, note="", cls=None):
     path = transcript(agent_id)
     totals, models = ccusage(path)
@@ -70,7 +82,9 @@ def add(agent_id, worker, track, part, outcome, note="", cls=None):
                part=part, outcome=outcome, note=note, tool_calls=tools, peak_context=peak,
                input=totals["inputTokens"], output=totals["outputTokens"],
                cache_write=totals["cacheCreationTokens"], cache_read=totals["cacheReadTokens"],
-               cost_usd=round(totals["totalCost"], 2), agent_id=agent_id)
+               cost_usd=None, agent_id=agent_id)
+    usd, row["cost_source"] = price(path, totals)
+    row["cost_usd"] = round(usd, 2)
     if cls:
         row["class"] = cls
     LOG.parent.mkdir(exist_ok=True)

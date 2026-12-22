@@ -994,7 +994,8 @@ def _db_sig(path):
 # their text hit resolved to the paper and was added on top of its own score (+5 to +6), so Simons-de Weger, Bernstein 1994 and
 # Terras, the papers that happen to have an erd page, jumped over the right answer in four eval rows (prior:cdb0e921c4,
 # 6fc933b158, 2c06b254c6, dfe2dba7c4). A page's presence is no evidence that the paper states the claim.
-CLAIM_SKIP = ("erd", "parts", "missing", "fringe")  # fringe: metadata-only neighbours, no claims to match (#260)
+# library: our own summaries of held papers, like erd no evidence a paper states a claim (#461)
+CLAIM_SKIP = ("erd", "parts", "missing", "fringe", "library")  # fringe: metadata-only neighbours (#260)
 
 
 def lane_sources(lane):

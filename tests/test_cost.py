@@ -127,3 +127,33 @@ def test_resolve_me_ambiguous_says_how_to_set_env(sess, tmp_path):
     act.write_text(f"| name | model | agent id | part |\n|---|---|---|---|\n| A1 | Opus | {AID} | x |\n| B2 | Opus | ffff0000ffff0000 | y |\n")
     with pytest.raises(SystemExit, match="several workers are active.*PRINCIPIA_WORKER"):
         cost.resolve("me", env={}, cwd="/x", dirs=[sess], active=act)
+
+
+def test_unpriced_model_is_not_logged_as_free(tmp_path, monkeypatch, capsys):
+    """ccusage has no price for claude-sonnet-5-6 and says totalCost 0: six workers were logged at $0.00 (#475).
+    The transcript lives in a project dir that principia.toml's sessions_dir does not name (a worktree run)."""
+    from principia import cost, finish, logrun, paths
+
+    d = tmp_path / ".claude" / "projects" / "-some-worktree" / "s1" / "subagents"
+    d.mkdir(parents=True)
+    f = d / "agent-abcdef0123456789.jsonl"
+    f.write_text(
+        json.dumps({"timestamp": "2026-12-22T00:00:00Z", "message": {"role": "user", "content": "You are WORKER Zed7."}})
+        + "\n"
+        + json.dumps({"timestamp": "2026-12-22T00:01:00Z", "requestId": "r1", "message": {
+            "role": "assistant", "id": "m1", "model": "claude-sonnet-5-6",
+            "usage": {"input_tokens": 1000, "output_tokens": 100_000}}})
+        + "\n"
+    )
+    monkeypatch.setattr(pathlib.Path, "home", classmethod(lambda cls: tmp_path))
+    monkeypatch.setattr(paths, "sessions", lambda: tmp_path / "nowhere")
+    monkeypatch.setattr(logrun, "LOG", tmp_path / "workers.jsonl")
+    monkeypatch.setattr(logrun, "ccusage", lambda p: (
+        {"inputTokens": 1000, "outputTokens": 100_000, "cacheCreationTokens": 0, "cacheReadTokens": 0,
+         "totalCost": 0, "unpricedModels": ["claude-sonnet-5-6"]}, ["claude-sonnet-5-6"]))
+    assert finish.find_agent("Zed7") == "abcdef0123456789"
+    assert finish.find_agent("Zed") is None
+    logrun.add("abcdef0123456789", "Zed7", "tooling", "none", "done")
+    row = json.loads((tmp_path / "workers.jsonl").read_text())
+    assert (row["cost_usd"], row["cost_source"]) == (1.0, "list-rate")
+    assert cost.ccusage_cost(f) == pytest.approx(1.002)

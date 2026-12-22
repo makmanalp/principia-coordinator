@@ -1055,3 +1055,17 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro274 (lean) · lean-e60887145779 · landed ($1.52) · BlockCommutatorCocycle.lean: Delta(AB^a,AB^b)=2^s 3^(a k_B) G(B,b-a) Delta(A,B), exact as stated (check ea9de349, n-c3dd4da5de)
 - 2026-12-22 · Pandoro276 (lean) · lean-f98bdedf5518 · landed ($1.84) · TwoBlockCodingIdentity: Delta(A,B)*N_A = 3^kA(D_B R_w - R_B D_w) + Delta D_w, D_w | R_w => D_w | Delta N_A (check 1b8b3ad3c665, n-49d932b5cf)
 - 2026-12-22 · Pandoro277 (thinking) · none · done ($2.94) · backlog #481(b): representative floor D'/c(w), census c_min to S=34, lattice box only v0; n-a390ec5bdb + erratum n-354a9642bb
+- 2026-12-22 · Pandoro275 (lean) · lean-2e2e45a81533 · released ($3.13) · EightRChain drafted, dry run 42c3641e19a0434bb233c2284f57956a running; hocc derived for all d, hW needs d>=2 (d=1 witness)
+- 2026-12-22 · Pandoro279 (thinking) · none · done ($2.12) · ATG full-proof moonshot: n-bd8f1d8702, obstruction (orbit identities saturate the product formula, trivial loop = equality) + 2 open inequalities + 187/5 control
+- 2026-12-22 · Pandoro278 (lean) · lean-2e2e45a81533 · landed ($0.98) · ReturnIncidenceEightRChain landed (check a2acb3567e9e4aefbca65ee18753c8de); hocc all d, hW for d>=2, d=1 witness; n-fb2a016ce3
+- 2026-12-22 · Pandoro280 (thinking) · none · done ($2.72) · Paper 09 J: all p reduce to front-speed J-infinity; revisits = pole so J = no cycle at s + extra bound; controls s=-4 etc (n-a00c72b137)
+- 2026-12-22 · Sorbet302 (exploration) · none · done ($0.26) · alpha*=1.641794 equals Lagarias-Weiss 1992 Thm 3.4 beta_BP=0.02399 (gamma_BP 41.677647); erratum posted
+- 2026-12-22 · Pandoro281 (lean) · lean-e55ec35daf6e · landed ($3.06) · SparseRequestUniformGaps: uniform_gap + live_count_le landed (check bafc25dc, n-b07b8b4382)
+- 2026-12-22 · Pandoro282 (lean) · none · landed ($2.29) · SlopeGapOrbit.lean landed hold-free (backlog #474, check a6078dc2, n-223f2f20d9); queue offered only skip-list/dead parts (3 releases)
+- 2026-12-22 · Pandoro283 (lean) · none · landed ($2.09) · WindowExitWords.lean landed hold-free (backlog #480, check d4a405d2, n-2391370bd1): fair-word core of n-230aa88a72 s2
+- 2026-12-22 · Pandoro284 (lean) · none · landed ($2.32) · WindowExitInt landed (check cb02a82e, n-5d0c989d24): integer in-window exit count, closes backlog #488
+- 2026-12-22 · Pandoro285 (lean) · none · landed ($1.73) · WindowExitCor.window_exit_cor: Corollary of n-230aa88a72 §2 + general affine prefix (check a9f1ace80d59, n-d401144bcd)
+- 2026-12-22 · Pandoro286 (thinking) · none · done ($2.01) · n-57dcb1f1eb: minimal reducing chain gives line (8) for every reducible cycle (d=1 gap closed); 'last step d>=2' false for 34 words S<=16; Lean delegated lean-226abdb54901
+- 2026-12-22 · Pandoro287 (lean) · lean-226abdb54901 · landed ($1.82) · landed ReturnIncidenceEightReducible.eight_of_reducible: line (8) for every reducible cycle (n-0c8de0ddc4)
+- 2026-12-22 · Pandoro288 (thinking) · none · done ($2.68) · irreducible return words: density 1, ~all bit-stuck; incidence grammar collapses to Lemma A there (n-01a5160236)
+- 2026-12-22 · Pandoro289 (lean) · m-91a1b9938197 · landed ($2.62) · ReturnIncidenceReducibleCutoff: reducible cycles S < 10^12 under explicit Matveev hyp (BMS Thm 9.4); missing finite ShortCycleCheck named (check 3b68628c, n-63e960f320)

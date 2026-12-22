@@ -222,7 +222,7 @@ def usage_totals(path):
 def ccusage_cost(path):
     from principia import logrun
     totals, _ = logrun.ccusage(path)
-    return totals["totalCost"]
+    return logrun.price(path, totals)[0]  # ccusage says 0 for a model it has no price for
 
 
 def k(n):

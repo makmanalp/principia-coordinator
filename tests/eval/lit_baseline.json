@@ -1105,6 +1105,26 @@
 "rank": 1,
 "scope": "local",
 "query": "tao paper on collatz orbits"
+},
+"local:2d03de2a14": {
+"rank": 1,
+"scope": "local",
+"query": "Maxwell Siegel Collatz research blog page"
+},
+"local:a87b6e436f": {
+"rank": 1,
+"scope": "local",
+"query": "Salagean computing the linear complexity and k-error linear complexity of binary sequences"
+},
+"local:6a8b783df3": {
+"rank": 1,
+"scope": "local",
+"query": "Matthews slides on generalized Collatz Markov chain models"
+},
+"local:9b68273284": {
+"rank": 1,
+"scope": "local",
+"query": "OpenAI arithmetic tensor geometry 11 December preprint"
 }
 }
 }

@@ -5,7 +5,8 @@
 DB: $PRINCIPIA_UNIFIED_DB, else unified.sqlite next to the corpus index (main checkout's work/corpus in a worktree, so a
 test index never sees the real one). Local only, never pushed (paper text, GFDL statements, note bodies).
 
-Records come from every local Source.records() (corpus, stacks, aac, fc, oam, sc, md, ccc, pa, reservoir) plus two
+Records come from every local Source.records() (corpus, stacks, aac, fc, oam, sc, md, ccc, pa, reservoir), from library
+folders no source stands for (principia/libindex.py) plus two
 internal sources: `notes` (the fetched Principia notes pages, log/notes_cache) and `work` (our memos and fetched Lean under
 work/, minus work/data, work/library, work/kg/raw). Paper bodies (work/library/<key>/text.txt + summary.md) and long
 memos are cut into ~1500-char chunks in a second FTS table; chunk text is not stored (the table is contentless): a
@@ -67,7 +68,7 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "LOWTRUST_NEAR", "COORD", "RRF_K", "RRF_QW", "RRF_REL", "FRINGE_W") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing", "fringe")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing", "fringe", "library")
 STUB_SOURCES = ("parts", "missing")  # metadata-only graph nodes: in no search table, hidden from results unless asked for
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
@@ -942,6 +943,10 @@ class Builder:
             from principia import fringe
 
             return list(fringe.records())
+        if name == "library":  # papers we hold that no other source stands for (principia/libindex.py, #461); last, so it sees them
+            from principia import libindex
+
+            return list(libindex.records(self.db))
         if name == "missing":  # papers we lack, as stubs: yield to any record already carrying one of their ids
             from principia import missing
 

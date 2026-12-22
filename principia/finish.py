@@ -16,31 +16,22 @@ It does, in order:
      never one another active worker holds); prints one "claim:" line saying what was removed or why not;
   4. commits (local only), retrying if another worker holds the git lock.
 """
-import datetime, json, re, subprocess, sys, time
+import datetime, json, subprocess, sys, time
 
-from principia import paths
+from principia import cost, paths
 
 REPO = paths.ROOT
 
 
 def find_agent(worker):
-    tag = re.compile(rf"WORKER {re.escape(worker)}(?![\w-])")  # "Dunce1" must not match "WORKER Dunce10" or "Dunce1-r2"
-    hits = sorted(paths.sessions().glob("*/subagents/agent-*.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
-    for p in hits[:60]:
-        with open(p, errors="replace") as f:
-            for line in f:
-                try:
-                    d = json.loads(line)
-                except ValueError:
-                    continue
-                m = d.get("message") or {}
-                if m.get("role") != "user":
-                    continue
-                c = m.get("content")
-                text = c if isinstance(c, str) else " ".join(x.get("text", "") for x in c if isinstance(x, dict))
-                if tag.search(text):
-                    return p.stem.removeprefix("agent-")
-                break  # only the first user message is the prompt
+    """Agent id of `worker`: the newest transcript whose prompt says "WORKER <worker>", else what `begin` recorded in
+    log/active.md, else the worktree we run in (.claude/worktrees/agent-<id>). All project dirs are searched."""
+    hit = cost.find_by_name(worker)  # "Dunce1" does not match "WORKER Dunce10" or "Dunce1-r2"
+    if hit:
+        return hit.stem.removeprefix("agent-")
+    for agent in (cost.agent_from_active(worker), cost.agent_from_cwd()):
+        if agent and cost.find_transcript(agent):
+            return agent
     return None
 
 
@@ -105,7 +96,7 @@ def main(argv=None):
         print("jobs: stop failed:", e)
     now = datetime.datetime.now(datetime.timezone.utc)
     agent = find_agent(worker)
-    cost = ""
+    spent = ""
     if agent:
         r = subprocess.run([sys.executable, "-I", str(REPO / "principia.py"), "logrun", "add", agent, worker,
                             track, part, outcome, result] + (["--class", cls] if cls else []), capture_output=True, text=True)
@@ -118,11 +109,15 @@ def main(argv=None):
                 except ValueError:
                     continue
                 if d.get("agent_id") == agent:  # our own row, not whoever finished last
-                    cost = f" (${d.get('cost_usd', 0):.2f})"
+                    usd = d.get("cost_usd") or 0
+                    spent = f" (${usd:.2f})" if usd else " (cost unknown)"
+                    if not usd:
+                        print(f"WARNING: cost of {worker} (agent {agent}) came out as 0; check `./p cost {agent}`")
                     break
     else:
-        print(f"no transcript found for WORKER {worker}; logged to NOTES/digest only")
-    line = f"- {now:%Y-%m-%d} · {worker} ({track}) · {part} · {outcome}{cost} · {result}\n"
+        print(f"WARNING: no transcript found for WORKER {worker}: cost NOT logged (NOTES/digest only). "
+              f"Log it with `./p logrun add <agent-id> {worker} {track} {part} {outcome}`")
+    line = f"- {now:%Y-%m-%d} · {worker} ({track}) · {part} · {outcome}{spent} · {result}\n"
     with open(REPO / "NOTES.md", "a") as f:
         f.write(line)
     with open(REPO / "log" / "digest.md", "a") as f:

@@ -89,6 +89,7 @@ def main(argv=None):
         with open(idx, "a") as f:
             f.write(f"| {key} | {cite} | {'yes' if n > 200 else 'no (scan?)'} | stub |\n")
     print(f"{key}: text {n} bytes -> {d}")
+    print("search: after writing summary.md run `./p lit index --build --only library` (nightly refresh does it too)")
 
 
 if __name__ == "__main__":
