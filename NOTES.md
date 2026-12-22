@@ -1052,3 +1052,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro271 (lean) · m-3c6184f943b7 · landed ($3.37) · ReturnIncidenceSize.lean landed (check 75c0e72d), (3), prod d<=S^2, (4), corrected size_bound; write-up n-deef7487bc
 - 2026-12-22 · Pandoro273 (thinking) · think-52615977924c · done ($2.65) · Red_S <= 2^{O(log^2 S)} so density 0, but not poly: binary-partition subfamily gives S^{Theta(log S)} (n-0a92bd9622)
 - 2026-12-22 · Pandoro272 (lean) · m-8807a2f4a243 · landed ($6.90) · ReturnIncidenceHeights.lean: (5) five, (6) six, delta_le, linear, (8) eight (check 04edf5ed, n-199319fd13); follow-up lean-2e2e45a81533
+- 2026-12-22 · Pandoro274 (lean) · lean-e60887145779 · landed ($1.52) · BlockCommutatorCocycle.lean: Delta(AB^a,AB^b)=2^s 3^(a k_B) G(B,b-a) Delta(A,B), exact as stated (check ea9de349, n-c3dd4da5de)
