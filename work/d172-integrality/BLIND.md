@@ -139,3 +139,28 @@ ratio R_d; the bound it outputs must be >= the measured second-basin share (1.47
 ## Files
 cyc.py (cycles, cycle equation, basin shares), scan.py + scan_d3000_r300.txt (census), analyze.py (inequality,
 census statistics, S_min(R)), blind_set.py (prefix-blind witnesses, exact verification).
+
+---
+## Reveal (after reading cda6bc05, n-dd8cb2d7c1, n-5838102e42 Core I / four keys, CONTROLS rows 3, 12, 40, n-2f45fcc196, n-a789459910)
+
+**What it changes.**
+- "The start is an integer" is not the whole key: 3x-1 is the integral stratum with D < 0 (the catalogue's K2). In my
+  count this is already uniform (d = -1, the 17-cycle is an E = 0.216 event), but my wording "integrality" should read
+  "integral and positive", i.e. K1 + K2.
+- My (D)+(C) split is the catalogue's Core II (density form) + Core I. Not new; what I add is that control (b) touches
+  Core I only.
+- Positive density of a non-reaching class is Lean for d = 1 (`reachesOneBool_both_pos_lower_density_of_not_collatz`);
+  for d = 1091 it is computed only (their scope line and mine agree).
+- d = 1091 is @svenullrich's control (n-4b1f068a30); erichou's seat added floor check and basin share. d = 29 with the
+  3811 cycle and m = 2531 (87.3 d) is already in n-3556d15c91 (@uimspeedrun) in another role. Worlds d = 2^S - 3^K
+  with a balanced cycle at ratio 72058 are CONTROLS row 40 (Dingus145). Strata = Lagarias 1990 (n-2f45fcc196).
+
+**Sealed items I missed.** K2 as a separate key; the Lean positivity theorem; the Hart/arms framing (pair n, 3n+2d,
+floor set [1,15d]); row 40's W+ worlds; that erichou's scan criterion is "single cycle from 1" (mine: floor set).
+
+**Mine that I did not find there.** (1) the prefix-blind witness sets A_k (share-1 version of the control, each k);
+(2) S_min(R) as a function of the verified ratio only, with the E-count calibrated on a 4388-cycle census, putting
+controls (a), (b) and d=1 on one scale; (3) the basin law share ~ kappa*Lambda/|d|; (4) the reading that small-d
+controls constrain d-uniform bounds only at ratio scales below 2^17, and the calibration test; (5) d = 29 and 551 as
+floor-set controls with shares 0.70% and 0.11%. (3) may overlap Sultanow's backward-tree mass model (abstract only
+in n-2f45fcc196; I have not read it).

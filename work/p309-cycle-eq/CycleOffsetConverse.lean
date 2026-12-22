@@ -63,7 +63,7 @@ theorem not_periodic_of_not_dvd {k r : ℕ}
     (hnd : ¬ ((2 : ℤ) ^ k - shortcutSlope k r) ∣ (offset k r : ℤ)) :
     ∀ n : ℕ, n % 2 ^ k = r → shortcutStep^[k] n ≠ n := by
   intro n hr hp
-  exact hnd ⟨n, by rw [← (periodic_iff_of_mod hr).1 hp]; ring⟩
+  exact hnd ⟨n, by rw [← (periodic_iff_of_mod hr).1 hp]⟩
 
 /-- For `k ≥ 1`, a periodic start of period `k` has `slope(r) < 2^k`. -/
 theorem slope_lt_of_mod {k n r : ℕ} (hk : 0 < k) (hr : n % 2 ^ k = r)
