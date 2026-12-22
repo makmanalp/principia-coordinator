@@ -1,0 +1,8 @@
+c=5 min=187 S=27 K=17 D=5077565 c(w)=5 cuts=10 D|c*N~0:True least|rep|/(D/c)=1 broken c=461597
+c=5 min=347 S=27 K=17 D=5077565 c(w)=5 cuts=10 D|c*N~0:True least|rep|/(D/c)=1 broken c=5077567
+c=13 min=131 S=24 K=15 D=2428309 c(w)=13 cuts=9 D|c*N~0:True least|rep|/(D/c)=1 broken c=2428311
+c=233 min=5 S=107 K=48 D=162259276749446920314705500424767 c(w)=233 cuts=59 D|c*N~0:True least|rep|/(D/c)=1 broken c=162259276749446920314705500424769
+c=233 min=647 S=26 K=16 D=24062143 c(w)=233 cuts=10 D|c*N~0:True least|rep|/(D/c)=11 broken c=24062145
+c=233 min=727 S=26 K=16 D=24062143 c(w)=233 cuts=10 D|c*N~0:True least|rep|/(D/c)=4 broken c=24062145
+c=233 min=1015 S=26 K=16 D=24062143 c(w)=233 cuts=10 D|c*N~0:True least|rep|/(D/c)=8 broken c=4812429
+cycles checked 39, pass 39, fail 0
