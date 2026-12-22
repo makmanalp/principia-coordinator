@@ -52,3 +52,5 @@ that dropped, and reports improvements and new rows. After adding rows or genuin
 Environment: an autouse fixture in conftest.py clears every PRINCIPIA_* variable per test (the suite passes whatever a worker has exported); a test that needs one sets it with monkeypatch.
 
 The eval prints a report after its tables (recall@10, coverage, rank distribution, guard rows, the never-returned list, judged precision; `--json`, `--cover-depth N`): see docs/LIT-SEARCH.md, "What is wrong, not just the mean".
+
+- Fixture names and strings: avoid words the public-push privacy check refuses (see the word list in tools/pubcheck.sh). It scans tests/ on purpose, and a hit blocks every push until renamed (twice on 22 Dec).

@@ -1,0 +1,7 @@
+C1 words=8798 S<=16: d_min=1 with D>0: 1, with D<0: 2; examples ['01(D=1)', '011(D=-1)', '00011110111(D=-139)']
+C2 world 3x+1: callers 33334, Q fails at 0 (0.0000), undecided 0, first []
+C2 world 3x-1: callers 33334, Q fails at 12450 (0.3735), undecided 0, first [1, 19, 28, 64]
+C2 world 3x+5: callers 26667, Q fails at 6688 (0.2508), undecided 0, first [28, 37, 64, 73]
+C3 planted J=4, n<=300000: starts entering the planted ray 54 (density 1.80e-04); all of form 2^a*3^j: True; first [81, 162, 243, 324, 486, 648]
+broken input (d=5): cycle 187: S=27 K=17 d_min=5, x*=5R/D=187 -> integral True
+broken input (d=5): cycle 347: S=27 K=17 d_min=5, x*=5R/D=347 -> integral True

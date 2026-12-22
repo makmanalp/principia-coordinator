@@ -1,113 +1,85 @@
 {
  "0": {
-  "name": "Angular criteria, sparse comparisons and pair merger",
-  "blurb": "The angular-integral targets, sparse and one-rank comparisons, and merger of affine pairs."
- },
- "1": {
   "name": "T24/T28 census, gamma and merging-class limits",
   "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
  },
- "2": {
-  "name": "Barrier tests, survivor counts and split-row walls",
-  "blurb": "What a proof must use (3x−1 and 3x+d tests), survivor counting exponents, S46 buyers, and the walls on rows 303 and 314."
+ "1": {
+  "name": "Angular criteria, sparse comparisons and pair merger",
+  "blurb": "The angular-integral targets, sparse and one-rank comparisons, and merger of affine pairs."
  },
- "3": {
+ "2": {
   "name": "Persistent minima, divergent densities and two clocks",
   "blurb": "anton's and mali's papers on persistent minima, divergent component densities read from a finite word table, Catalan-type tests and the two-clock stabilization picture."
  },
+ "3": {
+  "name": "Barrier tests, survivor counts and split-row walls",
+  "blurb": "What a proof must use (3x−1 and 3x+d tests), survivor counting exponents, S46 buyers, and the walls on rows 303 and 314."
+ },
  "4": {
+  "name": "Height-one absorption and one-sided affine criteria",
+  "blurb": "Guarded height-one arm relations and absorption results, and an elementary one-direction affine criterion."
+ },
+ "5": {
   "name": "Ray 40 covers, helpers and Shield",
   "blurb": "Helper books on physical ray 40 and row 314, Shield strata, leaves and fast verifiers, and the no-finite-affine-cover obstruction."
  },
- "5": {
-  "name": "Uniform counting, merging coefficient and pair walks",
-  "blurb": "Counting exponents for J_H(4), pair walks, merger scales and uniform arithmetic for q43 multipliers."
- },
  "6": {
-  "name": "ATG tensors and signed comparisons",
-  "blurb": "The arithmetic tensor geometry work: signed-bin and two-clock error bounds, transfers, their Lean checks and audits, alongside related criteria."
+  "name": "Literature pins, parity correlations and gap-two walks",
+  "blurb": "bradley's literature and slice notes: parity-correlation identities and gap-two induction on coupled walks."
  },
  "7": {
-  "name": "Rational-base climbing classes and HV06 restarts",
-  "blurb": "Steadily climbing classes as rational-base problems at 9/8 and 27/16, finite Hankel bounds for rational powers, the q43 multipliers, and HV06 low-intercept restarts and bridges."
+  "name": "Return incidence and irreducible cycle words",
+  "blurb": "Incidence determinants that exclude cycles reducible by binary returns, and the density of return-irreducible words."
  },
  "8": {
-  "name": "Gamma frontier and per-class typing",
-  "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
+  "name": "Counting exponents, post-exit steps and first returns",
+  "blurb": "Survivor counting exponents, post-exit coverage steps and actual first returns through large excesses."
  },
  "9": {
   "name": "Height-one residual maps and unified ternary rows",
   "blurb": "ryansandford's residual J maps on height-one rows, guarded source paths on tiles, and new mod-2187 unified ternary classes."
  },
  "10": {
-  "name": "Exact donor certificates and S46 hardness",
-  "blurb": "Exact row donors and helpers, zero-carry codes, prepared upper bounds and S46 hardness models."
+  "name": "Local mixing and pointwise routes",
+  "blurb": "Local mixing for every start, its limits, and pointwise routes through correlation decay."
  },
  "11": {
-  "name": "S46 cofactor minima and forced rungs",
-  "blurb": "S46 at the first rejection of the minimum cofactor, two global cofactor minima in Lean, and S41 witnesses against the lag condition."
+  "name": "Gamma frontier and per-class typing",
+  "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
  },
  "12": {
-  "name": "Gap45/46 helper bounds and Shield eligibility",
-  "blurb": "bradley's thinking-h and thinking-k notes: iterated bidder bounds at depth r>=15, two-helper eligibility and Shield-Marked slices."
+  "name": "ATG tensors and signed comparisons",
+  "blurb": "The arithmetic tensor geometry work: signed-bin and two-clock error bounds, transfers, their Lean checks and audits, alongside related criteria."
  },
  "13": {
-  "name": "Cycle minima literature and 12/21 chart trees",
-  "blurb": "Pinned outside claims on cycle local minima (Marshall, Gu, Barina), prior-art checks, and 12/21 companion orderings."
- },
- "14": {
   "name": "Stopping-time record rescans",
   "blurb": "bradley's overflow-safe compute notes extending the stopping-time record ranges."
  },
+ "14": {
+  "name": "Exact donor certificates and S46 hardness",
+  "blurb": "Exact row donors and helpers, zero-carry codes, prepared upper bounds and S46 hardness models."
+ },
  "15": {
-  "name": "Sparse comparisons, mixed-point walls and thread theorems",
-  "blurb": "The one-rank chain through the sparse comparisons, mixed-point and 3-adic template obstructions to Cover proofs, cofactor walls on rows 303 and 314, and the thread theorems on −1."
+  "name": "Gap45/46 helper bounds and Shield eligibility",
+  "blurb": "bradley's thinking-h and thinking-k notes: iterated bidder bounds at depth r>=15, two-helper eligibility and Shield-Marked slices."
  },
  "16": {
-  "name": "Excess densities and first returns",
-  "blurb": "First returns through large excesses, occupied-cell densities and countermodels."
- },
- "17": {
-  "name": "BandJ2 and dc-threshold landings",
-  "blurb": "Lean landing notes for BandJ2 stages and dc thresholds."
- },
- "18": {
-  "name": "Free-comparison obstructions for Cover profiles",
-  "blurb": "Mixed-point and free-comparison obstructions to the proposed Cover profiles."
- },
- "19": {
-  "name": "Q(B) CDEA winning sets",
-  "blurb": "bradley's thinking-e slices on the Q(B) measure enumeration and winning sets."
- },
- "20": {
-  "name": "Long dimer cycles and retained runs",
-  "blurb": "Astra-campaign notes on long dimer cycles: mismatches under macro shifts, cutoffs forcing the retained dimer runs, and high phases in the integer return."
- },
- "21": {
-  "name": "Guarded Height-1 cells and catalogue bridges",
-  "blurb": "ryansandford's Height-1 whole-case relations, mixed catalogue and overlap bridge interfaces, with local passes pending the build queue."
- },
- "22": {
-  "name": "Side visitors and synchronization cutoffs",
-  "blurb": "Ancestry of smaller side visitors and prime transfer of last-exit cutoffs."
- },
- "23": {
-  "name": "Extremality thresholds and landing monitors",
-  "blurb": "Lean landings on extremality thresholds and poller monitor notes."
- },
- "24": {
-  "name": "Q(B) phase-order eliminations",
-  "blurb": "bradley's thinking-e slices on Q(B): the 3-order maxima of beta_k, the ECDA elimination and the corrected four-phase threshold c_r."
- },
- "26": {
   "name": "Fixed-offset donor formulas and odd-helper caps",
   "blurb": "rajagopalnagarajan's signed fixed-offset donor families (in Lean at both ranks), direct donor formulas with caps 56 to 64, and safe odd helpers modulo 2^16 and 2^17."
  },
- "29": {
-  "name": "Angular criteria, pair merger and one-bit tests",
-  "blurb": "The 1.9333 angular target and ray-29 tests, sharp merger of affine pairs, and criteria where one comparison or parity bit would settle the open steps."
+ "17": {
+  "name": "Guarded Height-1 cells and catalogue bridges",
+  "blurb": "ryansandford's Height-1 whole-case relations, mixed catalogue and overlap bridge interfaces, with local passes pending the build queue."
  },
- "35": {
+ "18": {
+  "name": "Side visitors and synchronization cutoffs",
+  "blurb": "Ancestry of smaller side visitors and prime transfer of last-exit cutoffs."
+ },
+ "19": {
+  "name": "Q(B) phase-order eliminations",
+  "blurb": "bradley's thinking-e slices on Q(B): the 3-order maxima of beta_k, the ECDA elimination and the corrected four-phase threshold c_r."
+ },
+ "33": {
   "name": "Below-quarter lower contacts and affine intercepts",
   "blurb": "Affine-intercept ranges pruning parity prefixes, signed-template reduction for canonical lower contacts and cap 34 on same-row donors."
  }

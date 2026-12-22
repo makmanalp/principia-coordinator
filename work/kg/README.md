@@ -62,7 +62,7 @@ citing contributors. The invitee author view also draws a ring of up to 12 outsi
 Cluster names follow their members: each build gives a new cluster the name of the previous snapshot's cluster most of its
 members came from, and rewrites `cluster_names.json` (names it can't carry over are printed; name them, then rebuild with `--keep-names`).
 Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
-largest relative drop in that range (<!-- kg:contributors -->18 named + "everyone else" (27 people) in the Dec 21 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
+largest relative drop in that range (<!-- kg:contributors -->18 named + "everyone else" (28 people) in the Dec 22 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
 validated dataviz hues, 9-16 lighter tints, 17-20 a hue with a white ring. Rendering: the layout stops within 2 s of a
 change; the static scene is cached offscreen, so hover only redraws the highlight; hit tests use a quadtree.
 

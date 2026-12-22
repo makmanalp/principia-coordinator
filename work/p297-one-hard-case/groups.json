@@ -1,0 +1,332 @@
+{
+ "source": "work/p297-one-hard-case/CATALOGUE.md",
+ "author": "Pandoro297 (Opus 5.5), 22 Dec 2026",
+ "groups": [
+  {
+   "core": "Core I: cycle integrality",
+   "statement": "No positive primitive parity word w (2^S > 3^K) has D | R_w, D = 2^S - 3^K: its rational cycle point R_w/D is never a positive integer (beyond the trivial cycle). Restricted to irreducible bit-stuck words with S >= 3515, m >= 92, this is equivalent to NoNontrivialCycle modulo RhinTwoThree and the kernel table.",
+   "keys": [
+    "K1 integrality",
+    "K2 positivity"
+   ],
+   "routes": [
+    {
+     "route": "Reducible cycles by return incidence",
+     "who": "@anton, @mali, @bradley, @ryansandford",
+     "residual": "(C): irreducible bit-stuck words, share >= 1 - 10^-1025",
+     "evidence": [
+      "n-0c8de0ddc4",
+      "n-57d63a50ba",
+      "n-01a5160236",
+      "n-ee56987184"
+     ]
+    },
+    {
+     "route": "Incidence grammar on bit-stuck words",
+     "who": "@mali (Pandoro288)",
+     "residual": "D | Delta(X,Y)' <=> D | R_w D_Y <=> x* in Z (Lemma A, one final pair)",
+     "evidence": [
+      "n-01a5160236"
+     ]
+    },
+    {
+     "route": "Cut-state splits",
+     "who": "@mali (Pandoro292/293); Gu; @anton; Terras",
+     "residual": "|s'-s| < G(Y,n) false; residual c*Delta(X,Y) = D*q (n=1 divisibility); open: many splits jointly",
+     "evidence": [
+      "n-eacb054db6",
+      "n-e4ad76becc",
+      "n-046244d718"
+     ]
+    },
+    {
+     "route": "m-cycles x return incidence",
+     "who": "@mali; @bradley; Steiner, Simons-de Weger, Hercher",
+     "residual": "irreducible words with m >= 92 blocks",
+     "evidence": [
+      "n-e4ad76becc",
+      "n-04300f7cad"
+     ]
+    },
+    {
+     "route": "Paper 09 inverse histories, target C",
+     "who": "@erichou",
+     "residual": "C fails at one target <=> D | R_w",
+     "evidence": [
+      "n-417e0cabc9",
+      "n-a00c72b137"
+     ]
+    },
+    {
+     "route": "Cycle low-overlap alternative",
+     "who": "@anton; @mali audit",
+     "residual": "excluding the four columns <=> excluding the family; must use D | Boehm-Sontacchi numerator",
+     "evidence": [
+      "n-8f1a81d93b"
+     ]
+    },
+    {
+     "route": "Heights / run growth",
+     "who": "Gu; @mali",
+     "residual": "periodic stretch longer than peak height; Gu reaches share <= 2^(-10^13) only",
+     "evidence": [
+      "n-eacb054db6"
+     ]
+    },
+    {
+     "route": "Counterexample property catalogue",
+     "who": "@anton idea; @mali (Pandoro182/183)",
+     "residual": "contradiction must use F1 verified range, F2 integrality, F3 negative drift; target T1 denominator growth",
+     "evidence": [
+      "work/cx-catalogue/CATALOGUE.md"
+     ]
+    }
+   ]
+  },
+  {
+   "core": "Core II: divergence density",
+   "statement": "NoDivergentOrbit, in density form: the late-exceedance set has lower density 0 (equivalently liminf delta_j = 0). Any rate is at least as strong as the step.",
+   "keys": [
+    "K3 a rate, or a divergent point prime to 3"
+   ],
+   "routes": [
+    {
+     "route": "ATG criteria SmallLateMass / SmallExitBlocks",
+     "who": "@anton; @mali critique",
+     "residual": "criteria <=> NoDivergentOrbit; single estimate (S) at L_k = 3*2^k (one way)",
+     "evidence": [
+      "m-4bc1fc26e882",
+      "n-d50059cdcd"
+     ]
+    },
+    {
+     "route": "ATG schedule question",
+     "who": "@mali (Fable; erratum Pandoro296)",
+     "residual": "rate-free input = liminf delta_j = 0; guarded l_j needs equidistribution mod 3^q, q ~ 0.16 j",
+     "evidence": [
+      "n-230aa88a72"
+     ]
+    },
+    {
+     "route": "Late exceedance from Tao",
+     "who": "@erichou; @mali audit",
+     "residual": "NoDivergentOrbit <=> lower density of Late = 0",
+     "evidence": [
+      "n-fee940505f",
+      "n-52bc8b0f79"
+     ]
+    },
+    {
+     "route": "No late funnels",
+     "who": "cx-catalogue T3; Lean PredWeightRay",
+     "residual": "predWeight(z) -> 0 <=> NoDivergentOrbit and no mass-retaining ray",
+     "evidence": [
+      "work/cx-catalogue/CATALOGUE.md"
+     ]
+    },
+    {
+     "route": "No highway (necessary condition, not a residual)",
+     "who": "@jtsonis; @mali audit",
+     "residual": "NoDivergentOrbit => rho*(M) -> 0, proved from Tao",
+     "evidence": [
+      "n-e65148a071",
+      "n-33015360be"
+     ]
+    },
+    {
+     "route": "Almost-all orbits",
+     "who": "Tao 2019; Goncalves-Greenfeld-Madrid",
+     "residual": "the log-null exceptional set; world-blind",
+     "evidence": [
+      "CONTROLS row 8"
+     ]
+    }
+   ]
+  },
+  {
+   "core": "Core III: the pair step at one address (= Core I over all words AND Core II)",
+   "statement": "Q(ReachesOne, b): b and 9b-1 reach 1 together, at every Live caller b (Remaining ReachesOne), equivalently NoNontrivialCycle and NoDivergentOrbit (Lean open_steps_iff).",
+   "keys": [
+    "K4 the step at one address",
+    "K2 positivity (C1, B2)"
+   ],
+   "routes": [
+    {
+     "route": "Funding grid rows 224/303/314 x heights",
+     "who": "@erichou, @anton, many",
+     "residual": "row 314 height one, guarded even h: Q at Live B = 82 + 576q",
+     "evidence": [
+      "open_steps_iff",
+      "n-93046c6e88"
+     ]
+    },
+    {
+     "route": "Callback profiles -> (3;1,4)",
+     "who": "@erichou, @svenullrich, @mali Fable runs, @kolpakovalexander",
+     "residual": "row (3;1,4) = parent class 82 mod 288 = row 314",
+     "evidence": [
+      "n-1b458efa21",
+      "n-493c7d15b5",
+      "n-a5a2bdcc8c"
+     ]
+    },
+    {
+     "route": "Ray 40 / ray 29 forests",
+     "who": "@mali; @kelvinleung",
+     "residual": "off-ray pieces + 2-adic exit/thread points (ladder rung P(w) <=> P(3^j w - 1))",
+     "evidence": [
+      "n-701f926494",
+      "n-87f52a1ce4"
+     ]
+    },
+    {
+     "route": "Repricing / rank redesign",
+     "who": "many; barrier note",
+     "residual": "self-payment Path previous (previous b) b (9b-1) at Live b",
+     "evidence": [
+      "n-fa21929d0b",
+      "n-5b1335d716"
+     ]
+    },
+    {
+     "route": "Finite covers / pair descent D",
+     "who": "@matthewhart",
+     "residual": "D <=> conjecture above landed thresholds",
+     "evidence": [
+      "n-1a5bf4e843",
+      "n-462f77ed85"
+     ]
+    },
+    {
+     "route": "Pointwise funded path",
+     "who": "@mali",
+     "residual": "funded path B -> 9B-1 at every Source",
+     "evidence": [
+      "n-3e45181512"
+     ]
+    },
+    {
+     "route": "Meeting port at every Remaining address",
+     "who": "@erichou, @jackrichardson",
+     "residual": "3 uncovered centres -14/17, -142/17, 2906/5; uncovered <=> Phi-minimal",
+     "evidence": [
+      "n-5e7e59e437",
+      "n-ee56987184"
+     ]
+    },
+    {
+     "route": "S46 joint_iff, on-door Gap B",
+     "who": "@anton, @svenullrich, @jackrichardson, @bradley, @tcejvan19",
+     "residual": "earlier-source test: 0 < n < 2^40 q with h(n) < h(2^40 q - 1)",
+     "evidence": [
+      "n-abeee89c33",
+      "n-fb357d45fe"
+     ]
+    },
+    {
+     "route": "Cover H",
+     "who": "@svenullrich, @tcejvan19, @jackrichardson",
+     "residual": "class with least member M contains 3^42 p - 5 with p <= M/2^40 (size bound only)",
+     "evidence": [
+      "n-9c01f2efcf",
+      "n-96c13fec28",
+      "n-ac4534c879"
+     ]
+    },
+    {
+     "route": "One-family chain (2;1,4)",
+     "who": "@bradley, @erichou",
+     "residual": "Q(B_j) <=> ReachesOne(N_j), N_j > B_j",
+     "evidence": [
+      "n-32f58b725e"
+     ]
+    },
+    {
+     "route": "Affine criterion (Hart-Leen)",
+     "who": "@matthewhart, @uimspeedrun, @anton, David Leen; @mali audits",
+     "residual": "#{n <= 2^k: n reaches 1, 3n+2 not} <= 2^k/(k log 2)^B",
+     "evidence": [
+      "n-7d16a93faa",
+      "n-4857c029c9",
+      "n-6a1cda2286"
+     ]
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "from": "Core III",
+   "to": "Core I AND Core II",
+   "kind": "proved",
+   "ref": "Lean Row314Ray40ThreeGates.open_steps_iff"
+  },
+  {
+   "from": "Incidence grammar",
+   "to": "Core I",
+   "kind": "proved",
+   "ref": "n-01a5160236 sec 3 (paper)"
+  },
+  {
+   "from": "Cut-state splits",
+   "to": "Core I",
+   "kind": "proved",
+   "ref": "n-eacb054db6 sec 1 (paper)"
+  },
+  {
+   "from": "Paper 09 target C",
+   "to": "Core I",
+   "kind": "proved",
+   "ref": "n-417e0cabc9 sec 3 (paper)"
+  },
+  {
+   "from": "Core I on bit-stuck words",
+   "to": "NoNontrivialCycle",
+   "kind": "proved",
+   "ref": "no_reducible_cycle_of_rhin (Lean modulo RhinTwoThree) + kernel table"
+  },
+  {
+   "from": "Late exceedance density 0",
+   "to": "Core II",
+   "kind": "proved",
+   "ref": "n-fee940505f (paper from Tao; Lean half via Mazur), audit n-52bc8b0f79"
+  },
+  {
+   "from": "SmallLateMass / SmallExitBlocks",
+   "to": "Core II",
+   "kind": "proved",
+   "ref": "n-d50059cdcd (paper) + Lean ATGLateStay, ATGExitBlock"
+  },
+  {
+   "from": "Affine fixed-pair target",
+   "to": "Core III",
+   "kind": "proved",
+   "ref": "Lean collatz_of_affine_rare_orientation + open_steps_iff_power_saving (n-6a1cda2286)"
+  },
+  {
+   "from": "Cover H with D",
+   "to": "Core III",
+   "kind": "proved",
+   "ref": "Lean HitUniversal.hit_B_all_iff; CONTROLS row 39"
+  },
+  {
+   "from": "S46 on-door Gap B",
+   "to": "Core III",
+   "kind": "suspected",
+   "ref": "n-fb357d45fe (needs unaudited Pins link)"
+  },
+  {
+   "from": "Three uncovered centres",
+   "to": "Core III",
+   "kind": "suspected",
+   "ref": "n-5e7e59e437 (only uncovered <=> Phi-minimal claimed)"
+  }
+ ],
+ "keys": {
+  "K1": "integrality at primes dividing 2^S-3^K (passed by 187/5, 347/5)",
+  "K2": "positivity / sign (passed by -5, -17 cycles; 3x-1)",
+  "K3": "a rate beyond Tao, or a divergent point prime to 3 (passed by planted multiples-of-3 map)",
+  "K4": "the step at one address (Q fails at 37%/25% of callers in 3x-1/3x+5 while 2-adic certificates transfer)"
+ },
+ "note_on_halves": "No implication is known either way between Core I (cycles) and Core II (divergence)."
+}
