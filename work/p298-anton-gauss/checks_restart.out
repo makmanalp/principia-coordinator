@@ -1,0 +1,17 @@
+N1 pass: first h parities biject [2^h,2^{h+1}) onto {0,1}^h, h<=16
+N2 pass: record inequality holds, max c/j = 0.2500 <= 1/3
+N3: starts<=2^18 hitting a record in [1000,1200) by date 60: 82863; derived bound 6.089e+08; (1+t)^3 X sum 1/y = 1.085e+10; pass=True
+N4 c0=1-H2(log_3 2) 0.05004447281166946
+N4 0.04<c0 True
+N4 Hoeffding exp(-2*0.12^2) vs 2^-0.04 (0.041549617177602145, 0.04)
+N4 0.62*log2(3)<0.99 0.9826767504471168
+N4 (49/16)^3<32 28.722900390625
+N4 log2/log(10/3)>0.55 0.5757166424934449
+N4 log2/log(49/16)>0.61 0.6193063129233334
+N4 1-H2(0.6)>0.029 0.02904940554533142
+N4 1/(1-log2(3)/2) 4.818841679306416
+N4 R=k^100 < H/2 first at k=2^50
+N4 100U <= floor(M/2) first at k=2^92
+N4 date window <= 5k first at k=2^12
+N4 Hoeffding segment 2*3^{0.62h}e^{h/3R} < 2^{0.99h} needs h > 137
+Negative control (T(2x+1)=3x+3, i.e. (3x+3)/2 on odds): record-inequality violations = 2282 (must be > 0)

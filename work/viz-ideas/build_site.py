@@ -20,6 +20,8 @@ data["matrix"] = build_data.matrix()
 data["barriers"] = build_data.barriers()
 data["tiles"] = build_data.tiles()
 data["e8"] = build_data.e8()  # the E8 thread section (e8.json)
+data["hard"] = build_data.hard_case()  # 1c, one hard case (work/p297-one-hard-case/groups.json)
+data["cx"] = build_data.cx_catalogue()  # 1d, counterexample properties (work/cx-catalogue/properties.jsonl)
 json.dump(data, open(dpath, "w", encoding="utf-8"), separators=(",", ":"))
 
 s = open(os.path.join(here, "index.src.html"), encoding="utf-8").read()

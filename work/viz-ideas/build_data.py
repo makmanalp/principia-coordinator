@@ -268,7 +268,6 @@ def graph(cap=50, lean_cap=14, ext_cap=16, ros=None):
         out.append({"id": key, "kind": "ext", "author": "", "title": label, "status": status, "term": term,
                     "seed": False, "time": "", "comm": cm})
         edges += [(n, key) for n in hits]
-    DECL = re.compile(r"`([A-Z][A-Za-z0-9]+(?:\.[A-Za-z_][A-Za-z0-9_']*)+)`")
     stats = {"notes": len(nodes), "with_lean_link": sum(1 for n in nodes if info[n].get("lean")),
              "with_decl_names": sum(1 for n in nodes if info[n].get("decls")),
              "with_ext_ids": sum(1 for n in nodes if info[n].get("ext"))}
@@ -327,6 +326,50 @@ def barriers():
     return {"title": b["title"], "evaluator": b["evaluator"], "version": b["version"], "scope": b["scope"], "legend": b["legend"],
             "bases": b["bases"], "rows": rows, "cols": [[c["key"], c["name"], c["type"]] for c in b["columns"]], "cells": cells,
             "special": [[c["row"], c["col"], c["state"], c.get("basis") or "", c.get("evidence") or "", c.get("comment") or ""] for c in b["special_cells"]]}
+
+
+def hard_case():
+    """'Where routes die: one hard case' (Pandoro297, n-5838102e42): the three cores, their routes and the 11 links,
+    read from work/p297-one-hard-case/groups.json as written."""
+    d = json.load(open(os.path.join(ROOT, "work/p297-one-hard-case/groups.json"), encoding="utf-8"))
+    assert len(d["groups"]) == 3 and all(lk["kind"] in ("proved", "suspected") for lk in d["links"])
+    return d
+
+
+CX_EXTRA_GROUP = {"D04": "size and length", "C03": "size and length", "K19": "tree and boundary", "K20": "tree and boundary",
+                  "C16": "world coordinate", "C17": "parity word"}  # v2 rows (and two v0 rows) the section 1 table leaves out
+
+
+def cx_catalogue():
+    """'What a counterexample must look like' (Dingus143 v0, Dingus144 v2, replay Pandoro183): rows of
+    work/cx-catalogue/properties.jsonl with the shape group from CATALOGUE.md section 1 and a 'holds elsewhere' verdict:
+    yes (world-blind, replayed on 3x+5 / 3x-1 cycles), proof (world-blind, untestable: no divergent orbit in any 3x+d),
+    split (one clause fails there), no (sees 3x+1)."""
+    base = os.path.join(ROOT, "work/cx-catalogue")
+    rows = [json.loads(line) for line in open(os.path.join(base, "properties.jsonl"), encoding="utf-8") if line.strip()]
+    sec = open(os.path.join(base, "CATALOGUE.md"), encoding="utf-8").read().split("## 1. Structure")[1].split("## 2.")[0]
+    group, order = {}, []
+    for line in sec.splitlines():
+        if not line.startswith("| ") or line.startswith("| shape"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        order.append(cells[0])
+        for tok in cells[1].split(","):
+            tok = tok.strip()
+            m = re.match(r"([A-Z])(\d+)[–-]([A-Z])(\d+)$", tok)
+            for rid in (["%s%02d" % (m[1], i) for i in range(int(m[2]), int(m[4]) + 1)] if m else [tok]):
+                group.setdefault(rid, cells[0])
+    group.update({k: v for k, v in CX_EXTRA_GROUP.items() if k not in group})
+    out = []
+    for r in rows:
+        rp = r.get("replay") or {}
+        v = rp.get("verdict")
+        holds = "no" if not r["world_blind"] else {"confirmed": "yes", "untestable": "proof", "refuted": "split"}.get(v, "yes")
+        assert r["id"] in group, r["id"]
+        out.append({"id": r["id"], "st": r["statement"], "obj": r["object"], "status": r["status"], "shape": r["shape"],
+                    "grp": group[r["id"]], "holds": holds, "replay": v or "", "feat": r["distinguishing_feature"],
+                    "rnote": rp.get("note", ""), "v2": r["id"] in ("K19", "K20", "C16", "C17")})
+    return {"rows": out, "groups": order}
 
 
 if __name__ == "__main__":

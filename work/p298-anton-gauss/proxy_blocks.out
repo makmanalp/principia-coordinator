@@ -1,0 +1,39 @@
+a=+1 k=256 Hp=2^128 Rp=2^64 b=64 theta=128 select=False: kept 2000/2000; distinct landings 2000; max mult 1
+   cap N=  512: mean m=  4.130  mean sumF=  -262.32  mean (sumF)+=   10.82  Z frac=0.0025
+   cap N= 2048: mean m=  4.131  mean sumF=  -262.35  mean (sumF)+=   10.78  Z frac=0.0000
+   cap N= 8192: mean m=  4.131  mean sumF=  -262.35  mean (sumF)+=   10.78  Z frac=0.0000
+   mean F_j among complete blocks: j=0:-61.5(n=2000)  j=1:-64.6(n=2000)  j=2:-68.7(n=1934)  j=4:-53.2(n=667)  j=8:-38.0(n=2)
+a=-1 k=256 Hp=2^128 Rp=2^64 b=64 theta=128 select=False: kept 2000/2000; distinct landings 2000; max mult 1
+   cap N=  512: mean m=  5.258  mean sumF=   -72.75  mean (sumF)+=  107.20  Z frac=0.3375
+   cap N= 2048: mean m= 13.310  mean sumF=  1366.37  mean (sumF)+= 1540.53  Z frac=0.3355
+   cap N= 8192: mean m= 45.518  mean sumF=  7129.38  mean (sumF)+= 7303.54  Z frac=0.3355
+   mean F_j among complete blocks: j=0:-60.0(n=2000)  j=1:-63.9(n=2000)  j=2:-70.0(n=1915)  j=4:+19.2(n=986)  j=8:+174.2(n=672)  j=16:+178.8(n=671)  j=32:+179.3(n=671)  j=64:+179.9(n=671)
+a=+5 k=256 Hp=2^128 Rp=2^64 b=64 theta=128 select=False: kept 2000/2000; distinct landings 2000; max mult 1
+   cap N=  512: mean m=  4.799  mean sumF=  -213.76  mean (sumF)+=   33.59  Z frac=0.2015
+   cap N= 2048: mean m=  9.575  mean sumF=   147.71  mean (sumF)+=  361.50  Z frac=0.1990
+   cap N= 8192: mean m= 28.679  mean sumF=  1593.33  mean (sumF)+= 1807.12  Z frac=0.1990
+   mean F_j among complete blocks: j=0:-61.2(n=2000)  j=1:-66.1(n=1999)  j=2:-63.5(n=1929)  j=4:-30.3(n=843)  j=8:+75.1(n=398)  j=16:+77.5(n=398)  j=32:+76.4(n=398)  j=64:+78.3(n=398)
+a=+1 k=256 Hp=2^128 Rp=2^64 b=64 theta=128 select=True: kept 938/8000; distinct landings 938; max mult 1
+   cap N=  512: mean m=  4.157  mean sumF=  -264.38  mean (sumF)+=   12.29  Z frac=0.0021
+   cap N= 2048: mean m=  4.158  mean sumF=  -264.48  mean (sumF)+=   12.19  Z frac=0.0000
+   cap N= 8192: mean m=  4.158  mean sumF=  -264.48  mean (sumF)+=   12.19  Z frac=0.0000
+   mean F_j among complete blocks: j=0:-64.7(n=938)  j=1:-64.2(n=937)  j=2:-69.0(n=902)  j=4:-53.7(n=328)  j=8:-92.0(n=1)
+a=-1 k=256 Hp=2^128 Rp=2^64 b=64 theta=128 select=True: kept 1594/8000; distinct landings 1594; max mult 1
+   cap N=  512: mean m=  5.297  mean sumF=   -72.62  mean (sumF)+=  108.38  Z frac=0.3450
+   cap N= 2048: mean m= 13.533  mean sumF=  1401.12  mean (sumF)+= 1574.21  Z frac=0.3432
+   cap N= 8192: mean m= 46.477  mean sumF=  7294.66  mean (sumF)+= 7467.76  Z frac=0.3432
+   mean F_j among complete blocks: j=0:-58.3(n=1594)  j=1:-67.6(n=1593)  j=2:-68.9(n=1532)  j=4:+15.3(n=801)  j=8:+178.9(n=547)  j=16:+177.6(n=547)  j=32:+175.5(n=547)  j=64:+180.3(n=547)
+a=+1 k=256 Hp=2^128 Rp=2^64 b=32 theta=36 select=False: kept 2000/2000; distinct landings 2000; max mult 1
+   cap N=  512: mean m=  8.768  mean sumF=   -17.06  mean (sumF)+=   44.02  Z frac=0.0025
+   cap N= 2048: mean m=  8.771  mean sumF=   -16.98  mean (sumF)+=   44.10  Z frac=0.0000
+   cap N= 8192: mean m=  8.771  mean sumF=   -16.98  mean (sumF)+=   44.10  Z frac=0.0000
+   mean F_j among complete blocks: j=0:-6.2(n=2000)  j=1:-0.7(n=2000)  j=2:-4.2(n=2000)  j=4:-4.3(n=1993)  j=8:+3.4(n=1050)  j=16:+13.3(n=3)
+a=-1 k=256 Hp=2^128 Rp=2^64 b=32 theta=36 select=False: kept 2000/2000; distinct landings 2000; max mult 1
+   cap N=  512: mean m= 10.861  mean sumF=    50.65  mean (sumF)+=  100.30  Z frac=0.3375
+   cap N= 2048: mean m= 26.966  mean sumF=   711.85  mean (sumF)+=  760.71  Z frac=0.3355
+   cap N= 8192: mean m= 91.382  mean sumF=  3359.10  mean (sumF)+= 3407.97  Z frac=0.3355
+   mean F_j among complete blocks: j=0:-2.1(n=2000)  j=1:-4.1(n=2000)  j=2:-6.3(n=2000)  j=4:-5.2(n=1993)  j=8:+5.2(n=1207)  j=16:+39.7(n=673)  j=32:+40.7(n=671)  j=64:+41.6(n=671)  j=128:+40.5(n=671)
+a=+1 k=128 Hp=2^64 Rp=2^40 b=64 theta=128 select=False: kept 6000/6000; distinct landings 6000; max mult 1
+   cap N=  512: mean m=  2.346  mean sumF=  -148.45  mean (sumF)+=   14.52  Z frac=0.0002
+   cap N= 2048: mean m=  2.346  mean sumF=  -148.45  mean (sumF)+=   14.52  Z frac=0.0000
+   mean F_j among complete blocks: j=0:-63.6(n=5997)  j=1:-73.8(n=5140)  j=2:-47.6(n=2321)  j=4:-36.2(n=80)

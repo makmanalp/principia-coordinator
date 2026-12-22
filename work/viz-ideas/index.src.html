@@ -191,6 +191,42 @@ table.hm{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:2
 .svcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:18px}
 @media(max-width:860px){.svcols{grid-template-columns:minmax(0,1fr)}}
 .svcols ul{margin:0;padding-left:18px}.svcols li{margin:0 0 8px;font-size:15px}
+/* 1c one hard case, 1d counterexample shape */
+.hcrel{margin:0 0 10px;font-size:15px;max-width:90ch}
+.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+@media(max-width:980px){.hcards{grid-template-columns:minmax(0,1fr)}}
+.hc{border:1px solid var(--line);border-top:4px solid var(--s5);border-radius:12px;background:var(--panel);padding:12px 14px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45}
+.hc:nth-child(2){border-top-color:var(--s2)}.hc:nth-child(3){border-top-color:var(--s1)}
+.hc h3{font:650 19px/1.2 var(--display);margin:0}
+.hc .stm{margin:0;font-size:14.5px}
+.hc .key{margin:0;padding:6px 10px;border-radius:8px;background:color-mix(in srgb,var(--s4) 22%,var(--panel));font-size:14px}
+.hc h4{margin:4px 0 0;font:600 12.5px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.hc ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.hc ol li{padding:6px 0 0;border-top:1px dashed var(--line)}.hc ol li:first-child{border-top:0;padding-top:0}
+.hc .rt{font-weight:600}.hc .who{color:var(--muted);font-size:13px}.hc .res{display:block}.hc .ev{display:block;font:500 12px var(--mono)}
+.hc .bars2{display:flex;flex-wrap:wrap;gap:6px}
+.hc .bars2 a{font-size:13px;padding:2px 8px;border-radius:12px;border:1px solid var(--bad);text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--bad) 10%,var(--panel))}
+.lnk{display:block;padding:5px 8px;border-radius:8px;font-size:13px;line-height:1.4;margin:0 0 5px}
+.lnk.p{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 12%,var(--panel))}
+.lnk.s{border:2px dashed var(--s4);background:transparent}
+.lnk b.k{font:600 11px var(--mono);text-transform:uppercase;margin-right:4px}.lnk.p b.k{color:light-dark(#007a62,#3fd6b0)}.lnk.s b.k{color:light-dark(#9a6a00,#f2b84a)}
+.lnk .rf{display:block;color:var(--muted);font-size:12.5px}
+.hleg i.hl-p{border:2px solid var(--s3);background:color-mix(in srgb,var(--s3) 12%,var(--panel))}.hleg i.hl-s{border:2px dashed var(--s4)}
+.hkeys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:900px){.hkeys{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){.hkeys{grid-template-columns:minmax(0,1fr)}}
+.hkeys div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.4;background:var(--soft)}
+.hkeys b{display:block;font-size:14px}
+.hctl{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--s5);background:var(--soft);border-radius:0 8px 8px 0;font-size:14.5px;max-width:95ch}
+.bxl{display:block;margin-top:4px}
+.cxt td:first-child{width:5.5em;font:500 13px var(--mono);white-space:nowrap}.cxt td:nth-child(3){width:14%;font-size:13.5px}.cxt td:nth-child(4){width:27%;font-size:13.5px}
+.cxt tbody tr{cursor:pointer}.cxt tbody tr:hover,.cxt tbody tr:focus-visible{background:var(--soft)}
+.cxt .cl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cxt tr.open .cl{display:block}
+.cxt .more{display:none;margin-top:6px;font-size:13.5px;color:var(--muted)}.cxt tr.open .more{display:block}
+.cxt .ob{color:var(--muted);font-size:13px}
+.hv{display:inline-block;font:600 11.5px/1.6 var(--body);padding:0 7px;border-radius:9px;white-space:nowrap;margin-bottom:2px}
+.hv-yes{background:color-mix(in srgb,var(--s2) 30%,var(--panel))}.hv-proof{background:color-mix(in srgb,var(--s2) 14%,var(--panel));border:1px dashed var(--s2)}
+.hv-split{background:color-mix(in srgb,var(--s4) 36%,var(--panel))}.hv-no{background:color-mix(in srgb,var(--s3) 32%,var(--panel))}
+#cxh button[aria-pressed=true] .hv{color:var(--ink)}#cxh button .n{font:500 12px var(--mono);opacity:.75;margin-left:4px}
 /* ladder + charts */
 svg text{font-family:var(--body);fill:var(--ink)}
 .checks{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
@@ -226,7 +262,7 @@ footer{font-size:14px;color:var(--muted)}
   </div>
 </div></header>
 <nav class="scroll" aria-label="Sections">
-  <a href="#rosetta">Rosetta</a><a href="#survey">vs the literature</a><a href="#tiles">H1 tiles</a><a href="#e8">E8 thread</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
+  <a href="#rosetta">Rosetta</a><a href="#survey">vs the literature</a><a href="#tiles">H1 tiles</a><a href="#e8">E8 thread</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#hard">One hard case</a><a href="#cx">Counterexample shape</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
 </nav>
 <main>
 
@@ -322,6 +358,36 @@ footer{font-size:14px;color:var(--muted)}
     <h3 style="margin-top:14px">The four special cells</h3>
     <div class="spec" id="bxs"></div>
     <p class="small" style="margin:10px 0 0"><a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/barriers-table/barriers.json">data: barriers.json</a> · <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/barriers-table/TABLE.md">TABLE.md</a> · <span id="bxscope"></span></p>
+  </div>
+</div></section>
+
+<section class="idea band" id="hard"><div class="wrap">
+  <div class="ihead"><h2>1c. Where routes die: one hard case</h2><span class="tag" id="hctag"></span></div>
+  <p class="lead"><b>Every row is a necessary condition or a reduction; nothing here says the conjecture is close.</b> Many routes, ours and others', each ended at <i>one</i> residual statement. Grouped by which residuals provably say the same thing, they leave three cores. Inside each core the residuals are one statement; across the cycle and divergence halves no implication is known either way.</p>
+  <div class="fig">
+    <p class="hcrel" id="hcrel"></p>
+    <div class="hleg"><span><i class="hl-p"></i>proved link (Lean or paper)</span><span><i class="hl-s"></i>suspected, not proved</span><span>Evidence ids open the note on Principia.</span></div>
+    <div class="hcards" id="hcards"></div>
+    <h3 style="margin-top:16px">The missing keys, and the controls that pass every weaker test</h3>
+    <div class="hkeys" id="hckeys"></div>
+    <p class="hctl" id="hcctl"></p>
+    <p class="small" style="margin:10px 0 0">Source: findings note <a id="hcnote" href="#"></a> · <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/p297-one-hard-case/CATALOGUE.md">CATALOGUE.md</a> (full rows A1–E6, why each residual is hard) · <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/p297-one-hard-case/controls.py">controls.py</a> · <a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/p297-one-hard-case/groups.json">data: groups.json</a> · The barrier cards in <a href="#barriers">section 1</a> say which core each barrier blocks.</p>
+  </div>
+</div></section>
+
+<section class="idea band" id="cx"><div class="wrap">
+  <div class="ihead"><h2>1d. What a counterexample must look like</h2><span class="tag">50 proved properties of a hypothetical counterexample: Dingus143 (Fable 5.2), 20 Dec, after @anton's idea; rows K19, K20, C16, C17 by Dingus144; replay of the marks by Pandoro183</span></div>
+  <p class="lead"><b>Every row is a necessary condition or a reduction; nothing here says the conjecture is close.</b> No pair of rows is shown to be contradictory. The question for each row: does it also hold where counterexamples really exist (the cycles of 3x+5 and 3x−1, planted maps)? If it does, no theorem that cannot see the difference can turn it into a contradiction.</p>
+  <div class="fig">
+    <div class="row">
+      <input type="search" id="cxq" placeholder="Search properties, Lean names, notes" aria-label="Search the counterexample properties" style="flex:2 1 240px">
+      <select id="cxg" aria-label="Property group" style="flex:1 1 200px"></select>
+      <select id="cxo" aria-label="Object" style="flex:1 1 160px"><option value="">every object</option><option value="K">a start or its class (K)</option><option value="D">a divergent orbit (D)</option><option value="C">a cycle (C)</option></select>
+    </div>
+    <div class="row" id="cxh" role="group" aria-label="Also holds in 3x+5 / 3x−1 / planted"></div>
+    <p class="small" id="cxcount"></p>
+    <div class="scroll"><table class="sv stack cxt" id="cxt"><thead><tr><th>Id</th><th>Property (object)</th><th>Group</th><th>Also holds in 3x+5 / 3x−1 / planted?</th></tr></thead><tbody></tbody></table></div>
+    <p class="small" style="margin:10px 0 0">Click a row for its status (Lean names, notes) and the replay. The rows that see 3x+1 all use <b>F1</b> the verified range or <b>F2</b> integrality (denominator 1); section 1c's keys K1 and K2 sharpen these. Full catalogue, theorem map and three targets: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/cx-catalogue/CATALOGUE.md">work/cx-catalogue/CATALOGUE.md</a> · <a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/cx-catalogue/properties.jsonl">data: properties.jsonl</a></p>
   </div>
 </div></section>
 
@@ -446,7 +512,7 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 
 /* ---------- menu ---------- */
-const MENU=[['Rosetta table','#rosetta',1,'ready'],['Project vs the literature','#survey',0.5,'ready'],['H1 tile board','#tiles',0.5,'ready'],['The E8 thread','#e8',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
+const MENU=[['Rosetta table','#rosetta',1,'ready'],['Project vs the literature','#survey',0.5,'ready'],['H1 tile board','#tiles',0.5,'ready'],['The E8 thread','#e8',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['1c. Where routes die: one hard case','#hard',1,'ready'],['1d. What a counterexample must look like','#cx',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
 $('menu').innerHTML=MENU.map(([t,h,d,r])=>`<a href="${h}"><span class="t">${t}</span><span class="e" title="about ${d} days"><i style="width:${Math.min(100,d/10*100)}%"></i></span><span class="r">${r}</span></a>`).join('');
 
 /* ---------- 1. barriers ---------- */
@@ -470,6 +536,8 @@ const BARRIERS=[
  {nm:'The planted multiples-of-3 door',sh:'The chain uses T on 3ℤ at exactly one step.',st:'Paper (reading Lean)',id:'n-864fbe9298',txt:'Maps that agree with T on every number prime to 3 but have a divergent orbit see the same callers, arms and helpers. The landed chain uses T on multiples of 3 at exactly one step: Laws.odd inside EvenCoverCert.invariant_of_low0, first at n = 9.',open:'The landed step itself; any cover that uses T on 3ℤ.',out:['offthree','density']},
  {nm:'Tao / GGM density is world-blind',sh:'Almost-all theorems hold in every 3x+r world.',st:'Paper (refereed inputs)',id:'n-ff874d07b3',txt:'Almost-all theorems hold in every 3x+r world, including worlds where Q fails at 48% of height-one callers, so they cannot be the base input on their own.',open:'Density with explicit constants plus a verified range; relative versions; the mixing step as a tool.',out:['density']},
  {nm:'The −1 thread wall',sh:'Thread helpers move a rung, never decide one.',st:'Paper + Computed',id:'n-db8b7d1f68',txt:'On a thread, every single affine helper is a shift along a ladder of rungs P(w) ↔ P(3ʲw − 1). Such helpers move a rung between callers, in every world; they never decide one.',open:'A K partner inside a ticket class (search open); chains through the −5 / −17 cycles; integer-specific input at the cheapest carrier.',out:['thread','forest']}];
+/* barrier card -> the 1c core whose routes it blocks, and the key it names (CATALOGUE.md of n-5838102e42, section 3) */
+const BCORE=[2,2,2,1,1,2],BKEY=['K4: the certificate transfers verbatim to 3x−1 and 3x+5','K4: no finite cover, the step at one address','K4: repricing moves the Live set, never empties it','K3: a divergent point prime to 3','K3: rate-free density only restates the step','K4 (and K2 through the −5 / −17 cycles): a rung moves, never decided'];
 const sel=new Set();let pv=null;
 const drawB=()=>{
   $('cards').innerHTML=BARRIERS.map((b,i)=>`<button class="card${pv===i&&!sel.has(i)?' pv':''}" data-i="${i}" aria-pressed="${sel.has(i)}"><span class="nm">${b.nm}</span><span class="lab">${b.st}</span><span>${b.sh}</span><span class="cnt">greys <b>${b.out.length}</b> box${b.out.length>1?'es':''}</span></button>`).join('');
@@ -479,7 +547,7 @@ const drawB=()=>{
   const n=Object.keys(out).length;$('bsum').textContent=on.size?`${n} of ${METHODS.filter(m=>!m[2]).length} families greyed; all 5 escape routes standing.`:'';
   const k=pv!==null?pv:[...sel].pop();
   if(k===undefined){$('bdet').innerHTML='<span class="small">Hover or pin a card to read it here.</span>';return}
-  const b=BARRIERS[k];$('bdet').innerHTML=`<b>${b.nm}</b> <span class="lab">${b.st}</span> ${b.id?nl(b.id):'<code>'+b.lean+'</code>'}<br>${b.txt}<br><span class="small"><b>Leaves open:</b> ${b.open}</span>`;
+  const b=BARRIERS[k];$('bdet').innerHTML=`<b>${b.nm}</b> <span class="lab">${b.st}</span> ${b.id?nl(b.id):'<code>'+b.lean+'</code>'}<br>${b.txt}<br><span class="small"><b>Leaves open:</b> ${b.open}</span>${BCORE[k]!=null?`<span class="small bxl"><b>Where routes die:</b> <a href="#hard" data-core="${BCORE[k]}">${['Core I','Core II','Core III'][BCORE[k]]}</a> in section 1c (${BKEY[k]})</span>`:''}`;
 };
 $('cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const i=+c.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);drawB()});
 const bhov=e=>{const c=e.target.closest('.card');const i=c?+c.dataset.i:null;if(i!==pv){pv=i;drawB()}};
@@ -487,6 +555,56 @@ $('cards').addEventListener('mouseover',bhov);$('cards').addEventListener('focus
 $('cards').addEventListener('mouseleave',()=>{pv=null;drawB()});$('cards').addEventListener('focusout',e=>{if(!$('cards').contains(e.relatedTarget)){pv=null;drawB()}});
 $('bclear').addEventListener('click',()=>{sel.clear();drawB()});
 drawB();
+
+/* ---------- 1c. where routes die: one hard case ---------- */
+{
+const H=DATA.hard,RN=['I','II','III'],lk=t=>esc(t).replace(/\bn-[0-9a-f]{10}\b/g,m=>nl(m));
+const ev=x=>/^[nm]-[0-9a-f]{10,12}$/.test(x)?(x[0]==='n'?nl(x):`<code>${esc(x)}</code>`):/^work\//.test(x)?`<a href="${GH(x)}">${esc(x.replace(/^.*\//,''))}</a>`:/^CONTROLS row/.test(x)?`<a href="${GH('docs/CONTROLS.md')}">${esc(x)}</a>`:`<code>${esc(x)}</code>`;
+const coreOf=l=>{const m=/^Core (I{1,3})\b/.exec(l.from)||/^Core (I{1,3})\b/.exec(l.to);return m?RN.indexOf(m[1]):-1};
+const MISS=['integrality (denominator exactly 1 at the primes dividing 2^S − 3^K) together with positivity (2^S > 3^K): either alone is passed by a real cycle.',
+ 'a rate (a quantitative decay beyond Tao\'s exponent) or a divergent point prime to 3 (where Mazur enters); rate-free density only restates the step.',
+ 'the step at one caller: a non-uniform, input-dependent argument at a Live caller, not a finite cover and not a repricing (plus positivity for the Hart–Leen count and cover H).'];
+const BAR=[[],[3,4],[0,1,2,5]];
+$('hctag').textContent=`${H.groups.reduce((a,g)=>a+g.routes.length,0)} routes, 3 cores, ${H.links.length} links (${H.links.filter(l=>l.kind==='proved').length} proved): ${H.author.replace(/^(\w+)/,'$1')} for @mali, findings note ${H.note}`;
+$('hcnote').href=NOTE(H.note);$('hcnote').textContent=H.note+' (Pandoro297, 22 Dec)';
+$('hcrel').innerHTML='<b>Core III = Core I (over all words) ∧ Core II</b>, by the Lean equivalence <code>Row314Ray40ThreeGates.open_steps_iff</code>: every pair-step residual is the conjunction in a different coordinate system. '+esc(H.note_on_halves);
+$('hcards').innerHTML=H.groups.map((g,i)=>{
+  const ls=H.links.filter(l=>coreOf(l)===i);
+  return `<article class="hc" id="core-${i+1}" tabindex="-1"><h3>${esc(g.core)}</h3><p class="stm">${esc(g.statement)}</p>
+  <p class="key"><b>Missing key:</b> ${esc(MISS[i])}</p>
+  <h4>Routes that reduce to it (${g.routes.length})</h4><ol>${g.routes.map(r=>`<li><span class="rt">${esc(r.route)}</span> <span class="who">${esc(r.who)}</span><span class="res">→ ${esc(r.residual)}</span><span class="ev">${r.evidence.map(ev).join(' · ')}</span></li>`).join('')}</ol>
+  <h4>Links (${ls.length})</h4>${ls.map(l=>`<span class="lnk ${l.kind==='proved'?'p':'s'}"><b class="k">${l.kind}</b>${esc(l.from)} ⇒ ${esc(l.to)}<span class="rf">${lk(l.ref)}</span></span>`).join('')||'<span class="small">none</span>'}
+  <h4>Barrier cards (section 1)</h4><div class="bars2">${BAR[i].length?BAR[i].map(b=>`<a href="#barriers" data-bar="${b}">${esc(BARRIERS[b].nm)}</a>`).join(''):'<span class="small">No card yet: its control is the 3x+5 rational loops 187/5, 347/5 and the −5, −17 cycles (below).</span>'}</div></article>`}).join('');
+const KC={K1:'3x+5 cycles 187, 347 as rational 3x+1 loops 187/5, 347/5',K2:'3x+1 cycles at −5, −17 (integral, 2^S < 3^K); 3x−1 for the Hart–Leen count',K3:'planted multiples-of-3 map: a divergent orbit, yet late exceedance has density → 0',K4:'3x−1 and 3x+5: Q fails at 37% / 25% of callers, yet every 2-adic certificate transfers'};
+const KN={K1:'K1 integrality',K2:'K2 positivity / sign',K3:'K3 a rate, or a point prime to 3',K4:'K4 the step at one caller'},KW={K1:'Core I',K2:'Core I; Core III (C1, B2)',K3:'Core II',K4:'Core III'};
+$('hckeys').innerHTML=Object.keys(H.keys).map(k=>`<div><b>${KN[k]}</b>${esc(KW[k])}<br><span class="small">Passed by: ${esc(KC[k])}</span></div>`).join('');
+$('hcctl').innerHTML='<b>Controls (Computed, <code>controls.py</code>):</b> the <b>−5 and −17 cycles are why integrality and positivity are separate keys.</b> Over all 8,798 primitive necklaces with S ≤ 16, only three words are integer cycles of 3x+1 (least d = 1): <code>01</code>, the trivial cycle, and two with 2^S < 3^K, the −5 cycle and the −17 cycle. Integrality alone leaves the negative cycles; positivity alone is passed by 3x+5\'s positive rational loops 187/5 and 347/5.';
+const goBar=b=>{sel.add(b);drawB()};
+$('hcards').addEventListener('click',e=>{const a=e.target.closest('a[data-bar]');if(a)goBar(+a.dataset.bar)});
+$('bdet').addEventListener('click',e=>{const a=e.target.closest('a[data-core]');if(!a)return;e.preventDefault();const c=$('core-'+(+a.dataset.core+1));c.scrollIntoView({block:'start'});c.focus?.()});
+}
+
+/* ---------- 1d. what a counterexample must look like ---------- */
+{
+const X=DATA.cx,R=X.rows,lk=t=>esc(t).replace(/\bn-[0-9a-f]{10}\b/g,m=>nl(m));
+const HV={yes:['Yes, replayed','world-blind: holds on the real cycles of 3x+5 and 3x−1 (replay)'],proof:['Yes in form, untestable','world-blind by its proof; untestable, since no 3x+d world has a known divergent orbit (planted maps are the control)'],
+  split:['Split','one clause holds elsewhere, another fails there (replay)'],no:['No: sees 3x+1','fails in 3x+5 / 3x−1: uses the verified range (F1) or integrality (F2)']};
+const F=r=>r.holds!=='no'?'':/integral|denominator|world coordinate/i.test(r.feat)?'F2':/verified range|verified minimum/i.test(r.feat)?'F1':'';
+let hsel='';
+$('cxg').innerHTML='<option value="">every group</option>'+X.groups.map(g=>`<option>${esc(g)}</option>`).join('');
+const cnt=k=>R.filter(r=>r.holds===k).length;
+$('cxh').innerHTML=`<span class="small">Also holds elsewhere?</span><button data-h="" aria-pressed="true">all<span class="n">${R.length}</span></button>`+Object.keys(HV).map(k=>`<button data-h="${k}" aria-pressed="false" title="${esc(HV[k][1])}"><span class="hv hv-${k}">${HV[k][0]}</span><span class="n">${cnt(k)}</span></button>`).join('');
+const draw=()=>{const q=$('cxq').value.trim().toLowerCase(),g=$('cxg').value,o=$('cxo').value;
+  const rs=R.filter(r=>(!g||r.grp===g)&&(!o||r.id[0]===o)&&(!hsel||r.holds===hsel)&&(!q||(r.id+' '+r.st+' '+r.obj+' '+r.status+' '+r.feat+' '+r.shape).toLowerCase().includes(q)));
+  $('cxcount').textContent=`${rs.length} of ${R.length} rows · ${cnt('no')} see 3x+1, ${R.length-cnt('no')} are world-blind (${cnt('split')} split).`;
+  $('cxt').tBodies[0].innerHTML=rs.map(r=>`<tr tabindex="0"><td>${r.id}${r.v2?' <span class="lab">v2</span>':''}</td><td><span class="cl">${esc(r.st)} <span class="ob">(${esc(r.obj)})</span></span><span class="more"><b>Status:</b> ${lk(r.status)}</span></td><td>${esc(r.grp)}<span class="more">${esc(r.shape)}</span></td><td><span class="hv hv-${r.holds}">${HV[r.holds][0]}${F(r)?' · '+F(r):''}</span><span class="cl">${esc(r.feat)}</span>${r.rnote?`<span class="more"><b>Replay${r.replay?' ('+esc(r.replay)+')':''}:</b> ${esc(r.rnote)}</span>`:''}</td></tr>`).join('');
+};
+['cxq','cxg','cxo'].forEach(id=>$(id).addEventListener('input',draw));
+$('cxh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;hsel=b.dataset.h;$('cxh').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+const tog=e=>{const tr=e.target.closest('tr');if(!tr||e.target.closest('a'))return;tr.classList.toggle('open')};
+$('cxt').addEventListener('click',tog);$('cxt').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e)}});
+draw();
+}
 
 /* ---------- 1b + 2. heat grids: barriers x approaches, cheap-tests matrix ---------- */
 const lk=s=>esc(s).replace(/\bn-[0-9a-f]{10}\b/g,m=>nl(m)).replace(/(?<![\w/])((?:work|docs|principia)\/[\w./-]+)/g,(m,p)=>`<a href="${GH(p.replace(/[.,]$/,''))}">${p}</a>`);
