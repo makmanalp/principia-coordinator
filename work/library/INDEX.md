@@ -1660,3 +1660,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | zenodo-25542528 | Bonam (2026), Improved cycle length, m-cycle, and predecessor density bounds for the 3x+1 problem, doi:10.5281/zenodo.25542528 | yes | stub |
 | zenodo-25544970 | Bonam (2026), Exact spectra of modular Collatz graphs, doi:10.5281/zenodo.25544970 | yes | stub |
 | zenodo-25545410 | Bonam (2026), Algebraic degree of parity coordinates of shortcut qx+r maps, doi:10.5281/zenodo.25545410 | yes | stub |
+| holden2011-3x1-3xd | D. Holden, Results on the 3x+1 and 3x+d conjectures, Fibonacci Quart. 49(2) (2011) | yes | stub |

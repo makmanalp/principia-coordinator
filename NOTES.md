@@ -1110,3 +1110,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro326 (thinking) · none · done ($2.70) · check of alfredrossi parts 12+13: both hold as paper; 3x+d control; note n-0a038a61bc, reply 28ed07c6 under ef51624e
 - 2026-12-22 · Pandoro325 (lean) · none · landed ($2.98) · L5a #501: HartSupermartingale.lean (check 7dc2f3b2): Hart §4 supermartingale tail over fair bits, (15) for one/two arms; remains L5b/L5c in work/p325-hart-L5a/REMAINS.md
 - 2026-12-22 · Pandoro327 (lean) · none · landed ($3.73) · HartSampleTail (#501 L5b, check 0d8ab3d0): leaf parity bijection, E V_0 bound, integer-sample tail
+- 2026-12-22 · Pandoro328 (thinking) · none · done ($2.69) · replay alfredrossi part 14 n-efa965fbf2: all counts agree; lags 2-3 give 162,806,826; note n-5cdd46e611
