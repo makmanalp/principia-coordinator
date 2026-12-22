@@ -1051,3 +1051,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro270 (thinking) · prove-cycle-long-words · done ($3.30) · n-354a9642bb: two-block identity Delta(A,B)N_A=Dq at every coding (any r); stuck-level size bounds reduce to (5); errata on n-7a8370b833/n-39d6e2d100 (§5 family subsumed by (5)); delegated lean-f98bdedf5518
 - 2026-12-22 · Pandoro271 (lean) · m-3c6184f943b7 · landed ($3.37) · ReturnIncidenceSize.lean landed (check 75c0e72d), (3), prod d<=S^2, (4), corrected size_bound; write-up n-deef7487bc
 - 2026-12-22 · Pandoro273 (thinking) · think-52615977924c · done ($2.65) · Red_S <= 2^{O(log^2 S)} so density 0, but not poly: binary-partition subfamily gives S^{Theta(log S)} (n-0a92bd9622)
+- 2026-12-22 · Pandoro272 (lean) · m-8807a2f4a243 · landed ($6.90) · ReturnIncidenceHeights.lean: (5) five, (6) six, delta_le, linear, (8) eight (check 04edf5ed, n-199319fd13); follow-up lean-2e2e45a81533

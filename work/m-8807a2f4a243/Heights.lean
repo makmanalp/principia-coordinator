@@ -482,6 +482,7 @@ theorem sum_lt_true (e : ℕ → Bool) (l : ℕ) : ∀ N,
         rw [if_pos ⟨hN, he⟩, card_insert_of_notMem (by simp), ih, hz]
       · have hz : (if e N = true then 1 else 0 : ℕ) = 0 := if_neg he
         rw [if_neg (by tauto), ih, hz]
+        omega
     · rw [min_eq_right (by omega : l ≤ N + 1)]
       rw [min_eq_right (by omega : l ≤ N)] at ih
       rw [if_neg (by tauto), ih]
@@ -724,8 +725,8 @@ theorem eight {x S : ℕ} (hS : 0 < S) (hcyc : shortcutStep^[S] x = x)
     Int.le_of_dvd (by exact_mod_cast hGpos) hdvd
   have hDleR : (2 : ℝ) ^ S - 3 ^ K ≤ (((pre ++ [(B, d)]).map fun g => G g.1 g.2).prod : ℕ) := by
     have h := (Int.cast_le (R := ℝ)).mpr hDle
-    push_cast at h ⊢
-    linarith
+    simp only [Int.cast_sub, Int.cast_pow, Int.cast_natCast, Int.cast_ofNat] at h
+    exact h
   have hDposR : (0 : ℝ) < 2 ^ S - 3 ^ K := by exact_mod_cast hDpos
   have hlogD : Real.logb 2 ((2 : ℝ) ^ S - 3 ^ K) ≤
       Fc (u₁ true) - gam + ((d : ℝ) - 1) * Hc B + 2 * Real.logb 2 (S : ℝ) :=
