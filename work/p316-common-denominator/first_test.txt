@@ -1,0 +1,8 @@
+A k=6 F=4: witnesses 56; distinct reduced denominators 7; max bits 41; lcm bits 102; units in common stratum L: 0
+  broken control: a/(D+2) verifies on 0 of 56 rows (expect 0)
+A k=7 F=4: witnesses 119; distinct reduced denominators 9; max bits 51; lcm bits 95; units in common stratum L: 0
+  broken control: a/(D+2) verifies on 0 of 119 rows (expect 0)
+A k=8 F=4: witnesses 246; distinct reduced denominators 11; max bits 69; lcm bits 205; units in common stratum L: 0
+  broken control: a/(D+2) verifies on 0 of 246 rows (expect 0)
+B k=6 F=4: admissible classes 56; worlds d<3000 with >=1 covered class: 33; best coverage per single d: [(54, 499), (51, 2495), (48, 2761), (48, 2483), (40, 2279)]; union over all d: 56
+B k=7 F=4: admissible classes 119; worlds d<3000 with >=1 covered class: 31; best coverage per single d: [(67, 355), (61, 2279), (50, 2495), (49, 2761), (49, 499)]; union over all d: 119

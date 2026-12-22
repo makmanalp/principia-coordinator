@@ -1,0 +1,23 @@
+d=29 k=20: units 1012418, D share 0.00287, fail share 0.00697
+  D share by n mod 29: min 0.00147 max 0.00451
+  delta=1: P(n+delta in D | n in D) = 0.0004 (base 0.0029); P(fail | fail) = 0.0071 (base 0.0070)
+  delta=2: P(n+delta in D | n in D) = 0.0018 (base 0.0029); P(fail | fail) = 0.0069 (base 0.0070)
+  delta=3: P(n+delta in D | n in D) = 0.0028 (base 0.0029); P(fail | fail) = 0.0082 (base 0.0070)
+  delta=4: P(n+delta in D | n in D) = 0.0025 (base 0.0029); P(fail | fail) = 0.0088 (base 0.0070)
+  delta=29: P(n+delta in D | n in D) = 0.0970 (base 0.0029); P(fail | fail) = 0.4513 (base 0.0070)
+  delta=58: P(n+delta in D | n in D) = 0.0409 (base 0.0029); P(fail | fail) = 0.3431 (base 0.0070)
+  delta=87: P(n+delta in D | n in D) = 0.0815 (base 0.0029); P(fail | fail) = 0.2517 (base 0.0070)
+  delta=116: P(n+delta in D | n in D) = 0.0974 (base 0.0029); P(fail | fail) = 0.2887 (base 0.0070)
+  delta=174: P(n+delta in D | n in D) = 0.0265 (base 0.0029); P(fail | fail) = 0.2290 (base 0.0070)
+  delta=16384: P(n+delta in D | n in D) = 0.0067 (base 0.0029); P(fail | fail) = 0.0050 (base 0.0070)
+d=1091 k=21: units 2095230, D share 0.00007, fail share 0.00014
+  delta=1: P(n+delta in D | n in D) = 0.0000 (base 0.0001); P(fail | fail) = 0.0000 (base 0.0001)
+  delta=2: P(n+delta in D | n in D) = 0.0000 (base 0.0001); P(fail | fail) = 0.0000 (base 0.0001)
+  delta=3: P(n+delta in D | n in D) = 0.0000 (base 0.0001); P(fail | fail) = 0.0000 (base 0.0001)
+  delta=4: P(n+delta in D | n in D) = 0.0000 (base 0.0001); P(fail | fail) = 0.0000 (base 0.0001)
+  delta=1091: P(n+delta in D | n in D) = 0.0709 (base 0.0001); P(fail | fail) = 0.4020 (base 0.0001)
+  delta=2182: P(n+delta in D | n in D) = 0.0496 (base 0.0001); P(fail | fail) = 0.2331 (base 0.0001)
+  delta=3273: P(n+delta in D | n in D) = 0.0567 (base 0.0001); P(fail | fail) = 0.1149 (base 0.0001)
+  delta=4364: P(n+delta in D | n in D) = 0.0709 (base 0.0001); P(fail | fail) = 0.1318 (base 0.0001)
+  delta=6546: P(n+delta in D | n in D) = 0.0000 (base 0.0001); P(fail | fail) = 0.0777 (base 0.0001)
+  delta=32768: P(n+delta in D | n in D) = 0.0000 (base 0.0001); P(fail | fail) = 0.0000 (base 0.0001)

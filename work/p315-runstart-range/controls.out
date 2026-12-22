@@ -1,0 +1,11 @@
+A. world cycles (d<400, primitive in their world): 628
+   (R) Lam < sum d/a_j failures: 0; least ratio rhs/Lam = 1.1822
+   (I1) y_j >= 2^k_j - 1 failures (run starts): 2446; witness (d, xmin, a, k) = (5, 187, 187, 6)
+   (I1d) a_j >= 2^k_j - d failures: 0
+   (L20) y_(j+1) < y_j^delta failures (y_j>3): 69; witness (d, xmin, a, a_next) = (13, 131, 179, 1087)
+C. broken constant 1/3: witness (d, xmin, S, K, m, Lam, sum d/(3a)) = (5, 347, 27, 17, 7, 0.0385649677606586, 0.021179766321268084)
+B. rational balanced m-run laps: y_min*Lam/m (and is word primitive with exactly m runs)
+   S=65 K=41 Lam=1.146e-02: m=1: 0.994, m=2: 0.905, m=3: 0.873, m=5: 0.731, m=8: 0.737, m=12: 0.626, m=13: 0.479, m=21: 0.378, m=24: 0.414
+   S=130 K=82 Lam=2.293e-02: m=1: 0.989, m=2: 0.994, m=3: 0.875, m=5: 0.756, m=8: 0.850, m=13: 0.610, m=21: 0.552, m=24: 0.626, m=48: 0.414
+   S=149 K=94 Lam=9.375e-03: m=1: 0.995, m=2: 0.851, m=3: 0.910, m=5: 0.854, m=8: 0.827, m=13: 0.830, m=21: 0.598, m=27: 0.484, m=55: 0.412
+   S=485 K=306 Lam=1.022e-03: m=1: 0.999, m=2: 0.853, m=3: 0.808, m=5: 0.759, m=8: 0.708, m=13: 0.842, m=21: 0.749, m=89: 0.476, m=179: 0.412
