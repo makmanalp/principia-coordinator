@@ -359,13 +359,14 @@ CLAIM_W = 0.6  # score factor for a full-proof claim (demotion())
 PR_SHARE = 0.25  # PageRank's weight inside quality() (tier gets 0.75 - PR_SHARE); applied at query time, no rebuild
 PRIOR_QW = 2.5  # quality weight for ./p prior's claim searches (corpus.unified_prior): "is this known?" favours vouched work
 DEC_BONUS = 3.0  # per short decimal of the query (0.84, 6.14) a record holds as a phrase ("0 84"): the tokenizer splits it
-# queue-task / audit / feed notes ("Formalize a claim: ...", "Find the missing step: ...", "Outside news ...") are
+# queue-task / audit / feed notes ("Formalize a claim: ...", "Find the missing step: ...", "Outside news ...", the
+# auditors' and coordinator's roll-up "fold" digests that mention every line of work) are
 # near-identical in their thousands: each matches a topic's words and crowds the papers out. TEMPLATE_W scales their
 # score (query time, no rebuild). pa:* pages and artifacts repeat one theorem under several near-identical titles: at
 # most PA_CAP lead the first PA_TOP hits (the rest follow, none dropped) unless the query filters to pa.
 TEMPLATE_RE = re.compile(r"^(Find the missing step|Formalize a claim|Resolve the remaining|Prove it in Lean|Note verification|"
                          r"Support audit|Adversarial audit|Check the claims|Outside news|Poller monitor|Historian \d|"
-                         r"Audit \(Big Proof\))", re.I)
+                         r"Audit \(Big Proof\)|\[auditor-\w+\] coordinator fold|\[coordinator\] hourly fold)", re.I)
 TEMPLATE_W = 0.4
 from principia.fringe import FRINGE_W  # noqa: E402  fringe hits score x this (value and measured reason: principia/fringe.py)
 PA_CAP = 2

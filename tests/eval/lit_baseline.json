@@ -912,7 +912,7 @@
 "query": "n-174f1b1d7b"
 },
 "prior:5b46d7780e": {
-"rank": 9,
+"rank": 10,
 "scope": "prior",
 "query": "n-9cf1a2cd21"
 },
@@ -1100,6 +1100,11 @@
 "rank": 1,
 "scope": "stacks",
 "query": "proetale proper base change theorem"
+},
+"local:73866f9362": {
+"rank": 1,
+"scope": "local",
+"query": "tao paper on collatz orbits"
 }
 }
 }

@@ -30,7 +30,7 @@
 {"query": "coalescence of trajectories equal stopping times", "source_scope": "corpus", "expect": ["LaDue (2018)", "Elia"], "note": "Rosetta: contact / merge = coalescence"}
 {"query": "one arithmetic progression reaching 1 implies Collatz sufficient set", "source_scope": "corpus", "expect": ["Monks"], "note": "Rosetta: pair-link equivalences ~ sufficient sets"}
 {"query": "residues mod 2^k parity vectors graph", "source_scope": "corpus", "expect": ["De Bruijn", "Terras (1976)"], "note": "Rosetta: 2-adic classes ~ parity vectors"}
-{"query": "density zero set of exceptional integers 3x+1", "source_scope": "corpus", "expect": ["Krasikov", "Applegate"], "note": "Rosetta: Sparse ~ density-zero set"}
+{"query": "density zero set of exceptional integers 3x+1", "source_scope": "corpus", "expect": ["Krasikov", "Applegate", "Density-one escape for te Riele"], "note": "Rosetta: Sparse ~ density-zero set. 22 Dec: the te Riele density-one escape preprint (exceptional-set power saving for a sibling map) is a fair hit too"}
 {"query": "Collatz-Wielandt formula tensor spectral radius", "source_scope": "corpus", "expect": ["Xu"], "note": "off-sense control: the tensor paper IS in the corpus; use to watch the off-topic filter, not a Collatz hit"}
 {"query": "Syracuse random variable stochastic model 2-adic invariant measure", "source_scope": "corpus", "expect": ["Wirsching", "Kontorovich", "Tao"], "note": "jargon: stochastic model"}
 {"query": "AbcInequalityRationals", "source_scope": "local", "expect": ["abc-map", "alpoge-framework"], "note": "our abc notes mention the statement"}
@@ -97,7 +97,7 @@
 {"query": "density bounds for the 3n + 1 problem", "source_scope": "local", "expect": ["density bounds for the"], "why": "spelling variant of 3x+1 must reach the same paper", "group": "tokens"}
 {"query": "pro-etale site", "source_scope": "stacks", "expect": ["proetale"], "why": "accent/hyphen: pro-etale", "group": "tokens"}
 {"query": "proétale cohomology", "source_scope": "stacks", "expect": ["proetale"], "why": "accent fold + joined spelling", "group": "tokens"}
-{"query": "Collatz–Wielandt formula 3x+1 problem", "source_scope": "local", "expect": ["3x+1", "3n+1", "3x + 1"], "why": "off-sense Collatz-Wielandt records rank below real Collatz papers", "group": "tokens", "avoid": ["Wielandt"]}
+{"query": "Collatz–Wielandt formula 3x+1 problem", "source_scope": "local", "expect": ["3x+1", "3n+1", "3x + 1", "n-a2d1b8492e"], "why": "off-sense Collatz-Wielandt records rank below real Collatz papers (n-a2d1b8492e is the project's own 3x+1 Ledger Collatz-Wielandt bracket, on topic)", "group": "tokens", "avoid": ["Wielandt"]}
 {"query": "request 2828", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["atlas:S29", "atlas:D63"], "why": "a request number lookup must reach the atlas records that name it (digits are terms)", "group": "atlas"}
 {"query": "Zero genuine failures at the Sparse price", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["atlas:D88"], "why": "an exact record title ranks that record first", "group": "atlas"}
 {"query": "F_s(196609X-1)<1", "source_scope": "local", "args": ["--source", "atlas"], "expect": ["atlas:D88"], "why": "an inequality phrase from the estimate's quantity/threshold finds it despite punctuation", "group": "atlas"}
@@ -218,3 +218,4 @@
 {"query": "2612.00599", "source_scope": "local", "expect": ["W7247357927"], "why": "Hexagon id printed bare (Sadeghi m<=100) (backlog #485, Sorbet295 note-id misses)", "group": "ids"}
 {"query": "hexagon:2610.00249", "source_scope": "local", "expect": ["W7245945387"], "why": "Hexagon id (Lau and Axiom Math) (backlog #485, Sorbet295 note-id misses)", "group": "ids"}
 {"query": "2303.03203", "source_scope": "local", "expect": ["W4385483289"], "why": "arXiv id of a journal record stored by DOI only (Behani) (backlog #485, Sorbet295 note-id misses)", "group": "ids"}
+{"query": "tao paper on collatz orbits", "source_scope": "local", "expect": ["Almost all orbits of the Collatz map"], "why": "22 Dec: audit roll-up notes (\"coordinator fold\") outranked Tao's paper on a short topical query", "group": "topical", "max_rank": 3}

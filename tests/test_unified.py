@@ -563,6 +563,10 @@ def test_template_notes_do_not_crowd_a_paper_and_pa_pages_are_capped(tmp_path, m
     must not fill the first ten ahead of a paper that matches the same words (Collatz positive density)."""
     assert U.TEMPLATE_RE.match("Formalize a claim: x") and U.TEMPLATE_RE.match("Outside news 2026-12-08")
     assert not U.TEMPLATE_RE.match("A note on Formalize a claim")
+    # 22 Dec: these roll-up digests outranked Tao's paper on "tao collatz paper"; a single verdict is not a digest
+    assert U.TEMPLATE_RE.match("[auditor-c] coordinator fold 2d23 + mali Tao 93d5: SOUND ceilings/guards")
+    assert U.TEMPLATE_RE.match("[coordinator] hourly fold 02:48 UTC: mu0.525 paper+finite NOT Lean")
+    assert not U.TEMPLATE_RE.match("[auditor-d] thinking-c 56b9 B-excess gap: SOUND conditional paper")
     b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
     b.insert(_paper("P1", "Kenny Lau (2026) Positive lower density for the Collatz problem", "positive density collatz " * 20))
     for i in range(12):
