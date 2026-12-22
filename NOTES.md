@@ -1094,3 +1094,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro310 (thinking) · none · done ($2.55) · Finite-cases synthesis for alfredrossi: n-c612dca992 (undecidability scope, residue/world/finite-cover obstructions, m-cycles to 91, cycle classification not finite); human-chat draft in scratchpad
 - 2026-12-22 · Sorbet309 (exploration) · none · done ($0.53) · n-22ad6433b0: public practice against Lean steering proof choice, incl. ATG formal/informal split
 - 2026-12-22 · Pandoro312 (thinking) · none · done ($3.08) · (short form finish)
+- 2026-12-22 · Sorbet310 (exploration) · none · done ($0.69) · n-75df6f4ab5 Bonam three preprints

@@ -1657,3 +1657,6 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7250395030 | Mike Winkler (2026) Moderate deviations and near-critical ones-ratio counts for convergent Collatz trajectories; doi:10.5281/zenodo.25106984 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7251681866 | Mike Winkler (2026) All-order relative expansions for balanced mixed power sums via Syracuse mixing; doi:10.5281/zenodo.25181073 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7239718538 | Benjamin Parzy (2026) Nonlinear Perron–Frobenius Operators, p-Adic Digit Clocks, and Certified Power-Law Lower Bounds for Generalized [ax+b] RCWA Systems; doi:10.5281/zenodo.24537338 [corpus snowball, abstract-level only] | yes | stub |
+| zenodo-25542528 | Bonam (2026), Improved cycle length, m-cycle, and predecessor density bounds for the 3x+1 problem, doi:10.5281/zenodo.25542528 | yes | stub |
+| zenodo-25544970 | Bonam (2026), Exact spectra of modular Collatz graphs, doi:10.5281/zenodo.25544970 | yes | stub |
+| zenodo-25545410 | Bonam (2026), Algebraic degree of parity coordinates of shortcut qx+r maps, doi:10.5281/zenodo.25545410 | yes | stub |
