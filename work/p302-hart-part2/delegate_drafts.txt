@@ -1,0 +1,8 @@
+[lean] orient_power_to_adj_power + collatz_of_orient_sqrt_saving (Pandoro302, n-4f83b66f7d)
+Statement: (hdef : FinDefect g D₀) (hne : P.norm ≠ Q.norm) (δ : ℝ) (hδ : 0 < δ) (C : ℝ) (k₀ : ℕ)
+ (h : ∀ k ≥ k₀, (orientCount g P Q true false (2^k) : ℝ) ≤ C * 2^k / (k:ℝ)^((1:ℝ)/2+δ)) :
+ ∃ C' k₁, ∀ k ≥ k₁, (((Finset.Ico (2^k) (2^(k+1))).filter (fun x => g x ≠ g (x+1))).card : ℝ) ≤ C' * 2^k / (k:ℝ)^((1:ℝ)/2 + min δ (1/4))
+Corollary with g = reachesOneBool via landed collatz_of_adjChanges_sqrt_saving -> NoNontrivialCycle ∧ NoDivergentOrbit.
+Source: Hart "A square-root test for every affine pair" Part IV para 2 (§§4–6 in max-norm form). Needs a refined
+SteeringGuarantee exposing leaf forms (13) with log-size <= C2(1+J). Why: the 64-step route's Hart side (backlog #497)
+reaches noNontrivialCycle / noDivergentOrbit through this lemma instead of the unlanded paper test.
