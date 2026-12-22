@@ -155,3 +155,12 @@ def test_sandbox_secret_word_in_lean_exact_files_is_not_a_hit(tmp_path):
     assert check(d).returncode == 0
     (d / "principia" / "other.py").write_text(f"{word} = 1\n")
     assert check(d).returncode == 2
+
+
+def test_secrets_hit_names_file_and_line_but_not_the_value(tmp_path):
+    value = "abcdef0123456789xyz"
+    sec = tmp_path / "secrets.env"; sec.write_text(f"export S2_API_KEY={value}\n")
+    d = tmp_path / "t"; (d / "sub").mkdir(parents=True); (d / "sub/f.md").write_text(f"ok\nkey {value}\n")
+    r = check(d, {"PRINCIPIA_SECRETS_FILE": str(sec)})
+    assert r.returncode == 3 and value not in r.stdout + r.stderr
+    assert pub.location(r.stdout) == "sub/f.md:2"

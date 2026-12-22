@@ -4,7 +4,8 @@ Export dir: --dir, else $PRINCIPIA_EXPORT_DIR, else principia.toml [paths] expor
 <scratchpad>/pubexport clone under /private/tmp/claude-*/s/*/scratchpad. The commit author is read from that
 checkout's own git config (user.name/user.email), else its latest commit; never invented. The checks of
 tools/pubcheck.sh run inside pubsync and again in the export's pre-commit hook (tools/install_export_hooks.sh);
-any failure refuses the push. Nothing runs automatically: the coordinator calls this on purpose."""
+any failure refuses the push. Every refusal or failure also writes one URGENT "pub" line to log/inbox.jsonl
+(reason, first offending file:line, commit message; never the matched text), since pub runs in the background. Nothing runs automatically: the coordinator calls this on purpose."""
 import glob
 import os
 import pathlib
@@ -13,7 +14,7 @@ import subprocess
 import sys
 import time
 
-from principia import flags, index_release, paths
+from principia import flags, index_release, paths, watchd
 
 
 def export_dir(arg=None):
@@ -72,13 +73,41 @@ def hit_lines(out, n=5):
     return keep[-n:]
 
 
+REASONS = {2: "privacy hit", 3: "secrets hit", 4: "forbidden path"}  # tools/pubcheck.sh exit codes
+
+
+def location(out: str) -> str:
+    """First offending "file:line" (or path) in pubcheck output. Never returns any of the line's text."""
+    for line in out.splitlines():
+        if line.startswith("forbidden path: "):
+            return line.removeprefix("forbidden path: ")
+        if not line.startswith(("pubsync-times:", "removed private:")):
+            m = re.match(r"(?:secrets hit at )?([^:]+:\d+)(?::|$)", line)
+            if m:
+                return m.group(1)
+    return ""
+
+
+def alert(reason: str, msg: str, where: str = "") -> None:
+    """One URGENT inbox line per refusal. A failing write must not hide the refusal itself."""
+    at = f" at {where}" if where else ""
+    text = f"URGENT: pub refused ({reason}){at}; nothing was pushed. Commit message: {' '.join(msg.split())[:120]}"
+    try:
+        watchd.INBOX.parent.mkdir(parents=True, exist_ok=True)
+        watchd.emit("pub", text, urgent=True)
+    except OSError as e:
+        print(f"pub: could not write the inbox alert: {e}", file=sys.stderr)
+
+
 def run(msg, dst, sync=None, push=True, dry=False, source=""):
     """Return (ok, one-line text)."""
     sync = sync or paths.TOOLS / "pubsync.sh"
     if not dst or not (pathlib.Path(dst) / ".git").exists():
+        alert("no export checkout", msg)
         return False, f"pub: refused: no export checkout (set PRINCIPIA_EXPORT_DIR or --dir): {dst}"
     who = identity(dst)
     if not who:
+        alert("no author identity", msg)
         return False, "pub: refused: no author identity in the export checkout (git config or a past commit)"
     r = subprocess.run(["bash", str(sync), str(dst)], capture_output=True, text=True)
     own = []
@@ -86,8 +115,11 @@ def run(msg, dst, sync=None, push=True, dry=False, source=""):
         out = (r.stdout + r.stderr).strip()
         tail = [x for x in out.splitlines() if not x.startswith("pubsync-times:")][-1:] or ["failed"]
         hits = "".join(f"\n  {x[:200]}" for x in hit_lines(out) if x != tail[0])
+        where = location(r.stdout) if r.returncode in REASONS else ""
+        alert(REASONS.get(r.returncode, f"pubsync failed, exit {r.returncode}"), msg, where)
         return False, f"pub: refused (pubsync exit {r.returncode}): {tail[0][:150]}{step_times(r.stderr, own)}{hits}"
     if source and (why := index_release.check_unchanged(source)):  # the tree moved while pubsync ran
+        alert("source tree moved during the sync", msg)
         return False, "pub: " + why.replace("nothing was uploaded", "nothing was committed")
     if dry:
         return True, "pub: dry run, checks passed; nothing committed" + step_times(r.stderr, own)
@@ -100,6 +132,10 @@ def run(msg, dst, sync=None, push=True, dry=False, source=""):
     c = _git(dst, "-c", f"user.name={who[0]}", "-c", f"user.email={who[1]}", "commit", "-q", "-m", msg)
     own.append(("commit", time.monotonic() - t))
     if c.returncode != 0:
+        out = c.stdout + c.stderr  # the export's pre-commit hook runs pubcheck again
+        hit = next((k for k in ("FORBIDDEN PATH", "a secrets.env value", "PRIVACY CHECK HIT") if k in out), "")
+        kind = {"FORBIDDEN PATH": 4, "a secrets.env value": 3, "PRIVACY CHECK HIT": 2}.get(hit, 0)
+        alert(f"commit failed: {REASONS[kind]}" if kind else "commit failed", msg, location(out) if kind else "")
         return False, "pub: refused (commit failed, hook?): " + ((c.stdout + c.stderr).strip().splitlines() or ["?"])[-1][:150]
     sha = _git(dst, "rev-parse", "--short", "HEAD").stdout.strip()
     if not push:
@@ -108,6 +144,7 @@ def run(msg, dst, sync=None, push=True, dry=False, source=""):
     p = _git(dst, "push", "-q")
     own.append(("push", time.monotonic() - t))
     if p.returncode != 0:
+        alert(f"push failed after commit {sha}", msg)
         return False, f"pub: committed {sha}, push failed: " + ((p.stderr.strip().splitlines() or ["?"])[-1][:150])
     return True, f"pub: pushed {sha} as {who[0]}: {msg[:60]}" + step_times(r.stderr, own)
 
@@ -124,11 +161,21 @@ def main(argv):
             dry = True
         else:
             msg.append(a)
+    text = " ".join(msg) or "public export sync"
+    try:
+        return _publish(text, d, push, dry)
+    except Exception as e:  # e.g. git or bash missing: still a failed publish
+        alert(f"crashed: {type(e).__name__}", text)
+        raise
+
+
+def _publish(msg: str, d: str | None, push: bool, dry: bool) -> int:
     source, why = index_release.check_start()  # the export copies the working tree: it must be a commit we have
     if why:
+        alert("source checkout not clean or unreadable", msg)
         print("pub: " + why.replace("nothing was uploaded", "nothing was pushed"))
         return 1
-    ok, line = run(" ".join(msg) or "public export sync", export_dir(d), push=push, dry=dry, source=source)
+    ok, line = run(msg, export_dir(d), push=push, dry=dry, source=source)
     print(line)
     return 0 if ok else 1
 

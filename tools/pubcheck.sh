@@ -48,7 +48,10 @@ PY
 SEC="${PRINCIPIA_SECRETS_FILE:-$HOME/.config/principia/secrets.env}"
 if [ -f "$SEC" ]; then
   KV="$(mktemp)"; sed -n 's/^export [A-Za-z0-9_]*=//p; s/^[A-Za-z0-9_]*=//p' "$SEC" | tr -d "\"'" | awk 'length($0)>=12' > "$KV"
-  if [ -s "$KV" ] && grep -rqF -f "$KV" "$DIR" --exclude-dir=.git; then rm -f "$KV"; echo "PRIVACY CHECK HIT: a secrets.env value is in the export"; exit 3; fi
+  if [ -s "$KV" ] && grep -rqF -f "$KV" "$DIR" --exclude-dir=.git; then
+    LOC="$(grep -rnF -f "$KV" "$DIR" --exclude-dir=.git | head -n 1 | cut -d: -f1,2 || true)"  # path:line only, never the value
+    rm -f "$KV"; echo "secrets hit at ${LOC#"$DIR"/}"; echo "PRIVACY CHECK HIT: a secrets.env value is in the export"; exit 3
+  fi
   rm -f "$KV"
 fi
 exit 0

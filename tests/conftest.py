@@ -55,6 +55,13 @@ def _isolate_wait_start(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolate_inbox(tmp_path, monkeypatch):
+    """`./p pub` refusals write to the watcher inbox; tests must never add lines to the live log/inbox.jsonl."""
+    from principia import watchd
+    monkeypatch.setattr(watchd, "INBOX", tmp_path / "inbox.jsonl")
+
+
+@pytest.fixture(autouse=True)
 def no_real_corpus(monkeypatch):
     """Tests never read the local prior-art index (work/corpus/INDEX.jsonl); test_lit_corpus.py sets its own."""
     monkeypatch.setenv("PRINCIPIA_CORPUS_INDEX", "/nonexistent/INDEX.jsonl")
@@ -166,7 +173,7 @@ CATEGORIES = {
     "notes": "test_notecheck test_parsers test_notetop test_notefetch_errata test_p221_witness",
     "api": "test_core test_endpoints test_network",
     "docs": "test_rosetta",
-    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck test_fileio_locking test_git_env_guard test_lint_hook test_search_deps test_cli_contract",
+    "cli": "test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck test_fileio_locking test_git_env_guard test_lint_hook test_search_deps test_cli_contract test_pub_alert",
 }
 FILE_CATEGORY = {f: cat for cat, files in CATEGORIES.items() for f in files.split()}
 
