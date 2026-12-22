@@ -2,6 +2,40 @@
 
 Newest section first.
 
+## 2026-12-22 - google-deepmind/formal-conjectures @ e67fd72ee1 (full)
+
+- added 30, modified 264, removed 1 kept files
+- new:
+  - Degree1Weight.lean
+  - 1131.lean
+  - 265.lean
+  - 16_4.lean
+  - 20_15.lean
+  - 21_28.lean
+  - 7_55.lean
+  - 7_56.lean
+  - 31157.lean
+  - 5282.lean
+  - 10b.lean
+  - BorodinKostochkaConjecture.lean
+  - ChudnovskySeymourSullivan.lean
+  - EvenOddLatinSquares.lean
+  - KahnPermanentConjecture.lean
+  - RuskeySavage.lean
+  - SandsSauerWoodrow.lean
+  - ThomassenLineGraphConjecture.lean
+  - UniformForests.lean
+  - WoodallConjecture.lean
+  - CrouzeixConjecture.lean
+  - ErdosHananiConjecture.lean
+  - ExponentPair.lean
+  - LangtonsAnt.lean
+  - OverfullConjecture.lean
+  - ZarembaConjecture.lean
+  - ChromaticIndex.lean
+  - FormalConjecturesFrontier.lean
+  - StandardLibraries.lean
+
 ## 2026-12-19 - google-deepmind/formal-conjectures @ 052e41081f (incremental)
 
 - added 37, modified 40, removed 0 kept files
