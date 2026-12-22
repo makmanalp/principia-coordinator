@@ -1,0 +1,7 @@
+(S,K)=(27,17): log10 c=6.7 (log10 D=6.7), y=x_min=108, X=y*Lam=4.165, min B=1 at (q,p)=(5, 8), ratio-form (1) fails at L=[2, 3, 4]..., world-form holds: True
+(S,K)=(46,29): log10 c=12.2 (log10 D=12.2), y=x_min=281.9, X=y*Lam=7.053, min B=1 at (q,p)=(17, 27), ratio-form (1) fails at L=[3, 4, 5]..., world-form holds: True
+(S,K)=(65,41): log10 c=17.6 (log10 D=17.6), y=x_min=867.1, X=y*Lam=9.94, min B=1 at (q,p)=(29, 46), ratio-form (1) fails at L=[3, 4, 5]..., world-form holds: True
+(S,K)=(149,94): log10 c=42.8 (log10 D=42.8), y=x_min=2420, X=y*Lam=22.68, min B=1 at (q,p)=(41, 65), ratio-form (1) fails at L=[4, 5, 6]..., world-form holds: True
+(S,K)=(233,147): log10 c=68.0 (log10 D=68.0), y=x_min=4862, X=y*Lam=35.43, min B=1 at (q,p)=(94, 149), ratio-form (1) fails at L=[4, 5, 6]..., world-form holds: True
+(S,K)=(317,200): log10 c=93.1 (log10 D=93.1), y=x_min=9267, X=y*Lam=48.17, min B=1 at (q,p)=(147, 233), ratio-form (1) fails at L=[4, 5, 6]..., world-form holds: True
+(S,K)=(485,306): log10 c=143.0 (log10 D=143.0), y=x_min=7.206e+04, X=y*Lam=73.66, min B=1 at (q,p)=(253, 401), ratio-form (1) fails at L=[6, 7, 8]..., world-form holds: True

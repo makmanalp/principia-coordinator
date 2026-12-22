@@ -1096,3 +1096,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro312 (thinking) · none · done ($3.08) · (short form finish)
 - 2026-12-22 · Sorbet310 (exploration) · none · done ($0.69) · n-75df6f4ab5 Bonam three preprints
 - 2026-12-22 · Pandoro313 (lean) · none · landed ($1.48) · RunStartBound.lean: S log2 - K log3 < sum 1/(run starts), m > xmin*Lambda (n-7d1d8024be, check 728a4100)
+- 2026-12-22 · Pandoro314 (thinking) · none · done ($2.90) · n-c733f4b082: two arcs lose exactly N(K) mod D; gap in Z[1/2] iff c(w)|3^q-2^P; part 6 checked; balanced word is the integer-step control; Delta=0 to 1e20

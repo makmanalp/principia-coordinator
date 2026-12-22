@@ -1,0 +1,25 @@
+d=5 x_min=19 (S,K)=(5,3) gcd=1 y=3.80 Lam=0.16990 yLam=0.646 c=5
+   (a) 3^j-divisibility failures 0 | (b) alignments 8: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 1.400 (i,q,b,s)=(0, 1, 1, 1), floor y(1-e^-mu)=0.422
+d=5 x_min=23 (S,K)=(5,3) gcd=1 y=4.60 Lam=0.16990 yLam=0.782 c=5
+   (a) 3^j-divisibility failures 0 | (b) alignments 8: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 1.200 (i,q,b,s)=(2, 1, 0, 2), floor y(1-e^-mu)=0.511
+d=5 x_min=187 (S,K)=(27,17) gcd=1 y=37.40 Lam=0.03856 yLam=1.442 c=5
+   (a) 3^j-divisibility failures 0 | (b) alignments 416: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 4.200 (i,q,b,s)=(1, 12, 1, 18), floor y(1-e^-mu)=0.503
+d=5 x_min=347 (S,K)=(27,17) gcd=1 y=69.40 Lam=0.03856 yLam=2.676 c=5
+   (a) 3^j-divisibility failures 0 | (b) alignments 416: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 2.400 (i,q,b,s)=(12, 5, 0, 8), floor y(1-e^-mu)=0.934
+d=29 x_min=11 (S,K)=(17,9) gcd=1 y=0.38 Lam=1.89599 yLam=0.719 c=29
+   (a) 3^j-divisibility failures 0 | (b) alignments 128: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 0.034 (i,q,b,s)=(1, 1, 1, 1), floor y(1-e^-mu)=0.019
+d=29 x_min=3811 (S,K)=(65,41) gcd=1 y=131.41 Lam=0.01146 yLam=1.506 c=29
+   (a) 3^j-divisibility failures 0 | (b) alignments 2560: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 21.586 (i,q,b,s)=(39, 12, 0, 19), floor y(1-e^-mu)=1.769
+d=29 x_min=7055 (S,K)=(65,41) gcd=1 y=243.28 Lam=0.01146 yLam=2.789 c=29
+   (a) 3^j-divisibility failures 0 | (b) alignments 2560: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 13.483 (i,q,b,s)=(1, 29, 1, 45), floor y(1-e^-mu)=3.274
+d=1091 x_min=77213 (S,K)=(130,82) gcd=2 y=70.77 Lam=0.02293 yLam=1.623 c=1091
+   (a) 3^j-divisibility failures 0 | (b) alignments 10449: world-form failures 0, ratio-form failures 0 first []
+   (c) PropB mismatches 0 | (d) min gap/d = 5.582 (i,q,b,s)=(80, 29, 0, 46), floor y(1-e^-mu)=0.148
+77213: gap 44833481-256*175093 = 9673, /1091 = 9673/1091; q=41 s=57 P=s+8=65; (3^q - 2^P) mod 1091 = 234
