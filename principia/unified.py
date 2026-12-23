@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import flags, hexagon, id_aliases, idents, paths, textfold
+from principia import flags, hexagon, id_aliases, idents, paths, rosetta, textfold
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
@@ -179,6 +179,19 @@ def _phrase(text):
     """One FTS5 phrase for operator text (folded like the index); "" when it has no word."""
     t = " ".join(re.findall(r"[^\W_]+", textfold.canon(text or "")))
     return '"' + t + '"' if t else ""
+
+
+OWN_TOPICAL_W = 0.8  # our notes and work/ memos on a short topical query (eval row local:4faaaded1e, "tao collatz paper")
+TOPICAL_TERMS = 3
+
+
+def short_topical(q: str, filters: dict | None = None) -> bool:
+    """A few plain words naming a topic (no id, file, number or Lean name, no kind/source/type/trust filter)."""
+    if any((filters or {}).get(k) for k in ("kind", "type", "source", "trust")):
+        return False
+    if re.search(r"[\d_./#:\"]|[a-z][A-Z]", q):
+        return False
+    return 0 < len(terms_of(q)) <= TOPICAL_TERMS
 
 
 def match_expr(terms, phrase=False):
@@ -1905,6 +1918,7 @@ class Index:
         named = self.name_terms(terms) if claims else ()  # a claim record the query names is not demoted
         tmpl_on = TEMPLATE_W != 1.0 and "notes" not in _csv(f.get("source")) and not TEMPLATE_RE.match(q.strip())
         from principia import intent
+        topical = short_topical(q, filters)
         lean_q = bool(LEAN_INTENT) and intent.classify(q) == "lean" and not (_csv(f.get("kind")) or _csv(f.get("type")))
         for ts, rowid in scored:
             r = qrows[rowid]
@@ -1912,6 +1926,8 @@ class Index:
             if r["source"] == "fringe":  # the fringe tier (principia/fringe.py) ranks below core
                 w *= FRINGE_W
             tw = TEMPLATE_W if tmpl_on and r["source"] == "notes" and TEMPLATE_RE.match(r["title"] or "") else 1.0
+            if topical and r["source"] in ("notes", "work"):  # our own writing doesn't outrank papers on a few-word topic
+                w *= OWN_TOPICAL_W
             res.append((w * tw * ts * (1 + qw * (self.quality_of(r) - 0.5))
                         * (1.0 if named and names_it(r["title"], named) else demotion(r["signals"])), ts, r))
         res = cap_low_trust(res)
@@ -2285,7 +2301,7 @@ def local_search(q, n=8, filters=None, path=None):
             hits = ix.lookup("lean", q.strip(), limit=3)  # a Lean-looking name: exact declarations first
         have = {h["id"] for h in hits}
         if not pid:
-            hits += [h for h in ix.search(q, n, filters) if h["id"] not in have][:max(0, n - len(hits))]
+            hits += [h for h in ix.search(rosetta.expand_query(q), n, filters) if h["id"] not in have][:max(0, n - len(hits))]
         if pid:
             ran, kinds = {}, {}
             for h in hits:

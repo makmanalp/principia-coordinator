@@ -1683,3 +1683,6 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | gh-samarthpusalkar-collatz-effort | Pusalkar (2026) | collatz-effort: 38 research docs with Lean 4 | GitHub samarthpusalkar/collatz-effort (UNREF) | cycles; factor complexity; Christoffel; m-cycles; sieves | Doc 24 = our Theorem 2, earlier (8-10 Dec); per-result project verdicts in summary | yes (docs as text) | results card (statements, not proofs) |
 | atg-book-vol1 | GPT-6.3 Astra (AI; shared by AcerFur) (22 Dec 2026), Arithmetic Tensor Geometry, Volume I: Multilinear algebra and Diophantine approximation (AI-written TeX book, unrefereed; not Collatz); Drive file 1uA6GhBVKntI6gouQItwsHNDk52mXEq67 | yes (TeX) | skeleton |
 | atg-book-vol2 | GPT-6.3 Astra (AI; shared by AcerFur) (22 Dec 2026), Arithmetic Tensor Geometry, Volume II: The modular plane (AI-written TeX book, unrefereed; not Collatz); Drive file 1O15oAa64bCDy5sa7F1k0AQHiM8zIY_qZ | yes (TeX) | skeleton |
+| plasma2026-limit-laws | Plasma AI, Limit laws, the backward tree and orbit constraints for the Collatz map, 2026 (github.com/plasma-ai/collatz paper/) | yes | stub |
+| levin-wang-2019 | Levin, Wang (2019) arXiv:1903.03876v1 | yes | stub |
+| grieve-wang-2019 | Grieve, Wang (2019) arXiv:1902.09109v2 | yes | stub |

@@ -1,0 +1,18 @@
+X01	Theorem: sufficiency of arithmetic progressions for Collatz convergence: every arithmetic progression a+bN is a sufficient set, its convergence implies the conjecture
+X02	Theorem: rational cycles of 3x+1 correspond to parity words, x = C(w)/(2^S - 3^K), with reduced denominator dividing 2^S - 3^K
+X03	Lemma: lower bound |2^S - 3^K| > 3^K K^(-13.3) from Rhin, linear forms in log 2 and log 3, used to bound cycle elements
+X04	Lemma: for a rational Collatz cycle the numerator and denominator bounds for cycle elements, optimal bounds for the length of rational cycles (Halbeisen and Hungerbuhler)
+X05	Theorem: number of nontrivial Collatz cycles with fewer than 2 log K descents is finite (Brox)
+X06	Theorem: for multiplicatively independent units, log gcd(f(u,v), g(u,v)) = o(height) outside exceptional subgroups (Levin, Levin-Wang, Corvaja-Zannier)
+X07	Theorem: greatest common divisor bound for polynomials with slowly moving coefficients evaluated at S-units (Grieve and Wang)
+X08	Theorem: every positive Collatz cycle with at most 305 odd steps passes through 1
+X09	Lemma: discrete uncertainty principle, a nonzero function on a cyclic group and its Fourier transform satisfy support product at least the group order, bounding the gcd of a sparse polynomial with t^d - c
+X10	Theorem: Terras parity vector bijection: the first k parity bits of the shortcut map determine and are determined by n mod 2^k
+X11	Lemma: cycle lemma of Dvoretzky and Motzkin: among cyclic rotations of a word with positive weight exactly the right number have all prefixes positive, ballot words
+X12	Theorem: for a 2-adic integer whose parity word has long repeated factors, repetition gives congruence modulo a power of two bounding repeated block length in a non-periodic orbit
+X13	Theorem: a label invariant under the Collatz map has Hankel matrix of low rank only if it is constant; kernel and translate dimension of an invariant sequence
+L01	Theorem: affine merger length bound, two arms Y = 3^k X + c merge after a binary suffix of length at most 17k/2 + 4 log2(1+|c|/3^k) shortcut steps
+L02	Theorem: affine bidirectionality criterion: for a finitely defective binary label with both colours of positive upper density, disagreements of both orientations between P(n) and Q(n) occur often; rare orientation implies Collatz
+L03	Theorem: the companion m-2 has the same boundedness as m along concatenations of exponent blocks 12, 122, 3V33 1112 (odd Syracuse descent graph)
+L04	Theorem: for every depth d and residue, the fraction of indices for which two affine Collatz arms fail to merge tends to zero, density one mergers on dyadic blocks
+L05	Theorem: affine dependence among columns f(3^a n + b) of an invariant label over any field forces a missing orientation and implies both Collatz open steps

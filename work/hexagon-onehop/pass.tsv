@@ -1,0 +1,92 @@
+A1	On a nontrivial positive integer cycle, iterated return-word substitution (two return counts a<b, blocks AB^a, AB^b) never reaches a letter occurring once; every maximal chain ends with >=3 distinct counts
+A2	A singleton on an extra cycle would require S<4096 (Lagarias ternary expansion Lemma 2.2), leaving odd starts up to 27155
+A3	Tree words T strictly inside reducible words R; neither R nor U contains the other in 3^K<2^S<4^K
+B1	For words with r valleys: log2 gcd(D,P) <= (1-1/r)S+o(S), so rational cycle denominator q >= 2^{S/r-o(S)}; two-valley primitive words gcd = 2^{o(S)}; three-valley words with gcd>2^{S/4}
+B2	Laurent-polynomial gcd with ct^d-1 has degree <= d(1-1/l) if a coefficient reduces to <=l terms (uncertainty principle)
+B3	Primitive words built from L long pieces with low-height fixed points and o(S) connectors: log2 q >= S/L - o(S) (Grieve-Wang moving gcd)
+B4	One rotation (rotated cut): q >= (1-Gamma)2^L/(HR) >= (1-Gamma)2^L/(3NH^2 (3/2)^B), effective denominator bound for rational cycles
+B5	For n>=200 at least 2^{floor(n/2)-1} primitive circular words with 8/9<Gamma<1 and q>n
+C1	Positive bridges (ballot words with gamma p_l >= l): Collatz boundedness / no extra cycle / full conjecture each equivalent to liminf I_n(P)/|B_n| = 0
+C2	Probability a uniform positive bridge places odd y is between c e^{-Cy} and C e^{-cy}
+C3	If a positive shortcut orbit is unbounded, the sum of reciprocals of its states is finite
+D1	In a parity word before a repeat, nested blocks from (A,B)->(AB^a,AB^b) have length y_m <= G(log2 n+13+y_0) (effective)
+D2	A positive orbit whose prefixes have such parsings with unbounded ratio is eventually periodic
+D3	If w is parsed into U and UZ with L>=12y and Z of period <= |U|, then y<=200M
+E1	If x integral and F_w(x) positive odd integer then x positive odd and word exact
+E2	For words in {C,CU}^N, z=m-a(t-m) is a smaller positive odd start with same boundedness; slope test excludes UV/UVU concatenations at a least unbounded start
+E3	For odd exponent words from block list (122, B..12, 3W33 1112, ...), m-2 has same boundedness, so neither least start has such word
+F1	For g>=0, c: T^s(x)=T^s(3^g x+c) on a residue class mod 2^s with s <= 17g/2+4log2 R and s <= 5g+(5/2)log2 U+3
+F2	Equal-slope difference z terminates in E(z) <= 4log2(1+z) (and 5/2 log2(1+z)+3) steps
+F3	Finite list of affine pairs with 3-power slope ratio all merge simultaneously on a subprogression
+F4	Unsuccessful fraction at M=m+H is <= C/X + (19d+...)/sqrt H + 2^{H+1}/(X-C); density one of parameters merge
+F5	Two-sided c_s/sqrt H <= S_H(s) <= C/sqrt H with explicit constants (2^{-127}, K)
+G1	If Collatz fails, columns 1, f(3^{a_i}n+b_i) are linearly independent over every field after deleting negligible rows
+G2	For >=3 distinct forms there is a finite branch where at the first collision some form has no partner
+G3	Infinitely many k such that every nonzero affine functional is nonzero on >2^k/k^B rows of [2^k,2^{k+1})
+H1	For a label invariant along shortcut edges in [1,3X], rank of Hankel/translate matrix on [X,2X) < X/32 iff label constant through 2X iff C0=C1
+H2	Two-sided sequence of finite translate dimension satisfying two identities is constant
+I1	The affine conclusion for T cannot follow from exact invariance, the two colour witnesses and hypotheses shared with T_5 (3n+5 map, label 5|n)
+J1	Least positive odd increment realizing w on an integer cycle is d*=D/gcd(D,N(w)); rational realization at d=1 has reduced denominator d* at every rotation
+J2	A contradiction whose premises hold for rational realizations cannot exclude any word (control)
+J3	Modified map (least-predecessor surgery) has a cycle of minimum a and length J+1; if all below a reach one, a is least failure
+n-12701a4612	n-12701a4612
+n-178f647b57	n-178f647b57
+n-28c215b2a3	n-28c215b2a3
+n-2c042a003c	n-2c042a003c
+n-310cae2285	n-310cae2285
+n-32a7e6dd99	n-32a7e6dd99
+n-3a1def8330	n-3a1def8330
+n-3b44282893	n-3b44282893
+n-3d14772311	n-3d14772311
+n-4059591b4b	n-4059591b4b
+n-42401c3327	n-42401c3327
+n-43fc541dc5	n-43fc541dc5
+n-5244f8ebfc	n-5244f8ebfc
+n-55df4d3ff3	n-55df4d3ff3
+n-5b1de89ac5	n-5b1de89ac5
+n-75b829abce	n-75b829abce
+n-7a6e4d005f	n-7a6e4d005f
+n-7dbc04d22d	n-7dbc04d22d
+n-8bdc1cd30e	n-8bdc1cd30e
+n-90f191fcea	n-90f191fcea
+n-91f8969536	n-91f8969536
+n-96a32bac93	n-96a32bac93
+n-9ab0963b38	n-9ab0963b38
+n-9d64fe6eda	n-9d64fe6eda
+n-9e53df55b1	n-9e53df55b1
+n-9f362d0b99	n-9f362d0b99
+n-a370ff5064	n-a370ff5064
+n-b190b21d83	n-b190b21d83
+n-b53c41252e	n-b53c41252e
+n-ba673e7755	n-ba673e7755
+n-c0b6e4ff95	n-c0b6e4ff95
+n-c25f85d92d	n-c25f85d92d
+n-c607d444ff	n-c607d444ff
+n-c9c7aca152	n-c9c7aca152
+n-ccf6b37114	n-ccf6b37114
+n-ce024be548	n-ce024be548
+n-d29690bc81	n-d29690bc81
+n-da910441b8	n-da910441b8
+n-e0de0d5fa2	n-e0de0d5fa2
+n-e3606f461d	n-e3606f461d
+n-fa81f5b7d0	n-fa81f5b7d0
+n-fba138354a	n-fba138354a
+n-fc84ebca15	n-fc84ebca15
+X01	Theorem: sufficiency of arithmetic progressions for Collatz convergence: every arithmetic progression a+bN is a sufficient set, its convergence implies the conjecture
+X02	Theorem: rational cycles of 3x+1 correspond to parity words, x = C(w)/(2^S - 3^K), with reduced denominator dividing 2^S - 3^K
+X03	Lemma: lower bound |2^S - 3^K| > 3^K K^(-13.3) from Rhin, linear forms in log 2 and log 3, used to bound cycle elements
+X04	Lemma: for a rational Collatz cycle the numerator and denominator bounds for cycle elements, optimal bounds for the length of rational cycles (Halbeisen and Hungerbuhler)
+X05	Theorem: number of nontrivial Collatz cycles with fewer than 2 log K descents is finite (Brox)
+X06	Theorem: for multiplicatively independent units, log gcd(f(u,v), g(u,v)) = o(height) outside exceptional subgroups (Levin, Levin-Wang, Corvaja-Zannier)
+X07	Theorem: greatest common divisor bound for polynomials with slowly moving coefficients evaluated at S-units (Grieve and Wang)
+X08	Theorem: every positive Collatz cycle with at most 305 odd steps passes through 1
+X09	Lemma: discrete uncertainty principle, a nonzero function on a cyclic group and its Fourier transform satisfy support product at least the group order, bounding the gcd of a sparse polynomial with t^d - c
+X10	Theorem: Terras parity vector bijection: the first k parity bits of the shortcut map determine and are determined by n mod 2^k
+X11	Lemma: cycle lemma of Dvoretzky and Motzkin: among cyclic rotations of a word with positive weight exactly the right number have all prefixes positive, ballot words
+X12	Theorem: for a 2-adic integer whose parity word has long repeated factors, repetition gives congruence modulo a power of two bounding repeated block length in a non-periodic orbit
+X13	Theorem: a label invariant under the Collatz map has Hankel matrix of low rank only if it is constant; kernel and translate dimension of an invariant sequence
+L01	Theorem: affine merger length bound, two arms Y = 3^k X + c merge after a binary suffix of length at most 17k/2 + 4 log2(1+|c|/3^k) shortcut steps
+L02	Theorem: affine bidirectionality criterion: for a finitely defective binary label with both colours of positive upper density, disagreements of both orientations between P(n) and Q(n) occur often; rare orientation implies Collatz
+L03	Theorem: the companion m-2 has the same boundedness as m along concatenations of exponent blocks 12, 122, 3V33 1112 (odd Syracuse descent graph)
+L04	Theorem: for every depth d and residue, the fraction of indices for which two affine Collatz arms fail to merge tends to zero, density one mergers on dyadic blocks
+L05	Theorem: affine dependence among columns f(3^a n + b) of an invariant label over any field forces a missing orientation and implies both Collatz open steps

@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PKG = "principia"
 ENTRIES = ("lit", "unified", "corpus", "prior_sweep", "internal_prior")
-EXTRA_DIRS = ("tests/eval/", "tools/lit_eval.py")
+EXTRA_DIRS = ("tests/eval/", "tools/lit_eval.py", "docs/ROSETTA.md")  # ROSETTA: its Search: lines feed query expansion (rosetta.py)
 
 
 def _module_file(mod: str) -> Path | None:

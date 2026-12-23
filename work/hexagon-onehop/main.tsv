@@ -1,0 +1,31 @@
+A1	On a nontrivial positive integer cycle, iterated return-word substitution (two return counts a<b, blocks AB^a, AB^b) never reaches a letter occurring once; every maximal chain ends with >=3 distinct counts
+A2	A singleton on an extra cycle would require S<4096 (Lagarias ternary expansion Lemma 2.2), leaving odd starts up to 27155
+A3	Tree words T strictly inside reducible words R; neither R nor U contains the other in 3^K<2^S<4^K
+B1	For words with r valleys: log2 gcd(D,P) <= (1-1/r)S+o(S), so rational cycle denominator q >= 2^{S/r-o(S)}; two-valley primitive words gcd = 2^{o(S)}; three-valley words with gcd>2^{S/4}
+B2	Laurent-polynomial gcd with ct^d-1 has degree <= d(1-1/l) if a coefficient reduces to <=l terms (uncertainty principle)
+B3	Primitive words built from L long pieces with low-height fixed points and o(S) connectors: log2 q >= S/L - o(S) (Grieve-Wang moving gcd)
+B4	One rotation (rotated cut): q >= (1-Gamma)2^L/(HR) >= (1-Gamma)2^L/(3NH^2 (3/2)^B), effective denominator bound for rational cycles
+B5	For n>=200 at least 2^{floor(n/2)-1} primitive circular words with 8/9<Gamma<1 and q>n
+C1	Positive bridges (ballot words with gamma p_l >= l): Collatz boundedness / no extra cycle / full conjecture each equivalent to liminf I_n(P)/|B_n| = 0
+C2	Probability a uniform positive bridge places odd y is between c e^{-Cy} and C e^{-cy}
+C3	If a positive shortcut orbit is unbounded, the sum of reciprocals of its states is finite
+D1	In a parity word before a repeat, nested blocks from (A,B)->(AB^a,AB^b) have length y_m <= G(log2 n+13+y_0) (effective)
+D2	A positive orbit whose prefixes have such parsings with unbounded ratio is eventually periodic
+D3	If w is parsed into U and UZ with L>=12y and Z of period <= |U|, then y<=200M
+E1	If x integral and F_w(x) positive odd integer then x positive odd and word exact
+E2	For words in {C,CU}^N, z=m-a(t-m) is a smaller positive odd start with same boundedness; slope test excludes UV/UVU concatenations at a least unbounded start
+E3	For odd exponent words from block list (122, B..12, 3W33 1112, ...), m-2 has same boundedness, so neither least start has such word
+F1	For g>=0, c: T^s(x)=T^s(3^g x+c) on a residue class mod 2^s with s <= 17g/2+4log2 R and s <= 5g+(5/2)log2 U+3
+F2	Equal-slope difference z terminates in E(z) <= 4log2(1+z) (and 5/2 log2(1+z)+3) steps
+F3	Finite list of affine pairs with 3-power slope ratio all merge simultaneously on a subprogression
+F4	Unsuccessful fraction at M=m+H is <= C/X + (19d+...)/sqrt H + 2^{H+1}/(X-C); density one of parameters merge
+F5	Two-sided c_s/sqrt H <= S_H(s) <= C/sqrt H with explicit constants (2^{-127}, K)
+G1	If Collatz fails, columns 1, f(3^{a_i}n+b_i) are linearly independent over every field after deleting negligible rows
+G2	For >=3 distinct forms there is a finite branch where at the first collision some form has no partner
+G3	Infinitely many k such that every nonzero affine functional is nonzero on >2^k/k^B rows of [2^k,2^{k+1})
+H1	For a label invariant along shortcut edges in [1,3X], rank of Hankel/translate matrix on [X,2X) < X/32 iff label constant through 2X iff C0=C1
+H2	Two-sided sequence of finite translate dimension satisfying two identities is constant
+I1	The affine conclusion for T cannot follow from exact invariance, the two colour witnesses and hypotheses shared with T_5 (3n+5 map, label 5|n)
+J1	Least positive odd increment realizing w on an integer cycle is d*=D/gcd(D,N(w)); rational realization at d=1 has reduced denominator d* at every rotation
+J2	A contradiction whose premises hold for rational realizations cannot exclude any word (control)
+J3	Modified map (least-predecessor surgery) has a cycle of minimum a and length J+1; if all below a reach one, a is least failure

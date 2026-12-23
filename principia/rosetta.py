@@ -69,6 +69,7 @@ PLAIN_TAG = re.compile(r"^(?:\*\*|\*|_)?Plain(?:\s+words)?:(?:\*\*|\*|_)?\s*", r
 
 
 CONCEPT_TAG = re.compile(r"^Concepts?:\s*", re.I)
+SEARCH_TAG = re.compile(r"^Search:\s*", re.I)
 
 
 def concepts_of(cell):
@@ -80,6 +81,53 @@ def concepts_of(cell):
     return out
 
 
+def search_groups(text: str | None = None) -> list[tuple[list[list[str]], list[str]]]:
+    """Search synonym groups from the term cells' 'Search: a + b, c => x, y' lines: [(triggers, added words)].
+    A trigger alternative (split at commas) fires when every one of its '+'-joined phrases is in the query."""
+    if text is None:
+        if not ROSETTA.is_file():
+            return []
+        text = ROSETTA.read_text(encoding="utf-8")
+    out: list[tuple[list[list[str]], list[str]]] = []
+    for line in text.splitlines():
+        cells = split_cells(line)
+        if not cells:
+            continue
+        for p in TERM_BREAK.split(cells[0])[1:]:
+            left, sep, right = SEARCH_TAG.sub("", p).partition("=>")
+            if not (SEARCH_TAG.match(p) and sep):
+                continue
+            alts = [[w.strip().lower() for w in a.split("+") if w.strip()] for a in left.split(",")]
+            adds = [w.strip() for w in right.split(",") if w.strip()]
+            if any(alts) and adds:
+                out.append(([a for a in alts if a], adds))
+    return out
+
+
+_GROUPS: dict[tuple[str, float], list[tuple[list[list[str]], list[str]]]] = {}
+
+
+def expand_query(q: str) -> str:
+    """`q` with the other names of what it mentions appended (ROSETTA's Search: lines); unchanged when none fire."""
+    try:
+        key = (str(ROSETTA), ROSETTA.stat().st_mtime)
+    except OSError:
+        return q
+    if key not in _GROUPS:
+        _GROUPS.clear()
+        _GROUPS[key] = search_groups()
+    low = q.lower()
+
+    def has(phrase: str) -> bool:
+        return re.search(r"(?<![\w])" + re.escape(phrase) + r"(?![\w])", low) is not None
+
+    add: list[str] = []
+    for alts, words in _GROUPS[key]:
+        if any(all(has(x) for x in a) for a in alts):
+            add += [w for w in words if not has(w.lower()) and w not in add]
+    return q + " " + " ".join(add) if add else q
+
+
 def split_term(cell):
     """(term, key, plain) of a term cell 'term<br>★ label<br>Plain: text'. key is None for a non-key row, else
     its label (the term itself when the ★ line has no label). plain keeps its inline HTML (see plain_text)."""
@@ -88,8 +136,8 @@ def split_term(cell):
     for p in parts[1:]:
         if p.startswith("★"):
             key = p[1:].strip()
-        elif CONCEPT_TAG.match(p):
-            continue  # a concept link, read by concepts_of
+        elif CONCEPT_TAG.match(p) or SEARCH_TAG.match(p):
+            continue  # a concept link (concepts_of) or a search synonym line (search_groups)
         elif PLAIN_TAG.match(p):
             plain.append(PLAIN_TAG.sub("", p))
         elif p:

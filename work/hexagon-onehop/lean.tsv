@@ -1,0 +1,5 @@
+L01	Theorem: affine merger length bound, two arms Y = 3^k X + c merge after a binary suffix of length at most 17k/2 + 4 log2(1+|c|/3^k) shortcut steps
+L02	Theorem: affine bidirectionality criterion: for a finitely defective binary label with both colours of positive upper density, disagreements of both orientations between P(n) and Q(n) occur often; rare orientation implies Collatz
+L03	Theorem: the companion m-2 has the same boundedness as m along concatenations of exponent blocks 12, 122, 3V33 1112 (odd Syracuse descent graph)
+L04	Theorem: for every depth d and residue, the fraction of indices for which two affine Collatz arms fail to merge tends to zero, density one mergers on dyadic blocks
+L05	Theorem: affine dependence among columns f(3^a n + b) of an invariant label over any field forces a missing orientation and implies both Collatz open steps

@@ -277,6 +277,10 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
   no shared author: `HQ_SQL`, `HQ_K`), so a strong paper that ranks low on keywords alone still reaches the reranker
   (`Collatz conjecture` now shows Barina 2025, Eliahou 2022, Yolcu–Aaronson–Heule; +15 ms per query). A decimal in the
   query (`0.84`) adds +3 to records holding it as written (the tokenizer splits it into `0` and `84`). `quality` (0..1): formula in [DATASET.md](DATASET.md#cleaning).
+- **Other names** (`lit local` only). A `Search: a + b, c => x, y` line in a [ROSETTA.md](ROSETTA.md) term cell appends
+  `x y` to a query that contains `c`, or both `a` and `b` (whole phrases); add one only for a real synonym with sources.
+- **Short topical queries** (up to 3 words, no digits, ids, file or Lean names, no filter): our notes and `work/` files
+  score x0.8, so they don't outrank the papers they discuss.
 - **Statement children** (`<parent>#<label>`, table `cfts`) score x`CHILD_W` = 0.8: their short-row statistics are not
   comparable with `fts`. A child still heads its parent's work when it wins.
 - **Map spellings.** `3x+1`, `3 x + 1`, `3𝑥+1`, `3X+1`, `$3x+1$`, `3n+1`, `3m+1` are one token (`3xp1`; `3x-1` is `3xm1`)

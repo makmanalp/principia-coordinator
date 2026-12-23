@@ -206,6 +206,7 @@ def test_a_short_topical_query_ranks_the_paper_above_a_child_of_another_document
 
     child = "work:T.lean#tao_collatz_paper"
     assert order()[:2] == ["corpus:TAO", child]
+    monkeypatch.setattr(U, "OWN_TOPICAL_W", 1.0)  # the second guard (our own files), off
     monkeypatch.setattr(U, "CHILD_W", 1.0)  # the unweighted child wins: the bug
     assert order()[:2] == [child, "corpus:TAO"]
 

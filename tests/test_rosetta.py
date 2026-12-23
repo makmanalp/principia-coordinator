@@ -199,3 +199,39 @@ def test_concept_lines_parse_and_dump():
     assert rs[0]["concepts"] == ["coalescence", "sufficient-sets"] and rs[0]["key"] and rs[0]["term"] == "contact"
     assert "concept:coalescence, concept:sufficient-sets" in rosetta.fmt_row(rs[0])
     assert json.loads(rosetta.dump(rs, "json"))[0]["concepts"] == ["coalescence", "sufficient-sets"]
+
+
+SEARCH_TABLE = """
+| Project term / result | External equivalent | Status | Source (ours) | Source (external) |
+|---|---|---|---|---|
+| returns<br>Search: return words, return counts => Christoffel, Stern-Brocot | x | Cousin | a | b |
+| rotation<br>Search: rotation + word => cyclic shift<br>Plain: a turn. | y | Same | a | b |
+"""
+
+
+def test_search_lines_parse_and_stay_out_of_the_term():
+    groups = rosetta.search_groups(SEARCH_TABLE)
+    assert groups == [
+        ([["return words"], ["return counts"]], ["Christoffel", "Stern-Brocot"]),
+        ([["rotation", "word"]], ["cyclic shift"]),
+    ]
+    rows, skipped = rosetta.parse_text(SEARCH_TABLE)
+    assert [r["term"] for r in rows] == ["returns", "rotation"] and not skipped
+    assert rows[1]["plain"] == "a turn."
+
+
+def test_expand_query(tmp_path, monkeypatch):
+    table = tmp_path / "ROSETTA.md"
+    table.write_text(SEARCH_TABLE, encoding="utf-8")
+    monkeypatch.setattr(rosetta, "ROSETTA", table)
+    assert rosetta.expand_query("two Return Counts here").endswith(
+        " Christoffel Stern-Brocot"
+    )
+    # '+' needs every word; whole words only
+    assert rosetta.expand_query("irrational rotation") == "irrational rotation"
+    assert rosetta.expand_query("rotation of words") == "rotation of words"
+    assert rosetta.expand_query("rotation of a word").endswith(" cyclic shift")
+
+
+def test_real_table_has_search_groups():
+    assert rosetta.search_groups()

@@ -650,3 +650,21 @@ def test_prior_drops_documents_that_quote_the_checked_note(tmp_path, monkeypatch
     assert any(k.startswith(repost) for k in keys())
     got = keys(note_id="n-0123456789")
     assert got == {"github:o/s/real.md"}, got
+
+
+@pytest.mark.parametrize(
+    "q,filters,want",
+    [
+        ("tao collatz paper", None, True),
+        ("tao collatz paper", {"kind": "work"}, False),
+        ("almost all orbits attain bounded values", None, False),
+        ("abc map Alpoge effective abc", None, False),
+        ("n-d0ae4bd635", None, False),
+        ("work/p269-tao-s5/A.md", None, False),
+        ("cycle_dvd_prod_G", None, False),
+        ("eqGenericPoint lemma", None, False),
+        ("", None, False),
+    ],
+)
+def test_short_topical(q: str, filters: dict | None, want: bool) -> None:
+    assert U.short_topical(q, filters) is want
