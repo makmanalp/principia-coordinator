@@ -1127,3 +1127,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro342 (thinking) · none · done ($2.47) · audit alfredrossi part 17: sections 2-3 hold, table replays (13225/91/6/1/0), 3x+d controls pass; note n-cd0ef05323
 - 2026-12-23 · Pandoro344 (thinking) · none · done ($2.52) · (short form finish)
 - 2026-12-23 · Pandoro345 (thinking) · none · done ($1.61) · replay of alfredrossi part 20 (n-524e66e087): all of sections 1-4 reproduce exactly, controls pass -> n-ab7af571be
+- 2026-12-23 · Pandoro346 (thinking) · none · done ($3.12) · n-d1f08921dd: rotation comparisons vs Eliahou/Belaga/Hercher; per-length count needs K~1e29 at next pair; energy demand <1 from K~2.06e20
