@@ -1170,3 +1170,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Sorbet334 (exploration) · none · done ($0.32) · pierovianelli tree = inverse Collatz tree shifted n=m-1; work/lit-tree-relabel/REPORT.md
 - 2026-12-23 · Sorbet335 (exploration) · none · done ($1.41) · ingested plasma-ai/collatz (library + github index); report work/lit-plasma/REPORT.md
 - 2026-12-23 · Dingus182 (thinking) · none · done ($10.44) · Plasma AI cross-check: C1358 inside their Thm 18.13 (same constant); Lemma 10.6 gives first-passage W (19), not a drop-in for W (9); note n-13310e2b48
+- 2026-12-23 · Sorbet336 (exploration) · none · done ($1.73) · Hexagon one-hop: draft 10's sharp two-sided tail = svenullrich PairClockTail.sharp (n-298ef28100), density precursor kelvinleung n-07513ada43; both uncredited. work/hexagon-onehop/REPORT.md
