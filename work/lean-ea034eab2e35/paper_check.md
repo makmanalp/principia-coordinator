@@ -4,7 +4,7 @@
 
 1. The counterexample of `SlopedProp78Fails.sloped_prop78_false` (one triangle `Tri 0 (6K+2) u`, start `(0,0)`) violates the new clause at the start point: there `5(l − y') = 30K + 10` while `16(x + K − x') = 16K`. So it is excluded.
 
-2. The strip enters `tao_prop78` only through `depth_lt` (`5(lD − y) < 16K` at the current block point). Replacing it by a per-point hypothesis is mechanical: `TaoProp78Depth.tao_prop78_depth` (submitted to the build server, check id in the part thread) proves the same bound when every bad point lies in a 5-collared block and points in a window `x0 ≤ x' < e` satisfy `5(l − y') < 16(e − x')`. Note `case3_damping` needs blocks for *all* bad points left of `x + k`, not only those in the window.
+2. The strip enters `tao_prop78` only through `depth_lt` (`5(lD − y) < 16K` at the current block point). Replacing it by a per-point hypothesis is mechanical: `TaoProp78Depth.tao_prop78_depth` (**landed**, check 486c7bda0834408e827d9d81843e11ee, `Collatz/Community/Ledger/TaoProp78Depth.lean`) proves the same bound when every bad point lies in a 5-collared block and points in a window `x0 ≤ x' < e` satisfy `5(l − y') < 16(e − x')`. Note `case3_damping` needs blocks for *all* bad points left of `x + k`, not only those in the window.
 
 3. What the sloped statement still lacks: its hypothesis says nothing about bad points on or above the line `y = αx + β`, and the window clause is only for points below the line. The proof of the sloped statement needs three more pieces:
    - **(i) Block top rows are unique.** Two 5-collared blocks of `Bad` that share a point have the same top row (walk up the column inside one block; each step is adjacent to the other block and lies in `Bad`, so the collar keeps it inside the other block).
@@ -13,3 +13,5 @@
    - The first step tests `Bad` at column `x − 1`, which is outside the window. Handle it with `Q^{Bad}_K(x, y) ≤ E Q^{Bad}_{K−1}(x + 1, y + b)` and `Q^{Bad'}_K ≥ e^{−λ} E Q^{Bad'}_{K−1}` (cf. `TaoFourier.Qrec_succ_ge`). The constant becomes `e^λ C' + sup_K K^A · 1.08 · 0.351^K`.
 
 So the depth clause restores the strip proof. The extra work is the comparison (iii) and the bookkeeping in (i) and (ii), not new mathematics.
+
+**Next step:** Lean pieces (i)–(iii) plus the first-step bridge, about 250 lines. A step-by-step plan and an unchecked draft of (i) are in the part's hand-off. Lean-checked so far: `SlopedProp78Fails.sloped_prop78_false` (Pandoro367) and `TaoProp78Depth.tao_prop78_depth`. Everything else here is paper.
