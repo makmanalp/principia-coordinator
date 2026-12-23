@@ -1,0 +1,107 @@
+== (A) section-2 E_l bound on real cycles
+  3x+5 min=19: K=3 S=5 max/min=2.58 note bound ok=True; tightest slack E-b=1.080 (l=1, E=3); M1 ok=True M2 ok=True
+  3x+5 min=23: K=3 S=5 max/min=1.61 note bound ok=True; tightest slack E-b=0.666 (l=1, E=3); M1 ok=True M2 ok=False
+  3x+5 min=187: K=17 S=27 max/min=14.8 note bound ok=True; tightest slack E-b=12.874 (l=1, E=17); M1 ok=True M2 ok=True
+  3x+5 min=347: K=17 S=27 max/min=9.79 note bound ok=True; tightest slack E-b=9.113 (l=1, E=17); M1 ok=True M2 ok=True
+  3x+7 min=5: K=2 S=4 max/min=2.2 note bound ok=True; tightest slack E-b=0.779 (l=1, E=2); M1 ok=True M2 ok=True
+  3x+13 min=131: K=15 S=24 max/min=14.1 note bound ok=True; tightest slack E-b=10.437 (l=1, E=15); M1 ok=True M2 ok=True
+  3x+13 min=211: K=5 S=8 max/min=5.31 note bound ok=True; tightest slack E-b=2.501 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+13 min=227: K=5 S=8 max/min=3.51 note bound ok=True; tightest slack E-b=2.306 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+13 min=251: K=5 S=8 max/min=2.65 note bound ok=True; tightest slack E-b=2.013 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+13 min=259: K=5 S=8 max/min=3.49 note bound ok=True; tightest slack E-b=1.915 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+13 min=283: K=5 S=8 max/min=2.31 note bound ok=True; tightest slack E-b=1.622 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+13 min=287: K=5 S=8 max/min=2.65 note bound ok=True; tightest slack E-b=1.573 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+13 min=319: K=5 S=8 max/min=1.75 note bound ok=True; tightest slack E-b=1.182 (l=1, E=5); M1 ok=True M2 ok=False
+  3x+17 min=1: K=2 S=7 max/min=5 note bound ok=True; tightest slack E-b=1.556 (l=1, E=2); M1 ok=True M2 ok=True
+  3x+17 min=23: K=18 S=31 max/min=7.87 note bound ok=True; tightest slack E-b=11.224 (l=1, E=18); M1 ok=True M2 ok=True
+  3x+19 min=5: K=5 S=11 max/min=7 note bound ok=True; tightest slack E-b=3.370 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+23 min=5: K=2 S=5 max/min=3.8 note bound ok=True; tightest slack E-b=1.191 (l=1, E=2); M1 ok=True M2 ok=True
+  3x+23 min=7: K=2 S=5 max/min=1.57 note bound ok=True; tightest slack E-b=0.855 (l=1, E=2); M1 ok=True M2 ok=True
+  3x+23 min=41: K=26 S=43 max/min=40.3 note bound ok=True; tightest slack E-b=19.668 (l=1, E=26); M1 ok=True M2 ok=True
+  3x+29 min=11: K=9 S=17 max/min=11 note bound ok=True; tightest slack E-b=6.951 (l=1, E=9); M1 ok=True M2 ok=True
+  3x+29 min=3811: K=41 S=65 max/min=598 note bound ok=True; tightest slack E-b=14.338 (l=7, E=16); M1 ok=True M2 ok=True
+  3x+29 min=7055: K=41 S=65 max/min=149 note bound ok=True; tightest slack E-b=25.136 (l=8, E=30); M1 ok=True M2 ok=True
+  3x+31 min=13: K=12 S=23 max/min=10.1 note bound ok=True; tightest slack E-b=8.664 (l=1, E=12); M1 ok=True M2 ok=True
+  3x+37 min=19: K=3 S=6 max/min=4.68 note bound ok=True; tightest slack E-b=1.697 (l=1, E=3); M1 ok=True M2 ok=True
+  3x+37 min=23: K=3 S=6 max/min=2.3 note bound ok=True; tightest slack E-b=1.413 (l=1, E=3); M1 ok=True M2 ok=True
+  3x+37 min=29: K=3 S=6 max/min=2.24 note bound ok=True; tightest slack E-b=0.986 (l=1, E=3); M1 ok=True M2 ok=True
+  3x+41 min=1: K=8 S=20 max/min=157 note bound ok=True; tightest slack E-b=5.750 (l=1, E=6); M1 ok=True M2 ok=True
+  3x+43 min=1: K=3 S=11 max/min=23 note bound ok=True; tightest slack E-b=2.741 (l=1, E=3); M1 ok=True M2 ok=True
+  3x+47 min=5: K=7 S=18 max/min=8.6 note bound ok=True; tightest slack E-b=5.559 (l=1, E=7); M1 ok=True M2 ok=True
+  3x+47 min=25: K=16 S=28 max/min=25.7 note bound ok=True; tightest slack E-b=13.287 (l=1, E=16); M1 ok=True M2 ok=True
+  3x+47 min=65: K=4 S=7 max/min=5.09 note bound ok=True; tightest slack E-b=2.135 (l=1, E=4); M1 ok=True M2 ok=True
+  3x+47 min=73: K=4 S=7 max/min=3.05 note bound ok=True; tightest slack E-b=1.898 (l=1, E=4); M1 ok=True M2 ok=True
+  3x+47 min=85: K=4 S=7 max/min=2.48 note bound ok=True; tightest slack E-b=1.541 (l=1, E=4); M1 ok=True M2 ok=True
+  3x+47 min=89: K=4 S=7 max/min=2.91 note bound ok=True; tightest slack E-b=1.423 (l=1, E=4); M1 ok=True M2 ok=True
+  3x+47 min=101: K=4 S=7 max/min=1.73 note bound ok=True; tightest slack E-b=1.067 (l=1, E=4); M1 ok=True M2 ok=True
+  3x+233 min=5: K=48 S=107 max/min=223 note bound ok=True; tightest slack E-b=28.360 (l=1, E=29); M1 ok=True M2 ok=True
+  3x+233 min=647: K=16 S=26 max/min=15.8 note bound ok=True; tightest slack E-b=12.496 (l=1, E=16); M1 ok=True M2 ok=True
+  3x+233 min=727: K=16 S=26 max/min=25.6 note bound ok=True; tightest slack E-b=12.032 (l=1, E=16); M1 ok=True M2 ok=True
+  3x+233 min=919: K=8 S=13 max/min=14 note bound ok=True; tightest slack E-b=5.458 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=983: K=8 S=13 max/min=9.16 note bound ok=True; tightest slack E-b=5.272 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1015: K=16 S=26 max/min=10.8 note bound ok=True; tightest slack E-b=10.359 (l=1, E=16); M1 ok=True M2 ok=True
+  3x+233 min=1079: K=8 S=13 max/min=5.94 note bound ok=True; tightest slack E-b=4.994 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1111: K=8 S=13 max/min=8.98 note bound ok=True; tightest slack E-b=4.901 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1159: K=8 S=13 max/min=6.87 note bound ok=True; tightest slack E-b=4.761 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1175: K=8 S=13 max/min=13.5 note bound ok=True; tightest slack E-b=4.715 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1223: K=8 S=13 max/min=5.27 note bound ok=True; tightest slack E-b=4.575 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1367: K=8 S=13 max/min=8.72 note bound ok=True; tightest slack E-b=4.157 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1439: K=8 S=13 max/min=5.28 note bound ok=True; tightest slack E-b=3.948 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1535: K=8 S=13 max/min=3.37 note bound ok=True; tightest slack E-b=3.669 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1555: K=8 S=13 max/min=4.47 note bound ok=True; tightest slack E-b=3.611 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1651: K=8 S=13 max/min=3.45 note bound ok=True; tightest slack E-b=3.333 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1655: K=8 S=13 max/min=5.63 note bound ok=True; tightest slack E-b=3.321 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1663: K=8 S=13 max/min=2.85 note bound ok=True; tightest slack E-b=3.298 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+233 min=1907: K=8 S=13 max/min=2.2 note bound ok=True; tightest slack E-b=2.589 (l=1, E=8); M1 ok=True M2 ok=True
+  3x+269 min=55: K=20 S=36 max/min=191 note bound ok=True; tightest slack E-b=10.345 (l=3, E=10); M1 ok=True M2 ok=True
+  3x+269 min=139: K=15 S=27 max/min=33.7 note bound ok=True; tightest slack E-b=11.717 (l=1, E=15); M1 ok=False M2 ok=True
+  3x+269 min=179: K=10 S=18 max/min=17.5 note bound ok=True; tightest slack E-b=7.136 (l=1, E=10); M1 ok=True M2 ok=True
+  3x+269 min=211: K=5 S=9 max/min=10.2 note bound ok=True; tightest slack E-b=3.298 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=223: K=10 S=18 max/min=11.4 note bound ok=True; tightest slack E-b=6.393 (l=1, E=10); M1 ok=False M2 ok=True
+  3x+269 min=227: K=5 S=9 max/min=6.19 note bound ok=True; tightest slack E-b=3.163 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=251: K=5 S=9 max/min=4.98 note bound ok=True; tightest slack E-b=2.960 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=259: K=5 S=9 max/min=5.84 note bound ok=True; tightest slack E-b=2.893 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=283: K=5 S=9 max/min=3.44 note bound ok=True; tightest slack E-b=2.690 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=287: K=5 S=9 max/min=5.02 note bound ok=True; tightest slack E-b=2.656 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=319: K=5 S=9 max/min=2.9 note bound ok=True; tightest slack E-b=2.386 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=323: K=5 S=9 max/min=5.35 note bound ok=True; tightest slack E-b=2.352 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=331: K=5 S=9 max/min=3.27 note bound ok=True; tightest slack E-b=2.285 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=347: K=5 S=9 max/min=3.22 note bound ok=True; tightest slack E-b=2.150 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=367: K=5 S=9 max/min=2.42 note bound ok=True; tightest slack E-b=1.981 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=383: K=5 S=9 max/min=2.7 note bound ok=True; tightest slack E-b=1.846 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=395: K=5 S=9 max/min=3.1 note bound ok=True; tightest slack E-b=1.744 (l=1, E=5); M1 ok=True M2 ok=True
+  3x+269 min=431: K=5 S=9 max/min=1.81 note bound ok=True; tightest slack E-b=1.440 (l=1, E=5); M1 ok=True M2 ok=True
+  W(2^65-3^41): K=41 S=65 max/min=1.97 note bound ok=True; tightest slack E-b=11.358 (l=1, E=41); M1 ok=True M2 ok=True
+  W(2^485-3^306): K=306 S=485 max/min=2 note bound ok=True; tightest slack E-b=86.368 (l=1, E=306); M1 ok=True M2 ok=True
+  cycles: 74; note bound holds on all: True; M1 fails somewhere: True; M2 fails somewhere: True
+== (B) sections 3-4 replica around real cycle stretches
+  W(2^65-3^41) stretch from 3: N=20 P=8 cuts=[0, 4, 8, 16] prefixes=315 tails=2565 window=64 t-values
+    class method == brute force: True (|starts|=127); real stretch start inside: True
+    guaranteed hits/prefix k=0; observed min hits=0; k <= observed: True
+    W bound=3; max true multiplicity of x_M=1; W >= mult: True; distinct x_M=127 >= ceil(k*prefixes/W)=0: True
+    M3 (classes with d=1): equals brute=False, real start found=False
+    M4 (residues mod 3^(n-1)) W=45 [weaker, must stay >= mult: True]; M5 (min for max) W=1 >= mult: True
+  3x+5 cycle min 187 (K=17) stretch from 1, widen 4: N=12 P=3 cuts=[0, 3, 6, 9] prefixes=1 tails=315 window=4096 t-values
+    class method == brute force: True (|starts|=35); real stretch start inside: True
+    guaranteed hits/prefix k=24; observed min hits=35; k <= observed: True
+    W bound=2; max true multiplicity of x_M=1; W >= mult: True; distinct x_M=35 >= ceil(k*prefixes/W)=12: True
+    M3 (classes with d=1): equals brute=False, real start found=False
+    M4 (residues mod 3^(n-1)) W=5 [weaker, must stay >= mult: True]; M5 (min for max) W=1 >= mult: True
+  3x+5 cycle min 347 (K=17) stretch from 1, widen 4: N=12 P=3 cuts=[0, 3, 6, 9] prefixes=1 tails=840 window=4096 t-values
+    class method == brute force: True (|starts|=48); real stretch start inside: True
+    guaranteed hits/prefix k=42; observed min hits=48; k <= observed: True
+    W bound=3; max true multiplicity of x_M=1; W >= mult: True; distinct x_M=48 >= ceil(k*prefixes/W)=14: True
+    M3 (classes with d=1): equals brute=False, real start found=False
+    M4 (residues mod 3^(n-1)) W=9 [weaker, must stay >= mult: True]; M5 (min for max) W=1 >= mult: True
+  3x+13 cycle min 131 (K=15) stretch from 1, widen 4: N=12 P=3 cuts=[0, 3, 6, 9] prefixes=6 tails=18 window=4096 t-values
+    class method == brute force: True (|starts|=216); real stretch start inside: True
+    guaranteed hits/prefix k=18; observed min hits=36; k <= observed: True
+    W bound=1; max true multiplicity of x_M=1; W >= mult: True; distinct x_M=216 >= ceil(k*prefixes/W)=108: True
+    M3 (classes with d=1): equals brute=False, real start found=False
+    M4 (residues mod 3^(n-1)) W=4 [weaker, must stay >= mult: True]; M5 (min for max) W=1 >= mult: True
+  3x+5 cycle min 187 (K=17) stretch from 1, widen 8: N=14 P=4 cuts=[0, 2, 4, 8, 11] prefixes=1 tails=1386 window=2048 t-values
+    class method == brute force: True (|starts|=52); real stretch start inside: True
+    guaranteed hits/prefix k=24; observed min hits=52; k <= observed: True
+    W bound=6; max true multiplicity of x_M=1; W >= mult: True; distinct x_M=52 >= ceil(k*prefixes/W)=4: True
+    M3 (classes with d=1): equals brute=False, real start found=False
+    M4 (residues mod 3^(n-1)) W=26 [weaker, must stay >= mult: True]; M5 (min for max) W=1 >= mult: True

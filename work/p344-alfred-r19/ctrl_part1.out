@@ -1,0 +1,108 @@
+world d=6487 rho=8/5 n=2 X/P=0.3 P=207453.9 cycles<P: 596  in (1): 517 with (S,K) in [(8, 5), (16, 10), (24, 15), (32, 20)]  delta=0.1002
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.086 I=20 J=22: sumK=5360 <= T/B1=7.797e+06  [ratio 0.000687]  lists=13 multi-occ lists=13  fails=none  M1 spacing*3 fails=7  M3 discount n*xi fails=837
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.086 I=20 J=22: sumK=5360 <= T/B1=3.631e+06  [ratio 0.00148]  lists=13 multi-occ lists=13  fails=none  M1 spacing*3 fails=7  M3 discount n*xi fails=837
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+world d=6487 rho=8/5 n=2 X/P=0.5 P=207453.9 cycles<P: 596  in (1): 195 with (S,K) in [(8, 5), (16, 10)]  delta=0.0601
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.088 I=20 J=22: sumK=1915 <= T/B1=4.134e+06  [ratio 0.000463]  lists=11 multi-occ lists=10  fails=none  M1 spacing*3 fails=8  M3 discount n*xi fails=574
+  (eta,tau,gam)=(1.0,0.1,0.3) c=0.238 I=17 J=19: sumK=1915 <= T/B1=2.206e+06  [ratio 0.000868]  lists=10 multi-occ lists=9  fails=none  M1 spacing*3 fails=6  M3 discount n*xi fails=355
+  (eta,tau,gam)=(1.0,0.1,0.45) c=0.388 I=14 J=16: sumK=1915 <= T/B1=4.319e+06  [ratio 0.000443]  lists=6 multi-occ lists=6  fails=none  M1 spacing*3 fails=6  M3 discount n*xi fails=42
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(1.0,0.3,0.3) c=0.115 I=7 J=9: sumK=1915 <= T/B1=2.045e+06  [ratio 0.000937]  lists=7 multi-occ lists=7  fails=none  M1 spacing*3 fails=6  M3 discount n*xi fails=311
+  (eta,tau,gam)=(1.0,0.3,0.45) c=0.265 I=6 J=8: sumK=1915 <= T/B1=3.046e+06  [ratio 0.000629]  lists=5 multi-occ lists=5  fails=none  M1 spacing*3 fails=4  M3 discount n*xi fails=119
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.088 I=20 J=22: sumK=1915 <= T/B1=9.941e+05  [ratio 0.00193]  lists=11 multi-occ lists=10  fails=none  M1 spacing*3 fails=8  M3 discount n*xi fails=574
+  (eta,tau,gam)=(3.0,0.1,0.3) c=0.238 I=17 J=19: sumK=1915 <= T/B1=4.804e+05  [ratio 0.00399]  lists=10 multi-occ lists=9  fails=none  M1 spacing*3 fails=6  M3 discount n*xi fails=355
+  (eta,tau,gam)=(3.0,0.1,0.45) c=0.388 I=14 J=16: sumK=1915 <= T/B1=8.241e+05  [ratio 0.00232]  lists=6 multi-occ lists=6  fails=none  M1 spacing*3 fails=6  M3 discount n*xi fails=42
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.3,0.3) c=0.115 I=7 J=9: sumK=1915 <= T/B1=1.314e+06  [ratio 0.00146]  lists=7 multi-occ lists=7  fails=none  M1 spacing*3 fails=6  M3 discount n*xi fails=311
+  (eta,tau,gam)=(3.0,0.3,0.45) c=0.265 I=6 J=8: sumK=1915 <= T/B1=1.599e+06  [ratio 0.0012]  lists=5 multi-occ lists=5  fails=none  M1 spacing*3 fails=4  M3 discount n*xi fails=119
+world d=6487 rho=8/5 n=3 X/P=0.3 P=207453.9 cycles<P: 596  in (1): 517 with (S,K) in [(8, 5), (16, 10), (24, 15), (32, 20)]  delta=0.1504
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.086 I=28 J=30: sumK=5360 <= T/B1=1.116e+07  [ratio 0.00048]  lists=46 multi-occ lists=43  fails=none  M1 spacing*3 fails=25  M3 discount n*xi fails=615
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.086 I=28 J=30: sumK=5360 <= T/B1=7.888e+06  [ratio 0.000679]  lists=46 multi-occ lists=43  fails=none  M1 spacing*3 fails=25  M3 discount n*xi fails=615
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+world d=6487 rho=8/5 n=3 X/P=0.5 P=207453.9 cycles<P: 596  in (1): 195 with (S,K) in [(8, 5), (16, 10)]  delta=0.0902
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.088 I=28 J=30: sumK=1915 <= T/B1=5.035e+06  [ratio 0.00038]  lists=32 multi-occ lists=29  fails=none  M1 spacing*3 fails=19  M3 discount n*xi fails=411
+  (eta,tau,gam)=(1.0,0.1,0.3) c=0.238 I=24 J=26: sumK=1915 <= T/B1=2.504e+06  [ratio 0.000765]  lists=29 multi-occ lists=25  fails=none  M1 spacing*3 fails=17  M3 discount n*xi fails=267
+  (eta,tau,gam)=(1.0,0.1,0.45) c=0.388 I=19 J=21: sumK=1915 <= T/B1=4.312e+06  [ratio 0.000444]  lists=19 multi-occ lists=17  fails=none  M1 spacing*3 fails=12  M3 discount n*xi fails=4
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(1.0,0.3,0.3) c=0.115 I=10 J=12: sumK=1915 <= T/B1=1.402e+06  [ratio 0.00137]  lists=20 multi-occ lists=20  fails=none  M1 spacing*3 fails=15  M3 discount n*xi fails=234
+  (eta,tau,gam)=(1.0,0.3,0.45) c=0.265 I=8 J=10: sumK=1915 <= T/B1=1.943e+06  [ratio 0.000986]  lists=14 multi-occ lists=14  fails=none  M1 spacing*3 fails=10  M3 discount n*xi fails=64
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.088 I=28 J=30: sumK=1915 <= T/B1=1.113e+06  [ratio 0.00172]  lists=32 multi-occ lists=29  fails=none  M1 spacing*3 fails=19  M3 discount n*xi fails=411
+  (eta,tau,gam)=(3.0,0.1,0.3) c=0.238 I=24 J=26: sumK=1915 <= T/B1=5.141e+05  [ratio 0.00373]  lists=29 multi-occ lists=25  fails=none  M1 spacing*3 fails=17  M3 discount n*xi fails=267
+  (eta,tau,gam)=(3.0,0.1,0.45) c=0.388 I=19 J=21: sumK=1915 <= T/B1=7.886e+05  [ratio 0.00243]  lists=19 multi-occ lists=17  fails=none  M1 spacing*3 fails=12  M3 discount n*xi fails=4
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.3,0.3) c=0.115 I=10 J=12: sumK=1915 <= T/B1=1.415e+06  [ratio 0.00135]  lists=20 multi-occ lists=20  fails=none  M1 spacing*3 fails=15  M3 discount n*xi fails=234
+  (eta,tau,gam)=(3.0,0.3,0.45) c=0.265 I=8 J=10: sumK=1915 <= T/B1=1.539e+06  [ratio 0.00124]  lists=14 multi-occ lists=14  fails=none  M1 spacing*3 fails=10  M3 discount n*xi fails=64
+world d=6487 rho=8/5 n=4 X/P=0.3 P=207453.9 cycles<P: 596  in (1): 517 with (S,K) in [(8, 5), (16, 10), (24, 15), (32, 20)]  delta=0.2005
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.086 I=38 J=41: sumK=5360 <= T/B1=2.094e+07  [ratio 0.000256]  lists=137 multi-occ lists=109  fails=none  M1 spacing*3 fails=54  M3 discount n*xi fails=433
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.086 I=38 J=41: sumK=5360 <= T/B1=2.129e+07  [ratio 0.000252]  lists=137 multi-occ lists=109  fails=none  M1 spacing*3 fails=54  M3 discount n*xi fails=433
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+world d=6487 rho=8/5 n=4 X/P=0.5 P=207453.9 cycles<P: 596  in (1): 195 with (S,K) in [(8, 5), (16, 10)]  delta=0.1203
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.088 I=38 J=41: sumK=1915 <= T/B1=7.954e+06  [ratio 0.000241]  lists=79 multi-occ lists=69  fails=none  M1 spacing*3 fails=38  M3 discount n*xi fails=247
+  (eta,tau,gam)=(1.0,0.1,0.3) c=0.238 I=32 J=35: sumK=1915 <= T/B1=3.7e+06  [ratio 0.000518]  lists=73 multi-occ lists=64  fails=none  M1 spacing*3 fails=37  M3 discount n*xi fails=166
+  (eta,tau,gam)=(1.0,0.1,0.45) c=0.388 I=26 J=29: sumK=1915 <= T/B1=5.972e+06  [ratio 0.000321]  lists=50 multi-occ lists=48  fails=none  M1 spacing*3 fails=29  M3 discount n*xi fails=0
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(1.0,0.3,0.3) c=0.115 I=13 J=16: sumK=1915 <= T/B1=1.146e+06  [ratio 0.00167]  lists=56 multi-occ lists=53  fails=none  M1 spacing*3 fails=36  M3 discount n*xi fails=129
+  (eta,tau,gam)=(1.0,0.3,0.45) c=0.265 I=11 J=14: sumK=1915 <= T/B1=1.535e+06  [ratio 0.00125]  lists=39 multi-occ lists=37  fails=none  M1 spacing*3 fails=26  M3 discount n*xi fails=20
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.088 I=38 J=41: sumK=1915 <= T/B1=1.379e+06  [ratio 0.00139]  lists=79 multi-occ lists=69  fails=none  M1 spacing*3 fails=38  M3 discount n*xi fails=247
+  (eta,tau,gam)=(3.0,0.1,0.3) c=0.238 I=32 J=35: sumK=1915 <= T/B1=6.404e+05  [ratio 0.00299]  lists=73 multi-occ lists=64  fails=none  M1 spacing*3 fails=37  M3 discount n*xi fails=166
+  (eta,tau,gam)=(3.0,0.1,0.45) c=0.388 I=26 J=29: sumK=1915 <= T/B1=9.155e+05  [ratio 0.00209]  lists=50 multi-occ lists=48  fails=none  M1 spacing*3 fails=29  M3 discount n*xi fails=0
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.3,0.3) c=0.115 I=13 J=16: sumK=1915 <= T/B1=1.709e+06  [ratio 0.00112]  lists=56 multi-occ lists=53  fails=none  M1 spacing*3 fails=36  M3 discount n*xi fails=129
+  (eta,tau,gam)=(3.0,0.3,0.45) c=0.265 I=11 J=14: sumK=1915 <= T/B1=1.731e+06  [ratio 0.00111]  lists=39 multi-occ lists=37  fails=none  M1 spacing*3 fails=26  M3 discount n*xi fails=20
+world d=21203 rho=8/5 n=2 X/P=0.2 P=678070.7 cycles<P: 134  in (1): 48 with (S,K) in [(8, 5), (13, 8), (24, 15)]  delta=0.1504
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.084 I=20 J=22: sumK=370 <= T/B1=6.269e+07  [ratio 5.9e-06]  lists=11 multi-occ lists=9  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.084 I=20 J=22: sumK=370 <= T/B1=4.342e+07  [ratio 8.52e-06]  lists=11 multi-occ lists=9  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+world d=21203 rho=8/5 n=2 X/P=0.35 P=678070.7 cycles<P: 134  in (1): 7 with (S,K) in [(8, 5)]  delta=0.0859
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.087 I=20 J=22: sumK=35 <= T/B1=2.054e+07  [ratio 1.7e-06]  lists=8 multi-occ lists=5  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=4
+  (eta,tau,gam)=(1.0,0.1,0.3) c=0.237 I=17 J=19: sumK=35 <= T/B1=2.478e+07  [ratio 1.41e-06]  lists=5 multi-occ lists=4  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(1.0,0.3,0.3) c=0.112 I=7 J=9: sumK=35 <= T/B1=2.388e+07  [ratio 1.47e-06]  lists=4 multi-occ lists=4  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.087 I=20 J=22: sumK=35 <= T/B1=8.063e+06  [ratio 4.34e-06]  lists=8 multi-occ lists=5  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=4
+  (eta,tau,gam)=(3.0,0.1,0.3) c=0.237 I=17 J=19: sumK=35 <= T/B1=8.416e+06  [ratio 4.16e-06]  lists=5 multi-occ lists=4  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.3,0.3) c=0.112 I=7 J=9: sumK=35 <= T/B1=2.385e+07  [ratio 1.47e-06]  lists=4 multi-occ lists=4  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+world d=21203 rho=8/5 n=3 X/P=0.2 P=678070.7 cycles<P: 134  in (1): 48 with (S,K) in [(8, 5), (13, 8), (24, 15)]  delta=0.2256
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.084 I=28 J=30: sumK=370 <= T/B1=9.991e+07  [ratio 3.7e-06]  lists=28 multi-occ lists=22  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.084 I=28 J=30: sumK=370 <= T/B1=1.474e+08  [ratio 2.51e-06]  lists=28 multi-occ lists=22  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+world d=21203 rho=8/5 n=3 X/P=0.35 P=678070.7 cycles<P: 134  in (1): 7 with (S,K) in [(8, 5)]  delta=0.1289
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.087 I=28 J=30: sumK=35 <= T/B1=2.815e+07  [ratio 1.24e-06]  lists=18 multi-occ lists=10  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+  (eta,tau,gam)=(1.0,0.1,0.3) c=0.237 I=24 J=26: sumK=35 <= T/B1=3.158e+07  [ratio 1.11e-06]  lists=12 multi-occ lists=7  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(1.0,0.3,0.3) c=0.112 I=10 J=12: sumK=35 <= T/B1=1.857e+07  [ratio 1.89e-06]  lists=9 multi-occ lists=6  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.087 I=28 J=30: sumK=35 <= T/B1=1.467e+07  [ratio 2.39e-06]  lists=18 multi-occ lists=10  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=1
+  (eta,tau,gam)=(3.0,0.1,0.3) c=0.237 I=24 J=26: sumK=35 <= T/B1=1.394e+07  [ratio 2.51e-06]  lists=12 multi-occ lists=7  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.3,0.3) c=0.112 I=10 J=12: sumK=35 <= T/B1=3.951e+07  [ratio 8.86e-07]  lists=9 multi-occ lists=6  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+world d=21203 rho=8/5 n=4 X/P=0.2 P=678070.7 cycles<P: 134  in (1): 48 with (S,K) in [(8, 5), (13, 8), (24, 15)]  delta=0.3007
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.084 I=38 J=41: sumK=370 <= T/B1=2.1e+08  [ratio 1.76e-06]  lists=59 multi-occ lists=44  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.084 I=38 J=41: sumK=370 <= T/B1=6.985e+08  [ratio 5.3e-07]  lists=59 multi-occ lists=44  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+world d=21203 rho=8/5 n=4 X/P=0.35 P=678070.7 cycles<P: 134  in (1): 7 with (S,K) in [(8, 5)]  delta=0.1719
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.0,0.1,0.15) c=0.087 I=38 J=41: sumK=35 <= T/B1=5.044e+07  [ratio 6.94e-07]  lists=35 multi-occ lists=0  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(1.0,0.1,0.3) c=0.237 I=32 J=35: sumK=35 <= T/B1=5.276e+07  [ratio 6.63e-07]  lists=27 multi-occ lists=0  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (1.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(1.0,0.3,0.3) c=0.112 I=13 J=16: sumK=35 <= T/B1=1.741e+07  [ratio 2.01e-06]  lists=23 multi-occ lists=0  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(3.0,0.1,0.15) c=0.087 I=38 J=41: sumK=35 <= T/B1=3.193e+07  [ratio 1.1e-06]  lists=35 multi-occ lists=0  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(3.0,0.1,0.3) c=0.237 I=32 J=35: sumK=35 <= T/B1=2.896e+07  [ratio 1.21e-06]  lists=27 multi-occ lists=0  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  params (3.0, 0.3, 0.15): skipped (xi<=gam or c<=0)
+  (eta,tau,gam)=(3.0,0.3,0.3) c=0.112 I=13 J=16: sumK=35 <= T/B1=7.873e+07  [ratio 4.45e-07]  lists=23 multi-occ lists=0  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0

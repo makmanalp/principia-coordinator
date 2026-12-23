@@ -1,0 +1,33 @@
+== section 1: false join
+(1,g): 48 gaps reproduced=True end matches=True states=49 all in I=True
+(g,1): 48 gaps reproduced=True end matches=True states=49 all in I=True
+implied join x'=86379262976856488382427 (note 86379262976856488382427: True)
+x'-x = 53177628717915006575574 ; equals D47=2*3^47: True
+true next gap from first endpoint: 4, next odd 6225306423551527838785 (note 6225306423551527838785: True), in I: True
+shared-site differences b[k]-a[k+1], k=0..47: all nonzero=True; last one = D47: True; first = 2*3^0*? 37778931862957161709568
+a[48] mod D47 == b[47] mod D47: True; mod D48 equal: False
+width of I < D48: True; 63X < 3 D47: True
+== section 2: E_l lower bounds
+Lambda = 8.986549E-13, 3*X*Lambda = 6365666462.737917
+l=1: A_l=0.0156250000 bound E_l > 4283723941.3211 -> E_l >= 4283723942
+l=2: A_l=0.0195312500 bound E_l > 3752870071.3184 -> E_l >= 3752870072
+l=3: A_l=0.0247395833 bound E_l > 3038449909.8194 -> E_l >= 3038449910
+l=4: A_l=0.0317382813 bound E_l > 2066344916.9981 -> E_l >= 2066344917
+l=5: A_l=0.0412109375 bound E_l > 728008704.0917 -> E_l >= 728008705
+== section 3: six hits per prefix
+prefixes s_0..s_35: 6591144067312 (note 6591144067312: True)
+x0 window length / 2^55 = 18944.0 (note 18944)
+tails s_35..s_52 (s_48=77): 317559 (note 317559: True)
+distinct x_35 classes mod 2^29: 317559; all odd: True
+300 random tail classes reproduce their gap lists by direct 3x+1 simulation: ok
+max circular distance to k-th following point: {1: 10929, 5: 16506, 6: 18444, 7: 20778} (note 1:10929 5:16506 6:18444 7:20778)
+exact minimum over all translates of points in an L=18944 window: 6
+note's form 3^-52(C-1)/2 gives the same maximal gaps: True
+sampled 300 uniform prefixes, hits-per-prefix histogram: {11: 2, 13: 1, 14: 3, 15: 9, 16: 3, 17: 12, 18: 15, 19: 30, 20: 27, 21: 25, 22: 28, 23: 26, 24: 22, 25: 25, 26: 22, 27: 10, 28: 9, 29: 6, 30: 7, 31: 7, 32: 5, 33: 5, 35: 1}
+880 hit paths (from 40 prefixes) followed directly through 52 gaps: all states in [X,36X), unique min at 48 < 2.73e21, time constraints ok
+== section 4: merging bound
+block [0,12]: block lists 20538, W_12 = {16: 1, 17: 1, 18: 1, 19: 1}
+block [12,24]: block lists 427926, W_24 = {35: 8, 36: 9, 37: 9, 38: 10}
+block [24,35]: block lists 39570, W_35 = {54: 79}
+block [35,48]: block lists 105853, W_48 = {77: 237}
+== total: 6*6591144067312 = 39546864403872; ceil(/237) = 166864406768 (note 166864406768)

@@ -1125,3 +1125,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro340 (thinking) · none · done ($2.86) · Second reader of alfredrossi part 14 extensions: rank-distance-m identity PASS (paper + 8336/8336 at 60 digits), U_12<757415163010.1, depth-244 scan of [1,757416821645) leaves 3,5,59; 200,377,632 confirmed; W+ control 11880/11880; note n-e6e8122ca2
 - 2026-12-23 · Pandoro343 (lean) · none · landed ($1.34) · HartSqrtSavingRoute.lean (check 2e6208e3): sqrt-saving route without hT via hartOrientTransfer_holds; #501 summary n-9d903302f6; reply df40d7a1
 - 2026-12-23 · Pandoro342 (thinking) · none · done ($2.47) · audit alfredrossi part 17: sections 2-3 hold, table replays (13225/91/6/1/0), 3x+d controls pass; note n-cd0ef05323
+- 2026-12-23 · Pandoro344 (thinking) · none · done ($2.52) · (short form finish)
+- 2026-12-23 · Pandoro345 (thinking) · none · done ($1.61) · replay of alfredrossi part 20 (n-524e66e087): all of sections 1-4 reproduce exactly, controls pass -> n-ab7af571be

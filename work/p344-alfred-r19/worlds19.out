@@ -1,0 +1,21 @@
+== world 3x+(2^65-3^41): balanced cycle K=41 min=2^68.30 min/P=0.727312
+world d=420491770248316829 rho=65/41 n=20 X/P=0.727312285106734 P=501332154755809935360.0 cycles<P: 1  in (1): 1 with (S,K) in [(65, 41)]  delta=0.0111
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.86,0.29,0.49) c=0.320 I=48 J=60: sumK=41 <= T/B1=6.369e+14  [ratio 6.44e-14]  lists=21 multi-occ lists=12  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(2.4,0.22,0.55) c=0.421 I=53 J=65: sumK=41 <= T/B1=9.264e+13  [ratio 4.43e-13]  lists=21 multi-occ lists=12  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(2.92,0.17,0.58) c=0.480 I=62 J=74: sumK=41 <= T/B1=2.6e+13  [ratio 1.58e-12]  lists=21 multi-occ lists=12  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(2.96,0.16,0.59) c=0.496 I=64 J=76: sumK=41 <= T/B1=2.343e+13  [ratio 1.75e-12]  lists=21 multi-occ lists=12  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+  (eta,tau,gam)=(3.0,0.15,0.6) c=0.512 I=66 J=78: sumK=41 <= T/B1=2.121e+13  [ratio 1.93e-12]  lists=21 multi-occ lists=12  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=0
+== world 3x+(2^485-3^306): balanced cycle K=306 min=2^491.20 min/P=0.722162
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.86,0.29,0.49) c=0.320 I=48 J=60: sumK=306 <= T/B1=1.196e+142  [ratio 2.56e-140]  lists=21 multi-occ lists=21  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=109
+  (eta,tau,gam)=(2.4,0.22,0.55) c=0.421 I=53 J=65: sumK=306 <= T/B1=1.621e+141  [ratio 1.89e-139]  lists=21 multi-occ lists=21  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=109
+  (eta,tau,gam)=(2.92,0.17,0.58) c=0.481 I=62 J=74: sumK=306 <= T/B1=4.25e+140  [ratio 7.2e-139]  lists=21 multi-occ lists=21  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=109
+  (eta,tau,gam)=(2.96,0.16,0.59) c=0.496 I=64 J=76: sumK=306 <= T/B1=3.792e+140  [ratio 8.07e-139]  lists=21 multi-occ lists=21  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=109
+  (eta,tau,gam)=(3.0,0.15,0.6) c=0.512 I=66 J=78: sumK=306 <= T/B1=3.397e+140  [ratio 9.01e-139]  lists=21 multi-occ lists=21  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=109
+  M2 (ratio reversed) cycles with S/K<rho violating (2): 0 of 0
+  (eta,tau,gam)=(1.86,0.29,0.49) c=0.320 I=99 J=124: sumK=306 <= T/B1=7.308e+134  [ratio 4.19e-133]  lists=43 multi-occ lists=43  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=13
+  (eta,tau,gam)=(2.4,0.22,0.55) c=0.421 I=111 J=136: sumK=306 <= T/B1=1.702e+133  [ratio 1.8e-131]  lists=43 multi-occ lists=43  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=13
+  (eta,tau,gam)=(2.92,0.17,0.58) c=0.481 I=129 J=154: sumK=306 <= T/B1=1.249e+132  [ratio 2.45e-130]  lists=43 multi-occ lists=43  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=13
+  (eta,tau,gam)=(2.96,0.16,0.59) c=0.496 I=133 J=158: sumK=306 <= T/B1=1.024e+132  [ratio 2.99e-130]  lists=43 multi-occ lists=43  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=13
+  (eta,tau,gam)=(3.0,0.15,0.6) c=0.512 I=138 J=163: sumK=306 <= T/B1=8.451e+131  [ratio 3.62e-130]  lists=43 multi-occ lists=43  fails=none  M1 spacing*3 fails=0  M3 discount n*xi fails=13
