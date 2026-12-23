@@ -1,0 +1,8 @@
+(K,S)=(306,485) d=2^485-3^306 (~2^475.1); gcd(K,S)=1; levels [0]; m~2^491.2, m/d=72058, M/m=2.9932, P/m=1.9955
+   G_d increasing on its odd states: True;  Y increasing in rank: True
+   max v_3 of a rank-adjacent difference D_j: 304 (K-1=305); that D_j ~ 2^484.8, 3^304 ~ 2^481.8
+   size threshold that part 35 uses: m < K^2/0.00075 ? False  (m/K^2 ~ 2^474.7)
+(K,S)=(41,65) d=2^65-3^41 (~2^58.5); gcd(K,S)=1; levels [0]; m~2^68.3, m/d=867, M/m=2.9506, P/m=1.9667
+   G_d increasing on its odd states: True;  Y increasing in rank: True
+   max v_3 of a rank-adjacent difference D_j: 39 (K-1=40); that D_j ~ 2^64.8, 3^39 ~ 2^61.8
+   size threshold that part 35 uses: m < K^2/0.00075 ? False  (m/K^2 ~ 2^57.6)

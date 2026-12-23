@@ -1,0 +1,21 @@
+== ratio -> levels ==
+ M/m<=6.004: P/m < 4.002667; K/(3m) < (P/m-1)/6 + 1/(3m) ~ 0.50044; 2^W < 6.6656 (<8)
+ M/m<=6.00016: P/m < 4.000107; K/(3m) < (P/m-1)/6 + 1/(3m) ~ 0.50002; 2^W < 6.6613 (<8)
+ part-33 bound at 1e20: 1.839e-6  at 1e100: 5.640e-39
+== H bounds ==
+ M/m<=6.004: (H-1)/K < 9.643616e-4  => H < K/1037.0 + 1
+ M/m<=6.00016: (H-1)/K < 3.847135e-5  => H < K/25993.4 + 1
+== G/K and B/K table ==
+ L=40 n=40 k=16: G/K > 0.9180  B/K < 8.8752e-01  G/B > 1  (G-B)/K = 0.0305
+ L=209 n=209 k=86: G/K > 0.5800  B/K < 6.5387e-07  G/B > 887,021  (G-B)/K = 0.5800
+ L=900 n=209 k=86: G/K > 0.9279  B/K < 9.0784e-07  G/B > 1,022,113  (G-B)/K = 0.9279
+ 3^40/1e20 = 0.1215766545905693  3^209/1e100 = 0.5228080143043843
+ A bounds: 0.351/0.012 = 29.249999999999996  0.351/0.00025 = 1403.9999999999998
+ free dates needed for >1.0e6 distinct binary words: 20
+== size of left entries vs moduli (last row) ==
+ K=1e100: 4m < 5333.3 K^2  = 2^676.8;  3^900 = 2^1426.5;  claimed 2700 K^2 holds? False
+   sum b over 900 steps >= 1424: 2^1424 > 4m ? True
+   two copies cannot share a left (b,f)-block longer than ~427 steps (3-adic 427, 2-adic 429)
+ K=1e200: 4m < 5333.3 K^2  = 2^1341.2;  3^900 = 2^1426.5;  claimed 2700 K^2 holds? False
+   sum b over 900 steps >= 1424: 2^1424 > 4m ? True
+   two copies cannot share a left (b,f)-block longer than ~847 steps (3-adic 847, 2-adic 848)
