@@ -1,0 +1,14 @@
+controls: 424 primitive; d == Delta/gcd(Delta,N): fails 0; floor m >= d*F fails 0
+band D<1: 97; min Lambda among band controls = 0.9808
+controls with Lambda<0.9: 93; min D among them = 1.233
+  example (d,S,K,m,Lambda,D,3*Lambda*F) = (41, 20, 8, 1) 5.0740 0.3713 0.0921
+  example (d,S,K,m,Lambda,D,3*Lambda*F) = (101, 14, 6, 7) 3.1124 0.6471 0.3966
+1-cycle word (8,5): world d1 has 4 bits, m=8 bits, m/d1 = F = 16.2308, D_eff = 3*Lambda*F = 2.537648
+   mutated floor (3^K-2^(K-1))/Delta rejected on this cycle (as it must)
+1-cycle word (65,41): world d1 has 59 bits, m=65 bits, m/d1 = F = 86.7389, D_eff = 3*Lambda*F = 2.982838
+   mutated floor (3^K-2^(K-1))/Delta rejected on this cycle (as it must)
+1-cycle word (485,306): world d1 has 476 bits, m=485 bits, m/d1 = F = 977.745, D_eff = 3*Lambda*F = 2.998467
+   mutated floor (3^K-2^(K-1))/Delta rejected on this cycle (as it must)
+1-cycle word (24727,15601): world d1 has 24712 bits, m=24727 bits, m/d1 = F = 54960.9, D_eff = 3*Lambda*F = 2.999973
+   mutated floor (3^K-2^(K-1))/Delta rejected on this cycle (as it must)
+band pair: Lambda = 8.900755e-23, D = 3*X*Lambda = 0.6305, 1/(3 Lambda) = 2^71.665, F = 2^73.250, 3*Lambda*F = 3.000000
