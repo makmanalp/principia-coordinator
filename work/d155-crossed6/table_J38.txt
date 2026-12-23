@@ -1,0 +1,186 @@
+J=38 lamprune=1 solutions=21349181 nodes=11287184031
+  j=11: 3
+  j=12: 3
+  j=13: 4
+  j=14: 19
+  j=15: 21
+  j=16: 22
+  j=17: 95
+  j=18: 102
+  j=19: 396
+  j=20: 428
+  j=21: 446
+  j=22: 1744
+  j=23: 1861
+  j=24: 1916
+  j=25: 7698
+  j=26: 8094
+  j=27: 8247
+  j=28: 33911
+  j=29: 35333
+  j=30: 141912
+  j=31: 150334
+  j=32: 155423
+  j=33: 641969
+  j=34: 674304
+  j=35: 692600
+  j=36: 2935480
+  j=37: 3063364
+  j=38: 12793452
+jm 11 9 cheap 3 usable 0
+jm 12 10 cheap 3 usable 0
+jm 13 11 cheap 4 usable 0
+jm 14 11 cheap 16 usable 0
+jm 14 12 cheap 3 usable 0
+jm 15 12 cheap 18 usable 0
+jm 15 13 cheap 3 usable 0
+jm 16 13 cheap 19 usable 0
+jm 16 14 cheap 3 usable 0
+jm 17 13 cheap 76 usable 3
+jm 17 14 cheap 16 usable 0
+jm 17 15 cheap 3 usable 0
+jm 18 14 cheap 83 usable 3
+jm 18 15 cheap 16 usable 0
+jm 18 16 cheap 3 usable 0
+jm 19 14 cheap 296 usable 19
+jm 19 15 cheap 80 usable 3
+jm 19 16 cheap 17 usable 0
+jm 19 17 cheap 3 usable 0
+jm 20 15 cheap 330 usable 19
+jm 20 16 cheap 78 usable 3
+jm 20 17 cheap 17 usable 0
+jm 20 18 cheap 3 usable 0
+jm 21 16 cheap 348 usable 20
+jm 21 17 cheap 79 usable 3
+jm 21 18 cheap 16 usable 0
+jm 21 19 cheap 3 usable 0
+jm 22 16 cheap 1304 usable 90
+jm 22 17 cheap 343 usable 20
+jm 22 18 cheap 78 usable 3
+jm 22 19 cheap 16 usable 0
+jm 22 20 cheap 3 usable 0
+jm 23 17 cheap 1420 usable 92
+jm 23 18 cheap 345 usable 19
+jm 23 19 cheap 77 usable 3
+jm 23 20 cheap 16 usable 0
+jm 23 21 cheap 3 usable 0
+jm 24 18 cheap 1480 usable 92
+jm 24 19 cheap 342 usable 19
+jm 24 20 cheap 75 usable 3
+jm 24 21 cheap 16 usable 0
+jm 24 22 cheap 3 usable 0
+jm 25 18 cheap 5792 usable 398
+jm 25 19 cheap 1476 usable 91
+jm 25 20 cheap 337 usable 19
+jm 25 21 cheap 74 usable 3
+jm 25 22 cheap 16 usable 0
+jm 25 23 cheap 3 usable 0
+jm 26 19 cheap 6190 usable 400
+jm 26 20 cheap 1482 usable 88
+jm 26 21 cheap 329 usable 19
+jm 26 22 cheap 74 usable 3
+jm 26 23 cheap 16 usable 0
+jm 26 24 cheap 3 usable 0
+jm 27 20 cheap 6375 usable 394
+jm 27 21 cheap 1456 usable 87
+jm 27 22 cheap 323 usable 19
+jm 27 23 cheap 74 usable 3
+jm 27 24 cheap 16 usable 0
+jm 27 25 cheap 3 usable 0
+jm 28 20 cheap 25668 usable 1713
+jm 28 21 cheap 6397 usable 384
+jm 28 22 cheap 1434 usable 87
+jm 28 23 cheap 319 usable 19
+jm 28 24 cheap 74 usable 3
+jm 28 25 cheap 16 usable 0
+jm 28 26 cheap 3 usable 0
+jm 29 21 cheap 27143 usable 1693
+jm 29 22 cheap 6382 usable 376
+jm 29 23 cheap 1397 usable 87
+jm 29 24 cheap 318 usable 19
+jm 29 25 cheap 74 usable 3
+jm 29 26 cheap 16 usable 0
+jm 29 27 cheap 3 usable 0
+jm 30 21 cheap 106104 usable 7318
+jm 30 22 cheap 27768 usable 1667
+jm 30 23 cheap 6261 usable 371
+jm 30 24 cheap 1368 usable 87
+jm 30 25 cheap 318 usable 19
+jm 30 26 cheap 74 usable 3
+jm 30 27 cheap 16 usable 0
+jm 30 28 cheap 3 usable 0
+jm 31 22 cheap 114532 usable 7372
+jm 31 23 cheap 27889 usable 1618
+jm 31 24 cheap 6141 usable 370
+jm 31 25 cheap 1360 usable 87
+jm 31 26 cheap 319 usable 19
+jm 31 27 cheap 74 usable 3
+jm 31 28 cheap 16 usable 0
+jm 31 29 cheap 3 usable 0
+jm 32 23 cheap 120068 usable 7252
+jm 32 24 cheap 27603 usable 1582
+jm 32 25 cheap 5987 usable 370
+jm 32 26 cheap 1354 usable 87
+jm 32 27 cheap 318 usable 19
+jm 32 28 cheap 74 usable 3
+jm 32 29 cheap 16 usable 0
+jm 32 30 cheap 3 usable 0
+jm 33 23 cheap 485063 usable 31989
+jm 33 24 cheap 122154 usable 7107
+jm 33 25 cheap 27093 usable 1569
+jm 33 26 cheap 5892 usable 371
+jm 33 27 cheap 1356 usable 87
+jm 33 28 cheap 318 usable 19
+jm 33 29 cheap 74 usable 3
+jm 33 30 cheap 16 usable 0
+jm 33 31 cheap 3 usable 0
+jm 34 24 cheap 517948 usable 31924
+jm 34 25 cheap 122208 usable 6905
+jm 34 26 cheap 26526 usable 1563
+jm 34 27 cheap 5856 usable 370
+jm 34 28 cheap 1355 usable 87
+jm 34 29 cheap 318 usable 19
+jm 34 30 cheap 74 usable 3
+jm 34 31 cheap 16 usable 0
+jm 34 32 cheap 3 usable 0
+jm 35 25 cheap 538583 usable 31358
+jm 35 26 cheap 120476 usable 6771
+jm 35 27 cheap 25944 usable 1565
+jm 35 28 cheap 5833 usable 370
+jm 35 29 cheap 1353 usable 87
+jm 35 30 cheap 318 usable 19
+jm 35 31 cheap 74 usable 3
+jm 35 32 cheap 16 usable 0
+jm 35 33 cheap 3 usable 0
+jm 36 25 cheap 2238925 usable 140605
+jm 36 26 cheap 545130 usable 30641
+jm 36 27 cheap 118230 usable 6728
+jm 36 28 cheap 25599 usable 1565
+jm 36 29 cheap 5833 usable 370
+jm 36 30 cheap 1352 usable 87
+jm 36 31 cheap 318 usable 19
+jm 36 32 cheap 74 usable 3
+jm 36 33 cheap 16 usable 0
+jm 36 34 cheap 3 usable 0
+jm 37 26 cheap 2371306 usable 139341
+jm 37 27 cheap 543255 usable 29870
+jm 37 28 cheap 115786 usable 6702
+jm 37 29 cheap 25430 usable 1562
+jm 37 30 cheap 5824 usable 370
+jm 37 31 cheap 1352 usable 87
+jm 37 32 cheap 318 usable 19
+jm 37 33 cheap 74 usable 3
+jm 37 34 cheap 16 usable 0
+jm 37 35 cheap 3 usable 0
+jm 38 26 cheap 9663811 usable 624065
+jm 38 27 cheap 2447564 usable 136729
+jm 38 28 cheap 535591 usable 29401
+jm 38 29 cheap 113569 usable 6704
+jm 38 30 cheap 25336 usable 1561
+jm 38 31 cheap 5818 usable 370
+jm 38 32 cheap 1352 usable 87
+jm 38 33 cheap 318 usable 19
+jm 38 34 cheap 74 usable 3
+jm 38 35 cheap 16 usable 0
+jm 38 36 cheap 3 usable 0
+unionbound_usable 1.465176e-04

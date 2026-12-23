@@ -329,7 +329,7 @@ const passF=n=>selSet?(selSet.has(n)&&(n===N[sel]||passL(n))):passL(n);
 const passL=n=>(!F.d.size||F.d.has(n.c)||(F.d.has('s')&&n.c>=NDIR))&&(!F.m.size||F.m.has(n.f))&&(!F.w.size||F.w.has(n.a)||(F.w.has('o')&&n.ai<0));
 const kindOn={n:true,l:true,p:true,x:true,r:true,a:true};
 // two layers: the static scene (edges, nodes, labels) renders to an offscreen canvas only when something changes; hover just blits it and adds the ring
-const cv=$('cv'),ctx0=cv.getContext('2d'),sc=document.createElement('canvas'),sctx=sc.getContext('2d');let ctx=ctx0;
+const cv=$('cv'),ctx0=cv.getContext('2d'),sc=document.createElement('canvas'),sctx=sc.getContext('2d'),ec=document.createElement('canvas'),ectx=ec.getContext('2d');let ctx=ctx0;
 let W=0,H=0,DPR=1,tf=d3.zoomIdentity,sim=null,tween=null;
 const cache={};
 
@@ -422,17 +422,25 @@ function forces(mode){
 // reheat the layout; it cools to alphaMin in ~120 ticks (2 s at 60 fps) and is stopped outright after 2 s on slow machines, so nothing redraws per tick once it has settled
 let calm=false;try{calm=localStorage.getItem('kg-calm')==='1'}catch(e){}
 const noMotion=()=>calm||matchMedia('(prefers-reduced-motion: reduce)').matches;
-let stopT=0,posV=0;function heat(a){if(noMotion()){sim.stop();sim.alpha(a);for(let k=0;k<400&&sim.alpha()>=sim.alphaMin();k++)sim.tick();posV++;clearTimeout(stopT);if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw();return}sim.alpha(a).restart();clearTimeout(stopT);stopT=setTimeout(()=>{if(sim.alpha()>=sim.alphaMin()){sim.stop();if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw()}},2000)}
+let stopT=0,posV=0,settleT=0,fitLater=null;
+function halt(){sim.stop();clearTimeout(stopT);clearTimeout(settleT);settleT=0;fitLater=null}
+// motion off: run the layout to rest without drawing the steps, in ~12 ms slices so clicks and scrolling stay live (one loop blocked for ~3 s); a fit() asked for meanwhile runs at the end. sync: first load only
+function settle(a,sync){sim.stop();clearTimeout(stopT);clearTimeout(settleT);sim.alpha(a);let k=0;
+  const slice=()=>{const t0=performance.now();
+    while(k<400&&sim.alpha()>=sim.alphaMin()){sim.tick();k++;if(!sync&&performance.now()-t0>12){settleT=setTimeout(slice,0);return}}
+    settleT=0;posV++;if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw();if(fitLater!==null){const f=fitLater;fitLater=null;fit(f)}};
+  slice()}
+function heat(a,sync){if(noMotion()){settle(a,sync);return}clearTimeout(settleT);settleT=0;fitLater=null;sim.alpha(a).restart();clearTimeout(stopT);stopT=setTimeout(()=>{if(sim.alpha()>=sim.alphaMin()){sim.stop();if(!avLay)cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);draw()}},2000)}
 function startSim(){
   const P=N.map((n,i)=>({x:CA[n.c][0]+(Math.random()-.5)*60,y:CA[n.c][1]+(Math.random()-.5)*60}));
   sim=d3.forceSimulation(P).alphaDecay(0.056).velocityDecay(0.45).on('tick',()=>{posV++;draw()}).on('end',()=>{clearTimeout(stopT);if(!avLay)cache[lmode]=P.map(p=>[p.x,p.y]);});
   forces('cluster');
 }
 function setLayout(m){
-  if(m===lmode)return;cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);lmode=m;
+  if(m===lmode)return;if(settleT)delete cache[lmode];else cache[lmode]=sim.nodes().map(p=>[p.x,p.y]);halt();lmode=m;
   const P=sim.nodes();
   if(cache[m]){ // tween to the stored layout
-    sim.stop();const from=P.map(p=>[p.x,p.y]),to=cache[m];const t0=performance.now(),dur=noMotion()?1:900;
+    const from=P.map(p=>[p.x,p.y]),to=cache[m];const t0=performance.now(),dur=noMotion()?1:900;
     cancelAnimationFrame(tween);
     const step=now=>{const t=Math.min(1,(now-t0)/dur),e=d3.easeCubicInOut(t);P.forEach((p,i)=>{p.x=from[i][0]+(to[i][0]-from[i][0])*e;p.y=from[i][1]+(to[i][1]-from[i][1])*e;p.vx=p.vy=0});posV++;draw();if(t<1)tween=requestAnimationFrame(step);else forces(m)};
     tween=requestAnimationFrame(step);
@@ -441,9 +449,10 @@ function setLayout(m){
 }
 
 function resize(){
-  const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=sc.width=Math.round(W*DPR);cv.height=sc.height=Math.round(H*DPR);draw();
+  const r=cv.getBoundingClientRect();DPR=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=sc.width=ec.width=Math.round(W*DPR);cv.height=sc.height=ec.height=Math.round(H*DPR);draw();
 }
 function fit(anim){
+  if(settleT){fitLater=anim;return}
   const P=sim.nodes();const xs=[],ys=[];
   const inAV=AV&&sel<0;if(inAV&&avLay)avRing().forEach(a=>{xs.push(a.x-60,a.x+60);ys.push(a.y)});P.forEach((p,i)=>{if(!visible(N[i])||(inAV?!AV.set.has(i):!passF(N[i])))return;xs.push(p.x);ys.push(p.y)});
   if(!xs.length)return;xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);const q=v=>v[Math.floor((v.length-1)*(inAV?0:0.015))],Q=v=>v[Math.ceil((v.length-1)*(inAV?1:0.985))];
@@ -468,6 +477,7 @@ function paint(){
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.drawImage(sc,0,0);
   if(hoverI>=0&&hoverI!==sel&&visible(N[hoverI])){const p=sim.nodes()[hoverI],zs=tf.k<1?Math.pow(tf.k,-0.55):1;ctx.setTransform(DPR,0,0,DPR,0,0);ctx.beginPath();ctx.arc(tf.applyX(p.x),tf.applyY(p.y),rad(N[hoverI])*zs*tf.k+3,0,2*Math.PI);ctx.lineWidth=1.5;ctx.strokeStyle=SKY;ctx.stroke()}
 }
+const EDGE_CHUNK=64;
 function renderStatic(){
   const P=sim.nodes();
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
@@ -479,10 +489,15 @@ function renderStatic(){
     const day=864e5,dpx=TS*day/(D.snap-D.first);const step=Math.max(1,Math.ceil(70/(dpx*tf.k)));const d0=Math.ceil(D.first/day)*day;
     for(let t=d0,j=0;t<=D.snap;t+=day,j++){if(j%step)continue;const x=(t-D.first)/(D.snap-D.first)*TS;ctx.moveTo(x,y0);ctx.lineTo(x,y1)}ctx.stroke()}
   // edges
-  ctx.lineWidth=0.6/tf.k;
-  ctx.strokeStyle='rgba(170,200,230,0.10)';ctx.beginPath();
-  for(const e of E){const a=N[e[0]],b=N[e[1]];if(!visible(a)||!visible(b)||!pf[e[0]]||!pf[e[1]])continue;if(dimOf(e[0])||dimOf(e[1]))continue;const p=P[e[0]],q=P[e[1]];ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)}
-  ctx.stroke();
+  // stroked EDGE_CHUNK segments at a time: one path with ~9000 crossing segments cost Firefox's rasterizer ~140 ms a frame (its edge sort is quadratic).
+  // Lines over 1 device px paint crossings once, so they go opaque onto their own layer, then down at the edge alpha (chunks don't add up);
+  // thinner ones are hairlines that add up segment by segment anyway, so they are stroked straight onto the scene.
+  const layer=0.6*DPR>1,ex=layer?ectx:ctx;
+  if(layer){ectx.setTransform(1,0,0,1,0,0);ectx.clearRect(0,0,ec.width,ec.height);ectx.setTransform(ctx.getTransform())}
+  ex.lineWidth=0.6/tf.k;ex.strokeStyle=layer?'rgb(170,200,230)':'rgba(170,200,230,0.10)';ex.beginPath();let ne=0;
+  for(const e of E){const a=N[e[0]],b=N[e[1]];if(!visible(a)||!visible(b)||!pf[e[0]]||!pf[e[1]])continue;if(dimOf(e[0])||dimOf(e[1]))continue;const p=P[e[0]],q=P[e[1]];ex.moveTo(p.x,p.y);ex.lineTo(q.x,q.y);if(++ne%EDGE_CHUNK===0){ex.stroke();ex.beginPath()}}
+  ex.stroke();
+  if(layer){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=0.10;ctx.drawImage(ec,0,0);ctx.restore()}
   if(avOn){ctx.strokeStyle='rgba(255,154,181,0.55)';ctx.lineWidth=1/tf.k;ctx.beginPath();for(const e of E){if(!AV.set.has(e[0])||!AV.set.has(e[1])||!visible(N[e[0]])||!visible(N[e[1]]))continue;const p=P[e[0]],q=P[e[1]];ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y)}ctx.stroke()}
   if(sel>=0&&visible(N[sel])){ctx.strokeStyle='rgba(255,92,138,0.75)';ctx.lineWidth=1.3/tf.k;ctx.beginPath();for(const [j] of adj[sel]){if(!visible(N[j])||!pf[j])continue;ctx.moveTo(P[sel].x,P[sel].y);ctx.lineTo(P[j].x,P[j].y)}ctx.stroke()}
   // nodes
@@ -824,8 +839,8 @@ function exitAuthor(noHash,snap){
 // pruned layout: park the current one in cache[lmode], lay their nodes out on rings around the author (papers, then the
 // notes citing them at their paper's angle, then the Lean files and follow-up notes those led to), park the rest far off
 function pruneOn(){
-  if(avLay||!AV)return;cancelAnimationFrame(tween);sim.stop();clearTimeout(stopT);
-  const P=sim.nodes(),e=AV.e;cache[lmode]=P.map(p=>[p.x,p.y]);avLay=true;
+  if(avLay||!AV)return;cancelAnimationFrame(tween);const unsettled=!!settleT;halt();
+  const P=sim.nodes(),e=AV.e;if(unsettled)delete cache[lmode];else cache[lmode]=P.map(p=>[p.x,p.y]);avLay=true;
   // sectors: one per paper (most linked first), plus one for notes that name them without citing a paper
   const ang={},pap=e.pap.slice().sort((a,b)=>adj[b].length-adj[a].length),isPap=new Set(pap),isCore=new Set(e.core);
   const grp=new Map(pap.map(j=>[j,[]])),free=[];
@@ -846,7 +861,7 @@ function pruneOn(){
   forces('author');posV++;heat(0.7);
 }
 function pruneOff(snap){
-  if(!avLay)return;avLay=false;sim.stop();clearTimeout(stopT);cancelAnimationFrame(tween);
+  if(!avLay)return;avLay=false;halt();cancelAnimationFrame(tween);
   const P=sim.nodes(),to=cache[lmode];if(!to){P.forEach(p=>{p.fx=p.fy=null});forces(lmode);heat(0.9);return}
   if(snap){P.forEach((p,i)=>{p.fx=p.fy=null;p.x=to[i][0];p.y=to[i][1];p.vx=p.vy=0});posV++;forces(lmode);return}
   const from=P.map((p,i)=>{p.fx=p.fy=null;if(!N[i]._av){p.x=to[i][0];p.y=to[i][1]}return [p.x,p.y]});
@@ -1007,7 +1022,7 @@ function init(d){
   resize();startSim();
   d3.select(cv).call(zoom).on('dblclick.zoom',null);
   // pre-settle quietly a little so the first frame is not a hairball, then let it animate
-  sim.stop();for(let i=0;i<60;i++)sim.tick();posV++;heat(sim.alpha());
+  sim.stop();for(let i=0;i<60;i++)sim.tick();posV++;heat(sim.alpha(),true);
   fit(false);setTimeout(()=>fit(true),2100);
   let pmEv=null,pmRaf=0;
   function hoverFrame(){pmRaf=0;const ev=pmEv;if(!ev||!sim)return;const r=cv.getBoundingClientRect();

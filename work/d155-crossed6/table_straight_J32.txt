@@ -1,0 +1,40 @@
+J=32 lamprune=1 solutions=126492 nodes=349017779
+  j=22: 60
+  j=23: 71
+  j=24: 86
+  j=25: 688
+  j=26: 825
+  j=27: 969
+  j=28: 5547
+  j=29: 6543
+  j=30: 31404
+  j=31: 37161
+  j=32: 43138
+jm 22 14 cheap 60 usable 0
+jm 23 15 cheap 71 usable 0
+jm 24 16 cheap 86 usable 0
+jm 25 16 cheap 590 usable 0
+jm 25 17 cheap 98 usable 0
+jm 26 17 cheap 714 usable 0
+jm 26 18 cheap 111 usable 0
+jm 27 18 cheap 847 usable 0
+jm 27 19 cheap 122 usable 0
+jm 28 18 cheap 4447 usable 111
+jm 28 19 cheap 966 usable 0
+jm 28 20 cheap 134 usable 0
+jm 29 19 cheap 5314 usable 122
+jm 29 20 cheap 1083 usable 0
+jm 29 21 cheap 146 usable 0
+jm 30 19 cheap 23877 usable 1068
+jm 30 20 cheap 6173 usable 134
+jm 30 21 cheap 1196 usable 0
+jm 30 22 cheap 158 usable 0
+jm 31 20 cheap 28673 usable 1189
+jm 31 21 cheap 7003 usable 146
+jm 31 22 cheap 1315 usable 0
+jm 31 23 cheap 170 usable 0
+jm 32 21 cheap 33711 usable 1312
+jm 32 22 cheap 7813 usable 158
+jm 32 23 cheap 1432 usable 0
+jm 32 24 cheap 182 usable 0
+unionbound_usable 1.834227e-06

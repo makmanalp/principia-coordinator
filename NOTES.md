@@ -1149,3 +1149,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Sorbet318 (exploration) · none · done ($0.49) · kappa: root p is Lagarias-Weiss 1992 / Rozier 2016; exponent p*log2 3 in Curry Aug 2026; image-count theorem no older source; work/lit-kappa/NOTE.md
 - 2026-12-23 · Sorbet319 (exploration) · none · done ($0.56) · #262 publishing bar: work/publishing-bar/NOTE.md (checklist, 5 Hexagon + 5 Zenodo examples, red flags; Hexagon takes no code, link Lean)
 - 2026-12-23 · Sorbet-d177 (exploration) · none · done · verified cycle-vs-divergence map sources (report to Dingus177; no posts)
+- 2026-12-23 · Dingus175 (thinking) · m-4e16f75e96ad · done ($7.68) · n-a1daebc730: slope-1/2 closure in one unknown (Delta*q = A_r + 2*3^r*Rbar), one-candidate window = top 37% of c, no obstruction from end digits, 3x+d control witnesses n<=9 replayed (smallest d=35): closure+digits does not separate d=1; Lean task lean-63ccdf868220

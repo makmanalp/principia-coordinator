@@ -64,7 +64,8 @@ members came from, and rewrites `cluster_names.json` (names it can't carry over 
 Contributors: every author with at least 1% of the authored nodes is named, at least 10 and at most 20, cut at the
 largest relative drop in that range (<!-- kg:contributors -->18 named + "everyone else" (32 people) in the Dec 23 snapshot<!-- /kg:contributors -->; rewritten by `build_data.py` each build); colours 1-8 are the
 validated dataviz hues, 9-16 lighter tints, 17-20 a hue with a white ring. Rendering: the layout stops within 2 s of a
-change; the static scene is cached offscreen, so hover only redraws the highlight; hit tests use a quadtree.
+change; the static scene is cached offscreen, so hover only redraws the highlight; edges are stroked 64 at a time (one path with all of
+them cost Firefox's rasterizer ~140 ms a frame); hit tests use a quadtree.
 
 Tiers: each row of `authors_outreach.tsv` has a last `tier` column, `central` (the project builds on their work) or `fringe` (central to a promising frontier direction). The "Author view" selector groups people under those two headings and the banner and chip show the tier; rows without a tier list ungrouped.
 
@@ -72,7 +73,7 @@ Directions: the 12 largest clusters get their own colour (`NDIR` in index.src.ht
 
 Size by: a "Size by" control (Links / PageRank) sets node radius on a log scale from 2 px to 15 px. Links (default) uses log(1+degree); PageRank is computed in `build_data.py` (stdlib power iteration, damping 0.85, directed citation edges, outreach author nodes left out, dangling mass uniform) and stored as `pr` on every node. Changing it re-reads the radii for the collide force and redraws the cached scene.
 
-Size defaults to PageRank (Links is the alternative). Motion: On/Off (localStorage `kg-calm`); Off, like a reduced-motion preference, makes layouts jump to their settled positions (the force run is ticked synchronously), skips transition tweens and autoplay, and pauses a running timeline.
+Size defaults to PageRank (Links is the alternative). Motion: On/Off (localStorage `kg-calm`); Off, like a reduced-motion preference, makes layouts jump to their settled positions (the force run is ticked undrawn in ~12 ms slices, about 3 s, and any `fit` waits for it; only the first load blocks), skips transition tweens and autoplay, and pauses a running timeline.
 Autoplay: on a first visit (localStorage flag `kg-autoplayed`; every load if storage is blocked) with no URL hash and no reduced-motion preference, the timeline plays once from the start about 1.5 s after load (fast enough that a run lasts ~18 s at most); any pointer, wheel, key or control change stops it where it is.
 
 Soft edges: notes sharing a part (posted under it or naming it in their text) or whose parts' sources point at each other's thread

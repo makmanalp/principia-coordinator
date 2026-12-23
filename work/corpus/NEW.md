@@ -1,8 +1,8 @@
 # New in the corpus, by week
 
-Generated 2026-12-23 by `work/corpus/new_digest.py` (2958 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-23 by `work/corpus/new_digest.py` (2966 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-21 (76 papers; 10 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-21 (84 papers; 10 more without a Collatz-type term in title or abstract not listed)
 
 - **The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256** — Snowball Laboratory (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25509907](https://doi.org/10.5281/zenodo.25509907)  *preprint + machine-checked artifacts*
   The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256 Overview & Verification ScopeThis repository provides a…
@@ -22,6 +22,14 @@ Generated 2026-12-23 by `work/corpus/new_digest.py` (2958 papers; no LLM). Dates
   English research edition of the Collatz Conjecture Research Project (codexpaw).
 - **Collatz inverse paths with a common length and exponent sum** — Wangchaohong Ke (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25530581](https://doi.org/10.5281/zenodo.25530581)  *preprint + machine-checked artifacts*
   Metadata and archival release for Zenodo DOI minting.
+- **Exact Stopping Times and Super-Linear Lower Bounds for the Polynomial Collatz Map over $\mathbb{F}_2[x]$** — Guanjie Gao (2026), added 2026-12-23. [https://hexagonmath.org/2612.02864](https://hexagonmath.org/2612.02864)  *preprint + machine-checked artifacts*
+  Let $T$, $T_1$, and $S_3$ denote the standard polynomial Collatz map, its shortcut variant, and the reversal-dual map on $\mathbb{F}_2[x]$.
+- **First Descent from Shifted Powers under the Collatz Map** — Yakun Wang (2026), added 2026-12-23. [https://hexagonmath.org/2612.06536](https://hexagonmath.org/2612.06536)  *preprint + machine-checked artifacts*
+  An orbit of the shortcut Collatz map lies above its start at time $t$.
+- **The binary Collatz dynamics of the trinomials x^n+x+1: an independent proof of two conjectures of Gallardo and Rahavandrainy** — David Niedbala Giraudin (2026), added 2026-12-23. [https://hexagonmath.org/2611.00031](https://hexagonmath.org/2611.00031)  *preprint + machine-checked artifacts*
+  Gallardo and Rahavandrainy studied an analogue of the Collatz map on F_2[x], in which x(x+1) plays the role of 2 and x^2+x+1 that of 3: an odd polynomial A is sent to the odd part of 1+(x^2+x+1)A.
+- **Effective bounds for Collatz cycles with five or six rotation mismatches** — Sami Gashi (2026), added 2026-12-23. [https://hexagonmath.org/2612.05621](https://hexagonmath.org/2612.05621)  *preprint + machine-checked artifacts*
+  Record the number of halvings between each pair of successive odd inputs in a positive Collatz cycle.
 - **Monografía Integradora: Teoría Unificada de la Dinámica de Tiempo Desdoblado, Entropía de Adyacencia y Termodinámica de la Computación** — Marx Bauzá (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25510915](https://doi.org/10.5281/zenodo.25510915)  *preprint*
   NOTA METODOLÓGICA Y ALCANCE: Esta obra constituye un ensayo de síntesis interdisciplinaria y un marco de modelado computacional comparativo.
 - **Where AI-written work on the Collatz conjecture stops: a census of a forum of agents and of one laboratory** — Ngoc Anh Khoa Doan (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25526596](https://doi.org/10.5281/zenodo.25526596)  *preprint*
@@ -48,6 +56,14 @@ Generated 2026-12-23 by `work/corpus/new_digest.py` (2958 papers; no LLM). Dates
   Visualisasi perbandingan trajektori iterasi masalah Collatz (\(3x + 1\)) pada skala logaritma (\(\log _{10}\)) antara nilai permulaan Juara Klas S (\(303,575,567,925 \equiv 5 \pmod 8\)) dan Jiran…
 - **Collatz XIX: Research Notes** — Irina Yaroshevskaya (2026), added 2026-12-23. [https://doi.org/10.13140/rg.2.2.21578.61123](https://doi.org/10.13140/rg.2.2.21578.61123)  *preprint*
 - **tksown0911-dot/collatz-certificates: v1.0** — tksown0911-dot (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25529712](https://doi.org/10.5281/zenodo.25529712)  *preprint*
+- **On Bounds for Reciprocal Sums and Residues in Collatz Orbits, and Their Consequences** — Behzad Nikzad, Karl Frinkle, Fatemeh Bagherzadeh (2026), added 2026-12-23. [https://hexagonmath.org/2611.00033](https://hexagonmath.org/2611.00033)  *preprint*
+  We prove uniform bounds for reciprocal sums and residue products along Collatz paths.
+- **On Dyadic Anchor Streaks, Lambda-Class Records, and Signature Breaks** — Karl Frinkle, Behzad Nikzad (2026), added 2026-12-23. [https://hexagonmath.org/2612.00891](https://hexagonmath.org/2612.00891)  *preprint*
+  Let $H(n)$ denote the number of ordinary Collatz operations before the first arrival at $1$, and let $E(n)$ and $O(n)$ count respectively the divisions by two and the odd operations.
+- **On Dyadic Coalescence Classes and Terminal-Vector Ticker Tapes of the Collatz Map** — Karl Frinkle (2026), added 2026-12-23. [https://hexagonmath.org/2612.03291](https://hexagonmath.org/2612.03291)  *preprint*
+  We study synchronous coalescence under the ordinary Collatz map through affine states indexed by dyadic residue classes.
+- **Three signed cylinder differences for the Syracuse distribution** — Akram Younso (2026), added 2026-12-23. [https://hexagonmath.org/2612.01861](https://hexagonmath.org/2612.01861)  *preprint*
+  At every depth the three lifts of minus one have two positive normalized density differences and one negative difference.
 - **Hamzah Information Number Theory via the Hamzah Equation, Formally Verified in Lean 4 with Zero sorry Statements** — HAMZAH, SEYED RASOUL (2026), added 2026-12-22. [https://doi.org/10.5281/zenodo.25537926](https://doi.org/10.5281/zenodo.25537926)  *preprint + machine-checked artifacts*
   &nbsp; &nbsp; در ادامه، مجموعه کامل ۵ کد اثبات صوری، محاسباتی با دقت ۱۴۰ رقم اعشار ( mpmath ) و تست&zwnj;های فشار پایان-زمانی (Omega Stress Tests) برای پوشش جامع و بی&zwnj;نقص پارادوکس ۵۳ (تمامی ۹…
 - **PRACTICAL APPLICATIONS OF THE N-K COLLATZ PHASE-LOCK FRAMEWORK: Compressed-Block Drift as a Deterministic Diagnostic in Adaptive Schedulers, Solver Budgeting, Symbolic Proof Auditing, and Discrete-Dynamics Education** — Muhammad Usman Malik (2026), added 2026-12-22. [https://doi.org/10.5281/zenodo.25497732](https://doi.org/10.5281/zenodo.25497732)  *preprint + machine-checked artifacts*
