@@ -1,0 +1,16 @@
+worlds |d|<=1000, starts<=20001: 1465 primitive cycles with K>=2
+sec1 |W-log2(P/m)|<=|Lam|/ln2 failures: 0
+three-level (W<3), g=1 cycles: 197  recurrence failures: 0
+  d=1: 0 three-level cycles, monotone in all: True []
+  d=-1: 2 three-level cycles, monotone in all: True [(2, 3, 5, 1), (7, 11, 17, 3)]
+  non-monotone three-level cycles: 75  all have |d|>1: True
+three-level cycles with level 2 present: 103; of these with M/m<6: 0; monotone among the M/m<6 ones: 0
+monotone level-2 cycles: 53; all with P>4m: True; min M/m among them: 6.346780657226823
+   d=-23 K=12 S=19 m=3743 P=15845 M/m=6.3468 P-4m=873 P mod4=1
+   d=-19 K=11 S=17 m=115 P=505 M/m=6.5043 P-4m=45 P mod4=1
+   d=233 K=8 S=13 m=1555 P=6949 M/m=6.7781 P-4m=729 P mod4=1
+   d=-485 K=11 S=17 m=3289 P=15227 M/m=6.8708 P-4m=2071 P mod4=3
+   d=-97 K=11 S=17 m=625 P=2995 M/m=7.1104 P-4m=495 P mod4=3
+   d=-139 K=7 S=11 m=2347 P=11317 M/m=7.2032 P-4m=1929 P mod4=1
+positive-d cycles with M/m<6: 72; where the part-33 chain stops: {'one level (W<1)': 8, 'two levels (1<=W<2): part 29 input': 24, 'three levels, non-monotone (|d|>1 forcing)': 0, 'W>=3': 0, 'g>1': 40}
+sec4 inequality (scaled by d) on 125 three-level positive-d cycles: failures 0

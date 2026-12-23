@@ -1,0 +1,4 @@
+distinct windows 6928; count > 9R^n: 0; max count/(9R^n) = 0.5320
+finer bound violations 0; max count/finer = 0.9122
+negative control: word (11)^10 count 253 vs 9R^20 52459229 (b=1 runs not Sturmian here)
+negative control: all-2 word n=30 count 10610209857723 vs 9R^30 126651867330
