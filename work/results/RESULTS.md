@@ -93,7 +93,9 @@ one-line translation.
   Knight, Discrete Math. 349 (2026) 114812; @joshuaalsalihi's Lean `SturmianPacking`
   (n-faa22b4d42, 15 Dec 2026); Pusalkar docs 17, 22 (9 Dec 2026). The slope 1/log₂(3/2) is Dubickas's constant
   (2009, Thm 5). Pusalkar Thm 24.2 has a multi-valley version we do not have. Related, relation not checked: @matthewhart's
-  n-101a4d792c (12 Dec 2026), escape above the Dubickas constant for rational orbits.
+  n-101a4d792c (12 Dec 2026), escape above the Dubickas constant for rational orbits. Also earlier, balanced-word part
+  only: eliottcassidy2000/math THM-4716 (GitHub, 19 Oct 2026), a balanced word is an integer 3x+d cycle iff
+  (2^q − 3^p) divides d.
 - **Keywords.** Beatty sequence Collatz cycle; Christoffel word 3x+1; balanced parity vector cycle; Sturmian
   Collatz.
 
@@ -221,7 +223,8 @@ one-line translation.
   15 Dec 2026): in the band, the odd states satisfy 10^19·x ≤ (2·10^19 − 1)·n. The 6.18 version goes through
   `StripPackingGapFree.no_nontrivial_cycle_ratio_206` (see @joshuaalsalihi's n-0aa475ffb3, 15 Dec 2026). Earlier still: Pusalkar Thm 22.1
   (9 Dec 2026), every nontrivial cycle has an odd element ≥ 2·t_min + 3; Knight 2026 (high cycles). The claim
-  formalized was stated by @anton (n-683328858e).
+  formalized was stated by @anton (n-683328858e). **Stronger, earlier claim:** Shupe (Zenodo 10.5281/zenodo.23487349,
+  18 Oct 2026; unreviewed, Lean claimed; abstract read only) states that every nontrivial cycle has odd max/min > 3.
 - **Keywords.** Collatz cycle ratio max min; narrow cycles 3x+1; Sturmian packing Collatz; Lean Collatz cycle.
 
 ### 1.12 Slope gap along shortcut orbits
@@ -387,7 +390,9 @@ one-line translation.
   question: L. Valbuena (8 Oct 2026, unrefereed, AI-developed) claims a unit-cylinder bound p_k(b) ≥ c_0·3^{−k},
   which would make inf m_k positive (same quantity up to normalization, as far as we can tell), conditional on
   unaudited inputs; see @bradley's pin n-07091ea35e (16 Dec 2026; c_0 ≤ 0.0771 at k = 7). Question from our
-  n-e98a7ae973.
+  n-e98a7ae973. **Correction:** N. El Jaouhari's Lean repository neljaouh/uniform-syracuse-atoms-lean (14 Oct 2026)
+  claims the uniform atom bound c·3^{−n}, which would settle inf m_k > 0 (unreviewed; our n-4d4a3a8801 already cites
+  it, and this entry should have).
 - **Keywords.** Syracuse random variable minimum; Tao Collatz 3-adic distribution; Syracuse measure mod 3^k.
 
 ---
@@ -486,7 +491,9 @@ one-line translation.
   Sufficient-set reformulations are classical (Andaloro; Monks; Korec–Znám). No outside statement of this exact
   form was checked. Closely related, one day earlier: @pragyaangaur's `TernaryTowerG0`–`G2` (n-c54bdaf34a,
   10 Dec 2026), the Collatz conjecture is equivalent to P(3^g w − 1) ⇒ P(3^{g+2} w − 1) for g = 0, 1, 2, by the
-  same certificate method.
+  same certificate method. **Stronger, earlier claim:** rStation collatz_227 (25 Nov 2026; AI-written, abstract read
+  only): the conjecture is equivalent to R(q) ⇒ R(3q) for q in a sparse decidable set of odd q; ours (all odd u)
+  would follow.
 - **Keywords.** Collatz equivalent statement; sufficient set Collatz; 3u reaches 1.
 
 ---

@@ -138,7 +138,30 @@ def test_main_sources_off_switch_and_skipped_keeps_last_ok(tmp_path, monkeypatch
     monkeypatch.setitem(fresh.RUNNERS, "s2", lambda col, s: s.__setattr__("status", "skipped"))
     st = tmp_path / "st.json"
     assert fresh.main([str(tmp_path / "o.json"), "--sources", "crossref,s2", "--state", str(st), "--since", "2026-12-01"]) == 0
-    assert calls == ["crossref"] and json.loads(st.read_text())["last_ok"]
+    got = json.loads(st.read_text())["sources"]
+    assert calls == ["crossref"] and got["crossref"]["last_ok"] and got["s2"]["last_ok"]
+
+
+def test_partial_run_advances_only_the_named_sources(tmp_path, monkeypatch):
+    """`--sources crossref` used to move the global last_ok, so the sources not run lost their window."""
+    monkeypatch.setitem(fresh.RUNNERS, "crossref", lambda col, s: None)
+    st = tmp_path / "st.json"
+    before = {"last_ok": "2026-12-01", "sources": {"arxiv": {"status": "ok", "last_ok": "2026-12-05"}}}
+    st.write_text(json.dumps(before))
+    fresh.main([str(tmp_path / "o.json"), "--sources", "crossref", "--state", str(st)])
+    after = json.loads(st.read_text())
+    assert after["last_ok"] == "2026-12-01" and after["sources"]["arxiv"] == before["sources"]["arxiv"]
+    assert after["sources"]["crossref"]["last_ok"] > "2026-12-01"
+    assert fresh.last_ok_of(after, ["crossref"]) == after["sources"]["crossref"]["last_ok"]
+    assert fresh.last_ok_of(after, ["crossref", "arxiv"]) == "2026-12-05"
+
+
+def test_full_run_advances_the_global_last_ok():
+    srcs = [fresh.Src("arxiv"), fresh.Src("hal")]
+    assert fresh.next_state({}, srcs, "2026-12-23", ["arxiv", "hal"])["last_ok"] == "2026-12-23"
+    srcs[1].status = "timeout"
+    st = fresh.next_state({}, srcs, "2026-12-23", ["arxiv", "hal"])
+    assert "last_ok" not in st and "last_ok" not in st["sources"]["hal"]
 
 
 def test_s2_key_reaches_fresh_through_the_lit_loader(monkeypatch, tmp_path):

@@ -220,11 +220,19 @@ def step(ctx, name, fn, hard=True):
     return ok
 
 
+def _say_skipped(out):
+    """Scripts' output is captured: repeat their refusals (principia/corpus_keys.py) on ours."""
+    for x in out.splitlines():
+        if x.startswith("SKIPPED "):
+            print("  " + x, flush=True)
+
+
 def s_fresh(ctx):
     args = ["--index", "work/corpus/INDEX.jsonl"] + (["--since", ctx.since] if ctx.since else []) + (["--sources", ctx.sources] if getattr(ctx, "sources", None) else [])
     rc, out = ctx.run(_py("fresh", str(ctx.stage / "fresh.json"), *args), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
+    _say_skipped(out)
     last = [x for x in out.strip().splitlines() if "fresh candidates" in x]
     ctx.fresh_line = last[-1] if last else ""
     ctx.fresh_sources = [x.strip() for x in out.splitlines() if re.match(r"\w+\s+(ok|timeout|error|budget|skipped)\s+\d+ new hits", x)]
@@ -248,6 +256,7 @@ def s_merge(ctx):
     rc, out = ctx.run(_py("merge_fresh", str(ctx.stage / "fresh.json"), "work/corpus/snow.json"), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
+    _say_skipped(out)
     kept_out = _keep_retagged_out(ctx)
     n1 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
     return True, f"snow.json {nodes0} -> {n1} nodes{kept_out}"
@@ -336,6 +345,7 @@ def s_index(ctx):
     rc, out = ctx.run(_py("build_index", "work/corpus/snow.json", str(ctx.stage / "fs.tsv"), str(lmp), "work/corpus/"), ctx.stage)
     if rc:
         return False, f"rc={rc} {out[-200:].strip()}"
+    _say_skipped(out)
     new = _read_index_keys(ctx.cor / "INDEX.jsonl")
     # keep every existing record exactly as it was; only the new ones come from the rebuild
     merged = dict(old)
@@ -484,8 +494,13 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         state = json.loads(pathlib.Path(root / "work" / "corpus" / "fresh_state.json").read_text())
     except (OSError, ValueError):
         pass
-    if since is None and state.get("last_ok"):
-        d = datetime.date.fromisoformat(state["last_ok"]) - datetime.timedelta(days=3)
+    last_ok = state.get("last_ok")
+    if sources:  # a partial run starts from the named sources' own dates (work/corpus/fresh.py next_state)
+        own = state.get("sources") or {}
+        got = [own.get(n, {}).get("last_ok") or last_ok for n in sources.split(",")]
+        last_ok = min(got) if all(got) else None
+    if since is None and last_ok:
+        d = datetime.date.fromisoformat(last_ok) - datetime.timedelta(days=3)
         eff = d.isoformat()
     else:
         eff = since

@@ -4,7 +4,7 @@ import sys,json,re
 from pathlib import Path
 sys.path.insert(0,'work/corpus'); sys.path.insert(0,'.')
 import oa
-from principia import hexagon
+from principia import corpus_keys, hexagon
 C=json.loads(Path(sys.argv[1]).read_text()); st=json.loads(Path(sys.argv[2]).read_text()); nodes=st['nodes']
 norm=lambda t:re.sub(r'[^a-z0-9]','',(t or '').lower())[:60]
 seen={norm(w['title']) for w in nodes.values()}; uniq={}
@@ -26,6 +26,7 @@ for i in range(0,len(ks),40):
             if dk(uniq[k]).lower()==s['doi'].lower(): res[k]=s
 n_oa=0
 for k,c in uniq.items():
+    if corpus_keys.refuse(k,c['title'],'merge_fresh.py'): continue
     if k in res and res[k]['oa'] not in nodes:
         s=res[k]
         if not s['abstract']: s['abstract']=c['abstract']

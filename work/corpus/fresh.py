@@ -4,7 +4,7 @@ Every source is retried with backoff and reports a status line (ok / timeout / e
 Each source also gets a wall-clock budget (--source-budget, default 90 s; zenodo and osf 240 s): a hanging one is stopped with status 'budget' and the next runs.
 Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst,erd,oeis] [--state F] [--no-record] [--max-calls N] [--source-budget S]
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
-The state file keeps last_ok (only advanced when every source answered), per-source status, and added.tsv (first-seen dates for NEW.md).
+The state file keeps last_ok (only advanced by a run of every default source in which each answered), per-source status and last_ok, and added.tsv (first-seen dates for NEW.md).
 Generic User-Agent only; the OpenAlex / Semantic Scholar keys (if configured) go through the lit loader and are never printed (no s2 key: that source is 'skipped').
 rst is not a since-date pass: it lists every Collatz paper on rstation.ai (principia/rstation.py), stores them in the local lit cache (the unified index reads them
 as local-only records), and counts papers new to the store and new versions as its hits; the titles go to stderr. Candidates are not added (unrefereed AI-agent posts).
@@ -22,7 +22,7 @@ import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
 sys.path.append(os.path.join(HERE, '..', '..'))  # repo root (the stage links principia/)
-from principia import hexagon, id_aliases  # noqa: E402
+from principia import corpus_keys, hexagon, id_aliases  # noqa: E402
 from principia.litkit import net  # noqa: E402
 UA='collatz-corpus-script/1.0'
 RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random|distribution)|hailstone[\s\-]+(?:sequence|number|map|function|problem|conjecture)|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
@@ -76,11 +76,28 @@ def load_known(corpus=HERE,index=None):
     return k
 # ---- state
 def load_state(path):
-    try: return json.load(open(path,encoding='utf-8'))
+    try: return json.loads(pathlib.Path(path).read_text(encoding='utf-8'))
     except Exception: return {}
-def default_since(state,today=None,margin=3,fallback=14):
+def last_ok_of(state,names=None):
+    """Oldest last_ok among the named sources (a source without its own uses the global one); the global one if none are named."""
+    if not names: return state.get('last_ok')
+    old=state.get('sources') or {}
+    got=[old.get(n,{}).get('last_ok') or state.get('last_ok') for n in names]
+    return min(got) if all(got) else None
+def next_state(state,srcs,today,every):
+    """The state after a run of `srcs`: each source that answered (or was skipped) gets last_ok=today, the others keep theirs;
+    the global last_ok moves only when the run covered `every` default source and all answered."""
+    out=dict(state.get('sources') or {})
+    for s in srcs:
+        e=dict(status=s.status,hits=s.hits,calls=s.calls)
+        lo=today if s.status in ('ok','skipped') else out.get(s.name,{}).get('last_ok')
+        out[s.name]=dict(e,last_ok=lo) if lo else e
+    st=dict(state,last_run=today,sources=out)
+    if set(every)<={s.name for s in srcs} and all(s.status in ('ok','skipped') for s in srcs): st['last_ok']=today
+    return st
+def default_since(state,today=None,margin=3,fallback=14,names=None):
     today=today or datetime.date.today()
-    lo=state.get('last_ok')
+    lo=last_ok_of(state,names)
     try: return (datetime.date.fromisoformat(lo)-datetime.timedelta(days=margin)).isoformat()
     except Exception: return (today-datetime.timedelta(days=fallback)).isoformat()
 # ---- http with retry/backoff
@@ -167,6 +184,7 @@ class Collector:
         t=s._twin_batch(c)
         if t: s.twins.append(dict(title=c['title'],src=c.get('src'),doi=c.get('doi'),twin_of=t)); s.known.add(c.get('doi',''),'',c.get('title','')); return
         k=s.key_of(c)
+        if corpus_keys.refuse(k,c.get('title'),'fresh.py'): return
         if k not in s.C:
             s.C[k]=c; src.hits+=1
             if c.get('date') and c.get('authors'): s.by_day[(norm(c['authors'][0]),c['date'])]=c
@@ -384,7 +402,7 @@ def main(argv=None):
     ap.add_argument('--max-calls',type=int,default=10**9)
     ap.add_argument('--source-budget',type=float,help='wall-clock seconds per source, then status budget and on to the next (0 = no limit); default 90, zenodo and osf 240')
     a=ap.parse_args(argv); BUD.left=a.max_calls
-    state=load_state(a.state); since=a.since or default_since(state); today=datetime.date.today().isoformat()
+    state=load_state(a.state); since=a.since or default_since(state,names=a.sources.split(',')); today=datetime.date.today().isoformat()
     print('since',since,file=sys.stderr)
     col=Collector(load_known(HERE,a.index),a.min_year,since); srcs=[]
     for n in a.sources.split(','):
@@ -399,10 +417,9 @@ def main(argv=None):
         with open(a.out+'.twins.json','w',encoding='utf-8') as fh: json.dump(col.twins,fh,ensure_ascii=False,indent=1)
         print(len(col.twins),'twin records linked, not added (see',a.out+'.twins.json)',file=sys.stderr)
     ok=all(s.status in ('ok','skipped') for s in srcs)
-    print('\n'.join(s.line() for s in srcs)); print(len(col.C),'fresh candidates since',since,'(all sources ok)' if ok else '(INCOMPLETE: failed sources above; last_ok not advanced)')
+    print('\n'.join(s.line() for s in srcs)); print(len(col.C),'fresh candidates since',since,'(all sources ok)' if ok else '(INCOMPLETE: failed sources above; their last_ok not advanced)')
     if not a.no_record:
-        st=dict(state,last_run=today,sources={s.name:dict(status=s.status,hits=s.hits,calls=s.calls) for s in srcs})
-        if ok: st['last_ok']=today
+        st=next_state(state,srcs,today,ap.get_default('sources').split(','))
         with open(a.state,'w') as fh: json.dump(st,fh,indent=1)
         record_added(os.path.join(os.path.dirname(a.state),'added.tsv'),[ (c['arxiv'] and clean_ax(c['arxiv'])) or c['doi'].lower() or c['hal'] or c.get('id','') for c in col.C.values()],today)
     return 0

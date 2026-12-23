@@ -145,3 +145,14 @@ def test_refresh_runs_history_and_prior_digest_steps_without_an_index(root, tmp_
     assert s["steps"]["prior_digest"]["status"] == "ok" and "skipped" in s["steps"]["prior_digest"]["line"]
     assert not s["failed"]
     assert s["steps"]["rediscovery"]["status"] == "ok" and "skipped" in s["steps"]["rediscovery"]["line"]
+
+
+def test_partial_refresh_starts_from_the_named_sources(root):
+    state = {"last_ok": "2026-12-01", "sources": {"hal": {"last_ok": "2026-12-15"}}}
+    (root / "work/corpus/fresh_state.json").write_text(json.dumps(state))
+    seen = []
+    base = fake()
+    cr.refresh(root, today="2026-12-17", sources="hal", free_gb=lambda: 50, tmp_base=str(root),
+               run=lambda cmd, cwd, timeout=0: (seen.append(list(cmd)), base(cmd, cwd, timeout))[1])
+    fresh_cmd = next(c for c in seen if str(c[2]).endswith("fresh.py"))
+    assert fresh_cmd[fresh_cmd.index("--since") + 1] == "2026-12-12"

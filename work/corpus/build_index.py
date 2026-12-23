@@ -2,7 +2,9 @@
 Usage: build_index.py <snow.json> <fetch status tsv> <lib key map json>"""
 import sys,json,os,re
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))  # repo root (the stage links principia/)
 import extract
+from principia import corpus_keys
 st=json.load(open(sys.argv[1])); fs={}
 for l in open(sys.argv[2]):
     p=l.rstrip('\n').split('\t'); fs[p[0]]=p[1]
@@ -22,6 +24,7 @@ with open(OUT+'graph.tsv','w') as g:
 n=0
 with open(OUT+'INDEX.jsonl','w') as f:
     for k,w in sorted(nodes.items(),key=lambda kv:(kv[1]['hop'],kv[1]['year'] or 0)):
+        if corpus_keys.refuse(k,w.get('title'),'build_index.py') or ('oa' in w and corpus_keys.refuse(w['oa'],w.get('title'),'build_index.py')): continue
         venue=w.get('venue') or ''
         pre=bool(re.search(r'arxiv|zenodo|preprint|ssrn|hal|osf|researchgate|techrxiv',venue,re.I)) or (w.get('type') in ('preprint','dataset')) or (w.get('doi') or '').startswith('10.5281/zenodo') or (w.get('doi') or '').startswith('10.48550')
         refereed='preprint' if pre else ('y' if venue else 'n')

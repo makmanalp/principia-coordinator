@@ -4,8 +4,30 @@ first). Also inlines ROS, node id -> Rosetta row slug on the ideas page (#rosett
 work/viz-ideas/build_data.py): outside-idea nodes by their term, other nodes whose label is a Rosetta key or term head."""
 import json, os, re, sys
 here = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(here, "..", "viz-ideas"))
-import build_data as ideas  # noqa: E402  (work/viz-ideas/build_data.py: rosetta(), plain_term(), search_phrase())
+
+
+def viz_dir():
+    """work/viz-ideas is untracked local data: this checkout's copy, else the main checkout's (principia/paths.py)."""
+    sys.path.append(os.path.join(here, "..", ".."))
+    try:
+        from principia import paths
+    except ImportError:
+        return os.path.join(here, "..", "viz-ideas")
+    return str(paths.data_path("viz_ideas", quiet=True))
+
+
+def load_ideas():
+    """build_data.py of viz-ideas (rosetta(), plain_term(), search_phrase()), or None when it is absent."""
+    d = viz_dir()
+    if not os.path.isfile(os.path.join(d, "build_data.py")):
+        print("work/viz-ideas/build_data.py not found (%s): building without Rosetta links" % d, file=sys.stderr)
+        return None
+    sys.path.insert(0, d)
+    import build_data
+    return build_data
+
+
+ideas = load_ideas()
 
 
 def ros_links(nodes, rows):
@@ -31,7 +53,7 @@ def ros_links(nodes, rows):
 s = open(os.path.join(here, "index.src.html"), encoding="utf-8").read()
 d = json.load(open(os.path.join(here, "data.json"), encoding="utf-8"))
 assert {"nodes", "edges", "clusters", "fields", "snap"} <= set(d), "data.json incomplete"
-ros = ros_links(d["nodes"], ideas.rosetta())
+ros = ros_links(d["nodes"], ideas.rosetta()) if ideas else {}
 views = json.load(open(os.path.join(here, "views.json"), encoding="utf-8"))
 names = {c["name"] for c in d["clusters"]}
 for key, view in views.items():

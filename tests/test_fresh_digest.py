@@ -151,3 +151,10 @@ def test_hailstone_sequence_still_counts():
     assert ontopic.on_topic_text("Hailstone numbers and the Collatz conjecture")
     assert ontopic.on_topic_text("Hailstones, the Syracuse problem")  # another Collatz-type term decides
     assert fresh.relevant(cand("Hailstone sequences revisited"))
+
+
+def test_collector_refuses_an_empty_id(capsys):
+    """#524: a HAL hit with an empty halId and a non-Latin title would be keyed 'title:'."""
+    col = fresh.Collector(fresh.Known(), 2025, "2026-12-01")
+    col.add(cand("コラッツ予想", hal=""), fresh.Src("hal"))
+    assert not col.C and "コラッツ予想" in capsys.readouterr().err

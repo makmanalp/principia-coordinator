@@ -1,0 +1,15 @@
+# Paper check: sloped tao_prop78 with the block-depth clause (part lean-ea034eab2e35)
+
+**Verdict on paper: the corrected statement looks true. Not Lean-checked as a whole yet.**
+
+1. The counterexample of `SlopedProp78Fails.sloped_prop78_false` (one triangle `Tri 0 (6K+2) u`, start `(0,0)`) violates the new clause at the start point: there `5(l − y') = 30K + 10` while `16(x + K − x') = 16K`. So it is excluded.
+
+2. The strip enters `tao_prop78` only through `depth_lt` (`5(lD − y) < 16K` at the current block point). Replacing it by a per-point hypothesis is mechanical: `TaoProp78Depth.tao_prop78_depth` (submitted to the build server, check id in the part thread) proves the same bound when every bad point lies in a 5-collared block and points in a window `x0 ≤ x' < e` satisfy `5(l − y') < 16(e − x')`. Note `case3_damping` needs blocks for *all* bad points left of `x + k`, not only those in the window.
+
+3. What the sloped statement still lacks: its hypothesis says nothing about bad points on or above the line `y = αx + β`, and the window clause is only for points below the line. The proof of the sloped statement needs three more pieces:
+   - **(i) Block top rows are unique.** Two 5-collared blocks of `Bad` that share a point have the same top row (walk up the column inside one block; each step is adjacent to the other block and lies in `Bad`, so the collar keeps it inside the other block).
+   - **(ii) A modified bad set.** Let `T = αx + β` (`x` = start column, `e = x + K`), and let `D = {(x', y') : x ≤ x' < e, y' + (16/5)(e − x') ≤ T}`. Let `Bad'` be the union of the blocks `B` of `Bad` such that every point of `B` in the window satisfies the depth inequality for `B`'s top row. Then `Bad' ⊆ Bad`, every point of `Bad'` lies in a `Bad'`-block (with the collar inherited from `Bad`), and the window points of `Bad'` satisfy the depth clause, so `tao_prop78_depth` applies to `Bad'`. Also `Bad ∩ D ⊆ Bad'`: for `p ∈ D`, the hypothesis gives `l < y_p + (16/5)(e − x_p) ≤ T`, so every window point of `p`'s block lies strictly below the line. By the hypothesis and (i), each of them satisfies the depth clause with the same `l`.
+   - **(iii) Leaving D is exponentially rare.** The weights for `Bad` and `Bad'` agree at every walk point `(a, c)` with `(a − 1, c − 3) ∈ D`. Hence `Q^{Bad}_k ≤ Q^{Bad'}_k + Φ_k`, where `Φ_k(a, c) = ρ^k (3/2)^{c − 3 + (16/5)(e − a + 1) − T}` and `ρ = 9 (3/2)^{−16/5} ≈ 2.46`. This uses `E (3/2)^b = 9` for the Pascal law, so `Φ` is an exact supersolution, and `Φ ≥ 1` off `D`. From the start, `y ≤ T − 8K` gives `Φ ≤ (3/2)^{1/5} (9 (2/3)^8)^K ≈ 1.08 · 0.351^K`, so `K^A Φ` is bounded.
+   - The first step tests `Bad` at column `x − 1`, which is outside the window. Handle it with `Q^{Bad}_K(x, y) ≤ E Q^{Bad}_{K−1}(x + 1, y + b)` and `Q^{Bad'}_K ≥ e^{−λ} E Q^{Bad'}_{K−1}` (cf. `TaoFourier.Qrec_succ_ge`). The constant becomes `e^λ C' + sup_K K^A · 1.08 · 0.351^K`.
+
+So the depth clause restores the strip proof. The extra work is the comparison (iii) and the bookkeeping in (i) and (ii), not new mathematics.

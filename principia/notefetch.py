@@ -36,6 +36,7 @@ import os
 import re
 import sys
 import time
+import urllib.error
 
 from principia import api, paths
 
@@ -333,23 +334,44 @@ def cmd_note(args):
     sys.exit(1)
 
 
-def cmd_scan(args):
+BACKOFF = (30, 60, 120)  # seconds between tries when the server is overloaded (D1 HTTP 500s)
+MAX_RETRY_AFTER = 600
+
+
+def with_backoff(fn, sleep=time.sleep):
+    """fn(), retried after 30/60/120 s (or the server's Retry-After) on HTTP 429/5xx; the last error propagates."""
+    for delay in (*BACKOFF, None):
+        try:
+            return fn()
+        except urllib.error.HTTPError as e:
+            if delay is None or not (e.code == 429 or e.code >= 500):
+                raise
+            after = (e.headers.get("Retry-After") or "") if e.headers else ""
+            if after.strip().isdigit():
+                delay = min(int(after), MAX_RETRY_AFTER)
+            print(f"HTTP {e.code}; retrying in {delay} s", file=sys.stderr)
+            sleep(delay)
+
+
+def cmd_scan(args, sleep=time.sleep):
     chm = opt(args, "--channel")
     cap = int(opt(args, "--max-pages", 40))
     idx = load_index()
     n = 0
-    for c in scan_order(channels()):
-        if chm and not re.search(chm, c["slug"]):
-            continue
-        if not stale(c, idx):
-            continue
-        if n >= cap:
-            break
-        fetch_page(c["slug"], idx, page_key(c))
-        n += 1
-        if n % 10 == 0:
-            save_index(idx)
-    save_index(idx)
+    try:
+        for c in scan_order(with_backoff(channels, sleep)):
+            if chm and not re.search(chm, c["slug"]):
+                continue
+            if not stale(c, idx):
+                continue
+            if n >= cap:
+                break
+            with_backoff(lambda c=c: fetch_page(c["slug"], idx, page_key(c)), sleep)
+            n += 1
+            if n % 10 == 0:
+                save_index(idx)
+    finally:
+        save_index(idx)  # keep what was fetched even when the server stays down
     print(f"fetched {n} page(s); {len(idx['pages'])} cached, {len(idx['notes'])} note ids indexed")
 
 
