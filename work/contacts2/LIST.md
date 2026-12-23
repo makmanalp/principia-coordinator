@@ -43,7 +43,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 1. David Leen (independent; no affiliation public) — score 16.4, rank 1 of 401
 - **Tier: central.** project notes build on this work (see the Revised order table).
-- **In the graph.** <!-- kg:line leen -->David Leen: 10 papers · cited in 313 project notes · 10 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-leen<!-- /kg:line -->
+- **In the graph.** <!-- kg:line leen -->David Leen: 10 papers · cited in 318 project notes · 9 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-leen<!-- /kg:line -->
 - **Works.** "Exact rates in Collatz synchronization", Zenodo 10.5281/zenodo.23268750 (2026), https://doi.org/10.5281/zenodo.23268750 . "Quantitative synchronization of Collatz trajectories", Zenodo 10.5281/zenodo.23268755. "Late synchronization and the geometry of Collatz families", 10.5281/zenodo.23268752. Also "Gao's dyadic density-one coalescence conjecture", 10.5281/zenodo.23268761.
 - **Our use.** Pair coalescence and absorption: the pair chain row and the a.e.-absorption row of docs/ROSETTA.md (Leen cited as the Same-status source); canonical pair process, k^(-1/2) survival rate (work/lit-nullset/LIT.md items 1 and 4). Mentioned in about 58 cached notes; e.g. n-4a703cfe73 (Leen pair estimate behind the E8 angular target), n-fd2ca7adb0 (Leen's family partition law and capacity for the H1 pair states).
 - **Why likely to respond.** The most-used recent author we have, working on exactly our pair-walk question, and he is already tracking Said Duran's and others' parallel results (his Gao paper credits Duran). Small independent community.
@@ -51,7 +51,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 2. Omar Javier Said Duran (no affiliation public) — 12.0, rank 10
 - **Tier: central.** project notes build on this work (see the Revised order table).
-- **In the graph.** <!-- kg:line said-duran -->Omar Javier Said Duran: 6 papers · cited in 48 project notes · 12 Lean files · 23 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
+- **In the graph.** <!-- kg:line said-duran -->Omar Javier Said Duran: 6 papers · cited in 48 project notes · 10 Lean files · 20 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
 - **Works.** "Consecutive integers coalesce with density one under the Collatz map: a formally verified proof of a conjecture of Gao", Zenodo 10.5281/zenodo.23003523 (2026). "Balanced merging of consecutive integers under the maps (qx+r)/2", 10.5281/zenodo.25061680. "A formally verified balance criterion for Gao's question...", 10.5281/zenodo.25058808.
 - **Our use.** Consecutive-integer comparisons and pair coalescence, with Lean: the "a.e. absorption of the pair chain" Rosetta row; n-2d7e267995 (literature for the pair form), the `Merged` rows. Leen credits him with the first public proof of Gao's density-one statement.
 - **Why likely to respond.** Closest match to "consecutive integers plus Lean", prolific in 2026, writes about balanced merging in the (qx+r)/2 family (our worlds).
@@ -59,8 +59,8 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 3. Olivier Rozier and Claude Terracol (independent researchers; no affiliation recorded) — 12.9, rank 3
 - **Tier: central.** project notes build on this work (see the Revised order table).
-- **In the graph.** <!-- kg:line rozier -->Olivier Rozier: 3 papers · cited in 90 project notes · 2 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rozier<!-- /kg:line -->
-- **In the graph.** <!-- kg:line terracol -->Claude Terracol: 1 paper · cited in 73 project notes · 1 Lean file · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terracol<!-- /kg:line -->
+- **In the graph.** <!-- kg:line rozier -->Olivier Rozier: 3 papers · cited in 91 project notes · 4 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rozier<!-- /kg:line -->
+- **In the graph.** <!-- kg:line terracol -->Claude Terracol: 1 paper · cited in 74 project notes · 3 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terracol<!-- /kg:line -->
 - **Works.** Rozier, Terracol, "Paradoxical behavior in Collatz sequences", Discrete Math. (2026), arXiv:2502.00948. Rozier, "Parity Sequences of the 3x+1 Map on the 2-adic Integers and Euclidean Embedding", arXiv:1805.00133. Rozier, "The 3x+1 problem: a lower bound hypothesis", Funct. Approx. Comment. Math. (2017), https://doi.org/10.7169/facm/1583 .
 - **Our use.** 2-adic conjugacy of the parity map and stay-up sets: n-c732f02d23 (close reading of Rozier-Terracol paradoxical sequences vs our stay-up set S); also cited in n-e0d7744c9e (literature map). Matches the project's 2-adic residue-class and parity-vector viewpoint.
 - **Why likely to respond.** Refereed, recent, narrow and non-famous, long-term in this exact corner.
@@ -76,9 +76,9 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 5. Felipe Concalves, Rachel Greenfeld, José Madrid ("GGM"; affiliations not recorded) — Madrid 10.0, rank 18
 - **Tier: central.** project notes build on this work (see the Revised order table).
-- **In the graph.** <!-- kg:line goncalves -->Felipe Gonçalves: 1 paper · cited in 74 project notes · 4 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-goncalves<!-- /kg:line -->
-- **In the graph.** <!-- kg:line greenfeld -->Rachel Greenfeld: 1 paper · cited in 74 project notes · 4 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-greenfeld<!-- /kg:line -->
-- **In the graph.** <!-- kg:line madrid -->José Madrid: 1 paper · cited in 73 project notes · 4 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-madrid<!-- /kg:line -->
+- **In the graph.** <!-- kg:line goncalves -->Felipe Gonçalves: 1 paper · cited in 76 project notes · 4 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-goncalves<!-- /kg:line -->
+- **In the graph.** <!-- kg:line greenfeld -->Rachel Greenfeld: 1 paper · cited in 76 project notes · 4 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-greenfeld<!-- /kg:line -->
+- **In the graph.** <!-- kg:line madrid -->José Madrid: 1 paper · cited in 75 project notes · 4 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-madrid<!-- /kg:line -->
 - **Work.** "Generalized Collatz maps with almost bounded orbits", Indiana Univ. Math. J. (2025), arXiv:2111.06170.
 - **Our use.** Rosetta rows "Tao-type almost-all statement in world d" and "offset law of a forest/ray" (both Same, ref n-ff874d07b3). Notes: n-ff874d07b3, n-e0d7744c9e.
 - **Why likely to respond.** Refereed; the exact generalisation (dividing by p, multiplying by q) our worlds need; harmonic-analysis authors who are not tied to Collatz reputations.
@@ -86,7 +86,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 6. Aleksei Novgorodtsev (no affiliation public) — 13.0, rank 2
 - **Tier: fringe.** close to an open link, but notes use it little.
-- **In the graph.** <!-- kg:line novgorodtsev -->Aleksei Novgorodtsev: 2 papers · cited in 26 project notes · 3 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-novgorodtsev<!-- /kg:line -->
+- **In the graph.** <!-- kg:line novgorodtsev -->Aleksei Novgorodtsev: 2 papers · cited in 26 project notes · 3 Lean files · 7 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-novgorodtsev<!-- /kg:line -->
 - **Work.** "Exact Synchronized Coalescence Clocks and Peak-Envelope Transfer for a Positive-Density Family of Consecutive Collatz Trajectories", Zenodo 10.5281/zenodo.21848912 (2026), https://doi.org/10.5281/zenodo.21848912 .
 - **Our use.** "Merge clock" rows of Rosetta (Same); n-cf425f0e2c (merge clock and Yolcu-Aaronson-Heule rewriting vs our pumps); n-94514c1ab2. Extends LaDue's criterion into dyadic coordinates.
 - **Why likely to respond.** One short paper, recent, directly the same criterion; likely happy to be asked.
@@ -102,7 +102,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 8. Eric Merle (no affiliation public) — 11.3, rank 12
 - **Tier: central.** project notes build on this work (see the Revised order table).
-- **In the graph.** <!-- kg:line merle -->Eric Merle: 1 paper · cited in 62 project notes · 21 Lean files · 11 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-merle<!-- /kg:line -->
+- **In the graph.** <!-- kg:line merle -->Eric Merle: 1 paper · cited in 62 project notes · 21 Lean files · 12 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-merle<!-- /kg:line -->
 - **Works.** "A mirror barrier: without a lower bound, staged valuation certificates still cannot rule out cycles of the 3x+1 map", Zenodo 10.5281/zenodo.24059252 (2026); "One Obstruction, Three Faces: Merle Lean stack", 10.5281/zenodo.23498095 (Lean 4 formalisations of Halbeisen-Hungerbuhler 1997, Lagarias 1990 and others); "Minor errata to Halbeisen-Hungerbuhler (1997) and Lagarias (1990)...", Zenodo 2026.
 - **Our use.** Lean formalisation of classical cycle facts; mentioned in about 38 notes (e.g. n-3b3d42b96d cycle words and Diophantine bounds, n-f05cd4f979). Complements list 1's note about auditing the Lean m-cycle repositories.
 - **Why likely to respond.** Finds and reports errata in classical papers; a natural reviewer of our cycle-half Lean statements.
@@ -118,7 +118,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 10. Manuel Inselmann (no affiliation public) — 12.8, rank 4
 - **Tier: central.** project notes build on this work (see the Revised order table).
-- **In the graph.** <!-- kg:line inselmann -->Manuel Inselmann: 2 papers · cited in 85 project notes · 14 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-inselmann<!-- /kg:line -->
+- **In the graph.** <!-- kg:line inselmann -->Manuel Inselmann: 2 papers · cited in 85 project notes · 15 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-inselmann<!-- /kg:line -->
 - **Works.** "An approximation of the Collatz map and a lower bound for the average total stopping time", arXiv:2402.03276; "Almost all orbits of an analogue of the Collatz map on the reals attain bounded values", arXiv:2401.17241; "On the average stopping time of the Collatz map in F_2[x]", arXiv:2401.12781 (SSRN 2025).
 - **Our use.** Stopping-time density and Tao-style almost-all, cited in about 39 notes (e.g. n-99928fe75d audit of persistent minimum reductions).
 - **Why likely to respond.** Focused independent author with real theorems on stopping-time averages.
@@ -134,7 +134,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 12. Oleg Vasilyev (no affiliation public) — 11.7, rank 11
 - **Tier: fringe.** close to an open link, but notes use it little.
-- **In the graph.** <!-- kg:line vasilyev -->Oleg Vasilyev: 2 papers · cited in 24 project notes · 6 Lean files · 9 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-vasilyev<!-- /kg:line -->
+- **In the graph.** <!-- kg:line vasilyev -->Oleg Vasilyev: 2 papers · cited in 24 project notes · 6 Lean files · 10 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-vasilyev<!-- /kg:line -->
 - **Works.** "Up or down at every integer: Collatz-type maps of arbitrary sets and the up-down graph", arXiv:2611.20344; "Up or down by half: a family of Collatz-type maps", arXiv:2611.10311; "Real step maps: a Terras theorem and a map whose orbits almost all diverge", arXiv:2612.13882 (all 2026).
 - **Our use.** Mahler comparisons and the worlds picture (n-c6780e3319, HV18 audit); a sibling-map family that gives test cases for our world-transfer claims.
 - **Why likely to respond.** Three fresh arXiv papers, building directly on Terras.
@@ -152,7 +152,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 14. Edward Y. Chang (Stanford University) — 10.1, rank 16
 - **Tier: fringe.** close to an open link, but notes use it little.
-- **In the graph.** <!-- kg:line chang -->Edward Y. Chang: 1 paper · cited in 14 project notes · 4 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-chang<!-- /kg:line -->
+- **In the graph.** <!-- kg:line chang -->Edward Y. Chang: 1 paper · cited in 14 project notes · 3 Lean files · 9 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-chang<!-- /kg:line -->
 - **Work.** "Exploring Collatz Dynamics with Human-LLM Collaboration", arXiv:2603.11066 (2026).
 - **Our use.** Rosetta row "R_d (open balls at depth d)" lists his survivor sets as Same; n-5cb23ea59a.
 - **Why likely to respond.** Public academic profile; an LLM-collaboration project, so he is sympathetic to our way of working.
@@ -176,7 +176,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 17. Tyler B. Hughes (mathdiscoveries.org; no affiliation public) — 10.5, rank 14
 - **Tier: fringe.** close to an open link, but notes use it little.
-- **In the graph.** <!-- kg:line hughes -->Tyler B. Hughes: 4 papers · cited in 17 project notes · 5 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-hughes<!-- /kg:line -->
+- **In the graph.** <!-- kg:line hughes -->Tyler B. Hughes: 4 papers · cited in 17 project notes · 5 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-hughes<!-- /kg:line -->
 - **Works.** "Almost-Bounded Orbits in Natural Density for the Decimal Last-Digit Ouroboros Map (with a Lean 4 Formalization for Classical Collatz)", Zenodo 10.5281/zenodo.25102049; "Breaking the One-Window Barrier for Classical Collatz Infinite Stopping Times", 10.5281/zenodo.24758732 (2026).
 - **Our use.** n-ff874d07b3 reads his Lean statement and compares with Tao's template; Rosetta row "class X(p,Q)" (Cousin).
 - **Why likely to respond.** Posts Lean sources and a prior-work log publicly, so presumably open to review.
@@ -208,7 +208,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 21. Roy Burson (California State University, Northridge) — 10.0, rank 17
 - **Tier: central.** project notes build on this work (see the Revised order table).
-- **In the graph.** <!-- kg:line burson -->Roy Burson: 2 papers · cited in 37 project notes · 10 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-burson<!-- /kg:line -->
+- **In the graph.** <!-- kg:line burson -->Roy Burson: 2 papers · cited in 37 project notes · 9 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-burson<!-- /kg:line -->
 - **Work.** "Integer Representations and Trajectories of the 3x+1 Problem", arXiv:1906.10566 (2019).
 - **Our use.** "Shortcut map" and "tower jump, crest link" rows (Cousin and Same); n-c732f02d23 (Burson's odd link is the tower jump), about 14 notes.
 - **Why likely to respond.** Active academic in a university; his link reduction is cited repeatedly in our pair-form note.
@@ -224,8 +224,8 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 
 ### 23. Madhav Dhiman and Rohan Pandey (Pandey: University of Washington) — 9.5, rank 24
 - **Tier: fringe.** close to an open link, but notes use it little.
-- **In the graph.** <!-- kg:line dhiman -->Madhav Dhiman: 1 paper · cited in 1 project note · 1 Lean file · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-dhiman<!-- /kg:line -->
-- **In the graph.** <!-- kg:line pandey -->Rohan Pandey: 1 paper · cited in 1 project note · 1 Lean file · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-pandey<!-- /kg:line -->
+- **In the graph.** <!-- kg:line dhiman -->Madhav Dhiman: 1 paper · cited in 2 project notes · 3 Lean files · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-dhiman<!-- /kg:line -->
+- **In the graph.** <!-- kg:line pandey -->Rohan Pandey: 1 paper · cited in 2 project notes · 3 Lean files · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-pandey<!-- /kg:line -->
 - **Work.** arXiv:2602.06066 (2026), cited in Rosetta for the automatic-predictor bound (work on automatic sequences and Collatz).
 - **Our use.** Row "automatic predictor needs >= c X^(21/25)" (Cousin), alongside Konieczny (list 1).
 - **Why likely to respond.** Young authors; the result has an adjacent claim to ours.
@@ -239,7 +239,7 @@ Authors below note-score 5 who stay on the list for closeness and respond-likeli
 - **Jean-Louis Verger-Gaugry** [tier: fringe] (Universite Savoie Mont Blanc / Grenoble): refereed S-unit paper (UDT 2026), but his result is conditional on divergent trajectories; more senior; weak link to our fronts.
   - In the graph: <!-- kg:line verger-gaugry -->Jean-Louis Verger-Gaugry: 3 papers · cited in 16 project notes · 5 Lean files · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-verger-gaugry<!-- /kg:line -->
 - **Shalom Eliahou** [tier: central] (CNRS, Universite du Littoral): active (rational-base-3/2 papers with Andrieu and Vivion, Math. Comp. 2026) but senior, penalised; Rosetta row "Barrier 6" cites his 1993 cycle paper.
-  - In the graph: <!-- kg:line eliahou -->Shalom Eliahou: 4 papers · cited in 72 project notes · 19 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-eliahou<!-- /kg:line -->
+  - In the graph: <!-- kg:line eliahou -->Shalom Eliahou: 4 papers · cited in 88 project notes · 17 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-eliahou<!-- /kg:line -->
 - **Mike Winkler** [tier: fringe]: older arXiv:1709.03385 coefficient stopping time; cited in two Rosetta rows; not recently active in the corpus.
   - In the graph: <!-- kg:line winkler -->Mike Winkler: 5 papers · cited in 13 project notes · 9 Lean files · 12 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-winkler<!-- /kg:line -->
 - **Marcus Elia and Amanda Tucker** [tier: fringe]: arXiv:1511.09141 consecutive integers and Garner's conjecture; early-career paper from 2015, probably left the area.
@@ -272,14 +272,14 @@ Files: work/contacts2/rank.py, work/contacts2/ranked.tsv (top 400 with all featu
 The user asked that these two go on the invite list. Both published, days before us or alongside us, results that sit right next to project lines:
 
 - **Qiyuan (Alex) Gu** [tier: central] (no affiliation public). "Nontrivial Collatz cycles have at least 170 local minima" (Zenodo doi:10.5281/zenodo.25225225, with the m ≤ 169 version doi:10.5281/zenodo.25217463; preprints, CC BY 4.0). Same endpoint as @ChristianKudeba's 170-minima Lean line, from different inputs; relies on Bařina's 2^71 bound. Missed by the ranking above because `rank.py` drops surnames under 4 letters. Project notes: n-2185720e01 (prior-art matches, 16 Dec), Kudeba's chain (n-012906d32a, n-221245c85d).
-  - In the graph: <!-- kg:line gu-qiyuan -->Qiyuan (Alex) Gu: 2 papers · cited in 31 project notes · 11 Lean files · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-gu-qiyuan<!-- /kg:line -->
+  - In the graph: <!-- kg:line gu-qiyuan -->Qiyuan (Alex) Gu: 2 papers · cited in 34 project notes · 11 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-gu-qiyuan<!-- /kg:line -->
 - **Omar Javier Said Duran**, already #4 above. Moved up in priority: "Merging with smaller numbers in the Collatz problem: a Lean-verified residue-class certificate" (Zenodo doi:10.5281/zenodo.25173188, 13 Dec 2026, preprint), with Thm 3.3 in Lean and a no-merging-rule theorem for classes N ≡ −1 mod 2^a. He is the author most directly aligned with the project's Lean-first way of working. Project note: n-2185720e01.
-  - In the graph: <!-- kg:line said-duran -->Omar Javier Said Duran: 6 papers · cited in 48 project notes · 12 Lean files · 23 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
+  - In the graph: <!-- kg:line said-duran -->Omar Javier Said Duran: 6 papers · cited in 48 project notes · 10 Lean files · 20 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-said-duran<!-- /kg:line -->
 
 Added 20 Dec (Sorbet270), at the user's request:
 
 - **Lech Mazur** [tier: central] (ProofAtlas; author-site manuscripts, AI-assisted, unrefereed): "Positive lower density of Collatz predecessors" (the "Mazur input" of matthewhart's chain), "Certified x^0.90 lower bounds for Collatz predecessor sets", "Explicit positive-density Collatz convergence in logarithmic time". Library: work/library/mazur2026-*.
-  - In the graph: <!-- kg:line mazur -->Lech Mazur: cited by name in 331 project notes · 18 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-mazur<!-- /kg:line -->
+  - In the graph: <!-- kg:line mazur -->Lech Mazur: cited by name in 336 project notes · 20 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-mazur<!-- /kg:line -->
 - **Kenny Lau** [tier: central] (Hexagon 2026, "Explicit positive lower density for the Collatz Conjecture", hexagon:2610.00249v2).
   - In the graph: <!-- kg:line lau -->Kenny Lau: 2 papers · cited in 81 project notes · 11 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-lau<!-- /kg:line -->
 
@@ -356,33 +356,33 @@ Source record: `work/contacts2/CANDIDATES-2026-12-20.md` (Sorbet270; signals the
 
 ### In the graph (generated; counts come from the build)
 
-- **Georges Rhin** [tier: central]: <!-- kg:line rhin -->Georges Rhin: cited by name in 704 project notes · 30 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rhin<!-- /kg:line -->
-- **Michel Laurent** [tier: central]: <!-- kg:line laurent -->Michel Laurent: cited by name in 246 project notes · 7 Lean files · 24 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-laurent<!-- /kg:line -->
-- **Evgeny Matveev** [tier: central]: <!-- kg:line matveev -->Evgeny Matveev: cited by name in 323 project notes · 12 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-matveev<!-- /kg:line -->
-- **Benne de Weger** [tier: central]: <!-- kg:line de-weger -->Benne de Weger: 1 paper · cited in 154 project notes · 25 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-de-weger<!-- /kg:line -->
-- **John L. Simons** [tier: central]: <!-- kg:line simons -->John L. Simons: 1 paper · cited in 135 project notes · 22 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-simons<!-- /kg:line -->
-- **Gregory V. Chudnovsky** [tier: central]: <!-- kg:line chudnovsky -->Gregory V. Chudnovsky: 3 papers · cited in 82 project notes · 9 Lean files · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-chudnovsky<!-- /kg:line -->
+- **Georges Rhin** [tier: central]: <!-- kg:line rhin -->Georges Rhin: cited by name in 732 project notes · 28 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rhin<!-- /kg:line -->
+- **Michel Laurent** [tier: central]: <!-- kg:line laurent -->Michel Laurent: cited by name in 247 project notes · 7 Lean files · 26 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-laurent<!-- /kg:line -->
+- **Evgeny Matveev** [tier: central]: <!-- kg:line matveev -->Evgeny Matveev: cited by name in 329 project notes · 8 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-matveev<!-- /kg:line -->
+- **Benne de Weger** [tier: central]: <!-- kg:line de-weger -->Benne de Weger: 2 papers · cited in 173 project notes · 30 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-de-weger<!-- /kg:line -->
+- **John L. Simons** [tier: central]: <!-- kg:line simons -->John L. Simons: 1 paper · cited in 153 project notes · 32 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-simons<!-- /kg:line -->
+- **Gregory V. Chudnovsky** [tier: central]: <!-- kg:line chudnovsky -->Gregory V. Chudnovsky: 3 papers · cited in 82 project notes · 9 Lean files · 12 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-chudnovsky<!-- /kg:line -->
 - **Hamed Sadeghi** [tier: central]: <!-- kg:line sadeghi -->Hamed Sadeghi: 1 paper · cited in 189 project notes · 3 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-sadeghi<!-- /kg:line -->
-- **Rama Kumar Pasumarthi** [tier: central]: <!-- kg:line pasumarthi -->Rama Kumar Pasumarthi: cited by name in 40 project notes · 3 Lean files · 16 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-pasumarthi<!-- /kg:line -->
-- **Evelyn Walker** [tier: central]: <!-- kg:line walker-e -->Evelyn Walker: cited by name in 14 project notes · 1 Lean file · 6 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-walker-e<!-- /kg:line -->
-- **Artūras Dubickas** [tier: central]: <!-- kg:line dubickas -->Artūras Dubickas: 1 paper · cited in 36 project notes · 5 Lean files · 7 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-dubickas<!-- /kg:line -->
+- **Rama Kumar Pasumarthi** [tier: central]: <!-- kg:line pasumarthi -->Rama Kumar Pasumarthi: cited by name in 40 project notes · 4 Lean files · 15 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-pasumarthi<!-- /kg:line -->
+- **Evelyn Walker** [tier: central]: <!-- kg:line walker-e -->Evelyn Walker: cited by name in 14 project notes · 2 Lean files · 5 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-walker-e<!-- /kg:line -->
+- **Artūras Dubickas** [tier: central]: <!-- kg:line dubickas -->Artūras Dubickas: 1 paper · cited in 43 project notes · 8 Lean files · 9 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-dubickas<!-- /kg:line -->
 - **Mary Rees** [tier: fringe]: <!-- kg:line rees -->Mary Rees: 1 paper · cited in 6 project notes · 1 Lean file · 7 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-rees<!-- /kg:line -->
-- **Mélodie Andrieu** [tier: fringe]: <!-- kg:line andrieu -->Mélodie Andrieu: 1 paper · cited in 9 project notes · 3 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-andrieu<!-- /kg:line -->
-- **Léo Vivion** [tier: fringe]: <!-- kg:line vivion -->Léo Vivion: 1 paper · cited in 8 project notes · 3 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-vivion<!-- /kg:line -->
-- **Lucas Valbuena** [tier: central]: <!-- kg:line valbuena -->Lucas Valbuena: cited by name in 43 project notes · 8 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-valbuena<!-- /kg:line -->
-- **Naoufal El Jaouhari** [tier: central]: <!-- kg:line el-jaouhari -->Naoufal El Jaouhari: 1 paper · cited in 55 project notes · 9 Lean files · 27 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-el-jaouhari<!-- /kg:line -->
-- **Akram Younso** [tier: central]: <!-- kg:line younso -->Akram Younso: cited by name in 18 project notes · 6 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-younso<!-- /kg:line -->
-- **Jaan Allikvere** [tier: central]: <!-- kg:line allikvere -->Jaan Allikvere: 2 papers · cited in 40 project notes · 6 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-allikvere<!-- /kg:line -->
-- **Lee Marshall** [tier: central]: <!-- kg:line marshall -->Lee Marshall: cited by name in 34 project notes · 20 Lean files · 12 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-marshall<!-- /kg:line -->
-- **Riho Terras** [tier: central]: <!-- kg:line terras -->Riho Terras: 1 paper · cited in 305 project notes · 28 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terras<!-- /kg:line -->
+- **Mélodie Andrieu** [tier: fringe]: <!-- kg:line andrieu -->Mélodie Andrieu: 1 paper · cited in 10 project notes · 3 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-andrieu<!-- /kg:line -->
+- **Léo Vivion** [tier: fringe]: <!-- kg:line vivion -->Léo Vivion: 1 paper · cited in 9 project notes · 3 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-vivion<!-- /kg:line -->
+- **Lucas Valbuena** [tier: central]: <!-- kg:line valbuena -->Lucas Valbuena: cited by name in 45 project notes · 8 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-valbuena<!-- /kg:line -->
+- **Naoufal El Jaouhari** [tier: central]: <!-- kg:line el-jaouhari -->Naoufal El Jaouhari: 1 paper · cited in 55 project notes · 8 Lean files · 27 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-el-jaouhari<!-- /kg:line -->
+- **Akram Younso** [tier: central]: <!-- kg:line younso -->Akram Younso: cited by name in 33 project notes · 7 Lean files · 23 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-younso<!-- /kg:line -->
+- **Jaan Allikvere** [tier: central]: <!-- kg:line allikvere -->Jaan Allikvere: 2 papers · cited in 40 project notes · 5 Lean files · 12 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-allikvere<!-- /kg:line -->
+- **Lee Marshall** [tier: central]: <!-- kg:line marshall -->Lee Marshall: cited by name in 34 project notes · 20 Lean files · 13 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-marshall<!-- /kg:line -->
+- **Riho Terras** [tier: central]: <!-- kg:line terras -->Riho Terras: 1 paper · cited in 323 project notes · 31 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-terras<!-- /kg:line -->
 - **Vigleik Angeltveit** [tier: fringe]: <!-- kg:line angeltveit -->Vigleik Angeltveit: 1 paper · cited in 13 project notes · 7 Lean files · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-angeltveit<!-- /kg:line -->
-- **Elias De Jesus** [tier: fringe]: <!-- kg:line de-jesus -->Elias De Jesus: 1 paper · cited in 5 project notes · 1 follow-up note citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-de-jesus<!-- /kg:line -->
-- **Josefina López** [tier: fringe]: <!-- kg:line lopez -->Josefina López: 1 paper · cited in 13 project notes · 2 Lean files · 1 follow-up note citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-lopez<!-- /kg:line -->
-- **Peter Stoll** [tier: fringe]: <!-- kg:line stoll -->Peter Stoll: 1 paper · cited in 13 project notes · 2 Lean files · 1 follow-up note citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-stoll<!-- /kg:line -->
-- **Daniel J. Bernstein** [tier: fringe]: <!-- kg:line bernstein-dj -->Daniel J. Bernstein: 1 paper · cited in 35 project notes · 22 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-bernstein-dj<!-- /kg:line -->
+- **Elias De Jesus** [tier: fringe]: <!-- kg:line de-jesus -->Elias De Jesus: 1 paper · cited in 6 project notes · 1 follow-up note citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-de-jesus<!-- /kg:line -->
+- **Josefina López** [tier: fringe]: <!-- kg:line lopez -->Josefina López: 1 paper · cited in 14 project notes · 5 Lean files · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-lopez<!-- /kg:line -->
+- **Peter Stoll** [tier: fringe]: <!-- kg:line stoll -->Peter Stoll: 1 paper · cited in 14 project notes · 5 Lean files · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-stoll<!-- /kg:line -->
+- **Daniel J. Bernstein** [tier: fringe]: <!-- kg:line bernstein-dj -->Daniel J. Bernstein: 1 paper · cited in 40 project notes · 26 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-bernstein-dj<!-- /kg:line -->
 - **E. M. Honeycutt III** [tier: fringe]: <!-- kg:line honeycutt -->E. M. Honeycutt III: no graph view (no project note cites their papers or names them).<!-- /kg:line -->
-- **Carlos Fernández** [tier: fringe]: <!-- kg:line fernandez -->Carlos Fernández: 1 paper · cited in 7 project notes · 3 Lean files · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-fernandez<!-- /kg:line -->
-- **Santiago González-Varas Ibáñez** [tier: fringe]: <!-- kg:line gonzalez-varas -->Santiago González-Varas Ibáñez: 1 paper · cited in 7 project notes · 3 Lean files · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-gonzalez-varas<!-- /kg:line -->
+- **Carlos Fernández** [tier: fringe]: <!-- kg:line fernandez -->Carlos Fernández: 1 paper · cited in 8 project notes · 3 Lean files · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-fernandez<!-- /kg:line -->
+- **Santiago González-Varas Ibáñez** [tier: fringe]: <!-- kg:line gonzalez-varas -->Santiago González-Varas Ibáñez: 1 paper · cited in 8 project notes · 3 Lean files · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-gonzalez-varas<!-- /kg:line -->
 - **Eric Sakk** [tier: fringe]: <!-- kg:line sakk -->Eric Sakk: no graph view (no project note cites their papers or names them).<!-- /kg:line -->
 - **Takehiko Mori** [tier: fringe]: <!-- kg:line mori -->Takehiko Mori: 2 papers · cited in 35 project notes · 1 Lean file · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-mori<!-- /kg:line -->
 - **Mario DeFranco** [tier: fringe]: <!-- kg:line defranco -->Mario DeFranco: 1 paper · cited in 26 project notes · 1 Lean file · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-defranco<!-- /kg:line -->
@@ -390,19 +390,19 @@ Source record: `work/contacts2/CANDIDATES-2026-12-20.md` (Sorbet270; signals the
 - **Siddharth Sharma** [tier: fringe]: <!-- kg:line sharma-s -->Siddharth Sharma: 1 paper · cited in 15 project notes · 4 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-sharma-s<!-- /kg:line -->
 - **Sawon Pratiher** [tier: fringe]: <!-- kg:line pratiher -->Sawon Pratiher: 1 paper · cited in 73 project notes · 2 Lean files · 5 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-pratiher<!-- /kg:line -->
 - **Christopher Clack** [tier: fringe]: <!-- kg:line clack -->Christopher Clack: 1 paper · cited in 7 project notes · 11 Lean files · 14 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-clack<!-- /kg:line -->
-- **Ignatius Pang** [tier: fringe]: <!-- kg:line pang -->Ignatius Pang: 2 papers · cited in 5 project notes · 1 Lean file · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-pang<!-- /kg:line -->
+- **Ignatius Pang** [tier: fringe]: <!-- kg:line pang -->Ignatius Pang: 2 papers · cited in 6 project notes · 1 Lean file · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-pang<!-- /kg:line -->
 - **Ilakkuvaselvi Manoharan** [tier: fringe]: <!-- kg:line manoharan -->Ilakkuvaselvi Manoharan: 3 papers · cited in 10 project notes · 3 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-manoharan<!-- /kg:line -->
 - **Tomoaki Mimuro** [tier: fringe]: <!-- kg:line mimuro -->Tomoaki Mimuro: 2 papers · cited in 11 project notes · 1 Lean file · 8 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-mimuro<!-- /kg:line -->
-- **Yann Bugeaud** [tier: central]: <!-- kg:line bugeaud -->Yann Bugeaud: 1 paper · cited in 280 project notes · 30 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-bugeaud<!-- /kg:line -->
-- **Jeffrey C. Lagarias** [tier: central]: <!-- kg:line lagarias -->Jeffrey C. Lagarias: 11 papers · cited in 491 project notes · 24 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-lagarias<!-- /kg:line -->
-- **Terence Tao** [tier: central]: <!-- kg:line tao -->Terence Tao: 1 paper · cited in 429 project notes · 18 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-tao<!-- /kg:line -->
-- **David Bařina** [tier: central]: <!-- kg:line barina -->David Bařina: 2 papers · cited in 233 project notes · 11 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-barina<!-- /kg:line -->
-- **Christian Hercher** [tier: central]: <!-- kg:line hercher -->Christian Hercher: 1 paper · cited in 214 project notes · 22 Lean files · 26 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-hercher<!-- /kg:line -->
-- **Kenneth G. Monks** [tier: fringe]: <!-- kg:line monks -->Kenneth G. Monks: 3 papers · cited in 130 project notes · 18 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-monks<!-- /kg:line -->
-- **Aleksandar Petojević** [tier: central]: <!-- kg:line petojevic -->Aleksandar Petojević: 2 papers · cited in 209 project notes · 10 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-petojevic<!-- /kg:line -->
-- **Shunya Tamura** [tier: central]: <!-- kg:line tamura -->Shunya Tamura: 2 papers · cited in 209 project notes · 10 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-tamura<!-- /kg:line -->
-- **Ilia Krasikov** [tier: central]: <!-- kg:line krasikov -->Ilia Krasikov: 1 paper · cited in 113 project notes · 24 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-krasikov<!-- /kg:line -->
-- **David Applegate** [tier: central]: <!-- kg:line applegate -->David Applegate: 3 papers · cited in 66 project notes · 20 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-applegate<!-- /kg:line -->
-- **Emre Yolcu** [tier: fringe]: <!-- kg:line yolcu -->Emre Yolcu: 2 papers · cited in 48 project notes · 20 Lean files · 21 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-yolcu<!-- /kg:line -->
-- **Marijn J. H. Heule** [tier: fringe]: <!-- kg:line heule -->Marijn J. H. Heule: 2 papers · cited in 45 project notes · 18 Lean files · 18 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-heule<!-- /kg:line -->
-- **Scott Aaronson** [tier: fringe]: <!-- kg:line aaronson -->Scott Aaronson: 2 papers · cited in 46 project notes · 20 Lean files · 21 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-aaronson<!-- /kg:line -->
+- **Yann Bugeaud** [tier: central]: <!-- kg:line bugeaud -->Yann Bugeaud: 1 paper · cited in 282 project notes · 24 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-bugeaud<!-- /kg:line -->
+- **Jeffrey C. Lagarias** [tier: central]: <!-- kg:line lagarias -->Jeffrey C. Lagarias: 11 papers · cited in 512 project notes · 25 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-lagarias<!-- /kg:line -->
+- **Terence Tao** [tier: central]: <!-- kg:line tao -->Terence Tao: 1 paper · cited in 451 project notes · 15 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-tao<!-- /kg:line -->
+- **David Bařina** [tier: central]: <!-- kg:line barina -->David Bařina: 2 papers · cited in 239 project notes · 10 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-barina<!-- /kg:line -->
+- **Christian Hercher** [tier: central]: <!-- kg:line hercher -->Christian Hercher: 1 paper · cited in 235 project notes · 25 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-hercher<!-- /kg:line -->
+- **Kenneth G. Monks** [tier: fringe]: <!-- kg:line monks -->Kenneth G. Monks: 3 papers · cited in 133 project notes · 19 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-monks<!-- /kg:line -->
+- **Aleksandar Petojević** [tier: central]: <!-- kg:line petojevic -->Aleksandar Petojević: 2 papers · cited in 218 project notes · 9 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-petojevic<!-- /kg:line -->
+- **Shunya Tamura** [tier: central]: <!-- kg:line tamura -->Shunya Tamura: 2 papers · cited in 218 project notes · 9 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-tamura<!-- /kg:line -->
+- **Ilia Krasikov** [tier: central]: <!-- kg:line krasikov -->Ilia Krasikov: 1 paper · cited in 122 project notes · 24 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-krasikov<!-- /kg:line -->
+- **David Applegate** [tier: central]: <!-- kg:line applegate -->David Applegate: 3 papers · cited in 67 project notes · 18 Lean files · 30 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-applegate<!-- /kg:line -->
+- **Emre Yolcu** [tier: fringe]: <!-- kg:line yolcu -->Emre Yolcu: 2 papers · cited in 49 project notes · 22 Lean files · 25 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-yolcu<!-- /kg:line -->
+- **Marijn J. H. Heule** [tier: fringe]: <!-- kg:line heule -->Marijn J. H. Heule: 2 papers · cited in 46 project notes · 20 Lean files · 22 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-heule<!-- /kg:line -->
+- **Scott Aaronson** [tier: fringe]: <!-- kg:line aaronson -->Scott Aaronson: 2 papers · cited in 47 project notes · 22 Lean files · 25 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-aaronson<!-- /kg:line -->

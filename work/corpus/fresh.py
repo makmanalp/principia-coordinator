@@ -21,6 +21,8 @@ from collections.abc import Iterator
 import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
+sys.path.append(os.path.join(HERE, '..', '..'))  # repo root (the stage links principia/)
+from principia.litkit import net  # noqa: E402
 UA='collatz-corpus-script/1.0'
 RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone[\s\-]+(?:sequence|number|map|function|problem|conjecture)|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
 EXC=re.compile(r'wielandt|perron|nonlocal dispersal',re.I)
@@ -78,7 +80,7 @@ def default_since(state,today=None,margin=3,fallback=14):
 class Budget:
     def __init__(s,n): s.left=n
 BUD=Budget(10**9)
-def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=urllib.request.urlopen,headers=None):
+def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=net.urlopen,headers=None):
     """-> (bytes, err). err is '' on success, else 'timeout' or 'error: ...' after exhausting retries."""
     err=''
     for i in range(tries):
@@ -308,7 +310,7 @@ def run_figshare(col,src):
 def _post(src,u,body):
     if BUD.left<=0: src.fail('budget'); return b'','budget'
     BUD.left-=1
-    try: return urllib.request.urlopen(urllib.request.Request(u,data=body,headers={'User-Agent':UA,'Content-Type':'application/json'}),timeout=45).read(),''
+    try: return net.urlopen(urllib.request.Request(u,data=body,headers={'User-Agent':UA,'Content-Type':'application/json'}),timeout=45).read(),''
     except Exception as e: src.fail('error: '+str(e)[:80]); return b'',str(e)
 def run_rst(col,src):
     """rStation Collatz papers: list API (+ detail for new/updated ones), paced 1 s by lit.fetch; hits = new papers + new versions."""

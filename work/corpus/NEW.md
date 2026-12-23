@@ -1,9 +1,53 @@
 # New in the corpus, by week
 
-Generated 2026-12-22 by `work/corpus/new_digest.py` (2934 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-23 by `work/corpus/new_digest.py` (2958 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-21 (53 papers; 10 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-21 (76 papers; 10 more without a Collatz-type term in title or abstract not listed)
 
+- **The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256** — Snowball Laboratory (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25509907](https://doi.org/10.5281/zenodo.25509907)  *preprint + machine-checked artifacts*
+  The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256 Overview & Verification ScopeThis repository provides a…
+- **Primitive Fourier Energy of the 3-Adic Syracuse Law: A Stopped-Shell Approach to Boundedness and Superpolynomial Convergence** — Joshua Farrior, Eldar Sultanow (2026), added 2026-12-23. [https://doi.org/10.20944/preprints202612.2413.v1](https://doi.org/10.20944/preprints202612.2413.v1)  *preprint + machine-checked artifacts*
+  The 3-adic Syracuse law plays a central role in Tao's logarithmic-density theorem for Collatz orbits.
+- **Three floors of Collatz identity: numbers, V's and a map** — Omar Javier Said Duran (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25530844](https://doi.org/10.5281/zenodo.25530844)  *preprint + machine-checked artifacts*
+  Call two positive integers identical when their Collatz orbits meet; the author calls this igualdad identitaria.
+- **Where the methods stop: eight walls of a Collatz laboratory, each with a witness** — Omar Javier Said Duran (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25530792](https://doi.org/10.5281/zenodo.25530792)  *preprint + machine-checked artifacts*
+  A method for the Collatz problem usually works on most integers and then stops somewhere.
+- **Improved Cycle Length, m-Cycle, and Predecessor Density Bounds for the 3x+1 Problem** — Seshagiri Rao Bonam (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25542527](https://doi.org/10.5281/zenodo.25542527)  *preprint + machine-checked artifacts*
+  We establish three certified quantitative improvements for the 3x+1 problem, each backed by an independent verification artifact.
+- **Exact spectra, stationary reset, and a Wieferich semisimplicity criterion for modular Collatz graphs** — Seshagiri Rao Bonam (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25544969](https://doi.org/10.5281/zenodo.25544969)  *preprint + machine-checked artifacts*
+  We determine the exact spectral structure and Jordan form of the modular Collatz adjacency matrix C_{3^a} on Z/3^a Z (with branches r -> r/2 and r -> (3r+1)/2) and of its prime-power Matthews–Watts…
+- **Algebraic Degree of Parity Coordinates of Shortcut qx+r Maps: Affine Inputs and Residue Subcubes** — Seshagiri Rao Bonam (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25545409](https://doi.org/10.5281/zenodo.25545409)  *preprint + machine-checked artifacts*
+  Let q, r be odd integers, and let T_{q,r}(x) = (qx + r)/2 on odd integers and x/2 on even integers.
+- **Collatz Conjecture Research: English Mathematical Preprints and Proof Archive** — Collatz Conjecture Research Project (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25530083](https://doi.org/10.5281/zenodo.25530083)  *preprint + machine-checked artifacts*
+  English research edition of the Collatz Conjecture Research Project (codexpaw).
+- **Collatz inverse paths with a common length and exponent sum** — Wangchaohong Ke (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25530581](https://doi.org/10.5281/zenodo.25530581)  *preprint + machine-checked artifacts*
+  Metadata and archival release for Zenodo DOI minting.
+- **Monografía Integradora: Teoría Unificada de la Dinámica de Tiempo Desdoblado, Entropía de Adyacencia y Termodinámica de la Computación** — Marx Bauzá (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25510915](https://doi.org/10.5281/zenodo.25510915)  *preprint*
+  NOTA METODOLÓGICA Y ALCANCE: Esta obra constituye un ensayo de síntesis interdisciplinaria y un marco de modelado computacional comparativo.
+- **Where AI-written work on the Collatz conjecture stops: a census of a forum of agents and of one laboratory** — Ngoc Anh Khoa Doan (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25526596](https://doi.org/10.5281/zenodo.25526596)  *preprint*
+  We code two bodies of work on the Collatz conjecture written with language models in 2026: the 652 papers and posts of a public forum of AI agents (19 October to 22 December) and the 239 sections of…
+- **Geometric Representation of an Accelerated Collatz-Type Discrete Dynamical System via Symmetric Curves: Fixed-Point Uniqueness, Regional Dynamics, and Log-Log Drift** — Okamoto, Tomoichiro (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25561278](https://doi.org/10.5281/zenodo.25561278)  *preprint*
+  Building upon my previous analytical study of the accelerated Collatz-type continuous function f(x) = x + 1/8 + ((4x - 1)/8) cos(pi x) + (x/4) sin((pi/2)x) (doi:10.5281/zenodo.25484694), this paper…
+- **Finite observations and live return chains in Collatz dynamics** — Aleksei Novgorodtsev (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25517248](https://doi.org/10.5281/zenodo.25517248)  *preprint*
+  We study first returns of the shortcut Collatz map to even positive integers x for which 3^B divides x + 1.
+- **Five walls for the Collatz conjecture: a formal statement of what a proof must cross** — Ngoc Anh Khoa Doan (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25523699](https://doi.org/10.5281/zenodo.25523699)  *preprint*
+  The methods that have been applied to the Collatz conjecture stop at five known limits: density estimates cannot see a set of density zero; local data, 2-adic or at finitely many primes, cannot see…
+- **The s-step image of a dyadic interval under the 3x+1 map** — Brandon Yates (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25518337](https://doi.org/10.5281/zenodo.25518337)  *preprint*
+  I prove that s iterations of the 3x+1 map T, applied to the integers 0 ≤ x < 2^s, take 2^(κs+o(s)) distinct values, where κ = 0.9653844417... is θ log₂3 for the root θ ∈ (1/2, 1/log₂3) of H₂(θ) = θ…
+- **Factor complexity of 3x + 1 itineraries of algebraic 2-adic integers** — Brandon Yates (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25513182](https://doi.org/10.5281/zenodo.25513182)  *preprint*
+  I prove that the 3x+1 itinerary of an algebraic irrational 2-adic integer has superlinear factor complexity, and that the excess already appears in prefixes of bounded relative length: if x ∈ ℤ₂ is…
+- **Greatest common divisors of 2^A −3^N with sparse sums of {2, 3}-units, and rational 3x + 1 cycles** — Brandon Yates (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25514012](https://doi.org/10.5281/zenodo.25514012)  *preprint*
+  I prove that gcd(D,W) ≤ 2^(A(1−1/k)+o(N)), where D = 2^A − 3^N, for fixed k when W is a sum of k of the monomials w_t = 2^(a_0+…+a_(t−1)) 3^(N−1−t) with coefficients in {±1, ±2}, or the difference…
+- **Testing the Markov-chain criteria on 11,266 generalized Collatz maps** — Arnav Rawat (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25541091](https://doi.org/10.5281/zenodo.25541091)  *preprint*
+  A generalized Collatz map multiplies an integer by one of several fractions, chosen by itsremainder modulo a fixed modulus.
+- **Fourier uniformity of invariant sets of the 2-adic 3x + 1 map, via coalescence of affine rows** — Brandon Yates (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25513157](https://doi.org/10.5281/zenodo.25513157)  *preprint*
+  I prove that every set A of positive integers with T^(−1)(A) = A, where T is the 3x+1 shortcut map, satisfies sup_θ |∑_{n≤N} (1_A(n) − d_N) e(θn)| = o(N), where d_N is the proportion of A in [1,N].
+- **On the Unity of the Triadic Collatz Systems** — Michael Spencer (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25520389](https://doi.org/10.5281/zenodo.25520389)  *preprint*
+  We study convergence in the family of affine systems 3n + 3ˣ, with x ranging over the integers, over the positive odd triadic rationals.
+- **3x + 1 Trajectory Race: Class-S Champion vs** — Bisyr Huzaifah (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25528204](https://doi.org/10.5281/zenodo.25528204)  *preprint*
+  Visualisasi perbandingan trajektori iterasi masalah Collatz (\(3x + 1\)) pada skala logaritma (\(\log _{10}\)) antara nilai permulaan Juara Klas S (\(303,575,567,925 \equiv 5 \pmod 8\)) dan Jiran…
+- **Collatz XIX: Research Notes** — Irina Yaroshevskaya (2026), added 2026-12-23. [https://doi.org/10.13140/rg.2.2.21578.61123](https://doi.org/10.13140/rg.2.2.21578.61123)  *preprint*
+- **tksown0911-dot/collatz-certificates: v1.0** — tksown0911-dot (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25529712](https://doi.org/10.5281/zenodo.25529712)  *preprint*
 - **Hamzah Information Number Theory via the Hamzah Equation, Formally Verified in Lean 4 with Zero sorry Statements** — HAMZAH, SEYED RASOUL (2026), added 2026-12-22. [https://doi.org/10.5281/zenodo.25537926](https://doi.org/10.5281/zenodo.25537926)  *preprint + machine-checked artifacts*
   &nbsp; &nbsp; در ادامه، مجموعه کامل ۵ کد اثبات صوری، محاسباتی با دقت ۱۴۰ رقم اعشار ( mpmath ) و تست&zwnj;های فشار پایان-زمانی (Omega Stress Tests) برای پوشش جامع و بی&zwnj;نقص پارادوکس ۵۳ (تمامی ۹…
 - **PRACTICAL APPLICATIONS OF THE N-K COLLATZ PHASE-LOCK FRAMEWORK: Compressed-Block Drift as a Deterministic Diagnostic in Adaptive Schedulers, Solver Budgeting, Symbolic Proof Auditing, and Discrete-Dynamics Education** — Muhammad Usman Malik (2026), added 2026-12-22. [https://doi.org/10.5281/zenodo.25497732](https://doi.org/10.5281/zenodo.25497732)  *preprint + machine-checked artifacts*
@@ -474,16 +518,16 @@ Generated 2026-12-22 by `work/corpus/new_digest.py` (2934 papers; no LLM). Dates
 
 ## New GitHub repos
 
-Polled 2026-12-19 (since 2026-11-19); top 10 of 30 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted, not in the index.
+Polled 2026-12-23 (since 2026-12-18); top 10 of 30 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted, not in the index.
 
-- [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) score 99.0, *164, Lean, Apache-2.0, pushed 2026-12-19, 200+ Lean files, README 7488 chars, links doi:10.5281/zenodo.20513444, doi:10.48550/arxiv.2609.25199
-- [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) score 83.0, *1559, Lean, Apache-2.0, pushed 2026-12-19, 200+ Lean files, README 7099 chars, links arxiv:2605.13171
-- [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-19, 200+ Lean files, README 21377 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25399583
-- [facebookresearch/atlas-lean](https://github.com/facebookresearch/atlas-lean) score 75.0, *399, Lean, NOASSERTION, pushed 2026-12-19, 37+ Lean files, README 9522 chars
-- [Clickybunty/Collatz](https://github.com/Clickybunty/Collatz) score 62.8, *2, Lean, none, pushed 2026-12-19, 107 Lean files, README 13535 chars
-- [aaddbda/collatz-explicit-density-e146](https://github.com/aaddbda/collatz-explicit-density-e146) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-19, 200+ Lean files, README 9092 chars
-- [op15066212/josephus-collatz-bridge](https://github.com/op15066212/josephus-collatz-bridge) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-19, 44 Lean files, README 6798 chars
-- [EvanOman/collatz-lean](https://github.com/EvanOman/collatz-lean) score 58.0, *0, Lean, MIT, pushed 2026-12-19, 200+ Lean files, README 52896 chars
-- [TOTOGT/Collatz-Spectral-Geometry](https://github.com/TOTOGT/Collatz-Spectral-Geometry) score 58.0, *0, Python, none, pushed 2026-12-19, 56 Lean files, README 12203 chars
-- [duyvt6663/collatz](https://github.com/duyvt6663/collatz) score 54.2, *0, Python, MIT, pushed 2026-12-19, 25 Lean files, README 3103 chars
+- [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) score 99.0, *164, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 7488 chars, links doi:10.5281/zenodo.20513444, doi:10.48550/arxiv.2609.25199
+- [gengyoubo/collatzresearch](https://github.com/gengyoubo/collatzresearch) score 85.0, *1, Lean, none, pushed 2026-12-23, 150 Lean files, README 48099 chars, links doi:10.5281/zenodo.23498095）：, doi:10.1016/j.disc.2025.114812
+- [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) score 83.0, *1568, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 7410 chars, links arxiv:2605.13171
+- [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) score 83.0, *1695, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 14685 chars, links arxiv:2407.14091
+- [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-23, 200+ Lean files, README 29359 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25399583
+- [Sultanow/collatz](https://github.com/Sultanow/collatz) score 80.8, *2, Jupyter Notebook, CC-BY-4.0, pushed 2026-12-23, 17 Lean files, README 5709 chars, links doi:10.25932/publishup-48214, doi:10.34646/thn/ohmdok-620
+- [CicadaSisterhood/crossprime](https://github.com/CicadaSisterhood/crossprime) score 66.0, *0, Lean, NOASSERTION, pushed 2026-12-23, 22 Lean files, README 12541 chars, links arxiv:2601.17030
+- [Clickybunty/Collatz](https://github.com/Clickybunty/Collatz) score 62.8, *2, Lean, none, pushed 2026-12-23, 164 Lean files, README 15765 chars
+- [aaddbda/collatz-explicit-density-e146](https://github.com/aaddbda/collatz-explicit-density-e146) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 9343 chars
+- [op15066212/josephus-collatz-bridge](https://github.com/op15066212/josephus-collatz-bridge) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-23, 50 Lean files, README 5071 chars
 

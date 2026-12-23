@@ -3,6 +3,8 @@ Each PDF goes in its own fresh dir under scratch/<key>/ ; bytes must start with 
 Usage: fetch.py <graph nodes json> <scratch dir> <status tsv>"""
 import sys,json,os,re,urllib.request,urllib.error,time,threading
 from concurrent.futures import ThreadPoolExecutor
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repo root (the stage links principia/)
+from principia.litkit import net  # noqa: E402
 LOCKS={}
 HL=threading.Lock()
 def pace(u):
@@ -14,12 +16,12 @@ def http(url,tries=2,binary=False):
     for i in range(tries):
         try:
             r=urllib.request.Request(url,headers={'User-Agent':UA})
-            x=urllib.request.urlopen(r,timeout=60); b=x.read(40_000_000)
+            x=net.urlopen(r,timeout=60); b=x.read(40_000_000)
             return 200,b
         except urllib.error.HTTPError as e:
             if e.code in (403,401,404,410): return e.code,b''
             time.sleep(8*(i+1))
-        except Exception as e:
+        except Exception:
             time.sleep(4)
     return 0,b''
 def candidates(w):

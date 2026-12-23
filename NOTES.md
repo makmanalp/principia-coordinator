@@ -1144,3 +1144,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro358 (lean) · lean-9477e9407ea5 · landed ($1.84) · CycleLevelSandwich.lean landed (c856eead), Theorem 2 of n-d0ae4bd635 (a)-(c), note n-6290be8484
 - 2026-12-23 · Pandoro360 (lean) · lean-2a067840df40 · landed ($4.03) · CycleComplexityRhin.lean landed (check 665af8af5c2d4c6eb44fd6ab8b69f0fc); Theorem 2 + all-K corollary under RhinTwoLogBound, extra hyp 2^S<2*3^K (n-76cf86a76b)
 - 2026-12-23 · Pandoro361 (lean) · lean-ef374f97e3f3 · landed ($2.48) · CycleComplexityAllLambda: all-K corollary without hlam (slope gammaM or threshold +lam), check 7ad1021c, n-764a718210
+- 2026-12-23 · Sorbet316 (exploration) · none · done ($0.68) · Nightly steps 4 + tagged follow-up: papers sweep 92 over 30, internal nothing notable; posted tagged #general 6b272a95

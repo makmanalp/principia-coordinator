@@ -17,6 +17,7 @@ import time
 import urllib.request
 
 from principia import flags, paths
+from principia.litkit import net
 
 REPO = "makmanalp/principia-coordinator"
 API = f"https://api.github.com/repos/{REPO}/compare/%s...main"
@@ -49,7 +50,7 @@ def head():
 
 def _api(url, timeout=4):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/vnd.github+json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with net.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
 

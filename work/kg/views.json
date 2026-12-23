@@ -1,7 +1,7 @@
 {
  "atg": {
   "label": "ATG tensors line",
-  "state": {"colour": "dir", "directions": ["ATG tensors and signed comparisons"]}
+  "state": {"colour": "dir", "directions": ["Cycle exclusions, ATG tensors and return incidence"]}
  },
  "cycles": {
   "label": "Cycles and cycle minima",

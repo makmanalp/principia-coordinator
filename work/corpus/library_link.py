@@ -16,6 +16,7 @@ import extract  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from principia.corpus import junk_statement  # noqa: E402
+from principia.litkit import net  # noqa: E402
 
 
 def good_statements(t):
@@ -156,7 +157,7 @@ def match_folders(recs, lib, only=None):
         cands, how = [], ""
         own = re.fullmatch(r"arxiv-(.+)", d)
 
-        def confirmed(r):  # an id quoted in the summary may be a cross-reference: the record's title must be quoted too
+        def confirmed(r, own=own, head=head):  # an id quoted in the summary may be a cross-reference: the record's title must be quoted too
             if own and (r.get("ids") or {}).get("arxiv", "").replace("/", "_") == own.group(1).replace("/", "_"):
                 return True
             return norm(rec_title(r))[:24] in norm(head)
@@ -276,7 +277,7 @@ def get_json(url, headers=None):
     _last[0] = time.time()
     req = urllib.request.Request(url, headers=dict({"User-Agent": UA}, **(headers or {})))
     try:
-        with urllib.request.urlopen(req, timeout=40) as resp:
+        with net.urlopen(req, timeout=40) as resp:
             return json.load(resp)
     except Exception as e:  # noqa: BLE001
         return {"_error": str(e)}

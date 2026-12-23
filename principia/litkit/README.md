@@ -11,6 +11,7 @@ Small, standard-library-only pieces for building your own literature index. Noth
 | `idents.py` | normalise ids (DOI, arXiv, ORCID, ISBN, OEIS, Lean names, URLs ...) and pull them out of text |
 | `credibility.py` | venue class from DOI/venue, "claims a full proof" detection |
 | `jsonschema_lite.py` | validate a record against a JSON Schema (type, required, properties, enum, items, pattern) |
+| `net.py` | `urlopen` / `build_opener` with a short connect timeout per address and IPv4/IPv6 raced, so a dead address costs under a second |
 | `snapshot_db.py` | build SQLite (with FTS5 when available) from the public snapshot `.jsonl.gz` |
 
 ```python

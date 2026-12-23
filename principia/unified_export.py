@@ -39,7 +39,7 @@ import urllib.request
 from pathlib import Path
 
 from principia import flags, idents, index_release, paths, unified
-from principia.litkit import curie
+from principia.litkit import curie, net
 from principia.litkit import snapshot_db as sdb
 from principia.litkit.snapshot_db import read_records, sha256_file  # one reader / hash for the snapshot (the standalone module)
 
@@ -723,7 +723,7 @@ def disabled():
 def _get(url, dest=None, timeout=30):
     """GET url -> bytes, or streamed into dest (atomic: a temp file in the same directory, then rename)."""
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with net.urlopen(req, timeout=timeout) as r:
         if dest is None:
             return r.read()
         dest = Path(dest)

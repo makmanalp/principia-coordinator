@@ -30,6 +30,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from principia import corpus, corpus_refresh as cr, paths  # noqa: F401
+from principia.litkit import net
 
 UA = "collatz-corpus-script/1.0"
 ARX = re.compile(r"^(\d{4}\.\d{4,5}|[a-z\-]+(?:\.[a-z]{2})?/\d{7})(?:v\d+)?$")
@@ -117,7 +118,7 @@ def default_get(url, tries=3, key=None):
             h = {"User-Agent": UA}
             if key and "api.openalex.org" in url:
                 h["Authorization"] = "Bearer " + key
-            with urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
+            with net.urlopen(urllib.request.Request(url, headers=h), timeout=40) as r:
                 return r.read(), ""
         except Exception as e:  # noqa: BLE001
             err = str(e)[:80]

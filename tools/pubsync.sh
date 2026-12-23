@@ -1,7 +1,7 @@
 #!/bin/bash
 # Sync the cleaned public export (github.com/makmanalp/principia-coordinator).
 # usage: tools/pubsync.sh <export-checkout-dir>
-# It excludes: log/, work/data/, local copies of Principia note bodies (work/*/notes/, n-<id>.txt), PDFs and extracted paper text, strategy memos, GLOSSARY.local.md and
+# It excludes: log/, work/data/, local copies of Principia note bodies (work/*/notes/, n-<id>.txt, any file under work/ starting with a note dump header), PDFs and extracted paper text, strategy memos, GLOSSARY.local.md and
 # local settings. It strips the plan/cost paragraph from AGENTS.md/COORDINATOR.md and replaces local paths.
 # It does not commit or push (see `./p pub`): review `git diff --stat` in the checkout first.
 set -euo pipefail
@@ -29,6 +29,8 @@ rm -rf "$DST/log" "$DST/work/data" "$DST/work/kg/raw"
 find "$DST/work" \( -path '*/library/*/text*.txt' -o -name '*.pdf' -o -name '*.sqlite*' -o -name '*.lock' -o -name 'INDEX.jsonl' \
   -o -name 'seen.jsonl' -o -name 'snow.json' -o -name 'triage.json' -o -name 'PRIOR-NEW.md' -o -name 'fresh_state.json' -o -name 'stacks_cards.jsonl' \
   -o \( -path '*/work/*/notes/*' -type f \) -o -name 'n-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].txt' \) -print -delete | sed 's/^/removed private: /'
+# note-body copies under any other name (found by their dump header, not the file name)
+bash "$SRC/tools/pubcheck.sh" --prune-dumps "$DST"
 # Claude Code reads .claude/skills; .claude itself stays private, so add only the skill symlink
 [ -e "$SRC/skills/principia-cli" ] && mkdir -p "$DST/.claude/skills" && ln -sfn ../../skills/principia-cli "$DST/.claude/skills/principia-cli"
 step cleanup

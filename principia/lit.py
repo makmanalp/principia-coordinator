@@ -138,6 +138,7 @@ except ImportError:  # pragma: no cover  (non-POSIX: the budget is then per proc
     fcntl = None
 
 from principia import paths, textfold
+from principia.litkit import net
 
 CACHE = paths.data_path("lit_cache")
 TTL = 7 * 86400
@@ -360,7 +361,7 @@ def key_for(source):
 
 # ---------------------------------------------------------------- HTTP: pacing, backoff, cache
 
-_OPENER = urllib.request.build_opener()
+_OPENER = net.build_opener()
 
 
 def _urlopen(req, timeout):
@@ -2358,7 +2359,7 @@ def _stacks_stream(url, handle, say):
     from principia import stacks
     _pace("codeload.github.com")
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with _OPENER.open(req, timeout=120) as resp:
         return stacks.stream_tar(resp, handle)
 
 

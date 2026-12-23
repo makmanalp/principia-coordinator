@@ -18,6 +18,7 @@ import time
 import urllib.parse
 import urllib.request
 from principia import flags
+from principia.litkit import net
 
 SNAP = "snapshot.json"
 STAMP = ".principia-sync"
@@ -39,7 +40,7 @@ class Truncated(SnapshotError):
 def _open(url):
     from principia import lit
     lit._pace(urllib.parse.urlsplit(url).hostname)
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": lit.UA}), timeout=120)
+    return net.urlopen(urllib.request.Request(url, headers={"User-Agent": lit.UA}), timeout=120)
 
 
 class _Counting:

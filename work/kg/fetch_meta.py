@@ -4,6 +4,8 @@
   notes.json  - all research notes (id,title,channel,author,via,part,created_at,chars,snippet) via /api/collatz/notes
 Rerun with --refresh to refetch."""
 import json, os, sys, time, urllib.request
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repo root (the stage links principia/)
+from principia.litkit import net  # noqa: E402
 API = "https://principia-math.com/api/collatz"
 RAW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "raw")
 os.makedirs(RAW, exist_ok=True)
@@ -13,7 +15,7 @@ UA = {"User-Agent": "principia-cli (knowledge-graph build)", "Accept-Encoding": 
 def get(url):
     for i in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+            with net.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
                 return json.load(r)
         except Exception as e:
             print("retry", url, e, file=sys.stderr)

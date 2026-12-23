@@ -1,5 +1,7 @@
 """OpenAlex helpers (stdlib). Generic UA, polite pacing."""
-import urllib.request,urllib.parse,json,time,re
+import os,sys,urllib.request,urllib.parse,json,time,re
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repo root (the stage links principia/)
+from principia.litkit import net  # noqa: E402
 UA='collatz-corpus-script/1.0'
 def _key():
     # OpenAlex key via the principia tool's own loader (never printed); falls back to keyless
@@ -18,7 +20,7 @@ def get(url,tries=4):
         _last[0]=time.time()
         try:
             r=urllib.request.Request(url,headers=dict({'User-Agent':UA},**({'Authorization':'Bearer '+KEY} if KEY else {})))
-            return json.load(urllib.request.urlopen(r,timeout=40))
+            return json.load(net.urlopen(r,timeout=40))
         except Exception as e:
             if i==tries-1: return {'error':str(e)}
             time.sleep(5*(i+1)*(3 if '429' in str(e) else 1))
@@ -38,7 +40,6 @@ def short(w):
     src=(loc.get('source') or {}).get('display_name') or ''
     au=[a['author']['display_name'] for a in w.get('authorships',[])]
     oa=w.get('best_oa_location') or {}
-    ids=w.get('ids') or {}
     doi=(w.get('doi') or '').replace('https://doi.org/','')
     ax=''
     m=re.search(r'arxiv\.(?:org/abs/|)(.+)',doi,re.I) if doi else None

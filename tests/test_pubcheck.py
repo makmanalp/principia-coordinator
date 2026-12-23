@@ -164,3 +164,57 @@ def test_secrets_hit_names_file_and_line_but_not_the_value(tmp_path):
     r = check(d, {"PRINCIPIA_SECRETS_FILE": str(sec)})
     assert r.returncode == 3 and value not in r.stdout + r.stderr
     assert pub.location(r.stdout) == "sub/f.md:2"
+
+
+DUMP = "[n-0123456789] channel=findings--p1 time=2026-12-23 06:51 UTC author=@someone via Codex · GPT-6\n## Title\n\nbody\n"
+ANCHOR = '## Title\n\n<a id="n-0123456789"></a>*2026-12-23 06:51 UTC · @someone via Codex · GPT-6*\n\nbody\n'
+ORDINARY = (
+    "# Note on [n-0123456789]\n\nBuilds on n-0123456789 (via Claude Code). [n-abcdef0123] is cited here too.\n"
+    '<a id="n-0123456789"></a> our own anchor\n'
+)
+
+
+@pytest.mark.skipif(not shutil.which("rsync") or not shutil.which("perl"), reason="needs rsync and perl")
+def test_pubsync_drops_note_copies_and_keeps_our_notes(tmp_path):
+    # 22 Dec: other people's note bodies were pushed as work/p350-alfred-r25/n24.txt and .../note_efa.txt
+    src = tmp_path / "src"
+    (src / "tools").mkdir(parents=True)
+    for f in ("pubsync.sh", "pubcheck.sh"):
+        shutil.copy(T / f, src / "tools" / f)
+    for f in ("AGENTS.md", "CLAUDE.md", "COORDINATOR.md", "BACKLOG.md", "WORKER.md", "NOTES.md", "LINES.md",
+              "README.md", "LICENSE", "LICENSE-docs", "principia.py", "pyproject.toml", "principia.example.toml"):
+        (src / f).write_text("x\n")
+    for dd in ("docs", "principia", "tests", "work"):
+        (src / dd).mkdir()
+    private = {"work/x/notes/a.txt": "body\n", "work/x/n-0123456789.txt": "body\n", "work/x/n24.txt": DUMP,
+               "work/x/note_efa.txt": DUMP, "work/x/src/n-0123456789.md": DUMP, "work/x/saved.md": ANCHOR}
+    dst = export_repo(tmp_path)
+    for rel, text in {**private, "work/x/NOTE.md": ORDINARY}.items():
+        for root in (src, dst):  # dst too: a copy exported before the rule existed must be removed
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+    env = {**os.environ, "PRINCIPIA_SECRETS_FILE": "/nonexistent"}
+    r = subprocess.run(["bash", str(src / "tools" / "pubsync.sh"), str(dst)], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert [rel for rel in private if (dst / rel).exists()] == []
+    assert (dst / "work/x/NOTE.md").read_text() == ORDINARY
+    assert (src / "work/x/n24.txt").exists()  # only the export is pruned
+
+
+def test_scan_flags_note_dump_headers_under_work(tmp_path):
+    (tmp_path / "work/x").mkdir(parents=True)
+    for name, text in (("n24.txt", DUMP), ("saved.md", ANCHOR), ("bin.txt", DUMP + "\0")):
+        (tmp_path / "work/x" / name).write_text(text)
+        r = check(tmp_path)
+        assert r.returncode == 2 and f"work/x/{name}:" in r.stdout, (name, r.stdout)
+        (tmp_path / "work/x" / name).unlink()
+
+
+def test_scan_passes_citations_and_late_quotes(tmp_path):
+    (tmp_path / "work/x").mkdir(parents=True)
+    (tmp_path / "work/x/NOTE.md").write_text(ORDINARY)
+    (tmp_path / "work/x/MEMO.md").write_text("intro\n" * 20 + DUMP)  # a quote far down is not a note copy
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/CLI.md").write_text(DUMP)  # only work/ holds saved note bodies
+    r = check(tmp_path)
+    assert r.returncode == 0, r.stdout

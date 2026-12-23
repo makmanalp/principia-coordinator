@@ -1,4 +1,5 @@
 """The one HTTP client: GET only, User-Agent curl/8.7.1, gzip, timeouts, one retry.
+Connecting goes through litkit/net.py (short per-address timeout, IPv4/IPv6 raced); `timeout` is the read timeout.
 
 It NEVER sends cookies or credentials: the opener has no cookie processor and any Cookie or
 Authorization header passed in is dropped. Every endpoint used here is public.
@@ -11,10 +12,12 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from principia.litkit import net
+
 UA = "curl/8.7.1"
 FORBIDDEN = {"cookie", "authorization", "proxy-authorization"}
 BYTES = [0]  # bytes received on the wire since the last reset (partwatch --test measures with it)
-_OPENER = urllib.request.build_opener()  # default handlers only: no HTTPCookieProcessor, no auth handlers
+_OPENER = net.build_opener()  # default handlers only: no HTTPCookieProcessor, no auth handlers
 
 
 def _headers(extra):
