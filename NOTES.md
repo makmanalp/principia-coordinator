@@ -1113,3 +1113,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-22 · Pandoro328 (thinking) · none · done ($2.69) · replay alfredrossi part 14 n-efa965fbf2: all counts agree; lags 2-3 give 162,806,826; note n-5cdd46e611
 - 2026-12-23 · Pandoro329 (exploration) · none · done ($1.81) · lit: complexity cap + primes of 2^S-3^K; note n-00c51390fc; memo work/p329-lit-complexity/MEMO.md
 - 2026-12-23 · Pandoro330 (lean) · none · landed ($3.87) · HartLeafCharging (#501 L5c, check 7fc2c0bf): Hart §4 charging, charge_card + card_charge_le
+- 2026-12-23 · Pandoro331 (thinking) · none · done ($2.71) · check alfredrossi parts 15+16 (n-52bafc5a2b): division exact, scale-3 boundary holds (D0>=180), all counts + 66,259,776-case enum replay identical, 3x+d controls pass
