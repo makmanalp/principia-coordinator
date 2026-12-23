@@ -27,7 +27,8 @@ rsync -a --delete --max-size=5m \
 step rsync
 rm -rf "$DST/log" "$DST/work/data" "$DST/work/kg/raw"
 find "$DST/work" \( -path '*/library/*/text*.txt' -o -name '*.pdf' -o -name '*.sqlite*' -o -name '*.lock' -o -name 'INDEX.jsonl' \
-  -o -name 'seen.jsonl' -o -name 'snow.json' -o -name 'triage.json' -o -name 'PRIOR-NEW.md' -o -name 'fresh_state.json' -o -name 'stacks_cards.jsonl' \) -print -delete | sed 's/^/removed private: /'
+  -o -name 'seen.jsonl' -o -name 'snow.json' -o -name 'triage.json' -o -name 'PRIOR-NEW.md' -o -name 'fresh_state.json' -o -name 'stacks_cards.jsonl' \
+  -o \( -path '*/work/*/notes/*' -type f \) -o -name 'n-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].txt' \) -print -delete | sed 's/^/removed private: /'
 # Claude Code reads .claude/skills; .claude itself stays private, so add only the skill symlink
 [ -e "$SRC/skills/principia-cli" ] && mkdir -p "$DST/.claude/skills" && ln -sfn ../../skills/principia-cli "$DST/.claude/skills/principia-cli"
 step cleanup

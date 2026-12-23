@@ -1,0 +1,4 @@
+periodic_wrap_reject : real cycles 8413  hits 474  first witness (S,K,word,d,n) (5, 3, [1, 2, 2], 5, 4)
+no_parity_nonunique : real cycles 8413  hits 7  first witness (S,K,word,d,n) (13, 7, [1, 2, 1, 1, 3, 2, 3], 1201, 9)
+n_minus_1_nonunique : real cycles 8413  hits 1575  first witness (S,K,word,d,n) (5, 3, [1, 2, 2], 5, 3)
+positivity_in_world_d_reject : real cycles 8413  hits 6889  first witness (S,K,word,d,n) (9, 5, [1, 1, 2, 1, 4], 269, 7)

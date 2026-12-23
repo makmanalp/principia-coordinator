@@ -1,0 +1,10 @@
+tests 19453 disagreements/nonunique 0
+ world 1 : words 2779 all-windows-pass 0
+ world 5 : words 2785 all-windows-pass 12
+ world 7 : words 2779 all-windows-pass 0
+ world 11 : words 2779 all-windows-pass 0
+ world 13 : words 2812 all-windows-pass 66
+ world 23 : words 2779 all-windows-pass 0
+ world own : words 2740 all-windows-pass 2740
+passing (word,world) with some D_j<0 (positivity fails off d=1): 1656 [(9, 5, (1, 1, 1, 2, 4), 269), (9, 5, (1, 1, 1, 3, 3), 269), (9, 5, (1, 1, 2, 1, 4), 269)]
+max D_j/(U 2^u) over passing (real) cycles: 0.6992

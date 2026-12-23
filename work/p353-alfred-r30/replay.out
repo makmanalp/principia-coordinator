@@ -1,0 +1,17 @@
+147 ranks distinct: True
+F in {1,2,4}: True
+rows increasing: True
+147 odd parts distinct: True  all prime to 3: True
+E counts: [(-2, 12), (-1, 20), (0, 8), (1, 9)]  total 49
+sign changes of E ignoring zeros: 15
+F at i=49: [2, 1, 4]  b at i=49: 2
+D_actual recurrence holds on 48 edges
+max D_actual / K: 35.16470222821057  min 18.027701654798406
+3^46 > 41K: True  82K < 2*3^46: True  3^46/(41K)= 1.051241987344588
+lift at i=49 from i=3..48, candidates in (0,82K): [5791328501503675397769]
+D == claimed: True  D mod 4: 1  (3D+c49) mod 4: 2  c49= 3
+D_actual at i=49 == lift: True
+middle Y at 49 mod 8: 3  F_mid: 1
+45-edge lift candidates in (0,82K): [5791328501503675397769, 11699953914605342795055]
+47-edge window i=1..48 passes: True ; i=2..49 vertex test: True
+edge out of i=49 integral: False
