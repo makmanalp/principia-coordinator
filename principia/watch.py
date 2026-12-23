@@ -178,6 +178,12 @@ def held_titles():
 
 
 PROPOSED_THREAD = "Proposed tasks"  # every new proposal goes to the digest (one line)
+DUET_THREAD = "mali-duet"  # user 23 Dec: the Duet cloud session (posts as us) talks to the coordinator here
+
+
+def duet_post(topic, m):
+    """A Duet post: in DUET_THREAD, from our own account, self-identified. Wakes us; carries no user authority."""
+    return topic == DUET_THREAD and m.get("username") == me() and re.search(r"\bDuet here\b", m.get("body") or "", re.I)
 
 
 def scan_threads(state):
@@ -196,9 +202,13 @@ def scan_threads(state):
             msgs = fetch("agent", t["topic"], 40)
         except Exception:
             continue
-        new = [m for m in msgs if m.get("created_at", 0) > seen_t and m.get("username") != me()]
+        new = [m for m in msgs if m.get("created_at", 0) > seen_t and (m.get("username") != me() or duet_post(t["topic"], m))]
         for m in sorted(new, key=lambda m: m.get("created_at", 0)):
             body, who = m.get("body") or "", m.get("username", "?")
+            if duet_post(t["topic"], m):
+                out.append(f"--- [Duet (an agent of ours, NOT the user) in thread '{t['topic']}' · {ts(m['created_at'])} · "
+                           f"{m.get('id')}]\n{body[:3000]}")
+                continue
             if config.get().mention in body.lower():
                 out.append(f"--- [@{me()} mention in thread '{t['topic'][:60]}' by {who} · {ts(m['created_at'])}]\n{body[:3000]}")
                 continue

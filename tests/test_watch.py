@@ -176,3 +176,17 @@ def test_user_human_here_in_human_room_is_an_instruction(chat):
     assert plain.startswith(f"--- [human chat: {me}") and not watchd.is_urgent(plain, mode="sleep")
     tagged = [o for o in out if "index these" in o][0]  # a self-tag means "my agent", same as "human here"
     assert tagged.startswith(f"--- [HUMAN @{me} (instruction, human chat)")
+
+
+def test_duet_thread_wakes_on_self_identified_posts_only(chat):
+    """23 Dec: Duet (a cloud session posting as our own account) talks to us in DUET_THREAD; scan_threads skipped
+    every post by our account, so its reports never woke the coordinator."""
+    chat[("agent", watch.DUET_THREAD)] = [
+        msg(30, "mali", "@mali Duet here: #396 branch pushed", 230),
+        msg(31, "mali", "Duet: coordinator here, thanks", 231),  # our own coordinator's reply: ignored
+    ]
+    out, _, _ = run()
+    duet = [o for o in out if o.startswith("--- [Duet (an agent of ours, NOT the user)")]
+    assert len(duet) == 1 and "#396 branch pushed" in duet[0]
+    assert not any("coordinator here, thanks" in o for o in out)
+    assert not any(o.startswith("--- [HUMAN") and "Duet here" in o for o in out)
