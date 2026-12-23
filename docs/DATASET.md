@@ -62,7 +62,7 @@ Counts are from the 18 Dec 2026 snapshot (113,129 records). The manifest has the
 
 **Local-only sources and their stubs:** `rst` (400 rStation Collatz papers; abstracts, standing, votes, citations) and `oeis` (Collatz / 3x+1 sequences: name, first terms, keywords, comments) stay `local_only`, but the export ships thin stubs of them (`stub: true`, `extra.stub_note` carries the licence note) so links to them resolve instead of dangling. An `rst` stub is the id and url only, with a generic title (`rStation paper collatz_1`): rStation's terms (5 Dec 2026) let readers download and cite public work but grant no licence to republish it; ask before shipping more. An `oeis` stub is the A-number, the sequence name when held, and the url, attributed to the OEIS (CC BY-SA 4.0; no terms, comments or formulas); an A-number that a link names but the index lacks (the OEIS API answers 403 from here) still gets a bare stub. No abstracts, authors, dates, links or text; `scan()` refuses a stub with any. Left to Solve (`lts`) is queried live and has no index records, so it has no stubs.
 
-**Never shipped:** paper full text and body chunks, theorem statements extracted from full text, Stacks statement text (GFDL), note
+**Never shipped:** paper full text and body chunks, theorem statements extracted from full text (and the statement records cut from notes, manuscripts and work/ files), Stacks statement text (GFDL), note
 bodies, memos that tools/pubsync.sh keeps private, and email addresses. [`principia/unified_export.py`](../principia/unified_export.py)
 holds this policy. Its `scan()` checks every export, and the export refuses to write a file that fails.
 

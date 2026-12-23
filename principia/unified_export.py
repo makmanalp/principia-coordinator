@@ -260,6 +260,8 @@ def public_record(row, links, key_terms=None, cidmap=None):
         return None  # corpus statements from full text (and anything else marked local_only)
     if src == "corpus" and kind != "work":
         return None
+    if src in ("notes", "oam", "work") and kind == "statement":
+        return None  # statement children (principia/children.py, #523) are local only: they carry the text
     if src == "github" and EMAIL.search(rid):
         return None  # a repo file name that reads as an email address (id and url would carry it)
     if src == "work" and not work_public(rid.split(":", 1)[1]):
@@ -505,7 +507,8 @@ def scan(path):
                 bad.append(f"{where}: email id")
             if r.get("text") and (src not in TEXT_OK or (src == "corpus" and r.get("kind") != "work")):
                 bad.append(f"{where}: text from a metadata-only source")
-            if src == "corpus" and (r.get("kind") != "work" or "#" in rid):
+            if (src == "corpus" and (r.get("kind") != "work" or "#" in rid)) or (
+                    src in ("notes", "oam", "work") and r.get("kind") == "statement"):
                 bad.append(f"{where}: extracted statement")
             ex = r.get("extra") or {}
             if src == "fringe":

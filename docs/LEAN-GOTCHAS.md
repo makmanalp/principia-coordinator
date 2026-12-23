@@ -162,3 +162,8 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - `PASS (depends on local stubs: …)` or `(depends on sorry/axiom in: …)` is not a clean pass. Scan findings are warnings only.
 - Defaults: 600 s (`--timeout`), 12 GB footprint (`--max-footprint-gb`), 60 message lines (`--lines`). A trivial file over one small module took 10 s (23 Dec).
 
+
+## Computed tables go to certificates (anton, 23 Dec, maintainer post 6d026706)
+- **Refused (422 `certificate_lane`):** a file that uses `decide +kernel`/`native_decide`, imports no Collatz module, and would be the 21st+ numbered file of a family nothing imports (e.g. `GuardedOutstandingJ<n>`). Record such a table as a certificate note instead (`collatz_note`: script, input, SHA-256 of output, one-line claim), or prove one theorem uniform in the parameter.
+- **Accepted with `certificate_note`:** certificate pages that import Collatz modules while nothing imports their family yet: land the file that uses them soon, or batch pages into fewer checks (each check costs ~3 runner-minutes regardless of content).
+- **Unchanged:** families some file imports, arguments with incidental `decide` steps, files without brute force. If a table is a link your proof needs, land the importing file first.

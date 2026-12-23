@@ -1160,3 +1160,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Sorbet325 (exploration) · none · done ($1.69) · baseline redo sweep of RESULTS.md: work/results/SWEEP.md + tsv; new earlier sources for 1.11 (Shupe), 3.3 (rStation 227); Pusalkar not retrieved
 - 2026-12-23 · Pandoro372 (lean) · lean-ea034eab2e35 · released ($2.87) · Sloped tao_prop78 + depth clause true on paper (n-8260c26c5e); landed TaoProp78Depth.tao_prop78_depth (check 486c7bda); full statement handed off with a 6-step plan
 - 2026-12-23 · Dingus180 (exploration) · none · done ($6.66) · Hexagon collection: independent shortlist + audit of 01 Hankel, 02/04 denominators, 06 mergers; no math errors, fixes are prior art/credit/evidence labels (work/hexagon-audit/)
+- 2026-12-23 · Sorbet329 (exploration) · none · done ($0.75) · ATG book Vol I+II in library (atg-book-vol1/2), index rebuilt, eval row added
+- 2026-12-23 · Pandoro374 (exploration) · none · done ($3.23) · Hexagon prior-art sweep: 31 statements; new SAME for B/04 Thm1 (Yates, Zenodo 25514012, 21 Dec, independent, 1 day after bridges file); recall 4 hit/1 weak/2 miss (Pusalkar A,J); 3 eval rows

@@ -66,7 +66,7 @@ def _tune():
     """PRINCIPIA_UNIFIED_TUNE="QW=0.8,BODY_CAP=4": override ranking constants (for tools/lit_eval.py tuning runs only)."""
     for kv in flags.get("PRINCIPIA_UNIFIED_TUNE").split(","):
         k, _, v = kv.partition("=")
-        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "LOWTRUST_NEAR", "COORD", "RRF_K", "RRF_QW", "RRF_REL", "FRINGE_W") and v:
+        if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "LOWTRUST_NEAR", "COORD", "RRF_K", "RRF_QW", "RRF_REL", "FRINGE_W", "CHILD_W") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
 LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "github", "parts", "missing", "fringe", "library")
 STUB_SOURCES = ("parts", "missing")  # metadata-only graph nodes: in no search table, hidden from results unless asked for
@@ -94,6 +94,8 @@ CREATE INDEX IF NOT EXISTS idmap_rid ON idmap(rid);
 CREATE TABLE IF NOT EXISTS xref(cid TEXT NOT NULL, rid TEXT NOT NULL, origin TEXT, PRIMARY KEY(cid, rid));
 CREATE INDEX IF NOT EXISTS xref_rid ON xref(rid);
 CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(title, text, statements, tags, tokenize='porter unicode61',
+  content='', contentless_delete=1);
+CREATE VIRTUAL TABLE IF NOT EXISTS cfts USING fts5(title, text, statements, tags, tokenize='porter unicode61',
   content='', contentless_delete=1);
 CREATE VIRTUAL TABLE IF NOT EXISTS body USING fts5(text, tokenize='porter unicode61', content='', contentless_delete=1);
 CREATE TABLE IF NOT EXISTS chunks(rowid INTEGER PRIMARY KEY, rid TEXT, path TEXT, start INT, len INT);
@@ -523,7 +525,13 @@ def demotion(signals_json):
 
 # ---------------------------------------------------------------------- internal sources
 NOTE_FTS_MAX = 60000  # notes are indexed nearly whole (the prior check must see terms and constants deep in long notes)
-NOTES_SIG = "pages5"  # srcsig of the notes source: bump to force one full re-ingest (extra fields changed; pages5: ids masked before consts)
+NOTES_SIG = "pages6"  # srcsig of the notes source: bump to force one full re-ingest (extra fields changed; pages6: statement children, #523)
+WORK_SIG = "kids1"  # in the work srcsig: a change re-ingests every file (kids1: statement children, #523)
+# Statement children of notes, oam manuscripts and work/ files (principia/children.py, #523). They live in their own fts
+# table (cfts), outside `fts` and the partitioned tables, so no other record's idf, lengths or df move.
+CHILD_SOURCES = ("notes", "oam", "work")
+CHILD_SQL = "source IN ('notes','oam','work') AND kind='statement'"
+CHILD_W = 1.0  # factor on a child's keyword score
 NOTE_EXPORT_FIELDS = ("id", "title", "authors", "date", "channel", "key_terms")  # a public export may carry these (+ links to ids); never the text
 _LEAN_NAME = re.compile(r"\b[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)+\b")
 _FILE_EXT = ("md", "py", "lean", "json", "tsv", "txt", "toml", "sh", "tex", "pdf", "com", "org", "io", "net")
@@ -718,9 +726,13 @@ def norm_target(dst):
     return dst
 
 
+def is_child(rec):
+    return rec["kind"] == "statement" and rec["source"] in CHILD_SOURCES
+
+
 def _parent(rec):
     for l in rec.get("links") or []:
-        if rec["source"] in ("corpus", "github") and l["rel"] == "part_of":
+        if (rec["source"] in ("corpus", "github") or is_child(rec)) and l["rel"] == "part_of":
             return l["target"]
         if rec["source"] == "stacks" and l["rel"] == "formalizes":
             return l["target"]
@@ -816,7 +828,8 @@ class Builder:
     # -- delete
     def delete_where(self, where, args):
         rids = [r[0] for r in self.db.execute(f"SELECT id FROM records WHERE {where}", args)]
-        self.db.execute(f"DELETE FROM fts WHERE rowid IN (SELECT rowid FROM records WHERE {where})", args)
+        for t in ("fts", "cfts"):
+            self.db.execute(f"DELETE FROM {t} WHERE rowid IN (SELECT rowid FROM records WHERE {where})", args)
         if self.parts:
             from principia import unified_parts
             unified_parts.delete_where(self.db, where, args)
@@ -862,6 +875,7 @@ class Builder:
         yr = None
         if rec.get("date") and str(rec["date"])[:4].isdigit():
             yr = int(str(rec["date"])[:4])
+        self.db.execute("DELETE FROM cfts WHERE rowid IN (SELECT rowid FROM records WHERE id=?)", (rec["id"],))
         if self.parts:  # a record id inserted twice replaces the first: drop the first one's partition rows too
             from principia import unified_parts
             unified_parts.delete_where(self.db, "id=?", (rec["id"],))
@@ -874,7 +888,11 @@ class Builder:
              json.dumps({k: v for k, v in (rec.get("extra") or {}).items() if v not in (None, "", [], {})}, default=str),
              _parent(rec), rec["id"], cid))
         rowid = cur.lastrowid
-        if rec["source"] not in STUB_SOURCES:  # stubs are graph nodes: in no search table (they shifted idf and lengths: 2 eval rows)
+        if is_child(rec):
+            self.db.execute("INSERT INTO cfts(rowid,title,text,statements,tags) VALUES(?,?,?,?,?)",
+                            (rowid, fold(rec["title"] or ""), fold((rec["text"] or "")[:TEXT_MAX]), "",
+                             fold(rec.get("_fts_tags") or "")))
+        elif rec["source"] not in STUB_SOURCES:  # stubs are graph nodes: in no search table (they shifted idf and lengths: 2 eval rows)
             ftitle, ftags = rec["title"] or "", " ".join(map(str, rec.get("tags") or []))
             if rec["kind"] == "formal" or rec.get("subkind") == "lean-file":
                 # a declaration is found by what its name says, and by the file it lives in
@@ -893,13 +911,13 @@ class Builder:
         links = [(rec["id"], l["rel"], norm_target(l["target"])) for l in rec.get("links") or []]
         for sch, vs in (rec.get("mentions") or {}).items():
             links += [(rec["id"], "mentions", norm_target(f"{sch}:{v}")) for v in vs if not idents.SCHEMES[sch].local_only]
-        links = list(dict.fromkeys(links))
+        links = [] if is_child(rec) else list(dict.fromkeys(links))  # a child's parent is its column, not an edge
         if links:
             self.db.executemany("INSERT INTO links VALUES(?,?,?)", links)
         rows = [(sch, v, rec["id"]) for sch, vs in ids.items() for v in vs]
         if rows:
             self.db.executemany("INSERT INTO idmap VALUES(?,?,?)", rows)
-        if cid:
+        if cid and not is_child(rec):  # the child's own cid is records.cid
             self.db.executemany("INSERT OR IGNORE INTO xref VALUES(?,?,?)", xref_rows(cid, ids))
         return rowid
 
@@ -959,7 +977,14 @@ class Builder:
                                        (sch, v)).fetchone() is not None
             return list(missing.records(held))
         from principia import litsrc
-        return list(litsrc.get(name).records())
+        recs = list(litsrc.get(name).records())
+        if name == "oam":
+            from principia import children, lit
+
+            for r in list(recs):
+                unit = os.path.join(lit.oam_dir(), r["id"].split(":", 1)[1])
+                recs.extend(children.make(r, children.oam_pieces(unit)))
+        return recs
 
     def sync_source(self, name, force=False):
         t0 = time.time()
@@ -1038,10 +1063,12 @@ class Builder:
 
     # -- notes: incremental per cached page (size, mtime), like internal_prior's own index was
     def delete_ids(self, rids):
+        """Delete records by id, with their statement children."""
         rids = list(rids)
         for i in range(0, len(rids), 500):
             part = rids[i:i + 500]
-            self.delete_where(f"id IN ({','.join('?' * len(part))})", part)
+            qm = ",".join("?" * len(part))
+            self.delete_where(f"id IN ({qm}) OR (parent IN ({qm}) AND {CHILD_SQL})", part + part)
 
     def sync_notes(self, force=False):
         from principia import internal_prior as ip
@@ -1061,7 +1088,7 @@ class Builder:
         ch = [n for n, v in sigs.items() if old.get(n) != v]
         gone = [n for n in old if n not in sigs]
         if not ch and not gone:
-            n = self.db.execute("SELECT count(*) FROM records WHERE source='notes'").fetchone()[0]
+            n = self.db.execute("SELECT count(*) FROM records WHERE source='notes' AND kind!='statement'").fetchone()[0]
             self.db.execute("INSERT OR REPLACE INTO srcsig VALUES('notes',?,?,?,?)",
                             (f"{NOTES_SIG}:{len(sigs)}", n, time.strftime("%Y-%m-%d %H:%M"), 0.0))
             self.db.commit()
@@ -1081,6 +1108,10 @@ class Builder:
                         continue  # first copy wins; a full page replaces a fetched single note
                     self.delete_ids([rec["id"]])
                 self.insert(rec)
+                if not TEMPLATE_RE.match(rec["title"]):  # queue/task notes: already demoted, and no statements
+                    from principia import children
+                    for kid in children.make(rec, children.md_pieces(rec["_full"])):
+                        self.insert(kid)
                 self.db.execute("INSERT OR REPLACE INTO notepage_ids VALUES(?,?)", (rec["id"], name))
                 added.append(rec["id"])
                 bodies[rec["id"]] = (rec["title"], rec["_full"])
@@ -1092,7 +1123,7 @@ class Builder:
                 offer(name)
                 self.db.execute("INSERT OR REPLACE INTO notepages VALUES(?,?,?)", (name, *sigs[name]))
         self.note_key_terms(bodies)
-        n = self.db.execute("SELECT count(*) FROM records WHERE source='notes'").fetchone()[0]
+        n = self.db.execute("SELECT count(*) FROM records WHERE source='notes' AND kind!='statement'").fetchone()[0]
         self.db.execute("INSERT OR REPLACE INTO srcsig VALUES('notes',?,?,?,?)",
                         (f"{NOTES_SIG}:{len(sigs)}", n, time.strftime("%Y-%m-%d %H:%M"), round(time.time() - t0, 1)))
         self.db.commit()
@@ -1103,7 +1134,7 @@ class Builder:
         """key_terms (a bag of rare terms, no body text) for freshly added notes, df from the fts vocabulary."""
         if not bodies:
             return
-        n_docs = max(self.db.execute("SELECT count(*) FROM records").fetchone()[0], 1)
+        n_docs = count_records(self.db)
         cache = {}
 
         def df(stem):
@@ -1157,8 +1188,10 @@ class Builder:
         root = work_root()
         files = {str(p): p for p in work_files(root)}
         have = {r[0]: (r[1], r[2]) for r in self.db.execute("SELECT path, mtime_ns, size FROM files WHERE rid LIKE 'work:%'")}
+        old_sig = self.db.execute("SELECT sig FROM srcsig WHERE source='work'").fetchone()
+        force = force or not old_sig or not old_sig[0].endswith(WORK_SIG)
         snap = "from_snapshot" in {r[1] for r in self.db.execute("PRAGMA table_info(records)")}
-        known = {r[0] for r in self.db.execute("SELECT id FROM records WHERE source='work'" +
+        known = {r[0] for r in self.db.execute("SELECT id FROM records WHERE source='work' AND kind!='statement'" +
                                                (" AND from_snapshot=0" if snap else ""))}
         n_new = nb = 0
         cur_ids = set()
@@ -1174,9 +1207,10 @@ class Builder:
             rec = work_record(p, root)
             if rec is None:
                 continue
-            self.delete_where("id=?", (rid,))
+            self.delete_ids([rid])
             self.drop_body(sp)
             self.insert(rec)
+            self.work_children(rec, p)
             if rec["_body"]:
                 nb += self.add_body(rid, sp, rec["_body"][1])
                 self.db.execute("UPDATE records SET has_body=1 WHERE id=?", (rid,))
@@ -1184,16 +1218,25 @@ class Builder:
                 self.db.execute("INSERT OR REPLACE INTO files VALUES(?,?,?,?)", (sp, st.st_mtime_ns, st.st_size, rid))
             n_new += 1
         gone = known - cur_ids
-        for rid in gone:
-            self.delete_where("id=?", (rid,))
+        self.delete_ids(gone)
         for (p,) in self.db.execute("SELECT path FROM files WHERE rid LIKE 'work:%'").fetchall():
             if p not in files:
                 self.drop_body(p)
         self.db.execute("INSERT OR REPLACE INTO srcsig VALUES(?,?,?,?,?)",
-                        ("work", f"files:{len(files)}", len(files), time.strftime("%Y-%m-%d %H:%M"), round(time.time() - t0, 1)))
+                        ("work", f"files:{len(files)}:{WORK_SIG}", len(files), time.strftime("%Y-%m-%d %H:%M"), round(time.time() - t0, 1)))
         self.db.commit()
         return dict(source="work", ok=True, records=len(files), changed=bool(n_new or gone), updated=n_new,
                     removed=len(gone), chunks=nb, seconds=round(time.time() - t0, 1))
+
+    def work_children(self, rec, path):
+        from principia import children
+
+        try:
+            text = Path(path).read_text(encoding="utf-8", errors="replace")[:children.MAX_DOC]
+        except OSError:
+            return
+        for kid in children.make(rec, children.file_pieces(str(path), text), lean=rec["subkind"] == "lean-file"):
+            self.insert(kid)
 
     # -- dedupe
     def regroup(self):
@@ -1321,6 +1364,13 @@ class Builder:
 RESOLVE_SCHEMES = ("doi", "arxiv", "zenodo", "openalex")  # ids a mention can be matched to a work record by
 
 
+def count_records(db):
+    """Records that are not statement children of notes/oam/work: the corpus size that df and idf shares are taken
+    against (the children are in cfts, not in the fts vocabulary)."""
+    n = db.execute("SELECT count(*) FROM records").fetchone()[0]
+    return max(n - db.execute(f"SELECT count(*) FROM records WHERE {CHILD_SQL}").fetchone()[0], 1)
+
+
 def link_stats(db):
     """{rel: {total, resolved, external, dangling}}: a link target is resolved when it is a record id, dangling when
     it names a local source (`corpus:`, `notes:`, ...) but no such record exists, external otherwise (`doi:`, `arxiv:`,
@@ -1413,6 +1463,7 @@ def build(path=None, only=None, force=False, log=print):
         lk = finish_links(b.db, log)
         if any((r.get("changed") and (not light or r.get("touched", 0) > 2000)) or r.get("chunks") for r in res):
             b.db.execute("INSERT INTO fts(fts) VALUES('optimize')")
+            b.db.execute("INSERT INTO cfts(cfts) VALUES('optimize')")
             b.db.execute("INSERT INTO body(body) VALUES('optimize')")
             if b.parts:
                 from principia import unified_parts
@@ -1568,14 +1619,16 @@ class Index:
             for ph in f.get(key) or []:
                 e = _phrase(ph)
                 if e:
-                    where.append(f"{neg}(+r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?) OR r.id IN "
+                    inx = " OR ".join(f"+r.rowid IN (SELECT rowid FROM {t} WHERE {t} MATCH ?)" for t in self.tables())
+                    where.append(f"{neg}({inx} OR r.id IN "
                                  "(SELECT c.rid FROM body JOIN chunks c ON c.rowid=body.rowid WHERE body MATCH ?))")
-                    args += [e, e]
+                    args += [e] * (len(self.tables()) + 1)
         for ph in f.get("title_has") or []:
             e = _phrase(ph)
             if e:
-                where.append("+r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?)")
-                args.append("title : " + e)
+                inx = " OR ".join(f"+r.rowid IN (SELECT rowid FROM {t} WHERE {t} MATCH ?)" for t in self.tables())
+                where.append(f"({inx})")
+                args += ["title : " + e] * len(self.tables())
         for au in f.get("author_has") or []:
             where.append("r.authors LIKE ? ESCAPE '\\'")
             args.append("%" + re.sub(r"([%_\\])", r"\\\1", au.strip()) + "%")
@@ -1610,7 +1663,7 @@ class Index:
         n = self.__dict__.get("_nrec")
         if n is None:
             try:
-                n = self._nrec = max(self.db.execute("SELECT count(*) FROM records").fetchone()[0], 1)
+                n = self._nrec = count_records(self.db)
             except sqlite3.Error:
                 return terms
         df = {t: self.term_df(t) for t in terms}
@@ -1680,7 +1733,23 @@ class Index:
             out.append(h)
         return out + [self.hit(r, 0.0, r["rel"], f"{scheme}:{value}") for r in refs if r["id"] not in have]
 
+    def tables(self):
+        """The fts tables to search: `fts`, and `cfts` (statement children) when the index holds it."""
+        t = self.__dict__.get("_tables")
+        if t is None:
+            has = self.db.execute("SELECT 1 FROM sqlite_master WHERE name='cfts'").fetchone()
+            t = self._tables = ("fts", "cfts") if has else ("fts",)
+        return t
+
     def rec_scores(self, terms, f, limit, hq=False):
+        out = self.parent_scores(terms, f, limit, hq)
+        if not hq and "cfts" in self.tables():  # children are works' parts, never in the high-quality paper pool
+            for r, s in self.rec_scores_plain(terms, f, limit, table="cfts").items():
+                out[r] = s * CHILD_W
+        return out
+
+    def parent_scores(self, terms, f, limit, hq=False):
+        """Keyword scores of every record that is not a statement child."""
         from principia import unified_parts
         if unified_parts.active(self):  # PRINCIPIA_INDEX=v2: per-population, per-field statistics
             a, nt = unified_parts.BLEND, getattr(self, "_qnum", ())
@@ -1693,13 +1762,13 @@ class Index:
             return out
         return self.rec_scores_plain(terms, f, limit, hq)
 
-    def rec_scores_plain(self, terms, f, limit, hq=False):
+    def rec_scores_plain(self, terms, f, limit, hq=False, table="fts"):
         expr = match_expr(terms)
         where, args = self.filters_sql(f)
         if hq:
             where.append(HQ_SQL)
-        sql = ("SELECT r.rowid AS rowid, -bm25(fts,?,?,?,?) AS s FROM fts CROSS JOIN records r ON r.rowid=fts.rowid "
-               "WHERE fts MATCH ?" + "".join(" AND " + w for w in where) + " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
+        sql = (f"SELECT r.rowid AS rowid, -bm25({table},?,?,?,?) AS s FROM {table} CROSS JOIN records r ON r.rowid={table}.rowid "
+               f"WHERE {table} MATCH ?" + "".join(" AND " + w for w in where) + f" ORDER BY bm25({table},?,?,?,?) LIMIT ?")
         w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
         return {row[0]: row[1] for row in self.db.execute(sql, (*w, expr, *args, *w, limit))}
 
@@ -1721,18 +1790,24 @@ class Index:
     def all_term_rows(self, terms, f):
         """Rowids holding every term (under filters), for the COORD bonus."""
         where, args = self.filters_sql(f)
-        sql = ("SELECT fts.rowid FROM fts CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
-               "".join(" AND " + w for w in where))
         expr = " AND ".join(_phrase(t) for t in terms if _phrase(t))
-        return {r[0] for r in self.db.execute(sql, (expr, *args))} if expr else set()
+        out = set()
+        for t in self.tables() if expr else ():
+            sql = (f"SELECT {t}.rowid FROM {t} CROSS JOIN records r ON r.rowid={t}.rowid WHERE {t} MATCH ?" +
+                   "".join(" AND " + w for w in where))
+            out.update(r[0] for r in self.db.execute(sql, (expr, *args)))
+        return out
 
     def phrase_rows(self, terms, f):
         if len(terms) < 2:
             return set()
         where, args = self.filters_sql(f)
-        sql = ("SELECT r.rowid FROM fts CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
-               "".join(" AND " + w for w in where) + " LIMIT 500")
-        return {row[0] for row in self.db.execute(sql, (match_expr(terms, True), *args))}
+        out = set()
+        for t in self.tables():
+            sql = (f"SELECT r.rowid FROM {t} CROSS JOIN records r ON r.rowid={t}.rowid WHERE {t} MATCH ?" +
+                   "".join(" AND " + w for w in where) + " LIMIT 500")
+            out.update(row[0] for row in self.db.execute(sql, (match_expr(terms, True), *args)))
+        return out
 
     def body_scores(self, terms, f, limit):
         expr = match_expr(terms)
@@ -2027,7 +2102,7 @@ class Index:
     # ---- statistics for re-scoring live hits (lit all)
     def stats(self):
         if not hasattr(self, "_stats"):
-            n = self.db.execute("SELECT count(*) FROM records").fetchone()[0]
+            n = count_records(self.db)
             self._stats = dict(N=max(n, 1), df={})
         return self._stats
 

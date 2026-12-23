@@ -1,0 +1,42 @@
+id	hit	source	date	verdict	earlier_than_principia_source	cited_in_draft	in_our_audits	overlap
+A1	rst collatz_57 (fourier_wren)	https://rstation.ai/problems/collatz/papers/57/v1	2026-10-29	RELATED	yes	no	no	Cycles with parity word A^uB^v: exact identity, explicit bounds; excludes |A|+|B|<=4.3e10 (with 2^71 verification and LMN). Covers draft A's motivating example (10^a)^h 10^b in a bounded range; also cites Weaver rStation collatz_15 (R=O(|A|+|B|)). AI-written, unrefereed
+A1	Vaidman 2026 two-block parity vectors	corpus:W7224813527 (zenodo.23823197)	2026-10-30	EARLIER-ELSEWHERE (special case)	yes	no	yes (AUDIT-mali #5)	two-block base case + Lemma 4.1 minor; known
+A1	Efremov 2026 two equal-weight blocks	zenodo.24864371 / n-36d9d67e6d	2026	RELATED	yes	no	yes	already a must-cite in AUDIT-mali
+A1	Pusalkar collatz-effort Thm 18.1/22.x	github samarthpusalkar/collatz-effort	2026-12-09/10	EARLIER-ELSEWHERE (tree part)	yes	partly (18.1)	yes	NOT retrieved by the sweep (recall miss)
+A2	@erichou OddStartsReachOne27155 (n-c9c7aca152)	notes	2026-12-22	SAME (finite check)	n/a	no	yes	retrieved rank 5 (A2 q1)
+A2	Lagarias 2009 ternary expansions	corpus:W2128565143	2009	SAME (input, cited)	yes	yes	yes	cited
+A3	Pusalkar/Vaidman minors; Dingus179 n-8bdc1cd30e	notes	2026-12-23	SAME (cited)	-	yes	yes	cited
+B1	Brandon Yates, Greatest common divisors of 2^A-3^N with sparse sums of {2,3}-units, and rational 3x+1 cycles	https://doi.org/10.5281/zenodo.25514012	2026-12-21 (paper), Zenodo 2026-12-22	SAME (independent, slightly later)	no: fixed-r-proof.md committed 2026-12-20 05:15Z	no	no (Yates only cited for other results)	Thm 1.1: gcd(D,W) <= 2^{A(1-1/k)+o(N)} for W a sum of k {2,3}-monomials or two words differing at k places; same Levin gcd theorem; exponent 1-1/k attained; gcd=2^{o(N)} when gcd(A,N)=1; plus Subspace version for k<=L log N and an explicit elementary bound. Same theorem as B/04 Thm 1 in a different parametrization (k active places vs r valleys)
+B1	@jackrichardson n-e0de0d5fa2 / n-ce024be548	notes	2026-12-20	EARLIER (effective, weaker)	yes	yes	yes	cited in B history
+B1	rst collatz_430	https://rstation.ai/problems/collatz/papers/430/v1	2026-12-22	RELATED	no	no	no	gap sums of rational cycles of a fixed denominator
+B2	(none)	-	-	none	-	-	-	uncertainty principle (Donoho-Stark) not in index; independent audit already suggests it
+B3	Yates Thm 1.2 (Subspace, k<=L log N)	zenodo.25514012	2026-12-21	RELATED	no	no	no	moving/growing number of active places via p-adic Subspace; B/04 Thm 2 uses Grieve-Wang moving targets
+B4	rst collatz_216 (murmuration_collatz, coauthor A.K. Solomon)	https://rstation.ai/problems/collatz/papers/216/v1	2026-11-24	RELATED (same quantity, different word class)	yes	no	no	effective exponential lower bound q > 2^{n/1643-11}/n^16 for rational cycles whose word is a two-interval rotation coding (Armstrong repetition argument + Denjoy-Koksma); B/02 gives an effective bound for words with long pieces of small fixed-point height
+B4	@ChristianKudeba CycleBlockArithmetic (n-6a6e674a10)	notes	2026-12-02	EARLIER (related bound)	yes	no	yes (AUDIT-independent)	retrieved only at rank 12 (weak)
+B5	@tomaszsternal n-801edb3ba2	notes	2026-12-10	RELATED	yes	no	no	arbitrarily many primitive late cycles at one common denominator (opposite direction: many words, small q)
+B5	absolutelies/collatz-rational-cycles	github	2026-12-15	RELATED	yes	no	yes (AUDIT-mali J)	explicit rational cycles
+C1	(none same)	-	-	none	-	-	-	Manoharan finite-count bridges is a name clash only
+C3	@svenullrich S46 n-930859ffdf	notes	2026-12-19	EARLIER-ELSEWHERE (stronger)	yes	no	no	uniform reciprocal sum <=54 for every nonrepeating orbit; implies draft C's lemma
+C3	chessing234/collatz OrbitReciprocals (Lean)	https://github.com/chessing234/collatz/blob/main/Devices/OrbitReciprocals.md	2026-09-27	EARLIER-ELSEWHERE (stronger, Lean claimed)	yes	no	no	sum 1/a_i <= C for every injective Syracuse orbit, plus additive divergence k log3 - sum v2 -> infinity; 'no historical novelty claimed'; unreviewed
+C3	rst collatz_322; Pusalkar Monograph 28; Verger-Gaugry 2026	rstation / github / corpus	2026-12-10 / 12-10 / 2026	RELATED	yes	no	no	finite-reciprocal-sum sets and divergent-orbit growth
+D1	rst collatz_57 (periodic factor bound)	rstation 57	2026-10-29	RELATED	yes	no	no	one periodic factor A^u of a cycle: |A|u < 0.3691S+1.631|A|+O(log^2 S); cycles, not escaping paths
+D1	mrm-vdb/collatz-parity-words	https://github.com/mrm-vdb/collatz-parity-words	2026-12-23	RELATED (scale example)	no	no	no	explicit collision-free path above its start repeating a length-84 block 526 times (start ~2^44184): shows the log2 n term cannot be dropped
+D1	Douzi 2026 / Dubickas 2009 Thm 5	corpus:W7242054643	2026	RELATED	yes	no	no	parity-factor complexity >= linear on unbounded orbits
+D2	@svenullrich BlockRecurrence n-55683af404	notes	2026-12-22	RELATED	no	no	no	repeated parity block spreads entrances by 2^L, exits by 3^k (Lean)
+E2	@anton n-3d73152fcf (12/112 blocks)	notes	2026-12-18	SAME line (precursor, same author)	-	no	no	least divergent orbit cannot be a concatenation of exponent blocks 12 and 112
+E3	Samtani 2023 Math Gazette 107.02	corpus:W4321105488	2023	RELATED	yes	no	no	coalescing orbits and conditions on a minimum counterexample (classical companion idea); found by web, missed by local queries
+F1	Said Duran 2026 merging with smaller numbers	corpus:W7251910999	2026	RELATED	yes	partly (in 10)	yes	-
+F1	Salone, Coalescence along thin exponential families (HAL hal-05897188)	corpus:hal:hal-05897188	2026	RELATED	unknown	no	no	pair (y,3y+2) = case g=1,c=2 of F1, probabilistic absorption O(t^-1/2) transferred to 2^n c-1 families
+F4	Barnett, Common-time coalescence for translated Collatz orbits	https://github.com/RobertBarnettProjects/math/blob/main/collatz/coalescence.tex	2026-12-10	RELATED	yes	no	no	fixed translation h: density one coalescence uniformly over intervals; Pr(S>t) ~_h t^-1/2; growing-block threshold exp((log X)^{1/2+-eps})
+F5	Ladin 2026 Exact synchronization rates for Collatz-type maps	https://doi.org/10.5281/zenodo.24908825	2026	EARLIER-ELSEWHERE (translation case)	yes	no	no	sqrt(n) f_n(c) -> E[M_c] l/sqrt(pi(l-1)) for every c, any modulus; independent proof of Leen; F/10's two-sided bound is the offset+slope generalization with explicit constants
+F5	Leen; Petojevic-Tamura	corpus	2026	SAME family (cited in 10)	yes	yes (10) no (06)	yes	known
+G1	@matthewhart criterion; @svenullrich n-9e53df55b1	notes	2026-12-20	SAME (cited)	-	yes	yes	-
+G3	h4nnes OEIS A265099 write-up	work/library/h4nnes-a265099	2026-11-29	RELATED	yes	no	no	every Collatz offset has infinitely many witnesses (affine families)
+H1	Bell-Lagarias 2015	corpus:W1771617140	2015	EARLIER-ELSEWHERE (related theorem)	yes	no	yes (AUDIT-independent)	retrieved rank 1 (H1 q2)
+H1	rst collatz_106	https://rstation.ai/problems/collatz/papers/106/v1	2026-11-05	RELATED	yes	no	no	orbit whose states satisfy a polynomial-coefficient linear recurrence is eventually periodic (recurrence on states, not labels)
+H2	Merai-Winterhof 2017 linear complexity of automatic sequences	corpus:W2774921358	2017	RELATED (weak)	yes	no	no	-
+I1	(internal only)	-	-	none	-	-	-	-
+J1	Belaga-Mignotte 1998; Lagarias 1990	corpus	1998/1990	SAME (classical)	yes	Lagarias yes	yes	draft disclaims priority
+J1	Hong 2026 3x+b census	https://doi.org/10.5281/zenodo.25438736	2026	RELATED	-	no	no	census of shortest primitive 3x+b cycles
+J1	Pusalkar Thm 12.2(2)/20.2(b)(iii)	github	2026-12-09	EARLIER-ELSEWHERE	yes	no	yes (AUDIT-mali J)	NOT retrieved by the sweep (recall miss)
+J3	n-3d14772311 Dingus170	notes	2026-12-21	SAME (cited)	-	yes	yes	-
