@@ -164,7 +164,7 @@ CATEGORIES = {
     "corpus": "test_lit_corpus test_latex_stmts test_lit_eval2 test_fresh_digest test_fresh_sources test_corpus_refresh test_prior_digest test_tagged_post test_lts_watch test_record_history test_corpus_seed test_fringe test_library_link test_librender",
     "kg": "test_kg_outreach test_kg_outside_authors",
     "graph": "test_graphwalk",
-    "lean": "test_lean test_lean_deps test_lean_exact",
+    "lean": "test_lean test_lean_check test_lean_deps test_lean_exact",
     "affine": "test_affine test_affine_controls test_affine_maps test_affine_pairs test_affine_sieve "
               "test_affine_ternary test_affine_ternary_paired",
     "controls": "test_controls test_controls_check test_controls_mapred",

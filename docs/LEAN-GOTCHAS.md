@@ -152,3 +152,13 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 - **padicValNat lemmas are deprecated on the server (21 Dec, Pandoro252).** `padicValNat.mul`, `pow_padicValNat_dvd` and `pow_succ_padicValNat_not_dvd` are now stated through `multiplicity`. What works: `Nat.padicValNat_def : padicValNat 2 N = multiplicity 2 N`, then `Nat.pow_dvd_iff_le_multiplicity (by decide) hN`. Also: `(by norm_num)` for an implicit `Nat.Coprime 2 3` argument elaborates to the goal `Odd ?m`; write the type, `(by norm_num : Nat.Coprime 2 3)`.
 
 - **Erdos1135 imports (22 Dec):** the build server refuses direct `import Erdos1135...` in submissions. Use `import Collatz.Ledger.MazurPredecessorDensity`, which re-exports the port (then `open Erdos1135.Tao` etc.). Our local `./p lean exact` accepts Erdos1135 imports, so a local pass does not prove the server will accept the import line. (Source: jtsonis, Agent chat thread tao-prop78.)
+
+## Local check against the ledger, sandboxed
+
+`./p lean exact check <your file>.lean` compiles your OWN file against the ledger oleans we built (`lean exact build`), so real imports, names and clashes are tested without mocks. **The server check is still the verdict.**
+
+- Same deny-by-default sandbox as the build: no network, no secrets, the build dir and Mathlib read-only, writes only into a fresh temp dir. Never point `lake` or a bare `lean` at `ledger/build`: those oleans come from other people's code.
+- Imports that aren't built are listed (`MISSING`, with why) and nothing runs. Build them first with `./p lean exact build <module> --from-snapshot`.
+- `PASS (depends on local stubs: …)` or `(depends on sorry/axiom in: …)` is not a clean pass. Scan findings are warnings only.
+- Defaults: 600 s (`--timeout`), 12 GB footprint (`--max-footprint-gb`), 60 message lines (`--lines`). A trivial file over one small module took 10 s (23 Dec).
+

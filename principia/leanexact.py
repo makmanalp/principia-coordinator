@@ -1,6 +1,8 @@
 """principia lean exact: exact Lean dependencies of ledger declarations, from a local Lean install (backlog #411).
 
   lean exact scan <path|stem>...        safety scan of ledger files and their import closure (nothing compiled)
+  lean exact check <file.lean>          check OUR file against the built ledger, sandboxed, build read-only (leancheck.py)
+      --timeout SECS (default 600)  --max-footprint-gb G  --lines N (messages shown)
   lean exact sandbox-test               prove the sandbox profile: network and outside writes must fail
   lean exact build <path|stem>... [--max-files N] [--jobs N] [--mem-gb G]   scan, copy, compile (sandboxed) and extract
       --from-snapshot [PATH]   texts from anton's ledger snapshot clone (read as data; no lake, nothing run there)
@@ -826,6 +828,28 @@ def run_lean(
     return rc, out, secs, peak
 
 
+def lean_command(
+    args: list[str],
+    build: Path,
+    work: Path,
+    read_dirs: Sequence[str | Path] = (),
+    sandbox: bool = True,
+) -> tuple[list[str], dict[str, str]]:
+    """`lean args` and its environment: imports resolve to `build`, and `work` is the only writable dir (`build`
+    itself for a compile; a fresh temp dir leaves `build` read-only)."""
+    env = {
+        "PATH": "/usr/bin:/bin",
+        "HOME": str(work),
+        "LEAN_PATH": lean_path(build),
+        "TMPDIR": str(work),
+    }
+    cmd = [str(lean_bin()), *args]
+    if sandbox:
+        roots = [*read_dirs, *env["LEAN_PATH"].split(":")]
+        cmd = sandboxed(cmd, work, roots)
+    return cmd, env
+
+
 def run_lean_full(
     args: list[str],
     build: Path,
@@ -834,28 +858,23 @@ def run_lean_full(
     sandbox: bool = True,
     read_dirs: Sequence[str | Path] = (),
     cap_mb: int = 0,
+    work: Path | None = None,
 ) -> tuple[int, str, int, int, int]:
     """run_lean plus the peak memory footprint in MB (private memory: the shared, mmapped Mathlib oleans that make up
     most of the ~6 GB resident size are not in it; -1 if unknown). `cap_mb` (0: none): kill lean when its footprint
-    passes it, and report lean's own --memory abort the same way; rc is then MEMCAP_RC and the output is the reason."""
-    build.mkdir(parents=True, exist_ok=True)
-    env = {
-        "PATH": "/usr/bin:/bin",
-        "HOME": str(build),
-        "LEAN_PATH": lean_path(build),
-        "TMPDIR": str(build),
-    }
-    cmd = [str(lean_bin()), *args]
-    if sandbox:
-        roots = [*read_dirs, *env["LEAN_PATH"].split(":")]
-        cmd = sandboxed(cmd, build, roots)
-    else:  # only for the self-test's control run of our own probe
+    passes it, and report lean's own --memory abort the same way; rc is then MEMCAP_RC and the output is the reason.
+    `work` (default: `build`) is the cwd and only writable dir."""
+    if work is None:
+        build.mkdir(parents=True, exist_ok=True)
+    cmd, env = lean_command(args, build, work or build, read_dirs, sandbox)
+    if not sandbox:  # only for the self-test's control run of our own probe
         label += " (no sandbox, control)"
     cmd = ["/usr/bin/time", "-l", *cmd]  # outside the sandbox: it has to exec
     t0 = time.time()
     p = subprocess.Popen(
         cmd,
         env=env,
+        cwd=work,
         stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
@@ -2041,6 +2060,19 @@ def cmd_exact(a: argparse.Namespace) -> None:
         c = load_exact()
         print(slow_report(c.get("modules", {}), readers, a.top, c.get("failed")))
         return
+    if a.action == "check":
+        from principia import leancheck
+
+        if len(a.targets) != 1:
+            raise SystemExit("lean exact check: give one .lean file")
+        raise SystemExit(
+            leancheck.check(
+                Path(a.targets[0]).expanduser(),
+                timeout=a.timeout or leancheck.DEFAULT_TIMEOUT,
+                max_footprint_gb=a.max_footprint_gb,
+                lines=a.lines,
+            )
+        )
     if a.action is None:
         raise SystemExit(
             "lean exact: give an action (scan, build, show, ...) or --slow"
@@ -2106,7 +2138,7 @@ def cmd_exact(a: argparse.Namespace) -> None:
             all_modules=a.all,
             sample=a.sample,
             seed=a.seed,
-            timeout=a.timeout,
+            timeout=a.timeout or DEFAULT_TIMEOUT,
             max_footprint_gb=a.max_footprint_gb,
             exclude=a.exclude,
             stub=a.stub,
@@ -2139,7 +2171,12 @@ def add_parser(sub: Any) -> None:
         "exact", help="exact dependencies from a local, sandboxed Lean build (#411)"
     )
     x.add_argument(
-        "action", nargs="?", choices=["scan", "sandbox-test", "build", "show"]
+        "action",
+        nargs="?",
+        choices=["scan", "check", "sandbox-test", "build", "show"],
+    )
+    x.add_argument(
+        "--lines", type=int, default=60, help="check: lines of Lean messages shown"
     )
     x.add_argument(
         "--slow", action="store_true", help="the slowest compiled modules in the cache"
@@ -2148,8 +2185,8 @@ def add_parser(sub: Any) -> None:
     x.add_argument(
         "--timeout",
         type=int,
-        default=DEFAULT_TIMEOUT,
-        help="build: seconds per module before it is killed (default %(default)s)",
+        default=None,
+        help=f"build: seconds per module before it is killed (default {DEFAULT_TIMEOUT}; check: 600)",
     )
     x.add_argument(
         "--max-footprint-gb",

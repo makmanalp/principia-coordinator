@@ -36,6 +36,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
   `./p lean exact scan|build <stems>` (build is heavy: `./p jobs run ... --mem-gb 8`; `--timeout SECS` per module, default 900; `--max-footprint-gb G` kills a compile past G GiB private memory, default 12; `--exclude GLOB` (repeatable) skips modules and their users; `--stub GLOB` (repeatable) compiles matching modules with theorem proofs replaced by `sorry` (graph marked `proof_stubbed` / `depends_on_stub`; keep passing it, or they rebuild with real proofs); a stopped build keeps its finished modules; `--slow [--top N]` = costliest compiled modules), then `./p lean deps --exact ...`, `--vs-text`.
   Incremental (source hash + transitive imports) and merged into one cache; `--from-snapshot` reads anton's ledger snapshot clone as text
   (`scan --from-snapshot --all`: counts and top skip reasons), `--sample N`, `--jobs N` (refused when N x peak footprint exceeds free RAM or `--mem-gb`).
+- Check your OWN file against that build, sandboxed: `./p lean exact check <file.lean>` (missing and stubbed imports are reported; the server check stays the verdict; docs/LEAN-GOTCHAS.md).
 - Raw fallback: `curl -s 'https://principia-math.com/api/collatz/file?path=<path>&raw=1' -o <scratch file>`.
 - Theorem feed: `./p feed search <q> [--notes]`, `feed recent [--author X] [--since MIN]`, `feed ours`, `feed cites <stem>`.
 
