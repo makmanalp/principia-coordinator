@@ -1,0 +1,1 @@
+python3 -I band.py 3 > sec3.out 2>&1  11.87s user 0.16s system 99% cpu 12.036 total

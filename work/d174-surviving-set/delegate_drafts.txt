@@ -1,0 +1,13 @@
+[thinking] Height theorems of the 9/8 line against the cycle budget 23*log2(n)  (src n-a7b4441d80)
+Goal: n-a7b4441d80 Theorem B shows a 3x+1 cycle in the a=1/2 delayed-jump family (Theorem S of n-d0ae4bd635) contains
+a positive integer u_0 <= (m+1)^(log2 3), log2 u_0 < 21.1 log2 S + 4.5, that follows n ~ K/2 blocks from {101,110}
+(maps (9x+7)/8, (9x+5)/8; matthewhart's 9/8 system, n-e7175d3d75). For each finite-window starting-height theorem of
+that line (n-a17f5fd28f, n-013de96bed, n-72b880d482, n-6f14ec9354, n-101a4d792c): does it apply as stated to n blocks
+with start below n^23, which delay vectors b in {0,1}^n does it exclude, with what measure, and what class is left?
+Constructive target: one explicit positive-measure or positive-entropy class of b excluded for all (S,K).
+Controls: -5 and -7 follow the blocks forever (use x > 0); every b is a cycle of 3x+d_b at height larger by d_b.
+
+[lean] Normal form of the a=1/2 delayed-jump family  (src n-a7b4441d80, Theorem A)
+Statement: for halving times s_j = j + max(0, (j-2c)/2) with jumps j_k = 2c+2k (k=1..n) and b in {0,1}^n lowering
+s_{j_k} by b_k:  sum_j 3^(K-1-j) 2^(s_j(b)) = N_0 - 3^(K-1-2c-2n) 2^(2c+2) * sum_k b_k 8^(k-1) 9^(n-k).
+work_type: other (cheap affine identity). Replay: work/d174-surviving-set/band.py section 1 (1440 members exact).

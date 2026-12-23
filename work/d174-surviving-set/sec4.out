@@ -1,0 +1,14 @@
+[4] (S,K)=(65,41) Delta 59 bits; prime factors < 3000000: [(19, 1), (29, 1), (17021, 1)]; P = 9378571 (23.2 bits); n = 16 ; skipped (family smaller than P)
+[4] (S,K)=(149,94) Delta 143 bits; prime factors < 3000000: [(7, 3), (30809, 1), (1765553, 1)]; P = 18657458375311 (44.1 bits); n = 43 ; skipped (family smaller than P)
+[4] (S,K)=(233,147) Delta 226 bits; prime factors < 3000000: [(5, 1)]; P = 5 (2.3 bits); n = 69
+    member found: gcd(N_b, Delta) = 5 (2.3 bits), world d_w = Delta/gcd has 224 bits; b (hex, k=1 lowest) = a3885f33f34500002
+[4] (S,K)=(317,200) Delta 310 bits; prime factors < 3000000: [(2593, 1), (6791, 1)]; P = 17609063 (24.1 bits); n = 96
+    member found: gcd(N_b, Delta) = 17609063 (24.1 bits), world d_w = Delta/gcd has 286 bits; b (hex, k=1 lowest) = 65654ccc9719b22f40daea39
+[4] (S,K)=(401,253) Delta 393 bits; prime factors < 3000000: [(53, 1)]; P = 53 (5.7 bits); n = 122
+    member found: gcd(N_b, Delta) = 53 (5.7 bits), world d_w = Delta/gcd has 387 bits; b (hex, k=1 lowest) = 28cdaadcc1c5f35a481e2a968900003
+[4] (S,K)=(485,306) Delta 476 bits; prime factors < 3000000: [(929, 1)]; P = 929 (9.9 bits); n = 149
+    member found: gcd(N_b, Delta) = 929 (9.9 bits), world d_w = Delta/gcd has 466 bits; b (hex, k=1 lowest) = 31c0ec3db98c09023cf77fe2cdbb7925001bc
+[4] (S,K)=(970,612) Delta 962 bits; prime factors < 3000000: [(41, 1), (43, 1), (107, 1), (929, 1), (223009, 1)]; P = 39081767274401 (45.2 bits); n = 302
+    member found: gcd(N_b, Delta) = 39081767274401 (45.2 bits), world d_w = Delta/gcd has 916 bits; b (hex, k=1 lowest) = 29ae9f5034682588e98afb4bbac3cf15cc264246012610ef5f915d7ea5137f3b0eb69e0c6dd6
+[4] (S,K)=(1539,971) Delta 1530 bits; prime factors < 3000000: [(167, 1)]; P = 167 (7.4 bits); n = 481
+    member found: gcd(N_b, Delta) = 167 (7.4 bits), world d_w = Delta/gcd has 1522 bits; b (hex, k=1 lowest) = 12f8f36e6f70f9cc6d8987d7f5ef67bab91e32006c34b8b624ce3df2329855896eb6520c90a4960f0f7d4307a00fb45e062df5d7657076aac0b10000b

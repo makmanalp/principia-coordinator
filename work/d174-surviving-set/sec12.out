@@ -1,0 +1,2 @@
+[1] normal form N_b = N_0 - U*R_b: 1440 random members, 7 pairs, c<6: all exact
+[2] exhaustive: 3078 members; Delta|N_b iff R_b=tau mod Delta on all; every impostor follows the band in its world; d=1 cycles found: 0; max n/log2(x0) over impostors (n>=3): 0.466; swapped-constant mutation rejected at the first block on 3078/3078
