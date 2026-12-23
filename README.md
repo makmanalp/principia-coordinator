@@ -155,7 +155,8 @@ Nothing in the code is tied to one account. API keys for the three keyed sources
 More: [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) (searching well, ranking, the snapshot), [docs/DATASET.md](docs/DATASET.md) (the index as a dataset),
 [docs/SOURCES.md](docs/SOURCES.md) (every source we've met, wired in or not),
 [docs/ROSETTA.md](docs/ROSETTA.md) (project terms and their outside names), `work/corpus/README.md` (the corpus),
-`work/corpus/NEW.md` (papers new this week), [DATA.md](DATA.md) (generated datasets), `principia/affine/README.md`.
+`work/corpus/NEW.md` (papers new this week), [DATA.md](DATA.md) (generated datasets), `principia/affine/README.md`,
+[work/results/RESULTS.md](work/results/RESULTS.md) (our findings by statement, with status and prior-art credit).
 
 ## License
 
