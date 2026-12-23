@@ -1,0 +1,31 @@
+min dist h<=252: (217075768, 53)  unique argmin: True
+first h>252 with dist<R: [(306, 106268811), (359, 110806957)]
+carry-free bound on r over J=[-236,16]: 217075768 >= R: True
+c_l = {0: 1, 1: 3, 2: 2}
+scaled opposite signs across b=1 with agreeing list: 0
+mutant (lists disagree, c=2): eta odd at (hR,hP) = [(0, 2), (1, 2)]
+Lambda=5.510890e-12 A=0.83693108 e^z-1=4.612e-12 e^(Lam+z)=1.000000000010123
+lower bound per adjacent step, 1300 shallow marks: alf 177.6667  exact-A 181.3351
+least #shallow marks N with N*A/6 > 177 (exact A): 1269  with A>0.82: 1296
+upper bound per adjacent step: alf 1.257620e+11  exact 1.231827e+11  (claim < 1.26e11)
+pure three-level family lower bound per step (all K marks F>=1): 1.0051e+10
+  level 0 k=1: 177.667 < D0/c < 1.257620e+11   inside (59, 1.924e11): True
+  level 0 k=2 (not claimed): upper 2.5152e+11
+  level 1 k=1: 59.222 < D0/c < 4.192068e+10   inside (59, 1.924e11): True
+  level 1 k=2: 118.444 < D0/c < 8.384136e+10   inside (59, 1.924e11): True
+  level 1 k=3: 177.667 < D0/c < 1.257620e+11   inside (59, 1.924e11): True
+  level 1 k=4: 236.889 < D0/c < 1.676827e+11   inside (59, 1.924e11): True
+  level 1 k=5 (not claimed): upper 2.0960e+11
+  level 2 k=1: 88.833 < D0/c < 6.288102e+10   inside (59, 1.924e11): True
+  level 2 k=2: 177.667 < D0/c < 1.257620e+11   inside (59, 1.924e11): True
+  level 2 k=3: 266.500 < D0/c < 1.886430e+11   inside (59, 1.924e11): True
+  level 2 k=4 (not claimed): upper 2.5152e+11
+scale-3 boundary: smallest D0=3*D0' > 177.67 is 180 -> D0' = 60 ; D0=177 would give D0'=59 (a scan survivor)
+level counts: {0: 108537884, 1: 173660614, 2: 162806826}  changes: 227929556  2(R-1): 434151534
+  h=53: hS mod K = 217075768
+  h=306: hS mod K = -106268811
+  h=359: hS mod K = 110806957
+  h=665: hS mod K = 4538146
+  y in [106268807,106268811) need 665 steps; y+-106268811+110806957 = y+4538146 in [0,L): True
+  max centre gap 665 -> 665+252 = 917 consecutive indices contain a full window: True
+E_2 example (m_2=3, B=10): 54043064834

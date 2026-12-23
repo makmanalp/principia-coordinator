@@ -216,8 +216,8 @@ theorem charge_pointwise {g : ℕ → Bool} {D₀ : ℕ} (hdef : FinDefect g D�
 
 /-! ## A good test pins the integer state of an arm -/
 
-theorem oddCount_le (w : ℕ → Bool) (t : ℕ) : oddCount w t ≤ t := by
-  unfold oddCount
+theorem oddCount_le (w : ℕ → Bool) (t : ℕ) : Sample.oddCount w t ≤ t := by
+  unfold Sample.oddCount
   exact (Finset.card_filter_le _ _).trans (Finset.card_range t).le
 
 theorem armV_nonneg (h e₀ : ℝ) (t : ℕ) (w : ℕ → Bool) : 0 ≤ armV h e₀ t w := by
@@ -232,10 +232,10 @@ theorem armV_nonneg (h e₀ : ℝ) (t : ℕ) (w : ℕ → Bool) : 0 ≤ armV h e
 theorem good_arm (u : ℤ) (h : ℕ) (c : ℤ) (z t : ℕ) {M : ℝ} (ht : 0 < t)
     (hV : armV h c t (armBits (u * 3 ^ h * z + c)) ≤ M) :
     ((armStep^[t] (u * 3 ^ h * z + c) : ℤ) : ℝ) =
-        3 ^ (h + oddCount (armBits (u * 3 ^ h * z + c)) t) * ((u : ℝ) * z / 2 ^ t) +
+        3 ^ (h + Sample.oddCount (armBits (u * 3 ^ h * z + c)) t) * ((u : ℝ) * z / 2 ^ t) +
           errAt (armBits (u * 3 ^ h * z + c)) t c ∧
       |errAt (armBits (u * 3 ^ h * z + c)) t c| ≤ M ^ 2 ∧
-      |((h + oddCount (armBits (u * 3 ^ h * z + c)) t : ℕ) : ℝ) - t / 2| ≤
+      |((h + Sample.oddCount (armBits (u * 3 ^ h * z + c)) t : ℕ) : ℝ) - t / 2| ≤
         Real.sqrt t * Real.log M := by
   set x : ℤ := u * 3 ^ h * z + c with hxdef
   set w := armBits x
@@ -245,14 +245,14 @@ theorem good_arm (u : ℤ) (h : ℕ) (c : ℤ) (z t : ℕ) {M : ℝ} (ht : 0 < t
   unfold armV at hV
   rw [bitSum_eq_oddCount] at hV
   have hE : 0 ≤ Real.sqrt |errAt w t c| := Real.sqrt_nonneg _
-  have hexp := Real.exp_pos (|(h : ℝ) + (oddCount w t : ℝ) - (t : ℝ) / 2| / Real.sqrt t)
+  have hexp := Real.exp_pos (|(h : ℝ) + (Sample.oddCount w t : ℝ) - (t : ℝ) / 2| / Real.sqrt t)
   refine ⟨?_, ?_, ?_⟩
   · rw [hiter, pow_add]
     ring
   · have hs : Real.sqrt |errAt w t c| ≤ M := by linarith
     calc |errAt w t c| = (Real.sqrt |errAt w t c|) ^ 2 := (Real.sq_sqrt (abs_nonneg _)).symm
       _ ≤ M ^ 2 := pow_le_pow_left₀ hE hs 2
-  · have he : Real.exp (|(h : ℝ) + (oddCount w t : ℝ) - (t : ℝ) / 2| / Real.sqrt t) ≤ M := by
+  · have he : Real.exp (|(h : ℝ) + (Sample.oddCount w t : ℝ) - (t : ℝ) / 2| / Real.sqrt t) ≤ M := by
       linarith
     have hl := Real.log_le_log hexp he
     rw [Real.log_exp] at hl
@@ -271,7 +271,7 @@ theorem arm_data {g : ℕ → Bool} {D₀ : ℕ} (hdef : FinDefect g D₀) {u : 
       g (u * 3 ^ h * z + c).toNat = g y ∧ D₀ ≤ vfl ((u : ℝ) * z / 2 ^ t) j := by
   obtain ⟨hst, herr, hband⟩ := good_arm u h c z t ht hV
   set x : ℤ := u * 3 ^ h * z + c with hxdef
-  set j := h + oddCount (armBits x) t
+  set j := h + Sample.oddCount (armBits x) t
   set e := errAt (armBits x) t c
   set r : ℝ := (u : ℝ) * z / 2 ^ t
   have hpos : (0 : ℤ) < 2 ^ t := by positivity
@@ -348,7 +348,7 @@ theorem card_filter_fiber_le (P Q : ℕ → Prop) (φ : ℕ → ℕ) (S : Finset
   have hcard := Finset.card_eq_sum_card_fiberwise (f := φ)
     (s := S.filter (fun z => P z ∧ Q (φ z))) (t := (S.image φ).filter Q) (by
       intro z hz
-      simp only [Finset.coe_filter, Set.mem_setOf_eq, Finset.mem_image] at hz ⊢
+      simp only [Finset.coe_filter, Set.mem_ofPred_eq, Finset.mem_image] at hz ⊢
       exact ⟨⟨z, hz.1, rfl⟩, hz.2.2⟩)
   rw [hcard]
   push_cast

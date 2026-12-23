@@ -1,0 +1,10 @@
+world 3x+5077565  (S,K)=(27,17)  q=12 p=19  Jext=[-2,2]  R=3
+  adjacent size interval (4.992e+06, 1.257e+08)  A=0.3470  |F|=5 of 8
+  max rel err positive formula vs 3D_0: 7.59e-14
+  words 565353
+  agree_pairs 546065
+  agree_pass 546065
+  M1_pairs 4542112
+  M1_pass 439726
+  M2_pairs 73941
+  M2_pass 36711

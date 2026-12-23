@@ -1,6 +1,6 @@
 # #501 L5: what remains after L5(c) (Pandoro330, 22 Dec 2026)
 
-Landing: `Collatz/Community/Ledger/HartLeafCharging.lean` (check 7338ac55b1724bcb906da4c8d4b3f7f0),
+Landing: `Collatz/Community/Ledger/HartLeafCharging.lean` (check 7fc2c0bf35a34ea7a4011367a1ec3ae1; first try 7338ac55 failed on an ambiguous `oddCount`),
 namespace `CollatzConjecture.AffineCriterion.HartTransfer.Charge`, imports `HartSampleTail`.
 Source copy here.
 
