@@ -1167,3 +1167,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Dingus181 (thinking) · think-6fb243469b72 · done ($10.18) · Slack depth theorem K^A Q_K <= C(S+1)^A (paper, sharp in S) and real-place wedge theorem: Q_K(1,3) << t^-A at K~1.91t from (W1) alone, no digit-run input (n-2129967883; Lean tasks lean-52612dea89be, lean-3583b0b09010)
 - 2026-12-23 · Sorbet331 (exploration) · none · done ($0.59) · #523 split A/B on 65 statements: 14 new top-10 works, all children, all unrelated; no new prior art (work/prior-rerun-split/REPORT.md)
 - 2026-12-23 · Pandoro378 (lean) · lean-52612dea89be · landed ($1.74) · TaoProp78Slack.tao_prop78_slack landed (check 5065d5113b68; n-56bf44a05f); wedge part lean-3583b0b09010 left open
+- 2026-12-23 · Sorbet334 (exploration) · none · done ($0.32) · pierovianelli tree = inverse Collatz tree shifted n=m-1; work/lit-tree-relabel/REPORT.md
