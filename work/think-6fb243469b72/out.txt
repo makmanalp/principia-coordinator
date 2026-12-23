@@ -1,0 +1,40 @@
+A. arithmetic of the induction step (exhaustive, K <= 300, S <= 30)
+  5s<16K+5S, 15k<=4s, 160S<=13K  =>  k<K and K<=8(K-k): violations 0
+  control (hypothesis 160S<=13K dropped): witness (K,S,s,k) = (1, 1, 4, 1)
+  control (13 mutated to 14): witness (K,S,s,k) = (161, 14, 529, 141)
+B. one triangle of depth S + log2(9) K at the start: sup_K K^A Q_K grows like S^A (e^-lam = 1/2)
+  S   argmax K   K*Q_K bracket (A=1)          K*Q_K / (S+1)
+  0   34         [12.677703, 12.677703]   12.6777
+  8   34         [16.524372, 16.524372]   1.8360
+  16  46         [21.278262, 21.278262]   1.2517
+  32  58         [32.206434, 32.206434]   0.9760
+  48  70         [44.445167, 44.445167]   0.9070
+C. real place, test eps = 1/64: wedge agreement, slack clause for Bad', comparison with exit probability
+  t=12 K=14 S=9 black-below-line=30 wedge pts=337: (W1) fails 0, wedge mismatches 0, clause fails 0
+     Q_true in [0.172274490,0.172274490]  Q_Bad' in [0.162261652,0.162261652]  P_exit in [0.473251746,0.473251746]
+     Q_true <= Q_Bad' + P_exit: True;  P_exit <= Phi+ + Phi- = 1.735399: True;  control Q_true <= Q_Bad' (no exit term): False
+     control (shrink by 8^(e-a), not 9^(e-a)): wedge mismatches 0, first []
+  t=20 K=26 S=14 black-below-line=83 wedge pts=1091: (W1) fails 0, wedge mismatches 0, clause fails 0
+     Q_true in [0.043119329,0.043119329]  Q_Bad' in [0.036750421,0.036750421]  P_exit in [0.441029784,0.441029784]
+     Q_true <= Q_Bad' + P_exit: True;  P_exit <= Phi+ + Phi- = 1.634285: True;  control Q_true <= Q_Bad' (no exit term): False
+     control (shrink by 8^(e-a), not 9^(e-a)): wedge mismatches 0, first []
+  t=30 K=42 S=20 black-below-line=142 wedge pts=2737: (W1) fails 0, wedge mismatches 0, clause fails 0
+     Q_true in [0.007288743,0.007288743]  Q_Bad' in [0.005271782,0.005271782]  P_exit in [0.406728026,0.406728026]
+     Q_true <= Q_Bad' + P_exit: True;  P_exit <= Phi+ + Phi- = 1.530324: True;  control Q_true <= Q_Bad' (no exit term): False
+     control (shrink by 8^(e-a), not 9^(e-a)): wedge mismatches 0, first []
+  t=40 K=58 S=25 black-below-line=265 wedge pts=5085: (W1) fails 0, wedge mismatches 0, clause fails 0
+     Q_true in [0.001004909,0.001004909]  Q_Bad' in [0.000545141,0.000545141]  P_exit in [0.375994048,0.375994048]
+     Q_true <= Q_Bad' + P_exit: True;  P_exit <= Phi+ + Phi- = 1.467734: True;  control Q_true <= Q_Bad' (no exit term): False
+     control (shrink by 8^(e-a), not 9^(e-a)): wedge mismatches 0, first []
+  t=60 K=90 S=34 black-below-line=625 wedge pts=11892: (W1) fails 0, wedge mismatches 0, clause fails 0
+     Q_true in [0.000026999,0.000026999]  Q_Bad' in [0.000008377,0.000008377]  P_exit in [0.354535647,0.354535647]
+     Q_true <= Q_Bad' + P_exit: True;  P_exit <= Phi+ + Phi- = 1.371873: True;  control Q_true <= Q_Bad' (no exit term): False
+     control (shrink by 8^(e-a), not 9^(e-a)): wedge mismatches 0, first []
+D. planted deepest triangles under the line (t=40, K=58, S=25): steps (ii), (iii) of Theorem R, with controls
+  corner row = top-under-line +0: 58 triangles, clause fails 0, wedge points lost 0
+  corner row = top-under-line -1: 58 triangles, clause fails 0, wedge points lost 0
+  corner row = top-under-line -7: 58 triangles, clause fails 0, wedge points lost 0
+  control (shrink by 8^(e-a)): wedge points lost 83, first (j0,l0,a,c) = (23, 134, 24, 2)
+  control ((W1) dropped: corner 3 rows higher): wedge points lost 87, first (j0,l0,a,c) = (24, 140, 24, 2)
+  control (shrink by 10^(e-a)): clause fails 1768
+python3 -I check.py  42.23s user 0.09s system 99% cpu 42.341 total
