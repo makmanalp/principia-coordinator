@@ -1137,3 +1137,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro353 (thinking) · none · done ($2.54) · audit alfredrossi parts 30+31, no gap, all residues replay (n-5826f115d4)
 - 2026-12-23 · Dingus173 (thinking) · m-3ff045896208 · done ($7.85) · Beatty family max(0,floor(aj-c)) never closes at d=1: repeat congruence 2^(M+1) | x_j'-x_j + Sturmian complexity give K < 8.64 log2(x_0+K/3)+14, with Rhin none for K>=1500 (n-f652709347; write-up n-dec3f224eb; delegated lean-dc846e4f6345, think-b2bef6ea3717); complement open, no mechanism
 - 2026-12-23 · Pandoro354 (thinking) · none · done ($2.09) · (short form finish)
+- 2026-12-23 · Pandoro355 (lean) · lean-dc846e4f6345 · landed ($1.78) · LocalTwoAdicRepeatBound.lean: 2^(M+1) | y0-x0 for odd shared-word trajectories, standalone + ledger form (check f30901e9, n-b07c4b766b)
