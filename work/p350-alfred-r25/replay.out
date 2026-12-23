@@ -1,0 +1,19 @@
+Lambda = 8.900755224566e-23  Z = 7.700928e+41  Q44 = 1969541804367222465762  Q44/K = 9.57798
+list sum=69 start ok=True endpoint=1664946164094247067071 residue=1664946164094247067071 endpoint<Q:True residue==endpoint:True
+list sum=70 start ok=True endpoint=1411141476332090502857 residue=1411141476332090502857 endpoint<Q:True residue==endpoint:True
+list sum=69 start ok=True endpoint=842416063536621327509 residue=842416063536621327509 endpoint<Q:True residue==endpoint:True
+R* = 1654621079333909854628  ==claimed: True  R*/K = 8.046507  8K = 1645057750987188770048  R*>8K: True
+ a=4000000000: (b-1)/tau=0.693147 (b-1)^2/Lam=2.0425 pos=True Mbound/Z=0.750000
+    h=1: B/K (u<1 worst) = 4.04250  B<Q:True
+    h=2: B/K (u<1 worst) = 8.08500  B<Q:True
+ a=4500000000: (b-1)/tau=0.693147 (b-1)^2/Lam=2.5850 pos=True Mbound/Z=0.750000
+    h=1: B/K (u<1 worst) = 4.58504  B<Q:True
+    h=2: B/K (u<1 worst) = 9.17007  B<Q:True
+ exact-u B at j,a: 2.39230 K ; R* >= B: True; j+2a<K: True
+ pair 01: residues ok=True lifted starts ok, Z<x<y<1.1Z: True, 0<=y-2^(..)x: True, (y-2^(..)x)/(x Lam/1000) = 0.0000
+ pair 02: residues ok=True lifted starts ok, Z<x<y<1.1Z: True, 0<=y-2^(..)x: True, (y-2^(..)x)/(x Lam/1000) = 0.0000
+ pair 12: residues ok=True lifted starts ok, Z<x<y<1.1Z: True, 0<=y-2^(..)x: True, (y-2^(..)x)/(x Lam/1000) = 0.0000
+cell bound 100(floor(K/A)+6)2^13 = 44329977294028800 < K: True
+82-pt 4th-successor max = 11440860056588636707  first-successor max/K = 0.01955  29-pt max gap = 11440860056588636707  claimed 11440860056588636707: True  /K = 0.05564
+base ranks in [0.45K,0.51K): 12337933132403915775  claimed 12337933132403915775: True
+8Z < Q90: True  90/Z < Lam/1000: True

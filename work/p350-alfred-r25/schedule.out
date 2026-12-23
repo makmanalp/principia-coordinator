@@ -1,0 +1,4 @@
+rank j+0a: h=1 history matches: True  (min gap 1)
+rank j+1a: h=1 history matches: True  (min gap 1)
+rank j+2a: h=1 history matches: True  (min gap 1)
+separation sample (300 random rank pairs, A<=a<14A): equal 38-histories found: 0

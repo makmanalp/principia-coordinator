@@ -1,0 +1,10 @@
+coprime cycles K>=3, 5<=d<400: 191; equal-height rank triples: 485; (cycle,triple,n) where the d-test applies: 107; false exclusions with d: 0
+read with d=1 the test excludes 9 real cycles (149 instances); first 8:
+   d=5 (S,K)=(27,17) x0=347 ranks r=0,a=7 n=3 R*=38 B_1=24.03 true E=38
+   d=29 (S,K)=(65,41) x0=7055 ranks r=4,a=12 n=5 R*=390 B_1=304.64 true E=1848
+   d=71 (S,K)=(27,17) x0=4409 ranks r=0,a=7 n=3 R*=50 B_1=24.03 true E=482
+   d=71 (S,K)=(27,17) x0=2809 ranks r=2,a=7 n=5 R*=386 B_1=104.27 true E=1358
+   d=71 (S,K)=(27,17) x0=4121 ranks r=0,a=7 n=4 R*=126 B_1=24.03 true E=450
+   d=355 (S,K)=(27,17) x0=18413 ranks r=2,a=7 n=8 R*=4426 B_1=52.14 true E=4426
+   d=355 (S,K)=(27,17) x0=27709 ranks r=0,a=8 n=3 R*=34 B_1=29.05 true E=4300
+   d=355 (S,K)=(27,17) x0=15997 ranks r=0,a=7 n=4 R*=118 B_1=24.03 true E=1738

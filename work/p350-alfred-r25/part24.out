@@ -1,0 +1,5 @@
+q=143: B=370427396200483007 claimed=370427396200483007 match=True
+q=162: B=1952312769612133367 claimed=1952312769612133367 match=True
+A>1>D: True  A^5 D^7 < 1: True
+sec1 exponents < 1 (exact, ^361): True True
+sec2 (21/10)(187/256) < log2 3: True

@@ -1,0 +1,8 @@
+(8,5) evenly spaced H=0 Lam=5.212e-02: common-height triples 4, with pos 0; world d=Delta: 0<E<B_d on 0/0; read with d=1: test fires on 0/0
+(8,5) one-circuit   H=2 Lam=5.212e-02: common-height triples 0, with pos 0; world d=Delta: 0<E<B_d on 0/0; read with d=1: test fires on 0/0
+(65,41) evenly spaced H=0 Lam=1.146e-02: common-height triples 400, with pos 144; world d=Delta: 0<E<B_d on 144/144; read with d=1: test fires on 37/144
+(65,41) one-circuit   H=23 Lam=1.146e-02: common-height triples 0, with pos 0; world d=Delta: 0<E<B_d on 0/0; read with d=1: test fires on 0/0
+(485,306) evenly spaced H=0 Lam=1.022e-03: common-height triples 23256, with pos 17822; world d=Delta: 0<E<B_d on 17822/17822; read with d=1: test fires on 8233/17822
+(485,306) one-circuit   H=178 Lam=1.022e-03: common-height triples 0, with pos 0; world d=Delta: 0<E<B_d on 0/0; read with d=1: test fires on 0/0
+(24727,15601) evenly spaced H=0 Lam=1.819e-05: common-height triples 4000, with pos 3639; world d=Delta: 0<E<B_d on 3639/3639; read with d=1: test fires on 1779/3639
+(24727,15601) one-circuit   H=9125 Lam=1.819e-05: common-height triples 0, with pos 0; world d=Delta: 0<E<B_d on 0/0; read with d=1: test fires on 0/0

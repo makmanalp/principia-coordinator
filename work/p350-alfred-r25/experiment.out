@@ -1,0 +1,4 @@
+(65,41) stay=0.0 n_W~8: {'words': 200, 'LWsilent': 100, 'DR': 65, 'W1': 0, 'CB': 0, 'T3': 200, 'T3pairs': 186, 'T3pairs_LWsilent': 88, 'T3_LWsilent': 100, 'propA_viol': 0, 'C3fail_T3pass': 1866, 'C4fail_allC3pass': 0, 'C4tested': 0}  first-firing n: {3: 11, 4: 189}
+(65,41) stay=0.85 n_W~8: {'words': 200, 'LWsilent': 1, 'DR': 1, 'W1': 0, 'CB': 0, 'T3': 200, 'T3pairs': 179, 'T3pairs_LWsilent': 1, 'T3_LWsilent': 1, 'propA_viol': 0, 'C3fail_T3pass': 3342, 'C4fail_allC3pass': 0, 'C4tested': 0}  first-firing n: {3: 9, 4: 185, 5: 6}
+(485,306) stay=0.0 n_W~12: {'words': 40, 'LWsilent': 7, 'DR': 3, 'W1': 0, 'CB': 0, 'T3': 40, 'T3pairs': 40, 'T3pairs_LWsilent': 7, 'T3_LWsilent': 7, 'propA_viol': 0, 'C3fail_T3pass': 268, 'C4fail_allC3pass': 172, 'C4tested': 618}  first-firing n: {5: 40}
+(run 4, (485,306) stay=0.85, stopped unfinished to save budget)
