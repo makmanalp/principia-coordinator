@@ -1,0 +1,6 @@
+444 control cycles (minimum <= 40000): basin goes below the cycle minimum in 332; backward search finds the exact least element in 442
+  m / n0: median 2.92, upper quartile 10.78, max 1003.0
+  K >= 30, largest ratios (d, m, K, S, n0): [(341, 1003, 30, 50, 1), (365, 127, 56, 96, 1), (385, 107, 48, 84, 1), (281, 287, 64, 106, 3), (251, 91, 40, 74, 1), (391, 77, 34, 63, 1)]
+(65,41): template log2(m/n0) = 0.00, one-circuit = 1.19; 60 random words: min 0.00, median 0.59, max 2.25; words whose basin reaches below m/2: 17; log2 sqrt(S) = 3.01; median of max_v v3(v+d) = 8
+(149,94): template log2(m/n0) = 0.00, one-circuit = 1.37; 40 random words: min 0.00, median 0.59, max 3.38; words whose basin reaches below m/2: 9; log2 sqrt(S) = 3.61; median of max_v v3(v+d) = 10
+(485,306): template log2(m/n0) = 0.00, one-circuit = 0.00; 24 random words: min 0.00, median 0.59, max 1.93; words whose basin reaches below m/2: 6; log2 sqrt(S) = 4.46; median of max_v v3(v+d) = 12
