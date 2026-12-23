@@ -110,6 +110,13 @@ So the honest answer to "are they the same case in disguise?" is **yes, in two h
 are provably one statement; across halves no implication is known either way (NoNontrivialCycle vs NoDivergentOrbit is
 standard open). Every route that ended in "one case" ended at a coordinate form of Core I, Core II or their conjunction.
 
+*Pointer (Dingus177, 23 Dec): how the cores relate, with sources, is in n-f398b9d695 (work/d177-cores/NOTE.md).
+In short: no implication either way was found in the literature; Core I is Π⁰₁ and Core II is Π⁰₂; Core II is
+unchanged by finite surgery of T while Core I is not, and Core I is unchanged by a planted escape on powers of 3
+while Core II is not (relative independence, paper); and the pair-step residual splits per label in Lean
+(@svenullrich `StepOnSGateSplit`, n-5ebf1a3098: the steps at the label "unbounded" are Core II, at "bounded, never
+reaches 1" are Core I), so Core III is each core at its own label, not only their conjunction.*
+
 ### Why each core is hard: four keys (the distinct hard cores that remain)
 
 Each residual dies because some world or planted map satisfies every input the route used. Grouping the "why hard"
