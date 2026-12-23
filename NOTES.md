@@ -1115,3 +1115,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro330 (lean) · none · landed ($3.87) · HartLeafCharging (#501 L5c, check 7fc2c0bf): Hart §4 charging, charge_card + card_charge_le
 - 2026-12-23 · Pandoro331 (thinking) · none · done ($2.71) · check alfredrossi parts 15+16 (n-52bafc5a2b): division exact, scale-3 boundary holds (D0>=180), all counts + 66,259,776-case enum replay identical, 3x+d controls pass
 - 2026-12-23 · Pandoro332 (lean) · none · landed ($3.77) · HartChargeSum (#501 L5d summation, check c91edcbe); bridge open, see work/p332-hart-L5d/REMAINS.md
+- 2026-12-23 · Pandoro334 (lean) · m-4cba531a09e2 · landed ($1.72) · EPeakDcUniform.lean: epeakE_lt_uniform + dc_neg_uniform (check d269b488), n-257df43f5f
