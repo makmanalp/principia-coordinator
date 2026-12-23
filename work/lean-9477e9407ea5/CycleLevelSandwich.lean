@@ -14,8 +14,9 @@ Setting: the shortcut map `T = shortcutStep` (`x/2` or `(3x+1)/2`), a start `m` 
 * (a) `3^{k_t} m ≤ 2^t x_t` and `3^{K-k_t} x_t ≤ 2^{S-t} m` (`level_sandwich_lower/upper`);
   neither needs minimality of `m`.
 * (b) equal length-`L` parity factors at two positions force `2^L ∣ x_t - x_t'`
-  (`parity_factor_dvd`); for distinct positions `t ≠ t'` below the least period `S` of a positive
-  cycle, also `2^L < max x_t x_t'` (`repeat_lt_max`).
+  (`parity_factor_dvd`); for distinct positions `t ≠ t'` below the least period `S` of the
+  cycle, also `2^L < max x_t x_t'` (`repeat_bound`). The least-period hypothesis is needed for the
+  strict size bound: on a non-primitive loop two positions can carry equal values.
 * (c) `#{t < S : x_t < 2^L} ≤ blockComplexity v L` (`low_position_count_le_blockComplexity`),
   with `blockComplexity` from `CycleProfileComplexity.lean` (@ChristianKudeba).
 -/
@@ -188,9 +189,9 @@ theorem iterate_ne_of_primitive {m S : ℕ} (hcyc : shortcutStep^[S] m = m)
         rw [← Function.iterate_add_apply, show S - t + t = S by omega, hcyc]
 
 /-- **(b)** as in the corrected statement (msg ed9bf922): on a positive integral cycle of least
-period `S`, two distinct positions `t ≠ t'` below `S` with equal length-`L` parity factors satisfy
+period `S` (the hypothesis `0 < m` is not needed: `m = 0` has least period `1`), two distinct positions `t ≠ t'` below `S` with equal length-`L` parity factors satisfy
 `2^L ∣ x_t - x_t'` and `2^L < max x_t x_t'`. -/
-theorem repeat_bound {m S : ℕ} (hm : 0 < m) (hcyc : shortcutStep^[S] m = m)
+theorem repeat_bound {m S : ℕ} (hcyc : shortcutStep^[S] m = m)
     (hprim : ∀ p, 0 < p → p < S → shortcutStep^[p] m ≠ m)
     {t t' L : ℕ} (ht : t < S) (ht' : t' < S) (hne : t ≠ t')
     (hfac : ∀ i < L, shortcutStep^[t + i] m % 2 = shortcutStep^[t' + i] m % 2) :
@@ -203,6 +204,13 @@ theorem repeat_bound {m S : ℕ} (hm : 0 < m) (hcyc : shortcutStep^[S] m = m)
     rwa [add_comm t i, add_comm t' i, Function.iterate_add_apply,
       Function.iterate_add_apply] at this
   refine ⟨hd, ?_⟩
+  have hm : 0 < m := by
+    rcases Nat.eq_zero_or_pos m with h0 | h0
+    · exfalso
+      apply hprim 1 (by omega) (by omega)
+      subst h0
+      rfl
+    · exact h0
   set x := shortcutStep^[t] m with hx
   set y := shortcutStep^[t'] m with hy
   have hxy : x ≠ y := iterate_ne_of_primitive hcyc hprim ht ht' hne
@@ -281,10 +289,10 @@ theorem block_parityWord {m S : ℕ} (hcyc : shortcutStep^[S] m = m) (L : ℕ) :
         congr 1
         ring
 
-/-- **(c)** On a positive integral cycle of least period `S`, the positions `t < S` with
+/-- **(c)** On an integral cycle of least period `S`, the positions `t < S` with
 `x_t < 2^L` carry pairwise distinct length-`L` parity factors, so their number is at most the
 cyclic length-`L` block complexity of the parity word. -/
-theorem low_position_count_le_blockComplexity {m S : ℕ} (hm : 0 < m)
+theorem low_position_count_le_blockComplexity {m S : ℕ}
     (hcyc : shortcutStep^[S] m = m) (hprim : ∀ p, 0 < p → p < S → shortcutStep^[p] m ≠ m)
     (L : ℕ) :
     ((Finset.range S).filter (fun t => shortcutStep^[t] m < 2 ^ L)).card ≤
@@ -300,7 +308,7 @@ theorem low_position_count_le_blockComplexity {m S : ℕ} (hm : 0 < m)
       intro i hi
       have := congrArg (fun l => l.getD i 0) he
       simpa [f, hi] using this
-    have hb := (repeat_bound hm hcyc hprim ht.1 ht'.1 hne hfac).2
+    have hb := (repeat_bound hcyc hprim ht.1 ht'.1 hne hfac).2
     have : max (shortcutStep^[t] m) (shortcutStep^[t'] m) < 2 ^ L := max_lt ht.2 ht'.2
     omega
   have hsub : A.image f ⊆ Finset.univ.image (block (parityWord m S) L) := by
