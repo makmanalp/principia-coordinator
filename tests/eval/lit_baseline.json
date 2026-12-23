@@ -296,6 +296,11 @@
 "scope": "local",
 "query": "XOR Collatz"
 },
+"local:0e82f25a71": {
+"rank": 0,
+"scope": "local",
+"query": "either the whole cycle stays below height 2^H (t_min+1) or more than (306/113)H of its ele"
+},
 "local:0f54a19aa9": {
 "rank": 1,
 "scope": "local",
@@ -355,6 +360,11 @@
 "rank": 1,
 "scope": "local",
 "query": "mini benchmark of the lit command by Cannoli"
+},
+"local:28dbff4948": {
+"rank": 0,
+"scope": "local",
+"query": "a proposed contradiction for Collatz cycles must fail for rational cycles and for 3x+d wit"
 },
 "local:29411871d4": {
 "rank": 1,
@@ -531,10 +541,20 @@
 "scope": "local",
 "query": "Weaver Collatz descent or positive occupation above the initial height"
 },
+"local:5de1e79dc1": {
+"rank": 1,
+"scope": "local",
+"query": "two-error approximation hypergraph tensor cut ranks divisible error binary places"
+},
 "local:5fb89d0751": {
 "rank": 1,
 "scope": "local",
 "query": "PowerHeightReduction line_iff"
+},
+"local:60994fe7f9": {
+"rank": 0,
+"scope": "local",
+"query": "return words of a cycle parity word: two return counts, substitute AB^a and AB^b, no extra"
 },
 "local:667aa8ea05": {
 "rank": 1,
@@ -676,6 +696,11 @@
 "scope": "local",
 "query": "AbcInequalityRationals"
 },
+"local:9454c52799": {
+"rank": 0,
+"scope": "local",
+"query": "one rotation of a rational cycle word bounds its denominator from below by 2^L over height"
+},
 "local:955460ab37": {
 "rank": 1,
 "scope": "local",
@@ -736,6 +761,11 @@
 "scope": "local",
 "query": "I solved the Collatz problem"
 },
+"local:abd8cfd6bb": {
+"rank": 1,
+"scope": "local",
+"query": "open 1-periodic hitting set of small density such that every x and t in [1,2] has x+t 2^-n"
+},
 "local:b01b52247a": {
 "rank": 1,
 "scope": "local",
@@ -756,6 +786,11 @@
 "scope": "local",
 "query": "Perron-Frobenius Collatz-Wielandt"
 },
+"local:b504c3f011": {
+"rank": 1,
+"scope": "local",
+"query": "lemma row_merge: H = v mod 2^h and tau = 1 + 3^d (H+1) meet after h steps"
+},
 "local:b5d8f4fd4d": {
 "rank": 1,
 "scope": "local",
@@ -775,6 +810,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Lean statement that the Collatz conjecture holds below 2^71"
+},
+"local:be2c32b567": {
+"rank": 7,
+"scope": "local",
+"query": "number of distinct values of T^k on 2^k consecutive inputs is 3^{p k} with p=0.6090897679 "
 },
 "local:beadca03d9": {
 "rank": 1,

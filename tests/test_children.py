@@ -164,3 +164,41 @@ def test_children_go_with_their_parent_and_stay_out_of_the_export(
     assert left.fetchone()[0] == 0
     assert b.db.execute("SELECT count(*) FROM cfts").fetchone()[0] == 0
     b.close()
+
+
+def test_a_short_topical_query_ranks_the_paper_above_a_child_of_another_document(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # 23 Dec: "tao collatz paper" put one-line Lean lemmas above Tao 2022 (cfts scores are not comparable with fts)
+    path = tmp_path / "u.sqlite"
+    b = U.Builder(path, log=lambda m: None)
+    lean = record(
+        "work", "T.lean", "internal", "lean-file", title="T.lean", text="import Mathlib"
+    )
+    b.insert(lean)
+    lemmas = [("tao_collatz_paper", "lemma", "tao collatz paper bound")]
+    lemmas += [(f"filler_{i}", "lemma", "x y z") for i in range(30)]
+    for kid in children.make(lean, lemmas, lean=True):
+        b.insert(kid)
+    b.insert(
+        record(
+            "corpus",
+            "TAO",
+            "work",
+            "paper",
+            trust="refereed",
+            title="Tao collatz paper: almost all orbits",
+            text="Terence Tao paper on collatz orbits",
+        )
+    )
+    for i in range(30):
+        b.insert(record("corpus", f"F{i}", "work", "paper", title=f"F {i}", text="x y"))
+    b.close()
+
+    def order() -> list[str]:
+        return [h["id"] for h in U.local_search("tao collatz paper", 5, path=path)[0]]
+
+    child = "work:T.lean#tao_collatz_paper"
+    assert order()[:2] == ["corpus:TAO", child]
+    monkeypatch.setattr(U, "CHILD_W", 1.0)  # the unweighted child wins: the bug
+    assert order()[:2] == [child, "corpus:TAO"]

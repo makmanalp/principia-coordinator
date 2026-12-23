@@ -531,7 +531,11 @@ WORK_SIG = "kids1"  # in the work srcsig: a change re-ingests every file (kids1:
 # table (cfts), outside `fts` and the partitioned tables, so no other record's idf, lengths or df move.
 CHILD_SOURCES = ("notes", "oam", "work")
 CHILD_SQL = "source IN ('notes','oam','work') AND kind='statement'"
-CHILD_W = 1.0  # factor on a child's keyword score
+# A child's keyword score counts for CHILD_W. cfts is a separate fts table of short, statement-only rows, so its idf and
+# lengths are not comparable with `fts` and a one-line theorem titled with the query's words outscores the paper itself
+# (23 Dec, four eval rows: "tao collatz paper" lost Tao 2022 to Lean lemmas). The hit is still collapsed into the parent's
+# work, so a child that wins on its own words still heads it. All four rows hold for CHILD_W in about 0.75..0.85.
+CHILD_W = 0.8
 NOTE_EXPORT_FIELDS = ("id", "title", "authors", "date", "channel", "key_terms")  # a public export may carry these (+ links to ids); never the text
 _LEAN_NAME = re.compile(r"\b[A-Za-z_][\w']*(?:\.[A-Za-z_][\w']*)+\b")
 _FILE_EXT = ("md", "py", "lean", "json", "tsv", "txt", "toml", "sh", "tex", "pdf", "com", "org", "io", "net")
