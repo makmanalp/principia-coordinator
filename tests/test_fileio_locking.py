@@ -31,8 +31,9 @@ def _claims_worker(path, k):
 
 
 def _run(target, args_list):
-    # spawn, not fork: under pytest-xdist the parent has threads (Python 3.12+ warns of a child deadlock)
-    ps = [mp.get_context("spawn").Process(target=target, args=a) for a in args_list]
+    # not fork: under pytest-xdist the parent has threads (Python 3.12+ warns of a child deadlock)
+    ctx = mp.get_context("forkserver" if "forkserver" in mp.get_all_start_methods() else "spawn")
+    ps = [ctx.Process(target=target, args=a) for a in args_list]
     [p.start() for p in ps]
     [p.join(120) for p in ps]
     assert all(p.exitcode == 0 for p in ps)
