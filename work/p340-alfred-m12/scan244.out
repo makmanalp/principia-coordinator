@@ -1,0 +1,33 @@
+aF 25  |F| 4016377
+range [1, 757416821645)
+fail future 666756025925
+reach>=244 3
+reach>=243 4
+reach>=242 4
+reach>=241 4
+reach>=240 5
+reach>=239 5
+reach>=238 5
+reach>=237 5
+reach>=236 6
+reach>=235 6
+reach>=234 6
+reach>=233 6
+reach>=232 6
+reach>=231 8
+reach>=230 8
+reach>=225 15
+reach>=200 77
+reach>=175 1260
+reach>=150 15350
+reach>=125 246060
+reach>=105 1833320
+reach>=100 3033206
+reach>=75 37479885
+reach>=50 595044016
+reach>=25 7344715559
+reach>=23 9443208178
+reach>=13 25804584325
+reach>=1 90660795719
+reach>=0 90660795719
+reached>=REC=235 (value:steps completed, LP=244): 3:244 59:244 277095362139:236 5:244 683376121934:240 602522685016:243
