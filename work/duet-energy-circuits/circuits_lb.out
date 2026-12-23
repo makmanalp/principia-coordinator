@@ -1,0 +1,8 @@
+445 cycles: circuit bound violated on 0; closest case (n - bound, d, m, K, n, bound) = (0.0, 1, 1, 1, 1, 1.0)
+one-circuit control (8,5) read as a d = 1 cycle y = N/Delta: 1 circuit against a bound of 1.15 -> false on the control
+one-circuit control (65,41) read as a d = 1 cycle y = N/Delta: 1 circuit against a bound of 3.37 -> false on the control
+one-circuit control (485,306) read as a d = 1 cycle y = N/Delta: 1 circuit against a bound of 6.40 -> false on the control
+one-circuit control (24727,15601) read as a d = 1 cycle y = N/Delta: 1 circuit against a bound of 13.82 -> false on the control
+K = 137528045312, log2(m+1) <= 576.4000000000001: at least 40.7 circuits
+K = 137528045312, log2(m+1) <= 80: at least 45.0 circuits
+K = 205632218873398596256, log2(m+1) <= 73.25: at least 91.1 circuits
