@@ -1,0 +1,3 @@
+(i) grid lemma: 10967034 arcs (K<=300, all S in (K,2K) coprime); max excess over bound = -0.0084 (<=0 passes)
+(ii) residue determination: 3330 (cycle, n, rank) cases, 0 violations
+(iii) alpha identity max relative deviation 3.72e-13
