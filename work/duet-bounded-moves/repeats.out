@@ -1,0 +1,2 @@
+template words, 203 coprime pairs with K <= 40: T+1 distinct cyclic factors at T = 1, 2, S//3, S-2 and longest repeat S-2: all hold
+445 control cycles: Lemma R (2^Trep <= max - min) violated on 0; least (max-min)/2^Trep = (1.0, 1, 1, 1, 2, 0); moved-marks bound violated on 0
