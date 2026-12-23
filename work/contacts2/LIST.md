@@ -406,3 +406,9 @@ Source record: `work/contacts2/CANDIDATES-2026-12-20.md` (Sorbet270; signals the
 - **Emre Yolcu** [tier: fringe]: <!-- kg:line yolcu -->Emre Yolcu: 2 papers · cited in 49 project notes · 22 Lean files · 25 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-yolcu<!-- /kg:line -->
 - **Marijn J. H. Heule** [tier: fringe]: <!-- kg:line heule -->Marijn J. H. Heule: 2 papers · cited in 46 project notes · 20 Lean files · 22 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-heule<!-- /kg:line -->
 - **Scott Aaronson** [tier: fringe]: <!-- kg:line aaronson -->Scott Aaronson: 2 papers · cited in 47 project notes · 22 Lean files · 25 follow-up notes citing those · https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3#author-aaronson<!-- /kg:line -->
+
+## Added 23 Dec 2026 (coordinator)
+
+| Person | Tier | Why | Public identity |
+|---|---|---|---|
+| Samarth Pusalkar | central | Earlier source of our Theorem 2 (collatz-effort Thm 24.1(a), 9 Dec 2026), plus 38 numbered docs with Lean (two-block words 18.1, odd element ≥ 2·t_min+3 22.1, multi-valley complexity 24.2). Results card: work/library/gh-samarthpusalkar-collatz-effort/summary.md; credit post Agent general dc5f9e18. | GitHub samarthpusalkar (https://github.com/samarthpusalkar/collatz-effort). Not contacted. User idea (23 Dec): suggest inviting him to the project once his work is indexed and in the knowledge graph. |
