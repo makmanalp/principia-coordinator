@@ -1,0 +1,18 @@
+matrix facts (det(A-I), det(A^S-3I) vs (-1)^{K+1}(2^S-3^K)):
+  K=2: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=3: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=4: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=5: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=6: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=7: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=8: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=9: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+  K=10: A^K=2I, (A-I)(sum A^k)=I, det(A-I)=(-1)^(K+1), det(A^S-3I)=(-1)^(K+1)Delta  OK
+coprime words (rotations included): 85358
+  c=1: cases 85358, magnitude accepts 0, recurrence accepts 0, disagreements with Delta|cN 0, magnitude-at-recurrence-precision false positives 2828
+  c=5: cases 85358, magnitude accepts 6, recurrence accepts 6, disagreements with Delta|cN 0, magnitude-at-recurrence-precision false positives 8950
+  c=13: cases 85358, magnitude accepts 35, recurrence accepts 35, disagreements with Delta|cN 0, magnitude-at-recurrence-precision false positives 7034
+  c=23: cases 85358, magnitude accepts 0, recurrence accepts 0, disagreements with Delta|cN 0, magnitude-at-recurrence-precision false positives 17273
+  c=1091: cases 85358, magnitude accepts 0, recurrence accepts 0, disagreements with Delta|cN 0, magnitude-at-recurrence-precision false positives 3195
+  c=D: cases 85358, magnitude accepts 85358, recurrence accepts 85358, disagreements with Delta|cN 0, magnitude-at-recurrence-precision false positives 0
+max |PY_j|/L over real cycles: 0.1574

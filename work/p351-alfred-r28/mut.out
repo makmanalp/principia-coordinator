@@ -1,0 +1,2 @@
+nowrap mutation on real cycles (d<400): magnitude rejects 34 recurrence rejects 353 first magnitude witness ([1, 1, 1, 1, 4], 8, 13)
+nowrap mutation, d=1 readings of all coprime words K<=8: false accepts magnitude 0 recurrence 0

@@ -1,0 +1,21 @@
+gcd(S,K) = 1
+log2 3 < sigma < 2: True
+K*Lambda = 0.018303 in (0.018,0.02): True
+Z/K^2 = 18.212129 < 19: True
+bound (3) needs L >= 151.0304 + 4K; L - need = 8.9696
+2L < Q44: True  Q44/(2L) = 1.19725
+7L+16 < Q45: True  Q45/(7L+16) = 1.02621
+  offset c=1: L_c = c(4K+160), magnitude test needs n=45, recurrence n=44
+  offset c=5: L_c = c(4K+160), magnitude test needs n=47, recurrence n=46
+  offset c=7: L_c = c(4K+160), magnitude test needs n=47, recurrence n=46
+  offset c=11: L_c = c(4K+160), magnitude test needs n=48, recurrence n=47
+  offset c=13: L_c = c(4K+160), magnitude test needs n=48, recurrence n=47
+  offset c=23: L_c = c(4K+160), magnitude test needs n=48, recurrence n=47
+  offset c=1091: L_c = c(4K+160), magnitude test needs n=52, recurrence n=51
+lengths [45, 45, 45] sums [71, 72, 72]
+R(44) = [760020657836519755297, 760020657836519755297, 760020657836519755297] claimed 760020657836519755297: True
+R(45) = [2729562462203742221059, 4699104266570964686821, 4699104266570964686821]
+  claimed 2729562462203742221059, 4699104266570964686821 x2: True
+weight 2, centred second difference mod Q45 = 1969541804367222465762  Q44 = 1969541804367222465762  > L: True
+part27 example: (2,2) from 1 -> 1 ; (1,4) from 3 -> 1 ; residues mod Q2: 1 1
+part27/25 R* mod Q44 = 1654621079333909854628 claimed 1654621079333909854628: True  = 8.0465 K

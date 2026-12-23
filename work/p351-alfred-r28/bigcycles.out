@@ -1,0 +1,3 @@
+sigma>2 witness (hypothesis dropped): d=229 gaps=[2, 1, 5] (S,K)=(8,3) d=1 magnitude test ACCEPTS, recurrence=False, L=19, n=4
+primitive cycles 5<=d<400, coprime (S,K), K>=2, sigma<2: 123 (max K 89); pass own-world magnitude+recurrence: 123; d=1 readings rejected: 123
+zero rule: fired 0 times with his L, 0 times with true max|delta|; delta=0 at every forced zero, all cluster sums 0

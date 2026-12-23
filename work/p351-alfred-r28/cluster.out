@@ -1,0 +1,6 @@
+real primitive cycles K<=10, d<400 (rotations): 380; forced zeros fired 0 times, all delta=0; cluster sums all 0
+d=1 readings of the 380 impostors: cluster rule (heights only, L for d=1) excludes 8
+Knight (485,306): nonzero f at travel indices [200, 253] values [1, -1]; d=1 cluster violation (200, 201, 1); own world (d=Delta) violation None
+balanced (65,41): nonzero f at travel indices [17, 29] values [1, -1]; d=1 cluster violation (17, 18, 1); own world (d=Delta) violation None
+H=2 non-wrap f values: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6]
+example: m = S^{-1} mod K = 127940101513462006853 ; 3^44 > 4K+160: True ; 3^43 > L: False ; 2^71 > L: True ; 2^69 > L: False ; floor(45 sigma) = 71 floor(44 sigma) = 69

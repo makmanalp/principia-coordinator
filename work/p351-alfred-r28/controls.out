@@ -1,0 +1,13 @@
+real primitive cycles (K<=8, d<400, all rotations): 353; rejected in own world: 0
+their d=1 readings: rejected 353 of 353; fraction of failing ranks min/mean/max = 0.400/0.844/1.000
+  example word [1, 1, 3] S 5 d 5 own world L=59 n=5 pass; d=1 reading L=12 n=4 fails at 3 ranks
+  example word [1, 1, 1, 4] S 7 d 47 own world L=1104 n=8 pass; d=1 reading L=24 n=5 fails at 4 ranks
+  example word [1, 1, 1, 1, 4] S 8 d 13 own world L=470 n=7 pass; d=1 reading L=37 n=5 fails at 5 ranks
+  example word [1, 1, 1, 1, 5] S 9 d 269 own world L=14319 n=10 pass; d=1 reading L=54 n=5 fails at 4 ranks
+travel recurrence 2^b delta' = 3 delta + c f and future 2-adic determination: hold on all real cycles above
+mutation 'no doubling at the wrap': rejects 145 real cycles; first witness: word [1, 1, 3], S=5, d=5, mag=True rec=False
+Knight/balanced word (485,306), W+: primitive d = ~2^476 (d == Delta: True); own world pass mag=True rec=True (n=307); world Delta pass=True; d=1 reading: mag=False rec=False, L=310, n=7, failing ranks 14/306
+balanced word (65,41): primitive d = ~2^59 (d == Delta: True); own world pass mag=True rec=True (n=42); world Delta pass=True; d=1 reading: mag=False rec=False, L=44, n=5, failing ranks 12/41
+balanced (27,17): primitive d = 5077565 (d == Delta: True); own world pass mag=True rec=True (n=18); world Delta pass=True; d=1 reading: mag=False rec=False, L=20, n=4, failing ranks 6/17
+one-circuit word (S,K)=(8,5): d ~2^4, own world pass=True (H=2, n=7); d=1 reading fails at 5/5 ranks (n=5)
+one-circuit word (S,K)=(65,41): d ~2^59, own world pass=True (H=23, n=57); d=1 reading fails at 38/41 ranks (n=20)

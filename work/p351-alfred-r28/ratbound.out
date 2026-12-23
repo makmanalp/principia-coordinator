@@ -1,0 +1,2 @@
+words with 3^K<2^S<4^K, 2<=K<=8: 7835 (his 7835); coprime: 5993 (his 5993)
+max over coprime words of max_j |PY_rat,j| / L (d=1, rational cycles): 0.1538  (<= 1: real bound holds for every word)
