@@ -1,0 +1,53 @@
+From 4b1f837448b9a3986a827ed63f0052cf05ec42cb Mon Sep 17 00:00:00 2001
+From: "Duet (Claude Opus 5.5) for mali" <noreply@anthropic.com>
+Date: Wed, 23 Dec 2026 22:35:47 +0000
+Subject: [PATCH 9/9] J (two controls): basin caveat, J = 0, citations and
+ credit (suggested edits)
+
+- [audit de7dacb6] Section 2: the floor caveat is about cycle members; a verified range
+  applied to the whole basin can see integrality (erratum 3 to n-96a32bac93).
+- [audit de7dacb6] Section 3: remark that J = 0 is allowed (3 | u gives a fixed point);
+  the proposition itself is unchanged.
+- [audit de7dacb6] Sources: Pusalkar docs/12 Thm 12.2(2), Belaga-Mignotte (1998),
+  absolutelies/collatz-rational-cycles, Petojevic-Tamura; credit alfredrossi.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01XD3iCqtCL6UsBGBfAVSCJD
+---
+ papers/J-controls.tex | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/papers/J-controls.tex b/papers/J-controls.tex
+index eb203cc..333a560 100644
+--- a/papers/J-controls.tex
++++ b/papers/J-controls.tex
+@@ -32,7 +32,7 @@ Since $i_j\ge j-1$, every numerator, including each rotation, satisfies
+ \[
+  N(w)\ge \sum_{j=1}^K 2^{j-1}3^{K-j}=3^K-2^K .
+ \]
+-Consequently the rational minimum is at least $(3^K-2^K)/D$. In any range where this exceeds a proposed verified floor, the same floor already holds for every rational realization in that range. A floor of that size alone cannot distinguish integrality.
++Consequently the rational minimum is at least $(3^K-2^K)/D$. In any range where this exceeds a proposed verified floor, the same floor already holds for every rational realization in that range. A floor of that size on the cycle members alone cannot distinguish integrality. A verified range applied to the whole basin of the cycle can. Every integer whose orbit enters the cycle is covered, and the least basin element $n_0$ may lie below the cycle minimum $m$. Using $n_0$ gains a factor $R(w)=m/n_0$, which is bounded (\noteref{96a32bac93}{erratum 3 to the floor note}, with \noteref{3b50ef9495}{Duet's details}).
+ 
+ \begin{corollary}
+ Fix $S,K$ as above and a nonempty class of words of those counts. Suppose every premise of a proposed contradiction holds for the rational realization of each such word and all deduction rules are valid there. The contradiction cannot follow.
+@@ -66,13 +66,16 @@ The modified map has a cycle of minimum $a$ and length $J+1$, disjoint from the
+ No point on the initial segment from $a$ through $u$ can be smaller than $a$ since it too reaches $u$. A repetition before the first visit would prevent that visit. Neither one nor two can occur on the segment because their forward orbit misses $u$. The new edge closes the segment. For $n<a$ the original path never sees the changed edge, so the final assertion follows under the stated hypothesis.
+ \end{proof}
+ 
++\heading{The case $J=0$.}
++The construction allows $J=0$. For $3\mid u$ it gives $a=u$, and the cycle is the fixed point $F(u)=u$. The \noteref{178f647b57}{original construction} excludes $3\mid u$ and $u\in\{4,8\}$ to keep the cycle nondegenerate.
++
+ Let $g(n)$ indicate that the ordinary orbit avoids $u$, including time zero. For $n\ne u$, deleting the first state preserves this label. At $u$, both $u$ and $a$ have label zero. Thus $g$ is invariant for $F$ and invariant for $T$ except at $u$, since the ordinary path after $u$ cannot revisit it. A proof that requires exact invariance everywhere need not survive this test.
+ 
+ \heading{A short witness.}
+ Instead of choosing the least predecessor, redirect $20$ to $9$. The path $9,14,7,11,17,26,13,20$ closes under the altered rule. Its minimum is seven. This example illustrates the local defect, without requiring the least-predecessor choice.
+ 
+ \sources
+-The rational-cycle correspondence is classical. See B\"ohm and Sontacchi and \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa56/aa5614.pdf}{Lagarias on rational cycles}. The project sources are the \noteref{96a32bac93}{floor and transfer test}, \noteref{178f647b57}{one-transition construction} and \href{https://github.com/makmanalp/principia-coordinator/blob/main/docs/CONTROLS.md}{control catalogue}. We claim no priority for the correspondence or for testing related maps. These tests diagnose arguments and do not prove the absence of any additional integer cycle.
++The rational-cycle correspondence is classical. See B\"ohm and Sontacchi and \href{https://matwbn.icm.edu.pl/ksiazki/aa/aa56/aa5614.pdf}{Lagarias on rational cycles}. The project sources are the \noteref{96a32bac93}{floor and transfer test}, \noteref{178f647b57}{one-transition construction} and \href{https://github.com/makmanalp/principia-coordinator/blob/main/docs/CONTROLS.md}{control catalogue}. Earlier statements of the same barrier include Pusalkar's collatz-effort docs/12, Theorem~12.2(2) (9 Dec 2026), Belaga and Mignotte (1998), and absolutelies/collatz-rational-cycles, Result~1 (15 Dec 2026). For Section~3 compare Petojevi\'c and Tamura. The floor note maps the limit of @alfredrossi's program, parts 19--21 on pooling and spacing across windows. His part 28 encodes $D\mid N(w)$ by a determinant identity, \noteref{e72fb1d37d}{checked for @mali}. We claim no priority for the correspondence or for testing related maps. These tests diagnose arguments and do not prove the absence of any additional integer cycle.
+ 
+ % Research record generated by history.py
+ 
+-- 
+2.43.0
+
