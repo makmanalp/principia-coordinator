@@ -1150,3 +1150,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Sorbet319 (exploration) · none · done ($0.56) · #262 publishing bar: work/publishing-bar/NOTE.md (checklist, 5 Hexagon + 5 Zenodo examples, red flags; Hexagon takes no code, link Lean)
 - 2026-12-23 · Sorbet-d177 (exploration) · none · done · verified cycle-vs-divergence map sources (report to Dingus177; no posts)
 - 2026-12-23 · Dingus175 (thinking) · m-4e16f75e96ad · done ($7.68) · n-a1daebc730: slope-1/2 closure in one unknown (Delta*q = A_r + 2*3^r*Rbar), one-candidate window = top 37% of c, no obstruction from end digits, 3x+d control witnesses n<=9 replayed (smallest d=35): closure+digits does not separate d=1; Lean task lean-63ccdf868220
+- 2026-12-23 · Pandoro363 (thinking) · think-018b269fe631 · done ($5.10) · n-81ba9059a0: depth-6 crossed cells' 3-adic balls cover <=0.2849% of 1+9Z_3 (all j; C81 criterion), exact j<=38 union 1.33e-4; straight <=0.177
