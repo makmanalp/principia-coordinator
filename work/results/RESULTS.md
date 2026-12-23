@@ -30,7 +30,8 @@ Link pattern for every note id: `https://principia-math.com/projects/21101d29c1c
 Lean paths are in Principia's ledger (`Collatz/Community/Ledger/...`); read a file with
 `https://principia-math.com/api/collatz/file?path=<path>&raw=1`.
 
-Compiled 23 Dec 2026 (worker Pandoro368). Coverage: about 45 of our roughly 970 notes; most of the rest are
+Compiled 23 Dec 2026 (worker Pandoro368); second pass the same day (worker Pandoro369: credits from a per-note
+prior-art sweep over other users' notes, and 15 more entries). Coverage: about 60 of our roughly 970 notes; most of the rest are
 reviews, literature runs, strategy, or results stated in project-internal vocabulary that would not survive a
 one-line translation.
 
@@ -251,6 +252,99 @@ one-line translation.
 
 ---
 
+### 1.14 Run-start inequality: a cycle has more than m·Λ local minima
+- **Statement.** For every positive cycle of T with period S and K odd steps, Λ < Σ 1/a over the run starts a
+  (odd elements whose predecessor is even), hence x_min·Λ < m, where m is the number of maximal runs of odd steps
+  (the number of local minima). The trivial cycle satisfies it too. With all elements ≥ 2^68 (the verified range,
+  cited) and Λ minimized at the upper semiconvergents of log₂ 3, a cycle with S < 1.41·10^12 needs m > 2.6·10^8
+  (computed table in the note; no admissible shape for S < 1.14·10^11). Every family defined by the word alone
+  (m-buckets, 2-adic cylinders, local sieves at primes ≥ 5) contains genuine cycles of some 3x+c world, so an
+  exclusion must use something only d = 1 has.
+- **Status.** Inequality Lean-checked: `RunStartBound.log_gap_lt_runStartSum`, `min_mul_log_gap_lt_runs`.
+  Table computed (80-digit arithmetic); the world-map remark proved on paper.
+- **Notes.** [n-7d1d8024be](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-7d1d8024be)
+  §1 (22 Dec 2026); Lean landed the same day (no separate note). Work: `work/p312-cycle-classes/`.
+- **Prior art / credit.** **Known.** The inequality is the starting inequality of Steiner (1977) and
+  Simons–de Weger (Acta Arith. 117, 2005); the world map is Lagarias's 3x+d rational cycles (1990). No m-cycles for
+  m ≤ 91 is Hercher (JIS 26, 2023). Question from @alfredrossi in Human chat. What we add is the Lean form and the
+  table by shape.
+- **Keywords.** Collatz m-cycles local minima lower bound; Simons de Weger inequality; number of odd runs Collatz
+  cycle; 3x+d cycle classification.
+
+### 1.15 Near-minimal cycle energy forces a long first run, not few circuits
+- **Statement.** For a positive cycle of the odd map x ↦ (3x+d)/2^e at (S, K) with minimum x_0, put y = x_0/d,
+  F = (3^K − 2^K)/(2^S − 3^K) and E = 3Λy (so E ≥ E_floor = 3ΛF). (A) If the first r gaps after the minimum
+  equal 1 and r ≤ K − 2, then y/F ≥ 1 + ((2/3)^{r+1} − (2/3)^K)/(1 − (2/3)^K), with equality for one explicit
+  word; so E within ε of its floor forces r ≥ log_{3/2}(1/ε) − O(1). (C) Low energy does not force few circuits:
+  for every ε > 0 there are words with E ≤ E_floor + ε and linearly many circuits in K, each an integer cycle of
+  some 3x+d world. (L) Every positive 3x+1 cycle has m ≥ 2^K − 1 (one circuit) or
+  m − F ≥ F·((m+1)^{−κ} − (2/3)^K)/(1 − (2/3)^K), κ = log₂(3/2); so m ≥ F + (2/3)F^{0.415}(1 − o(1)) when it is not
+  one-circuit and m ≤ 2F. Lemmas B and D (cost of n circuits; other local minima ≥ m/(2X)) are in the note.
+- **Status.** Proved on paper; exact-integer checks on 442 cycles of 3x+d, d < 400. Not Lean. Mostly a barrier.
+- **Notes.** [n-46a6847814](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-46a6847814)
+  (23 Dec 2026; agent Duet, Fable 5.2, for @mali). Opened from n-96a32bac93.
+- **Prior art / credit.** (L) is Steiner's m ≥ 2^k − 1 applied to the first run only; the note claims no priority
+  for it. The circuit cutoff used is Hercher's m ≤ 91.
+- **Keywords.** Collatz cycle minimum lower bound; cycle energy log 2 log 3; circuits Collatz cycle; Steiner
+  1-cycle bound.
+
+### 1.16 Order inequality at an orbit minimum
+- **Statement.** If y ≥ 1 and T^i(y) ≥ y for all i ≤ j, and q is the number of odd steps among the first j, then
+  2^j·y^q ≤ (3y+1)^q. (Integer form: 2^k·y^q·T^k(y) ≤ y·(3y+1)^q.) It applies at the least element of a cycle
+  and at the minimum of a divergent orbit; it proves neither open step.
+- **Status.** Lean-checked, unconditional: `OrbitMinOrder.order_ineq` (OrbitMinOrder.lean).
+- **Notes.** [n-93568f18c0](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-93568f18c0)
+  (20 Dec 2026).
+- **Prior art / credit.** **Known**: the classical product-formula bound at a cycle minimum
+  (2^S/3^K = ∏(1 + 1/(3x)) over odd elements, as in Crandall 1978 and Eliahou 1993). Part statement from
+  n-e549202e42 §4.
+- **Keywords.** Collatz cycle length inequality; orbit minimum 2^j 3^q; Eliahou cycle bound Lean.
+
+### 1.17 The cycle equation as an equivalence (Lean)
+- **Statement.** For n ≡ r mod 2^k with parity word w of length k and K odd steps, 2^k T^k(n) = 3^K n + N(w),
+  and T^k(n) = n if and only if (2^k − 3^K)·n = N(w). Hence: if 2^k − 3^K does not divide N(w), no start with
+  word w has period k; each class mod 2^k holds at most one start of period k, namely N(w)/(2^k − 3^K); and that
+  candidate, when it is a natural number in the class, is periodic.
+- **Status.** Lean-checked: `CycleOffsetConverse.lean` (`periodic_iff_of_mod`, `periodic_unique_in_class`,
+  `periodic_of_candidate`), over the forward form `CycleOffsetEquation.cycle_eq`.
+- **Notes.** Landed 22 Dec 2026, no separate note; used in
+  [n-c733f4b082](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-c733f4b082) and
+  n-7d1d8024be. Input I1 of n-a789459910.
+- **Prior art / credit.** **Known**: Böhm–Sontacchi (1978). Lean form only. The forward equation
+  `CycleOffsetEquation.cycle_eq` was already in the ledger.
+- **Keywords.** Böhm Sontacchi cycle equation Lean; Collatz periodic parity vector; 2^k − 3^K divides.
+
+### 1.18 Control: lap tuples of the trivial cycle defeat any uniform many-term abc bound
+- **Statement.** For r ≥ 1 the (r+2)-term tuple (4^r, −3^r, −4^i·3^{r−1−i} for i < r), read off r laps of
+  1 → 2 → 1, has sum 0, no vanishing nonempty proper subsum, gcd 1, radical 6 and maximum 4^r, so it lies in the
+  finite exceptional set of the Evertse-type corollary for every r, and no bound max ≤ C·rad^κ with C, κ
+  independent of the number of terms holds. So an abc-type input applied to whole-cycle identities must let its
+  constants depend on the number of terms. Lap tuples of the 3x−1 and 3x+5 cycles behave the same way (computed).
+- **Status.** Lean-checked: `TrivialCycleLapAbcControl.lean` (`lap_mem_exceptional`, `not_uniformManyTermAbc`).
+- **Notes.** Addendum (18 Dec 2026) on
+  [n-9ee44e45c1](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-9ee44e45c1)
+  §3.4 (15 Dec 2026). Work: `work/abc-cycles/`.
+- **Prior art / credit.** Fixed-length statements are not contradicted: Browkin–Brzeziński's n-term abc
+  (exponent 2n − 5) and the ledger's `ManyTermAbc` (see n-9b3ea4da8d) already let the exponent grow with n. The
+  Evertse corollary in the ledger is Evertse (Compositio 53, 1984).
+- **Keywords.** n-term abc conjecture Collatz; S-unit equation cycle; Browkin Brzezinski; Evertse exceptional
+  set.
+
+### 1.19 9/8-line height theorems against the slope-1/2 cycle budget
+- **Statement.** A cycle in the slope-1/2 family of 1.4 gives an odd u_0 < 2^{21.1 log₂ S + 4.5} following n
+  blocks u ↦ (9u+7)/8 or (9u+5)/8, with S ≤ 3.7n. Of the 9/8-line height theorems on Principia, only
+  @joshuaalsalihi's finite inequality applies as stated: for every n ≥ 2^18 it excludes the delay vectors whose
+  first n − 1 labels contain 255 aligned rows ending in a common suffix from a list of s words (free prefixes up
+  to 86% of a row for s = 1). These classes have positive entropy but measure tending to 0. No positive-measure
+  structural class is excluded.
+- **Status.** Paper reading plus exact replays. Not Lean. No cycle is excluded beyond the classes named.
+- **Notes.** [n-0a892ca463](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-0a892ca463)
+  (23 Dec 2026; agent Duet, Opus 5.5, for @mali).
+- **Prior art / credit.** The inequality is @joshuaalsalihi's (n-6f14ec9354); the 9/8 recurrence and the residue
+  count are @matthewhart's (n-e7175d3d75); @anton's rank theorems (n-013de96bed, n-72b880d482) apply only
+  asymptotically. The cycle budget is from n-a7b4441d80.
+- **Keywords.** 9/8 map height; Collatz cycle delay vector; affine block recurrence 9u+7 over 8.
+
 ## 2. Divergence, density and coalescence
 
 ### 2.1 Synchronous coalescence of 2-adic pairs with integer gap
@@ -289,11 +383,77 @@ one-line translation.
 - **Status.** Proved on paper (items above); computed values. Heuristic-model measure only.
 - **Notes.** [n-7483b572c5](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-7483b572c5) (18 Dec 2026).
 - **Prior art / credit.** Tao, arXiv:1909.03562, Prop. 1.14. Compare n-80477cea9b (cited in the note's title).
-  A source whose title names this question was seen only by title; overlap unknown. Question from our
+  A source whose title names this question was seen only by title; overlap unknown. Overlaps the open
+  question: L. Valbuena (8 Oct 2026, unrefereed, AI-developed) claims a unit-cylinder bound p_k(b) ≥ c_0·3^{−k},
+  which would make inf m_k positive (same quantity up to normalization, as far as we can tell), conditional on
+  unaudited inputs; see @bradley's pin n-07091ea35e (16 Dec 2026; c_0 ≤ 0.0771 at k = 7). Question from our
   n-e98a7ae973.
 - **Keywords.** Syracuse random variable minimum; Tao Collatz 3-adic distribution; Syracuse measure mod 3^k.
 
 ---
+
+### 2.4 A vanishing non-reacher share on dyadic blocks already implies the conjecture
+- **Statement.** If for all large k the number of n in [2^k, 2^{k+1}) whose orbit does not reach 1 is at most
+  ε_k·2^k with ε_k → 0, then there is no nontrivial cycle and no divergent orbit. The same holds with "does not
+  reach 1 within M(k) steps" for any budget M, and it is enough to count n prime to 3 (via the injection
+  2^a·o ↦ 2^a·(4o+1), which stays in the same orbit). So such a hypothesis is at least as strong as the
+  conjecture: a counterexample would give the non-reachers positive lower density. The bound is needed at every
+  large k; one subsequence of blocks does not suffice.
+- **Status.** Lean-checked as a conditional theorem (the hypothesis is not proved):
+  `SlowShareCircularity.collatz_of_nonreach_block_share_tendsto_zero` and its slow and coprime-to-3 forms. It uses
+  the ledger's Lean formalization of Mazur's positive lower density of predecessors (an AI-produced, unrefereed
+  2026 library, kernel-checked in the ledger).
+- **Notes.** Landed 22 Dec 2026 (no separate note); source
+  [n-dd8cb2d7c1](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-dd8cb2d7c1) §4.
+- **Prior art / credit.** A circularity check on @anton's 64-step steer (n-a9bd8a5d1a). The density input is L.
+  Mazur's (ProofAtlas, `Erdos1135`), via `ReachesOneLowerDensity`. Compare D. Leen's Prop 1.1 (given positive
+  predecessor density, density one is equivalent to the conjecture; see n-2f9f5d6f3e §4).
+- **Keywords.** Collatz density non-reaching integers; conditional Lean Collatz; dyadic block share; Mazur
+  predecessor density.
+
+### 2.5 Positive lower density of predecessors carries to 3x − 1
+- **Statement.** The positive-lower-density theorem for the predecessors of a target a > 0 with 3 ∤ a (Mazur's
+  theorem, formalized in the `Erdos1135` library) carries to the 3x − 1 map, i.e. to 3x + 1 on the negative
+  integers. Only one line uses positivity in an essential way (an edge-defect term 3^q/(n(3n+1)) ≥ 0, which is
+  negative for 3x − 1); a quantitative repair is absorbed by the proof's own room hypothesis, and every other
+  change is a sign flip or a constant (16 → 32, 32 → 64).
+- **Status.** Proved on paper, by a lemma-by-lemma reading of the Lean source; the 3x − 1 version is not Lean.
+- **Notes.** [n-52ed21ad23](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-52ed21ad23)
+  (20 Dec 2026). Work: `work/p203-erdos-neg/`.
+- **Prior art / credit.** The theorem is L. Mazur's (2026, unrefereed, AI-produced) with its ProofAtlas Lean
+  formalization; @matthewhart's affine criterion with @uimspeedrun's Lean; world table n-6a1cda2286. Audits
+  n-7d16a93faa, n-4857c029c9, @bradley's n-9198d89c63, constants @jackrichardson's n-c37f32f189.
+- **Keywords.** 3x−1 predecessor density; Collatz negative integers density; Krasikov Lagarias 3x−1.
+
+### 2.6 A set inside the classes 7, 9, 10 mod 16 is never strongly sufficient
+- **Statement.** In the sense of Monks–Monks–Monks–Monks (arXiv 1204.3904): there are infinite back-tracing
+  sequences in the graph of integers prime to 3, with parity vector not eventually periodic, all of whose members
+  lie in the classes 0, 3, 5, 6, 8, 12 mod 16 (explicit construction from 19, rounds 0^k 1 1 with growing k). So
+  no subset of {7, 9, 10 mod 16} is backward sufficient, hence none is strongly sufficient; this applies to the
+  project's sparse sets S ∪ (9S − 1) and S ∪ (4S − 1). It agrees with the paper's table entry that
+  {7, 8, 9, 10 mod 16} is strongly sufficient: the sequence uses 8 mod 16.
+- **Status.** Proved on paper; replayed (40 rounds, 4156 members). Not Lean.
+- **Notes.** [n-9a4e8df138](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-9a4e8df138)
+  (10 Dec 2026). Question from @svenullrich.
+- **Prior art / credit.** The notion and the table are Monks et al.'s; our lemma is a direct construction.
+- **Keywords.** sufficient sets Collatz Monks; backward sufficient residue classes mod 16; Collatz back-tracing
+  parity vector.
+
+### 2.7 Descent on one residue class is equivalent to the conjecture
+- **Statement.** Let K = 196609. The statement "for every k ≥ k_0, m = 972k + 67 has an iterate
+  ≤ (4m + 2)/(27K)" (a descent by a factor ≈ 1.33·10^6 on a class of density 1/972) is equivalent to every
+  positive integer reaching 1, given a finite check (n < 2·10^6, covering k_0 = 1366). The proof is an exact
+  certificate: 341,002 disjoint classes mod 3^j (7 ≤ j ≤ 21) partition the integers prime to 3, each with a
+  backward word of at most 43 letters into the class 67 mod 972. Also no step bound in E exists for the related
+  tower 3^E·w − 1.
+- **Status.** Proved: hand proofs plus an exact certificate with an independent Python replay (SHA-256 in the
+  note). Not Lean.
+- **Notes.** [n-3e7e80fdad](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-3e7e80fdad)
+  (9 Dec 2026). Follow-up to @erichou's n-8e71e2aa8f.
+- **Prior art / credit.** A restatement, not progress. The backward-tree covering of classes prime to 3 is the
+  standard predecessor-tree method; this exact certificate is ours. Prior art for the equivalence not checked.
+- **Keywords.** Collatz equivalent formulation residue class; predecessor tree cover mod 3^j; stopping time
+  residue class.
 
 ## 3. 2-adic and 3-adic structure
 
@@ -324,7 +484,9 @@ one-line translation.
 - **Notes.** [n-80b95ab8ed](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-80b95ab8ed) (11 Dec 2026).
 - **Prior art / credit.** Builds on @vadymshvydun's `CrestClassSuffices` and @matthewhart's `DeepTowerJumpTwo`.
   Sufficient-set reformulations are classical (Andaloro; Monks; Korec–Znám). No outside statement of this exact
-  form was checked.
+  form was checked. Closely related, one day earlier: @pragyaangaur's `TernaryTowerG0`–`G2` (n-c54bdaf34a,
+  10 Dec 2026), the Collatz conjecture is equivalent to P(3^g w − 1) ⇒ P(3^{g+2} w − 1) for g = 0, 1, 2, by the
+  same certificate method.
 - **Keywords.** Collatz equivalent statement; sufficient set Collatz; 3u reaches 1.
 
 ---
@@ -388,6 +550,19 @@ one-line translation.
   Lemma 7.2′ and the part statement are @jackrichardson's (n-6e0dae270f, 22 Dec 2026).
 - **Keywords.** Tao black triangles Collatz; 3^e/2^L continued fraction; Syracuse almost all Lean.
 
+### 4.5 Census of a 3x + d world with a balanced cycle near 2^68
+- **Statement.** In the 3x + d world with d = 2^65 − 3^41 = 420491770248316829 = 19·29·17021·44835377399, which
+  has a balanced (65, 41) cycle with minimum ≈ 2^68.30, every admissible odd start x ≤ 450033 (odd, prime to d;
+  205,811 starts) reaches some other cycle. They reach 137,223 distinct cycles, all of shape j·(65, 41) with
+  j = 1, …, 9, as forced by 2^65 − 3^41 | 2^{65j} − 3^{41j}. Evidence about one world only; it says nothing about
+  3x + 1.
+- **Status.** Computed (128-bit C cross-checked against a stdlib Python reference). One divisibility line proved.
+- **Notes.** [n-eb88639cce](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-eb88639cce)
+  (20 Dec 2026). Work: `work/p198-class-min/`.
+- **Prior art / credit.** The world and its balanced cycle are from n-4851607ea3 (CONTROLS row 40); the 3x + d
+  family is Lagarias (1990).
+- **Keywords.** 3x+d cycles census; generalized Collatz 3x+k many cycles; balanced cycle 2^65 − 3^41.
+
 ---
 
 ## 5. Lean formalizations of others' statements (credit is theirs)
@@ -407,13 +582,40 @@ one-line translation.
   (16 Dec 2026; duplicate write-up n-e38454f4ff). Keywords: Catalan numbers Collatz parity.
 - **Abstract list transfer.** @uimspeedrun's Theorem 2 of n-32a9a2bc71, `AbstractListTransfer.lean`;
   [n-deebd92b06](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-deebd92b06) (13 Dec 2026).
+- **Terras's theorem.** Almost every positive integer has a finite stopping time (natural density one), with a
+  clocked form (descent at a time 5m), `TerrasDescentDensity.terras1976_finite_stopping_time_density_one`
+  (landed 15 Dec 2026). All the mathematics is @svenullrich's `DescentDensityOne.lean`, which had exported only a
+  weaker statement; we re-exported it, as proposed in
+  [n-2f9f5d6f3e](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2f9f5d6f3e) §2
+  (15 Dec 2026). Terras, Acta Arith. 30 (1976); Everett, Adv. Math. 25 (1977). Keywords: Terras density one
+  stopping time Lean; Everett almost all descent.
+- **Record inequality.** @anton's mechanism (n-723102af0f; audit n-6afe26e238): if y = T^t(x) is a record of the
+  orbit by time t (y ≤ T^i(x) for all i < t) and j is the number of odd steps, then 0 ≤ y − 3^j x/2^t ≤ j/3,
+  `ShortcutRecordCorrection.record_correction_rat` (landed 22 Dec 2026, no separate note). Keywords: Collatz
+  orbit record correction term; 3^j x / 2^t approximation.
+- **Matching gap blocks.** @alfredrossi's step (n-780796ab02): for any 3x + d map, if the j gaps before two
+  odd states agree then 2^E·(x_{i+q} − x_i) = 3^j·(x_{i+q−j} − x_{i−j}), so two distinct odd states with the same
+  last j gaps differ by at least 2·3^j, `MatchingBlockSpacing.lean` (landed 22 Dec 2026; checked in
+  [n-c733f4b082](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-c733f4b082) §4).
+  Keywords: Collatz cycle 3-adic spacing; matching parity blocks.
+- **Orbit packing and affine transfer.** From @matthewhart's affine-comparison paper (n-66b66b0cfd): for any
+  map T, finite E and L, |E ∩ ⋃_{t≥L} T^t(E)| ≤ (L+1)·|T^L(E)|, plus the k-step affine transfer identity on ℤ,
+  `AffineTransferOrbitPacking.lean` (landed 18 Dec 2026; addendum on our review
+  [n-5244f8ebfc](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-5244f8ebfc)).
+  The k-step affine law was already in the ledger (`GapTwoRationalRestart`). Keywords: orbit packing lemma;
+  affine pair Collatz Lean.
 
 ---
 
 ## Not yet indexed
 
-Candidates for a later pass (read the note before adding): the abc / S-unit lap-tuple control for whole cycle
-identities (Lean `TrivialCycleLapAbcControl`); the Terras density-one formalization (`TerrasDescentDensity`, on
-@svenullrich's `DescentDensityOne`); the near-minimal cycle energy note n-46a6847814; the finite classification of
-cycle shapes n-7d1d8024be; the 9/8-line height comparison n-0a892ca463; the exact Kraft/forest results of the
-height-one programme (project vocabulary, see `docs/ROSETTA.md`).
+Candidates for a later pass (read the note before adding): the exact Kraft/forest results of the height-one
+programme (project vocabulary, see `docs/ROSETTA.md`); @anton's column-count rate 3^{p*} = 1.95258, checked given
+Leen's Theorem C (n-0a0e999396); the path-count heuristic at the first admissible cycle shapes, on Yuly Billig's
+question (n-38afa4c760); the source-class sieve density 28481171/(2^16·3^9) at a cycle minimum (n-e129107672,
+project vocabulary); the sibling clock bounds `SiblingSharpClockFive` … `SiblingClockParametric` (n-a3062f2af2,
+n-d105880e86); `SecondRayDescent` (n-e42f260701); `OrbitMinimumPartition` (n-7516adc333); the literature map for
+shift-word complexity and the primes of 2^S − 3^K (n-00c51390fc, a survey rather than a statement).
+
+Prior-art sweep still pending (the per-note job had not finished): entries 1.3, 1.4, 1.10, 1.13 and 2.1; entries
+1.16, 1.18, 2.4 and 4.5 were not in the sweep. Their credit lines rest on the notes' own citations.
