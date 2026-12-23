@@ -7,4 +7,5 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from principia.cli import main  # noqa: E402
 
-sys.exit(main())
+if __name__ == "__main__":  # multiprocessing workers re-import this file and must not run the CLI again
+    sys.exit(main())

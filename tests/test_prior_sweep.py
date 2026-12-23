@@ -1,6 +1,10 @@
 import json
+import subprocess
+import sys
+import threading
+import warnings
 
-from principia import prior_sweep as ps
+from principia import paths, prior_sweep as ps
 
 
 class R:  # fake corpus record
@@ -292,15 +296,45 @@ def test_repeat_winner_is_damped(tmp_path):
     assert len(scores) == 10 and min(scores) < 60
 
 
-def test_workers_two_gives_the_same_rows(tmp_path, monkeypatch):
-    notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(6)]
-    monkeypatch.setattr(ps, "rank_note", lambda text, *a, **k: (50.0 + len(text), "P (2026)", "lnk", "why", "", 0.0, "raw"))
-    kw = dict(since="2023-01-01T00:00:00Z", since_last=False, search=lambda *a, **k: {"notes": notes}, min_score=30, progress=0,
-              body_fn=lambda nid: nid[-1] * int(nid[-1]))
-    one = ps.sweep(workers=1, **kw)
-    two = ps.sweep(workers=2, **kw)
-    assert [r["note"] for r in one[0]] == [r["note"] for r in two[0]] and one[1] == two[1] == 6
+def _pool_body(nid):  # module level: worker processes import these by name
+    return nid[-1] * int(nid[-1])
 
+
+def _pool_prior(text, n=8):
+    return [(R("P (2026) P"), 50.0 + len(text), ["why"])], [], []
+
+
+def _pool_sweep(workers):
+    notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(6)]
+    return ps.sweep(since="2023-01-01T00:00:00Z", since_last=False, search=lambda *a, **k: {"notes": notes}, min_score=30,
+                    progress=0, body_fn=_pool_body, prior_fn=_pool_prior, workers=workers)
+
+
+def test_workers_two_gives_the_same_rows():
+    one, two = _pool_sweep(1), _pool_sweep(2)
+    assert one[0] == two[0] and one[1] == two[1] == 6 and len(one[0]) == 6
+
+
+def test_workers_do_not_fork_a_threaded_parent():
+    """23 Dec (#396): Python 3.12+ warned "multi-threaded, use of fork() may lead to deadlocks" for the worker pool."""
+    stop = threading.Event()
+    thread = threading.Thread(target=stop.wait)
+    thread.start()
+    try:
+        with warnings.catch_warnings(record=True) as seen:  # "error" would not fail: CPython swallows this one
+            warnings.simplefilter("always")
+            assert _pool_sweep(2)[1] == 6
+    finally:
+        stop.set()
+        thread.join()
+    assert not [str(w.message) for w in seen if "fork()" in str(w.message)]
+
+
+def test_launcher_reimport_does_not_run_the_cli():
+    """spawn and forkserver workers re-import principia.py as __mp_main__; unguarded, each would run the command again."""
+    code = f"import runpy; runpy.run_path({str(paths.ROOT / 'principia.py')!r}, run_name='__mp_main__'); print('ok')"
+    out = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=60)
+    assert (out.returncode, out.stdout) == (0, "ok\n"), out.stderr
 
 def test_repeat_winner_footer(tmp_path):
     notes = [{"id": f"n-{i:010d}", "author": "x", "title": "t", "created_at": 1_700_000_000_000 + i} for i in range(6)]

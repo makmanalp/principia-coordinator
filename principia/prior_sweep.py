@@ -248,11 +248,12 @@ def append_rows(path, rows):
             f.write(tsv(rows).split("\n", 1)[1])
 
 
-_JOB = None
-
-
-def _run_job(n):
-    return _JOB(n)
+def _pool_context():
+    """Start method for the worker pool. Never fork: a parent with any live thread (pytest-xdist; system libraries) can
+    hand a child a held lock. forkserver forks from a single-threaded helper; Windows only has spawn."""
+    import multiprocessing
+    methods = multiprocessing.get_all_start_methods()
+    return multiprocessing.get_context("forkserver" if "forkserver" in methods else "spawn")
 
 
 def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):  # sweep: min_sig and boosts are on
@@ -292,15 +293,14 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     created = {n["id"]: n.get("created_at") or 0 for n in notes}
     wins = collections.Counter(st.get("wins") or {}) if since_last else collections.Counter()  # best paper -> notes it topped over min_score; kept in the state file until the sweep finishes, so a resumed run keeps damping
     t0, clock = (clock or time.time)(), clock or time.time
-    global _JOB
-    _JOB = lambda n: _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only)  # noqa: E731
+    job = functools.partial(_rank_one, body_fn=body_fn, retry=retry, prior_fn=prior_fn, jargon=jargon, ontopic=ontopic,
+                            lit_only=lit_only)
     pool = None
-    if workers > 1 and len(notes) > workers and prior_fn is None:  # fork: each worker opens its own index connection
-        import multiprocessing
-        pool = multiprocessing.get_context("fork").Pool(workers)
-        results = pool.imap(_run_job, notes, chunksize=1)
+    if workers > 1 and len(notes) > workers:  # body_fn, prior_fn and retry must pickle; each worker opens its own index
+        pool = _pool_context().Pool(workers)
+        results = pool.imap(job, notes, chunksize=1)
     else:
-        results = map(_run_job, notes)
+        results = map(job, notes)
     def checkpoint():
         if tsv_path and since_last:
             save_state(dict(st, swept=trim_swept(done, created), skipped=skipped, wins=dict(wins)), state_path)
