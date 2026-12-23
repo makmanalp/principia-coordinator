@@ -1009,8 +1009,10 @@ def lane_sources(lane):
 
 
 def _claim_hits(ix, bykey, cl, qt, nn, lane="lit"):
-    """[(record id, record, weight, why)] for one claim sentence searched in one lane's local sources (see unified_prior)."""
-    from principia import unified
+    """[(record id, record, weight, why)] for one claim sentence searched in one lane's local sources (see unified_prior).
+    A statement child of an oam manuscript counts as its parent (the record keeps the child's id, title
+    "<label> in <parent>" and statement), one row per parent. Notes and work/ children are matched by internal_prior."""
+    from principia import children, unified
     out = []
     from principia import unified_parts
     srcs = lane_sources(lane)
@@ -1018,6 +1020,10 @@ def _claim_hits(ix, bykey, cl, qt, nn, lane="lit"):
     with unified_parts.route("prior"):  # the plain scoring ranks claim sentences better (#297)
         found = ix.search(cl, nn, {"source": ",".join(srcs)}, qw=qw)
     for h in found:
+        child = (h["source"] in children.SOURCES and h["kind"] == "statement" and h.get("parent")
+                 and h["parent"] != h["id"])
+        title = f"{h['title']} in {h.get('parent_title') or h['parent']}" if child else h["title"]
+        label = f"{h['title']} of {h['parent']}" if child else h.get("snippet_label") or "text"
         if h["source"] == "corpus":
             rid = (h.get("parent") or h["id"]) if h["kind"] == "statement" else h["id"]
             rec = bykey.get(rid.split(":", 1)[1])
@@ -1029,11 +1035,14 @@ def _claim_hits(ix, bykey, cl, qt, nn, lane="lit"):
                                     "LIMIT 1", (h["grp"],)).fetchone()
                 twin = row[0] if row else None
             rec = bykey.get(twin.split(":", 1)[1]) if twin else None
-            rid = twin if rec else h["id"]
-        rec = rec or {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {h['title']}", "key": h["id"],
-                      "abstract": h.get("snippet") or ""}
+            rid = twin if rec else h["parent"] if child else h["id"]
+        if rec is None:
+            rec = {"citation": f"[{h['source']} {h['kind']}/{h['subkind']}] {title}", "key": h["id"],
+                   "abstract": h.get("snippet") or ""}
+            if child:
+                rec["statement"] = h.get("snippet") or ""
         out.append((rid, rec, prior_weight(h["score"], cap),
-                    f"claim \"{cl[:70]}\" ~ {h.get('snippet_label') or 'text'}: {around(h.get('snippet') or '', qt, 110)}"))
+                    f"claim \"{cl[:70]}\" ~ {label}: {around(h.get('snippet') or '', qt, 110)}"))
     return out
 
 
@@ -1053,17 +1062,20 @@ def const_hits(idx, consts):
 
 def quoting_docs(ix, note_id):
     """Ids (without '#<statement>') of the unified records whose text quotes the note id `n-<hex>`: a document that quotes
-    a note was written after it, often reposting it, so it cannot be that note's prior art. Exact id only."""
+    a note was written after it, often reposting it, so it cannot be that note's prior art. Exact id only. The note
+    itself is in the set, and a quoting statement child (cfts) drops its whole parent."""
     q = '"' + note_id.replace("-", " ") + '"'  # fts5 tokens "n" + hex, adjacent
-    rows = ix.db.execute("SELECT r.id FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ? UNION "
-                         "SELECT c.rid FROM body JOIN chunks c ON c.rowid=body.rowid WHERE body MATCH ?", (q, q))
-    return {r[0].split("#")[0] for r in rows}
+    sql = " UNION ".join([f"SELECT r.id FROM {t} JOIN records r ON r.rowid={t}.rowid WHERE {t} MATCH ?" for t in ix.tables()]
+                         + ["SELECT c.rid FROM body JOIN chunks c ON c.rowid=body.rowid WHERE body MATCH ?"])
+    rows = ix.db.execute(sql, (q,) * (len(ix.tables()) + 1))
+    return {r[0].split("#")[0] for r in rows} | {"notes:" + note_id}
 
 
 def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None):
     """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
     claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
-    reservoir), so a note can match a Stacks lemma or an aac theorem. Rows are (record, score, why) as in prior();
+    reservoir), so a note can match a Stacks lemma or an aac theorem. An oam statement child counts as its manuscript.
+    Statements of notes and work/ files are not literature: `./p prior` lists them in its project section. Rows are (record, score, why) as in prior();
     a non-corpus record is a dict with citation = title, key = unified id (corpus.link() shows the id).
     lit_only: leave the project lane (atlas, fc, stacks) out, as the sweep does: those are not literature.
     min_sig: decimals with fewer significant digits are not constant evidence (the sweep passes 5).
@@ -1075,7 +1087,9 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None):
     agg = {}
 
     def add(k, rec, w, why):
-        a = agg.setdefault(k, {"rec": rec, "score": 0.0, "why": []})
+        a = agg.setdefault(k, {"rec": rec, "score": 0.0, "why": [], "best": w})
+        if w > a["best"]:  # the best-matching parent or child is the one shown
+            a["rec"], a["best"] = rec, w
         a["score"] += w
         if why not in a["why"]:
             a["why"].append(why)
@@ -1239,7 +1253,8 @@ def prior_main(argv):
     is_note = note_id is not None
     if as_json:  # {"claims", "constants", "hits": papers and other records, "notes": project notes} (tools/lit_eval.py scope prior)
         hits = [{"title": r.get("citation", ""), "key": r.get("key"), "id": str(r.get("key") or ""), "link": link(r),
-                 "score": round(sc, 2), "why": why[:3], "red_flags": _prior_flags(r)} for r, sc, why in rows]
+                 "score": round(sc, 2), "why": why[:3], "red_flags": _prior_flags(r)}
+                | ({"statement": r["statement"]} if r.get("statement") else {}) for r, sc, why in rows]
         notes = []
         try:
             from principia import internal_prior
@@ -1247,7 +1262,8 @@ def prior_main(argv):
             nrows = (internal_prior.show(" ".join(args), 5, out=quiet, refresh=refresh, engine=engine) if is_note
                      else internal_prior.show_text(text, 5, out=quiet, engine=engine))
             notes = [{"id": r["id"], "title": r["title"], "author": r["author"], "date": r["date"],
-                      "score": round(r["score"], 2)} for r in nrows]
+                      "score": round(r["score"], 2)}
+                     | ({"matched": r["matched"], "statement": r["statement"]} if r.get("matched") else {}) for r in nrows]
         except Exception as e:  # noqa: BLE001
             print(f"project notes: unavailable ({type(e).__name__}: {e})", file=sys.stderr)
         exp = _prior_expand(rows, text) if expand else None
@@ -1259,6 +1275,8 @@ def prior_main(argv):
     for i, (r, sc, why) in enumerate(rows, 1):
         pr = pagerank(r)
         print((f"#{i} " if expand else "") + f"[{sc:5.1f}] {r.get('citation', '')[:130]} | {link(r)}" + (f" | pr={pr:.4f}" if pr else ""))
+        if r.get("statement"):
+            print(f"        statement: {r['statement'][:300]}")
         for w in why[:3]:
             print(f"        - {w}")
         from principia import cards

@@ -2154,7 +2154,7 @@ def fmt_hit(h, width=120):
     tag = f"{h['kind']}/{h['subkind']}" + (f" {h['trust']}" if h.get("trust") else "")
     title = h["title"][:width]
     if h.get("parent_title"):  # a bare "Lemma 5.2" says nothing: name the paper it is in
-        title += f" (in {h['parent_title']})"
+        title += f" in {h['parent_title']}" if h["source"] in CHILD_SOURCES else f" (in {h['parent_title']})"
     line = f"[{src}] {title} | {tag} | {h['id']}"
     if h.get("status") and h["status"] != "n/a":
         line += f" | {h['status']}"
@@ -2170,6 +2170,10 @@ def fmt_hit(h, width=120):
         out.append(f"    {h.get('snippet_label') or 'match'}: {h['snippet'][:300]}")
     if h.get("url") and not str(h["url"]).startswith("work/"):
         out.append(f"    {h['url']}")
+    kids = [x.split("#", 1)[1] for x in h.get("also") or []
+            if "#" in x and x.split("#", 1)[0] == h["id"] and h["source"] in CHILD_SOURCES]
+    if kids:  # the document heads its work; say which of its statements matched too
+        out.append("    statements matched: " + ", ".join(kids[:4]))
     also = [x for x in h.get("also") or [] if "#" not in x]  # other copies of the same work (not its statements)
     if also:
         out.append("    also: " + ", ".join(also[:6]) + (f" (+{len(also) - 6})" if len(also) > 6 else ""))

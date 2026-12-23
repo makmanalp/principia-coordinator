@@ -8,7 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from principia import children, unified as U, unified_export as X
+from principia import (
+    children,
+    corpus,
+    internal_prior,
+    unified as U,
+    unified_export as X,
+)
 from principia.litsrc.base import record
 
 NOTE = """## Growth of things
@@ -202,3 +208,101 @@ def test_a_short_topical_query_ranks_the_paper_above_a_child_of_another_document
     assert order()[:2] == ["corpus:TAO", child]
     monkeypatch.setattr(U, "CHILD_W", 1.0)  # the unweighted child wins: the bug
     assert order()[:2] == [child, "corpus:TAO"]
+
+
+def test_prior_statement_rows_name_the_child_and_drop_self_and_quoting_notes(
+    tmp_path: Path,
+):
+    # 23 Dec (#523 follow-up): prior never searched note children. The note being scanned, and a note whose only quote
+    # of it sits in a child, must not come back as its own prior art.
+    path = tmp_path / "u.sqlite"
+    b = U.Builder(path, log=lambda m: None)
+    claim = "quorvax blocks at low positions are pairwise distinct so p(L) is large"
+    body = f"Intro.\n\n**Theorem 2.** For every L the {claim}.\n"
+    me, other, quoting = "n-0123456789", "n-aaaaaaaaaa", "n-bbbbbbbbbb"
+    for nid, text in (
+        (me, body),
+        (other, body),
+        (quoting, body.replace("large", "large (from n-0123456789)")),
+    ):
+        note = record(
+            "notes",
+            nid,
+            "internal",
+            "note",
+            title=f"Note {nid[2:4]}",
+            authors=[nid],
+            text="Prose.",
+            local_only=True,
+        )
+        b.insert(note)
+        for kid in children.make(note, children.md_pieces(text)):
+            b.insert(kid)
+    b.close()
+    ix = U.Index(path)
+    listed = [{"id": other, "title": "Note aa"}]
+    got = internal_prior.statement_rows(ix, claim, [], note_id=me)
+    assert [r["id"] for r in got] == [other]
+    assert (
+        got[0]["matched"] == "Theorem 2 in Note aa" and "quorvax" in got[0]["statement"]
+    )
+    internal_prior.statement_rows(ix, claim, listed, note_id=me)
+    assert len(listed) == 1 and listed[0]["matched"] == "Theorem 2 in Note aa"
+    hit = ix.search(claim, 3, {"source": "notes", "kind": "statement"})[0]
+    assert "Theorem 2 in Note " in U.fmt_hit(hit).splitlines()[0]
+    ix.db.close()
+
+
+def test_statement_finds_do_not_push_note_rows_out_of_a_note_scans_top_ten(
+    tmp_path: Path,
+):
+    # 23 Dec: inserted after row 5, they dropped eval rows prior:5ea2afe1cc (rank 6) and prior:5b46d7780e (rank 10)
+    path = tmp_path / "u.sqlite"
+    b = U.Builder(path, log=lambda m: None)
+    claim = "quorvax blocks at low positions are pairwise distinct so p(L) is large"
+    note = record("notes", "n-aaaaaaaaaa", "internal", "note", title="N", text="P.")
+    b.insert(note)
+    for kid in children.make(note, children.md_pieces(f"**Theorem 2.** The {claim}.")):
+        b.insert(kid)
+    b.close()
+    ix = U.Index(path)
+    rows = [{"id": f"n-{i}"} for i in range(12)]
+    got = internal_prior.statement_rows(ix, claim, rows, 5, note_id="n-0123456789")
+    assert [r["id"] for r in got[:10]] == [r["id"] for r in rows[:10]]
+    assert got[10]["id"] == "n-aaaaaaaaaa"
+    assert internal_prior.statement_rows(ix, claim, rows, 5)[5]["id"] == "n-aaaaaaaaaa"
+    ix.db.close()
+
+
+def test_unified_prior_shows_an_oam_child_in_its_parent_once_and_filters_quotes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+):
+    # 23 Dec: oam statements came out as bare "Theorem 1" rows, one per child, and a quote held only by a child
+    # (cfts) did not count against its document
+    path = tmp_path / "u.sqlite"
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(path))
+    claim = "quorvax blocks at low positions are pairwise distinct so p(L) is large"
+    b = U.Builder(path, log=lambda m: None)
+    for name, extra in (("Clean", ""), ("Quoter", " as in n-0123456789")):
+        parent = record("oam", name, "work", "manuscript", title=name, text="Prose.")
+        b.insert(parent)
+        pieces = [(f"Theorem-{i}", "theorem", claim + extra) for i in (1, 2)]
+        for kid in children.make(parent, pieces):
+            b.insert(kid)
+    for i in range(40):
+        b.insert(record("corpus", f"F{i}", "work", "paper", title=f"F {i}", text="x y"))
+    b.close()
+
+    class Idx:
+        recs: list = []
+
+        def const_matches(self, consts):
+            return []
+
+    monkeypatch.setattr(corpus, "load", Idx)
+    rows = corpus.unified_prior(f"We prove that {claim}.", 20)[0]
+    ours = [r for r, _s, _w in rows if "#" in r["key"]]
+    assert sorted(r["key"].split("#")[0] for r in ours) == ["oam:Clean", "oam:Quoter"]
+    assert all(" in " in r["citation"] and "quorvax" in r["statement"] for r in ours)
+    got = corpus.unified_prior(f"We prove that {claim}.", 20, note_id="n-0123456789")[0]
+    assert [r["key"].split("#")[0] for r, _s, _w in got] == ["oam:Clean"]

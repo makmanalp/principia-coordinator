@@ -3,6 +3,7 @@ import subprocess
 import sys
 import threading
 import warnings
+from pathlib import Path
 
 from principia import paths, prior_sweep as ps
 
@@ -438,3 +439,16 @@ def test_state_saved_every_25_notes_not_per_note(tmp_path, monkeypatch):
     ps.sweep(since_last=True, state_path=tmp_path / "s.json", search=lambda *a, **k: {"notes": notes},
              body_fn=lambda nid: "x", prior_fn=fake_prior, now=1_700_000_300, min_score=20, progress=0, tsv_path=tmp_path / "c.tsv")
     assert calls == [25, 50, 60]
+
+
+def test_sweep_saves_each_notes_top_ids(tmp_path):
+    # Sorbet331 (23 Dec): no raw top lists were saved, so a before/after comparison of two sweeps was impossible
+    def prior_fn(text, n=8, min_sig=0):
+        rows = [({"citation": f"P{i}", "key": f"W{i}"}, 50.0 - i, ["claim"]) for i in range(12)]
+        return rows[:n], [], []
+
+    sp, tp = tmp_path / "s.json", tmp_path / "c.tsv"
+    ps.sweep(since_last=True, state_path=sp, search=search, body_fn=BODY.__getitem__, prior_fn=prior_fn,
+             now=1_700_000_300, min_score=99, tsv_path=tp, jargon=False)
+    lines = [json.loads(x) for x in Path(ps.top_path(tp)).read_text().splitlines()]
+    assert len(lines) == 3 and lines[0]["top"] == [f"W{i}" for i in range(10)]

@@ -400,6 +400,60 @@ def short_decimal_prefixes(digs, all_digs=()):
     return []
 
 
+STMT_CLAIMS = 8  # claim sentences of a text searched among the statement children
+STMT_NOTES, STMT_WORK = 3, 2  # statement-matched documents added after the note rows, per source (work/ Lean files are many)
+
+
+NOTE_KEEPS = 10  # scanning a note id: whole-note matches keep their first ten places (eval ranks 6 and 10 fell out, 23 Dec)
+
+
+def statement_rows(ix, text: str, rows: list, n: int = 5, note_id: str | None = None, author: str | None = None,
+                   before: str | None = None) -> list:
+    """`rows` (whole-note matches, order kept) plus the documents found by one of their statements (the #523 children of
+    notes and work/ files): one row per parent, "matched" = "<label> in <parent title>" and the child's "statement".
+    A note already listed is annotated instead. A document quoting `note_id` (or the note itself) is left out; with
+    `author` / `before` only notes by others dated earlier, as in earlier_u (work/ files carry no date)."""
+    from principia import corpus, unified, unified_parts
+
+    claims = (corpus.claims_of(text) or corpus.free_claims(text))[:STMT_CLAIMS]
+    drop = corpus.quoting_docs(ix, note_id) if note_id else set()
+    listed = {r["id"]: r for r in rows}
+    added: list = []
+    for source, keep in (("notes", STMT_NOTES), ("work", STMT_WORK)):
+        f = {"source": source, "kind": "statement"}  # a kind filter: no collapse into the parent here
+        if source == "notes":
+            f |= {k: v for k, v in (("not_author", author), ("before", before)) if v}
+        best: dict[str, dict] = {}
+        for cl in claims:
+            with unified_parts.route("prior"):
+                found = ix.search(cl, 20, f, qw=unified.PRIOR_QW)
+            for h in found:
+                parent = h.get("parent") or h["id"]
+                if parent != h["id"] and parent not in drop and (parent not in best or h["score"] > best[parent]["score"]):
+                    best[parent] = h
+        new = 0
+        for parent, h in sorted(best.items(), key=lambda kv: -kv[1]["score"]):
+            nid = parent.split(":", 1)[1]
+            matched = f"{h['title']} in {h.get('parent_title') or nid}"
+            extra = {"matched": matched, "statement": h.get("snippet") or ""}
+            if source == "notes" and nid in listed:
+                listed[nid].update(extra)
+            elif new < keep:
+                new += 1
+                row = ix.db.execute("SELECT title FROM records WHERE id=?", (parent,)).fetchone()
+                added.append({"id": nid, "title": row[0] if row else nid, "author": (h["authors"] or [""])[0],
+                            "date": h.get("date") or "", "score": h["score"], "cited": False, "consts": [], "phrases": [],
+                            **extra})
+    at = max(n, NOTE_KEEPS) if note_id else n
+    return rows[:at] + added + rows[at:]  # the first `at` whole-note rows keep their rank; statement finds follow
+
+
+def print_statement(r: dict, out) -> None:
+    if r.get("matched"):
+        out(f"        - matched statement: {r['matched']}")
+        out(f"          {r['statement'][:240]}")
+
+
 def earlier_u(ix, pages, text, date, author, n=5, exclude_id=None, pool=200, boiler=None):
     """earlier() on the unified index: best earlier notes by other authors (author/date filtered in the query)."""
     from principia import unified
@@ -563,6 +617,7 @@ def show_text(text, n=5, out=print, engine=None):
         return []
     try:
         rows = keep_close(earlier_u(ix, _SafePages(cache_dir()), text, None, None, max(n, KEEP_MAX)), n)
+        rows = statement_rows(ix, text, rows, n)
     finally:
         ix.close()
     out(f"in the project: (project notes by anyone, top {n}" +
@@ -573,6 +628,7 @@ def show_text(text, n=5, out=print, engine=None):
             out(f"        - shared constants: {', '.join(r['consts'][:6])}")
         if r["phrases"]:
             out(f"        - shared phrases: {'; '.join(r['phrases'][:4])}")
+        print_statement(r, out)
     if not rows:
         out("(none)")
     return rows
@@ -627,8 +683,9 @@ def show(nid, n=5, out=print, refresh=True, engine=None):
                 if not me:
                     out("earlier in project: (note not in the local cache; run ./p notes scan)")
                     return []
-                rows = earlier_u(ix, pages, me["title"] + "\n" + me["body"], me["date"], me["author"], max(n, KEEP_MAX), exclude_id=nid)
-                rows = keep_close(rows, n)
+                body = me["title"] + "\n" + me["body"]
+                rows = earlier_u(ix, pages, body, me["date"], me["author"], max(n, KEEP_MAX), exclude_id=nid)
+                rows = statement_rows(ix, body, keep_close(rows, n), n, note_id=nid, author=me["author"], before=me["date"])
             finally:
                 ix.close()
         else:
@@ -653,6 +710,7 @@ def show(nid, n=5, out=print, refresh=True, engine=None):
             out(f"        - shared constants: {', '.join(r['consts'][:6])}")
         if r["phrases"]:
             out(f"        - shared phrases: {'; '.join(r['phrases'][:4])}")
+        print_statement(r, out)
     if not rows:
         out("(none)")
     return rows

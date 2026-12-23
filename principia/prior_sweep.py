@@ -165,12 +165,17 @@ def apply_repeat(wins, best, sc, why, pin=False, k=None, fold=True):
     return sc, f"{why[:240]} {mark}", bool(fold)
 
 
-def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit_only=True, min_sig=0, boost=False):
+TOP_N = 10  # matches per note saved next to the sweep's TSV, so two sweeps can be compared row by row
+
+
+def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit_only=True, min_sig=0, boost=False,
+              top=None):
     """-> (score, best_paper, link, why, second_paper, second_score, pass).
 
     Two passes: the raw text, and the text with project terms swapped for outside terms (principia/jargon.py,
     from docs/ROSETTA.md); the better top score wins per note. pass is "raw" or "jargon"; when jargon wins, `why`
-    ends with the substitutions used. No substitution found: one pass only."""
+    ends with the substitutions used. No substitution found: one pass only.
+    top: a list that receives the winning pass's first TOP_N record ids (child ids included)."""
     from principia import corpus, unified
     base = prior_fn or ((lambda t, n: corpus.unified_prior(t, n, lit_only=lit_only, min_sig=min_sig)) if unified.engine() == "unified"
                         else (lambda t, n: corpus.prior(t, n, min_sig=min_sig)))
@@ -178,24 +183,27 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit
         from principia import ontopic as ot
 
         def fn(t, n):
-            rows, c, cl = base(t, 8)
+            rows, c, cl = base(t, max(8, n + 4))
             keep = [x for x in rows if not ot.off_sense_record(x[0]) and not ot.non_collatz_source(x[0])]
             if dropped is not None:
                 dropped.extend((x[0].get("citation", ""), corpus.link(x[0]), x[1]) for x in rows if x not in keep)
             return keep[:n], c, cl
     else:
         fn = base
-    rows, _consts, _claims = fn(text, 2)
+    k = 2 if top is None else TOP_N
+    rows, _consts, _claims = fn(text, k)
     won, subs = "raw", []
     if jargon:
         from principia import jargon as jg
         t2, subs = jg.translate(text)
         if subs:
-            rows2, _c, _cl = fn(t2, 2)
+            rows2, _c, _cl = fn(t2, k)
             if rows2 and (not rows or rows2[0][1] > rows[0][1]):
                 rows, won = rows2, "jargon"
     if not rows:
         return 0.0, "", "", "", "", 0.0, "raw"
+    if top is not None:
+        top.extend(str(x[0].get("key") or "") for x in rows[:TOP_N])
     r, sc, why = rows[0]
     s2 = rows[1] if len(rows) > 1 else None
     w = why[0] if why else ""
@@ -249,12 +257,17 @@ def append_rows(path, rows):
             f.write(tsv(rows).split("\n", 1)[1])
 
 
+def top_path(tsv_path):
+    return f"{tsv_path}.top{TOP_N}.jsonl"
+
+
 def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):  # sweep: min_sig and boosts are on
     """Fetch and rank one note (runs in a worker process when --workers > 1). -> result tuple, or the exception."""
     try:
         text = with_retry(body_fn or fetch_body, n["id"], **retry)
-        drop = []
-        return rank_note(text, prior_fn, jargon, ontopic, drop, lit_only, min_sig=MIN_SIG, boost=True) + (drop, is_pin(text))
+        drop, top = [], []
+        out = rank_note(text, prior_fn, jargon, ontopic, drop, lit_only, min_sig=MIN_SIG, boost=True, top=top)
+        return out + (drop, is_pin(text), top)
     except Exception as e:  # noqa: BLE001
         return e
 
@@ -303,7 +316,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
             try:
                 if isinstance(res, Exception):
                     raise res
-                sc, best, lnk, why, second, sc2, won, drop, pin = res
+                sc, best, lnk, why, second, sc2, won, drop, pin, top = res
                 if dropped is not None:
                     dropped.extend(drop)
             except Exception as e:  # noqa: BLE001
@@ -314,6 +327,9 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
                     sc, why, _ = apply_repeat(wins, best, sc, why, pin)
                 scores.append(sc)
                 done.add(n["id"])
+                if tsv_path:  # every ranked note, over the threshold or not
+                    with open(top_path(tsv_path), "a") as f:
+                        f.write(json.dumps({"note": n["id"], "pass": won, "top": top}) + "\n")
                 if sc >= min_score:
                     row = dict(note=n["id"], author=n.get("author") or "", title=(n.get("title") or "")[:120],
                                score=round(sc, 1), best_paper=best[:140], link=lnk, why=why[:300],
