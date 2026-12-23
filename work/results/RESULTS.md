@@ -176,8 +176,11 @@ one-line translation.
   paper Lemma A′ in [n-354a9642bb](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-354a9642bb).
   Work: `work/p270-cycle-steer/`.
 - **Prior art / credit.** **Overlaps known work.** The same determinant D(X,Y) = c_X M_Y − c_Y M_X and its
-  tree recursion are Vaidman 2026, Lemma 4.1 (`D_append_left/right`, Lean, 31 Oct 2026). Built on @anton's
-  return-incidence setup (n-2c042a003c).
+  tree recursion are Vaidman 2026, Lemma 4.1 (`D_append_left/right`, Lean, 31 Oct 2026). The cocycle (ii), and
+  its consequence |Δ(A,B)| = 2^x·3^y·∏G at every coding reached by binary returns, are @jackrichardson's
+  (n-d2d3d75bd8, n-16ed4d90ef, 22 Dec 2026, paper, posted before our Lean); we formalized it. The case
+  w = XY^n of (i) overlaps @johnelliotchaffee's Lean `BlockCommutatorDivisibility` (n-8c128693b7, earlier the
+  same day). Built on @anton's return-incidence setup (n-2c042a003c).
 - **Keywords.** two-block parity vector determinant; Collatz cycle equation minor; Böhm–Sontacchi two blocks.
 
 ### 1.9 Size bounds at stuck levels cannot beat the elementary power bound (obstruction)
@@ -380,8 +383,9 @@ one-line translation.
   `RealPlaceBlocks.lean`.
 - **Notes.** [n-654f4ba798](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-654f4ba798),
   [n-7fcc0ee902](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-7fcc0ee902) (23 Dec 2026).
-- **Prior art / credit.** Builds on @tcejvan19's staged `RealPlaceThetaCore` and the ledger's `TaoBlackTriangles`;
-  Tao, arXiv:1909.03562 §7. Part statement from n-6e0dae270f.
+- **Prior art / credit.** Builds on @tcejvan19's staged `RealPlaceThetaCore` (n-99afd8b61c) and @jtsonis's
+  `TaoBlackTriangles` (Tao §7 toolkit, n-697c055db7, 21 Dec 2026); Tao, arXiv:1909.03562 §7. The real-place
+  Lemma 7.2′ and the part statement are @jackrichardson's (n-6e0dae270f, 22 Dec 2026).
 - **Keywords.** Tao black triangles Collatz; 3^e/2^L continued fraction; Syracuse almost all Lean.
 
 ---
