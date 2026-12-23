@@ -1,0 +1,11 @@
+438 control cycles with K >= 2: bound (1) in world form violated on 0; read with d = 1 it fails on 6; least margin (margin, d, m, K, P, r) = (3.415, 5, 23, 3, 5, 1); cycles having a zero-displacement optimal alignment: 238
+template control (8,5): d has 4 bits, least cost r = 1 (Delta = -1); margin of (1) in world d = 3.98 of K log2(3)/r = 7.9; with d = 1: 0.28
+template control (65,41): d has 59 bits, least cost r = 1 (Delta = -1); margin of (1) in world d = 6.96 of K log2(3)/r = 65.0; with d = 1: -51.59
+template control (485,306): d has 476 bits, least cost r = 1 (Delta = -1); margin of (1) in world d = 9.84 of K log2(3)/r = 485.0; with d = 1: -465.22
+eq. (5): 8*S_34 + 8 = 86482683.14473338  (46/5)*S_82 + 8 = 3.972206508542211e+17
+neighbours 85137581/53715833 < beta < 102225496/64497107: det = 1, order ok = True, b + D = 118212940, B (C - D beta) ln 2 = 75.03
+neighbours 423372672964960618/267118416222671843 < beta < 206745572560704147/130441933147714940: det = 1, order ok = True, b + D = 397560349370386783, B (C - D beta) ln 2 = 529.28
+eq. (6) at K = 190537, r = 523: 1.5849 K = 301982, r (r + log2 K + 35) = 301007 -> excluded
+eq. (6) at K = 190537, r = 524: 1.5849 K = 301982, r (r + log2 K + 35) = 302107 -> not excluded
+eq. (6) at K = 72057431991, r = 337700: 1.5849 K = 1.14204e+11, r (r + log2 K + 338) = 1.14168e+11 -> excluded
+eq. (6) at K = 72057431991, r = 337701: 1.5849 K = 1.14204e+11, r (r + log2 K + 338) = 1.14168e+11 -> excluded
