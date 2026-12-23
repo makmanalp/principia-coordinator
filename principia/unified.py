@@ -68,7 +68,7 @@ def _tune():
         k, _, v = kv.partition("=")
         if k.strip() in ("QW", "BODY_CAP", "W_BODY", "W_TITLE", "W_TEXT", "W_STMT", "W_TAGS", "FLAG_PENALTY", "CLAIM_W", "STATUS_K", "LEAN_INTENT", "HQ_K", "PRIOR_QW", "PR_SHARE", "DEC_BONUS", "STMT_FTS_MAX", "TEMPLATE_W", "PA_CAP", "PA_TOP", "LOWTRUST_NEAR", "COORD", "RRF_K", "RRF_QW", "RRF_REL", "FRINGE_W") and v:
             globals()[k.strip()] = int(v) if k.strip() in ("STMT_FTS_MAX", "PA_CAP", "PA_TOP") else float(v)
-LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "parts", "missing", "fringe", "library")
+LOCAL_SOURCES = ("corpus", "stacks", "aac", "fc", "oam", "fm", "sc", "md", "atlas", "ccc", "pa", "reservoir", "rst", "erd", "oeis", "github", "parts", "missing", "fringe", "library")
 STUB_SOURCES = ("parts", "missing")  # metadata-only graph nodes: in no search table, hidden from results unless asked for
 INTERNAL = ("notes", "work")
 WORK_SKIP = ("data", "library", "kg/raw", "corpus/__pycache__")
@@ -720,7 +720,7 @@ def norm_target(dst):
 
 def _parent(rec):
     for l in rec.get("links") or []:
-        if rec["source"] == "corpus" and l["rel"] == "part_of":
+        if rec["source"] in ("corpus", "github") and l["rel"] == "part_of":
             return l["target"]
         if rec["source"] == "stacks" and l["rel"] == "formalizes":
             return l["target"]
@@ -935,6 +935,10 @@ class Builder:
             from principia import erdosai
 
             return list(erdosai.records())
+        if name == "github":  # docs of math repos found by ghpoll (principia/ghdocs.py); text stays local
+            from principia import ghdocs
+
+            return list(ghdocs.records())
         if name == "parts":  # harness parts as stub records, from the local cache (principia/partstubs.py)
             from principia import partstubs
 
@@ -986,6 +990,8 @@ class Builder:
                 self.insert(r, st[:STMT_FTS_MAX] if name == "corpus" else st, st if name == "corpus" else "")
             if name == "corpus":
                 nb = self.corpus_bodies(recs)
+            if name == "github":
+                nb = self.github_bodies(recs)
             self.db.execute("INSERT OR REPLACE INTO srcsig VALUES(?,?,?,?,?)",
                             (name, sig, len(recs), time.strftime("%Y-%m-%d %H:%M"), round(time.time() - t0, 1)))
             self.db.commit()
@@ -996,6 +1002,21 @@ class Builder:
                 self.db.commit()
             changed = False
         return dict(source=name, ok=True, records=len(recs), changed=changed, chunks=nb, seconds=round(time.time() - t0, 1))
+
+    def github_bodies(self, recs):
+        """The part of each repo doc past what its fts row holds, as body chunks; vanished files' chunks dropped."""
+        want = {r["extra"]["doc_path"]: r["id"] for r in recs if r["kind"] == "work"}
+        for (p,) in self.db.execute("SELECT path FROM files WHERE rid LIKE 'github:%'").fetchall():
+            if p not in want:
+                self.drop_body(p)
+        n = 0
+        for p, rid in want.items():
+            self.drop_body(p)  # the record was just re-inserted: chunk again
+            added = self.add_body(rid, p, TEXT_MAX)
+            if added:
+                self.db.execute("UPDATE records SET has_body=1 WHERE id=?", (rid,))
+            n += added
+        return n
 
     @staticmethod
     def link_stacks(recs, stmts):
@@ -2083,7 +2104,7 @@ def main(argv=None):
     ap.add_argument("--rebuild", action="store_true", help="reingest every source")
     ap.add_argument("--parts", action="store_true", help="also build the partitioned per-population tables (implies --rebuild; "
                     "searched with PRINCIPIA_INDEX=v2, see docs/LIT-SEARCH.md)")
-    ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,atlas,ccc,pa,reservoir,notes,work)")
+    ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,atlas,ccc,pa,reservoir,github,notes,work)")
     ap.add_argument("--stats", action="store_true", help="record counts by source/kind, chunks, same_as groups (default)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--export-public", metavar="OUT.jsonl.gz", help="write the public snapshot (principia/unified_export.py)")

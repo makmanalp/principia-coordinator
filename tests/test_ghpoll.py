@@ -254,3 +254,78 @@ def test_cli_json_and_text(
     text = capsys.readouterr().out
     assert BIG in text and "lean 200+" in text
     assert ghpoll.main(["--since", "yesterday"]) == 2
+
+
+class PagedGh:
+    """`api search/repositories` over a fixed set of repos, honouring the pushed: range, pages and the result cap."""
+
+    def __init__(self, repos: list[dict[str, Any]], cap: int = 1000) -> None:
+        self.repos, self.cap = repos, cap
+        self.queries: list[str] = []
+
+    def __call__(self, args: list[str]) -> str:
+        fields = dict(a.split("=", 1) for a in args if "=" in a)
+        q = fields["q"].split("pushed:", 1)[1]
+        self.queries.append(q)
+        if q.startswith(">="):
+            lo, hi = q[2:], "9999"
+        else:
+            lo, hi = q.split("..")
+        hi = hi if "T" in hi else hi + "T23:59:59Z"
+        hits = [r for r in self.repos if lo <= r["pushed_at"] <= hi]
+        page, per = int(fields["page"]), int(fields["per_page"])
+        items = hits[: self.cap][(page - 1) * per : page * per]
+        return json.dumps({"total_count": len(hits), "items": items})
+
+
+def _repos(n: int, days: int) -> list[dict[str, Any]]:
+    return [
+        {
+            "full_name": f"u/collatz-{i}",
+            "pushed_at": f"2026-12-{1 + i % days:02d}T{i % 24:02d}:00:00Z",
+        }
+        for i in range(n)
+    ]
+
+
+def test_search_reads_every_page() -> None:
+    """The miss of 23 Dec: one page of 30 newest repos, so a repo ranked 18th of its window was never seen."""
+    gh = PagedGh(_repos(140, 5))
+    got = ghpoll.search_repos(gh, "collatz", "2026-12-01", nosleep)
+    assert {r["full_name"] for r in got} == {f"u/collatz-{i}" for i in range(140)}
+    assert len(gh.queries) == 2  # the second page holds 40 of them
+
+
+def test_search_splits_a_window_over_the_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ghpoll, "SEARCH_CAP", 100)
+    gh = PagedGh(_repos(300, 6), cap=100)
+    notes: list[str] = []
+    got = ghpoll.search_repos(
+        gh, "collatz", "2026-12-01", nosleep, until="2026-12-06", notes=notes
+    )
+    assert len(got) == 300 and not notes
+    assert "2026-12-01..2026-12-06" in gh.queries
+    assert any(q != "2026-12-01..2026-12-06" for q in gh.queries)
+
+
+def test_search_waits_out_a_spent_budget() -> None:
+    gh = PagedGh(_repos(3, 1))
+    fails = [_lit_unavailable("spent", "rate-limited")]
+    slept: list[float] = []
+
+    def call(args: list[str]) -> str:
+        if fails:
+            raise fails.pop()
+        return gh(args)
+
+    assert len(ghpoll.search_repos(call, "collatz", "2026-12-01", slept.append)) == 3
+    assert slept[0] == ghpoll.RATE_WAIT
+
+
+def test_repos_beyond_limit_stay_pending(tmp_path: Path) -> None:
+    first = run(tmp_path, limit=1, since="2026-12-01")
+    state = ghpoll.load_state(tmp_path / "gp")
+    assert len(first["repos"]) == 1 and state["pending"]
+    second = run(tmp_path, since="2026-12-23")
+    assert set(state["pending"]) <= {r["full_name"] for r in second["repos"]}
+    assert not ghpoll.load_state(tmp_path / "gp")["pending"]

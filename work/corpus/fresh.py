@@ -378,12 +378,16 @@ def run_oeis(col,src):
     src.calls=res['calls']; src.hits=len(res['new'])
     print('  oeis:',oeisidx.describe(res),file=sys.stderr)
 def run_ghpoll(col,src):
-    """GitHub repos about Collatz (principia/ghpoll.py): new or updated since the last run, ranked; hits = repos reported. Not added to the index."""
+    """GitHub repos about Collatz (principia/ghpoll.py): new or updated since the last run, ranked; hits = repos reported. Docs of math repos go to the index (ghdocs.py)."""
     from principia import ghpoll
     try: res=ghpoll.run()  # own seen list and last-run date, not fresh.py's since
     except Exception as e: src.fail('timeout' if 'time' in str(e).lower() else 'error: '+str(e)[:80]); return
     src.hits=len(res['repos'])
     print('  ghpoll:',ghpoll.describe(res),file=sys.stderr)
+    from principia import ghdocs
+    try: docs=ghdocs.sync()  # docs of math repos for the search index (source github)
+    except Exception as e: src.errs.append('ghdocs: '+str(e)[:80]); return
+    print(' ',ghdocs.describe(docs),file=sys.stderr)
 RUNNERS={'hex':run_hex,'ghpoll':run_ghpoll,'erd':run_erd,'oeis':run_oeis,'rst':run_rst,'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
 def record_added(path,keys,today):
     """added.tsv: key<TAB>first-seen date (NEW.md groups by it); keys = doi / arXiv id / OpenAlex id."""

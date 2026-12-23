@@ -150,5 +150,5 @@ def test_suite_never_sees_the_real_data_root(tmp_path):
     """19 Dec: test_lean (patching only paths.LOG) overwrote the main checkout's real lean index through the data root.
     Every test gets a private data root (tests/conftest.py), so no cache or index path can reach real data."""
     for name in paths.REGISTRY:
-        if name not in ("index", "cards"):  # sparse: this checkout's tracked files (the suite points the index at a nonexistent one)
+        if paths.REGISTRY[name][2] != "sparse":  # sparse entries (index, cards, viz_ideas) resolve to this checkout's tracked files by design
             assert str(paths.data_path(name, quiet=True)).startswith(str(tmp_path)), name

@@ -80,6 +80,7 @@ LICENCES = {
                 attribution="erdosproblems.ai / plasma-ai/erdos, Creative Commons Attribution 4.0 International; pages shortened and re-keyed",
                 content="Collatz-relevant library cards, problem pages and claim pages (text capped at 12,000 characters)"),
     "md": dict(licence="no stated licence", content="none (metadata only)"),
+    "github": dict(licence="each repository's own", content="none: repository, file path, title (first heading) and link only"),
     "pa": dict(licence="no stated licence", content="none (metadata only)"),
     "ccc": dict(licence="no stated licence", content="none (metadata only)"),
     "atlas": dict(licence="no licence file yet; indexed with the author's permission", url="https://github.com/PrincipiaMathOrg/collatz-approach-rating",
@@ -259,6 +260,8 @@ def public_record(row, links, key_terms=None, cidmap=None):
         return None  # corpus statements from full text (and anything else marked local_only)
     if src == "corpus" and kind != "work":
         return None
+    if src == "github" and EMAIL.search(rid):
+        return None  # a repo file name that reads as an email address (id and url would carry it)
     if src == "work" and not work_public(rid.split(":", 1)[1]):
         return None
     extra = {k: v for k, v in json.loads(row["extra"] or "{}").items() if k in EXTRA_OK and v not in (None, "", [], {})}

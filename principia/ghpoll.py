@@ -1,11 +1,13 @@
 """Nightly GitHub poll (#370): new or updated repos about Collatz / 3x+1 / Syracuse, ranked, metadata only.
 
 Repos are DATA: we never clone, build or run anything. Per repo we read the repository record, the file tree
-(count of .lean files, capped) and the README (length, DOI / arXiv links) through the authenticated `gh` CLI, inside
+(count of .lean files, capped; count of markdown/tex docs) and the README (length, DOI / arXiv links) through the authenticated `gh` CLI, inside
 the shared GitHub budget (`principia.lit.gh_call`). A seen list (<lit cache>/ghpoll/seen.json, gitignored) makes later
-runs report only repos that are new or whose `pushed_at` changed. Candidates are not added to the search index.
+runs report only repos that are new or whose `pushed_at` changed; repos beyond --limit are kept as pending.
+Searches page through every result and split a window with more than 1000 (the API cap) into date slices.
+`--docs` / `--backfill` also fetch the markdown/tex docs of math repos for the search index (principia/ghdocs.py).
 
-    ./p lit ghpoll [--since YYYY-MM-DD] [--limit N] [--json] [--all] [--no-record]
+    ./p lit ghpoll [--since YYYY-MM-DD] [--backfill YYYY-MM-DD] [--docs] [--limit N] [--json] [--all] [--no-record]
 """
 
 import argparse
@@ -20,10 +22,20 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from principia import ghdocs
+
 TERMS = ("collatz", '"3x+1"', "syracuse")
 LEAN_CAP = 200  # .lean files counted per repo at most
-DEFAULT_LIMIT = 30  # repos looked at per run
-PER_PAGE = 30
+DEFAULT_LIMIT = (
+    200  # repos looked at per run (two core calls each); the rest wait as pending
+)
+PER_PAGE = 100
+SEARCH_CAP = 1000  # the search API returns at most this many results per query
+SEARCH_PACE = 2.0  # search bucket: 30/min
+RATE_RETRIES, RATE_WAIT = (
+    6,
+    20.0,
+)  # a spent search budget (others share it) is waited out
 DOI_RE = re.compile(r"\b10\.\d{4,9}/[^\s\"'`<>\]}*]+", re.I)
 ARXIV_RE = re.compile(
     r"arxiv(?:\.org/(?:abs|pdf)/|:\s*)(\d{4}\.\d{4,5}|[a-z\-]+(?:\.[A-Z]{2})?/\d{7})",
@@ -137,29 +149,89 @@ def _json(raw: str) -> Any:
         return None
 
 
+def _qualifier(lo: datetime.datetime, hi: datetime.datetime) -> str:
+    """`pushed:` range for lo..hi (inclusive): dates when both sit on day borders, else timestamps."""
+    if lo.time() == datetime.time(0) and hi.time() == datetime.time(23, 59, 59):
+        return f"pushed:{lo.date().isoformat()}..{hi.date().isoformat()}"
+    return f"pushed:{lo:%Y-%m-%dT%H:%M:%SZ}..{hi:%Y-%m-%dT%H:%M:%SZ}"
+
+
+def _split(
+    lo: datetime.datetime, hi: datetime.datetime
+) -> tuple[datetime.datetime, datetime.datetime]:
+    """(end of the first half, start of the second): on a day border while the window spans several days."""
+    days = (hi.date() - lo.date()).days
+    if days:
+        mid = datetime.datetime.combine(
+            lo.date() + datetime.timedelta(days=(days + 1) // 2), datetime.time(0)
+        )
+    else:
+        mid = lo + datetime.timedelta(seconds=int((hi - lo).total_seconds()) // 2)
+    return mid - datetime.timedelta(seconds=1), mid
+
+
+def _search_page(
+    call: GhCall, q: str, page: int, sleep: Callable[[float], None]
+) -> dict[str, Any]:
+    args = ["api", "-X", "GET", "search/repositories", "-f", f"q={q}"]
+    for f in (f"per_page={PER_PAGE}", f"page={page}", "sort=updated", "order=desc"):
+        args += ["-f", f]
+    for attempt in range(RATE_RETRIES):
+        try:
+            d = _json(call(args))
+            break
+        except _lit().Unavailable as e:
+            if e.code != "rate-limited" or attempt == RATE_RETRIES - 1:
+                raise
+            sleep(RATE_WAIT)
+    sleep(SEARCH_PACE)
+    return d if isinstance(d, dict) else {}
+
+
 def search_repos(
-    call: GhCall, term: str, since: str, sleep: Callable[[float], None]
+    call: GhCall,
+    term: str,
+    since: str,
+    sleep: Callable[[float], None],
+    until: str | None = None,
+    notes: list[str] | None = None,
 ) -> list[Repo]:
-    """Repositories matching `term` pushed since `since` (a push covers a fresh creation), newest first."""
-    q = f"{term} pushed:>={since}"
-    args = [
-        "api",
-        "-X",
-        "GET",
-        "search/repositories",
-        "-f",
-        f"q={q}",
-        "-f",
-        f"per_page={PER_PAGE}",
-        "-f",
-        "sort=updated",
-        "-f",
-        "order=desc",
+    """Every repository matching `term` pushed in since..until (a push covers a fresh creation). All pages are read;
+    a window over SEARCH_CAP results is split in two until it fits."""
+    lo = datetime.datetime.combine(datetime.date.fromisoformat(since), datetime.time(0))
+    last = (
+        datetime.date.fromisoformat(until)
+        if until
+        else datetime.datetime.now(datetime.timezone.utc).date()
+        + datetime.timedelta(days=1)
+    )
+    hi = datetime.datetime.combine(max(last, lo.date()), datetime.time(23, 59, 59))
+    found: dict[str, Repo] = {}
+    todo: list[tuple[datetime.datetime, datetime.datetime, str]] = [
+        (lo, hi, _qualifier(lo, hi) if until else f"pushed:>={since}")
     ]
-    d = _json(call(args))
-    sleep(2.0)
-    items = d.get("items") if isinstance(d, dict) else None
-    return [i for i in items or [] if isinstance(i, dict) and i.get("full_name")]
+    while todo:
+        a, b, qualifier = todo.pop()
+        q = f"{term} {qualifier}"
+        d = _search_page(call, q, 1, sleep)
+        total = int(d.get("total_count") or 0)
+        if total > SEARCH_CAP and (b - a).total_seconds() > 60:
+            end, start = _split(a, b)
+            todo += [(start, b, _qualifier(start, b)), (a, end, _qualifier(a, end))]
+            continue
+        if total > SEARCH_CAP and notes is not None:
+            notes.append(f"{q}: {total} results, only {SEARCH_CAP} readable")
+        page = 1
+        while True:
+            items = d.get("items") or []
+            for i in items:
+                if isinstance(i, dict) and i.get("full_name"):
+                    found.setdefault(i["full_name"], i)
+            if len(items) < PER_PAGE or page * PER_PAGE >= min(total, SEARCH_CAP):
+                break
+            page += 1
+            d = _search_page(call, q, page, sleep)
+    return list(found.values())
 
 
 def search_lean_code(
@@ -222,10 +294,11 @@ def _soft(call: GhCall, args: list[str]) -> Any:
 def enrich(call: GhCall, r: Repo) -> None:
     """Fill lean_files, readme_len and papers from the tree and README APIs (two core calls). Errors leave zeros."""
     name = r["full_name"]
-    r.update(lean_files=0, lean_capped=False, readme_len=0, papers=[])
+    r.update(lean_files=0, lean_capped=False, readme_len=0, papers=[], doc_files=0)
     tree = _soft(call, ["api", f"repos/{name}/git/trees/HEAD?recursive=1"])
     if isinstance(tree, dict):
         r["lean_files"], r["lean_capped"] = count_lean(tree)
+        r["doc_files"] = len(ghdocs.select(tree))
     rd = _soft(call, ["api", f"repos/{name}/readme"])
     if isinstance(rd, dict) and isinstance(rd.get("content"), str):
         try:
@@ -244,10 +317,14 @@ def poll(
     limit: int = DEFAULT_LIMIT,
     sleep: Callable[[float], None] = time.sleep,
     include_seen: bool = False,
+    pending: dict[str, Repo] | None = None,
+    days: list[str] | None = None,
 ) -> tuple[list[Repo], list[str]]:
-    """-> (new or updated repos ranked by score, notes). Stops politely on the first budget error."""
+    """-> (new or updated repos ranked by score, notes). Stops politely on the first budget error.
+    `pending` (updated in place) holds candidates an earlier run had no room for; `days` searches day by day."""
     notes: list[str] = []
-    cands: dict[str, Repo] = {}
+    pending = {} if pending is None else pending
+    cands: dict[str, Repo] = {n: dict(r) for n, r in pending.items()}
     unavailable = _lit().Unavailable
 
     def fresh(rec: Repo) -> bool:
@@ -256,9 +333,16 @@ def poll(
 
     try:
         for term in TERMS:
-            for it in search_repos(call, term, since, sleep):
-                rec = cands.setdefault(it["full_name"], repo_record(it, []))
-                rec["found_by"].append("repo:" + term.strip('"'))
+            for day in days or [None]:
+                for it in search_repos(
+                    call, term, day or since, sleep, until=day, notes=notes
+                ):
+                    rec = cands.get(it["full_name"])
+                    new = repo_record(it, rec["found_by"] if rec else [])
+                    cands[it["full_name"]] = new
+                    tag = "repo:" + term.strip('"')
+                    if tag not in new["found_by"]:
+                        new["found_by"].append(tag)
         for nm in search_lean_code(call, sleep):
             if nm not in cands:
                 it = _soft(call, ["api", f"repos/{nm}"])
@@ -274,7 +358,8 @@ def poll(
         notes.append(
             f"{len(todo) - limit} candidates beyond --limit {limit} left for the next run"
         )
-        todo = todo[:limit]
+    rest = {c["full_name"]: c for c in todo[limit:]}
+    todo = todo[:limit]
     out: list[Repo] = []
     for rec in todo:
         try:
@@ -283,6 +368,9 @@ def poll(
             notes.append(f"stopped early: {e}")
             break
         out.append(rec)
+    rest.update({c["full_name"]: c for c in todo[len(out) :]})
+    pending.clear()
+    pending.update(rest)
     out.sort(key=lambda c: (-c["score"], c["full_name"]))
     return out, notes
 
@@ -300,13 +388,30 @@ def run(
     record: bool = True,
     include_seen: bool = False,
     sleep: Callable[[float], None] = time.sleep,
+    backfill: str | None = None,
 ) -> dict[str, Any]:
     today = today or datetime.date.today()
     sdir = sdir or state_dir()
     st = load_state(sdir)
-    since = since or default_since(st, today)
+    since = backfill or since or default_since(st, today)
+    days = None
+    if backfill:
+        first = datetime.date.fromisoformat(backfill)
+        days = [
+            (first + datetime.timedelta(days=i)).isoformat()
+            for i in range((today - first).days + 1)
+        ]
+        limit = 10**9
+    pending = dict(st.get("pending") or {})
     repos, notes = poll(
-        call or default_call, since, st["repos"], limit, sleep, include_seen
+        call or default_call,
+        since,
+        st["repos"],
+        limit,
+        sleep,
+        include_seen,
+        pending,
+        days,
     )
     res = {"since": since, "date": today.isoformat(), "repos": repos, "notes": notes}
     if record:
@@ -315,7 +420,9 @@ def run(
                 "pushed_at": r["pushed_at"],
                 "seen": today.isoformat(),
                 "score": r["score"],
+                "doc_files": r["doc_files"],
             }
+        st["pending"] = pending
         if not any(n.startswith("stopped early") for n in notes):
             st["last_run"] = today.isoformat()
         save_state(sdir, st)
@@ -348,7 +455,7 @@ def digest_section(res: dict[str, Any] | None, top: int = 10) -> list[str]:
         "## New GitHub repos",
         "",
         f"Polled {res.get('date', '?')} (since {res.get('since', '?')}); top {min(top, len(res['repos']))} of {len(res['repos'])} by a noise score "
-        "(Lean files, paper links, README length, stars). Mostly noise; unvetted, not in the index.",
+        "(Lean files, paper links, README length, stars). Mostly noise; unvetted.",
         "",
     ]
     for r in res["repos"][:top]:
@@ -385,6 +492,16 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_LIMIT,
         help="repos examined per run (default %(default)s)",
     )
+    ap.add_argument(
+        "--backfill",
+        metavar="YYYY-MM-DD",
+        help="search day by day since this date, examine everything, then fetch docs",
+    )
+    ap.add_argument(
+        "--docs",
+        action="store_true",
+        help="fetch markdown/tex docs of math repos for the search index (principia/ghdocs.py)",
+    )
     ap.add_argument("--json", action="store_true")
     ap.add_argument(
         "--all", action="store_true", help="also list repos already on the seen list"
@@ -393,10 +510,26 @@ def main(argv: list[str] | None = None) -> int:
         "--no-record", action="store_true", help="do not update the seen list"
     )
     a = ap.parse_args(argv)
-    if a.since and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", a.since):
-        print("--since wants YYYY-MM-DD", file=sys.stderr)
-        return 2
-    res = run(a.since, a.limit, record=not a.no_record, include_seen=a.all)
+    for flag, value in (("--since", a.since), ("--backfill", a.backfill)):
+        if value and not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+            print(f"{flag} wants YYYY-MM-DD", file=sys.stderr)
+            return 2
+    res = run(
+        a.since,
+        a.limit,
+        record=not a.no_record,
+        include_seen=a.all,
+        backfill=a.backfill,
+    )
+    if (a.docs or a.backfill) and not a.no_record:
+        print(
+            ghdocs.describe(
+                ghdocs.sync(
+                    cap=10**9 if a.backfill else ghdocs.MAX_REPOS,
+                    say=lambda m: print(m, file=sys.stderr, flush=True),
+                )
+            )
+        )
     if a.json:
         print(json.dumps(res, indent=1))
         return 0

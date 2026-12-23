@@ -1,0 +1,2 @@
+# Repos whose docs are always indexed (source `github`, principia/ghdocs.py), one OWNER/REPO per line.
+samarthpusalkar/collatz-effort  # prior art we missed (our Theorem 2 = its Theorem 24.1(a))

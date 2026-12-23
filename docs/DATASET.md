@@ -52,6 +52,7 @@ Counts are from the 18 Dec 2026 snapshot (113,129 records). The manifest has the
 | `sc` | 590 | solved-conjectures entries | entry summaries | MIT |
 | `ccc` | 430 | ccchallenge papers and their formalisation status | none | no stated licence |
 | `md` | 159 | mathdiscoveries.org AI-generated, Lean-backed results | none | no stated licence |
+| `github` | (see manifest) | markdown / TeX docs of Collatz repositories on GitHub (`principia/ghdocs.py`) | none: repository, file path, title (first heading), link | each repository's own |
 | `aac` | 142 | Alpöge–Anonymous–Claude Lean results, as our own paraphrase cards | card text | this repo |
 | `parts` | (see manifest, ~8.3k) | Principia harness parts (lean-…, m-…, think-…) as stubs: title, status, track, route, dates, holder handle, links | none: stub records only | Principia project parts (public list) |
 | `fringe` | (see manifest; the HF card's configs table has the count) | corpus fringe tier (#260): papers one citation hop from the Collatz literature or from seed papers of a neighbouring line, ranked below core in search; `extra.tier` `fringe`, `extra.fringe_of` (the core papers or seeds it links to), `extra.fringe_reason` | abstracts (OpenAlex), on the corpus source's terms | metadata and abstracts from OpenAlex (metadata CC0) |
@@ -371,7 +372,7 @@ The card also links each config's schema and `prefixes.json`; Croissant and colu
 
 - Corpus titles are citation strings ("Author (year) Title. Venue"), not clean titles, and corpus records have no separate `authors`.
   Author lists ship for notes, ccc and md.
-- Metadata-only sources (stacks, notes, md, pa, ccc, reservoir) can be searched only by title, tags and ids in the snapshot. A clone
+- Metadata-only sources (stacks, notes, md, pa, ccc, reservoir, github) can be searched only by title, tags and ids in the snapshot. A clone
   with local data searches more.
 - Without extracted statements and paper bodies, the snapshot ranks a little worse than the full local index (tools/lit_eval.py, 17 Dec:
   corpus hit@1 0.57 vs 0.69; local MRR equal).
