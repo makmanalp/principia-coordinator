@@ -112,6 +112,25 @@ K["spend_early"] = usd(sum(d["usd"] for d in D["days"] if d["day"] <= "2026-12-1
 K["spend_late"] = usd(sum(d["usd"] for d in late))
 K["upc_early"] = usd(sum(d["usd"] for d in D["days"] if d["day"] <= "2026-12-11") / K["cites_early"])
 K["upc_late"] = usd(sum(d["usd"] for d in late) / K["cites_late"])
+K["nlate"] = str(len(late))
+
+
+def cmp(a, b, a_name, b_name):
+    """plain comparison of two costs per citation: 'about level' within 20%, else which one spent how much of the other"""
+    if not a or not b:
+        return "not comparable"
+    r = a / b
+    if 1 / 1.2 <= r <= 1.2:
+        return "about level"
+    lo, hi = (a_name, b_name) if r < 1 else (b_name, a_name)
+    return f"{lo} cheaper, at {min(r, 1 / r):.0%} of {hi}'s cost per citation"
+
+
+CR = KG["critic_by_model"]
+K["cr_model_cmp"] = cmp(CR["Opus"]["usd_per_cite"], CR["Fable"]["usd_per_cite"], "Opus", "Fable")
+K["cr_res_cmp"] = cmp(KG["by_task"]["Critic / replay"]["usd_per_cite"], KG["by_task"]["Research (new maths)"]["usd_per_cite"],
+                      "critic and replay", "new research")
+K["top_syn_teams_txt"] = f'{K["top_syn_teams"]} other team' + ("" if K["top_syn_teams"] == 1 else "s")
 
 src = open(os.path.join(HERE, "index.src.html")).read()
 
