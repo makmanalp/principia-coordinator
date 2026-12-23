@@ -1,6 +1,6 @@
 # #501 L6 after p336 (Pandoro336, 22 Dec 2026)
 
-Submitted landing `Collatz/Community/Ledger/HartLeafWindowSum.lean` (check 888ad66a6fd344aeb443dabfa838f4ca;
+Landed `Collatz/Community/Ledger/HartLeafWindowSum.lean` (check 888ad66a6fd344aeb443dabfa838f4ca;
 upload sha c69be6e8...). Local check: Mathlib-only mock (Mock.lean in scratch), no errors.
 
 Contents (namespace CollatzConjecture.AffineCriterion):

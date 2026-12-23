@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collatz cycle in dots: the 114-billion-step shape</title>
+<meta name="claude:search" content="An interactive picture of a hypothetical Collatz cycle drawn as black and small dots around a circle, at true scale with 114 billion positions. Zoom from the whole ring down to single dots computed exactly, play with small cycles by moving dots, and put a short window under a magnifier to see one integer forced. A results panel with a survival chart shows what has been ruled out at this one shape.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#8a8a8a,#8c8c8c);--soft:light-dark(#f2f2f2,#1a1a1a);--line:light-dark(#dcdcdc,#2c2c2c);--red:light-dark(#e4002b,#ff4060)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Archivo","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{border-top:10px solid var(--ink)}
+#ex13{white-space:nowrap;color:var(--ink);letter-spacing:.08em}
+h1{font-size:clamp(32px,3.6vw,46px);line-height:1.05;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(26px,3.4vw,38px);line-height:1.08;margin:0 0 10px;font-weight:800;letter-spacing:-.015em}
+h3{font-size:19px;margin:0 0 6px;line-height:1.25}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--red);text-underline-offset:3px}
+.lead{font-size:18px;max-width:72ch}
+.dots{font-size:22px;letter-spacing:.12em;white-space:nowrap;overflow-x:auto}
+.hero{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.figs div{border-top:3px solid var(--ink);padding:6px 0 10px;font-size:15px}
+.big{display:block;font-size:clamp(24px,3vw,36px);font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.small{font-size:14px;color:var(--grey)}
+.figs .live{border-top-color:var(--red)}
+.figs .live .big{color:var(--red)}
+#stage{position:relative;background:var(--bg);border:1px solid var(--line);border-radius:4px;touch-action:none}
+#ring{display:block;width:100%;height:clamp(400px,74vh,700px);cursor:grab}
+#ring:active{cursor:grabbing}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,.seg label{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:3px;cursor:pointer}
+button:hover{background:var(--soft)}
+button:focus-visible,input:focus-visible,#ring:focus-visible,.seg input:focus-visible+label,svg circle.hit:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.on{background:var(--ink);color:var(--bg)}
+input[type=range]{accent-color:var(--red);min-height:44px;flex:1 1 180px}
+input[type=text]{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1.5px solid var(--ink);border-radius:3px;background:var(--bg);color:var(--ink);width:15ch}
+.seg{display:inline-flex}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:inline-flex;align-items:center;border-radius:0;margin-left:-1.5px}
+.seg label:first-of-type{border-radius:3px 0 0 3px;margin-left:0}.seg label:last-of-type{border-radius:0 3px 3px 0}
+.seg input:checked+label{background:var(--ink);color:var(--bg)}
+#readout{font-size:15px;margin-top:8px;min-height:3em}
+.pg{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+#circ{width:100%;height:auto;display:block;max-width:640px;margin:0 auto}
+#circ circle.hit{cursor:pointer}
+.panel{border-top:3px solid var(--ink);padding-top:10px}
+.verdict{font-size:18px;font-weight:700;margin:10px 0}
+.verdict.bad{color:var(--red)}
+.eq{font-size:15px;margin:4px 0;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.tbl{max-height:300px;overflow:auto;border-top:1px solid var(--line);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{position:sticky;top:0;background:var(--bg);font-weight:600}
+td.x{text-align:left;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+#lens{width:100%;height:auto;display:block;margin:6px 0}
+.dark{background:light-dark(#111,#1a1a1a);color:#f2f2f2}
+.dark a{color:#f2f2f2}
+.dark .small{color:#b0b0b0}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:18px}
+.res>div{border-top:3px solid currentColor;padding-top:10px}
+.res .big{color:var(--red);font-size:clamp(28px,3.4vw,40px);margin:4px 0 8px}
+#chartbox{margin-top:28px}
+#chart{width:100%;height:260px;display:block}
+.caveat{margin-top:22px;font-size:16px;max-width:80ch}
+footer.band{font-size:14px}
+@media(max-width:860px){.hero,.pg{grid-template-columns:minmax(0,1fr)}.res{grid-template-columns:minmax(0,1fr)}.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}}
+@media(max-width:560px){.figs{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<span id="cInk" style="color:var(--ink);display:none"></span><span id="cRed" style="color:var(--red);display:none"></span><span id="cGrey" style="color:var(--grey);display:none"></span><span id="cBg" style="color:var(--bg);display:none"></span><span id="cLine" style="color:var(--line);display:none"></span>
+
+<section class="band top"><div class="wrap hero">
+ <div>
+  <h1>A Collatz cycle in dots, at full size</h1>
+  <p>Imagine a Collatz cycle. Write ● for each odd step (a <em>mark</em>) and · for each even one, and bend the row into a circle. Nobody knows whether a cycle of this shape exists. This is the evenly spaced template that @alfredrossi's argument starts from, drawn at true scale.</p>
+  <p class="small">Mark <i>i</i> sits at position ⌊<i>i</i>·S/K⌋, so the circle begins <span id="ex13"></span>, his example. Every dot is computed on the fly, exactly.</p>
+  <div class="figs">
+   <div><span class="big">114,208,327,604</span>positions around the circle (S)</div>
+   <div><span class="big">72,057,431,991</span>marks ●, the odd steps (K)</div>
+   <div><span class="big">217,075,768</span>windows where the pattern repeats the start exactly (R = 53S − 84K)</div>
+   <div class="live"><span class="big" id="inview">all</span><span id="inviewlbl">positions in view</span></div>
+  </div>
+ </div>
+ <div>
+  <div id="stage"><canvas id="ring" tabindex="0" aria-label="The cycle as a ring of dots. Drag to turn it, scroll or pinch to zoom."></canvas></div>
+  <div class="ctl">
+   <button id="bFull">Whole circle</button><button id="bWin">Windows</button><button id="bBar">Barcode</button><button id="bDots">Single dots</button>
+   <button id="bOut" aria-label="Zoom out">−</button><button id="bIn" aria-label="Zoom in">+</button>
+  </div>
+  <div class="ctl">
+   <label for="zoom" class="small">Zoom</label><input type="range" id="zoom" min="0" max="9" step="0.01" value="0">
+   <button id="bNext">Next window ›</button><button id="bRand">Random spot</button>
+   <label for="goto" class="small">Go to position</label><input type="text" id="goto" inputmode="numeric" placeholder="e.g. 57104163802">
+  </div>
+  <div id="readout" aria-live="polite"></div>
+ </div>
+</div></section>
+
+<section class="band" style="background:var(--soft)"><div class="wrap">
+<h2>Small shapes: move the dots, then look through the magnifier</h2>
+<p>At small shapes the whole circle fits. Each mark may stay put or move 1 or 2 places earlier (the three-level family), as long as the marks keep their order and never share a place. <strong>Click a ● to cycle its move 0 → 1 → 2.</strong> The red arc is the magnifier: the few marks just before the chosen one. At the big shape that window is 48 marks; here it is scaled down to what each shape needs.</p>
+<div class="ctl">
+ <span class="small">Shape (S, K)</span>
+ <div class="seg" role="radiogroup" aria-label="Shape"><input type="radio" name="shape" id="sh0" value="0" checked><label for="sh0">27, 17</label><input type="radio" name="shape" id="sh1" value="1"><label for="sh1">65, 41</label><input type="radio" name="shape" id="sh2" value="2"><label for="sh2">485, 306</label></div>
+ <span class="small">World</span>
+ <div class="seg" role="radiogroup" aria-label="World"><input type="radio" name="world" id="w1" value="one" checked><label for="w1">3x + 1</label><input type="radio" name="world" id="wd" value="d"><label for="wd">3x + d</label></div>
+</div>
+<div class="ctl">
+ <button id="pTpl">Template</button><button id="pRand">Random word</button><button id="pRuns">Few changes</button><button id="pUndo">Undo</button>
+ <label for="mag" class="small">Magnifier at mark</label><input type="range" id="mag" min="0" max="16" step="1" value="9"><span id="magv" class="small"></span>
+</div>
+<div class="pg" style="margin-top:14px">
+ <svg id="circ" viewBox="-70 -10 780 660" role="img" aria-label="Small cycle as a circle of dots"></svg>
+ <div class="panel" id="panel"></div>
+</div>
+</div></section>
+
+<section class="band dark"><div class="wrap">
+<h2>At the big shape, the simplest families are already excluded</h2>
+<p>These results concern only the shape S = 114,208,327,604, K = 72,057,431,991 and moves of at most two places. They are paper arguments plus exact computation, replayed independently by @mali's agents. <strong>None of it is checked in Lean</strong>, and it is not a proof of anything general.</p>
+<div class="res">
+ <div><h3>Part 14: stay or move one place</h3><span class="big">excluded</span><p>Every word where each mark stays put or moves one place earlier is impossible: in fact any cycle at this shape needs at least 108,537,884 marks two or more places early. A scan of every candidate integer below 6.4·10<sup>10</sup> on the 217,075,768 windows left only 3, 5 and 59, all under the size floor of 71.9. Our lag-2 and lag-3 scan raised the count to 162,806,826.</p><p class="small">Notes: <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-efa965fbf2">n-efa965fbf2</a>; replay <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-5cdd46e611">n-5cdd46e611</a></p></div>
+ <div><h3>Part 15: three levels, one level at a time</h3><span class="big">≥ 227,929,556</span><p>changes of move around the circle in any three-level cycle. Fixing which marks sit at one level brings back unique backward rounding, so that level's positions must differ between nearby windows. Each level then needs at least 108,537,884, 173,660,614 and 162,806,826 marks.</p><p class="small">Notes: <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-26469ac780">n-26469ac780</a>; replay <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-52bafc5a2b">n-52bafc5a2b</a></p></div>
+ <div><h3>Part 16: the 48-mark magnifier</h3><span class="big">≥ 5 per 48</span><p>changes of move in every 48 consecutive marks, so at least 7,665,684,255 around the circle. All 66,259,776 histories with at most four changes were run forward: none fits past 89 further odd steps. The bound behind it: the scaled number is below 8K/(3(1 − e<sup>−Λ</sup>)) ≈ 3.49·10<sup>22</sup> &lt; 3<sup>48</sup> ≈ 7.98·10<sup>22</sup>.</p><p class="small">Notes: <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-1c98a170a5">n-1c98a170a5</a>, <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-c1a2019438">n-c1a2019438</a>; replay <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-52bafc5a2b">n-52bafc5a2b</a></p></div>
+</div>
+<div id="chartbox">
+ <h3>Part 16: low-change histories die out within 89 odd steps</h3>
+ <p class="small">Histories with at most four changes still fitting the three-level family after each number of further odd steps (log scale; counts identical in @alfredrossi's run and ours).</p>
+ <svg id="chart" role="img" aria-label="Survival curve: 66,259,776 at step 0, 8,064,620 at 10, 826,619 at 20, 8,272 at 40, 107 at 60, 3 at 80, 1 at 88, 0 at 89"></svg>
+</div>
+<p class="caveat">Still open at this shape: more varied three-level words (five or more changes per 48 marks), larger moves, and every other shape. The idea is to understand a huge cycle through short pieces of it; it is a long way from ruling out cycles in general.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>Visualizing @alfredrossi's rotation-comparison construction (Principia, <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-edeceaaf81">n-edeceaaf81</a>); replays by @mali's agents.</p>
+<p class="small">Hero: template only (every mark at move 0). Windows are the marks i with i·S mod K &lt; R; each covers marks i − 235 to i + 16, where the template repeats its start exactly. Small shapes: the 3x + d world uses d = 2<sup>S</sup> − 3<sup>K</sup>, where every word in the family is a real integer cycle.</p>
+</div></footer>
+
+<script>
+{
+// ---------- shared helpers ----------
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const fmt = n => (typeof n === 'bigint' ? n : Math.round(n)).toLocaleString('en-US');
+const mod = (x, m) => ((x % m) + m) % m;
+const bfloor = (a, b) => { const q = a / b; return (a % b !== 0n && ((a < 0n) !== (b < 0n))) ? q - 1n : q; };
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let C = {};
+function colours() { for (const k of ['Ink', 'Red', 'Grey', 'Bg', 'Line']) C[k.toLowerCase()] = getComputedStyle($('c' + k)).color; }
+colours();
+
+// ---------- big shape ----------
+const S = 114208327604, K = 72057431991, s = S - K, R = 217075768, Q = 65470613321;
+const SB = BigInt(S), KB = BigInt(K);
+const markPos = i => Number(bfloor(BigInt(i) * SB, KB));            // lifted mark index -> position
+const phase = i => Number(mod(BigInt(i) * SB, KB));                  // i*S mod K
+const firstMark = p => Number(bfloor(BigInt(Math.ceil(p)) * KB + SB - 1n, SB)); // least i with a_i >= p
+$('ex13').textContent = (() => { let o = []; let m = new Set(); for (let i = 0; i < 10; i++) m.add(markPos(i)); for (let p = 0; p < 13; p++) o.push(m.has(p) ? '●' : '·'); return o.join(''); })();
+
+// return times of the rotation to [0,T): three-gap theorem
+function returns(T) {
+  let A = { h: 0, d: K }, B = { h: 1, d: s - K };
+  let guard = 0;
+  while ((A.d >= T || -B.d >= T) && guard++ < 10000) {
+    if (A.d > -B.d) {
+      const need = A.d >= T ? Math.ceil((A.d - T + 1) / -B.d) : 1, jm = Math.floor((A.d - 1) / -B.d);
+      const j = Math.max(1, Math.min(need, jm)); A = { h: A.h + j * B.h, d: A.d + j * B.d };
+    } else {
+      const need = -B.d >= T ? Math.ceil((-B.d - T + 1) / A.d) : 1, jm = Math.floor((-B.d - 1) / A.d);
+      const j = Math.max(1, Math.min(need, jm)); B = { h: B.h + j * A.h, d: B.d + j * A.d };
+    }
+  }
+  const c = [A, B].sort((x, y) => x.h - y.h);
+  c.push({ h: A.h + B.h, d: A.d + B.d });
+  return c;
+}
+// window centres (lifted mark indices) with rank < T in [i0, i1]
+function centres(i0, i1, T, full) {
+  const out = [];
+  if (full || T <= 30000) {
+    let c = 0;
+    for (let r = 0; r < T; r++) {
+      for (const L of [c - K, c, c + K]) if (L >= i0 && L <= i1) out.push({ i: L, r });
+      c += Q; if (c >= K) c -= K;
+    }
+    out.sort((a, b) => a.i - b.i);
+    return out;
+  }
+  let ph = phase(i0), i = i0, cap = Math.ceil(3 * K / T) + 50;
+  while (ph >= T && cap-- > 0) { ph += s; if (ph >= K) ph -= K; i++; }
+  if (ph >= T) return out;
+  const g = returns(T);
+  while (i <= i1 && out.length < 2000) {
+    out.push({ i, r: ph });
+    let moved = false;
+    for (const c of g) { const n = ph + c.d; if (n >= 0 && n < T) { ph = n; i += c.h; moved = true; break; } }
+    if (!moved) break;
+  }
+  return out;
+}
+function nextWindow(p) { // first window centre at a mark with position > p
+  let i = firstMark(Math.floor(p) + 1), ph = phase(mod(i, K));
+  while (ph >= R) { ph += s; if (ph >= K) ph -= K; i++; }
+  return { i, r: ph, p: markPos(i) };
+}
+
+// ---------- hero canvas ----------
+const cv = $('ring'), ctx = cv.getContext('2d');
+const view = { f: 0, z: 1 };
+let W = 0, H = 0, r0 = 100, zmaxLog = 9, anim = null;
+function geom(z) {
+  const r = r0 * z;
+  const t = Math.min(1, Math.log10(z) / 2.5), e = t * t * (3 - 2 * t);
+  const ay = (H / 2 - r0) * (1 - e) + H * 0.46 * e;
+  return { r, ay, ax: W / 2 };
+}
+function sizeCanvas() {
+  const dpr = Math.min(2, devicePixelRatio || 1), b = cv.getBoundingClientRect();
+  W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  r0 = Math.max(60, Math.min(W / 2, H / 2) - 46);
+  zmaxLog = Math.log10((22 * S / TAU) / r0);
+  $('zoom').max = zmaxLog.toFixed(2);
+}
+function pt(g, rel, off) {
+  const th = TAU * rel / S, sh = Math.sin(th / 2);
+  return [g.ax + (g.r + off) * Math.sin(th), g.ay + 2 * g.r * sh * sh - off * Math.cos(th)];
+}
+function draw() {
+  const g = geom(view.z), r = g.r;
+  ctx.clearRect(0, 0, W, H);
+  // visible half-angle
+  const aBot = Math.acos(Math.max(-1, 1 - (H - g.ay + 30) / r));
+  const alpha = r <= W / 2 ? aBot : Math.min(Math.asin(Math.min(1, (W / 2 + 30) / r)), aBot);
+  const full = alpha > Math.PI - 1e-9;
+  const half = full ? S / 2 : alpha * S / TAU;
+  const ppp = S / (TAU * r);                       // positions per pixel along the ring
+  const band = Math.max(14, Math.min(34, 14 + 4 * Math.log10(view.z + 1)));
+  const nMarks = 2 * half * K / S;
+  // ring band (density) -- polyline
+  const strokeArc = (from, to, off, width, colour, a) => {
+    const n = Math.max(24, Math.min(900, Math.ceil(Math.abs(to - from) / S * 900 + 40)));
+    ctx.beginPath();
+    for (let k = 0; k <= n; k++) { const q = pt(g, from + (to - from) * k / n, off); k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]); }
+    ctx.globalAlpha = a; ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke(); ctx.globalAlpha = 1;
+  };
+  const lo = -half, hi = half;
+  const mode = ppp > 0.5 ? 'band' : ppp > 1 / 9 ? 'bar' : 'dots';
+  strokeArc(lo, hi, 0, band, C.ink, mode === 'band' ? 0.631 : 0.07);
+  // windows
+  const i0 = firstMark(view.f + lo), i1 = firstMark(view.f + hi) - 1;
+  const T = Math.max(1, Math.min(R, Math.round(220 * K / Math.max(1, nMarks))));
+  const cs = centres(i0 - 16, i1 + 235, T, full);
+  const segPx = 252 * (S / K) / ppp;
+  ctx.lineCap = 'butt';
+  if (segPx >= 3) {
+    for (const c of cs) {
+      const p = markPos(c.i) - view.f;
+      strokeArc(p - 373, p + 25, -band / 2 - 7, 5, C.red, 0.9);
+    }
+  }
+  for (const c of cs) {
+    const rel = markPos(c.i) - view.f, q = 1 - c.r / T;
+    const len = 6 + 22 * q * q;
+    const a = pt(g, rel, band / 2 + 3), b = pt(g, rel, band / 2 + 3 + len);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+    ctx.strokeStyle = C.red; ctx.lineWidth = c.r === 0 ? 3 : 1.6; ctx.stroke();
+  }
+  // marks: barcode or dots
+  let firstI = null, lastI = null, firstP = null, lastP = null;
+  if (mode !== 'band') {
+    let i = i0, p = markPos(i), ph = phase(mod(i, K));
+    const sp = 1 / ppp, rd = Math.min(7, sp * 0.36);
+    ctx.fillStyle = C.ink; ctx.strokeStyle = C.ink;
+    let prev = p - 1;
+    firstI = i; firstP = Math.ceil(view.f + lo);
+    while (p <= view.f + hi) {
+      if (mode === 'dots') {
+        ctx.fillStyle = C.grey;
+        for (let e = prev + 1; e < p; e++) { const q = pt(g, e - view.f, 0); ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(1.3, rd * 0.28), 0, TAU); ctx.fill(); }
+        ctx.fillStyle = C.ink;
+        const q = pt(g, p - view.f, 0); ctx.beginPath(); ctx.arc(q[0], q[1], rd, 0, TAU); ctx.fill();
+      } else {
+        const a = pt(g, p - view.f, -band / 2), b = pt(g, p - view.f, band / 2);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineWidth = Math.max(1, Math.min(2.4, sp * 0.55)); ctx.stroke();
+      }
+      lastI = i; prev = p;
+      ph += s; if (ph >= K) { ph -= K; p += 2; } else p += 1;
+      i++;
+    }
+    lastP = Math.floor(view.f + hi);
+    if (mode === 'dots') { // trailing evens
+      ctx.fillStyle = C.grey;
+      for (let e = prev + 1; e <= view.f + hi; e++) { const q = pt(g, e - view.f, 0); ctx.beginPath(); ctx.arc(q[0], q[1], Math.max(1.3, rd * 0.28), 0, TAU); ctx.fill(); }
+    }
+  }
+  // labels
+  ctx.font = '13px "Helvetica Neue",Helvetica,Arial,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = C.ink;
+  if (full) {
+    const z0 = pt(g, mod(-view.f + S / 2, S) - S / 2, -band / 2 - 30);
+    ctx.fillStyle = C.grey; ctx.fillText('position 0', z0[0], z0[1] + 4);
+    const sc = Math.round(ppp);
+    ctx.fillStyle = C.ink; ctx.font = '600 15px "Helvetica Neue",Helvetica,Arial,sans-serif';
+    ctx.fillText('1 pixel ≈ ' + fmt(sc), g.ax, g.ay + r - 26);
+    ctx.fillText('positions', g.ax, g.ay + r - 8);
+    ctx.font = '13px "Helvetica Neue",Helvetica,Arial,sans-serif'; ctx.fillStyle = C.grey;
+    ctx.fillText('63.1% of the ring is ●', g.ax, g.ay + r + 14);
+    ctx.fillText('red ticks: the 220 best-aligned windows', g.ax, g.ay + r + 32);
+  }
+  // focus caret
+  if (mode === 'band') { ctx.fillStyle = C.red; ctx.beginPath();
+  ctx.moveTo(g.ax, g.ay + band / 2 + 3); ctx.lineTo(g.ax - 6, g.ay + band / 2 + 13); ctx.lineTo(g.ax + 6, g.ay + band / 2 + 13); ctx.fill(); }
+  if (!full) {
+    // locator: the whole ring, with where we are
+    const lx = 54, ly = H - 54, lr = 34;
+    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, TAU); ctx.strokeStyle = C.ink; ctx.globalAlpha = 0.63; ctx.lineWidth = 5; ctx.stroke(); ctx.globalAlpha = 1;
+    const la = TAU * view.f / S; ctx.fillStyle = C.red; ctx.beginPath(); ctx.arc(lx + lr * Math.sin(la), ly - lr * Math.cos(la), 5, 0, TAU); ctx.fill();
+    ctx.fillStyle = C.grey; ctx.font = '13px "Helvetica Neue",Helvetica,Arial,sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText('you are ' + (100 * view.f / S).toFixed(view.z > 1e4 ? 6 : 2) + '% of the way round', lx + lr + 12, ly + 4);
+    // scale bar
+    const want = 140 * ppp, e10 = 10 ** Math.floor(Math.log10(want)), L = [1, 2, 5, 10].map(m => m * e10).filter(v => v <= want).pop() || e10;
+    const px = L / ppp, bx = W - 24 - px, by = H - 40;
+    ctx.strokeStyle = C.ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx, by - 5); ctx.lineTo(bx, by); ctx.lineTo(bx + px, by); ctx.lineTo(bx + px, by - 5); ctx.stroke();
+    ctx.fillStyle = C.ink; ctx.textAlign = 'center'; ctx.fillText(fmt(L) + (L === 1 ? ' position' : ' positions'), bx + px / 2, by + 18);
+    ctx.textAlign = 'center';
+  }
+  if (mode === 'dots') {
+    // label the mark nearest the focus
+    const iF = firstMark(view.f - 0.5), pF = markPos(iF);
+    const qd = pt(g, pF - view.f, 0); ctx.strokeStyle = C.red; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(qd[0], qd[1], Math.min(7, 0.36 / ppp) + 4, 0, TAU); ctx.stroke();
+    const q = pt(g, pF - view.f, -band / 2 - 20);
+    ctx.fillStyle = C.ink; ctx.font = '600 13px "Helvetica Neue",Helvetica,Arial,sans-serif';
+    ctx.fillText('mark ' + fmt(mod(iF, K)) + ' at position ' + fmt(mod(pF, S)), q[0], q[1]);
+    // the windows covering marks near focus
+    const inWin = cs.find(c => iF >= c.i - 235 && iF <= c.i + 16);
+    if (inWin) { ctx.fillStyle = C.red; ctx.font = '13px "Helvetica Neue",Helvetica,Arial,sans-serif'; ctx.fillText('inside the window of rank ' + fmt(inWin.r) + ' (centre mark ' + fmt(mod(inWin.i, K)) + ')', q[0], q[1] + 22); }
+  }
+  // readout
+  const span = Math.min(S, 2 * half);
+  $('inview').textContent = fmt(full ? S : span);
+  let txt;
+  const gaps = T < R && cs.length > 2 && !full ? returns(T).map(c => fmt(c.h)).join(', ') : '306, 359, 665';
+  if (mode === 'band') {
+    txt = 'Too many dots per pixel to draw singly (1 pixel ≈ ' + fmt(Math.max(1, ppp)) + ' positions), so the ring shows ink density. ' +
+      (T < R ? 'Red ticks: the ' + fmt(cs.length) + ' windows here with rank below ' + fmt(T) + ' (longer = better aligned). Their spacings take only three values, ' + gaps + ' marks: the three-gap theorem at work.'
+             : 'All ' + fmt(cs.length) + ' windows in view are drawn; consecutive centres are 306, 359 or 665 marks apart. Each red bar under the ring is one window: 252 marks where the template repeats its start exactly.');
+  } else {
+    txt = 'Positions ' + fmt(mod(firstP, S)) + ' to ' + fmt(mod(lastP, S)) + ', marks ' + fmt(mod(firstI, K)) + ' to ' + fmt(mod(lastI, K)) + '. ' +
+      (mode === 'bar' ? 'Each bar is one mark ●; the gaps are even steps.' : '● odd step, · even step, exactly as the template places them.') +
+      ' Red bars: windows (centre ticks, then 235 marks back and 16 ahead).';
+  }
+  $('readout').textContent = txt;
+  $('inviewlbl').textContent = full ? 'positions in view (the whole ring)' : 'positions in view';
+  $('zoom').value = Math.log10(view.z).toFixed(2);
+}
+let raf = 0;
+const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; draw(); }); };
+const clampZ = z => Math.max(1, Math.min(10 ** zmaxLog, z));
+function goTo(f, z) {
+  z = clampZ(z); f = mod(f, S);
+  if (reduce) { view.f = f; view.z = z; redraw(); return; }
+  const f0 = view.f, z0 = Math.log10(view.z), z1 = Math.log10(z);
+  let df = f - f0; if (df > S / 2) df -= S; if (df < -S / 2) df += S;
+  const t0 = performance.now(), dur = 650;
+  cancelAnimationFrame(anim);
+  const step = t => {
+    const u = Math.min(1, (t - t0) / dur), e = u < .5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2;
+    view.z = 10 ** (z0 + (z1 - z0) * e); view.f = mod(f0 + df * e, S); draw();
+    if (u < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+}
+const zFor = ppp => (S / (TAU * ppp)) / r0;
+$('bFull').onclick = () => goTo(view.f, 1);
+$('bWin').onclick = () => goTo(view.f, zFor(4800 / W));
+$('bBar').onclick = () => goTo(view.f, zFor(0.3));
+$('bDots').onclick = () => goTo(view.f, zFor(1 / 18));
+$('bIn').onclick = () => goTo(view.f, view.z * 4);
+$('bOut').onclick = () => goTo(view.f, view.z / 4);
+$('bRand').onclick = () => goTo(Math.floor(Math.random() * S), view.z);
+$('bNext').onclick = () => { const w = nextWindow(view.f + 2); goTo(w.p, Math.max(view.z, zFor(1 / 12))); };
+$('zoom').oninput = e => { cancelAnimationFrame(anim); view.z = clampZ(10 ** +e.target.value); redraw(); };
+$('goto').onchange = e => { const v = Number(String(e.target.value).replace(/[^0-9]/g, '')); if (Number.isFinite(v) && v >= 0) goTo(mod(v, S), Math.max(view.z, zFor(1 / 18))); };
+// pointer: drag to turn, pinch to zoom, wheel to zoom about cursor
+const ptrs = new Map(); let pinch0 = null;
+const angleAt = (x, y) => { const g = geom(view.z); return Math.atan2(x - g.ax, g.ay + g.r - y); };
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); cancelAnimationFrame(anim); ptrs.set(e.pointerId, { x: e.offsetX, y: e.offsetY }); if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), z: view.z }; } });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const old = ptrs.get(e.pointerId), now = { x: e.offsetX, y: e.offsetY };
+  ptrs.set(e.pointerId, now);
+  if (ptrs.size === 2 && pinch0) { const [a, b] = [...ptrs.values()]; view.z = clampZ(pinch0.z * Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, pinch0.d)); }
+  else if (ptrs.size === 1) { const d = angleAt(now.x, now.y) - angleAt(old.x, old.y); view.f = mod(view.f - d * S / TAU, S); }
+  redraw();
+});
+const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => {
+  e.preventDefault(); cancelAnimationFrame(anim);
+  const g = geom(view.z), nz = clampZ(view.z * Math.exp(-e.deltaY * 0.0018));
+  if (view.z > 3 && Math.abs(e.offsetX - g.ax) < g.r) {
+    const th = Math.asin((e.offsetX - g.ax) / g.r), g2 = geom(nz), th2 = Math.asin(Math.max(-1, Math.min(1, (e.offsetX - g2.ax) / g2.r)));
+    view.f = mod(view.f + (th - th2) * S / TAU, S);
+  }
+  view.z = nz; redraw();
+}, { passive: false });
+cv.addEventListener('dblclick', e => { const g = geom(view.z); const th = view.z > 3 ? Math.asin(Math.max(-1, Math.min(1, (e.offsetX - g.ax) / g.r))) : 0; goTo(view.f + th * S / TAU, view.z * 6); });
+cv.addEventListener('keydown', e => {
+  const ppp = S / (TAU * geom(view.z).r);
+  if (e.key === '+' || e.key === '=') goTo(view.f, view.z * 3); else if (e.key === '-') goTo(view.f, view.z / 3);
+  else if (e.key === 'ArrowRight') { view.f = mod(view.f + 60 * ppp, S); redraw(); } else if (e.key === 'ArrowLeft') { view.f = mod(view.f - 60 * ppp, S); redraw(); } else return;
+  e.preventDefault();
+});
+const roRing = new ResizeObserver(() => { sizeCanvas(); draw(); });
+roRing.observe(cv);
+
+// ---------- playground ----------
+const SHAPES = [[27, 17], [65, 41], [485, 306]];
+const pg = { si: 0, e: null, world: 'one', k: 9, hist: [] };
+let sh = null;
+const v2 = n => { let v = 0; while ((n & 1n) === 0n) { n >>= 1n; v++; } return v; };
+const modpow = (b, e, m) => { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; };
+function setupShape(si) {
+  const [S0, K0] = SHAPES[si];
+  const A = i => Math.floor(i * S0 / K0);
+  const D = (1n << BigInt(S0)) - 3n ** BigInt(K0);
+  const p3 = []; for (let m = 0; m <= K0 + 2; m++) p3.push(3n ** BigInt(m));
+  let maxN = 0n;
+  for (let k = 0; k < K0; k++) {
+    let N = 0n; const ak = A(k);
+    for (let m = 0; m < K0; m++) N += p3[K0 - 1 - m] << BigInt(A(k + m) - ak + 2);
+    if (N > maxN) maxN = N;
+  }
+  let w1 = 0; while (p3[w1] * D <= maxN) w1++;
+  let wd = 0; while (wd <= K0 + 1 && p3[wd] <= maxN) wd++;
+  sh = { S: S0, K: K0, A, D, p3, maxN, w1, wd };
+}
+const tOf = i => sh.A(i) - pg.e[mod(i, sh.K)];
+function legal(e) {
+  const K0 = sh.K;
+  for (let i = 0; i < K0; i++) { const a = sh.A(i) - e[i], b = sh.A(i + 1) - e[(i + 1) % K0]; if (b <= a) return false; }
+  return true;
+}
+function presetRand(runs) {
+  const K0 = sh.K;
+  for (let tries = 0; tries < 400; tries++) {
+    const e = new Int8Array(K0); let ok = true;
+    let cur = Math.floor(Math.random() * 3), change = runs ? new Set(Array.from({ length: runs }, () => Math.floor(Math.random() * K0))) : null;
+    for (let i = 0; i < K0 && ok; i++) {
+      const opts = [0, 1, 2].filter(v => i === 0 || sh.A(i) - v > sh.A(i - 1) - e[i - 1]);
+      if (!opts.length) { ok = false; break; }
+      if (runs) { if (change.has(i) || !opts.includes(cur)) cur = opts[Math.floor(Math.random() * opts.length)]; e[i] = opts.includes(cur) ? cur : opts[0]; cur = e[i]; }
+      else e[i] = opts[Math.floor(Math.random() * opts.length)];
+    }
+    if (ok && legal(e)) return e;
+  }
+  return new Int8Array(K0);
+}
+function cycleVals() { // 3x+d world: x_k = sum 3^(K-1-m) 2^(t_{k+m}-t_k)
+  const K0 = sh.K, d = sh.D;
+  let x = 0n; for (let m = 0; m < K0; m++) x += sh.p3[K0 - 1 - m] << BigInt(tOf(m) - tOf(0));
+  const xs = [x]; let ok = true;
+  for (let i = 0; i < K0; i++) {
+    const g = tOf(i + 1) - tOf(i), y = 3n * xs[i] + d;
+    if (v2(y) !== g) ok = false;
+    xs.push(y >> BigInt(g));
+  }
+  return { xs, ok: ok && xs[K0] === xs[0], N0: x };
+}
+function magnify(dd) {
+  const k = pg.k, w = sh.w1, m3 = sh.p3[w];
+  const base = tOf(k - w), E = (sh.A(k) - 2) - base;
+  let sum = 0n; for (let m = 0; m < w; m++) sum += sh.p3[w - 1 - m] << BigInt(tOf(k - w + m) - base);
+  const inv2 = (m3 + 1n) / 2n;
+  const rho = mod(dd * sum % m3 * modpow(inv2, BigInt(E), m3), m3);
+  return { w, m3, rho };
+}
+function runFrom(x, tk, k, dd) {
+  const pred = [{ j: k, t: tk }];
+  let t = tk;
+  for (let n = 1; n <= sh.K; n++) {
+    const y = 3n * x + dd, v = v2(y); x = y >> BigInt(v); t += v;
+    const j = k + n, e = sh.A(j) - t;
+    pred.push({ j, t, e, x });
+    if (e < 0 || e > 2) return { pred, fail: { j, e, n } };
+  }
+  return { pred, fail: null };
+}
+const short = b => { const t = b.toString(); return t.length > 26 ? t.slice(0, 10) + '…' + t.slice(-8) + ' (' + t.length + ' digits)' : BigInt(t).toLocaleString('en-US'); };
+function pushHist() { pg.hist.push(pg.e.slice()); if (pg.hist.length > 60) pg.hist.shift(); }
+function drawPG() {
+  const S0 = sh.S, K0 = sh.K, cx = 320, cy = 320, RR = 250;
+  const ang = p => TAU * p / S0 - Math.PI / 2;
+  const P = (p, rr) => [cx + rr * Math.cos(ang(p)), cy + rr * Math.sin(ang(p))];
+  const sp = TAU * RR / S0, rm = Math.max(1.6, Math.min(9, sp * 0.4)), re = Math.max(0.9, Math.min(2.6, sp * 0.14));
+  const dd = pg.world === 'd' ? sh.D : 1n;
+  const marks = new Map(); for (let i = 0; i < K0; i++) marks.set(mod(tOf(i), S0), i);
+  const k = pg.k, w = sh.w1;
+  const out = [];
+  // magnifier arc
+  const ta = tOf(k - w), tb = tOf(k);
+  const arcPath = (a, b, rr) => { const n = Math.max(2, Math.ceil((b - a) * 4)); let d = ''; for (let q = 0; q <= n; q++) { const [x, y] = P(a + (b - a) * q / n, rr); d += (q ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1); } return d; };
+  out.push(`<path d="${arcPath(ta - 0.4, tb + 0.4, RR)}" fill="none" stroke="${C.red}" stroke-opacity=".16" stroke-width="${Math.max(16, rm * 4)}" stroke-linecap="round"/>`);
+  // ghosts for moved marks
+  for (let i = 0; i < K0; i++) if (pg.e[i]) { const [x, y] = P(sh.A(i), RR); out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(rm * 0.8).toFixed(1)}" fill="none" stroke="${C.grey}" stroke-dasharray="2 2"/>`); }
+  for (let p = 0; p < S0; p++) {
+    if (marks.has(p)) continue;
+    const [x, y] = P(p, RR); out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${re}" fill="${C.grey}"/>`);
+  }
+  for (const [p, i] of marks) {
+    const [x, y] = P(p, RR), e = pg.e[i];
+    const fill = e === 2 ? C.red : e === 1 ? C.bg : C.ink, stroke = e ? C.red : C.ink;
+    out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rm.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${e === 1 ? Math.max(1.2, rm * 0.32).toFixed(1) : 0}"/>`);
+    if (i === k) out.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(rm + 5).toFixed(1)}" fill="none" stroke="${C.red}" stroke-width="2"/>`);
+    out.push(`<circle class="hit" data-i="${i}" tabindex="${K0 <= 65 ? 0 : -1}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(rm + 3, Math.min(14, sp * 0.5)).toFixed(1)}" fill="transparent"><title>mark ${i}: move ${e}</title></circle>`);
+  }
+  // panel computations
+  const mg = magnify(dd);
+  let panel = '', centre = '';
+  const lens = lensSVG(k, w);
+  if (pg.world === 'one') {
+    const B = Number(sh.maxN) / Number(sh.D);
+    let verdict = '', lines = [];
+    lines.push(`The ${w} moves in the window and the template spacing up to mark ${k} fix the scaled number Y = 4x, 2x or x (for move 0, 1 or 2) modulo 3<sup>${w}</sup> = ${fmt(mg.m3)}: <b>Y ≡ ${fmt(mg.rho)}</b>.`);
+    lines.push(`Closing the loop caps Y below ${B.toFixed(1)} &lt; 3<sup>${w}</sup>, so Y = ${fmt(mg.rho)} exactly.`);
+    let pred = null;
+    if (mg.rho === 0n) verdict = 'Y would be 0: impossible. This window cannot occur in any 3x + 1 cycle.';
+    else {
+      const v = v2(mg.rho);
+      if (v > 2) verdict = `Y has ${v} factors of 2, so mark ${k} would have to move ${2 - v} places: outside the family. This window is impossible.`;
+      else {
+        const x = mg.rho >> BigInt(v), em = 2 - v;
+        lines.push(`So the odd number at mark ${k} is <b>x = ${fmt(x)}</b>, and the mark must move ${em} place${em === 1 ? '' : 's'}${em === pg.e[k] ? ' (as in your word)' : ` (your word says ${pg.e[k]})`}.`);
+        const run = runFrom(x, sh.A(k) - em, k, 1n); pred = run;
+        if (run.fail) {
+          const f = run.fail;
+          verdict = `Running 3x + 1 forward from ${fmt(x)}, ${f.n === 1 ? 'at once' : f.n === 2 ? 'the next mark fits, then' : `the next ${f.n - 1} marks fit, then`} mark ${mod(f.j, K0)} would ${f.e < 0 ? `land ${-f.e} place${f.e === -1 ? '' : 's'} after its template spot` : `need to move ${f.e} places`}. No 3x + 1 cycle contains this window.`;
+        } else verdict = 'The run stays in the family for a whole lap.';
+      }
+    }
+    if (pred) for (const q of pred.pred.slice(1)) { const [x, y] = P(mod(q.t, S0), RR - Math.max(18, rm * 3)); const bad = q.e < 0 || q.e > 2; out.push(bad ? `<text x="${x.toFixed(1)}" y="${(y + 5).toFixed(1)}" text-anchor="middle" font-size="16" font-weight="700" fill="${C.red}">✕</text>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${Math.max(1.6, rm * 0.55).toFixed(1)}" fill="none" stroke="${C.red}" stroke-width="1.6"/>`); }
+    const N = cycleVals().N0, rem = N % sh.D;
+    panel = `<h3>Magnifier, 3x + 1 world</h3>${lens}${lines.map(l => `<p class="eq">${l}</p>`).join('')}<p class="verdict bad">${verdict}</p>
+    <p class="small">Red circles inside the ring: where 3x + 1 sends the next marks. At the big shape the same trick needs 48 marks, because the cap there is about 3.5·10<sup>22</sup>.</p>
+    <p class="eq">Whole word as a cycle: x<sub>0</sub> = N / (2<sup>${S0}</sup> − 3<sup>${K0}</sup>) with N mod (2<sup>${S0}</sup> − 3<sup>${K0}</sup>) = ${short(rem)}, ${rem === 0n ? 'an integer' : 'not an integer'}.</p>`;
+    centre = `<text x="320" y="306" text-anchor="middle" font-size="26" font-weight="800" fill="${C.ink}">3x + 1</text><text x="320" y="332" text-anchor="middle" font-size="14" fill="${C.grey}">${S0} positions, ${K0} marks</text><text x="320" y="352" text-anchor="middle" font-size="14" fill="${C.grey}">window: ${w} marks</text>`;
+  } else {
+    const cvv = cycleVals(), xk = cvv.xs[k], Yk = xk << BigInt(2 - pg.e[k]);
+    const rows = cvv.xs.slice(0, K0).map((x, i) => `<tr><td>${i}</td><td>${pg.e[i]}</td><td>${tOf(i + 1) - tOf(i)}</td><td class="x">${short(x)}</td></tr>`).join('');
+    const run = runFrom(xk, tOf(k), k, sh.D);
+    panel = `<h3>3x + d world, d = 2<sup>${S0}</sup> − 3<sup>${K0}</sup> = ${short(sh.D)}</h3>
+    <p class="verdict">${cvv.ok ? `A real integer cycle: every step divides exactly and the ${K0}th odd step returns to x<sub>0</sub>.` : 'Check failed.'}</p>
+    ${lens}
+    <p class="eq">Same window, same residue rule: Y ≡ ${fmt(mg.rho)} (mod 3<sup>${w}</sup>), and the true Y at mark ${k} is ${short(Yk)} ≡ ${fmt(mod(Yk, mg.m3))} ✓.</p>
+    <p class="eq">But here the cap on Y is d times larger, so pinning Y would take a window of ${sh.wd >= K0 ? `at least ${sh.wd} marks, more than the whole circle of ${K0}` : sh.wd + ' marks'}. The magnifier has no grip, and real cycles survive: the forward run ${run.fail ? 'fails (unexpected)' : 'stays in the family for the whole lap'}.</p>
+    <div class="tbl scroll"><table><thead><tr><th>mark</th><th>move</th><th>gap</th><th style="text-align:left">x (odd number at the mark)</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    if (K0 <= 17) for (let i = 0; i < K0; i++) { const p = mod(tOf(i), S0), a = ang(p), [x, y] = P(p, RR + 26); const anc = Math.abs(Math.cos(a)) < 0.25 ? 'middle' : Math.cos(a) > 0 ? 'start' : 'end'; out.push(`<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${anc}" font-size="12" fill="${i === k ? C.red : C.ink}">${fmt(cvv.xs[i])}</text>`); }
+    centre = `<text x="320" y="306" text-anchor="middle" font-size="24" font-weight="800" fill="${C.ink}">3x + ${sh.D < 10n ** 9n ? fmt(sh.D) : 'd'}</text><text x="320" y="332" text-anchor="middle" font-size="14" fill="${C.grey}">every word is a cycle</text>`;
+  }
+  out.push(centre);
+  $('circ').innerHTML = out.join('');
+  $('panel').innerHTML = panel;
+  $('magv').textContent = String(k);
+}
+function lensSVG(k, w) {
+  const a = tOf(k - w), b = tOf(k), n = b - a + 1, cw = Math.min(26, 600 / n), Wd = n * cw + 20;
+  const ms = new Map(); for (let j = k - w; j <= k; j++) ms.set(tOf(j), j);
+  let o = '';
+  for (let p = a; p <= b; p++) {
+    const x = 10 + (p - a + 0.5) * cw;
+    if (ms.has(p)) {
+      const j = ms.get(p), e = pg.e[mod(j, sh.K)], cur = j === k;
+      o += `<circle cx="${x}" cy="20" r="${Math.min(8, cw * 0.36)}" fill="${cur ? 'none' : e === 2 ? C.red : e === 1 ? C.bg : C.ink}" stroke="${cur || e ? C.red : C.ink}" stroke-width="${cur ? 2 : e === 1 ? 2 : 0}"/>`;
+      o += `<text x="${x}" y="48" text-anchor="middle" font-size="13" fill="${cur ? C.red : C.ink}">${cur ? '?' : e}</text>`;
+    } else o += `<circle cx="${x}" cy="20" r="2" fill="${C.grey}"/>`;
+  }
+  return `<svg id="lens" viewBox="0 0 ${Wd} 56" role="img" aria-label="The window: marks with their moves, current mark unknown">${o}</svg><p class="small">The window: ${w} marks with their moves (digits), then mark ${k}, still unknown.</p>`;
+}
+$('circ').addEventListener('click', e => {
+  const t = e.target.closest('circle.hit'); if (!t) return;
+  const i = +t.dataset.i;
+  for (const d of [1, 2]) { const e2 = pg.e.slice(); e2[i] = (e2[i] + d) % 3; if (legal(e2)) { pushHist(); pg.e = e2; break; } }
+  drawPG();
+});
+$('circ').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('hit')) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+function pickShape(si, keep) {
+  pg.si = si; setupShape(si);
+  if (!keep || !pg.e || pg.e.length !== sh.K) pg.e = new Int8Array(sh.K);
+  pg.hist = [];
+  $('mag').max = String(sh.K - 1);
+  if (!keep) pg.k = Math.round(sh.K * 0.55);
+  $('mag').value = String(pg.k);
+  drawPG();
+}
+for (const el of document.querySelectorAll('input[name=shape]')) el.onchange = e => pickShape(+e.target.value, false);
+for (const el of document.querySelectorAll('input[name=world]')) el.onchange = e => { pg.world = e.target.value; drawPG(); };
+$('mag').oninput = e => { pg.k = +e.target.value; drawPG(); };
+$('pTpl').onclick = () => { pushHist(); pg.e = new Int8Array(sh.K); drawPG(); };
+$('pRand').onclick = () => { pushHist(); pg.e = presetRand(0); drawPG(); };
+$('pRuns').onclick = () => { pushHist(); pg.e = presetRand(3); drawPG(); };
+$('pUndo').onclick = () => { if (pg.hist.length) { pg.e = pg.hist.pop(); drawPG(); } };
+
+// ---------- survival chart ----------
+const surv = [[0, 66259776], [10, 8064620], [20, 826619], [40, 8272], [60, 107], [80, 3], [88, 1], [89, 0]];
+function drawChart() {
+  const svg = $('chart'), w = svg.clientWidth, h = svg.clientHeight, L = 52, Rm = 20, T = 18, B = 34;
+  const X = s0 => L + (w - L - Rm) * s0 / 90, Y = v => v <= 0 ? h - B : T + (h - B - T) * (8 - Math.log10(v)) / 8.8;
+  const ink = getComputedStyle(svg).color;
+  let o = '';
+  for (let e = 0; e <= 8; e += 2) o += `<line x1="${L}" x2="${w - Rm}" y1="${Y(10 ** e)}" y2="${Y(10 ** e)}" stroke="${ink}" stroke-opacity=".18"/><text x="${L - 8}" y="${Y(10 ** e) + 4}" text-anchor="end" font-size="13" fill="${ink}" fill-opacity=".7">10${e ? '' : ''}${['⁰', '', '²', '', '⁴', '', '⁶', '', '⁸'][e]}</text>`;
+  for (const t of [0, 20, 40, 60, 80, 89]) o += `<text x="${X(t)}" y="${h - B + 20}" text-anchor="middle" font-size="13" fill="${ink}" fill-opacity=".7">${t}</text>`;
+  o += `<text x="${w - Rm}" y="${h - 2}" text-anchor="end" font-size="13" fill="${ink}" fill-opacity=".7">further odd steps</text>`;
+  const pts = surv.slice(0, 7).map(([a, b]) => `${X(a).toFixed(1)},${Y(b).toFixed(1)}`);
+  o += `<polyline points="${pts.join(' ')} ${X(89).toFixed(1)},${(h - B).toFixed(1)}" fill="none" stroke="${C.red}" stroke-width="3" stroke-linejoin="round"/>`;
+  surv.forEach(([a, b], n) => {
+    const x = X(a), y = Y(b);
+    o += `<circle cx="${x}" cy="${y}" r="4.5" fill="${C.red}"/>`;
+    const lab = fmt(b), anchor = n === 6 ? 'end' : 'start';
+    const dx = n === 0 ? 8 : n >= 6 ? (n === 6 ? -10 : 12) : 8, dy = n === 7 ? 4 : -10;
+    o += `<text x="${x + dx}" y="${y + dy}" text-anchor="${anchor}" font-size="14" font-weight="600" fill="${ink}">${lab}</text>`;
+  });
+  svg.innerHTML = o;
+}
+const roChart = new ResizeObserver(drawChart); roChart.observe($('chart'));
+
+// ---------- theme + state ----------
+const reColour = () => { colours(); draw(); drawPG(); drawChart(); };
+new MutationObserver(reColour).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reColour);
+function start(d) {
+  d = d || {};
+  if (Number.isFinite(d.f)) view.f = d.f;
+  if (Number.isFinite(d.z)) view.z = d.z;
+  const si = [0, 1, 2].includes(d.si) ? d.si : 0;
+  $('sh' + si).checked = true;
+  if (d.world === 'd' || d.world === 'one') { pg.world = d.world; $(d.world === 'd' ? 'wd' : 'w1').checked = true; }
+  setupShape(si); pg.si = si;
+  pg.k = Number.isInteger(d.k) && d.k < sh.K ? d.k : Math.round(sh.K * 0.55);
+  pg.e = new Int8Array(sh.K);
+  if (typeof d.e === 'string' && d.e.length === sh.K) { const e = Int8Array.from(d.e, c => +c); if (legal(e)) pg.e = e; }
+  pickShape(si, true);
+  sizeCanvas(); draw();
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ f: view.f, z: view.z, si: pg.si, e: Array.from(pg.e || []).join(''), world: pg.world, k: pg.k }));
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+</script>
+</body>
+</html>

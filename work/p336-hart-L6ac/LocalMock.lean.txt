@@ -1,0 +1,144 @@
+import Mathlib
+
+namespace CollatzConjecture.AffineCriterion
+
+noncomputable def rhoConst : ℝ := (1 + Real.sqrt 3) / (2 * Real.sqrt 2)
+
+opaque shortcutStep : ℕ → ℕ
+
+def FinDefect (g : ℕ → Bool) (D₀ : ℕ) : Prop :=
+  ∀ x ≥ D₀, g (shortcutStep x) = g x
+
+def HasFinDefects (g : ℕ → Bool) : Prop :=
+  ∃ D₀, FinDefect g D₀
+
+structure AffineForm where
+  a : ℕ
+
+structure ArmState where
+  e₀ : ℕ
+  e₁ : ℕ
+  c₀ : ℤ
+  c₁ : ℤ
+deriving DecidableEq
+
+namespace ArmState
+def eval₀ (w J : ℕ) (st : ArmState) (y : ℤ) : ℤ :=
+  ((w ^ J * 3 ^ st.e₀ : ℕ) : ℤ) * y + st.c₀
+def eval₁ (w J : ℕ) (st : ArmState) (y : ℤ) : ℤ :=
+  ((w ^ J * 3 ^ st.e₁ : ℕ) : ℤ) * y + st.c₁
+def merged (st : ArmState) : Bool := st.e₀ == st.e₁ && st.c₀ == st.c₁
+end ArmState
+
+structure LeafSteeringGuarantee (P Q : AffineForm) where
+  M₀ : ℕ
+  w : ℕ
+  L₁ : ℕ
+  hw_odd : w % 2 = 1
+  η : ℝ
+  C_surv : ℝ
+  A : ℝ
+  C₂ : ℕ
+  leaf : ℕ → ℕ → ArmState
+  leafBits : ℕ → ℕ → ℕ
+  leafParam : ℕ → ℕ → ℤ
+  leaf_coeff : ∀ J h : ℕ,
+    (leaf J h).e₀ ≤ C₂ * (1 + J) ∧ (leaf J h).e₁ ≤ C₂ * (1 + J) ∧
+    w ^ J * 3 ^ (leaf J h).e₀ ≤ 2 ^ (C₂ * (1 + J)) ∧
+    w ^ J * 3 ^ (leaf J h).e₁ ≤ 2 ^ (C₂ * (1 + J)) ∧
+    |(leaf J h).c₀| ≤ (2 : ℤ) ^ (C₂ * (1 + J)) ∧ |(leaf J h).c₁| ≤ (2 : ℤ) ^ (C₂ * (1 + J))
+
+structure LeafGroupingGuarantee (P Q : AffineForm) extends LeafSteeringGuarantee P Q where
+  dummy : True
+
+namespace LeafGroupingGuarantee
+open Finset
+variable {P Q : AffineForm} (G : LeafGroupingGuarantee P Q)
+
+def leafKeys (J : ℕ) : Finset ℕ :=
+  (Finset.range (G.M₀ ^ J * 2 ^ (G.L₁ * J))).filter
+    (fun k => (G.leaf J k).merged = false ∧ k < G.M₀ ^ J * 2 ^ G.leafBits J k)
+
+theorem arm_card_le_leaf_windows (g : ℕ → Bool) (J X : ℕ) :
+    let H := G.M₀ ^ J * 2 ^ (G.L₁ * J)
+    let arm₀ := fun x : ℕ => (G.leaf J (x % H)).eval₀ G.w J (G.leafParam J x)
+    let arm₁ := fun x : ℕ => (G.leaf J (x % H)).eval₁ G.w J (G.leafParam J x)
+    ((Finset.Ico X (2 * X)).filter (fun x => (G.leaf J (x % H)).merged = false ∧
+        g (arm₀ x).toNat ≠ g (arm₁ x).toNat ∧
+        ((X : ℝ) / G.A ^ J ≤ (arm₀ x : ℝ) ∧ (arm₀ x : ℝ) ≤ 2 * (X : ℝ) * G.A ^ J) ∧
+        ((X : ℝ) / G.A ^ J ≤ (arm₁ x : ℝ) ∧ (arm₁ x : ℝ) ≤ 2 * (X : ℝ) * G.A ^ J))).card ≤
+      ∑ k ∈ G.leafKeys J,
+        ((Finset.Ico (X / (G.M₀ ^ J * 2 ^ G.leafBits J k))
+            (X / (G.M₀ ^ J * 2 ^ G.leafBits J k) +
+              (2 * X / (G.M₀ ^ J * 2 ^ G.leafBits J k) -
+                X / (G.M₀ ^ J * 2 ^ G.leafBits J k) + 1))).filter (fun z : ℕ =>
+          g ((G.leaf J k).eval₀ G.w J z).toNat ≠ g ((G.leaf J k).eval₁ G.w J z).toNat ∧
+          ((X : ℝ) / G.A ^ J ≤ ((G.leaf J k).eval₀ G.w J z : ℝ) ∧
+            ((G.leaf J k).eval₀ G.w J z : ℝ) ≤ 2 * (X : ℝ) * G.A ^ J) ∧
+          ((X : ℝ) / G.A ^ J ≤ ((G.leaf J k).eval₁ G.w J z : ℝ) ∧
+            ((G.leaf J k).eval₁ G.w J z : ℝ) ≤ 2 * (X : ℝ) * G.A ^ J))).card := by
+  sorry
+
+theorem leafKeys_window_sum {J : ℕ} (hJ : 1 ≤ J) (X : ℕ) :
+    (∑ k ∈ G.leafKeys J, ((2 * X / (G.M₀ ^ J * 2 ^ G.leafBits J k) -
+        X / (G.M₀ ^ J * 2 ^ G.leafBits J k) + 1 : ℕ) : ℝ)) ≤
+      G.C_surv * G.η ^ J * X + 2 * ((G.M₀ ^ J * 2 ^ (G.L₁ * J) : ℕ) : ℝ) := by
+  sorry
+
+end LeafGroupingGuarantee
+
+namespace HartTransfer.Sample
+noncomputable def EV0Const : ℝ := 2 * Real.exp (1 / 8) * Real.exp 1 + 1 + 1 / (2 * (1 - rhoConst))
+end HartTransfer.Sample
+
+namespace HartTransfer.Charge
+def Changed (g : ℕ → Bool) (n : ℕ) : Prop := g n ≠ g (n + 1)
+noncomputable def vfl (r : ℝ) (j : ℕ) : ℕ := ⌊(3 : ℝ) ^ j * r⌋₊
+noncomputable def band (H T₀ : ℕ) (M : ℝ) (i : ℕ) : Finset ℕ :=
+  (Finset.range (H + 32 ^ i * T₀ + 1)).filter
+    (fun j => |(j : ℝ) - ((32 ^ i * T₀ : ℕ) : ℝ) / 2| ≤
+      Real.sqrt ((32 ^ i * T₀ : ℕ) : ℝ) * Real.log M)
+def siteTypes (E : ℕ) : Finset (ℕ × ℕ × ℕ) :=
+  (Finset.range (2 * E + 2)).image (fun o => (1, o, E + 1)) ∪ {(2, 0, 0), (3, 0, 0), (3, 1, 0)}
+end HartTransfer.Charge
+
+namespace HartTransfer.ChargeSum
+open Classical
+open HartTransfer.Sample HartTransfer.Charge
+noncomputable def octChanges (g : ℕ → Bool) (l : ℕ) : ℕ :=
+  ((Finset.Ico (2 ^ l) (2 ^ (l + 1))).filter (fun n => Changed g n)).card
+noncomputable def qfac (lam M : ℝ) : ℕ → ℝ
+  | 0 => 1
+  | i + 1 => lam ^ i * (2 * EV0Const) / M
+theorem EV0Const_nonneg : 0 ≤ EV0Const := by sorry
+theorem qfac_nonneg {lam M : ℝ} (hlam : 0 < lam) (hM : 0 < M) (i : ℕ) : 0 ≤ qfac lam M i := by
+  sorry
+
+theorem charge_window_bound {g : ℕ → Bool} {D₀ : ℕ} (hdef : FinDefect g D₀) {u : ℤ}
+    (hu : 0 < u) (huo : Odd u) {h₁ h₂ B : ℕ} (hh₁ : h₁ ≤ B) (hh₂ : h₂ ≤ B) (c₁ c₂ : ℤ)
+    (hc₁ : |(c₁ : ℝ)| ≤ 2 ^ B) (hc₂ : |(c₂ : ℝ)| ≤ 2 ^ B)
+    {C₀ T₀ E : ℕ} {lam M ε : ℝ} (hC₀ : 1 ≤ C₀) (hρ : rhoConst ^ C₀ ≤ 1 / 2)
+    (hT₀ : C₀ * (1 + B) ^ 2 ≤ T₀) (hlam : 0 < lam) (hθ : rhoConst ^ (31 * T₀) ≤ lam / 2)
+    (hM1 : 1 ≤ M)
+    (hM : (2 * (2 * (1 / (2 * (1 - rhoConst))) + 2 * (2 * Real.exp (1 / 8))) / lam) ^ 2 ≤ M)
+    (hME : M ^ 2 ≤ E) (hε : 0 ≤ ε) (n lo L l₀ l₁ : ℕ)
+    (hbig : ∀ z ∈ Finset.Ico lo (lo + L), ∀ i ≤ n,
+      (2 ^ (32 ^ i * T₀) * (D₀ + 2 * E + 3) : ℤ) ≤ u * 3 ^ h₁ * z + c₁ ∧
+      (2 ^ (32 ^ i * T₀) * (D₀ + 2 * E + 3) : ℤ) ≤ u * 3 ^ h₂ * z + c₂)
+    (hW0 : ∀ i ≤ n, ∀ j ∈ band B T₀ M i, (3 : ℝ) ^ j * u ≤ 2 ^ (32 ^ i * T₀))
+    (hW : ∀ i < n, ∀ j ∈ band B T₀ M (i + 1),
+      (3 : ℝ) ^ j * u * 2 ^ (32 ^ i * T₀) ≤ 2 ^ (32 ^ (i + 1) * T₀))
+    (hoct : ∀ l, l₀ ≤ l → l ≤ l₁ → (octChanges g l : ℝ) ≤ ε * 2 ^ l)
+    (hlow : ∀ i ≤ n, ∀ j ∈ band B T₀ M i,
+      2 ^ l₀ + E + 1 ≤ vfl ((u : ℝ) * lo / 2 ^ (32 ^ i * T₀)) j)
+    (hhigh : ∀ i ≤ n, ∀ j ∈ band B T₀ M i,
+      3 * vfl ((u : ℝ) * (lo + L : ℕ) / 2 ^ (32 ^ i * T₀)) j + 2 * E + 1 < 2 ^ (l₁ + 1)) :
+    (((Finset.Ico lo (lo + L)).filter
+        (fun z : ℕ => g (u * 3 ^ h₁ * z + c₁).toNat ≠ g (u * 3 ^ h₂ * z + c₂).toNat)).card : ℝ) ≤
+      ((L : ℝ) + 2 * 2 ^ (32 ^ n * T₀)) * (lam ^ n * (2 * EV0Const) / M) +
+      ∑ i ∈ Finset.range (n + 1), ((band B T₀ M i).card : ℝ) * ((siteTypes E).card : ℝ) *
+        (8 * ε * qfac lam M i * (3 * (lo + L : ℕ) + (2 * E + 1) * 2 ^ (32 ^ i * T₀))) := by
+  sorry
+end HartTransfer.ChargeSum
+
+end CollatzConjecture.AffineCriterion
