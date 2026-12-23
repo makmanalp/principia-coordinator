@@ -1,0 +1,7 @@
+shape (27,17) d=5077565 D=5077565 D/d=1 cycles=312455 Lam=0.038565 P=149.79 A=0.73615333 n=13 eta=2.0 tau=0.25 box(R,end,I)=(8,10,23)
+  I1 (1) violations: 0
+  largest minimum: 548440271  = 0.721094 dP ; largest y/(dP) = 0.721094
+  X=0.5500 dP: N_d(X)=6469  bound T/B=3.616e+06 (T=3.936e+05, B=0.1089)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=39769 viol={'true': 0, 'spacing x27': 4403, 'drop 1+': 0} worst w/G=0.0894 min I3 ratio=1.83
+  X=0.6200 dP: N_d(X)=561  bound T/B=5.285e+05 (T=4.25e+05, B=0.8041)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=4541 viol={'true': 0, 'spacing x27': 300, 'drop 1+': 0} worst w/G=0.0835 min I3 ratio=1.53
+  X=0.6600 dP: N_d(X)=59  bound T/B=1.908e+05 (T=4.429e+05, B=2.322)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=613 viol={'true': 0, 'spacing x27': 15, 'drop 1+': 0} worst w/G=0.0726 min I3 ratio=1.5
+  X=0.6800 dP: N_d(X)=13  bound T/B=1.152e+05 (T=4.518e+05, B=3.923)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=155 viol={'true': 0, 'spacing x27': 2, 'drop 1+': 0} worst w/G=0.0655 min I3 ratio=1.49
