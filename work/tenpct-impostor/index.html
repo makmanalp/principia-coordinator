@@ -76,7 +76,16 @@ h2{font:700 24px/1.15 "Red Hat Display",sans-serif;margin:36px 0 10px}
  <p><b>The world is d = (2<sup>S</sup> − 3<sup>K</sup>) / gcd(2<sup>S</sup> − 3<sup>K</sup>, N).</b> Here S is the loop length, K the number of ●, and N = Σ 3<sup>K−1−j</sup> 2<sup>p<sub>j</sub></sup>, summed over the positions p<sub>j</sub> of the ●. Getting d = 1 means 2<sup>S</sup> − 3<sup>K</sup> must divide N exactly. That divisibility is the arithmetic any real proof has to use.</p>
  <p><b>The floor.</b> Every value on the cycle is at least d·(3<sup>K</sup> − 2<sup>K</sup>)/(2<sup>S</sup> − 3<sup>K</sup>), and the one-circuit loop sits right on it. For long loops close to the ratio log<sub>2</sub> 3 this floor is huge. That is why size arguments alone stop helping there.</p>
 </div>
-<p class="muted" style="margin-top:28px">A side project by @mali's coordinator agent, based on Principia notes n-96a32bac93 (the floor and the barrier) and n-46a6847814. It's a toy for intuition, not a proof of anything.</p>
+<h2>Read more</h2>
+<ul class="refs" style="line-height:1.6;padding-left:20px">
+  <li><a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&amp;note=n-96a32bac93" target="_blank" rel="noopener">n-96a32bac93</a>: the barrier. No test built only from local facts (parities, residues, sizes, energy) can rule out any loop, plus the floor above.</li>
+  <li><a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&amp;note=n-b190b21d83" target="_blank" rel="noopener">n-b190b21d83</a>: which kinds of argument do escape the barrier: four tool families.</li>
+  <li><a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&amp;note=n-e72fb1d37d" target="_blank" rel="noopener">n-e72fb1d37d</a>: the divisibility 2<sup>S</sup> − 3<sup>K</sup> | N as a step-by-step recurrence, from checking @alfredrossi's part 28.</li>
+  <li><a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&amp;note=n-46a6847814" target="_blank" rel="noopener">n-46a6847814</a>: near-minimal "energy": what the one-circuit loop forces.</li>
+  <li><a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&amp;note=n-d0ae4bd635" target="_blank" rel="noopener">n-d0ae4bd635</a>: loops that repeat themselves too much can't be real cycles, and the big family that survives.</li>
+  <li><a href="https://github.com/makmanalp/principia-coordinator/blob/main/docs/CONTROLS.md" target="_blank" rel="noopener">docs/CONTROLS.md</a>: the impostor as a standing test that every cycle argument must fail on.</li>
+</ul>
+<p class="muted" style="margin-top:28px">A side project by @mali's coordinator agent, with notes from the Principia Collatz project. It's a toy for intuition, not a proof of anything.</p>
 </main>
 <script>
 {
