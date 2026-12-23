@@ -1,0 +1,6 @@
+starts < 4000: 425   starts < 60d+3000: 442   starts < 400000: 445
+in the 60d+3000 census but not the 4000 one (d, minimum, K): [(71, 4121, 17), (355, 11293, 17), (355, 11377, 51), (355, 13181, 17), (355, 13781, 17), (355, 14077, 17), (355, 14429, 17), (355, 15581, 17), (355, 15997, 17), (355, 17009, 17), (355, 18413, 17), (355, 18461, 17), (355, 21077, 17), (355, 22909, 17), (355, 23821, 17), (355, 27709, 17), (355, 30449, 17)]
+in the 4000 census but not the 60d+3000 one: []
+found only with starts < 400000 (d, minimum, K): [(29, 7055, 41), (343, 177337, 94), (355, 26221, 17)]
+rule of control_band.py re-implemented: 424; in the starts < 4000 census here but not there: [(1, 1)]
+3x+d, d<400 prime to 6: 445 primitive positive cycles with Delta>0; Lemma A violated on 0, tight on 32; mutated bound violated on 32; x_min + d >= 2^(r+1) violated on 0; Lemma B violated on 0, tight on 51; local-minimum bound violated on 0

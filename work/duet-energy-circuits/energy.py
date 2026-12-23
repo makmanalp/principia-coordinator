@@ -67,11 +67,11 @@ def gaps_from(x0, d, K):
     assert x == x0
     return g
 
-def check_small_worlds():
+def check_small_worlds(limit=lambda d: 60 * d + 3000):
     tot = fails = tight = mut_fail = lat_fail = b_fail = b_tight = lm_fail = 0
     for d in range(1, 400):
         if d % 2 == 0 or d % 3 == 0: continue
-        for cyc in cycles_of(d, 60 * d + 3000):
+        for cyc in cycles_of(d, limit(d)):
             m = min(cyc); K = len(cyc); g = gaps_from(m, d, K); S = sum(g); D = 2 ** S - 3 ** K
             if D <= 0: continue
             N = N_of(g); tot += 1
