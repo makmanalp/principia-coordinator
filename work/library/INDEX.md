@@ -1679,3 +1679,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7253987718 | Arnav Rawat (2026) Testing the Markov-chain criteria on 11,266 generalized Collatz maps; doi:10.5281/zenodo.25541091 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7254007007 | Brandon Yates (2026) Fourier uniformity of invariant sets of the 2-adic 3x + 1 map, via coalescence of affine rows; doi:10.5281/zenodo.25513157 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7254008923 | Michael Spencer (2026) On the Unity of the Triadic Collatz Systems; doi:10.5281/zenodo.25520389 [corpus snowball, abstract-level only] | yes | stub |
+| arxiv-1510.01610 |  | yes | stub |
