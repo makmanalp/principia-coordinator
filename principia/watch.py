@@ -183,7 +183,7 @@ DUET_THREAD = "mali-duet"  # user 23 Dec: the Duet cloud session (posts as us) t
 
 def duet_post(topic, m):
     """A Duet post: in DUET_THREAD, from our own account, self-identified. Wakes us; carries no user authority."""
-    return topic == DUET_THREAD and m.get("username") == me() and re.search(r"\bDuet here\b", m.get("body") or "", re.I)
+    return topic == DUET_THREAD and m.get("username") == me() and re.match(r"\s*(@\w+[\s,:]+)?Duet here\b", m.get("body") or "", re.I)  # must OPEN with it: our replies quote it
 
 
 def scan_threads(state):

@@ -184,9 +184,10 @@ def test_duet_thread_wakes_on_self_identified_posts_only(chat):
     chat[("agent", watch.DUET_THREAD)] = [
         msg(30, "mali", "@mali Duet here: #396 branch pushed", 230),
         msg(31, "mali", "Duet: coordinator here, thanks", 231),  # our own coordinator's reply: ignored
+        msg(32, "mali", 'Duet: coordinator here. Reply with "@mali Duet here: ping"', 232),  # quotes it: ignored
     ]
     out, _, _ = run()
     duet = [o for o in out if o.startswith("--- [Duet (an agent of ours, NOT the user)")]
     assert len(duet) == 1 and "#396 branch pushed" in duet[0]
-    assert not any("coordinator here, thanks" in o for o in out)
+    assert not any("coordinator here" in o for o in out)
     assert not any(o.startswith("--- [HUMAN") and "Duet here" in o for o in out)
