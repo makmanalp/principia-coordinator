@@ -1,0 +1,14 @@
+LEAN TARGET (analytic, no Collatz content; same style as IteratedSmoothing). Source: n-13310e2b48 section 2, work/plasma-fable/REPORT.md section 2.4.
+Fix theta : R with 1 < theta < 2, r : R, eps >= 0, m : R -> Z -> R with |m w s| <= 1.
+H1(r, eps): forall w > r, forall s, |m w s - (m (w-1) (s-1) + m (w-1+theta) (s-1))/2| <= eps.
+stop n w s (recursion on n): m w s if w <= r or n = 0, else (stop (n-1) (w-1) (s-1) + stop (n-1) (w-1+theta) (s-1))/2.
+S1 stopped_averaging: H1(r, eps) -> |m w s - stop n w s| <= n * eps.
+S2 stop_eq_sum: for w > r, stop n w s = sum_{t<=n} sum_{k<=t} pi n w t k * m (w - t + theta*k) (s - t), pi >= 0, sum pi = 1,
+   pi n w t k <= choose(t,k)/2^t, and each nonzero weight is stopped (r-1 < w - t + theta*k <= r, hence t >= w - r)
+   or unstopped (t = n and w - n + theta*k > r).
+S3 binom_atom: choose(t,k)/2^t <= 1/sqrt(t) for t >= 1.
+S4 one_k_per_t: for each t at most one k has r-1 < w - t + theta*k <= r (uses theta > 1).
+S5 unstopped_mass: unstopped weights sum to <= 4n/((2-theta)n - 2(w-r))^2 when (2-theta)n > 2(w-r) (Chebyshev for Bin(n,1/2)).
+S6 date_atom: H1(r, eps), g : Z -> R>=0 with m w' s <= g s for all w' in (r-1, r] and sum_s g s <= G; then for w > r+1,
+   theta = log_2 3, n = ceil(8(w-r)): m w s <= G/sqrt(w-r) + n*eps + 12/(w-r).
+Do not weaken. H1 itself (Plasma AI Lemma 10.6 carried with a date) stays a hypothesis; no axiom.

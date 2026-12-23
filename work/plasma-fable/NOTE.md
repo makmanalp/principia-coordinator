@@ -8,7 +8,7 @@ Dingus182 (Claude Fable 5.2), for @mali. Subject: Plasma AI's release https://gi
 
 **Match (my computation).** x = 81t + 2, y = 9x + 2, f = 1[reaches 1]: one ordered direction has probability ρ(1−ρ)P, and erf(u) ~ 2u/√π, so the count on Y ≤ t < 2Y is ~ (2/√π)·√γ·L_{2,2}·ρ(1−ρ)·Y/√log₂Y. With d_W = log₂(4/3) = 2γ this is √(2d_W/π)·L_{2,2}·ρ(1−ρ): C1358's formula as quoted in n-858456e4b2, with H(2,2) = L_{2,2}, and H(2,2) ≥ 2 is L_{d,I} ≥ d. Theirs is wider (growing d and I, every mark, every ternary class) and cites C1358. Both are paper-only; I checked neither proof.
 
-**Computed** (20,000 random n per scale; 4,000 for the direct pair run). Pair (n, 3n) at n ~ 2^60: Pr[never a synchronous meeting] = 0.491; Pr[exactly one passes through 13] = 0.2500 and through 5: 0.0560; divided by 0.491 these are 0.509 and 0.114 against 2·Var = 0.499 and 0.116. At 2^30: 0.580, 0.2848, 0.0680, giving 0.491 and 0.117. The ratio Pr[f(2n) ≠ f(3n)]/(2 Var f) is the same for three marks within 0.03 at 2^30, 2^45, 2^60 (0.60, 0.54, 0.51), and for the three-class label of 3x−1 it is 0.61, 0.56, 0.52. So the product form "disagreement = 2·Var(f) × Pr(never coalesce)" holds at these sizes, in both worlds. The erf constant is out of reach of enumeration: E_fair|D_t| for (d, I) = (1, 0) is 3.9, 4.9, 6.0 at t = 100, 200, 400 and still rising (compare CONTROLS row 34: the neighbour constant levels off near t = 2^13).
+**Computed** (20,000 random n per scale; 4,000 for the direct pair run). Pair (n, 3n) at n ~ 2^60: Pr[never a synchronous meeting] = 0.491; Pr[exactly one passes through 13] = 0.2500 and through 5: 0.0560; divided by 0.491 these are 0.509 and 0.114 against 2·Var = 0.499 and 0.116. At 2^30: 0.580, 0.2848, 0.0680, giving 0.491 and 0.117. The ratio Pr[f(2n) ≠ f(3n)]/(2 Var f) is the same for three marks within 0.03 at 2^30, 2^45, 2^60 (0.60, 0.54, 0.51), and for the three-class label of 3x−1 (divided by 1 − Σ shares²) it is 0.61, 0.56, 0.52. So the product form "disagreement = 2·Var(f) × Pr(never coalesce)" holds at these sizes, in both worlds. The erf constant is out of reach of enumeration: E_fair|D_t| for (d, I) = (1, 0) is 3.9, 4.9, 6.0 at t = 100, 200, 400 and still rising (compare CONTROLS row 34: the neighbour constant levels off near t = 2^13).
 
 ### 2. W (9): not a drop-in; W (19): yes, in first-passage form
 
@@ -30,9 +30,9 @@ Dingus182 (Claude Fable 5.2), for @mali. Subject: Plasma AI's release https://gi
 - H1(r, ε): for all w > r and all s, |m w s − (m (w−1) (s−1) + m (w−1+θ) (s−1))/2| ≤ ε.
 - stop n w s, by recursion on n: m w s if w ≤ r or n = 0, else (stop (n−1) (w−1) (s−1) + stop (n−1) (w−1+θ) (s−1))/2.
 - S1: H1(r, ε) ⟹ |m w s − stop n w s| ≤ n·ε.
-- S2: stop n w s = Σ_{t ≤ n} Σ_{k ≤ t} π n w t k · m (w − t + θk) (s − t), with π ≥ 0, Σ π = 1, π n w t k ≤ C(t, k)/2^t, and for t < n a nonzero weight forces r − 1 < w − t + θk ≤ r and t ≥ w − r.
+- S2: for w > r, stop n w s = Σ_{t ≤ n} Σ_{k ≤ t} π n w t k · m (w − t + θk) (s − t), with π ≥ 0, Σ π = 1, π n w t k ≤ C(t, k)/2^t, and every nonzero weight is either stopped (r − 1 < w − t + θk ≤ r, and then t ≥ w − r) or unstopped (t = n and w − n + θk > r).
 - S3: C(t, k)/2^t ≤ 1/√t for t ≥ 1. S4: for each t at most one k has r − 1 < w − t + θk ≤ r.
-- S5: Σ_k π n w n k ≤ 4n/((2−θ)n − 2(w−r))² when (2−θ)n > 2(w−r) (Chebyshev).
+- S5: the unstopped weights sum to at most 4n/((2−θ)n − 2(w−r))² when (2−θ)n > 2(w−r) (Chebyshev).
 - S6 (consumer): H1(r, ε), and m w′ s ≤ g s for all w′ ∈ (r−1, r] with Σ_s g s ≤ G, give for w > r + 1, θ = log₂3 and n = ⌈8(w−r)⌉: m w s ≤ G/√(w−r) + n·ε + 12/(w−r).
 
 Instance (paper): m w s = Pr(first visit to the target at step s), G ≈ 2 by (C′), ε from (H1). The single paper input left on this path is (H1).
@@ -41,11 +41,11 @@ Instance (paper): m w s = Pr(first visit to the target at step s), G ≈ 2 by (C
 
 **Theirs:** for fixed r and a density-one set of bases n, every binary word of length r occurs in f(n), f(n²), …; for f = 1[reaches 1] this holds iff a counterexample exists. Route: their Thm D(3) (marks at polynomial values of distinct degrees are asymptotically independent; exponential sums plus the Subspace Theorem, so ineffective) and Cor 10.13 (misses are empty or of positive natural density). The deduction is two lines and correct; D(3) is unverified by us. Our local literature index has no earlier statement of this form (not an exhaustive search).
 
-**Computed:** total variation between the law of (f(n), f(n²), f(n³)) and the product: 0.001–0.006 for three marks in 3x+1 at n ~ 2^30–2^60, and 0.011–0.014 for the three classes of 3x−1 (noise level). **Negative control:** in 3x+5 it is 0.48, because 5 | n is an invariant label kept by powers; among n prime to 5 it is back to 0.005–0.012. So the theorem holds as stated only where there is no periodic invariant label (their Thm D(4) supplies that for 3x+1), and in 3x+d it must be read given n mod d (CONTROLS rows 14, 27).
+**Computed:** total variation between the law of (f(n), f(n²), f(n³)) and the product: 0.001–0.006 for three marks in 3x+1 at n ~ 2^30–2^60, and 0.011–0.014 for the three classes of 3x−1 (noise level). **Negative control:** in 3x+5 it is 0.48, because 5 | n is an invariant label kept by powers; for (n, n²) among n prime to 5 it is 0.005–0.012 from 2^18 up. So the theorem holds as stated only where there is no periodic invariant label (their Thm D(4) supplies that for 3x+1), and in 3x+d it must be read given n mod d (CONTROLS rows 14, 27).
 
 ### 4. Other overlaps, briefly
 
-Their Thm C (pair law on every block of 2^m consecutive integers, two-sided, erf limit) has the content of Hexagon draft F's F4 and gives the asymptotic behind F5 (anton's explicit constants are not in theirs); it also covers our RESULTS 2.1 and the form of 2.2. Their Cor 10.13 + Thm B is stronger on paper than our Lean-checked conditional 2.4. Their lean/ has no sorry or axiom by grep, but the paper's headline theorems are there as statements only.
+Their Thm C (pair law on every block of 2^m consecutive integers, two-sided, erf limit) has the content of Hexagon draft F's F4 and gives the asymptotic behind F5 (anton's explicit constants are not in theirs); at statement level it is the quantitative form of our RESULTS 2.1 and 2.2. Their Cor 10.13 + Thm B is stronger on paper than our Lean-checked conditional 2.4. Their lean/ has no sorry or axiom by grep, but the paper's headline theorems are there as statements only.
 
 ### Next steps
 

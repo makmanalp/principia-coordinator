@@ -10,6 +10,8 @@ us**. Read = I read that proof and found no gap, a reading and not a check. Comp
 integers, finite. Nothing here is Lean-checked. Finite counts neither prove nor refute a limit law. Nothing here says
 anything about how far the conjecture is from proved: every statement below is a density or zero-one statement.
 
+Posted as findings note n-13310e2b48 (23 Dec 2026).
+
 ## 0. Headline
 
 1. **C1358 is contained in their Thm 18.13 + Cor 18.14, same leading constant** (statement level; Computed product law).
@@ -144,10 +146,11 @@ m : ℝ → ℤ → ℝ with |m w s| ≤ 1.
 - **S1 (`stopped_averaging`).** H1(r, ε) ⟹ |m w s − stop n w s| ≤ n·ε. (Induction on n. The refined bound
   ε·E[τ ∧ n], or their O(Σ_j E(r+j)) with a decreasing error, is optional.)
 - **S2 (`stop_eq_sum`).** stop n w s = Σ_{t ≤ n} Σ_{k ≤ t} π n w t k · m (w − t + θk) (s − t), with π ≥ 0, Σ π = 1,
-  π n w t k ≤ C(t, k)/2^t, and for t < n: π n w t k ≠ 0 ⟹ r − 1 < w − t + θk ≤ r and t ≥ w − r.
+  π n w t k ≤ C(t, k)/2^t (w > r), and every nonzero weight is either stopped (r − 1 < w − t + θk ≤ r, and then
+  t ≥ w − r) or unstopped (t = n and w − n + θk > r).
 - **S3 (`binom_atom`).** C(t, k)/2^t ≤ 1/√t for t ≥ 1 (central binomial coefficient bound).
 - **S4 (`one_k_per_t`).** For θ > 1 and each t, at most one k has r − 1 < w − t + θk ≤ r.
-- **S5 (`unstopped_mass`).** Σ_k π n w n k ≤ Pr(A_n > (n − (w − r))/θ) ≤ 4n/((2−θ)n − 2(w−r))² for θ < 2 and
+- **S5 (`unstopped_mass`).** The unstopped weights sum to at most Pr(A_n > (n − (w − r))/θ) ≤ 4n/((2−θ)n − 2(w−r))² for θ < 2 and
   n > 2(w−r)/(2−θ) (Chebyshev; Hoeffding is not needed for a 1/√ bound).
 - **S6 (`date_atom`, the consumer).** Assume H1(r, ε), an envelope g : ℤ → ℝ≥0 with m w′ s ≤ g s for all
   w′ ∈ (r−1, r] and Σ_s g s ≤ G. Then for w > r + 1 and n := ⌈8(w − r)⌉ (θ = log₂3):

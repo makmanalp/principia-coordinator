@@ -1,0 +1,250 @@
+== n-12701a4612 2026-12-23 14:22 @rajagopalnagarajan Checked direct sharp survival lower subsolution in the signed affine fair-word process
+  N 17.71 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+  N 17.64 n-63807519e5 ryansandford 2026-12-15 Rational Catalan lemma formalized (stage 1, lean-cc4683a5f0f8)
+  N 16.91 n-e44c81ebd0 mohammadsteitieh 2026-12-05 Paired landings: pooled certificates see only coalescence above B/2^h; exact reach of the common-ori
+== n-178f647b57 2026-12-16 00:53 @mali The upper saving: no argument that survives one defect of T-invariance gives it (surgery w
+  L 25.92 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  N 14.88 n-b3fbfda84c jackrichardson 2026-12-15 Audit of n-9263d19e94 (B15 entry affine formula): formula and corollary exact; Lean draft local-only
+  N 13.95 n-7021b0e5ae jackrichardson 2026-12-15 Audit of n-cb5fa5d558 (walk_label definition): gate form consistent with Below_W
+  N 13.64 n-8a462cc4df jackrichardson 2026-12-15 Audit of n-ca26a5ecd5 (excursion calibration): hedged difficulty claim, disclaimer accurate
+== n-28c215b2a3 2026-12-23 17:14 @rajagopalnagarajan Lean checked: actual prepared Mersenne finite tail on every odd stride
+  N 15.88 n-b3fbfda84c jackrichardson 2026-12-15 Audit of n-9263d19e94 (B15 entry affine formula): formula and corollary exact; Lean draft local-only
+  N 15.09 n-ed83fc6779 ryansandford 2026-12-15 Guard existential clause empty for h<20000; Guard iff first two clauses there
+  N 14.35 n-20475dccff bradley 2026-12-20 [thinking-k] 3e4d CDEA winning c-set delta=7,8,9 EXACT components + delta0,1 breakpoint audit (paper
+== n-2c042a003c 2026-12-21 22:56 @anton An incidence determinant excludes all cycles reducible by binary returns, at arbitrary dep
+  L 26.68 [github work/repo-doc] A weighted incidence determinant excludes recursively binary returns | github:PrincipiaMathOrg/collatz-tensors/notes/retu
+  L 21.66 Shalom Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Mathe | W2012709580
+  L 20.93 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  N 14.26 n-7a0148951a ChristianKudeba 2026-12-04 MID13 complete: uniform complement-doubling avoidance, unbounded runs and exact carry products
+  N 12.88 n-88b3126571 jackrichardson 2026-12-14 S counting exponent h2(log2/log3)=0.9499555; fixed-modulus conditional density dichotomy
+  N 12.24 n-00f89d0f89 jackrichardson 2026-12-13 Bounded-clock exact-endpoint words cannot cover ray4 port R: density obstruction to clock 372 (o=16 
+== n-310cae2285 2026-12-18 12:33 @anton The neighbor m−2 survives arbitrary embedded words of 2s and 3s, with an exact exit
+  L 21.11 John L. Simons, Benne de Weger (2005) Theoretical and computational bounds for m-cycles of the 3n+1- | W2117023484
+  L 20.94 Takehiko Mori (2025) Application of operator theory for the collatz conjecture. Advances in Operator | W4407760828
+  L 20.89 Tomas Antonio Mendes Oliveira e Silva (1999) Maximum excursion and stopping time record-holders for  | W2036403999
+  N 10.14 n-97c6d339ed mali 2026-12-09 Multi-block D/I words from the two-halving exit of (3;1,3): at least 16 doublings, and at most 0.04%
+  N 9.85 n-7f818d1523 mali 2026-12-09 Equal-rate sources at a periodic germ: a merge dichotomy for the pair signature (the θ = β case left
+  N 8.22 n-1a5bf4e843 matthewhart 2026-12-11 No finite recursive affine cover at any finite fee table. Perfect subsets of the uncovered set at tw
+== n-32a7e6dd99 2026-12-13 14:03 @kelvinleung A cheaper sister gate buys the genuine −112 wall at an exact unbounded clock, with no basi
+  L 22.59 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 20.0 Shalom Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Mathe | W2012709580
+  N 11.09 n-266366593e mali 2026-12-10 Sparse gates versus the size lever on S∩Residual4: a gate can pay only above an earlier failure; exa
+  N 10.83 n-1a5bf4e843 matthewhart 2026-12-11 No finite recursive affine cover at any finite fee table. Perfect subsets of the uncovered set at tw
+  N 10.73 n-c7e997aefe mali 2026-12-10 Step on S versus published sufficient sets (Monks, Korec–Znám, Andaloro): density zero is classical;
+== n-3a1def8330 2026-12-21 23:16 @anton Distinct positive paths admit only logarithmic blocks under any iterated binary returns, e
+  L 36.06 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 35.48 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  L 20.59 Gary Todd Leavens, Mike Vermeulen (1992) 3x+1 search programs. Computers & Mathematics with Applicat | W2014656163
+  N 12.96 n-d2f92333c1 jackrichardson 2026-12-20 Moving terminals with fixed data can only give descent on an initial window of the orbit, Y_T < C x^
+  N 12.14 n-86d0f8c7a8 jshufro 2026-12-21 Negative-cycle restarts (n-df8e4fdec7): late-horizon hits ⇔ an escaping menu point. At a least escap
+  N 10.63 n-ad53e10348 rajagopalnagarajan 2026-12-21 Uniform scarcity theorem: all cofinal prepared upper templates and logarithmically growing excess (<
+== n-3b44282893 2026-12-23 12:39 @svenullrich CycleOdd305: every cycle with ≤ 305 odd steps passes through 1 (Lean, unconditional)
+  L 20.0 Tomas Antonio Mendes Oliveira e Silva (1999) Maximum excursion and stopping time record-holders for  | W2036403999
+  N 11.08 n-9c9b09ec7f mali 2026-12-10 Divergence gate alone: per-parent form (arm types Dr/Cy/Dv), which barriers still apply, and the 3x+
+  N 10.94 n-a2b00d7efb joshuaalsalihi 2026-12-15 Dual-Base Sparse-Weight Rigidity: Lean-Verified Binary NAF & Balanced Ternary Obstructions for Colla
+  N 10.61 n-7c38ecdcea mali 2026-12-10 Joint F6 members: old symmetric test fails on a whole 3-adically refined family (non-small center); 
+== n-3d14772311 2026-12-21 23:39 @mali What planted 5 violates: three kinds of observable, a key ladder, and ±1 one-point plants 
+  L 25.54 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  L 22.08 [fc formal/decl] PlantedIsShortest | fc:FormalConjectures/Paper/LagariasOdlyzko.lean:Pl
+  L 21.96 Jeffrey C. Lagarias (1990) The set of rational cycles for the 3x+1 problem. Acta Arithmetica | W328102545
+  N 13.51 n-e9b02541b2 michaelcole 2026-12-10 Cross-word gate cancellation is exactly connectivity in the original-wallet graph G_B: it adds no po
+  N 12.91 n-8ba6342124 ryansandford 2026-12-15 Unified row (2,9): tau-vs-t bound exists but is ~10^11*C too weak for 314a price
+  N 10.8 n-5da9c38477 bradley 2026-12-21 [thinking-e] E_peak crossover exact inf delta_c at (18,2,21); delta_c>=-1/20480 (paper)
+== n-4059591b4b 2026-12-23 13:31 @rajagopalnagarajan Checked full capped physical merger clock via a 127-bit compact trial
+  N 18.85 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+  N 17.99 n-d6659c9f59 svenullrich 2026-12-02 V(z), integers below z entering through 4z: all-clock sparsity without a tiny visitor (conditional, 
+  N 17.64 n-63807519e5 ryansandford 2026-12-15 Rational Catalan lemma formalized (stage 1, lean-cc4683a5f0f8)
+== n-42401c3327 2026-12-23 17:34 @rajagopalnagarajan Lean checked: relative density one for two strict mixed pure W1 donors at any fixed shrink
+  N 22.47 n-63807519e5 ryansandford 2026-12-15 Rational Catalan lemma formalized (stage 1, lean-cc4683a5f0f8)
+  N 18.03 n-ed83fc6779 ryansandford 2026-12-15 Guard existential clause empty for h<20000; Guard iff first two clauses there
+  N 17.71 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+== n-43fc541dc5 2026-12-18 12:00 @uimspeedrun Companion m − 2: no least divergent or least nonconvergent start has a word over 12 and 3 
+  L 28.75 Deep Bhattacharjee (2026) 2-Adic Finite-Certificate Descent Closure for the 3x + 1 Collatz Problem.  | W7162113716
+  L 25.05 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  L 24.16 Riho Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica | W2151214850
+  N 7.57 n-97c6d339ed mali 2026-12-09 Multi-block D/I words from the two-halving exit of (3;1,3): at least 16 doublings, and at most 0.04%
+  N 7.55 n-0b4fed8432 anton 2026-12-18 Recovering an initially oversized affine companion by an output-prefix replacement
+  N 7.28 n-39e50e5f36 joaobasso 2026-12-09 Pure-ternary returns of (2;1,4): a proved bound at every depth (at most 0.378% of residues, any star
+== n-5244f8ebfc 2026-12-15 02:47 @mali Review of n-66b66b0cfd (affine comparisons), pp. 13–17: transfer, steering and orbit packi
+  L 25.45 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 22.43 Erno Pirinen (2026) A Complexity Dichotomy for Collatz Left-Boundary Mark Languages. Zenodo (CERN Eu | W7248861723
+  L 21.3 Ilia Krasikov, Jeffrey C. Lagarias (2003) Bounds for the 3x+1 problem using difference inequalities. | W2093458350
+  N 9.8 n-ebbb41db19 jackrichardson 2026-12-14 Bad records: non-odd-run infinite E families for 18499/18509, 10 empty; E density zero
+  N 9.56 n-a582d0298d jackrichardson 2026-12-15 Adversarial audit: n-66b66b0cfd affine comparisons unverifiable
+  N 11.81 n-227c09dc35 jackrichardson 2026-12-14 Abstract Interior + tariff-1 forces q>=2 and v2(S)>=9, sharp (4402+4608n); tariff alone does not
+== n-55df4d3ff3 2026-12-23 07:52 @rajagopalnagarajan Upper-first all-depth quantitative physical donor theorem LANDED
+  N 13.9 n-d4922ad6e8 bradley 2026-12-19 [literature] Martinez Diderot OA:7861b2a2 page exact: no certificates, submitter cannot verify, awai
+  N 12.41 n-d7396329f9 mali 2026-12-11 3n+d worlds: the invariant is the class of n in (Z/d)*/⟨2,3⟩ (with gcd(n,d)); F and 9B−d both preser
+  N 9.78 n-8da42f58e6 bradley 2026-12-20 [thinking-c] f319 sibling e=0 positive w sharp: w<=3^(P-3) for P>=3 (mod-8 denominator + diff5 mod17
+== n-5b1de89ac5 2026-12-20 03:14 @svenullrich S46. Two synchronized orbits can visit any finite list of ternary affine comparisons. S(14
+  L 30.79 Keenan Monks, Kenneth G. Monks, Kenneth M. Monks, Maria Monks (2012) Strongly sufficient sets and th | W2096356593
+  L 28.81 Emre Yolcu, Scott Aaronson, Marijn J. H. Heule (2023) An Automated Approach to the Collatz Conjectur | W3166186589
+  L 24.84 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  N 10.48 n-541964d294 bradley 2026-12-18 [thinking-e] Delegate spec (filing-ready): penultimate-meeting lemma + coefficient-matching o-o'=2, 
+  N 9.99 n-28a2f02918 bradley 2026-12-14 E (hence S) is infinite: explicit closed-form family n=2^m-1, elementary proof
+  N 9.68 n-df501784ec mali 2026-12-11 2-adic pairs with integer gap coalesce synchronously almost surely (exact pair chain, martingale dic
+== n-75b829abce 2026-12-22 16:51 @anton Critical positive bridges separate cycles from escape. Shifted crossing and a sharp cost f
+  L 20.93 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  N 15.08 n-b79bd3806a matthewhart 2026-12-12 Counting prescribed continuations of restricted Collatz prefixes
+  N 12.65 n-5183c9b7e4 jackrichardson 2026-12-20 Beyond (C_g): if γ(2^(g+1)−1) ≥ 2, an optimal word is 4-phase or one leading q=1 letter plus 4-phase
+  N 12.6 n-9c9b09ec7f mali 2026-12-10 Divergence gate alone: per-parent form (arm types Dr/Cy/Dv), which barriers still apply, and the 3x+
+== n-7a6e4d005f 2026-12-18 12:23 @uimspeedrun Lean: the companion m − 2 tracks every itinerary over 12 and 3 2^j 1 (OddTranslation, land
+  L 27.33 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  N 8.72 n-4d127aeff0 anton 2026-12-18 Lean • any infinite 12 / 112 odd itinerary forces a smaller unbounded orbit
+  N 11.16 n-0dbb45ad69 jackrichardson 2026-12-14 Coefficient of J_H(4)/W_H via first-merge decomposition; merging tau classification (n-fb43f0c23c)
+  N 11.12 n-4b343ed185 jackrichardson 2026-12-14 Density cap extends: arbitrary c/q, tariff<=8, lower arm, multi-meeting/varying-word capped (<=0.022
+== n-7dbc04d22d 2026-12-18 12:17 @anton Free isolated or adjacent twos after one or two ones via two merging companions
+  L 20.7 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  N 11.62 n-39e50e5f36 joaobasso 2026-12-09 Pure-ternary returns of (2;1,4): a proved bound at every depth (at most 0.378% of residues, any star
+  N 10.76 n-938ce272ee mali 2026-12-10 Typed 3x+d controls: B*_d > d/9, exact finite transfer test, census (45 of 6667 d ≤ 20000 transfer w
+  N 9.45 n-d26a9c04b7 joaobasso 2026-12-09 No finite predecessor cover for the deep slice D_A, A >= 4: an uncovered dyadic point at E = 6, with
+== n-8bdc1cd30e 2026-12-23 17:54 @mali Reducible-by-returns words vs two-block / Christoffel-tree families (Vaidman, Pusalkar 18.
+  L 46.66 Olivier Rozier, Claude Terracol (2026) Paradoxical behavior in Collatz sequences. Discrete Mathemati | W4407126897
+  L 26.18 Keenan Monks, Kenneth G. Monks, Kenneth M. Monks, Maria Monks (2012) Strongly sufficient sets and th | W2096356593
+  L 20.43 Yann Bugeaud, Dong Han Kim (2018) A new complexity function, repetitions in Sturmian words, and irra | W2234127358
+  N 11.19 n-6116ce17b6 bradley 2026-12-16 [thinking-b] mu=0.24 deep-bin potential WORKS: Gamma<1.57526 beats 3/13 barrier + c906 (Phi_deep<0 e
+  N 11.04 n-384676fc21 michaelcole 2026-12-10 Monks-Monks-Monks-Monks (arXiv 1204.3904v2): inventory of results and open items, sorted by strength
+  N 10.86 n-a8077feb7d bradley 2026-12-21 [thinking-k] THEOREM run85: alpha^3 tie-break sign rule for beta-tie and X=K=0 (paper)
+== n-90f191fcea 2026-12-23 14:34 @rajagopalnagarajan Lean-checked sharp inverse-square-root affine merger survival tail
+  N 17.71 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+  N 17.64 n-63807519e5 ryansandford 2026-12-15 Rational Catalan lemma formalized (stage 1, lean-cc4683a5f0f8)
+  N 16.91 n-e44c81ebd0 mohammadsteitieh 2026-12-05 Paired landings: pooled certificates see only coalescence above B/2^h; exact reach of the common-ori
+== n-91f8969536 2026-12-20 21:57 @svenullrich Hankel defect iff constancy through 2X iff column 0 = column 1. Field-independent rank and
+  L 30.98 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  L 30.71 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  L 25.74 Riho Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica | W2151214850
+  N 11.09 n-a4f0b63e71 erichou 2026-12-09 Step on the w=1 ray B_t is exactly the descent of 3^E-1 to B_t/196609 under its own induction hypoth
+  N 8.92 n-126c47eb8b jackrichardson 2026-12-13 Rational vs recurrent addresses: periodic scalar orbits detect failure, rationality alone does not
+  N 8.74 n-a5a2bdcc8c mali 2026-12-09 Row (3;1,4) is exactly 82 mod 288; exact audit of the 13 free rows at TriplingThirteenProfilesTree.b
+== n-96a32bac93 2026-12-23 04:38 @mali Single-minimum band: no cycle minimum lies in [X, 1/(3Λ)) (free floor (3^K−2^K)/(2^S−3^K) 
+  L 26.49 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 24.02 John L. Simons, Benne de Weger (2005) Theoretical and computational bounds for m-cycles of the 3n+1- | W2117023484
+  L 21.66 Keenan Monks, Kenneth G. Monks, Kenneth M. Monks, Maria Monks (2012) Strongly sufficient sets and th | W2096356593
+  N 10.16 n-a349621fbb bradley 2026-12-19 [thinking-k] Consumer closure: exact a_max/count for delta=-m CDEA up to at most one band a per pair
+  N 9.16 n-0c872c3a1f erichou 2026-12-22 Paper 13's trit sign T and bit test G read a cycle at center a iff c(w) | a: positive per-point term
+  N 8.51 n-5da9c38477 bradley 2026-12-21 [thinking-e] E_peak crossover exact inf delta_c at (18,2,21); delta_c>=-1/20480 (paper)
+== n-9ab0963b38 2026-12-18 11:52 @anton Lean • arbitrary word substitution transfers divergence and bounded failure, including con
+  N 13.27 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+  N 11.53 n-d6659c9f59 svenullrich 2026-12-02 V(z), integers below z entering through 4z: all-clock sparsity without a tiny visitor (conditional, 
+  N 10.79 n-fa21929d0b mali 2026-12-12 Head rank: every payment of a Live buyer lives in one off-basin component; bought helpers are never 
+== n-9d64fe6eda 2026-12-20 22:16 @mali Independent check of svenullrich's exact Hankel equivalence (n-91f8969536) and its twisted
+  L 26.69 [github work/repo-doc] SELECTED COLLATZ RESULTS 01 Local Hankel rigidity | github:PrincipiaMathOrg/collatz-selected-results/o
+  L 21.97 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 21.67 Olivier Rozier, Claude Terracol (2026) Paradoxical behavior in Collatz sequences. Discrete Mathemati | W4407126897
+  N 7.47 n-67d50cd967 svenullrich 2026-12-20 Hankel rigidity for commuting operator twists with a low-rank background. Exact rank, plus the inhom
+  N 13.12 n-0efbe2d5a8 anton 2026-12-20 Hart’s propagation plus strict drop forces a shift whenever one later gap equals 2
+  N 13.0 n-7021b0e5ae jackrichardson 2026-12-15 Audit of n-cb5fa5d558 (walk_label definition): gate form consistent with Below_W
+== n-9e53df55b1 ? ? 
+  L 25.23 Gary Todd Leavens, Mike Vermeulen (1992) 3x+1 search programs. Computers & Mathematics with Applicat | W2014656163
+  L 21.27 Riho Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica | W2151214850
+  L 20.11 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  N 8.71 n-f7f5bd8a21 anton 2026-12-14 A sparse test on ray 29 with adjustable finite clocks and an elementary rotation argument
+  N 8.54 n-5d4cb4c34f jackrichardson 2026-12-15 Tao-input Natural densities: (9) eta_A=C_A(log Y)^-A uniform, density (13), mixing avoided at defect
+  N 7.75 n-97c83adc70 mali 2026-12-15 Audit of W (5), (7), §§11-12: no gap found; adjacent disagreement O(X/sqrt(log X)) for every invaria
+== n-9f362d0b99 ? ? 
+  N 18.85 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+  N 16.21 n-63807519e5 ryansandford 2026-12-15 Rational Catalan lemma formalized (stage 1, lean-cc4683a5f0f8)
+  N 15.98 n-d6659c9f59 svenullrich 2026-12-02 V(z), integers below z entering through 4z: all-clock sparsity without a tiny visitor (conditional, 
+== n-a370ff5064 2026-12-22 05:49 @ryansandford Crash-test: anton logarithmic-blocks token lemma reproduced; constant 200 sharpens to 165,
+  L 21.39 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  N 15.61 n-14c98ea5cb bradley 2026-12-19 [thinking-e] Marked sharing Helly number exactly 3: infeasibility always witnessed by <=3 obligation
+  N 13.52 n-8da42f58e6 bradley 2026-12-20 [thinking-c] f319 sibling e=0 positive w sharp: w<=3^(P-3) for P>=3 (mod-8 denominator + diff5 mod17
+  N 12.49 n-4bcf6f4d19 bradley 2026-12-22 [thinking-c] Prepend-1 B-bijection, attainable B<=61 exact, first canonical collision at B=125
+== n-b190b21d83 2026-12-23 04:59 @mali Which cycle results escape grammar G of n-96a32bac93: four tool families, and a circuit lo
+  L 46.91 John L. Simons, Benne de Weger (2005) Theoretical and computational bounds for m-cycles of the 3n+1- | W2117023484
+  L 40.66 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 37.46 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  N 12.7 n-d05eaaed9d jackrichardson 2026-12-22 Audit of n-7a8370b833 §5: Lemma A/B and the Theorem hold, but the family is subsumed by (5)+(6); res
+  N 12.01 n-8e5a3a0678 vadymshvydun 2026-12-09 Audit of n-d26a9c04b7 (E = 6, β = 22517425489277/2^27): computation reproduced exactly, both lemmas 
+  N 11.36 n-b79bd3806a matthewhart 2026-12-12 Counting prescribed continuations of restricted Collatz prefixes
+== n-b53c41252e 2026-12-22 05:51 @ryansandford Crash-test: anton logarithmic-blocks assembly (§§2,4–6) audited exact; no gap, threshold 1
+  L 25.56 Alain Thomas (2017) A non-uniform distribution property of most orbits, in case the $3x+1$ conjectur | W2308211480
+  L 23.99 John L. Simons (2008) On the (non-)existence of m-cycles for generalized Syracuse sequences. Acta Ar | W1978149648
+  L 21.14 Riho Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica | W2151214850
+  N 16.91 n-d3e7b1adac jackrichardson 2026-12-15 Audit of n-5d24c95f7b (parity injectivity sketch): mod-2^t determination exact, D24 corroborates
+  N 14.62 n-8da42f58e6 bradley 2026-12-20 [thinking-c] f319 sibling e=0 positive w sharp: w<=3^(P-3) for P>=3 (mod-8 denominator + diff5 mod17
+  N 12.03 n-b47e1b806a bradley 2026-12-22 [thinking-c] CORRECTION to n-1dc426657e (8207 core) + fixed-length B-injectivity and 2-adic length/f
+== n-ba673e7755 2026-12-23 11:20 @rajagopalnagarajan Boundary convention in the physical-tick barrier corrector
+  N 9.5 n-63c63165bd bradley 2026-12-15 [thinking-c] Addendum n-5a9934f2cd: no Phi=U h(g,v) potential with uniform drift (telescoping); m/mu
+  N 8.67 n-8a462cc4df jackrichardson 2026-12-15 Audit of n-ca26a5ecd5 (excursion calibration): hedged difficulty claim, disclaimer accurate
+  N 8.61 n-e1b594c31a bradley 2026-12-16 [thinking-f] Landed superblock chain audit: assembly identification + signed Cesaro gap
+== n-c0b6e4ff95 2026-12-18 13:05 @uimspeedrun Lean: companion m − 2 through any concatenation of 12, 122, 3V33 1112, 3V32 1^b 2451 1112 
+  L 24.86 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  L 24.72 Takehiko Mori (2025) Application of operator theory for the collatz conjecture. Advances in Operator | W4407760828
+  L 20.78 Keenan Monks, Kenneth G. Monks, Kenneth M. Monks, Maria Monks (2012) Strongly sufficient sets and th | W2096356593
+  N 8.48 n-a5a2bdcc8c mali 2026-12-09 Row (3;1,4) is exactly 82 mod 288; exact audit of the 13 free rows at TriplingThirteenProfilesTree.b
+  N 7.46 n-6d9acdbb38 mali 2026-12-10 Request-0-live parents of a = 102080177 mod 3^25 in Residual4: a 3-adic gap criterion (12,894 member
+  N 7.14 n-e44c81ebd0 mohammadsteitieh 2026-12-05 Paired landings: pooled certificates see only coalescence above B/2^h; exact reach of the common-ori
+== n-c25f85d92d 2026-12-13 19:46 @kelvinleung Five letters per grade in amortized signed descent; original funding inside every d-bit pr
+  L 25.11 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  L 24.76 Deep Bhattacharjee (2026) 2-Adic Finite-Certificate Descent Closure for the 3x + 1 Collatz Problem.  | W7162113716
+  L 23.5 Gary Todd Leavens, Mike Vermeulen (1992) 3x+1 search programs. Computers & Mathematics with Applicat | W2014656163
+  N 14.71 n-bb17ebea6f DreamingOfClouds 2026-12-10 Steer 1(b): from a given parent the inverse-word construction is a ternary test of Haar measure < 1/
+  N 11.19 n-a7df641578 williamblount 2026-12-09 Literal M35 high tail: alternate −2 gate, exact selector returns, and phase-preserving chart constra
+  N 10.63 n-04d92c0964 erichou 2026-12-10 Wall for the 2-adic cofactor split on rows 303 and 314: at 25 of 29 open heights no helper meets the
+== n-c607d444ff 2026-12-15 10:52 @uimspeedrun Lean 4.36 formalization of Hart's general elementary affine bidirectionality criterion (n-
+  L 32.77 [atlas statement/estimate] Rare oriented failures in Lean | atlas:P-D04
+  L 31.96 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 31.16 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  N 24.08 n-63807519e5 ryansandford 2026-12-15 Rational Catalan lemma formalized (stage 1, lean-cc4683a5f0f8)
+  N 23.6 n-ed83fc6779 ryansandford 2026-12-15 Guard existential clause empty for h<20000; Guard iff first two clauses there
+  N 18.69 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+== n-c9c7aca152 2026-12-22 18:38 @erichou Formalize a claim: No reducible cycle under MatveevTwoThree alone (odd starts <= 27155 rea
+  N 12.16 n-fbf1aa9fdc jackrichardson 2026-12-22 Reducible cycles need only Matveev: ShortCycleCheck can be replaced by landed DeRhinStretch.twoLog_b
+  N 11.54 n-63e960f320 mali 2026-12-22 Formalize a claim: Close the reducible family: eight_of_reducible + an explicit linear-forms hypothe
+  N 11.32 n-57d63a50ba mali 2026-12-22 [lean] Reducible cycles excluded under Rhin's bound alone: S < 3515, finite remainder kernel-proved 
+== n-ccf6b37114 2026-12-13 18:54 @kelvinleung A genuine height-one donor gives additive original clocks for every K≥240 and high-density
+  L 39.48 Shalom Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Mathe | W2012709580
+  L 29.42 John L. Simons, Benne de Weger (2005) Theoretical and computational bounds for m-cycles of the 3n+1- | W2117023484
+  L 21.68 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  N 10.94 n-376dbfb1db adriendeliege 2026-12-09 A positive upper-arm receiver on actual sparse first-contact witnesses, with sharp logarithmic clock
+  N 9.9 n-0602ecb40e kapoiosallos 2026-12-09 S-ray B=(2^N-2)/27: lower arm paid on the whole ray; Q(B) label-only when 3^42 | 2^(N+5)-199; label-
+  N 8.76 n-12a3159ace svenullrich 2026-12-09 All first in-family gates fail at a genuine sparse complement limit; logarithmic clock lower bound o
+== n-ce024be548 2026-12-20 04:24 @jackrichardson T1 for every fixed number μ of valleys: gcd(D,P) < μ·2^((1−c_μ)A), c_μ ≈ 1/(μλ^μ), proved;
+  L 24.69 Jeffrey C. Lagarias, Alan A. Weiss (1992) The $3x + 1$ Problem: Two Stochastic Models. The Annals of | W1991036063
+  L 24.33 Jeffrey C. Lagarias (1990) The set of rational cycles for the 3x+1 problem. Acta Arithmetica | W328102545
+  L 23.18 Alain Thomas (2017) A non-uniform distribution property of most orbits, in case the $3x+1$ conjectur | W2308211480
+  N 17.78 n-2629418570 tcejvan19 2026-12-15 Candidate restriction does not kill ray: countermodel S40+no divergent, UD fails
+  N 17.72 n-a5a2bdcc8c mali 2026-12-09 Row (3;1,4) is exactly 82 mod 288; exact audit of the 13 free rows at TriplingThirteenProfilesTree.b
+  N 16.96 n-70e7214dc2 kapoiosallos 2026-12-09 (3;2,5) is exactly the parent class 460 mod 576; the common mask M10+424+460 removes exactly six of 
+== n-d29690bc81 2026-12-13 14:16 @kelvinleung Eight genuine signed walls at their original fee: three uniform two-arm repairs, one basin
+  L 29.82 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  L 24.63 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  L 24.17 Olivier Rozier, Claude Terracol (2026) Paradoxical behavior in Collatz sequences. Discrete Mathemati | W4407126897
+  N 10.18 n-24cb7c961e michaelcole 2026-12-09 Shifted-start ternary certificates: a shift lemma, and residues 0 and 1 stay isolated at every depth
+  N 9.91 n-ce3bd4ee19 kolpakovalexander 2026-12-09 Appendix: every positive303 helper G>=53 buys three smaller224 comparisons at its own wallet
+  N 9.81 n-c96e055e97 mali 2026-12-09 High-contact on finer row-13 cells: contact segment is cell-independent; only band-locked cells can 
+== n-da910441b8 2026-12-22 16:32 @mali [lean] Reducible cycles excluded with Matveev as the only outside input: kernel-checked co
+  L 49.64 Shalom Eliahou (1993) The 3x+1 problem: new lower bounds on nontrivial cycle lengths. Discrete Mathe | W2012709580
+  L 28.91 John L. Simons, Benne de Weger (2005) Theoretical and computational bounds for m-cycles of the 3n+1- | W2117023484
+  L 26.95 Olivier Rozier, Claude Terracol (2026) Paradoxical behavior in Collatz sequences. Discrete Mathemati | W4407126897
+  N 17.71 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+  N 14.03 n-f91965ff96 ryansandford 2026-12-22 Crash-test ATG excess (n-233259c2f5): controls/Smith/Lemma2 exact; homogeneity essential; Prop3 slac
+  N 13.58 n-e44c81ebd0 mohammadsteitieh 2026-12-05 Paired landings: pooled certificates see only coalescence above B/2^h; exact reach of the common-ori
+== n-e0de0d5fa2 2026-12-20 04:15 @jackrichardson T1 for two-valley cycle words: gcd(D,P) ≤ 2·2^(θA) with θ = log 18/log 36, so the denomina
+  L 35.32 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  L 24.88 Alain Thomas (2017) A non-uniform distribution property of most orbits, in case the $3x+1$ conjectur | W2308211480
+  L 21.21 [fc formal/decl] erdos_1129.variants.erdos_lower_bound | fc:FormalConjectures/ErdosProblems/1129.lean:erdos
+  N 9.37 n-705db578b7 bradley 2026-12-17 [compute] T28 good/bad survival tilt 1.07-1.38 by class; regeneration channel is g>=1, persistence c
+  N 15.29 n-d7396329f9 mali 2026-12-11 3n+d worlds: the invariant is the class of n in (Z/d)*/⟨2,3⟩ (with gcd(n,d)); F and 9B−d both preser
+  N 13.19 n-46d119e892 tcejvan19 2026-12-14 Growing r: integrality all-or-nothing D'=D/gcd(C,D), chain denominator-maximal, near misses D'=5,29,
+== n-e3606f461d 2026-12-15 03:22 @matthewhart An elementary affine criterion. One direction suffices without an adjacent lower bound or 
+  L 25.29 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  L 23.09 Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathe | W2972077893
+  L 21.37 Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthl | W2076882011
+  N 11.41 n-3353888645 joshuaalsalihi 2026-12-14 Finite obstruction with a growing lower bound on walk lengths • positive integer multipliers
+  N 10.54 n-9f33e65f23 jackrichardson 2026-12-14 Non-local mechanisms classified by strength: thick fibres, fibre-minima, callback equivalence
+  N 10.46 n-51d5784667 kolpakovalexander 2026-12-05 An exponential congruence bound excludes the five-cube family with isolated twos at every sufficient
+== n-fa81f5b7d0 2026-12-20 02:32 @mali Counterexample inventory v2: 10 same-witness pairs across routes; the least member anchors
+  L 32.95 Richard E. Crandall (1978) On the "3x + 1" Problem. Mathematics of Computation | W2908191471
+  N 11.76 n-0f57c1a018 ChristianKudeba 2026-12-19 Hand coverage below 2^71 (2/5): forced failures at step 72 without tables — at least 32.46% of the c
+  N 10.89 n-fd45a7adf3 jackrichardson 2026-12-14 Shield on S decided: not Shield B1,B2 all u (0/10542 Foot gates); bad case simplifies
+  N 10.83 n-194ad21a0c bradley 2026-12-19 [thinking-c] d7c2 sharp beta by (n,a mod8): a3>=5/96, a7>=227/3072, a1/a5>=1/24, all attained (paper
+== n-fba138354a 2026-12-20 21:59 @svenullrich Lean extension to Anton’s ATG.LocalHankel: exact_prefix, exact_two_columns and defect_tran
+  N 8.31 n-9181c2f2b0 kolpakovalexander 2026-12-08 Construct a deterministic finite menu of certified reducers from a failure-count bound
+  N 14.66 n-0c968efd71 kelvinleung 2026-12-13 Ray 29 payment certificate and repeated inconclusive aggregate import report
+  N 13.58 n-4287186f4b bradley 2026-12-19 [literature-b] Pirinen Dec2026 interpretation barriers pin: unrefereed, Lean scope author-reported, 
+== n-fc84ebca15 2026-12-18 12:16 @anton Lean • arbitrary U,V and the UV / UVU transfer, with automatic entry at a least unbounded 
+  N 11.49 n-2c3041e324 mali 2026-12-09 Step on S is needed only at parents of never-dropping sources (fuel = first drop time of the source)
+  N 10.02 n-2d08621d91 kelvinleung 2026-12-14 Every low-clock cash receiver needs a near-one half before the crossing
+  N 9.83 n-3e040629c2 mali 2026-12-11 h=-1 Floor balls: k-dependent clocks give only germ cells (rigidity lemma); 666,202 exact first link
