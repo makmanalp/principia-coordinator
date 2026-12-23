@@ -336,6 +336,22 @@ def hard_case():
     return d
 
 
+def proof_atlas():
+    """'Proof atlas' (Pandoro371, #519): the lemma-dependency map of the cycle half, hand-curated in
+    work/proof-atlas/atlas.json (nodes with status, Lean name, credit, notes; edges uses / hyp / rel / would)."""
+    d = json.load(open(os.path.join(ROOT, "work/proof-atlas/atlas.json"), encoding="utf-8"))
+    ids = [n["id"] for n in d["nodes"]]
+    assert len(ids) == len(set(ids)), "duplicate atlas node id"
+    cells = {(n["row"], c) for n in d["nodes"] for c in range(n["col"], n["col"] + n.get("span", 1))}
+    assert len(cells) == sum(n.get("span", 1) for n in d["nodes"]), "two atlas nodes share a grid cell"
+    for n in d["nodes"]:
+        assert n["kind"] in d["kinds"], n["id"]
+        assert all(re.fullmatch(r"n-[0-9a-f]{10}", x) for x in n["notes"]), n["id"]
+    for a, b, k, _ in d["edges"]:
+        assert a in ids and b in ids and k in d["edge_kinds"], (a, b, k)
+    return d
+
+
 CX_EXTRA_GROUP = {"D04": "size and length", "C03": "size and length", "K19": "tree and boundary", "K20": "tree and boundary",
                   "C16": "world coordinate", "C17": "parity word"}  # v2 rows (and two v0 rows) the section 1 table leaves out
 

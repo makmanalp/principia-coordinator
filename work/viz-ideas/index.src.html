@@ -191,7 +191,37 @@ table.hm{table-layout:fixed;width:100%;border-collapse:separate;border-spacing:2
 .svcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,36px);margin-top:18px}
 @media(max-width:860px){.svcols{grid-template-columns:minmax(0,1fr)}}
 .svcols ul{margin:0;padding-left:18px}.svcols li{margin:0 0 8px;font-size:15px}
-/* 1c one hard case, 1d counterexample shape */
+/* 1d proof atlas */
+.atwrap{overflow-x:auto;padding-bottom:4px}
+.atlas{position:relative;display:grid;grid-template-columns:repeat(7,minmax(138px,1fr));column-gap:14px;row-gap:30px;min-width:1060px;padding:2px}
+.atlas svg.ated{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.ated path{fill:none;stroke-width:1.4;opacity:.55;transition:opacity .15s}
+.ated .e-uses{stroke:var(--ink)}.ated .e-hyp{stroke:var(--s1);stroke-width:1.8}.ated .e-rel{stroke:var(--muted);stroke-dasharray:2 4}.ated .e-would{stroke:var(--bad);stroke-dasharray:7 5;stroke-width:1.8}
+.atlas.sel .ated path{opacity:.08}.atlas.sel .ated path.on{opacity:1;stroke-width:2.4}
+.atcol{font:600 12.5px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--line);padding-bottom:4px;align-self:end}
+.an{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;text-align:start;min-height:0;padding:7px 9px;border-radius:10px;border:1px solid var(--line);border-left:5px solid var(--muted);background:var(--panel);font:500 13.5px/1.3 var(--body);color:var(--ink);cursor:pointer}
+.an .ab{font:600 10.5px var(--mono);text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+.an.k-lean{border-left-color:var(--s3)}.an.k-lean .ab{color:light-dark(#007a62,#3fd6b0)}
+.an.k-leanhyp{border-left-color:var(--s1)}.an.k-leanhyp .ab{color:light-dark(#1c64b8,#6fb1ff)}
+.an.k-paper{border-left-color:var(--s5)}.an.k-paper .ab{color:light-dark(#5236c4,#b3a6f5)}
+.an.k-computed{border-left-color:var(--s4)}.an.k-computed .ab{color:light-dark(#8a5d00,#f2b84a)}
+.an.k-outside{background:var(--soft);border-style:solid;border-left-color:var(--muted)}
+.an.k-open{border:2px dashed var(--bad);border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--panel))}.an.k-open .ab{color:light-dark(#c0292a,#ff8a8a)}
+.an.core{font:650 15px/1.25 var(--display)}
+.atlas.sel .an{opacity:.45}.atlas.sel .an.nb,.atlas.sel .an.cur{opacity:1}
+.an.cur{box-shadow:0 0 0 3px color-mix(in srgb,var(--s1) 45%,transparent)}
+.aleg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 12px}
+.aleg span{display:inline-flex;align-items:center;gap:6px}
+.aleg i{display:inline-block;width:14px;height:14px;border-radius:3px;border:1px solid var(--line);border-left:5px solid var(--muted)}
+.aleg i.k-lean{border-left-color:var(--s3)}.aleg i.k-leanhyp{border-left-color:var(--s1)}.aleg i.k-paper{border-left-color:var(--s5)}.aleg i.k-computed{border-left-color:var(--s4)}.aleg i.k-outside{background:var(--soft)}.aleg i.k-open{border:2px dashed var(--bad);border-left:5px solid var(--bad)}
+.aleg svg{width:30px;height:10px}
+.atdet{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--soft);font-size:14.5px;line-height:1.45;min-height:4.5em}
+.atdet h3{font:650 18px/1.25 var(--display);margin:0 0 4px}
+.atdet .io{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin-top:6px;font-size:13.5px}
+@media(max-width:700px){.atdet .io{grid-template-columns:minmax(0,1fr)}}
+.atdet .io a{cursor:pointer}
+.atlist td:first-child{font-weight:400;width:40%}.atdet a{white-space:nowrap}.atlist td:nth-child(2){width:16%;font-size:13.5px}.atlist td:nth-child(3){width:24%;font-size:13px}.atlist td{font-size:14px}
+/* 1c one hard case, 1e counterexample shape */
 .hcrel{margin:0 0 10px;font-size:15px;max-width:90ch}
 .hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
 @media(max-width:980px){.hcards{grid-template-columns:minmax(0,1fr)}}
@@ -262,7 +292,7 @@ footer{font-size:14px;color:var(--muted)}
   </div>
 </div></header>
 <nav class="scroll" aria-label="Sections">
-  <a href="#rosetta">Rosetta</a><a href="#survey">vs the literature</a><a href="#tiles">H1 tiles</a><a href="#e8">E8 thread</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#hard">One hard case</a><a href="#cx">Counterexample shape</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
+  <a href="#rosetta">Rosetta</a><a href="#survey">vs the literature</a><a href="#tiles">H1 tiles</a><a href="#e8">E8 thread</a><a href="#barriers">Barriers</a><a href="#bxa">Barriers × approaches</a><a href="#hard">One hard case</a><a href="#atlas">Proof atlas</a><a href="#cx">Counterexample shape</a><a href="#controls">Cheap tests</a><a href="#ladder">Ladder</a><a href="#worlds">Three worlds</a><a href="#graph">Knowledge graph</a><a href="#tree">Heat tree</a><a href="#more">More ideas</a>
 </nav>
 <main>
 
@@ -375,8 +405,22 @@ footer{font-size:14px;color:var(--muted)}
   </div>
 </div></section>
 
+<section class="idea band" id="atlas"><div class="wrap">
+  <div class="ihead"><h2>1d. Proof atlas: what feeds what in the cycle half</h2><span class="tag" id="attag"></span></div>
+  <p class="lead"><b>A map of lemmas and what they use; nothing here says the conjecture is close.</b> Section 1c shows where whole routes end. This map looks inside the cycle half: which statement feeds which, which outside bound enters as a hypothesis, and where the open items sit, down to the three cores. The bottom row is open, and so is every red box. Click a box for its statement, Lean name, credit and notes. Whole routes, rated, are in @anton's atlas: <a href="https://principiamathorg.github.io/collatz-approach-rating/#home">routes, rated</a>.</p>
+  <div class="fig">
+    <div class="aleg" id="atleg"></div>
+    <div class="atwrap"><div class="atlas" id="atgrid"></div></div>
+    <div class="atdet" id="atdet" aria-live="polite"></div>
+    <details style="margin-top:12px"><summary>Every node as a list (statement, status, Lean name, credit, notes)</summary>
+      <div class="scroll"><table class="sv atlist" id="atlist"><thead><tr><th>Statement</th><th>Status</th><th>Lean</th><th>Credit and notes</th></tr></thead><tbody></tbody></table></div>
+    </details>
+    <p class="small" style="margin:10px 0 0">Edges come from Lean <code>import</code> lines and file headers, or from the dependency the note states. Statements are paraphrased; the notes stay on Principia. Sources: <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/results/RESULTS.md">RESULTS.md</a> §1 · <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/paper-ideas/IDEAS.md">IDEAS.md</a> #1, #7, #11 · <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/p297-one-hard-case/CATALOGUE.md">CATALOGUE.md</a> · <a href="https://github.com/makmanalp/principia-coordinator/blob/main/work/d177-cores/NOTE.md">the cores map</a> (<a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-f398b9d695">n-f398b9d695</a>) · <a class="dl" href="https://github.com/makmanalp/principia-coordinator/blob/main/work/proof-atlas/atlas.json">data: atlas.json</a></p>
+  </div>
+</div></section>
+
 <section class="idea band" id="cx"><div class="wrap">
-  <div class="ihead"><h2>1d. What a counterexample must look like</h2><span class="tag">50 proved properties of a hypothetical counterexample: Dingus143 (Fable 5.2), 20 Dec, after @anton's idea; rows K19, K20, C16, C17 by Dingus144; replay of the marks by Pandoro183</span></div>
+  <div class="ihead"><h2>1e. What a counterexample must look like</h2><span class="tag">50 proved properties of a hypothetical counterexample: Dingus143 (Fable 5.2), 20 Dec, after @anton's idea; rows K19, K20, C16, C17 by Dingus144; replay of the marks by Pandoro183</span></div>
   <p class="lead"><b>Every row is a necessary condition or a reduction; nothing here says the conjecture is close.</b> No pair of rows is shown to be contradictory. The question for each row: does it also hold where counterexamples really exist (the cycles of 3x+5 and 3x−1, planted maps)? If it does, no theorem that cannot see the difference can turn it into a contradiction.</p>
   <div class="fig">
     <div class="row">
@@ -512,7 +556,7 @@ const showTip=(e,html)=>{tip.innerHTML=html;tip.style.opacity=1;const x=Math.min
 const hideTip=()=>{tip.style.opacity=0};
 
 /* ---------- menu ---------- */
-const MENU=[['Rosetta table','#rosetta',1,'ready'],['Project vs the literature','#survey',0.5,'ready'],['H1 tile board','#tiles',0.5,'ready'],['The E8 thread','#e8',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['1c. Where routes die: one hard case','#hard',1,'ready'],['1d. What a counterexample must look like','#cx',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
+const MENU=[['Rosetta table','#rosetta',1,'ready'],['Project vs the literature','#survey',0.5,'ready'],['H1 tile board','#tiles',0.5,'ready'],['The E8 thread','#e8',0.5,'ready'],['1. Barriers as cards','#barriers',1.5,'ready'],['1b. Barriers × approaches','#bxa',1,'ready'],['1c. Where routes die: one hard case','#hard',1,'ready'],['1d. Proof atlas of the cycle half','#atlas',1,'ready'],['1e. What a counterexample must look like','#cx',1,'ready'],['2. Cheap-tests matrix','#controls',1,'ready'],['3. The ladder','#ladder',3,'ready'],['4. Three worlds','#worlds',2.5,'ready'],['5. Knowledge graph: own page, in progress','#graph',0,'—'],['6. Class trees, heat tree','#tree',4,'partly'],['7. More ideas','#more',3,'mixed']];
 $('menu').innerHTML=MENU.map(([t,h,d,r])=>`<a href="${h}"><span class="t">${t}</span><span class="e" title="about ${d} days"><i style="width:${Math.min(100,d/10*100)}%"></i></span><span class="r">${r}</span></a>`).join('');
 
 /* ---------- 1. barriers ---------- */
@@ -584,7 +628,51 @@ $('hcards').addEventListener('click',e=>{const a=e.target.closest('a[data-bar]')
 $('bdet').addEventListener('click',e=>{const a=e.target.closest('a[data-core]');if(!a)return;e.preventDefault();const c=$('core-'+(+a.dataset.core+1));c.scrollIntoView({block:'start'});c.focus?.()});
 }
 
-/* ---------- 1d. what a counterexample must look like ---------- */
+/* ---------- 1d. proof atlas of the cycle half ---------- */
+{
+const A=DATA.atlas,N={},G=$('atgrid');A.nodes.forEach(n=>N[n.id]=n);
+const BADGE={outside:'Cited',lean:'Lean',leanhyp:'Lean + hypothesis',paper:'Paper',computed:'Computed',open:'Open'};
+const EK={uses:'uses',hyp:'explicit hypothesis',rel:'related',would:'would follow from'};
+const lk=t=>esc(t).replace(/\bn-[0-9a-f]{10}\b/g,m=>nl(m));
+const src=n=>[...n.notes.map(nl),n.url?`<a href="${esc(n.url)}">source</a>`:'',n.src?`<a href="${GH(n.src)}">${esc(n.src.replace(/\/$/,'').replace(/^.*\//,''))}</a>`:''].filter(Boolean).join(' · ');
+const nOpen=A.nodes.filter(n=>n.kind==='open').length,nLean=A.nodes.filter(n=>/^lean/.test(n.kind)).length;
+$('attag').textContent=`${A.nodes.length} nodes (${nLean} Lean-checked, ${nOpen} open), ${A.edges.length} edges: ${A.author}`;
+$('atleg').innerHTML=Object.keys(BADGE).map(k=>`<span><i class="k-${k}"></i>${BADGE[k]}</span>`).join('')+
+  Object.keys(EK).map(k=>`<span><svg viewBox="0 0 30 10" aria-hidden="true"><path class="e-${k}" d="M1 5H29" style="fill:none;stroke-width:2;stroke:${{uses:'var(--ink)',hyp:'var(--s1)',rel:'var(--muted)',would:'var(--bad)'}[k]};${k==='rel'?'stroke-dasharray:2 4':k==='would'?'stroke-dasharray:7 5':''}"/></svg>${EK[k]}</span>`).join('');
+const COLS=[[1,2,'Low complexity and its survivors (#1)'],[3,2,'Shared inputs'],[5,3,'Binary returns (#7)']];
+G.innerHTML='<svg class="ated" id="atsvg" aria-hidden="true"></svg>'+COLS.map(([c,w,t])=>`<div class="atcol" style="grid-row:1;grid-column:${c}/span ${w}">${t}</div>`).join('')+
+  A.nodes.map(n=>`<button class="an k-${n.kind}${/^c[123]$/.test(n.id)?' core':''}" data-id="${n.id}" style="grid-row:${n.row+1};grid-column:${n.col}/span ${n.span||1}" aria-label="${esc(n.short)}: ${BADGE[n.kind]}"><span class="ab">${BADGE[n.kind]}</span>${esc(n.short)}</button>`).join('');
+const svg=$('atsvg'),btn={};G.querySelectorAll('.an').forEach(b=>btn[b.dataset.id]=b);
+const draw=()=>{const R={};
+  for(const id in btn){const x=btn[id];R[id]={l:x.offsetLeft,t:x.offsetTop,w:x.offsetWidth,h:x.offsetHeight}}
+  const outs={},ins={};A.edges.forEach((e,i)=>{(outs[e[0]]=outs[e[0]]||[]).push(i);(ins[e[1]]=ins[e[1]]||[]).push(i)});
+  const cx=id=>R[id].l+R[id].w/2,slot=(list,i,key,id)=>{const L=list.slice().sort((a,b)=>cx(A.edges[a][key])-cx(A.edges[b][key]));const k=L.indexOf(i),n=L.length;return R[id].l+R[id].w*(n<2?.5:.2+.6*k/(n-1))};
+  svg.innerHTML=A.edges.map((e,i)=>{const [a,b,k]=e,ra=R[a],rb=R[b];let d;
+    if(Math.abs(ra.t-rb.t)<4){const ltr=ra.l<rb.l,x1=ltr?ra.l+ra.w:ra.l,x2=ltr?rb.l:rb.l+rb.w,y=ra.t+ra.h/2;d=`M${x1} ${y}L${x2} ${y}`}
+    else if(rb.t>ra.t){const x1=slot(outs[a],i,1,a),y1=ra.t+ra.h,x2=slot(ins[b],i,0,b),y2=rb.t,m=Math.max(18,(y2-y1)*.5);d=`M${x1} ${y1}C${x1} ${y1+m} ${x2} ${y2-m} ${x2} ${y2}`}
+    else{const x1=cx(a),y1=ra.t,x2=cx(b),y2=rb.t+rb.h,m=Math.max(18,(y1-y2)*.4);d=`M${x1} ${y1}C${x1} ${y1-m} ${x2} ${y2+m} ${x2} ${y2}`}
+    return `<path class="e-${k}" data-i="${i}" d="${d}" marker-end="url(#am-${k})"/>`}).join('')+
+    `<defs>${Object.keys(EK).map(k=>`<marker id="am-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${{uses:'var(--ink)',hyp:'var(--s1)',rel:'var(--muted)',would:'var(--bad)'}[k]};stroke:none;opacity:1"/></marker>`).join('')}</defs>`;
+  if(cur)mark(cur)};
+let cur=null;
+const mark=id=>{G.classList.toggle('sel',!!id);G.querySelectorAll('.an').forEach(b=>{b.classList.remove('nb','cur')});
+  svg.querySelectorAll('path[data-i]').forEach(p=>{const e=A.edges[+p.dataset.i],on=id&&(e[0]===id||e[1]===id);p.classList.toggle('on',!!on);if(on){btn[e[0]].classList.add('nb');btn[e[1]].classList.add('nb')}});
+  if(id)btn[id].classList.add('cur')};
+const rel=(e,other)=>`<li><a data-go="${other}">${esc(N[other].short)}</a> <span class="small">(${EK[e[2]]}: ${esc(e[3])})</span></li>`;
+const show=id=>{const n=N[id];cur=id;mark(id);
+  const inn=A.edges.filter(e=>e[1]===id),out=A.edges.filter(e=>e[0]===id);
+  $('atdet').innerHTML=`<h3>${esc(n.short)}</h3><span class="lab">${BADGE[n.kind]}</span> ${lk(n.st)}<br><span class="small"><b>Status:</b> ${lk(n.status)}${n.lean?` · <b>Lean:</b> <code>${esc(n.lean)}</code>`:''} · <b>Credit:</b> ${esc(n.who)}${src(n)?' · '+src(n):''}</span>
+  <div class="io"><div><b>Comes from</b><ul style="margin:2px 0 0;padding-left:18px">${inn.map(e=>rel(e,e[0])).join('')||'<li class="small">nothing in this map</li>'}</ul></div><div><b>Feeds</b><ul style="margin:2px 0 0;padding-left:18px">${out.map(e=>rel(e,e[1])).join('')||'<li class="small">nothing in this map</li>'}</ul></div></div>`};
+G.addEventListener('click',e=>{const b=e.target.closest('.an');if(!b)return;if(cur===b.dataset.id){cur=null;mark(null);return}show(b.dataset.id)});
+G.addEventListener('mouseover',e=>{const b=e.target.closest('.an');if(b&&!cur)mark(b.dataset.id)});
+G.addEventListener('mouseleave',()=>{if(!cur)mark(null)});
+$('atdet').addEventListener('click',e=>{const a=e.target.closest('a[data-go]');if(!a)return;e.preventDefault();show(a.dataset.go);btn[a.dataset.go].focus({preventScroll:true})});
+$('atdet').innerHTML='<span class="small">Hover a box to see its edges; click it for the details. Start at the bottom row (the cores) and follow the arrows up, or at the red dashed boxes (open).</span>';
+$('atlist').tBodies[0].innerHTML=A.nodes.slice().sort((a,b)=>a.row-b.row||a.col-b.col).map(n=>`<tr><td><b>${esc(n.short)}.</b> ${lk(n.st)}</td><td><span class="lab">${BADGE[n.kind]}</span><br>${lk(n.status)}</td><td>${n.lean?`<code>${esc(n.lean)}</code>`:'—'}</td><td>${esc(n.who)}<br>${src(n)}</td></tr>`).join('');
+let raf=0;new ResizeObserver(()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)}).observe(G);document.fonts?.ready.then(draw);
+}
+
+/* ---------- 1e. what a counterexample must look like ---------- */
 {
 const X=DATA.cx,R=X.rows,lk=t=>esc(t).replace(/\bn-[0-9a-f]{10}\b/g,m=>nl(m));
 const HV={yes:['Yes, replayed','world-blind: holds on the real cycles of 3x+5 and 3x−1 (replay)'],proof:['Yes in form, untestable','world-blind by its proof; untestable, since no 3x+d world has a known divergent orbit (planted maps are the control)'],
