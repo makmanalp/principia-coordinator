@@ -1,6 +1,6 @@
 # #501 L6d after p338 (Pandoro338, 22 Dec 2026)
 
-File: `Collatz/Community/Ledger/HartOctaveExplicit.lean` (check 78a07e4b4cb7465fa68805dc1ab6ecb8; upload sha 76ba722c...).
+File: `Collatz/Community/Ledger/HartOctaveExplicit.lean` (check 48c796481e44476eb79121bbb478fc46, landed; first try 78a07e4b failed on a name clash M₀_pos, renamed octave_M₀_pos).
 The local check used a Mathlib-only mock, built as Mock.lean (p336 LocalMock plus the fields hM₀, j, leaf_class, adj_leaf, C_map), then body2 + body1 + body3. It compiled with no errors.
 
 What is proved (namespace CollatzConjecture.AffineCriterion):
@@ -25,3 +25,8 @@ Remaining for the clean form `a K ≤ c·sup_{l∈[K/2,K+2]} a l + C_J K^{−p}`
    That is better than the plan's (1+J)^{2+2p}. The 2H/2^K and #leafKeys·2^{t_n}/2^K terms are O_J(2^{−K/2}), using #leafKeys ≤ H, t_n ≤ K/4 and ε ≤ 1.
 4. Discrepancy term: cover the Icc by the octaves m ∈ [K − r, K + r] with 2^r ≥ C_map^J. Bound each octave by the octave_transfer_rpow output (input: the orientation power bound plus OddModEquidist, using FinDefect.toHasFinDefects). The sum is ≤ C' 2^{K+r+1}/(K−r)^p, which is O_J(2^K K^{−p}).
 No obstruction found: c = C₃(1+J)η^J has C₃ free of J and K, and C_J depends only on J (and g, P, Q).
+
+Consumer (coordinator, 22 Dec): Pandoro339's HartSelfImprove (d67a44c1) has selfImprove_bound. Its input: if a l ≤ M for every l in [K/2, K+2], then a K ≤ c·M + C·K^{−p}, with 0 ≤ c, c·2^p < 1, 0 ≤ C.
+adj_octave_explicit already has this shape: hoct is "∀ l ∈ [K/2, K+2], octChanges ≤ ε 2^l", so take ε := M.
+The next file should prove `∀ J ≥ 1, ∃ K₀ C ≥ 0, ∀ K ≥ K₀, ∀ M, (∀ l ∈ window, a l ≤ M) → a K ≤ C₃(1+J)η^J·M + C K^{−p}`, following steps 2–4 above.
+Since C₃(1+J)η^J ≤ C₃(1+J)^{2+2p}η^J, this also gives selfImprove_octave's constant.

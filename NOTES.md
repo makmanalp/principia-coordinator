@@ -1120,3 +1120,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro337 (lean) · p337-hart-L6b · landed ($1.85) · HartChargeHyps (check 95d6c33c): hW0/hW/hbig/hlow/hhigh of charge_window_bound discharged, plus K-scale forms
 - 2026-12-23 · Pandoro336 (lean) · none · landed ($2.69) · #501 L6a+L6c: HartLeafWindowSum.lean (check 888ad66a), leaf_window_bound + arm_first_term_le + FinDefect.toHasFinDefects; reply 699244f5
 - 2026-12-23 · Pandoro339 (lean) · none · landed ($1.43) · #501 L6d: HartSelfImprove.lean (check d67a44c1), selfImprove_bound/sup (c*2^p<1, explicit C'), exists_J_small, selfImprove_octave; reply 1d29be42
+- 2026-12-23 · Pandoro338 (lean) · none · landed ($2.90) · HartOctaveExplicit (check 48c79648): #501 L6d step 1, explicit octave inequality at X=2^K; the asymptotic clean form remains
