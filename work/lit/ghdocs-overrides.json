@@ -1,0 +1,22 @@
+{
+  "plasma-ai/collatz": {
+    "include": [
+      "README.md",
+      "docs/**/*.md",
+      "paper/README.md",
+      "paper/parts/**/*.tex",
+      "lean/README.md",
+      "wiki/_index.md",
+      "wiki/*/_index.md",
+      "wiki/*/*/_index.md",
+      "wiki/standing.md",
+      "wiki/research/frontiers.md",
+      "wiki/research/leads.md"
+    ],
+    "exclude": ["paper/parts/contents.tex"],
+    "table": {"path": "wiki/standing.md", "status": ["open"], "min_tier": 1, "min_id": 14157},
+    "max_docs": 1200,
+    "max_file_bytes": 1500000,
+    "max_bytes": 20000000
+  }
+}

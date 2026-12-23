@@ -1,3 +1,3 @@
 # Repos whose docs are always indexed (source `github`, principia/ghdocs.py), one OWNER/REPO per line.
 samarthpusalkar/collatz-effort  # prior art we missed (our Theorem 2 = its Theorem 24.1(a))
-plasma-ai/collatz  # Plasma AI 800-page paper + claim wiki (23 Dec); docs hand-picked, see work/lit-plasma/REPORT.md
+plasma-ai/collatz  # Plasma AI 800-page paper + claim wiki (23 Dec); selection rule in ghdocs-overrides.json

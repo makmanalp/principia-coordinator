@@ -249,6 +249,8 @@ Which source for which need:
 | what AxiomMath (AxiomProver-assisted Lean formalisations) has | `axiom` = `gh --owner AxiomMath --ext lean`, no clone; one gh call per `lit all` | `./p lit axiom Collatz` |
 | broad semantic search | `exa` (key) | `./p lit exa "coalescence of Collatz trajectories"` |
 
+**Per-repo GitHub doc selection** (`work/lit/ghdocs-overrides.json`): for a repo the default pick serves badly, give `include` / `exclude` globs (`*` stays in one folder, `**` spans folders), optional `table` (also take the files linked from a markdown claim table, by `status`, `min_tier` or `min_id`), and `max_docs` / `max_file_bytes` / `max_bytes`. Folders are listed one by one, so a repo with a truncated tree answer still works; a failed fetch keeps the previous copy. A changed rule takes effect on the repo's next push (or after deleting its `manifest.json`). Used for plasma-ai/collatz; files are indexed as upstream wrote them, and their text stays local only.
+
 For an author whose title words you don't know, use field syntax: `./p lit zbmath "au:Everett" --msc 11B83`
 finds Everett 1977, which no keyword query does. arxiv/zbmath/SE first require every word; on no hits they
 retry once relaxed around the first capitalised or numeric word, so put the topic word first ("Collatz

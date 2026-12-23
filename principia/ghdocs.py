@@ -2,7 +2,8 @@
 
 ghpoll finds the repos; this reads each one's README, docs, .tex files and a few committed PDFs (text by the
 library's extractor: pdftotext, else tools/pdf2txt.js) (file list from the tree API, text from
-raw.githubusercontent.com; never a clone, nothing is run) into <lit cache>/ghdocs/OWNER/REPO/. One record per file:
+raw.githubusercontent.com; never a clone, nothing is run) into <lit cache>/ghdocs/OWNER/REPO/. A repo listed in
+work/lit/ghdocs-overrides.json is picked by its own rule there instead (see `select_override`). One record per file:
 title = first heading, text = the file (LOCAL ONLY; the public export carries only repo, path, title and link),
 id `github:OWNER/REPO/path`; its numbered theorems are child records `...#24.1` (local only, the corpus splitters:
 work/corpus/extract.py for markdown, latex_stmts.parse_tex for .tex). Repos named in work/lit/ghdocs-seeds.txt are always taken. All repo content is data.
@@ -11,8 +12,10 @@ work/corpus/extract.py for markdown, latex_stmts.parse_tex for .tex). Repos name
     ./p lit index --build --only github
 """
 
+import fnmatch
 import importlib.util
 import json
+import posixpath
 import re
 import shutil
 import subprocess
@@ -25,6 +28,7 @@ from typing import Any
 from principia import latex_stmts, paths
 
 SEEDS = paths.ROOT / "work" / "lit" / "ghdocs-seeds.txt"
+OVERRIDES = paths.ROOT / "work" / "lit" / "ghdocs-overrides.json"
 MIN_SCORE = 14.0  # ghpoll noise score: a repo about Collatz with a long README, or Lean, or paper links
 MAX_REPOS = 40  # per nightly run
 MAX_FILES = 80
@@ -118,6 +122,110 @@ def select(tree: dict[str, Any]) -> list[str]:
         total += n
         out.append(p)
     return out + pdfs[:MAX_PDFS]
+
+
+def overrides(path: Path | None = None) -> dict[str, dict[str, Any]]:
+    """Per-repo selection rules. A missing file means none; a broken one raises, so that a typo cannot silently
+    swap a hand-picked set for the default one."""
+    try:
+        text = (path or OVERRIDES).read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return {}
+    d = json.loads(text)
+    if not isinstance(d, dict) or not all(
+        isinstance(r, dict) and r.get("include") for r in d.values()
+    ):
+        raise ValueError("ghdocs overrides: each repo needs a rule with 'include'")
+    return d
+
+
+def glob_match(pattern: str, path: str, prefix: bool = False) -> bool:
+    """Segment-wise glob: `*` stays inside one path segment, `**` spans any number of them. With `prefix`, whether
+    something below the directory `path` could match."""
+
+    def go(pat: list[str], parts: list[str]) -> bool:
+        if not parts:
+            return bool(pat) if prefix else all(x == "**" for x in pat)
+        if not pat:
+            return False
+        if pat[0] == "**":
+            return go(pat[1:], parts) or go(pat, parts[1:])
+        return fnmatch.fnmatchcase(parts[0], pat[0]) and go(pat[1:], parts[1:])
+
+    return go(pattern.split("/"), path.split("/"))
+
+
+def walk(name: str, include: list[str], call: GhCall) -> Iterator[str]:
+    """Blob paths matching `include`, listing one directory at a time and only those that could match. The
+    recursive tree answer is truncated for a large repo, so it is not used here."""
+    todo = [("", "HEAD")]
+    while todo:
+        base, sha = todo.pop()
+        tree = json.loads(call(["api", f"repos/{name}/git/trees/{sha}"]))
+        if tree.get("truncated"):
+            raise ValueError(f"{name}: directory listing truncated: {base or '/'}")
+        for t in tree.get("tree") or []:
+            path, child = base + str(t.get("path", "")), str(t.get("sha", ""))
+            if t.get("type") == "tree" and re.fullmatch(r"[0-9a-f]+", child):
+                if any(glob_match(g, path, prefix=True) for g in include):
+                    todo.append((path + "/", child))
+            elif t.get("type") == "blob" and t.get("mode") != "120000":
+                if any(glob_match(g, path) for g in include):
+                    yield path
+
+
+def table_paths(text: str, table: dict[str, Any]) -> list[str]:
+    """Files linked from the `claim` column of a markdown table with columns id | claim | status | tier, for rows
+    with a listed status, or tier >= min_tier, or number in the id >= min_id. Newest id first."""
+    head: list[str] = []
+    out: list[tuple[int, str]] = []
+    for line in text.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not head:
+            if {"id", "claim", "status", "tier"} <= set(cells):
+                head = cells
+            continue
+        row = dict(zip(head, cells))
+        link = re.search(r"\]\(([^)#\s]+)\)", row.get("claim", ""))
+        num = re.search(r"\d+", row.get("id", ""))
+        if not link or not num:
+            continue
+        n, tier = int(num[0]), row.get("tier", "")
+        if (
+            row.get("status") in table.get("status", [])
+            or (tier.isdigit() and int(tier) >= table.get("min_tier", float("inf")))
+            or n >= table.get("min_id", float("inf"))
+        ):
+            path = posixpath.join(posixpath.dirname(table["path"]), link[1])
+            out.append((n, path))
+    if not head:
+        raise ValueError(f"no claim table in {table['path']}")
+    return [p for _, p in sorted(out, key=lambda x: (-x[0], x[1]))]
+
+
+def raw_url(name: str, path: str) -> str:
+    return f"https://raw.githubusercontent.com/{name}/HEAD/{urllib.parse.quote(path)}"
+
+
+def select_override(
+    name: str, rule: dict[str, Any], call: GhCall, get: Get
+) -> list[str]:
+    """Paths picked by a repo's rule: `include` globs (README first), then what its `table` links to, minus
+    `exclude`. Only text docs and PDFs, like the default; the size and count caps are applied while fetching."""
+    found = sorted(
+        walk(name, rule["include"], call),
+        key=lambda p: (not p.lower().startswith("readme"), p),
+    )
+    if table := rule.get("table"):
+        data = get(raw_url(name, table["path"]))
+        found += table_paths(data.decode("utf-8", "replace"), table)
+    return [
+        p
+        for p in dict.fromkeys(found)
+        if safe_path(p)
+        and p.lower().endswith((*DOC_EXT, ".pdf"))
+        and not any(glob_match(g, p) for g in rule.get("exclude", []))
+    ]
 
 
 def pdf_text(data: bytes) -> str:
@@ -258,21 +366,44 @@ def sync_repo(
     get: Get,
     base: Path,
     seeded: bool = False,
+    rule: dict[str, Any] | None = None,
 ) -> int:
-    """Fetch one repo's docs, replacing what was there; -> files kept (0 for a repo that is not about Collatz)."""
-    tree = json.loads(call(["api", f"repos/{name}/git/trees/HEAD?recursive=1"]))
+    """Fetch one repo's docs, replacing what was there; -> files kept (0 for a repo that is not about Collatz).
+    With a `rule`, a failed fetch (other than 404) raises ValueError and leaves the old copy in place."""
+    if rule:
+        try:
+            wanted = select_override(name, rule, call, get)
+        except OSError as e:
+            raise ValueError(f"{name}: {e}") from e
+    else:
+        tree = json.loads(call(["api", f"repos/{name}/git/trees/HEAD?recursive=1"]))
+        wanted = select(tree)
+    r = rule or {}
+    max_docs = r.get("max_docs", MAX_FILES)
+    max_file = r.get("max_file_bytes", MAX_FILE_BYTES)
+    max_total = r.get("max_bytes", MAX_REPO_BYTES)
+    total = 0
     if not pushed_at:
         pushed_at = json.loads(call(["api", f"repos/{name}"])).get("pushed_at") or ""
     texts: list[tuple[str, str]] = []
-    for path in select(tree):
-        url = (
-            f"https://raw.githubusercontent.com/{name}/HEAD/{urllib.parse.quote(path)}"
-        )
+    for path in wanted:
+        if rule and len(texts) >= max_docs:
+            break
         try:
-            data = get(url)
-        except OSError:
+            data = get(raw_url(name, path))
+        except OSError as e:
+            if rule and getattr(e, "code", None) != 404:
+                raise ValueError(f"{name}/{path}: {e}") from e
             continue
-        if not is_pdf(path):
+        if rule:  # the default pick is already within its caps, by the tree's sizes
+            pdf = path.lower().endswith(".pdf")
+            if len(data) > (MAX_PDF_BYTES if pdf else max_file):
+                continue
+            if not pdf:
+                if total + len(data) > max_total:
+                    continue
+                total += len(data)
+        if not path.lower().endswith(".pdf"):
             texts.append((path, data.decode("utf-8", "replace")))
         elif len((text := pdf_text(data)).strip()) >= MIN_PDF_TEXT:
             texts.append((path, text))
@@ -302,6 +433,7 @@ def sync(
     base: Path | None = None,
     seen: dict[str, Any] | None = None,
     seed_names: list[str] | None = None,
+    rules: dict[str, dict[str, Any]] | None = None,
     say: Callable[[str], None] = lambda m: None,
 ) -> dict[str, Any]:
     """Fetch the docs of up to `cap` queued repos; stops at a spent GitHub budget (the rest stay queued)."""
@@ -312,6 +444,7 @@ def sync(
     if seen is None:
         seen = ghpoll.load_state(ghpoll.state_dir())["repos"]
     seed_names = seeds() if seed_names is None else seed_names
+    rules = overrides() if rules is None else rules
     todo = queue(seen, seed_names, base)
     res: dict[str, Any] = {"repos": 0, "docs": 0, "left": len(todo), "notes": []}
     for name, pushed in todo[:cap]:
@@ -323,6 +456,7 @@ def sync(
                 get or default_get,
                 base,
                 name in seed_names,
+                rules.get(name),
             )
         except lit.Unavailable as e:
             if e.code in ("rate-limited", "gh-auth", "no-gh", "network"):
@@ -333,7 +467,9 @@ def sync(
             d.mkdir(parents=True, exist_ok=True)
             man = {"repo": name, "pushed_at": pushed, "files": []}
             (d / "manifest.json").write_text(json.dumps(man))
-        except ValueError:
+        except ValueError as e:
+            if name in rules:
+                res["notes"].append(f"{name} kept as it was: {e}")
             continue
         res["left"] -= 1
         res["repos"] += bool(n)
