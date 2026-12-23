@@ -1,0 +1,11 @@
+det replay S<=20: Red words 1510, chains 5071, |D(X,Y)|' != prod G' : 0, g(w) not dividing prod G : 0; words with a smooth chain 203, of which not Uni 0
+3x+1: primitive cycles (starts < 4000, coprime to d, S <= 24): 1, Red 1 | 01:RTU
+3x-1: primitive cycles (starts < 4000, coprime to d, S <= 24): 3, Red 1 | 1:--- 011:RTU 00011110111:---
+3x+5: primitive cycles (starts < 4000, coprime to d, S <= 24): 3, Red 3 | 001:RTU 00111:RTU 01011:RTU
+3x+7: primitive cycles (starts < 4000, coprime to d, S <= 24): 1, Red 1 | 0011:RTU
+3x+11: primitive cycles (starts < 4000, coprime to d, S <= 24): 2, Red 1 | 000011:RTU 00100111010111:---
+3x+13: primitive cycles (starts < 4000, coprime to d, S <= 24): 9, Red 4 | 0001:RTU 00011111:RTU 00101111:--U 00110111:--U 00111011:--- 00111101:--- 01010111:RTU 01011011:RTU
+3x+17: primitive cycles (starts < 4000, coprime to d, S <= 24): 1, Red 1 | 0000101:RTU
+3x+23: primitive cycles (starts < 4000, coprime to d, S <= 24): 2, Red 2 | 00011:RTU 00101:RTU
+3x+47: primitive cycles (starts < 4000, coprime to d, S <= 24): 6, Red 3 | 0001111:RTU 0010111:--U 0011011:R-- 0011101:--- 0101011:RTU 000100011010010011:---
+broken-rule control S<=12: Red 206; necklaces NOT Red whose best first step has exactly three return lengths: 481 (a rule allowing three lengths would wrongly add these; e.g. 001011)

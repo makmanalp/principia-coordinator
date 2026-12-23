@@ -27,3 +27,9 @@ Red strictly contains the tree two-block family (Proved); Red and Uni are incomp
 So "no cycle is reducible by binary returns" is not a reformulation of Vaidman Thm 3.1/4.2 or Pusalkar 18.1.
 The shared core is the same 2x2 minor; anton's new input is the size argument for chains with nonsmooth prod G.
 Not Lean-checked: everything in this memo. SEALED.md: none present in this folder at commit time.
+
+## After reveal (same day)
+No SEALED.md exists for this run, so there is nothing to compare against. Added after the commit point:
+the job to S = 40 (out_20_40.txt), the determinant replay and world controls (out_controls.txt), and one item
+I had not planned: nearly every Red word has a long circular repeat (lowrho.py, out_lowrho.txt), which ties
+Red to the low-complexity exclusion (Pusalkar 23.1 / our Theorem 2 line) rather than to the two-block papers.
