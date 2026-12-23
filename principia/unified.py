@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import flags, id_aliases, idents, paths, textfold
+from principia import flags, hexagon, id_aliases, idents, paths, textfold
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
@@ -1894,6 +1894,9 @@ class Index:
         (vor < preprint < reprint < card < webpage); outside the ledger the old rule: a corpus record heads a non-corpus one."""
         if h["kind"] != "work" or r["kind"] != "work":
             return False
+        mine, shown = (hexagon.supplement_base(paper_title(x)) is not None for x in (dict(r), h))
+        if mine != shown:  # the paper heads its work, not its Lean/script supplement
+            return shown
         m = self.membership()
         if m.work_of(r["id"]) and m.work_of(h["id"]):
             return m.rank(r["id"]) < m.rank(h["id"])

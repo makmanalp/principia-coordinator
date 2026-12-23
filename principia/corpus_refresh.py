@@ -1,7 +1,7 @@
 """./p corpus refresh | triage: the free (no LLM) nightly corpus refresh and the untriaged-record queue (#284).
 
   ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--sources a,b,..] [--keep-stage] [--fringe]
-      fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar [needs key], OSF, figshare, rStation Collatz papers (rst: new papers and versions, local store); --sources picks, one status line each)
+      fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar [needs key], OSF, figshare, Hexagon, rStation Collatz papers (rst: new papers and versions, local store); --sources picks, one status line each)
       -> merge_fresh.py -> snow.py hop3 --since -> author refresh (no script yet: noted) -> OA fetch + ingest of
       the NEW nodes only -> build_index.py -> build_public.py -> new_digest.py -> corpus FTS -> ./p lit index --build.
       All data steps run in a staging copy of work/corpus (a failed step never half-writes the real files); the staged
@@ -74,6 +74,8 @@ def _source_of(rec):
         return "arxiv"
     if k.startswith("hal:"):
         return "hal"
+    if k.startswith("hexagon:"):
+        return "hexagon"
     if doi.startswith("10.5281/zenodo") or "zenodo" in k:
         return "zenodo"
     return "openalex"
@@ -260,6 +262,11 @@ def s_hop3(ctx):
     kept_out = _keep_retagged_out(ctx)
     n1 = len(json.loads(pathlib.Path(ctx.cor / "snow.json").read_text())["nodes"])
     return True, f"hop3 since {since}: +{n1 - n0} nodes{kept_out}"
+
+
+def s_nohop(ctx):
+    """--no-hop (a source backfill): no citation expansion, snow.json is installed as merge left it."""
+    return True, "skipped (--no-hop)"
 
 
 def s_fringe(ctx):
@@ -458,7 +465,7 @@ def s_tagged(ctx):
 
 
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None,
-            fringe=False, fringe_get=None):
+            fringe=False, fringe_get=None, hop=True):
     """Run the nightly refresh. Returns the summary dict (also written to log/corpus_refresh/<today>.json)."""
     root = Path(root)
     today = today or datetime.date.today().isoformat()
@@ -486,7 +493,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         store = load_triage(root / "work" / "corpus" / "triage.json")
         print(f"dry-run (no network, nothing written): data {root}/work/corpus, free disk {free:.1f} GB")
         print(f"  last_ok {state.get('last_ok')}, last_run {state.get('last_run')}; fresh would run since {eff or 'default (14 days ago)'}")
-        plan = ["fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare since-date, rStation poll) -> merge_fresh.py into the staged snow.json",
+        plan = ["fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare, Hexagon since-date, rStation poll) -> merge_fresh.py into the staged snow.json",
                 f"snow.py hop3 --since {eff or '<14 days ago>'} (new nodes only)",
                 "author refresh: skipped (no script yet)",
                 "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
@@ -511,7 +518,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     ctx.fresh_sources = []
     try:
         stage_dir(ctx)
-        chain = [("fresh", s_fresh), ("merge", s_merge), ("hop3", s_hop3)]
+        chain = [("fresh", s_fresh), ("merge", s_merge), ("hop3", s_hop3 if hop else s_nohop)]
         ok = True
         for name, fn in chain:
             if not ok:
@@ -595,14 +602,15 @@ def refresh_main(argv):
     ap = argparse.ArgumentParser(prog="principia corpus refresh")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--since", metavar="YYYY-MM-DD")
-    ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst)")
+    ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst)")
     ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
+    ap.add_argument("--no-hop", action="store_true", help="skip the citation hop (backfilling one source)")
     ap.add_argument("--fringe", action="store_true", help="also run the core-fringe step (#260; off by default)")
     a = ap.parse_args(argv)
     root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
-    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources, fringe=a.fringe)
+    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources, fringe=a.fringe, hop=not a.no_hop)
     return 1 if s.get("refused") or s.get("failed") else 0
 
 

@@ -137,7 +137,7 @@ try:
 except ImportError:  # pragma: no cover  (non-POSIX: the budget is then per process only)
     fcntl = None
 
-from principia import paths, textfold
+from principia import hexagon, paths, textfold
 from principia.litkit import net
 
 CACHE = paths.data_path("lit_cache")
@@ -2674,13 +2674,11 @@ def src_hex(q, n, o):
         if sum(1 for t in terms if t in low) < need:
             continue
         ident = w.get("identifier") or ""
-        tools = [t.get("name") if isinstance(t, dict) else str(t) for t in w.get("tools") or []]
-        prov = f"authorship={w.get('authorshipMode') or '?'}, human-understanding={w.get('humanUnderstanding') or '?'}"
         h = hit("hex", w.get("title") or "", year=(w.get("publishedAt") or "")[:4] or None,
                 authors=[a.get("name") for a in w.get("authors") or []], id=f"hexagon:{ident}",
                 url=f"{HEX}/{ident}", doi=w.get("doi"), arxiv=w.get("arxivId"), snippet=w.get("abstract") or "",
                 abstract=w.get("abstract") or "")
-        h["provenance"] = prov + (f", tools={', '.join(t for t in tools if t)[:60]}" if any(tools) else "")
+        h["provenance"] = hexagon.provenance(w)
         h["label"] = HEX_LABEL
         out.append(h)
         if len(out) >= n:

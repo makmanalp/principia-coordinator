@@ -51,15 +51,17 @@ class Corpus(_Synced):
             nid = r.get("key")
             sts = r.get("statements") or []
             blog = r.get("kind") == "blog"
+            open_review = bool(r.get("unreviewed"))  # Hexagon: no peer review
             yield record("corpus", nid, "work", "webpage" if blog else "paper" if refereed else "preprint",
-                         trust="refereed" if refereed else "preprint", title=r.get("citation", ""),
+                         trust="unreviewed" if open_review else "refereed" if refereed else "preprint", title=r.get("citation", ""),
                          text=r.get("abstract", ""), date=str(r["year"]) if r.get("year") else None,
-                         url=("https://doi.org/" + ids["doi"]) if ids.get("doi") else ids.get("url") if blog else
+                         url=("https://doi.org/" + ids["doi"]) if ids.get("doi") else ids.get("url") if blog else r.get("url") if open_review else
                          ("https://arxiv.org/abs/" + ids["arxiv"]) if ids.get("arxiv") else None,
                          links=[("same_as", f"{k}:{v}") for k, v in sorted(ids.items()) if k in ("doi", "arxiv", "oa")],
                          extra={"doi": ids.get("doi"), "arxiv": ids.get("arxiv"), "openalex": ids.get("oa"),
                                 "has_fulltext": r.get("fulltext") == "y", "library_key": r.get("library_key"),
-                                "cited_by_count": r.get("cited_by_count"), "n_statements": len(sts), "hop": r.get("hop")})
+                                "cited_by_count": r.get("cited_by_count"), "n_statements": len(sts), "hop": r.get("hop"),
+                                **({"provenance": r["provenance"]} if r.get("provenance") else {})})
             for i, s in enumerate(sts):
                 if corpus.junk_statement(s.get("text")):
                     continue  # OCR garbage (fraction bars, glued words): not a statement anyone could match honestly

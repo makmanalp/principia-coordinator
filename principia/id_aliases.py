@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 import sys
 import time
@@ -19,7 +20,7 @@ from collections.abc import Callable, Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
-from principia import paths
+from principia import hexagon, paths
 from principia.litkit import idents
 
 TABLE = Path("work") / "lit" / "id-aliases.tsv"
@@ -166,6 +167,8 @@ def keys_for(
     keys = table.get((scheme, value), [])
     if not keys and not direct and scheme == "arxiv":
         keys = table.get(("hexagon", re.sub(r"v\d+$", "", value)), [])
+    if scheme == "hexagon" and not keys:  # a Hexagon paper's own record needs no table row
+        keys = [hexagon.PREFIX + value]
     return keys
 
 
@@ -184,6 +187,17 @@ def main(argv: list[str] | None = None) -> int:
         rows = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
     keys = [r["key"] for r in rows if re.fullmatch(r"W\d+", r["key"])]
     table = derive(rows, fetch_works(keys))
+    # Hexagon papers and their supplements are one work: these rows deliberately include owned supplement DOIs
+    with open(corpus.index_path(), encoding="utf-8") as f:
+        records = [json.loads(line) for line in f if line.strip()]
+    from principia import http
+
+    def paced(url: str) -> dict[str, Any]:
+        time.sleep(1.0)
+        return http.get_json(url)
+
+    works = hexagon.list_works(paced)
+    table = sorted(set(table) | set(hexagon.alias_rows(records, works)))
     counts = {s: sum(t[0] == s for t in table) for s in SCHEMES}
     print(f"{len(table)} aliases for {len(keys)} OpenAlex works: {counts}")
     if args.write:

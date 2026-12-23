@@ -1,0 +1,33 @@
+{
+  "works": [
+    {
+      "identifier": "2612.90001",
+      "title": "Effective bounds for Collatz cycles with five or six rotation mismatches",
+      "abstract": "A bound on the odd inputs of a positive Collatz cycle.",
+      "authorshipMode": "no-human-author-claimed",
+      "humanUnderstanding": "all",
+      "publishedAt": "2026-12-21T20:38:02.374Z",
+      "versionCreatedAt": "2026-12-21 20:25:51",
+      "comments": "18 pages. Lean proof: https://github.com/someone/collatz-bounds/releases/tag/v1.0 and https://doi.org/10.5281/zenodo.900001",
+      "doi": null,
+      "arxivId": null,
+      "authors": [{"name": "Ada Example"}],
+      "tools": [{"name": "Lean"}, {"name": "Codex"}]
+    },
+    {
+      "identifier": "2612.90002",
+      "title": "An explicit bound for a quartic Liouville correlation",
+      "abstract": "We bound a sum over 3n+1 and 3n+1 integers.",
+      "publishedAt": "2026-12-20T00:00:00Z",
+      "authors": [{"name": "Ben Example"}]
+    },
+    {
+      "identifier": "2610.90003",
+      "title": "An older Collatz paper",
+      "abstract": "The Collatz map.",
+      "publishedAt": "2026-10-01T00:00:00Z",
+      "authors": [{"name": "Cy Example"}]
+    }
+  ],
+  "page": {"limit": 100, "next_cursor": null, "has_more": false, "total": 3}
+}

@@ -1,41 +1,6 @@
 {
 "n": 10,
 "rows": {
-"local:103e8dc48a": {
-"rank": 1,
-"scope": "local",
-"query": "10.5281/zenodo.21017296"
-},
-"local:e6ccc2c785": {
-"rank": 1,
-"scope": "local",
-"query": "doi:10.5281/zenodo.23256301"
-},
-"local:981a4c473b": {
-"rank": 1,
-"scope": "local",
-"query": "10.5281/zenodo.23748154"
-},
-"local:29411871d4": {
-"rank": 1,
-"scope": "local",
-"query": "10.5281/zenodo.22871622"
-},
-"local:7c871a3a59": {
-"rank": 1,
-"scope": "local",
-"query": "2612.00599"
-},
-"local:32e7dc34a1": {
-"rank": 1,
-"scope": "local",
-"query": "hexagon:2610.00249"
-},
-"local:880e56461d": {
-"rank": 1,
-"scope": "local",
-"query": "2303.03203"
-},
 "aac:1433cb2827": {
 "rank": 1,
 "scope": "aac",
@@ -85,6 +50,11 @@
 "rank": 1,
 "scope": "corpus",
 "query": "parity sequences of the 3x+1 map on the 2-adic integers"
+},
+"corpus:0be5e8789a": {
+"rank": 1,
+"scope": "corpus",
+"query": "dyadic coalescence classes terminal-vector ticker tapes"
 },
 "corpus:0f3c12271f": {
 "rank": 1,
@@ -170,6 +140,11 @@
 "rank": 1,
 "scope": "corpus",
 "query": "theoretical and computational bounds for m-cycles of the 3n+1 problem"
+},
+"corpus:7133b4c05f": {
+"rank": 1,
+"scope": "corpus",
+"query": "Gashi five or six rotation mismatches"
 },
 "corpus:71f2eb543f": {
 "rank": 1,
@@ -326,6 +301,11 @@
 "scope": "local",
 "query": "erdos_1 distinct subset sums IsSumDistinctSet"
 },
+"local:103e8dc48a": {
+"rank": 1,
+"scope": "local",
+"query": "10.5281/zenodo.21017296"
+},
 "local:10fdb6d82f": {
 "rank": 1,
 "scope": "local",
@@ -376,6 +356,11 @@
 "scope": "local",
 "query": "mini benchmark of the lit command by Cannoli"
 },
+"local:29411871d4": {
+"rank": 1,
+"scope": "local",
+"query": "10.5281/zenodo.22871622"
+},
 "local:29d1a4b5c5": {
 "rank": 1,
 "scope": "local",
@@ -391,8 +376,13 @@
 "scope": "local",
 "query": "Deligne Drinfeld conjecture"
 },
+"local:2d03de2a14": {
+"rank": 1,
+"scope": "local",
+"query": "Maxwell Siegel Collatz research blog page"
+},
 "local:2d5ca4726e": {
-"rank": 0,
+"rank": 1,
 "scope": "local",
 "query": "arxiv:2105.14697v3"
 },
@@ -415,6 +405,11 @@
 "rank": 1,
 "scope": "local",
 "query": "lemma artinRees_stability"
+},
+"local:32e7dc34a1": {
+"rank": 1,
+"scope": "local",
+"query": "hexagon:2610.00249"
 },
 "local:3366cba209": {
 "rank": 1,
@@ -551,6 +546,11 @@
 "scope": "local",
 "query": "erdos_1169"
 },
+"local:6a8b783df3": {
+"rank": 1,
+"scope": "local",
+"query": "Matthews slides on generalized Collatz Markov chain models"
+},
 "local:6b29662abe": {
 "rank": 1,
 "scope": "local",
@@ -581,6 +581,11 @@
 "scope": "local",
 "query": "a point is the generic point iff its fibre is finite Lean"
 },
+"local:73866f9362": {
+"rank": 1,
+"scope": "local",
+"query": "tao paper on collatz orbits"
+},
 "local:789304e0dd": {
 "rank": 1,
 "scope": "local",
@@ -590,6 +595,11 @@
 "rank": 0,
 "scope": "local",
 "query": "Collatz coalescence random walk local limit"
+},
+"local:7c871a3a59": {
+"rank": 1,
+"scope": "local",
+"query": "2612.00599"
 },
 "local:7d18d1feca": {
 "rank": 0,
@@ -615,6 +625,11 @@
 "rank": 1,
 "scope": "local",
 "query": "arxiv:1909.03562v2"
+},
+"local:880e56461d": {
+"rank": 1,
+"scope": "local",
+"query": "2303.03203"
 },
 "local:885027f87f": {
 "rank": 1,
@@ -661,6 +676,11 @@
 "scope": "local",
 "query": "Chen Khare Sahi Jack semiring conjecture"
 },
+"local:981a4c473b": {
+"rank": 1,
+"scope": "local",
+"query": "10.5281/zenodo.23748154"
+},
 "local:9946e483da": {
 "rank": 1,
 "scope": "local",
@@ -670,6 +690,11 @@
 "rank": 1,
 "scope": "local",
 "query": "abc inequality"
+},
+"local:9b68273284": {
+"rank": 1,
+"scope": "local",
+"query": "OpenAI arithmetic tensor geometry 11 December preprint"
 },
 "local:a18e6b24ca": {
 "rank": 1,
@@ -690,6 +715,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Lagarias 1985 The 3x+1 problem and its generalizations"
+},
+"local:a87b6e436f": {
+"rank": 1,
+"scope": "local",
+"query": "Salagean computing the linear complexity and k-error linear complexity of binary sequences"
 },
 "local:ab80d0bdaa": {
 "rank": 1,
@@ -816,6 +846,11 @@
 "scope": "local",
 "query": "density bounds for the 3n + 1 problem"
 },
+"local:e6ccc2c785": {
+"rank": 1,
+"scope": "local",
+"query": "doi:10.5281/zenodo.23256301"
+},
 "local:e98eeb8bf7": {
 "rank": 1,
 "scope": "local",
@@ -857,7 +892,7 @@
 "query": "If both r and 3r are reached then 6r+1 is reached."
 },
 "prior:0bb9816b65": {
-"rank": 6,
+"rank": 7,
 "scope": "prior",
 "query": "n-056150f549"
 },
@@ -917,7 +952,7 @@
 "query": "n-9cf1a2cd21"
 },
 "prior:5ea2afe1cc": {
-"rank": 5,
+"rank": 6,
 "scope": "prior",
 "query": "n-5cb23ea59a"
 },
@@ -1100,31 +1135,6 @@
 "rank": 1,
 "scope": "stacks",
 "query": "proetale proper base change theorem"
-},
-"local:73866f9362": {
-"rank": 1,
-"scope": "local",
-"query": "tao paper on collatz orbits"
-},
-"local:2d03de2a14": {
-"rank": 1,
-"scope": "local",
-"query": "Maxwell Siegel Collatz research blog page"
-},
-"local:a87b6e436f": {
-"rank": 1,
-"scope": "local",
-"query": "Salagean computing the linear complexity and k-error linear complexity of binary sequences"
-},
-"local:6a8b783df3": {
-"rank": 1,
-"scope": "local",
-"query": "Matthews slides on generalized Collatz Markov chain models"
-},
-"local:9b68273284": {
-"rank": 1,
-"scope": "local",
-"query": "OpenAI arithmetic tensor geometry 11 December preprint"
 }
 }
 }

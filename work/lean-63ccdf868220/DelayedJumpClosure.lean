@@ -216,11 +216,7 @@ theorem closure_one_unknown {K c n r S m : ℕ} (b : ℕ → ℕ) (hb : ∀ k, b
       exact dvd_mul_right _ _
     exact (Nat.dvd_add_right (dvd_mul_right _ _)).mp h
   have hdiv : A ∣ m + 1 := by
-    first
-    | exact hcop.dvd_of_dvd_mul_left hdvd
-    | exact hcop.dvd_of_dvd_mul_right hdvd
-    | exact hcop.dvd_of_dvd_mul_left (by rwa [mul_comm] at hdvd)
-    | exact hcop.dvd_of_dvd_mul_right (by rwa [mul_comm] at hdvd)
+    exact hcop.dvd_of_dvd_mul_left hdvd
   refine ⟨hdiv, ?_⟩
   obtain ⟨q, hq⟩ := hdiv
   rw [hq, Nat.mul_div_cancel_left q hApos]
@@ -228,5 +224,23 @@ theorem closure_one_unknown {K c n r S m : ℕ} (b : ℕ → ℕ) (hb : ∀ k, b
   apply Nat.eq_of_mul_eq_mul_left hApos
   rw [← key]
   ring
+
+/-- A delay vector `b : Fin n → Bool` as a `{0,1}`-valued function on `k = 1, …, n`. -/
+def bOf {n : ℕ} (b : Fin n → Bool) (k : ℕ) : ℕ :=
+  if h : 1 ≤ k ∧ k ≤ n then (if b ⟨k - 1, by omega⟩ then 1 else 0) else 0
+
+theorem bOf_le {n : ℕ} (b : Fin n → Bool) : ∀ k, bOf b k ≤ 1 := by
+  intro k
+  unfold bOf
+  split_ifs <;> omega
+
+/-- The closure identity for a delay vector `b : Fin n → Bool` (the part's wording):
+`s_j` drops by one exactly at `j = 2c + 2k` with `b_k = true`, and `Rbar` sums
+`(if b_k then 0 else 1) 8^(k-1) 9^(n-k)`. -/
+theorem closure_identity_bool {K c n r : ℕ} (b : Fin n → Bool) (hr : r = 1 ∨ r = 2)
+    (hK : K = 2 * c + 2 * n + 1 + r) :
+    bigN K (sDelay c n (bOf b)) + 2 ^ (2 * c + 1) * eR r * 8 ^ n =
+      3 ^ K + 2 ^ (2 * c + 1) * 3 ^ r * (4 * 9 ^ n + 2 * bigR n (fun k => 1 - bOf b k)) :=
+  closure_identity (bOf b) (bOf_le b) hr hK
 
 end CollatzConjecture.DelayedJumpClosure

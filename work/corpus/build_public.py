@@ -276,7 +276,7 @@ def main():
                 except (ValueError, SyntaxError):
                     ids = {}
             k = r["key"]
-            url = link(k, ids)
+            url = link(k, ids) or r.get("url", "")
             w.writerow([i, *[str(r.get(c, "")).replace("\t", " ") for c in PUBLIC],
                         ids.get("doi", ""), ids.get("arxiv", ""), ids.get("zenodo", ""), url,
                         indeg[k], outdeg[k], citers_other[k], tier[k], machine_checked(text[k]),

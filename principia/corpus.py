@@ -639,6 +639,8 @@ def link(r):
         return "arXiv:" + ids["arxiv"]
     if ids.get("doi"):
         return "https://doi.org/" + ids["doi"]
+    if r.get("url"):
+        return r["url"]
     if ids.get("oa"):
         return "https://openalex.org/" + ids["oa"]
     return r.get("key") or ""

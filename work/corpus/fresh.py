@@ -1,8 +1,8 @@
-"""Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare (since-date passes), plus a poll of rStation's Collatz papers (rst).
+"""Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare, Hexagon (since-date passes), plus a poll of rStation's Collatz papers (rst).
 Writes candidate nodes (snow.json node format, hop=4) to <out json>; skips anything already in papers.tsv / snow.json.
 Every source is retried with backoff and reports a status line (ok / timeout / error, hits), so a silent failure cannot recur.
-Each source also gets a wall-clock budget (--source-budget, default 90 s): a hanging one is stopped with status 'budget' and the next runs.
-Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst,erd,oeis] [--state F] [--no-record] [--max-calls N] [--source-budget S]
+Each source also gets a wall-clock budget (--source-budget, default 90 s; zenodo and osf 240 s): a hanging one is stopped with status 'budget' and the next runs.
+Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst,erd,oeis] [--state F] [--no-record] [--max-calls N] [--source-budget S]
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
 The state file keeps last_ok (only advanced when every source answered), per-source status, and added.tsv (first-seen dates for NEW.md).
 Generic User-Agent only; the OpenAlex / Semantic Scholar keys (if configured) go through the lit loader and are never printed (no s2 key: that source is 'skipped').
@@ -22,9 +22,10 @@ import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
 sys.path.append(os.path.join(HERE, '..', '..'))  # repo root (the stage links principia/)
+from principia import hexagon, id_aliases  # noqa: E402
 from principia.litkit import net  # noqa: E402
 UA='collatz-corpus-script/1.0'
-RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random)|hailstone[\s\-]+(?:sequence|number|map|function|problem|conjecture)|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
+RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random|distribution)|hailstone[\s\-]+(?:sequence|number|map|function|problem|conjecture)|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
 EXC=re.compile(r'wielandt|perron|nonlocal dispersal',re.I)
 # strict second regex: chemistry formulae (Ruddlesden-Popper O_{3n+1}), eigenvalue work, the biologist Jana Collatz
 CHEM=re.compile(r'O\s*_?\{?\s*3n\s*\+\s*1|ruddlesden|perovskite|oxide|dielectric|\bsrtio',re.I)
@@ -41,17 +42,21 @@ def relevant(c):
 def clean_ax(a): return re.sub(r'v\d+$','',(a or '').strip()).lower()
 class Known:
     """ids already in the corpus: DOI / arXiv id / normalized title."""
-    def __init__(s): s.doi=set(); s.ax=set(); s.t=set()
+    def __init__(s): s.doi=set(); s.ax=set(); s.t=set(); s.plain=set(); s.hex=set()  # plain: titles that are not a supplement's
     def add(s,doi='',arxiv='',title='',alt=()):
         for x in alt: s.doi.add(x.lower().replace('https://doi.org/',''))
         if doi: s.doi.add(doi.lower().replace('https://doi.org/',''))
         if arxiv: s.ax.add(clean_ax(arxiv))
-        if title: s.t.add(norm(title)[:60])
+        if title:
+            s.t.add(norm(title)[:60])
+            if not hexagon.supplement_base(title): s.plain.add(norm(title)[:60])
     def has(s,c):
         d=(c.get('doi') or '').lower().replace('https://doi.org/','')
         if any(x.lower().replace('https://doi.org/','') in s.doi for x in c.get('alt_dois') or []): return True
         return bool((c.get('arxiv') and clean_ax(c['arxiv']) in s.ax) or (d and d in s.doi) or (d.startswith('10.48550/arxiv.') and d[15:] in s.ax)
-                    or norm(c.get('title'))[:60] in s.t)
+                    or str(c.get('id','')).removeprefix(hexagon.PREFIX) in s.hex
+                    # a Hexagon paper is not a duplicate of the supplement titled after it
+                    or norm(c.get('title'))[:60] in (s.plain if c.get('src')=='hex' else s.t))
 def cit_title(cit): return (cit or '').split(') ',1)[-1].split('. ')[0]
 def load_known(corpus=HERE,index=None):
     k=Known(); p=os.path.join(corpus,'papers.tsv')
@@ -62,6 +67,8 @@ def load_known(corpus=HERE,index=None):
     if os.path.exists(p):
         with open(p,encoding='utf-8') as f: nodes=json.load(f).get('nodes',{})
         for w in nodes.values(): k.add(w.get('doi') or '',w.get('arxiv') or '',w.get('title') or '')
+        k.hex.update(x.removeprefix(hexagon.PREFIX) for x in nodes if x.startswith(hexagon.PREFIX))
+    k.hex.update(v for s,v in id_aliases.load() if s=='hexagon')  # works held under another key (OpenAlex)
     if index and os.path.exists(index):
         with open(index,encoding='utf-8') as f:
             for l in f:
@@ -94,6 +101,11 @@ def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=net.urlopen,headers=
     return b'',err
 # ---- per-source wall-clock budget (#466: a hanging API, 45 s x 4 tries per query, must not stall the night)
 SOURCE_BUDGET=90.0
+# these two are slow, not hung: Zenodo pages are ~900 KB each (16-21 calls), OSF title filters take up to 30 s.
+# At 90 s they stopped every night, last_ok never advanced and the growing since-window needed still more pages.
+SOURCE_BUDGETS={'zenodo':240.0,'osf':240.0}
+def budget_for(name,flag=None):
+    return SOURCE_BUDGETS.get(name,SOURCE_BUDGET) if flag is None else flag
 class OverBudget(BaseException):
     """BaseException, so the retry loops' `except Exception` cannot swallow it."""
 @contextlib.contextmanager
@@ -188,6 +200,19 @@ def run_zenodo(col,src):
                 if m.get('resource_type',{}).get('type') in ('image','video'): continue
                 col.add(zenodo_cand(h),src)
             if len(hs)<25 or hs[-1]['metadata']['publication_date']<col.since: break
+def run_hex(col,src):
+    """Hexagon preprints (principia/hexagon.py): every Collatz-query work published or revised since --since."""
+    def get_json(u):
+        x=fetch(src,u,1.0)
+        try: return json.loads(x)
+        except Exception:
+            if x: src.fail('error: bad json')
+            return None
+    for w in hexagon.list_works(get_json):
+        try: c=hexagon.candidate(w)
+        except (KeyError,TypeError,ValueError): src.fail('error: bad record'); continue
+        # Hexagon is all of mathematics: "3n+1" in an exponent or an "Ulam problem" elsewhere is not enough
+        if c['updated']>=col.since and (CORE.search(c['title']+' '+c['abstract']) or re.search(r'3\s*x\s*\+',c['title'])): col.add(c,src)
 def run_hal(col,src):
     for q in ['collatz','"3x+1"','syracuse conjecture']:
         for st in range(0,300,100):
@@ -341,7 +366,7 @@ def run_ghpoll(col,src):
     except Exception as e: src.fail('timeout' if 'time' in str(e).lower() else 'error: '+str(e)[:80]); return
     src.hits=len(res['repos'])
     print('  ghpoll:',ghpoll.describe(res),file=sys.stderr)
-RUNNERS={'ghpoll':run_ghpoll,'erd':run_erd,'oeis':run_oeis,'rst':run_rst,'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
+RUNNERS={'hex':run_hex,'ghpoll':run_ghpoll,'erd':run_erd,'oeis':run_oeis,'rst':run_rst,'arxiv':run_arxiv,'zenodo':run_zenodo,'hal':run_hal,'openalex':run_openalex,'zbmath':run_zbmath,'crossref':run_crossref,'s2':run_s2,'osf':run_osf,'figshare':run_figshare}
 def record_added(path,keys,today):
     """added.tsv: key<TAB>first-seen date (NEW.md groups by it); keys = doi / arXiv id / OpenAlex id."""
     have=set()
@@ -354,10 +379,10 @@ def record_added(path,keys,today):
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('out'); ap.add_argument('--since'); ap.add_argument('--min-year',type=int,default=2025)
-    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,rst,erd,oeis,ghpoll',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
+    ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst,erd,oeis,ghpoll',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
     ap.add_argument('--state',default=os.path.join(HERE,'fresh_state.json')); ap.add_argument('--no-record',action='store_true',help='do not write state / added.tsv')
     ap.add_argument('--max-calls',type=int,default=10**9)
-    ap.add_argument('--source-budget',type=float,default=SOURCE_BUDGET,help='wall-clock seconds per source, then status budget and on to the next (0 = no limit)')
+    ap.add_argument('--source-budget',type=float,help='wall-clock seconds per source, then status budget and on to the next (0 = no limit); default 90, zenodo and osf 240')
     a=ap.parse_args(argv); BUD.left=a.max_calls
     state=load_state(a.state); since=a.since or default_since(state); today=datetime.date.today().isoformat()
     print('since',since,file=sys.stderr)
@@ -365,8 +390,8 @@ def main(argv=None):
     for n in a.sources.split(','):
         s=Src(n); srcs.append(s)
         try:
-            with wall_budget(a.source_budget): RUNNERS[n](col,s)
-        except OverBudget: s.status='budget'; s.errs.insert(0,f'stopped after {a.source_budget:g} s wall clock')
+            with wall_budget(budget_for(n,a.source_budget)): RUNNERS[n](col,s)
+        except OverBudget: s.status='budget'; s.errs.insert(0,f'stopped after {budget_for(n,a.source_budget):g} s wall clock')
         except Exception as e: s.fail('error: '+str(e)[:80])
         print(s.line(),file=sys.stderr)
     with open(a.out,'w',encoding='utf-8') as fh: json.dump(col.C,fh,ensure_ascii=False)

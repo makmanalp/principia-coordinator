@@ -30,6 +30,9 @@ with open(OUT+'INDEX.jsonl','w') as f:
         rec=dict(key=k,citation=cite,year=w.get('year'),refereed=refereed,
             ids={x:w[x] for x in ('arxiv','doi','oa') if w.get(x)},hop=w['hop'],seed=w['hop']==0,
             cited_by_count=w.get('cited'),seeds_citing_or_cited=len(cnt.get(k,[])),abstract=w.get('abstract') or '')
+        if w.get('unreviewed'):  # Hexagon: keep its link and AI-provenance labels
+            rec.update({x:w[x] for x in ('url','provenance','links','unreviewed') if x in w})
+            rec['ids'].pop('oa',None)  # the node key is not an OpenAlex id
         status=fs.get(k,'')
         rec['fulltext']='y' if status.startswith('pdf') else 'n'
         rec['access']=status or ('library' if k in lk else 'not-attempted')
