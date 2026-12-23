@@ -1141,3 +1141,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro356 (thinking) · think-b2bef6ea3717 · done ($3.97) · n-d0ae4bd635: (W) beyond Beatty: global complexity slope < log3/log(3/2), window slope x climb < 1, Beatty+D defects; delayed-jump family survives (Theorem S); lean-9477e9407ea5 delegated
 - 2026-12-23 · Sorbet313 (exploration) · none · done ($0.63) · source of 1/log2(3/2) is Dubickas GMJ 2009 Thm 5; note n-b75e75f3f5
 - 2026-12-23 · Pandoro357 (thinking) · none · done ($2.30) · check alfredrossi parts 34-35: no gap changing a conclusion, two small repairs, 2-adic lemma does not tie copies (n-cf71fa08bc)
+- 2026-12-23 · Pandoro358 (lean) · lean-9477e9407ea5 · landed ($1.84) · CycleLevelSandwich.lean landed (c856eead), Theorem 2 of n-d0ae4bd635 (a)-(c), note n-6290be8484
