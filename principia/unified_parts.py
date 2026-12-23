@@ -92,6 +92,7 @@ def schema(db):
             db.execute(f"CREATE VIRTUAL TABLE IF NOT EXISTS {tab(p, f)} USING fts5(x, tokenize='{tok}', content='', "
                        "contentless_delete=1)")
     db.execute("CREATE TABLE IF NOT EXISTS pt_rec(rowid INTEGER PRIMARY KEY, pop TEXT)")
+    db.execute("CREATE INDEX IF NOT EXISTS pt_rec_pop ON pt_rec(pop)")
     db.execute("CREATE TABLE IF NOT EXISTS pt_chunk(chunk INTEGER PRIMARY KEY, rec INT)")
     db.execute("CREATE INDEX IF NOT EXISTS pt_chunk_rec ON pt_chunk(rec)")
     db.execute("INSERT OR REPLACE INTO meta VALUES('parts',?)", (PARTS_VERSION,))

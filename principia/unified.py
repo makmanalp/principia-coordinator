@@ -1542,17 +1542,18 @@ class Index:
             where.append("COALESCE(json_extract(r.extra,'$.dt'), r.date) < ?")
             args.append(str(f["before"]))
         # search operators (principia/qparse.py): "phrase" required, -word excluded, title:x, author:x
+        # +r.rowid: without it SQLite may probe the id index once per FTS match for every row (seconds)
         for key, neg in (("phrases", ""), ("exclude", "NOT ")):
             for ph in f.get(key) or []:
                 e = _phrase(ph)
                 if e:
-                    where.append(f"{neg}(r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?) OR r.id IN "
+                    where.append(f"{neg}(+r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?) OR r.id IN "
                                  "(SELECT c.rid FROM body JOIN chunks c ON c.rowid=body.rowid WHERE body MATCH ?))")
                     args += [e, e]
         for ph in f.get("title_has") or []:
             e = _phrase(ph)
             if e:
-                where.append("r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?)")
+                where.append("+r.rowid IN (SELECT rowid FROM fts WHERE fts MATCH ?)")
                 args.append("title : " + e)
         for au in f.get("author_has") or []:
             where.append("r.authors LIKE ? ESCAPE '\\'")
@@ -1599,10 +1600,11 @@ class Index:
 
     def note_df(self, term):
         """Number of notes holding one (folded) term."""
+        # CROSS JOIN (here and below) keeps fts the outer loop; some SQLite versions else walk rec_src and MATCH per row
         memo = self.__dict__.setdefault("_ndf", {})  # a sweep asks for the same common words for every note
         if term not in memo:
             try:
-                memo[term] = self.db.execute("SELECT count(*) FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ? AND "
+                memo[term] = self.db.execute("SELECT count(*) FROM fts CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ? AND "
                                              "r.source='notes'", ('"' + term.replace('"', " ") + '"',)).fetchone()[0]
             except sqlite3.Error:
                 return 0
@@ -1615,7 +1617,7 @@ class Index:
         where, args = self.filters_sql(f)
         sql = ("SELECT r.id, json_extract(r.authors,'$[0]'), json_extract(r.extra,'$.dt'), r.title, json_extract(r.extra,'$.channel'), "
                "json_extract(r.extra,'$.page'), json_extract(r.extra,'$.consts'), -bm25(fts,?,?,?,?) FROM fts "
-               "JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" + "".join(" AND " + w for w in where) +
+               "CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" + "".join(" AND " + w for w in where) +
                " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
         return self.db.execute(sql, (*weights, expr, *args, *weights, limit)).fetchall()
 
@@ -1675,7 +1677,7 @@ class Index:
         where, args = self.filters_sql(f)
         if hq:
             where.append(HQ_SQL)
-        sql = ("SELECT r.rowid AS rowid, -bm25(fts,?,?,?,?) AS s FROM fts JOIN records r ON r.rowid=fts.rowid "
+        sql = ("SELECT r.rowid AS rowid, -bm25(fts,?,?,?,?) AS s FROM fts CROSS JOIN records r ON r.rowid=fts.rowid "
                "WHERE fts MATCH ?" + "".join(" AND " + w for w in where) + " ORDER BY bm25(fts,?,?,?,?) LIMIT ?")
         w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
         return {row[0]: row[1] for row in self.db.execute(sql, (*w, expr, *args, *w, limit))}
@@ -1698,7 +1700,7 @@ class Index:
     def all_term_rows(self, terms, f):
         """Rowids holding every term (under filters), for the COORD bonus."""
         where, args = self.filters_sql(f)
-        sql = ("SELECT fts.rowid FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
+        sql = ("SELECT fts.rowid FROM fts CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
                "".join(" AND " + w for w in where))
         expr = " AND ".join(_phrase(t) for t in terms if _phrase(t))
         return {r[0] for r in self.db.execute(sql, (expr, *args))} if expr else set()
@@ -1707,7 +1709,7 @@ class Index:
         if len(terms) < 2:
             return set()
         where, args = self.filters_sql(f)
-        sql = ("SELECT r.rowid FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
+        sql = ("SELECT r.rowid FROM fts CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
                "".join(" AND " + w for w in where) + " LIMIT 500")
         return {row[0] for row in self.db.execute(sql, (match_expr(terms, True), *args))}
 
@@ -1743,7 +1745,7 @@ class Index:
         out = {}
         for d in decs:
             a, b = d.split(".")
-            sql = ("SELECT r.rowid FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
+            sql = ("SELECT r.rowid FROM fts CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
                    "".join(" AND " + w for w in where) + " LIMIT 300")
             for (rowid,) in self.db.execute(sql, (f'"{a} {b}"', *args)):
                 out[rowid] = out.get(rowid, 0.0) + DEC_BONUS
