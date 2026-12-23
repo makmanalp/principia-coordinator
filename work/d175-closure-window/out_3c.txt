@@ -1,0 +1,13 @@
+[3c] m = 1 witnesses: N_b | 2^S - 3^K (so w_b is the word of the 3x+d cycle through 1, d = (2^S-3^K)/N_b)
+     n=6 c=1 r=1 K=16 b=101011 N_b=69215009 S=2204246 (ord_N(2)=8651876), log2 d ~ 2204220
+     n=6 c=2 r=1 K=18 b=010001 N_b=509389193 S=205667689 (ord_N(2)=254694596), log2 d ~ 205667660
+     n=6: 6/12 random members have such an S
+     n=8 c=1 r=1 K=20 b=00101111 N_b=6335120417 S=195004284 (ord_N(2)=211165014), log2 d ~ 195004251
+     n=8 c=1 r=2 K=21 b=11000100 N_b=19857170387 S=4300869162 (ord_N(2)=9890833788), log2 d ~ 4300869128
+     n=8: 5/12 random members have such an S
+     n=10 c=1 r=1 K=24 b=0111101100 N_b=539507707121 S=1204876360 (ord_N(2)=44939504212), log2 d ~ 1204876321
+     n=10 c=1 r=1 K=24 b=1110011100 N_b=535262162753 S=77616204 (ord_N(2)=2673035596), log2 d ~ 77616165
+     n=10: 2/12 random members have such an S
+     n=12 c=1 r=1 K=28 b=110100100011 N_b=47029215444881 S=1102919497430 (ord_N(2)=5735235398420), log2 d ~ 1102919497385
+     n=12: 1/12 random members have such an S
+python3 -I control.py 3c 6,8,10,12 12  114.33s user 2.81s system 96% cpu 2:01.00 total

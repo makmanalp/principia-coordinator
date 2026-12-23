@@ -1,0 +1,20 @@
+[3b] c<=3, n<=9, 3<=g<=2000: members with G = gcd(N_b,Delta) > 9^n-8^n and d = Delta/G > 1
+     columns: n | witnesses | nonconstant b | smallest log2 d: (log2 d, c, r, g, S, K, m, G, b) | replay
+     n=1 | 4030 | 0 | any b: (5.1, c=0, r=1, g=4, S=8, K=4, m=17, G=5, b=0) d=35 | replayed True
+     n=2 | 2004 | 705 | any b: (6.7, c=0, r=1, g=7, S=14, K=6, m=7, G=155, b=00) d=101 | replayed True
+     n=2 | 2004 | 705 | nonconst: (10.4, c=0, r=1, g=8, S=15, K=6, m=43, G=23, b=01) d=1393 | replayed True
+     n=3 | 516 | 246 | any b: (12.2, c=2, r=1, g=7, S=21, K=12, m=1769, G=329, b=111) d=4759 | replayed True
+     n=3 | 516 | 246 | nonconst: (15.5, c=0, r=1, g=14, S=24, K=8, m=29, G=365, b=101) d=45947 | replayed True
+     n=4 | 115 | 57 | any b: (16.2, c=2, r=2, g=9, S=28, K=15, m=5521, G=3323, b=0000) d=76463 | replayed True
+     n=4 | 115 | 57 | nonconst: (69.9, c=2, r=1, g=65, S=82, K=14, m=1283, G=4435, b=1010) | replayed True
+     n=5 | 37 | 21 | any b: (91.7, c=0, r=1, g=92, S=108, K=12, m=17, G=79205, b=00000) | replayed True
+     n=5 | 37 | 21 | nonconst: (146.8, c=0, r=1, g=146, S=162, K=12, m=31, G=37303, b=10101) | replayed True
+     n=6 | 4 | 4 | any b: (448.2, c=1, r=1, g=447, S=468, K=16, m=79, G=915167, b=000111) | replayed True
+     n=6 | 4 | 4 | nonconst: (448.2, c=1, r=1, g=447, S=468, K=16, m=79, G=915167, b=000111) | replayed True
+     n=7 | 2 | 2 | any b: (615.6, c=0, r=1, g=618, S=640, K=16, m=5, G=22335365, b=1101001) | replayed True
+     n=7 | 2 | 2 | nonconst: (615.6, c=0, r=1, g=618, S=640, K=16, m=5, G=22335365, b=1101001) | replayed True
+     n=8 | 1 | 1 | any b: (467.2, c=3, r=1, g=461, S=492, K=24, m=11411, G=29152315, b=00010011) | replayed True
+     n=8 | 1 | 1 | nonconst: (467.2, c=3, r=1, g=461, S=492, K=24, m=11411, G=29152315, b=00010011) | replayed True
+     n=9 | 1 | 1 | any b: (199.6, c=2, r=1, g=196, S=228, K=24, m=1087, G=362024095, b=011001110) | replayed True
+     n=9 | 1 | 1 | nonconst: (199.6, c=2, r=1, g=196, S=228, K=24, m=1087, G=362024095, b=011001110) | replayed True
+python3 -I control.py 3b 2000  5.00s user 0.02s system 99% cpu 5.031 total

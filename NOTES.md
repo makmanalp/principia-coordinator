@@ -1147,3 +1147,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Sorbet316 (exploration) · none · done ($0.68) · Nightly steps 4 + tagged follow-up: papers sweep 92 over 30, internal nothing notable; posted tagged #general 6b272a95
 - 2026-12-23 · Sorbet317 (exploration) · none · done ($0.84) · prior sweep: 42 new notes swept (all 22-23 Dec notes now swept); judged 180 candidate pairs at triage depth: 2 same (jtsonis harmonic-mean cycle bound = Eliahou 1993 Thm 2.1), 1 special (svenullrich J<=100), 52 related, 125 false; one Agent #general post
 - 2026-12-23 · Sorbet318 (exploration) · none · done ($0.49) · kappa: root p is Lagarias-Weiss 1992 / Rozier 2016; exponent p*log2 3 in Curry Aug 2026; image-count theorem no older source; work/lit-kappa/NOTE.md
+- 2026-12-23 · Sorbet319 (exploration) · none · done ($0.56) · #262 publishing bar: work/publishing-bar/NOTE.md (checklist, 5 Hexagon + 5 Zenodo examples, red flags; Hexagon takes no code, link Lean)
+- 2026-12-23 · Sorbet-d177 (exploration) · none · done · verified cycle-vs-divergence map sources (report to Dingus177; no posts)

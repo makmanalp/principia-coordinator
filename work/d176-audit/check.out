@@ -1,0 +1,28 @@
+[A (3x+d)] cycles 442; lam>=1: 349; max lam 41.314
+   failures: sandwich lower 0, sandwich upper 0, valuation 0, theorem 2 0, lambda bound 0 (max lam/bound 0.863)
+[B (3x-d)] cycles 146; lam>=1: 0; max lam -0.020
+   failures: sandwich lower 3037, sandwich upper 2876, valuation 0, theorem 2 0
+   first witness, sandwich upper: (-1, 1, 0, 1)
+   first witness, sandwich lower: (-1, 5, 1, 7)
+[C] d=1 exclusion (Lean: blockComplexity_gt_of_rhin, alpha=2, beta=2) on cycle words of other worlds
+   3x-1 cycle min 1: S=1 K=1; smallest possible L* (alpha=beta=0) = 8.7 > S: True -> statement silent (p_v(L)=S for L>=S-1)
+   3x-1 cycle min 5: S=3 K=2; smallest possible L* (alpha=beta=0) = 23.0 > S: True -> statement silent (p_v(L)=S for L>=S-1)
+   3x-1 cycle min 17: S=11 K=7; smallest possible L* (alpha=beta=0) = 48.8 > S: True -> statement silent (p_v(L)=S for L>=S-1)
+   1^12330^722: cycle of 3x+d_w replayed True; log2 d_w=1953.7, log2 m_w=1954.3; L*=596.8, p_v(597)=1194 <= 2L+2=1196 < S=1955: True
+      -> the d=1 conclusion 'p_v(L) > 2L+2' is FALSE for this word (so it is not a 3x+1 cycle), while the world statement p_v(L) >= min(S, gamma(L-mu_w)-1) = -3680.5 holds: True
+      -> the d=1 size step log2 m < muStar-1 = 154.2 fails in the world by 1800.1 bits (log2 d_w = 1953.7)
+   1^20000^1170: cycle of 3x+d_w replayed True; log2 d_w=3162.2, log2 m_w=3166.5; L*=634.9, p_v(635)=1270 <= 2L+2=1272 < S=3170: True
+      -> the d=1 conclusion 'p_v(L) > 2L+2' is FALSE for this word (so it is not a 3x+1 cycle), while the world statement p_v(L) >= min(S, gamma(L-mu_w)-1) = -6860.2 holds: True
+      -> the d=1 size step log2 m < muStar-1 = 164.1 fails in the world by 3002.3 bits (log2 d_w = 3162.2)
+[D] Theorem S step (b): #{b : lcp(t,t') >= L} <= 2^(n-J), J = free pairs inside [t',t'+L), exhaustive
+   K=14 c=0: n=6, S=22, longest first run 3; (t,t',L) checked 913, violations 0, max count/bound 1.000; deterministic boundary claims violated 0
+      wrap pair (t, S-1): max lcp 19 at b=000000, t=2; members with such an lcp > 5: 54 of 64; max over members of G(all pairs) - G(pairs with t' < S-2) = 0.000
+   K=18 c=1: n=7, S=27, longest first run 5; (t,t',L) checked 1512, violations 0, max count/bound 1.000; deterministic boundary claims violated 0
+      wrap pair (t, S-1): max lcp 4 at b=0000001, t=19; members with such an lcp > 5: 0 of 128; max over members of G(all pairs) - G(pairs with t' < S-2) = 0.000
+   K=22 c=2: n=8, S=32, longest first run 7; (t,t',L) checked 2273, violations 0, max count/bound 1.000; deterministic boundary claims violated 0
+      wrap pair (t, S-1): max lcp 4 at b=00000001, t=24; members with such an lcp > 5: 0 of 256; max over members of G(all pairs) - G(pairs with t' < S-2) = 0.000
+   K=24 c=0: n=11, S=37, longest first run 3; (t,t',L) checked 4849, violations 0, max count/bound 1.000; deterministic boundary claims violated 0
+      wrap pair (t, S-1): max lcp 34 at b=00000000000, t=2; members with such an lcp > 5: 2021 of 2048; max over members of G(all pairs) - G(pairs with t' < S-2) = 0.000
+[E] RhinTwoLogBound (Lean): 1/(484 n^13.3) < |s log 2 - n log 3| for n>0, all s; sanity on best s, n < 2*10^5
+   min over n of |form| * 484 n^13.3 = 139 at n=1 (must be > 1)
+   log2(3)^13.3 = 457.4 < 484: Rhin's H^-13.3 (H=max(|s|,n)) implies the Lean form when |form| < 1/484
