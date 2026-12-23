@@ -24,6 +24,7 @@ from math import gcd
 
 from . import ternary as TN
 from principia import flags
+from principia.procpool import pool_context
 
 
 def _prefix(cls):
@@ -277,27 +278,31 @@ class CEngine:
             self.p.stdout.close()
 
 
-def make_engine(kind="auto"):
-    """CEngine, or None for the Python reference.  kind: auto (C when a compiler exists), c (error without), python.
-    Environment PRINCIPIA_TERNARY_ENGINE overrides `auto`."""
+def engine_exe(kind="auto"):
+    """path of the C core to run, or None for the Python reference (kinds as for make_engine)."""
     if kind == "auto":
         kind = flags.get("PRINCIPIA_TERNARY_ENGINE")
     if kind == "python":
         return None
     exe = compile_core()
-    if exe is None:
-        if kind == "c":
-            raise RuntimeError("no C compiler for the ternary core")
-        return None
-    return CEngine(exe)
+    if exe is None and kind == "c":
+        raise RuntimeError("no C compiler for the ternary core")
+    return exe
+
+
+def make_engine(kind="auto"):
+    """CEngine, or None for the Python reference.  kind: auto (C when a compiler exists), c (error without), python.
+    Environment PRINCIPIA_TERNARY_ENGINE overrides `auto`."""
+    exe = engine_exe(kind)
+    return None if exe is None else CEngine(exe)
 
 
 def _task(args):
     """pool worker: all odd counts of one (class, k) of one label; returns (hops, cells, nodes, cands)."""
-    A, S, label, cls, k, omax, upper, emax, maxnodes, L, kind, hk = args
+    A, S, label, cls, k, omax, upper, emax, maxnodes, L, exe, hk = args
     global _WENG
     if _WENG is None:
-        _WENG = [make_engine(kind)]
+        _WENG = [None if exe is None else CEngine(exe)]
     line = TN.Line(A, S)
     hops, st = [], dict(cells=0, nodes=0, cands=0, trunc=0)
     for o in range(1, omax + 1):
@@ -326,6 +331,7 @@ def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=20000
     st.update(cells=0, nodes=0, cands=0, trunc=0, done=False)
     t0 = time.time()
     j = label[0]
+    exe = engine_exe(engine)  # resolved here: pool workers see neither our globals nor later environment changes
     tasks = []
     for cls in classes:
         pf = _prefix(cls)
@@ -335,10 +341,10 @@ def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=20000
         B = max(b, 2) + (2 if upper else 0)
         omax = j + line.u + emax - B
         for k in range(krange[0], krange[1] + 1):
-            tasks.append((line.A, line.S, label, cls, k, omax, upper, emax, maxnodes, L, engine, kind))
+            tasks.append((line.A, line.S, label, cls, k, omax, upper, emax, maxnodes, L, exe, kind))
     if procs <= 1:
         global _WENG
-        eng = make_engine(engine)
+        eng = None if exe is None else CEngine(exe)
         try:
             _WENG = [eng]
             for t in tasks:
@@ -353,8 +359,7 @@ def scan_label(line, label, classes, krange, upper=False, emax=9, maxnodes=20000
             if eng:
                 eng.close()
     else:
-        import multiprocessing as mp
-        with mp.get_context("fork").Pool(procs) as pool:
+        with pool_context().Pool(procs) as pool:  # each worker opens its own engine on its first task
             for hops, s in pool.imap(_task, tasks):
                 for key in ("cells", "nodes", "cands", "trunc"):
                     st[key] += s[key]

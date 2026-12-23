@@ -28,6 +28,7 @@ import sys
 import time
 
 from principia import paths
+from principia.procpool import pool_context
 
 STATE = paths.LOG / "prior_sweep.json"
 DEFAULT_MIN = 30.0
@@ -248,14 +249,6 @@ def append_rows(path, rows):
             f.write(tsv(rows).split("\n", 1)[1])
 
 
-def _pool_context():
-    """Start method for the worker pool. Never fork: a parent with any live thread (pytest-xdist; system libraries) can
-    hand a child a held lock. forkserver forks from a single-threaded helper; Windows only has spawn."""
-    import multiprocessing
-    methods = multiprocessing.get_all_start_methods()
-    return multiprocessing.get_context("forkserver" if "forkserver" in methods else "spawn")
-
-
 def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):  # sweep: min_sig and boosts are on
     """Fetch and rank one note (runs in a worker process when --workers > 1). -> result tuple, or the exception."""
     try:
@@ -297,7 +290,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
                             lit_only=lit_only)
     pool = None
     if workers > 1 and len(notes) > workers:  # body_fn, prior_fn and retry must pickle; each worker opens its own index
-        pool = _pool_context().Pool(workers)
+        pool = pool_context().Pool(workers)
         results = pool.imap(job, notes, chunksize=1)
     else:
         results = map(job, notes)

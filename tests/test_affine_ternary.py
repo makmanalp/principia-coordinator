@@ -2,6 +2,8 @@
 import json
 import pathlib
 import random
+import threading
+import warnings
 from fractions import Fraction
 
 import pytest
@@ -193,3 +195,38 @@ def test_c_core_truncation_and_out_of_range_fall_back():
         assert TG.gen_cell(nb, (2, Fraction(-16)), cls, 130, 40, maxnodes=1000, engine=eng) is not None
     finally:
         eng.close()
+
+
+def _procs_scan(engine, procs):
+    """a small real window: both labels and orientations, two (class, k) tasks each, in this process or in a pool."""
+    nb = TN.Line(A0 + 2 ** 32 * 3 ** 10, S0)
+    hops, counts = [], []
+    for lab in ((2, Fraction(-16)), (0, Fraction(0))):
+        for up in (False, True):
+            st = {}
+            hops += [(h.k, h.xw, h.lo, h.up, h.dom) for h in TG.scan_label(
+                nb, lab, TG.classes_of()[:1], (67, 68), up, 9, 100000, stats=st, engine=engine, procs=procs)]
+            assert st["done"]
+            counts.append((st["cells"], st["nodes"], st["cands"], st["trunc"]))
+    return hops, counts
+
+
+@pytest.mark.parametrize("engine", ["python", "auto"])
+def test_scan_procs_two_gives_the_same_hops(engine):
+    one = _procs_scan(engine, 1)
+    assert one[0] and one == _procs_scan(engine, 2)
+
+
+def test_scan_workers_do_not_fork_a_threaded_parent():
+    """#396 follow-up: the pool used fork, which Python 3.12+ warns about in a multi-threaded process."""
+    stop = threading.Event()
+    thread = threading.Thread(target=stop.wait)
+    thread.start()
+    try:
+        with warnings.catch_warnings(record=True) as seen:  # "error" would not fail: CPython swallows this one
+            warnings.simplefilter("always")
+            assert _procs_scan("python", 2)[0]
+    finally:
+        stop.set()
+        thread.join()
+    assert not [str(w.message) for w in seen if "fork()" in str(w.message)]
