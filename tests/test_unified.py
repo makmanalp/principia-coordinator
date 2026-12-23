@@ -588,3 +588,33 @@ def test_template_notes_do_not_crowd_a_paper_and_pa_pages_are_capped(tmp_path, m
     ids0 = [h["id"] for h in U.local_search("positive density collatz", 19, path=path)[0]]
     assert ids0.index("corpus:P1") >= ids.index("corpus:P1")
     assert len(ids) == len(ids0)  # the cap defers hits, never drops them
+
+
+def test_search_statements_keep_fast_query_plans(ix):
+    """23 Dec: title:/author: probed the id index per FTS match for every row (seconds), and on SQLite 3.45 a source:
+    filter walked rec_src and ran the MATCH per row. Plans don't depend on table size (no ANALYZE), so pin them here."""
+    seen = []
+    ix.db.set_trace_callback(seen.append)
+    ix.search("title:Collatz author:Author formula")
+    ix.search('"tensor spectral" source:corpus Collatz')
+    ix.note_rows('"note"', {}, 5)
+    ix.db.set_trace_callback(None)
+    joined = [s for s in seen if " MATCH " in s and "records r" in s]
+    assert joined
+    for sql in joined:
+        plan = [r[3] for r in ix.db.execute("EXPLAIN QUERY PLAN " + sql)]
+        assert "VIRTUAL TABLE" in next(p for p in plan if p.startswith(("SCAN", "SEARCH"))), (sql, plan)
+        assert not any("rec_src" in p or "(id=? AND rowid=?)" in p for p in plan), (sql, plan)
+
+
+def test_counting_indexes_exist(tmp_path):
+    """23 Dec: two counts run on every CLI search scanned their whole table."""
+    from principia import unified_export, unified_parts
+
+    b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
+    unified_export.ensure_column(b.db)
+    unified_parts.schema(b.db)
+    for sql, index in (("SELECT count(*) FROM records WHERE from_snapshot=1", "rec_snap"),
+                       ("SELECT count(*) FROM pt_rec WHERE pop='paper'", "pt_rec_pop")):
+        assert index in str(b.db.execute("EXPLAIN QUERY PLAN " + sql).fetchall()), sql
+    b.close()

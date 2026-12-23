@@ -534,6 +534,7 @@ def _has_col(db, col):
 def ensure_column(db):
     if not _has_col(db, "from_snapshot"):
         db.execute("ALTER TABLE records ADD COLUMN from_snapshot INT DEFAULT 0")
+    db.execute("CREATE INDEX IF NOT EXISTS rec_snap ON records(from_snapshot)")  # counted on every CLI call
 
 
 def _work_file(rid):
