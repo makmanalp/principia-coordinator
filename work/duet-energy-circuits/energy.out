@@ -1,0 +1,12 @@
+3x+d, d<400 prime to 6: 442 primitive positive cycles with Delta>0; Lemma A violated on 0, tight on 32; mutated bound violated on 32; x_min + d >= 2^(r+1) violated on 0; Lemma B violated on 0, tight on 51; local-minimum bound violated on 0
+one-circuit-word controls (gaps 1^(K-1), S-K+1):
+  (8,5): d1 has 4 bits, x_min 8 bits, E = 2.537648, r = 4; lattice bound x_min >= 2^(r+1) - d1 is not vacuous; d=1 form 'y >= 2^(r+1) - 1' on y = x_min/d1: FALSE
+  (65,41): d1 has 59 bits, x_min 65 bits, E = 2.982838, r = 40; lattice bound x_min >= 2^(r+1) - d1 is vacuous; d=1 form 'y >= 2^(r+1) - 1' on y = x_min/d1: FALSE
+  (485,306): d1 has 476 bits, x_min 485 bits, E = 2.998467, r = 305; lattice bound x_min >= 2^(r+1) - d1 is vacuous; d=1 form 'y >= 2^(r+1) - 1' on y = x_min/d1: FALSE
+  (24727,15601): d1 has 24712 bits, x_min 24727 bits, E = 2.999973, r = 15600; lattice bound x_min >= 2^(r+1) - d1 is vacuous; d=1 form 'y >= 2^(r+1) - 1' on y = x_min/d1: FALSE
+many-circuit low-energy controls:
+  (65,41) eta=0.3 c=6: circuits = 11, initial gap-1 run r = 17, E = 2.991420, floor = 2.982838, E - floor = 8.582e-3, d_w has 59 bits, y = x_min/d_w has about 6 bits
+  (485,306) eta=0.2 c=8: circuits = 135, initial gap-1 run r = 19, E = 3.004715, floor = 2.998467, E - floor = 6.248e-3, d_w has 476 bits, y = x_min/d_w has about 10 bits
+  (485,306) eta=0.05 c=10: circuits = 160, initial gap-1 run r = 19, E = 3.021625, floor = 2.998467, E - floor = 2.316e-2, d_w has 476 bits, y = x_min/d_w has about 10 bits
+  (485,306) eta=0.5 c=12: circuits = 78, initial gap-1 run r = 44, E = 2.998467, floor = 2.998467, E - floor = 7.456e-8, d_w has 476 bits, y = x_min/d_w has about 9 bits
+  (24727,15601) eta=0.1 c=12: circuits = 8201, initial gap-1 run r = 24, E = 3.001478, floor = 2.999973, E - floor = 1.505e-3, d_w has 24712 bits, y = x_min/d_w has about 16 bits
