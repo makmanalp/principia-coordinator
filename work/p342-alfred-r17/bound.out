@@ -1,0 +1,10 @@
+Lambda = 5.51089010e-12  in (5.51089e-12, 5.51090e-12): True
+P >= K/(3(1-e^-Lam)): True  U >= e^Lam: True
+mean w = 0.721347520447951  A >= mean: True  slack 2.480e-6
+K/(3 Lam) = 4.358487e+21  A*P = 3.144046e+21
+       X   eta   tau          T(ours)    T(note)        B(ours)    B(note) floor(T/B)   note
+    2^71     2  0.30   266337188.1428  266337189     20137.7510   20137.75      13225  13225   T<=note:True B>=note:True
+ 2.60e21  2.75  0.15     3613207.1196    3613208     39487.1432      39487         91     91   T<=note:True B>=note:True
+ 2.70e21   3.2  0.15      532449.5739     532450     81484.9868      81484          6      6   T<=note:True B>=note:True
+ 2.74e21   3.2  0.15      534509.9943     534510    279738.1882     279738          1      1   T<=note:True B>=note:True
+ 2.77e21   3.2  0.15      536055.3096     536056    705516.8264     705516          0      0   T<=note:True B>=note:True

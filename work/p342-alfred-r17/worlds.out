@@ -1,0 +1,11 @@
+(65,41) D~2^58.54 balanced-cycle min ~2^68.30 min/(DP)=0.723160 min/D=867.1  best bound N_D(min) <= 9.519e+10 at (n,eta,tau)=(20, '5', '0.15')  -> consistent (>=1)
+(485,306) D~2^475.07 balanced-cycle min ~2^491.20 min/(DP)=0.721794 min/D=72058.1  best bound N_D(min) <= 2.669e+127 at (n,eta,tau)=(42, '5', '0.15')  -> consistent (>=1)
+Traceback (most recent call last):
+  File "<repo>/work/p342-alfred-r17/worlds.py", line 95, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/work/p342-alfred-r17/worlds.py", line 85, in main
+    d = (K * Decimal(3).ln()).exp() * (Lam.exp() - 1)
+        ~~~~~~~~~~~~~~~~~~~~~~~~~^^
+decimal.Overflow: [<class 'decimal.Overflow'>]
+main shape, 3x+D (D~10^3.438013e+10): at X=0.70 DP the note's parameters give N_D <= 10^3.438013e+10  (the 3x+1 table's scaled cut 2.77e21/P = 0.6355)

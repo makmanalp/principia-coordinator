@@ -1,0 +1,4 @@
+no-carry cases: 8336/8336 identity holds to 1e-50 (worst rel 1.56e-56)
+note-style upper bound D0 < U(theta_i): 8336/8336;  D0 > 0: 8336/8336
+negative control, z with m+1: identity broken in 8336/8336
+negative control, carry cases (theta_i + m/K >= 1): identity broken in 1712/1712

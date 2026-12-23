@@ -1,0 +1,24 @@
+shape (27,17) d=1015513 D=5077565 D/d=5 cycles=61347 Lam=0.038565 P=149.79 A=0.73615333 n=14 eta=2.0 tau=0.25 box(R,end,I)=(9,11,25)
+  largest minimum: 106332611  = 0.699035 dP ; largest y/(dP) = 0.699035
+  X=0.5000 dP: N_d(X)=4244  bound T/B=5.716e+06 (T=4.197e+04, B=0.007342)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=54388 viol={'true': 0, 'spacing x27': 1801, 'drop 1+': 0} worst w/G=0.409 min I3 ratio=4.98
+  X=0.6000 dP: N_d(X)=257  bound T/B=1.288e+05 (T=4.638e+04, B=0.3602)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=4077 viol={'true': 0, 'spacing x27': 68, 'drop 1+': 0} worst w/G=0.379 min I3 ratio=1.75
+  X=0.6500 dP: N_d(X)=29  bound T/B=3.223e+04 (T=4.859e+04, B=1.508)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=476 viol={'true': 0, 'spacing x27': 9, 'drop 1+': 0} worst w/G=0.359 min I3 ratio=1.69
+  X=0.7000 dP: N_d(X)=0  bound T/B=8245 (T=5.08e+04, B=6.162)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=0 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0 min I3 ratio=inf
+shape (27,17) d=71515 D=5077565 D/d=71 cycles=4260 Lam=0.038565 P=149.79 A=0.73615333 n=11 eta=2.0 tau=0.25 box(R,end,I)=(7,9,20)
+  largest minimum: 7218749  = 0.673880 dP ; largest y/(dP) = 0.673880
+  X=0.5000 dP: N_d(X)=280  bound T/B=1.1e+06 (T=2.722e+04, B=0.02474)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=3437 viol={'true': 0, 'spacing x27': 45, 'drop 1+': 0} worst w/G=0.249 min I3 ratio=6.1
+  X=0.6000 dP: N_d(X)=17  bound T/B=3.868e+04 (T=3.02e+04, B=0.7808)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=277 viol={'true': 0, 'spacing x27': 6, 'drop 1+': 0} worst w/G=0.272 min I3 ratio=1.82
+  X=0.6500 dP: N_d(X)=2  bound T/B=1.275e+04 (T=3.169e+04, B=2.485)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=34 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0.129 min I3 ratio=1.89
+  X=0.7000 dP: N_d(X)=0  bound T/B=4363 (T=3.318e+04, B=7.605)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=0 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0 min I3 ratio=inf
+shape (27,17) d=14303 D=5077565 D/d=355 cycles=843 Lam=0.038565 P=149.79 A=0.73615333 n=10 eta=2.0 tau=0.25 box(R,end,I)=(6,8,18)
+  largest minimum: 1391321  = 0.649409 dP ; largest y/(dP) = 0.649409
+  X=0.5000 dP: N_d(X)=57  bound T/B=3.07e+05 (T=1.122e+04, B=0.03655)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=733 viol={'true': 0, 'spacing x27': 8, 'drop 1+': 0} worst w/G=0.3 min I3 ratio=6.1
+  X=0.6000 dP: N_d(X)=3  bound T/B=1.235e+04 (T=1.237e+04, B=1.002)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=51 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0.249 min I3 ratio=1.78
+  X=0.6500 dP: N_d(X)=0  bound T/B=4435 (T=1.295e+04, B=2.92)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=0 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0 min I3 ratio=inf
+  X=0.7000 dP: N_d(X)=0  bound T/B=1663 (T=1.353e+04, B=8.135)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=0 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0 min I3 ratio=inf
+shape (27,17) d=355 D=5077565 D/d=14303 cycles=23 Lam=0.038565 P=149.79 A=0.73615333 n=6 eta=2.0 tau=0.25 box(R,end,I)=(4,6,12)
+  largest minimum: 30449  = 0.572615 dP ; largest y/(dP) = 0.572615
+  X=0.5000 dP: N_d(X)=2  bound T/B=4.609e+04 (T=7051, B=0.153)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=25 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0.092 min I3 ratio=10.2
+  X=0.6000 dP: N_d(X)=0  bound T/B=3132 (T=7740, B=2.472)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=0 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0 min I3 ratio=inf
+  X=0.6500 dP: N_d(X)=0  bound T/B=1555 (T=8085, B=5.199)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=0 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0 min I3 ratio=inf
+  X=0.7000 dP: N_d(X)=0  bound T/B=828.9 (T=8429, B=10.17)  I5 PASS | I2 bad=0 I3 bad=0 I4 classes=0 viol={'true': 0, 'spacing x27': 0, 'drop 1+': 0} worst w/G=0 min I3 ratio=inf

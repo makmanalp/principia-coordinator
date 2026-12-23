@@ -1121,3 +1121,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro336 (lean) · none · landed ($2.69) · #501 L6a+L6c: HartLeafWindowSum.lean (check 888ad66a), leaf_window_bound + arm_first_term_le + FinDefect.toHasFinDefects; reply 699244f5
 - 2026-12-23 · Pandoro339 (lean) · none · landed ($1.43) · #501 L6d: HartSelfImprove.lean (check d67a44c1), selfImprove_bound/sup (c*2^p<1, explicit C'), exists_J_small, selfImprove_octave; reply 1d29be42
 - 2026-12-23 · Pandoro338 (lean) · none · landed ($2.90) · HartOctaveExplicit (check 48c79648): #501 L6d step 1, explicit octave inequality at X=2^K; the asymptotic clean form remains
+- 2026-12-23 · Pandoro341 (lean) · none · landed ($4.39) · #501 L6d final: HartFinalTransfer.lean (check ca982ea4): orientPowerToAdjPower_of_equidist, reachesOneBool instance, hartOrientTransfer_holds; reply eb4af4e1

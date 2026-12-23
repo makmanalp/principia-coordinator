@@ -1,0 +1,4 @@
+z_m > 0 required: True
+world S=485 K=306 J=[-8,3] R=23 d=2^S-3^K ~ 2^476 q=53
+true pairs (r, r+m), m<=12, 60 random two-level words: 11880/11880 pass all three tests (max D0/U_m = 0.7861)
+mutant rounding d->1: rejects 5522/11880; mutant 'U_1 for every m': rejects 10560/11880

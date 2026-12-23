@@ -1,0 +1,4 @@
+max_(j in J') (jS mod K) = 71840356223; equals K-R: True; argmax: [-53]
+spot ranks 305 x (window shape + partners m<=12): failures 0
+rank R breaks the shape (expected True): True
+pair (R-12, R) breaks the common clock (expected True): True
