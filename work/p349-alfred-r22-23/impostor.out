@@ -1,0 +1,8 @@
+K mod 80 = 16, r mod 80 = 53, (r-K) mod 80 = 37
+generic max unmarked run: shift 53: 14; shift 37: 4
+special windows (cut, end, wrap at r) max unmarked run: 14
+3000 random exact windows of 400 dates: max unmarked run 14
+J (chronological changes) = 5140805471834964906; H = 1; longest height run <= 57
+  J >= 26007152353: True;  J >= H<=2 bin bound 2284802431926651069: True
+  every 15 consecutive dates hold a mark (15 <= 91: True); B >= K/15
+gap validity e_i >= 1 checked on the same windows (rises only at template 2)

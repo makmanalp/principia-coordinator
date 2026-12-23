@@ -1,0 +1,14 @@
+Lambda = 8.900755224566E-23   Z = K/(3 Lambda) = 2^139.144084   1/(3Lambda) = 2^71.665456
+part 23: r = 127940101513462006853, p = 202780263237295321099; r*S - p*K = 1 OK
+  log3(2^4 Z) = 90.313862 -> longest unmarked stretch <= 90, so every 91 dates hold a mark
+  ceil(K/91)-1 = 2259694712894490068  (note says 2259694712894490068)
+  local: end height c=0: l <= 88
+  local: end height c=1: l <= 89
+  local: end height c=2: l <= 89
+  local: end height c=3: l <= 90
+  local: end height c=4: l <= 90
+  local: end height c=5: l <= 91
+part 22: floor U(R0=26007152352) = 205632218861674506229  (note: 205632218861674506229) < K: True
+  U(R0+1) >= K: True  (so 26007152353 is the exact threshold of (2) at these P, g)
+  g scan: argmin over [150000,175000) step 10 = 161270, U diff vs g=161270: 0.000e+00
+  H<=2 bin lemma: N = 90, so K <= N*R + N + 1 and J >= R >= 2284802431926651069

@@ -1,0 +1,14 @@
+primitive cycles d<400: 444; with 5<=d: 443; tested (gcd(S,K)=1, K>=2): 196
+all asserts passed: marks==B, F,F' integral nonzero, |F| bound, 3^l | F, (1) with d (global+local), joint lemma runs<=J+1, part-22 bin lemma with true sizes
+part 23 read with d=1 fails (3^l >= 2^(H+2) Z) on 13 cycles; first 6:
+   d=269 (S,K)=(9,5) min=431 H=0 l=4 3^l/(2^(H+2)Z)=9.055
+   d=229 (S,K)=(8,3) min=53 H=0 l=2 3^l/(2^(H+2)Z)=5.061
+   d=101 (S,K)=(7,3) min=37 H=0 l=2 3^l/(2^(H+2)Z)=3.501
+   d=119 (S,K)=(7,2) min=11 H=0 l=1 3^l/(2^(H+2)Z)=2.987
+   d=233 (S,K)=(13,8) min=1663 H=1 l=5 3^l/(2^(H+2)Z)=2.529
+   d=47 (S,K)=(7,4) min=101 H=0 l=3 3^l/(2^(H+2)Z)=2.317
+part 22 bin lemma read with d=1 fails on 18 cycles; first 4:
+   d=17 (S,K)=(7,2) H=1 bin(N_d,excess,N_1,excess_1)=(1, 0, 0, 2)
+   d=23 (S,K)=(5,2) H=0 bin(N_d,excess,N_1,excess_1)=(2, 0, 0, 2)
+   d=43 (S,K)=(11,3) H=2 bin(N_d,excess,N_1,excess_1)=(3, 0, 0, 3)
+   d=47 (S,K)=(7,4) H=0 bin(N_d,excess,N_1,excess_1)=(5, 0, 1, 3)

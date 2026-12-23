@@ -1130,3 +1130,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro346 (thinking) · none · done ($3.12) · n-d1f08921dd: rotation comparisons vs Eliahou/Belaga/Hercher; per-length count needs K~1e29 at next pair; energy demand <1 from K~2.06e20
 - 2026-12-23 · Pandoro347 (lean) · none · blocked ($0.51) · both parts unavailable: lean-6dd6a7f39f6d held by jtsonis (own landing check 72f90e37 queued); lean-202e8746649f already done (SturmianSurvivors + SturmianSurvivors35 landed)
 - 2026-12-23 · Pandoro348 (thinking) · m-7f31bc1e01af · done ($2.95) · band barrier: free floor F=(3^K-2^K)/(2^S-3^K)=2^73.25 empties [X,1/(3L)); Z_(6) grammar barrier; n-96a32bac93
+- 2026-12-23 · Pandoro349 (thinking) · none · done ($2.52) · (short form finish)

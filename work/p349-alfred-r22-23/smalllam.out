@@ -1,0 +1,8 @@
+(8,5) evenly spaced: d_w = Delta? True  bits(d_w)=4 H=0 B=1 J=0 max unmarked=4  log10(3^l/(2^(H+2)Z)) = -0.2
+(8,5) one-circuit: d_w = Delta? True  bits(d_w)=4 H=2 B=5 J=3 max unmarked=0  log10(3^l/(2^(H+2)Z)) = -2.7
+(46,29) evenly spaced: d_w = Delta? True  bits(d_w)=41 H=0 B=1 J=0 max unmarked=28  log10(3^l/(2^(H+2)Z)) = 10.2
+(46,29) one-circuit: d_w = Delta? True  bits(d_w)=41 H=16 B=29 J=17 max unmarked=0  log10(3^l/(2^(H+2)Z)) = -8.0
+(65,41) evenly spaced: d_w = Delta? True  bits(d_w)=59 H=0 B=1 J=0 max unmarked=40  log10(3^l/(2^(H+2)Z)) = 15.4
+(65,41) one-circuit: d_w = Delta? True  bits(d_w)=59 H=23 B=41 J=24 max unmarked=0  log10(3^l/(2^(H+2)Z)) = -10.6
+(485,306) evenly spaced: d_w = Delta? True  bits(d_w)=476 H=0 B=1 J=0 max unmarked=305  log10(3^l/(2^(H+2)Z)) = 139.9
+(485,306) one-circuit: d_w = Delta? True  bits(d_w)=476 H=178 B=306 J=179 max unmarked=0  log10(3^l/(2^(H+2)Z)) = -59.2

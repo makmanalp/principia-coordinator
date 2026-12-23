@@ -1,0 +1,5 @@
+cycles tested 437; duplicate windows at n_d: 0 (must be 0); at the d=1 reading n_1: 177
+   d=17 (S,K)=(7,2) H=1 n_1=0 duplicates=1
+   d=23 (S,K)=(43,26) H=5 n_1=5 duplicates=2
+   d=23 (S,K)=(5,2) H=0 n_1=0 duplicates=1
+   d=25 (S,K)=(16,8) H=4 n_1=3 duplicates=1
