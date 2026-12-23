@@ -1051,13 +1051,23 @@ def const_hits(idx, consts):
     return out
 
 
-def unified_prior(text, n=8, lit_only=False, min_sig=0):
+def quoting_docs(ix, note_id):
+    """Ids (without '#<statement>') of the unified records whose text quotes the note id `n-<hex>`: a document that quotes
+    a note was written after it, often reposting it, so it cannot be that note's prior art. Exact id only."""
+    q = '"' + note_id.replace("-", " ") + '"'  # fts5 tokens "n" + hex, adjacent
+    rows = ix.db.execute("SELECT r.id FROM fts JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ? UNION "
+                         "SELECT c.rid FROM body JOIN chunks c ON c.rowid=body.rowid WHERE body MATCH ?", (q, q))
+    return {r[0].split("#")[0] for r in rows}
+
+
+def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None):
     """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
     claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
     reservoir), so a note can match a Stacks lemma or an aac theorem. Rows are (record, score, why) as in prior();
     a non-corpus record is a dict with citation = title, key = unified id (corpus.link() shows the id).
     lit_only: leave the project lane (atlas, fc, stacks) out, as the sweep does: those are not literature.
-    min_sig: decimals with fewer significant digits are not constant evidence (the sweep passes 5)."""
+    min_sig: decimals with fewer significant digits are not constant evidence (the sweep passes 5).
+    note_id: the note being checked; candidates that quote it are dropped (quoting_docs)."""
     from principia import unified
     idx = load()
     consts = constants_of(text, min_sig)
@@ -1126,6 +1136,11 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0):
                         w *= card_lane.COVERED
                     add("corpus:" + c["paper_key"], rec, w,
                         f"claim \"{cl[:70]}\" ~ card {c.get('result_id')}: {c['claim'][:110]}")
+        if note_id:
+            if ix is None:
+                ix = unified.Index()
+            quoting = quoting_docs(ix, note_id)
+            agg = {k: a for k, a in agg.items() if str(k).split("#")[0] not in quoting}
     finally:
         if ix is not None:
             ix.close()
@@ -1210,16 +1225,18 @@ def prior_main(argv):
     except Exception as e:  # noqa: BLE001
         print(f"prior: could not read the note ({type(e).__name__}: {e})", file=sys.stderr)
         return 1
+    note_id = " ".join(args) if re.fullmatch(r"n-[0-9a-f]+", " ".join(args)) else None
     try:
         from principia import unified
         if engine:
             flags.override("PRINCIPIA_LIT_ENGINE", engine)
         # the unified index (quality weight, claim demotion, every local source) when built; --engine old: corpus FTS
-        rows, consts, claims = (unified_prior(text, n, lit_only=lit_only) if unified.engine() == "unified" else prior(text, n))
+        rows, consts, claims = (unified_prior(text, n, lit_only=lit_only, note_id=note_id)
+                                if unified.engine() == "unified" else prior(text, n))
     except Missing as e:
         print(e, file=sys.stderr)
         return 1
-    is_note = bool(re.fullmatch(r"n-[0-9a-f]+", " ".join(args)))
+    is_note = note_id is not None
     if as_json:  # {"claims", "constants", "hits": papers and other records, "notes": project notes} (tools/lit_eval.py scope prior)
         hits = [{"title": r.get("citation", ""), "key": r.get("key"), "id": str(r.get("key") or ""), "link": link(r),
                  "score": round(sc, 2), "why": why[:3], "red_flags": _prior_flags(r)} for r, sc, why in rows]

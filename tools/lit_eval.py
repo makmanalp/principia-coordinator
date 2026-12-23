@@ -212,6 +212,17 @@ def compare(results, baseline, tolerance=0):
     return out
 
 
+def pin_to_main():
+    """Read the same tracked data as main when in a worktree (principia/paths.pin_to_main, #530); prints what it did."""
+    try:
+        sys.path.insert(0, ROOT)
+        from principia import paths
+    except ImportError:
+        return
+    for msg in paths.pin_to_main():
+        print(f"eval data: {msg}", file=sys.stderr)
+
+
 def data_fingerprint():
     """Resolved local-data paths a run reads (size, mtime, record counts): two evals that differ here are not comparable.
     [] when the principia package can't be imported. The data layer is principia/paths.py (REGISTRY)."""
@@ -526,6 +537,7 @@ def main(argv=None):
         return run_all_eval(a)
     if a.quick and not a.scope:
         a.scope = ",".join(sorted(OFFLINE - {"prior"}))
+    pin_to_main()
     fp = data_fingerprint()
     if fp:
         print(fingerprint_text(fp), file=sys.stderr if a.json else sys.stdout)

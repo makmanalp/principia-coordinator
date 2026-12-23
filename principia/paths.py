@@ -8,6 +8,7 @@ Two kinds of path, kept apart on purpose (docs/LIT-SEARCH.md "Worktrees"):
                            via `git rev-parse --git-common-dir`), else this checkout. data_path(name) is the one way to find them;
                            the registry's env var (PRINCIPIA_UNIFIED_DB, ...) still overrides. A missing file is reported once.
 """
+import os
 import pathlib
 import subprocess
 import sys
@@ -116,7 +117,7 @@ def data_path(name, quiet=False):
 
 
 def _count(name, p):
-    import os, sqlite3
+    import sqlite3
     try:
         if name in ("unified_db", "internal_db", "fts"):
             db = sqlite3.connect(f"file:{p}?mode=ro", uri=True)
@@ -160,6 +161,42 @@ def data_fingerprint():
     return out
 
 
+def _git(*args, cwd=None):
+    try:
+        return subprocess.run(["git", *args], cwd=cwd or ROOT, capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def pin_to_main():
+    """For comparisons with main (tools/lit_eval.py). A worktree reads its own checked-out copy of the tracked data files
+    ("sparse" file entries: the corpus index, result cards), but main's working copy is often ahead of it (the nightly
+    refresh writes there before anyone commits), so ranks differ from main's for no reason of the branch's (#530).
+    For each such file that differs from main's: if this branch never touched it, point its env override at main's copy
+    (inherited by subprocesses); else keep the branch's and say so. -> messages, empty when nothing differs."""
+    from principia import flags
+    main = main_checkout()
+    if main is None:
+        return []
+    out = []
+    for name, (rel, env, mode, _) in REGISTRY.items():
+        own, theirs = ROOT / rel, main / rel
+        if mode != "sparse" or not env or flags.get(env) or not own.is_file() or not theirs.is_file():
+            continue
+        if own.read_bytes() == theirs.read_bytes():
+            continue
+        lst = _git("worktree", "list", "--porcelain")  # the first block is the main checkout
+        head = next((ln.split()[1] for ln in (lst.stdout if lst else "").splitlines() if ln.startswith("HEAD ")), None)
+        base = _git("merge-base", "HEAD", head) if head else None
+        diff = _git("diff", "--quiet", base.stdout.strip(), "--", rel) if base and base.returncode == 0 else None
+        if diff is not None and diff.returncode == 0:
+            os.environ[env] = str(theirs)
+            out.append(f"{name}: using main's copy of {rel} (this branch did not change it and main's differs)")
+        else:
+            out.append(f"WARNING {name}: this branch's {rel} differs from main's; ranks are NOT comparable with main's")
+    return out
+
+
 def under_shared_data(path):
     """True when `path` is inside the shared data root of a worktree (a read-only place for a worktree: never rebuild it)."""
     d = data_root()
@@ -175,7 +212,7 @@ def under_shared_data(path):
 def write_json(path, obj):
     """Write JSON atomically (tmp + rename): a watcher killed mid-write (watchall terminates the other child on
     every wake) must not leave a truncated state file, which reads back as "first run" and skips messages."""
-    import json, os
+    import json
     tmp = f"{path}.tmp-{os.getpid()}"
     with open(tmp, "w") as f:
         json.dump(obj, f)

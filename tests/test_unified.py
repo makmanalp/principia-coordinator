@@ -618,3 +618,35 @@ def test_counting_indexes_exist(tmp_path):
                        ("SELECT count(*) FROM pt_rec WHERE pop='paper'", "pt_rec_pop")):
         assert index in str(b.db.execute("EXPLAIN QUERY PLAN " + sql).fetchall()), sql
     b.close()
+
+
+def test_prior_drops_documents_that_quote_the_checked_note(tmp_path, monkeypatch):
+    """23 Dec, eval prior:ef2f7fa561: a repo's FINDINGS-n-88b3126571.md, a repost of the note, outranked the real
+    neighbour. A record quoting the checked note's id (anywhere, its statement children too) is not its prior art."""
+    from principia import corpus
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(tmp_path / "u.sqlite"))
+    claim = "issuer pair absorption merged measure canonical "
+    b = U.Builder(tmp_path / "u.sqlite", log=lambda m: None)
+    repost = "github:o/r/FINDINGS-n-0123456789.md"
+    b.insert(record("github", "o/r/FINDINGS-n-0123456789.md", "work", "repo-doc", trust="unreviewed",
+                    title="Findings", text=claim * 4 + "(repost of note n-0123456789)"))
+    b.insert(record("github", "o/r/FINDINGS-n-0123456789.md#1", "statement", "theorem", trust="unreviewed",
+                    title="Theorem 1", text=claim * 4, links=[("part_of", repost)]))
+    b.insert(record("github", "o/s/real.md", "work", "repo-doc", trust="unreviewed", title="Neighbour",
+                    text=claim + "for another map, see n-0123456780"))
+    for i in range(40):
+        b.insert(_paper(f"F{i}", f"Filler paper {i}", f"sequence number {i} theory of partitions"))
+    b.stats = b.regroup()
+    b.close()
+
+    class Idx:
+        recs: list = []
+
+        def const_matches(self, consts):
+            return []
+    monkeypatch.setattr(corpus, "load", Idx)
+    text = "We prove that issuer pair absorption merged measure canonical holds."
+    keys = lambda **kw: {r["key"] for r, _s, _w in corpus.unified_prior(text, 20, **kw)[0]}  # noqa: E731
+    assert any(k.startswith(repost) for k in keys())
+    got = keys(note_id="n-0123456789")
+    assert got == {"github:o/s/real.md"}, got

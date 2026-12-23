@@ -152,3 +152,24 @@ def test_suite_never_sees_the_real_data_root(tmp_path):
     for name in paths.REGISTRY:
         if paths.REGISTRY[name][2] != "sparse":  # sparse entries (index, cards, viz_ideas) resolve to this checkout's tracked files by design
             assert str(paths.data_path(name, quiet=True)).startswith(str(tmp_path)), name
+
+
+def test_eval_pins_untouched_tracked_data_to_mains_working_copy(worktree):
+    """#530: main's INDEX.jsonl had 92 uncommitted records (refresh output) a worktree's checkout lacked, so the quick eval
+    in a worktree reported two false regressions. Untouched by the branch: read main's copy; edited: keep it, warn."""
+    main, wt = worktree
+    rel = pathlib.Path("work/corpus/INDEX.jsonl")
+    (main / rel).parent.mkdir(parents=True)
+    (main / rel).write_text("a\n")
+    _git(main, "add", "-A")
+    _git(main, "commit", "-q", "-m", "index")
+    _git(wt, "merge", "-q", "--ff-only", "main")
+    code = ("from principia import paths as p; print(p.pin_to_main()); print(p.data_path('index', quiet=True).read_text(), end='')")
+    out, _ = _run(wt, code)
+    assert out.split("\n")[0] == "[]"
+    (main / rel).write_text("a\nnew uncommitted record\n")
+    out, _ = _run(wt, code)
+    assert "using main's copy" in out and out.endswith("new uncommitted record"), out
+    (wt / rel).write_text("a\nbranch edit\n")
+    out, _ = _run(wt, code)
+    assert "NOT comparable" in out and out.endswith("branch edit"), out

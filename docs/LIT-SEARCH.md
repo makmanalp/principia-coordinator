@@ -458,6 +458,7 @@ this checkout's, so a worker's edits stay in its branch. A missing registered fi
 A worktree never rebuilds the shared index (stale notes, FTS): only the main checkout writes it. So a worktree needs no
 env vars in its brief and no cache symlinks; `tools/lit_eval.py` prints the resolved paths (size, mtime, records) at the top,
 puts them in `--json` under `data`, and `--check` warns when a data file is not the main checkout's.
+Main's working copy of the corpus index is often ahead of a worktree's checkout (refresh output before anyone commits, #530): `lit_eval` then reads main's (`paths.pin_to_main`, also the result cards), unless the branch changed the file, in which case it keeps the branch's and warns. Plain `./p lit` in a worktree still reads its own copy.
 
 ## Measuring search quality
 
