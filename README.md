@@ -156,7 +156,8 @@ More: [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) (searching well, ranking, the sna
 [docs/SOURCES.md](docs/SOURCES.md) (every source we've met, wired in or not),
 [docs/ROSETTA.md](docs/ROSETTA.md) (project terms and their outside names), `work/corpus/README.md` (the corpus),
 `work/corpus/NEW.md` (papers new this week), [DATA.md](DATA.md) (generated datasets), `principia/affine/README.md`,
-[work/results/RESULTS.md](work/results/RESULTS.md) (our findings by statement, with status and prior-art credit).
+[work/results/RESULTS.md](work/results/RESULTS.md) (our findings by statement, with status and prior-art credit),
+[work/results/PROJECT-TOP.md](work/results/PROJECT-TOP.md) (the project's notable results by everyone, credited to their authors).
 
 ## License
 
