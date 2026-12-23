@@ -1,5 +1,2 @@
-# holden2011-3x1-3xd
-
-D. Holden, Results on the 3x+1 and 3x+d conjectures, Fibonacci Quart. 49(2) (2011)
-
-(stub: no summary yet. Whoever reads it writes the exact statements, theorem numbers, what was read (proof or abstract), and "X → how it could attack the open link" seeds.)
+# Holden 2011, Results on the 3x+1 and 3x+d conjectures (Fib. Quart. 49(2), 3 pp.)
+Read by Pandoro329 (22 Dec). Thm 1.4: q coprime to 6, 2 a primitive root mod q, k−2+φ(q) < j, gcd(3^{k−1}−2^{k−1}, q)=1 ⇒ some exponent choice puts q | (corona element of 2^j−3^k) (one free exponent steers the residue). Thm 1.5: if d | B=2^j−3^k and B/d satisfies Thm 1.4 plus a coprimality, world d has a primitive cycle. Use: mod-ℓ conditions for ℓ | D are locally steerable; 3x+d control at divisors (n-00c51390fc).

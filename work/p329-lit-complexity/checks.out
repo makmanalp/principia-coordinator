@@ -1,0 +1,28 @@
+(1) D=5077565 small factors {5: 1, 71: 1} cofactor 14303 prime=True
+    words=17496 integral(d=1)=0
+    l=5: #N=0 mod l 3453 frac 0.19736 vs 1/l 0.20000; residues hit 5
+    l=71: #N=0 mod l 236 frac 0.01349 vs 1/l 0.01408; residues hit 71
+    l=14303: #N=0 mod l 1 frac 0.00006 vs 1/l 0.00007; residues hit 10589
+(2) upper convergent-record shapes: small-prime (<2e5) part of D
+    (S,K)=(2,1) log10 D=0.0 small part {} log10=0.00
+    (S,K)=(5,3) log10 D=0.7 small part {} log10=0.00
+    (S,K)=(8,5) log10 D=1.1 small part {} log10=0.00
+    (S,K)=(27,17) log10 D=6.7 small part {5: 1, 71: 1} log10=2.55
+    (S,K)=(46,29) log10 D=12.2 small part {39409: 1} log10=4.60
+    (S,K)=(65,41) log10 D=17.6 small part {19: 1, 29: 1, 17021: 1} log10=6.97
+    (S,K)=(149,94) log10 D=42.8 small part {7: 3, 30809: 1} log10=7.02
+    (S,K)=(233,147) log10 D=68.0 small part {5: 1} log10=0.70
+    (S,K)=(317,200) log10 D=93.1 small part {2593: 1, 6791: 1} log10=7.25
+    (S,K)=(401,253) log10 D=118.2 small part {53: 1} log10=1.72
+    (S,K)=(485,306) log10 D=143.0 small part {929: 1} log10=2.97
+    (S,K)=(1539,971) log10 D=460.3 small part {167: 1} log10=2.22
+(3) near-template L-gap window language at (1054,665); lambda=1.7749
+    L=4 distinct gap lists 38 growth/step nan
+    L=6 distinct gap lists 156 growth/step 2.0261
+    L=8 distinct gap lists 630 growth/step 2.0096
+    L=10 distinct gap lists 2376 growth/step 1.9420
+    L=12 distinct gap lists 9072 growth/step 1.9540
+    L=14 distinct gap lists 33048 growth/step 1.9086
+    L=16 distinct gap lists 116640 growth/step 1.8787
+    L=18 distinct gap lists 402408 growth/step 1.8574
+    L=20 distinct gap lists 1399680 growth/step 1.8650
