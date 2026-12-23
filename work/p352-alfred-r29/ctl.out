@@ -1,0 +1,10 @@
+== local exhaustive checks (|E| <= 60, F in {1,2}) ==
+violations of persistence / zero-pullback / cut lemmas / |G-forcing|<=2: 0
+negative control, |f|<=3 allowed: zero produced from nonzero E, witnesses (E,f): [(-1, 3), (1, -3)]
+== two-level words, coprime (S,K), log2 3 < S/K < 2, K <= 13, theta = 0 ==
+words: 28441  recurrence holds (own world): 28441
+real cycles (primitive world d) with E one-signed: 22  of which E>=0: 22
+real cycles with a sign change starting at an ordinary rank: 27707  example (e,S,K,d,j,E_j,f_j): ([1, 2, 2, 1, 3], 9, 5, 269, 0, Fraction(-38, 1), Fraction(2, 1))
+pair-lemma violations (opposite digits at a b=1 date): 0
+d=1 readings with a sign change at an ordinary rank: 27707  example (e,S,K,j,E_j,f_j): ([1, 2, 2, 1, 3], 9, 5, 0, Fraction(-38, 269), Fraction(2, 1))
+worlds hit (d=1?): False  smallest worlds: [5, 13, 47, 233, 269, 667, 1201, 1319]

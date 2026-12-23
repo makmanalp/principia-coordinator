@@ -1,0 +1,17 @@
+pair: K*Lam=0.018303  D0/K bound=19.4355 (claimed <21)  log3(4Z)=89.052
+  with D0=21K, L=90: n giving contradiction: 33-42  best n=40 ratio=0.4201
+  n=40,k=16 RHS = 86385683332133835264  LHS = 205632218873398596036
+  with exact D0 bound:  30-42  best n=40 ratio=0.3920
+K=1e10 worst KLam=0.1012: n ok 16-18 (best 18, ratio 0.802) | max-S Lam=8.0: n ok 1-19 (best 16, 0.127)
+K=1e12 worst KLam=0.1012: n ok 16-23 (best 21, ratio 0.556) | max-S Lam=9.5: n ok 1-24 (best 18, 0.087)
+K=1e15 worst KLam=0.0603: n ok 21-30 (best 28, ratio 0.435) | max-S Lam=11.8: n ok 1-31 (best 26, 0.046)
+K=1e18 worst KLam=0.0603: n ok 21-37 (best 35, ratio 0.239) | max-S Lam=14.1: n ok 1-37 (best 30, 0.025)
+K=1e20 worst KLam=0.01243: n ok 35-41 (best 40, ratio 0.598) | max-S Lam=15.7: n ok 1-42 (best 35, 0.015)
+K=1e30 worst KLam=0.01243: n ok 35-64 (best 59, ratio 0.070) | max-S Lam=23.4: n ok 1-65 (best 57, 0.002)
+K=1e50 worst KLam=0.01243: n ok 35-110 (best 101, ratio 0.001) | max-S Lam=38.7: n ok 1-110 (best 98, 0.000)
+K=1e75 worst KLam=0.01243: n ok 35-168 (best 154, ratio 0.000) | max-S Lam=57.9: n ok 1-168 (best 149, 0.000)
+K=1e99 worst KLam=0.01243: n ok 35-200 (best 200, ratio 0.000) | max-S Lam=76.3: n ok 1-200 (best 200, 0.000)
+K=1e100 worst KLam=0.000284: n ok 72-200 (best 200, ratio 0.000) | max-S Lam=77.1: n ok 1-200 (best 200, 0.000)
+K=1e150 worst KLam=0.000284: n ok 72-200 (best 200, ratio 0.000) | max-S Lam=115.5: n ok 1-200 (best 200, 0.000)
+K=1e167 worst KLam=0.000284: n ok 72-200 (best 200, ratio 0.000) | max-S Lam=128.5: n ok 1-200 (best 200, 0.000)
+K=1e200 worst KLam=0.000284: n ok 72-200 (best 200, ratio 0.000) | max-S Lam=153.8: n ok 1-200 (best 200, 0.000)

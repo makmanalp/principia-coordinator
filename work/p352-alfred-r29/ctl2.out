@@ -1,0 +1,25 @@
+== 3x-1 cycles (d = -1): forcing magnitude <= 2, so persistence must hold at ordinary ranks ==
+start 5: K=2 S=3 sigma<beta=True levels=1 rec=True E=[2, 2] sign changes from ranks [] (cuts 0,1); B=S-K=1; spacing fails at l=[1]
+start 17: K=7 S=11 sigma<beta=True levels=3 rec=True E=[1, 0, 0, 0, 1, 1, -1] sign changes from ranks [5, 6] (cuts 5,6); B=S-K=4; spacing fails at l=[2, 3, 4]
+== Knight's balanced word (485,306), one level, world W+ (d = Delta) and its d=1 reading ==
+(485,306): d==Delta True rec=True nonzero E=306/306 sign changes from ranks [] (#0); E>=0: True; d=1 reading max|E| = 2.031e+00; D_j != 0 all: True
+   rank 304: E_j=138776956439049674544665535240637028641985364670845227350933888918529851892603390106265953315918973760036883113024098165363866395733836342295174  d*f_j=204130752801650613068874783677878888806212908816171279567928281761793399671346013938890021069009610159717277378148550886568879102065820285341806  E_Tj=155115405529699909175717847349947493683042250707176740405182487129345738837289046064421970254191632859956981679305211345665119572316832328056832
+   rank 305: E_j=207252860586489888846465944769036476908171226334077286262373201586871658256742664812901166322650241451736652765952698141363678483140533642265978  d*f_j=-204130752801650613068874783677878888806212908816171279567928281761793399671346013938890021069009610159717277378148550886568879102065820285341806  E_Tj=104406957239454763367630762657307635479575192546515144804797830749705393774720495124953369474735278548873170229927385884380539086838945160364032
+(65,41): d==Delta True rec=True nonzero E=41/41 sign changes from ranks [] (#0); E>=0: True; d=1 reading max|E| = 1.465e+00; D_j != 0 all: True
+   rank 39: E_j=327275392860672066  d*f_j=840983540496633658  E_Tj=455702429769662464
+   rank 40: E_j=615892931567431614  d*f_j=-840983540496633658  E_Tj=251673813551415296
+(27,17): d==Delta True rec=True nonzero E=17/17 sign changes from ranks [] (#0); E>=0: True; d=1 reading max|E| = 9.071e-01; D_j != 0 all: True
+   rank 15: E_j=1158786  d*f_j=10155130  E_Tj=3407872
+   rank 16: E_j=4605822  d*f_j=-10155130  E_Tj=915584
+(46,29): d==Delta True rec=True nonzero E=29/29 sign changes from ranks [] (#0); E>=0: True; d=1 reading max|E| = 1.035e+00; D_j != 0 all: True
+   rank 27: E_j=615826390626  d*f_j=3476733625562  E_Tj=1331053199360
+   rank 28: E_j=1798950814110  d*f_j=-3476733625562  E_Tj=480029704192
+== gcd(S,K)>1, three levels (h<=2): lemma says impossible at d=1; real cycles in world d ==
+  e=[1, 2, 2, 1, 1, 3] S=10 K=6 g=2 d=295: J changes sign at i=2: J_i=90, d*dF=-590, |dF|/d=2 <= 3; sum J = 0
+  e=[1, 2, 1, 2, 2, 2] S=10 K=6 g=2 d=295: J changes sign at i=0: J_i=90, d*dF=-590, |dF|/d=2 <= 3; sum J = 0
+  e=[1, 2, 1, 2, 1, 3] S=10 K=6 g=2 d=59: J changes sign at i=0: J_i=34, d*dF=-118, |dF|/d=2 <= 3; sum J = 0
+  total such words (K<=10): 10434; every one has d>1 (d=1 never occurs)
+== window determination: D_k mod 3^n from the n preceding digits (real cycles, K<=11, n<=6) ==
+  windows checked 408482, mismatches 0
+== negative control: periodic wrap instead of doubling (must break the recurrence) ==
+  word [1, 2, 2, 2, 2] S=9 d=269: periodic-wrap recurrence fails at ranks [0, 3, 4]; doubled-wrap rec ok: True

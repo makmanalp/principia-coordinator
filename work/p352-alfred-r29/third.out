@@ -1,0 +1,5 @@
+persistence failures (E,f,b,E'): [(-2, 6, 1, 0), (-2, 6, 2, 0), (-1, 3, 1, 0), (-1, 3, 2, 0), (1, -5, 1, -1), (1, -3, 1, 0), (1, -3, 2, 0), (2, -6, 1, 0), (2, -6, 2, 0)]
+max |E| among them: 2
+zeros not pulling back to zeros (E,f): [(-2, 6), (-1, 3), (1, -3), (2, -6)]
+G-forcing |g|>2 although both f's have |f|<=2 (F window, g): [((2, 1, 2, 4), 3), ((2, 4, 4, 2), -4), ((4, 2, 1, 2), 3), ((4, 2, 2, 4), 4)] count 4
+cut -2 can now end a positive run: []

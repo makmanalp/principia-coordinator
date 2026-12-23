@@ -1133,3 +1133,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Pandoro349 (thinking) · none · done ($2.52) · (short form finish)
 - 2026-12-23 · Pandoro350 (thinking) · none · done ($3.00) · audit alfredrossi parts 24-26: all replay, 3-window test holds in 3x+d form, exact Lemma W subsumes it (gain = window length), n-dd415fc159
 - 2026-12-23 · Pandoro351 (thinking) · none · done ($3.61) · audit alfredrossi part 28 (n-9fa8cf7e95): iff verified, encodes Delta|N_w via det(A^S-3I)=±Delta; zero-propagation cluster rule; part-29 agreement erratum; n-e72fb1d37d
+- 2026-12-23 · Pandoro352 (thinking) · none · done ($3.04) · (short form finish)
