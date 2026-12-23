@@ -591,6 +591,16 @@
 "scope": "local",
 "query": "n-b77c1ce0c5"
 },
+"local:7906ac85e8": {
+"rank": 5,
+"scope": "local",
+"query": "height slice local complexity of a cycle word, distinct blocks"
+},
+"local:79f98f9782": {
+"rank": 1,
+"scope": "local",
+"query": "complexity discrepancy uncertainty principle k-IET polynomial complexity cycles"
+},
 "local:7bc0812e25": {
 "rank": 0,
 "scope": "local",
@@ -637,7 +647,7 @@
 "query": "relative weakly associated points equal relative assassin"
 },
 "local:8e5ff7c3d9": {
-"rank": 6,
+"rank": 8,
 "scope": "local",
 "query": "iterating n to floor(n√3)"
 },
@@ -737,7 +747,7 @@
 "query": "doi:10.5281/zenodo.14632983"
 },
 "local:b3b257a816": {
-"rank": 4,
+"rank": 5,
 "scope": "local",
 "query": "Collatz positive density"
 },
@@ -892,7 +902,7 @@
 "query": "If both r and 3r are reached then 6r+1 is reached."
 },
 "prior:0bb9816b65": {
-"rank": 7,
+"rank": 5,
 "scope": "prior",
 "query": "n-056150f549"
 },
