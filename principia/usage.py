@@ -34,7 +34,10 @@ HEARTBEAT_S = 15 * 60  # watchd posts the one-liner this often
 ALERT_PCTS = (90, 97)
 STALE_SNAPSHOT_S = 12 * 3600
 ACTIVE_S = 30 * 60  # a worker is running if its transcript was written this recently
-RESET_TZ = zoneinfo.ZoneInfo("America/New_York")
+try:
+    RESET_TZ: dt.tzinfo = zoneinfo.ZoneInfo("America/New_York")
+except zoneinfo.ZoneInfoNotFoundError:  # Windows without the tzdata package (public CI smoke): EST, ignoring DST
+    RESET_TZ = dt.timezone(dt.timedelta(hours=-5), "EST")
 RESET_WEEKDAY, RESET_HOUR = 4, 2  # Friday 02:00
 FREE_RESET_EXPIRES = dt.datetime(
     2026, 12, 25, 2, 59, tzinfo=RESET_TZ
