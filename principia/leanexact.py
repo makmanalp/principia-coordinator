@@ -5,7 +5,8 @@
       --timeout SECS (default 600)  --max-footprint-gb G  --lines N (messages shown)
   lean exact sandbox-test               prove the sandbox profile: network and outside writes must fail
   lean exact build <path|stem>... [--max-files N] [--jobs N] [--mem-gb G]   scan, copy, compile (sandboxed) and extract
-      --from-snapshot [PATH]   texts from anton's ledger snapshot clone (read as data; no lake, nothing run there)
+      --from-snapshot [PATH]   texts from anton's ledger snapshot clone (read as data; no lake, nothing run there);
+                              named targets also read the live ledger for modules the clone lacks or predates
       --all | --sample N [--seed S]   every snapshot module, or N random passing ones with their closures
       --timeout SECS                  kill a module's compile after SECS (default 900); its users are skipped
       --max-footprint-gb G            kill a compile whose private footprint passes G GiB (default 12, 0 = none); its
@@ -1288,6 +1289,65 @@ def skip_summary(skipped: dict[str, list[str]], top: int = 15) -> list[tuple[str
     return c.most_common(top)
 
 
+# The clone is only as new as its last upstream push, and the ledger grows daily (#529: 3567 modules missing on
+# 23 Dec). So named targets read through to the live ledger index for what the clone lacks or holds in an older version.
+# Those texts are other people's code like the clone's: same scan, same sandbox, nothing run.
+def live_files() -> list[dict[str, Any]]:
+    """The live ledger file index, or [] when it can't be had (offline with nothing cached)."""
+    try:
+        return leanfiles.load_index()
+    except (OSError, ValueError, SystemExit) as e:
+        print(f"lean exact: no live ledger index ({e}); snapshot only", file=sys.stderr)
+        return []
+
+
+def live_modules(files: list[dict[str, Any]]) -> list[str]:
+    """Ledger module names in the live index; paths that are not plain identifiers are left out."""
+    mods: list[str] = []
+    for f in files:
+        p = f["path"]
+        if p.endswith(".lean"):
+            segs = p.removesuffix(".lean").split("/")
+            if all(SEGMENT.fullmatch(s) for s in segs) and is_ledger(".".join(segs)):
+                mods.append(".".join(segs))
+    return mods
+
+
+def overlay_reader(
+    snap: Reader, files: list[dict[str, Any]], fetch: bool, used: set[str]
+) -> Reader:
+    """`snap`, falling back to the live ledger for modules it lacks or whose live sha differs. Modules served from
+    the live ledger are added to `used`. A refusal by `snap` other than absence (a symlink) is kept."""
+    live = index_reader(files, fetch)
+    by_path = {f["path"]: f for f in files}
+
+    def read(mod: str) -> tuple[str | None, str]:
+        text, why = snap(mod)
+        if text is None and why != "not in the snapshot":
+            return text, why
+        if text is not None:
+            sha = by_path.get(module_path(mod), {}).get("sha")
+            if not sha or sha == source_hash(text):
+                return text, why
+        new, new_why = live(mod)
+        if new is None:
+            return (text, why) if text is not None else (None, f"{why}; {new_why}")
+        used.add(mod)
+        return new, ""
+
+    return read
+
+
+def _snapshot_target(name: str, known: list[str], live: list[str]) -> str:
+    try:
+        return snapshot_module_of(name, known)
+    except SystemExit:
+        extra = sorted(set(live) - set(known))
+        if not extra:
+            raise
+        return snapshot_module_of(name, known + extra)
+
+
 # ---------------------------------------------------------------- extract
 EXTRACT = """import Lean
 import {imports}
@@ -1508,8 +1568,10 @@ class Checkpoint:
         every: int = CHECKPOINT_EVERY,
         secs: float = CHECKPOINT_SECS,
         marks: dict[str, dict[str, Any]] | None = None,
+        live: set[str] | None = None,
     ) -> None:
         self.texts, self.commit, self.every, self.secs = texts, commit, every, secs
+        self.live = live or set()  # read from the live ledger, not the snapshot
         self.marks = marks or {}
         self.pending: dict[str, tuple[dict[str, Any] | None, str]] = {}
         self.last = time.monotonic()
@@ -1540,7 +1602,7 @@ class Checkpoint:
                 modules[m] = {
                     "built_at": now,
                     "source_hash": source_hash(self.texts[m]),
-                    "snapshot_commit": self.commit,
+                    "snapshot_commit": None if m in self.live else self.commit,
                     "pending_extract": True,
                     **self.marks.get(m, {}),
                     **{k: rec[k] for k in ("secs", "peak_mb", "footprint_mb")},
@@ -1665,9 +1727,12 @@ def resolve_targets(
     all_modules: bool,
     sample: int | None,
     seed: int,
+    fetch: bool = True,
 ) -> tuple[list[str], dict[str, Any]]:
-    """-> (target modules, closure). With a snapshot: names resolve against it and texts come from it; --all takes
-    every ledger module; --sample N picks N random modules that pass the scan (seeded) and keeps their closures."""
+    """-> (target modules, closure). With a snapshot: names resolve against it and texts come from it, and for named
+    targets from the live ledger where the snapshot lacks or predates a module (listed in closure["live"]); --all takes
+    every ledger module of the snapshot; --sample N picks N random modules that pass the scan (seeded) and keeps their
+    closures."""
     if snapshot is None:
         if all_modules or sample:
             raise SystemExit("lean exact: --all and --sample need --from-snapshot")
@@ -1677,12 +1742,28 @@ def resolve_targets(
     if not snapshot.is_dir():
         raise SystemExit(f"lean exact: no snapshot clone at {snapshot}")
     known = snapshot_modules(snapshot)
-    mods = (
-        known
-        if all_modules or sample
-        else [snapshot_module_of(t, known) for t in targets]
-    )
-    cl = closure(mods, [], read=snapshot_reader(snapshot))
+    files = live_files()
+    live = live_modules(files)
+    read = snapshot_reader(snapshot)
+    used: set[str] = set()
+    if all_modules or sample:
+        mods = known
+        absent = len(set(live) - set(known))
+        if absent:
+            print(
+                f"lean exact: the snapshot lacks {absent} live ledger modules; --all/--sample leave them out "
+                "(name a module to read it from the live ledger)"
+            )
+    else:
+        mods = [_snapshot_target(t, known, live) for t in targets]
+        if files:
+            read = overlay_reader(read, files, fetch, used)
+    cl = closure(mods, [], read=read)
+    cl["live"] = used
+    if used:
+        print(
+            f"lean exact: {len(used)} modules read from the live ledger (missing from or newer than the snapshot)"
+        )
     if sample:
         pick = random.Random(seed).sample(
             sorted(cl["order"]), min(sample, len(cl["order"]))
@@ -1727,7 +1808,8 @@ def build(
     trans = {m: transitive(cl["deps"], m) for m in order}
     commit = snapshot_commit(snapshot) if snapshot else None
     marks = stub_marks(order, cl["deps"], cl["stubs"])
-    ckpt = Checkpoint(cl["texts"], commit, marks=marks)
+    live = cl.get("live", set())
+    ckpt = Checkpoint(cl["texts"], commit, marks=marks, live=live)
 
     def on_term(signum: int, frame: object) -> None:
         ckpt.flush()
@@ -1772,7 +1854,7 @@ def build(
             if records[m]["rebuilt"]
             else have.get(m, {}).get("built_at", now),
             "source_hash": source_hash(cl["texts"][m]),
-            "snapshot_commit": commit,
+            "snapshot_commit": None if m in live else commit,
             # an up-to-date module keeps the timing of the build that compiled it
             **{
                 k: records[m][k]
@@ -2080,7 +2162,9 @@ def cmd_exact(a: argparse.Namespace) -> None:
     if a.action == "scan":
         if snap is not None:
             t0 = time.time()
-            mods, cl = resolve_targets(a.targets, snap, a.all, None, 0)
+            mods, cl = resolve_targets(
+                a.targets, snap, a.all, None, 0, fetch=not a.no_fetch
+            )
             print(
                 f"snapshot {snap} at {snapshot_commit(snap)}: {len(mods)} target modules, "
                 f"{len(cl['texts'])} read, scanned in {time.time() - t0:.0f}s"
@@ -2219,7 +2303,8 @@ def add_parser(sub: Any) -> None:
         const=str(DEFAULT_SNAPSHOT),
         default=None,
         metavar="PATH",
-        help=f"read module texts from a ledger snapshot clone (data only; default {DEFAULT_SNAPSHOT})",
+        help="read module texts from a ledger snapshot clone, named targets falling back to the live ledger "
+        f"(data only; default {DEFAULT_SNAPSHOT})",
     )
     x.add_argument(
         "--all", action="store_true", help="every ledger module of the snapshot"

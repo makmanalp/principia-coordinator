@@ -18,6 +18,13 @@ import pytest
 
 from principia import leanexact as X, leanfiles as L
 
+
+@pytest.fixture(autouse=True)
+def _no_live_ledger(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Snapshot builds consult the live ledger index; tests that want one set it."""
+    monkeypatch.setattr(X, "live_files", list)
+
+
 CLEAN = """import Mathlib
 import Collatz.Community.Ledger.Base
 
@@ -1535,3 +1542,58 @@ def test_build_refuses_to_stub_unknown_shape(
     assert calls == ["Basic.lean"]
     assert r["skipped"]["Collatz.Community.A"] == ["stub: unrecognised shape at line 2"]
     assert "Collatz.Community.B" in r["skipped"]
+
+
+def _index_entry(mod: str, text: str) -> dict[str, Any]:
+    """A live index entry whose cached copy already exists, so no fetch happens."""
+    f = {"path": X.module_path(mod), "sha": X.source_hash(text)}
+    lp = L.local_path(f)
+    lp.parent.mkdir(parents=True, exist_ok=True)
+    lp.write_text(text)
+    return f
+
+
+def test_snapshot_reads_newer_modules_from_the_live_ledger(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """#529: TaoFourierDecay landed after the clone's last push and could not be built."""
+    monkeypatch.setattr(L, "cache_dir", lambda: tmp_path / "cache")
+    s = _snapshot(tmp_path)
+    new = "Collatz.Community.Ledger.TaoFourierDecay"
+    files = [
+        _index_entry(new, "import Collatz.Community.A\nimport Collatz.Basic\n"),
+        _index_entry("Collatz.Basic", "import Mathlib\ndef base := 2\n"),  # newer
+        _index_entry(
+            "Collatz.Community.A", (s / "Collatz/Community/A.lean").read_text()
+        ),
+    ]
+    monkeypatch.setattr(X, "live_files", lambda: files)
+    mods, cl = X.resolve_targets(["TaoFourierDecay"], s, False, None, 0)
+    assert mods == [new] and not cl["skipped"]
+    assert cl["order"] == ["Collatz.Basic", "Collatz.Community.A", new]
+    assert cl["live"] == {new, "Collatz.Basic"}
+    assert cl["texts"]["Collatz.Basic"].endswith("base := 2\n")
+    assert "2 modules read from the live ledger" in capsys.readouterr().out
+    # --all stays the snapshot's own set, and says what it leaves out
+    _, every = X.resolve_targets([], s, True, None, 0)
+    assert new not in every["order"] and every["live"] == set()
+    assert "lacks 1 live ledger modules" in capsys.readouterr().out
+
+
+def test_live_overlay_keeps_refusals_and_scans(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(L, "cache_dir", lambda: tmp_path / "cache")
+    s = _snapshot(tmp_path)
+    (s / "Collatz/Community/Link.lean").symlink_to(s / "Collatz/Basic.lean")
+    files = [
+        _index_entry("Collatz.Community.Link", "def l := 1\n"),
+        _index_entry("Collatz.Community.Evil", "#eval 1\n"),
+    ]
+    used: set[str] = set()
+    rd = X.overlay_reader(X.snapshot_reader(s), files, False, used)
+    assert rd("Collatz.Community.Link") == (None, "symlink in the snapshot")
+    assert rd("Collatz.Nope")[1] == "not in the snapshot; not in the ledger index"
+    cl = X.closure(["Collatz.Community.Evil"], [], read=rd)
+    assert "#eval" in cl["skipped"]["Collatz.Community.Evil"]
+    assert used == {"Collatz.Community.Evil"}

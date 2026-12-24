@@ -158,7 +158,7 @@ Still 900 s per check. Probe one module with `land: false` first and size the re
 `./p lean exact check <your file>.lean` compiles your OWN file against the ledger oleans we built (`lean exact build`), so real imports, names and clashes are tested without mocks. **The server check is still the verdict.**
 
 - Same deny-by-default sandbox as the build: no network, no secrets, the build dir and Mathlib read-only, writes only into a fresh temp dir. Never point `lake` or a bare `lean` at `ledger/build`: those oleans come from other people's code.
-- Imports that aren't built are listed (`MISSING`, with why) and nothing runs. Build them first with `./p lean exact build <module> --from-snapshot`.
+- Imports that aren't built are listed (`MISSING`, with why) and nothing runs. Build them first with `./p lean exact build <module> --from-snapshot` (a named module newer than the snapshot clone is read from the live ledger).
 - `PASS (depends on local stubs: …)` or `(depends on sorry/axiom in: …)` is not a clean pass. Scan findings are warnings only.
 - Defaults: 600 s (`--timeout`), 12 GB footprint (`--max-footprint-gb`), 60 message lines (`--lines`). A trivial file over one small module took 10 s (23 Dec).
 
