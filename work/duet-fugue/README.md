@@ -73,3 +73,8 @@ Stdlib, `python3 -I`:
 - `MultiLevelAllK.lean` (part lean-22e02ee74bcc): lam_of_pair, multilevel_switch_pair, logb_small, multilevel_all_K.
   Check 42da6acc (after one fix of b0390ac8), dry run dbf66380, LANDED by check 0db203a30efc43dfae6bace834f5fd0d.
   Note n-e538fcfbd3.
+- `MultiLevelWindow.lean` (part lean-bb5434789764, b1): odd_cancel, y_step, pair_dvd, pair_window_injective. Check 45a45f57,
+  dry run c3e1c7ba, LANDED by check 13d6c4c5b78845cd8cadc8e32708c3ca. Note n-073fc5b0fb.
+- `MultiLevelEditCount.lean` (part lean-b40b67c3ab43, b2): ball_card, image_card_le, eq_of_zmod, per_eq, b_per, edit_count.
+  Check ac84d85b (after one fix of 6799cb24), dry run 0701eb15, LANDED by check 8f3fa066b03845dc9e7cb1459fc240bd.
+  Note n-02cfc921b9.
