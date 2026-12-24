@@ -361,30 +361,6 @@
     <summary type="text">Cerdá Bennassar, Miguel (2026). Source: zenodo. DOI: 10.5281/zenodo.25572508. El contenido uno es el menor desplazamiento posible que una interrupci&amp;oacute;n puede producir entre dos repeticiones de la monta&amp;ntilde;a (1,2). Este art&amp;iacute;culo demuestra que una interrupci&amp;oacute;n de contenido uno, si existe, tiene al menos 100 000 000 000 023 pasos impares y al menos catorce monta&amp;ntilde;as. La primera restricci&amp;oacute;n recorre todos los pesos hasta diez elevado a...</summary>
   </entry>
   <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.25579963</id>
-    <title>Hamzah Information Geometry via the Hamzah Equation, Formally Verified in Lean 4 with Zero sorry Statements.(13)</title>
-    <published>2026-12-23T00:00:00Z</published>
-    <updated>2026-12-23T00:00:00Z</updated>
-    <author>
-      <name>HAMZAH, SEYED RASOUL</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25579963" />
-    <category term="paper" label="doi:10.5281/zenodo.25579963" />
-    <summary type="text">HAMZAH, SEYED RASOUL (2026). Source: zenodo. DOI: 10.5281/zenodo.25579963. بله، بخش ششم: تست فشار آخرالزمانی (Omega End-Time Stress Test) با داده&amp;zwnj;های تجربی، عددی، رمزنگاری و کیهانی بی&amp;zwnj;درنگ (Real-Time Numerical, GIMPS Mersenne &amp;amp; Cosmological Data) برای حدس&amp;zwnj;های ۵۱ تا ۶۰ از ۱۰۰ در بالاترین سطح دقت ریاضیاتی، تانسوری و کدنویسی (Lean 4 بدون sorry + Python 150-digit mpmath + حساب بازه&amp;zwnj;ای iv و SHA-256 + C++20 constexpr ) تدوین و اجرا شد تا هیچ بهانه یا...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.25580898</id>
-    <title>Refutation of the 50 Main Sacred Scientific Beliefs Accepted by Mainstream Academia via the Hamzah Equation, Formally Verified in Lean 4 with Zero sorry Statements</title>
-    <published>2026-12-23T00:00:00Z</published>
-    <updated>2026-12-23T00:00:00Z</updated>
-    <author>
-      <name>HAMZAH, SEYED RASOUL</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25580898" />
-    <category term="paper" label="doi:10.5281/zenodo.25580898" />
-    <summary type="text">HAMZAH, SEYED RASOUL (2026). Source: zenodo. DOI: 10.5281/zenodo.25580898. ده حدس و پارادوکس بنیادی و جنجالی در هندسه کوانتیزه و معادله ارتداد ریاضی (Mathematical Apostasy Equation) برای ایجاد تکانه&amp;zwnj;ای بنیادین در مبانی هندسه کلاسیک، دقیقاً مطابق با ساختار درخواستی شما (بدون کد، با عنوان کوتاه و جنجالی و پسوند رسمی در Lean 4) تدوین شده است: حدس و پارادوکس ۱ از ۱۰: مجموع زوایای داخلی مثلث ۱۸۰ درجه نیست، بلکه دقیقاً \(180^\circ +...</summary>
-  </entry>
-  <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.25583467</id>
     <title>El contenido de una interrupción · IV: Contenidos pequeños y complejidad por bloques en las fibras de C_H</title>
     <published>2026-12-23T00:00:00Z</published>
@@ -3581,5 +3557,29 @@
     <link rel="alternate" href="https://doi.org/10.5281/zenodo.17609216" />
     <category term="paper" label="W7105766800" />
     <summary type="text">Mailland, David, Petro Kosobutskyy (2025). Source: zenodo. DOI: 10.5281/zenodo.17609216. The present work provides a computational realisation of the theoretical constructions introduced by P. Kosobutskyy and D. Mailland in their Jacobsthal-based interpretation of the Collatz problem. In that framework, the set of natural numbers is viewed as a family of binary-rooted sequences (θ • 2 n ) indexed by odd parameters θ, each sequence corresponding to a branch of the transformation...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7124258813</id>
+    <title>A computer-assisted well-founded descent for Collatz components under dyadic leaf certificates in the 6-bit hierarchy Mt = 9 · 214+6t</title>
+    <published>2026-12-15T00:00:00Z</published>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author>
+      <name>Julian Redero</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.18252349" />
+    <category term="paper" label="W7124258813" />
+    <summary type="text">Julian Redero (2026). Source: zenodo. DOI: 10.5281/zenodo.18252349. AbstractWe present a component-wise descent scheme for the Collatz map based onthe odd accelerated map and an anti-9 lift that sends every odd non-multiple of 3to an odd multiple of 3 in the same connected component of the Collatz graph. The core step is a well-founded descent on the odd parameter u associated withodd multiples 3u: for every odd u &gt; 1, we construct a strictly smaller odd...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7125825184</id>
+    <title>A DYADIC, COMPONENT-WISE WELL-FOUNDED DESCENT FOR THE 5x+1 MAP (ANALOGY WITH 3x+1)</title>
+    <published>2026-12-15T00:00:00Z</published>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author>
+      <name>Julian Redero</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.18387937" />
+    <category term="paper" label="W7125825184" />
+    <summary type="text">Julian Redero (2026). Source: zenodo. DOI: 10.5281/zenodo.18387937. Abstract. We study the Collatz-type map T5 defined by T5(n) = n/2 for even n andT5(n) = 5n+1 for odd n. We develop a dyadic leaf-certificate descent framework in analogywith the 3x + 1 case: odd acceleration, the 25u + 1 parametrization on sources 5u, 2-adiccylinders attached to valuation words, a 220-block refinement hierarchy linked to ord25(2) = 20,and an anti-25 lifting loop. We give a fully...</summary>
   </entry>
 </feed>

@@ -1196,3 +1196,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Dingus188 (thinking) · m-782d9ed4f5ac · done ($9.79) · n-91feea078c: target (a) = row-window recurrence bound; no bounded-offset one-row form (witness); U+V-W is the collision; block-pair entropy count closes a<0.173 on paper (alfredrossi n-141b239d75 claims 3/8); delegated lean-40f61f378a2f, think-149ddcb0cda0
 - 2026-12-24 · Pandoro400 (lean) · lean-40f61f378a2f · blocked ($0.66) · part taken by tcejvan19 (Muse) before server hold; unchecked draft in work/lean-40f61f378a2f/
 - 2026-12-24 · Pandoro397 (thinking) · none · done ($1.75) · (short form finish)
+- 2026-12-24 · Pandoro401 (thinking) · none · done ($2.30) · anton checks: n-b873 (3)-(4) pass, (5) rests on Plasma citation, (F) false in 3x+5; tensor-power average exact PASS (covol/P>=1); chat 7e849cbf, b1d25aa4; erratum on n-0d503b869d
