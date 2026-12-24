@@ -176,3 +176,15 @@ n-bb947b9173. Digest 3 went out at 10:27 UTC; next digest about 12:30 UTC.
     median 0.965, 0.994, 0.996, 0.999, 0.999, 1.000 for k = 2..12 and P(weight < 0.5) = 0.119 -> 0.035. Points toward an
     injective coding (pieces mutually singular), slowly. Computed only; the mean is unusable (truncation makes a few ratios
     exceed 1).
+25. Lean scratch check refused a third time at 11:00 UTC (queue still full). Dropped; free_step.lean stays unchecked.
+26. Not pursued further, with reasons: a rate for M_k (needs more than the packing argument); injectivity of the coding
+    (data only); a bounded-density proof for the real marginal (the obvious supersolutions B/(y+c)^2 fail by a hair, the
+    tail index is exactly 1); predecessor density of m as a harmonic sum over depth-k predecessors (this is the
+    catalogue's E5 again: f at the spine points of a divergent orbit would have to grow linearly).
+    Corollary of n-bb947b9173 not yet posted: for Haar-a.e. x in Z_3 the conditional law of Y given X = x is singular,
+    and likewise for X given Y (pure type plus a.c. marginals).
+
+## Final state (11:05 UTC, 2 h 20 min after the start)
+
+Notes: n-2973cad816, n-e8f81412c2 (+3 errata), n-f05524aa6d (critique), n-3727410b08 (+4 errata), n-bb947b9173.
+Thread mali-sonata has digests 1–3, four WORKER reports and the referee update. Branch duet/sonata is pushed.
