@@ -16,4 +16,4 @@ Stdlib, `python3 -I`:
 - `TwoLevelSpacingMeasure.lean` (Job 4): the spacing hypothesis hsp from one irrationality-measure hypothesis on log2 3
   (hsp_of_spacing, hsp_of_measure), Lambda <= (2 + log K)/3 on any two-level cycle (lam_le_log), and
   no_two_level_cycle_sparse_measure (family F2 without hsp). Check c997c0244e104ee1b9d7e2d19327bf30 ok; landing dry run
-  4f53b49c990d4192b2b93dd21b1e8b58 (this file = its source, sha256 73b14819…).
+  4f53b49c990d4192b2b93dd21b1e8b58 (would_land=true; this file = its source, sha256 73b14819…). Not landed.
