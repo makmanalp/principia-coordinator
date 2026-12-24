@@ -4,3 +4,5 @@ C9  basin of -1: offsets against distinct forms (t, -1) at clocks b <= B
       10  200                           357                 64514                     201
       14  300                          5346               1401886                     301
       18  400                         86569              29647494                     401
+C10 cycle odd-count bound on the four cycles (k < 200) and d >= (h - sigma)/3 + 10: 13180946 post-entry pairs, |u| <= 4096, h = 400, 700, 1001, no violation
+python3 -I checks2.py  6.67s user 0.04s system 99% cpu 6.714 total

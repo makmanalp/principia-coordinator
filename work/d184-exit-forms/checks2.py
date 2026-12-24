@@ -3,6 +3,7 @@
   C8  reload formula: for odd m = 5, 7 (mod 8) let lam_m be the 2-adic integer with 3^lam_m = -1/m.
       Then v2(3^r m + 1) = 1 if r != lam_m (mod 2), else 2 + v2(r - lam_m); for m = 1, 3 (mod 8) it is 1 or 2.
   C9  offsets in the basin of -1 with |u| <= 2^k against the distinct forms (t, -1) they produce.
+  C10 the odd-count bound on the known cycles and the gap bound d >= (h - sigma)/3 + 10 of Theorem 1.
 
 Run: python3 -I checks2.py
 """
@@ -83,6 +84,50 @@ def c9() -> None:
         print(f"    {k:4d}  {big_b:3d}  {entered:28d}   {pairs:19d}   {len(ts):21d}")
 
 
+def c10() -> None:
+    """Theorem 1: on the cycles, k consecutive steps have at most k*o/l + (l - o) <= 2k/3 + 4 odd ones;
+    post-entry forms with v != -1 and sigma <= h/2 have d = h + 2 - t >= (h - sigma)/3 + 10."""
+
+    def t_map(x: int) -> int:
+        return (3 * x + 1) >> 1 if x & 1 else x >> 1
+
+    cyc17 = [-17]
+    x = t_map(-17)
+    while x != -17:
+        cyc17.append(x)
+        x = t_map(x)
+    cycles = [[0], [1, 2], [-5, -7, -10], cyc17]
+    on_cycle = {-1} | {z for c in cycles for z in c}
+    for c in cycles:
+        ln, odd = len(c), sum(z & 1 for z in c)
+        for start in c:
+            x, cnt = start, 0
+            for k in range(1, 200):
+                cnt += x & 1
+                x = t_map(x)
+                assert (
+                    cnt * ln <= k * odd + (ln - odd) * ln and 3 * cnt <= 2 * k + 12
+                ), (start, k, cnt)
+    n = 0
+    for h in (400, 700, 1001):
+        for u in range(-4096, 4097):
+            x, t, sig = u, 0, -1
+            for b in range(h - 18):
+                if sig < 0 and x in on_cycle:
+                    sig = b
+                if sig >= 0 and x != -1 and 2 * sig <= h:
+                    n += 1
+                    assert 3 * (h + 2 - t) >= (h - sig) + 30, (h, u, b)
+                if sig < 0:
+                    assert 2 * (h + 2 - t) > h + 4 or 2 * b >= h, (h, u, b)
+                t += x & 1
+                x = t_map(x)
+    print(
+        f"C10 cycle odd-count bound on the four cycles (k < 200) and d >= (h - sigma)/3 + 10: {n} post-entry pairs, |u| <= 4096, h = 400, 700, 1001, no violation"
+    )
+
+
 if __name__ == "__main__":
     c8()
     c9()
+    c10()
