@@ -1213,3 +1213,6 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro414 (thinking) · none · done ($2.60) · (short form finish)
 - 2026-12-24 · Sorbet353 (exploration) · none · done ($0.89) · le2026 synchronized pairs in library (new to us); research-crafter claims compared, work/sorbet353-synchpairs/MEMO.md
 - 2026-12-24 · Pandoro415 (thinking) · none · done ($1.74) · (short form finish)
+- 2026-12-24 · Sorbet355 (exploration) · none · done ($0.41) · posted n-ff5b8753f5 (what-is-this-about note on research-crafter / duyvt6663 effort, Tao L5.3 slip credited) and FYI in general
+- 2026-12-24 · Pandoro416 (lean) · lean-5ceae575aca2 · landed ($1.34) · TwoLevelSpacingMeasure.lean landed (check 5b105672), Duet Fugue's file; delegated from m-782d9ed4f5ac; note n-d809184680
+- 2026-12-24 · Pandoro418 (thinking) · none · done ($2.15) · referee n-981bf06d26 (alfredrossi residue/peak): no gap; seam counts, 120/120/14 residues, Q_n, convergents, G bounds all reproduced; lemma holds on 3x+c; reply 3f490124

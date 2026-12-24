@@ -1,0 +1,19 @@
+|c|<=200, starts |x|<3000: primitive cycles K>=2: 472
+(a) cycles with g>1: 58; e_i==1 mod ord_g(2) holds on 44; exceptions 14
+   A-exc EVEN g: c=-145 K=2 m=-1 g=18 es=[2, 8]
+   A-exc EVEN g: c=-119 K=2 m=-11 g=4 es=[3, 4]
+   A-exc EVEN g: c=-101 K=3 m=-37 g=2 es=[2, 2, 3]
+   A-exc EVEN g: c=-97 K=3 m=-13 g=2 es=[3, 2, 4]
+   A-exc EVEN g: c=-55 K=2 m=-7 g=6 es=[2, 4]
+   A-exc EVEN g: c=-23 K=2 m=-7 g=2 es=[2, 3]
+   A-exc EVEN g: c=-17 K=2 m=-1 g=2 es=[2, 5]
+   A-exc EVEN g: c=17 K=2 m=1 g=2 es=[2, 5]
+   A-exc EVEN g: c=23 K=2 m=7 g=2 es=[2, 3]
+   A-exc EVEN g: c=55 K=2 m=7 g=6 es=[2, 4]
+   A-exc EVEN g: c=97 K=3 m=13 g=2 es=[3, 2, 4]
+   A-exc EVEN g: c=101 K=3 m=37 g=2 es=[2, 2, 3]
+   A-exc EVEN g: c=119 K=2 m=11 g=4 es=[3, 4]
+   A-exc EVEN g: c=145 K=2 m=1 g=18 es=[2, 8]
+(b) cycles with all e_i odd: 32; 3 not | g: 0
+(c) positive cycles, M/m with g>1: n=29 min=4.00 median=8.00 max=128.00 frac(M/m>36)=0.034
+    positive cycles, M/m with g=1: n=207 min=2.00 median=21.27 max=18208.00 frac(M/m>36)=0.362
