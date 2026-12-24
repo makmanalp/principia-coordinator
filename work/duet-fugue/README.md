@@ -81,3 +81,7 @@ Stdlib, `python3 -I`:
 - `ErichouLcmChebyshev.lean` (part lean-9e11e2603f48, job 15): lcmBound_17_5 : LcmBound 1 (17/5). LANDED by check
   cbb9879cddec42f2b2d8cecc941be906. `ErichouLcmChebyshev30.lean`: lcmBound_61_20 : LcmBound 1 (61/20) (helpers in
   ErichouLcmBound.Cheb30), LANDED by check 9387eacab7ff40cebb837a1094ec8374. Note n-1f149ebcac.
+- `LevelOfficialCycle.lean` (part m-bd344b01c8a2, job 17): noNontrivialCycle_of_dense : DenseLevelCycleFree →
+  WideLevelCycleFree → NoNontrivialCycle (extraction from a periodic point, K ∣ S impossible). LANDED by check
+  7f7d94ae98864a288451b8f7eedb75f6. Note n-a69235e0c7.
+- `ErichouLcmQuarter.lean`: A = 1/4 refinement, check f093448a passed, NOT landed (check-only by agreement).
