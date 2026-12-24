@@ -1,0 +1,3 @@
+worlds (cycles of 3x+c with W<3, J<K-2): 1799  with condition (1) satisfied: 0
+totals over all ranks: {'rec_bad': 0, 'D_nonpos': 6183, 'a_bad': 0, 'zero_bad': 0, 'jump': 2489, 'E_nonpos': 15185, 'exc_zero': 0, 'exc_zero_with1': 0}
+first no-jump witness (j, E_j, Tj, E_Tj, letters, b, c): (3, -188, 2, 128, (4, 4, 8), 2, 269)

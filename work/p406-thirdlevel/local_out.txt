@@ -1,0 +1,18 @@
+O4 no-jump off wrap, letters {1,2,4}, c=1: witnesses 0 []
+   C values over {1,2,4}^3: [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6]
+O5 wrap triples: [(2, 2, 8), (2, 4, 8), (4, 2, 8), (4, 4, 8), (2, 8, 2), (2, 8, 4), (2, 8, 8), (4, 8, 2), (4, 8, 4), (4, 8, 8)]
+   wrap C values: [6, 2, 8, 4, -12, -10, -6, -10, -8, -4]
+O5 no-jump at wrap with b=2: witnesses 0 []
+O5' same over all of {2,4,8}^3 with b=2: 0 []
+O2 regular triples with 3|C, not constant: []
+O6 zero test, x odd, c=1: witnesses 0 []
+O3 exceptional spread (expect J+2): [2, 7, 22]
+--- broken inputs (must produce witnesses) ---
+CTRL wrap with b=1 instead of 2: 1 [((4, 2, 8), -2, 1, 1)]
+CTRL letters {1,2,4,8} off wrap without halving: 19 [((1, 1, 8), -1, 1, 2)]
+CTRL 3x+5 world (C -> cC): no-jump witnesses 34 [((1, 1, 2), -1, 1, 1)]
+CTRL 3x+7 world (C -> cC): no-jump witnesses 52 [((1, 1, 2), -1, 1, 2)]
+CTRL 3x+11 world (C -> cC): no-jump witnesses 86 [((1, 1, 2), -3, 1, 1)]
+CTRL 3x+13 world (C -> cC): no-jump witnesses 102 [((1, 1, 2), -3, 1, 2)]
+   zero test in 3x+5 world (expected still fine): 0
+CTRL zero test with x allowed even: 4 [((2, 2, 4), (2, 2, 1), 1, 1)]

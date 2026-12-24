@@ -114,8 +114,6 @@ def flags_of(r: dict[str, Any]) -> str:
         out.append("claims a full proof")
     for f in s.get("red_flags") or []:
         text = str(f).replace("_", " ")
-        if text.startswith("triaged"):  # our triage label: never on the public page
-            continue
         if not ("full proof" in text and out):
             out.append(text)
     for k in ("retracted", "erratum"):

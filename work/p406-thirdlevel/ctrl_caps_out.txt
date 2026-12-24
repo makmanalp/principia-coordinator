@@ -1,0 +1,10 @@
+row from 10^10, L=35: condition (1) allows caps up to 6+0.0812762
+row from 10^15, L=46: condition (1) allows caps up to 6+0.0687474
+row from 10^20, L=90: condition (1) allows caps up to 6+0.0124988
+row from 10^40, L=215: condition (1) allows caps up to 6+0.0124988
+row from 10^100, L=660: condition (1) allows caps up to 6+0.0061334
+row from 10^310, L=4205: condition (1) allows caps up to 6+0.0002619
+row 310..2000 with cap 6+0.00026: delta needed 0.00006252; ||665 log2 3|| = 0.0000629796; (1) at l=665 holds
+row 310..2000 with cap 6+0.00027: delta needed 0.00006492; ||665 log2 3|| = 0.0000629796; (1) at l=665 FAILS
+row 100..310 with L=300 instead of 660: 3^300 > 4*B*10^310 ? False
+row 10..15 with k=8 (n=18): k <= floor(0.414*17) ? False

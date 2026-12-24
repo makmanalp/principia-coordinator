@@ -318,10 +318,6 @@
      "type": "string",
      "description": "venue class: repository, low-bar"
     },
-    "triage": {
-     "type": "string",
-     "description": "untriaged for papers found by the nightly refresh"
-    },
     "retracted": {
      "type": "boolean"
     },

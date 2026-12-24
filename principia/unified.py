@@ -535,6 +535,28 @@ def quality(rec, s):
 NAME_DF = 2  # a query word that this few paper titles hold names its record: no claim demotion for it (names_it)
 
 
+def group_member_signals(members):
+    """[(id, kind, trust, source, own signals)] of one same_as group -> [(id, signals, quality)]: a full-proof claim or
+    retraction of any member flags them all, a member without paper signals takes the paper's quality. Shared by
+    Builder.group_signals and the public projection (unified_export), which runs it on signals without triage."""
+    claims = any(m[4].get("claims_full_proof") for m in members)
+    retracted = any(m[4].get("retracted") for m in members)
+    paper = next((m for m in members if m[4].get("tier")), None)
+    pq = quality({"kind": "work", "trust": paper[2]}, paper[4]) if paper else None
+    out = []
+    for rid, kind, trust, source, own in members:
+        s = dict(own)
+        if claims and not s.get("claims_full_proof"):
+            s["grp_claims"] = True
+        if retracted and not s.get("retracted"):
+            s["grp_retracted"] = True
+        if pq is not None and not s.get("tier"):
+            s["grp_quality"] = pq
+        s["red_flags"] = red_flags({"kind": kind, "source": source}, s)
+        out.append((rid, s, s["grp_quality"] if "grp_quality" in s else quality({"kind": kind, "trust": trust}, s)))
+    return out
+
+
 def names_it(title, named):
     """True when the title holds one of the `named` query words (whole word, case and accents folded)."""
     w = set(re.findall(r"\w+", textfold.canon(title or "")))
@@ -1346,26 +1368,10 @@ class Builder:
             s = own(r)
             upd.append((json.dumps(s) if any(s.values()) else None, quality({"kind": kind, "trust": trust}, s), rid))
         for g in multi:
-            mem = [rows[r] for r in g if r in rows]
+            mem = [(r[0], r[1], r[2], r[5], own(r)) for r in (rows.get(x) for x in g) if r]
             if len(mem) < 2:
                 continue
-            sigs = {r[0]: own(r) for r in mem}
-            claims = any(x.get("claims_full_proof") for x in sigs.values())
-            retracted = any(x.get("retracted") for x in sigs.values())
-            paper = next((r for r in mem if sigs[r[0]].get("tier")), None)
-            pq = quality({"kind": "work", "trust": paper[2]}, sigs[paper[0]]) if paper else None
-            for r in mem:
-                rid, kind, trust = r[:3]
-                s = sigs[rid]
-                if claims and not s.get("claims_full_proof"):
-                    s["grp_claims"] = True
-                if retracted and not s.get("retracted"):
-                    s["grp_retracted"] = True
-                if pq is not None and not s.get("tier"):
-                    s["grp_quality"] = pq
-                s["red_flags"] = red_flags({"kind": kind, "source": r[5]}, s)
-                q = s["grp_quality"] if "grp_quality" in s else quality({"kind": kind, "trust": trust}, s)
-                upd.append((json.dumps(s) if any(s.values()) else None, q, rid))
+            upd += [(json.dumps(s) if any(s.values()) else None, q, rid) for rid, s, q in group_member_signals(mem)]
         self.db.executemany("UPDATE records SET signals=?, quality=? WHERE id=?", upd)
         self.db.commit()
         return len(upd)

@@ -30,11 +30,7 @@ PAPER = {
     "date": "1976",
     "authors": ["Riho Terras"],
     "ids": {"doi": ["10.4064/x"], "openalex": ["W1"]},
-    "signals": {
-        "pagerank": 0.5,
-        "triage": "PRIVATE-TRIAGE",
-        "red_flags": ["triaged off-topic", "retracted"],
-    },
+    "signals": {"pagerank": 0.5, "red_flags": ["retracted"]},
 }
 NOTE = {
     "id": "notes:n-0123456789",
@@ -144,15 +140,24 @@ def _check_columns(db, d, boot):
         "related": ["rid", "n", "other"],
     }
     dump = "\n".join(db.iterdump()) + (d / "a" / webindex.BOOTSTRAP).read_text()
-    assert "PRIVATE-TRIAGE" not in dump and "triaged" not in dump
+    assert "triaged" not in dump
     assert db.execute("SELECT flags FROM card WHERE source='corpus'").fetchone() == (
         "retracted",
     )
 
 
-@pytest.mark.parametrize("extra_field", ["vibes", "body", "statements"])
-def test_a_non_public_field_refuses_the_build(tmp_path, extra_field):
-    snap = snapshot(tmp_path, [{**PAPER, extra_field: "x"}])
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"vibes": "x"},
+        {"body": "x"},
+        {"statements": "x"},
+        {"signals": {"triage": "untriaged"}},
+        {"signals": {"red_flags": ["triaged off-topic"]}},
+    ],
+)
+def test_a_non_public_field_refuses_the_build(tmp_path, extra):
+    snap = snapshot(tmp_path, [{**PAPER, **extra}])
     with pytest.raises(ValueError, match="refused"):
         webindex.build(snap, tmp_path / "out", log=lambda _m: None)
     assert not (tmp_path / "out" / webindex.DB_NAME).exists()
@@ -277,3 +282,17 @@ def test_query_js_folds_like_the_index(tmp_path):
         [],
     ]
     assert out["range"] == "(rowid BETWEEN 1 AND 5)"
+
+
+def test_hf_stage_puts_the_web_database_at_the_dataset_root(tmp_path, monkeypatch):
+    """24 Dec: Farmhand reads unified_public.sqlite + bootstrap.json from the HF dataset root, so stage() must build them.
+    (The HF table export has its own tests and a stricter schema than these fixtures; only the wiring is tested here.)"""
+    from principia import hf_upload, unified_hf
+
+    monkeypatch.setattr(unified_hf, "export_hf", lambda staging, snap: {"stub": 0})
+
+    snap = snapshot(tmp_path, [LEAN, NOTE, PAPER])
+    staging = tmp_path / "stage"
+    counts = hf_upload.stage(snap.parent, staging)
+    assert (staging / webindex.DB_NAME).stat().st_size == counts[webindex.DB_NAME] > 0
+    assert (staging / webindex.BOOTSTRAP).is_file()

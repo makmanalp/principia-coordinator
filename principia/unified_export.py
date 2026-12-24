@@ -244,6 +244,51 @@ def link_stats(edges, cids):
     return dict(sorted(out.items()))
 
 
+# Local triage state (work/corpus/triage.json, never published) reaches records as signals.triage and, through it, as a
+# red flag, a claim flag, tier D and a quality penalty. The public projection rebuilds all of those without it.
+def strip_triage(sig: dict) -> dict:
+    """signals without the triage key and label (the derived claim/tier/quality are redone by public_overrides)."""
+    sig.pop("triage", None)
+    if sig.get("red_flags"):
+        sig["red_flags"] = [f for f in sig["red_flags"] if not str(f).startswith("triaged")]
+    return sig
+
+
+def _without_triage(row: sqlite3.Row) -> dict:
+    """A record's own signals as they would be had it never been triaged."""
+    sig = {k: v for k, v in json.loads(row["signals"] or "{}").items() if not k.startswith("grp_")}
+    rec = {"kind": row["kind"], "source": row["source"], "title": row["title"], "text": row["text"],
+           "trust": row["trust"], "extra": json.loads(row["extra"] or "{}")}
+    if sig.pop("triage", None) and row["kind"] == "work":
+        if "tier_build" in sig:
+            sig["tier"] = sig.pop("tier_build")
+        unified.work_credibility(rec, sig)  # the claim flag and tier from the record's own title and abstract
+    sig["red_flags"] = unified.red_flags(rec, sig)
+    return sig
+
+
+def public_overrides(db: sqlite3.Connection, cols: set) -> dict:
+    """{record id: (signals json, quality)} for every record triage touched, directly or through its same_as group."""
+    touched = db.execute("SELECT * FROM records WHERE signals LIKE '%\"triage\":%'").fetchall()
+    groups = {}
+    for row in touched:
+        if "grp" in cols and row["grp"] and row["kind"] == "work":
+            groups[row["grp"]] = db.execute("SELECT * FROM records WHERE grp=? AND kind='work' ORDER BY id",
+                                            (row["grp"],)).fetchall()
+        else:
+            groups[row["id"]] = [row]
+    out = {}
+    for rows in groups.values():
+        mem = [(r["id"], r["kind"], r["trust"], r["source"], _without_triage(r)) for r in rows]
+        if len(mem) > 1:
+            done = unified.group_member_signals(mem)
+        else:
+            rid, kind, trust, _, sig = mem[0]
+            done = [(rid, sig, unified.quality({"kind": kind, "trust": trust}, sig))]
+        out.update({rid: (json.dumps(sig), q) for rid, sig, q in done})
+    return out
+
+
 def public_record(row, links, key_terms=None, cidmap=None):
     """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships. Link targets are
     CURIEs (public_target)."""
@@ -275,7 +320,7 @@ def public_record(row, links, key_terms=None, cidmap=None):
         extra = {k: v for k, v in extra.items() if k not in TIER_KEYS}
     if key_terms:
         extra["key_terms"] = key_terms
-    sig = json.loads(row["signals"] or "{}")
+    sig = strip_triage(json.loads(row["signals"] or "{}"))
     if "review" in sig and src not in REVIEW_OK:
         sig.pop("review")
     text = row["text"] or ""
@@ -320,7 +365,11 @@ def iter_public(path=None):
         cols = {r[1] for r in db.execute("PRAGMA table_info(records)")}
         cidmap = {r[0]: r[1] for r in db.execute("SELECT id, cid FROM records WHERE cid IS NOT NULL")} if "cid" in cols else {}
         have, want = set(), set()
+        clean = public_overrides(db, cols)
         for row in db.execute("SELECT * FROM records ORDER BY id"):
+            if row["id"] in clean:
+                sig, q = clean[row["id"]]
+                row = {**dict(row), "signals": sig, "quality": q}
             rec = public_record(row, links.get(row["id"], ()), _key_terms(row, cols), cidmap)
             if rec:
                 have.add(rec.get("cid") or rec["id"])
@@ -532,6 +581,9 @@ def scan(path):
                 bad.append(f"{where}: {src} stub carries more than id, title and url")
             if src in STUB_ONLY and (r.get("stub") is not True or r.get("text")):
                 bad.append(f"{where}: {src} record is not a text-free stub")
+            sig = r.get("signals") or {}
+            if "triage" in sig or any(str(f).startswith("triaged") for f in sig.get("red_flags") or []):
+                bad.append(f"{where}: local triage state")
             if _keys_named(r, ("body", "chunks", "statements")):  # as keys, not as words (a key term can be "chunks")
                 bad.append(f"{where}: body/chunk/statement field")
     return bad

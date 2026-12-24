@@ -159,6 +159,8 @@ More: [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) (searching well, ranking, the sna
 [work/results/RESULTS.md](work/results/RESULTS.md) (our findings by statement, with status and prior-art credit),
 [work/results/PROJECT-TOP.md](work/results/PROJECT-TOP.md) (the project's notable results by everyone, credited to their authors).
 
+Search the index in your browser at **Farmhand**: <https://makmanalp.github.io/principia-coordinator/> (a static page; the database is read straight from the Hugging Face dataset, no server).
+
 Follow new finds in *The Farmhand's Almanac*: <https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml> (Atom feed: new papers, note resemblances, work that comes with Lean proofs).
 
 ## License

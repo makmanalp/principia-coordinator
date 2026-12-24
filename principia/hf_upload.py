@@ -51,7 +51,12 @@ def stage(out: Path, staging: Path = STAGING) -> dict[str, int]:
         staging.name == "hf-staging" and staging.exists()
     ):  # generated folder: rebuilt from the snapshot every time
         shutil.rmtree(staging)
-    return unified_hf.export_hf(staging, str(out / "unified_public.jsonl.gz"))
+    counts = unified_hf.export_hf(staging, str(out / "unified_public.jsonl.gz"))
+    # Farmhand (site/) reads this read-optimised SQLite over HTTP ranges from the dataset root (user OK, 24 Dec).
+    from principia import webindex
+
+    boot = webindex.build(out / "unified_public.jsonl.gz", staging, log=lambda _m: None)
+    return {**counts, webindex.DB_NAME: int(boot["bytes"])}
 
 
 def upload(

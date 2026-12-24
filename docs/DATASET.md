@@ -83,7 +83,7 @@ commit message made by `./p pub` ends with `from <private HEAD>`. Logic and test
 
 ## Collection and refresh
 
-Each source is synced locally (`./p lit sync`; papers via `./p corpus refresh`, which runs nightly and marks new papers `untriaged`), and
+Each source is synced locally (`./p lit sync`; papers via `./p corpus refresh`, which runs nightly; review state of new papers stays local and is never published), and
 `./p lit index --build` merges them into the local unified index ([`principia/unified.py`](../principia/unified.py)). Each night
 `tools/publish_index.sh` exports the public records and uploads them (as a new dated release, see above) only when the sha256 changed. The export is deterministic: records
 are sorted by id, keys are sorted, and the gzip timestamp is 0, so the same index gives the same bytes. The manifest's `format` and
