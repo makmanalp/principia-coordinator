@@ -2,7 +2,8 @@
 
 Stdlib, `python3 -I`:
 - `rounding.py census_401_6000.txt 20000`: per census shape, enumerate D(0) <= 20000 (both seam bits), rebuild F, Y and
-  keep genuine two-level 3x+d cycles (checked by simulation). Recovers all 32 census cycles plus 6 more.
+  keep genuine two-level 3x+d cycles (checked by simulation). Recovers all 32 census cycles plus 6 more. The 6 are
+  one-level (h = 0 everywhere, F constant): census.py drops them on purpose (`if sum(h) == 0: continue`); see Job 6.
 - `survive.py S K VMAX [noconv]`: survival length of backward rounding orbits for 3x+1 at shape (S,K), D(0) in [1,VMAX].
   Output of the runs in the note: `survive_runs.txt` (65/41, 485/306 conv+noconv, 24727/15601 conv+noconv).
 - `survive.py ... adm` adds Dingus183's 7-of-9 admissibility rule (n-d1d914da98) as check (iv); runs in
@@ -20,3 +21,10 @@ Stdlib, `python3 -I`:
 - `TwoLevelMeasureAll.lean` (Job 5): cycle_convexity_measure, card_le_lam_measure (hsp replaced by the irrationality
   measure), via hsp_cycle. `TwoLevelMeasureAll_selfcontained.lean` (TwoLevelSpacingMeasure inlined) passed check
   71c8ddc628e0427795f5b66fc274cccc. `TwoLevelMeasureAll.lean` imports the landed TwoLevelSpacingMeasure; dry run 20e2890f2eab4277a042a6871a6e7bea would_land=true (sha256 0b6730fd…). Not landed.
+
+## Job 6 (hygiene)
+- `census_exh.py DMAX KMAX SMULT` > `census_exh_401_K16.txt`: exhaustive census of two-level 3x+d cycles from the cycle
+  equation (t_i = floor(iS/K) - h_i, x_0 = d N / (2^S - 3^K)); no bound on x. Primitive (gcd(x,d) = 1), K >= 3,
+  gcd(S,K) = 1, 3 does not divide d. S <= 9K suffices for d <= 401, since x_0 <= d/(2^(S/K) - 3).
+  Result at d <= 401, K <= 16: 38 cycles = the 32 of census_401_6000.txt (h not all 0, the same list exactly) + the 6
+  one-level ones. So the census is complete for K <= 16 despite its start bounds.
