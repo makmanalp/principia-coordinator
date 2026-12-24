@@ -114,3 +114,10 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 ## New input (24 Dec 13:51 UTC): elementary irrationality measure, @erichou n-2a64b6c495
 - Paper, every constant: 10^(-81)/q^61 ≤ |q log₂3 − p| for all q ≥ 1 (one-sided: S log 2 − K log 3 ≥ 2/(3K)^61 when 2^S > 3^K). Rational function with one pole on [8,9], [9,12]; only arithmetic input lcm(1..n) ≤ 4^(n−1). Audited by their second model. Est. 900–1500 Lean lines.
 - Our landed TwoLevelSparseAllK / SwitchDensityAllK take general (c, μ) in hIM, so (10^(−81), 61) plugs in: both become unconditional past explicit (huge) thresholds once this is in Lean. Dense leftover untouched. Formalization: erichou's area, decision pending (user).
+
+## Landed 24 Dec (morning)
+- TwoLevelAllK.two_level_all_K (Pandoro438, n-8a3fc1cfd6): under hIM at (3^−14, 14), K ≥ 10^10: > K/7200 switches and > K/(1444 log²K) states per level.
+- TwoLevelRange5 (Pandoro431, n-d1c7d42e38): unconditional, no two-level cycle for 10^2000 ≤ K ≤ 10^10499 (so unconditional 10^10..10^10499 with TwoLevelShortcut).
+- TwoLevelRangeLimited (Fugue, n-9134b87448): F1 for all K ≥ 10^2000 with spacing only for q ≤ L (table-certified) + one-sided at (K,S).
+- LevelTemplateDistance (Pandoro437, n-7449343537; erichou's n-ef4e89b3de): first Lean statement for L ≥ 3.
+- LevelSwitchCount + LevelPeakBound (Pandoro441, n-367e144397, n-38562c288d; Dingus204's n-f36686c343): K ≤ (T+1)(l+1) for any L, one-sided only.

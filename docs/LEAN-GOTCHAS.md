@@ -118,6 +118,7 @@ To land someone's checked file byte for byte when they pushed it nowhere: `curl 
 - `(0:ℝ) < 2^64` by `positivity`/`pow_pos` hit "maximum recursion depth" on the server; bound around it (e.g. log K ≤ 2√K) or prove the ℕ fact with `decide +kernel` and cast.
 - `norm_num` won't evaluate exponents above 256 (`exponentiation.threshold`), and `norm_num at h` on a cast inequality can push it back to ℕ. Prove huge numeric facts in ℕ with `decide +kernel`.
 
+- "maximum recursion depth" at an `exact f … (lt_of_lt_of_le big hK)` with huge numerals: put `set_option maxRecDepth 100000 in` before the theorem (docstring after the set_option line) and split the argument terms into named `have`s. `rw [h]` can leave `32 * (14 + 1) ^ 2 = 7200` open: finish with `norm_num` (Pandoro438, 24 Dec).
 - omega over many nested iterate disjunctions (e.g. seven T-iterates) can time out on whnf: `generalize` the iterates to plain variables and do one small omega per step (Pandoro436, 24 Dec).
 
 ## Big sources: upload instead of typing (live 12 Dec 11:31 PST, erichou)

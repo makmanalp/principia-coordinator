@@ -1,0 +1,14 @@
+shape (190537,301994) Lambda=6.4494e-08 u=111202; d=1 size 4K/(3 Lambda)=3.939e+12, C1 needs rep <= 27.7; C3 needs GM >= 1.499875
+primes p <= 20000000 dividing c = 2^S - 3^K: [15661, 714517]
+DFT check, constant word: sum log|Fhat| = -132069.491195, exact (1-K) ln 2 = -132069.491195  (2 s)
+word | admissible | sw/K | rep | GM | log10 of |Norm|/c | primes of c dividing N(f)
+family B=1 seed 0 | True | 0.4255 | 49 | 97.366 | 345320.5 | []
+family B=1 seed 1 | True | 0.4246 | 52 | 97.496 | 345430.9 | []
+family B=4 seed 0 | True | 0.4560 | 37 | 113.283 | 357849.3 | []
+family B=4 seed 1 | True | 0.4584 | 39 | 113.476 | 357990.3 | []
+steered band 1 seed 0 | True | 0.4545 | 43 | 109.551 | 355077.5 | []
+steered band 1 seed 1 | True | 0.4563 | 44 | 109.363 | 354935.6 | []
+steered band 3 seed 0 | True | 0.4607 | 37 | 113.455 | 357975.0 | []
+steered band 3 seed 1 | True | 0.4624 | 42 | 113.173 | 357769.1 | []
+steered band 6 seed 0 | True | 0.4622 | 41 | 113.251 | 357826.1 | []
+steered band 6 seed 1 | True | 0.4629 | 41 | 113.309 | 357868.4 | []
