@@ -298,6 +298,8 @@ def test_pub_run_refuses_when_head_moved_during_sync(
             "refused: git HEAD moved during the run (a -> b); nothing was uploaded"
         ),
     )
+    monkeypatch.setattr(R, "check_start", lambda: ("abc", ""))  # the retry's re-read
+    monkeypatch.setattr(pub, "RETRY_S", 0.0)
     ok, line = pub.run("m", dst, sync=sync, push=False, source="abc")
     assert not ok and "HEAD moved" in line and "nothing was committed" in line
 

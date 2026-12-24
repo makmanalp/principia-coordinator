@@ -6,7 +6,7 @@ import subprocess
 
 import pytest
 
-from principia import paths, pub
+from principia import index_release, paths, pub
 
 T = paths.TOOLS
 MAIL = "someone@" + "akmanalp." + "com"   # built here so this file never trips the scan itself
@@ -228,3 +228,71 @@ def test_farmhand_host_passes_but_email_domain_still_fails(tmp_path):
     (tmp_path / "c.md").write_text(f"see https://{dom}/ or write to someone@{dom}\n")
     r = check(tmp_path)
     assert r.returncode == 2 and "c.md:1" in r.stdout
+
+
+def stub_pub(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, moves: int, rc: int = 0) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
+    """A source repo, an export repo and a sync script that commits to the source on its first `moves` runs."""
+    src = tmp_path / "src"
+    src.mkdir()
+    git(src, "init", "-q")
+    git(src, "commit", "-q", "--allow-empty", "-m", "i")
+    runs = tmp_path / "runs"
+    sync = tmp_path / "sync.sh"
+    sync.write_text(
+        f'echo run >> "{runs}"\n'
+        f'if [ "$(wc -l < "{runs}")" -le {moves} ]; then git -C "{src}" -c user.name=a -c user.email=a@b.c '
+        'commit -q --allow-empty -m moved; fi\n'
+        f'echo new > "$1/new.md"\nexit {rc}\n'
+    )
+    start, unchanged = index_release.check_start, index_release.check_unchanged
+    monkeypatch.setattr(index_release, "check_start", lambda: start(src))
+    monkeypatch.setattr(index_release, "check_unchanged", lambda h: unchanged(h, src))
+    monkeypatch.setattr(pub, "RETRY_S", 0.0)
+    return export_repo(tmp_path), sync, runs
+
+
+@pytest.mark.parametrize("moves,ok,n", [(0, True, 1), (1, True, 2), (2, False, 2)])
+def test_pub_retries_once_when_the_source_head_moves(tmp_path, monkeypatch, moves, ok, n):
+    # 24 Dec: pub refused "git HEAD moved during the run" whenever another agent committed during the sync
+    dst, sync, runs = stub_pub(tmp_path, monkeypatch, moves)
+    source = index_release.check_start()[0]
+    got, line = pub.run("msg", dst, sync=sync, push=False, source=source)
+    assert got is ok and len(runs.read_text().split()) == n, line
+    if ok:
+        head = git(tmp_path / "src", "rev-parse", "HEAD").stdout.strip()
+        assert git(dst, "log", "-1", "--format=%b").stdout.strip() == f"from {head}"
+    else:
+        assert line.startswith("pub: refused: git HEAD moved during the run (") and line.endswith("); nothing was committed")
+
+
+def test_pub_never_retries_a_privacy_hit(tmp_path, monkeypatch):
+    dst, sync, runs = stub_pub(tmp_path, monkeypatch, moves=2, rc=2)
+    ok, line = pub.run("msg", dst, sync=sync, push=False, source=index_release.check_start()[0])
+    assert not ok and "pubsync exit 2" in line and len(runs.read_text().split()) == 1
+
+
+def test_pub_refreshes_a_stale_installed_hook_from_the_source(tmp_path):
+    # 24 Dec: the export's own copy of pubcheck.sh stayed old after tools/pubcheck.sh changed and refused pub
+    dst = export_repo(tmp_path)
+    assert subprocess.run(["bash", str(T / "install_export_hooks.sh"), str(dst)], capture_output=True).returncode == 0
+    hooks = dst / ".git/hooks"
+    (hooks / "pubcheck.sh").write_text("#!/bin/bash\necho stale; exit 2\n")
+    (hooks / "pre-commit").write_text("#!/bin/bash\n# pre-commit-export (old)\nexit 1\n")
+    src = tmp_path / "src"
+    shutil.copytree(T / "hooks", src / "tools" / "hooks")
+    shutil.copy(T / "pubcheck.sh", src / "tools")
+    sync = src / "tools" / "pubsync.sh"
+    sync.write_text('echo new > "$1/new.md"\n')
+    ok, line = pub.run("msg", dst, sync=sync, push=False)
+    assert ok, line
+    assert (hooks / "pubcheck.sh").read_bytes() == (src / "tools/pubcheck.sh").read_bytes()
+    assert (hooks / "pre-commit").read_bytes() == (T / "hooks/pre-commit-export").read_bytes()
+    before = (hooks / "pubcheck.sh").stat().st_ino
+    pub.refresh_hook(dst, sync.parent)
+    assert (hooks / "pubcheck.sh").stat().st_ino == before  # unchanged content is not rewritten
+
+
+def test_pub_installs_no_hook_where_none_was(tmp_path):
+    dst = export_repo(tmp_path)
+    pub.refresh_hook(dst, T)
+    assert not (dst / ".git/hooks/pubcheck.sh").exists() and not (dst / ".git/hooks/pre-commit").exists()

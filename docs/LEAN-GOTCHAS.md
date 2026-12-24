@@ -54,6 +54,8 @@ traps before every landing. Each entry cost someone a failed check.
 
 - `Finset.prod_lt_prod_of_nonempty` and `Finset.prod_le_prod` on ℤ resolve to their ordered-monoid forms (`MulLeftMono` etc.), which ℤ doesn't satisfy for products, so elaboration fails. Prove the product inequality by a short `Finset.induction_on` instead (Duet Fugue, 24 Dec, TwoLevelCycleCount; failed checks 169780f2, 93d4afd3).
 
+- `push_cast` on `((l*S/K : ℕ) : ℤ : ℝ)` can rewrite ℕ division into integer division and break the goal; cast with `Int.cast_natCast` explicitly instead (Fugue, failed check b0437c07).
+
 ## omega / whnf timeouts (the top failure cause)
 
 - DEFAULT for big-coefficient arithmetic (constants like 3^18, 2^24): design the proof from the start as

@@ -55,6 +55,27 @@ def identity(d):
     return (r[0], r[1]) if len(r) >= 2 and r[0] and r[1] else None
 
 
+RETRY_S = 10.0  # pause before the one retry after another agent committed during the sync
+
+
+def refresh_hook(dst: str | pathlib.Path, tools: pathlib.Path) -> None:
+    """Bring the export checkout's installed hook and pubcheck.sh up to date with `tools`, the tree doing the sync
+    (never the export tree, so the export side can't weaken its own check). Installs nothing where no hook of ours is."""
+    if tools.resolve().is_relative_to(pathlib.Path(dst).resolve()):
+        return
+    hooks = pathlib.Path(dst) / _git(dst, "rev-parse", "--git-path", "hooks").stdout.strip()
+    check, hook = hooks / "pubcheck.sh", hooks / "pre-commit"
+    if not check.is_file() and not (hook.is_file() and b"pre-commit-export" in hook.read_bytes()):
+        return
+    for src, out in ((tools / "pubcheck.sh", check), (tools / "hooks" / "pre-commit-export", hook)):
+        want = src.read_bytes()
+        if out.is_symlink() or not out.is_file() or out.read_bytes() != want or not os.access(out, os.X_OK):
+            tmp = out.with_name(out.name + ".new")
+            tmp.write_bytes(want)
+            tmp.chmod(0o755)
+            tmp.replace(out)
+
+
 SHOW_S = 1.0  # steps at least this long are listed after the result line, so slow ones are visible
 
 
@@ -112,18 +133,29 @@ def run(msg, dst, sync=None, push=True, dry=False, source=""):
     if not who:
         alert("no author identity", msg)
         return False, "pub: refused: no author identity in the export checkout (git config or a past commit)"
-    r = subprocess.run(["bash", str(sync), str(dst)], capture_output=True, text=True)
+    refresh_hook(dst, pathlib.Path(sync).parent)
     own = []
-    if r.returncode != 0:
-        out = (r.stdout + r.stderr).strip()
-        tail = [x for x in out.splitlines() if not x.startswith("pubsync-times:")][-1:] or ["failed"]
-        hits = "".join(f"\n  {x[:200]}" for x in hit_lines(out) if x != tail[0])
-        where = location(r.stdout) if r.returncode in REASONS else ""
-        alert(REASONS.get(r.returncode, f"pubsync failed, exit {r.returncode}"), msg, where)
-        return False, f"pub: refused (pubsync exit {r.returncode}): {tail[0][:150]}{step_times(r.stderr, own)}{hits}"
-    if source and (why := index_release.check_unchanged(source)):  # the tree moved while pubsync ran
-        alert("source tree moved during the sync", msg)
-        return False, "pub: " + why.replace("nothing was uploaded", "nothing was committed")
+    for attempt in (1, 2):
+        r = subprocess.run(["bash", str(sync), str(dst)], capture_output=True, text=True)
+        if r.returncode != 0:  # never retried: a privacy hit or a broken sync
+            out = (r.stdout + r.stderr).strip()
+            tail = [x for x in out.splitlines() if not x.startswith("pubsync-times:")][-1:] or ["failed"]
+            hits = "".join(f"\n  {x[:200]}" for x in hit_lines(out) if x != tail[0])
+            where = location(r.stdout) if r.returncode in REASONS else ""
+            alert(REASONS.get(r.returncode, f"pubsync failed, exit {r.returncode}"), msg, where)
+            return False, f"pub: refused (pubsync exit {r.returncode}): {tail[0][:150]}{step_times(r.stderr, own)}{hits}"
+        why = index_release.check_unchanged(source) if source else ""
+        if not why:
+            break
+        if attempt == 2:  # the tree moved while pubsync ran, twice
+            alert("source tree moved during the sync", msg)
+            return False, "pub: " + why.replace("nothing was uploaded", "nothing was committed")
+        print(f"pub: the source tree moved during the sync; retrying once in {RETRY_S:.0f}s", file=sys.stderr)
+        time.sleep(RETRY_S)
+        source, why = index_release.check_start()
+        if why:
+            alert("source checkout not clean or unreadable", msg)
+            return False, "pub: " + why.replace("nothing was uploaded", "nothing was committed")
     if dry:
         return True, "pub: dry run, checks passed; nothing committed" + step_times(r.stderr, own)
     if source:
