@@ -121,7 +121,8 @@ export function classCase(classes, col = "rowid") {
 // ---------------------------------------------------------------------- page state <-> URL
 // Pages are real paths (each a copy of the app shell, tools/farmhand_pages.py): ./ home, search/, record/, almanac/,
 // about/. State is in the query string, defaults left out, keys in a fixed order; the hash is only for places in a page.
-//   search/?q=<query>&in=<categories>&any=1&text=1&adv=1&sql=<SQL>   record/?id=<cid>[&q=&in=]   almanac/?show=<categories>
+//   search/?q=<query>&in=<categories>&any=1&text=1&adv=1&sql=<SQL>   record/?id=<cid>[&q=&in=]   almanac/?show=<categories>&all=1
+//   all: the Almanac also lists records its relevance floor hides;
 //   in: ticked categories (comma list; absent = the defaults, empty = none); show: the Almanac's categories (absent =
 //   every category but notes); db: another database URL (testing), kept on every page.
 export const PAGES = ["search", "record", "almanac", "about"];
@@ -147,6 +148,7 @@ export function readState(page, search, defaults, id = "") {
     c: c === null || view ? [...defaults] : c.split(",").filter(Boolean),
     any: p.get("any") === "1", text: p.get("text") === "1", adv: p.get("adv") === "1", sql: p.get("sql") || "",
     db: p.get("db") || "", al: page === "almanac" && p.get("show") !== null ? p.get("show").split(",").filter(Boolean) : null,
+    every: page === "almanac" && p.get("all") === "1",
   };
 }
 
@@ -162,6 +164,7 @@ export function writeState(s, defaults, recordStyle = "query") {
   const same = s.c.length === defaults.length && defaults.every((k) => s.c.includes(k));
   if (!same && !view) p.set("in", s.c.join(","));
   if (page === "almanac" && s.al) p.set("show", s.al.join(","));
+  if (page === "almanac" && s.every) p.set("all", "1");
   if (page === "search" || page === "") {
     if (s.any) p.set("any", "1");
     if (s.text) p.set("text", "1");

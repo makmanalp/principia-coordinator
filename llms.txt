@@ -38,7 +38,7 @@ for row in db.execute("SELECT c.title, c.who, c.date, c.url FROM fts JOIN card c
 | home | `/` | |
 | search | `/search/?q=…` | `q` the query (syntax below); `in` ticked categories, comma-separated keys (absent: the default, `papers`; empty: none); `any=1` any word instead of all; `text=1` search the text even when the query is an identifier; `adv=1`, `sql` advanced mode open with this SQL |
 | record | `/record/?id=<cid>` | `id` the record's `cid` (e.g. `openalex:W2151214850`, `principia:note:n-00028f7308`); `q` words to highlight. `/record/<cid>` is read too |
-| Almanac | `/almanac/` | `show` the categories listed (absent: every category but `notes`) |
+| Almanac | `/almanac/` | `show` the categories listed (absent: `papers`); `all=1` also list papers the relevance floor hides (`almanac_ok` = 0) |
 | About | `/about/` | |
 
 `db=<url>` (another database, testing) works on every page. Old links (`/?q=…&c=…`, `/?r=<cid>`, `/?v=almanac`, `#r=<cid>`) are rewritten to these in the browser.
@@ -66,6 +66,8 @@ Rowids are grouped by category, so a category filter is a rowid range (`bootstra
 - `source` (corpus, fringe, ccc, erd, notes, parts, work, stacks, fc, atlas, aac, sc, md, oam, github, pa, rst, reservoir, missing, oeis, fm), `kind` (work, statement, formal, internal), `subkind` (paper, preprint, note, lemma, decl, ...)
 - `trust` (refereed, preprint, unreviewed, curated, reviewed, ai-written, lean-claimed, internal), `status` (as the source gives it)
 - `title`, `who` (first three authors), `date` (a year or YYYY-MM-DD, as the source gives it), `url` (the source, or one built from its ids: DOI, arXiv, OpenAlex, the note on Principia, the Lean file on GitHub)
+- `adate` the day the Almanac lists the record under (NULL: not listed): `date` when it names a day, else for a corpus paper of that year or the one before, the day it entered the index (`detail.extra.first_seen`)
+- `almanac_ok` 0 or 1: a paper is 1 when it names a Collatz-type term, cites or is cited by one that does, or a project note cites or mentions it; other categories are always 1
 - `flags` (red flags such as "claims a full proof", "retracted"), `pr` (PageRank on the citation graph), `snip` (first 160 characters of the text)
 
 `detail` (one row per record; the record page)

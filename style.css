@@ -200,6 +200,7 @@ li.row:first-child { border-top: 0; }
 .topnotes li { margin: .3rem 0; line-height: 1.3; }
 .afilters { display: flex; flex-wrap: wrap; gap: .3rem; margin: 1rem 0 .2rem; }
 .achip { padding: .2rem .65rem; font-size: .82rem; color: var(--accent); background: transparent; border-color: var(--line); }
+.aevery { margin-left: .6rem; border-style: dashed; }
 .achip[aria-pressed=true] { color: var(--accent-fg); background: var(--accent); border-color: var(--accent); }
 .day h3 { font: 600 1rem/1.3 var(--serif); margin: 1.2rem 0 .2rem; }
 table.facts { border-collapse: collapse; font-size: .9rem; }

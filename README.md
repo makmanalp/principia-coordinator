@@ -37,7 +37,9 @@ always read). Old links (`/?q=…`, `#r=…`) are rewritten in the browser. The 
 metadata, the Almanac's most-cited notes of the week, the id-to-URL table, pages to prefetch) from the public snapshot and
 nothing else. Same snapshot, same bytes. Triage labels are dropped.
 Derived at build time: a link for every record that has none (note on Principia, Stacks Lean file on GitHub, repo path,
-DOI/arXiv/OpenAlex), corpus titles split into authors / title / venue, and the reason and weight of each related record.
+DOI/arXiv/OpenAlex), corpus titles split into authors / title / venue, the reason and weight of each related record, and for
+the Almanac the listing day (`adate`; corpus papers carry only a year, so theirs is the day they entered the index) and
+the relevance floor (`almanac_ok`; "Show everything" is `?all=1`).
 
 ## Try it locally
 

@@ -532,6 +532,10 @@ async function doRecord() {
 const ALMANAC_DEFAULT = ["papers"];
 const almanacOn = () => state.al ?? ALMANAC_DEFAULT.filter((k) => boot.classes.some((c) => c.key === k));
 
+const RULE = "Shown by default: papers that name a Collatz-type term, cite or are cited by one that does, or are cited in a project note.";
+/** web_schema 3 databases carry the listing day and the relevance floor; older ones are listed by date, unfiltered. */
+const dated = () => Number(boot.web_schema) >= 3;
+
 function almanacFilters() {
   const on = new Set(almanacOn());
   return el("div", { class: "afilters", role: "group", "aria-label": "Show in the Almanac" },
@@ -541,7 +545,9 @@ function almanacFilters() {
         const next = boot.classes.map((x) => x.key).filter((k) => on.has(k));
         const dflt = boot.classes.map((x) => x.key).filter((k) => ALMANAC_DEFAULT.includes(k));
         go({ al: next.join() === dflt.join() ? null : next }, { replace: true });
-      } }, c.label)));
+      } }, c.label)),
+    dated() ? el("button", { type: "button", class: "achip aevery", "aria-pressed": String(!!state.every), title: RULE,
+      onclick: () => go({ every: !state.every }, { replace: true }) }, "Show everything") : null);
 }
 
 /** Notes of the last week (or month) that the most records cite or mention; computed at build time (bootstrap). */
@@ -567,13 +573,14 @@ async function doAlmanac(offset = 0, list = null) {
   if (onPage) { // a filter changed: keep the page, swap the list when it arrives
     busy();
     const on = new Set(chosen); // update the chips in place, so the pressed one keeps keyboard focus
-    onPage.querySelectorAll(".achip").forEach((b, i) => b.setAttribute("aria-pressed", String(on.has(boot.classes[i].key))));
+    onPage.querySelectorAll(".achip:not(.aevery)").forEach((b, i) => b.setAttribute("aria-pressed", String(on.has(boot.classes[i].key))));
+    onPage.querySelector(".aevery")?.setAttribute("aria-pressed", String(!!state.every));
     list = onPage.querySelector(".days");
   } else if (!offset) {
     show(el("section", { class: "almanac" },
       el("h2", {}, "The Farmhand's Almanac"),
       el("p", {}, "New papers in the index, newest first. Notes, project parts, statements and Lean declarations are one click away below."),
-      el("p", { class: "quiet small" }, "The ", external(FEED, "Atom feed"), " carries everything, notes included, and lists each new find once."),
+      el("p", { class: "quiet small" }, dated() ? `${RULE} ` : "", "The ", external(FEED, "Atom feed"), " carries notes too and lists each new find once."),
       almanacFilters(),
       el("div", { class: "abody" },
         list = el("div", { class: "days" }, el("p", { class: "quiet" }, "Loading\u2026")),
@@ -581,7 +588,7 @@ async function doAlmanac(offset = 0, list = null) {
   }
   await ready;
   const until = `${(meta.built_at || boot.built_at || "9999").slice(0, 10)}~`;
-  const got = chosen.length ? await call("almanac", { until, offset, limit: 50, chosen }) : [];
+  const got = chosen.length ? await call("almanac", { until, offset, limit: 50, chosen, every: !!state.every, dated: dated() }) : [];
   if (mine !== current) return;
   if (!offset) {
     list.replaceChildren(chosen.length ? "" : el("p", { class: "quiet" }, "Every category is off."));
@@ -591,7 +598,7 @@ async function doAlmanac(offset = 0, list = null) {
   }
   let day = list.lastElementChild?.dataset.day, ul = list.lastElementChild?.querySelector("ul");
   for (const c of got) {
-    const d = c.date.slice(0, 10);
+    const d = c.adate.slice(0, 10);
     if (d !== day) {
       day = d;
       ul = el("ul", { class: "rows" });

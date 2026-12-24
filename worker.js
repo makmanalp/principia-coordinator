@@ -319,12 +319,16 @@ async function edges({ rid, dir, rel, offset = 0, limit = 50 }) {
 const cidOf = ({ rid }) => rows("SELECT cid FROM detail WHERE rid = ?", [rid])[0]?.cid;
 
 /** Newest first across every category: the records with a full date, up to the build day. */
-async function almanac({ until, offset = 0, limit = 40, chosen }) {
+/** `dated` (web_schema 3+): list by adate and, unless `every`, only records the build marked almanac_ok. */
+async function almanac({ until, offset = 0, limit = 40, chosen, every = false, dated = false }) {
   const where = chosen?.length ? ` AND ${rangeSql(classes, new Set(chosen), "rid")}` : "";
-  const rids = rows(`SELECT rid FROM card WHERE length(date) >= 10 AND date <= ?${where} ORDER BY date DESC, rid LIMIT ? OFFSET ?`,
-    [until, limit, offset]).map((r) => r.rid);
-  await warm(rids);
-  return cards(rids);
+  const sql = dated
+    ? `SELECT rid, adate FROM card WHERE adate <= ?${every ? "" : " AND almanac_ok"}${where} ORDER BY adate DESC, rid LIMIT ? OFFSET ?`
+    : `SELECT rid, date AS adate FROM card WHERE length(date) >= 10 AND date <= ?${where} ORDER BY date DESC, rid LIMIT ? OFFSET ?`;
+  const hits = rows(sql, [until, limit, offset]);
+  const adate = new Map(hits.map((h) => [h.rid, h.adate]));
+  await warm(hits.map((h) => h.rid));
+  return cards(hits.map((h) => h.rid)).map((c) => ({ ...c, adate: adate.get(c.rid) }));
 }
 
 /** Advanced mode: any read-only statement, at most SQL_ROWS rows and SQL_BYTES of reading. */
