@@ -234,7 +234,8 @@ def tests(w: World) -> dict[str, dict]:
         out["K03 literal mod-1024 survivor list"] = f(not res, res[:4])
     big = [c[0] for c in X if max(c) > 10**6]
     out["K03a a cycle point above 10^6"] = f(
-        bool(big) or not X, "largest cycle point %d" % max((max(c) for c in X), default=0)
+        bool(big) or not X,
+        "largest cycle point %d" % max((max(c) for c in X), default=0),
     )
     # K04/K05/K07 proxy: both good and bad starts in every class A mod B, B <= 24
     if X or esc:
@@ -285,6 +286,7 @@ def tests(w: World) -> dict[str, dict]:
                         found = (u, v)
                         break
             out[f"K08/K17 pair exists: {k}"] = f(found is not None, "none below N/9")
+
     # K14: extra cycles have words different from the main cycle's word (as cyclic words)
     def cyc(wd: tuple[int, ...]) -> tuple[int, ...]:
         return min(wd[i:] + wd[:i] for i in range(len(wd)))
@@ -309,7 +311,11 @@ def tests(w: World) -> dict[str, dict]:
     xs = sorted(pw)
     for i, x in enumerate(xs):
         for y in xs[:i]:
-            n = ((pw[x] ^ pw[y]) & -(pw[x] ^ pw[y])).bit_length() - 1 if pw[x] != pw[y] else 12
+            n = (
+                ((pw[x] ^ pw[y]) & -(pw[x] ^ pw[y])).bit_length() - 1
+                if pw[x] != pw[y]
+                else 12
+            )
             if x - y < 2**n:
                 viol = (x, y, n)
                 break
@@ -338,7 +344,11 @@ def tests(w: World) -> dict[str, dict]:
         bad16 = [
             r["M"]
             for r in k16
-            if not (r["odd"] and r["3 mod 4 (transferred)"] and r["not 2 mod 3 (transferred)"])
+            if not (
+                r["odd"]
+                and r["3 mod 4 (transferred)"]
+                and r["not 2 mod 3 (transferred)"]
+            )
         ]
         out["K16 odd, 3 mod 4, not 2 mod 3 (transferred)"] = f(not bad16, bad16)
         bad19 = [r["M"] for r in k16 if not r["mod 48 in {7,15,27,31,39,43}"]]
@@ -361,7 +371,8 @@ def tests(w: World) -> dict[str, dict]:
             c[0]
             for c in X
             if (d or 1) > 0
-            and 2 ** len(c) * c[0] ** sum(word(c)) > (a * c[0] + (d or 5)) ** sum(word(c))
+            and 2 ** len(c) * c[0] ** sum(word(c))
+            > (a * c[0] + (d or 5)) ** sum(word(c))
         ]
         out["C03 product bound 2^A m^k <= (a m + d)^k"] = f(not c03, c03[:3])
         c04a = [(c[0], x) for c in X for x in c if x % 3 == 0]
@@ -382,9 +393,9 @@ def tests(w: World) -> dict[str, dict]:
         out["C10 max > 4.15 min (shortcut map)"] = f(
             all(r[1] > 4.15 for r in rat), [r for r in rat if r[1] <= 4.15]
         )
-        out["C11 band: no extra cycle with unaccelerated max/min < 6 (unconditional)"] = f(
-            all(r[2] >= 6 for r in rat), [r for r in rat if r[2] < 6]
-        )
+        out[
+            "C11 band: no extra cycle with unaccelerated max/min < 6 (unconditional)"
+        ] = f(all(r[2] >= 6 for r in rat), [r for r in rat if r[2] < 6])
         out["C11 band: ... < 6.18 (Rhin form)"] = f(
             all(r[2] > 6.18 for r in rat), [r for r in rat if r[2] <= 6.18]
         )
@@ -407,9 +418,9 @@ def tests(w: World) -> dict[str, dict]:
     if esc:
         L5 = log(2) / log(a)
         ex = [n for n, t in w.label.items() if t == -1][:200]
-        fr, ball, rec = [], 0, []
+        fr, ball = [], 0
         for n in ex:
-            x, o, h, ok, prod = n, 0, 0, True, Fraction(1)
+            x, o, h, ok = n, 0, 0, True
             while x <= w.cap:
                 if x % 2:
                     o += 1
@@ -455,7 +466,13 @@ def main() -> None:
     for sp in SPECS:
         w = build(sp, 2**g.N, 2**g.cap)
         res[sp.name] = tests(w)
-        print(sp.name, len(w.cycles), "cycles", res[sp.name]["_world"]["escaped"], "escaped")
+        print(
+            sp.name,
+            len(w.cycles),
+            "cycles",
+            res[sp.name]["_world"]["escaped"],
+            "escaped",
+        )
     Path(__file__).with_name("joint_results.json").write_text(
         json.dumps(res, indent=1, default=str)
     )

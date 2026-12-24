@@ -359,6 +359,11 @@ def test_every_link_rel_the_sources_emit_is_in_the_schema():
     assert emitted <= enum
 
 
+def test_every_exported_extra_key_is_in_the_schema():
+    """An extra key allowed out but missing from record.schema.json refuses the whole export (first_seen, 24 Dec)."""
+    assert X.EXTRA_OK <= set(X.record_schema()["properties"]["extra"]["properties"])
+
+
 # ---- public ids: link targets are CURIEs (format 2, 19 Dec) ----
 
 @pytest.mark.parametrize("old,want", [

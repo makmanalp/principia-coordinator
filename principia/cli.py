@@ -27,6 +27,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   lines <cmd>           research-line verdicts, skip/unskip parts                  (= tools/lines.py)
   backlog <cmd>         undelegated follow-ups: add | list | next | take | done    (= tools/backlog.py)
   watchlist <cmd>       our notes awaiting replies: add | list | done | match | ids (= tools/watchnotes.py)
+  seq find <terms> [--transforms] | fetch   identify an integer table in OEIS, offline (principia/seq.py)
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)
   lib render <pdf|key> --pages 3,5-7  render pages to PNG (macOS; Swift PDFKit)       (tools/render.swift)
   lib ocr <key>         OCR work/library/<key>/*.pdf (macOS Vision) to text.ocr.txt  (tools/ocr.swift)
@@ -64,7 +65,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
     "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []), "cost": ("cost", []), "usage": ("usage", []),
     "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "prior": ("corpus", []), "corpus": ("corpus_refresh", []), "rosetta": ("rosetta", []), "flags": ("flags", []), "_stophook": ("stophook", []),
-    "affine": ("affine.cli", []), "controls": ("controls.cli", []), "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
+    "seq": ("seq", []), "affine": ("affine.cli", []), "controls": ("controls.cli", []), "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }
 PARTS = {"watch": ("partwatch", []), "show": ("precheck", ["--show"]), "precheck": ("precheck", [])}
 

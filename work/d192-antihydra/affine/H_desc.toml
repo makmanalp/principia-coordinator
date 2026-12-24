@@ -1,0 +1,9 @@
+name = "hydraH_desc"
+[map]
+modulus = 2
+branches = [{r = 0, a = 3, b = 0, c = 2}, {r = 1, a = 3, b = -1, c = 2}]
+[grammar]
+name = "desc"
+levels = 10
+C = 8
+F = "1/1"

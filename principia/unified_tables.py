@@ -42,6 +42,118 @@ def merge_ids(ids: list[dict[str, list[str]]]) -> dict[str, list[str]]:
     return {k: sorted(v) for k, v in sorted(out.items())}
 
 
+def head_key(rec: Row, role_rank: int) -> tuple[int, int, str]:
+    """Which copy heads a work: the held copy first (works.ROLE_RANK: version of record, preprint, reprint, ccc card, fringe, stub
+    cited but not held, webpage), then one with a DOI, then the record id."""
+    return role_rank, 0 if (rec.get("ids") or {}).get("doi") else 1, str(rec.get("id"))
+
+
+# trust, best first; a merged record keeps the best of its members (curated or peer-reviewed beats unreviewed)
+TRUST_ORDER = (
+    "lean-checked",
+    "refereed",
+    "reviewed",
+    "internal",
+    "curated",
+    "lean-claimed",
+    "preprint",
+    "unreviewed",
+    "ai-written",
+)
+NOT_HELD = ("missing", "missing-closed")  # a stub's status: cited, not held
+
+
+def merge_work(members: list[Row]) -> Row:
+    """One record for a work's public records, `members` in heading order (works table order): the head's id, cid, title and
+    date; the members' ids, links and tags united; the best trust; a stub's "cited, not held" status only when no member is
+    held; the first url, text and date found in that order (a ccc card with neither gains its partner's); numeric signals
+    at their maximum. extra.merged_from lists the other members' ids and cids, so a link to any of them still resolves."""
+    head = members[0]
+    if len(members) == 1:
+        return head
+    out = dict(head)
+    out["ids"] = merge_ids([m.get("ids") or {} for m in members])
+    for k in (
+        "url",
+        "text",
+        "date",
+        "lead",
+    ):  # not authors: a corpus head keeps them in its citation title
+        if not out.get(k):
+            out[k] = next((m[k] for m in members if m.get(k)), out.get(k))
+    links = {(lk["rel"], lk["target"]) for m in members for lk in m.get("links") or []}
+    out["links"] = [{"rel": r, "target": t} for r, t in sorted(links)]
+    rank = {t: i for i, t in enumerate(TRUST_ORDER)}
+    out["trust"] = min(
+        (m.get("trust") for m in members if m.get("trust")),
+        key=lambda t: rank.get(str(t).split(" ")[0], len(rank)),
+        default=head.get("trust"),
+    )
+    if out.get("status") in NOT_HELD:
+        held = next((m for m in members if m.get("status") not in NOT_HELD), None)
+        if held is not None:
+            out["status"] = held.get("status")
+    held_now = (
+        out.get("status") not in NOT_HELD
+    )  # a stub's "missing" tag goes with its status
+    tags = sorted(
+        {str(t) for m in members for t in m.get("tags") or []}
+        - (set(NOT_HELD) if held_now else set())
+    )
+    if tags:
+        out["tags"] = tags
+    sig = dict(head.get("signals") or {})
+    for m in members[1:]:
+        for k, v in (m.get("signals") or {}).items():
+            if (
+                isinstance(v, (int, float))
+                and not isinstance(v, bool)
+                and isinstance(sig.get(k, 0), (int, float))
+            ):
+                sig[k] = max(sig.get(k, v), v)
+            else:
+                sig.setdefault(k, v)
+    if sig:
+        out["signals"] = sig
+    qs = [m["quality"] for m in members if isinstance(m.get("quality"), (int, float))]
+    if qs:
+        out["quality"] = max(qs)
+    extra = dict(head.get("extra") or {})
+    for m in members[1:]:
+        for k, v in (m.get("extra") or {}).items():
+            extra.setdefault(k, v)
+    own = {head.get("id"), head.get("cid")}
+    extra["merged_from"] = sorted(
+        {
+            x
+            for m in members[1:]
+            for x in (m.get("id"), m.get("cid"))
+            if x and x not in own
+        }
+    )
+    out["extra"] = extra
+    return out
+
+
+def collapse(records: list[Row], works_table: list[Row]) -> list[Row]:
+    """`records` with each work's members replaced by merge_work of them (at the head's place); others unchanged."""
+    by_id = {r["id"]: r for r in records}
+    member_of: dict[str, list[str]] = {}
+    for w in works_table:
+        ids = [m["id"] for m in w.get("members") or [] if m.get("id") in by_id]
+        if len(ids) > 1:
+            for x in ids:
+                member_of[x] = ids
+    out: list[Row] = []
+    for r in records:
+        ids = member_of.get(r["id"])
+        if not ids:
+            out.append(r)
+        elif ids[0] == r["id"]:
+            out.append(merge_work([by_id[x] for x in ids]))
+    return out
+
+
 def works_rows(recs: dict[str, Row], mem: works.Membership | None = None) -> list[Row]:
     """The works of the exported records `recs` (id -> public record dict). A work's title, authors and date come from the
     member that heads it (works.ROLE_RANK order, then id); member order is that same order."""
@@ -53,7 +165,7 @@ def works_rows(recs: dict[str, Row], mem: works.Membership | None = None) -> lis
             by.setdefault(w, []).append(rid)
     rows: list[Row] = []
     for w, rids in sorted(by.items()):
-        rids.sort(key=lambda r: (mem.rank(r), r))
+        rids.sort(key=lambda r: head_key(recs[r], mem.rank(r)))
         head = recs[rids[0]]
         row: Row = {
             "id": w,

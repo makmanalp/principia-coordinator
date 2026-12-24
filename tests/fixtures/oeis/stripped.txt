@@ -1,0 +1,9 @@
+# Tiny test fixture in the format of OEIS's stripped.gz (https://oeis.org, CC BY-SA 4.0). Short hand-made slices: the
+# A076227 terms are recomputed from its definition (surviving residues mod 2^n), the others are textbook sequences.
+A000012 ,1,1,1,1,1,1,1,1,1,1,1,1,
+A000045 ,0,1,1,2,3,5,8,13,21,34,55,89,144,233,377,610,
+A000079 ,1,2,4,8,16,32,64,128,256,512,1024,2048,4096,
+A000290 ,0,1,4,9,16,25,36,49,64,81,100,121,
+A001477 ,0,1,2,3,4,5,6,7,8,9,10,11,
+A033999 ,1,-1,1,-1,1,-1,1,-1,1,-1,
+A076227 ,1,1,1,2,3,4,8,13,19,38,64,128,226,367,734,1295,2114,4228,7495,14990,

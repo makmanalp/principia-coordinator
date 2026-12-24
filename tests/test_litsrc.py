@@ -145,6 +145,9 @@ def test_records_corpus(tmp_path, monkeypatch):
     rs = _check(list(litsrc.get("corpus").records()))
     assert rs[0]["subkind"] == "paper" and rs[0]["url"] == "https://doi.org/10.1/t"
     assert rs[1]["kind"] == "statement" and rs[1]["subkind"] == "lemma" and rs[1]["local_only"]
+    assert "first_seen" not in rs[0]["extra"]
+    (tmp_path / "added.tsv").write_text("doi:10.1/T\t2026-12-20\n10.1/t\t2026-12-18\n")
+    assert next(iter(litsrc.get("corpus").records()))["extra"]["first_seen"] == "2026-12-18"
 
 
 def test_records_missing_data_yields_nothing(tmp_path, monkeypatch):

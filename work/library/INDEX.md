@@ -1699,3 +1699,5 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7254178894 | 송서준 (2026) Strengthening Lower Bounds on Paradoxical Collatz Sequences via Exact Rational Farey Certification and Exhaustive Trajectory Verification; doi:10.5281/zenodo.25566274 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7254193726 | 송서준 (2026) Trajectory-Minimum Bounds, Bidirectional CRT Lattices, and a Certified Length Threshold for Paradoxical Collatz Segments; doi:10.5281/zenodo.25564752 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7254175735 | Ahmed Mohamed Hassan attia (2026) Secrets of the Collatz Conjecture 2; doi:10.5281/zenodo.25568600 [corpus snowball, abstract-level only] | yes | stub |
+| aaronson2020-bb-frontier | Scott Aaronson (2020), The Busy Beaver Frontier, SIGACT News 51(3), 32-54; ECCC TR20-115; https://www.scottaaronson.com/papers/bb.pdf | yes | stub |
+| arxiv-2509.12337 | The bbchallenge Collaboration (2025), Determination of the fifth Busy Beaver value, arXiv:2509.12337 | yes | stub |

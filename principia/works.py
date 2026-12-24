@@ -72,6 +72,8 @@ _NOTICES = (
     (re.compile(r"\s*\((?:reprint|reprinted)\)\s*", re.I), "reprint"),
     (re.compile(r"^\s*erratum to:?\s*", re.I), "erratum"),
 )
+# a SICI-style DOI cut at its "<" ("10.1175/1520-0469(1983)040"): names a journal volume, not a work (three 1983 hail papers)
+_SICI_CUT = re.compile(r"\(\d{4}\)\d{3}$")
 AUTO_YEARS = 3
 FUZZY_YEARS = 2
 FUZZY_JACCARD = 0.7
@@ -79,6 +81,10 @@ FUZZY_RATIO = 0.55
 SERIES_MIN = 3  # a trailing "- segment" repeated across this many records of one author is boilerplate, not a title
 ABSTRACT_DIFFER = 0.12  # token Jaccard of two abstracts below this: the texts differ
 _SEP = re.compile(r"\s+[\u2014\u2013-]\s+|:\s+")
+# Only these subkinds join by title: a webpage (pa, fm) joins only by a shared id; repo docs, notes and Lean records
+# are never loaded. A stub (source `missing`: cited, not held) is a paper and joins its held copies (Farmhand, 24 Dec).
+PAPERISH = frozenset({"paper", "preprint", "manuscript"})
+NOT_LOADED = ("github",)  # kind='work' sources that are not papers (repository docs)
 
 
 @dataclass
@@ -210,7 +216,9 @@ def load_db(db_path: Path | str) -> list[Manif]:
         cid = "cid" if "cid" in cols else "''"
         text = "substr(text, 1, 2000)" if "text" in cols else "''"
         rows = db.execute(
-            f"SELECT id, source, title, year, authors, ids, subkind, {cid}, {text} FROM records WHERE kind='work' AND source<>'missing' ORDER BY id"
+            f"SELECT id, source, title, year, authors, ids, subkind, {cid}, {text} FROM records WHERE kind='work' "
+            f"AND source NOT IN ({','.join('?' * len(NOT_LOADED))}) ORDER BY id",
+            NOT_LOADED,
         ).fetchall()
     finally:
         db.close()
@@ -256,7 +264,7 @@ def title_sim(a: str, b: str) -> float:
 def doi_work(d: str) -> str | None:
     """DOI minus the version suffix of versioned preprint registrants; None for arXiv DOIs (those are arXiv ids)."""
     d = (d or "").strip().lower()  # DOIs are case-insensitive
-    if not d or d.startswith("10.48550/"):
+    if not d or d.startswith("10.48550/") or _SICI_CUT.search(d):
         return None
     m = _DOI_VER.match(d)
     return m.group(1) if m else d
@@ -281,6 +289,11 @@ def _dois(m: Manif) -> set[str]:
     return {d for d in (doi_work(x) for x in m.ids.get("doi", [])) if d}
 
 
+def id_only(m: Manif) -> bool:
+    """A record that joins a work only through a shared id, never by its title: webpages and anything not a paper."""
+    return m.src == "pa" or m.sub not in PAPERISH
+
+
 def guard(a: Manif, b: Manif) -> str:
     """A reason this pair must never merge automatically ('' when no guard trips)."""
     if marks(toks(a.title)) != marks(toks(b.title)):
@@ -295,7 +308,7 @@ def guard(a: Manif, b: Manif) -> str:
         da and db and not da & db
     ):  # two publisher DOIs; repository DOIs (Zenodo, SSRN, ...) may differ between copies
         return f"different publisher DOIs {sorted(da)[0]} vs {sorted(db)[0]}"
-    if a.src == "pa" or b.src == "pa":
+    if id_only(a) or id_only(b):
         return "webpage joins only by id"
     return ""
 
@@ -317,7 +330,7 @@ def pair_score(a: Manif, b: Manif) -> tuple[str | None, float, str]:
         return "review", s, f"author clash {sorted(sa)[:2]} vs {sorted(sb)[:2]}"
     if s >= 0.93 and au == "match" and (dy is None or dy <= AUTO_YEARS) and not short:
         return "auto", s, f"title {s:.2f}, author, dy={dy}"
-    if s >= 0.99 and au == "match" and dy is not None and dy <= 1:
+    if s >= 0.99 and au == "match" and dy is not None and dy <= FUZZY_YEARS:
         return "auto", s, f"short exact title, author, dy={dy}"
     if s >= 0.97 and au == "unknown" and dy is not None and dy <= 1 and not short:
         return "auto", s, f"title {s:.2f}, one side no authors, dy={dy}"
@@ -524,9 +537,23 @@ def link(
         frozenset(p[:2]) for p in ov.differ
     }
 
+    def pub_dois(x: str) -> set[str]:
+        return {
+            d
+            for m in cl.members[cl.find(x)]
+            for d in _dois(ms[m])
+            if not is_repo_doi(d)
+        }
+
     def accept(a: str, b: str, tier: str, score: float, how: str) -> bool:
         if cl.find(a) == cl.find(b):
             return True
+        if tier == "score":
+            # a title match never joins two clusters that hold different publisher DOIs, also through a third record without
+            # one: Gardner's monthly "Mathematical Games" columns all match the ccc card, yet are distinct works
+            da, db = pub_dois(a), pub_dois(b)
+            if da and db and not da & db:
+                return False
         if cl.union(a, b):
             edges.append(Edge(a, b, tier, score, how))
             return True
@@ -547,7 +574,9 @@ def link(
             for x in xs + ys:
                 accept(xs[0], x, "strong", 1.0, f"zenodo:{kind}")
         elif kind == "translation_of" and cl.find(xs[0]) != cl.find(ys[0]):
-            queue.append(QueueRow("translation", xs[0], ys[0], 1.0, f"translation_of ({why})"))
+            queue.append(
+                QueueRow("translation", xs[0], ys[0], 1.0, f"translation_of ({why})")
+            )
     # pass 1: strong ids
     byid: dict[str, list[str]] = collections.defaultdict(list)
     for m in ms.values():
@@ -588,16 +617,27 @@ def link(
                     )
                 )
                 break
-    # pass 2: blocking by the two rarest title tokens (document frequency <= 60)
+    # pass 2: blocking. A record is filed under its two rarest title tokens (document frequency <= 60) and is compared with
+    # every record filed under any of its own rare tokens (a title that extends another, "Old and new problems ...: van der
+    # Waerden's theorem", has rarer words of its own), and with every record of the same normalised title (a title of common
+    # words only, "A stopping time problem on the positive integers", has no rare token once the index grows).
     df = collections.Counter(w for m in ms.values() for w in set(toks(m.title)))
     blocks: dict[str, set[str]] = collections.defaultdict(set)
+    rare: dict[str, set[str]] = {}
     for m in ms.values():
-        if m.src == "pa":
+        if id_only(m):
             continue  # theorem pages are webpages: they join works only by id or URL
+        if toks(m.title):
+            blocks["=" + " ".join(toks(m.title))].add(m.mid)
+        rare[m.mid] = {w for w in toks(m.title) if df[w] <= 60}
         for w in sorted(set(toks(m.title)), key=lambda w: (df[w], w))[:2]:
             if df[w] <= 60:
                 blocks[w].add(m.mid)
-    cand = sorted({(x, y) for b in blocks.values() for x, y in _pairs(sorted(b))})
+    pairs = {(x, y) for b in blocks.values() for x, y in _pairs(sorted(b))}
+    for x, ws in rare.items():
+        for w in ws:
+            pairs |= {(min(x, y), max(x, y)) for y in blocks.get(w, ()) if y != x}
+    cand = sorted(pairs)
     auto: list[tuple[str, str, float, str]] = []
     for x, y in cand:
         if cl.find(x) == cl.find(y) or frozenset((x, y)) in decided_pairs:
@@ -607,10 +647,41 @@ def link(
             auto.append((x, y, s, why))
         elif d == "review":
             queue.append(QueueRow("review", x, y, s, why))
+    # a record whose title matches two records of different publisher DOIs (a ccc card "Mathematical Games", 1972, and two
+    # 1972 columns of that name) cannot tell which one it is: it joins neither
+    partners: dict[str, set[str]] = collections.defaultdict(set)
+    for x, y, _s, _why in auto:
+        partners[x].add(y)
+        partners[y].add(x)
+    ambiguous = set()
+    for x, ps in partners.items():
+        roots = {
+            cl.find(p): p for p in sorted(ps)
+        }  # partners an override or a strong id already joined count once
+        ds = [d for d in (pub_dois(p) for p in roots.values()) if d]
+        if any(not a & b for i, a in enumerate(ds) for b in ds[i + 1 :]):
+            ambiguous.add(x)
     for x, y, s, why in sorted(auto, key=lambda r: (-r[2], r[0], r[1])):
+        if x in ambiguous or y in ambiguous:
+            queue.append(
+                QueueRow(
+                    "review",
+                    x,
+                    y,
+                    s,
+                    "ambiguous: the title matches works of different DOIs",
+                )
+            )
+            continue
         if not accept(x, y, "score", s, f"score:{s:.2f}"):
             queue.append(
-                QueueRow("review", x, y, s, "cannot-link (differ) blocks the merge")
+                QueueRow(
+                    "review",
+                    x,
+                    y,
+                    s,
+                    "cannot-link (a differ line or different publisher DOIs) blocks the merge",
+                )
             )
     # pass 3: fuzzy tier
     if fuzzy:
@@ -618,7 +689,7 @@ def link(
         fz: list[tuple[str, str, float, str]] = []
         sblock: dict[str, list[str]] = collections.defaultdict(list)
         for m in ms.values():
-            if m.src == "pa" or m.withheld or not m.year:
+            if id_only(m) or m.withheld or not m.year:
                 continue
             for s in surnames(m.au):
                 sblock[s].append(m.mid)
@@ -661,6 +732,10 @@ def role_of(m: Manif) -> str:
         return "reprint"
     if m.src == "ccc":
         return "card"
+    if m.src == "missing":
+        return "stub"
+    if m.src == "fringe":
+        return "fringe"  # metadata-only neighbour: a core copy (even a ccc card) heads the work (#260)
     if m.src == "pa":
         return "webpage"
     if m.src == "oam" or m.sub == "preprint":
@@ -846,7 +921,9 @@ ROLE_RANK = {
     "preprint": 1,
     "reprint": 2,
     "card": 3,
-    "webpage": 4,
+    "fringe": 4,
+    "stub": 5,  # cited, not held: heads only a work with no held copy
+    "webpage": 6,
 }  # which copy heads a work's hit
 
 
@@ -878,8 +955,8 @@ class Membership:
         return self.work.get(rid)
 
     def rank(self, rid: str) -> int:
-        """Display preference of a copy (lower heads the work): vor, preprint, reprint, card, webpage."""
-        return ROLE_RANK.get(self.role.get(rid, ""), 5)
+        """Display preference of a copy (lower heads the work): vor, preprint, reprint, card, fringe, stub, webpage."""
+        return ROLE_RANK.get(self.role.get(rid, ""), 7)
 
     def siblings(self, rid: str) -> list[str]:
         w = self.work.get(rid)
@@ -1021,7 +1098,11 @@ def main(argv: list[str] | None = None) -> int:
         "zenodo",
         help="ask the Zenodo API for concept/version DOIs and translation twins among the index's Zenodo records",
     )
-    z.add_argument("--write", action="store_true", help="write work/lit/zenodo-links.tsv (else a dry run)")
+    z.add_argument(
+        "--write",
+        action="store_true",
+        help="write work/lit/zenodo-links.tsv (else a dry run)",
+    )
     q = sub.add_parser("queue", help="the review queue")
     q.add_argument("--kind", choices=["review", "fuzzy", "conflict", "translation"])
     q.add_argument("--n", type=int, default=20)
@@ -1050,15 +1131,32 @@ def main(argv: list[str] | None = None) -> int:
         for m in load_db(paths.data_path("unified_db")):
             dois |= {d.lower() for d in m.ids.get("doi", []) if zl.zenodo_id(d)}
         recs = zl.fetch_all([i for i in map(zl.zenodo_id, dois) if i])
-        idx = paths.ROOT / "work" / "library" / "INDEX.md"  # DOIs the library holds count as known too
-        lib = {d.lower() for d in re.findall(r"10\.5281/zenodo\.\d+", idx.read_text(encoding="utf-8"))} if idx.exists() else set()
+        idx = (
+            paths.ROOT / "work" / "library" / "INDEX.md"
+        )  # DOIs the library holds count as known too
+        lib = (
+            {
+                d.lower()
+                for d in re.findall(
+                    r"10\.5281/zenodo\.\d+", idx.read_text(encoding="utf-8")
+                )
+            }
+            if idx.exists()
+            else set()
+        )
         links = zl.derive(recs, dois | lib)
         kinds = collections.Counter(x[0] for x in links)
-        print(json.dumps({"zenodo_dois": len(dois), "records": len(recs), "links": dict(kinds)}))
+        print(
+            json.dumps(
+                {"zenodo_dois": len(dois), "records": len(recs), "links": dict(kinds)}
+            )
+        )
         if a.write:
             zl.write_links(lit / "zenodo-links.tsv", links)
         else:
-            print("dry run; --write to update work/lit/zenodo-links.tsv", file=sys.stderr)
+            print(
+                "dry run; --write to update work/lit/zenodo-links.tsv", file=sys.stderr
+            )
         return 0
     if a.cmd in ("merge", "split"):
         line = append_override(

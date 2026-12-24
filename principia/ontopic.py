@@ -4,7 +4,7 @@ citation/title or abstract after the other senses of the name are blanked out: C
 tensor/spectral theory)."""
 import re
 
-ONTOPIC = re.compile(r'collatz|3\s*[xn]\s*[+±-]\s*\d|syracuse|\bterras\b|stopping time|\bqx\s*\+', re.I)
+ONTOPIC = re.compile(r'collatz|3\s*[xn]\s*[+±-]\s*\d|syracuse|(?<![a-z])terras(?![a-z])|stopping time|\bqx\s*\+', re.I)
 # "hailstone" alone is also meteorology (ice-nucleating particles in hailstones): it counts only as the sequence/numbers
 # ("hailstone sequence"), never in a weather context; next to Collatz/Syracuse/3x+1 the other term decides.
 HAIL_SEQ = re.compile(r'hailstone[\s\-]+(?:sequences?|numbers?|maps?|functions?|problems?|conjectures?|process(?:es)?|trajector\w+|iterat\w+|orbits?)', re.I)

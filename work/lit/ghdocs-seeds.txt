@@ -1,3 +1,5 @@
 # Repos whose docs are always indexed (source `github`, principia/ghdocs.py), one OWNER/REPO per line.
 samarthpusalkar/collatz-effort  # prior art we missed (our Theorem 2 = its Theorem 24.1(a))
 plasma-ai/collatz  # Plasma AI 800-page paper + claim wiki (23 Dec); selection rule in ghdocs-overrides.json
+mfornet/antihydra-autoresearch  # Antihydra (BB(6) cryptid) research log (Dingus192, 24 Dec)
+gotrevor/collatz-cryptid  # Lean "foils": no rounding-blind argument decides Antihydra (Dingus192, 24 Dec)

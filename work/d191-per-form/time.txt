@@ -1,0 +1,1 @@
+~/.local/bin/pypy3.11 -I check.py 191 > out_check.txt 2>&1  37.27s user 0.37s system 82% cpu 45.498 total

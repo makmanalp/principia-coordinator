@@ -108,7 +108,7 @@ EXTRA_OK = {"stub_note", "doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
             "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect",
             "claim", "evidence", "problem", "published", "year", "track", "route", "work_type", "updated", "done_at", "lean_file", "outcome",
-            "tier", "fringe_of", "fringe_reason"}
+            "tier", "fringe_of", "fringe_reason", "first_seen"}
 # the corpus fringe tier (principia/fringe.py, #260): the only extra keys a `fringe` record ships, and the only source that
 # may carry the tier keys (scan() checks both)
 FRINGE_EXTRA = frozenset({"tier", "fringe_of", "fringe_reason", "doi", "arxiv", "openalex", "cited_by_count"})

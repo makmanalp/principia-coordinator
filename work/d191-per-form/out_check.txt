@@ -1,0 +1,25 @@
+A: tower identities 300 inputs; exit form + signed growth bound 975325 triples (|u|<=1500, b<=24): PASS
+C: closeness bits c(M) for M <= 35600: max over M >= 13 is 15 at M = 24727
+   J=4h, window 20L: Sep fails for h in [2, 3, 4, 5, 6, 7, 8] (2 <= h <= 6000)
+   J=4h, window 100L: Sep fails for h in [2, 3, 4, 5, 6, 7, 8] (2 <= h <= 6000)
+   J=4h, window 200L: Sep fails for h in [2, 3, 4, 5, 6, 7, 8, 9] (2 <= h <= 6000)
+   J=4h, window 400L: Sep fails for h in [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14] (2 <= h <= 6000)
+   early window (U = h^8, any M in [4h, 5h]): near-coincidences at h in []
+D: margins (C1)-(C3) at U = h^1, J = 4h: last failing h in [21, 3000) = None
+D: margins (C1)-(C3) at U = h^2, J = 4h: last failing h in [21, 3000) = None
+D: margins (C1)-(C3) at U = h^8, J = 4h: last failing h in [21, 3000) = 95
+D: margins (C1)-(C3) at U = h^64, J = 4h: last failing h in [21, 3000) = 1611
+   at U = 2^(h/16): last failing h = None
+   A = 1: max over sampled h of W - max(1, 2.41A) L = -12.26
+   A = 2: max over sampled h of W - max(1, 2.41A) L = -23.74
+   A = 4: max over sampled h of W - max(1, 2.41A) L = -36.73
+   A = 8: max over sampled h of W - max(1, 2.41A) L = -36.63
+N: |u| <= U dropped: w = 38162170516070916389043342222290, b = 3, u = 2^9 V - 2^3 w meets V at clocks (i', l) = (0, 6): rejected = True
+B: h=21 J=84 |u|<=2000 (h^2.50) D=4: {'live': 40, 'pairs': 480120, 'tie': 0, 'tie_vm1': 0, 'tie_other': 0, 'far': 0, 'pre': 0, 'early': 0, 'bad': 0, 'tried': 41}
+B: h=24 J=96 |u|<=600 (h^2.01) D=4: {'live': 60, 'pairs': 432360, 'tie': 0, 'tie_vm1': 0, 'tie_other': 0, 'far': 0, 'pre': 0, 'early': 0, 'bad': 0, 'tried': 62}
+B: h=30 J=120 |u|<=150 (h^1.47) D=5: {'live': 30, 'pairs': 108360, 'tie': 0, 'tie_vm1': 0, 'tie_other': 0, 'far': 0, 'pre': 0, 'early': 0, 'bad': 0, 'tried': 30}
+B: h=40 J=160 |u|<=40 (h^1.00) D=6: {'live': 12, 'pairs': 21384, 'tie': 0, 'tie_vm1': 0, 'tie_other': 0, 'far': 0, 'pre': 0, 'early': 0, 'bad': 0, 'tried': 13}
+B2 (non-vacuity, donors b <= h-1, so d >= 3): h=21 |u|<=300: {'live': 40, 'pairs': 504840, 'tie': 10, 'tie_vm1': 10, 'tie_other': 0, 'far': 0, 'pre': 0, 'early': 0, 'bad': 0, 'tried': 41}
+B2 (non-vacuity, donors b <= h-1, so d >= 3): h=24 |u|<=100: {'live': 40, 'pairs': 192960, 'tie': 31, 'tie_vm1': 31, 'tie_other': 0, 'far': 0, 'pre': 0, 'early': 0, 'bad': 0, 'tried': 41}
+B2 (non-vacuity, donors b <= h-1, so d >= 3): h=30 |u|<=30: {'live': 20, 'pairs': 36600, 'tie': 1, 'tie_vm1': 1, 'tie_other': 0, 'far': 0, 'pre': 0, 'early': 0, 'bad': 0, 'tried': 20}
+exit 0

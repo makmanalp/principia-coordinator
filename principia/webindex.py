@@ -26,7 +26,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from principia import unified, unified_export as X
+from principia import ontopic, unified, unified_export as X
 from principia.litkit import textfold
 
 DB_NAME = "unified_public.sqlite"
@@ -53,7 +53,7 @@ NEWEST_N = 30
 TOP_NOTES_N = 8
 TOP_N = 20
 SNIP = 160
-WEB_SCHEMA = "2"  # bump when a table or column changes (site/llms.txt documents the schema)
+WEB_SCHEMA = "3"  # bump when a table or column changes (site/llms.txt documents the schema)
 BUILDER = f"principia.webindex {WEB_SCHEMA}"
 SCHEMA_DOC = "https://makmanalp.github.io/principia-coordinator/llms.txt"
 REPO = "https://github.com/makmanalp/principia-coordinator"
@@ -84,7 +84,8 @@ _CITE = re.compile(r"^(?P<au>.*?)\s*\((?P<year>\d{4})\)\s*(?P<rest>.+)$", re.S)
 SCHEMA = """
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
 CREATE TABLE card(rid INTEGER PRIMARY KEY, cls INTEGER NOT NULL, source TEXT, kind TEXT, subkind TEXT,
-  trust TEXT, status TEXT, title TEXT, who TEXT, date TEXT, url TEXT, flags TEXT, pr REAL, snip TEXT);
+  trust TEXT, status TEXT, title TEXT, who TEXT, date TEXT, url TEXT, flags TEXT, pr REAL, snip TEXT,
+  adate TEXT, almanac_ok INTEGER NOT NULL);
 CREATE TABLE detail(rid INTEGER PRIMARY KEY, cid TEXT, body TEXT, authors TEXT, ids TEXT, tags TEXT, extra TEXT,
   external TEXT, signals TEXT, fields TEXT);
 CREATE TABLE ids(value TEXT NOT NULL, scheme TEXT NOT NULL, rid INTEGER NOT NULL, PRIMARY KEY(value, scheme, rid))
@@ -100,6 +101,7 @@ CREATE VIRTUAL TABLE fts USING fts5(title, names, body, content='', tokenize='po
 INDEXES = """
 CREATE INDEX card_new ON card(cls, date);
 CREATE INDEX card_date ON card(date);
+CREATE INDEX card_almanac ON card(adate, almanac_ok);
 """
 
 
@@ -252,6 +254,8 @@ def _links(
     for rid, r in enumerate(records, 1):
         by_cid.setdefault(r.get("cid") or r["id"], rid)
         by_cid.setdefault(r["id"], rid)
+        for a in _aliases(r):
+            by_cid.setdefault(a, rid)
     for rid, r in enumerate(
         records, 1
     ):  # then the other names: a note cites a DOI, the record's cid is its OpenAlex id
@@ -272,6 +276,40 @@ def _links(
                 edges.add((rid, link["rel"], other))
         external.append(ext)
     return sorted(edges), external
+
+
+def almanac_date(r: dict[str, Any]) -> str | None:
+    """The day the Almanac lists a record under: its own date when it names a day, else (a corpus paper, whose date is
+    a year) the day it entered the index, if that paper is from that year or the one before."""
+    date = str(r.get("date") or "")
+    if len(date) >= 10:
+        return date[:10]
+    seen = str((r.get("extra") or {}).get("first_seen") or "")[:10]
+    if len(seen) == 10 and date[:4].isdigit() and int(date[:4]) >= int(seen[:4]) - 1:
+        return seen
+    return None
+
+
+def _on_topic(r: dict[str, Any]) -> bool:
+    ex = r.get("extra") or {}
+    words = [r.get("title"), r.get("text"), *(r.get("tags") or [])]
+    words += ex.get("key_terms") or []
+    return ontopic.on_topic_text(" ".join(str(w) for w in words if w))
+
+
+def almanac_ok(
+    records: list[dict[str, Any]], edges: list[tuple[int, str, int]]
+) -> list[bool]:
+    """Per record, whether the Almanac shows it by default. A paper is shown when it names a Collatz-type term, or cites
+    or is cited by a paper that does, or a project note cites or mentions it. Other categories are never hidden here."""
+    cls = [classify(r) for r in records]
+    topic = [c == CLS["papers"] and _on_topic(r) for c, r in zip(cls, records)]
+    ok = [c != CLS["papers"] or t for c, t in zip(cls, topic)]
+    for src, _rel, dst in edges:
+        for a, b in ((src - 1, dst - 1), (dst - 1, src - 1)):
+            if topic[b] or cls[b] == CLS["notes"]:
+                ok[a] = True
+    return ok
 
 
 def related_rows(
@@ -308,16 +346,37 @@ def related_rows(
     return out
 
 
+def merged_records(snapshot: Path, man: dict[str, Any]) -> list[dict[str, Any]]:
+    """The snapshot's records, each work's copies (the works table next to it, if shipped) merged into one record
+    (unified_tables.merge_work): the same paper from ccc, the corpus and a cited stub is one card."""
+    from principia import unified_tables as T
+
+    records = list(X.read_records(str(snapshot)))
+    wpath = snapshot.with_name(T.WORKS_FILE)
+    if not wpath.is_file():
+        return records
+    want = ((man.get("tables") or {}).get("works") or {}).get("sha256")
+    if want and X.sha256_file(str(wpath)) != want:
+        raise ValueError(f"export-web refused: {wpath.name} does not match the manifest's sha256")
+    return T.collapse(records, T.read_table(wpath))
+
+
+def _aliases(r: dict[str, Any]) -> list[str]:
+    """The other names of a merged record: its members' ids and cids (unified_tables.merge_work)."""
+    return [str(x) for x in (r.get("extra") or {}).get("merged_from") or []]
+
+
 def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
     """Insert records (already in rank order) and their ids, links and neighbours."""
     edges, external = _links(records)
+    shown = almanac_ok(records, edges)
     for rid, raw in enumerate(records, 1):
         r = view(raw)
         text = r.get("text") or ""
         authors = [str(a) for a in r.get("authors") or []]
         ids = r.get("ids") or {}
         db.execute(
-            "INSERT INTO card VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO card VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 rid,
                 classify(r),
@@ -333,6 +392,8 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
                 flags_of(r),
                 _sig(r, "pagerank"),
                 " ".join(text.split())[:SNIP],
+                almanac_date(r),
+                shown[rid - 1],
             ),
         )
         # key_terms are search aids, already in the fts names column
@@ -362,6 +423,7 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
             ),
         )
         keys = {((r.get("cid") or r["id"]).lower(), "cid")}  # the permalink
+        keys |= {(a.lower(), "cid") for a in _aliases(r)}  # a merged copy's old permalink
         for scheme, vals in ids.items():
             if scheme == "github":  # a repo path: found through the title, never typed
                 continue
@@ -493,6 +555,7 @@ CARD_COLS = (
     "url",
     "flags",
     "snip",
+    "adate",
 )
 
 
@@ -561,7 +624,7 @@ def bootstrap(db: sqlite3.Connection, built: str) -> dict[str, Any]:
         ),
         "newest": _cards(
             db,
-            "WHERE cls IN (0,1) AND length(date) >= 10 AND date <= ? ORDER BY date DESC, rid LIMIT ?",
+            "WHERE cls IN (0,1) AND almanac_ok AND adate <= ? ORDER BY adate DESC, rid LIMIT ?",
             (today + "~", NEWEST_N),
         ),
         "top": _cards(
@@ -591,7 +654,7 @@ def build(
     mp = X.manifest_path(snapshot)
     man = json.loads(mp.read_text()) if mp.is_file() else {}
     X.verify_sha(snapshot, man)
-    records = sorted(X.read_records(str(snapshot)), key=_rank_key)
+    records = sorted(merged_records(snapshot, man), key=_rank_key)
     outdir.mkdir(parents=True, exist_ok=True)
     fd, tmpname = tempfile.mkstemp(dir=outdir, suffix=".tmp")
     os.close(fd)

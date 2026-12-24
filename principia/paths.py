@@ -84,6 +84,7 @@ REGISTRY = {
     "cards": ("work/result-cards/cards.jsonl", "PRINCIPIA_CARDS", "sparse", "?result cards"),
     "library": ("work/library", "PRINCIPIA_CORPUS_LIBRARY", "data", "paper library (text.txt files)"),
     "notes_cache": ("log/notes_cache", "PRINCIPIA_NOTES_CACHE", "data", "?fetched Principia notes"),
+    "oeis_bulk": ("work/data/oeis", None, "data", "?OEIS bulk files and index (./p seq fetch; CC BY-SA, never exported)"),
     "lit_cache": ("log/lit_cache", "PRINCIPIA_LIT_CACHE", "data", "?lit fetch cache"),
     "lean_cache": ("log/lean_cache", None, "data", "?fetched Lean files"),
     "note_index": ("log/note_index.json", None, "data", "?note id -> spilled page index"),

@@ -409,6 +409,10 @@
      "type": "integer",
      "description": "citation hops from the seed papers"
     },
+    "first_seen": {
+     "type": "string",
+     "description": "corpus papers: the day (YYYY-MM-DD) the paper entered the index (work/corpus/added.tsv)"
+    },
     "label": {
      "type": "string",
      "description": "Stacks tag label / atlas label"

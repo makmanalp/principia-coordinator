@@ -580,3 +580,164 @@ def test_ccc_card_with_doi_joins_by_strong_id() -> None:
         {"doi": ["10.1006/JNTH.1995.1125"]},
     )
     assert same(W.link([a, b]), a.mid, b.mid)
+
+
+# ---- Farmhand duplicates (24 Dec): one paper as ccc card, corpus record and cited stubs
+TERRAS = "A stopping time problem on the positive integers"
+
+
+def common_title_filler(n: int = 70) -> list[W.Manif]:
+    """Enough records sharing the Terras title's words that none of them is rare (document frequency > 60)."""
+    return [
+        M(
+            f"f{i:03d}",
+            f"Stopping time problem positive integers note {i}",
+            2000,
+            [f"Au{i} Fill"],
+        )
+        for i in range(n)
+    ]
+
+
+def test_terras_ccc_card_joins_corpus_and_doi_copy() -> None:
+    ccc = M("ccc:Terras1976", TERRAS, 1976, ["Riho Terras"], src="ccc")
+    cor = M(
+        "corpus:W2151214850",
+        f"Riho Terras (1976) {TERRAS}. Acta Arithmetica",
+        1976,
+        [],
+        {"doi": ["10.4064/aa-30-3-241-252"]},
+    )
+    erd = M(
+        "erd:terras",
+        TERRAS,
+        1976,
+        ["R. Terras"],
+        {"doi": ["10.4064/aa-30-3-241-252"]},
+        src="erd",
+    )
+    res = W.link([ccc, cor, erd, *common_title_filler()])
+    assert same(res, "ccc:Terras1976", "corpus:W2151214850") and same(
+        res, "ccc:Terras1976", "erd:terras"
+    )
+
+
+def test_wild_and_wooley_three_records_one_work() -> None:
+    """A short title, a ccc card (2006), an arXiv stub (2004) and a journal stub (2006): preprint vs journal is 2 years."""
+    au = ["Jeffrey C. Lagarias"]
+    ccc = M("ccc:Lagarias2006", "Wild and Wooley Numbers", 2006, au, src="ccc")
+    arx = M(
+        "missing:openalex:W4394671713",
+        "Wild and Wooley Numbers",
+        2004,
+        au,
+        {"arxiv": ["math/0411141"]},
+        src="missing",
+    )
+    jnl = M(
+        "missing:openalex:W2107593258", "Wild and Wooley Numbers", 2006, au,
+        {"doi": ["10.1080/00029890.2006.11920285", "10.2307/27641862"]}, src="missing",
+    )  # fmt: skip
+    res = W.link([ccc, arx, jnl])
+    assert len(groups(res)) == 1
+    assert (
+        res.roles["missing:openalex:W4394671713"] == "stub"
+        and res.roles["ccc:Lagarias2006"] == "card"
+    )
+
+
+def test_same_title_different_authors_do_not_merge() -> None:
+    a = M("a", "On the 3x+1 problem", 1989, ["G. Venturini"])
+    b = M("b", "On the 3x+1 problem", 1989, ["S. Kuttler"])
+    assert not same(W.link([a, b]), "a", "b")
+
+
+def test_part_one_and_two_by_one_author_do_not_merge() -> None:
+    a = M("a", 'On the "Qx+1" problem, Q odd', 1981, ["R. P. Steiner"], src="ccc")
+    b = M(
+        "b", 'On the "Qx+1" problem, Q odd II', 1981, ["R. P. Steiner"], src="missing"
+    )
+    assert not same(W.link([a, b]), "a", "b")
+
+
+def test_card_matching_two_distinct_columns_joins_neither() -> None:
+    """Gardner's monthly "Mathematical Games" columns: a ccc card cannot tell which one it is (no chaining through it)."""
+    au = ["Martin Gardner"]
+    card = M("ccc:Gardner1972", "Mathematical Games", 1972, au, src="ccc")
+    jun = M(
+        "s1",
+        "Mathematical Games",
+        1972,
+        au,
+        {"doi": ["10.1038/scientificamerican0672-114"]},
+        src="missing",
+    )
+    aug = M(
+        "s2",
+        "Mathematical Games",
+        1972,
+        au,
+        {"doi": ["10.1038/scientificamerican0872-106"]},
+        src="missing",
+    )
+    res = W.link([card, jun, aug])
+    assert len(groups(res)) == 3
+    assert any("ambiguous" in q.why for q in res.queue)
+
+
+def test_truncated_sici_doi_is_not_a_work_id() -> None:
+    """Three 1983 hail papers share the DOI stem "10.1175/1520-0469(1983)040" (cut at its "<"): not one work."""
+    d = {"doi": ["10.1175/1520-0469(1983)040"]}
+    a = M(
+        "a",
+        "Hail growth in an Oklahoma multicell storm",
+        1983,
+        ["Ziegler"],
+        d,
+        src="missing",
+    )
+    b = M(
+        "b",
+        "The influence of storm flow structure on hail growth",
+        1983,
+        ["Nelson"],
+        d,
+        src="missing",
+    )
+    assert W.doi_work("10.1175/1520-0469(1983)040") is None
+    assert not same(W.link([a, b]), "a", "b")
+
+
+def test_title_extended_by_a_subtitle_is_still_compared() -> None:
+    """Erdos-Graham 1979 has rarer subtitle words than the 1980 title it extends: the pair must still be a candidate."""
+    au = ["Paul Erdos", "R. L. Graham"]
+    t = "Old and new problems and results in combinatorial number theory"
+    a = M(
+        "ccc:EG1979",
+        t + ": van der Waerden's theorem and related topics",
+        1979,
+        au,
+        src="ccc",
+    )
+    b = M("ccc:EG1980", t, 1980, au, src="ccc")
+    assert same(W.link([a, b]), "ccc:EG1979", "ccc:EG1980")
+
+
+def test_paper_never_joins_a_repo_doc_by_title() -> None:
+    a = M("a", LONG, 2024, ["X Y"])
+    b = M("github:x/README.md", LONG, 2024, ["X Y"], src="github", sub="repo-doc")
+    c = M("pa:page", LONG, 2024, ["X Y"], src="pa", sub="webpage")
+    res = W.link([a, b, c])
+    assert len(groups(res)) == 3
+
+
+def test_core_card_heads_a_work_over_its_fringe_copy() -> None:
+    """Baker 1966: the ccc card and the fringe copy are one work (same DOI); the core card heads it, so a Collatz query's
+    top 10 shows no fringe record (eval row local:8590824ca1 broke when the fringe copy headed, 24 Dec)."""
+    card = M("ccc:Baker1966", "Linear forms in the logarithms of algebraic numbers", 1966, ["A. Baker"], {"doi": ["10.1112/s0025579300003971"]}, src="ccc")
+    fr = M("fringe:W2169851573", "Linear forms in the logarithms of algebraic numbers", 1966, ["Alan Baker"], {"doi": ["10.1112/s0025579300003971"]}, src="fringe")
+    res = W.link([card, fr])
+    assert same(res, "ccc:Baker1966", "fringe:W2169851573")
+    rows, _ = W.assign(res, [], {}, T0)
+    mem = W.Membership(rows)
+    assert mem.rank("ccc:Baker1966") < mem.rank("fringe:W2169851573")

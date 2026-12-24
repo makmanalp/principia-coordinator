@@ -134,6 +134,8 @@ def _check_columns(db, d, boot):
             "flags",
             "pr",
             "snip",
+            "adate",
+            "almanac_ok",
         ],
         "detail": [
             "rid",
@@ -337,6 +339,7 @@ def test_query_js_folds_like_the_index(tmp_path):
         "          q.writeState(q.readState('', '', ['papers']), ['papers']), q.writeState(q.readState('search', '?q=x&in=papers', ['papers']), ['papers']),\n"
         "          q.writeState(q.readState('almanac', '?db=%2Fout%2Fx.sqlite&show=papers,lean&q=dropped', ['papers']), ['papers']),\n"
         "          q.writeState(q.readState('record', '?id=openalex:W1&q=terras', ['papers']), ['papers']),\n"
+        "          q.writeState(q.readState('almanac', '?all=1', ['papers']), ['papers']),\n"
         "          q.writeState(q.readState('record', '?id=doi:10.1/x', ['papers']), ['papers'], 'path'),\n"
         "          q.writeState(q.readState('about', '?q=x&in=notes', ['papers']), ['papers'])],\n"
         "  pages: ['record/openalex:W7223548752?opt=3', 'record/?id=openalex:W7223548752', 'search/?q=x', 'about/', 'index.html', 'nope/', 'search/x'].map(q.locate),\n"
@@ -393,6 +396,7 @@ def test_query_js_folds_like_the_index(tmp_path):
         "search/?q=x",
         "almanac/?show=papers,lean&db=/out/x.sqlite",
         "record/?id=openalex:W1&q=terras",
+        "almanac/?all=1",
         "record/doi:10.1%2Fx",  # path style (config RECORD_URL_STYLE)
         "about/",
     ]
@@ -500,6 +504,71 @@ def test_top_notes_rank_by_people_not_volume():
     db.close()
 
 
+def _paper(key, title, **kw):
+    return {
+        "id": key,
+        "cid": key,
+        "source": key.split(":")[0],
+        "kind": "work",
+        "subkind": "paper",
+        "status": "n/a",
+        "title": title,
+        "date": "2026-12-19",
+        **kw,
+    }
+
+
+def test_almanac_floor_hides_off_topic_manuscripts():
+    """24 Dec (#566): the live Almanac opened with AI manuscripts on other problems (Tate-Shafarevich, BSD, Beal)."""
+    off = [
+        _paper(f"oam:{i}", t, trust="ai-written", subkind="manuscript")
+        for i, t in enumerate(
+            (
+                "Finiteness of Tate Shafarevich groups of abelian varieties over number fields",
+                "On the Birch and Swinnerton Dyer Conjecture for elliptic curves over Q",
+                "Beals conjecture for exponents at least three",
+                "The Erdos Mollin Walsh conjecture on consecutive powerful numbers",
+            )
+        )
+    ]
+    keep = [
+        _paper("corpus:terras", "A stopping time problem on the positive integers"),
+        _paper("corpus:lagarias", "The 3x+1 problem and its generalizations"),
+        _paper("corpus:new", "Source rigidity in Collatz dynamics"),
+        # \bterras\b missed the name followed by a Japanese particle (found on the live corpus, 24 Dec)
+        _paper("corpus:ja", "Terrasの係数停止回数問題に関する研究ノート"),
+        _paper(
+            "corpus:cited",
+            "Linear forms in two logarithms",
+            links=[{"rel": "cites", "target": "corpus:lagarias"}],
+        ),
+        _paper("corpus:noted", "A density theorem for S-units"),
+    ]
+    note = {**NOTE, "links": [{"rel": "mentions", "target": "corpus:noted"}]}
+    db = sqlite3.connect(":memory:")
+    db.executescript(webindex.SCHEMA)
+    webindex.fill(db, off + keep + [note])
+    shown = dict(db.execute("SELECT title, almanac_ok FROM card"))
+    assert [shown[r["title"]] for r in off] == [0, 0, 0, 0]
+    assert [shown[r["title"]] for r in keep] == [1] * len(keep)
+    assert shown[note["title"]] == 1
+    boot = webindex.bootstrap(db, "2026-12-24T00:00:00Z")
+    assert {c["title"] for c in boot["newest"]} == {r["title"] for r in [*keep, note]}
+    db.close()
+
+
+def test_almanac_lists_year_only_papers_by_the_day_they_entered():
+    """24 Dec (#566): corpus papers carry only a year, so none ever appeared; the newest paper was an AI manuscript."""
+    day = webindex.almanac_date
+    seen = {"first_seen": "2026-12-23"}
+    assert day({"date": "2026", "extra": seen}) == "2026-12-23"
+    assert day({"date": "2025", "extra": seen}) == "2026-12-23"
+    assert day({"date": "1976", "extra": seen}) is None  # an old paper added late is not new
+    assert day({"date": "2026"}) is None
+    assert day({"date": "2026-12-19", "extra": seen}) == "2026-12-19"
+    assert "first_seen" in unified_export.EXTRA_OK
+
+
 def test_page_stubs_match_the_shell():
     """Every page path is a committed copy of site/index.html (static host, HTTP 200); stale copies fail here."""
     from tools import farmhand_pages
@@ -513,3 +582,135 @@ def test_page_stubs_match_the_shell():
         )
         assert '<base href="../">' in stub
     assert "base-uri 'self'" in shell and '<base href="./">' in shell
+
+
+# ---- one card per work (Farmhand, 24 Dec): the works table next to the snapshot merges a paper's copies
+CARD = {
+    "id": "ccc:Terras1976",
+    "cid": "ccc:Terras1976",
+    "source": "ccc",
+    "kind": "work",
+    "subkind": "paper",
+    "trust": "curated",
+    "status": "n/a",
+    "title": "A stopping time problem on the positive integers",
+    "date": "1976",
+    "authors": ["Riho Terras"],
+    "tags": ["ccchallenge"],
+}
+STUB = {
+    "id": "missing:openalex:W9",
+    "cid": "openalex:W9",
+    "source": "missing",
+    "kind": "work",
+    "subkind": "paper",
+    "trust": "unreviewed",
+    "status": "missing",
+    "title": "Wild and Wooley Numbers",
+    "date": "2004",
+    "authors": ["Jeffrey C. Lagarias"],
+    "url": "http://arxiv.org/abs/math/0411141",
+    "ids": {"arxiv": ["math/0411141"], "openalex": ["W9"]},
+    "tags": ["missing"],
+    "stub": True,
+}
+WW_CARD = {**CARD, "id": "ccc:Lagarias2006", "cid": "ccc:Lagarias2006", "title": "Wild and Wooley Numbers",
+           "date": "2006", "authors": ["Jeffrey C. Lagarias"]}  # fmt: skip
+CITER = {**NOTE, "id": "notes:n-aaaaaaaaaa", "cid": "principia:note:n-aaaaaaaaaa",
+         "links": [{"rel": "cites", "target": "ccc:Terras1976"}]}  # fmt: skip
+
+
+def works_table(folder, rows):
+    from principia import unified_tables as T
+
+    p = folder / T.WORKS_FILE
+    with gzip.open(p, "wt", encoding="utf-8") as f:
+        for r in rows:
+            f.write(json.dumps(r) + "\n")
+    return p
+
+
+def test_one_card_per_work_with_the_partner_link(tmp_path):
+    snap = snapshot(tmp_path, [CARD, PAPER, STUB, WW_CARD, CITER])
+    works_table(tmp_path, [
+        {"id": "work:t", "title": "x", "n_members": 2, "members": [{"id": "corpus:terras"}, {"id": "ccc:Terras1976"}]},
+        {"id": "work:w", "title": "x", "n_members": 2, "members": [{"id": "ccc:Lagarias2006"}, {"id": "missing:openalex:W9"}]},
+    ])  # fmt: skip
+    webindex.build(snap, tmp_path / "w", log=lambda _m: None)
+    with contextlib.closing(sqlite3.connect(tmp_path / "w" / webindex.DB_NAME)) as db:
+        cards = db.execute(
+            "SELECT rid, source, title, url, trust, status FROM card WHERE cls=0"
+        ).fetchall()
+        assert len(cards) == 2  # Terras: corpus + ccc; Wild and Wooley: ccc card + stub
+        by = {c[1]: c for c in cards}
+        assert by["corpus"][4] == "refereed"
+        ww = by["ccc"]
+        assert (
+            ww[2] == "Wild and Wooley Numbers"
+            and ww[3] == "http://arxiv.org/abs/math/0411141"
+        )
+        assert (
+            ww[4] == "curated" and ww[5] == "n/a"
+        )  # held card's status, not the stub's "missing"
+        extra = json.loads(
+            db.execute(
+                "SELECT extra FROM detail WHERE rid=?", (by["corpus"][0],)
+            ).fetchone()[0]
+        )
+        assert extra["merged_from"] == ["ccc:Terras1976"]
+        look = "SELECT rid FROM ids WHERE value=? AND scheme='cid'"
+        assert db.execute(look, ("ccc:terras1976",)).fetchone() == (
+            by["corpus"][0],
+        )  # old permalink resolves
+        citer = db.execute(
+            "SELECT rid FROM card WHERE title=?", (CITER["title"],)
+        ).fetchall()
+        assert db.execute(
+            "SELECT other FROM outl WHERE rid=?", citer[0]
+        ).fetchall() == [(by["corpus"][0],)]
+
+
+def test_merge_work_rules():
+    from principia import unified_tables as T
+
+    m = T.merge_work([WW_CARD, STUB])
+    assert (
+        m["id"] == "ccc:Lagarias2006"
+        and m["trust"] == "curated"
+        and m["status"] == "n/a"
+    )
+    assert m["ids"] == {"arxiv": ["math/0411141"], "openalex": ["W9"]}
+    assert m["tags"] == [
+        "ccchallenge"
+    ]  # the stub's "missing" tag does not follow a held work
+    assert m["extra"]["merged_from"] == ["missing:openalex:W9", "openalex:W9"]
+    only_stubs = T.merge_work(
+        [
+            STUB,
+            {**STUB, "id": "missing:doi:x", "cid": "doi:x", "status": "missing-closed"},
+        ]
+    )
+    assert only_stubs["status"] == "missing" and only_stubs["tags"] == [
+        "missing"
+    ]  # no member held
+    assert T.merge_work([PAPER]) is PAPER
+    assert T.head_key(PAPER, 0) < T.head_key(CARD, 3) and T.head_key(
+        STUB, 4
+    ) > T.head_key(CARD, 3)
+
+
+def test_merged_corpus_head_keeps_its_clean_title(tmp_path):
+    """A corpus head stores authors inside its citation title; the ccc card's authors must not stop the split (24 Dec)."""
+    cite = {
+        **PAPER,
+        "authors": [],
+        "title": "Riho Terras (1976) A stopping time problem on the positive integers. Acta Arithmetica",
+    }
+    snap = snapshot(tmp_path, [cite, CARD])
+    works_table(tmp_path, [{"id": "work:t", "title": "x", "n_members": 2,
+                            "members": [{"id": "corpus:terras"}, {"id": "ccc:Terras1976"}]}])  # fmt: skip
+    webindex.build(snap, tmp_path / "w", log=lambda _m: None)
+    with contextlib.closing(sqlite3.connect(tmp_path / "w" / webindex.DB_NAME)) as db:
+        assert db.execute("SELECT title, who FROM card").fetchall() == [
+            ("A stopping time problem on the positive integers", "Riho Terras")
+        ]

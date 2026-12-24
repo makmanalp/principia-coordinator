@@ -17,6 +17,21 @@ def _rows(path, key="rows"):
         return None
 
 
+def _added(path):
+    """added.tsv: key (DOI, arXiv id, OpenAlex id, ...) -> the day it first entered the corpus."""
+    out = {}
+    try:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                k, _, day = line.strip().partition("\t")
+                if k and day:
+                    k = k.lower().removeprefix("doi:")
+                    out[k] = min(day, out.get(k, day))
+    except OSError:
+        pass
+    return out
+
+
 def _jsonl(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -43,8 +58,11 @@ class Corpus(_Synced):
 
     def records(self):
         from principia import corpus, credibility
+        added = _added(corpus.corpus_file("added.tsv"))
         for r in _jsonl(corpus.index_path()):
             ids = r.get("ids") or {}
+            keys = [str(k).lower().removeprefix("doi:") for k in (r.get("key"), ids.get("doi"), ids.get("arxiv"), ids.get("oa"), ids.get("openalex")) if k]
+            first = min((added[k] for k in keys if k in added), default=None)
             # OpenAlex calls figshare/OSF/Zenodo/institutional repositories "sources": a deposit there is not refereed
             refereed = r.get("refereed") == "y" and credibility.venue_class(
                 ids.get("doi") or "", credibility.venue_of(r.get("citation") or "")) != "repository"
@@ -61,6 +79,7 @@ class Corpus(_Synced):
                          extra={"doi": ids.get("doi"), "arxiv": ids.get("arxiv"), "openalex": ids.get("oa"),
                                 "has_fulltext": r.get("fulltext") == "y", "library_key": r.get("library_key"),
                                 "cited_by_count": r.get("cited_by_count"), "n_statements": len(sts), "hop": r.get("hop"),
+                                **({"first_seen": first} if first else {}),
                                 **({"provenance": r["provenance"]} if r.get("provenance") else {})})
             for i, s in enumerate(sts):
                 if corpus.junk_statement(s.get("text")):

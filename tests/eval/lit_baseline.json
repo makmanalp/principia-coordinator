@@ -476,6 +476,11 @@
 "scope": "local",
 "query": "simple polytopes whose graph diameter grows superpolynomially"
 },
+"local:4501cb10e5": {
+"rank": 1,
+"scope": "local",
+"query": "Wild and Wooley Numbers Lagarias"
+},
 "local:49d391bd6b": {
 "rank": 1,
 "scope": "local",
@@ -830,6 +835,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Kakutani's problem solved"
+},
+"local:b80278215b": {
+"rank": 1,
+"scope": "local",
+"query": "Terras A stopping time problem on the positive integers"
 },
 "local:ba179e728d": {
 "rank": 1,

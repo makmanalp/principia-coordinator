@@ -308,7 +308,11 @@ axes: work/lit-design/RECORDS.md. When it is built, `lit local`, `lit corpus`, `
   headed by the best copy (version of record, preprint, reprint, card), the others under `also:` (`--json`: `work`, `also`).
   Claims, retractions and paper signals merge at work level. A `differ` judged in `work/lit/works-overrides.txt` keeps two
   hits. A live hit joins its work through its DOI/arXiv/OpenAlex id (xref); titles only for live hits with no id.
-  `leans-on` and `--expand` walk one node per work.
+  `leans-on` and `--expand` walk one node per work. The ledger also holds the cited-not-held stubs (`missing:`, role
+  `stub`), so the web page (`webindex`, from the snapshot's works table) shows one card per work (`unified_tables.merge_work`:
+  ids, links and tags united, best trust, `extra.merged_from` keeps the members' ids). Only papers join by title (same
+  normalised title, author surname, year within 2 for an exact title); webpages join by id only, repo docs never. Rebuild
+  with `./p lit works build --write`.
 - **Full-proof claims** (`principia/credibility.py`): a title or abstract claiming to prove/disprove/solve Collatz is
   flagged whatever its tier (hedges such as "towards", "almost all", "partial", "critique" exempt) and scores x0.6; the
   flag spreads to its same_as twins and its numbered statements. A claim-shaped query ("proof of the Collatz

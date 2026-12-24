@@ -86,6 +86,11 @@ _LEGACY: list[tuple[str, str, str]] = [
         "./p corpus refresh --dry-run",
     ),
     ("prior", "rank local-corpus papers against a note's claims", "./p prior n-abc123"),
+    (
+        "seq",
+        "identify an integer sequence in OEIS: find | fetch",
+        "./p seq find 1,2,4,8,16,31 --transforms",
+    ),
     ("flags", "every PRINCIPIA_* flag: value, decision, evidence", "./p flags"),
     (
         "rosetta",
