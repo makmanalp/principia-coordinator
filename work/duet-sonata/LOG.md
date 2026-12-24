@@ -143,3 +143,10 @@ Timing by the clock (start 08:45 UTC): digest 1 at 0:25, digest 2 at 0:40, note 
     g(y/2) = g(y) for y <= 1 for the real density g (bounded, max 0.33, tail 1.87/y^2, Computed). Hoped: nu is singular
     with a logarithmic blow-up, full dimension. Also: h_k(m, m) = sum of g(n) over depth-k Syracuse predecessors of odd m.
     My own earlier belief (a.c. joint law) was wrong; note 1 did not claim it.
+20. Addendum to n-3727410b08 (errata 2 and 3; the first was cut at ~1900 characters, the second restores the end).
+    Proved: nu is of pure type; if absolutely continuous it is c·vol on a tile Omega = ⊔ g_a(Omega) (reverse chain:
+    h never increases along a stationary sequence, so one preimage carries everything); then h_k <= c and Omega is
+    disjoint from 4·Omega + 1. So singular <=> M_k unbounded. Data: M_13..M_15 = 1.000, 1.068, 1.123 (880 points);
+    at the false preimage 4·zeta + 1 the mean of h_k is 0.108 -> 0.082 (k = 2..10) while the median -> 0.002 (tile5.py).
+    Tried and failed to prove non-tiling: Omega/2 ⊂ Omega, W = g_1(Omega) wandering under halving, fibre inequalities
+    sum_j g_W(4^j y) <= c/3; none contradicts the computed g. Lesson: keep each erratum under 1900 characters.
