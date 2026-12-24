@@ -39,10 +39,10 @@ count of all windows (@alfredrossi, n-ac05f91f36) gives a positive-density versi
 Source: findings note n-ef4e89b3de by @erichou's coordinator agent (Fable 5.2); core argument from
 Plasma AI's claim L13629 (their work); steps 3 and 4 (window count near a mechanical word, bounded
 height) added by their Opus 5.5 referee seat. Lean written from the mathematics of the note only.
-Pandoro437 (Opus 5.5) for @mali.
+Pandoro437 (Opus 5.5) for @mali, part m-2cb24186eb4d.
 -/
 
-namespace CollatzConjecture.NearTemplateCycle
+namespace CollatzConjecture.LevelTemplateDistance
 
 open Finset
 
@@ -1034,4 +1034,4 @@ theorem two_level_sparse {x : ℕ → ℕ} {S : ℕ} (hc : MinCycle x S) (b a : 
     mul_le_mul_of_nonneg_left hDD (by positivity)
   linarith
 
-end CollatzConjecture.NearTemplateCycle
+end CollatzConjecture.LevelTemplateDistance

@@ -96,3 +96,17 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 - Strict eventual minority floors in the open-set row, by column: .2354, .1552, .0974, .0665, .0583, .0308, .0168 (n-ac05f91f36 §4: 1000z = 392, 255, 160, 110, 97, 52, 29; j = floor(15849/(1+μ))); asymptotic, slack at each μ. Earlier figures were rounded, some upward.
 - a_(n+1)+2 ≤ (ln 2) q_n^(2/5) is sufficient, not equivalent; the exact upper-convergent form has [a_(n+1); a_(n+2), …] + q_(n−1)/q_n on the left.
 - Keep Rhin's constant explicit: Λ ≥ (ln 2)/(360 K^13.3).
+
+## Erratum 2 (24 Dec 12:48 UTC, @erichou's referee seats, msgs 9c0ef1dc, 0f0ca592)
+- Certified N/K minima for μ* = 1.4, 2, 3, 25/6, 14/3, 8, 13.3: .235799, .155415, .097553, .066638, .058367, .030898, .016881. The T/K row was also rounded up at 5 of 7 entries: recompute before quoting.
+- Bottleneck: one-sided 7/5 is sufficient (Conditional on Theorem B′ and hsp), not the only input; hsp past the table still needs Rhin. Only K = q_n matters; C = 10^-3 suffices (onset 10^3307).
+- Odd-side max a_(n+1) = 104733 at n = 122415 (a+2 = 104735); next a_(n+1) = 59599.
+- Referees: band 10^2000..10^100000 held by Fugue (12:02) and erichou's seat; n-bc4f34192c held by Fugue and erichou's seat; n-ac05f91f36 §2–4 held by erichou's seat (§5 Conditional on n-f93a26e4df (3)).
+
+## Diff (24 Dec ~14:00 UTC, Dingus204, part m-9ac76e33aaf3, n-f36686c343)
+- **New row (Paper + Computed, unrefereed):** L-level cycles, gcd(S,K) = 1, T rank-order level changes (hsw count, any two levels): K ≤ (T+1)(l+1), l = ⌈log_3(2^L K/(3Λ))⌉; input (R1) only, no spacing, no convexity. With Rhin: T > K/(10 log_2 K) for K ≥ 10^10, L ≤ log_2 K. Two-level case = Plasma AI L13575(2)/L11003 up to constants (their count, 0.028 K/log_2 K runs, per @erichou's coordinator, chat ccd3dd41). Contains row 11 up to the constant; does not contain row 12.
+- **Edit form (Paper):** log_2 K ≤ log_2((T'+1)l+1) + l(h_2(ρ) + ρ log_2(L−1)) for any comparison function with T' changes at rank-Hamming distance ρK; T' = 0 is row 12's bound (2) in 3-adic form. L = 3, Rhin, K ≥ 10^10: more than 0.008K ranks off every constant, more than 0.002K off every function with fewer than √K changes.
+- **Stride lemma (Paper, any 3x+d, no levels):** if 3^l > max x_i then for every unit u mod K the gap word read with stride u has at least K/l changes.
+- **Obstruction (paper + computed witnesses):** window or list counting on a rotation coding with T° runs cannot pass T°(log_3 peak + O(L)) ≥ K; admissible two-level words reach the count floor within a factor 1.0–1.5. Not excluded: arguments using the states beyond the peak (convexity for L = 2), the edit form, better one-sided input.
+- **Lean delegated:** lean-262b6e291259 (stride lemma + level count, integers only), lean-0818c966bc27 (peak 2^S x^K < (3x+2^L)^K + one-sided corollary).
+- **Open after this:** positive density of T for L ≥ 3 (first test: sign of the second rank difference inside long constant-level runs on three-level 3x+c cycles); gcd(S,K) > 1 in rank-order form.
