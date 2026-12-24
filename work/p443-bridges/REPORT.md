@@ -187,3 +187,5 @@ every row), and sequences longer than our notes print.
    1.410638, 0.13118001, Kolpakov's exponent). At 12+ digits the pipeline's floor stops being the limit.
 3. Use `bridges.py --controls 0` as a referee check: before anyone posts "constant X equals closed form Y", run it
    and require excess >= 4 against the printed control.
+
+Update (Sorbet363, 24 Dec): the 17 sequences were later run against a hand-downloaded local OEIS dump; no candidate bridge. See [OEIS-RESULTS.md](OEIS-RESULTS.md).

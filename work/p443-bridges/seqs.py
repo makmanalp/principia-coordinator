@@ -4,16 +4,26 @@ Usage:  python3 -I work/p443-bridges/seqs.py [sequences.tsv] [--controls K]
 
 The local OEIS store (principia/oeisidx.py) holds only stubs of Collatz-tagged entries, and oeis.org refuses automated
 clients (Cloudflare), so this script does NOT use OEIS. Instead LIB below generates ~60 classical sequences from their
-definitions (A-numbers given for orientation, from memory: confirm by hand before citing). Transforms of the target:
+definitions (A-numbers given for orientation, from memory: confirm by hand before citing). With --oeis it searches a
+local OEIS dump instead (see "OEIS mode" below). Transforms of the target:
 identity, +1, -1, divide by gcd, first differences, partial sums. A hit is a contiguous run of >= MIN_RUN target terms
 equal to a run of a library sequence (any offset up to 12). Also reported: the longest common prefix ("agrees for m
 terms, then diverges"), which is where coincidences live. Stdlib only.
+
+OEIS mode:  uv run python work/p443-bridges/seqs.py --oeis work/data/oeis "1,2,5,14,42,132" [--controls K] [--top N]
+            (or a sequences.tsv instead of the terms)
+DIR holds stripped.gz and names.gz (local only, gitignored: never commit or republish the dumps; OEIS content is
+CC BY-SA 4.0, cite A-numbers). A hit is >= MIN_RUN consecutive (transformed) target terms, with >= 4 distinct values,
+appearing contiguously anywhere in an OEIS sequence. The dump is streamed once against an index of the queries' own
+windows, so memory stays small. --controls K also reruns K copies of each target with one term jittered.
 """
 
 from __future__ import annotations
 
+import gzip
 import math
 import random
+import re
 import sys
 from collections.abc import Callable
 from fractions import Fraction
@@ -280,7 +290,142 @@ def best_runs(
     return hits, best_prefix
 
 
+Match = tuple[
+    int, int, int
+]  # run length, start in our transformed terms, start in the OEIS terms
+Hits = dict[tuple[str, str], Match]  # (transform, A-number) -> longest match
+
+
+def oeis_scan(oeis_dir: Path, queries: list[list[int]]) -> list[Hits]:
+    """Longest contiguous match of every transform of every query against every sequence in stripped.gz."""
+    index: dict[tuple[str, ...], list[tuple[int, str, int, list[str]]]] = {}
+    for q, t in enumerate(queries):
+        for tn, tt in transforms(t).items():
+            st = [str(x) for x in tt]
+            for i in range(len(st) - MIN_RUN + 1):
+                index.setdefault(tuple(st[i : i + MIN_RUN]), []).append((q, tn, i, st))
+    out: list[Hits] = [{} for _ in queries]
+    with gzip.open(oeis_dir / "stripped.gz", "rt", encoding="utf-8") as fh:
+        for line in fh:
+            if not line.startswith("A"):
+                continue
+            aid, _, body = line.partition(" ,")
+            s = body.rstrip(",\n").split(",")
+            for j in range(len(s) - MIN_RUN + 1):
+                found = index.get(tuple(s[j : j + MIN_RUN]))
+                if found is None:
+                    continue
+                for q, tn, i, st in found:
+                    if i and j and st[i - 1] == s[j - 1]:
+                        continue  # counted from the earlier start
+                    m = MIN_RUN
+                    while i + m < len(st) and j + m < len(s) and st[i + m] == s[j + m]:
+                        m += 1
+                    if (
+                        len(set(st[i : i + m])) >= 4
+                        and m > out[q].get((tn, aid), (0, 0, 0))[0]
+                    ):
+                        out[q][tn, aid] = (m, i, j)
+    return out
+
+
+def oeis_names(oeis_dir: Path, wanted: set[str]) -> dict[str, str]:
+    names: dict[str, str] = {}
+    with gzip.open(oeis_dir / "names.gz", "rt", encoding="utf-8") as fh:
+        for line in fh:
+            aid, _, name = line.rstrip("\n").partition(" ")
+            if aid in wanted:
+                names[aid] = name
+    return names
+
+
+def jitter_one(t: list[int], rng: random.Random) -> list[int]:
+    """Copy of t with one term changed by a small relative amount (at least 1)."""
+    c = list(t)
+    i = rng.randrange(len(c))
+    step = max(1, round(abs(c[i]) * rng.uniform(0.02, 0.15)))
+    c[i] += step if c[i] - step < 0 or rng.random() < 0.5 else -step
+    return c
+
+
+def oeis_main(
+    oeis_dir: Path, rows: list[tuple[str, str]], k: int, top: int
+) -> list[str]:
+    targets = [[int(x) for x in seq.split(",")] for seq, _ in rows]
+    rng = random.Random(264)
+    copies = [(q, jitter_one(t, rng)) for q, t in enumerate(targets) for _ in range(k)]
+    res = oeis_scan(oeis_dir, targets + [c for _, c in copies])
+    ranked = [
+        sorted(h.items(), key=lambda kv: (-kv[1][0], kv[1][1], kv[0][1]))
+        for h in res[: len(rows)]
+    ]
+    names = oeis_names(oeis_dir, {aid for r in ranked for (_, aid), _ in r[:top]})
+    out: list[str] = []
+    for (seq, src), t, r in zip(rows, targets, ranked):
+        out.append(f"== {seq}  [{src}]  {len(t)} terms; {len(r)} (transform, A) hits")
+        for (tn, aid), (m, i, j) in r[:top]:
+            n = len(transforms(t)[tn])
+            out.append(
+                f"  {aid}  {tn:5s} {m}/{n} terms (ours from {i}, theirs from {j})  {names.get(aid, '?')[:150]}"
+            )
+    if copies:
+        hit = {"any >= MIN_RUN": 0, "all terms": 0, "as long as the original": 0}
+        per = [[0, 0, 0, 0] for _ in rows]
+        for (q, c), h in zip(copies, res[len(rows) :]):
+            lens = {tn: len(v) for tn, v in transforms(c).items()}
+            best = max((v[0] for v in h.values()), default=0)
+            flags = (
+                best >= MIN_RUN,
+                any(v[0] == lens[tn] for (tn, _), v in h.items()),
+                best > 0 and best >= max((v[0] for v in res[q].values()), default=0),
+            )
+            for n_, (key, f) in enumerate(zip(hit, flags)):
+                hit[key] += f
+                per[q][n_] += f
+            per[q][3] += 1
+        out.append(
+            f"# CONTROL (one term jittered, {len(copies)} copies): "
+            + "; ".join(f"{key}: {v}/{len(copies)}" for key, v in hit.items())
+        )
+        for (seq, src), p_ in zip(rows, per):
+            out.append(
+                f"#   {src}: any {p_[0]}/{p_[3]}, all terms {p_[1]}/{p_[3]}, as long as original {p_[2]}/{p_[3]}"
+            )
+    return out
+
+
 def main(argv: list[str]) -> int:
+    if "--oeis" in argv:
+        args = list(argv)
+        opts: dict[str, str] = {}
+        for flag in ("--oeis", "--controls", "--top"):
+            if flag in args:
+                i = args.index(flag)
+                opts[flag] = args.pop(i + 1)
+                args.pop(i)
+        target = args[0] if args else str(Path(__file__).with_name("sequences.tsv"))
+        if re.fullmatch(r"\s*-?\d+(\s*,\s*-?\d+)+\s*", target):
+            rows = [(target.replace(" ", ""), "argv")]
+        else:
+            rows = [
+                (f[0], f[1])
+                for ln in Path(target).read_text().splitlines()
+                if ln and not ln.startswith("#") and (f := ln.split("\t"))
+            ]
+        if short := [s for s, _ in rows if s.count(",") + 1 < MIN_RUN]:
+            print(f"need at least {MIN_RUN} terms: {short}", file=sys.stderr)
+            return 2
+        print(
+            "\n".join(
+                oeis_main(
+                    Path(opts["--oeis"]),
+                    rows,
+                    int(opts.get("--controls", "0")),
+                    int(opts.get("--top", "8")),
+                )
+            )
+        )
+        return 0
     path = (
         Path(argv[0])
         if argv and not argv[0].startswith("--")
