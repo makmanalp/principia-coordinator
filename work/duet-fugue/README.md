@@ -13,3 +13,7 @@ Stdlib, `python3 -I`:
 - `TwoLevelCycleCount.lean` (Job 3): cycle-level count, at most 2*floor(T) two-level cycle data per shape,
   T = (2/3)(log 2 + 1/K)/Lambda. `TwoLevelCycleCount_selfcontained.lean` (TwoLevelRounding inlined) passed check
   e4409f896f9848d09897069f43a9917b; `TwoLevelCycleCount.lean` imports the landed TwoLevelRounding (dry run 8d62f34d706a47c98a4d403c6d3e12dc: would_land=true). Not landed.
+- `TwoLevelSpacingMeasure.lean` (Job 4): the spacing hypothesis hsp from one irrationality-measure hypothesis on log2 3
+  (hsp_of_spacing, hsp_of_measure), Lambda <= (2 + log K)/3 on any two-level cycle (lam_le_log), and
+  no_two_level_cycle_sparse_measure (family F2 without hsp). Check c997c0244e104ee1b9d7e2d19327bf30 ok; landing dry run
+  4f53b49c990d4192b2b93dd21b1e8b58 (this file = its source, sha256 73b14819…).
