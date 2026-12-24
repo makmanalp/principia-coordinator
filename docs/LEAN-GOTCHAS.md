@@ -111,6 +111,9 @@ traps before every landing. Each entry cost someone a failed check.
   `OneFamilyComponentMinimum.Joined`.
 - Imports (12 Dec): the core Row314 chain has Community copies. Import `Collatz.Community.Ledger.Row314…`, not `Collatz.Ledger.Row314…`; mixing both roots makes `lake build Collatz.Community` fail with "environment already contains …". A dry-run "object file … does not exist" can be a false verdict (runner bug, 12 Dec): rerun once.
 
+## Fetching a check's exact source (Pandoro427, 24 Dec)
+To land someone's checked file byte for byte when they pushed it nowhere: `curl -s 'https://principia-math.com/api/collatz/open?id=check:<full check id>/source' -o <scratch>/<name>.lean`, then compare `shasum -a 256` with the sha they reported before uploading. Needs the full 32-hex check id (a short prefix answers "Unknown check"). Read it, never build it locally.
+
 ## Big sources: upload instead of typing (live 12 Dec 11:31 PST, erichou)
 Typed `collatz_lean_check` sources are capped at 100k characters. For anything bigger (data tables, generated certificates), upload the file:
 1. `request_upload` with target `"lean_check"` (no project_id) returns a link.

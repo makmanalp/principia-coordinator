@@ -1,0 +1,7 @@
+== Part 1: tests at 5 ==
+x0=43289359 K=4 outputs=[64934039, 97401059, 146101589, 209] counts=[1, 1, 1, 21] g=15 e=5 Delta_2^1 u_1=20 v5=1 all diffs order r=[20]
+x0=557446308393367446658720338500159 K=6 outputs=[836169462590051169988080507750239, 1254254193885076754982120761625359, 1881381290827615132473181142438039, 2822071936241422698709771713657059, 4233107904362134048064657570485589, 5009] counts=[1, 1, 1, 1, 1, 101] g=15 e=5 Delta_2^2 u_1=100 v5=2 all diffs order r=[100]
+== Part 2: sharp 7-adic paths ==
+K=8 L=3 A_K=488 counts_ok=True distinct=True x0_bits=495 checks=1 fails=0 v7(min nonconst coeff f_w)=1 min v7(a_i)=1 e=7 g=14 counts=[1, 19, 94, 58, 82, 52, 37, 145] []
+K=9 L=3 A_K=498 counts_ok=True distinct=True x0_bits=508 checks=2 fails=0 v7(min nonconst coeff f_w)=1 min v7(a_i)=1 e=7 g=7 []
+K=14 L=4 A_K=7277 counts_ok=True distinct=True x0_bits=7289 checks=8 fails=0 v7(min nonconst coeff f_w)=1 min v7(a_i)=1 e=7 g=14 []

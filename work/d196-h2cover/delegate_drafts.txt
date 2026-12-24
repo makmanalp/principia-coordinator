@@ -1,0 +1,26 @@
+TITLE: H2PointwisePrice: an affordable aligned H2 donor is at most its owner (two alignments)
+WORK_TYPE: other
+STATEMENT:
+With T = the ledger's shortcut map `shortcutStep` (n/2 for even n, (3n+1)/2 for odd n) and, for D n : ℕ,
+  oddCount D n := ((Finset.range n).filter (fun i => (shortcutStep^[i] D) % 2 = 1)).card
+prove the three statements below (sorry-free, standard axioms, no new definitions beyond oddCount):
+
+(0) theorem pow_oddCount_mul_le (D n : ℕ) : 3 ^ oddCount D n * D ≤ 2 ^ n * shortcutStep^[n] D
+
+(1) theorem donor_le_owner_lower (D v n : ℕ)
+      (hD : D % 2304 = 2098)
+      (hland : shortcutStep^[n] D = 665 + 729 * v)
+      (haff : 81 * 2 ^ n ≤ 256 * 3 ^ oddCount D n) :
+      D ≤ 2098 + 2304 * v
+
+(2) theorem donor_le_owner_swapped (D v n : ℕ)
+      (hland : shortcutStep^[n] D = 5975 + 6561 * v)
+      (haff : 729 * 2 ^ n ≤ 256 * 3 ^ oddCount D n) :
+      D ≤ 2098 + 2304 * v
+
+Proof sketch. (0) by induction on n: 2 * shortcutStep y ≥ 3 * y for odd y and 2 * shortcutStep y = y for even y.
+(1): 81 * 3^q * D ≤ 81 * 2^n * (665 + 729 v) ≤ 256 * 3^q * (665 + 729 v), so 81 * D ≤ 256 * (665 + 729 v) = 170240 + 186624 v,
+     hence D ≤ 2101 + 2304 v; with D % 2304 = 2098 this gives D ≤ 2098 + 2304 v.
+(2): 729 * D ≤ 256 * (5975 + 6561 v) = 1529600 + 1679616 v, hence D ≤ 2098 + 2304 v (1529600 / 729 < 2099).
+Source: n-NOTEID, Theorem 1(b). Suggested file: Collatz/Community/Ledger/H2PointwisePrice.lean.
+WHY: In the single-ticket H2 purchase model of n-2f42180e67 (owner O = 2098 + 2304 v, endpoint images 665 + 729 v and 5975 + 6561 v) this is the step showing that an affordable aligned donor is itself an owner O(u) with u <= v, so the unit-price purchase relation is well-founded and cannot pay every owner. It supports the obstruction side of the H2 branch of the Row314 residual callbacks toward noDivergentOrbit and noNontrivialCycle (open_steps_iff); it proves no link of that chain by itself.
