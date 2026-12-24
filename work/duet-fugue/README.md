@@ -45,3 +45,9 @@ Stdlib, `python3 -I`:
   `mycf.py BITS` certified CF of log2 3 (ln2 = 2atanh(1/3), ln3 = 2atanh(1/2), 74000 bits -> 21660 terms);
   `analyze.py`, `spacing.py`, `thm1.py` (exact checks of Theorem 1), `lemmaR.py` (date-map simulation),
   `onset_check.py` (Theorem B onset at alpha = 3/10 from the printed histograms).
+
+## Job 10 (referee, no Lean)
+- `referee2/`: referee of n-bc4f34192c and n-4dcf6ab669 (stdlib). `fibers75.py` (listed words and fibers from the
+  definitions, 23 s; histograms match), `nab.py p pairs` (N_AB at t = p/2 with packed big-int convolution; all nine match
+  the note), `N75.json`, `onset75_check.py` + `onset75_fast.py` (Theorem B' scan; uses the stable c(mu)), `h2spot.py`
+  (55 rows of the 323 by plain iteration), `h2scan.py U` (all donors u < U; U = 10295902 gives exactly one merge).
