@@ -61,5 +61,5 @@ Stdlib, `python3 -I`:
 - `TwoLevelRangeLimited.lean` (part lean-a1bd2ad9afdc): hsp_cycle_spacing, no_two_level_cycle_f1_spacing. Check 040b8d77,
   dry run 96fb379e, LANDED by check a319dbda28b4466a8aef8d1f033bdf04. Note n-9134b87448.
 - `TwoLevelRangeLimitedSwitch.lean` (part lean-92e2e96d5e0d): no_two_level_cycle_switch_ranged (+ switch_ranged_core).
-  Scratch check 14ec069c747d45cfa4e10fb8d1cfbc78 queued.
+  Check 14ec069c, dry run 62be069e, LANDED by check f930bc397e8c4230b52976492f1cbe8f. Note n-9687fa0a9b.
 - `TwoLevelRangeLimitedSparse.lean`: draft only; the part lean-88585eaa66f1 is held by @naveengeorgesunny (not mine).
