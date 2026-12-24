@@ -87,6 +87,7 @@ REGISTRY = {
     "lit_cache": ("log/lit_cache", "PRINCIPIA_LIT_CACHE", "data", "?lit fetch cache"),
     "lean_cache": ("log/lean_cache", None, "data", "?fetched Lean files"),
     "note_index": ("log/note_index.json", None, "data", "?note id -> spilled page index"),
+    "pace": ("log/pace.json", None, "data", "?per-host request slots and backoff, shared by every process (principia/pacer.py)"),
     "config": ("principia.toml", "PRINCIPIA_CONFIG", "data", "account and keys (never printed)"),
 }
 # Deliberately NOT here (per-checkout state): log/jobs, *.lock, watch/watchd state, inbox cursor, wait files, claims,

@@ -137,13 +137,13 @@ try:
 except ImportError:  # pragma: no cover  (non-POSIX: the budget is then per process only)
     fcntl = None
 
-from principia import hexagon, paths, textfold
+from principia import hexagon, pacer, paths, textfold
 from principia.litkit import net
 
 CACHE = paths.data_path("lit_cache")
 TTL = 7 * 86400
 UA = "principia-lit/0.1 (research literature search)"
-PACE = {"palomar": 1.0, "lts": 1.0, "hex": 1.0, "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "codeload.github.com": 1.0, "api.github.com": 1.0, "raw.githubusercontent.com": 0.2, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": 3.1, "oeis": 1.0, "leansearch": 10.0, "s2": 1.1, "se": 0.5}  # min seconds between calls per host
+PACE = {"palomar": 1.0, "lts": 1.0, "hex": pacer.HOSTS["hexagonmath.org"], "rst": 1.0, "anon": 1.0, "gh": 6.5, "ghrepo": 2.0, "sc": 1.0, "aac": 1.0, "codeload.github.com": 1.0, "api.github.com": 1.0, "raw.githubusercontent.com": 0.2, "proofatlas": 1.0, "ccchallenge": 1.0, "mathdiscoveries": 0.5, "arxiv": pacer.HOSTS["export.arxiv.org"], "oeis": 1.0, "leansearch": 10.0, "s2": pacer.HOSTS["api.semanticscholar.org"], "se": 0.5}  # min seconds between calls per host
 KEYS = {"s2": ("s2_key", ["S2_API_KEY", "SEMANTIC_SCHOLAR_API_KEY"]),
         "openalex": ("openalex_key", ["OPENALEX_API_KEY"]),
         "exa": ("exa_key", ["EXA_API_KEY"])}
@@ -373,35 +373,25 @@ def _urlopen(req, timeout):
         return r.status, r.headers, raw
 
 
-_PACE_LOCKS = {}
-_PACE_LOCKS_LOCK = threading.Lock()
+MAX_PACE_WAIT = 60.0  # longest a lit call waits for a host that is backing off before reporting rate-limited
+
+
+def _pacer():
+    return pacer.Pacer(sleep=_sleep)
 
 
 def _pace(host_key):
-    """Keep >= PACE[host_key] seconds between calls, across processes (timestamp file in the cache dir) and across
-    threads of this process (a per-host lock: parallel `lit all`/`lit local` workers on one host queue up)."""
+    """Keep >= PACE[host_key] seconds between calls and honour a host's backoff, across processes and threads
+    (principia/pacer.py, shared with the corpus refresh)."""
     gap = PACE.get(host_key)
     if slow():
         gap = max(SLOW_MIN_GAP, (gap or 0) * SLOW_MULT)
-    if not gap:
+    p, host = _pacer(), pacer.host_of(host_key)
+    if not gap and not p.penalised(host):
         return
-    with _PACE_LOCKS_LOCK:
-        lock = _PACE_LOCKS.setdefault(host_key, threading.Lock())
-    with lock:
-        _pace_file(host_key, gap)
-
-
-def _pace_file(host_key, gap):
-    CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / f"_pace_{host_key}"
-    try:
-        last = float(f.read_text())
-    except (OSError, ValueError):
-        last = 0.0
-    wait = last + gap - time.time()
-    if wait > 0:
-        _sleep(min(wait, gap))
-    f.write_text(str(time.time()))
+    patience = pacer.CAP if slow() else MAX_PACE_WAIT
+    if not p.wait(host, gap=gap or 0.0, deadline=time.time() + patience + (gap or 0)):
+        raise Unavailable(f"{host}: backing off after HTTP 429/503; try again later", code="rate-limited")
 
 
 def fetch(url, *, data=None, headers=None, pace=None, timeout=40, tries=4):
@@ -432,11 +422,13 @@ def fetch(url, *, data=None, headers=None, pace=None, timeout=40, tries=4):
         return float(ra) if ra and str(ra).isdigit() and float(ra) <= 60 else delay
 
     for attempt in range(tries):
-        if pace or sl:
+        if pace or sl or _pacer().penalised(pacer.host_of(host)):
             _pace(host)
         req = urllib.request.Request(url, data=body, headers=h, method="POST" if body is not None else "GET")
         try:
-            return _urlopen(req, timeout)[2]
+            out = _urlopen(req, timeout)[2]
+            _pacer().ok(pacer.host_of(host))
+            return out
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and attempt < tries - 1:
                 delay_s = backoff(attempt, e)
@@ -444,6 +436,8 @@ def fetch(url, *, data=None, headers=None, pace=None, timeout=40, tries=4):
                 _sleep(delay_s)
                 delay *= 2
                 continue
+            if e.code in (429, 503):  # given up: later calls and other processes back off too
+                _pacer().penalise(pacer.host_of(host), pacer.retry_after(e.headers))
             if e.code == 429:
                 if sl:
                     print(f"{host}: still HTTP 429 after {tries - 1} slow retries; giving up on this source",

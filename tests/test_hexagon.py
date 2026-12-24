@@ -157,8 +157,7 @@ def test_merge_keeps_a_paper_beside_its_supplement(
     assert node["unreviewed"] and node["provenance"].startswith("authorship=")
 
 
-def test_slow_sources_get_a_longer_budget() -> None:
+def test_slow_sources_fit_in_the_deadline() -> None:
+    """Zenodo pages are ~900 KB and OSF title filters take up to 30 s: they needed 240 s, the deadline gives more."""
     fresh = _fresh()
-    assert fresh.budget_for("zenodo") > fresh.budget_for("crossref") == 90
-    assert fresh.budget_for("osf") > 90
-    assert fresh.budget_for("zenodo", 0.3) == 0.3
+    assert fresh.SOURCE_DEADLINE >= 240

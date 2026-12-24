@@ -1,8 +1,9 @@
 """Fresh Collatz search outside the citation graph: arXiv, Zenodo, HAL, OpenAlex, zbMATH Open, Crossref, Semantic Scholar, OSF Preprints, figshare, Hexagon (since-date passes), plus a poll of rStation's Collatz papers (rst).
 Writes candidate nodes (snow.json node format, hop=4) to <out json>; skips anything already in papers.tsv / snow.json.
 Every source is retried with backoff and reports a status line (ok / timeout / error, hits), so a silent failure cannot recur.
-Each source also gets a wall-clock budget (--source-budget, default 90 s; zenodo and osf 240 s): a hanging one is stopped with status 'budget' and the next runs.
-Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst,erd,oeis] [--state F] [--no-record] [--max-calls N] [--source-budget S]
+The sources run side by side and share the per-host pacer (principia/pacer.py): a slow or backing-off host delays only its own source.
+Each source has an overall deadline (--source-deadline, default 600 s): one past it is left behind with status 'budget' and keeps what it found.
+Usage: fresh.py <out.json> [--since YYYY-MM-DD] [--min-year Y] [--sources arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst,erd,oeis] [--state F] [--no-record] [--max-calls N] [--source-deadline S]
 --since defaults to the last fully-ok run date (state file, work/corpus/fresh_state.json) minus 3 days of overlap, else 14 days ago.
 The state file keeps last_ok (only advanced by a run of every default source in which each answered), per-source status and last_ok, and added.tsv (first-seen dates for NEW.md).
 Generic User-Agent only; the OpenAlex / Semantic Scholar keys (if configured) go through the lit loader and are never printed (no s2 key: that source is 'skipped').
@@ -12,17 +13,14 @@ erd (principia/erdosai.py) and oeis (principia/oeisidx.py) work the same way: pa
 Blocked or API-less (see docs/SOURCES.md): Preprints.org (bot check), Research Square (no API). Claimed proofs are kept (credibility tagging happens later).
 Zenodo twins (translations, other versions): a record whose related identifiers / concept DOI point at a record we know, or that shares first creator + date
 with another candidate in the same run, is linked (written to <out>.twins.json), not added as a new candidate. Stdlib only."""
-import contextlib
 import io
 import pathlib
-import signal
 import threading
-from collections.abc import Iterator
 import sys,json,re,time,csv,os,argparse,datetime,urllib.request,urllib.parse,xml.etree.ElementTree as ET
 HERE=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0,HERE); sys.path.insert(0,os.getcwd())
 sys.path.append(os.path.join(HERE, '..', '..'))  # repo root (the stage links principia/)
-from principia import corpus_keys, hexagon, id_aliases  # noqa: E402
+from principia import corpus_keys, hexagon, id_aliases, pacer  # noqa: E402
 from principia.litkit import net  # noqa: E402
 UA='collatz-corpus-script/1.0'
 RX=re.compile(r'collatz|3\s*[xn]\s*\+\s*1\b|3\s*[xn]\s*[±\\pm]+\s*1|syracuse (?:conjecture|problem|map|function|sequence|random|distribution)|hailstone[\s\-]+(?:sequence|number|map|function|problem|conjecture)|\bterras\b|wirsching|3x\s*\+\s*k|qx\s*\+\s*r|ulam problem|kakutani|コラッツ|考拉[兹茲]|角谷猜想|콜라츠',re.I)
@@ -102,53 +100,42 @@ def default_since(state,today=None,margin=3,fallback=14,names=None):
     except Exception: return (today-datetime.timedelta(days=fallback)).isoformat()
 # ---- http with retry/backoff
 class Budget:
-    def __init__(s,n): s.left=n
+    def __init__(s,n): s.left=n; s.lock=threading.Lock()
+    def take(s):
+        with s.lock:
+            if s.left<=0: return False
+            s.left-=1; return True
 BUD=Budget(10**9)
-def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=net.urlopen,headers=None):
-    """-> (bytes, err). err is '' on success, else 'timeout' or 'error: ...' after exhausting retries."""
-    err=''
+PACER=pacer.Pacer()
+def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=net.urlopen,headers=None,deadline=None):
+    """-> (bytes, err). err is '' on success, else 'timeout' or 'error: ...' after exhausting retries, or 'budget' (--max-calls
+    spent, or the source's deadline reached). Waits for the host's slot; a 429/503 pushes that slot back for every process."""
+    err=''; host=pacer.host_of(u)
     for i in range(tries):
-        if BUD.left<=0: return b'','budget'
-        BUD.left-=1
-        try: return opener(urllib.request.Request(u,headers=dict({'User-Agent':UA},**(headers or {}))),timeout=timeout).read(),''
+        if not PACER.wait(host,deadline=deadline) or not BUD.take(): return b'','budget'
+        limit=timeout if deadline is None else max(0.1,min(timeout,deadline-time.time()))
+        try:
+            x=opener(urllib.request.Request(u,headers=dict({'User-Agent':UA},**(headers or {}))),timeout=limit).read()
+            PACER.ok(host)
+            return x,''
         except Exception as e:
             s=str(e); err='timeout' if 'timed out' in s or 'timeout' in s.lower() else 'error: '+s[:80]
             print('  retry',i+1,'/',tries,u.split('?')[0][:60],err,file=sys.stderr)
-            if i<tries-1: sleep(base*(i+1)*(3 if '429' in s else 1))
+            if deadline is not None and time.time()>=deadline: return b'','budget'
+            if getattr(e,'code',None) in (429,503): PACER.penalise(host,pacer.retry_after(getattr(e,'headers',None)))  # the next wait() sleeps it off
+            elif i<tries-1: sleep(base*(i+1) if deadline is None else max(0,min(base*(i+1),deadline-time.time())))
     return b'',err
-# ---- per-source wall-clock budget (#466: a hanging API, 45 s x 4 tries per query, must not stall the night)
-SOURCE_BUDGET=90.0
-# these two are slow, not hung: Zenodo pages are ~900 KB each (16-21 calls), OSF title filters take up to 30 s.
-# At 90 s they stopped every night, last_ok never advanced and the growing since-window needed still more pages.
-SOURCE_BUDGETS={'zenodo':240.0,'osf':240.0}
-def budget_for(name,flag=None):
-    return SOURCE_BUDGETS.get(name,SOURCE_BUDGET) if flag is None else flag
-class OverBudget(BaseException):
-    """BaseException, so the retry loops' `except Exception` cannot swallow it."""
-@contextlib.contextmanager
-def wall_budget(seconds: float) -> Iterator[None]:
-    """Raise OverBudget in the block after `seconds` of wall clock (SIGALRM, so it also cuts a blocking read or a backoff
-    sleep). No limit when seconds<=0, off the main thread or without SIGALRM."""
-    if seconds<=0 or not hasattr(signal,'SIGALRM') or threading.current_thread() is not threading.main_thread():
-        yield; return
-    def stop(_sig: int, _frame: object) -> None: raise OverBudget
-    old=signal.signal(signal.SIGALRM,stop)
-    signal.setitimer(signal.ITIMER_REAL,seconds)
-    try: yield
-    finally:
-        signal.setitimer(signal.ITIMER_REAL,0)
-        signal.signal(signal.SIGALRM,old)
+SOURCE_DEADLINE=600.0  # seconds per source; they run side by side, so this is about the whole search's limit too
 class Src:
-    def __init__(s,name): s.name=name; s.status='ok'; s.hits=0; s.calls=0; s.errs=[]
+    def __init__(s,name): s.name=name; s.status='ok'; s.hits=0; s.calls=0; s.errs=[]; s.deadline=None
     def fail(s,err):
         if err and err!='budget': s.errs.append(err)
         if err=='budget': s.status='budget'
         elif s.status=='ok': s.status='timeout' if err=='timeout' else 'error'
     def line(s): return f"{s.name:8s} {s.status:8s} {s.hits} new hits in {s.calls} calls"+(f" ({s.errs[0]})" if s.errs else '')
-def fetch(src,u,pace=0,headers=None):
-    src.calls+=1; x,err=get(u,headers=headers)
+def fetch(src,u,headers=None):
+    src.calls+=1; x,err=get(u,headers=headers,deadline=src.deadline)
     if err: src.fail(err)
-    if pace: time.sleep(pace)
     return x
 TWIN_REL={'isidenticalto','isalternateidentifier','isversionof','isvariantformof','isoriginalformof','isderivedfrom','issourceof','isnewversionof','ispreviousversionof'}
 def _tid(x):
@@ -160,6 +147,11 @@ def script(t):
     """'cjk' / 'latin' by the majority of the letters of a title (twins: same work, different language)."""
     l=[ch for ch in t or '' if ch.isalpha()]
     return 'cjk' if l and sum(ord(ch)>0x2e80 for ch in l)>len(l)/2 else 'latin'
+class Buffer:
+    """What a runner sees as the collector while sources run side by side: candidates are kept and given to the Collector
+    afterwards in --sources order, so which source's record wins a duplicate does not depend on who answered first."""
+    def __init__(s,miny,since): s.found=[]; s.miny=miny; s.since=since
+    def add(s,c,src): s.found.append(c)
 class Collector:
     def __init__(s,known,miny,since): s.C={}; s.known=known; s.miny=miny; s.since=since; s.twins=[]; s.by_day={}
     def _twin_known(s,c):
@@ -193,7 +185,7 @@ def run_arxiv(col,src):
     NS={'a':'http://www.w3.org/2005/Atom'}; d0=col.since.replace('-','')
     for q in ['all:collatz','all:"3x+1"','abs:"3n+1" AND (cat:math.NT OR cat:math.DS OR cat:cs.LO)','all:syracuse AND (all:conjecture OR all:map)','all:hailstone AND all:sequence']:
         for st in range(0,300,100):
-            x=fetch(src,'http://export.arxiv.org/api/query?'+urllib.parse.urlencode({'search_query':f'({q}) AND submittedDate:[{d0}0000 TO 209912312359]','start':st,'max_results':100,'sortBy':'submittedDate','sortOrder':'descending'}),3.5)
+            x=fetch(src,'http://export.arxiv.org/api/query?'+urllib.parse.urlencode({'search_query':f'({q}) AND submittedDate:[{d0}0000 TO 209912312359]','start':st,'max_results':100,'sortBy':'submittedDate','sortOrder':'descending'}))
             if not x: break
             try: es=ET.fromstring(x).findall('a:entry',NS)
             except ET.ParseError: src.fail('error: bad xml'); break
@@ -208,7 +200,7 @@ def zenodo_cand(h):
 def run_zenodo(col,src):
     for q in ['collatz','"3x+1"','"3n+1"','syracuse conjecture','hailstone sequence']:
         for pg in range(1,40):
-            x=fetch(src,'https://zenodo.org/api/records?'+urllib.parse.urlencode({'q':q,'size':25,'page':pg,'sort':'mostrecent'}),2)
+            x=fetch(src,'https://zenodo.org/api/records?'+urllib.parse.urlencode({'q':q,'size':25,'page':pg,'sort':'mostrecent'}))
             try: hs=json.loads(x)['hits']['hits']
             except Exception:
                 if x: src.fail('error: bad json')
@@ -221,7 +213,7 @@ def run_zenodo(col,src):
 def run_hex(col,src):
     """Hexagon preprints (principia/hexagon.py): every Collatz-query work published or revised since --since."""
     def get_json(u):
-        x=fetch(src,u,1.0)
+        x=fetch(src,u)
         try: return json.loads(x)
         except Exception:
             if x: src.fail('error: bad json')
@@ -234,7 +226,7 @@ def run_hex(col,src):
 def run_hal(col,src):
     for q in ['collatz','"3x+1"','syracuse conjecture']:
         for st in range(0,300,100):
-            x=fetch(src,'https://api.archives-ouvertes.fr/search/?'+urllib.parse.urlencode({'q':q,'wt':'json','rows':100,'start':st,'fq':f'submittedDate_tdate:[{col.since}T00:00:00Z TO *]','fl':'title_s,producedDateY_i,doiId_s,arxivId_s,halId_s,abstract_s,authFullName_s,journalTitle_s'}),2)
+            x=fetch(src,'https://api.archives-ouvertes.fr/search/?'+urllib.parse.urlencode({'q':q,'wt':'json','rows':100,'start':st,'fq':f'submittedDate_tdate:[{col.since}T00:00:00Z TO *]','fl':'title_s,producedDateY_i,doiId_s,arxivId_s,halId_s,abstract_s,authFullName_s,journalTitle_s'}))
             try: ds=json.loads(x)['response']['docs']
             except Exception:
                 if x: src.fail('error: bad json')
@@ -246,9 +238,10 @@ def run_openalex(col,src):
     import oa
     for term in ['collatz','"3x+1"','"3n+1"','syracuse','hailstone']:
         for pg in range(1,6):
-            if BUD.left<=0: src.fail('budget'); return
-            BUD.left-=1; src.calls+=1
+            if not PACER.wait('api.openalex.org',deadline=src.deadline) or not BUD.take(): src.fail('budget'); return
+            src.calls+=1
             r=oa.works(f'title_and_abstract.search:{term},from_publication_date:{col.since}',per=100,page=pg)
+            if '429' in r.get('error',''): PACER.penalise('api.openalex.org')
             if 'error' in r: src.fail('timeout' if 'time' in r['error'].lower() else 'error: '+r['error'][:80]); break
             rs=r.get('results',[])
             for w in rs:
@@ -277,7 +270,7 @@ def run_zbmath(col,src):
     y0=col.miny
     for q in [f'cc:11B83 & py:{y0}-{y0+3}','Collatz','"3x+1"','"3n+1"','Syracuse conjecture']:
         qq=q if q.startswith('cc:') else f'{q} & py:{y0}-{y0+3}'
-        x=fetch(src,'https://api.zbmath.org/v1/document/_search?'+urllib.parse.urlencode({'search_string':qq,'page':0,'results_per_page':100}),1)
+        x=fetch(src,'https://api.zbmath.org/v1/document/_search?'+urllib.parse.urlencode({'search_string':qq,'page':0,'results_per_page':100}))
         try: rs=json.loads(x).get('result') or []
         except Exception:
             if x: src.fail('error: bad json')
@@ -295,7 +288,7 @@ def run_crossref(col,src):
     """Crossref since-date pass: works with the term in the title, indexed since --since (from-index-date), newest first. Noisy; claimed proofs kept."""
     for q in ['collatz','3x+1','3n+1','syracuse conjecture','hailstone']:
         x=fetch(src,'https://api.crossref.org/works?'+urllib.parse.urlencode({'query.title':q,'filter':'from-index-date:'+col.since,'rows':100,'sort':'indexed','order':'desc',
-              'select':'DOI,title,author,issued,container-title,abstract,type'}),1)
+              'select':'DOI,title,author,issued,container-title,abstract,type'}))
         try: its=json.loads(x)['message']['items']
         except Exception:
             if x: src.fail('error: bad json')
@@ -310,7 +303,7 @@ def run_s2(col,src):
     if not k: src.status='skipped'; src.errs.append('lit key loader unavailable ('+LOADER_ERR[-1]+')' if LOADER_ERR else 'no s2 key configured (S2_API_KEY, secrets.env or [lit] s2_key)'); return
     for q in ['collatz','"3x+1"','"3n+1"','syracuse conjecture','hailstone sequence']:
         x=fetch(src,'https://api.semanticscholar.org/graph/v1/paper/search/bulk?'+urllib.parse.urlencode({'query':q,'publicationDateOrYear':col.since+':','sort':'publicationDate:desc',
-              'fields':'title,year,authors,externalIds,abstract,venue,publicationDate'}),1.1,headers={'x-api-key':k})
+              'fields':'title,year,authors,externalIds,abstract,venue,publicationDate'}),headers={'x-api-key':k})
         try: ps=json.loads(x).get('data') or []
         except Exception:
             if x: src.fail('error: bad json')
@@ -327,7 +320,7 @@ def run_osf(col,src):
     for term in ['collatz','3x+1','3n+1','syracuse','hailstone']:
         u='https://api.osf.io/v2/preprints/?'+urllib.parse.urlencode({'filter[title][icontains]':term,'filter[date_created][gte]':col.since,'sort':'-date_created','page[size]':50})
         for pg in range(3):
-            x=fetch(src,u,0.5)
+            x=fetch(src,u)
             try: j=json.loads(x)
             except Exception:
                 if x: src.fail('error: bad json')
@@ -349,12 +342,13 @@ def run_figshare(col,src):
             if x: src.fail('error: bad json')
             continue
         for r in rs if isinstance(rs,list) else []: col.add(figshare_cand(r),src)
-        time.sleep(0.5)
 def _post(src,u,body):
-    if BUD.left<=0: src.fail('budget'); return b'','budget'
-    BUD.left-=1
+    host=pacer.host_of(u)
+    if not PACER.wait(host,deadline=src.deadline) or not BUD.take(): src.fail('budget'); return b'','budget'
     try: return net.urlopen(urllib.request.Request(u,data=body,headers={'User-Agent':UA,'Content-Type':'application/json'}),timeout=45).read(),''
-    except Exception as e: src.fail('error: '+str(e)[:80]); return b'',str(e)
+    except Exception as e:
+        if getattr(e,'code',None) in (429,503): PACER.penalise(host,pacer.retry_after(getattr(e,'headers',None)))
+        src.fail('error: '+str(e)[:80]); return b'',str(e)
 def run_rst(col,src):
     """rStation Collatz papers: list API (+ detail for new/updated ones), paced 1 s by lit.fetch; hits = new papers + new versions."""
     from principia import rstation
@@ -398,24 +392,34 @@ def record_added(path,keys,today):
         with open(path,'a',encoding='utf-8') as f:
             for k in new: f.write(f'{k}\t{today}\n')
     return len(new)
+def run_sources(col,srcs,limit):
+    """Run the sources side by side, then feed what each found into `col` in order. -> srcs."""
+    bufs={s.name:Buffer(col.miny,col.since) for s in srcs}
+    def task(src):
+        def go(deadline):
+            src.deadline=deadline
+            try: RUNNERS[src.name](bufs[src.name],src)
+            except Exception as e: src.fail('error: '+str(e)[:80])
+            print(f'  {src.name}: finished, {len(bufs[src.name].found)} found',file=sys.stderr,flush=True)
+        return go
+    done=pacer.run_each({s.name:task(s) for s in srcs},lambda _n:limit)
+    for s in srcs:
+        if not done[s.name]: s.status='budget'; s.errs.insert(0,f'stopped after {limit:g} s (source deadline)')
+        elif s.status=='budget' and BUD.left>0: s.errs.insert(0,f'no request slot left before the {limit:g} s deadline')
+        for c in list(bufs[s.name].found): col.add(c,s)
+    return srcs
 def main(argv=None):
     ap=argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('out'); ap.add_argument('--since'); ap.add_argument('--min-year',type=int,default=2025)
     ap.add_argument('--sources',default='arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst,erd,oeis,ghpoll',help='comma list; drop one to switch it off. s2 is skipped when no key is configured'); ap.add_argument('--index',help='also dedupe against this INDEX.jsonl')
     ap.add_argument('--state',default=os.path.join(HERE,'fresh_state.json')); ap.add_argument('--no-record',action='store_true',help='do not write state / added.tsv')
     ap.add_argument('--max-calls',type=int,default=10**9)
-    ap.add_argument('--source-budget',type=float,help='wall-clock seconds per source, then status budget and on to the next (0 = no limit); default 90, zenodo and osf 240')
+    ap.add_argument('--source-deadline',type=float,default=SOURCE_DEADLINE,help='wall-clock seconds each source has in all, then status budget (0 = no limit); default 600')
     a=ap.parse_args(argv); BUD.left=a.max_calls
     state=load_state(a.state); since=a.since or default_since(state,names=a.sources.split(',')); today=datetime.date.today().isoformat()
     print('since',since,file=sys.stderr)
-    col=Collector(load_known(HERE,a.index),a.min_year,since); srcs=[]
-    for n in a.sources.split(','):
-        s=Src(n); srcs.append(s)
-        try:
-            with wall_budget(budget_for(n,a.source_budget)): RUNNERS[n](col,s)
-        except OverBudget: s.status='budget'; s.errs.insert(0,f'stopped after {budget_for(n,a.source_budget):g} s wall clock')
-        except Exception as e: s.fail('error: '+str(e)[:80])
-        print(s.line(),file=sys.stderr)
+    col=Collector(load_known(HERE,a.index),a.min_year,since); srcs=[Src(n) for n in a.sources.split(',')]
+    srcs=run_sources(col,srcs,a.source_deadline)
     with open(a.out,'w',encoding='utf-8') as fh: json.dump(col.C,fh,ensure_ascii=False)
     if col.twins:
         with open(a.out+'.twins.json','w',encoding='utf-8') as fh: json.dump(col.twins,fh,ensure_ascii=False,indent=1)

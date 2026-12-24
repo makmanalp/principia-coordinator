@@ -251,7 +251,7 @@ def fingerprint_warnings(rows):
         if r["same_as_main"] is False:
             out.append(f"WARNING: {r['name']} is not the main checkout's data ({r['how']}: {r['path']}); "
                        "ranks here may not match main's. Unset the override or set PRINCIPIA_DATA_ROOT.")
-        elif not r["exists"] and not r["name"] in ("fts", "internal_db", "lean_cache", "note_index", "lit_cache", "cards"):
+        elif not r["exists"] and not r["name"] in ("fts", "internal_db", "lean_cache", "note_index", "lit_cache", "cards", "pace"):
             out.append(f"WARNING: {r['name']} not found at {r['path']}: rows that need it score as misses or fall back to defaults.")
     return out
 

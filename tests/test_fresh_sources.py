@@ -19,7 +19,7 @@ def feed(monkeypatch, routes):
     """fresh.fetch -> canned JSON by URL substring (first match); records the URLs."""
     seen = []
 
-    def fake(src, u, pace=0, headers=None):
+    def fake(src, u, headers=None):
         src.calls += 1
         seen.append((u, headers))
         for k, v in routes.items():
@@ -193,8 +193,8 @@ def test_s2_skip_line_says_where_the_key_was_looked_for(monkeypatch, tmp_path):
     fresh.LOADER_ERR.clear()
 
 
-def test_a_hanging_source_hits_its_wall_budget_and_the_next_one_runs(tmp_path, monkeypatch, capsys):
-    """#466: zbMATH hung the 20 Dec refresh; each source gets a wall-clock budget."""
+def test_a_hanging_source_hits_its_deadline_and_the_next_one_runs(tmp_path, monkeypatch, capsys):
+    """#466: zbMATH hung the 20 Dec refresh; each source gets a wall-clock deadline."""
     real_get = fresh.get
 
     def slow_opener(req, timeout):
@@ -205,7 +205,7 @@ def test_a_hanging_source_hits_its_wall_budget_and_the_next_one_runs(tmp_path, m
     ran = []
     monkeypatch.setitem(fresh.RUNNERS, "next", lambda col, src: ran.append(src.name))
     t0 = time.monotonic()
-    fresh.main([str(tmp_path / "o.json"), "--sources", "zbmath,next", "--source-budget", "0.3",
+    fresh.main([str(tmp_path / "o.json"), "--sources", "zbmath,next", "--source-deadline", "0.3",
                 "--state", str(tmp_path / "state.json"), "--no-record", "--since", "2026-12-01"])
     out = capsys.readouterr().out
     assert time.monotonic() - t0 < 10 and ran == ["next"]
