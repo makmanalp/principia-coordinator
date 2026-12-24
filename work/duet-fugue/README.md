@@ -19,4 +19,4 @@ Stdlib, `python3 -I`:
   4f53b49c990d4192b2b93dd21b1e8b58 (would_land=true; this file = its source, sha256 73b14819…). Not landed.
 - `TwoLevelMeasureAll.lean` (Job 5): cycle_convexity_measure, card_le_lam_measure (hsp replaced by the irrationality
   measure), via hsp_cycle. `TwoLevelMeasureAll_selfcontained.lean` (TwoLevelSpacingMeasure inlined) passed check
-  71c8ddc628e0427795f5b66fc274cccc. `TwoLevelMeasureAll.lean` imports the landed TwoLevelSpacingMeasure (dry run once it lands).
+  71c8ddc628e0427795f5b66fc274cccc. `TwoLevelMeasureAll.lean` imports the landed TwoLevelSpacingMeasure; dry run 20e2890f2eab4277a042a6871a6e7bea would_land=true (sha256 0b6730fd…). Not landed.
