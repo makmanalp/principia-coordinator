@@ -1,0 +1,19 @@
+world d=1: cycle of 1 has min 1; class shares (starts prime to d, n<=300000): min 1: 1.0000
+  X=512 N=16: rank GF(2)=1, rank GF(2^61-1)=1, eps(J)=|H-J|^2/(XN)=0.0000
+    rescaled caller pairs inside the window: 14, with equal label: 14
+  X=1024 N=32: rank GF(2)=1, rank GF(2^61-1)=1, eps(J)=|H-J|^2/(XN)=0.0000
+    rescaled caller pairs inside the window: 25, with equal label: 25
+  callers b=1 mod 9, b<=300000: 33334; arms in the same class: 33334 (1.0000); label defects: 0 (0.0000)
+world d=-1: cycle of 1 has min 1; class shares (starts prime to d, n<=300000): min 17: 0.3493, min 1: 0.3287, min 5: 0.3220
+  X=512 N=16: rank GF(2)=16, rank GF(2^61-1)=16, eps(J)=|H-J|^2/(XN)=0.6725
+    rescaled caller pairs inside the window: 13, with equal label: 8
+  X=1024 N=32: rank GF(2)=32, rank GF(2^61-1)=32, eps(J)=|H-J|^2/(XN)=0.6759
+    rescaled caller pairs inside the window: 24, with equal label: 14
+  callers b=1 mod 9, b<=300000: 33334; arms in the same class: 14539 (0.4362); label defects: 12450 (0.3735)
+world d=5: cycle of 1 has min 1; class shares (starts prime to d, n<=300000): min 19: 0.6193, min 1: 0.1766, min 23: 0.1167, min 347: 0.0469, min 187: 0.0405
+  X=512 N=16: rank GF(2)=16, rank GF(2^61-1)=16, eps(J)=|H-J|^2/(XN)=0.8458
+    rescaled caller pairs inside the window: 10, with equal label: 5
+  X=1024 N=32: rank GF(2)=32, rank GF(2^61-1)=32, eps(J)=|H-J|^2/(XN)=0.8475
+    rescaled caller pairs inside the window: 19, with equal label: 13
+  callers b=1 mod 9, b<=300000: 26667; arms in the same class: 13778 (0.5167); label defects: 6688 (0.2508)
+broken input (constant label): rank 1 (must be 1, and differ from the world -1 rank above)
