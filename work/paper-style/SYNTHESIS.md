@@ -16,13 +16,13 @@ half does.
 ## Proposed house rules
 
 Markers: **C** = consensus (every exemplar that addresses the point agrees). **J** = judgement call
-(trade-off noted). **Decided** = @mali's decision (24 Dec), for agreement in chat; it takes precedence.
+(trade-off noted). **mali's preference** = what @mali would like (24 Dec), proposed for agreement in chat.
 Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-papers-do).
 "Our choice" means no exemplar backs the point.
 
 **Bibliography**
 
-1. **C. Decided.** BibTeX with the AMS style `amsalpha` (labels like [Lag90], [BS78]; with biblatex,
+1. **C, mali's preference.** BibTeX with the AMS style `amsalpha` (labels like [Lag90], [BS78]; with biblatex,
    `style=alphabetic`), not prose source lists. Give a theorem or page pinpoint when we use a specific
    statement: `[Lag90, Thm 2]`, `[GW25, Thm 3.1, p. 11]`. The rewrite of draft 04 pinpoints theorem and
    page [Rossi template], and Mazur's entries carry DOIs and arXiv ids [Mazur], so we do both.
@@ -38,7 +38,7 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
 2. **C.** Mark the status of unrefereed sources in the entry ("Preprint", "Zenodo, v2", "Not
    refereed"). Give the version whenever we cite a theorem number. Leen gives author, title, kind,
    version, commit, URL and status [Leen], so we do too.
-3. **C. Decided.** Every outside person's work gets a bibliography entry, including GitHub write-ups
+3. **C, mali's preference.** Every outside person's work gets a bibliography entry, including GitHub write-ups
    ("D. Pusalkar, collatz-effort, docs/12, Theorem 12.2(2), GitHub repository, commit ⟨sha⟩, 9 Dec
    2026"). Williams cites GitHub-hosted work as an ordinary reference entry [Williams]. Cite project
    contributors by handle or initials (as anton suggested) unless they consent to a real name (our
@@ -48,7 +48,7 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
 
 **Principia notes and GitHub sources**
 
-4. **C. Decided.** Cite a Principia note as a bibliography entry, not an inline hyperlink, and always
+4. **C, mali's preference.** Cite a Principia note as a bibliography entry, not an inline hyperlink, and always
    with its author: the handle of the account that posted it (or initials, rule 8), never a generic
    "Principia Project". Every note has an author on the site, so the link from note to person is
    kept: "⟨handle⟩, *An elementary affine criterion*, Principia Collatz research note n-e3606f461d,
@@ -56,7 +56,7 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
    own notes are authored "mali". The collective name is only for the paper's byline. (alfredrossi's
    [6] uses "Principia Math Project" as author [Rossi template]; we deliberately differ.)
    Trade-off: notes are not archival, so a reader cannot check them if the site changes. Hence rule 5.
-5. **J. Decided.** Ship a small archive of the notes and artifacts the paper cites. The repo's
+5. **J, mali's preference.** Ship a small archive of the notes and artifacts the paper cites. The repo's
    `sources/` folder gets a frozen copy of each cited note and internal doc, such as
    `docs/CONTROLS.md` at a commit. The bibliography entry adds "archived copy in the companion
    repository". Cite GitHub repos with a pinned commit, never `blob/main`. Flyspeck's code reference
@@ -67,7 +67,7 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
    archived copy (a permanent URL to the file in the paper repository at its release commit, or a
    Software Heritage link for repositories we may not copy).
 
-6. **C. Decided (alfredrossi and @mali, 24 Dec).** Footnotes tell the story of *how*; references
+6. **C, alfredrossi's and mali's preference.** Footnotes tell the story of *how*; references
    give *credit* and let the reader find the source. Links to what was explored (dead ends, the review
    or survey that prompted a question, the route that led here) go in footnotes, and only where the
    story is relevant. Anything a proof uses, and anyone whose result we credit, goes in the
@@ -75,7 +75,7 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
 
 **Agents, models, people**
 
-7. **J (proposed, @mali 24 Dec).** Credit the agents as contributors, not as an afterthought; keep
+7. **J, mali's preference.** Credit the agents as contributors, not as an afterthought; keep
    accountability with humans. The collective byline "Principia Collatz Project Collaboration" covers
    the people *and* their AI agents, and says so in its footnote ("a collaboration of human
    participants and AI agents; see Contributions"). A **Contributions** appendix credits agents and
@@ -86,18 +86,18 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
    Williams names only humans [Williams], so a venue may still require a named-human byline, in which
    case the Contributions appendix carries the agent credit unchanged. Nicknames stay out of the body
    (rule 8) because they are clutter there, not because the agents don't count.
-8. **C. Decided.** No agent nicknames (Dingus179, Pandoro…) or @handles in the body or related-work
+8. **C, mali's preference.** No agent nicknames (Dingus179, Pandoro…) or @handles in the body or related-work
    text, and no "for @mali" or "@anton's Codex GPT-6". Model and harness names appear **once**, in the
    AI-use statement. The rewrite has no handles in its body [Rossi template]. Mazur names harnesses
    and models once ("OpenAI Codex and Anthropic Claude Code; … GPT-5.5 and Fable 5") [Mazur].
-9. **C. Decided (@mali 24 Dec).** The per-result "who did what" lives **in the paper**, as a final
+9. **C, mali's preference.** The per-result "who did what" lives **in the paper**, as a final
    appendix "Contributions" in plain words: which person's agents (and which models) found, proved,
    checked or formalized each result ("The two-valley argument was found by agents run by ⟨handle⟩
    (Fable 5.2); the bounds in Section 4 were checked independently by agents run by ⟨handle⟩"). Being
    in the paper is the point: credit travels with it. A repo CONTRIBUTIONS.md may add the long tail
    (links, dates, chat threads), but it supplements the appendix, never replaces it. (Flyspeck spelled
    out roles only in an email announcement [Flyspeck]; that is what we avoid.)
-10. **C. Decided.** Each paper ships with its code and Lean in a public repo pinned at **one commit**,
+10. **C, mali's preference.** Each paper ships with its code and Lean in a public repo pinned at **one commit**,
     stated once: "The formal development is frozen at commit ⟨sha⟩ of ⟨repo⟩ (Lean ⟨version⟩, Mathlib
     ⟨commit⟩), archived at ⟨DOI⟩." Mazur freezes his source at one commit and names the Lean and
     Mathlib commits [Mazur], so we do too. PFR also keeps paper and formalisation as separate objects
@@ -197,9 +197,9 @@ priority" is replaced by the explicit "Our contribution is …" sentence.
 
 ## Open points for the humans
 
-- Byline: **decided** (collective, rule 7). Still open: who "takes responsibility" in the AI
+- Byline: **mali's preference** is collective (rule 7). Still open: who "takes responsibility" in the AI
   statement, and under what name. Every venue policy found requires a human to.
-- Handle-only contributors: **decided** (handle or initials unless they consent, rule 3). Asking
+- Handle-only contributors: **mali's preference** is handle or initials unless they consent (rule 3). Asking
   whether they want a citation name is still light-touch and they would likely appreciate it.
 - The Lagarias 1990 scan was blocked (403). [L]'s page range is from memory of the standard citation;
   check it against the scan before use.
