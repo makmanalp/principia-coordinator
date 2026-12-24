@@ -1,0 +1,3 @@
+cyc c=65 m=247 rot=0: K=3 a=[234, 351, 156] A=[1, 2, 5] g=39 e_true=13 index=578360250 pred={'formula': 13, 'swap': 4212, 't_only': 1053, 'w_only': 52, 'odd_only': 13, 'three_from_t': 1053}
+cyc c=247 m=5 rot=0 [189, 126] [1, 8]
+cyc c=247 m=5 rot=1 [126, 189] [7, 8]

@@ -13,6 +13,7 @@ hold what the snapshot holds. Same snapshot (and manifest) -> same bytes. Schema
 
 from __future__ import annotations
 
+import datetime
 import json
 import math
 import os
@@ -20,6 +21,7 @@ import re
 import sqlite3
 import tempfile
 import time
+import urllib.parse
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -48,6 +50,7 @@ RELATED_KEEP = 8
 SHOWN_IDS = ("doi", "arxiv", "openalex", "zenodo")
 ALIAS_IDS = ("doi", "arxiv", "openalex", "zenodo", "isbn", "oeis")
 NEWEST_N = 30
+TOP_NOTES_N = 8
 TOP_N = 20
 SNIP = 160
 WEB_SCHEMA = "2"  # bump when a table or column changes (site/llms.txt documents the schema)
@@ -61,6 +64,21 @@ ID_URL = {
     "arxiv": "https://arxiv.org/abs/",
     "openalex": "https://openalex.org/",
 }
+# CURIE prefix -> page for a link target that is not a record ("Links outside the index"). Parts have no address that
+# follows from their id (their Principia link is the chat thread, named by title), so they stay plain text.
+TARGET_URL = {
+    **ID_URL,
+    "oa": "https://openalex.org/",
+    "zenodo": "https://zenodo.org/records/",
+    "oeis": "https://oeis.org/",
+    "stacks": "https://stacks.math.columbia.edu/tag/",
+    "github": "https://github.com/",
+    "gh": "https://github.com/",
+    "isbn": "https://openlibrary.org/isbn/",
+}
+# the local build's spellings of external ids (unified_export.public_target): oa:ax:<arXiv id>, oa:doi:<DOI>, oa:W…
+TARGET_ALIAS = {"oa:ax:": "arxiv:", "oa:doi:": "doi:"}
+NOTE_TARGET = re.compile(r"principia:(?:note:)?(n-[0-9a-f]{6,})")
 _CITE = re.compile(r"^(?P<au>.*?)\s*\((?P<year>\d{4})\)\s*(?P<rest>.+)$", re.S)
 
 SCHEMA = """
@@ -145,6 +163,31 @@ def public_url(r: dict[str, Any]) -> str:
     return ""
 
 
+def target_url(target: str) -> str:
+    """The page of a link target outside the index, or "" when none follows from the CURIE alone."""
+    t = target.strip()
+    if t.startswith(("http://", "https://")):
+        return t
+    m = NOTE_TARGET.fullmatch(t)
+    if m:
+        return NOTE_URL + m.group(1)
+    for alias, canon in TARGET_ALIAS.items():
+        if t.lower().startswith(alias):
+            t = canon + t[len(alias) :]
+    scheme, sep, value = t.partition(":")
+    base = TARGET_URL.get(scheme.lower()) if sep else None
+    if (
+        not base
+        or not value
+        or any(c.isspace() for c in value)
+        or (":" in value and scheme.lower() != "doi")
+    ):
+        return ""
+    if scheme.lower() in ("github", "gh") and value.count("/") < 1:
+        return ""
+    return base + urllib.parse.quote(value, safe="/:@-._~")
+
+
 def view(r: dict[str, Any]) -> dict[str, Any]:
     """The record as the page shows it: a corpus paper's citation-style title split into authors, title and venue (the
     snapshot folds them together), a derived link, and a note's lead as its only text."""
@@ -222,7 +265,9 @@ def _links(
         for link in r.get("links") or []:
             other = by_cid.get(link["target"])
             if other is None:
-                ext.append([link["rel"], link["target"]])
+                ext.append(
+                    [link["rel"], link["target"], target_url(str(link["target"]))]
+                )
             elif other != rid:
                 edges.add((rid, link["rel"], other))
         external.append(ext)
@@ -461,6 +506,36 @@ def _cards(
     ]
 
 
+def top_notes(db: sqlite3.Connection, today: str) -> dict[str, Any]:
+    """The project notes of the last week (else the last month) cited or mentioned by the most people, for the Almanac.
+    Ranked by distinct authors of the records linking in (one run of machine-posted compute notes once gave a correction
+    note 1,113 citers from one author), then distinct records (hits), PageRank, the newer note."""
+    try:
+        end = datetime.date.fromisoformat(today[:10])
+    except ValueError:
+        return {"days": 0, "cards": []}
+    cols = ",".join(f"c.{k}" for k in CARD_COLS)
+    for days in (7, 30):
+        start = (end - datetime.timedelta(days=days)).isoformat()
+        rows = db.execute(
+            f"SELECT {cols}, count(DISTINCT i.other) AS hits, count(DISTINCT o.who) AS people "
+            "FROM card c JOIN inl i ON i.rid = c.rid JOIN card o ON o.rid = i.other "
+            "WHERE c.source = 'notes' AND c.date >= ? AND c.date <= ? GROUP BY c.rid "
+            "ORDER BY people DESC, hits DESC, c.pr DESC, c.date DESC, c.rid LIMIT ?",
+            (start, today[:10] + "~", TOP_NOTES_N),
+        ).fetchall()
+        if len(rows) >= 3 or days == 30:
+            keys = (*CARD_COLS, "hits", "people")
+            return {
+                "days": days,
+                "cards": [
+                    {k: v for k, v in zip(keys, row) if v not in (None, "")}
+                    for row in rows
+                ],
+            }
+    return {"days": 0, "cards": []}  # not reached
+
+
 def bootstrap(db: sqlite3.Connection, built: str) -> dict[str, Any]:
     """What the page reads before the database: classes as rowid ranges, counts, newest and top records."""
     classes = []
@@ -492,6 +567,9 @@ def bootstrap(db: sqlite3.Connection, built: str) -> dict[str, Any]:
         "top": _cards(
             db, "WHERE cls=0 AND pr > 0 ORDER BY pr DESC, rid LIMIT ?", (TOP_N,)
         ),
+        "top_notes": top_notes(db, today),
+        # the page links ids with these (one table, also used for links outside the index)
+        "id_urls": {**TARGET_URL, "note": NOTE_URL},
     }
 
 

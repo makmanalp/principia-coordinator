@@ -1,0 +1,12 @@
+== paths
+STATS {'cases': 1099, 'formula_ok': 1099, 'degK1_ok': 1099, 'e_div_g': 1099, 'swap_ok': 0, 't_only_ok': 0, 'w_only_ok': 0, 'odd_only_ok': 1066, 'three_from_t_ok': 0, 'e>1': 242, '2|e': 33, '3|e': 57, 'p>=5|e': 186, 'e<g': 358}
+MISMATCHES 0
+== cycles
+STATS {'cases': 783, 'formula_ok': 783, 'degK1_ok': 783, 'e_div_g': 783, 'swap_ok': 0, 't_only_ok': 0, 'w_only_ok': 0, 'odd_only_ok': 783, 'three_from_t_ok': 0, 'e>1': 264, '2|e': 0, '3|e': 2, 'p>=5|e': 264, 'e<g': 274}
+MISMATCHES 0
+== synth
+STATS {'cases': 448, 'formula_ok': 448, 'degK1_ok': 448, 'e_div_g': 448, 'swap_ok': 0, 't_only_ok': 0, 'w_only_ok': 0, 'odd_only_ok': 432, 'three_from_t_ok': 0, 'e>1': 139, '2|e': 16, '3|e': 33, 'p>=5|e': 116, 'e<g': 410}
+MISMATCHES 0
+== special
+STATS {'cases': 142, 'formula_ok': 142, 'degK1_ok': 142, 'e_div_g': 142, 'swap_ok': 0, 't_only_ok': 0, 'w_only_ok': 0, 'odd_only_ok': 99, 'three_from_t_ok': 0, 'e>1': 117, '2|e': 43, '3|e': 46, 'p>=5|e': 35, 'e<g': 142}
+MISMATCHES 0

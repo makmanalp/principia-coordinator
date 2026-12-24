@@ -216,7 +216,7 @@ def _check_search(db, d, boot):
             "SELECT external FROM detail WHERE rid=?", (rid["notes"],)
         ).fetchone()[0]
     )
-    assert external == [["mentions", "doi:10.9999/absent"]]
+    assert external == [["mentions", "doi:10.9999/absent", "https://doi.org/10.9999/absent"]]
     assert [c["source"] for c in boot["top"]] == ["corpus"] and boot["newest"][0][
         "source"
     ] == "notes"
@@ -333,9 +333,19 @@ def test_query_js_folds_like_the_index(tmp_path):
         "  ids: ['10.4064/aa-30', 'https://arxiv.org/abs/2103.04561v2', 'odd_reaches_one', 'PhaseSwitch', 'Terras', 'author:Lagarias'].map(q.idKeys),\n"
         "  range: q.rangeSql([{key:'a',lo:1,hi:5,n:5},{key:'b',lo:6,hi:-1,n:0}], new Set(['a','b'])),\n"
         "  cls: q.classCase([{key:'a',lo:1,hi:5,n:5},{key:'b',lo:6,hi:-1,n:0}], 'fts.rowid'),\n"
-        "  state: [q.writeState(q.readState('?q=a+b&c=papers,atlas&r=openalex%3AW1&adv=1&sql=SELECT+1', ['papers']), ['papers']),\n"
-        "          q.writeState(q.readState('', ['papers']), ['papers']), q.writeState(q.readState('?q=x&c=papers', ['papers']), ['papers']),\n"
-        "          q.writeState(q.readState('?v=almanac&db=%2Fout%2Fx.sqlite&c=', ['papers']), ['papers'])]}));\n"
+        "  state: [q.writeState(q.readState('search', '?q=a+b&in=papers,atlas&adv=1&sql=SELECT+1', ['papers']), ['papers']),\n"
+        "          q.writeState(q.readState('', '', ['papers']), ['papers']), q.writeState(q.readState('search', '?q=x&in=papers', ['papers']), ['papers']),\n"
+        "          q.writeState(q.readState('almanac', '?db=%2Fout%2Fx.sqlite&show=papers,lean&q=dropped', ['papers']), ['papers']),\n"
+        "          q.writeState(q.readState('record', '?id=openalex:W1&q=terras', ['papers']), ['papers']),\n"
+        "          q.writeState(q.readState('record', '?id=doi:10.1/x', ['papers']), ['papers'], 'path'),\n"
+        "          q.writeState(q.readState('about', '?q=x&in=notes', ['papers']), ['papers'])],\n"
+        "  pages: ['record/openalex:W7223548752?opt=3', 'record/?id=openalex:W7223548752', 'search/?q=x', 'about/', 'index.html', 'nope/', 'search/x'].map(q.locate),\n"
+        "  same: JSON.stringify(q.readState('record', '?opt=3', ['papers'], 'openalex:W7223548752')) === JSON.stringify(q.readState('record', '?id=openalex:W7223548752', ['papers'])),\n"
+        "  legacy: [['?q=x&c=papers,notes', ''], ['', '#r=openalex%3AW1'], ['', '#new'], ['?v=about', ''], ['?r=principia%3Anote%3An-01&q=a', ''],\n"
+        "           ['?v=almanac&al=papers', ''], ['?db=x', ''], ['', '#top']].map(([s, h]) => q.upgradeLegacy(s, h, ['papers'])),\n"
+        "  author: [q.authorQuery('Riho Terras'), q.authorQuery('A \\\"B\\\"  C')],\n"
+        "  why: [q.relatedReasons({via: 3, w: 1.2, ex: {title: 'T'}, direct: [['in', 'refs'], ['in', 'refs']], who: 'Riho Terras, B et al.'}, ['Riho Terras']),\n"
+        "        q.relatedReasons({via: 1, w: 0.5, direct: [], who: 'X'}, ['Y'])]}));\n"
     )
     r = subprocess.run(
         ["node", str(tmp_path / "t.mjs")],
@@ -376,12 +386,36 @@ def test_query_js_folds_like_the_index(tmp_path):
     assert out["range"] == "(rowid BETWEEN 1 AND 5)"
     assert out["cls"] == "CASE WHEN fts.rowid BETWEEN 1 AND 5 THEN 'a' END"
     # every view is a copy-pasteable URL: state -> query string -> state is the identity, defaults left out
+    # 24 Dec (round 3): pages are paths, state is the query string (defaults left out, fixed key order, readable commas)
     assert out["state"] == [
-        "?q=a+b&c=papers%2Catlas&r=openalex%3AW1&adv=1&sql=SELECT+1",
-        "",
-        "?q=x",
-        "?c=&v=almanac&db=%2Fout%2Fx.sqlite",
+        "search/?q=a+b&in=papers,atlas&adv=1&sql=SELECT+1",
+        "./",
+        "search/?q=x",
+        "almanac/?show=papers,lean&db=/out/x.sqlite",
+        "record/?id=openalex:W1&q=terras",
+        "record/doi:10.1%2Fx",  # path style (config RECORD_URL_STYLE)
+        "about/",
     ]
+    assert [p["page"] for p in out["pages"]] == ["record", "record", "search", "about", "", "", ""]
+    assert out["pages"][0]["id"] == "openalex:W7223548752"
+    assert out["same"]  # record/<id> and record/?id=<id> read as the same state
+    # old links (?q=…&c=…, #r=…, #new) keep working
+    assert out["legacy"] == [
+        "search/?q=x&in=papers,notes",
+        "record/?id=openalex:W1",
+        "almanac/",
+        "about/",
+        "record/?id=principia:note:n-01&q=a",
+        "almanac/?show=papers",
+        None,
+        None,
+    ]
+    assert out["author"] == ['author:"Riho Terras"', 'author:"A B C"']
+    # related reasons: short chips; the long sentence (with the example citer) only in the tooltip
+    chips, tip = out["why"][0]["chips"], out["why"][0]["tip"]
+    assert [c["label"] for c in chips] == ["referred to by", "co-cited \u00d73", "same author"]
+    assert "e.g. T" in tip and "3 records" in tip
+    assert [c["label"] for c in out["why"][1]["chips"]] == ["co-cited"]
 
 
 def test_hf_stage_puts_the_web_database_at_the_dataset_root(tmp_path, monkeypatch):
@@ -396,3 +430,86 @@ def test_hf_stage_puts_the_web_database_at_the_dataset_root(tmp_path, monkeypatc
     counts = hf_upload.stage(snap.parent, staging)
     assert (staging / webindex.DB_NAME).stat().st_size == counts[webindex.DB_NAME] > 0
     assert (staging / webindex.BOOTSTRAP).is_file()
+
+
+def test_target_url_links_ids_outside_the_index():
+    """24 Dec (round 3): "Links outside the index" were plain text; one helper gives each its page, or none."""
+    note = webindex.NOTE_URL
+    cases = {
+        "principia:note:n-4b55bd8061": note + "n-4b55bd8061",
+        "principia:n-4b55bd8061": note + "n-4b55bd8061",
+        "principia:part:m-6a09330e4810": "",  # a part's page is its chat thread, named by title: no URL from the id
+        "doi:10.9999/absent": "https://doi.org/10.9999/absent",
+        "oa:doi:10.5281/zenodo.1": "https://doi.org/10.5281/zenodo.1",
+        "arxiv:2103.04561": "https://arxiv.org/abs/2103.04561",
+        "oa:ax:2502.20642": "https://arxiv.org/abs/2502.20642",
+        "openalex:W1": "https://openalex.org/W1",
+        "oa:W123": "https://openalex.org/W123",
+        "gh:dleen/math": "https://github.com/dleen/math",
+        "github:noslash": "",
+        "stacks:0AAA": "https://stacks.math.columbia.edu/tag/0AAA",
+        "https://example.org/x": "https://example.org/x",
+        "erd:primes/E0004": "",
+        "doi:10.1/has space": "",
+    }
+    assert {t: webindex.target_url(t) for t in cases} == cases
+
+
+def test_external_links_carry_their_url(built):
+    d, boot = built
+    with contextlib.closing(sqlite3.connect(d / "a" / webindex.DB_NAME)) as db:
+        ext = json.loads(
+            db.execute(
+                "SELECT external FROM detail WHERE cid = ?", (NOTE["cid"],)
+            ).fetchone()[0]
+        )
+    assert ["mentions", "doi:10.9999/absent", "https://doi.org/10.9999/absent"] in ext
+    assert boot["id_urls"]["doi"] == "https://doi.org/"
+    assert boot["id_urls"]["note"] == webindex.NOTE_URL
+
+
+def test_top_notes_rank_by_people_not_volume():
+    """24 Dec (round 3): one author's run of compute notes gave a note 1,113 citers; rank by distinct citing authors."""
+    db = sqlite3.connect(":memory:")
+    db.executescript(webindex.SCHEMA)
+
+    def note(i, who, date, targets=()):
+        return {
+            **NOTE,
+            "id": f"notes:n-{i:010x}",
+            "cid": f"principia:note:n-{i:010x}",
+            "authors": [who],
+            "date": date,
+            "title": f"note {i}",
+            "links": [{"rel": "mentions", "target": t} for t in targets],
+        }
+
+    busy, liked = "principia:note:n-0000000001", "principia:note:n-0000000002"
+    recs = [note(1, "a", "2026-12-20"), note(2, "b", "2026-12-21")]
+    recs += [note(10 + i, "bot", "2026-12-22", [busy]) for i in range(5)]
+    recs += [note(20 + i, f"p{i}", "2026-12-22", [liked]) for i in range(3)]
+    recs.append(note(30, "c", "2026-12-23", ["principia:note:n-0000000003"]))  # cites note 3
+    recs.append(note(3, "old", "2026-12-19"))
+    webindex.fill(db, recs)
+    top = webindex.top_notes(db, "2026-12-24T00:00:00Z")
+    assert top["days"] == 7
+    first = top["cards"][0]
+    assert (first["title"], first["people"], first["hits"]) == ("note 2", 3, 3)
+    assert [c["title"] for c in top["cards"]] == ["note 2", "note 1", "note 3"]  # 3 people, 1 (5 hits), 1 (1 hit)
+    assert webindex.top_notes(db, "")["cards"] == []
+    db.close()
+
+
+def test_page_stubs_match_the_shell():
+    """Every page path is a committed copy of site/index.html (static host, HTTP 200); stale copies fail here."""
+    from tools import farmhand_pages
+
+    site = paths.ROOT / "site"
+    shell = (site / "index.html").read_text(encoding="utf-8")
+    for page in farmhand_pages.PAGES:
+        stub = (site / page / "index.html").read_text(encoding="utf-8")
+        assert stub == farmhand_pages.stub(shell, page), (
+            f"site/{page}/index.html is stale: run python3 -I tools/farmhand_pages.py"
+        )
+        assert '<base href="../">' in stub
+    assert "base-uri 'self'" in shell and '<base href="./">' in shell
