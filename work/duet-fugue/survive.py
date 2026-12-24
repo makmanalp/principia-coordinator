@@ -8,7 +8,7 @@ import sys, math
 from bisect import bisect_left, bisect_right, insort
 from collections import Counter
 
-def survive(K, S, v, d=1, conv=True):
+def survive(K, S, v, d=1, conv=True, adm=False):
     D = {0: v}; vis = [0]; nz = []  # nz: sorted ranks with nonzero non-seam digit
     dig = {}
     r1 = 0
@@ -22,6 +22,9 @@ def survive(K, S, v, d=1, conv=True):
         else:
             g = {0: 0, 1: 1, 2: -1}[res]
         val = (t - d * g) // 3
+        if adm and w == 1 and r1 != 0 and r != K - 1 and r1 != K - 1 and r != 2 * K - S - 1:
+            if (g, dig[r1]) in ((1, -1), (-1, 1)):
+                return step, False
         if r == 0:
             return step, (val == v)
         if conv:
@@ -54,15 +57,16 @@ def survive(K, S, v, d=1, conv=True):
 
 if __name__ == "__main__":
     S, K, vmax = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[3])
-    conv = (len(sys.argv) < 5 or sys.argv[4] != "noconv")
+    conv = "noconv" not in sys.argv[4:]
+    adm = "adm" in sys.argv[4:]
     lam = S * math.log(2) - K * math.log(3)
     T = (2 / 3) * (math.log(2) + 1 / K) / lam
     lens = Counter(); closed = 0; best = (0, None)
     for v in range(1, vmax + 1):
-        L, c = survive(K, S, v, conv=conv)
+        L, c = survive(K, S, v, conv=conv, adm=adm)
         lens[L] += 1
         if L > best[0]: best = (L, v)
         closed += c
     mean = sum(k * c for k, c in lens.items()) / vmax
-    print(f"S={S} K={K} KLam={K*lam:.4g} T={T:.1f} vmax={vmax} conv={conv} closed={closed} max_survival={best} mean={mean:.2f} log3(T)={math.log(T,3):.2f}")
+    print(f"S={S} K={K} KLam={K*lam:.4g} T={T:.1f} vmax={vmax} conv={conv} adm={adm} closed={closed} max_survival={best} mean={mean:.2f} log3(T)={math.log(T,3):.2f}")
     print("hist", sorted(lens.items())[:40])
