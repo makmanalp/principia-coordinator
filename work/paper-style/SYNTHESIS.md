@@ -201,6 +201,9 @@ priority" is replaced by the explicit "Our contribution is …" sentence.
   statement, and under what name. Every venue policy found requires a human to.
 - Handle-only contributors: **mali's preference** is handle or initials unless they consent (rule 3). Asking
   whether they want a citation name is still light-touch and they would likely appreciate it.
+- Feedback from fabianfranz (Human chat, 24 Dec): cite the textbook proof when one is available, and point to
+  the Lean only where the write-up differs from it; pointers in general are welcome. This fits rules 1 and 8:
+  a standard argument gets a textbook or paper citation, and the Lean appendix row notes any departure.
 - The Lagarias 1990 scan was blocked (403). [L]'s page range is from memory of the standard citation;
   check it against the scan before use.
 
