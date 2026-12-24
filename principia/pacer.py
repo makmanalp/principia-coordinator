@@ -2,7 +2,7 @@
 
 State (log/pace.json, paths "pace") holds, per host, when the next request may start and any backoff after a
 429/503. `./p lit`, the nightly and a light refresh read and write the same file under a lock, so they take turns.
-Pacing comes from the sources' entries in docs/LIT-SEARCH.md; HOSTS below is the one table of it in code.
+Pacing comes from the sources' entries in docs/LIT-SEARCH.md; HOSTS and USERS below are the one table of it in code.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ import time
 import urllib.parse
 from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from principia import fileio, paths
 
@@ -31,6 +31,16 @@ HOSTS: dict[str, float] = {
     "api.figshare.com": 0.5,
     "api.openalex.org": 0.35,
 }
+# the other fetchers: name -> (host, their own minimum seconds between request starts, #556). Same state and backoff as
+# HOSTS, so they take turns with the lit sources on the same host.
+USERS: dict[str, tuple[str, float]] = {
+    "zenodo_lean": ("zenodo.org", 3.0),
+    "zenodo_links": ("zenodo.org", 1.2),
+    "latex_stmts": ("ar5iv.labs.arxiv.org", 3.1),  # arXiv's terms: one request per 3 s
+    "fringe": ("api.openalex.org", 0.25),  # keyless polite pool
+    "oa": ("api.openalex.org", 0.35),  # work/corpus/oa.py
+}
+SHARED_PATH: Path | None = None  # tests point this away from the live log/pace.json
 # lit.py names some hosts by source key
 ALIASES = {
     "arxiv": "export.arxiv.org",
@@ -39,6 +49,7 @@ ALIASES = {
     "openalex-oa": "api.openalex.org",
     "hex": "hexagonmath.org",
 }
+T = TypeVar("T")
 CAP = 600.0  # longest backoff, and longest Retry-After honoured
 MIN_BACKOFF = 5.0  # first 429/503 without Retry-After; doubles while they keep coming
 FORGET = 900.0  # seconds without a 429/503 after which the doubling starts over
@@ -162,6 +173,39 @@ class Pacer:
                 state.get(host, {}).pop("strikes", None)
 
             self._update(clear)
+
+
+def shared(sleep: Callable[[float], None] | None = None) -> Pacer:
+    return Pacer(SHARED_PATH, sleep=sleep)
+
+
+def take(
+    user: str,
+    gap: float | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> str:
+    """Wait for `user`'s next slot on its host and take it. -> the host (for penalise/ok). gap overrides USERS'."""
+    host, step = USERS[user]
+    shared(sleep).wait(host, step if gap is None else gap)
+    return host
+
+
+def paced(
+    user: str,
+    call: Callable[[], T],
+    gap: float | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> T:
+    """call() in `user`'s next slot. A 429/503 pushes the host's slot back for every process; the error still raises."""
+    host = take(user, gap, sleep)
+    try:
+        out = call()
+    except Exception as e:
+        if getattr(e, "code", None) in (429, 503):
+            shared().penalise(host, retry_after(getattr(e, "headers", None)))
+        raise
+    shared().ok(host)
+    return out
 
 
 def run_each(

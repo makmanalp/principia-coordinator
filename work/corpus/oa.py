@@ -1,6 +1,7 @@
 """OpenAlex helpers (stdlib). Generic UA, polite pacing."""
 import os,sys,urllib.request,urllib.parse,json,time,re
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))  # repo root (the stage links principia/)
+from principia import pacer  # noqa: E402
 from principia.litkit import net  # noqa: E402
 UA='collatz-corpus-script/1.0'
 def _key():
@@ -12,18 +13,20 @@ def _key():
         return lit.key_for('openalex')
     except Exception: return None
 KEY=_key()
-_last=[0]
 def get(url,tries=4):
     for i in range(tries):
-        dt=time.time()-_last[0]
-        if dt<0.35: time.sleep(0.35-dt)
-        _last[0]=time.time()
+        host=pacer.take('oa')  # one shared table and backoff (principia/pacer.py, #556)
         try:
             r=urllib.request.Request(url,headers=dict({'User-Agent':UA},**({'Authorization':'Bearer '+KEY} if KEY else {})))
-            return json.load(net.urlopen(r,timeout=40))
+            out=json.load(net.urlopen(r,timeout=40))
+            pacer.shared().ok(host)
+            return out
         except Exception as e:
+            # a 429/503 pushes the host's slot back for every process: the next take() sleeps it off
+            busy=getattr(e,'code',None) in (429,503)
+            if busy: pacer.shared().penalise(host,max(pacer.retry_after(getattr(e,'headers',None)) or 0,15*(i+1)))
             if i==tries-1: return {'error':str(e)}
-            time.sleep(5*(i+1)*(3 if '429' in str(e) else 1))
+            if not busy: time.sleep(5*(i+1))
 def abstract(w):
     ii=w.get('abstract_inverted_index')
     if not ii: return ''

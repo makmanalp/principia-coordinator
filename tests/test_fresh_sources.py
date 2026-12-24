@@ -211,3 +211,29 @@ def test_a_hanging_source_hits_its_deadline_and_the_next_one_runs(tmp_path, monk
     assert time.monotonic() - t0 < 10 and ran == ["next"]
     assert re.search(r"zbmath\s+budget\s+0 new hits in 1 calls \(stopped after 0.3 s", out)
     assert re.search(r"next\s+ok", out) and "INCOMPLETE" in out
+
+
+def test_zenodo_software_linked_from_a_collatz_repo_readme_is_found(monkeypatch):
+    """#576: Mangano's software record (title "Numlogic", no Collatz term in its metadata) was missed: not a resource
+    type filter, the keyword queries cannot see it. A deposit named in a Collatz repo's README is looked up and kept."""
+    rec = {"doi": "10.5281/zenodo.25330078", "conceptdoi": "10.5281/zenodo.25330077",
+           "metadata": {"title": "Numlogic", "publication_date": "2026-12-17", "resource_type": {"type": "software"},
+                        "creators": [{"name": "Mangano, Salvatore R."}],
+                        "description": "<p>The relevant publication is https://github.com/smangano/numlogic/...</p>"}}
+    seen = feed(monkeypatch, {"/api/records/25330078": rec, "/api/records/111": rec})
+    k = fresh.Known(); k.add(doi="10.5281/zenodo.111")
+    col = fresh.Collector(k, 2025, "2026-12-20"); s = fresh.Src("zenodo")
+    fresh.run_zenodo_linked(col, s, links=[("111", "a/b"), ("25330078", "smangano/numlogic")], known=k)
+    assert list(col.C) == ["doi:10.5281/zenodo.25330078"]
+    assert col.C["doi:10.5281/zenodo.25330078"]["linked_from"] == "github:smangano/numlogic"
+    assert [u for u, _ in seen] == ["https://zenodo.org/api/records/25330078"]  # the known deposit is not looked up
+    assert not fresh.relevant({"title": "Numlogic", "abstract": ""})  # unlinked, it stays out
+
+
+def test_ghdocs_zenodo_links_from_readmes(tmp_path):
+    from principia import ghdocs
+    d = tmp_path / "smangano" / "numlogic"
+    (d / "files").mkdir(parents=True)
+    (d / "manifest.json").write_text('{"repo": "smangano/numlogic", "pushed_at": "", "files": []}')
+    (d / "files" / "README.md").write_text("[Zenodo](https://doi.org/10.5281/zenodo.25330078) and zenodo.org/records/25399583")
+    assert ghdocs.zenodo_links(tmp_path) == [("25330078", "smangano/numlogic"), ("25399583", "smangano/numlogic")]

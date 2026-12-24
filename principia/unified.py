@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import flags, hexagon, id_aliases, idents, ledgersearch, paths, rosetta, textfold, zenodo_lean
+from principia import flags, hexagon, id_aliases, idents, lean_attached, ledgersearch, parsememo, paths, rosetta, textfold, zenodo_lean
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
@@ -1208,9 +1208,8 @@ class Builder:
         from principia import corpus
         out = []
         for n in ("papers.tsv", "triage.json"):  # triage decisions change signals/quality of unchanged records
-            try:
-                st = os.stat(corpus.corpus_file(n))
-                out.append(f"{st.st_mtime_ns}:{st.st_size}")
+            try:  # the content, not the mtime: every refresh rewrites both, which rebuilt the whole source each time (#553)
+                out.append(hashlib.sha1(Path(corpus.corpus_file(n)).read_bytes()).hexdigest())
             except OSError:
                 out.append("")
         return "|".join(out + [SIGNALS_VERSION, f"stmt{STMT_FTS_MAX}"])
@@ -1488,12 +1487,13 @@ def build(path=None, only=None, force=False, log=print):
         fcntl.flock(lf, fcntl.LOCK_EX)
         b = Builder(path, log)
         res = []
-        for name in (only or (LOCAL_SOURCES + INTERNAL)):
-            r = b.sync_source(name, force)
-            res.append(r)
-            if r.get("changed") or r.get("chunks"):
-                log(f"index: {name}: {r['records']} records" + (f", {r['chunks']} chunks" if r.get("chunks") else "")
-                    + f" ({r.get('seconds', 0)}s)")
+        with parsememo.active(str(path) + ".memo", prune=not only):  # parsed statements of unchanged docs (#553)
+            for name in (only or (LOCAL_SOURCES + INTERNAL)):
+                r = b.sync_source(name, force)
+                res.append(r)
+                if r.get("changed") or r.get("chunks"):
+                    log(f"index: {name}: {r['records']} records" + (f", {r['chunks']} chunks" if r.get("chunks") else "")
+                        + f" ({r.get('seconds', 0)}s)")
         light = bool(only) and all(x == "notes" for x in only)  # a notes refresh: no regroup, optimize only if big
         dd = dict(groups=0, records=0, weak=0, roots=0) if light else b.regroup()
         b.db.execute("INSERT OR REPLACE INTO meta VALUES('built',?)", (time.strftime("%Y-%m-%d %H:%M:%S"),))
@@ -2215,7 +2215,7 @@ def fmt_hit(h, width=120):
         fo = h.get("fringe_of") or []
         line += f"  ~ fringe ({h.get('fringe_reason') or '?'}; of {', '.join(fo[:4])}{f' +{len(fo) - 4}' if len(fo) > 4 else ''})"
     out = [line]
-    if lean := zenodo_lean.card_line(h):
+    if lean := lean_attached.card_line(h):  # Zenodo deposit, GitHub repo or arXiv ancillary files (#558)
         out.append("    " + lean)
     if h.get("snippet"):
         out.append(f"    {h.get('snippet_label') or 'match'}: {h['snippet'][:300]}")

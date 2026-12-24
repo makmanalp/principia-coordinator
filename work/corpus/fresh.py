@@ -31,9 +31,9 @@ CORE=re.compile(r'collatz|syracuse|hailstone[\s\-]+(?:sequence|number|map|functi
 BADAUTH=re.compile(r'jana\s+collatz',re.I)
 norm=lambda t:re.sub(r'[^a-z0-9]','',(t or '').lower())
 def relevant(c):
-    """Collatz-type term in the title, or at least twice in the abstract; then the strict exclusions."""
+    """Collatz-type term in the title, or at least twice in the abstract (or linked from a Collatz repo's README); then the strict exclusions."""
     t,a=c.get('title') or '',c.get('abstract') or ''
-    if not (RX.search(t) or len(RX.findall(a))>=2): return False
+    if not (RX.search(t) or len(RX.findall(a))>=2 or c.get('linked_from')): return False
     if EXC.search(t) or any(BADAUTH.search(x) for x in c.get('authors') or []): return False
     if CHEM.search(t+' '+a) and not CORE.search(t+' '+a): return False
     return True
@@ -210,6 +210,30 @@ def run_zenodo(col,src):
                 if m.get('resource_type',{}).get('type') in ('image','video'): continue
                 col.add(zenodo_cand(h),src)
             if len(hs)<25 or hs[-1]['metadata']['publication_date']<col.since: break
+    run_zenodo_linked(col,src)
+LINKED_MAX=25  # Zenodo record lookups per run for deposits named in Collatz repos' READMEs
+def run_zenodo_linked(col,src,links=None,known=None):
+    """Deposits a Collatz repo's README names (principia/ghdocs.py zenodo_links; #576). Their metadata may never say
+    Collatz (Mangano's software record Numlogic, 10.5281/zenodo.25330078), so the keyword queries cannot find them; the
+    repo link stands in for the term (candidate field linked_from). Deposits already in the corpus are not looked up."""
+    from principia import ghdocs
+    try: links=ghdocs.zenodo_links() if links is None else links
+    except OSError: return
+    if known is None:
+        try: known=load_known(HERE)
+        except (OSError,ValueError): known=Known()
+    n=0
+    for rid,repo in links:
+        if f'10.5281/zenodo.{rid}' in known.doi: continue
+        if n>=LINKED_MAX: break
+        n+=1
+        x=fetch(src,'https://zenodo.org/api/records/'+rid)
+        try: h=json.loads(x)
+        except Exception: continue
+        m=h.get('metadata') or {}
+        if not m.get('title') or not m.get('publication_date') or (m.get('resource_type') or {}).get('type') in ('image','video'): continue
+        c=zenodo_cand(h); c['linked_from']='github:'+repo
+        col.add(c,src)
 def run_hex(col,src):
     """Hexagon preprints (principia/hexagon.py): every Collatz-query work published or revised since --since."""
     def get_json(u):

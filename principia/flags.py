@@ -75,6 +75,7 @@ FLAGS = [
     _c("PRINCIPIA_INDEX_RELEASE", str, "", "dated release tag recorded in the snapshot manifest (tools/publish_index.sh)", "principia/index_release.py", added="2026-12-19"),
     _c("PRINCIPIA_NO_UPDATE_CHECK", bool, False, "silence the daily 'your checkout is behind' line", "principia/update_check.py", added="2026-12-17"),
     _c("PRINCIPIA_UNIFIED_DB", str, None, "path of unified.sqlite (default: next to the corpus index, main checkout in a worktree)", "principia/unified.py", added="2026-12-17"),
+    _c("PRINCIPIA_WEB_INDEX", str, None, "directory of a Farmhand web build (unified_public.sqlite + bootstrap.json) for ./p farmhand search", "principia/webquery.py", added="2026-12-24"),
     _c("PRINCIPIA_UNIFIED_WORK", str, None, "work/ directory the unified index ingests", "principia/unified.py", added="2026-12-17"),
     _c("PRINCIPIA_CORPUS_INDEX", str, None, "corpus INDEX.jsonl to use (tests and custom corpora)", "principia/corpus.py", added="2026-12-14"),
     _c("PRINCIPIA_CORPUS_LIBRARY", str, None, "library dir of the corpus", "principia/corpus.py", added="2026-12-14"),

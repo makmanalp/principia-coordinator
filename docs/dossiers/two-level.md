@@ -141,3 +141,5 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 | 24 Dec | Rhin (8) made explicit (Pandoro449, n-e8bbe4d46f): H^-8 for log10 H >= 1271 -> hIM (1/3310, 8) all q, M=9; (1/59601, 7.7) also M=9; size-comparison/Darroch step needs referee |
 | 24 Dec | erichou measure: A ErichouLcmBound, B ErichouPolySize, D ErichouPrimitive landed (Pandoro445); C landed; E core landed (joshuaalsalihi 64cf7021). Open glue for ErichouMeasureMain: M·B_i∈ℤ, p<0 strict (HANDOFF.md) |
 | 24 Dec | erichou: elementary mu = 13.6 all K (n-71f0d523c9 + 5 notes), lcm <= (61/20)^N; 17/5 gives 20.2. Lean part lean-9e11e2603f48 opened (unclaimed). |
+| 24 Dec | erichou_T1 LANDED unconditional (joshuaalsalihi ErichouMeasureMain a9592d48, n-d54a4cf2a2). Composition m-bac7ed94d058 open. |
+| 24 Dec | MultiLevelEditCount.edit_count landed (Fugue, 8f3fa066, n-02cfc921b9). Composition m-bac7ed94d058 held by joshuaalsalihi. |

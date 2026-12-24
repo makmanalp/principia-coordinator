@@ -243,3 +243,26 @@ def test_one_refresh_at_a_time(root, tmp_path, capsys):
         assert s["refused"] == "locked"
     assert "another corpus refresh" in capsys.readouterr().out
     assert not light(root, tmp_path, calls).get("skipped") and calls  # released
+
+
+def test_slow_steps_compare_with_the_last_seven_runs_of_the_same_kind(tmp_path):  # #553
+    def log(name, **secs):
+        (tmp_path / f"{name}.json").write_text(json.dumps({"steps": {k: {"seconds": v} for k, v in secs.items()}}))
+
+    for d in range(10, 17):
+        log(f"2026-12-{d}", unified=30, fetch=100)
+    log("2026-12-09", unified=500, fetch=100)  # older than the last seven: ignored
+    log("2026-12-16-seed", unified=500)
+    log("2026-12-16-light-0100", unified=500)
+    log("2026-12-17", unified=999)  # the run being (re)written
+    steps = {"unified": {"seconds": 61.0}, "fetch": {"seconds": 190.0}, "new": {"seconds": 99.0}, "x": {"status": "skipped"}}
+    out = cr.slow_steps(tmp_path, steps, light=False, run_id="2026-12-17")
+    assert out == ["slow: unified 61 s (median of last 7 runs 30 s)"]
+    assert cr.slow_steps(tmp_path, {"unified": {"seconds": 29.0}}, False, "2026-12-17") == []  # under 30 s
+    assert cr.slow_steps(tmp_path, {"unified": {"seconds": 600.0}}, True, "2026-12-17-light-0900") == []  # 600 < 2 x 500
+
+
+def test_refresh_summary_carries_the_slow_line(root, tmp_path, monkeypatch):  # #553
+    monkeypatch.setattr(cr, "slow_steps", lambda *a, **k: ["slow: unified 61 s (median of last 7 runs 30 s)"])
+    s = cr.refresh(root, today="2026-12-17", run=fake(), tmp_base=str(tmp_path), free_gb=lambda: 5.0)
+    assert s["slow"] and s["summary"].endswith("slow: unified 61 s (median of last 7 runs 30 s)")

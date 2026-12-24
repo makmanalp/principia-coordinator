@@ -301,14 +301,19 @@ class Ccc(CachedIndex):
     record_kinds, trust = ("work/paper",), "curated"
 
     def records(self):
+        from principia import ccc_ids
         lit = _lit()
+        resolved = ccc_ids.read_ids()  # verified title+author+year matches for cards without ids (#567)
         for r in _rows(lit._ccc_index_path()) or []:
             doi = (r.get("doi") or "").replace("https://doi.org/", "") or None
             ax = (r.get("arxiv") or "").rstrip("/").rsplit("/", 1)[-1] or None
+            links = [("same_as", f"doi:{doi}")] * bool(doi) + [("same_as", f"arxiv:{ax}")] * bool(ax)
+            if not links:
+                links = ccc_ids.links_for(r["key"], resolved)
             yield record("ccc", r["key"], "work", "paper", trust="curated", title=r.get("title", ""),
                          date=str(r["year"]) if r.get("year") else None, authors=r.get("authors") or [],
                          url=r.get("url") or r.get("doi") or r.get("arxiv"),
-                         links=[("same_as", f"doi:{doi}")] * bool(doi) + [("same_as", f"arxiv:{ax}")] * bool(ax),
+                         links=links,
                          extra={"formalisation_status": r.get("status"), "repos": r.get("repos"),
                                 "formalisations": r.get("formalisations")})
 

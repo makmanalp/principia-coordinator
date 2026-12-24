@@ -376,3 +376,21 @@ def test_judge_cli_round_trip(
     world.build()
     assert f"W1/{NOTE_A}" in world.links()
     assert "A local title" not in world.out.read_text()
+
+
+def test_arxiv_ancillary_lean_is_a_formal_attached_entry(world: World) -> None:
+    """#558: Lean beyond Zenodo: arXiv ancillary files (lean_attached.json, same shape) reach formal_attached."""
+    world.add("W9", ids={"arxiv": "2601.00001"})
+    store = {
+        "arxiv:2601.00001": {
+            "checked": "2026-12-22",
+            "files": ["Cycles.lean"],
+            "decls": {},
+            "source": "arxiv",
+            "link": "https://arxiv.org/abs/2601.00001",
+        }
+    }
+    (world.c / "lean_attached.json").write_text(json.dumps(store))
+    world.build()
+    e = world.entries()[af.TAG + "formal_attached/arxiv:2601.00001"]
+    assert "Cycles.lean" in (e.findtext(A + "summary") or "")

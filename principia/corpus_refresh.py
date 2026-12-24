@@ -8,7 +8,8 @@
       files of the steps that succeeded are then moved into place. One status line per step; a failing hard step stops
       the dependent ones; fetch/ingest failures are warnings (records stay abstract-only). Refuses below 1 GB free disk.
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
-      Writes log/corpus_refresh/<date>.json.
+      Writes log/corpus_refresh/<date>.json. A step over 2x the median of its last 7 runs (and over 30 s) gets a
+      "slow:" line, printed and appended to the summary line.
       --light (every ~8 h, between the nightlies; local only): LIGHT_SOURCES, merge, citation hop, fetch/ingest, index,
       FTS, unified index, prior digest; then, as in every run, Zenodo-attached Lean names, the Atom feed and the Lean
       ledger file list.
@@ -17,6 +18,8 @@
   ./p corpus feed [--backfill] [--out PATH]   Atom feed of new finds, work/feed/atom.xml (principia/atom_feed.py)
   ./p corpus judge --pending [--json] | --set <key> <n-id> same|overlaps|different|noise --reason TEXT   gate of the feed's paper-note entries (principia/feed_judge.py)
 ./p corpus zenodo-lean <DOI|id>... | --backfill [--limit N]   which Zenodo deposits come with .lean files (principia/zenodo_lean.py)
+./p corpus lean-attached --github | --arxiv [--limit N] | <owner/repo | arXiv id>...   Lean attached to GitHub repos and arXiv ancillary files (principia/lean_attached.py)
+./p corpus ccc-ids [--limit N]   DOIs for ccchallenge cards without ids, verified title+author+year matches (principia/ccc_ids.py)
   ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
   ./p corpus fringe --core | --from <id>... | --retag <id>... [--dry-run]   metadata-only fringe tier (principia/fringe.py)
   ./p corpus latex run|import|status   theorem statements and constants from arXiv LaTeX (ar5iv pages; hand-fetched source archives) into latex_statements.jsonl (principia/latex_stmts.py)
@@ -30,6 +33,7 @@ import datetime
 import json
 import os
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -510,6 +514,33 @@ def s_feed(ctx):
     return True, atom_feed.build(ctx.root / "work" / "corpus", ctx.root / "log", out)
 
 
+SLOW_FACTOR, SLOW_MIN_S, SLOW_RUNS = 2.0, 30.0, 7
+
+
+def slow_steps(log_dir: Path, steps: dict, light: bool, run_id: str) -> list[str]:
+    """One "slow:" line per step taking more than twice its median of the last SLOW_RUNS runs of the same kind (and over
+    SLOW_MIN_S seconds). Seed runs are not compared; neither is the log this run is about to (over)write."""
+    kind = re.compile(r"\d{4}-\d\d-\d\d-light-\d{4}" if light else r"\d{4}-\d\d-\d\d")
+    past: list[dict] = []
+    for p in sorted((q for q in log_dir.glob("*.json") if kind.fullmatch(q.stem) and q.stem != run_id), reverse=True):
+        try:
+            past.append(json.loads(p.read_text(encoding="utf-8"))["steps"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        if len(past) == SLOW_RUNS:
+            break
+    out = []
+    for name, res in steps.items():
+        sec = res.get("seconds")
+        old = [r[name]["seconds"] for r in past if isinstance(r.get(name, {}).get("seconds"), (int, float))]
+        if sec is None or sec <= SLOW_MIN_S or not old:
+            continue
+        med = statistics.median(old)
+        if sec > SLOW_FACTOR * med:
+            out.append(f"slow: {name} {sec:.0f} s (median of last {len(old)} runs {med:.0f} s)")
+    return out
+
+
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None,
             fringe=False, fringe_get=None, hop=True, light=False, now=None, lock_wait=None, zenodo_get=None):
     """Run the nightly refresh, or with `light` the in-between one. Returns the summary dict (also written to
@@ -664,12 +695,17 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
     summary["failed"] = failed
     line = (f"summary: {ctx.stats['new_papers']} new papers, {ctx.stats['new_edges']} new edges, {ctx.stats['pdfs']} PDFs fetched, "
             f"{ctx.stats['indexed']} records indexed" + (f"; prior digest: {ctx.res['prior_digest']['line']}" if ctx.res.get("prior_digest", {}).get("line", "")[:1].isdigit() else "") + (f"; rediscovery: {ctx.res['rediscovery']['line']}" if ctx.res.get("rediscovery", {}).get("status") == "ok" and ctx.res["rediscovery"]["line"].startswith("week ") and datetime.date.fromisoformat(str(today)).weekday() == 0 else "") + (f"; FAILED: {', '.join(failed)}" if failed else ""))
+    ld = root / "log" / "corpus_refresh"
+    run_id = f"{today}-light-{(now or datetime.datetime.now()).strftime('%H%M')}" if light else today
+    summary["slow"] = slow_steps(ld, ctx.res, light, run_id)
+    if summary["slow"]:
+        line += "; " + "; ".join(summary["slow"])
+        for x in summary["slow"]:
+            print(x)
     summary["summary"] = line
     print(line)
     try:
-        ld = root / "log" / "corpus_refresh"
         ld.mkdir(parents=True, exist_ok=True)
-        run_id = f"{today}-light-{(now or datetime.datetime.now()).strftime('%H%M')}" if light else today
         (ld / f"{run_id}.json").write_text(json.dumps(summary, indent=1, default=str))
     except OSError as e:
         print(f"(could not write the log: {e})")
@@ -727,6 +763,12 @@ def main(argv=None):
     if av and av[0] == "zenodo-lean":
         from principia import zenodo_lean
         return zenodo_lean.main(av[1:])
+    if av and av[0] == "lean-attached":
+        from principia import lean_attached
+        return lean_attached.main(av[1:])
+    if av and av[0] == "ccc-ids":
+        from principia import ccc_ids
+        return ccc_ids.main(av[1:])
     if av and av[0] == "fringe":
         from principia import fringe
         return fringe.main(av[1:])

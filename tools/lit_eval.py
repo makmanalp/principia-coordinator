@@ -38,7 +38,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-OFFLINE = {"corpus", "local", "aac", "stacks", "cache", "prior"}
+OFFLINE = {"corpus", "local", "aac", "stacks", "cache", "prior", "web"}  # web: Farmhand on a local build (./p farmhand)
 IDENT = ("title", "id", "key", "library_key", "url", "name", "tag", "doi", "arxiv")
 
 
@@ -126,6 +126,8 @@ def _run_query(q, n, runner=None, fetch=None):
     fetch = fetch or n
     if q["source_scope"] == "prior":
         cmd = [os.path.join(ROOT, "p"), "prior", q["query"], "--json", "--no-refresh", "--n", str(fetch)]
+    elif q["source_scope"] == "web":
+        cmd = [os.path.join(ROOT, "p"), "farmhand", "search", q["query"], "--json", "--n", str(fetch)]
     else:
         cmd = [os.path.join(ROOT, "p"), "lit", q["source_scope"], q["query"], "--json", "--n", str(fetch)]
     cmd += list(q.get("args") or [])
@@ -526,7 +528,7 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true", help="print the report as JSON on stdout (instead of the tables); the same data is in the --out file under `report`")
     ap.add_argument("--report", action="store_true", help="print the text report even with --check (default: shown unless --check)")
     ap.add_argument("--judged", default=os.path.join(ROOT, "tests", "eval", "lit_judged.jsonl"), help="judged pool for precision@n ('' to skip)")
-    ap.add_argument("--quick", action="store_true", help="skip the slow `prior` scope (the pre-commit hook's subset)")
+    ap.add_argument("--quick", action="store_true", help="skip the slow `prior` scope and `web` (the pre-commit hook's subset)")
     ap.add_argument("--all-offline", action="store_true", help="run the `lit all` rows (--all-queries) from recorded live answers, per fusion order (#378)")
     ap.add_argument("--all-record", action="store_true", help="run those rows live once and record the live answers to --fixture (network; local file)")
     ap.add_argument("--fusion", choices=("rrf", "fit", "both"), default="both", help="--all-offline: which PRINCIPIA_LIT_FUSION order(s)")
@@ -536,7 +538,7 @@ def main(argv=None):
     if a.all_offline or a.all_record:
         return run_all_eval(a)
     if a.quick and not a.scope:
-        a.scope = ",".join(sorted(OFFLINE - {"prior"}))
+        a.scope = ",".join(sorted(OFFLINE - {"prior", "web"}))
     pin_to_main()
     fp = data_fingerprint()
     if fp:

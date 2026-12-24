@@ -16,14 +16,15 @@ from __future__ import annotations
 
 import html
 import re
-import time
 from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
+from principia import pacer
+
 API = "https://zenodo.org/api/records"
 BATCH = 25  # anonymous page-size limit
-PACE = 1.2
+PACE = pacer.USERS["zenodo_links"][1]
 MERGE_KINDS = ("version", "identical")
 LINK_KINDS = ("translation_of",)
 HEADER = "# kind\ta\tb\twhy"
@@ -202,8 +203,11 @@ def fetch_all(
     for i in range(0, len(ids), BATCH):
         chunk = ids[i : i + BATCH]
         for field in ("recid", "conceptrecid"):
-            for r in fetch_batch(chunk, field, get):
+            def batch(
+                chunk: list[str] = chunk, field: str = field
+            ) -> list[dict[str, Any]]:
+                return fetch_batch(chunk, field, get)
+
+            for r in pacer.paced("zenodo_links", batch, gap=sleep) if sleep else batch():
                 seen[str(r.get("id"))] = r
-            if sleep:
-                time.sleep(sleep)
     return list(seen.values())

@@ -37,13 +37,12 @@ import shutil
 import sqlite3
 import sys
 import tempfile
-import time
 import urllib.parse
 from collections.abc import Callable, Iterable, Iterator
 from pathlib import Path
 from typing import Any, TypedDict
 
-from principia import paths
+from principia import pacer, paths
 from principia.litkit.idents import norm_arxiv, norm_doi
 
 CORE, FRINGE = "core", "fringe"
@@ -72,7 +71,6 @@ SEEDS_FILE = paths.ROOT / "work" / "corpus" / "fringe_seeds.tsv"
 POOL = "fringe_pool.jsonl"
 OA = "https://api.openalex.org/works?"
 SEL = "id,doi,title,publication_year,type,primary_location,best_oa_location,open_access,authorships,abstract_inverted_index,referenced_works,cited_by_count"
-PACE = 0.25  # seconds between OpenAlex requests (keyless polite pool)
 
 Get = Callable[[str], "dict[str, Any] | None"]
 
@@ -306,7 +304,6 @@ def reason_of(c: dict[str, Any], mode: str) -> str:
 
 
 # ------------------------------------------------------------------ OpenAlex (cached, paced, keyless)
-_last = [0.0]
 
 
 def cached_get(cache: Path | None = None, offline: bool = False) -> Get:
@@ -324,12 +321,8 @@ def cached_get(cache: Path | None = None, offline: bool = False) -> Get:
             return None
         from principia import http
 
-        dt = time.time() - _last[0]
-        if dt < PACE:
-            time.sleep(PACE - dt)
-        _last[0] = time.time()
         try:
-            body, _h = http.request(url, timeout=40)
+            body, _h = pacer.paced("fringe", lambda: http.request(url, timeout=40))
             obj = json.loads(body)
         except Exception:  # noqa: BLE001  one failed call is a missing record, not a failed run
             return None

@@ -3,7 +3,7 @@
 One entry per item: a new paper, a new paper that may be related to a project note (one entry per paper and note, rows
 of the prior digest), a new work that
 comes with formal proofs (Lean), whatever the source (`formal_attached`; one adapter per source in FORMAL_ADAPTERS,
-today only Zenodo deposits). Every corpus refresh (nightly and --light) writes it after the digest; nothing is published here
+Zenodo deposits, GitHub repos and arXiv ancillary files). Every corpus refresh (nightly and --light) writes it after the digest; nothing is published here
 (`./p pub` exports it).
 
 PUBLIC DATA LINE: paper fields come from index_public.jsonl only, projected to PAPER_FIELDS; notes appear as id, author
@@ -116,7 +116,32 @@ def zenodo_formal(cdir: Path, records: list[Record]) -> Iterable[FormalAttached]
             )
 
 
-FORMAL_ADAPTERS: tuple[Adapter, ...] = (zenodo_formal,)
+_GH_REPO = re.compile(r"github\.com/([\w.\-]+/[\w.\-]*[\w\-])", re.I)
+
+
+def attached_formal(cdir: Path, records: list[Record]) -> Iterable[FormalAttached]:
+    """Lean in a work's GitHub repo or arXiv ancillary files (principia/lean_attached.py's store, #558): a corpus record
+    by its arXiv id, or by the repo its url points to."""
+    store = _json(cdir / "lean_attached.json", {})
+    if not store:
+        return
+    for r in records:
+        keys = []
+        ax = str((r.get("ids") or {}).get("arxiv") or "")
+        if ax:
+            keys.append("arxiv:" + re.sub(r"v\d+$", "", ax))
+        m = _GH_REPO.search(str(r.get("url") or ""))
+        if m:
+            keys.append(f"github:{m.group(1)}")
+        for k in keys:
+            e = store.get(k) or {}
+            if e.get("files") and e.get("checked"):
+                src, _, ident = k.partition(":")
+                yield FormalAttached(r["key"], src, ident, str(e.get("link") or ""), e["files"], e["checked"])
+                break
+
+
+FORMAL_ADAPTERS: tuple[Adapter, ...] = (zenodo_formal, attached_formal)
 
 
 def public_fields(rec: Record) -> Record:

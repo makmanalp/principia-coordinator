@@ -57,7 +57,19 @@ TEXT_OK = {"corpus": "abstract (paper records only)", "fc": "Lean docstring", "a
            "sc": "entry summary", "oam": "manuscript text (mostly empty)",
            "atlas": "statement text (shared with the author's permission)",
            "erd": "page text (CC-BY-4.0, with attribution)",
-           "fringe": "abstract (OpenAlex, on the corpus source's terms)"}
+           "fringe": "abstract (OpenAlex, on the corpus source's terms)",
+           "github": "abstract of a paper PDF committed to a repo (preprint records only, principia/ghdocs.py)"}
+
+
+def _text_ok(src, kind, subkind):
+    """May a record of this source/kind ship its `text`? (TEXT_OK, narrowed for corpus and github)."""
+    if src not in TEXT_OK:
+        return False
+    if src == "corpus":
+        return kind == "work"
+    if src == "github":
+        return kind == "work" and subkind == "preprint"
+    return True
 LICENCES = {
     "corpus": dict(licence="metadata; abstracts as already published in work/corpus/index_public.jsonl",
                    content="abstracts of paper records; extracted statements and full text are not included"),
@@ -108,10 +120,10 @@ EXTRA_OK = {"stub_note", "doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
             "formalisations", "repos", "stars", "channel", "key_terms", "scope", "group_key", "prospect",
             "claim", "evidence", "problem", "published", "year", "track", "route", "work_type", "updated", "done_at", "lean_file", "outcome",
-            "tier", "fringe_of", "fringe_reason", "first_seen"}
+            "tier", "fringe_of", "fringe_reason", "first_seen", "has_lean"}
 # the corpus fringe tier (principia/fringe.py, #260): the only extra keys a `fringe` record ships, and the only source that
 # may carry the tier keys (scan() checks both)
-FRINGE_EXTRA = frozenset({"tier", "fringe_of", "fringe_reason", "doi", "arxiv", "openalex", "cited_by_count"})
+FRINGE_EXTRA = frozenset({"tier", "fringe_of", "fringe_reason", "doi", "arxiv", "openalex", "cited_by_count", "has_lean"})
 TIER_KEYS = frozenset({"tier", "fringe_of", "fringe_reason"})
 REVIEW_OK = {"stacks", "aac", "sc"}  # signals.review is our own wording there; md's is the site's status text
 NOTE_TITLE_MAX = 120
@@ -343,7 +355,9 @@ def public_record(row, links, key_terms=None, cidmap=None):
         sig.pop("review")
     text = row["text"] or ""
     lead = note_lead(text) if src == "notes" and row["subkind"] == "note" else ""
-    if src not in TEXT_OK or (src == "corpus" and kind != "work"):
+    if src == "github":  # a repo paper's abstract from page 1, never the file (ghdocs.paper_meta)
+        text = str(json.loads(row["extra"] or "{}").get("abstract") or "")
+    if not _text_ok(src, kind, row["subkind"]):
         text = ""
     title = row["title"] or ""
     if src == "notes" and len(title) > NOTE_TITLE_MAX:
@@ -386,12 +400,16 @@ def iter_public(path=None):
         cidmap = {r[0]: r[1] for r in db.execute("SELECT id, cid FROM records WHERE cid IS NOT NULL")} if "cid" in cols else {}
         have, want = set(), set()
         clean = public_overrides(db, cols)
+        from principia import lean_attached
+        lean = lean_attached.predicate()  # extra.has_lean: the work comes with Lean files (Zenodo, GitHub, arXiv; #558)
         for row in db.execute("SELECT * FROM records ORDER BY id"):
             if row["id"] in clean:
                 sig, q = clean[row["id"]]
                 row = {**dict(row), "signals": sig, "quality": q}
             rec = public_record(row, links.get(row["id"], ()), _key_terms(row, cols), cidmap)
             if rec:
+                if rec.get("kind") == "work" and lean(rec):
+                    rec["extra"] = {**rec.get("extra", {}), "has_lean": True}
                 have.add(rec.get("cid") or rec["id"])
                 want.update(l["target"] for l in rec.get("links") or [] if l["target"].startswith("oeis:"))
                 yield rec
@@ -579,7 +597,7 @@ def scan(path):
                 bad.append(f"{where}: email-like string")
             if "email" in (r.get("ids") or {}):
                 bad.append(f"{where}: email id")
-            if r.get("text") and (src not in TEXT_OK or (src == "corpus" and r.get("kind") != "work")):
+            if r.get("text") and not _text_ok(src, r.get("kind"), r.get("subkind")):
                 bad.append(f"{where}: text from a metadata-only source")
             if (src == "corpus" and (r.get("kind") != "work" or "#" in rid)) or (
                     src in ("notes", "oam", "work") and r.get("kind") == "statement"):

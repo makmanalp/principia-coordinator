@@ -1,0 +1,180 @@
+key	year	authors	title	url
+AlbeverioMerliniTartini1989	1989	Sergio Albeverio; Danilo Merlini; Remiglio Tartini	Una breve introduzione a diffusioni su insiemi frattali e ad alcuni essempi di sistemi dinamici semplici	
+AndreiChinNguyen2007	2007	Stefan Andrei; Wei-Ngan Chin; Huu Hai Nguyen	A Functional View over the Collatz's Problem	
+Ashbacher1992	1992	Charles Ashbacher	Further Investigations of the Wondrous Numbers	
+Baiocchi1998	1998	Claudio Baiocchi	3N+1, UTM e Tag-Systems	
+BeelerGosperSchroeppel1972	1972	Michael Beeler; William Gosper; Richard Schroeppel	HAKMEM	https://dl.acm.org/doi/10.5555/889211
+Belaga1998	1998	Edward Belaga	Reflecting on the $3x+1$ Mystery: Outline of a Scenario- Improbable or Realistic?	http://hal.archives-ouvertes.fr/IRMA-ACF, file hal-0012576
+BeltraminelliMerliniRusconi1994	1994	Stefano Beltraminelli; Danilo Merlini; Luca Rusconi	Orbite inverse nel problema del $3n+1$	
+BergMeinardus1995	1995	Lothar Berg; Günter Meinardus	The 3n+1 Collatz Problem and Functional Equations	
+BlazewitzPettorossi1983	1983	Jacek Bł ażewitz; Alberto Pettorossi	Some properties of binary sequences useful for proving Collatz's conjecture	
+BohmSontacchi1978	1978	Corrado Böhm; Giovanna Sontacchi	On the existence of cycles of given length in integer sequences like $x_{n+1}= x_n/2$ if $x_n$ even, and $x_{n+1}= 3x_n + 1$ otherwise	http://www.bdim.eu/item?id=RLINA_1978_8_64_3_260_0&fmt=pdf
+Bruckman2008	2008	Paul S. Bruckman	A proof of the Collatz conjecture	
+Cadogan1991	1991	Charles C. Cadogan	Some observations on the $3x+1$ problem	
+Capco2015	2015	Jose Capco	Odd Collatz Sequence and Binary Representations	https://hal.science/hal-02062503
+Chamberland2003	2003	Mark Chamberland	Una actualizachio del problema $3x+1$	
+Collatz1986	1986	Lothar Collatz	On the Motivation and Origin of the $(3n + 1)$-Problem	
+Conway1972	1972	John H. Conway	Unpredicatable Iterations	https://gwern.net/doc/cs/computable/1972-conway.pdf
+Coxeter1971	1971	H. S. M. Coxeter	Cyclic Sequences and Frieze Patterns, (The Fourth Felix Behrend Memorial Lecture)	
+Domenici2009	2009	Diego Domenici	A few observations on the Collatz problem	
+Dunn1973	1973	Richard Dunn	On Ulam's Problem	
+ErdosGraham1979	1979	Paul Erdős; R. L. Graham	Old and new problems and results in combinatorial number theory: van der Waerden's theorem and related topics	
+Farkas2005	2005	Hershel M. Farkas	Variants of the $3N+1$ problem and multiplicative semigroups	
+FarruggiaLawrenceWaterhouse1996	1996	Carolyn Farruggia; Michael Lawrence; Brian Waterhouse	The elimination of a family of periodic parity vectors in the $3x+1$ problem	
+FeixMurielMerliniTartini1995	1995	Marc R. Feix; Amador Muriel; Danilo Merlini; and Remiglio Tartini	The $(3x + 1)/2$ Problem: A Statistical Approach	
+Filipponi1991	1991	Piero Filipponi	On the $3n+1$ Problem: Something Old, Something New	
+Franco1990	1990	Zachary M. Franco	Diophantine Approximation and the $qx + 1$ Problem	
+Fredman1972	1972	Michael Lawrence Fredman	Growth properties of a class of recursively defined functions	
+Gardner1972	1972	Martin Gardner	Mathematical Games	
+Gaschutz1982	1982	Wolfgang Gaschütz	Linear abgeschlossene Zahlenmengen I. [Linearly closed number sets I.]	
+GlaserWeigand1989	1989	H. Glaser; Hans-Georg Weigand	Das-ULAM Problem-Computergestütze Entdeckungen	
+Gonnet1991	1991	Gaston Gonnet	Computations on the $3n+1$ Conjecture	
+Goodwin2003	2003	Jeffrey R. Goodwin	Results on the Collatz conjecture	
+Hamaji2026	2026	Shinsuke Hamaji	Formalization of Structural Depth Bounds (Boundedness Proof) in the Collatz Infinite Tree (Lean 4)	
+Hasenjager1990	1990	Gisbert Hasenjager	Hasse's Syracuse-Problem und die Rolle der Basen	
+Hasse1975	1975	Helmut Hasse	Unsolved Problems in Elementary Number Theory	
+Hayes1984	1984	Brian Hayes	Computer recreations: The ups and downs of hailstone numbers	
+He2003	2003	He; Sheng Wang	$3n+1$ problem's simplifying and structure property of $\{T(n)\}$$(n \in \mathbb{N})$	
+Hong1986	1986	Bo Yang Hong	About $3X+1$ problem	
+Hotzel2003	2003	Wernt Hotzel	Beitäge zum $3n+1$-Problem	
+HuangWu2000	2000	Huang; Guo Lin; Wu; Jia Bang	One-to-one correspondence between the natural numbers and the parity vectors in the Collatz problem	
+Jarvis1989	1989	Frazer Jarvis	13, 31 and the $3x + 1$ problem	
+Jesus2026	2026	Elias De Jesus	A Global Occupation Conjecture for the Accelerated 3x + 1 Map with an Unconditional Logarithmic-Floor Exclusion for Injective Orbits	https://www.researchgate.net/profile/Elias-De-Jesus/publication/410669024_A_Global_Occupation_Conjecture_for_the_Accelerated_3x_1_Map_with_an_Unconditional_Logarithmic-Floor_Exclusion_for_Injective_Orbits/links/6a5fed76f6cec25ad2da77c5/A-Global-Occupation-Conjecture-for-the-Accelerated-3x-1-Map-with-an-Unconditional-Logarithmic-Floor-Exclusion-for-Injective-Orbits.pdf
+Joseph1998	1998	John A. Joseph	A chaotic extension of the Collatz function to $\mathbb{Z}_2 [i]$	
+Kay1972	1972	David Kay	An Algorithm for Reducing the Size of an Integer	
+Ke2001	2001	Ke; Wei	Generalization Concerning the $3x+1$ Problem	
+Ke2005	2005	Ke; Yong-Sheng	"The proof of the hypothesis about $""3x+1""$"	
+Kerner2000	2000	Immo O. Kerner	Die Collatz-Ulam-Kombination CUK	
+Kohl2005	2005	Stefan Kohl	Restklassenweise affine Gruppen	http://deposit.ddb.de/dokserv?idn=977164071
+KolpakovJumasLuo2026	2026	Alexander Kolpakov; Humam Al Jumas; Yi Den Luo	Phase Structure, Trajectory Entanglement, and the Origin of Bimodality in the Collatz Map	https://hal.science/hal-05731017
+Korec1992	1992	Ivan Korec	The $3x + 1$ Problem, Generalized Pascal Triangles, and Cellular Automata	
+Korec1994	1994	Ivan Korec	A Density Estimate for the $3x+1$ Problem	https://dml.cz/bitstream/handle/10338.dmlcz/133225/MathSlov_44-1994-1_8.pdf
+KraftMonks2010	2010	Benjamin Kraft; Kennan Monks	On conjugacies for the $3x+1$ map induced by continuous endomorphisms of the shift dynamical system	
+Lagarias1999	1999	Jeffrey C. Lagarias	How random are 3x + 1 function iterates?	
+Lagarias2003	2003	Jeffrey C. Lagarias	The $3x+1$ Problem: An Annotated Bibliography (1963--1999)	
+Li2002	2002	Li; Xiao Chun	Compressive Iteration for the $3N+1$ conjecture	
+Li2003	2003	Li; Xiao Chun	Contractible iteration for the $3n+1$ conjecture	
+Li2004	2004	Li; Xiao Chun	Same-flowing numbers and super contraction iteration in $3N+1$ conjecture	
+Li2005	2005	Li; Xiao Chun	Necessary condition for periodic numbers in the $3N+1$ conjecture	
+Li2006	2006	Li; Xiao Chun	Some properties of super contraction iteration in the $3N+1$ conjecture	
+LiLiang2002	2002	Li; Xiao Chun; Liang; You Min	Research on the Syracuse Operator and its properties	
+LiLiu2006	2006	Li; Xiao Chun; Liu; Jun	Equivalence of the $3N+1$ and $3N+3k$ conjecture and some related properties	
+LiWu2004	2004	Li; Xiao Chun; Wu; Jia Bang	Study of periodic numbers in the $3N+1$ conjecture	
+Luca2005	2005	Luca; Florian	On the nontrivial cycles in Collatz's problem	
+Lunkenheimer1988	1988	Heinrich Lunkenheimer	Eine kleine Untersuchung zu einem zahlentheoretischen Problem	
+Manoharan2026aa	2026	Ilakkuvaselvi Manoharan	Analytic Collatz Reductions and Finite Descent Certificates	https://sci-layer.vercel.app/articles/analytic-collatz-reductions
+Manoharan2026d	2026	Ilakkuvaselvi Manoharan	29 Fractal Inspired Collatz Cycle Conjectures	https://sci-layer.vercel.app/articles/twenty-nine-fractal-cycle-conjectures
+Manoharan2026e	2026	Ilakkuvaselvi Manoharan	From Collatz Parity Fractals to a Lean-Verified 15-Block Minimum	https://sci-layer.vercel.app/articles/collatz-parity-fractals-lean-15-block-minimum
+Manoharan2026f	2026	Ilakkuvaselvi Manoharan	Seven Fractal-Inspired Collatz Maps	https://sci-layer.vercel.app/articles/seven-fractal-inspired-collatz-maps
+Manoharan2026g	2026	Ilakkuvaselvi Manoharan	Collatz Curvature and the Ternary Seven-Cycle Conjecture	https://sci-layer.vercel.app/articles/collatz-curvature-and-ternary-seven-cycle
+Manoharan2026h	2026	Ilakkuvaselvi Manoharan	The Collatz Parity Fractal and the First-Descent Barrier	https://sci-layer.vercel.app/articles/collatz-fractal-energy-first-descent
+Manoharan2026i	2026	Ilakkuvaselvi Manoharan	Collatz Geometry, Parity, and Descent	https://sci-layer.vercel.app/articles/collatz-geometry-parity-and-descent
+Manoharan2026j	2026	Ilakkuvaselvi Manoharan	The Backward Collatz Fractal and the Problem of Descent	https://sci-layer.vercel.app/articles/backward-collatz-fractal-descent
+Manoharan2026k	2026	Ilakkuvaselvi Manoharan	Three Dimensional Geometry and Collatz Descent	https://sci-layer.vercel.app/articles/three-dimensional-collatz-descent
+Manoharan2026l	2026	Ilakkuvaselvi Manoharan	A Research Note on Geometric Descent for Collatz	https://sci-layer.vercel.app/articles/collatz-geometric-descent-research-note
+Manoharan2026m	2026	Ilakkuvaselvi Manoharan	The 17-of-35 Cantor Cycle-Entry Conjecture	https://sci-layer.vercel.app/articles/17-of-35-cantor-cycle-entry
+Manoharan2026n	2026	Ilakkuvaselvi Manoharan	The 19-of-39 Cantor Cycle-Entry Conjecture	https://sci-layer.vercel.app/articles/19-of-39-cantor-cycle-entry
+Manoharan2026o	2026	Ilakkuvaselvi Manoharan	The 23-of-47 Cantor Cycle-Entry Conjecture	https://sci-layer.vercel.app/articles/23-of-47-cantor-cycle-entry
+Manoharan2026p	2026	Ilakkuvaselvi Manoharan	Recovering Collatz Prefix Residues from Repeated Parity Factors	https://sci-layer.vercel.app/articles/collatz-parity-factor-residues
+Manoharan2026q	2026	Ilakkuvaselvi Manoharan	Exact Seed Residues from Repeated Collatz Parity Factors	https://sci-layer.vercel.app/articles/collatz-repeat-parity
+Manoharan2026r	2026	Ilakkuvaselvi Manoharan	The Quadratic Koch Cycle-Entry Conjecture	https://sci-layer.vercel.app/articles/quadratic-koch-cycle-entry
+Manoharan2026s	2026	Ilakkuvaselvi Manoharan	The Revised Peano Cycle-Entry Conjecture	https://sci-layer.vercel.app/articles/revised-peano-cycle-entry
+Manoharan2026t	2026	Ilakkuvaselvi Manoharan	A Lean Formalization of the Ternary Seven-Cycle's Least Period	https://sci-layer.vercel.app/articles/ternary-seven-cycle-least-period
+Manoharan2026u	2026	Ilakkuvaselvi Manoharan	Fifty-Nine Fractal-Inspired Collatz Cycle-Entry Conjectures	https://sci-layer.vercel.app/articles/fifty-nine-fractal-cycle-entry-conjectures
+Manoharan2026z	2026	Ilakkuvaselvi Manoharan	Finite parity-witness counts and a pointwise restriction for Collatz	
+Matthews2005	2005	Matthews; Keith R.	The generalized $3x+1$ mapping	
+MerliniSala1999	1999	Danilo Merlini; Nicoletta Sala	On the Fibonacci's Attractor and the Long Orbits in the $3n+1$ Problem	
+Metzger1995	1995	Karl Heinz Metzger	Untersuchungen zum $(3n+1)$-Algorithmus. Teil I: Das Problem der Zyklen	
+Metzger1999	1999	Karl Heinz Metzger	Zyklenbestimmung beim $(bn+1)$-Algorithmus	
+Metzger2000	2000	Metzger; Karl Heinz	Untersuchungen zum $(3n+1)$-Algorithmus. Teil II: Die Konstruktion des Zahlenbaums	
+Metzger2003	2003	Metzger; Karl Heinz	Untersuchungen zum $(3n+1)$-Algorithmus, Teil III: Gesetzmässigkeiten der Ablauffolgen	
+MisiurewiczRodriguez2005	2005	Misiurewicz; Michal; Rodriguez; Ana	Real $3X+1$	
+Muller1991	1991	Helmut A. Müller	Das `$3n+1$' Problem	
+Muller2009	2009	Müller; Helmut	Über Periodenlängen and die Vermutungen von Collatz und Crandall	
+Narkiewicz1980	1980	Wł adysł aw Narkiewicz	A note on a paper of H. Gupta concerning powers of 2 and 3	
+Nivergelt1975	1975	Jürg Nivergelt	Computers and Mathematics Education	
+Ogilvy1972	1972	C. Stanley Ogilvy	Tomorrow's Math: unsolved problems for the amateur	
+OhiraYamashita2004	2004	Reiko Ohira; Michinori Yamashita	A Generalization of the Collatz problem	
+OhiraYamashita2004a	2004	Reiko Ohira; Michinori Yamashita	On the $p$-Collatz problem	
+OliveriVella1998	1998	Elio Oliveri; Giuseppe Vella	"Alcune Questioni Correlate al Problema Del ""3D+1"""	
+Pan2000	2000	Pan; Hong-liang	Notes on the $3x+1$ problem	
+Pe2004	2004	Joseph L. Pe	The $3x+1$ Fractal	
+Pickover1989	1989	Clifford A. Pickover	Hailstone $3n + 1$ Number graphs	
+PierantoniCurcic1996	1996	Margherita Pierantoni; Vladan Ćurčić	A transformation of iterated Collatz mappings	
+Puddu1986	1986	Susana Puddu	The Syracuse problem (Spanish), 5$^{\rm th}$	
+Qiu1997	1997	Wei Xing Qiu	"Study on $""3x+1""$ problem"	
+Qu2002	2002	Qu; Jing-hua	The $3x+1$ problem and its necessary and sufficient condition	
+Queneau1963	1963	Raymond Queneau	Note complémentaire sur la Sextine	
+Ratzan1973	1973	Lee Ratzan	Some work on an Unsolved Palindromic Algorithm	
+Riele1983a	1983	H. J. J. te Riele	Problem 669	
+Riele1983b	1983	H. J. J. te Riele	Iteration of Number-theoretic functions	
+Roosendaal2004	2004	Eric Roosendaal	On the $3x+1$ problem	http://www.ericr.nl/wondrous/index.html
+Roubaud1969	1969	Jacques Roubaud	Un problème combinatoire posè par la poésie lyrique des troubadours	
+Roubaud1993	1993	Jacques Roubaud	$N$-ine, autrement dit quenine (encore), Réflexions historiques et combinatoires sur la $n$-ine, autrement dit quenine	
+Rozier1990	1990	Olivier Rozier	Démonstraton de l'absence de cycles d'une certain forme pour le problème de Syracuse	https://www.probleme-syracuse.fr/cargo/Singularit%E9_1_3.pdf
+Rozier1991	1991	Olivier Rozier	"Probleme de Syracuse: ""Majorations"" Elementaires des Cycles"	
+Rozier2018	2018	Olivier Rozier	Parity Sequences of the $3x+1$ Map on the 2-adic Integers and Euclidean Embedding	https://www.probleme-syracuse.fr/cargo/Parity.pdf
+Rozier2022	2022	Olivier Rozier	Upper bound on the elements of a Collatz cycle	https://math.stackexchange.com/a/4526766/243281
+Saha2026	2026	Pinaki Saha	If a Collatz Counterexample Exists, It Is Exceptionally Rare: A Zero-Density Theorem for Divergent Collatz Candidates	
+Scollo2005	2005	Giuseppe Scollo	$\omega$-rewriting the Collatz problem	
+ShallitWilson1991	1991	Jeffrey O. Shallit; David W. Wilson	"The ""$3x+1$"" Problem and Finite Automata"	
+Shanks1975	1975	Daniel Shanks	Problem $\#5$	
+Shi2005a	2005	Shi; Qian Li	Properties of cycle sets	
+Shi2005b	2005	Shi; Qian Li	Properties of the $3x+1$ problem	
+Silva2004	2004	Tomas Oliveira e Silva	Computational verification of $3x+1$ conjecture	http://www.ieeta.pt/~tos/
+Simons2005	2005	John L. Simons	On the non-existence of $2$-cycles for the $3x+1$ problem	
+Simons2007	2007	John L. Simons	A simple (inductive) proof for the non-existence of $2$-cycles for the $3x+1$ problem	https://www.sciencedirect.com/science/article/pii/S0022314X06001223
+Simons2008b	2008	John L. Simons	Post-transcendence conditions for the existence of $m$-cycles for the $3x+1$ problem	
+Simons2008c	2008	John L. Simons	On isomorphism between Farkas sequences and Collatz sequences	
+SimonsWeger2004	2004	John L. Simons; Benne M. M. de Weger	Mersenne en het Syracuseprobleem [Mersenne and the Syracuse problem]	
+Sinai2003a	2003	Yakov G. Sinai	Statistical $(3X+1)$-Problem	
+Sinisalo2003	2003	Matti K. Sinisalo	On the minimal cycle lengths of the Collatz sequences	
+SnappTracy2008	2008	Bart Snapp; Matt Tracy	The Collatz problem and Analogues	
+Steiner1978	1978	Ray P. Steiner	A Theorem on the Syracuse Problem	https://www.scirp.org/(S(351jmbnt-vnsjt1aadkozje))/reference/referencespapers?referenceid=3590539
+Sterin2023	2023	Tristan Stérin	Six Tiles : From Collatz Sequences to Algorithmic DNA Origami	https://mural.maynoothuniversity.ie/id/eprint/19476/
+Stokes2021	2021	Alun Stokes	The search for self-contained numbers: k-special 3-smooth representations and the Collatz conjecture	https://prod-ms-be.lib.mcmaster.ca/server/api/core/bitstreams/60a3d1e2-f912-4077-aaa0-c537cfe5eae9/content
+Tang2006	2006	Tang; Ren Xian	About recursion relation of $3x+1$ Conjecture (Chinese)	
+Targonski1991	1991	György Targónski	Open questions about KW-orbits and iterative roots	
+Thwaites1985	1985	Bryan Thwaites	My conjecture	
+Tijdeman1972	1972	Robert Tijdeman	Note on Mahler's $3/2$-problem	
+Timjicht2021	2021	Ayman Timjicht	Analysis of Collatz Iterations and Cycle Structure with Structural Convergence Proof via Random Walk Drift	https://www.researchgate.net/publication/408647664_Analysis_of_Collatz_Iterations_and_Cycle_Structure_with_Structural_Convergence_Proof_via_Random_Walk_Drift
+TriggDodgeMeyers1976	1976	Charles W. Trigg; Clayton W. Dodge; Leroy F. Meyers	Comments on Problem 133	
+Urata1999	1999	Toshio Urata	Collatz Problem IV	
+Urata2002	2002	Toshio Urata	Some holomorphic functions connected with the Collatz problem	
+Urata2003	2003	Toshio Urata	The Collatz problem over $2$-adic integers	
+Urata2007	2007	Toshio Urata	Collatz's problem	
+UrataHamada2005	2005	Toshio Urata; Kazuhiro Hamada	Positive values of a holomorphic function connected with the Collatz problem	
+UrataKajita1998	1998	Toshio Urata; Hisao Kajita	Collatz Problem III	
+UrataSuzuki1996	1996	Toshio Urata; Katsufumi Suzuki	Collatz Problem	
+UrataSuzukiKajita1997	1997	Toshio Urata; Katsufumi Suzuki; Hisao Kajita	Collatz Problem II	
+Venturini1982	1982	Giovanni Venturini	Sul Comportamento delle Iterazioni di Alcune Funzioni Numeriche	
+Viola1983	1983	Carlo Viola	Un Problema di Aritmetica (A problem of arithmetic)	
+Volkov2006	2006	Stanislav Volkov	A probabilistic model for the $5k+1$ problem and related problems	
+Wagon1985	1985	Stanley Wagon	The Collatz problem	
+Wang1988	1988	Shi Tie Wang	Some researches for transformation over recursive programs	
+Wang2002	2002	Wang; Nian-liang	The way to prove Collatz problem	
+WangWangFenXu2003	2003	Wang; Xing-Yuan; Wang; Qiao Long; Fen; Yue Ping;; Xu; Zhi Wen	The distribution of the fixed points on the real axis of a generalized $3x+1$ function and some related fractal images	
+WangYu2007	2007	Xing-yuan Wang; Xue-jing Yu	Visualizing generalized $3x+1$ function dynamics based on fractal	
+Wiggin1988	1988	Blanton C. Wiggin	Wondrous Numbers -- Conjecture about the $3n + 1$ family	
+Wirsching1994	1994	Günther J. Wirsching	A Markov chain underlying the backward Syracuse algorithm	
+Wirsching1997	1996	Günther J. Wirsching	$3n+1$ Predecessor Densities and Uniform Distribution in $\mathbb{Z}_3^\ast$	
+Wirsching2000	2000	Günther J. Wirsching	Über das $3n + 1$ Problem	
+Wu1992	1992	Wu; Jia Bang	A tendency of the proportion of consecutive numbers of the same height in the Collatz problem	
+Wu1993	1993	Wu; Jia Bang	On the consecutive positive integers of the same height in the Collatz problem	
+Wu1995	1995	Wu; Jia Bang	The monotonicity of pairs of coalescence numbers in the Collatz problem	
+Wu2003	2003	Wu; Wen Quan	An equivalent proposition of Collatz conjecture	
+WuHao2003	2003	Wu; Jia Bang; Hao; Shen Wang	On the equality of the adequate stopping time and the coefficient stopping time of $n$ in the $3N+1$ conjecture	
+WuHuang2001	2001	Wu; Jia Bang; Huang; Guo Lin	On the traditional iteration and the elongate iteration of the $3N+1$ conjecture	
+WuHuang2001a	2001	Wu; Jia Bang; Huang; Guo Lin	Family of consecutive integer pairs of the same height in the Collatz conjecture	
+WuHuang2001b	2001	Wu; Jia Bang; Huang; Guo Lin	Elongate iteration for the $3N+1$ Conjecture	
+Xia2003	2003	Xia; Ye	Some thoughts about $3X+1$ Conjecture	
+Xie2006	2006	Xie; Jiu Guo	The interesting $3x+1$ problem	
+Yamashita2002	2002	Yamashita; Michinori	$3x+1$ problem from the $(e,k)$-perspective	
+Yamashita2006	2006	Yamashita; Michinori	Note on the $3x \pm 1$ Problem	
+Yang1998	1998	Yang; Zhao Hua	An equivalent set for the $3x+1$ conjecture	
+YangZhang1988	1988	Yang; Zhi; Zhang; Zhongfu	Kakutani conjecture and graph theory representation of the black hole problem	
+Zhang1990	1990	Zhang; Cheng Yu	A generalization of Kakutani's conjecture	
+ZhangYang1998	1998	Zhang; Zhongfu; Yang; Shiming	Problems on mapping sequences	
+Zhou1995	1995	Zhou; Chuan Zhong	Some discussion on the $3x+1$ problem	
+Zhou1997	1997	Zhou; Chuan Zhong	Some recurrence relations connected with the $3x+1$ problem	
+ZhouZhou2007	2007	Zhou; Yun Cai; Zhou; Bao Lan	On the Collatz Conjecture	

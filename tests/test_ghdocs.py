@@ -321,3 +321,80 @@ def test_render_labels_theorems_and_keeps_claims_statement_only(tmp_path: Path) 
 
 def test_plasma_override_renders() -> None:
     assert ghdocs.overrides()["plasma-ai/collatz"]["render"]["author"] == "Plasma AI"
+
+
+# #562: a paper PDF committed to a repo (duyvt6663/collatz paper/synchronized-pairs/main.pdf) showed only as a repo
+# file with the repo handle as author and no abstract. Page 1 as pdftotext gives it:
+PAPER_PAGE1 = """Synchronized pairs in the Collatz map
+Duy Khanh Le\u2217 Khanh Linh Nguyen Tu Phan Manh Nguyen
+Hai Nam Duong
+23 December 2026
+Abstract
+For a positive integer v, let T(v) = v/2 when v is even and T(v) = (3v+ 1)/2 when v
+is odd. Two trajectories synchronize when, after the same number of steps, they reach the
+same integer and have used the odd rule equally often. We count ordered synchronized pairs
+in a finite interval.
+\u2217Corresponding author. someone@example.com
+1
+Contents
+I Main results 5
+"""
+
+
+def test_paper_meta_reads_title_authors_abstract_from_page_one() -> None:
+    m = ghdocs.paper_meta(PAPER_PAGE1)
+    assert m is not None
+    assert m["title"] == "Synchronized pairs in the Collatz map"
+    assert "Duy Khanh Le" in m["authors"] and "Hai Nam Duong" in m["authors"]
+    assert m["abstract"].startswith("For a positive integer v") and m["abstract"].endswith("finite interval.")
+    assert "@" not in m["abstract"] and "Corresponding" not in m["abstract"]
+
+
+def test_paper_meta_title_on_two_lines_and_inline_abstract() -> None:
+    page = (
+        "Finite-Prefix Terras Parity-Vector Stopping-Time\nDensity Bounds in Lean 4\nBenjamin Stanley Frohman\n"
+        "Independent Researcher | ORCID: 0009-0006-7068-3718\nAbstract. We present a zero-sorry Lean 4 formalization "
+        + "of the finite-prefix Terras density structure for the 3n+1 map. " * 3
+        + "\n1 Architecture and Provenance\n"
+    )
+    m = ghdocs.paper_meta(page)
+    assert m and m["title"] == "Finite-Prefix Terras Parity-Vector Stopping-Time Density Bounds in Lean 4"
+    assert m["authors"] == ["Benjamin Stanley Frohman"]
+    assert m["abstract"].startswith("We present") and "Architecture" not in m["abstract"]
+
+
+def test_paper_meta_none_for_slides_and_notes() -> None:
+    assert ghdocs.paper_meta("IST 691: Deep Learning in Practice\nGroup 1\nSlide 2\n" + "words " * 200) is None
+    assert ghdocs.paper_meta("A title\nAbstract\ntoo short\n") is None
+
+
+def test_paper_pdf_becomes_a_preprint_record_and_exports_only_its_abstract(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    body = PAPER_PAGE1 + "Theorem 1. " + "zyzzyva deep text. " * 40
+    monkeypatch.setattr(ghdocs, "pdf_text", lambda data: body)
+    ghdocs.sync(call=call, get=get, base=tmp_path / "docs", seen={}, seed_names=["o/collatz-x"])
+    recs = {r["id"]: r for r in ghdocs.records(tmp_path / "docs")}
+    pdf = recs["github:o/collatz-x/paper/preprint.pdf"]
+    assert (pdf["kind"], pdf["subkind"]) == ("work", "preprint")
+    assert pdf["title"] == "Synchronized pairs in the Collatz map"
+    assert "Hai Nam Duong" in pdf["authors"] and "o" not in pdf["authors"]
+    assert {"rel": "part_of", "target": "github:o/collatz-x"} in pdf["links"]
+    assert recs["github:o/collatz-x/README.md"]["subkind"] == "repo-doc"
+    monkeypatch.setattr(ghdocs, "root", lambda: tmp_path / "docs")
+    db = tmp_path / "u.sqlite"
+    unified.build(db, only=["github"], log=lambda m: None)
+    out = tmp_path / unified_export.BLOB
+    unified_export.export(out, db, log=lambda m: None)
+    rows = [json.loads(x) for x in gzip.decompress(out.read_bytes()).decode().splitlines()]
+    paper = next(r for r in rows if r["id"] == "github:o/collatz-x/paper/preprint.pdf")
+    assert paper["text"].startswith("For a positive integer v")
+    readme = next(r for r in rows if r["id"] == "github:o/collatz-x/README.md")
+    assert "text" not in readme
+    blob_text = json.dumps(rows)
+    assert "zyzzyva" not in blob_text and "@example.com" not in blob_text and "abstract" not in paper.get("extra", {})
+    assert not unified_export.scan(out)
+    from principia import webindex
+
+    assert webindex.classify(paper) == webindex.CLS["papers"]
+    assert webindex.classify(readme) == webindex.CLS["project"]

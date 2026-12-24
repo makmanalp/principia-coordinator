@@ -14,15 +14,18 @@ hold what the snapshot holds. Same snapshot (and manifest) -> same bytes. Schema
 from __future__ import annotations
 
 import datetime
+import gzip
 import json
 import math
 import os
 import re
 import sqlite3
 import tempfile
+import struct
 import time
 import urllib.parse
 from collections.abc import Callable
+from collections.abc import Set as AbstractSet
 from pathlib import Path
 from typing import Any
 
@@ -53,7 +56,9 @@ NEWEST_N = 30
 TOP_NOTES_N = 8
 TOP_N = 20
 SNIP = 160
-WEB_SCHEMA = "3"  # bump when a table or column changes (site/llms.txt documents the schema)
+WEB_SCHEMA = "5"  # bump when a table or column changes (site/llms.txt documents the schema)
+# 4: fts column `sur` (author surnames), tables `author` and `facet`, rank tiers in the bootstrap (backlog #563, #564)
+# 5: card column `has_lean` (Lean attached via Zenodo, GitHub or arXiv; #558), also lean code 1 in the facet blob
 BUILDER = f"principia.webindex {WEB_SCHEMA}"
 SCHEMA_DOC = "https://makmanalp.github.io/principia-coordinator/llms.txt"
 REPO = "https://github.com/makmanalp/principia-coordinator"
@@ -85,7 +90,7 @@ SCHEMA = """
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
 CREATE TABLE card(rid INTEGER PRIMARY KEY, cls INTEGER NOT NULL, source TEXT, kind TEXT, subkind TEXT,
   trust TEXT, status TEXT, title TEXT, who TEXT, date TEXT, url TEXT, flags TEXT, pr REAL, snip TEXT,
-  adate TEXT, almanac_ok INTEGER NOT NULL);
+  adate TEXT, almanac_ok INTEGER NOT NULL, has_lean INTEGER NOT NULL);
 CREATE TABLE detail(rid INTEGER PRIMARY KEY, cid TEXT, body TEXT, authors TEXT, ids TEXT, tags TEXT, extra TEXT,
   external TEXT, signals TEXT, fields TEXT);
 CREATE TABLE ids(value TEXT NOT NULL, scheme TEXT NOT NULL, rid INTEGER NOT NULL, PRIMARY KEY(value, scheme, rid))
@@ -96,12 +101,17 @@ CREATE TABLE inl(rid INTEGER NOT NULL, rel TEXT NOT NULL, other INTEGER NOT NULL
   WITHOUT ROWID;
 CREATE TABLE related(rid INTEGER NOT NULL, n INTEGER NOT NULL, other INTEGER NOT NULL, w REAL NOT NULL,
   via INTEGER NOT NULL, ex INTEGER NOT NULL, PRIMARY KEY(rid, n)) WITHOUT ROWID;
-CREATE VIRTUAL TABLE fts USING fts5(title, names, body, content='', tokenize='porter unicode61 remove_diacritics 2');
+CREATE VIRTUAL TABLE fts USING fts5(title, names, body, sur, content='',
+  tokenize='porter unicode61 remove_diacritics 2');
+CREATE TABLE author(surname_norm TEXT NOT NULL, display TEXT NOT NULL, n INTEGER NOT NULL,
+  PRIMARY KEY(surname_norm, display)) WITHOUT ROWID;
+CREATE TABLE facet(part INTEGER PRIMARY KEY, data BLOB NOT NULL);
 """
 INDEXES = """
 CREATE INDEX card_new ON card(cls, date);
 CREATE INDEX card_date ON card(date);
 CREATE INDEX card_almanac ON card(adate, almanac_ok);
+CREATE INDEX card_almanac_cls ON card(cls, almanac_ok, adate);
 """
 
 
@@ -115,11 +125,16 @@ def classify(r: dict[str, Any]) -> int:
         return CLS["atlas"]
     if kind == "formal" or sub == "lean-file":
         return CLS["lean"]
-    if src in ("parts", "work", "github"):
-        return CLS["project"]
+    if src in ("parts", "work") or (src == "github" and sub != "preprint"):
+        return CLS["project"]  # a paper PDF committed to a repo is a preprint (ghdocs.paper_meta, #562): Papers
     if kind == "work":
         return CLS["papers"]
     return CLS["statements"]
+
+
+def has_lean(r: dict[str, Any]) -> int:
+    """1 when the work comes with Lean files (the snapshot's extra.has_lean: Zenodo, GitHub or arXiv; #558)."""
+    return int(bool((r.get("extra") or {}).get("has_lean")))
 
 
 def _sig(r: dict[str, Any], key: str) -> float:
@@ -127,9 +142,49 @@ def _sig(r: dict[str, Any], key: str) -> float:
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0.0
 
 
-def _rank_key(r: dict[str, Any]) -> tuple[int, float, float, float, str]:
+# Rank tiers (backlog #564): inside a class, rowids run normal records, then demoted ones (AI-written text), then copies
+# (a web page whose site already has a page of that title). The page multiplies bm25 by the tier's factor, read from the
+# bootstrap's rowid ranges, so ranking never reads a row. The best-cited normal records (top BOOST_SHARE by PageRank) get
+# a small boost the same way.
+TIER_NORMAL, TIER_DEMOTED, TIER_COPY = 0, 1, 2
+TIER_FACTOR = {TIER_NORMAL: 1.0, TIER_DEMOTED: 0.5, TIER_COPY: 0.25}
+BOOST_FACTOR = 1.3
+BOOST_SHARE = 0.05
+WEB_SUBKINDS = ("webpage", "repo-doc")
+
+
+def _title_key(r: dict[str, Any]) -> str:
+    return " ".join(textfold.spaced(str(r.get("title") or "")).split())
+
+
+def copy_ids(records: list[dict[str, Any]]) -> set[str]:
+    """Ids of web pages whose site (source) has another page with the same folded title: all but the best-cited one."""
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for r in records:
+        key = _title_key(r)
+        if r.get("subkind") in WEB_SUBKINDS and key:
+            groups.setdefault((r["source"], key), []).append(r)
+    out: set[str] = set()
+    for rs in groups.values():
+        rs.sort(key=lambda r: (-_sig(r, "pagerank"), -_sig(r, "cited_by_count"), r["id"]))
+        out.update(r["id"] for r in rs[1:])
+    return out
+
+
+def tier_of(r: dict[str, Any], copies: AbstractSet[str] = frozenset()) -> int:
+    if r["id"] in copies:
+        return TIER_COPY
+    if r.get("trust") == "ai-written":
+        return TIER_DEMOTED
+    return TIER_NORMAL
+
+
+def _rank_key(
+    r: dict[str, Any], copies: AbstractSet[str] = frozenset()
+) -> tuple[int, int, float, float, float, str]:
     return (
         classify(r),
+        tier_of(r, copies),
         -_sig(r, "pagerank"),
         -_sig(r, "cited_by_count"),
         -float(r.get("quality") or 0),
@@ -210,6 +265,44 @@ def view(r: dict[str, Any]) -> dict[str, Any]:
 
 def who(authors: list[str]) -> str:
     return ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
+
+
+def surname(name: str) -> str:
+    """The folded surname of an author as written ("Riho Terras", "Dan Lévy" -> terras, levy): its last word, letters and
+    digits only. site/query.js surnameKey folds a typed word the same way."""
+    words = re.sub(r"\s+et al\.?$", "", str(name)).split()
+    return re.sub(r"[^a-z0-9]", "", textfold.fold(words[-1])) if words else ""
+
+
+def author_rows(
+    records: list[dict[str, Any]], min_n: int = 2
+) -> list[tuple[str, str, int]]:
+    """The author suggestion table (backlog #564): (surname, name as written, papers) for every name in the papers class
+    whose surname has at least `min_n` papers. A surname that is mostly a title word (collatz, ...) is left out: it
+    appears in more than AUTHOR_TITLE_RATIO times as many paper titles as it has papers, so suggesting it would be noise."""
+    by_name: dict[tuple[str, str], set[int]] = {}
+    title_df: dict[str, int] = {}
+    for i, r in enumerate(records):
+        if classify(r) != CLS["papers"]:
+            continue
+        for w in set(re.findall(r"[a-z0-9]+", textfold.fold(str(r.get("title") or "")))):
+            title_df[w] = title_df.get(w, 0) + 1
+        for a in r.get("authors") or []:
+            sn = surname(str(a))
+            if len(sn) > 1:
+                by_name.setdefault((sn, " ".join(str(a).split())), set()).add(i)
+    papers: dict[str, set[int]] = {}
+    for (sn, _), ids in by_name.items():
+        papers.setdefault(sn, set()).update(ids)
+    keep = {
+        sn
+        for sn, ids in papers.items()
+        if len(ids) >= min_n and title_df.get(sn, 0) <= AUTHOR_TITLE_RATIO * len(ids)
+    }
+    return sorted((sn, name, len(ids)) for (sn, name), ids in by_name.items() if sn in keep)
+
+
+AUTHOR_TITLE_RATIO = 10
 
 
 def flags_of(r: dict[str, Any]) -> str:
@@ -376,7 +469,7 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
         authors = [str(a) for a in r.get("authors") or []]
         ids = r.get("ids") or {}
         db.execute(
-            "INSERT INTO card VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "INSERT INTO card VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (
                 rid,
                 classify(r),
@@ -394,6 +487,7 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
                 " ".join(text.split())[:SNIP],
                 almanac_date(r),
                 shown[rid - 1],
+                has_lean(r),
             ),
         )
         # key_terms are search aids, already in the fts names column
@@ -434,12 +528,13 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
             "INSERT INTO ids VALUES(?,?,?)", [(v, s, rid) for v, s in sorted(keys)]
         )
         db.execute(
-            "INSERT INTO fts(rowid,title,names,body) VALUES(?,?,?,?)",
+            "INSERT INTO fts(rowid,title,names,body,sur) VALUES(?,?,?,?,?)",
             (
                 rid,
                 textfold.fts_text(r.get("title")),
                 textfold.fts_text(names_column(r)),
                 textfold.fts_text(text),
+                " ".join(dict.fromkeys(surname(a) for a in authors if surname(a))),
             ),
         )
     db.executemany("INSERT INTO outl VALUES(?,?,?)", edges)
@@ -447,6 +542,136 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
         "INSERT INTO inl VALUES(?,?,?)", sorted((o, rel, s) for s, rel, o in edges)
     )
     db.executemany("INSERT INTO related VALUES(?,?,?,?,?,?)", related_rows(edges))
+    views = [view(r) for r in records]
+    arows = author_rows(views)
+    db.executemany("INSERT INTO author VALUES(?,?,?)", arows)
+    db.execute("INSERT INTO facet VALUES(0, ?)", (facet_blob(views, edges, arows),))
+
+
+# ---------------------------------------------------------------------- facets (backlog #563)
+# One gzip blob the page reads once (its pages are in the bootstrap): per rowid a small code for each facet, column after
+# column, so counting the facets of a result set is a pass over the match's rowids in the browser, never a row read.
+# Layout: 4-byte big-endian header length, the JSON header {n, dims: [{key, bytes, values?}]}, then each dim's array of
+# n+1 codes (index = rowid; 1 or 2 bytes, little-endian). Code 0 is "none"; a value list maps code k to values[k-1].
+# year: code = year - YEAR_BASE (0 = no year). lean: 2 = the record is Lean (a declaration, a Lean file: is:lean), 1 = it
+# names a Lean declaration or a formalizes link touches it (has:lean takes 1 and 2). venue: the journal or venue.
+# author: the first two authors' surnames among the author table's (code = 1 + index in its sorted surname list).
+YEAR_BASE = 1800
+FACET_DIMS = ("source", "kind", "trust", "venue", "year", "lean", "author", "author2")
+LEAN_RELS = ("formalizes", "formalized_by")
+
+
+def lean_codes(
+    records: list[dict[str, Any]], edges: list[tuple[int, str, int]]
+) -> list[int]:
+    """Per record: 2 when it is Lean (the Lean class, a Lean file), 1 when it names a Lean declaration, claims Lean, comes
+    with Lean files (extra.has_lean, #558) or a formalizes link touches it, else 0."""
+    out = [
+        2
+        if classify(r) == CLS["lean"] or r.get("subkind") == "lean-file"
+        else int(
+            bool((r.get("extra") or {}).get("lean_name"))
+            or bool((r.get("extra") or {}).get("has_lean"))
+            or r.get("trust") == "lean-claimed"
+        )
+        for r in records
+    ]
+    for src, rel, dst in edges:
+        if rel in LEAN_RELS:
+            for i in (src - 1, dst - 1):
+                out[i] = max(out[i], 1)
+    return out
+
+
+def _codes(values: list[str]) -> tuple[list[str], dict[str, int]]:
+    vals = sorted({v for v in values if v})
+    return vals, {v: i + 1 for i, v in enumerate(vals)}
+
+
+def facet_blob(
+    records: list[dict[str, Any]],
+    edges: list[tuple[int, str, int]],
+    authors: list[tuple[str, str, int]],
+) -> bytes:
+    n = len(records)
+    lean = lean_codes(records, edges)
+    cols: dict[str, list[int]] = {}
+    header: list[dict[str, Any]] = []
+    for key, get in (
+        ("source", lambda r: str(r.get("source") or "")),
+        ("kind", lambda r: str(r.get("subkind") or r.get("kind") or "")),
+        ("trust", lambda r: str(r.get("trust") or "")),
+        ("venue", lambda r: " ".join(str((r.get("extra") or {}).get("venue") or "").split())),
+    ):
+        got = [get(r) for r in records]
+        vals, code = _codes(got)
+        cols[key] = [code.get(v, 0) for v in got]
+        header.append({"key": key, "bytes": 1 if len(vals) < 256 else 2, "values": vals})
+    years = []
+    for r in records:
+        y = str(r.get("date") or "")[:4]
+        years.append(int(y) - YEAR_BASE if y.isdigit() and YEAR_BASE < int(y) < YEAR_BASE + 256 else 0)
+    cols["year"] = years
+    header.append({"key": "year", "bytes": 1, "base": YEAR_BASE})
+    cols["lean"] = lean
+    header.append({"key": "lean", "bytes": 1})
+    names: dict[str, dict[str, int]] = {}
+    for sn, name, k in authors:
+        names.setdefault(sn, {})[name] = k
+    surnames = sorted(names)
+    scode = {sn: i + 1 for i, sn in enumerate(surnames)}
+    shown = [max(names[sn], key=lambda nm: (names[sn][nm], nm)).split()[-1] for sn in surnames]
+    firsts: list[list[int]] = [[], []]
+    for r in records:
+        got = [scode[sn] for a in r.get("authors") or [] if (sn := surname(str(a))) in scode]
+        got = list(dict.fromkeys(got))[:2]
+        for j in (0, 1):
+            firsts[j].append(got[j] if j < len(got) else 0)
+    ab = 1 if len(surnames) < 256 else 2
+    cols["author"], cols["author2"] = firsts
+    header.append({"key": "author", "bytes": ab, "values": surnames, "labels": shown})
+    header.append({"key": "author2", "bytes": ab, "same_as": "author"})
+    body = bytearray()
+    for h in header:
+        fmt = "<%d%s" % (n + 1, "B" if h["bytes"] == 1 else "H")
+        body += struct.pack(fmt, 0, *cols[h["key"]])
+    head = json.dumps({"n": n, "dims": header}, ensure_ascii=False, separators=(",", ":")).encode()
+    return gzip.compress(struct.pack(">I", len(head)) + head + bytes(body), mtime=0)
+
+
+def read_facets(blob: bytes) -> dict[str, Any]:
+    """facet_blob back as {"n", "dims", "cols": {key: [code per rowid]}} (tests and `./p farmhand`)."""
+    raw = gzip.decompress(blob)
+    hl = struct.unpack(">I", raw[:4])[0]
+    head = json.loads(raw[4 : 4 + hl])
+    at, cols = 4 + hl, {}
+    for h in head["dims"]:
+        size = (head["n"] + 1) * h["bytes"]
+        cols[h["key"]] = list(
+            struct.unpack("<%d%s" % (head["n"] + 1, "B" if h["bytes"] == 1 else "H"), raw[at : at + size])
+        )
+        at += size
+    return {**head, "cols": cols}
+
+
+def tier_ranges(records: list[dict[str, Any]], copies: AbstractSet[str]) -> list[list[float]]:
+    """[lo, hi, factor] rowid runs whose bm25 the page scales (records in rank order, rowid = index + 1); factor 1 runs
+    are left out."""
+    out: list[list[float]] = []
+    by_cls: dict[int, list[int]] = {}
+    for rid, r in enumerate(records, 1):
+        by_cls.setdefault(classify(r), []).append(rid)
+    for _c, rids in sorted(by_cls.items()):
+        tiers = [tier_of(records[i - 1], copies) for i in rids]
+        normal = [i for i, t in zip(rids, tiers) if t == TIER_NORMAL and _sig(records[i - 1], "pagerank") > 0]
+        boost = normal[: max(0, int(len(rids) * BOOST_SHARE))]
+        if boost:
+            out.append([boost[0], boost[-1], BOOST_FACTOR])
+        for t in (TIER_DEMOTED, TIER_COPY):
+            ids = [i for i, tt in zip(rids, tiers) if tt == t]
+            if ids:
+                out.append([ids[0], ids[-1], TIER_FACTOR[t]])
+    return out
 
 
 # ---------------------------------------------------------------------- page layout (what the page prefetches)
@@ -540,6 +765,41 @@ def prefetch_runs(path: Path, page_size: int = PAGE_SIZE) -> list[list[int]]:
     inner, leaves = pages.tree(1)
     want.update(inner + leaves)
     return runs(want)
+
+
+def blob_runs(path: Path, table: str, page_size: int = PAGE_SIZE) -> list[list[int]]:
+    """The pages holding every row of a small rowid table of blobs (its leaves and overflow chains), as [first, count]
+    runs: the page fetches them side by side before reading the blob (one round trip instead of a chain of reads)."""
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        (root,) = db.execute(
+            "SELECT rootpage FROM sqlite_schema WHERE name = ?", (table,)
+        ).fetchone()
+    finally:
+        db.close()
+    pages = Pages(path, page_size)
+    inner, leaves = pages.tree(root)
+    want = set(inner) | set(leaves)
+    usable = page_size
+    for leaf in leaves:
+        buf, off = pages.page(leaf)
+        if buf[off] != 13:  # a table leaf
+            continue
+        for c in range(int.from_bytes(buf[off + 3 : off + 5], "big")):
+            at = int.from_bytes(buf[off + 8 + 2 * c : off + 10 + 2 * c], "big")
+            size, at = _varint(buf, at)
+            _rowid, at = _varint(buf, at)
+            x = usable - 35
+            if size <= x:
+                continue
+            m = ((usable - 12) * 32 // 255) - 23
+            k = m + (size - m) % (usable - 4)
+            local = k if k <= x else m
+            nxt = int.from_bytes(buf[at + local : at + local + 4], "big")
+            while nxt:
+                want.add(nxt)
+                nxt = int.from_bytes(pages.page(nxt)[0][:4], "big")
+    return runs(want, gap=0)
 
 
 # ---------------------------------------------------------------------- bootstrap
@@ -654,7 +914,9 @@ def build(
     mp = X.manifest_path(snapshot)
     man = json.loads(mp.read_text()) if mp.is_file() else {}
     X.verify_sha(snapshot, man)
-    records = sorted(merged_records(snapshot, man), key=_rank_key)
+    records = merged_records(snapshot, man)
+    copies = copy_ids(records)
+    records.sort(key=lambda r: _rank_key(r, copies))
     outdir.mkdir(parents=True, exist_ok=True)
     fd, tmpname = tempfile.mkstemp(dir=outdir, suffix=".tmp")
     os.close(fd)
@@ -694,6 +956,7 @@ def build(
         db.execute("VACUUM")
         boot = bootstrap(db, meta["built_at"])
         db.close()
+        boot["tiers"] = tier_ranges(records, copies)
         boot.update(
             version=meta["version"],
             release=meta["release"],
@@ -706,6 +969,7 @@ def build(
             bytes=tmp.stat().st_size,
             sha256=X.sha256_file(str(tmp)),
             prefetch=prefetch_runs(tmp, page_size),
+            facet_pages=blob_runs(tmp, "facet", page_size),
         )
         os.chmod(tmp, 0o644)
         os.replace(tmp, outdir / DB_NAME)

@@ -14,6 +14,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 `./p help` lists groups; `./p <group> --help` the verbs. One door per job, flags pass through to the script behind it:
 `./p search <q>` (= `lit all`); `./p fetch <n-id|m-id|lean:<stem>>`; `./p eval check|baseline|lit|prior|judge` (`check` = lit_eval.py `--check`, run before every ranking commit);
 `./p index build|stats|publish|db`; `./p dev test|lint|hooks` (`test` = pytest `-n 4`, the merge gate).
+`./p farmhand search <q> [--json] [--in papers,notes]` ranks like the Farmhand page (its own JS, on a local build that `./p farmhand build` puts in work/corpus/web; the eval's `web` scope).
 
 ## Read cheaply (the main cost is tool output)
 

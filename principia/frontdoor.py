@@ -294,3 +294,30 @@ def threads_extract(argv: list[str]) -> int:
     from principia import threads
 
     return threads.main(["extract", *argv])
+
+
+# ---------------------------------------------------------------- farmhand
+
+
+@command(
+    "farmhand search",
+    help="Farmhand's ranking on a local web build (site/engine.js under node; the eval's web scope)",
+    example="./p farmhand search Terras --json",
+    passthrough_help=True,
+)
+def farmhand_search(argv: list[str]) -> int:
+    from principia import webquery
+
+    return webquery.main_search(argv)
+
+
+@command(
+    "farmhand build",
+    help="build the local web index ./p farmhand search reads (= lit index --export-web work/corpus/web)",
+    example="./p farmhand build --from-snapshot unified_public.jsonl.gz",
+    passthrough_help=True,
+)
+def farmhand_build(argv: list[str]) -> int:
+    from principia import webquery
+
+    return webquery.main_build(argv)

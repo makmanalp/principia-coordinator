@@ -29,10 +29,11 @@ import json
 import os
 import re
 import tarfile
-import time
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Iterable, Iterator
+
+from principia import pacer
 
 KINDS = (
     "theorem",
@@ -52,7 +53,7 @@ DEFAULT_ENVS = {
     "conj": "Conjecture", "definition": "Definition", "defn": "Definition", "claim": "Claim",
 }  # fmt: skip
 MAX_FILES, MAX_FILE, MAX_TOTAL = 2000, 8 << 20, 80 << 20
-PACE = 3.1  # seconds between requests (arXiv's terms: one request per 3 s)
+PACE = pacer.USERS["latex_stmts"][1]  # seconds between requests
 AR5IV = "https://ar5iv.labs.arxiv.org/html/"
 STMT_TEXT_MAX = 1200
 MAX_STMTS = (
@@ -549,9 +550,14 @@ def fetch_page(aid: str, cache: Path, wait: float = PACE) -> tuple[str, bool]:
     if p.is_file():
         return p.read_text(encoding="utf-8", errors="replace"), False
     cache.mkdir(parents=True, exist_ok=True)
-    time.sleep(wait)
     try:
-        body, _ = http.request(AR5IV + aid, headers={"Accept": "text/html"}, timeout=90)
+        body, _ = pacer.paced(
+            "latex_stmts",
+            lambda: http.request(
+                AR5IV + aid, headers={"Accept": "text/html"}, timeout=90
+            ),
+            gap=wait,
+        )
         page = body.decode("utf-8", errors="replace")
     except Exception as e:  # noqa: BLE001
         code = getattr(e, "code", 0)

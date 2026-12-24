@@ -409,6 +409,10 @@
      "type": "integer",
      "description": "citation hops from the seed papers"
     },
+    "has_lean": {
+     "type": "boolean",
+     "description": "the work comes with Lean files: a Zenodo deposit, its GitHub repo or arXiv ancillary files (names only; not built or checked)"
+    },
     "first_seen": {
      "type": "string",
      "description": "corpus papers: the day (YYYY-MM-DD) the paper entered the index (work/corpus/added.tsv)"

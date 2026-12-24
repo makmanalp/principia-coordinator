@@ -138,3 +138,17 @@ def test_light_run_skips_the_notes_half(tmp_path, monkeypatch):  # 24 Dec: notes
     monkeypatch.setattr(pd, "notes_vs_papers", boom)
     ok, line = pd.nightly(tmp_path, [], "2026-12-24", tmp_path / "state.json", rank=lambda t: [], full=False)
     assert ok and line.startswith("0 notes swept") and "sweep worker" not in line
+
+
+def test_notes_half_sweeps_in_two_processes(tmp_path, monkeypatch):  # #553
+    from principia import prior_digest, prior_sweep
+
+    seen = {}
+
+    def fake_sweep(**kw):
+        seen.update(kw)
+        return [], 0, [], {"last": None, "swept": []}
+
+    monkeypatch.setattr(prior_sweep, "sweep", fake_sweep)
+    prior_digest.notes_vs_papers(tmp_path / "state.json")
+    assert seen["workers"] == prior_digest.WORKERS == 2

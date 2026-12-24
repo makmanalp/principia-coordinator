@@ -1266,6 +1266,7 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro446 (exploration) · none · done ($2.25) · Rhin 1987 clean transcription (local text.clean.md), summary.md, 5 result cards; Prop (7) H>=2 => |Lambda|>=H^-13.3 confirmed, no 457, H0 for (8) not printed
 - 2026-12-24 · Pandoro447 (lean) · lean-197af95d0cd9 · landed ($1.65) · ErichouPolyCoeffs.lean landed (check 815dc5d3), note n-d3d14fc28b, part_done n-1315e1f53a
 - 2026-12-24 · Pandoro448 (exploration) · none · done ($4.54) · 3 scanned papers transcribed (Ellison 1971, Terras 1976, Everett 1977) + 15 cards; SCANNED.md backlog of 29 keys
+- 2026-12-24 · Pandoro452 (exploration) · none · done ($10.04) · index data quality for Farmhand: #562 repo papers, #558 Lean beyond Zenodo, #576 README-linked Zenodo, #567 ccc ids (branch b816e309)
 - 2026-12-24 · Pandoro450 (thinking) · none · done ($1.14) · critic anton cut identity 78d59b3c: chain holds (exact p=1 bijection); needs L0<inf and weighted ell/x control; gap = mod-3 equidistribution of odd members of S_B; control 3x+1 tree of 1 identity 4e-16 with cycle term -0.1908; posted d74d242f
 - 2026-12-24 · Sorbet364 (thinking) · none · done ($0.89) · backlog bundle: 568 555 574 565 fixed, 560 documented, 557 skipped (needs MCP); 2314 tests pass
 - 2026-12-24 · Dingus207 (thinking) · m-84618974c2ef · done ($8.39) · n-dd7be756f8: no_gcd_cycle for every L under h(i+K/g) <= h(i)+2 (paper); method stops at 4 levels (3x+13 cycle through 131, d | 2^(S/g)-3^(K/g)); g>1 counts C2/C3; Lean delegated lean-894c882240b7, lean-e1de9ed3b39b
@@ -1274,3 +1275,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro445 (lean) · lean-ac11f717decb · landed ($6.23) · ErichouPolySize landed (cc59e2ff), Bernstein certificate; note n-9062191796
 - 2026-12-24 · Pandoro445 (lean) · lean-32446b8fffc4 · landed ($6.23) · ErichouPrimitive landed (11b74fbc, re-land efa05b98 with Data-k glue); note n-f179b7722d; plan work/p445-measure/PLAN.md
 - 2026-12-24 · Dingus208 (thinking) · none · done ($11.79) · n-4fae6b2fe9: pair-correlation form of U_kappa holds at Poisson level (X=2^19..2^30, slope 1.086) but gives only kappa=0.544; q-fold ladder kappa_q=0.0444+1/q, toggle lemma, Cauchy-Schwarz cap 0.5222; no bound proved beyond trivial; backlog #582
+- 2026-12-24 · Pandoro451 (thinking) · none · done ($11.86) · (short form finish)
+- 2026-12-24 · Sorbet365 (exploration) · none · done ($2.31) · tooling #553 #556 #551: slow-step lines, parse memo + corpus content sig, 2-worker digest sweep, one pacing table; branch 2ca178fa

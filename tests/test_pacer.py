@@ -209,3 +209,38 @@ def test_eval_does_not_warn_about_a_missing_pacer_state_file() -> None:
     s.loader.exec_module(ev)
     row = dict(name="pace", exists=False, same_as_main=None, path="x", how="data-root")
     assert ev.fingerprint_warnings([row]) == []
+
+
+def test_fetchers_share_the_one_table_and_keep_their_own_limits(  # #556
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(pacer, "SHARED_PATH", tmp_path / "pace.json")
+    assert {u: gap for u, (_h, gap) in pacer.USERS.items()} == {
+        "zenodo_lean": 3.0,
+        "zenodo_links": 1.2,
+        "latex_stmts": 3.1,
+        "fringe": 0.25,
+        "oa": 0.35,
+    }
+    slept: list[float] = []
+    pacer.take("zenodo_lean", sleep=slept.append)
+    pacer.take("zenodo_links", sleep=slept.append)  # same host: waits out lean's 3 s
+    assert len(slept) == 1 and 2.5 < slept[0] <= 3.0
+
+
+def test_paced_429_pushes_the_host_back_for_everyone(  # #556
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import email.message
+    import urllib.error
+
+    monkeypatch.setattr(pacer, "SHARED_PATH", tmp_path / "pace.json")
+    hdrs = email.message.Message()
+    hdrs["Retry-After"] = "120"
+
+    def busy() -> None:
+        raise urllib.error.HTTPError("u", 429, "slow down", hdrs, None)
+
+    with pytest.raises(urllib.error.HTTPError):
+        pacer.paced("zenodo_lean", busy, sleep=lambda s: None)
+    assert pacer.shared().penalised("zenodo.org")

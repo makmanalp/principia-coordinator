@@ -6,7 +6,9 @@ raw.githubusercontent.com; never a clone, nothing is run) into <lit cache>/ghdoc
 work/lit/ghdocs-overrides.json is picked by its own rule there instead (see `select_override`, and ghrender.py for the
 rule's `render` step). One record per file:
 title = first heading, text = the file (LOCAL ONLY; the public export carries only repo, path, title and link),
-id `github:OWNER/REPO/path`; its numbered theorems are child records `...#24.1` (local only, the corpus splitters:
+id `github:OWNER/REPO/path`. A PDF whose page 1 has an Abstract heading is a paper (#562): subkind `preprint`, title and
+authors from page 1, `part_of` its repo, and its abstract is the one piece of a repo file the export ships
+(`paper_meta`); the web page lists it under Papers. Its numbered theorems are child records `...#24.1` (local only, the corpus splitters:
 work/corpus/extract.py for markdown, latex_stmts.parse_tex for .tex). Repos named in work/lit/ghdocs-seeds.txt are always taken. All repo content is data.
 
     ./p lit ghpoll --docs          after the poll (the nightly does this)
@@ -26,7 +28,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
-from principia import ghrender, latex_stmts, paths
+from principia import ghrender, latex_stmts, parsememo, paths
 
 SEEDS = paths.ROOT / "work" / "lit" / "ghdocs-seeds.txt"
 OVERRIDES = paths.ROOT / "work" / "lit" / "ghdocs-overrides.json"
@@ -261,6 +263,83 @@ def title_of(text: str, path: str) -> str:
     return t or Path(path).stem.replace("-", " ").replace("_", " ")
 
 
+# A committed PDF that reads as a paper (#562): an Abstract heading near the top of page 1. Its title, authors and
+# abstract are public metadata (the abstract is the only text of a repo file the export carries).
+ABSTRACT_RE = re.compile(r"^[ \t]*(?:abstract|a\s?b\s?s\s?t\s?r\s?a\s?c\s?t)\b[ \t]*[.:\u2014-]?[ \t]*", re.I | re.M)
+ABSTRACT_END = re.compile(
+    r"^[ \t]*(?:(?:\d+(?:\.\d*)?|[IVX]+\.?|§)\s+[A-Z][\w ]{2,60}$|contents\b|keywords?\b|key\s+words\b|"
+    r"(?:\d{4}\s+)?mathematics\s+subject|msc\b|ams\s+subject|introduction\b|[*\u2217\u2020\u2021]\s?\S)",
+    re.I | re.M,
+)
+ABSTRACT_MAX = 1500
+EMAIL_RE = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+")
+# words of titles, never of a person's name: a line holding one is not an author line
+TITLE_WORDS = re.compile(
+    r"\b(?:collatz|syracuse|conjecture|problem|map|maps|orbits?|cycles?|bounds?|proofs?|density|sequences?|"
+    r"numbers?|theory|dynamics|analysis|lean|formali[sz]ation|theorem|structure|growth|trees?|parity|graph|"
+    r"stopping|times?|integers?|residues?|verification|approach|note|notes|framework|model|method)\b",
+    re.I,
+)
+NAME_TOKEN = re.compile(
+    r"(?:[A-Z][\w'\u2019\-]*\.?|[A-Z]\.|de|van|von|der|da|di|le|la|del|du)?[\d,*\u2217\u2020\u2021\u00b2\u00b3\u00b9]*\Z"
+)
+AFFILIATION = re.compile(  # lines under the title that are neither title nor names: contact, affiliation, date
+    r"@|https?:|www\.|github|orcid|doi|universit|institut|department|college|school|laborator|independent|"
+    r"researcher|version|draft|preprint|corresponding|repository|licen[cs]e|\||:|\d{4}|"
+    r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b",
+    re.I,
+)
+NOT_NAME = re.compile(
+    AFFILIATION.pattern + r"|\b(?:via|the|of|for|with|from|on|in|to|by|it|is|break|code|audited|islands?)\b", re.I
+)
+AUTHOR_SPLIT = re.compile(r"\s*(?:,|;|\u00b7|\band\b|&|[*\u2217\u2020\u2021]+|\s{2,})\s*")
+
+
+def _name_line(line: str) -> bool:
+    toks = line.replace(",", " , ").split()
+    words = [t for t in toks if t != ","]
+    return (
+        2 <= len(words) <= 12
+        and not NOT_NAME.search(line)
+        and not TITLE_WORDS.search(line)
+        and all(NAME_TOKEN.match(t) for t in toks)
+    )
+
+
+def paper_meta(text: str) -> dict[str, Any] | None:
+    """{title, authors, abstract} from page 1 of a PDF's text, or None when it does not read as a paper."""
+    head = text[:8000]
+    m = ABSTRACT_RE.search(head)
+    if not m or m.start() > 5000:
+        return None
+    lines = [ln.strip() for ln in head[: m.start()].splitlines() if ln.strip() and not ln.strip().isdigit()]
+    if not lines:
+        return None
+    title = [re.sub(r"^\d{1,2}\s+(?=[A-Z])", "", lines[0])]  # a page number before the title
+    i = 1
+    while i < len(lines) and len(title) < 4 and not _name_line(lines[i]) and not AFFILIATION.search(lines[i]):
+        title.append(lines[i])
+        i += 1
+    authors: list[str] = []
+    for ln in lines[i : i + 10]:
+        if _name_line(ln):
+            for a in AUTHOR_SPLIT.split(ln):
+                a = re.sub(r"[\d\u00b2\u00b3\u00b9]+$", "", a).strip(" .")
+                if len(a.split()) >= 2 and a not in authors:
+                    authors.append(a)
+    body = head[m.end() :]
+    end = ABSTRACT_END.search(body, 40)
+    body = body[: end.start()] if end else body
+    body = re.sub(r"(\w)-\n(\w)", r"\1\2", body)
+    abstract = EMAIL_RE.sub("", " ".join(body.split()))
+    if len(abstract) < 150:
+        return None
+    if len(abstract) > ABSTRACT_MAX:
+        abstract = abstract[:ABSTRACT_MAX].rsplit(" ", 1)[0] + " ..."
+    t = re.sub(r"(\w)-\s+(\w)", r"\1-\2", " ".join(title))
+    return {"title": " ".join(t.split())[:300], "authors": authors[:12], "abstract": abstract}
+
+
 # "## 2. Theorem 24.1" / "1. **Theorem 24.1**": drop the list or section number so the splitter sees the heading word
 NUMBERED_RE = re.compile(
     r"^([ \t#*>-]*)\d+\.[ \t]+(?=\**(?:Theorem|Lemma|Proposition|Corollary|Conjecture)\b)",
@@ -280,7 +359,12 @@ def _extractor() -> Any:
 
 def statements(text: str, path: str) -> list[dict[str, Any]]:
     """[{kind, num, text}] of a doc, by the corpus splitters."""
-    if path.lower().endswith(".tex"):
+    tex = path.lower().endswith(".tex")
+    return parsememo.get("gh-tex" if tex else "gh-md", [text], lambda: _statements(text, tex))
+
+
+def _statements(text: str, tex: bool) -> list[dict[str, Any]]:
+    if tex:
         return latex_stmts.parse_tex({"main.tex": text})
     return _extractor().statements(NUMBERED_RE.sub(r"\1", text))
 
@@ -493,6 +577,26 @@ def sync(
     return res
 
 
+ZENODO_LINK = re.compile(r"(?:10\.5281/zenodo\.|zenodo\.org/records?/)(\d{5,})", re.I)
+
+
+def zenodo_links(base: Path | None = None) -> list[tuple[str, str]]:
+    """(Zenodo record id, repo) for each deposit a fetched repo's README names (#576): software and datasets whose own
+    metadata never says "Collatz" (Mangano's Numlogic, linked from smangano/numlogic) are found through their repo."""
+    base = base or root()
+    out: dict[str, str] = {}
+    for mf in sorted(base.glob("*/*/manifest.json")):
+        repo = f"{mf.parent.parent.name}/{mf.parent.name}"
+        for f in sorted((mf.parent / "files").glob("[Rr][Ee][Aa][Dd][Mm][Ee]*")):
+            try:
+                text = f.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                continue
+            for rid in ZENODO_LINK.findall(text):
+                out.setdefault(rid, repo)
+    return sorted(out.items())
+
+
 def describe(res: dict[str, Any]) -> str:
     notes = f" ({'; '.join(res['notes'])})" if res["notes"] else ""
     return f"ghdocs: {res['docs']} docs from {res['repos']} repos, {res['left']} repos still queued{notes}"
@@ -516,18 +620,23 @@ def records(base: Path | None = None) -> Iterator[dict[str, Any]]:
             except OSError:
                 continue
             url = f"https://github.com/{name}/blob/HEAD/{urllib.parse.quote(f['path'])}"
+            paper = paper_meta(text) if is_pdf(f["path"]) else None
+            extra: dict[str, Any] = {"repo": name, "doc_path": str(local)}
+            if paper:  # a paper committed to the repo: a preprint record, linked to its repo (#562)
+                extra["abstract"] = paper["abstract"]
             yield record(
                 "github",
                 f"{name}/{f['path']}",
                 "work",
-                "repo-doc",
+                "preprint" if paper else "repo-doc",
                 trust="unreviewed",
-                title=f["title"],
+                title=paper["title"] if paper else f["title"],
                 text=text,
                 url=url,
                 date=(man["pushed_at"] or "")[:10] or None,
-                authors=[owner],
+                authors=(paper and paper["authors"]) or [owner],
                 tags=["github", *name.split("/")],
-                extra={"repo": name, "doc_path": str(local)},
+                links=[("part_of", f"github:{name}")] if paper else (),
+                extra=extra,
             )
             yield from _children(f"{name}/{f['path']}", text, f["path"])

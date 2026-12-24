@@ -1,12 +1,8 @@
 # kind	score	a	b	title_a	title_b	why
 conflict	0.476	fringe:W3144799691	fringe:W4287241691	Communication Complexity, Corner-Free Sets and the Symmetric Subrank of Tensors	Symmetric Subrank of Tensors and Applications	strong-id cluster, titles disagree
-conflict	0.000	corpus:W7221131320	missing:doi:10.5281/zenodo.23268750/.23268754	Exact rates in Collatz synchronization	doi:10.5281/zenodo.23268750/.23268754	strong-id cluster, titles disagree
-conflict	0.000	corpus:doi:10.5281/zenodo.24985837	missing:doi:10.5281/zenodo.24985837).**	Exact Stopping Times and Super-Linear Lower Bounds for the Polynomial Collatz Ma	doi:10.5281/zenodo.24985837).**	strong-id cluster, titles disagree
-conflict	0.000	corpus:doi:10.5281/zenodo.25342344	missing:doi:10.5281/zenodo.25342344).**	Affine slopes and two clocks in Collatz dynamics	doi:10.5281/zenodo.25342344).**	strong-id cluster, titles disagree
 fuzzy	0.759	rst:collatz_137	rst:collatz_160	Multiplicative rank, height, and energy of odd Collatz trajectories	Height-sensitive multiplicative energy of odd Collatz trajectories	fuzzy title jaccard 0.75 ratio 0.91
 fuzzy	0.742	corpus:W7203747745	corpus:W7203757330	Compression Spectra of Collatz Orbits: Sharp Residual Ordering, Exact Valuation 	Compression Spectra of Collatz Orbits: Sharp Residual Ordering, Exact Valuation 	fuzzy title jaccard 0.73 ratio 0.85
 fuzzy	0.723	corpus:doi:10.5281/zenodo.25358247	corpus:doi:10.5281/zenodo.25413722	Cotas efectivas mejoradas para la concentración de los bloques de exponentes uni	Cotas efectivas para la concentración de los bloques de unos y de doses en los c	fuzzy title jaccard 0.71 ratio 0.85
-fuzzy	0.722	ccc:Conway1987	missing:openalex:W62585087	FRACTRAN- A Simple Universal Computing Language for Arithmetic	FRACTRAN: A Simple Universal Programming Language for Arithmetic	fuzzy title jaccard 0.71 ratio 0.80
 review	1.000	ccc:Bruckman2008	corpus:W178221043	A proof of the Collatz conjecture	A Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['tianshu']
 review	1.000	ccc:Bruckman2008	corpus:W2559086842	A proof of the Collatz conjecture	Proof of Collatz Conjecture	author clash ['bruckman'] vs ['deloin']
 review	1.000	ccc:Bruckman2008	corpus:W2989403331	A proof of the Collatz conjecture	Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['kratimenos']
@@ -23,7 +19,6 @@ review	1.000	ccc:Bruckman2008	corpus:W4408194682	A proof of the Collatz conjectu
 review	1.000	ccc:Bruckman2008	corpus:W4409117888	A proof of the Collatz conjecture	The Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['olgac']
 review	1.000	ccc:Bruckman2008	corpus:W7128049399	A proof of the Collatz conjecture	On the Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['buya']
 review	1.000	ccc:Bruckman2008	corpus:W7164860363	A proof of the Collatz conjecture	On the Proof of Collatz Conjecture	author clash ['bruckman'] vs ['rani', 'sharma']
-review	1.000	ccc:Bruckman2008	missing:openalex:W7243801573	A proof of the Collatz conjecture	Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['takeda']
 review	1.000	ccc:Cadogan1984	ccc:Crandall1978	A note on the $3x + 1$ problem	On the "$3x + 1$" problem	author clash ['cadogan'] vs ['crandall']
 review	1.000	ccc:Cadogan1984	ccc:KorecZnam1987	A note on the $3x + 1$ problem	A Note on the $3x + 1$ Problem	author clash ['cadogan'] vs ['korec', 'znam']
 review	1.000	ccc:Cadogan1984	ccc:Kuttler1994	A note on the $3x + 1$ problem	On the $3x+1$ Problem	author clash ['cadogan'] vs ['kuttler']
@@ -41,12 +36,7 @@ review	1.000	ccc:Crandall1978	corpus:W1969557087	On the "$3x + 1$" problem	On th
 review	1.000	ccc:Crandall1978	corpus:W2020970432	On the "$3x + 1$" problem	On the 3x + 1 Problem	author clash ['crandall'] vs ['kuttler']
 review	1.000	ccc:Crandall1978	corpus:W2328896798	On the "$3x + 1$" problem	A Note on the 3x + 1 Problem	author clash ['crandall'] vs ['korec', 'znam']
 review	1.000	ccc:GarciaTal1999	erd:library/number_theory/garcia_tal_1999_official	A note on the generalized $3n + 1$ problem	A note on the generalized 3n+1 problem	title 1.00, author unknown, dy=0, short title
-review	1.000	ccc:Gardner1972	missing:openalex:W4232038591	Mathematical Games	Mathematical Games	ambiguous: the title matches works of different DOIs
-review	1.000	ccc:Gardner1972	missing:openalex:W4233020612	Mathematical Games	Mathematical Games	ambiguous: the title matches works of different DOIs
-review	1.000	ccc:Gardner1972	missing:openalex:W4243099941	Mathematical Games	Mathematical Games	ambiguous: the title matches works of different DOIs
 review	1.000	ccc:Guy1981	erd:library/number_theory/guy_2004_unsolved_problems_number_theory	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	title 1.00, author unknown, dy=23
-review	1.000	ccc:Guy1981	missing:openalex:W1555475515	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	title 1.00, author match, dy=13
-review	1.000	ccc:Guy1981	missing:openalex:W4206503652	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	title 1.00, author unknown, dy=23
 review	1.000	ccc:KorecZnam1987	ccc:Kuttler1994	A Note on the $3x + 1$ Problem	On the $3x+1$ Problem	author clash ['korec', 'znam'] vs ['kuttler']
 review	1.000	ccc:KorecZnam1987	ccc:Roosendaal2004	A Note on the $3x + 1$ Problem	On the $3x+1$ problem	author clash ['korec', 'znam'] vs ['roosendaal']
 review	1.000	ccc:KorecZnam1987	ccc:Venturini1989	A Note on the $3x + 1$ Problem	On the $3x + 1$ Problem	author clash ['korec', 'znam'] vs ['venturini']
@@ -99,7 +89,6 @@ review	1.000	corpus:W178221043	corpus:W4408194682	A Proof of the Collatz Conject
 review	1.000	corpus:W178221043	corpus:W4409117888	A Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['tianshu'] vs ['olgac']
 review	1.000	corpus:W178221043	corpus:W7128049399	A Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['tianshu'] vs ['buya']
 review	1.000	corpus:W178221043	corpus:W7164860363	A Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['tianshu'] vs ['rani', 'sharma']
-review	1.000	corpus:W178221043	missing:openalex:W7243801573	A Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['tianshu'] vs ['takeda']
 review	1.000	corpus:W1969557087	corpus:W2020970432	On the 3x + 1 problem	On the 3x + 1 Problem	different publisher DOIs 10.1016/0196-8858(89)90018-3 vs 10.1006/aama.1994.1006
 review	1.000	corpus:W1969557087	corpus:W2328896798	On the 3x + 1 problem	A Note on the 3x + 1 Problem	different publisher DOIs 10.1016/0196-8858(89)90018-3 vs 10.1080/00029890.1987.12000716
 review	1.000	corpus:W1969557087	corpus:W2908191471	On the 3x + 1 problem	On the "3x + 1" Problem	different publisher DOIs 10.1016/0196-8858(89)90018-3 vs 10.1090/s0025-5718-1978-0480321-3
@@ -120,7 +109,6 @@ review	1.000	corpus:W2066133274	corpus:W4408194682	A proof of the Collatz conjec
 review	1.000	corpus:W2066133274	corpus:W4409117888	A proof of the Collatz conjecture	The Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['olgac']
 review	1.000	corpus:W2066133274	corpus:W7128049399	A proof of the Collatz conjecture	On the Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['buya']
 review	1.000	corpus:W2066133274	corpus:W7164860363	A proof of the Collatz conjecture	On the Proof of Collatz Conjecture	different publisher DOIs 10.1080/00207390701691574 vs 10.5958/2394-9309.2026.00004.x
-review	1.000	corpus:W2066133274	missing:openalex:W7243801573	A proof of the Collatz conjecture	Proof of the Collatz Conjecture	author clash ['bruckman'] vs ['takeda']
 review	1.000	corpus:W2187567283	corpus:W2369024083	The 3n + 1 conjecture	On the 3x+1 conjecture	author clash ['laarhoven'] vs ['hellekalek']
 review	1.000	corpus:W2187567283	corpus:W3217432559	The 3n + 1 conjecture	A note on the $3x+1$ conjecture	author clash ['laarhoven'] vs ['llibre', 'valls']
 review	1.000	corpus:W2187567283	corpus:W949302095	The 3n + 1 conjecture	On the (3N+1)-conjecture	author clash ['laarhoven'] vs ['sander']
@@ -159,7 +147,6 @@ review	1.000	corpus:W2559086842	corpus:W4408194682	Proof of Collatz Conjecture	P
 review	1.000	corpus:W2559086842	corpus:W4409117888	Proof of Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['deloin'] vs ['olgac']
 review	1.000	corpus:W2559086842	corpus:W7128049399	Proof of Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['deloin'] vs ['buya']
 review	1.000	corpus:W2559086842	corpus:W7164860363	Proof of Collatz Conjecture	On the Proof of Collatz Conjecture	different publisher DOIs 10.9734/arjom/2019/v14i230123 vs 10.5958/2394-9309.2026.00004.x
-review	1.000	corpus:W2559086842	missing:openalex:W7243801573	Proof of Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['deloin'] vs ['takeda']
 review	1.000	corpus:W2916362047	corpus:W4293795815	On Collatz Conjecture	On The Collatz Conjecture.	author clash ['tezcan'] vs ['nwogugu']
 review	1.000	corpus:W2916362047	corpus:W4310155638	On Collatz Conjecture	On the Collatz Conjecture	author clash ['tezcan'] vs ['blewoussi']
 review	1.000	corpus:W2916362047	corpus:W4319443251	On Collatz Conjecture	On Collatz conjecture	author clash ['tezcan'] vs ['hnatenko']
@@ -180,7 +167,6 @@ review	1.000	corpus:W2989403331	corpus:W4408194682	Proof of the Collatz Conjectu
 review	1.000	corpus:W2989403331	corpus:W4409117888	Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['kratimenos'] vs ['olgac']
 review	1.000	corpus:W2989403331	corpus:W7128049399	Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['kratimenos'] vs ['buya']
 review	1.000	corpus:W2989403331	corpus:W7164860363	Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['kratimenos'] vs ['rani', 'sharma']
-review	1.000	corpus:W2989403331	missing:openalex:W7243801573	Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['kratimenos'] vs ['takeda']
 review	1.000	corpus:W3132857214	fringe:W3166441697	Kronecker Products, Low-Depth Circuits, and Matrix Rigidity	Kronecker products, low-depth circuits, and matrix rigidity	different publisher DOIs 10.1137/21m1443339 vs 10.1145/3406325.3451008
 review	1.000	corpus:W3203286788	corpus:W4297950625	The Proof of Collatz Conjecture	A Proof for the Collatz Conjecture	author clash ['ye'] vs ['li']
 review	1.000	corpus:W3203286788	corpus:W4377024181	The Proof of Collatz Conjecture	Proof of the Collatz conjecture	author clash ['ye'] vs ['tadesse']
@@ -194,7 +180,6 @@ review	1.000	corpus:W3203286788	corpus:W4408194682	The Proof of Collatz Conjectu
 review	1.000	corpus:W3203286788	corpus:W4409117888	The Proof of Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['ye'] vs ['olgac']
 review	1.000	corpus:W3203286788	corpus:W7128049399	The Proof of Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['ye'] vs ['buya']
 review	1.000	corpus:W3203286788	corpus:W7164860363	The Proof of Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['ye'] vs ['rani', 'sharma']
-review	1.000	corpus:W3203286788	missing:openalex:W7243801573	The Proof of Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['ye'] vs ['takeda']
 review	1.000	corpus:W3217432559	corpus:W949302095	A note on the $3x+1$ conjecture	On the (3N+1)-conjecture	author clash ['llibre', 'valls'] vs ['sander']
 review	1.000	corpus:W4226519389	corpus:W7160723086	A Collatz Conjecture Proof	Collatz Conjecture proof	author clash ['nichols'] vs ['baker']
 review	1.000	corpus:W4293795815	corpus:W4310155638	On The Collatz Conjecture.	On the Collatz Conjecture	author clash ['nwogugu'] vs ['blewoussi']
@@ -214,7 +199,6 @@ review	1.000	corpus:W4297950625	corpus:W4408194682	A Proof for the Collatz Conje
 review	1.000	corpus:W4297950625	corpus:W4409117888	A Proof for the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['li'] vs ['olgac']
 review	1.000	corpus:W4297950625	corpus:W7128049399	A Proof for the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['li'] vs ['buya']
 review	1.000	corpus:W4297950625	corpus:W7164860363	A Proof for the Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['li'] vs ['rani', 'sharma']
-review	1.000	corpus:W4297950625	missing:openalex:W7243801573	A Proof for the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['li'] vs ['takeda']
 review	1.000	corpus:W4310155638	corpus:W4319443251	On the Collatz Conjecture	On Collatz conjecture	author clash ['blewoussi'] vs ['hnatenko']
 review	1.000	corpus:W4310155638	corpus:W4387928683	On the Collatz Conjecture	Note on Collatz conjecture	author clash ['blewoussi'] vs ['ramzy']
 review	1.000	corpus:W4310155638	corpus:W4390655765	On the Collatz Conjecture	Collatz Conjecture	author clash ['blewoussi'] vs ['durmagambetov', 'durmagambetova']
@@ -234,7 +218,6 @@ review	1.000	corpus:W4377024181	corpus:W4408194682	Proof of the Collatz conjectu
 review	1.000	corpus:W4377024181	corpus:W4409117888	Proof of the Collatz conjecture	The Proof of the Collatz Conjecture	author clash ['tadesse'] vs ['olgac']
 review	1.000	corpus:W4377024181	corpus:W7128049399	Proof of the Collatz conjecture	On the Proof of the Collatz Conjecture	author clash ['tadesse'] vs ['buya']
 review	1.000	corpus:W4377024181	corpus:W7164860363	Proof of the Collatz conjecture	On the Proof of Collatz Conjecture	author clash ['tadesse'] vs ['rani', 'sharma']
-review	1.000	corpus:W4377024181	missing:openalex:W7243801573	Proof of the Collatz conjecture	Proof of the Collatz Conjecture	author clash ['tadesse'] vs ['takeda']
 review	1.000	corpus:W4378835043	corpus:W4386907034	A Proof of Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['qingxue'] vs ['wey']
 review	1.000	corpus:W4378835043	corpus:W4387395557	A Proof of Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['qingxue'] vs ['sukusu']
 review	1.000	corpus:W4378835043	corpus:W4388275487	A Proof of Collatz Conjecture	Proof of Collatz conjecture	author clash ['qingxue'] vs ['hnatenko']
@@ -244,7 +227,6 @@ review	1.000	corpus:W4378835043	corpus:W4408194682	A Proof of Collatz Conjecture
 review	1.000	corpus:W4378835043	corpus:W4409117888	A Proof of Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['qingxue'] vs ['olgac']
 review	1.000	corpus:W4378835043	corpus:W7128049399	A Proof of Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['qingxue'] vs ['buya']
 review	1.000	corpus:W4378835043	corpus:W7164860363	A Proof of Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['qingxue'] vs ['rani', 'sharma']
-review	1.000	corpus:W4378835043	missing:openalex:W7243801573	A Proof of Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['qingxue'] vs ['takeda']
 review	1.000	corpus:W4386907034	corpus:W4387395557	The Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['wey'] vs ['sukusu']
 review	1.000	corpus:W4386907034	corpus:W4388275487	The Proof of the Collatz Conjecture	Proof of Collatz conjecture	author clash ['wey'] vs ['hnatenko']
 review	1.000	corpus:W4386907034	corpus:W4388381276	The Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['wey'] vs ['mohammadhoseini']
@@ -253,7 +235,6 @@ review	1.000	corpus:W4386907034	corpus:W4408194682	The Proof of the Collatz Conj
 review	1.000	corpus:W4386907034	corpus:W4409117888	The Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['wey'] vs ['olgac']
 review	1.000	corpus:W4386907034	corpus:W7128049399	The Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['wey'] vs ['buya']
 review	1.000	corpus:W4386907034	corpus:W7164860363	The Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['wey'] vs ['rani', 'sharma']
-review	1.000	corpus:W4386907034	missing:openalex:W7243801573	The Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['wey'] vs ['takeda']
 review	1.000	corpus:W4387395557	corpus:W4388275487	Proof of the Collatz Conjecture	Proof of Collatz conjecture	author clash ['sukusu'] vs ['hnatenko']
 review	1.000	corpus:W4387395557	corpus:W4388381276	Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	different publisher DOIs 10.47260/tma/1331 vs 10.47577/technium.v15i.2558
 review	1.000	corpus:W4387395557	corpus:W4403181333	Proof of the Collatz Conjecture	A Proof of the Collatz Conjecture	author clash ['sukusu'] vs ['contandriopoulos']
@@ -261,7 +242,6 @@ review	1.000	corpus:W4387395557	corpus:W4408194682	Proof of the Collatz Conjectu
 review	1.000	corpus:W4387395557	corpus:W4409117888	Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['sukusu'] vs ['olgac']
 review	1.000	corpus:W4387395557	corpus:W7128049399	Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['sukusu'] vs ['buya']
 review	1.000	corpus:W4387395557	corpus:W7164860363	Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	different publisher DOIs 10.47260/tma/1331 vs 10.5958/2394-9309.2026.00004.x
-review	1.000	corpus:W4387395557	missing:openalex:W7243801573	Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['sukusu'] vs ['takeda']
 review	1.000	corpus:W4387928683	corpus:W4390655765	Note on Collatz conjecture	Collatz Conjecture	author clash ['ramzy'] vs ['durmagambetov', 'durmagambetova']
 review	1.000	corpus:W4387928683	corpus:W4404111907	Note on Collatz conjecture	Collatz Conjecture	author clash ['ramzy'] vs ['aa', 'durmagambetova']
 review	1.000	corpus:W4387928683	corpus:W4415448157	Note on Collatz conjecture	The Collatz Conjecture	author clash ['ramzy'] vs ['anthony']
@@ -271,37 +251,28 @@ review	1.000	corpus:W4388275487	corpus:W4408194682	Proof of Collatz conjecture	P
 review	1.000	corpus:W4388275487	corpus:W4409117888	Proof of Collatz conjecture	The Proof of the Collatz Conjecture	author clash ['hnatenko'] vs ['olgac']
 review	1.000	corpus:W4388275487	corpus:W7128049399	Proof of Collatz conjecture	On the Proof of the Collatz Conjecture	author clash ['hnatenko'] vs ['buya']
 review	1.000	corpus:W4388275487	corpus:W7164860363	Proof of Collatz conjecture	On the Proof of Collatz Conjecture	author clash ['hnatenko'] vs ['rani', 'sharma']
-review	1.000	corpus:W4388275487	missing:openalex:W7243801573	Proof of Collatz conjecture	Proof of the Collatz Conjecture	author clash ['hnatenko'] vs ['takeda']
 review	1.000	corpus:W4388381276	corpus:W4403181333	The Proof of the Collatz Conjecture	A Proof of the Collatz Conjecture	author clash ['mohammadhoseini'] vs ['contandriopoulos']
 review	1.000	corpus:W4388381276	corpus:W4408194682	The Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	different publisher DOIs 10.47577/technium.v15i.2558 vs 10.25236/ajms.2025.060104
 review	1.000	corpus:W4388381276	corpus:W4409117888	The Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['mohammadhoseini'] vs ['olgac']
 review	1.000	corpus:W4388381276	corpus:W7128049399	The Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['mohammadhoseini'] vs ['buya']
 review	1.000	corpus:W4388381276	corpus:W7164860363	The Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	different publisher DOIs 10.47577/technium.v15i.2558 vs 10.5958/2394-9309.2026.00004.x
-review	1.000	corpus:W4388381276	missing:openalex:W7243801573	The Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['mohammadhoseini'] vs ['takeda']
 review	1.000	corpus:W4390655765	corpus:W4415448157	Collatz Conjecture	The Collatz Conjecture	author clash ['durmagambetov', 'durmagambetova'] vs ['anthony']
 review	1.000	corpus:W4403181333	corpus:W4408194682	A Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['contandriopoulos'] vs ['chenp']
 review	1.000	corpus:W4403181333	corpus:W4409117888	A Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['contandriopoulos'] vs ['olgac']
 review	1.000	corpus:W4403181333	corpus:W7128049399	A Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['contandriopoulos'] vs ['buya']
 review	1.000	corpus:W4403181333	corpus:W7164860363	A Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['contandriopoulos'] vs ['rani', 'sharma']
-review	1.000	corpus:W4403181333	missing:openalex:W7243801573	A Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['contandriopoulos'] vs ['takeda']
 review	1.000	corpus:W4404111907	corpus:W4415448157	Collatz Conjecture	The Collatz Conjecture	author clash ['aa', 'durmagambetova'] vs ['anthony']
 review	1.000	corpus:W4408194682	corpus:W4409117888	Proof of the Collatz Conjecture	The Proof of the Collatz Conjecture	author clash ['chenp'] vs ['olgac']
 review	1.000	corpus:W4408194682	corpus:W7128049399	Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['chenp'] vs ['buya']
 review	1.000	corpus:W4408194682	corpus:W7164860363	Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	different publisher DOIs 10.25236/ajms.2025.060104 vs 10.5958/2394-9309.2026.00004.x
-review	1.000	corpus:W4408194682	missing:openalex:W7243801573	Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['chenp'] vs ['takeda']
 review	1.000	corpus:W4409117888	corpus:W7128049399	The Proof of the Collatz Conjecture	On the Proof of the Collatz Conjecture	author clash ['olgac'] vs ['buya']
 review	1.000	corpus:W4409117888	corpus:W7164860363	The Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['olgac'] vs ['rani', 'sharma']
-review	1.000	corpus:W4409117888	missing:openalex:W7243801573	The Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['olgac'] vs ['takeda']
 review	1.000	corpus:W7128049399	corpus:W7164860363	On the Proof of the Collatz Conjecture	On the Proof of Collatz Conjecture	author clash ['buya'] vs ['rani', 'sharma']
-review	1.000	corpus:W7128049399	missing:openalex:W7243801573	On the Proof of the Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['buya'] vs ['takeda']
 review	1.000	corpus:W7162528098	corpus:W7217811242	化核理论:核心定理与 3n+1 猜想的代数证明	To ''3x+1'' Πρόβλημα	title 1.00, author unknown, dy=19, short title
 review	1.000	corpus:W7162528098	corpus:doi:10.5281/zenodo.18890242	化核理论:核心定理与 3n+1 猜想的代数证明	Проблема $3x+1$: Алгебраическая редукция макро-циклов через локальные полиномы и	title 1.00, author unknown, dy=0, short title
-review	1.000	corpus:W7164860363	missing:openalex:W7243801573	On the Proof of Collatz Conjecture	Proof of the Collatz Conjecture	author clash ['rani', 'sharma'] vs ['takeda']
 review	1.000	corpus:W7217811242	corpus:doi:10.5281/zenodo.18890242	To ''3x+1'' Πρόβλημα	Проблема $3x+1$: Алгебраическая редукция макро-циклов через локальные полиномы и	title 1.00, author unknown, dy=19, short title
 review	1.000	corpus:W7242002375	rst:collatz_259	Collatz cycles of small discrepancy span: an order theorem, classifications at e	Collatz cycles of small discrepancy span: an order theorem, classifications at e	author clash ['astra', 'neon'] vs ['batonrelay', 'google']
 review	1.000	corpus:W7247970067	erd:library/number_theory/lagarias_1985_3x1_problem_generalizations	The 3x+1 problem and its generalizations.	The $3x+1$ Problem and Its Generalizations	title 1.00, author unknown, dy=None
-review	1.000	erd:library/number_theory/guy_2004_unsolved_problems_number_theory	missing:openalex:W1555475515	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	different publisher DOIs 10.1007/978-0-387-26677-0 vs 10.1007/978-1-4899-3585-4
-review	1.000	erd:library/number_theory/guy_2004_unsolved_problems_number_theory	missing:openalex:W4302383489	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	different publisher DOIs 10.1007/978-0-387-26677-0 vs 10.1007/978-1-4757-1738-9
 review	1.000	fringe:W1503074869	fringe:W4293200472	p-adic Numbers, p-adic Analysis, and Zeta-Functions	p-adic Numbers, p-adic Analysis, and Zeta-Functions	different publisher DOIs 10.1007/978-1-4684-0047-2 vs 10.1007/978-1-4612-1112-9
 review	1.000	fringe:W1535881649	fringe:W4256120839	Automorphic Representations and L-Functions for the General Linear Group	Automorphic Representations and L-Functions for the General Linear Group	different publisher DOIs 10.1017/cbo9780511910531 vs 10.1017/cbo9780511973628
 review	1.000	fringe:W1979740015	fringe:W2080063509	Matrix multiplication via arithmetic progressions	Matrix multiplication via arithmetic progressions	different publisher DOIs 10.1016/s0747-7171(08)80013-2 vs 10.1145/28395.28396
@@ -314,14 +285,6 @@ review	1.000	fringe:W2971503262	fringe:W4220805816	Efficient Construction of Rig
 review	1.000	fringe:W3008903234	fringe:W4367191582	Geometric Rank of Tensors and Subrank of Matrix Multiplication	geometric-rank-of-tensors-and-subrank-of-matrix-multiplication	different publisher DOIs 10.4230/lipics.ccc.2020.35 vs 10.19086/da.73322
 review	1.000	fringe:W3211991322	fringe:W4386958456	Fast, algebraic multivariate multipoint evaluation in small characteristic and a	Fast, Algebraic Multivariate Multipoint Evaluation in Small Characteristic and A	different publisher DOIs 10.1145/3519935.3519968 vs 10.1145/3625226
 review	1.000	fringe:W4400585678	fringe:W7135414987	Subrank and optimal reduction of scalar multiplications to generic tensors	Subrank and Optimal Reduction of Scalar Multiplications to Generic Tensors	different publisher DOIs 10.1112/jlms.12963 vs 10.4230/lipics.ccc.2022.9
-review	1.000	missing:openalex:W1555475515	missing:openalex:W4206503652	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	different publisher DOIs 10.1007/978-1-4899-3585-4 vs 10.1007/978-0-387-26677-0
-review	1.000	missing:openalex:W1555475515	missing:openalex:W4302383489	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	different publisher DOIs 10.1007/978-1-4899-3585-4 vs 10.1007/978-1-4757-1738-9
-review	1.000	missing:openalex:W1574245113	oam:preprints/The-abc-conjecture-December-11-2026	Some Remarks on the abc-Conjecture	The abc conjecture	title 1.00, author unknown, dy=32, short title
-review	1.000	missing:openalex:W2126209209	missing:openalex:W219446931	The On-Line Encyclopedia of Integer Sequences	The On-Line Encyclopedia of Integer Sequences	different publisher DOIs 10.1007/978-3-540-73086-6_12 vs 10.1515/9780691197944-009
-review	1.000	missing:openalex:W4206503652	missing:openalex:W4302383489	Unsolved Problems in Number Theory	Unsolved Problems in Number Theory	different publisher DOIs 10.1007/978-0-387-26677-0 vs 10.1007/978-1-4757-1738-9
-review	1.000	missing:openalex:W4232038591	missing:openalex:W4233020612	Mathematical Games	Mathematical Games	different publisher DOIs 10.1038/scientificamerican0872-106 vs 10.1038/scientificamerican0672-114
-review	1.000	missing:openalex:W4232038591	missing:openalex:W4243099941	Mathematical Games	Mathematical Games	different publisher DOIs 10.1038/scientificamerican0872-106 vs 10.1038/scientificamerican1070-120
-review	1.000	missing:openalex:W4233020612	missing:openalex:W4243099941	Mathematical Games	Mathematical Games	different publisher DOIs 10.1038/scientificamerican0672-114 vs 10.1038/scientificamerican1070-120
 review	0.989	fringe:W1606397944	fringe:W2047818903	Biased random walks on a Galton-Watson tree with leaves	Biased random walks on Galton–Watson trees with leaves	title 0.99, author match, dy=5
 review	0.950	ccc:Baker1966	corpus:W7241961443	Linear forms in the logarithms of algebraic numbers	Linear forms in logarithms of algebraic numbers and the rank of conjugate tuples	author clash ['baker'] vs ['chudnovsky']
 review	0.950	ccc:OhiraYamashita2004	ccc:RouetFeix2002	A Generalization of the Collatz problem	A generalization of the Collatz problem. Building cycles and a stochastic approa	author clash ['ohira', 'yamashita'] vs ['feix', 'rouet']
@@ -337,41 +300,32 @@ review	0.950	corpus:W7248879658	erd:library/number_theory/kontorovich_lagarias_2
 review	0.950	corpus:W7253919710	rst:collatz_178	The first meeting with a smaller Collatz orbit at each sufficiently large time	The first meeting with a smaller Collatz orbit	author clash ['duran'] vs ['lyapunovweaver']
 review	0.950	fringe:W1515061872	fringe:W2485820268	Linear Complexity and Related Complexity Measures for Sequences	LINEAR COMPLEXITY AND RELATED COMPLEXITY MEASURES	different publisher DOIs 10.1007/978-3-540-24582-7_1 vs 10.1142/9789812837172_0001
 review	0.950	fringe:W3023752339	fringe:W3129128072	Rigid Matrices from Rectangular PCPs	Rigid Matrices From Rectangular PCPs or: Hard Claims Have Complex Proofs	different publisher DOIs 10.1137/22m1495597 vs 10.1109/focs46700.2020.00084
-review	0.950	missing:openalex:W2022731279	missing:openalex:W2126160338	On Computable Numbers, with an Application to the Entscheidungsproblem. A Correc	On Computable Numbers, with an Application to the Entscheidungsproblem	different publisher DOIs 10.1112/plms/s2-43.6.544 vs 10.1112/plms/s2-42.1.230
-review	0.941	fringe:W2079132918	missing:openalex:W1990030222	On the irrationality measure of log3	On the irrationality measure of ln3	different publisher DOIs 10.1016/j.jnt.2014.03.007 vs 10.1134/s1064562407060361
 review	0.928	fringe:W2483194822	fringe:W2887375475	Anti-Power Prefixes of the Thue-Morse Word	Anti-power $j$-fixes of the Thue-Morse word	different publisher DOIs 10.37236/6321 vs 10.46298/dmtcs.5483
 review	0.926	fringe:W1973066940	fringe:W1973482782	SIMULTANEOUS DIOPHANTINE APPROXIMATION ON POLYNOMIAL CURVES	A note on simultaneous Diophantine approximation on planar curves	different publisher DOIs 10.1112/s0025579309000382 vs 10.1007/s00208-006-0055-1
 review	0.926	fringe:W2078336535	fringe:W2137415830	New Results on Periodic Sequences With Large $k$-Error Linear Complexity	Periodic sequences with large k-error linear complexity	different publisher DOIs 10.1109/tit.2009.2027566 vs 10.1109/tit.2002.807308
 review	0.922	fringe:W2619660439	fringe:W2941570035	Tensor rank is not multiplicative under the tensor product	Border Rank Is Not Multiplicative under the Tensor Product	different publisher DOIs 10.1016/j.laa.2017.12.020 vs 10.1137/18m1174829
 review	0.915	fringe:W135913015	fringe:W7149020552	The asymptotic spectrum of tensors.	The edge of the asymptotic spectrum of tensors	author clash ['strassen'] vs ['alman', 'li']
 review	0.913	fringe:W2035687868	fringe:W2105402236	Remarks on the k-error linear complexity of p n -periodic sequences	On the $k$-Error Linear Complexity of $p^{m}$-Periodic Binary Sequences	different publisher DOIs 10.1007/s10623-006-9029-2 vs 10.1109/tit.2007.896863
-review	0.911	ccc:Conway1987	missing:openalex:W62585087	FRACTRAN- A Simple Universal Computing Language for Arithmetic	FRACTRAN: A Simple Universal Programming Language for Arithmetic	title 0.91, author match, dy=0
 review	0.905	fringe:W2200080573	fringe:W3179936398	Diophantine Approximation on Manifolds and the Distribution of Rational Points: 	Diophantine approximation on curves and the distribution of rational points: Con	different publisher DOIs 10.1093/imrn/rnv389 vs 10.1016/j.aim.2021.107861
-review	0.897	missing:openalex:W1771953303	missing:openalex:W2497131216	Discrete Dynamical Systems	Chaos in Discrete Dynamical Systems	different publisher DOIs 10.1007/3-540-36776-4 vs 10.1007/978-1-4612-1936-1
 review	0.895	fringe:W1973482782	fringe:W1989367835	A note on simultaneous Diophantine approximation on planar curves	Inhomogeneous Diophantine approximation on planar curves	different publisher DOIs 10.1007/s00208-006-0055-1 vs 10.1007/s00208-010-0548-9
-review	0.895	fringe:W4237975607	missing:openalex:W3179532412	A lower bound for linear forms in logarithms	A p-adic lower bound for a linear form in logarithms	different publisher DOIs 10.4064/aa-37-1-257-283 vs 10.1142/s1793042123500136
 review	0.894	corpus:W7133214588	erd:library/number_theory/neklyudov_2021_functional_analysis_collatz	A Functional Approach to the Collatz Conjecture	Functional analysis approach to the Collatz conjecture	title 0.89, author unknown, dy=5
 review	0.894	ccc:Volkov2006	fringe:W2128380184	A probabilistic model for the $5k+1$ problem and related problems	A probabilistic model for the 5x+1 problem and related maps	title 0.89, author match, dy=1
 review	0.891	fringe:W1606397944	fringe:W2566958329	Biased random walks on a Galton-Watson tree with leaves	LIMIT LAWS FOR BIASED RANDOM WALKS ON A GALTON-WATSON TREE WITH LEAVES	title 0.89, author match, dy=None
 review	0.891	fringe:W1977456964	fringe:W2556531671	On the irrationality exponent of the regular paperfolding numbers	An Irrationality Measure for Regular Paperfolding Numbers	author clash ['guo', 'wen'] vs ['coons', 'vrbik']
 review	0.890	corpus:W7203747745	corpus:W7203757330	Compression Spectra of Collatz Orbits: Sharp Residual Ordering, Exact Valuation 	Compression Spectra of Collatz Orbits: Sharp Residual Ordering, Exact Valuation 	title 0.89, author match, dy=0
 review	0.883	oam:preprints/Matrix-Multiplication-Nine-Fourths-October-2-2026	oam:preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026	Matrix Multiplication Nine Fourths	The matrix multiplication exponent is nine fourths	title 0.88, author unknown, dy=0
-review	0.882	fringe:W1550247484	missing:openalex:W4308293964	Introduction to Dynamical Systems	An Introduction to Chaotic Dynamical Systems	different publisher DOIs 10.1017/cbo9780511755316 vs 10.4324/9780429502309
 review	0.882	fringe:W2047818903	fringe:W2566958329	Biased random walks on Galton–Watson trees with leaves	LIMIT LAWS FOR BIASED RANDOM WALKS ON A GALTON-WATSON TREE WITH LEAVES	title 0.88, author match, dy=None
 review	0.882	corpus:doi:10.5281/zenodo.21146759	corpus:doi:10.5281/zenodo.21271452	Teorema Central del Límite Residual de Ruiz Castillo para la dinámica acelerada 	Geometría Residual de Ruiz Castillo para la dinámica acelerada de la Conjetura d	title 0.88, author match, dy=0
 review	0.881	corpus:W7149402930	corpus:W7171986010	コラッツ予想における「偶数ユニット階層崩落モデル」の提唱 / Proposal of the "Even Unit Hierarchical Collapse 	An Even-Unit Hierarchy Collapse Model for the Collatz Conjecture	different publisher DOIs 10.17605/osf.io/9wfds vs 10.17605/osf.io/x8y9k
-review	0.878	missing:openalex:W2036649879	missing:openalex:W2044787791	Minoration effective de la distancep-adique entre puissances de nombres algébriq	A note on the paper by Bugeaud and Laurent “Minoration effective de la distance 	different publisher DOIs 10.1006/jnth.1996.0152 vs 10.1016/j.jnt.2010.02.018
 review	0.876	fringe:W2035687868	fringe:W2740481038	Remarks on the k-error linear complexity of p n -periodic sequences	The k-error Linear Complexity Distribution for Periodic Sequences	author clash ['meidl', 'venkateswarlu'] vs ['zhou']
 review	0.875	oam:preprints/Critical-mixing-in-the-Sherrington-Kirkpatrick-model-September-25-2026	oam:preprints/Critical-slowing-down-in-the-Sherrington-Kirkpatrick-model-September-24-2026	Critical mixing in the Sherrington Kirkpatrick model	Critical slowing down in the Sherrington Kirkpatrick model	title 0.88, author unknown, dy=0
 review	0.874	fringe:W1972643151	fringe:W1973482782	A NOTE ON SIMULTANEOUS AND MULTIPLICATIVE DIOPHANTINE APPROXIMATION ON PLANAR CU	A note on simultaneous Diophantine approximation on planar curves	different publisher DOIs 10.1017/s0017089507003722 vs 10.1007/s00208-006-0055-1
 review	0.873	oam:preprints/Pointwise-Multiple-Ergodic-Averages-for-Mixing-Transformations-October-4-2026	oam:preprints/Pointwise-convergence-of-triple-ergodic-averages-for-mixing-transformations-October-4-2026	Pointwise Multiple Ergodic Averages for Mixing Transformations	Pointwise convergence of triple ergodic averages for mixing transformations	title 0.87, author unknown, dy=0
-review	0.871	missing:openalex:W1561261246	missing:openalex:W1575647584	Termination of Integer Linear Programs	Termination of Linear Programs	different publisher DOIs 10.1007/11817963_34 vs 10.1007/978-3-540-27813-9_6
 review	0.870	fringe:W1664285682	fringe:W2571351876	Limit laws for transient random walks in random environment on ℤ	A limit law for random walk in a random environment	author clash ['enriquez', 'sabot'] vs ['kesten', 'kozlov']
 review	0.870	fringe:W2571351876	fringe:W2952300663	A limit law for random walk in a random environment	Limit laws for transient random walks in random environment on $\z$	author clash ['kesten', 'kozlov'] vs ['enriquez', 'sabot']
-review	0.869	corpus:W1592357181	missing:openalex:W1556727955	Integral Value Transformations: A Class of Affine Discrete Dynamical Systems and	Integral Value Transformations: A Class of Discrete Dynamical Systems	title 0.87, author match, dy=4
 review	0.869	fringe:W1866317213	fringe:W1973066940	Diophantine approximation on polynomial curves	SIMULTANEOUS DIOPHANTINE APPROXIMATION ON POLYNOMIAL CURVES	different publisher DOIs 10.1017/s030500411700010x vs 10.1112/s0025579309000382
+review	0.869	corpus:doi:10.5281/zenodo.24760474	missing:openalex:W7242565032	Supplementary material for "Relative residue frequencies of balanced mixed power	Relative residue frequencies of balanced mixed power sums and the Syracuse distr	companion (code/data/supplement) vs work: link supplement_of, not same work
 review	0.868	fringe:W2111612671	fringe:W2407637222	A group-theoretic approach to fast matrix multiplication	On cap sets and the group-theoretic approach to matrix multiplication	different publisher DOIs 10.1109/sfcs.2003.1238217 vs 10.19086/da.1245
-review	0.868	fringe:W3152478022	missing:openalex:W2895239415	An Introduction to Ergodic Theory	Introduction to Coding Theory	different publisher DOIs 10.1007/978-1-4612-5775-2 vs 10.1017/cbo9780511808968
 review	0.867	fringe:W101809159	fringe:W2106703185	Linear Complexity and k-Error Linear Complexity for p n -Periodic Sequences	On the expected value of the linear complexity and the k-error linear complexity	different publisher DOIs 10.1007/978-3-0348-7865-4_15 vs 10.1109/tit.2002.804050
 review	0.867	ccc:Mignosi1995	corpus:W7165811064	On a Generalization of the $3x + 1$ Problem	A GENERALIZATION OF 3x+1 PROBLEM TO 3x+4y+1	author clash ['mignosi'] vs ['amirian']
 review	0.867	ccc:Venturini1997	corpus:W7165811064	On a Generalization of the $3x + 1$ problem	A GENERALIZATION OF 3x+1 PROBLEM TO 3x+4y+1	author clash ['venturini'] vs ['amirian']
@@ -380,25 +334,14 @@ review	0.867	corpus:W2474394141	corpus:W7165811064	On a Generalization of the 3x
 review	0.865	fringe:W1823465700	fringe:W1987403148	Hankel determinants of the Cantor sequence	Hankel determinants of the Thue-Morse sequence	different publisher DOIs 10.1360/012014-53 vs 10.5802/aif.1609
 review	0.864	fringe:W1979385638	fringe:W2040525329	The first- and last-birth problems for a multitype age-dependent branching proce	The First Birth Problem for an Age-dependent Branching Process	author clash ['biggins'] vs ['kingman']
 review	0.864	rst:collatz_227	rst:collatz_232	A decidable sparse set of sufficient tripling implications for the Collatz map	Height and sparsity of sufficient tripling implications for the Collatz map	author clash ['leanassurancelab'] vs ['lyapunovweaver']
-review	0.862	missing:openalex:W2006679750	missing:openalex:W2345534141	Non-archimedean integration theory	Non-Archimedean Operator Theory	different publisher DOIs 10.1016/1385-7258(69)90009-2 vs 10.1007/978-3-319-27323-5
 review	0.861	fringe:W1823465700	fringe:W4205153124	Hankel determinants of the Cantor sequence	Hankel determinants of a Sturmian sequence	different publisher DOIs 10.1360/012014-53 vs 10.3934/math.2022235
 review	0.857	corpus:doi:10.5281/zenodo.25358247	corpus:doi:10.5281/zenodo.25413722	Cotas efectivas mejoradas para la concentración de los bloques de exponentes uni	Cotas efectivas para la concentración de los bloques de unos y de doses en los c	title 0.86, author match, dy=0
-review	0.857	missing:openalex:W3021752195	oam:preprints/The-Quasi-Riemann-Hypothesis-October-5-2026	The Riemann Hypothesis	The Quasi Riemann Hypothesis	title 0.86, author unknown, dy=23, short title
-review	0.857	missing:openalex:W3021752195	oam:preprints/The-Quasi-Riemann-Hypothesis-September-30-2026	The Riemann Hypothesis	The Quasi Riemann Hypothesis	title 0.86, author unknown, dy=23, short title
 review	0.854	fringe:W3027790046	fringe:W7165970466	Dyadic approximation in the middle-third Cantor set	Metric results for dyadic approximation on the middle-third Cantor set	author clash ['allen', 'chow'] vs ['dai', 'li']
-review	0.854	missing:openalex:W2612283539	missing:openalex:W2739375873	On a problem of Pillai with Fibonacci numbers and powers of 2	On a problem of Pillai with k–generalized Fibonacci numbers and powers of 2	different publisher DOIs 10.1007/s12044-017-0338-3 vs 10.1007/s00605-018-1155-1
 review	0.851	fringe:W2810794926	fringe:W4395687409	The Asymptotic Spectrum of Graphs and the Shannon Capacity	The asymptotic spectrum distance, graph limits, and the Shannon capacity	title 0.85, author match, dy=5
 review	0.850	corpus:W7251681866	corpus:doi:10.5281/zenodo.25180662	All-order relative expansions for balanced mixed power sums via Syracuse mixing	Computational supplement to "All-order relative expansions for balanced mixed po	companion (code/data/supplement) vs work: link supplement_of, not same work
 review	0.850	fringe:W7252315228	oam:preprints/The-extended-Riemann-hypothesis-for-Dedekind-zeta-functions-December-11-2026	An alternative proof of the extended Riemann hypothesis for Dedekind zeta functi	The extended Riemann hypothesis for Dedekind zeta functions	title 0.85, author unknown, dy=0
-review	0.850	missing:openalex:W6893837529	missing:openalex:W6903839539	openalex:W6893837529	openalex:W6903839539	title 0.85, author unknown, dy=None, short title
-review	0.850	missing:openalex:W6908401313	missing:openalex:W6908425315	openalex:W6908401313	openalex:W6908425315	title 0.85, author unknown, dy=None, short title
-review	0.850	missing:openalex:W7081430333	missing:openalex:W7081434388	openalex:W7081430333	openalex:W7081434388	title 0.85, author unknown, dy=None, short title
-review	0.849	missing:openalex:W2202720387	missing:openalex:W4240607744	Deterministic Rendezvous in Restricted Graphs	Deterministic Rendezvous in Graphs	different publisher DOIs 10.1007/978-3-662-46078-8_16 vs 10.1007/978-3-540-39658-1_19
 review	0.848	fringe:W2111612671	fringe:W2153063335	A group-theoretic approach to fast matrix multiplication	Group-theoretic Algorithms for Matrix Multiplication	different publisher DOIs 10.1109/sfcs.2003.1238217 vs 10.1109/sfcs.2005.39
 review	0.847	oam:preprints/An-exact-Hausdorff-gauge-for-SLE-September-25-2026	oam:preprints/An-explicit-exact-Hausdorff-gauge-for-SLE-September-26-2026	An exact Hausdorff gauge for SLE	An explicit exact Hausdorff gauge for SLE	title 0.85, author unknown, dy=0
-review	0.847	ccc:Wirsching1998a	missing:openalex:W1593383640	The Dynamical System Generated by the $3n + 1$ Function	Dynamical Systems Generated by Rational Functions	author clash ['wirsching'] vs ['niederreiter', 'shparlinski']
-review	0.847	corpus:W43767022	missing:openalex:W1593383640	The Dynamical System Generated by the 3n+1 Function	Dynamical Systems Generated by Rational Functions	different publisher DOIs 10.1007/bfb0095985 vs 10.1007/3-540-44828-4_2
-review	0.847	missing:openalex:W2081911349	missing:openalex:W2161613033	Mellin transforms and asymptotics: digital sums	Mellin transforms and asymptotics: Harmonic sums	different publisher DOIs 10.1016/0304-3975(92)00065-y vs 10.1016/0304-3975(95)00002-e
 review	0.844	fringe:W2106221905	fringe:W3015155228	Tensor rank is NP-complete	Tensor rank and complexity	different publisher DOIs 10.1016/0196-6774(90)90014-6 vs 10.4171/ecr/22/7
 review	0.844	fringe:W135913015	fringe:W7240082134	The asymptotic spectrum of tensors.	The asymptotic spectrum of tensors is connected	author clash ['strassen'] vs ['vrana', 'zuiddam']
 review	0.842	fringe:W101809159	fringe:W2035687868	Linear Complexity and k-Error Linear Complexity for p n -Periodic Sequences	Remarks on the k-error linear complexity of p n -periodic sequences	different publisher DOIs 10.1007/978-3-0348-7865-4_15 vs 10.1007/s10623-006-9029-2
@@ -407,7 +350,6 @@ review	0.840	corpus:W4392677965	corpus:W4403557093	Specifying and Verifying the 
 review	0.840	corpus:W7203686148	corpus:W7213600172	Collatz Conjecture: Recent Progress in Reformulations, Not Resolution — E8 Intel	Collatz Conjecture: Recent Proofs, Reformulations, and Persistent Openness — E8 	title 0.84, author match, dy=0
 review	0.839	fringe:W2019915585	fringe:W2963406834	Explicit bounds for rational points near planar curves and metric Diophantine ap	Rational points near planar curves and Diophantine approximation	different publisher DOIs 10.1016/j.aim.2010.05.021 vs 10.1016/j.aim.2015.01.013
 review	0.835	corpus:W7237007138	corpus:W7238820526	Unraveling Complexity: The Collatz Conjecture's Simple Rules and Their Fractal C	Exploring the Complexity of the Collatz Conjecture: Cycles, Symmetry, and Fracta	title 0.83, author match, dy=0
-review	0.833	missing:openalex:W2318199040	missing:openalex:W4401759504	Explicit lower bounds for linear forms in two logarithms	Lower bounds for linear forms in two p-adic logarithms	different publisher DOIs 10.5802/jtnb.537 vs 10.1016/j.jnt.2024.07.012
 review	0.831	fringe:W175277515	fringe:W2081053794	Linear complexity of sequences and multisequences	Error linear complexity measures for multisequences	title 0.83, author match, dy=6
 review	0.831	corpus:W2126085961	fringe:W1036493646	An algorithm for the k-error linear complexity of binary sequences with period 2	A New Algorithm for the k -Error Linear Complexity of Sequences over GF(p m) wit	different publisher DOIs 10.1109/18.243455 vs 10.1007/978-1-4471-0551-0_21
 review	0.828	fringe:W2005277542	fringe:W2058790613	Asymptotic spectrum and matrix multiplication	The asymptotic spectrum of tensors and the exponent of matrix multiplication	different publisher DOIs 10.1145/2442829.2442832 vs 10.1109/sfcs.1986.52
@@ -417,8 +359,6 @@ review	0.825	ccc:Wu1992	corpus:W2056297253	A tendency of the proportion of conse
 review	0.825	oam:preprints/Annular-variation-of-the-triangular-Hilbert-transform-at-the-symmetric-point-October-5-2026	oam:preprints/The-maximal-triangular-Hilbert-transform-at-the-symmetric-point-September-24-2026	Annular variation of the triangular Hilbert transform at the symmetric point	The maximal triangular Hilbert transform at the symmetric point	title 0.82, author unknown, dy=0
 review	0.824	ccc:MatthewsWatts1985	fringe:W837172158	A Markov approach to the generalized Syracuse algorithm	A Markov process underlying the generalized Syracuse algorithm	author clash ['matthews', 'watts'] vs ['leigh']
 review	0.824	corpus:W995303445	fringe:W837172158	A Markov approach to the generalized Syracuse algorithm	A Markov process underlying the generalized Syracuse algorithm	different publisher DOIs 10.4064/aa-45-1-29-42 vs 10.4064/aa-46-2-125-143
-review	0.824	missing:openalex:W2071738252	oam:preprints/The-Quasi-Riemann-Hypothesis-October-5-2026	Thoughts on the riemann hypothesis	The Quasi Riemann Hypothesis	title 0.82, author unknown, dy=22
-review	0.824	missing:openalex:W2071738252	oam:preprints/The-Quasi-Riemann-Hypothesis-September-30-2026	Thoughts on the riemann hypothesis	The Quasi Riemann Hypothesis	title 0.82, author unknown, dy=22
 review	0.823	corpus:doi:10.5281/zenodo.25524239	corpus:doi:10.5281/zenodo.25525504	Computational supplement to "Positional deficits at the first coefficient crossi	Positional deficits at the first coefficient crossing in the 3x+1 problem	companion (code/data/supplement) vs work: link supplement_of, not same work
 review	0.823	ccc:Tao2022	corpus:W4391421489	Almost all orbits of the Collatz map attain almost bounded values	Almost all orbits of an analogue of the Collatz map on the reals attain bounded 	author clash ['tao', 'terence'] vs ['inselmann']
 review	0.823	corpus:W2972077893	corpus:W4391421489	Almost all orbits of the Collatz map attain almost bounded values	Almost all orbits of an analogue of the Collatz map on the reals attain bounded 	author clash ['tao'] vs ['inselmann']
@@ -429,58 +369,27 @@ review	0.822	fringe:W1491994977	fringe:W572531579	Introduction to P-Adic Numbers
 review	0.821	fringe:W1987403148	fringe:W2962754232	Hankel determinants of the Thue-Morse sequence	Hankel determinant calculus for the Thue–Morse and related sequences	different publisher DOIs 10.5802/aif.1609 vs 10.1016/j.jnt.2014.07.022
 review	0.821	fringe:W2003677899	fringe:W4312369854	The zero multiplicity of linear recurrence sequences	Zeros of linear recurrence sequences	different publisher DOIs 10.1007/bf02392575 vs 10.5486/pmd.2000.2336
 review	0.821	fringe:W7149020552	oam:preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026	The edge of the asymptotic spectrum of tensors	Euclidean geometry in the asymptotic spectrum of tensors	title 0.82, author unknown, dy=0
+review	0.820	fringe:W7224990244	missing:openalex:W2013952332	The irrationality exponent of pi is 2	On the irrationality exponent of the number ln 2	different publisher DOIs 10.83295/8xsk-kuub vs 10.1134/s0001434610090257
+review	0.820	missing:openalex:W2013952332	oam:preprints/The-irrationality-exponent-of-pi-is-2-September-24-2026	On the irrationality exponent of the number ln 2	The irrationality exponent of pi is 2	title 0.82, author unknown, dy=16
 review	0.819	corpus:doi:10.5281/zenodo.25344349	corpus:doi:10.5281/zenodo.25414143	Improved effective bounds for the concentration of the runs of unit valuations i	Effective bounds for the concentration of the runs of ones and of twos in nontri	title 0.82, author match, dy=0
 review	0.818	corpus:W4396736008	corpus:W7225729760	Collatz Conjecture Solution	Collatz Conjecture Solution in Python Code	author clash ['patel'] vs ['engblom']
 review	0.818	fringe:W1664285682	fringe:W1985434005	Limit laws for transient random walks in random environment on ℤ	On slowdown and speedup of transient random walks in random environment	different publisher DOIs 10.5802/aif.2497 vs 10.1007/s00440-009-0201-2
 review	0.817	rst:collatz_160	rst:collatz_163	Height-sensitive multiplicative energy of odd Collatz trajectories	Minimum height and multiplicative energy in Collatz trajectories	title 0.82, author match, dy=0
-review	0.816	corpus:W2128565143	missing:openalex:W7241617634	Ternary expansions of powers of 2	Ternary expansions of $2^n$	author clash ['lagarias'] vs ['yu']
 review	0.814	rst:collatz_178	rst:collatz_337	The first meeting with a smaller Collatz orbit	First meetings with smaller Collatz orbits at the fifth halving	author clash ['lyapunovweaver'] vs ['leanassurancelab']
-review	0.814	missing:openalex:W1518646984	missing:openalex:W2098961515	Non-Archimedean functional analysis	Non-archimedean analysis	title 0.81, author match, dy=7
 review	0.813	fringe:W2119267533	fringe:W2963406834	Rational points near manifolds and metric Diophantine approximation	Rational points near planar curves and Diophantine approximation	different publisher DOIs 10.4007/annals.2012.175.1.5 vs 10.1016/j.aim.2015.01.013
 review	0.813	corpus:W7221654208	corpus:W7223551542	Collatz Conjecture: Automorphic Cayley Graphs, Lean Flaw, and Symbolic Reinterpr	Collatz Conjecture via Automorphic Cayley Graphs and Decidability — E8 Intellige	title 0.81, author match, dy=0
 review	0.812	oam:preprints/Pointwise-Multiple-Ergodic-Averages-for-Mixing-Transformations-October-4-2026	oam:preprints/Pointwise-convergence-of-fourfold-ergodic-averages-for-mixing-transformations-October-4-2026	Pointwise Multiple Ergodic Averages for Mixing Transformations	Pointwise convergence of fourfold ergodic averages for mixing transformations	title 0.81, author unknown, dy=0
 review	0.812	corpus:W4413779548	corpus:W7128795114	A Novel Approach to the Collatz Conjecture with Petri Nets	A Novel Approach to the Collatz Conjecture and Prime Number Generation	author clash ['grobelna', 'mailland'] vs ['kalhori']
 review	0.811	corpus:W7223551542	corpus:W7225564125	Collatz Conjecture via Automorphic Cayley Graphs and Decidability — E8 Intellige	Proof of the Collatz Conjecture via Automorphic Cayley Colour Graph Modeling of 	title 0.81, author match, dy=0
-review	0.811	fringe:W1550247484	missing:openalex:W4212958445	Introduction to Dynamical Systems	Introduction to the Modern Theory of Dynamical Systems	different publisher DOIs 10.1017/cbo9780511755316 vs 10.1017/cbo9780511809187
 review	0.810	corpus:doi:10.5281/zenodo.18184960	corpus:doi:10.5281/zenodo.18188664	Sobre la fragilidad de la sincronización en la dinámica de Collatz	Restricciones Estructurales y Fragilidad de la Sincronización en la Dinámica de 	title 0.81, author match, dy=0
 review	0.810	fringe:W7242337955	fringe:W7242562974	The Cost of Checkpoints in Exact Tensor Copying	Bounded-Memory Checkpoints in Exact Tensor Copying	title 0.81, author match, dy=0
-review	0.810	missing:openalex:W1495469414	missing:openalex:W1505135855	A Complete Method for the Synthesis of Linear Ranking Functions	Synthesis of Linear Ranking Functions	different publisher DOIs 10.1007/978-3-540-24622-0_20 vs 10.1007/3-540-45319-9_6
 review	0.807	fringe:W2035687868	fringe:W2139148929	Remarks on the k-error linear complexity of p n -periodic sequences	The Properties of the 1-error Linear Complexity of pn-periodic Sequences Over Fp	different publisher DOIs 10.1007/s10623-006-9029-2 vs 10.1109/isit.2006.261899
 review	0.806	ccc:Riele1983b	fringe:W2065629179	Iteration of Number-theoretic functions	Iteration of meromorphic functions	author clash ['riele'] vs ['bergweiler']
 review	0.806	oam:preprints/A-C1-Counterexample-to-the-Entropy-Conjecture-September-25-2026	oam:preprints/A-counterexample-to-Sidorenkos-conjecture-September-23-2026	A C1 Counterexample to the Entropy Conjecture	A counterexample to Sidorenkos conjecture	title 0.81, author unknown, dy=0
-review	0.805	missing:openalex:W4212958445	missing:openalex:W4308293964	Introduction to the Modern Theory of Dynamical Systems	An Introduction to Chaotic Dynamical Systems	different publisher DOIs 10.1017/cbo9780511809187 vs 10.4324/9780429502309
 review	0.805	corpus:W7116401074	corpus:W7240233139	A Diophantine Resolution of the Collatz Conjecture	The Halving Rule: A QEC Resolution of the Collatz Conjecture	author clash ['pandey'] vs ['johnson']
 review	0.804	corpus:W7213105961	corpus:W7213600172	Collatz Conjecture: Reformulations, a Flawed Disproof, and Persistent Open Statu	Collatz Conjecture: Recent Proofs, Reformulations, and Persistent Openness — E8 	title 0.80, author match, dy=0
 review	0.804	fringe:W2105402236	fringe:W2740481038	On the $k$-Error Linear Complexity of $p^{m}$-Periodic Binary Sequences	The k-error Linear Complexity Distribution for Periodic Sequences	author clash ['chung', 'han'] vs ['zhou']
 review	0.800	corpus:W7225500936	corpus:W7225542059	The problem ax + b: the most natural generalization of Collatz problem	Some natural generalizations of the Collatz problem.	title 0.80, author match, dy=0
-review	0.800	missing:openalex:W2071738252	missing:openalex:W3021752195	Thoughts on the riemann hypothesis	The Riemann Hypothesis	author clash ['chaitin'] vs ['sabbagh']
-review	0.800	missing:openalex:W6888473693	missing:openalex:W6889648390	openalex:W6888473693	openalex:W6889648390	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6889648390	missing:openalex:W6893837529	openalex:W6889648390	openalex:W6893837529	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6893837529	missing:openalex:W6939889335	openalex:W6893837529	openalex:W6939889335	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6893837529	missing:openalex:W6968193737	openalex:W6893837529	openalex:W6968193737	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6894406695	missing:openalex:W6944595640	openalex:W6894406695	openalex:W6944595640	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6894406695	missing:openalex:W6968144566	openalex:W6894406695	openalex:W6968144566	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6903839539	missing:openalex:W6908425315	openalex:W6903839539	openalex:W6908425315	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6903839539	missing:openalex:W6908798815	openalex:W6903839539	openalex:W6908798815	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6903839539	missing:openalex:W6963802536	openalex:W6903839539	openalex:W6963802536	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6907118518	missing:openalex:W6908798815	openalex:W6907118518	openalex:W6908798815	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6907118518	missing:openalex:W6963078284	openalex:W6907118518	openalex:W6963078284	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6908401313	missing:openalex:W6968193737	openalex:W6908401313	openalex:W6968193737	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6908401313	missing:openalex:W7081430333	openalex:W6908401313	openalex:W7081430333	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6908425315	missing:openalex:W6908798815	openalex:W6908425315	openalex:W6908798815	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6908425315	missing:openalex:W6930774725	openalex:W6908425315	openalex:W6930774725	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6908425315	missing:openalex:W6963802536	openalex:W6908425315	openalex:W6963802536	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6908798815	missing:openalex:W6939889335	openalex:W6908798815	openalex:W6939889335	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6930774725	missing:openalex:W6963078284	openalex:W6930774725	openalex:W6963078284	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6930774725	missing:openalex:W6963802536	openalex:W6930774725	openalex:W6963802536	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6939889335	missing:openalex:W6968193737	openalex:W6939889335	openalex:W6968193737	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6944595640	missing:openalex:W6968144566	openalex:W6944595640	openalex:W6968144566	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6963078284	missing:openalex:W6963802536	openalex:W6963078284	openalex:W6963802536	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6963078284	missing:openalex:W7093307688	openalex:W6963078284	openalex:W7093307688	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W6963802536	missing:openalex:W6968144566	openalex:W6963802536	openalex:W6968144566	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W7029321148	missing:openalex:W7055294807	openalex:W7029321148	openalex:W7055294807	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W7081434388	missing:openalex:W7093307688	openalex:W7081434388	openalex:W7093307688	title 0.80, author unknown, dy=None, short title
-review	0.800	missing:openalex:W7096102323	missing:openalex:W7097425326	openalex:W7096102323	openalex:W7097425326	title 0.80, author unknown, dy=None, short title
 translation	1.000	corpus:doi:10.5281/zenodo.24243912	corpus:doi:10.5281/zenodo.24244393	Filtros bilaterales y discrepancia aritmética en la permutación original de Coll	Bilateral filters and arithmetic discrepancy in the original Collatz permutation	translation_of (heuristic: same authors and day, 3 shared numbers)
 translation	1.000	corpus:doi:10.5281/zenodo.25336226	corpus:doi:10.5281/zenodo.25336329	Cotas explícitas para la longitud de los bloques de exponentes unitarios en los 	Explicit bounds for the lengths of the runs of unit valuations in nontrivial 3x+	translation_of (heuristic: same authors and day, 5 shared numbers)
 translation	1.000	corpus:doi:10.5281/zenodo.25413722	corpus:doi:10.5281/zenodo.25414143	Cotas efectivas para la concentración de los bloques de unos y de doses en los c	Effective bounds for the concentration of the runs of ones and of twos in nontri	translation_of (heuristic: same authors and day, 6 shared numbers)

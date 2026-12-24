@@ -22,7 +22,7 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
-from principia import paths
+from principia import pacer, paths
 
 Entry = dict[str, Any]
 Store = dict[str, Entry]
@@ -30,7 +30,6 @@ GetJson = Callable[[str], Any]
 GetBytes = Callable[[str], bytes]
 
 API = "https://zenodo.org/api/records/"
-PACE_S = 3.0  # between Zenodo requests (docs/LIT-SEARCH.md)
 MAX_FILES = 20
 MAX_BYTES = 1_000_000  # per .lean file
 MAX_DECLS = 500  # per deposit
@@ -115,7 +114,7 @@ def look_up(
     sleep: Callable[[float], None] = time.sleep,
 ) -> Entry:
     """One deposit -> its store entry. Raises when the record or a file cannot be read."""
-    d = get_json(API + rid)
+    d = pacer.paced("zenodo_lean", lambda: get_json(API + rid), sleep=sleep)
     files: list[str] = []
     decls: dict[str, str] = {}
     for f in d.get("files") or []:
@@ -134,8 +133,9 @@ def look_up(
         if local.is_file() and local.stat().st_size == size:
             raw = local.read_bytes()
         else:
-            sleep(PACE_S)
-            raw = get_bytes(url)[:MAX_BYTES]
+            raw = pacer.paced(
+                "zenodo_lean", lambda u=url: get_bytes(u), sleep=sleep
+            )[:MAX_BYTES]
             local.parent.mkdir(parents=True, exist_ok=True)
             local.write_bytes(raw)
         for n in decl_names(raw.decode("utf-8", "replace")):
@@ -167,8 +167,6 @@ def scan(
     for rid in dict.fromkeys(want):
         if not again and "checked" in store.get(rid, {}):
             continue
-        if done + failed:
-            sleep(PACE_S)
         try:
             store[rid] = look_up(
                 rid,

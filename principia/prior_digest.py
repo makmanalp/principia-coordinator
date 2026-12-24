@@ -27,7 +27,8 @@ KEEP_NIGHTS = 14
 NOTE_MIN = 30.0  # prior --sweep default
 PAPER_MIN = 10.0  # internal-prior score of a paper vs a note; calibrated 19 Dec on 50 recent papers: top scores 25.8, 18.1, 11.5, then <= 8.5
 MAX_PAPERS = 80
-MAX_NOTES = 150  # newest new notes ranked per night (about 1 s each); the rest are left to the interactive sweep
+MAX_NOTES = 150  # newest new notes ranked per night (about 2.6 s each on a 1 GB index); the rest are left to the interactive sweep
+WORKERS = 2  # sweep processes (#553): half the wall time, same rows (results are taken in note order)
 STATE = paths.LOG / "prior_digest.json"
 OUT_NAME = "PRIOR-NEW.md"
 Row = dict[str, Any]
@@ -102,6 +103,7 @@ def notes_vs_papers(state_path: Path | None = None, **kw: Any) -> tuple[list[Row
 
     sp = state_path or STATE
     stats: dict[str, int] = {}
+    kw.setdefault("workers", WORKERS)
     rows, n, _scores, new = prior_sweep.sweep(
         limit=MAX_NOTES,
         stats=stats,

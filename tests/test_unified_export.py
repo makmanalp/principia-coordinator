@@ -152,7 +152,9 @@ def test_scan_refuses_a_long_lead_or_a_note_body(tmp_path):
 def test_work_excludes_mirror_pubsync():
     sync = (ROOT / "tools" / "pubsync.sh").read_text()
     for pat in X.WORK_PRIVATE:
-        assert "work/" + pat.removesuffix("/*") in sync, pat
+        # pubsync may exclude a broader glob (work/library/*/text* covers library/*/text*.txt)
+        assert "work/" + pat.removesuffix("/*").removesuffix(".txt") in sync, pat
+    assert "work/corpus/lean_attached.json" in sync  # local store like zenodo_lean.json (#558)
     assert X.work_public("abc-map/NOTE.md") and not X.work_public("ultra-decision.md")
     assert X.work_public("ccc-mapping/MEMO.md")  # pubsync's work/*memo* is top-level only
 

@@ -136,6 +136,7 @@ def _check_columns(db, d, boot):
             "snip",
             "adate",
             "almanac_ok",
+            "has_lean",
         ],
         "detail": [
             "rid",
@@ -153,6 +154,8 @@ def _check_columns(db, d, boot):
         "outl": ["rid", "rel", "other"],
         "inl": ["rid", "rel", "other"],
         "related": ["rid", "n", "other", "w", "via", "ex"],
+        "author": ["surname_norm", "display", "n"],
+        "facet": ["part", "data"],
     }
     dump = "\n".join(db.iterdump()) + (d / "a" / webindex.BOOTSTRAP).read_text()
     assert "triaged" not in dump
@@ -374,7 +377,7 @@ def test_query_js_folds_like_the_index(tmp_path):
         "",  # a filter alone
     ]
     assert out["filters"] == [
-        "substr(c.date, 1, 4) BETWEEN '2026' AND '9999' AND (c.subkind IN ('preprint') OR c.kind IN ('preprint') OR c.trust IN ('preprint'))",
+        "substr(c.date, 1, 4) BETWEEN '2026' AND '9999' AND (c.subkind IN ('preprint') OR c.kind IN ('preprint'))",
         "substr(c.date, 1, 4) BETWEEN '0000' AND '1980' AND c.source IN ('corpus', 'fringe')",  # a'b is refused
     ]
     assert out["words"] == ["cycl*", "parity", "vector"]
@@ -714,3 +717,178 @@ def test_merged_corpus_head_keeps_its_clean_title(tmp_path):
         assert db.execute("SELECT title, who FROM card").fetchall() == [
             ("A stopping time problem on the positive integers", "Riho Terras")
         ]
+
+
+def test_repo_paper_is_a_paper_and_has_lean_is_a_card_column():
+    """#562: a paper PDF in a GitHub repo (subkind preprint) lands in Papers, its repo's other files in project.
+    #558: extra.has_lean (Zenodo, GitHub or arXiv Lean) is the card column the has-Lean facet filters on."""
+    repo_paper = {
+        "id": "github:duyvt6663/collatz/paper/synchronized-pairs/main.pdf",
+        "source": "github",
+        "kind": "work",
+        "subkind": "preprint",
+        "trust": "unreviewed",
+        "status": "n/a",
+        "title": "Synchronized pairs in the Collatz map",
+        "text": "We count ordered synchronized pairs in a finite interval.",
+        "authors": ["Duy Khanh Le", "Hai Nam Duong"],
+        "ids": {"github": ["duyvt6663/collatz"]},
+        "extra": {"repo": "duyvt6663/collatz", "has_lean": True},
+        "links": [{"rel": "part_of", "target": "github:duyvt6663/collatz"}],
+    }
+    readme = {**repo_paper, "id": "github:duyvt6663/collatz/README.md", "subkind": "repo-doc", "title": "Readme"}
+    readme.pop("text")
+    db = sqlite3.connect(":memory:")
+    db.executescript(webindex.SCHEMA)
+    webindex.fill(db, [repo_paper, readme, PAPER])
+    rows = {t: (c, h) for t, c, h in db.execute("SELECT title, cls, has_lean FROM card")}
+    assert rows["Synchronized pairs in the Collatz map"] == (webindex.CLS["papers"], 1)
+    assert rows["Readme"] == (webindex.CLS["project"], 1)
+    assert rows[PAPER["title"]] == (webindex.CLS["papers"], 0)
+    hit = db.execute("SELECT rowid FROM fts WHERE fts MATCH 'synchronized pairs'").fetchall()
+    assert hit
+    db.close()
+
+
+# ---------------------------------------------------------------------- 24 Dec: authors, rank tiers, facets (#563, #564)
+PAPER2 = dict(
+    {k: v for k, v in PAPER.items() if k != "text"},
+    id="ccc:terras1979",
+    cid="ccc:Terras1979",
+    source="ccc",
+    trust="curated",
+    title="On the existence of a density",
+    date="1979",
+    url="https://example.org/t79",
+    ids={},
+    signals={},
+)
+# the miss of #564: AI-written web pages that repeat the surname in their titles, two copies from one site
+AI_PAGES = [
+    {
+        "id": f"pa:{where}/terras-log-time",
+        "cid": f"pa:{where}/terras-log-time",
+        "source": "pa",
+        "kind": "work",
+        "subkind": "webpage",
+        "trust": "ai-written",
+        "status": "n/a",
+        "title": "terras terras log time power saving",
+        "url": f"https://example.org/{where}",
+    }
+    for where in ("formalizations", "sources")
+]
+
+
+@pytest.fixture(scope="module")
+def ranked(tmp_path_factory):
+    d = tmp_path_factory.mktemp("ranked")
+    snap = snapshot(d, [*AI_PAGES, LEAN, NOTE, PAPER, PAPER2])
+    boot = webindex.build(snap, d / "w", log=lambda _m: None)
+    return d / "w", boot
+
+
+def test_author_table_and_title_word_surnames(ranked):
+    w, _boot = ranked
+    with contextlib.closing(sqlite3.connect(w / webindex.DB_NAME)) as db:
+        assert db.execute("SELECT * FROM author").fetchall() == [
+            ("terras", "Riho Terras", 2)
+        ]
+    # a surname that is mostly a title word is never suggested (no author:Collatz)
+    recs = [
+        dict(PAPER, id=f"x{i}", title=f"Collatz problem {i}", authors=["L. Collatz"])
+        for i in range(2)
+    ] + [dict(PAPER, id=f"y{i}", title=f"collatz {i}", authors=["Z"]) for i in range(30)]
+    assert all(sn != "collatz" for sn, _n, _c in webindex.author_rows(recs))
+    assert webindex.surname("Jeffrey C. Lagarias") == "lagarias"
+    assert webindex.surname("Lévy et al.") == "levy"
+
+
+def test_rank_tiers_put_copies_and_ai_pages_last(ranked):
+    w, boot = ranked
+    copies = webindex.copy_ids(AI_PAGES)
+    assert len(copies) == 1  # one of the two same-site same-title pages is a copy
+    assert webindex.tier_of(AI_PAGES[0], copies) != webindex.TIER_NORMAL
+    factors = sorted({t[2] for t in boot["tiers"]})
+    assert 0.25 in factors and 0.5 in factors
+    with contextlib.closing(sqlite3.connect(w / webindex.DB_NAME)) as db:
+        order = [t for (t,) in db.execute("SELECT title FROM card WHERE cls = 0 ORDER BY rid")]
+    assert order[-2:] == [AI_PAGES[0]["title"]] * 2  # the papers come first in rowid order
+
+
+def test_facet_blob_round_trip(ranked):
+    w, boot = ranked
+    with contextlib.closing(sqlite3.connect(w / webindex.DB_NAME)) as db:
+        blob = db.execute("SELECT data FROM facet WHERE part = 0").fetchone()[0]
+        rid = dict(db.execute("SELECT title, rid FROM card"))
+    fx = webindex.read_facets(blob)
+    cols = fx["cols"]
+    t76 = rid[PAPER["title"]]
+    assert cols["year"][t76] == 1976 - webindex.YEAR_BASE
+    assert cols["lean"][rid[LEAN["title"]]] == 2
+    assert cols["lean"][t76] == 0
+    # facet_pages names pages inside the file, so the page fetches them in one parallel batch
+    pages = (w / webindex.DB_NAME).stat().st_size // boot["page_size"]
+    assert boot["facet_pages"] and all(a + n - 1 <= pages for a, n in boot["facet_pages"])
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_terras_ranks_the_paper_first_and_suggests_the_author(ranked):
+    """The regression input of #564 through the page's own code (site/engine.js via tools/farmhand_search.mjs)."""
+    w, _boot = ranked
+    from principia import webquery
+
+    res = webquery.search("Terras", n=5, db=str(w))
+    assert res["hits"][0]["title"] in (PAPER["title"], PAPER2["title"])
+    assert [h["title"] for h in res["hits"]][-1] == AI_PAGES[0]["title"]
+    assert webquery.eval_json(res)["concepts"] == [{"id": "author:Terras"}]
+    # a typed filter goes through the facet table: only the 1976 paper is in 1970..1977
+    res = webquery.search("Terras year:1970..1977", n=5, db=str(w))
+    assert [h["title"] for h in res["hits"]] == [PAPER["title"]]
+    res = webquery.search("is:lean", n=5, cats="lean,statements", db=str(w))
+    assert [h["title"] for h in res["hits"]] == [LEAN["title"]]
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
+def test_filters_and_facets_are_one_state(tmp_path):
+    """Typing has:lean and ticking the facet give the same URL; the box shows the filters as operators again."""
+    (tmp_path / "query.mjs").write_text((paths.ROOT / "site" / "query.js").read_text())
+    (tmp_path / "t.mjs").write_text(
+        "import * as q from './query.mjs';\n"
+        "const P = ['papers'];\n"
+        "const url = (s) => q.writeState(q.readState('search', s, P), P);\n"
+        "const st = q.readState('search', '?q=collatz&year=1970..1999&lean=is&kind=paper', P);\n"
+        "console.log(JSON.stringify({\n"
+        "  typed: url('?q=collatz+kind:paper+year:1970..1999+is:lean'),\n"
+        "  ticked: url('?q=collatz&kind=paper&year=1970..1999&lean=is'),\n"
+        "  venue: url('?q=x+venue:%22Acta+Arithmetica%22'),\n"
+        "  box: q.boxText(st.q, st.f),\n"
+        "  split: q.splitQuery('Terras has:lean trust:refereed'),\n"
+        "  sur: [q.surnameTerms('Terras stopping'), q.surnameTerms('author:Terras'), q.asAuthorQuery('Terras stopping', 'Terras')],\n"
+        "}));\n"
+    )
+    out = json.loads(
+        subprocess.run(
+            ["node", str(tmp_path / "t.mjs")],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=True,
+        ).stdout
+    )
+    assert out["typed"] == out["ticked"]
+    assert "lean=is" in out["typed"] and "year=1970..1999" in out["typed"]
+    assert "venue=Acta+Arithmetica" in out["venue"] or "venue=Acta%20Arithmetica" in out["venue"]
+    assert out["box"].startswith("collatz ") and "is:lean" in out["box"]
+    assert out["split"]["text"] == "Terras"
+    assert out["split"]["f"]["lean"] == "has" and out["split"]["f"]["trust"] == ["refereed"]
+    assert [t["key"] for t in out["sur"][0]] == ["terras", "stopping"]
+    assert out["sur"][1] == []
+    assert "author:Terras" in out["sur"][2]
+
+
+def test_has_lean_feeds_the_lean_facet():
+    """#558 x #563 merge: a work with extra.has_lean counts under has:lean (code 1), not is:lean (2)."""
+    with_lean = dict(PAPER, id="github:o/r/paper.pdf", extra={"has_lean": True})
+    assert webindex.lean_codes([PAPER, with_lean, LEAN], []) == [0, 1, 2]
+    assert webindex.WEB_SCHEMA == "5"

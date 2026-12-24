@@ -14,7 +14,7 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-from principia import ghdocs, latex_stmts
+from principia import ghdocs, latex_stmts, parsememo
 from principia.litsrc.base import record
 
 SOURCES = ("notes", "oam", "work")  # the sources whose children are cut here
@@ -193,7 +193,13 @@ def oam_pieces(unit_dir: str | os.PathLike[str]) -> list[Piece]:
             tex[str(p.relative_to(build if p.is_relative_to(build) else root))] = t
         else:
             md.append(t)
-    return tex_pieces(tex) if tex else md_pieces("\n\n".join(md))
+    parts = [x for kv in tex.items() for x in kv] if tex else md
+    found = parsememo.get(
+        "oam-tex" if tex else "oam-md",
+        parts,
+        lambda: tex_pieces(tex) if tex else md_pieces("\n\n".join(md)),
+    )
+    return [(a, b, c) for a, b, c in found]
 
 
 def file_pieces(path: str, text: str) -> list[Piece]:
