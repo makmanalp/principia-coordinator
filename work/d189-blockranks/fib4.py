@@ -33,11 +33,14 @@ A_LOG = math.log2(3)
 F_DENS = {5: 7 * A_LOG - 11, 7: 8 - 5 * A_LOG}  # blocks per date at sigma = log_2 3
 
 
-def units(l: int, rows_n: int = 4, free: bool = False) -> list[list[tuple[tuple[int, ...], int]]]:
+def units(
+    l: int, rows_n: int = 4, free: bool = False, clocks: tuple[int, ...] | None = None
+) -> list[list[tuple[tuple[int, ...], int]]]:
     """Per unit (a 12 pair or a single 2): the distinct difference tuples
     (I-contributions of rows 1..R-1 minus row 0) with the number of row
     tuples giving each.  free=True drops the row constraint (a broken input)."""
-    clocks = CLOCKS[l]
+    clocks = clocks or CLOCKS[l]
+    l = len(clocks)
     B = [sum(clocks[:i]) for i in range(l)]
     w = [3 ** (l - 1 - i) * 2 ** B[i] for i in range(l)]
     out = []
@@ -57,12 +60,19 @@ def units(l: int, rows_n: int = 4, free: bool = False) -> list[list[tuple[tuple[
     return out
 
 
-def fibers(l: int, beta: int, gamma: int, want_mass: bool = True, free: bool = False):
+def fibers(
+    l: int,
+    beta: int,
+    gamma: int,
+    want_mass: bool = True,
+    free: bool = False,
+    clocks: tuple[int, ...] | None = None,
+) -> tuple[list[int], list[int], int]:
     """Return (count array, mass array, total mass) indexed by p*M+q."""
-    M = 3**l
-    us = units(l, free=free)
+    us = units(l, free=free, clocks=clocks)
+    M = 3 ** (len(clocks) if clocks else l)
     half: list[list[tuple[int, int, int]]] = []
-    for grp in (us[: len(us) // 2 + (len(us) % 2 == 0) * 0], us[len(us) // 2:]):
+    for grp in (us[: len(us) // 2], us[len(us) // 2:]):
         acc = [(0, 0, 1)]
         for u in grp:
             ul = [((t[1] - beta * t[0]) % M, (t[2] - gamma * t[0]) % M, m) for t, m in u]
@@ -113,12 +123,7 @@ def alpha_star(hs: dict[int, list[int]]) -> float:
 def uniform_terms(l: int, cnt: list[int], mass: list[int], tot: int) -> tuple[float, float]:
     """(H(w), H(w|C)) in trits for four independent uniform rows on the block."""
     us = units(l)
-    hw = 0.0
-    for u in us:
-        t = sum(m for _, m in u)
-        hw -= sum(m / t * math.log(1 / t, 3) for _, m in u)  # each word has prob 1/t...
-    # exact H(w): words carry multiplicity m (constant tuples merge)
-    hw = 0.0
+    hw = 0.0  # words carry multiplicity m (constant row tuples merge)
     for u in us:
         t = sum(m for _, m in u)
         hw += -sum((m / t) * math.log(m / t, 3) for _, m in u)
