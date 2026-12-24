@@ -1,0 +1,4 @@
+(S,K)=(65,41) sigma=1.5854: cycles=8 c=±1:0 V-recurrence holds:8/8  convex(E>=0):0/8 some V7<0:0  m>=K/(3Lam) (c=1 bound fails):8  max m/(cK/3Lam)=0.610
+(S,K)=(84,53) sigma=1.5849: cycles=4 c=±1:0 V-recurrence holds:4/4  convex(E>=0):3/4 some V7<0:0  m>=K/(3Lam) (c=1 bound fails):0  max m/(cK/3Lam)=0.000
+(S,K)=(46,29) sigma=1.5862: cycles=77 c=±1:0 V-recurrence holds:77/77  convex(E>=0):0/77 some V7<0:20  m>=K/(3Lam) (c=1 bound fails):77  max m/(cK/3Lam)=0.636
+(S,K)=(19,12) sigma=1.5833: cycles=500 c=±1:0 V-recurrence holds:500/500  convex(E>=0):434/500 some V7<0:0  m>=K/(3Lam) (c=1 bound fails):0  max m/(cK/3Lam)=0.000
