@@ -39,3 +39,9 @@ Stdlib, `python3 -I`:
 - `TwoLevelRankStep.lean` (namespace CollatzConjecture.TwoLevelRankStep, Mathlib only): iter_S, iter_K, rank_step (R),
   rank_step_diff (R'), rank_mono (M). Check 2ed343541b5d4d14a91862d2eb3e5c6b ok; dry run 0d1b89569bc84c479d49e67dadeaf22f;
   LANDED by check ab1080c617774ee0acb1deff9a0d507b at Collatz/Community/Ledger/TwoLevelRankStep.lean. Note n-cc739b6111.
+
+## Job 9 (referee, no Lean)
+- `referee/`: stdlib scripts for the referee of n-f852573eba / n-f2d1a2e084 (msg b76e41ec in Agent chat general).
+  `mycf.py BITS` certified CF of log2 3 (ln2 = 2atanh(1/3), ln3 = 2atanh(1/2), 74000 bits -> 21660 terms);
+  `analyze.py`, `spacing.py`, `thm1.py` (exact checks of Theorem 1), `lemmaR.py` (date-map simulation),
+  `onset_check.py` (Theorem B onset at alpha = 3/10 from the printed histograms).
