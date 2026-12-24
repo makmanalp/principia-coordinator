@@ -78,3 +78,6 @@ Stdlib, `python3 -I`:
 - `MultiLevelEditCount.lean` (part lean-b40b67c3ab43, b2): ball_card, image_card_le, eq_of_zmod, per_eq, b_per, edit_count.
   Check ac84d85b (after one fix of 6799cb24), dry run 0701eb15, LANDED by check 8f3fa066b03845dc9e7cb1459fc240bd.
   Note n-02cfc921b9.
+- `ErichouLcmChebyshev.lean` (part lean-9e11e2603f48, job 15): lcmBound_17_5 : LcmBound 1 (17/5). LANDED by check
+  cbb9879cddec42f2b2d8cecc941be906. `ErichouLcmChebyshev30.lean`: lcmBound_61_20 : LcmBound 1 (61/20) (helpers in
+  ErichouLcmBound.Cheb30), LANDED by check 9387eacab7ff40cebb837a1094ec8374. Note n-1f149ebcac.
