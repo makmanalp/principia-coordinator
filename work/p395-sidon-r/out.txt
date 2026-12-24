@@ -1,0 +1,52 @@
+== (A) constants
+a=log2 3=1.584962500721  r=0.319704477897  2r=0.639408955795  1/(2r)=1.563944
+one-row growth lambda_h=1.774908  c0=log_3 lambda_h=0.522248238564  (=4-a-3/a: 0.522248238564)
+1/c0=1.914798  c0/2=0.261124  target class exponent <1/3; Sidon target r<1/6=0.166667
+pair-grouping check: 3G/8 <= a t  <=>  0.506720 <= 0.657819
+needed one-row growth for class exponent 1/3: 3^(1/3)=1.442250
+== (B) 3x+d two-level coprime-clock cycles, |d|<=401, 3 does not divide d
+two-level cycles found: 32; failures rec/adm/distinct/res: {'rec': 0, 'adm': 0, 'distinct': 0, 'res': 0}
+d K S m maxY rank height n* n_min classes K<=cnt rel4 rel3 K/maxY^c0
+-139 7 11 2971 10718 1 1 9 4 7 1 0 0 0.055
+-139 7 11 3227 11690 1 1 9 3 7 1 0 0 0.053
+-139 7 11 2491 8965 1 1 9 3 7 1 0 0 0.060
+-139 7 11 2683 9694 1 1 9 2 7 1 0 0 0.058
+-139 7 11 2707 9733 1 1 9 3 7 1 0 0 0.058
+-139 7 11 3287 11857 1 1 9 4 7 1 0 0 0.052
+-139 7 11 2899 10462 1 1 9 4 7 1 0 0 0.056
+-23 12 19 4819 18194 1 1 9 7 10 1 0 0 0.072
+5 3 5 19 62 1 1 4 1 3 1 0 0 0.348
+5 3 5 23 74 1 1 4 2 3 1 0 0 0.317
+13 5 8 259 905 1 1 7 2 5 1 0 0 0.143
+13 5 8 227 797 1 1 6 2 5 1 0 0 0.153
+13 5 8 287 1006 1 1 7 3 5 1 0 0 0.135
+13 5 8 251 878 1 1 7 2 5 1 0 0 0.145
+13 5 8 283 986 1 1 7 2 5 1 0 0 0.137
+13 5 8 319 1114 1 1 7 4 5 1 0 0 0.128
+47 4 7 89 314 1 1 6 2 4 1 0 0 0.199
+47 4 7 73 266 1 1 5 2 4 1 0 0 0.217
+47 4 7 85 302 1 1 6 2 4 1 0 0 0.203
+47 4 7 101 350 1 1 6 3 4 1 0 0 0.188
+233 8 13 1663 6166 1 1 8 5 8 1 0 0 0.084
+233 8 13 1651 6242 1 1 8 3 8 1 0 0 0.083
+233 8 13 1535 5734 1 1 8 2 8 1 0 0 0.087
+233 8 13 1907 7106 1 1 9 4 8 1 0 0 0.078
+269 5 9 331 1262 1 1 7 3 5 1 0 0 0.120
+269 5 9 395 1454 1 1 7 2 5 1 0 0 0.112
+269 5 9 283 1118 1 1 7 3 5 1 0 0 0.128
+269 5 9 367 1370 1 1 7 3 5 1 0 0 0.115
+269 5 9 319 1226 1 1 7 2 5 1 0 0 0.122
+269 5 9 347 1310 1 1 7 2 5 1 0 0 0.118
+269 5 9 383 1418 1 1 7 2 5 1 0 0 0.113
+269 5 9 431 1562 1 1 7 4 5 1 0 0 0.107
+== (C) rational two-level cycles 3x+c, c=(2^S-3^K)/g, random admissible words
+cycles 300; windows distinct at n*: 300; residue formula ok: 300; rank order holds: 196; max K/maxY^c0=2.500e-03
+== (D) model set: all admissible F-words on a Sturmian clock window (S/K=485/306), d=1
+n= 8 |A|=   108 half=    54 log|A|/log3^n=0.5327 greedySidon=  19 sqrt(half)=    7.3 logSidon/logW=0.3637 W^r=    13.3 W^(c0/2)=    8.3
+n=10 |A|=   324 half=   162 log|A|/log3^n=0.5262 greedySidon=  35 sqrt(half)=   12.7 logSidon/logW=0.3454 W^r=    26.9 W^(c0/2)=   14.7
+n=12 |A|=   972 half=   522 log|A|/log3^n=0.5218 greedySidon=  67 sqrt(half)=   22.8 logSidon/logW=0.3366 W^r=    54.2 W^(c0/2)=   26.1
+n=14 |A|=  2916 half=  1477 log|A|/log3^n=0.5187 greedySidon= 120 sqrt(half)=   38.4 logSidon/logW=0.3260 W^r=   109.5 W^(c0/2)=   46.3
+n=16 |A|=  8748 half=  4400 log|A|/log3^n=0.5164 greedySidon= 213 sqrt(half)=   66.3 logSidon/logW=0.3175 W^r=   221.0 W^(c0/2)=   82.2
+== broken input: drop the b_i=1 rule (allow (2,1) after a gap-1 date)
+non-cycle [23,37,59] for d=5 rejected by the cycle test (as it must be)
+3x+13 cycle min 259: residue with mutated d=16 is 974, true Y_0 mod 3^7 = 518: REJECTED

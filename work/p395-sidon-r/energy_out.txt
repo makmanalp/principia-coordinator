@@ -1,0 +1,7 @@
+pattern energies: pair 15, singleton 6
+n=6 N=27 t=3 E_mod=3375 predicted 15^t 6^(n-2t)=3375 doubles=0
+n=7 N=54 t=3 E_mod=20250 predicted 15^t 6^(n-2t)=20250 doubles=0
+n=8 N=108 t=3 E_mod=121500 predicted 15^t 6^(n-2t)=121500 doubles=0
+n=9 N=162 t=4 E_mod=303750 predicted 15^t 6^(n-2t)=303750 doubles=0
+growth N 1.774908, energy 4.172048; c0=0.522248; deletion exponent e_del=0.262934; 2 e_del=0.525867
+order: 1/6=0.166667 < c0/2=0.261124 < e_del=0.262934 < r=0.319704; class: c0=0.522248 < 2e_del=0.525867 < 2r=0.639409
