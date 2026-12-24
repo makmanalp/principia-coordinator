@@ -106,4 +106,11 @@ Note on timing: digests 1 and 2 said "2 h" and "4.5 h"; by the clock they were p
     (2026) has positive lower density of predecessor sets and Leen has densities for invariant sets; the open statement
     is density one (K3 in the catalogue), which no almost-everywhere tool here touches.
 
-Timing, corrected again: by the clock, digest 1 at 0:25, digest 2 at 0:40, note n-2973cad816 at 0:45, n-e8f81412c2 at about 1:20.
+Timing by the clock (start 08:45 UTC): digest 1 at 0:25, digest 2 at 0:40, note n-2973cad816 at 0:45, note n-e8f81412c2 at 1:05, its two errata at 1:15.
+
+15. **Erratum to n-e8f81412c2 (two parts).** Conjecture A holds for typical d only. Structured offsets, odd ones included
+    (2^b - 1, 2^(b-1) + 1, (2^b - 1)/3), lower the fraction of odd-offset steps before t_1 from 0.50 to 0.44 (0.396 for 2^b,
+    as predicted), and the level variance with it (occ.py). General form: (2/pi) atan sqrt(q_d/(s-1)), q_d = twice that
+    fraction. Proved (paper): no merging before (1 - eps) t_1(d), for every d, from the eight-case table of the pair chain
+    (V = |beta|/3^max(e,0) halves or grows by 3/2 with a fair coin, both alternatives halve only at level 0 with odd offset,
+    and the level's jump chain is simple random walk).
