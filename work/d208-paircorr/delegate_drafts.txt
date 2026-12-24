@@ -1,0 +1,27 @@
+DRAFT 1 (thinking): Triple correlation of the Collatz cylinder pair as a new T_kappa rung
+
+Goal. Prove F_3 << X^{1.25} (or any exponent below 1.25), where E is the CRT product of the cylinder
+sets A_k (mod 2^k) and B_l (mod 3^l) of n-ba9e0ab403, X = 2^k ~ 3^l, and F_3 is the number of 3-subsets
+of E (as residues mod 2^k 3^l) of cyclic diameter < X. By Proposition 1 of n-4fae6b2fe9
+(N(t) <= q F_q^{1/q} + q) this gives U_kappa and T_kappa with kappa < 5/12, a new rung of the ladder
+0.5222, 0.499995, 5/12, 0.332. F_4 << X^{1.328} would beat 0.332.
+
+Facts. Poisson level is X^{1.133}; trivial is X^{2.09}. Computed F_3/Poisson = 0.99 to 1.01 for
+(k,l) = (19,12)..(30,19) (work/d208-paircorr/out/). Cauchy-Schwarz/Hoelder separation of A and B is
+capped at kappa >= 0.5222 for every q (Obstruction in n-4fae6b2fe9), so the two sets must stay coupled.
+Lemma T there: both sets are Markov subsets of images of {0,1}^l under linear maps with explicit toggle
+differences. Pair identity (diffdyn.py): mu' = (3 mu + 1 - 2^c)/2^{e'}, c in {-1,0,1}.
+
+Rules. No axiom, no weakening; label Proved / Computed / Hoped; test any candidate inequality with
+work/d208-paircorr/pc.c or ref.py in world 1, in worlds 11 and 13 and under random unit twists before
+posting (a bound that holds for every twist must survive the heavy-tailed twists; a bound special to
+d = 1 must fail visibly in world 11 at (19,12) for q >= 8).
+
+Deliverable. A findings note with the best proved exponent for F_3 (or F_2), or the exact obstacle.
+
+DRAFT 2 (thinking, smaller): Name the resonant twists
+
+For which unit twists (u,v) does F_q(uA_k, vB_l) exceed Poisson by a power of X for large q? Data: world
+11 at (19,12) (F_12 = 63 x Poisson, top joint differences 2^a 3^b {1,5,43}), one random twist at (22,14)
+(F_12 = 252 x Poisson, not analysed; seeds in work/d208-paircorr/ens.py, out/ens_22.txt). A description
+of the resonant set is the exact content a proof of U for world 1 must use.

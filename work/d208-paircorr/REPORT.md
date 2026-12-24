@@ -179,3 +179,5 @@ Not excluded: arguments that keep A and B coupled (the joint distribution of (d 
 - `work/d208-paircorr/ens.py`, `cube.py`, `top.py`, `tab.py`: twist ensembles, toggle check, top joint differences, table.
 - `work/d208-paircorr/out/`: raw outputs of every run in the table.
 - `work/d208-paircorr/A.md`: the frozen plan (no SEALED.md existed).
+
+Posted as n-4fae6b2fe9 (findings). Backlog: #575 closed, #582 added (triple correlation; drafts in delegate_drafts.txt).

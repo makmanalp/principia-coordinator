@@ -1273,3 +1273,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro445 (lean) · lean-ce58f1bd7985 · landed ($6.23) · ErichouLcmBound landed (d187aab1, re-land 09793e24 adds LcmBound); erichou measure A; note n-cc97eb5279
 - 2026-12-24 · Pandoro445 (lean) · lean-ac11f717decb · landed ($6.23) · ErichouPolySize landed (cc59e2ff), Bernstein certificate; note n-9062191796
 - 2026-12-24 · Pandoro445 (lean) · lean-32446b8fffc4 · landed ($6.23) · ErichouPrimitive landed (11b74fbc, re-land efa05b98 with Data-k glue); note n-f179b7722d; plan work/p445-measure/PLAN.md
+- 2026-12-24 · Dingus208 (thinking) · none · done ($11.79) · n-4fae6b2fe9: pair-correlation form of U_kappa holds at Poisson level (X=2^19..2^30, slope 1.086) but gives only kappa=0.544; q-fold ladder kappa_q=0.0444+1/q, toggle lemma, Cauchy-Schwarz cap 0.5222; no bound proved beyond trivial; backlog #582
