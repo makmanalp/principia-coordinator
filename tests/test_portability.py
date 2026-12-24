@@ -44,3 +44,26 @@ def test_affine_outputs_lf_only(tmp_path, monkeypatch):
     monkeypatch.undo()
     for f in tmp_path.iterdir():
         assert b"\r\n" not in f.read_bytes(), f.name
+
+
+def test_fileio_locks_without_fcntl(monkeypatch, tmp_path):
+    """Windows has no fcntl: fileio falls back to msvcrt byte locks (public CI smoke failed at import, 24 Dec)."""
+    import types
+
+    from principia import fileio
+
+    calls: list[int] = []
+    fake = types.ModuleType("msvcrt")
+    fake.LK_NBLCK, fake.LK_UNLCK = 2, 0  # type: ignore[attr-defined]
+    fake.locking = lambda fd, mode, n: calls.append(mode)  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "fcntl", None)
+    monkeypatch.setitem(sys.modules, "msvcrt", fake)
+    try:
+        f = importlib.reload(fileio)
+        with f.locked(tmp_path / "state.json"):
+            f.atomic_write(tmp_path / "state.json", "{}")
+        assert calls == [2, 0]
+        assert (tmp_path / "state.json").read_text() == "{}"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(fileio)

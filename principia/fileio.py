@@ -4,7 +4,26 @@ Read-modify-write on a shared file must hold `locked(path)` from the read to the
 `atomic_write`. Append-only files (NOTES.md, log/digest.md) are written with one O_APPEND write under ~4 KB,
 which is atomic on POSIX, so they need no lock.
 """
-import contextlib, fcntl, os, time
+import contextlib, os, time
+
+try:
+    import fcntl
+
+    def _try_lock(f) -> None:
+        fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def _unlock(f) -> None:
+        fcntl.flock(f, fcntl.LOCK_UN)
+except ModuleNotFoundError:  # Windows (public CI smoke): lock the first byte of the .lock file with msvcrt
+    import msvcrt
+
+    def _try_lock(f) -> None:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+
+    def _unlock(f) -> None:
+        f.seek(0)
+        msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 @contextlib.contextmanager
@@ -12,11 +31,11 @@ def locked(path, timeout=30.0):
     """Exclusive flock on <path>.lock (blocking up to `timeout` s). Not re-entrant: do not nest on one path."""
     path = str(path)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(path + ".lock", "a") as lf:
+    with open(path + ".lock", "a+") as lf:
         t0 = time.time()
         while True:
             try:
-                fcntl.flock(lf, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                _try_lock(lf)
                 break
             except OSError:
                 if time.time() - t0 > timeout:
@@ -25,7 +44,7 @@ def locked(path, timeout=30.0):
         try:
             yield
         finally:
-            fcntl.flock(lf, fcntl.LOCK_UN)
+            _unlock(lf)
 
 
 def atomic_write(path, text):
