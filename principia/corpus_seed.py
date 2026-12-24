@@ -29,7 +29,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from principia import corpus, corpus_refresh as cr, paths  # noqa: F401
+from principia import corpus, corpus_refresh as cr, fileio, paths  # noqa: F401
 from principia.litkit import net
 
 UA = "collatz-corpus-script/1.0"
@@ -379,7 +379,11 @@ def main(argv):
     root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
-    s = seed(root, a.ids, dry_run=a.dry_run, keep_stage=a.keep_stage)
+    if a.dry_run:
+        s = seed(root, a.ids, dry_run=True, keep_stage=a.keep_stage)
+    else:  # never install over a running corpus refresh
+        with fileio.locked(cr.lock_path(root), timeout=cr.LOCK_WAIT_S):
+            s = seed(root, a.ids, keep_stage=a.keep_stage)
     return 1 if s.get("refused") or s["unresolved"] or s["failed"] else 0
 
 

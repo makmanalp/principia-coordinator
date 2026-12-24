@@ -1,4 +1,5 @@
 """./p corpus refresh (staged steps with fake runners, no network) and triage (principia/corpus_refresh.py, #284)."""
+import datetime
 import pathlib
 import json
 import os
@@ -6,12 +7,23 @@ import os
 import pytest
 
 from principia import corpus_refresh as cr
-from principia import unified
+from principia import fileio, unified
 
 
 def rec(key, **kw):
     return {**dict(key=key, citation=f"A ({kw.pop('year', 2026)}) Title {key}", year=2026, ids={}, hop=4, abstract="First line.\nSecond.",
                    access="abstract-only:no-oa-link", statements=[]), **kw}
+
+
+@pytest.fixture(autouse=True)
+def no_network(monkeypatch):
+    """The soft lts_watch step synced Left to Solve over the real network in these tests (~50 s each)."""
+    from principia import lts_watch
+
+    def fetch(*a, **kw):
+        raise OSError("no network in tests")
+
+    monkeypatch.setattr(lts_watch, "fetch", fetch)
 
 
 @pytest.fixture
@@ -156,3 +168,78 @@ def test_partial_refresh_starts_from_the_named_sources(root):
                run=lambda cmd, cwd, timeout=0: (seen.append(list(cmd)), base(cmd, cwd, timeout))[1])
     fresh_cmd = next(c for c in seen if str(c[2]).endswith("fresh.py"))
     assert fresh_cmd[fresh_cmd.index("--since") + 1] == "2026-12-12"
+
+
+def light(root, tmp_path, calls, run=None, **kw):
+    base = run or fake()
+    return cr.refresh(root, run=lambda cmd, cwd, timeout=0: (calls.append([str(x) for x in cmd]), base(cmd, cwd, timeout))[1],
+                      free_gb=lambda: 50, tmp_base=str(tmp_path), light=True, now=datetime.datetime(2026, 12, 17, 8, 5),
+                      **{"today": "2026-12-17", **kw})
+
+
+def test_light_run_is_local_keeps_the_nightly_windows_and_logs_by_run(root, tmp_path):
+    calls: list[list[str]] = []
+    state = (root / "work/corpus/fresh_state.json").read_text()
+
+    def run(cmd, cwd, timeout=0):
+        if str(cmd[2]).endswith("fresh.py"):  # fresh.py moves its (staged) state file
+            (pathlib.Path(cwd) / "work/corpus/fresh_state.json").write_text('{"last_ok": "2026-12-17"}')
+        return fake()(cmd, cwd, timeout)
+
+    s = light(root, tmp_path, calls, run)
+    assert not s["failed"] and s["stats"]["new_papers"] == 1
+    assert (root / "work/corpus/fresh_state.json").read_text() == state  # the nightly searches from the same date
+    assert (root / "log/corpus_refresh/2026-12-17-light-0805.json").is_file()
+    assert not (root / "log/corpus_refresh/2026-12-17.json").exists()
+    flat = [" ".join(c) for c in calls]
+    assert any("--sources " + cr.LIGHT_SOURCES in c for c in flat)
+    assert not any("snow.py" in c for c in flat)  # no citation hop
+    assert not any(w in c for c in flat for w in ("export", "publish", "lit parts", "lit missing", "id_aliases"))
+    assert set(s["steps"]) >= {"fetch", "ingest", "index", "fts", "unified", "prior_digest", "zenodo_lean", "ledger"}
+    assert not set(s["steps"]) & {"history", "tagged", "lts_watch", "parts"}
+
+
+@pytest.mark.parametrize("is_light", [True, False])
+def test_every_run_refreshes_the_ledger_file_list(root, tmp_path, is_light):  # #551
+    calls: list[list[str]] = []
+    cr.refresh(root, today="2026-12-17", free_gb=lambda: 50, tmp_base=str(tmp_path), light=is_light,
+               run=lambda cmd, cwd, timeout=0: (calls.append([str(x) for x in cmd]), fake()(cmd, cwd, timeout))[1])
+    assert any(c[1:] == ["lean", "index", "--refresh"] for c in calls)
+
+
+def test_ledger_list_refreshes_even_when_the_corpus_step_fails_and_a_stale_list_is_a_warning(root, tmp_path):
+    def run(cmd, cwd, timeout=0):
+        if cmd[1] == "lean":
+            return 0, "lean: index refresh failed (timeout); using the cached list\nlean index: 9 files"
+        return fake(fail="merge_fresh.py")(cmd, cwd, timeout)
+
+    s = cr.refresh(root, today="2026-12-17", run=run, free_gb=lambda: 50, tmp_base=str(tmp_path))
+    assert s["steps"]["ledger"]["status"] == "warn" and s["failed"] == ["merge"]
+
+
+def test_zenodo_lean_step_looks_up_new_records_only(root, tmp_path):
+    def run(cmd, cwd, timeout=0):
+        rc, out = fake()(cmd, cwd, timeout)
+        if str(cmd[2]).endswith("build_index.py"):
+            with open(pathlib.Path(cwd) / "work/corpus/INDEX.jsonl", "w") as f:
+                for k, n in (("W1", "10001"), ("W2", "10002")):
+                    f.write(json.dumps(rec(k, ids={"doi": f"10.5281/zenodo.{n}"})) + "\n")
+        return rc, out
+
+    asked: list[str] = []
+    s = cr.refresh(root, today="2026-12-17", run=run, free_gb=lambda: 50, tmp_base=str(tmp_path),
+                   zenodo_get=lambda u: asked.append(u) or {"files": []})
+    assert asked == ["https://zenodo.org/api/records/10002"]
+    assert s["steps"]["zenodo_lean"]["status"] == "ok"
+    assert "10002" in json.loads((root / "work/corpus/zenodo_lean.json").read_text())
+
+
+def test_one_refresh_at_a_time(root, tmp_path, capsys):
+    calls: list[list[str]] = []
+    with fileio.locked(cr.lock_path(root)):
+        s = light(root, tmp_path, calls)
+        assert s["skipped"] == "locked" and not calls
+        s = cr.refresh(root, today="2026-12-17", run=fake(), free_gb=lambda: 50, tmp_base=str(tmp_path), lock_wait=0.1)
+        assert s["refused"] == "locked"
+    assert "another corpus refresh" in capsys.readouterr().out
+    assert not light(root, tmp_path, calls).get("skipped") and calls  # released

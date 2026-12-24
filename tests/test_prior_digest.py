@@ -104,3 +104,28 @@ def test_a_failing_half_is_reported_not_raised(tmp_path):
     ok, line = pd.nightly(tmp_path, [], "2026-12-19", note_fn=boom, rank=lambda t: [])
     assert not ok and "notes half" in line and (tmp_path / pd.OUT_NAME).exists()
     assert (tmp_path / "state" / "prior_digest_last.json").exists()  # not the repo's log/
+
+
+def test_runs_of_one_day_merge_and_light_rows_reach_the_next_nightly(tmp_path):  # #392
+    def note(n, s):
+        return {"note": n, "author": "a", "score": s, "best_paper": "P", "link": "u", "why": ""}
+
+    def one(day, n, full, score=40):
+        ok, _ = pd.nightly(
+            tmp_path, [], day, tmp_path / "state.json", note_fn=lambda: ([note(n, score)], 1), rank=lambda t: [], full=full
+        )
+        assert ok
+        return [r["note"] for r in json.loads((tmp_path / "prior_digest_last.json").read_text())["note_rows"]]
+
+    md = tmp_path / pd.OUT_NAME
+    assert one("2026-12-17", "n-night", True) == ["n-night"]
+    pd.put_section(md, "2026-12-17", "### Left to Solve watchlist\n\nkept\n", "Left to Solve watchlist")
+    one("2026-12-17", "n-noon", False, 39)
+    one("2026-12-17", "n-eve", False, 38)
+    text = md.read_text()
+    assert all(x in text for x in ("n-night", "n-noon", "n-eve", "kept")) and text.count("## 2026-12-17\n") == 1
+    assert "3 new note(s) swept" in text
+    # the next day's nightly reports what the light runs found, though they are yesterday's
+    assert one("2026-12-18", "n-next", True) == ["n-next", "n-noon", "n-eve"]
+    assert "n-noon" not in md.read_text().split("## 2026-12-17")[0]  # the md section keeps its own day
+    assert one("2026-12-19", "n-later", True) == ["n-later"]

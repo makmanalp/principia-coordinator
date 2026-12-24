@@ -329,7 +329,7 @@ def nightly(
     problems: dict[str, Row] = {}
     if isinstance(digest, dict) and digest.get("date") == today:
         notes, papers = digest.get("note_rows", []), digest.get("paper_rows", [])
-        new_keys = new_keys or digest.get("new_keys", [])
+        new_keys = list(dict.fromkeys([*new_keys, *digest.get("new_keys", [])]))
     if isinstance(lts, dict) and lts.get("date") == today:
         near, problems = lts.get("near", []), lts.get("problems", {})
     if body_fn is None:

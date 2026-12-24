@@ -531,6 +531,11 @@
 "scope": "local",
 "query": "Furuta division sequence Collatz"
 },
+"local:575bbbc19e": {
+"rank": 1,
+"scope": "local",
+"query": "QxDegreeBandV"
+},
 "local:594dfdc6a2": {
 "rank": 1,
 "scope": "local",
@@ -555,6 +560,11 @@
 "rank": 1,
 "scope": "local",
 "query": "two-error approximation hypergraph tensor cut ranks divisible error binary places"
+},
+"local:5f0b879911": {
+"rank": 1,
+"scope": "local",
+"query": "non_wieferich_exact_valuation"
 },
 "local:5fb89d0751": {
 "rank": 1,
@@ -660,6 +670,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Collatz conjecture cycles linear forms in logarithms"
+},
+"local:87041012fb": {
+"rank": 1,
+"scope": "local",
+"query": "pow_one_add_mul_mod_sq"
 },
 "local:8744c1506c": {
 "rank": 1,
@@ -805,6 +820,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Pro–Étale cohomology"
+},
+"local:b6b913fb89": {
+"rank": 1,
+"scope": "local",
+"query": "lte_all_levels"
 },
 "local:b71202407d": {
 "rank": 1,
@@ -960,6 +980,11 @@
 "rank": 1,
 "scope": "prior",
 "query": "If both r and 3r are reached then 6r+1 is reached."
+},
+"prior:0a5ef4c98a": {
+"rank": 5,
+"scope": "prior",
+"query": "Theorem: Density one of the parameters of two compatible affine Collatz arms merge directl"
 },
 "prior:0b37dbf3cd": {
 "rank": 6,
@@ -1155,6 +1180,11 @@
 "rank": 1,
 "scope": "prior",
 "query": "The first k parities of the orbit of n depend only on n mod 2^k, and every parity pattern "
+},
+"prior:e6af7b59ac": {
+"rank": 0,
+"scope": "prior",
+"query": "Claim: For every relative state s of two affine Collatz arms other than the origin, the pr"
 },
 "prior:e9fa7ac264": {
 "rank": 3,

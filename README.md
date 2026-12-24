@@ -52,7 +52,7 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
   credibility signals (venue class, "claims a full proof"), a JSON-Schema validator and the snapshot-to-SQLite builder. It imports nothing else from this repo.
 - **Stays fresh:** `lit sync` pulls source snapshots incrementally; `corpus refresh` finds new Collatz papers every
   night (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare, plus a citation hop) and marks them `untriaged` until reviewed. The public
-  snapshot is republished whenever it changes.
+  snapshot is republished whenever it changes. `corpus refresh --light` can run in between (local only).
 
 **Working on Principia** (`principia` CLI; reads the public API only, never cookies)
 - **Cheap reads:** one part, one note, note search, recent changes, chat tails, the current steer, Lean files and

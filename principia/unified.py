@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import flags, hexagon, id_aliases, idents, ledgersearch, paths, rosetta, textfold
+from principia import flags, hexagon, id_aliases, idents, ledgersearch, paths, rosetta, textfold, zenodo_lean
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
@@ -2209,6 +2209,8 @@ def fmt_hit(h, width=120):
         fo = h.get("fringe_of") or []
         line += f"  ~ fringe ({h.get('fringe_reason') or '?'}; of {', '.join(fo[:4])}{f' +{len(fo) - 4}' if len(fo) > 4 else ''})"
     out = [line]
+    if lean := zenodo_lean.card_line(h):
+        out.append("    " + lean)
     if h.get("snippet"):
         out.append(f"    {h.get('snippet_label') or 'match'}: {h['snippet'][:300]}")
     if h.get("url") and not str(h["url"]).startswith("work/"):
@@ -2330,6 +2332,12 @@ def local_search(q, n=8, filters=None, path=None):
         if not pid:
             hits += ledgersearch.search(q, filters, min(3, max(0, n - len(hits))))  # landed Lean names (#453)
             have = {h["id"] for h in hits}
+            if zenodo_lean.wanted(filters):  # a lemma name of a .lean file attached to a paper's Zenodo deposit
+                for rec_id, name in zenodo_lean.find(q, limit=max(0, n - len(hits))):
+                    for h in ix.lookup("doi", f"10.5281/zenodo.{rec_id}", limit=1):
+                        if h["id"] not in have:
+                            hits.append({**h, "lean_match": name})
+                            have.add(h["id"])
             hits += [h for h in ix.search(rosetta.expand_query(q), n, filters) if h["id"] not in have][:max(0, n - len(hits))]
         if pid:
             ran, kinds = {}, {}

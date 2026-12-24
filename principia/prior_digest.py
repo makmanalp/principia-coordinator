@@ -192,6 +192,48 @@ def put_section(path: Path, today: str, block: str, title: str) -> None:
     path.write_text(text[:i] + new + text[j:].lstrip("\n"), encoding="utf-8")
 
 
+def merge_runs(runs: list[Row]) -> Row:
+    """Rows of several runs as one: a later run's row for the same note or paper wins, counts add up."""
+    notes: dict[str, Row] = {}
+    papers: dict[str, Row] = {}
+    keys: dict[str, None] = {}
+    for r in runs:
+        notes.update({x["note"]: x for x in r["note_rows"]})
+        papers.update({x["key"]: x for x in r["paper_rows"]})
+        keys.update(dict.fromkeys(r["new_keys"]))
+    return dict(
+        note_rows=sorted(notes.values(), key=lambda x: -x.get("score", 0)),
+        paper_rows=sorted(papers.values(), key=lambda x: -x["notes"][0]["score"]),
+        new_keys=list(keys),
+        n_notes=sum(r["n_notes"] for r in runs),
+        n_papers=sum(r["n_papers"] for r in runs),
+    )
+
+
+def record_run(path: Path, run: Row) -> tuple[Row, Row]:
+    """Add one run to the run log -> (today's runs merged, the runs not yet reported by a full run plus today's merged).
+    Several runs a day (and the light runs since the last full one) must not overwrite each other."""
+    try:
+        old: list[Row] = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        old = []
+    last_full = max((i for i, r in enumerate(old) if r["full"]), default=-1)
+    today = run["date"]
+    report = [r for i, r in enumerate(old) if i > last_full or r["date"] == today]
+    runs = report + [run]
+    path.write_text(json.dumps(runs, sort_keys=True), encoding="utf-8")
+    return merge_runs([r for r in runs if r["date"] == today]), merge_runs(runs)
+
+
+def subsections(path: Path, today: str) -> str:
+    """The `### ` blocks other steps put into today's section (put_section), which a rewrite must keep."""
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    for s in re.split(r"(?m)^(?=## \d{4}-\d\d-\d\d\n)", text)[1:]:
+        if s.startswith(f"## {today}\n") and "\n### " in s:
+            return s[s.index("\n### ") + 1 :]
+    return ""
+
+
 def nightly(
     corpus_dir: Path,
     new_keys: list[str],
@@ -199,8 +241,10 @@ def nightly(
     state_path: Path | None = None,
     note_fn: Callable[[], tuple[list[Row], int]] | None = None,
     rank: Callable[[str], list[Row]] | None = None,
+    full: bool = True,
 ) -> tuple[bool, str]:
-    """One night's digest -> (ok, summary line). Either half failing is reported, not fatal."""
+    """One run's digest (the nightly, or with full=False a light one) -> (ok, summary line). Either half failing is
+    reported, not fatal."""
     t0 = time.time()
     errs: list[str] = []
     try:
@@ -221,14 +265,33 @@ def nightly(
     except Exception as e:  # noqa: BLE001
         paper_rows = []
         errs.append(f"papers half: {type(e).__name__}: {str(e)[:80]}")
-    (state_path or STATE).with_name("prior_digest_last.json").write_text(
-        json.dumps(dict(date=today, note_rows=note_rows, paper_rows=paper_rows, new_keys=list(new_keys)), sort_keys=True), encoding="utf-8"
-    )  # read by tagged_post (tonight's rows; the md keeps only the top 15)
-    write(
-        corpus_dir / OUT_NAME,
-        today,
-        render(today, note_rows, n_notes, paper_rows, len(recs)),
+    base = state_path or STATE
+    run = dict(
+        date=today,
+        full=full,
+        note_rows=note_rows,
+        paper_rows=paper_rows,
+        new_keys=list(new_keys),
+        n_notes=n_notes,
+        n_papers=len(recs),
     )
+    day, report = record_run(base.with_name("prior_digest_runs.json"), run)
+    base.with_name("prior_digest_last.json").write_text(
+        json.dumps(
+            dict(
+                date=today,
+                **{k: report[k] for k in ("note_rows", "paper_rows", "new_keys")},
+            ),
+            sort_keys=True,
+        ),
+        encoding="utf-8",
+    )  # read by tagged_post (rows since the last nightly; the md keeps only the top 15)
+    out = corpus_dir / OUT_NAME
+    keep = subsections(out, today)
+    section = render(
+        today, day["note_rows"], day["n_notes"], day["paper_rows"], day["n_papers"]
+    )
+    write(out, today, section.rstrip("\n") + ("\n\n" + keep if keep else "\n"))
     cut = max(0, LAST["listed"] - n_notes) if note_fn is None else 0
     line = f"{n_notes} notes swept{f' (+{cut} older left to the sweep worker)' if cut else ''} ({len(note_rows)} >= {NOTE_MIN:g}), {len(recs)} new papers ({len(paper_rows)} resemble a note) in {time.time() - t0:.0f}s -> {OUT_NAME}"
     return (not errs), line + ("; " + "; ".join(errs) if errs else "")

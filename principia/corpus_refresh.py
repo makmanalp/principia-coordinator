@@ -1,6 +1,6 @@
 """./p corpus refresh | triage: the free (no LLM) nightly corpus refresh and the untriaged-record queue (#284).
 
-  ./p corpus refresh [--dry-run] [--since YYYY-MM-DD] [--sources a,b,..] [--keep-stage] [--fringe]
+  ./p corpus refresh [--light] [--dry-run] [--since YYYY-MM-DD] [--sources a,b,..] [--keep-stage] [--fringe]
       fresh.py (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar [needs key], OSF, figshare, Hexagon, rStation Collatz papers (rst: new papers and versions, local store); --sources picks, one status line each)
       -> merge_fresh.py -> snow.py hop3 --since -> author refresh (no script yet: noted) -> OA fetch + ingest of
       the NEW nodes only -> build_index.py -> build_public.py -> new_digest.py -> corpus FTS -> ./p lit index --build.
@@ -9,6 +9,11 @@
       the dependent ones; fetch/ingest failures are warnings (records stay abstract-only). Refuses below 1 GB free disk.
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
       Writes log/corpus_refresh/<date>.json.
+      --light (every ~8 h, between the nightlies; local only): LIGHT_SOURCES, merge, no citation hop, fetch/ingest, index,
+      FTS, unified index, prior digest; then, as in every run, Zenodo-attached Lean names and the Lean ledger file list.
+      It leaves fresh_state.json alone, so the nightly's search windows do not move; the next nightly reports its digest rows.
+      Log: <date>-light-<HHMM>.json. One run at a time (flock): a light run skips when busy, the nightly waits.
+  ./p corpus zenodo-lean <DOI|id>... | --backfill [--limit N]   which Zenodo deposits come with .lean files (principia/zenodo_lean.py)
   ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
   ./p corpus fringe --core | --from <id>... | --retag <id>... [--dry-run]   metadata-only fringe tier (principia/fringe.py)
   ./p corpus latex run|import|status   theorem statements and constants from arXiv LaTeX (ar5iv pages; hand-fetched source archives) into latex_statements.jsonl (principia/latex_stmts.py)
@@ -28,9 +33,11 @@ import tempfile
 import time
 from pathlib import Path
 
-from principia import corpus, paths
+from principia import corpus, fileio, paths
 
 MIN_FREE_GB = 1.0
+LIGHT_SOURCES = "arxiv,zenodo,hal,openalex,crossref,osf,figshare,hex,rst"  # zbMATH, ERD, GitHub, S2: nightly only
+LOCK_WAIT_S = 3600  # the nightly (and seed) wait this long for a running refresh; a light run does not wait
 TRIAGE_STATES = ("untriaged", "done", "offtopic", "claims-proof")
 SCRIPTS = ("fresh", "merge_fresh", "snow", "snow_new", "corerx", "oa", "fetch", "ingest", "build_index", "build_public",
            "new_digest", "extract", "ids")
@@ -384,13 +391,13 @@ def s_digest(ctx):
     return (rc == 0), "NEW.md regenerated" if rc == 0 else f"rc={rc} {out[-200:].strip()}"
 
 
-def install(ctx, ok_steps):
+def install(ctx, ok_steps, skip=()):
     """Move staged data files into the real work/corpus (tmp + rename each). Returns the list installed."""
     done = []
     dst = ctx.root / "work" / "corpus"
     for n, stepname in DATA.items():
         s = ctx.cor / n
-        if stepname in ok_steps and s.is_file():
+        if stepname in ok_steps and s.is_file() and n not in skip:
             tmp = dst / (n + ".stagetmp")
             shutil.copy2(s, tmp)
             os.replace(tmp, dst / n)
@@ -421,6 +428,24 @@ def s_aliases(ctx):
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "written") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
 
 
+def s_zenodo_lean(ctx):
+    """Names in the .lean files of the new records' Zenodo deposits (principia/zenodo_lean.py); read as data, never built."""
+    from principia import zenodo_lean
+
+    cdir = ctx.root / "work" / "corpus"
+    ids = zenodo_lean.index_ids(cdir / "INDEX.jsonl", set(ctx.new_keys)) if ctx.new_keys else []
+    done, lean, failed = zenodo_lean.scan(ids, cdir / "zenodo_lean.json", get_json=ctx.zenodo_get, today=ctx.today)
+    return True, f"{done} deposit(s) looked up, {lean} with Lean" + (f", {failed} failed (retried next run)" if failed else "")
+
+
+def s_ledger(ctx):
+    """Refresh the Lean ledger file list, so the name lookup (principia/ledgersearch.py) finds same-day landings (#551)."""
+    rc, out = ctx.run([str(ctx.root / "p"), "lean", "index", "--refresh"], ctx.root)
+    stale = "refresh failed" in out
+    last = out.strip().splitlines()[-1][:160] if out.strip() else "refreshed"
+    return (rc == 0 and not stale), last if rc == 0 and not stale else f"rc={rc} {out[-200:].strip()}"
+
+
 def s_unified(ctx):
     rc, out = ctx.run([str(ctx.root / "p"), "lit", "index", "--build"], ctx.root)
     return (rc == 0), (out.strip().splitlines()[-1][:160] if out.strip() else "built") if rc == 0 else f"rc={rc} {out[-200:].strip()}"
@@ -440,7 +465,7 @@ def s_prior_digest(ctx):
     if not (ctx.root / "work" / "corpus" / "unified.sqlite").is_file():
         return True, "skipped: no unified index under this root"
     state = ctx.root / "log" / "prior_digest.json"
-    return prior_digest.nightly(ctx.root / "work" / "corpus", list(ctx.new_keys), ctx.today, state)
+    return prior_digest.nightly(ctx.root / "work" / "corpus", list(ctx.new_keys), ctx.today, state, full=not ctx.light)
 
 
 def s_rediscovery(ctx):
@@ -475,12 +500,40 @@ def s_tagged(ctx):
 
 
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None,
-            fringe=False, fringe_get=None, hop=True):
-    """Run the nightly refresh. Returns the summary dict (also written to log/corpus_refresh/<today>.json)."""
+            fringe=False, fringe_get=None, hop=True, light=False, now=None, lock_wait=None, zenodo_get=None):
+    """Run the nightly refresh, or with `light` the in-between one. Returns the summary dict (also written to
+    log/corpus_refresh/<today>.json, a light run to <today>-light-<HHMM>.json). One run at a time."""
     root = Path(root)
+    kw = dict(today=today, since=since, dry_run=dry_run, run=run, free_gb=free_gb, keep_stage=keep_stage, tmp_base=tmp_base,
+              sources=sources, fringe=fringe, fringe_get=fringe_get, hop=hop, light=light, now=now, zenodo_get=zenodo_get)
+    if light:
+        kw.update(sources=sources or LIGHT_SOURCES, hop=False, fringe=False)
+    low = (free_gb() if free_gb else shutil.disk_usage(root).free / 1e9) < MIN_FREE_GB
+    if dry_run or low or not (root / "work" / "corpus" / "snow.json").is_file():  # refusals write nothing, not even a lock
+        return _refresh(root, **kw)
+    wait = lock_wait if lock_wait is not None else 0 if light else LOCK_WAIT_S
+    held = False
+    try:
+        with fileio.locked(lock_path(root), timeout=wait):
+            held = True
+            return _refresh(root, **kw)
+    except TimeoutError:
+        if held:
+            raise
+        print(f"{'skipped' if light else 'refused'}: another corpus refresh holds {lock_path(root)}.lock")
+        return {"date": today or datetime.date.today().isoformat(), "light": light, "skipped" if light else "refused": "locked",
+                "steps": {}, "stats": {}}
+
+
+def lock_path(root):
+    return Path(root) / "log" / "corpus_refresh" / "refresh"
+
+
+def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, sources, fringe, fringe_get, hop, light, now,
+             zenodo_get):
     today = today or datetime.date.today().isoformat()
     free = free_gb() if free_gb else shutil.disk_usage(root).free / 1e9
-    summary = {"date": today, "dry_run": dry_run, "free_gb": round(free, 2), "steps": {}, "stats": {}}
+    summary = {"date": today, "light": light, "dry_run": dry_run, "free_gb": round(free, 2), "steps": {}, "stats": {}}
     if free < MIN_FREE_GB:
         print(f"refused: {free:.2f} GB free disk < {MIN_FREE_GB} GB")
         summary["refused"] = "disk"
@@ -515,6 +568,11 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
                 "build_index.py (existing records kept verbatim, new ones appended as untriaged), build_public.py, new_digest.py",
                 "install staged files; corpus FTS (./p lit corpus --build-fts); harness parts cache (./p lit parts); ./p lit index --build",
                 "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/); fringe promotion candidates"]
+        plan.append("Zenodo-attached Lean names of the new records; Lean ledger file list (./p lean index --refresh)")
+        if light:
+            plan = [f"fresh.py --sources {sources} -> merge_fresh.py (fresh_state.json not moved; no citation hop)",
+                    "fetch.py + ingest.py for new nodes, build_index.py, build_public.py, new_digest.py; install",
+                    "corpus FTS; ./p lit index --build; prior-art digest", plan[-1]]
         for i, p in enumerate(plan, 1):
             print(f"  step {i}: {p}")
         rc, out = run(_py("snow", "hop3", "--since", eff or today, "--dry-run"), root)
@@ -530,6 +588,8 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     ctx = Ctx(root, stage, today, eff, run, free_gb)
     ctx.fresh_line = ""
     ctx.sources = sources
+    ctx.light = light
+    ctx.zenodo_get = zenodo_get
     ctx.fresh_sources = []
     try:
         stage_dir(ctx)
@@ -558,24 +618,26 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
         okset = {n for n, r in ctx.res.items() if r["status"] == "ok"}
         if "index" in okset and "public" not in okset:
             okset.discard("index")   # keep INDEX/graph consistent with papers.tsv: install both or neither
-        installed = install(ctx, okset)
+        installed = install(ctx, okset, skip=("fresh_state.json",) if light else ())
         print(f"installed {len(installed)} file(s): {', '.join(installed) or 'none'}")
+        after = (("fts", s_fts), ("parts", s_parts), ("missing", s_missing), ("aliases", s_aliases), ("unified", s_unified))
+        on_unified = (("history", s_history), ("prior_digest", s_prior_digest), ("rediscovery", s_rediscovery),
+                      ("lts_watch", s_lts_watch), ("tagged", s_tagged), ("fringe_review", s_fringe_review))
+        if light:
+            after, on_unified = (("fts", s_fts), ("unified", s_unified)), (("prior_digest", s_prior_digest),)
         if "index" in okset and "public" in okset:
-            step(ctx, "fts", s_fts, hard=False)
-            step(ctx, "parts", s_parts, hard=False)
-            step(ctx, "missing", s_missing, hard=False)
-            step(ctx, "aliases", s_aliases, hard=False)
-            if step(ctx, "unified", s_unified, hard=False):
-                step(ctx, "history", s_history, hard=False)
-                step(ctx, "prior_digest", s_prior_digest, hard=False)
-                step(ctx, "rediscovery", s_rediscovery, hard=False)
-                step(ctx, "lts_watch", s_lts_watch, hard=False)
-                step(ctx, "tagged", s_tagged, hard=False)
-                step(ctx, "fringe_review", s_fringe_review, hard=False)
+            built = False
+            for name, fn in after:
+                built = step(ctx, name, fn, hard=False)
+            if built:  # unified is last
+                for name, fn in on_unified:
+                    step(ctx, name, fn, hard=False)
+            step(ctx, "zenodo_lean", s_zenodo_lean, hard=False)
         else:
-            for n in ("fts", "parts", "missing", "aliases", "unified", "history", "prior_digest", "rediscovery", "lts_watch", "tagged", "fringe_review"):
+            for n, _ in (*after, *on_unified, ("zenodo_lean", None)):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
+        step(ctx, "ledger", s_ledger, hard=False)
         summary["installed"] = installed
     finally:
         if keep_stage:
@@ -595,7 +657,8 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     try:
         ld = root / "log" / "corpus_refresh"
         ld.mkdir(parents=True, exist_ok=True)
-        (ld / f"{today}.json").write_text(json.dumps(summary, indent=1, default=str))
+        run_id = f"{today}-light-{(now or datetime.datetime.now()).strftime('%H%M')}" if light else today
+        (ld / f"{run_id}.json").write_text(json.dumps(summary, indent=1, default=str))
     except OSError as e:
         print(f"(could not write the log: {e})")
     return summary
@@ -615,6 +678,7 @@ def fringe_dry_run(cdir, get=None):
 
 def refresh_main(argv):
     ap = argparse.ArgumentParser(prog="principia corpus refresh")
+    ap.add_argument("--light", action="store_true", help="the in-between run: fresh sources, merge, index, prior digest (local only)")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--since", metavar="YYYY-MM-DD")
     ap.add_argument("--sources", metavar="a,b", help="fresh.py sources to poll (default all: arxiv,zenodo,hal,openalex,zbmath,crossref,s2,osf,figshare,hex,rst)")
@@ -625,7 +689,8 @@ def refresh_main(argv):
     root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
-    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources, fringe=a.fringe, hop=not a.no_hop)
+    s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources, fringe=a.fringe, hop=not a.no_hop,
+                light=a.light)
     return 1 if s.get("refused") or s.get("failed") else 0
 
 
@@ -641,6 +706,9 @@ def main(argv=None):
     if av and av[0] == "seed":
         from principia import corpus_seed
         return corpus_seed.main(av[1:])
+    if av and av[0] == "zenodo-lean":
+        from principia import zenodo_lean
+        return zenodo_lean.main(av[1:])
     if av and av[0] == "fringe":
         from principia import fringe
         return fringe.main(av[1:])

@@ -754,9 +754,11 @@ def fmt_hit(h, mode="", q=""):
     if flags:
         ref += " | !! " + "; ".join(flags)
     head = f"[corpus] {h['title'][:140]} | {ref} | {h['id']}{pr}"
+    from principia import zenodo_lean
+    lean = zenodo_lean.card_line(h)
     if mode == "brief":
-        return head
-    lines = [head]
+        return head + (f"\n    {lean}" if lean else "")
+    lines = [head] + ([f"    {lean}"] if lean else [])
     if h.get("snippet"):
         lines.append(f"    {h['kind'] or 'match'}: {h['snippet']}")
     if mode == "long":
