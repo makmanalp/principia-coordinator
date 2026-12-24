@@ -199,7 +199,7 @@ theorem tmpl_eq_fl (K S : ℕ) (hS : 0 < S) (b : ℤ) (j t : ℕ) :
     tmpl K S b (j + t) = fl K S (rr K S b j) (t + 1) - fl K S (rr K S b j) t := by
   have hS0 : (S : ℤ) ≠ 0 := by exact_mod_cast hS.ne'
   have hq : ((j : ℤ) * K + b) % S + S * (((j : ℤ) * K + b) / S) = (j : ℤ) * K + b := by
-    have := Int.ediv_add_emod ((j : ℤ) * K + b) (S : ℤ)
+    have := Int.emod_def ((j : ℤ) * K + b) (S : ℤ)
     linarith
   unfold tmpl fl rr
   have e1 : ((((j + t : ℕ) : ℤ) + 1) * K + b) =

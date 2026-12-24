@@ -1,0 +1,277 @@
+== world 5: {'doors': 4, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 4, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(13) y=9d- (A-arm): E-classes 5 corner x=1 z=23 t=[179, 107, 278, 8, 872, 467] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1, 23, 123] Bwd-mins=[3, 171] faithful
+  left(19) y=d (B-arm): E-classes 4 corner x=61 z=7 t=[242, 53, 3518, 413, 1682, 143] m=23 mu=23 m_a=23 min-down-core=23 entry=63 27min=189 Wa-mins=[1, 123, 171] Bwd-mins=[23] faithful
+  left(77) y=d (B-arm): E-classes 3 corner x=39 z=37 t=[1043, 422, 251, 278, 791, 4031] m=123 mu=123 m_a=123 min-down-core=123 entry=333 27min=999 Wa-mins=[1, 171] Bwd-mins=[123] faithful
+  left(137) y=d (B-arm): E-classes 2 corner x=33 z=19 t=[1943, 584, 359, 4139, 1277, 386] m=171 mu=171 m_a=171 min-down-core=171 entry=171 27min=513 Wa-mins=[1] Bwd-mins=[171] faithful
+== world 7: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 11: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 2 corner x=35 z=15 t=[5, 14, 131, 401, 2777, 509] m=3 mu=3 m_a=3 min-down-core=5 entry=135 27min=405 Wa-mins=[1] Bwd-mins=[3] not-faithful
+== world 13: {'doors': 8, 'signs': 8, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 8, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(3) y=d (B-arm): E-classes 9 corner x=21 z=11 t=[883, 352, 2359, 2467, 6139, 226] m=99 mu=99 m_a=99 min-down-core=99 entry=99 27min=297 Wa-mins=[1, 19, 123, 147, 159, 163, 283] Bwd-mins=[99] faithful
+  left(5) y=d (B-arm): E-classes 8 corner x=17 z=153 t=[1315, 433, 3979, 280, 1198, 7435] m=123 mu=123 m_a=123 min-down-core=123 entry=459 27min=459 Wa-mins=[1, 19, 147, 159, 163, 283, 319] Bwd-mins=[123] faithful
+  left(14) y=d (B-arm): E-classes 7 corner x=9 z=7 t=[19, 46, 280, 685, 469, 145] m=19 mu=19 m_a=19 min-down-core=19 entry=63 27min=189 Wa-mins=[1, 147, 159] Bwd-mins=[19] faithful
+  left(29) y=d (B-arm): E-classes 6 corner x=97 z=113 t=[163, 370, 3655, 4006, 2008, 5896] m=163 mu=163 m_a=163 min-down-core=163 entry=2619 27min=2619 Wa-mins=[1, 147, 159, 283, 319] Bwd-mins=[163] faithful
+  left(35) y=d (B-arm): E-classes 5 corner x=25 z=129 t=[1675, 424, 3493, 361, 2413, 4843] m=159 mu=159 m_a=159 min-down-core=159 entry=675 27min=675 Wa-mins=[1, 147, 283, 319] Bwd-mins=[159] faithful
+  left(41) y=9d- (A-arm): E-classes 4 corner x=773 z=95 t=[2962, 721, 4573, 5221, 20962, 1927] m=319 mu=319 m_a=319 min-down-core=319 entry=855 27min=2565 Wa-mins=[1, 147, 283] Bwd-mins=[319] faithful
+  left(167) y=9d- (A-arm): E-classes 3 corner x=15 z=45 t=[2134, 514, 1414, 334, 307, 8731] m=147 mu=147 m_a=147 min-down-core=147 entry=405 27min=405 Wa-mins=[1, 283] Bwd-mins=[147] faithful
+  left(185) y=d (B-arm): E-classes 2 corner x=37 z=111 t=[2323, 640, 8623, 1711, 10513, 2251] m=283 mu=283 m_a=283 min-down-core=283 entry=999 27min=999 Wa-mins=[1] Bwd-mins=[283] faithful
+== world 17: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(4) y=d (B-arm): E-classes 2 corner x=5 z=11 t=[47, 29, 11, 38, 713, 227] m=9 mu=9 m_a=9 min-down-core=11 entry=135 27min=135 Wa-mins=[1] Bwd-mins=[9] not-faithful
+== world 19: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 23: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(61) y=d (B-arm): E-classes 3 corner x=11 z=5 t=[17, 152, 53, 80, 1079, 107] m=7 mu=7 m_a=7 min-down-core=33 entry=45 27min=135 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(61) y=9d- (A-arm): E-classes 3 corner x=5 z=11 t=[152, 17, 80, 53, 107, 1079] m=5 mu=5 m_a=5 min-down-core=5 entry=135 27min=135 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+== world 29: {'doors': 3, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(17) y=d (B-arm): E-classes 4 corner x=69 z=43 t=[293, 32, 176, 581, 5171, 878] m=3 mu=3 m_a=3 min-down-core=11 entry=387 27min=1161 Wa-mins=[1, 2531] Bwd-mins=[3] not-faithful
+  left(17) y=9d- (A-arm): E-classes 4 corner x=1215 z=751 t=[2975, 5702, 35816, 27662, 24611, 15215] m=2531 mu=2531 m_a=2531 min-down-core=2531 entry=6759 27min=20277 Wa-mins=[1, 3, 5859] Bwd-mins=[2531] faithful
+  left(55) y=d (B-arm): E-classes 3 corner x=69 z=43 t=[293, 32, 176, 581, 5171, 878] m=3 mu=3 m_a=3 min-down-core=11 entry=387 27min=1161 Wa-mins=[1] Bwd-mins=[3] not-faithful
+  left(1034) y=9d- (A-arm): E-classes 2 corner x=217 z=651 t=[16709, 15881, 52934, 15566, 62438, 13190] m=5859 mu=5859 m_a=5859 min-down-core=5859 entry=5859 27min=5859 Wa-mins=[1] Bwd-mins=[5859] faithful
+== world 31: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 37: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 3 corner x=51 z=17 t=[133, 187, 367, 205, 1042, 880] m=7 mu=7 m_a=7 min-down-core=79 entry=153 27min=459 Wa-mins=[1, 3] Bwd-mins=[7] not-faithful
+  left(14) y=d (B-arm): E-classes 2 corner x=7 z=5 t=[115, 61, 43, 16, 151, 799] m=3 mu=3 m_a=3 min-down-core=3 entry=45 27min=135 Wa-mins=[1] Bwd-mins=[3] faithful
+== world 41: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 43: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 47: {'doors': 5, 'signs': 7, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 7 corner x=7 z=1 t=[401, 617, 2246, 545, 1085, 32] m=9 mu=9 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1, 21, 101] Bwd-mins=[9] not-faithful
+  left(17) y=d (B-arm): E-classes 6 corner x=75 z=37 t=[1238, 239, 2597, 653, 3353, 761] m=101 mu=101 m_a=5 min-down-core=101 entry=333 27min=999 Wa-mins=[1, 21] Bwd-mins=[101] not-faithful
+  left(23) y=d (B-arm): E-classes 5 corner x=15 z=5 t=[176, 527, 86, 626, 1571, 113] m=5 mu=5 m_a=5 min-down-core=45 entry=45 27min=135 Wa-mins=[1, 21, 33] Bwd-mins=[5, 39] not-faithful
+  left(23) y=9d- (A-arm): E-classes 5 corner x=5 z=15 t=[527, 176, 626, 86, 113, 1571] m=33 mu=33 m_a=33 min-down-core=33 entry=135 27min=135 Wa-mins=[1, 5, 21, 39] Bwd-mins=[33] faithful
+  left(79) y=d (B-arm): E-classes 4 corner x=25 z=51 t=[455, 833, 1760, 59, 518, 1976] m=21 mu=21 m_a=5 min-down-core=21 entry=675 27min=675 Wa-mins=[1] Bwd-mins=[21] not-faithful
+  left(114) y=d (B-arm): E-classes 3 corner x=11 z=43 t=[41, 104, 1517, 3893, 2624, 3920] m=39 mu=39 m_a=39 min-down-core=41 entry=297 27min=297 Wa-mins=[1, 5] Bwd-mins=[39] not-faithful
+  left(114) y=9d- (A-arm): E-classes 3 corner x=43 z=11 t=[104, 41, 3893, 1517, 3920, 2624] m=5 mu=5 m_a=5 min-down-core=13 entry=99 27min=297 Wa-mins=[1, 39] Bwd-mins=[5] not-faithful
+== world 53: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 59: {'doors': 6, 'signs': 6, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 5, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 7 corner x=15 z=121 t=[755, 152, 2033, 62, 1493, 2465] m=21 mu=21 m_a=21 min-down-core=21 entry=405 27min=405 Wa-mins=[1, 3, 125, 149, 221] Bwd-mins=[21, 93] faithful
+  left(5) y=d (B-arm): E-classes 6 corner x=35 z=105 t=[2402, 512, 4841, 1385, 9269, 2141] m=221 mu=221 m_a=221 min-down-core=221 entry=945 27min=945 Wa-mins=[1, 3, 93, 125, 149] Bwd-mins=[221] faithful
+  left(19) y=9d- (A-arm): E-classes 5 corner x=7 z=3 t=[17, 26, 1709, 1061, 1007, 2789] m=3 mu=3 m_a=3 min-down-core=5 entry=27 27min=81 Wa-mins=[1] Bwd-mins=[3, 93, 149] not-faithful
+  left(34) y=d (B-arm): E-classes 4 corner x=19 z=143 t=[1781, 395, 3707, 224, 9755, 3518] m=93 mu=93 m_a=93 min-down-core=93 entry=513 27min=513 Wa-mins=[1, 125, 149] Bwd-mins=[93] faithful
+  left(89) y=9d- (A-arm): E-classes 3 corner x=117 z=119 t=[179, 350, 3977, 953, 2384, 24983] m=149 mu=149 m_a=149 min-down-core=149 entry=3159 27min=3159 Wa-mins=[1, 125] Bwd-mins=[149] faithful
+  left(121) y=9d- (A-arm): E-classes 2 corner x=23 z=103 t=[125, 296, 4787, 3896, 1736, 20285] m=125 mu=125 m_a=125 min-down-core=125 entry=621 27min=621 Wa-mins=[1] Bwd-mins=[125] faithful
+== world 61: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(119) y=d (B-arm): E-classes 2 corner x=37 z=111 t=[175, 409, 859, 2128, 1939, 2263] m=175 mu=175 m_a=175 min-down-core=175 entry=999 27min=999 Wa-mins=[1] Bwd-mins=[175] faithful
+== world 67: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 71: {'doors': 4, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 1}
+  left(79) y=9d- (A-arm): E-classes 7 corner x=613 z=1747 t=[2585, 5834, 64784, 11243, 12431, 'inf'] m=2585 mu=2585 m_a=7 min-down-core=2585 entry=16551 27min=16551 Wa-mins=[1, 1073, 2301, 4121] Bwd-mins=[2585] not-faithful
+  left(103) y=d (B-arm): E-classes 6 corner x=143 z=245 t=[1073, 2432, 4601, 2738, 5951, 4979] m=1073 mu=1073 m_a=7 min-down-core=1073 entry=3861 27min=3861 Wa-mins=[1] Bwd-mins=[1073] not-faithful
+  left(181) y=d (B-arm): E-classes 5 corner x=317 z=723 t=[893, 2027, 11000, 4682, 6437, 15590] m=893 mu=893 m_a=893 min-down-core=893 entry=8559 27min=8559 Wa-mins=[1, 7, 4121] Bwd-mins=[893] faithful
+  left(181) y=9d- (A-arm): E-classes 5 corner x=723 z=317 t=[2027, 893, 4682, 11000, 15590, 6437] m=7 mu=7 m_a=7 min-down-core=389 entry=2853 27min=8559 Wa-mins=[1, 893, 2301, 4121] Bwd-mins=[7] not-faithful
+  left(925) y=d (B-arm): E-classes 4 corner x=647 z=839 t=[37586, 9290, 5681, 24797, 20207, 39323] m=4121 mu=4121 m_a=7 min-down-core=4121 entry=17469 27min=17469 Wa-mins=[1, 2301] Bwd-mins=[4121] not-faithful
+== world 73: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(14) y=d (B-arm): E-classes 3 corner x=13 z=7 t=[43, 88, 376, 106, 970, 160] m=7 mu=7 m_a=7 min-down-core=31 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(14) y=9d- (A-arm): E-classes 3 corner x=7 z=13 t=[88, 43, 106, 376, 160, 970] m=5 mu=5 m_a=5 min-down-core=11 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] not-faithful
+== world 79: {'doors': 3, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(10) y=d (B-arm): E-classes 4 corner x=21 z=5 t=[22, 58, 67, 985, 445, 121] m=3 mu=3 m_a=3 min-down-core=17 entry=45 27min=135 Wa-mins=[1, 129] Bwd-mins=[3] not-faithful
+  left(21) y=9d- (A-arm): E-classes 3 corner x=11 z=33 t=[2137, 544, 337, 310, 3685, 688] m=129 mu=129 m_a=129 min-down-core=129 entry=297 27min=297 Wa-mins=[1, 193] Bwd-mins=[129] faithful
+  left(85) y=d (B-arm): E-classes 2 corner x=51 z=155 t=[193, 454, 5197, 4360, 2632, 5467] m=193 mu=193 m_a=193 min-down-core=193 entry=1377 27min=1377 Wa-mins=[1] Bwd-mins=[193] faithful
+== world 83: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 3 corner x=39 z=25 t=[59, 167, 1040, 419, 2552, 527] m=51 mu=51 m_a=51 min-down-core=65 entry=225 27min=675 Wa-mins=[1, 17] Bwd-mins=[51] not-faithful
+  left(20) y=9d- (A-arm): E-classes 2 corner x=9 z=7 t=[77, 59, 419, 1040, 203, 4496] m=17 mu=17 m_a=17 min-down-core=17 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[17] faithful
+== world 89: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 97: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 101: {'doors': 6, 'signs': 7, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 3, 'faithful': 2, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 7 corner x=7 z=5 t=[77, 95, 1112, 680, 167, 896] m=5 mu=37 m_a=5 min-down-core=31 entry=45 27min=135 Wa-mins=[1, 7, 23] Bwd-mins=[5, 31, 37] DROP(m<mu) not-faithful
+  left(1) y=d (B-arm): E-classes 7 corner x=7 z=5 t=[77, 203, 1112, 194, 167, 896] m=5 mu=37 m_a=5 min-down-core=75 entry=45 27min=135 Wa-mins=[1, 7, 23, 31] Bwd-mins=[5, 17, 37] DROP(m<mu) not-faithful
+  left(1) y=d (B-arm): E-classes 7 corner x=7 z=5 t=[347, 203, 1085, 437, 167, 896] m=5 mu=37 m_a=5 min-down-core=79 entry=45 27min=135 Wa-mins=[1, 7] Bwd-mins=[5, 17, 23, 31, 37] DROP(m<mu) not-faithful
+  left(7) y=d (B-arm): E-classes 6 corner x=23 z=65 t=[320, 131, 545, 59, 491, 1382] m=5 mu=5 m_a=5 min-down-core=15 entry=621 27min=621 Wa-mins=[1, 7, 17, 23, 31] Bwd-mins=[5] not-faithful
+  left(7) y=9d- (A-arm): E-classes 6 corner x=3 z=81 t=[230, 347, 869, 2651, 86, 15314] m=7 mu=7 m_a=7 min-down-core=143 entry=81 27min=81 Wa-mins=[1, 5, 17, 23, 31] Bwd-mins=[7] not-faithful
+  left(13) y=d (B-arm): E-classes 5 corner x=3 z=65 t=[230, 131, 545, 59, 86, 1382] m=5 mu=5 m_a=5 min-down-core=15 entry=81 27min=81 Wa-mins=[1, 17, 23, 31] Bwd-mins=[5] not-faithful
+  left(19) y=d (B-arm): E-classes 3 corner x=17 z=25 t=[365, 77, 194, 437, 1301, 1058] m=23 mu=23 m_a=23 min-down-core=23 entry=99 27min=459 Wa-mins=[1] Bwd-mins=[23, 31] faithful
+  left(50) y=9d- (A-arm): E-classes 3 corner x=15 z=45 t=[158, 203, 3839, 1517, 329, 6566] m=17 mu=17 m_a=17 min-down-core=79 entry=405 27min=405 Wa-mins=[1, 31] Bwd-mins=[17] not-faithful
+  left(337) y=9d- (A-arm): E-classes 2 corner x=11 z=25 t=[392, 95, 194, 4325, 248, 10211] m=31 mu=31 m_a=31 min-down-core=31 entry=297 27min=297 Wa-mins=[1] Bwd-mins=[31] faithful
+== world 103: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(4) y=d (B-arm): E-classes 2 corner x=3 z=11 t=[145, 37, 397, 262, 127, 613] m=5 mu=5 m_a=5 min-down-core=5 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[5] faithful
+== world 107: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 109: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 113: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 127: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=d (B-arm): E-classes 2 corner x=5 z=21 t=[70, 43, 808, 322, 133, 457] m=5 mu=5 m_a=5 min-down-core=5 entry=135 27min=135 Wa-mins=[1] Bwd-mins=[5] faithful
+== world 131: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(2) y=d (B-arm): E-classes 3 corner x=17 z=1 t=[35, 89, 107, 269, 377, 53] m=3 mu=3 m_a=3 min-down-core=9 entry=9 27min=27 Wa-mins=[1, 7] Bwd-mins=[3] not-faithful
+  left(29) y=9d- (A-arm): E-classes 2 corner x=7 z=21 t=[62, 179, 485, 1403, 1187, 458] m=7 mu=7 m_a=7 min-down-core=65 entry=189 27min=189 Wa-mins=[1] Bwd-mins=[7] not-faithful
+== world 137: {'doors': 4, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 3, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 5 corner x=5 z=1 t=[104, 131, 122, 635, 257, 1067] m=3 mu=3 m_a=3 min-down-core=43 entry=9 27min=27 Wa-mins=[1, 81, 231] Bwd-mins=[3, 543] not-faithful
+  left(35) y=d (B-arm): E-classes 4 corner x=3 z=9 t=[1535, 248, 1688, 2255, 95, 662] m=81 mu=81 m_a=81 min-down-core=95 entry=81 27min=81 Wa-mins=[1, 231, 543] Bwd-mins=[81] not-faithful
+  left(35) y=9d- (A-arm): E-classes 4 corner x=69 z=445 t=[599, 968, 3038, 554, 8762, 14513] m=231 mu=231 m_a=231 min-down-core=231 entry=1863 27min=1863 Wa-mins=[1, 81, 543] Bwd-mins=[231] faithful
+  left(55) y=d (B-arm): E-classes 3 corner x=3 z=9 t=[599, 248, 1688, 554, 95, 662] m=81 mu=81 m_a=81 min-down-core=95 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[81] not-faithful
+  left(169) y=d (B-arm): E-classes 2 corner x=35 z=105 t=[7646, 1706, 6629, 1256, 743, 16862] m=543 mu=543 m_a=543 min-down-core=543 entry=945 27min=945 Wa-mins=[1] Bwd-mins=[543] faithful
+== world 139: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 149: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(10) y=d (B-arm): E-classes 2 corner x=121 z=53 t=[3131, 926, 395, 2312, 3905, 1880] m=395 mu=395 m_a=395 min-down-core=395 entry=477 27min=1431 Wa-mins=[1] Bwd-mins=[395] faithful
+== world 151: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=d (B-arm): E-classes 2 corner x=7 z=19 t=[40, 49, 490, 274, 1759, 463] m=3 mu=3 m_a=3 min-down-core=5 entry=189 27min=189 Wa-mins=[1] Bwd-mins=[3] not-faithful
+== world 157: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 163: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(2) y=9d- (A-arm): E-classes 2 corner x=15 z=1 t=[43, 160, 169, 88, 385, 61] m=3 mu=3 m_a=3 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[3] not-faithful
+== world 167: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(35) y=d (B-arm): E-classes 3 corner x=17 z=55 t=[296, 71, 737, 575, 386, 1520] m=5 mu=5 m_a=5 min-down-core=13 entry=459 27min=459 Wa-mins=[1, 39] Bwd-mins=[5] not-faithful
+  left(35) y=9d- (A-arm): E-classes 3 corner x=55 z=17 t=[71, 296, 575, 737, 1520, 386] m=39 mu=39 m_a=39 min-down-core=113 entry=153 27min=459 Wa-mins=[1, 5] Bwd-mins=[39] not-faithful
+== world 173: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 2 corner x=15 z=9 t=[248, 113, 50, 77, 347, 671] m=5 mu=5 m_a=5 min-down-core=15 entry=81 27min=243 Wa-mins=[1] Bwd-mins=[5] not-faithful
+== world 179: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 181: {'doors': 2, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  turn(1) y=d (B-arm): E-classes 3 corner x=7 z=1 t=[637, 151, 376, 79, 187, 1078] m=3 mu=3 m_a=3 min-down-core=15 entry=9 27min=27 Wa-mins=[1, 5] Bwd-mins=[3] not-faithful
+  turn(1) y=9d- (A-arm): E-classes 3 corner x=9 z=5 t=[115, 61, 79, 376, 754, 592] m=5 mu=5 m_a=5 min-down-core=7 entry=45 27min=135 Wa-mins=[1, 3] Bwd-mins=[5] not-faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=7 z=1 t=[115, 61, 565, 862, 187, 592] m=3 mu=3 m_a=3 min-down-core=7 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[3] not-faithful
+== world 191: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(139) y=d (B-arm): E-classes 3 corner x=483 z=265 t=[4127, 2642, 31874, 1634, 13190, 5414] m=705 mu=705 m_a=705 min-down-core=705 entry=2385 27min=7155 Wa-mins=[1, 7] Bwd-mins=[705] faithful
+  left(139) y=9d- (A-arm): E-classes 3 corner x=265 z=483 t=[2642, 4127, 1634, 31874, 5414, 13190] m=7 mu=7 m_a=7 min-down-core=1813 entry=7155 27min=7155 Wa-mins=[1, 705] Bwd-mins=[7] not-faithful
+== world 193: {'doors': 2, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 4 corner x=27 z=55 t=[199, 181, 487, 55, 595, 1162] m=3 mu=3 m_a=3 min-down-core=3 entry=729 27min=729 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(26) y=d (B-arm): E-classes 3 corner x=13 z=11 t=[208, 127, 298, 2350, 3349, 271] m=5 mu=5 m_a=5 min-down-core=35 entry=99 27min=297 Wa-mins=[1, 11] Bwd-mins=[5] not-faithful
+  left(26) y=9d- (A-arm): E-classes 3 corner x=11 z=13 t=[127, 208, 2350, 298, 271, 3349] m=11 mu=11 m_a=11 min-down-core=71 entry=297 27min=297 Wa-mins=[1, 5] Bwd-mins=[11] not-faithful
+== world 197: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 199: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(7) y=9d- (A-arm): E-classes 2 corner x=3 z=1 t=[79, 169, 205, 502, 313, 70] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+== world 211: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 223: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(7) y=9d- (A-arm): E-classes 2 corner x=11 z=3 t=[166, 112, 184, 130, 400, 319] m=9 mu=9 m_a=9 min-down-core=25 entry=27 27min=81 Wa-mins=[1] Bwd-mins=[9] not-faithful
+== world 227: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 229: {'doors': 7, 'signs': 7, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 1, 'faithful': 2, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 8 corner x=5 z=15 t=[109, 595, 901, 91, 199, 361] m=5 mu=5 m_a=5 min-down-core=15 entry=135 27min=135 Wa-mins=[1, 23] Bwd-mins=[5, 37, 47, 53] not-faithful
+  left(1) y=d (B-arm): E-classes 8 corner x=5 z=15 t=[190, 397, 1063, 91, 1819, 361] m=5 mu=5 m_a=5 min-down-core=15 entry=135 27min=135 Wa-mins=[1, 23, 53] Bwd-mins=[5, 19, 31, 37, 47] not-faithful
+  left(4) y=d (B-arm): E-classes 7 corner x=17 z=25 t=[163, 424, 1063, 658, 1576, 1090] m=37 mu=37 m_a=37 min-down-core=163 entry=459 27min=459 Wa-mins=[1, 19, 23, 31, 47, 53] Bwd-mins=[37] not-faithful
+  left(4) y=d (B-arm): E-classes 7 corner x=17 z=25 t=[325, 424, 1063, 550, 1576, 685] m=19 mu=37 m_a=19 min-down-core=163 entry=459 27min=459 Wa-mins=[1, 23, 53] Bwd-mins=[19, 31, 37, 47] DROP(m<mu) not-faithful
+  left(5) y=9d- (A-arm): E-classes 6 corner x=21 z=31 t=[370, 163, 658, 550, 1819, 685] m=19 mu=19 m_a=19 min-down-core=47 entry=567 27min=567 Wa-mins=[1, 23, 53] Bwd-mins=[19, 31, 47] not-faithful
+  left(5) y=9d- (A-arm): E-classes 6 corner x=21 z=31 t=[667, 343, 658, 550, 523, 685] m=19 mu=19 m_a=19 min-down-core=127 entry=567 27min=567 Wa-mins=[1, 23, 47, 53] Bwd-mins=[19, 31] not-faithful
+  left(11) y=9d- (A-arm): E-classes 5 corner x=1 z=9 t=[397, 190, 253, 1063, 1981, 928] m=23 mu=23 m_a=23 min-down-core=59 entry=27 27min=27 Wa-mins=[1, 31, 47] Bwd-mins=[23, 53] not-faithful
+  left(13) y=9d- (A-arm): E-classes 4 corner x=7 z=21 t=[109, 370, 901, 1063, 199, 4168] m=53 mu=53 m_a=53 min-down-core=139 entry=189 27min=189 Wa-mins=[1, 31, 47] Bwd-mins=[53] not-faithful
+  left(61) y=d (B-arm): E-classes 3 corner x=341 z=65 t=[865, 127, 496, 415, 11296, 2872] m=31 mu=31 m_a=31 min-down-core=31 entry=585 27min=1755 Wa-mins=[1, 47] Bwd-mins=[31] faithful
+  left(134) y=d (B-arm): E-classes 2 corner x=63 z=23 t=[370, 163, 2359, 6571, 1333, 523] m=47 mu=47 m_a=47 min-down-core=47 entry=207 27min=621 Wa-mins=[1] Bwd-mins=[47] faithful
+== world 233: {'doors': 17, 'signs': 18, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 10, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 5}
+  left(1) y=9d- (A-arm): E-classes 19 corner x=37 z=7 t=[74, 155, 227, 1280, 13322, 200] m=15 mu=15 m_a=15 min-down-core=43 entry=63 27min=189 Wa-mins=[1, 177, 201, 447, 471, 567, 695, 723, 983] Bwd-mins=[15, 1223] not-faithful
+  left(10) y=d (B-arm): E-classes 18 corner x=167 z=145 t=[209, 542, 8435, 1469, 3440, 17291] m=201 mu=201 m_a=201 min-down-core=215 entry=1305 27min=3915 Wa-mins=[1, 177, 447, 471, 567, 647, 711, 723, 927, 983, 1023, 1079, 1223, 1907] Bwd-mins=[201, 1235] not-faithful
+  left(19) y=d (B-arm): E-classes 17 corner x=177 z=79 t=[7319, 2720, 20747, 18695, 42887, 1658] m=711 mu=711 m_a=711 min-down-core=711 entry=711 27min=2133 Wa-mins=[1, 177, 407, 447, 471, 567, 647, 695, 723, 927, 983, 1023, 1079, 1223, 1235, 1907] Bwd-mins=[711] faithful
+  left(23) y=9d- (A-arm): E-classes 16 corner x=21 z=63 t=[9425, 2234, 6167, 8435, 12431, 1334] m=567 mu=567 m_a=567 min-down-core=567 entry=567 27min=567 Wa-mins=[1, 177, 407, 447, 471, 647, 695, 723, 927, 983, 1023, 1079, 1223, 1235] Bwd-mins=[567] faithful
+  left(29) y=d (B-arm): E-classes 15 corner x=171 z=137 t=[10478, 2270, 983, 16427, 3521, 31223] m=983 mu=983 m_a=983 min-down-core=983 entry=1233 27min=3699 Wa-mins=[1, 177, 407, 447, 471, 647, 695, 723, 927, 1023, 1079, 1223, 1235, 1907] Bwd-mins=[983] faithful
+  left(41) y=d (B-arm): E-classes 14 corner x=53 z=177 t=[191, 488, 10055, 470, 4817, 14375] m=177 mu=177 m_a=177 min-down-core=183 entry=1431 27min=1431 Wa-mins=[1, 447, 471, 647, 927, 1023, 1079, 1223] Bwd-mins=[177] not-faithful
+  left(65) y=9d- (A-arm): E-classes 13 corner x=847 z=853 t=[407, 974, 11351, 3953, 17210, 28145] m=407 mu=407 m_a=407 min-down-core=407 entry=22869 27min=22869 Wa-mins=[1, 447, 471, 647, 695, 723, 927, 1023, 1079, 1223, 1235, 1907] Bwd-mins=[407] faithful
+  left(68) y=d (B-arm): E-classes 12 corner x=165 z=313 t=[785, 1514, 2171, 5168, 22070, 35435] m=647 mu=647 m_a=647 min-down-core=647 entry=4455 27min=4455 Wa-mins=[1, 447, 471, 695, 723, 927, 1023, 1079, 1223, 1235, 1907] Bwd-mins=[647] faithful
+  left(78) y=d (B-arm): E-classes 11 corner x=157 z=329 t=[8129, 3773, 2279, 2360, 'inf', 'inf'] m=1023 mu=1023 m_a=1023 min-down-core=1023 entry=4239 27min=4239 Wa-mins=[1, 447, 471, 695, 723, 927, 1079, 1223, 1235, 1907] Bwd-mins=[1023] not-faithful
+  left(177) y=d (B-arm): E-classes 10 corner x=273 z=139 t=[5591, 2810, 12890, 23744, 49853, 2873] m=1223 mu=1223 m_a=1223 min-down-core=1223 entry=1251 27min=3753 Wa-mins=[1, 447, 471, 695, 723, 927, 1079, 1235, 1907] Bwd-mins=[1223] faithful
+  left(187) y=d (B-arm): E-classes 9 corner x=85 z=765 t=[1127, 1829, 5654, 1064, 14456, 'inf'] m=447 mu=447 m_a=447 min-down-core=447 entry=2295 27min=2295 Wa-mins=[1, 471, 695, 723, 927, 1079, 1235, 1907] Bwd-mins=[447] not-faithful
+  left(193) y=d (B-arm): E-classes 8 corner x=133 z=717 t=[5969, 2216, 19991, 1685, 9110, 20936] m=723 mu=723 m_a=723 min-down-core=723 entry=3591 27min=3591 Wa-mins=[1, 471, 695, 927, 1079, 1235, 1907] Bwd-mins=[723] faithful
+  left(193) y=9d- (A-arm): E-classes 8 corner x=99 z=297 t=[4799, 1910, 8759, 1118, 2063, 67511] m=471 mu=471 m_a=471 min-down-core=471 entry=2673 27min=2673 Wa-mins=[1, 695, 723, 927, 1079, 1235, 1907] Bwd-mins=[471] faithful
+  turn(145) y=9d- (A-arm): E-classes 7 corner x=369 z=193 t=[8579, 2486, 1361, 6707, 'inf', 22475] m=1079 mu=1079 m_a=1079 min-down-core=1079 entry=1737 27min=5211 Wa-mins=[1, 471, 695, 927, 1235, 1907] Bwd-mins=[1079] not-faithful
+  left(341) y=d (B-arm): E-classes 6 corner x=455 z=529 t=[695, 1622, 11027, 'inf', 9272, 36488] m=695 mu=695 m_a=695 min-down-core=695 entry=12285 27min=12285 Wa-mins=[1, 471, 927, 1235, 1907] Bwd-mins=[695] not-faithful
+  left(443) y=d (B-arm): E-classes 5 corner x=99 z=297 t=[4799, 1910, 8759, 1118, 2063, 20936] m=471 mu=471 m_a=471 min-down-core=471 entry=2673 27min=2673 Wa-mins=[1, 927, 1235, 1907] Bwd-mins=[471] faithful
+  left(577) y=9d- (A-arm): E-classes 4 corner x=221 z=901 t=[1235, 2837, 43481, 'inf', 15752, 56576] m=1235 mu=1235 m_a=1235 min-down-core=1235 entry=5967 27min=5967 Wa-mins=[1, 927, 1907] Bwd-mins=[1235] not-faithful
+  left(847) y=9d- (A-arm): E-classes 3 corner x=145 z=103 t=[6455, 3296, 9974, 18560, 17291, 2144] m=927 mu=927 m_a=927 min-down-core=927 entry=927 27min=2781 Wa-mins=[1, 1907] Bwd-mins=[927] faithful
+== world 239: {'doors': 2, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(11) y=d (B-arm): E-classes 4 corner x=3 z=1 t=[71, 314, 134, 512, 2267, 80] m=9 mu=9 m_a=7 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(13) y=d (B-arm): E-classes 3 corner x=35 z=63 t=[143, 152, 1511, 215, 890, 1538] m=7 mu=7 m_a=7 min-down-core=41 entry=945 27min=945 Wa-mins=[1, 19] Bwd-mins=[7] not-faithful
+  left(13) y=9d- (A-arm): E-classes 3 corner x=63 z=35 t=[152, 143, 215, 1511, 1538, 890] m=19 mu=19 m_a=19 min-down-core=37 entry=315 27min=945 Wa-mins=[1, 7] Bwd-mins=[19] not-faithful
+== world 241: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 251: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 2 corner x=73 z=97 t=[1145, 2126, 9614, 1406, 1541, 2027] m=597 mu=597 m_a=597 min-down-core=597 entry=1971 27min=1971 Wa-mins=[1] Bwd-mins=[597] faithful
+== world 257: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(74) y=9d- (A-arm): E-classes 3 corner x=91 z=235 t=[683, 1493, 9224, 4067, 1907, 4823] m=635 mu=635 m_a=635 min-down-core=635 entry=2457 27min=2457 Wa-mins=[1, 159] Bwd-mins=[635] faithful
+  left(169) y=d (B-arm): E-classes 2 corner x=117 z=427 t=[575, 890, 3230, 422, 7415, 8711] m=159 mu=159 m_a=159 min-down-core=159 entry=3159 27min=3159 Wa-mins=[1] Bwd-mins=[159] faithful
+== world 263: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(17) y=d (B-arm): E-classes 3 corner x=35 z=13 t=[176, 149, 3191, 2165, 1463, 329] m=11 mu=11 m_a=5 min-down-core=37 entry=117 27min=351 Wa-mins=[1] Bwd-mins=[11] not-faithful
+== world 269: {'doors': 17, 'signs': 21, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 2, 'faithful': 7, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(3) y=d (B-arm): E-classes 18 corner x=41 z=25 t=[1469, 200, 6311, 7283, 7904, 10496] m=59 mu=59 m_a=59 min-down-core=59 entry=225 27min=675 Wa-mins=[1, 3, 7, 13, 21, 27, 51, 63, 99, 111, 117, 123, 159, 165, 213, 237, 431] Bwd-mins=[59] faithful
+  left(3) y=9d- (A-arm): E-classes 18 corner x=15 z=45 t=[1901, 902, 3503, 317, 371, 16895] m=111 mu=111 m_a=111 min-down-core=111 entry=405 27min=405 Wa-mins=[1, 3, 7, 13, 21, 27, 51, 59, 63, 99, 117, 123, 159, 165, 213, 237, 431] Bwd-mins=[111] faithful
+  left(13) y=d (B-arm): E-classes 17 corner x=21 z=41 t=[200, 1253, 2990, 3584, 4907, 4583] m=13 mu=13 m_a=13 min-down-core=527 entry=567 27min=567 Wa-mins=[1, 3, 7, 21, 27, 51, 59, 63, 99, 165, 213, 431] Bwd-mins=[13, 117, 123, 159, 237] not-faithful
+  left(13) y=9d- (A-arm): E-classes 17 corner x=27 z=21 t=[497, 191, 3584, 3395, 614, 3368] m=7 mu=7 m_a=7 min-down-core=55 entry=189 27min=567 Wa-mins=[1, 3, 13, 27, 51, 59, 117, 123, 159, 165, 213, 237, 431] Bwd-mins=[7, 21, 63, 99] not-faithful
+  left(14) y=d (B-arm): E-classes 16 corner x=45 z=3 t=[902, 272, 317, 2531, 6203, 128] m=3 mu=27 m_a=3 min-down-core=27 entry=27 27min=81 Wa-mins=[1, 7, 21, 59, 99, 117, 123, 159, 165, 213, 237] Bwd-mins=[3, 27, 51, 431] DROP(m<mu) not-faithful
+  left(15) y=d (B-arm): E-classes 15 corner x=49 z=193 t=[515, 416, 155, 344, 7256, 7499] m=117 mu=123 m_a=117 min-down-core=123 entry=351 27min=1323 Wa-mins=[1, 3, 7, 21, 51, 59, 63, 99, 165, 213, 237, 431] Bwd-mins=[117, 123] DROP(m<mu) not-faithful
+  left(15) y=9d- (A-arm): E-classes 15 corner x=27 z=41 t=[200, 191, 344, 155, 614, 3368] m=7 mu=7 m_a=7 min-down-core=39 entry=189 27min=729 Wa-mins=[1, 3, 51, 59, 117, 123, 165] Bwd-mins=[7, 21, 63, 99, 237] not-faithful
+  left(22) y=d (B-arm): E-classes 14 corner x=27 z=41 t=[200, 191, 2990, 4070, 614, 3368] m=7 mu=7 m_a=7 min-down-core=55 entry=189 27min=729 Wa-mins=[1, 3, 51, 59, 165, 431] Bwd-mins=[7, 21, 63, 99, 117, 159, 237] not-faithful
+  left(22) y=9d- (A-arm): E-classes 14 corner x=45 z=17 t=[902, 272, 4043, 3719, 9200, 5555] m=51 mu=51 m_a=51 min-down-core=91 entry=153 27min=459 Wa-mins=[1, 3, 7, 21, 59, 63, 99, 117, 159, 165, 213, 237, 431] Bwd-mins=[51] not-faithful
+  left(23) y=9d- (A-arm): E-classes 13 corner x=9 z=27 t=[191, 497, 2747, 4799, 3368, 614] m=165 mu=165 m_a=165 min-down-core=191 entry=243 27min=243 Wa-mins=[1, 3, 7, 21, 59, 63, 99, 117, 159, 213, 237, 431] Bwd-mins=[165] not-faithful
+  left(29) y=d (B-arm): E-classes 11 corner x=15 z=17 t=[497, 191, 2990, 317, 371, 3368] m=7 mu=7 m_a=7 min-down-core=55 entry=189 27min=405 Wa-mins=[1, 3, 213, 431] Bwd-mins=[7, 21, 63, 99, 117, 159, 237] not-faithful
+  left(32) y=d (B-arm): E-classes 11 corner x=15 z=25 t=[1469, 200, 3503, 317, 371, 10496] m=59 mu=59 m_a=59 min-down-core=59 entry=405 27min=405 Wa-mins=[1, 3, 21, 63, 99, 117, 159, 213, 237, 431] Bwd-mins=[59] faithful
+  left(37) y=9d- (A-arm): E-classes 10 corner x=87 z=257 t=[245, 632, 5285, 1775, 1829, 5393] m=237 mu=237 m_a=237 min-down-core=251 entry=2349 27min=2349 Wa-mins=[1, 3, 21, 63, 99, 117, 159, 213, 431] Bwd-mins=[237] not-faithful
+  left(38) y=9d- (A-arm): E-classes 9 corner x=17 z=1 t=[2027, 2171, 317, 2099, 6203, 5879] m=3 mu=3 m_a=3 min-down-core=903 entry=9 27min=27 Wa-mins=[1, 21, 63, 99, 117, 159, 213, 431] Bwd-mins=[3] not-faithful
+  left(43) y=d (B-arm): E-classes 8 corner x=23 z=11 t=[3539, 704, 2774, 3071, 533, 290] m=99 mu=99 m_a=99 min-down-core=99 entry=99 27min=297 Wa-mins=[1, 21, 63, 117, 159, 213, 431] Bwd-mins=[99] faithful
+  left(97) y=d (B-arm): E-classes 7 corner x=301 z=175 t=[5762, 1037, 2207, 2855, 19001, 3611] m=431 mu=431 m_a=431 min-down-core=431 entry=1575 27min=4725 Wa-mins=[1, 21, 63, 117, 159, 213] Bwd-mins=[431] faithful
+  left(137) y=9d- (A-arm): E-classes 6 corner x=409 z=7 t=[3944, 2891, 2261, 3395, 18677, 209] m=63 mu=63 m_a=63 min-down-core=63 entry=63 27min=189 Wa-mins=[1, 21, 117, 159, 213] Bwd-mins=[63] faithful
+  left(147) y=d (B-arm): E-classes 5 corner x=125 z=77 t=[2117, 848, 587, 425, 39251, 7661] m=159 mu=159 m_a=159 min-down-core=159 entry=693 27min=2079 Wa-mins=[1, 21, 117, 213] Bwd-mins=[159] faithful
+  left(159) y=9d- (A-arm): E-classes 4 corner x=33 z=297 t=[83, 2387, 1046, 2261, 5312, 16976] m=21 mu=21 m_a=21 min-down-core=975 entry=891 27min=891 Wa-mins=[1, 117, 213] Bwd-mins=[21] not-faithful
+  left(277) y=9d- (A-arm): E-classes 3 corner x=53 z=13 t=[2819, 416, 155, 4691, 11792, 3287] m=117 mu=117 m_a=117 min-down-core=155 entry=117 27min=351 Wa-mins=[1, 213] Bwd-mins=[117] not-faithful
+  left(922) y=d (B-arm): E-classes 2 corner x=31 z=93 t=[227, 578, 3557, 11927, 695, 15275] m=213 mu=213 m_a=213 min-down-core=227 entry=837 27min=837 Wa-mins=[1] Bwd-mins=[213] not-faithful
+== world 271: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 277: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 281: {'doors': 6, 'signs': 11, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 2, 'faithful': 9, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(11) y=d (B-arm): E-classes 6 corner x=3 z=9 t=[149, 248, 185, 104, 131, 1427] m=15 mu=15 m_a=15 min-down-core=15 entry=81 27min=81 Wa-mins=[1, 3, 5, 25] Bwd-mins=[15, 17] faithful
+  left(11) y=d (B-arm): E-classes 6 corner x=3 z=9 t=[167, 365, 185, 104, 131, 698] m=15 mu=15 m_a=15 min-down-core=15 entry=81 27min=81 Wa-mins=[1, 3, 5, 17, 25] Bwd-mins=[15] faithful
+  left(11) y=9d- (A-arm): E-classes 6 corner x=5 z=27 t=[248, 149, 1805, 185, 3371, 617] m=25 mu=25 m_a=25 min-down-core=35 entry=135 27min=135 Wa-mins=[1, 3, 5, 15, 17] Bwd-mins=[25] not-faithful
+  left(11) y=9d- (A-arm): E-classes 6 corner x=5 z=27 t=[437, 257, 1805, 185, 698, 617] m=17 mu=25 m_a=17 min-down-core=51 entry=135 27min=135 Wa-mins=[1, 3, 5, 15] Bwd-mins=[17, 25] DROP(m<mu) not-faithful
+  left(13) y=d (B-arm): E-classes 5 corner x=25 z=33 t=[545, 473, 563, 77, 1913, 1589] m=3 mu=3 m_a=3 min-down-core=3 entry=675 27min=675 Wa-mins=[1, 5, 15, 17] Bwd-mins=[3] faithful
+  left(13) y=9d- (A-arm): E-classes 5 corner x=1 z=25 t=[473, 977, 968, 887, 1589, 1022] m=5 mu=5 m_a=5 min-down-core=363 entry=27 27min=27 Wa-mins=[1, 3] Bwd-mins=[5, 15, 17] not-faithful
+  left(17) y=d (B-arm): E-classes 5 corner x=5 z=25 t=[113, 149, 239, 887, 1589, 617] m=23 mu=23 m_a=23 min-down-core=35 entry=135 27min=135 Wa-mins=[1, 3, 15, 17] Bwd-mins=[23] not-faithful
+  left(17) y=d (B-arm): E-classes 5 corner x=5 z=25 t=[113, 257, 239, 887, 698, 617] m=17 mu=23 m_a=17 min-down-core=83 entry=135 27min=135 Wa-mins=[1, 3, 15] Bwd-mins=[17, 23] DROP(m<mu) not-faithful
+  left(17) y=9d- (A-arm): E-classes 5 corner x=3 z=9 t=[149, 113, 1211, 104, 131, 2480] m=15 mu=15 m_a=15 min-down-core=15 entry=81 27min=81 Wa-mins=[1, 3, 23] Bwd-mins=[15, 17] faithful
+  left(17) y=9d- (A-arm): E-classes 5 corner x=3 z=9 t=[167, 113, 1211, 104, 131, 698] m=15 mu=15 m_a=15 min-down-core=15 entry=81 27min=81 Wa-mins=[1, 3, 17, 23] Bwd-mins=[15] faithful
+  left(20) y=d (B-arm): E-classes 4 corner x=31 z=13 t=[149, 248, 2507, 3641, 698, 779] m=17 mu=17 m_a=17 min-down-core=79 entry=117 27min=351 Wa-mins=[1, 3, 15] Bwd-mins=[17] not-faithful
+  left(20) y=9d- (A-arm): E-classes 4 corner x=1 z=29 t=[248, 149, 563, 77, 779, 698] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1, 17] Bwd-mins=[3, 15] faithful
+  left(23) y=d (B-arm): E-classes 3 corner x=3 z=25 t=[167, 149, 968, 104, 131, 698] m=15 mu=15 m_a=15 min-down-core=15 entry=81 27min=81 Wa-mins=[1, 3] Bwd-mins=[15] faithful
+  left(23) y=9d- (A-arm): E-classes 3 corner x=1 z=3 t=[149, 167, 104, 77, 698, 131] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1, 15] Bwd-mins=[3] faithful
+  left(29) y=9d- (A-arm): E-classes 2 corner x=1 z=29 t=[545, 1256, 563, 77, 1832, 1022] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+== world 283: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(7) y=d (B-arm): E-classes 3 corner x=315 z=139 t=[298, 163, 1009, 6355, 14995, 17911] m=5 mu=5 m_a=5 min-down-core=41 entry=1251 27min=3753 Wa-mins=[1, 453] Bwd-mins=[5] not-faithful
+  left(121) y=d (B-arm): E-classes 2 corner x=73 z=219 t=[1189, 1918, 7678, 1090, 1549, 22771] m=453 mu=453 m_a=453 min-down-core=453 entry=1971 27min=1971 Wa-mins=[1] Bwd-mins=[453] faithful
+== world 293: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 307: {'doors': 4, 'signs': 7, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 7 corner x=9 z=19 t=[295, 250, 205, 1933, 259, 8602] m=35 mu=35 m_a=5 min-down-core=77 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[35] not-faithful
+  left(5) y=d (B-arm): E-classes 6 corner x=53 z=39 t=[160, 565, 367, 151, 1150, 1069] m=5 mu=5 m_a=5 min-down-core=33 entry=351 27min=1053 Wa-mins=[1, 13] Bwd-mins=[5] not-faithful
+  left(5) y=9d- (A-arm): E-classes 6 corner x=39 z=53 t=[565, 160, 151, 367, 1069, 1150] m=13 mu=13 m_a=7 min-down-core=37 entry=1053 27min=1053 Wa-mins=[1, 5] Bwd-mins=[13] not-faithful
+  left(23) y=d (B-arm): E-classes 5 corner x=29 z=71 t=[736, 493, 286, 475, 664, 7144] m=7 mu=7 m_a=5 min-down-core=177 entry=783 27min=783 Wa-mins=[1, 93] Bwd-mins=[7, 75] not-faithful
+  left(23) y=9d- (A-arm): E-classes 5 corner x=71 z=29 t=[493, 736, 475, 286, 7144, 664] m=93 mu=93 m_a=5 min-down-core=93 entry=261 27min=783 Wa-mins=[1, 7, 75] Bwd-mins=[93] not-faithful
+  left(31) y=d (B-arm): E-classes 4 corner x=41 z=55 t=[376, 133, 3634, 1771, 907, 5281] m=7 mu=7 m_a=5 min-down-core=25 entry=1107 27min=1107 Wa-mins=[1, 75] Bwd-mins=[7] not-faithful
+  left(31) y=9d- (A-arm): E-classes 4 corner x=55 z=41 t=[133, 376, 1771, 3634, 5281, 907] m=75 mu=75 m_a=5 min-down-core=133 entry=369 27min=1107 Wa-mins=[1, 7] Bwd-mins=[75] not-faithful
+== world 311: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 313: {'doors': 2, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(17) y=d (B-arm): E-classes 4 corner x=37 z=43 t=[967, 1498, 3838, 328, 3865, 949] m=7 mu=7 m_a=7 min-down-core=111 entry=999 27min=999 Wa-mins=[1, 5, 11] Bwd-mins=[7] not-faithful
+  left(17) y=9d- (A-arm): E-classes 4 corner x=43 z=37 t=[1498, 967, 328, 3838, 949, 3865] m=5 mu=5 m_a=5 min-down-core=395 entry=333 27min=999 Wa-mins=[1, 7, 11] Bwd-mins=[5] not-faithful
+  left(137) y=d (B-arm): E-classes 3 corner x=3 z=9 t=[346, 103, 1408, 3163, 139, 5647] m=11 mu=11 m_a=5 min-down-core=11 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[11] not-faithful
+== world 317: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=d (B-arm): E-classes 2 corner x=37 z=11 t=[581, 149, 248, 329, 869, 302] m=31 mu=31 m_a=31 min-down-core=31 entry=99 27min=297 Wa-mins=[1] Bwd-mins=[31] faithful
+== world 331: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(11) y=d (B-arm): E-classes 2 corner x=27 z=9 t=[85, 202, 130, 319, 913, 265] m=3 mu=3 m_a=3 min-down-core=53 entry=81 27min=243 Wa-mins=[1] Bwd-mins=[3] not-faithful
+== world 337: {'doors': 6, 'signs': 8, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 1, 'faithful': 2, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(7) y=d (B-arm): E-classes 8 corner x=21 z=63 t=[856, 325, 6409, 91, 3466, 1360] m=3 mu=3 m_a=3 min-down-core=3 entry=567 27min=567 Wa-mins=[1, 9, 13, 27, 39] Bwd-mins=[3] faithful
+  left(7) y=9d- (A-arm): E-classes 8 corner x=9 z=27 t=[208, 838, 901, 334, 1603, 631] m=13 mu=13 m_a=5 min-down-core=111 entry=243 27min=243 Wa-mins=[1, 3, 9, 27, 39] Bwd-mins=[13] not-faithful
+  left(13) y=d (B-arm): E-classes 7 corner x=9 z=27 t=[208, 325, 901, 91, 1603, 631] m=3 mu=3 m_a=3 min-down-core=3 entry=243 27min=243 Wa-mins=[1, 9, 27, 39] Bwd-mins=[3] faithful
+  left(23) y=d (B-arm): E-classes 6 corner x=11 z=5 t=[2269, 217, 577, 3439, 307, 1765] m=15 mu=15 m_a=15 min-down-core=59 entry=45 27min=135 Wa-mins=[1, 5, 9, 27, 39] Bwd-mins=[15] not-faithful
+  left(23) y=9d- (A-arm): E-classes 6 corner x=5 z=11 t=[217, 2269, 3439, 577, 1765, 307] m=5 mu=5 m_a=5 min-down-core=99 entry=135 27min=135 Wa-mins=[1, 9, 15, 27, 39] Bwd-mins=[5] not-faithful
+  left(37) y=d (B-arm): E-classes 5 corner x=49 z=13 t=[1018, 208, 3520, 3763, 3223, 5167] m=39 mu=39 m_a=5 min-down-core=55 entry=117 27min=351 Wa-mins=[1, 9, 27] Bwd-mins=[39] not-faithful
+  left(43) y=9d- (A-arm): E-classes 4 corner x=85 z=3 t=[2377, 721, 91, 2035, 6544, 145] m=9 mu=27 m_a=5 min-down-core=27 entry=27 27min=81 Wa-mins=[1] Bwd-mins=[9, 27] DROP(m<mu) not-faithful
+  left(79) y=d (B-arm): E-classes 3 corner x=237 z=1 t=[2377, 433, 91, 2143, 8407, 2170] m=9 mu=9 m_a=5 min-down-core=155 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+== world 347: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(11) y=9d- (A-arm): E-classes 2 corner x=3 z=13 t=[143, 98, 296, 377, 755, 350] m=5 mu=5 m_a=5 min-down-core=5 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[5] faithful
+== world 349: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(25) y=d (B-arm): E-classes 2 corner x=7 z=9 t=[112, 103, 769, 256, 229, 391] m=3 mu=3 m_a=3 min-down-core=7 entry=189 27min=189 Wa-mins=[1] Bwd-mins=[3] not-faithful
+== world 353: {'doors': 4, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=9d- (A-arm): E-classes 5 corner x=15 z=13 t=[221, 248, 365, 95, 392, 473] m=3 mu=3 m_a=3 min-down-core=3 entry=117 27min=351 Wa-mins=[1, 9, 25] Bwd-mins=[3, 71] faithful
+  left(7) y=d (B-arm): E-classes 4 corner x=3 z=9 t=[275, 185, 851, 3443, 149, 2093] m=25 mu=25 m_a=25 min-down-core=43 entry=81 27min=81 Wa-mins=[1, 9, 71] Bwd-mins=[25] not-faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=41 z=1 t=[329, 302, 95, 203, 959, 3146] m=9 mu=9 m_a=9 min-down-core=51 entry=9 27min=27 Wa-mins=[1, 71] Bwd-mins=[9] not-faithful
+  turn(38) y=9d- (A-arm): E-classes 2 corner x=53 z=29 t=[167, 248, 3416, 986, 6062, 1688] m=71 mu=71 m_a=71 min-down-core=71 entry=261 27min=783 Wa-mins=[1] Bwd-mins=[71] faithful
+== world 359: {'doors': 9, 'signs': 15, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 1, 'faithful': 2, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 11 corner x=9 z=3 t=[281, 128, 1757, 461, 272, 1811] m=9 mu=9 m_a=7 min-down-core=17 entry=27 27min=81 Wa-mins=[1, 135] Bwd-mins=[9] not-faithful
+  left(10) y=d (B-arm): E-classes 10 corner x=5 z=15 t=[2873, 614, 3053, 1757, 191, 6833] m=135 mu=135 m_a=7 min-down-core=233 entry=135 27min=135 Wa-mins=[1, 33] Bwd-mins=[135] not-faithful
+  left(13) y=d (B-arm): E-classes 9 corner x=43 z=7 t=[344, 119, 137, 1919, 1325, 2864] m=13 mu=13 m_a=13 min-down-core=13 entry=63 27min=189 Wa-mins=[1, 7, 33] Bwd-mins=[13, 57, 89, 93, 105] faithful
+  left(13) y=9d- (A-arm): E-classes 9 corner x=7 z=43 t=[119, 344, 1919, 137, 2864, 1325] m=7 mu=7 m_a=7 min-down-core=21 entry=189 27min=189 Wa-mins=[1, 13, 33, 57, 89, 93, 105] Bwd-mins=[7] not-faithful
+  left(31) y=d (B-arm): E-classes 8 corner x=13 z=63 t=[416, 1073, 893, 1433, 353, 5537] m=7 mu=57 m_a=7 min-down-core=437 entry=351 27min=351 Wa-mins=[1, 33, 89] Bwd-mins=[7, 57, 93, 105, 231] DROP(m<mu) not-faithful
+  left(31) y=9d- (A-arm): E-classes 8 corner x=63 z=13 t=[1073, 416, 1433, 893, 5537, 353] m=89 mu=89 m_a=89 min-down-core=117 entry=117 27min=351 Wa-mins=[1, 7, 33, 57, 93, 105, 231] Bwd-mins=[89] not-faithful
+  left(38) y=d (B-arm): E-classes 7 corner x=83 z=323 t=[263, 776, 2351, 2081, 11288, 7319] m=231 mu=231 m_a=231 min-down-core=305 entry=2241 27min=2241 Wa-mins=[1, 7, 33, 57, 93, 105] Bwd-mins=[231] not-faithful
+  left(38) y=9d- (A-arm): E-classes 7 corner x=323 z=83 t=[776, 263, 2081, 2351, 7319, 11288] m=7 mu=7 m_a=7 min-down-core=77 entry=261 27min=2241 Wa-mins=[1, 33, 231] Bwd-mins=[7, 57, 93, 105] not-faithful
+  left(47) y=9d- (A-arm): E-classes 6 corner x=79 z=11 t=[767, 182, 3377, 623, 4646, 4889] m=33 mu=33 m_a=7 min-down-core=41 entry=99 27min=297 Wa-mins=[1] Bwd-mins=[33] not-faithful
+  left(52) y=d (B-arm): E-classes 5 corner x=19 z=63 t=[335, 1073, 4214, 1271, 2864, 5537] m=7 mu=7 m_a=7 min-down-core=437 entry=513 27min=513 Wa-mins=[1, 57] Bwd-mins=[7, 93, 105] not-faithful
+  left(52) y=9d- (A-arm): E-classes 5 corner x=63 z=19 t=[1073, 335, 1271, 4214, 5537, 2864] m=57 mu=57 m_a=57 min-down-core=109 entry=171 27min=513 Wa-mins=[1, 7, 93, 105] Bwd-mins=[57] not-faithful
+  left(77) y=d (B-arm): E-classes 4 corner x=43 z=31 t=[929, 443, 5024, 2486, 3350, 1163] m=93 mu=93 m_a=93 min-down-core=157 entry=279 27min=837 Wa-mins=[1, 7, 105] Bwd-mins=[93] not-faithful
+  left(77) y=9d- (A-arm): E-classes 4 corner x=31 z=43 t=[443, 929, 2486, 5024, 1163, 3350] m=7 mu=7 m_a=7 min-down-core=373 entry=261 27min=837 Wa-mins=[1, 93] Bwd-mins=[7, 105] not-faithful
+  left(83) y=d (B-arm): E-classes 3 corner x=71 z=29 t=[560, 209, 326, 569, 10235, 677] m=7 mu=7 m_a=7 min-down-core=53 entry=261 27min=783 Wa-mins=[1, 105] Bwd-mins=[7] not-faithful
+  left(83) y=9d- (A-arm): E-classes 3 corner x=29 z=71 t=[209, 560, 569, 326, 677, 10235] m=105 mu=105 m_a=105 min-down-core=105 entry=783 27min=783 Wa-mins=[1, 7] Bwd-mins=[105] faithful
+== world 367: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 373: {'doors': 1, 'signs': 1, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(4) y=d (B-arm): E-classes 2 corner x=1 z=9 t=[109, 217, 667, 127, 397, 478] m=5 mu=5 m_a=5 min-down-core=15 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+== world 379: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(6) y=9d- (A-arm): E-classes 3 corner x=21 z=9 t=[97, 241, 385, 331, 520, 277] m=3 mu=3 m_a=3 min-down-core=65 entry=9 27min=243 Wa-mins=[1] Bwd-mins=[3, 27] not-faithful
+  left(14) y=d (B-arm): E-classes 2 corner x=1 z=9 t=[475, 430, 1762, 1465, 115, 277] m=27 mu=27 m_a=27 min-down-core=81 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[27] not-faithful
+== world 383: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+== world 389: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(2) y=d (B-arm): E-classes 3 corner x=9 z=31 t=[194, 203, 752, 347, 968, 725] m=23 mu=23 m_a=23 min-down-core=47 entry=243 27min=243 Wa-mins=[1, 17] Bwd-mins=[23] not-faithful
+  left(21) y=d (B-arm): E-classes 2 corner x=39 z=17 t=[203, 221, 347, 293, 887, 806] m=17 mu=17 m_a=17 min-down-core=55 entry=153 27min=459 Wa-mins=[1] Bwd-mins=[17] not-faithful
+== world 397: {'doors': 0, 'signs': 0, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}

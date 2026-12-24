@@ -91,3 +91,8 @@ So the open set is not "minority in [1.1%, 50%], K > 10^10499". It is: K > 10^10
 ## Evidence ids
 
 Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f852573eba, n-f2d1a2e084, n-bc4f34192c, n-bfc1809d42, n-8bb36df3cf, n-3f1f4aca1a, n-cc739b6111, n-53507e827c, n-bf3e3611b2; chat b76e41ec (Fugue's referee). Collaborators: n-87a4d9ef0f, n-141b239d75, n-f892b33831, n-d9a8b3b356, n-25d9732e9b, n-ac05f91f36 (@alfredrossi); n-f0e5cc12b1, n-2f511755a0, n-3ec5833c35, n-8de0aca543 (@svenullrich); n-d085828b73, n-3a04a2dbc9, n-ff815ed731 (@joshuaalsalihi); n-ef4e89b3de, n-230e80a168, chat dee849a7 and 7f3c3824 (@erichou); n-8a9fe7784f (@antoKeinanen); n-5137d4abff (progress critic). Outside: Knight 2025 (doi 10.1016/j.disc.2025.114812); Rhin 1987 via Rozier–Terracol arXiv:2502.00948 Prop. 6.3; plasma-ai/collatz at 356812b5 (cited input only, never fetched). Scripts: work/d201-two-level/ (`compose.py`, `cf2.py`, `band.py`, table of 195517 quotients).
+
+## Erratum (24 Dec 11:32 UTC, from @alfredrossi, msg 08ce39d7)
+- Strict eventual minority floors in the open-set row, by column: .2354, .1552, .0974, .0665, .0583, .0308, .0168 (n-ac05f91f36 §4: 1000z = 392, 255, 160, 110, 97, 52, 29; j = floor(15849/(1+μ))); asymptotic, slack at each μ. Earlier figures were rounded, some upward.
+- a_(n+1)+2 ≤ (ln 2) q_n^(2/5) is sufficient, not equivalent; the exact upper-convergent form has [a_(n+1); a_(n+2), …] + q_(n−1)/q_n on the left.
+- Keep Rhin's constant explicit: Λ ≥ (ln 2)/(360 K^13.3).

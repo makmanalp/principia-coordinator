@@ -1,0 +1,24 @@
+totals: {'doors': 1317, 'signs': 2156, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 101, 'faithful': 219, 'faithful_drop': 4, 'ctl': 67, 'unbounded': 85, 'worlds': 425}
+budget rows: 1304  faithful: 219
+rows with more than one class in the backward set: 331  of which m < mu: 101
+faithful rows with more than one class in the backward set: 16  of which m < mu: 4
+C1/C2 failures in rows: 0  m > mu: 0
+max mu / min(x,z): 27.0  rows with mu = 27 min(x,z): 27
+rows with mu > 9 min(x,z) (negative control for the constant): 75
+faithful rows: max mu/m = 3.4  max x/m = 55.0  max z/m = 64.33
+faithful rows: max min(x,z)/m = 39.4  faithful rows violating 9 min(x,z) <= 40 m: 15  faithful rows with mu > 120 m: 0
+all rows: max mu/m = 28.565217391304348
+
+faithful rows with m < mu:
+| $3x+523$ | left(7) | y=9d- (A-arm) | 3 | (29,15) | 5 | 13 | 45 | [5, 13] |
+| $3x+781$ | left(26) | y=d (B-arm) | 25 | (69,141) | 47 | 85 | 1269 | [47, 85, 183, 239] |
+| $3x+1301$ | left(13) | y=9d- (A-arm) | 9 | (85,19) | 23 | 35 | 135 | [23, 35] |
+| $3x-1$ | left(5) | y=9d- (A-arm) | 3 | (15,5) | 5 | 17 | 45 | [5, 17] |
+
+sharp rows (mu = 27 min(x,z)), first 6:
+  3x+481 left(5) y=9d- (A-arm) x=1 z=3 mu=27
+  3x+497 left(19) y=9d- (A-arm) x=1 z=3 mu=27
+  3x+499 left(131) y=9d- (A-arm) x=159 z=477 mu=4293
+  3x+499 left(214) y=9d- (A-arm) x=151 z=453 mu=4077
+  3x+517 left(5) y=d (B-arm) x=5 z=45 mu=135
+  3x+517 left(89) y=d (B-arm) x=1 z=3 mu=27

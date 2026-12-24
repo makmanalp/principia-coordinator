@@ -1,0 +1,330 @@
+== world -1: {'doors': 2, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 1, 'faithful': 2, 'faithful_drop': 1, 'ctl': 0, 'unbounded': 0}
+  left(5) y=9d- (A-arm): E-classes 3 corner x=15 z=5 t=[119, 11, 317, 479, 425, 101] m=5 mu=17 m_a=5 min-down-core=5 entry=45 27min=135 Wa-mins=[1] Bwd-mins=[5, 17] DROP(m<mu) faithful
+  left(17) y=9d- (A-arm): E-classes 2 corner x=11 z=7 t=[38, 11, 47, 209, 1073, 182] m=5 mu=5 m_a=5 min-down-core=5 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] faithful
+== world -5: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(25) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(25) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(85) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(85) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -7: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(35) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(35) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(119) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(119) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -11: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(14) y=9d- (A-arm): E-classes 2 corner x=1 z=9 t=[94, 40, 409, 571, 1840, 625] m=19 mu=19 m_a=19 min-down-core=19 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[19] faithful
+  left(55) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(55) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(187) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(187) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -13: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(65) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(65) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(221) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(221) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -17: {'doors': 4, 'signs': 6, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 3 corner x=9 z=27 t=[250, 88, 1177, 70, 178, 2851] m=33 mu=33 m_a=33 min-down-core=33 entry=243 27min=243 Wa-mins=[1, 73] Bwd-mins=[33] faithful
+  left(31) y=9d- (A-arm): E-classes 2 corner x=7 z=21 t=[538, 160, 3958, 1015, 2203, 421] m=73 mu=73 m_a=73 min-down-core=73 entry=189 27min=189 Wa-mins=[1] Bwd-mins=[73] faithful
+  left(85) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(85) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(289) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(289) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -19: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=d (B-arm): E-classes 2 corner x=9 z=13 t=[227, 146, 83, 110, 2648, 2567] m=51 mu=51 m_a=51 min-down-core=51 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[51] faithful
+  left(95) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(95) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(323) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(323) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -23: {'doors': 10, 'signs': 15, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 8}
+  left(34) y=d (B-arm): E-classes 11 corner x=191 z=337 t=[5770, 2719, 27136, 15310, 3862, 'inf'] m=5 mu=5 m_a=5 min-down-core=1211 entry=5157 27min=5157 Wa-mins=[1, 3, 1719, 2263, 2359, 2451, 2463, 4819] Bwd-mins=[5, 1671, 2367] not-faithful
+  left(34) y=9d- (A-arm): E-classes 11 corner x=337 z=191 t=[2719, 5770, 15310, 27136, 'inf', 3862] m=1719 mu=1719 m_a=1719 min-down-core=1719 entry=1719 27min=5157 Wa-mins=[1, 3, 5, 1671, 2263, 2359, 2367, 2451, 2463] Bwd-mins=[1719] not-faithful
+  left(107) y=d (B-arm): E-classes 10 corner x=195 z=2205 t=[22294, 5608, 17686, 3754, 3943, 'inf'] m=1671 mu=1671 m_a=1671 min-down-core=1671 entry=5265 27min=5265 Wa-mins=[1, 3, 5, 2263, 2359, 2367, 2451, 2463, 4819] Bwd-mins=[1671] not-faithful
+  left(107) y=9d- (A-arm): E-classes 10 corner x=2205 z=195 t=[5608, 22294, 3754, 17686, 'inf', 3943] m=5 mu=5 m_a=5 min-down-core=1755 entry=1755 27min=5265 Wa-mins=[1, 3, 1671, 2263, 2359, 2451, 2463, 4819] Bwd-mins=[5, 2367] not-faithful
+  left(115) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(115) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(191) y=d (B-arm): E-classes 9 corner x=293 z=263 t=[2503, 5626, 36883, 56647, 29944, 5320] m=2367 mu=2367 m_a=2367 min-down-core=2367 entry=2367 27min=7101 Wa-mins=[1, 3, 5, 2263, 2359, 2451, 2463, 4819] Bwd-mins=[2367] faithful
+  left(191) y=9d- (A-arm): E-classes 9 corner x=263 z=293 t=[5626, 2503, 56647, 36883, 5320, 29944] m=5 mu=5 m_a=5 min-down-core=1115 entry=7101 27min=7101 Wa-mins=[1, 3, 2263, 2359, 2367, 2451, 2463, 4819] Bwd-mins=[5] not-faithful
+  left(289) y=d (B-arm): E-classes 8 corner x=945 z=449 t=[8983, 5086, 3025, 13555, 'inf', 14230] m=2263 mu=2263 m_a=5 min-down-core=2263 entry=4041 27min=12123 Wa-mins=[1, 3, 2359, 2451, 2463, 4819] Bwd-mins=[2263] not-faithful
+  left(372) y=9d- (A-arm): E-classes 7 corner x=657 z=1565 t=[2359, 5302, 19873, 59320, 'inf', 39907] m=2359 mu=2359 m_a=5 min-down-core=2359 entry=17739 27min=17739 Wa-mins=[1, 3, 2451, 2463, 4819] Bwd-mins=[2359] not-faithful
+  left(391) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(391) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(956) y=d (B-arm): E-classes 6 corner x=765 z=1821 t=[4879, 6166, 21898, 5509, 58456, 52219] m=2451 mu=2451 m_a=5 min-down-core=2451 entry=20655 27min=20655 Wa-mins=[1, 3, 2463, 4819] Bwd-mins=[2451] not-faithful
+  left(1343) y=9d- (A-arm): E-classes 5 corner x=305 z=915 t=[12295, 6949, 'inf', 5536, 22006, 18523] m=2463 mu=2463 m_a=5 min-down-core=2463 entry=8235 27min=8235 Wa-mins=[1, 3] Bwd-mins=[2463] not-faithful
+  left(1411) y=9d- (A-arm): E-classes 4 corner x=673 z=1427 t=[43210, 10837, 'inf', 30619, 'inf', 28891] m=4819 mu=4819 m_a=5 min-down-core=4819 entry=18171 27min=18171 Wa-mins=[1, 3] Bwd-mins=[4819] not-faithful
+== world -25: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(28) y=d (B-arm): E-classes 2 corner x=11 z=67 t=[113, 194, 797, 203, 1553, 9329] m=89 mu=89 m_a=89 min-down-core=89 entry=297 27min=297 Wa-mins=[1] Bwd-mins=[89] faithful
+  left(125) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(125) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(425) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(425) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -29: {'doors': 4, 'signs': 6, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(2) y=d (B-arm): E-classes 3 corner x=5 z=1 t=[49, 184, 121, 67, 94, 13] m=7 mu=7 m_a=7 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[7, 85] not-faithful
+  left(19) y=9d- (A-arm): E-classes 2 corner x=7 z=47 t=[85, 184, 1417, 2254, 904, 2686] m=85 mu=85 m_a=85 min-down-core=85 entry=189 27min=189 Wa-mins=[1] Bwd-mins=[85] faithful
+  left(145) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(145) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(493) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(493) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -31: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=d (B-arm): E-classes 2 corner x=9 z=7 t=[287, 170, 755, 1241, 1511, 134] m=63 mu=63 m_a=63 min-down-core=63 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[63] faithful
+  left(155) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(155) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(527) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(527) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -35: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(175) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(175) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(595) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(595) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -37: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(185) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(185) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(629) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(629) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -41: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(205) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(205) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(697) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(697) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -43: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(215) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(215) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(731) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(731) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -47: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(235) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(235) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(799) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(799) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -49: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(2) y=d (B-arm): E-classes 2 corner x=3 z=27 t=[242, 134, 1115, 1601, 8432, 2195] m=65 mu=65 m_a=65 min-down-core=65 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[65] faithful
+  left(245) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(245) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(833) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(833) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -53: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(265) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(265) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(901) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(901) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -55: {'doors': 4, 'signs': 7, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(32) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[218, 191, 182, 263, 938, 47] m=13 mu=13 m_a=13 min-down-core=27 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[13] not-faithful
+  left(70) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(70) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(275) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(275) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(935) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(935) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -59: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[1, 1, -8, -8, 127, 127] m=5 mu=5 m_a=5 min-down-core=3 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[1, 1, -8, -8, 370, 127] m=5 mu=5 m_a=5 min-down-core=3 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[1, 1, -8, 397, 127, 127] m=5 mu=5 m_a=5 min-down-core=7 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[1, 1, -8, 397, 370, 127] m=5 mu=5 m_a=5 min-down-core=7 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[91, 1, -8, -8, 127, 127] m=5 mu=5 m_a=5 min-down-core=3 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[91, 1, -8, -8, 370, 127] m=5 mu=5 m_a=5 min-down-core=3 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[91, 1, -8, 397, 127, 127] m=5 mu=5 m_a=5 min-down-core=7 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 2 corner x=19 z=7 t=[91, 1, -8, 397, 370, 127] m=5 mu=5 m_a=5 min-down-core=7 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(295) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(295) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1003) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1003) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -61: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(305) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(305) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1037) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1037) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -65: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(325) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(325) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1105) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1105) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -67: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(335) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(335) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1139) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1139) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -71: {'doors': 2, 'signs': 4, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(355) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(355) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1207) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1207) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -73: {'doors': 3, 'signs': 6, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 8, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, -7, 29, 29, 245, 245] m=7 mu=7 m_a=7 min-down-core=5 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, -7, 29, 29, 326, 245] m=7 mu=7 m_a=7 min-down-core=5 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, -7, 29, 704, 245, 245] m=7 mu=7 m_a=7 min-down-core=5 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, -7, 29, 704, 326, 245] m=7 mu=7 m_a=7 min-down-core=5 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, 11, 29, 29, 245, 245] m=7 mu=7 m_a=7 min-down-core=13 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, 11, 29, 29, 326, 245] m=7 mu=7 m_a=7 min-down-core=13 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, 11, 29, 704, 245, 245] m=7 mu=7 m_a=7 min-down-core=13 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=d (B-arm): E-classes 3 corner x=17 z=7 t=[-7, 11, 29, 704, 326, 245] m=7 mu=7 m_a=7 min-down-core=13 entry=63 27min=189 Wa-mins=[1, 5] Bwd-mins=[7] not-faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[-7, -7, 29, 29, 245, 245] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[-7, -7, 29, 29, 245, 326] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[-7, -7, 704, 29, 245, 245] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[-7, -7, 704, 29, 245, 326] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[11, -7, 29, 29, 245, 245] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[11, -7, 29, 29, 245, 326] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[11, -7, 704, 29, 245, 245] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(11) y=9d- (A-arm): E-classes 3 corner x=7 z=17 t=[11, -7, 704, 29, 245, 326] m=5 mu=5 m_a=5 min-down-core=5 entry=189 27min=189 Wa-mins=[1, 7] Bwd-mins=[5] faithful
+  left(365) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(365) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1241) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1241) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -77: {'doors': 6, 'signs': 9, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 3, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(97) y=d (B-arm): E-classes 4 corner x=135 z=239 t=[397, 874, 11395, 1999, 4456, 11503] m=397 mu=397 m_a=397 min-down-core=397 entry=3645 27min=3645 Wa-mins=[1, 685, 1165] Bwd-mins=[397] faithful
+  left(98) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(98) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(185) y=d (B-arm): E-classes 3 corner x=155 z=465 t=[2557, 2602, 11314, 2944, 28837, 9397] m=1165 mu=1165 m_a=1165 min-down-core=1165 entry=4185 27min=4185 Wa-mins=[1, 685] Bwd-mins=[1165] faithful
+  left(365) y=d (B-arm): E-classes 2 corner x=39 z=101 t=[685, 1522, 4915, 13312, 10693, 2026] m=685 mu=685 m_a=685 min-down-core=685 entry=1053 27min=1053 Wa-mins=[1] Bwd-mins=[685] faithful
+  left(385) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(385) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1309) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1309) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -79: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 5, -13, -13, 203, 203] m=5 mu=5 m_a=5 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 5, -13, -13, 446, 203] m=5 mu=5 m_a=5 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 5, -13, 176, 203, 203] m=5 mu=5 m_a=5 min-down-core=11 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 5, -13, 176, 446, 203] m=5 mu=5 m_a=5 min-down-core=11 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 32, -13, -13, 203, 203] m=5 mu=5 m_a=5 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 32, -13, -13, 446, 203] m=5 mu=5 m_a=5 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 32, -13, 176, 203, 203] m=5 mu=5 m_a=5 min-down-core=23 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=9 z=1 t=[5, 32, -13, 176, 446, 203] m=5 mu=5 m_a=5 min-down-core=23 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(395) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(395) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1343) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1343) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -83: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 8, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 31, -14, -14, 40, 40] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 31, -14, -14, 40, 1741] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 31, 1201, -14, 40, 40] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 31, 1201, -14, 40, 1741] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 49, -14, -14, 40, 40] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 49, -14, -14, 40, 1741] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 49, 1201, -14, 40, 40] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(5) y=d (B-arm): E-classes 2 corner x=3 z=9 t=[31, 49, 1201, -14, 40, 1741] m=3 mu=3 m_a=3 min-down-core=3 entry=81 27min=81 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(415) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(415) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1411) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1411) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -85: {'doors': 5, 'signs': 9, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(5) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(23) y=9d- (A-arm): E-classes 2 corner x=39 z=121 t=[2042, 638, 5723, 1673, 8423, 2429] m=293 mu=293 m_a=293 min-down-core=293 entry=1053 27min=1053 Wa-mins=[1] Bwd-mins=[293] faithful
+  left(155) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(155) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(425) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(425) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1445) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1445) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -89: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(445) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(445) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -91: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(455) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(455) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -95: {'doors': 4, 'signs': 6, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[1, 1, -17, -17, 523, 523] m=9 mu=9 m_a=7 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[1, 1, -17, -17, 1333, 523] m=9 mu=9 m_a=7 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[1, 1, -17, 64, 523, 523] m=9 mu=9 m_a=7 min-down-core=11 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[1, 1, -17, 64, 1333, 523] m=9 mu=9 m_a=7 min-down-core=11 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[127, 1, -17, -17, 523, 523] m=9 mu=9 m_a=7 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[127, 1, -17, -17, 1333, 523] m=9 mu=9 m_a=7 min-down-core=3 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[127, 1, -17, 64, 523, 523] m=9 mu=9 m_a=7 min-down-core=11 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(4) y=d (B-arm): E-classes 4 corner x=9 z=1 t=[127, 1, -17, 64, 1333, 523] m=9 mu=9 m_a=7 min-down-core=11 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[9] not-faithful
+  left(5) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(5) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(149) y=9d- (A-arm): E-classes 3 corner x=117 z=309 t=[919, 1126, 3547, 1117, 4897, 21583] m=507 mu=507 m_a=7 min-down-core=507 entry=3159 27min=3159 Wa-mins=[1] Bwd-mins=[507] not-faithful
+  left(475) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(475) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -97: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(110) y=d (B-arm): E-classes 4 corner x=45 z=41 t=[3866, 1112, 2642, 914, 887, 806] m=369 mu=369 m_a=369 min-down-core=369 entry=369 27min=1107 Wa-mins=[1, 5, 449] Bwd-mins=[369] faithful
+  left(110) y=9d- (A-arm): E-classes 4 corner x=41 z=45 t=[1112, 3866, 914, 2642, 806, 887] m=5 mu=5 m_a=5 min-down-core=405 entry=1107 27min=1107 Wa-mins=[1, 369, 449] Bwd-mins=[5] not-faithful
+  left(124) y=d (B-arm): E-classes 3 corner x=169 z=267 t=[2039, 986, 2885, 995, 3398, 10040] m=449 mu=449 m_a=5 min-down-core=449 entry=4563 27min=4563 Wa-mins=[1] Bwd-mins=[449] not-faithful
+  left(485) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(485) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -101: {'doors': 5, 'signs': 7, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 2, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(7) y=d (B-arm): E-classes 7 corner x=39 z=13 t=[229, 13, 211, 670, 1048, 238] m=5 mu=7 m_a=5 min-down-core=17 entry=27 27min=351 Wa-mins=[1, 3] Bwd-mins=[5, 7, 9, 11, 17] DROP(m<mu) not-faithful
+  left(13) y=d (B-arm): E-classes 6 corner x=9 z=15 t=[229, 13, 535, 346, 157, 1534] m=5 mu=17 m_a=5 min-down-core=17 entry=189 27min=243 Wa-mins=[1, 3, 9] Bwd-mins=[5, 11, 17] DROP(m<mu) not-faithful
+  left(25) y=d (B-arm): E-classes 5 corner x=11 z=33 t=[85, 121, 535, 184, 481, 643] m=5 mu=5 m_a=5 min-down-core=65 entry=297 27min=297 Wa-mins=[1, 3, 9, 11] Bwd-mins=[5] not-faithful
+  left(25) y=9d- (A-arm): E-classes 5 corner x=39 z=7 t=[229, 67, 697, 346, 1615, 805] m=11 mu=11 m_a=11 min-down-core=41 entry=63 27min=189 Wa-mins=[1, 3, 5, 9] Bwd-mins=[11] not-faithful
+  left(31) y=d (B-arm): E-classes 4 corner x=11 z=7 t=[85, 67, 535, 184, 481, 643] m=5 mu=5 m_a=5 min-down-core=41 entry=63 27min=189 Wa-mins=[1, 3, 9] Bwd-mins=[5] not-faithful
+  left(505) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(505) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -103: {'doors': 2, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 8, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, -1, -19, -19, 35, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, -1, -19, -19, 845, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, -1, 170, -19, 35, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, -1, 170, -19, 845, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, 17, -19, -19, 35, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, 17, -19, -19, 845, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, 17, 170, -19, 35, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(1) y=9d- (A-arm): E-classes 2 corner x=1 z=3 t=[-1, 17, 170, -19, 845, 35] m=3 mu=3 m_a=3 min-down-core=3 entry=27 27min=27 Wa-mins=[1] Bwd-mins=[3] faithful
+  left(515) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(515) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -107: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(535) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(535) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -109: {'doors': 1, 'signs': 2, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(545) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(545) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -113: {'doors': 2, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(26) y=d (B-arm): E-classes 2 corner x=123 z=193 t=[1063, 1702, 8065, 4501, 12304, 3880] m=769 mu=769 m_a=769 min-down-core=769 entry=3321 27min=3321 Wa-mins=[1] Bwd-mins=[769] faithful
+  left(565) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(565) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -115: {'doors': 8, 'signs': 15, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 3, 'unbounded': 0}
+  left(13) y=d (B-arm): E-classes 5 corner x=9 z=141 t=[1958, 338, 1382, 302, 923, 4649] m=147 mu=147 m_a=7 min-down-core=147 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[147] not-faithful
+  left(22) y=d (B-arm): E-classes 4 corner x=129 z=17 t=[536, 1454, 4352, 1949, 8456, 6917] m=7 mu=7 m_a=7 min-down-core=659 entry=153 27min=459 Wa-mins=[1, 251] Bwd-mins=[7, 227] not-faithful
+  left(22) y=9d- (A-arm): E-classes 4 corner x=17 z=129 t=[1454, 536, 1949, 4352, 6917, 8456] m=251 mu=251 m_a=251 min-down-core=251 entry=459 27min=459 Wa-mins=[1, 7, 227] Bwd-mins=[251] faithful
+  left(107) y=d (B-arm): E-classes 3 corner x=21 z=63 t=[1238, 482, 9698, 2597, 2219, 1247] m=227 mu=227 m_a=227 min-down-core=227 entry=567 27min=567 Wa-mins=[1, 7] Bwd-mins=[227] faithful
+  left(107) y=9d- (A-arm): E-classes 3 corner x=63 z=21 t=[482, 1238, 2597, 9698, 1247, 2219] m=7 mu=7 m_a=7 min-down-core=563 entry=189 27min=567 Wa-mins=[1, 227] Bwd-mins=[7] not-faithful
+  left(170) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(170) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(535) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(535) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(575) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(575) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(955) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(955) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1445) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(1445) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -119: {'doors': 6, 'signs': 10, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 1, 'faithful_drop': 0, 'ctl': 1, 'unbounded': 0}
+  left(6) y=d (B-arm): E-classes 5 corner x=1 z=3 t=[310, 256, 1354, 328, 598, 31] m=25 mu=25 m_a=11 min-down-core=27 entry=27 27min=27 Wa-mins=[1, 247] Bwd-mins=[25] not-faithful
+  left(7) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(7) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(13) y=d (B-arm): E-classes 4 corner x=37 z=29 t=[22, 184, 571, 1840, 760, 2218] m=11 mu=11 m_a=11 min-down-core=95 entry=261 27min=783 Wa-mins=[1, 23, 247] Bwd-mins=[11] not-faithful
+  left(13) y=9d- (A-arm): E-classes 4 corner x=29 z=37 t=[184, 22, 1840, 571, 2218, 760] m=23 mu=23 m_a=23 min-down-core=23 entry=783 27min=783 Wa-mins=[1, 11, 247] Bwd-mins=[23] faithful
+  left(45) y=d (B-arm): E-classes 3 corner x=81 z=41 t=[1075, 526, 247, 5674, 4810, 3595] m=247 mu=247 m_a=11 min-down-core=247 entry=369 27min=1107 Wa-mins=[1] Bwd-mins=[247] not-faithful
+  left(217) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(217) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(595) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(595) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -121: {'doors': 5, 'signs': 7, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 2, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[-1, -1, 17, 17, -10, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[-1, -1, 17, 17, 800, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[-1, -1, 17, 503, -10, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[-1, -1, 17, 503, 800, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[89, -1, 17, 17, -10, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[89, -1, 17, 17, 800, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[89, -1, 17, 503, -10, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(2) y=d (B-arm): E-classes 4 corner x=23 z=1 t=[89, -1, 17, 503, 800, -10] m=5 mu=5 m_a=5 min-down-core=9 entry=9 27min=27 Wa-mins=[1] Bwd-mins=[5] not-faithful
+  left(31) y=d (B-arm): E-classes 3 corner x=415 z=317 t=[2429, 2411, 10817, 3095, 11654, 6389] m=1085 mu=1085 m_a=1085 min-down-core=1085 entry=2853 27min=8559 Wa-mins=[1, 777] Bwd-mins=[1085] faithful
+  left(115) y=9d- (A-arm): E-classes 2 corner x=123 z=447 t=[3455, 2456, 11222, 1718, 7199, 31337] m=777 mu=777 m_a=777 min-down-core=777 entry=3321 27min=3321 Wa-mins=[1] Bwd-mins=[777] faithful
+  left(154) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(154) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(605) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(605) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -125: {'doors': 3, 'signs': 5, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, -2, 97, 97, 151, 151] m=31 mu=31 m_a=31 min-down-core=13 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, -2, 97, 97, 151, 3229] m=31 mu=31 m_a=31 min-down-core=13 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, -2, 97, 1177, 151, 151] m=31 mu=31 m_a=31 min-down-core=13 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, -2, 97, 1177, 151, 3229] m=31 mu=31 m_a=31 min-down-core=13 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, 61, 97, 97, 151, 151] m=31 mu=31 m_a=31 min-down-core=41 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, 61, 97, 97, 151, 3229] m=31 mu=31 m_a=31 min-down-core=41 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, 61, 97, 1177, 151, 151] m=31 mu=31 m_a=31 min-down-core=41 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(13) y=d (B-arm): E-classes 2 corner x=9 z=19 t=[-2, 61, 97, 1177, 151, 3229] m=31 mu=31 m_a=31 min-down-core=41 entry=243 27min=243 Wa-mins=[1] Bwd-mins=[31] not-faithful
+  left(140) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(140) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+  left(625) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(625) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
+== world -127: {'doors': 2, 'signs': 3, 'c1': 0, 'c2': 0, 'c3': 0, 'drop': 0, 'faithful': 0, 'faithful_drop': 0, 'ctl': 0, 'unbounded': 0}
+  left(5) y=d (B-arm): E-classes 2 corner x=9 z=7 t=[47, 38, 56, 326, 191, 110] m=7 mu=7 m_a=7 min-down-core=31 entry=63 27min=189 Wa-mins=[1] Bwd-mins=[7] not-faithful
+  left(635) y=d (B-arm): y reached at price 0 or never within LIMIT; skipped
+  left(635) y=9d- (A-arm): y reached at price 0 or never within LIMIT; skipped
