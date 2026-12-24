@@ -1,0 +1,9 @@
+forward formula F_w = (3^n x + d N_w)/2^s: True
+C7 d=29 q=5: sum_y|L^d f| == sum_y|L^1 f_d| for n<=3, n<=s<=4n: True
+C7 d=29 q=7: sum_y|L^d f| == sum_y|L^1 f_d| for n<=3, n<=s<=4n: True
+C7 d=5 q=7: sum_y|L^d f| == sum_y|L^1 f_d| for n<=3, n<=s<=4n: True
+C7 d=1091 q=5: sum_y|L^d f| == sum_y|L^1 f_d| for n<=3, n<=s<=4n: True
+C7 d=23 q=11: sum_y|L^d f| == sum_y|L^1 f_d| for n<=3, n<=s<=4n: True
+C8 d=5 q=5 (q | d): sum_s avg_y |L f| for n=1..5: ['0.3750', '0.3859', '0.3923', '0.3957', '0.3976']; avg|f| = 0.4000
+C8 d=29 q=29 (q | d): sum_s avg_y |L f| for n=1..5: ['0.0647', '0.0665', '0.0676', '0.0682', '0.0686']; avg|f| = 0.0690
+C8 d=29 q=5 (gcd(q,d)=1): sum_s avg_y |L f| for n=1..5: ['0.3750', '0.3844', '0.3758', '0.3583', '0.3370']; avg|f| = 0.4000

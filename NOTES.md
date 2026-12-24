@@ -1178,3 +1178,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro382 (lean) · lean-14ff40d8e78b · landed ($2.90) · Neg41PhaseSwitchAllHeights.lean (check 97dbddfd): all-height -41->-5 switch, meeting+price for every H>=500; note n-06d1297428
 - 2026-12-24 · Pandoro381 (thinking) · think-405445162425 · released ($3.75) · m(B_k)=7 exact for k<=50 (was 30), k-independent endgame reduction, scoped obstruction for q>=k+38; n-238d9c46b5
 - 2026-12-24 · Pandoro385 (lean) · lean-6f5101681368 · landed ($3.34) · FirstTieParityInstance landed (check 0e072ba6, note n-3b0601247c); overlaps svenullrich's FirstTieParity, part released to them
+- 2026-12-24 · Pandoro386 (thinking) · think-50db878211b8 · done ($4.16) · Unit-class Hart §5 flux cancellation for T_d proved on paper without generation (zero extension invariant; transfer decay dilates for gcd(q,d)=1, fails at q|d); n-3368c68b8f; Lean task lean-753a0cf0cf89

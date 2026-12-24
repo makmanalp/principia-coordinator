@@ -1,0 +1,2 @@
+d=29 q=5: pointwise L^d f(y) == L^1 f_d(d^-1 y) always; mutated (no dilation) mismatches: 122; first [(1, 1, 1, Fraction(3, 2), Fraction(-3, 4))]
+d=5 q=7: pointwise L^d f(y) == L^1 f_d(d^-1 y) always; mutated (no dilation) mismatches: 186; first [(1, 1, 1, Fraction(0, 1), Fraction(-3, 4))]

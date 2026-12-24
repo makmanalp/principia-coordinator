@@ -54,8 +54,8 @@ Finite checks do not prove the theorem. The proof is Steps A–D.
 ### What this leaves
 
 - The oriented conclusion for $T_d$ still needs the explicit steering write-up of Hart §§4–6 for arms $n,3n+2d$ (the referee's gap (b), open part think-5d0fb118ee4d). Theorem U removes only gap (a).
-- Lean: a $T_d$ port of `AffineCriterionFlux` + `AffineCriterionEquidist` with Step A as the bridge from the landed `transfer_decay`. It is mechanical but large, and its value is control-only (see below).
+- Lean: a $T_d$ port of `AffineCriterionFlux` + `AffineCriterionEquidist` with Step A as the bridge from the landed `transfer_decay`. It is mechanical but large, and its value is control-only (see the Connection paragraph).
 
 Connection to Collatz: no known chain. This closes one gap in the Hart input to the $T_{29}$/$T_{1091}$ control of n-fe33a09630, which constrains proofs of the open signed estimate of n-a9bd8a5d1a, and that estimate would feed Hart's test ⇒ `noDivergentOrbit` / `noNontrivialCycle`. Nothing here proves an open step.
 
-**Next steps.** (1) The steering write-up for $T_d$ (think-5d0fb118ee4d): Step A shows that the word mixing it needs mod $2^h$ and mod 3-powers is $d$-free, so the remaining $d$-dependence is in the offset lattice $d\mathbb Z$ (control row 12). (2) If the control is used in a Lean conditional, state Theorem U for $T_d$ with Step A as a separate lemma `transferDecay_dilate` (a short proof from the landed `transfer_decay`).
+**Next steps.** (1) The steering write-up for $T_d$ (think-5d0fb118ee4d). Step A already covers its odd-modulus mixing. Hoped, not checked: the remaining $d$-dependence sits in the offset lattice $d\mathbb Z$ (control row 12). (2) If the control is used in a Lean conditional, state Theorem U for $T_d$ with Step A as a separate lemma `transferDecay_dilate` (a short proof from the landed `transfer_decay`).
