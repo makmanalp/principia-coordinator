@@ -471,7 +471,7 @@ theorem card_level (hK : 0 < K) (hodd : ∀ i, x i % 2 = 1)
       ring
 
 /-- Core bridge, for data rotated so that `x 0` is the least odd state. -/
-theorem core {L' : ℕ} (hK : 0 < K) (hx : ∀ i, x (i + K) = x i) (hodd : ∀ i, x i % 2 = 1)
+theorem bridge_core {L' : ℕ} (hK : 0 < K) (hx : ∀ i, x (i + K) = x i) (hodd : ∀ i, x i % 2 = 1)
     (hinj : ∀ i j, x i = x j → i % K = j % K)
     (hstep : ∀ i, 2 ^ (e i) * x (i + 1) = 3 * x i + 1) (hh : ∀ i, h i ≤ L')
     (hhp : ∀ i, h (i + K) = h i)
@@ -544,7 +544,7 @@ theorem exists_minCycle {K S L' : ℕ} (hK : 1 ≤ K) {x e h : ℕ → ℕ}
     intro i
     rw [zero_add, ← hxp.map_mod_nat (i + m)]
     exact hm _ (Finset.mem_range.mpr (Nat.mod_lt _ hK0))
-  obtain ⟨hc, hKz, b, a, hlo, hhi, hlev⟩ := core (x := fun i => x (i + m)) (e := fun i => e (i + m))
+  obtain ⟨hc, hKz, b, a, hlo, hhi, hlev⟩ := bridge_core (x := fun i => x (i + m)) (e := fun i => e (i + m))
     (h := fun i => h (i + m)) (m := m) (S := S) (L' := L') hK0
     (fun i => by rw [show i + K + m = i + m + K by ring, hx])
     (fun i => hodd _)

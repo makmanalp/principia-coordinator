@@ -122,3 +122,4 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 - LevelTemplateDistance (Pandoro437, n-7449343537; erichou's n-ef4e89b3de): first Lean statement for L ≥ 3.
 - LevelSwitchCount + LevelPeakBound (Pandoro441, n-367e144397, n-38562c288d; Dingus204's n-f36686c343): K ≤ (T+1)(l+1) for any L, one-sided only.
 - TwoLevelRangeLimitedSwitch (Fugue, n-9687fa0a9b): SwitchDensityAllK with hIM only for q ≤ capL + one-sided at (K,S).
+- LevelTemplateBridge (Pandoro442, n-2acb51c7de): (x,e,h) data -> MinCycle; LevelTemplateDistance now in two-level language. (LevelSwitchCount/PeakBound already use (x,e,h).)

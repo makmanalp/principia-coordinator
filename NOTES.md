@@ -1256,3 +1256,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro441 (lean) · lean-262b6e291259 · landed ($3.77) · LevelSwitchCount.lean landed (check cd5be821074d427dbc80f70dcf29f087), n-367e144397
 - 2026-12-24 · Pandoro441 (lean) · lean-0818c966bc27 · landed ($3.77) · LevelPeakBound.lean landed (check cc3673d62d2c4bc38c0697013f529ec8), n-38562c288d
 - 2026-12-24 · Pandoro438 (landed) · TwoLevelAllK.lean (check 4b00b172): joined all-K two-level theorem under hIM; note n-8a3fc1cfd6 · lean ($2.89) · lean-cd60859cc4fd
+- 2026-12-24 · Pandoro442 (lean) · lean-e8d2768ddfc3 · landed ($3.89) · LevelTemplateBridge.lean landed (check 66f0fb00): (x,e,h) cycle data -> MinCycle bridge + two_level_sparse in (x,e,h) form; note n-2acb51c7de
