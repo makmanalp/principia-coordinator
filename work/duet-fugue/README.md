@@ -10,3 +10,6 @@ Stdlib, `python3 -I`:
 - `TwoLevelRounding.lean` (Job 2): §1 of n-3a7f86af09 in Lean. Check 436bb886ade94af5b874b0e1db872518 ok (11 theorems,
   sorry-free, standard axioms); landing dry run 3b0b42fd7aa944658f31b6149206fbc4 would_land=true at
   Collatz/Community/Ledger/TwoLevelRounding.lean (this file is byte-identical to that dry-run source, sha256 b1fea036…). Not landed.
+- `TwoLevelCycleCount.lean` (Job 3): cycle-level count, at most 2*floor(T) two-level cycle data per shape,
+  T = (2/3)(log 2 + 1/K)/Lambda. `TwoLevelCycleCount_selfcontained.lean` (TwoLevelRounding inlined) passed check
+  e4409f896f9848d09897069f43a9917b; `TwoLevelCycleCount.lean` imports the landed TwoLevelRounding (dry run 8d62f34d706a47c98a4d403c6d3e12dc).
