@@ -167,3 +167,12 @@ n-bb947b9173. Digest 3 went out at 10:27 UTC; next digest about 12:30 UTC.
     (sum over e of C_j(z+e) >= 1) only give M_infinity >= each row sum, no divergence without the dichotomy. Rate stays Computed.
     A fresh agent is refereeing the proof (dichotomy + steps 1–5); result to be logged.
     Lean scratch check of the free step refused a second time (6 checks queued on the account).
+23. Referee result for n-bb947b9173 (fresh agent, reading only, (M) taken as given): no gap or error in the dichotomy or
+    in steps 1–5. Expository details it asked for: uniqueness of the stationary law by Letac's principle (backward
+    compositions have real multiplier 3^k/2^n -> 0 and 3-adic multiplier 3^-k -> 0 a.s.); ergodicity of the reverse chain
+    (stationary Markov chain with a unique stationary law, time reversal); g_i(Omega) ⊂ Omega mod null; (M) must hold for
+    negative e as well (it does: all integers). Everything rests on (M), which was not refereed.
+24. Injectivity of the coding (tile7.py, 1500 points): posterior weight of the true first gap given (Y, X) at level k has
+    median 0.965, 0.994, 0.996, 0.999, 0.999, 1.000 for k = 2..12 and P(weight < 0.5) = 0.119 -> 0.035. Points toward an
+    injective coding (pieces mutually singular), slowly. Computed only; the mean is unusable (truncation makes a few ratios
+    exceed 1).
