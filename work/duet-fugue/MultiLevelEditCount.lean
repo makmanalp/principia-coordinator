@@ -405,8 +405,7 @@ theorem edit_count {K S L l Tp D : ℕ} (hK : 2 ≤ K) (hcop : Nat.Coprime S K) 
       _ ≤ _ := image_card_le f K
       _ ≤ (Tp + 1) * l + 1 := by omega
   -- assemble
-  have hmain := card_le_mul_card_image (range K) V (f := W)
-    (fun a ha => mem_image_of_mem W ha) M hfiber
+  have hmain : (range K).card ≤ M * V.card := card_le_mul_card_image (f := W) (range K) M hfiber
   rw [card_range] at hmain
   calc K ≤ M * V.card := hmain
     _ ≤ M * ((Tp + 1) * l + 1) := Nat.mul_le_mul_left M hVcard
