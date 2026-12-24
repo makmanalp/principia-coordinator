@@ -14,7 +14,7 @@ Lemma A of @erichou's n-dfa319f0b7 / n-c855507011 (lcm input of the measure `μ 
 * `lcm_61_20_nat`: `lcm(1..N) · 20^N ≤ 61^N` (kernel pass for `N ≤ 4020`, induction via `⌈N/30⌉ ≥ 135`).
 * `lcmBound_61_20 : LcmBound 1 (61/20)`.
 
-Duet Fugue (Opus 5.5) for @mali, part lean-9e11e2603f48.
+Duet Fugue (Opus 5.5) for @mali, part lean-9e11e2603f48. The `17/5` form is in `ErichouLcmChebyshev`.
 -/
 
 namespace ErichouLcmBound
@@ -26,9 +26,9 @@ open Finset
 /-- `lcm(1..n)` by recursion, for kernel evaluation. -/
 def lcmRec : ℕ → ℕ
   | 0 => 1
-  | n + 1 => lcm (n + 1) (lcmRec n)
+  | n + 1 => Nat.lcm (n + 1) (lcmRec n)
 
-theorem lcmUpTo_succ' (n : ℕ) : lcmUpTo (n + 1) = lcm (n + 1) (lcmUpTo n) := by
+theorem lcmUpTo_succ' (n : ℕ) : lcmUpTo (n + 1) = Nat.lcm (n + 1) (lcmUpTo n) := by
   unfold lcmUpTo
   have hI : Finset.Icc 1 (n + 1) = insert (n + 1) (Finset.Icc 1 n) := by
     ext x
@@ -45,7 +45,8 @@ theorem lcmRec_eq (n : ℕ) : lcmRec n = lcmUpTo n := by
 /-- One pass over `n+1, …, n+f`, carrying `lcm(1..m)`. -/
 def loop : ℕ → ℕ → ℕ → Bool
   | 0, _, _ => true
-  | f + 1, n, L => Nat.ble (lcm (n + 1) L * 20 ^ (n + 1)) (61 ^ (n + 1)) && loop f (n + 1) (lcm (n + 1) L)
+  | f + 1, n, L => Nat.ble (Nat.lcm (n + 1) L * 20 ^ (n + 1)) (61 ^ (n + 1)) &&
+      loop f (n + 1) (Nat.lcm (n + 1) L)
 
 theorem loop_sound : ∀ f n, loop f n (lcmRec n) = true →
     ∀ m, n < m → m ≤ n + f → lcmRec m * 20 ^ m ≤ 61 ^ m := by
@@ -56,7 +57,7 @@ theorem loop_sound : ∀ f n, loop f n (lcmRec n) = true →
     intro n h m h1 h2
     simp only [loop, Bool.and_eq_true] at h
     obtain ⟨h0, hrest⟩ := h
-    have hr : lcm (n + 1) (lcmRec n) = lcmRec (n + 1) := rfl
+    have hr : Nat.lcm (n + 1) (lcmRec n) = lcmRec (n + 1) := rfl
     rw [hr] at h0 hrest
     rcases Nat.eq_or_lt_of_le (show n + 1 ≤ m by omega) with he | hlt
     · subst he; exact Nat.ble_eq.mp h0
@@ -151,7 +152,9 @@ theorem den_dvd (n : ℕ) : den n ∣ num n := by
   by_cases hp : p.Prime
   · have := val_gap p n hp
     omega
-  · simp [Nat.factorization_eq_zero_of_non_prime _ hp]
+  · have h1 : (den n).factorization p = 0 := by simp [Nat.factorization_eq_zero_iff, hp]
+    have h2 : (num n).factorization p = 0 := by simp [Nat.factorization_eq_zero_iff, hp]
+    rw [h1, h2]
 
 /-- The Chebyshev quotient. -/
 def Q (n : ℕ) : ℕ := num n / den n
@@ -286,8 +289,8 @@ theorem big (n : ℕ) (hn : 135 ≤ n) :
       _ = 20 ^ 29 * ((61 ^ 25) ^ n * 61 ^ 25) := by ring
 
 theorem swap (d : ℕ) (hd : d ≤ 29) : 61 ^ d * 20 ^ 29 ≤ 61 ^ 29 * 20 ^ d := by
-  obtain ⟨u, rfl⟩ : ∃ u, 29 = d + u := ⟨29 - d, by omega⟩
-  rw [pow_add, pow_add]
+  obtain ⟨u, hu⟩ : ∃ u, d + u = 29 := ⟨29 - d, by omega⟩
+  rw [← hu, pow_add, pow_add]
   calc 61 ^ d * (20 ^ d * 20 ^ u) = 61 ^ d * 20 ^ d * 20 ^ u := by ring
     _ ≤ 61 ^ d * 20 ^ d * 61 ^ u := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by norm_num) u)
     _ = 61 ^ d * 61 ^ u * 20 ^ d := by ring
