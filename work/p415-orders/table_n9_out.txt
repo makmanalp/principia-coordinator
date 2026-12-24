@@ -1,0 +1,7 @@
+n=9 m=1 M=9 beta_m=29 m*beta_1=29 m*sumA=58 N=124 idxL=113
+n=9 m=2 M=18 beta_m=52 m*beta_1=58 m*sumA=116 N=960 idxL=500
+n=9 m=3 M=27 beta_m=74 m*beta_1=87 m*sumA=174 N=1424 idxL=1345
+n=9 m=4 M=36 beta_m=102 m*beta_1=116 m*sumA=232 N=3776 idxL=2837
+python3 -I orders.py 9 1,2,3,4 0  308.26s user 1.40s system 99% cpu 5:11.55 total
+
+[exited with code 0]
