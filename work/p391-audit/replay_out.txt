@@ -1,0 +1,59 @@
+A. Theorem P envelope (worst |v| over b<=h-19, |u|<=h^0.3), w at both grid ends
+  h=100 J=400 D=8 w=min kap=80 Lam=88 feas_d<=102 (aLam+3=142.5) min(R-J-h)=-99 (-2.71Lam=-238) log2 margins: 300h2^4.1L -66.5, 2.02R3^(d+L) -1.00, t12 -1.9, vs h^51 -29.6
+  h=100 J=400 D=8 w=max kap=80 Lam=88 feas_d<=102 (aLam+3=142.5) min(R-J-h)=-99 (-2.71Lam=-238) log2 margins: 300h2^4.1L -67.5, 2.02R3^(d+L) -2.00, t12 -2.9, vs h^51 -30.6
+  h=100 J=400 D=30 w=min kap=80 Lam=110 feas_d<=102 (aLam+3=177.3) min(R-J-h)=-99 (-2.71Lam=-298) log2 margins: 300h2^4.1L -121.8, 2.02R3^(d+L) -1.00, t12 -1.9, vs h^51 +5.2
+  h=100 J=400 D=30 w=max kap=80 Lam=110 feas_d<=102 (aLam+3=177.3) min(R-J-h)=-99 (-2.71Lam=-298) log2 margins: 300h2^4.1L -122.8, 2.02R3^(d+L) -2.00, t12 -2.9, vs h^51 +4.2
+  h=150 J=600 D=8 w=min kap=87 Lam=95 feas_d<=151 (aLam+3=153.6) min(R-J-h)=-149 (-2.71Lam=-257) log2 margins: 300h2^4.1L -5.0, 2.02R3^(d+L) -0.58, t12 -1.8, vs h^51 +31.3
+  h=150 J=600 D=8 w=max kap=87 Lam=95 feas_d<=151 (aLam+3=153.6) min(R-J-h)=-149 (-2.71Lam=-257) log2 margins: 300h2^4.1L -6.0, 2.02R3^(d+L) -1.58, t12 -2.8, vs h^51 +30.3
+  h=150 J=600 D=30 w=min kap=87 Lam=117 feas_d<=152 (aLam+3=188.4) min(R-J-h)=-149 (-2.71Lam=-317) log2 margins: 300h2^4.1L -59.3, 2.02R3^(d+L) -0.58, t12 -1.8, vs h^51 +67.2
+  h=150 J=600 D=30 w=max kap=87 Lam=117 feas_d<=152 (aLam+3=188.4) min(R-J-h)=-149 (-2.71Lam=-317) log2 margins: 300h2^4.1L -60.3, 2.02R3^(d+L) -1.58, t12 -2.8, vs h^51 +66.2
+  h=200 J=800 D=8 w=min kap=92 Lam=100 feas_d<=159 (aLam+3=161.5) min(R-J-h)=-199 (-2.71Lam=-271) log2 margins: 300h2^4.1L -4.8, 2.02R3^(d+L) -0.15, t12 -1.9, vs h^51 +31.2
+  h=200 J=800 D=8 w=max kap=92 Lam=100 feas_d<=159 (aLam+3=161.5) min(R-J-h)=-199 (-2.71Lam=-271) log2 margins: 300h2^4.1L -5.8, 2.02R3^(d+L) -1.15, t12 -2.9, vs h^51 +30.2
+  h=200 J=800 D=30 w=min kap=92 Lam=122 feas_d<=194 (aLam+3=196.4) min(R-J-h)=-199 (-2.71Lam=-331) log2 margins: 300h2^4.1L -4.5, 2.02R3^(d+L) -0.15, t12 -1.9, vs h^51 +121.7
+  h=200 J=800 D=30 w=max kap=92 Lam=122 feas_d<=194 (aLam+3=196.4) min(R-J-h)=-199 (-2.71Lam=-331) log2 margins: 300h2^4.1L -5.5, 2.02R3^(d+L) -1.15, t12 -2.9, vs h^51 +120.7
+  h=300 J=1200 D=8 w=min kap=99 Lam=107 feas_d<=169 (aLam+3=172.6) min(R-J-h)=-226 (-2.71Lam=-290) log2 margins: 300h2^4.1L -7.8, 2.02R3^(d+L) -0.89, t12 -1.8, vs h^51 +27.7
+  h=300 J=1200 D=8 w=max kap=99 Lam=107 feas_d<=169 (aLam+3=172.6) min(R-J-h)=-226 (-2.71Lam=-290) log2 margins: 300h2^4.1L -8.8, 2.02R3^(d+L) -1.89, t12 -2.8, vs h^51 +26.7
+  h=300 J=1200 D=30 w=min kap=99 Lam=129 feas_d<=204 (aLam+3=207.5) min(R-J-h)=-286 (-2.71Lam=-350) log2 margins: 300h2^4.1L -7.5, 2.02R3^(d+L) -0.89, t12 -1.8, vs h^51 +118.2
+  h=300 J=1200 D=30 w=max kap=99 Lam=129 feas_d<=204 (aLam+3=207.5) min(R-J-h)=-286 (-2.71Lam=-350) log2 margins: 300h2^4.1L -8.5, 2.02R3^(d+L) -1.89, t12 -2.8, vs h^51 +117.2
+  h=500 J=2000 D=8 w=min kap=108 Lam=116 feas_d<=184 (aLam+3=186.9) min(R-J-h)=-251 (-2.71Lam=-314) log2 margins: 300h2^4.1L -5.9, 2.02R3^(d+L) -0.78, t12 -1.8, vs h^51 +29.6
+  h=500 J=2000 D=30 w=min kap=108 Lam=138 feas_d<=219 (aLam+3=221.7) min(R-J-h)=-310 (-2.71Lam=-374) log2 margins: 300h2^4.1L -5.6, 2.02R3^(d+L) -0.78, t12 -1.8, vs h^51 +120.1
+  h=500 J=1397 D=8 w=min kap=108 Lam=116 feas_d<=184 (aLam+3=186.9) min(R-J-h)=-252 (-2.71Lam=-314) log2 margins: 300h2^4.1L -6.3, 2.02R3^(d+L) -0.07, t12 -1.8, vs h^51 +29.2
+  h=500 J=1397 D=30 w=min kap=108 Lam=138 feas_d<=219 (aLam+3=221.7) min(R-J-h)=-311 (-2.71Lam=-374) log2 margins: 300h2^4.1L -6.0, 2.02R3^(d+L) -0.06, t12 -1.8, vs h^51 +119.7
+  h=800 J=3200 D=8 w=min kap=116 Lam=124 feas_d<=196 (aLam+3=199.5) min(R-J-h)=-271 (-2.71Lam=-336) log2 margins: 300h2^4.1L -7.8, 2.02R3^(d+L) -1.41, t12 -1.8, vs h^51 +26.7
+  h=800 J=3200 D=30 w=min kap=116 Lam=146 feas_d<=231 (aLam+3=234.4) min(R-J-h)=-331 (-2.71Lam=-396) log2 margins: 300h2^4.1L -7.5, 2.02R3^(d+L) -1.40, t12 -1.8, vs h^51 +117.2
+  h=800 J=2530 D=8 w=min kap=116 Lam=124 feas_d<=197 (aLam+3=199.5) min(R-J-h)=-273 (-2.71Lam=-336) log2 margins: 300h2^4.1L -5.4, 2.02R3^(d+L) -0.26, t12 -1.8, vs h^51 +29.0
+  h=800 J=2530 D=30 w=min kap=116 Lam=146 feas_d<=232 (aLam+3=234.4) min(R-J-h)=-333 (-2.71Lam=-396) log2 margins: 300h2^4.1L -5.1, 2.02R3^(d+L) -0.26, t12 -1.8, vs h^51 +119.5
+  h=1200 J=4800 D=8 w=min kap=123 Lam=131 feas_d<=207 (aLam+3=210.6) min(R-J-h)=-291 (-2.71Lam=-355) log2 margins: 300h2^4.1L -8.0, 2.02R3^(d+L) -1.19, t12 -1.8, vs h^51 +25.8
+  h=1200 J=4800 D=30 w=min kap=123 Lam=153 feas_d<=242 (aLam+3=245.5) min(R-J-h)=-350 (-2.71Lam=-415) log2 margins: 300h2^4.1L -7.8, 2.02R3^(d+L) -1.19, t12 -1.8, vs h^51 +116.3
+  h=1200 J=4063 D=8 w=min kap=123 Lam=131 feas_d<=207 (aLam+3=210.6) min(R-J-h)=-291 (-2.71Lam=-355) log2 margins: 300h2^4.1L -8.2, 2.02R3^(d+L) -1.19, t12 -1.8, vs h^51 +25.7
+  h=1200 J=4063 D=30 w=min kap=123 Lam=153 feas_d<=242 (aLam+3=245.5) min(R-J-h)=-350 (-2.71Lam=-415) log2 margins: 300h2^4.1L -7.9, 2.02R3^(d+L) -1.19, t12 -1.8, vs h^51 +116.1
+  h=2000 J=8000 D=8 w=min kap=132 Lam=140 feas_d<=222 (aLam+3=224.9) min(R-J-h)=-316 (-2.71Lam=-379) log2 margins: 300h2^4.1L -6.2, 2.02R3^(d+L) -0.73, t12 -1.9, vs h^51 +27.8
+  h=2000 J=8000 D=30 w=min kap=132 Lam=162 feas_d<=257 (aLam+3=259.8) min(R-J-h)=-375 (-2.71Lam=-439) log2 margins: 300h2^4.1L -5.9, 2.02R3^(d+L) -0.73, t12 -1.9, vs h^51 +118.2
+  h=2000 J=7263 D=8 w=min kap=132 Lam=140 feas_d<=222 (aLam+3=224.9) min(R-J-h)=-316 (-2.71Lam=-379) log2 margins: 300h2^4.1L -6.3, 2.02R3^(d+L) -0.74, t12 -1.9, vs h^51 +27.6
+  h=2000 J=7263 D=30 w=min kap=132 Lam=162 feas_d<=257 (aLam+3=259.8) min(R-J-h)=-375 (-2.71Lam=-439) log2 margins: 300h2^4.1L -6.0, 2.02R3^(d+L) -0.74, t12 -1.9, vs h^51 +118.1
+A2. actual donors (b,u), exact v and d
+   {'h': 100, 'J': 400, 'D': 8, 'donors': 574, 'feasible': 557, 'margin300': -66.47198887366206}
+   {'h': 200, 'J': 800, 'D': 8, 'donors': 1638, 'feasible': 548, 'margin300': -4.846210193848589}
+   {'h': 300, 'J': 1200, 'D': 8, 'donors': 3102, 'feasible': 592, 'margin300': -7.758093326859328}
+A3. constants (log domain)
+   P1_min_margin(m-x->1) 0.0003512321427128145
+   P2_offset(<3 needed) 2.7554441919387163
+   P3_1/c(<2.71 needed) 2.709511291351455
+   P7_const(<2.02 needed) 2.0007718848095455
+   log2(6^a)=a(a+1) 4.0970686294134175
+   P9_h_threshold_for_h^51 {0: '4.357e+4', 8: '9.581e+16', 16: '2.107e+29', 30: '8.366e+50'}
+B. orbit identities, exact: 400 cases
+C. Lemma D explicit decoder: 24/24 cases decode every domain word (nonempty domains); broken decoder (stop at kappa-1) recovers 0/911
+D. M^C spacing, C=52
+   least q with 2^q>(2q)^52 (claim <=522) 522
+   delta=min_{q<522}|q th - p| (0.0009304821568569933, 485)
+   least M with M^52<=2^(M-1) 462
+   least M with 4M^53<=2^M (claim 473) 473
+   B_52 in [400,top]: max 466
+   B_52 contiguous from 400 False
+E. section-4 range with Theorem P's actual bound 300h 2^{4.1 Lam}
+   8 {'first h with 5h-2.71Lam-10>466': 147, 'nhits': 0, 'last bad h': None}
+   16 {'first h with 5h-2.71Lam-10>466': 152, 'nhits': 0, 'last bad h': None}
+   30 {'first h with 5h-2.71Lam-10>466': 160, 'nhits': 534, 'last bad h': 167}
+   abs_gap_chain_min_margin_log2 4866.758763221982
+FAILURES: 0

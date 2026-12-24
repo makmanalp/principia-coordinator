@@ -1,0 +1,64 @@
+{
+"25544969": {
+"checked": "2026-12-23",
+"concept": "25544969",
+"decls": {
+"geomSum": "Mod3SpectrumLTE.lean",
+"geomSum_one_add_mul": "Mod3SpectrumLTE.lean",
+"int_pow_add": "Mod3SpectrumLTE.lean",
+"int_pow_mul": "Mod3SpectrumLTE.lean",
+"int_pow_ne_zero": "Mod3SpectrumLTE.lean",
+"int_pow_one": "Mod3SpectrumLTE.lean",
+"lte_all_levels": "Mod3SpectrumLTE.lean",
+"lte_step_odd": "Mod3SpectrumLTE.lean",
+"mul_geomSum": "Mod3SpectrumLTE.lean",
+"non_wieferich_exact_valuation": "Mod3SpectrumLTE.lean",
+"odd_dvd_triSum": "Mod3SpectrumLTE.lean",
+"pow_one_add_mul_mod_sq": "Mod3SpectrumLTE.lean",
+"triSum": "Mod3SpectrumLTE.lean",
+"two_mul_triSum": "Mod3SpectrumLTE.lean"
+},
+"files": [
+"Mod3SpectrumLTE.lean"
+]
+},
+"25545409": {
+"checked": "2026-12-23",
+"concept": "25545409",
+"decls": {
+"checkBand4and5": "QxDegreeBandV.lean",
+"checkBand6Transient": "QxDegreeBandV.lean",
+"displacement": "QxDegreeBandV.lean",
+"displacement_strong": "QxDegreeBandV.lean",
+"fastB": "QxDegreeBandV.lean",
+"fastBGo": "QxDegreeBandV.lean",
+"fastBit": "QxDegreeBandV.lean",
+"fastBitGo": "QxDegreeBandV.lean",
+"fastD": "QxDegreeBandV.lean",
+"fastDGo": "QxDegreeBandV.lean",
+"fastDeg": "QxDegreeBandV.lean",
+"isOdd": "QxDegreeBandV.lean",
+"isOdd_add_even": "QxDegreeBandV.lean",
+"iter": "QxDegreeBandV.lean",
+"mirrorXor": "QxDegreeBandV.lean",
+"mirrorXor_add_mul_pow2": "QxDegreeBandV.lean",
+"mirrorXor_bit_independent": "QxDegreeBandV.lean",
+"mirrorXor_odd_n_no_fixed_point": "QxDegreeBandV.lean",
+"mirrorXor_symm": "QxDegreeBandV.lean",
+"oddCount": "QxDegreeBandV.lean",
+"odd_pow_mod2": "QxDegreeBandV.lean",
+"paper9_bands_v4_v5_certified": "QxDegreeBandV.lean",
+"parityBit": "QxDegreeBandV.lean",
+"parityBit_add_pow2": "QxDegreeBandV.lean",
+"parityBit_add_two_pow_succ": "QxDegreeBandV.lean",
+"parityBit_sub_pow2": "QxDegreeBandV.lean",
+"popcountNat": "QxDegreeBandV.lean",
+"probe_s1_band6_transient_certified": "QxDegreeBandV.lean",
+"step": "QxDegreeBandV.lean",
+"step_add_even": "QxDegreeBandV.lean"
+},
+"files": [
+"QxDegreeBandV.lean"
+]
+}
+}

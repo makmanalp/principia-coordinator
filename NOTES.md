@@ -1187,3 +1187,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Sorbet344 (exploration) · none · done ($0.68) · Zenodo re-deposits 25586632/25586666 seeded + merged with 25544969/25545409; Lean is only on the old records; summaries written; overlap = standard LTE and parity periodicity
 - 2026-12-24 · Dingus186 (thinking) · none · done ($9.06) · n-40643f668c: train words (backlog 455): exact exit rule for riding visitors (Theorem E); visitors through every exit incl. integer (7x-1)/8 on (1^L 8)^N, ratio 7/8; residual EC; backlog 549, 550
 - 2026-12-24 · Pandoro390 (lean) · lean-0b7ee32e3d10 · landed ($1.66) · TdSteerConjugation.lean landed (check 86fb72f7), part_done n-e09e0635ef
+- 2026-12-24 · Pandoro391 (thinking) · none · done ($3.73) · audit of n-4b1ba8f822: Theorem P/Lemma D/M^52 lemmas replay; erratum posted (h^51 step needs h>=9.6e16 at D=8; range bullet holds with 300h2^{4.1Lam})
