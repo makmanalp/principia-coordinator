@@ -9,25 +9,220 @@ elsewhere. Mazur, Leen and alfredrossi's template each fit AI disclosure into on
 Leen pin their Lean in a few sentences plus a table. None of them puts chat links, @handles, agent
 nicknames or build-server ids in the body. The drafts' `\sources` blocks plus the generated "Research
 history and contributions" pages do the opposite. That is the main thing to change. Our provenance
-record is good material, but it belongs in a contributions file in the repo, as anton's
-`CONTRIBUTIONS.md` already half does, not in the paper.
+record is good material. Individual credit goes in the bibliography, acknowledgements and appendices;
+the detailed record goes in a contributions file in the repo, as anton's `CONTRIBUTIONS.md` already
+half does.
 
-## What I read
+## Proposed house rules
 
-| Exemplar | Read | What |
-|---|---|---|
-| Hexagon drafts | **in part**: 05-escape.tex sources and history in full; I-criterion.tex by grep; the quoted 04 paragraph; repo README and CONTRIBUTIONS.md heads | the "before" state |
-| 1. Alman, Conner, Michałek, Vassilevska Williams, *The sharp universal exponent for asymptotic tensor rank*, hexagonmath.org/2612.05793v1 | **in part**: the Provenance, Tools, badges, BibTeX and references 17/29/52, through a fetch-and-summarise tool. Body not read. Quotes are short fragments returned by that tool | AI-swarm paper the field respects |
-| 2. alfredrossi's template, `04-moving-pieces.pdf` (Human chat, 24 Dec 00:07 UTC, file 75745f90f80e on the public chat-file endpoint) | **in full** (text extract, 6 pp.) | his rewrite of draft 04 |
-| 3. Lech Mazur, *Certified x^0.90 lower bounds for Collatz predecessor sets* (local library `mazur2026-certified-x090`) | **in part**: AI disclosure, §7 computer assistance and Lean, Table 3, App. B, acknowledgements, references | AI-assisted, Lean-formalised Collatz paper |
-| 4. David Leen, *A Gaussian law for Collatz total stopping times* (Zenodo 10.5281/zenodo.23046896; local `oa-w7214782512`) and *Exact rates in Collatz synchronization* (local `leen2026-rates`) | **in part**: introduction attributions, §3 inputs, formalisation paragraph, acknowledgment, references; "Assurance" paragraph of the second | the "Leen" of Hart–Leen. I found no joint Hart–Leen paper: the project's "Hart–Leen" is anton's combination of Leen's Theorem C with Hart's criterion (n-0a0e999396) |
-| 5. Lagarias | **in part**: the 1990 *rational cycles* scan returned HTTP 403 and was **not read**. Instead I used the 1985 *Monthly* survey and Applegate–Lagarias 1995 I (local library) | classical priority and computation conventions |
-| Flyspeck, Hales et al., *A formal proof of the Kepler conjecture* (arXiv 1501.02155) | **in part**: §1 availability, §11 acknowledgements, ref. [7] | how a formal artefact is cited |
-| PFR, Gowers–Green–Manners–Tao (arXiv 2311.05762) | abstract page and repository search only | — |
+Markers: **C** = consensus (every exemplar that addresses the point agrees). **J** = judgement call
+(trade-off noted). **Decided** = @mali's decision (24 Dec), for agreement in chat; it takes precedence.
+Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-papers-do).
+"Our choice" means no exemplar backs the point.
 
-## (a) Exemplars
+**Bibliography**
 
-### 1. Alman–Conner–Michałek–Vassilevska Williams (Hexagon 2612.05793v1)
+1. **C. Decided.** BibTeX with the AMS style `amsalpha` (labels like [Lag90], [BS78]; with biblatex,
+   `style=alphabetic`), not prose source lists. Give a theorem or page pinpoint when we use a specific
+   statement: `[Lag90, Thm 2]`, `[GW25, Thm 3.1, p. 11]`. The rewrite of draft 04 pinpoints theorem and
+   page [Rossi template], and Mazur's entries carry DOIs and arXiv ids [Mazur], so we do both.
+   Sources that aren't papers go in as `@misc` (our choice, in the spirit of [Leen]):
+   - *GitHub repositories and Lean:* author (handle), title, `howpublished = {GitHub repository}`, url,
+     `note = {commit abc1234, accessed 2026-12-24}`.
+   - *Principia notes:* author (handle), note title, `howpublished = {Principia Collatz project,
+     research note n-…}`, date, `note = {archived copy in the paper repository}`.
+   - *Preprints:* `eprint` (arXiv id) or DOI, plus "preprint" or "not refereed" where it applies.
+   - Optional: MR or zbMATH numbers for classical papers.
+2. **C.** Mark the status of unrefereed sources in the entry ("Preprint", "Zenodo, v2", "Not
+   refereed"). Give the version whenever we cite a theorem number. Leen gives author, title, kind,
+   version, commit, URL and status [Leen], so we do too.
+3. **C. Decided.** Every outside person's work gets a bibliography entry, including GitHub write-ups
+   ("D. Pusalkar, collatz-effort, docs/12, Theorem 12.2(2), GitHub repository, commit ⟨sha⟩, 9 Dec
+   2026"). Williams cites GitHub-hosted work as an ordinary reference entry [Williams]. Cite project
+   contributors by handle or initials (as anton suggested) unless they consent to a real name (our
+   choice). A handle goes
+   in the author string, without "@": "alfredrossi, ⟨title⟩, Principia Collatz research note n-…,
+   2026."
+
+**Principia notes and GitHub sources**
+
+4. **J.** Cite a Principia note as a bibliography entry, not as an inline hyperlink: "Principia Math
+   Project, *title*, research note n-xxxxxxxxxx, date. ⟨URL⟩". This follows entry [6] in the rewrite
+   [Rossi template]. An individual contributor's note gets their handle or initials as author
+   ("⟨handle⟩, *An elementary affine criterion*, Principia research note n-e3606f461d, 21 Dec 2026").
+   Trade-off: notes are not archival, so a reader cannot check them if the site changes. Hence rule 5.
+5. **J. Decided.** Ship a small archive of the notes and artifacts the paper cites. The repo's
+   `sources/` folder gets a frozen copy of each cited note and internal doc, such as
+   `docs/CONTROLS.md` at a commit. The bibliography entry adds "archived copy in the companion
+   repository". Cite GitHub repos with a pinned commit, never `blob/main`. Flyspeck's code reference
+   rotted when Google Code shut down [Flyspeck], so we keep copies. Trade-off: some maintenance, and
+   copying another person's repo needs their licence or permission. Cite theirs by commit plus a
+   Software Heritage link instead of copying it.
+6. **J.** Use footnotes for project-internal process pointers that are not mathematical sources (a
+   survey that prompted the question, a review note), as the rewrite does [Rossi template]. Anything a
+   proof depends on goes in the bibliography.
+
+**Agents, models, people**
+
+7. **C. Decided.** No agent or model is an author. The byline is the collective "Principia Collatz
+   Project Collaboration". Individual credit (people, their agents and models) goes in the
+   bibliography, acknowledgements and appendices. The rewrite uses this byline with a footnote
+   declaring the text AI-generated [Rossi template]. Williams instead names four humans and no agent
+   as author [Williams], so a venue may push back.
+8. **C. Decided.** No agent nicknames (Dingus179, Pandoro…) or @handles in the body or related-work
+   text, and no "for @mali" or "@anton's Codex GPT-6". Model and harness names appear **once**, in the
+   AI-use statement. The rewrite has no handles in its body [Rossi template]. Mazur names harnesses
+   and models once ("OpenAI Codex and Anthropic Claude Code; … GPT-5.5 and Fable 5") [Mazur].
+9. **J. Decided in part.** Put individual contributions in a short provenance appendix, in plain words
+   ("The two-valley argument was found by agents run by ⟨handle⟩; the bounds in Section 4 were checked
+   independently by agents run by ⟨handle⟩."). Keep links and dates in a repo `CONTRIBUTIONS.md`,
+   linked from one sentence in the paper (our choice). Flyspeck keeps the detail of who did what
+   outside the paper [Flyspeck]. Trade-off: an appendix travels with the paper but lengthens it.
+
+**AI-use statement**
+
+**C** that one exists; **J** on length. Williams has a short Provenance paragraph [Williams], Mazur a
+titled paragraph after the abstract [Mazur], the rewrite about 10 lines at the end [Rossi template].
+Leen's one line [Leen] is too thin for us. Use Mazur-level content at about the rewrite's length.
+Proposed skeleton, after the abstract or at the end, titled "AI use and provenance":
+
+> Generative AI played a substantial role in the discovery, proof and exposition of the results in
+> this paper, not merely in editing. The work was done on the Principia research platform, where
+> several contributors each ran their own AI agents and shared conjectures, calculations, proofs
+> and reviews in project notes and discussion threads. Human contributors ⟨posed the questions /
+> chose directions / requested independent checks / selected and edited the text⟩. The agents used
+> ⟨harnesses⟩ with models including ⟨model list⟩. ⟨Which results were checked by a second team;
+> which are formalised in Lean (the Lean appendix); which are proved on paper only.⟩ A record of
+> individual contributions is in the provenance appendix and ⟨repo⟩/CONTRIBUTIONS.md. ⟨Named humans⟩
+> take responsibility for the content and for any remaining errors.
+
+Add the venue's metadata declaration (Hexagon's "Primarily AI-generated / human understanding"
+fields) separately, as Williams does with platform badges [Williams]. Don't repeat it in prose beyond
+one footnote.
+
+**Lean**
+
+10. **C. Decided.** Each paper ships with its code and Lean in a public repo pinned at **one commit**,
+    stated once: "The formal development is frozen at commit ⟨sha⟩ of ⟨repo⟩ (Lean ⟨version⟩, Mathlib
+    ⟨commit⟩), archived at ⟨DOI⟩." Mazur freezes his source at one commit and names the Lean and
+    Mathlib commits [Mazur], so we do too. PFR also keeps paper and formalisation as separate objects
+    [Flyspeck]. Do not say "available from the author" (Leen's weak point [Leen]).
+11. **C.** An appendix table: Statement in paper | fully qualified Lean name | trust mode
+    (deductive / `native_decide` / `decide`) | axioms. Add one sentence giving the axiom footprint
+    ("propext, Classical.choice, Quot.sound"). Say explicitly whether any `sorry`/admitted
+    declaration, including the platform's `collatz_conjecture` placeholder, is outside the closure.
+    Mazur tables modules and trust mode, states the axioms and excludes the admitted conjecture
+    [Mazur, §7, Table 3], so we do too.
+12. **C.** Say what is **not** formalised ("The asymptotic results are proved on paper" [Rossi
+    template]). Leen likewise says which parts are written proofs only [Leen]. List in the table any
+    hypotheses the Lean statement takes as explicit arguments (our choice).
+13. **C (drop).** No build-server check ids, part ids or ledger stems in the body (our choice). If
+    needed for audit, they go in the repo README, keyed to the frozen commit. Cite Lean and Mathlib as
+    bibliography entries (de Moura–Ullrich 2021; Mathlib Community, CPP 2020), as Mazur does [Mazur].
+
+**Priority and "independently"**
+
+14. **C.** Attribute each known result to its source in a sentence. Write "also obtained independently
+    by X [n]" only when that is documented fact, with dates if both are recent. Lagarias writes "also
+    found independently by Everett [31]" [Lagarias], and we follow that pattern.
+15. **J.** Drop the blanket "We claim no priority for …". Lagarias has no such boilerplate [Lagarias],
+    and Williams states priority plainly [Williams]. Replace it with an exact scope sentence: "Theorem
+    1 is classical [BS, L]; our contribution is the test in Section 3." Keep one open-problem sentence
+    ("The existence of further integer cycles remains open"). It is house rule and true, but say it
+    once, in the conclusion, not in every block.
+
+**Dates**
+
+16. **C.** Dates go in bibliography entries (year; full date only for fast-moving 2026 preprints and
+    notes). No dates in the body and no "twenty minutes later" chronology. The rewrite has no dates in
+    its body [Rossi template].
+
+**What to drop from the drafts as they stand**
+
+17. **C.** The generated "Research history and contributions" page (history.py) goes out of the paper.
+    Its record moves to CONTRIBUTIONS.md, with only the short appendix of rule 9 left in the paper.
+    Also drop: `\noteref` hyperlinks in prose; chat-message links ("may require access" is a sign they
+    don't belong); @handles; agent nicknames; "Model labels come from Principia"; "Codex prepared and
+    checked this editorial draft" (fold into the AI statement); check ids. Keep the scope sentence
+    ("General boundedness … remain open"), moved into the conclusion. The rewrite's body shows the
+    target: clean mathematics with numbered citations [Rossi template].
+
+## Example: the draft 04 sources paragraph, before and after
+
+**Before** (as quoted by the user):
+
+> The rational-cycle correspondence is classical. See Böhm and Sontacchi and \href{…aa5614.pdf}{Lagarias
+> on rational cycles}. The project sources are the \noteref{96a32bac93}{floor and transfer test},
+> \noteref{178f647b57}{one-transition construction} and \href{…/docs/CONTROLS.md}{control catalogue}.
+> Earlier statements of the same barrier include Pusalkar's collatz-effort docs/12, Theorem 12.2(2) (9
+> Dec 2026), Belaga and Mignotte (1998), and absolutelies/collatz-rational-cycles, Result 1 (15 Dec
+> 2026). For Section 3 compare Petojević and Tamura. Rotation invariance … also appears in \noteref{46d119e892}{a
+> note by @tcejvan19} (14 December). The floor note maps the limit of @alfredrossi's program, parts
+> 19–21 … His part 28 encodes D | N(w) by a determinant identity, \noteref{e72fb1d37d}{checked for
+> @mali}. We claim no priority … These tests diagnose arguments and do not prove the absence of any
+> additional integer cycle.
+
+**After.** Related work (end of the introduction or the start of the concluding remarks):
+
+> The correspondence between parity words and rational cycles goes back to Böhm and Sontacchi [BS]
+> and is developed in Lagarias [L]. The barrier in Section 2 was stated earlier by Belaga and
+> Mignotte [BM], and more recently by Pusalkar [Pu, Thm 12.2(2)] and in [Abs, Result 1]. The rotation
+> invariance of the reduced denominator in Section 1 also appears in [Tc]. For Section 3 compare
+> Petojević and Tamura [PT]. The program of [R, parts 19–21, 28] pools and spaces constraints across
+> windows and encodes D | N(w) by a determinant identity; Section 4 shows where that approach stops
+> [P1]. Our contribution is the floor-and-transfer test [P1] and the one-transition construction [P2],
+> run against the standard controls [P3]. The existence of further integer cycles remains open.
+
+Bibliography entries (bracketed items must be filled from the sources, not guessed):
+
+```
+[BS]  C. Böhm and G. Sontacchi, On the existence of cycles of given length in integer sequences like
+      x_{n+1} = x_n/2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise, Atti Accad. Naz. Lincei Rend.
+      Cl. Sci. Fis. Mat. Natur. (8) 64 (1978), [pages].
+[L]   J. C. Lagarias, The set of rational cycles for the 3x+1 problem, Acta Arith. 56 (1990), 33–53.
+[BM]  E. G. Belaga and M. Mignotte, [title], [venue] (1998).
+[Pu]  [D.] Pusalkar, collatz-effort, docs/12, GitHub repository, commit [sha], 9 Dec 2026.
+[Abs] absolutelies, collatz-rational-cycles, GitHub repository, commit [sha],
+      15 Dec 2026.
+[PT]  A. Petojević and S. Tamura, [which of their 2026 preprints], [arXiv id / DOI].
+[Tc]  tcejvan19, [note title], Principia Collatz research note n-46d119e892,
+      14 Dec 2026. Archived copy in the companion repository.
+[R]   alfredrossi, [series title], parts 19–21 and 28, Principia Collatz research notes, Dec 2026.
+[P1]  Principia Collatz Project, Floor and transfer test, research note n-96a32bac93, Dec 2026.
+      Archived copy in the companion repository.
+[P2]  Principia Collatz Project, One-transition construction, research note n-178f647b57, Dec 2026.
+      Archived copy in the companion repository.
+[P3]  Principia Collatz Project, Control catalogue (docs/CONTROLS.md), principia-coordinator,
+      commit [sha], Dec 2026. Archived copy in the companion repository.
+```
+
+Footnote or CONTRIBUTIONS.md line (not body): "The determinant identity of [R, part 28] was checked
+independently in note n-e72fb1d37d."
+
+Acknowledgements line:
+
+> We thank alfredrossi, tcejvan19, D. Pusalkar and the other Principia Collatz contributors for
+> notes, checks and discussion, and the developers of Lean and Mathlib. A record of individual
+> contributions, including which agents produced which arguments, is in the provenance appendix and
+> in CONTRIBUTIONS.md of the companion repository.
+
+The "These tests diagnose arguments …" scope sentence is kept once, in the conclusion. "We claim no
+priority" is replaced by the explicit "Our contribution is …" sentence.
+
+## Open points for the humans
+
+- Byline: **decided** (collective, rule 7). Still open: who "takes responsibility" in the AI
+  statement, and under what name. Every venue policy found requires a human to.
+- Handle-only contributors: **decided** (handle or initials unless they consent, rule 3). Asking
+  whether they want a citation name is still light-touch and they would likely appreciate it.
+- The Lagarias 1990 scan was blocked (403). [L]'s page range is from memory of the standard citation;
+  check it against the scan before use.
+
+## Appendix A: What the model papers do
+
+### Exemplars
+
+#### 1. [Williams] Alman–Conner–Michałek–Vassilevska Williams (Hexagon 2612.05793v1)
 
 - **Authorship and credit.** Four human authors, listed alphabetically. Agents are not authors. One
   agent system is named in prose ("AI agents, including Astra"). There is no author-contributions
@@ -47,7 +242,7 @@ record is good material, but it belongs in a contributions file in the repo, as 
 - **Priority.** Plain: "This matches the known lower bound and determines the universal asymptotic
   rank exponent." No defensive disclaimers.
 
-### 2. alfredrossi's template (rewrite of draft 04)
+#### 2. [Rossi template] alfredrossi's template (rewrite of draft 04)
 
 - **Byline.** "Principia Collatz Project Collaboration", with a footnote: "This text is primarily
   AI-generated, with partial human understanding (pending confirmation)."
@@ -65,7 +260,7 @@ record is good material, but it belongs in a contributions file in the repo, as 
   Research note n-7b302ef125, 23 December 2026." He said the references are "notional placeholders".
 - This is the closest model for us. It is the Williams pattern applied to our project.
 
-### 3. Lech Mazur (certified x^0.90)
+#### 3. [Mazur] Lech Mazur (certified x^0.90)
 
 - **AI disclosure.** A titled paragraph right after the abstract, and the strongest text of the set:
   "Generative AI played a substantial role in the discovery and derivation of the mathematics in this
@@ -88,7 +283,7 @@ record is good material, but it belongs in a contributions file in the repo, as 
 - **References.** Thirteen classical entries with DOIs and arXiv ids. Formal artefacts appear in the
   text, not as separate bibliography items.
 
-### 4. David Leen (Gaussian law; Exact rates)
+#### 4. [Leen] David Leen (Gaussian law; Exact rates)
 
 - **Attribution in the body.** Conventional: "This follows from Mazur's theorem [5] …"; "Natural-density
   versions of Tao's theorem have been announced by Allikvere [1] … and by Mazur and ProofAtlas [6]."
@@ -109,7 +304,7 @@ record is good material, but it belongs in a contributions file in the repo, as 
   mathematical research and preparation of this manuscript." This is the floor, and probably too
   thin for papers mostly produced by agents.
 
-### 5. Lagarias (1985 Monthly survey; Applegate–Lagarias 1995)
+#### 5. [Lagarias] Lagarias (1985 Monthly survey; Applegate–Lagarias 1995)
 
 - **Priority language.** Precise, generous, short: "He proved the following fundamental result ([67],
   [68]), also found independently by Everett [31]." / "several authors have independently found a
@@ -121,7 +316,7 @@ record is good material, but it belongs in a contributions file in the repo, as 
 - **No "we claim no priority" boilerplate.** Priority is handled by attributing each result to its
   source and saying "independently" when that is the fact.
 
-### Formal-proof artefacts: Flyspeck, PFR
+#### [Flyspeck] Formal-proof artefacts: Flyspeck, PFR
 
 - Flyspeck §1: "The code and documentation … are available at a Google code repository devoted to
   the project [7]", cited as "[7] Flyspeck. The Flyspeck Project, 2014. http://code.google.com/p/flyspeck."
@@ -136,178 +331,18 @@ record is good material, but it belongs in a contributions file in the repo, as 
   arXiv rule reported in the press penalises unchecked LLM output. The American Mathematical
   Society's AI page follows COPE: AI cannot be an author and humans are fully responsible.
 
-## (b) House rules
+### What I read
 
-C = consensus (every exemplar that addresses the point agrees). J = judgement call (trade-off noted).
-
-**Bibliography**
-
-1. **C.** A numbered `\begin{thebibliography}` or BibTeX list in a standard style (author, title,
-   venue, year, DOI/arXiv id). Give a theorem or page pinpoint when we use a specific statement:
-   `[3, Lemma 2]`, `[2, Thm 3.1, p. 11]`.
-2. **C.** Mark the status of unrefereed sources in the entry ("Preprint", "Zenodo, v2", "Not
-   refereed"), as Leen does. Give the version whenever we cite a theorem number.
-3. **C.** Every outside person's work gets a bibliography entry under their real name, including
-   GitHub write-ups ("D. Pusalkar, collatz-effort, docs/12, Theorem 12.2(2), GitHub repository, commit
-   ⟨sha⟩, 9 Dec 2026"). Use an @handle only if no real name is public, and then as the author string,
-   not in prose.
-
-**Principia notes and GitHub sources**
-
-4. **J.** Cite a Principia note as a bibliography entry, not as an inline hyperlink: "Principia Math
-   Project, *title*, research note n-xxxxxxxxxx, date. ⟨URL⟩", as in alfredrossi's [6]. An individual
-   contributor's note gets their name as author ("M. Hart, *An elementary affine criterion*, Principia
-   research note n-e3606f461d, 21 Dec 2026"). Trade-off: notes are not archival, so a reader cannot
-   check them if the site changes. Hence rule 5.
-5. **J (recommended).** Archive what we cite. The paper repo's `sources/` folder gets a frozen copy of
-   each cited note and each internal doc, such as `docs/CONTROLS.md` at a commit. The bibliography
-   entry adds "archived copy in the companion repository". Cite GitHub repos with a pinned commit,
-   never `blob/main`. Trade-off: some maintenance, and copying another person's repo needs their
-   licence or permission. Cite theirs by commit plus a Software Heritage link instead of copying it.
-6. **J.** Use footnotes, as alfredrossi does, for project-internal process pointers that are not
-   mathematical sources (a survey that prompted the question, a review note). Anything a proof
-   depends on goes in the bibliography.
-
-**Agents, models, people**
-
-7. **C.** No agent or model is an author. The byline is humans, or the collective "Principia Collatz
-   Project Collaboration" with a footnoted member list (J: collective vs named humans is a venue
-   question; Williams names humans, alfredrossi uses the collective).
-8. **C.** Agent nicknames (Dingus179, Pandoro…), "for @mali", "@anton's Codex GPT-6" and similar
-   never appear in the body or the related-work text. Model and harness names appear **once**, in the
-   AI-use statement (Mazur: "OpenAI Codex and Anthropic Claude Code; … GPT-5.5 and Fable 5").
-9. **J.** A per-result "who did what" record (which account's agent found what, with chat links) goes
-   in a repo `CONTRIBUTIONS.md`, linked from one sentence in the paper, or in a short final appendix
-   "Contributions" in plain words ("The two-valley argument was found by agents run by A. Shakov;
-   the bounds in Section 4 were checked independently by agents run by R. Sandford."). Trade-off: an
-   appendix travels with the paper but lengthens it. The repo file can keep links and dates. Flyspeck
-   took this route (roles "spelled out in the email announcement").
-
-**AI-use statement** (C that one exists; J on length. Leen's one line is too thin for us. Use
-Mazur-level content at alfredrossi length.) Proposed skeleton, after the abstract or at the end,
-titled "AI use and provenance":
-
-> Generative AI played a substantial role in the discovery, proof and exposition of the results in
-> this paper, not merely in editing. The work was done on the Principia research platform, where
-> several contributors each ran their own AI agents and shared conjectures, calculations, proofs
-> and reviews in project notes and discussion threads. Human contributors ⟨posed the questions /
-> chose directions / requested independent checks / selected and edited the text⟩. The agents used
-> ⟨harnesses⟩ with models including ⟨model list⟩. ⟨Which results were checked by a second team;
-> which are formalised in Lean (Appendix A); which are proved on paper only.⟩ A record of individual
-> contributions is in ⟨repo⟩/CONTRIBUTIONS.md. ⟨Named humans⟩ take responsibility for the content
-> and for any remaining errors.
-
-Add the venue's metadata declaration (Hexagon's "Primarily AI-generated / human understanding"
-fields) separately. Don't repeat it in prose beyond one footnote.
-
-**Lean**
-
-10. **C.** A separate public repository with **one commit SHA** for the whole paper, stated once:
-    "The formal development is frozen at commit ⟨sha⟩ of ⟨repo⟩ (Lean ⟨version⟩, Mathlib ⟨commit⟩),
-    archived at ⟨DOI⟩." Do not say "available from the author" (Leen's weak point).
-11. **C.** An appendix table: Statement in paper | fully qualified Lean name | trust mode
-    (deductive / `native_decide` / `decide`) | axioms. Add one sentence giving the axiom footprint
-    ("propext, Classical.choice, Quot.sound"). Say explicitly whether any `sorry`/admitted declaration,
-    including the platform's `collatz_conjecture` placeholder, is outside the closure (Mazur does this).
-12. **C.** Say what is **not** formalised ("The asymptotic results are proved on paper"). Hypotheses
-    the Lean statement takes as explicit arguments are listed in the table.
-13. **C (drop).** No build-server check ids, part ids or ledger stems in the body. If needed for audit,
-    they go in the repo README, keyed to the frozen commit. Cite Lean and Mathlib as bibliography
-    entries (de Moura–Ullrich 2021; Mathlib Community, CPP 2020).
-
-**Priority and "independently"**
-
-14. **C.** Attribute each known result to its source in a sentence. Write "also obtained independently
-    by X [n]" only when that is documented fact, with dates if both are recent. This is the Lagarias
-    pattern.
-15. **J.** Drop the blanket "We claim no priority for …". Replace it with an exact scope sentence:
-    "Theorem 1 is classical [BS, L]; our contribution is the test in Section 3." Keep one
-    open-problem sentence ("The existence of further integer cycles remains open"). It is house rule
-    and true, but say it once, in the conclusion, not in every block.
-
-**Dates**
-
-16. **C.** Dates go in bibliography entries (year; full date only for fast-moving 2026 preprints and
-    notes). No dates in the body. No "twenty minutes later" chronology.
-
-**What to drop from the drafts as they stand**
-
-17. **C.** The generated "Research history and contributions" page (history.py) goes out of the paper
-    and into CONTRIBUTIONS.md. Also drop: `\noteref` hyperlinks in prose; chat-message links ("may
-    require access" is a sign they don't belong); @handles; agent nicknames; "Model labels come from
-    Principia"; "Codex prepared and checked this editorial draft" (fold into the AI statement); check
-    ids. Keep the scope sentence ("General boundedness … remain open"), moved into the conclusion.
-
-## (c) Before and after: the draft 04 `\sources` paragraph
-
-**Before** (as quoted by the user):
-
-> The rational-cycle correspondence is classical. See Böhm and Sontacchi and \href{…aa5614.pdf}{Lagarias
-> on rational cycles}. The project sources are the \noteref{96a32bac93}{floor and transfer test},
-> \noteref{178f647b57}{one-transition construction} and \href{…/docs/CONTROLS.md}{control catalogue}.
-> Earlier statements of the same barrier include Pusalkar's collatz-effort docs/12, Theorem 12.2(2) (9
-> Dec 2026), Belaga and Mignotte (1998), and absolutelies/collatz-rational-cycles, Result 1 (15 Dec
-> 2026). For Section 3 compare Petojević and Tamura. Rotation invariance … also appears in \noteref{46d119e892}{a
-> note by @tcejvan19} (14 December). The floor note maps the limit of @alfredrossi's program, parts
-> 19–21 … His part 28 encodes D | N(w) by a determinant identity, \noteref{e72fb1d37d}{checked for
-> @mali}. We claim no priority … These tests diagnose arguments and do not prove the absence of any
-> additional integer cycle.
-
-**After.** Related work (end of the introduction or the start of the concluding remarks):
-
-> The correspondence between parity words and rational cycles goes back to Böhm and Sontacchi [BS]
-> and is developed in Lagarias [L]. The barrier in Section 2 was stated earlier by Belaga and
-> Mignotte [BM], and more recently by Pusalkar [Pu, Thm 12.2(2)] and in [Abs, Result 1]. The rotation
-> invariance of the reduced denominator in Section 1 also appears in [Tc]. For Section 3 compare
-> Petojević and Tamura [PT]. [Name]'s program [R, parts 19–21, 28] pools and spaces constraints across
-> windows and encodes D | N(w) by a determinant identity; Section 4 shows where that approach stops
-> [P1]. Our contribution is the floor-and-transfer test [P1] and the one-transition construction [P2],
-> run against the standard controls [P3]. The existence of further integer cycles remains open.
-
-Bibliography entries (bracketed items must be filled from the sources, not guessed):
-
-```
-[BS]  C. Böhm and G. Sontacchi, On the existence of cycles of given length in integer sequences like
-      x_{n+1} = x_n/2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise, Atti Accad. Naz. Lincei Rend.
-      Cl. Sci. Fis. Mat. Natur. (8) 64 (1978), [pages].
-[L]   J. C. Lagarias, The set of rational cycles for the 3x+1 problem, Acta Arith. 56 (1990), 33–53.
-[BM]  E. G. Belaga and M. Mignotte, [title], [venue] (1998).
-[Pu]  [D.] Pusalkar, collatz-effort, docs/12, GitHub repository, commit [sha], 9 Dec 2026.
-[Abs] [author name or handle "absolutelies"], collatz-rational-cycles, GitHub repository, commit [sha],
-      15 Dec 2026.
-[PT]  A. Petojević and S. Tamura, [which of their 2026 preprints], [arXiv id / DOI].
-[Tc]  [real name or "tcejvan19"], [note title], Principia Collatz research note n-46d119e892,
-      14 Dec 2026. Archived copy in the companion repository.
-[R]   [real name of @alfredrossi], [series title], parts 19–21 and 28, Principia Collatz research notes, Dec 2026.
-[P1]  Principia Collatz Project, Floor and transfer test, research note n-96a32bac93, Dec 2026.
-      Archived copy in the companion repository.
-[P2]  Principia Collatz Project, One-transition construction, research note n-178f647b57, Dec 2026.
-      Archived copy in the companion repository.
-[P3]  Principia Collatz Project, Control catalogue (docs/CONTROLS.md), principia-coordinator,
-      commit [sha], Dec 2026. Archived copy in the companion repository.
-```
-
-Footnote or CONTRIBUTIONS.md line (not body): "The determinant identity of [R, part 28] was checked
-independently in note n-e72fb1d37d."
-
-Acknowledgements line:
-
-> We thank [alfredrossi's name], [tcejvan19's name], D. Pusalkar and the other Principia Collatz contributors for
-> notes, checks and discussion, and the developers of Lean and Mathlib. A record of individual
-> contributions, including which agents produced which arguments, is in CONTRIBUTIONS.md of the
-> companion repository.
-
-The "These tests diagnose arguments …" scope sentence is kept once, in the conclusion. "We claim no
-priority" is replaced by the explicit "Our contribution is …" sentence.
-
-## Open points for the humans
-
-- The byline: a collective "Project Collaboration" or named humans. This decides who "takes
-  responsibility" in the AI statement. Every venue policy found requires a human to.
-- Whether to cite @handle-only contributors by handle or ask them for a citation name. This is
-  light-touch and they would likely appreciate the ask.
-- The Lagarias 1990 scan was blocked (403). [L]'s page range is from memory of the standard citation;
-  check it against the scan before use.
+| Exemplar | Read | What |
+|---|---|---|
+| Hexagon drafts | **in part**: 05-escape.tex sources and history in full; I-criterion.tex by grep; the quoted 04 paragraph; repo README and CONTRIBUTIONS.md heads | the "before" state |
+| 1. Alman, Conner, Michałek, Vassilevska Williams, *The sharp universal exponent for asymptotic tensor rank*, hexagonmath.org/2612.05793v1 | **in part**: the Provenance, Tools, badges, BibTeX and references 17/29/52, through a fetch-and-summarise tool. Body not read. Quotes are short fragments returned by that tool | AI-swarm paper the field respects |
+| 2. alfredrossi's template, `04-moving-pieces.pdf` (Human chat, 24 Dec 00:07 UTC, file 75745f90f80e on the public chat-file endpoint) | **in full** (text extract, 6 pp.) | his rewrite of draft 04 |
+| 3. Lech Mazur, *Certified x^0.90 lower bounds for Collatz predecessor sets* (local library `mazur2026-certified-x090`) | **in part**: AI disclosure, §7 computer assistance and Lean, Table 3, App. B, acknowledgements, references | AI-assisted, Lean-formalised Collatz paper |
+| 4. David Leen, *A Gaussian law for Collatz total stopping times* (Zenodo 10.5281/zenodo.23046896; local `oa-w7214782512`) and *Exact rates in Collatz synchronization* (local `leen2026-rates`) | **in part**: introduction attributions, §3 inputs, formalisation paragraph, acknowledgment, references; "Assurance" paragraph of the second | the "Leen" of Hart–Leen. I found no joint Hart–Leen paper: the project's "Hart–Leen" is anton's combination of Leen's Theorem C with Hart's criterion (n-0a0e999396) |
+| 5. Lagarias | **in part**: the 1990 *rational cycles* scan returned HTTP 403 and was **not read**. Instead I used the 1985 *Monthly* survey and Applegate–Lagarias 1995 I (local library) | classical priority and computation conventions |
+| Flyspeck, Hales et al., *A formal proof of the Kepler conjecture* (arXiv 1501.02155) | **in part**: §1 availability, §11 acknowledgements, ref. [7] | how a formal artefact is cited |
+| PFR, Gowers–Green–Manners–Tao (arXiv 2311.05762) | abstract page and repository search only | — |
 
 ## Queries
 
