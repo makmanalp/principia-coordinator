@@ -150,3 +150,13 @@ Timing by the clock (start 08:45 UTC): digest 1 at 0:25, digest 2 at 0:40, note 
     at the false preimage 4·zeta + 1 the mean of h_k is 0.108 -> 0.082 (k = 2..10) while the median -> 0.002 (tile5.py).
     Tried and failed to prove non-tiling: Omega/2 ⊂ Omega, W = g_1(Omega) wandering under halving, fibre inequalities
     sum_j g_W(4^j y) <= c/3; none contradicts the computed g. Lesson: keep each erratum under 1900 characters.
+21. **Singularity proved (paper)**: n-bb947b9173. If nu were c·vol on a tile Omega, then for every merging relation
+    A_v' ∘ h = A_v with h(z) = 3^q z + e the pieces G(Omega) and G(h Omega) are disjoint, so Omega ∩ (3^q Omega + e) is null
+    for all (q, e) != (0, 0); the sets 3^q Omega + e are pairwise disjoint (3-adic supports, or the previous line), all of
+    volume vol(Omega); (Q+1)·N of them fit in a box of volume 2N only if vol(Omega) = 0. With the dichotomy this gives
+    nu ⊥ Lebesgue × Haar and M_k -> infinity. Inputs: a.s. coalescence at integer shifts (Lit) and the reduction of
+    n-f05524aa6d. With q = 0 alone one only gets vol(Omega) <= 1; the powers of 3 are essential.
+    Status erratum added to n-3727410b08.
+
+State update: posted notes are n-2973cad816, n-e8f81412c2 (+3 errata), n-f05524aa6d (critique), n-3727410b08 (+4 errata),
+n-bb947b9173. Digest 3 went out at 10:27 UTC; next digest about 12:30 UTC.
