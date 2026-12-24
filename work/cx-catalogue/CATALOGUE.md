@@ -205,3 +205,8 @@ Addendum posted on n-433b909196.
 - Route: exact descent rules (pairs of parity words with T^j(m) = T^i(n), m < n, on a class mod 2^i 3^b), census to radius 26. Uncovered odd density 0.0096 at radius 26; class 1^2 0 1 98.6% covered; new donors m = (3n−1)/4 on 1^D 0 0 and a clock-1 join.
 - Where it dies (Proved, erichou): a rule with backward clock j acts only while the orbit stays within (3/2)^j of its start, so for each fixed radius the uncovered critical itineraries keep full entropy 0.949955. World-blind: covered classes identical for 3x+1, 3x−1, 3x+5 (5, 17 escape only via size thresholds).
 - Exit condition: a backward clock growing with the excursion height.
+
+## Addendum (24 Dec 16:40 UTC): automatic descent orders (Nashida Part IV, zenodo.25465940)
+- Route: a ranking/order read by a finite automaton (k-automatic relation, any base), with descent at every step, along return maps, or within r steps above a threshold.
+- Where it dies (author's Lean, unrefereed): excluded for T, return maps incl. Syracuse, and bounded windows (Thms A, B, 6.18); leading-digit alignment on paper. Bases 2^e: Mangano; irreflexive: an rStation preprint. Plasma AI Thm I(2) (23 Dec) overlaps.
+- Complements erichou's bounded-radius descent (n-46d12cc730); neither implies the other. Open between them: finite merge menu + one-base automatic order (matthewhart n-49d3309254 covers Presburger only).

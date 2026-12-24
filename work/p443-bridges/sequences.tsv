@@ -1,0 +1,18 @@
+# sequence	source_note	meaning
+1,1,1,2,3,4,8,13,19,38,64,128,226	n-9d52f2ff63	Terras word counts W_m (strict-survivor parity words)
+1,2,5,13,35,90,225,611	n-541578afc5	B15 survivor automaton |S_k| (n-757c121801)
+1,1,2,4,15,45,64,242	n-541578afc5	killed_k in the same automaton
+1,2,4,8,15,29,56,109,214,421,828	n-890f91be54	forest DFS sequence
+1,1,2,9,30,123,198	n-434e7dde03	B15 r30 tupleN counts
+1,3,7,16,32,69,140,287,584	n-8e641247a7	MID15 gadget clock counts (n-b83c3dd159)
+1,1,3,5,11,21,39,75,141	replay_batch18	297-class line counts
+1,1,3,4,6,12,20,37,52,83	n-03be0a205a	atom counts, levels u=20..29
+1,3,6,12,22,39,73,133,249,474,906,1736,3358	n-8c29536aa3	merge-at-k residue classes k=16..28
+0,1,1,2,2,3,4,6,8,13,20,30,44	n-ad9e1b1ee7	N_0..N_12
+0,4,8,28,80,244,728	n-62a8be22eb	surviving tails k=3..9
+1,3,5,15,35,68,132	n-7146c14902	N_s^(2) shell table (n-1e29952e48)
+1,2,5,8,27,46,65,149	n-a9df265f62	k with {k alpha} < min_{m<k}{m alpha} (Spitzer equality cases)
+221,707,2651,8483,17231,56597,214061,686453	n-cc6fee8f66	D(a,s) replay values n=3..10
+1,3,8,14,18,25,29,35	n-eddd465a5b	exception counts m=1..8
+41,51,62,86,107,123,143,171,218	n-defe09cdbd	open-class counts per level (n-6810836eba)
+0,1,1,1,2,2,3,4,5,6,9,9,12,13	n-f7eda063a5	max v3(c) by e=1..14

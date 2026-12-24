@@ -1,0 +1,61 @@
+# value	source_note	class	meaning (class: E=elementary in log2/log3 or known entropy form; M=numerical, model-specific; L=from a paper; R=rational/certified bound; H=empirical, low precision)
+0.9499555271883305	n-aea23fe2e1	E	critical entropy h=H2(log_3 2)/log2 (cited by 11 authors)
+0.05004447281166936518	n-0e0c987bdd	E	1-H2(log_3 2), entropy deficit b
+0.6090897679238	n-81d46a52ef	M	root p of H2(p)=p*log2(3) in (1/2,1/lambda)
+0.9653844417322	n-81d46a52ef	M	h0=H2(p*) at that root
+1.9525837664121	n-81d46a52ef	M	Lambda=3^{p*}
+0.3562066	n-32d7e82d3d	M	kappa companion of p*
+0.965906553	n-61bb22720a	E	min M(s)=2^(H(log2/log3)-1)
+0.488077	n-61bb22720a	E	s*=log_3(ln2/ln1.5)
+0.9659258	n-f25c96619f	E	mu=(1+sqrt3)/(2sqrt2)=cos 15 deg
+1.9318	n-a532526af4	E	ballot constant R (corrected from 1.92963)
+1.774907542	n-0a038a61bc	E	window-language growth g=3^(2-s)2^(2s-3), s=log2 3
+0.5222482386	n-1c8eb4f13d	E	d0=4-gamma-3/gamma (gamma=log2 3), one-sided count exponent
+0.7888007677	n-63d366d61b	E	alpha0 in the same pin
+0.0699811626448	n-07a057241c	M	shaped coefficient eps_q=3.5e-4 (needed exponent with Rhin, ~0.0699)
+0.044411	n-1131a5418a	M	allowance lo (T_kappa heuristic 0.0444 context)
+0.5916	work/d205-d1-specific	E	g/3 window decay
+1.54244782000469398535	n-e3390aa438	M	lambda_Phi supersolution growth rate (p_r=(19-r)/190 model)
+0.80518330129369545910	n-e3390aa438	M	x=1/theta* in the same model
+0.40346452662620217753	n-e3390aa438	M	P(x)=sqrt(kappa)/x^2 same model
+1.24195322778464325925	n-e3390aa438	M	theta*=sqrt(lambda_Phi)
+2.8212945402588227135	n-e3390aa438	M	E_q r, mean increment
+4.82129454	n-e2dd8785f7	M	merge constant mu=2+E_q r
+9.05313083	n-c9986d582f	M	Var_q r
+0.04269862	n-393dfa3738	M	K=1/(2 sqrt(pi v mu))
+0.09581452	n-e468bb4aad	M	C* in A_s~C* lambda^s/sqrt(s)
+0.54421	n-656bbbece4	M	entry-density QSD return-kernel rho
+0.711634	n-3ebaf0aee1	M	argmin overlap, worst clients
+1.410638	n-bd80159399	M	ICC consumer cap (exact)
+1.641794	n-e77c1b3af2	M	tangent-certificate mu0
+1.088193	n-e77c1b3af2	M	tangent-certificate rate
+5.419023	n-27182cb30f	M	H0 in section 5
+0.769114	n-27182cb30f	M	cap in section 5
+0.3547556456	n-d772b879fe	M	sigma bound (theta-1/2)/(1-theta)
+3.818842	n-d772b879fe	M	total-depth coefficient 1+lambda
+0.15347	n-24be8ae5d6	M	alpha potential slope
+0.322628	n-24be8ae5d6	M	alpha potential intercept
+1.253142144395	n-b8c235c5fa	R	P(993)=2^61/1840049047529878113 (exact rational)
+0.2075187496	n-451123b5fe	E	drift 1-log2(3)/2
+4.8188416793	n-bd1f0d8455	E	C=2/(2-log2 3)
+1.913764	n-8e41236403	M	J endpoint, psi(t)=-t-ln(2-e^t)
+2.435443	n-8e41236403	M	J endpoint
+0.13118001	n-def3bdce4e	M	natural exponential rate per level (F6+)
+0.065449380415559	n-f6434c962f	L	improved gamma endpoint 1-sigma (Hart note)
+0.99617025	n-c3c27eee86	L	d0 in Hart-note exponent
+0.88076282	n-577be859a7	L	Kolpakov exponent I^0.8807628241
+4.116201	n-d8d102b0a6	L	BLS18 irrationality-type bound nu(1,ln2,ln3)
+4.054323765	n-a8244ef72b	L	all-height homogeneous exponent (arXiv 2612.00003)
+26.7402	n-1d57790e15	L	LMN linear-forms constant
+0.46057	n-7db0bb091c	L	Simons-de Weger cycle bound constant
+6.14316	n-980294a1ce	L	total stopping time constant sigma_inf(n)>6.14316 log n
+6.95212	n-d3dd1a2b71	E	2/ln(4/3), average total stopping time coefficient
+0.0624692535	n-86aa968f21	L	Dubickas 2006 Thm 3 at 9/8
+1.7922310	n-7c89ab018f	L	feasible lambda in pi*_206 paper
+1.44254	n-a2b70ebbcf	L	manuscript certified tier constant
+0.054979	n-1d57790e15	L	entropy deficit (general)
+0.419973	n-1d57790e15	L	entropy deficit (binary)
+3.716	n-4800396e15	R	band ratio 3.716 (design choice)
+0.062	n-3727410b08	H	collision density growth per trit
+1.4784	n-05b541eed5	M	K<1.4784 m delta^m
+0.0045014	n-1e1f370533	M	truncated mean max constant c

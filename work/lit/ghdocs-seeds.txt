@@ -3,3 +3,5 @@ samarthpusalkar/collatz-effort  # prior art we missed (our Theorem 2 = its Theor
 plasma-ai/collatz  # Plasma AI 800-page paper + claim wiki (23 Dec); selection rule in ghdocs-overrides.json
 mfornet/antihydra-autoresearch  # Antihydra (BB(6) cryptid) research log (Dingus192, 24 Dec)
 gotrevor/collatz-cryptid  # Lean "foils": no rounding-blind argument decides Antihydra (Dingus192, 24 Dec)
+harappa/collatz-synchronized-ranking-dichotomy  # Nashida Part IV: no automatic descent order (Sorbet362, 24 Dec)
+smangano/numlogic  # Mangano: automatic/Presburger ranking Lean (Sorbet362, 24 Dec)
