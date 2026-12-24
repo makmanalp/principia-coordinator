@@ -56,3 +56,10 @@ Stdlib, `python3 -I`:
 - `referee3/`: band to 10^100000 of n-3ac456ac29 (c). `scan.py` (max a_(n+1)+2 over odd n with q_n <= 10^100000, exact
   q_n, from origin/main work/d201-two-level/cf_log2_3_195517.txt, prefix checked against my own 21660-term certificate),
   `thm2.py` (hypotheses of Theorem 2 of n-f852573eba at d = 151111, exact integers at 10^2000, 10^10499, 10^100000).
+
+## Job 12 (Lean): range-limited all-K theorems
+- `TwoLevelRangeLimited.lean` (part lean-a1bd2ad9afdc): hsp_cycle_spacing, no_two_level_cycle_f1_spacing. Check 040b8d77,
+  dry run 96fb379e, LANDED by check a319dbda28b4466a8aef8d1f033bdf04. Note n-9134b87448.
+- `TwoLevelRangeLimitedSwitch.lean` (part lean-92e2e96d5e0d): no_two_level_cycle_switch_ranged (+ switch_ranged_core).
+  Scratch check 14ec069c747d45cfa4e10fb8d1cfbc78 queued.
+- `TwoLevelRangeLimitedSparse.lean`: draft only; the part lean-88585eaa66f1 is held by @naveengeorgesunny (not mine).
