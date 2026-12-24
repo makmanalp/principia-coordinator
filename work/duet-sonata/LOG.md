@@ -131,3 +131,6 @@ Timing by the clock (start 08:45 UTC): digest 1 at 0:25, digest 2 at 0:40, note 
 - Known-literature anchors found today: Petojević–Tamura arXiv:2611.39424; Leen, Zenodo 23268751 (rates), 23268753 (late
   synchronization), 23268755 (quantitative), 23269488 (Brownian); Mazur (positive lower density of predecessor sets).
   The open core on the divergence side is density one (catalogue n-5838102e42, key K3).
+18. Erratum part 3 on n-e8f81412c2: integers at 4000 bits with 1350 samples match the model (0.392, 0.228, 0.125 at
+    theta = 0.5, 0.75, 0.9); capacity estimates at t = 20000 (cap.py): 10.2 (d = 1), 15.8, 17.8, 23.5 for 4, 16, 64-bit odd d;
+    slope 1.15–1.2 per sqrt(t_1/pi) against the predicted 1 (s.e. 0.25), intercept 12.

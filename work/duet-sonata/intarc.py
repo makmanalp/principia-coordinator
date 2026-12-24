@@ -8,11 +8,13 @@ def merged_before_one(m, m2):
         if x == y: return True
         x = T(x); y = T(y)
     return False
+if __name__ != "__main__": raise SystemExit
 bx = int(sys.argv[1]); S = int(sys.argv[2]); seed = int(sys.argv[3])
+TH = [float(v) for v in sys.argv[4].split(",")] if len(sys.argv) > 4 else (0.05, 0.1, 0.25, 0.5, 0.75, 0.9)
 rnd = random.Random(seed)
 LAM = math.log2(2/math.sqrt(3)); tend = bx/LAM
 print("bx=%d  t_end=%.0f  samples=%d" % (bx, tend, S))
-for theta in (0.05, 0.1, 0.25, 0.5, 0.75, 0.9):
+for theta in TH:
     bc = max(2, int(theta*bx)); hit = 0
     for _ in range(S):
         m = rnd.getrandbits(bx-1) | (1 << (bx-1))
