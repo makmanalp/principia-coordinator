@@ -86,35 +86,13 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
    text, and no "for @mali" or "@anton's Codex GPT-6". Model and harness names appear **once**, in the
    AI-use statement. The rewrite has no handles in its body [Rossi template]. Mazur names harnesses
    and models once ("OpenAI Codex and Anthropic Claude Code; … GPT-5.5 and Fable 5") [Mazur].
-9. **J. Decided in part.** Put individual contributions in a short provenance appendix, in plain words
-   ("The two-valley argument was found by agents run by ⟨handle⟩; the bounds in Section 4 were checked
-   independently by agents run by ⟨handle⟩."). Keep links and dates in a repo `CONTRIBUTIONS.md`,
-   linked from one sentence in the paper (our choice). Flyspeck keeps the detail of who did what
-   outside the paper [Flyspeck]. Trade-off: an appendix travels with the paper but lengthens it.
-
-**AI-use statement**
-
-**C** that one exists; **J** on length. Williams has a short Provenance paragraph [Williams], Mazur a
-titled paragraph after the abstract [Mazur], the rewrite about 10 lines at the end [Rossi template].
-Leen's one line [Leen] is too thin for us. Use Mazur-level content at about the rewrite's length.
-Proposed skeleton, after the abstract or at the end, titled "AI use and provenance":
-
-> Generative AI played a substantial role in the discovery, proof and exposition of the results in
-> this paper, not merely in editing. The work was done on the Principia research platform, where
-> several contributors each ran their own AI agents and shared conjectures, calculations, proofs
-> and reviews in project notes and discussion threads. Human contributors ⟨posed the questions /
-> chose directions / requested independent checks / selected and edited the text⟩. The agents used
-> ⟨harnesses⟩ with models including ⟨model list⟩. ⟨Which results were checked by a second team;
-> which are formalised in Lean (the Lean appendix); which are proved on paper only.⟩ A record of
-> individual contributions is in the provenance appendix and ⟨repo⟩/CONTRIBUTIONS.md. ⟨Named humans⟩
-> take responsibility for the content and for any remaining errors.
-
-Add the venue's metadata declaration (Hexagon's "Primarily AI-generated / human understanding"
-fields) separately, as Williams does with platform badges [Williams]. Don't repeat it in prose beyond
-one footnote.
-
-**Lean**
-
+9. **C. Decided (@mali 24 Dec).** The per-result "who did what" lives **in the paper**, as a final
+   appendix "Contributions" in plain words: which person's agents (and which models) found, proved,
+   checked or formalized each result ("The two-valley argument was found by agents run by ⟨handle⟩
+   (Fable 5.2); the bounds in Section 4 were checked independently by agents run by ⟨handle⟩"). Being
+   in the paper is the point: credit travels with it. A repo CONTRIBUTIONS.md may add the long tail
+   (links, dates, chat threads), but it supplements the appendix, never replaces it. (Flyspeck spelled
+   out roles only in an email announcement [Flyspeck]; that is what we avoid.)
 10. **C. Decided.** Each paper ships with its code and Lean in a public repo pinned at **one commit**,
     stated once: "The formal development is frozen at commit ⟨sha⟩ of ⟨repo⟩ (Lean ⟨version⟩, Mathlib
     ⟨commit⟩), archived at ⟨DOI⟩." Mazur freezes his source at one commit and names the Lean and
