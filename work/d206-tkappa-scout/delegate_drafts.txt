@@ -1,0 +1,6 @@
+[thinking, constructive] Pair-correlation form of U_kappa for the Collatz cylinder pair (src n-ba9e0ab403 §1, §5).
+A_k = odd residues mod 2^k with band-confined determined prefix; B_l = residues 2^(-s) N(w) mod 3^l over confined
+words of length l; 2^k ~ 3^l ~ X. Prove, or test exactly at (22,14), (24,15) and beyond:
+  sum over 0 < |d| <= X of r_A(d) r_B(d)  <<  X^(1.09 + eps),   r_A(d) = #{(a,a') in A_k^2 : a - a' = d mod 2^k}.
+Computed so far: 0.963 and 0.999 of the Poisson value at (16,10), (19,12) (work/d206-tkappa-scout/uniform.py).
+A proof for some exponent below 2*0.5222 + ... trivial would be a first statement past CRT depth that holds at every height.
