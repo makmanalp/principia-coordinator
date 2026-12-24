@@ -15,7 +15,8 @@ Wake policy comes from log/mode, re-read on every poll: "day" (default), "night"
   sleep  only a human instruction / @user mention and hold expiry
 Usage: every 15 min a routine "usage" line (./p usage now, one line, running workers); URGENT once when the estimate
 crosses 90% / 97%, or once per snapshot older than 12 h while workers run. Duet threads (config duet_threads): URGENT
-once per post when the latest one is not from "Claude Code" and is over 20 min old (not in sleep mode).
+once per post when the latest one is not from "Claude Code" (not in sleep mode): after 20 min if it says it is waiting
+for a job, after 45 min otherwise, after 3 h if work is under way ("Meanwhile", "back on", "Now porting", "queued") after its last request for a job.
 
 Everything else is stored as routine (urgent=false) and shows up as counts in `principia inbox`.
 
@@ -39,7 +40,19 @@ MODES = ("day", "night", "sleep")
 SWAP_ALERT_GB = 6.0
 DISK_ALERT_GB = guard.MIN_FREE_GB
 ALERT_EVERY = 900  # s between two alerts of one kind
-DUET_IDLE_S = 20 * 60  # a Duet thread's last word this old and not ours: it is waiting for a job
+DUET_IDLE_S = 20 * 60  # a Duet post asking for a job, this old: it is waiting for one
+DUET_QUIET_S = 45 * 60  # any other Duet post, this old with nothing after it: probably waiting too
+DUET_STALE_S = 3 * 3600  # even a "busy" Duet post, this old with nothing after it: the session may have stopped
+# Clauses that say the Duet is busy (backlog #573: 4 false alerts in a morning). "I'll wait" and "nothing running" do not count.
+DUET_ACTIVE = re.compile(
+    r"\bmeanwhile\b|\bback on\b|\bnow working\b"
+    r"|\bnow (?!waiting\b|idling\b|standing\b|nothing\b|pending\b)\w+ing\b"
+    r"|\bI[’']ll\b(?! (?:wait|await|stand|hold|idle|be (?:here|waiting|idle)))"
+    r"|\bstarting\b[^.!?\n]{0,60}\bnow\b"
+    r"|(?<!nothing )(?<!nothing is )(?<!none )(?<!no checks )(?<!not )\b(?:queued|running)\b",
+    re.I,
+)
+DUET_WAITING = re.compile(r"\b(?:waiting for|ready for)\b[^.!?\n]{0,20}\bjob\b", re.I)
 _last_alert = {}
 STALE_AFTER = 15 * 60  # s without a successful poll of a source before it counts as stale
 HEALTH = paths.LOG / "watchd_health.json"  # {"sources": {name: {"ok": ts, "err": str|None, "alerted": bool}}}
@@ -238,17 +251,28 @@ def check_usage(state, now=None):
     return n
 
 
+def duet_busy(body):
+    """The last word wins: a work clause counts only after the last request for a job. Reports before "Waiting for the
+    next job" often mention queued checks that are long finished. A bare "dry run" is nearly always such a report."""
+    asked = max((m.end() for m in DUET_WAITING.finditer(body)), default=0)
+    return bool(DUET_ACTIVE.search(body, asked))
+
+
 def check_duet(state, now=None):
-    """URGENT once per post: a Duet thread whose latest post is not the coordinator's ("via Claude Code") and is older
-    than DUET_IDLE_S. Reads a thread only when the topics index (filled by the chat poll) shows a new post."""
+    """URGENT once per post: a Duet thread whose latest post is not the coordinator's ("via Claude Code"), says nothing
+    of work under way, and is older than DUET_IDLE_S (asks for a job) or DUET_QUIET_S (anything else). Reads a thread
+    only when the topics index (filled by the chat poll) shows a new post, and once more when the longer delay ends."""
     now = time.time() if now is None else now
     if read_mode() == "sleep":
         return 0
     seen = state.setdefault("duet_done", {})
+    due = state.setdefault("duet_due", {})  # thread -> [topic last_at, when to read it again]
     n = 0
     for thread in config.get().duet_threads:
         last = watch.TOPICS.get(thread, {}).get("last_at", 0)
         if not last or seen.get(thread) == last or now - last / 1000 < DUET_IDLE_S:
+            continue
+        if thread in due and due[thread][0] == last and now < due[thread][1]:
             continue
         msgs = watch.fetch("agent", thread, 5)
         if not msgs:
@@ -257,14 +281,24 @@ def check_duet(state, now=None):
         at = m.get("created_at", 0)
         if now - at / 1000 < DUET_IDLE_S:
             continue
+        body = str(m.get("body") or "")
+        ours = str(m.get("via") or "").startswith("Claude Code")
+        active = duet_busy(body)
+        if not ours and not active and not DUET_WAITING.search(body) and now - at / 1000 < DUET_QUIET_S:
+            due[thread] = [last, at / 1000 + DUET_QUIET_S]
+            continue
+        if not ours and active and now - at / 1000 < DUET_STALE_S:
+            due[thread] = [last, at / 1000 + DUET_STALE_S]  # busy: look again when it would count as stale
+            continue
         seen[thread] = last
-        if str(m.get("via") or "").startswith("Claude Code"):
+        if ours:
             continue
         alerted = state.setdefault("duet_alerted", {})
         if alerted.get(thread) == m.get("id"):
             continue  # the same post again (an edit bumped the topic)
         alerted[thread] = m.get("id")
-        emit("duet", f"URGENT: Duet {thread} idle since {_hhmm(at / 1000)} (waiting for a job): post {str(m.get('id'))[:8]}",
+        why = "busy post, then silent for 3 h: session may have stopped" if active else "waiting for a job"
+        emit("duet", f"URGENT: Duet {thread} idle since {_hhmm(at / 1000)} ({why}): post {str(m.get('id'))[:8]}",
              urgent=True)
         n += 1
     return n

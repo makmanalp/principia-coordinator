@@ -274,11 +274,13 @@ def test_duet_idle_alert_once_per_post_not_for_the_coordinator(box, monkeypatch)
     posts = {
         "mali-duet": {
             "id": "d1",
+            "body": "Waiting for a job.",
             "via": "Claude  Opus 5.5",
             "created_at": int(T0 * 1000),
         },
         "mali-fugue": {
             "id": "f1",
+            "body": "Waiting for a job.",
             "via": "Claude Code  Opus 5.5",
             "created_at": int(T0 * 1000),
         },
@@ -307,6 +309,7 @@ def test_duet_idle_alert_once_per_post_not_for_the_coordinator(box, monkeypatch)
     )
     posts["mali-duet"] = {
         "id": "d2",
+            "body": "Waiting for a job.",
         "via": "Claude  Opus 5.5",
         "created_at": int((T0 + 2000) * 1000),
     }

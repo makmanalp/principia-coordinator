@@ -1253,3 +1253,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro440 (lean) · lean-c0363163745f · blocked ($2.41) · U.entry + U.entry_class written (work/lean-c0363163745f); 3 checks importing PowerPairedGapSite die at 900s on runner import build (cceb6bd0, 0b9dda1f, Coda c98f836d); released with hand-off
 - 2026-12-24 · Pandoro437 (lean) · m-2cb24186eb4d · landed ($8.78) · LevelTemplateDistance.lean landed (check 04c580ba21e74695b6444e0fd8287f17): n-ef4e89b3de near-template bound + one-sided two-level sparse corollary; write-up n-7449343537
 - 2026-12-24 · Pandoro431 (thinking) · none · done ($7.82) · (short form finish)
+- 2026-12-24 · Pandoro441 (lean) · lean-262b6e291259 · landed ($3.77) · LevelSwitchCount.lean landed (check cd5be821074d427dbc80f70dcf29f087), n-367e144397
+- 2026-12-24 · Pandoro441 (lean) · lean-0818c966bc27 · landed ($3.77) · LevelPeakBound.lean landed (check cc3673d62d2c4bc38c0697013f529ec8), n-38562c288d
