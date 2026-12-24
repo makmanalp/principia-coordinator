@@ -218,3 +218,13 @@ def test_scan_passes_citations_and_late_quotes(tmp_path):
     (tmp_path / "docs/CLI.md").write_text(DUMP)  # only work/ holds saved note bodies
     r = check(tmp_path)
     assert r.returncode == 0, r.stdout
+
+
+def test_farmhand_host_passes_but_email_domain_still_fails(tmp_path):
+    """User, 24 Dec: the public site host farmhand.<domain> may be linked; the bare domain (the email's) is still refused."""
+    dom = "akmanalp." + "com"
+    (tmp_path / "README.md").write_text(f"Search at <https://farmhand.{dom}/>\n")
+    assert check(tmp_path).returncode == 0
+    (tmp_path / "c.md").write_text(f"see https://{dom}/ or write to someone@{dom}\n")
+    r = check(tmp_path)
+    assert r.returncode == 2 and "c.md:1" in r.stdout

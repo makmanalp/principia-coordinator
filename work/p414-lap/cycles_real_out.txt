@@ -1,0 +1,116 @@
+{'c': -1, 'K': 2, 'S': 3, 'xmin': 5, 'B': 1, 'sumA': 4, 'beta': 3, 'betas': 6, 'lower': 0.18, 'upper': 204, 'cons': 18, 'delta': 1.0, 'z0': 3, 'r4': 0.5, 'rz': 0.06, 'ok': True}
+{'c': -1, 'K': 7, 'S': 11, 'xmin': 17, 'B': 4, 'sumA': 35, 'beta': 20, 'betas': 53, 'lower': 0.58, 'upper': 2794, 'cons': 144, 'delta': 1.5, 'z0': 5, 'r4': 2.14, 'rz': 0.21, 'ok': True}
+{'c': -5, 'K': 2, 'S': 3, 'xmin': 25, 'B': 1, 'sumA': 4, 'beta': 3, 'betas': 6, 'lower': 0.18, 'upper': 204, 'cons': 18, 'delta': 1.0, 'z0': 3, 'r4': 0.5, 'rz': 0.06, 'ok': True}
+{'c': -5, 'K': 7, 'S': 11, 'xmin': 85, 'B': 4, 'sumA': 35, 'beta': 20, 'betas': 53, 'lower': 0.58, 'upper': 2794, 'cons': 144, 'delta': 1.5, 'z0': 5, 'r4': 2.14, 'rz': 0.21, 'ok': True}
+skip c=-17 K=2 xmin=-5 e0=5
+{'c': -17, 'K': 4, 'S': 6, 'xmin': 65, 'B': 3, 'sumA': 12, 'beta': 9, 'betas': 21, 'lower': 0.29, 'upper': 998, 'cons': 69, 'delta': 1.0, 'z0': 4, 'r4': 1.0, 'rz': 0.12, 'ok': True}
+{'c': -17, 'K': 4, 'S': 6, 'xmin': 73, 'B': 3, 'sumA': 13, 'beta': 7, 'betas': 19, 'lower': 0.29, 'upper': 998, 'cons': 72, 'delta': 1.0, 'z0': 4, 'r4': 1.0, 'rz': 0.12, 'ok': True}
+{'c': -17, 'K': 2, 'S': 3, 'xmin': 85, 'B': 1, 'sumA': 4, 'beta': 3, 'betas': 6, 'lower': 0.18, 'upper': 204, 'cons': 18, 'delta': 1.0, 'z0': 3, 'r4': 0.5, 'rz': 0.06, 'ok': True}
+{'c': -17, 'K': 7, 'S': 11, 'xmin': 289, 'B': 4, 'sumA': 35, 'beta': 20, 'betas': 53, 'lower': 0.58, 'upper': 2794, 'cons': 144, 'delta': 1.5, 'z0': 5, 'r4': 2.14, 'rz': 0.21, 'ok': True}
+{'c': 5, 'K': 3, 'S': 5, 'xmin': 19, 'B': 2, 'sumA': 8, 'beta': 6, 'betas': 16, 'lower': 0.23, 'upper': 588, 'cons': 30, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 5, 'K': 3, 'S': 5, 'xmin': 23, 'B': 3, 'sumA': 9, 'beta': 5, 'betas': 10, 'lower': 0.19, 'upper': 720, 'cons': 32, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 5, 'K': 17, 'S': 27, 'xmin': 187, 'B': 6, 'sumA': 202, 'beta': 73, 'betas': 207, 'lower': 1.79, 'upper': 13089, 'cons': 492, 'delta': 2.667, 'z0': 9, 'r4': 6.94, 'rz': 0.65, 'ok': True}
+{'c': 5, 'K': 17, 'S': 27, 'xmin': 347, 'B': 6, 'sumA': 219, 'beta': 81, 'betas': 218, 'lower': 1.79, 'upper': 13089, 'cons': 507, 'delta': 2.6, 'z0': 9, 'r4': 6.85, 'rz': 0.65, 'ok': True}
+{'c': 7, 'K': 2, 'S': 4, 'xmin': 5, 'B': 1, 'sumA': 5, 'beta': 4, 'betas': 8, 'lower': 0.18, 'upper': 272, 'cons': 21, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+{'c': 11, 'K': 2, 'S': 6, 'xmin': 1, 'B': 1, 'sumA': 7, 'beta': 6, 'betas': 12, 'lower': 0.18, 'upper': 407, 'cons': 27, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+{'c': 11, 'K': 8, 'S': 14, 'xmin': 13, 'B': 4, 'sumA': 53, 'beta': 27, 'betas': 69, 'lower': 0.71, 'upper': 3801, 'cons': 159, 'delta': 1.6, 'z0': 7, 'r4': 2.53, 'rz': 0.33, 'ok': True}
+{'c': 13, 'K': 15, 'S': 24, 'xmin': 131, 'B': 7, 'sumA': 160, 'beta': 66, 'betas': 164, 'lower': 1.37, 'upper': 11804, 'cons': 411, 'delta': 2.2, 'z0': 9, 'r4': 5.56, 'rz': 0.61, 'ok': True}
+{'c': 13, 'K': 5, 'S': 8, 'xmin': 211, 'B': 4, 'sumA': 18, 'beta': 12, 'betas': 28, 'lower': 0.35, 'upper': 1717, 'cons': 87, 'delta': 1.0, 'z0': 4, 'r4': 1.25, 'rz': 0.13, 'ok': True}
+{'c': 13, 'K': 5, 'S': 8, 'xmin': 259, 'B': 3, 'sumA': 20, 'beta': 11, 'betas': 27, 'lower': 0.4, 'upper': 1487, 'cons': 75, 'delta': 1.333, 'z0': 5, 'r4': 1.44, 'rz': 0.18, 'ok': True}
+{'c': 13, 'K': 5, 'S': 8, 'xmin': 227, 'B': 3, 'sumA': 19, 'beta': 11, 'betas': 27, 'lower': 0.4, 'upper': 1487, 'cons': 75, 'delta': 1.333, 'z0': 5, 'r4': 1.44, 'rz': 0.18, 'ok': True}
+{'c': 13, 'K': 5, 'S': 8, 'xmin': 287, 'B': 3, 'sumA': 21, 'beta': 13, 'betas': 29, 'lower': 0.4, 'upper': 1487, 'cons': 78, 'delta': 1.333, 'z0': 6, 'r4': 1.44, 'rz': 0.22, 'ok': True}
+{'c': 13, 'K': 5, 'S': 8, 'xmin': 251, 'B': 3, 'sumA': 20, 'beta': 13, 'betas': 30, 'lower': 0.4, 'upper': 1487, 'cons': 78, 'delta': 1.333, 'z0': 5, 'r4': 1.44, 'rz': 0.18, 'ok': True}
+{'c': 13, 'K': 5, 'S': 8, 'xmin': 283, 'B': 5, 'sumA': 21, 'beta': 9, 'betas': 25, 'lower': 0.31, 'upper': 1920, 'cons': 68, 'delta': 1.0, 'z0': 4, 'r4': 1.25, 'rz': 0.13, 'ok': True}
+{'c': 13, 'K': 5, 'S': 8, 'xmin': 319, 'B': 6, 'sumA': 22, 'beta': 11, 'betas': 27, 'lower': 0.29, 'upper': 22, 'cons': 22, 'delta': 1.0, 'z0': 5, 'r4': 1.25, 'rz': 0.18, 'ok': True}
+skip c=17 K=2 xmin=1 e0=2
+{'c': 17, 'K': 18, 'S': 31, 'xmin': 23, 'B': 6, 'sumA': 268, 'beta': 93, 'betas': 250, 'lower': 1.95, 'upper': 15464, 'cons': 540, 'delta': 2.833, 'z0': 11, 'r4': 7.57, 'rz': 0.83, 'ok': True}
+{'c': 19, 'K': 5, 'S': 11, 'xmin': 5, 'B': 3, 'sumA': 26, 'beta': 14, 'betas': 36, 'lower': 0.4, 'upper': 2045, 'cons': 87, 'delta': 1.333, 'z0': 6, 'r4': 1.44, 'rz': 0.22, 'ok': True}
+{'c': 23, 'K': 26, 'S': 43, 'xmin': 41, 'B': 9, 'sumA': 509, 'beta': 155, 'betas': 416, 'lower': 2.76, 'upper': 31573, 'cons': 1113, 'delta': 3.333, 'z0': 11, 'r4': 11.87, 'rz': 1.0, 'ok': True}
+{'c': 23, 'K': 2, 'S': 5, 'xmin': 5, 'B': 1, 'sumA': 6, 'beta': 5, 'betas': 10, 'lower': 0.18, 'upper': 339, 'cons': 24, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+skip c=23 K=2 xmin=7 e0=2
+{'c': 25, 'K': 8, 'S': 16, 'xmin': 7, 'B': 4, 'sumA': 55, 'beta': 31, 'betas': 79, 'lower': 0.71, 'upper': 4344, 'cons': 171, 'delta': 1.6, 'z0': 7, 'r4': 2.53, 'rz': 0.33, 'ok': True}
+skip c=25 K=4 xmin=17 e0=2
+{'c': 25, 'K': 3, 'S': 5, 'xmin': 95, 'B': 2, 'sumA': 8, 'beta': 6, 'betas': 16, 'lower': 0.23, 'upper': 588, 'cons': 30, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 25, 'K': 3, 'S': 5, 'xmin': 115, 'B': 3, 'sumA': 9, 'beta': 5, 'betas': 10, 'lower': 0.19, 'upper': 720, 'cons': 32, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 25, 'K': 17, 'S': 27, 'xmin': 935, 'B': 6, 'sumA': 202, 'beta': 73, 'betas': 207, 'lower': 1.79, 'upper': 13089, 'cons': 492, 'delta': 2.667, 'z0': 9, 'r4': 6.94, 'rz': 0.65, 'ok': True}
+{'c': 25, 'K': 17, 'S': 27, 'xmin': 1735, 'B': 6, 'sumA': 219, 'beta': 81, 'betas': 218, 'lower': 1.79, 'upper': 13089, 'cons': 507, 'delta': 2.6, 'z0': 9, 'r4': 6.85, 'rz': 0.65, 'ok': True}
+{'c': 29, 'K': 9, 'S': 17, 'xmin': 11, 'B': 5, 'sumA': 69, 'beta': 33, 'betas': 86, 'lower': 0.75, 'upper': 5474, 'cons': 189, 'delta': 1.75, 'z0': 7, 'r4': 2.98, 'rz': 0.35, 'ok': True}
+{'c': 31, 'K': 12, 'S': 23, 'xmin': 13, 'B': 6, 'sumA': 132, 'beta': 58, 'betas': 150, 'lower': 1.06, 'upper': 9368, 'cons': 315, 'delta': 1.8, 'z0': 10, 'r4': 4.02, 'rz': 0.61, 'ok': True}
+{'c': 35, 'K': 4, 'S': 8, 'xmin': 13, 'B': 3, 'sumA': 14, 'beta': 11, 'betas': 27, 'lower': 0.29, 'upper': 1330, 'cons': 75, 'delta': 1.0, 'z0': 4, 'r4': 1.0, 'rz': 0.12, 'ok': True}
+{'c': 35, 'K': 4, 'S': 8, 'xmin': 17, 'B': 3, 'sumA': 16, 'beta': 11, 'betas': 27, 'lower': 0.29, 'upper': 1330, 'cons': 78, 'delta': 1.0, 'z0': 5, 'r4': 1.0, 'rz': 0.16, 'ok': True}
+{'c': 35, 'K': 2, 'S': 4, 'xmin': 25, 'B': 1, 'sumA': 5, 'beta': 4, 'betas': 8, 'lower': 0.18, 'upper': 272, 'cons': 21, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+{'c': 35, 'K': 3, 'S': 5, 'xmin': 133, 'B': 2, 'sumA': 8, 'beta': 6, 'betas': 16, 'lower': 0.23, 'upper': 588, 'cons': 30, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 35, 'K': 3, 'S': 5, 'xmin': 161, 'B': 3, 'sumA': 9, 'beta': 5, 'betas': 10, 'lower': 0.19, 'upper': 720, 'cons': 32, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 35, 'K': 17, 'S': 27, 'xmin': 1309, 'B': 6, 'sumA': 202, 'beta': 73, 'betas': 207, 'lower': 1.79, 'upper': 13089, 'cons': 492, 'delta': 2.667, 'z0': 9, 'r4': 6.94, 'rz': 0.65, 'ok': True}
+{'c': 35, 'K': 17, 'S': 27, 'xmin': 2429, 'B': 6, 'sumA': 219, 'beta': 81, 'betas': 218, 'lower': 1.79, 'upper': 13089, 'cons': 507, 'delta': 2.6, 'z0': 9, 'r4': 6.85, 'rz': 0.65, 'ok': True}
+{'c': 37, 'K': 3, 'S': 6, 'xmin': 19, 'B': 2, 'sumA': 9, 'beta': 7, 'betas': 19, 'lower': 0.23, 'upper': 705, 'cons': 33, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 37, 'K': 3, 'S': 6, 'xmin': 23, 'B': 2, 'sumA': 10, 'beta': 6, 'betas': 18, 'lower': 0.23, 'upper': 705, 'cons': 33, 'delta': 1.0, 'z0': 5, 'r4': 0.75, 'rz': 0.14, 'ok': True}
+skip c=37 K=3 xmin=29 e0=2
+skip c=41 K=8 xmin=1 e0=2
+{'c': 43, 'K': 3, 'S': 11, 'xmin': 1, 'B': 4, 'sumA': 17, 'beta': 11, 'betas': 31, 'lower': 0.16, 'upper': 17, 'cons': 17, 'delta': 1.0, 'z0': 6, 'r4': 0.75, 'rz': 0.17, 'ok': True}
+{'c': 47, 'K': 16, 'S': 28, 'xmin': 25, 'B': 6, 'sumA': 200, 'beta': 74, 'betas': 214, 'lower': 1.63, 'upper': 13168, 'cons': 516, 'delta': 2.4, 'z0': 11, 'r4': 6.2, 'rz': 0.79, 'ok': True}
+{'c': 47, 'K': 7, 'S': 18, 'xmin': 5, 'B': 5, 'sumA': 61, 'beta': 27, 'betas': 81, 'lower': 0.52, 'upper': 5111, 'cons': 213, 'delta': 1.25, 'z0': 8, 'r4': 1.96, 'rz': 0.36, 'ok': True}
+{'c': 47, 'K': 4, 'S': 7, 'xmin': 65, 'B': 3, 'sumA': 13, 'beta': 10, 'betas': 24, 'lower': 0.29, 'upper': 1164, 'cons': 72, 'delta': 1.0, 'z0': 4, 'r4': 1.0, 'rz': 0.12, 'ok': True}
+{'c': 47, 'K': 4, 'S': 7, 'xmin': 89, 'B': 2, 'sumA': 15, 'beta': 8, 'betas': 22, 'lower': 0.35, 'upper': 950, 'cons': 66, 'delta': 1.333, 'z0': 5, 'r4': 1.15, 'rz': 0.16, 'ok': True}
+{'c': 47, 'K': 4, 'S': 7, 'xmin': 73, 'B': 2, 'sumA': 14, 'beta': 8, 'betas': 22, 'lower': 0.35, 'upper': 950, 'cons': 63, 'delta': 1.333, 'z0': 5, 'r4': 1.15, 'rz': 0.16, 'ok': True}
+{'c': 47, 'K': 4, 'S': 7, 'xmin': 85, 'B': 3, 'sumA': 15, 'beta': 10, 'betas': 24, 'lower': 0.29, 'upper': 1164, 'cons': 75, 'delta': 1.0, 'z0': 5, 'r4': 1.0, 'rz': 0.16, 'ok': True}
+{'c': 47, 'K': 4, 'S': 7, 'xmin': 101, 'B': 5, 'sumA': 16, 'beta': 7, 'betas': 14, 'lower': 0.22, 'upper': 16, 'cons': 16, 'delta': 1.0, 'z0': 4, 'r4': 1.0, 'rz': 0.12, 'ok': True}
+skip c=49 K=22 xmin=25 e0=2
+{'c': 49, 'K': 2, 'S': 4, 'xmin': 35, 'B': 1, 'sumA': 5, 'beta': 4, 'betas': 8, 'lower': 0.18, 'upper': 272, 'cons': 21, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+{'c': 53, 'K': 17, 'S': 29, 'xmin': 103, 'B': 8, 'sumA': 243, 'beta': 84, 'betas': 232, 'lower': 1.55, 'upper': 16233, 'cons': 603, 'delta': 2.143, 'z0': 9, 'r4': 6.22, 'rz': 0.65, 'ok': True}
+{'c': 55, 'K': 4, 'S': 12, 'xmin': 1, 'B': 2, 'sumA': 19, 'beta': 13, 'betas': 37, 'lower': 0.35, 'upper': 1629, 'cons': 78, 'delta': 1.333, 'z0': 5, 'r4': 1.15, 'rz': 0.16, 'ok': True}
+{'c': 55, 'K': 2, 'S': 6, 'xmin': 5, 'B': 1, 'sumA': 7, 'beta': 6, 'betas': 12, 'lower': 0.18, 'upper': 407, 'cons': 27, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+skip c=55 K=2 xmin=7 e0=2
+{'c': 55, 'K': 16, 'S': 28, 'xmin': 41, 'B': 8, 'sumA': 201, 'beta': 80, 'betas': 221, 'lower': 1.41, 'upper': 15206, 'cons': 591, 'delta': 2.4, 'z0': 8, 'r4': 6.2, 'rz': 0.55, 'ok': True}
+{'c': 55, 'K': 8, 'S': 14, 'xmin': 65, 'B': 4, 'sumA': 53, 'beta': 27, 'betas': 69, 'lower': 0.71, 'upper': 3801, 'cons': 159, 'delta': 1.6, 'z0': 7, 'r4': 2.53, 'rz': 0.33, 'ok': True}
+{'c': 55, 'K': 3, 'S': 5, 'xmin': 209, 'B': 2, 'sumA': 8, 'beta': 6, 'betas': 16, 'lower': 0.23, 'upper': 588, 'cons': 30, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 55, 'K': 3, 'S': 5, 'xmin': 253, 'B': 3, 'sumA': 9, 'beta': 5, 'betas': 10, 'lower': 0.19, 'upper': 720, 'cons': 32, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 55, 'K': 17, 'S': 27, 'xmin': 2057, 'B': 6, 'sumA': 202, 'beta': 73, 'betas': 207, 'lower': 1.79, 'upper': 13089, 'cons': 492, 'delta': 2.667, 'z0': 9, 'r4': 6.94, 'rz': 0.65, 'ok': True}
+{'c': 55, 'K': 17, 'S': 27, 'xmin': 3817, 'B': 6, 'sumA': 219, 'beta': 81, 'betas': 218, 'lower': 1.79, 'upper': 13089, 'cons': 507, 'delta': 2.6, 'z0': 9, 'r4': 6.85, 'rz': 0.65, 'ok': True}
+{'c': 59, 'K': 11, 'S': 28, 'xmin': 1, 'B': 5, 'sumA': 133, 'beta': 57, 'betas': 169, 'lower': 1.02, 'upper': 9967, 'cons': 315, 'delta': 2.0, 'z0': 12, 'r4': 3.89, 'rz': 0.72, 'ok': True}
+{'c': 59, 'K': 6, 'S': 10, 'xmin': 133, 'B': 5, 'sumA': 25, 'beta': 15, 'betas': 35, 'lower': 0.41, 'upper': 2629, 'cons': 105, 'delta': 1.0, 'z0': 4, 'r4': 1.5, 'rz': 0.14, 'ok': True}
+{'c': 59, 'K': 6, 'S': 10, 'xmin': 181, 'B': 6, 'sumA': 29, 'beta': 18, 'betas': 48, 'lower': 0.38, 'upper': 2880, 'cons': 78, 'delta': 1.0, 'z0': 5, 'r4': 1.5, 'rz': 0.19, 'ok': True}
+{'c': 59, 'K': 6, 'S': 10, 'xmin': 185, 'B': 3, 'sumA': 29, 'beta': 16, 'betas': 36, 'lower': 0.53, 'upper': 2036, 'cons': 84, 'delta': 1.5, 'z0': 6, 'r4': 1.84, 'rz': 0.24, 'ok': True}
+{'c': 59, 'K': 6, 'S': 10, 'xmin': 217, 'B': 6, 'sumA': 31, 'beta': 18, 'betas': 44, 'lower': 0.38, 'upper': 2880, 'cons': 80, 'delta': 1.0, 'z0': 5, 'r4': 1.5, 'rz': 0.19, 'ok': True}
+{'c': 59, 'K': 6, 'S': 10, 'xmin': 149, 'B': 3, 'sumA': 27, 'beta': 18, 'betas': 48, 'lower': 0.53, 'upper': 2036, 'cons': 81, 'delta': 1.5, 'z0': 5, 'r4': 1.84, 'rz': 0.19, 'ok': True}
+{'c': 59, 'K': 6, 'S': 10, 'xmin': 221, 'B': 7, 'sumA': 31, 'beta': 11, 'betas': 31, 'lower': 0.35, 'upper': 31, 'cons': 31, 'delta': 1.0, 'z0': 4, 'r4': 1.5, 'rz': 0.14, 'ok': True}
+{'c': 65, 'K': 12, 'S': 24, 'xmin': 19, 'B': 7, 'sumA': 134, 'beta': 60, 'betas': 156, 'lower': 0.98, 'upper': 10558, 'cons': 339, 'delta': 1.571, 'z0': 11, 'r4': 3.76, 'rz': 0.68, 'ok': True}
+{'c': 65, 'K': 3, 'S': 5, 'xmin': 247, 'B': 2, 'sumA': 8, 'beta': 6, 'betas': 16, 'lower': 0.23, 'upper': 588, 'cons': 30, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 65, 'K': 15, 'S': 24, 'xmin': 655, 'B': 7, 'sumA': 160, 'beta': 66, 'betas': 164, 'lower': 1.37, 'upper': 11804, 'cons': 411, 'delta': 2.2, 'z0': 9, 'r4': 5.56, 'rz': 0.61, 'ok': True}
+{'c': 65, 'K': 3, 'S': 5, 'xmin': 299, 'B': 3, 'sumA': 9, 'beta': 5, 'betas': 10, 'lower': 0.19, 'upper': 720, 'cons': 32, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 65, 'K': 5, 'S': 8, 'xmin': 1055, 'B': 4, 'sumA': 18, 'beta': 12, 'betas': 28, 'lower': 0.35, 'upper': 1717, 'cons': 87, 'delta': 1.0, 'z0': 4, 'r4': 1.25, 'rz': 0.13, 'ok': True}
+{'c': 65, 'K': 5, 'S': 8, 'xmin': 1295, 'B': 3, 'sumA': 20, 'beta': 11, 'betas': 27, 'lower': 0.4, 'upper': 1487, 'cons': 75, 'delta': 1.333, 'z0': 5, 'r4': 1.44, 'rz': 0.18, 'ok': True}
+{'c': 65, 'K': 5, 'S': 8, 'xmin': 1135, 'B': 3, 'sumA': 19, 'beta': 11, 'betas': 27, 'lower': 0.4, 'upper': 1487, 'cons': 75, 'delta': 1.333, 'z0': 5, 'r4': 1.44, 'rz': 0.18, 'ok': True}
+{'c': 65, 'K': 5, 'S': 8, 'xmin': 1435, 'B': 3, 'sumA': 21, 'beta': 13, 'betas': 29, 'lower': 0.4, 'upper': 1487, 'cons': 78, 'delta': 1.333, 'z0': 6, 'r4': 1.44, 'rz': 0.22, 'ok': True}
+{'c': 65, 'K': 5, 'S': 8, 'xmin': 1255, 'B': 3, 'sumA': 20, 'beta': 13, 'betas': 30, 'lower': 0.4, 'upper': 1487, 'cons': 78, 'delta': 1.333, 'z0': 5, 'r4': 1.44, 'rz': 0.18, 'ok': True}
+{'c': 65, 'K': 5, 'S': 8, 'xmin': 1415, 'B': 5, 'sumA': 21, 'beta': 9, 'betas': 25, 'lower': 0.31, 'upper': 1920, 'cons': 68, 'delta': 1.0, 'z0': 4, 'r4': 1.25, 'rz': 0.13, 'ok': True}
+{'c': 65, 'K': 5, 'S': 8, 'xmin': 1595, 'B': 6, 'sumA': 22, 'beta': 11, 'betas': 27, 'lower': 0.29, 'upper': 22, 'cons': 22, 'delta': 1.0, 'z0': 5, 'r4': 1.25, 'rz': 0.18, 'ok': True}
+{'c': 65, 'K': 17, 'S': 27, 'xmin': 2431, 'B': 6, 'sumA': 202, 'beta': 73, 'betas': 207, 'lower': 1.79, 'upper': 13089, 'cons': 492, 'delta': 2.667, 'z0': 9, 'r4': 6.94, 'rz': 0.65, 'ok': True}
+{'c': 65, 'K': 17, 'S': 27, 'xmin': 4511, 'B': 6, 'sumA': 219, 'beta': 81, 'betas': 218, 'lower': 1.79, 'upper': 13089, 'cons': 507, 'delta': 2.6, 'z0': 9, 'r4': 6.85, 'rz': 0.65, 'ok': True}
+{'c': 67, 'K': 16, 'S': 30, 'xmin': 17, 'B': 7, 'sumA': 206, 'beta': 78, 'betas': 198, 'lower': 1.51, 'upper': 15240, 'cons': 570, 'delta': 2.4, 'z0': 11, 'r4': 6.2, 'rz': 0.79, 'ok': True}
+{'c': 71, 'K': 5, 'S': 10, 'xmin': 29, 'B': 4, 'sumA': 24, 'beta': 14, 'betas': 35, 'lower': 0.35, 'upper': 2147, 'cons': 96, 'delta': 1.0, 'z0': 6, 'r4': 1.25, 'rz': 0.22, 'ok': True}
+skip c=71 K=5 xmin=31 e0=2
+{'c': 71, 'K': 17, 'S': 27, 'xmin': 4409, 'B': 7, 'sumA': 213, 'beta': 80, 'betas': 215, 'lower': 1.66, 'upper': 14138, 'cons': 534, 'delta': 2.286, 'z0': 7, 'r4': 6.43, 'rz': 0.49, 'ok': True}
+{'c': 71, 'K': 17, 'S': 27, 'xmin': 2809, 'B': 7, 'sumA': 204, 'beta': 77, 'betas': 212, 'lower': 1.66, 'upper': 14138, 'cons': 528, 'delta': 2.5, 'z0': 9, 'r4': 6.72, 'rz': 0.65, 'ok': True}
+{'c': 71, 'K': 17, 'S': 27, 'xmin': 3985, 'B': 6, 'sumA': 214, 'beta': 80, 'betas': 215, 'lower': 1.79, 'upper': 13089, 'cons': 501, 'delta': 2.667, 'z0': 10, 'r4': 6.94, 'rz': 0.73, 'ok': True}
+{'c': 71, 'K': 17, 'S': 27, 'xmin': 2585, 'B': 9, 'sumA': 200, 'beta': 81, 'betas': 217, 'lower': 1.46, 'upper': 16031, 'cons': 597, 'delta': 2.2, 'z0': 8, 'r4': 6.3, 'rz': 0.57, 'ok': True}
+{'c': 71, 'K': 17, 'S': 27, 'xmin': 4121, 'B': 8, 'sumA': 214, 'beta': 69, 'betas': 205, 'lower': 1.55, 'upper': 15114, 'cons': 573, 'delta': 2.0, 'z0': 8, 'r4': 6.01, 'rz': 0.57, 'ok': True}
+skip c=73 K=4 xmin=5 e0=3
+{'c': 73, 'K': 8, 'S': 15, 'xmin': 47, 'B': 5, 'sumA': 58, 'beta': 29, 'betas': 75, 'lower': 0.63, 'upper': 4554, 'cons': 186, 'delta': 1.333, 'z0': 7, 'r4': 2.31, 'rz': 0.33, 'ok': True}
+skip c=77 K=16 xmin=1 e0=4
+{'c': 77, 'K': 2, 'S': 6, 'xmin': 7, 'B': 1, 'sumA': 7, 'beta': 6, 'betas': 12, 'lower': 0.18, 'upper': 407, 'cons': 27, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+{'c': 77, 'K': 2, 'S': 4, 'xmin': 55, 'B': 1, 'sumA': 5, 'beta': 4, 'betas': 8, 'lower': 0.18, 'upper': 272, 'cons': 21, 'delta': 1.0, 'z0': 4, 'r4': 0.5, 'rz': 0.08, 'ok': True}
+{'c': 77, 'K': 8, 'S': 14, 'xmin': 91, 'B': 4, 'sumA': 53, 'beta': 27, 'betas': 69, 'lower': 0.71, 'upper': 3801, 'cons': 159, 'delta': 1.6, 'z0': 7, 'r4': 2.53, 'rz': 0.33, 'ok': True}
+{'c': 79, 'K': 20, 'S': 44, 'xmin': 1, 'B': 8, 'sumA': 363, 'beta': 131, 'betas': 355, 'lower': 1.98, 'upper': 26715, 'cons': 813, 'delta': 2.833, 'z0': 13, 'r4': 8.42, 'rz': 1.05, 'ok': True}
+skip c=79 K=20 xmin=7 e0=2
+{'c': 79, 'K': 14, 'S': 23, 'xmin': 233, 'B': 9, 'sumA': 150, 'beta': 61, 'betas': 156, 'lower': 1.09, 'upper': 12392, 'cons': 480, 'delta': 1.75, 'z0': 7, 'r4': 4.63, 'rz': 0.44, 'ok': True}
+{'c': 79, 'K': 14, 'S': 23, 'xmin': 265, 'B': 7, 'sumA': 153, 'beta': 63, 'betas': 157, 'lower': 1.24, 'upper': 10929, 'cons': 423, 'delta': 1.857, 'z0': 9, 'r4': 4.77, 'rz': 0.59, 'ok': True}
+{'c': 83, 'K': 7, 'S': 12, 'xmin': 109, 'B': 5, 'sumA': 36, 'beta': 17, 'betas': 41, 'lower': 0.52, 'upper': 3408, 'cons': 171, 'delta': 1.25, 'z0': 5, 'r4': 1.96, 'rz': 0.21, 'ok': True}
+{'c': 83, 'K': 7, 'S': 12, 'xmin': 157, 'B': 5, 'sumA': 41, 'beta': 23, 'betas': 59, 'lower': 0.52, 'upper': 3408, 'cons': 171, 'delta': 1.333, 'z0': 6, 'r4': 2.02, 'rz': 0.26, 'ok': True}
+{'c': 83, 'K': 14, 'S': 24, 'xmin': 65, 'B': 8, 'sumA': 146, 'beta': 57, 'betas': 153, 'lower': 1.16, 'upper': 12192, 'cons': 450, 'delta': 1.75, 'z0': 9, 'r4': 4.63, 'rz': 0.59, 'ok': True}
+skip c=85 K=2 xmin=5 e0=2
+{'c': 85, 'K': 18, 'S': 31, 'xmin': 115, 'B': 6, 'sumA': 268, 'beta': 93, 'betas': 250, 'lower': 1.95, 'upper': 15464, 'cons': 540, 'delta': 2.833, 'z0': 11, 'r4': 7.57, 'rz': 0.83, 'ok': True}
+{'c': 85, 'K': 3, 'S': 5, 'xmin': 323, 'B': 2, 'sumA': 8, 'beta': 6, 'betas': 16, 'lower': 0.23, 'upper': 588, 'cons': 30, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 85, 'K': 3, 'S': 5, 'xmin': 391, 'B': 3, 'sumA': 9, 'beta': 5, 'betas': 10, 'lower': 0.19, 'upper': 720, 'cons': 32, 'delta': 1.0, 'z0': 4, 'r4': 0.75, 'rz': 0.1, 'ok': True}
+{'c': 85, 'K': 17, 'S': 27, 'xmin': 3179, 'B': 6, 'sumA': 202, 'beta': 73, 'betas': 207, 'lower': 1.79, 'upper': 13089, 'cons': 492, 'delta': 2.667, 'z0': 9, 'r4': 6.94, 'rz': 0.65, 'ok': True}
+{'c': 85, 'K': 17, 'S': 27, 'xmin': 5899, 'B': 6, 'sumA': 219, 'beta': 81, 'betas': 218, 'lower': 1.79, 'upper': 13089, 'cons': 507, 'delta': 2.6, 'z0': 9, 'r4': 6.85, 'rz': 0.65, 'ok': True}

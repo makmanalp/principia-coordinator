@@ -1,0 +1,3 @@
+x_0..: [27, 41, 31, 47, 71, 107, 161, 121] e_0..: [1, 2, 1, 1, 1, 1, 2, 2]
+n=30 M=30 sepSumA=642 beta=182 idx(L_nc)=2296 N=4096 formula1_bad=0
+n=40 M=40 sepSumA=1181 beta=312 idx(L_nc)=4790 N=8192 formula1_bad=0

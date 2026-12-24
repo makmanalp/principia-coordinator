@@ -16,7 +16,7 @@ FORBID = [r"(^|/)log(/|$)", r"^work/data(/|$)", r"^work/kg/raw(/|$)", r"\.pdf$",
           r"^work/library/[^/]+/text[^/]*\.txt$", r"^work/corpus/(INDEX\.jsonl|seen\.jsonl|snow\.json|triage\.json|fresh_state\.json|stacks_cards\.jsonl)$",
           r"(^|/)GLOSSARY\.local\.md$", r"^principia\.toml$", r"^\.claude/(?!skills/)", r"^\.claims(/|$)"]
 FORBID = [re.compile(p) for p in FORBID]
-MAIL = re.compile(r"akmanalp\." + "com", re.I)
+MAIL = re.compile(r"(?<!farmhand\.)akmanalp\." + "com", re.I)  # the email domain; the public site host farmhand.<domain> is allowed (user, 24 Dec)
 WORDS = re.compile(r"\boauth|\bsecret\b", re.I)  # \b: "coauthor" is not a credential
 WORDS_SKIP_PATH = re.compile(r"(^|/)(test_lit[^/]*\.py|lit_common\.py|test_lean_exact\.py|leanexact\.py)$|^work/(corpus|feed|library|lit-design|lit)/")
 LINE_OK = re.compile(r"secrets file|\.secret file|secrets\.env|distillable secret key|nombre secret")  # last two: real paper titles in the dataset

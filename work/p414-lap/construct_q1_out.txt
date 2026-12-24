@@ -1,0 +1,5 @@
+{'c': 1257815722930524563, 'K': 40, 'S': 64, 'B': 11, 'd': 2, 's': 22, 'q': 1, 'colours_multi': 1, 'total_val': 945, 'sumA': 1155, 'upper': 64439, 'max_v2_denominator': 0, 'min_v_offdiag_after_norm': -69}
+{'c': 3533688955480310633, 'K': 40, 'S': 65, 'B': 12, 'd': 2, 's': 24, 'q': 1, 'colours_multi': 1, 'total_val': 971, 'sumA': 1130, 'upper': 68356, 'max_v2_denominator': 0, 'min_v_offdiag_after_norm': -95}
+{'c': 7367400847809626815849903427, 'K': 60, 'S': 96, 'B': 12, 'd': 3, 's': 36, 'q': 1, 'colours_multi': 1, 'total_val': 1646, 'sumA': 2613, 'upper': 123646, 'max_v2_denominator': 0, 'min_v_offdiag_after_norm': -143}
+{'c': 2833615710696010313788424395, 'K': 60, 'S': 96, 'B': 10, 'd': 3, 's': 30, 'q': 1, 'colours_multi': 1, 'total_val': 1552, 'sumA': 2674, 'upper': 112872, 'max_v2_denominator': 0, 'min_v_offdiag_after_norm': -98}
+python3 -I construct.py 3 40,60 q1  58.53s user 0.28s system 99% cpu 59.296 total
