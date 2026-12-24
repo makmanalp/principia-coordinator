@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
   <id>tag:makmanalp.github.io,2026-12-09:feed</id>
-  <title>Principia Collatz index: new finds</title>
-  <subtitle>New papers, note resemblances and work with Lean proofs.</subtitle>
+  <title>The Farmhand's Almanac</title>
+  <subtitle>New Collatz finds from Farmhand, the Collatz literature index: papers, work that comes with Lean proofs, and papers related to project notes.</subtitle>
   <updated>2026-12-23T00:00:00Z</updated>
   <author>
     <name>principia-coordinator index</name>

@@ -380,8 +380,12 @@ def render(entries: list[Entry]) -> str:
 
     feed = ET.Element(f"{{{ATOM}}}feed")
     add(feed, "id", TAG + "feed")
-    add(feed, "title", "Principia Collatz index: new finds")
-    add(feed, "subtitle", "New papers, note resemblances and work with Lean proofs.")
+    add(feed, "title", "The Farmhand's Almanac")
+    add(
+        feed,
+        "subtitle",
+        "New Collatz finds from Farmhand, the Collatz literature index: papers, work that comes with Lean proofs, and papers related to project notes.",
+    )
     add(feed, "updated", stamp(max((e.date for e in entries), default=BASELINE)))
     add(add(feed, "author"), "name", "principia-coordinator index")
     add(feed, "link", rel="self", href=FEED_URL)
