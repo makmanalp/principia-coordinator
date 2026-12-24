@@ -556,6 +556,11 @@
 "scope": "local",
 "query": "erdos_721.upper_bound"
 },
+"local:5d015c9155": {
+"rank": 1,
+"scope": "local",
+"query": "synchronized pairs"
+},
 "local:5d6dda5da1": {
 "rank": 1,
 "scope": "local",
@@ -761,6 +766,11 @@
 "scope": "local",
 "query": "OpenAI arithmetic tensor geometry 11 December preprint"
 },
+"local:a1240c7adf": {
+"rank": 1,
+"scope": "local",
+"query": "Mangano synchronous rankings software"
+},
 "local:a18e6b24ca": {
 "rank": 1,
 "scope": "local",
@@ -800,6 +810,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Hankel Padé irrationality exponents"
+},
+"local:b051325fde": {
+"rank": 1,
+"scope": "local",
+"query": "Synchronized pairs and residue persistence in the Collatz map"
 },
 "local:b1ff9d3b8e": {
 "rank": 1,
@@ -921,6 +936,11 @@
 "scope": "local",
 "query": "density bounds for the 3 x + 1 problem"
 },
+"local:d330f0472b": {
+"rank": 1,
+"scope": "local",
+"query": "Numlogic"
+},
 "local:d51175216f": {
 "rank": 1,
 "scope": "local",
@@ -1027,7 +1047,7 @@
 "query": "Unified ternary mod 6561 row (2,12): 15479341056 new classes, as in zbl:0726.65102"
 },
 "prior:2c06b254c6": {
-"rank": 2,
+"rank": 1,
 "scope": "prior",
 "query": "For almost every n (natural density one), some iterate of the 3x+1 map drops below n."
 },
@@ -1265,6 +1285,41 @@
 "rank": 1,
 "scope": "stacks",
 "query": "proetale proper base change theorem"
+},
+"web:4b34b0e3e6": {
+"rank": 2,
+"scope": "web",
+"query": "Terras"
+},
+"web:4dd8805a27": {
+"rank": 1,
+"scope": "web",
+"query": "3x+5"
+},
+"web:92a58b7271": {
+"rank": 1,
+"scope": "web",
+"query": "Krasikov numbers"
+},
+"web:9d02ccb2f6": {
+"rank": 1,
+"scope": "web",
+"query": "stopping time year:1970..1980"
+},
+"web:a56529dc7a": {
+"rank": 1,
+"scope": "web",
+"query": "collatz conjecture"
+},
+"web:a9b80d812d": {
+"rank": 1,
+"scope": "web",
+"query": "Terras stopping time"
+},
+"web:f1897d50fa": {
+"rank": 1,
+"scope": "web",
+"query": "Lagarias"
 }
 }
 }
