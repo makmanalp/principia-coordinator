@@ -69,7 +69,7 @@ theorem lcmUpTo_dvd_mul_choose (n : ℕ) :
       dvd_lcmUpTo (Nat.one_le_pow _ _ hp.pos) hph
     have := (hp.pow_dvd_iff_le_factorization hL).mp hdvd
     omega
-  · push_neg at hph
+  · have hph := not_le.mp hph
     have hsplit : p ^ e = p ^ (e - 1) * p := by
       rw [← pow_succ]; congr 1; omega
     have hlow : p ^ (e - 1) ≤ (n + 1) / 2 := by

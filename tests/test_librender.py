@@ -76,3 +76,13 @@ def test_two_pages_and_out_of_range(tmp_path):
     with pytest.raises(SystemExit) as e:
         R.render(str(pdf), [3], 72, str(tmp_path / "o2"), backend="swift")
     assert "out of range" in str(e.value)
+
+
+def test_resolve_pdf_by_library_key(tmp_path, monkeypatch):
+    # regression (24 Dec): resolve_pdf used a missing paths.LIBRARY and crashed on a library key
+    (tmp_path / "somekey").mkdir()
+    (tmp_path / "somekey" / "paper.pdf").write_bytes(b"%PDF-1.4\n")
+    monkeypatch.setattr(R.paths, "data_path", lambda name, quiet=False: tmp_path)
+    assert R.resolve_pdf("somekey") == str(tmp_path / "somekey" / "paper.pdf")
+    with pytest.raises(SystemExit):
+        R.resolve_pdf("nokey")

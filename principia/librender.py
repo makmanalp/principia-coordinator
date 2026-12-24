@@ -64,7 +64,7 @@ def default_out(name):
 def resolve_pdf(arg):
     if os.path.isfile(arg):
         return os.path.realpath(arg)
-    p = os.path.join(str(paths.LIBRARY), arg, "paper.pdf")
+    p = os.path.join(str(paths.data_path("library", quiet=True)), arg, "paper.pdf")
     if os.path.isfile(p):
         return p
     sys.exit(f"lib render: no such PDF or library key: {arg!r}")
