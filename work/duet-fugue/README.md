@@ -28,3 +28,9 @@ Stdlib, `python3 -I`:
   gcd(S,K) = 1, 3 does not divide d. S <= 9K suffices for d <= 401, since x_0 <= d/(2^(S/K) - 3).
   Result at d <= 401, K <= 16: 38 cycles = the 32 of census_401_6000.txt (h not all 0, the same list exactly) + the 6
   one-level ones. So the census is complete for K <= 16 despite its start bounds.
+
+## Job 7 (fallback item (c), check-only)
+- `TwoLevelShapeCombined.lean` (namespace CollatzConjecture.TwoLevelShapeCombined; imports the landed TwoLevelMeasureAll,
+  SwitchDensity): x_bound, switch_measure_shape, card_le_shape, shape_combined. Check 47f75b77bef94bfc8b8d212b615cadc4 ok
+  (sorry-free, standard axioms); dry run 510a2bfe1c264604afdafc64c48f8d81 at Collatz/Community/Ledger/TwoLevelShapeCombined.lean
+  would_land = true. Not landed (no part held).
