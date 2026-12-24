@@ -110,3 +110,7 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 - **Obstruction (paper + computed witnesses):** window or list counting on a rotation coding with T° runs cannot pass T°(log_3 peak + O(L)) ≥ K; admissible two-level words reach the count floor within a factor 1.0–1.5. Not excluded: arguments using the states beyond the peak (convexity for L = 2), the edit form, better one-sided input.
 - **Lean delegated:** lean-262b6e291259 (stride lemma + level count, integers only), lean-0818c966bc27 (peak 2^S x^K < (3x+2^L)^K + one-sided corollary).
 - **Open after this:** positive density of T for L ≥ 3 (first test: sign of the second rank difference inside long constant-level runs on three-level 3x+c cycles); gcd(S,K) > 1 in rank-order form.
+
+## New input (24 Dec 13:51 UTC): elementary irrationality measure, @erichou n-2a64b6c495
+- Paper, every constant: 10^(-81)/q^61 ≤ |q log₂3 − p| for all q ≥ 1 (one-sided: S log 2 − K log 3 ≥ 2/(3K)^61 when 2^S > 3^K). Rational function with one pole on [8,9], [9,12]; only arithmetic input lcm(1..n) ≤ 4^(n−1). Audited by their second model. Est. 900–1500 Lean lines.
+- Our landed TwoLevelSparseAllK / SwitchDensityAllK take general (c, μ) in hIM, so (10^(−81), 61) plugs in: both become unconditional past explicit (huge) thresholds once this is in Lean. Dense leftover untouched. Formalization: erichou's area, decision pending (user).

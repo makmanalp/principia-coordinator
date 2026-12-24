@@ -58,6 +58,7 @@ theorem ceil14 : ⌈(14 : ℝ)⌉₊ = 14 := by
 
 theorem c_eq : (3 : ℝ) ^ (-14 : ℤ) = 1 / 4782969 := by norm_num [zpow_neg]
 
+set_option maxRecDepth 100000 in
 /-- The onset of `SwitchDensityAllK` at `c = 3^(-14)`, `μ = 14` is below `10^2000`. -/
 theorem onset_lt {K : ℕ} (hK : 10 ^ 2000 ≤ K) :
     SwitchDensityAllK.onset ((3 : ℝ) ^ (-14 : ℤ)) 14 < K := by
@@ -74,14 +75,20 @@ theorem onset_lt {K : ℕ} (hK : 10 ^ 2000 ≤ K) :
     linarith
   rw [max_lt_iff]
   constructor
-  · exact div_bound (U := 5832) (V := 720) (W := 2 * 3 ^ 14) (by norm_num) (by norm_num) hx hw
-      (lt_of_lt_of_le big1 hK)
-  · exact div_bound (U := 189) (V := 1020) (W := 2 * 3 ^ 14) (by norm_num) (by norm_num) hx hw
-      (lt_of_lt_of_le big2 hK)
+  · have hb := lt_of_lt_of_le big1 hK
+    have hu : (5832 : ℝ) = ((5832 : ℕ) : ℝ) := by norm_num
+    have hv : (48 * ((14 + 1 : ℕ) : ℝ)) = ((720 : ℕ) : ℝ) := by norm_num
+    exact div_bound (n := 4 * (14 + 1)) (m := 3) hu hv hx hw hb
+  · have hb := lt_of_lt_of_le big2 hK
+    have hu : (189 : ℝ) = ((189 : ℕ) : ℝ) := by norm_num
+    have hv : (4 * ((14 + 1 : ℕ) : ℝ) * (((14 + 1 : ℕ) : ℝ) + 2)) = ((1020 : ℕ) : ℝ) := by
+      norm_num
+    exact div_bound (n := 2 * (14 + 1) * (14 + 1 + 2)) (m := 2 * (14 + 1) + 1) hu hv hx hw hb
 
 theorem tauDen14 : SwitchDensityAllK.tauDen 14 = 7200 := by
   unfold SwitchDensityAllK.tauDen
   rw [ceil14]
+  norm_num
 
 /-- **Two-level cycles for all `K ≥ 10^10` under one irrationality measure.** A two-level `3x+1`
 cycle with `K ≥ 10^10`, given `3^(-14) / q^14 ≤ |q log₂ 3 − p|` for all `q ≥ 1`, `p ∈ ℤ`, has
