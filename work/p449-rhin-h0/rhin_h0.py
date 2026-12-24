@@ -119,16 +119,21 @@ def logE(r: mpf) -> mpf:
 # Buthe, Math. Comp. 87 (2018), (1.5): |psi(x) - x| <= 0.94 sqrt(x) for 11 < x <= 10^19.
 # Broadbent-Kadiri-Lumley-Ng-Wilk, Math. Comp. 90 (2021), Cor. 15.1 with Table 8:
 #   |psi(x) - x| <= 1.93378e-8 x for x >= 10^19.
-X19 = mpf(10) ** 19
+# Monotone envelope: psi(n) <= n + 0.94 sqrt(n) for 11 < n <= NS, psi(n) <= (1 + EPS19) n for n > NS,
+# where NS = (0.94/EPS19)^2 ~ 2.36e15 (for NS < n <= 10^19 Buthe's bound is the smaller one).
 EPS19 = mpf("1.93378e-8")
+NS = (mpf("0.94") / EPS19) ** 2
+
+
+def eta(n: mpf) -> mpf:
+    """psi(n) <= (1 + eta(n)) n for n > 11; eta is non-increasing."""
+    if n <= 11:
+        raise ValueError("small n not used")
+    return mpf("0.94") / sqrt(n) if n <= NS else EPS19
 
 
 def psi_upper(n: mpf) -> mpf:
-    if n <= 11:
-        raise ValueError("small n not used")
-    if n <= X19:
-        return n + mpf("0.94") * sqrt(n)
-    return n * (1 + EPS19)
+    return n * (1 + eta(n))
 
 
 class Consts:
@@ -168,66 +173,43 @@ class Consts:
         return (log(mpf(2)) + self.log_Q(N)) / self.lam(N)
 
 
-def sup_V_cert(c: Consts, N0: mpf, N1: mpf, target: mpf) -> bool:
-    """Certify sup_{N in [N0, N1]} V(N) <= target, using monotonicity of numerator and lambda in N within
-    a psi regime; lambda* (the min of lambda over N' >= N) only differs from lambda for N within 10^12 of
-    10^19, handled by using lam at the regime-B start as a floor."""
-    lamB = c.lam(X19 + 1)
-    stack: list[tuple[mpf, mpf]] = []
-    # split at the regime boundary
-    if N0 <= X19 < N1:
-        stack += [(N0, X19), (X19 + 1, N1)]
-    else:
-        stack.append((N0, N1))
-    count = 0
-    while stack:
-        a, b = stack.pop()
-        lam_a = c.lam(a)
-        if a <= X19:
-            lam_a = min(lam_a, lamB)
-        ub = (log(mpf(2)) + c.log_Q(b)) / lam_a
-        count += 1
-        if ub <= target:
-            continue
-        if b - a < 2:
-            return False
-        m = mp.floor((a + b) / 2)
-        stack += [(a, m), (m + 1, b)]
-        if count > 2_000_000:
-            raise RuntimeError("too many cells")
-    return True
-
-
-def tail_ok(c: Consts, Nbig: mpf, target: mpf) -> bool:
-    """For N >= Nbig (> 10^19): V(N) = (A + sigma N)/(rho N - C - log(N(2N-1))) with explicit constants.
-    Check V(Nbig) <= target and dV/dN < 0 for all N >= Nbig (sign of the numerator of the derivative)."""
-    sigma = 1 + EPS19 + c.b_plus
-    rho = -(c.a_plus + 1 + EPS19)
+def W(c: Consts, e: mpf, N: mpf) -> tuple[mpf, bool]:
+    """Upper bound for V(N') on N' >= N while eta(N') <= e: W_e(N) = (A + s N)/(rho N - C - log(N(2N-1))),
+    and whether W_e is non-increasing on [N, oo) (derivative-sign test, see REPORT.md)."""
+    s = 1 + e + c.b_plus
+    rho = -(c.a_plus + 1 + e)
     A = log(mpf(2)) + LOG12_7
-    # lam(N) = rho (N-1) - [log10 + LOG12_7 + log K - 25 a_plus... ] - log Rq(N); write lam = rho N - C - log(N(2N-1))
-    C = log(mpf(10)) + LOG12_7 + log(c.K) - 27 * c.a_plus + (1 + EPS19) * (-1) + c.logE_R + c.logG_R
-    C = -(-C)  # keep sign explicit
-    # check representation matches lam
-    test = rho * Nbig - C - log(Nbig) - log(2 * Nbig - 1)
-    assert abs(test - c.lam(Nbig)) < mpf(10) ** -20, (test, c.lam(Nbig))
-    # d/dN [num/den] < 0  <=>  sigma*den - num*den' < 0, den' = rho - 1/N - 2/(2N-1) < rho
-    # sufficient: sigma*den - num*(rho - 2/N) < 0 for N >= Nbig, i.e. -sigma*(C + log(N(2N-1))) - A*rho + 2*num/N < 0
-    # 2*num/N = 2A/N + 2 sigma <= 2A/Nbig + 2 sigma; C + log(...) increasing in N. So check at Nbig:
-    deriv_ok = -sigma * (C + log(Nbig) + log(2 * Nbig - 1)) - A * rho + 2 * A / Nbig + 2 * sigma < 0
-    return bool(c.V(Nbig) <= target and deriv_ok and sigma / rho < target)
+    C = log(mpf(10)) + LOG12_7 + log(c.K) - 27 * c.a_plus - (1 + e) + c.logE_R + c.logG_R
+    den = rho * N - C - log(N) - log(2 * N - 1)
+    if den <= 0:
+        return mpf("inf"), False
+    dec = -s * (C + log(N) + log(2 * N - 1)) - A * rho + 2 * A / N + 2 * s < 0
+    return (A + s * N) / den, bool(dec)
 
 
-def find_N0(c: Consts, target: mpf, Nbig: mpf) -> mpf:
-    """Smallest N0 (to within a factor 1.001, by float bisection then certification) with sup_{N>=N0} V <= target."""
-    lo, hi = mpf(c.n_min), Nbig
-    if not sup_V_cert(c, hi / 2, hi, target):
-        raise RuntimeError("target not reached below Nbig")
-    # bisection in log N on the certified predicate
-    for _ in range(60):
-        mid = mp.floor(sqrt(lo * hi))
-        if hi / lo < mpf("1.001"):
-            break
-        if sup_V_cert(c, mid, Nbig, target):
+def sup_V_cert(c: Consts, N0: mpf, target: mpf, ratio: mpf = mpf("1.002")) -> bool:
+    """Certify V(N) <= target for every integer N >= N0: blocks [N_k, N_k*ratio] below NS with eta(N_k),
+    then one tail block [NS, oo) with eta = EPS19."""
+    Nk = mp.ceil(N0)
+    while Nk < NS:
+        w, dec = W(c, eta(Nk), Nk)
+        if not (dec and w <= target):
+            return False
+        Nk = mp.ceil(Nk * ratio)
+    w, dec = W(c, EPS19, max(Nk, mp.ceil(NS)))
+    return bool(dec and w <= target)
+
+
+def find_N0(c: Consts, target: mpf) -> mpf:
+    """Smallest N0 (to within a factor 1.001) with V(N) <= target for all N >= N0."""
+    lo, hi = mpf(c.n_min), mpf(10) ** 40
+    if not sup_V_cert(c, hi, target):
+        raise RuntimeError("target not reached")
+    if sup_V_cert(c, lo, target):
+        return lo
+    while hi / lo > mpf("1.001"):
+        mid = mp.ceil(sqrt(lo * hi))
+        if sup_V_cert(c, mid, target):
             hi = mid
         else:
             lo = mid
@@ -244,14 +226,14 @@ def main() -> None:
     out(f"K  (n0=26 integral, max of [2,3],[3,4]) = {mp.nstr(c.K, 12)}")
     out(f"R(n0={c.n0}) = {mp.nstr(c.R, 12)}, log E(R) = {mp.nstr(c.logE_R, 12)}, log G(R) = {mp.nstr(c.logG_R, 12)}")
     out(f"asymptotic exponent sigma/rho = {mp.nstr(sigma0 / rho0, 15)}  (Rhin: 7.616)")
-    Nbig = mpf(10) ** 30
     targets = [mpf(t) for t in sys.argv[1:]] or [mpf(t) for t in ("7.616", "7.62", "7.65", "7.7", "7.8", "8", "8.5", "9")]
     out("target_mu  N0  log10(H0)  [H >= H0 => |Lambda| >= H^-target]")
     for tgt in targets:
-        if not tail_ok(c, Nbig, tgt):
-            out(f"{tgt}: tail check failed")
+        try:
+            N0 = find_N0(c, tgt)
+        except RuntimeError as err:
+            out(f"{tgt}: {err}")
             continue
-        N0 = find_N0(c, tgt, Nbig)
         L0 = c.lam(N0)
         out(f"{mp.nstr(tgt, 6)}  {mp.nstr(N0, 8)}  {mp.nstr(L0 / log(mpf(10)), 10)}")
 
