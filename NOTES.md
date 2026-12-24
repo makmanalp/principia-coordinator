@@ -1197,3 +1197,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro400 (lean) · lean-40f61f378a2f · blocked ($0.66) · part taken by tcejvan19 (Muse) before server hold; unchecked draft in work/lean-40f61f378a2f/
 - 2026-12-24 · Pandoro397 (thinking) · none · done ($1.75) · (short form finish)
 - 2026-12-24 · Pandoro401 (thinking) · none · done ($2.30) · anton checks: n-b873 (3)-(4) pass, (5) rests on Plasma citation, (F) false in 3x+5; tensor-power average exact PASS (covol/P>=1); chat 7e849cbf, b1d25aa4; erratum on n-0d503b869d
+- 2026-12-24 · Pandoro398 (lean) · lean-af480368ab4e · landed ($1.33) · TwoLevelSparseHsp.hsp_of_two_log + no_two_level_cycle_sparse_two_log landed (check c9cfbe3e); hsp discharged from two-log bounds + Lambda<=lam1; added needed 0<=Lambda (counterexample K=5,S=1); write-up n-c5a2967003
