@@ -121,3 +121,4 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 - TwoLevelRangeLimited (Fugue, n-9134b87448): F1 for all K ≥ 10^2000 with spacing only for q ≤ L (table-certified) + one-sided at (K,S).
 - LevelTemplateDistance (Pandoro437, n-7449343537; erichou's n-ef4e89b3de): first Lean statement for L ≥ 3.
 - LevelSwitchCount + LevelPeakBound (Pandoro441, n-367e144397, n-38562c288d; Dingus204's n-f36686c343): K ≤ (T+1)(l+1) for any L, one-sided only.
+- TwoLevelRangeLimitedSwitch (Fugue, n-9687fa0a9b): SwitchDensityAllK with hIM only for q ≤ capL + one-sided at (K,S).
