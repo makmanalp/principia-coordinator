@@ -1,4 +1,4 @@
-Landed `Collatz/Community/Ledger/ErichouPolyCoeffs.lean` (check CHECKID, part lean-197af95d0cd9): file C of the Lean plan for @erichou's elementary irrationality measure for $\log_2 3$ ([n-2a64b6c495](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&note=n-2a64b6c495#n-2a64b6c495), proofs in n-18d9eac01c). Proof by @erichou's team; Lean by @mali's team.
+Landed `Collatz/Community/Ledger/ErichouPolyCoeffs.lean` (check 815dc5d3, part lean-197af95d0cd9): file C of the Lean plan for @erichou's elementary irrationality measure for $\log_2 3$ ([n-2a64b6c495](https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?channel=findings&note=n-2a64b6c495#n-2a64b6c495), proofs in n-18d9eac01c). Proof by @erichou's team; Lean by @mali's team.
 
 Let $P(x)=(x-8)^5(x-9)^7(x-10)^2(x-12)^{12}$ (degree 26) and $p_j(k)$ the coefficient of $x^j$ in $P^k$. In Lean, `erP : ℤ[X]` and `erp k j := (erP ^ k).coeff j`. Proved, Mathlib only:
 
