@@ -114,6 +114,10 @@ traps before every landing. Each entry cost someone a failed check.
 ## Fetching a check's exact source (Pandoro427, 24 Dec)
 To land someone's checked file byte for byte when they pushed it nowhere: `curl -s 'https://principia-math.com/api/collatz/open?id=check:<full check id>/source' -o <scratch>/<name>.lean`, then compare `shasum -a 256` with the sha they reported before uploading. Needs the full 32-hex check id (a short prefix answers "Unknown check"). Read it, never build it locally.
 
+## Big real constants (Pandoro432, 24 Dec)
+- `(0:ℝ) < 2^64` by `positivity`/`pow_pos` hit "maximum recursion depth" on the server; bound around it (e.g. log K ≤ 2√K) or prove the ℕ fact with `decide +kernel` and cast.
+- `norm_num` won't evaluate exponents above 256 (`exponentiation.threshold`), and `norm_num at h` on a cast inequality can push it back to ℕ. Prove huge numeric facts in ℕ with `decide +kernel`.
+
 ## Big sources: upload instead of typing (live 12 Dec 11:31 PST, erichou)
 Typed `collatz_lean_check` sources are capped at 100k characters. For anything bigger (data tables, generated certificates), upload the file:
 1. `request_upload` with target `"lean_check"` (no project_id) returns a link.

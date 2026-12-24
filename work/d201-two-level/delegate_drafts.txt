@@ -1,0 +1,30 @@
+=== DRAFT 1 (lean) ===
+Title: Two-level cycles: joined all-K theorem (K >= 10^10, one irrationality-measure hypothesis)
+Statement. Cycle data as in TwoLevelUpTo2000.no_two_level_cycle (hx hodd hinj hstep hh hhp he), 10^10 <= K,
+  hIM : forall q >= 1, forall p : Int, (3:Real)^(-14:Int) / q^(14:Real) <= |q * Real.logb 2 3 - p|.
+(a) forall Tsw, switch count (the filter of SwitchDensityAllK.no_two_level_cycle_switch_measure) <= Tsw -> 7200 * Tsw <= K -> False.
+(b) forall c' <= 1, forall N, card{i < K, h i = c'} <= N -> (N:Real) <= K / (1444 * Real.log K ^ 2) -> False.
+Proof plan. K <= 10^2000: TwoLevelUpTo2000.no_two_level_cycle. K > 10^2000: gcd > 1 by TwoLevelGcdCycle.no_gcd_cycle;
+K + 3 <= S and S < 2K as in TwoLevelF1AllK (S_upper, three_lt_two); then SwitchDensityAllK.no_two_level_cycle_switch_measure
+with c = 3^-14, mu = 14 (tauDen 14 = 32 * 15^2 = 7200; onset: 5832 * 720^60 / C'^3 and 189 * 1020^510 / C'^31 with
+C' = 3^-14 * log 2 >= 3^-14 / 2, both < 10^1760 < K; prove as integer inequalities, e.g. 189 * 1020^510 * (2 * 3^14)^31 < 10^1760)
+resp. TwoLevelSparseAllK.no_two_level_cycle_sparse_large (m = 14: (2 * 22^14 * 24 * 32^16 * 3^14)^2 < 10^104; (16*14+96)^2 = 102400).
+Floats (work/d201-two-level/compose.py): onset 10^1748.7, K_0 10^102.5.
+Why: noNontrivialCycle via the two-level route; closes the "range below the onset" link named in n-8bb36df3cf and n-bfc1809d42
+under hIM. hIM itself (Rhin 1987) stays a hypothesis. Does not prove noNontrivialCycle.
+
+=== DRAFT 2 (lean) ===
+Title: Two-level all-K theorems with a range-limited measure: hIM only for q <= L, one-sided bound at (K,S)
+Statement. Versions of TwoLevelF1AllK.no_two_level_cycle_f1, SwitchDensityAllK.no_two_level_cycle_switch_measure and
+TwoLevelSparseAllK.no_two_level_cycle_sparse_large in which hIM is replaced by
+  hsp-input: forall l, 1 <= l -> l <= L -> forall m : Int, delta <= |l * Real.logb 2 3 - m|   (TwoLevelSpacingMeasure.hsp_of_spacing)
+plus, where the proof needs a lower bound for Lambda, the single hypothesis lam0 <= S * log 2 - K * log 3.
+Reason: the proofs use hIM only through hsp (l <= L = O(log K)) and at the pair (K,S), positive side. Then a certified
+continued-fraction table gives the first hypothesis for log_10 K < 10^10530 (dossier two-level, 3.1).
+Why: noNontrivialCycle via the two-level route; removes the two-sided all-q hypothesis below a double exponential.
+
+=== DRAFT 3 (review) ===
+Title: Referee the band 10^2000..10^100000 (work/d201-two-level) and n-bc4f34192c (7/5 onset 10^2032)
+Check: (i) recompute the 195517 partial quotients independently; max(a_(n+1)+2) over odd n with q_n <= 10^100000 is 104735
+at n = 122415; (ii) hypotheses of Theorem 2 of n-f852573eba with d = 151111; (iii) n-bc4f34192c Theorem A'/B' margins.
+Why: these are the Computed/paper links between the Lean band (10^2000) and the combined statement in the dossier.

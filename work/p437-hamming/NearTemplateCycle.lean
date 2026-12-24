@@ -198,7 +198,9 @@ theorem card_image_le_of_fiber {α β γ : Type*} [DecidableEq β] [DecidableEq 
 theorem tmpl_eq_fl (K S : ℕ) (hS : 0 < S) (b : ℤ) (j t : ℕ) :
     tmpl K S b (j + t) = fl K S (rr K S b j) (t + 1) - fl K S (rr K S b j) t := by
   have hS0 : (S : ℤ) ≠ 0 := by exact_mod_cast hS.ne'
-  have hq := Int.emod_add_ediv ((j : ℤ) * K + b) S
+  have hq : ((j : ℤ) * K + b) % S + S * (((j : ℤ) * K + b) / S) = (j : ℤ) * K + b := by
+    have := Int.ediv_add_emod ((j : ℤ) * K + b) (S : ℤ)
+    linarith
   unfold tmpl fl rr
   have e1 : ((((j + t : ℕ) : ℤ) + 1) * K + b) =
       ((((j : ℤ) * K + b) % S) + ((t + 1 : ℕ) : ℤ) * K) + S * (((j : ℤ) * K + b) / S) := by
@@ -629,8 +631,9 @@ theorem ee_sum_le {x : ℕ → ℕ} {S : ℕ} (hc : MinCycle x S) {k : ℕ} (hk 
     · exact hc.dist i' i h (by omega) he.symm
   have h2 : ∑ i ∈ A, (1 / (x i : ℝ)) = ∑ v ∈ A.image x, (1 / (v : ℝ)) := by
     first
-    | exact (Finset.sum_image hinj).symm
-    | exact (Finset.sum_image (fun i hi i' hi' he => hinj hi hi' he)).symm
+    | exact (Finset.sum_image (f := fun v : ℕ => 1 / (v : ℝ)) hinj).symm
+    | exact (Finset.sum_image (f := fun v : ℕ => 1 / (v : ℝ))
+        (fun i hi i' hi' he => hinj hi hi' he)).symm
   have hKc : ((range S).filter (fun i => x i % 2 = 1)).card = oddCount x S := by
     unfold oddCount; rw [Finset.card_filter]
   have hcard : (A.image x).card ≤ oddCount x S := by
@@ -716,7 +719,7 @@ theorem core {x : ℕ → ℕ} {S : ℕ} (hc : MinCycle x S) (b : ℤ) (L : ℝ)
   have hmD : (m : ℝ) < (L * Real.log 3 + Real.log (x 0) + Real.log (4 * (oddCount x S) + 1) / 6 + 1 / 3) /
       Real.log 2 := by
     rw [lt_div_iff₀ hl2]; linarith
-  have hθ(oddCount x S) : Real.logb 2 3 * (oddCount x S) < S := by
+  have hθK : Real.logb 2 3 * (oddCount x S) < S := by
     rw [Real.logb, div_mul_eq_mul_div, div_lt_iff₀ hl2]; linarith
   have hSm : (S : ℝ) - 2 < (q + 1) * (m + 1) := by
     have h1 : ((S - 2 : ℕ) : ℝ) < (((q + 1) * (m + 1) : ℕ) : ℝ) := by exact_mod_cast hm2
@@ -970,7 +973,7 @@ theorem two_level_sparse {x : ℕ → ℕ} {S : ℕ} (hc : MinCycle x S) (b a : 
     {c μ : ℝ} (hc0 : 0 < c)
     (hΛ : c * (oddCount x S : ℝ) ^ (-μ) ≤ S * Real.log 2 - oddCount x S * Real.log 3) :
     Real.logb 2 3 * oddCount x S - 2 <
-      (2 * (min (late x S b a) (early x S b a) : ℝ) + 1) *
+      (2 * ((min (late x S b a) (early x S b a) : ℕ) : ℝ) + 1) *
         ((μ + 7 / 6) * Real.logb 2 (oddCount x S) +
           (2 * Real.logb 2 3 + 1 + 1 / (3 * Real.log 2) + Real.logb 2 5 / 6 -
             Real.logb 2 (3 * c))) := by

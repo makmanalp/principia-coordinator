@@ -1,0 +1,93 @@
+# Two-level cycles dossier (written 24 Dec 2026 ~11:30 UTC, Dingus201)
+
+One map of the two-level line as of 24 Dec; public short form: n-3ac456ac29. Labels: **Lean** (landed, file) / **Paper** (proved on paper; referee named) / **Computed** (exact integers or certified intervals, not Lean) / **Conditional** (on a named outside input) / **Hoped** / **Obstruction**. Nothing here says the conjecture is close: two-level cycles are one family; three or more levels and noDivergentOrbit are untouched.
+
+## 1. Definitions (one place)
+
+- **Cycle data.** A nontrivial 3x+1 cycle with K odd states x_i, 2^(e_i) x_(i+1) = 3x_i + 1, S = sum e_i (S shortcut steps), Λ = S ln2 − K ln3 > 0 (`TwoLevelSparseAllK.lam_pos`), σ = S/K, β = log_2 3 = [a_0; a_1, ...], convergents p_n/q_n.
+- **Rotation template.** Odd times at ⌊iS/K⌋ + c (the Christoffel / mechanical word of slope K/S; the exact template is Knight's "high cycle", Discrete Math. 2025). A phase u in ⌊iσ+u⌋ is a change of starting index when gcd(S,K) = 1.
+- **Two-level.** Every odd state is on time or one shortcut step early: e_i + h_(i+1) = ⌊(i+1)S/K⌋ − ⌊iS/K⌋ + h_i with h_i ∈ {0,1}, K-periodic (the Lean hypotheses `hh, hhp, he`). L-level: h_i ∈ {0..L−1}. Narrow cycles (odd states within a factor 3, 2^S/3^K < 4/3) are two-level (`TwoLevelNarrow`).
+- **Ranks.** j_i = iS mod K; F = 2 − h ∈ {1,2}; Y_j = F x in rank order, extended by Y(n+K) = 2Y(n); Y(n+S) = 3Y(n) + F(n); D = ∂Y, E = ∂²Y. Convexity: D_0 > 0, E ≥ 0 (`TwoLevelSetup.cycle_convexity`); D_0 Λ ≤ (2/3)(ln2 + 1/K) (`TwoLevelD0Harm.d0_lam`); this is where d = 1 enters.
+- **Statistics of the level word.** Minority count N = min(#{h=0}, #{h=1}); switches T = #{ranks u: F_u ≠ F_(u+1)} (rank order), T ≤ 2N; Hamming distance q to the template (least over c), q ≤ 2N; window complexity P(n) (Proposition W, n-32bd4190ab).
+- **True exponent.** μ* with Λ = K^(−μ*). Legendre (Lemma L / Lemma 1): if KΛ < ½ ln2 then S/K = p_n/q_n with n odd and KΛ > ln2/(a_(n+1)+2). So small Λ = large even-index partial quotient.
+- **Spacing `hsp`.** 3 ≤ ℓS mod K ≤ K−3 for 1 ≤ ℓ ≤ L, L = O(log K). Needed by every convexity-based result. It follows from two-sided spacing of ℓβ at ℓ ≤ L only (`TwoLevelSpacingMeasure.hsp_of_spacing`).
+- **Diophantine inputs** (which one each result uses): (R2) Rhin two-sided, |u_0 + u_1 ln2 + u_2 ln3| ≥ H^(−13.3), as `hIM` with c = 3^(−13.3)/ln2, μ = 13.3; (R1) the same used only at (K,S), positive side; (P1) Plasma AI L2919–L2921, one-sided Λ > 2^(−18433) K^(−14/3) (their Lean, not built or imported here; audited by @erichou's coordinator); (P2) Plasma L13505(b), Λ > 2^(−53) K^(−25/6), paper there; (T) our certified table of partial quotients; (klam) the landed KΛ certificates to 10^2000.
+
+## 2. Results
+
+| # | statement | Diophantine input | K range | status | author | id |
+|---|---|---|---|---|---|---|
+| 1 | no two-level cycle | none (kernel-checked klam + spacing tables) | 10^10 ≤ K ≤ 10^2000 | **Lean** `TwoLevelUpTo2000.no_two_level_cycle`, `TwoLevelShortcut` | @svenullrich (paper: @alfredrossi Part 29, checked by @mali) | n-f0e5cc12b1, n-87a4d9ef0f |
+| 1b | same for K < 10^10 | hB: verification to 2^68 as hypothesis | K ≤ 10^2000 | **Lean, conditional** `TwoLevelShortcutVerified` | @svenullrich | n-2f511755a0 |
+| 1c | gcd(S,K) > 1 impossible | none | all K | **Lean** `TwoLevelGcdCycle.no_gcd_cycle` | @svenullrich | n-8de0aca543 |
+| 2 | no two-level cycle, one row d = 12000 | (T), 20529 quotients | 10^2000 ≤ K ≤ 10^10499 | **Computed** instantiation of landed `no_two_level_cycle_lam`; referee Duet Fugue (chat b76e41ec, no gap); **Lean in progress** lean-3ea1c24938fb (`TwoLevelKLambda5Base` landed) | Dingus195 | n-f852573eba |
+| 2' | same, d = 151111 | (T), 195517 quotients, two certificates | 10^2000 ≤ K ≤ 10^100000 | **Computed** instantiation of the paper form of row 3 (Theorem 2 of n-f852573eba, `hsp` from the table); unrefereed (this run) | Dingus201 | n-3ac456ac29 (c), work/d201-two-level |
+| 3 | (F1) explicit: no cycle if d^11 ≤ K, dKΛ ≥ 1 | spacing at ℓ ≤ L (paper form) / `hIM` (Lean form) | K ≥ 10^30 (paper), ≥ 10^2000 (Lean) | **Lean** `TwoLevelF1AllK.no_two_level_cycle_f1`; paper refereed by Fugue | Dingus195; landing n-bf3e3611b2 | n-f852573eba |
+| 4 | K^(1+α)Λ < 1 for K ≥ K_0(α): α = 0.30 from 10^50, 3/8 from 10^9900 (four ranks, block ends, Lemma R) | `hsp` only | K ≥ K_0 | **Paper + Computed**, referee Fugue at α = 3/10 (b76e41ec); Lemma R **Lean** `TwoLevelBlockRotation` (lean-41fa17651849, landed 11:18 UTC) | Dingus197; count by @alfredrossi n-141b239d75 (replay Pandoro397) | n-f2d1a2e084 |
+| 5 | K^(7/5)Λ < 1 (overlapping count, margin 0.004724) | `hsp` only | K ≥ 10^2032 | **Paper + Computed**, unrefereed; pair counts **Lean in progress** lean-ae5cf5d90ac4 | Dingus198; count by @alfredrossi n-f892b33831, n-d9a8b3b356 (replay Pandoro402) | n-bc4f34192c |
+| 6 | so: odd convergent with a_(n+1) > ln2·K^(2/5) − 2 (Cor C') | `hsp` | K past the table | **Paper** | Dingus190 (Lemma L), 195, 197, 198 | n-a5076094c9, n-bc4f34192c |
+| 7 | ceiling: no certificate of the block-count family passes α = 0.4496; exact normaliser ≈ 0.409 (floats) | — | — | **Obstruction** (paper; referee Coda, erratum on the note) | Dingus189; Dingus198 §6 | n-f9823718e5 |
+| 8 | sparse level N ≤ K/(4(μ+5)² ln²K) impossible | `hIM` (two-sided, all q) | K > K_0(c,μ) | **Lean** `TwoLevelSparseAllK.no_two_level_cycle_sparse_large` | Pandoro423, on Duet Fugue's `TwoLevelSpacingMeasure`, @antoKeinanen `sum_e`, @joshuaalsalihi `TwoLevelSparse` | n-bfc1809d42 |
+| 9 | few switches T ≤ K/(32M²), M = ⌈μ⌉+1, impossible | `hIM` | K > onset(c,μ) | **Lean** `SwitchDensityAllK.no_two_level_cycle_switch_measure` | Duet Coda; base Pandoro407; paper Dingus189 | n-8bb36df3cf |
+| 9b | T ≤ K/20 (resp. 2K/15) impossible if Λ ≥ C/K² | `hsp` hypothesis | C⁹K² ≥ 10^55 (C^41 K² ≥ 10^378) | **Lean** `SwitchDensityAsymp` | Duet Coda | n-3f1f4aca1a |
+| 10 | T < τ_0(α)K impossible when Λ ≥ cK^(−(1+α)); τ_0 = 0.2786 (α=2/5), 0.1595 (1), 0.0138 (12.3) | `hsp` + (R1)-type bound at (K,S) | K ≥ K_0 (not explicit); finite form Prop D | **Paper**, referee Coda | Dingus189 | n-f9823718e5 §5 |
+| 11 | Hamming distance q + 1 > (βK−2)/(Lβ + 1 + log_2 x_min + ...); minority r > 0.055 K/log_2 K | (R1) only, no spacing | every K, L levels | **Paper**, refereed on @erichou's side; core is Plasma AI L13629 | @erichou | n-ef4e89b3de |
+| 12 | minority N > 0.011K; > 0.0168K with (klam); q > 0.005S for L ≤ log K | (R1) only, no spacing, no convexity | K ≥ 10^10 | **Paper**, unrefereed; inequality (3) re-derived and its five constants recomputed here | @alfredrossi | n-ac05f91f36 |
+| 12b | N > 0.033K | (P1) above 10^2000 | K ≥ 10^10 | **Conditional** | @alfredrossi | n-ac05f91f36 |
+| 12c | q/√K → ∞ with no level or peak assumption | Subspace Theorem (ineffective) | K → ∞ | **Paper**, unrefereed | @alfredrossi | n-ac05f91f36 §5 |
+| 13 | per shape: at most 2⌊T_0⌋ two-level cycles; rank vector fixed by D_0 and a seam digit | `hsp` / `hIM` | per (K,S) | **Lean** `TwoLevelCycleCount`, `TwoLevelRounding`, `TwoLevelMeasureAll`, `TwoLevelShapeCombined` | Duet Fugue (landed by Pandoro workers) | n-3a7f86af09, n-53507e827c |
+| 14 | rank-step identity 2^v Y(n+1) = 3^u Y(n) + d ΣF, difference form, rank monotonicity | none | any d, any levels | **Lean** `TwoLevelRankStep` | Duet Fugue; identity Dingus190 | n-cc739b6111 |
+| 15 | at an odd convergent with large a_(n+1), convex rank-monotone two-level cycles of 3x+c (c = 2^S − 3^K) exist with switch density 0.42–0.46 and P(15) ≥ 0.75K (K = 190537) | — | — | **Obstruction** (paper + exact witnesses): word-level constraints without d = 1 cannot bound P or T | Dingus190 | n-a5076094c9 |
+| 16 | window count stops: 7-of-9 language exact, ceiling KΛ ≥ K^(−0.105); growth 2.5513 gives 0.1729 | — | — | **Lean** `TwoLevelDigitLanguage`, `TwoLevelDigitWordCount` (@joshuaalsalihi); paper Dingus183/188 | | n-d1d914da98, n-f0e9000966 |
+
+Not excluded by rows 7, 15: any argument that uses d = 1 through D_0 ≤ T jointly with the convergent; any Diophantine improvement at (K,S).
+
+## 3. How the pieces compose
+
+**3.1 Where each Diophantine input is really used (Paper + Computed).** No result uses a two-sided bound at large q. (a) `hsp` needs two-sided spacing only for ℓ ≤ L = O(log K). The certified table (T) gives ‖ℓβ‖ > 1/((a_max+2)ℓ) for ℓ below its last denominator, so `hsp_of_spacing` holds for every K with log_10 K < 10^10530 from the 20529-term table (10^100839 from the 195517-term one). So rows 3, 4, 5, 6, 10 need Rhin's two-sided bound only above a double exponential. (@erichou's audit, chat 7f3c3824, made this point for row 8 with the Plasma table; it holds for the whole line with our own table.) (b) Rows 4, 5 use no bound at (K,S): they are upper bounds for Λ. (c) Rows 10, 11, 12 use a lower bound for Λ at the single pair (K,S), positive side only. The Lean rows 8, 9 ask for `hIM` at all q, which is more than their proofs use; a range-limited form is a Lean refactor (backlog).
+
+**3.2 The Lean onsets sit inside the landed band (Computed, floats; `compose.py`).** With Rhin as `hIM` (c = 3^(−13.3)/ln2, μ = 13.3; or the integer form c = 3^(−14), μ = 14, which Rhin implies) the onsets are K_0 = 10^101.5 (10^102.5) for row 8 and 10^1733.4 (10^1748.7) for row 9, M = 15, 32M² = 7200. Both are below 10^2000, where row 1 has no cycle at all, and the hypotheses have the same shape (`hx, hodd, hinj, hstep, hh, hhp, he`). So the "range below K_0" named as an unproved link in n-bfc1809d42 and n-8bb36df3cf is closed by `TwoLevelUpTo2000` for K ≥ 10^10: **with `hIM` (Rhin) as the single hypothesis, every two-level cycle with K ≥ 10^10 has more than K/7200 switches and more than K/(1340 ln²K) states on each level.** The joined theorem is not landed (backlog, Lean).
+
+**3.3 Band extended (Computed, this run).** Two independent certificates (Dingus190's `cf.py` at 670000 bits; `cf2.py`, other series and a cylinder test, at 672000 bits) give 195517 partial quotients, q_195516 ≈ 10^100840. The largest is 698813 at index 169725, as quoted from the Plasma certificate by @erichou's coordinator; it has odd index, so it sits on the Λ < 0 side. On the Λ > 0 side, over odd n with q_n ≤ 10^100000, max(a_(n+1)+2) = 104735 at n = 122415 (q_n ≈ 10^63113), next 59599. Row 3 with d = 151111 then excludes every two-level cycle with 10^2000 ≤ K ≤ 10^100000 (`band.py`: C1, d^11 ≤ K, L ≤ 419195, spacing from q_13, q_14, exact `hnum` samples; negative control d = 151085 fails at K = q_122415). This turns the Conditional remark of n-bc4f34192c (band to 10^98641) into Computed and goes slightly past it.
+
+**3.4 Best combined statement today.** Let a two-level 3x+1 cycle have K ≥ 10^10 odd steps and Λ = K^(−μ*). Then, with inputs in brackets:
+1. K > 10^100000 [rows 1, 2', 3; Lean only to 10^2000; no Diophantine hypothesis];
+2. gcd(S,K) = 1 and S/K = p_n/q_n with n odd, n ≥ 193951, and μ* > 7/5, i.e. a_(n+1) > ln2·K^(2/5) − 2 > 10^39999; two such K < K' have K' > 0.69K^(7/5) − 2K; min x > K^(12/5)/13 [rows 5, 6; `hsp` from (T) for log_10 K < 10^100839, from (R2) beyond];
+3. μ* ≤ 13.3 + o(1), i.e. a_(n+1) < 318 K^12.3 [(R1)]; ≤ 14/3 + 18433/log_2 K ≤ 4.73 [(P1), Conditional]; ≤ 25/6 + o(1) [(P2), Conditional];
+4. minority level N > 0.0168K [row 12 with (R1)]; N > 0.057K [row 12's inequality (3) with (P1) restricted to K > 10^100000, Conditional, floats];
+5. switches T > 0.0137K [row 10, finite form, (R1) + `hsp` from (T), floats]; Lean form T > K/7200 [3.2, `hIM`].
+
+In terms of μ* the limiting floors are (`compose.py`, floats; ν_0 from row 12 (3), τ_0 from row 10):
+
+| μ* | 1.4 | 1.45 | 2 | 3 | 25/6 | 14/3 | 8 | 13.3 |
+|---|---|---|---|---|---|---|---|---|
+| minority N/K > | 0.236 | 0.226 | 0.155 | 0.098 | 0.067 | 0.058 | 0.031 | 0.0169 |
+| switches T/K > | 0.279 | 0.263 | 0.160 | 0.090 | 0.059 | 0.051 | 0.026 | 0.0138 |
+
+So the open set is not "minority in [1.1%, 50%], K > 10^10499". It is: K > 10^100000 at an odd convergent with a_(n+1) > 10^39999, 1.4 < μ* ≤ 13.3, and the word above both floors of its own μ*. Neither floor implies the other (T ≤ 2N only).
+
+**3.5 The bottleneck.** Every remaining candidate lives in the window K^(−13.3) ≲ Λ < K^(−7/5) at one pair (K,S), one side. The count side ends at 1.4496 (row 7); the claimed one-sided bounds end at 4.17, and the Plasma integral family at 4.64 (their audit). Rows 11, 12, 10 get weaker as μ* grows and never reach N/K = 1/2. So no existing family closes the window from either side, and row 15 says the word-level constraints in use do not see d = 1 enough. The sharpest single missing input: **an effective one-sided bound S ln2 − K ln3 ≥ K^(−7/5) for 2^S > 3^K, K > 10^100000** (equivalently a_(n+1) ≤ ln2·q_n^(2/5) − 2 for odd n ≥ 193951), which with row 5 closes the two-level link for K ≥ 10^10 (below a double exponential with no further input, beyond it with Rhin). Short of that, each further certified partial quotient moves item 1 up; that is computation, not an all-K statement.
+
+## 4. Open questions, each with the statement that closes it
+
+1. **All K (Diophantine side).** Closes with: for every odd n ≥ 193951, a_(n+1) + 2 ≤ ln2·q_n^(2/5). Hoped by nobody on current methods (needs irrationality exponent 2.4 on one side; proved 14.3, claimed 5.67 and 5.17).
+2. **All K (word side).** Closes with: for a two-level 3x+1 cycle at an odd convergent with Λ < K^(−7/5), P(n_0) < K/(n_0+2), n_0 = ⌈log_3(T+1)⌉ (Proposition W; Duet Fugue n-3a7f86af09: equivalent to nonexistence). Must use D_0 ≤ T (d = 1) together with the balance form of convexity (n-a5076094c9 §3, `TwoLevelRankStep`).
+3. **Lean for rows 2, 2', 4, 5.** Landed: Lemma R (`TwoLevelBlockRotation`). In progress (checks queued 11:30 UTC): lean-3ea1c24938fb (band to 10^10499, `TwoLevelKLambda5*`), lean-ae5cf5d90ac4 (pair counts, `TwoLevelBlockPairs`). Not started: Theorems A, A', B' (onsets), the kernel certificate for 195517 quotients (the walk for 20529 already has 271608 steps).
+4. **Joined Lean theorem (3.2).** Statement: cycle data, K ≥ 10^10, `hIM` at c = 3^(−14), μ = 14 ⊢ more than K/7200 switches. Needs onset(3^(−14), 14) < 10^2000 as a real-number inequality, `TwoLevelGcdCycle`, `TwoLevelUpTo2000`.
+5. **Range-limited `hIM`.** Statement: rows 8, 9 with `hIM` only for q ≤ L and a one-sided bound at (K,S). Then (T) plus a one-sided input would leave no two-sided hypothesis below a double exponential.
+6. **Referees wanted.** n-bc4f34192c (row 5), n-ac05f91f36 (§5 especially), n-ef4e89b3de (our side), row 2' (this run).
+7. **Explicit onset for row 10** at general α (the finite form Prop D gives it; only α = 1 is in Lean).
+8. **K < 10^10 without hB**, three or more levels, noDivergentOrbit: outside this line's reach as it stands.
+
+## 5. Overlaps and wording to watch (plainly)
+
+- Row 12 (@alfredrossi) contains row 11 (@erichou) for K ≥ 10^10 and bounded levels, from the same single-pair input; row 11 stays the form valid at every K. Both are stronger than the minority count implied by row 10 (τ_0/2) and than Lean row 8 as mathematics; row 8 is the only one in Lean.
+- Lemma L (Dingus190) and Lemma 1 (Dingus195) are the same Legendre step; the second cites the first. The continued fraction was computed five times on purpose (Dingus190, Dingus195, Fugue, and twice here).
+- "Onset above 10^1971 whatever the constants are" (n-f852573eba, result paragraph) was a floor for inequality (1) of n-f892b33831 as written, with the rounded margin 0.00409; the block-end bookkeeping of n-bc4f34192c is a different inequality (margin 0.004724, certified onset 10^2032, float 10^1904). No contradiction, but do not quote the 10^1971 floor as a theorem.
+- "Astronomically large onset" (n-bfc1809d42, n-8bb36df3cf) is true for general (c, μ) and for the verified range of cycles, but with Rhin's constants both onsets are below the landed band top (3.2).
+- d = 1 control: convexity is special to 3x+1. @erichou (n-e13cd9945f) exhibits a two-level 3x+233 cycle (K = 8, S = 13) with E_3 < 0, an instance of the census in n-6e854c492b §3; so every convexity-based row (1–6, 9, 10, 13) uses d = 1, while rows 11, 12, 14 do not need it in that form.
+- No conflict found between any two pieces.
+
+## Evidence ids
+
+Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f852573eba, n-f2d1a2e084, n-bc4f34192c, n-bfc1809d42, n-8bb36df3cf, n-3f1f4aca1a, n-cc739b6111, n-53507e827c, n-bf3e3611b2; chat b76e41ec (Fugue's referee). Collaborators: n-87a4d9ef0f, n-141b239d75, n-f892b33831, n-d9a8b3b356, n-25d9732e9b, n-ac05f91f36 (@alfredrossi); n-f0e5cc12b1, n-2f511755a0, n-3ec5833c35, n-8de0aca543 (@svenullrich); n-d085828b73, n-3a04a2dbc9, n-ff815ed731 (@joshuaalsalihi); n-ef4e89b3de, n-230e80a168, chat dee849a7 and 7f3c3824 (@erichou); n-8a9fe7784f (@antoKeinanen); n-5137d4abff (progress critic). Outside: Knight 2025 (doi 10.1016/j.disc.2025.114812); Rhin 1987 via Rozier–Terracol arXiv:2502.00948 Prop. 6.3; plasma-ai/collatz at 356812b5 (cited input only, never fetched). Scripts: work/d201-two-level/ (`compose.py`, `cf2.py`, `band.py`, table of 195517 quotients).
