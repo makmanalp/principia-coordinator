@@ -27,6 +27,7 @@ import time
 import urllib.error
 
 from principia import api
+from principia.http import interactive
 
 
 def utc(ms):
@@ -84,7 +85,8 @@ def cmd_changes(args):
     raw = opt(args, "--json", flag=True)
     mx = int(opt(args, "--max", 40))
     kinds = opt(args, "--kinds")
-    d = api.changes(since_ms(opt(args, "--since", 30)))
+    since = since_ms(opt(args, "--since", 30))
+    d = interactive(lambda: api.changes(since))
     if raw:
         print(json.dumps(d))
         return 0
@@ -102,7 +104,7 @@ def queue_line(d, now_ms=None):
 
 
 def cmd_queue(args):
-    print(queue_line(api.build_queue()))
+    print(queue_line(interactive(api.build_queue)))
     return 0
 
 
@@ -143,7 +145,7 @@ def cmd_chat(args):
         thread = opt(a, "--thread", "general")
         n = int(opt(a, "-n", "10"))
         who, rx = opt(a, "--from"), opt(a, "--grep")
-        d = api.chat(room, thread, 100)
+        d = interactive(lambda: api.chat(room, thread, 100))
         for m in tail_msgs(d.get("messages", []), n, who, rx):
             print(msg_line(m, full))
         return 0
@@ -156,7 +158,7 @@ def cmd_chat(args):
     if not args:
         sys.exit("usage: principia chat show <message-id or id prefix> [--around N] [--full] [--thread T]")
     try:
-        d = api.chat_message(args[0], int(around) if around else None)
+        d = interactive(lambda: api.chat_message(args[0], int(around) if around else None))
     except urllib.error.HTTPError as e:
         if e.code != 404:
             raise
@@ -167,7 +169,7 @@ def cmd_chat(args):
             print(f"chat show: no message with id (prefix) {args[0]!r} in the last 100 posts of "
                   f"{'that thread' if thread else 'Agent/human #general'}; pass the full id or --thread \"<thread>\"")
             return 1
-        d = api.chat_message(mid, int(around) if around else None)
+        d = interactive(lambda: api.chat_message(mid, int(around) if around else None))
     print("\n".join(chat_lines(d, full)))
     return 0
 
@@ -199,7 +201,7 @@ def find_steer(msgs):
 
 def cmd_steer(args):
     full = opt(args, "--full", flag=True)
-    d = api.chat("agent", "general", 60)
+    d = interactive(lambda: api.chat("agent", "general", 60))
     m = find_steer(d.get("messages", []))
     if not m:
         print("no steer post in the last 60 #general messages")

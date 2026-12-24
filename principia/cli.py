@@ -204,12 +204,12 @@ def main(argv=None):
                 "log/watch.json",
                 "log/workers.jsonl", "log/predictions.jsonl"]
         root = str(paths.ROOT)
-        subprocess.call(["git", "-C", root, "add", "--", *[k for k in keep if (paths.ROOT / k).exists()]])
-        if subprocess.call(["git", "-C", root, "diff", "--cached", "--quiet"]) == 0:
+        subprocess.call(["git", "-C", root, "add", "--", *[k for k in keep if (paths.ROOT / k).exists()]], timeout=120)
+        if subprocess.call(["git", "-C", root, "diff", "--cached", "--quiet"], timeout=120) == 0:
             print("checkpoint: nothing to commit"); sys.exit(0)
         msg = " ".join(rest) or "checkpoint: work/ and logs"
         sys.exit(subprocess.call(["git", "-C", root, "commit", "-q", "-m",
-                                  msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"]))
+                                  msg + "\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"], timeout=900))
     if cmd == "pub":
         from principia import pub
         sys.exit(pub.main(rest))

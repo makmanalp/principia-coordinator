@@ -10,6 +10,7 @@ usage: principia parts precheck <part-id> [<part-id> ...] [--related]   (--relat
 import json, re, sys, urllib.error
 
 from principia import api
+from principia.http import Budget, interactive
 
 
 
@@ -17,9 +18,10 @@ def fetch_parts(ids):
     """{id: part or None}; None = unknown part (404)."""
     try:
         out = {}
+        budget = Budget()
         for pid in ids:
             try:
-                out[pid] = api.part(pid)
+                out[pid] = interactive(lambda pid=pid: api.part(pid), budget)
             except urllib.error.HTTPError as e:
                 if e.code != 404:
                     raise
@@ -28,7 +30,7 @@ def fetch_parts(ids):
         return out
     except Exception as e:
         print(f"(per-part endpoint failed: {e}; using the full list)")
-        d = api.parts()
+        d = interactive(api.parts, budget)
         parts = {p["id"]: p for p in d.get("parts", d)}
         return {pid: parts.get(pid) for pid in ids}
 

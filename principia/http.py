@@ -7,6 +7,7 @@ Authorization header passed in is dropped. Every endpoint used here is public.
 import gzip
 import json
 import socket
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -70,6 +71,49 @@ def request(url, headers=None, timeout=60, retries=1, retry_wait=2):
             if isinstance(e, urllib.error.HTTPError):
                 e.close()
             time.sleep(retry_wait)
+
+
+BACKOFF = (30, 60, 120)  # seconds between tries when the server is overloaded (D1 HTTP 500s), for long scans
+INTERACTIVE_BACKOFF = (5, 15, 45)  # for commands someone is waiting on
+INTERACTIVE_BUDGET = 110  # seconds one command may spend backing off, all its requests together
+MAX_RETRY_AFTER = 600
+
+
+class Budget:
+    """Backoff sleep a command may spend in all. Share one between the requests of a command."""
+
+    def __init__(self, seconds: float = INTERACTIVE_BUDGET) -> None:
+        self.seconds = seconds
+        self.slept = 0.0
+
+    def allows(self, delay: float) -> bool:
+        return self.slept + delay <= self.seconds
+
+
+def with_backoff(fn, sleep=None, delays=BACKOFF, budget=None):
+    """fn() (a GET: it is called again), retried after `delays` seconds (or the server's Retry-After) on HTTP
+    429/5xx. The last error propagates, also when the next wait would not fit in `budget`."""
+    for delay in (*delays, None):
+        try:
+            return fn()
+        except urllib.error.HTTPError as e:
+            if delay is None or not (e.code == 429 or e.code >= 500):
+                raise
+            after = (e.headers.get("Retry-After") or "") if e.headers else ""
+            if after.strip().isdigit():
+                delay = min(int(after), MAX_RETRY_AFTER)
+            if budget is not None:
+                if not budget.allows(delay):
+                    raise
+                budget.slept += delay
+            print(f"HTTP {e.code} (server overloaded?); retrying in {delay} s", file=sys.stderr)
+            e.close()
+            (sleep or time.sleep)(delay)
+
+
+def interactive(fn, budget=None):
+    """with_backoff for a command someone is waiting on: short waits, under ~2 minutes in all."""
+    return with_backoff(fn, delays=INTERACTIVE_BACKOFF, budget=budget or Budget())
 
 
 def get_json(url, headers=None, timeout=60, retries=1):

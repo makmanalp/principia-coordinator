@@ -25,14 +25,18 @@ Schema (one row per record; JSON columns hold the record's nested values as JSON
 grp: set on records of kind `work` with a strong id; those that share a strong id (doi, arxiv, zenodo, openalex W-ids, isbn) get the same grp (the smallest
 member id), so one paper seen by several sources is one group: SELECT grp, count(*) FROM records GROUP BY grp.
 """
+from __future__ import annotations
+
 import argparse
 from collections.abc import Callable, Iterable, Iterator
 from typing import Any
 import gzip
 import hashlib
+import http.client
 import json
 import os
 import shutil
+import socket
 import sqlite3
 import sys
 import tempfile
@@ -44,6 +48,7 @@ BLOB = "unified_public.jsonl.gz"
 MANIFEST = "unified_public.manifest.json"
 STRONG = ("doi", "arxiv", "zenodo", "openalex", "isbn")
 VERSION = "1"
+CONNECT_TIMEOUT = 4.0  # seconds per address: one dead address (a broken IPv6 route) must not cost the read timeout
 
 SCHEMA = """
 CREATE TABLE records(rowid INTEGER PRIMARY KEY, id TEXT NOT NULL UNIQUE, source TEXT NOT NULL, kind TEXT, subkind TEXT,
@@ -86,9 +91,52 @@ def sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
+def _connect(address: tuple[str, int], timeout: Any = None, source_address: Any = None) -> socket.socket:
+    """socket.create_connection with a short limit on each address's connect; `timeout` then covers reads."""
+    last: OSError = OSError("getaddrinfo returns an empty list")
+    for family, kind, proto, _, addr in socket.getaddrinfo(address[0], address[1], 0, socket.SOCK_STREAM):
+        s = None
+        try:
+            s = socket.socket(family, kind, proto)
+            s.settimeout(CONNECT_TIMEOUT)
+            if source_address:
+                s.bind(source_address)
+            s.connect(addr)
+            s.settimeout(timeout if isinstance(timeout, (int, float)) else None)
+            return s
+        except OSError as e:
+            last = e
+            if s is not None:
+                s.close()
+    raise last
+
+
+class _HTTPConnection(http.client.HTTPConnection):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect
+
+
+class _HTTPSConnection(http.client.HTTPSConnection):
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self._create_connection = _connect
+
+
+class _HTTPHandler(urllib.request.HTTPHandler):
+    def http_open(self, req: urllib.request.Request) -> Any:
+        return self.do_open(_HTTPConnection, req)
+
+
+class _HTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req: urllib.request.Request) -> Any:
+        return self.do_open(_HTTPSConnection, req)
+
+
 def download(url: str, dest: str) -> None:
     req = urllib.request.Request(url, headers={"User-Agent": "snapshot_to_sqlite"})
-    with urllib.request.urlopen(req, timeout=120) as r, open(dest, "wb") as f:
+    opener = urllib.request.build_opener(_HTTPHandler, _HTTPSHandler)
+    with opener.open(req, timeout=120) as r, open(dest, "wb") as f:
         shutil.copyfileobj(r, f, 1 << 20)
 
 

@@ -32,7 +32,7 @@ mkdir -p "$OUT"
 START_HEAD="$(python3 -I "$IR" guard)" || { echo "publish_index: $START_HEAD"; exit 1; }
 # The manifest's code_commit must be a PUBLIC hash (clones compare against the public repo): use public main's HEAD,
 # so run the pubsync push BEFORE this script.
-PRINCIPIA_CODE_COMMIT="$(git ls-remote "https://github.com/$REPO" refs/heads/main 2>/dev/null | cut -f1 || true)"
+PRINCIPIA_CODE_COMMIT="$(GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 git ls-remote "https://github.com/$REPO" refs/heads/main 2>/dev/null | cut -f1 || true)"
 export PRINCIPIA_CODE_COMMIT
 read -r PRINCIPIA_INDEX_VERSION PRINCIPIA_INDEX_RELEASE < <(python3 -I "$IR" next "$REPO")
 export PRINCIPIA_INDEX_VERSION PRINCIPIA_INDEX_RELEASE

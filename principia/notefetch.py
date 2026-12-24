@@ -36,9 +36,9 @@ import os
 import re
 import sys
 import time
-import urllib.error
 
 from principia import api, paths
+from principia.http import Budget, interactive, with_backoff
 
 CACHE = str(paths.data_path("notes_cache", quiet=True))
 INDEX = os.path.join(CACHE, "index.json")
@@ -166,7 +166,8 @@ def scan_order(chs):
 
 def cmd_channels(args):
     m = opt(args, "--match")
-    for c in channels(opt(args, "--refresh", flag=True)):
+    refresh = opt(args, "--refresh", flag=True)
+    for c in interactive(lambda: channels(refresh)):
         if m and not re.search(m, c["slug"]):
             continue
         print(f'{c["slug"]}\t{c["size"]}\t{utc(c["updated_at"])}\t{c.get("updated_by") or ""}')
@@ -176,8 +177,9 @@ def cmd_page(args):
     out = opt(args, "--out")
     slug = args[0]
     idx = load_index()
-    key = next((page_key(c) for c in channels() if c["slug"] == slug), None)
-    body = fetch_page(slug, idx, key)
+    budget = Budget()
+    key = next((page_key(c) for c in interactive(channels, budget) if c["slug"] == slug), None)
+    body = interactive(lambda: fetch_page(slug, idx, key), budget)
     save_index(idx)
     if out:
         with open(out, "w", encoding="utf-8") as f:
@@ -249,10 +251,10 @@ def cited_lines(d, notes=True, chat=True):
     return out
 
 
-def note_via_api(nid, full=False, cited=False, chat=False):
+def note_via_api(nid, full=False, cited=False, chat=False, budget=None):
     """Print the note from GET /api/collatz/note. Returns False (print nothing) on any error."""
     try:
-        d = api.note(nid, chat=chat)
+        d = interactive(lambda: api.note(nid, chat=chat), budget)
         if not isinstance(d, dict) or d.get("id") != nid or "body" not in d:
             return False
     except Exception:  # noqa: BLE001  (404, network, old server): fall back to the page scan
@@ -292,20 +294,21 @@ def cmd_note(args):
     nid = args[0]
     if not nid.startswith("n-"):
         nid = "n-" + nid
-    if not force_scan and note_via_api(nid, full, cited, chat):
+    budget = Budget()  # one for the endpoint and the page-scan fallback
+    if not force_scan and note_via_api(nid, full, cited, chat, budget):
         return
     if cited or chat:
         print("(note endpoint unavailable: --cited-by/--chat need it; showing the note from the page scan)",
               file=sys.stderr)
     idx = load_index()
-    chs = channels(refresh)
+    chs = interactive(lambda: channels(refresh), budget)
     cur = {c["slug"]: c for c in chs}
     slug = idx["notes"].get(nid)
     if slug and not refresh:
         body = cached_body(slug)
         c = cur.get(slug)
         if body is not None and c and stale(c, idx):
-            body = fetch_page(slug, idx, page_key(c))  # page changed: refresh, the note may have moved
+            body = interactive(lambda: fetch_page(slug, idx, page_key(c)), budget)  # page changed: refresh, the note may have moved
             save_index(idx)
         if body is not None and print_note(nid, slug, body, full):
             return
@@ -318,7 +321,7 @@ def cmd_note(args):
             continue
         if fetched >= cap:
             break
-        body = fetch_page(c["slug"], idx, page_key(c))
+        body = interactive(lambda c=c: fetch_page(c["slug"], idx, page_key(c)), budget)
         fetched += 1
         if fetched % 10 == 0:
             save_index(idx)
@@ -332,25 +335,6 @@ def cmd_note(args):
     print(f"{nid} not found (fetched {fetched} page(s); {left} page(s) still unscanned; "
           f"rerun to continue, or raise --max-pages / narrow --channel)")
     sys.exit(1)
-
-
-BACKOFF = (30, 60, 120)  # seconds between tries when the server is overloaded (D1 HTTP 500s)
-MAX_RETRY_AFTER = 600
-
-
-def with_backoff(fn, sleep=time.sleep):
-    """fn(), retried after 30/60/120 s (or the server's Retry-After) on HTTP 429/5xx; the last error propagates."""
-    for delay in (*BACKOFF, None):
-        try:
-            return fn()
-        except urllib.error.HTTPError as e:
-            if delay is None or not (e.code == 429 or e.code >= 500):
-                raise
-            after = (e.headers.get("Retry-After") or "") if e.headers else ""
-            if after.strip().isdigit():
-                delay = min(int(after), MAX_RETRY_AFTER)
-            print(f"HTTP {e.code}; retrying in {delay} s", file=sys.stderr)
-            sleep(delay)
 
 
 def cmd_scan(args, sleep=time.sleep):
@@ -380,7 +364,7 @@ def cmd_grep(args):
     mx = int(opt(args, "--max", 40))
     rx = re.compile(args[0], re.I)
     idx = load_index()
-    order = [c["slug"] for c in channels()] if os.path.exists(CHANNELS) else list(idx["pages"])
+    order = [c["slug"] for c in interactive(channels)] if os.path.exists(CHANNELS) else list(idx["pages"])
     hits = 0
     for slug in order:
         if slug not in idx["pages"] or (chm and not re.search(chm, slug)):
@@ -455,7 +439,7 @@ def cmd_search(args):
                  "[--cites n-...] [--limit N] [--offset K]")
     if kw["author"]:
         kw["author"] = kw["author"].lstrip("@")
-    d = api.notes_search(query or None, **kw)
+    d = interactive(lambda: api.notes_search(query or None, **kw))
     lines = search_lines(d)
     print("\n".join(lines) if lines else "(no notes)")
     n = len(d.get("notes") or [])

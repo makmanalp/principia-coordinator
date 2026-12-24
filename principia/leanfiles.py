@@ -61,7 +61,8 @@ def load_index(refresh=False):
     if cur and cur.get("etag"):
         hdr["If-None-Match"] = cur["etag"]
     try:
-        raw, rh = _get(f"{BASE}/files", hdr)
+        ask = lambda: _get(f"{BASE}/files", hdr)  # noqa: E731
+        raw, rh = ask() if cur else http.interactive(ask)
     except Exception as e:  # noqa: BLE001
         import urllib.error
         if isinstance(e, urllib.error.HTTPError):
@@ -132,18 +133,32 @@ def fetch(f):
     if lp.exists():
         return lp
     import urllib.error
-    tried, raw = [], None
-    for path in candidate_paths(f["path"]):
-        try:
-            raw = _fetch_text(path)
+    tried: list[tuple[str, str]] = []
+
+    def any_path() -> bytes:
+        """The first candidate path that answers; when none does, a 5xx/429 among them is raised (worth a retry)."""
+        tried.clear()
+        busy = None
+        for path in candidate_paths(f["path"]):
+            try:
+                got = _fetch_text(path)
+            except urllib.error.HTTPError as e:
+                e.close()
+                tried.append((path, f"HTTP {e.code}"))
+                if e.code == 429 or e.code >= 500:
+                    busy = e
+                continue
             if tried:
                 print(f"lean: {tried[0][0]} failed ({tried[0][1]}); fetched {path} instead", file=sys.stderr)
-            break
-        except urllib.error.HTTPError as e:
-            e.close()
-            tried.append((path, f"HTTP {e.code}"))
-    if raw is None:
-        raise SystemExit("lean: could not fetch the file; tried " + "; ".join(f"{p} ({w})" for p, w in tried))
+            return got
+        if busy:
+            raise busy
+        raise LookupError
+
+    try:
+        raw = http.interactive(any_path)
+    except (LookupError, urllib.error.HTTPError):
+        raise SystemExit("lean: could not fetch the file; tried " + "; ".join(f"{p} ({w})" for p, w in tried)) from None
     lp.parent.mkdir(parents=True, exist_ok=True)
     tmp = lp.with_name(f"{lp.name}.{os.getpid()}.tmp")  # per-process: concurrent fetches must not share a temp file
     tmp.write_bytes(raw)

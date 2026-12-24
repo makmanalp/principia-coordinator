@@ -62,7 +62,10 @@ def main(argv=None):
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, FILE)
         open(p, "w").write(md)
-        r = subprocess.run(["gh", "gist", "edit", GIST, "-f", FILE, p], capture_output=True, text=True)
+        try:
+            r = subprocess.run(["gh", "gist", "edit", GIST, "-f", FILE, p], capture_output=True, text=True, timeout=120)
+        except subprocess.TimeoutExpired:
+            r = subprocess.CompletedProcess([], 124, "", "timed out after 120 s")
     print("pushed gist" if r.returncode == 0 else f"gh failed: {r.stderr.strip()}")
     return r.returncode
 

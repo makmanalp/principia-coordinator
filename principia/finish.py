@@ -37,7 +37,10 @@ def find_agent(worker):
 
 def git(*args):
     for _ in range(10):
-        r = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True)
+        try:  # generous: a commit runs the hooks (tests)
+            r = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True, text=True, timeout=900)
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(args, 124, "", "git timed out after 900 s")
         if r.returncode == 0 or "index.lock" not in r.stderr:
             return r
         time.sleep(2)

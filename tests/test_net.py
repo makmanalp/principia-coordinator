@@ -13,7 +13,7 @@ import pytest
 
 from principia import http as phttp
 from principia import lit
-from principia.litkit import net
+from principia.litkit import net, snapshot_db
 
 DEAD = "2001:db8::dead"  # documentation prefix; never really contacted
 _socket = socket.socket
@@ -147,3 +147,16 @@ def test_tls_checks_and_sni_are_stock() -> None:
     conn = net.HTTPSConnection("example.invalid")
     ctx = conn._context  # ty: ignore[missing-attribute]
     assert ctx.check_hostname and ctx.verify_mode.name == "CERT_REQUIRED"
+
+
+def test_snapshot_download_skips_a_dead_first_address(
+    monkeypatch: pytest.MonkeyPatch, port: int, tmp_path: Any
+) -> None:
+    """#517: the standalone release asset has its own connect guard."""
+    resolve(monkeypatch, port, DEAD, "127.0.0.1")
+    monkeypatch.setattr(snapshot_db, "CONNECT_TIMEOUT", 0.2)
+    t = time.monotonic()
+    out = tmp_path / "f"
+    snapshot_db.download(f"http://site.invalid:{port}/x", str(out))
+    assert out.read_bytes() == b"ok"
+    assert time.monotonic() - t < 5

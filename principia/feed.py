@@ -28,6 +28,7 @@ import sys
 import time
 
 from principia import api, config, paths
+from principia.http import interactive
 
 HERE = str(paths.ROOT)
 CACHE = str(paths.FEED_CACHE)
@@ -62,7 +63,7 @@ def sync(pages=20, quiet=True):
     newest = max(have) if have else 0
     before, fetched, new = None, 0, 0
     for _ in range(pages):
-        d = api.feed(limit=100, before=before)
+        d = interactive(lambda b=before: api.feed(limit=100, before=b))
         fetched += 1
         batch = d.get("items") or []
         for x in batch:
@@ -92,7 +93,7 @@ def deepen(c, until_ms, pages):
         oldest = min(int(k) for k in items) if items else None
         if oldest is None or items[str(oldest)]["at"] <= until_ms:
             break
-        d = api.feed(limit=100, before=oldest)
+        d = interactive(lambda b=oldest: api.feed(limit=100, before=b))
         if not d.get("items"):
             break
         for x in d["items"]:
@@ -173,7 +174,7 @@ def our_files():
 
 def cmd_search(q, limit, notes):
     try:
-        d = api.search(q, limit=limit)
+        d = interactive(lambda: api.search(q, limit=limit))
     except Exception as e:  # e.g. HTTP 503 from /search: fail soft, suggest the notes endpoint
         print(f"search {q!r}: unavailable ({type(e).__name__}: {str(e)[:120]}); try `./p notes search {q!r}` or retry later")
         return 2
@@ -190,7 +191,7 @@ def cmd_search(q, limit, notes):
 def cmd_cites(key, limit):
     mine = our_files()
     stem = key.rsplit("/", 1)[-1].removesuffix(".lean")
-    d = api.search(stem, limit=limit)
+    d = interactive(lambda: api.search(stem, limit=limit))
     hits = []
     for x in d.get("items") or []:
         f = (x.get("file") or "").rsplit("/", 1)[-1].removesuffix(".lean")

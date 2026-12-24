@@ -40,7 +40,10 @@ def export_dir(arg=None):
 
 
 def _git(d, *a):
-    return subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True)
+    try:  # generous: push, and commit with hooks
+        return subprocess.run(["git", "-C", str(d), *a], capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(a, 124, "", "git timed out after 600 s")
 
 
 def identity(d):

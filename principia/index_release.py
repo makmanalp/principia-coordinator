@@ -157,7 +157,10 @@ def dated_notes(repo: str, man: dict[str, Any], recs: str) -> str:
 
 
 def run_gh(*args: str) -> str:
-    r = subprocess.run(["gh", *args], capture_output=True, text=True)
+    try:  # generous: release asset uploads go through here
+        r = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=1800)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError(f"gh {' '.join(args[:2])} timed out after 1800 s") from None
     if r.returncode != 0:
         raise RuntimeError(
             f"gh {' '.join(args[:2])} failed: {(r.stderr.strip().splitlines() or ['?'])[-1]}"

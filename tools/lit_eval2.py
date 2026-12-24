@@ -49,7 +49,7 @@ def default_log():
     if e:
         return e
     try:
-        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip()
         main = os.path.join(os.path.dirname(common), "log", "lit_queries.jsonl")
         if os.path.isfile(main) and os.path.getsize(main) > (os.path.getsize(own) if os.path.isfile(own) else 0):
             return main
@@ -651,7 +651,7 @@ def load_qrels(path=None):
 
 def git_commit():
     try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=30).stdout.strip()
     except OSError:
         return ""
 
