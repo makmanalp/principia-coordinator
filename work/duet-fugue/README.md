@@ -17,3 +17,6 @@ Stdlib, `python3 -I`:
   (hsp_of_spacing, hsp_of_measure), Lambda <= (2 + log K)/3 on any two-level cycle (lam_le_log), and
   no_two_level_cycle_sparse_measure (family F2 without hsp). Check c997c0244e104ee1b9d7e2d19327bf30 ok; landing dry run
   4f53b49c990d4192b2b93dd21b1e8b58 (would_land=true; this file = its source, sha256 73b14819…). Not landed.
+- `TwoLevelMeasureAll.lean` (Job 5): cycle_convexity_measure, card_le_lam_measure (hsp replaced by the irrationality
+  measure), via hsp_cycle. `TwoLevelMeasureAll_selfcontained.lean` (TwoLevelSpacingMeasure inlined) passed check
+  71c8ddc628e0427795f5b66fc274cccc. `TwoLevelMeasureAll.lean` imports the landed TwoLevelSpacingMeasure (dry run once it lands).
