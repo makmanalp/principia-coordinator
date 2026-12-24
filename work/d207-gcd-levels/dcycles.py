@@ -21,9 +21,12 @@ def cycles(d, B):
             out.append(c)
     return out
 
-def info(d, c):
+def info(d, c, j=None):
+    """Cycle data with the template floor(i S / K) anchored at c[j] (default: the least element)."""
     K = len(c)
-    j = c.index(min(c)); c = c[j:] + c[:j]
+    if j is None:
+        j = c.index(min(c))
+    c = c[j:] + c[:j]
     e = []
     for i in range(K):
         y = 3 * c[i] + d; k = 0
