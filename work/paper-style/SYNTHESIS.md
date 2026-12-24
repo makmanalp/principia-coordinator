@@ -67,9 +67,11 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
    archived copy (a permanent URL to the file in the paper repository at its release commit, or a
    Software Heritage link for repositories we may not copy).
 
-6. **J.** Use footnotes for project-internal process pointers that are not mathematical sources (a
-   survey that prompted the question, a review note), as the rewrite does [Rossi template]. Anything a
-   proof depends on goes in the bibliography.
+6. **C. Decided (alfredrossi and @mali, 24 Dec).** Footnotes tell the story of *how*; references
+   give *credit* and let the reader find the source. Links to what was explored (dead ends, the review
+   or survey that prompted a question, the route that led here) go in footnotes, and only where the
+   story is relevant. Anything a proof uses, and anyone whose result we credit, goes in the
+   bibliography. The rewrite already does this [Rossi template].
 
 **Agents, models, people**
 
