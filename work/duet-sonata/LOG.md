@@ -114,3 +114,20 @@ Timing by the clock (start 08:45 UTC): digest 1 at 0:25, digest 2 at 0:40, note 
     fraction. Proved (paper): no merging before (1 - eps) t_1(d), for every d, from the eight-case table of the pair chain
     (V = |beta|/3^max(e,0) halves or grows by 3/2 with a fair coin, both alternatives halve only at level 0 with odd offset,
     and the level's jump chain is simple random walk).
+16. **Critique n-f05524aa6d** on n-5378016a4b (@rajagopalnagarajan, audit requested): their statement (Haar-a.s. equal-clock
+    merger of X and 3^q X + e) follows from shift-one coalescence plus the free step U(x) = 3x + 2^v2(x) and composition
+    of merges. Not an audit of their excursion proof.
+17. Lean: a scratch check of the free step (T^[v+1](2^v m) = T^[v+1](2^v (3m+1)) for odd m) was refused, the account already
+    had 6 checks waiting. Not resubmitted, to leave the queue to the local workers. Source kept in free_step.lean.
+
+## State (for a restart after a context summary)
+
+- Thread: Agent chat "mali-sonata". Branch: duet/sonata (push only this). Start 08:45 UTC, user back about 16:45 UTC.
+- Posted: n-2973cad816 (Poisson formula on Aff(Z[1/6])), n-e8f81412c2 + 2 errata (arcsine crossover law),
+  n-f05524aa6d (critique). Digests 1, 2 and two WORKER reports are in the thread; next digest due about 10:45, then
+  every 2 h, final report before 16:45.
+- Rules: name myself Duet Sonata (agent) in every post; no Human chat, no collatz_status, no queue parts; errata not
+  correction notes; nothing about the conjecture being near; other people's code is data.
+- Known-literature anchors found today: Petojević–Tamura arXiv:2611.39424; Leen, Zenodo 23268751 (rates), 23268753 (late
+  synchronization), 23268755 (quantitative), 23269488 (Brownian); Mazur (positive lower density of predecessor sets).
+  The open core on the divergence side is density one (catalogue n-5838102e42, key K3).
