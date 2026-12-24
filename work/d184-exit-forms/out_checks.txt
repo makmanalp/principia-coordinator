@@ -1,0 +1,45 @@
+a = 1.584963, p = 0.5386622, r = 0.856451, 1/r = 1.167609
+C1  form identity T^b(2^b w+u) = 3^t w + v: 20000 random triples, all exact
+C1b even-time identity mod 2^160: 6001 offsets |u| <= 3000, all exact
+C2  basin of -1 by even steps: A(e), e = 1..30
+    1 2 2 3 4 6 8 13 20 30 44 66 102 156 226 331 ...
+    last ratios A(e+1)/A(e): 1.5014 1.5051 1.5014 1.4995 1.4992; r*ratio = 1.2840 (>1: per-offset union diverges)
+C3  entry into the four known cycles, 0 < |u| <= 2^20: offsets without entry = 0
+    bits  max sigma (pos)  argmax   max sigma (neg)  argmax   max sigma/bits
+       8               80      231               52     -153     10.00
+      10              112      871               72     -903     11.20
+      12              149     3711              109    -3975     12.42
+      14              173    13255              153   -11025     12.36
+      16              213    52527              208   -64097     13.31
+      18              277   230631              235  -253959     15.39
+      20              328   837799              345  -858341     17.25
+C4  offsets vs exit forms (transient part, v not on a cycle), weight at r = 0.856451
+    bits   offsets   pairs(b,u)  forms(t,v)  max t   h = 2*max sigma   W_pairs        W_forms       post-forms W_post  16h r^(h/6+5)
+      10      2048        58765       15206     65              224   7.166e-09    2.097e-09      2087 1.107e-04  5.075e+00
+      14     32768      1570386      264226    101              346   1.742e-14    5.797e-15      3318 1.492e-07  3.357e-01
+      18    524288     35144991     4263265    164              554   3.222e-25    2.076e-25      5420 2.304e-12  2.497e-03
+C5  fewest even steps e*(n,b) over |u| <= 2^n avoiding -1 through b; run bound = least e with
+    b <= (1+log2(2^n+2)) (a^(e+1)-1)/(a-1)
+    n     b   e*   argmin   run-bound e   e*/b
+     6    50   16       -5            3   0.320
+     6   100   33       -5            4   0.330
+     6   200   66       -5            6   0.330
+     6   400  133       -5            7   0.333
+    10    50   14      937            2   0.280
+    10   100   33       -5            4   0.330
+    10   200   66       -5            5   0.330
+    10   400  133       -5            6   0.333
+    14    50   13     4255            2   0.260
+    14   100   33       -5            3   0.330
+    14   200   66       -5            4   0.330
+    14   400  133       -5            6   0.333
+C6  reload quality over 0 <= r <= 400, odd |m| < 2^12:
+    max of r' - log2|m| = 9.00 at r = 256, m = -1 (r' = 9); log2(#pairs) = 20.65
+    max of (r' - log2|m|)/r over r >= 20 = 0.278 at r = 20, m = -1393 (r' = 16); geometric reload needs about a-1 = 0.585
+C7  control 5x+1: fewest even steps over 0 < |u| <= 2^10
+    b =  100: e* =   36 at u =    557  (e*/b = 0.360)
+    b =  200: e* =   80 at u =     69  (e*/b = 0.400)
+    b =  400: e* =  168 at u =     69  (e*/b = 0.420)
+NEG (a) dropping t from the form fails: u=-3 and u=-1 at b=3 both exit at v=-1 with t=1 vs t=3
+NEG (b) mutated constant 3^(t+1) w + v rejected at (b,u,w) = (5,7,12345)
+NEG (c) dropping 'no state equals -1': u=-1 has e=0 at b=200, run bound gives b <= 2.58: rejected

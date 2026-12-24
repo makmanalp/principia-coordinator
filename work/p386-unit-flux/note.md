@@ -40,9 +40,9 @@ Bounds were fixed in advance. Labels are basins on $x\le4.5\cdot10^6$, found by 
 |---|---|---|---|---|---|
 | C1 Lemma 0, $x\le10^6$ | 0 fails | 0 | 0 | 0 | 0 |
 | C2 defects of $g^0$ on all $x\le3\cdot10^6$ | 0 | 0 | 0 | 0 | 0 |
-| C3 $R_{g^0}-R_{g^0\circ Q}$ at $X=10^3,10^4,10^5,3\cdot10^5,10^6$ | ~1e-13 (trivial label) | −9.8e-3, 2.5e-3, 5.2e-4, −3.4e-4, 2.7e-4 | ~1e-14 (exact) | 5.2e-3, 2.3e-3, −1.3e-3, 3.9e-4, 1.2e-4 (vs $R\approx0.0229$) | label too sparse: |diff| ≤ 5e-5 |
-| C5 exact split (Fractions, window (2·10⁴, 4·10⁴]) | True | True | True | True | True |
-| C6 negative control: class $d$ mod 3 instead of $2d$ in C5 | unequal | unequal | unequal | unequal | unequal |
+| C3 $R_{g^0}-R_{g^0\circ Q}$ at $X=10^3,10^4,10^5,3\cdot10^5,10^6$ | ~1e-13 (trivial label) | −9.8e-3, 2.5e-3, 5.2e-4, −3.4e-4, 2.7e-4 | ~1e-14 (exact) | 5.2e-3, 2.3e-3, −1.3e-3, 3.9e-4, 1.2e-4 (vs $R\approx0.0229$) | label too sparse (0.01% of units): all diffs ≤ 5e-5 |
+| C5 exact split (Fractions, window (2·10⁴, 4·10⁴]) | True | True | True | True | vacuous (no label mass in window) |
+| C6 negative control: class $d$ mod 3 instead of $2d$ in C5 | unequal | unequal | unequal | unequal | vacuous |
 
 C4: $3\cdot$(weighted share of class $2d$ mod 3) on the window $(1.125\cdot10^6,2.25\cdot10^6]$ is 0.99981 ($d=5$), 0.99999 ($d=23$), 1.00066 ($d=29$).
 C7 (Step A identity, exact): $\sum_y|L^d f|=\sum_y|L^1f_d|$ for $n\le3$, $n\le s\le4n$, at $(d,q)=(29,5),(29,7),(5,7),(1091,5),(23,11)$. Pointwise $L^df(y)=L^1f_d(d^{-1}y)$ always. Negative control: dropping the dilation ($f$ for $f_d$) gives 122 mismatches at $(29,5)$ and 186 at $(5,7)$; the first is $n=s=1$, $y=1$: $3/2$ vs $-3/4$.
