@@ -26,6 +26,8 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
    `style=alphabetic`), not prose source lists. Give a theorem or page pinpoint when we use a specific
    statement: `[Lag90, Thm 2]`, `[GW25, Thm 3.1, p. 11]`. The rewrite of draft 04 pinpoints theorem and
    page [Rossi template], and Mazur's entries carry DOIs and arXiv ids [Mazur], so we do both.
+   Every citation is a link: use `\cite{key}` with `hyperref` so each [Lag90] jumps to its entry
+   (optionally `backref` so each entry links back to where it is cited). Never a bare "[L]" typed by hand.
    Sources that aren't papers go in as `@misc` (our choice, in the spirit of [Leen]):
    - *GitHub repositories and Lean:* author (handle), title, `howpublished = {GitHub repository}`, url,
      `note = {commit abc1234, accessed 2026-12-24}`.
@@ -155,37 +157,28 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
 
 **After.** Related work (end of the introduction or the start of the concluding remarks):
 
-> The correspondence between parity words and rational cycles goes back to Böhm and Sontacchi [BS]
-> and is developed in Lagarias [L]. The barrier in Section 2 was stated earlier by Belaga and
-> Mignotte [BM], and more recently by Pusalkar [Pu, Thm 12.2(2)] and in [Abs, Result 1]. The rotation
-> invariance of the reduced denominator in Section 1 also appears in [Tc]. For Section 3 compare
-> Petojević and Tamura [PT]. The program of [R, parts 19–21, 28] pools and spaces constraints across
+> The correspondence between parity words and rational cycles goes back to Böhm and Sontacchi [\[BS\]](#bib-BS)
+> and is developed in Lagarias [\[L\]](#bib-L). The barrier in Section 2 was stated earlier by Belaga and
+> Mignotte [\[BM\]](#bib-BM), and more recently by Pusalkar [\[Pu, Thm 12.2(2)\]](#bib-Pu) and in [\[Abs, Result 1\]](#bib-Abs). The rotation
+> invariance of the reduced denominator in Section 1 also appears in [\[Tc\]](#bib-Tc). For Section 3 compare
+> Petojević and Tamura [\[PT\]](#bib-PT). The program of [\[R, parts 19–21, 28\]](#bib-R) pools and spaces constraints across
 > windows and encodes D | N(w) by a determinant identity; Section 4 shows where that approach stops
-> [P1]. Our contribution is the floor-and-transfer test [P1] and the one-transition construction [P2],
-> run against the standard controls [P3]. The existence of further integer cycles remains open.
+> [\[P1\]](#bib-P1). Our contribution is the floor-and-transfer test [\[P1\]](#bib-P1) and the one-transition construction [\[P2\]](#bib-P2),
+> run against the standard controls [\[P3\]](#bib-P3). The existence of further integer cycles remains open.
 
 Bibliography entries (bracketed items must be filled from the sources, not guessed):
 
-```
-[BS]  C. Böhm and G. Sontacchi, On the existence of cycles of given length in integer sequences like
-      x_{n+1} = x_n/2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise, Atti Accad. Naz. Lincei Rend.
-      Cl. Sci. Fis. Mat. Natur. (8) 64 (1978), [pages].
-[L]   J. C. Lagarias, The set of rational cycles for the 3x+1 problem, Acta Arith. 56 (1990), 33–53.
-[BM]  E. G. Belaga and M. Mignotte, [title], [venue] (1998).
-[Pu]  [D.] Pusalkar, collatz-effort, docs/12, GitHub repository, commit [sha], 9 Dec 2026.
-[Abs] absolutelies, collatz-rational-cycles, GitHub repository, commit [sha],
-      15 Dec 2026.
-[PT]  A. Petojević and S. Tamura, [which of their 2026 preprints], [arXiv id / DOI].
-[Tc]  tcejvan19, [note title], Principia Collatz research note n-46d119e892,
-      14 Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
-[R]   alfredrossi, [series title], parts 19–21 and 28, Principia Collatz research notes, Dec 2026.
-[P1]  mali, Floor and transfer test, research note n-96a32bac93, Dec 2026.
-      Archived copy: ⟨URL in the paper repository⟩.
-[P2]  mali, One-transition construction, research note n-178f647b57, Dec 2026.
-      Archived copy: ⟨URL in the paper repository⟩.
-[P3]  mali, Control catalogue (docs/CONTROLS.md), principia-coordinator,
-      commit [sha], Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
-```
+- <a id="bib-BS"></a>**[BS]** C. Böhm and G. Sontacchi, On the existence of cycles of given length in integer sequences like x_{n+1} = x_n/2 if x_n even, and x_{n+1} = 3x_n + 1 otherwise, Atti Accad. Naz. Lincei Rend. Cl. Sci. Fis. Mat. Natur. (8) 64 (1978), [pages].
+- <a id="bib-L"></a>**[L]** J. C. Lagarias, The set of rational cycles for the 3x+1 problem, Acta Arith. 56 (1990), 33–53.
+- <a id="bib-BM"></a>**[BM]** E. G. Belaga and M. Mignotte, [title], [venue] (1998).
+- <a id="bib-Pu"></a>**[Pu]** [D.] Pusalkar, collatz-effort, docs/12, GitHub repository, commit [sha], 9 Dec 2026.
+- <a id="bib-Abs"></a>**[Abs]** absolutelies, collatz-rational-cycles, GitHub repository, commit [sha], 15 Dec 2026.
+- <a id="bib-PT"></a>**[PT]** A. Petojević and S. Tamura, [which of their 2026 preprints], [arXiv id / DOI].
+- <a id="bib-Tc"></a>**[Tc]** tcejvan19, [note title], Principia Collatz research note n-46d119e892, 14 Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
+- <a id="bib-R"></a>**[R]** alfredrossi, [series title], parts 19–21 and 28, Principia Collatz research notes, Dec 2026.
+- <a id="bib-P1"></a>**[P1]** mali, Floor and transfer test, research note n-96a32bac93, Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
+- <a id="bib-P2"></a>**[P2]** mali, One-transition construction, research note n-178f647b57, Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
+- <a id="bib-P3"></a>**[P3]** mali, Control catalogue (docs/CONTROLS.md), principia-coordinator, commit [sha], Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
 
 Footnote or CONTRIBUTIONS.md line (not body): "The determinant identity of [R, part 28] was checked
 independently in note n-e72fb1d37d."
