@@ -7,7 +7,13 @@ C lean-197af95d0cd9 ErichouPolyCoeffs (Pandoro447, work/p447-coeffs/)
 D lean-32446b8fffc4 ErichouPrimitive (held by @mali, claimed .claims/lean-32446b8fffc4)
 E lean-86a956dbef66 ErichouMeasureMain (open)
 
-## D: ready to land once B and C are landed
+## STATUS (end of run): A, B, C, D all LANDED. D's final source = ErichouPrimitive_v2.lean (check efa05b98).
+E core landed by @joshuaalsalihi (ErichouMeasureCore, check 64cf7021: T1 from ∀ odd k, Nonempty (Data k)).
+Open glue (ErichouMeasureMain): build Data k from D's erI1_form/erI2_form/erI1_size/erI2_size/erI1_neg/erI2_pos,
+A's lcmUpTo_le_four_pow, and (i) lcmUpTo(13k)·(erG b − erG a) ∈ ℤ termwise from C's erp_dvd + dvd_lcmUpTo,
+(ii) erp k (13k) < 0 strictly (C gives only ≤ 0 via erp_sign; need nonvanishing from positive coefficients of P(−x)^k).
+
+## D (historical)
 `work/p445-measure/ErichouPrimitive.lean` compiles locally against STUBS of C and B (between
 `-- STUB-BEGIN` and `-- STUB-END`). To land: replace the stub block with
     import Collatz.Community.Ledger.ErichouPolyCoeffs

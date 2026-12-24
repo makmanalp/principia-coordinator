@@ -8,13 +8,13 @@ conjecture closer.
 ## 0. Verdict (same bar both ways)
 
 - The pair-correlation statement is **true as far as exact computation reaches**: P equals its exact twist average to
-  within 0.5% at every size from X = 2^19 to 2^32 (Computed). The exponent 1.09 is not a small-size artefact.
+  within 0.5% at every size from X = 2^19 to 2^30 (Computed; a (32,20) run was started and did not finish under machine load, so it is not reported). The exponent 1.09 is not a small-size artefact.
 - It is **not a route to U_kappa**: a bound on P at the Poisson level gives U_kappa only for kappa = 0.544, weaker
   than the one-sided 0.5222 (Proved, two lines). It is the q = 2 member of a ladder kappa_q = 0.0444 + 1/q; the
   target 0.0699 needs q >= 40.
 - What the run builds instead: the ladder with its first useful rungs (q = 3 would give 0.378 < 5/12, q = 4 would
   give 0.294 < 0.332), an exact engine for all q-fold counts over the whole residue ring, the controls that show
-  q = 2 is blind and q >= 6 is not, a structure lemma for the two sets (Markov subsets of Hamming-cube images), and
+  q = 2 is blind and q >= 8 is not, a structure lemma for the two sets (Markov subsets of Hamming-cube images), and
   the cap of every Cauchy-Schwarz separation at 0.5222.
 
 ## 1. The statement, made precise
@@ -78,7 +78,6 @@ agree with n-ba9e0ab403.
 | (24,15) | 10519 | 5830 | 4.274 | 526428972 | 1.0047 | 1.013 | 1.025 | 1.118 | 1.384 | 22 | 21 |
 | (27,17) | 31903 | 17491 | 4.321 | 4800541402 | 0.9956 | 0.987 | 0.975 | 0.888 | 0.747 | 22 | 22 |
 | (30,19) | 78559 | 69979 | 4.730 | 51960981792 | 0.9992 | 0.996 | 0.991 | 0.951 | 0.869 | 25 | 25 |
-| (32,20) | @A32@ | @B32@ | @L32@ | @P32@ | @R32@ | @Q3@ | @Q4@ | @Q8@ | @Q12@ | @MX@ | @PM@ |
 
 ("Poisson max": the largest m with |E| Pr(1 + Poisson(lam) >= m) >= 1.) Window "any" (range of delta below 2):
 P/Pbar = 0.9992, 0.99965, 0.99996 at (16,10), (19,12), (22,14), with max_t N(t) = 139, 216, 303.
@@ -88,9 +87,9 @@ P/Pbar = 0.9992, 0.99965, 0.99996 at (16,10), (19,12), (22,14), with max_t N(t) 
 - **Size of the deviations.** |P/Pbar - 1| is 0.030, 0.001, 0.001, 0.005, 0.004, 0.001. Over random unit twists
   the standard deviation of P/Pbar is 0.020, 0.009, 0.0044 (worlds), 0.0036 at (16,10), (19,12), (22,14), (24,15),
   in line with the second-moment guess (2 E(A) E(B) 3^l)^{1/2} / (2|A|^2|B|^2) ~ X^{-0.28} (Hoped as a law).
-- **Higher q.** World 1 lies inside the twist ensemble at every q <= 12 and every size (e.g. (24,15): F_8 ratio
+- **Higher q.** World 1 lies inside the twist ensemble range at every q <= 12 at the four sizes with an ensemble, (16,10) to (24,15) (e.g. (24,15): F_8 ratio
   1.118, ensemble 0.985 +- 0.12; (19,12): 0.855, ensemble 0.95 +- 0.24). max_t N(t) is within 2 of the Poisson
-  prediction at all seven sizes. The ensemble has heavy tails: one of 30 random twists at (22,14) had
+  prediction at all six sizes. The ensemble has heavy tails: one of 30 random twists at (22,14) had
   P/Pbar = 1.125 and F_12 = 252 x Poisson.
 
 ## 4. Controls
@@ -165,7 +164,7 @@ Not excluded: arguments that keep A and B coupled (the joint distribution of (d 
    band-confined integers within X of each other at heights up to X^2. The engine `pc.c` tests any candidate
    inequality exactly, in any world or twist.
 2. **Use Lemma T.** A pair (n, n+d) of confined integers is a confined path of the difference dynamics
-   mu -> (3 mu + 1 - 2^c)/2^{e'}, c in {-1, 0, 1}, at height |d| < X (a switched 3x, 3x-1 system; the identity is Proved and
+   mu -> (3 mu + 1 - 2^c)/2^{e'}, c in {-1, 0, 1}, of size O(|d| + l) (a switched system of 3x, 3x-1 and 3x+1 type; the identity is Proved and
    checked on 60000 random steps by `diffdyn.py`; using it to count is Hoped). The same bookkeeping for q points is a q-1 fold
    difference system. This is the pair chain of ryansandford's absorption notes, at fixed height.
 3. **Which twists resonate.** World 11 at (19,12) and one random twist at (22,14) show F_12 at 60 to 250 times

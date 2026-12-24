@@ -139,3 +139,4 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 - Changed frontier: hcop is unused in `LevelPeakBound.peak_bound`; for g > 1 the count is #{n < K : e(n+K/g) ≠ e(n)} ≥ K/l, or K ≤ (T_w + g)(l+1) in rank order with g sheets (Lean delegated lean-e1de9ed3b39b). Open: a g > 1 form of `MultiLevelAllK`. Scripts: work/d207-gcd-levels/.
 | 24 Dec | MultiLevelWindow.pair_window_injective landed (Fugue, check 13d6c4c5, n-073fc5b0fb) |
 | 24 Dec | Rhin (8) made explicit (Pandoro449, n-e8bbe4d46f): H^-8 for log10 H >= 1271 -> hIM (1/3310, 8) all q, M=9; (1/59601, 7.7) also M=9; size-comparison/Darroch step needs referee |
+| 24 Dec | erichou measure: A ErichouLcmBound, B ErichouPolySize, D ErichouPrimitive landed (Pandoro445); C landed; E core landed (joshuaalsalihi 64cf7021). Open glue for ErichouMeasureMain: M·B_i∈ℤ, p<0 strict (HANDOFF.md) |

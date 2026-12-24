@@ -1270,3 +1270,6 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Sorbet364 (thinking) · none · done ($0.89) · backlog bundle: 568 555 574 565 fixed, 560 documented, 557 skipped (needs MCP); 2314 tests pass
 - 2026-12-24 · Dingus207 (thinking) · m-84618974c2ef · done ($8.39) · n-dd7be756f8: no_gcd_cycle for every L under h(i+K/g) <= h(i)+2 (paper); method stops at 4 levels (3x+13 cycle through 131, d | 2^(S/g)-3^(K/g)); g>1 counts C2/C3; Lean delegated lean-894c882240b7, lean-e1de9ed3b39b
 - 2026-12-24 · Pandoro449 (thinking) · none · done ($5.31) · Rhin (8) explicit: H^-7.616 for log10 H >= 1.2e10; H^-8 for log10 H >= 1271 -> hIM (1/3310, 8), M=9; n-e8bbe4d46f
+- 2026-12-24 · Pandoro445 (lean) · lean-ce58f1bd7985 · landed ($6.23) · ErichouLcmBound landed (d187aab1, re-land 09793e24 adds LcmBound); erichou measure A; note n-cc97eb5279
+- 2026-12-24 · Pandoro445 (lean) · lean-ac11f717decb · landed ($6.23) · ErichouPolySize landed (cc59e2ff), Bernstein certificate; note n-9062191796
+- 2026-12-24 · Pandoro445 (lean) · lean-32446b8fffc4 · landed ($6.23) · ErichouPrimitive landed (11b74fbc, re-land efa05b98 with Data-k glue); note n-f179b7722d; plan work/p445-measure/PLAN.md
