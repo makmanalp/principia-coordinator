@@ -1,0 +1,13 @@
+E1 records<=1000 row1 [1, 3, 5, 17, 29, 41, 94, 147, 200, 253, 306, 971] row2 [1, 2, 3, 10, 17, 41, 147, 253, 612, 971] total 22
+E2/E3 incompatible pairs (row, N, L, gcd(L,D)): [(1, 3, '70', 5), (1, 17, '70', 5), (1, 94, '70', 7), (1, 147, '70', 5), (2, 1, '70', 5), (2, 2, '70', 7), (2, 3, '70', 5), (2, 17, '70', 5), (2, 147, '70', 5)] count 9
+E3 least drops replayed by direct iteration: 79  E4 identity comparisons: 8494
+   largest (S - log2 T_min)/S for N > 40: 0.1467 (1, 41, '24')
+E6 brute force (N <= 10, L in {2, 24}): least qualifying start equals the progression's: ok
+E5 N 15601 S 24727 r 4563 q 1330 bits(D) 24712 gcd(C,D) 1
+   L=2: least drop H has 7439 decimal digits, 24711 bits
+   L=2^64 3^32: H has 7473 digits; x0 has 7478 digits; replay ok: True ; H == x0-m: True ; x0 == earlier example: True
+   v2(H), v3(H): 64 32
+   base 2: len(T) 24709, longest repeat automaton 24 / k-gram 24; planted-40 control 42/42; 40 random strings: min 24 median 27 max 31, #<= observed 1
+   base 3: len(T) 15590, longest repeat automaton 18 / k-gram 18; planted-40 control 40/40; 40 random strings: min 15 median 17 max 19, #<= observed 38
+   base 10: len(T) 7439, longest repeat automaton 7 / k-gram 7; planted-40 control 40/40; 40 random strings: min 6 median 7 max 8, #<= observed 30
+time 1.8

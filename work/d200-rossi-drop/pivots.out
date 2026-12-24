@@ -1,0 +1,10 @@
+eta=1/20: t=359 rank tr mod N=12 E=2^A_t  nonzero W-summands=12 (bound 1/eta=20)  log2|h|=559.1 (eta*S=1236)
+   log2|U|=25398.3 log2 x0=24839.2 log2 H=24823.4  v2(U)=2106 v3(U)=32  v2(Z)=24791 (= S+64: True)  v3(Z)=-15569 (= -N+32: True)
+   per-row log2 product, note's order (2: pivot gU, 3: pivot gQU): 556.6   swapped order: 50010.6   difference 49454.0 (S + N log2 3 = 49454.0)
+eta=1/100: t=106 rank tr mod N=47 E=2^A_t  nonzero W-summands=47 (bound 1/eta=100)  log2|h|=160.1 (eta*S=247)
+   log2|U|=24999.3 log2 x0=24839.2 log2 H=24823.4  v2(U)=567 v3(U)=32  v2(Z)=24791 (= S+64: True)  v3(Z)=-15569 (= -N+32: True)
+   per-row log2 product, note's order (2: pivot gU, 3: pivot gQU): 157.5   swapped order: 49611.5   difference 49454.0 (S + N log2 3 = 49454.0)
+(b) model form matrices: 210 random instances, det = (-1)^|I| (pivot gU) or +1 (pivot gQU): all ok
+    broken control 1, Q of order 5 (chains close into cycles): det = 0  (n=35)  -> rejected: True
+    broken control 2, non-strict ties in the lower terms: det differs from (-1)^|I| in 20/20 samples
+    tie witness: rows (-1, 1) and (1, -1) [second row has a tied 'lower' entry +1 at g, top end gQ^2 outside]: det = 0
