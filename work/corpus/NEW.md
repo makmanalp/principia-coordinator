@@ -1,9 +1,27 @@
 # New in the corpus, by week
 
-Generated 2026-12-23 by `work/corpus/new_digest.py` (2978 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-24 by `work/corpus/new_digest.py` (2989 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-21 (96 papers; 10 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-21 (107 papers; 10 more without a Collatz-type term in title or abstract not listed)
 
+- **Sets in {1,…,N}, N≥15, with no subset summing to a given odd t∈[N+6,2N−1] have at most ⌊N/2⌋ elements (Lean-verified)** — Aditya Reddy Pullagurla (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25423404](https://doi.org/10.5281/zenodo.25423404)  *preprint + machine-checked artifacts*
+  For positive integers $N$ and $t$ let $F(N,t)$ be the largest size of a set $A\subseteq\{1,\dots,N\}$ such that $t$ is not a sum of distinct elements of $A$.
+- **Fourier certificates for finite Collatz models** — Wangchaohong Ke (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25567717](https://doi.org/10.5281/zenodo.25567717)  *preprint + machine-checked artifacts*
+  Commit: 882850915678de4d975d88a11d2dae2db2dd4920 (browse Global74-88) Finite Collatz Fourier experiments, rounds 74–88 These experiments study weighted polynomial estimates at ternary conductor…
+- **Formalizing Conditional Lower Bounds for Nontrivial Collatz Cycles in Lean 4 with Independent GPU-Accelerated Verification** — Luca Riggio (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25550745](https://doi.org/10.5281/zenodo.25550745)  *preprint + machine-checked artifacts*
+  We formalize a conditional lower bound for nontrivial Collatz cycles in Lean 4.35.0.
+- **An Explicit Lower Bound for the Rotation Distance of Collatz Cycles — Lean proof supplement** — Sami Gashi (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25580690](https://doi.org/10.5281/zenodo.25580690)  *preprint + machine-checked artifacts*
+  This software accompanies Sami Gashi’s An Explicit Lower Bound for the Rotation Distance of Collatz Cycles (Hexagon 2612.06731).
+- **Formal Verification of Positive and Negative Attractor Cycles in the Extended Integer Collatz Dynamical System (Lean 4)** — Efim Sergeevich Markov (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25569191](https://doi.org/10.5281/zenodo.25569191)  *preprint + machine-checked artifacts*
+  This standalone Lean 4 module (CollatzIntegerCycles_V256_Verified.lean) formally verifies the extended Collatz map T : ℤ → ℤ across both positive and negative integers via kernel computation…
+- **Strengthening Lower Bounds on Paradoxical Collatz Sequences via Exact Rational Farey Certification and Exhaustive Trajectory Verification** — 송서준 (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25566274](https://doi.org/10.5281/zenodo.25566274)  *preprint*
+  This preprint extends the author's previous investigation of paradoxical Collatz sequences (DOI: 10.5281/zenodo.25564753) through exact rational Farey certification, exhaustive trajectory…
+- **Trajectory-Minimum Bounds, Bidirectional CRT Lattices, and a Certified Length Threshold for Paradoxical Collatz Segments** — 송서준 (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25564752](https://doi.org/10.5281/zenodo.25564752)  *preprint*
+  We study finite segments of the shortcut Collatz map whose multiplicative coefficient is less than one but whose endpoint is no smaller than their seed.
+- **Secrets of the Collatz Conjecture 2** — Ahmed Mohamed Hassan attia (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25568600](https://doi.org/10.5281/zenodo.25568600)  *preprint*
+- **Secrets of the Collatz Conjecture 3** — Ahmed Mohamed Hassan attia (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25577087](https://doi.org/10.5281/zenodo.25577087)  *preprint*
+- **Collatz-Type Maps, Continued Further** — Irina Yaroshevskaya (2026), added 2026-12-24. [https://doi.org/10.13140/rg.2.2.23852.71044](https://doi.org/10.13140/rg.2.2.23852.71044)  *preprint*
+- **Odd Collatz Orbits: Bracket Transport, First-Meeting Witnesses, Record Peaks, Delayed Descent, and a Uniform Logarithmic First-Exit Bound** —  (2026), added 2026-12-24. [https://doi.org/10.6084/m9.figshare.35488237.v1](https://doi.org/10.6084/m9.figshare.35488237.v1)  *preprint*
 - **The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256** — Snowball Laboratory (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25509907](https://doi.org/10.5281/zenodo.25509907)  *preprint + machine-checked artifacts*
   The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256 Overview & Verification ScopeThis repository provides a…
 - **Primitive Fourier Energy of the 3-Adic Syracuse Law: A Stopped-Shell Approach to Boundedness and Superpolynomial Convergence** — Joshua Farrior, Eldar Sultanow (2026), added 2026-12-23. [https://doi.org/10.20944/preprints202612.2413.v1](https://doi.org/10.20944/preprints202612.2413.v1)  *preprint + machine-checked artifacts*
@@ -557,16 +575,16 @@ Generated 2026-12-23 by `work/corpus/new_digest.py` (2978 papers; no LLM). Dates
 
 ## New GitHub repos
 
-Polled 2026-12-23 (since 2026-11-01); top 10 of 611 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted.
+Polled 2026-12-24 (since 2026-12-22); top 10 of 50 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted.
 
-- [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) score 99.0, *164, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 7488 chars, links doi:10.5281/zenodo.20513444, doi:10.48550/arxiv.2609.25199
-- [PieroBorgatta/CollatzShadowing](https://github.com/PieroBorgatta/CollatzShadowing) score 89.0, *4, Lean, NOASSERTION, pushed 2026-12-02, 122 Lean files, README 5914 chars, links doi:10.5281/zenodo.20021537, doi:10.5281/zenodo.22936057
-- [PieroBorgatta/Collatz](https://github.com/PieroBorgatta/Collatz) score 88.0, *3, Lean, NOASSERTION, pushed 2026-12-02, 200+ Lean files, README 46286 chars, links doi:10.5281/zenodo.24752680, doi:10.5281/zenodo.24284425
-- [anotb/collatz-density](https://github.com/anotb/collatz-density) score 88.0, *3, Lean, Apache-2.0, pushed 2026-12-18, 170 Lean files, README 12073 chars, links doi:10.1007/s11227-025-07337-0, arxiv:2502.00948
-- [mathdiscoveries/the-ouroboros-conjecture](https://github.com/mathdiscoveries/the-ouroboros-conjecture) score 86.8, *2, Lean, Apache-2.0, pushed 2026-12-19, 130 Lean files, README 17116 chars, links doi:10.4064/aa-30-3-241-252, doi:10.4064/aa-43-2-167-175
-- [shaikidris/FirstPassageLinearTransport-Palomar](https://github.com/shaikidris/FirstPassageLinearTransport-Palomar) score 86.8, *2, Lean, Apache-2.0, pushed 2026-12-02, 87 Lean files, README 6389 chars, links doi:10.2139/ssrn.7290240, doi:10.5281/zenodo.21984038
-- [AxelHu/collatz-extreme-stopping-times](https://github.com/AxelHu/collatz-extreme-stopping-times) score 85.0, *1, Lean, MIT, pushed 2026-12-15, 114 Lean files, README 9365 chars, links doi:10.1214/aoap/1177005779, doi:10.5281/zenodo.23268829
-- [BenFrohman/collatz-teaming-lemma](https://github.com/BenFrohman/collatz-teaming-lemma) score 85.0, *1, Lean, Apache-2.0, pushed 2026-12-10, 31 Lean files, README 10326 chars, links doi:10.5281/zenodo.24451077, doi:10.5281/zenodo.23629485
-- [BenFrohman/collatz-tmap-census](https://github.com/BenFrohman/collatz-tmap-census) score 85.0, *1, Lean, Apache-2.0, pushed 2026-12-10, 31 Lean files, README 5867 chars, links doi:10.5281/zenodo.23629486, doi:10.5281/zenodo.23629484
-- [IgnatiusPang/collatz-lean4-draft-manuscripts](https://github.com/IgnatiusPang/collatz-lean4-draft-manuscripts) score 85.0, *1, Lean, NOASSERTION, pushed 2026-12-22, 200+ Lean files, README 19829 chars, links doi:10.5281/zenodo.24750297, doi:10.5281/zenodo.24750298
+- [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) score 99.0, *165, Lean, Apache-2.0, pushed 2026-12-24, 200+ Lean files, README 7488 chars, links doi:10.5281/zenodo.20513444, doi:10.48550/arxiv.2609.25199
+- [Sultanow/collatz](https://github.com/Sultanow/collatz) score 86.8, *2, Jupyter Notebook, CC-BY-4.0, pushed 2026-12-23, 24 Lean files, README 5709 chars, links doi:10.25932/publishup-48214, doi:10.34646/thn/ohmdok-620
+- [IgnatiusPang/collatz-lean4-draft-manuscripts](https://github.com/IgnatiusPang/collatz-lean4-draft-manuscripts) score 85.0, *1, Lean, NOASSERTION, pushed 2026-12-23, 200+ Lean files, README 7744 chars, links doi:10.5281/zenodo.24750297, doi:10.5281/zenodo.24750298
+- [druud/Collatz-but-stop-at-the-drop](https://github.com/druud/Collatz-but-stop-at-the-drop) score 85.0, *1, Lean, MIT, pushed 2026-12-23, 200+ Lean files, README 5171 chars, links doi:10.5281/zenodo.23631043, doi:10.5281/zenodo.23631546
+- [gengyoubo/collatzresearch](https://github.com/gengyoubo/collatzresearch) score 85.0, *1, Lean, none, pushed 2026-12-24, 99 Lean files, README 39317 chars, links doi:10.5281/zenodo.23498095）：, doi:10.1016/j.disc.2025.114812
+- [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) score 83.0, *1570, Lean, Apache-2.0, pushed 2026-12-24, 200+ Lean files, README 7410 chars, links arxiv:2605.13171
+- [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) score 83.0, *1699, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 14685 chars, links arxiv:2407.14091
+- [mathdiscoveries/collatz-barriers-obstructions](https://github.com/mathdiscoveries/collatz-barriers-obstructions) score 82.0, *0, Lean, Apache-2.0, pushed 2026-12-24, 21 Lean files, README 26027 chars, links doi:10.5281/zenodo.24758733, doi:10.1080/00029890.1985.11971528
+- [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-24, 200+ Lean files, README 31086 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25399583
+- [FullAfterburner/Collatz-Runyan-Framework](https://github.com/FullAfterburner/Collatz-Runyan-Framework) score 77.0, *1, HTML, NOASSERTION, pushed 2026-12-24, 200+ Lean files, README 7739 chars, links doi:10.5281/zenodo.24633224, doi:10.5281/zenodo.24573216
 

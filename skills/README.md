@@ -6,6 +6,7 @@ a markdown body, optional reference files loaded on demand). Each is linked into
 | skill | what |
 |---|---|
 | `principia-cli/` | map of the `./p` CLI (read, Lean, checks and waits, jobs, lit, controls, tables, forests, backlog, cost) |
+| `lean/` | Lean on Principia's build server: statement-first workflow, upload/check/land, server traps, tactics, splitting, errors and costs |
 
 ## Where agents read project skills (confirmed 14 Dec 2026)
 
@@ -14,5 +15,5 @@ a markdown body, optional reference files loaded on demand). Each is linked into
 - OpenAI Codex: `.agents/skills/<name>/` in the working directory, its parent in a repo, and the repo root; not `.codex/skills`. Symlinks are followed.
   Source: https://learn.chatgpt.com/docs/build-skills (redirect from https://developers.openai.com/codex/skills)
 
-Setup here: `.claude/skills/principia-cli` and `.agents/skills/principia-cli` are symlinks to `../../skills/principia-cli`.
+Setup here: `.claude/skills/<name>` and `.agents/skills/<name>` are symlinks to `../../skills/<name>` (`tests/test_skills.py` checks it).
 Add a skill: create `skills/<name>/SKILL.md`, then `ln -s ../../skills/<name> .claude/skills/<name>` and the same under `.agents/skills/`.

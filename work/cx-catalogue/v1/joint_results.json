@@ -1,0 +1,1070 @@
+{
+ "meta": {
+  "N": "2^18",
+  "cap": "2^64",
+  "R": "e(n) = 1 if top bit of (2654435761 n mod 2^32) is 0 else 5"
+ },
+ "3x+1": {
+  "_world": {
+   "starts": 262144,
+   "escaped": 0,
+   "cycles": [
+    {
+     "min": 1,
+     "period": 2,
+     "odd": 1,
+     "max": 2
+    }
+   ],
+   "main": 1
+  },
+  "_note": {
+   "status": "vacuous",
+   "witness": "no extra cycle below N"
+  },
+  "F1 small cycle (K01,K02,C01,C08 size)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K03b literal sieve at cycle minimum (no threshold)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K03c repaired: stop at h forces m <= |d| P_h/(2^h - a^o_h)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K03c witnesses at the cutoff": {
+   "status": "info",
+   "witness": []
+  },
+  "K03a a cycle point above 10^6": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every cycle meets 2 mod 9": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every extra cycle meets 20 mod 27": {
+   "status": "holds",
+   "witness": null
+  },
+  "K14 extra classes have parity words other than the main cycle's": {
+   "status": "holds",
+   "witness": null
+  },
+  "K15 same n parity steps => differ by >= 2^n": {
+   "status": "holds",
+   "witness": null
+  }
+ },
+ "3x+5": {
+  "_world": {
+   "starts": 209716,
+   "escaped": 0,
+   "cycles": [
+    {
+     "min": 1,
+     "period": 3,
+     "odd": 1,
+     "max": 4
+    },
+    {
+     "min": 19,
+     "period": 5,
+     "odd": 3,
+     "max": 76
+    },
+    {
+     "min": 23,
+     "period": 5,
+     "odd": 3,
+     "max": 58
+    },
+    {
+     "min": 187,
+     "period": 27,
+     "odd": 17,
+     "max": 4162
+    },
+    {
+     "min": 347,
+     "period": 27,
+     "odd": 17,
+     "max": 5098
+    }
+   ],
+   "main": 1
+  },
+  "F1 small cycle (K01,K02,C01,C08 size)": {
+   "status": "fails",
+   "witness": [
+    [
+     19,
+     5
+    ],
+    [
+     23,
+     5
+    ],
+    [
+     187,
+     27
+    ]
+   ]
+  },
+  "K03b literal sieve at cycle minimum (no threshold)": {
+   "status": "fails",
+   "witness": [
+    [
+     19,
+     5
+    ],
+    [
+     23,
+     5
+    ]
+   ]
+  },
+  "K03c repaired: stop at h forces m <= |d| P_h/(2^h - a^o_h)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K03c witnesses at the cutoff": {
+   "status": "info",
+   "witness": [
+    [
+     19,
+     5,
+     "19"
+    ],
+    [
+     23,
+     5,
+     "23"
+    ]
+   ]
+  },
+  "K03a a cycle point above 10^6": {
+   "status": "fails",
+   "witness": "largest cycle point 5098"
+  },
+  "K04/K05/K07 proxy: both classes in every A mod B, B<=24": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every cycle meets 1 mod 9": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every extra cycle meets 19 mod 27": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: u odd good, 3u bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: y good, 9y+2d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b odd good, 2b+d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b = d mod 9, b and 9b-d in different classes": {
+   "status": "holds",
+   "witness": null
+  },
+  "K14 extra classes have parity words other than the main cycle's": {
+   "status": "holds",
+   "witness": null
+  },
+  "K15 same n parity steps => differ by >= 2^n": {
+   "status": "holds",
+   "witness": null
+  },
+  "K16/K19 least members": {
+   "status": "info",
+   "witness": [
+    {
+     "cycle_min": 19,
+     "M": 3,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": false,
+     "mod 48 in {7,15,27,31,39,43}": true,
+     "M/|d|": 0.6
+    },
+    {
+     "cycle_min": 23,
+     "M": 23,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": false,
+     "mod 48 in {7,15,27,31,39,43}": true,
+     "M/|d|": 4.6
+    },
+    {
+     "cycle_min": 187,
+     "M": 123,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": false,
+     "mod 48 in {7,15,27,31,39,43}": true,
+     "M/|d|": 24.6
+    },
+    {
+     "cycle_min": 347,
+     "M": 171,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": true,
+     "mod 48 in {7,15,27,31,39,43}": true,
+     "M/|d|": 34.2
+    }
+   ]
+  },
+  "K16 odd, 3 mod 4, not 2 mod 3 (transferred)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K19 residue mod 48": {
+   "status": "holds",
+   "witness": null
+  },
+  "C13b class minimum below cycle minimum": {
+   "status": "fails",
+   "witness": [
+    [
+     23,
+     23,
+     "11010"
+    ]
+   ]
+  },
+  "C02 odd fraction < log2/log3 (sign by d)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C03 product bound 2^A m^k <= (a m + d)^k": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 no cycle point divisible by 3 (literal)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 no cycle point divisible by 3 (analogue)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 extra cycle meets 3 mod 4": {
+   "status": "holds",
+   "witness": null
+  },
+  "C05 no circuit": {
+   "status": "fails",
+   "witness": [
+    [
+     19,
+     "11100"
+    ]
+   ]
+  },
+  "C06 >= 14 valleys": {
+   "status": "fails",
+   "witness": [
+    [
+     19,
+     1
+    ],
+    [
+     23,
+     2
+    ],
+    [
+     187,
+     6
+    ],
+    [
+     347,
+     7
+    ]
+   ]
+  },
+  "C10 max > 4.15 min (shortcut map)": {
+   "status": "fails",
+   "witness": [
+    [
+     19,
+     4.0,
+     8.0
+    ],
+    [
+     23,
+     2.522,
+     5.043
+    ]
+   ]
+  },
+  "C11 band: no extra cycle with unaccelerated max/min < 6 (unconditional)": {
+   "status": "fails",
+   "witness": [
+    [
+     23,
+     2.522,
+     5.043
+    ]
+   ]
+  },
+  "C11 band: ... < 6.18 (Rhin form)": {
+   "status": "fails",
+   "witness": [
+    [
+     23,
+     2.522,
+     5.043
+    ]
+   ]
+  },
+  "C15 denominator of the cycle word for the map 3x+1": {
+   "status": "info",
+   "witness": [
+    [
+     19,
+     5,
+     5
+    ],
+    [
+     23,
+     5,
+     5
+    ],
+    [
+     187,
+     5077565,
+     5
+    ],
+    [
+     347,
+     5077565,
+     5
+    ]
+   ]
+  }
+ },
+ "3x-1": {
+  "_world": {
+   "starts": 262144,
+   "escaped": 0,
+   "cycles": [
+    {
+     "min": 1,
+     "period": 1,
+     "odd": 1,
+     "max": 1
+    },
+    {
+     "min": 5,
+     "period": 3,
+     "odd": 2,
+     "max": 10
+    },
+    {
+     "min": 17,
+     "period": 11,
+     "odd": 7,
+     "max": 136
+    }
+   ],
+   "main": 1
+  },
+  "F1 small cycle (K01,K02,C01,C08 size)": {
+   "status": "fails",
+   "witness": [
+    [
+     5,
+     3
+    ],
+    [
+     17,
+     11
+    ]
+   ]
+  },
+  "K03b literal sieve at cycle minimum (no threshold)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K03c repaired: stop at h forces m <= |d| P_h/(2^h - a^o_h)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K03c witnesses at the cutoff": {
+   "status": "info",
+   "witness": []
+  },
+  "K03a a cycle point above 10^6": {
+   "status": "fails",
+   "witness": "largest cycle point 136"
+  },
+  "K04/K05/K07 proxy: both classes in every A mod B, B<=24": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every cycle meets 7 mod 9": {
+   "status": "fails",
+   "witness": [
+    1
+   ]
+  },
+  "K06 every extra cycle meets 7 mod 27": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: u odd good, 3u bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: y good, 9y+2d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b odd good, 2b+d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b = d mod 9, b and 9b-d in different classes": {
+   "status": "holds",
+   "witness": null
+  },
+  "K14 extra classes have parity words other than the main cycle's": {
+   "status": "holds",
+   "witness": null
+  },
+  "K15 same n parity steps => differ by >= 2^n": {
+   "status": "holds",
+   "witness": null
+  },
+  "K16/K19 least members": {
+   "status": "info",
+   "witness": [
+    {
+     "cycle_min": 5,
+     "M": 5,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": true,
+     "mod 48 in {7,15,27,31,39,43}": true,
+     "M/|d|": 5.0
+    },
+    {
+     "cycle_min": 17,
+     "M": 17,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": true,
+     "mod 48 in {7,15,27,31,39,43}": true,
+     "M/|d|": 17.0
+    }
+   ]
+  },
+  "K16 odd, 3 mod 4, not 2 mod 3 (transferred)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K19 residue mod 48": {
+   "status": "holds",
+   "witness": null
+  },
+  "C13b class minimum below cycle minimum": {
+   "status": "fails",
+   "witness": [
+    [
+     5,
+     5,
+     "110"
+    ],
+    [
+     17,
+     17,
+     "11110111000"
+    ]
+   ]
+  },
+  "C02 odd fraction < log2/log3 (sign by d)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C03 product bound 2^A m^k <= (a m + d)^k": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 no cycle point divisible by 3 (literal)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 no cycle point divisible by 3 (analogue)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 extra cycle meets 1 mod 4": {
+   "status": "holds",
+   "witness": null
+  },
+  "C05 no circuit": {
+   "status": "fails",
+   "witness": [
+    [
+     5,
+     "110"
+    ]
+   ]
+  },
+  "C06 >= 14 valleys": {
+   "status": "fails",
+   "witness": [
+    [
+     5,
+     1
+    ],
+    [
+     17,
+     2
+    ]
+   ]
+  },
+  "C10 max > 4.15 min (shortcut map)": {
+   "status": "fails",
+   "witness": [
+    [
+     5,
+     2.0,
+     4.0
+    ]
+   ]
+  },
+  "C11 band: no extra cycle with unaccelerated max/min < 6 (unconditional)": {
+   "status": "fails",
+   "witness": [
+    [
+     5,
+     2.0,
+     4.0
+    ]
+   ]
+  },
+  "C11 band: ... < 6.18 (Rhin form)": {
+   "status": "fails",
+   "witness": [
+    [
+     5,
+     2.0,
+     4.0
+    ]
+   ]
+  },
+  "C15 denominator of the cycle word for the map 3x+1": {
+   "status": "info",
+   "witness": [
+    [
+     5,
+     -1,
+     1
+    ],
+    [
+     17,
+     -139,
+     1
+    ]
+   ]
+  }
+ },
+ "5x+1": {
+  "_world": {
+   "starts": 262144,
+   "escaped": 256561,
+   "cycles": [
+    {
+     "min": 1,
+     "period": 5,
+     "odd": 2,
+     "max": 8
+    },
+    {
+     "min": 13,
+     "period": 7,
+     "odd": 3,
+     "max": 208
+    },
+    {
+     "min": 17,
+     "period": 7,
+     "odd": 3,
+     "max": 108
+    }
+   ],
+   "main": 1
+  },
+  "F1 small cycle (K01,K02,C01,C08 size)": {
+   "status": "fails",
+   "witness": [
+    [
+     13,
+     7
+    ],
+    [
+     17,
+     7
+    ]
+   ]
+  },
+  "K03b literal sieve at cycle minimum (no threshold)": {
+   "status": "fails",
+   "witness": [
+    [
+     13,
+     7
+    ],
+    [
+     17,
+     7
+    ]
+   ]
+  },
+  "K03c repaired: stop at h forces m <= |d| P_h/(2^h - a^o_h)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K03c witnesses at the cutoff": {
+   "status": "info",
+   "witness": [
+    [
+     13,
+     7,
+     "13"
+    ],
+    [
+     17,
+     7,
+     "17"
+    ]
+   ]
+  },
+  "K03 literal mod-1024 survivor list": {
+   "status": "fails",
+   "witness": [
+    [
+     13,
+     13
+    ],
+    [
+     17,
+     17
+    ]
+   ]
+  },
+  "K03a a cycle point above 10^6": {
+   "status": "fails",
+   "witness": "largest cycle point 208"
+  },
+  "K04/K05/K07 proxy: both classes in every A mod B, B<=24": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every cycle meets 2 mod 9": {
+   "status": "fails",
+   "witness": [
+    17
+   ]
+  },
+  "K06 every extra cycle meets 20 mod 27": {
+   "status": "fails",
+   "witness": [
+    13,
+    17
+   ]
+  },
+  "K08/K17 pair exists: u odd good, 3u bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: y good, 9y+2d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b odd good, 2b+d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b = d mod 9, b and 9b-d in different classes": {
+   "status": "holds",
+   "witness": null
+  },
+  "K14 extra classes have parity words other than the main cycle's": {
+   "status": "holds",
+   "witness": null
+  },
+  "K15 same n parity steps => differ by >= 2^n": {
+   "status": "holds",
+   "witness": null
+  },
+  "K16/K19 least members": {
+   "status": "info",
+   "witness": [
+    {
+     "cycle_min": 13,
+     "M": 5,
+     "odd": true,
+     "3 mod 4 (transferred)": false,
+     "not 2 mod 3 (transferred)": false,
+     "not 3 mod 5 (5x+1 analogue)": true,
+     "mod 48 in {7,15,27,31,39,43}": false,
+     "M/|d|": 5.0
+    },
+    {
+     "cycle_min": 17,
+     "M": 17,
+     "odd": true,
+     "3 mod 4 (transferred)": false,
+     "not 2 mod 3 (transferred)": false,
+     "not 3 mod 5 (5x+1 analogue)": true,
+     "mod 48 in {7,15,27,31,39,43}": false,
+     "M/|d|": 17.0
+    }
+   ]
+  },
+  "K16 odd, 3 mod 4, not 2 mod 3 (transferred)": {
+   "status": "fails",
+   "witness": [
+    5,
+    17
+   ]
+  },
+  "K19 residue mod 48": {
+   "status": "fails",
+   "witness": [
+    5,
+    17
+   ]
+  },
+  "C13b class minimum below cycle minimum": {
+   "status": "fails",
+   "witness": [
+    [
+     17,
+     17,
+     "1100100"
+    ]
+   ]
+  },
+  "C02 odd fraction < log2/log5 (sign by d)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C03 product bound 2^A m^k <= (a m + d)^k": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 no cycle point divisible by 3 (literal)": {
+   "status": "fails",
+   "witness": [
+    [
+     13,
+     33
+    ],
+    [
+     17,
+     108
+    ]
+   ]
+  },
+  "C04 no cycle point divisible by 5 (analogue)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 extra cycle meets 3 mod 4": {
+   "status": "holds",
+   "witness": null
+  },
+  "C05 no circuit": {
+   "status": "fails",
+   "witness": [
+    [
+     13,
+     "1110000"
+    ]
+   ]
+  },
+  "C06 >= 14 valleys": {
+   "status": "fails",
+   "witness": [
+    [
+     13,
+     1
+    ],
+    [
+     17,
+     2
+    ]
+   ]
+  },
+  "C10 max > 4.15 min (shortcut map)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C11 band: no extra cycle with unaccelerated max/min < 6 (unconditional)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C11 band: ... < 6.18 (Rhin form)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C15 denominator of the cycle word for the map 5x+1": {
+   "status": "info",
+   "witness": [
+    [
+     13,
+     3,
+     1
+    ],
+    [
+     17,
+     3,
+     1
+    ]
+   ]
+  },
+  "D01 odd fraction on escaped orbits >= log2/log a": {
+   "status": "holds",
+   "witness": "min 0.4676 vs 0.4307 over 200 escaped starts (heuristic)"
+  },
+  "D05 a ballot start (a^o_h >= 2^h for all h up to cap)": {
+   "status": "holds",
+   "witness": null
+  },
+  "D05 count": {
+   "status": "info",
+   "witness": "55 of 200"
+  },
+  "D10 z=2 mod 3, 8z good, 8z+1 escapes": {
+   "status": "holds",
+   "witness": null
+  }
+ },
+ "R": {
+  "_world": {
+   "starts": 262144,
+   "escaped": 0,
+   "cycles": [
+    {
+     "min": 1,
+     "period": 3,
+     "odd": 1,
+     "max": 4
+    },
+    {
+     "min": 31,
+     "period": 8,
+     "odd": 5,
+     "max": 164
+    },
+    {
+     "min": 23,
+     "period": 13,
+     "odd": 8,
+     "max": 130
+    }
+   ],
+   "main": 1
+  },
+  "F1 small cycle (K01,K02,C01,C08 size)": {
+   "status": "fails",
+   "witness": [
+    [
+     23,
+     13
+    ],
+    [
+     31,
+     8
+    ]
+   ]
+  },
+  "K03b literal sieve at cycle minimum (no threshold)": {
+   "status": "fails",
+   "witness": [
+    [
+     31,
+     8
+    ]
+   ]
+  },
+  "K03 literal mod-1024 survivor list": {
+   "status": "fails",
+   "witness": [
+    [
+     23,
+     23
+    ]
+   ]
+  },
+  "K03a a cycle point above 10^6": {
+   "status": "fails",
+   "witness": "largest cycle point 164"
+  },
+  "K04/K05/K07 proxy: both classes in every A mod B, B<=24": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every cycle meets 2 mod 9": {
+   "status": "holds",
+   "witness": null
+  },
+  "K06 every extra cycle meets 20 mod 27": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: u odd good, 3u bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: y good, 9y+2d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b odd good, 2b+d bad": {
+   "status": "holds",
+   "witness": null
+  },
+  "K08/K17 pair exists: b = d mod 9, b and 9b-d in different classes": {
+   "status": "holds",
+   "witness": null
+  },
+  "K14 extra classes have parity words other than the main cycle's": {
+   "status": "holds",
+   "witness": null
+  },
+  "K15 same n parity steps => differ by >= 2^n": {
+   "status": "fails",
+   "witness": [
+    5,
+    1,
+    3
+   ]
+  },
+  "K16/K19 least members": {
+   "status": "info",
+   "witness": [
+    {
+     "cycle_min": 23,
+     "M": 15,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": true,
+     "mod 48 in {7,15,27,31,39,43}": true,
+     "M/|d|": 15.0
+    },
+    {
+     "cycle_min": 31,
+     "M": 3,
+     "odd": true,
+     "3 mod 4 (transferred)": true,
+     "not 2 mod 3 (transferred)": true,
+     "not 3 mod 5 (5x+1 analogue)": false,
+     "mod 48 in {7,15,27,31,39,43}": false,
+     "M/|d|": 3.0
+    }
+   ]
+  },
+  "K16 odd, 3 mod 4, not 2 mod 3 (transferred)": {
+   "status": "holds",
+   "witness": null
+  },
+  "K19 residue mod 48": {
+   "status": "fails",
+   "witness": [
+    3
+   ]
+  },
+  "C13b class minimum below cycle minimum": {
+   "status": "holds",
+   "witness": null
+  },
+  "C02 odd fraction < log2/log3 (sign by d)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C03 product bound 2^A m^k <= (a m + d)^k": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 no cycle point divisible by 3 (literal)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 no cycle point divisible by 3 (analogue)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C04 extra cycle meets 3 mod 4": {
+   "status": "holds",
+   "witness": null
+  },
+  "C05 no circuit": {
+   "status": "holds",
+   "witness": null
+  },
+  "C06 >= 14 valleys": {
+   "status": "fails",
+   "witness": [
+    [
+     23,
+     5
+    ],
+    [
+     31,
+     2
+    ]
+   ]
+  },
+  "C10 max > 4.15 min (shortcut map)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C11 band: no extra cycle with unaccelerated max/min < 6 (unconditional)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C11 band: ... < 6.18 (Rhin form)": {
+   "status": "holds",
+   "witness": null
+  },
+  "C15 denominator of the cycle word for the map 3x+1": {
+   "status": "info",
+   "witness": [
+    [
+     23,
+     1631,
+     1631
+    ],
+    [
+     31,
+     13,
+     13
+    ]
+   ]
+  }
+ }
+}

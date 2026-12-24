@@ -169,6 +169,7 @@ CATEGORIES = {
               "test_affine_ternary test_affine_ternary_paired",
     "controls": "test_controls test_controls_check test_controls_mapred",
     "watch": "test_watch test_watchd test_watchd_health test_partwatch_prune test_partwatch_skip test_waitland test_usage",
+    "skills": "test_skills",
     "backlog": "test_stores",
     "notes": "test_notecheck test_parsers test_notetop test_notefetch_errata test_notefetch_scan test_p221_witness",
     "api": "test_core test_endpoints test_net test_network test_overload_retry",

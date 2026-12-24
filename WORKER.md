@@ -94,7 +94,7 @@ JOY <one thing you enjoyed or found beautiful>          (optional)
 
 ## 7. Lean track
 
-- Before your first check, skim `docs/LEAN-GOTCHAS.md` (timeouts, missing lemmas, landing-only traps).
+- Load the `lean` skill (skills/lean/SKILL.md) first. Before your first check, skim `docs/LEAN-GOTCHAS.md` (timeouts, missing lemmas, landing-only traps).
 - Audit the task against the source: mark lists match the landed definitions (e.g. `TriplingClockTwoNine.marks`), statements exact, hypotheses only the stated ones.
 - Land with `land: true`, `path: Collatz/Community/Ledger/<Name>.lean`, `part: <id>`; credit the original author in a docstring if the draft is theirs. Green or attached drafts and generated files over ~20 KB: land directly, no scratch check; never Read a generated file back. New proofs: scratch-check only the new lemma in a small file.
 - Keep one copy of your file on disk and Edit it; don't retype whole files. Before every landing, re-read for the two landing-only traps: a docstring before `set_option … in`, and `simp only [OtherFile.def]` (generates clashing `def.eq_N` lemmas).

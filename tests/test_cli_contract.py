@@ -20,6 +20,7 @@ DOC_FILES = [
             "WORKER.md",
             "COORDINATOR.md",
             "skills/principia-cli/SKILL.md",
+            "skills/lean/SKILL.md",
         )
     ),
     *sorted((ROOT / "docs").glob("*.md")),

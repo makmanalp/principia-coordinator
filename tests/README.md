@@ -26,7 +26,7 @@ Tests must not touch real data: conftest points the notes cache, internal index 
 
 Categories: `lit` (lit sources, unified index, idents, cards, stacks, eval, snapshots), `corpus` (local corpus FTS,
 fresh digest), `kg`, `lean`, `affine`, `controls`, `watch` (watcher, inbox, chat, waits), `backlog` (stores),
-`notes` (note checks, parsers), `api` (http, endpoints), `docs` (rosetta), `cli` (begin, jobs, help, cost, init, portability).
+`notes` (note checks, parsers), `api` (http, endpoints), `docs` (rosetta), `cli` (begin, jobs, help, cost, init, portability), `skills` (skill folders and their links).
 
 Python tooling (uv, ruff, ty; nothing is published, the CLI stays stdlib only): `uv sync` (dev group: pytest, pytest-xdist, ruff, ty;
 creates `.venv`, `uv.lock` is committed), `uv run pytest -q -n 4`, `uv run ruff check`, `uv run ty check principia/litkit`

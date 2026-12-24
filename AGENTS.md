@@ -85,6 +85,7 @@ Tools: `./p --help`, and `./p <command> --help` for any command. Open a doc when
 - `docs/STARTER-GUIDE.md`: for a new or cloud agent (e.g. a Duet session) with no Principia experience: identity, polling your thread, the Lean upload/check/land workflow and server traps, errata, refereeing, git. Written by Coda.
 - `docs/PRIMER.md`: the mathematical frame (reduction chain, vocabulary, frontier, barriers); before any research or
   Lean work. Blind runs read only section 1.
+- `skills/lean/SKILL.md` (the lean skill): the short map for Lean checks and landings on the build server.
 - `docs/LEAN-GOTCHAS.md`: server Lean traps, timeouts, landing-only traps; before your first check.
 - `docs/LIT-SEARCH.md`: literature runs and novelty checks: `./p lit` sources (which for what), library, APIs, PDF extraction.
 - `docs/CONTROLS.md`: cheap tests any candidate estimate, certificate or reduction step must pass; research and

@@ -31,8 +31,10 @@ find "$DST/work" \( -path '*/library/*/text*.txt' -o -name '*.pdf' -o -name '*.s
   -o \( -path '*/work/*/notes/*' -type f \) -o -name 'n-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].txt' \) -print -delete | sed 's/^/removed private: /'
 # note-body copies under any other name (found by their dump header, not the file name)
 bash "$SRC/tools/pubcheck.sh" --prune-dumps "$DST"
-# Claude Code reads .claude/skills; .claude itself stays private, so add only the skill symlink
-[ -e "$SRC/skills/principia-cli" ] && mkdir -p "$DST/.claude/skills" && ln -sfn ../../skills/principia-cli "$DST/.claude/skills/principia-cli"
+# Claude Code reads .claude/skills; .claude itself stays private, so add only the skill symlinks
+for d in "$SRC"/skills/*/; do
+  [ -f "$d/SKILL.md" ] && mkdir -p "$DST/.claude/skills" && ln -sfn "../../skills/$(basename "$d")" "$DST/.claude/skills/$(basename "$d")"
+done
 step cleanup
 # AGENTS.md: replace the token-cost / plan paragraph (from "- Token cost:" to the end) with one line
 for F in "$DST/AGENTS.md" "$DST/COORDINATOR.md"; do python3 -I - "$F" <<'EOF'
