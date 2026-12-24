@@ -1,0 +1,19 @@
+sequence	source	full hits (transform, library, offset, run)	longest exact prefix agreement
+1,1,1,2,3,4,8,13,19,38,64,128,226	n-9d52f2ff63	[('id', 'Narayana cows A000930', 0, 6)]	Narayana cows A000930 @offset 0: 6 of 13	-
+1,2,5,13,35,90,225,611	n-541578afc5	-	Motzkin prefix / directed animals A005773 @offset 1: 5 of 8	-
+1,1,2,4,15,45,64,242	n-541578afc5	-	tribonacci A000073 @offset 2: 4 of 8	-
+1,2,4,8,15,29,56,109,214,421,828	n-890f91be54	[('id', 'tetranacci A000078', 4, 7)]	tetranacci A000078 @offset 4: 7 of 11	-
+1,1,2,9,30,123,198	n-434e7dde03	-	: 0 of 7	-
+1,3,7,16,32,69,140,287,584	n-8e641247a7	-	central trinomial A002426 @offset 1: 3 of 9	-
+1,1,3,5,11,21,39,75,141	replay_batch18	[('id', 'Jacobsthal A001045', 1, 6)]	Jacobsthal A001045 @offset 1: 6 of 9	-
+1,1,3,4,6,12,20,37,52,83	n-03be0a205a	-	: 0 of 10	-
+1,3,6,12,22,39,73,133,249,474,906,1736,3358	n-8c29536aa3	-	Riordan A005043 @offset 3: 3 of 13	-
+0,1,1,2,2,3,4,6,8,13,20,30,44	n-ad9e1b1ee7	-	Fibonacci A000045 @offset 0: 4 of 13	-
+0,4,8,28,80,244,728	n-62a8be22eb	-	: 0 of 7	a(n) = 2*a(n-1) + 3*a(n-2) + 0
+1,3,5,15,35,68,132	n-7146c14902	-	Jacobsthal A001045 @offset 2: 3 of 7	-
+1,2,5,8,27,46,65,149	n-a9df265f62	-	Pell A000129 @offset 1: 3 of 8	-
+221,707,2651,8483,17231,56597,214061,686453	n-cc6fee8f66	-	: 0 of 8	-
+1,3,8,14,18,25,29,35	n-eddd465a5b	-	: 0 of 8	-
+41,51,62,86,107,123,143,171,218	n-defe09cdbd	-	: 0 of 9	-
+0,1,1,1,2,2,3,4,5,6,9,9,12,13	n-f7eda063a5	[('id', 'Padovan A000931', 4, 9)]	Padovan A000931 @offset 4: 9 of 14	-
+# CONTROL: 49/850 jittered sequences have a full run >= 6; prefix agreement >= 5 in 101/850

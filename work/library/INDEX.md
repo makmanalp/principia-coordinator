@@ -1702,3 +1702,5 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | aaronson2020-bb-frontier | Scott Aaronson (2020), The Busy Beaver Frontier, SIGACT News 51(3), 32-54; ECCC TR20-115; https://www.scottaaronson.com/papers/bb.pdf | yes | stub |
 | arxiv-2509.12337 | The bbchallenge Collaboration (2025), Determination of the fifth Busy Beaver value, arXiv:2509.12337 | yes | stub |
 | nashida-ranking-dichotomy-2026 | Nashida (harappa), Synchronized ranking dichotomy for Collatz-type maps, Part IV of a series on termination certificates, preprint r2 (2026); github.com/harappa/collatz-synchronized-ranking-dichotomy; zenodo.25465940 | yes | stub |
+| arxiv-2610.10192 | J. Liu, K. Jiang, P. Zhang (2026) Irrationality exponents of logarithms of positive rational numbers; arXiv:2610.10192v3 | yes | stub |
+| rhin1987-pade | G. Rhin, Approximants de Padé et mesures effectives d'irrationalité, Séminaire de Théorie des Nombres, Paris 1985–86, Progr. Math. 71, Birkhäuser 1987, 155–164 | yes | stub |

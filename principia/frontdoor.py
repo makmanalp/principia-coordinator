@@ -279,3 +279,18 @@ def browser_shot(argv: list[str]) -> int:
     from principia import browser
 
     return browser.main(["shot", *argv])
+
+
+# ---------------------------------------------------------------- threads
+
+
+@command(
+    "threads extract",
+    help="fruitful lines of work (notes, parts, Lean landings that built on each other) from local KG data",
+    example="./p threads extract --print --top 10",
+    passthrough_help=True,
+)
+def threads_extract(argv: list[str]) -> int:
+    from principia import threads
+
+    return threads.main(["extract", *argv])

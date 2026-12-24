@@ -83,6 +83,7 @@ REGISTRY = {
     "viz_ideas": ("work/viz-ideas", None, "sparse", "?local KG ideas-page scripts (untracked; the KG build links Rosetta rows from them)"),
     "cards": ("work/result-cards/cards.jsonl", "PRINCIPIA_CARDS", "sparse", "?result cards"),
     "library": ("work/library", "PRINCIPIA_CORPUS_LIBRARY", "data", "paper library (text.txt files)"),
+    "kg_raw": ("work/kg/raw", None, "data", "?KG build snapshots (notes.json meta, parts.json)"),
     "notes_cache": ("log/notes_cache", "PRINCIPIA_NOTES_CACHE", "data", "?fetched Principia notes"),
     "oeis_bulk": ("work/data/oeis", None, "data", "?OEIS bulk files and index (./p seq fetch; CC BY-SA, never exported)"),
     "lit_cache": ("log/lit_cache", "PRINCIPIA_LIT_CACHE", "data", "?lit fetch cache"),

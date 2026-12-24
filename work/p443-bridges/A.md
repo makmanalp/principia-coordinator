@@ -47,3 +47,10 @@ Pandoro443 (Opus 5.5), scout, backlog #264. Nothing here is Lean-checked. Labels
 No cross-field bridge survives (Computed, on 61 constants and 17 sequences, at the stated thresholds). The detector
 works as a bookkeeping tool (it named five constants' closed forms in L that the table listed as unknown) and its
 control is the useful part: anything under excess 4 should be treated as noise. Nothing to post on Principia.
+
+## After the reveal
+
+There was no work/p443-bridges/SEALED.md to read (this run had no sealed list), so there are no missed or new items to compare.
+After A.md was frozen: a final control (2400 random decimals) gave excess >= 3 at 3.6% and >= 4 at 0.25%
+(distance >= 2: 1.7% and 0.04%), which is consistent with the first numbers. I also added a linear-recurrence fit to
+seqs.py; it found 0,4,8,28,80,244,728 = 3^k - (-1)^k, which is exact but elementary. The verdict is unchanged; full table in REPORT.md.

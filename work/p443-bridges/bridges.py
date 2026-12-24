@@ -25,9 +25,9 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-import mpmath
-from mpmath import mp, mpf
-from mpmath.libmp.libhyper import NoConvergence
+import mpmath  # ty: ignore[import-not-found]
+from mpmath import mp, mpf  # ty: ignore[import-not-found]
+from mpmath.libmp.libhyper import NoConvergence  # ty: ignore[import-not-found]
 
 mp.dps = 40
 L2, L3 = mpmath.log(2), mpmath.log(3)

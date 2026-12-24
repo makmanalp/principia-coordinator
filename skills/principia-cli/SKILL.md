@@ -90,6 +90,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 ## Backlog, lines, tracking (mostly coordinator)
 
 - Follow-ups: `./p backlog add <kind> "<title>" --prio 1-3 --why "<chain>" [--src n-...] [--draft f]`, `list`, `next`, `take`, `done`.
+- Lines of work in the KG (chains of notes, parts, Lean landings): `./p threads extract [--print] [--top 20] [--find n-...,L:Stem]` writes `work/kg/threads.json` + `threads.md` (goal, contributors, Lean, spine, roots, open link, status; local data only).
 - Verdicts: `./p lines list|set|skip|unskip`. Notes awaiting replies: `./p watchlist add <n-id> "<topic>" --asks "<who>"`.
 - Tracker: `./p tracker grid|case 314-1|summary|active`. Watchers: `./p watch`, `./p parts watch` (coordinator; silent per-author title-prefix skips in `log/skip_rules.json`).
 - Commit and publish: `./p checkpoint [msg]`, then `./p pubsync <dir>` (sync only), or `./p pub "msg"` (sync + commit + push the export, one line; refuses on any check hit; dir from `PRINCIPIA_EXPORT_DIR`). Export checkout safety net: `tools/install_export_hooks.sh <dir>` (pre-commit runs `tools/pubcheck.sh` on the staged tree). Narrow a tooling worktree: `tools/sparse.sh code|lit|kg|research|off`.

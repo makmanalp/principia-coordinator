@@ -1,0 +1,84 @@
+value	digits	source	class	best_fit	method	cost	excess	home	distance	n_fits_excess>=2
+0.9499555271883305	16	n-aea23fe2e1	E	x(x) = H2(log_3 2)	named	3.1	12.9	Collatz-internal (critical entropy)	0	2
+				1-x(x) = 1-H2(log_3 2)	named	3.1	12.9	Collatz-internal	0	
+0.05004447281166936518	19	n-0e0c987bdd	E	x(x) = 1-H2(log_3 2)	named	3.1	15.9	Collatz-internal	0	2
+				1-x(x) = H2(log_3 2)	named	3.1	15.9	Collatz-internal (critical entropy)	0	
+0.6090897679238	13	n-81d46a52ef	M	7067x + -38 + -1356*pi + -4*ln5 = 0	linear	12.3	0.7	pi+ln5	2	0
+0.9653844417322	13	n-81d46a52ef	M	4975x + -2 + -1940*pi + 476*e = 0	linear	13.1	-0.1	pi+e	2	0
+1.9525837664121	14	n-81d46a52ef	M	rel [-282, -111, 486, -105, 35] on (xL, x, L^2, L, 1)	quadL	12.7	1.3	Collatz-internal	0	0
+0.3562066	7	n-32d7e82d3d	M	-11x + 14 + 1*ln3 + -5*sqrt5 = 0	linear	6.0	1.0	ln3+sqrt5	2	0
+0.965906553	9	n-61bb22720a	E	x(x) = 2^(H2(1/L)-1)	named	3.1	5.9	Collatz-internal	0	1
+0.488077	6	n-61bb22720a	E	x = -(3+-7L)/(15+1L), L=log2 3	mobius	4.2	1.8	Collatz-internal	0	0
+0.9659258	7	n-f25c96619f	E	x(x) = cos15	named	3.1	3.9	trig (Collatz use: (1+sqrt3)/(2sqrt2))	0	1
+1.9318	5	n-a532526af4	E	x = -(-1+5L)/(-2+-1L), L=log2 3	mobius	2.7	2.3	Collatz-internal	0	1
+1.774907542	10	n-0a038a61bc	E	rel [1, 3, -4, 1] on (ln x, ln2, ln3, L ln3)	expL	2.8	7.2	Collatz-internal	0	2
+				rel [32, 5, -3, -16, -66] on (xL, x, L^2, L, 1)	quadL	7.7	2.3	Collatz-internal	0	
+0.5222482386	10	n-1c8eb4f13d	E	rel [-1, 0, -1, 4, -3] on (xL, x, L^2, L, 1)	quadL	2.8	7.2	Collatz-internal	0	2
+				13x + -35 + 1*sqrt5 + 45*gamma = 0	linear	7.4	2.6	sqrt5+gamma	2	
+0.7888007677	10	n-63d366d61b	E	53x + 30 + -8*pi + -29*ln5 = 0	linear	8.7	1.3	pi+ln5	2	0
+0.0699811626448	12	n-07a057241c	M	8397x + -47 + 318*pi + -156*pi^2 = 0	linear	13.4	-1.4	pi+pi^2	2	0
+0.044411	5	n-1131a5418a	M	x^7 = prod base^[1, -5, -17] over (2,3,e)	mult	4.6	0.4	2,3,e	2	0
+0.5916	4	work/d205-d1-specific	E	x^-4 = prod base^[0, 1, 1] over (2,3,e)	mult	2.1	1.9	2,3,e	2	0
+1.54244782000469398535	21	n-e3390aa438	M	-	-	-	-	-	-	0
+0.80518330129369545910	20	n-e3390aa438	M	-	-	-	-	-	-	0
+0.40346452662620217753	20	n-e3390aa438	M	-	-	-	-	-	-	0
+1.24195322778464325925	21	n-e3390aa438	M	-	-	-	-	-	-	0
+2.8212945402588227135	20	n-e3390aa438	M	-	-	-	-	-	-	0
+4.82129454	9	n-e2dd8785f7	M	-13x + 67 + -5*sqrt2 + 3*G = 0	linear	7.2	1.8	sqrt2+G	2	0
+9.05313083	9	n-c9986d582f	M	rel [4, -13, 26, -12, 14] on (xL, x, L^2, L, 1)	quadL	7.4	1.6	Collatz-internal	0	0
+0.04269862	7	n-393dfa3738	M	x^17 = prod base^[-1, -44, -4] over (2,3,pi)	mult	5.3	1.7	2,3,pi	2	0
+0.09581452	7	n-e468bb4aad	M	x^59 = prod base^[92, -184] over (2,3)	mult	7.5	-0.5	2,3	0	0
+0.54421	5	n-656bbbece4	M	rel [2, 1, -2, 3, -2] on (xL, x, L^2, L, 1)	quadL	3.4	1.6	Collatz-internal	0	0
+0.711634	6	n-3ebaf0aee1	M	rel [-9, 3, 8, -8] on (ln x, ln2, ln3, L ln3)	expL	4.9	1.1	Collatz-internal	0	0
+1.410638	7	n-bd80159399	M	10x + -1 + -9*ln3 + -2*ln5 = 0	linear	5.3	1.7	ln3+ln5	2	0
+1.641794	7	n-e77c1b3af2	M	x = -(-3+-7L)/(7+1L), L=log2 3	mobius	3.9	3.1	Collatz-internal	0	2
+				rel [1, 7, 0, -7, -3] on (xL, x, L^2, L, 1)	quadL	3.9	3.1	Collatz-internal	0	
+1.088193	7	n-e77c1b3af2	M	x = -(-8+-2L)/(-4+9L), L=log2 3	mobius	4.5	2.5	Collatz-internal	0	1
+5.419023	7	n-27182cb30f	M	x = -(0+2L)/(1+-1L), L=log2 3	mobius	1.7	5.3	Collatz-internal	0	2
+				rel [1, -1, 0, -2, 0] on (xL, x, L^2, L, 1)	quadL	1.7	5.3	Collatz-internal	0	
+0.769114	6	n-27182cb30f	M	-5x + 5 + -2*gamma = 0	linear	4.5	1.5	gamma	2	0
+0.3547556456	10	n-d772b879fe	M	x = -(-2+1L)/(-2+2L), L=log2 3	mobius	2.6	7.4	Collatz-internal	0	2
+				rel [2, -2, 0, 1, -2] on (xL, x, L^2, L, 1)	quadL	2.6	7.4	Collatz-internal	0	
+3.818842	7	n-d772b879fe	M	x = -(0+-1L)/(2+-1L), L=log2 3	mobius	1.7	5.3	Collatz-internal	0	2
+				rel [-1, 2, 0, -1, 0] on (xL, x, L^2, L, 1)	quadL	1.7	5.3	Collatz-internal	0	
+0.15347	5	n-24be8ae5d6	M	rel [1, 1, 9, -5] on (ln x, ln2, ln3, L ln3)	expL	3.4	1.6	Collatz-internal	0	0
+0.322628	6	n-24be8ae5d6	M	x = -(3+-5L)/(1+9L), L=log2 3	mobius	3.8	2.2	Collatz-internal	0	2
+				rel [9, 1, 0, -5, 3] on (xL, x, L^2, L, 1)	quadL	3.8	2.2	Collatz-internal	0	
+1.253142144395	13	n-b8c235c5fa	R	x^-823 = prod base^[-25, -643, 470] over (2,3,pi)	mult	11.6	1.4	2,3,pi	2	0
+0.2075187496	10	n-451123b5fe	E	x = -(-2+1L)/(2+0L), L=log2 3	mobius	2.0	8.0	Collatz-internal	0	2
+				rel [0, 2, 0, 1, -2] on (xL, x, L^2, L, 1)	quadL	2.0	8.0	Collatz-internal	0	
+4.8188416793	11	n-bd1f0d8455	E	x = -(2+0L)/(-2+1L), L=log2 3	mobius	2.0	9.0	Collatz-internal	0	2
+				rel [-1, 2, 0, 0, -2] on (xL, x, L^2, L, 1)	quadL	2.0	9.0	Collatz-internal	0	
+1.913764	7	n-8e41236403	M	5x + 0 + -7*zeta3 + -2*gamma = 0	linear	4.6	2.4	zeta3+gamma	2	3
+				x = -(-3+18L)/(-7+-4L), L=log2 3	mobius	4.9	2.1	Collatz-internal	0	
+				rel [-4, -7, 0, 18, -3] on (xL, x, L^2, L, 1)	quadL	4.9	2.1	Collatz-internal	0	
+2.435443	7	n-8e41236403	M	x^-10 = prod base^[-14, -2, 3] over (2,3,e)	mult	4.7	2.3	2,3,e	2	1
+0.13118001	8	n-def3bdce4e	M	x^-23 = prod base^[58, 3, 2] over (2,3,5)	mult	5.7	2.3	2,3,5	2	1
+0.065449380415559	14	n-f6434c962f	L	-6124x + -7353 + 5088*zeta3 + 1788*G = 0	linear	17.7	-3.7	zeta3+G	2	0
+0.99617025	8	n-c3c27eee86	L	x^-6 = prod base^[42, 79, -72] over (2,3,5)	mult	8.0	0.0	2,3,5	2	0
+0.88076282	8	n-577be859a7	L	rel [13, -2, 4, -11, -9] on (xL, x, L^2, L, 1)	quadL	6.0	2.0	Collatz-internal	0	0
+4.116201	7	n-d8d102b0a6	L	4x + 1 + -4*e + -6*ln3 = 0	linear	5.1	1.9	e+ln3	2	0
+4.054323765	10	n-a8244ef72b	L	rel [-5, 66, -49, -69, -3] on (xL, x, L^2, L, 1)	quadL	8.5	1.5	Collatz-internal	0	0
+26.7402	6	n-1d57790e15	L	rel [3, 1, 11, -13] on (ln x, ln2, ln3, L ln3)	expL	4.3	1.7	Collatz-internal	0	0
+0.46057	5	n-7db0bb091c	L	x^-4 = prod base^[3, -2, 2] over (2,3,5)	mult	3.5	1.5	2,3,5	2	0
+6.14316	6	n-980294a1ce	L	x^-5 = prod base^[12, -4, -13] over (2,3,e)	mult	5.3	0.7	2,3,e	2	0
+6.95212	6	n-d3dd1a2b71	E	x(x) = 2/ln(4/3)	named	3.1	2.9	Collatz-internal (stopping time)	0	3
+				1/x(x) = ln(2/sqrt3)	named	3.1	2.9	Collatz-internal	0	
+				x/2(x) = 1/ln(4/3)	named	3.1	2.9	Collatz-internal	0	
+0.0624692535	9	n-86aa968f21	L	rel [-1, 14, 15, -76, 82] on (xL, x, L^2, L, 1)	quadL	8.1	0.9	Collatz-internal	0	0
+1.7922310	8	n-7c89ab018f	L	x^27 = prod base^[5, -2, 9] over (2,3,5)	mult	5.2	2.8	2,3,5	2	2
+				rel [-18, 3, 14, 1, 9] on (xL, x, L^2, L, 1)	quadL	5.8	2.2	Collatz-internal	0	
+1.44254	6	n-a2b70ebbcf	L	x^-8 = prod base^[2, -1, -2] over (2,3,5)	mult	3.3	2.7	2,3,5	2	1
+0.054979	5	n-1d57790e15	L	rel [-13, -2, -1, 3, -1] on (xL, x, L^2, L, 1)	quadL	3.9	1.1	Collatz-internal	0	0
+0.419973	6	n-1d57790e15	L	rel [3, -1, 3, 0] on (ln x, ln2, ln3, L ln3)	expL	2.4	3.6	Collatz-internal	0	2
+				x^-3 = prod base^[-1, 3] over (2,3)	mult	2.5	3.5	2,3	0	
+3.716	4	n-4800396e15	R	rel [3, 0, -2, -1] on (ln x, ln2, ln3, L ln3)	expL	2.2	1.8	Collatz-internal	0	0
+0.062	2	n-3727410b08	H	x^1 = prod base^[-1, -1, -1] over (2,3,e)	mult	1.8	0.2	2,3,e	2	0
+1.4784	5	n-05b541eed5	M	rel [8, -2, 0, -1] on (ln x, ln2, ln3, L ln3)	expL	2.6	2.4	Collatz-internal	0	1
+0.0045014	5	n-1e1f370533	M	x^4 = prod base^[-12, -3, -10] over (2,3,e)	mult	5.0	0.0	2,3,e	2	0
+
+# CONTROL: random decimals, same digit count and magnitude, same pipeline
+# excess>=1: any fit 1489/2400 = 0.620; fit with distance>=2 1219/2400 = 0.508
+# excess>=2: any fit 517/2400 = 0.215; fit with distance>=2 294/2400 = 0.122
+# excess>=3: any fit 87/2400 = 0.036; fit with distance>=2 41/2400 = 0.017
+# excess>=4: any fit 6/2400 = 0.003; fit with distance>=2 1/2400 = 0.000

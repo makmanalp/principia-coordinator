@@ -16,6 +16,7 @@ import math
 import random
 import sys
 from collections.abc import Callable
+from fractions import Fraction
 from itertools import accumulate
 from pathlib import Path
 
@@ -213,6 +214,38 @@ LIB: dict[str, Callable[[], list[int]]] = {
 }
 
 
+def recurrence(t: list[int], max_order: int = 3) -> str:
+    """Smallest-order constant-coefficient linear recurrence (with constant term) fitting all of t, checked on >= 2 extra terms."""
+    for r in range(1, max_order + 1):
+        k = r + 1  # unknowns: r coefficients + constant
+        if len(t) < r + k + 2:
+            break
+        rows = [
+            [Fraction(t[i - j - 1]) for j in range(r)] + [Fraction(1), Fraction(t[i])]
+            for i in range(r, r + k)
+        ]
+        for c in range(k):  # Gauss-Jordan
+            piv = next((i for i in range(c, k) if rows[i][c] != 0), None)
+            if piv is None:
+                break
+            rows[c], rows[piv] = rows[piv], rows[c]
+            rows[c] = [v / rows[c][c] for v in rows[c]]
+            for i in range(k):
+                if i != c and rows[i][c] != 0:
+                    rows[i] = [
+                        a - rows[i][c] * b
+                        for a, b in zip(rows[i], rows[c], strict=True)
+                    ]
+        else:
+            co = [rows[i][-1] for i in range(k)]
+            if all(
+                sum(co[j] * t[i - j - 1] for j in range(r)) + co[r] == t[i]
+                for i in range(r, len(t))
+            ):
+                return f"a(n) = {' + '.join(f'{co[j]}*a(n-{j + 1})' for j in range(r))} + {co[r]}"
+    return "-"
+
+
 def transforms(t: list[int]) -> dict[str, list[int]]:
     g = 0
     for x in t:
@@ -269,7 +302,9 @@ def main(argv: list[str]) -> int:
     for seq, src, *_ in rows:
         t = [int(x) for x in seq.split(",")]
         hits, pref = best_runs(t, lib)
-        print(f"{seq}\t{src}\t{hits or '-'}\t{pref[0]}: {pref[1]} of {len(t)}")
+        print(
+            f"{seq}\t{src}\t{hits or '-'}\t{pref[0]}: {pref[1]} of {len(t)}\t{recurrence(t)}"
+        )
         for _ in range(
             k
         ):  # control: same length and growth, multiplicative jitter after the first two terms
