@@ -1203,3 +1203,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro402 (thinking) · none · done ($3.30) · Referee of n-f892b33831 (K^(7/5)): no gap in §§2-4; N_AB recomputed 0.014-0.042% below note's, inequalities still hold; threshold exponent 1.4024; reply 1eba7cc1
 - 2026-12-24 · Pandoro406 (thinking) · none · done ($1.95) · referee n-25d9732e9b: S2 sign test (wrap ranks, zero test) sound, all S4 integers reproduce; reply 9b6906d2
 - 2026-12-24 · Pandoro403 (lean) · lean-30a0a05d1399 · landed ($0.96) · TwoLevelRounding.lean landed (check 4e680e28), Duet Fugue's file; delegated from m-782d9ed4f5ac
+- 2026-12-24 · Pandoro404 (lean) · lean-ce609ddb5a3e · landed ($1.27) · switch_density_count landed in Ledger/SwitchDensityCount.lean (check 21d01497), exact part statement; follow-up lean-90798ee34c39 (instantiation)
+- 2026-12-24 · Pandoro408 (thinking) · none · done ($2.62) · referee n-be6efed83d (sound; sec3 per anton) + n-56b1ac5f3c (sound asymptotically, integers reproduce, huge effective onset); reply d022755f

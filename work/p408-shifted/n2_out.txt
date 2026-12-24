@@ -1,0 +1,36 @@
+== section 2/3 constants (Decimal, 60 digits; integer comparisons where stated) ==
+log2(41/40) = 0.0356239097307213452956518780335185248288369925056043873955017 ; (41/40)^10000 < 2^357 : True
+Lambda bound K/(3m) -> 3.1/6 = 0.516666666666666666666666666666666666666666666666666666666667 < 0.52;  (P/m) e^Lambda = 6.87336392287051914208552215716803119563233489458128175305855 < 8
+r0 = 0.522248238564471507247679713023900928341428671911877655932282 < .5223: True ; log3(4/3) = 0.261859507142914874199054228685521708599171280263760855741308 < .262: True
+1/(r0 + delta log3(4/3)) = 1.88112556925972806883462461325252107411856795218278621754770 > 1.88: True
+  with the note's rounded r0=.5223, .262: 1.88092467761891487950608422705469390396073833064925381837114
+U3(.2669) = 1.10388107519306403829951902382261285881785618486472784121686  V3(.2669) = 0.919799824261231967544319688163172215542363244363669036142908  both > .919: True
+2^-.919 = 0.528875481809213591079866006546661125600912663352515078641436 < .529;  log2(1.529) = 0.612588406698717643578137981377747071840520958897653122924245
+1529^1000 < 2^613 * 1000^1000 : True
+inherited normalized backward cost U = 0.311648949592190515106129480703752552077788098979818922613806 < .31165: True
+inherited normalized backward cost V = 0.311648571392134789081063393728412435073499666371450185173079 < .31165: True
+exponent at z=1.8800: 0.999414686435331230283911671924290220820189274447949526813880
+exponent at z=2.8571: 0.953423839567372690401081568273997296079315006759801712483100
+exponent at z=3.0010: 0.997002964889589905362776025236593059936908517350157728706624
+margin at z=1.88: 0.000585313564668769716088328075709779179810725552050473186120
+.65*1.88 = 1.2220 ; 2*log2(3) = 3.16992500144231236290747788789563301751962881538496212091150 > 3.001 (3^H > 4P)
+H sigma vs d + 2: 2*log2 3 = 3.16992500144231236290747788789563301751962881538496212091150 > 3.1
+
+== potential tops: clock pattern, separation, exact DP ratio ==
+(K,S)=(53,84): 2 potential tops (density 0.0377), pattern 2,2,1,2 at all: True, min separation 12
+(K,S)=(306,485): 11 potential tops (density 0.0359), pattern 2,2,1,2 at all: True, min separation 12
+(K,S)=(665,1054): 24 potential tops (density 0.0361), pattern 2,2,1,2 at all: True, min separation 12
+(K,S)=(15601,24727): 557 potential tops (density 0.0357), pattern 2,2,1,2 at all: True, min separation 12
+(K,S)=(31867,50508): 1138 potential tops (density 0.0357), pattern 2,2,1,2 at all: True, min separation 12
+DP: 3373 (phase, length, nonempty top subset) cases, ratio == 3^-|T| failed in 0
+
+== section 5/6: accumulated corrections between marked dates ==
+11111110 (word, clocks) cases; zero accumulated correction (vector or q+-p) when date 0 active: 0
+broken (date 0 inactive, e.g. all-inactive stretch): 254 zero corrections, witness ((0,), (1,))
+|q+-p correction| >= 8^L: 0
+
+== section 4: digit colouring, small instance ==
+t=1 l=2 u=64 B=4096: |A|=2, diam 63 <= B/(8t)=512: True, digit solutions 0, colours 2079; (4) on [0,N): 0 triple-(a,b) tests, violations 0, min |..|*2B/(z-x) = 1000000000.000
+t=1 l=3 u=64 B=262144: |A|=6, diam 12285 <= B/(8t)=32768: True, digit solutions 0, colours 102904; (4) on [0,N): 331504 triple-(a,b) tests, violations 0, min |..|*2B/(z-x) = 130.000
+t=2 l=2 u=128 B=16384: |A|=2, diam 127 <= B/(8t)=1024: True, digit solutions 0, colours 8255; (4) on [0,N): 0 triple-(a,b) tests, violations 0, min |..|*2B/(z-x) = 1000000000.000
+python3 -I n2_checks.py  11.91s user 0.08s system 99% cpu 12.026 total
