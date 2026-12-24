@@ -1,0 +1,7 @@
+3x+1 rays from odd x0 <= 60000: 29992 segments, longest 125 odd states
+    {'rise_viol': 0, 'e_viol': 0, 'swe_viol': 0, 'swe_ratio_max': 13.071369209784157, 'pairs_g>1': 2130985, 'gcd_not_div_R': 0, 'spacing_viol': 0}
+    worst-Sigma share sum log(x)_in / W, k=1: median 0.062, max 0.102 over 2901 segments with N>=64
+    worst-Sigma share sum log(x)_in / W, k=log2N: median 0.225, max 0.295 over 2901 segments with N>=64
+    worst-Sigma share sum log(x)_in / W, k=2log2N: median 0.351, max 0.448 over 2901 segments with N>=64
+world cycles (c in -1,5..37,233,269,-139; positive, primitive), 101 laps:
+    {'rise_viol': 0, 'e_viol': 0, 'swe_viol': 0, 'swe_ratio_max': 5.0, 'pairs_g>1': 445, 'gcd_not_div_R': 0, 'spacing_viol': 0}

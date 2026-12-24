@@ -1,0 +1,37 @@
+== polynomial range: s exists iff As<gamma and d(1-s)<1  <=>  d < A/(A-gamma)
+   section 1 (gamma=1): d < A/(A-1); e.g. A=2 -> 2.0 ; A=3.001 -> 1.4997501249375313
+   section 5: gamma/A = 0.0312396, d_max = A/(A-gamma) = 1.0322470; note's d = 1.032 (margin 2.47e-04)
+   s=.0311: As = 0.0933311 (< 0.09375 : True, margin 4.189e-04); d(1-s) = 0.9999048 (<1: True, margin 9.520e-05)
+   exact: 3001*311 < 3/32*1e7 : True ; 1032*9689 < 1e7 : True
+== Fourier count exponent: 3.001*r + (3/32)(1-r), r = .31165
+   = 0.9997945 < .9998 : True; margin to 1: 2.06e-04
+   exact: 79983557/80000000 < 4999/5000 True
+== window loss O((H+1)(J+1)): exponent 3/32 + 9/10 = 0.99375 < 1
+== activity entropy
+   (3/32) log2(3) / 3.001 = 0.049514; h2(.0048)+.0048 = 0.048681 (< .049: True; .049 < thr: True)
+   delta* (h2+delta = threshold) = 0.004896; 2 delta* = 0.009792 vs claimed .0096
+   note's integer check 625^5000 2^24 < 3^24 622^4976 2^245 : True ; 3^125 > 2^198: True
+   log2 K = 1000: log2(H-n+1) = 93.8, rhs = 103.1, works: False
+   log2 K = 3000: log2(H-n+1) = 281.2, rhs = 289.1, works: False
+   log2 K = 10000: log2(H-n+1) = 937.5, rhs = 936.0, works: True
+   log2 K = 30000: log2(H-n+1) = 2812.5, rhs = 2781.1, works: True
+   log2 K = 100000: log2(H-n+1) = 9375.0, rhs = 9235.1, works: True
+   log2 K = 1e+06: log2(H-n+1) = 93750.0, rhs = 92195.5, works: True
+== prices
+   3.8 = 2*12/5 - 1 : 3.8 ; .0096*3.8/2 = 0.01824 > .018
+   case limit 1: I >> q^1.6 (m/K)^2 >> q^2 needs m^1.6 >> K^2, i.e. m >> K^1.25; have m >> K^2.4
+== onsets of the deletion step (4) at the section-5 parameters
+   n=10 primes: sum -log2(1-p^-s) = 40.2  (ratio to n^(1-s) = 4.322)
+   n=100 primes: sum -log2(1-p^-s) = 284.7  (ratio to n^(1-s) = 3.285)
+   n=1000 primes: sum -log2(1-p^-s) = 2237.2  (ratio to n^(1-s) = 2.773)
+   n=10000 primes: sum -log2(1-p^-s) = 18617.6  (ratio to n^(1-s) = 2.479)
+   n=100000 primes: sum -log2(1-p^-s) = 159579.6  (ratio to n^(1-s) = 2.283)
+   n=200000 primes: sum -log2(1-p^-s) = 305834.6  (ratio to n^(1-s) = 2.235)
+   L=2: need log2 K > 10^42313  (exponent gap 1-d(1-s) = 9.520e-05)
+   L=10: need log2 K > 10^49656  (exponent gap 1-d(1-s) = 9.520e-05)
+   L=100: need log2 K > 10^60160  (exponent gap 1-d(1-s) = 9.520e-05)
+   same with no deletion beyond (log K)^1 and s = gamma/(2A):
+   s2 = 0.01562, c(s2) at n=2e5: 2.877
+   L=2: need log2 K > 10^134
+   L=10: need log2 K > 10^178
+   L=100: need log2 K > 10^243

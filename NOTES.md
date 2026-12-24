@@ -1205,3 +1205,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro403 (lean) · lean-30a0a05d1399 · landed ($0.96) · TwoLevelRounding.lean landed (check 4e680e28), Duet Fugue's file; delegated from m-782d9ed4f5ac
 - 2026-12-24 · Pandoro404 (lean) · lean-ce609ddb5a3e · landed ($1.27) · switch_density_count landed in Ledger/SwitchDensityCount.lean (check 21d01497), exact part statement; follow-up lean-90798ee34c39 (instantiation)
 - 2026-12-24 · Pandoro408 (thinking) · none · done ($2.62) · referee n-be6efed83d (sound; sec3 per anton) + n-56b1ac5f3c (sound asymptotically, integers reproduce, huge effective onset); reply d022755f
+- 2026-12-24 · Pandoro410 (thinking) · none · done ($2.22) · anton n-499cff665e: fresh-digit transfer equivalent to no-divergence given (1); toy D=1 obstruction; reply 3f603239

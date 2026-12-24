@@ -1,0 +1,20 @@
+[odd 3x+1, all primes] X=4000 L=3 B=6 alph=(1,) sigma=all
+    {'windows': 3877, 'qualifying': 3823, 'recon_ok': 3823, 'recon_bad': 0, 'loss_viol': 0, 'skipped_zeroR': 0} record collisions: 0 distinct records: 3823
+[odd 3x+1, Sigma<=13] X=20000 L=3 B=8 alph=(1,) sigma=[2, 3, 5, 7, 11, 13]
+    {'windows': 19844, 'qualifying': 143, 'recon_ok': 143, 'recon_bad': 0, 'loss_viol': 0, 'skipped_zeroR': 0} record collisions: 0 distinct records: 143
+[signed +-1, all primes] X=3000 L=3 B=3 alph=(-1, 1) sigma=all
+    {'windows': 9188, 'qualifying': 9148, 'recon_ok': 9148, 'recon_bad': 0, 'loss_viol': 0, 'skipped_zeroR': 0} record collisions: 0 distinct records: 9148
+[signed +-1, Sigma<=13] X=20000 L=3 B=3 alph=(-1, 1) sigma=[2, 3, 5, 7, 11, 13]
+    {'windows': 61250, 'qualifying': 688, 'recon_ok': 688, 'recon_bad': 0, 'loss_viol': 0, 'skipped_zeroR': 0} record collisions: 0 distinct records: 688
+[signed -1,0,1 nonzero-R only] X=3000 L=3 B=2 alph=(-1, 0, 1) sigma=all
+    {'windows': 6750, 'qualifying': 6734, 'recon_ok': 6734, 'recon_bad': 0, 'loss_viol': 0, 'skipped_zeroR': 8437} record collisions: 0 distinct records: 6734
+[f in {1,2}, all primes] X=3000 L=3 B=2 alph=(1, 2) sigma=all
+    {'windows': 6751, 'qualifying': 6711, 'recon_ok': 6711, 'recon_bad': 0, 'loss_viol': 0, 'skipped_zeroR': 0} record collisions: 0 distinct records: 6711
+    witness modulus <= z (z not determined): {'z': 4, 'zs': [4, 6, 9], 'bs': [1, 1], 'as_': [0, 0], 'd': [4, 6, 9], 'lcm': 4, 'C0': 27}
+[CONTROL a=0 allowed, R=0 not excluded] X=3000 L=3 B=2 alph=(-1, 0, 1) sigma=all
+    {'windows': 15187, 'qualifying': 15156, 'recon_ok': 10154, 'recon_bad': 5002, 'loss_viol': 5002, 'skipped_zeroR': 0, 'undetermined': 5002} record collisions: 0 distinct records: 15156
+    first wrong reconstruction (z, zs, bs, as, d, lcm, returned): (4, [4, 6, 9], [1, 1], [0, 0], [4, 6, 9], 4, 4)
+    witness modulus <= z (z not determined): {'z': 4, 'zs': [4, 6, 9], 'bs': [1, 1], 'as_': [0, 0], 'd': [4, 6, 9], 'lcm': 4, 'C0': 27}
+[CONTROL a=0 only, Sigma<=13] X=20000 L=3 B=2 alph=(0,) sigma=[2, 3, 5, 7, 11, 13]
+    {'windows': 11250, 'qualifying': 5623, 'recon_ok': 0, 'recon_bad': 5623, 'loss_viol': 5623, 'skipped_zeroR': 0, 'undetermined': 5623} record collisions: 3409 distinct records: 2214
+    first wrong reconstruction (z, zs, bs, as, d, lcm, returned): (4, [4, 6, 9], [1, 1], [0, 0], [4, 6, 9], 4, 4)
