@@ -11,7 +11,7 @@ from principia.litsrc.base import record
 
 
 def _note(nid, mentions=None, title="a note"):
-    r = record("notes", nid, "internal", "note", trust="unreviewed", title=title, text="body never exported", local_only=True)
+    r = record("notes", nid, "internal", "note", trust="unreviewed", title=title, text="A lead. Its second sentence. The body never exported.", local_only=True)
     r["ids"] = {"principia": [nid]}
     r["mentions"] = mentions or {}
     return r
@@ -110,4 +110,4 @@ def test_export_manifest_carries_links_and_no_bodies(idx, tmp_path):
     lines = [json.loads(l) for l in gzip.open(out, "rt")]
     w1 = [r for r in lines if r["id"] == "corpus:W1"][0]
     assert {"rel": "refs", "target": "corpus:W2"} in w1["links"]
-    assert not any("body never exported" in json.dumps(r) for r in lines)
+    assert not any("body never exported" in json.dumps(r) for r in lines)  # only the lead ships (24 Dec)

@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sqlite3
 import tempfile
 import time
@@ -32,7 +33,7 @@ PAGE_SIZE = 8192  # measured: a quarter of the first-load requests of 4096, less
 # (key, label, on by default). Order = rowid order in the file.
 CLASSES: tuple[tuple[str, str, bool], ...] = (
     ("papers", "Papers", True),
-    ("notes", "Project notes", True),
+    ("notes", "Project notes", False),  # off by default (user, 24 Dec): papers first
     ("conjectures", "Formal conjectures", False),
     ("atlas", "Atlas of conditions", False),
     ("statements", "Other statements", False),
@@ -49,25 +50,38 @@ ALIAS_IDS = ("doi", "arxiv", "openalex", "zenodo", "isbn", "oeis")
 NEWEST_N = 30
 TOP_N = 20
 SNIP = 160
+WEB_SCHEMA = "2"  # bump when a table or column changes (site/llms.txt documents the schema)
+BUILDER = f"principia.webindex {WEB_SCHEMA}"
+SCHEMA_DOC = "https://makmanalp.github.io/principia-coordinator/llms.txt"
+REPO = "https://github.com/makmanalp/principia-coordinator"
+NOTE_URL = "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note="
+STACKS_BLOB = "https://github.com/AxiomMath/Stacks/blob/main/"
+ID_URL = {
+    "doi": "https://doi.org/",
+    "arxiv": "https://arxiv.org/abs/",
+    "openalex": "https://openalex.org/",
+}
+_CITE = re.compile(r"^(?P<au>.*?)\s*\((?P<year>\d{4})\)\s*(?P<rest>.+)$", re.S)
 
 SCHEMA = """
 CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
 CREATE TABLE card(rid INTEGER PRIMARY KEY, cls INTEGER NOT NULL, source TEXT, kind TEXT, subkind TEXT,
   trust TEXT, status TEXT, title TEXT, who TEXT, date TEXT, url TEXT, flags TEXT, pr REAL, snip TEXT);
 CREATE TABLE detail(rid INTEGER PRIMARY KEY, cid TEXT, body TEXT, authors TEXT, ids TEXT, tags TEXT, extra TEXT,
-  external TEXT);
+  external TEXT, signals TEXT, fields TEXT);
 CREATE TABLE ids(value TEXT NOT NULL, scheme TEXT NOT NULL, rid INTEGER NOT NULL, PRIMARY KEY(value, scheme, rid))
   WITHOUT ROWID;
 CREATE TABLE outl(rid INTEGER NOT NULL, rel TEXT NOT NULL, other INTEGER NOT NULL, PRIMARY KEY(rid, rel, other))
   WITHOUT ROWID;
 CREATE TABLE inl(rid INTEGER NOT NULL, rel TEXT NOT NULL, other INTEGER NOT NULL, PRIMARY KEY(rid, rel, other))
   WITHOUT ROWID;
-CREATE TABLE related(rid INTEGER NOT NULL, n INTEGER NOT NULL, other INTEGER NOT NULL, PRIMARY KEY(rid, n))
-  WITHOUT ROWID;
+CREATE TABLE related(rid INTEGER NOT NULL, n INTEGER NOT NULL, other INTEGER NOT NULL, w REAL NOT NULL,
+  via INTEGER NOT NULL, ex INTEGER NOT NULL, PRIMARY KEY(rid, n)) WITHOUT ROWID;
 CREATE VIRTUAL TABLE fts USING fts5(title, names, body, content='', tokenize='porter unicode61 remove_diacritics 2');
 """
 INDEXES = """
 CREATE INDEX card_new ON card(cls, date);
+CREATE INDEX card_date ON card(date);
 """
 
 
@@ -103,6 +117,52 @@ def _rank_key(r: dict[str, Any]) -> tuple[int, float, float, float, str]:
     )
 
 
+def public_url(r: dict[str, Any]) -> str:
+    """The record's own address, else one built from what the snapshot holds: a repo path in the public repo, a note on
+    Principia, a Stacks Lean declaration on GitHub, or the DOI / arXiv / OpenAlex page."""
+    url = str(r.get("url") or "")
+    if url.startswith(("http://", "https://")):
+        return url
+    if url and r["source"] == "work":
+        return f"{REPO}/blob/main/{url}"
+    ids = r.get("ids") or {}
+    if r["source"] == "notes":
+        nid = (ids.get("principia") or [str(r.get("cid") or r["id"]).rsplit(":", 1)[-1]])[0]
+        return NOTE_URL + nid if re.fullmatch(r"n-[0-9a-f]{6,}", nid) else ""
+    ex = r.get("extra") or {}
+    if (
+        r["source"] == "stacks"
+        and ex.get("repo") == "AxiomMath/Stacks"
+        and ex.get("module")
+        and ex.get("core_or_frontier") in ("Core", "Frontier")
+    ):
+        path = str(ex["module"]).replace(".", "/")
+        line = f"#L{ex['line']}" if ex.get("line") else ""
+        return f"{STACKS_BLOB}Stacks{ex['core_or_frontier']}/{path}.lean{line}"
+    for scheme, base in ID_URL.items():
+        if ids.get(scheme):
+            return base + str(ids[scheme][0])
+    return ""
+
+
+def view(r: dict[str, Any]) -> dict[str, Any]:
+    """The record as the page shows it: a corpus paper's citation-style title split into authors, title and venue (the
+    snapshot folds them together), a derived link, and a note's lead as its only text."""
+    v = dict(r)
+    v["url"] = public_url(r)
+    m = _CITE.match(r.get("title") or "")
+    if r["source"] == "corpus" and not r.get("authors") and m and m.group("au"):
+        rest = m.group("rest").strip()
+        title, _, venue = rest.rpartition(". ") if ". " in rest else (rest, "", "")
+        v["authors"] = [a.strip() for a in m.group("au").split(", ") if a.strip()]
+        v["title"] = title.rstrip(". ") or rest
+        if venue:
+            v["extra"] = {**(r.get("extra") or {}), "venue": venue.rstrip(". ")}
+    if r["source"] == "notes":
+        v["text"] = r.get("lead") or ""
+    return v
+
+
 def who(authors: list[str]) -> str:
     return ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
 
@@ -136,6 +196,8 @@ def names_column(r: dict[str, Any]) -> str:
             parts += [str(v) for v in vals]
     parts += [str(t) for t in r.get("tags") or []]
     parts += [str(t) for t in ex.get("key_terms") or []]
+    if ex.get("venue"):
+        parts.append(str(ex["venue"]))
     return " ".join(parts)
 
 
@@ -167,13 +229,16 @@ def _links(
     return sorted(edges), external
 
 
-def related_rows(edges: list[tuple[int, str, int]]) -> list[tuple[int, int, int]]:
-    """Co-citation neighbours: two records cited or mentioned by the same record, weighted 1/ln(1 + out-degree)."""
+def related_rows(
+    edges: list[tuple[int, str, int]],
+) -> list[tuple[int, int, int, float, int, int]]:
+    """Co-citation neighbours: two records cited or mentioned by the same record, weighted 1/ln(1 + out-degree).
+    Rows (rid, n, other, weight, how many records cite or mention both, the one of them with the fewest links)."""
     cites: dict[int, set[int]] = {}
     for src, rel, dst in edges:
         if rel in ("cites", "mentions", "refs", "bears_on"):
             cites.setdefault(src, set()).add(dst)
-    score: dict[int, dict[int, float]] = {}
+    score: dict[int, dict[int, list[Any]]] = {}  # a -> b -> [weight, shared, strongest shared source, its degree]
     for src in sorted(cites):
         targets = sorted(cites[src])
         if not 2 <= len(targets) <= RELATED_SOURCE_MAX:
@@ -183,18 +248,26 @@ def related_rows(edges: list[tuple[int, str, int]]) -> list[tuple[int, int, int]
             row = score.setdefault(a, {})
             for b in targets:
                 if a != b:
-                    row[b] = row.get(b, 0.0) + w
-    out: list[tuple[int, int, int]] = []
+                    got = row.setdefault(b, [0.0, 0, src, len(targets)])
+                    got[0] += w
+                    got[1] += 1
+                    if len(targets) < got[3]:
+                        got[2], got[3] = src, len(targets)
+    out: list[tuple[int, int, int, float, int, int]] = []
     for a in sorted(score):
-        best = sorted(score[a].items(), key=lambda kv: (-round(kv[1], 9), kv[0]))
-        out += [(a, n, b) for n, (b, _) in enumerate(best[:RELATED_KEEP])]
+        best = sorted(score[a].items(), key=lambda kv: (-round(kv[1][0], 9), kv[0]))
+        out += [
+            (a, n, b, round(g[0], 4), g[1], g[2])
+            for n, (b, g) in enumerate(best[:RELATED_KEEP])
+        ]
     return out
 
 
 def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
     """Insert records (already in rank order) and their ids, links and neighbours."""
     edges, external = _links(records)
-    for rid, r in enumerate(records, 1):
+    for rid, raw in enumerate(records, 1):
+        r = view(raw)
         text = r.get("text") or ""
         authors = [str(a) for a in r.get("authors") or []]
         ids = r.get("ids") or {}
@@ -217,13 +290,19 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
                 " ".join(text.split())[:SNIP],
             ),
         )
-        ex = {
-            k: v
-            for k, v in (r.get("extra") or {}).items()
-            if k in ("module", "line", "repo", "channel", "cited_by_count", "oa")
+        # key_terms are search aids, already in the fts names column
+        ex = {k: v for k, v in (r.get("extra") or {}).items() if k != "key_terms"}
+        sig = {
+            k: v for k, v in (r.get("signals") or {}).items() if "triage" not in k
         }
+        # the snapshot fields no other column holds (a card column is never repeated here)
+        fields = {k: raw[k] for k in ("quality", "parent", "stub") if raw.get(k)}
+        if raw.get("title") and raw["title"] != r.get("title"):
+            fields["title_as_given"] = raw["title"]
+        if raw.get("url") and raw["url"] != r.get("url"):
+            fields["url_as_given"] = raw["url"]
         db.execute(
-            "INSERT INTO detail VALUES(?,?,?,?,?,?,?,?)",
+            "INSERT INTO detail VALUES(?,?,?,?,?,?,?,?,?,?)",
             (
                 rid,
                 r.get("cid") or r["id"],
@@ -233,6 +312,8 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
                 X.sdb.json_col(r.get("tags")),
                 X.sdb.json_col(ex),
                 X.sdb.json_col(external[rid - 1][:40]),
+                X.sdb.json_col(sig),
+                X.sdb.json_col(fields),
             ),
         )
         keys = {((r.get("cid") or r["id"]).lower(), "cid")}  # the permalink
@@ -258,7 +339,7 @@ def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
     db.executemany(
         "INSERT INTO inl VALUES(?,?,?)", sorted((o, rel, s) for s, rel, o in edges)
     )
-    db.executemany("INSERT INTO related VALUES(?,?,?)", related_rows(edges))
+    db.executemany("INSERT INTO related VALUES(?,?,?,?,?,?)", related_rows(edges))
 
 
 # ---------------------------------------------------------------------- page layout (what the page prefetches)
@@ -381,6 +462,7 @@ def _cards(
 
 
 def bootstrap(db: sqlite3.Connection, built: str) -> dict[str, Any]:
+    """What the page reads before the database: classes as rowid ranges, counts, newest and top records."""
     classes = []
     for i, (key, label, default) in enumerate(CLASSES):
         lo, hi, n = db.execute(
@@ -447,11 +529,24 @@ def build(
         db.execute("COMMIT")
         db.executescript(INDEXES)
         db.execute("INSERT INTO fts(fts) VALUES('optimize')")
+        commit = str(man.get("source_commit") or "")
+        counts = dict(
+            db.execute("SELECT cls, count(*) FROM card GROUP BY cls ORDER BY cls")
+        )
         meta = {
             "built_at": str(man.get("built_at") or ""),
             "version": str(man.get("version") or ""),
+            "release": str(man.get("release") or ""),
+            "git_commit": commit,
+            "git_short": commit[:10],
+            "builder": BUILDER,
+            "web_schema": WEB_SCHEMA,
+            "schema_doc": SCHEMA_DOC,
             "snapshot_sha256": str(man.get("sha256") or ""),
             "records": str(len(records)),
+            "class_counts": json.dumps(
+                {key: counts.get(i, 0) for i, (key, _, _) in enumerate(CLASSES)}
+            ),
         }
         db.executemany("INSERT INTO meta VALUES(?,?)", sorted(meta.items()))
         db.execute("ANALYZE")
@@ -460,6 +555,11 @@ def build(
         db.close()
         boot.update(
             version=meta["version"],
+            release=meta["release"],
+            git_commit=meta["git_commit"],
+            builder=BUILDER,
+            web_schema=WEB_SCHEMA,
+            schema_doc=SCHEMA_DOC,
             db=DB_NAME,
             page_size=page_size,
             bytes=tmp.stat().st_size,

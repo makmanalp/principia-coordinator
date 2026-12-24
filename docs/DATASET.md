@@ -30,6 +30,8 @@ interleave, and which parts of the literature a project actually leans on. Each 
 - **GitHub releases:** dated releases `index-<date>` (never overwritten; see [Versions and releases](#versions-and-releases)) and the moving
   pointer [`index-latest`](https://github.com/makmanalp/principia-coordinator/releases/tag/index-latest): `unified_public.jsonl.gz` (one JSON
   record per line, about 12 MB) plus a manifest (per-source counts, licences, sha256). Without the repo, build a SQLite: see [SQLite](#sqlite).
+- **Search page's database:** the read-optimised `unified_public.sqlite` at the dataset root (what the Farmhand search page reads) has its
+  schema, query examples and agent notes in [llms.txt](https://makmanalp.github.io/principia-coordinator/llms.txt).
 - **In a clone of the repo:** the first `./p lit local` downloads and imports it (see [LIT-SEARCH.md](LIT-SEARCH.md#fresh-clone-the-public-snapshot)).
 
 The snapshot holds the part of the index we may redistribute: metadata for every source, text only where the licence allows.

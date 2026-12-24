@@ -1,0 +1,10 @@
+local formula, p in {2,5,7}: (5514, 1151, 0)
+local formula, p = 3, integer centres: (1840, 375, 0)
+  mismatch {'p': 3, 'm': 1, 'n': 2, 'A': (21, 11), 'B': (12, 65), 'X': (18, 10), 'direct': 0, 'formula': -1}
+  mismatch {'p': 3, 'm': 3, 'n': 3, 'A': (-5, 129), 'B': (-9, 127), 'X': (-11, -6), 'direct': 0, 'formula': -3}
+  mismatch {'p': 3, 'm': 3, 'n': 3, 'A': (139, -101), 'B': (-2, 10), 'X': (-143, 121), 'direct': 3, 'formula': 0}
+BROKEN: p = 3, centre A + (1/3, 0): (1839, 352, 1401)
+anton global gcd, orders (1,1): (1989, 0)
+  stats (nontrivial odd part, 2-part above T_u): {'odd>1': 289, 'v2>Tu': 1297}
+anton global, my reading for orders (m,n): (1197, 0)
+python3 -I twocentre.py 6000  54.83s user 0.11s system 99% cpu 54.966 total

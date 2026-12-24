@@ -102,7 +102,7 @@ TABLE_LICENCES = {
     "concepts": dict(licence="this repo (CC0 for the labels; sources cited per row)", content="concept id, label, aliases, status, links to papers and Lean names, ROSETTA project terms"),
 }
 RECORD_KEYS = ("id", "cid", "source", "kind", "subkind", "trust", "status", "title", "text", "url", "date", "authors", "tags",
-               "links", "ids", "signals", "quality", "extra", "parent", "stub")
+               "links", "ids", "signals", "quality", "extra", "parent", "stub", "lead")
 EXTRA_OK = {"stub_note", "doi", "openalex", "arxiv", "zenodo", "isbn", "cited_by_count", "cited_by_corpus", "mentioned_by_notes", "oa", "n_statements", "has_fulltext", "hop",
             "label", "chapter", "formal_status", "lean_name", "module", "core_or_frontier", "decl_type", "line", "repo",
             "aac_kind", "project", "parts", "lab", "verdict", "lean", "repo_url", "badges", "formalisation_status",
@@ -115,6 +115,24 @@ FRINGE_EXTRA = frozenset({"tier", "fringe_of", "fringe_reason", "doi", "arxiv", 
 TIER_KEYS = frozenset({"tier", "fringe_of", "fringe_reason"})
 REVIEW_OK = {"stacks", "aac", "sc"}  # signals.review is our own wording there; md's is the site's status text
 NOTE_TITLE_MAX = 120
+LEAD_MAX = 300  # a note's lead: its first one or two sentences, at most this long (user, 24 Dec); nothing more of the body
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
+
+
+def note_lead(body):
+    """The first one or two sentences of a note body, whitespace collapsed, at most LEAD_MAX characters, cut at a sentence
+    or word boundary, with an ellipsis when anything of the body is left out."""
+    text = " ".join((body or "").split())
+    if not text:
+        return ""
+    sentences = _SENTENCE_END.split(text)
+    lead = sentences[0]
+    if len(sentences) > 1 and len(lead) + 1 + len(sentences[1]) <= LEAD_MAX - 2:
+        lead += " " + sentences[1]
+    if len(lead) > LEAD_MAX - 2:
+        head = lead[:LEAD_MAX - 1]
+        lead = (head.rsplit(" ", 1)[0] if " " in head else lead[:LEAD_MAX - 2]).rstrip(" ,;:")
+    return lead if len(lead) == len(text) else lead + " \u2026"
 EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
 # work/ paths that tools/pubsync.sh keeps out of the public repo (fnmatch on the path under work/; keep in step)
 WORK_PRIVATE = ("data/*", "kg/raw/*", "*strategy*", "*memo*", "anton-platform-suggestions.md", "ultra-decision.md",
@@ -324,6 +342,7 @@ def public_record(row, links, key_terms=None, cidmap=None):
     if "review" in sig and src not in REVIEW_OK:
         sig.pop("review")
     text = row["text"] or ""
+    lead = note_lead(text) if src == "notes" and row["subkind"] == "note" else ""
     if src not in TEXT_OK or (src == "corpus" and kind != "work"):
         text = ""
     title = row["title"] or ""
@@ -335,7 +354,8 @@ def public_record(row, links, key_terms=None, cidmap=None):
            "tags": json.loads(row["tags"] or "[]"),
            "links": sorted({(rel, dst) for rel, dst in links if not (rel == "mentions" and dst.startswith("email:"))}),
            "ids": idents.exportable(json.loads(row["ids"] or "{}")), "signals": sig, "quality": row["quality"],
-           "extra": extra, "parent": row["parent"] and ((cidmap or {}).get(row["parent"]) or row["parent"])}
+           "extra": extra, "parent": row["parent"] and ((cidmap or {}).get(row["parent"]) or row["parent"]),
+           "lead": _redact(lead)}
     rec["links"] = [{"rel": r, "target": t} for r, t in sorted({(r, public_target(t, cidmap)) for r, t in rec["links"]})]
     if src in ("parts", "missing"):
         rec["stub"] = True  # every exported part is thin, whatever the local record holds (principia/partstubs.py)
@@ -570,6 +590,12 @@ def scan(path):
                     bad.append(f"{where}: fringe record outside its whitelist (work, extra.tier=fringe, {sorted(FRINGE_EXTRA)})")
             elif set(ex) & TIER_KEYS:
                 bad.append(f"{where}: tier keys on a non-fringe record")
+            if "lead" in r and (src != "notes" or r.get("subkind") != "note"):
+                bad.append(f"{where}: a lead on a record that is not a note")
+            if len(r.get("lead") or "") > LEAD_MAX:
+                bad.append(f"{where}: note lead longer than {LEAD_MAX}")
+            if src == "notes" and r.get("text"):
+                bad.append(f"{where}: note body text (only a lead may ship)")
             if src == "notes" and len(r.get("title") or "") > NOTE_TITLE_MAX:
                 bad.append(f"{where}: note title longer than {NOTE_TITLE_MAX}")
             bk = set(r.get("extra") or {}) - EXTRA_OK

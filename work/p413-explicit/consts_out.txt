@@ -1,0 +1,22 @@
+sec4 total count <= 12 d^3 sqrt L failures: [] 0
+sec4 discard <= 3 d^3 Q failures: [] 0
+sec3 d=5: all ok
+sec3 d=6: all ok
+sec3 d=10: all ok
+sec3 d=40: all ok
+sec3 d=100: all ok
+rate exponent: d^3/sqrt(L) ~ (log K)^{3/12} / (log K)^{(1-4/12)/2} = (log K)^{-1/12}
+sec1 onset delta=0.5 E<=1.0: log2 K >= 3.388e+77
+sec1 onset delta=0.5 E<=0.25: log2 K >= 5.684e+84
+sec1 onset delta=0.5 E<=0.01: log2 K >= 3.388e+101
+sec1 onset delta=0.1 E<=1.0: log2 K >= 5.294e+81
+sec1 onset delta=0.1 E<=0.25: log2 K >= 8.881e+88
+sec1 onset delta=0.1 E<=0.01: log2 K >= 5.294e+105
+sec5 fixed eps=0.24: {'d': 17, 'L': 150859806250000, 'E': 0.1152, 'E<eps/2': True, 'log2 B': 151199542533675000000, 'onset log2 K >= 4 log2 B': 604798170134700000000, 'L <= log2 K': True}
+sec5 fixed eps=0.1: {'d': 40, 'L': 147456000000000000, 'E': 0.048, 'E<eps/2': True, 'log2 B': 4529848320000000000000000, 'onset log2 K >= 4 log2 B': 18119393280000000000000000, 'L <= log2 K': True}
+sec5 fixed eps=0.05: {'d': 80, 'L': 37748736000000000000, 'E': 0.024, 'E<eps/2': True, 'log2 B': 18554258718720000000000000000, 'onset log2 K >= 4 log2 B': 74217034874880000000000000000, 'L <= log2 K': True}
+sec5 fixed eps=0.01: {'d': 400, 'L': 14745600000000000000000000, 'E': 0.0048, 'E<eps/2': True, 'log2 B': 4529848320000000000000000000000000000, 'onset log2 K >= 4 log2 B': 18119393280000000000000000000000000000, 'L <= log2 K': True}
+sec6 eps=0.5 exceptions<=0.01H: {'c': 3970502.401107696, 'onset log2 K': 2.4214869991222236e+26, 'R exponent': 6.510416666666667e-10, 'R^{10d^4} exponent': 0.016666666666666666}
+sec6 eps=0.5 exceptions<=0.00012H: {'c': 3970502.401107696, 'onset log2 K': 1.6815881938348776e+30, 'R exponent': 6.510416666666667e-10, 'R^{10d^4} exponent': 0.016666666666666666}
+sec6 eps=0.05 exceptions<=0.01H: {'c': 3970502.401107696, 'onset log2 K': 2.4214869991222234e+27, 'R exponent': 6.510416666666667e-11, 'R^{10d^4} exponent': 0.0016666666666666668}
+sec6 eps=0.05 exceptions<=0.00012H: {'c': 3970502.401107696, 'onset log2 K': 1.6815881938348775e+31, 'R exponent': 6.510416666666667e-11, 'R^{10d^4} exponent': 0.0016666666666666668}

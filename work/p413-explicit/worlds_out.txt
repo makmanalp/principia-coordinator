@@ -1,0 +1,6 @@
+3x-1 cycle from 5: K=2 pairs=2 identity violations=0 example=None
+3x-1 cycle from 17: K=7 pairs=42 identity violations=0 example=None
+3x+5 cycle from 19: K=3 pairs=6 identity violations=0 example=None
+3x+5 cycle from 23: K=3 pairs=6 identity violations=0 example=None
+3x+5 cycle from 187: K=17 pairs=272 identity violations=0 example=None
+3x+5 cycle from 347: K=17 pairs=272 identity violations=0 example=None

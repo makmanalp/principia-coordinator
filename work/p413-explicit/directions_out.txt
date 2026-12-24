@@ -1,0 +1,49 @@
+(a) section 7 replication, quadratics: roots mod 81, classes mod 9: {0: 252234, 1: 5832, 2: 253692}
+    cubics: roots mod 27, classes mod 3: {0: 143856, 1: 293544, 2: 34992, 3: 52488}
+    planted k=2, roots mod 3^6, classes mod 3^3 (Q=3): {0: 215, 1: 23, 2: 2138}
+    planted k=3, roots mod 3^6, classes mod 3^2 (Q=2): {0: 20, 1: 236, 2: 102, 3: 696}
+    planted k=4, roots mod 3^4, classes mod 3 (Q=1): {0: 79, 1: 263, 2: 962, 3: 1044, 4: 220}
+    BROKEN modulus 3^{k(Q-1)}: k=2,Q=2, roots mod 9, classes mod 9: {0: 306, 2: 324, 3: 72}
+    BROKEN k=3,Q=2, roots mod 3^3 (< 3^{k(Q-1)+1}=81), classes mod 9: {0: 143856, 1: 291600, 2: 17496, 3: 71928}
+(b) collinearity: noncollinear triples 94236
+    W: max class agreement v3 | lemma bound 3W | broken width-Q bound W
+      8:   0   ok=True   broken_ok=True
+      9:   1   ok=True   broken_ok=True
+     10:   1   ok=True   broken_ok=True
+     11:   1   ok=True   broken_ok=True
+     12:   1   ok=True   broken_ok=True
+     13:   2   ok=True   broken_ok=True
+     14:   2   ok=True   broken_ok=True
+     15:   2   ok=True   broken_ok=True
+     16:   3   ok=True   broken_ok=True
+     17:   2   ok=True   broken_ok=True
+     18:   2   ok=True   broken_ok=True
+     19:   2   ok=True   broken_ok=True
+     20:   2   ok=True   broken_ok=True
+     21:   3   ok=True   broken_ok=True
+     22:   3   ok=True   broken_ok=True
+     23:   3   ok=True   broken_ok=True
+     24:   3   ok=True   broken_ok=True
+     25:   3   ok=True   broken_ok=True
+     26:   4   ok=True   broken_ok=True
+     27:   5   ok=True   broken_ok=True
+     28:   3   ok=True   broken_ok=True
+     29:   3   ok=True   broken_ok=True
+     30:   3   ok=True   broken_ok=True
+     31:   4   ok=True   broken_ok=True
+     32:   3   ok=True   broken_ok=True
+     33:   5   ok=True   broken_ok=True
+     34:   4   ok=True   broken_ok=True
+     35:   3   ok=True   broken_ok=True
+     36:   3   ok=True   broken_ok=True
+     37:   4   ok=True   broken_ok=True
+     38:   4   ok=True   broken_ok=True
+     39:   5   ok=True   broken_ok=True
+     40:   4   ok=True   broken_ok=True
+     41:   4   ok=True   broken_ok=True
+     42:   2   ok=True   broken_ok=True
+     43:   1   ok=True   broken_ok=True
+     44:   1   ok=True   broken_ok=True
+     45:   0   ok=True   broken_ok=True
+     46:   0   ok=True   broken_ok=True
+python3 -I directions.py  50.56s user 0.10s system 99% cpu 50.660 total

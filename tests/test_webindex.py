@@ -72,6 +72,8 @@ def snapshot(folder, records):
     man = {
         "built_at": "2026-12-24T00:00:00Z",
         "version": "3.2026-12-24",
+        "release": "index-2026-12-24",
+        "source_commit": "abcdef1234567890",
         "sha256": unified_export.sha256_file(str(p)),
     }
     unified_export.manifest_path(p).write_text(json.dumps(man))
@@ -133,11 +135,22 @@ def _check_columns(db, d, boot):
             "pr",
             "snip",
         ],
-        "detail": ["rid", "cid", "body", "authors", "ids", "tags", "extra", "external"],
+        "detail": [
+            "rid",
+            "cid",
+            "body",
+            "authors",
+            "ids",
+            "tags",
+            "extra",
+            "external",
+            "signals",
+            "fields",
+        ],
         "ids": ["value", "scheme", "rid"],
         "outl": ["rid", "rel", "other"],
         "inl": ["rid", "rel", "other"],
-        "related": ["rid", "n", "other"],
+        "related": ["rid", "n", "other", "w", "via", "ex"],
     }
     dump = "\n".join(db.iterdump()) + (d / "a" / webindex.BOOTSTRAP).read_text()
     assert "triaged" not in dump
@@ -194,9 +207,10 @@ def _check_search(db, d, boot):
     assert db.execute(
         "SELECT other FROM inl WHERE rid=? AND rel='mentions'", (rid["corpus"],)
     ).fetchall() == [(rid["notes"],)]
+    # related says why: co-mentioned by one record (the note, 2 resolved targets), weight 1/ln(1+2)
     assert db.execute(
-        "SELECT n, other FROM related WHERE rid=?", (rid["corpus"],)
-    ).fetchall() == [(0, rid["stacks"])]
+        "SELECT n, other, w, via, ex FROM related WHERE rid=?", (rid["corpus"],)
+    ).fetchall() == [(0, rid["stacks"], 0.9102, 1, rid["notes"])]
     external = json.loads(
         db.execute(
             "SELECT external FROM detail WHERE rid=?", (rid["notes"],)
@@ -206,6 +220,65 @@ def _check_search(db, d, boot):
     assert [c["source"] for c in boot["top"]] == ["corpus"] and boot["newest"][0][
         "source"
     ] == "notes"
+
+
+def test_meta_and_bootstrap_carry_the_build(built):
+    """24 Dec (Farmhand feedback): the database says what built it, from which commit and release, and where its schema is."""
+    d, boot = built
+    with contextlib.closing(sqlite3.connect(d / "a" / webindex.DB_NAME)) as db:
+        meta = dict(db.execute("SELECT k, v FROM meta"))
+    assert meta["built_at"] == "2026-12-24T00:00:00Z" and meta["version"] == "3.2026-12-24"
+    assert meta["release"] == "index-2026-12-24" and meta["git_short"] == "abcdef1234"
+    assert meta["builder"] == webindex.BUILDER and meta["schema_doc"].endswith("/llms.txt")
+    assert json.loads(meta["class_counts"]) == {
+        "papers": 1,
+        "notes": 1,
+        "conjectures": 0,
+        "atlas": 0,
+        "statements": 0,
+        "lean": 1,
+        "project": 0,
+    }
+    assert boot["release"] == "index-2026-12-24" and boot["git_commit"].startswith(
+        "abcdef1234"
+    )
+
+
+def test_every_record_gets_a_link_and_a_clean_title():
+    """24 Dec: notes (no url in the snapshot), Stacks Lean declarations and repo files showed no link at all, and corpus
+    papers had their authors and venue folded into the title."""
+    note = webindex.view({**NOTE, "lead": "First sentence. \u2026"})
+    assert note["url"].endswith("/notes?note=n-0123456789")
+    assert note["text"] == "First sentence. \u2026"  # the lead is a note's only text
+    decl = {
+        "id": "stacks:lean:Foo.bar",
+        "source": "stacks",
+        "kind": "formal",
+        "extra": {
+            "core_or_frontier": "Frontier",
+            "module": "AlgebraicGeometry.Stacks.Inertia",
+            "line": 408,
+            "repo": "AxiomMath/Stacks",
+        },
+    }
+    assert webindex.public_url(decl) == (
+        "https://github.com/AxiomMath/Stacks/blob/main/StacksFrontier/AlgebraicGeometry/Stacks/Inertia.lean#L408"
+    )
+    memo = {"id": "work:x/NOTE.md", "source": "work", "url": "work/x/NOTE.md"}
+    assert webindex.public_url(memo).endswith("/principia-coordinator/blob/main/work/x/NOTE.md")
+    bare = {"id": "corpus:W9", "source": "corpus", "ids": {"openalex": ["W9"]}}
+    assert webindex.public_url(bare) == "https://openalex.org/W9"
+    cited = webindex.view(
+        {
+            "id": "corpus:W7",
+            "source": "corpus",
+            "title": "Benjamin Frohman (2026) Finite-Prefix Terras Bounds in Lean 4. Zenodo (CERN)",
+        }
+    )
+    assert cited["authors"] == ["Benjamin Frohman"]
+    assert cited["title"] == "Finite-Prefix Terras Bounds in Lean 4"
+    assert cited["extra"]["venue"] == "Zenodo (CERN)"
+    assert webindex.view(PAPER)["title"] == PAPER["title"]  # a plain title stays
 
 
 # ---------------------------------------------------------------------- range server
@@ -252,8 +325,17 @@ def test_query_js_folds_like_the_index(tmp_path):
         f"const words = {json.dumps(words)};\n"
         "console.log(JSON.stringify({canon: words.map(q.canon),\n"
         "  terms: q.terms('Terras AND (\"parity vector\") NEAR* title:x'),\n"
-        "  ids: ['10.4064/aa-30', 'https://arxiv.org/abs/2103.04561v2', 'odd_reaches_one', 'PhaseSwitch', 'Terras'].map(q.idKeys),\n"
-        "  range: q.rangeSql([{key:'a',lo:1,hi:5,n:5},{key:'b',lo:6,hi:-1,n:0}], new Set(['a','b']))}));\n"
+        "  match: [q.matchExpr('Terras \"parity vector\" -lean'), q.matchExpr('Krasikov OR Lagarias density'),\n"
+        "          q.matchExpr('title:cycl* author:Eliahou'), q.matchExpr('a b', 'OR'), q.matchExpr('NEAR(a b) \"x\" OR'),\n"
+        "          q.matchExpr('-only'), q.matchExpr('doi:10.1/x'), q.matchExpr('year:1976')],\n"
+        "  filters: [q.filterSql('Lean year:2026.. kind:preprint'), q.filterSql(\"x source:corpus,fringe year:..1980 source:a'b\")],\n"
+        "  words: q.highlightWords('title:cycl* \"parity vector\" -lean'),\n"
+        "  ids: ['10.4064/aa-30', 'https://arxiv.org/abs/2103.04561v2', 'odd_reaches_one', 'PhaseSwitch', 'Terras', 'author:Lagarias'].map(q.idKeys),\n"
+        "  range: q.rangeSql([{key:'a',lo:1,hi:5,n:5},{key:'b',lo:6,hi:-1,n:0}], new Set(['a','b'])),\n"
+        "  cls: q.classCase([{key:'a',lo:1,hi:5,n:5},{key:'b',lo:6,hi:-1,n:0}], 'fts.rowid'),\n"
+        "  state: [q.writeState(q.readState('?q=a+b&c=papers,atlas&r=openalex%3AW1&adv=1&sql=SELECT+1', ['papers']), ['papers']),\n"
+        "          q.writeState(q.readState('', ['papers']), ['papers']), q.writeState(q.readState('?q=x&c=papers', ['papers']), ['papers']),\n"
+        "          q.writeState(q.readState('?v=almanac&db=%2Fout%2Fx.sqlite&c=', ['papers']), ['papers'])]}));\n"
     )
     r = subprocess.run(
         ["node", str(tmp_path / "t.mjs")],
@@ -266,22 +348,40 @@ def test_query_js_folds_like_the_index(tmp_path):
     assert [" ".join(c.split()) for c in out["canon"]] == [
         " ".join(textfold.canon(w).split()) for w in words
     ]
-    # every operator of FTS5 arrives as a quoted string; bare punctuation is dropped
-    assert out["terms"] == [
-        '"terras"',
-        '"and"',
-        '"parity vector"',
-        '"near*"',
-        '"title:x"',
+    # 24 Dec: the query language. User text reaches FTS5 only inside quoted strings; operators come from the parser.
+    assert out["terms"] == ['"terras"', '"parity vector"', '"near" *', 'title : "x"']
+    assert out["match"] == [
+        '("terras" AND "parity vector") NOT "lean"',
+        '("krasikov" OR "lagarias") AND "density"',
+        'title : "cycl" * AND names : "eliahou"',
+        '"a" OR "b"',
+        '"near" AND "a" AND "b" AND "x"',  # NEAR( and a dangling OR are words, not operators
+        "",  # nothing positive: no FTS query at all
+        '"doi:10.1/x"',  # an unknown field is part of the word
+        "",  # a filter alone
     ]
+    assert out["filters"] == [
+        "substr(c.date, 1, 4) BETWEEN '2026' AND '9999' AND (c.subkind IN ('preprint') OR c.kind IN ('preprint') OR c.trust IN ('preprint'))",
+        "substr(c.date, 1, 4) BETWEEN '0000' AND '1980' AND c.source IN ('corpus', 'fringe')",  # a'b is refused
+    ]
+    assert out["words"] == ["cycl*", "parity", "vector"]
     assert out["ids"] == [
         ["10.4064/aa-30"],
         ["2103.04561"],
         ["odd_reaches_one"],
         ["phaseswitch"],
         [],
+        [],  # a field query is not an id
     ]
     assert out["range"] == "(rowid BETWEEN 1 AND 5)"
+    assert out["cls"] == "CASE WHEN fts.rowid BETWEEN 1 AND 5 THEN 'a' END"
+    # every view is a copy-pasteable URL: state -> query string -> state is the identity, defaults left out
+    assert out["state"] == [
+        "?q=a+b&c=papers%2Catlas&r=openalex%3AW1&adv=1&sql=SELECT+1",
+        "",
+        "?q=x",
+        "?c=&v=almanac&db=%2Fout%2Fx.sqlite",
+    ]
 
 
 def test_hf_stage_puts_the_web_database_at_the_dataset_root(tmp_path, monkeypatch):

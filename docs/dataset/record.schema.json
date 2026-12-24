@@ -604,6 +604,10 @@
   "stub": {
    "type": "boolean",
    "description": "true on a thin record: metadata only, no content text. Every `parts` and `missing` record is a stub (`missing`: a paper the project cites or names but does not hold; ids and OpenAlex metadata only, status `missing` or `missing-closed`; replaced by the full record once the paper is in the index). Every `parts` record is a stub (Principia harness parts: lean-…, m-…, think-…); the full goal text stays in local indexes"
+  },
+  "lead": {
+   "type": "string",
+   "description": "notes only (scan() enforces it): the first one or two sentences of the note body, at most 300 characters, with an ellipsis when cut (the body itself is not included; follow the note's link to Principia)"
   }
  },
  "allOf": [

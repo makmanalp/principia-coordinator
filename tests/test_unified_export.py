@@ -31,7 +31,7 @@ def _recs(work):
                   text="docstring quoting the statement", links=[("formalizes", "stacks:01ZM")],
                   extra={"lean_name": "Limits.descend", "core_or_frontier": "Core"})
     note = record("notes", "n-0123456789", "internal", "note", trust="unreviewed", title="T" * 300,
-                  text="The body of the note: never exported.", authors=["anton"], local_only=True,
+                  text="Parity vectors repeat. The lead is two sentences. The rest of the note: never exported.", authors=["anton"], local_only=True,
                   extra={"channel": "findings", "key_terms": ["stopping time", "parity vector"]})
     note["ids"] = {"principia": ["n-0123456789"]}
     note["mentions"] = {"doi": ["10.1080/00029890.1985.11971528"]}
@@ -93,6 +93,7 @@ def test_field_policy(env):
     assert "text" not in recs["stacks:lean:Limits.descend"]
     note = recs["notes:n-0123456789"]
     assert "text" not in note and "never exported" not in raw                     # note bodies
+    assert note["lead"] == "Parity vectors repeat. The lead is two sentences. \u2026"  # only the lead (24 Dec)
     assert len(note["title"]) <= X.NOTE_TITLE_MAX and note["authors"] == ["anton"]
     assert note["extra"]["key_terms"] == ["stopping time", "parity vector"] and note["extra"]["channel"] == "findings"
     assert "text" not in recs["md:some-result"] and "status_text" not in recs["md:some-result"].get("extra", {})
@@ -116,6 +117,36 @@ def test_scan_flags_forbidden_content(tmp_path):
     for frag in ("notes:n-1: text", "stacks:01ZM: text", "extracted statement", "email-like", "unexpected fields",
                  "private work file"):
         assert frag in probs, frag
+
+
+def test_note_lead_is_cut_at_a_boundary():
+    """24 Dec: notes ship a lead of their first one or two sentences, at most 300 characters, and nothing more."""
+    assert X.note_lead("One. Two.") == "One. Two."
+    assert X.note_lead("One.  Two.\n\nThree.") == "One. Two. \u2026"
+    long = "word " * 200
+    lead = X.note_lead(long)
+    assert len(lead) <= X.LEAD_MAX and lead.endswith("word \u2026") and "wor \u2026" not in lead
+    assert X.note_lead("x" * 400) == "x" * 298 + " \u2026"  # one unbroken word: cut inside it
+    first = "A" * 200 + ". " + "B" * 150 + "."
+    assert X.note_lead(first) == "A" * 200 + ". \u2026"  # the second sentence would pass the cap: dropped whole
+    assert X.note_lead("") == ""
+
+
+def test_scan_refuses_a_long_lead_or_a_note_body(tmp_path):
+    bad = tmp_path / "bad.jsonl.gz"
+    note = {"source": "notes", "kind": "internal", "subkind": "note"}
+    rows = [{"id": "notes:n-1", **note, "lead": "x" * 301},
+            {"id": "notes:n-2", **note, "lead": "ok", "text": "the whole body"},
+            {"id": "corpus:W1", "source": "corpus", "kind": "work", "lead": "not a note"},
+            {"id": "notes:n-3", **note, "lead": "fine " * 50}]
+    with gzip.open(bad, "wt") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows)
+    probs = X.scan(bad)
+    joined = " | ".join(probs)
+    assert "notes:n-1: note lead longer than 300" in joined
+    assert "notes:n-2: note body text" in joined
+    assert "corpus:W1: a lead on a record that is not a note" in joined
+    assert not [p for p in probs if "notes:n-3" in p]
 
 
 def test_work_excludes_mirror_pubsync():

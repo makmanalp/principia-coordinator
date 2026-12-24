@@ -477,7 +477,8 @@ from local sources is never touched automatically.
 `site/` is a static page over the full public index with no backend: SQLite-in-WebAssembly reads
 `unified_public.sqlite` with HTTP range requests (a typical query: a few to ~20 requests, under 250 kB; very common words
 ~1.3 MB). `./p lit index --export-web OUTDIR` builds the database and `bootstrap.json` from the public snapshot only
-(`principia/webindex.py`). Local testing, the database URL setting and measurements: [site/README.md](../site/README.md).
+(`principia/webindex.py`). Local testing, the database URL setting and measurements: [site/README.md](../site/README.md);
+schema, search syntax, URL parameters and example SQL: [site/llms.txt](../site/llms.txt).
 
 ## Worktrees: one data root
 

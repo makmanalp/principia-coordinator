@@ -52,6 +52,8 @@ traps before every landing. Each entry cost someone a failed check.
 - For a `(2:ℤ)^(a+b) = …` goal, `rw [h]; ring` is safer than `rw [pow_add]`, which can rewrite the wrong power (Pandoro228, 20 Dec).
 - Small exponential Diophantine cases (2^t − 3^a = c) land cheaply as `decide +kernel` residue tables over ZMod m (e.g. 128, 17, 3); see SiblingSharpClockFive.lean (Pandoro228).
 
+- `Finset.prod_lt_prod_of_nonempty` and `Finset.prod_le_prod` on ℤ resolve to their ordered-monoid forms (`MulLeftMono` etc.), which ℤ doesn't satisfy for products, so elaboration fails. Prove the product inequality by a short `Finset.induction_on` instead (Duet Fugue, 24 Dec, TwoLevelCycleCount; failed checks 169780f2, 93d4afd3).
+
 ## omega / whnf timeouts (the top failure cause)
 
 - DEFAULT for big-coefficient arithmetic (constants like 3^18, 2^24): design the proof from the start as
