@@ -189,6 +189,47 @@ theorem cycle_data_of_periodic {n p : ℕ} (hn : 0 < n) (hp : 0 < p) (hper : col
 
 /-! ### `K ∣ S` is impossible -/
 
+theorem prod_mono {f g : ℕ → ℕ} (h : ∀ i, f i ≤ g i) (n : ℕ) :
+    ∏ i ∈ range n, f i ≤ ∏ i ∈ range n, g i := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [prod_range_succ, prod_range_succ]; exact Nat.mul_le_mul ih (h n)
+
+theorem prod_strict {f g : ℕ → ℕ} (h : ∀ i, f i ≤ g i) (hpos : ∀ i, 0 < f i) {j : ℕ}
+    (hlt : f j < g j) : ∀ n, j < n → ∏ i ∈ range n, f i < ∏ i ∈ range n, g i := by
+  intro n
+  induction n with
+  | zero => intro hj; omega
+  | succ n ih =>
+    intro hj
+    rw [prod_range_succ, prod_range_succ]
+    have hF : 0 < ∏ i ∈ range n, f i := prod_pos fun i _ => hpos i
+    have hM := prod_mono h n
+    rcases Nat.lt_or_ge j n with hjn | hjn
+    · have hI := ih hjn
+      have := hpos n
+      have := h n
+      nlinarith
+    · have hjn' : j = n := by omega
+      subst hjn'
+      nlinarith
+
+/-- Bézout: some `w` has `w S ≡ gcd(S, K) (mod K)`. -/
+theorem exists_w {S K : ℕ} (hK : 0 < K) (hgK : Nat.gcd S K < K) :
+    ∃ w, w * S % K = Nat.gcd S K := by
+  have hKz : (K : ℤ) ≠ 0 := by exact_mod_cast hK.ne'
+  set a : ℤ := Nat.gcdA S K % K with ha
+  have ha0 : 0 ≤ a := Int.emod_nonneg _ hKz
+  refine ⟨a.toNat, ?_⟩
+  have hB := Nat.gcd_eq_gcd_ab S K
+  have hlin : Nat.gcdA S K * (S : ℤ) = (Nat.gcd S K : ℤ) + K * (-Nat.gcdB S K) := by
+    linarith
+  have key : ((a.toNat * S : ℕ) : ℤ) % K = ((Nat.gcd S K : ℕ) : ℤ) := by
+    rw [Nat.cast_mul, Int.toNat_of_nonneg ha0, ha, Int.mul_emod, Int.emod_emod, ← Int.mul_emod,
+      hlin, Int.add_mul_emod_self_left]
+    exact Int.emod_eq_of_lt (by positivity) (by exact_mod_cast hgK)
+  exact_mod_cast key
+
 /-- A cycle of `K ≥ 2` distinct odd points has `¬ K ∣ S`. -/
 theorem not_dvd {K S : ℕ} {x e : ℕ → ℕ} (hK : 2 ≤ K) (hx : ∀ i, x (i + K) = x i)
     (hodd : ∀ i, x i % 2 = 1) (hinj : ∀ i j, x i = x j → i % K = j % K)
@@ -204,8 +245,7 @@ theorem not_dvd {K S : ℕ} {x e : ℕ → ℕ} (hK : 2 ≤ K) (hx : ∀ i, x (i
     rw [hP]
     calc 3 ^ K * P = ∏ i ∈ range K, (3 * x i) := by
           rw [prod_mul_distrib, prod_const, card_range]
-      _ ≤ ∏ i ∈ range K, (3 * x i + 1) :=
-          prod_le_prod (fun _ _ => Nat.zero_le _) (fun _ _ => by omega)
+      _ ≤ ∏ i ∈ range K, (3 * x i + 1) := prod_mono (fun _ => by omega) K
   have h3S : 3 ^ K ≤ 2 ^ S := Nat.le_of_mul_le_mul_right hlow hP0
   have hSK : K < S := by
     by_contra hle
@@ -225,13 +265,12 @@ theorem not_dvd {K S : ℕ} {x e : ℕ → ℕ} (hK : 2 ≤ K) (hx : ∀ i, x (i
     have := hinj 0 1 h01
     rw [Nat.zero_mod, Nat.mod_eq_of_lt (by omega)] at this
     omega
-  have hbig : ∃ i ∈ range K, 3 * x i + 1 < 4 * x i := by
+  have hle4 : ∀ i, 3 * x i + 1 ≤ 4 * x i := fun i => by have := hpos i; omega
+  have hup : ∏ i ∈ range K, (3 * x i + 1) < ∏ i ∈ range K, (4 * x i) := by
     by_cases h0 : 2 ≤ x 0
-    · exact ⟨0, mem_range.2 (by omega), by omega⟩
+    · exact prod_strict hle4 (fun _ => by omega) (j := 0) (by omega) K (by omega)
     · have h1 : 2 ≤ x 1 := by have := hpos 0; have := hpos 1; omega
-      exact ⟨1, mem_range.2 (by omega), by omega⟩
-  have hup : ∏ i ∈ range K, (3 * x i + 1) < ∏ i ∈ range K, (4 * x i) :=
-    prod_lt_prod (fun i _ => by omega) (fun i _ => by have := hpos i; omega) hbig
+      exact prod_strict hle4 (fun _ => by omega) (j := 1) (by omega) K (by omega)
   have h4 : ∏ i ∈ range K, (4 * x i) = 4 ^ K * P := by
     rw [prod_mul_distrib, prod_const, card_range]
   have h4S : 4 ^ K ≤ 2 ^ S := by
@@ -299,8 +338,7 @@ theorem noNontrivialCycle_of_dense (hD : DenseLevelCycleFree) (hW : WideLevelCyc
         have h0 := Nat.gcd_dvd_left S K
         rwa [heq] at h0
       exact not_dvd hK hx hodd hinj hstep rfl hd
-  obtain ⟨w, hw⟩ := Nat.exists_mul_emod_eq_gcd hgK
-  have hwS : w * S % K = Nat.gcd S K := by rw [mul_comm]; exact hw
+  obtain ⟨w, hwS⟩ := exists_w (by omega) hgK
   have hB := MultiLevelUncond.multilevel_uncond_gcd hK hgK hwS hx1 hodd1 hinj1 hstep1 hh hhp he hLK
   apply hD K S L w x' e' h hK hgK hwS hx1 hodd1 hinj1 hstep1 hh hhp he hLK
   have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast (show 1 ≤ K by omega)
