@@ -1,0 +1,48 @@
+gbig s=9 K=3 a=[253, 235, 226] A=[1, 2, 5] V=4374 prodN=25 g=9 VN=109350
+   d=3: idx=109350 idx/VN=1 VN|idx=True idx|gVN=True
+   d=4: idx=109350 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=109350 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=6 K=5 a=[97, 127, 79, 157, 43] A=[1, 2, 7, 8, 10] V=67745819860992000 prodN=69020875 g=6 VN=4675875764398046208000000
+   d=5: idx=4675875764398046208000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=4675875764398046208000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=8: idx=4675875764398046208000000 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=10 K=2 a=[151, 91] A=[2, 6] V=60 prodN=55 g=60 VN=3300
+   d=2: idx=16500 idx/VN=5 VN|idx=True idx|gVN=True
+   d=3: idx=3300 idx/VN=1 VN|idx=True idx|gVN=True
+   d=5: idx=3300 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=4 K=2 a=[5, 85] A=[1, 5] V=80 prodN=23 g=80 VN=1840
+   d=2: idx=73600 idx/VN=40 VN|idx=True idx|gVN=True
+   d=3: idx=1840 idx/VN=1 VN|idx=True idx|gVN=True
+   d=5: idx=1840 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=10 K=5 a=[71, 141, 241, 11, 171] A=[4, 8, 9, 12, 13] V=71731296000000000000 prodN=49702712498725 g=10 VN=3565239982248942597600000000000000
+   d=5: idx=3565239982248942597600000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=3565239982248942597600000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=8: idx=3565239982248942597600000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=3 K=4 a=[67, 25, 76, 46] A=[1, 2, 5, 7] V=255047940 prodN=1175 g=3 VN=299681329500
+   d=4: idx=299681329500 idx/VN=1 VN|idx=True idx|gVN=True
+   d=5: idx=299681329500 idx/VN=1 VN|idx=True idx|gVN=True
+   d=7: idx=299681329500 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=10 K=3 a=[241, 281, 101] A=[2, 6, 8] V=1008000 prodN=12595 g=20 VN=12695760000
+   d=3: idx=12695760000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=4: idx=12695760000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=12695760000 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=9 K=5 a=[244, 199, 64, 91, 172] A=[1, 7, 8, 9, 10] V=8296650063665856000 prodN=9172986361 g=9 VN=76105057875996678749390016000
+   d=5: idx=76105057875996678749390016000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=76105057875996678749390016000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=8: idx=76105057875996678749390016000 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=3 K=5 a=[73, 79, 40, 43, 67] A=[2, 3, 6, 9, 12] V=1167299527680 prodN=61443791 g=3 VN=71723308213168634880
+   d=5: idx=71723308213168634880 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=71723308213168634880 idx/VN=1 VN|idx=True idx|gVN=True
+   d=8: idx=71723308213168634880 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=10 K=5 a=[171, 41, 251, 61, 271] A=[1, 6, 7, 8, 11] V=88187299200000000000 prodN=1754685625 g=10 VN=154740986213814000000000000000
+   d=5: idx=154740986213814000000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=154740986213814000000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=8: idx=154740986213814000000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=4 K=2 a=[93, 113] A=[5, 7] V=20 prodN=3451 g=20 VN=69020
+   d=2: idx=345100 idx/VN=5 VN|idx=True idx|gVN=True
+   d=3: idx=69020 idx/VN=1 VN|idx=True idx|gVN=True
+   d=5: idx=69020 idx/VN=1 VN|idx=True idx|gVN=True
+gbig s=10 K=5 a=[61, 171, 81, 11, 251] A=[4, 7, 9, 12, 13] V=68763340800000000000 prodN=23945841244325 g=10 VN=1646596042226216040960000000000000
+   d=5: idx=1646596042226216040960000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=6: idx=1646596042226216040960000000000000 idx/VN=1 VN|idx=True idx|gVN=True
+   d=8: idx=1646596042226216040960000000000000 idx/VN=1 VN|idx=True idx|gVN=True

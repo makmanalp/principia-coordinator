@@ -1,0 +1,105 @@
+K=2 VN=5 g=5
+   true                             d=2: idx/VN=5  chain True
+   true                             d=4: idx/VN=1  E_inf-formula True
+   drop 0 from A                    d=2: idx/VN=1  chain True
+   drop 0 from A                    d=4: idx/VN=1  E_inf-formula True
+   Z_1 r += 1                       d=2: idx/VN=13  chain False
+   Z_1 r += 1                       d=4: idx/VN=1  E_inf-formula True
+   Z_1 r += 1/2                     d=2: idx/VN=23  chain False
+   Z_1 r += 1/2                     d=4: idx/VN=1  E_inf-formula True
+   Z_1 r += 7/3                     d=2: idx/VN=17  chain False
+   Z_1 r += 7/3                     d=4: idx/VN=1  E_inf-formula True
+   Z_1 t += 1 (off ray)             d=2: idx/VN=38  chain False
+   Z_1 t += 1 (off ray)             d=4: idx/VN=2  E_inf-formula False
+   Z_K t += 1/3                     d=2: idx/VN=206  chain False
+   Z_K t += 1/3                     d=4: idx/VN=2  E_inf-formula False
+   centres A_1+1 (rho_1 doubled)    d=2: idx/VN=5  chain True
+   centres A_1+1 (rho_1 doubled)    d=4: idx/VN=1  E_inf-formula True
+   centres a_K+2 (B unchanged)      d=2: idx/VN=1  chain True
+   centres a_K+2 (B unchanged)      d=4: idx/VN=1  E_inf-formula True
+   B_K: a_K+2 (centres unchanged)   d=2: idx/VN=3  chain False
+   B_K: a_K+2 (centres unchanged)   d=4: idx/VN=3/5  E_inf-formula False
+K=3 VN=1320 g=1
+   true                             d=3: idx/VN=1  chain True
+   true                             d=5: idx/VN=1  E_inf-formula True
+   drop 0 from A                    d=3: idx/VN=1  chain True
+   drop 0 from A                    d=5: idx/VN=1  E_inf-formula True
+   Z_1 r += 1                       d=3: idx/VN=1  chain True
+   Z_1 r += 1                       d=5: idx/VN=1  E_inf-formula True
+   Z_1 r += 1/2                     d=3: idx/VN=1  chain True
+   Z_1 r += 1/2                     d=5: idx/VN=1  E_inf-formula True
+   Z_1 r += 7/3                     d=3: idx/VN=1  chain True
+   Z_1 r += 7/3                     d=5: idx/VN=1  E_inf-formula True
+   Z_1 t += 1 (off ray)             d=3: idx/VN=2  chain False
+   Z_1 t += 1 (off ray)             d=5: idx/VN=2  E_inf-formula False
+   Z_K t += 1/3                     d=3: idx/VN=2/11  chain False
+   Z_K t += 1/3                     d=5: idx/VN=2/11  E_inf-formula False
+   centres A_1+1 (rho_1 doubled)    d=3: idx/VN=1  chain True
+   centres A_1+1 (rho_1 doubled)    d=5: idx/VN=1  E_inf-formula True
+   centres a_K+2 (B unchanged)      d=3: idx/VN=5/11  chain False
+   centres a_K+2 (B unchanged)      d=5: idx/VN=1/11  E_inf-formula False
+   B_K: a_K+2 (centres unchanged)   d=3: idx/VN=25/132  chain False
+   B_K: a_K+2 (centres unchanged)   d=5: idx/VN=25/132  E_inf-formula False
+K=4 VN=232848000 g=1
+   true                             d=4: idx/VN=1  chain True
+   true                             d=6: idx/VN=1  E_inf-formula True
+   drop 0 from A                    d=4: idx/VN=1  chain True
+   drop 0 from A                    d=6: idx/VN=1  E_inf-formula True
+   Z_1 r += 1                       d=4: idx/VN=1  chain True
+   Z_1 r += 1                       d=6: idx/VN=1  E_inf-formula True
+   Z_1 r += 1/2                     d=4: idx/VN=1  chain True
+   Z_1 r += 1/2                     d=6: idx/VN=1  E_inf-formula True
+   Z_1 r += 7/3                     d=4: idx/VN=1  chain True
+   Z_1 r += 7/3                     d=6: idx/VN=1  E_inf-formula True
+   Z_1 t += 1 (off ray)             d=4: idx/VN=2  chain False
+   Z_1 t += 1 (off ray)             d=6: idx/VN=2  E_inf-formula False
+   Z_K t += 1/3                     d=4: idx/VN=2/49  chain False
+   Z_K t += 1/3                     d=6: idx/VN=2/49  E_inf-formula False
+   centres A_1+1 (rho_1 doubled)    d=4: idx/VN=1  chain True
+   centres A_1+1 (rho_1 doubled)    d=6: idx/VN=1  E_inf-formula True
+   centres a_K+2 (B unchanged)      d=4: idx/VN=1/7  chain False
+   centres a_K+2 (B unchanged)      d=6: idx/VN=1/7  E_inf-formula False
+   B_K: a_K+2 (centres unchanged)   d=4: idx/VN=187/6300  chain False
+   B_K: a_K+2 (centres unchanged)   d=6: idx/VN=187/6300  E_inf-formula False
+K=5 VN=28223887950720000 g=1
+   true                             d=5: idx/VN=1  chain True
+   true                             d=7: idx/VN=1  E_inf-formula True
+   drop 0 from A                    d=5: idx/VN=1  chain True
+   drop 0 from A                    d=7: idx/VN=1  E_inf-formula True
+   Z_1 r += 1                       d=5: idx/VN=1  chain True
+   Z_1 r += 1                       d=7: idx/VN=1  E_inf-formula True
+   Z_1 r += 1/2                     d=5: idx/VN=1  chain True
+   Z_1 r += 1/2                     d=7: idx/VN=1  E_inf-formula True
+   Z_1 r += 7/3                     d=5: idx/VN=1  chain True
+   Z_1 r += 7/3                     d=7: idx/VN=1  E_inf-formula True
+   Z_1 t += 1 (off ray)             d=5: idx/VN=2  chain False
+   Z_1 t += 1 (off ray)             d=7: idx/VN=2  E_inf-formula False
+   Z_K t += 1/3                     d=5: idx/VN=2/179  chain False
+   Z_K t += 1/3                     d=7: idx/VN=2/179  E_inf-formula False
+   centres A_1+1 (rho_1 doubled)    d=5: idx/VN=1  chain True
+   centres A_1+1 (rho_1 doubled)    d=7: idx/VN=1  E_inf-formula True
+   centres a_K+2 (B unchanged)      d=5: idx/VN=1/179  chain False
+   centres a_K+2 (B unchanged)      d=7: idx/VN=1/179  E_inf-formula False
+   B_K: a_K+2 (centres unchanged)   d=5: idx/VN=22400/3030291  chain False
+   B_K: a_K+2 (centres unchanged)   d=7: idx/VN=22400/3030291  E_inf-formula False
+K=6 VN=4581493259367551567040000000 g=1
+   true                             d=6: idx/VN=1  chain True
+   true                             d=8: idx/VN=1  E_inf-formula True
+   drop 0 from A                    d=6: idx/VN=1  chain True
+   drop 0 from A                    d=8: idx/VN=1  E_inf-formula True
+   Z_1 r += 1                       d=6: idx/VN=1  chain True
+   Z_1 r += 1                       d=8: idx/VN=1  E_inf-formula True
+   Z_1 r += 1/2                     d=6: idx/VN=1  chain True
+   Z_1 r += 1/2                     d=8: idx/VN=1  E_inf-formula True
+   Z_1 r += 7/3                     d=6: idx/VN=1  chain True
+   Z_1 r += 7/3                     d=8: idx/VN=1  E_inf-formula True
+   Z_1 t += 1 (off ray)             d=6: idx/VN=2  chain False
+   Z_1 t += 1 (off ray)             d=8: idx/VN=2  E_inf-formula False
+   Z_K t += 1/3                     d=6: idx/VN=2/601  chain False
+   Z_K t += 1/3                     d=8: idx/VN=2/601  E_inf-formula False
+   centres A_1+1 (rho_1 doubled)    d=6: idx/VN=1  chain True
+   centres A_1+1 (rho_1 doubled)    d=8: idx/VN=1  E_inf-formula True
+   centres a_K+2 (B unchanged)      d=6: idx/VN=1/601  chain False
+   centres a_K+2 (B unchanged)      d=8: idx/VN=1/601  E_inf-formula False
+   B_K: a_K+2 (centres unchanged)   d=6: idx/VN=167026109/81163397250  chain False
+   B_K: a_K+2 (centres unchanged)   d=8: idx/VN=167026109/81163397250  E_inf-formula False
