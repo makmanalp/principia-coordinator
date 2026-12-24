@@ -14,12 +14,22 @@ from collections.abc import Callable
 
 from mpmath import mp, mpf, log, sqrt, exp, findroot
 
-mp.dps = 50
-MARGIN = mpf(10) ** -30  # additive safety margin on every log-constant
+mp.dps = 30
+MARGIN = mpf(10) ** -20  # additive safety margin on every log-constant
 
-B: list[mpf] = [mpf(s) for s in ("0.704324", "0.552418", "0.447582", "0.109072", "0.038934", "0.054368")]
+B: list[mpf] = [
+    mpf(s)
+    for s in ("0.704324", "0.552418", "0.447582", "0.109072", "0.038934", "0.054368")
+]
 # Q_i(x) = c2 x^2 + c1 x + c0
-QC: list[tuple[int, int, int]] = [(0, 1, -3), (0, 1, -2), (0, 1, -4), (0, 5, -12), (17, -102, 144), (19, -108, 144)]
+QC: list[tuple[int, int, int]] = [
+    (0, 1, -3),
+    (0, 1, -2),
+    (0, 1, -4),
+    (0, 5, -12),
+    (17, -102, 144),
+    (19, -108, 144),
+]
 LOG12_7 = 7 * log(mpf(12))
 
 
@@ -50,7 +60,7 @@ def logF_upper(s: mpf, t: mpf) -> mpf:
     return sum(B[i] * log(us[i]) for i in range(6)) - log(s)
 
 
-def max_logF(lo: int, hi: int, rtol: mpf = mpf(10) ** -13) -> tuple[mpf, mpf]:
+def max_logF(lo: int, hi: int, rtol: mpf = mpf(10) ** -9) -> tuple[mpf, mpf]:  # noqa: B008
     """Rigorous upper bound a+ for max log F on [lo, hi] by branch and bound; also a lower value."""
     best_low = mpf("-inf")
     heap: list[tuple[float, str, str]] = []
@@ -145,7 +155,9 @@ class Consts:
         self.K = max(K_integral(2, 3), K_integral(3, 4))
         s = findroot(lambda s: phi(exp(s)) - 1, log(mpf("2.81")))
         self.r0 = exp(s)
-        self.b_plus = logG(self.r0) + MARGIN  # |c_n| <= 12^7 exp(b_plus n), valid for any r0
+        self.b_plus = (
+            logG(self.r0) + MARGIN
+        )  # |c_n| <= 12^7 exp(b_plus n), valid for any r0
         self.n0 = n0
         R = findroot(lambda r: phi(r) - 1 - mpf(8) / n0, mpf(3))
         self.R = R
@@ -179,7 +191,15 @@ def W(c: Consts, e: mpf, N: mpf) -> tuple[mpf, bool]:
     s = 1 + e + c.b_plus
     rho = -(c.a_plus + 1 + e)
     A = log(mpf(2)) + LOG12_7
-    C = log(mpf(10)) + LOG12_7 + log(c.K) - 27 * c.a_plus - (1 + e) + c.logE_R + c.logG_R
+    C = (
+        log(mpf(10))
+        + LOG12_7
+        + log(c.K)
+        - 27 * c.a_plus
+        - (1 + e)
+        + c.logE_R
+        + c.logG_R
+    )
     den = rho * N - C - log(N) - log(2 * N - 1)
     if den <= 0:
         return mpf("inf"), False
@@ -187,16 +207,18 @@ def W(c: Consts, e: mpf, N: mpf) -> tuple[mpf, bool]:
     return (A + s * N) / den, bool(dec)
 
 
-def sup_V_cert(c: Consts, N0: mpf, target: mpf, ratio: mpf = mpf("1.002")) -> bool:
-    """Certify V(N) <= target for every integer N >= N0: blocks [N_k, N_k*ratio] below NS with eta(N_k),
-    then one tail block [NS, oo) with eta = EPS19."""
+def sup_V_cert(c: Consts, N0: mpf, target: mpf, ratio: mpf = mpf("1.002")) -> bool:  # noqa: B008
+    """Certify V(N) <= target for every integer N >= N0. W_e(N_k) with e = eta(N_k - 1) bounds V on all of
+    [N_k, oo) (eta is non-increasing and V(N) uses psi(N) and psi(N-1)) when W_e is non-increasing; each block
+    [N_k, N_k*ratio) uses its own e, and the tail from max(N_k, NS + 2) uses e = EPS19."""
     Nk = mp.ceil(N0)
-    while Nk < NS:
-        w, dec = W(c, eta(Nk), Nk)
+    tail_start = mp.ceil(NS) + 2
+    while Nk < tail_start:
+        w, dec = W(c, eta(Nk - 1), Nk)
         if not (dec and w <= target):
             return False
         Nk = mp.ceil(Nk * ratio)
-    w, dec = W(c, EPS19, max(Nk, mp.ceil(NS)))
+    w, dec = W(c, EPS19, Nk)
     return bool(dec and w <= target)
 
 
@@ -221,12 +243,18 @@ def main() -> None:
     out: Callable[[str], None] = lambda s: print(s, flush=True)  # noqa: E731
     sigma0 = 1 + c.b_plus
     rho0 = -(1 + c.a_plus)
-    out(f"a+ (max log F on [2,4], upper)      = {mp.nstr(c.a_plus, 20)}   (lower value {mp.nstr(c.a_low, 20)})")
+    out(
+        f"a+ (max log F on [2,4], upper)      = {mp.nstr(c.a_plus, 20)}   (lower value {mp.nstr(c.a_low, 20)})"
+    )
     out(f"b+ (log G(r0), r0 = {mp.nstr(c.r0, 15)}) = {mp.nstr(c.b_plus, 20)}")
     out(f"K  (n0=26 integral, max of [2,3],[3,4]) = {mp.nstr(c.K, 12)}")
-    out(f"R(n0={c.n0}) = {mp.nstr(c.R, 12)}, log E(R) = {mp.nstr(c.logE_R, 12)}, log G(R) = {mp.nstr(c.logG_R, 12)}")
+    out(
+        f"R(n0={c.n0}) = {mp.nstr(c.R, 12)}, log E(R) = {mp.nstr(c.logE_R, 12)}, log G(R) = {mp.nstr(c.logG_R, 12)}"
+    )
     out(f"asymptotic exponent sigma/rho = {mp.nstr(sigma0 / rho0, 15)}  (Rhin: 7.616)")
-    targets = [mpf(t) for t in sys.argv[1:]] or [mpf(t) for t in ("7.616", "7.62", "7.65", "7.7", "7.8", "8", "8.5", "9")]
+    targets = [mpf(t) for t in sys.argv[1:]] or [
+        mpf(t) for t in ("7.616", "7.62", "7.65", "7.7", "7.8", "8", "8.5", "9")
+    ]
     out("target_mu  N0  log10(H0)  [H >= H0 => |Lambda| >= H^-target]")
     for tgt in targets:
         try:

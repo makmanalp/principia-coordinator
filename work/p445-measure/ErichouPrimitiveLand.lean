@@ -170,4 +170,44 @@ theorem erPhi_diff_le (k n : ℕ) (hn : 13 * k ≤ n) (hn' : n ≤ 26 * k) {a b 
   rw [Real.norm_eq_abs] at this
   linarith
 
+/-! ### Glue in the paper's form (3.1), for the main argument -/
+
+theorem erPhi_sub (k n : ℕ) {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    erPhi k n b - erPhi k n a = (erp k n : ℝ) * Real.log (b / a) + (erG k n b - erG k n a) := by
+  unfold erPhi
+  rw [Real.log_div hb.ne' ha.ne']
+  ring
+
+/-- (3.1), first interval: `I_1 = p_n log(9/8) + B_1`. -/
+theorem erI1_form (k n : ℕ) :
+    erPhi k n 9 - erPhi k n 8 = (erp k n : ℝ) * Real.log (9 / 8) + (erG k n 9 - erG k n 8) :=
+  erPhi_sub k n (by norm_num) (by norm_num)
+
+/-- (3.1), second interval: `I_2 = p_n log(4/3) + B_2`. -/
+theorem erI2_form (k n : ℕ) :
+    erPhi k n 12 - erPhi k n 9 = (erp k n : ℝ) * Real.log (4 / 3) + (erG k n 12 - erG k n 9) := by
+  rw [erPhi_sub k n (by norm_num) (by norm_num)]
+  norm_num
+
+/-- Corollary 5' at `n = 13k`: `-I_1 ≤ t^k / 8`. -/
+theorem erI1_size (k : ℕ) :
+    -(erPhi k (13 * k) 9 - erPhi k (13 * k) 8) ≤ (1 / (3 * 4 ^ 13)) ^ k / 8 := by
+  have h := erPhi_diff_le k (13 * k) le_rfl (by omega) (a := 8) (b := 9) le_rfl (by norm_num)
+    (by norm_num)
+  rw [show 13 * k + 1 - 13 * k = 1 by omega, pow_one] at h
+  have := neg_abs_le (erPhi k (13 * k) 9 - erPhi k (13 * k) 8)
+  have := abs_nonneg (erPhi k (13 * k) 9 - erPhi k (13 * k) 8)
+  rw [abs_sub_comm] at *
+  norm_num at h ⊢
+  linarith [le_abs_self (erPhi k (13 * k) 8 - erPhi k (13 * k) 9)]
+
+/-- Corollary 5' at `n = 13k`: `I_2 ≤ 3 t^k / 8`. -/
+theorem erI2_size (k : ℕ) :
+    erPhi k (13 * k) 12 - erPhi k (13 * k) 9 ≤ 3 * ((1 / (3 * 4 ^ 13)) ^ k / 8) := by
+  have h := erPhi_diff_le k (13 * k) le_rfl (by omega) (a := 9) (b := 12) (by norm_num)
+    (by norm_num) le_rfl
+  rw [show 13 * k + 1 - 13 * k = 1 by omega, pow_one] at h
+  norm_num at h ⊢
+  linarith [le_abs_self (erPhi k (13 * k) 12 - erPhi k (13 * k) 9)]
+
 end ErichouPrimitive

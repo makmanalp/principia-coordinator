@@ -1,0 +1,7 @@
+P/Pbar: mean 0.9950 sd 0.0202 min 0.9591 max 1.0478
+q3: mean 0.9654 sd 0.0585 min 0.8749 max 1.1246
+q4: mean 0.9339 sd 0.1139 min 0.7713 max 1.2546
+q6: mean 0.8532 sd 0.2614 min 0.4930 max 1.6090
+q8: mean 0.7600 sd 0.4258 min 0.2236 max 1.9015
+q12: mean 0.4609 sd 0.6203 min 0.0031 max 2.5521
+max: mean 14.0750 sd 0.9324 min 12.0000 max 16.0000

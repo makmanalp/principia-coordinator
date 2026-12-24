@@ -14,7 +14,14 @@ from mpmath import mp, mpf, log, quad
 
 mp.dps = 120
 BSTR = ("0.704324", "0.552418", "0.447582", "0.109072", "0.038934", "0.054368")
-QPOLY: list[list[int]] = [[-3, 1], [-2, 1], [-4, 1], [-12, 5], [144, -102, 17], [144, -108, 19]]  # low to high
+QPOLY: list[list[int]] = [
+    [-3, 1],
+    [-2, 1],
+    [-4, 1],
+    [-12, 5],
+    [144, -102, 17],
+    [144, -108, 19],
+]  # low to high
 
 
 def pmul(a: list[int], b: list[int]) -> list[int]:
@@ -33,7 +40,12 @@ def ppow(a: list[int], e: int) -> list[int]:
     return r
 
 
-def Hn(n: int, bs: tuple[str, ...] = BSTR, polys: list[list[int]] = QPOLY, pref: int = 12**7) -> list[int]:
+def Hn(
+    n: int,
+    bs: tuple[str, ...] = BSTR,
+    polys: list[list[int]] = QPOLY,
+    pref: int = 12**7,
+) -> list[int]:
     h = [pref]
     for bstr, q in zip(bs, polys):
         e = (Fraction(bstr) * n).__floor__()
@@ -66,32 +78,46 @@ def main() -> None:
     a_ref = mpf("-1.509759796830876678951848366488827722031")
     b_ref = mpf("2.882295812973854796373142995559288167463")
     t1, t2 = log(mpf(3) / 2), log(mpf(4) / 3)
-    print("n  deg<=2n ideal d_n*r integral alt.signs | (1/n)log|J1| (1/n)log|J2| (1/n)log|c_n|  quad-check")
-    prev = None
+    print(
+        "n  deg<=2n ideal d_n*r integral alt.signs | (1/n)log|J1| (1/n)log|J2| (1/n)log|c_n|  quad-check"
+    )
     for n in [10, 20, 30, 40, 60, 80, 100, 150, 200, 260]:
         mp.dps = 3 * n + 60
         t1, t2 = log(mpf(3) / 2), log(mpf(4) / 3)
         h = Hn(n)
         deg = len(h) - 1
-        alt = all(h[j] != 0 and (h[j] > 0) == ((deg - j) % 2 == 0) for j in range(deg + 1))
+        alt = all(
+            h[j] != 0 and (h[j] > 0) == ((deg - j) % 2 == 0) for j in range(deg + 1)
+        )
         cn, r1, r2, ok = forms(n, h)
         J1 = cn * t1 + mpf(r1.numerator) / r1.denominator
         J2 = cn * t2 + mpf(r2.numerator) / r2.denominator
         qc = ""
         if n <= 40:
-            f = lambda x: sum(c * x ** (j - n - 1) for j, c in enumerate(h))  # noqa: E731
+            f = lambda x, h=h, n=n: sum(c * x ** (j - n - 1) for j, c in enumerate(h))  # noqa: E731
             q1 = quad(f, [2, mpf(9) / 4, 3])
             q2 = quad(f, [3, mpf(7) / 2, 4])
             qc = f"{mp.nstr(abs(q1 / J1 - 1), 3)} {mp.nstr(abs(q2 / J2 - 1), 3)}"
         print(
-            n, deg <= 2 * n, ideal_ok(n, h), ok, alt, "|",
-            mp.nstr(log(abs(J1)) / n, 8), mp.nstr(log(abs(J2)) / n, 8), mp.nstr(log(abs(cn)) / n, 8), qc,
+            n,
+            deg <= 2 * n,
+            ideal_ok(n, h),
+            ok,
+            alt,
+            "|",
+            mp.nstr(log(abs(J1)) / n, 8),
+            mp.nstr(log(abs(J2)) / n, 8),
+            mp.nstr(log(abs(cn)) / n, 8),
+            qc,
         )
-        prev = (n, h)
-    print(f"limits: a = {mp.nstr(a_ref, 10)}, b = {mp.nstr(b_ref, 10)} (slow 1/n convergence from 12^7, floors, poly factors)")
+    print(
+        f"limits: a = {mp.nstr(a_ref, 10)}, b = {mp.nstr(b_ref, 10)} (slow 1/n convergence from 12^7, floors, poly factors)"
+    )
 
     # consecutive-determinant data: det(w_n, w_{n+1}, w_{n+2}), w = (q, p1, p2); the proof does not need it
-    print("\nconsecutive 3x3 determinants (sign only; zero would break the classical route, not ours):")
+    print(
+        "\nconsecutive 3x3 determinants (sign only; zero would break the classical route, not ours):"
+    )
     zeros = []
     for n in range(12, 61):
         rows = []
@@ -101,7 +127,11 @@ def main() -> None:
             dn = lcm(*range(1, m + 1))
             rows.append((dn * cn, int(dn * r1), int(dn * r2)))
         (a1, b1, c1), (a2, b2, c2), (a3, b3, c3) = rows
-        det = a1 * (b2 * c3 - b3 * c2) - b1 * (a2 * c3 - a3 * c2) + c1 * (a2 * b3 - a3 * b2)
+        det = (
+            a1 * (b2 * c3 - b3 * c2)
+            - b1 * (a2 * c3 - a3 * c2)
+            + c1 * (a2 * b3 - a3 * b2)
+        )
         if det == 0:
             zeros.append(n)
     print(f"n in [12,60]: zero determinants at {zeros if zeros else 'none'}")
@@ -110,7 +140,9 @@ def main() -> None:
     print("\nnegative controls:")
     for pref in (12**7, 12**5, 12**4, 1):
         bad = [n for n in range(1, 120) if not ideal_ok(n, Hn(n, pref=pref))]
-        print(f"  prefactor 12^{ {12**7: 7, 12**5: 5, 12**4: 4, 1: 0}[pref]}: ideal condition fails at n = {bad[:6]}{'...' if len(bad) > 6 else ''}")
+        print(
+            f"  prefactor 12^{ {12**7: 7, 12**5: 5, 12**4: 4, 1: 0}[pref] }: ideal condition fails at n = {bad[:6]}{'...' if len(bad) > 6 else ''}"
+        )
     mut = [q[:] for q in QPOLY]
     mut[4] = [145, -102, 17]
     bad = [n for n in range(1, 120) if not ideal_ok(n, Hn(n, polys=mut))]
@@ -131,7 +163,9 @@ def integrality_breaks() -> None:
             if not forms(n, h)[3]:
                 cn, r1, r2, _ = forms(n, h)
                 dn = lcm(*range(1, n + 1))
-                print(f"  prefactor {pref}: d_n*r not integral at n={n}; denominators {(dn * r1).denominator}, {(dn * r2).denominator}")
+                print(
+                    f"  prefactor {pref}: d_n*r not integral at n={n}; denominators {(dn * r1).denominator}, {(dn * r2).denominator}"
+                )
                 break
         else:
             print(f"  prefactor {pref}: integral for all n < 80")

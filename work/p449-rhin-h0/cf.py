@@ -36,8 +36,12 @@ def main() -> None:
                 rows.append((q1, p1, float(e), lam >= mpf(H) ** mpf("-7.616")))
         p0, q0, p1, q1 = p1, q1, a * p1 + p0, a * q1 + q0
     # a_max over partial quotients a_{k+1} with q_k <= qmax (the last appended a belongs to the last q_k <= qmax)
-    print(f"convergents with q <= 10^{log10_qmax}: {len(a_list) - 1}; a_max = {max(a_list[1:])}")
-    print(f"worst exponent -log|p log2 - q log3| / log H over these: {mp.nstr(worst, 6)} (must be < 7.616)")
+    print(
+        f"convergents with q <= 10^{log10_qmax}: {len(a_list) - 1}; a_max = {max(a_list[1:])}"
+    )
+    print(
+        f"worst exponent -log|p log2 - q log3| / log H over these: {mp.nstr(worst, 6)} (must be < 7.616)"
+    )
     for q, p, e, ok in rows:
         print(f"  q={q} p={p} exponent={e:.4f} Rhin(8) holds: {ok}")
 

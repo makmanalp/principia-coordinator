@@ -1704,3 +1704,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | nashida-ranking-dichotomy-2026 | Nashida (harappa), Synchronized ranking dichotomy for Collatz-type maps, Part IV of a series on termination certificates, preprint r2 (2026); github.com/harappa/collatz-synchronized-ranking-dichotomy; zenodo.25465940 | yes | stub |
 | arxiv-2610.10192 | J. Liu, K. Jiang, P. Zhang (2026) Irrationality exponents of logarithms of positive rational numbers; arXiv:2610.10192v3 | yes | stub |
 | rhin1987-pade | G. Rhin, Approximants de Padé et mesures effectives d'irrationalité, Séminaire de Théorie des Nombres, Paris 1985–86, Progr. Math. 71, Birkhäuser 1987, 155–164 | yes | stub |
+| oa-w7252747619 | Salvatore Mangano (2026) Numlogic; doi:10.5281/zenodo.25330077 [corpus snowball, abstract-level only] | yes | stub |

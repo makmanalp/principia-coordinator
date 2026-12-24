@@ -1,8 +1,8 @@
 # New in the corpus, by week
 
-Generated 2026-12-24 by `work/corpus/new_digest.py` (2989 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-24 by `work/corpus/new_digest.py` (2990 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-21 (107 papers; 10 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-21 (107 papers; 11 more without a Collatz-type term in title or abstract not listed)
 
 - **Sets in {1,…,N}, N≥15, with no subset summing to a given odd t∈[N+6,2N−1] have at most ⌊N/2⌋ elements (Lean-verified)** — Aditya Reddy Pullagurla (2026), added 2026-12-24. [https://doi.org/10.5281/zenodo.25423404](https://doi.org/10.5281/zenodo.25423404)  *preprint + machine-checked artifacts*
   For positive integers $N$ and $t$ let $F(N,t)$ be the largest size of a set $A\subseteq\{1,\dots,N\}$ such that $t$ is not a sum of distinct elements of $A$.
@@ -206,7 +206,7 @@ Generated 2026-12-24 by `work/corpus/new_digest.py` (2989 papers; no LLM). Dates
   The problem of Josephus is the following.
 - **NON-EXISTENCE OF COLLATZ m-CYCLES FOR m ≤ 95** — Xinjun Wang (2026), added 2026-12-21. [https://doi.org/10.5281/zenodo.21017295](https://doi.org/10.5281/zenodo.21017295)  *preprint* · **core**
 
-## Week of 2026-12-14 (195 papers; 47 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-14 (196 papers; 46 more without a Collatz-type term in title or abstract not listed)
 
 - **Unconditional Actual-Ballot-Tree Equidistribution, 2-Adic and 3-Adic Bugeaud-Laurent Two-Logarithm Bounds, Tree Laplace and Malliavin Identities, 00-Free Subshift Spike Decay, 96.37% Single-Slice Mellin Clearance, Formal Reflection/Variance Barriers (#595-#615), and Post-#615 Barrier Atlas (DE-0248-DE-0289): Lean 4 Formalisation** — Pang, Ignatius (2026), added 2026-12-20. [https://doi.org/10.5281/zenodo.25463282](https://doi.org/10.5281/zenodo.25463282)  *preprint + machine-checked artifacts*
   collatz-lean4-draft-manuscripts provides standalone, self-contained Lean 4 ( v4.36.0 ) formalisation extracts and exact Python/SymPy/Rust verification suites distilled from collatz-lean4-verified .
@@ -250,6 +250,8 @@ Generated 2026-12-24 by `work/corpus/new_digest.py` (2989 papers; no LLM). Dates
   Sistema formal unificado en Lean 4 (4.16.0) para ciclos no triviales de Collatz y el puente simbólico de Terras hacia P frente a NP.
 - **Collatz Conjecture: Zero-Dependency Pure Lean 4 Kernel Verification Excluding All Nontrivial m-Cycles for m <= 109** — Josef Bertil Engblom (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25395009](https://doi.org/10.5281/zenodo.25395009)  *preprint + machine-checked artifacts*
   Self-contained, zero-dependency Pure Lean 4 formal verification (no Mathlib, zero sorry, zero native_decide) excluding all nontrivial Collatz m-cycles for m ≤ 109, accompanied by an independent O(N)…
+- **Terrasの係数停止回数問題に関する研究ノートⅡ―パリティベクトルによる対象候補集合の構成と数論的解析―** — 樋川, 和伸 (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25373764](https://doi.org/10.5281/zenodo.25373764)  *preprint*
+  【改訂版 v2.0】 本資料は、「Terrasの係数停止回数問題に関する研究ノートⅡ」の改訂版である。前版の内容を再検討し、論理構成と数学的記述を整理するとともに、Farey隣接分数を用いた反例候補の下限評価を追加した。 本研究では、加速コラッツ写像におけるパリティベクトル(Parity Vector…
 - **Earliest Collatz Meetings in a Shared Multiplier Corridor** — Elias De Jesus (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25388901](https://doi.org/10.5281/zenodo.25388901)  *preprint*
   This preprint investigates the arithmetic and combinatorial conditions governing synchronization between two trajectories of the shortcut Collatz map under a shared multiplicative constraint.
 - **Cotas efectivas para la concentración de los bloques de unos y de doses en los ciclos no triviales del problema 3x+1** — Cerdá Bennassar, Miguel (2026), added 2026-12-19. [https://doi.org/10.5281/zenodo.25413722](https://doi.org/10.5281/zenodo.25413722)  *preprint*
