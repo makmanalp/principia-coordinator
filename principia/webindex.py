@@ -1,0 +1,484 @@
+"""webindex: the public snapshot as a read-optimised SQLite for the static search page (site/), read over HTTP ranges.
+
+  ./p lit index --export-web OUTDIR [--from-snapshot FILE]
+
+OUTDIR/unified_public.sqlite  one file, VACUUMed, FTS5 optimised, rowids grouped by class then rank (so a class filter is a
+                              rowid range and good hits share pages)
+OUTDIR/bootstrap.json         what the page prefetches: classes, counts, newest and top records, and the page runs of the
+                              B-tree interior pages / FTS segment index (so later lookups cost one read each)
+
+The input is the public snapshot file (unified_export.export, policy-scanned again here) and nothing else: a column can only
+hold what the snapshot holds. Same snapshot (and manifest) -> same bytes. Schema notes: site/README.md.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import sqlite3
+import tempfile
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from principia import unified, unified_export as X
+from principia.litkit import textfold
+
+DB_NAME = "unified_public.sqlite"
+BOOTSTRAP = "bootstrap.json"
+PAGE_SIZE = 8192  # measured: a quarter of the first-load requests of 4096, less per query than 16384
+# (key, label, on by default). Order = rowid order in the file.
+CLASSES: tuple[tuple[str, str, bool], ...] = (
+    ("papers", "Papers", True),
+    ("notes", "Project notes", True),
+    ("conjectures", "Formal conjectures", False),
+    ("atlas", "Atlas of conditions", False),
+    ("statements", "Other statements", False),
+    ("lean", "Lean declarations", False),
+    ("project", "Parts, memos, repo files", False),
+)
+CLS = {k: i for i, (k, _, _) in enumerate(CLASSES)}
+RELATED_SOURCE_MAX = (
+    60  # a record citing more than this many is a list, not a co-citation signal
+)
+RELATED_KEEP = 8
+SHOWN_IDS = ("doi", "arxiv", "openalex", "zenodo")
+ALIAS_IDS = ("doi", "arxiv", "openalex", "zenodo", "isbn", "oeis")
+NEWEST_N = 30
+TOP_N = 20
+SNIP = 160
+
+SCHEMA = """
+CREATE TABLE meta(k TEXT PRIMARY KEY, v TEXT) WITHOUT ROWID;
+CREATE TABLE card(rid INTEGER PRIMARY KEY, cls INTEGER NOT NULL, source TEXT, kind TEXT, subkind TEXT,
+  trust TEXT, status TEXT, title TEXT, who TEXT, date TEXT, url TEXT, flags TEXT, pr REAL, snip TEXT);
+CREATE TABLE detail(rid INTEGER PRIMARY KEY, cid TEXT, body TEXT, authors TEXT, ids TEXT, tags TEXT, extra TEXT,
+  external TEXT);
+CREATE TABLE ids(value TEXT NOT NULL, scheme TEXT NOT NULL, rid INTEGER NOT NULL, PRIMARY KEY(value, scheme, rid))
+  WITHOUT ROWID;
+CREATE TABLE outl(rid INTEGER NOT NULL, rel TEXT NOT NULL, other INTEGER NOT NULL, PRIMARY KEY(rid, rel, other))
+  WITHOUT ROWID;
+CREATE TABLE inl(rid INTEGER NOT NULL, rel TEXT NOT NULL, other INTEGER NOT NULL, PRIMARY KEY(rid, rel, other))
+  WITHOUT ROWID;
+CREATE TABLE related(rid INTEGER NOT NULL, n INTEGER NOT NULL, other INTEGER NOT NULL, PRIMARY KEY(rid, n))
+  WITHOUT ROWID;
+CREATE VIRTUAL TABLE fts USING fts5(title, names, body, content='', tokenize='porter unicode61 remove_diacritics 2');
+"""
+INDEXES = """
+CREATE INDEX card_new ON card(cls, date);
+"""
+
+
+def classify(r: dict[str, Any]) -> int:
+    src, kind, sub = r["source"], r.get("kind"), r.get("subkind")
+    if src == "notes":
+        return CLS["notes"]
+    if src == "fc":
+        return CLS["conjectures"]
+    if src == "atlas":
+        return CLS["atlas"]
+    if kind == "formal" or sub == "lean-file":
+        return CLS["lean"]
+    if src in ("parts", "work", "github"):
+        return CLS["project"]
+    if kind == "work":
+        return CLS["papers"]
+    return CLS["statements"]
+
+
+def _sig(r: dict[str, Any], key: str) -> float:
+    v = (r.get("signals") or {}).get(key)
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0.0
+
+
+def _rank_key(r: dict[str, Any]) -> tuple[int, float, float, float, str]:
+    return (
+        classify(r),
+        -_sig(r, "pagerank"),
+        -_sig(r, "cited_by_count"),
+        -float(r.get("quality") or 0),
+        r["id"],
+    )
+
+
+def who(authors: list[str]) -> str:
+    return ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
+
+
+def flags_of(r: dict[str, Any]) -> str:
+    s = r.get("signals") or {}
+    out: list[str] = []
+    if s.get("claims_full_proof"):
+        out.append("claims a full proof")
+    for f in s.get("red_flags") or []:
+        text = str(f).replace("_", " ")
+        if text.startswith("triaged"):  # our triage label: never on the public page
+            continue
+        if not ("full proof" in text and out):
+            out.append(text)
+    for k in ("retracted", "erratum"):
+        if s.get(k) and k not in out:
+            out.append(k)
+    return "; ".join(out)
+
+
+def names_column(r: dict[str, Any]) -> str:
+    """Words a person searches by that are not the title: authors, the Lean name split up, ids, tags, key terms."""
+    ex = r.get("extra") or {}
+    parts = [str(a) for a in r.get("authors") or []]
+    lean = ex.get("lean_name")
+    if lean:
+        parts += [str(lean), unified.lean_words(str(lean))]
+    if r.get("kind") == "formal":
+        parts.append(unified.lean_words(r.get("title") or ""))
+    for scheme, vals in sorted((r.get("ids") or {}).items()):
+        if scheme in ("doi", "arxiv", "stacks", "oeis"):
+            parts += [str(v) for v in vals]
+    parts += [str(t) for t in r.get("tags") or []]
+    parts += [str(t) for t in ex.get("key_terms") or []]
+    return " ".join(parts)
+
+
+def _links(
+    records: list[dict[str, Any]],
+) -> tuple[list[tuple[int, str, int]], list[list[list[str]]]]:
+    """(resolved edges (rid, rel, other), per record the links whose target is not a record)."""
+    by_cid: dict[str, int] = {}
+    for rid, r in enumerate(records, 1):
+        by_cid.setdefault(r.get("cid") or r["id"], rid)
+        by_cid.setdefault(r["id"], rid)
+    for rid, r in enumerate(
+        records, 1
+    ):  # then the other names: a note cites a DOI, the record's cid is its OpenAlex id
+        for scheme in ALIAS_IDS:
+            for v in (r.get("ids") or {}).get(scheme) or []:
+                by_cid.setdefault(f"{scheme}:{v}", rid)
+    edges: set[tuple[int, str, int]] = set()
+    external: list[list[list[str]]] = []
+    for rid, r in enumerate(records, 1):
+        ext: list[list[str]] = []
+        for link in r.get("links") or []:
+            other = by_cid.get(link["target"])
+            if other is None:
+                ext.append([link["rel"], link["target"]])
+            elif other != rid:
+                edges.add((rid, link["rel"], other))
+        external.append(ext)
+    return sorted(edges), external
+
+
+def related_rows(edges: list[tuple[int, str, int]]) -> list[tuple[int, int, int]]:
+    """Co-citation neighbours: two records cited or mentioned by the same record, weighted 1/ln(1 + out-degree)."""
+    cites: dict[int, set[int]] = {}
+    for src, rel, dst in edges:
+        if rel in ("cites", "mentions", "refs", "bears_on"):
+            cites.setdefault(src, set()).add(dst)
+    score: dict[int, dict[int, float]] = {}
+    for src in sorted(cites):
+        targets = sorted(cites[src])
+        if not 2 <= len(targets) <= RELATED_SOURCE_MAX:
+            continue
+        w = 1 / math.log(1 + len(targets))
+        for a in targets:
+            row = score.setdefault(a, {})
+            for b in targets:
+                if a != b:
+                    row[b] = row.get(b, 0.0) + w
+    out: list[tuple[int, int, int]] = []
+    for a in sorted(score):
+        best = sorted(score[a].items(), key=lambda kv: (-round(kv[1], 9), kv[0]))
+        out += [(a, n, b) for n, (b, _) in enumerate(best[:RELATED_KEEP])]
+    return out
+
+
+def fill(db: sqlite3.Connection, records: list[dict[str, Any]]) -> None:
+    """Insert records (already in rank order) and their ids, links and neighbours."""
+    edges, external = _links(records)
+    for rid, r in enumerate(records, 1):
+        text = r.get("text") or ""
+        authors = [str(a) for a in r.get("authors") or []]
+        ids = r.get("ids") or {}
+        db.execute(
+            "INSERT INTO card VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            (
+                rid,
+                classify(r),
+                r["source"],
+                r.get("kind"),
+                r.get("subkind"),
+                r.get("trust"),
+                r.get("status"),
+                r.get("title") or "",
+                who(authors),
+                r.get("date"),
+                r.get("url"),
+                flags_of(r),
+                _sig(r, "pagerank"),
+                " ".join(text.split())[:SNIP],
+            ),
+        )
+        ex = {
+            k: v
+            for k, v in (r.get("extra") or {}).items()
+            if k in ("module", "line", "repo", "channel", "cited_by_count", "oa")
+        }
+        db.execute(
+            "INSERT INTO detail VALUES(?,?,?,?,?,?,?,?)",
+            (
+                rid,
+                r.get("cid") or r["id"],
+                text,
+                X.sdb.json_col(authors),
+                X.sdb.json_col({k: v for k, v in ids.items() if k in SHOWN_IDS}),
+                X.sdb.json_col(r.get("tags")),
+                X.sdb.json_col(ex),
+                X.sdb.json_col(external[rid - 1][:40]),
+            ),
+        )
+        keys = {((r.get("cid") or r["id"]).lower(), "cid")}  # the permalink
+        for scheme, vals in ids.items():
+            if scheme == "github":  # a repo path: found through the title, never typed
+                continue
+            keys |= {(str(v).lower(), scheme) for v in vals}
+        if (r.get("extra") or {}).get("lean_name"):
+            keys.add((str(r["extra"]["lean_name"]).lower(), "lean"))
+        db.executemany(
+            "INSERT INTO ids VALUES(?,?,?)", [(v, s, rid) for v, s in sorted(keys)]
+        )
+        db.execute(
+            "INSERT INTO fts(rowid,title,names,body) VALUES(?,?,?,?)",
+            (
+                rid,
+                textfold.fts_text(r.get("title")),
+                textfold.fts_text(names_column(r)),
+                textfold.fts_text(text),
+            ),
+        )
+    db.executemany("INSERT INTO outl VALUES(?,?,?)", edges)
+    db.executemany(
+        "INSERT INTO inl VALUES(?,?,?)", sorted((o, rel, s) for s, rel, o in edges)
+    )
+    db.executemany("INSERT INTO related VALUES(?,?,?)", related_rows(edges))
+
+
+# ---------------------------------------------------------------------- page layout (what the page prefetches)
+def _varint(buf: bytes, i: int) -> tuple[int, int]:
+    v = 0
+    for k in range(9):
+        b = buf[i + k]
+        if k == 8:
+            return (v << 8) | b, i + 9
+        v = (v << 7) | (b & 0x7F)
+        if not b & 0x80:
+            return v, i + k + 1
+    return v, i
+
+
+def _children(page: bytes, offset: int) -> list[int]:
+    """Child page numbers of an interior B-tree page (0x02 index, 0x05 table); [] for a leaf."""
+    kind = page[offset]
+    if kind not in (2, 5):
+        return []
+    n = int.from_bytes(page[offset + 3 : offset + 5], "big")
+    out = []
+    for c in range(n):
+        ptr = int.from_bytes(page[offset + 12 + 2 * c : offset + 14 + 2 * c], "big")
+        out.append(int.from_bytes(page[ptr : ptr + 4], "big"))
+    out.append(int.from_bytes(page[offset + 8 : offset + 12], "big"))
+    return out
+
+
+class Pages:
+    def __init__(self, path: Path, size: int) -> None:
+        self.data = path.read_bytes()
+        self.size = size
+
+    def page(self, n: int) -> tuple[bytes, int]:
+        return self.data[(n - 1) * self.size : n * self.size], 100 if n == 1 else 0
+
+    def tree(self, root: int) -> tuple[list[int], list[int]]:
+        """(interior pages, leaf pages) of the B-tree rooted at `root`."""
+        inner: list[int] = []
+        leaves: list[int] = []
+        todo = [root]
+        while todo:
+            n = todo.pop()
+            kids = _children(*self.page(n))
+            if kids:
+                inner.append(n)
+                todo += kids
+            else:
+                leaves.append(n)
+        return inner, leaves
+
+
+def runs(pages: set[int], gap: int = 2) -> list[list[int]]:
+    """Sorted page numbers as [first, count] runs, joining runs separated by at most `gap` unwanted pages."""
+    out: list[list[int]] = []
+    for p in sorted(pages):
+        if out and p - (out[-1][0] + out[-1][1]) <= gap:
+            out[-1][1] = p - out[-1][0] + 1
+        else:
+            out.append([p, 1])
+    return out
+
+
+def prefetch_runs(path: Path, page_size: int = PAGE_SIZE) -> list[list[int]]:
+    """Pages worth reading before the first query: every B-tree's interior pages, the FTS segment index and config,
+    the FTS averages/structure leaf, and the schema."""
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        roots = dict(
+            db.execute("SELECT name, rootpage FROM sqlite_schema WHERE rootpage > 0")
+        )
+    finally:
+        db.close()
+    pages = Pages(path, page_size)
+    want = {1}
+    for name, root in sorted(roots.items()):
+        if name == "detail":  # read one record at a time
+            continue
+        inner, leaves = pages.tree(root)
+        want.update(inner)
+        if name in ("fts_idx", "fts_config", "meta"):
+            want.update(leaves)
+        if (
+            name == "fts_data"
+        ):  # rowids 1 (averages) and 10 (structure) sit in the leftmost leaf
+            n = root
+            while kids := _children(*pages.page(n)):
+                n = kids[0]
+            want.add(n)
+    inner, leaves = pages.tree(1)
+    want.update(inner + leaves)
+    return runs(want)
+
+
+# ---------------------------------------------------------------------- bootstrap
+CARD_COLS = (
+    "rid",
+    "cls",
+    "source",
+    "kind",
+    "subkind",
+    "title",
+    "who",
+    "date",
+    "url",
+    "flags",
+    "snip",
+)
+
+
+def _cards(
+    db: sqlite3.Connection, sql: str, args: tuple[Any, ...]
+) -> list[dict[str, Any]]:
+    q = "SELECT " + ",".join(CARD_COLS) + " FROM card " + sql
+    return [
+        {k: v for k, v in zip(CARD_COLS, row) if v not in (None, "")}
+        for row in db.execute(q, args)
+    ]
+
+
+def bootstrap(db: sqlite3.Connection, built: str) -> dict[str, Any]:
+    classes = []
+    for i, (key, label, default) in enumerate(CLASSES):
+        lo, hi, n = db.execute(
+            "SELECT min(rid), max(rid), count(*) FROM card WHERE cls=?", (i,)
+        ).fetchone()
+        classes.append(
+            dict(key=key, label=label, default=default, lo=lo or 0, hi=hi or -1, n=n)
+        )
+    today = built[:10] or "9999-12-31"
+    return {
+        "built_at": built,
+        "records": sum(int(c["n"]) for c in classes),
+        "classes": classes,
+        "sources": dict(
+            db.execute(
+                "SELECT source, count(*) FROM card GROUP BY source ORDER BY source"
+            )
+        ),
+        "kinds": dict(
+            db.execute("SELECT kind, count(*) FROM card GROUP BY kind ORDER BY kind")
+        ),
+        "newest": _cards(
+            db,
+            "WHERE cls IN (0,1) AND length(date) >= 10 AND date <= ? ORDER BY date DESC, rid LIMIT ?",
+            (today + "~", NEWEST_N),
+        ),
+        "top": _cards(
+            db, "WHERE cls=0 AND pr > 0 ORDER BY pr DESC, rid LIMIT ?", (TOP_N,)
+        ),
+    }
+
+
+# ---------------------------------------------------------------------- build
+def build(
+    snapshot: str | Path,
+    outdir: str | Path,
+    page_size: int = PAGE_SIZE,
+    log: Callable[[str], None] = X.say,
+) -> dict[str, Any]:
+    """snapshot (unified_public.jsonl.gz, its manifest next to it) -> outdir/{unified_public.sqlite, bootstrap.json}."""
+    t0 = time.time()
+    snapshot, outdir = Path(snapshot), Path(outdir)
+    problems = X.scan(snapshot)
+    if problems:
+        raise ValueError(
+            f"export-web refused: {len(problems)} policy violations, e.g. {problems[:3]}"
+        )
+    mp = X.manifest_path(snapshot)
+    man = json.loads(mp.read_text()) if mp.is_file() else {}
+    X.verify_sha(snapshot, man)
+    records = sorted(X.read_records(str(snapshot)), key=_rank_key)
+    outdir.mkdir(parents=True, exist_ok=True)
+    fd, tmpname = tempfile.mkstemp(dir=outdir, suffix=".tmp")
+    os.close(fd)
+    tmp = Path(tmpname)
+    try:
+        db = sqlite3.connect(tmp, isolation_level=None)
+        db.execute(f"PRAGMA page_size={page_size}")
+        db.execute("PRAGMA journal_mode=OFF")
+        db.execute("PRAGMA synchronous=OFF")
+        db.executescript(SCHEMA)
+        db.execute("BEGIN")
+        fill(db, records)
+        db.execute("COMMIT")
+        db.executescript(INDEXES)
+        db.execute("INSERT INTO fts(fts) VALUES('optimize')")
+        meta = {
+            "built_at": str(man.get("built_at") or ""),
+            "version": str(man.get("version") or ""),
+            "snapshot_sha256": str(man.get("sha256") or ""),
+            "records": str(len(records)),
+        }
+        db.executemany("INSERT INTO meta VALUES(?,?)", sorted(meta.items()))
+        db.execute("ANALYZE")
+        db.execute("VACUUM")
+        boot = bootstrap(db, meta["built_at"])
+        db.close()
+        boot.update(
+            version=meta["version"],
+            db=DB_NAME,
+            page_size=page_size,
+            bytes=tmp.stat().st_size,
+            sha256=X.sha256_file(str(tmp)),
+            prefetch=prefetch_runs(tmp, page_size),
+        )
+        os.chmod(tmp, 0o644)
+        os.replace(tmp, outdir / DB_NAME)
+    finally:
+        tmp.unlink(missing_ok=True)
+    (outdir / BOOTSTRAP).write_text(
+        json.dumps(boot, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        + "\n",
+        encoding="utf-8",
+    )
+    log(
+        f"export-web: {len(records)} records, {boot['bytes'] / 1e6:.1f} MB, bootstrap "
+        f"{(outdir / BOOTSTRAP).stat().st_size / 1e3:.0f} kB, {time.time() - t0:.1f}s -> {outdir}"
+    )
+    return boot

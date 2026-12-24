@@ -397,6 +397,11 @@ def explain(inc, man=None, have=None):
                if have else "using the repo's own files until the next nightly snapshot (or build locally: ./p lit index --build)."))
 
 
+def verify_sha(blob, man):
+    """Raise ValueError when the manifest's sha256 is not the blob's (no manifest or no sha256: nothing to check)."""
+    sdb.verify_sha256(str(blob), man)
+
+
 def manifest_path(blob):
     return Path(blob).with_name(MANIFEST)
 
@@ -890,7 +895,7 @@ def maybe_refresh(path=None, log=say):
 
 
 # ---------------------------------------------------------------------- CLI (from `./p lit index`)
-FLAGS = ("--export-public", "--import-public", "--export-hf")
+FLAGS = ("--export-public", "--import-public", "--export-hf", "--export-web")
 
 
 def main(argv):
@@ -901,7 +906,10 @@ def main(argv):
                     help="import a snapshot (default: the latest release asset; what is in it: docs/DATASET.md)")
     ap.add_argument("--export-hf", metavar="OUTDIR", help="write a Hugging Face dataset folder (card, per-source configs, "
                     "croissant.json); local only, nothing is uploaded (docs/DATASET.md)")
-    ap.add_argument("--from-snapshot", metavar="FILE", help="with --export-hf: read this snapshot instead of the local index")
+    ap.add_argument("--export-web", metavar="OUTDIR", help="write the search page's range-readable SQLite + bootstrap.json "
+                    "(principia/webindex.py, docs/LIT-SEARCH.md); local only")
+    ap.add_argument("--from-snapshot", metavar="FILE", help="with --export-hf / --export-web: read this snapshot instead of "
+                    "the local index")
     ap.add_argument("--no-snapshot", action="store_true", help="never download or import a snapshot")
     ap.add_argument("--json", action="store_true")
     a, _ = ap.parse_known_args(argv)
@@ -909,6 +917,17 @@ def main(argv):
         from principia import unified_hf
         res = unified_hf.export_hf(a.export_hf, a.from_snapshot)
         print(json.dumps(res) if a.json else "\n".join(f"  {s:10s} {n:6d}" for s, n in res.items()))
+        return 0
+    if a.export_web:
+        from principia import webindex
+        with tempfile.TemporaryDirectory() as d:
+            src = a.from_snapshot
+            if not src:
+                src = str(Path(d) / BLOB)
+                export(src)
+            boot = webindex.build(src, a.export_web)
+        if a.json:
+            print(json.dumps(boot, ensure_ascii=False))
         return 0
     if a.export_public:
         res = export(a.export_public)

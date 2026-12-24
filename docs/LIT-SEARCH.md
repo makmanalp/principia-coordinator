@@ -470,6 +470,13 @@ from local sources is never touched automatically.
 
 **Publishing** (coordinator, nightly after `./p lit index --build`): `tools/publish_index.sh` (details in DATASET.md, "Collection and refresh").
 
+## Farmhand, the search page: the snapshot in a browser
+
+`site/` is a static page over the full public index with no backend: SQLite-in-WebAssembly reads
+`unified_public.sqlite` with HTTP range requests (a typical query: a few to ~20 requests, under 250 kB; very common words
+~1.3 MB). `./p lit index --export-web OUTDIR` builds the database and `bootstrap.json` from the public snapshot only
+(`principia/webindex.py`). Local testing, the database URL setting and measurements: [site/README.md](../site/README.md).
+
 ## Worktrees: one data root
 
 A git worktree has none of the gitignored data (unified.sqlite, fts.sqlite, notes/lit/lean caches, `principia.toml`, library
