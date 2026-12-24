@@ -2,7 +2,8 @@
 // read-ahead. Runs in a Worker because the VFS reads are synchronous XHR.
 // (the bundler-friendly build exports the initialiser as `t`; the package index.mjs renames it)
 import { t as sqlite3InitModule } from "./vendor/sqlite-wasm/sqlite3.mjs";
-import { classCase, filterSql, idKeys, matchExpr, rangeSql, sqlString, terms } from "./query.js";
+import { decodeFacets, idKeys, rangeSql, searchSql as buildSearchSql, sqlString } from "./query.js";
+import { countAll, exactRids, needsFacets, rankedRids, suggest } from "./engine.js";
 
 let BLOCK = 4096;              // cache unit: the database page size
 const MAX_AHEAD = 64;          // blocks fetched at most by one read-ahead request
@@ -11,7 +12,7 @@ const heads = [];              // recent sequential readers: {next, len}
 const stats = { requests: 0, bytes: 0 };
 let budget = { until: Infinity, hit: false }; // the advanced-mode SQL may read at most SQL_BYTES per run
 const SQL_BYTES = 40e6, SQL_ROWS = 200;
-let home = "", url = "", size = 0, db = null, classes = [], sqlite3 = null, cardRoot = 0;
+let home = "", url = "", size = 0, db = null, classes = [], sqlite3 = null, ctx = {}, facetPages = [], fx = null;
 
 function store(start, buf) {
   for (let i = 0; i * BLOCK < buf.length; i++) cache.set(start + i, buf.slice(i * BLOCK, (i + 1) * BLOCK));
@@ -156,6 +157,9 @@ async function open({ dbUrl, boot }) {
   db = new sqlite3.oo1.DB("index.sqlite", "r", "httprange");
   db.exec("PRAGMA cache_size=-20000; PRAGMA query_only=1");
   classes = boot?.classes ?? [];
+  ctx = { classes, tiers: boot?.tiers ?? [], schema: Number(boot?.web_schema || 0) };
+  facetPages = boot?.facet_pages ?? [];
+  fx = null;
   roots = Object.fromEntries(rows("SELECT name, rootpage AS p FROM sqlite_schema WHERE name IN ('card', 'detail')").map((r) => [r.name, r.p]));
   return { size, pageSize, meta: Object.fromEntries(rows("SELECT k, v FROM meta").map((r) => [r.k, r.v])) };
 }
@@ -210,54 +214,43 @@ const cards = (rids) => {
   return rids.map((id) => byId.get(id)).filter(Boolean);
 };
 
-/** The SQL a search runs, with every value written in (so advanced mode shows exactly this and it runs as shown). */
-function searchSql({ q, chosen, any = false, limit = 20, offset = 0 }) {
-  const expr = matchExpr(q, any ? "OR" : "AND");
-  const filt = filterSql(q);
-  if (expr) {
-    const where = rangeSql(classes, new Set(chosen), "fts.rowid");
-    return `SELECT fts.rowid AS rid FROM fts${filt ? " JOIN card c ON c.rid = fts.rowid" : ""}\n` +
-      `WHERE fts MATCH ${sqlString(expr)}\n  AND ${where}${filt ? `\n  AND ${filt}` : ""}\n` +
-      `ORDER BY bm25(fts, 8.0, 3.0, 1.0) LIMIT ${limit} OFFSET ${offset}`;
-  }
-  if (filt) {
-    return `SELECT c.rid FROM card c\nWHERE ${rangeSql(classes, new Set(chosen), "c.rid")}\n  AND ${filt}\n` +
-      `ORDER BY c.rid LIMIT ${limit} OFFSET ${offset}`;
-  }
-  return "";
+const searchSql = (args) => buildSearchSql(args, ctx);
+
+/** The facet codes of every record (one gzip blob, web_schema 4+): its pages side by side, then decompressed. */
+async function facetData() {
+  if (fx || ctx.schema < 4) return fx;  // null on an old database: engine.js falls back to SQL filters
+  await Promise.all(facetPages.map(([first, n]) => (cache.has(first - 1) ? null : fetchAsync(first - 1, n))));
+  const blob = rows("SELECT data FROM facet WHERE part = 0")[0]?.data;
+  if (!blob) return null;
+  const raw = new Uint8Array(await new Response(new Blob([blob]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  fx = decodeFacets(raw);
+  return fx;
 }
 
-async function search({ q, chosen, limit = 20, offset = 0, text = false, any = false }) {
-  const exact = [...new Set(offset ? [] : idKeys(q).flatMap((k) =>
-    rows("SELECT rid FROM ids WHERE value = ? LIMIT 8", [k]).map((r) => r.rid)))];
+/** What engine.js runs on: this database, the categories and tiers, and the facet codes once loaded. */
+const env = { rows: (sql, bind) => rows(sql, bind), ctx: null, fx: null };
+
+async function search({ q, chosen, limit = 20, offset = 0, text = false, any = false, f = null }) {
+  env.ctx = ctx;
+  const exact = offset ? [] : exactRids(env, q);
   if (exact.length && !text) {            // an identifier that names records: no text search unless asked
     await warm(exact);
     return { exact: cards(exact), hits: [], more: false, relaxed: false, idOnly: true,
       sql: `SELECT rid FROM ids WHERE value IN (${idKeys(q).map(sqlString).join(", ")})` };
   }
-  let sql = searchSql({ q, chosen, any, limit, offset });
-  let rids = sql ? rows(sql).map((r) => r.rid) : [], relaxed = false;
-  if (!rids.length && !any && !exact.length && terms(q).length > 1) {
-    sql = searchSql({ q, chosen, any: true, limit, offset });
-    rids = rows(sql).map((r) => r.rid);
-    relaxed = true;
-  }
-  const hits = rids.filter((r) => !exact.includes(r));
+  if (needsFacets(env, q, f)) env.fx = await facetData();
+  const got = rankedRids(env, { q, chosen, limit, offset, any, f, exact });
+  const hits = got.rids.filter((r) => !exact.includes(r));
   await warm([...exact, ...hits]);
-  const few = !any && !relaxed && !offset && hits.length < 5 && terms(q).length > 1;
-  return { exact: cards(exact), hits: cards(hits), more: rids.length === limit, relaxed, idOnly: false, few, sql };
+  return { exact: cards(exact), hits: cards(hits), more: got.more, relaxed: got.relaxed, idOnly: false,
+    few: got.few && hits.length < 5, total: got.total, sql: got.sql, suggest: offset ? [] : suggest(env, q) };
 }
 
-/** How many records of every category (ticked or not) match: one pass over the match's rowids, no rows read. */
-function counts({ q, any = false }) {
-  const expr = matchExpr(q, any ? "OR" : "AND");
-  const filt = filterSql(q);
-  if (!expr && !filt) return {};
-  const sql = expr
-    ? `SELECT ${classCase(classes, "fts.rowid")} AS k, count(*) AS n FROM fts${filt ? " JOIN card c ON c.rid = fts.rowid" : ""} ` +
-      `WHERE fts MATCH ${sqlString(expr)}${filt ? ` AND ${filt}` : ""} GROUP BY k`
-    : `SELECT ${classCase(classes, "c.rid")} AS k, count(*) AS n FROM card c WHERE ${filt} GROUP BY k`;
-  return Object.fromEntries(rows(sql).map((r) => [r.k, r.n]));
+/** How many records of every category match, and the facet counts (engine.js countAll). */
+async function counts(args) {
+  env.ctx = ctx;
+  env.fx = await facetData();
+  return countAll(env, args);
 }
 
 /** The indexed public text of these records (for the highlighted snippet under each hit) and their permalinks. */
@@ -325,7 +318,19 @@ async function almanac({ until, offset = 0, limit = 40, chosen, every = false, d
   const sql = dated
     ? `SELECT rid, adate FROM card WHERE adate <= ?${every ? "" : " AND almanac_ok"}${where} ORDER BY adate DESC, rid LIMIT ? OFFSET ?`
     : `SELECT rid, date AS adate FROM card WHERE length(date) >= 10 AND date <= ?${where} ORDER BY date DESC, rid LIMIT ? OFFSET ?`;
-  const hits = rows(sql, [until, limit, offset]);
+  // the Almanac's default (one category, reviewed records): one index range per category, read newest first and merged here,
+  // instead of walking the whole date index past every other category (2.1 MB -> a few pages)
+  const perClass = dated && !every && chosen?.length;
+  const newest = (cls) => {          // index order (adate DESC); the whole last day too, so ties sort by rid exactly as below
+    const got = rows("SELECT rid, adate FROM card WHERE cls = ? AND almanac_ok = 1 AND adate <= ? ORDER BY adate DESC LIMIT ?", [cls, until, offset + limit]);
+    const last = got.at(-1)?.adate;
+    return last === undefined ? got : [...got.filter((h) => h.adate !== last),
+      ...rows("SELECT rid, adate FROM card WHERE cls = ? AND almanac_ok = 1 AND adate = ?", [cls, last])];
+  };
+  const hits = perClass
+    ? classes.flatMap((c, cls) => (chosen.includes(c.key) && c.n > 0 ? newest(cls) : []))
+      .sort((a, b) => (a.adate < b.adate ? 1 : a.adate > b.adate ? -1 : a.rid - b.rid)).slice(offset, offset + limit)
+    : rows(sql, [until, limit, offset]);
   const adate = new Map(hits.map((h) => [h.rid, h.adate]));
   await warm(hits.map((h) => h.rid));
   return cards(hits.map((h) => h.rid)).map((c) => ({ ...c, adate: adate.get(c.rid) }));
@@ -355,7 +360,13 @@ function sql({ sql: text }) {
   }
 }
 
-const OPS = { open, search, counts, bodies, record, edges, almanac, cidOf, sql, searchSql: (a) => searchSql(a) };
+/** The tables and their columns, read from the database itself (the SQL view's quick reference never drifts). */
+function schema() {
+  return rows("SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts_%' ORDER BY rowid")
+    .map(({ name }) => ({ name, cols: rows(`SELECT name, pk FROM pragma_table_info(${sqlString(name)})`).map((c) => c.name) }));
+}
+
+const OPS = { open, schema, search, counts, bodies, record, edges, almanac, cidOf, sql, searchSql: (a) => searchSql(a) };
 let queue = Promise.resolve();
 onmessage = ({ data: { id, op, args } }) => {
   queue = queue.then(async () => {

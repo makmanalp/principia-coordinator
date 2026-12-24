@@ -8,13 +8,19 @@
 //   a OR b                either (binds tighter than the implicit AND)
 //   -word, NOT word       must not match
 //   title: author: text:  look in one column (title; authors, Lean names, ids, tags; abstract or statement)
-//   year:1976 year:1970..1985 year:2020..   source:corpus,fringe   kind:preprint
+//   year:1976 year:1970..1985 year:2020..   source:corpus,fringe   kind:preprint   trust:refereed
+//   is:lean has:lean   venue:"Acta Arithmetica"
+// The filter operators and the result facets are one state (`filters`, below): splitQuery moves the operators of a
+// typed query into it, the URL holds it as parameters (source=, kind=, trust=, year=, lean=, venue=, author=), and
+// boxText writes it back as operators.
 // User text only ever reaches FTS5 inside a quoted string, so no FTS5 operator can be smuggled in.
 const MAP = /(?<![\p{L}\p{N}_.^/])(\d{1,3})\s*(?:\\,|\\cdot|\*|\u00b7)?\s*([xnm])\s*(\+|-|\\pm|\u00b1)\s*(\d{1,3})(?![\p{L}\p{N}_.])/gu;
 const SIGN = { "+": "p", "-": "m", "\\pm": "pm", "\u00b1": "pm" };
 export const FIELDS = { title: "title", author: "names", by: "names", name: "names", names: "names",
   text: "body", abstract: "body", body: "body" };
-export const FILTERS = ["year", "source", "kind"];
+export const FILTERS = ["year", "source", "src", "kind", "trust", "status", "is", "has", "venue"];
+/** trust labels a kind: operator may name (kind:refereed); everything else is a kind (subkind) such as paper or webpage. */
+export const TRUSTS = ["refereed", "reviewed", "curated", "unreviewed", "ai-written", "lean-claimed", "internal"];
 
 export function canon(s) {
   let c = s.normalize("NFKD").toLowerCase().replace(/[\u0300-\u036f]/g, "")
@@ -28,7 +34,7 @@ const TOKEN = /(-)?(?:([A-Za-z]+):)?(?:"([^"]*)"?|(\S+))/g;
 /** The query as {units: [[term, ...OR-alternatives], ...], neg: [term], filters: {year, source, kind}}.
  * A term is {col, text, prefix}; col is an FTS column name or null. */
 export function parse(q) {
-  const units = [], neg = [], filters = { year: null, source: [], kind: [] };
+  const units = [], neg = [], filters = noFacets();
   let or = false, not = false;
   for (const m of (q || "").replace(/[()]/g, " ").matchAll(TOKEN)) {
     const [, minus, rawField, phrase, word] = m;
@@ -40,10 +46,7 @@ export function parse(q) {
     }
     const value = phrase ?? word ?? "";
     if (field && FILTERS.includes(field) && !minus) {
-      if (field === "year") {
-        const y = value.match(/^(\d{4})?(?:(\.\.)(\d{4})?)?$/);
-        if (y && (y[1] || y[3])) filters.year = [y[1] || "0000", y[2] ? y[3] || "9999" : y[1]];
-      } else filters[field].push(...value.toLowerCase().split(",").filter((v) => /^[\w.-]+$/.test(v)));
+      addFilter(filters, field, value);
       continue;
     }
     const col = field && FIELDS[field] ? FIELDS[field] : null;
@@ -81,16 +84,20 @@ export const highlightWords = (q) =>
 
 export const sqlString = (s) => `'${String(s).replace(/'/g, "''")}'`;
 
-/** SQL conditions on the card table (alias c) for the year/source/kind filters, or "" when there are none. */
-export function filterSql(q) {
-  const { filters } = parse(q);
+/** SQL conditions on the card table (alias c) for a filter state, or "" when there are none. Used only with a database
+ * that has no facet table (web_schema < 4): lean, venue and author filters need it and are left out here. A string is
+ * read as a query (its filter operators). */
+export function filterSql(f) {
+  const filters = typeof f === "string" ? parse(f).filters : f || noFacets();
   const out = [];
-  if (filters.year) out.push(`substr(c.date, 1, 4) BETWEEN ${sqlString(filters.year[0])} AND ${sqlString(filters.year[1])}`);
+  const pad = (y) => String(Math.max(0, Math.min(9999, Number(y) || 0))).padStart(4, "0");
+  if (filters.year) out.push(`substr(c.date, 1, 4) BETWEEN ${sqlString(pad(filters.year[0]))} AND ${sqlString(pad(filters.year[1]))}`);
   if (filters.source.length) out.push(`c.source IN (${filters.source.map(sqlString).join(", ")})`);
   if (filters.kind.length) {
     const ks = filters.kind.map(sqlString).join(", ");
-    out.push(`(c.subkind IN (${ks}) OR c.kind IN (${ks}) OR c.trust IN (${ks}))`);
+    out.push(`(c.subkind IN (${ks}) OR c.kind IN (${ks}))`);
   }
+  if (filters.trust.length) out.push(`c.trust IN (${filters.trust.map(sqlString).join(", ")})`);
   return out.join(" AND ");
 }
 
@@ -118,10 +125,239 @@ export function classCase(classes, col = "rowid") {
   return `CASE ${classes.filter((c) => c.n > 0).map((c) => `WHEN ${col} BETWEEN ${Number(c.lo)} AND ${Number(c.hi)} THEN ${sqlString(c.key)}`).join(" ")} END`;
 }
 
+// ---------------------------------------------------------------------- ranking and the search SQL
+/** bm25 with the column weights (title, names, body, and from web_schema 4 the author surnames: an exact surname match
+ * outranks a title that only mentions the name), times the build's rank tiers ([lo, hi, factor] rowid runs: AI-written
+ * text and duplicate web pages down, the best-cited papers slightly up). Reads no row. */
+export function rankSql(ctx = {}, col = "fts.rowid") {
+  const bm = Number(ctx.schema) >= 4 ? "bm25(fts, 8.0, 3.0, 1.0, 6.0)" : "bm25(fts, 8.0, 3.0, 1.0)";
+  const tiers = (ctx.tiers || []).filter((t) => Number(t[2]) !== 1);
+  if (!tiers.length) return bm;
+  const when = tiers.map(([lo, hi, f]) => `WHEN ${col} BETWEEN ${Number(lo)} AND ${Number(hi)} THEN ${Number(f)}`).join(" ");
+  return `${bm} * CASE ${when} ELSE 1.0 END`;
+}
+
+/** The SQL a search runs, with every value written in (advanced mode shows exactly this and it runs as shown).
+ * ctx: {classes, tiers, schema} from the bootstrap. limit null: every hit, in rank order (facet filtering). */
+export function searchSql({ q, chosen, any = false, limit = 20, offset = 0, filt = filterSql(q) }, ctx = {}) {
+  const expr = matchExpr(q, any ? "OR" : "AND");
+  const page = limit === null ? "" : ` LIMIT ${Number(limit)} OFFSET ${Number(offset)}`;
+  if (expr) {
+    const where = rangeSql(ctx.classes || [], new Set(chosen), "fts.rowid");
+    return `SELECT fts.rowid AS rid FROM fts${filt ? " JOIN card c ON c.rid = fts.rowid" : ""}\n` +
+      `WHERE fts MATCH ${sqlString(expr)}\n  AND ${where}${filt ? `\n  AND ${filt}` : ""}\n` +
+      `ORDER BY ${rankSql(ctx)}${page}`;
+  }
+  if (filt) {
+    return `SELECT c.rid FROM card c\nWHERE ${rangeSql(ctx.classes || [], new Set(chosen), "c.rid")}\n  AND ${filt}\n` +
+      `ORDER BY c.rid${page}`;
+  }
+  return "";
+}
+
+/** Every matching rowid in any category (no order, no row read): the set the per-category and facet counts run over. */
+export function matchSql(q, any = false, filt = filterSql(q)) {
+  const expr = matchExpr(q, any ? "OR" : "AND");
+  if (expr) return `SELECT fts.rowid AS rid FROM fts${filt ? " JOIN card c ON c.rid = fts.rowid" : ""} WHERE fts MATCH ${sqlString(expr)}${filt ? ` AND ${filt}` : ""}`;
+  return filt ? `SELECT c.rid FROM card c WHERE ${filt}` : "";
+}
+
+// ---------------------------------------------------------------------- author suggestions (backlog #564)
+/** A typed word folded like webindex.surname: accents off, lower case, letters and digits only. */
+export const surnameKey = (w) => String(w).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/** The bare one-word terms of a query that could be a surname: [{word as typed, key}], at most 4. None when the query
+ * already asks a column (author:, title:, ...). */
+export function surnameTerms(q) {
+  const { units } = parse(q);
+  if (units.flat().some((t) => t.col)) return [];
+  const out = [];
+  for (const m of (q || "").matchAll(/(?:^|\s)([\p{L}][\p{L}'\u2019-]+)(?=\s|$)/gu)) {
+    const word = m[1];
+    if (["OR", "AND", "NOT"].includes(word)) continue;
+    const key = surnameKey(word);
+    if (key.length > 1 && !out.some((t) => t.key === key)) out.push({ word, key });
+  }
+  return out.slice(0, 4);
+}
+
+/** The query with one bare word turned into an author: search. */
+export function asAuthorQuery(q, word) {
+  const esc = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return String(q).replace(new RegExp(`(^|\\s)${esc}(?=\\s|$)`, "u"), `$1author:${word}`).trim();
+}
+
+// ---------------------------------------------------------------------- facets (backlog #563)
+// Facet selections live in the query string: source=, kind=, trust= (comma lists), year=1970..1989, lean=1, author=
+// (surname keys). Inside one facet the values are alternatives; facets combine with AND.
+export const FACETS = ["source", "kind", "trust", "year", "lean", "venue", "author"];
+export const noFacets = () => ({ source: [], kind: [], trust: [], year: null, lean: "", venue: [], author: [] });
+export const facetCount = (f) => (f ? f.source.length + f.kind.length + f.trust.length + f.venue.length + f.author.length +
+  (f.year ? 1 : 0) + (f.lean ? 1 : 0) : 0);
+const listOf = (v) => String(v || "").toLowerCase().split(",").map((x) => x.trim()).filter((x) => /^[\w.:-]+$/.test(x));
+const add = (list, vals) => { for (const v of vals) if (!list.includes(v)) list.push(v); };
+
+/** One filter operator into a filter state (year:1970..1985, source:a,b, kind:x, trust:x, is:lean, has:lean, venue:"..."). */
+export function addFilter(f, field, value) {
+  if (field === "year") {
+    const y = String(value).match(/^(\d{4})?(?:(\.\.|-)(\d{4})?)?$/);
+    if (y && (y[1] || y[3])) f.year = [Number(y[1] || 0), y[2] ? Number(y[3] || 9999) : Number(y[1])];
+  } else if (field === "source" || field === "src") add(f.source, listOf(value));
+  else if (field === "trust" || field === "status") add(f.trust, listOf(value));
+  else if (field === "kind") {
+    for (const v of listOf(value)) add(TRUSTS.includes(v) ? f.trust : f.kind, [v]);
+  } else if ((field === "is" || field === "has") && String(value).toLowerCase() === "lean") {
+    f.lean = field === "is" || f.lean === "is" ? "is" : "has";
+  } else if (field === "venue") {
+    const v = String(value).replace(/\s+/g, " ").trim();
+    if (v && !f.venue.includes(v)) f.venue.push(v);
+  }
+  return f;
+}
+
+/** Both filter states in one: lists joined, the second's year and lean win. */
+export function mergeFilters(a, b) {
+  const out = noFacets();
+  for (const f of [a, b]) {
+    if (!f) continue;
+    for (const k of ["source", "kind", "trust", "venue", "author"]) add(out[k], f[k] || []);
+    if (f.year) out.year = f.year;
+    if (f.lean) out.lean = f.lean;
+  }
+  return out;
+}
+
+/** A typed query as {text: the words, f: its filter operators as a filter state}. */
+export function splitQuery(q) {
+  const f = noFacets();
+  const text = String(q || "").replace(TOKEN, (m, minus, rawField, phrase, word) => {
+    const field = rawField?.toLowerCase();
+    if (minus || !field || !FILTERS.includes(field)) return m;
+    addFilter(f, field, phrase ?? word ?? "");
+    return " ";
+  }).replace(/\s+/g, " ").trim();
+  return { text, f };
+}
+
+/** A filter state as operators for the search box (the author facet has none: author: searches the names column). */
+export function filterOps(f) {
+  if (!f) return "";
+  const out = [];
+  if (f.source.length) out.push(`source:${f.source.join(",")}`);
+  if (f.kind.length) out.push(`kind:${f.kind.join(",")}`);
+  if (f.trust.length) out.push(`trust:${f.trust.join(",")}`);
+  if (f.year) out.push(`year:${yearText(f.year)}`);
+  if (f.lean) out.push(`${f.lean}:lean`);
+  for (const v of f.venue) out.push(/^[\w.-]+$/.test(v) ? `venue:${v}` : `venue:"${v.replace(/"/g, "")}"`);
+  return out.join(" ");
+}
+export const boxText = (q, f) => [q, filterOps(f)].filter(Boolean).join(" ");
+const yearText = (y) => (y[0] === y[1] ? String(y[0]) : `${y[0] || ""}..${y[1] >= 9999 ? "" : y[1]}`);
+
+export function readFacets(p) {
+  const f = noFacets();
+  for (const k of ["source", "kind", "trust", "author"]) f[k] = listOf(p.get(k));
+  if (p.get("year")) addFilter(f, "year", p.get("year"));
+  const l = p.get("lean");
+  f.lean = l === "is" ? "is" : l === "has" || l === "1" ? "has" : "";
+  f.venue = (p.get("venue") || "").split("|").map((v) => v.replace(/\s+/g, " ").trim()).filter(Boolean);
+  return f;
+}
+
+function writeFacets(f, p) {
+  if (!f) return;
+  for (const k of ["source", "kind", "trust"]) if (f[k].length) p.set(k, f[k].join(","));
+  if (f.year) p.set("year", yearText(f.year));
+  if (f.lean) p.set("lean", f.lean);
+  if (f.venue.length) p.set("venue", f.venue.join("|"));
+  if (f.author.length) p.set("author", f.author.join(","));
+}
+
+/** Decoded facet blob (webindex.facet_blob) -> {n, dims: {key: {codes, values?, labels?, base?}}}. */
+export function decodeFacets(raw) {
+  const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+  const hl = view.getUint32(0);
+  const head = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + hl)));
+  let at = 4 + hl;
+  const dims = {};
+  for (const d of head.dims) {
+    const len = head.n + 1;
+    const bytes = raw.slice(at, at + len * d.bytes);
+    dims[d.key] = { ...d, codes: d.bytes === 1 ? bytes : new Uint16Array(bytes.buffer, bytes.byteOffset, len) };
+    at += len * d.bytes;
+  }
+  return { n: head.n, dims };
+}
+
+/** Selections as per-rowid tests: {dim: (rid) => bool} for every facet that has one. */
+function tests(fx, f) {
+  const out = {};
+  const coded = (dim, vals) => {
+    const d = fx.dims[dim];
+    const want = new Set(vals.map((v) => d.values.indexOf(v) + 1).filter((c) => c > 0));
+    return want;
+  };
+  for (const k of ["source", "kind", "trust"]) {
+    if (f[k].length && fx.dims[k]) { const w = coded(k, f[k]); out[k] = (r) => w.has(fx.dims[k].codes[r]); }
+  }
+  if (f.author.length && fx.dims.author) {
+    const w = coded("author", f.author), a = fx.dims.author.codes, b = fx.dims.author2.codes;
+    out.author = (r) => w.has(a[r]) || w.has(b[r]);
+  }
+  if (f.year && fx.dims.year) {
+    const base = fx.dims.year.base, y = fx.dims.year.codes, [lo, hi] = f.year;
+    out.year = (r) => y[r] > 0 && y[r] + base >= lo && y[r] + base <= hi;
+  }
+  if (f.lean && fx.dims.lean) { const l = fx.dims.lean.codes, min = f.lean === "is" ? 2 : 1; out.lean = (r) => l[r] >= min; }
+  if (f.venue.length && fx.dims.venue) {
+    const d = fx.dims.venue, want = f.venue.map((v) => v.toLowerCase());
+    const codes = new Set(d.values.map((v, i) => [v.toLowerCase(), i + 1]).filter(([v]) => want.some((w) => v.includes(w))).map(([, c]) => c));
+    out.venue = (r) => codes.has(d.codes[r]);
+  }
+  return out;
+}
+
+/** Keep the rowids that pass every selection. */
+export function facetFilter(fx, f, rids) {
+  const t = Object.values(tests(fx, f));
+  return t.length ? rids.filter((r) => t.every((fn) => fn(r))) : rids;
+}
+
+/** Live counts over a match: per category (every facet applied) and per facet value (inside the chosen categories, every
+ * other facet applied: a facet's own choice never hides its alternatives). inRange(rid) says if a rowid is in a chosen
+ * category; classOf(rid) names its category. */
+export function facetCounts(fx, f, rids, inRange, classOf) {
+  const t = tests(fx, f);
+  const keys = Object.keys(t);
+  const classes = {}, out = { source: {}, kind: {}, trust: {}, decade: {}, lean: { has: 0, is: 0, total: 0 }, venue: {}, author: {} };
+  const bump = (o, k) => { o[k] = (o[k] || 0) + 1; };
+  const d = fx.dims;
+  for (const r of rids) {
+    let fail = null, nfail = 0;
+    for (const k of keys) if (!t[k](r)) { fail = k; if (++nfail > 1) break; }
+    if (nfail === 0) bump(classes, classOf(r));
+    if (nfail > 1 || !inRange(r)) continue;
+    const ok = (k) => nfail === 0 || fail === k;
+    if (ok("source") && d.source) bump(out.source, d.source.values[d.source.codes[r] - 1] ?? "");
+    if (ok("kind") && d.kind) bump(out.kind, d.kind.values[d.kind.codes[r] - 1] ?? "");
+    if (ok("trust") && d.trust) bump(out.trust, d.trust.values[d.trust.codes[r] - 1] ?? "");
+    if (ok("year") && d.year && d.year.codes[r]) bump(out.decade, Math.floor((d.year.codes[r] + d.year.base) / 10) * 10);
+    if (ok("lean") && d.lean) { out.lean.total++; if (d.lean.codes[r]) out.lean.has++; if (d.lean.codes[r] === 2) out.lean.is++; }
+    if (ok("venue") && d.venue && d.venue.codes[r]) bump(out.venue, d.venue.values[d.venue.codes[r] - 1]);
+    if (ok("author") && d.author) {
+      const a = d.author.codes[r], b = d.author2.codes[r];
+      if (a) bump(out.author, d.author.values[a - 1]);
+      if (b && b !== a) bump(out.author, d.author.values[b - 1]);
+    }
+  }
+  for (const k of ["source", "kind", "trust"]) delete out[k][""];
+  return { classes, facets: out };
+}
+
 // ---------------------------------------------------------------------- page state <-> URL
 // Pages are real paths (each a copy of the app shell, tools/farmhand_pages.py): ./ home, search/, record/, almanac/,
 // about/. State is in the query string, defaults left out, keys in a fixed order; the hash is only for places in a page.
-//   search/?q=<query>&in=<categories>&any=1&text=1&adv=1&sql=<SQL>   record/?id=<cid>[&q=&in=]   almanac/?show=<categories>&all=1
+//   search/?q=<query>&in=<categories>&any=1&text=1&adv=1&sql=<SQL>&source=&kind=&trust=&year=&lean=1&author= (facets)   record/?id=<cid>[&q=&in=]   almanac/?show=<categories>&all=1
 //   all: the Almanac also lists records its relevance floor hides;
 //   in: ticked categories (comma list; absent = the defaults, empty = none); show: the Almanac's categories (absent =
 //   every category but notes); db: another database URL (testing), kept on every page.
@@ -138,8 +374,15 @@ export function locate(rel) {
 }
 export const pageOf = (rel) => locate(rel).page;
 
-/** State from a page and its query string; id: the record id from a path-style URL (record/<id>), which wins over ?id=. */
+/** State from a page and its query string; id: the record id from a path-style URL (record/<id>), which wins over ?id=.
+ * Filter operators inside q (a typed query, an old link: ?q=lean year:2026..) move into the filter state f. */
 export function readState(page, search, defaults, id = "") {
+  const s = rawState(page, search, defaults, id);
+  const { text, f } = splitQuery(s.q);
+  return facetCount(f) ? { ...s, q: text, f: mergeFilters(s.f, f) } : s;
+}
+
+function rawState(page, search, defaults, id) {
   const p = new URLSearchParams(search);
   const c = p.get("in");
   const view = page === "almanac" || page === "about" ? page : "";
@@ -149,6 +392,7 @@ export function readState(page, search, defaults, id = "") {
     any: p.get("any") === "1", text: p.get("text") === "1", adv: p.get("adv") === "1", sql: p.get("sql") || "",
     db: p.get("db") || "", al: page === "almanac" && p.get("show") !== null ? p.get("show").split(",").filter(Boolean) : null,
     every: page === "almanac" && p.get("all") === "1",
+    f: view ? noFacets() : readFacets(p),
   };
 }
 
@@ -156,7 +400,7 @@ export function readState(page, search, defaults, id = "") {
  * "path": record/<id> (needs the host to answer record/* with record/index.html). */
 export function writeState(s, defaults, recordStyle = "query") {
   const p = new URLSearchParams();
-  const page = s.r ? "record" : s.v || (s.q ? "search" : "");
+  const page = s.r ? "record" : s.v || (s.q || facetCount(s.f) ? "search" : "");
   const view = page === "almanac" || page === "about";
   const pathId = s.r && recordStyle === "path" ? encodeURIComponent(s.r).replace(/%3A/g, ":") : "";
   if (s.r && !pathId) p.set("id", s.r);
@@ -165,6 +409,7 @@ export function writeState(s, defaults, recordStyle = "query") {
   if (!same && !view) p.set("in", s.c.join(","));
   if (page === "almanac" && s.al) p.set("show", s.al.join(","));
   if (page === "almanac" && s.every) p.set("all", "1");
+  if (page === "search") writeFacets(s.f, p);
   if (page === "search" || page === "") {
     if (s.any) p.set("any", "1");
     if (s.text) p.set("text", "1");

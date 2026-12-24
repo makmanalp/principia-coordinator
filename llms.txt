@@ -5,7 +5,7 @@
 ## Data
 
 - [unified_public.sqlite](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/resolve/main/unified_public.sqlite): the database this page reads (about 110-170 MB, read-only, 8 KiB pages; supports HTTP range requests)
-- [bootstrap.json](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/resolve/main/bootstrap.json): category rowid ranges, counts, build metadata, newest and top records, `top_notes` (the project notes of the last week cited by the most people), `id_urls` (id scheme to URL prefix)
+- [bootstrap.json](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/resolve/main/bootstrap.json): category rowid ranges, counts, build metadata, newest and top records, `top_notes` (the project notes of the last week cited by the most people), `id_urls` (id scheme to URL prefix), `tiers` (rank tiers, below), `facet_pages` (the pages of the facet table)
 - [Hugging Face dataset](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph): the same records as per-source JSON lines / Parquet configs, with a dataset card
 - [unified_public.jsonl.gz](https://github.com/makmanalp/principia-coordinator/releases/download/index-latest/unified_public.jsonl.gz): the public snapshot the database is built from, one JSON record per line ([manifest](https://github.com/makmanalp/principia-coordinator/releases/download/index-latest/unified_public.manifest.json), [record schema](https://github.com/makmanalp/principia-coordinator/blob/main/docs/dataset/record.schema.json), [GitHub release index-latest](https://github.com/makmanalp/principia-coordinator/releases/tag/index-latest))
 - [The Farmhand's Almanac](https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml): Atom feed of new papers and notes
@@ -25,7 +25,7 @@ url = "https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/re
 urllib.request.urlretrieve(url, "farmhand.sqlite")
 db = sqlite3.connect("file:farmhand.sqlite?mode=ro", uri=True)
 for row in db.execute("SELECT c.title, c.who, c.date, c.url FROM fts JOIN card c ON c.rid = fts.rowid "
-                      "WHERE fts MATCH '\"stopping time\"' ORDER BY bm25(fts, 8.0, 3.0, 1.0) LIMIT 10"):
+                      "WHERE fts MATCH '\"stopping time\"' ORDER BY bm25(fts, 8.0, 3.0, 1.0, 6.0) LIMIT 10"):
     print(row)
 ```
 
@@ -36,14 +36,16 @@ for row in db.execute("SELECT c.title, c.who, c.date, c.url FROM fts JOIN card c
 | page | URL | parameters |
 |---|---|---|
 | home | `/` | |
-| search | `/search/?q=…` | `q` the query (syntax below); `in` ticked categories, comma-separated keys (absent: the default, `papers`; empty: none); `any=1` any word instead of all; `text=1` search the text even when the query is an identifier; `adv=1`, `sql` advanced mode open with this SQL |
+| search | `/search/?q=…` | `q` the words (syntax below); `in` ticked categories, comma-separated keys (absent: the default, `papers`; empty: none); filters: `kind`, `source`, `trust` (comma lists), `year` (`1976`, `1970..1985`, `2020..`), `lean` (`has` or `is`), `venue` (`|`-separated, case-insensitive substrings), `author` (surname keys, the author facet); `any=1` any word instead of all; `text=1` search the text even when the query is an identifier; `adv=1`, `sql` advanced mode open with this SQL |
 | record | `/record/?id=<cid>` | `id` the record's `cid` (e.g. `openalex:W2151214850`, `principia:note:n-00028f7308`); `q` words to highlight. `/record/<cid>` is read too |
 | Almanac | `/almanac/` | `show` the categories listed (absent: `papers`); `all=1` also list papers the relevance floor hides (`almanac_ok` = 0) |
 | About | `/about/` | |
 
 `db=<url>` (another database, testing) works on every page. Old links (`/?q=…&c=…`, `/?r=<cid>`, `/?v=almanac`, `#r=<cid>`) are rewritten to these in the browser.
 
-Example: `https://farmhand.akmanalp.com/search/?q=author:Lagarias+survey&in=papers,notes`
+Example: `https://farmhand.akmanalp.com/search/?q=author:Lagarias+survey&in=papers,notes&year=2000..`
+
+The filter operators typed in the box (`year:`, `source:`, `kind:`, `trust:`, `is:lean`, `has:lean`, `venue:`) and the result facets are one filter state: a typed operator moves into these parameters (`q=lagarias+year:2000..` and `q=lagarias&year=2000..` give the same page), and the box shows them again as operators.
 
 ## Categories (card.cls)
 
@@ -57,7 +59,7 @@ Rowids are grouped by category, so a category filter is a rowid range (`bootstra
 | 3 | atlas | Atlas of conditions | the project's approach atlas: conditions, estimates, rated steps, families |
 | 4 | statements | Other statements | Stacks Project tags (titles only), mathdiscoveries, solved-conjectures, AAC cards, Erdős claims, OEIS |
 | 5 | lean | Lean declarations | AxiomMath Stacks Lean, AAC Lean files, Reservoir packages, this repo's Lean files |
-| 6 | project | Parts, memos, repo files | Principia parts and this workspace's public memos and files |
+| 6 | project | Parts, memos, repo files | Principia parts and this workspace's public memos and files (a paper PDF committed to a GitHub repo is a preprint under papers) |
 
 ## Schema
 
@@ -68,6 +70,7 @@ Rowids are grouped by category, so a category filter is a rowid range (`bootstra
 - `title`, `who` (first three authors), `date` (a year or YYYY-MM-DD, as the source gives it), `url` (the source, or one built from its ids: DOI, arXiv, OpenAlex, the note on Principia, the Lean file on GitHub)
 - `adate` the day the Almanac lists the record under (NULL: not listed): `date` when it names a day, else for a corpus paper of that year or the one before, the day it entered the index (`detail.extra.first_seen`)
 - `almanac_ok` 0 or 1: a paper is 1 when it names a Collatz-type term, cites or is cited by one that does, or a project note cites or mentions it; other categories are always 1
+- `has_lean` 0 or 1 (web_schema 5+): the work comes with Lean files, attached to its Zenodo deposit, in its GitHub repo or among its arXiv ancillary files (file names read, never built or checked)
 - `flags` (red flags such as "claims a full proof", "retracted"), `pr` (PageRank on the citation graph), `snip` (first 160 characters of the text)
 
 `detail` (one row per record; the record page)
@@ -81,7 +84,11 @@ Rowids are grouped by category, so a category filter is a rowid range (`bootstra
 
 `related(rid, n, other, w, via, ex)`: up to 8 co-citation neighbours per record, best first (`n` = 0, 1, ...). Two records are related when the same record cites or mentions both (cites, mentions, refs, bears_on; citers with more than 60 links are skipped). `w` = the sum over shared citers of 1/ln(1 + the citer's number of links); `via` = how many records cite or mention both; `ex` = the shared citer with the fewest links (the most specific reason).
 
-`fts`: FTS5, contentless, columns `title`, `names` (authors, Lean names split up, ids, tags, key terms, venue), `body`. Tokenizer `porter unicode61 remove_diacritics 2`. Text is folded before indexing: lower case, accents removed, and maps written as one word (`3x+1`, `3n+1`, `3 x + 1` all become `3xp1`; `5x-1` becomes `5xm1`). `fts.rowid` = `card.rid`. Rank with `bm25(fts, 8.0, 3.0, 1.0)`. Being contentless, `snippet()` and `highlight()` are not available; read `detail.body`.
+`fts`: FTS5, contentless, columns `title`, `names` (authors, Lean names split up, ids, tags, key terms, venue), `body`, `sur` (the authors' surnames, folded). Tokenizer `porter unicode61 remove_diacritics 2`. Text is folded before indexing: lower case, accents removed, and maps written as one word (`3x+1`, `3n+1`, `3 x + 1` all become `3xp1`; `5x-1` becomes `5xm1`). `fts.rowid` = `card.rid`. The page ranks with `bm25(fts, 8.0, 3.0, 1.0, 6.0)` times the rank tier of the rowid: `bootstrap.json` `tiers` lists `[lo, hi, factor]` rowid runs (inside a category rowids run: normal records, AI-written ones, then copies of a web page whose site already has a page of that title; the factor is 0.5 for AI-written, 0.25 for copies, 1.3 for the best-cited 5% of a category), e.g. `ORDER BY bm25(fts, 8.0, 3.0, 1.0, 6.0) * CASE WHEN fts.rowid BETWEEN 1 AND 294 THEN 1.3 WHEN fts.rowid BETWEEN 3958 AND 5743 THEN 0.5 … ELSE 1.0 END` (smaller is better). Being contentless, `snippet()` and `highlight()` are not available; read `detail.body`.
+
+`author(surname_norm, display, n)`: every author name of the papers category whose surname has at least 2 papers (surname folded: last word, accents off, letters and digits), with its number of papers; the primary key is the index. Surnames that are mostly title words (more than 10 times as many paper titles as papers, e.g. collatz) are left out. The page suggests `author:Terras` from it.
+
+`facet(part, data)`: one row (part 0), a gzip blob of per-rowid facet codes the page counts facets with (no row reads): a 4-byte big-endian header length, a JSON header `{n, dims: [{key, bytes, values?, labels?, base?}]}`, then per dim `n + 1` codes (1 or 2 bytes, little-endian, index = rowid; code k > 0 is `values[k-1]`). Dims: `source`, `kind` (subkind, else kind), `trust`, `venue`, `year` (code = year − `base`, 0 none), `lean` (2 = the record is Lean, 1 = it names a Lean declaration, claims Lean, comes with Lean files (`has_lean`, web_schema 5+) or a formalizes link touches it), `author` and `author2` (the first two authors' surnames among the `author` table's).
 
 `meta(k, v)`: `built_at` (snapshot build time, UTC), `version`, `release` (the GitHub release tag), `git_commit` / `git_short` (code commit), `builder`, `web_schema`, `schema_doc` (this file), `snapshot_sha256`, `records`, `class_counts` (JSON).
 
@@ -97,11 +104,15 @@ Rowids are grouped by category, so a category filter is a rowid range (`bootstra
 | `title:`, `author:`, `text:` | one FTS column: title; names; body |
 | `year:1976`, `year:1970..1985`, `year:2020..`, `year:..1990` | year of `card.date` |
 | `source:corpus,fringe` | `card.source` |
-| `kind:preprint` | `card.subkind`, `card.kind` or `card.trust` |
+| `kind:preprint`, `kind:webpage` | `card.subkind` (or `card.kind`); `kind:refereed` and the other trust labels mean `trust:` |
+| `trust:refereed,curated` | `card.trust` |
+| `is:lean`, `has:lean` | the record is Lean (a declaration or Lean file); it is Lean or Lean is attached (a Lean name, a formalizes link) |
+| `venue:"Acta Arithmetica"`, `venue:acta` | the journal or venue (case-insensitive substring) |
 | a DOI, arXiv id, note id (`n-…`), Stacks tag, OEIS A-number or Lean name | opens the record (exact `ids` lookup) |
 
-In SQL the page sends, for example, `author:Lagarias survey year:2000..` as
-`SELECT fts.rowid AS rid FROM fts JOIN card c ON c.rid = fts.rowid WHERE fts MATCH 'names : "lagarias" AND "survey"' AND (fts.rowid BETWEEN 1 AND 6716) AND substr(c.date, 1, 4) BETWEEN '2000' AND '9999' ORDER BY bm25(fts, 8.0, 3.0, 1.0) LIMIT 20 OFFSET 0`.
+In SQL the page sends, for example, `author:Lagarias survey` as
+`SELECT fts.rowid AS rid FROM fts WHERE fts MATCH 'names : "lagarias" AND "survey"' AND (fts.rowid BETWEEN 1 AND 5898) ORDER BY bm25(fts, 8.0, 3.0, 1.0, 6.0) * CASE … END LIMIT 20 OFFSET 0`.
+With filters the page reads every hit's rowid in rank order and keeps those whose facet codes pass (no row is read); on a database without the facet table (web_schema < 4) it adds `JOIN card c` conditions such as `substr(c.date, 1, 4) BETWEEN '2000' AND '9999'`.
 The page's SQL button shows the SQL for any search and runs edited SQL in the browser.
 
 ## Example SQL (outputs from the 24 Dec 2026 build, abbreviated)
@@ -111,9 +122,9 @@ Papers on Terras's stopping time, best match first:
 ```sql
 SELECT c.rid, c.title, c.who, c.date FROM fts JOIN card c ON c.rid = fts.rowid
 WHERE fts MATCH '"stopping time" AND "terras"' AND c.cls = 0
-ORDER BY bm25(fts, 8.0, 3.0, 1.0) LIMIT 5;
--- 4018 | A strict improvement of the Terras-type bound for integers with long C… | Hiroyuki Nashida | 2026
--- 2980 | A stopping time problem on the positive integers | Riho Terras | 1976
+ORDER BY bm25(fts, 8.0, 3.0, 1.0, 6.0) LIMIT 5;
+-- 627 | Finite-Prefix Terras Parity-Vector Stopping-Time Density Bounds in Lean 4 | Benjamin Frohman | 2026
+-- 2 | A stopping time problem on the positive integers | Riho Terras | 1976
 ```
 
 A record by an identifier, with its abstract:
@@ -159,8 +170,26 @@ Newest project notes, their lead and the link to the full note:
 
 ```sql
 SELECT c.date, c.who, c.title, substr(d.body, 1, 80) AS lead, c.url
-FROM card c JOIN detail d USING (rid) WHERE c.cls = 1 ORDER BY c.date DESC, c.rid LIMIT 2;
+FROM card c JOIN detail d USING (rid) WHERE c.cls = 1 ORDER BY c.date DESC LIMIT 2;  -- (adding ", c.rid" makes SQLite read every note of the newest day)
 -- 2026-12-24 | progress-critic-agent | Progress review 2026-12-24 04:25 UTC | **Verdict: nothing proves an open step. … | https://principia-math.com/projects/…/notes?note=n-…
+```
+
+Whose surname is Terras (the author table):
+
+```sql
+SELECT display, n FROM author WHERE surname_norm = 'terras';
+-- Riho Terras | 2
+```
+
+Papers per decade on a phrase (grouping, which the page's search can't do; `NEAR("a" "b", k)`, column filters such as `sur :` and your own `bm25` weights work too, and the SQL view's presets show each):
+
+```sql
+SELECT substr(c.date, 1, 3) || '0s' AS decade, count(*) AS papers
+FROM fts JOIN card c ON c.rid = fts.rowid
+WHERE fts MATCH '"stopping time"' AND c.cls = 0 AND c.date <> ''
+GROUP BY decade ORDER BY decade;
+-- 1970s | 1
+-- …
 ```
 
 Build metadata:

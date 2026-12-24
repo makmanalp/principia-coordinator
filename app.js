@@ -1,7 +1,8 @@
 // The page: state (all of it in the query string), routing and rendering. Record text goes in as text nodes or through
 // md.js (DOM only); only http(s) URLs become links.
 import { DB_URL, RECORD_URL_STYLE } from "./config.js";
-import { authorQuery, highlightWords, locate, pageOf, readState, relatedReasons, upgradeLegacy, writeState } from "./query.js";
+import { asAuthorQuery, authorQuery, boxText, facetCount, highlightWords, locate, noFacets, pageOf, readState, relatedReasons,
+  splitQuery, upgradeLegacy, writeState } from "./query.js";
 import { render as rich, wordsRegex } from "./md.js";
 
 const FEED = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml";
@@ -98,6 +99,8 @@ const here = () => {
 function go(patch, { replace = false } = {}) {
   const page = (s) => `${s.r}|${s.v}|${s.q}`;
   const before = page(state);
+  // a new query starts with no facet filters (they were chosen for the old result set)
+  if (patch.q !== undefined && patch.q !== state.q && !patch.f) patch = { ...patch, f: noFacets() };
   state = { ...state, ...patch };
   toTop = page(state) !== before;
   history.replaceState({ y: scrollY }, "");
@@ -206,7 +209,9 @@ function card(c, { note, words } = {}) {
     note ? el("span", { class: "tag" }, note) : null,
     el("div", { class: "tline" }, title, tids),
     c.who ? el("div", { class: "who" }, whoLinks(c.who)) : null,
-    snip);
+    snip,
+    c.copies?.length ? el("p", { class: "copies quiet small" }, `${c.copies.length} more ${c.copies.length === 1 ? "page" : "pages"} with this title from ${SOURCE[c.source] || c.source}: `,
+      c.copies.map((x, i) => [i ? ", " : "", el("a", { href: "#", onclick: async (e) => { e.preventDefault(); go(recordPatch(await call("cidOf", { rid: x.rid }))); } }, `copy ${i + 1}`)])) : null);
 }
 
 /** Small muted numbers for a hit; each one only when the database has it. */
@@ -292,7 +297,7 @@ function checkboxes() {
   }
 }
 function syncControls() {
-  input.value = state.q;
+  input.value = boxText(state.q, state.f);
   document.body.classList.toggle("mini", Boolean(state.r || state.v));
   document.getElementById("classes").inert = Boolean(state.r || state.v);
   for (const cb of document.querySelectorAll("#classes input")) cb.checked = state.c.includes(cb.value);
@@ -307,7 +312,8 @@ function syncControls() {
   document.getElementById("sqlbtn").setAttribute("aria-pressed", String(state.adv));
   document.getElementById("adv").hidden = !state.adv;
 }
-function showCounts(got) {
+function showCounts(res) {
+  const got = res.classes || {};
   document.getElementById("classes").classList.remove("stale");
   for (const n of document.querySelectorAll("#classes .n")) {
     const c = boot.classes.find((x) => x.key === n.dataset.key);
@@ -352,7 +358,7 @@ function home() {
     el("section", { class: "intro" },
       el("p", {}, `Search ${fmtN(boot.records)} papers, notes, Lean declarations and conjectures around the 3x+1 problem. `,
         "The whole index runs in your browser from one database file; there is no server. ",
-        navLink({ v: "about", r: "", q: "" }, "About the data"), ".")),
+        navLink({ v: "about", r: "", q: "" }, "About the data"), "."), advSearch()),
     el("section", { class: "examples" },
       el("h2", {}, "Try these queries"),
       el("ul", {}, EXAMPLES.map(([q, why, cats]) => el("li", {},
@@ -362,33 +368,212 @@ function home() {
 }
 
 // ---------------------------------------------------------------------- search
+/** Web pages of one site with the same title as an earlier hit on this page fold into that hit ("1 more page"). */
+function foldCopies(list) {
+  const key = (c) => `${c.source}|${String(c.title || "").toLowerCase().replace(/\W+/g, " ").trim()}`;
+  const first = new Map(), out = [];
+  for (const c of list) {
+    const k = key(c);
+    const web = ["webpage", "repo-doc"].includes(c.subkind);
+    if (web && first.has(k)) { first.get(k).copies.push(c); continue; }
+    const row = { ...c, copies: [] };
+    if (web) first.set(k, row);
+    out.push(row);
+  }
+  return out;
+}
+
+/** "Did you mean author:Terras (2 papers: Riho Terras 2)?" for a bare word that is the surname of 2+ papers' authors. */
+function suggestion(res) {
+  const s = (res.suggest || [])[0];
+  if (!s || /\bauthor:/i.test(state.q)) return null;
+  const q = asAuthorQuery(state.q, s.word);
+  const papers = `${fmtN(s.n)} ${s.n === 1 ? "paper" : "papers"}`;
+  const who = s.names.length === 1 ? `${papers} by ${s.names[0][0]}`
+    : `${papers}: ${s.names.map(([n, k]) => `${n} ${k}`).join(", ")}`;
+  return el("p", { class: "suggest" }, "Did you mean ",
+    navLink({ q, r: "", v: "", c: ["papers"], f: noFacets() }, `author:${s.word}`, "sq"), ` (${who})?`);
+}
+
 async function doSearch(offset = 0) {
   const mine = ++current;
-  const { q, any, text } = state;
+  const { q, any, text, f } = state;
   if (!offset) busy();
   await ready;
-  const res = await call("search", { q, chosen: state.c, offset, text, any });
+  const res = await call("search", { q, chosen: state.c, offset, text, any, f });
   if (mine !== current) return;
   const words = highlightWords(q);
   lastSql = res.sql || "";
   fillSql();
   const more = res.more ? el("button", { class: "more", onclick: () => doSearch(offset + 20) }, "Show 20 more") : null;
+  const nf = facetCount(f);
   const nodes = [
-    res.relaxed ? el("p", { class: "quiet" }, "No record has every word; showing records with any of them.") : null,
+    !offset ? advSearch() : null,
+    !offset ? suggestion(res) : null,
+    res.relaxed && res.hits.length ? el("p", { class: "quiet" }, "No record has every word; showing records with any of them.") : null,
     res.exact.length ? el("h2", {}, "Exact id") : null,
     res.exact.map((c) => card(c, { note: "exact id", words })),
-    res.hits.map((c) => card(c, { words })),
+    foldCopies(res.hits).map((c) => card(c, { words })),
     !res.exact.length && !res.hits.length && !offset
-      ? el("p", { class: "quiet" }, "Nothing found in the ticked categories. Try fewer words, or tick a category whose count above is not zero.") : null,
+      ? el("p", { class: "quiet empty" }, nf
+        ? ["Nothing matches with these filters. ", navLink({ f: noFacets() }, "Clear the filters"), "."]
+        : "Nothing found in the ticked categories. Try fewer words, or tick a category whose count above is not zero.") : null,
     more,
     res.idOnly ? el("button", { class: "more", onclick: () => go({ text: true }) }, "Also search the text for this") : null,
     res.few ? el("button", { class: "more", onclick: () => go({ any: true }) }, "Show records with any of the words") : null,
   ];
-  if (offset) { main.querySelector("button.more")?.remove(); main.append(...nodes.flat().filter(Boolean)); }
-  else show(nodes);
+  if (offset) {
+    main.querySelector("button.more")?.remove();
+    main.querySelector(".results").append(...nodes.flat(Infinity).filter(Boolean));
+  } else {
+    const old = main.querySelector("aside.facets");
+    show(el("div", { class: `serp${res.idOnly ? " nofacets" : ""}` }, res.idOnly ? null : old || facetBox(), el("div", { class: "results" }, nodes)));
+  }
   done();
-  if (!offset && !res.idOnly) call("counts", { q, any: any || res.relaxed }).then((got) => mine === current && showCounts(got), () => {});
+  if (!offset && !res.idOnly) {
+    call("counts", { q, any: any || res.relaxed, chosen: state.c, f }).then((got) => {
+      if (mine !== current) return;
+      showCounts(got);
+      fillFacets(got);
+    }, () => {});
+  }
   enrich([...res.exact, ...res.hits], words, mine).catch(() => {});
+}
+
+// ---------------------------------------------------------------------- advanced search (the filter state as a form)
+/** The same filter state as the box operators and the facets, as a form (hidden by default, prefilled). */
+function advSearch() {
+  const f = state.f || noFacets();
+  const field = (lab, node) => el("label", { class: "af" }, el("span", {}, lab), node);
+  const select = (name, opts, cur) => el("select", { name }, el("option", { value: "" }, "any"),
+    opts.map(([v, t]) => el("option", { value: v, selected: cur === v }, t)));
+  const kinds = Object.keys(KIND).map((k) => [k, KIND[k]]);
+  const sources = Object.keys(boot.sources || {}).filter((k) => k).map((k) => [k, SOURCE[k] || k]);
+  const trusts = Object.keys(TRUST).map((k) => [k, TRUST[k][2]]);
+  const form = el("form", { class: "advform", onsubmit: (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    const g = (k) => String(d.get(k) || "").trim();
+    const y0 = g("y0"), y1 = g("y1");
+    const next = { ...noFacets(), author: f.author,
+      kind: g("kind") ? [g("kind")] : [], source: g("source") ? [g("source")] : [], trust: g("trust") ? [g("trust")] : [],
+      year: y0 || y1 ? [Number(y0 || 0), Number(y1 || 9999)] : null, lean: g("lean"), venue: g("venue") ? [g("venue")] : [] };
+    const words = splitQuery(g("words"));
+    go({ q: words.text, f: { ...next, ...Object.fromEntries(Object.entries(words.f).filter(([, v]) => (Array.isArray(v) ? v.length : v))) },
+      r: "", v: "", any: false, text: false, sql: "" });
+  } },
+    field("Words", el("input", { name: "words", type: "text", value: state.q, placeholder: "stopping time, author:Terras" })),
+    field("Kind", select("kind", kinds, f.kind[0])),
+    field("Status", select("trust", trusts, f.trust[0])),
+    field("Source", select("source", sources, f.source[0])),
+    el("div", { class: "af" }, el("span", { id: "af-year" }, "Years"),
+      el("span", { class: "yrs" }, el("input", { name: "y0", type: "number", min: "1800", max: "2100", value: f.year?.[0] || "", placeholder: "from", "aria-labelledby": "af-year" }),
+        "\u2013", el("input", { name: "y1", type: "number", min: "1800", max: "2100", value: f.year && f.year[1] < 9999 ? f.year[1] : "", placeholder: "to", "aria-label": "to year" }))),
+    field("Lean", select("lean", [["has", "has Lean"], ["is", "is Lean"]], f.lean)),
+    field("Venue", el("input", { name: "venue", type: "text", value: f.venue[0] || "", placeholder: "Acta Arithmetica" })),
+    el("div", { class: "afbar" }, el("button", {}, "Search"),
+      el("span", { class: "quiet small" }, "The same filters as the operators in the box (", el("code", {}, "kind:paper year:1970..1990 has:lean"), ") and the facets beside the results.")));
+  return el("details", { class: "advsearch", open: false }, el("summary", {}, "Advanced search"), form);
+}
+
+// ---------------------------------------------------------------------- facets (live counts on the result set)
+const KIND = { paper: "Paper", preprint: "Preprint", manuscript: "Manuscript", webpage: "Web page", "repo-doc": "Repository",
+  note: "Project note", part: "Part", "lean-file": "Lean file", decl: "Lean declaration", package: "Lean package",
+  family: "Atlas family", row: "Atlas row", conjecture: "Conjecture", lemma: "Lemma", theorem: "Theorem", memo: "Memo" };
+const label = (map, v) => (map[v] ? (Array.isArray(map[v]) ? map[v][2] : map[v]) : String(v).replace(/[-_]/g, " ").replace(/^./, (c) => c.toUpperCase()));
+const FACET_TOP = 8;
+
+/** The facet column: drawn at once with its heading, so the counts arriving later do not move the results. */
+function facetBox() {
+  const wide = matchMedia("(min-width: 900px)").matches;
+  return el("aside", { class: "facets", "aria-label": "Filter the results" },
+    el("details", { open: wide || facetCount(state.f) > 0 },
+      el("summary", {}, "Filters", facetCount(state.f) ? el("span", { class: "fn" }, ` (${facetCount(state.f)})`) : null),
+      el("div", { class: "fbody" }, el("p", { class: "quiet small" }, "Counting\u2026"))));
+}
+
+function setFacet(patch) {
+  go({ f: { ...noFacets(), ...state.f, ...patch } });
+}
+
+function facetList(title, dim, counts, labels, keyName) {
+  const sel = new Set(state.f[dim]);
+  const items = Object.entries(counts).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0])));
+  const shown = items.slice(0, FACET_TOP);
+  for (const v of sel) if (!shown.some(([k]) => k === v)) shown.push([v, counts[v] || 0]);
+  if (items.length < 2 && !sel.size) return null; // one value says nothing about the result set
+  return el("fieldset", { class: "facet" }, el("legend", {}, title),
+    shown.map(([v, n]) => el("label", { class: `fv${n ? "" : " zero"}` },
+      el("input", { type: "checkbox", checked: sel.has(v), "data-fkey": `${dim}:${v}`, onchange: (e) => {
+        const next = new Set(state.f[dim]);
+        e.target.checked ? next.add(v) : next.delete(v);
+        setFacet({ [dim]: [...next] });
+      } }),
+      el("span", { class: "fl" }, labels(v)), el("span", { class: "fc" }, fmtN(n)))),
+    items.length > FACET_TOP ? el("p", { class: "quiet small" }, `and ${fmtN(items.length - FACET_TOP)} more ${keyName}`) : null);
+}
+
+function yearFacet(dec) {
+  const ds = Object.entries(dec).map(([d, n]) => [Number(d), n]).sort((a, b) => a[0] - b[0]);
+  const y = state.f.year;
+  if (!ds.length && !y) return null;
+  const top = Math.max(1, ...ds.map(([, n]) => n));
+  const pick = (d) => {
+    if (!y) return setFacet({ year: [d, d + 9] });
+    if (y[0] === d && y[1] === d + 9) return setFacet({ year: null });
+    setFacet({ year: [Math.min(y[0], d), Math.max(y[1], d + 9)] });
+  };
+  return el("fieldset", { class: "facet years" }, el("legend", {}, "Year"),
+    y ? el("p", { class: "frange" }, `${y[0] || "any"}\u2013${y[1] >= 9999 ? "now" : y[1]} `,
+      el("button", { type: "button", class: "linkish", "data-fkey": "year:clear", onclick: () => setFacet({ year: null }) }, "clear")) : null,
+    el("ul", { class: "decades" }, ds.map(([d, n]) => {
+      const on = y && d + 9 >= y[0] && d <= y[1];
+      return el("li", {}, el("button", { type: "button", class: "dec", "aria-pressed": String(Boolean(on)), "data-fkey": `year:${d}`,
+        title: `${d}\u2013${d + 9}: ${fmtN(n)} records`, onclick: () => pick(d) },
+        el("span", { class: "dl" }, `${d}s`),
+        el("span", { class: "bar", "aria-hidden": "true" }, el("span", { "data-w": Math.max(3, Math.round((n / top) * 100)) })),
+        el("span", { class: "fc" }, fmtN(n))));
+    })));
+}
+
+/** has:lean (the record is Lean or Lean is attached to it) and is:lean (a Lean declaration or file): one choice. */
+function leanFacet(n) {
+  const cur = state.f.lean;
+  if (!cur && (!n.has || n.has === n.total)) return null;
+  const opt = (v, text, k) => el("label", { class: `fv${k ? "" : " zero"}` },
+    el("input", { type: "checkbox", checked: cur === v, "data-fkey": `lean:${v}`, onchange: (e) => setFacet({ lean: e.target.checked ? v : "" }) }),
+    el("span", { class: "fl" }, text), el("span", { class: "fc" }, fmtN(k)));
+  return el("fieldset", { class: "facet" }, el("legend", {}, "Lean"),
+    opt("has", "Has Lean", n.has), n.is && n.is !== n.has ? opt("is", "Is Lean", n.is) : cur === "is" ? opt("is", "Is Lean", n.is) : null);
+}
+
+function fillFacets(got) {
+  const box = main.querySelector("aside.facets .fbody");
+  if (!box) return;
+  const fc = got.facets;
+  if (!fc) { box.closest("aside").remove(); main.querySelector(".serp")?.classList.add("nofacets"); return; }
+  const focused = document.activeElement?.dataset?.fkey;
+  const auth = got.authorLabels || {};
+  const nf = facetCount(state.f);
+  const shown = [
+    facetList("Kind", "kind", fc.kind, (v) => label(KIND, v), "kinds"),
+    facetList("Status", "trust", fc.trust, (v) => label(TRUST, v), "statuses"),
+    leanFacet(fc.lean),
+    yearFacet(fc.decade),
+    facetList("Author", "author", fc.author, (v) => auth[v] || v, "authors"),
+    facetList("Venue", "venue", fc.venue, (v) => v, "venues"),
+    facetList("Source", "source", fc.source, (v) => SOURCE[v] || v, "sources"),
+  ].filter(Boolean);
+  // nothing to narrow (no hits, or every facet has one value) and nothing chosen: no empty panel
+  main.querySelector(".serp")?.classList.toggle("nofacets", !shown.length && !nf);
+  box.replaceChildren(...[
+    nf ? el("p", { class: "fclear" }, el("button", { type: "button", class: "linkish", onclick: () => go({ f: noFacets() }) },
+      nf === 1 ? "Clear the filter" : `Clear all ${nf} filters`)) : null,
+    ...shown,
+    el("p", { class: "quiet small" }, "Counts are over the ticked categories."),
+  ].filter(Boolean));
+  for (const m of box.querySelectorAll(".bar > span")) m.style.width = `${m.dataset.w}%`;
+  if (focused) box.querySelector(`[data-fkey="${CSS.escape(focused)}"]`)?.focus();
 }
 
 // ---------------------------------------------------------------------- record
@@ -487,6 +672,7 @@ async function doRecord() {
   if (mine !== current) return;
   if (!r) return show(el("p", {}, "No record with that id. It may have left the index since the link was made; try a search."));
   const d = r.detail, c = r.card;
+  setTitle(c.title || state.r);
   const words = highlightWords(state.q);
   const authors = json(d.authors, []);
   const isNote = c.source === "notes";
@@ -630,25 +816,110 @@ function buildFacts() {
     meta.snapshot_sha256 ? el("tr", {}, el("th", { scope: "row" }, "Snapshot sha256"), el("td", { class: "mono" }, meta.snapshot_sha256)) : null));
 }
 
+/** The sources of the index, grouped, with what each holds; counts come from the bootstrap (records per source). */
+const SOURCE_GROUPS = [
+  ["Papers, preprints and books", [
+    ["corpus", "papers and preprints on the 3x+1 problem found through OpenAlex, with arXiv, Crossref and Zenodo ids, abstracts where their licence allows"],
+    ["fringe", "the corpus's citation neighbourhood: papers it cites or that cite it"],
+    ["ccc", "the ccchallenge bibliography (curated)"],
+    ["erd", "Erdős-problems library entries"],
+    ["missing", "works that indexed records cite but the index does not hold yet (title and id only)"],
+  ]],
+  ["Frontier and AI-written work (labelled AI-written where it is)", [
+    ["github", "GitHub repositories on the problem: READMEs, papers and Lean files"],
+    ["oam", "openai/math model-written manuscripts"],
+    ["rst", "rStation papers"],
+    ["pa", "ProofAtlas pages"],
+    ["fm", "anthropics/formal-math"],
+  ]],
+  ["Lean and formal statements", [
+    ["stacks", "AxiomMath's Lean formalisation of the Stacks Project (name, module, line, link to the source)"],
+    ["fc", "google-deepmind/formal-conjectures: Lean statements of open problems with their docstrings"],
+    ["aac", "AAC Lean result cards and files"],
+    ["reservoir", "Reservoir Lean packages"],
+    ["sc", "solved-conjectures results"],
+    ["md", "mathdiscoveries.org results"],
+    ["oeis", "OEIS sequences the project uses"],
+  ]],
+  ["The Principia Collatz project", [
+    ["notes", "research notes posted on the project: metadata and a lead of one or two sentences"],
+    ["parts", "parts: the project's units of work"],
+    ["atlas", "the approach atlas: sufficient conditions, estimates, rated steps"],
+    ["work", "memos and Lean files of this workspace's public repository"],
+  ]],
+];
+
+function sourcesTable() {
+  const n = boot.sources || {};
+  return el("table", { class: "facts sources" }, el("tbody", {}, SOURCE_GROUPS.map(([group, rows]) => [
+    el("tr", {}, el("th", { colspan: "3", scope: "colgroup", class: "sg" }, group)),
+    rows.filter(([k]) => n[k]).map(([k, what]) => el("tr", {},
+      el("th", { scope: "row" }, navLink({ q: "", f: { ...noFacets(), source: [k] }, r: "", v: "", c: boot.classes.map((x) => x.key) }, SOURCE[k] || k)),
+      el("td", { class: "num" }, fmtN(n[k])), el("td", {}, what))),
+  ])));
+}
+
+/** A query as a link to its search (every category ticked when cats is "all"). */
+const qlink = (q, cats) => navLink({ q, r: "", v: "", f: noFacets(), c: cats === "all" ? boot.classes.map((x) => x.key) : [...defaults] }, el("code", {}, q), "ex");
+
 function about() {
   current++;
+  const li = (...kids) => el("li", {}, ...kids);
   show(el("section", { class: "about" },
     el("h2", {}, "About Farmhand"),
-    el("p", {}, "Farmhand is a search page for the literature around the Collatz (3x+1) problem and for the work of the ",
-      external(PROJECT, "Principia Collatz project"), ". It searches papers, preprints and books with their abstracts, the project's research notes, ",
-      "Lean declarations, formal conjectures and the project's approach atlas, and follows the citations and mentions between them."),
+    el("p", {}, "Farmhand searches the literature around the Collatz (3x+1) problem and the work of the ",
+      external(PROJECT, "Principia Collatz project"), ": papers and their abstracts, the project's research notes, Lean declarations, ",
+      "formal conjectures and the approach atlas, with the citations and mentions between them."),
     el("p", {}, "It has no server. The page opens one SQLite file with SQLite compiled to WebAssembly and reads only the parts a search needs, ",
       "over HTTP range requests. The footer shows what each step downloaded."),
-    el("h3", {}, "What is included"),
-    el("p", {}, "Titles, authors, dates, identifiers, links, abstracts where their licence allows, the citation and mention graph with PageRank, ",
-      "and project notes as metadata with a one- or two-sentence lead. Full texts, PDFs and note bodies are not included; every record links to its source."),
+
+    el("h3", {}, "Sources"),
+    el("p", {}, "Records per source in this build; a source name lists its records. The paper corpus is refreshed nightly, ",
+      "and the index is rebuilt and published as a new versioned snapshot."),
+    sourcesTable(),
+    el("p", { class: "quiet small" }, "Links between records: a note citing or mentioning a paper, a paper's references, a Lean declaration formalizing a statement, a part a memo belongs to. Full texts, PDFs and note bodies are not included; every record links to its source."),
+
+    el("h3", {}, "Why not just Google Scholar?"),
+    el("ul", { class: "why" },
+      li(el("b", {}, "Maps are words. "), "Before indexing, every spelling of a map ax+b becomes one token: ", qlink("3x+1"), ", ", el("code", {}, "3n+1"),
+        " and ", el("code", {}, "3 x + 1"), " are the same word, and ", qlink("3x+5"), " or ", qlink("5x-1"), " find only that map, not every 3, x and 5. ",
+        "Square roots fold too (", el("code", {}, "\u221a3"), ", ", el("code", {}, "sqrt 3"), " and \u201csquare root of 3\u201d meet), and accents and dashes are folded, so ",
+        qlink("Lévy"), " finds Levy."),
+      li(el("b", {}, "One card per work. "), "The same paper from the corpus, the ccchallenge list and a cited stub is merged into one record with all its ids. ",
+        "Web pages of one site with the same title fold into one result, and AI-written pages rank below papers at the same match."),
+      li(el("b", {}, "The frontier, labelled. "), "GitHub repositories, Zenodo deposits, Lean packages and model-written manuscripts are indexed as they appear, ",
+        "each with a status: peer-reviewed, curated, preprint, unreviewed, AI-written. Filter by it: ", qlink("collatz trust:refereed"), "."),
+      li(el("b", {}, "Lean beside the papers. "), "Lean declarations and files sit in the same index as the statements they formalize: ",
+        qlink("stopping time has:lean", "all"), " keeps the records that are Lean or have Lean attached."),
+      li(el("b", {}, "The project's notes, linked. "), "Each research note links to the papers it cites or mentions, so a paper's page shows who in the project uses it, ",
+        "and Related lists the papers cited together with it. PageRank on this graph gives the most central papers a small boost in the ranking."),
+      li(el("b", {}, "Authors. "), "A bare surname suggests the author search (", qlink("Terras"), " offers ", el("code", {}, "author:Terras"), "), and an author's own paper outranks pages that only mention the name."),
+      li(el("b", {}, "New finds. "), navLink({ v: "almanac", r: "", q: "" }, "The Farmhand's Almanac"), " lists new papers day by day, and its ",
+        external(FEED, "Atom feed"), " carries new notes too.")),
+
+    el("h3", {}, "Search syntax"),
+    el("table", { class: "facts ops" }, el("tbody", {},
+      [["Terras stopping time", "every word, stemmed (stopping, stops, stopped)"],
+        ['"parity vector"', "the words next to each other"],
+        ["title:cycl*", "a prefix, in one column (title:, author:, text:)"],
+        ["Krasikov OR Lagarias density", "either word"],
+        ["collatz -lean", "leave a word out"],
+        ["Lagarias year:1985..2000", "a year or range (year:2020.. for 2020 on)"],
+        ["kind:preprint source:corpus", "a kind (paper, preprint, webpage, decl, note, ...) and a source"],
+        ["collatz trust:curated", "a status: refereed, curated, preprint, unreviewed, ai-written"],
+        ["parity is:lean", "Lean declarations and files; has:lean also keeps records with Lean attached"],
+        ['venue:"Acta Arithmetica"', "a journal or venue (a part of its name is enough)"],
+        ["10.4064/aa-30-3-241-252", "a DOI, arXiv id, note id, Stacks tag or Lean name opens its record"]]
+        .map(([q, what]) => el("tr", {}, el("th", { scope: "row" }, qlink(q, /lean/.test(q) ? "all" : "")), el("td", {}, what))))),
+    el("p", { class: "quiet small" }, "The filters typed in the box, the facets beside the results and the Advanced search form are the same filters: each writes the same address."),
+
     el("h3", {}, "Data and code"),
     el("ul", {},
-      el("li", {}, external(HF, "Hugging Face dataset"), ": this database (unified_public.sqlite) and the same records as JSON lines and Parquet."),
-      el("li", {}, external(`${REPO}/releases/tag/index-latest`, "GitHub release index-latest"), ": the snapshot (unified_public.jsonl.gz) and its manifest."),
-      el("li", {}, external(REPO, "Public repository"), ": the code that builds the index and this page."),
-      el("li", {}, external(FEED, "The Farmhand's Almanac feed"), " (Atom): new papers and notes as they arrive."),
-      el("li", {}, el("a", { href: "llms.txt" }, "llms.txt"), ": for agents and scripts. The schema, the search syntax and example SQL; query the file directly instead of scraping this page.")),
+      li(external(HF, "Hugging Face dataset"), ": this database (unified_public.sqlite) and the same records as JSON lines and Parquet."),
+      li(external(`${REPO}/releases/tag/index-latest`, "GitHub release index-latest"), ": the snapshot (unified_public.jsonl.gz) and its manifest."),
+      li(external(REPO, "Public repository"), ": the code that builds the index and this page."),
+      li(external(FEED, "The Farmhand's Almanac feed"), " (Atom): new papers and notes as they arrive."),
+      li(el("a", { href: "llms.txt" }, "llms.txt"), ": for agents and scripts. The schema, the search syntax and example SQL; query the file directly instead of scraping this page.")),
     el("h3", {}, "This build"),
     buildFacts(),
     el("h3", {}, "The name"),
@@ -658,12 +929,73 @@ function about() {
 
 // ---------------------------------------------------------------------- advanced mode
 const sqlBox = document.getElementById("sql");
+const sqlHl = document.getElementById("sqlhl");
 function fillSql() {
   if (!state.adv) return;
-  if (state.sql) { if (sqlBox.value !== state.sql) sqlBox.value = state.sql; return; }
+  setupSqlHelp();
+  if (state.sql) { if (sqlBox.value !== state.sql) sqlBox.value = state.sql; paintSql(); return; }
   sqlBox.value = lastSql
     ? `${lastSql}\n-- then the page reads the rows: SELECT ${"rid, title, who, date, url, snip"} FROM card WHERE rid IN (...)`
     : "SELECT k, v FROM meta";
+  paintSql();
+}
+
+/** Very small SQL highlighting: a <pre> of spans under the transparent textarea (text nodes only, no library). */
+const SQL_TOKEN = /(--[^\n]*)|('(?:[^']|'')*'?)|("(?:[^"]|"")*"?)|\b(\d+(?:\.\d+)?)\b|\b(SELECT|FROM|WHERE|AND|OR|NOT|JOIN|LEFT|ON|USING|GROUP|BY|ORDER|LIMIT|OFFSET|AS|IN|IS|NULL|MATCH|BETWEEN|CASE|WHEN|THEN|ELSE|END|DESC|ASC|DISTINCT|WITH|UNION|LIKE|COUNT|HAVING|EXISTS)\b/gi;
+function paintSql() {
+  const text = sqlBox.value;
+  const out = [];
+  let at = 0;
+  for (const m of text.matchAll(SQL_TOKEN)) {
+    if (m.index > at) out.push(text.slice(at, m.index));
+    const cls = m[1] ? "h-c" : m[2] ? "h-s" : m[3] ? "h-i" : m[4] ? "h-n" : "h-k";
+    out.push(el("span", { class: cls }, m[0]));
+    at = m.index + m[0].length;
+  }
+  out.push(text.slice(at), "\n");
+  sqlHl.replaceChildren(...out);
+  sqlHl.scrollTop = sqlBox.scrollTop;
+  sqlHl.scrollLeft = sqlBox.scrollLeft;
+}
+sqlBox.addEventListener("input", paintSql);
+sqlBox.addEventListener("scroll", () => { sqlHl.scrollTop = sqlBox.scrollTop; sqlHl.scrollLeft = sqlBox.scrollLeft; });
+
+/** Preset queries: what SQL can do that the search box can't (grouping, NEAR, column filters, your own bm25 weights,
+ * walking the links), each cheap over range requests. The per-category count is written from this build's rowid ranges. */
+const W = "bm25(fts, 8.0, 3.0, 1.0, 6.0)";
+const presets = () => [
+  ["Papers per decade on \u201cstopping time\u201d", `SELECT substr(c.date, 1, 3) || '0s' AS decade, count(*) AS papers\nFROM fts JOIN card c ON c.rid = fts.rowid\nWHERE fts MATCH '"stopping time"' AND c.cls = 0 AND c.date <> ''\nGROUP BY decade ORDER BY decade`],
+  ["NEAR: parity next to vector, and cycle", `-- NEAR(a b, k): the words at most k tokens apart\nSELECT c.title, c.date FROM fts JOIN card c ON c.rid = fts.rowid\nWHERE fts MATCH 'NEAR("parity" "vector", 2) AND "cycle"' AND c.cls = 0\nORDER BY ${W} LIMIT 10`],
+  ["Matches per category, no rows read", `-- category = rowid range (bootstrap.json classes): counted from the FTS index alone\nSELECT CASE ${boot.classes.filter((c) => c.n > 0).map((c) => `WHEN fts.rowid BETWEEN ${c.lo} AND ${c.hi} THEN '${c.key}'`).join("\n  ")} END AS category,\n  count(*) AS n\nFROM fts WHERE fts MATCH 'title : "cycl" *' GROUP BY category ORDER BY n DESC`],
+  ["Papers citing Terras 1976, most central first", `SELECT c.title, c.date, round(c.pr, 5) AS pagerank\nFROM ids i JOIN inl l ON l.rid = i.rid AND l.rel IN ('cites', 'refs') JOIN card c ON c.rid = l.other\nWHERE i.value = '10.4064/aa-30-3-241-252' AND c.cls = 0\nORDER BY c.pr DESC LIMIT 10`],
+  ["Your own weights: surnames \u00d750", `-- bm25 weights per column: title, names, body, sur (the page uses 8, 3, 1, 6)\nSELECT c.title, c.who, c.date FROM fts JOIN card c ON c.rid = fts.rowid\nWHERE fts MATCH '"terras"' AND c.cls = 0\nORDER BY bm25(fts, 1.0, 1.0, 1.0, 50.0) LIMIT 10`],
+  ["Lagarias papers on density (sur column)", `SELECT c.title, c.date FROM fts JOIN card c ON c.rid = fts.rowid\nWHERE fts MATCH 'sur : "lagarias" AND "density"' AND c.cls = 0\nORDER BY c.date`],
+  ["Most central papers", `SELECT rid, title, who, date, round(pr, 5) AS pagerank FROM card WHERE cls = 0 ORDER BY pr DESC LIMIT 10`],
+  ["Papers cited together with Tao 2019", `-- related: co-cited records, with how many citers (via) and an example citer\nSELECT o.title, round(r.w, 3) AS w, r.via, e.title AS example_citer\nFROM related r JOIN card o ON o.rid = r.other LEFT JOIN card e ON e.rid = r.ex\nWHERE r.rid = (SELECT rid FROM ids WHERE value = '1909.03562' LIMIT 1)\nORDER BY r.n LIMIT 10`],
+  ["Papers by status, oldest of each", `SELECT trust, count(*) AS papers, min(date) AS oldest FROM card WHERE cls = 0 GROUP BY trust ORDER BY papers DESC`],
+  ["Most prolific authors", `SELECT surname_norm, sum(n) AS papers FROM author GROUP BY surname_norm ORDER BY papers DESC LIMIT 10`],
+  ["Build metadata", `SELECT k, v FROM meta`],
+];
+let sqlHelpDone = false;
+function setupSqlHelp() {
+  if (sqlHelpDone) return;
+  sqlHelpDone = true;
+  document.getElementById("sqlpresets").replaceChildren(el("span", { class: "quiet small" }, "What the box can\u2019t do: "),
+    ...presets().map(([name, q]) => el("button", { type: "button", class: "preset", onclick: () => {
+      sqlBox.value = q;
+      paintSql();
+      runSql();
+    } }, name)));
+  const ref = document.getElementById("sqlref");
+  ref.addEventListener("toggle", async () => {
+    if (!ref.open || ref.dataset.done) return;
+    ref.dataset.done = "1";
+    await ready;
+    const tables = await call("schema", {});
+    document.getElementById("sqlrefbody").replaceChildren(el("dl", { class: "sqlref" },
+      tables.map((t) => [el("dt", {}, el("code", {}, t.name)), el("dd", {}, el("code", {}, t.cols.join(", ")))])),
+      el("p", { class: "quiet" }, "What each column holds: ", el("a", { href: "llms.txt" }, "llms.txt"), ", section Schema."));
+  });
 }
 async function runSql() {
   const out = document.getElementById("sqlout");
@@ -689,14 +1021,21 @@ async function runSql() {
 }
 
 // ---------------------------------------------------------------------- routing
+/** The tab title says what the page shows: the search words, the record's title, else the page's own name. */
+const PAGE_TITLES = { almanac: "The Farmhand's Almanac \u00b7 Farmhand", about: "About \u00b7 Farmhand", "": "Farmhand: a Collatz literature index" };
+const setTitle = (what) => {
+  document.title = what ? `${what.length > 70 ? `${what.slice(0, 69)}\u2026` : what} \u00b7 Farmhand` : PAGE_TITLES[state.v] || PAGE_TITLES[""];
+};
+
 function route() {
   syncControls();
+  setTitle(!state.r && !state.v && (state.q.trim() || facetCount(state.f)) ? boxText(state.q, state.f) : "");
   delete document.body.dataset.done;
   let p;
   if (state.r) p = doRecord();
   else if (state.v === "almanac") p = doAlmanac();
   else if (state.v === "about") return about();
-  else if (state.q.trim()) p = doSearch();
+  else if (state.q.trim() || facetCount(state.f)) p = doSearch();
   else { home(); p = null; }
   if (state.adv) { fillSql(); if (state.sql && !state.q && !state.r) runSql(); }
   p?.catch((e) => show(el("p", { class: "error" }, `Could not read the index: ${e.message}`)));
@@ -763,7 +1102,9 @@ async function start() {
 // ---------------------------------------------------------------------- controls
 document.getElementById("form").addEventListener("submit", (e) => {
   e.preventDefault();
-  go({ q: input.value.trim(), r: "", v: "", any: false, text: false, sql: "" });
+  const { text: q, f } = splitQuery(input.value.trim());
+  // the box holds every filter but the author facet, which a search for the same words keeps
+  go({ q, r: "", v: "", any: false, text: false, sql: "", f: { ...f, author: q === state.q ? state.f.author : [] } });
 });
 document.getElementById("sqlbtn").addEventListener("click", () => go({ adv: !state.adv }, { replace: true }));
 document.getElementById("sqlrun").addEventListener("click", runSql);

@@ -41,7 +41,10 @@
               <tr><th scope="row"><code>title:</code> <code>author:</code> <code>text:</code></th><td>one column: title; authors, Lean names, ids and tags; abstract or statement</td></tr>
               <tr><th scope="row"><code>year:1976</code>, <code>year:1970..1985</code>, <code>year:2020..</code></th><td>year or range</td></tr>
               <tr><th scope="row"><code>source:corpus,fringe</code></th><td>sources (see a record's source chip)</td></tr>
-              <tr><th scope="row"><code>kind:preprint</code></th><td>kind or status: paper, preprint, note, lemma, refereed, ...</td></tr>
+              <tr><th scope="row"><code>kind:preprint</code></th><td>kind: paper, preprint, webpage, note, decl, lemma, ...</td></tr>
+              <tr><th scope="row"><code>trust:refereed</code></th><td>status: refereed, curated, preprint, unreviewed, ai-written</td></tr>
+              <tr><th scope="row"><code>is:lean</code>, <code>has:lean</code></th><td>Lean records; or records with Lean attached</td></tr>
+              <tr><th scope="row"><code>venue:"Acta Arithmetica"</code></th><td>journal or venue (part of the name)</td></tr>
               <tr><th scope="row"><code>10.4064/…</code>, <code>2103.04561</code>, <code>n-…</code></th><td>an id opens its record directly</td></tr>
             </tbody>
           </table>
@@ -53,11 +56,15 @@
     <fieldset id="classes"><legend>Search in</legend></fieldset>
     <section id="adv" class="adv" hidden aria-label="Advanced mode: SQL">
       <label for="sql">The SQL for the current search. Edit it and run it against the same read-only database.</label>
-      <textarea id="sql" rows="6" spellcheck="false"></textarea>
+      <div class="sqlwrap"><pre id="sqlhl" aria-hidden="true"></pre><textarea id="sql" rows="6" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div>
       <div class="advbar">
         <button type="button" id="sqlrun">Run</button>
         <button type="button" id="sqlreset" class="ghost">Back to the search's SQL</button>
-        <span class="quiet small">Read-only; at most 200 rows and 40 MB of reading a run. Tables: card, detail, ids, outl, inl, related, fts, meta (<a href="llms.txt">schema</a>). Ctrl+Enter runs.</span>
+        <span class="quiet small">Read-only; at most 200 rows and 40 MB of reading a run. Tables: card, detail, ids, outl, inl, related, fts, author, facet, meta (<a href="llms.txt">schema</a>). Ctrl+Enter runs.</span>
+      </div>
+      <div class="sqlhelp">
+        <div id="sqlpresets" class="presets" role="group" aria-label="Example queries"></div>
+        <details id="sqlref"><summary>Tables and columns</summary><div id="sqlrefbody" class="small">Loading…</div></details>
       </div>
       <div id="sqlout" aria-live="polite"></div>
     </section>
