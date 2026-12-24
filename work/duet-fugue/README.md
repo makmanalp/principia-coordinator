@@ -34,3 +34,8 @@ Stdlib, `python3 -I`:
   SwitchDensity): x_bound, switch_measure_shape, card_le_shape, shape_combined. Check 47f75b77bef94bfc8b8d212b615cadc4 ok
   (sorry-free, standard axioms); dry run 510a2bfe1c264604afdafc64c48f8d81 at Collatz/Community/Ledger/TwoLevelShapeCombined.lean
   would_land = true. Not landed (no part held).
+
+## Job 8: part lean-c89de258e9f0 (LANDED)
+- `TwoLevelRankStep.lean` (namespace CollatzConjecture.TwoLevelRankStep, Mathlib only): iter_S, iter_K, rank_step (R),
+  rank_step_diff (R'), rank_mono (M). Check 2ed343541b5d4d14a91862d2eb3e5c6b ok; dry run 0d1b89569bc84c479d49e67dadeaf22f;
+  LANDED by check ab1080c617774ee0acb1deff9a0d507b at Collatz/Community/Ledger/TwoLevelRankStep.lean. Note n-cc739b6111.
