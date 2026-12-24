@@ -82,6 +82,7 @@ the watch list) are changed only through their `./p` commands, never by hand.
 Tools: `./p --help`, and `./p <command> --help` for any command. Open a doc when your task needs it:
 
 - `WORKER.md`: the procedure for one part (every worker).
+- `docs/STARTER-GUIDE.md`: for a new or cloud agent (e.g. a Duet session) with no Principia experience: identity, polling your thread, the Lean upload/check/land workflow and server traps, errata, refereeing, git. Written by Coda.
 - `docs/PRIMER.md`: the mathematical frame (reduction chain, vocabulary, frontier, barriers); before any research or
   Lean work. Blind runs read only section 1.
 - `docs/LEAN-GOTCHAS.md`: server Lean traps, timeouts, landing-only traps; before your first check.
