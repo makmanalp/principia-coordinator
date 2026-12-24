@@ -2,13 +2,15 @@
 // read-ahead. Runs in a Worker because the VFS reads are synchronous XHR.
 // (the bundler-friendly build exports the initialiser as `t`; the package index.mjs renames it)
 import { t as sqlite3InitModule } from "./vendor/sqlite-wasm/sqlite3.mjs";
-import { idKeys, matchExpr, rangeSql, terms } from "./query.js";
+import { classCase, filterSql, idKeys, matchExpr, rangeSql, sqlString, terms } from "./query.js";
 
 let BLOCK = 4096;              // cache unit: the database page size
 const MAX_AHEAD = 64;          // blocks fetched at most by one read-ahead request
 const cache = new Map();       // block index -> Uint8Array
 const heads = [];              // recent sequential readers: {next, len}
 const stats = { requests: 0, bytes: 0 };
+let budget = { until: Infinity, hit: false }; // the advanced-mode SQL may read at most SQL_BYTES per run
+const SQL_BYTES = 40e6, SQL_ROWS = 200;
 let home = "", url = "", size = 0, db = null, classes = [], sqlite3 = null, cardRoot = 0;
 
 function store(start, buf) {
@@ -22,6 +24,7 @@ const range = (start, len) => `bytes=${start * BLOCK}-${(start + len) * BLOCK - 
 // A host that answers with a redirect to a CDN (Hugging Face) is asked there directly from then on; when that
 // signed address expires, go back to the address we were given.
 function fetchSync(start, len) {
+  if (stats.bytes + len * BLOCK > budget.until) { budget.hit = true; throw new Error("read budget"); }
   const x = new XMLHttpRequest();
   x.open("GET", url, false);
   x.responseType = "arraybuffer";
@@ -151,17 +154,20 @@ async function open({ dbUrl, boot }) {
   if (!sqlite3.capi.sqlite3_vfs_find("httprange")) installVfs();
   db?.close();
   db = new sqlite3.oo1.DB("index.sqlite", "r", "httprange");
-  db.exec("PRAGMA cache_size=-20000");
+  db.exec("PRAGMA cache_size=-20000; PRAGMA query_only=1");
   classes = boot?.classes ?? [];
-  cardRoot = rows("SELECT rootpage AS p FROM sqlite_schema WHERE name = 'card'")[0].p;
-  return { size, pageSize };
+  roots = Object.fromEntries(rows("SELECT name, rootpage AS p FROM sqlite_schema WHERE name IN ('card', 'detail')").map((r) => [r.name, r.p]));
+  return { size, pageSize, meta: Object.fromEntries(rows("SELECT k, v FROM meta").map((r) => [r.k, r.v])) };
 }
 
+let roots = {};
 const rows = (sql, bind) => db.exec({ sql, bind, rowMode: "object", returnValue: "resultRows" });
 const CARD = "rid, cls, source, kind, subkind, trust, status, title, who, date, url, flags, pr, snip";
-/** The leaf page of the card table holding `rid`, read from its interior pages (all prefetched). */
-function cardPage(rid) {
-  let page = cardRoot;
+
+/** The leaf page of a rowid table holding `rid`, read from its interior pages (card's are prefetched; detail's are read
+ * once, then cached). */
+function leafPage(root, rid) {
+  let page = root;
   for (let depth = 0; depth < 8; depth++) {
     const b = block(page - 1);
     const at = page === 1 ? 100 : 0;
@@ -185,9 +191,9 @@ function cardPage(rid) {
   return page;
 }
 
-/** Fetch the card pages of these records side by side, so showing a page of results costs one round trip, not twenty. */
-async function warm(rids) {
-  const pages = [...new Set(rids.map(cardPage))].filter((p) => !cache.has(p - 1)).sort((a, b) => a - b);
+/** Fetch the pages of these records side by side, so showing a page of results costs one round trip, not twenty. */
+async function warm(rids, table = "card") {
+  const pages = [...new Set(rids.map((r) => leafPage(roots[table], r)))].filter((p) => !cache.has(p - 1)).sort((a, b) => a - b);
   const runs = [];
   for (const p of pages) {
     const last = runs.at(-1);
@@ -204,27 +210,67 @@ const cards = (rids) => {
   return rids.map((id) => byId.get(id)).filter(Boolean);
 };
 
+/** The SQL a search runs, with every value written in (so advanced mode shows exactly this and it runs as shown). */
+function searchSql({ q, chosen, any = false, limit = 20, offset = 0 }) {
+  const expr = matchExpr(q, any ? "OR" : "AND");
+  const filt = filterSql(q);
+  if (expr) {
+    const where = rangeSql(classes, new Set(chosen), "fts.rowid");
+    return `SELECT fts.rowid AS rid FROM fts${filt ? " JOIN card c ON c.rid = fts.rowid" : ""}\n` +
+      `WHERE fts MATCH ${sqlString(expr)}\n  AND ${where}${filt ? `\n  AND ${filt}` : ""}\n` +
+      `ORDER BY bm25(fts, 8.0, 3.0, 1.0) LIMIT ${limit} OFFSET ${offset}`;
+  }
+  if (filt) {
+    return `SELECT c.rid FROM card c\nWHERE ${rangeSql(classes, new Set(chosen), "c.rid")}\n  AND ${filt}\n` +
+      `ORDER BY c.rid LIMIT ${limit} OFFSET ${offset}`;
+  }
+  return "";
+}
+
 async function search({ q, chosen, limit = 20, offset = 0, text = false, any = false }) {
   const exact = [...new Set(offset ? [] : idKeys(q).flatMap((k) =>
     rows("SELECT rid FROM ids WHERE value = ? LIMIT 8", [k]).map((r) => r.rid)))];
   if (exact.length && !text) {            // an identifier that names records: no text search unless asked
     await warm(exact);
-    return { exact: cards(exact), hits: [], more: false, relaxed: false, idOnly: true };
+    return { exact: cards(exact), hits: [], more: false, relaxed: false, idOnly: true,
+      sql: `SELECT rid FROM ids WHERE value IN (${idKeys(q).map(sqlString).join(", ")})` };
   }
-  const where = rangeSql(classes, new Set(chosen));
-  const run = (op) => rows(
-    `SELECT rowid AS rid FROM fts WHERE fts MATCH ? AND ${where} ORDER BY bm25(fts, 8.0, 3.0, 1.0) LIMIT ? OFFSET ?`,
-    [matchExpr(q, op), limit, offset]).map((r) => r.rid);
-  let rids = terms(q).length ? run(any ? "OR" : "AND") : [], relaxed = false;
-  if (!rids.length && !any && !exact.length && terms(q).length > 1) { rids = run("OR"); relaxed = true; }
+  let sql = searchSql({ q, chosen, any, limit, offset });
+  let rids = sql ? rows(sql).map((r) => r.rid) : [], relaxed = false;
+  if (!rids.length && !any && !exact.length && terms(q).length > 1) {
+    sql = searchSql({ q, chosen, any: true, limit, offset });
+    rids = rows(sql).map((r) => r.rid);
+    relaxed = true;
+  }
   const hits = rids.filter((r) => !exact.includes(r));
   await warm([...exact, ...hits]);
   const few = !any && !relaxed && !offset && hits.length < 5 && terms(q).length > 1;
-  return { exact: cards(exact), hits: cards(hits), more: rids.length === limit, relaxed, idOnly: false, few };
+  return { exact: cards(exact), hits: cards(hits), more: rids.length === limit, relaxed, idOnly: false, few, sql };
+}
+
+/** How many records of every category (ticked or not) match: one pass over the match's rowids, no rows read. */
+function counts({ q, any = false }) {
+  const expr = matchExpr(q, any ? "OR" : "AND");
+  const filt = filterSql(q);
+  if (!expr && !filt) return {};
+  const sql = expr
+    ? `SELECT ${classCase(classes, "fts.rowid")} AS k, count(*) AS n FROM fts${filt ? " JOIN card c ON c.rid = fts.rowid" : ""} ` +
+      `WHERE fts MATCH ${sqlString(expr)}${filt ? ` AND ${filt}` : ""} GROUP BY k`
+    : `SELECT ${classCase(classes, "c.rid")} AS k, count(*) AS n FROM card c WHERE ${filt} GROUP BY k`;
+  return Object.fromEntries(rows(sql).map((r) => [r.k, r.n]));
+}
+
+/** The indexed public text of these records (for the highlighted snippet under each hit) and their permalinks. */
+async function bodies({ rids }) {
+  if (!rids.length) return {};
+  await warm(rids, "detail");
+  const marks = rids.map(() => "?").join(",");
+  return Object.fromEntries(rows(`SELECT rid, cid, substr(body, 1, 4000) AS body FROM detail WHERE rid IN (${marks})`, rids)
+    .map((r) => [r.rid, { cid: r.cid, body: r.body }]));
 }
 
 function edgeGroups(table, rid, per = 8) {
-  const edges = rows(`SELECT rel, other FROM ${table} WHERE rid = ? LIMIT 400`, [rid]);
+  const edges = rows(`SELECT rel, other FROM ${table} WHERE rid = ? LIMIT 2000`, [rid]);
   const groups = new Map();
   for (const e of edges) (groups.get(e.rel) ?? groups.set(e.rel, []).get(e.rel)).push(e.other);
   return [...groups].map(([rel, others]) => ({ rel, total: others.length, others: others.slice(0, per) }));
@@ -234,30 +280,63 @@ async function record({ cid }) {
   const hit = rows("SELECT rid FROM ids WHERE value = ? AND scheme = 'cid'", [cid.toLowerCase()])[0];
   if (!hit) return null;
   const { rid } = hit;
-  const detail = rows("SELECT cid, body, authors, ids, tags, extra, external FROM detail WHERE rid = ?", [rid])[0];
+  const detail = rows("SELECT * FROM detail WHERE rid = ?", [rid])[0];
   const out = edgeGroups("outl", rid), into = edgeGroups("inl", rid);
-  const related = rows("SELECT other FROM related WHERE rid = ? ORDER BY n", [rid]).map((r) => r.other);
-  await warm([rid, ...related, ...[...out, ...into].flatMap((g) => g.others)]);
+  const related = rows("SELECT other, w, via, ex FROM related WHERE rid = ? ORDER BY n", [rid]);
+  await warm([rid, ...related.flatMap((r) => [r.other, r.ex]), ...[...out, ...into].flatMap((g) => g.others)]);
   const fill = (groups) => groups.map(({ rel, total, others }) => ({ rel, total, cards: cards(others) }));
-  return { card: cards([rid])[0], detail, out: fill(out), in: fill(into), related: cards(related) };
+  const byRid = new Map(cards([...new Set(related.flatMap((r) => [r.other, r.ex]))]).map((c) => [c.rid, c]));
+  return {
+    card: cards([rid])[0], detail, out: fill(out), in: fill(into),
+    related: related.filter((r) => byRid.has(r.other)).map((r) => ({ ...byRid.get(r.other), w: r.w, via: r.via, ex: byRid.get(r.ex) })),
+  };
+}
+
+/** More of one link group of a record. */
+async function edges({ rid, dir, rel, offset = 0, limit = 50 }) {
+  const table = dir === "in" ? "inl" : "outl";
+  const others = rows(`SELECT other FROM ${table} WHERE rid = ? AND rel = ? ORDER BY other LIMIT ? OFFSET ?`,
+    [rid, rel, limit, offset]).map((r) => r.other);
+  await warm(others);
+  return cards(others);
 }
 
 const cidOf = ({ rid }) => rows("SELECT cid FROM detail WHERE rid = ?", [rid])[0]?.cid;
 
-async function recent({ chosen, since, until }) {
-  const out = [];
-  for (const [i, c] of classes.entries()) {
-    // one group per class, so the notes (hundreds a day) never crowd out the week's papers
-    if (!chosen.includes(c.key)) continue;
-    const rids = rows("SELECT rid FROM card WHERE cls = ? AND date >= ? AND date <= ? ORDER BY date DESC, rid LIMIT 25",
-      [i, since, until]).map((r) => r.rid);
-    await warm(rids);
-    if (rids.length) out.push({ label: c.label, cards: cards(rids) });
-  }
-  return out;
+/** Newest first across every category: the records with a full date, up to the build day. */
+async function almanac({ until, offset = 0, limit = 40, chosen }) {
+  const where = chosen?.length ? ` AND ${rangeSql(classes, new Set(chosen), "rid")}` : "";
+  const rids = rows(`SELECT rid FROM card WHERE length(date) >= 10 AND date <= ?${where} ORDER BY date DESC, rid LIMIT ? OFFSET ?`,
+    [until, limit, offset]).map((r) => r.rid);
+  await warm(rids);
+  return cards(rids);
 }
 
-const OPS = { open, search, record, recent, cidOf };
+/** Advanced mode: any read-only statement, at most SQL_ROWS rows and SQL_BYTES of reading. */
+function sql({ sql: text }) {
+  const t0 = performance.now();
+  budget = { until: stats.bytes + SQL_BYTES, hit: false };
+  let stmt = null;
+  try {
+    stmt = db.prepare(text);
+    const columns = stmt.getColumnNames();
+    const out = [];
+    let truncated = false;
+    while (stmt.step()) {
+      if (out.length >= SQL_ROWS) { truncated = true; break; }
+      out.push(stmt.get([]));
+    }
+    return { columns, rows: out, truncated, ms: performance.now() - t0 };
+  } catch (e) {
+    if (budget.hit) throw new Error(`stopped: this query would read more than ${SQL_BYTES / 1e6} MB over the network. Narrow it (a MATCH, a rid range or a LIMIT).`);
+    throw e;
+  } finally {
+    stmt?.finalize();
+    budget = { until: Infinity, hit: false };
+  }
+}
+
+const OPS = { open, search, counts, bodies, record, edges, almanac, cidOf, sql, searchSql: (a) => searchSql(a) };
 let queue = Promise.resolve();
 onmessage = ({ data: { id, op, args } }) => {
   queue = queue.then(async () => {

@@ -1,25 +1,32 @@
 # Farmhand: a Collatz literature index
 
-The search page. Collatz comes from the Upper Sorbian hólc: boy, apprentice, farmhand.
+The search page. Collatz is said to come from the Upper Sorbian hólc: boy, apprentice, farmhand.
 
 A static page (no build step, no server) that searches the whole public snapshot of the unified index. SQLite compiled
 to WebAssembly runs in a Worker and reads one database file over HTTP range requests.
 
 | file | what |
 |---|---|
-| `index.html`, `app.js`, `style.css` | the page: search, record view (links, related), new this week |
+| `index.html`, `app.js`, `style.css` | the page: search with per-category counts and highlighted snippets, record view (source link, all fields, links and related with reasons), Almanac, About, advanced SQL mode. All state is in the query string |
+| `md.js` | markdown + math rendering into DOM nodes (no innerHTML); loads `vendor/katex/` only when a page shows math |
 | `worker.js` | the read-only HTTP-range VFS (page cache, read-ahead, parallel reads of result rows) and the SQL |
-| `query.js` | query -> FTS5, identifier keys, class filter as rowid ranges (folds like `litkit/textfold.canon`) |
+| `query.js` | the query language -> FTS5 (user text only inside quoted strings), filters, identifier keys, class filter as rowid ranges (folds like `litkit/textfold.canon`), URL state |
+| `llms.txt` | for agents: data URLs, schema, search syntax, URL parameters, tested example SQL. Keep it in step with `webindex.py` (`WEB_SCHEMA`) |
 | `config.js` | `DB_URL`; `?db=<url>` overrides it. `bootstrap.json` is read from the database's folder |
 | `vendor/sqlite-wasm/` | official [`@sqlite.org/sqlite-wasm`](https://www.npmjs.com/package/@sqlite.org/sqlite-wasm) 3.55.0-build1 (Apache-2.0; SQLite public domain) |
+| `vendor/katex/` | [KaTeX](https://www.npmjs.com/package/katex) 0.19.1 (MIT): `katex.min.js`, `katex.min.css`, woff2 fonts (tarball integrity checked against the registry) |
+
+The CSP allows inline style attributes only (`style-src-attr`), which KaTeX needs; no inline scripts or stylesheets.
 
 `sql.js-httpvfs` was not used: no release since 2022.
 
 ## Data
 
 `./p lit index --export-web OUTDIR [--from-snapshot FILE]` (`principia/webindex.py`) writes `unified_public.sqlite`
-(~108 MB, 8 KiB pages, VACUUMed, one FTS5 index) and `bootstrap.json` (~15 kB: classes, newest, top by PageRank, pages
-to prefetch) from the public snapshot and nothing else. Same snapshot, same bytes. Triage labels are dropped.
+(~110-170 MB, 8 KiB pages, VACUUMed, one FTS5 index) and `bootstrap.json` (~22 kB: classes, newest, top by PageRank, build
+metadata, pages to prefetch) from the public snapshot and nothing else. Same snapshot, same bytes. Triage labels are dropped.
+Derived at build time: a link for every record that has none (note on Principia, Stacks Lean file on GitHub, repo path,
+DOI/arXiv/OpenAlex), corpus titles split into authors / title / venue, and the reason and weight of each related record.
 
 ## Try it locally
 
@@ -28,6 +35,22 @@ to prefetch) from the public snapshot and nothing else. Same snapshot, same byte
     # open http://127.0.0.1:8765/?db=/out/unified_public.sqlite
 
 (`python -m http.server` ignores Range headers and will not work.)
+
+## Screenshot it headlessly
+
+`./p browser shot --wait-ms` shows "Searching…" for ever here. That is the tool, not the page: `--wait-ms` is Chrome's
+virtual time, which does not wait for the Worker's range requests. Wait for `body[data-done]` in real time instead,
+with the same headless shell (from the repo root; outside the macOS sandbox):
+
+    uv run --no-project --with playwright python - "$(./p browser path)" shot.png <<'EOF'
+    import sys
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        g = p.chromium.launch(executable_path=sys.argv[1]).new_page()
+        g.goto("http://farmhand.akmanalp.com/?q=Terras%20stopping%20time")
+        g.wait_for_selector("body[data-done]", timeout=60000)
+        g.screenshot(path=sys.argv[2])
+    EOF
 
 ## Cost per visit (local server, 152k records)
 
