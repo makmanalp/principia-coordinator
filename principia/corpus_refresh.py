@@ -15,7 +15,8 @@
       It leaves fresh_state.json alone, so the nightly's search windows do not move; the next nightly reports its digest rows.
       Log: <date>-light-<HHMM>.json. One run at a time (flock): a light run skips when busy, the nightly waits.
   ./p corpus feed [--backfill] [--out PATH]   Atom feed of new finds, work/feed/atom.xml (principia/atom_feed.py)
-  ./p corpus zenodo-lean <DOI|id>... | --backfill [--limit N]   which Zenodo deposits come with .lean files (principia/zenodo_lean.py)
+  ./p corpus judge --pending [--json] | --set <key> <n-id> same|overlaps|different|noise --reason TEXT   gate of the feed's paper-note entries (principia/feed_judge.py)
+./p corpus zenodo-lean <DOI|id>... | --backfill [--limit N]   which Zenodo deposits come with .lean files (principia/zenodo_lean.py)
   ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
   ./p corpus fringe --core | --from <id>... | --retag <id>... [--dry-run]   metadata-only fringe tier (principia/fringe.py)
   ./p corpus latex run|import|status   theorem statements and constants from arXiv LaTeX (ar5iv pages; hand-fetched source archives) into latex_statements.jsonl (principia/latex_stmts.py)
@@ -720,6 +721,9 @@ def main(argv=None):
     if av and av[0] == "feed":
         from principia import atom_feed
         return atom_feed.main(av[1:])
+    if av and av[0] == "judge":
+        from principia import feed_judge
+        return feed_judge.main(av[1:])
     if av and av[0] == "zenodo-lean":
         from principia import zenodo_lean
         return zenodo_lean.main(av[1:])

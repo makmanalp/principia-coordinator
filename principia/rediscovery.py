@@ -769,7 +769,7 @@ def run(
     meta = meta or Meta(paths.data_path("unified_db", quiet=True))
     try:
         notes = meta.note_dates()
-        judged = read_jsonl(base / "log" / "prior_sweep_judged.jsonl")
+        judged = [r for r in read_jsonl(base / "log" / "prior_sweep_judged.jsonl") if r.get("origin") != "paper_judge"]
         cands = read_tsv(base / "log" / "prior_sweep_candidates.tsv")
         internal = read_tsv(base / "work" / "prior-sweep" / "internal.tsv")
         swept = read_swept(base / "log" / "prior_sweep.json")

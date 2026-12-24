@@ -139,8 +139,10 @@ First use builds `fts.sqlite` itself when it is missing or its content signature
 
 Every refresh, light or not, also runs `./p lean index --refresh`, so `lit local <name>` finds same-day ledger landings.
 
-**Atom feed (`principia/atom_feed.py`).** Every refresh, light or not, writes `work/feed/atom.xml` after the digest (`./p corpus feed [--backfill]`): new papers, new papers resembling a project note (note ids and handles only), new works with formal proofs (`formal_attached`, any source; only Zenodo detected so far, add an adapter to `FORMAL_ADAPTERS`); newest 300, public fields only, offtopic/claims-proof left out.
+**Atom feed (`principia/atom_feed.py`).** Every refresh, light or not, writes `work/feed/atom.xml` after the digest (`./p corpus feed [--backfill]`): new papers, new papers that may be related to a project note (note ids and handles only, gated by the judge step below), new works with formal proofs (`formal_attached`, any source; only Zenodo detected so far, add an adapter to `FORMAL_ADAPTERS`); newest 300, public fields only, offtopic/claims-proof left out.
 It only writes the local file; `./p pub` publishes it. Rerun it after triage so marks take effect.
+Judge step: `./p corpus judge --pending [--json]` lists other authors' pairs without a verdict; `--set <paper key> <n-id> same|overlaps|different|noise --reason "..."` records one in `log/prior_sweep_judged.jsonl`.
+The feed shows our own notes' pairs unless judged `different`/`noise`, others' only when `same`/`overlaps`.
 
 **Lean attached to Zenodo deposits.** `principia/zenodo_lean.py`: for each new record with a Zenodo DOI the refresh reads the deposit's file list (3 s apart) and, when it has `.lean` files, their declaration names, by regex, as data (never built or run; files cached in `~/.cache/principia/zenodo-lean/`; store `work/corpus/zenodo_lean.json`, local only). Hits of that paper print `comes with Lean: <files>`, and `lit local <lemma or file name>` (10+ characters) puts the paper first. No formal records, no ranking change otherwise. Older records: `./p corpus zenodo-lean --backfill --limit N`, or `./p corpus zenodo-lean <DOI>`.
 

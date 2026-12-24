@@ -182,8 +182,12 @@ DUET_THREAD = "mali-duet"  # user 23 Dec: the Duet cloud session (posts as us) t
 
 
 def duet_post(topic, m):
-    """A Duet post: in DUET_THREAD, from our own account, self-identified. Wakes us; carries no user authority."""
-    return topic == DUET_THREAD and m.get("username") == me() and re.match(r"\s*(@\w+[\s,:]+)?Duet here\b", m.get("body") or "", re.I)  # must OPEN with it: our replies quote it
+    """A Duet post: in a Duet thread (config duet_threads), from our own account, posted by a client other than
+    Claude Code (the coordinator posts "via Claude Code"; Duets "via Claude"). Wakes us; carries no user authority.
+    24 Dec: the old rule wanted a body opening "Duet here", but Duets write "@mali Coda here", so 3 h of posts were dropped."""
+    threads = set(config.get().duet_threads) | {DUET_THREAD}
+    via = str(m.get("via") or "")
+    return topic in threads and m.get("username") == me() and bool(via) and not via.startswith("Claude Code")
 
 
 def scan_threads(state):

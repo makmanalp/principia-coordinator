@@ -183,6 +183,15 @@ def resolve(target, agent=None, env=None, cwd=None, dirs=None, active=None):
     raise SystemExit(f"cost: no transcript found for {target if not agent else agent}")
 
 
+def message_cost(u, fam):
+    """API-equivalent USD of one assistant message's `usage` block at the list rates of model family `fam`."""
+    r = RATES[fam]
+    cw = u.get("cache_creation_input_tokens") or 0
+    cw1h = (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0
+    return ((u.get("input_tokens") or 0) * r[0] + (u.get("output_tokens") or 0) * r[1] + (cw - cw1h) * r[2]
+            + cw1h * r[3] + (u.get("cache_read_input_tokens") or 0) * r[4]) / 1e6
+
+
 def usage_totals(path):
     """Sum usage over assistant messages, one per (message id, request id): streamed copies repeat it."""
     seen, t = set(), dict(input=0, output=0, cache_read=0, cache_write=0, cost=0.0, turns=0, context=0)
@@ -206,9 +215,7 @@ def usage_totals(path):
             models.append(m["model"])
         inp, out = u.get("input_tokens") or 0, u.get("output_tokens") or 0
         cr, cw = u.get("cache_read_input_tokens") or 0, u.get("cache_creation_input_tokens") or 0
-        cw1h = (u.get("cache_creation") or {}).get("ephemeral_1h_input_tokens") or 0
-        r = RATES[fam]
-        t["cost"] += (inp * r[0] + out * r[1] + (cw - cw1h) * r[2] + cw1h * r[3] + cr * r[4]) / 1e6
+        t["cost"] += message_cost(u, fam)
         t["input"] += inp
         t["output"] += out
         t["cache_read"] += cr

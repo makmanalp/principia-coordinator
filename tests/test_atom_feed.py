@@ -1,6 +1,7 @@
 """Atom feed of new finds (principia/atom_feed.py): fake data, no network."""
 
 import json
+import sqlite3
 import subprocess
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -8,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from principia import atom_feed as af
+from principia import feed_judge as fj
 
 A = "{http://www.w3.org/2005/Atom}"
 
@@ -47,11 +49,23 @@ class World:
         root = ET.parse(self.out).getroot()
         return {e.findtext(A + "id") or "": e for e in root.findall(A + "entry")}
 
+    def digest(self, key: str, *notes: tuple[str, str], day: str = "2026-12-21"):
+        row = {"key": key, "notes": [{"id": n, "author": a} for n, a in notes]}
+        run = {"date": day, "paper_rows": [row]}
+        (self.log / "prior_digest_runs.json").write_text(json.dumps([run]))
 
-@pytest.fixture(autouse=True)
-def _resemblances_on(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Most tests exercise the resemblance entries; the public default is off (see the test below)."""
-    monkeypatch.setattr(af, "PUBLISH_RESEMBLANCES", True)
+    def judge(self, key: str, note: str, verdict: str) -> None:
+        (self.c / "index_public.jsonl").write_text(
+            "".join(json.dumps(r) + "\n" for r in self.records)
+        )
+        fj.record(self.c, self.log, key, note, verdict, "because", "tester")
+
+    def links(self) -> set[str]:
+        return {
+            i.removeprefix(af.TAG + "resembles/")
+            for i in self.entries()
+            if "resembles/" in i
+        }
 
 
 @pytest.fixture
@@ -61,17 +75,11 @@ def world(tmp_path: Path) -> World:
 
 def test_valid_atom_with_all_three_kinds(world: World) -> None:
     world.add("zenodo.5", ids={"doi": "10.5281/zenodo.5"})
-    run = {
-        "date": "2026-12-21",
-        "paper_rows": [
-            {"key": "zenodo.5", "notes": [{"id": "n-0123456789", "author": "ann"}]}
-        ],
-    }
-    (world.log / "prior_digest_runs.json").write_text(json.dumps([run]))
+    world.digest("zenodo.5", ("n-0123456789", "mali"))
     lean = {"5": {"checked": "2026-12-22", "files": ["Main.lean"], "decls": {}}}
     (world.c / "zenodo_lean.json").write_text(json.dumps(lean))
     assert world.build().startswith(
-        "3 entries (1 papers, 1 resemblances, 1 with formal"
+        "3 entries (1 papers, 1 paper-note links, 1 with formal"
     )
     feed = ET.parse(world.out).getroot()
     assert feed.tag == A + "feed"
@@ -81,7 +89,7 @@ def test_valid_atom_with_all_three_kinds(world: World) -> None:
     got = world.entries()
     assert set(got) == {
         af.TAG + "paper/zenodo.5",
-        af.TAG + "resembles/zenodo.5",
+        af.TAG + "resembles/zenodo.5/n-0123456789",
         af.TAG + "formal_attached/zenodo:5",
     }
     for e in got.values():
@@ -92,7 +100,7 @@ def test_valid_atom_with_all_three_kinds(world: World) -> None:
     assert paper.findtext(f"{A}author/{A}name") == "Ann Author, Bo Writer"
     summary = paper.findtext(A + "summary") or ""
     assert summary.endswith("...") and len(summary) < af.ABSTRACT_CHARS + 150
-    note = got[af.TAG + "resembles/zenodo.5"]
+    note = got[af.TAG + "resembles/zenodo.5/n-0123456789"]
     hrefs = [ln.get("href") for ln in note.findall(A + "link")]
     assert af.NOTE_URL + "n-0123456789" in hrefs
     assert "Main.lean" in (
@@ -123,7 +131,7 @@ def test_only_allowlisted_fields_reach_the_feed(world: World) -> None:
                             "notes": [
                                 {
                                     "id": "n-0123456789",
-                                    "author": "ann",
+                                    "author": "mali",
                                     "score": "LEAK9",
                                     "consts": ["LEAK10"],
                                     "title": "LEAK11",
@@ -183,15 +191,15 @@ def test_resemblance_survives_the_run_log_being_trimmed(world: World) -> None:
     world.add("W1")
     md = (
         "## 2026-12-19\n\nNew papers that resemble our notes:\n"
-        "- A (2026) SECRETTITLE https://doi.org/10.1/W1 <- n-0123456789 @news-agent [27] shares 0.5\n"
+        "- A (2026) SECRETTITLE https://doi.org/10.1/W1 <- n-0123456789 @mali [27] shares 0.5\n"
     )
     (world.c / "PRIOR-NEW.md").write_text(md)
     world.build()
     (world.c / "PRIOR-NEW.md").unlink()
     world.build()
-    e = world.entries()[af.TAG + "resembles/W1"]
+    e = world.entries()[af.TAG + "resembles/W1/n-0123456789"]
     assert e.findtext(A + "published") == "2026-12-19T00:00:00Z"
-    assert "@news-agent" in (e.findtext(A + "summary") or "")
+    assert "@mali" in (e.findtext(A + "summary") or "")
     assert "SECRETTITLE" not in world.out.read_text()
 
 
@@ -250,27 +258,121 @@ def test_another_source_of_formal_proofs_needs_only_an_adapter(
     assert len(world.entries()) == 2
 
 
-def test_resemblances_stay_private_by_default(
-    world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Which notes resemble which papers is private (as PRIOR-NEW.md) until the user decides (24 Dec)."""
-    monkeypatch.setattr(af, "PUBLISH_RESEMBLANCES", False)
+NOTE_A, NOTE_B = "n-aaaaaaaaaa", "n-bbbbbbbbbb"
+
+
+def test_resemblances_stay_private_by_default(world: World) -> None:
+    """Another author's unjudged pair never appears; our own does (user, 24 Dec)."""
     world.add("W1", state="done")
-    (world.log / "prior_digest_runs.json").write_text(
-        json.dumps(
-            [
-                {
-                    "date": "2026-12-20",
-                    "paper_rows": [
-                        {
-                            "key": "W1",
-                            "notes": [{"id": "n-0123456789", "author": "ann"}],
-                        }
-                    ],
-                }
-            ]
-        )
-    )
+    world.digest("W1", (NOTE_A, "ann"), (NOTE_B, "mali"))
     world.build()
-    assert not any("resembles/" in k for k in world.entries())
-    assert "n-0123456789" not in world.out.read_text()
+    assert world.links() == {f"W1/{NOTE_B}"}
+    assert NOTE_A not in world.out.read_text()
+
+
+@pytest.mark.parametrize("verdict", ["same", "overlaps"])
+def test_positive_verdict_adds_an_entry_and_keeps_ids(
+    world: World, verdict: str
+) -> None:
+    world.add("W1", state="done")
+    world.digest("W1", (NOTE_A, "ann"), (NOTE_B, "mali"))
+    world.build()
+    before = set(world.entries())
+    world.judge("W1", NOTE_A, verdict)
+    world.build()
+    assert before < set(world.entries())
+    assert world.links() == {f"W1/{NOTE_A}", f"W1/{NOTE_B}"}
+    e = world.entries()[f"{af.TAG}resembles/W1/{NOTE_A}"]
+    assert e.findtext(A + "summary") == (
+        f"May be related to {NOTE_A} by @ann (automatic match, judged {verdict})"
+    )
+    own = world.entries()[f"{af.TAG}resembles/W1/{NOTE_B}"]
+    assert own.findtext(A + "summary") == (
+        f"May be related to {NOTE_B} by @mali (automatic match)"
+    )
+
+
+@pytest.mark.parametrize("verdict", ["different", "noise"])
+def test_negative_verdict_never_appears_and_withdraws(
+    world: World, verdict: str
+) -> None:
+    world.add("W1", state="done")
+    world.digest("W1", (NOTE_A, "ann"), (NOTE_B, "mali"))
+    world.build()  # our own pair is out before anyone judged it
+    world.judge("W1", NOTE_A, verdict)
+    world.judge("W1", NOTE_B, verdict)
+    world.build()
+    assert world.links() == set()
+    (world.log / "prior_digest_runs.json").unlink()
+    world.build()
+    assert world.links() == set()
+
+
+def test_later_verdict_withdraws_after_the_run_log_is_trimmed(world: World) -> None:
+    world.add("W1", state="done")
+    world.digest("W1", (NOTE_A, "ann"))
+    world.judge("W1", NOTE_A, "same")
+    world.build()
+    row = {"note": NOTE_A, "key": "W1", "verdict": "different"}
+    with open(world.log / fj.FILE, "a") as f:
+        f.write(json.dumps(row) + "\n")
+    (world.log / "prior_digest_runs.json").unlink()
+    world.build()
+    assert world.links() == set()
+
+
+def test_sweep_verdict_counts_by_link_and_related_does_not(world: World) -> None:
+    world.add("W1", state="done", ids={"doi": "10.1234/w1"}, url="")
+    world.add("W2", state="done", ids={"doi": "10.1234/w2"}, url="")
+    world.digest("W1", (NOTE_A, "ann"), (NOTE_B, "bo"))
+    rows = [
+        {"note": NOTE_A, "link": "https://doi.org/10.1234/w1", "verdict": "same"},
+        {"note": NOTE_B, "link": "https://doi.org/10.1234/w1", "verdict": "related"},
+        {"note": NOTE_B, "link": "https://doi.org/10.1234/w2", "verdict": "same"},
+    ]
+    (world.log / fj.FILE).write_text("".join(json.dumps(r) + "\n" for r in rows))
+    world.build()
+    assert world.links() == {f"W1/{NOTE_A}"}
+
+
+def test_wording_is_neutral(world: World) -> None:
+    world.add("W1", state="done")
+    world.digest("W1", (NOTE_A, "ann"))
+    world.judge("W1", NOTE_A, "overlaps")
+    world.build()
+    e = world.entries()[f"{af.TAG}resembles/W1/{NOTE_A}"]
+    text = " ".join(e.findtext(A + t) or "" for t in ("title", "summary")).lower()
+    for word in ("prior art", "scoop", "earlier", "score", "because", "tester"):
+        assert word not in text
+
+
+def test_judge_cli_round_trip(
+    world: World, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = world.c.parent.parent
+    monkeypatch.setenv("PRINCIPIA_DATA_ROOT", str(root))
+    db = root / "unified.sqlite"
+    con = sqlite3.connect(db)
+    con.execute("CREATE TABLE records (id TEXT, title TEXT)")
+    con.execute("INSERT INTO records VALUES (?, 'A local title')", ("notes:" + NOTE_A,))
+    con.commit()
+    con.close()
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(db))
+    world.add("W1", state="done")
+    world.digest("W1", (NOTE_A, "ann"), (NOTE_B, "mali"))
+    world.build()
+    capsys.readouterr()
+    assert fj.main(["--pending", "--json"]) == 0
+    (row,) = json.loads(capsys.readouterr().out)
+    assert (row["key"], row["note"], row["author"]) == ("W1", NOTE_A, "ann")
+    assert row["note_title"] == "A local title" and row["abstract"]
+    assert fj.main(["--set", "W1", NOTE_A, "same", "--reason", "same bound"]) == 0
+    capsys.readouterr()
+    assert fj.main(["--pending"]) == 0
+    assert capsys.readouterr().out.startswith("0 pair(s)")
+    for bad in (["W1", NOTE_A, "maybe"], ["W9", NOTE_A, "same"]):
+        with pytest.raises(SystemExit):
+            fj.main(["--set", *bad, "--reason", "x"])
+    world.build()
+    assert f"W1/{NOTE_A}" in world.links()
+    assert "A local title" not in world.out.read_text()

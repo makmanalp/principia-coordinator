@@ -99,6 +99,7 @@ _LEGACY: list[tuple[str, str, str]] = [
     ("finish", "worker bookkeeping: end", "./p finish"),
     ("logrun", "worker cost log: add | summary", "./p logrun summary"),
     ("cost", "spend so far: tokens, API-equivalent $", "./p cost me"),
+    ("usage", "plan usage: record a snapshot | now (~estimate, reset)", "./p usage now"),
     ("gistbacklog", "publish the backlog gist", "./p gistbacklog --help"),
     ("pubsync", "sync the public export checkout", "./p pubsync <dir>"),
     ("pub", "pubsync + commit + push the export", "./p pub 'msg' --dry-run"),

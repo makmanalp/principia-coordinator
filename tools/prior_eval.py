@@ -41,6 +41,8 @@ def load_judged(path):
             if not line:
                 continue
             r = json.loads(line)
+            if r.get("origin") == "paper_judge":  # feed gate verdicts (principia/feed_judge.py), not sweep hits
+                continue
             out.pop((r["note"], r.get("link")), None)
             out[(r["note"], r.get("link"))] = r
     return out

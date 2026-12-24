@@ -88,6 +88,10 @@ REGISTRY = {
     "lean_cache": ("log/lean_cache", None, "data", "?fetched Lean files"),
     "note_index": ("log/note_index.json", None, "data", "?note id -> spilled page index"),
     "pace": ("log/pace.json", None, "data", "?per-host request slots and backoff, shared by every process (principia/pacer.py)"),
+    "usage_log": ("log/usage.jsonl", None, "data", "?pasted plan-usage snapshots (principia/usage.py)"),
+    "usage_cache": ("log/usage_cache.json", None, "data", "?per-transcript spend since the last snapshot"),
+    "workers_log": ("log/workers.jsonl", None, "data", "?worker cost log (main's copy is the live one)"),
+    "agent_names": ("log/agent_names.json", None, "data", "?agent id -> worker label"),
     "config": ("principia.toml", "PRINCIPIA_CONFIG", "data", "account and keys (never printed)"),
 }
 # Deliberately NOT here (per-checkout state): log/jobs, *.lock, watch/watchd state, inbox cursor, wait files, claims,

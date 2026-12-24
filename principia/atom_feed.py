@@ -1,12 +1,15 @@
 """./p corpus feed [--backfill] [--out PATH]: an Atom feed of what the index finds (work/feed/atom.xml).
 
-One entry per item: a new paper, a new paper that resembles a project note (rows of the prior digest), a new work that
+One entry per item: a new paper, a new paper that may be related to a project note (one entry per paper and note, rows
+of the prior digest), a new work that
 comes with formal proofs (Lean), whatever the source (`formal_attached`; one adapter per source in FORMAL_ADAPTERS,
 today only Zenodo deposits). Every corpus refresh (nightly and --light) writes it after the digest; nothing is published here
 (`./p pub` exports it).
 
 PUBLIC DATA LINE: paper fields come from index_public.jsonl only, projected to PAPER_FIELDS; notes appear as id, author
 handle and date; attached formal proofs as link and file names. Never full text, note bodies, statements, triage labels or scores.
+Paper-to-note entries are gated (principia/feed_judge.py): our own notes unless judged different/noise, other authors'
+only when judged same/overlaps.
 Records marked offtopic or claims-proof are left out, with no trace of the label.
 
 "First seen" = the earliest of added.tsv, triage.json first_seen and, with --backfill, the first git commit of papers.tsv
@@ -28,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from principia import fileio, ontopic, paths
+from principia import feed_judge, fileio, ontopic, paths
 
 Record = dict[str, Any]
 Git = Callable[[list[str]], str]
@@ -49,11 +52,10 @@ NOTE_URL = (
 )
 _CITE = re.compile(r"^(?P<au>.*?)\s*\((?P<year>\d{4})\)\s*(?P<rest>.+)$", re.S)
 _NOTE = re.compile(r"(n-[0-9a-f]{10}) @([\w.\-]+)")
+_RELATED = re.compile(r"(n-[0-9a-f]{10}) by @([\w.\-]+)")
 _XML_BAD = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 _MARKUP = re.compile(r"</?(?:jats:[\w-]+|p|i|b|em|strong|sub|sup|title|br)\b[^<>]*>")
 KINDS = ("paper", "resembles", "formal_attached")
-# Which project notes resemble which papers stays private (PRIOR-NEW.md is never exported) until the user decides.
-PUBLISH_RESEMBLANCES = False
 
 
 @dataclass
@@ -233,10 +235,8 @@ def resemblances(cdir: Path, log_dir: Path, by_link: dict[str, str]) -> Record:
     return out
 
 
-def candidates(
-    cdir: Path, log_dir: Path, git: Git | None = None
-) -> tuple[list[Entry], set[str]]:
-    """-> (entries the data holds now, keys of the records that may appear)."""
+def public_records(cdir: Path) -> list[Record]:
+    """The records that may appear, projected to PAPER_FIELDS."""
     triage = _json(cdir / "triage.json", {})
     records: list[Record] = []
     for raw in _jsonl(cdir / "index_public.jsonl"):
@@ -244,6 +244,15 @@ def candidates(
         if state in HIDDEN_STATES or raw.get("claims_full_proof"):
             continue
         records.append(public_fields(raw))
+    return records
+
+
+def candidates(
+    cdir: Path, log_dir: Path, git: Git | None = None
+) -> tuple[list[Entry], dict[str, Record]]:
+    """-> (entries the data holds now, the records that may appear by key)."""
+    triage = _json(cdir / "triage.json", {})
+    records = public_records(cdir)
     byk = {r["key"]: r for r in records}
     seen = first_seen(records, cdir, triage, git)
     out: list[Entry] = []
@@ -253,14 +262,18 @@ def candidates(
             continue
         out.append(paper_entry(r, seen[r["key"]]))
     by_link = {r["url"]: r["key"] for r in records if r.get("url")}
-    for key, row in (
-        resemblances(cdir, log_dir, by_link).items() if PUBLISH_RESEMBLANCES else ()
-    ):
-        if key in byk and row["notes"]:
-            out.append(resembles_entry(byk[key], row["date"], row["notes"]))
+    verdicts = feed_judge.Verdicts(log_dir)
+    for key, row in resemblances(cdir, log_dir, by_link).items():
+        if key not in byk:
+            continue
+        for note, author in sorted(row["notes"].items()):
+            verdict, judged = verdicts.get(byk[key], note)
+            if feed_judge.publishable(author, verdict):
+                day = max(row["date"], judged)
+                out.append(resembles_entry(byk[key], day, note, author, verdict))
     for adapter in FORMAL_ADAPTERS:
         out += [formal_entry(f, byk[f.key]) for f in adapter(cdir, records)]
-    return out, set(byk)
+    return out, byk
 
 
 def paper_entry(rec: Record, day: str) -> Entry:
@@ -288,18 +301,35 @@ def paper_entry(rec: Record, day: str) -> Entry:
     )
 
 
-def resembles_entry(rec: Record, day: str, notes: dict[str, str]) -> Entry:
+def resembles_entry(
+    rec: Record, day: str, note: str, author: str, verdict: str
+) -> Entry:
     title = split_citation(rec.get("citation") or "")[1] or rec["key"]
-    named = ", ".join(f"{n} by @{a}" for n, a in sorted(notes.items()))
+    judged = f", judged {verdict}" if verdict else ""
     return Entry(
         "resembles",
+        f"{rec['key']}/{note}",
         rec["key"],
-        rec["key"],
-        f"Resembles a project note: {title}",
+        f"May be related to a project note: {title}",
         _clean(rec.get("url") or ""),
         day,
-        f"This paper resembles {named}. An automatic match: read both before drawing conclusions.",
-        related=[NOTE_URL + n for n in sorted(notes)],
+        f"May be related to {note} by @{author} (automatic match{judged})",
+        related=[NOTE_URL + note],
+    )
+
+
+def still_publishable(
+    entry: Entry, records: dict[str, Record], verdicts: feed_judge.Verdicts
+) -> bool:
+    """An already published paper-to-note entry goes again when a later verdict no longer allows it."""
+    if entry.kind != "resembles":
+        return True
+    m = _RELATED.search(entry.summary)
+    if not m or entry.key not in records:
+        return False
+    note, author = m.groups()
+    return feed_judge.publishable(
+        author, verdicts.get(records[entry.key], note)[0]
     )
 
 
@@ -387,7 +417,7 @@ def render(entries: list[Entry]) -> str:
         "New Collatz finds from Farmhand, the Collatz literature index: papers, work that comes with Lean proofs, and papers related to project notes.",
     )
     add(feed, "updated", stamp(max((e.date for e in entries), default=BASELINE)))
-    add(add(feed, "author"), "name", "principia-coordinator index")
+    add(add(feed, "author"), "name", "Farmhand")
     add(feed, "link", rel="self", href=FEED_URL)
     add(feed, "link", rel="alternate", href=SITE_URL)
     for e in entries:
@@ -416,19 +446,21 @@ def build(
     cdir: Path, log_dir: Path, out: Path, backfill: bool = False, git: Git | None = None
 ) -> str:
     """Write the feed -> a one-line summary."""
-    new, allowed = candidates(cdir, log_dir, git if backfill else None)
+    new, records = candidates(cdir, log_dir, git if backfill else None)
     old = [] if backfill else parse(out)
     if not backfill and not old and out.is_file():
         raise ValueError(f"{out} is unreadable: rebuild it with --backfill")
     before = {e.id for e in old}
-    entries = merge(old, new, allowed)
+    verdicts = feed_judge.Verdicts(log_dir)
+    old = [e for e in old if still_publishable(e, records, verdicts)]
+    entries = merge(old, new, set(records))
     text = render(entries)
     out.parent.mkdir(parents=True, exist_ok=True)
     if not out.is_file() or out.read_text(encoding="utf-8") != text:
         fileio.atomic_write(out, text)
     n = {k: sum(e.kind == k for e in entries) for k in KINDS}
     return (
-        f"{len(entries)} entries ({n['paper']} papers, {n['resembles']} resemblances, {n['formal_attached']} with formal proofs), "
+        f"{len(entries)} entries ({n['paper']} papers, {n['resembles']} paper-note links, {n['formal_attached']} with formal proofs), "
         f"{sum(e.id not in before for e in entries)} new -> {out.name}"
     )
 

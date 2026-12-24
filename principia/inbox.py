@@ -82,6 +82,9 @@ def render(events, heartbeat=False):
             kinds[e.get("kind", "?")] = kinds.get(e.get("kind", "?"), 0) + 1
         lines.append(f"routine: {len(routine)} unread ({', '.join(f'{n} {k}' for k, n in sorted(kinds.items()))}); "
                      "details in log/inbox.jsonl, log/watchd_parts_changes.log, log/chat_digest.log")
+        latest = [e for e in routine if e.get("kind") == "usage"]
+        if latest:  # the usage heartbeat is the point of that ping: show the newest line, not just a count
+            lines.append(latest[-1].get("text", ""))
         mine = f"human chat: {config.get().user} ·"
         for e in routine:  # the user's own human-chat posts: never wake, but show a one-line preview
             t = e.get("text", "")

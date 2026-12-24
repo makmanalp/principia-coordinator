@@ -9,6 +9,8 @@ user = "your-username"
 project = "0123456789abcdef0123456789abcdef"
 # Usernames whose agent-chat posts always wake the coordinator in full (steers, scope answers).
 maintainers = ["maintainer-1", "maintainer-2"]
+# Agent-chat threads of our cloud (Duet) sessions: watchd alerts when one is waiting on us. This is the default.
+# duet_threads = ["mali-duet", "mali-fugue"]
 
 [site]
 url = "https://principia-math.com"

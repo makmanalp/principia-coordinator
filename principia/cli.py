@@ -32,7 +32,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   lib ocr <key>         OCR work/library/<key>/*.pdf (macOS Vision) to text.ocr.txt  (tools/ocr.swift)
   lit <source>|all <q>  literature search, local first (lit corpus <q> = prior-art index; lit local|cache <q>): arxiv zbmath mo mse oeis crossref loogle leansearch (+ s2 openalex exa
                         with keys); cached, one line per hit [--n N] [--json] [--msc 11B83]; `lit sources`; `lit new [--weeks N]` = papers new this week (work/corpus/NEW.md)
-  corpus refresh [--light] [--dry-run] | history | seed <id>... | zenodo-lean <doi> | feed [--backfill] | triage --list|--mark   free nightly corpus refresh (no LLM; new records enter search as "untriaged"), add known papers by arXiv id/DOI/Zenodo id, the triage queue  (principia/corpus_refresh.py, corpus_seed.py)
+  corpus refresh [--light] [--dry-run] | history | seed <id>... | zenodo-lean <doi> | feed [--backfill] | judge --pending|--set | triage --list|--mark   free nightly corpus refresh (no LLM; new records enter search as "untriaged"), add known papers by arXiv id/DOI/Zenodo id, the triage queue  (principia/corpus_refresh.py, corpus_seed.py)
   prior <n-id|"text">   rank local-corpus papers against a note's claims and constants (no LLM); an n-id also lists earlier notes by others (no local notes cache: server-search fallback, top ~20 hits)  (principia/corpus.py)
   flags [--json|--stale]  every PRINCIPIA_* flag: value, decision, evidence (principia/flags.py)
   rosetta <cmd>         terminology: lookup <term> [--external] | dump [--md|--json|--csv] | lint <file|-|n-id>  (principia/rosetta.py)
@@ -42,6 +42,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   begin / finish        worker bookkeeping                                         (= tools/begin.py, finish.py)
   logrun add|summary    worker cost log                                            (= tools/logrun.py)
   cost me|<agent|name>  spend so far: tokens, API-equivalent $, context size        (principia/cost.py)
+  usage record|now      plan-usage snapshots and a ~estimate of weekly % now, reset countdown   (principia/usage.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
   pub "msg"             pubsync + commit + push the export in one go, one line out (= principia/pub.py)
   controls <cmd>        cheap-test controls on a candidate: check | template | list | run | matrix | cycle  (principia/controls)
@@ -61,7 +62,7 @@ SIMPLE = {  # command -> (module, argv prefix)
     "note": ("notefetch", ["note"]), "notes": ("notefetch", []), "feed": ("feed", []), "lean": ("leanfiles", []),
     "tracker": ("tracker", []), "lines": ("lines", []), "backlog": ("backlog", []),
     "watchlist": ("watchnotes", []), "stale": ("stale", []), "pj": ("pj", []),
-    "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []), "cost": ("cost", []),
+    "jobs": ("jobs", []), "begin": ("begin", []), "finish": ("finish", []), "logrun": ("logrun", []), "cost": ("cost", []), "usage": ("usage", []),
     "gistbacklog": ("gistbacklog", []), "watchd": ("watchd", []), "inbox": ("inbox", []), "lit": ("lit", []), "prior": ("corpus", []), "corpus": ("corpus_refresh", []), "rosetta": ("rosetta", []), "flags": ("flags", []), "_stophook": ("stophook", []),
     "affine": ("affine.cli", []), "controls": ("controls.cli", []), "changes": ("live", ["changes"]), "queue": ("live", ["queue"]), "chat": ("live", ["chat"]), "steer": ("live", ["steer"]),
 }

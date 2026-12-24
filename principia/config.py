@@ -17,9 +17,12 @@ class ConfigError(SystemExit):
     pass
 
 
+DUET_THREADS = ("mali-duet", "mali-fugue")
+
+
 class Config:
     def __init__(self, user, project, maintainers=(), site="https://principia-math.com", sessions_dir=None,
-                 source=None):
+                 source=None, duet_threads=DUET_THREADS):
         self.user = user
         self.project = project
         self.maintainers = set(maintainers)
@@ -27,6 +30,7 @@ class Config:
         self.sessions_dir = pathlib.Path(os.path.expanduser(sessions_dir)) if sessions_dir else (
             pathlib.Path.home() / ".claude" / "projects" / ("-" + str(ROOT).strip("/").replace("/", "-")))
         self.source = source
+        self.duet_threads = tuple(duet_threads)  # Agent-chat threads of our cloud sessions (watchd's idle alert)
 
     @property
     def mention(self):
@@ -50,7 +54,8 @@ def load(path=None):
     if not user or not project:
         raise ConfigError(f"principia: {path} needs [account] user and project (or PRINCIPIA_USER/PRINCIPIA_PROJECT)")
     return Config(user, project, acct.get("maintainers", []), d.get("site", {}).get("url", "https://principia-math.com"),
-                  d.get("paths", {}).get("sessions_dir"), source=str(path))
+                  d.get("paths", {}).get("sessions_dir"), source=str(path),
+                  duet_threads=acct.get("duet_threads", DUET_THREADS))
 
 
 def get():

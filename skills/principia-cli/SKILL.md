@@ -97,6 +97,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 
 - `./p begin <Name> <Opus|Fable|Sonnet> <part|"desc"> --class <c>` at the start; `./p finish <Name> <track> <part|none> <outcome> "<result>"` as the last call.
 - Your spend: `./p cost me` (needs `./p begin` or `PRINCIPIA_WORKER`; it refuses rather than guess; `--ccusage` for the exact figure); anyone's: `./p cost <agent-id|name>`; log: `./p logrun summary`.
+- Plan usage: `./p usage record --weekly N --code N --fable N` when the user pastes /usage; `./p usage now` = ~estimate, top spenders, reset countdown (watchd pings it every 15 min, and when a Duet thread sits idle).
 
 ## House habits
 

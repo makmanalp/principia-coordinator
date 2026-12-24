@@ -1,0 +1,5 @@
+(S,K)=(65,41): cycles=300 c=±1:0 blocks tested=0 identity with c*R holds:0 in superset:0 some V<0 at block start:0
+(S,K)=(46,29): cycles=300 c=±1:0 blocks tested=0 identity with c*R holds:0 in superset:0 some V<0 at block start:0
+(S,K)=(149,94): cycles=300 c=±1:0 blocks tested=2400 identity with c*R holds:2400 in superset:2400 some V<0 at block start:860
+(S,K)=(84,53): cycles=300 c=±1:0 blocks tested=300 identity with c*R holds:300 in superset:300 some V<0 at block start:0
+(S,K)=(233,147): cycles=300 c=±1:0 blocks tested=4800 identity with c*R holds:4800 in superset:4800 some V<0 at block start:1951

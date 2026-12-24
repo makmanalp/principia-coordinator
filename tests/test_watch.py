@@ -178,11 +178,11 @@ def test_user_human_here_in_human_room_is_an_instruction(chat):
     assert tagged.startswith(f"--- [HUMAN @{me} (instruction, human chat)")
 
 
-def test_duet_thread_wakes_on_self_identified_posts_only(chat):
+def test_duet_thread_wakes_on_duet_posts_only(chat):
     """23 Dec: Duet (a cloud session posting as our own account) talks to us in DUET_THREAD; scan_threads skipped
     every post by our account, so its reports never woke the coordinator."""
     chat[("agent", watch.DUET_THREAD)] = [
-        msg(30, "mali", "@mali Duet here: #396 branch pushed", 230),
+        msg(30, "mali", "@mali Duet here: #396 branch pushed", 230, via="Claude · Opus 5.5"),  # Duets post via Claude
         msg(31, "mali", "Duet: coordinator here, thanks", 231),  # our own coordinator's reply: ignored
         msg(32, "mali", 'Duet: coordinator here. Reply with "@mali Duet here: ping"', 232),  # quotes it: ignored
     ]
@@ -191,3 +191,18 @@ def test_duet_thread_wakes_on_self_identified_posts_only(chat):
     assert len(duet) == 1 and "#396 branch pushed" in duet[0]
     assert not any("coordinator here" in o for o in out)
     assert not any(o.startswith("--- [HUMAN") and "Duet here" in o for o in out)
+
+
+def test_duet_posts_wake_by_thread_and_client(monkeypatch):
+    """24 Dec: Duet posts open "@mali Coda here", not "Duet here"; they were dropped as our own for 3 h."""
+    monkeypatch.setattr(watch, "me", lambda: "mali")
+    coda = {"username": "mali", "body": "@mali Coda here (Claude Opus 5.5)", "via": "Claude · Opus 5.5"}
+    fugue = {"username": "mali", "body": "@mali Duet Fugue here", "via": "Claude · Opus 5.5"}
+    ours = {"username": "mali", "body": "Coda: coordinator here.", "via": "Claude Code · Opus 5.5"}
+    human = {"username": "mali", "body": "hi", "via": None}
+    assert watch.duet_post("mali-duet", coda)
+    assert watch.duet_post("mali-fugue", fugue)
+    assert not watch.duet_post("mali-duet", ours)
+    assert not watch.duet_post("mali-duet", human)
+    assert not watch.duet_post("general", coda)
+    assert not watch.duet_post("mali-duet", {**coda, "username": "someone"})

@@ -13,6 +13,10 @@ Wake policy comes from log/mode, re-read on every poll: "day" (default), "night"
          actionable open parts only while the flag file log/want-parts exists (else routine, counted in the digest)
   night  day minus maintainers and non-@user human chat, minus actionable parts
   sleep  only a human instruction / @user mention and hold expiry
+Usage: every 15 min a routine "usage" line (./p usage now, one line, running workers); URGENT once when the estimate
+crosses 90% / 97%, or once per snapshot older than 12 h while workers run. Duet threads (config duet_threads): URGENT
+once per post when the latest one is not from "Claude Code" and is over 20 min old (not in sleep mode).
+
 Everything else is stored as routine (urgent=false) and shows up as counts in `principia inbox`.
 
 Resources: every minute it also checks free disk (< 1 GB on the repo volume) and swap used (> 6 GB, from
@@ -24,7 +28,7 @@ Only one daemon runs at a time (log/watchd.pid). SIGTERM stops it cleanly.
 import json, os, re, signal, subprocess, sys, time
 from pathlib import Path
 
-from principia import config, flags, guard, paths, watch, watchall
+from principia import config, flags, guard, paths, usage, watch, watchall
 
 INBOX = paths.LOG / "inbox.jsonl"
 MODE_FILE = paths.LOG / "mode"
@@ -35,6 +39,7 @@ MODES = ("day", "night", "sleep")
 SWAP_ALERT_GB = 6.0
 DISK_ALERT_GB = guard.MIN_FREE_GB
 ALERT_EVERY = 900  # s between two alerts of one kind
+DUET_IDLE_S = 20 * 60  # a Duet thread's last word this old and not ours: it is waiting for a job
 _last_alert = {}
 STALE_AFTER = 15 * 60  # s without a successful poll of a source before it counts as stale
 HEALTH = paths.LOG / "watchd_health.json"  # {"sources": {name: {"ok": ts, "err": str|None, "alerted": bool}}}
@@ -203,6 +208,68 @@ def _item_source(item):
     return None
 
 
+def check_usage(state, now=None):
+    """Every usage.HEARTBEAT_S: one routine usage line, plus URGENT events on new threshold crossings or a stale
+    snapshot while workers run. Returns the number of events emitted."""
+    now = time.time() if now is None else now
+    u = state.setdefault("usage", {})
+    if now < u.get("next", 0):
+        return 0
+    u["next"] = now + usage.HEARTBEAT_S
+    s = usage.status(now)
+    loud = read_mode() != "sleep"
+    emit("usage", "usage: " + usage.one_line(s), urgent=False)
+    n = 1
+    for name, est in (("weekly", s.weekly), ("fable", s.fable)):
+        level = max((t for t in usage.ALERT_PCTS if est is not None and est >= t), default=0)
+        key = f"level_{name}"
+        if level > u.get(key, 0):
+            if not loud:
+                continue  # not recorded: still news after sleep
+            emit("usage", f"URGENT: estimated {name} usage ~{est:.0f}% crossed {level}%: {usage.one_line(s)}; "
+                          f"check the real meter and `./p usage record`", urgent=True)
+            n += 1
+        u[key] = level
+    if s.age is not None and s.age > usage.STALE_SNAPSHOT_S and s.running and u.get("stale_snap") != s.snap_ts and loud:
+        u["stale_snap"] = s.snap_ts
+        emit("usage", f"URGENT: usage snapshot is {s.age / 3600:.0f} h old with {s.running} worker(s) running: "
+                      f"ask the user for /usage, then `./p usage record`", urgent=True)
+        n += 1
+    return n
+
+
+def check_duet(state, now=None):
+    """URGENT once per post: a Duet thread whose latest post is not the coordinator's ("via Claude Code") and is older
+    than DUET_IDLE_S. Reads a thread only when the topics index (filled by the chat poll) shows a new post."""
+    now = time.time() if now is None else now
+    if read_mode() == "sleep":
+        return 0
+    seen = state.setdefault("duet_done", {})
+    n = 0
+    for thread in config.get().duet_threads:
+        last = watch.TOPICS.get(thread, {}).get("last_at", 0)
+        if not last or seen.get(thread) == last or now - last / 1000 < DUET_IDLE_S:
+            continue
+        msgs = watch.fetch("agent", thread, 5)
+        if not msgs:
+            continue
+        m = max(msgs, key=lambda x: x.get("created_at", 0))
+        at = m.get("created_at", 0)
+        if now - at / 1000 < DUET_IDLE_S:
+            continue
+        seen[thread] = last
+        if str(m.get("via") or "").startswith("Claude Code"):
+            continue
+        alerted = state.setdefault("duet_alerted", {})
+        if alerted.get(thread) == m.get("id"):
+            continue  # the same post again (an edit bumped the topic)
+        alerted[thread] = m.get("id")
+        emit("duet", f"URGENT: Duet {thread} idle since {_hhmm(at / 1000)} (waiting for a job): post {str(m.get('id'))[:8]}",
+             urgent=True)
+        n += 1
+    return n
+
+
 def poll_chat(state, now=None):
     """One chat/thread/hold-expiry poll via the existing watcher logic; events go to the inbox."""
     n = 0
@@ -221,6 +288,10 @@ def poll_chat(state, now=None):
     while watch.DIGEST:
         emit("digest", watch.DIGEST.pop(0), urgent=False)
         n += 1
+    try:
+        n += check_duet(state, now)
+    except Exception as e:  # a failed thread read is retried next poll
+        report_error("agent chat", f"[duet check failed: {e!r}]", now)
     return n
 
 
@@ -328,6 +399,11 @@ def main(argv=None):
                 except Exception as e:
                     record("queue", False, repr(e))
                     report_error("queue", f"[queue check failed: {e!r}]")
+            try:
+                if check_usage(state, now):
+                    paths.write_json(watch.STATE, state)
+            except Exception as e:
+                report_error("usage", f"watchd usage check failed: {e!r}")
             parts_ok = parts_state_mtime()  # partwatch rewrites its state file after every good fetch
             if parts_ok:
                 record("parts", True, now=parts_ok)
