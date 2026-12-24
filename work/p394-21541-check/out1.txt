@@ -1,0 +1,269 @@
+r = 0.319704477897   3r = 0.959113433692   gamma* = (1-3r)/(1-r) = 0.0601011839
+2-a = 0.415037 > 9/(16a) = 0.354898: True;  5a/3 = 2.6416 < 3
+q=2: max difference entropy 1.500000 vs (2-1/q)log q = 1.500000
+q=3: max difference entropy 2.641604 vs (2-1/q)log q = 2.641604
+z_pm nontrivial in K iff m << K^e with e < 1/r = 3.1279  (linear-form exponent kappa < 2.1279)
+   Chudnovsky 2611.30820 (unrefereed, ineffective): m << K^3.000  => z_pm << K^0.9591
+   Sadeghi: m << K^5.235  => z_pm << K^1.6737
+   BLS: m << K^8.616  => z_pm << K^2.7546
+   Rhin: m << K^14.300  => z_pm << K^4.5718
+   Part-29-type range (K*Lambda > 1/4000): m < 1334 K^2 => z_pm << K^0.6394 (constants still implicit)
+
+73 bits: 1011100111101011011101 matches note: True
+w[14,22) = [1, 1, 0, 1, 1, 1, 0, 1]  U+V-W = [1, 1, 0, 1, 1, 1, 0, 1]  equal: True
+mutated (W from 2): [0, 1, 0, 2, 1, 0, 0, 1]  equal: False  out-of-range entries: [2]
+
+246 cycles
+label K S m maxcopy z0 zpm maxsigned two rank_order copy_ok_6m copy_ok_span zpm_ratio z0_ratio
+3x-1 2 3 5 1 3 3 1 1 (True, True, True, True, True) 1 1 0.792 4.98
+3x-1 7 11 17 4 5 5 4 0 None 1 1 0.668 3.63
+3x+5 3 5 19 2 4 4 2 1 (True, True, True, True, True) 1 1 0.505 7
+3x+5 3 5 23 2 4 4 2 1 (True, True, True, True, True) 1 1 0.459 7.36
+3x+5 17 27 187 6 9 6 10 0 None 1 1 0.262 4.52
+3x+5 17 27 347 6 9 7 8 0 None 1 1 0.234 5
+3x+7 2 4 5 1 4 4 1 1 ('gcd>1',) 1 1 1.06 6.64
+3x+11 2 6 1 3 4 4 3 0 None 0 1 4 2
+3x+11 8 14 13 4 7 6 5 0 None 1 1 0.922 4.11
+3x+13 15 24 131 7 9 7 8 0 None 1 1 0.357 4.82
+3x+13 5 8 211 4 4 4 4 0 None 1 1 0.166 6.98
+3x+13 5 8 259 3 5 5 3 1 (True, True, True, True, True) 1 1 0.19 9.02
+3x+13 5 8 227 3 5 4 3 1 (True, True, True, True, True) 1 1 0.16 8.83
+3x+13 5 8 287 3 6 5 3 1 (True, True, True, True, True) 1 1 0.181 11
+3x+13 5 8 251 3 5 5 3 1 (True, True, True, True, True) 1 1 0.192 8.97
+3x+13 5 8 283 4 4 4 4 1 (True, True, True, True, True) 1 1 0.146 7.32
+3x+13 5 8 319 4 5 5 4 1 (True, True, True, True, True) 1 1 0.173 9.32
+3x+23 26 43 41 9 11 8 12 0 None 0 1 0.693 2.69
+3x+23 2 5 5 2 4 4 2 1 (True, True, True, True, True) 1 1 1.06 6.64
+3x+23 2 5 7 2 4 4 2 1 (True, True, True, True, True) 1 1 0.865 7.61
+3x+29 9 17 11 5 7 6 7 0 None 1 1 1.01 3.47
+3x+29 41 65 3811 9 16 10 13 0 None 1 1 0.126 5.03
+3x+31 12 23 13 6 10 7 8 0 None 1 1 1.08 3.92
+3x+37 3 6 19 2 4 4 2 0 None 1 1 0.505 7
+3x+37 3 6 23 2 5 5 2 1 ('gcd>1',) 1 1 0.574 9.21
+3x+37 3 6 29 2 5 5 2 1 ('gcd>1',) 1 1 0.512 9.76
+3x+41 8 20 1 7 8 7 7 0 None 0 1 7 1
+3x+47 16 28 25 6 11 8 10 0 None 1 1 0.881 3.88
+3x+47 7 18 5 5 8 7 6 0 None 0 1 1.85 3.8
+3x+47 4 7 65 3 4 4 3 0 None 1 1 0.28 7.02
+3x+47 4 7 89 2 5 5 2 1 (True, True, True, True, True) 1 1 0.303 9.34
+3x+47 4 7 73 2 5 4 3 1 (True, True, True, True, True) 1 1 0.265 8.99
+3x+47 4 7 85 3 5 5 3 1 (True, True, True, True, True) 1 1 0.309 9.26
+3x+47 4 7 101 4 4 4 4 1 (True, True, True, True, True) 1 1 0.229 7.66
+3x+53 17 29 103 7 9 8 8 0 None 1 1 0.454 4.07
+3x+59 11 28 1 6 12 9 8 0 None 0 1 9 1.09
+3x+59 6 10 133 5 4 4 5 0 None 1 1 0.203 5.37
+3x+59 6 10 181 4 5 4 5 0 None 1 1 0.177 7.08
+3x+59 6 10 185 3 6 6 4 0 None 1 1 0.263 8.53
+3x+59 6 10 217 6 5 5 6 1 ('gcd>1',) 1 1 0.205 7.3
+3x+59 6 10 149 3 5 5 4 0 None 1 1 0.241 6.85
+3x+59 6 10 221 6 4 4 6 1 ('gcd>1',) 1 1 0.162 5.86
+3x+61 41 66 235 10 16 11 13 0 None 1 1 0.435 3.46
+3x+65 12 24 19 6 11 8 8 0 None 1 1 1.01 4.81
+3x+67 16 30 17 7 11 8 8 0 None 0 1 1.07 3.5
+3x+71 5 10 29 4 6 5 4 0 None 1 1 0.512 7.03
+3x+71 5 10 31 3 6 5 4 0 None 1 1 0.496 7.15
+3x+71 17 27 4409 6 7 6 10 0 None 1 1 0.0713 5.4
+3x+71 17 27 2809 7 9 7 10 0 None 1 1 0.0994 6.59
+3x+71 17 27 3985 6 10 7 9 0 None 1 1 0.0865 7.62
+3x+71 17 27 2585 9 8 7 9 0 None 1 1 0.103 5.81
+3x+73 32 60 19 7 17 10 13 0 None 0 1 1.26 2.79
+3x+73 4 12 5 4 7 5 5 0 None 1 1 1.32 5.81
+3x+73 8 15 47 5 7 5 7 0 None 1 1 0.406 5.74
+3x+79 20 44 1 8 13 10 10 0 None 0 1 10 0.65
+3x+79 20 44 7 7 15 10 13 0 None 0 1 2.16 2.86
+3x+79 14 23 233 9 7 7 9 0 None 1 1 0.278 4.43
+3x+79 14 23 265 7 9 7 9 0 None 1 1 0.263 5.82
+3x+83 7 12 109 5 5 5 5 0 None 1 1 0.277 5.55
+3x+83 7 12 157 4 6 6 4 0 None 1 1 0.283 7.11
+3x+83 14 24 65 8 9 7 8 0 None 1 1 0.489 4.51
+3x+85 56 100 7 10 23 14 14 0 None 0 1 3.03 1.56
+3x+91 24 48 1 8 15 9 12 0 None 0 1 9 0.625
+3x+91 6 12 25 4 6 6 4 0 None 1 1 0.661 5.64
+3x+91 6 12 59 5 6 5 5 1 ('gcd>1',) 1 1 0.366 6.88
+3x+97 6 18 1 6 6 6 8 0 None 0 1 6 1
+3x+97 3 9 13 3 6 5 4 1 ('gcd>1',) 1 1 0.768 9.4
+3x+101 6 14 11 5 6 5 5 0 None 1 1 0.84 4.46
+3x+101 3 7 29 2 5 5 2 1 (False, True, True, False, False) 1 1 0.512 9.76
+3x+101 6 14 7 6 5 5 6 0 None 0 1 1.08 3.17
+3x+101 3 7 19 3 4 4 3 0 None 1 1 0.505 7
+3x+101 3 7 23 2 5 5 3 1 (True, True, True, True, True) 1 1 0.574 9.21
+3x+101 3 7 31 3 5 5 3 1 (True, True, True, True, True) 1 1 0.496 9.92
+3x+101 3 7 37 4 4 4 4 1 (True, True, True, True, True) 1 1 0.364 8.28
+3x+233 48 107 5 9 25 15 16 0 None 0 1 3.96 1.73
+3x+233 8 13 919 6 5 4 6 0 None 1 1 0.0892 6.78
+3x+233 16 26 1015 6 8 6 10 0 None 1 1 0.128 5.49
+3x+233 8 13 1111 5 6 5 5 0 None 1 1 0.103 8.34
+3x+233 16 26 727 5 9 6 8 0 None 1 1 0.147 5.91
+3x+233 8 13 1663 4 6 5 6 1 (True, True, True, True, True) 1 1 0.0876 8.77
+3x+233 8 13 1175 6 5 5 6 0 None 1 1 0.101 7
+3x+233 8 13 1367 5 6 5 5 0 None 1 1 0.0948 8.56
+3x+233 16 26 647 10 8 6 10 0 None 1 1 0.155 5.17
+3x+233 8 13 1159 4 6 5 5 0 None 1 1 0.101 8.38
+3x+233 8 13 1655 4 6 5 5 0 None 1 1 0.0878 8.77
+3x+233 8 13 1555 4 7 6 5 0 None 1 1 0.108 10.2
+3x+233 8 13 1439 4 6 5 7 0 None 1 1 0.0929 8.62
+3x+233 8 13 983 5 5 4 6 0 None 1 1 0.0868 6.84
+3x+233 8 13 1651 5 7 6 5 1 (True, True, True, True, True) 1 1 0.105 10.2
+3x+233 8 13 1079 4 6 5 5 0 None 1 1 0.104 8.31
+3x+233 8 13 1223 4 6 5 5 0 None 1 1 0.0992 8.44
+3x+233 8 13 1535 6 6 5 6 1 (True, True, True, True, True) 1 1 0.0905 8.69
+3x+233 8 13 1907 7 5 5 7 1 (True, True, True, True, True) 1 1 0.0829 7.44
+3x+269 5 9 331 4 5 4 5 1 (True, True, True, True, True) 1 1 0.137 9.37
+3x+269 15 27 139 8 10 8 9 0 None 1 1 0.397 5.41
+3x+269 20 36 55 6 13 9 10 0 None 1 1 0.68 4.41
+3x+269 10 18 179 5 7 5 6 0 None 1 1 0.222 5.94
+3x+269 5 9 259 3 5 5 3 0 None 1 1 0.19 9.02
+3x+269 5 9 323 3 5 5 3 0 None 1 1 0.173 9.34
+3x+269 5 9 211 4 4 4 4 0 None 1 1 0.166 6.98
+3x+269 10 18 223 5 8 7 6 0 None 1 1 0.283 7.04
+3x+269 5 9 395 3 6 5 3 1 (True, True, True, True, True) 1 1 0.158 11.6
+3x+269 5 9 283 4 5 5 4 1 (True, True, True, True, True) 1 1 0.182 9.14
+3x+269 5 9 287 3 6 6 3 0 None 1 1 0.218 11
+3x+269 5 9 367 3 6 5 4 1 (True, True, True, True, True) 1 1 0.163 11.4
+3x+269 5 9 319 4 6 5 4 1 (True, True, True, True, True) 1 1 0.173 11.2
+3x+269 5 9 347 3 5 5 4 1 (True, True, True, True, True) 1 1 0.167 9.44
+3x+269 5 9 383 3 6 5 4 1 (True, True, True, True, True) 1 1 0.16 11.5
+3x+269 5 9 227 3 5 4 4 0 None 1 1 0.16 8.83
+3x+269 5 9 251 3 5 5 3 0 None 1 1 0.192 8.97
+3x+269 5 9 431 6 4 4 6 1 (True, True, True, True, True) 1 1 0.122 7.8
+3x-139 14 22 1291 10 6 5 10 0 None 1 1 0.0971 4.86
+3x-139 14 22 1931 7 7 5 9 0 None 1 1 0.0825 5.96
+3x-139 7 11 2059 6 4 4 6 0 None 1 1 0.0643 6.86
+3x-139 14 22 2203 5 9 7 7 0 None 1 1 0.11 7.78
+3x-139 7 11 2251 5 5 5 5 0 None 1 1 0.0776 8.67
+3x-139 7 11 2539 4 5 4 5 0 None 1 1 0.0591 8.79
+3x-139 21 33 1495 7 11 8 12 0 None 1 1 0.146 6.05
+3x-139 7 11 2971 5 5 5 5 1 (True, True, True, True, True) 1 1 0.0694 8.95
+3x-139 7 11 2507 5 5 5 5 0 None 1 1 0.0743 8.78
+3x-139 14 22 1355 6 8 6 8 0 None 1 1 0.114 6.52
+3x-139 21 33 1367 8 12 9 10 0 None 1 1 0.171 6.52
+3x-139 7 11 2795 4 6 5 4 0 None 1 1 0.0711 10.7
+3x-139 7 11 2347 4 5 4 5 0 None 1 1 0.061 8.71
+3x-139 7 11 2903 4 7 6 5 0 None 1 1 0.0841 12.5
+3x-139 7 11 3227 3 6 5 4 1 (True, True, True, True, True) 1 1 0.0672 10.8
+3x-139 7 11 2491 4 6 5 4 1 (True, True, True, True, True) 1 1 0.0745 10.5
+3x-139 7 11 2683 3 6 5 5 1 (True, True, True, True, True) 1 1 0.0723 10.6
+3x-139 7 11 2707 5 6 5 5 1 (True, True, True, True, True) 1 1 0.0721 10.6
+3x-139 7 11 3287 3 7 6 5 1 (True, True, True, True, True) 1 1 0.08 12.7
+3x-139 7 11 2899 6 5 5 6 1 (True, True, True, True, True) 1 1 0.0701 8.93
+3x-139 7 11 3187 4 6 5 4 1 (True, True, True, True, True) 1 1 0.0675 10.8
+3x-139 7 11 3031 4 7 6 4 1 (True, True, True, True, True) 1 1 0.0827 12.6
+3x-139 7 11 2123 5 5 4 5 0 None 1 1 0.0635 8.61
+3x-139 7 11 2579 4 6 5 4 0 None 1 1 0.0735 10.6
+3x-139 7 11 3223 5 7 6 5 1 (True, True, True, True, True) 1 1 0.0807 12.7
+3x-139 7 11 3511 5 6 5 5 1 (True, True, True, True, True) 1 1 0.065 11
+3x-139 7 11 2219 4 5 5 4 0 None 1 1 0.078 8.65
+3x-139 7 11 2603 4 5 5 4 0 None 1 1 0.0732 8.82
+3x-139 7 11 2963 4 6 5 4 1 (True, True, True, True, True) 1 1 0.0695 10.7
+3x-139 7 11 2747 3 6 5 5 1 (True, True, True, True, True) 1 1 0.0716 10.6
+3x-139 7 11 2939 6 4 4 6 1 (True, True, True, True, True) 1 1 0.0558 7.15
+3x-139 7 11 3155 4 5 5 5 1 (True, True, True, True, True) 1 1 0.0678 9.02
+3x-139 7 11 3443 5 5 5 5 1 (True, True, True, True, True) 1 1 0.0655 9.11
+3x-139 7 11 3479 4 6 6 4 1 (True, True, True, True, True) 1 1 0.0783 10.9
+3x-139 7 11 3767 7 5 5 7 1 (True, True, True, True, True) 1 1 0.0632 9.2
+5x+1 2 5 1 2 4 4 2 1 (True, True, True, True, True) 1 1 4 2
+5x+1 3 7 13 3 4 4 3 0 None 1 1 0.615 6.27
+5x+1 3 7 17 3 5 5 3 1 (True, True, True, True, True) 1 1 0.668 8.48
+5x+3 3 7 43 2 5 5 3 1 (True, True, True, True, True) 1 1 0.424 10.7
+5x+3 3 7 53 2 5 5 2 1 (True, True, True, True, True) 1 1 0.384 11.2
+5x+3 3 7 61 4 4 4 4 1 (True, True, True, True, True) 1 1 0.288 9.24
+rat K3S5mech 3 5 23 2 4 4 2 1 (True, True, True, True, True) 1 1 0.459 7.36
+rat K3S5rnd 3 5 19 2 4 4 2 1 (True, True, True, True, True) 1 1 0.505 7
+rat K4S7mech 4 7 101 4 4 4 4 1 (True, True, True, True, True) 1 1 0.229 7.66
+rat K4S7rnd 4 7 89 2 6 5 3 1 (True, True, True, True, True) 1 1 0.303 11.2
+rat K4S7rnd 4 7 101 3 5 5 3 1 (True, True, True, True, True) 1 1 0.286 9.57
+rat K5S8mech 5 8 319 4 5 5 4 1 (True, True, True, True, True) 1 1 0.173 9.32
+rat K5S9mech 5 9 431 6 4 4 6 1 (True, True, True, True, True) 1 1 0.122 7.8
+rat K5S9rnd 5 9 283 4 5 5 4 1 (True, True, True, True, True) 1 1 0.182 9.14
+rat K6S11mech 6 11 1805 8 4 4 8 1 (True, True, True, True, True) 1 1 0.0678 7.88
+rat K6S11rnd 6 11 1357 4 6 5 4 1 (True, True, True, True, True) 1 1 0.0951 11.4
+rat K6S11rnd 6 11 1549 4 6 5 5 1 (True, True, True, True, True) 1 1 0.0902 11.6
+rat K7S12mech 7 12 5095 6 6 6 6 1 (True, True, True, True, True) 1 1 0.0673 11.4
+rat K7S12rnd 7 12 4199 3 6 6 4 1 (True, True, True, True, True) 1 1 0.0726 11.2
+rat K7S13mech 7 13 7463 10 4 4 10 1 (True, True, True, True, True) 1 1 0.0386 7.92
+rat K7S13rnd 7 13 6007 6 7 6 6 1 (True, True, True, True, True) 1 1 0.0631 13.6
+rat K8S13mech 8 13 14501 7 5 5 7 1 (True, True, True, True, True) 1 1 0.0373 9.26
+rat K8S15mech 8 15 30581 12 4 4 12 1 (True, True, True, True, True) 1 1 0.0224 7.95
+rat K8S15rnd 8 15 29285 8 6 6 8 1 (True, True, True, True, True) 1 1 0.0342 11.9
+rat K8S15rnd 8 15 24757 4 8 6 7 1 (False, True, True, True, True) 1 1 0.0365 15.6
+rat K9S16mech 9 16 79711 8 6 6 8 1 (True, True, True, True, True) 1 1 0.0234 11.5
+rat K9S16rnd 9 16 54383 7 7 6 7 1 (False, True, True, True, True) 1 1 0.027 13
+rat K9S17mech 9 17 124511 14 4 4 14 1 (True, True, True, True, True) 1 1 0.0132 7.97
+rat K9S17rnd 9 17 100213 7 7 6 8 1 (False, True, True, True, True) 1 1 0.0215 13.7
+rat K9S17rnd 9 17 104239 6 7 6 7 1 (False, True, True, True, True) 1 1 0.0212 13.7
+rat K10S17mech 10 17 213341 11 6 6 11 1 (True, True, True, True, True) 1 1 0.0162 11.2
+rat K10S17rnd 10 17 174301 5 9 7 6 1 (False, True, True, True, True) 1 1 0.0204 16.6
+rat K11S18mech 11 18 579943 12 5 5 12 1 (True, True, True, True, True) 1 1 0.00931 9.16
+rat K11S18rnd 11 18 38665 6 9 7 8 1 (True, True, True, True, True) 1 1 0.0359 13.3
+rat K11S19mech 11 19 826391 11 6 6 11 1 (True, True, True, True, True) 1 1 0.00981 11.3
+rat K11S19rnd 11 19 758675 8 7 6 8 1 (True, True, True, True, True) 1 1 0.0101 13.1
+rat K11S20mech 11 20 1238359 10 6 6 10 1 (True, True, True, True, True) 1 1 0.00846 11.6
+rat K11S20rnd 11 20 917027 6 8 7 6 1 (False, True, True, True, True) 1 1 0.011 15.1
+rat K11S20rnd 11 20 1081511 7 7 6 8 1 (False, False, False, True, True) 1 1 0.00889 13.4
+rat K13S21mech 13 21 5805215 12 7 7 12 1 (True, True, True, True, True) 1 1 0.00563 12.6
+rat K13S22mech 13 22 8185039 16 6 6 16 1 (True, True, True, True, True) 1 1 0.00426 11.1
+rat K13S22rnd 13 22 5907583 10 8 7 10 1 (False, True, True, True, True) 1 1 0.00559 14.5
+rat K13S23mech 13 23 12190991 15 6 6 15 1 (True, True, True, True, True) 1 1 0.00369 11.3
+rat K13S23rnd 13 23 10447403 6 9 8 7 1 (False, True, True, True, True) 1 1 0.0052 16.8
+rat K14S23mech 14 23 21687773 17 5 5 17 1 (True, True, True, True, True) 1 1 0.0025 9.06
+rat K14S25mech 14 25 47615789 15 6 6 15 1 (True, True, True, True, True) 1 1 0.00227 11.4
+rat K14S25rnd 14 25 36603949 8 7 6 8 1 (False, True, True, False, False) 1 1 0.00249 13.1
+rat K14S25rnd 14 25 30275585 7 8 7 9 1 (False, True, True, False, False) 1 1 0.00311 14.8
+rat K15S26mech 15 26 119890759 18 6 6 18 1 (True, True, True, True, True) 1 1 0.00163 11.1
+rat K15S26rnd 15 26 83800087 9 9 7 9 1 (False, True, True, False, False) 1 1 0.00216 16.4
+rat K16S27mech 16 27 298590677 21 6 6 21 1 (True, True, True, True, True) 1 1 0.00118 10.9
+rat K17S27mech 17 27 548440271 18 5 5 18 1 (True, True, True, True, True) 1 1 0.000794 8.83
+rat K17S28mech 17 28 778507855 22 5 5 22 1 (True, True, True, True, True) 1 1 0.000702 8.98
+rat K17S28rnd 17 28 580529899 13 9 8 13 1 (False, True, True, True, True) 1 1 0.00125 15.9
+rat K17S29mech 17 29 ~2^31 16 6 6 16 1 (True, True, True, True, True) 1 1 0.000738 11
+rat K17S29rnd 17 29 750011263 7 9 7 10 1 (False, False, False, True, False) 1 1 0.000996 16.1
+rat K18S29mech 18 29 ~2^31 20 7 7 20 1 (True, True, True, True, True) 1 1 0.000706 12.4
+rat K18S29rnd 18 29 ~2^31 14 10 8 14 1 (True, True, True, True, True) 1 1 0.000905 17.5
+rat K18S31mech 18 31 ~2^32 18 8 8 18 1 (True, True, True, True, True) 1 1 0.000617 14.7
+rat K19S31mech 19 31 ~2^33 17 7 7 17 1 (True, True, True, True, True) 1 1 0.000448 12.4
+rat K19S32mech 19 32 ~2^34 26 6 6 26 1 (True, True, True, True, True) 1 1 0.000338 10.8
+rat K19S33mech 19 33 ~2^34 25 6 6 25 1 (True, True, True, True, True) 1 1 0.00029 11
+rat K19S33rnd 19 33 ~2^32 8 11 9 10 1 (False, True, True, True, True) 1 1 0.00082 18.7
+rat K20S33mech 20 33 ~2^35 27 5 5 27 1 (True, True, True, True, True) 1 1 0.000203 8.92
+rat K20S33rnd 20 33 ~2^35 8 9 8 11 1 (False, True, True, True, True) 1 1 0.000353 15.9
+rat K21S34mech 21 34 ~2^36 20 7 7 20 1 (True, True, True, True, True) 1 1 0.000206 12.3
+rat K22S35mech 22 35 ~2^38 26 5 5 26 1 (True, True, True, True, True) 1 1 0.000106 8.72
+rat K22S37mech 22 37 ~2^39 31 6 6 31 1 (True, True, True, True, True) 1 1 9.92e-05 10.7
+rat K23S37mech 23 37 ~2^40 28 7 7 28 1 (True, True, True, True, True) 1 1 9.56e-05 12.2
+rat K23S38mech 23 38 ~2^40 32 5 5 32 1 (True, True, True, True, True) 1 1 5.98e-05 8.86
+rat K23S39mech 23 39 ~2^41 21 6 6 21 1 (True, True, True, True, True) 1 1 6.28e-05 10.8
+rat K24S41mech 24 41 ~2^43 28 6 6 28 1 (True, True, True, True, True) 1 1 3.98e-05 10.8
+rat K25S41mech 25 41 ~2^43 22 7 7 22 1 (True, True, True, True, True) 1 1 3.93e-05 12.3
+rat K25S42mech 25 42 ~2^44 36 6 6 36 1 (True, True, True, True, True) 1 1 2.96e-05 10.7
+rat K26S43mech 26 43 ~2^45 37 5 5 37 1 (True, True, True, True, True) 1 1 1.79e-05 8.82
+rat K27S43mech 27 43 ~2^46 34 5 5 34 1 (True, True, True, True, True) 1 1 1.49e-05 8.63
+rat K27S44mech 27 44 ~2^47 30 7 7 30 1 (True, True, True, True, True) 1 1 1.85e-05 12.2
+rat K28S45mech 28 45 ~2^48 36 7 7 36 1 (True, True, True, True, True) 1 1 1.35e-05 12.1
+rat K28S47mech 28 47 ~2^49 41 6 6 41 1 (True, True, True, True, True) 1 1 8.94e-06 10.6
+rat K29S46mech 29 46 ~2^49 26 7 7 26 1 (True, True, True, True, True) 1 1 9.86e-06 12
+rat K29S47mech 29 47 ~2^50 33 7 7 33 1 (True, True, True, True, True) 1 1 8.74e-06 12.1
+rat K29S48mech 29 48 ~2^50 42 5 5 42 1 (True, True, True, True, True) 1 1 5.44e-06 8.78
+rat K30S49mech 30 49 ~2^52 30 7 7 30 1 (True, True, True, True, True) 1 1 5.64e-06 12.2
+rat K31S50mech 31 50 ~2^53 28 7 7 28 1 (True, True, True, True, True) 1 1 4.15e-06 12.1
+rat K31S51mech 31 51 ~2^54 27 7 7 27 1 (True, True, True, True, True) 1 1 3.64e-06 12.2
+rat K31S52mech 31 52 ~2^54 46 6 6 46 1 (True, True, True, True, True) 1 1 2.73e-06 10.6
+rat K32S51mech 32 51 ~2^54 42 5 5 42 1 (True, True, True, True, True) 1 1 2.17e-06 8.57
+rat K32S53mech 32 53 ~2^55 47 5 5 47 1 (True, True, True, True, True) 1 1 1.66e-06 8.74
+rat K33S53mech 33 53 ~2^56 44 7 7 44 1 (True, True, True, True, True) 1 1 1.98e-06 12
+rat K34S55mech 34 55 ~2^58 33 9 9 33 1 (True, True, True, True, True) 1 1 1.65e-06 15.5
+rat K35S57mech 35 57 ~2^60 43 7 7 43 1 (True, True, True, True, True) 1 1 8.33e-07 12.1
+rat K35S58mech 35 58 ~2^60 52 5 5 52 1 (True, True, True, True, True) 1 1 5.13e-07 8.71
+rat K36S59mech 36 59 ~2^62 40 7 7 40 1 (True, True, True, True, True) 1 1 5.39e-07 12.1
+rat K37S59mech 37 59 ~2^62 50 5 5 50 1 (True, True, True, True, True) 1 1 3.23e-07 8.51
+rat K37S60mech 37 60 ~2^63 46 7 7 46 1 (True, True, True, True, True) 1 1 3.99e-07 12
+rat K37S61mech 37 61 ~2^64 32 7 7 32 1 (True, True, True, True, True) 1 1 3.48e-07 12.1
+rat K38S61mech 38 61 ~2^64 52 7 7 52 1 (True, True, True, True, True) 1 1 2.96e-07 11.9
+rat K38S63mech 38 63 ~2^66 57 5 5 57 1 (True, True, True, True, True) 1 1 1.59e-07 8.69
+rat K39S62mech 39 62 ~2^66 34 7 7 34 1 (True, True, True, True, True) 1 1 2.17e-07 11.9
+rat K39S64mech 39 64 ~2^67 40 7 7 40 1 (True, True, True, True, True) 1 1 1.68e-07 12.1
+
+two-level cycles: 155  of 246
+span bound (2^maxcopy <= max-min state) violations, all cycles: 0
+6m+1 bound violations among two-level: []
+two-level with rank order FAILING: 17 ['3x+101', 'rat K8S15rnd', 'rat K9S16rnd', 'rat K9S17rnd', 'rat K9S17rnd', 'rat K10S17rnd', 'rat K11S20rnd', 'rat K11S20rnd', 'rat K13S22rnd', 'rat K13S23rnd', 'rat K14S25rnd', 'rat K14S25rnd', 'rat K15S26rnd', 'rat K17S28rnd', 'rat K17S29rnd']
+two-level with rank order holding: 131 ['3x-1', '3x+5', '3x+5', '3x+13', '3x+13', '3x+13', '3x+13', '3x+13', '3x+13', '3x+23', '3x+23', '3x+47', '3x+47', '3x+47', '3x+47', '3x+101', '3x+101', '3x+101', '3x+233', '3x+233', '3x+233', '3x+233', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269']

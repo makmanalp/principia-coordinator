@@ -9,7 +9,7 @@
       the dependent ones; fetch/ingest failures are warnings (records stay abstract-only). Refuses below 1 GB free disk.
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
       Writes log/corpus_refresh/<date>.json.
-      --light (every ~8 h, between the nightlies; local only): LIGHT_SOURCES, merge, no citation hop, fetch/ingest, index,
+      --light (every ~8 h, between the nightlies; local only): LIGHT_SOURCES, merge, citation hop, fetch/ingest, index,
       FTS, unified index, prior digest; then, as in every run, Zenodo-attached Lean names and the Lean ledger file list.
       It leaves fresh_state.json alone, so the nightly's search windows do not move; the next nightly reports its digest rows.
       Log: <date>-light-<HHMM>.json. One run at a time (flock): a light run skips when busy, the nightly waits.
@@ -507,7 +507,7 @@ def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_g
     kw = dict(today=today, since=since, dry_run=dry_run, run=run, free_gb=free_gb, keep_stage=keep_stage, tmp_base=tmp_base,
               sources=sources, fringe=fringe, fringe_get=fringe_get, hop=hop, light=light, now=now, zenodo_get=zenodo_get)
     if light:
-        kw.update(sources=sources or LIGHT_SOURCES, hop=False, fringe=False)
+        kw.update(sources=sources or LIGHT_SOURCES, fringe=False)  # the hop is cheap (0-31 s, +0..13 nodes a night): kept
     low = (free_gb() if free_gb else shutil.disk_usage(root).free / 1e9) < MIN_FREE_GB
     if dry_run or low or not (root / "work" / "corpus" / "snow.json").is_file():  # refusals write nothing, not even a lock
         return _refresh(root, **kw)
@@ -570,7 +570,7 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
                 "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/); fringe promotion candidates"]
         plan.append("Zenodo-attached Lean names of the new records; Lean ledger file list (./p lean index --refresh)")
         if light:
-            plan = [f"fresh.py --sources {sources} -> merge_fresh.py (fresh_state.json not moved; no citation hop)",
+            plan = [f"fresh.py --sources {sources} -> merge_fresh.py (fresh_state.json not moved) -> snow.py hop3",
                     "fetch.py + ingest.py for new nodes, build_index.py, build_public.py, new_digest.py; install",
                     "corpus FTS; ./p lit index --build; prior-art digest", plan[-1]]
         for i, p in enumerate(plan, 1):

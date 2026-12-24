@@ -248,7 +248,10 @@ def nightly(
     t0 = time.time()
     errs: list[str] = []
     try:
-        note_rows, n_notes = (note_fn or (lambda: notes_vs_papers(state_path)))()
+        if full or note_fn is not None:
+            note_rows, n_notes = (note_fn or (lambda: notes_vs_papers(state_path)))()
+        else:  # a light run checks only the new papers: the notes half took 530 s of a 964 s light run (24 Dec)
+            note_rows, n_notes = [], 0
     except Exception as e:  # noqa: BLE001  network or index trouble must not fail the night
         note_rows, n_notes = [], 0
         errs.append(f"notes half: {type(e).__name__}: {str(e)[:80]}")
@@ -292,6 +295,6 @@ def nightly(
         today, day["note_rows"], day["n_notes"], day["paper_rows"], day["n_papers"]
     )
     write(out, today, section.rstrip("\n") + ("\n\n" + keep if keep else "\n"))
-    cut = max(0, LAST["listed"] - n_notes) if note_fn is None else 0
+    cut = max(0, LAST["listed"] - n_notes) if note_fn is None and full else 0
     line = f"{n_notes} notes swept{f' (+{cut} older left to the sweep worker)' if cut else ''} ({len(note_rows)} >= {NOTE_MIN:g}), {len(recs)} new papers ({len(paper_rows)} resemble a note) in {time.time() - t0:.0f}s -> {OUT_NAME}"
     return (not errs), line + ("; " + "; ".join(errs) if errs else "")

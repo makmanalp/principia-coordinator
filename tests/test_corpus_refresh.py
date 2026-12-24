@@ -193,7 +193,7 @@ def test_light_run_is_local_keeps_the_nightly_windows_and_logs_by_run(root, tmp_
     assert not (root / "log/corpus_refresh/2026-12-17.json").exists()
     flat = [" ".join(c) for c in calls]
     assert any("--sources " + cr.LIGHT_SOURCES in c for c in flat)
-    assert not any("snow.py" in c for c in flat)  # no citation hop
+    assert any("snow.py" in c and "hop3" in c for c in flat)  # the light run hops too (user 24 Dec: cheap, finds things fast)
     assert not any(w in c for c in flat for w in ("export", "publish", "lit parts", "lit missing", "id_aliases"))
     assert set(s["steps"]) >= {"fetch", "ingest", "index", "fts", "unified", "prior_digest", "zenodo_lean", "ledger"}
     assert not set(s["steps"]) & {"history", "tagged", "lts_watch", "parts"}

@@ -129,3 +129,12 @@ def test_runs_of_one_day_merge_and_light_rows_reach_the_next_nightly(tmp_path): 
     assert one("2026-12-18", "n-next", True) == ["n-next", "n-noon", "n-eve"]
     assert "n-noon" not in md.read_text().split("## 2026-12-17")[0]  # the md section keeps its own day
     assert one("2026-12-19", "n-later", True) == ["n-later"]
+
+
+def test_light_run_skips_the_notes_half(tmp_path, monkeypatch):  # 24 Dec: notes half was 530 s of a 964 s light run
+    def boom(*a, **k):
+        raise AssertionError("a light run must not sweep notes")
+
+    monkeypatch.setattr(pd, "notes_vs_papers", boom)
+    ok, line = pd.nightly(tmp_path, [], "2026-12-24", tmp_path / "state.json", rank=lambda t: [], full=False)
+    assert ok and line.startswith("0 notes swept") and "sweep worker" not in line
