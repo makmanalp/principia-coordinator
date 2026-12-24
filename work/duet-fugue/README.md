@@ -68,3 +68,8 @@ Stdlib, `python3 -I`:
 - `referee4/`: referee of n-f36686c343 (L-level cycles, K <= (T+1)(l+1)). `lemma2.py` (gap/pair list counts on 19330
   level functions), `controls.py` (W dropped / slope T / T°l: rejected), `cycles.py` (Theorems 3, 4 and the peak on 396
   real 3x+d cycles, exact integers), `lemma1.py` (coding identity and p(m) <= T°m+V°), `numerics.py` (Rhin constants).
+
+## Job 14 (Lean)
+- `MultiLevelAllK.lean` (part lean-22e02ee74bcc): lam_of_pair, multilevel_switch_pair, logb_small, multilevel_all_K.
+  Check 42da6acc (after one fix of b0390ac8), dry run dbf66380, LANDED by check 0db203a30efc43dfae6bace834f5fd0d.
+  Note n-e538fcfbd3.
