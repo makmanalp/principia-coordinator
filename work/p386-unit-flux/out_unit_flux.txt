@@ -1,0 +1,66 @@
+d=1 C1 unit-preservation failures x<=1e6: 0
+d=1 label basin of cycle of 1 (of 1 cycles: mins [1]); C2 defects of g0 on x<=2999999: 0 (first [])
+d=1 share of label 1 among units <= 4500000: 1.0000
+d=1 C3 X=1000: R_g0=+0.287349 R_g0oQ=+0.287349 diff=+3.22e-15
+d=1 C3 X=10000: R_g0=+0.287649 R_g0oQ=+0.287649 diff=-1.79e-14
+d=1 C3 X=100000: R_g0=+0.287679 R_g0oQ=+0.287679 diff=-1.34e-13
+d=1 C3 X=300000: R_g0=+0.287681 R_g0oQ=+0.287681 diff=+2.19e-13
+d=1 C3 X=999999: R_g0=+0.287683 R_g0oQ=+0.287683 diff=-8.63e-13
+d=1 C4 window (5000,10000]: 3*class(2d mod 3)/all = 0.99957
+d=1 C4 window (50000,100000]: 3*class(2d mod 3)/all = 0.99996
+d=1 C4 window (1125000,2250000]: 3*class(2d mod 3)/all = 1.00000
+d=1 C5 even part = H(a/2,b/2)/2 exactly: True; odd part via (2y-d)/3: True; H(a,b) - H/2 - O = 0.0e+00
+d=1 C6 wrong class (d mod 3) in the exact odd-part formula: equal=False (must be False); relative gap 2.4e-05
+d=5 C1 unit-preservation failures x<=1e6: 0
+d=5 label basin of cycle of 1 (of 6 cycles: mins [1, 5, 19, 23, 187, 347]); C2 defects of g0 on x<=2999998: 0 (first [])
+d=5 share of label 1 among units <= 4500000: 0.1756
+d=5 C3 X=1000: R_g0=+0.041752 R_g0oQ=+0.051546 diff=-9.79e-03
+d=5 C3 X=10000: R_g0=+0.041295 R_g0oQ=+0.038807 diff=+2.49e-03
+d=5 C3 X=100000: R_g0=+0.041031 R_g0oQ=+0.040512 diff=+5.19e-04
+d=5 C3 X=300000: R_g0=+0.040520 R_g0oQ=+0.040865 diff=-3.44e-04
+d=5 C3 X=999997: R_g0=+0.040663 R_g0oQ=+0.040389 diff=+2.74e-04
+d=5 C4 window (5000,10000]: 3*class(2d mod 3)/all = 1.00886
+d=5 C4 window (50000,100000]: 3*class(2d mod 3)/all = 1.00999
+d=5 C4 window (1125000,2250000]: 3*class(2d mod 3)/all = 0.99981
+d=5 C5 even part = H(a/2,b/2)/2 exactly: True; odd part via (2y-d)/3: True; H(a,b) - H/2 - O = 0.0e+00
+d=5 C6 wrong class (d mod 3) in the exact odd-part formula: equal=False (must be False); relative gap 8.4e-03
+d=23 C1 unit-preservation failures x<=1e6: 0
+d=23 label QR mod 23; C2 defects of g0 on x<=2999992: 0 (first [])
+d=23 share of label 1 among units <= 4500000: 0.5000
+d=23 C3 X=1000: R_g0=+0.137245 R_g0oQ=+0.137245 diff=-5.02e-15
+d=23 C3 X=10000: R_g0=+0.137487 R_g0oQ=+0.137487 diff=+1.76e-14
+d=23 C3 X=100000: R_g0=+0.137604 R_g0oQ=+0.137604 diff=+8.30e-14
+d=23 C3 X=300000: R_g0=+0.137586 R_g0oQ=+0.137586 diff=-1.25e-13
+d=23 C3 X=999989: R_g0=+0.137589 R_g0oQ=+0.137589 diff=+5.52e-14
+d=23 C4 window (5000,10000]: 3*class(2d mod 3)/all = 0.99969
+d=23 C4 window (50000,100000]: 3*class(2d mod 3)/all = 1.00024
+d=23 C4 window (1125000,2250000]: 3*class(2d mod 3)/all = 0.99999
+d=23 C5 even part = H(a/2,b/2)/2 exactly: True; odd part via (2y-d)/3: True; H(a,b) - H/2 - O = 0.0e+00
+d=23 C6 wrong class (d mod 3) in the exact odd-part formula: equal=False (must be False); relative gap 2.5e-04
+d=29 C1 unit-preservation failures x<=1e6: 0
+d=29 label basin of cycle of 1 (of 5 cycles: mins [1, 11, 29, 3811, 7055]); C2 defects of g0 on x<=2999990: 0 (first [])
+d=29 share of label 1 among units <= 4500000: 0.0822
+d=29 C3 X=1000: R_g0=+0.025822 R_g0oQ=+0.020606 diff=+5.22e-03
+d=29 C3 X=10000: R_g0=+0.024233 R_g0oQ=+0.021957 diff=+2.28e-03
+d=29 C3 X=100000: R_g0=+0.022317 R_g0oQ=+0.023619 diff=-1.30e-03
+d=29 C3 X=300000: R_g0=+0.022999 R_g0oQ=+0.022610 diff=+3.90e-04
+d=29 C3 X=999986: R_g0=+0.022896 R_g0oQ=+0.022777 diff=+1.18e-04
+d=29 C4 window (5000,10000]: 3*class(2d mod 3)/all = 1.03158
+d=29 C4 window (50000,100000]: 3*class(2d mod 3)/all = 0.98087
+d=29 C4 window (1125000,2250000]: 3*class(2d mod 3)/all = 1.00066
+d=29 C5 even part = H(a/2,b/2)/2 exactly: True; odd part via (2y-d)/3: True; H(a,b) - H/2 - O = 0.0e+00
+d=29 C6 wrong class (d mod 3) in the exact odd-part formula: equal=False (must be False); relative gap 3.4e-04
+d=1091 C1 unit-preservation failures x<=1e6: 0
+d=1091 label basin of cycle 77213 (of 3 cycles: mins [11, 1091, 77213]); C2 defects of g0 on x<=2999636: 0 (first [])
+d=1091 share of label 1 among units <= 4500000: 0.0001
+d=1091 C3 X=1000: R_g0=+0.000000 R_g0oQ=+0.000000 diff=+0.00e+00
+d=1091 C3 X=10000: R_g0=+0.000000 R_g0oQ=+0.000000 diff=+0.00e+00
+d=1091 C3 X=100000: R_g0=-0.000013 R_g0oQ=+0.000036 diff=-4.89e-05
+d=1091 C3 X=300000: R_g0=+0.000021 R_g0oQ=+0.000013 diff=+7.95e-06
+d=1091 C3 X=999514: R_g0=+0.000024 R_g0oQ=+0.000045 diff=-2.10e-05
+d=1091 C4 window (5000,10000]: 3*class(2d mod 3)/all = n/a (label empty)
+d=1091 C4 window (50000,100000]: 3*class(2d mod 3)/all = 0.00000
+d=1091 C4 window (1125000,2250000]: 3*class(2d mod 3)/all = 1.10816
+d=1091 C5 even part = H(a/2,b/2)/2 exactly: True; odd part via (2y-d)/3: True; H(a,b) - H/2 - O = 0.0e+00
+d=1091 C6 wrong class (d mod 3) in the exact odd-part formula: equal=True (must be False); relative gap nan
+C6b non-invariant label defects (d=1, x mod 7 in {1,2,3}): 38096

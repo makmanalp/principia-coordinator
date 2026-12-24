@@ -1,0 +1,6 @@
+C8  reload formula: 1228799 pairs (m, r), odd |m| < 4096, r < 300, all exact; longest next run 18 at m = 3869, r = 247
+C9  basin of -1: offsets against distinct forms (t, -1) at clocks b <= B
+    bits   B    basin offsets (entered by B)   pairs (b,u) at v=-1   distinct forms (t,-1)
+      10  200                           357                 64514                     201
+      14  300                          5346               1401886                     301
+      18  400                         86569              29647494                     401
