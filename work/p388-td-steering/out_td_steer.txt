@@ -1,0 +1,56 @@
+C1 d=1: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=5: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=7: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=11: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=13: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=23: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=25: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=29: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=35: conjugation mismatches 0 / 20000; two distinct moves in 20000
+C1 d=1091: conjugation mismatches 0 / 20000; two distinct moves in 20000
+N1 d=5, offset 1..4 mod 5: walks reaching offset 0 mod 5 within 60 steps: 0 / 2000 (expect 0)
+N2 d=29, T_1 moves applied to b=dB (no rescale): mismatches 2993 / 4000; first ((0, 2, 450906, 4256978), 1, (2, 298120))
+C2 d=1: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=5: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=7: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=11: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=13: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=23: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=25: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=29: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=35: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C2 d=1091: division identities T^2(4n)=n, T^2(12n+2d)=9n+2d, (Z+4d)/3=3n+2d: fails 0 / 100000; 3 | 4d: False
+C3 d=1 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=5 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=7 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=11 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=13 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=23 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=25 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=29 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=35 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C3 d=1091 M=9: every residue reaches r0=2d mod 9 in L0=3 steps; x->dx conjugation exact: True
+C4 J=1 d=1: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=5: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=7: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=11: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=13: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=23: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=25: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=29: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=35: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=1 d=1091: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=1: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=5: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=7: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=11: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=13: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=23: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=25: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=29: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=35: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C4 J=2 d=1091: unmerged after 200 steps 0; max merge time 3; merge time equal to d=1 at 4095/4095 starts
+C5 d=1: merged within 12 steps 23616/65536 = 0.3604; over 1 unit classes x mod d: min share 0.3604, max share 0.3604
+C5 d=5: merged within 12 steps 18890/52429 = 0.3603; over 4 unit classes x mod d: min share 0.3602, max share 0.3604
+C5 d=29: merged within 12 steps 22806/63276 = 0.3604; over 28 unit classes x mod d: min share 0.3571, max share 0.3646
+C5 d=1091: merged within 12 steps 23596/65476 = 0.3604; over 1090 unit classes x mod d: min share 0.2667, max share 0.4667

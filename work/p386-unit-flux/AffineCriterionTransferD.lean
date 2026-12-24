@@ -14,7 +14,8 @@ decay like `C / (n+1)^A`.
 Proof (n-3368c68b8f, Step A): the dilation identity
 `transferOpD d n s q f ((d * y') % (3^n q)) = transferOp n s q f_d y'` with `f_d r = f (d * r)`
 (`transferOpD_dilate`), the bijection `y' ↦ (d * y') % (3^n q)` of `range (3^n q)`, and the landed
-`AffineCriterion.transfer_decay` applied to `f_d`. Delegated by Pandoro386 (think-50db878211b8).
+`AffineCriterion.transfer_decay` applied to `f_d`. Delegated by Pandoro386 (think-50db878211b8);
+formalized by Pandoro387 (lean-753a0cf0cf89).
 -/
 
 namespace CollatzConjecture.AffineCriterion.TransferD

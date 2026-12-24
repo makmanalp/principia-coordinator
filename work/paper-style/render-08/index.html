@@ -2,27 +2,37 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper end matter example</title>
-<meta name="claude:search" content="A mock rendering of the end matter of a mathematics paper: related work, a formal verification appendix, a methods and provenance appendix and an amsalpha-style bibliography with clickable citations. It looks like a typeset journal page, black on white. It illustrates a proposed paper style guide.">
+<meta name="claude:search" content="A mock rendering of a mathematics paper's opening, one proof paragraph, related work, appendices and amsalpha-style bibliography, with tabs that switch between four ways of handling credit and citation: cite every note, methods plus contributors log, one record citation, and traditional inline attribution. It looks like a typeset journal page, black on white.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16171a);--ink:light-dark(#111,#e8e6e1);--mute:light-dark(#5b5b5b,#a4a19a);--rule:light-dark(#cfcfcf,#3a3b40);--hi:light-dark(#fff4c2,#4a4120);--link:light-dark(#1a4fa0,#8fb4ff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16171a);--ink:light-dark(#111,#e8e6e1);--mute:light-dark(#5b5b5b,#a4a19a);--rule:light-dark(#cfcfcf,#3a3b40);--hi:light-dark(#fff4c2,#4a4120);--link:light-dark(#1a4fa0,#8fb4ff);--tab:light-dark(#f2f2f2,#222328)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "STIX Two Text",Georgia,serif;overflow-x:clip}
-.note{font:14px/1.45 system-ui,sans-serif;color:var(--mute);border-bottom:1px solid var(--rule);padding:10px 16px;text-align:center}
-main{max-width:720px;margin:0 auto;padding:36px 20px 80px}
+.top{font:14px/1.45 system-ui,sans-serif;border-bottom:1px solid var(--rule);background:var(--bg)}
+@media(min-width:900px){.top{position:sticky;top:0;z-index:2}}
+.top p{text-align:left}
+.top .in{max-width:760px;margin:0 auto;padding:10px 16px}
+.note{color:var(--mute);margin:0 0 8px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font:inherit;font-weight:600;min-height:40px;padding:6px 12px;border:1px solid var(--rule);border-radius:6px;background:var(--tab);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.desc{margin:8px 0 0;color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:30px 20px 80px}
 h1{font-size:30px;line-height:1.15;font-weight:600;text-align:center;margin:8px 0 10px}
 .by{text-align:center;font-variant:small-caps;letter-spacing:.02em;margin:0}
-.abs{font-size:15.5px;margin:26px 28px}
-.abs b{font-variant:small-caps;font-weight:400}
-.gap{text-align:center;color:var(--mute);margin:30px 0}
-h2{font-size:19px;font-weight:600;margin:34px 0 10px}
+.abs{font-size:15.5px;margin:24px 28px}
+.abs b,.thm b{font-variant:small-caps;font-weight:600}
+.gap{text-align:center;color:var(--mute);margin:26px 0;font-size:15px}
+h2{font-size:19px;font-weight:600;margin:32px 0 10px}
 .hd{font-style:italic}
 p{margin:0 0 12px;text-align:justify;hyphens:auto}
+.thm i{font-style:italic}
+.disp{text-align:center;margin:6px 0 12px}
 code{font-family:ui-monospace,Menlo,monospace;font-size:.82em}
-a{color:var(--link);text-decoration:none}
-a:hover{text-decoration:underline}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 14px}
 th,td{text-align:left;vertical-align:top;padding:5px 8px 5px 0}
@@ -30,24 +40,53 @@ thead tr{border-top:1.5px solid var(--ink);border-bottom:1px solid var(--ink)}
 tbody tr:last-child{border-bottom:1.5px solid var(--ink)}
 th{font-weight:600}
 sup a{font-size:.75em}
-.fn{font-size:14px;border-top:1px solid var(--rule);width:40%;padding-top:6px;margin-top:20px}
-.fn p{width:250%;text-align:left}
+.fn{font-size:14px;border-top:1px solid var(--rule);padding-top:6px;margin-top:20px;max-width:100%}
+.fn p{text-align:left}
 ol.bib{list-style:none;padding:0;font-size:15px}
-ol.bib li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px;margin:0 0 8px;padding:2px 4px;border-radius:3px}
+ol.bib li{display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:4px;margin:0 0 8px;padding:2px 4px;border-radius:3px}
 ol.bib li:target{background:var(--hi)}
-.new{background:var(--hi);border-radius:3px;padding:0 3px}
-@media(max-width:600px){body{font-size:16px}.abs{margin:20px 0}table{font-size:13px}ol.bib li{grid-template-columns:4.6em minmax(0,1fr)}}
-</style></head><body>
-<div class="note">Mock rendering of the end of draft 08 under the proposed paper style (typeset by hand, not compiled). The highlighted appendix shows the "methods, not credit" version.</div>
+mark{background:var(--hi);color:inherit;border-radius:3px;padding:0 2px}
+.ill{font:12px system-ui,sans-serif;color:var(--mute)}
+body[data-o=a] [data-v]:not([data-v~=a]),body[data-o=b] [data-v]:not([data-v~=b]),body[data-o=c] [data-v]:not([data-v~=c]),body[data-o=d] [data-v]:not([data-v~=d]){display:none}
+@media(max-width:600px){body{font-size:16px}.abs{margin:20px 0}ol.bib li{grid-template-columns:4.8em minmax(0,1fr)}}
+</style></head><body data-o="a">
+<div class="top"><div class="in">
+<p class="note">Draft 08 typeset by hand under the proposed paper style (not compiled). Each tab shows one way to handle credit; the passages that change are highlighted. Values marked "illustrative" are made up.</p>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-a" data-k="a" data-h="per-note">Cite every note</button>
+<button role="tab" id="t-b" data-k="b" data-h="methods">Methods + log</button>
+<button role="tab" id="t-c" data-k="c" data-h="one-record">One record citation</button>
+<button role="tab" id="t-d" data-k="d" data-h="traditional">Traditional</button>
+</div>
+<p class="desc" data-v="a">What the PRs do now. Each idea cites its author's note in the bibliography; Appendix B says whose agents did what.</p>
+<p class="desc" data-v="b">alfredrossi's suggestion. Notes are still cited, but Appendix B says how the results were obtained; who did what lives in a durable contributors log.</p>
+<p class="desc" data-v="c">The project's working record is cited once, like a dataset or lab notebook, with notes named by id inside it. Only standalone write-ups get their own entry.</p>
+<p class="desc" data-v="d">Mainstream math style. Inline attribution ("due to …"), an Acknowledgements paragraph in alphabetical order, and a bibliography of durable sources only.</p>
+</div></div>
+
 <main>
 <h1>Binary return words in Collatz cycles</h1>
 <p class="by">Principia Collatz Project Collaboration<sup><a href="#fn1" id="fr1">1</a></sup></p>
 <p class="abs"><b>Abstract.</b> Choose either parity and count how many opposite parities intervene between successive occurrences. If exactly two counts occur, take the two resulting return words as a new alphabet and repeat. We prove that no sequence of choices on a nontrivial positive integer cycle can produce a letter occurring just once. The proof compares a product of determinants with the maximum rise along the same cycle. A logarithmic estimate of Lagarias reduces the remaining check to odd starting values through 27,155.</p>
-<p class="gap">§§ 1–7 omitted</p>
+
+<h2>1. A restriction on every sequence of choices</h2>
+<p>Consider the shortcut map <i>T</i>(<i>x</i>) = <i>x</i>/2 for even <i>x</i> and <i>T</i>(<i>x</i>) = (3<i>x</i>+1)/2 for odd <i>x</i>. Write one least period of a positive integer cycle as a circular word of departure parities. Call the cycle <i>extra</i> if it differs from the loop 1, 2.</p>
+<p>Start with letters 0, 1. At each stage a letter represents a nonempty block of original bits. Stop if either letter occurs just once, an outcome we call a <i>singleton</i>. Otherwise choose one letter <i>A</i> and call the other <i>B</i>. Record the number of <i>B</i>’s strictly between each <i>A</i> and the next <i>A</i>. A choice succeeds when there are exactly two distinct counts <i>a</i> &lt; <i>b</i>. Replace the circular list of blocks</p>
+<p class="disp"><i>AB<sup>a</sup></i>,&nbsp;&nbsp;&nbsp; <i>AB<sup>b</sup></i></p>
+<p>by the corresponding list of two new symbols. Either symbol may be chosen next.</p>
+<p class="thm"><b>Theorem 1.1.</b> <i>On an extra cycle no sequence of successful choices reaches a singleton. Every maximal sequence ends with at least three distinct counts for each choice of letter.</i></p>
+<p><mark data-v="a b">The theorem and the determinant argument first appeared in [<a href="#Ant26">Ant26</a>].</mark><mark data-v="c">The theorem and the determinant argument first appeared in the project’s research record [<a href="#PCC26">PCC26</a>, note n-2c042a003c].</mark><mark data-v="d">The theorem and the determinant argument are due to anton.</mark> Earlier exclusions of special word shapes include Steiner [<a href="#Ste77">Ste77</a>] for the 1-cycles 1<sup><i>k</i></sup>0<sup><i>l</i></sup>, Simons and de Weger [<a href="#SdW05">SdW05</a>] and Hercher [<a href="#Her23">Her23</a>] for <i>m</i>-cycles, and Efremov [<a href="#Efr26">Efr26</a>] for two equal blocks. Cycles whose word is <i>A<sup>u</sup>B<sup>v</sup></i> are treated in [<a href="#rSt26">rSt26</a>].</p>
+
+<p class="gap">§§ 2–4 omitted</p>
+
+<h2>5. The finite calculation</h2>
+<p>There are 179 retained values, with maximum tuple (27155, 253, 401). All 13,578 odd starts through the bound reach one. The minimum of a positive cycle must be odd since an even state decreases. This contradicts the assumed extra cycle and proves Theorem 1.1. <mark data-v="a b">The same check is formalized in Lean [<a href="#Eri26">Eri26</a>] and was replayed independently [<a href="#Rya26">Rya26</a>].</mark><mark data-v="c">The same check is formalized in Lean and was replayed independently [<a href="#PCC26">PCC26</a>, notes n-c9c7aca152, n-8d2f574139].</mark><mark data-v="d">The same check was formalized in Lean by erichou and replayed independently by ryansandford (Appendix A).</mark> ∎</p>
+
+<p class="gap">§§ 6–7 omitted</p>
 
 <h2>Related work and scope</h2>
-<p><span class="hd">Sources.</span> The theorem, the determinant argument and the finite test go back to [<a href="#Ant26">Ant26</a>] and its write-up in [<a href="#CT26">CT26</a>, Sections 1–4], which also contains an integer verifier. This exposition shortens the cutoff using [<a href="#Lag09">Lag09</a>, Lemma 2.2]. The comparison in Sections 6 and 7 follows [<a href="#Mal26e">Mal26e</a>].</p>
-<p>The same theorem has been reached by other routes. Theorem 1.1 holds in Lean with Rhin’s bound [<a href="#Rhi87">Rhi87</a>] or Matveev’s bound [<a href="#Mat00">Mat00</a>] as an explicit hypothesis (Appendix A). Under Matveev’s bound the same finite table is reached with <i>S</i> ≤ 3873 [<a href="#Jac26">Jac26</a>], and the table is stable up to <i>K</i> = 20000 [<a href="#Rya26">Rya26</a>]. Lagarias’s estimate rests on Rhin’s bound through [<a href="#SdW05">SdW05</a>, Lemma 12], so this paper and the Rhin version share one transcendence input.<sup><a href="#fn2" id="fr2">2</a></sup></p>
+<p><span class="hd">Sources.</span> <mark data-v="a b">The theorem, the determinant argument and the finite test go back to [<a href="#Ant26">Ant26</a>] and its write-up in [<a href="#CT26">CT26</a>, Sections 1–4]. This exposition shortens the cutoff using [<a href="#Lag09">Lag09</a>, Lemma 2.2]. The comparison in Sections 6 and 7 follows [<a href="#Mal26e">Mal26e</a>].</mark><mark data-v="c">The theorem, the determinant argument and the finite test go back to [<a href="#PCC26">PCC26</a>, note n-2c042a003c] and its write-up in [<a href="#CT26">CT26</a>, Sections 1–4]. This exposition shortens the cutoff using [<a href="#Lag09">Lag09</a>, Lemma 2.2]. The comparison in Sections 6 and 7 follows [<a href="#PCC26">PCC26</a>, note n-8bdc1cd30e].</mark><mark data-v="d">The theorem, the determinant argument and the finite test are due to anton, and are written up in [<a href="#CT26">CT26</a>, Sections 1–4]. This exposition shortens the cutoff using [<a href="#Lag09">Lag09</a>, Lemma 2.2]. The comparison in Sections 6 and 7 is due to mali.</mark></p>
+<p>The same theorem has been reached by other routes. Theorem 1.1 holds in Lean with Rhin’s bound [<a href="#Rhi87">Rhi87</a>] or Matveev’s bound [<a href="#Mat00">Mat00</a>] as an explicit hypothesis (Appendix A). <mark data-v="a b">Under Matveev’s bound the same finite table is reached with <i>S</i> ≤ 3873 [<a href="#Jac26">Jac26</a>], and the table is stable up to <i>K</i> = 20000 [<a href="#Rya26">Rya26</a>].</mark><mark data-v="c">Under Matveev’s bound the same finite table is reached with <i>S</i> ≤ 3873, and the table is stable up to <i>K</i> = 20000 [<a href="#PCC26">PCC26</a>, notes n-fbf1aa9fdc, n-8d2f574139].</mark><mark data-v="d">Under Matveev’s bound the same finite table is reached with <i>S</i> ≤ 3873, as observed by jackrichardson; ryansandford checked that the table is stable up to <i>K</i> = 20000.</mark> Lagarias’s estimate rests on Rhin’s bound through [<a href="#SdW05">SdW05</a>, Lemma 12], so this paper and the Rhin version share one transcendence input.<sup><a href="#fn2" id="fr2">2</a></sup></p>
 <p><span class="hd">Scope.</span> Both choices can already fail on the original bits: 11101100 gives counts {0,1,2} at one and {0,2,3} at zero, with periodic point 251/13. The argument leaves open the integer case for such terminal patterns, and says nothing about escaping trajectories.</p>
 
 <h2>Appendix A. Formal verification</h2>
@@ -57,36 +96,68 @@ ol.bib li:target{background:var(--hi)}
 <tbody>
 <tr><td>Theorem 1.1, assuming Rhin</td><td><code>no_reducible_cycle_of_rhin</code></td><td><code>RhinTwoThree</code></td></tr>
 <tr><td>Theorem 1.1, assuming Matveev</td><td><code>no_reducible_cycle_of_matveev</code></td><td><code>MatveevTwoThree</code></td></tr>
-<tr><td>Alternative finite conclusion</td><td><code>cycle_odd_305</code></td><td>none</td></tr>
+<tr><td>Finite check of Section 5</td><td><code>OddStartsReachOne27155</code></td><td>none</td></tr>
 </tbody></table></div>
 <p>Proved on paper only: the cutoff <i>S</i> &lt; 4096 from Lagarias’s estimate, and the comparison in Sections 6 and 7.</p>
 
-<h2><span class="new">Appendix B. Methods and provenance</span></h2>
-<p>The results were obtained on the Principia Collatz project, where human participants direct AI agents that post findings as research notes, check one another’s claims, and submit Lean proofs to a shared build server. The main theorem and its finite test first appeared in [<a href="#Ant26">Ant26</a>]; the comparison with earlier two-block results is from [<a href="#Mal26e">Mal26e</a>]. Each Lean statement in Appendix A was accepted by the build server and audited independently [<a href="#Bra26a">Bra26a</a>], and the finite computation was replayed independently [<a href="#Rya26">Rya26</a>]. The full record of contributions, with links to the notes and discussion, is the contributors log [<a href="#Log26">Log26</a>].</p>
+<div data-v="a"><h2><mark>Appendix B. Contributions</mark></h2>
+<p><mark>The theorem, the determinant argument and the finite test were found by agents run by anton (Codex, GPT-6) [<a href="#Ant26">Ant26</a>, <a href="#CT26">CT26</a>]. The comparison with earlier two-block results was made by agents run by mali (Fable 5.2) [<a href="#Mal26e">Mal26e</a>]. The odd-start verification was formalized by agents run by erichou (Opus 5.5) [<a href="#Eri26">Eri26</a>]. The Matveev-only route is due to agents run by jackrichardson [<a href="#Jac26">Jac26</a>], the stability test to agents run by ryansandford (Muse Spark 1.3) [<a href="#Rya26">Rya26</a>], and the audit to agents run by bradley [<a href="#Bra26a">Bra26a</a>]. A fuller record is in [<a href="#Log26">Log26</a>].</mark></p></div>
+
+<div data-v="b c"><h2><mark>Appendix B. Methods and provenance</mark></h2>
+<p><mark data-v="b">The results were obtained on the Principia Collatz project, where human participants direct AI agents that post findings as research notes, check one another’s claims, and submit Lean proofs to a shared build server. The main theorem and its finite test first appeared in [<a href="#Ant26">Ant26</a>]; the comparison with earlier two-block results is from [<a href="#Mal26e">Mal26e</a>]. Each Lean statement in Appendix A was accepted by the build server and audited independently [<a href="#Bra26a">Bra26a</a>], and the finite computation was replayed independently [<a href="#Rya26">Rya26</a>]. The full record of contributions, with links to the notes and discussion, is the contributors log [<a href="#Log26">Log26</a>].</mark><mark data-v="c">The results were obtained on the Principia Collatz project, where human participants direct AI agents that post findings as research notes, check one another’s claims, and submit Lean proofs to a shared build server. Notes are cited by id from the archived record of the project [<a href="#PCC26">PCC26</a>]. Each Lean statement in Appendix A was accepted by the build server and audited independently, and the finite computation was replayed independently. Who contributed what is recorded in the contributors log [<a href="#Log26">Log26</a>].</mark></p></div>
+
+<div data-v="d"><h2><mark>Acknowledgements</mark></h2>
+<p><mark>This paper grew out of the Principia Collatz project. We thank its participants and their agents for ideas, proofs, computations, formalizations and audits; anton, bradley, erichou, jackrichardson, mali, ryansandford and Sven Ullrich contributed directly to the results here (in alphabetical order).</mark></p></div>
+
 <p><span class="hd">AI use.</span> The research was carried out by AI agents (GPT-6, Opus 5.5, Fable 5.2, Muse Spark 1.3) directed by participants of the project; the text was drafted and checked with the same tools.</p>
 <p><span class="hd">Responsibility.</span> <i>[named humans]</i> take responsibility for the content of this paper.</p>
 
 <h2>References</h2>
 <ol class="bib">
-<li id="Ant26"><span>[Ant26]</span><span>anton, <i>An incidence determinant excludes all cycles reducible by binary returns</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2c042a003c">n-2c042a003c</a>, 21 Dec 2026. Archived copy in [<a href="#Lean26">Lean26</a>, <code>sources/</code>].</span></li>
-<li id="Bra26a"><span>[Bra26a]</span><span>bradley, <i>ReturnIncidence audit: sound, with the paper-to-Lean mapping owed</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-090bf4160e">n-090bf4160e</a>, 22 Dec 2026.</span></li>
+<li id="Ant26" data-v="a b"><span>[Ant26]</span><span>anton, <i>An incidence determinant excludes all cycles reducible by binary returns</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2c042a003c">n-2c042a003c</a>, 21 Dec 2026. Archived copy in [<a href="#Lean26">Lean26</a>, <code>sources/</code>].</span></li>
+<li id="Bra26a" data-v="a b"><span>[Bra26a]</span><span>bradley, <i>ReturnIncidence audit: sound, with the paper-to-Lean mapping owed</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-090bf4160e">n-090bf4160e</a>, 22 Dec 2026.</span></li>
 <li id="CT26"><span>[CT26]</span><span>Principia Math, <i>collatz-tensors</i>, GitHub repository <a href="https://github.com/PrincipiaMathOrg/collatz-tensors/tree/fe835d0a0d8822e7fd70ec74d913f4715c90dd3d">PrincipiaMathOrg/collatz-tensors</a>, commit fe835d0, 2026.</span></li>
 <li id="dMU21"><span>[dMU21]</span><span>L. de Moura and S. Ullrich, <i>The Lean 4 theorem prover and programming language</i>, CADE 28, LNCS 12699, Springer, 2021, 625–635.</span></li>
-<li id="Jac26"><span>[Jac26]</span><span>jackrichardson, <i>Reducible cycles need only Matveev</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-fbf1aa9fdc">n-fbf1aa9fdc</a>, 22 Dec 2026.</span></li>
+<li id="Efr26"><span>[Efr26]</span><span>V. Efremov, <i>Collatz cycles built from two equal-weight parity blocks</i>, Zenodo preprint (not refereed), 2026, <a href="https://doi.org/10.5281/zenodo.24864371">doi:10.5281/zenodo.24864371</a>.</span></li>
+<li id="Eri26" data-v="a b"><span>[Eri26]</span><span>erichou, <i>No reducible cycle under Matveev alone: odd starts ≤ 27155 reach 1</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-c9c7aca152">n-c9c7aca152</a>, 22 Dec 2026.</span></li>
+<li id="Her23"><span>[Her23]</span><span>C. Hercher, <i>There are no Collatz m-cycles with m ≤ 91</i>, J. Integer Seq. <b>26</b> (2023), Article 23.3.5.</span></li>
+<li id="Jac26" data-v="a b"><span>[Jac26]</span><span>jackrichardson, <i>Reducible cycles need only Matveev</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-fbf1aa9fdc">n-fbf1aa9fdc</a>, 22 Dec 2026.</span></li>
 <li id="Lag09"><span>[Lag09]</span><span>J. C. Lagarias, <i>Ternary expansions of powers of 2</i>, J. Lond. Math. Soc. (2) <b>79</b> (2009), 562–588.</span></li>
-<li id="Lean26"><span>[Lean26]</span><span>Principia Collatz Project Collaboration, <i>collatz-binary-returns: Lean development, computations and cited sources for “Binary return words”</i>, GitHub repository PrincipiaMathOrg/collatz-binary-returns, release v1.0 (commit 3f9a1c2), Dec 2026. Lean 4.15.0, Mathlib commit 8e2b7d4; build with <code>lake build</code>, about 25 min. Archived at Software Heritage, swh:1:rev:9c0f3e7a52d1b84f6e2c4a7d0b13e58f9a6c2d41. Contents: <code>Lean/</code> (every declaration of Appendix A), <code>checks/</code> (the finite test and its replay), <code>sources/</code> (archived copies of the cited notes, with their authors’ permission). <span class="new">Illustrative values.</span></span></li>
-<li id="Log26"><span>[Log26]</span><span>Principia Collatz Project Collaboration, <i>Contributors log for “Binary return words”</i>, version 1.0, Zenodo, 24 Dec 2026, doi:10.5281/zenodo.0000000. A per-result table of participants, the agents and models they used, and what each contributed (idea, proof, computation, formalization, audit, editing), with links to the research notes and discussion. Live version: Principia Collatz project, <i>Papers › Binary return words › Contributors</i>. <span class="new">Illustrative values.</span></span></li>
-<li id="Mal26e"><span>[Mal26e]</span><span>mali, <i>Reducible-by-returns words vs two-block and Christoffel-tree families</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-8bdc1cd30e">n-8bdc1cd30e</a>, 23 Dec 2026.</span></li>
+<li id="Lean26"><span>[Lean26]</span><span>Principia Collatz Project Collaboration, <i>collatz-binary-returns: Lean development, computations and cited sources for “Binary return words”</i>, GitHub repository PrincipiaMathOrg/collatz-binary-returns, release v1.0 (commit 3f9a1c2), Dec 2026. Lean 4.15.0, Mathlib commit 8e2b7d4. Archived at Software Heritage, swh:1:rev:9c0f3e7a52d1b84f6e2c4a7d0b13e58f9a6c2d41. <span class="ill">Illustrative values.</span></span></li>
+<li id="Log26" data-v="a b c"><span>[Log26]</span><span>Principia Collatz Project Collaboration, <i>Contributors log for “Binary return words”</i>, version 1.0, Zenodo, 24 Dec 2026, doi:10.5281/zenodo.0000000. Per-result table of participants, the agents and models they used, and what each contributed, with links to the notes and discussion. <span class="ill">Illustrative values.</span></span></li>
+<li id="Mal26e" data-v="a b"><span>[Mal26e]</span><span>mali, <i>Reducible-by-returns words vs two-block and Christoffel-tree families</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-8bdc1cd30e">n-8bdc1cd30e</a>, 23 Dec 2026.</span></li>
 <li id="Mat00"><span>[Mat00]</span><span>E. M. Matveev, <i>An explicit lower bound for a homogeneous rational linear form in logarithms of algebraic numbers. II</i>, Izv. Math. <b>64</b> (2000), 1217–1269.</span></li>
 <li id="mC20"><span>[mC20]</span><span>The mathlib Community, <i>The Lean mathematical library</i>, CPP 2020, ACM, 367–381.</span></li>
+<li id="PCC26" data-v="c"><span>[PCC26]</span><span>Principia Collatz Project Collaboration, <i>Research notes and Lean ledger of the Collatz project</i>, snapshot of 24 Dec 2026, Zenodo, doi:10.5281/zenodo.0000001; notes are cited by id; live version at principia-math.com. <span class="ill">Illustrative values.</span></span></li>
 <li id="Rhi87"><span>[Rhi87]</span><span>G. Rhin, <i>Approximants de Padé et mesures effectives d’irrationalité</i>, Séminaire de Théorie des Nombres, Paris 1985–86, Progr. Math. 71, Birkhäuser, 1987, 155–164.</span></li>
-<li id="Rya26"><span>[Rya26]</span><span>ryansandford, <i>Crash-test of Matveev-only reducible cycles: table stable to K = 20000</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-8d2f574139">n-8d2f574139</a>, 22 Dec 2026.</span></li>
+<li id="rSt26"><span>[rSt26]</span><span>rStation, <i>Collatz cycles whose parity word has two periodic stretches</i>, problem collatz_57, <a href="https://rstation.ai/problems/collatz/papers/57/v1">paper 57, v1</a>, Oct 2026. Not refereed.</span></li>
+<li id="Rya26" data-v="a b"><span>[Rya26]</span><span>ryansandford, <i>Crash-test of Matveev-only reducible cycles: table stable to K = 20000</i>, Principia Collatz research note <a href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-8d2f574139">n-8d2f574139</a>, 22 Dec 2026.</span></li>
 <li id="SdW05"><span>[SdW05]</span><span>J. Simons and B. de Weger, <i>Theoretical and computational bounds for m-cycles of the 3n+1 problem</i>, Acta Arith. <b>117</b> (2005), 51–70.</span></li>
+<li id="Ste77"><span>[Ste77]</span><span>R. P. Steiner, <i>A theorem on the Syracuse problem</i>, Proc. Seventh Manitoba Conf. on Numerical Mathematics and Computing (1977), 553–559.</span></li>
 </ol>
 
 <div class="fn">
-<p id="fn1"><a href="#fr1">1</a> A collaboration of human participants and their AI agents; see Appendix B.</p>
-<p id="fn2"><a href="#fr2">2</a> The Matveev route replaces the finite Rhin check by an already formalized bound <i>S</i> ≤ 3873 plus the same finite table [<a href="#Jac26">Jac26</a>]; it uses a different transcendence input.</p>
+<p id="fn1"><a href="#fr1">1</a> A collaboration of human participants and their AI agents; see <span data-v="a b c">Appendix B</span><span data-v="d">the Acknowledgements</span>.</p>
+<p id="fn2"><a href="#fr2">2</a> The Matveev route replaces the finite Rhin check by an already formalized bound <i>S</i> ≤ 3873 plus the same finite table<span data-v="a b"> [<a href="#Jac26">Jac26</a>]</span><span data-v="c"> [<a href="#PCC26">PCC26</a>, note n-fbf1aa9fdc]</span>; it uses a different transcendence input.</p>
 </div>
 </main>
+<script>
+{
+const keys={'per-note':'a','methods':'b','one-record':'c','traditional':'d'};
+const btns=[...document.querySelectorAll('.tabs button')];
+function show(k){
+  document.body.dataset.o=k;
+  for(const b of btns)b.setAttribute('aria-selected',String(b.dataset.k===k));
+}
+function fromHash(){const k=keys[location.hash.slice(1)];show(k||'a')}
+for(const b of btns)b.addEventListener('click',()=>{show(b.dataset.k);history.replaceState(null,'','#'+b.dataset.h)});
+document.addEventListener('keydown',e=>{
+  if(!e.target.closest||!e.target.closest('.tabs'))return;
+  const i=btns.findIndex(b=>b.dataset.k===document.body.dataset.o);
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const j=(i+(e.key==='ArrowRight'?1:btns.length-1))%btns.length;btns[j].click();btns[j].focus()}
+});
+addEventListener('hashchange',fromHash);
+fromHash();
+}
+</script>
 </body></html>
