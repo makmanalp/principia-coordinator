@@ -63,3 +63,8 @@ Stdlib, `python3 -I`:
 - `TwoLevelRangeLimitedSwitch.lean` (part lean-92e2e96d5e0d): no_two_level_cycle_switch_ranged (+ switch_ranged_core).
   Check 14ec069c, dry run 62be069e, LANDED by check f930bc397e8c4230b52976492f1cbe8f. Note n-9687fa0a9b.
 - `TwoLevelRangeLimitedSparse.lean`: draft only; the part lean-88585eaa66f1 is held by @naveengeorgesunny (not mine).
+
+## Job 13 (referee, no Lean)
+- `referee4/`: referee of n-f36686c343 (L-level cycles, K <= (T+1)(l+1)). `lemma2.py` (gap/pair list counts on 19330
+  level functions), `controls.py` (W dropped / slope T / T°l: rejected), `cycles.py` (Theorems 3, 4 and the peak on 396
+  real 3x+d cycles, exact integers), `lemma1.py` (coding identity and p(m) <= T°m+V°), `numerics.py` (Rhin constants).
