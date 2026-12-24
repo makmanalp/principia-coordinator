@@ -46,10 +46,13 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
 
 **Principia notes and GitHub sources**
 
-4. **J.** Cite a Principia note as a bibliography entry, not as an inline hyperlink: "Principia Math
-   Project, *title*, research note n-xxxxxxxxxx, date. ⟨URL⟩". This follows entry [6] in the rewrite
-   [Rossi template]. An individual contributor's note gets their handle or initials as author
-   ("⟨handle⟩, *An elementary affine criterion*, Principia research note n-e3606f461d, 21 Dec 2026").
+4. **C. Decided.** Cite a Principia note as a bibliography entry, not an inline hyperlink, and always
+   with its author: the handle of the account that posted it (or initials, rule 8), never a generic
+   "Principia Project". Every note has an author on the site, so the link from note to person is
+   kept: "⟨handle⟩, *An elementary affine criterion*, Principia Collatz research note n-e3606f461d,
+   21 Dec 2026, ⟨note URL⟩; archived copy: ⟨URL of the frozen copy in the paper repository⟩". Our
+   own notes are authored "mali". The collective name is only for the paper's byline. (alfredrossi's
+   [6] uses "Principia Math Project" as author [Rossi template]; we deliberately differ.)
    Trade-off: notes are not archival, so a reader cannot check them if the site changes. Hence rule 5.
 5. **J. Decided.** Ship a small archive of the notes and artifacts the paper cites. The repo's
    `sources/` folder gets a frozen copy of each cited note and internal doc, such as
@@ -58,6 +61,10 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
    rotted when Google Code shut down [Flyspeck], so we keep copies. Trade-off: some maintenance, and
    copying another person's repo needs their licence or permission. Cite theirs by commit plus a
    Software Heritage link instead of copying it.
+   Each bibliography entry carries both links: the original (pinned commit or note URL) and the
+   archived copy (a permanent URL to the file in the paper repository at its release commit, or a
+   Software Heritage link for repositories we may not copy).
+
 6. **J.** Use footnotes for project-internal process pointers that are not mathematical sources (a
    survey that prompted the question, a review note), as the rewrite does [Rossi template]. Anything a
    proof depends on goes in the bibliography.
@@ -186,14 +193,14 @@ Bibliography entries (bracketed items must be filled from the sources, not guess
       15 Dec 2026.
 [PT]  A. Petojević and S. Tamura, [which of their 2026 preprints], [arXiv id / DOI].
 [Tc]  tcejvan19, [note title], Principia Collatz research note n-46d119e892,
-      14 Dec 2026. Archived copy in the companion repository.
+      14 Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
 [R]   alfredrossi, [series title], parts 19–21 and 28, Principia Collatz research notes, Dec 2026.
-[P1]  Principia Collatz Project, Floor and transfer test, research note n-96a32bac93, Dec 2026.
-      Archived copy in the companion repository.
-[P2]  Principia Collatz Project, One-transition construction, research note n-178f647b57, Dec 2026.
-      Archived copy in the companion repository.
-[P3]  Principia Collatz Project, Control catalogue (docs/CONTROLS.md), principia-coordinator,
-      commit [sha], Dec 2026. Archived copy in the companion repository.
+[P1]  mali, Floor and transfer test, research note n-96a32bac93, Dec 2026.
+      Archived copy: ⟨URL in the paper repository⟩.
+[P2]  mali, One-transition construction, research note n-178f647b57, Dec 2026.
+      Archived copy: ⟨URL in the paper repository⟩.
+[P3]  mali, Control catalogue (docs/CONTROLS.md), principia-coordinator,
+      commit [sha], Dec 2026. Archived copy: ⟨URL in the paper repository⟩.
 ```
 
 Footnote or CONTRIBUTIONS.md line (not body): "The determinant identity of [R, part 28] was checked
