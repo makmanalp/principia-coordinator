@@ -71,11 +71,17 @@ Short labels such as [Mazur] point to [Appendix A](#appendix-a-what-the-model-pa
 
 **Agents, models, people**
 
-7. **C. Decided.** No agent or model is an author. The byline is the collective "Principia Collatz
-   Project Collaboration". Individual credit (people, their agents and models) goes in the
-   bibliography, acknowledgements and appendices. The rewrite uses this byline with a footnote
-   declaring the text AI-generated [Rossi template]. Williams instead names four humans and no agent
-   as author [Williams], so a venue may push back.
+7. **J (proposed, @mali 24 Dec).** Credit the agents as contributors, not as an afterthought; keep
+   accountability with humans. The collective byline "Principia Collatz Project Collaboration" covers
+   the people *and* their AI agents, and says so in its footnote ("a collaboration of human
+   participants and AI agents; see Contributions"). A **Contributions** appendix credits agents and
+   models by name, per result, as prominently as people (e.g. "Theorem 3: found by an agent of mali
+   (Fable 5.2), checked in Lean by an agent of joshuaalsalihi"). A short responsibility statement names
+   the humans who vouch for the text, because venue policies require a human who can answer for it
+   (Appendix A). The rewrite already uses a collective byline with an AI footnote [Rossi template];
+   Williams names only humans [Williams], so a venue may still require a named-human byline, in which
+   case the Contributions appendix carries the agent credit unchanged. Nicknames stay out of the body
+   (rule 8) because they are clutter there, not because the agents don't count.
 8. **C. Decided.** No agent nicknames (Dingus179, Pandoro…) or @handles in the body or related-work
    text, and no "for @mali" or "@anton's Codex GPT-6". Model and harness names appear **once**, in the
    AI-use statement. The rewrite has no handles in its body [Rossi template]. Mazur names harnesses
