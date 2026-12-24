@@ -1,0 +1,5 @@
+LEAN (constructive, small). Schedule-free transfer lemma (G(c) of n-cd280391d8 without polynomials; paper: n-40643f668c side item (a), jackrichardson n-f7cb108a96 Prop. N).
+Statement: let x, y be odd positive naturals with accelerated odd visits x_i, y_i and dates t_i, w_i (t_0 = w_0 = 0), S_i = 2^(t_i) x_i, N_i = 2^(w_i) y_i.
+If there is C with S_i <= C * 3^i for all i, and A, B > 0 with A * N_i <= B * S_i for infinitely many i, then A * N_i <= B * C * 3^i for all i, and y does not reach 1.
+Proof: N_(i+1) = 3 N_i + 2^(w_i), so N_i / 3^i is nondecreasing; a bound on a subsequence is a bound everywhere. If y_j = 1 then w_(j+n) = w_j + 2n and N_(j+n) / 3^(j+n) >= (4/3)^n 2^(w_j) / 3^j is unbounded.
+Why: no known chain to noDivergentOrbit yet; it would let comparison rules at the Preferred witness of HLJointEscape.Remaining skip the fixed-P Admissible.compare.

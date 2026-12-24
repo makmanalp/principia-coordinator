@@ -201,3 +201,5 @@ differ corpus:W7170270071 corpus:W7170562918   # different titles/abstracts (fol
 differ ccc:AndreiMasalagiu1998 corpus:W7154897889   # different authors or different venue/DOI and content
 differ corpus:W1986359124 corpus:W7154897889   # different authors or different venue/DOI and content
 differ corpus:W7204520873 corpus:W7212319177   # different titles/abstracts (follow-up, part or distinct paper)
+same   corpus:W7253991198 corpus:doi:10.5281/zenodo.25586632   Zenodo re-deposit (new concept), byte-identical pdf/source/supplement; Sorbet344   # human 2026-12-23
+same   corpus:W7253947143 corpus:doi:10.5281/zenodo.25586666   Zenodo re-deposit (new concept), byte-identical pdf/source/supplement; Sorbet344   # human 2026-12-23

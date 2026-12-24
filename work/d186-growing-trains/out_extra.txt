@@ -1,0 +1,10 @@
+L=1: visitor odd True; 8(y+1)=7(x+1) recurs in every train: False; visitor word 0000000000
+L=2: visitor odd False; 8(y+1)=7(x+1) recurs in every train: False; visitor word 
+L=3: visitor odd True; 8(y+1)=7(x+1) recurs in every train: False; visitor word 32225222522252
+L=4: visitor odd True; 8(y+1)=7(x+1) recurs in every train: True; visitor word 1322233222332223
+L=5: visitor odd True; 8(y+1)=7(x+1) recurs in every train: True; visitor word 113222313222313222
+L=6: visitor odd True; 8(y+1)=7(x+1) recurs in every train: True; visitor word 11132223113222311322
+L=7: visitor odd True; 8(y+1)=7(x+1) recurs in every train: True; visitor word 1111322231113222311132
+L=8: visitor odd True; 8(y+1)=7(x+1) recurs in every train: True; visitor word 111113222311113222311113
+5x+1 from 7: longest stretch of the form (1^+ a)^k with constant a: k=6 (a=2, at gap 5794)
+7x+1 from 3: longest stretch of the form (1^+ a)^k with constant a: k=9 (a=2, at gap 9940)

@@ -1,8 +1,8 @@
 # New in the corpus, by week
 
-Generated 2026-12-23 by `work/corpus/new_digest.py` (2966 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-23 by `work/corpus/new_digest.py` (2968 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-21 (84 papers; 10 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-21 (86 papers; 10 more without a Collatz-type term in title or abstract not listed)
 
 - **The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256** — Snowball Laboratory (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25509907](https://doi.org/10.5281/zenodo.25509907)  *preprint + machine-checked artifacts*
   The Roots-Collatz Model — Unified Bidirectional Verification Note: End-to-End Lean 4 Pipeline and 100% Residue Partition on Mod 72 / Mod 256 Overview & Verification ScopeThis repository provides a…
@@ -64,6 +64,10 @@ Generated 2026-12-23 by `work/corpus/new_digest.py` (2966 papers; no LLM). Dates
   We study synchronous coalescence under the ordinary Collatz map through affine states indexed by dyadic residue classes.
 - **Three signed cylinder differences for the Syracuse distribution** — Akram Younso (2026), added 2026-12-23. [https://hexagonmath.org/2612.01861](https://hexagonmath.org/2612.01861)  *preprint*
   At every depth the three lifts of minus one have two positive normalized density differences and one negative difference.
+- **Exact spectra, stationary reset, and a Wieferich semisimplicity criterion for modular Collatz graphs** — Bonam, Seshagiri Rao (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25586632](https://doi.org/10.5281/zenodo.25586632)  *preprint*
+  We determine the exact spectral structure and Jordan form of the modular Collatz adjacency matrix C_{3^a} on Z/3^a Z (with branches r -&gt; r/2 and r -&gt; (3r+1)/2) and of its prime-power…
+- **Algebraic Degree of Parity Coordinates of Shortcut qx+r Maps: Affine Inputs and Residue Subcubes** — Bonam, Seshagiri Rao (2026), added 2026-12-23. [https://doi.org/10.5281/zenodo.25586666](https://doi.org/10.5281/zenodo.25586666)  *preprint*
+  Let q, r be odd integers, and let T_{q,r}(x) = (qx+r)/2 on odd integers and x/2 on even integers.
 - **Hamzah Information Number Theory via the Hamzah Equation, Formally Verified in Lean 4 with Zero sorry Statements** — HAMZAH, SEYED RASOUL (2026), added 2026-12-22. [https://doi.org/10.5281/zenodo.25537926](https://doi.org/10.5281/zenodo.25537926)  *preprint + machine-checked artifacts*
   &nbsp; &nbsp; در ادامه، مجموعه کامل ۵ کد اثبات صوری، محاسباتی با دقت ۱۴۰ رقم اعشار ( mpmath ) و تست&zwnj;های فشار پایان-زمانی (Omega Stress Tests) برای پوشش جامع و بی&zwnj;نقص پارادوکس ۵۳ (تمامی ۹…
 - **PRACTICAL APPLICATIONS OF THE N-K COLLATZ PHASE-LOCK FRAMEWORK: Compressed-Block Drift as a Deterministic Diagnostic in Adaptive Schedulers, Solver Budgeting, Symbolic Proof Auditing, and Discrete-Dynamics Education** — Muhammad Usman Malik (2026), added 2026-12-22. [https://doi.org/10.5281/zenodo.25497732](https://doi.org/10.5281/zenodo.25497732)  *preprint + machine-checked artifacts*
@@ -534,16 +538,16 @@ Generated 2026-12-23 by `work/corpus/new_digest.py` (2966 papers; no LLM). Dates
 
 ## New GitHub repos
 
-Polled 2026-12-23 (since 2026-12-18); top 10 of 30 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted, not in the index.
+Polled 2026-12-23 (since 2026-11-01); top 10 of 611 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted.
 
 - [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) score 99.0, *164, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 7488 chars, links doi:10.5281/zenodo.20513444, doi:10.48550/arxiv.2609.25199
-- [gengyoubo/collatzresearch](https://github.com/gengyoubo/collatzresearch) score 85.0, *1, Lean, none, pushed 2026-12-23, 150 Lean files, README 48099 chars, links doi:10.5281/zenodo.23498095）：, doi:10.1016/j.disc.2025.114812
-- [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) score 83.0, *1568, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 7410 chars, links arxiv:2605.13171
-- [google-deepmind/formal-papers](https://github.com/google-deepmind/formal-papers) score 83.0, *1695, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 14685 chars, links arxiv:2407.14091
-- [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-23, 200+ Lean files, README 29359 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25399583
-- [Sultanow/collatz](https://github.com/Sultanow/collatz) score 80.8, *2, Jupyter Notebook, CC-BY-4.0, pushed 2026-12-23, 17 Lean files, README 5709 chars, links doi:10.25932/publishup-48214, doi:10.34646/thn/ohmdok-620
-- [CicadaSisterhood/crossprime](https://github.com/CicadaSisterhood/crossprime) score 66.0, *0, Lean, NOASSERTION, pushed 2026-12-23, 22 Lean files, README 12541 chars, links arxiv:2601.17030
-- [Clickybunty/Collatz](https://github.com/Clickybunty/Collatz) score 62.8, *2, Lean, none, pushed 2026-12-23, 164 Lean files, README 15765 chars
-- [aaddbda/collatz-explicit-density-e146](https://github.com/aaddbda/collatz-explicit-density-e146) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-23, 200+ Lean files, README 9343 chars
-- [op15066212/josephus-collatz-bridge](https://github.com/op15066212/josephus-collatz-bridge) score 61.0, *1, Lean, Apache-2.0, pushed 2026-12-23, 50 Lean files, README 5071 chars
+- [PieroBorgatta/CollatzShadowing](https://github.com/PieroBorgatta/CollatzShadowing) score 89.0, *4, Lean, NOASSERTION, pushed 2026-12-02, 122 Lean files, README 5914 chars, links doi:10.5281/zenodo.20021537, doi:10.5281/zenodo.22936057
+- [PieroBorgatta/Collatz](https://github.com/PieroBorgatta/Collatz) score 88.0, *3, Lean, NOASSERTION, pushed 2026-12-02, 200+ Lean files, README 46286 chars, links doi:10.5281/zenodo.24752680, doi:10.5281/zenodo.24284425
+- [anotb/collatz-density](https://github.com/anotb/collatz-density) score 88.0, *3, Lean, Apache-2.0, pushed 2026-12-18, 170 Lean files, README 12073 chars, links doi:10.1007/s11227-025-07337-0, arxiv:2502.00948
+- [mathdiscoveries/the-ouroboros-conjecture](https://github.com/mathdiscoveries/the-ouroboros-conjecture) score 86.8, *2, Lean, Apache-2.0, pushed 2026-12-19, 130 Lean files, README 17116 chars, links doi:10.4064/aa-30-3-241-252, doi:10.4064/aa-43-2-167-175
+- [shaikidris/FirstPassageLinearTransport-Palomar](https://github.com/shaikidris/FirstPassageLinearTransport-Palomar) score 86.8, *2, Lean, Apache-2.0, pushed 2026-12-02, 87 Lean files, README 6389 chars, links doi:10.2139/ssrn.7290240, doi:10.5281/zenodo.21984038
+- [AxelHu/collatz-extreme-stopping-times](https://github.com/AxelHu/collatz-extreme-stopping-times) score 85.0, *1, Lean, MIT, pushed 2026-12-15, 114 Lean files, README 9365 chars, links doi:10.1214/aoap/1177005779, doi:10.5281/zenodo.23268829
+- [BenFrohman/collatz-teaming-lemma](https://github.com/BenFrohman/collatz-teaming-lemma) score 85.0, *1, Lean, Apache-2.0, pushed 2026-12-10, 31 Lean files, README 10326 chars, links doi:10.5281/zenodo.24451077, doi:10.5281/zenodo.23629485
+- [BenFrohman/collatz-tmap-census](https://github.com/BenFrohman/collatz-tmap-census) score 85.0, *1, Lean, Apache-2.0, pushed 2026-12-10, 31 Lean files, README 5867 chars, links doi:10.5281/zenodo.23629486, doi:10.5281/zenodo.23629484
+- [IgnatiusPang/collatz-lean4-draft-manuscripts](https://github.com/IgnatiusPang/collatz-lean4-draft-manuscripts) score 85.0, *1, Lean, NOASSERTION, pushed 2026-12-22, 200+ Lean files, README 19829 chars, links doi:10.5281/zenodo.24750297, doi:10.5281/zenodo.24750298
 

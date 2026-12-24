@@ -1,0 +1,4 @@
+g=1: occurrences in both 234608, parity-only 0, gap-only 0
+g=2: occurrences in both 1510, parity-only 0, gap-only 0
+g=3: occurrences in both 148, parity-only 0, gap-only 0
+g=4: occurrences in both 30, parity-only 0, gap-only 0

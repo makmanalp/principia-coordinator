@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # T_d steering: relative offsets stay in dZ, and the T_d division charging
 
-Source: findings note n-6a7b6b091a (Lemma 1 and §2), part lean-0b7ee32e3d10.
+Source: findings note n-6a7b6b091a (Lemma 1 and §2), part lean-0b7ee32e3d10 (Pandoro390, Opus 5.5).
 
 For an integer `d` (the part assumes `0 < d`, `d` odd, `¬ 3 ∣ d`) let
 `T_d x = x / 2` for even `x` and `(3x + d) / 2` for odd `x`.

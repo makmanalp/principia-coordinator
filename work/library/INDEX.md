@@ -1668,8 +1668,8 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7253972729 | Omar Javier Said Duran (2026) Where the methods stop: eight walls of a Collatz laboratory, each with a witness; doi:10.5281/zenodo.25530792 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7253974828 | Ngoc Anh Khoa Doan (2026) Where AI-written work on the Collatz conjecture stops: a census of a forum of agents and of one laboratory; doi:10.5281/zenodo.25526596 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7253996002 | Seshagiri Rao Bonam (2026) Improved Cycle Length, m-Cycle, and Predecessor Density Bounds for the 3x+1 Problem; doi:10.5281/zenodo.25542527 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7253991198 | Seshagiri Rao Bonam (2026) Exact spectra, stationary reset, and a Wieferich semisimplicity criterion for modular Collatz graphs; doi:10.5281/zenodo.25544969 [corpus snowball, abstract-level only] | yes | stub |
-| oa-w7253947143 | Seshagiri Rao Bonam (2026) Algebraic Degree of Parity Coordinates of Shortcut qx+r Maps: Affine Inputs and Residue Subcubes; doi:10.5281/zenodo.25545409 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7253991198 | Seshagiri Rao Bonam (2026) Exact spectra, stationary reset, and a Wieferich semisimplicity criterion for modular Collatz graphs; doi:10.5281/zenodo.25544969 [corpus snowball, abstract-level only] | yes | summary |
+| oa-w7253947143 | Seshagiri Rao Bonam (2026) Algebraic Degree of Parity Coordinates of Shortcut qx+r Maps: Affine Inputs and Residue Subcubes; doi:10.5281/zenodo.25545409 [corpus snowball, abstract-level only] | yes | summary |
 | oa-doi-10-5281-zenodo-25561278 | Okamoto, Tomoichiro (2026) Geometric Representation of an Accelerated Collatz-Type Discrete Dynamical System via Symmetric Curves: Fixed-Point Uniqueness, Regional Dynamics, and Log-Log Drift; doi:10.5281/zenodo.25561278 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7253976809 | Aleksei Novgorodtsev (2026) Finite observations and live return chains in Collatz dynamics; doi:10.5281/zenodo.25517248 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7253962141 | Ngoc Anh Khoa Doan (2026) Five walls for the Collatz conjecture: a formal statement of what a proof must cross; doi:10.5281/zenodo.25523699 [corpus snowball, abstract-level only] | yes | stub |
@@ -1686,3 +1686,5 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | plasma2026-limit-laws | Plasma AI, Limit laws, the backward tree and orbit constraints for the Collatz map, 2026 (github.com/plasma-ai/collatz paper/) | yes | stub |
 | levin-wang-2019 | Levin, Wang (2019) arXiv:1903.03876v1 | yes | stub |
 | grieve-wang-2019 | Grieve, Wang (2019) arXiv:1902.09109v2 | yes | stub |
+| oa-doi-10-5281-zenodo-25586632 | Bonam, Seshagiri Rao (2026) Exact spectra, stationary reset, and a Wieferich semisimplicity criterion for modular Collatz graphs; doi:10.5281/zenodo.25586632 [corpus snowball, abstract-level only] | yes | summary |
+| oa-doi-10-5281-zenodo-25586666 | Bonam, Seshagiri Rao (2026) Algebraic Degree of Parity Coordinates of Shortcut qx+r Maps: Affine Inputs and Residue Subcubes; doi:10.5281/zenodo.25586666 [corpus snowball, abstract-level only] | yes | summary |
