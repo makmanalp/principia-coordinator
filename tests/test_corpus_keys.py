@@ -48,3 +48,18 @@ def test_merge_fresh_skips_an_empty_hal_id(tmp_path: Path) -> None:
     assert r.returncode == 0, r.stderr
     assert json.loads((tmp_path / "snow.json").read_text())["nodes"] == {}
     assert TITLE in r.stderr
+
+
+def test_build_index_corrects_the_monks_author(tmp_path: Path) -> None:
+    """OpenAlex gives the Proc. AMS 2006 paper to Kenneth G. Monks; it is Kenneth M. Monks (#542)."""
+    w = node("W1554637149", "Sufficiency of arithmetic progressions")
+    w["authors"] = ["Kenneth G. Monks"]
+    nodes = {"W1554637149": w}
+    (tmp_path / "snow.json").write_text(json.dumps({"nodes": nodes, "edges": []}))
+    (tmp_path / "fs.tsv").write_text("")
+    cmd = [sys.executable, "-I", str(SCRIPTS / "build_index.py")]
+    cmd += ["snow.json", "fs.tsv", "libmap.json", ""]
+    r = subprocess.run(cmd, cwd=tmp_path, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    rec = json.loads((tmp_path / "INDEX.jsonl").read_text())
+    assert rec["citation"].startswith("Kenneth M. Monks (")

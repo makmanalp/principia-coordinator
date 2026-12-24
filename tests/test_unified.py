@@ -668,3 +668,11 @@ def test_prior_drops_documents_that_quote_the_checked_note(tmp_path, monkeypatch
 )
 def test_short_topical(q: str, filters: dict | None, want: bool) -> None:
     assert U.short_topical(q, filters) is want
+
+
+def test_title_run_bonus_is_for_formula_queries_only() -> None:
+    """#531's bonus put an AI-written page above the refereed paper on a prose query: only a written formula gets it."""
+    q = "iterating n to floor(n√3)"
+    assert '"floor sqrt 3"' in U.title_runs(q, U.terms_of(q))
+    prose = "Collatz positive lower density predecessors"
+    assert U.title_runs(prose, U.terms_of(prose)) == []

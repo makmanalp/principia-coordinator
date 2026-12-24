@@ -381,6 +381,11 @@
 "scope": "local",
 "query": "orbit falls below x or positive proportion of even departures above 58x/9 Collatz"
 },
+"local:2b07b0c8cb": {
+"rank": 1,
+"scope": "local",
+"query": "FirstTieParityInstance"
+},
 "local:2b418278c9": {
 "rank": 1,
 "scope": "local",
@@ -475,6 +480,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Collatz-Wielandt formula for nonnegative tensors"
+},
+"local:4a98504e24": {
+"rank": 1,
+"scope": "local",
+"query": "Neg41PhaseSwitchAllHeights"
 },
 "local:4aba2e2a40": {
 "rank": 1,
@@ -667,7 +677,7 @@
 "query": "relative weakly associated points equal relative assassin"
 },
 "local:8e5ff7c3d9": {
-"rank": 8,
+"rank": 5,
 "scope": "local",
 "query": "iterating n to floor(n√3)"
 },
@@ -831,6 +841,11 @@
 "scope": "local",
 "query": "x^0.84 bound via difference inequalities"
 },
+"local:c242b5b599": {
+"rank": 1,
+"scope": "local",
+"query": "OddStartsReachOne27155"
+},
 "local:c5160c9e32": {
 "rank": 1,
 "scope": "local",
@@ -915,6 +930,11 @@
 "rank": 1,
 "scope": "local",
 "query": "Tao 2022 almost all orbits attain almost bounded values"
+},
+"local:f648a7ad7c": {
+"rank": 1,
+"scope": "local",
+"query": "PhaseSwitchAllHeights"
 },
 "local:f7d573856f": {
 "rank": 1,

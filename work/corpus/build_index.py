@@ -28,7 +28,7 @@ with open(OUT+'INDEX.jsonl','w') as f:
         venue=w.get('venue') or ''
         pre=bool(re.search(r'arxiv|zenodo|preprint|ssrn|hal|osf|researchgate|techrxiv',venue,re.I)) or (w.get('type') in ('preprint','dataset')) or (w.get('doi') or '').startswith('10.5281/zenodo') or (w.get('doi') or '').startswith('10.48550')
         refereed='preprint' if pre else ('y' if venue else 'n')
-        au=w.get('authors') or []
+        au=corpus_keys.authors(k,w.get('authors'))
         cite=f"{', '.join(au[:4])+(' et al.' if len(au)>4 else '')} ({w.get('year')}) {w.get('title')}"+(f". {venue}" if venue else '')
         rec=dict(key=k,citation=cite,year=w.get('year'),refereed=refereed,
             ids={x:w[x] for x in ('arxiv','doi','oa') if w.get(x)},hop=w['hop'],seed=w['hop']==0,

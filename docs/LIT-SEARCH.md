@@ -249,7 +249,7 @@ Which source for which need:
 | what AxiomMath (AxiomProver-assisted Lean formalisations) has | `axiom` = `gh --owner AxiomMath --ext lean`, no clone; one gh call per `lit all` | `./p lit axiom Collatz` |
 | broad semantic search | `exa` (key) | `./p lit exa "coalescence of Collatz trajectories"` |
 
-**Per-repo GitHub doc selection** (`work/lit/ghdocs-overrides.json`): for a repo the default pick serves badly, give `include` / `exclude` globs (`*` stays in one folder, `**` spans folders), optional `table` (also take the files linked from a markdown claim table, by `status`, `min_tier` or `min_id`), and `max_docs` / `max_file_bytes` / `max_bytes`. Folders are listed one by one, so a repo with a truncated tree answer still works; a failed fetch keeps the previous copy. A changed rule takes effect on the repo's next push (or after deleting its `manifest.json`). Used for plasma-ai/collatz; files are indexed as upstream wrote them, and their text stays local only.
+**Per-repo GitHub doc selection** (`work/lit/ghdocs-overrides.json`): for a repo the default pick serves badly, give `include` / `exclude` globs (`*` stays in one folder, `**` spans folders), optional `table` (also take the files linked from a markdown claim table, by `status`, `min_tier` or `min_id`), and `max_docs` / `max_file_bytes` / `max_bytes`. Folders are listed one by one, so a repo with a truncated tree answer still works; a failed fetch keeps the previous copy. A changed rule takes effect on the repo's next push (or after deleting its `manifest.json`). An optional `render` (`principia/ghrender.py`; `author`, `claims` glob, `contents` = the paper's \input list) stores claim files as their statement alone and numbers the paper's theorems as compiled (`[Plasma AI Lemma 18.2: ...]`). Used for plasma-ai/collatz; other files are indexed as upstream wrote them, and all text stays local only.
 
 For an author whose title words you don't know, use field syntax: `./p lit zbmath "au:Everett" --msc 11B83`
 finds Everett 1977, which no keyword query does. arxiv/zbmath/SE first require every word; on no hits they
@@ -261,6 +261,8 @@ best in `mo` (a question hit carries the question body as its abstract), `s2` an
 (`--anon` tries s2/openalex on the shared anonymous pool).
 
 ## Unified local index (`lit local`, `lit corpus`, `prior --sweep`)
+
+**Principia ledger Lean names** (`principia/ledgersearch.py`): the ledger is not a source of the index; a `lit local` query holding a Lean-shaped identifier (`Neg41PhaseSwitchAllHeights`, `odd_reaches_one`) gets the matching ledger file first (`source ledger`, `kind formal`). File names come from the cached file list (`./p lean index` refreshes it), declaration names from fetched files (`./p lean get` / `grep --fetch`); prose queries are unaffected.
 
 Reusable, repo-free parts (query parser, id normaliser, credibility rules, snapshot-to-SQLite): [`principia/litkit/`](../principia/litkit/README.md).
 

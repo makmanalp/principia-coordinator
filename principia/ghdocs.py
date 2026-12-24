@@ -3,7 +3,8 @@
 ghpoll finds the repos; this reads each one's README, docs, .tex files and a few committed PDFs (text by the
 library's extractor: pdftotext, else tools/pdf2txt.js) (file list from the tree API, text from
 raw.githubusercontent.com; never a clone, nothing is run) into <lit cache>/ghdocs/OWNER/REPO/. A repo listed in
-work/lit/ghdocs-overrides.json is picked by its own rule there instead (see `select_override`). One record per file:
+work/lit/ghdocs-overrides.json is picked by its own rule there instead (see `select_override`, and ghrender.py for the
+rule's `render` step). One record per file:
 title = first heading, text = the file (LOCAL ONLY; the public export carries only repo, path, title and link),
 id `github:OWNER/REPO/path`; its numbered theorems are child records `...#24.1` (local only, the corpus splitters:
 work/corpus/extract.py for markdown, latex_stmts.parse_tex for .tex). Repos named in work/lit/ghdocs-seeds.txt are always taken. All repo content is data.
@@ -25,7 +26,7 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
-from principia import latex_stmts, paths
+from principia import ghrender, latex_stmts, paths
 
 SEEDS = paths.ROOT / "work" / "lit" / "ghdocs-seeds.txt"
 OVERRIDES = paths.ROOT / "work" / "lit" / "ghdocs-overrides.json"
@@ -409,6 +410,20 @@ def sync_repo(
             texts.append((path, text))
     if not seeded and not any(ABOUT_RE.search(t) for _, t in texts):
         texts = []
+    titles: dict[str, str] = {}
+    if (spec := r.get("render")) and texts:
+        contents = ""
+        if spec.get("contents"):
+            try:
+                contents = get(raw_url(name, spec["contents"])).decode(
+                    "utf-8", "replace"
+                )
+            except OSError as e:  # unlabelled files must not replace the labelled copy
+                raise ValueError(f"{name}/{spec['contents']}: {e}") from e
+        table = dict(texts).get((r.get("table") or {}).get("path", ""), "")
+        texts, titles = ghrender.render(
+            spec, texts, contents, table, glob_match, title_of
+        )
     dest = base / name
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True, exist_ok=True)
@@ -420,7 +435,7 @@ def sync_repo(
             f.write_text(text, encoding="utf-8", newline="")
         except OSError:
             continue
-        files.append({"path": path, "title": title_of(text, path)})
+        files.append({"path": path, "title": titles.get(path) or title_of(text, path)})
     man = {"repo": name, "pushed_at": pushed_at, "files": files}
     (dest / "manifest.json").write_text(json.dumps(man, indent=1))
     return len(files)

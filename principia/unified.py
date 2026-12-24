@@ -35,7 +35,7 @@ import sys
 import time
 from pathlib import Path
 
-from principia import flags, hexagon, id_aliases, idents, paths, rosetta, textfold
+from principia import flags, hexagon, id_aliases, idents, ledgersearch, paths, rosetta, textfold
 from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
@@ -397,6 +397,20 @@ LOWTRUST_NEAR = 0.75
 # two words ("spectral radius") beat the paper that has all six (row corpus:017a833a5f). 0 = off.
 COORD = 0.02
 COORD_TERMS = 5
+# for a query that writes a formula with symbols, a title holding TITLE_RUN_LEN consecutive terms of it ("floor sqrt 3"
+# of "iterating n to floor(n√3)") names that formula: its score x (1 + TITLE_RUN) (#531). Prose queries get none: it
+# lifted an AI-written page over the refereed paper whose title only has stopwords between the same words.
+TITLE_RUN = 0.08
+TITLE_RUN_LEN = 3
+FORMULA_RE = re.compile("[√∛⌊⌈∑∏∫]")
+
+
+def title_runs(q, terms):
+    """The phrases a title must hold one of to get TITLE_RUN; [] unless the query writes a formula."""
+    if not FORMULA_RE.search(q):
+        return []
+    n = TITLE_RUN_LEN
+    return [p for i in range(len(terms) - n + 1) if (p := _phrase(" ".join(terms[i:i + n])))]
 
 
 def pa_pair_key(rid):
@@ -1815,6 +1829,17 @@ class Index:
             out.update(r[0] for r in self.db.execute(sql, (expr, *args)))
         return out
 
+    def title_run_rows(self, q, terms, f):
+        """Rowids whose title holds one of title_runs(q, terms), for the TITLE_RUN bonus."""
+        expr = " OR ".join("title : " + p for p in title_runs(q, terms))
+        where, args = self.filters_sql(f)
+        out = set()
+        for t in self.tables() if expr else ():
+            sql = (f"SELECT {t}.rowid FROM {t} CROSS JOIN records r ON r.rowid={t}.rowid WHERE {t} MATCH ?" +
+                   "".join(" AND " + w for w in where) + " LIMIT 500")
+            out.update(row[0] for row in self.db.execute(sql, (expr, *args)))
+        return out
+
     def phrase_rows(self, terms, f):
         if len(terms) < 2:
             return set()
@@ -1913,6 +1938,8 @@ class Index:
                 qrows[row["rowid"]] = row
         full = self.all_term_rows(terms, f) if COORD and len(terms) >= COORD_TERMS else set()
         scored = [(ts * (1 + COORD) if rowid in full else ts, rowid) for ts, rowid in scored]
+        titled = self.title_run_rows(q, terms, f) if TITLE_RUN else set()
+        scored = [(ts * (1 + TITLE_RUN) if rowid in titled else ts, rowid) for ts, rowid in scored]
         res = []
         claims = any(r["signals"] and demotion(r["signals"]) != 1.0 for r in qrows.values())
         named = self.name_terms(terms) if claims else ()  # a claim record the query names is not demoted
@@ -2301,6 +2328,8 @@ def local_search(q, n=8, filters=None, path=None):
             hits = ix.lookup("lean", q.strip(), limit=3)  # a Lean-looking name: exact declarations first
         have = {h["id"] for h in hits}
         if not pid:
+            hits += ledgersearch.search(q, filters, min(3, max(0, n - len(hits))))  # landed Lean names (#453)
+            have = {h["id"] for h in hits}
             hits += [h for h in ix.search(rosetta.expand_query(q), n, filters) if h["id"] not in have][:max(0, n - len(hits))]
         if pid:
             ran, kinds = {}, {}
@@ -2308,6 +2337,8 @@ def local_search(q, n=8, filters=None, path=None):
                 ran[h["source"]] = ran.get(h["source"], 0) + 1
         else:
             ran, kinds = source_counts(ix, q, filters)
+            if led := sum(h["source"] == "ledger" for h in hits):
+                ran["ledger"] = led
         shown = {}
         for h in hits:
             shown[h["source"]] = shown.get(h["source"], 0) + 1 + len(h.get("also") or [])

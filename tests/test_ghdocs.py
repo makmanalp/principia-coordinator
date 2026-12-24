@@ -251,3 +251,73 @@ def test_tracked_overrides_load_and_a_broken_file_raises(tmp_path: Path) -> None
     (tmp_path / "bad.json").write_text('{"o/r": {}}')
     with pytest.raises(ValueError):
         ghdocs.overrides(tmp_path / "bad.json")
+
+
+RENDERED = {
+    "README.md": "# Readme\n\ncollatz",
+    "paper/parts/contents.tex": "",  # replaced below: paper order is not the file order
+    "paper/parts/b.tex": "\\section{Second}\n\\begin{lemma}[Marks]\n\\label{m}\nFor all $x$.\n\\end{lemma}\n",
+    "paper/parts/a.tex": "\\section{First}\n\\begin{maintheorem}[Main]\\label{t}\nX.\n\\end{maintheorem}\n"
+    "\\begin{theorem}\nY.\n\\end{theorem}\n\\begin{corollary}[Cor]\\label{c}\nZ.\n\\end{corollary}\n",
+    "paper/parts/app.tex": "\\section{Extra}\n\\begin{remark}\nR.\n\\end{remark}\n",
+    "wiki/theory/L7/_index.md": "---\nid: L7\nstatement: |\n  For every odd n,\n  it descends.\n\n  Also this.\n"
+    "status: open\n---\n\n# theory/L7\n\n## Proof\n\nlong argument\n",
+    "wiki/standing.md": "# standing\n\n| id | claim | status | tier |\n| --- | --- | --- | --- |\n| L7 | x | open | 1 |\n",
+}
+RENDERED["paper/parts/contents.tex"] = (
+    "\\input{parts/a}\n\\input{parts/b}\n\\appendix\n\\input{parts/app}\n"
+)
+
+
+def test_render_labels_theorems_and_keeps_claims_statement_only(tmp_path: Path) -> None:
+    """A resync of an override repo with `render` must not store raw upstream files (#539)."""
+    rule = {
+        "include": ["README.md"],
+        "table": {"path": "wiki/standing.md", "status": ["open"]},
+        "render": {
+            "author": "Plasma AI",
+            "claims": "wiki/theory/**",
+            "contents": "paper/parts/contents.tex",
+        },
+    }
+    picked = [p for p in RENDERED if p != "paper/parts/contents.tex"]
+
+    def get(url: str) -> bytes:
+        return RENDERED[url.split("/HEAD/")[1]].encode()
+
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(ghdocs, "select_override", lambda *a: picked)
+        ghdocs.sync_repo("o/r", "p1", repo_call, get, tmp_path, True, rule)
+
+        def read(path: str) -> str:
+            return (tmp_path / "o/r/files" / path).read_text()
+
+        a, b = read("paper/parts/a.tex"), read("paper/parts/b.tex")
+        assert "[Plasma AI Theorem A: Main]} \\label{t}" in a
+        assert "[Plasma AI Theorem 1.1]" in a
+        assert "[Plasma AI Corollary 1.2: Cor]} \\label{c}" in a
+        assert "[Plasma AI Lemma 2.1: Marks]} \\label{m}" in b
+        assert "[Plasma AI Remark A.1]" in read("paper/parts/app.tex")
+        assert read("wiki/theory/L7/_index.md") == (
+            "# L7 (Plasma AI claim, status open, tier 1)\n\nFor every odd n, it descends.\n\nAlso this.\n"
+        )
+        man = ghdocs.manifest("o/r", tmp_path)
+        assert man
+        titles = {f["path"]: f["title"] for f in man["files"]}
+        assert titles["paper/parts/b.tex"] == "Plasma AI paper: Second"
+        assert titles["wiki/theory/L7/_index.md"] == "Plasma AI claim L7 [open, tier 1]"
+        recs = list(ghdocs.records(tmp_path))
+        assert any("[Plasma AI Lemma 2.1: Marks]" in r["text"] for r in recs)
+
+        def no_contents(url: str) -> bytes:
+            if url.endswith("contents.tex"):
+                raise OSError("429")
+            return get(url)
+
+        with pytest.raises(ValueError, match="contents"):
+            ghdocs.sync_repo("o/r", "p2", repo_call, no_contents, tmp_path, True, rule)
+        assert read("paper/parts/b.tex") == b
+
+
+def test_plasma_override_renders() -> None:
+    assert ghdocs.overrides()["plasma-ai/collatz"]["render"]["author"] == "Plasma AI"
