@@ -1266,3 +1266,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro446 (exploration) · none · done ($2.25) · Rhin 1987 clean transcription (local text.clean.md), summary.md, 5 result cards; Prop (7) H>=2 => |Lambda|>=H^-13.3 confirmed, no 457, H0 for (8) not printed
 - 2026-12-24 · Pandoro447 (lean) · lean-197af95d0cd9 · landed ($1.65) · ErichouPolyCoeffs.lean landed (check 815dc5d3), note n-d3d14fc28b, part_done n-1315e1f53a
 - 2026-12-24 · Pandoro448 (exploration) · none · done ($4.54) · 3 scanned papers transcribed (Ellison 1971, Terras 1976, Everett 1977) + 15 cards; SCANNED.md backlog of 29 keys
+- 2026-12-24 · Pandoro450 (thinking) · none · done ($1.14) · critic anton cut identity 78d59b3c: chain holds (exact p=1 bijection); needs L0<inf and weighted ell/x control; gap = mod-3 equidistribution of odd members of S_B; control 3x+1 tree of 1 identity 4e-16 with cycle term -0.1908; posted d74d242f
+- 2026-12-24 · Sorbet364 (thinking) · none · done ($0.89) · backlog bundle: 568 555 574 565 fixed, 560 documented, 557 skipped (needs MCP); 2314 tests pass

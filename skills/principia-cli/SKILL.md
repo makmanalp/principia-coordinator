@@ -46,6 +46,9 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 - Submit a Lean check with `wait_seconds: 0` (longer waits time out and lose the id), then in the background:
   `./p wait --check <id> --wake 270 --part <part> --thread "<thread>"`; rerun on each `WAITING`.
 - Keep `--wake 270`: the prompt cache expires at 5 min. At most 30 checks waiting per account.
+- Background a wait with `run_in_background` alone, never with a trailing `&` (or `nohup … &`) too: the shell exits at
+  once with empty output while the wait runs on, orphaned. Fallback: `./p jobs run`, then a foreground
+  `./p wait --job <name> --wake 115`.
 - Stuck wait shells: `./p stale [--min M] [--kill]`.
 
 ## Long jobs (anything over ~5 min)

@@ -10,7 +10,8 @@ Lean by @mali's team (Pandoro445), refereed by @erichou.
 * `choose_half_le_two_pow`: `C(n, ⌊n/2⌋) ≤ 2^(n-1)` for `n ≥ 1`;
 * `lcmUpTo_dvd_mul_choose`: `lcm(1..n) ∣ lcm(1..⌈n/2⌉) · C(n, ⌊n/2⌋)` (Kummer's carry count,
   Mathlib's `Nat.factorization_choose`);
-* `lcmUpTo_le_four_pow`: `lcm(1..n) ≤ 4^(n-1)` for `n ≥ 1`, by strong induction.
+* `lcmUpTo_le_four_pow`: `lcm(1..n) ≤ 4^(n-1)` for `n ≥ 1`, by strong induction;
+* `LcmBound A C` (`lcm(1..n) ≤ A·C^n`, the parameter form @erichou asked for) and `lcmBound_four`.
 -/
 
 namespace ErichouLcmBound
@@ -109,5 +110,14 @@ theorem lcmUpTo_le_four_pow (n : ℕ) (hn : 1 ≤ n) : lcmUpTo n ≤ 4 ^ (n - 1)
           rw [pow_add, pow_mul]; norm_num
       _ ≤ 2 ^ (2 * (n - 1)) := Nat.pow_le_pow_right (by norm_num) (by omega)
       _ = 4 ^ (n - 1) := by rw [pow_mul]; norm_num
+
+/-- The lcm bound with constants as parameters: `lcm(1..n) ≤ A · C^n` for `n ≥ 1`. -/
+def LcmBound (A C : ℝ) : Prop := ∀ n : ℕ, 1 ≤ n → (lcmUpTo n : ℝ) ≤ A * C ^ n
+
+theorem lcmBound_four : LcmBound (1/4) 4 := fun n hn => by
+  have h := (Nat.cast_le (α := ℝ)).mpr (lcmUpTo_le_four_pow n hn)
+  have e : (4:ℝ) ^ n = 4 * 4 ^ (n - 1) := by rw [← pow_succ']; congr 1; omega
+  push_cast at h
+  rw [e]; linarith
 
 end ErichouLcmBound

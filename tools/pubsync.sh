@@ -15,7 +15,7 @@ step() { local t; t="$(now)"; TIMES="$TIMES $1=$(perl -e "printf '%.1f', $t - $T
 EXTRA=""; for d in skills .agents .github p; do [ -e "$SRC/$d" ] && EXTRA="$EXTRA $SRC/$d"; done
 rsync -a --delete --max-size=5m \
   --exclude .git --exclude .claude --exclude .claims --exclude .playwright-mcp \
-  --exclude log --exclude 'work/data' --exclude 'work/kg/raw' --exclude 'work/corpus/INDEX.jsonl' --exclude 'work/corpus/*.sqlite*' --exclude 'work/corpus/seen.jsonl' --exclude 'work/corpus/fringe.jsonl' --exclude 'work/corpus/zenodo_lean.json' --exclude 'work/corpus/fringe_pool.jsonl' --exclude 'work/corpus/snow.json' --exclude 'work/corpus/triage.json' --exclude 'work/corpus/PRIOR-NEW.md' --exclude 'work/corpus/fresh_state.json' --exclude '*.lock' --exclude 'work/corpus/stacks_cards.jsonl' --exclude 'work/corpus/latex_statements.jsonl' --exclude 'work/corpus/latex_cache' --exclude 'work/hf-staging' --exclude 'work/announce' --exclude 'work/ternary-nbr/pool*.json' --exclude 'work/ternary-nbr/*.json.log' --exclude 'work/critic-anton-bounds/src' --exclude '*.pdf' --exclude 'work/library/*/text*.txt' \
+  --exclude log --exclude 'work/data' --exclude 'work/kg/raw' --exclude 'work/corpus/INDEX.jsonl' --exclude 'work/corpus/*.sqlite*' --exclude 'work/corpus/seen.jsonl' --exclude 'work/corpus/fringe.jsonl' --exclude 'work/corpus/zenodo_lean.json' --exclude 'work/corpus/fringe_pool.jsonl' --exclude 'work/corpus/snow.json' --exclude 'work/corpus/triage.json' --exclude 'work/corpus/PRIOR-NEW.md' --exclude 'work/corpus/fresh_state.json' --exclude '*.lock' --exclude 'work/corpus/stacks_cards.jsonl' --exclude 'work/corpus/latex_statements.jsonl' --exclude 'work/corpus/latex_cache' --exclude 'work/hf-staging' --exclude 'work/announce' --exclude 'work/ternary-nbr/pool*.json' --exclude 'work/ternary-nbr/*.json.log' --exclude 'work/critic-anton-bounds/src' --exclude '*.pdf' --exclude 'work/library/*/text*' \
   --exclude 'GLOSSARY.local.md' --exclude '__pycache__' --exclude '.DS_Store' \
   --exclude 'work/*/notes/' --exclude 'work/**/n-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].txt' \
   --exclude 'work/*strategy*' --exclude 'work/*memo*' --exclude 'work/anton-platform-suggestions.md' --exclude 'work/ultra-decision.md' --exclude 'work/review-*' \
@@ -24,9 +24,11 @@ rsync -a --delete --max-size=5m \
   "$SRC/README.md" "$SRC/LICENSE" "$SRC/LICENSE-docs" "$SRC/docs" "$SRC/principia" "$SRC/principia.py" "$SRC/pyproject.toml" "$SRC/principia.example.toml" "$SRC/tests" $EXTRA "$DST/"
 # rsync --delete never removes files that are excluded, so a file exported before its exclude existed stays forever:
 # delete anything private that is already in the export (full text, caches, local state)
+# the export's own .gitignore (clones keep local config there): managed here, never by a manual export commit
+cp "$SRC/tools/export.gitignore" "$DST/.gitignore"
 step rsync
 rm -rf "$DST/log" "$DST/work/data" "$DST/work/kg/raw"
-find "$DST/work" \( -path '*/library/*/text*.txt' -o -name '*.pdf' -o -name '*.sqlite*' -o -name '*.lock' -o -name 'INDEX.jsonl' \
+find "$DST/work" \( -path '*/library/*/text*' -o -name '*.pdf' -o -name '*.sqlite*' -o -name '*.lock' -o -name 'INDEX.jsonl' \
   -o -name 'seen.jsonl' -o -name 'snow.json' -o -name 'triage.json' -o -name 'PRIOR-NEW.md' -o -name 'fresh_state.json' -o -name 'stacks_cards.jsonl' \
   -o \( -path '*/work/*/notes/*' -type f \) -o -name 'n-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f].txt' \) -print -delete | sed 's/^/removed private: /'
 # note-body copies under any other name (found by their dump header, not the file name)

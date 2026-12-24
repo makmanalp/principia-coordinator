@@ -108,3 +108,19 @@ def test_backlog_list_resolution_and_grep(store, capsys):
     assert "x" * 150 in (store / "BACKLOG.md").read_text()  # BACKLOG.md keeps the full text
     backlog.main(["list", "--all", "--grep", "beta"])
     assert "ran as Foo" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("argv", [["take", "99", "me"], ["show", "99"], ["done", "99", "x"]])
+def test_backlog_unknown_id_is_one_line(store, argv):
+    # #555: a KeyError traceback before
+    with pytest.raises(SystemExit) as e:
+        backlog.main(argv)
+    assert e.value.code == "no backlog item 99"
+
+
+def test_backlog_show_prints_the_item(store, capsys):
+    backlog.main(["add", "lean", "Land X", "--src", "n-1"])
+    capsys.readouterr()
+    backlog.main(["show", "1"])
+    out = capsys.readouterr().out
+    assert "#1 p2 [lean] Land X" in out and "src: n-1" in out and "status: open" in out

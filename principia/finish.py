@@ -16,7 +16,7 @@ It does, in order:
      never one another active worker holds); prints one "claim:" line saying what was removed or why not;
   4. commits (local only), retrying if another worker holds the git lock.
 """
-import datetime, json, subprocess, sys, time
+import datetime, json, re, subprocess, sys, time
 
 from principia import cost, paths
 
@@ -45,6 +45,23 @@ def git(*args):
             return r
         time.sleep(2)
     return r
+
+
+PART_ID = re.compile(r"(?<![\w-])(?:lean|think|m)-[0-9a-f]{6,}(?![\w-])")
+
+
+def infer_part(part: str, claim: str | None, row: str = "") -> str:
+    """The first part id in the part cell, the claim folder name or the active row; else `part` unchanged."""
+    for text in (part, claim or "", row):
+        m = PART_ID.search(text)
+        if m:
+            return m.group(0)
+    return part
+
+
+def infer_track(part: str) -> str:
+    """lean-… parts are the lean track; think-…, m-… and anything else are logged as thinking."""
+    return "lean" if part.startswith("lean-") else "thinking"
 
 
 def release_claim(worker, part, recorded, active_text=""):
@@ -83,14 +100,16 @@ def main(argv=None):
     if len(argv) not in (1, 5):
         sys.exit(__doc__)
     from principia import begin
-    if len(argv) == 1:  # short form: take the part from the active row
-        worker = argv[0]
-        part = begin.active_part(worker) or "none"
-        track, outcome, result = "thinking", "done", "(short form finish)"
-    else:
-        worker, track, part, outcome, result = argv
+    worker = argv[0]
     recorded = begin.pop_claim(worker)
     cls = begin.pop_class(worker) or cls
+    if len(argv) == 1:  # short form: part from the active row or the claim, track from the part id
+        part = infer_part(begin.active_part(worker) or "none", recorded, begin.active_row(worker))
+        track, outcome, result = infer_track(part), "done", "(short form finish)"
+    else:
+        worker, track, part, outcome, result = argv
+        if part in ("none", "-"):  # the claim names the part; the result line may cite other parts, so not that
+            part = infer_part(part, recorded)
     try:
         from principia import jobs
         for m in jobs.stop_owner(worker):

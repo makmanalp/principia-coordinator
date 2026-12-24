@@ -11,6 +11,7 @@ usage (old path tools/backlog.py still works):
         kind: lean | thinking | review
   ./p backlog list [--all] [--grep <text>]   (--all adds done items with their resolution, cut to 100
         chars; --grep matches title or resolution, case-insensitive; BACKLOG.md carries the full resolution)
+  ./p backlog show <id>       print one item in full
   ./p backlog next [k]        top k open items (default 3), to hand to a part-holder
   ./p backlog take <id> "<who: worker name or part id>"   (next/list skip it)
   ./p backlog edit <id> [--title "<new>"] [--append "<text>"] [--why "<text>"] [--prio 1-3] [--kind lean|thinking|review] [--src <s>]
@@ -72,6 +73,15 @@ def main(a=None):
         return _main(a)
 
 
+def find(d, a):
+    """The id argument of take/show/done, or exit 1 with one line."""
+    if len(a) < 2:
+        sys.exit(f"{a[0]}: give an item id")
+    if a[1] not in d["items"]:
+        sys.exit(f"no backlog item {a[1]}")
+    return a[1]
+
+
 def _main(a):
     d = load()
     cmd = a[0]
@@ -93,8 +103,13 @@ def _main(a):
             items = items[: int(a[1]) if len(a) > 1 else 3]
         for k, e in items:
             print(f"#{k} p{e['prio']} [{e['kind']}] {e['title']}  (src {e['src']}; draft {e.get('draft') or '-'}; {status_text(e, 100)})")
+    elif cmd == "show":
+        k = find(d, a)
+        e = d["items"][k]
+        print(f"#{k} p{e['prio']} [{e['kind']}] {e['title']}\nsrc: {e['src']}\ndraft: {e.get('draft') or '-'}\n"
+              f"why: {e.get('why') or '-'}\nadded: {e.get('added') or '-'}\nstatus: {status_text(e)}")
     elif cmd == "take":  # mark an item as being worked on (hold-free run or delegated): `next` skips it
-        k = a[1]
+        k = find(d, a)
         d["items"][k]["status"] = "in-progress"
         d["items"][k]["resolved"] = (a[2] if len(a) > 2 else "") + f" ({now()})"
         save(d); print("taken", k)
@@ -123,7 +138,7 @@ def _main(a):
             e["prio"] = int(opt(rest, "--prio"))
         save(d); print("edited", k)
     elif cmd == "done":
-        k = a[1]
+        k = find(d, a)
         d["items"][k]["status"] = "done"; d["items"][k]["resolved"] = (a[2] if len(a) > 2 else "") + f" ({now()})"
         save(d); print("closed", k)
     else:

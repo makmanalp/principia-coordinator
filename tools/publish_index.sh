@@ -7,7 +7,7 @@
 # same assets and its notes say which dated release it is. Every run refreshes index-latest's notes and
 # snapshot_to_sqlite.py. The logic is in principia/index_release.py (tested with a mocked gh). Needs `gh` logged in.
 # CODE GUARD: refuses (one line, nothing uploaded) when principia/ principia.py p tools tests docs/dataset have
-# uncommitted changes, or when git HEAD / those paths change during the run; the manifest records source_commit
+# uncommitted changes, or when those paths change during the run (commits elsewhere are fine); the manifest records source_commit
 # (private HEAD) and code_commit (public commit made by `./p pub`, which has the same guard). Data files are not checked.
 # Order: commit, `./p pub "msg"`, nightly build, then this script.
 # What the dataset is, its fields and licences: docs/DATASET.md.

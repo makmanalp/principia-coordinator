@@ -74,3 +74,29 @@ def test_none_without_record_says_why(repo, capsys):
 def test_bad_claim_name_refused(repo):
     with pytest.raises(SystemExit):
         begin.main(["Me", "Sonnet", "none", "--claim", "../x"])
+
+
+@pytest.mark.parametrize("row", [None, "none", "range5 landing"])
+def test_short_form_infers_lean_part_from_claim(repo, row):
+    # #574 (Pandoro431): logged as "(thinking) · none" although the claim was lean-3ea1c24938fb
+    claim(repo, "lean-3ea1c24938fb")
+    begin.main(["Me", "Opus", row or "none", "--claim", "lean-3ea1c24938fb"])
+    if row is None:
+        (repo / "log" / "active.md").write_text("")
+    finish.main(["Me"])
+    assert "Me (lean) · lean-3ea1c24938fb · done" in (repo / "NOTES.md").read_text()
+
+
+@pytest.mark.parametrize("part,track", [("think-5c77073b4af9", "thinking"), ("m-0123abcd", "thinking"),
+                                        ("lean-0123abcd", "lean"), ("none", "thinking")])
+def test_track_from_part_id(repo, part, track):
+    begin.main(["Me", "Opus", part])
+    finish.main(["Me"])
+    assert f"Me ({track}) · {part} · done" in (repo / "NOTES.md").read_text()
+
+
+def test_long_form_none_takes_claim_not_result_line(repo):
+    claim(repo, "lean-0123abcd")
+    begin.main(["Me", "Opus", "none", "--claim", "lean-0123abcd"])
+    finish.main(["Me", "lean", "none", "landed", "delegated think-9999abcd"])
+    assert "Me (lean) · lean-0123abcd · landed" in (repo / "NOTES.md").read_text()

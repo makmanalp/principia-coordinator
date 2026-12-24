@@ -72,6 +72,24 @@ def test_recheck_refuses_head_move_and_dirty(repo: Path) -> None:
     assert "HEAD moved" in R.check_unchanged(start, repo)
 
 
+def _commit_file(repo: Path, rel: str) -> None:
+    (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+    (repo / rel).write_text("new\n")
+    _git(repo, "add", rel)
+    _git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", rel)
+
+
+def test_head_move_outside_code_paths_is_tolerated(repo: Path) -> None:
+    # #568: `./p finish` commits log/ and NOTES.md during the nightly publish
+    start, _ = R.check_start(repo)
+    _commit_file(repo, "log/digest.md")
+    _commit_file(repo, "NOTES.md")
+    assert R.head(repo) != start and R.check_unchanged(start, repo) == ""
+    _commit_file(repo, "principia/b.py")
+    assert "code changed" in R.check_unchanged(start, repo)
+    assert "HEAD moved" in R.check_unchanged("0" * 40, repo)  # unreadable diff refuses
+
+
 class FakeGh:
     def __init__(self, existing: tuple[str, ...] = ()) -> None:
         self.calls: list[tuple[str, ...]] = []

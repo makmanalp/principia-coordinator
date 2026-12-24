@@ -1,0 +1,8 @@
+cycles with g>1: 1224  (rotation, shift) pairs: 460108
+A_d: all pass.  F (rotation, shift) pairs: 22858 by levels: {4: 48, 5: 562, 6: 798, 7: 644, 8: 1206, 9: 1534, 10: 2484, 11: 2498, 12: 1456, 13: 1256, 14: 1894, 15: 744, 16: 1042, 17: 782, 18: 1214, 19: 424, 20: 1036, 21: 668, 22: 288, 23: 466, 24: 1002, 25: 54, 26: 120, 27: 272, 28: 206, 29: 160}
+F-members with exactly 4 levels (d, K, S, t, xmin): [(13, 15, 24, 1, 131), (13, 15, 24, 2, 131), (233, 16, 26, 1, 647), (233, 16, 26, 1, 1015), (269, 10, 18, 1, 223), (295, 12, 20, 2, 737), (499, 20, 32, 2, 5501), (893, 16, 28, 2, 715), (1201, 14, 26, 1, 803), (1319, 12, 22, 1, 805), (1319, 12, 22, 1, 973)]
+negative control: non-F (rotation, shift) pairs with a sign change at |delta| <= 2: 259340
+C2 instances checked: 2617950 (level form: 460108 ) C3 instances checked: 492818
+peak bound (no coprimality) instances: 2657554
+negative control: C2 with l//2 in place of l fails on 30 rotations; first (d,K,S,xmin,p,l): (91, 6, 12, 59, 3, 5)
+negative control: C3 without the +g fails on 319584 instances; first (d,K,S,xmin,w,T_w,l): (7, 2, 4, 5, 1, 0, 3)

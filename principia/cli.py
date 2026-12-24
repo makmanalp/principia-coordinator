@@ -25,7 +25,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   lean <cmd>            index | ls | get | decls | show | imports | deps | grep    Principia Lean files, cached (principia/leanfiles.py)
   tracker [cmd]         summary | tasks | timeline | lean | sparse | active | grid | case  (= tools/tracker.py)
   lines <cmd>           research-line verdicts, skip/unskip parts                  (= tools/lines.py)
-  backlog <cmd>         undelegated follow-ups: add | list | next | take | done    (= tools/backlog.py)
+  backlog <cmd>         undelegated follow-ups: add | list | show | next | take | done  (= tools/backlog.py)
   watchlist <cmd>       our notes awaiting replies: add | list | done | match | ids (= tools/watchnotes.py)
   seq find <terms> [--transforms] | fetch   identify an integer table in OEIS, offline (principia/seq.py)
   lib add <key> <pdf> [cite]   add a paper to work/library                         (= tools/libadd.py)

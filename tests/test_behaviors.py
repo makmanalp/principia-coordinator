@@ -425,6 +425,7 @@ def test_24_pubsync_dry_run(tmp_path):
     (src / "docs").mkdir(exist_ok=True)
     shutil.copy(paths.TOOLS / "pubsync.sh", src / "tools" / "pubsync.sh")
     shutil.copy(paths.TOOLS / "pubcheck.sh", src / "tools" / "pubcheck.sh")
+    shutil.copy(paths.TOOLS / "export.gitignore", src / "tools" / "export.gitignore")
     (dst / ".git").mkdir(parents=True)
     r = subprocess.run(["bash", str(src / "tools" / "pubsync.sh"), str(dst)], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr

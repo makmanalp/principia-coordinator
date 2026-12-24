@@ -83,6 +83,16 @@ def active_part(worker):
     return None
 
 
+def active_row(worker: str) -> str:
+    """The worker's whole row in log/active.md, or ''."""
+    act = REPO / "log" / "active.md"
+    if act.exists():
+        for line in act.read_text().splitlines():
+            if line.startswith(f"| {worker} |"):
+                return line
+    return ""
+
+
 def recent_repeat(part, rows, now=None, hours=24):
     """Rows of workers.jsonl for the same part id that ended within `hours` (newest last)."""
     if not part or part.lower() in ("none", "-") or " " in part:

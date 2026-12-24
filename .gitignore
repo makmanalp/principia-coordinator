@@ -1,9 +1,17 @@
+# .gitignore of the public export. Managed by tools/pubsync.sh (from tools/export.gitignore in the source repo).
 .DS_Store
 .claude/settings.local.json
 .claims/
+log/
+*.lock
 work/corpus/*.sqlite*
 work/corpus/fresh_state.json
 work/library/**/paper.pdf
-work/library/**/text*.txt
-log/
-*.lock
+work/library/**/text*
+principia.toml
+secrets*.env
+__pycache__/
+*.pyc
+.venv
+.pytest_cache/
+*.egg-info/

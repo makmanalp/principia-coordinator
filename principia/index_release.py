@@ -5,8 +5,8 @@ Standard library only, so tools/publish_index.sh can run it as `python3 -I princ
   version string   <FORMAT>.<YYYY-MM-DD>[.<n>]   e.g. 3.2026-12-19, then 3.2026-12-19.2 for a second changed publish that day
   dated release    index-<YYYY-MM-DD>[.<n>]      never overwritten; tag created at the manifest's code_commit
   moving pointer   index-latest                  what clients read; its notes say which dated release it currently is
-  code guard       refuse to publish (or `./p pub`) while the code paths have uncommitted changes, or when HEAD / those
-                   paths changed during the run, so the manifest's code_commit can't lie. Data files are not checked.
+  code guard       refuse to publish (or `./p pub`) while the code paths have uncommitted changes, or when those
+                   paths changed during the run (a commit elsewhere, e.g. log/, is fine), so the manifest's code_commit can't lie. Data files are not checked.
 
 Commands: guard (print HEAD, exit 1 with one line if the code is dirty), recheck HEAD, next REPO (print "VERSION TAG"),
 publish ... (see main). Nothing here talks to GitHub except through the injected `gh` callable."""
@@ -87,10 +87,13 @@ def check_start(root: Path = ROOT) -> tuple[str, str]:
 
 
 def check_unchanged(start_head: str, root: Path = ROOT) -> str:
-    """'' when HEAD and the code paths are as at the start; else one refusal line."""
+    """'' when the code paths are as at the start; else one refusal line. HEAD may move through commits that leave
+    CODE_PATHS alone (`./p finish` commits log/ and NOTES.md all night); an unreadable diff refuses."""
     h = head(root)
     if h != start_head:
-        return f"refused: git HEAD moved during the run ({start_head[:10]} -> {h[:10]}); nothing was uploaded"
+        r = _git(["diff", "--quiet", start_head, h, "--", *CODE_PATHS], root)
+        if not h or r.returncode != 0:
+            return f"refused: git HEAD moved during the run ({start_head[:10]} -> {h[:10]}, code changed); nothing was uploaded"
     d = dirty_code(root)
     if d:
         return f"refused: code changed during the run ({d[0].strip()}); nothing was uploaded"

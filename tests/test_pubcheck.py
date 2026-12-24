@@ -38,7 +38,7 @@ def test_clean_tree_passes(tmp_path):
 
 
 def test_planted_forbidden_files_fail(tmp_path):
-    for rel in ("log/active.md", "work/x/paper.pdf", "work/library/k/text.txt", "work/corpus/a.sqlite3", "work/data/x.bin"):
+    for rel in ("log/active.md", "work/x/paper.pdf", "work/library/k/text.txt", "work/library/k/text.clean.md", "work/library/k/text.ocr.txt", "work/corpus/a.sqlite3", "work/data/x.bin"):
         d = tmp_path / rel.replace("/", "_"); (d / pathlib.Path(rel).parent).mkdir(parents=True)
         (d / rel).write_text("x")
         r = check(d)
@@ -85,7 +85,7 @@ def test_hook_blocks_staged_hit_however_it_got_there(tmp_path):
 @pytest.mark.skipif(not shutil.which("rsync") or not shutil.which("perl"), reason="needs rsync and perl")
 def test_pub_refuses_on_privacy_hit_and_commits_nothing(tmp_path):
     src = tmp_path / "src"; (src / "tools").mkdir(parents=True)
-    for f in ("pubsync.sh", "pubcheck.sh"):
+    for f in ("pubsync.sh", "pubcheck.sh", "export.gitignore"):
         shutil.copy(T / f, src / "tools" / f)
     (src / "docs").mkdir(); (src / "README.md").write_text("contact " + MAIL + "\n")
     for f in ("AGENTS.md", "CLAUDE.md", "COORDINATOR.md", "BACKLOG.md", "WORKER.md", "NOTES.md", "LINES.md", "LICENSE", "LICENSE-docs", "principia.py", "pyproject.toml", "principia.example.toml"):
@@ -179,7 +179,7 @@ def test_pubsync_drops_note_copies_and_keeps_our_notes(tmp_path):
     # 22 Dec: other people's note bodies were pushed as work/p350-alfred-r25/n24.txt and .../note_efa.txt
     src = tmp_path / "src"
     (src / "tools").mkdir(parents=True)
-    for f in ("pubsync.sh", "pubcheck.sh"):
+    for f in ("pubsync.sh", "pubcheck.sh", "export.gitignore"):
         shutil.copy(T / f, src / "tools" / f)
     for f in ("AGENTS.md", "CLAUDE.md", "COORDINATOR.md", "BACKLOG.md", "WORKER.md", "NOTES.md", "LINES.md",
               "README.md", "LICENSE", "LICENSE-docs", "principia.py", "pyproject.toml", "principia.example.toml"):
@@ -199,6 +199,11 @@ def test_pubsync_drops_note_copies_and_keeps_our_notes(tmp_path):
     assert [rel for rel in private if (dst / rel).exists()] == []
     assert (dst / "work/x/NOTE.md").read_text() == ORDINARY
     assert (src / "work/x/n24.txt").exists()  # only the export is pruned
+    # #565: clones keep a principia.toml; the export's .gitignore is managed and covers it
+    ignored = (dst / ".gitignore").read_text().splitlines()
+    assert {"principia.toml", "secrets*.env", "__pycache__/", "*.pyc", ".claims/", "log/"} <= set(ignored)
+    (dst / "principia.toml").write_text("x\n")
+    assert git(dst, "check-ignore", "-q", "principia.toml").returncode == 0
 
 
 def test_scan_flags_note_dump_headers_under_work(tmp_path):
@@ -230,7 +235,7 @@ def test_farmhand_host_passes_but_email_domain_still_fails(tmp_path):
     assert r.returncode == 2 and "c.md:1" in r.stdout
 
 
-def stub_pub(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, moves: int, rc: int = 0) -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
+def stub_pub(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, moves: int, rc: int = 0, touched: str = "principia") -> tuple[pathlib.Path, pathlib.Path, pathlib.Path]:
     """A source repo, an export repo and a sync script that commits to the source on its first `moves` runs."""
     src = tmp_path / "src"
     src.mkdir()
@@ -240,8 +245,9 @@ def stub_pub(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, moves: int
     sync = tmp_path / "sync.sh"
     sync.write_text(
         f'echo run >> "{runs}"\n'
-        f'if [ "$(wc -l < "{runs}")" -le {moves} ]; then git -C "{src}" -c user.name=a -c user.email=a@b.c '
-        'commit -q --allow-empty -m moved; fi\n'
+        f'if [ "$(wc -l < "{runs}")" -le {moves} ]; then n="$(wc -l < "{runs}")"; mkdir -p "{src}/{touched}"; '
+        f'echo "$n" > "{src}/{touched}/f"; git -C "{src}" add -A; '
+        f'git -C "{src}" -c user.name=a -c user.email=a@b.c commit -q -m moved; fi\n'
         f'echo new > "$1/new.md"\nexit {rc}\n'
     )
     start, unchanged = index_release.check_start, index_release.check_unchanged
@@ -263,6 +269,13 @@ def test_pub_retries_once_when_the_source_head_moves(tmp_path, monkeypatch, move
         assert git(dst, "log", "-1", "--format=%b").stdout.strip() == f"from {head}"
     else:
         assert line.startswith("pub: refused: git HEAD moved during the run (") and line.endswith("); nothing was committed")
+
+
+def test_pub_does_not_retry_when_only_logs_were_committed(tmp_path, monkeypatch):
+    # #568: a `./p finish` commit (log/, NOTES.md) during the sync is not a moved source
+    dst, sync, runs = stub_pub(tmp_path, monkeypatch, 2, touched="log")
+    got, line = pub.run("msg", dst, sync=sync, push=False, source=index_release.check_start()[0])
+    assert got and len(runs.read_text().split()) == 1, line
 
 
 def test_pub_never_retries_a_privacy_hit(tmp_path, monkeypatch):
