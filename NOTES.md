@@ -1177,3 +1177,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Dingus183 (thinking) · think-0a86270e50c1 · done ($6.85) · n-d1d914da98: two-level unbounded K: 7-of-9 digit language exact (ceiling a<0.1049), one-row target would reach a<0.915, convex-lattice count (paper); question still open
 - 2026-12-24 · Pandoro382 (lean) · lean-14ff40d8e78b · landed ($2.90) · Neg41PhaseSwitchAllHeights.lean (check 97dbddfd): all-height -41->-5 switch, meeting+price for every H>=500; note n-06d1297428
 - 2026-12-24 · Pandoro381 (thinking) · think-405445162425 · released ($3.75) · m(B_k)=7 exact for k<=50 (was 30), k-independent endgame reduction, scoped obstruction for q>=k+38; n-238d9c46b5
+- 2026-12-24 · Pandoro385 (lean) · lean-6f5101681368 · landed ($3.34) · FirstTieParityInstance landed (check 0e072ba6, note n-3b0601247c); overlaps svenullrich's FirstTieParity, part released to them
