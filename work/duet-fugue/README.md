@@ -51,3 +51,8 @@ Stdlib, `python3 -I`:
   definitions, 23 s; histograms match), `nab.py p pairs` (N_AB at t = p/2 with packed big-int convolution; all nine match
   the note), `N75.json`, `onset75_check.py` + `onset75_fast.py` (Theorem B' scan; uses the stable c(mu)), `h2spot.py`
   (55 rows of the 323 by plain iteration), `h2scan.py U` (all donors u < U; U = 10295902 gives exactly one merge).
+
+## Job 11 (referee, no Lean)
+- `referee3/`: band to 10^100000 of n-3ac456ac29 (c). `scan.py` (max a_(n+1)+2 over odd n with q_n <= 10^100000, exact
+  q_n, from origin/main work/d201-two-level/cf_log2_3_195517.txt, prefix checked against my own 21660-term certificate),
+  `thm2.py` (hypotheses of Theorem 2 of n-f852573eba at d = 151111, exact integers at 10^2000, 10^10499, 10^100000).
