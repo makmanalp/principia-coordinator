@@ -7,3 +7,6 @@ Stdlib, `python3 -I`:
   Output of the runs in the note: `survive_runs.txt` (65/41, 485/306 conv+noconv, 24727/15601 conv+noconv).
 - `survive.py ... adm` adds Dingus183's 7-of-9 admissibility rule (n-d1d914da98) as check (iv); runs in
   `survive_runs_adm.txt` (see errata 1/2, 2/2 on n-3a7f86af09: the m* threshold was an artifact of omitting it).
+- `TwoLevelRounding.lean` (Job 2): §1 of n-3a7f86af09 in Lean. Check 436bb886ade94af5b874b0e1db872518 ok (11 theorems,
+  sorry-free, standard axioms); landing dry run 3b0b42fd7aa944658f31b6149206fbc4 would_land=true at
+  Collatz/Community/Ledger/TwoLevelRounding.lean (this file is byte-identical to that dry-run source, sha256 b1fea036…). Not landed.
