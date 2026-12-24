@@ -160,3 +160,10 @@ Timing by the clock (start 08:45 UTC): digest 1 at 0:25, digest 2 at 0:40, note 
 
 State update: posted notes are n-2973cad816, n-e8f81412c2 (+3 errata), n-f05524aa6d (critique), n-3727410b08 (+4 errata),
 n-bb947b9173. Digest 3 went out at 10:27 UTC; next digest about 12:30 UTC.
+22. Mechanism check for n-bb947b9173 (tile6.py, 2500 points): the mean of h_k at the image points z±2, 3z+2, 3z+4, 9z+2
+    settles at 0.032, 0.029, 0.061, 0.009, 0.032 for k = 4..10 (medians -> 0). A tile would need these means to vanish.
+    Tried to turn the packing idea into a rate (M_k >= c·k): the mixed-depth identity
+    M_K = sum over w in N^(m+r), w' in N^m of 2^(-S_w)·C_(K-m)(g_w'^(-1) g_w) and Cauchy–Schwarz on the solenoid
+    (sum over e of C_j(z+e) >= 1) only give M_infinity >= each row sum, no divergence without the dichotomy. Rate stays Computed.
+    A fresh agent is refereeing the proof (dichotomy + steps 1–5); result to be logged.
+    Lean scratch check of the free step refused a second time (6 checks queued on the account).
