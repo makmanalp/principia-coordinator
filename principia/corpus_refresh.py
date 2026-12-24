@@ -10,9 +10,11 @@
       Records first seen here are written to work/corpus/triage.json as "untriaged" (never dropped, search shows the tag).
       Writes log/corpus_refresh/<date>.json.
       --light (every ~8 h, between the nightlies; local only): LIGHT_SOURCES, merge, citation hop, fetch/ingest, index,
-      FTS, unified index, prior digest; then, as in every run, Zenodo-attached Lean names and the Lean ledger file list.
+      FTS, unified index, prior digest; then, as in every run, Zenodo-attached Lean names, the Atom feed and the Lean
+      ledger file list.
       It leaves fresh_state.json alone, so the nightly's search windows do not move; the next nightly reports its digest rows.
       Log: <date>-light-<HHMM>.json. One run at a time (flock): a light run skips when busy, the nightly waits.
+  ./p corpus feed [--backfill] [--out PATH]   Atom feed of new finds, work/feed/atom.xml (principia/atom_feed.py)
   ./p corpus zenodo-lean <DOI|id>... | --backfill [--limit N]   which Zenodo deposits come with .lean files (principia/zenodo_lean.py)
   ./p corpus seed <arXiv id | DOI | Zenodo id>... [--dry-run]   add known papers (principia/corpus_seed.py)
   ./p corpus fringe --core | --from <id>... | --retag <id>... [--dry-run]   metadata-only fringe tier (principia/fringe.py)
@@ -499,6 +501,14 @@ def s_tagged(ctx):
     return tagged_post.nightly(ctx.root, ctx.today, list(ctx.new_keys))
 
 
+def s_feed(ctx):
+    """Atom feed of new finds (principia/atom_feed.py) -> work/feed/atom.xml; local only, `./p pub` exports it."""
+    from principia import atom_feed
+
+    out = ctx.root / "work" / "feed" / "atom.xml"
+    return True, atom_feed.build(ctx.root / "work" / "corpus", ctx.root / "log", out)
+
+
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None,
             fringe=False, fringe_get=None, hop=True, light=False, now=None, lock_wait=None, zenodo_get=None):
     """Run the nightly refresh, or with `light` the in-between one. Returns the summary dict (also written to
@@ -568,7 +578,7 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
                 "build_index.py (existing records kept verbatim, new ones appended as untriaged), build_public.py, new_digest.py",
                 "install staged files; corpus FTS (./p lit corpus --build-fts); harness parts cache (./p lit parts); ./p lit index --build",
                 "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/); fringe promotion candidates"]
-        plan.append("Zenodo-attached Lean names of the new records; Lean ledger file list (./p lean index --refresh)")
+        plan.append("Zenodo-attached Lean names of the new records; Atom feed (work/feed/atom.xml); Lean ledger file list (./p lean index --refresh)")
         if light:
             plan = [f"fresh.py --sources {sources} -> merge_fresh.py (fresh_state.json not moved) -> snow.py hop3",
                     "fetch.py + ingest.py for new nodes, build_index.py, build_public.py, new_digest.py; install",
@@ -633,8 +643,9 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
                 for name, fn in on_unified:
                     step(ctx, name, fn, hard=False)
             step(ctx, "zenodo_lean", s_zenodo_lean, hard=False)
+            step(ctx, "feed", s_feed, hard=False)  # after the digest and the Lean names it reports
         else:
-            for n, _ in (*after, *on_unified, ("zenodo_lean", None)):
+            for n, _ in (*after, *on_unified, ("zenodo_lean", None), ("feed", None)):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
         step(ctx, "ledger", s_ledger, hard=False)
@@ -706,6 +717,9 @@ def main(argv=None):
     if av and av[0] == "seed":
         from principia import corpus_seed
         return corpus_seed.main(av[1:])
+    if av and av[0] == "feed":
+        from principia import atom_feed
+        return atom_feed.main(av[1:])
     if av and av[0] == "zenodo-lean":
         from principia import zenodo_lean
         return zenodo_lean.main(av[1:])

@@ -159,6 +159,8 @@ More: [docs/LIT-SEARCH.md](docs/LIT-SEARCH.md) (searching well, ranking, the sna
 [work/results/RESULTS.md](work/results/RESULTS.md) (our findings by statement, with status and prior-art credit),
 [work/results/PROJECT-TOP.md](work/results/PROJECT-TOP.md) (the project's notable results by everyone, credited to their authors).
 
+Follow new finds: <https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml> (Atom: new papers, note resemblances, work that comes with Lean proofs).
+
 ## License
 
 Code (principia/, principia.py, tools/, tests/, scripts under work/): Apache License 2.0, see [LICENSE](LICENSE).

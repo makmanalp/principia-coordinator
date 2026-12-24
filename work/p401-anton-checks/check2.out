@@ -1,0 +1,52 @@
+Tensor-power average (anton msg b6b020bf)
+    r=1: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words True; words also divisible by P^(j+1): 0/3
+    r=3: GS=product True; exact (M) True; mean=0.000000 formula=0.000000
+    r=4: GS=product True; exact (M) True; mean=0.000000 formula=0.000000
+  toy det=P: n=2 m=2 s=2 P=5 covol^2/P^2=1 -> PASS
+    r=1: GS=product True; exact (M) True; mean=0.549306 formula=0.549306; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=1.098612 formula=1.098612; (G) all words True; words also divisible by P^(j+1): 0/3
+    r=3: GS=product True; exact (M) True; mean=1.647918 formula=1.647918
+    r=4: GS=product True; exact (M) True; mean=2.197225 formula=2.197225
+  toy det=3P: n=2 m=2 s=2 P=5 covol^2/P^2=9 -> PASS
+    r=1: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words True; words also divisible by P^(j+1): 0/3
+    r=3: GS=product True; exact (M) True; mean=0.000000 formula=0.000000
+    r=4: GS=product True; exact (M) True; mean=0.000000 formula=0.000000
+  clock e=(3,2) D=23: n=2 m=2 s=2 P=23 covol^2/P^2=1 -> PASS
+    r=1: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words True; words also divisible by P^(j+1): 0/5
+    r=3: GS=product True; exact (M) True; mean=0.000000 formula=0.000000
+  clock e=(1,1,3) D=5: n=3 m=3 s=3 P=5 covol^2/P^2=1 -> PASS
+    r=1: GS=product True; exact (M) True; mean=0.486478 formula=0.486478; (G) all words True; words also divisible by P^(j+1): 1/1
+    r=2: GS=product True; exact (M) True; mean=0.972955 formula=0.972955; (G) all words True; words also divisible by P^(j+1): 7/7
+  clock e=(1,1,1,2) |D|=49, P=7: n=4 m=4 s=4 P=7 covol^2/P^2=49 -> PASS
+    r=1: GS=product True; exact (M) True; mean=0.924196 formula=0.924196; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=1.848392 formula=1.848392; (G) all words True; words also divisible by P^(j+1): 0/5
+    r=3: GS=product True; exact (M) True; mean=2.772589 formula=2.772589
+  random square #0: n=3 m=3 s=2 P=7 covol^2/P^2=256 -> PASS
+    r=1: GS=product True; exact (M) True; mean=1.245890 formula=1.245890; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=2.491780 formula=2.491780; (G) all words True; words also divisible by P^(j+1): 1/5
+    r=3: GS=product True; exact (M) True; mean=3.737670 formula=3.737670
+  random square #1: n=3 m=3 s=2 P=7 covol^2/P^2=1764 -> PASS
+    r=1: GS=product True; exact (M) True; mean=0.732408 formula=0.732408; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=1.464816 formula=1.464816; (G) all words True; words also divisible by P^(j+1): 0/5
+    r=3: GS=product True; exact (M) True; mean=2.197225 formula=2.197225
+  random square #2: n=3 m=3 s=2 P=7 covol^2/P^2=81 -> PASS
+    r=1: GS=product True; exact (M) True; mean=0.866434 formula=0.866434; (G) all words True; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=1.732868 formula=1.732868; (G) all words True; words also divisible by P^(j+1): 0/3
+    r=3: GS=product True; exact (M) True; mean=2.599302 formula=2.599302
+  random rectangular 2x3: n=2 m=3 s=2 P=5 covol^2/P^2=32 -> PASS
+Negative control: special row NOT spanned by preceding rows mod P (b_2 spanned by b_3 instead)
+    r=1: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words False; words also divisible by P^(j+1): 0/1
+    r=2: GS=product True; exact (M) True; mean=0.000000 formula=0.000000; (G) all words False; words also divisible by P^(j+1): 0/5
+  mutated: s=2 but spanning row is later: n=3 m=3 s=2 P=7 covol^2/P^2=1 -> FAIL
+  negative control rejected: True
+n-f60c830e11 base facts
+  e=[1, 2] D=-1: MA=DI, A formula, rows = mult of row0 mod D, primitive columns, two-break Mh: True
+  e=[3, 2] D=23: MA=DI, A formula, rows = mult of row0 mod D, primitive columns, two-break Mh: True
+  e=[1, 1, 3] D=5: MA=DI, A formula, rows = mult of row0 mod D, primitive columns, two-break Mh: True
+  e=[1, 1, 1, 2] D=-49: MA=DI, A formula, rows = mult of row0 mod D, primitive columns, two-break Mh: True
+  e=[2, 1, 2, 3, 1] D=269: MA=DI, A formula, rows = mult of row0 mod D, primitive columns, two-break Mh: True
+  n-f60c base facts: PASS
+ALL POSITIVE CASES PASS: True
