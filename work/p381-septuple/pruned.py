@@ -114,6 +114,8 @@ def count(k):
 if __name__ == "__main__":
     k0, k1 = int(sys.argv[1]), int(sys.argv[2])
     for k in range(k0, k1 + 1):
+        if len(ml) > 3_000_000:
+            ml.clear()
         sp, w, pr = count(k)
         tot = sum(sp.values())
         print(k, tot, sp, "maxwidth", w, "pruned", pr, "ml", len(ml), "FLAG" if tot != 7 else "", flush=True)
