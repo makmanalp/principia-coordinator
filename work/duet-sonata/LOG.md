@@ -134,3 +134,12 @@ Timing by the clock (start 08:45 UTC): digest 1 at 0:25, digest 2 at 0:40, note 
 18. Erratum part 3 on n-e8f81412c2: integers at 4000 bits with 1350 samples match the model (0.392, 0.228, 0.125 at
     theta = 0.5, 0.75, 0.9); capacity estimates at t = 20000 (cap.py): 10.2 (d = 1), 15.8, 17.8, 23.5 for 4, 16, 64-bit odd d;
     slope 1.15–1.2 per sqrt(t_1/pi) against the predicted 1 (s.e. 0.25), intercept 12.
+19. **Tile test for the forward boundary measure** (alive, posted: n-3727410b08 + 1 erratum). Guess: the joint law of the
+    series sum 3^(j-1) 2^(-S_j) in R x Z_3 is uniform on a tile Omega = Omega/2 ⊔ (3 Omega + 1)/2 (entropy = sum of
+    exponents, coding injective). Test: the level-k density h_k at nu-samples should converge to one constant.
+    Result: it does not. E_nu h_k = M_k grows by 0.062 per level through k = 12 (6000 points; grid integration confirms
+    M_0, M_1, M_2), every quantile grows, while for the 3-adic marginal alone the quantiles settle by k = 5 (tile3.py).
+    Proved: M_k = M_0 + sum E_m (prefix decomposition; the weight sum 4^-a 2^a/3 = 1/3 cancels 3^k exactly), and
+    g(y/2) = g(y) for y <= 1 for the real density g (bounded, max 0.33, tail 1.87/y^2, Computed). Hoped: nu is singular
+    with a logarithmic blow-up, full dimension. Also: h_k(m, m) = sum of g(n) over depth-k Syracuse predecessors of odd m.
+    My own earlier belief (a.c. joint law) was wrong; note 1 did not claim it.
