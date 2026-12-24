@@ -267,3 +267,5 @@ span bound (2^maxcopy <= max-min state) violations, all cycles: 0
 6m+1 bound violations among two-level: []
 two-level with rank order FAILING: 17 ['3x+101', 'rat K8S15rnd', 'rat K9S16rnd', 'rat K9S17rnd', 'rat K9S17rnd', 'rat K10S17rnd', 'rat K11S20rnd', 'rat K11S20rnd', 'rat K13S22rnd', 'rat K13S23rnd', 'rat K14S25rnd', 'rat K14S25rnd', 'rat K15S26rnd', 'rat K17S28rnd', 'rat K17S29rnd']
 two-level with rank order holding: 131 ['3x-1', '3x+5', '3x+5', '3x+13', '3x+13', '3x+13', '3x+13', '3x+13', '3x+13', '3x+23', '3x+23', '3x+47', '3x+47', '3x+47', '3x+47', '3x+101', '3x+101', '3x+101', '3x+233', '3x+233', '3x+233', '3x+233', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269', '3x+269']
+lemma: 103 two-level cycles; 4-index relations 0, failures 0, degenerate (<4 distinct) relations 0
+negative control (clock classes dropped, H=3): 0 relations, 0 letterwise failures

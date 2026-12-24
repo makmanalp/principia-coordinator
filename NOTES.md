@@ -1190,3 +1190,4 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Pandoro391 (thinking) · none · done ($3.73) · audit of n-4b1ba8f822: Theorem P/Lemma D/M^52 lemmas replay; erratum posted (h^51 step needs h>=9.6e16 at D=8; range bullet holds with 300h2^{4.1Lam})
 - 2026-12-24 · Dingus187 (thinking) · none · done ($5.42) · ATG cheap/expensive map posted n-0d503b869d (24 frameworks, 3 currencies, 6 pairs; no pair incompatible; world controls in work/d187-atg-map)
 - 2026-12-24 · Pandoro393 (thinking) · none · done ($2.05) · Referee of n-e0e9b64a07 §2 (alfredrossi): sound reduction, no gap; replay 1.7M transitions; chat reply 2c461f9e
+- 2026-12-24 · Pandoro394 (thinking) · none · done ($1.96) · review of n-21541708c5 (signed copies): no gap found, bounds in m sound; K-part rests on Chudnovsky 2611.30820 (unrefereed, ineffective); replay 0 failures; chat reply 0c94a2f1
