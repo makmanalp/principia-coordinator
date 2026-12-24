@@ -118,32 +118,112 @@ export function classCase(classes, col = "rowid") {
   return `CASE ${classes.filter((c) => c.n > 0).map((c) => `WHEN ${col} BETWEEN ${Number(c.lo)} AND ${Number(c.hi)} THEN ${sqlString(c.key)}`).join(" ")} END`;
 }
 
-// ---------------------------------------------------------------------- page state <-> query string
-// q: the query; c: ticked categories (comma list, absent = the defaults); r: the record shown; v: almanac | about;
-// db: another database URL (testing); any=1: any word; text=1: search text even when the query is an id; sql: the advanced-mode SQL (adv=1 shows it).
-export function readState(search, defaults) {
+// ---------------------------------------------------------------------- page state <-> URL
+// Pages are real paths (each a copy of the app shell, tools/farmhand_pages.py): ./ home, search/, record/, almanac/,
+// about/. State is in the query string, defaults left out, keys in a fixed order; the hash is only for places in a page.
+//   search/?q=<query>&in=<categories>&any=1&text=1&adv=1&sql=<SQL>   record/?id=<cid>[&q=&in=]   almanac/?show=<categories>
+//   in: ticked categories (comma list; absent = the defaults, empty = none); show: the Almanac's categories (absent =
+//   every category but notes); db: another database URL (testing), kept on every page.
+export const PAGES = ["search", "record", "almanac", "about"];
+
+/** The page of a URL relative to the site root ("record/?id=x" -> "record"; "" for home). record/<id> (path style) is
+ * read too: {page: "record", id}. */
+export function locate(rel) {
+  const path = String(rel || "").split(/[?#]/)[0];
+  const m = path.match(/^([a-z]+)\/(.*)$/);
+  if (!m || !PAGES.includes(m[1])) return { page: "", id: "" };
+  if (m[1] === "record" && m[2]) return { page: "record", id: decodeURIComponent(m[2]) };
+  return m[2] ? { page: "", id: "" } : { page: m[1], id: "" };
+}
+export const pageOf = (rel) => locate(rel).page;
+
+/** State from a page and its query string; id: the record id from a path-style URL (record/<id>), which wins over ?id=. */
+export function readState(page, search, defaults, id = "") {
   const p = new URLSearchParams(search);
-  const c = p.get("c");
+  const c = p.get("in");
+  const view = page === "almanac" || page === "about" ? page : "";
   return {
-    q: p.get("q") || "", r: p.get("r") || "", v: p.get("v") || "",
-    c: c === null ? [...defaults] : c.split(",").filter(Boolean),
+    q: view ? "" : p.get("q") || "", r: page === "record" ? id || p.get("id") || "" : "", v: view,
+    c: c === null || view ? [...defaults] : c.split(",").filter(Boolean),
     any: p.get("any") === "1", text: p.get("text") === "1", adv: p.get("adv") === "1", sql: p.get("sql") || "",
-    db: p.get("db") || "",
+    db: p.get("db") || "", al: page === "almanac" && p.get("show") !== null ? p.get("show").split(",").filter(Boolean) : null,
   };
 }
 
-export function writeState(s, defaults) {
+/** State -> a URL relative to the site root. recordStyle "query": record/?id=<id> (works on any static host);
+ * "path": record/<id> (needs the host to answer record/* with record/index.html). */
+export function writeState(s, defaults, recordStyle = "query") {
   const p = new URLSearchParams();
-  if (s.q) p.set("q", s.q);
+  const page = s.r ? "record" : s.v || (s.q ? "search" : "");
+  const view = page === "almanac" || page === "about";
+  const pathId = s.r && recordStyle === "path" ? encodeURIComponent(s.r).replace(/%3A/g, ":") : "";
+  if (s.r && !pathId) p.set("id", s.r);
+  if (s.q && !view) p.set("q", s.q);
   const same = s.c.length === defaults.length && defaults.every((k) => s.c.includes(k));
-  if (!same) p.set("c", s.c.join(","));
-  if (s.r) p.set("r", s.r);
-  if (s.v) p.set("v", s.v);
-  if (s.any) p.set("any", "1");
-  if (s.text) p.set("text", "1");
-  if (s.adv) p.set("adv", "1");
-  if (s.adv && s.sql) p.set("sql", s.sql);
+  if (!same && !view) p.set("in", s.c.join(","));
+  if (page === "almanac" && s.al) p.set("show", s.al.join(","));
+  if (page === "search" || page === "") {
+    if (s.any) p.set("any", "1");
+    if (s.text) p.set("text", "1");
+  }
+  if (s.adv && !view) p.set("adv", "1");
+  if (s.adv && s.sql && !view) p.set("sql", s.sql);
   if (s.db) p.set("db", s.db);
-  const out = p.toString();
-  return out ? `?${out}` : "";
+  const qs = p.toString().replace(/%2C/g, ",").replace(/%3A/g, ":").replace(/%2F/g, "/"); // legal in a query; easier to read
+  return `${page ? `${page}/${pathId}` : "./"}${qs ? `?${qs}` : ""}`;
+}
+
+/** An old link (?q=&c=&r=&v=&al= at the root, #r=<cid>, #new) as the new URL, or null when it is not one. */
+export function upgradeLegacy(search, hash, defaults, recordStyle = "query") {
+  const p = new URLSearchParams(search);
+  const h = String(hash || "").replace(/^#/, "");
+  if (!["q", "c", "r", "v", "al"].some((k) => p.has(k)) && !h.startsWith("r=") && h !== "new") return null;
+  const c = p.get("c");
+  const v = h === "new" ? "almanac" : ["almanac", "about"].includes(p.get("v")) ? p.get("v") : "";
+  const s = {
+    q: p.get("q") || "", r: h.startsWith("r=") ? decodeURIComponent(h.slice(2)) : p.get("r") || "", v,
+    c: c === null ? [...defaults] : c.split(",").filter(Boolean),
+    any: p.get("any") === "1", text: p.get("text") === "1", adv: p.get("adv") === "1", sql: p.get("sql") || "",
+    db: p.get("db") || "", al: p.get("al") ? p.get("al").split(",").filter(Boolean) : null,
+  };
+  if (s.r) s.v = "";
+  return writeState(s, defaults, recordStyle);
+}
+
+// ---------------------------------------------------------------------- small page helpers (pure, tested in node)
+/** A search for one author's name in the names column. */
+export const authorQuery = (name) => `author:"${String(name).replace(/["\s]+/g, " ").trim()}"`;
+
+const DIRECT = {
+  "out cites": "cites", "in cites": "cited by", "out mentions": "mentions", "in mentions": "mentioned by",
+  "out refs": "refers to", "in refs": "referred to by", "out bears_on": "bears on", "in bears_on": "borne on by",
+  "out same_as": "same work", "in same_as": "same work", "out formalizes": "formalizes", "in formalizes": "formalized by",
+  "out formalized_by": "formalized by", "in formalized_by": "formalizes", "out part_of": "part of", "in part_of": "has part",
+  "out member_of": "member of", "in member_of": "has member",
+};
+const nameKey = (n) => String(n).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const namesOf = (who) => String(who || "").replace(/\s+et al\.?$/, "").split(/\s*,\s*/).map(nameKey).filter((n) => n.length > 1);
+
+/** Why a record is in another's Related list: short chips and the full sentence for a tooltip.
+ * r: {via, w, ex: {title}?, direct: [[dir, rel], ...], who}; authors: the shown record's authors. */
+export function relatedReasons(r, authors = []) {
+  const chips = [], tip = [];
+  for (const [dir, rel] of r.direct || []) {
+    const label = DIRECT[`${dir} ${rel}`] || `${rel}${dir === "in" ? " (in)" : ""}`;
+    if (!chips.some((c) => c.label === label)) chips.push({ code: `${dir}-${rel}`, label });
+  }
+  if (chips.length) tip.push(`Also linked directly (seen from this record: ${chips.map((c) => c.label).join(", ")}).`);
+  const via = Number(r.via || 0);
+  if (via > 0) {
+    chips.push({ code: "co-cited", label: via > 1 ? `co-cited \u00d7${via}` : "co-cited" });
+    tip.push(`Cited or mentioned together with this record by ${via === 1 ? "one record" : `${via} records`}${r.ex?.title ? `, e.g. ${r.ex.title}` : ""}.`);
+  }
+  const mine = new Set(authors.map(nameKey).filter((n) => n.length > 1));
+  const shared = namesOf(r.who).filter((n) => mine.has(n));
+  if (shared.length) {
+    chips.push({ code: "same-author", label: "same author" });
+    tip.push(`Shares ${shared.length > 1 ? "authors" : "an author"} with this record.`);
+  }
+  if (r.w) tip.push(`Weight ${r.w}: the sum over shared citers of 1/ln(1 + their number of links).`);
+  return { chips, tip: tip.join(" ") };
 }

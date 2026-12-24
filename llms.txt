@@ -5,7 +5,7 @@
 ## Data
 
 - [unified_public.sqlite](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/resolve/main/unified_public.sqlite): the database this page reads (about 110-170 MB, read-only, 8 KiB pages; supports HTTP range requests)
-- [bootstrap.json](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/resolve/main/bootstrap.json): category rowid ranges, counts, build metadata
+- [bootstrap.json](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/resolve/main/bootstrap.json): category rowid ranges, counts, build metadata, newest and top records, `top_notes` (the project notes of the last week cited by the most people), `id_urls` (id scheme to URL prefix)
 - [Hugging Face dataset](https://huggingface.co/datasets/principia-math/collatz-knowledge-graph): the same records as per-source JSON lines / Parquet configs, with a dataset card
 - [unified_public.jsonl.gz](https://github.com/makmanalp/principia-coordinator/releases/download/index-latest/unified_public.jsonl.gz): the public snapshot the database is built from, one JSON record per line ([manifest](https://github.com/makmanalp/principia-coordinator/releases/download/index-latest/unified_public.manifest.json), [record schema](https://github.com/makmanalp/principia-coordinator/blob/main/docs/dataset/record.schema.json), [GitHub release index-latest](https://github.com/makmanalp/principia-coordinator/releases/tag/index-latest))
 - [The Farmhand's Almanac](https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml): Atom feed of new papers and notes
@@ -31,20 +31,19 @@ for row in db.execute("SELECT c.title, c.who, c.date, c.url FROM fts JOIN card c
 
 2. Stream the snapshot: `unified_public.jsonl.gz` has every public field of every record (ids, links, signals, extra), one JSON object per line. Use it when you want fields the database flattens, or no SQL.
 
-3. Link a view: every state of the page is in its query string, so a URL reproduces the exact view.
+3. Link a view: pages are paths and every option is in the query string (defaults left out, keys in a fixed order), so a URL reproduces the exact view. The hash is only for places within a page.
 
-| parameter | meaning |
-|---|---|
-| `q` | the query, in the syntax below |
-| `c` | ticked categories, comma-separated keys (absent: the default, `papers`; empty: none) |
-| `r` | the record shown, by its `cid` (e.g. `r=openalex:W2151214850`, `r=principia:note:n-00028f7308`) |
-| `v` | `almanac` or `about` |
-| `any=1` | match any word instead of all |
-| `text=1` | search the text even when the query is an identifier |
-| `adv=1`, `sql` | advanced mode open, with this SQL in the editor |
-| `db` | another database URL (testing) |
+| page | URL | parameters |
+|---|---|---|
+| home | `/` | |
+| search | `/search/?q=…` | `q` the query (syntax below); `in` ticked categories, comma-separated keys (absent: the default, `papers`; empty: none); `any=1` any word instead of all; `text=1` search the text even when the query is an identifier; `adv=1`, `sql` advanced mode open with this SQL |
+| record | `/record/?id=<cid>` | `id` the record's `cid` (e.g. `openalex:W2151214850`, `principia:note:n-00028f7308`); `q` words to highlight. `/record/<cid>` is read too |
+| Almanac | `/almanac/` | `show` the categories listed (absent: every category but `notes`) |
+| About | `/about/` | |
 
-Example: `https://farmhand.akmanalp.com/?q=author:Lagarias+survey&c=papers,notes`
+`db=<url>` (another database, testing) works on every page. Old links (`/?q=…&c=…`, `/?r=<cid>`, `/?v=almanac`, `#r=<cid>`) are rewritten to these in the browser.
+
+Example: `https://farmhand.akmanalp.com/search/?q=author:Lagarias+survey&in=papers,notes`
 
 ## Categories (card.cls)
 
@@ -72,7 +71,7 @@ Rowids are grouped by category, so a category filter is a rowid range (`bootstra
 `detail` (one row per record; the record page)
 - `rid`, `cid` (the permalink id, e.g. `openalex:W2151214850`, `principia:note:n-…`, `lean:fc:…`)
 - `body`: the public text: an abstract, a Lean docstring, a statement, or for a note its lead (at most 300 characters). Empty when the source's licence allows no text
-- `authors`, `ids` (doi, arxiv, openalex, zenodo), `tags`, `extra` (source-specific fields: module, line, repo, channel, venue, cited_by_count, ...), `signals` (tier, citation counts, PageRank variants, red flags), `fields` (quality, parent, stub, and the title or url as the snapshot gave them when the page shows a cleaned one), `external` (links whose target is not a record: `[rel, target]`). All JSON text.
+- `authors`, `ids` (doi, arxiv, openalex, zenodo), `tags`, `extra` (source-specific fields: module, line, repo, channel, venue, cited_by_count, ...), `signals` (tier, citation counts, PageRank variants, red flags), `fields` (quality, parent, stub, and the title or url as the snapshot gave them when the page shows a cleaned one), `external` (links whose target is not a record: `[rel, target, url]`, url "" when none follows from the id, e.g. a Principia part). All JSON text.
 
 `ids(value, scheme, rid)`: every identifier of a record, lower-cased: `cid`, `doi`, `arxiv`, `openalex`, `stacks`, `oeis`, `lean`, `principia`, ... Look a record up by any of them.
 

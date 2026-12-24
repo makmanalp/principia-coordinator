@@ -12,7 +12,8 @@ to WebAssembly runs in a Worker and reads one database file over HTTP range requ
 | `worker.js` | the read-only HTTP-range VFS (page cache, read-ahead, parallel reads of result rows) and the SQL |
 | `query.js` | the query language -> FTS5 (user text only inside quoted strings), filters, identifier keys, class filter as rowid ranges (folds like `litkit/textfold.canon`), URL state |
 | `llms.txt` | for agents: data URLs, schema, search syntax, URL parameters, tested example SQL. Keep it in step with `webindex.py` (`WEB_SCHEMA`) |
-| `config.js` | `DB_URL`; `?db=<url>` overrides it. `bootstrap.json` is read from the database's folder |
+| `config.js` | `DB_URL` (`?db=<url>` overrides it; `bootstrap.json` is read from the database's folder) and `RECORD_URL_STYLE` |
+| `search/`, `record/`, `almanac/`, `about/` | each page's `index.html`: a copy of `index.html` with `<base href="../">`, written by `python3 -I tools/farmhand_pages.py` (rerun after editing `index.html`; a test fails on a stale copy) |
 | `vendor/sqlite-wasm/` | official [`@sqlite.org/sqlite-wasm`](https://www.npmjs.com/package/@sqlite.org/sqlite-wasm) 3.55.0-build1 (Apache-2.0; SQLite public domain) |
 | `vendor/katex/` | [KaTeX](https://www.npmjs.com/package/katex) 0.19.1 (MIT): `katex.min.js`, `katex.min.css`, woff2 fonts (tarball integrity checked against the registry) |
 
@@ -20,11 +21,21 @@ The CSP allows inline style attributes only (`style-src-attr`), which KaTeX need
 
 `sql.js-httpvfs` was not used: no release since 2022.
 
+## URLs
+
+Pages are real paths (`/`, `/search/`, `/record/`, `/almanac/`, `/about/`), so a static host with no rewrites (GitHub
+Pages) answers each with HTTP 200; state is in the query string (`/search/?q=…&in=papers,notes`, `/record/?id=<cid>`,
+`/almanac/?show=…`), the hash only marks a place in a page. Navigation is `history.pushState`, links are relative to
+the site root (the `<base>`), so a mirror under a subpath works. Record links are written `record/?id=<cid>`; set
+`RECORD_URL_STYLE = "path"` for `record/<cid>` once the host rewrites `record/*` to `record/index.html` (both forms are
+always read). Old links (`/?q=…`, `#r=…`) are rewritten in the browser. The full list is in `llms.txt`.
+
 ## Data
 
 `./p lit index --export-web OUTDIR [--from-snapshot FILE]` (`principia/webindex.py`) writes `unified_public.sqlite`
 (~110-170 MB, 8 KiB pages, VACUUMed, one FTS5 index) and `bootstrap.json` (~22 kB: classes, newest, top by PageRank, build
-metadata, pages to prefetch) from the public snapshot and nothing else. Same snapshot, same bytes. Triage labels are dropped.
+metadata, the Almanac's most-cited notes of the week, the id-to-URL table, pages to prefetch) from the public snapshot and
+nothing else. Same snapshot, same bytes. Triage labels are dropped.
 Derived at build time: a link for every record that has none (note on Principia, Stacks Lean file on GitHub, repo path,
 DOI/arXiv/OpenAlex), corpus titles split into authors / title / venue, and the reason and weight of each related record.
 
@@ -32,7 +43,7 @@ DOI/arXiv/OpenAlex), corpus titles split into authors / title / venue, and the r
 
     ./p lit index --export-web /tmp/web
     python3 -I tools/range_server.py site --mount out=/tmp/web
-    # open http://127.0.0.1:8765/?db=/out/unified_public.sqlite
+    # open http://127.0.0.1:8765/?db=/out/unified_public.sqlite (or /search/?q=terras&db=...)
 
 (`python -m http.server` ignores Range headers and will not work.)
 
@@ -47,7 +58,7 @@ with the same headless shell (from the repo root; outside the macOS sandbox):
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         g = p.chromium.launch(executable_path=sys.argv[1]).new_page()
-        g.goto("http://farmhand.akmanalp.com/?q=Terras%20stopping%20time")
+        g.goto("http://farmhand.akmanalp.com/search/?q=Terras%20stopping%20time")
         g.wait_for_selector("body[data-done]", timeout=60000)
         g.screenshot(path=sys.argv[2])
     EOF

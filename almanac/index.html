@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<!-- Generated from site/index.html by tools/farmhand_pages.py: edit that file and rerun. -->
+<head>
+  <!-- Agents and scripts: this page is a static UI over a downloadable SQLite database. Read /llms.txt for how to query the data directly (schema, search syntax, example SQL); no API or scraping needed. -->
+  <meta charset="utf-8">
+  <base href="../">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src *; img-src 'self' data:; font-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; object-src 'none'; base-uri 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Farmhand searches the literature around the Collatz (3x+1) problem and the Principia Collatz project in your browser. Agents and scripts: read /llms.txt to query the downloadable SQLite database directly.">
+  <title>The Farmhand's Almanac · Farmhand</title>
+  <link rel="icon" href="data:,">
+  <link rel="alternate" type="text/plain" title="For agents: schema, search syntax and example SQL" href="llms.txt">
+  <link rel="alternate" type="application/atom+xml" title="The Farmhand's Almanac" href="https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="boot">
+  <header>
+    <div class="brand">
+      <h1><a href="./">Farmhand</a></h1>
+      <p class="sub">a Collatz literature index</p>
+    </div>
+    <nav aria-label="Pages">
+      <a href="./" data-view="home">Search</a>
+      <a href="almanac/" data-view="almanac">Almanac</a>
+      <a href="about/" data-view="about">About</a>
+    </nav>
+    <form id="form" role="search">
+      <input id="q" type="search" placeholder="Terras stopping time, author:Lagarias, a DOI or a Lean name" autocomplete="off" aria-label="Search">
+      <button>Search</button>
+      <details class="help">
+        <summary aria-label="Search syntax">Syntax</summary>
+        <div class="helpbox">
+          <table>
+            <tbody>
+              <tr><th scope="row"><code>stopping time</code></th><td>every word, stemmed and accent-folded</td></tr>
+              <tr><th scope="row"><code>"parity vector"</code></th><td>the words next to each other</td></tr>
+              <tr><th scope="row"><code>cycl*</code></th><td>a prefix</td></tr>
+              <tr><th scope="row"><code>Tao OR Krasikov</code></th><td>either word</td></tr>
+              <tr><th scope="row"><code>-lean</code>, <code>NOT lean</code></th><td>leave out</td></tr>
+              <tr><th scope="row"><code>title:</code> <code>author:</code> <code>text:</code></th><td>one column: title; authors, Lean names, ids and tags; abstract or statement</td></tr>
+              <tr><th scope="row"><code>year:1976</code>, <code>year:1970..1985</code>, <code>year:2020..</code></th><td>year or range</td></tr>
+              <tr><th scope="row"><code>source:corpus,fringe</code></th><td>sources (see a record's source chip)</td></tr>
+              <tr><th scope="row"><code>kind:preprint</code></th><td>kind or status: paper, preprint, note, lemma, refereed, ...</td></tr>
+              <tr><th scope="row"><code>10.4064/…</code>, <code>2103.04561</code>, <code>n-…</code></th><td>an id opens its record directly</td></tr>
+            </tbody>
+          </table>
+          <p>Maps fold: <code>3x+1</code>, <code>3n+1</code> and <code>3 x + 1</code> are the same word. The full reference is in <a href="llms.txt">llms.txt</a>.</p>
+        </div>
+      </details>
+      <button type="button" id="sqlbtn" class="ghost" aria-pressed="false" title="Show and edit the SQL this page sends">SQL</button>
+    </form>
+    <fieldset id="classes"><legend>Search in</legend></fieldset>
+    <section id="adv" class="adv" hidden aria-label="Advanced mode: SQL">
+      <label for="sql">The SQL for the current search. Edit it and run it against the same read-only database.</label>
+      <textarea id="sql" rows="6" spellcheck="false"></textarea>
+      <div class="advbar">
+        <button type="button" id="sqlrun">Run</button>
+        <button type="button" id="sqlreset" class="ghost">Back to the search's SQL</button>
+        <span class="quiet small">Read-only; at most 200 rows and 40 MB of reading a run. Tables: card, detail, ids, outl, inl, related, fts, meta (<a href="llms.txt">schema</a>). Ctrl+Enter runs.</span>
+      </div>
+      <div id="sqlout" aria-live="polite"></div>
+    </section>
+  </header>
+  <main id="main" aria-live="polite"><p class="quiet">Loading the index…</p></main>
+  <footer>
+    <p id="build"></p>
+    <p><span id="status"></span><span id="net"></span></p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

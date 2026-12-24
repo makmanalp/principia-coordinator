@@ -265,14 +265,28 @@ async function bodies({ rids }) {
   if (!rids.length) return {};
   await warm(rids, "detail");
   const marks = rids.map(() => "?").join(",");
-  return Object.fromEntries(rows(`SELECT rid, cid, substr(body, 1, 4000) AS body FROM detail WHERE rid IN (${marks})`, rids)
-    .map((r) => [r.rid, { cid: r.cid, body: r.body }]));
+  const out = Object.fromEntries(rows(`SELECT rid, cid, substr(body, 1, 4000) AS body, ids,
+      json_extract(signals, '$.cited_by_count') AS cited FROM detail WHERE rid IN (${marks})`, rids)
+    .map((r) => [r.rid, { cid: r.cid, body: r.body, ids: r.ids, cited: r.cited }]));
+  // the numbers beside a hit: mentions from other records (notes, parts, memos) and Related rows
+  for (const r of rows(`SELECT rid, count(*) AS n FROM inl WHERE rid IN (${marks}) AND rel = 'mentions' GROUP BY rid`, rids)) {
+    if (out[r.rid]) out[r.rid].mentions = r.n;
+  }
+  for (const r of rows(`SELECT rid, count(*) AS n FROM related WHERE rid IN (${marks}) GROUP BY rid`, rids)) {
+    if (out[r.rid]) out[r.rid].related = r.n;
+  }
+  return out;
 }
 
-function edgeGroups(table, rid, per = 8) {
+/** The record's links of one direction, grouped by relation; `direct` collects other -> [[dir, rel], ...] on the way. */
+function edgeGroups(table, rid, direct, per = 8) {
   const edges = rows(`SELECT rel, other FROM ${table} WHERE rid = ? LIMIT 2000`, [rid]);
   const groups = new Map();
-  for (const e of edges) (groups.get(e.rel) ?? groups.set(e.rel, []).get(e.rel)).push(e.other);
+  const dir = table === "inl" ? "in" : "out";
+  for (const e of edges) {
+    (groups.get(e.rel) ?? groups.set(e.rel, []).get(e.rel)).push(e.other);
+    (direct.get(e.other) ?? direct.set(e.other, []).get(e.other)).push([dir, e.rel]);
+  }
   return [...groups].map(([rel, others]) => ({ rel, total: others.length, others: others.slice(0, per) }));
 }
 
@@ -281,14 +295,15 @@ async function record({ cid }) {
   if (!hit) return null;
   const { rid } = hit;
   const detail = rows("SELECT * FROM detail WHERE rid = ?", [rid])[0];
-  const out = edgeGroups("outl", rid), into = edgeGroups("inl", rid);
+  const direct = new Map();
+  const out = edgeGroups("outl", rid, direct), into = edgeGroups("inl", rid, direct);
   const related = rows("SELECT other, w, via, ex FROM related WHERE rid = ? ORDER BY n", [rid]);
   await warm([rid, ...related.flatMap((r) => [r.other, r.ex]), ...[...out, ...into].flatMap((g) => g.others)]);
   const fill = (groups) => groups.map(({ rel, total, others }) => ({ rel, total, cards: cards(others) }));
   const byRid = new Map(cards([...new Set(related.flatMap((r) => [r.other, r.ex]))]).map((c) => [c.rid, c]));
   return {
     card: cards([rid])[0], detail, out: fill(out), in: fill(into),
-    related: related.filter((r) => byRid.has(r.other)).map((r) => ({ ...byRid.get(r.other), w: r.w, via: r.via, ex: byRid.get(r.ex) })),
+    related: related.filter((r) => byRid.has(r.other)).map((r) => ({ ...byRid.get(r.other), w: r.w, via: r.via, ex: byRid.get(r.ex), direct: direct.get(r.other) || [] })),
   };
 }
 

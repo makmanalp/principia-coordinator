@@ -3,8 +3,9 @@
 <head>
   <!-- Agents and scripts: this page is a static UI over a downloadable SQLite database. Read /llms.txt for how to query the data directly (schema, search syntax, example SQL); no API or scraping needed. -->
   <meta charset="utf-8">
+  <base href="./">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src *; img-src 'self' data:; font-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src *; img-src 'self' data:; font-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; object-src 'none'; base-uri 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Farmhand searches the literature around the Collatz (3x+1) problem and the Principia Collatz project in your browser. Agents and scripts: read /llms.txt to query the downloadable SQLite database directly.">
   <title>Farmhand: a Collatz literature index</title>
@@ -13,7 +14,7 @@
   <link rel="alternate" type="application/atom+xml" title="The Farmhand's Almanac" href="https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="boot">
   <header>
     <div class="brand">
       <h1><a href="./">Farmhand</a></h1>
@@ -21,8 +22,8 @@
     </div>
     <nav aria-label="Pages">
       <a href="./" data-view="home">Search</a>
-      <a href="?v=almanac" data-view="almanac">Almanac</a>
-      <a href="?v=about" data-view="about">About</a>
+      <a href="almanac/" data-view="almanac">Almanac</a>
+      <a href="about/" data-view="about">About</a>
     </nav>
     <form id="form" role="search">
       <input id="q" type="search" placeholder="Terras stopping time, author:Lagarias, a DOI or a Lean name" autocomplete="off" aria-label="Search">

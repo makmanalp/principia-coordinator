@@ -1,13 +1,14 @@
 // The page: state (all of it in the query string), routing and rendering. Record text goes in as text nodes or through
 // md.js (DOM only); only http(s) URLs become links.
-import { DB_URL } from "./config.js";
-import { highlightWords, readState, writeState } from "./query.js";
+import { DB_URL, RECORD_URL_STYLE } from "./config.js";
+import { authorQuery, highlightWords, locate, pageOf, readState, relatedReasons, upgradeLegacy, writeState } from "./query.js";
 import { render as rich, wordsRegex } from "./md.js";
 
 const FEED = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml";
 const PROJECT = "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5";
 const HF = "https://huggingface.co/datasets/principia-math/collatz-knowledge-graph";
 const REPO = "https://github.com/makmanalp/principia-coordinator";
+const KG = "https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3"; // the project's knowledge graph (principia/index_release.KG_URL)
 
 const main = document.getElementById("main");
 const input = document.getElementById("q");
@@ -51,7 +52,25 @@ function el(tag, attrs = {}, ...kids) {
   node.append(...kids.flat(Infinity).filter((x) => x !== null && x !== undefined && x !== false && x !== ""));
   return node;
 }
-const show = (...nodes) => { main.replaceChildren(...nodes.flat(Infinity).filter(Boolean)); };
+let toTop = false;
+/** Swap the page in one step. The old page stays (dimmed by .busy) while the next loads: wiping it to a one-line
+ * "Loading" first collapsed the page, so the scrollbar and footer jumped on every click. */
+const show = (...nodes) => {
+  main.replaceChildren(...nodes.flat(Infinity).filter(Boolean));
+  clearTimeout(busyTimer);
+  main.classList.remove("busy");
+  main.removeAttribute("aria-busy");
+  if (restoreY !== null) { scrollTo({ top: restoreY }); restoreY = null; toTop = false; }
+  else if (toTop) { toTop = false; if (scrollY > 0) scrollTo({ top: 0 }); }
+};
+let restoreY = null; // Back/Forward: where that page was scrolled to (history.state.y), applied once it is drawn
+/** The next page is on its way: dim the current one after a short delay (fast answers never flash). */
+let busyTimer = 0;
+function busy() {
+  main.setAttribute("aria-busy", "true");
+  clearTimeout(busyTimer);
+  busyTimer = setTimeout(() => main.getAttribute("aria-busy") && main.classList.add("busy"), 150);
+}
 const external = (href, label, cls) =>
   safeUrl(href) ? el("a", { href, target: "_blank", rel: "noopener noreferrer", class: cls }, label) : null;
 const done = () => { document.body.dataset.done = "1"; };
@@ -66,13 +85,27 @@ function when(s) {
 }
 
 // ---------------------------------------------------------------------- state <-> URL
+// The site root: every page is a copy of this shell whose <base> points there (tools/farmhand_pages.py). Pinned as an
+// absolute URL at start, so relative links keep resolving from the root after pushState moves to another page.
+const baseEl = document.querySelector("base");
+const ROOT = new URL(baseEl?.getAttribute("href") || "./", location.href);
+if (baseEl) baseEl.href = ROOT.href;
+const urlOf = (s) => new URL(writeState(s, defaults, RECORD_URL_STYLE), ROOT).href;
+const here = () => {
+  const { page, id } = locate(location.href.slice(ROOT.href.length));
+  return readState(page, location.search, defaults, id);
+};
 function go(patch, { replace = false } = {}) {
+  const page = (s) => `${s.r}|${s.v}|${s.q}`;
+  const before = page(state);
   state = { ...state, ...patch };
-  const url = location.pathname + writeState(state, defaults);
+  toTop = page(state) !== before;
+  history.replaceState({ y: scrollY }, "");
+  const url = urlOf(state);
   (replace ? history.replaceState : history.pushState).call(history, null, "", url);
   route();
 }
-const href = (patch) => location.pathname + writeState({ ...state, any: false, text: false, ...patch }, defaults);
+const href = (patch) => urlOf({ ...state, any: false, text: false, ...patch });
 function navLink(patch, label, cls) {
   return el("a", { href: href(patch), class: cls, onclick: (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
@@ -81,6 +114,18 @@ function navLink(patch, label, cls) {
   } }, label);
 }
 const recordPatch = (cid) => ({ r: cid, v: "" });
+/** One author's name as a search for it, in every category (a shareable link: c lists them all). */
+const authorLink = (name) => navLink({ q: authorQuery(name), r: "", v: "", c: boot.classes.map((x) => x.key) }, name, "author");
+/** "A, B, C et al." with each name a link. */
+function whoLinks(who) {
+  const s = String(who || "");
+  const etal = /\s+et al\.?$/.test(s);
+  const names = s.replace(/\s+et al\.?$/, "").split(/\s*,\s*/).filter(Boolean);
+  const out = [];
+  names.forEach((n, i) => out.push(i ? ", " : "", authorLink(n)));
+  if (etal) out.push(" et al.");
+  return out;
+}
 
 // ---------------------------------------------------------------------- attribute chips (shape + colour + word)
 const SOURCE = { corpus: "Collatz corpus", fringe: "Nearby literature", ccc: "ccchallenge", erd: "Erdős problems",
@@ -154,13 +199,31 @@ function card(c, { note, words } = {}) {
     go(recordPatch(cid));
   } }, rich(c.title || "(untitled)", { inline: true, words }));
   const snip = c.snip ? el("div", { class: "snip" }, rich(snippetOf(c.snip, words), { inline: true, words })) : null;
+  // the source link sits beside the title, small; enrich() adds the record's other ids (DOI, arXiv, OpenAlex) there
+  const tids = el("span", { class: "tids" }, safeUrl(c.url) ? external(c.url, linkLabel(c.url)) : null);
   return el("article", { class: "card", "data-rid": c.rid },
     chips(c),
     note ? el("span", { class: "tag" }, note) : null,
-    title,
-    c.who ? el("div", { class: "who" }, c.who) : null,
-    snip,
-    safeUrl(c.url) ? el("div", { class: "out" }, external(c.url, linkLabel(c.url))) : null);
+    el("div", { class: "tline" }, title, tids),
+    c.who ? el("div", { class: "who" }, whoLinks(c.who)) : null,
+    snip);
+}
+
+/** Small muted numbers for a hit; each one only when the database has it. */
+function numbers(g) {
+  const out = [];
+  if (g.cited) out.push(el("span", { title: `Cited by ${fmtN(g.cited)} works (OpenAlex count)` }, `cited ${fmtN(g.cited)}`));
+  if (g.mentions) out.push(el("span", { title: `Mentioned by ${fmtN(g.mentions)} records in the index (project notes, parts, memos)` }, `${fmtN(g.mentions)} ${g.mentions === 1 ? "mention" : "mentions"}`));
+  if (g.related) out.push(el("span", { title: `${g.related} related records (cited or mentioned together with this one)` }, `${g.related} related`));
+  return out.length ? el("span", { class: "nums" }, out) : null;
+}
+/** The record's DOI, arXiv and OpenAlex ids as links (from the build's id table), leaving out the one already shown. */
+function idAnchors(ids, except) {
+  const base = boot.id_urls || {};
+  return ["doi", "arxiv", "openalex"].flatMap((s) => (ids[s] || []).slice(0, 1).map((v) => {
+    const u = base[s] ? base[s] + encodeURI(v) : null;
+    return u && u !== except ? external(u, linkLabel(u)) : null;
+  })).filter(Boolean);
 }
 
 /** After the rows are shown: the fuller public text of each hit (for the snippet) and its permalink. */
@@ -173,11 +236,16 @@ async function enrich(rows, words, mine) {
     const node = main.querySelector(`article.card[data-rid="${c.rid}"]`);
     if (!node) continue;
     const body = got[c.rid]?.body;
-    if (got[c.rid]?.cid) {
+    const g = got[c.rid] || {};
+    if (g.cid) {
       const a = node.querySelector("a.title");
-      a.dataset.cid = got[c.rid].cid;
-      a.href = href(recordPatch(got[c.rid].cid));
+      a.dataset.cid = g.cid;
+      a.href = href(recordPatch(g.cid));
     }
+    node.querySelector(".tids")?.append(...idAnchors(json(g.ids, {}), c.url));
+    const nums = numbers(g);
+    const date = node.querySelector(".chips .date");
+    if (nums) date ? date.before(nums) : node.querySelector(".chips").append(nums);
     if (!body) continue;
     const snip = el("div", { class: "snip" }, rich(snippetOf(body, words), { inline: true, words }));
     const old = node.querySelector(".snip");
@@ -225,8 +293,12 @@ function checkboxes() {
 }
 function syncControls() {
   input.value = state.q;
+  document.body.classList.toggle("mini", Boolean(state.r || state.v));
+  document.getElementById("classes").inert = Boolean(state.r || state.v);
   for (const cb of document.querySelectorAll("#classes input")) cb.checked = state.c.includes(cb.value);
-  for (const n of document.querySelectorAll("#classes .n")) {
+  // a new search keeps the last counts (dimmed) until its own arrive: resetting them first made the row jump twice
+  if (state.q.trim() && !state.r && !state.v) { document.getElementById("classes").classList.add("stale"); }
+  else for (const n of document.querySelectorAll("#classes .n")) {
     const c = boot.classes.find((x) => x.key === n.dataset.key);
     n.textContent = fmtN(c.n);
     n.classList.remove("hits");
@@ -236,6 +308,7 @@ function syncControls() {
   document.getElementById("adv").hidden = !state.adv;
 }
 function showCounts(got) {
+  document.getElementById("classes").classList.remove("stale");
   for (const n of document.querySelectorAll("#classes .n")) {
     const c = boot.classes.find((x) => x.key === n.dataset.key);
     const hits = got[c.key] || 0;
@@ -292,7 +365,7 @@ function home() {
 async function doSearch(offset = 0) {
   const mine = ++current;
   const { q, any, text } = state;
-  if (!offset) show(el("p", { class: "quiet" }, "Searching\u2026"));
+  if (!offset) busy();
   await ready;
   const res = await call("search", { q, chosen: state.c, offset, text, any });
   if (mine !== current) return;
@@ -333,7 +406,7 @@ function row(c, extra) {
     go(recordPatch(await call("cidOf", { rid: c.rid })));
   } }, rich(c.title || "(untitled)", { inline: true }));
   return el("li", { class: "row" }, el("div", { class: "rhead" }, kindChip(c), a), el("div", { class: "rmeta" },
-    [c.who, c.date ? when(c.date) : null].filter(Boolean).join(", "), extra));
+    c.who ? whoLinks(c.who) : null, c.who && c.date ? ", " : null, c.date ? when(c.date) : null, extra));
 }
 
 function capped(list, render, more) {
@@ -347,13 +420,14 @@ function capped(list, render, more) {
   return [ul, btn];
 }
 
-function relatedWhy(r) {
-  const how = r.via > 1 ? `cited or mentioned together by ${r.via} records` : "cited or mentioned together by one record";
-  const ex = r.ex ? [", e.g. ", el("span", { class: "ex" }, r.ex.title || "")] : [];
+/** Why a related record is here: a strength meter and short reason chips; the full sentence (with an example of a record
+ * citing both) is the tooltip. */
+function relatedWhy(r, authors) {
+  const { chips: why, tip } = relatedReasons(r, authors);
   const pct = Math.max(4, Math.round((r.w / (r.top || r.w || 1)) * 100));
-  return el("span", { class: "why" },
-    el("span", { class: "meter", title: `weight ${r.w}: the sum over shared citers of 1/ln(1 + their number of links)` },
-      el("span", { style: null, "data-w": pct })), ` ${how}`, ...ex);
+  return el("span", { class: "why", title: tip, tabindex: "0", "aria-label": tip },
+    el("span", { class: "meter", "aria-hidden": "true" }, el("span", { "data-w": pct })),
+    why.map((c) => el("span", { class: `rchip r-${/^(in|out)-/.test(c.code) ? "link" : c.code}` }, c.label)));
 }
 
 function tabs(groups, rid) {
@@ -377,8 +451,15 @@ function tabs(groups, rid) {
   return [bar, panes];
 }
 
+/** The record in the project's knowledge graph, which holds the project notes (#node-<id>, its plain-hash encoding:
+ * "-" is written "-h"). Other kinds have no node there that follows from the record alone. */
+function networkLink(c, d) {
+  const m = c.source === "notes" && String(d.cid || "").match(/(n-[0-9a-f]{6,})$/);
+  return m ? external(`${KG}#node-${m[1].replace(/-/g, "-h")}`, "Network view") : null;
+}
+
 function idLinks(ids) {
-  const base = { doi: "https://doi.org/", arxiv: "https://arxiv.org/abs/", openalex: "https://openalex.org/", zenodo: "https://zenodo.org/records/" };
+  const base = boot.id_urls || {};
   return Object.entries(ids).flatMap(([s, vs]) => vs.map((v) => (base[s] ? external(base[s] + encodeURI(v), `${s}:${v}`) : el("span", {}, `${s}:${v}`))));
 }
 
@@ -400,7 +481,7 @@ function allFields(c, d) {
 
 async function doRecord() {
   const mine = ++current;
-  show(el("p", { class: "quiet" }, "Loading record\u2026"));
+  busy();
   await ready;
   const r = await call("record", { cid: state.r });
   if (mine !== current) return;
@@ -424,43 +505,90 @@ async function doRecord() {
       el("article", { class: "record" },
         chips(c),
         el("h2", {}, rich(c.title || "(untitled)", { inline: true })),
-        authors.length ? el("div", { class: "who" }, authors.join(", ")) : null,
+        authors.length ? el("div", { class: "who" }, authors.map((a, i) => [i ? ", " : "", authorLink(a)])) : null,
         venue ? el("div", { class: "quiet" }, venue) : null,
         c.flags ? el("div", { class: "flag" }, c.flags) : null,
         d.body ? el("div", { class: `body${isNote ? " lead" : ""}` }, rich(d.body, { words })) : el("p", { class: "quiet" },
           safeUrl(c.url) ? "No text is included for this record; its source has it." : "No text is included for this record."),
         isNote ? el("p", { class: "quiet small" }, "Farmhand shows only the first sentences of a note; the note itself lives on Principia.") : null,
         extra.module ? el("p", { class: "quiet" }, `${extra.repo ? `${extra.repo}: ` : ""}${extra.module}${extra.line ? `, line ${extra.line}` : ""}`) : null,
-        el("div", { class: "out" }, primary, ...idLinks(json(d.ids, {}))),
+        el("div", { class: "out" }, primary, ...idLinks(json(d.ids, {})), networkLink(c, d)),
         allFields(c, d),
         ext.length ? el("details", { class: "fields" }, el("summary", {}, `Links outside the index (${ext.length})`),
-          el("ul", {}, ext.map(([rel, t]) => el("li", {}, `${REL.out[rel] || rel}: ${t}`)))) : null),
+          el("ul", {}, ext.map(([rel, t, u]) => el("li", {}, `${REL.out[rel] || rel}: `, external(u, t) || t)))) : null),
       el("aside", { class: "links" },
         el("section", { class: "pane" }, el("h3", {}, "Links"), groups.length ? tabs(groups, c.rid) : el("p", { class: "quiet" }, "No links to other records.")),
         el("section", { class: "pane" }, el("h3", {}, `Related (${r.related.length})`),
-          el("p", { class: "quiet small" }, "Records cited or mentioned by the same records as this one, strongest first."),
-          r.related.length ? capped(r.related.map((x) => ({ ...x, top: r.related[0].w })), (x) => row(x, relatedWhy(x)))
+          el("p", { class: "quiet small" }, "Records cited or mentioned by the same records as this one, strongest first. Hover a reason for the details."),
+          r.related.length ? capped(r.related.map((x) => ({ ...x, top: r.related[0].w })), (x) => row(x, relatedWhy(x, authors)))
             : el("p", { class: "quiet" }, "None found.")))));
   for (const m of main.querySelectorAll(".meter > span")) m.style.width = `${m.dataset.w}%`;
   done();
 }
 
 // ---------------------------------------------------------------------- almanac
+/** The Almanac's categories: ?al=..., else papers only. The Almanac is about new papers (user, 24 Dec);
+ * notes, parts, statements and Lean declarations would swamp it and are one click away. */
+const ALMANAC_DEFAULT = ["papers"];
+const almanacOn = () => state.al ?? ALMANAC_DEFAULT.filter((k) => boot.classes.some((c) => c.key === k));
+
+function almanacFilters() {
+  const on = new Set(almanacOn());
+  return el("div", { class: "afilters", role: "group", "aria-label": "Show in the Almanac" },
+    boot.classes.map((c) => el("button", { type: "button", class: "achip", "aria-pressed": String(on.has(c.key)),
+      onclick: () => {
+        on.has(c.key) ? on.delete(c.key) : on.add(c.key);
+        const next = boot.classes.map((x) => x.key).filter((k) => on.has(k));
+        const dflt = boot.classes.map((x) => x.key).filter((k) => ALMANAC_DEFAULT.includes(k));
+        go({ al: next.join() === dflt.join() ? null : next }, { replace: true });
+      } }, c.label)));
+}
+
+/** Notes of the last week (or month) that the most records cite or mention; computed at build time (bootstrap). */
+function topNotes() {
+  const t = boot.top_notes;
+  if (!t?.cards?.length) return null;
+  const span = t.days === 7 ? "this week" : `in the last ${t.days} days`;
+  // A small, muted side box: the Almanac is about new papers; notes stay secondary (user, 24 Dec).
+  return el("aside", { class: "topnotes", "aria-label": "Most-cited project notes" },
+    el("h3", {}, `Most-cited notes ${span}`),
+    el("ol", { class: "tn" }, t.cards.slice(0, 5).map((c) => el("li", {},
+      el("a", { href: "#", title: `Cited or mentioned by ${fmtN(c.hits)} records from ${fmtN(c.people)} authors`,
+        onclick: async (e) => { e.preventDefault(); go(recordPatch(await call("cidOf", { rid: c.rid }))); } },
+        rich(c.title || "(untitled)", { inline: true })),
+      el("span", { class: "quiet" }, ` \u00b7 ${fmtN(c.people)} people`)))),
+    el("p", { class: "quiet small" }, "All notes: switch on Project notes above."));
+}
+
 async function doAlmanac(offset = 0, list = null) {
   const mine = ++current;
-  if (!offset) {
+  const chosen = almanacOn();
+  const onPage = !offset && main.querySelector(".almanac");
+  if (onPage) { // a filter changed: keep the page, swap the list when it arrives
+    busy();
+    const on = new Set(chosen); // update the chips in place, so the pressed one keeps keyboard focus
+    onPage.querySelectorAll(".achip").forEach((b, i) => b.setAttribute("aria-pressed", String(on.has(boot.classes[i].key))));
+    list = onPage.querySelector(".days");
+  } else if (!offset) {
     show(el("section", { class: "almanac" },
       el("h2", {}, "The Farmhand's Almanac"),
-      el("p", {}, "Everything dated in the index, newest first: papers, project notes, parts and repo files together. ",
-        "To follow new papers and notes in a feed reader, subscribe to the ",
-        external(FEED, "Atom feed"), ", which lists each new find once."),
-      list = el("div", { class: "days" }, el("p", { class: "quiet" }, "Loading\u2026"))));
+      el("p", {}, "New papers in the index, newest first. Notes, project parts, statements and Lean declarations are one click away below."),
+      el("p", { class: "quiet small" }, "The ", external(FEED, "Atom feed"), " carries everything, notes included, and lists each new find once."),
+      almanacFilters(),
+      el("div", { class: "abody" },
+        list = el("div", { class: "days" }, el("p", { class: "quiet" }, "Loading\u2026")),
+        topNotes())));
   }
   await ready;
   const until = `${(meta.built_at || boot.built_at || "9999").slice(0, 10)}~`;
-  const got = await call("almanac", { until, offset, limit: 50 });
+  const got = chosen.length ? await call("almanac", { until, offset, limit: 50, chosen }) : [];
   if (mine !== current) return;
-  if (!offset) list.replaceChildren();
+  if (!offset) {
+    list.replaceChildren(chosen.length ? "" : el("p", { class: "quiet" }, "Every category is off."));
+    clearTimeout(busyTimer);
+    main.classList.remove("busy");
+    main.removeAttribute("aria-busy");
+  }
   let day = list.lastElementChild?.dataset.day, ul = list.lastElementChild?.querySelector("ul");
   for (const c of got) {
     const d = c.date.slice(0, 10);
@@ -534,7 +662,7 @@ async function runSql() {
   const out = document.getElementById("sqlout");
   const text = sqlBox.value.trim();
   if (!text) return;
-  if (text !== state.sql) { state = { ...state, sql: text }; history.replaceState(null, "", location.pathname + writeState(state, defaults)); }
+  if (text !== state.sql) { state = { ...state, sql: text }; history.replaceState(history.state, "", urlOf(state)); }
   out.replaceChildren(el("p", { class: "quiet" }, "Running\u2026"));
   await ready;
   try {
@@ -567,13 +695,11 @@ function route() {
   p?.catch((e) => show(el("p", { class: "error" }, `Could not read the index: ${e.message}`)));
 }
 
-/** Old links: #r=<cid> and #new. */
-function upgradeHash() {
-  const h = location.hash.slice(1);
-  if (h.startsWith("r=")) state.r = decodeURIComponent(h.slice(2));
-  else if (h === "new") state.v = "almanac";
-  else return;
-  history.replaceState(null, "", location.pathname + writeState(state, defaults));
+/** Old links (?q=…&c=…&r=…&v=… at the root, #r=<cid>, #new) become the new URLs; shared links keep working. */
+function upgradeOld() {
+  if (pageOf(location.href.slice(ROOT.href.length))) return;
+  const next = upgradeLegacy(location.search, location.hash, defaults, RECORD_URL_STYLE);
+  if (next) history.replaceState(null, "", new URL(next, ROOT).href);
 }
 
 function footer() {
@@ -590,7 +716,7 @@ function footer() {
  * nightly replacement can't change pages under an open tab; fall back to the address as given. */
 async function start() {
   const first = new URLSearchParams(location.search);
-  const dbUrl = new URL(first.get("db") || DB_URL, location.href);
+  const dbUrl = new URL(first.get("db") || DB_URL, ROOT);
   const bootUrl = new URL("bootstrap.json", dbUrl);
   const load = async () => {
     const r = await fetch(bootUrl, { cache: "no-cache" });
@@ -601,8 +727,8 @@ async function start() {
   defaults = boot.classes.filter((c) => c.default).map((c) => c.key);
   meta = { version: boot.version, built_at: boot.built_at, release: boot.release, git_commit: boot.git_commit,
     git_short: (boot.git_commit || "").slice(0, 10), builder: boot.builder, records: boot.records };
-  state = readState(location.search, defaults);
-  upgradeHash();
+  upgradeOld();
+  state = here();
   checkboxes();
   footer();
   const open = async () => {
@@ -624,6 +750,7 @@ async function start() {
     document.getElementById("status").textContent = "Index ready. ";
   }, (e) => show(el("p", { class: "error" }, `Could not open the database: ${e.message}`)));
   route();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("boot")));
 }
 
 // ---------------------------------------------------------------------- controls
@@ -635,7 +762,7 @@ document.getElementById("sqlbtn").addEventListener("click", () => go({ adv: !sta
 document.getElementById("sqlrun").addEventListener("click", runSql);
 document.getElementById("sqlreset").addEventListener("click", () => {
   state = { ...state, sql: "" };
-  history.replaceState(null, "", location.pathname + writeState(state, defaults));
+  history.replaceState(history.state, "", urlOf(state));
   fillSql();
 });
 sqlBox.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) runSql(); });
@@ -647,5 +774,9 @@ for (const a of document.querySelectorAll("nav a[data-view]")) {
     go(v === "search" ? { v: "", r: "" } : { v: v === "home" ? "" : v, r: "", q: v === "home" ? "" : state.q });
   });
 }
-addEventListener("popstate", () => { state = readState(location.search, defaults); route(); });
+history.scrollRestoration = "manual";
+addEventListener("popstate", (e) => { restoreY = e.state?.y ?? 0; state = here(); route(); });
+// The small header (a record, the Almanac, About): using its search box goes to the search page, query kept, and the
+// header grows back to the full controls (a CSS transition on body.mini).
+input.addEventListener("focus", () => { if (document.body.classList.contains("mini")) go({ r: "", v: "" }); });
 start().catch((e) => show(el("p", { class: "error" }, `Could not load the index: ${e.message}`)));
