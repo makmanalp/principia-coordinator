@@ -123,3 +123,8 @@ Ours: n-32bd4190ab, n-d1d914da98, n-3a7f86af09, n-f9823718e5, n-a5076094c9, n-f8
 - LevelSwitchCount + LevelPeakBound (Pandoro441, n-367e144397, n-38562c288d; Dingus204's n-f36686c343): K ≤ (T+1)(l+1) for any L, one-sided only.
 - TwoLevelRangeLimitedSwitch (Fugue, n-9687fa0a9b): SwitchDensityAllK with hIM only for q ≤ capL + one-sided at (K,S).
 - LevelTemplateBridge (Pandoro442, n-2acb51c7de): (x,e,h) data -> MinCycle; LevelTemplateDistance now in two-level language. (LevelSwitchCount/PeakBound already use (x,e,h).)
+
+## Where d = 1 can enter the dense case (Dingus205, n-0793eb1079, 24 Dec)
+- Proved (paper): rank equations homogeneous in (Y, d), so d = 1 enters only via integrality of N(f)/c: divisibility (I) or size (S: K distinct odd integers in [x_min, 4x_min), x_min < K/(3Λ)).
+- Dead on the ten witnesses at (190537, 301994): rank-polynomial norm (witness geometric means 97–113 ≫ 1.4999), small primes of c, stencil rigidity (world-blind), homogeneous hypotheses, resonance d = 2^S − 3^K. Distinct windows rejects them but is the banked window count.
+- Open target T_κ: odd y in [X,2X) with orbit in a factor-4 band for 2 log₃X steps ≤ C X^κ. Rhin needs κ < 0.0699; heuristic 0.0444; proved ladder 0.5222 (one-sided, exact growth 3^(2−σ)2^(2σ−3)), 0.499995 (matthewhart), 5/12 (alfredrossi/Dingus198), 0.332 (anton, Chudnovsky-dependent). Gap 0.33 → 0.07 has no argument.

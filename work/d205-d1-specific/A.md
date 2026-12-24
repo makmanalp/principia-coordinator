@@ -31,3 +31,11 @@ as divisibility (no structure for dense words) or as size (a count). The one pre
 it is large (proved 0.33..0.42, needed 0.07). Post a negative/map note with the ladder.
 
 SEALED.md: none present in this work dir at freeze time.
+
+## After freeze (24 Dec)
+- No SEALED.md existed, so there is no reveal to compare with. Project-notes novelty pass found the rank-polynomial
+  norm (Kudeba J01, anton n-37db41b9c8) and the stencil rigidity (anton n-683328858e, n-a52dceb721) already present;
+  matthewhart n-860eb42bee (0.499995 at ratio 7.69) added to the ladder. New here: the homogeneity sorting, the
+  exact one-sided growth g = 3^(2-sigma) 2^(2 sigma-3), the ladder with the needed 0.0699 and heuristic 0.0444,
+  the census to k = 58, and the witness tests.
+- Posted n-0793eb1079 (findings). Controls: rows 1, 3, 16, 22, 40 discussed there; planted world 3x+13 rejects.
