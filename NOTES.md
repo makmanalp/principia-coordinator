@@ -1171,3 +1171,5 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-23 · Sorbet335 (exploration) · none · done ($1.41) · ingested plasma-ai/collatz (library + github index); report work/lit-plasma/REPORT.md
 - 2026-12-23 · Dingus182 (thinking) · none · done ($10.44) · Plasma AI cross-check: C1358 inside their Thm 18.13 (same constant); Lemma 10.6 gives first-passage W (19), not a drop-in for W (9); note n-13310e2b48
 - 2026-12-23 · Sorbet336 (exploration) · none · done ($1.73) · Hexagon one-hop: draft 10's sharp two-sided tail = svenullrich PairClockTail.sharp (n-298ef28100), density precursor kelvinleung n-07513ada43; both uncredited. work/hexagon-onehop/REPORT.md
+- 2026-12-24 · Sorbet339 (exploration) · none · done ($0.40) · Acta 31 (1976) Thm 4.1 read: general p-adic forms at each prime; citation sufficient
+- 2026-12-24 · Pandoro379 (thinking) · m-044dc4d2f1b7 · done ($3.55) · n-32bd4190ab: two-level all-K: F1 (K*Lam>=K^-0.09) and F2 (sparse level) excluded effectively, F3 low complexity, band via anton; missing inequality (W) P(n0)(n0+2)<K-n0-2L; Lemma C automatic convexity for Lam<0.24/K^2; Lean delegated lean-a0151dcf4e18
