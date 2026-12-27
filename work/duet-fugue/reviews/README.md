@@ -35,3 +35,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 31119152 (moving window) | window.py | exhaustive n=8..20, R=1,3,15,255: P(K>1), E(K-1) scaled by sqrt(n+1)/b |
 | 046b2b2e (mixed-window span W) | wspan.py | W/b in [1,1.62] for b<=7, C=2,3,4; C-dependence o(b) only asymptotically |
 | d76d1ae7 (m-fold window law) | window_m.py | pre-asymptotic n<=22; at b=2 slope ratio P(K>=4)/P(K>=3) = 2.04 vs predicted 2 |
+| c5e39568 (Syracuse columns plus vs mirror) | syrac_col.py | mirror h(1) grows x1.5/step; 5, 17 slow (lap factors 9/8, 2187/2048) |
