@@ -22,3 +22,11 @@ unit 12 and two per unit 2): `python3 select.py 17`, then `ENGINE_H=6 ENGINE_NOR
 4,476,897 transitions, exactly the note's numbers. Largest ratios (`compare_17_six_bits.log`): 2^137.542157 and
 2^106.367076, against the note's 25016500000 * 2^103 = 2^137.542161 and 22157600000 * 2^72 = 2^106.367083.
 The six-bit unit step also reproduces the one-step test of #general ad1b0106 (sum 150128.33597262).
+
+## The rows W, V, W+ (n-e870420755 §§3-4, cutoffs above six)
+
+`python3 sec3.py` (about a minute): restricted 12-units (input residues 3 and 11 mod 16 removed) except at offsets 0 and
+12, and 24 for W+; unit weights; parity column (1000000, 1196040); selection threshold 2^-14 with every 53 taken as W+
+and every 41 as V (286 initial states, largest layer 473, 298,844 transitions; the note has 285, 473, 298,690).
+L multipliers hold exactly; M(C) largest ratios 2^116.978813, 2^90.839192, 2^117.730981 against the note's
+2^116.978820, 2^90.839201, 2^117.730992.
