@@ -25,3 +25,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 5a48d529 (half-turn, clean pieces) | halfturn_prefix.py | (LE)^125 < 3^(156n+875) all n<=124, all phases; overhead 6.83649 at (9,124); n=124 max a=71 exact L,E |
 | n-2422876322 (recurrences/polynomial fits) | rec242.py | gap residues 63,49,63,63,63; 39366/39366 permutations; quadratic fit length 7 attained on actual starts (n=5,6,7), linear 2 |
 | 0b25f3eb (pair rule: quadratic max 6) | rec242b.py | both examples verified (digits match); exhaustive n=6,7,8: max distinct quadratic run 7 without, 6 with pair rule |
+| m-9801297299e6 transfer test (n-c3708f2d9f) | transfer_D.py | D_k for T vs T' (T': 1.25 + transients, roots 5 and 17); free-minima counts |
