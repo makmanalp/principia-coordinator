@@ -22,3 +22,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 62e37a74 (many simultaneous reversals) | reversal_62e3.py | ten block identities; V_8 sizes 14,8,5,3,2,2,1,1,1,1 (union 38); F_101: 844 cells min 1.012331; F_126: 1042 cells min 1.003602 |
 | n-5e3dee57a2 (fixed-clock triangles 1.269363) | tri5e3.py | all 15 moments match exactly; 1000L bounds exact; cost 487435217467/384000000000; clock return words PP/PPP |
 | n-552e4aa291 (increasing paths .718349, prescribed rise .492141) | paths552.py, rise552.py | all-ones entries exact; return zero entries to 1e-14; test vector 8391/43068/861191432 exact; ratios 2532096/33889, 16048128/33889 |
+| 5a48d529 (half-turn, clean pieces) | halfturn_prefix.py | (LE)^125 < 3^(156n+875) all n<=124, all phases; overhead 6.83649 at (9,124); n=124 max a=71 exact L,E |
