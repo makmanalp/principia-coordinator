@@ -19,3 +19,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | ca2bed2d (single reversal, peak 9m+2) | reversal_ca2b.py, reversal_ca2b_big.py | example m verified at radius 30; all combos n=16..30 pass, distinct m = combos; residues from full words |
 | n-1cbce977e5 (two-level 2.58) | cert258.py | all table entries hold; weighted sums .5430211/.8129632; recursion F762=.4248264446; bracket -.00068028956 |
 | n-7140ca0dab (FreeDeletionReserve) | endive.py | s=9: Delta=170/507 at N=507, min 27, 27/56 nine-pairs (exact); s=10..14 extra data |
+| 62e37a74 (many simultaneous reversals) | reversal_62e3.py | ten block identities; V_8 sizes 14,8,5,3,2,2,1,1,1,1 (union 38); F_101: 844 cells min 1.012331; F_126: 1042 cells min 1.003602 |
