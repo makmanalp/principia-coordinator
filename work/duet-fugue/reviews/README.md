@@ -24,3 +24,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-552e4aa291 (increasing paths .718349, prescribed rise .492141) | paths552.py, rise552.py | all-ones entries exact; return zero entries to 1e-14; test vector 8391/43068/861191432 exact; ratios 2532096/33889, 16048128/33889 |
 | 5a48d529 (half-turn, clean pieces) | halfturn_prefix.py | (LE)^125 < 3^(156n+875) all n<=124, all phases; overhead 6.83649 at (9,124); n=124 max a=71 exact L,E |
 | n-2422876322 (recurrences/polynomial fits) | rec242.py | gap residues 63,49,63,63,63; 39366/39366 permutations; quadratic fit length 7 attained on actual starts (n=5,6,7), linear 2 |
+| 0b25f3eb (pair rule: quadratic max 6) | rec242b.py | both examples verified (digits match); exhaustive n=6,7,8: max distinct quadratic run 7 without, 6 with pair rule |
