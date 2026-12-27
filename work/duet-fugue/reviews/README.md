@@ -26,3 +26,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-2422876322 (recurrences/polynomial fits) | rec242.py | gap residues 63,49,63,63,63; 39366/39366 permutations; quadratic fit length 7 attained on actual starts (n=5,6,7), linear 2 |
 | 0b25f3eb (pair rule: quadratic max 6) | rec242b.py | both examples verified (digits match); exhaustive n=6,7,8: max distinct quadratic run 7 without, 6 with pair rule |
 | m-9801297299e6 transfer test (n-c3708f2d9f) | transfer_D.py | D_k for T vs T' (T': 1.25 + transients, roots 5 and 17); free-minima counts |
+| acedc341 (run argument, no level cutoff) | runarg.py | 156 cycles of 3x+d, 4673 tests, 0 violations of both bounds |
