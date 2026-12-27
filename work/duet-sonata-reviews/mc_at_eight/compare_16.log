@@ -1,0 +1,8 @@
+T_53(1) done in 128s; child lookups direct/omitted/missing copies: [1005930, 584131, 26752]
+T_53(1): max 2^142.898, min positive 2^122.898, zero entries 241410 of 367872
+T_53(v): max ratio = 2^133.050347 = 1.035514 * 2^133 ; log3 = 83.94542 ; 103s ; lookups [1005930, 584131, 26752]
+T_41(v): max ratio = 2^102.932713 = 1.908862 * 2^102 ; log3 = 64.94331 ; 85s ; lookups [777662, 450649, 20672]
+return 53: note's multiplier 17790200000 * 2^99 = 2^133.050364 (log3 83.9456) ; mine 2^133.050347 ; mine <= note's: True
+return 41: note's multiplier 32794200000 * 2^68 = 2^102.932722 (log3 64.9435) ; mine 2^102.932713 ; mine <= note's: True
+Phi per date, 53-return: 0.5485968 (note: < .548775)
+Phi per date, 41-return: 0.5487732 (note: < .548775)
