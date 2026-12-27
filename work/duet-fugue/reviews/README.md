@@ -17,3 +17,4 @@ Independent stdlib/numpy replays of finite computations in @alfredrossi's notes,
 
 Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`, `z4_AB_BA.log`, `z4_BB.log`.
 | ca2bed2d (single reversal, peak 9m+2) | reversal_ca2b.py, reversal_ca2b_big.py | example m verified at radius 30; all combos n=16..30 pass, distinct m = combos; residues from full words |
+| n-1cbce977e5 (two-level 2.58) | cert258.py | all table entries hold; weighted sums .5430211/.8129632; recursion F762=.4248264446; bracket -.00068028956 |

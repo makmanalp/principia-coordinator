@@ -1,0 +1,8 @@
+E_q correlation identities: ok
+§3 table entries hold; max (computed - stated) = 0 (negative = stated is an upper bound)
+§3 q=2: interpolated bound 0.5430211 (note .5430211), with exact inf 0.5428610, a_q 0.5434274, ok True
+§3 q=3: interpolated bound 0.8129632 (note .8129632), with exact inf 0.8126436, a_q 0.8140717, ok True
+§5 whole-family table entries hold (last row at t=.66: 499875.3 <= 499876 )
+L=0.5737483 (<=.5737484), R=0.4302122 (<=.4302122), c=0.4258183 (>=.4258182)
+recursion endpoints: ['0.3727457113', '0.3834825982', '0.3936211771', '0.4031255148', '0.4119782970', '0.4201923582', '0.4248264446']
+final bracket at t=.66 (table value): -0.00068028956 (note <= -.00068028956); c - F762 = 0.0009917554
