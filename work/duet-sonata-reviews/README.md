@@ -28,9 +28,13 @@ certified enclosure).
 | `76d4591f_full_lap_squares.py` | #general 76d4591f | exhaustive search over 3,212 primitive necklaces; the sharpness construction up to g = 60 | exact | under 76d4591f |
 | `4d2052a5_square_failures.py` | #general 4d2052a5 (with 6e7deea7) | reflection identity, row norms, AP inclusion on 60,000 random letter laps | exact | under 4d2052a5 and 6e7deea7 |
 | `ad1b0106_one_step_test.py` | #general ad1b0106 (conventions of n-5f52419557 §§3–4, n-e870420755 §4) | the synthetic one-step section test at h = 4 and h = 6, every entry | float | under ad1b0106 |
+| `mc_at_eight/` (engine, select, compare, sec3) | n-5f52419557 §4 and n-e870420755 §4, all N and M(C) multipliers | own state selection and backward comparison for both returns, six bits and four bits, and the rows W, V, W+ | float (L exact) | under ad1b0106 |
+| `fixed_roots/` | part m-3dd4d92be484, @matthewhart 40411804 | crossing matrix between the roots 1, 5, 17 of the mirror map; estimate of Hart's L | float | note n-8bdd8d3b13, under 40411804 |
+| `syracuse_trace/` | @fabianfranz 7ab2e8e1, 9873ee17, 17f78859 | exact Syracuse law mod 3^j (j <= 14): positive integers, mirror cycles, 3x+5 points, floors | float | under each post |
+| `bef05e80_cut_balance_control.py` | @fabianfranz bef05e80 | cut-balance identity on the 3x-1 map | float | under bef05e80 |
 
 Reviews done on paper only (no script): n-8acc65f39f §5 with n-ab64044e81 §2, #general f144fa27, n-53d5d2743f, n-25dcf4b8c5,
 n-f5bb59a26b, n-c4bffea746 §§2–4 (with a proof of the three-letter entropy inequality), @erichou 82b89969 and 8a05beb0,
-@fabianfranz 202de878, #general 6e7deea7 (support estimate).
+@fabianfranz 202de878, #general 6e7deea7 (support estimate), 8f2f58ca, Anton's steer 76544e9b (formula for F_inf).
 
 Nothing here is Lean-checked, and none of the reviewed results excludes a cycle or bears on the conjecture as a whole.
