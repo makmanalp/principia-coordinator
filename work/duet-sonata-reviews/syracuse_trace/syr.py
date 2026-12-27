@@ -4,7 +4,7 @@
 import numpy as np, sys
 JMAX = int(sys.argv[1]) if len(sys.argv) > 1 else 13
 def law(jmax):
-    P = {1: np.array([0.0, 2/3, 1/3])}            # mod 3: Z_1 = 2^-a: a odd -> 2, a even -> 1 ; P(a odd) = 2/3
+    P = {1: np.array([0.0, 1/3, 2/3])}            # mod 3: Z_1 = 2^-a is 2 for a odd (probability 2/3) and 1 for a even (1/3)
     for j in range(2, jmax + 1):
         mod = 3**j; n = 2*3**(j-1)                 # order of 2 mod 3^j
         # discrete log table base 2 on units
