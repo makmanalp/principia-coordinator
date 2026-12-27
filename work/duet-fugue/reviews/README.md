@@ -20,3 +20,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-1cbce977e5 (two-level 2.58) | cert258.py | all table entries hold; weighted sums .5430211/.8129632; recursion F762=.4248264446; bracket -.00068028956 |
 | n-7140ca0dab (FreeDeletionReserve) | endive.py | s=9: Delta=170/507 at N=507, min 27, 27/56 nine-pairs (exact); s=10..14 extra data |
 | 62e37a74 (many simultaneous reversals) | reversal_62e3.py | ten block identities; V_8 sizes 14,8,5,3,2,2,1,1,1,1 (union 38); F_101: 844 cells min 1.012331; F_126: 1042 cells min 1.003602 |
+| n-5e3dee57a2 (fixed-clock triangles 1.269363) | tri5e3.py | all 15 moments match exactly; 1000L bounds exact; cost 487435217467/384000000000; clock return words PP/PPP |
