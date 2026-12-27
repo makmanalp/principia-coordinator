@@ -1,0 +1,4 @@
+tables 20s TC0..2 [438 376 316] TA1 [285 225 173] TA2 [438 376 316]
+children 4s
+L clocks 359 max k 22317 at (d,r)= (157, 6) log3N/n=0.153208 883s
+S clocks 306 max k 19067 at (d,r)= (157, 6) log3N/n=0.153568 720s

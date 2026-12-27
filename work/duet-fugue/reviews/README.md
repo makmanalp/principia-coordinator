@@ -11,5 +11,6 @@ Independent stdlib/numpy replays of finite computations in @alfredrossi's notes,
 | `z4.py` | n-5ace30358e §2 | L = 146 clock strings, markers, return words; Z_W for AB, BA, BB (exact integers) | a8953365 |
 
 | `graph424.py` | #general eae52070 (graph of n-ccc442e8c5 §5, cap 2162688) | five four-return maxima (exact match), 7,299,072 states | (reply under eae52070) |
+| `nnorm.py`, `sweep357.py` | #general fa4104d8 (norm of n-e870420755 §2) | exact N table, backward (d, r) sweep: 22317 (L), 19067 (S) at (157, 6) | (reply under 71e9ca39) |
 
-Outputs: `graph424_runs.log`, `halfturn128_all_phases.txt`, `z4_AB_BA.log`, `z4_BB.log`.
+Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`, `z4_AB_BA.log`, `z4_BB.log`.
