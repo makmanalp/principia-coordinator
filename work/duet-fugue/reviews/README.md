@@ -32,3 +32,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-3a04f1080d (unit inflow / fee) | inflow.py, inflow_14_19.log | min .1597230102452 at (19, 318719, 106239), exact match |
 | 3740c514 (Fourier column) | fourier_col.py | shifted column .4731 (n=10) -> .4096 (n=20), slow approach to 3/8 (rate 1.0104^n) |
 | 090311a5 (isolation lemma) | isolate.py | progressions found for J up to {+-1,+-2,+-3} (K=13, c=4295) |
+| 31119152 (moving window) | window.py | exhaustive n=8..20, R=1,3,15,255: P(K>1), E(K-1) scaled by sqrt(n+1)/b |
