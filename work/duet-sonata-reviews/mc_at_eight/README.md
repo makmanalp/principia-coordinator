@@ -13,3 +13,12 @@ numpy required. About 30 s for the selection and 6 minutes for the comparison.
   17790200000 * 2^99 = 2^133.050364 and 32794200000 * 2^68 = 2^102.932722.
 
 Floating point throughout: this confirms the values, it is not a certified enclosure.
+
+## Six bits (n-5f52419557 §4, the N multipliers)
+
+Same engine with `ENGINE_H=6 ENGINE_NORM=binary` (sections on six low bits, three binary elimination stages per
+unit 12 and two per unit 2): `python3 select.py 17`, then `ENGINE_H=6 ENGINE_NORM=binary python3 compare.py 17`
+(about 25 minutes). The selection at threshold 2^-17 gives 2316 initial states, largest layer 3072 and
+4,476,897 transitions, exactly the note's numbers. Largest ratios (`compare_17_six_bits.log`): 2^137.542157 and
+2^106.367076, against the note's 25016500000 * 2^103 = 2^137.542161 and 22157600000 * 2^72 = 2^106.367083.
+The six-bit unit step also reproduces the one-step test of #general ad1b0106 (sum 150128.33597262).

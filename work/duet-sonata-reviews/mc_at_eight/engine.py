@@ -3,7 +3,8 @@
 import itertools, math, sys, time, pickle
 from fractions import Fraction as Fr
 import numpy as np
-H = 4; MOD = 1 << H
+import os
+H = int(os.environ.get('ENGINE_H', '4')); MOD = 1 << H; NORM = os.environ.get('ENGINE_NORM', 'quotient')
 VERT = [(k & 1, (k >> 1) & 1, (k >> 2) & 1) for k in range(8)]
 ROWS = {1: "66044 66583 66497 66370 66351 65973 65080 66079 65888", 3: "65939 66705 66626 66465 66127 66058 65065 65982 65903",
         5: "65868 66625 66742 66380 65855 66264 65290 65973 65870", 7: "66342 66934 67128 66681 65767 66480 66190 65634 65669",
@@ -96,6 +97,16 @@ def child_grid(y, nxt, mult, stats):
 def mnorm(fine, s):
     n = 1 << s
     A = fine.reshape(n, MOD, n, MOD).transpose(1, 3, 0, 2)          # [P, Q, hi, hj]
+    if NORM == 'binary':
+        m = n
+        while m > 1:
+            h2 = m//2
+            x = A[:, :, :h2, :h2]; y = A[:, :, h2:m, :h2]; z = A[:, :, :h2, h2:m]; t = A[:, :, h2:m, h2:m]
+            mx = np.maximum(np.maximum(x, y), np.maximum(z, t)); safe = np.where(mx > 0, mx, 1.0)
+            x, y, z, t = x/safe, y/safe, z/safe, t/safe
+            A = safe*((x*x + y*y + z*z + t*t)**2 + 4*(x*y + z*t)**2 + 4*(x*z + y*t)**2 + 4*(x*t + y*z)**2)**0.25
+            A = np.where(mx > 0, A, 0.0); m = h2
+        return A[:, :, 0, 0]
     mx = A.max(axis=(2, 3)); safe = np.where(mx > 0, mx, 1.0)
     B = A / safe[:, :, None, None]
     for p in (2, 1, 2, 2):

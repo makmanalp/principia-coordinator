@@ -1,0 +1,6 @@
+T_53(1) done in 525s; child lookups direct/omitted/missing copies: [1636823, 889605, 25168]
+T_53(1): max 2^152.303, min positive 2^130.124, zero entries 8172499 of 9486336
+T_53(v): max ratio = 2^137.542157 = 1.456148 * 2^137 ; log3 = 86.77944 ; 492s ; lookups [1636823, 889605, 25168]
+T_41(v): max ratio = 2^106.367076 = 1.289737 * 2^106 ; log3 = 67.11015 ; 368s ; lookups [1264932, 685537, 19448]
+return 53: note's multiplier 25016500000 * 2^103 = 2^137.542161 (log3 86.7795) ; mine 2^137.542157 ; mine <= note's: True
+return 41: note's multiplier 22157600000 * 2^72 = 2^106.367083 (log3 67.1102) ; mine 2^106.367076 ; mine <= note's: True
