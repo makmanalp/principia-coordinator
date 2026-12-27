@@ -32,3 +32,7 @@ where they were run.
 | n0d4.py | n-0d4ce3ade3 (1294b256) | 2.6105 charge table (16 charges, 8 kappa) |
 | sec4.py | n-d0d2c9847e (311b2419) | §4 state machine (232 states, 419 transitions) |
 | n951.py | n-9510e3e286 (2d117596) | shorter-window ratios and §§3-4 margins |
+| mirror214.py | m-f3191c395625 (0aa85e27) | mirror (2;1,4) row: least witness B'=134, 64% failure |
+| xi725.py | n-7abd742dfe pp. 25-27 (44806dc9) | the 725 comparisons and Part XI constants |
+| anton_turn.py | Anton de6fd161 (38f434ec) | 56-word turn census, five-row template, weights |
+| alive.py | Anton a0748df7 (8d2570aa) | Alive_0 survivors, A0 ratios k=10..25, mirror |
