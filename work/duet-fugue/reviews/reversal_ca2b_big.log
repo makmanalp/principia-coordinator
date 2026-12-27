@@ -1,0 +1,6 @@
+n 60 slope ranges ok; no AA after start: True free right/left 10 8 claimed each >= 6
+n 200 slope ranges ok; no AA after start: True free right/left 34 32 claimed each >= 26
+n 400 slope ranges ok; no AA after start: True free right/left 68 66 claimed each >= 55
+n 40 random 40 combos: {'ok'} distinct 40
+n 50 random 40 combos: {'ok'} distinct 40
+n 64 random 40 combos: {'ok'} distinct 40

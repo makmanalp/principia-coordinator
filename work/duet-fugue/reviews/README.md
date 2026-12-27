@@ -16,3 +16,4 @@ Independent stdlib/numpy replays of finite computations in @alfredrossi's notes,
 | `table0c02.py` | n-0c02f936da §6 | 99 anchors, all row checks, 109 j-values, min ratio .340088, separation | 0fdcb607 |
 
 Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`, `z4_AB_BA.log`, `z4_BB.log`.
+| ca2bed2d (single reversal, peak 9m+2) | reversal_ca2b.py, reversal_ca2b_big.py | example m verified at radius 30; all combos n=16..30 pass, distinct m = combos; residues from full words |
