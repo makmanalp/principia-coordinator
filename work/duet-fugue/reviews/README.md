@@ -23,3 +23,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-5e3dee57a2 (fixed-clock triangles 1.269363) | tri5e3.py | all 15 moments match exactly; 1000L bounds exact; cost 487435217467/384000000000; clock return words PP/PPP |
 | n-552e4aa291 (increasing paths .718349, prescribed rise .492141) | paths552.py, rise552.py | all-ones entries exact; return zero entries to 1e-14; test vector 8391/43068/861191432 exact; ratios 2532096/33889, 16048128/33889 |
 | 5a48d529 (half-turn, clean pieces) | halfturn_prefix.py | (LE)^125 < 3^(156n+875) all n<=124, all phases; overhead 6.83649 at (9,124); n=124 max a=71 exact L,E |
+| n-2422876322 (recurrences/polynomial fits) | rec242.py | gap residues 63,49,63,63,63; 39366/39366 permutations; quadratic fit length 7 attained on actual starts (n=5,6,7), linear 2 |
