@@ -29,3 +29,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | acedc341 (run argument, no level cutoff) | runarg.py | 156 cycles of 3x+d, 4673 tests, 0 violations of both bounds |
 | n-a0132365e1 (one-arrow control) | onearrow.py | U(589)=1046: C^U-C^T = 1/131*[L>=11] exactly for 6<=L<=j<=14; d_{s,j}(N) identical (64787 values) |
 | 47d89e0f (Syracuse law mod 3^n) | syrac.py | 7h_2 = (0,8,16,0,11,4,0,2,22) exact; min h_3 on units 1598/9709 |
+| n-3a04f1080d (unit inflow / fee) | inflow.py, inflow_14_19.log | min .1597230102452 at (19, 318719, 106239), exact match |
