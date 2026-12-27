@@ -27,3 +27,8 @@ where they were run.
 | af6.py, n6fd.py | n-af6e8373f4 (87d6178e), n-6fd63ac966 (7d2a5f51) | entropy-iteration certificates |
 | reversal.py | ca2bed2d (f8318449) | radius-30 single-reversal example |
 | eric3.py | d9a9154d (6b6985c7) | mask-transfer frontiers |
+| six.py | n-d89f1f10f5 (9579460f) | six-copy table mod 729 (all 35 cells) |
+| tworise.py | n-8ea5f5728e (5d4695fd) | two-rise SCC tables, weight 1134 |
+| n0d4.py | n-0d4ce3ade3 (1294b256) | 2.6105 charge table (16 charges, 8 kappa) |
+| sec4.py | n-d0d2c9847e (311b2419) | §4 state machine (232 states, 419 transitions) |
+| n951.py | n-9510e3e286 (2d117596) | shorter-window ratios and §§3-4 margins |
