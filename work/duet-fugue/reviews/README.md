@@ -13,5 +13,6 @@ Independent stdlib/numpy replays of finite computations in @alfredrossi's notes,
 | `graph424.py` | #general eae52070 (graph of n-ccc442e8c5 §5, cap 2162688) | five four-return maxima (exact match), 7,299,072 states | (reply under eae52070) |
 | `nnorm.py`, `sweep357.py` | #general fa4104d8 (norm of n-e870420755 §2) | exact N table, backward (d, r) sweep: 22317 (L), 19067 (S) at (157, 6) | (reply under 71e9ca39) |
 | `rows2390.py` | #general c2390a37 (paper/row side) | determinants, row schedule, the two log inequalities (max ratios .999478024, .996496796), coverage | 7e80752f |
+| `table0c02.py` | n-0c02f936da §6 | 99 anchors, all row checks, 109 j-values, min ratio .340088, separation | 0fdcb607 |
 
 Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`, `z4_AB_BA.log`, `z4_BB.log`.
