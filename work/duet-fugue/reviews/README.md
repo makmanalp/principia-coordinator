@@ -10,4 +10,6 @@ Independent stdlib/numpy replays of finite computations in @alfredrossi's notes,
 | `energy4.py` | n-5ace30358e §4 | the nine packet energy maxima (exact match), float64 with ceil | 6ecb9aa2 |
 | `z4.py` | n-5ace30358e §2 | L = 146 clock strings, markers, return words; Z_W for AB, BA, BB (exact integers) | a8953365 |
 
-Outputs: `halfturn128_all_phases.txt`, `z4_AB_BA.log`, `z4_BB.log`.
+| `graph424.py` | #general eae52070 (graph of n-ccc442e8c5 §5, cap 2162688) | five four-return maxima (exact match), 7,299,072 states | (reply under eae52070) |
+
+Outputs: `graph424_runs.log`, `halfturn128_all_phases.txt`, `z4_AB_BA.log`, `z4_BB.log`.

@@ -1,0 +1,10 @@
+states 7299072 built 3s
+LSLS edges 1330 max 3584882295525 e 852 log3/j=0.423959 below 3^{.424j}: True exact: True 436s
+states 7299072 built 3s
+SLSL edges 1330 max 3582076220210 e 852 log3/j=0.423958 below 3^{.424j}: True exact: True 453s
+states 7299072 built 3s
+SSLS edges 1277 max 4929334139915 e 816 log3/j=0.423995 below 3^{.424j}: True exact: True 418s
+states 7299072 built 3s
+LSSL edges 1330 max 3567619232830 e 852 log3/j=0.423955 below 3^{.424j}: True exact: True 448s
+states 7299072 built 3s
+SLSS edges 1277 max 4929480017010 e 816 log3/j=0.423995 below 3^{.424j}: True exact: True 424s
