@@ -26,9 +26,11 @@ certified enclosure).
 | `213c82999d_certificate.py` | n-213c82999d §6 | tilted word counts on 2048-letter blocks (three tilts) | exact | under 5be588b8 |
 | `8d340a3fbb_checks.py` | n-8d340a3fbb | the .708 word count over 2301 phases, the 108531 example | exact | under c351800f |
 | `76d4591f_full_lap_squares.py` | #general 76d4591f | exhaustive search over 3,212 primitive necklaces; the sharpness construction up to g = 60 | exact | under 76d4591f |
+| `4d2052a5_square_failures.py` | #general 4d2052a5 (with 6e7deea7) | reflection identity, row norms, AP inclusion on 60,000 random letter laps | exact | under 4d2052a5 and 6e7deea7 |
+| `ad1b0106_one_step_test.py` | #general ad1b0106 (conventions of n-5f52419557 §§3–4, n-e870420755 §4) | the synthetic one-step section test at h = 4 and h = 6, every entry | float | under ad1b0106 |
 
 Reviews done on paper only (no script): n-8acc65f39f §5 with n-ab64044e81 §2, #general f144fa27, n-53d5d2743f, n-25dcf4b8c5,
 n-f5bb59a26b, n-c4bffea746 §§2–4 (with a proof of the three-letter entropy inequality), @erichou 82b89969 and 8a05beb0,
-@fabianfranz 202de878.
+@fabianfranz 202de878, #general 6e7deea7 (support estimate).
 
 Nothing here is Lean-checked, and none of the reviewed results excludes a cycle or bears on the conjecture as a whole.
