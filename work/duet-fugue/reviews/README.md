@@ -80,3 +80,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-f0b4357d35 (parity matches at 256 rank shifts) | paper | .9982864>.9982; rho .953/.989; M^(1/k); (4) .994001; losses K^.9965, K^.9975 |
 | 3b4dffcc (replay parameters for n-f0b4357d35 sec. 5) | alt3b4.py | 1,080 lists; 17,280 alternating sums zero; distinct residues in other columns |
 | 2720e630 (ArithmeticHarmonic landed) | Lean read | hosted, 0 sorry; DimityHarmonic = Anton a0748df7 target -> both steps |
+| n-e193c58744 (rises and falls; profile bound .05291) | inline | all ten constants reproduce; (5)-(8) from (3) |
