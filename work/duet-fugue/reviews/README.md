@@ -97,3 +97,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 6c80b625 (jtsonis restricted dynamics, 3 files) | Lean read + inline | hosted, 0 sorry; tribonacci/2=.91964; pole .54369; gwRoot gap; mass 47/40 |
 | b6c7d218 / n-7c8b334cff (time-cut rank on a whole cycle) | paper | components 2p(a)-p(2a); M^2<=Nt, M^2<=2Nj; (6); constants 1.05172, 1.03855 |
 | b9e3f79d (odd departures in matched square) | paper + inline | M1^2 <= cKs; constants 1.2262386, .9732662 = old x rho^(1/3) |
+| 042d45b6 / n-09f5ee3c96 (one integer histogram, k=19) | f09f.py | away total .96519; thresholded .08364; t=144 |
