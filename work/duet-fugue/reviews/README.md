@@ -94,3 +94,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 85464721 (Sven CarryWindow landed) | Lean read + inline | hosted, 0 sorry; carry in [0, 3^J 2^(l-J) - 2^l] on 65,508 tiles; symmetric under 3x-1 |
 | dbb9e2c1 / n-1a8b021361 (incoming mean certificate) | c1a8.py | 4A(1)-3 = 5.28432710635670335775743735695404948; 1/D = 28.82825934280910081660612; Spitzer == direct DP n<=60 |
 | 75218ca0 / n-e13f9f82aa (equal denominators, opposite parity ranks) | ce13.py | both table rows exact: 69/35/385/886/879; 3817/1943/513/48400/48387; min floors 91,733,859 / 87,857,351 |
+| 6c80b625 (jtsonis restricted dynamics, 3 files) | Lean read + inline | hosted, 0 sorry; tribonacci/2=.91964; pole .54369; gwRoot gap; mass 47/40 |
