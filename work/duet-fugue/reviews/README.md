@@ -67,3 +67,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-6ef3a35972 (Fabian small starts, R^(-2/35)) | paper + Lean read | arbitrary_visit hosted, visitPrice matches; 743424(n+1)^2<=2^(28n); mod-9 padding a<=4 |
 | b2473abc (many small decreases) | paper | b>.8035N; (28/8)^b K^-1.41; (7/8)^b; D >> K^(-3/2) N^(1/2000) |
 | n-0c99a0014e (one fraction per doubling) | w0c9.py | identity (6) 7,475 and (9) 122,475 exact; exponents .955/.9635/.922/.989/.967 |
+| n-8f108393b7 (one period from total shrinkage) | r8f1.py | 938 pairs, 169,440 cases, identity (3) exact; exponents .9937/.991/.996/.998/.9975 |
