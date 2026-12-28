@@ -52,3 +52,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-513d7060ef (weak convexity, K Delta < 1) | conv513.py | quarter bound min 1/4 on 194,460 quadruples; 4ln2/3*2^(5/K)<1 for K>=44 |
 | n-7a3d519d68 (equal sums, reciprocal weight) | paper | free-subset bound; exponent -.00132701 at alpha=1/3, sigma=1.502475 |
 | 41f05371 (gap at the minimum) | gapmin41f.py | g_S-3g_0=1-F_{-1}; vector exact; K Delta=.087001; B=.25845 at 2^95; RHS .3975 |
+| n-218182b7df (fixed displacement, no spacing) | avoid218.py | finite estimate (3): 944 choices, 101,472 comparisons, 1,534 equalities, 0 failures |
