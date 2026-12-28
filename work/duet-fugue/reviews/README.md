@@ -37,3 +37,8 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | d76d1ae7 (m-fold window law) | window_m.py | pre-asymptotic n<=22; at b=2 slope ratio P(K>=4)/P(K>=3) = 2.04 vs predicted 2 |
 | c5e39568 (Syracuse columns plus vs mirror) | syrac_col.py | mirror h(1) grows x1.5/step; 5, 17 slow (lap factors 9/8, 2187/2048) |
 | 8a03c133 (first-crossing record) | firstcross.py | q=186,m=11: 96/0/175; q=101,m=12: 59/0/99 exact; unit floors 10.13, 5.34 |
+| 65dc4fd7 (threshold excess forks) | paper | 0 <= f(a+b)-f(a)-f(b) <= min(a,b,2ab/t) case by case; gate = min(t,c) |
+| a0748df7 (Anton target, mirror step) | paper | mirror minima 5,17 give A'_0 >= 5/4 forever; target needs zero permanent fee mass |
+| n-68dd418ab1 (rank scale) | paper | bounded top rank for foreign cycles; U-matching upper; affine rank qm+c |
+| 0e025175 / n-326bdc9e79 / n-212a44b22e (mixed differences) | paper | constants 3456E^8, 720E^6, 774432E^6, 288(PE)^3 all recomputed |
+| n-34c671c1ba (equal sums, rational scarcity) | eqsum34c.py | 27-orbit sums exact; profiles 7/57/81; 427752 sums; one collision X0+8X5=X2+4X6=46483 |
