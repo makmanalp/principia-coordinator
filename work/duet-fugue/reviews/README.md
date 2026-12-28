@@ -45,3 +45,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 76cc3a31 (minimum bound, E >= min(K,286733)) | paper | 179.17<180, 143.3<144, J<1.00569; exact threshold ratio .999986 at 286732 |
 | 2c4309a9 / n-0d4231673b / 47772c9b (peak, slope, growing successes) | paper | box with 2/3 spare; 85E drift, 4E^2-E; eta bookkeeping; 129-orbit example exact |
 | n-22fce9cab6 (sharp gaps on aligned paths) | gaps22f.py | examples exact n<=1024, rates sharp to O(1); 774432 < 775000 |
+| n-585ed2a794 (integer control, K=78670) | ctrl585.py | all 8 table values exact; 1,258,720 forward + inverse genuine steps; sign argument |
