@@ -50,3 +50,5 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-2ee1f44b42 (two returns, 753,110,839,881) | ret2ee.py | reduction (a,b,u,v) exact; Delta=2.18838e-19; E<9.639e-25; mE<.2914 |
 | 06c08e68 (six starts, E1 <= 16 E2^2) | paper | signed-Mersenne H1<=8H2; alpha=511/600; 16*4984^2=397,444,096; 313 and 97 examples exact |
 | n-513d7060ef (weak convexity, K Delta < 1) | conv513.py | quarter bound min 1/4 on 194,460 quadruples; 4ln2/3*2^(5/K)<1 for K>=44 |
+| n-7a3d519d68 (equal sums, reciprocal weight) | paper | free-subset bound; exponent -.00132701 at alpha=1/3, sigma=1.502475 |
+| 41f05371 (gap at the minimum) | gapmin41f.py | g_S-3g_0=1-F_{-1}; vector exact; K Delta=.087001; B=.25845 at 2^95; RHS .3975 |
