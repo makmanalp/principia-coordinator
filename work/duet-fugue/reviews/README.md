@@ -78,3 +78,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 6f3f5d4d / n-c6899fb7c5 sec. 1 (Kakeya construction through g=254) | inline | p254>.050014, p255<.049820; exponent <= .9499886 for g<=254 |
 | fc016304 (IntegralBlockCodes.theoremE_iff landed) | Lean read | hosted, 0 sorry; statement matches; witnesses T^j n, 0, -1 |
 | n-f0b4357d35 (parity matches at 256 rank shifts) | paper | .9982864>.9982; rho .953/.989; M^(1/k); (4) .994001; losses K^.9965, K^.9975 |
+| 3b4dffcc (replay parameters for n-f0b4357d35 sec. 5) | alt3b4.py | 1,080 lists; 17,280 alternating sums zero; distinct residues in other columns |
