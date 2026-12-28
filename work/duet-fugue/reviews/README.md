@@ -72,3 +72,5 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-52bcd949f2 (visits above K^2 from shrinkage) | c52b.py | 261,632 splits ok; certificates exact; budget .9793707875 vs .99951149875 |
 | n-841392faeb (disjoint valleys, triangles on one clock) | v841.py | 130,816 pairs, 325,888 rows exact; exponents .997/.998001/.968001 |
 | a62b8918 (jtsonis BohmSontacchiMod5, Mod3Tower) | Lean read + inline | hosted, 0 sorry; G(4q+3)/G(4q+2) coincidences replayed q<=31 |
+| a8f0fc45 (status of weakly convex chain for queue item 3) | summary | refereed pieces with reply ids; open: K Delta -> 0 fast, one period many cycles, triangle chains |
+| 920475be (separate cutoff per weight, K^-1.472) | paper | .218346<.219; K^.9432 support; level count K^.9996/s; 2 sqrt(nB) integral |
