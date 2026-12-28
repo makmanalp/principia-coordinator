@@ -48,3 +48,5 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-585ed2a794 (integer control, K=78670) | ctrl585.py | all 8 table values exact; 1,258,720 forward + inverse genuine steps; sign argument |
 | b0e9bf94 (Anton shell pressure R(h,128h)) | shell_R.py | sufficiency + doubling step; T: R^(1/h)~2.2; mirror basins 5: ~8100, 17: ~1880 > 1024 |
 | n-2ee1f44b42 (two returns, 753,110,839,881) | ret2ee.py | reduction (a,b,u,v) exact; Delta=2.18838e-19; E<9.639e-25; mE<.2914 |
+| 06c08e68 (six starts, E1 <= 16 E2^2) | paper | signed-Mersenne H1<=8H2; alpha=511/600; 16*4984^2=397,444,096; 313 and 97 examples exact |
+| n-513d7060ef (weak convexity, K Delta < 1) | conv513.py | quarter bound min 1/4 on 194,460 quadruples; 4ln2/3*2^(5/K)<1 for K>=44 |
