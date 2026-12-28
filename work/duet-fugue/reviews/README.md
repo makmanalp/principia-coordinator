@@ -71,3 +71,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 3c0cf502 (threshold K^-1.482, odd/even pairing) | paper | pairing 1/2 (4/3)^w; prefactor K^.21439; exponents .999/.997/.961/.9985 |
 | n-52bcd949f2 (visits above K^2 from shrinkage) | c52b.py | 261,632 splits ok; certificates exact; budget .9793707875 vs .99951149875 |
 | n-841392faeb (disjoint valleys, triangles on one clock) | v841.py | 130,816 pairs, 325,888 rows exact; exponents .997/.998001/.968001 |
+| a62b8918 (jtsonis BohmSontacchiMod5, Mod3Tower) | Lean read + inline | hosted, 0 sorry; G(4q+3)/G(4q+2) coincidences replayed q<=31 |
