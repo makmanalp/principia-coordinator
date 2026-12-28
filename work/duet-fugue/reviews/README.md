@@ -86,3 +86,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | a8a002d3 / n-b04dccc4f8 secs. 2-5 (separate columns, requested) | paper | nested chains; pieces <= R; combining rule n 2^O(sqrt log n); random signs <= M/4; 3M/(8R) |
 | 66abb7ad / n-2743a00462 secs. 1-3 (six images, exponent 49/97) | paper | identity (1); BSG n rho^-5; Ruzsa n rho^-11; Plunnecke n rho^-71; n^(97/49) |
 | 6abbbdcb (separate peaks at explicit scales) | paper | running-minimum telescoping; .0059627 < .0061; c_m = 4e-9 128^(1-m) |
+| n-64c4eec698 (distinct parity blocks; relations lift) | c64c.py | modular count 37,721 tests ok; constants .2095894/.41709/.1847689; count K^.999 |
