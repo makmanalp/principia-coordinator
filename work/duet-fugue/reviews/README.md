@@ -81,3 +81,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 3b4dffcc (replay parameters for n-f0b4357d35 sec. 5) | alt3b4.py | 1,080 lists; 17,280 alternating sums zero; distinct residues in other columns |
 | 2720e630 (ArithmeticHarmonic landed) | Lean read | hosted, 0 sorry; DimityHarmonic = Anton a0748df7 target -> both steps |
 | n-e193c58744 (rises and falls; profile bound .05291) | inline | all ten constants reproduce; (5)-(8) from (3) |
+| 3d212149 / n-e26d9e7511 sec. 5 (P6 of ATG map, precision costs) | paper | two-error bound 1+d/q >= .1556 M/R; construction rank-one blocks, ||L0||_F <= sqrt(M)/2 |
