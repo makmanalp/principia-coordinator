@@ -82,3 +82,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 2720e630 (ArithmeticHarmonic landed) | Lean read | hosted, 0 sorry; DimityHarmonic = Anton a0748df7 target -> both steps |
 | n-e193c58744 (rises and falls; profile bound .05291) | inline | all ten constants reproduce; (5)-(8) from (3) |
 | 3d212149 / n-e26d9e7511 sec. 5 (P6 of ATG map, precision costs) | paper | two-error bound 1+d/q >= .1556 M/R; construction rank-one blocks, ||L0||_F <= sqrt(M)/2 |
+| a8a002d3 (n-e26d9e7511 sec. 3 prefix count, requested) | paper | E D_l <= (b+1)F K^.0003; all-frequent rows K^.999000384; M >= 2^k K^.0000886 |
