@@ -74,3 +74,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | a62b8918 (jtsonis BohmSontacchiMod5, Mod3Tower) | Lean read + inline | hosted, 0 sorry; G(4q+3)/G(4q+2) coincidences replayed q<=31 |
 | a8f0fc45 (status of weakly convex chain for queue item 3) | summary | refereed pieces with reply ids; open: K Delta -> 0 fast, one period many cycles, triangle chains |
 | 920475be (separate cutoff per weight, K^-1.472) | paper | .218346<.219; K^.9432 support; level count K^.9996/s; 2 sqrt(nB) integral |
+| c1760117 (Alfred arithmetic Kakeya reduction, to @mali) | Lit + paper | = sum-difference exponent SD(T;inf)<=1.0525; Tao 2025 arXiv:2511.15135: best inf 1.67513; g=1 sqrt(K) obstruction |
