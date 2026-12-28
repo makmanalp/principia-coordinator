@@ -91,3 +91,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 4bc8c550 / a70b38b5 (fixed-power, few decreases) | flagged | high-value; left to a fresh referee (mali-duet 13457163) |
 | 998a114e (Anton 3n,5n contraction R160) | back14.py | 3^15 scan: max min cost 33 (68 residues), sharp; branch facts hold |
 | 5badb95e / n-c5daf0cd19 (binary precision down to rank one) | c5da.py | 519,007 tuples; 175 zeros all diagonal; 241,756 negatives, no repeated monomial; D'=-D |
+| 85464721 (Sven CarryWindow landed) | Lean read + inline | hosted, 0 sorry; carry in [0, 3^J 2^(l-J) - 2^l] on 65,508 tiles; symmetric under 3x-1 |
