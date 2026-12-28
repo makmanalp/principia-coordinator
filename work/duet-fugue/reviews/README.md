@@ -84,3 +84,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 3d212149 / n-e26d9e7511 sec. 5 (P6 of ATG map, precision costs) | paper | two-error bound 1+d/q >= .1556 M/R; construction rank-one blocks, ||L0||_F <= sqrt(M)/2 |
 | a8a002d3 (n-e26d9e7511 sec. 3 prefix count, requested) | paper | E D_l <= (b+1)F K^.0003; all-frequent rows K^.999000384; M >= 2^k K^.0000886 |
 | a8a002d3 / n-b04dccc4f8 secs. 2-5 (separate columns, requested) | paper | nested chains; pieces <= R; combining rule n 2^O(sqrt log n); random signs <= M/4; 3M/(8R) |
+| 66abb7ad / n-2743a00462 secs. 1-3 (six images, exponent 49/97) | paper | identity (1); BSG n rho^-5; Ruzsa n rho^-11; Plunnecke n rho^-71; n^(97/49) |
