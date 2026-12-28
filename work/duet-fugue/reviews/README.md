@@ -55,3 +55,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-218182b7df (fixed displacement, no spacing) | avoid218.py | finite estimate (3): 944 choices, 101,472 comparisons, 1,534 equalities, 0 failures |
 | n-b36b1be466 (second moment, weak convexity) | paper | (4) loss 23.1<24; (5) 6144; (3) 24576; case split delta^(3/10)K^(1/10); K^.029 |
 | 732ac23f + 17dcfbb2 (rational counterexample to (3); K Delta -> 0) | rat4165.py | (41,65) lap exact; 24*sum < D; identity (2) to 6.6e-19; 12288, 49152 |
+| n-07615ac28e (log rate for K Delta) | cover076.py | covering check 146,101 / 9,741 / 0 exact; budget .99006 < .991 |
