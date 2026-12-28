@@ -46,3 +46,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 2c4309a9 / n-0d4231673b / 47772c9b (peak, slope, growing successes) | paper | box with 2/3 spare; 85E drift, 4E^2-E; eta bookkeeping; 129-orbit example exact |
 | n-22fce9cab6 (sharp gaps on aligned paths) | gaps22f.py | examples exact n<=1024, rates sharp to O(1); 774432 < 775000 |
 | n-585ed2a794 (integer control, K=78670) | ctrl585.py | all 8 table values exact; 1,258,720 forward + inverse genuine steps; sign argument |
+| b0e9bf94 (Anton shell pressure R(h,128h)) | shell_R.py | sufficiency + doubling step; T: R^(1/h)~2.2; mirror basins 5: ~8100, 17: ~1880 > 1024 |
