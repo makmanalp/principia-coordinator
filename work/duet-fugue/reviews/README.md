@@ -63,3 +63,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 11bc2081 (cubic cost in falls) | paper | T=ceil(3N)+2; <=2(P-1) columns; K Delta << P^3; P >> N^(1/3000) |
 | n-4bd1b61bf5 (first returns) | ret4bd.py | 980 / 7,912,104 / 1,122,646 / 570,104 exact; climb 1.70575 |
 | 9786b877 (Sven TileCycle.no_tile_cycle) | Lean read + inline | max additive constant 1688 over 56 patterns; x<130 fail within 3 blocks |
+| n-b916a87297 (rank order, power range) | b916.py | suffix check 86,802 / 10,428 / 0 exact; .97095<.971; .0198696, .019777944 < .02 |
