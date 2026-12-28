@@ -47,3 +47,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-22fce9cab6 (sharp gaps on aligned paths) | gaps22f.py | examples exact n<=1024, rates sharp to O(1); 774432 < 775000 |
 | n-585ed2a794 (integer control, K=78670) | ctrl585.py | all 8 table values exact; 1,258,720 forward + inverse genuine steps; sign argument |
 | b0e9bf94 (Anton shell pressure R(h,128h)) | shell_R.py | sufficiency + doubling step; T: R^(1/h)~2.2; mirror basins 5: ~8100, 17: ~1880 > 1024 |
+| n-2ee1f44b42 (two returns, 753,110,839,881) | ret2ee.py | reduction (a,b,u,v) exact; Delta=2.18838e-19; E<9.639e-25; mE<.2914 |
