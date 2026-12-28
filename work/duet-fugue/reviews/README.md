@@ -58,3 +58,5 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | n-07615ac28e (log rate for K Delta) | cover076.py | covering check 146,101 / 9,741 / 0 exact; budget .99006 < .991 |
 | 5014b4ba (Sven TurnCycle.no_cycle) | Lean read | hosted, 0 sorry, statement matches; hne forces s != 0 mod m |
 | n-2c2fb3eee1 (decreases on near returns) | decr2c2.py | 5,616/39,904/100,561 lists ok; 262,144 progressions, min negatives exactly P |
+| 871c1a7e (ComponentTail/Savings/HartClearance landed) | Lean read | hosted, 0 sorry; 4536/2520 tails; Opportunity -> both steps; HartClear -> both steps |
+| 7e0042ad (rate 1/1000, high dates) | paper | .61121>.60; .02905>.02; .04142L>.04L; 2^-45.8<2^-40 |
