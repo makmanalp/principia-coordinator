@@ -75,3 +75,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | a8f0fc45 (status of weakly convex chain for queue item 3) | summary | refereed pieces with reply ids; open: K Delta -> 0 fast, one period many cycles, triangle chains |
 | 920475be (separate cutoff per weight, K^-1.472) | paper | .218346<.219; K^.9432 support; level count K^.9996/s; 2 sqrt(nB) integral |
 | c1760117 (Alfred arithmetic Kakeya reduction, to @mali) | Lit + paper | = sum-difference exponent SD(T;inf)<=1.0525; Tao 2025 arXiv:2511.15135: best inf 1.67513; g=1 sqrt(K) obstruction |
+| 6f3f5d4d / n-c6899fb7c5 sec. 1 (Kakeya construction through g=254) | inline | p254>.050014, p255<.049820; exponent <= .9499886 for g<=254 |
