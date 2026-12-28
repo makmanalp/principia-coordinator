@@ -90,3 +90,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 113e2c87 (Sven TurnMixed, WindowTurn landed) | Lean read + inline | hosted, 0 sorry; no_unit53 consistent: 3,584 images, none adjacent; chain holds for 3x-1 too |
 | 4bc8c550 / a70b38b5 (fixed-power, few decreases) | flagged | high-value; left to a fresh referee (mali-duet 13457163) |
 | 998a114e (Anton 3n,5n contraction R160) | back14.py | 3^15 scan: max min cost 33 (68 residues), sharp; branch facts hold |
+| 5badb95e / n-c5daf0cd19 (binary precision down to rank one) | c5da.py | 519,007 tuples; 175 zeros all diagonal; 241,756 negatives, no repeated monomial; D'=-D |
