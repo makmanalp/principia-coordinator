@@ -65,3 +65,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 9786b877 (Sven TileCycle.no_tile_cycle) | Lean read + inline | max additive constant 1688 over 56 patterns; x<130 fail within 3 blocks |
 | n-b916a87297 (rank order, power range) | b916.py | suffix check 86,802 / 10,428 / 0 exact; .97095<.971; .0198696, .019777944 < .02 |
 | n-6ef3a35972 (Fabian small starts, R^(-2/35)) | paper + Lean read | arbitrary_visit hosted, visitPrice matches; 743424(n+1)^2<=2^(28n); mod-9 padding a<=4 |
+| b2473abc (many small decreases) | paper | b>.8035N; (28/8)^b K^-1.41; (7/8)^b; D >> K^(-3/2) N^(1/2000) |
