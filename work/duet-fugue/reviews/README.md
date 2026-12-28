@@ -96,3 +96,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 75218ca0 / n-e13f9f82aa (equal denominators, opposite parity ranks) | ce13.py | both table rows exact: 69/35/385/886/879; 3817/1943/513/48400/48387; min floors 91,733,859 / 87,857,351 |
 | 6c80b625 (jtsonis restricted dynamics, 3 files) | Lean read + inline | hosted, 0 sorry; tribonacci/2=.91964; pole .54369; gwRoot gap; mass 47/40 |
 | b6c7d218 / n-7c8b334cff (time-cut rank on a whole cycle) | paper | components 2p(a)-p(2a); M^2<=Nt, M^2<=2Nj; (6); constants 1.05172, 1.03855 |
+| b9e3f79d (odd departures in matched square) | paper + inline | M1^2 <= cKs; constants 1.2262386, .9732662 = old x rho^(1/3) |
