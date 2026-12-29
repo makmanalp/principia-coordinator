@@ -101,3 +101,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 82bcee65 item 1 / n-88f1715936 (complete gain winners, finite checks) | w88f.py, r88f.py | 50,388 starts; 2,652 survivors; 306 full winners; b=19 rival z=459,759 at 40 steps; proof not refereed |
 | 17eef757 / n-9e5f88eb87 sec. 8 tie | inline | 11,843,133,439 and 11,843,133,435 both reach 21,632,881,628 at clock 34 with 22 odd; secs. 1-7 not refereed |
 | 658149b4 (Matthew option B for m-02cb9237838c, 29 Dec) | inline | tiles avoid 00/010, 3/4 ones; (h,B) -> word injective L<=14; weights 7/8, insertions 1.5e-11 |
+| ec0f42d4 (Alfred: 3a-side terminal is the minimum, evaluator G) | cert_ec0.py | covering certificate replayed: uncovered counts 35,38,47,91,94,146,187,151,209,32,57,8,6,6,6,2,1,1,0 exact |
