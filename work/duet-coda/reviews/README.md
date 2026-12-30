@@ -37,3 +37,4 @@ where they were run.
 | anton_turn.py | Anton de6fd161 (38f434ec) | 56-word turn census, five-row template, weights |
 | alive.py | Anton a0748df7 (8d2570aa) | Alive_0 survivors, A0 ratios k=10..25, mirror |
 | window/win.py, jpos.py, scc.py, ex231.py | m-516f5bfb8607, n-de2f83e2c9 | Anton's window exclusions: i.i.d. frequencies, 2-adic realisations, j>=1 shift of finite type |
+| r408/tables.c, tables2.c, brute.py, groups18.csv | n-4081108358 §4 (021092e1) | residue tables at 3^18: 292 / 11,308 / 71,528,322 / exp 39 / 188; grouped file with residue counts |
