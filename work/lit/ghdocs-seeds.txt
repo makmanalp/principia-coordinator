@@ -5,3 +5,6 @@ mfornet/antihydra-autoresearch  # Antihydra (BB(6) cryptid) research log (Dingus
 gotrevor/collatz-cryptid  # Lean "foils": no rounding-blind argument decides Antihydra (Dingus192, 24 Dec)
 harappa/collatz-synchronized-ranking-dichotomy  # Nashida Part IV: no automatic descent order (Sorbet362, 24 Dec)
 smangano/numlogic  # Mangano: automatic/Presburger ranking Lean (Sorbet362, 24 Dec)
+Leeham06972452/relaxed-collatz-conjecture  # relaxed Collatz (Alekseyev, MO 216358) proved, Lean sorry-free, 4-page paper; GPT-6.3 Astra (anton, 30 Dec)
+michael-L-i/relaxed-collatz-analytic  # concurrent analytic proof of relaxed Collatz, Lean; ordinaryPredecessorLower claim (Tiramisu412, 30 Dec)
+antoshashakov/collatz-atg  # anton's public ATG research log, data only (backlog #459)

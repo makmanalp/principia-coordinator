@@ -365,3 +365,42 @@ def test_version_info_offline_falls_back_to_first_of_today(
 
     got = R.version_info(None, gh=boom)
     assert got["version"].endswith(R.today()) and got["release"] == f"index-{R.today()}"
+
+
+def _srcs(**n: int) -> dict[str, dict[str, int]]:
+    return {"sources": {k: {"records": v} for k, v in n.items()}}
+
+
+def test_check_shrink_names_source_and_honours_floor_and_allow() -> None:
+    old = _srcs(github=5376, tiny=40, arxiv=1000)
+    # the 30 Dec trial export: github 5376 -> 904
+    bad = R.check_shrink(_srcs(github=904, tiny=0, arxiv=950), old)
+    assert "github 5376 -> 904" in bad and "--allow-shrink github" in bad
+    assert "tiny" not in bad and "arxiv" not in bad  # floor / under 10%
+    assert R.check_shrink(_srcs(github=904, tiny=0, arxiv=950), old, ["github"]) == ""
+    assert R.check_shrink(_srcs(github=904), old, ["all"]) == ""
+    assert "arxiv 1000 -> 0" in R.check_shrink(_srcs(github=5376), old)  # vanished
+    assert R.check_shrink(_srcs(github=6000, arxiv=1000), old) == ""  # growth fine
+    assert R.check_shrink(_srcs(github=1), None) == ""  # first release
+
+
+def test_publish_refuses_shrink_and_uploads_with_allow(
+    repo: Path, tmp_path: Path
+) -> None:
+    start, _ = R.check_start(repo)
+    out = _out(tmp_path, **_srcs(github=904))
+    old = {"sha256": "old", **_srcs(github=5376)}
+    gh = FakeGh(existing=("index-latest",))
+    code, line = R.publish(out, "o/r", start, old, _sqlite(tmp_path), gh=gh, root=repo)
+    assert code == 1 and "github 5376 -> 904" in line and gh.calls == []
+    code, _ = R.publish(
+        out,
+        "o/r",
+        start,
+        old,
+        _sqlite(tmp_path),
+        gh=gh,
+        root=repo,
+        allow_shrink=["github"],
+    )
+    assert code == 0 and gh.calls

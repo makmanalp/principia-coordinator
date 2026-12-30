@@ -1,6 +1,6 @@
 #!/bin/bash
 # Publish the public snapshot of the unified index (#282) as a dated GitHub release `index-<YYYY-MM-DD>[.n]` plus the moving pointer `index-latest`.
-# usage: tools/publish_index.sh [out-dir]          (default: a temp dir; run after the nightly `./p lit index --build`)
+# usage: tools/publish_index.sh [out-dir] [--allow-shrink SOURCE ...]          (default: a temp dir; run after the nightly `./p lit index --build`)
 # Builds the export (deterministic: same index -> same bytes), compares its sha256 with the manifest of index-latest
 # and uploads only when it changed. A changed snapshot gets version <FORMAT>.<YYYY-MM-DD>[.n] and a NEW release
 # index-<YYYY-MM-DD>[.n] (tag created at the manifest's code_commit, never overwritten); then index-latest gets the
@@ -23,9 +23,18 @@
 # The manifest records code_commit (public main's HEAD at publish time) so the message can name what to pull.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# SHRINK GUARD (#593): refuses when a source lost more than 10% (and more than 50 records) vs index-latest's manifest;
+# --allow-shrink SOURCE (repeatable, or "all") says the drop is intended.
+OUTARG=""; ALLOW=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --allow-shrink) [ $# -ge 2 ] || { echo "publish_index: --allow-shrink needs a source"; exit 2; }; ALLOW+=(--allow-shrink "$2"); shift 2 ;;
+    *) OUTARG="$1"; shift ;;
+  esac
+done
 REPO="makmanalp/principia-coordinator"
 TAG="index-latest"
-OUT="${1:-$(mktemp -d)}"
+OUT="${OUTARG:-$(mktemp -d)}"
 MAN="$OUT/unified_public.manifest.json"
 IR="$ROOT/principia/index_release.py"
 mkdir -p "$OUT"
@@ -45,7 +54,7 @@ print(f"snapshot {m['version']}: {m['records']} records, {m['bytes'] / 1e6:.1f} 
 for s, v in m["sources"].items():
     print(f"  {s:10s} {v['records']:6d}")
 EOF
-python3 -I "$IR" publish "$OUT" "$REPO" "$START_HEAD" "$OUT/old.manifest.json"
+python3 -I "$IR" publish "$OUT" "$REPO" "$START_HEAD" "$OUT/old.manifest.json" ${ALLOW[@]+"${ALLOW[@]}"}
 # Hugging Face copy (#400): staged from this snapshot, uploaded with the version as commit message and tag; skipped when HF already has the
 # version. A failure here never fails the release (the line says why; rerun: python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json").
 (cd "$ROOT" && python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json") || echo "publish_index: hf upload did not finish (see above)"

@@ -1277,3 +1277,6 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-24 · Dingus208 (thinking) · none · done ($11.79) · n-4fae6b2fe9: pair-correlation form of U_kappa holds at Poisson level (X=2^19..2^30, slope 1.086) but gives only kappa=0.544; q-fold ladder kappa_q=0.0444+1/q, toggle lemma, Cauchy-Schwarz cap 0.5222; no bound proved beyond trivial; backlog #582
 - 2026-12-24 · Pandoro451 (thinking) · none · done ($11.86) · (short form finish)
 - 2026-12-24 · Sorbet365 (exploration) · none · done ($2.31) · tooling #553 #556 #551: slow-step lines, parse memo + corpus content sig, 2-worker digest sweep, one pacing table; branch 2ca178fa
+- 2026-12-30 · Pistachio411 (exploration) · none · done ($0.36) · 8 Acta PDFs added from IMPAN; 11 old-volume ones redirect to matwbn.icm.edu.pl, not fetched
+- 2026-12-30 · Pistachio411 (exploration) · none · done ($0.61) · 19 Acta papers now in library (8 IMPAN, 11 via IMPAN redirect to matwbn; 5 scans)
+- 2026-12-30 · Strudel413 (exploration) · none · done ($0.32) · 57 judged: 0 same, 0 special, related 31, false 26; nothing posted

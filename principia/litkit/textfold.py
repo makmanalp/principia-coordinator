@@ -64,13 +64,29 @@ def map_token(a: str, sign: str, b: str) -> str:
     return f"{a}x{_SIGN.get(sign, 'p')}{b}"
 
 
-_SQRT = re.compile(r"\u221a|\\sqrt\b|\bsquare[\s-]+roots?\b")
+_SQRT = re.compile(r"\u221a|\\sqrt(?![a-z])|\bsquare[\s-]+roots?\b")
+
+
+# Common LaTeX in titles and bodies -> the words a query would use (#593: a page retitled "Floor- \\sqrt{3} Halving Map"
+# with "\\lfloor n\\sqrt{3} \\rfloor" in its text must meet "floor(n√3)"). A small table, not a TeX parser.
+_TEX_WORDS = {"lfloor": " floor ", "rfloor": " floor ", "lceil": " ceil ", "rceil": " ceil ", "\u230a": " floor ", "\u230b": " floor ",
+              "\u2308": " ceil ", "\u2309": " ceil "}
+_TEX = re.compile(r"\\(lfloor|rfloor|lceil|rceil)\b|([\u230a\u230b\u2308\u2309])")
+_TEX_NOISE = re.compile(r"\\(?:left|right|cdot|mathrm|mathbf|mathit|mathbb|mathcal|text|operatorname|displaystyle)(?![a-z])|\\[ ,;:!]|[$]")
+
+
+def _tex(c: str) -> str:
+    c = _TEX.sub(lambda m: _TEX_WORDS[m.group(1) or m.group(2)], c)
+    return _TEX_NOISE.sub(" ", c)
 
 
 def canon(s: str | None) -> str:
-    """fold(s) with every spelling of an affine map ax+b (variable x or n) replaced by one token, e.g. 3xp1, and
-    every square root (√, \\sqrt, "square root") by the word sqrt: "floor-√3" and "floor of square root of 3" meet."""
+    """fold(s) with every spelling of an affine map ax+b (variable x or n) replaced by one token, e.g. 3xp1,
+    every square root (√, \\sqrt, "square root") by the word sqrt ("floor-√3" and "floor of square root of 3" meet), and
+    common LaTeX by plain words (\\lfloor, \\rfloor, ⌊ -> floor; \\lceil.. -> ceil; $, \\left, \\cdot, \\mathrm.. dropped)."""
     c = _MAP.sub(lambda m: " " + map_token(m.group(1), m.group(3), m.group(4)) + " ", fold(s or ""))
+    if "\\" in c or "$" in c or "\u230a" in c or "\u2308" in c or "\u230b" in c or "\u2309" in c:
+        c = _tex(c)
     return _SQRT.sub(" sqrt ", c) if ("\u221a" in c or "sqrt" in c or "square" in c) else c
 
 

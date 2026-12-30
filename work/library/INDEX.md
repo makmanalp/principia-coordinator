@@ -1827,3 +1827,39 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7220730506 | Miguel Cerdá Bennassar (2026) Nontrivial 3x + 1 cycles have at least four runs of unit valuations; doi:10.5281/zenodo.23190067 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7252736408 | Miguel Cerdá Bennassar (2026) Explicit bounds for the lengths of the runs of unit valuations in nontrivial 3x+1 cycles; doi:10.5281/zenodo.25331389 [corpus snowball, abstract-level only] | yes | stub |
 | oa-w7253774208 | C. M. Hong (2026) How Many Least Periods Can Collatz Cycles Have?; doi:10.5281/zenodo.25438706 [corpus snowball, abstract-level only] | yes | stub |
+| dubickas-2009-acta-powers-mod1 | Artūras Dubickas (2009) Powers of a rational number modulo 1 cannot lie in a small interval. Acta Arithmetica 137(3), 233-239. DOI 10.4064/aa137-3-4 (OpenAlex W2008102779) | yes | stub |
+| oa-w7254774722 | Shaji Raj Joseph (2026) Zero-Trust Pure-Stdlib Mathematical Certification Archive (v5.0.0): Six Finite Exclusion & Maximality Stones (2D Costas, Golay-Barker, d=6 Quantum MUBs, E6/E7 Kissing Deep Holes, Lonely Runner, and Collatz k=1..25); doi:10.5281/zenodo.25653407 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255056376 | Aaron Woffinden (2026) The Collatz Problem in Multiplicative Prime Coordinates: Sibling Meetings, the [3:2]-Dilation, Excluded Progressions, and the Constraint Architecture of a Least Counterexample; doi:10.5281/zenodo.25764908 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255032816 | Miguel Percudani (2026) he Negative Counterpart of Collatz as a Control Mirror — Version 3: Partial Divisibility, Fourier Equidistribution, and the Exact Repeated-Pattern Correction; doi:10.5281/zenodo.25770249 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255053542 | Elias De Jesus (2026) Exception-Free First Coefficient Crossings in Bounded Collatz Corridors; doi:10.5281/zenodo.25736488 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255035639 | Miguel Percudani (2026) Audit Acknowledgement and Provenance Note for an Exploratory Collatz Repository: External Knowledge Obtained During Development and Credit to Prior Authors; doi:10.5281/zenodo.25773050 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255040193 | mahmoud sabri jaber (sobeh) (2026) Lean 4 Formalization, Conditional Modular Reduction, and Boundary Analysis of the MSJS Framework for the Collatz Conjecture (Parts 1–92, v4); doi:10.5281/zenodo.25430359 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255036690 | Maite Illescas (2026) Nota Técnica Complementaria — Proyecto 369ROSAS: Embudo Modular en Z/9Z y (Z/18Z)×, Exclusión de Divisores y Dinámica de Lucas–Lehmer en Números de Mersenne; doi:10.5281/zenodo.25735671 [corpus snowball, abstract-level only] | yes | stub |
+| oa-doi-10-5281-zenodo-20549933 | HSIEH, MINGJEN (2026) Algebraic Obstructions to Residue-Only Lyapunov Certificates for the Shortcut Collatz Map; doi:10.5281/zenodo.20549933 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255055671 | Miguel Percudani (2026) The Negative Counterpart as a Control Mirror for the Collatz Conjecture: An Exploratory Note on Inversion, Sign, Cycle Equations, and Falsification; doi:10.5281/zenodo.25766958 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255074772 | Luca Riggio (2026) Structural Obstructions to Descent in Collatz Dynamics: Double-Base Representations and Formal Verification in Lean 4; doi:10.5281/zenodo.25738563 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255067943 | Rachit Dwivedi (2026) BCR v9.0: Deep-Buffer Multi-Stage Binary Carry Propagation for High-Glide Collatz (3n+1) Trajectories; doi:10.5281/zenodo.25740400 [corpus snowball, abstract-level only] | yes | stub |
+| oa-doi-10-5281-zenodo-18979507 | Yamamoto, Takeo (2026) The End of Computational Complexity and O(1) Extraction via Meta-Axioms; doi:10.5281/zenodo.18979507 [corpus snowball, abstract-level only] | yes | stub |
+| oa-doi-10-5281-zenodo-23501162 | Macindoe, Benjamin James (2026) Reduced coordinates for the Collatz map: exact per-step laws, anchor dynamics, and the limits of counting arguments for cycles; doi:10.5281/zenodo.23501162 [corpus snowball, abstract-level only] | no (scan?) | stub |
+| oa-doi-10-5281-zenodo-22098492 | Kadyrbekov, Khamit, Kadirbekov, Daniyal (2026) Obstructions to Low-Dimensional Natural Matrix Interpretations for a Mixed-Base Collatz Rewrite System; doi:10.5281/zenodo.22098492 [corpus snowball, abstract-level only] | yes | stub |
+| oa-w7255077536 | Ahmed Mohamed Hassan Attia (2026) Secrets of the Collatz Conjecture - part 7; doi:10.5281/zenodo.25754072 [corpus snowball, abstract-level only] | yes | stub |
+| astra-2026-relaxed-collatz | On the Relaxed Collatz Conjecture (Dec 2026), github.com/Leeham06972452/relaxed-collatz-conjecture; proof found by GPT-6.3 Astra, Lean 4 sorry-free; proves Alekseyev's conjecture (MathOverflow 216358) | yes | stub |
+| krasikov-lagarias-2003-difference-inequalities | krasikov-lagarias-2003-difference-inequalities | yes | stub |
+| simons-deweger-2005-m-cycles | simons-deweger-2005-m-cycles | yes | stub |
+| kontorovich-miller-2005-benford | kontorovich-miller-2005-benford | yes | stub |
+| simons-2008-nonexistence-m-cycles | simons-2008-nonexistence-m-cycles | yes | stub |
+| thomas-2017-nonuniform-orbits | thomas-2017-nonuniform-orbits | yes | stub |
+| konstadinidis-2006-real-3x1 | konstadinidis-2006-real-3x1 | yes | stub |
+| bell-lagarias-2015-natural-boundaries | bell-lagarias-2015-natural-boundaries | yes | stub |
+| simons-2008-exotic-collatz-cycles | simons-2008-exotic-collatz-cycles | yes | stub |
+| lagarias-1990-rational-cycles | lagarias-1990-rational-cycles | no (scan?) | stub |
+| moller-1978-hasse-syracuse | moller-1978-hasse-syracuse | no (scan?) | stub |
+| halbeisen-hungerbuhler-1997-rational-cycles | halbeisen-hungerbuhler-1997-rational-cycles | yes | stub |
+| buttsworth-matthews-1990-markov | buttsworth-matthews-1990-markov | no (scan?) | stub |
+| sander-1990-3n1-conjecture | sander-1990-3n1-conjecture | no (scan?) | stub |
+| flatto-lagarias-pollington-1995-fractional-parts | flatto-lagarias-pollington-1995-fractional-parts | yes | stub |
+| wirsching-1993-predecessor-sets | wirsching-1993-predecessor-sets | yes | stub |
+| garcia-tal-1999-generalized-3n1 | garcia-tal-1999-generalized-3n1 | yes | stub |
+| brox-2000-few-descents | brox-2000-few-descents | yes | stub |
+| margenstern-matiyasevich-1999-binomial | margenstern-matiyasevich-1999-binomial | yes | stub |
+| matthews-watts-1985-markov | matthews-watts-1985-markov | no (scan?) | stub |

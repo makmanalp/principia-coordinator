@@ -20,7 +20,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -220,6 +220,41 @@ def dated_manifest(man: dict[str, Any], repo: str) -> dict[str, Any]:
     return out
 
 
+SHRINK_FRAC = 0.10  # a source may lose at most this share of its records ...
+SHRINK_FLOOR = 50  # ... and only drops of more than this many records count (small sources jitter)
+
+
+def check_shrink(
+    new_man: dict[str, Any],
+    old_man: dict[str, Any] | None,
+    allow: Iterable[str] = (),
+) -> str:
+    """Per-source shrink guard (#593): "" when fine, else one line naming each source that lost more than SHRINK_FRAC
+    of its records (and more than SHRINK_FLOOR) against the last published manifest. `allow` lists sources (or "all")
+    whose drop is intended. A source missing from the new export counts as dropping to 0."""
+    if not old_man:
+        return ""
+    ok = set(allow)
+    if "all" in ok:
+        return ""
+    new_src = new_man.get("sources", {})
+    bad = []
+    for src, v in sorted(old_man.get("sources", {}).items()):
+        old_n = int(v.get("records", 0))
+        new_n = int(new_src.get(src, {}).get("records", 0))
+        drop = old_n - new_n
+        if drop > SHRINK_FLOOR and drop > SHRINK_FRAC * old_n and src not in ok:
+            bad.append(f"{src} {old_n} -> {new_n} (-{drop / old_n:.0%})")
+    if not bad:
+        return ""
+    return (
+        "refused: source(s) shrank sharply vs the last release: "
+        + "; ".join(bad)
+        + "; nothing was uploaded. If intended, rerun with "
+        + " ".join(f"--allow-shrink {b.split()[0]}" for b in bad)
+    )
+
+
 def publish(
     out: Path,
     repo: str,
@@ -228,6 +263,7 @@ def publish(
     sqlite_script: Path,
     gh: Gh = run_gh,
     root: Path = ROOT,
+    allow_shrink: Iterable[str] = (),
 ) -> tuple[int, str]:
     """Upload what changed. out holds the export + manifest. Returns (exit code, last line). Guard first: HEAD and the
     code paths must be as at the start of the run, or nothing is uploaded."""
@@ -240,6 +276,9 @@ def publish(
         out / "unified_public_works.jsonl.gz",
         out / "unified_public_concepts.jsonl.gz",
     )
+    why = check_shrink(man, old_manifest, allow_shrink)
+    if why:
+        return 1, why
     recs = format(man["records"], ",")
     changed = not old_manifest or old_manifest.get("sha256") != man["sha256"]
     if changed and not man.get("code_commit"):
@@ -358,10 +397,10 @@ def main(argv: list[str]) -> int:
         v, t = next_version(unified_export.FORMAT, release_tags(rest[0]))
         print(v, t)
         return 0
-    if (
-        cmd == "publish" and len(rest) == 4
-    ):  # OUT REPO START_HEAD OLD_MANIFEST_FILE(or "")
-        out, repo, start, old = rest
+    if cmd == "publish" and len(rest) >= 4:
+        # OUT REPO START_HEAD OLD_MANIFEST_FILE(or "") [--allow-shrink SOURCE ...]
+        out, repo, start, old, *extra = rest
+        allow = [b for a, b in zip(extra, extra[1:]) if a == "--allow-shrink"]
         om = (
             json.loads(Path(old).read_text())
             if old and Path(old).is_file() and Path(old).stat().st_size
@@ -369,7 +408,12 @@ def main(argv: list[str]) -> int:
         )
         try:
             code, line = publish(
-                Path(out), repo, start, om, ROOT / "principia/litkit/snapshot_db.py"
+                Path(out),
+                repo,
+                start,
+                om,
+                ROOT / "principia/litkit/snapshot_db.py",
+                allow_shrink=allow,
             )
         except (RuntimeError, OSError, ValueError, KeyError) as e:
             code, line = 1, f"publish failed: {e}"

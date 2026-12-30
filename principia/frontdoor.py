@@ -321,3 +321,30 @@ def farmhand_build(argv: list[str]) -> int:
     from principia import webquery
 
     return webquery.main_build(argv)
+
+
+@command(
+    "farmhand deploy",
+    help="publish site/ to the export checkout's gh-pages (guards: committed, tests green, no foreign commits); --dry-run first",
+    example="./p farmhand deploy --dry-run",
+    passthrough_help=True,
+)
+def farmhand_deploy(argv: list[str]) -> int:
+    from principia import farmhand_deploy as fd
+
+    return fd.main(argv)
+
+
+# ---------------------------------------------------------------- chores
+
+
+@command(
+    "chores",
+    help="the whole refresh cycle (notes, papers, library, github, index, eval, publish, site, graph, prior), resumable",
+    example="./p chores --dry-run",
+    passthrough_help=True,
+)
+def chores(argv: list[str]) -> int:
+    from principia import chores as ch
+
+    return ch.main(argv)

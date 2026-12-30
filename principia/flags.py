@@ -60,6 +60,7 @@ FLAGS = [
     # ------------------------------------------------------------------ configuration
     _c("PRINCIPIA_WORKER", str, None, "your worker name (query log, `cost me`)", "principia/lit.py", added="2026-12-12"),
     _c("PRINCIPIA_DATA_ROOT", str, None, "checkout whose gitignored data (indexes, caches, config, library texts) to read; default: the main checkout in a worktree", "principia/paths.py", added="2026-12-19"),
+    _c("PRINCIPIA_CHORES_DIR", str, None, "state + run logs of `./p chores` (default log/chores)", "principia/chores.py", added="2026-12-30"),
     _c("PRINCIPIA_CONFIG", str, None, "path of the principia.toml to use", "principia/config.py", added="2026-12-10"),
     _c("PRINCIPIA_USER", str, None, "account user, overrides principia.toml", "principia/config.py", added="2026-12-10"),
     _c("PRINCIPIA_PROJECT", str, None, "project id, overrides principia.toml", "principia/config.py", added="2026-12-10"),

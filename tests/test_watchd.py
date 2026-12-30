@@ -17,6 +17,9 @@ def box(monkeypatch, tmp_path):
     monkeypatch.setattr(watchd, "PIDFILE", tmp_path / "watchd.pid")
     monkeypatch.setattr(watchd, "HEALTH", tmp_path / "health.json")
     watchd._errs.clear()
+    # the topics index is module state another test in the same process may have filled: with a topic present,
+    # poll_chat -> check_duet reads that thread for real and the event count changes (flaky under -n, #600)
+    monkeypatch.setattr(watch, "TOPICS", {})
     monkeypatch.setattr(inbox, "CURSOR", tmp_path / "inbox.cursor")
     return tmp_path
 

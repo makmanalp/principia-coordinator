@@ -14,7 +14,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 `./p help` lists groups; `./p <group> --help` the verbs. One door per job, flags pass through to the script behind it:
 `./p search <q>` (= `lit all`); `./p fetch <n-id|m-id|lean:<stem>>`; `./p eval check|baseline|lit|prior|judge` (`check` = lit_eval.py `--check`, run before every ranking commit);
 `./p index build|stats|publish|db`; `./p dev test|lint|hooks` (`test` = pytest `-n 4`, the merge gate).
-`./p farmhand search <q> [--json] [--in papers,notes]` ranks like the Farmhand page (its own JS, on a local build that `./p farmhand build` puts in work/corpus/web; the eval's `web` scope).
+`./p farmhand search <q> [--json] [--in papers,notes]` ranks like the Farmhand page (its own JS, on a local build that `./p farmhand build` puts in work/corpus/web; the eval's `web` scope). `./p farmhand deploy [--dry-run]` publishes site/ to the export checkout's gh-pages (refuses on uncommitted site/, failing site tests, or gh-pages commits we did not make; polls the live site; `./p pub` does not ship site/).
 
 ## Read cheaply (the main cost is tool output)
 
@@ -51,6 +51,12 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
   once with empty output while the wait runs on, orphaned. Fallback: `./p jobs run`, then a foreground
   `./p wait --job <name> --wake 115`.
 - Stuck wait shells: `./p stale [--min M] [--kill]`.
+
+## Chores (the whole refresh cycle)
+
+- `./p chores [--dry-run]` runs notes, papers, library, github, index, eval, publish, site, graph, prior in order: one line per step, one summary (`log/chores/<run>/SUMMARY.md`, step logs beside it, state in `log/chores/state.json`, or `$PRINCIPIA_CHORES_DIR`). Select with `--only a,b`, `--skip a,b`, `--from step`; after a failure `./p chores --resume` restarts at the failed step (`--redo step` repeats a done one); `--status` prints the state.
+- Publish runs only when index succeeded and the eval gate passed, or with `--accept-eval "<reason>"` (recorded; only for a real regression line, not a crashed eval). `--allow-shrink SOURCE` is passed on to `publish_index.sh` only when you give it. Network failures are retried (30 s, 2 min, 5 min), then the step is `failed (network)`. A step that exits 0 but reports a partial result (library sources failed, ghpoll `stopped early`, Hugging Face upload unfinished) is `partial`, not ok. `--arg step="flags"` adds flags to one step (e.g. `--arg library="--big"`).
+- Agent steps stay with the agent: publish the graph artifact (`work/kg/index.html`), judge the prior-art candidates, post the digest. Long run: `./p jobs run chores --owner <you> --mem-gb 0 -- ./p chores`, then `./p wait --job chores --wake 270`.
 
 ## Long jobs (anything over ~5 min)
 

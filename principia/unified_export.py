@@ -319,6 +319,36 @@ def public_overrides(db: sqlite3.Connection, cols: set) -> dict:
     return out
 
 
+_ALIASES: dict[str, dict[str, list[str]]] | None = None
+
+
+def alias_ids(native: str) -> dict[str, list[str]]:
+    """The other names of a corpus work from work/lit/id-aliases.tsv (a Zenodo concept or version DOI, its DOI on another
+    repository, its arXiv id): {scheme: [values]}, so a search for any of them finds the one record (#594). Read once."""
+    global _ALIASES
+    if _ALIASES is None:
+        from principia import id_aliases
+
+        _ALIASES = {}
+        for (scheme, value), keys in id_aliases.load().items():
+            if scheme in ("doi", "arxiv") and len(keys) == 1:
+                _ALIASES.setdefault(keys[0], {}).setdefault(scheme, []).append(value)
+                m = re.fullmatch(r"10\.5281/zenodo\.(\d+)", value)
+                if scheme == "doi" and m:
+                    _ALIASES[keys[0]].setdefault("zenodo", []).append(m.group(1))
+    return _ALIASES.get(native, {})
+
+
+def with_aliases(ids: dict[str, list[str]], native: str) -> dict[str, list[str]]:
+    """ids plus the aliases of `native`; each scheme's list sorted and duplicate-free, other schemes untouched."""
+    out = dict(ids)
+    for scheme, vals in alias_ids(native).items():
+        cur = out.get(scheme) or []
+        cur = [cur] if isinstance(cur, str) else list(cur)
+        out[scheme] = sorted({*cur, *vals}, key=lambda v: (v not in cur, v))
+    return out
+
+
 def public_record(row, links, key_terms=None, cidmap=None):
     """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships. Link targets are
     CURIEs (public_target)."""
@@ -367,13 +397,18 @@ def public_record(row, links, key_terms=None, cidmap=None):
            "authors": [a for a in json.loads(row["authors"] or "[]") if not EMAIL.search(str(a))],
            "tags": json.loads(row["tags"] or "[]"),
            "links": sorted({(rel, dst) for rel, dst in links if not (rel == "mentions" and dst.startswith("email:"))}),
-           "ids": idents.exportable(json.loads(row["ids"] or "{}")), "signals": sig, "quality": row["quality"],
+           "ids": _ids_of(row, src), "signals": sig, "quality": row["quality"],
            "extra": extra, "parent": row["parent"] and ((cidmap or {}).get(row["parent"]) or row["parent"]),
            "lead": _redact(lead)}
     rec["links"] = [{"rel": r, "target": t} for r, t in sorted({(r, public_target(t, cidmap)) for r, t in rec["links"]})]
     if src in ("parts", "missing"):
         rec["stub"] = True  # every exported part is thin, whatever the local record holds (principia/partstubs.py)
     return {k: v for k, v in rec.items() if v not in (None, "", [], {})}
+
+
+def _ids_of(row, src):
+    ids = idents.exportable(json.loads(row["ids"] or "{}"))
+    return with_aliases(ids, row["id"].split(":", 1)[1]) if src == "corpus" else ids
 
 
 def _key_terms(row, cols):

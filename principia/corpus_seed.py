@@ -117,6 +117,21 @@ def lookup(known, kind, canon, node=None, aliases=None):
     for c in cands:
         if c in known:
             return known[c]
+    # the work's other names (#594): an alias row (a Zenodo version DOI of a record held under its concept DOI, ...), and the
+    # concept/version DOIs Zenodo itself names for the resolved deposit
+    for d in sorted({c for c in cands if c.startswith("10.")} | {x.lower() for x in (node or {}).get("alt_dois") or []}):
+        if d in known:
+            return known[d]
+        alias = (aliases or {}).get(("doi", d))
+        if alias:
+            return alias[0], "id_aliases"
+        m = re.fullmatch(r"10\.5281/zenodo\.(\d+)", d)
+        if m and m.group(1) in known:
+            return known[m.group(1)]
+    if kind == "arxiv":
+        alias = (aliases or {}).get(("arxiv", canon))
+        if alias:
+            return alias[0], "id_aliases"
     return None
 
 
@@ -215,10 +230,11 @@ def from_zenodo(get, rid):
     if not m:
         return None
     doi = (d.get("doi") or "").lower()
+    alt = [x.lower() for x in (doi, d.get("conceptdoi") or "") if x]  # this version's DOI and the concept DOI (all versions)
     dsc = re.sub(r"<[^>]+>", " ", m.get("description") or "")
     return dict(oa="doi:" + doi, title=m.get("title") or "", year=int((m.get("publication_date") or "0")[:4]), doi=doi, arxiv="",
                 authors=[c.get("name", "") for c in m.get("creators", [])], venue="Zenodo", type="preprint", cited=0,
-                pdf="", oa_url="", is_oa=True, abstract=" ".join(dsc.split()), refs=[])
+                pdf="", oa_url="", is_oa=True, abstract=" ".join(dsc.split()), refs=[], alt_dois=alt)
 
 
 def from_crossref(get, doi):
@@ -244,6 +260,9 @@ def resolve(oa, get, kind, canon):
           "doi": lambda: from_crossref(get, canon)}[kind]
     node = from_openalex(oa, get, doi)
     if node:
+        if kind == "zenodo":  # one polite call for the deposit's concept and version DOIs: either may be what we hold
+            z = fb()
+            node["alt_dois"] = (z or {}).get("alt_dois", [])
         if kind == "arxiv" and not node.get("arxiv"):
             node["arxiv"] = canon
         if not node.get("abstract"):
@@ -332,6 +351,7 @@ def seed(root, ids, today=None, run=cr.default_run, get=None, free_gb=None, dry_
             print(f"already there: {raw} = {hit[0]} (in {hit[1]}, matched by the resolved ids); nothing changed")
             s["present"].append(raw)
             continue
+        node.pop("alt_dois", None)  # only for the lookup above; not part of the stored record
         if any(n["oa"] == node["oa"] for _, n, _ in todo):
             print(f"duplicate in this call: {raw}")
             continue

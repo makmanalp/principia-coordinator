@@ -210,3 +210,31 @@ def test_dry_run_runs_nothing(tmp_path: Path) -> None:
     hf = FakeHf()
     code, line = hf_upload.upload(_out(tmp_path), None, "o/r", hf, dry=True)
     assert code == 0 and "dry run" in line and hf.calls == []
+
+
+def test_corpus_record_carries_its_alias_ids_in_the_export(monkeypatch: Any, tmp_path: Path) -> None:
+    """#594: a work held under its Zenodo concept DOI also answers to its version DOI (id-aliases.tsv)."""
+    from principia import id_aliases
+
+    table = tmp_path / "id-aliases.tsv"
+    table.write_text("# scheme\tvalue\tcorpus key\ndoi\t10.5281/zenodo.21728793\tW7172098832\ndoi\t10.1/other\tW1\ndoi\t10.1/other\tW2\n")
+    monkeypatch.setattr(id_aliases, "load", lambda path=None: _load(table))
+    monkeypatch.setattr(X, "_ALIASES", None)
+    row = _row(id="corpus:W7172098832", source="corpus", local_only=0, ids='{"doi": ["10.5281/zenodo.21728792"], "zenodo": ["21728792"]}')
+    rec = X.public_record(row, [])
+    assert rec is not None
+    assert rec["ids"]["doi"] == ["10.5281/zenodo.21728792", "10.5281/zenodo.21728793"]
+    assert rec["ids"]["zenodo"] == ["21728792", "21728793"]
+    assert X.validate(rec, X.record_schema()) == []
+    other = X.public_record(_row(id="corpus:W1", source="corpus", local_only=0, ids='{"doi": ["10.1/a"]}'), [])
+    assert other is not None and other["ids"]["doi"] == ["10.1/a"]  # an alias two works claim is never added
+    monkeypatch.setattr(X, "_ALIASES", None)
+
+
+def _load(table: Path) -> dict[tuple[str, str], list[str]]:
+    out: dict[tuple[str, str], list[str]] = {}
+    for line in table.read_text().splitlines():
+        c = line.split("\t")
+        if not line.startswith("#") and len(c) >= 3:
+            out.setdefault((c[0], c[1]), []).append(c[2])
+    return out

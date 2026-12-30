@@ -15,6 +15,7 @@ Source.fetch_hits() is the one place that calls it, so a class can override it t
 import dataclasses
 import inspect
 import time
+from urllib.parse import quote
 
 from principia.lit_cover import SourceResult  # noqa: F401  (re-exported: the one per-source result record)
 
@@ -87,6 +88,11 @@ def cid_of(source, native_id):
         c = f"lean:fc:{rel.removesuffix('.lean')}#{name}" if name else None
     elif source == "reservoir":
         c = f"gh:{n}"
+    elif source == "github" and n.count("/") >= 2:
+        # a file of a repo (owner/repo/path): gh: names the repo, so every file would share it (#591: one repo's README and
+        # two PDFs were three cards with one permalink). The file's own CURIE is its blob URL, the same address the record shows.
+        owner, repo, path = n.split("/", 2)
+        c = f"url:https://github.com/{owner}/{repo}/blob/HEAD/{quote(path)}"
     else:
         c = f"{source}:{n}"
     d = curie.decode(c) if c else None

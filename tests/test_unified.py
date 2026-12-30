@@ -824,3 +824,35 @@ def test_one_match_gives_both_the_main_and_the_high_quality_pool(tmp_path, monke
         assert list(direct.rec_scores_plain(terms, f, 5).items()) == list(ix.fts_and_hq_scores(terms, f, 5, 2)[0].items())
         direct.close()
     ix.close()
+
+
+def test_canon_folds_common_latex_for_titles_and_bodies() -> None:
+    """#593: mathdiscoveries retitled a page 'Floor- \\sqrt{3} Halving Map' and wrote \\lfloor n\\sqrt{3} \\rfloor in its text."""
+    import re
+
+    from principia.litkit import textfold as T
+
+    def words(s: str) -> list[str]:
+        return T.canon(s).replace("{", " ").replace("}", " ").split()
+
+    assert "floor sqrt 3" in " ".join(re.findall(r"\w+", T.canon("Structural Bounds for the Floor- \\sqrt{3} Halving Map")))
+    assert words("$\\lfloor n\\sqrt{3} \\rfloor$") == ["floor", "n", "sqrt", "3", "floor"]
+    assert words("\\lceil x \\rceil") == ["ceil", "x", "ceil"] and words("⌊n√3⌋") == ["floor", "n", "sqrt", "3", "floor"]
+    assert words(r"\left( a \cdot b \right) \mathrm{mod}\ 3") == ["(", "a", "b", ")", "mod", "3"]
+    assert words("\\lfloorish") == ["\\lfloorish"]  # whole control words only
+    assert T.canon("floor(n√3)") == T.canon("floor(n\\sqrt3)") == "floor(n sqrt 3)"
+    assert T.canon("$3x+1$").split() == T.canon("3x+1").split() and T.canon("plain text") == "plain text"
+
+
+
+def test_github_files_of_one_repo_get_distinct_cids() -> None:
+    """#591: gh:owner/repo named the repo, so a repo's README and PDFs shared one cid and Farmhand listed it twice."""
+    from principia.litsrc.base import cid_of
+
+    n = "oceans20737/Collatz_Jacobsthal_3J5"
+    files = ["README.md", "REPORT_EN_Collatz_3J5.pdf", "REPORT_JP_Collatz_3J5.pdf", "TITLE_EN_Collatz_3J5.pdf"]
+    cids = [cid_of("github", f"{n}/{f}") for f in files]
+    assert len(set(cids)) == len(files) and all(c and c.startswith("url:https://github.com/") for c in cids)
+    assert cid_of("github", n) == "gh:oceans20737/collatz_jacobsthal_3j5"  # the repo itself keeps the repo CURIE
+    assert cid_of("reservoir", n) == cid_of("github", n)
+    assert " " not in cid_of("github", f"{n}/a b.pdf")

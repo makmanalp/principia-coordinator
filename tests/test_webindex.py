@@ -832,6 +832,27 @@ def test_facet_blob_round_trip(ranked):
     assert boot["facet_pages"] and all(a + n - 1 <= pages for a, n in boot["facet_pages"])
 
 
+def test_btrees_map_names_the_owner_of_every_page(ranked):
+    """bootstrap.json `btrees` ([name, first page, count], 1-based) is what Analyze uses to name the table or index behind a
+    page: runs inside the file, in order, without overlap; the schema page and the big tables are named; every page of the
+    prefetch list falls in a named run."""
+    w, boot = ranked
+    pages = (w / webindex.DB_NAME).stat().st_size // boot["page_size"]
+    runs = boot.get("btrees")
+    if not runs:
+        pytest.skip("this SQLite has no dbstat table")
+    assert 0 < len(runs) <= 2000
+    end = 0
+    for name, first, n in runs:
+        assert first > end and n >= 1 and first + n - 1 <= pages
+        end = first + n - 1
+    names = {r[0] for r in runs}
+    assert {"sqlite_schema", "card", "fts_data"} <= names
+    owned = {p for _, first, n in runs for p in range(first, first + n)}
+    for first, n in boot["prefetch"]:
+        assert any(p in owned for p in range(first, first + n))
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="node not installed")
 def test_terras_ranks_the_paper_first_and_suggests_the_author(ranked):
     """The regression input of #564 through the page's own code (site/engine.js via tools/farmhand_search.mjs)."""
@@ -892,3 +913,27 @@ def test_has_lean_feeds_the_lean_facet():
     with_lean = dict(PAPER, id="github:o/r/paper.pdf", extra={"has_lean": True})
     assert webindex.lean_codes([PAPER, with_lean, LEAN], []) == [0, 1, 2]
     assert webindex.WEB_SCHEMA == "5"
+
+
+def test_a_repos_files_are_distinct_cards_and_duplicate_cids_are_found():
+    """#591: three files of one repo carried one cid (gh:owner/repo); every card needs its own permalink."""
+    from principia.litsrc.base import cid_of
+
+    n = "oceans20737/Collatz_Jacobsthal_3J5"
+    recs = []
+    for f in ("README.md", "REPORT_EN.pdf", "REPORT_JP.pdf"):
+        r = {
+            "id": f"github:{n}/{f}", "cid": cid_of("github", f"{n}/{f}"), "source": "github", "kind": "work",
+            "subkind": "preprint", "trust": "unreviewed", "status": "n/a", "title": "3n+5 in Jacobsthal space",
+            "text": "x", "authors": [], "ids": {"github": [n]},
+        }  # fmt: skip
+        recs.append(r)
+    db = sqlite3.connect(":memory:")
+    db.executescript(webindex.SCHEMA)
+    webindex.fill(db, recs)
+    assert webindex.duplicate_cids(db) == []
+    ids = db.execute("SELECT rowid FROM fts WHERE fts MATCH 'jacobsthal'").fetchall()
+    assert len(ids) == 3 and len({r[0] for r in ids}) == 3
+    db.execute("UPDATE detail SET cid='gh:oceans20737/collatz_jacobsthal_3j5'")  # the old, shared spelling
+    assert webindex.duplicate_cids(db) == ["gh:oceans20737/collatz_jacobsthal_3j5"]
+    db.close()

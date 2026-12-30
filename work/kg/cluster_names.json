@@ -1,102 +1,46 @@
 {
- "0": {
-  "name": "T24/T28 census, gamma and merging-class limits",
-  "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
- },
  "1": {
-  "name": "Cycle exclusions, ATG tensors and return incidence",
-  "blurb": "Cycle notes: incidence determinants against binary-return cycles, the 64-step proof brief, rational-base climbing classes, ATG tensor work and literature pins on cycles."
- },
- "2": {
-  "name": "Sparse comparisons, arm descents and template obstructions",
-  "blurb": "Barrier-side work: the one-rank chain through the sparse 214 comparisons, right-arm descent slices with no finite cover, and unbounded template obstructions."
- },
- "3": {
   "name": "Persistent minima, divergent densities and two clocks",
   "blurb": "Persistent minima entered two ways, divergent component densities read from finite tables, and the two clocks in the word table."
  },
- "4": {
+ "2": {
+  "name": "Cycle exclusions, ATG tensors and return incidence",
+  "blurb": "Cycle notes: incidence determinants against binary-return cycles, the 64-step proof brief, rational-base climbing classes, ATG tensor work and literature pins on cycles."
+ },
+ "5": {
   "name": "Literature audits, Baker/Rhin thresholds and flag counts",
   "blurb": "bradley's audit and thinking notes: Baker and Rhin slack thresholds, the merging-class coefficient limit, minimal-flag counts and literature checks."
  },
- "5": {
-  "name": "Height-one absorption and one-sided affine criteria",
-  "blurb": "Guarded height-one arm relations and absorption results, and an elementary one-direction affine criterion."
- },
  "6": {
-  "name": "Least-score exclusions and signed schedules",
-  "blurb": "Campaign notes on least shortcut limit scores, signed schedules and two-lag exclusions, with their Lean files."
- },
- "7": {
   "name": "Literature pins and S46 cofactor rungs",
   "blurb": "Literature sweeps and exact pins, around the S46 cofactor-minimum notes that the rest cite."
  },
- "8": {
-  "name": "Height-one residual maps and unified ternary rows",
-  "blurb": "ryansandford's residual J maps on height-one rows, guarded source paths on tiles, and new mod-2187 unified ternary classes."
- },
- "9": {
-  "name": "Local mixing and pointwise routes",
-  "blurb": "Local mixing for every start, its limits, and pointwise routes through correlation decay."
- },
- "10": {
-  "name": "Gamma frontier and per-class typing",
-  "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
- },
  "11": {
-  "name": "Signed flux and mixed-cost synchronization",
-  "blurb": "Mixed costs on high intervals, compressing the signed flux to five pair types, and synchronized cost spikes."
- },
- "12": {
-  "name": "J_H(4) merging exponent and pair walks",
-  "blurb": "jackrichardson's J_H(4): the exponent is exactly h, pair-walk equivalence and the merging tau classification."
- },
- "13": {
-  "name": "Q(B) phase-order eliminations",
-  "blurb": "Q(B) theorems: uniform extremality thresholds and eliminations of phase orders."
- },
- "14": {
-  "name": "Counting exponents, post-exit steps and first returns",
-  "blurb": "Survivor counting exponents, post-exit coverage steps and actual first returns through large excesses."
- },
- "15": {
-  "name": "rStation and Manoharan literature pins",
-  "blurb": "Exact literature pins of rStation papers and an audit of Manoharan's wave-damping bound."
- },
- "16": {
   "name": "Dimer cycles and macro shifts",
   "blurb": "Campaign notes on long dimer cycles: macro-shift mismatches, retained dimer runs and their small remainder."
  },
- "17": {
-  "name": "Shell E(k) transfer and entry densities",
-  "blurb": "Shell transfer weights, entry-density quasi-stationary laws and the gap slice for E(k)."
+ "12": {
+  "name": "Gamma frontier and per-class typing",
+  "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
  },
- "18": {
-  "name": "Stopping-time record rescans",
-  "blurb": "bradley's overflow-safe compute notes extending the stopping-time record ranges."
- },
- "19": {
-  "name": "Guarded Height-1 cells and catalogue bridges",
-  "blurb": "ryansandford's Height-1 whole-case relations, mixed catalogue and overlap bridge interfaces, with local passes pending the build queue."
- },
- "20": {
+ "14": {
   "name": "Side visitors and synchronization cutoffs",
   "blurb": "Ancestry of smaller side visitors and prime transfer of last-exit cutoffs."
  },
- "21": {
-  "name": "B09 branch returns under Paid",
-  "blurb": "ChristianKudeba's B09 notes: strict returns, least-N failures and branch densities mod 128."
- },
- "22": {
-  "name": "Gap45 pair exclusions",
-  "blurb": "Gap45 pair exclusions: cutoffs by interval search and the extended no-pair range."
- },
- "23": {
+ "16": {
   "name": "Bidder bounds and helper eligibility",
   "blurb": "Iterated bidder bounds, Shield and Eligible marking, and two-helper eligibility."
  },
- "38": {
-  "name": "Below-quarter lower contacts and affine intercepts",
-  "blurb": "Affine-intercept ranges pruning parity prefixes, signed-template reduction for canonical lower contacts and cap 34 on same-row donors."
+ "18": {
+  "name": "Gap45 pair exclusions",
+  "blurb": "Gap45 pair exclusions: cutoffs by interval search and the extended no-pair range."
+ },
+ "20": {
+  "name": "Height-one residual maps and unified ternary rows",
+  "blurb": "ryansandford's residual J maps on height-one rows, guarded source paths on tiles, and new mod-2187 unified ternary classes."
+ },
+ "25": {
+  "name": "T24/T28 census, gamma and merging-class limits",
+  "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
  }
 }

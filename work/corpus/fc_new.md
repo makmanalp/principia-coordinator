@@ -2,6 +2,52 @@
 
 Newest section first.
 
+## 2026-12-30 - google-deepmind/formal-conjectures @ 384a0d0e79 (full)
+
+- added 139, modified 92, removed 2 kept files
+- new:
+  - Domination.lean
+  - Bogvad.lean
+  - ExtremallyDisconnected.lean
+  - CycleWilf.lean
+  - DiceCycles.lean
+  - RainbowThreshold.lean
+  - 20.lean
+  - 10_11.lean
+  - 11_87.lean
+  - 12_58a.lean
+  - 14_53.lean
+  - 15_102.lean
+  - 15_57.lean
+  - 18_80.lean
+  - 18_90.lean
+  - 19_79.lean
+  - 111505.lean
+  - 170350.lean
+  - 173442.lean
+  - 214595.lean
+  - 220902.lean
+  - 229878.lean
+  - 250504.lean
+  - 280123.lean
+  - 301624.lean
+  - 302465.lean
+  - 315341.lean
+  - 316298.lean
+  - 316456.lean
+  - 321823.lean
+  - 322271.lean
+  - 326123.lean
+  - 331984.lean
+  - 332255.lean
+  - 334687.lean
+  - 336569.lean
+  - 343847.lean
+  - 350784.lean
+  - 352195.lean
+  - 356789.lean
+  - ... +99 more
+
 ## 2026-12-30 - google-deepmind/formal-conjectures @ da446a3765 (full)
 
 - added 386, modified 441, removed 1 kept files

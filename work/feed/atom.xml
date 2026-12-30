@@ -964,6 +964,18 @@
     <summary type="text">Ilakkuvaselvi Manoharan (2026). Source: zenodo. DOI: 10.5281/zenodo.25642465. We establish a deterministic arithmetic relation between run counts, excursion height, duration, and successive future-record gaps for arbitrary injective trajectories of residue-affine maps with a checked integer-slope residue-change property. Both endpoints of each constant-residue run impose coprime-power divisibility, yielding an exact layer packing bound. Run-level logarithmic corrections...</summary>
   </entry>
   <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7254774722</id>
+    <title>Zero-Trust Pure-Stdlib Mathematical Certification Archive (v5.0.0): Six Finite Exclusion &amp; Maximality Stones (2D Costas, Golay-Barker, d=6 Quantum MUBs, E6/E7 Kissing Deep Holes, Lonely Runner, and Collatz k=1..25)</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Shaji Raj Joseph</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25653407" />
+    <category term="paper" label="W7254774722" />
+    <summary type="text">Shaji Raj Joseph (2026). Source: zenodo. DOI: 10.5281/zenodo.25653407. Version 5.0.0 expands our zero-trust, pure-Python standard-library mathematical certification program with six standalone, independently audited finite-case archives (48/48 genuine negative-control tampering tests strictly rejected; 12/12 independent pure-stdlib verifiers EXIT CODE 0; zero floating-point tolerances) accompanied by the companion essay and verification ledger "From the Sculptor's...</summary>
+  </entry>
+  <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/W7254775698</id>
     <title>A 3072-Bit Multi-Variable Collatz Triple-Cascade Chaotic Engine: Achieving 2304-Bit Raw Single-Step Extraction, 1072.88 MB/s Throughput, and 256 GB PractRand Compliance Without Cryptographic Post-Processing (v1.0)</title>
     <published>2026-12-30T00:00:00Z</published>
@@ -1624,6 +1636,174 @@
     <summary type="text">Ilakkuvaselvi Manoharan (2026). Source: zenodo. DOI: 10.5281/zenodo.25712321. CIRAC-08G v0.1: AI-assisted preprint, not peer reviewed. A finite deterministic parity-cylinder census bounds the density of potential strict suffix minima in aligned dyadic shells. Eighteen Lean 4.19.0 declarations are verified; exact regressions cover 262,112 seeds. The classical residue transfer and infinite last-exit necessity are analytic; unrestricted Collatz convergence, divergence...</summary>
   </entry>
   <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255032816</id>
+    <title>he Negative Counterpart of Collatz as a Control Mirror — Version 3: Partial Divisibility, Fourier Equidistribution, and the Exact Repeated-Pattern Correction</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Miguel Percudani</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25770249" />
+    <category term="paper" label="W7255032816" />
+    <summary type="text">Miguel Percudani (2026). Source: zenodo. DOI: 10.5281/zenodo.25770249. https://orcid.org/0009-0007-1748-3212Version 3 of a working note using the known negative Collatz cycles -1, -5 and -17 as a control mirror for the positive cycle problem. A pattern with m odd steps and E halvings has numerator C and denominator D = 2^E - 3^m. A genuine cycle requires C/D to be the starting odd integer and requires the orbit to realise the prescribed gaps. This note studies...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255035639</id>
+    <title>Audit Acknowledgement and Provenance Note for an Exploratory Collatz Repository: External Knowledge Obtained During Development and Credit to Prior Authors</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Miguel Percudani</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25773050" />
+    <category term="paper" label="W7255035639" />
+    <summary type="text">Miguel Percudani (2026). Source: zenodo. DOI: 10.5281/zenodo.25773050. This record contains an audit acknowledgement and provenance note for an exploratory Collatz repository based on the negative counterpart/control mirror viewpoint and a coarse-block decomposition of hypothetical positive cycles. The purpose of this note is to record, explicitly and publicly, that important external knowledge was obtained, checked or incorporated during the exploratory development...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255036690</id>
+    <title>Nota Técnica Complementaria — Proyecto 369ROSAS: Embudo Modular en Z/9Z y (Z/18Z)×, Exclusión de Divisores y Dinámica de Lucas–Lehmer en Números de Mersenne</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Maite Illescas</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25735671" />
+    <category term="paper" label="W7255036690" />
+    <summary type="text">Maite Illescas (2026). Source: zenodo. DOI: 10.5281/zenodo.25735671. Este documento extiende el análisis modular en ℤ/9ℤ y (ℤ/18ℤ)× desarrollado para la dinámica de Collatz hacia el estudio estructural de los números de Mersenne M_p = 2ᵖ - 1. Se formaliza el embudo de filtrado progresivo para candidatos a exponente primo p &gt; 3: • Confinamiento del exponente en el grupo de unidades (ℤ/6ℤ)× (p ≡ 1, 5 mód. 6) y bifurcación residual exacta de M_p en las clases {1, 13}...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255039754</id>
+    <title>Zeros of 2^(s+1) − 3^s − 1 and an explicit formula for the basins of Collatz-type maps</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Jorge Vicente Romero</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25746879" />
+    <category term="paper" label="W7255039754" />
+    <summary type="text">Jorge Vicente Romero (2026). Source: zenodo. DOI: 10.5281/zenodo.25746879. We study the exponential polynomial f(s) = 2^(s+1) − 3^s − 1, whose zeros are the poles of the generating function of the Collatz random walk on the lattice of ascents and descents. We show that f has no zeros in the strip 0 &lt; Re s &lt; 1, and that its zeros lie on two closed curves indexed by the sequence {A log₂ 3}. Their distance to the strip is ≈ 796.7 δ², where δ = B − A log₂ 3 measures how...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255040193</id>
+    <title>Lean 4 Formalization, Conditional Modular Reduction, and Boundary Analysis of the MSJS Framework for the Collatz Conjecture (Parts 1–92, v4)</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>mahmoud sabri jaber (sobeh)</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25430359" />
+    <category term="paper" label="W7255040193" />
+    <summary type="text">mahmoud sabri jaber (sobeh) (2026). Source: zenodo. DOI: 10.5281/zenodo.25430359. Official DOI: 10.5281/zenodo.25430360GitHub Repository: https://github.com/mahmoud-soubeh/MSJS-Collatz-Lean4-Formalization-v4 Building upon our previously published theoretical foundations of the MSJS Framework (Zenodo 10.5281/zenodo.25041585 and version 2.1), this release (v4 / ver4) provides a standalone 4-statement Lean 4 core suite (MSJS_Challenge_ver4.lean / MSJS_Verified_Core_ver4.lean)...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255053542</id>
+    <title>Exception-Free First Coefficient Crossings in Bounded Collatz Corridors</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Elias De Jesus</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25736488" />
+    <category term="paper" label="W7255053542" />
+    <summary type="text">Elias De Jesus (2026). Source: zenodo. DOI: 10.5281/zenodo.25736488. Alternative preprint access: This preprint is also available on Hexagon Mathematics under the identifier hexagon:2612.11623v1. Companion repository, including the verification programs and expected transcripts: https://github.com/innerlightr-wq/terras-corridors-release Invitation to the community. The only analytic input to Theorem 1 is an explicit lower bound for |q log 2 − p log 3|; the...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255055117</id>
+    <title>Collatz XXII: Research Notes</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Irina Yaroshevskaya</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.13140/rg.2.2.13801.94569" />
+    <category term="paper" label="W7255055117" />
+    <summary type="text">Irina Yaroshevskaya (2026). Source: openalex. DOI: 10.13140/rg.2.2.13801.94569.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255055671</id>
+    <title>The Negative Counterpart as a Control Mirror for the Collatz Conjecture: An Exploratory Note on Inversion, Sign, Cycle Equations, and Falsification</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Miguel Percudani</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25766958" />
+    <category term="paper" label="W7255055671" />
+    <summary type="text">Miguel Percudani (2026). Source: zenodo. DOI: 10.5281/zenodo.25766958. This exploratory note examines the negative counterpart of the Collatz 3n+1 map as a methodological control mirror rather than as a source of a hidden solution. It disambiguates several meanings of inversion, shows that the integer Collatz map preserves sign, and explains that the negative side is conjugate in absolute value to the companion 3n-1 system on positive integers. It discusses known...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255056376</id>
+    <title>The Collatz Problem in Multiplicative Prime Coordinates: Sibling Meetings, the [3:2]-Dilation, Excluded Progressions, and the Constraint Architecture of a Least Counterexample</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25764908" />
+    <category term="paper" label="W7255056376" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25764908. The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1. This paper studies the problem by constraining a hypothetical least counterexample rather than by following orbits. Every positive rational is written in prime coordinates, as a chord [p:e, ...] of primes and exponents. In these coordinates each step installs one...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255067943</id>
+    <title>BCR v9.0: Deep-Buffer Multi-Stage Binary Carry Propagation for High-Glide Collatz (3n+1) Trajectories</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Rachit Dwivedi</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25740400" />
+    <category term="paper" label="W7255067943" />
+    <summary type="text">Rachit Dwivedi (2026). Source: zenodo. DOI: 10.5281/zenodo.25740400. This preprint introduces BCR v9.0, a closed-form O(1) binary carry-propagation architecture for generating high-glide trajectories in the Collatz (3n + 1) problem without modular inversion or brute-force search. Extending earlier v1.0–v3.0 models, the generalized formulation N_BCR-9.0 = (H_odd · 2^b) · 2^E - 1 pairs an odd MSB prefix with an expanded b-bit zero-buffer zone ahead of a continuous...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255074772</id>
+    <title>Structural Obstructions to Descent in Collatz Dynamics: Double-Base Representations and Formal Verification in Lean 4</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Luca Riggio</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25738563" />
+    <category term="paper" label="W7255074772" />
+    <summary type="text">Luca Riggio (2026). Source: zenodo. DOI: 10.5281/zenodo.25738563. How long can a proposed descent function stay above its starting value under the shortcut Collatz map T? Suppose that V(n) differs from a log n by a bounded amount whenever n has signed double-base weight at most two, with a nonzero real coefficient a. We prove that a single integer J works at every scale k. Some n between 2^k and 2^(k+J) satisfies V(T^j(n)) &gt; V(n) for every j from 1 to k. The...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255075247</id>
+    <title>gab-family: escape and infinite exceptional basins in a balanced family of generalized Collatz maps</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>José Luis Román Pérez</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25772698" />
+    <category term="paper" label="W7255075247" />
+    <summary type="text">José Luis Román Pérez (2026). Source: zenodo. DOI: 10.5281/zenodo.25772698. Formal base of rounds R1 and R2 on the maps g(n) = floor(3n/2) + a for odd n and g(n) = floor(2n/3) + b for even n, with a, b non-negative integers. After a shift the rule depends only on s = 2a + 3b, and the product of the multipliers is d^d. For s ≥ 4 a finite recurrence decides whether almost every orbit tends to infinity, with the rest ending in finitely many cycles, or every orbit ends in a...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255077536</id>
+    <title>Secrets of the Collatz Conjecture - part 7</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Ahmed Mohamed Hassan Attia</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25754072" />
+    <category term="paper" label="W7255077536" />
+    <summary type="text">Ahmed Mohamed Hassan Attia (2026). Source: zenodo. DOI: 10.5281/zenodo.25754072.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255093532</id>
+    <title>Counting confined segments of the odd Collatz map</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Vlad Reznikov</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.13140/rg.2.2.11626.15040" />
+    <category term="paper" label="W7255093532" />
+    <summary type="text">Vlad Reznikov (2026). Source: openalex. DOI: 10.13140/rg.2.2.11626.15040.</summary>
+  </entry>
+  <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.33774/coe-2024-c4f7p-v18</id>
     <title>Collatz Sequence Proof (1st Way)</title>
     <published>2026-12-30T00:00:00Z</published>
@@ -1646,6 +1826,78 @@
     <link rel="alternate" href="https://doi.org/10.33774/coe-2026-g3wpj-v5" />
     <category term="paper" label="doi:10.33774/coe-2026-g3wpj-v5" />
     <summary type="text">Shang Yu Chen (2026). Source: openalex. DOI: 10.33774/coe-2026-g3wpj-v5. Building on modular analyses of the classical Collatz map, this study identifies shared stations across residue classes and extends this framework to generalized $Qn+x$ systems to establish station-sharing properties within non-trivial descent regimes ($Qn+x \neq 2^t$). We subsequently narrow our focus to prime-indexed stations and construct an associated equational and probabilistic-measure...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.19700758</id>
+    <title>Open Problems META-DB (Rei-AIOS): D-FUMT8 META-Classification of 713 Open Problems (Rei-AIOS Paper 130)</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Fujimoto, Nobuki</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.19700758" />
+    <category term="paper" label="doi:10.5281/zenodo.19700758" />
+    <summary type="text">Fujimoto, Nobuki (2026). Source: zenodo. DOI: 10.5281/zenodo.19700758. We introduce Open Problems META-DB (Rei-AIOS), an open-access database of 713 mathematical open problems (snapshot 2026-04-23) in which each problem carries a structural classification of why it remains unsolved, not only that it is unsolved. Problems are tagged along two axes: (1) Rei 7-type classification (I_INFINITE_SEARCH through VII_FRAMEWORK_INCOMPLETE) identifying the structural barrier...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.20549933</id>
+    <title>Algebraic Obstructions to Residue-Only Lyapunov Certificates for the Shortcut Collatz Map</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>HSIEH, MINGJEN</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.20549933" />
+    <category term="paper" label="doi:10.5281/zenodo.20549933" />
+    <summary type="text">HSIEH, MINGJEN (2026). Source: zenodo. DOI: 10.5281/zenodo.20549933. Abstract This paper studies residue-only Lyapunov potentials of the form V(n) = log_2 n + c(n mod 2^m) for the shortcut Collatz map. The main result is a fixed-depth obstruction theorem: for every fixed residue modulus 2^m, every finite block length B, and every correction function c, there exist arbitrarily large integers n for which the potential strictly increases along all of the first B...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.21798733</id>
+    <title>pgualda/collatz-mersenne-atractores: collatz-mersenne-atractores</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>norberto daniel gualda</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.21798733" />
+    <category term="paper" label="doi:10.5281/zenodo.21798733" />
+    <summary type="text">norberto daniel gualda (2026). Source: zenodo. DOI: 10.5281/zenodo.21798733. se incorporan scripts de test para 198+256n y 110+512n.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.21930432</id>
+    <title>Lean 4 Formalization: Polylogarithmic Descent for Almost All Collatz Orbits in Natural Density</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Shaik, Idris Ali</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.21930432" />
+    <category term="paper" label="doi:10.5281/zenodo.21930432" />
+    <summary type="text">Shaik, Idris Ali (2026). Source: zenodo. DOI: 10.5281/zenodo.21930432. This archive contains the Lean 4 formalization accompanying the manuscript &amp;ldquo;Polylogarithmic Descent for Almost All Collatz Orbits in Natural Density.&amp;rdquo; It kernel-checks the canonical first-timeout and first-passage theorem chain for the shortcut Collatz map. The public API includes moving-endpoint and fixed-exponent polylogarithmic natural-density theorems, with quantitative...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.22098492</id>
+    <title>Obstructions to Low-Dimensional Natural Matrix Interpretations for a Mixed-Base Collatz Rewrite System</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Kadyrbekov, Khamit, Kadirbekov, Daniyal</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.22098492" />
+    <category term="paper" label="doi:10.5281/zenodo.22098492" />
+    <summary type="text">Kadyrbekov, Khamit, Kadirbekov, Daniyal (2026). Source: zenodo. DOI: 10.5281/zenodo.22098492. Reproducible software artifact and computer-assisted proof materials accompanying the manuscript &amp;ldquo;Obstructions to Low-Dimensional Natural Matrix Interpretations for a Mixed-Base Collatz Rewrite System.&amp;rdquo; The artifact reconstructs exact integer Farkas certificates and provides deterministic regression tests for the symbolic classification. The mathematical result excludes one-stage...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.23501162</id>
+    <title>Reduced coordinates for the Collatz map: exact per-step laws, anchor dynamics, and the limits of counting arguments for cycles</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Macindoe, Benjamin James</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.23501162" />
+    <category term="paper" label="doi:10.5281/zenodo.23501162" />
+    <summary type="text">Macindoe, Benjamin James (2026). Source: zenodo. DOI: 10.5281/zenodo.23501162. About this version. v4 is rewritten for a curious reader without training in mathematics: the main text carries the ideas in words, and the formal statements, with their proofs, are in Appendices B&amp;ndash;E. Its statements are therefore renumbered; Appendix H maps v3's numbers to v4's, and v3 (10.5281/zenodo.21730505) remains the citation for statements by number. v4 also attributes the uniform...</summary>
   </entry>
   <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.25311866</id>
@@ -1763,6 +2015,30 @@
     <link rel="alternate" href="https://hexagonmath.org/2612.11370" />
     <category term="paper" label="hexagon:2612.11370" />
     <summary type="text">MoZiling8 (2026). Source: hexagon. For a positive rational Collatz cycle we compare its common denominator with the denominator seen by the total and all cyclic single-bit readings. When the length and weight are coprime, loss of any factor forces two double zeros in a weighted height product. At height range $2n+2$ the lost factor divides $5$, even with prime powers counted. We prove exact recovery for prime-power lengths under a...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.12026</id>
+    <title>Integral first-order readings on exponentially many nonintegral Collatz cycles</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>MoZiling8</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.12026" />
+    <category term="paper" label="hexagon:2612.12026" />
+    <summary type="text">MoZiling8 (2026). Source: hexagon. The counterexample of nero-oss disproves single-tag detection for rational Collatz cycles. We retain the nine local patterns and the correlation identity of nero-oss and vary the auxiliary sign word. The reduced denominator of all first-order readings depends only on the length and weight of the auxiliary word. We compute it by a congruence with fixed modulus. On a sequence of periods $n$ this...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.12283</id>
+    <title>Finite Hankel Rank, Orbit Peaks, and Explicit Return Bounds for the Collatz Map</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Yakun Wang</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.12283" />
+    <category term="paper" label="hexagon:2612.12283" />
+    <summary type="text">Yakun Wang (2026). Source: hexagon. Motivated by the constructions of the hyperreal and surreal numbers, we ask what a finite sequence of observations reveals about the history of a Collatz orbit. We use the divisibility conditions on the iterates of a single integer to bound unobserved peaks and to recover the first repetition from a finite recurrence. Let $n_0=x$ be a positive integer and iterate the shortcut map. Write $k$ for...</summary>
   </entry>
   <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/title:algebraicindependenceatthelastcrossingsofcollatztrajectories</id>
@@ -1972,6 +2248,17 @@
     </author>
     <category term="paper" label="title:smalldenominatorsofparityobservationsonrationalcollatzcycles" />
     <summary type="text">MoZiling8 (2026). Source: openalex. For a positive rational Collatz cycle, consider its total and the sums selected by all shifts of its parity word. At every admissible weight, the binary logarithm of the reduced denominator of the total, divided by the shortcut period $n$, tends to one in probability, uniformly in the weight. A local product bound gives a finite estimate even at sparse weights. Reversal and a bound on the least...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/title:spectraltheoryofthewidthbranchingoperatoronkonstadinidissreal3x1map</id>
+    <title>Spectral Theory of the Width-Branching Operator on Konstadinidis's Real 3x+1 Map</title>
+    <published>2026-12-30T00:00:00Z</published>
+    <updated>2026-12-30T00:00:00Z</updated>
+    <author>
+      <name>Omid Amiri</name>
+    </author>
+    <category term="paper" label="title:spectraltheoryofthewidthbranchingoperatoronkonstadinidissreal3x1map" />
+    <summary type="text">Omid Amiri (2026). Source: openalex. Konstadinidis's real $3x+1$ map $U$ sends $x\ge 1$ to $x/2$ if $\lfloor x\rfloor$ is even and to $(3x+1)/2$ if $\lfloor x\rfloor$ is odd. Under iteration of $U$, a unit interval $[n,n+1)$ with $n$ a positive integer breaks up into pieces $[m,m+w)$ with integer left endpoints $m$ and widths $w\le 1$. Let $N_k(n)$ be the number of pieces after $k$ steps. We prove that the distribution of the...</summary>
   </entry>
   <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/title:uniquenessoffourtermsumsalongrestrictedcollatzvalleys</id>
@@ -2561,6 +2848,42 @@
     <link rel="alternate" href="https://doi.org/10.36948/ijfmr.2026.v08i06.94772" />
     <category term="paper" label="W7254186025" />
     <summary type="text">Najeem Ziauddin (2026). Source: openalex. DOI: 10.36948/ijfmr.2026.v08i06.94772. Prime hailstone maps choose between two branches according to a prime's residue modulo six and round the result to a prime. We characterize the parameters that realize any prescribed cyclic list of distinct odd primes. The admissible parameters form an exact interval. Its upper endpoint determines the branch after every limiting edge and yields nested exclusions for two-cycles. We also determine...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.02864</id>
+    <title>Exact Stopping Times and Super-Linear Lower Bounds for the Polynomial Collatz Map over $\mathbb{F}_2[x]$</title>
+    <published>2026-12-23T00:00:00Z</published>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <author>
+      <name>Guanjie Gao</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.02864" />
+    <category term="paper" label="hexagon:2612.02864" />
+    <summary type="text">Guanjie Gao (2026). Source: hexagon. Let $T$, $T_1$, and $S_3$ denote the standard polynomial Collatz map, its shortcut variant, and the reversal-dual map on $\mathbb{F}_2[x]$. Denoting the minimum $F$-stopping time of $f$ to $1$ by $t_{\min}(f, F)$, let $\sigma(d) := \max\{t_{\min}(f, T) : f \in \mathbb{F}_2[x] \setminus \{0\},\; \deg f = d\}$ be the maximal $T$-stopping time at degree $d$. We determine the exact $S_3$-stopping...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.03291</id>
+    <title>On Dyadic Coalescence Classes and Terminal-Vector Ticker Tapes of the Collatz Map</title>
+    <published>2026-12-23T00:00:00Z</published>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <author>
+      <name>Karl Frinkle</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.03291" />
+    <category term="paper" label="hexagon:2612.03291" />
+    <summary type="text">Karl Frinkle (2026). Source: hexagon. We study synchronous coalescence under the ordinary Collatz map through affine states indexed by dyadic residue classes. A terminal affine vector identifies families whose trajectories meet after the same number of steps. We prove that uniformly bounded repeating coalescence families have a power-of-two least additive spacing, that terminal-vector classes do not cross dyadic block boundaries, and...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.05621</id>
+    <title>Effective bounds for Collatz cycles with five or six rotation mismatches</title>
+    <published>2026-12-23T00:00:00Z</published>
+    <updated>2026-12-23T00:00:00Z</updated>
+    <author>
+      <name>Sami Gashi</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.05621" />
+    <category term="paper" label="hexagon:2612.05621" />
+    <summary type="text">Sami Gashi (2026). Source: hexagon. Record the number of halvings between each pair of successive odd inputs in a positive Collatz cycle. Suppose that the resulting circular word differs from one of its nonidentity rotations in exactly five or six positions. We give an explicit upper bound on the number of odd inputs in a least period, with no restriction on the order of the rotation or the sizes of the differences. Comparing two...</summary>
   </entry>
   <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/title:arbitrarilylargeprotectedmergersforthe3x1and3x1maps</id>
@@ -3228,329 +3551,5 @@
     <link rel="alternate" href="https://doi.org/10.1017/s0017089500008272" />
     <category term="paper" label="W2123584791" />
     <summary type="text">Andrew M. Odlyzko, Herbert S. Wilf (1991). Source: openalex. DOI: 10.1017/s0017089500008272. The problem of Josephus is the following. We are given two positive integers n, q. There are n places arranged around a circle, and numbered clockwise 1, 2, …, n. Each of n people takes one of the places, then (please excuse this, but we didn't invent the problem!) every qth one is executed, until just one remains. More precisely, the occupant of place q is ‘removed’ first, and in general, if...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2124301002</id>
-    <title>Powers of rationals modulo 1 and rational base number systems</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Shigeki Akiyama, Christiane Frougny, Jacques Sakarovitch</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1007/s11856-008-1056-4" />
-    <category term="paper" label="W2124301002" />
-    <summary type="text">Shigeki Akiyama, Christiane Frougny, Jacques Sakarovitch (2008). Source: openalex. DOI: 10.1007/s11856-008-1056-4.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2234127358</id>
-    <title>A new complexity function, repetitions in Sturmian words, and irrationality exponents of Sturmian numbers</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Yann Bugeaud, Dong Han Kim</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1090/tran/7378" />
-    <category term="paper" label="W2234127358" />
-    <summary type="text">Yann Bugeaud, Dong Han Kim (2018). Source: arxiv. DOI: 10.1090/tran/7378. arXiv: 1510.00279. We introduce and study a new complexity function in combinatorics on words, which takes into account the smallest second occurrence time of a factor of an infinite word. We characterize the eventually periodic words and the Sturmian words by means of this function. Then, we establish a new result on repetitions in Sturmian words and show that it is best possible. Let b ≥ 2 b \ge 2 be an integer...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2400660978</id>
-    <title>On Unsettleable Arithmetical Problems</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>John Horton Conway</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.4169/amer.math.monthly.120.03.192" />
-    <category term="paper" label="W2400660978" />
-    <summary type="text">John Horton Conway (2013). Source: openalex. DOI: 10.4169/amer.math.monthly.120.03.192. It has long been known that there are arithmetic statements that are true but not provable, but it is usually thought that they must necessarily be complicated. In this paper, I shall argue that these wild beasts may be just around the corner.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2525870670</id>
-    <title>On Furstenberg's intersection conjecture, self-similar measures, and the $L^q$ norms of convolutions</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Pablo Shmerkin</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.4007/annals.2019.189.2.1" />
-    <category term="paper" label="W2525870670" />
-    <summary type="text">Pablo Shmerkin (2019). Source: arxiv. DOI: 10.4007/annals.2019.189.2.1. arXiv: 1609.07802. We study a class of measures on the real line with a kind of self-similar structure, which we call dynamically driven self-similar measures, and contain proper self-similar measures such as Bernoulli convolutions as special cases. Our main result gives an expression for the $L^q$ dimensions of such dynamically driven self-similar measures, under certain conditions. As an application, we settle...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2962754787</id>
-    <title>A proof of Furstenberg's conjecture on the intersections of $\times p$- and $\times q$-invariant sets</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Meng Wu</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.4007/annals.2019.189.3.2" />
-    <category term="paper" label="W2962754787" />
-    <summary type="text">Meng Wu (2019). Source: arxiv. DOI: 10.4007/annals.2019.189.3.2. arXiv: 1609.08053. We prove the following conjecture of Furstenberg (1969): if $A,B\subset [0,1]$ are closed and invariant under $\times p\ \mathrm{mod}\ 1$ and $\times_q\ \mathrm{mod}\ 1$, respectively, and if $\mathrm{log}\ p/\mathrm{log}\ q\ne \mathbb{Q}$, then for all real numbers $u$ and $v$, $$ \mathrm{dim}_{\mathrm{H}}(uA+v) \cap B \le \mathrm{max}\{0,\mathrm{dim}_{\mathrm{H}} A + \mathrm{dim}_{\mathrm{H}} B...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W341217025</id>
-    <title>On the range of fractional parts {ξ(p/q)ⁿ}</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Leopold Flatto, Jeffrey C. Lagarias, Andrew D. Pollington</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.4064/aa-70-2-125-147" />
-    <category term="paper" label="W341217025" />
-    <summary type="text">Leopold Flatto, Jeffrey C. Lagarias, Andrew D. Pollington (1995). Source: openalex. DOI: 10.4064/aa-70-2-125-147.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W4248351327</id>
-    <title>Variants of the 3𝑁+1 conjecture and multiplicative semigroups</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Hershel M. Farkas</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1090/conm/387/07238" />
-    <category term="paper" label="W4248351327" />
-    <summary type="text">Hershel M. Farkas (2005). Source: openalex. DOI: 10.1090/conm/387/07238.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7166569991</id>
-    <title>NON-EXISTENCE OF COLLATZ m-CYCLES FOR m ≤ 95</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Xinjun Wang</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.21017295" />
-    <category term="paper" label="W7166569991" />
-    <summary type="text">Xinjun Wang (2026). Source: zenodo. DOI: 10.5281/zenodo.21017295. 补上cpp</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7221140704</id>
-    <title>Rational approximation to log₂ 3</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Rohit Kumar Jha</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.23256300" />
-    <category term="paper" label="W7221140704" />
-    <summary type="text">Rohit Kumar Jha (2026). Source: zenodo. DOI: 10.5281/zenodo.23256300. We prove that the irrationality exponent of θ = log2 3 is at most three. For every ε &gt; 0, every sufficiently large positive integer q, and every integer p, |θ − p/q| ≥ q−3−ε. The proof combines weighted interpolation at the points (2j, 3j), denominator clearing, and a joint estimate for auxiliary and Taylor indices. A curve inequality supplies the interpolation theorem. The proof is formalized in...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7241961443</id>
-    <title>Linear forms in logarithms of algebraic numbers and the rank of conjugate tuples</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Gregory V. Chudnovsky, David V. Chudnovsky</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.48550/arxiv.2611.39117" />
-    <category term="paper" label="W7241961443" />
-    <summary type="text">Gregory V. Chudnovsky, David V. Chudnovsky (2026). Source: arxiv. DOI: 10.48550/arxiv.2611.39117. arXiv: 2611.39117. Let $a_1,\dots,a_n$ be positive real algebraic numbers without a multiplicative relation, and let $ρ(a)$ be the rank of the group generated by the conjugate tuples $(σa_1,\dots,σa_n)$. We prove that for every $\varepsilon&gt;0$ there is $C&gt;0$, not effective, with $|h_1\log a_1+\dots+h_n\log a_n| \ge C\max_i|h_i|^{-(n-1+ρ(a))-\varepsilon}$ for all $h\in\mathbb{Z}^n\setminus\{0\}$. Since...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W1524178053</id>
-    <title>A Combinatorial Proof of the Non-Vanishing of Hankel Determinants of the Thue-Morse Sequence</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Yann Bugeaud, Guo-Niu Han</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.37236/3831" />
-    <category term="paper" label="W1524178053" />
-    <summary type="text">Yann Bugeaud, Guo-Niu Han (2014). Source: arxiv. DOI: 10.37236/3831. arXiv: 1406.1587. In 1998, Allouche, Peyrière, Wen and Wen established that the Hankel determinants associated with the Thue-Morse sequence on $\{-1,1\}$ are always nonzero. Their proof depends on a set of sixteen recurrence relations. We present an alternative, purely combinatorial proof of the same result. We also re-prove a recent result of Coons on the non-vanishing of the Hankel determinants associated to two...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W1834698858</id>
-    <title>Hankel Determinants, Padé Approximations, and Irrationality Exponents</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Yann Bugeaud, Guo-Niu Han, Zhi-Ying Wen, Jia-Yan Yao</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1093/imrn/rnv185" />
-    <category term="paper" label="W1834698858" />
-    <summary type="text">Yann Bugeaud, Guo-Niu Han, Zhi-Ying Wen, Jia-Yan Yao (2015). Source: arxiv. DOI: 10.1093/imrn/rnv185. arXiv: 1503.02797. The irrationality exponent of an irrational number |$\xi $|, which measures the approximation rate of |$\xi $| by rationals, is in general extremely difficult to compute explicitly, unless we know the continued fraction expansion of |$\xi $|. Results obtained so far are rather fragmentary and often treated case by case. In this work, we shall unify all the known results on the subject by showing...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W1992173352</id>
-    <title>A Skolem–Mahler–Lech theorem in positive characteristic and finite automata</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Harm Derksen</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1007/s00222-006-0031-0" />
-    <category term="paper" label="W1992173352" />
-    <summary type="text">Harm Derksen (2007). Source: arxiv. DOI: 10.1007/s00222-006-0031-0. arXiv: math/0510583. Lech proved in 1953 that the set of zeroes of a linear recurrence sequence in a field of characteristic 0 is the union of a finite set and finitely many infinite arithmetic progressions. This result is known as the Skolem-Mahler-Lech theorem. Lech gave a counterexample to a similar statement in positive characteristic. We will present some more pathological examples. We will state and prove a...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2006090044</id>
-    <title>A probabilistic representation of constants in Kesten’s renewal theorem</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Nathanaël Enriquez, Christophe Sabot, Olivier Zindy</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1007/s00440-008-0155-9" />
-    <category term="paper" label="W2006090044" />
-    <summary type="text">Nathanaël Enriquez, Christophe Sabot, Olivier Zindy (2008). Source: arxiv. DOI: 10.1007/s00440-008-0155-9. arXiv: math/0703648. The aims of this paper are twofold. Firstly, we derive some probabilistic representation for the constant which appears in the one-dimensional case of Kesten's renewal theorem. Secondly, we estimate the tail of some related random variable which plays an essential role in the description of the stable limit law of one-dimensional transient sub-ballistic random walks in random environment.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2080553743</id>
-    <title>Linear Complexity, k-Error Linear Complexity, and the Discrete Fourier Transform</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Wilfried Meidl, Harald Niederreiter</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1006/jcom.2001.0621" />
-    <category term="paper" label="W2080553743" />
-    <summary type="text">Wilfried Meidl, Harald Niederreiter (2002). Source: openalex. DOI: 10.1006/jcom.2001.0621.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2126085961</id>
-    <title>An algorithm for the k-error linear complexity of binary sequences with period 2ⁿ</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Mark Stamp, Clyde F. Martin</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1109/18.243455" />
-    <category term="paper" label="W2126085961" />
-    <summary type="text">Mark Stamp, Clyde F. Martin (1993). Source: openalex. DOI: 10.1109/18.243455. Certain applications require pseudo-random sequences which are unpredictable in the sense that recovering more of the sequence from a short segment must be computationally infeasible. It is shown that linear complexity is useful in determining such sequences. A generalized linear complexity that has application to the security of stream ciphers is proposed, and an efficient algorithm is given for...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2137442467</id>
-    <title>Complexity Lower Bounds using Linear Algebra</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Satyanarayana V. Lokam</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1561/0400000011" />
-    <category term="paper" label="W2137442467" />
-    <summary type="text">Satyanarayana V. Lokam (2009). Source: openalex. DOI: 10.1561/0400000011. We survey several techniques for proving lower bounds in Boolean, algebraic, and communication complexity based on certain linear algebraic approaches. The common theme among these approaches is to study robustness measures of matrix rank that capture the complexity in a given model. Suitably strong lower bounds on such robustness functions of explicit matrices lead to important consequences in...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2297982685</id>
-    <title>Entanglement Distillation from Greenberger–Horne–Zeilinger Shares</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Péter Vrana, Matthias Christandl</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1007/s00220-017-2861-6" />
-    <category term="paper" label="W2297982685" />
-    <summary type="text">Péter Vrana, Matthias Christandl (2017). Source: arxiv. DOI: 10.1007/s00220-017-2861-6. arXiv: 1603.03964. We study the problem of converting a product of Greenberger-Horne-Zeilinger (GHZ) states shared by subsets of several parties in an arbitrary way into GHZ states shared by every party. Our result is that if SLOCC transformations are allowed, then the best asymptotic rate is the minimum of bipartite log-ranks of the initial state. This generalizes a result by Strassen on the asymptotic subrank of...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2405242020</id>
-    <title>Matrix rigidity of random Toeplitz matrices</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Oded Goldreich, Avishay Tal</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1007/s00037-016-0144-9" />
-    <category term="paper" label="W2405242020" />
-    <summary type="text">Oded Goldreich, Avishay Tal (2016). Source: openalex. DOI: 10.1007/s00037-016-0144-9. A matrix A is said to have rigidity s for rank r if A differs from any matrix of rank r on more than s entries. We prove that random n-by-n Toeplitz matrices over $${\mathbb{F}_{2}}$$ (i.e., matrices of the form $${A_{i,j} = a_{i-j}}$$ for random bits $${a_{-(n-1)}, \ldots, a_{n-1}}$$ ) have rigidity $${\Omega(n^3/(r^2\log n))}$$ for rank $${r \ge \sqrt{n}}$$ , with high probability. This...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2413001059</id>
-    <title>Optimal Scalar Linear Index Codes for One-Sided Neighboring Side-Information Problems</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Mahesh Babu Vaddi, Balaji Sundar Rajan</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1109/glocomw.2016.7848993" />
-    <category term="paper" label="W2413001059" />
-    <summary type="text">Mahesh Babu Vaddi, Balaji Sundar Rajan (2016). Source: arxiv. DOI: 10.1109/glocomw.2016.7848993. arXiv: 1605.08998. The capacity of symmetric neighboring and consecutive side-information single unicast index coding problem (SNC-SUICP) with number of messages equal to the number of receivers was given by Maleki, Cadambe and Jafar. In this paper, we construct binary matrices of size m ×n (m ≥ n) such that any n adjacent rows of the matrix are linearly independent over every field. By using such matrices, we give...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2524409436</id>
-    <title>Asymptotic tensor rank of graph tensors: beyond matrix multiplication</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Matthias Christandl, Péter Vrana, Jeroen Zuiddam</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1007/s00037-018-0172-8" />
-    <category term="paper" label="W2524409436" />
-    <summary type="text">Matthias Christandl, Péter Vrana, Jeroen Zuiddam (2018). Source: arxiv. DOI: 10.1007/s00037-018-0172-8. arXiv: 1609.07476. We present an upper bound on the exponent of the asymptotic behaviour of the tensor rank of a family of tensors defined by the complete graph on $k$ vertices. For $k\geq4$, we show that the exponent per edge is at most 0.77, outperforming the best known upper bound on the exponent per edge for matrix multiplication ($k=3$), which is approximately 0.79. We raise the question whether for some $k$...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2528577254</id>
-    <title>On the Singular Values of Matrices with Displacement Structure</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Bernhard Beckermann, Alex Townsend</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1137/16m1096426" />
-    <category term="paper" label="W2528577254" />
-    <summary type="text">Bernhard Beckermann, Alex Townsend (2017). Source: arxiv. DOI: 10.1137/16m1096426. arXiv: 1609.09494. Matrices with displacement structure such as Pick, Vandermonde, and Hankel matrices appear in a diverse range of applications. In this paper, we use an extremal problem involving rational functions to derive explicit bounds on the singular values of such matrices. For example, we show that the $k$th singular value of a real $n\times n$ positive definite Hankel matrix, $H_n$, is bounded by...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2605437294</id>
-    <title>Orthogonal polynomials and Smith normal form</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Alexander R. Miller, Dennis Stanton</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1007/s00605-017-1082-6" />
-    <category term="paper" label="W2605437294" />
-    <summary type="text">Alexander R. Miller, Dennis Stanton (2017). Source: arxiv. DOI: 10.1007/s00605-017-1082-6. arXiv: 1704.03539. Smith normal form evaluations found by Bessenrodt and Stanley for some Hankel matrices of q-Catalan numbers are proven in two ways. One argument generalizes the Bessenrodt-Stanley results for the Smith normal form of a certain multivariate matrix that refines one studied by Berlekamp, Carlitz, Roselle, and Scoville. The second argument, which uses orthogonal polynomials, generalizes to a number...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2742203643</id>
-    <title>Matrix rigidity and the Croot-Lev-Pach lemma</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Zeev Dvir, Benjamin Edelman</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.48550/arxiv.1708.01646" />
-    <category term="paper" label="W2742203643" />
-    <summary type="text">Zeev Dvir, Benjamin Edelman (2017). Source: arxiv. DOI: 10.48550/arxiv.1708.01646. arXiv: 1708.01646. Matrix rigidity is a notion put forth by Valiant as a means for proving arithmetic circuit lower bounds. A matrix is rigid if it is far, in Hamming distance, from any low rank matrix. Despite decades of efforts, no explicit matrix rigid enough to carry out Valiant's plan has been found. Recently, Alman and Williams showed, contrary to common belief, that the $2^n \times 2^n$ Hadamard matrix could...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2759518176</id>
-    <title>Universal points in the asymptotic spectrum of tensors</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Matthias Christandl, Péter Vrana, Jeroen Zuiddam</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1090/jams/996" />
-    <category term="paper" label="W2759518176" />
-    <summary type="text">Matthias Christandl, Péter Vrana, Jeroen Zuiddam (2018). Source: arxiv. DOI: 10.1090/jams/996. arXiv: 1709.07851. Motivated by the problem of constructing fast matrix multiplication algorithms, Strassen (FOCS 1986, Crelle 1987–1991) introduced and developed the theory of asymptotic spectra of tensors. For any sub-semiring X \mathcal {X} of tensors (under direct sum and tensor product), the duality theorem that is at the core of this theory characterizes basic asymptotic properties of the elements of X...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2774921358</id>
-    <title>On the Nth linear complexity of automatic sequences</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>László Mérai, Arne Winterhof</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1016/j.jnt.2017.11.008" />
-    <category term="paper" label="W2774921358" />
-    <summary type="text">László Mérai, Arne Winterhof (2017). Source: arxiv. DOI: 10.1016/j.jnt.2017.11.008. arXiv: 1711.10764. The $N$th linear complexity of a sequence is a measure of predictability. Any unpredictable sequence must have large $N$th linear complexity. However, in this paper we show that for $q$-automatic sequences over $\mathbb{F}_q$ the converse is not true. We prove that any (not ultimately periodic) $q$-automatic sequence over $\mathbb{F}_q$ has $N$th linear complexity of order of magnitude $N$. For...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2951584666</id>
-    <title>Probabilistic Rank and Matrix Rigidity</title>
-    <published>2026-12-20T00:00:00Z</published>
-    <updated>2026-12-20T00:00:00Z</updated>
-    <author>
-      <name>Josh Alman, Ryan Williams</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.48550/arxiv.1611.05558" />
-    <category term="paper" label="W2951584666" />
-    <summary type="text">Josh Alman, Ryan Williams (2016). Source: arxiv. DOI: 10.48550/arxiv.1611.05558. arXiv: 1611.05558. We consider a notion of probabilistic rank and probabilistic sign-rank of a matrix, which measures the extent to which a matrix can be probabilistically represented by low-rank matrices. We demonstrate several connections with matrix rigidity, communication complexity, and circuit lower bounds, including: The Walsh-Hadamard Transform is Not Very Rigid. We give surprising upper bounds on the...</summary>
   </entry>
 </feed>

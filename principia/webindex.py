@@ -5,7 +5,8 @@
 OUTDIR/unified_public.sqlite  one file, VACUUMed, FTS5 optimised, rowids grouped by class then rank (so a class filter is a
                               rowid range and good hits share pages)
 OUTDIR/bootstrap.json         what the page prefetches: classes, counts, newest and top records, and the page runs of the
-                              B-tree interior pages / FTS segment index (so later lookups cost one read each)
+                              B-tree interior pages / FTS segment index (so later lookups cost one read each), and
+                              `btrees`: which table or index owns which pages (Analyze in the page's stats for nerds)
 
 The input is the public snapshot file (unified_export.export, policy-scanned again here) and nothing else: a column can only
 hold what the snapshot holds. Same snapshot (and manifest) -> same bytes. Schema notes: site/README.md.
@@ -802,6 +803,27 @@ def blob_runs(path: Path, table: str, page_size: int = PAGE_SIZE) -> list[list[i
     return runs(want, gap=0)
 
 
+def btree_runs(path: Path, limit: int = 2000) -> list[list[Any]]:
+    """Which table or index owns which database pages, as [name, first page, page count] runs in page order (pages are
+    1-based, like `prefetch`). The page's "stats for nerds" Analyze names the b-tree behind every page a statement read.
+    Built from SQLite's dbstat table; [] when this SQLite has none or the file is so fragmented that the map would pass
+    `limit` runs (a VACUUMed file has about 40: the map is a few hundred bytes)."""
+    db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    try:
+        rows = db.execute("SELECT name, pageno FROM dbstat ORDER BY pageno").fetchall()
+    except sqlite3.DatabaseError:
+        return []
+    finally:
+        db.close()
+    out: list[list[Any]] = []
+    for name, page in rows:
+        if out and out[-1][0] == name and out[-1][1] + out[-1][2] == page:
+            out[-1][2] += 1
+        else:
+            out.append([name, page, 1])
+    return out if len(out) <= limit else []
+
+
 # ---------------------------------------------------------------------- bootstrap
 CARD_COLS = (
     "rid",
@@ -897,6 +919,16 @@ def bootstrap(db: sqlite3.Connection, built: str) -> dict[str, Any]:
 
 
 # ---------------------------------------------------------------------- build
+def duplicate_cids(db: sqlite3.Connection) -> list[str]:
+    """cids (permalinks) that more than one card carries; empty when the build is sound (#591)."""
+    return [
+        r[0]
+        for r in db.execute(
+            "SELECT cid FROM detail GROUP BY cid HAVING count(*) > 1 ORDER BY cid"
+        )
+    ]
+
+
 def build(
     snapshot: str | Path,
     outdir: str | Path,
@@ -930,6 +962,12 @@ def build(
         db.execute("BEGIN")
         fill(db, records)
         db.execute("COMMIT")
+        dup = duplicate_cids(db)
+        if dup:
+            log(
+                f"export-web: WARNING {len(dup)} cid(s) on more than one card, e.g. {dup[:3]} "
+                "(a search lists that id twice: rebuild the source that makes them, #591)"
+            )
         db.executescript(INDEXES)
         db.execute("INSERT INTO fts(fts) VALUES('optimize')")
         commit = str(man.get("source_commit") or "")
@@ -971,6 +1009,8 @@ def build(
             prefetch=prefetch_runs(tmp, page_size),
             facet_pages=blob_runs(tmp, "facet", page_size),
         )
+        if btrees := btree_runs(tmp):  # optional: older pages ignore it, a page without it says "unknown"
+            boot["btrees"] = btrees
         os.chmod(tmp, 0o644)
         os.replace(tmp, outdir / DB_NAME)
     finally:

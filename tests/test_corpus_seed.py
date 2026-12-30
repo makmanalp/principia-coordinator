@@ -232,3 +232,35 @@ def test_hexagon_dry_run_writes_nothing(root, tmp_path):
     s = cs.seed(root, ["hexagon:2612.05621"], dry_run=True, get=hex_get(), free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
     assert s["would_seed"] == ["hexagon:2612.05621"] and not s["unresolved"]
     assert {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()} == before
+
+
+def test_zenodo_version_doi_finds_the_record_held_under_its_concept_doi(root, tmp_path, capsys):
+    """#594: Allikvere's record is held as zenodo.21728792 (concept), its page shows 21728793 (version): seeding either is a no-op."""
+    c = root / "work" / "corpus"
+    (c / "INDEX.jsonl").write_text(
+        json.dumps(rec("W7172098832", ids={"doi": "10.5281/zenodo.21728792"})) + "\n"
+    )
+    (root / "work" / "lit").mkdir(parents=True)
+    (root / "work" / "lit" / "id-aliases.tsv").write_text("# scheme\tvalue\tcorpus key\ndoi\t10.5281/zenodo.21728793\tW7172098832\n")
+    snow = json.loads((c / "snow.json").read_text())
+    snow["nodes"]["W7172098832"] = {"hop": 4, "doi": "10.5281/zenodo.21728792"}
+    (c / "snow.json").write_text(json.dumps(snow))
+    # 1. the version DOI is known only through the alias table: found before any network call
+    calls: list[str] = []
+    s = cs.seed(root, ["10.5281/zenodo.21728793"], run=fake_run(), get=fake_get({}, calls), free_gb=lambda: 50, oa=FakeOA)
+    assert s["present"] == ["10.5281/zenodo.21728793"] and not calls and "id_aliases" in capsys.readouterr().out
+    # 2. no alias row: Zenodo's own record names the concept DOI, which is what we hold
+    (root / "work" / "lit" / "id-aliases.tsv").write_text("# scheme\tvalue\tcorpus key\n")
+    from principia import id_aliases
+    id_aliases._CACHE.clear()
+    zen = {"doi": "10.5281/zenodo.21728793", "conceptdoi": "10.5281/zenodo.21728792",
+           "metadata": {"title": "Z", "publication_date": "2026-12-01", "creators": [{"name": "Q"}], "description": "d"}}
+    get = fake_get({"api.openalex.org": oa_work("10.5281/zenodo.21728793", wid="W555"), "zenodo.org/api/records/21728793": zen})
+    s = cs.seed(root, ["zenodo.21728793"], run=fake_run(), get=get, free_gb=lambda: 50, oa=FakeOA)
+    assert s["present"] == ["zenodo.21728793"] and not s["seeded"]
+    assert "W7172098832" in capsys.readouterr().out
+
+
+def test_lookup_uses_arxiv_aliases_too():
+    assert cs.lookup({}, "arxiv", "2101.00001", aliases={("arxiv", "2101.00001"): ["W5"]}) == ("W5", "id_aliases")
+    assert cs.lookup({}, "arxiv", "2101.00002", aliases={("arxiv", "2101.00001"): ["W5"]}) is None
