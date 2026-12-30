@@ -5,7 +5,7 @@ import { t as sqlite3InitModule } from "./vendor/sqlite-wasm/sqlite3.mjs";
 import { decodeFacets, idKeys, rangeSql, searchSql as buildSearchSql, sqlString } from "./query.js";
 import { countAll, exactRids, needsFacets, rankedRids, suggest } from "./engine.js";
 import { PageStore, buildKey, idbBackend, sameBlock } from "./pagestore.js";
-import { makeGate } from "./progress.js";
+import { makeGate, shortSql } from "./progress.js";
 
 let BLOCK = 4096;              // cache unit: the database page size
 const MAX_AHEAD = 64;          // blocks fetched at most by one read-ahead request
@@ -20,16 +20,38 @@ let home = "", url = "", size = 0, db = null, classes = [], sqlite3 = null, ctx 
 // Progress for the page (progress.js): what the operation in hand has fetched so far, at most ~8 messages a second. The
 // worker's reads are synchronous, but a posted message reaches the page while the worker is busy. The message has no `id`
 // (the page matches replies on it), so it can never be taken for a reply.
-let cur = null;                // {id, op, r0, b0, stage, restored, fetching, phase: {total, base} | null}
+let cur = null;                // {id, op, r0, b0, stage, restored, fetching, phase, feed, log, saved, mem, ...}
 const gate = makeGate();
+const saved = new Set();       // blocks restored from the saved copy and not yet read in this visit (the first read counts as "saved")
+const LOG_MAX = 25;            // statements and fetches kept in an operation's log (the counts go on)
+/** The activity feed (progress.js Feed): events queue here and travel with the next progress message, so a burst of
+ * statements is one message. Capped, so a long run can't grow it. */
+function feedEv(e) {
+  if (!cur) return -1;
+  e.n = ++cur.seq;
+  if (cur.feed.length < 80) cur.feed.push(e);
+  return e.n;
+}
+const fin = (n, ms) => { if (cur && n > 0 && cur.feed.length < 80) cur.feed.push({ k: "done", n, ms: Math.round(ms * 100) / 100 }); };
 function report(force = false) {
   if (!cur || !gate(performance.now(), force)) return;
+  const ds = cur.saved - cur.sSaved, dm = cur.mem - cur.sMem;
+  if (ds || dm) { cur.sSaved = cur.saved; cur.sMem = cur.mem; cur.feed.push({ k: "cache", saved: ds, mem: dm }); }
   const m = { progress: 1, opId: cur.id, op: cur.op, requests: stats.requests - cur.r0, bytes: stats.bytes - cur.b0, fetching: cur.fetching };
+  if (cur.feed.length) m.feed = cur.feed.splice(0);
   if (cur.stage) { m.stage = cur.stage; m.restored = cur.restored; }
   if (cur.phase) { m.total = cur.phase.total; m.done = stats.bytes - cur.phase.base; }
   postMessage(m);
 }
-const stage = (name) => { if (cur) { cur.stage = name; cur.phase = null; report(true); } };
+const stage = (name) => {
+  if (!cur) return;
+  endStage();
+  cur.stage = name;
+  cur.phase = null;
+  if (name) { cur.stageN = feedEv({ k: "stage", name }); cur.stageT = performance.now(); }
+  report(true);
+};
+const endStage = () => { if (cur?.stageN) { fin(cur.stageN, performance.now() - cur.stageT); cur.stageN = 0; } };
 /** A run of fetches whose total size is known up front (the prefetch list, the pages of a result list). */
 const phase = (total) => { if (cur) cur.phase = total > 0 ? { total, base: stats.bytes } : null; };
 
@@ -41,6 +63,14 @@ function store(start, buf) {
   report();
 }
 
+function netDone(n, start, len, t) {
+  if (!cur) return;
+  const ms = performance.now() - t;
+  fin(n, ms);
+  cur.log.netN++;
+  if (cur.log.net.length < LOG_MAX) cur.log.net.push([start + 1, start + len, ms]);
+}
+
 const range = (start, len) => `bytes=${start * BLOCK}-${(start + len) * BLOCK - 1}`;
 
 // A host that answers with a redirect to a CDN (Hugging Face) is asked there directly from then on; when that
@@ -48,6 +78,7 @@ const range = (start, len) => `bytes=${start * BLOCK}-${(start + len) * BLOCK - 
 function fetchSync(start, len) {
   if (stats.bytes + len * BLOCK > budget.until) { budget.hit = true; throw new Error("read budget"); }
   if (cur) cur.fetching = true;
+  const n = feedEv({ k: "net", p1: start + 1, p2: start + len, bytes: len * BLOCK }), t = performance.now();
   report();
   const x = new XMLHttpRequest();
   x.open("GET", url, false);
@@ -57,22 +88,30 @@ function fetchSync(start, len) {
   if (x.status !== 206 && url !== home) { url = home; return fetchSync(start, len); }
   if (x.status !== 206) throw new Error(`range request answered ${x.status} (the server must support Range)`);
   url = x.responseURL || url;
+  netDone(n, start, len, t);
   store(start, new Uint8Array(x.response));
 }
 
 async function fetchAsync(start, len) {
   if (cur) cur.fetching = true;
+  const n = feedEv({ k: "net", p1: start + 1, p2: start + len, bytes: len * BLOCK }), t = performance.now();
   report();
   const r = await fetch(url, { headers: { Range: range(start, len) } });
   if (r.status !== 206 && url !== home) { url = home; return fetchAsync(start, len); }
   if (r.status !== 206) throw new Error(`range request answered ${r.status} (the server must support Range)`);
   url = r.url || url;
-  store(start, new Uint8Array(await r.arrayBuffer()));
+  const buf = new Uint8Array(await r.arrayBuffer());
+  netDone(n, start, len, t);
+  store(start, buf);
 }
 
 function block(i) {
   let b = cache.get(i);
-  if (b) { persist?.markUsed(i); return b; }
+  if (b) {
+    persist?.markUsed(i);
+    if (cur) { if (saved.delete(i)) cur.saved++; else cur.mem++; }
+    return b;
+  }
   let head = heads.find((h) => i >= h.next && i - h.next <= 2);
   if (head) head.len = Math.min(head.len * 2, MAX_AHEAD);
   else {
@@ -187,6 +226,7 @@ async function open({ dbUrl, boot }) {
   cache.clear();
   heads.length = 0;
   persist = null;
+  saved.clear();
   size = BLOCK;
   stage("header");
   const key = buildKey(boot);
@@ -211,13 +251,14 @@ async function open({ dbUrl, boot }) {
   lap("store");
   let fromStore = 0;
   if (kept) {
-    for (const [i, b] of kept.blocks) if (!cache.has(i)) { cache.set(i, b); fromStore++; }
+    for (const [i, b] of kept.blocks) if (!cache.has(i)) { cache.set(i, b); saved.add(i); fromStore++; }
     persist = kept.store;
     if (!kept.blocks.size) persist.note(0, cache.get(0)); // a fresh (or just wiped) store starts with the header
   }
   const missing = ([first, n]) => { for (let i = first - 1; i < first - 1 + n; i++) if (!cache.has(i)) return true; return false; };
   const todo = (boot?.prefetch ?? []).filter(missing);
   if (cur) cur.restored = fromStore;
+  if (fromStore) { feedEv({ k: "restored", count: fromStore }); report(true); }
   if (todo.length) {
     stage("prefetch");
     phase(todo.reduce((sum, [, n]) => sum + n * BLOCK, 0));
@@ -239,12 +280,34 @@ async function open({ dbUrl, boot }) {
   fx = null;
   roots = Object.fromEntries(rows("SELECT name, rootpage AS p FROM sqlite_schema WHERE name IN ('card', 'detail')").map((r) => [r.name, r.p]));
   lap("db");
+  endStage();
   return { size, pageSize, timing: { ...timing, storedBlocks: fromStore, persistent: Boolean(persist) },
     meta: Object.fromEntries(rows("SELECT k, v FROM meta").map((r) => [r.k, r.v])) };
 }
 
 let roots = {};
-const rows = (sql, bind) => db.exec({ sql, bind, rowMode: "object", returnValue: "resultRows" });
+/** Every statement goes through here (or sql()): one feed line when it starts, its time when it ends, and a short log entry. */
+const rows = (sql, bind) => {
+  if (!cur) return db.exec({ sql, bind, rowMode: "object", returnValue: "resultRows" });
+  const text = shortSql(sql), n = feedEv({ k: "sql", s: text }), t = performance.now();
+  report();
+  try {
+    return db.exec({ sql, bind, rowMode: "object", returnValue: "resultRows" });
+  } finally {
+    sqlDone(n, text, t, sql, bind);
+  }
+};
+/** The log keeps the full statement and its bound values (bounded) beside the short text, so "Explain" can re-run exactly it. */
+const plain = (b) => Array.isArray(b) && b.length <= 100 && b.every((v) => v === null || ["number", "string", "boolean"].includes(typeof v));
+function sqlDone(n, text, t, full, bind) {
+  if (!cur) return;
+  const ms = performance.now() - t;
+  fin(n, ms);
+  cur.log.sqlN++;
+  if (cur.log.sql.length < LOG_MAX) {
+    cur.log.sql.push([text, ms, typeof full === "string" && full.length <= 3000 ? full : null, plain(bind) ? bind : null]);
+  }
+}
 const CARD = "rid, cls, source, kind, subkind, trust, status, title, who, date, url, flags, pr, snip";
 
 /** The leaf page of a rowid table holding `rid`, read from its interior pages (card's are prefetched; detail's are read
@@ -431,6 +494,8 @@ async function almanac({ until, offset = 0, limit = 40, chosen, every = false, d
 function sql({ sql: text }) {
   const t0 = performance.now();
   budget = { until: stats.bytes + SQL_BYTES, hit: false };
+  const shown = shortSql(text), n = feedEv({ k: "sql", s: shown });
+  report();
   let stmt = null;
   try {
     stmt = db.prepare(text);
@@ -448,6 +513,7 @@ function sql({ sql: text }) {
   } finally {
     stmt?.finalize();
     budget = { until: Infinity, hit: false };
+    sqlDone(n, shown, t0, text, null);
   }
 }
 
@@ -457,17 +523,28 @@ function schema() {
     .map(({ name }) => ({ name, cols: rows(`SELECT name, pk FROM pragma_table_info(${sqlString(name)})`).map((c) => c.name) }));
 }
 
-const OPS = { open, schema, search, counts, bodies, record, edges, almanac, cidOf, cids, sql, searchSql: (a) => searchSql(a) };
+/** The query plan of one logged statement (same text, same bound values). It only reads the schema, which open() has in
+ * memory, so it fetches nothing: the reply's `stats.requests` shows it. Not written to the feed or the log. */
+function explain({ sql: text, bind }) {
+  if (!/^\s*(select|with)\b/i.test(text)) throw new Error("only SELECT statements can be explained");
+  const got = db.exec({ sql: `EXPLAIN QUERY PLAN ${text}`, bind: bind?.length ? bind : undefined, rowMode: "object", returnValue: "resultRows" });
+  return got.map((r) => ({ id: r.id, parent: r.parent, detail: String(r.detail) }));
+}
+
+const OPS = { open, explain, schema, search, counts, bodies, record, edges, almanac, cidOf, cids, sql, searchSql: (a) => searchSql(a) };
 let queue = Promise.resolve();
 onmessage = ({ data: { id, op, args } }) => {
   queue = queue.then(async () => {
     const before = { ...stats };
     const t0 = performance.now();
-    cur = { id, op, r0: stats.requests, b0: stats.bytes, stage: null, restored: 0, fetching: false, phase: null };
+    cur = { id, op, r0: stats.requests, b0: stats.bytes, stage: null, restored: 0, fetching: false, phase: null,
+      feed: [], seq: 0, saved: 0, mem: 0, sSaved: 0, sMem: 0, stageN: 0, stageT: 0, log: { sql: [], sqlN: 0, net: [], netN: 0 } };
     try {
       const result = await OPS[op](args);
       postMessage({ id, ok: true, result, stats: {
-        requests: stats.requests - before.requests, bytes: stats.bytes - before.bytes, ms: performance.now() - t0 } });
+        requests: stats.requests - before.requests, bytes: stats.bytes - before.bytes, ms: performance.now() - t0,
+        // what this operation did, for the page's "stats for nerds" log
+        detail: { ...cur.log, saved: cur.saved, mem: cur.mem, kept: persist ? persist.total() : null, memPages: cache.size } } });
       persist?.flush().catch((err) => { console.warn("page store stopped", err); persist = null; });
     } catch (e) {
       postMessage({ id, ok: false, error: String(e?.message ?? e) });

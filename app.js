@@ -4,7 +4,9 @@ import { DB_URL, RECORD_URL_STYLE } from "./config.js";
 import { asAuthorQuery, authorQuery, boxText, facetCount, highlightWords, locate, noFacets, pageOf, readState, relatedReasons,
   splitQuery, upgradeLegacy, writeState } from "./query.js";
 import { render as rich, wordsRegex } from "./md.js";
-import { Tracker, isProgress, kb } from "./progress.js";
+import { PanelState, Tracker, fmtMs, isProgress, kb, lineText } from "./progress.js";
+import { StatsLog, MAX_OPS, entry, opLine, planTree, planWarning, stageRows, summary } from "./statslog.js";
+import { CAP, buildKey } from "./pagestore.js";
 import { buildTag as tagOf, plainClick, resolveRid } from "./links.js";
 
 const FEED = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml";
@@ -21,9 +23,9 @@ let nextId = 0, boot = null, meta = {}, ready = null, current = 0, defaults = []
 const total = { requests: 0, bytes: 0 };
 
 // ---------------------------------------------------------------------- worker calls
-function call(op, args) {
+function call(op, args, onStats) {
   return new Promise((resolve, reject) => {
-    pending.set(++nextId, { resolve, reject, op });
+    pending.set(++nextId, { resolve, reject, op, onStats, label: typeof args?.q === "string" ? args.q : typeof args?.cid === "string" ? args.cid : "" });
     waiting.begin(nextId, op, performance.now());
     ticking();
     worker.postMessage({ id: nextId, op, args });
@@ -39,29 +41,165 @@ worker.onmessage = ({ data }) => {
   if (!data.ok) return p.reject(new Error(data.error));
   total.requests += data.stats.requests;
   total.bytes += data.stats.bytes;
-  document.getElementById("net").textContent =
-    `Last ${p.op}: ${data.stats.requests} requests, ${kb(data.stats.bytes)}, ${Math.round(data.stats.ms)} ms. Session: ${kb(total.bytes)}.`;
+  if (p.op !== "explain") { // an explain is the log's own question: not an operation of the page, so it is neither summed up nor logged
+    document.getElementById("net").textContent = summary(p.op, data.stats, total.bytes);
+    logged(p, data);
+  }
+  p.onStats?.(data.stats);
   p.resolve(data.result);
 };
 // What the page says while it waits (progress.js decides the words; the panel sits over the top of <main>, so nothing moves).
 const waiting = new Tracker();
 const panel = document.getElementById("prog"), sayEl = document.getElementById("progsay"), barEl = document.getElementById("progbar");
-const spoken = document.getElementById("progsr");
-let tick = 0;
+const spoken = document.getElementById("progsr"), feedEl = document.getElementById("progfeed");
+const panelState = new PanelState(); // closed with the x or Escape: stays closed until the next full page load
+let tick = 0, fed = "";
 function paint() {
   const v = waiting.view(performance.now());
-  panel.hidden = !v;
+  panel.hidden = !panelState.visible(v);
   if (!v) { if (spoken.textContent) spoken.textContent = ""; return; }
+  if (spoken.textContent !== v.announce) spoken.textContent = v.announce; // stage changes only, not every counter; kept while the panel is closed
+  if (panel.hidden) return;
   sayEl.textContent = v.text;
   barEl.classList.toggle("sure", v.fraction !== null);
   barEl.style.setProperty("--done", v.fraction === null ? "0" : String(v.fraction));
-  if (spoken.textContent !== v.announce) spoken.textContent = v.announce; // stage changes only, not every counter
+  const mark = `${v.id}/${v.v}`;
+  if (mark !== fed) { // the feed: what the worker is doing, newest last (text nodes only: SQL is user-influenced text)
+    fed = mark;
+    feedEl.replaceChildren(...v.lines.map((l) => el("li", {}, el("span", { class: "prog-t" }, lineText(l)),
+      l.ms === undefined ? "" : el("span", { class: "prog-ms" }, fmtMs(l.ms)))));
+  }
 }
+function setClosed(closed) {
+  if (closed) panelState.close(); else panelState.reopen();
+  document.getElementById("nerdshow").hidden = !closed;
+  paint();
+}
+document.getElementById("progx").addEventListener("click", () => setClosed(true));
+panel.addEventListener("keydown", (e) => { if (panelState.key(e.key)) setClosed(true); });
+document.getElementById("nerdshow").addEventListener("click", () => setClosed(false));
 /** A light timer while something is pending: shows the panel after its delay and notices a stall. */
 function ticking() {
   if (tick) return;
   tick = setInterval(() => { paint(); if (!waiting.active) { clearInterval(tick); tick = 0; } }, 250);
 }
+// ---------------------------------------------------------------------- stats for nerds (statslog.js)
+const nerd = new StatsLog();
+const nerdEl = document.getElementById("nerd");
+let bootMs = null, lastDetail = null, saveTimer = 0;
+function logged(p, data) {
+  const e = entry(p.op, p.label, data.stats);
+  nerd.add(e);
+  lastDetail = data.stats.detail || lastDetail;
+  nerd.visit.build = (boot && buildKey(boot) || "").replace(/^(sha256|bytes)-/, "").slice(0, 12);
+  if (p.op === "open" && data.result?.timing) nerd.visit.stages = stageRows(bootMs, data.result.timing, data.stats.bytes);
+  if (lastDetail) nerd.visit.cache = { kept: lastDetail.kept, memPages: lastDetail.memPages, cap: CAP, pageSize: boot?.page_size || 4096, persistent: Boolean(data.result?.timing?.persistent ?? nerd.visit.cache?.persistent) };
+  scheduleSave();
+  if (nerdEl.open) nerdAdd(e);
+}
+addEventListener("pagehide", () => nerd.save());
+const clock = (t) => new Date(t).toTimeString().slice(0, 8);
+const dateTime = (t) => `${new Date(t).toDateString().slice(4)}, ${clock(t)}`;
+const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
+
+/** One operation of the log: a line, and under it (opened on demand) its statements and fetches with their times. */
+const plans = new Map();  // statement + bound values -> plan, once per statement for this visit
+const planDivs = new WeakMap(); // log entry -> the plan containers of its statements (as last drawn)
+const planKey = (o, i) => (o.x?.[i]?.[0] ? `${o.x[i][0]}\u0000${JSON.stringify(o.x[i][1])}` : "");
+/** Show a plan (planTree lines) under a statement: warm colour on a full-table SCAN or a temp B-tree, plain otherwise. */
+function drawPlan(div, plan, requests) {
+  div.replaceChildren(...plan.map(([depth, text]) => {
+    const w = planWarning(text);
+    return el("div", { class: w ? "nerd-pl nerd-warn" : "nerd-pl", style: `margin-left:${depth * 1.1}em`, title: w?.tip },
+      w ? "\u26a0 " : "", text);
+  }));
+  if (requests !== undefined) div.dataset.requests = String(requests); // an explain reads only the schema: 0
+}
+/** Explain one statement of an entry (a click, or the automatic run); the plan is kept with the entry, so a saved visit shows it. */
+async function explainOne(o, i) {
+  const div = planDivs.get(o)?.[i];
+  if (!div) return;
+  if (o.sql[i][2]) return drawPlan(div, o.sql[i][2]);
+  const key = planKey(o, i);
+  if (!key) { div.textContent = "This statement was not kept in full, so it cannot be explained."; return; }
+  try {
+    let plan = plans.get(key);
+    let requests;
+    if (!plan) {
+      const [sql, bind] = o.x[i];
+      plan = planTree(await call("explain", { sql, bind }, (st) => { requests = st.requests; }));
+      plans.set(key, plan);
+    }
+    o.sql[i][2] = plan;
+    drawPlan(div, plan, requests);
+    scheduleSave();
+  } catch (e) { div.textContent = `Could not explain: ${e.message}`; }
+}
+/** When the section opens: explain the newest operation's statements, one after the other (not the whole log). */
+async function autoExplain(o) {
+  const d = planDivs.get(o);
+  if (!d) return;
+  for (let i = 0; i < o.sql.length; i++) if (!o.sql[i][2] && o.x?.[i]?.[0] && nerdEl.open) await explainOne(o, i);
+}
+function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => nerd.save(), 1000); }
+function nerdOp(o) {
+  const divs = o.sql.map(() => el("div", { class: "nerd-plan" }));
+  planDivs.set(o, divs);
+  o.sql.forEach((s, i) => { if (s[2]) drawPlan(divs[i], s[2]); });
+  const sqlMore = o.sqlN > o.sql.length ? [el("li", { class: "nerd-more" }, `\u2026and ${o.sqlN - o.sql.length} more statements`)] : [];
+  const netMore = o.netN > o.net.length ? [el("li", { class: "nerd-more" }, `\u2026and ${o.netN - o.net.length} more fetches`)] : [];
+  return el("li", { class: "nerd-op" }, el("details", {},
+    el("summary", {}, el("span", { class: "nerd-time" }, clock(o.t)), " ", opLine(o)),
+    o.sql.length || o.net.length ? el("ol", { class: "nerd-sql" },
+      ...o.net.map(([a, b, ms]) => el("li", {}, el("span", { class: "nerd-net" }, `fetched database page${a === b ? ` ${a}` : `s ${a}-${b}`}`), " ", el("span", { class: "nerd-ms" }, fmtMs(ms)))),
+      ...netMore,
+      ...o.sql.map(([s, ms], i) => el("li", {}, el("code", {}, s), " ", el("span", { class: "nerd-ms" }, fmtMs(ms)), " ",
+        el("button", { type: "button", class: "ghost nerd-explain", title: o.x?.[i]?.[0] || s[2] ? "Show the query plan (EXPLAIN QUERY PLAN)" : "The full statement is only kept for this visit",
+          disabled: !(o.x?.[i]?.[0] || s[2]), onclick: () => explainOne(o, i) }, "Explain"), divs[i])), ...sqlMore) : null));
+}
+function nerdAdd(e) {
+  const list = document.getElementById("nerdops");
+  if (!list) return;
+  const row = nerdOp(e);
+  list.prepend(row);
+  row.querySelector("details").open = true;
+  autoExplain(e);
+  while (list.children.length > MAX_OPS) list.lastChild.remove();
+  document.getElementById("nerdempty")?.remove();
+}
+function nerdRender() {
+  const v = nerd.visit, c = v.cache;
+  const copied = el("span", { class: "nerd-msg small", role: "status" });
+  const past = nerd.past.filter((x) => x.ops.length).reverse();
+  document.getElementById("nerdbody").replaceChildren(
+    el("p", { class: "quiet small" }, "Kept only in this browser (localStorage), the last 200 operations or about 200 kB, and never sent anywhere. Clear removes it."),
+    el("h3", {}, "Page load, this visit"),
+    v.stages.length ? el("table", { class: "nerd-table" }, el("tbody", {}, ...v.stages.map((r) => el("tr", {},
+      el("th", { scope: "row" }, r.name), el("td", {}, r.ms === null || r.ms === undefined ? "\u2013" : fmtMs(r.ms)), el("td", { class: "quiet" }, r.note || ""))))) : el("p", { class: "quiet small" }, "Not finished yet."),
+    el("h3", {}, "Operations, newest first"),
+    el("ol", { id: "nerdops", class: "nerd-ops" }, v.ops.length ? [...v.ops].reverse().map(nerdOp) : el("li", { id: "nerdempty", class: "quiet small" }, "Nothing yet.")),
+    el("h3", {}, "Cache"),
+    c ? el("p", { class: "small" },
+      `Build ${v.build || "unknown"}. `,
+      c.persistent ? `Saved copy in this browser: ${c.kept === null || c.kept === undefined ? "not yet counted" : `${fmtN(Math.round(c.kept / (c.pageSize || 4096)))} database pages (${mb(c.kept)})`}, cap ${mb(c.cap)}. ` : "No saved copy in this browser (storage unavailable). ",
+      `In memory: ${fmtN(c.memPages)} database pages.`) : el("p", { class: "quiet small" }, "Not opened yet."),
+    el("div", { class: "nerd-actions" },
+      el("button", { type: "button", class: "ghost", onclick: async () => {
+        try { await navigator.clipboard.writeText(JSON.stringify(nerd.data(), null, 1)); copied.textContent = "Copied as JSON."; } catch { copied.textContent = "Could not copy."; }
+      } }, "Copy as JSON"),
+      el("button", { type: "button", class: "ghost", onclick: () => { nerd.clear(); nerdRender(); } }, "Clear"),
+      copied),
+    ...(past.length ? [el("h3", {}, "Earlier visits")] : []),
+    ...past.map((x) => el("details", { class: "nerd-visit" }, el("summary", {}, `${dateTime(x.t)}: ${x.ops.length} operations${x.build ? `, build ${x.build}` : ""}`),
+      el("ol", { class: "nerd-ops" }, [...x.ops].reverse().map(nerdOp)))));
+}
+nerdEl.addEventListener("toggle", () => {
+  if (!nerdEl.open) return;
+  nerdRender();
+  const first = document.querySelector("#nerdops > .nerd-op details"), newest = nerd.ops.at(-1);
+  if (first && newest) { first.open = true; autoExplain(newest); } // the latest operation, lazily; the rest on a click
+});
+
 worker.onerror = (e) => show(el("p", { class: "error" }, `The search worker failed: ${e.message || "could not load"}`));
 
 // ---------------------------------------------------------------------- small helpers
@@ -1124,13 +1262,16 @@ async function start() {
   const dbUrl = new URL(first.get("db") || DB_URL, ROOT);
   const bootUrl = new URL("bootstrap.json", dbUrl);
   const load = async () => {
-    waiting.begin(0, "boot", performance.now());
+    const t0 = performance.now();
+    waiting.begin(0, "boot", t0);
+    waiting.note(0, [{ k: "stage", name: "boot", n: 1 }]);
     ticking();
     try {
       const r = await fetch(bootUrl, { cache: "no-cache" });
       if (!r.ok) throw new Error(`bootstrap.json: HTTP ${r.status}`);
       return await r.json();
     } finally {
+      bootMs = Math.round(performance.now() - t0);
       waiting.end(0);
     }
   };

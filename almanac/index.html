@@ -71,13 +71,21 @@
     </section>
   </header>
   <div class="progwrap">
-    <div id="prog" class="prog" hidden aria-hidden="true"><span id="progsay"></span><span id="progbar" class="bar"></span></div>
+    <div id="prog" class="prog" hidden role="group" aria-label="What the page is doing">
+      <button type="button" id="progx" class="prog-x" aria-label="Hide the activity panel (Escape)" title="Hide (Escape)">&#x2715;</button>
+      <span id="progsay" class="prog-say"></span><span id="progbar" class="prog-bar"></span>
+      <ol id="progfeed" class="prog-feed" aria-hidden="true"></ol>
+    </div>
     <p id="progsr" class="sr" role="status" aria-live="polite"></p>
   </div>
   <main id="main" aria-live="polite"><p class="quiet">Loading the index…</p></main>
   <footer>
     <p id="build"></p>
-    <p><span id="status"></span><span id="net"></span></p>
+    <details id="nerd" class="nerd">
+      <summary><span id="status"></span><span id="net"></span> <span class="nerd-hint">Stats for nerds</span></summary>
+      <div id="nerdbody" class="nerd-body"></div>
+    </details>
+    <p><button type="button" id="nerdshow" class="ghost" hidden>Show activity</button></p>
   </footer>
   <script type="module" src="app.js"></script>
 </body>
