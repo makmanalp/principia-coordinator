@@ -347,5 +347,21 @@ footer p { margin: .2rem 0; }
 .nerd .nerd-actions { display: flex; gap: .5rem; align-items: center; margin-top: .8rem; flex-wrap: wrap; }
 .nerd .nerd-visit { margin: .2rem 0; }
 .nerd .nerd-explain { font-size: .7rem; padding: 0 .4rem; margin-left: .3rem; }
-.nerd .nerd-plan { font: .72rem/1.35 ui-monospace, Menlo, monospace; margin: .1rem 0 .3rem 1rem; }
+/* Plan and Analyze results: a bounded, captioned box under the statement it belongs to (left rule + light background). */
+.nerd .nerd-box { margin: .25rem 0 .45rem 1rem; padding: .3rem .6rem .4rem .7rem; border-left: 3px solid var(--line); background: var(--card); border-radius: 0 3px 3px 0; font-size: .74rem; }
+.nerd .nerd-box[hidden] { display: none; }
+.nerd .nerd-cap { font: 600 .7rem/1.5 system-ui, sans-serif; color: var(--quiet); }
+.nerd .nerd-cap .nerd-explain { text-transform: none; letter-spacing: 0; margin-left: .5rem; }
+.nerd .nerd-capnote { color: var(--quiet); font: .7rem/1.4 system-ui, sans-serif; text-transform: none; letter-spacing: 0; font-weight: 400; margin: .1rem 0; }
+.nerd .nerd-sum { font: .78rem/1.45 system-ui, sans-serif; margin: .15rem 0; }
+.nerd .nerd-pl { font: .72rem/1.4 ui-monospace, Menlo, monospace; }
 .nerd .nerd-warn { color: var(--flag); cursor: help; }
+.nerd .nerd-mild { color: var(--quiet); cursor: help; }
+.nerd .nerd-gloss { color: var(--quiet); font-family: system-ui, sans-serif; }
+.nerd .nerd-box details { margin: .25rem 0 0; }
+.nerd .nerd-box summary { cursor: pointer; font: .74rem/1.4 system-ui, sans-serif; }
+.nerd .nerd-ranges { font: .7rem/1.45 ui-monospace, Menlo, monospace; color: var(--quiet); margin: .25rem 0; word-break: break-word; }
+.nerd .nerd-code { font: .68rem/1.35 ui-monospace, Menlo, monospace; margin: .25rem 0 0; max-height: 14rem; overflow: auto; white-space: pre; }
+.nerd .nerd-why { font-size: .7rem; }
+.nerd .nerd-plan { border-left-color: var(--line); }
+.nerd .nerd-an { border-left-color: var(--accent); }

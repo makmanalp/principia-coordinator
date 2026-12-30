@@ -34,7 +34,7 @@ export function fraction(done, total) {
 const WHAT = {
   search: "Searching the index", counts: "Counting the matches", record: "Opening the record", almanac: "Loading the Almanac",
   sql: "Running your SQL", bodies: "Loading the text of the results", edges: "Loading more links", cids: "Looking up the links",
-  cidOf: "Looking up the record", explain: "Explaining the statement", schema: "Reading the table list",
+  cidOf: "Looking up the record", explain: "Explaining the statement", analyze: "Running the statement again to measure it", bytecode: "Listing the statement's bytecode", schema: "Reading the table list",
 };
 const counters = (m) => (m?.requests ? `${plural(m.requests, "request", "requests")}, ${kb(m.bytes || 0)}` : "");
 

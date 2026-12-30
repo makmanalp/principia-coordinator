@@ -5,7 +5,8 @@ import { asAuthorQuery, authorQuery, boxText, facetCount, highlightWords, locate
   splitQuery, upgradeLegacy, writeState } from "./query.js";
 import { render as rich, wordsRegex } from "./md.js";
 import { PanelState, Tracker, fmtMs, isProgress, kb, lineText } from "./progress.js";
-import { StatsLog, MAX_OPS, entry, opLine, planTree, planWarning, stageRows, summary } from "./statslog.js";
+import { StatsLog, MAX_OPS, analyzeButton, entry, ftsGloss, opLine, planButton, planTree, planWarning, stageRows, summary } from "./statslog.js";
+import { MAX_RANGES, SRC, analyzeBlock, counterRows, digest, keptSummary, normMap, rangeText, timingRows } from "./analyze.js";
 import { CAP, buildKey } from "./pagestore.js";
 import { buildTag as tagOf, plainClick, resolveRid } from "./links.js";
 
@@ -41,7 +42,7 @@ worker.onmessage = ({ data }) => {
   if (!data.ok) return p.reject(new Error(data.error));
   total.requests += data.stats.requests;
   total.bytes += data.stats.bytes;
-  if (p.op !== "explain") { // an explain is the log's own question: not an operation of the page, so it is neither summed up nor logged
+  if (!QUIET.has(p.op)) { // an explain / analyze is the log's own question: not an operation of the page, so it is neither summed up nor logged
     document.getElementById("net").textContent = summary(p.op, data.stats, total.bytes);
     logged(p, data);
   }
@@ -104,58 +105,151 @@ const mb = (n) => `${(n / 1e6).toFixed(1)} MB`;
 
 /** One operation of the log: a line, and under it (opened on demand) its statements and fetches with their times. */
 const plans = new Map();  // statement + bound values -> plan, once per statement for this visit
-const planDivs = new WeakMap(); // log entry -> the plan containers of its statements (as last drawn)
+const views = new WeakMap(); // log entry -> its statements' buttons, boxes and state (as last drawn)
 const planKey = (o, i) => (o.x?.[i]?.[0] ? `${o.x[i][0]}\u0000${JSON.stringify(o.x[i][1])}` : "");
-/** Show a plan (planTree lines) under a statement: warm colour on a full-table SCAN or a temp B-tree, plain otherwise. */
-function drawPlan(div, plan, requests) {
-  div.replaceChildren(...plan.map(([depth, text]) => {
-    const w = planWarning(text);
-    return el("div", { class: w ? "nerd-pl nerd-warn" : "nerd-pl", style: `margin-left:${depth * 1.1}em`, title: w?.tip },
-      w ? "\u26a0 " : "", text);
-  }));
-  if (requests !== undefined) div.dataset.requests = String(requests); // an explain reads only the schema: 0
+const QUIET = new Set(["explain", "analyze", "bytecode"]); // the log's own questions: not operations of the page, so neither summed up nor logged
+const small = (cls, ...kids) => el("div", { class: cls }, ...kids);
+/** The plan box: a headed, bounded block under its statement. A full SCAN is warm-coloured, a temp B-tree mild; FTS lines get a gloss. */
+function planBox(box, plan, err) {
+  const lines = (plan || []).map(([depth, text]) => {
+    const w = planWarning(text), gloss = ftsGloss(text);
+    return el("div", { class: w ? `nerd-pl nerd-${w.kind === "scan" ? "warn" : "mild"}` : "nerd-pl", style: `margin-left:${depth * 1.1}em`, title: w?.tip },
+      w ? (w.kind === "scan" ? "\u26a0 " : "\u2022 ") : "", text, gloss ? el("span", { class: "nerd-gloss" }, ` \u2014 ${gloss}`) : "");
+  });
+  box.replaceChildren(small("nerd-cap", "Query plan ", el("span", { class: "nerd-capnote" }, "(EXPLAIN QUERY PLAN: how SQLite will find the rows; reads nothing from the network)")),
+    ...lines, err ? small("nerd-pl nerd-warn", err) : "");
+}
+/** The analysis box: what running the statement again cost. `d` is analyze.js digest(); `only` a kept summary line of an earlier visit. */
+function analysisBox(box, o, i, d, only, err) {
+  const v = views.get(o)[i];
+  const rerun = !analyzeBlock(o.x?.[i]?.[0], Boolean(o.x?.[i]?.[0])) && !v.st.anBusy
+    ? el("button", { type: "button", class: "ghost nerd-explain", title: "Run the statement again (may download database pages)", onclick: () => analyzeOne(o, i) }, "Run again") : "";
+  const head = small("nerd-cap", "Analyze (ran the query again) ", rerun);
+  if (!d) { box.replaceChildren(head, only ? small("nerd-sum", only) : "", only ? small("nerd-capnote", "Summary kept from an earlier visit; the details were kept for that visit only.") : "", err ? small("nerd-pl nerd-warn", err) : ""); return; }
+  const tbl = (rows) => el("table", { class: "nerd-table" }, el("tbody", {}, ...rows.map((r) => el("tr", {}, ...r.map((c, k) => el(k === 0 ? "th" : "td", k === 0 ? { scope: "row" } : {}, c))))));
+  const pages = el("details", {}, el("summary", {}, `Database pages touched (${fmtN(d.total)})`),
+    d.total ? el("div", {},
+      tbl(d.trees.map((t) => [t.tree === "unknown" ? "unknown table or index" : t.tree, `${fmtN(t.pages)} ${t.pages === 1 ? "page" : "pages"}`, Object.entries(t.by).map(([k, n]) => `${n} ${SRC[k]}`).join(", ")])),
+      d.mapped ? "" : small("nerd-capnote", "Which table or index owns each page is not known: this build of the index has no page map."),
+      small("nerd-ranges", d.runs.slice(0, MAX_RANGES).map((r) => `${r.tree ? `${r.tree} ` : ""}${rangeText(r)} (${SRC[r.src]})`).join("; "),
+        d.runsN > MAX_RANGES ? ` \u2026and ${d.runsN - MAX_RANGES} more ranges` : ""),
+      d.reqs.length ? small("nerd-ranges", "Requests: ", d.reqs.map(([a, b, bytes, ms], k) => `#${k + 1} pages ${a === b ? a : `${a}\u2013${b}`}, ${kb(bytes)}, ${fmtMs(ms)}`).join("; ")) : "") : small("nerd-capnote", "None."));
+  const counters = el("details", {}, el("summary", {}, "Engine counters"),
+    tbl(counterRows(d.counters).map(([a, b, c]) => [a, b, el("span", { class: "quiet" }, c)])),
+    small("nerd-capnote", d.scanstatus ? "This build can count rows per loop, but this page does not show them yet." : "Per-loop row counts are not available in this build (SQLite was compiled without SQLITE_ENABLE_STMT_SCANSTATUS)."));
+  const timing = el("details", {}, el("summary", {}, "Timing"), tbl(timingRows(d.ms)));
+  const code = el("pre", { class: "nerd-code" });
+  const bytecode = el("details", {}, el("summary", {}, "Bytecode (EXPLAIN)"), code);
+  bytecode.addEventListener("toggle", async () => {
+    if (!bytecode.open || code.dataset.done) return;
+    code.dataset.done = "1";
+    code.textContent = "Reading\u2026";
+    try {
+      const rows = await call("bytecode", { sql: o.x[i][0] });
+      code.textContent = rows.map((r) => `${String(r[0]).padStart(3)} ${String(r[1]).padEnd(14)} ${r.slice(2, 7).map((x) => String(x ?? "")).join(" ")}  ${r[7] || ""}`.trimEnd()).join("\n") + (rows.length >= 400 ? "\n\u2026" : "");
+    } catch (e) { code.textContent = `Could not list the bytecode: ${e.message}`; delete code.dataset.done; }
+  });
+  box.replaceChildren(head, small("nerd-sum", d.summary),
+    small("nerd-capnote", `Warm re-run: the pages touched, not what a cold visit fetches; about ${d.cold} of them would be fetched cold (the rest come with the start-up fetch).`),
+    pages, timing, counters, bytecode, err ? small("nerd-pl nerd-warn", err) : "");
+}
+/** Redraw one statement's buttons and boxes from its state. */
+function paintStmt(o, i) {
+  const v = views.get(o)?.[i];
+  if (!v) return;
+  const s = o.sql[i], st = v.st, full = o.x?.[i]?.[0], d = o.an?.[i], stored = s[3];
+  const pb = planButton({ hasPlan: Boolean(s[2]), shown: st.planShown, busy: st.planBusy, kept: Boolean(full) });
+  Object.assign(v.planBtn, { textContent: pb.label, disabled: pb.disabled, title: pb.tip });
+  v.planBtn.setAttribute("aria-expanded", String(Boolean(s[2]) && st.planShown));
+  const showPlan = (Boolean(s[2]) && st.planShown) || Boolean(st.planErr);
+  v.planBox.hidden = !showPlan;
+  if (showPlan) planBox(v.planBox, s[2], st.planErr);
+  const block = analyzeBlock(full, Boolean(full));
+  const ab = analyzeButton({ hasResult: Boolean(d || stored), shown: st.anShown, busy: st.anBusy, block });
+  Object.assign(v.anBtn, { textContent: ab.label, disabled: ab.disabled, title: ab.tip });
+  v.anBtn.setAttribute("aria-expanded", String(Boolean(d || stored) && st.anShown));
+  v.why.textContent = block && !(d || stored) ? ` (analyze: ${block})` : "";
+  const showAn = ((d || stored) && st.anShown) || Boolean(st.anErr);
+  v.anBox.hidden = !showAn;
+  if (showAn) analysisBox(v.anBox, o, i, d, stored, st.anErr);
 }
 /** Explain one statement of an entry (a click, or the automatic run); the plan is kept with the entry, so a saved visit shows it. */
 async function explainOne(o, i) {
-  const div = planDivs.get(o)?.[i];
-  if (!div) return;
-  if (o.sql[i][2]) return drawPlan(div, o.sql[i][2]);
+  const v = views.get(o)?.[i];
+  if (!v) return;
+  if (o.sql[i][2]) { v.st.planShown = true; return paintStmt(o, i); }
   const key = planKey(o, i);
-  if (!key) { div.textContent = "This statement was not kept in full, so it cannot be explained."; return; }
+  if (!key) return paintStmt(o, i);
+  v.st.planBusy = true; v.st.planErr = "";
+  paintStmt(o, i);
   try {
     let plan = plans.get(key);
-    let requests;
     if (!plan) {
       const [sql, bind] = o.x[i];
-      plan = planTree(await call("explain", { sql, bind }, (st) => { requests = st.requests; }));
+      plan = planTree(await call("explain", { sql, bind }));
       plans.set(key, plan);
     }
     o.sql[i][2] = plan;
-    drawPlan(div, plan, requests);
+    v.st.planShown = true;
     scheduleSave();
-  } catch (e) { div.textContent = `Could not explain: ${e.message}`; }
+  } catch (e) { v.st.planErr = `Could not explain: ${e.message}`; }
+  v.st.planBusy = false;
+  paintStmt(o, i);
+}
+/** The plan button: show the plan (explaining first when there is none yet), or hide / show again. */
+function planClick(o, i) {
+  const v = views.get(o)?.[i];
+  if (!v) return;
+  if (o.sql[i][2]) { v.st.planShown = !v.st.planShown; v.st.planErr = ""; return paintStmt(o, i); }
+  explainOne(o, i);
+}
+/** Analyze: a click only; it runs the statement again and may fetch database pages. */
+async function analyzeOne(o, i) {
+  const v = views.get(o)?.[i], full = o.x?.[i];
+  if (!v || !full?.[0] || v.st.anBusy) return;
+  v.st.anBusy = true; v.st.anErr = ""; v.st.anShown = true;
+  paintStmt(o, i);
+  try {
+    const d = digest(await call("analyze", { sql: full[0], bind: full[1] || [] }), normMap(boot?.btrees));
+    (o.an ||= [])[i] = d;
+    o.sql[i][3] = keptSummary(d);
+    scheduleSave();
+  } catch (e) { v.st.anErr = `Could not analyze: ${e.message}`; }
+  v.st.anBusy = false;
+  paintStmt(o, i);
+}
+function anClick(o, i) {
+  const v = views.get(o)?.[i];
+  if (!v) return;
+  if (o.an?.[i] || o.sql[i][3]) { v.st.anShown = !v.st.anShown; v.st.anErr = ""; return paintStmt(o, i); }
+  analyzeOne(o, i);
 }
 /** When the section opens: explain the newest operation's statements, one after the other (not the whole log). */
 async function autoExplain(o) {
-  const d = planDivs.get(o);
-  if (!d) return;
+  if (!views.get(o)) return;
   for (let i = 0; i < o.sql.length; i++) if (!o.sql[i][2] && o.x?.[i]?.[0] && nerdEl.open) await explainOne(o, i);
 }
 function scheduleSave() { clearTimeout(saveTimer); saveTimer = setTimeout(() => nerd.save(), 1000); }
 function nerdOp(o) {
-  const divs = o.sql.map(() => el("div", { class: "nerd-plan" }));
-  planDivs.set(o, divs);
-  o.sql.forEach((s, i) => { if (s[2]) drawPlan(divs[i], s[2]); });
+  const items = o.sql.map((s, i) => {
+    const planBtn = el("button", { type: "button", class: "ghost nerd-explain", onclick: () => planClick(o, i) });
+    const anBtn = el("button", { type: "button", class: "ghost nerd-explain", onclick: () => anClick(o, i) });
+    const why = el("span", { class: "nerd-ms nerd-why" });
+    const pBox = el("div", { class: "nerd-box nerd-plan", role: "group", "aria-label": "Query plan", hidden: true });
+    const aBox = el("div", { class: "nerd-box nerd-an", role: "group", "aria-label": "Analyze result", hidden: true });
+    return { st: { planShown: Boolean(s[2]), planBusy: false, planErr: "", anShown: Boolean(o.an?.[i] || s[3]), anBusy: false, anErr: "" },
+      planBtn, anBtn, why, planBox: pBox, anBox: aBox,
+      li: el("li", {}, el("code", {}, s[0]), " ", el("span", { class: "nerd-ms" }, fmtMs(s[1])), " ", planBtn, anBtn, why, pBox, aBox) };
+  });
+  views.set(o, items);
+  o.sql.forEach((_, i) => paintStmt(o, i));
   const sqlMore = o.sqlN > o.sql.length ? [el("li", { class: "nerd-more" }, `\u2026and ${o.sqlN - o.sql.length} more statements`)] : [];
   const netMore = o.netN > o.net.length ? [el("li", { class: "nerd-more" }, `\u2026and ${o.netN - o.net.length} more fetches`)] : [];
   return el("li", { class: "nerd-op" }, el("details", {},
     el("summary", {}, el("span", { class: "nerd-time" }, clock(o.t)), " ", opLine(o)),
     o.sql.length || o.net.length ? el("ol", { class: "nerd-sql" },
       ...o.net.map(([a, b, ms]) => el("li", {}, el("span", { class: "nerd-net" }, `fetched database page${a === b ? ` ${a}` : `s ${a}-${b}`}`), " ", el("span", { class: "nerd-ms" }, fmtMs(ms)))),
-      ...netMore,
-      ...o.sql.map(([s, ms], i) => el("li", {}, el("code", {}, s), " ", el("span", { class: "nerd-ms" }, fmtMs(ms)), " ",
-        el("button", { type: "button", class: "ghost nerd-explain", title: o.x?.[i]?.[0] || s[2] ? "Show the query plan (EXPLAIN QUERY PLAN)" : "The full statement is only kept for this visit",
-          disabled: !(o.x?.[i]?.[0] || s[2]), onclick: () => explainOne(o, i) }, "Explain"), divs[i])), ...sqlMore) : null));
+      ...netMore, ...items.map((it) => it.li), ...sqlMore) : null));
 }
 function nerdAdd(e) {
   const list = document.getElementById("nerdops");
@@ -185,7 +279,7 @@ function nerdRender() {
       `In memory: ${fmtN(c.memPages)} database pages.`) : el("p", { class: "quiet small" }, "Not opened yet."),
     el("div", { class: "nerd-actions" },
       el("button", { type: "button", class: "ghost", onclick: async () => {
-        try { await navigator.clipboard.writeText(JSON.stringify(nerd.data(), null, 1)); copied.textContent = "Copied as JSON."; } catch { copied.textContent = "Could not copy."; }
+        try { await navigator.clipboard.writeText(JSON.stringify(nerd.data(true), null, 1)); copied.textContent = "Copied as JSON."; } catch { copied.textContent = "Could not copy."; }
       } }, "Copy as JSON"),
       el("button", { type: "button", class: "ghost", onclick: () => { nerd.clear(); nerdRender(); } }, "Clear"),
       copied),

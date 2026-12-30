@@ -12,7 +12,7 @@ export const MAX_LABEL = 80;
 
 /** Every worker op in plain words (statslog test: this covers every op in worker.js OPS). */
 export const OP_WORDS = {
-  open: "opening the index", explain: "explaining a statement", schema: "reading the table list", search: "searching", counts: "counting the matches",
+  open: "opening the index", explain: "explaining a statement", analyze: "analyzing a statement", bytecode: "listing a statement's bytecode", schema: "reading the table list", search: "searching", counts: "counting the matches",
   bodies: "loading the text of the results", record: "opening a record", edges: "loading more links", almanac: "loading the Almanac",
   cidOf: "looking up a record address", cids: "looking up link addresses", sql: "running your SQL", searchSql: "building the search SQL",
 };
@@ -83,9 +83,10 @@ export class StatsLog {
 
   /** The visits in time order, this one last, with the empty past ones left out. */
   visits() { return [...this.past.filter((v) => v.ops.length || v.stages.length), this.visit]; }
-  /** What is stored and copied: `x` (the full statements and bound values, for Explain) lives in memory for this visit only. */
-  data() {
-    const bare = ({ x, ...o }) => o;
+  /** What is stored: `x` (the full statements and bound values, for Explain and Analyze) and `an` (the full Analyze results)
+   * live in memory for this visit only; `full` (Copy as JSON) adds `an` back. */
+  data(full = false) {
+    const bare = ({ x, an, ...o }) => (full && an ? { ...o, an } : o);
     return { v: VERSION, visits: this.visits().map((v) => ({ ...v, ops: v.ops.map(bare) })) };
   }
   json() { return JSON.stringify(this.data()); }
@@ -125,7 +126,7 @@ export class StatsLog {
 export const PLAN_LINES = 12, PLAN_LINE = 160;  // what a stored plan keeps (it is saved with the log entry)
 export const TIPS = {
   scan: "reads the whole table: every database page of it may be fetched",
-  temp: "builds a sorted temporary copy: every matching row is read first",
+  temp: "sorts the rows it found, in memory: costs time, not database pages",
 };
 
 /** The plan rows {id, parent, detail} as [depth, text] lines in plan order (a row is one level below its parent). */
@@ -138,8 +139,10 @@ export function planTree(rows) {
   });
 }
 
-/** Costly over HTTP: a plain full-table SCAN (not through a covering index, not a virtual table's own index, not a constant
- * row) or a temporary B-tree. Index and primary-key lookups, covering-index scans and FTS MATCH are not flagged. */
+/** What a plan line says about cost. kind "scan": a plain full-table SCAN (not through a covering index, not a virtual
+ * table's own index, not a constant row), which may fetch every database page of the table: the warm colour. kind "temp":
+ * a temporary B-tree sorts rows already found (it costs time, not database pages): a milder colour. Index and primary-key
+ * lookups, covering-index scans and FTS MATCH are not flagged. */
 export function planWarning(detail) {
   const d = String(detail);
   if (/\bUSE TEMP B-TREE\b/i.test(d)) return { kind: "temp", tip: TIPS.temp };
@@ -147,6 +150,39 @@ export function planWarning(detail) {
     return { kind: "scan", tip: TIPS.scan };
   }
   return null;
+}
+
+/** FTS5 hands SQLite an "index string" (fts5BestIndexMethod in ext/fts5/fts5_main.c): `idxNum:idxStr`. idxNum is a bit mask
+ * (32 ORDER BY rank, 64 ORDER BY rowid, 128 descending); idxStr has one item per argument: M<col> MATCH, r rank, L<col>/G<col>
+ * LIKE/GLOB, = rowid equals, < rowid upper bound, > rowid lower bound. Returns a plain gloss, or null for a line that is not
+ * one of `tables` (other virtual tables use their own strings) or whose string has something not in that list. */
+export function ftsGloss(detail, tables = ["fts"]) {
+  const m = /^SCAN (\S+) VIRTUAL TABLE INDEX (\d+):(\S*)$/.exec(String(detail));
+  if (!m || !tables.includes(m[1])) return null;
+  const items = m[3].match(/^(?:M\d+|r|L\d+|G\d+|=|<|>)*$/) ? m[3].match(/M\d+|r|L\d+|G\d+|=|<|>/g) || [] : null;
+  if (!items) return null;
+  const words = { r: "rank", "=": "rowid equals", "<": "rowid upper bound", ">": "rowid lower bound" };
+  const said = items.map((x) => (x[0] === "M" ? "MATCH" : x[0] === "L" ? "LIKE" : x[0] === "G" ? "GLOB" : words[x]));
+  const idxNum = Number(m[2]);
+  const order = idxNum & 32 ? ", ordered by rank" : idxNum & 64 ? ", ordered by rowid" : "";
+  return `full-text index lookup: ${[...new Set(said)].join(", ") || "no constraint"}${order}${idxNum & 128 ? " (descending)" : ""}`;
+}
+
+/** The label and state of a statement's plan button: no plan yet -> "Show plan" (click explains); shown -> "Hide plan". */
+export function planButton({ hasPlan, shown, busy = false, kept = true }) {
+  if (busy) return { label: "Explaining\u2026", disabled: true, tip: "Reading the query plan" };
+  if (!hasPlan && !kept) return { label: "Show plan", disabled: true, tip: "The full statement is only kept for this visit" };
+  if (!hasPlan) return { label: "Show plan", disabled: false, tip: "Show the query plan (EXPLAIN QUERY PLAN; reads nothing from the network)" };
+  return shown ? { label: "Hide plan", disabled: false, tip: "Hide the query plan" } : { label: "Show plan", disabled: false, tip: "Show the query plan again" };
+}
+
+/** The analysis button: no result -> "Analyze (runs the query)"; a result -> "Hide analysis" / "Show analysis". `block` is
+ * analyze.js analyzeBlock() (only matters while there is no result: a kept summary can still be shown or hidden). */
+export function analyzeButton({ hasResult, shown, busy = false, block = null }) {
+  if (busy) return { label: "Analyzing\u2026", disabled: true, tip: "Running the statement again" };
+  if (hasResult) return shown ? { label: "Hide analysis", disabled: false, tip: "Hide the analysis" } : { label: "Show analysis", disabled: false, tip: "Show the analysis again" };
+  if (block) return { label: "Analyze (runs the query)", disabled: true, tip: `Not available: ${block}` };
+  return { label: "Analyze (runs the query)", disabled: false, tip: "Runs this statement again and measures it. It may download database pages." };
 }
 
 /** A line for one operation in the log view. */

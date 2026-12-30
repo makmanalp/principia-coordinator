@@ -22,6 +22,8 @@ let home = "", url = "", size = 0, db = null, classes = [], sqlite3 = null, ctx 
 // (the page matches replies on it), so it can never be taken for a reply.
 let cur = null;                // {id, op, r0, b0, stage, restored, fetching, phase, feed, log, saved, mem, ...}
 const gate = makeGate();
+const origin = new Map();      // block -> how it reached memory: "b" the start-up fetch, "e" a later fetch of this visit, "s" the saved copy
+let rec = null;                // only while Analyze runs: {pages: Map(block -> source), now: Set, reqs, reads}; null otherwise, so normal reads pay one test
 const saved = new Set();       // blocks restored from the saved copy and not yet read in this visit (the first read counts as "saved")
 const LOG_MAX = 25;            // statements and fetches kept in an operation's log (the counts go on)
 /** The activity feed (progress.js Feed): events queue here and travel with the next progress message, so a burst of
@@ -56,7 +58,12 @@ const endStage = () => { if (cur?.stageN) { fin(cur.stageN, performance.now() - 
 const phase = (total) => { if (cur) cur.phase = total > 0 ? { total, base: stats.bytes } : null; };
 
 function store(start, buf) {
-  for (let i = 0; i * BLOCK < buf.length; i++) cache.set(start + i, buf.slice(i * BLOCK, (i + 1) * BLOCK));
+  const from = cur?.op === "open" ? "b" : "e";
+  for (let i = 0; i * BLOCK < buf.length; i++) {
+    cache.set(start + i, buf.slice(i * BLOCK, (i + 1) * BLOCK));
+    origin.set(start + i, from);
+    rec?.now.add(start + i);
+  }
   stats.requests++;
   stats.bytes += buf.length;
   persist?.note(start, buf);
@@ -67,6 +74,7 @@ function netDone(n, start, len, t) {
   if (!cur) return;
   const ms = performance.now() - t;
   fin(n, ms);
+  rec?.reqs.push([start + 1, start + len, len * BLOCK, ms]);
   cur.log.netN++;
   if (cur.log.net.length < LOG_MAX) cur.log.net.push([start + 1, start + len, ms]);
 }
@@ -108,6 +116,7 @@ async function fetchAsync(start, len) {
 function block(i) {
   let b = cache.get(i);
   if (b) {
+    if (rec && !rec.pages.has(i)) rec.pages.set(i, rec.now.has(i) ? "n" : origin.get(i) || "e");
     persist?.markUsed(i);
     if (cur) { if (saved.delete(i)) cur.saved++; else cur.mem++; }
     return b;
@@ -123,6 +132,7 @@ function block(i) {
   while (len < head.len && !cache.has(i + len) && (i + len) * BLOCK < size) len++;
   head.next = i + len;
   fetchSync(i, len);
+  rec?.pages.set(i, "n");
   return cache.get(i);
 }
 
@@ -224,6 +234,7 @@ async function open({ dbUrl, boot }) {
   home = url = dbUrl;
   BLOCK = boot?.page_size || 4096;
   cache.clear();
+  origin.clear();
   heads.length = 0;
   persist = null;
   saved.clear();
@@ -246,12 +257,12 @@ async function open({ dbUrl, boot }) {
   const pageSize = h.getUint16(16) === 1 ? 65536 : h.getUint16(16);
   size = pageSize * h.getUint32(28);
   if (boot?.bytes && (boot.bytes !== size || pageSize !== BLOCK)) throw new Error("stale-bootstrap");
-  if (pageSize !== BLOCK) { BLOCK = pageSize; cache.clear(); }
+  if (pageSize !== BLOCK) { BLOCK = pageSize; cache.clear(); origin.clear(); }
   const kept = loaded && pageSize === boot?.page_size ? await openStore(boot, loaded, cache.get(0)) : null;
   lap("store");
   let fromStore = 0;
   if (kept) {
-    for (const [i, b] of kept.blocks) if (!cache.has(i)) { cache.set(i, b); saved.add(i); fromStore++; }
+    for (const [i, b] of kept.blocks) if (!cache.has(i)) { cache.set(i, b); saved.add(i); origin.set(i, "s"); fromStore++; }
     persist = kept.store;
     if (!kept.blocks.size) persist.note(0, cache.get(0)); // a fresh (or just wiped) store starts with the header
   }
@@ -531,7 +542,57 @@ function explain({ sql: text, bind }) {
   return got.map((r) => ({ id: r.id, parent: r.parent, detail: String(r.detail) }));
 }
 
-const OPS = { open, explain, schema, search, counts, bodies, record, edges, almanac, cidOf, cids, sql, searchSql: (a) => searchSql(a) };
+/** The bytecode of one statement (SQLITE_ENABLE_BYTECODE_VTAB: `bytecode(sql)` compiles it without running it). Read-only,
+ * fetches nothing the plan did not; not written to the feed or the log. */
+function bytecode({ sql: text }) {
+  if (!/^\s*(select|with)\b/i.test(text)) throw new Error("only SELECT statements can be listed");
+  return db.exec({ sql: "SELECT addr, opcode, p1, p2, p3, p4, p5, comment FROM bytecode(?) LIMIT 400", bind: [text], rowMode: "array", returnValue: "resultRows" });
+}
+
+/** Run one logged statement again, on request only, and measure it: the engine's own counters, the time to compile / first
+ * row / last row, and every database page it read with where the page came from (the page recording `rec` is on for this
+ * run only). It reads at most SQL_BYTES over the network and counts at most MAX_ROWS rows. Not written to the feed or the log. */
+const MAX_ROWS = 10000;
+function analyze({ sql: text, bind }) {
+  if (!/^\s*(select|with)\b/i.test(text)) throw new Error("only SELECT statements can be analyzed");
+  const { capi } = sqlite3;
+  const status = (st, name, fallback) => capi.sqlite3_stmt_status(st.pointer, capi[`SQLITE_STMTSTATUS_${name}`] ?? fallback, 0);
+  db.exec("PRAGMA shrink_memory"); // SQLite's own page cache would answer a re-run without reading through the VFS: empty it, so every page the statement needs is read (and recorded) again
+  rec = { pages: new Map(), now: new Set(), reqs: [] };
+  budget = { until: stats.bytes + SQL_BYTES, hit: false };
+  const ms = { prepare: 0, first: 0, all: 0 };
+  let stmt = null, rows = 0, columns = 0, truncated = false, stopped = null, counters = {};
+  const t0 = performance.now();
+  try {
+    stmt = db.prepare(text);
+    ms.prepare = performance.now() - t0;
+    columns = stmt.columnCount;
+    if (bind?.length) stmt.bind(bind);
+    const t1 = performance.now();
+    try {
+      while (stmt.step()) {
+        if (!rows) ms.first = performance.now() - t1;
+        if (++rows >= MAX_ROWS) { truncated = true; break; }
+      }
+    } catch (e) {
+      stopped = budget.hit ? `it would read more than ${SQL_BYTES / 1e6} MB over the network` : String(e?.message ?? e);
+    }
+    ms.all = performance.now() - t1;
+    if (!ms.first) ms.first = ms.all;
+    counters = { fullscan: status(stmt, "FULLSCAN_STEP", 1), sort: status(stmt, "SORT", 2), autoindex: status(stmt, "AUTOINDEX", 3),
+      vmstep: status(stmt, "VM_STEP", 4), reprep: status(stmt, "REPREPARE", 5), run: status(stmt, "RUN", 6),
+      filterMiss: status(stmt, "FILTER_MISS", 7), filterHit: status(stmt, "FILTER_HIT", 8), mem: status(stmt, "MEMUSED", 99) };
+    const pages = [...rec.pages].map(([b, src]) => [b + 1, src]).sort((a, b) => a[0] - b[0]);
+    return { rows, columns, truncated, stopped, ms, counters, pages, reqs: rec.reqs, pageSize: BLOCK,
+      scanstatus: typeof capi.sqlite3_stmt_scanstatus_v2 === "function" };
+  } finally {
+    stmt?.finalize();
+    rec = null;
+    budget = { until: Infinity, hit: false };
+  }
+}
+
+const OPS = { open, explain, analyze, bytecode, schema, search, counts, bodies, record, edges, almanac, cidOf, cids, sql, searchSql: (a) => searchSql(a) };
 let queue = Promise.resolve();
 onmessage = ({ data: { id, op, args } }) => {
   queue = queue.then(async () => {
