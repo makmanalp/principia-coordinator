@@ -36,3 +36,4 @@ where they were run.
 | xi725.py | n-7abd742dfe pp. 25-27 (44806dc9) | the 725 comparisons and Part XI constants |
 | anton_turn.py | Anton de6fd161 (38f434ec) | 56-word turn census, five-row template, weights |
 | alive.py | Anton a0748df7 (8d2570aa) | Alive_0 survivors, A0 ratios k=10..25, mirror |
+| window/win.py, jpos.py, scc.py, ex231.py | m-516f5bfb8607, n-de2f83e2c9 | Anton's window exclusions: i.i.d. frequencies, 2-adic realisations, j>=1 shift of finite type |
