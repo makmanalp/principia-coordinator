@@ -2,6 +2,52 @@
 
 Newest section first.
 
+## 2026-12-30 - google-deepmind/formal-conjectures @ da446a3765 (full)
+
+- added 386, modified 441, removed 1 kept files
+- new:
+  - MaximumTangleCrossingNumber.lean
+  - PolynomiallyBoundedUchiyama.lean
+  - QuantumMDS.lean
+  - BoundaryConjecture.lean
+  - ZeroPermanent.lean
+  - ShiftedExponentials.lean
+  - DominationGame.lean
+  - FKSConjecture.lean
+  - NumericalSemigroupGenus.lean
+  - CommutatorTraces.lean
+  - TrottNumbers.lean
+  - AlgebraicConnectivityEccentricity.lean
+  - HomogeneousPreimages.lean
+  - WeakSequenceability.lean
+  - PillaiGaussianLines.lean
+  - LocalIrregularity2Multigraphs.lean
+  - SteadySquareFreeWords.lean
+  - MultiplicityRyserBrualdiStein.lean
+  - AperyLikeFourTerm.lean
+  - HittingMaximumStableSets.lean
+  - SumIntersectingFamilies.lean
+  - LinekProblem.lean
+  - BCCPrimes.lean
+  - ReedConjectureDigraphs.lean
+  - PartitionsElementarySymmetric.lean
+  - RamseyTuranK3K6.lean
+  - HypercubeDomination.lean
+  - CoprimeBurattiHorakRosa.lean
+  - PerfectPowersRepelPartitionNumbers.lean
+  - TanglegramReconstruction.lean
+  - PrimeDivisorsOrbitX2Minus1.lean
+  - PosetSaturation.lean
+  - NIPLocalRingsHenselian.lean
+  - SunSeriesForOneOverPi.lean
+  - Z2FreeZInSL3Z.lean
+  - TilingTranspositions.lean
+  - FermatPolynomialsIrreducible.lean
+  - SymmetricSpread.lean
+  - TodaPrimes.lean
+  - SierpinskiH1.lean
+  - ... +345 more
+
 ## 2026-12-23 - google-deepmind/formal-conjectures @ c92e9b90b5 (incremental)
 
 - added 22, modified 80, removed 0 kept files

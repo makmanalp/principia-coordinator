@@ -676,3 +676,151 @@ def test_title_run_bonus_is_for_formula_queries_only() -> None:
     assert '"floor sqrt 3"' in U.title_runs(q, U.terms_of(q))
     prose = "Collatz positive lower density predecessors"
     assert U.title_runs(prose, U.terms_of(prose)) == []
+
+
+def _rowset_index(tmp_path):
+    recs = [_paper("A", "A. One (2001) Stopping times of the 3x+1 map", "stopping time bounds for the 3x+1 map " * 3),
+            _paper("B", "B. Two (2002) Stopping times again", "stopping time density estimates"),
+            _paper("C", "C. Three (2003) Cycles of the 3x+1 map", "no nontrivial cycles of the map", src="ccc"),
+            record("stacks", "X1", "statement", "lemma", trust="reviewed", title="stopping time lemma", text="stopping time map")]
+    path = _topic_index(tmp_path, recs)
+    body = tmp_path / "body.txt"
+    body.write_text("the stopping time of the 3x+1 map is finite for almost all x. " * 50)
+    b = U.Builder(path, log=lambda m: None)
+    b.add_body("corpus:B", str(body))
+    b.close()
+    return path
+
+
+@pytest.mark.parametrize("q", ["stopping time of the 3x+1 map", '"stopping time" bounds for the map'])
+def test_prior_route_rowsets_give_the_same_hits_as_the_direct_join(tmp_path, monkeypatch, q):
+    """#593: in the prior route the filters become a per-Index temp table (Index.rowset) that fts joins instead of
+    records: 4-5x faster per claim search. Hits, scores and order must be those of the direct join."""
+    from principia import unified_parts
+    path = _rowset_index(tmp_path)
+    mtime = os.stat(path).st_mtime_ns
+    f = {"source": "corpus,ccc"}
+    with unified_parts.route("prior"):
+        on = U.Index(path)
+        got = on.search(q, 10, f)
+        assert on._rowsets  # the temp tables were used
+        monkeypatch.setattr(U.Index, "rowsets_on", lambda self: False)
+        off = U.Index(path)
+        want = off.search(q, 10, f)
+        assert not off.__dict__.get("_rowsets")
+    assert got and got == want
+    assert {h["id"] for h in got} <= {"corpus:A", "corpus:B", "ccc:C"} | {f"corpus:F{i}" for i in range(20)}
+    assert os.stat(path).st_mtime_ns == mtime  # temp tables only: the index file is not written
+    on.close()
+    off.close()
+
+
+def test_rowsets_are_per_index_and_capped(tmp_path, monkeypatch):
+    path = _rowset_index(tmp_path)
+    monkeypatch.setattr(U, "ROWSETS_MAX", 2)
+    a = U.Index(path)
+    names = [a.rowset(["r.source = ?"], [s]) for s in ("corpus", "ccc", "stacks")]
+    assert len(set(names)) == 3
+    temp = {r[0] for r in a.db.execute("SELECT name FROM sqlite_temp_master WHERE type='table'")}
+    assert temp == {n.split(".")[1] for n in names[1:]}  # the least recently used one was dropped
+    assert a.db.execute(f"SELECT count(*) FROM {names[2]}").fetchone()[0] == 1
+    assert a.rowset(["r.source = ?"], ["ccc"]) == names[1]  # cached
+    b = U.Index(path)
+    assert not b.__dict__.get("_rowsets")  # a new Index (connection) builds its own
+    a.close()
+    b.close()
+
+
+def test_idf_is_memoised_per_index(tmp_path):
+    path = _rowset_index(tmp_path)
+    a, b = U.Index(path), U.Index(path)
+    seen = []
+    a.db.set_trace_callback(seen.append)
+    assert a.idf("stopping") == a.idf("stopping") == b.idf("stopping") > 0
+    assert sum("count(*) FROM fts" in s for s in seen) == 1
+    a.close()
+    b.close()
+
+
+def test_unified_prior_reuses_one_index_per_process_and_file_state(tmp_path, monkeypatch):
+    """#593: unified_prior opened (and closed) a new Index per call, so its memos and temp tables were rebuilt per note."""
+    from principia import corpus
+    path = _rowset_index(tmp_path)
+    monkeypatch.setenv("PRINCIPIA_UNIFIED_DB", str(path))
+    monkeypatch.setattr(corpus, "_SHARED_IX", {})
+    sig = corpus._db_sig(path)
+    a = corpus._shared_index(sig)
+    assert corpus._shared_index(sig) is a
+    a._grp_cache = {"x": "y"}
+    assert corpus._shared_index(sig)._grp_cache == {"x": "y"}  # same works ledger: memos kept
+    monkeypatch.setattr(os, "getpid", lambda: -1)  # a worker process gets its own
+    b = corpus._shared_index(sig)
+    assert b is not a
+    with pytest.raises(Exception):
+        a.db.execute("SELECT 1")  # the old one was closed
+    c = corpus._shared_index(sig[:-1] + (sig[-1] + 1,))  # the file changed (wal size): a fresh index
+    assert c is not b
+    from principia import works
+    c._grp_cache = {"x": "y"}
+    monkeypatch.setattr(works, "membership", lambda *a: works.Membership())  # a new ledger object
+    c.works = None
+    c.membership()
+    assert "_grp_cache" not in corpus._shared_index(sig[:-1] + (sig[-1] + 1,)).__dict__
+    c.close()
+
+
+def test_cap_low_trust_matches_the_pairwise_rule(monkeypatch):
+    """#593: the cap of an ai-written row (best refereed/reviewed work score with a comparable text score) is found by a
+    bisect over the good works sorted by text score; it must equal the old max over every good work."""
+    import random
+
+    def old(res):
+        good = [(sc, ts) for sc, ts, r in res if r["kind"] == "work" and U.demotion(r["signals"]) == 1.0
+                and (r["trust"] or "").split(" ")[0] in ("refereed", "reviewed")]
+        out = []
+        for sc, ts, r in res:
+            if (r["trust"] or "").split(" ")[0] == "ai-written":
+                cap = max((g for g, gts in good if gts >= U.LOWTRUST_NEAR * ts), default=None)
+                if cap is not None and sc > cap - 0.001:
+                    sc = cap - 0.001
+            out.append((sc, ts, r))
+        return out
+
+    rnd = random.Random(593)
+    trusts = ["refereed", "reviewed 2020", "ai-written", "preprint", None]
+    for _ in range(300):
+        res = [(rnd.choice([rnd.random() * 10, 3.0, 0.0]), rnd.choice([rnd.random() * 8, 2.0, 0.0]),
+                {"kind": rnd.choice(["work", "statement"]), "signals": None, "trust": rnd.choice(trusts)})
+               for _ in range(rnd.randint(0, 25))]
+        assert U.cap_low_trust(res) == old(res)
+
+
+def test_one_match_gives_both_the_main_and_the_high_quality_pool(tmp_path, monkeypatch):
+    """#593: in the prior route the main and high-quality keyword pools come from one materialized fts MATCH; each must
+    equal its own query (rows, scores, order), also when a pool's LIMIT cuts through equal scores."""
+    from principia import unified_parts
+    p = tmp_path / "h.sqlite"
+    papers = {f"N{i}": _row(tier="C") for i in range(12)} | {f"T{i}": _row(cbo=40, pr=1.0) for i in range(4)}
+    monkeypatch.setattr(U.Builder, "papers", lambda self: (papers, 1.0))
+    b = U.Builder(p, log=lambda m: None)
+    for i in range(12):  # identical texts: equal bm25 scores, so LIMIT picks among ties
+        b.insert(_paper(f"N{i}", "N. Noise (2026) Collatz conjecture note. Zenodo", "Collatz conjecture " * 3))
+    for i in range(4):
+        b.insert(_paper(f"T{i}", "T. Tao (2022) Almost all orbits of the Collatz map. Forum Math Pi", "Collatz orbits density",
+                        extra={"seed": True}))
+    b.regroup()
+    b.close()
+    ix = U.Index(p)
+    f = {"source": "corpus"}
+    terms = ["collatz", "conjecture", "orbits"]
+    with unified_parts.route("prior"):
+        for lim, hlim in ((5, 2), (300, 300), (13, 3)):
+            main, hq = ix.fts_and_hq_scores(terms, f, lim, hlim)
+            want_main, want_hq = ix.rec_scores_plain(terms, f, lim), ix.rec_scores_plain(terms, f, hlim, hq=True)
+            assert list(main.items()) == list(want_main.items()) and list(hq.items()) == list(want_hq.items())
+            assert hq and len(main) == min(lim, 16)
+        monkeypatch.setattr(U.Index, "rowsets_on", lambda self: False)
+        direct = U.Index(p)
+        assert list(direct.rec_scores_plain(terms, f, 5).items()) == list(ix.fts_and_hq_scores(terms, f, 5, 2)[0].items())
+        direct.close()
+    ix.close()
