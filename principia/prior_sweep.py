@@ -2,7 +2,7 @@
 
   principia prior --sweep [--since ISO | --since-last] [--min-score S] [--authors all|others|mali]
                           [--out FILE] [--resume] [--order IDS_FILE [--only-listed]] [--jargon on|off]
-                          [--keep-offtopic] [--with-project] [--show-filtered] [--workers 1|2]
+                          [--keep-offtopic] [--with-project] [--show-filtered] [--workers 1-4]
 
 --jargon off: skip the second (jargon-translated) pass; default on: each note is ranked raw and with project terms swapped for
 outside terms (principia/jargon.py, from docs/ROSETTA.md), the better score kept, column `pass` = raw|jargon.
@@ -91,8 +91,49 @@ def with_retry(fn, *args, waits=None, sleep=None, **kw):
             (sleep or time.sleep)(waits[i])
 
 
+NOTE_HEAD = re.compile(r'^## (.*)\n+<a id="(n-[0-9a-f]{10})"></a>\*(\d{4}-\d\d-\d\d \d\d:\d\d) UTC · @([\w.-]+)', re.M)
+
+
+def list_notes_cached(since, cache=None):
+    """list_notes from the local page cache (`./p notes scan` fills it): no network, no page cap.
+    -> rows oldest first, or None when there is no cache. Stamps have minute resolution, so a note in the minute
+    of `since` is listed again; the swept ids filter it out."""
+    import calendar
+    import glob
+
+    from principia import notefetch
+    files = glob.glob(os.path.join(cache or notefetch.CACHE, "*.md"))
+    if not files:
+        return None
+    floor = 0
+    if since:
+        t = time.strptime(str(since)[:16].replace("T", " "), "%Y-%m-%d %H:%M")
+        floor = int(calendar.timegm(t) * 1000)
+    out = {}
+    for f in files:
+        try:
+            with open(f, encoding="utf-8", errors="replace") as fh:
+                text = fh.read()
+        except OSError:
+            continue
+        for m in NOTE_HEAD.finditer(text):
+            ms = int(calendar.timegm(time.strptime(m.group(3), "%Y-%m-%d %H:%M")) * 1000)
+            if ms >= floor:
+                out[m.group(2)] = {"id": m.group(2), "title": m.group(1).strip(), "author": m.group(4), "created_at": ms}
+    return sorted(out.values(), key=lambda n: (n["created_at"], n["id"]))
+
+
 def list_notes(since, search=None, page=100, maxpages=200, **retry):
-    """New notes since an ISO time: [{id,title,author,created_at}] oldest first."""
+    """New notes since an ISO time: [{id,title,author,created_at}] oldest first. With no `search` given, the
+    local page cache answers (list_notes_cached; PRINCIPIA_SWEEP_API=1 forces the API); the API pages 100 at a
+    time and stops at page*maxpages notes."""
+    if search is None and not os.environ.get("PRINCIPIA_SWEEP_API"):
+        try:
+            rows = list_notes_cached(since)
+        except (OSError, ValueError):
+            rows = None
+        if rows is not None:
+            return rows
     if search is None:
         from principia import api
         search = api.notes_search
@@ -396,7 +437,7 @@ def main(argv):
         elif a == "--order":
             o["order"] = [l.split()[0] for l in open(next(it)) if l.strip() and not l.startswith("#")]
         elif a == "--workers":
-            o["workers"] = max(1, min(2, int(next(it, 1))))
+            o["workers"] = max(1, min(4, int(next(it, 1))))  # shared CPU: at most 4
         elif a == "--jargon":
             o["jargon"] = next(it, "on") != "off"
         elif a == "--with-project":

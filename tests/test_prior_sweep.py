@@ -316,6 +316,25 @@ def test_workers_two_gives_the_same_rows():
     assert one[0] == two[0] and one[1] == two[1] == 6 and len(one[0]) == 6
 
 
+def test_workers_four_gives_the_same_rows():
+    """#593: the cap went from 2 to 4 (shared CPU); four processes still give the one-process rows."""
+    one, four = _pool_sweep(1), _pool_sweep(4)
+    assert one[0] == four[0] and four[1] == 6
+
+
+def test_workers_flag_is_capped_at_four(monkeypatch, tmp_path):
+    seen = []
+
+    def fake_sweep(*a, **k):
+        seen.append(k["workers"])
+        raise RuntimeError("stop")  # main reports it and returns 1; no state is written
+
+    monkeypatch.setattr(ps, "sweep", fake_sweep)
+    for asked in ("3", "9"):
+        assert ps.main(["--since", "2026-01-01", "--out", str(tmp_path / "c.tsv"), "--workers", asked]) == 1
+    assert seen == [3, 4]
+
+
 def test_workers_do_not_fork_a_threaded_parent():
     """23 Dec (#396): Python 3.12+ warned "multi-threaded, use of fork() may lead to deadlocks" for the worker pool."""
     stop = threading.Event()

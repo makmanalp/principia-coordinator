@@ -3798,7 +3798,7 @@ def log_query(source, q, shown=None, hidden=None):
 
 
 # ---- lit audit: what did a worker search for? (reads the subagent transcript, streaming) ----
-PROJECTS_DIR = Path("<home>/.claude/projects/-Users-mali-projects-principia-collatz")
+PROJECTS_DIR = Path.home() / ".claude/projects/-Users-mali-projects-principia-collatz"
 VERDICT_WORDS = ("impossible", "cannot", "can't", "obstruction", "equivalent", "proof of", "disproof",
                  "no way", "only if", "never", "dead end", "fails", "unprovable", "infeasible")
 NOTE_ID = re.compile(r"\bn-[0-9a-f]{6,}\b")

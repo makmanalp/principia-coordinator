@@ -979,6 +979,32 @@ LIT_LANE = dict(nn=6, qw=1.0, cap=20)
 
 
 _CLAIM_CACHE = {}
+_SHARED_IX = {}  # (pid, Index class, db sig) -> the unified.Index unified_prior reuses (its memos and temp tables persist)
+
+
+def _shared_index(sig):
+    """One read-only unified.Index per process and index file state (sig = _db_sig), reused across unified_prior calls so
+    its per-object memos (term df, record count, rowset temp tables) are built once per sweep, not once per note. A
+    rebuilt index file (new sig), a forked worker (new pid) or a swapped Index class gets a fresh one. The works ledger is
+    re-read on every call (works.membership() is mtime-cached), and the memos that depend on it are dropped when it changed."""
+    from principia import unified
+    key = (os.getpid(), unified.Index, sig)
+    ix = _SHARED_IX.get(key)
+    if ix is None:
+        for old in _SHARED_IX.values():
+            try:
+                old.close()
+            except Exception:  # noqa: BLE001
+                pass
+        _SHARED_IX.clear()
+        ix = _SHARED_IX[key] = unified.Index()
+        return ix
+    before = ix.works
+    ix.works = None
+    if ix.membership() is not before:  # ledger changed: work keys computed from the old one are stale
+        ix.__dict__.pop("_grp_cache", None)
+        ix.__dict__.pop("_grp_work", None)
+    return ix
 
 
 def _db_sig(path):
@@ -1102,76 +1128,76 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None):
     if bykey is None:
         bykey = idx._bykey = {r.get("key"): r for r in idx.recs}
     ix = None
-    try:
-        sig = _db_sig(unified.db_path())
-        from principia import unified_parts
-        if unified_parts.forced() != "v1" and flags.get("PRINCIPIA_PARTS_NUMPRIOR"):  # v2: numeric tokens, so 21/25 or x^{0.84} meets 0.84 (principia/numtok.py)
-            ix = unified.Index()
-            if unified_parts.active(ix):
-                have = {k for k, a in agg.items() if any(w.startswith("constant") for w in a["why"])}
-                for r, sc, shared in unified_parts.num_hits(ix, text, {"source": "corpus"}):
-                    rid = r["parent"] if r["kind"] == "statement" and r["parent"] else r["id"]
-                    rec = bykey.get(rid.split(":", 1)[1])
-                    if rec is not None and rid not in have:
-                        have.add(rid)
-                        add(rid, rec, min(0.5 + 0.1 * sc, 2.5), f"numeric {', '.join(shared) or 'value'} matches "
-                            f"{_short(rec.get('citation') or '')} ({r['kind']})")
-        searched = list(claims)
-        if flags.get("PRINCIPIA_PRIOR_ROSETTA") in ("jargon", "both"):  # the same claims in the outside terms of docs/ROSETTA.md
-            from principia import jargon
-            for cl in claims:
-                t2, subs = jargon.translate(cl)
-                if subs and t2 not in searched:
-                    searched.append(t2)
-        for cl in searched:
-            qt = tokens(cl)
-            if len(qt) < 3:
-                continue
-            for lane in ("lit",) if lit_only else ("lit-canon", "project"):
-                nn = LIT_LANE["nn"] if lane == "lit" else (6 if len(claims) <= 2 else 3)
-                ck = (sig, cl, nn, lane)
-                hits = _CLAIM_CACHE.get(ck)
-                if hits is None:  # the same sentence recurs across passes (raw/jargon) and notes of one sweep
-                    if ix is None:
-                        ix = unified.Index()
-                    hits = _claim_hits(ix, bykey, cl, qt, nn, lane)
-                    if len(_CLAIM_CACHE) > 6000:
-                        _CLAIM_CACHE.clear()
-                    _CLAIM_CACHE[ck] = hits
-                for rid, rec, w, why in hits:
-                    add(rid, rec, w, why)
-            from principia import card_lane  # result-card claims: stand in for a paper with no abstract or statements (#354)
-            if ix is None:
-                ix = unified.Index()
-            for c, w, sc in card_lane.search(cl):
-                rec = bykey.get(c["paper_key"])
-                if rec is not None:
-                    if card_lane.covered(rec, c, _voc_df(ix)):  # the other lanes read this paper: a card only supplements them
-                        if sc < card_lane.COVERED_MIN:
-                            continue
-                        w *= card_lane.COVERED
-                    add("corpus:" + c["paper_key"], rec, w,
-                        f"claim \"{cl[:70]}\" ~ card {c.get('result_id')}: {c['claim'][:110]}")
-        if note_id:
-            if ix is None:
-                ix = unified.Index()
-            quoting = quoting_docs(ix, note_id)
-            agg = {k: a for k, a in agg.items() if str(k).split("#")[0] not in quoting}
-    finally:
-        if ix is not None:
-            ix.close()
+    sig = _db_sig(unified.db_path())
+    from principia import unified_parts
+    if unified_parts.forced() != "v1" and flags.get("PRINCIPIA_PARTS_NUMPRIOR"):  # v2: numeric tokens, so 21/25 or x^{0.84} meets 0.84 (principia/numtok.py)
+        ix = _shared_index(sig)
+        if unified_parts.active(ix):
+            have = {k for k, a in agg.items() if any(w.startswith("constant") for w in a["why"])}
+            for r, sc, shared in unified_parts.num_hits(ix, text, {"source": "corpus"}):
+                rid = r["parent"] if r["kind"] == "statement" and r["parent"] else r["id"]
+                rec = bykey.get(rid.split(":", 1)[1])
+                if rec is not None and rid not in have:
+                    have.add(rid)
+                    add(rid, rec, min(0.5 + 0.1 * sc, 2.5), f"numeric {', '.join(shared) or 'value'} matches "
+                        f"{_short(rec.get('citation') or '')} ({r['kind']})")
+    searched = list(claims)
+    if flags.get("PRINCIPIA_PRIOR_ROSETTA") in ("jargon", "both"):  # the same claims in the outside terms of docs/ROSETTA.md
+        from principia import jargon
+        for cl in claims:
+            t2, subs = jargon.translate(cl)
+            if subs and t2 not in searched:
+                searched.append(t2)
+    for cl in searched:
+        qt = tokens(cl)
+        if len(qt) < 3:
+            continue
+        for lane in ("lit",) if lit_only else ("lit-canon", "project"):
+            nn = LIT_LANE["nn"] if lane == "lit" else (6 if len(claims) <= 2 else 3)
+            ck = (sig, cl, nn, lane)
+            hits = _CLAIM_CACHE.get(ck)
+            if hits is None:  # the same sentence recurs across passes (raw/jargon) and notes of one sweep
+                if ix is None:
+                    ix = _shared_index(sig)
+                hits = _claim_hits(ix, bykey, cl, qt, nn, lane)
+                if len(_CLAIM_CACHE) > 6000:
+                    _CLAIM_CACHE.clear()
+                _CLAIM_CACHE[ck] = hits
+            for rid, rec, w, why in hits:
+                add(rid, rec, w, why)
+        from principia import card_lane  # result-card claims: stand in for a paper with no abstract or statements (#354)
+        if ix is None:
+            ix = _shared_index(sig)
+        for c, w, sc in card_lane.search(cl):
+            rec = bykey.get(c["paper_key"])
+            if rec is not None:
+                if card_lane.covered(rec, c, _voc_df(ix)):  # the other lanes read this paper: a card only supplements them
+                    if sc < card_lane.COVERED_MIN:
+                        continue
+                    w *= card_lane.COVERED
+                add("corpus:" + c["paper_key"], rec, w,
+                    f"claim \"{cl[:70]}\" ~ card {c.get('result_id')}: {c['claim'][:110]}")
+    if note_id:
+        if ix is None:
+            ix = _shared_index(sig)
+        quoting = quoting_docs(ix, note_id)
+        agg = {k: a for k, a in agg.items() if str(k).split("#")[0] not in quoting}
     ranked = sorted(agg.values(), key=lambda a: -a["score"])[:n]
     return [(a["rec"], a["score"], a["why"]) for a in ranked], consts, claims
 
 
 def _voc_df(ix):
     """word -> document frequency of the word as an fts term in the unified index (0 when absent); for card_lane.garbled."""
+    memo = ix.__dict__.setdefault("_voc_df", {})  # per index object: words recur across papers
+
     def df(word):
-        try:
-            row = ix.db.execute("SELECT doc FROM fts_voc WHERE term=?", (word,)).fetchone()
-        except sqlite3.Error:
-            return 10**9  # no vocabulary: no evidence of garbling
-        return row[0] if row else 0
+        if word not in memo:
+            try:
+                row = ix.db.execute("SELECT doc FROM fts_voc WHERE term=?", (word,)).fetchone()
+                memo[word] = row[0] if row else 0
+            except sqlite3.Error:
+                memo[word] = 10**9  # no vocabulary: no evidence of garbling
+        return memo[word]
     return df
 
 

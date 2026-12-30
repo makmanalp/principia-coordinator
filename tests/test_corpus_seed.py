@@ -179,3 +179,56 @@ def test_unresolved_dry_run_and_disk_guard_write_nothing(root, tmp_path):
 
 def test_cli_dispatch_and_generic_ua():
     assert cs.UA == "collatz-corpus-script/1.0" and "@" not in cs.UA
+
+
+# ---- Hexagon ids (hexagon:<id>, hexagonmath.org/<id>), backlog #593
+HEX_WORK = {"identifier": "2612.05621", "title": "A Hexagon  Collatz paper", "abstract": "We study 3x+1.", "publishedAt": "2026-12-20T10:00:00Z",
+            "authors": [{"name": "Ada Q"}], "authorshipMode": "ai", "humanUnderstanding": "none", "comments": "Lean: 10.5281/zenodo.123456"}
+
+
+def hex_get(calls=None):
+    return fake_get({"hexagonmath.org/api/v1/works/2612.05621": {"work": HEX_WORK}}, calls)
+
+
+@pytest.mark.parametrize("raw", ["hexagon:2612.05621", "Hexagon: 2612.05621v2", "https://hexagonmath.org/2612.05621", "https://www.hexagonmath.org/2612.05621/"])
+def test_classify_hexagon(raw):
+    assert cs.classify(raw) == ("hexagon", "2612.05621")
+
+
+def test_classify_error_names_hexagon():
+    with pytest.raises(ValueError, match="Hexagon"):
+        cs.classify("not an id")
+
+
+def test_resolve_hexagon_gives_nightly_record_shape():
+    n, src = cs.resolve(FakeOA, hex_get(), "hexagon", "2612.05621")
+    assert src == "hexagon" and n["oa"] == "hexagon:2612.05621" and n["hop"] == 4 and n["unreviewed"]
+    assert n["title"] == "A Hexagon Collatz paper" and n["authors"] == ["Ada Q"] and n["url"] == "https://hexagonmath.org/2612.05621"
+    assert n["links"] == ["10.5281/zenodo.123456"] and "authorship=ai" in n["provenance"] and n["year"] == 2026
+
+
+def test_resolve_hexagon_falls_back_to_collatz_listing():
+    get = fake_get({"works?q=collatz": {"works": [HEX_WORK], "page": {}}})
+    n, _ = cs.resolve(FakeOA, get, "hexagon", "2612.05621")
+    assert n["oa"] == "hexagon:2612.05621"
+
+
+def test_seed_hexagon_mixed_with_arxiv_and_unresolved(root, tmp_path, capsys):
+    urls = {"hexagonmath.org/api/v1/works/2612.05621": {"work": HEX_WORK}, "filter=doi": oa_work("10.48550/arxiv.2105.14697")}
+    s = cs.seed(root, ["hexagon:2612.05621", "2105.14697", "hexagon:9999.00000"], run=fake_run(), get=fake_get(urls), free_gb=lambda: 50,
+                tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["seeded"] == ["hexagon:2612.05621", "2105.14697"] and s["unresolved"] == ["hexagon:9999.00000"] and not s["failed"]
+    snow = json.loads((root / "work/corpus/snow.json").read_text())
+    assert snow["nodes"]["hexagon:2612.05621"]["unreviewed"] and "W99" in snow["nodes"]
+    assert "unresolved: hexagon:9999.00000" in capsys.readouterr().out
+    # idempotent: seeding it again is a no-op with no network
+    net = []
+    s = cs.seed(root, ["https://hexagonmath.org/2612.05621"], run=fake_run(), get=fake_get({}, net), free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["present"] == ["https://hexagonmath.org/2612.05621"] and not s["seeded"] and net == []
+
+
+def test_hexagon_dry_run_writes_nothing(root, tmp_path):
+    before = {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()}
+    s = cs.seed(root, ["hexagon:2612.05621"], dry_run=True, get=hex_get(), free_gb=lambda: 50, tmp_base=str(tmp_path), oa=FakeOA)
+    assert s["would_seed"] == ["hexagon:2612.05621"] and not s["unresolved"]
+    assert {p.name: p.read_bytes() for p in (root / "work/corpus").iterdir()} == before

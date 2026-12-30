@@ -2,7 +2,9 @@
 
   ./p corpus seed <id>... [--dry-run] [--keep-stage]
       id = arXiv id (2105.14697, arxiv:2105.14697v2, an arxiv.org/abs URL), DOI (10.1234/x, doi.org URL), or a Zenodo
-      record id / Zenodo DOI (10.5281/zenodo.123, zenodo.org/records/123, zenodo:123).
+      record id / Zenodo DOI (10.5281/zenodo.123, zenodo.org/records/123, zenodo:123), or a Hexagon preprint
+      (hexagon:2612.05621, hexagonmath.org/2612.05621; record as the nightly's `hex` source makes it: key hexagon:<id>,
+      unreviewed, with the AI-provenance labels).
 
 Metadata comes from OpenAlex (DOI filter; for arXiv ids the 10.48550/arxiv.<id> DOI), falling back to the arXiv API,
 the Zenodo API or Crossref. A new record is a hop-4 node of snow.json (as merge_fresh.py makes them), marked
@@ -29,7 +31,7 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from principia import corpus, corpus_refresh as cr, fileio, paths  # noqa: F401
+from principia import corpus, corpus_refresh as cr, fileio, hexagon, id_aliases, paths  # noqa: F401
 from principia.litkit import net
 
 UA = "collatz-corpus-script/1.0"
@@ -38,8 +40,11 @@ INSTALL = ("snow.json", "added.tsv", "INDEX.jsonl", "graph.tsv", "papers.tsv", "
 
 
 def classify(s):
-    """(kind, canonical) with kind arxiv|zenodo|doi; arxiv canonical has no version, doi is lower case."""
+    """(kind, canonical) with kind arxiv|zenodo|doi|hexagon; arxiv canonical has no version, doi is lower case."""
     t = (s or "").strip().lower()
+    m = re.match(r"^(?:hexagon:\s*|https?://(?:www\.)?hexagonmath\.org/(?:works/)?)([\w.\-]+?)(?:v\d+)?/?$", t)
+    if m:
+        return "hexagon", re.sub(r"v\d+$", "", m.group(1))
     t = re.sub(r"^https?://(?:www\.)?(?:dx\.)?doi\.org/", "", t)
     t = re.sub(r"^doi:\s*", "", t)
     m = re.match(r"^https?://(?:www\.)?arxiv\.org/(?:abs|pdf)/(.+?)(?:\.pdf)?$", t)
@@ -55,11 +60,11 @@ def classify(s):
         return "zenodo", m.group(1)
     if re.match(r"^10\.\d{4,9}/\S+$", t):
         return "doi", t.rstrip(".")
-    raise ValueError(f"not an arXiv id, DOI or Zenodo id: {s!r}")
+    raise ValueError(f"not an arXiv id, DOI, Zenodo id or Hexagon id (hexagon:<id>): {s!r}")
 
 
 def doi_of(kind, canon):
-    return {"arxiv": "10.48550/arxiv." + canon, "zenodo": "10.5281/zenodo." + canon, "doi": canon}[kind]
+    return {"arxiv": "10.48550/arxiv." + canon, "zenodo": "10.5281/zenodo." + canon, "doi": canon, "hexagon": ""}[kind]
 
 
 def _norm(t):
@@ -97,7 +102,13 @@ def known_ids(index_path, snow_nodes):
     return out
 
 
-def lookup(known, kind, canon, node=None):
+def lookup(known, kind, canon, node=None, aliases=None):
+    if kind == "hexagon":
+        k = hexagon.PREFIX + canon
+        if k in known:
+            return known[k]
+        alias = (aliases or {}).get(("hexagon", canon))
+        return (alias[0], "id_aliases") if alias else None
     cands = {canon, doi_of(kind, canon)} | ({"ax:" + canon} if kind == "arxiv" else set())
     if node:
         cands |= {x.lower() for x in (node.get("oa"), node.get("doi"), node.get("arxiv")) if x}
@@ -126,6 +137,30 @@ def default_get(url, tries=3, key=None):
                 break
             time.sleep(4 * (i + 1) * (3 if "429" in err else 1))
     return b"", err
+
+
+def from_hexagon(get, ident):
+    """(node, "") or (None, reason): one Hexagon work as the nightly's hex source records it (merge_fresh.py shape).
+    Tries the single-work endpoint, then the nightly's own Collatz queries (hexagon.list_works) for that identifier."""
+    reason = "not found on hexagonmath.org (or the network failed)"
+    work = None
+    for url in (f"{hexagon.API}/{urllib.parse.quote(ident)}", f"{hexagon.API}?" + urllib.parse.urlencode({"q": ident, "limit": 20})):
+        d = _json(get, url)
+        cands = [d.get("work") or d] if isinstance(d, dict) and "works" not in d else (d or {}).get("works") or []
+        work = next((w for w in cands if isinstance(w, dict) and w.get("identifier") == ident), None)
+        if work:
+            break
+    if not work:
+        work = next((w for w in hexagon.list_works(lambda u: _json(get, u)) if w.get("identifier") == ident), None)
+    if not work:
+        return None, reason
+    try:
+        c = hexagon.candidate(work)
+    except (KeyError, TypeError, ValueError):
+        return None, "Hexagon record lacks an identifier or title"
+    return (dict(oa=c["id"], title=c["title"], year=c["year"], doi=c["doi"], arxiv=c["arxiv"], authors=c["authors"], venue=c["venue"],
+                 type="preprint", cited=0, pdf="", oa_url=c["url"], is_oa=True, abstract=c["abstract"], refs=[], hop=4,
+                 url=c["url"], provenance=c["provenance"], links=c["links"], unreviewed=True), "")
 
 
 def _json(get, url):
@@ -201,6 +236,9 @@ def from_crossref(get, doi):
 
 def resolve(oa, get, kind, canon):
     """-> (node, source) or (None, reason). OpenAlex first, then the source's own API."""
+    if kind == "hexagon":
+        node, reason = from_hexagon(get, canon)
+        return (node, "hexagon") if node else (None, reason)
     doi = doi_of(kind, canon)
     fb = {"arxiv": lambda: from_arxiv(get, canon), "zenodo": lambda: from_zenodo(get, canon),
           "doi": lambda: from_crossref(get, canon)}[kind]
@@ -270,6 +308,7 @@ def seed(root, ids, today=None, run=cr.default_run, get=None, free_gb=None, dry_
     get = get or (lambda u: default_get(u, key=getattr(oa, "KEY", None)))
     snow = json.loads((cdir / "snow.json").read_text(encoding="utf-8"))
     known = known_ids(cdir / "INDEX.jsonl", snow["nodes"])
+    aliases = id_aliases.load(root / id_aliases.TABLE)  # works held under another key (OpenAlex)
     todo = []
     for raw in ids:
         try:
@@ -278,7 +317,7 @@ def seed(root, ids, today=None, run=cr.default_run, get=None, free_gb=None, dry_
             print(f"unresolved: {e}")
             s["unresolved"].append(raw)
             continue
-        hit = lookup(known, kind, canon)
+        hit = lookup(known, kind, canon, aliases=aliases)
         if hit:
             print(f"already there: {raw} = {hit[0]} (in {hit[1]}); nothing changed")
             s["present"].append(raw)
@@ -288,7 +327,7 @@ def seed(root, ids, today=None, run=cr.default_run, get=None, free_gb=None, dry_
             print(f"unresolved: {raw}: {src}")
             s["unresolved"].append(raw)
             continue
-        hit = lookup(known, kind, canon, node)
+        hit = lookup(known, kind, canon, node, aliases)
         if hit:
             print(f"already there: {raw} = {hit[0]} (in {hit[1]}, matched by the resolved ids); nothing changed")
             s["present"].append(raw)
@@ -371,7 +410,7 @@ def _install(ctx, names):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(prog="principia corpus seed", description="Add known papers to the corpus by arXiv id, DOI or Zenodo id.")
+    ap = argparse.ArgumentParser(prog="principia corpus seed", description="Add known papers to the corpus by arXiv id, DOI, Zenodo id or Hexagon id (hexagon:<id>).")
     ap.add_argument("ids", nargs="+", metavar="ID")
     ap.add_argument("--dry-run", action="store_true", help="resolve the ids and report; write nothing")
     ap.add_argument("--keep-stage", action="store_true")

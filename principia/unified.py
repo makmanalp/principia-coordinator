@@ -25,6 +25,7 @@ Ranking (Index.search): bm25 over fts (title 3, text 1, statements 1.5, tags 0.5
 W_BODY*b/(1+b/BODY_CAP) + phrase bonus, times the quality weight 1 + QW*(quality-0.5). quality() is documented below.
 """
 import atexit
+import bisect
 import hashlib
 import json
 import math
@@ -426,10 +427,19 @@ def cap_low_trust(res):
         return res
     good = [(sc, ts) for sc, ts, r in res if r["kind"] == "work" and demotion(r["signals"]) == 1.0
             and (r["trust"] or "").split(" ")[0] in ("refereed", "reviewed")]
+    # good by text score, highest first, with the running max of their scores: the cap of a text score t is the running
+    # max at the last good work with gts >= t (one bisect per ai-written row instead of a pass over every good work)
+    good.sort(key=lambda x: -x[1])
+    keys = [-gts for _g, gts in good]
+    runmax, m = [], None
+    for g, _gts in good:
+        m = g if m is None or g > m else m
+        runmax.append(m)
     out = []
     for sc, ts, r in res:
         if (r["trust"] or "").split(" ")[0] == "ai-written":
-            cap = max((g for g, gts in good if gts >= LOWTRUST_NEAR * ts), default=None)
+            k = bisect.bisect_right(keys, -(LOWTRUST_NEAR * ts))  # good[:k] are those with gts >= LOWTRUST_NEAR * ts
+            cap = runmax[k - 1] if k else None
             if cap is not None and sc > cap - 0.001:
                 sc = cap - 0.001
         out.append((sc, ts, r))
@@ -1562,12 +1572,19 @@ def _csv(v):
     return [x.strip() for x in str(v).split(",") if x.strip()]
 
 
+ROWSETS_MAX = 8  # temp tables one Index keeps (Index.rowset); the sweep's steady filter sets are 3
+ROWS_MAX = 60000  # record rows one Index keeps in the prior route (_search); a sweep's candidates are mostly the same papers
+
+
 class Index:
     """Read side. search() -> [dict(rec fields..., score, text_score, snippet, snippet_label, also)]."""
 
     def __init__(self, path=None):
         self.path = str(path or db_path())
         self.db = sqlite3.connect(f"file:{self.path}?mode=ro", uri=True)
+        # temp tables (rowset) and sorter b-trees in memory, not in temp files: 20% off a claim search's body query. Set
+        # before any temp object exists (changing it later drops them); the index file stays read-only.
+        self.db.execute("PRAGMA temp_store=MEMORY")
         self.db.row_factory = sqlite3.Row
         self.works = None  # works.Membership; set to override, else read from the ledger on first use
 
@@ -1778,6 +1795,49 @@ class Index:
             t = self._tables = ("fts", "cfts") if has else ("fts",)
         return t
 
+    def rowsets_on(self):
+        """Use rowset() temp tables for the filters: in the prior route only (claim sentences of a sweep, many searches
+        with the same few filter sets on one reused Index; corpus._shared_index). One-off searches keep the direct join."""
+        from principia import unified_parts
+        return "prior" in unified_parts._ROUTE
+
+    def rowset(self, where, args, chunks=False):
+        """A temp table of what a filter set admits, built once per Index object (= connection) and filter set: the
+        record rowids (`rowid`), or with chunks=True the body chunks of those records (`rowid` = chunk rowid, `rid` =
+        record rowid, path, start, len). Joining an fts table to it instead of to `records` gives the same rows and
+        scores (the filter is the same WHERE over the same records, fts stays the outer loop, so ORDER BY ... LIMIT
+        ties come out in the same order) but skips a records-row lookup per fts match: 4-5x faster on claim
+        sentences whose common words match 50-100k records. The temp schema is per connection; the index file is
+        never written."""
+        memo = self.__dict__.setdefault("_rowsets", {})
+        key = (tuple(where), tuple(args), chunks)
+        name = memo.pop(key, None)
+        if name is None:
+            if len(memo) >= ROWSETS_MAX:  # a query's own "phrase" filters make one-off sets: drop the least recently used
+                self.db.execute(f"DROP TABLE temp.{memo.pop(next(iter(memo)))}")
+            n = self.__dict__.get("_rowset_n", 0)
+            self._rowset_n = n + 1
+            name = f"rowset{n}"
+            cond = " AND ".join(where) or "1"
+            if chunks:
+                self.db.execute(f"CREATE TEMP TABLE {name}(rowid INTEGER PRIMARY KEY, rid INTEGER, path TEXT, start INTEGER, "
+                                "len INTEGER)")
+                self.db.execute(f"INSERT INTO temp.{name} SELECT c.rowid, r.rowid, c.path, c.start, c.len FROM chunks c "
+                                f"JOIN records r ON r.id=c.rid WHERE {cond}", args)
+            else:
+                self.db.execute(f"CREATE TEMP TABLE {name}(rowid INTEGER PRIMARY KEY)")
+                self.db.execute(f"INSERT INTO temp.{name} SELECT r.rowid FROM records r WHERE {cond}", args)
+        memo[key] = name  # (re)inserted last: the dict's order is the use order
+        return "temp." + name
+
+    def _match_from(self, table, where, args):
+        """(FROM ... WHERE clause text, args) joining fts `table` to the records a filter set admits, its MATCH ? first:
+        via rowset() when rowsets_on(), else a CROSS JOIN to records with the filters inline. Rows are `table`.rowid."""
+        if self.rowsets_on():
+            return f"{table} CROSS JOIN {self.rowset(where, args)} x ON x.rowid={table}.rowid WHERE {table} MATCH ?", []
+        return (f"{table} CROSS JOIN records r ON r.rowid={table}.rowid WHERE {table} MATCH ?" +
+                "".join(" AND " + w for w in where)), list(args)
+
     def rec_scores(self, terms, f, limit, hq=False):
         out = self.parent_scores(terms, f, limit, hq)
         if not hq and "cfts" in self.tables():  # children are works' parts, never in the high-quality paper pool
@@ -1804,10 +1864,27 @@ class Index:
         where, args = self.filters_sql(f)
         if hq:
             where.append(HQ_SQL)
-        sql = (f"SELECT r.rowid AS rowid, -bm25({table},?,?,?,?) AS s FROM {table} CROSS JOIN records r ON r.rowid={table}.rowid "
-               f"WHERE {table} MATCH ?" + "".join(" AND " + w for w in where) + f" ORDER BY bm25({table},?,?,?,?) LIMIT ?")
+        frm, fargs = self._match_from(table, where, args)
+        sql = f"SELECT {table}.rowid AS rowid, -bm25({table},?,?,?,?) AS s FROM {frm} ORDER BY bm25({table},?,?,?,?) LIMIT ?"
         w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
-        return {row[0]: row[1] for row in self.db.execute(sql, (*w, expr, *args, *w, limit))}
+        return {row[0]: row[1] for row in self.db.execute(sql, (*w, expr, *fargs, *w, limit))}
+
+    def fts_and_hq_scores(self, terms, f, limit, hq_limit):
+        """(rec_scores_plain(terms, f, limit), rec_scores_plain(terms, f, hq_limit, hq=True)) from one fts MATCH: the
+        matches are materialized once (in fts order) and both ORDER BY ... LIMITs read them, so each pool gets the same
+        rows, scores and tie order as its own query. Needs rowsets_on() (the two filter sets are rowset tables)."""
+        expr = match_expr(terms)
+        where, args = self.filters_sql(f)
+        rs, rs_hq = self.rowset(where, args), self.rowset(where + [HQ_SQL], args)
+        w = (W_TITLE, W_TEXT, W_STMT, W_TAGS)
+        sql = (f"WITH m AS MATERIALIZED (SELECT fts.rowid AS rowid, bm25(fts,?,?,?,?) AS b FROM fts CROSS JOIN {rs} x "
+               "ON x.rowid=fts.rowid WHERE fts MATCH ?) "
+               "SELECT * FROM (SELECT 0, rowid, -b FROM m ORDER BY b LIMIT ?) UNION ALL "
+               f"SELECT * FROM (SELECT 1, m.rowid, -b FROM m CROSS JOIN {rs_hq} h ON h.rowid=m.rowid ORDER BY b LIMIT ?)")
+        main, hq = {}, {}
+        for pool, rowid, s in self.db.execute(sql, (*w, expr, limit, hq_limit)):
+            (hq if pool else main)[rowid] = s
+        return main, hq
 
     def name_terms(self, terms):
         """Query terms that name a record: a word (5+ letters) that at most NAME_DF paper titles hold, 'bruckman' in
@@ -1830,9 +1907,8 @@ class Index:
         expr = " AND ".join(_phrase(t) for t in terms if _phrase(t))
         out = set()
         for t in self.tables() if expr else ():
-            sql = (f"SELECT {t}.rowid FROM {t} CROSS JOIN records r ON r.rowid={t}.rowid WHERE {t} MATCH ?" +
-                   "".join(" AND " + w for w in where))
-            out.update(r[0] for r in self.db.execute(sql, (expr, *args)))
+            frm, fargs = self._match_from(t, where, args)
+            out.update(r[0] for r in self.db.execute(f"SELECT {t}.rowid FROM {frm}", (expr, *fargs)))
         return out
 
     def title_run_rows(self, q, terms, f):
@@ -1841,9 +1917,8 @@ class Index:
         where, args = self.filters_sql(f)
         out = set()
         for t in self.tables() if expr else ():
-            sql = (f"SELECT {t}.rowid FROM {t} CROSS JOIN records r ON r.rowid={t}.rowid WHERE {t} MATCH ?" +
-                   "".join(" AND " + w for w in where) + " LIMIT 500")
-            out.update(row[0] for row in self.db.execute(sql, (expr, *args)))
+            frm, fargs = self._match_from(t, where, args)
+            out.update(row[0] for row in self.db.execute(f"SELECT {t}.rowid FROM {frm} LIMIT 500", (expr, *fargs)))
         return out
 
     def phrase_rows(self, terms, f):
@@ -1852,17 +1927,21 @@ class Index:
         where, args = self.filters_sql(f)
         out = set()
         for t in self.tables():
-            sql = (f"SELECT r.rowid FROM {t} CROSS JOIN records r ON r.rowid={t}.rowid WHERE {t} MATCH ?" +
-                   "".join(" AND " + w for w in where) + " LIMIT 500")
-            out.update(row[0] for row in self.db.execute(sql, (match_expr(terms, True), *args)))
+            frm, fargs = self._match_from(t, where, args)
+            out.update(row[0] for row in self.db.execute(f"SELECT {t}.rowid FROM {frm} LIMIT 500", (match_expr(terms, True), *fargs)))
         return out
 
     def body_scores(self, terms, f, limit):
         expr = match_expr(terms)
         where, args = self.filters_sql(f)
-        sql = ("SELECT r.rowid, -bm25(body) AS s, c.path, c.start, c.len FROM body JOIN chunks c ON c.rowid=body.rowid "
-               "JOIN records r ON r.id=c.rid WHERE body MATCH ?" + "".join(" AND " + w for w in where) +
-               " ORDER BY bm25(body) LIMIT ?")
+        if self.rowsets_on():  # the chunks of the admitted records in one temp table (rowset): no chunks or records lookup
+            sql = (f"SELECT c.rid, -bm25(body) AS s, c.path, c.start, c.len FROM body CROSS JOIN {self.rowset(where, args, chunks=True)} c "
+                   "ON c.rowid=body.rowid WHERE body MATCH ? ORDER BY bm25(body) LIMIT ?")
+            where, args = [], []
+        else:
+            sql = ("SELECT r.rowid, -bm25(body) AS s, c.path, c.start, c.len FROM body JOIN chunks c ON c.rowid=body.rowid "
+                   "JOIN records r ON r.id=c.rid WHERE body MATCH ?" + "".join(" AND " + w for w in where) +
+                   " ORDER BY bm25(body) LIMIT ?")
         out = {}
         for rowid, s, p, a, ln in self.db.execute(sql, (expr, *args, limit)):
             if rowid not in out:
@@ -1870,12 +1949,15 @@ class Index:
         return out
 
     def idf(self, term):
-        """Approximate idf from the fts vocabulary is not stored (contentless); rank by df over a MATCH count."""
-        try:
-            n = self.db.execute("SELECT count(*) FROM fts WHERE fts MATCH ?", (match_expr([term]),)).fetchone()[0]
-        except sqlite3.Error:
-            n = 0
-        return n
+        """Approximate idf from the fts vocabulary is not stored (contentless); rank by df over a MATCH count. Cached per
+        index object."""
+        memo = self.__dict__.setdefault("_idf", {})
+        if term not in memo:
+            try:
+                memo[term] = self.db.execute("SELECT count(*) FROM fts WHERE fts MATCH ?", (match_expr([term]),)).fetchone()[0]
+            except sqlite3.Error:
+                memo[term] = 0
+        return memo[term]
 
     def decimal_rows(self, q, f):
         """{rowid: bonus} for records holding a decimal of the query (0.84 -> the phrase "0 84"; the tokenizer splits on
@@ -1889,9 +1971,8 @@ class Index:
         out = {}
         for d in decs:
             a, b = d.split(".")
-            sql = ("SELECT r.rowid FROM fts CROSS JOIN records r ON r.rowid=fts.rowid WHERE fts MATCH ?" +
-                   "".join(" AND " + w for w in where) + " LIMIT 300")
-            for (rowid,) in self.db.execute(sql, (f'"{a} {b}"', *args)):
+            frm, fargs = self._match_from("fts", where, args)
+            for (rowid,) in self.db.execute(f"SELECT fts.rowid FROM {frm} LIMIT 300", (f'"{a} {b}"', *fargs)):
                 out[rowid] = out.get(rowid, 0.0) + DEC_BONUS
         return out
 
@@ -1915,10 +1996,16 @@ class Index:
             from principia import unified_parts
             if "prior" in unified_parts._ROUTE:  # long claim sentences only; plain searches lost eval rows when pruned
                 mterms = self.prune_common(mterms)
-            rec = self.rec_scores(mterms, f, pool)
-            if HQ_K:  # strong papers that rank low on keywords alone still reach the reranker
-                for k, v in self.rec_scores(mterms, f, int(HQ_K), hq=True).items():
-                    rec.setdefault(k, v)
+            if HQ_K and self.rowsets_on() and not unified_parts.active(self):  # both pools from one fts MATCH
+                rec, hqs = self.fts_and_hq_scores(mterms, f, pool, int(HQ_K))
+                if "cfts" in self.tables():  # as rec_scores
+                    for r, s in self.rec_scores_plain(mterms, f, pool, table="cfts").items():
+                        rec[r] = s * CHILD_W
+            else:
+                rec = self.rec_scores(mterms, f, pool)
+                hqs = self.rec_scores(mterms, f, int(HQ_K), hq=True) if HQ_K else {}
+            for k, v in hqs.items():  # strong papers that rank low on keywords alone still reach the reranker
+                rec.setdefault(k, v)
             rare = sorted(mterms, key=self.idf)[:BODYTERMS] if len(mterms) > BODYTERMS else mterms
             body = self.body_scores(rare, f, pool * 3)
             phr = self.phrase_rows(terms, f)
@@ -1938,10 +2025,18 @@ class Index:
             return []
         qrows = {}
         ids = [r for _, r in scored]
+        memo = self.__dict__.setdefault("_rows", {}) if self.rowsets_on() else None  # a sweep meets the same papers again
+        if memo is not None:
+            qrows = {r: memo[r] for r in ids if r in memo}
+            ids = [r for r in ids if r not in qrows]
+            if len(memo) + len(ids) > ROWS_MAX:
+                memo.clear()
         for i in range(0, len(ids), 900):
             part = ids[i:i + 900]
             for row in self.db.execute(f"SELECT * FROM records WHERE rowid IN ({','.join('?' * len(part))})", part):
                 qrows[row["rowid"]] = row
+                if memo is not None:
+                    memo[row["rowid"]] = row
         full = self.all_term_rows(terms, f) if COORD and len(terms) >= COORD_TERMS else set()
         scored = [(ts * (1 + COORD) if rowid in full else ts, rowid) for ts, rowid in scored]
         titled = self.title_run_rows(q, terms, f) if TITLE_RUN else set()
