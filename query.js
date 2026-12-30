@@ -388,6 +388,8 @@ function rawState(page, search, defaults, id) {
   const view = page === "almanac" || page === "about" ? page : "";
   return {
     q: view ? "" : p.get("q") || "", r: page === "record" ? id || p.get("id") || "" : "", v: view,
+    // record/?rid=<n>&b=<build>: a link made before the record's id was known; the page resolves it (app.js resolveRid)
+    rid: page === "record" && !id && !p.get("id") ? Math.max(0, Math.floor(Number(p.get("rid"))) || 0) : 0, b: p.get("b") || "",
     c: c === null || view ? [...defaults] : c.split(",").filter(Boolean),
     any: p.get("any") === "1", text: p.get("text") === "1", adv: p.get("adv") === "1", sql: p.get("sql") || "",
     db: p.get("db") || "", al: page === "almanac" && p.get("show") !== null ? p.get("show").split(",").filter(Boolean) : null,
@@ -400,10 +402,12 @@ function rawState(page, search, defaults, id) {
  * "path": record/<id> (needs the host to answer record/* with record/index.html). */
 export function writeState(s, defaults, recordStyle = "query") {
   const p = new URLSearchParams();
-  const page = s.r ? "record" : s.v || (s.q || facetCount(s.f) ? "search" : "");
+  const byRid = !s.r && s.rid > 0;
+  const page = s.r || byRid ? "record" : s.v || (s.q || facetCount(s.f) ? "search" : "");
   const view = page === "almanac" || page === "about";
   const pathId = s.r && recordStyle === "path" ? encodeURIComponent(s.r).replace(/%3A/g, ":") : "";
   if (s.r && !pathId) p.set("id", s.r);
+  if (byRid) { p.set("rid", String(s.rid)); if (s.b) p.set("b", s.b); }
   if (s.q && !view) p.set("q", s.q);
   const same = s.c.length === defaults.length && defaults.every((k) => s.c.includes(k));
   if (!same && !view) p.set("in", s.c.join(","));

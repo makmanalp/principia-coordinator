@@ -4,6 +4,7 @@
 import { t as sqlite3InitModule } from "./vendor/sqlite-wasm/sqlite3.mjs";
 import { decodeFacets, idKeys, rangeSql, searchSql as buildSearchSql, sqlString } from "./query.js";
 import { countAll, exactRids, needsFacets, rankedRids, suggest } from "./engine.js";
+import { PageStore, buildKey, idbBackend, sameBlock } from "./pagestore.js";
 
 let BLOCK = 4096;              // cache unit: the database page size
 const MAX_AHEAD = 64;          // blocks fetched at most by one read-ahead request
@@ -12,12 +13,14 @@ const heads = [];              // recent sequential readers: {next, len}
 const stats = { requests: 0, bytes: 0 };
 let budget = { until: Infinity, hit: false }; // the advanced-mode SQL may read at most SQL_BYTES per run
 const SQL_BYTES = 40e6, SQL_ROWS = 200;
+let persist = null;            // the PageStore of this build (pagestore.js), or null: pages live only in `cache`
 let home = "", url = "", size = 0, db = null, classes = [], sqlite3 = null, ctx = {}, facetPages = [], fx = null;
 
 function store(start, buf) {
   for (let i = 0; i * BLOCK < buf.length; i++) cache.set(start + i, buf.slice(i * BLOCK, (i + 1) * BLOCK));
   stats.requests++;
   stats.bytes += buf.length;
+  persist?.note(start, buf);
 }
 
 const range = (start, len) => `bytes=${start * BLOCK}-${(start + len) * BLOCK - 1}`;
@@ -47,7 +50,7 @@ async function fetchAsync(start, len) {
 
 function block(i) {
   let b = cache.get(i);
-  if (b) return b;
+  if (b) { persist?.markUsed(i); return b; }
   let head = heads.find((h) => i >= h.next && i - h.next <= 2);
   if (head) head.len = Math.min(head.len * 2, MAX_AHEAD);
   else {
@@ -137,21 +140,62 @@ function installVfs() {
   });
 }
 
-/** Open `dbUrl`: header first (page size and file size), then the bootstrap's prefetch runs in parallel. */
+/** The pages stored by earlier visits of this build, once page 0 of the network agrees with the stored one (else they are
+ * deleted); null when this browser keeps nothing. Never throws. */
+async function openStore(boot, loaded, header) {
+  try {
+    const { store, runs } = await loaded;
+    const blocks = new Map();
+    for (const r of runs) for (let i = 0; i * BLOCK < r.buf.length; i++) blocks.set(r.start + i, r.buf.subarray(i * BLOCK, (i + 1) * BLOCK));
+    if (!sameBlock(blocks.get(0), header)) { await store.wipe(); return { store, blocks: new Map() }; }
+    return { store, blocks };
+  } catch (e) {
+    console.warn("page store unavailable", e);
+    return null;
+  }
+}
+
+/** Open `dbUrl`: header first (page size and file size), then the bootstrap's prefetch runs in parallel; pages kept by
+ * earlier visits of the same build are read from this browser's storage alongside the header and skip the network. */
 async function open({ dbUrl, boot }) {
+  const t0 = performance.now(), timing = {};
+  const lap = (k) => { timing[k] = Math.round(performance.now() - t0); };
   home = url = dbUrl;
   BLOCK = boot?.page_size || 4096;
   cache.clear();
   heads.length = 0;
+  persist = null;
   size = BLOCK;
+  const key = buildKey(boot);
+  const wasm = (sqlite3 ? Promise.resolve(sqlite3) : sqlite3InitModule({ print: () => {}, printErr: (m) => console.warn(m) }));
+  wasm.catch(() => {});
+  const loaded = !key ? null : (async () => {
+    const backend = await idbBackend();
+    if (!backend) throw new Error("no storage");
+    const store = new PageStore(backend, key, BLOCK);
+    return { store, runs: await store.load() };
+  })();
+  loaded?.catch(() => {});
   await fetchAsync(0, 1);
+  lap("header");
   const h = new DataView(cache.get(0).buffer);
   const pageSize = h.getUint16(16) === 1 ? 65536 : h.getUint16(16);
   size = pageSize * h.getUint32(28);
   if (boot?.bytes && (boot.bytes !== size || pageSize !== BLOCK)) throw new Error("stale-bootstrap");
   if (pageSize !== BLOCK) { BLOCK = pageSize; cache.clear(); }
-  await Promise.all((boot?.prefetch ?? []).map(([first, n]) => fetchAsync(first - 1, n)));
-  sqlite3 ??= await sqlite3InitModule({ print: () => {}, printErr: (m) => console.warn(m) });
+  const kept = loaded && pageSize === boot?.page_size ? await openStore(boot, loaded, cache.get(0)) : null;
+  lap("store");
+  let fromStore = 0;
+  if (kept) {
+    for (const [i, b] of kept.blocks) if (!cache.has(i)) { cache.set(i, b); fromStore++; }
+    persist = kept.store;
+    if (!kept.blocks.size) persist.note(0, cache.get(0)); // a fresh (or just wiped) store starts with the header
+  }
+  const missing = ([first, n]) => { for (let i = first - 1; i < first - 1 + n; i++) if (!cache.has(i)) return true; return false; };
+  await Promise.all((boot?.prefetch ?? []).filter(missing).map(([first, n]) => fetchAsync(first - 1, n)));
+  lap("prefetch");
+  sqlite3 = await wasm;
+  lap("wasm");
   if (!sqlite3.capi.sqlite3_vfs_find("httprange")) installVfs();
   db?.close();
   db = new sqlite3.oo1.DB("index.sqlite", "r", "httprange");
@@ -161,7 +205,9 @@ async function open({ dbUrl, boot }) {
   facetPages = boot?.facet_pages ?? [];
   fx = null;
   roots = Object.fromEntries(rows("SELECT name, rootpage AS p FROM sqlite_schema WHERE name IN ('card', 'detail')").map((r) => [r.name, r.p]));
-  return { size, pageSize, meta: Object.fromEntries(rows("SELECT k, v FROM meta").map((r) => [r.k, r.v])) };
+  lap("db");
+  return { size, pageSize, timing: { ...timing, storedBlocks: fromStore, persistent: Boolean(persist) },
+    meta: Object.fromEntries(rows("SELECT k, v FROM meta").map((r) => [r.k, r.v])) };
 }
 
 let roots = {};
@@ -309,6 +355,13 @@ async function edges({ rid, dir, rel, offset = 0, limit = 50 }) {
   return cards(others);
 }
 
+/** rid -> cid for these records (the links of a list, upgraded from record/?rid= to record/?id=): their detail pages in one batch. */
+async function cids({ rids }) {
+  if (!rids.length) return {};
+  await warm(rids, "detail");
+  return Object.fromEntries(rows(`SELECT rid, cid FROM detail WHERE rid IN (${rids.map(() => "?").join(",")})`, rids).map((r) => [r.rid, r.cid]));
+}
+
 const cidOf = ({ rid }) => rows("SELECT cid FROM detail WHERE rid = ?", [rid])[0]?.cid;
 
 /** Newest first across every category: the records with a full date, up to the build day. */
@@ -366,7 +419,7 @@ function schema() {
     .map(({ name }) => ({ name, cols: rows(`SELECT name, pk FROM pragma_table_info(${sqlString(name)})`).map((c) => c.name) }));
 }
 
-const OPS = { open, schema, search, counts, bodies, record, edges, almanac, cidOf, sql, searchSql: (a) => searchSql(a) };
+const OPS = { open, schema, search, counts, bodies, record, edges, almanac, cidOf, cids, sql, searchSql: (a) => searchSql(a) };
 let queue = Promise.resolve();
 onmessage = ({ data: { id, op, args } }) => {
   queue = queue.then(async () => {
@@ -376,6 +429,7 @@ onmessage = ({ data: { id, op, args } }) => {
       const result = await OPS[op](args);
       postMessage({ id, ok: true, result, stats: {
         requests: stats.requests - before.requests, bytes: stats.bytes - before.bytes, ms: performance.now() - t0 } });
+      persist?.flush().catch((err) => { console.warn("page store stopped", err); persist = null; });
     } catch (e) {
       postMessage({ id, ok: false, error: String(e?.message ?? e) });
     }

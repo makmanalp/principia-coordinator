@@ -4,6 +4,7 @@ import { DB_URL, RECORD_URL_STYLE } from "./config.js";
 import { asAuthorQuery, authorQuery, boxText, facetCount, highlightWords, locate, noFacets, pageOf, readState, relatedReasons,
   splitQuery, upgradeLegacy, writeState } from "./query.js";
 import { render as rich, wordsRegex } from "./md.js";
+import { buildTag as tagOf, plainClick, resolveRid } from "./links.js";
 
 const FEED = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml";
 const PROJECT = "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5";
@@ -97,8 +98,9 @@ const here = () => {
   return readState(page, location.search, defaults, id);
 };
 function go(patch, { replace = false } = {}) {
-  const page = (s) => `${s.r}|${s.v}|${s.q}`;
+  const page = (s) => `${s.r}|${s.rid}|${s.v}|${s.q}`;
   const before = page(state);
+  if ("r" in patch && !("rid" in patch)) patch = { rid: 0, b: "", ...patch }; // going to a record by id drops a pending rid
   // a new query starts with no facet filters (they were chosen for the old result set)
   if (patch.q !== undefined && patch.q !== state.q && !patch.f) patch = { ...patch, f: noFacets() };
   state = { ...state, ...patch };
@@ -117,6 +119,39 @@ function navLink(patch, label, cls) {
   } }, label);
 }
 const recordPatch = (cid) => ({ r: cid, v: "" });
+
+// ---------------------------------------------------------------------- record links
+// Every link to a record is a real address from the moment it is drawn, so "open in new tab", middle-click and "copy
+// link" work. A result card knows its rid, not its cid (that is in the detail table, more pages to read), so the link
+// starts as record/?rid=<n>&b=<build>; the record page resolves it and rewrites the address to record/?id=<cid>. rids
+// change with every build, so the link carries the build's tag: a link from another build says "no record", never shows
+// a different one. Hovering, focusing or touching a link then swaps it for its cid form (upgradeOne).
+const buildTag = () => tagOf(boot);
+const cidOfRid = new Map(); // rid -> cid, learned in this tab
+const recHref = (rid) => (cidOfRid.has(rid) ? href(recordPatch(cidOfRid.get(rid))) : href({ r: "", rid, b: buildTag(), v: "" }));
+/** An <a> to the record with this rid. Plain clicks navigate in the page; modified and middle clicks are the browser's. */
+function recLink(rid, attrs, ...kids) {
+  const a = el("a", { ...attrs, href: recHref(rid), "data-rl": rid, onclick: (e) => {
+    if (!plainClick(e)) return;
+    e.preventDefault();
+    go(cidOfRid.has(rid) ? recordPatch(cidOfRid.get(rid)) : { r: "", rid, b: buildTag(), v: "" });
+  } }, ...kids);
+  if (!cidOfRid.has(rid)) for (const ev of ["pointerenter", "focus", "touchstart"]) a.addEventListener(ev, () => upgradeOne(a, rid), { passive: true });
+  return a;
+}
+const asked = new Set();
+/** The pointer reached a link (or it got focus, or a finger touched it): look this one record's cid up (one page read), so
+ * "open in new tab" and "copy link" give the canonical address. Looking up a whole list at once read 2-3x the list's own bytes
+ * (the cid sits in the wide detail rows), so it is done one link at a time, when someone is about to use it. */
+function upgradeOne(a, rid) {
+  if (cidOfRid.has(rid) || asked.has(rid)) return;
+  asked.add(rid);
+  call("cids", { rids: [rid] }).then((got) => {
+    if (!got[rid]) return;
+    cidOfRid.set(rid, got[rid]);
+    for (const x of main.querySelectorAll(`a[data-rl="${rid}"]`)) x.href = href(recordPatch(got[rid]));
+  }).catch(() => asked.delete(rid));
+}
 /** One author's name as a search for it, in every category (a shareable link: c lists them all). */
 const authorLink = (name) => navLink({ q: authorQuery(name), r: "", v: "", c: boot.classes.map((x) => x.key) }, name, "author");
 /** "A, B, C et al." with each name a link. */
@@ -195,12 +230,7 @@ function snippetOf(text, words, width = 230) {
 
 // ---------------------------------------------------------------------- result rows
 function card(c, { note, words } = {}) {
-  const title = el("a", { href: "#", class: "title", "data-rid": c.rid, onclick: async (e) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();
-    const cid = title.dataset.cid || (await call("cidOf", { rid: c.rid }));
-    go(recordPatch(cid));
-  } }, rich(c.title || "(untitled)", { inline: true, words }));
+  const title = recLink(c.rid, { class: "title", "data-rid": c.rid }, rich(c.title || "(untitled)", { inline: true, words }));
   const snip = c.snip ? el("div", { class: "snip" }, rich(snippetOf(c.snip, words), { inline: true, words })) : null;
   // the source link sits beside the title, small; enrich() adds the record's other ids (DOI, arXiv, OpenAlex) there
   const tids = el("span", { class: "tids" }, safeUrl(c.url) ? external(c.url, linkLabel(c.url)) : null);
@@ -211,7 +241,7 @@ function card(c, { note, words } = {}) {
     c.who ? el("div", { class: "who" }, whoLinks(c.who)) : null,
     snip,
     c.copies?.length ? el("p", { class: "copies quiet small" }, `${c.copies.length} more ${c.copies.length === 1 ? "page" : "pages"} with this title from ${SOURCE[c.source] || c.source}: `,
-      c.copies.map((x, i) => [i ? ", " : "", el("a", { href: "#", onclick: async (e) => { e.preventDefault(); go(recordPatch(await call("cidOf", { rid: x.rid }))); } }, `copy ${i + 1}`)])) : null);
+      c.copies.map((x, i) => [i ? ", " : "", recLink(x.rid, {}, `copy ${i + 1}`)])) : null);
 }
 
 /** Small muted numbers for a hit; each one only when the database has it. */
@@ -243,9 +273,8 @@ async function enrich(rows, words, mine) {
     const body = got[c.rid]?.body;
     const g = got[c.rid] || {};
     if (g.cid) {
-      const a = node.querySelector("a.title");
-      a.dataset.cid = g.cid;
-      a.href = href(recordPatch(g.cid));
+      cidOfRid.set(c.rid, g.cid);
+      node.querySelector("a.title").href = href(recordPatch(g.cid));
     }
     node.querySelector(".tids")?.append(...idAnchors(json(g.ids, {}), c.url));
     const nums = numbers(g);
@@ -298,11 +327,11 @@ function checkboxes() {
 }
 function syncControls() {
   input.value = boxText(state.q, state.f);
-  document.body.classList.toggle("mini", Boolean(state.r || state.v));
-  document.getElementById("classes").inert = Boolean(state.r || state.v);
+  document.body.classList.toggle("mini", Boolean(state.r || state.rid || state.v));
+  document.getElementById("classes").inert = Boolean(state.r || state.rid || state.v);
   for (const cb of document.querySelectorAll("#classes input")) cb.checked = state.c.includes(cb.value);
   // a new search keeps the last counts (dimmed) until its own arrive: resetting them first made the row jump twice
-  if (state.q.trim() && !state.r && !state.v) { document.getElementById("classes").classList.add("stale"); }
+  if (state.q.trim() && !state.r && !state.rid && !state.v) { document.getElementById("classes").classList.add("stale"); }
   else for (const n of document.querySelectorAll("#classes .n")) {
     const c = boot.classes.find((x) => x.key === n.dataset.key);
     n.textContent = fmtN(c.n);
@@ -586,10 +615,7 @@ const REL = {
 const PER = 8;
 
 function row(c, extra) {
-  const a = el("a", { href: "#", class: "rtitle", onclick: async (e) => {
-    e.preventDefault();
-    go(recordPatch(await call("cidOf", { rid: c.rid })));
-  } }, rich(c.title || "(untitled)", { inline: true }));
+  const a = recLink(c.rid, { class: "rtitle" }, rich(c.title || "(untitled)", { inline: true }));
   return el("li", { class: "row" }, el("div", { class: "rhead" }, kindChip(c), a), el("div", { class: "rmeta" },
     c.who ? whoLinks(c.who) : null, c.who && c.date ? ", " : null, c.date ? when(c.date) : null, extra));
 }
@@ -601,7 +627,7 @@ function capped(list, render, more) {
     btn.remove();
     ul.append(...rest.map(render));
     if (more) { const got = await more(); ul.append(...got.map(render)); }
-  } }, "Show more") : null;
+    } }, "Show more") : null;
   return [ul, btn];
 }
 
@@ -668,9 +694,18 @@ async function doRecord() {
   const mine = ++current;
   busy();
   await ready;
+  const gone = () => { show(el("p", { class: "gone" }, "No record with that id. It may have left the index since the link was made; try a search.")); done(); };
+  if (!state.r) { // record/?rid=<n>&b=<build>: valid only for the build it was made in
+    const cid = await resolveRid(state, buildTag(), (rid) => call("cidOf", { rid }));
+    if (mine !== current) return;
+    if (!cid) return gone();
+    cidOfRid.set(state.rid, cid);
+    state = { ...state, r: cid, rid: 0, b: "" };
+    history.replaceState(history.state, "", urlOf(state));
+  }
   const r = await call("record", { cid: state.r });
   if (mine !== current) return;
-  if (!r) return show(el("p", {}, "No record with that id. It may have left the index since the link was made; try a search."));
+  if (!r) return gone();
   const d = r.detail, c = r.card;
   setTitle(c.title || state.r);
   const words = highlightWords(state.q);
@@ -745,8 +780,7 @@ function topNotes() {
   return el("aside", { class: "topnotes", "aria-label": "Most-cited project notes" },
     el("h3", {}, `Most-cited notes ${span}`),
     el("ol", { class: "tn" }, t.cards.slice(0, 5).map((c) => el("li", {},
-      el("a", { href: "#", title: `Cited or mentioned by ${fmtN(c.hits)} records from ${fmtN(c.people)} authors`,
-        onclick: async (e) => { e.preventDefault(); go(recordPatch(await call("cidOf", { rid: c.rid }))); } },
+      recLink(c.rid, { title: `Cited or mentioned by ${fmtN(c.hits)} records from ${fmtN(c.people)} authors` },
         rich(c.title || "(untitled)", { inline: true })),
       el("span", { class: "quiet" }, ` \u00b7 ${fmtN(c.people)} people`)))),
     el("p", { class: "quiet small" }, "All notes: switch on Project notes above."));
@@ -1012,7 +1046,7 @@ async function runSql() {
       el("div", { class: "scroll" }, el("table", { class: "grid" },
         el("thead", {}, el("tr", {}, res.columns.map((c) => el("th", { scope: "col" }, c)))),
         el("tbody", {}, res.rows.map((r) => el("tr", {}, r.map((v, i) => el("td", {}, i === ridCol && Number.isInteger(v)
-          ? el("a", { href: "#", onclick: async (e) => { e.preventDefault(); go(recordPatch(await call("cidOf", { rid: v }))); } }, String(v))
+          ? recLink(v, {}, String(v))
           : v === null ? el("span", { class: "quiet" }, "NULL") : String(v).slice(0, 300)))))))));
   } catch (e) {
     out.replaceChildren(el("p", { class: "error" }, e.message));
@@ -1029,10 +1063,10 @@ const setTitle = (what) => {
 
 function route() {
   syncControls();
-  setTitle(!state.r && !state.v && (state.q.trim() || facetCount(state.f)) ? boxText(state.q, state.f) : "");
+  setTitle(!state.r && !state.rid && !state.v && (state.q.trim() || facetCount(state.f)) ? boxText(state.q, state.f) : "");
   delete document.body.dataset.done;
   let p;
-  if (state.r) p = doRecord();
+  if (state.r || state.rid) p = doRecord();
   else if (state.v === "almanac") p = doAlmanac();
   else if (state.v === "about") return about();
   else if (state.q.trim() || facetCount(state.f)) p = doSearch();
@@ -1094,6 +1128,7 @@ async function start() {
     meta = { ...meta, ...(info?.meta || {}) };
     footer();
     document.getElementById("status").textContent = "Index ready. ";
+    if (info?.timing) document.getElementById("status").dataset.timing = JSON.stringify(info.timing); // ms per opening step (worker.js open)
   }, (e) => show(el("p", { class: "error" }, `Could not open the database: ${e.message}`)));
   route();
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("boot")));
