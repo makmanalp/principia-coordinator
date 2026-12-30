@@ -28,6 +28,8 @@ Categories: `lit` (lit sources, unified index, idents, cards, stacks, eval, snap
 fresh digest), `kg`, `lean`, `affine`, `controls`, `watch` (watcher, inbox, chat, waits), `backlog` (stores),
 `notes` (note checks, parsers), `api` (http, endpoints), `docs` (rosetta), `cli` (begin, jobs, help, cost, init, portability), `skills` (skill folders and their links).
 
+Sparse worktrees (`tools/sparse.sh`) keep `site/`: `test_webindex` reads the Farmhand shell from it.
+
 Python tooling (uv, ruff, ty; nothing is published, the CLI stays stdlib only): `uv sync` (dev group: pytest, pytest-xdist, ruff, ty;
 creates `.venv`, `uv.lock` is committed), `uv run pytest -q -n 4`, `uv run ruff check`, `uv run ty check principia/litkit`
 (`principia/litkit/` is the first fully typed package: ty clean, annotations required). `.venv/bin/python -m pytest -q -n 4`

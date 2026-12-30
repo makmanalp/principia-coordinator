@@ -85,6 +85,7 @@ FLAGS = [
     _c("PRINCIPIA_CORPUS_FRINGE", str, None, "corpus fringe store fringe.jsonl (tests and custom corpora)", "principia/fringe.py", added="2026-12-20"),
     _c("PRINCIPIA_CARDS", str, None, "result cards file", "principia/cards.py", added="2026-12-15"),
     _c("PRINCIPIA_SEEN", str, None, "seen-papers file ('' or '0' turns it off)", "principia/litsrc/seen.py", added="2026-12-17"),
+    _c("PRINCIPIA_SWEEP_API", bool, False, "`prior sweep` lists new notes from Principia's API, not the local page cache", "principia/prior_sweep.py", added="2026-12-30"),
     _c("PRINCIPIA_NOTES_CACHE", str, None, "fetched-notes cache dir", "principia/internal_prior.py", added="2026-12-15"),
     _c("PRINCIPIA_INTERNAL_DB", str, None, "internal.sqlite of the old prior engine", "principia/internal_prior.py", added="2026-12-15"),
     _c("PRINCIPIA_EXT_DIR", str, None, "parent dir of local snapshots of external corpora", "principia/lit.py", added="2026-12-11"),

@@ -27,7 +27,7 @@ import re
 import sys
 import time
 
-from principia import paths
+from principia import flags, paths
 from principia.procpool import pool_context
 
 STATE = paths.LOG / "prior_sweep.json"
@@ -127,7 +127,7 @@ def list_notes(since, search=None, page=100, maxpages=200, **retry):
     """New notes since an ISO time: [{id,title,author,created_at}] oldest first. With no `search` given, the
     local page cache answers (list_notes_cached; PRINCIPIA_SWEEP_API=1 forces the API); the API pages 100 at a
     time and stops at page*maxpages notes."""
-    if search is None and not os.environ.get("PRINCIPIA_SWEEP_API"):
+    if search is None and not flags.get("PRINCIPIA_SWEEP_API"):
         try:
             rows = list_notes_cached(since)
         except (OSError, ValueError):

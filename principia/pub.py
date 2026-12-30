@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 
-from principia import flags, index_release, paths, watchd
+from principia import flags, index_release, paths, pubremote, watchd
 
 
 def export_dir(arg=None):
@@ -134,6 +134,12 @@ def run(msg, dst, sync=None, push=True, dry=False, source=""):
         alert("no author identity", msg)
         return False, "pub: refused: no author identity in the export checkout (git config or a past commit)"
     refresh_hook(dst, pathlib.Path(sync).parent)
+    remote, note = pubremote.prepare(dst)  # fetch + fast-forward: commits made on GitHub must not be overwritten
+    if note.startswith("pub: refused"):
+        alert("export checkout cannot follow its remote", msg)
+        return False, note
+    if note:
+        print(note, file=sys.stderr)
     own = []
     for attempt in (1, 2):
         r = subprocess.run(["bash", str(sync), str(dst)], capture_output=True, text=True)
@@ -156,6 +162,12 @@ def run(msg, dst, sync=None, push=True, dry=False, source=""):
         if why:
             alert("source checkout not clean or unreadable", msg)
             return False, "pub: " + why.replace("nothing was uploaded", "nothing was committed")
+    if remote:
+        lost = pubremote.reverted(dst, remote)
+        if lost:
+            pubremote.restore(dst, remote)
+            alert("sync would undo changes made on GitHub", msg, lost[0])
+            return False, pubremote.refusal(remote, lost)
     if dry:
         return True, "pub: dry run, checks passed; nothing committed" + step_times(r.stderr, own)
     if source:
@@ -185,6 +197,10 @@ def run(msg, dst, sync=None, push=True, dry=False, source=""):
 
 
 def main(argv):
+    if argv and argv[0] == "take":
+        from principia import pubtake
+
+        return pubtake.main(list(argv[1:]), export_dir)
     args, msg, d, push, dry = list(argv), [], None, True, False
     while args:
         a = args.pop(0)

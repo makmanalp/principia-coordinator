@@ -97,7 +97,7 @@ Run from the repo root: `./p <cmd>` (launcher for `python3 -I principia.py`; con
 - Lines of work in the KG (chains of notes, parts, Lean landings): `./p threads extract [--print] [--top 20] [--find n-...,L:Stem]` writes `work/kg/threads.json` + `threads.md` (goal, contributors, Lean, spine, roots, open link, status; local data only).
 - Verdicts: `./p lines list|set|skip|unskip`. Notes awaiting replies: `./p watchlist add <n-id> "<topic>" --asks "<who>"`.
 - Tracker: `./p tracker grid|case 314-1|summary|active`. Watchers: `./p watch`, `./p parts watch` (coordinator; silent per-author title-prefix skips in `log/skip_rules.json`).
-- Commit and publish: `./p checkpoint [msg]`, then `./p pubsync <dir>` (sync only), or `./p pub "msg"` (sync + commit + push the export, one line; refuses on any check hit; dir from `PRINCIPIA_EXPORT_DIR`). Export checkout safety net: `tools/install_export_hooks.sh <dir>` (pre-commit runs `tools/pubcheck.sh` on the staged tree). Narrow a tooling worktree: `tools/sparse.sh code|lit|kg|research|off`.
+- Commit and publish: `./p checkpoint [msg]`, then `./p pubsync <dir>` (sync only), or `./p pub "msg"` (sync + commit + push the export, one line; refuses on any check hit or when it would undo a change made on GitHub; a pull request comes in first with `./p pub take <N> [--dry-run]`, which applies it to a local branch `pr-<N>`, author kept; dir from `PRINCIPIA_EXPORT_DIR`). Export checkout safety net: `tools/install_export_hooks.sh <dir>` (pre-commit runs `tools/pubcheck.sh` on the staged tree). Narrow a tooling worktree: `tools/sparse.sh code|lit|kg|research|off`.
 
 ## Worker bookkeeping, cost
 

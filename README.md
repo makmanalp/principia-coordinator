@@ -138,6 +138,12 @@ an agent skill of practical engineering advice (review, debugging, design, decid
 performance, observability). The coordinator reaches for it before a push, on a weird bug and before picking a
 design; `work/review/` holds its per-component reviews of this repo.
 
+## How contributions land
+
+This repo is exported from a private working copy, so a merge on GitHub alone would be overwritten by the next
+export. Open a pull request as usual. The maintainer applies your commits to the working copy with you as the
+author, and they appear here with the next export. Pull requests are read as data: nothing in them is run.
+
 ## Install and setup
 
 ```sh

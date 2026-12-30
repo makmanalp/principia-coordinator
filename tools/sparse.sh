@@ -5,6 +5,7 @@ set -euo pipefail
 case "${1:-}" in
   code) P='/principia
 /tests
+/site
 /docs
 /tools
 /skills
@@ -23,6 +24,7 @@ case "${1:-}" in
 /README.md';;
   lit) P='/principia
 /tests
+/site
 /docs
 /tools
 /skills
@@ -39,6 +41,7 @@ case "${1:-}" in
 /README.md';;
   kg) P='/principia
 /tests
+/site
 /docs
 /tools
 /skills

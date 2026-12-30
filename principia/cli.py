@@ -46,6 +46,7 @@ usage: principia <command> [args...]      (or: python3 -I principia.py <command>
   usage record|now      plan-usage snapshots and a ~estimate of weekly % now, reset countdown   (principia/usage.py)
   pubsync <dir>         sync the public export checkout                            (= tools/pubsync.sh)
   pub "msg"             pubsync + commit + push the export in one go, one line out (= principia/pub.py)
+  pub take <PR number>  apply a public pull request's commits (author kept) to a local branch pr-<N>
   controls <cmd>        cheap-test controls on a candidate: check | template | list | run | matrix | cycle  (principia/controls)
   affine <cmd>          2-adic affine forests from a ray config: run | replay | rd | manifest | contacts | pairs  (principia/affine)
   checkpoint [msg]      commit work/, docs/, NOTES.md, README and the kept log/ files in one local commit
@@ -115,6 +116,8 @@ HELP_EXTRA = {
     "pub": "usage: principia pub \"msg\" [--dir D] [--no-push] [--dry-run]\n"
            "Sync the public export (pubsync + tools/pubcheck.sh), commit with the export checkout's own author, push.\n"
            "Dir: --dir, $PRINCIPIA_EXPORT_DIR, principia.toml [paths] export_dir, else the newest scratchpad/pubexport.\n"
+           "Fetches the export's remote first and refuses if the sync would undo a change made on GitHub.\n"
+           "       principia pub take <PR number> [--dir D] [--dry-run]   apply the PR's commits (author kept) to branch pr-<N> here.\n"
            "Refuses on any check failure; prints one line. Never runs by itself.\n",
     "pubsync": "usage: principia pubsync <export-checkout-dir>\n"
                "Sync the cleaned public export (tools/pubsync.sh): excludes log/, data, PDFs, local config;\n"

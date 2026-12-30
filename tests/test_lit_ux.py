@@ -66,6 +66,9 @@ def test_stale_detected(tmp_path, monkeypatch):
     os.utime(f, (old, old))
     monkeypatch.setattr(lit, "AAC_CARDS", f)
     monkeypatch.setattr(lit, "_aac_dir", lambda: tmp_path / "nodir")
+    # only aac is under test: the other local sources must not depend on this machine's own caches
+    real = lit_cover.status
+    monkeypatch.setattr(lit_cover, "status", lambda l, s, *a, **k: real(l, s, *a, **k) if s == "aac" else {"state": "ok", "age_days": 0, "ttl_days": 7})
     st = lit_cover.status(lit, "aac")
     assert st["state"] == "stale" and 9.5 < st["age_days"] < 10.5
     cov = lit_cover.coverage(lit, [], "single")
