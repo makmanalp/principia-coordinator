@@ -303,13 +303,13 @@ footer p { margin: .2rem 0; }
 .prog { position: absolute; z-index: 4; top: 1.4rem; left: 0; right: 0; max-width: 34rem; margin: 0 auto; padding: .6rem .9rem .7rem;
   background: var(--card); border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 6px 24px rgb(0 0 0 / .12); font-size: .92rem; }
 .prog[hidden] { display: none; }
-.bar { display: block; position: relative; height: .3rem; margin-top: .5rem; background: var(--line); border-radius: 2px; overflow: hidden; }
-.bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--accent); border-radius: 2px;
+.prog .bar { display: block; position: relative; height: .3rem; margin-top: .5rem; background: var(--line); border-radius: 2px; overflow: hidden; }
+.prog .bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 30%; background: var(--accent); border-radius: 2px;
   animation: sweep 1.4s ease-in-out infinite; }
-.bar.sure::before { width: calc(var(--done) * 100%); animation: none; transition: width .2s ease; }
+.prog .bar.sure::before { width: calc(var(--done) * 100%); animation: none; transition: width .2s ease; }
 @keyframes sweep { from { left: -30%; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  .bar::before { animation: none; left: 0; width: 100%; opacity: .35; }
-  .bar.sure::before { opacity: 1; transition: none; }
+  .prog .bar::before { animation: none; left: 0; width: 100%; opacity: .35; }
+  .prog .bar.sure::before { opacity: 1; transition: none; }
 }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
