@@ -4,8 +4,17 @@
 import { t as sqlite3InitModule } from "./vendor/sqlite-wasm/sqlite3.mjs";
 import { decodeFacets, idKeys, rangeSql, searchSql as buildSearchSql, sqlString } from "./query.js";
 import { countAll, exactRids, needsFacets, rankedRids, suggest } from "./engine.js";
-import { PageStore, buildKey, idbBackend, sameBlock } from "./pagestore.js";
+import { PageStore, buildKey, idbBackend, sameBlock, storedHeader } from "./pagestore.js";
 import { makeGate, shortSql } from "./progress.js";
+
+// The engine (wasm) starts when the worker is created, in parallel with the page's bootstrap and the storage reads,
+// not when the database opens. sqlite3.mjs compiles it with WebAssembly.instantiateStreaming (the browser may reuse its compiled code).
+const engineAt = performance.now();
+let engineMs = null;
+const startEngine = () => sqlite3InitModule({ print: () => {}, printErr: (m) => console.warn(m) })
+  .then((m) => { engineMs = Math.round(performance.now() - engineAt); return m; });
+let engine = startEngine();
+engine.catch(() => {});
 
 let BLOCK = 4096;              // cache unit: the database page size
 const MAX_AHEAD = 64;          // blocks fetched at most by one read-ahead request
@@ -212,13 +221,14 @@ function installVfs() {
 }
 
 /** The pages stored by earlier visits of this build, once page 0 of the network agrees with the stored one (else they are
- * deleted); null when this browser keeps nothing. Never throws. */
+ * deleted); null when this browser keeps nothing. `header` is the network's page 0, or null when the stored page 0 itself
+ * was the header (the key is the file's hash: nothing to compare with). Never throws. */
 async function openStore(boot, loaded, header) {
   try {
     const { store, runs } = await loaded;
     const blocks = new Map();
     for (const r of runs) for (let i = 0; i * BLOCK < r.buf.length; i++) blocks.set(r.start + i, r.buf.subarray(i * BLOCK, (i + 1) * BLOCK));
-    if (!sameBlock(blocks.get(0), header)) { await store.wipe(); return { store, blocks: new Map() }; }
+    if (header && !sameBlock(blocks.get(0), header)) { await store.wipe(); return { store, blocks: new Map() }; }
     return { store, blocks };
   } catch (e) {
     console.warn("page store unavailable", e);
@@ -226,8 +236,8 @@ async function openStore(boot, loaded, header) {
   }
 }
 
-/** Open `dbUrl`: header first (page size and file size), then the bootstrap's prefetch runs in parallel; pages kept by
- * earlier visits of the same build are read from this browser's storage alongside the header and skip the network. */
+/** Open `dbUrl`: the header (page size and file size) comes from the saved copy when this build's page 0 is there, else from
+ * the network; the bootstrap's prefetch runs next. Pages kept by earlier visits of the same build skip the network. */
 async function open({ dbUrl, boot }) {
   const t0 = performance.now(), timing = {};
   const lap = (k) => { timing[k] = Math.round(performance.now() - t0); };
@@ -241,7 +251,7 @@ async function open({ dbUrl, boot }) {
   size = BLOCK;
   stage("header");
   const key = buildKey(boot);
-  const wasm = (sqlite3 ? Promise.resolve(sqlite3) : sqlite3InitModule({ print: () => {}, printErr: (m) => console.warn(m) }));
+  const wasm = engine;
   wasm.catch(() => {});
   const loaded = !key ? null : (async () => {
     const backend = await idbBackend();
@@ -250,7 +260,11 @@ async function open({ dbUrl, boot }) {
     return { store, runs: await store.load() };
   })();
   loaded?.catch(() => {});
-  await fetchAsync(0, 1);
+  const have = loaded ? await loaded.catch(() => null) : null;
+  const own = have && boot?.page_size ? storedHeader(have.runs, BLOCK) : null; // page 0 of this build, from this browser
+  if (own) { cache.set(0, own); saved.add(0); origin.set(0, "s"); }
+  else await fetchAsync(0, 1);
+  timing.headerFrom = own ? "store" : "network";
   lap("header");
   stage("store");
   const h = new DataView(cache.get(0).buffer);
@@ -258,9 +272,9 @@ async function open({ dbUrl, boot }) {
   size = pageSize * h.getUint32(28);
   if (boot?.bytes && (boot.bytes !== size || pageSize !== BLOCK)) throw new Error("stale-bootstrap");
   if (pageSize !== BLOCK) { BLOCK = pageSize; cache.clear(); origin.clear(); }
-  const kept = loaded && pageSize === boot?.page_size ? await openStore(boot, loaded, cache.get(0)) : null;
+  const kept = loaded && pageSize === boot?.page_size ? await openStore(boot, loaded, own ? null : cache.get(0)) : null;
   lap("store");
-  let fromStore = 0;
+  let fromStore = own ? 1 : 0;
   if (kept) {
     for (const [i, b] of kept.blocks) if (!cache.has(i)) { cache.set(i, b); saved.add(i); origin.set(i, "s"); fromStore++; }
     persist = kept.store;
@@ -278,7 +292,8 @@ async function open({ dbUrl, boot }) {
   }
   lap("prefetch");
   stage("engine");
-  sqlite3 = await wasm;
+  sqlite3 = await wasm.catch(() => (engine = startEngine()));
+  timing.engineMs = engineMs;
   lap("wasm");
   stage("open");
   if (!sqlite3.capi.sqlite3_vfs_find("httprange")) installVfs();

@@ -8,6 +8,7 @@ import { PanelState, Tracker, fmtMs, isProgress, kb, lineText } from "./progress
 import { StatsLog, MAX_OPS, analyzeButton, entry, ftsGloss, opLine, planButton, planTree, planWarning, stageRows, summary } from "./statslog.js";
 import { MAX_RANGES, SRC, analyzeBlock, counterRows, digest, keptSummary, normMap, rangeText, timingRows } from "./analyze.js";
 import { CAP, buildKey } from "./pagestore.js";
+import { openIndex, readSaved } from "./boot.js";
 import { buildTag as tagOf, plainClick, resolveRid } from "./links.js";
 
 const FEED = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml";
@@ -88,12 +89,14 @@ function ticking() {
 const nerd = new StatsLog();
 const nerdEl = document.getElementById("nerd");
 let bootMs = null, lastDetail = null, saveTimer = 0;
+let bootFrom = "network", bootCheck = "", newer = null; // where the description came from; how the background check went; a newer build it found
+const bootNote = () => (bootFrom === "saved" ? `saved copy, checked in background${bootCheck ? ` (${bootCheck === "same" ? "unchanged" : bootCheck === "newer" ? "a newer index exists" : "check failed"})` : ""}` : "from the network");
 function logged(p, data) {
   const e = entry(p.op, p.label, data.stats);
   nerd.add(e);
   lastDetail = data.stats.detail || lastDetail;
   nerd.visit.build = (boot && buildKey(boot) || "").replace(/^(sha256|bytes)-/, "").slice(0, 12);
-  if (p.op === "open" && data.result?.timing) nerd.visit.stages = stageRows(bootMs, data.result.timing, data.stats.bytes);
+  if (p.op === "open" && data.result?.timing) nerd.visit.stages = stageRows(bootMs, data.result.timing, data.stats.bytes, bootNote());
   if (lastDetail) nerd.visit.cache = { kept: lastDetail.kept, memPages: lastDetail.memPages, cap: CAP, pageSize: boot?.page_size || 4096, persistent: Boolean(data.result?.timing?.persistent ?? nerd.visit.cache?.persistent) };
   scheduleSave();
   if (nerdEl.open) nerdAdd(e);
@@ -1347,48 +1350,71 @@ function footer() {
     ", built ", when(meta.built_at || boot.built_at),
     ...(meta.git_commit ? [", code ", external(`${REPO}/commit/${meta.git_commit}`, meta.git_short || meta.git_commit.slice(0, 10))] : []),
     ". ", external(HF, "Data on Hugging Face"), ".");
+  if (newer) { // the background check found another build: it opens on the next load
+    const again = el("a", { href: location.href }, "Reload");
+    again.addEventListener("click", (e) => { e.preventDefault(); location.reload(); });
+    f.append(" ", el("span", { class: "quiet small", id: "newer" }, "A newer index is available. ", again, "."));
+  }
 }
 
 /** The bootstrap next to the database, then the database. HF tags each upload with its version: prefer that fixed file, so a
- * nightly replacement can't change pages under an open tab; fall back to the address as given. */
+ * nightly replacement can't change pages under an open tab; fall back to the address as given. A saved copy of the
+ * bootstrap (boot.js) opens the last build at once; the network's is checked in the background (a newer build: a notice). */
 async function start() {
   const first = new URLSearchParams(location.search);
   const dbUrl = new URL(first.get("db") || DB_URL, ROOT);
   const bootUrl = new URL("bootstrap.json", dbUrl);
-  const load = async () => {
+  let storage = null;
+  try { storage = localStorage; } catch { /* storage refused: no saved copy */ }
+  const tRead = performance.now();
+  const hasSaved = Boolean(readSaved(storage, bootUrl.href));
+  const fetchBoot = async () => {
     const t0 = performance.now();
-    waiting.begin(0, "boot", t0);
-    waiting.note(0, [{ k: "stage", name: "boot", n: 1 }]);
-    ticking();
+    const blocking = !hasSaved && !boot; // only the wait for a first description is a stage of the start-up
+    if (blocking) {
+      waiting.begin(0, "boot", t0);
+      waiting.note(0, [{ k: "stage", name: "boot", n: 1 }]);
+      ticking();
+    }
     try {
       const r = await fetch(bootUrl, { cache: "no-cache" });
       if (!r.ok) throw new Error(`bootstrap.json: HTTP ${r.status}`);
       return await r.json();
     } finally {
-      bootMs = Math.round(performance.now() - t0);
-      waiting.end(0);
+      if (blocking) { bootMs = Math.round(performance.now() - t0); waiting.end(0); }
     }
   };
-  boot = await load();
-  defaults = boot.classes.filter((c) => c.default).map((c) => c.key);
-  meta = { version: boot.version, built_at: boot.built_at, release: boot.release, git_commit: boot.git_commit,
-    git_short: (boot.git_commit || "").slice(0, 10), builder: boot.builder, records: boot.records };
+  const applyBoot = () => {
+    defaults = boot.classes.filter((c) => c.default).map((c) => c.key);
+    meta = { version: boot.version, built_at: boot.built_at, release: boot.release, git_commit: boot.git_commit,
+      git_short: (boot.git_commit || "").slice(0, 10), builder: boot.builder, records: boot.records };
+  };
+  const flow = openIndex({
+    storage, url: bootUrl.href, fetchBoot,
+    open: async (b) => {
+      boot = b;
+      const pinned = /\/resolve\/main\//.test(dbUrl.href) && /^[\w.-]+$/.test(boot.version)
+        ? dbUrl.href.replace("/resolve/main/", `/resolve/${boot.version}/`) : null;
+      try {
+        if (pinned) return await call("open", { dbUrl: pinned, boot });
+      } catch (e) { console.warn("pinned version unavailable", e); }
+      return call("open", { dbUrl: dbUrl.href, boot });
+    },
+    onNewer: (b) => { newer = b; footer(); },
+    onChecked: (how) => { bootCheck = how; const row = nerd.visit.stages?.[0]; if (row) row.note = bootNote(); },
+  });
+  const got = await flow.first;
+  boot = got.boot;
+  bootFrom = got.from;
+  if (got.from === "saved") bootMs = Math.round(performance.now() - tRead);
+  applyBoot();
   upgradeOld();
   state = here();
   checkboxes();
   footer();
-  const open = async () => {
-    const pinned = /\/resolve\/main\//.test(dbUrl.href) && /^[\w.-]+$/.test(boot.version)
-      ? dbUrl.href.replace("/resolve/main/", `/resolve/${boot.version}/`) : null;
-    try {
-      if (pinned) return await call("open", { dbUrl: pinned, boot });
-    } catch (e) { console.warn("pinned version unavailable", e); }
-    return call("open", { dbUrl: dbUrl.href, boot });
-  };
-  ready = open().catch(async (e) => {
-    if (e.message !== "stale-bootstrap") throw e;
-    boot = await load();
-    return open();
+  ready = flow.ready.then((r) => {
+    if (r.retried) { boot = r.boot; bootFrom = "network"; newer = null; applyBoot(); footer(); }
+    return r.info;
   });
   ready.then((info) => {
     meta = { ...meta, ...(info?.meta || {}) };

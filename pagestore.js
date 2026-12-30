@@ -87,6 +87,18 @@ export class PageStore {
 /** The build key: the bootstrap's sha256 of the database file; bytes for a bootstrap without it. */
 export const buildKey = (boot) => (boot?.sha256 ? `sha256-${boot.sha256}` : boot?.bytes ? `bytes-${boot.bytes}-${boot.version || ""}` : null);
 
+/** Page 0 of this build from the stored runs (a copy of `blockSize` bytes), or null when it is missing or not a SQLite header.
+ * Safe to use without the network: the store's key is the database's hash. */
+export function storedHeader(runs, blockSize) {
+  for (const r of runs) {
+    if (r.start !== 0 || r.buf.length < blockSize || blockSize < 100) continue;
+    const head = r.buf.subarray(0, blockSize);
+    if (new TextDecoder("latin1").decode(head.subarray(0, 15)) !== "SQLite format 3") return null;
+    return head.slice();
+  }
+  return null;
+}
+
 /** Is the stored page 0 the same bytes as the network's? (Same build, same file: the only reason to trust the rest.) */
 export function sameBlock(a, b) {
   if (!a || !b || a.length !== b.length) return false;

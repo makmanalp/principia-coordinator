@@ -38,15 +38,15 @@ export function entry(op, label, stats, now = Date.now()) {
 }
 
 /** The opening steps of this visit as rows {name, ms, note}: the worker's laps are cumulative, so they are differenced. */
-export function stageRows(bootMs, timing, prefetchBytes = 0) {
+export function stageRows(bootMs, timing, prefetchBytes = 0, bootNote = "") {
   const t = timing || {};
   const lap = (from, to) => (typeof t[to] === "number" ? Math.max(0, t[to] - (from ? t[from] || 0 : 0)) : null);
   const rows = [
-    { name: "Index description (bootstrap)", ms: bootMs ?? null },
-    { name: "Index header", ms: lap(null, "header") },
+    { name: "Index description (bootstrap)", ms: bootMs ?? null, ...(bootNote ? { note: bootNote } : {}) },
+    { name: "Index header", ms: lap(null, "header"), ...(t.headerFrom === "store" ? { note: "from your saved copy" } : {}) },
     { name: "Restore from your saved copy", ms: lap("header", "store"), note: t.persistent ? `${plural(t.storedBlocks || 0, "database page", "database pages")}` : "no saved copy in this browser" },
     { name: "Fetch the shared database pages", ms: lap("store", "prefetch"), note: prefetchBytes ? kb(prefetchBytes) : "nothing to fetch" },
-    { name: "Start the engine", ms: lap("prefetch", "wasm") },
+    { name: "Start the engine", ms: lap("prefetch", "wasm"), ...(typeof t.engineMs === "number" ? { note: `started with the page, ${t.engineMs} ms in all` } : {}) },
     { name: "Open the database", ms: lap("wasm", "db") },
   ];
   return rows;
