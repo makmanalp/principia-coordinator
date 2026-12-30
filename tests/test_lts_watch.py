@@ -49,6 +49,12 @@ class FakeApi:
 
     def __call__(self, url: str) -> dict[str, Any]:
         self.calls.append(url)
+        if url == lw.RESULTS_URL:
+            return {
+                "count": 1,
+                "byOutcome": {"open": 1},
+                "ids": {"open": ["oeis-a308149"]},
+            }
         assert url.startswith("https://lefttosolve.com/api/problems?")
         assert "/api/desk" not in url and "verdict" not in url
         off = int(url.split("offset=")[1])
@@ -219,3 +225,78 @@ def test_cli_list_touched_show(tmp_path: Path, capsys: Any) -> None:
     assert lw.main(["show", "oeis-a308149", "--dir", str(d), "--db", str(db)]) == 0
     assert "touched by notes:n-1" in capsys.readouterr().out
     assert lw.main(["show", "nope", "--dir", str(d), "--db", str(db)]) == 1
+
+
+def test_result_snapshot_matches_whole_ids_and_steps_only() -> None:
+    problems = {i["id"]: i for i in ITEMS[:2]}
+    ids = [
+        "oeis-a308149.R1.H2.R3.H1",
+        "oeis-a3081490.R1.H2",
+        "oeis-a308149.other",
+        "CollatzConjecture.collatz_conjecture.R1.H1",
+    ]
+    data = {"count": 4, "ids": {"step": ids}, "byOutcome": {"step": 4}}
+    assert lw.result_snapshot(data, problems) == {ids[0]: "step", ids[3]: "step"}
+
+
+def test_nightly_result_changes_and_outage(tmp_path: Path) -> None:
+    d, db, cd = tmp_path / "w", tmp_path / "u.sqlite", tmp_path / "corpus"
+    cd.mkdir()
+    make_db(db)
+    api = fake_api(ITEMS)
+    rid = "oeis-a308149"
+    step = rid + ".R1.H2"
+    data: dict[str, Any] = {
+        "count": 1,
+        "byOutcome": {"pending": 1},
+        "ids": {"pending": [rid]},
+    }
+
+    def get(url: str) -> dict[str, Any]:
+        return data if url == lw.RESULTS_URL else api(url)
+
+    def run(day: str, expected: bool = True) -> str:
+        ok, line = lw.nightly(cd, day, db, d, get, lambda s: None)
+        assert ok == expected, line
+        return (cd / "PRIOR-NEW.md").read_text().split("\n## ")[1]
+
+    assert "baseline" in run("2026-12-01")
+    data = {
+        "count": 2,
+        "byOutcome": {"known": 1, "step": 1},
+        "ids": {"known": [rid], "step": [step]},
+    }
+    for _ in range(2):
+        report = run("2026-12-02")
+        assert report.count("pending -> known") == 1
+        assert f"/p/{step}): first seen -> step" in report
+    saved = (d / "results.json").read_bytes()
+    data["count"] = 3
+    assert "results unavailable" in run("2026-12-03", False)
+    assert (d / "results.json").read_bytes() == saved
+    data["count"] = 2
+    assert "first seen" not in run("2026-12-04")
+
+
+def test_results_ignore_disappearing_ids_and_reject_conflicts(tmp_path: Path) -> None:
+    import pytest
+
+    pid = "oeis-a308149"
+    problems = {pid: ITEMS[1]}
+
+    def snapshot(outcomes: dict[str, list[str]]) -> dict[str, Any]:
+        counts = {k: len(v) for k, v in outcomes.items()}
+        return {"count": sum(counts.values()), "byOutcome": counts, "ids": outcomes}
+
+    first = snapshot({"pending": [pid]})
+    lw.watch_results(tmp_path, "2026-12-01", problems, lambda _: first)
+    with pytest.raises(ValueError, match="conflicting"):
+        lw.watch_results(
+            tmp_path,
+            "2026-12-02",
+            problems,
+            lambda _: snapshot({"open": [pid], "pending": [pid]}),
+        )
+    missing = snapshot({"open": ["unrelated"]})
+    assert not lw.watch_results(tmp_path, "2026-12-03", problems, lambda _: missing)[1]
+    assert not lw.watch_results(tmp_path, "2026-12-04", problems, lambda _: first)[1]

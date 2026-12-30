@@ -485,6 +485,12 @@ def s_rediscovery(ctx):
     return ok, line
 
 
+def s_research_watch(ctx):
+    from principia import research_watch
+
+    return research_watch.nightly(ctx.root, ctx.today)
+
+
 def s_lts_watch(ctx):
     """#383: Left to Solve Collatz problems: nightly sync, state diff, near hits -> a section of PRIOR-NEW.md (local only)."""
     from principia import lts_watch
@@ -609,7 +615,7 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
                 "fetch.py + ingest.py for new nodes only (open access; ./p lib add)",
                 "build_index.py (existing records kept verbatim, new ones appended as untriaged), build_public.py, new_digest.py",
                 "install staged files; corpus FTS (./p lit corpus --build-fts); harness parts cache (./p lit parts); ./p lit index --build",
-                "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/); fringe promotion candidates"]
+                "record status/trust/kind history (log/record_history/); prior-art digest (work/corpus/PRIOR-NEW.md); Left to Solve watchlist (log/lts_watch/); research watch (log/research_watch/); fringe promotion candidates"]
         plan.append("Zenodo-attached Lean names of the new records; Atom feed (work/feed/atom.xml); Lean ledger file list (./p lean index --refresh)")
         if light:
             plan = [f"fresh.py --sources {sources} -> merge_fresh.py (fresh_state.json not moved) -> snow.py hop3",
@@ -680,6 +686,8 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
             for n, _ in (*after, *on_unified, ("zenodo_lean", None), ("feed", None)):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
                 print(f"[{n}] skipped: index/public not installed")
+        if not light:
+            step(ctx, "research_watch", s_research_watch, hard=False)
         step(ctx, "ledger", s_ledger, hard=False)
         summary["installed"] = installed
     finally:

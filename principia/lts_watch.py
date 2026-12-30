@@ -1,6 +1,6 @@
 """Left to Solve watchlist (backlog #383): the Collatz-related open problems on lefttosolve.com, synced nightly.
 
-Read-only: GET /api/problems only (robots.txt disallows /api/desk/ and /api/verdict, never called), one request a second,
+Read-only: GET /api/problems and /api/solved?view=ids (robots.txt disallows /api/desk/ and /api/verdict, never called), one request a second,
 the generic User-Agent of principia/http.py. The site has no terms page (/terms is a 404); its footer says statements come
 from google-deepmind/formal-conjectures (Apache-2.0), Wikipedia lists (CC BY-SA 4.0), Open Problem Garden (links only).
 So the local copy keeps only metadata (id, title, origin, state, difficulty, URL, A-number) and is local_only:
@@ -9,6 +9,7 @@ it lives under log/lts_watch/ (not exported), never in the unified-index export.
 Files in log/lts_watch/:
   problems.json        current list {id: row}, replaced each night
   history/<date>.jsonl one line per change {date, id, field, old, new}; field state|difficulty|kind|title|added|removed
+  results.json         last observed outcome per watched result and today's changes (local only)
   near_seen.json       (problem, record) pairs already reported as near hits, so each is new once
 
 Near hits (nightly, soft step of the corpus refresh): records of ours in the unified index (notes, Lean files, memos; titles
@@ -352,6 +353,73 @@ def put_section(path: Path, today: str, block: str) -> None:
     prior_digest.put_section(path, today, block, "Left to Solve watchlist")
 
 
+RESULTS_URL = f"{BASE}/api/solved?view=ids"
+REDUCTION = re.compile(r"(?:[.]R[0-9]+[.]H[0-9]+)+$")
+
+
+def result_snapshot(data: Row, problems: dict[str, Row]) -> dict[str, str]:
+    """Join result IDs to a watched problem or one of its nested reduction steps."""
+    groups = data.get("ids")
+    if not isinstance(groups, dict) or not groups:
+        raise ValueError("missing result groups")
+    matched: dict[str, str] = {}
+    counts: dict[str, int] = {}
+    for outcome, ids in groups.items():
+        if not isinstance(ids, list):
+            raise ValueError("invalid result group")
+        counts[outcome] = len(ids)
+        if not re.fullmatch(r"[a-z_]+", outcome):
+            raise ValueError("invalid result outcome")
+        for rid in ids:
+            if not isinstance(rid, str) or not rid:
+                raise ValueError("invalid result id")
+            if rid in problems or REDUCTION.sub("", rid) in problems:
+                if not re.fullmatch(r"[a-zA-Z0-9_.-]+", rid):
+                    raise ValueError("invalid watched result id")
+                if rid in matched and matched[rid] != outcome:
+                    raise ValueError("conflicting outcomes for watched result")
+                matched[rid] = outcome
+    if counts != data.get("byOutcome") or sum(counts.values()) != data.get("count"):
+        raise ValueError("incomplete result snapshot")
+    return matched
+
+
+def watch_results(
+    d: Path, today: str, problems: dict[str, Row], get_json: GetJson | None
+) -> tuple[str, str]:
+    """First successful read sets a baseline. Preserve same-day changes when the digest is rebuilt."""
+    if get_json is None:
+        from principia import http
+
+        get_json = http.get_json
+    current = result_snapshot(get_json(RESULTS_URL), problems)
+    path = d / "results.json"
+    old = json.loads(path.read_text("utf-8")) if path.exists() else None
+    known = old["known"] if old else {}
+    changes = old["changes"] if old and old["date"] == today else []
+    if old:
+        for rid, outcome in sorted(current.items()):
+            if known.get(rid) != outcome:
+                changes.append([rid, known.get(rid), outcome])
+    # An absent ID does not establish that a result was withdrawn.
+    known.update(current)
+    _write(path, dict(date=today, known=known, changes=changes))
+    summary = f"{len(current)} watched result IDs, " + (
+        f"{len(changes)} change(s)" if old else "baseline"
+    )
+    if not changes:
+        return summary, ""
+    lines = [
+        "",
+        "Left to Solve result changes ([outcome definitions](https://lefttosolve.com/research-data/README.md)). A reduction step leaves its parent’s status unchanged.",
+    ]
+    for rid, before, after in changes[:20]:
+        lines.append(f"- [{rid}]({BASE}/p/{rid}): {before or 'first seen'} -> {after}")
+    if len(changes) > 20:
+        lines.append(f"- {len(changes) - 20} more in log/lts_watch/results.json")
+    return summary, "\n".join(lines) + "\n"
+
+
 def nightly(
     corpus_dir: Path,
     today: str,
@@ -366,6 +434,7 @@ def nightly(
     problems = load(d)
     if not ok and not problems:
         return False, line
+    catalogue_ok = ok
     try:
         near = new_touches(touches(db_file, problems), d, today)
     except Exception as e:  # noqa: BLE001
@@ -377,11 +446,26 @@ def nightly(
         dict(
             date=today,
             near=near,
-            problems={r["problem"]: {k: problems.get(r["problem"], {}).get(k) for k in ("state", "title")} for r in near},
+            problems={
+                r["problem"]: {
+                    k: problems.get(r["problem"], {}).get(k) for k in ("state", "title")
+                }
+                for r in near
+            },
         ),
     )  # read by tagged_post
+    block = ""
+    if catalogue_ok:
+        try:
+            summary, block = watch_results(d, today, problems, get_json)
+            line += f"; {summary}"
+        except Exception as e:  # noqa: BLE001
+            line += f"; results unavailable: {type(e).__name__}: {str(e)[:80]}"
+            ok = False
     put_section(
-        corpus_dir / "PRIOR-NEW.md", today, render(today, line, changes, near, problems)
+        corpus_dir / "PRIOR-NEW.md",
+        today,
+        render(today, line, changes, near, problems) + block,
     )
     return ok, f"{line}; {len(near)} new near hit(s)"
 

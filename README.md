@@ -54,6 +54,8 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
   night (arXiv, Zenodo, HAL, OpenAlex, zbMATH, Crossref, Semantic Scholar, OSF, figshare, plus a citation hop) and marks them `untriaged` until reviewed. The public
   snapshot is republished whenever it changes. `corpus refresh --light` can run in between (local only).
 
+[Research watch](docs/RESEARCH-WATCH.md) adds public results, discussion threads, formalization updates and computational records to the nightly local digest. Use `./p lit watch --changes` for the latest changes. See the [review guide](RESEARCH-WATCH-REVIEW.md) for setup and test results.
+
 **Working on Principia** (`principia` CLI; reads the public API only, never cookies)
 - **Cheap reads:** one part, one note, note search, recent changes, chat tails, the current steer, Lean files and
   their declarations, in a few lines instead of 100 KB MCP responses.
@@ -93,6 +95,8 @@ about 0.1 s. The index has abstracts, statements and metadata, not full text: re
 
 # keep it fresh (the index snapshot updates itself; a clone prints a hint when `git pull` is due, see docs/LIT-SEARCH.md)
 ./p lit sync                                              # small sources, incremental
+./p lit watch --sync --status                            # check public research sources once per day
+./p lit watch "Collatz" --json                          # search local snapshots, including first observations
 ./p corpus refresh && ./p corpus triage --list            # new papers, then review them
 # troubleshooting (odd results, "can't update" message, errors after an update), in order:
 git checkout main && git pull                             # 1. latest code: most fixes are in code

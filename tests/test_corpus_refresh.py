@@ -24,6 +24,7 @@ def no_network(monkeypatch):
         raise OSError("no network in tests")
 
     monkeypatch.setattr(lts_watch, "fetch", fetch)
+    monkeypatch.setattr(cr, "s_research_watch", lambda: (True, "offline fixture"))
 
 
 @pytest.fixture
@@ -153,6 +154,7 @@ def test_unified_signal_penalty_and_flags():
 def test_refresh_runs_history_and_prior_digest_steps_without_an_index(root, tmp_path):
     """The new nightly steps run after the unified build and never touch the shared index or network from a temp root."""
     s = cr.refresh(root, today="2026-12-17", run=fake(), free_gb=lambda: 50, tmp_base=str(tmp_path))
+    assert s["steps"]["research_watch"]["status"] == "ok"
     assert s["steps"]["history"]["status"] == "warn" and "no index" in s["steps"]["history"]["line"]  # soft failure
     assert s["steps"]["prior_digest"]["status"] == "ok" and "skipped" in s["steps"]["prior_digest"]["line"]
     assert not s["failed"]
@@ -196,7 +198,7 @@ def test_light_run_is_local_keeps_the_nightly_windows_and_logs_by_run(root, tmp_
     assert any("snow.py" in c and "hop3" in c for c in flat)  # the light run hops too (user 24 Dec: cheap, finds things fast)
     assert not any(w in c for c in flat for w in ("export", "publish", "lit parts", "lit missing", "id_aliases"))
     assert set(s["steps"]) >= {"fetch", "ingest", "index", "fts", "unified", "prior_digest", "zenodo_lean", "ledger"}
-    assert not set(s["steps"]) & {"history", "tagged", "lts_watch", "parts"}
+    assert not set(s["steps"]) & {"history", "tagged", "lts_watch", "research_watch", "parts"}
 
 
 @pytest.mark.parametrize("is_light", [True, False])

@@ -2,6 +2,8 @@
 
 usage: principia lit <source> <query> [--n N] [--json] [--short|--brief] [--no-enrich] [--refresh] [options]
        principia lit all <query>          fan-out over the literature sources, merged, deduped by DOI/arXiv id
+       principia lit watch [query] [--source NAME] [--sync] [--status] [--changes] [--since YYYY-MM-DD] [--json]
+                                          nightly research leads, local search by default (docs/RESEARCH-WATCH.md)
        principia lit local <query>        our own corpus only (no network): work/library summaries and paper
                                           texts, work/ memos and fetched Lean, log/notes_cache (Principia notes)
        principia lit cache <query>        earlier API results in log/lit_cache matching the query's words
@@ -4127,6 +4129,9 @@ def main(argv=None):
     if av and av[0] == "leans-on":  # papers the project's notes lean on (principia/graphwalk.py, #196)
         from principia import graphwalk
         return graphwalk.leans_main(av[1:])
+    if av and av[0] == "watch":
+        from principia import research_watch
+        return research_watch.main(av[1:])
     if av and av[0] == "watchlist":  # Left to Solve Collatz problems and what of ours touches them (principia/lts_watch.py, #383)
         from principia import lts_watch
         return lts_watch.main(av[1:])
