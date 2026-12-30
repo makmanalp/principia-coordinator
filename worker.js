@@ -5,6 +5,7 @@ import { t as sqlite3InitModule } from "./vendor/sqlite-wasm/sqlite3.mjs";
 import { decodeFacets, idKeys, rangeSql, searchSql as buildSearchSql, sqlString } from "./query.js";
 import { countAll, exactRids, needsFacets, rankedRids, suggest } from "./engine.js";
 import { PageStore, buildKey, idbBackend, sameBlock } from "./pagestore.js";
+import { makeGate } from "./progress.js";
 
 let BLOCK = 4096;              // cache unit: the database page size
 const MAX_AHEAD = 64;          // blocks fetched at most by one read-ahead request
@@ -16,11 +17,28 @@ const SQL_BYTES = 40e6, SQL_ROWS = 200;
 let persist = null;            // the PageStore of this build (pagestore.js), or null: pages live only in `cache`
 let home = "", url = "", size = 0, db = null, classes = [], sqlite3 = null, ctx = {}, facetPages = [], fx = null;
 
+// Progress for the page (progress.js): what the operation in hand has fetched so far, at most ~8 messages a second. The
+// worker's reads are synchronous, but a posted message reaches the page while the worker is busy. The message has no `id`
+// (the page matches replies on it), so it can never be taken for a reply.
+let cur = null;                // {id, op, r0, b0, stage, restored, fetching, phase: {total, base} | null}
+const gate = makeGate();
+function report(force = false) {
+  if (!cur || !gate(performance.now(), force)) return;
+  const m = { progress: 1, opId: cur.id, op: cur.op, requests: stats.requests - cur.r0, bytes: stats.bytes - cur.b0, fetching: cur.fetching };
+  if (cur.stage) { m.stage = cur.stage; m.restored = cur.restored; }
+  if (cur.phase) { m.total = cur.phase.total; m.done = stats.bytes - cur.phase.base; }
+  postMessage(m);
+}
+const stage = (name) => { if (cur) { cur.stage = name; cur.phase = null; report(true); } };
+/** A run of fetches whose total size is known up front (the prefetch list, the pages of a result list). */
+const phase = (total) => { if (cur) cur.phase = total > 0 ? { total, base: stats.bytes } : null; };
+
 function store(start, buf) {
   for (let i = 0; i * BLOCK < buf.length; i++) cache.set(start + i, buf.slice(i * BLOCK, (i + 1) * BLOCK));
   stats.requests++;
   stats.bytes += buf.length;
   persist?.note(start, buf);
+  report();
 }
 
 const range = (start, len) => `bytes=${start * BLOCK}-${(start + len) * BLOCK - 1}`;
@@ -29,6 +47,8 @@ const range = (start, len) => `bytes=${start * BLOCK}-${(start + len) * BLOCK - 
 // signed address expires, go back to the address we were given.
 function fetchSync(start, len) {
   if (stats.bytes + len * BLOCK > budget.until) { budget.hit = true; throw new Error("read budget"); }
+  if (cur) cur.fetching = true;
+  report();
   const x = new XMLHttpRequest();
   x.open("GET", url, false);
   x.responseType = "arraybuffer";
@@ -41,6 +61,8 @@ function fetchSync(start, len) {
 }
 
 async function fetchAsync(start, len) {
+  if (cur) cur.fetching = true;
+  report();
   const r = await fetch(url, { headers: { Range: range(start, len) } });
   if (r.status !== 206 && url !== home) { url = home; return fetchAsync(start, len); }
   if (r.status !== 206) throw new Error(`range request answered ${r.status} (the server must support Range)`);
@@ -166,6 +188,7 @@ async function open({ dbUrl, boot }) {
   heads.length = 0;
   persist = null;
   size = BLOCK;
+  stage("header");
   const key = buildKey(boot);
   const wasm = (sqlite3 ? Promise.resolve(sqlite3) : sqlite3InitModule({ print: () => {}, printErr: (m) => console.warn(m) }));
   wasm.catch(() => {});
@@ -178,6 +201,7 @@ async function open({ dbUrl, boot }) {
   loaded?.catch(() => {});
   await fetchAsync(0, 1);
   lap("header");
+  stage("store");
   const h = new DataView(cache.get(0).buffer);
   const pageSize = h.getUint16(16) === 1 ? 65536 : h.getUint16(16);
   size = pageSize * h.getUint32(28);
@@ -192,10 +216,19 @@ async function open({ dbUrl, boot }) {
     if (!kept.blocks.size) persist.note(0, cache.get(0)); // a fresh (or just wiped) store starts with the header
   }
   const missing = ([first, n]) => { for (let i = first - 1; i < first - 1 + n; i++) if (!cache.has(i)) return true; return false; };
-  await Promise.all((boot?.prefetch ?? []).filter(missing).map(([first, n]) => fetchAsync(first - 1, n)));
+  const todo = (boot?.prefetch ?? []).filter(missing);
+  if (cur) cur.restored = fromStore;
+  if (todo.length) {
+    stage("prefetch");
+    phase(todo.reduce((sum, [, n]) => sum + n * BLOCK, 0));
+    await Promise.all(todo.map(([first, n]) => fetchAsync(first - 1, n)));
+    phase(0);
+  }
   lap("prefetch");
+  stage("engine");
   sqlite3 = await wasm;
   lap("wasm");
+  stage("open");
   if (!sqlite3.capi.sqlite3_vfs_find("httprange")) installVfs();
   db?.close();
   db = new sqlite3.oo1.DB("index.sqlite", "r", "httprange");
@@ -250,7 +283,9 @@ async function warm(rids, table = "card") {
     if (last && p - (last[0] + last[1]) <= 2) last[1] = p - last[0] + 1;
     else runs.push([p, 1]);
   }
+  phase(runs.reduce((sum, [, n]) => sum + n * BLOCK, 0));
   await Promise.all(runs.map(([p, n]) => fetchAsync(p - 1, n)));
+  phase(0);
 }
 
 const cards = (rids) => {
@@ -265,7 +300,10 @@ const searchSql = (args) => buildSearchSql(args, ctx);
 /** The facet codes of every record (one gzip blob, web_schema 4+): its pages side by side, then decompressed. */
 async function facetData() {
   if (fx || ctx.schema < 4) return fx;  // null on an old database: engine.js falls back to SQL filters
-  await Promise.all(facetPages.map(([first, n]) => (cache.has(first - 1) ? null : fetchAsync(first - 1, n))));
+  const todo = facetPages.filter(([first]) => !cache.has(first - 1));
+  phase(todo.reduce((sum, [, n]) => sum + n * BLOCK, 0));
+  await Promise.all(todo.map(([first, n]) => fetchAsync(first - 1, n)));
+  phase(0);
   const blob = rows("SELECT data FROM facet WHERE part = 0")[0]?.data;
   if (!blob) return null;
   const raw = new Uint8Array(await new Response(new Blob([blob]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
@@ -425,6 +463,7 @@ onmessage = ({ data: { id, op, args } }) => {
   queue = queue.then(async () => {
     const before = { ...stats };
     const t0 = performance.now();
+    cur = { id, op, r0: stats.requests, b0: stats.bytes, stage: null, restored: 0, fetching: false, phase: null };
     try {
       const result = await OPS[op](args);
       postMessage({ id, ok: true, result, stats: {
@@ -432,6 +471,8 @@ onmessage = ({ data: { id, op, args } }) => {
       persist?.flush().catch((err) => { console.warn("page store stopped", err); persist = null; });
     } catch (e) {
       postMessage({ id, ok: false, error: String(e?.message ?? e) });
+    } finally {
+      cur = null;
     }
   });
 };

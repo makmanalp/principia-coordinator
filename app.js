@@ -4,6 +4,7 @@ import { DB_URL, RECORD_URL_STYLE } from "./config.js";
 import { asAuthorQuery, authorQuery, boxText, facetCount, highlightWords, locate, noFacets, pageOf, readState, relatedReasons,
   splitQuery, upgradeLegacy, writeState } from "./query.js";
 import { render as rich, wordsRegex } from "./md.js";
+import { Tracker, isProgress, kb } from "./progress.js";
 import { buildTag as tagOf, plainClick, resolveRid } from "./links.js";
 
 const FEED = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml";
@@ -23,12 +24,18 @@ const total = { requests: 0, bytes: 0 };
 function call(op, args) {
   return new Promise((resolve, reject) => {
     pending.set(++nextId, { resolve, reject, op });
+    waiting.begin(nextId, op, performance.now());
+    ticking();
     worker.postMessage({ id: nextId, op, args });
   });
 }
 worker.onmessage = ({ data }) => {
+  if (isProgress(data)) { waiting.update(data, performance.now()); return paint(); } // never a reply: no `id`
   const p = pending.get(data.id);
   pending.delete(data.id);
+  waiting.end(data.id);
+  paint();
+  if (!p) return;
   if (!data.ok) return p.reject(new Error(data.error));
   total.requests += data.stats.requests;
   total.bytes += data.stats.bytes;
@@ -36,10 +43,28 @@ worker.onmessage = ({ data }) => {
     `Last ${p.op}: ${data.stats.requests} requests, ${kb(data.stats.bytes)}, ${Math.round(data.stats.ms)} ms. Session: ${kb(total.bytes)}.`;
   p.resolve(data.result);
 };
+// What the page says while it waits (progress.js decides the words; the panel sits over the top of <main>, so nothing moves).
+const waiting = new Tracker();
+const panel = document.getElementById("prog"), sayEl = document.getElementById("progsay"), barEl = document.getElementById("progbar");
+const spoken = document.getElementById("progsr");
+let tick = 0;
+function paint() {
+  const v = waiting.view(performance.now());
+  panel.hidden = !v;
+  if (!v) { if (spoken.textContent) spoken.textContent = ""; return; }
+  sayEl.textContent = v.text;
+  barEl.classList.toggle("sure", v.fraction !== null);
+  barEl.style.setProperty("--done", v.fraction === null ? "0" : String(v.fraction));
+  if (spoken.textContent !== v.announce) spoken.textContent = v.announce; // stage changes only, not every counter
+}
+/** A light timer while something is pending: shows the panel after its delay and notices a stall. */
+function ticking() {
+  if (tick) return;
+  tick = setInterval(() => { paint(); if (!waiting.active) { clearInterval(tick); tick = 0; } }, 250);
+}
 worker.onerror = (e) => show(el("p", { class: "error" }, `The search worker failed: ${e.message || "could not load"}`));
 
 // ---------------------------------------------------------------------- small helpers
-const kb = (n) => (n < 1e6 ? `${Math.round(n / 1e3)} kB` : `${(n / 1e6).toFixed(1)} MB`);
 const safeUrl = (u) => (/^https?:\/\//i.test(u || "") ? u : null);
 const fmtN = (n) => Number(n || 0).toLocaleString("en");
 const json = (s, dflt) => { try { return s ? JSON.parse(s) : dflt; } catch { return dflt; } };
@@ -1099,9 +1124,15 @@ async function start() {
   const dbUrl = new URL(first.get("db") || DB_URL, ROOT);
   const bootUrl = new URL("bootstrap.json", dbUrl);
   const load = async () => {
-    const r = await fetch(bootUrl, { cache: "no-cache" });
-    if (!r.ok) throw new Error(`bootstrap.json: HTTP ${r.status}`);
-    return r.json();
+    waiting.begin(0, "boot", performance.now());
+    ticking();
+    try {
+      const r = await fetch(bootUrl, { cache: "no-cache" });
+      if (!r.ok) throw new Error(`bootstrap.json: HTTP ${r.status}`);
+      return await r.json();
+    } finally {
+      waiting.end(0);
+    }
   };
   boot = await load();
   defaults = boot.classes.filter((c) => c.default).map((c) => c.key);
