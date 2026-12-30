@@ -103,3 +103,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 658149b4 (Matthew option B for m-02cb9237838c, 29 Dec) | inline | tiles avoid 00/010, 3/4 ones; (h,B) -> word injective L<=14; weights 7/8, insertions 1.5e-11 |
 | ec0f42d4 (Alfred: 3a-side terminal is the minimum, evaluator G) | cert_ec0.py | covering certificate replayed: uncovered counts 35,38,47,91,94,146,187,151,209,32,57,8,6,6,6,2,1,1,0 exact |
 | 537728d8 (Matthew: option B on actual integers, finite controls) | m537.py | k=2,3 starts: excess 35, band, 21 odds/row, no size-<=4 relations (1 and 46,376 pairs, 1 triple); asymptotics not refereed |
+| a9d34f8e part 1, rows 105-207 (prior-art sweep) | prior-sweep/ | findings n-6f91aa7b89: Bobčík Extremal Limit = uimspeedrun n-142014a334 (same), Conj. C special case; 10 related/cites; 87 unpaired |
