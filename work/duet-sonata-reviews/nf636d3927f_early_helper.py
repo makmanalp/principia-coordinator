@@ -10,7 +10,7 @@ def traj(x, n):
     for _ in range(n): J.append(J[-1] + (zs[-1] & 1)); zs.append(T(zs[-1]))
     return zs, J
 def C(zs, J, t): return Fr(2**t * (zs[t] + 1), 3**J[t])
-tot = late = bad = used = 0; ex = []
+tot = late = bad = used = 0; ex = []; cor = corbad = full = fulleven = 0; tight = 0
 for N in range(1, 241):
     cap = min(C(*traj(x0, N), N) for x0 in range(1, 80))          # best trial score from starts 1..79; every candidate has x + 1 <= cap
     if cap > 3000: continue
@@ -37,5 +37,17 @@ for N in range(1, 241):
                             ok = (1/R <= ratio <= Fr(W + 2**d, W + 1)) and ((1 - R)*W <= 3**g - 1 if g >= 0 else False) and g > 0 \
                                  and 3**h * (Y + 1) * (1/R - 1) <= 2**d - b
                             if not ok: bad += 1; ex.append((N, xs, w, s, h, b, g, d))
+                            # review 130: A = 3^h (Y+1) (2^d/3^g - 1) + b <= 1 + sum_{p<E} 2^p (2/3)^(l_p) <= 2^E, E = d - j,
+                            # l_p = odd departures of the helper before its (p+1)-st even departure after the payment
+                            par = [zs[v] & 1 for v in range(s, N)]; j = sum(par); E = d - j
+                            A = 3**h * (Y + 1) * (Fr(2**d, 3**g) - 1) + b
+                            mid, odds, p = Fr(1), 0, 0
+                            for bit in par:
+                                if bit: odds += 1
+                                else: mid += Fr(2**p) * Fr(2, 3)**odds; p += 1
+                            cor += 1
+                            if not (A <= mid <= 2**E): corbad += 1; ex.append(("cor", N, w, s, h, b, float(A), float(mid), E))
+                            if A == mid: tight += 1
+                            if 2*A > 2**d: full += 1; fulleven += (j == 0)
                 h += 1
-print("clocks used (N <= 240, trial score <= 3000): %d" % used); print("qualifying payments %d ; with s >= N: %d ; early payments violating (ii)-(iv): %d ; examples: %s" % (tot, late, bad, ex[:4]))
+print("clocks used (N <= 240, trial score <= 3000): %d" % used); print("review 130: payments tested %d ; violations of A <= middle <= 2^E: %d ; A equal to the middle expression: %d ; payments with A > 2^d / 2: %d, of which all remaining steps even: %d" % (cor, corbad, tight, full, fulleven)); print("qualifying payments %d ; with s >= N: %d ; early payments violating (ii)-(iv): %d ; examples: %s" % (tot, late, bad, ex[:4]))
