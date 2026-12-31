@@ -105,3 +105,4 @@ Outputs: `sweep357_full.log`, `graph424_runs.log`, `halfturn128_all_phases.txt`,
 | 537728d8 (Matthew: option B on actual integers, finite controls) | m537.py | k=2,3 starts: excess 35, band, 21 odds/row, no size-<=4 relations (1 and 46,376 pairs, 1 triple); asymptotics not refereed |
 | a9d34f8e part 1, rows 105-207 (prior-art sweep) | prior-sweep/ | findings n-6f91aa7b89: Bobčík Extremal Limit = uimspeedrun n-142014a334 (same), Conj. C special case; 10 related/cites; 87 unpaired |
 | 3829325a sec. 2 (DreamingOfClouds, 9/8 class Theorem 3(a)) | mu9.py | l<=60000: log2|mu| - l >= 4.833 (l=1, mu=57); log2(|mu|/8^(l+2)) >= -15.2, mean -2.447 (uniform-like) |
+| 0659654d / 3829325a Cor. 4-6, 70570286 (9/8 class) | cor4.py, cor4b.py | Cor. 4 exact via 2-adic class A^K B^(K+2), K<=60 and 100/150/200: slack >= 5.43 (3.4035K), 4.83 (4K); Cor. 6 + switch-floor counting paper; Cor. 5 not checked |
