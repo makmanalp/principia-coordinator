@@ -190,7 +190,6 @@ export function asAuthorQuery(q, word) {
 // ---------------------------------------------------------------------- facets (backlog #563)
 // Facet selections live in the query string: source=, kind=, trust= (comma lists), year=1970..1989, lean=1, author=
 // (surname keys). Inside one facet the values are alternatives; facets combine with AND.
-export const FACETS = ["source", "kind", "trust", "year", "lean", "venue", "author"];
 export const noFacets = () => ({ source: [], kind: [], trust: [], year: null, lean: "", venue: [], author: [] });
 export const facetCount = (f) => (f ? f.source.length + f.kind.length + f.trust.length + f.venue.length + f.author.length +
   (f.year ? 1 : 0) + (f.lean ? 1 : 0) : 0);
@@ -478,4 +477,34 @@ export function relatedReasons(r, authors = []) {
   }
   if (r.w) tip.push(`Weight ${r.w}: the sum over shared citers of 1/ln(1 + their number of links).`);
   return { chips, tip: tip.join(" ") };
+}
+
+/** The repository of a GitHub file URL ("owner/repo"), else "". */
+export const repoOf = (url) => {
+  const m = /^https?:\/\/(?:github\.com|raw\.githubusercontent\.com)\/([^/?#]+)\/([^/?#]+)\/(?:blob|raw|tree)?/i.exec(String(url || ""));
+  return m ? `${m[1]}/${m[2]}`.toLowerCase() : "";
+};
+/** The file name at the end of a URL ("REPORT_JP.pdf"). */
+export const fileOf = (url) => decodeURIComponent(String(url || "").split(/[?#]/)[0].split("/").filter(Boolean).at(-1) || "");
+
+/** Hits of one page that are copies of an earlier hit fold into it (`copies` on the first): web pages of one site with
+ * the same title, and files of one GitHub repository with the same title (the EN and JP PDFs of one report, #591).
+ * Lean declarations never fold. The page, `./p farmhand search` and so the eval's web scope all run this. */
+export function foldCopies(list) {
+  const title = (c) => String(c.title || "").toLowerCase().replace(/\W+/g, " ").trim();
+  const keyOf = (c) => {
+    if (c.kind === "formal" || !title(c)) return "";
+    const repo = repoOf(c.url);
+    if (repo) return `repo|${repo}|${title(c)}`;
+    return ["webpage", "repo-doc"].includes(c.subkind) ? `${c.source}|${title(c)}` : "";
+  };
+  const first = new Map(), out = [];
+  for (const c of list) {
+    const k = keyOf(c);
+    if (k && first.has(k)) { first.get(k).copies.push(c); continue; }
+    const row = { ...c, copies: [] };
+    if (k) first.set(k, row);
+    out.push(row);
+  }
+  return out;
 }

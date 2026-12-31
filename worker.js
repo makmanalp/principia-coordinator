@@ -4,8 +4,9 @@
 import { t as sqlite3InitModule } from "./vendor/sqlite-wasm/sqlite3.mjs";
 import { decodeFacets, idKeys, rangeSql, searchSql as buildSearchSql, sqlString } from "./query.js";
 import { countAll, exactRids, needsFacets, rankedRids, suggest } from "./engine.js";
-import { PageStore, buildKey, idbBackend, sameBlock, storedHeader } from "./pagestore.js";
+import { PageStore, buildKey, headerMatches, idbBackend, readHeader, sameBlock, storedHeader } from "./pagestore.js";
 import { makeGate, shortSql } from "./progress.js";
+import { rangeBody, viaHome, viaHomeAsync } from "./net.js";
 
 // The engine (wasm) starts when the worker is created, in parallel with the page's bootstrap and the storage reads,
 // not when the database opens. sqlite3.mjs compiles it with WebAssembly.instantiateStreaming (the browser may reuse its compiled code).
@@ -14,7 +15,7 @@ let engineMs = null;
 const startEngine = () => sqlite3InitModule({ print: () => {}, printErr: (m) => console.warn(m) })
   .then((m) => { engineMs = Math.round(performance.now() - engineAt); return m; });
 let engine = startEngine();
-engine.catch(() => {});
+engine.catch(() => {}); // marks it handled now; open() awaits it later and restarts the engine on failure
 
 let BLOCK = 4096;              // cache unit: the database page size
 const MAX_AHEAD = 64;          // blocks fetched at most by one read-ahead request
@@ -90,36 +91,40 @@ function netDone(n, start, len, t) {
 
 const range = (start, len) => `bytes=${start * BLOCK}-${(start + len) * BLOCK - 1}`;
 
-// A host that answers with a redirect to a CDN (Hugging Face) is asked there directly from then on; when that
-// signed address expires, go back to the address we were given.
+// A host that answers with a redirect to a CDN (Hugging Face) is asked there directly from then on; when that address
+// fails (an expired signature, a wrong body, a network error), it is asked once more from the address we were given.
+// Only a body that is exactly the range asked for is stored (net.js rangeBody).
 function fetchSync(start, len) {
   if (stats.bytes + len * BLOCK > budget.until) { budget.hit = true; throw new Error("read budget"); }
   if (cur) cur.fetching = true;
   const n = feedEv({ k: "net", p1: start + 1, p2: start + len, bytes: len * BLOCK }), t = performance.now();
   report();
-  const x = new XMLHttpRequest();
-  x.open("GET", url, false);
-  x.responseType = "arraybuffer";
-  x.setRequestHeader("Range", range(start, len));
-  x.send();
-  if (x.status !== 206 && url !== home) { url = home; return fetchSync(start, len); }
-  if (x.status !== 206) throw new Error(`range request answered ${x.status} (the server must support Range)`);
-  url = x.responseURL || url;
+  const got = viaHome(url, home, (at) => {
+    const x = new XMLHttpRequest();
+    x.open("GET", at, false);
+    x.responseType = "arraybuffer";
+    x.setRequestHeader("Range", range(start, len));
+    x.send();
+    const buf = rangeBody(x.status, x.response ?? new ArrayBuffer(0), start, len, BLOCK, x.getResponseHeader("Content-Range"));
+    return { buf, at: x.responseURL || at };
+  });
+  url = got.at;
   netDone(n, start, len, t);
-  store(start, new Uint8Array(x.response));
+  store(start, got.buf);
 }
 
 async function fetchAsync(start, len) {
   if (cur) cur.fetching = true;
   const n = feedEv({ k: "net", p1: start + 1, p2: start + len, bytes: len * BLOCK }), t = performance.now();
   report();
-  const r = await fetch(url, { headers: { Range: range(start, len) } });
-  if (r.status !== 206 && url !== home) { url = home; return fetchAsync(start, len); }
-  if (r.status !== 206) throw new Error(`range request answered ${r.status} (the server must support Range)`);
-  url = r.url || url;
-  const buf = new Uint8Array(await r.arrayBuffer());
+  const got = await viaHomeAsync(url, home, async (at) => {
+    const r = await fetch(at, { headers: { Range: range(start, len) } });
+    const buf = rangeBody(r.status, r.status === 206 ? await r.arrayBuffer() : new ArrayBuffer(0), start, len, BLOCK, r.headers.get("Content-Range"));
+    return { buf, at: r.url || at };
+  });
+  url = got.at;
   netDone(n, start, len, t);
-  store(start, buf);
+  store(start, got.buf);
 }
 
 function block(i) {
@@ -236,9 +241,12 @@ async function openStore(boot, loaded, header) {
   }
 }
 
-/** Open `dbUrl`: the header (page size and file size) comes from the saved copy when this build's page 0 is there, else from
- * the network; the bootstrap's prefetch runs next. Pages kept by earlier visits of the same build skip the network. */
-async function open({ dbUrl, boot }) {
+/** Open `dbUrl`: the header (page size and file size) comes from the saved copy when this build's page 0 is there and the
+ * address is `pinned` (a fixed version of the file), else from the network; the bootstrap's prefetch runs next. Pages kept
+ * by earlier visits of the same build skip the network. An address that is not pinned (HF `main`, a ?db= address) may
+ * already hold a newer build: its page 0 is always fetched and must match the bootstrap (size, page size, build tag) and
+ * the stored page 0, else "stale-bootstrap" (nothing of it is stored), so two builds are never mixed. */
+async function open({ dbUrl, boot, pinned = false }) {
   const t0 = performance.now(), timing = {};
   const lap = (k) => { timing[k] = Math.round(performance.now() - t0); };
   home = url = dbUrl;
@@ -252,26 +260,30 @@ async function open({ dbUrl, boot }) {
   stage("header");
   const key = buildKey(boot);
   const wasm = engine;
-  wasm.catch(() => {});
+  wasm.catch(() => {}); // handled below (await wasm.catch(...)); this only stops an unhandled-rejection warning meanwhile
   const loaded = !key ? null : (async () => {
     const backend = await idbBackend();
     if (!backend) throw new Error("no storage");
     const store = new PageStore(backend, key, BLOCK);
     return { store, runs: await store.load() };
   })();
-  loaded?.catch(() => {});
+  loaded?.catch(() => {}); // same: awaited on the next line, where a failure means no saved copy
   const have = loaded ? await loaded.catch(() => null) : null;
-  const own = have && boot?.page_size ? storedHeader(have.runs, BLOCK) : null; // page 0 of this build, from this browser
+  const mine = have && boot?.page_size ? storedHeader(have.runs, BLOCK) : null; // page 0 of this build, from this browser
+  const own = pinned ? mine : null;
   if (own) { cache.set(0, own); saved.add(0); origin.set(0, "s"); }
   else await fetchAsync(0, 1);
   timing.headerFrom = own ? "store" : "network";
   lap("header");
   stage("store");
-  const h = new DataView(cache.get(0).buffer);
-  const pageSize = h.getUint16(16) === 1 ? 65536 : h.getUint16(16);
-  size = pageSize * h.getUint32(28);
-  if (boot?.bytes && (boot.bytes !== size || pageSize !== BLOCK)) throw new Error("stale-bootstrap");
-  if (pageSize !== BLOCK) { BLOCK = pageSize; cache.clear(); origin.clear(); }
+  const head = cache.get(0);
+  const { pageSize, bytes } = readHeader(head);
+  size = bytes;
+  if (!headerMatches(boot, head) || (!own && mine && !sameBlock(mine, head.subarray(0, mine.length)))) {
+    persist = null;
+    throw new Error("stale-bootstrap"); // another build at this address than the bootstrap (and the store) describe
+  }
+  if (pageSize !== BLOCK) { BLOCK = pageSize; cache.clear(); origin.clear(); } // no page_size in the bootstrap: the header's
   const kept = loaded && pageSize === boot?.page_size ? await openStore(boot, loaded, own ? null : cache.get(0)) : null;
   lap("store");
   let fromStore = own ? 1 : 0;

@@ -356,6 +356,7 @@ footer p { margin: .2rem 0; }
 .nerd .nerd-sum { font: .78rem/1.45 system-ui, sans-serif; margin: .15rem 0; }
 .nerd .nerd-pl { font: .72rem/1.4 ui-monospace, Menlo, monospace; }
 .nerd .nerd-warn { color: var(--flag); cursor: help; }
+#build .stale { color: var(--flag); font-weight: 600; }
 .nerd .nerd-mild { color: var(--quiet); cursor: help; }
 .nerd .nerd-gloss { color: var(--quiet); font-family: system-ui, sans-serif; }
 .nerd .nerd-box details { margin: .25rem 0 0; }

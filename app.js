@@ -1,14 +1,14 @@
 // The page: state (all of it in the query string), routing and rendering. Record text goes in as text nodes or through
 // md.js (DOM only); only http(s) URLs become links.
-import { DB_URL, RECORD_URL_STYLE } from "./config.js";
-import { asAuthorQuery, authorQuery, boxText, facetCount, highlightWords, locate, noFacets, pageOf, readState, relatedReasons,
+import { DB_URL, MAX_WEB_SCHEMA, RECORD_URL_STYLE } from "./config.js";
+import { asAuthorQuery, authorQuery, boxText, facetCount, fileOf, foldCopies, highlightWords, locate, noFacets, pageOf, readState, relatedReasons, repoOf,
   splitQuery, upgradeLegacy, writeState } from "./query.js";
 import { render as rich, wordsRegex } from "./md.js";
 import { PanelState, Tracker, fmtMs, isProgress, kb, lineText } from "./progress.js";
 import { StatsLog, MAX_OPS, analyzeButton, entry, ftsGloss, opLine, planButton, planTree, planWarning, stageRows, summary } from "./statslog.js";
 import { MAX_RANGES, SRC, analyzeBlock, counterRows, digest, keptSummary, normMap, rangeText, timingRows } from "./analyze.js";
 import { CAP, buildKey } from "./pagestore.js";
-import { openIndex, readSaved } from "./boot.js";
+import { openIndex, readSaved, schemaSkew, staleDays } from "./boot.js";
 import { buildTag as tagOf, plainClick, resolveRid } from "./links.js";
 
 const FEED = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml";
@@ -500,8 +500,18 @@ function card(c, { note, words } = {}) {
     el("div", { class: "tline" }, title, tids),
     c.who ? el("div", { class: "who" }, whoLinks(c.who)) : null,
     snip,
-    c.copies?.length ? el("p", { class: "copies quiet small" }, `${c.copies.length} more ${c.copies.length === 1 ? "page" : "pages"} with this title from ${SOURCE[c.source] || c.source}: `,
-      c.copies.map((x, i) => [i ? ", " : "", recLink(x.rid, {}, `copy ${i + 1}`)])) : null);
+    copiesLine(c));
+}
+
+/** Under a hit: its folded copies (query.js foldCopies). Files of one repository are named by file ("also: REPORT_JP.pdf"). */
+function copiesLine(c) {
+  if (!c.copies?.length) return null;
+  if (repoOf(c.url)) {
+    return el("p", { class: "copies quiet small" }, "also: ",
+      c.copies.map((x, i) => [i ? ", " : "", recLink(x.rid, {}, fileOf(x.url) || `copy ${i + 1}`)]));
+  }
+  return el("p", { class: "copies quiet small" }, `${c.copies.length} more ${c.copies.length === 1 ? "page" : "pages"} with this title from ${SOURCE[c.source] || c.source}: `,
+    c.copies.map((x, i) => [i ? ", " : "", recLink(x.rid, {}, `copy ${i + 1}`)]));
 }
 
 /** Small muted numbers for a hit; each one only when the database has it. */
@@ -657,21 +667,6 @@ function home() {
 }
 
 // ---------------------------------------------------------------------- search
-/** Web pages of one site with the same title as an earlier hit on this page fold into that hit ("1 more page"). */
-function foldCopies(list) {
-  const key = (c) => `${c.source}|${String(c.title || "").toLowerCase().replace(/\W+/g, " ").trim()}`;
-  const first = new Map(), out = [];
-  for (const c of list) {
-    const k = key(c);
-    const web = ["webpage", "repo-doc"].includes(c.subkind);
-    if (web && first.has(k)) { first.get(k).copies.push(c); continue; }
-    const row = { ...c, copies: [] };
-    if (web) first.set(k, row);
-    out.push(row);
-  }
-  return out;
-}
-
 /** "Did you mean author:Terras (2 papers: Riho Terras 2)?" for a bare word that is the surname of 2+ papers' authors. */
 function suggestion(res) {
   const s = (res.suggest || [])[0];
@@ -726,7 +721,7 @@ async function doSearch(offset = 0) {
       fillFacets(got);
     }, () => {});
   }
-  enrich([...res.exact, ...res.hits], words, mine).catch(() => {});
+  enrich([...res.exact, ...res.hits], words, mine).catch((e) => console.warn("could not enrich the hits", e)); // optional extras
 }
 
 // ---------------------------------------------------------------------- advanced search (the filter state as a form)
@@ -1350,6 +1345,11 @@ function footer() {
     ", built ", when(meta.built_at || boot.built_at),
     ...(meta.git_commit ? [", code ", external(`${REPO}/commit/${meta.git_commit}`, meta.git_short || meta.git_commit.slice(0, 10))] : []),
     ". ", external(HF, "Data on Hugging Face"), ".");
+  const old = staleDays(meta.built_at || boot.built_at);
+  if (old) { // a dead-man's switch for the nightly: the page is the only place anyone would see that it stopped
+    f.append(" ", el("strong", { class: "stale", id: "stale", role: "status" },
+      `This index is ${old} days old: the nightly refresh may have stopped.`));
+  }
   if (newer) { // the background check found another build: it opens on the next load
     const again = el("a", { href: location.href }, "Reload");
     again.addEventListener("click", (e) => { e.preventDefault(); location.reload(); });
@@ -1392,13 +1392,16 @@ async function start() {
   const flow = openIndex({
     storage, url: bootUrl.href, fetchBoot,
     open: async (b) => {
+      const skew = schemaSkew(b, MAX_WEB_SCHEMA); // a database newer than this page: say so instead of misreading it
+      if (skew) throw Object.assign(new Error(skew), { skew: true });
       boot = b;
       const pinned = /\/resolve\/main\//.test(dbUrl.href) && /^[\w.-]+$/.test(boot.version)
         ? dbUrl.href.replace("/resolve/main/", `/resolve/${boot.version}/`) : null;
       try {
-        if (pinned) return await call("open", { dbUrl: pinned, boot });
+        if (pinned) return await call("open", { dbUrl: pinned, boot, pinned: true });
       } catch (e) { console.warn("pinned version unavailable", e); }
-      return call("open", { dbUrl: dbUrl.href, boot });
+      // not pinned: the worker fetches page 0 and refuses ("stale-bootstrap") when it isn't this build
+      return call("open", { dbUrl: dbUrl.href, boot, pinned: false });
     },
     onNewer: (b) => { newer = b; footer(); },
     onChecked: (how) => { bootCheck = how; const row = nerd.visit.stages?.[0]; if (row) row.note = bootNote(); },
@@ -1413,7 +1416,7 @@ async function start() {
   checkboxes();
   footer();
   ready = flow.ready.then((r) => {
-    if (r.retried) { boot = r.boot; bootFrom = "network"; newer = null; applyBoot(); footer(); }
+    if (r.retried) { boot = r.boot; bootFrom = r.from; newer = null; applyBoot(); footer(); }
     return r.info;
   });
   ready.then((info) => {
@@ -1421,7 +1424,7 @@ async function start() {
     footer();
     document.getElementById("status").textContent = "Index ready. ";
     if (info?.timing) document.getElementById("status").dataset.timing = JSON.stringify(info.timing); // ms per opening step (worker.js open)
-  }, (e) => show(el("p", { class: "error" }, `Could not open the database: ${e.message}`)));
+  }, (e) => show(el("p", { class: "error" }, e?.skew ? e.message : `Could not open the database: ${e.message}`)));
   route();
   requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("boot")));
 }

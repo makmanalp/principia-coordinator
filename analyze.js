@@ -6,7 +6,6 @@ import { fmtMs, kb } from "./progress.js";
  * start-up fetch, an earlier statement of this visit, or the saved copy of an earlier visit. */
 export const SRC = { n: "fetched now", b: "at start-up", e: "earlier this visit", s: "saved copy" };
 export const MAX_RANGES = 60;     // page ranges shown (the count of the rest is shown beside)
-export const MAX_ROWS_NOTE = 10_000;
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
