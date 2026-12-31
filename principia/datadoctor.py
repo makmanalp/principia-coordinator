@@ -7,6 +7,7 @@ Refuses (exit 1, naming the entry with expected and actual counts) when
     (<chores dir>/doctor.json, written when a cycle ends ok or partial), or
   - a login or tool that a planned step needs is absent (NEEDS: every run -> python3 >= 3.11; publish -> gh, hf;
     site -> gh, node, rsync, an export checkout). Every missing tool is printed with its fix (FIX).
+In a session that may not write GitHub releases (cloud), publish gets a note ("HF only"), not a refusal.
 Only presence is reported for logins (`gh auth status`, `hf auth whoami`): no account names, no tokens.
   - publish is planned but the unified index has no rows (a fresh machine: it is derived, never packed), so a source
     that fails has no last good rows to fall back on (`--allow-small unified_db REASON` accepts it).
@@ -18,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import shutil
 import subprocess
@@ -126,6 +128,17 @@ def tool_checks() -> dict[str, bool]:
     }
 
 
+HF_ONLY_NOTE = "  publish: github releases: refused in this session; publish will do HF only"
+
+
+def releases_refused() -> bool:
+    """Side-effect-free probe (index_release.releases_refused), bounded to 30 s."""
+    from principia import index_release, publish_config
+
+    gh = functools.partial(index_release.run_gh, timeout=30)
+    return index_release.releases_refused(publish_config.repo(), gh)
+
+
 def _metrics(a: dict[str, Any], b: dict[str, Any]) -> list[tuple[str, int, int]]:
     """[(what, baseline, now)] for two disk_stats rows: records when counted, files when the baseline had more than
     one (a directory: records may count only its top level), bytes for a single file without records. Empty when the
@@ -214,6 +227,8 @@ def check(
         else:
             probs.append(msg)
     have = tools if tools is not None else tool_checks()
+    if "publish" in planned and have.get("gh") and releases_refused():
+        info.append(HF_ONLY_NOTE)  # a note, never a refusal
     for step in ["*", *planned] if planned else []:
         for t in NEEDS.get(step, ()):
             if not have.get(t):
@@ -283,6 +298,8 @@ def step0(
             "doctor: fix the data (./p data unpack PACK) or log in; an intended shrink: --allow-small ENTRY REASON"
         )
         return 1, None
+    if HF_ONLY_NOTE in info:
+        say(f"doctor: {HF_ONLY_NOTE.strip()}")
     say(f"doctor ok: {info[-1].strip()}")
     return 0, lambda: record_good(cdir, root, allow)
 

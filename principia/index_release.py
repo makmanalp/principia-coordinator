@@ -27,7 +27,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:  # run as a script (python3 -I principia/index_release.py) by tools/publish_index.sh
     sys.path.insert(0, str(ROOT))
-from principia import publish_config  # noqa: E402
+from principia import chores_status, publish_config  # noqa: E402
+from principia.datapublish import NO_WRITE_RX  # noqa: E402
 
 REPO = publish_config.repo()  # principia/publish_config.py: the one table of publishing identity
 LATEST = "index-latest"
@@ -163,11 +164,11 @@ def dated_notes(repo: str, man: dict[str, Any], recs: str) -> str:
     return top + files_notes(repo, recs)
 
 
-def run_gh(*args: str) -> str:
+def run_gh(*args: str, timeout: float = 1800) -> str:
     try:  # generous: release asset uploads go through here
-        r = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=1800)
+        r = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        raise RuntimeError(f"gh {' '.join(args[:2])} timed out after 1800 s") from None
+        raise RuntimeError(f"gh {' '.join(args[:2])} timed out after {timeout:.0f} s") from None
     if r.returncode != 0:
         raise RuntimeError(
             f"gh {' '.join(args[:2])} failed: {(r.stderr.strip().splitlines() or ['?'])[-1]}"
@@ -176,8 +177,39 @@ def run_gh(*args: str) -> str:
 
 
 def release_tags(repo: str, gh: Gh = run_gh) -> list[str]:
-    out = gh("release", "list", "-R", repo, "--limit", "1000", "--json", "tagName")
-    return [x["tagName"] for x in json.loads(out or "[]")]
+    # REST, not `gh release list`: cloud sessions refuse GraphQL
+    out = gh("api", "--paginate", f"repos/{repo}/releases?per_page=100", "--jq", ".[].tag_name")
+    return out.split()
+
+
+_HF_TAG = re.compile(r"^\d+\.(\d{4}-\d{2}-\d{2}(?:\.\d+)?)$")
+
+
+def hf_release_tags(tags: Callable[[str], set[str]] | None = None) -> list[str]:
+    """HF dataset tags `<fmt>.<day>[.n]` as `index-<day>[.n]`, so a version that only reached Hugging Face (release
+    writes refused) is not handed out again. Best effort: [] when hf cannot answer."""
+    try:
+        if tags is None:
+            from principia import hf_upload
+
+            tags = hf_upload.tags
+        return [f"index-{m.group(1)}" for t in tags(HF_REPO) if (m := _HF_TAG.match(t))]
+    except Exception:  # noqa: BLE001 - no hf, no login, no network
+        return []
+
+
+SKIPPED_MARK = "github_release_skipped"  # file in the export dir; tools/publish_index.sh reads it
+SKIP_LINE = "skip github release: this session type cannot write releases (HF upload still runs)"
+
+
+def releases_refused(repo: str, gh: Gh = run_gh) -> bool:
+    """True when this session may not write releases (Claude cloud sessions). Side-effect free: PATCHes release id 0,
+    which cannot exist, so a session that may write gets a 404. Any other answer is False: the real write reports it."""
+    try:
+        gh("api", "-X", "PATCH", f"repos/{repo}/releases/0", "-f", "name=probe")
+    except (RuntimeError, OSError) as e:
+        return bool(NO_WRITE_RX.search(str(e)))
+    return False
 
 
 def exists(repo: str, tag: str, gh: Gh) -> bool:
@@ -271,6 +303,34 @@ def publish(
     root: Path = ROOT,
     allow_shrink: Iterable[str] = (),
 ) -> tuple[int, str]:
+    """_publish, or skip the GitHub release (exit 0, SKIPPED_MARK in out) when this session may not write releases."""
+    (out / SKIPPED_MARK).unlink(missing_ok=True)
+    try:
+        return _publish(out, repo, start_head, old_manifest, sqlite_script, gh, root, allow_shrink)
+    except RuntimeError as e:  # the probe did not see it, the write did
+        if not NO_WRITE_RX.search(str(e)):
+            raise
+        return _skip_github(out)
+
+
+def _skip_github(out: Path) -> tuple[int, str]:
+    """No GitHub release will exist: blank its name in the manifest (the HF card would link to it) and leave the mark."""
+    p = out / "unified_public.manifest.json"
+    p.write_text(json.dumps({**json.loads(p.read_text()), "release": ""}, indent=1, sort_keys=True) + "\n")
+    (out / SKIPPED_MARK).write_text(SKIP_LINE + "\n")
+    return 0, SKIP_LINE
+
+
+def _publish(
+    out: Path,
+    repo: str,
+    start_head: str,
+    old_manifest: dict[str, Any] | None,
+    sqlite_script: Path,
+    gh: Gh,
+    root: Path,
+    allow_shrink: Iterable[str],
+) -> tuple[int, str]:
     """Upload what changed. out holds the export + manifest. Returns (exit code, last line). Guard first: HEAD and the
     code paths must be as at the start of the run, or nothing is uploaded."""
     why = check_unchanged(start_head, root)
@@ -297,6 +357,8 @@ def publish(
             1,
             "refused: the manifest has no release name (run via tools/publish_index.sh); nothing was uploaded",
         )
+    if releases_refused(repo, gh):
+        return _skip_github(out)
     tables = [p for p in (works, concepts) if p.is_file()]
     asset_dir = Path(tempfile.mkdtemp())
     sqlite_asset = (
@@ -433,7 +495,7 @@ def main(argv: list[str]) -> int:
         sys.path.insert(0, str(ROOT))
         from principia import unified_export
 
-        v, t = next_version(unified_export.FORMAT, release_tags(rest[0]))
+        v, t = next_version(unified_export.FORMAT, release_tags(rest[0]) + hf_release_tags())
         print(v, t)
         return 0
     if cmd == "old-manifest" and len(rest) >= 2:
@@ -461,6 +523,8 @@ def main(argv: list[str]) -> int:
         except (RuntimeError, OSError, ValueError, KeyError) as e:
             code, line = 1, f"publish failed: {e}"
         print(line)
+        if line == SKIP_LINE:
+            chores_status.emit("ok", SKIP_LINE, out=sys.stdout)
         return code
     print(__doc__)
     return 2

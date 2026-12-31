@@ -78,8 +78,8 @@ def is_urgent(text, mode="day"):
         return False
     if mode == "sleep":
         return "HUMAN @" in text or user in text or "HOLD EXPIRING" in text
-    if mode == "night":
-        return watchall.is_urgent(text, quiet=True)
+    if mode == "night":  # day minus maintainers (their posts and human chat) and non-@user human chat
+        return user in text or any(m in text for m in watchall.URGENT if m not in ("human chat", "maintainer post"))
     return watchall.is_urgent(text) or ("actionable open part" in text and WANT_PARTS.exists())
 
 

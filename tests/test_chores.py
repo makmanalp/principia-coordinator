@@ -748,3 +748,9 @@ def test_publish_script_says_hf_failure_as_a_status_line() -> None:
     assert run({"PATH": "/usr/bin:/bin"}) == ""
     said = chores_status.parse(run({"PATH": "/usr/bin:/bin", "PRINCIPIA_CHORES_STEP": "publish"}))
     assert said and said["status"] == "partial" and "Hugging Face" in said["detail"]
+
+
+def test_publish_counts_say_when_the_github_release_was_skipped() -> None:
+    out = "skip github release: this session type cannot write releases (HF upload still runs)\n"
+    rec = {"status": "ok", "counts": chores.parse_publish(out)}
+    assert "HF only" in chores.counts_text("publish", rec)

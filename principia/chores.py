@@ -242,6 +242,8 @@ def parse_publish(out: str) -> dict[str, Any]:
         d["release"], d["version"] = m.group(1), m.group(2)
     elif "unchanged since the current release" in out:
         d["release"] = "unchanged"
+    elif re.search(r"^skip github release:", out, re.M):
+        d["release"] = "skipped (HF only: this session cannot write releases)"
     m = re.search(r"^snapshot (\S+): (\d+) records", out, re.M)
     if m:
         d["version"] = d.get("version") or m.group(1).rstrip(":")

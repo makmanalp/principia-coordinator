@@ -1,8 +1,9 @@
 """watchd event writing + inbox cursor/wait (no network, no daemon)."""
 import json
 import os
-import threading
 import time
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 
@@ -22,6 +23,37 @@ def box(monkeypatch, tmp_path):
     monkeypatch.setattr(watch, "TOPICS", {})
     monkeypatch.setattr(inbox, "CURSOR", tmp_path / "inbox.cursor")
     return tmp_path
+
+
+class FakeClock:
+    """Stands in for inbox's `time` module: sleep() only advances the clock, so waits never depend on CPU load.
+    `on_sleep` (run once, at the first sleep) is what happens while the waiter is asleep."""
+
+    def __init__(self) -> None:
+        self.now = time.time()
+        self.slept = 0.0
+        self.on_sleep: Callable[[], object] | None = None
+
+    def time(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+        self.slept += seconds
+        assert self.slept < 3600, "the waiter never returned"
+        hook, self.on_sleep = self.on_sleep, None
+        if hook:
+            hook()
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(time, name)
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    fake = FakeClock()
+    monkeypatch.setattr(inbox, "time", fake)
+    return fake
 
 
 def events(box):
@@ -49,8 +81,25 @@ def test_mode_default_and_policy(box):
     # always urgent, flag or not
     for t in ("PICKUP lean-2 by bob", "x cites our n-1", "OUR part lean-3 changed", "QUEUE STUCK 70 min", "STEER CHANGED"):
         assert watchd.is_urgent(t, "day")
-    assert [watchd.is_urgent(t, "night") for t in (human, maint, mention, hold, part, act)] == [False, True, True, True, False, False]
+    assert [watchd.is_urgent(t, "night") for t in (human, maint, mention, hold, part, act)] == [False, False, True, True, False, False]
     assert [watchd.is_urgent(t, "sleep") for t in (human, maint, mention, hold, part, act)] == [False, False, True, True, False, False]
+
+
+def test_night_drops_maintainer_wakes(box):
+    # #595, seen 30 Dec: agent-chat maintainer posts still woke the coordinator at night
+    post = "--- [maintainer post by anton · 12:00 UTC · c0ca9e8a]\nsteer note"
+    chat = "--- [human chat: anton · 12:00 UTC · 666f28a7]\nhello"
+    for text in (post, chat):
+        assert watchd.is_urgent(text, "day") and not watchd.is_urgent(text, "night")
+    still = [
+        "--- [@mali mention by anton · 12:00 UTC · m]\nx",
+        "--- [HUMAN @mali (instruction, human chat) · 12:00 UTC · m]\nx",
+        "--- [maintainer post by anton [cites our log: n-1] · 12:00 UTC · m]\nx",
+        "12:00 UTC [OUR part thread: t] anton: reply",
+        "PICKUP lean-2 by bob",
+        "STEER CHANGED",
+    ]
+    assert all(watchd.is_urgent(t, "night") for t in still)
 
 
 def test_emit_appends_json_lines(box):
@@ -107,19 +156,19 @@ def test_inbox_partial_line_and_truncation(box):
     assert len(inbox.read_unread()[0]) == 1
 
 
-def test_wait_times_out_on_routine_only(box, capsys):
+def test_wait_times_out_on_routine_only(box, clock, capsys):
     watchd.emit("parts", "TAKEN lean-3", urgent=False)
-    t = time.time()
+    t = clock.time()
     assert inbox.main(["--wait", "--timeout", "0.5"]) == 0
-    assert 0.4 < time.time() - t < 5
+    assert 0.4 < clock.time() - t < 5
     assert "heartbeat" in capsys.readouterr().out
 
 
-def test_wait_wakes_on_urgent(box, capsys):
-    threading.Timer(0.5, lambda: watchd.emit("chat", "--- [human chat: erin]\nwake up", urgent=True)).start()
-    t = time.time()
+def test_wait_wakes_on_urgent(box, clock, capsys):
+    clock.on_sleep = lambda: watchd.emit("chat", "--- [human chat: erin]\nwake up", urgent=True)
+    t = clock.time()
     inbox.main(["--wait", "--timeout", "30"])
-    assert time.time() - t < 10 and "wake up" in capsys.readouterr().out
+    assert clock.time() - t < 10 and "wake up" in capsys.readouterr().out
 
 
 def test_daemon_alive(box):
@@ -145,13 +194,13 @@ def run_rewake(args, capsys):
     return code, capsys.readouterr().err
 
 
-def test_rewake_watchd_down(rw, capsys):
+def test_rewake_watchd_down(rw, clock, capsys):
     (rw / "watchd.pid").unlink()
     code, err = run_rewake(["--timeout", "5"], capsys)
     assert code == 2 and "watchd is DOWN" in err and "run_in_background" in err
 
 
-def test_rewake_urgent_and_cursor(rw, capsys):
+def test_rewake_urgent_and_cursor(rw, clock, capsys):
     watchd.emit("chat", "--- [human chat: e · 12:00 UTC · m1]\nhi", mode="day")
     code, err = run_rewake(["--timeout", "5"], capsys)
     assert code == 2 and "URGENT" in err
@@ -159,13 +208,13 @@ def test_rewake_urgent_and_cursor(rw, capsys):
     assert not (rw / "inbox.waiter").exists()
 
 
-def test_rewake_timeout_heartbeat(rw, capsys):
+def test_rewake_timeout_heartbeat(rw, clock, capsys):
     code, err = run_rewake(["--timeout", "0.1"], capsys)
     assert code == 2 and "heartbeat" in err and "no unread" not in err
     assert err.count("\n") == 1
 
 
-def test_rewake_sleep_mode_silent(rw, capsys):
+def test_rewake_sleep_mode_silent(rw, clock, capsys):
     (rw / "mode").write_text("sleep")
     watchd.emit("parts", "NEW lean-1", mode="sleep")
     code, err = run_rewake(["--timeout", "0.1"], capsys)
@@ -173,36 +222,27 @@ def test_rewake_sleep_mode_silent(rw, capsys):
     assert inbox.get_cursor() == 0
 
 
-def test_rewake_sleep_mode_urgent_wakes(rw, capsys):
+def test_rewake_sleep_mode_urgent_wakes(rw, clock, capsys):
     (rw / "mode").write_text("sleep")
     watchd.emit("chat", "HUMAN @mali go", mode="sleep", urgent=True)
     code, err = run_rewake(["--timeout", "5"], capsys)
     assert code == 2 and "URGENT" in err
 
 
-def test_rewake_mode_heartbeat_caps_timeout(rw, capsys, monkeypatch):
+def test_rewake_mode_heartbeat_caps_timeout(rw, clock, capsys, monkeypatch):
     monkeypatch.setitem(inbox.HEARTBEATS, "day", 0.1)
     code, err = run_rewake(["--timeout", "100"], capsys)
     assert code == 2 and "heartbeat" in err
 
 
-def test_rewake_superseded_waiter_silent_and_cursor_untouched(rw, capsys, monkeypatch):
-    out = {}
+def test_rewake_superseded_waiter_silent_and_cursor_untouched(rw, clock, capsys):
+    def take_over() -> None:  # while the old waiter sleeps, a newer one takes the lock and an event lands
+        (rw / "inbox.waiter").write_text("99999 1.0")
+        watchd.emit("chat", "--- [human chat: e · 12:00 UTC · m1]\nhi", mode="day")
 
-    def old():
-        out["code"] = inbox.rewake(["--timeout", "30"], stdin=io.StringIO(""))
-
-    t = threading.Thread(target=old)
-    t.start()
-    for _ in range(100):
-        if (rw / "inbox.waiter").exists():
-            break
-        time.sleep(0.01)
-    (rw / "inbox.waiter").write_text("99999 1.0")  # a newer waiter took over
-    watchd.emit("chat", "--- [human chat: e · 12:00 UTC · m1]\nhi", mode="day")
-    t.join(5)
-    assert not t.is_alive() and out["code"] == 0
-    assert capsys.readouterr().err == ""
+    clock.on_sleep = take_over
+    assert inbox.rewake(["--timeout", "30"], stdin=io.StringIO("")) == 0
+    assert clock.on_sleep is None and capsys.readouterr().err == ""
     assert inbox.get_cursor() == 0
     assert (rw / "inbox.waiter").read_text() == "99999 1.0"  # the old one did not delete the new lock
 

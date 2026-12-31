@@ -11,6 +11,8 @@
 # (private HEAD) and code_commit (public commit made by `./p pub`, which has the same guard). Data files are not checked.
 # Order: commit, `./p pub "msg"`, nightly build, then this script.
 # What the dataset is, its fields and licences: docs/DATASET.md.
+# CLOUD SESSIONS may not write releases (principia/index_release.py releases_refused): the release and index-latest are
+# skipped with a "skip github release" line and only the Hugging Face upload runs.
 # Upload order: blob first, manifest last, so a client never sees a manifest whose blob is not there yet (a client
 # that reads the old manifest mid-upload gets a sha256 mismatch, refuses the file and retries next day).
 #
@@ -67,4 +69,7 @@ EOF
 python3 -I "$IR" publish "$OUT" "$REPO" "$START_HEAD" "$OUT/old.manifest.json" ${ALLOW[@]+"${ALLOW[@]}"}
 # Hugging Face copy (#400): staged from this snapshot, uploaded with the version as commit message and tag; skipped when HF already has the
 # version. A failure here never fails the release (the line says why; rerun: python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json").
-(cd "$ROOT" && python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json") || { echo "publish_index: hf upload did not finish (see above)"; chores_status "GitHub release done, Hugging Face upload did not finish"; }
+# When the release was skipped (cloud session), HF is the whole publish, so its failure fails the step.
+(cd "$ROOT" && python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json") || {
+  if [ -f "$OUT/github_release_skipped" ]; then echo "publish_index: hf upload failed and the GitHub release was skipped: nothing was published"; exit 1; fi
+  echo "publish_index: hf upload did not finish (see above)"; chores_status "GitHub release done, Hugging Face upload did not finish"; }

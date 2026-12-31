@@ -233,3 +233,20 @@ def test_schema_skew_message_in_node(tmp_path: Path) -> None:
     same, older, none, newer = json.loads(out.stdout)
     assert same is None and older is None and none is None
     assert "older than the data" in newer and "Reload" in newer and "6" in newer
+
+
+@pytest.mark.parametrize("skipped, rc", [(False, 0), (True, 1)])
+def test_publish_script_hf_failure_fails_only_when_release_was_skipped(
+    tmp_path: Path, skipped: bool, rc: int
+) -> None:
+    script = (ROOT / "tools" / "publish_index.sh").read_text()
+    tail = script[script.index('(cd "$ROOT" && python3 -m principia.hf_upload') :]
+    if skipped:
+        (tmp_path / "github_release_skipped").write_text("x\n")
+    head = (
+        'set -euo pipefail; python3() { return 1; }; chores_status() { echo "partial: $1"; }\n'
+        f'ROOT="{tmp_path}"; OUT="{tmp_path}"\n'
+    )
+    r = subprocess.run(["bash", "-c", head + tail], capture_output=True, text=True)
+    assert r.returncode == rc
+    assert ("nothing was published" in r.stdout) == skipped

@@ -261,10 +261,72 @@ def test_publish_refuses_without_code_commit_or_release(
 
 
 def test_release_tags_parses_gh_json() -> None:
-    gh_json = lambda *a: json.dumps(
-        [{"tagName": "index-latest"}, {"tagName": "index-2026-12-19"}]
-    )  # noqa: E731
-    assert R.release_tags("o/r", gh_json) == ["index-latest", "index-2026-12-19"]
+    seen: list[tuple[str, ...]] = []
+
+    def gh(*a: str) -> str:
+        seen.append(a)
+        return "index-latest\nindex-2026-12-19\n"
+
+    assert R.release_tags("o/r", gh) == ["index-latest", "index-2026-12-19"]
+    assert seen[0][0] == "api"  # REST: cloud sessions refuse GraphQL
+
+
+def test_hf_tags_count_toward_the_next_version() -> None:
+    got = R.hf_release_tags(lambda _r: {"3.2026-12-19", "3.2026-12-19.2", "main"})
+    assert sorted(got) == ["index-2026-12-19", "index-2026-12-19.2"]
+    assert R.next_version("3", got, "2026-12-19")[0] == "3.2026-12-19.3"
+
+    def boom(_r: str) -> set[str]:
+        raise RuntimeError("no hf")
+
+    assert R.hf_release_tags(boom) == []
+
+
+CLOUD_403 = "gh: Creating, editing, or deleting releases is not permitted for this session type (HTTP 403)"
+
+
+class CloudGh(FakeGh):
+    """Refuses release writes; `probe_blind` lets the probe through so only the real write shows it."""
+
+    def __init__(self, probe_blind: bool = False) -> None:
+        super().__init__(existing=("index-latest",))
+        self.probe_blind = probe_blind
+
+    def __call__(self, *a: str) -> str:
+        probe = a[0] == "api"
+        write = a[:2] in (("release", "create"), ("release", "upload"), ("release", "edit"))
+        if write or (probe and not self.probe_blind):
+            self.calls.append(a)
+            raise RuntimeError(CLOUD_403)
+        return super().__call__(*a)
+
+
+@pytest.mark.parametrize("probe_blind", [False, True])
+def test_publish_skips_release_when_session_cannot_write(
+    repo: Path, tmp_path: Path, probe_blind: bool
+) -> None:
+    start, _ = R.check_start(repo)
+    out = _out(tmp_path)
+    gh = CloudGh(probe_blind)
+    code, line = R.publish(out, "o/r", start, None, _sqlite(tmp_path), gh=gh, root=repo)
+    assert code == 0 and line == R.SKIP_LINE and "HF upload still runs" in line
+    assert (out / R.SKIPPED_MARK).is_file()
+    man = json.loads((out / "unified_public.manifest.json").read_text())
+    assert man["release"] == "" and man["version"] == "3.2026-12-19"
+    if not probe_blind:
+        assert len(gh.calls) == 1  # only the probe: no write attempted
+    R.publish(out, "o/r", start, None, _sqlite(tmp_path), gh=FakeGh(), root=repo)
+    assert not (out / R.SKIPPED_MARK).exists()  # a stale mark never survives
+
+
+def test_other_release_failures_stay_failures(repo: Path, tmp_path: Path) -> None:
+    def gh(*a: str) -> str:
+        raise RuntimeError("gh: Server Error (HTTP 500)")
+
+    assert not R.releases_refused("o/r", gh)
+    start, _ = R.check_start(repo)
+    with pytest.raises(RuntimeError, match="500"):
+        R.publish(_out(tmp_path), "o/r", start, None, _sqlite(tmp_path), gh=gh, root=repo)
 
 
 def test_pub_main_refuses_dirty_code_and_names_source_in_commit(

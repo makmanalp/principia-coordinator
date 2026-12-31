@@ -42,6 +42,7 @@ def fake_root(tmp: Path) -> Path:
 
 @pytest.fixture
 def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(datadoctor, "releases_refused", lambda: False)  # no gh probe in tests
     sec = tmp_path / "secrets.env"
     sec.write_text(f"export SOME_API_KEY={PLANTED}\nSHORT=abc\n")
     monkeypatch.setenv("PRINCIPIA_SECRETS_ENV", str(sec))
@@ -692,3 +693,13 @@ def test_fetch_gh_release_uses_rest_and_retries_short_asset(monkeypatch, tmp_pat
     assert [p.name for p in got] == ["principia-data-x.tar.gz.part000"]
     assert (tmp_path / "principia-data-x.tar.gz.part000").read_bytes() == b"abcd"
     assert all(a[:3] != ["gh", "release", "download"] for a in seen)
+
+
+def test_doctor_notes_refused_release_writes_without_refusing(
+    env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(datadoctor, "releases_refused", lambda: True)
+    probs, info, _ = datadoctor.check(env, tmp_path / "c", ["publish"], tools=ALL_TOOLS)
+    assert datadoctor.HF_ONLY_NOTE in info and not any("release" in p for p in probs)
+    _p, info, _ = datadoctor.check(env, tmp_path / "c", ["notes"], tools=ALL_TOOLS)
+    assert datadoctor.HF_ONLY_NOTE not in info
