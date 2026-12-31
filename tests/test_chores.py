@@ -620,7 +620,7 @@ def test_status_line_makes_an_exit_0_step_partial(rig: Rig) -> None:
     rig.steps["publish"] = _said_step(
         "publish",
         "if os.environ.get('PRINCIPIA_CHORES_STEP') == 'publish':\n"
-        "    print('CHORES-STATUS {\"status\": \"partial\", \"detail\": \"upload half done\"}')",
+        '    print(\'CHORES-STATUS {"status": "partial", "detail": "upload half done"}\')',
     )
     r = rig.run()
     cyc = rig.state()["cycle"]["steps"]
@@ -631,24 +631,22 @@ def test_status_line_makes_an_exit_0_step_partial(rig: Rig) -> None:
 
 def test_status_line_failed_beats_exit_0_and_never_loosens(rig: Rig) -> None:
     rig.steps["graph"] = _said_step(
-        "graph", "print('CHORES-STATUS {\"status\": \"failed\", \"detail\": \"bad\"}')"
+        "graph", 'print(\'CHORES-STATUS {"status": "failed", "detail": "bad"}\')'
     )
     # github's regex says partial; an "ok" status line must not hide it
     rig.modes["github"] = "partial"
-    rig.steps["github"].commands = (
-        lambda ctx, old=rig.steps["github"].commands: [
-            old(ctx)[0][:2]
-            + [
-                old(ctx)[0][2]
-                + "print('CHORES-STATUS {\"status\": \"ok\"}')\n"
-            ]
-            + old(ctx)[0][3:]
-        ]
-    )
+    rig.steps["github"].commands = lambda ctx, old=rig.steps["github"].commands: [
+        old(ctx)[0][:2]
+        + [old(ctx)[0][2] + 'print(\'CHORES-STATUS {"status": "ok"}\')\n']
+        + old(ctx)[0][3:]
+    ]
     r = rig.run("--keep-going")
     cyc = rig.state()["cycle"]["steps"]
     assert cyc["graph"]["status"] == "failed" and cyc["graph"]["detail"] == "bad"
-    assert cyc["github"]["status"] == "partial" and "stopped early" in cyc["github"]["detail"]
+    assert (
+        cyc["github"]["status"] == "partial"
+        and "stopped early" in cyc["github"]["detail"]
+    )
     assert r.code == 1
 
 
@@ -660,15 +658,34 @@ def test_index_status_line_from_unified(
 
     monkeypatch.setenv("PRINCIPIA_CHORES_STEP", "index")
     stale = [
-        {"source": "erd", "since": "x", "last_ok": "y", "error": "boom", "expired": False},
-        {"source": "fm", "since": "x", "last_ok": "y", "error": "gone", "expired": False},
+        {
+            "source": "erd",
+            "since": "x",
+            "last_ok": "y",
+            "error": "boom",
+            "expired": False,
+        },
+        {
+            "source": "fm",
+            "since": "x",
+            "last_ok": "y",
+            "error": "gone",
+            "expired": False,
+        },
     ]
     built = {"stale": stale, "warnings": ["corpus signals"]}
     monkeypatch.setattr(unified, "build", lambda *a, **k: built)
-    monkeypatch.setattr(unified, "stats", lambda p: {"records": 0, "chunks": 0, "mb": 0, "built": None, "by": []})
+    monkeypatch.setattr(
+        unified,
+        "stats",
+        lambda p: {"records": 0, "chunks": 0, "mb": 0, "built": None, "by": []},
+    )
     monkeypatch.setattr(unified, "available", lambda p: True)
     monkeypatch.setattr(unified, "db_path", lambda: tmp_path / "u.sqlite")
-    assert unified.main(["--build", "--json", "--allow-failed", "fm"]) == unified.PARTIAL_RC
+    assert (
+        unified.main(["--build", "--json", "--allow-failed", "fm"])
+        == unified.PARTIAL_RC
+    )
     said = chores_status.parse(capsys.readouterr().err)
     assert said and said["status"] == "partial"
     assert "erd" in said["detail"] and "corpus signals" in said["detail"]
@@ -676,14 +693,20 @@ def test_index_status_line_from_unified(
 
 
 def test_allow_failed_reaches_the_index_build(tmp_path: Path) -> None:
-    opts = chores.build_parser().parse_args(["--allow-failed", "erd", "--allow-failed", "fm"])
+    opts = chores.build_parser().parse_args(
+        ["--allow-failed", "erd", "--allow-failed", "fm"]
+    )
     opts.extra_args = {}
-    ctx = chores.Ctx(root=tmp_path, rundir=tmp_path, state=chores.new_state(), opts=opts)
+    ctx = chores.Ctx(
+        root=tmp_path, rundir=tmp_path, state=chores.new_state(), opts=opts
+    )
     build = chores._cmds_index(ctx)[0]
     assert build[-2:] == ["--allow-failed", "erd,fm"]
     opts2 = chores.build_parser().parse_args([])
     opts2.extra_args = {}
-    ctx2 = chores.Ctx(root=tmp_path, rundir=tmp_path, state=chores.new_state(), opts=opts2)
+    ctx2 = chores.Ctx(
+        root=tmp_path, rundir=tmp_path, state=chores.new_state(), opts=opts2
+    )
     assert "--allow-failed" not in chores._cmds_index(ctx2)[0]
 
 
@@ -710,8 +733,13 @@ def test_failed_run_writes_alert_and_runs_notify_hook(rig: Rig, tmp_path: Path) 
 def test_early_refusal_alerts_and_a_broken_hook_is_only_a_line(tmp_path: Path) -> None:
     d = tmp_path / "chores"
     res = chores.Result(code=3, run_id="r1")
-    lines = chores.raise_alert(d, res, ["chores: refusing to start: 0.2 GB free"], "false")
-    assert "low disk" in (d / "ALERT").read_text() and "0.2 GB" in (d / "ALERT").read_text()
+    lines = chores.raise_alert(
+        d, res, ["chores: refusing to start: 0.2 GB free"], "false"
+    )
+    assert (
+        "low disk" in (d / "ALERT").read_text()
+        and "0.2 GB" in (d / "ALERT").read_text()
+    )
     assert any("notify hook exited 1" in ln for ln in lines)
     lines = chores.raise_alert(d, res, [], "/no/such/hook-binary")
     assert any("notify hook did not run" in ln for ln in lines)
@@ -724,11 +752,15 @@ def test_main_alerts_on_failure_and_not_on_dry_run(
     calls: list[int] = []
 
     def fake_run(opts: Any, **kw: Any) -> chores.Result:
-        return chores.Result(code=5, run_id="r9", summary="# chores r9\n- index partial")
+        return chores.Result(
+            code=5, run_id="r9", summary="# chores r9\n- index partial"
+        )
 
     monkeypatch.setattr(chores, "run_chores", fake_run)
     monkeypatch.setattr(
-        chores, "raise_alert", lambda d, res, said, notify=None: calls.append(res.code) or []
+        chores,
+        "raise_alert",
+        lambda d, res, said, notify=None: calls.append(res.code) or [],
     )
     assert chores.main(["--dry-run"]) == 5 and calls == []
     assert chores.main([]) == 5 and calls == [5]
@@ -737,16 +769,22 @@ def test_main_alerts_on_failure_and_not_on_dry_run(
 def test_publish_script_says_hf_failure_as_a_status_line() -> None:
     """The shared prose "hf upload did not finish" was an unwritten contract between publish_index.sh and chores.py; the
     script now also prints a CHORES-STATUS line, and only under chores."""
-    src = (Path(chores.__file__).resolve().parent.parent / "tools/publish_index.sh").read_text()
+    src = (
+        Path(chores.__file__).resolve().parent.parent / "tools/publish_index.sh"
+    ).read_text()
     fn = next(ln for ln in src.splitlines() if ln.startswith("chores_status()"))
     hf = next(ln for ln in src.splitlines() if "hf upload did not finish" in ln)
     assert "chores_status " in hf
     call = 'chores_status "GitHub release done, Hugging Face upload did not finish"'
-    run = lambda env: subprocess.run(  # noqa: E731
-        ["bash", "-c", f"{fn}\n{call}"], capture_output=True, text=True, env=env
-    ).stdout
+    run = lambda env: (
+        subprocess.run(  # noqa: E731
+            ["bash", "-c", f"{fn}\n{call}"], capture_output=True, text=True, env=env
+        ).stdout
+    )
     assert run({"PATH": "/usr/bin:/bin"}) == ""
-    said = chores_status.parse(run({"PATH": "/usr/bin:/bin", "PRINCIPIA_CHORES_STEP": "publish"}))
+    said = chores_status.parse(
+        run({"PATH": "/usr/bin:/bin", "PRINCIPIA_CHORES_STEP": "publish"})
+    )
     assert said and said["status"] == "partial" and "Hugging Face" in said["detail"]
 
 
@@ -754,3 +792,75 @@ def test_publish_counts_say_when_the_github_release_was_skipped() -> None:
     out = "skip github release: this session type cannot write releases (HF upload still runs)\n"
     rec = {"status": "ok", "counts": chores.parse_publish(out)}
     assert "HF only" in chores.counts_text("publish", rec)
+
+
+def test_prior_skipped_notes_make_the_step_partial(
+    rig: Rig, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Any
+) -> None:
+    """#605: notes the sweep skipped left the prior step "ok". Feeds the sweep's real summary line to the step."""
+    from principia import prior_sweep
+
+    skipped = [{"note": "n-1", "reason": "x"}, {"note": "n-2", "reason": "y"}]
+
+    def fake(*a: Any, **k: Any) -> tuple[list[Any], int, list[Any], dict[str, Any]]:
+        return [], 5, [], {"last": None, "swept": [], "skipped": skipped}
+
+    monkeypatch.setattr(prior_sweep, "sweep", fake)
+    monkeypatch.setattr(prior_sweep, "save_state", lambda *a: None)
+    assert prior_sweep.main(["--no-fetch", "--out", str(tmp_path / "c.tsv")]) == 0
+    out = capsys.readouterr().out
+    real = chores.default_steps()["prior"]
+    rig.steps["prior"] = chores.Step(
+        "prior",
+        "prior",
+        lambda ctx: [[sys.executable, "-c", f"print({out!r})"]],
+        real.parse,
+        real.partial,
+    )
+    r = rig.run("--only", "prior")
+    rec = rig.state()["cycle"]["steps"]["prior"]
+    assert rec["status"] == "partial" and "2 note(s) skipped" in rec["detail"]
+    assert rec["counts"]["skipped"] == 2 and r.code == chores.PARTIAL_RC
+    assert "prior" not in rig.state()["last_ok"]
+
+
+def test_redo_publish_on_a_finished_cycle_reuses_index_and_eval(rig: Rig) -> None:
+    """#605: `--redo publish` after a clean cycle opened a new one and rebuilt everything."""
+    assert rig.run().code == 0
+    first = rig.state()["cycle"]["id"]
+    rig.order.unlink()
+    assert rig.run("--redo", "publish").code == 0
+    assert rig.ran() == ["publish"]
+    cycle = rig.state()["cycle"]
+    assert cycle["id"] == first and cycle["finished"] is True
+    assert cycle["steps"]["index"]["status"] == "ok" and not cycle["only"]
+
+
+def test_redo_publish_stays_blocked_without_an_index_in_the_cycle(rig: Rig) -> None:
+    assert rig.run("--only", "notes").code == 0
+    rig.order.unlink()
+    r = rig.run("--redo", "publish")
+    assert rig.ran() == [] and r.code == 1
+
+
+def test_since_seeds_only_steps_that_never_ran(rig: Rig) -> None:
+    """#605: a fresh machine had no --since, so its first run treated everything as new."""
+    assert rig.run("--since", "2026-12-01", "--only", "github").code == 0
+    last = rig.state()["last_ok"]
+    assert last["prior"].startswith("2026-12-01T00:00:00")
+    assert last["github"] > "2026-12-02" and "index" not in last
+    github = last["github"]
+    rig.run("--since", "2026-11-01", "--only", "notes")
+    assert rig.state()["last_ok"]["github"] == github
+    with pytest.raises(SystemExit):
+        rig.run("--since", "yesterday")
+
+
+def test_prior_since_is_passed_in_utc(tmp_path: Path) -> None:
+    """The sweep reads --since as UTC: a local +03:00 stamp skipped the notes of the three hours after a run."""
+    opts = chores.build_parser().parse_args([])
+    opts.extra_args = {}
+    state = chores.new_state()
+    state["last_ok"]["prior"] = "2026-12-31T02:00:00+03:00"
+    cmd = chores._cmds_prior(chores.Ctx(tmp_path, tmp_path, state, opts))[0]
+    assert cmd[cmd.index("--since") + 1] == "2026-12-30T23:00:00Z"

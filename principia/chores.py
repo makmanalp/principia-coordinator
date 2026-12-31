@@ -286,7 +286,16 @@ def parse_prior(out: str) -> dict[str, Any]:
             "min_score": float(m.group(3)),
             "file": m.group(4),
         }
+    n = _num(r"prior sweep: .*; (\d+) skipped \(see", out)
+    if n:
+        d["skipped"] = n
     return d
+
+
+def partial_prior(out: str) -> str | None:
+    """A note whose fetch or ranking failed is skipped and the sweep exits 0: the step is partial, with the count."""
+    n = parse_prior(out).get("skipped")
+    return f"{n} note(s) skipped or failed (retried next run)" if n else None
 
 
 def _site_tree(root: Path) -> str | None:
@@ -414,6 +423,9 @@ def _cmds_graph(ctx: Ctx) -> list[list[str]]:
 
 def _cmds_prior(ctx: Ctx) -> list[list[str]]:
     since = ctx.last_ok("prior")
+    if since:  # the sweep reads the stamp as UTC and ignores an offset: +03:00 would skip 3 hours of notes
+        utc = dt.datetime.fromisoformat(since).astimezone(dt.timezone.utc)
+        since = utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     return [
         ctx.p(
             "prior",
@@ -535,6 +547,7 @@ def _default_steps() -> dict[str, Step]:
                 "prior-art sweep over notes new since the last good run",
                 _cmds_prior,
                 parse_prior,
+                partial_prior,
             ),
             Step(
                 "pack",
@@ -548,6 +561,23 @@ def _default_steps() -> dict[str, Step]:
             ),
         )
     }
+
+
+SINCE_STEPS = ("github", "prior")  # the steps whose command takes its --since from last_ok
+
+
+def seed_since(state: dict[str, Any], date: str) -> list[str]:
+    """--since on a fresh machine: give the date-based steps a last_ok. A step with a real one keeps it."""
+    try:
+        when = dt.datetime.fromisoformat(date).astimezone()
+    except ValueError:
+        raise SystemExit(
+            f"chores: --since wants YYYY-MM-DD or an ISO time (got {date!r})"
+        ) from None
+    seeded = [n for n in SINCE_STEPS if not state["last_ok"].get(n)]
+    for name in seeded:
+        state["last_ok"][name] = when.isoformat(timespec="seconds")
+    return seeded
 
 
 # ---------------------------------------------------------------- state
@@ -944,7 +974,9 @@ def run_chores(
         say(f"chores: {warn}")
     cycle = state.get("cycle")
     prev_cycle = cycle
-    if not (opts.resume or opts.redo_l) or not cycle or not _cycle_open(cycle):
+    # --redo on a finished cycle reuses it: its index/eval results stand, only the named steps run
+    reopen = bool(opts.redo_l and cycle and not _cycle_open(cycle))
+    if not (opts.resume or opts.redo_l) or not cycle or not (reopen or _cycle_open(cycle)):
         if opts.resume and cycle and not _cycle_open(cycle):
             say("chores: the last cycle finished; starting a new one")
         if (opts.resume or opts.redo_l) and not cycle:
@@ -960,8 +992,17 @@ def run_chores(
         # a resumed cycle keeps the scope it was opened with, unless this call names its own
         opts.from_step = opts.from_step or cycle.get("from")
         opts.only_l = opts.only_l or list(cycle.get("only") or [])
+        if reopen:
+            opts.from_step, opts.only_l = None, list(opts.redo_l)
     run_id = dt.datetime.now().strftime("%Y%m%dT%H%M%S")
     res.run_id = run_id
+    if opts.since:  # after carry_over: a seeded date is not a finished step
+        seeded = seed_since(state, opts.since)
+        kept = [n for n in SINCE_STEPS if n not in seeded]
+        say(
+            f"chores: --since {opts.since} seeds {', '.join(seeded) or 'nothing'}"
+            + (f"; {', '.join(kept)} keep their own last run" if kept else "")
+        )
     ctx = Ctx(root=root, rundir=d / run_id, state=state, opts=opts)
     if opts.accept_eval:
         cycle["accept_eval"] = opts.accept_eval
@@ -1245,7 +1286,7 @@ def write_summary(
             f"publish the knowledge graph artifact ({(g.get('counts') or {}).get('graph', 'work/kg/index.html')})"
         )
     p = steps.get("prior") or {}
-    if p.get("status") == "ok" and (p.get("counts") or {}).get("candidates"):
+    if p.get("status") in ("ok", "partial") and (p.get("counts") or {}).get("candidates"):
         left.append(
             f"judge {p['counts']['candidates']} prior-art candidates in {p['counts']['file']} (docs/PRIOR-SWEEP.md)"
         )
@@ -1309,7 +1350,15 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--redo",
         metavar="A,B",
-        help="run these again even if ok in the open cycle (continues that cycle)",
+        help="run these again even if ok (continues the open cycle; in a finished one only these run, "
+        "and its ok index/eval count, so --redo publish does not rebuild)",
+    )
+    ap.add_argument(
+        "--since",
+        metavar="DATE",
+        help="fresh machine: start "
+        + " and ".join(SINCE_STEPS)
+        + " from this date (only where they never ran; kept in state.json)",
     )
     ap.add_argument(
         "--pack",
