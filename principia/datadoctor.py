@@ -110,7 +110,10 @@ def tool_checks() -> dict[str, bool]:
         and (
             _ok_run(["gh", "auth", "status"]) or _ok_run(["gh", "api", "rate_limit"])
         ),  # cloud: proxy token, REST only
-        "hf": bool(hf) and _ok_run([hf or "hf", "auth", "whoami"]),
+        "hf": bool(hf)
+        and (
+            _ok_run([hf or "hf", "auth", "whoami"]) or hf_upload.proxy_injects_token()
+        ),  # cloud: the proxy adds the key
         "node": bool(shutil.which("node")),
         "uv": bool(shutil.which("uv")),
         "rsync": bool(shutil.which("rsync")),

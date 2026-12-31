@@ -182,7 +182,7 @@ CATEGORIES = {
     "api": "test_core test_endpoints test_net test_network test_overload_retry",
     "docs": "test_rosetta",
     "seq": "test_seq",
-    "cli": "test_subprocess_timeouts test_linux_portability test_browser test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck test_fileio_locking test_git_env_guard test_lint_hook test_search_deps test_cli_contract test_pub_alert test_pub_remote test_farmhand_deploy test_chores test_datapack test_datapublish",
+    "cli": "test_subprocess_timeouts test_linux_portability test_browser test_begin test_finish_claim test_behaviors test_cost test_help test_init test_jobs test_portability test_categories test_pubcheck test_fileio_locking test_git_env_guard test_lint_hook test_search_deps test_cli_contract test_pub_alert test_pub_remote test_farmhand_deploy test_chores test_datapack test_datapublish test_hf_upload",
 }
 FILE_CATEGORY = {f: cat for cat, files in CATEGORIES.items() for f in files.split()}
 

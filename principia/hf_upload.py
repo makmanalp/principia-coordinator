@@ -15,6 +15,7 @@ config.js MAX_WEB_SCHEMA) cannot read webindex.WEB_SCHEMA yet, or cannot be read
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -65,13 +66,46 @@ def site_check(
     return None
 
 
+PROXY_PLACEHOLDER = "hf_placeholder_injected_by_proxy"
+_proxy: bool | None = None
+
+
+def proxy_injects_token() -> bool:
+    """True when a request with no token still authenticates: a cloud session whose egress proxy adds the user's HF
+    key (31 Dec, Fugue's test). The hf CLI refuses to start without a local token, so it then gets a placeholder."""
+    global _proxy
+    if _proxy is None:
+        from principia.litkit import net
+
+        try:
+            with net.urlopen("https://huggingface.co/api/whoami-v2", timeout=20) as r:
+                _proxy = r.status == 200
+        except Exception:
+            _proxy = False
+    return _proxy
+
+
+def hf_env() -> dict[str, str] | None:
+    """The environment for the hf CLI: unchanged (None) when a token is configured or nothing injects one."""
+    if (
+        os.environ.get("HF_TOKEN")
+        or (Path.home() / ".cache" / "huggingface" / "token").exists()
+    ):
+        return None
+    if not proxy_injects_token():
+        return None
+    return {**os.environ, "HF_TOKEN": PROXY_PLACEHOLDER}
+
+
 def run_hf(args: list[str]) -> subprocess.CompletedProcess[str]:
     exe = hf_bin()
     if exe is None:
         return subprocess.CompletedProcess(
             ["hf", *args], 127, "", "hf CLI not found: run `uv sync` (group publish)"
         )
-    return subprocess.run([exe, *args], capture_output=True, text=True, timeout=1800)
+    return subprocess.run(
+        [exe, *args], capture_output=True, text=True, timeout=1800, env=hf_env()
+    )
 
 
 def release_version(man: dict[str, Any], old: dict[str, Any] | None) -> str:
