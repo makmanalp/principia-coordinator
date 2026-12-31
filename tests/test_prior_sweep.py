@@ -471,3 +471,38 @@ def test_sweep_saves_each_notes_top_ids(tmp_path):
              now=1_700_000_300, min_score=99, tsv_path=tp, jargon=False)
     lines = [json.loads(x) for x in Path(ps.top_path(tp)).read_text().splitlines()]
     assert len(lines) == 3 and lines[0]["top"] == [f"W{i}" for i in range(10)]
+
+
+def test_known_boilerplate_is_downweighted_below_a_real_match():
+    """#620: Tao 2022's figure-colour footnote and map definition, Lagarias' permutation wording and the Dvir-Liu '3x2m'
+    hit outscored real matches. Down-weighted, but only the boilerplate: Tao's other statements keep their score."""
+    tao = "Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values"
+    boiler = "claim ~ statement: ... consistent with the color choices in Figures 2, 3, 4."
+    real = "claim ~ statement: ...Let f be any function with lim f(N) = +infinity."
+
+    def prior(text, n=8):
+        return [({"citation": tao}, 40.0, [boiler]), ({"citation": "Real (2020) Paper"}, 30.0, [real])], [], []
+
+    got = ps.rank_note("a note", prior_fn=prior, jargon=False)
+    assert (got[1], got[0]) == ("Real (2020) Paper", 30.0)
+    assert ps.downweight(tao, [real]) == (1.0, "")
+    assert ps.downweight("Zeev Dvir, Allen Liu (2019) Fourier and Circulant Matrices Are Not Rigid.", [real])[0] < 1
+    lag = "Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations."
+    assert ps.downweight(lag, ["~ statement: The induced function is a permutation, and its order is a power of 2."])[0] < 1
+
+
+def test_every_row_of_a_run_carries_its_run_id(tmp_path):
+    """#620: the candidates file is cumulative, so a run's rows were only findable by counting from the end. A file
+    written before the column existed gets the longer header; its old rows stay readable."""
+    from principia import prior_fulltext as pf
+
+    tp = tmp_path / "c.tsv"
+    old = [c for c in ps.COLS if c != "run"]
+    tp.write_text("\t".join(old) + "\n" + "\t".join("old" for _ in old) + "\n")
+    rows, _, _, _ = run(tmp_path, min_score=20, tsv_path=str(tp))
+    got = pf.read_tsv(tp)
+    assert rows and {r["run"] for r in rows} == {"20231114T221820Z"}
+    assert got[0]["note"] == "old" and got[0]["run"] == ""
+    assert [r["run"] for r in got[1:]] == ["20231114T221820Z"] * len(rows)
+    tops = [json.loads(line) for line in Path(ps.top_path(str(tp))).read_text().splitlines()]
+    assert {t["run"] for t in tops} == {"20231114T221820Z"}

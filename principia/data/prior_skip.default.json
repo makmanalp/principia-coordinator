@@ -1,0 +1,8 @@
+[
+  {"name": "dvir-liu-rigidity", "paper": "Fourier and Circulant Matrices Are Not Rigid", "factor": 0.6, "why_listed": "'3x' inside '3x2m'"},
+  {"name": "pseudoline-incidences", "paper": "pseudoline arrangements", "factor": 0.6, "why_listed": "md record, unrelated field"},
+  {"name": "second-numerical-index", "paper": "Second Numerical Index", "factor": 0.6, "why_listed": "Hilbert space geometry"},
+  {"name": "chow-robbins", "paper": "Chow.{0,3}Robbins", "factor": 0.6, "why_listed": "optimal stopping of coin tosses"},
+  {"name": "tao-boilerplate", "paper": "Terence Tao \\(2022\\) Almost all orbits", "why": "colou?r choices in Figures|\\{\\\\operatorname \\{Col\\}\\}\\(N\\)\\$? equal to|3N\\+1\\$? when", "factor": 0.6, "why_listed": "figure-colour footnote, map definition"},
+  {"name": "lagarias-boilerplate", "paper": "Lagarias \\(1985\\)", "why": "permutation, and its order is a power of 2|cycle structure and order of the", "factor": 0.6, "why_listed": "permutation/cycle wording"}
+]

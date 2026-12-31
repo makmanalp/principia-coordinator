@@ -41,7 +41,8 @@ PIN_BOOST = 1.3  # a literature pin / audit / validation note: it reports on a p
 STMT_BOOST = 1.05  # the evidence is a statement match, not abstract vocabulary (a tie-breaker: on the judged rows statement evidence is 35% positive, other evidence 31%)
 _PIN_HEAD = re.compile(r"\[\s*(?:literature|lit\b|auditor|audit)|\b(?:validation|audit)\b", re.I)
 COLS = ["note", "author", "title", "score", "best_paper", "link", "why", "second_paper", "second_score", "pass",
-        "second_link", "text1", "text2"]  # text1/text2: where each paper's full text is (principia/prior_fulltext.py)
+        "second_link", "text1", "text2",  # text1/text2: where each paper's full text is (principia/prior_fulltext.py)
+        "run"]  # which sweep wrote the row (UTC start): the candidates file is cumulative (#620)
 
 
 def iso(ms):
@@ -212,6 +213,36 @@ def apply_repeat(wins, best, sc, why, pin=False, k=None, fold=True):
 TOP_N = 10  # matches per note saved next to the sweep's TSV, so two sweeps can be compared row by row
 
 
+SKIP_PAPERS = paths.ROOT / "principia" / "data" / "prior_skip.default.json"
+
+
+@functools.lru_cache(maxsize=1)
+def skip_papers() -> "tuple[tuple[str, re.Pattern[str], re.Pattern[str] | None, float], ...]":
+    """Down-weight rules for known false positives (#620), as data: (name, citation regex, matched-snippet regex or None,
+    score factor). A rule with a snippet regex fires only on that boilerplate, not on the paper's other matches."""
+    return tuple((r["name"], re.compile(r["paper"], re.I), re.compile(r["why"], re.I) if r.get("why") else None,
+                  float(r["factor"])) for r in json.loads(SKIP_PAPERS.read_text()))
+
+
+def downweight(citation: str, why: "list[str]") -> "tuple[float, str]":
+    """-> (score factor, rule name) of the first matching skip_papers rule; (1.0, "") when none matches."""
+    for name, paper, snippet, factor in skip_papers():
+        if paper.search(citation) and (snippet is None or any(snippet.search(w) for w in why[:1])):
+            return factor, name
+    return 1.0, ""
+
+
+def _reweigh(rows: list) -> list:
+    """Prior rows with the down-weights applied, best first again."""
+    out = []
+    for r, sc, why in rows:
+        f, name = downweight(r.get("citation", ""), why or [])
+        if name:
+            why = [f"[down-weight: {name}] {why[0] if why else ''}", *why[1:]]
+        out.append((r, sc * f, why))
+    return sorted(out, key=lambda x: -x[1])
+
+
 def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit_only=True, min_sig=0, boost=False,
               top=None, drop_numwords=False, recs=None):
     """-> (score, best_paper, link, why, second_paper, second_score, pass).
@@ -237,12 +268,14 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit
         fn = base
     k = 2 if top is None else TOP_N
     rows, _consts, _claims = fn(text, k)
+    rows = _reweigh(rows)
     won, subs = "raw", []
     if jargon:
         from principia import jargon as jg
         t2, subs = jg.translate(text)
         if subs:
             rows2, _c, _cl = fn(t2, k)
+            rows2 = _reweigh(rows2)
             if rows2 and (not rows or rows2[0][1] > rows[0][1]):
                 rows, won = rows2, "jargon"
     if not rows:
@@ -281,7 +314,7 @@ def rank_pairs(text, prior_fn, jargon=True, ontopic=True, boost=False):
     bf, tags = boosts(text, None) if boost else (1.0, [])
     for t, name in texts:
         rows, _c, _cl = prior_fn(t, 8)
-        for r, sc, why in rows:
+        for r, sc, why in _reweigh(rows):
             if ontopic and (ot.off_sense_record(r) or ot.non_collatz_source(r)):
                 continue
             f = bf * (STMT_BOOST if boost and any("~ statement:" in w for w in why) else 1.0)
@@ -297,11 +330,27 @@ def wanted(author, authors):
 
 def append_rows(path, rows):
     new = not os.path.exists(path) or os.path.getsize(path) == 0
+    if not new:
+        _upgrade_header(path)
     with open(path, "a") as f:
         if new:
             f.write("\t".join(COLS) + "\n")
         if rows:
             f.write(tsv(rows).split("\n", 1)[1])
+
+
+def _upgrade_header(path: str) -> None:
+    """An older candidates file lacks the newest columns (all added at the end): extend its header so that appended values
+    are read by name. Its old rows stay as they are and read back with those columns empty."""
+    with open(path) as f:
+        head = f.readline().rstrip("\n").split("\t")
+        if len(head) >= len(COLS) or head != COLS[: len(head)]:
+            return
+        rest = f.read()
+    tmp = f"{path}.tmp"
+    with open(tmp, "w") as f:
+        f.write("\t".join(COLS) + "\n" + rest)
+    os.replace(tmp, path)
 
 
 def top_path(tsv_path):
@@ -333,6 +382,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
     recorded in state["skipped"] (id + reason) and the sweep goes on; the next run tries it again.
     limit: rank only the newest `limit` new notes (stats["listed"] gets the full count)."""
     st = load_state(state_path)
+    run = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime(now or time.time()))  # marks every row this run writes (#620)
     if since_last and not since:
         since = st["last"] or iso((now or time.time()) * 1000 - FIRST_RUN_HOURS * 3600e3)
     seen = set(st["swept"]) if since_last else set()
@@ -385,12 +435,12 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
                 done.add(n["id"])
                 if tsv_path:  # every ranked note, over the threshold or not
                     with open(top_path(tsv_path), "a") as f:
-                        f.write(json.dumps({"note": n["id"], "pass": won, "top": top}) + "\n")
+                        f.write(json.dumps({"note": n["id"], "pass": won, "top": top, "run": run}) + "\n")
                 if sc >= min_score:
                     row = dict(note=n["id"], author=n.get("author") or "", title=(n.get("title") or "")[:120],
                                score=round(sc, 1), best_paper=best[:140], link=lnk, why=why[:300],
                                second_paper=second[:140], second_score=round(sc2, 1), second_link=where[2], text1=where[0], text2=where[1],
-                               **{"pass": won})
+                               **{"pass": won, "run": run})
                     rows.append(row)
                     if tsv_path:
                         append_rows(tsv_path, [row])
@@ -433,7 +483,7 @@ def folded_lines(wins):
 
 def tsv(rows):
     clean = lambda v: str(v).replace("\t", " ").replace("\n", " ")  # noqa: E731
-    return "\n".join(["\t".join(COLS)] + ["\t".join(clean(r[c]) for c in COLS) for r in rows]) + "\n"
+    return "\n".join(["\t".join(COLS)] + ["\t".join(clean(r.get(c, "")) for c in COLS) for r in rows]) + "\n"
 
 
 def main(argv):
