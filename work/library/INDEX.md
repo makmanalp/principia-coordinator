@@ -1898,3 +1898,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7255233029 | Ahmed Mohamed Hassan Attia (2026) Secrets of the Collatz Conjecture - part 9; doi:10.5281/zenodo.25794546 [corpus snowball, abstract-level only] | yes (osascript) | stub |
 | oa-w7255251872 | Ahmed Mohamed Hassan Attia (2026) Secrets of the Collatz Conjecture - part 8; doi:10.5281/zenodo.25791828 [corpus snowball, abstract-level only] | yes (osascript) | stub |
 | oa-w7255212728 | 赵九思 (2026) A candidate certificate of Collatz's conjecture (full version); doi:10.5281/zenodo.25790782 [corpus snowball, abstract-level only] | yes (osascript) | stub |
+| oa-w7250741907 | Hannan Shoukat (2026) An exponent of 360 for localized Collatz density. Figshare | yes (osascript) | stub |

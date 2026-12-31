@@ -11,11 +11,15 @@ Git holds the code. The nightly (`./p chores`) also reads about 850 MB that git 
 ./p data split PACK --size 95M       # the same for a pack already written
 ```
 
-Where the pack goes is the owner's call; nothing here uploads. A temporary private GitHub repo takes the parts as release assets (`gh release create TAG DIR/principia-data-* -R OWNER/REPO`) or as files under 100 MB. A cloud agent's disk takes either form.
+Where the pack goes is the owner's call; `pack` itself uploads nothing (`publish` does, below). A temporary private GitHub repo takes the parts as release assets (`gh release create TAG DIR/principia-data-* -R OWNER/REPO`) or as files under 100 MB. A cloud agent's disk takes either form.
 
 What goes in: the input entries of `principia/paths.py` REGISTRY (list `PACK` in `principia/datapack.py`) plus a few gitignored corpus and prior-sweep stores (`EXTRA`). Indexes a build regenerates (`DERIVED`: unified.sqlite, fts, web build) stay out, and so do files the new machine's clone brings. With `--base public` (the default) a tracked file stays out only when the public export checkout (found as `./p pub` finds it) has the same bytes committed; files the export excludes or rewrites are packed, and unpack replaces the untouched public copy without `--force` (don't commit those in the public clone). `work/private/claude-memory/` is packed too. Each entry gets file and byte counts, a record count and a sha256 fingerprint. The git commit is recorded too.
 
 Secrets never go in. `~/.config/principia/secrets.env` is outside the data root. Files named like `*.env`, `*token*` or `*.pem` are skipped. Every packed byte is scanned for the values in secrets.env, and a hit refuses the whole pack, naming only the key. `principia.toml` goes in only when none of its key names looks like a credential. Today its keys are `account.user`, `account.project`, `account.maintainers`, `site.url` and `paths.sessions_dir`, so it goes in. The tool looks only at key names and never prints values.
+
+## Publishing a pack
+
+`./p data publish [--dry-run]` packs (`--base public --split 95M`, in a temp dir) and uploads it as release `data-YYYY-MM-DD[-N]` on the private repo `makmanalp/principia-handover` (`--repo`, `--tag`; `--dir PACKDIR` uploads a pack already written). It uses only `gh api`. It needs your own GitHub login: Claude cloud sessions can read releases but get a 403 on any release write, so publish from the laptop (in cloud chores the `pack` step says it is skipped, with no ALERT). A 403 or 404 elsewhere means no access to the repo. The release stays a draft until every asset's name and size match the local files; on failure the draft is left and the retry and delete commands are printed. Afterwards it keeps the newest release of each of the last 3 days and of the last 4 ISO weeks (`--keep-daily`, `--keep-weekly`) and deletes other `data-YYYY-MM-DD[-N]` releases with their tags; other releases and drafts are never touched. `./p chores` ends with step `pack`, which does this with `--pack` or when the newest data release is over 7 days old; any other failure there is `partial` (ALERT, exit 5).
 
 ## On the new machine
 

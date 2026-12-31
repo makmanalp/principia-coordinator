@@ -11,6 +11,7 @@ the corpus stores. A new machine that starts without them builds a smaller, wors
     ./p data pack --split 95M                   numbered parts + .parts.json (GitHub's per-file limit is 100 MB)
     ./p data split PACK --size 95M              the same for a pack already written
     ./p data fetch --from DIR|URL|gh-release:OWNER/REPO@TAG [--out DIR]   download only; then unpack DIR
+    ./p data publish [--dry-run]                pack + upload as a release on the private repo (datapublish.py)
                                                 (unpack takes the parts directory; every part's sha256 is checked)
 
 What goes in: registry entries (principia/paths.py REGISTRY) that are inputs, never what a build regenerates (DERIVED);
@@ -953,6 +954,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     p5.add_argument("--from", dest="src", required=True)
     p5.add_argument("--out", default=".", help="directory to put it in (default: here)")
+    p6 = sub.add_parser(
+        "publish",
+        help="pack and upload as a release on a private GitHub repo (gh api), then prune old data-* releases",
+    )
+    p6.add_argument("--repo", help="OWNER/REPO (default makmanalp/principia-handover)")
+    p6.add_argument("--tag", help="data-YYYY-MM-DD[-N] (default: today, next free)")
+    p6.add_argument("--dir", dest="pack_dir", help="upload this pack instead of packing now")
+    p6.add_argument("--keep-daily", type=int, default=3, help="days to keep (default 3)")
+    p6.add_argument("--keep-weekly", type=int, default=4, help="ISO weeks to keep (default 4)")
+    p6.add_argument("--dry-run", action="store_true", help="print the plan; write nothing")
     a = ap.parse_args(sys.argv[1:] if argv is None else argv)
     root = Path(a.root).expanduser() if getattr(a, "root", None) else paths.data_root()
     try:
@@ -995,6 +1006,18 @@ def main(argv: list[str] | None = None) -> int:
         if a.cmd == "unpack":
             _m, lines = unpack(Path(a.pack).expanduser(), root, force=a.force)
             print("\n".join(lines))
+            return 0
+        if a.cmd == "publish":
+            from principia import datapublish  # it imports this module
+
+            datapublish.run_cli(
+                repo=a.repo or datapublish.REPO,
+                tag=a.tag,
+                pack_dir=Path(a.pack_dir).expanduser() if a.pack_dir else None,
+                keep_daily=a.keep_daily,
+                keep_weekly=a.keep_weekly,
+                dry_run=a.dry_run,
+            )
             return 0
         print(f"data root {root}")
         print("\n".join(_fmt_status(status(root))))

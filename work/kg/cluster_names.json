@@ -11,27 +11,27 @@
   "name": "Literature pins and S46 cofactor rungs",
   "blurb": "Literature sweeps and exact pins, around the S46 cofactor-minimum notes that the rest cite."
  },
- "12": {
+ "11": {
   "name": "Dimer cycles and macro shifts",
   "blurb": "Campaign notes on long dimer cycles: macro-shift mismatches, retained dimer runs and their small remainder."
  },
- "13": {
+ "12": {
   "name": "Gamma frontier and per-class typing",
   "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
  },
- "16": {
+ "14": {
   "name": "Bidder bounds and helper eligibility",
   "blurb": "Iterated bidder bounds, Shield and Eligible marking, and two-helper eligibility."
  },
- "19": {
+ "16": {
   "name": "Gap45 pair exclusions",
   "blurb": "Gap45 pair exclusions: cutoffs by interval search and the extended no-pair range."
  },
- "21": {
+ "18": {
   "name": "Height-one residual maps and unified ternary rows",
   "blurb": "ryansandford's residual J maps on height-one rows, guarded source paths on tiles, and new mod-2187 unified ternary classes."
  },
- "26": {
+ "25": {
   "name": "T24/T28 census, gamma and merging-class limits",
   "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
  }

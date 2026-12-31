@@ -102,11 +102,11 @@ def test_only_skip_from(rig: Rig) -> None:
     rig.run("--only", "notes,papers")
     assert rig.ran() == ["notes", "papers"]
     rig.order.unlink()
-    rig.run("--skip", "index,eval,publish,site,graph,prior")
+    rig.run("--skip", "index,eval,publish,site,graph,prior,pack")
     assert rig.ran() == ["notes", "papers", "library", "github"]
     rig.order.unlink()
     rig.run("--from", "site")
-    assert rig.ran() == ["site", "graph", "prior"]
+    assert rig.ran() == ["site", "graph", "prior", "pack"]
     with pytest.raises(SystemExit):
         rig.run("--only", "nope")
 
@@ -133,6 +133,7 @@ def test_failure_stops_and_resume_restarts_there(rig: Rig) -> None:
         "site",
         "graph",
         "prior",
+        "pack",
     ]
 
 
@@ -389,7 +390,7 @@ def test_resume_after_from_run_continues_at_the_failed_step(rig: Rig) -> None:
     rig.order.unlink()
     r = rig.run("--resume", "--skip", "site")
     assert r.code == 0
-    assert rig.ran() == ["eval", "publish", "graph", "prior"]
+    assert rig.ran() == ["eval", "publish", "graph", "prior", "pack"]
 
 
 def test_from_carries_over_done_steps_and_blocked_publish_exits_nonzero(
@@ -400,7 +401,7 @@ def test_from_carries_over_done_steps_and_blocked_publish_exits_nonzero(
     rig.order.unlink()
     r = rig.run("--from", "eval", "--skip", "site")
     assert r.code == 0
-    assert rig.ran() == ["eval", "publish", "graph", "prior"]
+    assert rig.ran() == ["eval", "publish", "graph", "prior", "pack"]
     carried = rig.state()["cycle"]["steps"]["index"]
     assert carried["carried"] is True and carried["status"] == "ok"
 

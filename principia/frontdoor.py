@@ -411,3 +411,15 @@ def data_fetch(argv: list[str]) -> int:
     from principia import datapack
 
     return datapack.main(["fetch", *argv])
+
+
+@command(
+    "data publish",
+    help="pack and upload as a release on the private GitHub repo (gh api), prune old data-* releases; --dry-run first",
+    example="./p data publish --dry-run",
+    passthrough_help=True,
+)
+def data_publish(argv: list[str]) -> int:
+    from principia import datapack
+
+    return datapack.main(["publish", *argv])

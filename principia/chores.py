@@ -1,7 +1,7 @@
 """`./p chores`: the whole refresh cycle in one resumable command (a farmhand's daily round).
 
 Step 0 is the doctor (principia/datadoctor.py: inputs present and not shrunk, logins; `--doctor` runs it alone).
-Steps, in order: notes, papers, library, github, index, eval, publish, site, graph, prior. Each runs as a subprocess whose
+Steps, in order: notes, papers, library, github, index, eval, publish, site, graph, prior, pack. Each runs as a subprocess whose
 output goes to log/chores/<run>/<step>.log; the terminal gets one line per step and a short summary (also written to
 log/chores/<run>/SUMMARY.md). State lives in log/chores/state.json (override the directory with $PRINCIPIA_CHORES_DIR):
 the last successful time per step (that is where `--since` dates come from), the current cycle's per-step status, and the
@@ -9,7 +9,7 @@ record counts of the last published snapshot. See skills/principia-cli/SKILL.md 
 
     ./p chores [--only a,b] [--skip a,b] [--from step] [--resume] [--redo step] [--dry-run] [--keep-going]
                [--accept-eval "reason"] [--allow-shrink SOURCE] [--max-pages N] [--workers N] [--arg step=ARGS]
-               [--retries N] [--status]
+               [--retries N] [--pack] [--status]
 
 Long runs: `./p jobs run chores --owner <you> -- ./p chores ...`, then `./p wait --job chores --wake 270`.
 Never started by tests against the network: every step command is data (`Step.commands`), tests swap in fakes.
@@ -33,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from principia import chores_status, flags, guard, paths
+from principia import chores_status, datapublish, flags, guard, paths
 
 STEP_NAMES = (
     "notes",
@@ -46,6 +46,7 @@ STEP_NAMES = (
     "site",
     "graph",
     "prior",
+    "pack",
 )
 OK_STATES = (
     "ok",
@@ -306,6 +307,39 @@ def _site_skip(ctx: Ctx) -> str | None:
     return None
 
 
+def _pack_skip(ctx: Ctx) -> str | None:
+    """Publish a data pack only with --pack or when the newest data release is old (one cheap read, cached)."""
+    if ctx.opts.dry_run:
+        return "dry run (runs with --pack, or when the newest data release is over 7 days old)"
+    if ctx.opts.pack:
+        return None
+    if not hasattr(ctx.opts, "pack_skip"):
+        ctx.opts.pack_skip = _pack_check()
+    return ctx.opts.pack_skip
+
+
+def _pack_check() -> str | None:
+    try:
+        age = datapublish.age_days(datapublish.list_releases(datapublish.REPO))
+    except (datapublish.PublishError, ValueError, OSError) as e:
+        return f"cannot check the newest data release (--pack forces): {e}"
+    if age is None or age > datapublish.STALE_DAYS:
+        return None
+    return f"newest data release is {age:.1f} days old (--pack forces)"
+
+
+def parse_pack(out: str) -> dict[str, Any]:
+    m = re.search(r"^data publish: published (data-\S+)", out, re.M)
+    if m:
+        return {"release": m.group(1)}
+    m = re.search(r"^data publish: (skipped: .+?) \(refused", out, re.M)
+    return {"skipped": m.group(1)} if m else {}
+
+
+def _cmds_pack(ctx: Ctx) -> list[list[str]]:
+    return [ctx.p("data", "publish", *ctx.extra("pack"))]
+
+
 def _cmds_notes(ctx: Ctx) -> list[list[str]]:
     return [
         ctx.p(
@@ -403,6 +437,7 @@ STEP_TIMEOUT_S = {
     "site": 1800.0,
     "graph": 1800.0,
     "prior": 14400.0,
+    "pack": 7200.0,
 }
 
 
@@ -498,6 +533,16 @@ def _default_steps() -> dict[str, Step]:
                 "prior-art sweep over notes new since the last good run",
                 _cmds_prior,
                 parse_prior,
+            ),
+            Step(
+                "pack",
+                "./p data publish: data pack as a release on the private repo (--pack, or the last one is over 7 days old)",
+                _cmds_pack,
+                parse_pack,
+                skip_if=_pack_skip,
+                retry_network=False,
+                partial_rc=1,  # a failed upload alerts (exit 5) but does not fail the cycle
+                timeout_partial=True,
             ),
         )
     }
@@ -1133,6 +1178,8 @@ def counts_text(name: str, rec: dict[str, Any]) -> str:
         bits.append(c["line"])
     elif name == "graph" and c:
         bits.append("graph built")
+    elif name == "pack" and c:
+        bits.append(c.get("skipped") or f"published {c['release']}")
     elif name == "prior" and c:
         bits.append(
             f"{c['swept']} notes swept, {c['candidates']} candidates >= {c['min_score']:g}"
@@ -1263,6 +1310,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="run these again even if ok in the open cycle (continues that cycle)",
     )
     ap.add_argument(
+        "--pack",
+        action="store_true",
+        help="publish a data pack at the end even if the newest release is fresh",
+    )
+    ap.add_argument(
         "--dry-run",
         action="store_true",
         help="print the plan with commands and why; touch nothing",
@@ -1320,7 +1372,7 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help="kill a step that runs longer and fail it (repeatable; bare number = every step; 0 = no limit; "
-        "defaults: index/eval/site/graph 30m, publish 60m, network fetch steps 2-3h, prior 4h)",
+        "defaults: index/eval/site/graph 30m, publish 60m, network fetch steps 2-3h, pack 2h, prior 4h)",
     )
     ap.add_argument(
         "--retries",
