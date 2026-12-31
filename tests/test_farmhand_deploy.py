@@ -230,3 +230,26 @@ def test_site_tests_use_the_checkout_venv(tmp_path: pathlib.Path) -> None:
     (tmp_path / ".venv" / "bin").mkdir(parents=True)
     (tmp_path / ".venv" / "bin" / "python").write_text("")
     assert fd._python(tmp_path) == str(tmp_path / ".venv" / "bin" / "python")
+
+
+def test_gate_refuses_without_node(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """31 Dec: the site tests skip without node and pytest exits 0, so the gate passed having tested nothing."""
+    monkeypatch.setattr(fd.shutil, "which", lambda name: None)
+    ok, msg = fd.run_tests(tmp_path)
+    assert not ok and "node" in msg and "skipped" in msg
+
+
+def test_gate_refuses_when_pytest_reports_skips(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(fd.shutil, "which", lambda name: "/usr/bin/node")
+    done = subprocess.CompletedProcess(
+        [], 0, stdout="70 passed, 3 skipped in 1.0s\n", stderr=""
+    )
+    monkeypatch.setattr(fd.subprocess, "run", lambda *a, **k: done)
+    ok, msg = fd.run_tests(tmp_path)
+    assert not ok and "skipped" in msg
+    done.stdout = "71 passed in 1.0s\n"
+    assert fd.run_tests(tmp_path)[0] is True

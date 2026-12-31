@@ -46,13 +46,17 @@ export PRINCIPIA_CODE_COMMIT
 read -r PRINCIPIA_INDEX_VERSION PRINCIPIA_INDEX_RELEASE < <(python3 -I "$IR" next "$REPO")
 export PRINCIPIA_INDEX_VERSION PRINCIPIA_INDEX_RELEASE
 "$ROOT/p" lit index --export-public "$OUT/unified_public.jsonl.gz"
-curl -sfL --max-time 30 "https://github.com/$REPO/releases/download/$TAG/unified_public.manifest.json" -o "$OUT/old.manifest.json" 2>/dev/null || rm -f "$OUT/old.manifest.json"
+# Only a real 404 means "first publish"; any other failure (timeout, DNS, 5xx) stops here, before anything is uploaded,
+# so the shrink guard can never be skipped by a network blip.
+python3 -I "$IR" old-manifest "$REPO" "$OUT/old.manifest.json" || exit 1
 python3 -I - "$MAN" <<'EOF'
 import json, sys
 m = json.load(open(sys.argv[1]))
 print(f"snapshot {m['version']}: {m['records']} records, {m['bytes'] / 1e6:.1f} MB gz, sha256 {m['sha256'][:12]}")
 for s, v in m["sources"].items():
     print(f"  {s:10s} {v['records']:6d}")
+if m.get("stale"):
+    print("stale sources in this snapshot (last good rows kept): " + ", ".join(m["stale"]))
 EOF
 python3 -I "$IR" publish "$OUT" "$REPO" "$START_HEAD" "$OUT/old.manifest.json" ${ALLOW[@]+"${ALLOW[@]}"}
 # Hugging Face copy (#400): staged from this snapshot, uploaded with the version as commit message and tag; skipped when HF already has the

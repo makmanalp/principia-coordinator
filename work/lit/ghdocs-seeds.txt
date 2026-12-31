@@ -8,3 +8,4 @@ smangano/numlogic  # Mangano: automatic/Presburger ranking Lean (Sorbet362, 24 D
 Leeham06972452/relaxed-collatz-conjecture  # relaxed Collatz (Alekseyev, MO 216358) proved, Lean sorry-free, 4-page paper; GPT-6.3 Astra (anton, 30 Dec)
 michael-L-i/relaxed-collatz-analytic  # concurrent analytic proof of relaxed Collatz, Lean; ordinaryPredecessorLower claim (Tiramisu412, 30 Dec)
 antoshashakov/collatz-atg  # anton's public ATG research log, data only (backlog #459)
+bruscaj/open-collatz  # Open Collatz (opencollatz.com): collaborative project, MIT, 379 Lean files, claims.json catalogue of 67 results with evidence status (user 31 Dec)

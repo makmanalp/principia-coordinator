@@ -585,6 +585,9 @@ def export(out, path=None, log=say):
            "policy": "metadata for every source; text only for " + ", ".join(sorted(TEXT_OK)) +
                      "; never: full text, extracted statements, Stacks statement text, note bodies, emails",
            "url": BASE_URL + BLOB}
+    stale = unified.stale_sources(path or unified.db_path())
+    if stale:  # sources that failed or shrank: the snapshot carries their last good rows, marked here
+        man["stale"] = stale
     tmpm = manifest_path(out).with_name(MANIFEST + ".tmp")
     tmpm.write_text(json.dumps(man, indent=1, sort_keys=True) + "\n")
     os.replace(tmpm, manifest_path(out))

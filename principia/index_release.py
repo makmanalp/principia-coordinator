@@ -243,7 +243,9 @@ def check_shrink(
         old_n = int(v.get("records", 0))
         new_n = int(new_src.get(src, {}).get("records", 0))
         drop = old_n - new_n
-        if drop > SHRINK_FLOOR and drop > SHRINK_FRAC * old_n and src not in ok:
+        if old_n > 0 and new_n == 0 and src not in ok:  # a whole source vanished: caught whatever its size
+            bad.append(f"{src} {old_n} -> 0 (vanished)")
+        elif drop > SHRINK_FLOOR and drop > SHRINK_FRAC * old_n and src not in ok:
             bad.append(f"{src} {old_n} -> {new_n} (-{drop / old_n:.0%})")
     if not bad:
         return ""
@@ -379,6 +381,39 @@ def publish(
     )
 
 
+Fetch = Callable[[str, Path], int]  # (url, dest) -> HTTP status (0 = no response at all); writes dest on 200
+
+
+def curl_fetch(url: str, dest: Path) -> int:
+    """HTTP status of a GET (following redirects); 0 when curl got no response (DNS, timeout, refused)."""
+    r = subprocess.run(
+        ["curl", "-sL", "--max-time", "30", "-o", str(dest), "-w", "%{http_code}", url],
+        capture_output=True,
+        text=True,
+    )
+    try:
+        return int(r.stdout.strip() or 0)
+    except ValueError:
+        return 0
+
+
+def fetch_old_manifest(
+    repo: str, dest: Path, tag: str = "index-latest", fetch: Fetch = curl_fetch
+) -> tuple[int, str]:
+    """Fetch the previous release's manifest into dest. Only a real HTTP 404 means "no previous release" (first
+    publish: dest is removed, exit 0). Anything else that is not a 200 (timeout, DNS, 5xx) is an error (exit 1), so
+    the shrink guard is never skipped by a network blip."""
+    url = f"https://github.com/{repo}/releases/download/{tag}/unified_public.manifest.json"
+    code = fetch(url, dest)
+    if code == 200 and dest.is_file():
+        return 0, f"previous manifest fetched from {tag}"
+    dest.unlink(missing_ok=True)
+    if code == 404:
+        return 0, f"no previous release ({tag} is 404): first publish"
+    got = f"HTTP {code}" if code else "no response"
+    return 1, f"refused: cannot fetch the previous manifest ({got} from {url}); nothing was uploaded"
+
+
 def main(argv: list[str]) -> int:
     cmd, rest = (argv[0] if argv else ""), argv[1:]
     if cmd == "guard":
@@ -397,6 +432,10 @@ def main(argv: list[str]) -> int:
         v, t = next_version(unified_export.FORMAT, release_tags(rest[0]))
         print(v, t)
         return 0
+    if cmd == "old-manifest" and len(rest) >= 2:
+        code, line = fetch_old_manifest(rest[0], Path(rest[1]))
+        print(line)
+        return code
     if cmd == "publish" and len(rest) >= 4:
         # OUT REPO START_HEAD OLD_MANIFEST_FILE(or "") [--allow-shrink SOURCE ...]
         out, repo, start, old, *extra = rest

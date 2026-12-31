@@ -1,5 +1,8 @@
 """principia/unified.py: the unified typed index (build, fold, filters, dedupe, ids, signals, ranking, live merge)."""
+import json
 import os  # noqa: F401
+import sqlite3
+import time
 
 import pytest
 
@@ -856,3 +859,82 @@ def test_github_files_of_one_repo_get_distinct_cids() -> None:
     assert cid_of("github", n) == "gh:oceans20737/collatz_jacobsthal_3j5"  # the repo itself keeps the repo CURIE
     assert cid_of("reservoir", n) == cid_of("github", n)
     assert " " not in cid_of("github", f"{n}/a b.pdf")
+
+
+def _build_with(monkeypatch, p, data):
+    """Build sources `data` ({name: records or an Exception}) into p; returns U.build's summary."""
+
+    def records_of(self, name):
+        v = data[name]
+        if isinstance(v, Exception):
+            raise v
+        return list(v)
+
+    monkeypatch.setattr(U.Builder, "records_of", records_of)
+    return U.build(p, only=list(data), log=lambda m: None)
+
+
+def test_failed_or_shrunken_source_keeps_last_good_rows_and_is_marked_stale(tmp_path, monkeypatch):
+    """Policy 31 Dec: a source that fails to load or loses its rows keeps yesterday's rows, marked stale (a failed
+    source used to leave the night green, and a vanished small source slipped under the publish guard's 50 floor)."""
+    p = tmp_path / "u.sqlite"
+    sc = [record("sc", f"s{i}", "statement", "conjecture", title=f"Conj {i}", text="t") for i in range(6)]
+    md = [record("md", f"m{i}", "statement", "conjecture", title=f"Memo {i}", text="t") for i in range(4)]
+    first = _build_with(monkeypatch, p, {"sc": sc, "md": md})
+    assert first["stale"] == []
+    second = _build_with(monkeypatch, p, {"sc": RuntimeError("disk gone"), "md": []})
+    assert {r["source"] for r in second["stale"]} == {"sc", "md"}
+    by = {r["source"]: r for r in second["stale"]}
+    assert "disk gone" in by["sc"]["error"] and "shrank 4 -> 0" in by["md"]["error"] and not by["sc"]["expired"]
+    assert U.stale_sources(p).keys() == {"sc", "md"}
+    db = sqlite3.connect(p)
+    assert dict(db.execute("SELECT source, count(*) FROM records WHERE source IN ('sc','md') GROUP BY source")) == {"sc": 6, "md": 4}
+    db.close()
+    third = _build_with(monkeypatch, p, {"sc": sc, "md": md})  # recovered: marks cleared
+    assert third["stale"] == [] and U.stale_sources(p) == {}
+
+
+def test_intended_shrink_is_allowed_and_old_staleness_escalates(tmp_path, monkeypatch):
+    p = tmp_path / "u.sqlite"
+    md = [record("md", f"m{i}", "statement", "conjecture", title=f"Memo {i}", text="t") for i in range(4)]
+    _build_with(monkeypatch, p, {"md": md})
+    monkeypatch.setattr(U.Builder, "records_of", lambda self, name: [])
+    out = U.build(p, only=["md"], log=lambda m: None, allow={"md"})
+    assert out["stale"] == []
+    _build_with(monkeypatch, p, {"md": md})
+    db = sqlite3.connect(p)
+    old = time.strftime("%Y-%m-%d %H:%M", time.localtime(time.time() - 4 * 86400))
+    db.execute("INSERT OR REPLACE INTO meta VALUES('stale:md', ?)", (json.dumps(dict(since=old, last_ok=old, error="x")),))
+    db.commit()
+    rep = U.stale_report(db, {"md"})
+    db.close()
+    assert rep[0]["expired"] is True and rep[0]["days"] > 3
+
+
+def test_cli_build_exit_codes_partial_failed_allowed(tmp_path, monkeypatch, capsys):
+    p = tmp_path / "u.sqlite"
+    monkeypatch.setattr(U, "db_path", lambda: p)
+    sc = [record("sc", "s1", "statement", "conjecture", title="Conj", text="t")]
+    _build_with(monkeypatch, p, {"sc": sc})
+    monkeypatch.setattr(U.Builder, "records_of", lambda self, name: (_ for _ in ()).throw(OSError("boom")))
+    assert U.main(["--build", "--only", "sc"]) == U.PARTIAL_RC
+    assert "index: sources stale (last good rows kept): sc" in capsys.readouterr().err
+    assert U.main(["--build", "--only", "sc", "--allow-failed", "sc"]) == 0
+    db = sqlite3.connect(p)  # stale for 4 days now: a real failure
+    old = time.strftime("%Y-%m-%d %H:%M", time.localtime(time.time() - 4 * 86400))
+    db.execute("INSERT OR REPLACE INTO meta VALUES('stale:sc', ?)", (json.dumps(dict(since=old, last_ok=old, error="x")),))
+    db.commit()
+    db.close()
+    assert U.main(["--build", "--only", "sc"]) == 1
+    assert "index: sources failed: sc" in capsys.readouterr().err
+
+
+def test_papers_failure_is_logged(tmp_path, monkeypatch):
+    from principia import corpus
+
+    msgs: list[str] = []
+    b = U.Builder(tmp_path / "u.sqlite", log=msgs.append)
+    monkeypatch.setattr(corpus, "papers", lambda: (_ for _ in ()).throw(ValueError("bad index")))
+    assert b.papers()[0] == {}
+    assert any("corpus.papers() failed" in m and "bad index" in m for m in msgs) and b.warnings == ["corpus signals"]
+    b.close()

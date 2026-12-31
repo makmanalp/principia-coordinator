@@ -812,6 +812,9 @@ def _digest(recs):
 class Builder:
     def __init__(self, path, log=print):
         self.path = str(path)
+        self.log = log
+        self.warnings: list[str] = []
+        self.allow_shrink: set[str] = set()
         os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
         self.db = sqlite3.connect(self.path)
         self.db.execute("PRAGMA journal_mode=WAL")
@@ -847,7 +850,9 @@ class Builder:
             try:
                 p = corpus.papers()
                 prmax = corpus._CACHE.get("prmax") or 1.0
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                self.log(f"index: WARNING: corpus.papers() failed ({type(e).__name__}: {e}); papers lose their tier/PageRank signals")
+                self.warnings.append("corpus signals")
                 p, prmax = {}, 1.0
             self._papers = (p, prmax)
         return self._papers
@@ -1049,6 +1054,20 @@ class Builder:
                 recs.extend(children.make(r, children.oam_pieces(unit)))
         return recs
 
+    def keep_stale(self, name, error):
+        """A source that failed or shrank keeps its last good rows; the marker (since, last_ok, error) lives in meta and
+        feeds the build summary, the snapshot manifest and the escalation after STALE_LIMIT_DAYS."""
+        row = self.db.execute("SELECT built, n FROM srcsig WHERE source=?", (name,)).fetchone()
+        old = self.db.execute("SELECT v FROM meta WHERE k=?", ("stale:" + name,)).fetchone()
+        since = json.loads(old[0])["since"] if old else time.strftime("%Y-%m-%d %H:%M")
+        mark = dict(since=since, last_ok=row[0] if row else None, error=error[:300])
+        self.db.execute("INSERT OR REPLACE INTO meta VALUES(?,?)", ("stale:" + name, json.dumps(mark)))
+        self.db.commit()
+        return dict(source=name, ok=False, stale=True, records=row[1] if row else 0, changed=False, error=error[:300])
+
+    def clear_stale(self, name):
+        self.db.execute("DELETE FROM meta WHERE k=?", ("stale:" + name,))
+
     def sync_source(self, name, force=False):
         t0 = time.time()
         if name == "work":
@@ -1059,7 +1078,13 @@ class Builder:
             recs = self.records_of(name)
         except Exception as e:  # noqa: BLE001  one source never sinks the build
             self.log(f"index: {name}: records() failed: {type(e).__name__}: {e}")
-            return dict(source=name, ok=False, records=0, changed=False)
+            return self.keep_stale(name, f"{type(e).__name__}: {e}")
+        was = self.db.execute("SELECT n FROM srcsig WHERE source=?", (name,)).fetchone()
+        if was and was[0] > 0 and name not in self.allow_shrink and len(recs) < VANISH_FRAC * was[0]:
+            msg = f"shrank {was[0]} -> {len(recs)} records (kept the last good rows; --allow-failed {name} if intended)"
+            self.log(f"index: {name}: {msg}")
+            return self.keep_stale(name, msg)
+        self.clear_stale(name)
         sig = _digest(recs) + ":" + self._extra_sig(name)
         old = self.db.execute("SELECT sig FROM srcsig WHERE source=?", (name,)).fetchone()
         nb = 0
@@ -1487,7 +1512,42 @@ def finish_links(db, log=print):
     return st
 
 
-def build(path=None, only=None, force=False, log=print):
+VANISH_FRAC = 0.5  # a synced source that keeps under this share of its previous records is stale, not replaced (the
+#                    publish guard only objects above 10% and 50 records, so small sources need this one)
+STALE_LIMIT_DAYS = 3.0  # a source stale longer than this is a real failure
+PARTIAL_RC = 5  # `--build` exit code: finished, but some source is stale (chores: partial); 1 = a real failure
+
+
+def stale_report(db, synced, now=None, limit_days=STALE_LIMIT_DAYS):
+    """[{source, since, last_ok, error, days, expired}] for the synced sources that are stale in the index."""
+    now = now or time.time()
+    out = []
+    for k, v in db.execute("SELECT k, v FROM meta WHERE k LIKE 'stale:%'"):
+        name = k.split(":", 1)[1]
+        if name not in synced:
+            continue
+        m = json.loads(v)
+        try:
+            days = (now - time.mktime(time.strptime(m["since"], "%Y-%m-%d %H:%M"))) / 86400
+        except (ValueError, KeyError):
+            days = 0.0
+        out.append(dict(source=name, **m, days=round(days, 2), expired=days > limit_days))
+    return sorted(out, key=lambda r: r["source"])
+
+
+def stale_sources(path):
+    """{source: {since, last_ok, error}} as recorded in the index at `path` (for the snapshot manifest)."""
+    try:
+        db = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            return {k.split(":", 1)[1]: json.loads(v) for k, v in db.execute("SELECT k, v FROM meta WHERE k LIKE 'stale:%'")}
+        finally:
+            db.close()
+    except sqlite3.Error:
+        return {}
+
+
+def build(path=None, only=None, force=False, log=print, allow=()):
     """Refresh the unified index (incremental per source / per file). Returns a summary dict."""
     import fcntl
     t0 = time.time()
@@ -1497,6 +1557,7 @@ def build(path=None, only=None, force=False, log=print):
         fcntl.flock(lf, fcntl.LOCK_EX)
         b = Builder(path, log)
         res = []
+        b.allow_shrink = set(allow or ())
         with parsememo.active(str(path) + ".memo", prune=not only):  # parsed statements of unchanged docs (#553)
             for name in (only or (LOCAL_SOURCES + INTERNAL)):
                 r = b.sync_source(name, force)
@@ -1521,6 +1582,10 @@ def build(path=None, only=None, force=False, log=print):
     db.close()
     out = dict(sources=res, dedupe=dd, links=lk, seconds=round(time.time() - t0, 1), path=str(path),
                mb=round(path.stat().st_size / 1e6, 1))
+    _db = sqlite3.connect(str(path))
+    out["stale"] = stale_report(_db, {r["source"] for r in res})
+    _db.close()
+    out["warnings"] = list(b.warnings)
     log(f"index: {path}: {out['mb']} MB, {out['seconds']}s; same_as groups {dd['groups']} ({dd['records']} records, "
         f"{dd['weak']} by title+year only)")
     log("index: links " + ", ".join(f"{k} {v['total']}" + (f" ({v['dangling']} dangling)" if v["dangling"] else "") for k, v in lk.items()))
@@ -2334,6 +2399,8 @@ def main(argv=None):
     ap.add_argument("--parts", action="store_true", help="also build the partitioned per-population tables (implies --rebuild; "
                     "searched with PRINCIPIA_INDEX=v2, see docs/LIT-SEARCH.md)")
     ap.add_argument("--only", metavar="A,B", help="only these sources (corpus,stacks,aac,fc,oam,sc,md,atlas,ccc,pa,reservoir,github,notes,work)")
+    ap.add_argument("--allow-failed", metavar="A,B", help="with --build: sources whose failure or emptying is known "
+                    "(an outage, a retired source); anything else failing makes --build exit 1")
     ap.add_argument("--stats", action="store_true", help="record counts by source/kind, chunks, same_as groups (default)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--export-public", metavar="OUT.jsonl.gz", help="write the public snapshot (principia/unified_export.py)")
@@ -2359,12 +2426,26 @@ def main(argv=None):
     if not (a.build or a.rebuild) and not available(p):
         from principia import unified_export
         unified_export.ensure()  # a fresh clone: the public snapshot first (#282)
+    rc = 0
     if a.build or a.rebuild or not available(p):
-        build(p, _csv(a.only) or None, force=a.rebuild, log=lambda m: print(m, file=sys.stderr))
+        allowed = set(_csv(a.allow_failed))
+        built = build(p, _csv(a.only) or None, force=a.rebuild, allow=allowed,
+                      log=lambda m: print(m, file=sys.stderr))
+        stale = [r for r in built["stale"] if r["source"] not in allowed]
+        late = [r for r in stale if r["expired"]]
+        if stale:
+            print("index: sources stale (last good rows kept): " + "; ".join(
+                f"{r['source']} (since {r['since']}, last ok {r['last_ok']}: {r['error']})" for r in stale), file=sys.stderr)
+        if late:
+            print(f"index: sources failed: {', '.join(r['source'] for r in late)} (stale for over {STALE_LIMIT_DAYS:g} days)",
+                  file=sys.stderr)
+        if built["warnings"]:
+            print(f"index: warnings: {', '.join(built['warnings'])}", file=sys.stderr)
+        rc = 1 if late else PARTIAL_RC if stale else 0
     st = stats(p)
     if a.json:
         print(json.dumps(st, ensure_ascii=False))
-        return 0
+        return rc
     print(f"unified index {p}: {st['records']} records, {st['chunks']} body chunks, {st['mb']} MB, built {st['built'] or 'never locally'}")
     from principia import unified_export
     if unified_export.info_line(p):
@@ -2376,7 +2457,7 @@ def main(argv=None):
         agg.setdefault(r["source"], []).append(f"{r['kind']}/{r['subkind']} {r['n']}")
     for s, parts in agg.items():
         print(f"  {s:10s} " + ", ".join(parts))
-    return 0
+    return rc
 
 
 _tune()

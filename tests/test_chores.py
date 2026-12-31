@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -236,7 +237,7 @@ def test_partial_output_is_not_ok(rig: Rig) -> None:
     r = rig.run("--only", "github")
     rec = rig.state()["cycle"]["steps"]["github"]
     assert rec["status"] == "partial" and "stopped early" in rec["detail"]
-    assert r.code == 1
+    assert r.code == chores.PARTIAL_RC  # distinct from 1 (failed), 3 (disk), 4 (locked)
     assert "github" not in rig.state()["last_ok"]
 
 
@@ -374,3 +375,132 @@ def test_parsers() -> None:
         )["regressed"]
         == 1
     )
+
+
+def test_resume_after_from_run_continues_at_the_failed_step(rig: Rig) -> None:
+    """30 Dec: `--from index` then `--resume` restarted at notes (steps never run in the cycle counted as pending)."""
+    rig.modes["eval"] = "fail"
+    r = rig.run("--from", "index", "--skip", "site")
+    assert r.code == 1
+    assert rig.ran() == ["index", "eval"]
+    rig.modes["eval"] = "ok"
+    rig.order.unlink()
+    r = rig.run("--resume", "--skip", "site")
+    assert r.code == 0
+    assert rig.ran() == ["eval", "publish", "graph", "prior"]
+
+
+def test_from_carries_over_done_steps_and_blocked_publish_exits_nonzero(
+    rig: Rig,
+) -> None:
+    """30 Dec: `--from eval` opened a cycle with index not done: eval/publish silently blocked, exit 0."""
+    rig.run("--only", "index")
+    rig.order.unlink()
+    r = rig.run("--from", "eval", "--skip", "site")
+    assert r.code == 0
+    assert rig.ran() == ["eval", "publish", "graph", "prior"]
+    carried = rig.state()["cycle"]["steps"]["index"]
+    assert carried["carried"] is True and carried["status"] == "ok"
+
+
+def test_from_does_not_carry_what_a_publish_already_shipped(
+    rig: Rig, capsys: pytest.CaptureFixture[str]
+) -> None:
+    rig.run("--only", "index,eval,publish")
+    rig.order.unlink()
+    r = rig.run("--from", "eval")
+    assert r.code == 1
+    assert "publish" not in rig.ran() and "eval" not in rig.ran()
+    assert "eval blocked: index not done" in capsys.readouterr().err
+    summ = (rig.dir / r.run_id / "SUMMARY.md").read_text()
+    assert "publish blocked" in summ and "index not done" in summ
+    assert rig.state()["cycle"]["steps"]["publish"]["status"] == "blocked"
+
+
+def test_step_timeout_fails_with_timeout_in_summary(
+    rig: Rig, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A hung step (a network read that never returns) used to hang the night and its lock."""
+
+    def cmds(ctx: chores.Ctx) -> list[list[str]]:
+        return [[sys.executable, "-c", "import time; time.sleep(60)"]]
+
+    rig.steps["notes"] = chores.Step("notes", "notes", cmds)
+    t0 = time.time()
+    r = rig.run("--only", "notes", "--timeout", "notes=0.02")  # 1.2 s
+    assert time.time() - t0 < 30 and r.code == 1
+    rec = rig.state()["cycle"]["steps"]["notes"]
+    assert rec["status"] == "failed" and rec["timeout"] is True
+    assert "timeout" in (rig.dir / r.run_id / "SUMMARY.md").read_text()
+    assert "timeout" in capsys.readouterr().err
+    assert rig.sleeps == []  # not retried as a network failure
+
+
+def test_timeout_defaults_and_override() -> None:
+    steps = chores.default_steps()
+    opts = chores.build_parser().parse_args(
+        ["--timeout", "publish=90", "--timeout", "5"]
+    )
+    assert chores.timeout_for(steps["publish"], opts) == 90 * 60
+    assert chores.timeout_for(steps["index"], opts) == 300
+    base = chores.build_parser().parse_args([])
+    assert chores.timeout_for(steps["index"], base) == 1800
+    assert chores.timeout_for(steps["publish"], base) == 3600
+    assert chores.timeout_for(steps["library"], base) > 3600
+    zero = chores.build_parser().parse_args(["--timeout", "index=0"])
+    assert chores.timeout_for(steps["index"], zero) is None
+
+
+def test_index_failure_names_the_source() -> None:
+    out = "index: sources stale (last good rows kept): erd (since x)\nindex: sources failed: erd (stale over 3 days)\n"
+    why = chores.fail_index(out)
+    assert why and "stale (last good rows kept): erd" in why and "failed: erd" in why
+    assert chores.fail_index("unified index x: 5 records") is None
+
+
+def _index_step(code: int, line: str) -> chores.Step:
+    def cmds(ctx: chores.Ctx) -> list[list[str]]:
+        script = f"import sys; print({line!r}, file=sys.stderr); sys.exit({code})"
+        return [
+            [sys.executable, "-c", script],
+            [sys.executable, "-c", "print('stats ran')"],
+        ]
+
+    return chores.Step("index", "index", cmds, fail_why=chores.fail_index, partial_rc=5)
+
+
+def test_stale_source_makes_index_partial_and_the_run_goes_on(rig: Rig) -> None:
+    """Policy 31 Dec: one source that failed keeps its last good rows; eval and publish still run; exit PARTIAL_RC."""
+    rig.steps["index"] = _index_step(
+        5, "index: sources stale (last good rows kept): erd (boom)"
+    )
+    r = rig.run()
+    assert r.code == chores.PARTIAL_RC, r.summary
+    cyc = rig.state()["cycle"]["steps"]
+    assert cyc["index"]["status"] == "partial" and "erd" in cyc["index"]["detail"]
+    assert cyc["eval"]["status"] == "ok" and cyc["publish"]["status"] == "ok"
+    assert "erd" in (rig.dir / r.run_id / "SUMMARY.md").read_text()
+
+
+def test_expired_stale_source_is_a_failure_that_blocks_publish(rig: Rig) -> None:
+    rig.steps["index"] = _index_step(
+        1, "index: sources failed: erd (stale for over 3 days)"
+    )
+    r = rig.run("--keep-going")
+    assert r.code == 1
+    cyc = rig.state()["cycle"]["steps"]
+    assert cyc["index"]["status"] == "failed" and "erd" in cyc["index"]["detail"]
+    assert cyc["publish"]["status"] == "blocked"
+
+
+def test_fetch_step_timeout_is_partial_not_fatal(rig: Rig) -> None:
+    def cmds(ctx: chores.Ctx) -> list[list[str]]:
+        return [[sys.executable, "-c", "import time; time.sleep(60)"]]
+
+    rig.steps["library"] = chores.Step("library", "library", cmds, timeout_partial=True)
+    r = rig.run("--only", "library,index", "--timeout", "library=0.02")
+    cyc = rig.state()["cycle"]["steps"]
+    assert (
+        cyc["library"]["status"] == "partial" and "timeout" in cyc["library"]["detail"]
+    )
+    assert cyc["index"]["status"] == "ok" and r.code == chores.PARTIAL_RC

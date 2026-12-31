@@ -376,11 +376,22 @@ def test_check_shrink_names_source_and_honours_floor_and_allow() -> None:
     # the 30 Dec trial export: github 5376 -> 904
     bad = R.check_shrink(_srcs(github=904, tiny=0, arxiv=950), old)
     assert "github 5376 -> 904" in bad and "--allow-shrink github" in bad
-    assert "tiny" not in bad and "arxiv" not in bad  # floor / under 10%
-    assert R.check_shrink(_srcs(github=904, tiny=0, arxiv=950), old, ["github"]) == ""
+    assert "arxiv" not in bad  # under 10%
+    assert (
+        "tiny 40 -> 0 (vanished)" in bad
+    )  # a whole source gone is caught below the floor too (31 Dec)
+    assert (
+        R.check_shrink(_srcs(github=904, tiny=1, arxiv=950), old).count("tiny") == 0
+    )  # partial small drop: floor
+    assert (
+        R.check_shrink(_srcs(github=904, tiny=0, arxiv=950), old, ["github", "tiny"])
+        == ""
+    )
     assert R.check_shrink(_srcs(github=904), old, ["all"]) == ""
     assert "arxiv 1000 -> 0" in R.check_shrink(_srcs(github=5376), old)  # vanished
-    assert R.check_shrink(_srcs(github=6000, arxiv=1000), old) == ""  # growth fine
+    assert (
+        R.check_shrink(_srcs(github=6000, arxiv=1000, tiny=40), old) == ""
+    )  # growth fine
     assert R.check_shrink(_srcs(github=1), None) == ""  # first release
 
 
@@ -404,3 +415,44 @@ def test_publish_refuses_shrink_and_uploads_with_allow(
         allow_shrink=["github"],
     )
     assert code == 0 and gh.calls
+
+
+def _fetcher(code: int, body: str = "{}"):
+    def fetch(url: str, dest: Path) -> int:
+        if code == 200:
+            dest.write_text(body)
+        return code
+
+    return fetch
+
+
+def test_old_manifest_fetch_only_404_is_first_publish(tmp_path: Path) -> None:
+    dest = tmp_path / "old.manifest.json"
+    assert R.fetch_old_manifest("o/r", dest, fetch=_fetcher(200))[0] == 0
+    assert dest.is_file()
+    code, line = R.fetch_old_manifest("o/r", dest, fetch=_fetcher(404))
+    assert code == 0 and "first publish" in line and not dest.exists()
+
+
+@pytest.mark.parametrize("status", [0, 500, 502, 503, 403])
+def test_old_manifest_fetch_failure_refuses(tmp_path: Path, status: int) -> None:
+    """Regression (31 Dec): a timeout / DNS / 5xx used to count as 'first publish' and switch the shrink guard off."""
+    dest = tmp_path / "old.manifest.json"
+    dest.write_text("stale")
+    code, line = R.fetch_old_manifest("o/r", dest, fetch=_fetcher(status))
+    assert code == 1 and "refused" in line and "nothing was uploaded" in line
+    assert not dest.exists()
+
+
+def test_shrink_catches_vanished_small_source() -> None:
+    old = {
+        "sources": {
+            "erd": {"records": 32},
+            "fm": {"records": 6},
+            "corpus": {"records": 1000},
+        }
+    }
+    new = {"sources": {"corpus": {"records": 1000}}}
+    why = R.check_shrink(new, old)
+    assert "erd 32 -> 0" in why and "fm 6 -> 0" in why
+    assert R.check_shrink(new, old, ["erd", "fm"]) == ""

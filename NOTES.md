@@ -1280,3 +1280,6 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-30 · Pistachio411 (exploration) · none · done ($0.36) · 8 Acta PDFs added from IMPAN; 11 old-volume ones redirect to matwbn.icm.edu.pl, not fetched
 - 2026-12-30 · Pistachio411 (exploration) · none · done ($0.61) · 19 Acta papers now in library (8 IMPAN, 11 via IMPAN redirect to matwbn; 5 scans)
 - 2026-12-30 · Strudel413 (exploration) · none · done ($0.32) · 57 judged: 0 same, 0 special, related 31, false 26; nothing posted
+- 2026-12-31 · Baklava416 (exploration) · none · done ($2.36) · re-judged 57 prior-sweep pairs on full text: 2 special, 25 related, 29 false, 1 unjudged; +1 same (anton vs Duran, already flagged); digest posted agent general 2b27f6fc
+- 2026-12-31 · Tiramisu419 (exploration) · none · done ($2.10) · density-lower-bounds dossier + Banthia library summary; strongest Lean-for-target-1 now Banthia 2^-54604 (28 Dec, author comparator), beats Hart 2^-114841 (paper)
+- 2026-12-31 · Cannoli420 (lean) · none · landed ($1.81) · HartWindowDensityTransfer.lean landed (check e67305de), alfredrossi draft with L parameterized; note n-e96afd7812; no part (proposal cap)

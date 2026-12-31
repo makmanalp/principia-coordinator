@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -95,6 +96,9 @@ def _python(root: pathlib.Path) -> str:
 
 
 def run_tests(root: pathlib.Path) -> tuple[bool, str]:
+    # The site tests skip themselves without node, and pytest exits 0 then: a gate that tested nothing. Refuse instead.
+    if shutil.which("node") is None:
+        return False, "node is not installed, so the site tests would be skipped; install node to deploy"
     r = subprocess.run(
         [_python(root), "-m", "pytest", "-q", "-p", "no:cacheprovider", *TEST_FILES],
         cwd=root,
@@ -102,6 +106,8 @@ def run_tests(root: pathlib.Path) -> tuple[bool, str]:
         text=True,
     )
     tail = (r.stdout.strip().splitlines() or [r.stderr.strip()[-200:]])[-1]
+    if r.returncode == 0 and re.search(r"\b\d+ skipped\b", tail):
+        return False, f"site tests were skipped, not run ({tail})"
     return r.returncode == 0, tail
 
 

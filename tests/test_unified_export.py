@@ -524,3 +524,18 @@ def test_import_tolerates_a_source_this_client_does_not_know(env):
         assert ix.search("quasiperiodic tilings", 3)[0]["id"] == "zzfuture:X1"
     finally:
         ix.close()
+
+
+def test_manifest_marks_stale_sources_and_chores_reports_them_partial(env, tmp_path):
+    """Policy 31 Dec: a source that failed keeps its last good rows; the snapshot says so (source, last ok, error)."""
+    from principia import chores
+
+    db = sqlite3.connect(env["db"])
+    db.execute("INSERT OR REPLACE INTO meta VALUES('stale:stacks', ?)",
+               (json.dumps(dict(since="2026-12-30 02:00", last_ok="2026-12-29 02:00", error="OSError: boom")),))
+    db.commit()
+    db.close()
+    man = X.export(tmp_path / "s.jsonl.gz", env["db"], log=lambda m: None)
+    assert man["stale"]["stacks"]["error"] == "OSError: boom" and man["stale"]["stacks"]["last_ok"] == "2026-12-29 02:00"
+    why = chores.partial_publish("snapshot v: 5 records\nstale sources in this snapshot (last good rows kept): stacks\n")
+    assert why and "stacks" in why

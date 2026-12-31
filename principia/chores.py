@@ -22,6 +22,7 @@ import json
 import os
 import re
 import shlex
+import signal
 import subprocess
 import sys
 import time
@@ -49,6 +50,7 @@ OK_STATES = (
     "accepted",
     "unchanged",
 )  # a step in one of these is done for this cycle
+PARTIAL_RC = 5  # chores exit code: everything that could run did, but a step is partial (1 = failed, 3 = disk, 4 = locked)
 CMD_MARK = "$ "
 STATE_VERSION = 1
 KEEP_RUNS = 20
@@ -62,8 +64,8 @@ NETWORK_RX = re.compile(
 )
 
 Runner = Callable[
-    [list[str], Path, Path], int
-]  # (argv, cwd, logfile) -> exit code; appends to logfile
+    ..., int
+]  # (argv, cwd, logfile[, timeout seconds]) -> exit code; appends to logfile; TIMEOUT_RC when it had to kill
 
 
 # ---------------------------------------------------------------- the steps
@@ -101,6 +103,18 @@ class Step:
         None
     )  # a reason not to run (nothing to do)
     retry_network: bool = True
+    partial_rc: int | None = (
+        None  # this exit code means "finished, but part of it failed": partial, not failed
+    )
+    timeout_partial: bool = (
+        False  # a timeout loses only part of the step (one source): partial, not failed
+    )
+    timeout_s: float = (
+        1800.0  # a step still running after this is killed and fails ("timeout")
+    )
+    fail_why: Callable[[str], str | None] = lambda out: (
+        None
+    )  # exit != 0: a line of the output that names the cause -> detail
 
 
 def _num(rx: str, out: str, grp: int = 1) -> int | None:
@@ -150,6 +164,12 @@ def parse_library(out: str) -> dict[str, Any]:
     if m.group(3):
         d["failed_sources"] = m.group(3).strip()
     return d
+
+
+def fail_index(out: str) -> str | None:
+    """The build exits 1 and prints which sources failed to load or lost their records (principia/unified.py)."""
+    found = re.findall(r"^index: (sources (?:stale|failed)\b.+)$", out, re.M)
+    return "; ".join(found) or None
 
 
 def partial_library(out: str) -> str | None:
@@ -230,6 +250,9 @@ def partial_publish(out: str) -> str | None:
         "hf upload did not finish" in out
     ):  # the script goes on after a Hugging Face failure and exits 0
         return "GitHub release done, Hugging Face upload did not finish"
+    m = re.search(r"^stale sources in this snapshot[^:]*: (.+)$", out, re.M)
+    if m:
+        return f"stale source(s) in the snapshot: {m.group(1).strip()}"
     return None
 
 
@@ -357,7 +380,41 @@ def _cmds_prior(ctx: Ctx) -> list[list[str]]:
     ]
 
 
+# seconds a step may run before it is killed and fails with "timeout" (override: --timeout STEP=MINUTES)
+STEP_TIMEOUT_S = {
+    "notes": 7200.0,
+    "papers": 7200.0,
+    "library": 10800.0,
+    "github": 7200.0,
+    "index": 1800.0,
+    "eval": 1800.0,
+    "publish": 3600.0,
+    "site": 1800.0,
+    "graph": 1800.0,
+    "prior": 14400.0,
+}
+
+
+def timeout_for(step: Step, opts: argparse.Namespace | None) -> float | None:
+    """--timeout STEP=MIN (or a bare MIN for every step) beats the default; 0 means no limit."""
+    secs = STEP_TIMEOUT_S.get(step.name, step.timeout_s)
+    specs = [spec.rpartition("=") for spec in getattr(opts, "timeout", None) or []]
+    for name, _, val in sorted(
+        specs, key=lambda t: t[0] != ""
+    ):  # a bare number first, a named step beats it
+        if name in ("", step.name):
+            secs = float(val) * 60
+    return secs or None
+
+
 def default_steps() -> dict[str, Step]:
+    steps = _default_steps()
+    for name in ("notes", "papers", "library", "github"):
+        steps[name].timeout_partial = True  # one slow source must not lose the night
+    return steps
+
+
+def _default_steps() -> dict[str, Step]:
     return {
         s.name: s
         for s in (
@@ -387,7 +444,14 @@ def default_steps() -> dict[str, Step]:
                 parse_github,
                 partial_github,
             ),
-            Step("index", "unified index build + stats", _cmds_index, parse_index),
+            Step(
+                "index",
+                "unified index build + stats (fails when a source fails to load or vanishes)",
+                _cmds_index,
+                parse_index,
+                fail_why=fail_index,
+                partial_rc=5,  # unified.PARTIAL_RC: a source is stale, the rest is built
+            ),
             Step(
                 "eval",
                 "eval gate (no row may drop vs the baseline)",
@@ -509,22 +573,48 @@ def acquire_lock(d: Path) -> Path:
 
 
 # ---------------------------------------------------------------- running a step
-def run_subprocess(argv: list[str], cwd: Path, logfile: Path) -> int:
+TIMEOUT_RC = 124  # as timeout(1)
+TIMEOUT_MARK = "[chores] timeout after "
+
+
+def run_subprocess(
+    argv: list[str], cwd: Path, logfile: Path, timeout: float | None = None
+) -> int:
     with open(logfile, "ab") as fh:
         line = f"{CMD_MARK}{shlex.join(argv)}".replace("\n", " ")
         fh.write(f"\n{line}\n".encode())
         fh.flush()
         try:
-            return subprocess.run(
+            proc = subprocess.Popen(
                 argv,
                 cwd=cwd,
                 stdout=fh,
                 stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,
-            ).returncode
+                start_new_session=True,  # so a timeout can stop the step's children too
+            )
         except OSError as e:
             fh.write(f"cannot start: {e}\n".encode())
             return 127
+        try:
+            return proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                proc.kill()
+            proc.wait()
+            fh.write(f"\n{TIMEOUT_MARK}{fmt_secs(timeout or 0)}\n".encode())
+            return TIMEOUT_RC
+
+
+def _raw_since(logfile: Path, offset: int) -> str:
+    try:
+        with open(logfile, "rb") as fh:
+            fh.seek(offset)
+            return fh.read().decode("utf-8", "replace")
+    except OSError:
+        return ""
 
 
 def _tail_since(logfile: Path, offset: int) -> str:
@@ -553,13 +643,32 @@ def execute(
         rec["attempts"] += 1
         offset = logfile.stat().st_size if logfile.exists() else 0
         rc = 0
+        limit = timeout_for(step, ctx.opts)
+        started = time.time()
+        saw_partial = False
         for argv in step.commands(ctx):
-            rc = runner(argv, ctx.root, logfile)
-            if rc != 0:
+            left = None if limit is None else max(1.0, limit - (time.time() - started))
+            rc = (
+                runner(argv, ctx.root, logfile, left)
+                if left
+                else runner(argv, ctx.root, logfile)
+            )
+            if rc != 0 and rc == step.partial_rc:
+                saw_partial, rc = True, 0  # go on (the stats line); partial at the end
+            elif rc != 0:
                 break
         out = _tail_since(logfile, offset)
         rec["rc"] = rc
-        if rc != 0 and step.retry_network and NETWORK_RX.search(out):
+        if rc == TIMEOUT_RC and TIMEOUT_MARK in _raw_since(logfile, offset):
+            rec["status"], rec["timeout"] = (
+                "partial" if step.timeout_partial else "failed",
+                True,
+            )
+            rec["detail"] = (
+                f"timeout after {fmt_secs(limit or 0)} (--timeout {step.name}=MINUTES to change)"
+            )
+            print(f"chores: {step.name}: {rec['detail']}", file=sys.stderr)
+        elif rc != 0 and step.retry_network and NETWORK_RX.search(out):
             if waits:
                 w = waits.pop(0)
                 with open(logfile, "a") as fh:
@@ -571,9 +680,12 @@ def execute(
             rec["status"], rec["network"] = "failed", True
         elif rc != 0:
             rec["status"] = "failed"
+            why = step.fail_why(out)
+            if why:
+                rec["detail"] = why
         else:
-            why = step.partial(out)
-            rec["status"] = "partial" if why else "ok"
+            why = step.partial(out) or (step.fail_why(out) if saw_partial else None)
+            rec["status"] = "partial" if why or saw_partial else "ok"
             if why:
                 rec["detail"] = why
         break
@@ -613,11 +725,11 @@ def decide(
     started = frm is None
     done = cycle["steps"]
     plan: list[tuple[str, str, str]] = []
-    will_ok: set[str] = (
-        {n for n, r in done.items() if r.get("status") in OK_STATES}
-        if opts.resume
-        else set()
-    )
+    will_ok: set[str] = {
+        n
+        for n, r in done.items()
+        if r.get("status") in OK_STATES and (opts.resume or r.get("carried"))
+    }
     for name in STEP_NAMES:
         step = steps[name]
         if name == frm:
@@ -702,6 +814,35 @@ def _new_cycle() -> dict[str, Any]:
     }
 
 
+def carry_over(
+    state: dict[str, Any], prev: dict[str, Any] | None, frm: str
+) -> dict[str, dict[str, Any]]:
+    """Steps before `--from frm` that count as done in the new cycle (so later steps are not blocked by them).
+
+    A step before frm is carried when its last ok (in the previous cycle, else `last_ok`) is newer than the last
+    publish: its result is real and not yet in a release. Nothing is carried that a publish has already shipped.
+    """
+    pub = (state.get("last_ok") or {}).get("publish") or ""
+    psteps = (prev or {}).get("steps") or {}
+    published = (psteps.get("publish") or {}).get("status") == "ok"
+    out: dict[str, dict[str, Any]] = {}
+    for name in STEP_NAMES[: STEP_NAMES.index(frm)]:
+        rec = psteps.get(name) or {}
+        ended = ""
+        if rec.get("status") in OK_STATES and not published:
+            ended = rec.get("ended") or now_iso()
+        ended = ended or (state.get("last_ok") or {}).get(name) or ""
+        if ended and ended > pub:
+            out[name] = {
+                "status": "ok",
+                "detail": "carried over (--from)",
+                "ended": ended,
+                "carried": True,
+                "counts": {},
+            }
+    return out
+
+
 def run_chores(
     opts: argparse.Namespace,
     steps: dict[str, Step] | None = None,
@@ -727,6 +868,7 @@ def run_chores(
     if warn:
         say(f"chores: {warn}")
     cycle = state.get("cycle")
+    prev_cycle = cycle
     if not (opts.resume or opts.redo_l) or not cycle or not _cycle_open(cycle):
         if opts.resume and cycle and not _cycle_open(cycle):
             say("chores: the last cycle finished; starting a new one")
@@ -734,8 +876,15 @@ def run_chores(
             say("chores: no cycle to resume; starting a new one")
         cycle = _new_cycle()
         opts.resume = False
+        cycle["from"] = opts.from_step
+        cycle["only"] = list(opts.only_l)
+        if opts.from_step:
+            cycle["steps"].update(carry_over(state, prev_cycle, opts.from_step))
     else:
         opts.resume = True  # --redo alone continues the open cycle too
+        # a resumed cycle keeps the scope it was opened with, unless this call names its own
+        opts.from_step = opts.from_step or cycle.get("from")
+        opts.only_l = opts.only_l or list(cycle.get("only") or [])
     run_id = dt.datetime.now().strftime("%Y%m%dT%H%M%S")
     res.run_id = run_id
     ctx = Ctx(root=root, rundir=d / run_id, state=state, opts=opts)
@@ -757,6 +906,10 @@ def run_chores(
             + "; ".join(f"{n}: {w}" for n, _, w in plan[:3])
             + " ...)"
         )
+        blocked = [f"{n}: {w}" for n, a, w in plan if w.startswith("blocked:")]
+        if blocked:
+            print("chores: " + "; ".join(blocked), file=sys.stderr)
+            res.code = 1
         return res
     low = _disk_ok(root)
     if low:
@@ -778,6 +931,12 @@ def run_chores(
         for name, act, why in plan:
             step = steps[name]
             if act == "skip":
+                if why.startswith("blocked:"):
+                    reason = why.removeprefix("blocked: ")
+                    cycle["steps"][name] = {"status": "blocked", "detail": reason}
+                    say(f"{name} blocked: {reason}")
+                    print(f"chores: {name} blocked: {reason}", file=sys.stderr)
+                    continue
                 if why.startswith("site/ unchanged"):
                     cycle["steps"][name] = {
                         "status": "unchanged",
@@ -803,6 +962,9 @@ def run_chores(
                     "detail": f"{', '.join(bad)} failed",
                 }
                 say(f"{name} blocked: {', '.join(bad)} failed")
+                print(
+                    f"chores: {name} blocked: {', '.join(bad)} failed", file=sys.stderr
+                )
                 continue
             rec = execute(step, ctx, runner, sleep, opts.retries)
             if (
@@ -818,22 +980,28 @@ def run_chores(
             run["results"][name] = rec["status"]
             say(step_line(name, rec, d / run_id))
             save_state(d, state)
-            if rec["status"] in ("failed", "partial"):
+            if (
+                rec["status"] == "partial"
+            ):  # go as far as we can: later steps still run, the run exits PARTIAL_RC
+                print(
+                    f"chores: {name} PARTIAL: {rec.get('detail') or 'part of it failed'}",
+                    file=sys.stderr,
+                )
+            if rec["status"] == "failed":
                 failed_here.append(name)
-                if rec["status"] == "failed" and not opts.keep_going:
+                if not opts.keep_going:
                     stop = True
         run["ended"] = now_iso()
         state["runs"] = ([*state.get("runs", []), run])[-KEEP_RUNS:]
         save_state(d, state)
         res.summary = write_summary(d / run_id, state, cycle, run_id, plan, warn)
         say(res.summary.rstrip())
+        stat = [r.get("status") for r in cycle["steps"].values()]
         res.code = (
             1
-            if failed_here
-            or any(
-                r.get("status") in ("failed", "partial", "blocked")
-                for r in cycle["steps"].values()
-            )
+            if failed_here or "failed" in stat or "blocked" in stat
+            else PARTIAL_RC
+            if "partial" in stat
             else 0
         )
     finally:
@@ -889,6 +1057,8 @@ def step_line(name: str, rec: dict[str, Any], rundir: Path) -> str:
     if st.startswith("failed") or st == "partial":
         why = rec.get("detail") or f"exit {rec.get('rc')}"
         return f"{head}: {why}; see {rundir}/{name}.log"
+    if st == "blocked":
+        return f"{head}: {rec.get('detail') or 'a prerequisite is not done'}"
     return head + (": " + counts_text(name, rec) if counts_text(name, rec) else "")
 
 
@@ -1094,6 +1264,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="append",
         default=[],
         help='extra flags for a step, e.g. --arg library="--big"',
+    )
+    ap.add_argument(
+        "--timeout",
+        metavar="[STEP=]MINUTES",
+        action="append",
+        default=[],
+        help="kill a step that runs longer and fail it (repeatable; bare number = every step; 0 = no limit; "
+        "defaults: index/eval/site/graph 30m, publish 60m, network fetch steps 2-3h, prior 4h)",
     )
     ap.add_argument(
         "--retries",
