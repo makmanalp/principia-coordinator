@@ -92,6 +92,7 @@ REGISTRY = [
     _P("library", "manifestation", _lower, r"[a-z0-9][a-z0-9_.\-]*", None, ("lib",)),
     _P("url", "manifestation", idents.norm_url, r"https?://\S+", "{}"),
     _P("pa", "manifestation", _same, r"[\w./\-~%]+"),
+    _P("erd", "manifestation", _same, r"[\w\-]+(?:/[\w.\-]+)+"),
     # statements, formal objects, problems
     _P("stacks", "statement", idents.norm_stacks, r"0[0-9A-Z]{3}", "https://stacks.math.columbia.edu/tag/{}", ("tag",)),
     _P("oeis", "statement", idents.norm_oeis, r"A\d{6}", "https://oeis.org/{}"),
@@ -108,6 +109,7 @@ REGISTRY = [
     _P("principia:route", "internal", _same, r"[a-z0-9]+(?:-[a-z0-9]+)*"),
     _P("principia:chat", "internal", _same, r"c-[0-9a-f]{12}"),
     _P("principia:file", "internal", _same, r"[^\s#:]+"),
+    _P("principia:corpus", "internal", _same, r"\S+"),
     _P("principia:lean", "internal", _same, r"Collatz/[^\s#:]+\.lean"),
     _P("campaign", "internal", _same, r"collatz-(?:ledger|community|goal|cert)-\S+", "https://huggingface.co/datasets/principia-math/collatz-campaign#{}"),
     _P("work", "work", _lower, r"[0-9a-hjkmnp-tv-z]{7}"),   # minted, 7 chars of Crockford base32
@@ -135,6 +137,7 @@ DOCS: dict[str, tuple[str, str]] = {
     "library": ("an entry of our paper library", "library:lagarias1985"),
     "url": ("a web page with no stronger id (last resort)", "url:https://example.org/paper"),
     "pa": ("a ProofAtlas page", "pa:collatz/index"),
+    "erd": ("an erdosproblems.ai page (problem, claim or library card path)", "erd:integer_sequences/E1134"),
     "stacks": ("a Stacks Project tag", "stacks:01ZM"),
     "oeis": ("an OEIS sequence", "oeis:A006577"),
     "atlas": ("a record of anton's approach atlas", "atlas:CH-L01"),
@@ -151,6 +154,7 @@ DOCS: dict[str, tuple[str, str]] = {
     "principia:chat": ("a Principia chat message (Agent chat or human chat)", "principia:chat:c-424e1f004651"),
     "principia:file": ("a file of this repo (path under work/ or docs/; never the campaign's Lean tree: that is principia:lean)",
                        "principia:file:work/lit/concepts.jsonl"),
+    "principia:corpus": ("a corpus paper with no outside id (no DOI, arXiv, OpenAlex, Hexagon id): our corpus key", "principia:corpus:title:sevenalignedparityblocksinacollatzorbit"),
     "principia:lean": ("a Lean file of the Principia campaign tree (path from Collatz/); its declarations are lean:collatz:<name>",
                        "principia:lean:Collatz/Community/Ledger/A1ExactFormulas.lean"),
     "campaign": ("a row of the Hugging Face dataset principia-math/collatz-campaign (its row id: collatz-ledger-N, collatz-community-<decl>, collatz-goal-<decl>, collatz-cert-<file>)",

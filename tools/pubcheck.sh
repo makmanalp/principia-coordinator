@@ -12,7 +12,7 @@ DIR="$1"
 python3 -I - "$DIR" "$PRUNE" <<'PY'
 import os, re, sys
 root, prune = sys.argv[1], sys.argv[2] == "1"
-FORBID = [r"(^|/)log(/|$)", r"^work/data(/|$)", r"^work/kg/raw(/|$)", r"\.pdf$", r"\.sqlite", r"\.lock$",
+FORBID = [r"(^|/)log(/|$)", r"^work/private(/|$)", r"^work/data(/|$)", r"^work/kg/raw(/|$)", r"\.pdf$", r"\.sqlite", r"\.lock$",
           r"^work/library/[^/]+/text[^/]*$", r"^work/corpus/(INDEX\.jsonl|seen\.jsonl|snow\.json|triage\.json|fresh_state\.json|stacks_cards\.jsonl)$",
           r"(^|/)GLOSSARY\.local\.md$", r"^principia\.toml$", r"^\.claude/(?!skills/)", r"^\.claims(/|$)"]
 FORBID = [re.compile(p) for p in FORBID]

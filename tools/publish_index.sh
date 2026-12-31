@@ -23,6 +23,9 @@
 # The manifest records code_commit (public main's HEAD at publish time) so the message can name what to pull.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+# Under `./p chores` (PRINCIPIA_CHORES_STEP set) a partial outcome is also said as one CHORES-STATUS line
+# (principia/chores_status.py); the human lines stay as they are.
+chores_status() { if [ -n "${PRINCIPIA_CHORES_STEP:-}" ]; then printf 'CHORES-STATUS {"status": "partial", "detail": "%s"}\n' "$1"; fi; }
 # SHRINK GUARD (#593): refuses when a source lost more than 10% (and more than 50 records) vs index-latest's manifest;
 # --allow-shrink SOURCE (repeatable, or "all") says the drop is intended.
 OUTARG=""; ALLOW=()
@@ -32,7 +35,8 @@ while [ $# -gt 0 ]; do
     *) OUTARG="$1"; shift ;;
   esac
 done
-REPO="makmanalp/principia-coordinator"
+# Publishing identity (repo, HF dataset, site) lives in one table: principia/publish_config.py (env or principia.toml [publish]).
+REPO="$(cd "$ROOT" && python3 -m principia.publish_config get repo)" || { echo "publish_index: cannot read principia/publish_config.py"; exit 1; }
 TAG="index-latest"
 OUT="${OUTARG:-$(mktemp -d)}"
 MAN="$OUT/unified_public.manifest.json"
@@ -50,15 +54,17 @@ export PRINCIPIA_INDEX_VERSION PRINCIPIA_INDEX_RELEASE
 # so the shrink guard can never be skipped by a network blip.
 python3 -I "$IR" old-manifest "$REPO" "$OUT/old.manifest.json" || exit 1
 python3 -I - "$MAN" <<'EOF'
-import json, sys
+import json, os, sys
 m = json.load(open(sys.argv[1]))
 print(f"snapshot {m['version']}: {m['records']} records, {m['bytes'] / 1e6:.1f} MB gz, sha256 {m['sha256'][:12]}")
 for s, v in m["sources"].items():
     print(f"  {s:10s} {v['records']:6d}")
 if m.get("stale"):
     print("stale sources in this snapshot (last good rows kept): " + ", ".join(m["stale"]))
+    if os.environ.get("PRINCIPIA_CHORES_STEP"):
+        print("CHORES-STATUS " + json.dumps({"status": "partial", "detail": "stale source(s) in the snapshot: " + ", ".join(m["stale"])}))
 EOF
 python3 -I "$IR" publish "$OUT" "$REPO" "$START_HEAD" "$OUT/old.manifest.json" ${ALLOW[@]+"${ALLOW[@]}"}
 # Hugging Face copy (#400): staged from this snapshot, uploaded with the version as commit message and tag; skipped when HF already has the
 # version. A failure here never fails the release (the line says why; rerun: python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json").
-(cd "$ROOT" && python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json") || echo "publish_index: hf upload did not finish (see above)"
+(cd "$ROOT" && python3 -m principia.hf_upload "$OUT" "$OUT/old.manifest.json") || { echo "publish_index: hf upload did not finish (see above)"; chores_status "GitHub release done, Hugging Face upload did not finish"; }

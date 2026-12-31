@@ -672,12 +672,36 @@ def sandbox_profile(
     )
 
 
+SANDBOX_EXEC = "/usr/bin/sandbox-exec"
+
+
+class SandboxUnavailable(RuntimeError):
+    pass
+
+
+def sandbox_exec_available() -> bool:
+    """sandbox-exec exists only on macOS."""
+    return sys.platform == "darwin" and os.path.exists(SANDBOX_EXEC)
+
+
+def require_sandbox(what: str) -> None:
+    """Refuse up front where the sandbox cannot run (Linux): `lean exact` compiles other people's Lean, which is
+    never run unsandboxed, so there is deliberately no --no-sandbox-exec here."""
+    if not sandbox_exec_available():
+        raise SystemExit(
+            f"lean exact {what}: needs macOS {SANDBOX_EXEC} (not available on {sys.platform}). It compiles other "
+            "people's Lean, which we never run unsandboxed; check on the build server instead (collatz_lean_check)."
+        )
+
+
 def sandboxed(
     cmd: list[str], write_dir: Path, read_dirs: Sequence[str | Path] = ()
 ) -> list[str]:
     """`cmd` under the profile; cmd[0] is the only program it may exec."""
+    if not sandbox_exec_available():  # backstop behind require_sandbox: never fall through to an unsandboxed run
+        raise SandboxUnavailable(f"{SANDBOX_EXEC} not available on {sys.platform}")
     profile = sandbox_profile(write_dir, cmd[0], read_dirs)
-    return ["/usr/bin/sandbox-exec", "-p", profile, *cmd]
+    return [SANDBOX_EXEC, "-p", profile, *cmd]
 
 
 def lean_bin() -> Path:
@@ -2142,6 +2166,8 @@ def cmd_exact(a: argparse.Namespace) -> None:
         c = load_exact()
         print(slow_report(c.get("modules", {}), readers, a.top, c.get("failed")))
         return
+    if a.action in ("check", "sandbox-test", "build"):
+        require_sandbox(a.action)
     if a.action == "check":
         from principia import leancheck
 

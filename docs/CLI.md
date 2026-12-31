@@ -12,7 +12,7 @@ its verbs. Front doors wrap the existing scripts (nothing moved, flags pass thro
 `./p search <q>` (= `lit all`), `./p fetch <n-id|m-id|lean:<stem>|doi:|arxiv:>`, `./p dev test|lint|hooks` (`-n 4`, never auto).
 tests/test_cli_contract.py checks `--help` of every command and that each `./p ...` line in the docs names a real group/verb.
 
-- Refresh cycle: `./p chores` (notes, papers, library, github, index, eval, publish, site, graph, prior; resumable, `--dry-run` first); see the Chores section of the skill.
+- Refresh cycle: `./p chores` (notes, papers, library, github, index, eval, publish, site, graph, prior; resumable, `--dry-run` first); see the Chores section of the skill. New machine: `./p data pack|split|fetch|unpack|status` and `./p chores --doctor` (step 0 of every run), docs/NEW-MACHINE.md.
 - Launcher: `./p` (a 3-line wrapper for `python3 -I principia.py`), or `.venv/bin/principia` after `pip install -e .`. Config: `principia.toml` (gitignored; copy `principia.example.toml`).
 - Tests: see tests/README.md.
 - Controls input formats, map/reduce flags and a worked example: `skills/principia-cli/controls-reference.md`.

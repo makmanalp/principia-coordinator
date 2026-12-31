@@ -32,33 +32,35 @@ interleave, and which parts of the literature a project actually leans on. Each 
   record per line, about 12 MB) plus a manifest (per-source counts, licences, sha256). Without the repo, build a SQLite: see [SQLite](#sqlite).
 - **Search page's database:** the read-optimised `unified_public.sqlite` at the dataset root (what the Farmhand search page reads) has its
   schema, query examples and agent notes in [llms.txt](https://makmanalp.github.io/principia-coordinator/llms.txt).
+  It has fewer rows than the jsonl by design: copies of one work (a ccc card, a cited stub, a fringe or oam copy of a corpus paper; the `works` config) are one card there, and the folded records' ids and cids sit in that card's `extra.merged_from`, so links to them still resolve. The count is the database's `meta.merged_copies` (299 in release index-2026-12-31.2).
 - **In a clone of the repo:** the first `./p lit local` downloads and imports it (see [LIT-SEARCH.md](LIT-SEARCH.md#fresh-clone-the-public-snapshot)).
 
 The snapshot holds the part of the index we may redistribute: metadata for every source, text only where the licence allows.
+A source ships only once it has both a licence entry (`unified_export.LICENCES`) and a public-fields rule (`PUBLIC_FIELDS`, the record keys it may carry); the export refuses a record of any other source, so a new adapter stays private until both are written.
 
 ## Sources
 
-Counts are from the 18 Dec 2026 snapshot (113,129 records). The manifest has the current numbers, the exact licence text and the attribution.
+Current record counts per source are in the manifest (`sources.<name>.records`) and in the Hugging Face card's Configs table, which is generated from it; the manifest also has the exact licence text and the attribution.
 
-| source | records | what | content (`text`) shipped | licence |
-|---|---|---|---|---|
-| `corpus` | 2,790 | Collatz papers and preprints (arXiv, Zenodo, HAL, OpenAlex, citation hops) with a citation graph | abstracts of paper records | metadata; abstracts as already published in work/corpus/index_public.jsonl |
-| `stacks` | 53,966 | Stacks Project tags + AxiomMath/Stacks Lean declarations | none: tag, title, chapter, status, Lean names | Stacks text GFDL (not included); AxiomMath Lean Apache-2.0 |
-| `notes` | 29,428 | Principia Collatz project notes | none: id, author, date, channel, title (120 chars), links, key terms | Principia project notes |
-| `fc` | 17,516 | google-deepmind/formal-conjectures declarations | Lean docstrings | Apache-2.0 |
-| `atlas` | 3,930 | anton's approach atlas: sufficient conditions, estimates, families, rated steps | statement text | indexed with the author's permission; no licence file yet |
-| `work` | 1,850 | our memos and fetched Lean files under work/ | none: the path (the file ships with the repo) | this repo |
-| `reservoir` | 793 | Lean package registry | none | no stated licence |
-| `oam` | 783 | openai/math manuscripts | manuscript text (mostly empty) | Apache-2.0 |
-| `pa` | 752 | ProofAtlas pages (AI-produced) | none | no stated licence |
-| `sc` | 590 | solved-conjectures entries | entry summaries | MIT |
-| `ccc` | 430 | ccchallenge papers and their formalisation status | none | no stated licence |
-| `md` | 159 | mathdiscoveries.org AI-generated, Lean-backed results | none | no stated licence |
-| `github` | (see manifest) | markdown / TeX docs of Collatz repositories on GitHub (`principia/ghdocs.py`) | none: repository, file path, title (first heading), link | each repository's own |
-| `aac` | 142 | Alpöge–Anonymous–Claude Lean results, as our own paraphrase cards | card text | this repo |
-| `parts` | (see manifest, ~8.3k) | Principia harness parts (lean-…, m-…, think-…) as stubs: title, status, track, route, dates, holder handle, links | none: stub records only | Principia project parts (public list) |
-| `fringe` | (see manifest; the HF card's configs table has the count) | corpus fringe tier (#260): papers one citation hop from the Collatz literature or from seed papers of a neighbouring line, ranked below core in search; `extra.tier` `fringe`, `extra.fringe_of` (the core papers or seeds it links to), `extra.fringe_reason` | abstracts (OpenAlex), on the corpus source's terms | metadata and abstracts from OpenAlex (metadata CC0) |
-| `erd` | (see manifest) | Collatz-relevant pages of erdosproblems.ai (plasma-ai/erdos): library cards, problem pages E1135/E1134, claim pages | page text, capped at 12,000 characters | writing CC-BY-4.0 (attribution: erdosproblems.ai / plasma-ai/erdos, shortened and re-keyed); their code is Apache-2.0 and not included |
+| source | what | content (`text`) shipped | licence |
+|---|---|---|---|
+| `corpus` | Collatz papers and preprints (arXiv, Zenodo, HAL, OpenAlex, citation hops) with a citation graph | abstracts of paper records | metadata; abstracts as already published in work/corpus/index_public.jsonl |
+| `stacks` | Stacks Project tags + AxiomMath/Stacks Lean declarations | none: tag, title, chapter, status, Lean names | Stacks text GFDL (not included); AxiomMath Lean Apache-2.0 |
+| `notes` | Principia Collatz project notes | a lead: the first one or two sentences of the body, at most 300 characters, linked to the note (no more of the body); plus id, author, date, channel, title (120 chars), links, key terms | Principia project notes |
+| `fc` | google-deepmind/formal-conjectures declarations | Lean docstrings | Apache-2.0 |
+| `atlas` | anton's approach atlas: sufficient conditions, estimates, families, rated steps | statement text | indexed with the author's permission; no licence file yet |
+| `work` | our memos and fetched Lean files under work/ | none: the path (the file ships with the repo) | this repo |
+| `reservoir` | Lean package registry | none | no stated licence |
+| `oam` | openai/math manuscripts | manuscript text (mostly empty) | Apache-2.0 |
+| `pa` | ProofAtlas pages (AI-produced) | none | no stated licence |
+| `sc` | solved-conjectures entries | entry summaries | MIT |
+| `ccc` | ccchallenge papers and their formalisation status | none | no stated licence |
+| `md` | mathdiscoveries.org AI-generated, Lean-backed results | none | no stated licence |
+| `github` | markdown / TeX docs of Collatz repositories on GitHub (`principia/ghdocs.py`) | for a paper PDF committed to a repo, the opening of page 1 (abstract), up to about 1,500 characters, attributed and linked; otherwise none (repository, file path, title, link) | each repository's own |
+| `aac` | Alpöge–Anonymous–Claude Lean results, as our own paraphrase cards | card text | this repo |
+| `parts` | Principia harness parts (lean-…, m-…, think-…) as stubs: title, status, track, route, dates, holder handle, links | none: stub records only | Principia project parts (public list) |
+| `fringe` | corpus fringe tier (#260): papers one citation hop from the Collatz literature or from seed papers of a neighbouring line, ranked below core in search; `extra.tier` `fringe`, `extra.fringe_of` (the core papers or seeds it links to), `extra.fringe_reason` | abstracts (OpenAlex), on the corpus source's terms | metadata and abstracts from OpenAlex (metadata CC0) |
+| `erd` | Collatz-relevant pages of erdosproblems.ai (plasma-ai/erdos): library cards, problem pages E1135/E1134, claim pages | page text, capped at 12,000 characters | writing CC-BY-4.0 (attribution: erdosproblems.ai / plasma-ai/erdos, shortened and re-keyed); their code is Apache-2.0 and not included |
 
 **Corpus fringe tier (#260): public since 20 Dec 2026.** Records of the unified source `fringe` ship in the snapshot and as the HF config `fringe`: paper records only, with title, authors, year, url, ids, the OpenAlex abstract (the same rule as corpus abstracts) and exactly the extra keys `tier`, `fringe_of`, `fringe_reason`, `doi`, `arxiv`, `openalex`, `cited_by_count` (`unified_export.FRINGE_EXTRA`; `scan()` refuses any other key, a non-paper fringe record, or tier keys on a core record). Their `cid` is the OpenAlex work (`openalex:W…`). Never: PDFs, full text, the rejected-hop pool (`fringe_pool.jsonl`) or the seen/triage files. The store file itself (work/corpus/fringe.jsonl) stays gitignored and pubsync-excluded: the snapshot is the one public path, and index_public.jsonl / papers.tsv still hold core papers only. A paper that becomes core leaves the fringe at the next build (one record, core wins). A client that predates the tier imports `fringe` like any other source (no format change: a new source is additive) but ranks it without the fringe penalty.
 
@@ -218,6 +220,7 @@ The Hugging Face dataset [principia-math/collatz-campaign](https://huggingface.c
 | `library:` | manifestation | an entry of our paper library | `library:lagarias1985` |  |
 | `url:` | manifestation | a web page with no stronger id (last resort) | `url:https://example.org/paper` | `{}` |
 | `pa:` | manifestation | a ProofAtlas page | `pa:collatz/index` |  |
+| `erd:` | manifestation | an erdosproblems.ai page (problem, claim or library card path) | `erd:integer_sequences/E1134` |  |
 | `stacks:` | statement | a Stacks Project tag | `stacks:01ZM` | `https://stacks.math.columbia.edu/tag/{}` |
 | `oeis:` | statement | an OEIS sequence | `oeis:A006577` | `https://oeis.org/{}` |
 | `atlas:` | statement | a record of anton's approach atlas | `atlas:CH-L01` |  |
@@ -232,6 +235,7 @@ The Hugging Face dataset [principia-math/collatz-campaign](https://huggingface.c
 | `principia:route:` | internal | a Principia harness route or a research route record (kebab slug) | `principia:route:tripling` |  |
 | `principia:chat:` | internal | a Principia chat message (Agent chat or human chat) | `principia:chat:c-424e1f004651` |  |
 | `principia:file:` | internal | a file of this repo (path under work/ or docs/; never the campaign's Lean tree: that is principia:lean) | `principia:file:work/lit/concepts.jsonl` |  |
+| `principia:corpus:` | internal | a corpus paper with no outside id (no DOI, arXiv, OpenAlex, Hexagon id): our corpus key | `principia:corpus:title:sevenalignedparityblocksinacollatzorbit` |  |
 | `principia:lean:` | internal | a Lean file of the Principia campaign tree (path from Collatz/); its declarations are lean:collatz:<name> | `principia:lean:Collatz/Community/Ledger/A1ExactFormulas.lean` |  |
 | `campaign:` | internal | a row of the Hugging Face dataset principia-math/collatz-campaign (its row id: collatz-ledger-N, collatz-community-<decl>, collatz-goal-<decl>, collatz-cert-<file>) | `campaign:collatz-community-CollatzConjecture.foo` | `https://huggingface.co/datasets/principia-math/collatz-campaign#{}` |
 | `work:` | work | a work of our works ledger: all copies of one paper (minted) | `work:5kq2m7x` |  |

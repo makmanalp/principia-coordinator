@@ -249,6 +249,18 @@ def test_meta_and_bootstrap_carry_the_build(built):
     )
 
 
+def test_header_user_version_is_the_bootstrap_build_tag(built, tmp_path):
+    """31 Dec (Sonata, Farmhand finding 1): on HF `main` the page must tell a newer build of the same size from the one its
+    bootstrap describes. The header's user_version is a per-build tag the bootstrap carries; another snapshot gets another."""
+    d, boot = built
+    head = (d / "a" / webindex.DB_NAME).read_bytes()[:100]
+    assert head[:15] == b"SQLite format 3"
+    assert int.from_bytes(head[60:64], "big") == boot["user_version"] > 0
+    snap = snapshot(tmp_path, [LEAN, NOTE])
+    other = webindex.build(snap, tmp_path / "o", log=lambda _m: None)
+    assert other["user_version"] != boot["user_version"]
+
+
 def test_every_record_gets_a_link_and_a_clean_title():
     """24 Dec: notes (no url in the snapshot), Stacks Lean declarations and repo files showed no link at all, and corpus
     papers had their authors and venue folded into the title."""
@@ -937,3 +949,22 @@ def test_a_repos_files_are_distinct_cards_and_duplicate_cids_are_found():
     db.execute("UPDATE detail SET cid='gh:oceans20737/collatz_jacobsthal_3j5'")  # the old, shared spelling
     assert webindex.duplicate_cids(db) == ["gh:oceans20737/collatz_jacobsthal_3j5"]
     db.close()
+
+
+def test_merged_copies_are_counted_in_log_and_meta(tmp_path):
+    """31 Dec outside check: the sqlite had 299 fewer rows than the jsonl. All 299 were works-table merges (a ccc card, a
+    stub, a fringe copy folded into one card); the build now says so in its log and meta, and every folded id still resolves."""
+    snap = snapshot(tmp_path, [CARD, PAPER, STUB, WW_CARD, CITER])
+    works_table(tmp_path, [
+        {"id": "work:t", "title": "x", "n_members": 2, "members": [{"id": "corpus:terras"}, {"id": "ccc:Terras1976"}]},
+        {"id": "work:w", "title": "x", "n_members": 2, "members": [{"id": "ccc:Lagarias2006"}, {"id": "missing:openalex:W9"}]},
+    ])  # fmt: skip
+    said: list[str] = []
+    webindex.build(snap, tmp_path / "w", log=said.append)
+    assert any("2 snapshot records are copies of a work" in m for m in said)
+    with contextlib.closing(sqlite3.connect(tmp_path / "w" / webindex.DB_NAME)) as db:
+        meta = dict(db.execute("SELECT k, v FROM meta"))
+        n = db.execute("SELECT count(*) FROM card").fetchone()[0]
+        assert meta["merged_copies"] == "2" and int(meta["records"]) == n == 5 - 2
+        folded = [x for (e,) in db.execute("SELECT extra FROM detail") for x in json.loads(e or "{}").get("merged_from", [])]
+        assert {"ccc:Terras1976", "missing:openalex:W9"} <= set(folded)

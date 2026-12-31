@@ -17,6 +17,7 @@ _KNOWN = [None]  # lazily loaded set of keys
 
 
 def path():
+    """The seen.jsonl to append to, or None when PRINCIPIA_SEEN turns it off."""
     e = flags.get("PRINCIPIA_SEEN")
     if e is not None:
         return None if e in ("", "0") else e
@@ -24,6 +25,7 @@ def path():
 
 
 def keys_of(h):
+    """Dedup keys of a hit: doi:, arxiv: and t:<normalised title> (titles of 15 chars or fewer are too generic)."""
     from principia import lit
     out = []
     if h.get("doi"):
@@ -37,6 +39,8 @@ def keys_of(h):
 
 
 def _load(p):
+    """Keys already known: every row of seen.jsonl plus the DOIs and arXiv ids of the corpus index (a missing file is
+    empty)."""
     known = set()
     try:
         with open(p, encoding="utf-8") as f:

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import http.server
 import os
 import random
@@ -1597,3 +1598,17 @@ def test_live_overlay_keeps_refusals_and_scans(
     cl = X.closure(["Collatz.Community.Evil"], [], read=rd)
     assert "#eval" in cl["skipped"]["Collatz.Community.Evil"]
     assert used == {"Collatz.Community.Evil"}
+
+
+def test_linux_refuses_cleanly_without_sandbox_exec(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """No sandbox-exec (Linux): a clear refusal up front, and sandboxed() never falls through to a bare command."""
+    monkeypatch.setattr(X.sys, "platform", "linux")
+    assert not X.sandbox_exec_available()
+    with pytest.raises(SystemExit, match="needs macOS /usr/bin/sandbox-exec"):
+        X.require_sandbox("build")
+    with pytest.raises(X.SandboxUnavailable):
+        X.sandboxed(["/bin/true"], tmp_path)
+    with pytest.raises(SystemExit, match="lean exact check: needs macOS"):
+        X.cmd_exact(argparse.Namespace(from_snapshot=None, slow=False, action="check", targets=["x.lean"]))

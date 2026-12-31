@@ -225,3 +225,169 @@ def test_need_list_keeps_non_papers_apart() -> None:
     need, other = pf.need_lines(items)
     assert need.startswith("  need: https://doi.org/") and "atlas" not in need
     assert other.startswith("  not papers") and "atlas:P-W06" in other
+
+
+# ---- #611: full-text lookup gaps (second paper, DOI/arXiv aliases, figshare)
+
+TAO_W = {
+    "key": "W2972077893",
+    "citation": "Terence Tao (2022) Almost all orbits of the Collatz map attain almost bounded values. Forum of Mathematics Pi",
+    "ids": {"doi": "10.1017/fmp.2022.8", "oa": "W2972077893", "arxiv": "1909.03562"},
+}
+LAG = {
+    "key": "W2076882011",
+    "citation": "Jeffrey C. Lagarias (1985) The 3 x + 1 Problem and its Generalizations. American Mathematical Monthly",
+    "ids": {"doi": "10.1080/00029890.1985.11971528"},
+    "library_key": "lagarias1985-monthly",
+}
+
+
+@pytest.fixture
+def fake_corpus(monkeypatch: pytest.MonkeyPatch):
+    from principia import id_aliases
+
+    recs: list[dict[str, Any]] = []
+    table: dict[tuple[str, str], list[str]] = {}
+    monkeypatch.setattr(pf, "_corpus_recs", lambda: recs)
+    monkeypatch.setattr(id_aliases, "load", lambda path=None: table)
+    monkeypatch.setattr(pf, "_unified_by_title", lambda s, t: None)
+    pf.reset_index()
+    yield recs, table
+    pf.reset_index()
+
+
+def test_old_row_second_paper_found_by_citation(
+    lib: Path, tmp_path: Path, fake_corpus
+) -> None:
+    """#611 (1): rows from before the text columns had a second paper but no second link, so text2 stayed 'none'
+    though work/library held it (lagarias1985-monthly, Tao, Thomas)."""
+    recs, _ = fake_corpus
+    recs += [TAO_W, LAG]
+    put(lib, "lagarias1985-monthly")
+    put(lib, "arxiv-1909.03562")
+    tsv = tmp_path / "c.tsv"
+    pf.write_tsv(
+        tsv,
+        [
+            dict(
+                note="n-a",
+                link="arXiv:1909.03562",
+                best_paper=TAO_W["citation"][:140],
+                second_paper=LAG["citation"][:140],
+                second_link="",
+                text1="none",
+                text2="none",
+            ),
+        ],
+    )
+    pf.fulltext_pass(tsv, fetch=False)
+    (row,) = pf.read_tsv(tsv)
+    assert row["second_link"] == "https://doi.org/10.1080/00029890.1985.11971528"
+    assert row["text2"] == "work/library/lagarias1985-monthly/text.txt"
+    assert row["text1"] == "work/library/arxiv-1909.03562/text.txt"
+
+
+def test_journal_doi_link_finds_arxiv_text(lib: Path, fake_corpus) -> None:
+    """#611 (2): https://doi.org/10.1017/fmp.2022.8 was 'no-route' though arxiv-1909.03562 is in the library."""
+    recs, _ = fake_corpus
+    recs.append(TAO_W)
+    put(lib, "arxiv-1909.03562")
+    rec = pf.record_for_link("https://doi.org/10.1017/fmp.2022.8")
+    assert rec is TAO_W
+    assert pf.locate(rec) == "work/library/arxiv-1909.03562/text.txt"
+    # a unified record of the same work carrying only the DOI (stale library_key) finds it through its twin
+    bare = {
+        "key": "W2972077893",
+        "ids": {"doi": "10.1017/fmp.2022.8"},
+        "library_key": "oa-w2972077893",
+    }
+    assert pf.locate(bare) == "work/library/arxiv-1909.03562/text.txt"
+    assert pf.fetch_target(bare)[:2] == ("arxiv-1909.03562", "arxiv")
+
+
+def test_alias_table_gives_arxiv(lib: Path, fake_corpus) -> None:
+    """id-aliases.tsv rows (OpenAlex locations) alias a W record to an arXiv id: general, not one hard-coded pair."""
+    recs, table = fake_corpus
+    w = {"key": "W1", "citation": "X (2020) Y. Journal", "ids": {"doi": "10.1/j"}}
+    recs.append(w)
+    table[("arxiv", "2001.00001")] = ["W1"]
+    assert pf.fetch_target(w)[:2] == ("arxiv-2001.00001", "arxiv")
+    put(lib, "arxiv-2001.00001")
+    assert pf.locate(w) == "work/library/arxiv-2001.00001/text.txt"
+
+
+def test_unknown_doi_asks_openalex_for_arxiv(lib: Path, fake_corpus) -> None:
+    """A DOI the corpus lacks is still a fetch target; OpenAlex's arXiv link (mocked) routes it to arXiv."""
+    rec = pf.record_for_link("https://doi.org/10.9/zz")
+    assert rec == {"key": "doi:10.9/zz", "ids": {"doi": "10.9/zz"}}
+    calls: list[tuple[str, str]] = []
+
+    def one(lk: str, src: str, row: dict[str, Any]) -> tuple[bool, str]:
+        calls.append((lk, src))
+        put(lib, lk)
+        return True, ""
+
+    items: list[dict[str, Any]] = [
+        {"link": "https://doi.org/10.9/zz", "citation": "c", "notes": []}
+    ]
+    pf.fetch_missing(
+        items, one, arxiv_of=lambda d: "2101.00002" if d == "10.9/zz" else ""
+    )
+    assert calls == [("arxiv-2101.00002", "arxiv")] and items[0]["status"] == "fetched"
+
+
+def test_arxiv_of_doi_needs_exactly_one(monkeypatch: pytest.MonkeyPatch) -> None:
+    from principia import lit
+
+    work = {
+        "doi": "https://doi.org/10.1017/fmp.2022.8",
+        "locations": [{"landing_page_url": "https://arxiv.org/abs/1909.03562v3"}],
+    }
+    monkeypatch.setattr(lit, "fetch_json", lambda url, **kw: work)
+    assert pf.arxiv_of_doi("10.1017/fmp.2022.8") == "1909.03562"
+    work["locations"].append({"landing_page_url": "https://arxiv.org/abs/2001.00009"})
+    assert pf.arxiv_of_doi("10.1017/fmp.2022.8") == ""
+
+
+def test_figshare_doi_routes_to_figshare(fake_corpus) -> None:
+    """#611 (3): Shoukat 35306224 was listed no-open-pdf; a figshare DOI now has its own route."""
+    rec = {"key": "W7250741907", "ids": {"doi": "10.6084/m9.figshare.35306224"}}
+    tgt = pf.fetch_target(rec)
+    assert (
+        tgt is not None
+        and tgt[1] == "figshare"
+        and tgt[2]["doi"] == "10.6084/m9.figshare.35306224"
+    )
+
+
+def test_unified_citation_resolves_to_index_record(
+    fake_corpus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        pf,
+        "_unified_by_title",
+        lambda s, t: {"key": f"{s}:x"} if t.startswith("Erd") else None,
+    )
+    rec = pf.record_for_citation(
+        "[sc statement/conjecture] Erdős–Szekeres on the least binomial gcd"
+    )
+    assert rec == {"key": "sc:x"} and pf.locate(rec) == "index:sc:x"
+
+
+def test_locate_accepts_record_objects_that_are_not_dicts(
+    lib: Path, fake_corpus
+) -> None:
+    """Full suite, 31 Dec: library_keys spread a record with {**r}; sweep records only promise .get(), so 14 sweep
+    tests skipped every note with "'R' object is not a mapping"."""
+
+    class R:
+        def __init__(self, d: dict[str, Any]) -> None:
+            self.d = d
+
+        def get(self, k: str, default: Any = None) -> Any:
+            return self.d.get(k, default)
+
+    put(lib, "arxiv-1234.5")
+    assert pf.locate(R({"key": "W1", "ids": {"arxiv": "1234.5"}})) == (
+        "work/library/arxiv-1234.5/text.txt"
+    )

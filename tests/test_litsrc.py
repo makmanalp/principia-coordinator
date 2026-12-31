@@ -208,6 +208,19 @@ def test_seen_hook_appends_new_papers_once(monkeypatch, tmp_path):
     assert seen.path() is None
 
 
+def test_failing_result_hook_is_reported_once_and_never_fails_the_search(monkeypatch, capsys):
+    """#608: a hook that raises used to vanish (except: pass); now one stderr line per hook and error type."""
+    def broken(src, q, opts, result):
+        raise RuntimeError("disk full")
+    monkeypatch.setattr(base, "RESULT_HOOKS", [broken])
+    monkeypatch.setattr(base, "_HOOK_WARNED", set())
+    monkeypatch.setattr(lit, "search", lambda src, q, n, o, r: [_hit(src)])
+    assert litsrc.get("zbmath").search("q", 2).hits == 1
+    assert litsrc.get("zbmath").search("q2", 2).hits == 1
+    err = capsys.readouterr().err
+    assert err.count("result hook") == 1 and "RuntimeError: disk full" in err
+
+
 # ---------------------------------------------------------------------- docs
 def test_docs_table_matches_lit_search_md():
     t = docs.table()

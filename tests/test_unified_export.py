@@ -157,6 +157,7 @@ def test_work_excludes_mirror_pubsync():
     assert "work/corpus/lean_attached.json" in sync  # local store like zenodo_lean.json (#558)
     assert X.work_public("abc-map/NOTE.md") and not X.work_public("ultra-decision.md")
     assert X.work_public("ccc-mapping/MEMO.md")  # pubsync's work/*memo* is top-level only
+    assert not X.work_public("private/NOTE.md") and not X.work_public("private/plan/deep/x.md")  # work/private/ (31 Dec)
 
 
 def _snapshot(env):
@@ -539,3 +540,34 @@ def test_manifest_marks_stale_sources_and_chores_reports_them_partial(env, tmp_p
     assert man["stale"]["stacks"]["error"] == "OSError: boom" and man["stale"]["stacks"]["last_ok"] == "2026-12-29 02:00"
     why = chores.partial_publish("snapshot v: 5 records\nstale sources in this snapshot (last good rows kept): stacks\n")
     assert why and "stacks" in why
+
+
+# ---------------------------------------------------------------------- default-closed sources (31 Dec review, blocker 5)
+def test_every_licensed_source_has_a_public_fields_rule_and_back():
+    assert set(X.PUBLIC_FIELDS) == set(X.LICENCES)
+    assert all(rule <= set(X.RECORD_KEYS) for rule in X.PUBLIC_FIELDS.values())
+
+
+def test_a_new_source_without_licence_or_rule_fails_the_export(env):
+    """A new adapter used to ship its metadata the night it landed (LICENCES.get(s, {})): now the export refuses."""
+    db = sqlite3.connect(env["db"])
+    db.execute("UPDATE records SET source='newsrc', id='newsrc:1' WHERE id='md:some-result'")
+    db.commit()
+    db.close()
+    out = env["tmp"] / "new" / X.BLOB
+    with pytest.raises(ValueError, match="'newsrc' has no LICENCES or PUBLIC_FIELDS entry"):
+        X.export(out, env["db"], log=lambda m: None)
+    assert not out.exists()
+
+
+def test_scan_refuses_unknown_sources_and_fields_outside_the_rule(tmp_path):
+    bad = tmp_path / "bad.jsonl.gz"
+    rows = [{"id": "newsrc:1", "source": "newsrc", "kind": "work", "title": "t"},
+            {"id": "work:abc/NOTE.md", "source": "work", "kind": "internal", "stub": True},
+            {"id": "pa:1", "source": "pa", "kind": "work", "title": "fine"}]
+    with gzip.open(bad, "wt") as f:
+        f.writelines(json.dumps(r) + "\n" for r in rows)
+    probs = " | ".join(X.scan(bad))
+    assert "newsrc:1: source 'newsrc' has no LICENCES entry or PUBLIC_FIELDS rule" in probs
+    assert "work:abc/NOTE.md: fields outside work's public-fields rule ['stub']" in probs
+    assert "pa:1" not in probs

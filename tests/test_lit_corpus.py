@@ -103,6 +103,18 @@ def test_prior_free_text(idx, capsys):
     assert "coverage: searched" in out and "not searched: live sources" in out
 
 
+def test_prior_text_says_why_the_notes_cache_failed_then_asks_the_api(monkeypatch, capsys):
+    """#608: a broken notes cache used to fall through to the API silently (except: pass)."""
+    from principia import api, notefetch
+    def broken():
+        raise RuntimeError("bad index")
+    monkeypatch.setattr(notefetch, "load_index", broken)
+    monkeypatch.setattr(api, "note", lambda nid: {"body": f"body of {nid}"})
+    monkeypatch.setattr(corpus, "_NOTED", set())
+    assert corpus.prior_text("n-abc123") == "body of n-abc123"
+    assert "notes cache unreadable for n-abc123 (RuntimeError: bad index)" in capsys.readouterr().err
+
+
 def test_prior_note_id(idx, monkeypatch, capsys):
     monkeypatch.setattr(corpus, "prior_text", lambda a: "We prove balanced coalescence gives absorption almost surely.")
     from principia import internal_prior

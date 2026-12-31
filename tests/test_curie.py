@@ -6,8 +6,8 @@ import pytest
 from principia.litkit import curie as C
 from principia.litsrc.base import cid_of
 
-# known gap: the corpus index has one paper (Google DeepMind 2026) with an empty key "hal:" and no id at all, so no CURIE
-NO_CID = {("corpus", "hal:")}
+# was {("corpus", "hal:")} (an empty HAL key, no id at all); since 31 Dec such keys get principia:corpus:<key>
+NO_CID: set[tuple[str, str]] = set()
 FIXTURE = Path(__file__).parent / "data" / "curie_fixture.tsv"
 
 
@@ -207,3 +207,26 @@ def test_campaign_lean_tree_forms():
     for row in ("collatz-ledger-12", "collatz-community-CollatzConjecture.foo", "collatz-goal-X.y", "collatz-cert-ActualBlockCertificates"):
         assert C.encode(C.decode(f"campaign:{row}")) == f"campaign:{row}"
     assert C.decode("campaign:other-12") is None
+
+
+def test_every_source_record_gets_a_cid():
+    """31 Dec outside check: 67 exported records had no cid (corpus bib:/title:/hexagon:/hal:/web: keys, erd pages,
+    Reservoir names with spaces), though links join on cid."""
+    from principia.litsrc.base import cid_of
+
+    cases = {
+        ("corpus", "bib:cadogan-2000-towards-a-solution"): "principia:corpus:bib:cadogan-2000-towards-a-solution",
+        ("corpus", "title:sevenalignedparityblocksinacollatzorbit"): "principia:corpus:title:sevenalignedparityblocksinacollatzorbit",
+        ("corpus", "hal:"): "principia:corpus:hal:",
+        ("corpus", "hexagon:2612.02864"): "hexagon:2612.02864",
+        ("corpus", "W2972077893"): "openalex:W2972077893",
+        ("corpus", "doi:10.1080/00029890.1985.11971528"): "doi:10.1080/00029890.1985.11971528",
+        ("erd", "integer_sequences/E1134/claims/2016_09_28_lagarias"): "erd:integer_sequences/E1134/claims/2016_09_28_lagarias",
+        ("erd", "library/number_theory/terras_1976_stopping_time_problem"): "erd:library/number_theory/terras_1976_stopping_time_problem",
+        ("reservoir", "Seasawher/Lean Book"): "url:https://reservoir.lean-lang.org/@Seasawher/Lean%20Book",
+        ("reservoir", "leanprover-community/mathlib4"): "gh:leanprover-community/mathlib4",
+    }
+    for (src, native), want in cases.items():
+        got = cid_of(src, native)
+        assert got == want, (src, native, got)
+        assert C.encode(C.decode(got)) == got

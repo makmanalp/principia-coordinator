@@ -1872,3 +1872,4 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | figshare-35306224-shoukat | Hannan Shoukat (2026) An exponent of 360 for localized Collatz density. Figshare, doi:10.6084/m9.figshare.35306224 | yes | stub |
 | arxiv-2612.47247 | Madhav Dhiman (2026) Multiplication is Definable from Addition and Collatz Reachability; arXiv:2612.47247 [corpus snowball, abstract-level only] | yes | stub |
 | arxiv-2612.47507 | Siddharth Sharma (2026) Collatz survivor histories as a random walk with a wall; arXiv:2612.47507 [corpus snowball, abstract-level only] | yes | stub |
+| kosowski-uznanski-2026-borderrank | Kosowski, Uznanski (2026) Arithmetic Tensor Geometry at Finite Size: Stronger Lower Bounds for Matrix Multiplication via Border Rank, preprint 26 Dec 2026, github.com/izulin/borderrank | yes (osascript) | stub |

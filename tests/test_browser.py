@@ -86,6 +86,7 @@ def test_shot_flags_and_profile_cleanup(
         pathlib.Path(flag.split("=", 1)[1]).write_bytes(b"png")
 
     monkeypatch.setattr(browser, "_run", fake_run)
+    monkeypatch.setattr(browser, "sandbox_exec_available", lambda: True)  # argv only: platform-neutral
     binary = pathlib.Path("/x/chrome-headless-shell")
     browser.shot(str(page), out, 500, binary, sandbox)
     argv = seen[0]
@@ -104,10 +105,27 @@ def test_stale_output_is_not_success(
     out = tmp_path / "out.png"
     out.write_bytes(b"old")
     monkeypatch.setattr(browser, "_run", lambda argv, env: None)
+    monkeypatch.setattr(browser, "sandbox_exec_available", lambda: True)
     with pytest.raises(RuntimeError, match="--no-sandbox-exec"):
         browser.shot("about:blank", out, binary=pathlib.Path("/x/shell"))
     with pytest.raises(ValueError):
         browser.target_url(str(tmp_path / "absent.html"))
+
+
+def test_linux_shot_needs_explicit_no_sandbox_exec(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """No sandbox-exec (Linux): refuse with a clear message, never shoot unsandboxed by default."""
+    monkeypatch.setattr(browser.sys, "platform", "linux")
+    ran: list[list[str]] = []
+    monkeypatch.setattr(browser, "_run", lambda argv, env: ran.append(argv))
+    monkeypatch.setattr(browser, "resolve", lambda: pathlib.Path("/x/shell"))
+    assert not browser.sandbox_exec_available()
+    assert browser.main(["shot", "about:blank", str(tmp_path / "o.png")]) == 1
+    assert "macOS only" in capsys.readouterr().err and not ran
+    with pytest.raises(RuntimeError, match="wrote no screenshot"):  # explicit opt-out runs, without sandbox-exec
+        browser.shot("about:blank", tmp_path / "o.png", binary=pathlib.Path("/x/shell"), sandbox=False)
+    assert ran and browser.SANDBOX_EXEC not in ran[0]
 
 
 def test_profile_is_narrow(tmp_path: pathlib.Path) -> None:

@@ -30,6 +30,7 @@ def run_node(tmp_path: Path, body: str) -> Any:
         "statslog.js",
         "analyze.js",
         "boot.js",
+        "net.js",
     ):
         text = (SITE / name).read_text()
         for dep in ("query", "progress"):
@@ -226,8 +227,7 @@ const a = new PageStore(be, 'k', B, cap, () => ++clock);
 await a.load();
 a.note(0, buf(3)); await a.flush();       // t=1
 a.note(10, buf(3)); await a.flush();      // t=2
-a.note(20, buf(3)); await a.flush();      // t=3
-a.note(30, buf(3)); await a.flush();      // over the cap: not written (room), 9 blocks stored
+a.note(20, buf(3)); await a.flush();      // t=3   9 blocks stored
 const b = new PageStore(be, 'k', B, cap, () => ++clock);
 await b.load();                           // 9 blocks <= cap: nothing evicted
 b.markUsed(0); await b.flush();           // run 0 is hot again
@@ -238,7 +238,7 @@ console.log(JSON.stringify({ stored: [...be._st.values()].map((s) => s.start).so
     d.note(0, buf(1, 9)); await d.flush(); return (await be.runs('k')).find((r) => r.start === 0).buf.length / B; })() }));
 """,
     )
-    # run 30 never fit under the cap; at the smaller cap the two oldest unused runs (10, 20) go, the touched run 0 stays
+    # at the smaller cap the two oldest unused runs (10, 20) go, the touched run 0 stays (flush's own eviction: below)
     assert out["stored"] == [0] and out["kept"] == [0]
     assert (
         out["noOverwriteShorter"] == 3
@@ -263,7 +263,7 @@ console.log(JSON.stringify({ none: await idbBackend(undefined), throws: await id
 def test_worker_uses_the_store_only_through_guards() -> None:
     """The worker's persistent path is optional everywhere: every use is `persist?.` or inside a try."""
     src = (SITE / "worker.js").read_text()
-    assert "import { PageStore, buildKey, idbBackend, sameBlock, storedHeader }" in src
+    assert "import { PageStore, buildKey, headerMatches, idbBackend, readHeader, sameBlock, storedHeader }" in src
     assert (
         "persist?.flush()" in src
         and "persist?.note(" in src
@@ -1069,7 +1069,7 @@ BOOT_B = {"version": "v2", "sha256": "bb", "bytes": 200, "classes": [{"key": "x"
 def boot_flow(tmp_path: Path, body: str) -> Any:
     """Run `body` with helpers: a Map-backed storage, a fetchBoot that counts calls, an open that records and may fail."""
     pre = """
-import { openIndex, readSaved, writeSaved, sameBuild, BOOT_KEY } from './boot.mjs';
+import { openIndex, readSaved, readNext, writeSaved, sameBuild, BOOT_KEY } from './boot.mjs';
 const A = %s, B = %s, URL0 = 'http://h/bootstrap.json';
 const mem = (init = {}) => { const m = new Map(Object.entries(init)); return { m, getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, v); } }; };
 const saved = (b) => ({ [BOOT_KEY + URL0]: JSON.stringify({ v: 1, boot: b }) });
@@ -1116,16 +1116,17 @@ const storage = mem(saved(A)); const log = [], opened = [];
 const mk = (net, st = storage) => openIndex({ storage: st, url: URL0, fetchBoot: async () => { await later(5); return net; }, open: async (b) => { opened.push(b.version); return 1; },
   onNewer: (b) => log.push('newer ' + b.version), onChecked: (h) => log.push(h) });
 const one = mk(B); await one.ready; await later(30);
-const kept = readSaved(storage, URL0).version;   // the next load opens the new build
+const kept = readNext(storage, URL0).version;    // the next load tries the new build first
+const good = readSaved(storage, URL0).version;   // the known-good copy stays until it has opened
 const st2 = mem(saved(A)); const two = mk(A, st2); await two.ready; await later(30);
 const down = openIndex({ storage: mem(saved(A)), url: URL0, fetchBoot: async () => { throw new Error('offline'); }, open: async () => 1, onNewer: () => log.push('WRONG'), onChecked: (h) => log.push(h) });
 await down.ready; await later(30);
-console.log(JSON.stringify({ log, opened, kept }));
+console.log(JSON.stringify({ log, opened, kept, good }));
 """,
     )
     assert sorted(out["log"]) == ["failed", "newer", "newer v2", "same"]
     assert out["opened"] == ["v1", "v1"]  # the old build opened both times; v2 waits for the next load
-    assert out["kept"] == "v2"
+    assert out["kept"] == "v2" and out["good"] == "v1"
 
 
 @needs_node
@@ -1234,3 +1235,345 @@ def test_page_and_worker_wire_the_warm_start() -> None:
     # the network header is fetched only when the store has none
     assert re.search(r"else await fetchAsync\(0, 1\);", worker)
     assert worker.count("fetchAsync(0, 1)") == 1
+
+
+@needs_node
+def test_fold_same_repo_same_title_files(tmp_path: Path) -> None:
+    """#591: the '3x+5' search listed one report twice (REPORT_EN.pdf and REPORT_JP.pdf of
+    oceans20737/collatz_jacobsthal_3j5, same title): one hit with 'also: REPORT_JP.pdf'."""
+    out = run_node(
+        tmp_path,
+        """
+import { foldCopies, fileOf, repoOf } from './query.mjs';
+const gh = (f) => `https://github.com/oceans20737/collatz_jacobsthal_3j5/blob/main/${f}`;
+const hits = [
+  { rid: 1, title: 'Jacobsthal 3j+5 report', url: gh('REPORT_EN.pdf'), kind: 'work', subkind: 'preprint', source: 'github' },
+  { rid: 2, title: 'Jacobsthal 3J+5 Report', url: gh('REPORT_JP.pdf'), kind: 'work', subkind: 'preprint', source: 'github' },
+  { rid: 3, title: 'Jacobsthal 3j+5 report', url: 'https://github.com/other/repo/blob/main/r.pdf', kind: 'work', source: 'github' },
+  { rid: 4, title: 'lemma_a', url: gh('A.lean'), kind: 'formal', source: 'github' },
+  { rid: 5, title: 'lemma_a', url: gh('B.lean'), kind: 'formal', source: 'github' },
+  { rid: 6, title: 'Same page', url: 'https://x.org/a', subkind: 'webpage', source: 'web' },
+  { rid: 7, title: 'Same page', url: 'https://x.org/b', subkind: 'webpage', source: 'web' },
+  { rid: 8, title: 'A paper', url: 'https://doi.org/1', kind: 'work', source: 'corpus' },
+  { rid: 9, title: 'A paper', url: 'https://doi.org/2', kind: 'work', source: 'corpus' },
+];
+const f = foldCopies(hits);
+console.log(JSON.stringify({ rids: f.map((h) => h.rid), copies: f.map((h) => h.copies.map((c) => c.rid)),
+  file: fileOf(gh('REPORT_JP.pdf')), repo: repoOf(gh('x')) }));
+""",
+    )
+    assert out["rids"] == [1, 3, 4, 5, 6, 8, 9]
+    assert out["copies"] == [[2], [], [], [], [7], [], []]
+    assert (
+        out["file"] == "REPORT_JP.pdf"
+        and out["repo"] == "oceans20737/collatz_jacobsthal_3j5"
+    )
+
+
+def test_page_and_cli_share_the_fold() -> None:
+    """The page and `./p farmhand search` (the eval's web scope) fold with the same query.js function."""
+    app = (SITE / "app.js").read_text()
+    cli = (SITE.parent / "tools" / "farmhand_search.mjs").read_text()
+    assert "function foldCopies" not in app and "foldCopies(res.hits)" in app
+    assert "foldCopies(" in cli
+
+
+# ---------------------------------------------------------------------- Sonata's findings of 31 Dec (deployed copy 6044dace)
+def run_worker(tmp_path: Path, body: str) -> Any:
+    """Run `body` against the real worker.js under node: the engine is a stub whose database constructor throws
+    "reached-db" (an open that passed every check), `fetch` is the test's, and the page store is a Map backend."""
+    for name in ("query.js", "engine.js", "progress.js", "net.js", "pagestore.js", "worker.js"):
+        text = (SITE / name).read_text()
+        for dep in ("query", "engine", "progress", "net", "pagestore"):
+            text = text.replace(f"./{dep}.js", f"./{dep}.mjs")
+        text = text.replace("./vendor/sqlite-wasm/sqlite3.mjs", "./sqlite3stub.mjs")
+        if name == "pagestore.js":
+            text = text.replace(
+                "export async function idbBackend(factory = globalThis.indexedDB) {",
+                "export async function idbBackend(factory = globalThis.indexedDB) {\n  if (globalThis.__backend) return globalThis.__backend;",
+            )
+        (tmp_path / name.replace(".js", ".mjs")).write_text(text)
+    (tmp_path / "sqlite3stub.mjs").write_text(
+        "export const t = async () => ({ capi: { sqlite3_vfs_find: () => true },"
+        " oo1: { DB: class { constructor() { throw new Error('reached-db'); } } } });\n"
+    )
+    pre = """
+globalThis.onmessage = null;
+const replies = [];
+globalThis.postMessage = (m) => { if (m.id !== undefined) replies.push(m); };
+""" + STORE_JS.replace("./pagestore.mjs", "./pagestore.mjs").replace("const B = 8;", "const B = 512;") + """
+// a SQLite file of `pages` pages of 512 bytes, page 0 a header carrying `tag` (user_version); page i filled with `fill`
+function file(pages, tag, fill = 1) {
+  const f = new Uint8Array(pages * 512).fill(fill);
+  f.fill(0, 0, 100);
+  f.set(new TextEncoder().encode('SQLite format 3\\0'));
+  const v = new DataView(f.buffer);
+  v.setUint16(16, 512); v.setUint32(28, pages); v.setUint32(60, tag);
+  return f;
+}
+// a host: `files` maps address -> bytes; `redirect` maps address -> the address its answers say they came from;
+// `down` lists addresses that throw (offline); `short` makes every answer one byte short
+const net = { log: [], files: {}, redirect: {}, down: new Set(), short: false };
+globalThis.fetch = async (u, opts) => {
+  net.log.push(u);
+  if (net.down.has(u)) throw new TypeError('Failed to fetch');
+  const f = net.files[u];
+  const [, a, b] = /bytes=(\\d+)-(\\d+)/.exec(opts.headers.Range);
+  let body = f.slice(Number(a), Number(b) + 1);
+  if (net.short) body = body.slice(0, body.length - 1);
+  return { status: 206, url: net.redirect[u] || u, headers: { get: () => null }, arrayBuffer: async () => body.buffer };
+};
+await import('./worker.mjs');
+let nextId = 1;
+async function call(op, args) {
+  const id = nextId++;
+  globalThis.onmessage({ data: { id, op, args } });
+  for (let i = 0; i < 200; i++) { const r = replies.find((x) => x.id === id); if (r) return r; await new Promise((res) => setTimeout(res, 5)); }
+  return { id, ok: false, error: 'timeout' };
+}
+"""
+    (tmp_path / "t.mjs").write_text(pre + body)
+    out = subprocess.run(
+        ["node", str(tmp_path / "t.mjs")],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    )
+    return json.loads(out.stdout.strip().splitlines()[-1])
+
+
+@needs_node
+def test_unpinned_open_refuses_a_newer_build_at_main_and_stores_nothing(
+    tmp_path: Path,
+) -> None:
+    """Finding 1: the pinned address failed, the page opened HF `main`, which had moved to a newer build of the same size.
+    The worker took page 0 from the store (no network compare) and fetched the rest from `main`: two builds mixed and saved
+    under the old build's key. An unpinned open now always fetches page 0 and refuses ("stale-bootstrap") a header that
+    isn't the bootstrap's build, by user_version or by the stored page 0."""
+    out = run_worker(
+        tmp_path,
+        """
+const OLD = file(8, 1, 3), NEW = file(8, 2, 4);
+const boot = { sha256: 'old', bytes: OLD.length, page_size: 512, user_version: 1, prefetch: [[2, 3]], classes: [], version: 'v1' };
+const be = backend();
+globalThis.__backend = be;
+const seed = new PageStore(be, buildKey(boot), 512, 1e6);
+await seed.load(); seed.note(0, OLD.slice(0, 512)); seed.note(5, OLD.slice(5 * 512, 6 * 512)); await seed.flush();
+const keysBefore = [...be._st.keys()].sort();
+net.files['https://h/resolve/main/x.sqlite'] = NEW;
+const stale = await call('open', { dbUrl: 'https://h/resolve/main/x.sqlite', boot, pinned: false });
+// an older bootstrap without user_version: the stored page 0 is the comparison
+const { user_version, ...oldBoot } = boot;
+const stale2 = await call('open', { dbUrl: 'https://h/resolve/main/x.sqlite', boot: oldBoot, pinned: false });
+await new Promise((r) => setTimeout(r, 30));
+const keysAfter = [...be._st.keys()].sort();
+const stored = (await be.runs(buildKey(boot))).map((r) => r.buf[r.buf.length - 1]).sort();
+// main still holds this build: the unpinned open goes ahead (page 0 from the network, checked)
+net.files['https://h/resolve/main/x.sqlite'] = OLD; net.log.length = 0;
+const same = await call('open', { dbUrl: 'https://h/resolve/main/x.sqlite', boot, pinned: false });
+const sameLog = net.log.slice();
+// pinned: the stored page 0 is trusted (the address is a fixed version), no header request
+net.files['https://h/resolve/v1/x.sqlite'] = OLD; net.log.length = 0;
+const pinned = await call('open', { dbUrl: 'https://h/resolve/v1/x.sqlite', boot, pinned: true });
+console.log(JSON.stringify({ stale: stale.error, stale2: stale2.error, same: same.error, pinned: pinned.error,
+  sameLog: sameLog.length, pinnedLog: net.log.length, unchanged: JSON.stringify(keysBefore) === JSON.stringify(keysAfter), stored }));
+""",
+    )
+    assert out["stale"] == "stale-bootstrap" and out["stale2"] == "stale-bootstrap"
+    assert out["unchanged"] and out["stored"] == [3, 3]  # nothing of the newer build reached the old build's store
+    assert out["same"] == "reached-db" and out["sameLog"] >= 1  # header fetched, prefetch fetched
+    assert out["pinned"] == "reached-db"
+
+
+@needs_node
+def test_header_checks_read_through_views_and_any_page_size(tmp_path: Path) -> None:
+    """Findings 6 and 7: the header was read with `new DataView(b.buffer)` (wrong when the bytes are a view at an offset),
+    and a bootstrap without page_size over a database whose pages aren't 4096 bytes answered "stale-bootstrap" forever."""
+    out = run_worker(
+        tmp_path,
+        """
+const F = file(16, 7, 1);
+const big = new Uint8Array(1000 + F.length); big.set(F, 1000);
+const view = big.subarray(1000, 1000 + 512);
+const h = readHeader(view);
+const ok = headerMatches({ bytes: F.length, page_size: 512, user_version: 7 }, view);
+const wrongTag = headerMatches({ bytes: F.length, user_version: 8 }, view);
+const wrongSize = headerMatches({ bytes: F.length + 512 }, view);
+const noPage = headerMatches({ bytes: F.length }, view);
+const junk = headerMatches({}, new Uint8Array(512));
+globalThis.__backend = null;
+net.files['https://h/db.sqlite'] = F;
+const r = await call('open', { dbUrl: 'https://h/db.sqlite', boot: { bytes: F.length, classes: [], version: 'v' }, pinned: false });
+console.log(JSON.stringify({ h, ok, wrongTag, wrongSize, noPage, junk, open: r.error }));
+""".replace(
+            "const F =",
+            "const { readHeader, headerMatches } = await import('./pagestore.mjs');\nconst F =",
+        ),
+    )
+    assert out["h"] == {"pageSize": 512, "bytes": 16 * 512, "tag": 7}
+    assert out["ok"] and out["noPage"]
+    assert not out["wrongTag"] and not out["wrongSize"] and not out["junk"]
+    assert out["open"] == "reached-db"  # no page_size, 512-byte pages: opens instead of looping on stale-bootstrap
+
+
+@needs_node
+def test_a_short_range_answer_is_refused_and_never_stored(tmp_path: Path) -> None:
+    """Finding 2: only the status (206) was checked, so a short body was sliced into the cache and the saved copy."""
+    out = run_worker(
+        tmp_path,
+        """
+const { rangeBody } = await import('./net.mjs');
+const F = file(8, 1, 2);
+const boot = { sha256: 's', bytes: F.length, page_size: 512, classes: [], version: 'v' };
+const be = backend(); globalThis.__backend = be;
+net.files['https://h/db.sqlite'] = F; net.short = true;
+const r = await call('open', { dbUrl: 'https://h/db.sqlite', boot, pinned: true });
+await new Promise((res) => setTimeout(res, 30));
+const errs = [];
+const tryIt = (...a) => { try { const b = rangeBody(...a); return b.length; } catch (e) { return e.message; } };
+console.log(JSON.stringify({ open: r.error, stored: be._st.size,
+  exact: tryIt(206, new ArrayBuffer(1024), 2, 2, 512, null),
+  short: tryIt(206, new ArrayBuffer(1000), 2, 2, 512, null),
+  long: tryIt(206, new ArrayBuffer(2000), 2, 2, 512, null),
+  status: tryIt(200, new ArrayBuffer(1024), 2, 2, 512, null),
+  wrongStart: tryIt(206, new ArrayBuffer(1024), 2, 2, 512, 'bytes 0-1023/9999'),
+  eof: tryIt(206, new ArrayBuffer(100), 2, 2, 512, 'bytes 1024-1123/1124'),
+  shortNotEof: tryIt(206, new ArrayBuffer(100), 2, 2, 512, 'bytes 1024-1123/9999') }));
+""",
+    )
+    assert out["open"].startswith("range answer has 511 bytes") and out["stored"] == 0
+    assert out["exact"] == 1024 and out["eof"] == 100
+    for k in ("short", "long", "shortNotEof"):
+        assert out[k].startswith("range answer has"), k
+    assert out["status"].startswith("range request answered 200")
+    assert out["wrongStart"] == "range answer starts at 0, asked 1024"
+
+
+@needs_node
+def test_a_network_failure_at_the_cdn_retries_from_home(tmp_path: Path) -> None:
+    """Finding 3: after a redirect the CDN address is used directly; a non-206 answer went back home, but a thrown
+    network error (offline, DNS) at the CDN failed without trying the address we were given."""
+    out = run_worker(
+        tmp_path,
+        """
+const { viaHome, viaHomeAsync } = await import('./net.mjs');
+const F = file(8, 1, 2);
+const boot = { bytes: F.length, page_size: 512, prefetch: [[3, 2]], classes: [], version: 'v' };
+globalThis.__backend = null;
+net.files['https://hf/main'] = F; net.redirect['https://hf/main'] = 'https://cdn/signed';
+net.down.add('https://cdn/signed');
+const r = await call('open', { dbUrl: 'https://hf/main', boot, pinned: false });
+const calls = [];
+const get = (u) => { calls.push(u); if (u === 'cdn') throw new Error('offline'); return u; };
+const s1 = viaHome('cdn', 'home', get);
+let s2; try { viaHome('home', 'home', (u) => { calls.push(u); throw new Error('down'); }); } catch (e) { s2 = e.message; }
+const a1 = await viaHomeAsync('cdn', 'home', async (u) => { calls.push(u); if (u === 'cdn') throw new Error('x'); return u; });
+console.log(JSON.stringify({ open: r.error, log: net.log, s1, s2, a1, calls }));
+""",
+    )
+    assert out["open"] == "reached-db"
+    assert out["log"] == ["https://hf/main", "https://cdn/signed", "https://hf/main"]
+    assert out["s1"] == "home" and out["s2"] == "down" and out["a1"] == "home"
+    assert out["calls"] == ["cdn", "home", "home", "cdn", "home"]
+
+
+@needs_node
+def test_page_cache_at_the_cap_evicts_to_make_room(tmp_path: Path) -> None:
+    """Finding 4: flush() skipped every run that didn't fit, so a full store froze: new pages were never kept. It now
+    evicts the least recently used runs (not ones read since the last flush) in the transaction that writes the new run."""
+    out = run_node(
+        tmp_path,
+        STORE_JS
+        + """
+let clock = 0;
+const writes = [];
+const be = backend();
+const w = be.write.bind(be);
+be.write = async (rs, ss, drop = []) => { writes.push({ runs: rs.map((r) => r.start), drop: drop.map((k) => Number(k.split('/')[1])) }); return w(rs, ss); };
+const realWrite = be.write;
+be.write = async (rs, ss, drop = []) => { await be.remove(drop); return realWrite(rs, ss, drop); };
+const cap = 10 * B;
+const a = new PageStore(be, 'k', B, cap, () => ++clock);
+await a.load();
+a.note(0, buf(3)); await a.flush();       // t=1
+a.note(10, buf(3)); await a.flush();      // t=2
+a.note(20, buf(3)); await a.flush();      // t=3   9 of 10 blocks
+a.markUsed(0);                            // run 0 read again: not a victim
+a.note(30, buf(3)); await a.flush();      // needs room: evict 10 (oldest unused), then 20 to get down to KEEP
+const kept = [...be._st.values()].map((s) => s.start).sort((x, y) => x - y);
+const huge = new PageStore(be, 'k', B, cap, () => ++clock); await huge.load();
+huge.note(40, buf(11)); await huge.flush(); // bigger than the cap: skipped, nothing evicted for it
+const afterHuge = [...be._st.values()].map((s) => s.start).sort((x, y) => x - y);
+const b = new PageStore(be, 'k', B, cap, () => ++clock);
+const runs = await b.load();
+console.log(JSON.stringify({ kept, afterHuge, last: writes[writes.length - 1], total: a.total() / B, owner: a.owner.has(10),
+  reload: runs.map((r) => r.start).sort((x, y) => x - y) }));
+""",
+    )
+    assert out["kept"] == [0, 30] and out["afterHuge"] == [0, 30] and out["reload"] == [0, 30]
+    assert out["last"] == {"runs": [30], "drop": [10, 20]}  # one write call: new run and evictions together
+    assert out["total"] == 6 and out["owner"] is False
+
+
+@needs_node
+def test_a_bootstrap_is_saved_only_after_it_opened(tmp_path: Path) -> None:
+    """Finding 5: the network's bootstrap was saved before it opened, so one published before its database (or an
+    unreadable one) replaced a known-good copy. Now: saved as known-good only after open; a newer one seen in the
+    background waits beside it as `next`, is tried first next time, and is dropped when it fails."""
+    out = boot_flow(
+        tmp_path,
+        """
+// first visit, the network's copy can't open: nothing is saved
+const s0 = mem(); let e0 = null;
+try { await openIndex({ storage: s0, url: URL0, fetchBoot: async () => A, open: async () => { throw new Error('nope'); } }).ready; } catch (e) { e0 = e.message; }
+// known-good A saved; the network has B, whose database isn't published yet
+const st = mem(saved(A)); const opened = [];
+const op = async (b) => { opened.push(b.version); if (b.version === 'v2') throw new Error('stale-bootstrap'); return 'ok'; };
+const one = openIndex({ storage: st, url: URL0, fetchBoot: async () => B, open: op });
+await one.ready; await later(20);
+const afterOne = { good: readSaved(st, URL0).version, next: readNext(st, URL0)?.version };
+// next visit: B is tried first, fails, A opens; B is dropped, A stays
+const two = openIndex({ storage: st, url: URL0, fetchBoot: async () => { await later(50); return B; }, open: op });
+const r2 = await two.ready;
+const afterTwo = { good: readSaved(st, URL0).version, next: readNext(st, URL0)?.version ?? null, from: r2.from, v: r2.boot.version };
+// B's database is up: the next visit opens A (B failed last time, so it isn't pending) and its check pends B again;
+// the visit after opens B and makes it the known-good copy
+const op2 = async (b) => { opened.push(b.version); return 'ok'; };
+await later(80);
+const three = openIndex({ storage: st, url: URL0, fetchBoot: async () => B, open: op2 });
+const r3 = await three.ready; await later(20);
+const four = openIndex({ storage: st, url: URL0, fetchBoot: async () => B, open: op2 });
+const r4 = await four.ready; await later(20);
+console.log(JSON.stringify({ e0, s0: readSaved(s0, URL0), afterOne, afterTwo, opened, r3: r3.boot.version, r4: r4.boot.version, good4: readSaved(st, URL0).version }));
+""",
+    )
+    assert out["e0"] == "nope" and out["s0"] is None
+    assert out["afterOne"] == {"good": "v1", "next": "v2"}
+    assert out["afterTwo"] == {"good": "v1", "next": None, "from": "saved", "v": "v1"}
+    # visit 2: v2 (pending) fails, v1 opens and v2 is not pended again in that visit; visit 3: v1, pends v2; visit 4: v2
+    assert out["opened"] == ["v1", "v2", "v1", "v1", "v2"]
+    assert out["r3"] == "v1" and out["r4"] == "v2" and out["good4"] == "v2"
+
+
+# ---------------------------------------------------------------------- stale index warning (31 Dec handover review)
+@needs_node
+def test_stale_days_counts_only_past_the_limit(tmp_path: Path) -> None:
+    """No signal leaves the browser, so the page itself must say when the nightly stopped: > 3 days old is flagged."""
+    got = run_node(
+        tmp_path,
+        """import { staleDays, STALE_DAYS } from "./boot.mjs";
+const now = Date.UTC(2026, 11, 31, 12, 0);
+console.log(JSON.stringify([STALE_DAYS, staleDays("2026-12-30T02:00:00Z", now), staleDays("2026-12-28T13:00", now),
+  staleDays("2026-12-27T02:00:00Z", now), staleDays("2026-12-20", now), staleDays("", now), staleDays(null, now),
+  staleDays("garbage", now)]));""",
+    )
+    assert got == [3, 0, 0, 4, 11, 0, 0, 0]
+
+
+def test_footer_shows_the_stale_warning() -> None:
+    src = (SITE / "app.js").read_text()
+    foot = src[src.index("function footer()") :]
+    foot = foot[: foot.index("\n}\n")]
+    assert "staleDays(meta.built_at || boot.built_at)" in foot and 'class: "stale"' in foot
+    assert "#build .stale" in (SITE / "style.css").read_text()

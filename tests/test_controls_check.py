@@ -109,3 +109,12 @@ def test_default_worlds_cover_the_requested_set():
     for d in (-13, -11, -7, -5, -1, 5, 7, 11, 13):
         assert "w%d" % d in R.CONTROLS
     assert "5x+1" in R.CONTROLS and "collatz" in R.CONTROLS
+
+
+def test_worlds_value_starting_with_dash_is_joined():
+    """Python 3.13's argparse read `--worlds -13,-11` as two options ('expected one argument'); main joins them."""
+    assert cli.join_dash_values(["check", "--worlds", "-13,-11,11,5x+1", "--json"]) == [
+        "check", "--worlds=-13,-11,11,5x+1", "--json"]
+    assert cli.join_dash_values(["--worlds", "5,7"]) == ["--worlds", "5,7"]
+    assert cli.join_dash_values(["--worlds", "--json"]) == ["--worlds", "--json"]
+    assert cli.join_dash_values(["--worlds"]) == ["--worlds"]

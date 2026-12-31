@@ -6,7 +6,9 @@ usage: principia lib add <key> <path-to-pdf> ["citation / title"]
 
 Creates work/library/<key>/ holding:
   paper.pdf    a copy of the PDF (gitignored)
-  text.txt     the text extracted with tools/pdf2txt.js (gitignored; may be empty for scans)
+  text.txt     the text layer (gitignored; may be empty for scans), by the first extractor that works:
+               osascript + tools/pdf2txt.js on macOS, else pdftotext (poppler), else pypdf; none = an error
+  text.meta.json  which extractor wrote text.txt, and its size (gitignored, like text.txt)
   summary.md   written by the worker who read it (committed). Started as a stub.
 and adds a row to work/library/INDEX.md if the key is new.
 
@@ -15,9 +17,9 @@ usage: principia lib ocr <key>
   text.ocr.txt next to text.txt (page markers "=== page N ==="). Only reads PDFs inside work/library.
 Keys: short lowercase slugs such as monks2006-sufficient, lagarias-bib-1963-1999, arxiv-2502.00948.
 """
-import os, shutil, subprocess, sys
+import datetime, json, os, shutil, subprocess, sys
 
-from principia import paths
+from principia import paths, pdftext
 
 ROOT = str(paths.ROOT)
 LIB = str(paths.ROOT / "work" / "library")  # `lib add` writes tracked files: this checkout's own library
@@ -31,6 +33,8 @@ def ocr(key, run=subprocess.run):
     pdfs = sorted(f for f in os.listdir(d) if f.lower().endswith(".pdf"))
     if not pdfs:
         sys.exit(f"lib ocr: no PDF in {d}")
+    if sys.platform != "darwin":
+        sys.exit(f"lib ocr: macOS only (Vision via tools/ocr.swift); not available on {sys.platform}")
     if not shutil.which("swiftc"):
         sys.exit("lib ocr: swiftc not found (install the Xcode command line tools)")
     import tempfile
@@ -67,11 +71,21 @@ def main(argv=None):
     if not os.path.exists(dst):
         shutil.copyfile(pdf, dst)
     txt = os.path.join(d, "text.txt")
+    meta = os.path.join(d, "text.meta.json")
+    how = None
     if not os.path.exists(txt) or os.path.getsize(txt) == 0:
-        subprocess.run(["osascript", "-l", "JavaScript",
-                        os.path.join(ROOT, "tools", "pdf2txt.js"), dst, txt],
-                       capture_output=True, timeout=300)
+        try:
+            how = pdftext.extract(dst, txt)
+        except (pdftext.NoExtractor, pdftext.ExtractFailed) as e:
+            sys.exit(f"lib add {key}: {e} (paper.pdf kept in {d}; rerun after installing one)")
     n = os.path.getsize(txt) if os.path.exists(txt) else 0
+    if how:
+        with open(meta, "w") as f:
+            json.dump({"extractor": how, "bytes": n, "date": datetime.date.today().isoformat()}, f)
+            f.write("\n")
+    elif os.path.exists(meta):
+        with open(meta) as f:
+            how = json.load(f).get("extractor")
     summ = os.path.join(d, "summary.md")
     if not os.path.exists(summ):
         with open(summ, "w") as f:
@@ -84,11 +98,12 @@ def main(argv=None):
             f.write("# Paper library\n\nOne row per paper. Check here before searching the web. "
                     "Each folder has paper.pdf, text.txt (grep it, read in parts) and summary.md.\n\n"
                     "| key | citation | text | summary |\n|---|---|---|---|\n")
-    rows = open(idx).read()
+    with open(idx) as f:
+        rows = f.read()
     if f"| {key} |" not in rows:
         with open(idx, "a") as f:
-            f.write(f"| {key} | {cite} | {'yes' if n > 200 else 'no (scan?)'} | stub |\n")
-    print(f"{key}: text {n} bytes -> {d}")
+            f.write(f"| {key} | {cite} | {'yes' if n > 200 else 'no (scan?)'}{f' ({how})' if how else ''} | stub |\n")
+    print(f"{key}: text {n} bytes{f' by {how}' if how else ''} -> {d}")
     print("search: after writing summary.md run `./p lit index --build --only library` (nightly refresh does it too)")
 
 

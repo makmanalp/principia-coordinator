@@ -120,6 +120,13 @@
    "resolver": ""
   },
   {
+   "prefix": "erd",
+   "kind": "manifestation",
+   "meaning": "an erdosproblems.ai page (problem, claim or library card path)",
+   "example": "erd:integer_sequences/E1134",
+   "resolver": ""
+  },
+  {
    "prefix": "stacks",
    "kind": "statement",
    "meaning": "a Stacks Project tag",
@@ -215,6 +222,13 @@
    "kind": "internal",
    "meaning": "a file of this repo (path under work/ or docs/; never the campaign's Lean tree: that is principia:lean)",
    "example": "principia:file:work/lit/concepts.jsonl",
+   "resolver": ""
+  },
+  {
+   "prefix": "principia:corpus",
+   "kind": "internal",
+   "meaning": "a corpus paper with no outside id (no DOI, arXiv, OpenAlex, Hexagon id): our corpus key",
+   "example": "principia:corpus:title:sevenalignedparityblocksinacollatzorbit",
    "resolver": ""
   },
   {

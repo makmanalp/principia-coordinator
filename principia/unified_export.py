@@ -11,7 +11,7 @@ format, built_at, per-source counts, sha256, size and the licence of each source
 Field policy (docs/LIT-SEARCH.md "Fresh clone: the public snapshot"): METADATA ships for every source (id, source, kind,
 subkind, trust, status, title, url, date, authors, tags, links, ids without email, signals, quality, whitelisted extra
 keys). CONTENT (`text`) ships only where the source's licence allows it: TEXT_OK. Never: corpus statements extracted
-from full text, body chunks, Stacks statement text (GFDL), note bodies, emails. scan() checks a file against this
+from full text, body chunks, Stacks statement text (GFDL), note bodies beyond a 300-character lead, emails. scan() checks a file against this
 policy; export() runs it and refuses to write a file that fails. Every record is also checked against the JSON Schema
 docs/dataset/record.schema.json (validate(), a small stdlib validator for the subset the schema uses); a record that
 fails it stops the export too. Dataset documentation (fields, cleaning, the SQLite side): docs/DATASET.md.
@@ -38,13 +38,13 @@ import time
 import urllib.request
 from pathlib import Path
 
-from principia import flags, idents, index_release, paths, unified
+from principia import flags, idents, index_release, paths, publish_config, unified
 from principia.litkit import curie, net
 from principia.litkit import snapshot_db as sdb
 from principia.litkit.snapshot_db import read_records, sha256_file  # one reader / hash for the snapshot (the standalone module)
 
 FORMAT = "3"  # 3: `parent` is a cid, not a record id (record.schema.json also gains route/steer rules); 2: link targets are CURIEs (cid), not record ids (docs/DATASET.md "Ids and links"); 1: record ids
-REPO = "makmanalp/principia-coordinator"
+REPO = publish_config.repo()  # one table of publishing identity (principia/publish_config.py)
 TAG = "index-latest"
 BLOB = "unified_public.jsonl.gz"
 MANIFEST = "unified_public.manifest.json"
@@ -92,7 +92,9 @@ LICENCES = {
                 attribution="erdosproblems.ai / plasma-ai/erdos, Creative Commons Attribution 4.0 International; pages shortened and re-keyed",
                 content="Collatz-relevant library cards, problem pages and claim pages (text capped at 12,000 characters)"),
     "md": dict(licence="no stated licence", content="none (metadata only)"),
-    "github": dict(licence="each repository's own", content="none: repository, file path, title (first heading) and link only"),
+    "github": dict(licence="each repository's own", content="repository, file path, title (first heading) and link; for a paper "
+                   "PDF committed to a repo, the opening of its first page (abstract) as text, up to about 1,500 characters, "
+                   "attributed and linked to the file; never the file itself"),
     "pa": dict(licence="no stated licence", content="none (metadata only)"),
     "ccc": dict(licence="no stated licence", content="none (metadata only)"),
     "atlas": dict(licence="no licence file yet; indexed with the author's permission", url="https://github.com/PrincipiaMathOrg/collatz-approach-rating",
@@ -106,9 +108,39 @@ LICENCES = {
     "oeis": dict(licence="OEIS, CC BY-SA 4.0 (A-number, sequence name and link only; no terms, comments or formulas)", url="https://oeis.org",
                  attribution="OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, https://oeis.org, CC BY-SA 4.0",
                  content="stub records only: A-number, name where known, url"),
-    "notes": dict(licence="Principia project notes", content="none: id, author, date, channel, title, links, key_terms"),
+    "notes": dict(licence="Principia project notes", content="id, author, date, channel, title (120 characters), links, key_terms, "
+                  "and a lead: the first one or two sentences of the body, at most 300 characters, linked to the note; "
+                  "never the rest of the body"),
     "work": dict(licence="this repo", content="none: a pointer path into the repo (the files ship with the clone)"),
 }
+# The public/private line is default-closed for a source (31 Dec review, handover blocker 5): a record ships only when its
+# source has a LICENCES entry above AND a PUBLIC_FIELDS rule here (the record keys it may carry). A new adapter fails the
+# export (public_record raises, scan() refuses) until someone writes both. TEXT_OK, EXTRA_OK and the scan rules still
+# narrow further; this is the outer fence. Keep the two tables' keys equal (tests/test_unified_export.py checks).
+META_FIELDS = frozenset({"id", "cid", "source", "kind", "subkind", "trust", "status", "title", "url", "date", "authors",
+                         "tags", "links", "ids", "signals", "quality", "extra", "parent"})
+_WITH_TEXT = META_FIELDS | {"text"}
+_THIN_STUB = frozenset({"id", "cid", "source", "kind", "subkind", "trust", "status", "title", "url", "quality", "extra", "stub"})
+PUBLIC_FIELDS: dict[str, frozenset] = {
+    "corpus": _WITH_TEXT, "fringe": _WITH_TEXT, "aac": _WITH_TEXT, "fc": _WITH_TEXT, "oam": _WITH_TEXT,
+    "sc": _WITH_TEXT, "erd": _WITH_TEXT, "atlas": _WITH_TEXT, "github": _WITH_TEXT,
+    "fm": META_FIELDS, "stacks": META_FIELDS, "md": META_FIELDS, "pa": META_FIELDS, "ccc": META_FIELDS,
+    "reservoir": META_FIELDS, "work": META_FIELDS,
+    "notes": META_FIELDS | {"lead"},
+    "missing": META_FIELDS | {"stub"}, "parts": META_FIELDS | {"stub"},
+    "rst": _THIN_STUB, "oeis": _THIN_STUB,
+}
+
+
+def public_rule(src):
+    """The record keys source `src` may ship; ValueError when it has no LICENCES entry or no PUBLIC_FIELDS rule."""
+    missing = [t for t, tab in (("LICENCES", LICENCES), ("PUBLIC_FIELDS", PUBLIC_FIELDS)) if src not in tab]
+    if missing:
+        raise ValueError(f"export refused: source {src!r} has no {' or '.join(missing)} entry in principia/unified_export.py; "
+                         "decide its licence and which fields are public before it ships")
+    return PUBLIC_FIELDS[src]
+
+
 TABLE_LICENCES = {
     "works": dict(licence="this repo (ids and metadata of the public records)", content="work id, heading title/authors/date, merged ids, member record ids"),
     "concepts": dict(licence="this repo (CC0 for the labels; sources cited per row)", content="concept id, label, aliases, status, links to papers and Lean names, ROSETTA project terms"),
@@ -146,8 +178,9 @@ def note_lead(body):
         lead = (head.rsplit(" ", 1)[0] if " " in head else lead[:LEAD_MAX - 2]).rstrip(" ,;:")
     return lead if len(lead) == len(text) else lead + " \u2026"
 EMAIL = re.compile(r"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)*\.[A-Za-z]{2,}")
-# work/ paths that tools/pubsync.sh keeps out of the public repo (fnmatch on the path under work/; keep in step)
-WORK_PRIVATE = ("data/*", "kg/raw/*", "*strategy*", "*memo*", "anton-platform-suggestions.md", "ultra-decision.md",
+# work/ paths that tools/pubsync.sh keeps out of the public repo (fnmatch on the path under work/; keep in step).
+# work/private/ is the default-closed home for new private material: pubsync, pubcheck and this export all refuse it.
+WORK_PRIVATE = ("private/*", "data/*", "kg/raw/*", "*strategy*", "*memo*", "anton-platform-suggestions.md", "ultra-decision.md",
                 "review-*", "critic-anton-bounds/src/*", "library/*/text*.txt", "corpus/stacks_cards.jsonl")
 
 
@@ -351,7 +384,14 @@ def with_aliases(ids: dict[str, list[str]], native: str) -> dict[str, list[str]]
 
 def public_record(row, links, key_terms=None, cidmap=None):
     """A records row (sqlite3.Row or dict) -> the exported dict, or None when the record never ships. Link targets are
-    CURIEs (public_target)."""
+    CURIEs (public_target). Raises ValueError for a shipping record whose source has no licence or public-fields rule."""
+    rec = _public_record(row, links, key_terms, cidmap)
+    if rec is not None:
+        public_rule(rec["source"])
+    return rec
+
+
+def _public_record(row, links, key_terms=None, cidmap=None):
     src, kind, rid = row["source"], row["kind"], row["id"]
     if src in ("rst", "oeis"):
         native = rid.split(":", 1)[1]
@@ -380,6 +420,8 @@ def public_record(row, links, key_terms=None, cidmap=None):
         extra = {k: v for k, v in extra.items() if k not in TIER_KEYS}
     if key_terms:
         extra["key_terms"] = key_terms
+    if extra.get("key_terms"):  # no raw parity strings or other run-ons (31 Dec: 1,500-char o/e words)
+        extra["key_terms"] = unified.clean_key_terms(extra["key_terms"])
     sig = strip_triage(json.loads(row["signals"] or "{}"))
     if "review" in sig and src not in REVIEW_OK:
         sig.pop("review")
@@ -392,7 +434,9 @@ def public_record(row, links, key_terms=None, cidmap=None):
     title = row["title"] or ""
     if src == "notes" and len(title) > NOTE_TITLE_MAX:
         title = title[:NOTE_TITLE_MAX - 3].rstrip() + "..."
-    rec = {"id": rid, "cid": row["cid"] if "cid" in row.keys() else None, "source": src, "kind": kind, "subkind": row["subkind"], "trust": row["trust"],
+    from principia.litsrc.base import cid_of
+    cid = (row["cid"] if "cid" in row.keys() else None) or cid_of(src, rid.split(":", 1)[1])  # every record has a cid (31 Dec)
+    rec = {"id": rid, "cid": cid, "source": src, "kind": kind, "subkind": row["subkind"], "trust": row["trust"],
            "status": row["status"], "title": _redact(title), "text": _redact(text), "url": row["url"], "date": row["date"],
            "authors": [a for a in json.loads(row["authors"] or "[]") if not EMAIL.search(str(a))],
            "tags": json.loads(row["tags"] or "[]"),
@@ -578,12 +622,13 @@ def export(out, path=None, log=say):
            "source_commit": index_release.head(),
            "built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "file": out.name, "records": n,
            "bytes": out.stat().st_size, "sha256": sha256_file(out),
-           "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES.get(s, {})}
+           "sources": {s: {"records": sum(c.values()), "by_kind": dict(sorted(c.items())), **LICENCES[s]}
                        for s, c in sorted(counts.items())},
            "links": graph, "prefixes": curie.prefix_table(),
            "tables": {n: {**t, "url": BASE_URL + t["file"]} for n, t in sorted(tables.items())},
            "policy": "metadata for every source; text only for " + ", ".join(sorted(TEXT_OK)) +
-                     "; never: full text, extracted statements, Stacks statement text, note bodies, emails",
+                     "; notes ship a lead of at most 300 characters; never: full text, extracted statements, Stacks statement "
+                     "text, note bodies beyond the lead, emails",
            "url": BASE_URL + BLOB}
     stale = unified.stale_sources(path or unified.db_path())
     if stale:  # sources that failed or shrank: the snapshot carries their last good rows, marked here
@@ -631,6 +676,10 @@ def scan(path):
             extra_keys = set(r) - set(RECORD_KEYS)
             if extra_keys:
                 bad.append(f"{where}: unexpected fields {sorted(extra_keys)}")
+            if src not in LICENCES or src not in PUBLIC_FIELDS:
+                bad.append(f"{where}: source {src!r} has no LICENCES entry or PUBLIC_FIELDS rule")
+            elif set(r) - PUBLIC_FIELDS[src] - extra_keys:
+                bad.append(f"{where}: fields outside {src}'s public-fields rule {sorted(set(r) - PUBLIC_FIELDS[src] - extra_keys)}")
             if EMAIL.search(line):
                 bad.append(f"{where}: email-like string")
             if "email" in (r.get("ids") or {}):

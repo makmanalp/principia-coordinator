@@ -109,5 +109,8 @@ def test_export_manifest_carries_links_and_no_bodies(idx, tmp_path):
     assert man["links"]["mentions"]["dangling"] == 1
     lines = [json.loads(l) for l in gzip.open(out, "rt")]
     w1 = [r for r in lines if r["id"] == "corpus:W1"][0]
-    assert {"rel": "refs", "target": "corpus:W2"} in w1["links"]
+    w2 = [r for r in lines if r["id"] == "corpus:W2"][0]
+    # the toy key W2 is no OpenAlex id, so the record's cid is principia:corpus:W2 (31 Dec: every record has a cid), and
+    # the link names that same cid: links join on cid
+    assert w2["cid"] == "principia:corpus:W2" and {"rel": "refs", "target": w2["cid"]} in w1["links"]
     assert not any("body never exported" in json.dumps(r) for r in lines)  # only the lead ships (24 Dec)

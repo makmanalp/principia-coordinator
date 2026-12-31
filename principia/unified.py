@@ -41,7 +41,7 @@ from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
 SCHEMA_VERSION = "3"  # 3: records.cid (the record's own CURIE) and the xref table (#291); 2: body table detail=full (detail=column made bm25(body) 0 for every row, #296)
-SIGNALS_VERSION = "s6"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
+SIGNALS_VERSION = "s7"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests (tests/test_signals_version.py enforces it, #613)
 W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
 W_BODY, BODY_CAP = 0.1, 8.0  # W_BODY was 0.5 while body bm25 was always 0 (#296); 0.1: neutral on eval v2, 0.5 hurt prior
 QW = 0.6
@@ -635,6 +635,16 @@ def stem_words(words):
     return out
 
 
+KEY_TERM_MAX = 100  # a longer "term" is a run-on (an o/e parity string of 1,500 chars in 94 notes, 31 Dec), not a term
+
+
+def clean_key_terms(terms):
+    """key_terms without entries over KEY_TERM_MAX characters (str or list in, list out)."""
+    if isinstance(terms, str):
+        terms = [terms]
+    return [t for t in terms if isinstance(t, str) and 0 < len(t) <= KEY_TERM_MAX]
+
+
 def key_terms(title, body, df, n_docs, k=8):
     """A bag of the note's most telling terms, no LLM: Lean names, long decimal constants, and the words with the best
     tf*idf (df: {porter stem: documents holding it}). Not sentences: safe to export without the body."""
@@ -660,8 +670,8 @@ def key_terms(title, body, df, n_docs, k=8):
             scored.append((-(1 + math.log(c)) * math.log((n_docs + 1) / d), w))
     scored.sort()
     out = [w for w, _ in sorted(lean.items(), key=lambda kv: (-kv[1], kv[0]))[:3]] + consts[:2]
-    out += [w for _, w in scored[:k - len(out)]]
-    return out[:k]
+    out += [w for _, w in scored if len(w) <= KEY_TERM_MAX][:k - len(out)]
+    return clean_key_terms(out)[:k]
 
 
 def note_page_records(cache, name):
@@ -2470,9 +2480,19 @@ def main(argv=None):
         if late:
             print(f"index: sources failed: {', '.join(r['source'] for r in late)} (stale for over {STALE_LIMIT_DAYS:g} days)",
                   file=sys.stderr)
+        known = [r["source"] for r in built["stale"] if r["source"] in allowed]
+        if known:
+            print(f"index: known outage (--allow-failed), last good rows kept: {', '.join(known)}",
+                  file=sys.stderr)
         if built["warnings"]:
             print(f"index: warnings: {', '.join(built['warnings'])}", file=sys.stderr)
         rc = 1 if late else PARTIAL_RC if stale else 0
+        from principia import chores_status  # one machine-readable line for ./p chores (only when it runs us)
+        why = [f"sources failed (stale over {STALE_LIMIT_DAYS:g} days): {', '.join(r['source'] for r in late)}"] if late else []
+        why += [f"sources stale (last good rows kept): {', '.join(r['source'] for r in stale if not r['expired'])}"] if len(stale) > len(late) else []
+        why += [f"warnings: {', '.join(built['warnings'])}"] if built["warnings"] else []
+        chores_status.emit("failed" if late else "partial" if why else "ok", "; ".join(why),
+                           stale=[r["source"] for r in stale], allowed_failed=known)
     st = stats(p)
     if a.json:
         print(json.dumps(st, ensure_ascii=False))

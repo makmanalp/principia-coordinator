@@ -154,5 +154,21 @@ def test_parts_we_asked_for_or_did_are_ours(
     }
 
 
-def test_tracked_rules_load() -> None:
+def test_tracked_rules_load(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A fresh clone has no log/skip_rules.json (Coda, Linux): the tracked default still skips bradley."""
+    monkeypatch.setattr(paths, "SKIP_RULES", tmp_path / "missing.json")
     assert [r[1] for r in partwatch.load_rules()] == ["bradley"]
+
+
+def test_local_rules_extend_and_override(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    default = tmp_path / "default.json"
+    default.write_text(json.dumps([{"name": "a", "author": "Ann", "title_prefix": ["[x]"]},
+                                   {"name": "b", "author": "bob", "title_prefix": ["[y]"]}]))
+    local = tmp_path / "local.json"
+    local.write_text(json.dumps([{"name": "b", "author": "bob", "title_prefix": []},
+                                 {"name": "c", "author": "cy", "title_prefix": ["[z]"]}]))
+    monkeypatch.setattr(paths, "SKIP_RULES_DEFAULT", default)
+    monkeypatch.setattr(paths, "SKIP_RULES", local)
+    assert partwatch.load_rules() == [("a", "ann", ("[x]",)), ("c", "cy", ("[z]",))]
+    local.write_text("{broken")
+    assert [r[0] for r in partwatch.load_rules()] == ["a", "b"]

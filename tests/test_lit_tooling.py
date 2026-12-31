@@ -108,6 +108,7 @@ def test_lib_ocr(monkeypatch, tmp_path):
     (tmp_path / "k" / "paper.pdf").write_bytes(b"%PDF")
     monkeypatch.setattr(libadd, "LIB", str(tmp_path))
     monkeypatch.setattr(libadd.shutil, "which", lambda n: "/usr/bin/swiftc")
+    monkeypatch.setattr(libadd.sys, "platform", "darwin")  # fake swiftc: platform-neutral
 
     def fake(cmd, **kw):
         return SimpleNamespace(returncode=0, stdout="=== page 1 ===\nhello\n", stderr="")

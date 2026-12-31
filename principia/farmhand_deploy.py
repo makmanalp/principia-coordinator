@@ -5,6 +5,8 @@ green; origin/gh-pages must hold no commit we did not make since our last deploy
 the same idea as pubremote.py); the commit reuses the previous gh-pages author and names the private HEAD; the live
 site is polled until a changed file is served. `--dry-run` shows the file list and pushes nothing. Never run from tests
 against the network: every command takes the export checkout and the fetch function as arguments.
+Order with the data: site first, data second. A web_schema bump ships here before the nightly publishes it
+(hf_upload refuses data newer than the live page's MAX_WEB_SCHEMA; site/config.js).
 """
 
 from __future__ import annotations
@@ -21,8 +23,10 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from principia import publish_config
+
 BRANCH = "gh-pages"
-LIVE_URL = "https://farmhand.akmanalp.com"
+LIVE_URL = publish_config.site_url()  # principia/publish_config.py
 TRAILER = "Farmhand-deploy:"  # in the commit message: marks a commit as ours, with the private HEAD it came from
 KEEP = ("CNAME", ".nojekyll", "README.md", ".DS_Store")  # on gh-pages, not in site/
 TEST_FILES = ("tests/test_farmhand_site.py", "tests/test_webindex.py")
@@ -95,10 +99,15 @@ def _python(root: pathlib.Path) -> str:
     return str(venv) if venv.exists() else sys.executable
 
 
-def run_tests(root: pathlib.Path) -> tuple[bool, str]:
-    # The site tests skip themselves without node, and pytest exits 0 then: a gate that tested nothing. Refuse instead.
-    if shutil.which("node") is None:
-        return False, "node is not installed, so the site tests would be skipped; install node to deploy"
+def run_tests(root: pathlib.Path, allow_no_node: bool = False) -> tuple[bool, str]:
+    # The site tests skip themselves without node, and pytest exits 0 then: a gate that tested nothing. Refuse instead,
+    # unless the operator says so (--allow-no-node): then the Python-side tests still run and the line says what was skipped.
+    no_node = shutil.which("node") is None
+    if no_node and not allow_no_node:
+        return False, (
+            "node is not installed, so the site tests would be skipped; install node to deploy "
+            "(or --allow-no-node to deploy with the JS tests skipped)"
+        )
     r = subprocess.run(
         [_python(root), "-m", "pytest", "-q", "-p", "no:cacheprovider", *TEST_FILES],
         cwd=root,
@@ -107,6 +116,8 @@ def run_tests(root: pathlib.Path) -> tuple[bool, str]:
     )
     tail = (r.stdout.strip().splitlines() or [r.stderr.strip()[-200:]])[-1]
     if r.returncode == 0 and re.search(r"\b\d+ skipped\b", tail):
+        if no_node:
+            return True, f"{tail} (JS site tests skipped: no node, --allow-no-node)"
         return False, f"site tests were skipped, not run ({tail})"
     return r.returncode == 0, tail
 
@@ -171,6 +182,9 @@ def deploy(
     site = root / "site"
     if not site.is_dir():
         return 1, [f"farmhand deploy: refused: no site/ in {root}"]
+    skew = publish_config.site_skew(site)
+    if skew:
+        return 1, [f"farmhand deploy: refused: {skew}"]
     bad = dirty_site(root)
     if bad:
         return 1, [
@@ -324,10 +338,16 @@ def main(argv: list[str]) -> int:
         action="store_true",
         help="deploy even though gh-pages has commits we did not make",
     )
+    ap.add_argument(
+        "--allow-no-node",
+        action="store_true",
+        help="deploy on a machine without node (the JS site tests are skipped; refused otherwise)",
+    )
     a = ap.parse_args(argv)
     from principia import paths, pub
 
     export = pub.export_dir(a.dir)
+    pub.say_export_source(a.dir)
     if not export or not (pathlib.Path(export) / ".git").exists():
         print(
             "farmhand deploy: refused: no export checkout (set PRINCIPIA_EXPORT_DIR or --dir)",
@@ -341,6 +361,7 @@ def main(argv: list[str]) -> int:
         skip_tests=a.skip_tests,
         allow_foreign=a.allow_foreign,
         live=a.url,
+        tests=lambda r: run_tests(r, allow_no_node=a.allow_no_node),
     )
     print("\n".join(lines))
     return code

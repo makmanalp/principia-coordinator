@@ -238,3 +238,31 @@ def _load(table: Path) -> dict[tuple[str, str], list[str]]:
         if not line.startswith("#") and len(c) >= 3:
             out.setdefault((c[0], c[1]), []).append(c[2])
     return out
+
+
+def test_exported_record_without_a_stored_cid_gets_one() -> None:
+    """31 Dec outside check: 67 jsonl records (corpus 33, erd 32, reservoir 2) had no cid; links join on cid."""
+    for rid, src, kind, want in (
+        ("erd:integer_sequences/E1134", "erd", "work", "erd:integer_sequences/E1134"),
+        ("corpus:title:sevenalignedparityblocksinacollatzorbit", "corpus", "work",
+         "principia:corpus:title:sevenalignedparityblocksinacollatzorbit"),
+        ("reservoir:Seasawher/Lean Book", "reservoir", "formal",
+         "url:https://reservoir.lean-lang.org/@Seasawher/Lean%20Book"),
+    ):  # fmt: skip
+        rec = X.public_record(_row(id=rid, source=src, kind=kind, local_only=0, extra="{}"), [])
+        assert rec is not None and rec["cid"] == want, (rid, rec and rec.get("cid"))
+
+
+def test_key_terms_drop_run_on_parity_strings() -> None:
+    """31 Dec: 94 notes carried raw o/e parity strings of up to 1,500 characters as key_terms (e.g. n-564caf5cac)."""
+    from principia import unified
+
+    oe = "oe" * 750
+    extra = json.dumps({"key_terms": ["cycle", oe, "Collatz.Syracuse"]})
+    rec = X.public_record(
+        _row(id="notes:n-564caf5cac", source="notes", kind="internal", subkind="note", local_only=0, extra=extra), []
+    )
+    assert rec is not None and rec["extra"]["key_terms"] == ["cycle", "Collatz.Syracuse"]
+    assert unified.clean_key_terms(["a" * 100, "b" * 101, ""]) == ["a" * 100]
+    got = unified.key_terms("t", f"parity word {oe} cycle cycle", lambda st: 1, 10)
+    assert got and all(len(t) <= unified.KEY_TERM_MAX for t in got)

@@ -23,7 +23,7 @@ Cheapest poll (11 Dec): GET /api/collatz/changes?since=<ms> lists only the parts
 ...&since=` request (per-part lookup if missing); unchanged parts are carried over from state. The server's
 next_since is kept in state as "_since". Falls back to the compact list on any error, when there is no
 "_since" yet, or when it is older than 6 h. `--test` also checks the changes path against the full list.
-Skip rules (log/skip_rules.json, a list of {"name", "author", "title_prefix": [...]}): parts with that title
+Skip rules (principia/data/skip_rules.default.json, extended or overridden by name by log/skip_rules.json; a list of {"name", "author", "title_prefix": [...]}): parts with that title
 prefix created by that author are never actionable or listed, only counted ("skipped N <name> parts").
 """
 import io
@@ -137,17 +137,26 @@ def part_creator(p):
     return m.group(1) if m else None
 
 
-def load_rules():
-    """Silent-skip rules from log/skip_rules.json; a missing file means none, a broken one is reported."""
+def _read_rules(path):
+    """Rules of one file as {name: (name, author, prefixes)}; missing = none, broken = reported and none."""
     try:
-        with open(paths.SKIP_RULES) as f:
+        with open(path) as f:
             rules = json.load(f)
-        return [(r["name"], r["author"].lower(), tuple(r["title_prefix"])) for r in rules]
+        return {r["name"]: (r["name"], r["author"].lower(), tuple(r["title_prefix"])) for r in rules}
     except FileNotFoundError:
-        return []
+        return {}
     except Exception as e:  # noqa: BLE001  (a typo in the data file must not stop the watcher)
-        print(f"PARTWATCH {now()}: skip rules unreadable, none applied: {e}")
-        return []
+        print(f"PARTWATCH {now()}: skip rules in {path} unreadable, ignored: {e}")
+        return {}
+
+
+def load_rules():
+    """Silent-skip rules: the tracked default (principia/data/skip_rules.default.json), extended by the local
+    log/skip_rules.json; a local rule with the same name replaces the default one (an empty title_prefix list
+    turns it off)."""
+    merged = _read_rules(paths.SKIP_RULES_DEFAULT)
+    merged.update(_read_rules(paths.SKIP_RULES))
+    return [r for r in merged.values() if r[2]]
 
 
 def match_rule(p, rules):

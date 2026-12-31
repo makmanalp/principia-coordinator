@@ -32,7 +32,11 @@ def is_stuck(cmd, ppid, cwd=""):
 
 
 def proc_cwd(pid):
-    """Working directory of another process (macOS/Linux lsof); "" when unknown."""
+    """Working directory of another process (/proc on Linux, else lsof, which a minimal Linux may lack); "" when unknown."""
+    try:
+        return os.readlink(f"/proc/{pid}/cwd")
+    except OSError:
+        pass
     try:
         out = subprocess.run(["lsof", "-a", "-p", str(pid), "-d", "cwd", "-Fn"], capture_output=True, text=True,
                              timeout=5).stdout

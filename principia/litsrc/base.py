@@ -14,14 +14,17 @@ Source.fetch_hits() is the one place that calls it, so a class can override it t
 """
 import dataclasses
 import inspect
+import sys
 import time
 from urllib.parse import quote
 
 from principia.lit_cover import SourceResult  # noqa: F401  (re-exported: the one per-source result record)
 
+# the allowed values of Source.kind and Source.in_all (tests/test_litsrc.py checks every source against them)
 KINDS = ("live", "local", "cache")
 IN_ALL = ("default", "keyed", "if-synced", "always", "no")
 RESULT_HOOKS = []  # f(source, q, opts, result): called after every search (seen.jsonl, #257); a hook never fails a search
+_HOOK_WARNED = set()  # (hook, error type) already reported on stderr in this process
 
 
 def _lit():
@@ -65,8 +68,10 @@ def cid_of(source, native_id):
     if source == "corpus":
         head, _, frag = n.partition("#")
         pre, _, rest = head.partition(":")
-        scheme = {"doi": "doi", "ax": "arxiv", "hal": "hal", "oa": "openalex"}.get(pre)
+        scheme = {"doi": "doi", "ax": "arxiv", "hal": "hal", "oa": "openalex", "hexagon": "hexagon"}.get(pre)
         c = (f"{scheme}:{rest}" if scheme else f"openalex:{head}") + (f"#{frag}" if frag else "")
+        if not (rest if scheme else head) or curie.decode(c) is None:  # bib:/title:/web: keys, an empty hal: (#B 31 Dec)
+            c = f"principia:corpus:{n}"
     elif source == "notes":
         c = f"principia:note:{n}"
     elif source == "work":
@@ -88,6 +93,9 @@ def cid_of(source, native_id):
         c = f"lean:fc:{rel.removesuffix('.lean')}#{name}" if name else None
     elif source == "reservoir":
         c = f"gh:{n}"
+        if curie.decode(c) is None:  # a Reservoir package name with spaces ("Seasawher/Lean Book") is no GitHub repo name
+            owner, _, name = n.partition("/")
+            c = f"url:https://reservoir.lean-lang.org/@{owner}/{quote(name)}"
     elif source == "github" and n.count("/") >= 2:
         # a file of a repo (owner/repo/path): gh: names the repo, so every file would share it (#591: one repo's README and
         # two PDFs were three cards with one permalink). The file's own CURIE is its blob URL, the same address the record shows.
@@ -194,8 +202,11 @@ class Source:
         for hook in RESULT_HOOKS:
             try:
                 hook(self, q, opts or {}, r)
-            except Exception:  # noqa: BLE001  hooks are best effort
-                pass
+            except Exception as e:  # noqa: BLE001  hooks are best effort, but not silent: one stderr line per kind
+                k = (getattr(hook, "__qualname__", repr(hook)), type(e).__name__)
+                if k not in _HOOK_WARNED:
+                    _HOOK_WARNED.add(k)
+                    print(f"lit: result hook {k[0]} failed ({k[1]}: {e}); search unaffected", file=sys.stderr)
         return r
 
     # ------------------------------------------------------------------ sync / status / records

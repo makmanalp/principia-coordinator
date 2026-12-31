@@ -171,6 +171,17 @@ def _run(argv: list[str], env: dict[str, str] | None = None) -> None:
         proc.wait()
 
 
+def sandbox_exec_available() -> bool:
+    """sandbox-exec exists only on macOS."""
+    return sys.platform == "darwin" and os.path.exists(SANDBOX_EXEC)
+
+
+NO_SANDBOX_EXEC = (
+    f"{SANDBOX_EXEC} is macOS only and missing here ({sys.platform}); pass --no-sandbox-exec to shoot "
+    "without it (Chromium's own sandbox stays on; the page may then reach any host)"
+)
+
+
 def shot(
     target: str,
     out: pathlib.Path,
@@ -178,6 +189,8 @@ def shot(
     binary: pathlib.Path | None = None,
     sandbox: bool = True,
 ) -> None:
+    if sandbox and not sandbox_exec_available():
+        raise RuntimeError(NO_SANDBOX_EXEC)
     binary = binary or resolve()
     url = target_url(target)
     if sandbox:

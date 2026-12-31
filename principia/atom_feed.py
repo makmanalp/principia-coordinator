@@ -31,7 +31,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from principia import feed_judge, fileio, ontopic, paths
+from principia import feed_judge, fileio, ontopic, paths, publish_config
 
 Record = dict[str, Any]
 Git = Callable[[list[str]], str]
@@ -44,8 +44,8 @@ HIDDEN_STATES = ("offtopic", "claims-proof")
 BASELINE = (
     "2026-12-15"  # the bulk corpus build: in the index that day is not a new find
 )
-FEED_URL = "https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml"
-SITE_URL = "https://github.com/makmanalp/principia-coordinator"
+FEED_URL = f"https://raw.githubusercontent.com/{publish_config.repo()}/main/work/feed/atom.xml"
+SITE_URL = publish_config.repo_url()  # principia/publish_config.py; TAG below stays fixed (entry ids must not change)
 TAG = "tag:makmanalp.github.io,2026-12-09:"
 NOTE_URL = (
     "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note="

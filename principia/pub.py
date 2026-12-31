@@ -17,26 +17,45 @@ import time
 from principia import flags, index_release, paths, pubremote, watchd
 
 
-def export_dir(arg=None):
-    cand = arg or flags.get("PRINCIPIA_EXPORT_DIR")
+def export_dir_source(arg=None):
+    """(path or None, how): how is "--dir", "PRINCIPIA_EXPORT_DIR", "principia.toml [paths] export_dir",
+    "scratchpad glob fallback" (a laptop habit: set the variable on a server) or "none found"."""
+    if arg:
+        return pathlib.Path(arg).expanduser(), "--dir"
+    if flags.get("PRINCIPIA_EXPORT_DIR"):
+        return pathlib.Path(flags.get("PRINCIPIA_EXPORT_DIR")).expanduser(), "PRINCIPIA_EXPORT_DIR"
+    cand = None
+    try:
+        from principia import config
+        cand = (getattr(config.get(), "export_dir", None) or None)
+    except Exception:
+        cand = None
     if not cand:
         try:
-            from principia import config
-            cand = (getattr(config.get(), "export_dir", None) or None)
+            import tomllib
+            f = paths.data_path("config", quiet=True)
+            if f.exists():
+                cand = tomllib.loads(f.read_text()).get("paths", {}).get("export_dir")
         except Exception:
             cand = None
-        if not cand:
-            try:
-                import tomllib
-                f = paths.data_path("config", quiet=True)
-                if f.exists():
-                    cand = tomllib.loads(f.read_text()).get("paths", {}).get("export_dir")
-            except Exception:
-                cand = None
     if cand:
-        return pathlib.Path(cand).expanduser()
+        return pathlib.Path(cand).expanduser(), "principia.toml [paths] export_dir"
     found = [p for p in glob.glob("/private/tmp/claude-*/s/*/scratchpad/pubexport") if os.path.isdir(p + "/.git")]
-    return pathlib.Path(max(found, key=os.path.getmtime)) if found else None
+    if found:
+        return pathlib.Path(max(found, key=os.path.getmtime)), "scratchpad glob fallback"
+    return None, "none found"
+
+
+def say_export_source(arg=None):
+    """Print on stderr which export checkout is in effect and how it was found (a server should not use the glob)."""
+    d, how = export_dir_source(arg)
+    print(f"export checkout: {d or '-'} ({how}{'; set PRINCIPIA_EXPORT_DIR' if how == 'scratchpad glob fallback' else ''})",
+          file=sys.stderr)
+
+
+def export_dir(arg=None):
+    """The export checkout (see export_dir_source). Callers that act on it also call say_export_source."""
+    return export_dir_source(arg)[0]
 
 
 def _git(d, *a):
@@ -226,6 +245,7 @@ def _publish(msg: str, d: str | None, push: bool, dry: bool) -> int:
         alert("source checkout not clean or unreadable", msg)
         print("pub: " + why.replace("nothing was uploaded", "nothing was pushed"))
         return 1
+    say_export_source(d)
     ok, line = run(msg, export_dir(d), push=push, dry=dry, source=source)
     print(line)
     return 0 if ok else 1

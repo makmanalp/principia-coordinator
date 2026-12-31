@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import datetime
 import gzip
+import hashlib
 import json
 import math
 import os
@@ -30,7 +31,7 @@ from collections.abc import Set as AbstractSet
 from pathlib import Path
 from typing import Any
 
-from principia import ontopic, unified, unified_export as X
+from principia import ontopic, publish_config, unified, unified_export as X
 from principia.litkit import textfold
 
 DB_NAME = "unified_public.sqlite"
@@ -61,8 +62,8 @@ WEB_SCHEMA = "5"  # bump when a table or column changes (site/llms.txt documents
 # 4: fts column `sur` (author surnames), tables `author` and `facet`, rank tiers in the bootstrap (backlog #563, #564)
 # 5: card column `has_lean` (Lean attached via Zenodo, GitHub or arXiv; #558), also lean code 1 in the facet blob
 BUILDER = f"principia.webindex {WEB_SCHEMA}"
-SCHEMA_DOC = "https://makmanalp.github.io/principia-coordinator/llms.txt"
-REPO = "https://github.com/makmanalp/principia-coordinator"
+SCHEMA_DOC = publish_config.pages_url() + "/llms.txt"
+REPO = publish_config.repo_url()  # principia/publish_config.py
 NOTE_URL = "https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note="
 STACKS_BLOB = "https://github.com/AxiomMath/Stacks/blob/main/"
 ID_URL = {
@@ -117,6 +118,8 @@ CREATE INDEX card_almanac_cls ON card(cls, almanac_ok, adate);
 
 
 def classify(r: dict[str, Any]) -> int:
+    """The record's class (index into CLASSES); the order of the checks decides overlaps (an fc record is a conjecture
+    even though it is formal)."""
     src, kind, sub = r["source"], r.get("kind"), r.get("subkind")
     if src == "notes":
         return CLS["notes"]
@@ -139,6 +142,7 @@ def has_lean(r: dict[str, Any]) -> int:
 
 
 def _sig(r: dict[str, Any], key: str) -> float:
+    """A numeric signal of the record (0.0 when absent or not a number; a bool is not a number here)."""
     v = (r.get("signals") or {}).get(key)
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else 0.0
 
@@ -180,6 +184,7 @@ def tier_of(r: dict[str, Any], copies: AbstractSet[str] = frozenset()) -> int:
     return TIER_NORMAL
 
 
+# rowid order of the file: class, then tier, then best-cited first; the id makes it total (same snapshot, same bytes)
 def _rank_key(
     r: dict[str, Any], copies: AbstractSet[str] = frozenset()
 ) -> tuple[int, int, float, float, float, str]:
@@ -440,12 +445,16 @@ def related_rows(
     return out
 
 
-def merged_records(snapshot: Path, man: dict[str, Any]) -> list[dict[str, Any]]:
+def merged_records(
+    snapshot: Path, man: dict[str, Any], stats: dict[str, int] | None = None
+) -> list[dict[str, Any]]:
     """The snapshot's records, each work's copies (the works table next to it, if shipped) merged into one record
     (unified_tables.merge_work): the same paper from ccc, the corpus and a cited stub is one card."""
     from principia import unified_tables as T
 
     records = list(X.read_records(str(snapshot)))
+    if stats is not None:
+        stats["snapshot"] = len(records)
     wpath = snapshot.with_name(T.WORKS_FILE)
     if not wpath.is_file():
         return records
@@ -594,6 +603,9 @@ def facet_blob(
     edges: list[tuple[int, str, int]],
     authors: list[tuple[str, str, int]],
 ) -> bytes:
+    """The facet columns the page filters on without touching the database: gzip of a 4-byte big-endian header length,
+    the JSON header {n, dims}, then per dim one little-endian code per rowid (index 0 unused), 1 or 2 bytes wide. Code 0
+    means none; read_facets() is the reader."""
     n = len(records)
     lean = lean_codes(records, edges)
     cols: dict[str, list[int]] = {}
@@ -677,6 +689,7 @@ def tier_ranges(records: list[dict[str, Any]], copies: AbstractSet[str]) -> list
 
 # ---------------------------------------------------------------------- page layout (what the page prefetches)
 def _varint(buf: bytes, i: int) -> tuple[int, int]:
+    """SQLite's big-endian varint at buf[i] (1 to 9 bytes; the 9th byte gives all 8 bits) -> (value, next offset)."""
     v = 0
     for k in range(9):
         b = buf[i + k]
@@ -703,11 +716,14 @@ def _children(page: bytes, offset: int) -> list[int]:
 
 
 class Pages:
+    """A built database file read as SQLite pages, to walk its B-trees (for the prefetch runs)."""
+
     def __init__(self, path: Path, size: int) -> None:
         self.data = path.read_bytes()
         self.size = size
 
     def page(self, n: int) -> tuple[bytes, int]:
+        """(page n's bytes, offset of its B-tree header): page 1 starts with the 100-byte file header."""
         return self.data[(n - 1) * self.size : n * self.size], 100 if n == 1 else 0
 
     def tree(self, root: int) -> tuple[list[int], list[int]]:
@@ -881,6 +897,14 @@ def top_notes(db: sqlite3.Connection, today: str) -> dict[str, Any]:
     return {"days": 0, "cards": []}  # not reached
 
 
+def build_tag(meta: dict[str, str]) -> int:
+    """A per-build tag for the header's user_version (offset 60), from the build's own description, so it is the same for
+    the same snapshot and differs between builds. The page compares it on an unpinned address (HF `main`), where page 0
+    may already belong to a newer build of the same size (worker.js open, pagestore.js headerMatches)."""
+    raw = json.dumps(meta, sort_keys=True).encode()
+    return int.from_bytes(hashlib.sha256(raw).digest()[:4], "big") & 0x7FFFFFFF
+
+
 def bootstrap(db: sqlite3.Connection, built: str) -> dict[str, Any]:
     """What the page reads before the database: classes as rowid ranges, counts, newest and top records."""
     classes = []
@@ -946,7 +970,13 @@ def build(
     mp = X.manifest_path(snapshot)
     man = json.loads(mp.read_text()) if mp.is_file() else {}
     X.verify_sha(snapshot, man)
-    records = merged_records(snapshot, man)
+    st: dict[str, int] = {}
+    records = merged_records(snapshot, man, st)
+    merged = st["snapshot"] - len(records)  # copies folded into another work's card (works table)
+    log(
+        f"export-web: {merged} snapshot records are copies of a work and fold into its card "
+        "(extra.merged_from keeps their ids and cids, so links to them resolve)"
+    )
     copies = copy_ids(records)
     records.sort(key=lambda r: _rank_key(r, copies))
     outdir.mkdir(parents=True, exist_ok=True)
@@ -985,11 +1015,16 @@ def build(
             "schema_doc": SCHEMA_DOC,
             "snapshot_sha256": str(man.get("sha256") or ""),
             "records": str(len(records)),
+            # snapshot records folded into another work's card (works table, unified_tables.merge_work): the sqlite holds
+            # this many fewer rows than the jsonl, by design; their ids/cids are aliases of the card (extra.merged_from)
+            "merged_copies": str(merged),
             "class_counts": json.dumps(
                 {key: counts.get(i, 0) for i, (key, _, _) in enumerate(CLASSES)}
             ),
         }
         db.executemany("INSERT INTO meta VALUES(?,?)", sorted(meta.items()))
+        tag = build_tag(meta)
+        db.execute(f"PRAGMA user_version={tag}")
         db.execute("ANALYZE")
         db.execute("VACUUM")
         boot = bootstrap(db, meta["built_at"])
@@ -1004,6 +1039,7 @@ def build(
             schema_doc=SCHEMA_DOC,
             db=DB_NAME,
             page_size=page_size,
+            user_version=tag,
             bytes=tmp.stat().st_size,
             sha256=X.sha256_file(str(tmp)),
             prefetch=prefetch_runs(tmp, page_size),

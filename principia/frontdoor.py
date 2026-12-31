@@ -348,3 +348,66 @@ def chores(argv: list[str]) -> int:
     from principia import chores as ch
 
     return ch.main(argv)
+
+
+# ---------------------------------------------------------------- data (move the local data to a new machine)
+
+
+@command(
+    "data pack",
+    help="tar the gitignored inputs of the nightly with a verified manifest (--out DIR); no secrets",
+    example="./p data pack --out /tmp/handover",
+    passthrough_help=True,
+)
+def data_pack(argv: list[str]) -> int:
+    from principia import datapack
+
+    return datapack.main(["pack", *argv])
+
+
+@command(
+    "data unpack",
+    help="extract a data pack, verify every file against its manifest, then move it into place",
+    example="./p data unpack principia-data.tar.zst",
+    passthrough_help=True,
+)
+def data_unpack(argv: list[str]) -> int:
+    from principia import datapack
+
+    return datapack.main(["unpack", *argv])
+
+
+@command(
+    "data status",
+    help="on-disk counts of every input entry (what `./p chores --doctor` compares)",
+    example="./p data status",
+    passthrough_help=True,
+)
+def data_status(argv: list[str]) -> int:
+    from principia import datapack
+
+    return datapack.main(["status", *argv])
+
+
+@command(
+    "data split",
+    help="cut an existing data pack into numbered parts (--size 95M) with a checksummed .parts.json",
+    example="./p data split principia-data.tar.zst --size 95M",
+    passthrough_help=True,
+)
+def data_split(argv: list[str]) -> int:
+    from principia import datapack
+
+    return datapack.main(["split", *argv])
+
+
+@command(
+    "data fetch",
+    help="download a data pack (whole or split) from a dir, an http(s) URL or gh-release:OWNER/REPO@TAG",
+    example="./p data fetch --from gh-release:owner/repo@data-2026-12-31 --out /tmp/pack",
+    passthrough_help=True,
+)
+def data_fetch(argv: list[str]) -> int:
+    from principia import datapack
+
+    return datapack.main(["fetch", *argv])

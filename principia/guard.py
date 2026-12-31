@@ -75,6 +75,15 @@ def mem_mb_from_gb(gb):
     return int(float(gb) * 1000) if gb else 0
 
 
+MEMORY_CAP = "memory cap exceeded"  # shared prefix: the RSS poll (macOS, everywhere) and RLIMIT_AS (Linux) both say it
+
+
+def rlimit_message(mb):
+    """What a MemoryError under the RLIMIT_AS cap reports (Linux); same prefix as the RSS-poll message."""
+    cap = " %d MB" % mb if mb else ""
+    return "%s (RLIMIT_AS%s): use a smaller --chunk, or raise --mem-gb (0 = no cap)" % (MEMORY_CAP, cap)
+
+
 def MEMORY_HINT(mb):
     return "memory cap %d MB reached (rlimit/RSS); rerun with a larger --mem-gb (0 = no cap) or smaller chunks" % mb
 
@@ -118,9 +127,9 @@ class Watch:
         if self.max_mb:
             m = rss_mb()
             if m > self.max_mb:
-                raise MemoryCap("%smemory cap: RSS %.0f MB > --max-mem-mb %d after %d items; aborted cleanly. Use a "
+                raise MemoryCap("%s%s (RSS %.0f MB > --max-mem-mb %d) after %d items; aborted cleanly. Use a "
                                 "smaller --chunk (or fewer --samples) instead of raising the cap (--mem-gb N; 0 = no cap)"
-                                % (self.label + ": " if self.label else "", m, self.max_mb, self.n))
+                                % (self.label + ": " if self.label else "", MEMORY_CAP, m, self.max_mb, self.n))
         now = time.monotonic()
         if self.min_gb and now >= self._next_disk:
             self._next_disk = now + self.disk_every

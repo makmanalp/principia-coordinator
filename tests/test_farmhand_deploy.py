@@ -58,6 +58,11 @@ class World:
         write(self.root, "site/app.js", "new\n")
         write(self.root, "site/index.html", "<html>page</html>\n")
         write(self.root, "site/README.md", "private doc, never shipped\n")
+        write(
+            self.root,
+            "site/config.js",
+            'export const DB_URL = "https://huggingface.co/datasets/principia-math/collatz-knowledge-graph/resolve/main/x";\n',
+        )
         git(self.root, "add", "-A")
         git(self.root, "commit", "-q", "-m", "site")
         self.live: dict[str, bytes] = {}
@@ -253,3 +258,52 @@ def test_gate_refuses_when_pytest_reports_skips(
     assert not ok and "skipped" in msg
     done.stdout = "71 passed in 1.0s\n"
     assert fd.run_tests(tmp_path)[0] is True
+
+
+def test_deploy_refuses_when_the_page_reads_another_hf_repo_than_publish_config(
+    w: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An hf_repo override (env or principia.toml [publish]) with site/config.js unchanged would ship a page that reads the
+    old dataset: refused before anything else, nothing pushed."""
+    tip = git(w.origin, "rev-parse", "gh-pages")
+    monkeypatch.setenv("PRINCIPIA_PUBLISH_HF_REPO", "someone/other-dataset")
+    code, out = w.deploy()
+    assert code == 1 and "someone/other-dataset" in out and "DB_URL" in out
+    assert git(w.origin, "rev-parse", "gh-pages") == tip
+
+
+def test_allow_no_node_runs_the_python_tests_and_says_so(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """31 Dec handover: a node-less server may deploy only when asked (--allow-no-node), and the line says what was skipped."""
+    monkeypatch.setattr(fd.shutil, "which", lambda name: None)
+    done = subprocess.CompletedProcess(
+        [], 0, stdout="40 passed, 30 skipped in 1.0s\n", stderr=""
+    )
+    monkeypatch.setattr(fd.subprocess, "run", lambda *a, **k: done)
+    assert fd.run_tests(tmp_path)[0] is False  # the default still refuses
+    ok, msg = fd.run_tests(tmp_path, allow_no_node=True)
+    assert ok and "no node" in msg and "--allow-no-node" in msg
+    done.returncode, done.stdout = 1, "1 failed, 39 passed, 30 skipped\n"
+    assert fd.run_tests(tmp_path, allow_no_node=True)[0] is False  # a real failure still fails
+
+
+def test_main_passes_allow_no_node(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from principia import pub
+
+    (tmp_path / ".git").mkdir()
+    monkeypatch.setattr(pub, "export_dir", lambda d: str(tmp_path))
+    seen: dict[str, object] = {}
+
+    def fake_deploy(root: pathlib.Path, export: pathlib.Path, **kw: object):
+        seen["tests"] = kw["tests"]
+        return 0, ["ok"]
+
+    monkeypatch.setattr(fd, "deploy", fake_deploy)
+    monkeypatch.setattr(fd, "run_tests", lambda r, allow_no_node=False: (allow_no_node, ""))
+    assert fd.main(["--allow-no-node"]) == 0
+    assert seen["tests"](tmp_path) == (True, "")  # type: ignore[operator]
+    assert fd.main([]) == 0
+    assert seen["tests"](tmp_path) == (False, "")  # type: ignore[operator]

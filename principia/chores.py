@@ -1,5 +1,6 @@
 """`./p chores`: the whole refresh cycle in one resumable command (a farmhand's daily round).
 
+Step 0 is the doctor (principia/datadoctor.py: inputs present and not shrunk, logins; `--doctor` runs it alone).
 Steps, in order: notes, papers, library, github, index, eval, publish, site, graph, prior. Each runs as a subprocess whose
 output goes to log/chores/<run>/<step>.log; the terminal gets one line per step and a short summary (also written to
 log/chores/<run>/SUMMARY.md). State lives in log/chores/state.json (override the directory with $PRINCIPIA_CHORES_DIR):
@@ -32,7 +33,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from principia import flags, guard, paths
+from principia import chores_status, flags, guard, paths
 
 STEP_NAMES = (
     "notes",
@@ -64,6 +65,10 @@ NETWORK_RX = re.compile(
     re.I,
 )
 
+Doctor = Callable[
+    [argparse.Namespace, list[str], Callable[[str], None]],
+    tuple[int, Callable[[], None] | None],
+]  # (opts, planned steps, say) -> (exit code, call after a good cycle); principia/datadoctor.py
 Runner = Callable[
     ..., int
 ]  # (argv, cwd, logfile[, timeout seconds]) -> exit code; appends to logfile; TIMEOUT_RC when it had to kill
@@ -334,8 +339,10 @@ def _cmds_github(ctx: Ctx) -> list[list[str]]:
 
 
 def _cmds_index(ctx: Ctx) -> list[list[str]]:
+    known = getattr(ctx.opts, "allow_failed", None) or []
+    allow = ["--allow-failed", ",".join(known)] if known else []
     return [
-        ctx.p("lit", "index", "--build", *ctx.extra("index")),
+        ctx.p("lit", "index", "--build", *allow, *ctx.extra("index")),
         ctx.p("corpus", "refresh", "--after-index"),  # digests deferred by papers
         ctx.p("lit", "index", "--stats"),
     ]
@@ -595,6 +602,9 @@ def run_subprocess(
                 stdout=fh,
                 stderr=subprocess.STDOUT,
                 stdin=subprocess.DEVNULL,
+                env=flags.environ(
+                    {"PRINCIPIA_CHORES_STEP": logfile.stem}
+                ),  # asks for a CHORES-STATUS line
                 start_new_session=True,  # so a timeout can stop the step's children too
             )
         except OSError as e:
@@ -643,6 +653,7 @@ def execute(
     rec: dict[str, Any] = {"started": now_iso(), "attempts": 0, "log": str(logfile)}
     t0 = time.time()
     waits = list(BACKOFF_S)[: max(retries, 0)]
+    said: dict[str, Any] | None = None
     while True:
         rec["attempts"] += 1
         offset = logfile.stat().st_size if logfile.exists() else 0
@@ -662,6 +673,7 @@ def execute(
             elif rc != 0:
                 break
         out = _tail_since(logfile, offset)
+        said = chores_status.parse(out)  # the step's own CHORES-STATUS lines, if any
         rec["rc"] = rc
         if rc == TIMEOUT_RC and TIMEOUT_MARK in _raw_since(logfile, offset):
             rec["status"], rec["timeout"] = (
@@ -684,16 +696,23 @@ def execute(
             rec["status"], rec["network"] = "failed", True
         elif rc != 0:
             rec["status"] = "failed"
-            why = step.fail_why(out)
+            why = (said or {}).get("detail") or step.fail_why(out)
             if why:
                 rec["detail"] = why
         else:
+            # the step's status line first, the regexes as a fallback; the worse of the two wins
             why = step.partial(out) or (step.fail_why(out) if saw_partial else None)
-            rec["status"] = "partial" if why or saw_partial else "ok"
-            if why:
+            st = "partial" if why or saw_partial else "ok"
+            if said:
+                st = chores_status.worst(st, said["status"])
+                why = said["detail"] or why
+            rec["status"] = st
+            if why and st != "ok":
                 rec["detail"] = why
         break
     rec["counts"] = step.parse(_tail_since(logfile, 0))
+    if said and said["counts"]:
+        rec["reported"] = said["counts"]  # what the step's status line counted (kept apart from the parsed counts)
     rec["seconds"] = round(time.time() - t0, 1)
     rec["ended"] = now_iso()
     return rec
@@ -854,7 +873,12 @@ def run_chores(
     runner: Runner = run_subprocess,
     sleep: Callable[[float], None] = time.sleep,
     say: Callable[[str], None] = print,
+    doctor: Doctor | None = None,
 ) -> Result:
+    if doctor is None and steps is None:  # the real pipeline: step 0 checks inputs and logins (principia/datadoctor.py)
+        from principia import datadoctor
+
+        doctor = datadoctor.step0
     steps = steps or default_steps()
     root = root or paths.ROOT
     d = chores_dir()
@@ -922,6 +946,12 @@ def run_chores(
         say(low)
         res.code = 3
         return res
+    after_ok = None
+    if doctor is not None:
+        rc, after_ok = doctor(opts, [n for n, a, _ in plan if a == "run"], say)
+        if rc:
+            res.code = rc
+            return res
     try:
         lock = acquire_lock(d)
     except Locked as e:
@@ -1013,6 +1043,8 @@ def run_chores(
             if "partial" in stat
             else 0
         )
+        if after_ok is not None and res.code in (0, PARTIAL_RC):
+            after_ok()
     finally:
         lock.unlink(missing_ok=True)
     return res
@@ -1253,6 +1285,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="pass to publish_index.sh (repeatable; only when intended)",
     )
     ap.add_argument(
+        "--allow-failed",
+        metavar="SOURCE",
+        action="append",
+        default=[],
+        help="index: a source with a known outage (repeatable); it keeps its last good rows and does not make the "
+        "step partial. Any other source that fails to load still does",
+    )
+    ap.add_argument(
         "--max-pages",
         type=int,
         default=200,
@@ -1291,7 +1331,87 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument(
         "--status", action="store_true", help="print the state in one line and exit"
     )
+    ap.add_argument(
+        "--doctor",
+        action="store_true",
+        help="check inputs (missing, or >5%% smaller than the last good manifest/cycle) and logins, then exit; "
+        "also runs as step 0 of every run",
+    )
+    ap.add_argument(
+        "--allow-small",
+        nargs=2,
+        metavar=("ENTRY", "REASON"),
+        action="append",
+        default=[],
+        help="accept an intended shrink of one input (repeatable)",
+    )
     return ap
+
+
+# ---------------------------------------------------------------- telling someone
+EXIT_MEANING = {
+    1: "a step failed or is blocked",
+    3: "refused: low disk",
+    4: "refused: another chores run holds the lock",
+    PARTIAL_RC: "partial: a step finished only in part",
+}
+NOTIFY_TIMEOUT_S = 120.0
+
+
+def alert_text(res: Result, said: list[str]) -> str:
+    head = f"chores {res.run_id or '?'} exited {res.code} ({EXIT_MEANING.get(res.code, 'failed')}) at {now_iso()}"
+    body = res.summary.rstrip() or "\n".join(said[-20:])
+    return f"{head}\n\n{body}\n"
+
+
+def raise_alert(
+    d: Path,
+    res: Result,
+    said: list[str],
+    notify: str | None = None,
+    run: Callable[..., Any] = subprocess.run,
+) -> list[str]:
+    """After a run: on a non-zero exit write <run>/ALERT and the latest copy log/chores/ALERT, then pipe the text to
+    the $PRINCIPIA_CHORES_NOTIFY command if one is set (never anything external by default). A clean run removes the
+    latest ALERT. Returns the stderr lines to print; a failing hook never changes the exit code."""
+    latest = d / "ALERT"
+    if res.code == 0:
+        latest.unlink(missing_ok=True)
+        return []
+    text = alert_text(res, said)
+    out: list[str] = []
+    try:
+        if res.run_id:
+            (d / res.run_id).mkdir(parents=True, exist_ok=True)
+            (d / res.run_id / "ALERT").write_text(text)
+        d.mkdir(parents=True, exist_ok=True)
+        latest.write_text(text)
+        out.append(f"chores: ALERT written to {latest}")
+    except OSError as e:
+        out.append(f"chores: cannot write the ALERT file: {e}")
+    if notify:
+        env = {
+            **os.environ,
+            "CHORES_EXIT": str(res.code),
+            "CHORES_RUN": res.run_id,
+            "CHORES_ALERT": str(latest),
+        }
+        try:
+            r = run(
+                shlex.split(notify),
+                input=text,
+                text=True,
+                env=env,
+                timeout=NOTIFY_TIMEOUT_S,
+                capture_output=True,
+            )
+            if r.returncode != 0:
+                out.append(
+                    f"chores: notify hook exited {r.returncode}: {(r.stderr or '').strip()[-200:]}"
+                )
+        except (OSError, ValueError, subprocess.TimeoutExpired) as e:
+            out.append(f"chores: notify hook did not run: {e}")
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1304,4 +1424,20 @@ def main(argv: list[str] | None = None) -> int:
     if opts.status:
         print(status_text(chores_dir()))
         return 0
-    return run_chores(opts).code
+    if opts.doctor:
+        from principia import datadoctor
+
+        return datadoctor.main_doctor(opts)
+    said: list[str] = []
+
+    def say(line: str) -> None:
+        print(line)
+        said.append(line)
+
+    res = run_chores(opts, say=say)
+    if not opts.dry_run:
+        for line in raise_alert(
+            chores_dir(), res, said, flags.get("PRINCIPIA_CHORES_NOTIFY")
+        ):
+            print(line, file=sys.stderr)
+    return res.code

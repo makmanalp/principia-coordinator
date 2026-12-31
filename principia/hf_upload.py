@@ -7,11 +7,15 @@ OUT is the directory tools/publish_index.sh exported to (unified_public.jsonl.gz
 has a tag with that name, rebuild work/hf-staging from the snapshot (`--export-hf --from-snapshot`), `hf upload` it with the
 version as the commit message, then tag that commit with the version, so HF revisions match `index-<date>`. Card, licences and
 structure are written by unified_hf, not here. The token is never read: `hf` uses its own login. `--dry-run` prints the commands.
+
+Deploy order (site first, data second): the upload refuses when the live Farmhand page (publish_config site_url, its
+config.js MAX_WEB_SCHEMA) cannot read webindex.WEB_SCHEMA yet, or cannot be read. Run `./p farmhand deploy` first.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -19,15 +23,55 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
-from principia import index_release, paths
+from principia import index_release, paths, publish_config
 
 Run = Callable[[list[str]], "subprocess.CompletedProcess[str]"]
 STAGING = paths.ROOT / "work" / "hf-staging"
 MANIFEST = "unified_public.manifest.json"
 
 
+def hf_bin() -> str | None:
+    """The hf CLI: the checkout's .venv first (`uv sync` installs huggingface_hub, group "publish"), else PATH."""
+    v = paths.ROOT / ".venv" / "bin" / "hf"
+    return str(v) if v.exists() else shutil.which("hf")
+
+
+LEGACY_MAX_WEB_SCHEMA = 5  # pages deployed before config.js carried MAX_WEB_SCHEMA (31 Dec) read up to layout 5
+_MAX_RX = re.compile(r"export\s+const\s+MAX_WEB_SCHEMA\s*=\s*(\d+)")
+
+
+def site_max_schema(config_js: str) -> int:
+    """The newest web_schema a page's config.js says it reads (an older page without the constant: LEGACY_MAX_WEB_SCHEMA)."""
+    m = _MAX_RX.search(config_js)
+    return int(m.group(1)) if m else LEGACY_MAX_WEB_SCHEMA
+
+
+def site_check(
+    fetch: Callable[[str], bytes | None] | None = None, site: str | None = None
+) -> str | None:
+    """None when the live page reads this checkout's WEB_SCHEMA; else why the data must wait for a site deploy."""
+    from principia import farmhand_deploy, webindex
+
+    url = (site or publish_config.site_url()) + "/config.js"
+    body = (fetch or farmhand_deploy.default_fetch)(url)
+    if body is None:
+        return f"cannot read {url} to check the page reads web schema {webindex.WEB_SCHEMA} (site first, data second)"
+    have = site_max_schema(body.decode("utf-8", "replace"))
+    if have < int(webindex.WEB_SCHEMA):
+        return (
+            f"the live page reads web schema up to {have}, this data is {webindex.WEB_SCHEMA}: "
+            "deploy the site first (./p farmhand deploy), then rerun"
+        )
+    return None
+
+
 def run_hf(args: list[str]) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(["hf", *args], capture_output=True, text=True, timeout=1800)
+    exe = hf_bin()
+    if exe is None:
+        return subprocess.CompletedProcess(
+            ["hf", *args], 127, "", "hf CLI not found: run `uv sync` (group publish)"
+        )
+    return subprocess.run([exe, *args], capture_output=True, text=True, timeout=1800)
 
 
 def release_version(man: dict[str, Any], old: dict[str, Any] | None) -> str:
@@ -67,6 +111,7 @@ def upload(
     dry: bool = False,
     staging: Path = STAGING,
     build: Callable[[Path], Any] | None = None,
+    check_site: Callable[[], str | None] | None = None,
 ) -> tuple[int, str]:
     """Returns (exit code, one line). Skips when the version is already tagged on HF; never raises for an hf failure."""
     man = json.loads((out / MANIFEST).read_text())
@@ -85,6 +130,11 @@ def upload(
             0,
             f"hf dry run: would stage {staging}, `hf upload {repo} {staging} . --type dataset --commit-message {version}`, tag {version}",
         )
+    why = (
+        check_site() if check_site else None
+    )  # main() passes site_check: the page must read the new layout first
+    if why:
+        return 1, f"hf upload refused: {why}"
     try:
         (build or (lambda o: stage(o, staging)))(out)
     except (ValueError, OSError) as e:
@@ -133,7 +183,7 @@ def main(argv: list[str]) -> int:
         if old_p and old_p.is_file() and old_p.stat().st_size
         else None
     )
-    code, line = upload(Path(args[0]), old, dry=dry)
+    code, line = upload(Path(args[0]), old, dry=dry, check_site=site_check)
     print(line)
     return code
 

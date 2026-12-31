@@ -16,10 +16,10 @@ import sys
 import time
 import urllib.request
 
-from principia import flags, paths
+from principia import flags, paths, publish_config
 from principia.litkit import net
 
-REPO = "makmanalp/principia-coordinator"
+REPO = publish_config.repo()  # principia/publish_config.py
 API = f"https://api.github.com/repos/{REPO}/compare/%s...main"
 UA = "principia-cli (update check)"
 EVERY = 86400

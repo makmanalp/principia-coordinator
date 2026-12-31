@@ -52,12 +52,7 @@ _NOTED = set()
 
 
 class Missing(Exception):
-    pass
-
-
-def main_root():
-    """Root of the main checkout when this is a git worktree (else None). See paths.main_checkout."""
-    return paths.main_checkout()
+    """No index to search (neither INDEX.jsonl nor the public table): callers print it and count the source as skipped."""
 
 
 def index_path():
@@ -81,6 +76,7 @@ def library_dir():
 
 
 def tokens(text):
+    """Search terms of a text: lowercase words and decimals, stop words dropped, a plural -s folded (cached)."""
     return list(_tokens(text or ""))
 
 
@@ -131,6 +127,7 @@ def papers():
 
 
 def pagerank(r):
+    """In-corpus PageRank of a record (papers.tsv), 0.0 when the paper is not in the table."""
     return (papers().get(r.get("key")) or {}).get("pagerank", 0.0)
 
 
@@ -149,7 +146,19 @@ def boosted(score, r):
     return score * (1 + PR_BOOST * math.sqrt(pr / _CACHE["prmax"])) if pr else score
 
 
+def _by_key(idx):
+    """{corpus key: record} of an Index, built once and kept on it. A function, not a method: tests pass small
+    stand-ins for Index that have only .recs."""
+    bykey = getattr(idx, "_bykey", None)
+    if bykey is None:
+        bykey = idx._bykey = {r.get("key"): r for r in idx.recs}
+    return bykey
+
+
 class Index:
+    """The pure-Python BM25 index over corpus records, plus the per-record memos the FTS path and prior() share.
+    Records are identified by object identity (id(r)): callers pass back the dicts in self.recs, never copies."""
+
     def __init__(self, recs):
         self.recs = recs
         self.docs, df = [], {}
@@ -181,6 +190,7 @@ class Index:
         return v
 
     def pos(self, r):
+        """Position of record r in self.recs (by identity)."""
         if not hasattr(self, "_pos"):
             self._pos = {id(x): i for i, x in enumerate(self.recs)}
         return self._pos[id(r)]
@@ -267,9 +277,7 @@ class Index:
         from principia import corpus_fts as cf
         rare = sorted(qt, key=lambda t: -self.idf(t))
         res = f.search(qt, qt if phrase else None, body_terms=rare)
-        bykey = getattr(self, "_bykey", None)
-        if bykey is None:
-            bykey = self._bykey = {r.get("key"): r for r in self.recs}
+        bykey = _by_key(self)
         pre = []
         for key, d in res.items():
             r = bykey.get(key)
@@ -294,6 +302,8 @@ class Index:
         return scored[:n]
 
     def search(self, q, n=8):
+        """[(score, record, snippet label, snippet text)] best first: FTS5 when fts.sqlite is usable, else BM25 here
+        (k1 1.4, b 0.6) with a phrase boost and a bonus for a numbered-statement hit."""
         qt = [t for t in dict.fromkeys(tokens(q))]
         phrase = " ".join(q.lower().split()) if len(qt) > 1 else ""
         if not qt:
@@ -339,6 +349,7 @@ def fts_path():
 
 
 def current_signature():
+    """Content signature of what fts.sqlite is built from (index, library, cards); a change makes a rebuild due."""
     from principia import cards, corpus_fts
     return corpus_fts.signature(source_path() or index_path(), library_dir(), cards.cards_path())
 
@@ -454,6 +465,8 @@ def fts_status_main():
 
 
 def load():
+    """The Index over INDEX.jsonl (LaTeX statements overlaid) or the public table, cached until either file changes.
+    Also loads papers.tsv, which boosted() needs. Raises Missing when there is no index."""
     p = source_path()
     if p is None:
         raise Missing(MISSING)
@@ -555,9 +568,6 @@ def run_hops(ident, direction, sort, n, as_json=False):
 
 # ---------------------------------------------------------------- --rebuild (public clones)
 
-OA_ACCESS = ("pdf:oa", "pdf:arxiv", "pdf:zenodo", "oa", "arxiv", "zenodo")
-
-
 def rebuild_targets():
     """[(library key, source, papers.tsv row)] of papers with an open-access full text that the library lacks."""
     out = []
@@ -565,7 +575,9 @@ def rebuild_targets():
         src = (r.get("access") or "").split(":")[-1] if (r.get("access") or "").startswith(("pdf:", "oa", "arxiv", "zenodo")) else ""
         if not src and (r.get("access") or "").startswith("abstract-only") and not r.get("arxiv") and _impan(r):
             src = "impan"  # IMPAN's free copies are not marked open by OpenAlex (#601)
-        if src not in ("oa", "arxiv", "zenodo", "impan"):
+        elif not src and (r.get("access") or "").startswith("abstract-only") and not r.get("arxiv") and _figshare(r):
+            src = "figshare"  # figshare deposits are public; OpenAlex often has no pdf_url (#611)
+        if src not in ("oa", "arxiv", "zenodo", "impan", "figshare"):
             continue
         rec = {"key": r["key"], "ids": {"arxiv": r.get("arxiv") or ""}}
         lk = lib_key(rec)
@@ -582,6 +594,11 @@ def _impan(r):
     return impan.is_impan(r.get("doi"))
 
 
+def _figshare(r):
+    from principia import figshare
+    return figshare.is_figshare(r.get("doi"))
+
+
 def _pdf_url(src, r):
     """Open-access PDF url for a papers.tsv row (arXiv direct; Zenodo and OpenAlex via their record APIs)."""
     from principia import lit
@@ -596,15 +613,22 @@ def _pdf_url(src, r):
     return ((d.get("best_oa_location") or {}).get("pdf_url")) or None
 
 
+FULLTEXT_PACE = (("zenodo", 3.0), ("openalex-oa", 1.0), ("arxiv", 3.1))  # seconds between requests per host
+
+
+def _default_paces(lit):
+    """Pace the full-text hosts (FULLTEXT_PACE) unless lit.PACE already has a value for them."""
+    for host, seconds in FULLTEXT_PACE:
+        lit.PACE.setdefault(host, seconds)
+
+
 def fetch_paper(lk, src, r):
-    """Fetch one paper's open-access PDF (src arxiv|zenodo|oa; r a papers.tsv-like row) into work/library/<lk> through
+    """Fetch one paper's open-access PDF (src arxiv|zenodo|oa|impan|figshare; r a papers.tsv-like row) into work/library/<lk> through
     `lib add`, paced via lit.PACE, never around a 403 or a block. -> (ok, message); never raises."""
     import shutil
     import tempfile
     from principia import lit
-    lit.PACE.setdefault("zenodo", 3.0)
-    lit.PACE.setdefault("openalex-oa", 1.0)
-    lit.PACE.setdefault("arxiv", 3.1)
+    _default_paces(lit)
     tmp = tempfile.mkdtemp(prefix="corpus-pdf-")
     try:
         if src in ("oa", "impan") and not r.get("arxiv") and _impan(r):
@@ -613,6 +637,13 @@ def fetch_paper(lk, src, r):
                 data = impan.fetch_pdf(r["doi"])
             except impan.Unreachable as e:
                 return False, f"impan unreachable: {e}"
+        elif src in ("oa", "figshare") and not r.get("arxiv") and _figshare(r):
+            from principia import figshare
+            try:
+                data = figshare.fetch_pdf(r["doi"])
+            except figshare.Unreachable as e:
+                msg = str(e)
+                return False, ("no open pdf link (figshare: " + msg + ")") if "no open pdf" in msg else f"figshare unreachable: {msg}"
         else:
             url = _pdf_url(src, r)
             if not url:
@@ -649,9 +680,7 @@ def rebuild(dry_run=False, limit=0):
         for lk, src, r in todo:
             print(f"  would fetch [{src}] {lk} <- {(r.get('citation') or '')[:90]}")
         return 0
-    lit.PACE.setdefault("zenodo", 3.0)
-    lit.PACE.setdefault("openalex-oa", 1.0)
-    lit.PACE.setdefault("arxiv", 3.1)
+    _default_paces(lit)
     ok = 0
     need_ocr = []
     for lk, src, r in todo:
@@ -667,6 +696,7 @@ def rebuild(dry_run=False, limit=0):
 
 
 def link(r):
+    """The best address of a record for a person: arXiv id, then DOI URL, url, OpenAlex page, else its key."""
     ids = r.get("ids") or {}
     if ids.get("arxiv"):
         return "arXiv:" + ids["arxiv"]
@@ -691,6 +721,7 @@ def around(text, qt, width=240):
 
 
 def make_hit(score, r, label, text, qt):
+    """The hit dict `lit corpus` prints and --json emits (one shape for the old and the unified path)."""
     return {"source": "corpus", "key": r.get("key"), "title": r.get("citation") or r.get("key"), "year": r.get("year"), "authors": [],
             "id": link(r), "url": link(r) if link(r).startswith("http") else None, "score": round(score, 2),
             "refereed": r.get("refereed"), "pr": pagerank(r), "tier": tier(r), "claims_full_proof": claims_full_proof(r), "kind": label, "snippet": around(text, qt), "abstract": "",
@@ -718,9 +749,7 @@ def unified_hits(q, n=8):
     and quality. An id typed alone (doi:, arXiv:, OpenAlex W...) resolves directly."""
     from principia import idents, unified
     idx = load()
-    bykey = getattr(idx, "_bykey", None)
-    if bykey is None:
-        bykey = idx._bykey = {r.get("key"): r for r in idx.recs}
+    bykey = _by_key(idx)
     qt = tokens(q)
     phrase = " ".join(q.lower().split()) if len(qt) > 1 else ""
     ix = unified.Index()
@@ -777,6 +806,8 @@ def fulltext_lines(h, q, maxn=3):
 
 
 def fmt_hit(h, mode="", q=""):
+    """A hit as text: one head line (citation, refereed/tier/flags, link, pr), then per mode (brief, long, fulltext)
+    the snippet, statements, abstract, result cards and matching library lines."""
     ref = {"y": "refereed", "preprint": "preprint", "n": "unrefereed"}.get(h.get("refereed"), "?")
     pr = f" | pr={h['pr']:.4f}" if h.get("pr") else ""
     if h.get("tier"):
@@ -929,6 +960,8 @@ def num_match(a, b):
 
 
 def claims_of(text):
+    """Claim sentences of a note (markdown, code and links stripped): those with a constant, a claim keyword or a digit;
+    at most 30, each cut to 400 chars."""
     text = re.sub(r"```.*?```", " ", text or "", flags=re.S)
     text = re.sub(r"[`*_#>|]", " ", text)
     text = re.sub(r"\bn-[0-9a-f]{6,}\b|https?://\S+", " ", text)
@@ -960,14 +993,16 @@ def prior_text(arg):
             sec = notefetch.section(body, arg) if body else None
             if sec:
                 return sec
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as e:  # noqa: BLE001  the cache is a shortcut: say why it failed, then ask the API
+            note(f"prior: notes cache unreadable for {arg} ({type(e).__name__}: {e}); fetching from the API")
         from principia import api
         return (api.note(arg) or {}).get("body") or ""
     return arg
 
 
 def prior(text, n=8, min_sig=0):
+    """The corpus-only prior-art ranking (`--engine old`, and the sweep without the unified index): constants matched in
+    paper number pools plus each claim sentence searched in the corpus. -> ([(record, score, why)], constants, claims)."""
     idx = load()
     consts = constants_of(text, min_sig)
     claims = claims_of(text)
@@ -976,7 +1011,7 @@ def prior(text, n=8, min_sig=0):
     def add(i, w, why):
         a = agg.setdefault(i, {"score": 0.0, "why": []})
         a["score"] += w
-        if why not in [x for x in a["why"]]:
+        if why not in a["why"]:
             a["why"].append(why)
 
     for r, c, where, v in idx.const_matches(consts):
@@ -1027,7 +1062,7 @@ def _shared_index(sig):
         for old in _SHARED_IX.values():
             try:
                 old.close()
-            except Exception:  # noqa: BLE001
+            except sqlite3.Error:  # already closed or broken; it is dropped either way
                 pass
         _SHARED_IX.clear()
         ix = _SHARED_IX[key] = unified.Index()
@@ -1174,9 +1209,7 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None, drop_numwo
 
     for k, r, w, why in const_hits(idx, consts):
         add(k, r, w, why)
-    bykey = getattr(idx, "_bykey", None)
-    if bykey is None:
-        bykey = idx._bykey = {r.get("key"): r for r in idx.recs}
+    bykey = _by_key(idx)
     ix = None
     sig = _db_sig(unified.db_path())
     from principia import unified_parts
@@ -1269,6 +1302,7 @@ def _prior_flags(r):
 
 
 def _short(cite):
+    """'Surname Year' from a citation like 'A. Surname and B. Other (1999) Title'; else its first 40 chars."""
     m = re.match(r"(.*?) \((\d{4})\)", cite or "")
     if not m:
         return (cite or "")[:40]
@@ -1277,6 +1311,7 @@ def _short(cite):
 
 
 def prior_main(argv):
+    """`./p prior`: dispatches rediscovery / --internal-sweep / --sweep to their modules, else ranks one note or text."""
     from principia import unified_parts
     argv = unified_parts.take_flag(argv)  # --index v2: the partitioned index
     if argv[:1] == ["rediscovery"]:

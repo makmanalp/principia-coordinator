@@ -108,7 +108,7 @@ LEAK = ("import sys; sys.path.insert(0, sys.argv[1]); from principia import guar
 def test_rss_watchdog_aborts_a_leaky_dummy():
     r = subprocess.run([sys.executable, "-I", "-c", LEAK, str(ROOT)], capture_output=True, text=True, timeout=60)
     assert r.returncode == 3, r.stdout + r.stderr
-    assert "leaky dummy: memory cap: RSS" in r.stdout and "--max-mem-mb 50" in r.stdout
+    assert "leaky dummy: memory cap exceeded (RSS" in r.stdout and "--max-mem-mb 50" in r.stdout
 
 
 def test_map_process_aborts_cleanly_under_a_tiny_cap(tmp_path):
@@ -119,7 +119,7 @@ def test_map_process_aborts_cleanly_under_a_tiny_cap(tmp_path):
                         "density", "--input", str(inp), "--samples", "1", "--max-mem-mb", "50",
                         "--out", str(tmp_path / "o")], capture_output=True, text=True, timeout=120, cwd=str(ROOT))
     assert r.returncode == 3, r.stdout + r.stderr
-    assert "5x+1 chunk at 0" in r.stderr and "memory cap" in r.stderr
+    assert "5x+1 chunk at 0" in r.stderr and guard.MEMORY_CAP in r.stderr
 
 
 @pytest.fixture
@@ -182,4 +182,14 @@ def test_mem_gb_flag_tiny_cap_is_reported(tmp_path):
                         "density", "--input", str(inp), "--samples", "1", "--mem-gb", "0.05",
                         "--out", str(tmp_path / "o")], capture_output=True, text=True, timeout=120, cwd=str(ROOT))
     assert r.returncode == 3, r.stdout + r.stderr
-    assert "memory cap" in r.stderr
+    assert guard.MEMORY_CAP in r.stderr
+
+
+def test_rlimit_memory_error_says_memory_cap(monkeypatch, capsys):
+    """Linux: RLIMIT_AS raises a bare MemoryError; its message shares the RSS poll's prefix (Coda's 3.13 run)."""
+    monkeypatch.setattr(cli, "_run_all", lambda *a, **k: (_ for _ in ()).throw(MemoryError()))
+    inp = CASES["chain-s1"]["input"]
+    assert cli.main(["run", "all", "--kind", "chain", "--input", inp, "--in-process", "--max-mem-mb", "64"]) == 3
+    err = capsys.readouterr().err
+    assert guard.MEMORY_CAP in err and "RLIMIT_AS 64 MB" in err
+    assert guard.rlimit_message(0).startswith(guard.MEMORY_CAP + " (RLIMIT_AS)")

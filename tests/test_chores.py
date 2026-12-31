@@ -565,3 +565,185 @@ def test_papers_leaves_the_index_to_the_index_step(rig: Rig) -> None:
     assert full.index("lit index --build") < full.index("corpus refresh --after-index")
     assert "--no-index" not in cmds("--only", "papers")
     assert "--no-index" not in cmds("--skip", "index")
+
+
+# ---------------------------------------------------------------- CHORES-STATUS lines, ALERT, notify (31 Dec handover)
+from principia import chores_status  # noqa: E402
+
+
+def _said_step(name: str, body: str, code: int = 0) -> chores.Step:
+    """A step whose one command runs `body` (python) and exits `code`; it sees the real environment chores gives it."""
+
+    def cmds(ctx: chores.Ctx) -> list[list[str]]:
+        return [[sys.executable, "-c", f"import os, sys\n{body}\nsys.exit({code})"]]
+
+    return chores.Step(name, name, cmds)
+
+
+def test_status_line_parse_merges_worst_and_flags_garbage() -> None:
+    assert chores_status.parse("no line here") is None
+    out = (
+        'CHORES-STATUS {"status": "ok"}\n'
+        'CHORES-STATUS {"status": "partial", "detail": "hf", "counts": {"n": 3}}\n'
+        'CHORES-STATUS {"status": "partial", "detail": "hf"}\n'
+    )
+    assert chores_status.parse(out) == {
+        "status": "partial",
+        "detail": "hf",
+        "counts": {"n": 3},
+    }
+    bad = chores_status.parse('CHORES-STATUS {"status": "great"}\nCHORES-STATUS {nope}')
+    assert bad and bad["status"] == "failed" and "unreadable" in bad["detail"]
+    with pytest.raises(ValueError):
+        chores_status.line("fine")
+
+
+def test_emit_only_under_chores(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("PRINCIPIA_CHORES_STEP", raising=False)
+    chores_status.emit("partial", "x")
+    assert capsys.readouterr().err == ""
+    monkeypatch.setenv("PRINCIPIA_CHORES_STEP", "index")
+    chores_status.emit("partial", "x")
+    assert chores_status.parse(capsys.readouterr().err) == {
+        "status": "partial",
+        "detail": "x",
+        "counts": {},
+    }
+
+
+def test_status_line_makes_an_exit_0_step_partial(rig: Rig) -> None:
+    """31 Dec review: publish_index.sh exits 0 after a Hugging Face failure; its status line (only printed because chores
+    sets PRINCIPIA_CHORES_STEP for the step) makes the step partial without any regex over its prose."""
+    rig.steps["publish"] = _said_step(
+        "publish",
+        "if os.environ.get('PRINCIPIA_CHORES_STEP') == 'publish':\n"
+        "    print('CHORES-STATUS {\"status\": \"partial\", \"detail\": \"upload half done\"}')",
+    )
+    r = rig.run()
+    cyc = rig.state()["cycle"]["steps"]
+    assert cyc["publish"]["status"] == "partial", cyc["publish"]
+    assert cyc["publish"]["detail"] == "upload half done"
+    assert r.code == chores.PARTIAL_RC
+
+
+def test_status_line_failed_beats_exit_0_and_never_loosens(rig: Rig) -> None:
+    rig.steps["graph"] = _said_step(
+        "graph", "print('CHORES-STATUS {\"status\": \"failed\", \"detail\": \"bad\"}')"
+    )
+    # github's regex says partial; an "ok" status line must not hide it
+    rig.modes["github"] = "partial"
+    rig.steps["github"].commands = (
+        lambda ctx, old=rig.steps["github"].commands: [
+            old(ctx)[0][:2]
+            + [
+                old(ctx)[0][2]
+                + "print('CHORES-STATUS {\"status\": \"ok\"}')\n"
+            ]
+            + old(ctx)[0][3:]
+        ]
+    )
+    r = rig.run("--keep-going")
+    cyc = rig.state()["cycle"]["steps"]
+    assert cyc["graph"]["status"] == "failed" and cyc["graph"]["detail"] == "bad"
+    assert cyc["github"]["status"] == "partial" and "stopped early" in cyc["github"]["detail"]
+    assert r.code == 1
+
+
+def test_index_status_line_from_unified(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """`lit index --build` says stale, allowed and warned sources in one machine-readable line under chores."""
+    from principia import unified
+
+    monkeypatch.setenv("PRINCIPIA_CHORES_STEP", "index")
+    stale = [
+        {"source": "erd", "since": "x", "last_ok": "y", "error": "boom", "expired": False},
+        {"source": "fm", "since": "x", "last_ok": "y", "error": "gone", "expired": False},
+    ]
+    built = {"stale": stale, "warnings": ["corpus signals"]}
+    monkeypatch.setattr(unified, "build", lambda *a, **k: built)
+    monkeypatch.setattr(unified, "stats", lambda p: {"records": 0, "chunks": 0, "mb": 0, "built": None, "by": []})
+    monkeypatch.setattr(unified, "available", lambda p: True)
+    monkeypatch.setattr(unified, "db_path", lambda: tmp_path / "u.sqlite")
+    assert unified.main(["--build", "--json", "--allow-failed", "fm"]) == unified.PARTIAL_RC
+    said = chores_status.parse(capsys.readouterr().err)
+    assert said and said["status"] == "partial"
+    assert "erd" in said["detail"] and "corpus signals" in said["detail"]
+    assert said["counts"] == {"stale": ["erd"], "allowed_failed": ["fm"]}
+
+
+def test_allow_failed_reaches_the_index_build(tmp_path: Path) -> None:
+    opts = chores.build_parser().parse_args(["--allow-failed", "erd", "--allow-failed", "fm"])
+    opts.extra_args = {}
+    ctx = chores.Ctx(root=tmp_path, rundir=tmp_path, state=chores.new_state(), opts=opts)
+    build = chores._cmds_index(ctx)[0]
+    assert build[-2:] == ["--allow-failed", "erd,fm"]
+    opts2 = chores.build_parser().parse_args([])
+    opts2.extra_args = {}
+    ctx2 = chores.Ctx(root=tmp_path, rundir=tmp_path, state=chores.new_state(), opts=opts2)
+    assert "--allow-failed" not in chores._cmds_index(ctx2)[0]
+
+
+def test_failed_run_writes_alert_and_runs_notify_hook(rig: Rig, tmp_path: Path) -> None:
+    """Blocker 3: a cron trusts the exit code and nobody reads SUMMARY.md. A non-zero run leaves log/chores/ALERT (and
+    <run>/ALERT) and pipes the text to $PRINCIPIA_CHORES_NOTIFY; nothing external by default."""
+    rig.modes["eval"] = "fail"
+    r = rig.run()
+    assert r.code == 1
+    got = tmp_path / "notified.txt"
+    hook = f"{sys.executable} -c \"import os,sys; open({str(got)!r},'w').write(os.environ['CHORES_EXIT']+'|'+sys.stdin.read())\""
+    lines = chores.raise_alert(rig.dir, r, rig.out, hook)
+    alert = (rig.dir / "ALERT").read_text()
+    assert "exited 1" in alert and "eval failed" in alert
+    assert (rig.dir / r.run_id / "ALERT").read_text() == alert
+    assert got.read_text() == "1|" + alert
+    assert lines == [f"chores: ALERT written to {rig.dir / 'ALERT'}"]
+    # a clean run takes the latest ALERT away
+    ok = chores.Result(code=0, run_id="later")
+    assert chores.raise_alert(rig.dir, ok, [], hook) == []
+    assert not (rig.dir / "ALERT").exists()
+
+
+def test_early_refusal_alerts_and_a_broken_hook_is_only_a_line(tmp_path: Path) -> None:
+    d = tmp_path / "chores"
+    res = chores.Result(code=3, run_id="r1")
+    lines = chores.raise_alert(d, res, ["chores: refusing to start: 0.2 GB free"], "false")
+    assert "low disk" in (d / "ALERT").read_text() and "0.2 GB" in (d / "ALERT").read_text()
+    assert any("notify hook exited 1" in ln for ln in lines)
+    lines = chores.raise_alert(d, res, [], "/no/such/hook-binary")
+    assert any("notify hook did not run" in ln for ln in lines)
+    assert res.code == 3
+
+
+def test_main_alerts_on_failure_and_not_on_dry_run(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[int] = []
+
+    def fake_run(opts: Any, **kw: Any) -> chores.Result:
+        return chores.Result(code=5, run_id="r9", summary="# chores r9\n- index partial")
+
+    monkeypatch.setattr(chores, "run_chores", fake_run)
+    monkeypatch.setattr(
+        chores, "raise_alert", lambda d, res, said, notify=None: calls.append(res.code) or []
+    )
+    assert chores.main(["--dry-run"]) == 5 and calls == []
+    assert chores.main([]) == 5 and calls == [5]
+
+
+def test_publish_script_says_hf_failure_as_a_status_line() -> None:
+    """The shared prose "hf upload did not finish" was an unwritten contract between publish_index.sh and chores.py; the
+    script now also prints a CHORES-STATUS line, and only under chores."""
+    src = (Path(chores.__file__).resolve().parent.parent / "tools/publish_index.sh").read_text()
+    fn = next(ln for ln in src.splitlines() if ln.startswith("chores_status()"))
+    hf = next(ln for ln in src.splitlines() if "hf upload did not finish" in ln)
+    assert "chores_status " in hf
+    call = 'chores_status "GitHub release done, Hugging Face upload did not finish"'
+    run = lambda env: subprocess.run(  # noqa: E731
+        ["bash", "-c", f"{fn}\n{call}"], capture_output=True, text=True, env=env
+    ).stdout
+    assert run({"PATH": "/usr/bin:/bin"}) == ""
+    said = chores_status.parse(run({"PATH": "/usr/bin:/bin", "PRINCIPIA_CHORES_STEP": "publish"}))
+    assert said and said["status"] == "partial" and "Hugging Face" in said["detail"]

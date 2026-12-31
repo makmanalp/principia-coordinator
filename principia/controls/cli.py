@@ -2,7 +2,7 @@
 
   principia controls list [--json]                     registry: id, CONTROLS.md rows, world, label; manual rows
   principia controls run <id|id,id|row:N|all> --kind identity|chain|pair|density --input FILE
-        [--worlds "-13,-11,-7,-5,-1,1,5,7,11,13,5x+1"] [--mode auto|scaled|literal] [--samples N] [--depth k] [--label L] [--meta k=v,k=v] [--json]
+        [--worlds=-13,-11,-7,-5,-1,1,5,7,11,13,5x+1] [--mode auto|scaled|literal] [--samples N] [--depth k] [--label L] [--meta k=v,k=v] [--json]
         [--chunk N] [--jobs J] [--out DIR] [--in-process] [--max-mem-mb 3000] [--min-free-gb 1]
         one line per control: verdict (breaks | blind | sees | holds | n.a.), mode, counts, first witness
   principia controls matrix --kind K --input FILE [--name APPROACH] [same options]
@@ -155,6 +155,25 @@ def _print(res, as_json):
                                          "  | " + r["note"] if r["note"] else ""))
 
 
+DASH_VALUE_OPTS = ("--worlds",)
+
+
+def join_dash_values(argv: list[str]) -> list[str]:
+    """`--worlds -13,-11` -> `--worlds=-13,-11`: argparse before 3.14 reads a value that starts with '-' (and is
+    not a plain negative number) as an option and fails with 'expected one argument'."""
+    out: list[str] = []
+    i = 0
+    while i < len(argv):
+        if argv[i] in DASH_VALUE_OPTS and i + 1 < len(argv) and argv[i + 1].startswith("-") \
+                and not argv[i + 1].startswith("--"):
+            out.append("%s=%s" % (argv[i], argv[i + 1]))
+            i += 2
+            continue
+        out.append(argv[i])
+        i += 1
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="principia controls", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -197,7 +216,7 @@ def main(argv=None):
         p.add_argument("--samples", type=int)
         p.add_argument("--depth", type=int)
         p.add_argument("--label")
-        p.add_argument("--worlds", help="3x+d worlds for `all` / matrix / check, e.g. \"-13,-11,-7,-5,-1,1,5,7,11,13,5x+1\" "
+        p.add_argument("--worlds", help="3x+d worlds for `all` / matrix / check, e.g. --worlds=-13,-11,-7,-5,-1,1,5,7,11,13,5x+1 "
                        "(d odd, prime to 3; default: every registered control = +-1,+-5,+-7,11,-11,+-13,.. + 5x+1)")
         p.add_argument("--meta", help="stage data for TSV inputs, e.g. clock=7,modulus=1152,initial=82,bound_bits=54")
     p = sub.add_parser("template")
@@ -208,7 +227,7 @@ def main(argv=None):
     p = sub.add_parser("cycle")
     p.add_argument("word")
     p.add_argument("--d", type=int, default=1)
-    a = ap.parse_args(argv)
+    a = ap.parse_args(join_dash_values(list(sys.argv[1:] if argv is None else argv)))
     if getattr(a, "mem_gb", None) is not None:
         a.max_mem_mb = guard.mem_mb_from_gb(a.mem_gb)
 
@@ -250,7 +269,7 @@ def main(argv=None):
             ctls = registry.select_worlds(a.worlds)
         res = _run_all(ctls, a)
     except (guard.GuardError, mapred.CellError, MemoryError) as e:
-        print("principia controls: %s" % (e if str(e) else "out of memory (RLIMIT_AS): use a smaller --chunk, or raise --mem-gb"),
+        print("principia controls: %s" % (e if str(e) else guard.rlimit_message(getattr(a, "max_mem_mb", 0))),
               file=sys.stderr)
         return 3
     except (KeyError, ValueError, OSError) as e:

@@ -13,6 +13,8 @@ dependencies = []
 [dependency-groups]
 # never runtime dependencies (the CLI is stdlib only); `uv sync` installs the dev group by default
 dev = ["pytest", "pytest-xdist", "ruff", "ty"]
+# the nightly's Hugging Face upload (principia/hf_upload.py runs .venv/bin/hf); a group, so no system hf is needed
+publish = ["huggingface_hub>=0.34"]
 
 [project.scripts]
 principia = "principia.cli:main"
@@ -37,6 +39,7 @@ filterwarnings = ["error::ResourceWarning", "error::pytest.PytestUnraisableExcep
 
 [tool.uv]
 package = false  # a tool checkout, nothing is published (no build, no editable install)
+default-groups = ["dev", "publish"]
 
 [tool.ruff]
 extend-exclude = ["work", "log", ".claude", "scratch"]

@@ -25,7 +25,11 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-REPO = "makmanalp/principia-coordinator"
+if str(ROOT) not in sys.path:  # run as a script (python3 -I principia/index_release.py) by tools/publish_index.sh
+    sys.path.insert(0, str(ROOT))
+from principia import publish_config  # noqa: E402
+
+REPO = publish_config.repo()  # principia/publish_config.py: the one table of publishing identity
 LATEST = "index-latest"
 CODE_PATHS = ("principia", "principia.py", "p", "tools", "tests", "docs/dataset")
 _TAG = re.compile(r"^index-(\d{4}-\d{2}-\d{2})(?:\.(\d+))?$")
@@ -109,8 +113,8 @@ def _link(repo: str, tag: str) -> str:
 
 
 KG_URL = "https://claude.ai/artifact/Uio4eLqoZo8hUwGmCiqgU3"  # the public interactive knowledge-graph page
-HF_REPO = "principia-math/collatz-knowledge-graph"  # the Hugging Face copy (unified_hf writes its card)
-HF_URL = "https://huggingface.co/datasets/" + HF_REPO
+HF_REPO = publish_config.hf_repo()  # the Hugging Face copy (unified_hf writes its card)
+HF_URL = publish_config.hf_url()
 
 
 def files_notes(repo: str, recs: str) -> str:

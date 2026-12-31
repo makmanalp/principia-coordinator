@@ -43,6 +43,20 @@ def _jsonl(path):
 
 
 # ---------------------------------------------------------------------- corpus
+def _corpus_url(r, ids, blog, open_review):
+    """A corpus record's address: its DOI page; else a blog post's own url, an open-review (Hexagon) record's url,
+    or the arXiv abstract page; else None."""
+    if ids.get("doi"):
+        return "https://doi.org/" + ids["doi"]
+    if blog:
+        return ids.get("url")
+    if open_review:
+        return r.get("url")
+    if ids.get("arxiv"):
+        return "https://arxiv.org/abs/" + ids["arxiv"]
+    return None
+
+
 class Corpus(_Synced):
     """Local prior-art index work/corpus/INDEX.jsonl (abstracts, numbered statements, constants), searched with FTS5
     (work/corpus/fts.sqlite, built on first use when missing or its signature changed; PRINCIPIA_CORPUS_AUTOBUILD=0
@@ -73,8 +87,7 @@ class Corpus(_Synced):
             yield record("corpus", nid, "work", "webpage" if blog else "paper" if refereed else "preprint",
                          trust="unreviewed" if open_review else "refereed" if refereed else "preprint", title=r.get("citation", ""),
                          text=r.get("abstract", ""), date=str(r["year"]) if r.get("year") else None,
-                         url=("https://doi.org/" + ids["doi"]) if ids.get("doi") else ids.get("url") if blog else r.get("url") if open_review else
-                         ("https://arxiv.org/abs/" + ids["arxiv"]) if ids.get("arxiv") else None,
+                         url=_corpus_url(r, ids, blog, open_review),
                          links=[("same_as", f"{k}:{v}") for k, v in sorted(ids.items()) if k in ("doi", "arxiv", "oa")],
                          extra={"doi": ids.get("doi"), "arxiv": ids.get("arxiv"), "openalex": ids.get("oa"),
                                 "has_fulltext": r.get("fulltext") == "y", "library_key": r.get("library_key"),

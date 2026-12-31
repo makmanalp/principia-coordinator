@@ -309,3 +309,70 @@ def test_pub_installs_no_hook_where_none_was(tmp_path):
     dst = export_repo(tmp_path)
     pub.refresh_hook(dst, T)
     assert not (dst / ".git/hooks/pubcheck.sh").exists() and not (dst / ".git/hooks/pre-commit").exists()
+
+
+@pytest.mark.skipif(not shutil.which("rsync") or not shutil.which("perl"), reason="needs rsync and perl")
+def test_work_private_never_reaches_the_export_whatever_its_name(tmp_path):
+    """31 Dec review: work/ is default-open, so new private material goes under work/private/. The intent, not a mirror of
+    pattern lists: files there with ordinary names (NOTE.md, README.md, a nested folder) never reach the export, a copy
+    already exported is removed, and pubcheck refuses the path if it ever got in another way."""
+    src = tmp_path / "src"
+    (src / "tools").mkdir(parents=True)
+    for f in ("pubsync.sh", "pubcheck.sh", "export.gitignore"):
+        shutil.copy(T / f, src / "tools" / f)
+    for f in ("AGENTS.md", "CLAUDE.md", "COORDINATOR.md", "BACKLOG.md", "WORKER.md", "NOTES.md", "LINES.md",
+              "README.md", "LICENSE", "LICENSE-docs", "principia.py", "pyproject.toml", "principia.example.toml"):
+        (src / f).write_text("x\n")
+    for dd in ("docs", "principia", "tests", "work"):
+        (src / dd).mkdir()
+    planted = ("work/private/NOTE.md", "work/private/README.md", "work/private/plan/deep/notes.md")
+    dst = export_repo(tmp_path)
+    for rel in planted:
+        for root in (src, dst):
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text("# a plan\n\nordinary words\n")
+    (src / "work/public-map/NOTE.md").parent.mkdir(parents=True)
+    (src / "work/public-map/NOTE.md").write_text("# map\n")
+    env = {**os.environ, "PRINCIPIA_SECRETS_FILE": "/nonexistent"}
+    r = subprocess.run(["bash", str(src / "tools" / "pubsync.sh"), str(dst)], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert not (dst / "work/private").exists()
+    assert (dst / "work/public-map/NOTE.md").exists()  # the rest of work/ still syncs
+    # the clone ignores what is kept private: every work/ exclude of pubsync is in the export's .gitignore, by construction
+    # (fresh-clone test 31 Dec: work/corpus/fringe.jsonl was excluded but not ignored, so test_fringe failed there)
+    import re
+    excluded = set(re.findall(r"--exclude '(work/[^']*)'", (T / "pubsync.sh").read_text()))
+    ignored = set((dst / ".gitignore").read_text().splitlines())
+    assert {"work/private", "work/corpus/fringe.jsonl", "work/corpus/fringe_pool.jsonl"} <= excluded
+    assert excluded <= ignored
+    (dst / "work/private/later.md").parent.mkdir(parents=True)
+    (dst / "work/private/later.md").write_text("x\n")
+    assert git(dst, "check-ignore", "-q", "work/private/later.md").returncode == 0
+    shutil.rmtree(dst / "work/private")
+    # pubcheck: the path is forbidden even when it arrives some other way (a hand copy, a forced add)
+    (dst / "work/private").mkdir()
+    (dst / "work/private/x.md").write_text("fine words\n")
+    c = check(dst)
+    assert c.returncode == 4 and "work/private/x.md" in c.stdout
+
+
+@pytest.mark.skipif(not shutil.which("rsync") or not shutil.which("perl"), reason="needs rsync and perl")
+def test_pubsync_exports_the_site(tmp_path):
+    """Fresh-clone test 31 Dec: site/ was never exported, so 47 tests (Farmhand page, webindex's node import of
+    site/query.js, farmhand deploy) failed on a clone and reviewers could not read the page code."""
+    src = tmp_path / "src"
+    (src / "tools").mkdir(parents=True)
+    for f in ("pubsync.sh", "pubcheck.sh", "export.gitignore"):
+        shutil.copy(T / f, src / "tools" / f)
+    for f in ("AGENTS.md", "CLAUDE.md", "COORDINATOR.md", "BACKLOG.md", "WORKER.md", "NOTES.md", "LINES.md",
+              "README.md", "LICENSE", "LICENSE-docs", "principia.py", "pyproject.toml", "principia.example.toml"):
+        (src / f).write_text("x\n")
+    for dd in ("docs", "principia", "tests", "work"):
+        (src / dd).mkdir()
+    shutil.copytree(paths.ROOT / "site", src / "site")  # the real page: pubcheck must pass on it as it is
+    dst = export_repo(tmp_path)
+    env = {**os.environ, "PRINCIPIA_SECRETS_FILE": "/nonexistent"}
+    r = subprocess.run(["bash", str(src / "tools" / "pubsync.sh"), str(dst)], capture_output=True, text=True, env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    for f in ("index.html", "app.js", "query.js", "config.js", "worker.js"):
+        assert (dst / "site" / f).is_file(), f
