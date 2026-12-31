@@ -208,6 +208,13 @@ def test_seen_hook_appends_new_papers_once(monkeypatch, tmp_path):
     assert seen.path() is None
 
 
+def test_seen_file_of_a_worktree_is_the_data_roots(monkeypatch, tmp_path):
+    """#614: seen.jsonl was written under the checkout, so a worktree's live finds were deleted with the worktree."""
+    monkeypatch.delenv("PRINCIPIA_SEEN", raising=False)
+    monkeypatch.setenv("PRINCIPIA_DATA_ROOT", str(tmp_path / "main"))
+    assert seen.path() == str(tmp_path / "main" / "work" / "corpus" / "seen.jsonl")
+
+
 def test_failing_result_hook_is_reported_once_and_never_fails_the_search(monkeypatch, capsys):
     """#608: a hook that raises used to vanish (except: pass); now one stderr line per hook and error type."""
     def broken(src, q, opts, result):

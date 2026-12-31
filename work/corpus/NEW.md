@@ -1,17 +1,88 @@
 # New in the corpus, by week
 
-Generated 2026-12-31 by `work/corpus/new_digest.py` (3170 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-31 by `work/corpus/new_digest.py` (3208 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-28 (144 papers; 5 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-28 (182 papers; 5 more without a Collatz-type term in title or abstract not listed)
 
 - **Collatz survivor histories as a random walk with a wall** — Siddharth Sharma (2026), added 2026-12-31. [https://arxiv.org/abs/2612.47507](https://arxiv.org/abs/2612.47507)  *preprint + machine-checked artifacts*
   The multiplicative-survivor ensemble of the Collatz map is, exactly, the law of a random walk with geometric steps killed at the origin.
+- **Collatz, Busy Beaver and Musical Harmony: A Three-Way Transport of One Binary Word Between 3x+1 Histories, a Compressed Turing-Machine Map, and Pythagorean Ratio Profiles** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25785468](https://doi.org/10.5281/zenodo.25785468)  *preprint + machine-checked artifacts*
+  A finite binary word can be read in three ways.
+- **MSU — Mersenne numbers under the Lucas–Lehmer test and accelerated Collatz motion** — Steve Burton (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25776930](https://doi.org/10.5281/zenodo.25776930)  *preprint + machine-checked artifacts*
+  Mr Steve's Universe (MSU) · Steve Burton Starting at 2ᵖ − 1, the accelerated Collatz map climbs for p steps to 3ᵖ − 1.
+- **Merging of nearby orbits for a Collatz-type map on the Gaussian integers** — Giovanni Piva (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25800567](https://doi.org/10.5281/zenodo.25800567)  *preprint + machine-checked artifacts*
+  Let π = 1+i.
+- **Scanning machines: a class of infinite Boolean circuits that contains the Collatz map** — Salvatore R. Mangano (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25793069](https://doi.org/10.5281/zenodo.25793069)  *preprint + machine-checked artifacts*
+  A scanning machine reads the binary digits of its input once, from the low end, with finitely many states, writes one output bit per input bit, and discards the first output bit.
+- **Many routes, one wall: geometric, algebraic, arithmetic, binary and structural approaches to the Collatz problem, with Lean-verified partial results** — ASHWAKANT JAMBHORIKAR (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25802813](https://doi.org/10.5281/zenodo.25802813)  *preprint + machine-checked artifacts*
+  The Collatz problem is approached along ten routes: an algebraic split of 3n+1, a geometric picture (binary rotations, a sign plane and the circle of log₂3), a counting budget on the climbing…
+- **Rigorous Nontrivial Cycle Bounds for the 3n + 1 Problem up to m <= 196, Certified n = 4 Asymptotic Growth Base g < 1.33363631, and Elementary Incoming-Run Determinant Lemma** — Wayde Lyle (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25788648](https://doi.org/10.5281/zenodo.25788648)  *preprint + machine-checked artifacts*
+  Self-contained computer-assisted exclusion of nontrivial positive primitive m-cycles of the shortcut Collatz (3n + 1) map for all m <= 196 (conditional only on Barina's 2^71 convergence floor)…
+- **The cube-root-of-6 Collatz-like map conjecture** — Tyler B. Hughes (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25336553](https://doi.org/10.5281/zenodo.25336553)  *preprint + machine-checked artifacts* · **core**
+  Halve an even n; round an odd n · 6^{1/3} to the nearest whole number.
+- **Brownian first passage for Collatz-type maps** — Tyler B. Hughes (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25798824](https://doi.org/10.5281/zenodo.25798824)  *preprint + machine-checked artifacts*
+  Let p,q≥2 be coprime and T(n)=(q^{d_j}n+r_j)/p for n≡ j mod p.
 - **(2026) Dyadic Base Map, Threefold Folding, Entrance Transfer, and Global Completeness in the Accelerated Collatz Odd System** — Wang, xiangrui(王祥睿) (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.22182820](https://doi.org/10.5281/zenodo.22182820)  *preprint*
   我们根据底层因果链组织标准加速Collatz奇系统 N+1&rarr;3(N+1)=3N+3&rarr;3(N+1)&minus;2=3N+1。N+1\rightarrow3(N+1)=3N+3\rightarrow3(N+1)-2=3N+1。 对于正奇整数,定义…
 - **Counting failed first drops in Collatz orbits** — Liam Perin (2026), added 2026-12-31. [https://hexagonmath.org/2612.12693](https://hexagonmath.org/2612.12693)  *preprint*
   We investigate the relationship between coefficient stopping times and actual stopping times in the Collatz problem.
 - **Multiplication is Definable from Addition and Collatz Reachability** — Madhav Dhiman (2026), added 2026-12-31. [https://arxiv.org/abs/2612.47247](https://arxiv.org/abs/2612.47247)  *preprint*
   The Collatz map sends $n$ to $n/2$ when $n$ is even and to $3n+1$ when $n$ is odd.
+- **Collatz Negative Counterpart Audit Trail: Control Mirror, Conditional Run-Count Bounds, and a Null Viability Pilot** — Miguel Percudani (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25766957](https://doi.org/10.5281/zenodo.25766957)  *preprint*
+  Epistemic status This record is an exploratory audit trail.
+- **The Whole-Tone Chamber of the Collatz Map: Rigidity, Twin Symmetry, a Complexity Bound for Infinite Orbits, and a Census of 3x+1 Trajectories to 2^100** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25784632](https://doi.org/10.5281/zenodo.25784632)  *preprint*
+  The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1.
+- **Synchronous Coalescence of Collatz Trajectories Needs Twelve Spare Halvings: A Finite-Automaton Classification of Equal-Cost Merges in the 3x+1 Problem** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25784840](https://doi.org/10.5281/zenodo.25784840)  *preprint*
+  Let F(x) = (3x + 1)/2^a on odd integers, where a is the exponent of 2 in 3x + 1.
+- **Arbitrarily Long Runs of Consecutive Integers with Equal Collatz Height: An Elementary Construction of Equal Total Stopping Times, Synchronous Runs in Every Component, and a Syndetic Criterion for the 3x+1 Problem** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25784136](https://doi.org/10.5281/zenodo.25784136)  *preprint*
+  Garner conjectured in 1985 that for every L there are L consecutive positive integers that need exactly the same number of steps of the 3x+1 map to reach 1.
+- **Collatz Cycles Are Far from Balanced: Every Nontrivial Coprime Cycle of the 3x+1 Map Departs from Its Christoffel Word at More Than 1.1889√K Places** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25783598](https://doi.org/10.5281/zenodo.25783598)  *preprint*
+  A cycle of the Collatz map x to (3x + 1)/2^a on the positive odd integers, with K odd steps and A halvings in all, is recorded by its depth word, the numbers of halvings after the successive odd…
+- **Biased Parity Streams in the Collatz Problem: Under a Heavy Coin the Partner 9q+2 Is Eventually Light** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25785076](https://doi.org/10.5281/zenodo.25785076)  *preprint*
+  The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1.
+- **Few-Circuit Collatz Cycles Without Linear Forms in Logarithms: An Elementary Continued-Fraction Exclusion of 3x+1 Cycles with at Most Four Circuits up to a Certified Horizon** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25784721](https://doi.org/10.5281/zenodo.25784721)  *preprint*
+  A nontrivial cycle of the Collatz (3x+1) map would be a repeating rhythm of climbs and falls.
+- **Unison and Comma in Collatz Coalescence: Merging 3x+1 Trajectories on 2-adic Balls, Isolated Comma Meetings, and the Limit of Congruence Certificates** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25784527](https://doi.org/10.5281/zenodo.25784527)  *preprint*
+  The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1.
+- **Every Divergent Collatz Trajectory Is Summable: A Power-Saving Bound on the Visits of Any Non-Repeating 3x+1 Orbit, an Escape Criterion, and the Halving Count of Every Nontrivial Cycle** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25784224](https://doi.org/10.5281/zenodo.25784224)  *preprint*
+  The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1.
+- **The Collatz Conjecture as a Single Coalescence Relation: q and 9q+2, x and 3x, a Finite Certificate on One Residue Class mod 16, and the Failure of the Analogue in the 3x+13 Map** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25784426](https://doi.org/10.5281/zenodo.25784426)  *preprint*
+  The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1.
+- **Excluded Arithmetic Progressions for a Least Collatz Counterexample: Sibling Meetings, Price Slopes, and a Generalized Join Sieve for the 3x+1 Problem** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25785294](https://doi.org/10.5281/zenodo.25785294)  *preprint*
+  Let F act on odd positive integers by F(x) = (3x + 1)/2^a, with 2^a the exact power of 2 in 3x + 1.
+- **Cycle Keys of Generalized Collatz Maps: Cox's Divisibility Conjecture for Primitive Cycles of 3x+d, a Counterexample to Its Original Wording, and the Lattice of Keys** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25785010](https://doi.org/10.5281/zenodo.25785010)  *preprint*
+  The generalized Collatz map 3x + d, for odd d not divisible by 3, sends an odd x to (3x + d)/2^a, where 2^a is the exact power of 2 in 3x + d.
+- **4** — Abhishek Goenka (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25774278](https://doi.org/10.5281/zenodo.25774278)  *preprint*
+  In this volume, the framework is expanded to cover both positive and negative whole numbers as well as complex logarithmic grids through two major additions: Extension II and Extension III.
+- **Boundary crossings and coalescence in Collatz trajectories** — Riku Tono (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25774842](https://doi.org/10.5281/zenodo.25774842)  *preprint*
+  This software and research archive studies how Collatz trajectories from different starts merge.
+- **Orbital Sparsity, Multiplicative Survival, and Critical Summability in the Collatz Problem: An AI-Assisted Exploratory Investigation** — Tarek Antonio Ocaña Sanz (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25777016](https://doi.org/10.5281/zenodo.25777016)  *preprint*
+  This research collection presents the first consolidated stage of an AI-assisted exploratory investigation into the Collatz conjecture, including complementary mathematical developments and…
+- **Kaleidoscope traps in Collatz observations** — Riku Tono (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25780136](https://doi.org/10.5281/zenodo.25780136)  *preprint*
+  How can a minority in every interval become a majority in part of each one?
+- **A binary-ternary disk for 3x+1 map, and maps with bounded carries** — Sumit Bhattacharya (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25782759](https://doi.org/10.5281/zenodo.25782759)  *preprint*
+  We draw the positive integers on a disk.
+- **The Palindromic Primorial & Carry-Wave Architecture: Closed-Form O(1) Generators, Deep-Buffer Bitwise Resonance, and Arbitrary-Precision Benchmarks across 13 Classical Number Theory Problems** — Rachit Diwvedi (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25797993](https://doi.org/10.5281/zenodo.25797993)  *preprint*
+  This deduplicated monograph unifies 13 original constructive formulations across open problems in number theory under a single computational paradigm: pairing palindromic prime multipliers (11, 101…
+- **Exact affine lifting and residue-based descent certificates for the shortcut Collatz map** — David Glowalla (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25765117](https://doi.org/10.5281/zenodo.25765117)  *preprint*
+  We combine the six checked affine-lifting declarations of the October edition with a subsequent exact residue audit and formal certificates for two infinite progression families.
+- **Sparse Fourier Models Fail on Normalized Collatz Cycles** — Akram YOUNSO (2026), added 2026-12-31. [https://hexagonmath.org/2612.13012](https://hexagonmath.org/2612.13012)  *preprint*
+  For each fixed number of temporal Fourier modes, the best root mean square error on a normalized primitive positive Collatz cycle grows at least as a positive power of its odd period.
+- **High Excursions in Collatz Trajectories and Cycles** — Akram YOUNSO (2026), added 2026-12-31. [https://hexagonmath.org/2612.13015](https://hexagonmath.org/2612.13015)  *preprint*
+  Among sufficiently long stretches of distinct odd Collatz states above a floor, more than one in twenty million exceed 5.8207 times the floor.
+- **An Explicit Period Barrier for Narrow Collatz Cycles** — Akram Younso (2026), added 2026-12-31. [https://hexagonmath.org/2612.13001](https://hexagonmath.org/2612.13001)  *preprint*
+  If the largest odd value in a nontrivial positive Collatz cycle is less than four times the smallest odd value, then the least period contains more than 10^(20,000,000) odd values.
+- **Low-Rank Prediction Fails Near the Floor of Collatz Trajectories** — Akram Younso (2026), added 2026-12-31. [https://hexagonmath.org/2612.13000](https://hexagonmath.org/2612.13000)  *preprint*
+  Let a segment of the accelerated Collatz map stay above X for at least X^τ steps, with no ceiling.
+- **A Power Bound for Collatz Orbit Visits to Arbitrary Intervals** — Akram Younso (2026), added 2026-12-31. [https://hexagonmath.org/2612.12997](https://hexagonmath.org/2612.12997)  *preprint*
+  Every forward Collatz orbit visits O(X^0.934619) distinct integers in any interval of length X.
+- **Secrets of the Collatz Conjecture - part 9** — Ahmed Mohamed Hassan Attia (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25794546](https://doi.org/10.5281/zenodo.25794546)  *preprint*
+- **Secrets of the Collatz Conjecture - part 8** — Ahmed Mohamed Hassan Attia (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25791828](https://doi.org/10.5281/zenodo.25791828)  *preprint*
+- **A candidate certificate of Collatz's conjecture (full version)** — 赵九思 (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25790782](https://doi.org/10.5281/zenodo.25790782)  *preprint*
+- **A Custom Adaptive Collatz Variant: Number-Theoretic Bottleneck of an Exponential Polynomial after Reduction of Periodic Orbits** — Cai (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25781767](https://doi.org/10.5281/zenodo.25781767)  *preprint*
+- **Arithmetic Tensor Geometry from x^2 = 3x + 1** — Eliza Sulea (2026), added 2026-12-31. [https://doi.org/10.13140/rg.2.2.24130.41920](https://doi.org/10.13140/rg.2.2.24130.41920)  *preprint*
+- **Barriers to Proving the Collatz Conjecture: No Completely Additive Invariant, No Finite Descent Certificate, and No Fixed Set of Moduli That Blocks a 3x+1 Cycle** — Aaron Woffinden (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.25785361](https://doi.org/10.5281/zenodo.25785361)  *claims full proof/disproof*
+  A barrier theorem names a class of arguments and proves that no argument of that class can establish a given statement.
 - **CYCLIC GROUP PRESENTATIONS AND PERIODIC CORE AUTOMORPHISMS OF THE MODULAR COLLATZ MAP** — Esamaldeen Mohamed (2026), added 2026-12-30. [https://doi.org/10.65405/2gw5vc30](https://doi.org/10.65405/2gw5vc30)  *refereed*
   In this paper, we investigate the algebraic and combinatorial group-theoretic structures arising from the restriction of the Collatz map to finite rings of odd integers.
 - **Quantitative Constructivization of Pruned Inverse-Tree Collision Bounds, Proof-Mining Barriers, and Finitary Metastability in Lean 4** — Wangchaohong Ke (2026), added 2026-12-30. [https://doi.org/10.5281/zenodo.25604082](https://doi.org/10.5281/zenodo.25604082)  *preprint + machine-checked artifacts*
@@ -799,11 +870,16 @@ Generated 2026-12-31 by `work/corpus/new_digest.py` (3170 papers; no LLM). Dates
 
 ## New GitHub repos
 
-Polled 2026-12-31 (since 2026-12-30); top 5 of 5 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted.
+Polled 2026-12-31 (since 2026-12-30); top 10 of 35 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted.
 
+- [anotb/collatz-density](https://github.com/anotb/collatz-density) score 88.0, *3, Lean, Apache-2.0, pushed 2026-12-31, 170 Lean files, README 13591 chars, links doi:10.1007/s11227-025-07337-0, arxiv:2502.00948
+- [IgnatiusPang/collatz-lean4-draft-manuscripts](https://github.com/IgnatiusPang/collatz-lean4-draft-manuscripts) score 85.0, *1, Lean, NOASSERTION, pushed 2026-12-31, 200+ Lean files, README 10897 chars, links doi:10.5281/zenodo.23377671, doi:10.5281/zenodo.24750297
+- [andrewcbeale-crypto/Beale-Collatz-Lean4-Formalization](https://github.com/andrewcbeale-crypto/Beale-Collatz-Lean4-Formalization) score 82.0, *0, Lean, none, pushed 2026-12-31, 85 Lean files, README 7642 chars, links doi:10.5281/zenodo.25213358, doi:10.5281/zenodo.25361111
+- [hadamrd/collatzAI](https://github.com/hadamrd/collatzAI) score 82.0, *0, Python, none, pushed 2026-12-31, 135 Lean files, README 11588 chars, links arxiv:1608.03600, arxiv:1203.0758
 - [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-31, 200+ Lean files, README 39787 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25793070
-- [JosephJonathanFernandes/high-performance-collatz-analyzer](https://github.com/JosephJonathanFernandes/high-performance-collatz-analyzer) score 29.0, *1, C++, MIT, pushed 2026-12-31, 0 Lean files, README 14537 chars, links doi:10.5281/zenodo.25160627
-- [brujack/math](https://github.com/brujack/math) score 22.8, *2, Python, MIT, pushed 2026-12-31, 0 Lean files, README 65448 chars
-- [Math-Engine/Find-Collatz-Conjecture-Counterexamples-from-2-to-the-68th-power](https://github.com/Math-Engine/Find-Collatz-Conjecture-Counterexamples-from-2-to-the-68th-power) score 9.2, *0, JavaScript, none, pushed 2026-12-31, 0 Lean files, README 616 chars
-- [Math-Engine/Finding-Collatz-Conjectural-Counterexamples](https://github.com/Math-Engine/Finding-Collatz-Conjectural-Counterexamples) score 8.9, *0, JavaScript, none, pushed 2026-12-31, 0 Lean files, README 442 chars
+- [argumentcomputer/ix](https://github.com/argumentcomputer/ix) score 75.0, *120, Lean, Apache-2.0, pushed 2026-12-31, 200+ Lean files, README 12974 chars
+- [GreyStaw/collatz-plunge-ballot](https://github.com/GreyStaw/collatz-plunge-ballot) score 74.0, *0, Lean, MIT, pushed 2026-12-31, 145 Lean files, README 8252 chars, links doi:10.5281/zenodo.25672761, doi:10.5281/zenodo.25672762
+- [siddhesh-sinha-ug-official1/collatz-generalized](https://github.com/siddhesh-sinha-ug-official1/collatz-generalized) score 61.0, *1, Typst, NOASSERTION, pushed 2026-12-31, 99 Lean files, README 11230 chars
+- [jtauber/collatz](https://github.com/jtauber/collatz) score 58.0, *0, Lean, MIT, pushed 2026-12-31, 200+ Lean files, README 5470 chars
+- [mishaelkeidar/collatz-lab](https://github.com/mishaelkeidar/collatz-lab) score 58.0, *0, Python, none, pushed 2026-12-31, 41 Lean files, README 6852 chars
 

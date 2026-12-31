@@ -4,6 +4,7 @@ The nightly (`./p chores`) reads about 850 MB that git does not hold: the notes 
 the corpus stores. A new machine that starts without them builds a smaller, worse index that passes most gates. So:
 
     ./p data pack [--out DIR] [--root DIR]      tar of the INPUT entries (PACK, EXTRA below) + DATA-MANIFEST.json
+    ./p data pack --base public|private|DIR     which clone the new machine starts from (default public)
     ./p data unpack PACK [--root DIR] [--force] extract to a staging dir, verify every file against the manifest, then
                                                 move into place; refuses on any mismatch (nothing is moved)
     ./p data status [--root DIR]                the on-disk counts the doctor compares (no hashing)
@@ -13,7 +14,10 @@ the corpus stores. A new machine that starts without them builds a smaller, wors
                                                 (unpack takes the parts directory; every part's sha256 is checked)
 
 What goes in: registry entries (principia/paths.py REGISTRY) that are inputs, never what a build regenerates (DERIVED);
-a file git tracks goes in only when the data root's copy differs from this checkout's (the clone brings the rest).
+a file git tracks is left out only when the clone brings the same bytes. With --base public (default) that means
+committed and unchanged in the public export checkout (found like `./p pub`); excluded and rewritten files are
+packed, and unpack may replace the public copy the manifest names ("replaces"). With --base private it means
+unchanged in this checkout.
 Never: secrets (~/.config/principia/secrets.env is outside the data root; names like *.env, *token*, *.pem are skipped;
 every packed byte is scanned for the values in secrets.env and a hit refuses the pack, naming only the key).
 principia.toml: packed only when none of its key names looks like a credential (checked by name; values are never
@@ -56,6 +60,7 @@ PACK: dict[str, str] = {
     "index": "corpus index (git tracks it; packed when the data root's copy is ahead)",
     "fringe": "fringe tier store",
     "zenodo_lean": "Zenodo Lean names",
+    "seen": "papers seen in live fetches",
     "lean_attached": "GitHub/arXiv Lean names",
     "viz_ideas": "local KG ideas scripts",
     "cards": "result cards",
@@ -86,7 +91,6 @@ EXTRA: dict[str, tuple[str, str]] = {
         "work/corpus/fringe_pool.jsonl",
         "snow.py rejected records, fringe input",
     ),
-    "seen": ("work/corpus/seen.jsonl", "papers seen in live fetches"),
     "latex_statements": (
         "work/corpus/latex_statements.jsonl",
         "statements from arXiv LaTeX",
@@ -94,6 +98,22 @@ EXTRA: dict[str, tuple[str, str]] = {
     "fresh_state": ("work/corpus/fresh_state.json", "nightly search windows"),
     "prior_sweep": ("log/prior_sweep.json", "prior sweep state"),
     "prior_candidates": ("log/prior_sweep_candidates.tsv", "prior sweep candidates"),
+    # tracked here, never exported: a public clone has no other copy
+    "claude_memory": ("work/private/claude-memory", "coordinator's Claude memory copy"),
+    "backlog_state": ("log/backlog.json", "backlog data behind ./p backlog"),
+    "lines_state": ("log/lines.json", "research lines behind ./p lines"),
+    "classes_state": ("log/classes.json", "part classes"),
+    "claims_state": ("log/claims.json", "claims ledger"),
+    "skip_rules": ("log/skip_rules.json", "local skip rules"),
+    "part_owners": ("log/part_owners.json", "part owners"),
+    "note_authors": ("log/note_authors.json", "note authors"),
+    "prior_judged": ("log/prior_sweep_judged.jsonl", "prior sweep verdicts"),
+    "claude_settings": (
+        ".claude/settings.json",
+        "project Claude Code settings (hooks, worktree paths)",
+    ),
+    "claude_agents": (".claude/agents", "subagent definitions"),
+    "claude_rules": (".claude/rules", "Claude Code rules files"),
 }
 
 SKIP_NAMES = {".DS_Store", "__pycache__"}
@@ -233,6 +253,33 @@ def tracked_unchanged(
     return same
 
 
+def committed_unchanged(base: Path) -> set[str]:
+    """Paths committed in the checkout `base` whose working copy equals HEAD: what a clone of it brings."""
+    tracked = _git("ls-files", "-z", cwd=base)
+    modified = _git("diff", "--name-only", "-z", "HEAD", cwd=base)
+    if tracked is None or modified is None:
+        raise PackError(f"refused: cannot read git state of the base checkout {base}")
+    return {t for t in tracked.split("\0") if t} - set(modified.split("\0"))
+
+
+def resolve_base(base: str) -> Path | None:
+    """--base public|private|DIR -> the clone to compare with (None: this checkout, the private repo)."""
+    if base == "private":
+        return None
+    if base == "public":
+        from principia import pub
+
+        d, how = pub.export_dir_source()
+    else:
+        d, how = Path(base).expanduser(), "--base"
+    if d is None or not (d / ".git").exists():
+        raise PackError(
+            f"refused: no public export checkout at {d or '-'} ({how}): set PRINCIPIA_EXPORT_DIR or principia.toml "
+            "[paths] export_dir, pass --base DIR, or --base private for a machine that clones the private repo"
+        )
+    return d
+
+
 def secrets_file() -> Path:
     return Path(
         flags.get("PRINCIPIA_SECRETS_ENV") or "~/.config/principia/secrets.env"
@@ -300,6 +347,8 @@ class Entry:
     tracked_skipped: int = 0
     excluded: list[str] = field(default_factory=list)
     note: str = ""
+    # rel -> sha256 of the base clone's different copy: unpack may overwrite exactly that content
+    replaces: dict[str, str] = field(default_factory=dict)
 
 
 def _fingerprint(files: list[tuple[str, int, str]]) -> str:
@@ -310,10 +359,16 @@ def _fingerprint(files: list[tuple[str, int, str]]) -> str:
 
 
 def collect(
-    root: Path, checkout: Path, secrets: dict[str, bytes]
+    root: Path, checkout: Path, secrets: dict[str, bytes], base: Path | None = None
 ) -> tuple[list[Entry], dict[str, Any]]:
     """Walk, hash and credential-scan every input entry. Raises PackError on a hit."""
-    skip_tracked = tracked_unchanged(root, checkout, tuple(entries().values()))
+    under = tuple(entries().values())
+    in_base: set[str] = set()
+    if base is None:
+        skip_tracked = tracked_unchanged(root, checkout, under)
+    else:  # byte-compare with the base clone; only what it has committed counts
+        in_base = committed_unchanged(base)
+        skip_tracked = tracked_unchanged(root, base, under) & in_base
     out: list[Entry] = []
     hits: list[str] = []
     cfg: dict[str, Any] = {}
@@ -343,6 +398,8 @@ def collect(
                 if v in data:
                     hits.append(f"{r} contains the value of {k}")
             e.files.append((r, len(data), hashlib.sha256(data).hexdigest()))
+            if base is not None and r in in_base and (base / r).is_file():
+                e.replaces[r] = _sha(base / r)
         out.append(e)
     if hits:
         raise PackError("refused: secrets found in the data: " + "; ".join(hits))
@@ -377,6 +434,7 @@ def build_manifest(
             "tracked_skipped": e.tracked_skipped,
             "excluded": e.excluded,
             "note": e.note,
+            "replaces": e.replaces,
             "disk": disk_stats(e.name, p),
             "list": [list(f) for f in e.files],
         }
@@ -402,12 +460,14 @@ def pack(
     secrets: dict[str, bytes] | None = None,
     write_baseline: bool = True,
     split: int | None = None,
+    base: Path | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     """Write <out_dir>/principia-data-<date>-<commit>.tar.{zst,gz} and its .manifest.json; with split=N bytes, numbered
     parts and a .parts.json instead of the whole tar. -> (pack or .parts.json path, manifest)."""
     checkout = checkout or paths.ROOT
     out_dir.mkdir(parents=True, exist_ok=True)
-    ents, cfg = collect(root, checkout, secret_values() if secrets is None else secrets)
+    secrets = secret_values() if secrets is None else secrets
+    ents, cfg = collect(root, checkout, secrets, base)
     total = sum(s for e in ents for _, s, _ in e.files)
     try:  # the pack is at most about the input size; keep the house 1 GB free on top
         guard.check_disk(
@@ -418,6 +478,11 @@ def pack(
     except guard.DiskLow as e:
         raise PackError(str(e)) from e
     m = build_manifest(root, checkout, ents, cfg)
+    m["base"] = (
+        {"kind": "private"}
+        if base is None
+        else {"kind": "clone", **git_commit(base)}  # commit of the public clone
+    )
     ext, mode = ("zst", "w:zst") if zstd_ok() else ("gz", "w:gz")
     m["compression"] = ext
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
@@ -778,14 +843,18 @@ def unpack(
             )
         moves: list[tuple[Path, Path]] = []
         conflicts: list[str] = []
+        replaced = 0
         for ent in m["entries"].values():
             for rel, _size, sha in ent["list"]:
                 src, dst = stage / rel, root / rel
                 if dst.exists() and not dst.is_dir():
-                    if _sha(dst) == sha:
+                    have = _sha(dst)
+                    if have == sha:
                         continue
-                    conflicts.append(rel)
+                    if have != ent.get("replaces", {}).get(rel):
+                        conflicts.append(rel)
                 moves.append((src, dst))
+                replaced += dst.is_file() and rel in ent.get("replaces", {})
         if conflicts and not force:
             raise PackError(
                 f"refused: {len(conflicts)} file(s) exist with other content (use --force to overwrite): "
@@ -800,7 +869,8 @@ def unpack(
     finally:
         shutil.rmtree(stage, ignore_errors=True)
     lines = [
-        f"data unpack: {len(moves)} file(s) placed under {root} ({len(conflicts)} overwritten), manifest verified",
+        f"data unpack: {len(moves)} file(s) placed under {root} ({len(conflicts)} overwritten), manifest verified"
+        + (f"; {replaced} public copies replaced" if replaced else ""),
         f"  pack of git {(m['git'].get('commit') or '?')[:10]} made {m.get('created')}; baseline {BASELINE_REL}",
     ]
     cfg = m.get("config") or {}
@@ -847,6 +917,12 @@ def main(argv: list[str] | None = None) -> int:
     p1.add_argument("--out", default=".", help="directory for the pack (default: here)")
     p1.add_argument("--root", help="data root to pack (default: paths.data_root())")
     p1.add_argument(
+        "--base",
+        default="public",
+        metavar="public|private|DIR",
+        help="what the new machine clones (default public: the export checkout); files it brings are left out",
+    )
+    p1.add_argument(
         "--split",
         metavar="SIZE",
         help="numbered parts of at most SIZE (e.g. 95M; GitHub's file limit is 100 MB)",
@@ -881,6 +957,7 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(a.root).expanduser() if getattr(a, "root", None) else paths.data_root()
     try:
         if a.cmd == "pack":
+            base = resolve_base(a.base)
             for n in PACK:
                 env = paths.REGISTRY[n][1]
                 if env and flags.get(env):
@@ -892,12 +969,15 @@ def main(argv: list[str] | None = None) -> int:
                 root,
                 Path(a.out).expanduser(),
                 split=parse_size(a.split) if a.split else None,
+                base=base,
             )
             print(
                 f"data pack: {dst} ({pack_bytes(dst) / 1e6:.1f} MB, {m['compression']}); git "
                 f"{(m['git']['commit'] or '?')[:10]}{' dirty' if m['git']['dirty'] else ''}"
             )
             print("\n".join(summary(m)))
+            if base is not None:
+                print(f"  base clone {base} at {(m['base']['commit'] or '?')[:10]}")
             print(f"  principia.toml: {m['config'].get('why')}")
             return 0
         if a.cmd == "split":

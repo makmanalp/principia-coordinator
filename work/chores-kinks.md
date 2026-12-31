@@ -11,3 +11,7 @@
 8. Knowledge graph shrank 3551 -> 3480 nodes, 12744 -> 12567 edges since the 30 Dec build. Not republished (live page kept). Probably the same missing-stubs regression (kink 6); rebuild and compare after Profiterole424's fix.
 9. (merge queue) Halva421 #610 committed on worktree-agent-ad21926e2e82e4d3c; merge after cycle 2.
 10. #610 changed signals() without bumping SIGNALS_VERSION, so the incremental index skipped the corpus and the labels never appeared (0 labelled records, nominal eval rows 1/3). Bumped to s6 (coordinator). Reviewers: any change to signals()/quality() needs the bump; worth a test.
+
+## 11. One deleted Zenodo record fails the whole fresh source (cycle 3, 31 Dec)
+
+`fresh source: zenodo error 0 new hits in 82 calls (error: HTTP Error 410: GONE)`: a single record that Zenodo has deleted (410) marks the source failed, so its last_ok doesn't advance and the papers step reports INCOMPLETE. Zenodo search itself answers 200. Fix: treat 410 (and 404) on a per-record fetch as "record gone, skip it" (log the id), not as a source failure. Same pattern likely in corpus.py:609, corpus_seed.py:228, missing.py:590, zenodo_lean.py.

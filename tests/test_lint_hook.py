@@ -86,6 +86,25 @@ def test_edited_old_file_with_a_ruff_error_is_refused(repo):
     assert _hook(repo).returncode == 1
 
 
+def test_merge_in_a_sparse_checkout_skips_files_that_are_not_on_disk(repo):
+    """#585: a merge stages files outside a sparse checkout; ruff and ty failed on them ("No such file")."""
+    _git(repo, "checkout", "-q", "-b", "side")
+    (repo / "out").mkdir()
+    (repo / "out" / "new.py").write_text(TYPED)
+    _git(repo, "add", "out/new.py")
+    _git(repo, "commit", "-q", "-m", "side", "--no-verify")
+    _git(repo, "checkout", "-q", "-")
+    (repo / "in").mkdir()
+    (repo / "in" / "keep.py").write_text(TYPED)
+    _git(repo, "add", "in/keep.py")
+    _git(repo, "commit", "-q", "-m", "main", "--no-verify")
+    _git(repo, "sparse-checkout", "set", "in")
+    _git(repo, "merge", "-q", "--no-ff", "--no-commit", "side")
+    assert not (repo / "out" / "new.py").exists()
+    r = _hook(repo)
+    assert r.returncode == 0, r.stderr
+
+
 def test_missing_tools_fail_with_a_fix(repo):
     (repo / "new.py").write_text(UNTYPED)
     _git(repo, "add", "new.py")

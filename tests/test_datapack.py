@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import subprocess
 import sys
 import tarfile
 from pathlib import Path
@@ -545,3 +546,96 @@ def test_hf_cli_comes_from_the_venv_first(
     assert r.returncode == 127 and "uv sync" in r.stderr
     (tmp_path / ".venv/bin/hf").write_text("")
     assert hf_upload.hf_bin() == str(tmp_path / ".venv/bin/hf")
+
+
+# ---------------------------------------------------------------- pack --base (laptop handover, 31 Dec)
+def _repo(d: Path, files: dict[str, str]) -> Path:
+    for rel, text in files.items():
+        (d / rel).parent.mkdir(parents=True, exist_ok=True)
+        (d / rel).write_text(text)
+    for args in (
+        ["init", "-q"],
+        ["add", "-A", "-f"],
+        [
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@t",
+            "commit",
+            "-qm",
+            "x",
+            "--no-verify",
+        ],
+    ):
+        subprocess.run(
+            ["git", "-c", "core.hooksPath=/dev/null", *args], cwd=d, check=True
+        )
+    return d
+
+
+def _names(pk: Path) -> set[str]:
+    with tarfile.open(pk, "r:*") as tf:
+        return set(tf.getnames())
+
+
+def test_pack_base_public_packs_what_the_export_lacks(
+    env: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    same, missing = "work/library/paper0/text.txt", "work/library/paper1/text.txt"
+    rewritten, stray = "work/library/paper2/text.txt", "work/library/paper3/text.txt"
+    memory = "work/private/claude-memory/memory/MEMORY.md"
+    for rel, text in ((memory, "memory\n"), (stray, "paper 3\n")):
+        (env / rel).parent.mkdir(parents=True)
+        (env / rel).write_text(text)
+    private = {
+        rel: (env / rel).read_text()
+        for rel in (same, missing, rewritten, stray, memory)
+    }
+    _repo(env, private)  # the private checkout is the data root, as on the laptop
+    export = _repo(
+        tmp_path / "export", {same: private[same], rewritten: "<repo> rewritten\n"}
+    )
+    (export / stray).parent.mkdir(parents=True)
+    (export / stray).write_text(private[stray])  # never committed: no clone brings it
+    monkeypatch.setattr(paths, "ROOT", env)
+    monkeypatch.setenv("PRINCIPIA_EXPORT_DIR", str(export))
+
+    def run(out: str, *extra: str) -> Path:
+        argv = ["pack", "--out", str(tmp_path / out), "--root", str(env), *extra]
+        assert datapack.main(argv) == 0
+        return next((tmp_path / out).glob("*.tar.[zg]*[tz]"))
+
+    pub_pack = run("pub")  # default: public
+    got = _names(pub_pack)
+    assert {missing, rewritten, stray, memory} <= got and same not in got
+    got = _names(run("priv", "--base", "private"))
+    assert not {same, missing, rewritten, stray, memory} & got
+
+    # onto a clone of the export: the public copy of a rewritten file is replaced without --force
+    clone = tmp_path / "clone"
+    subprocess.run(["git", "clone", "-q", str(export), str(clone)], check=True)
+    _m, lines = datapack.unpack(pub_pack, clone)
+    assert "1 public copies replaced" in lines[0]
+    for rel in private:
+        assert (clone / rel).read_text() == private[rel]
+    # any other local content is still a conflict
+    (clone / rewritten).write_text("local edit\n")
+    with pytest.raises(datapack.PackError, match="exist with other content"):
+        datapack.unpack(pub_pack, clone)
+
+
+def test_pack_base_public_refuses_without_an_export(
+    env: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setenv("PRINCIPIA_EXPORT_DIR", str(tmp_path / "nowhere"))
+    out = tmp_path / "out"
+    assert datapack.main(["pack", "--out", str(out), "--root", str(env)]) == 1
+    assert "set PRINCIPIA_EXPORT_DIR" in capsys.readouterr().err
+    assert not list(out.glob("*")) if out.exists() else True
+    monkeypatch.setattr(pub, "export_dir_source", lambda arg=None: (None, "none found"))
+    with pytest.raises(datapack.PackError, match="no public export checkout"):
+        datapack.resolve_base("public")
+    assert datapack.resolve_base("private") is None

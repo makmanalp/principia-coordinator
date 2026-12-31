@@ -10,6 +10,399 @@
   <link rel="self" href="https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml" />
   <link rel="alternate" href="https://github.com/makmanalp/principia-coordinator" />
   <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:formal_attached/zenodo:25430359</id>
+    <title>Comes with Lean: Lean 4 Formalization, Conditional Modular Reduction, and Boundary Analysis of the MSJS Framework for the Collatz Conjecture (Parts 1–92, v4)</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <link rel="alternate" href="https://zenodo.org/records/25430359" />
+    <category term="formal_attached" label="W7255040193" />
+    <summary type="text">Comes with Lean (source: zenodo; not checked by us). Files: MSJS_Grand_Unified_Formalization_Parts1_92_ver4.lean, MSJS_Verified_Core_ver4.lean, MSJS_Challenge_ver4.lean</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7252746817</id>
+    <title>The cube-root-of-6 Collatz-like map conjecture</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Tyler B. Hughes</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25336553" />
+    <category term="paper" label="W7252746817" />
+    <summary type="text">Tyler B. Hughes (2026). Source: zenodo. DOI: 10.5281/zenodo.25336553. Halve an even n; round an odd n · 6^{1/3} to the nearest whole number. Every start seems to end in 1 \to 2 \to 1 (open); all 6 structural theorems — hidden 3n identity, 3n-channel exit, cycle-minimum Diophantine bound (conditional on a hypothetical non-trivial cycle), 2D Weyl odd-run natural density, and unimodular cycle floors — are proved in pure-kernel Lean 4 (5 witnessed, 1 conditional on a...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255189402</id>
+    <title>The Palindromic Primorial &amp; Carry-Wave Architecture: Closed-Form O(1) Generators, Deep-Buffer Bitwise Resonance, and Arbitrary-Precision Benchmarks across 13 Classical Number Theory Problems</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Rachit Diwvedi</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25797993" />
+    <category term="paper" label="W7255189402" />
+    <summary type="text">Rachit Diwvedi (2026). Source: zenodo. DOI: 10.5281/zenodo.25797993. This deduplicated monograph unifies 13 original constructive formulations across open problems in number theory under a single computational paradigm: pairing palindromic prime multipliers (11, 101, 1111) and primorial/factorial divisibility shields with calibrated binary and decimal carry-propagation buffers. Includes verified benchmarks and zero-dependency arbitrary-precision Python...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255191191</id>
+    <title>Brownian first passage for Collatz-type maps</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Tyler B. Hughes</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25798824" />
+    <category term="paper" label="W7255191191" />
+    <summary type="text">Tyler B. Hughes (2026). Source: zenodo. DOI: 10.5281/zenodo.25798824. Let p,q≥2 be coprime and T(n)=(q^{d_j}n+r_j)/p for n≡ j mod p. The integers d_j≥0 are not all equal; the offsets r_j make T map positive integers to positive integers. AI-assisted proof and Lean 4 formalization. No human mathematician has yet refereed the proof. Companion result page: https://mathdiscoveries.org/results/brownian-first-passage-for-collatz-type-maps</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255193761</id>
+    <title>4. Signed_Collatz_Complex_J_Negative_Factorials_Extensions_II_III</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Abhishek Goenka</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25774278" />
+    <category term="paper" label="W7255193761" />
+    <summary type="text">Abhishek Goenka (2026). Source: zenodo. DOI: 10.5281/zenodo.25774278. In this volume, the framework is expanded to cover both positive and negative whole numbers as well as complex logarithmic grids through two major additions: Extension II and Extension III. In Extension II, the study pairs the standard positive Collatz rules with a mirror-image negative Collatz system. Instead of applying the usual positive rule to negative numbers, the negative system uses a...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255201154</id>
+    <title>Boundary crossings and coalescence in Collatz trajectories</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Riku Tono</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25774842" />
+    <category term="paper" label="W7255201154" />
+    <summary type="text">Riku Tono (2026). Source: zenodo. DOI: 10.5281/zenodo.25774842. This software and research archive studies how Collatz trajectories from different starts merge. Among the 30,447,224,495 starts from 3 through 100 billion that visit 103 and cross the specified boundary, 25,988,128,361 (85.354671%) end the crossing with at least three consecutive unit blocks. Version 1.2.0 adds five studies of inverse paths and cancellation. At each depth J of at least 32...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255202370</id>
+    <title>Excluded Arithmetic Progressions for a Least Collatz Counterexample: Sibling Meetings, Price Slopes, and a Generalized Join Sieve for the 3x+1 Problem</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25785294" />
+    <category term="paper" label="W7255202370" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25785294. Let F act on odd positive integers by F(x) = (3x + 1)/2^a, with 2^a the exact power of 2 in 3x + 1. If the Collatz conjecture fails, there is a least odd start m whose orbit never reaches 1, and no smaller number can share a future with it. The conjecture is equivalent to the statement that every odd m greater than 1 has a smaller odd r whose orbit meets the orbit of m. This paper develops the...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255206098</id>
+    <title>Unison and Comma in Collatz Coalescence: Merging 3x+1 Trajectories on 2-adic Balls, Isolated Comma Meetings, and the Limit of Congruence Certificates</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25784527" />
+    <category term="paper" label="W7255206098" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25784527. The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1. It is equivalent to a single coalescence relation: for every odd q, the trajectories of q and 9q + 2 eventually share a value. This paper asks what a meeting of q and 9q + 2 looks like when there is one, and finds that meetings come in exactly two kinds that need two...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255212728</id>
+    <title>A candidate certificate of Collatz's conjecture (full version)</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>赵九思</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25790782" />
+    <category term="paper" label="W7255212728" />
+    <summary type="text">赵九思 (2026). Source: zenodo. DOI: 10.5281/zenodo.25790782.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255213891</id>
+    <title>Arbitrarily Long Runs of Consecutive Integers with Equal Collatz Height: An Elementary Construction of Equal Total Stopping Times, Synchronous Runs in Every Component, and a Syndetic Criterion for the 3x+1 Problem</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25784136" />
+    <category term="paper" label="W7255213891" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25784136. Garner conjectured in 1985 that for every L there are L consecutive positive integers that need exactly the same number of steps of the 3x+1 map to reach 1. This preprint gives an elementary and constructive proof, independent of the density-one route by which O. J. Said Duran first proved the statement in September 2026, and extends it to every component of the 3x+1 and 3x-1 maps. The...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255214761</id>
+    <title>Collatz, Busy Beaver and Musical Harmony: A Three-Way Transport of One Binary Word Between 3x+1 Histories, a Compressed Turing-Machine Map, and Pythagorean Ratio Profiles</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25785468" />
+    <category term="paper" label="W7255214761" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25785468. A finite binary word can be read in three ways. In the Collatz chart the letter b sends an odd number x to its least-depth predecessor (2^(2-b) x - 1)/3 under the accelerated 3x+1 map. In the Busy Beaver chart it applies one of the two branches X to (5X + 18)/3 and X to (5X + 22)/3 of the compressed map by which the five-state Busy Beaver champion of Marxen and Buntrock computes, as described by...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255217760</id>
+    <title>A binary-ternary disk for 3x+1 map, and maps with bounded carries</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Sumit Bhattacharya</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25782759" />
+    <category term="paper" label="W7255217760" />
+    <summary type="text">Sumit Bhattacharya (2026). Source: zenodo. DOI: 10.5281/zenodo.25782759. We draw the positive integers on a disk. The number n sits at radius X(n) and angle 2πY(n), where X(n) and Y(n) are obtained by writing the binary and the ternary digits of n in reverse order after the point. On this disk halving doubles the radius, and n -&gt; 3n+1 sends the angle θ to (θ+2π)/3. The effect of 3n+1 on the radius comes from the carries of the binary addition n+(2n+1), and a carry can...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255217894</id>
+    <title>Many routes, one wall: geometric, algebraic, arithmetic, binary and structural approaches to the Collatz problem, with Lean-verified partial results</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>ASHWAKANT JAMBHORIKAR</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25802813" />
+    <category term="paper" label="W7255217894" />
+    <summary type="text">ASHWAKANT JAMBHORIKAR (2026). Source: zenodo. DOI: 10.5281/zenodo.25802813. The Collatz problem is approached along ten routes: an algebraic split of 3n+1, a geometric picture (binary rotations, a sign plane and the circle of log₂3), a counting budget on the climbing residues, residue families modulo 12, binary digits and carries, a backbone count, merging of trajectories, signs and cycles, a smallest-counterexample analysis, and the transcendence of log₂3. No route...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255218868</id>
+    <title>A Custom Adaptive Collatz Variant: Number-Theoretic Bottleneck of an Exponential Polynomial after Reduction of Periodic Orbits</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Cai</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25781767" />
+    <category term="paper" label="W7255218868" />
+    <summary type="text">Cai (2026). Source: zenodo. DOI: 10.5281/zenodo.25781767.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255219659</id>
+    <title>Scanning machines: a class of infinite Boolean circuits that contains the Collatz map</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Salvatore R. Mangano</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25793069" />
+    <category term="paper" label="W7255219659" />
+    <summary type="text">Salvatore R. Mangano (2026). Source: zenodo. DOI: 10.5281/zenodo.25793069. A scanning machine reads the binary digits of its input once, from the low end, with finitely many states, writes one output bit per input bit, and discards the first output bit. The shortcut Collatz map is such a machine with five states. For each machine we ask whether every finite input eventually enters a cycle. We report four things. (1) The question is undecidable for the class, and Π0...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255219890</id>
+    <title>Merging of nearby orbits for a Collatz-type map on the Gaussian integers</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Giovanni Piva</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25800567" />
+    <category term="paper" label="W7255219890" />
+    <summary type="text">Giovanni Piva (2026). Source: zenodo. DOI: 10.5281/zenodo.25800567. Let π = 1+i. On the Gaussian integers we study the map T(z) = z/π if π divides z and T(z) = 3z + u(z) otherwise, where u(z) is the unit congruent to z modulo π³. With this choice every odd step is followed by at least three divisions, and one round multiplies the modulus by 3/4 in geometric mean. We ask when two starting points z and z+d reach the same point after the same number of steps and of...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255221065</id>
+    <title>Biased Parity Streams in the Collatz Problem: Under a Heavy Coin the Partner 9q+2 Is Eventually Light</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25785076" />
+    <category term="paper" label="W7255221065" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25785076. The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1. Write the plain map as T(x) = x/2 for even x and (3x + 1)/2 for odd x, and record the parity of each step: the parity stream, or parity vector, of the starting value. By the bijection of Terras and Everett, under Haar measure on the 2-adic integers the parities are...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255231787</id>
+    <title>MSU — Mersenne numbers under the Lucas–Lehmer test and accelerated Collatz motion</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Steve Burton</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25776930" />
+    <category term="paper" label="W7255231787" />
+    <summary type="text">Steve Burton (2026). Source: zenodo. DOI: 10.5281/zenodo.25776930. Mr Steve's Universe (MSU) · Steve Burton Starting at 2ᵖ − 1, the accelerated Collatz map climbs for p steps to 3ᵖ − 1. Any later value below the start must occur at an index i with 2i greater than 3p. Independently, the paper combines a Lucas–Lehmer primality test with an explicit size condition on the successor. The same identity controls two calculations. The successor is a pure power of two...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255231987</id>
+    <title>The Whole-Tone Chamber of the Collatz Map: Rigidity, Twin Symmetry, a Complexity Bound for Infinite Orbits, and a Census of 3x+1 Trajectories to 2^100</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25784632" />
+    <category term="paper" label="W7255231987" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25784632. The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1. A counterexample would either enter a second cycle or climb forever. This paper isolates the cheapest way to climb and studies it exactly. Call two consecutive odd steps of the accelerated 3x+1 map with depths (1, 2) or (2, 1) a bar. Both bars multiply by the whole...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255233029</id>
+    <title>Secrets of the Collatz Conjecture - part 9</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Ahmed Mohamed Hassan Attia</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25794546" />
+    <category term="paper" label="W7255233029" />
+    <summary type="text">Ahmed Mohamed Hassan Attia (2026). Source: zenodo. DOI: 10.5281/zenodo.25794546.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255236254</id>
+    <title>Collatz Cycles Are Far from Balanced: Every Nontrivial Coprime Cycle of the 3x+1 Map Departs from Its Christoffel Word at More Than 1.1889√K Places</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25783598" />
+    <category term="paper" label="W7255236254" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25783598. A cycle of the Collatz map x to (3x + 1)/2^a on the positive odd integers, with K odd steps and A halvings in all, is recorded by its depth word, the numbers of halvings after the successive odd steps. Its Christoffel word is the most even arrangement of A halvings among K steps. K. Knight (Discrete Mathematics, 2026) proved that no nontrivial cycle has exactly that arrangement. This paper proves...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255236280</id>
+    <title>Orbital Sparsity, Multiplicative Survival, and Critical Summability in the Collatz Problem: An AI-Assisted Exploratory Investigation</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Tarek Antonio Ocaña Sanz</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25777016" />
+    <category term="paper" label="W7255236280" />
+    <summary type="text">Tarek Antonio Ocaña Sanz (2026). Source: zenodo. DOI: 10.5281/zenodo.25777016. This research collection presents the first consolidated stage of an AI-assisted exploratory investigation into the Collatz conjecture, including complementary mathematical developments and speculative interdisciplinary perspectives concerning the Riemann hypothesis and the Hodge conjecture. The collection comprises four documents, provided in both English and Spanish, together with their LaTeX...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255239582</id>
+    <title>Cycle Keys of Generalized Collatz Maps: Cox's Divisibility Conjecture for Primitive Cycles of 3x+d, a Counterexample to Its Original Wording, and the Lattice of Keys</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25785010" />
+    <category term="paper" label="W7255239582" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25785010. The generalized Collatz map 3x + d, for odd d not divisible by 3, sends an odd x to (3x + d)/2^a, where 2^a is the exact power of 2 in 3x + d. A cycle with K odd steps and A halvings in total has the key (K, A) and the lap denominator D = 2^A − 3^K. In 2012 D. Cox conjectured, from computations with d below 10000, that a 3n + d cycle exists only if d divides 2^(K+L) − 3^K, where K and L count the...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255243325</id>
+    <title>Collatz Negative Counterpart Audit Trail: Control Mirror, Conditional Run-Count Bounds, and a Null Viability Pilot</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Miguel Percudani</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25766957" />
+    <category term="paper" label="W7255243325" />
+    <summary type="text">Miguel Percudani (2026). Source: zenodo. DOI: 10.5281/zenodo.25766957. Epistemic status This record is an exploratory audit trail. It does not prove the Collatz conjecture, does not claim a new theorem, and does not claim novelty over prior literature. External results are named as external inputs. Conditional derivations are labelled conditional. The value claimed here is limited to organization, re-derivation, correction of errors, reproducible scripts, and clear...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255246503</id>
+    <title>Arithmetic Tensor Geometry from x^2 = 3x + 1</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Eliza Sulea</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.13140/rg.2.2.24130.41920" />
+    <category term="paper" label="W7255246503" />
+    <summary type="text">Eliza Sulea (2026). Source: openalex. DOI: 10.13140/rg.2.2.24130.41920.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255251872</id>
+    <title>Secrets of the Collatz Conjecture - part 8</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Ahmed Mohamed Hassan Attia</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25791828" />
+    <category term="paper" label="W7255251872" />
+    <summary type="text">Ahmed Mohamed Hassan Attia (2026). Source: zenodo. DOI: 10.5281/zenodo.25791828.</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255258029</id>
+    <title>Few-Circuit Collatz Cycles Without Linear Forms in Logarithms: An Elementary Continued-Fraction Exclusion of 3x+1 Cycles with at Most Four Circuits up to a Certified Horizon</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25784721" />
+    <category term="paper" label="W7255258029" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25784721. A nontrivial cycle of the Collatz (3x+1) map would be a repeating rhythm of climbs and falls. Read in the accelerated map F(x) = (3x + 1)/2^a, a cycle decomposes into circuits: runs of steps of depth 1, each closed by one step of depth at least 2. This paper gives an elementary route to the exclusion of positive cycles with few circuits. It uses no linear forms in logarithms, no published...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255260629</id>
+    <title>Synchronous Coalescence of Collatz Trajectories Needs Twelve Spare Halvings: A Finite-Automaton Classification of Equal-Cost Merges in the 3x+1 Problem</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25784840" />
+    <category term="paper" label="W7255260629" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25784840. Let F(x) = (3x + 1)/2^a on odd integers, where a is the exponent of 2 in 3x + 1. Two odd integers coalesce synchronously at equal cost when, after the same number d of odd steps, they reach the same value with the same total number A of halvings, so that both histories have the same multiplicative cost 2^A/3^d. A history is rising when every prefix of h odd steps and A_h halvings has 2^A_h less...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255266823</id>
+    <title>Exact affine lifting and residue-based descent certificates for the shortcut Collatz map</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>David Glowalla</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25765117" />
+    <category term="paper" label="W7255266823" />
+    <summary type="text">David Glowalla (2026). Source: zenodo. DOI: 10.5281/zenodo.25765117. We combine the six checked affine-lifting declarations of the October edition with a subsequent exact residue audit and formal certificates for two infinite progression families. A finite quotient-remainder calculation yields sufficient conditions for strict descent at a prescribed depth. At depths 12, 14 and 16 we independently reproduce 3,302, 12,911 and 58,651 contracting-slope classes...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255268367</id>
+    <title>Rigorous Nontrivial Cycle Bounds for the 3n + 1 Problem up to m &lt;= 196, Certified n = 4 Asymptotic Growth Base g &lt; 1.33363631, and Elementary Incoming-Run Determinant Lemma</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Wayde Lyle</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25788648" />
+    <category term="paper" label="W7255268367" />
+    <summary type="text">Wayde Lyle (2026). Source: zenodo. DOI: 10.5281/zenodo.25788648. Self-contained computer-assisted exclusion of nontrivial positive primitive m-cycles of the shortcut Collatz (3n + 1) map for all m &lt;= 196 (conditional only on Barina's 2^71 convergence floor), extending the multi-peak, q_43 lattice, and 6-branch terminal architecture of Gu (2026) and Reichelt (2026). Includes an elementary 3-adic interpolation-determinant incoming-run bound (k &lt; 2 * 10^12, in...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255269396</id>
+    <title>Kaleidoscope traps in Collatz observations</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Riku Tono</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25780136" />
+    <category term="paper" label="W7255269396" />
+    <summary type="text">Riku Tono (2026). Source: zenodo. DOI: 10.5281/zenodo.25780136. How can a minority in every interval become a majority in part of each one? This companion study examines how the observation point, interval width, weighting and grouping affect measurements of finite Collatz trajectories. For starting integers above 50 billion through 100 billion, we examine runs of at least three consecutive one-step blocks seven steps before the first visit to 103. The share...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255269652</id>
+    <title>Every Divergent Collatz Trajectory Is Summable: A Power-Saving Bound on the Visits of Any Non-Repeating 3x+1 Orbit, an Escape Criterion, and the Halving Count of Every Nontrivial Cycle</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25784224" />
+    <category term="paper" label="W7255269652" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25784224. The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1. A counterexample would fall into a second cycle or escape, running away forever without repeating. This paper proves a statement about every single orbit rather than about a distribution of starting values. Main theorem. Let n0, n1, n2, ... be any finite or infinite...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/W7255274927</id>
+    <title>The Collatz Conjecture as a Single Coalescence Relation: q and 9q+2, x and 3x, a Finite Certificate on One Residue Class mod 16, and the Failure of the Analogue in the 3x+13 Map</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Aaron Woffinden</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25784426" />
+    <category term="paper" label="W7255274927" />
+    <summary type="text">Aaron Woffinden (2026). Source: zenodo. DOI: 10.5281/zenodo.25784426. The Collatz conjecture says that repeating the rule x, 3x + 1, then removing every factor of 2, brings every positive integer to 1. Equivalently, any two positive integers have trajectories that eventually coalesce. This paper asks how little has to be assumed about coalescence for the whole conjecture to follow, and answers: one relation between a number and an affine image of it, which may even...</summary>
+  </entry>
+  <entry>
     <id>tag:makmanalp.github.io,2026-12-09:paper/ax:2612.47247</id>
     <title>Multiplication is Definable from Addition and Collatz Reachability</title>
     <published>2026-12-31T00:00:00Z</published>
@@ -56,6 +449,66 @@
     <link rel="alternate" href="https://hexagonmath.org/2612.12693" />
     <category term="paper" label="hexagon:2612.12693" />
     <summary type="text">Liam Perin (2026). Source: hexagon. We investigate the relationship between coefficient stopping times and actual stopping times in the Collatz problem. Using deterministic counting arguments and estimates from Diophantine approximation, we establish a uniform sublinear bound of $E(N)=O(N^0.83)$ on the number of failed first coefficient drops within any nonrepeating Collatz trajectory segment of length $N$. The result requires no...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.12997</id>
+    <title>A Power Bound for Collatz Orbit Visits to Arbitrary Intervals</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Akram Younso</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.12997" />
+    <category term="paper" label="hexagon:2612.12997" />
+    <summary type="text">Akram Younso (2026). Source: hexagon. Every forward Collatz orbit visits O(X^0.934619) distinct integers in any interval of length X. We also bound the number of different pairs of endpoint and odd-step count after any sufficiently large common logarithmic delay. The proof splits each of four binary blocks at its largest affine weight. Two independent congruences survive at this cut. A certified estimate on the increment of a ternary...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.13000</id>
+    <title>Low-Rank Prediction Fails Near the Floor of Collatz Trajectories</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Akram Younso</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.13000" />
+    <category term="paper" label="hexagon:2612.13000" />
+    <summary type="text">Akram Younso (2026). Source: hexagon. Let a segment of the accelerated Collatz map stay above X for at least X^τ steps, with no ceiling. A fitted real recurrence of fixed order predicts at most a power-small fraction of its states simultaneously to accuracy X^ε and at height at most X^(1+ε), provided no value occurs more than X^ε times. We prove the corresponding matrix theorem for arbitrary fitted low-rank arrays. Its proof combines...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.13001</id>
+    <title>An Explicit Period Barrier for Narrow Collatz Cycles</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Akram Younso</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.13001" />
+    <category term="paper" label="hexagon:2612.13001" />
+    <summary type="text">Akram Younso (2026). Source: hexagon. If the largest odd value in a nontrivial positive Collatz cycle is less than four times the smallest odd value, then the least period contains more than 10^(20,000,000) odd values. A curvature bound from the joint histories of two adjacent gaps reduces the smaller periods to 118 upper convergents and a published verification floor. At larger periods an integer certificate checks a...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.13012</id>
+    <title>Sparse Fourier Models Fail on Normalized Collatz Cycles</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Akram YOUNSO</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.13012" />
+    <category term="paper" label="hexagon:2612.13012" />
+    <summary type="text">Akram YOUNSO (2026). Source: hexagon. For each fixed number of temporal Fourier modes, the best root mean square error on a normalized primitive positive Collatz cycle grows at least as a positive power of its odd period. The result allows arbitrary peak ratios and small rational denominators. For integer cycles we also bound the number of accurate predictions below a moving height cutoff. Combined with a peak occupation estimate...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.13015</id>
+    <title>High Excursions in Collatz Trajectories and Cycles</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Akram YOUNSO</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.13015" />
+    <category term="paper" label="hexagon:2612.13015" />
+    <summary type="text">Akram YOUNSO (2026). Source: hexagon. Among sufficiently long stretches of distinct odd Collatz states above a floor, more than one in twenty million exceed 5.8207 times the floor. The required length is the floor raised to the power 0.4999995. Using the curve-period irrationality theorem, this forces an ordinary peak greater than 17.4621 times the minimum in every positive cycle of sufficiently large minimum. The proof pairs...</summary>
   </entry>
   <entry>
     <id>tag:makmanalp.github.io,2026-12-09:formal_attached/zenodo:21996041</id>
@@ -3099,457 +3552,5 @@
     <link rel="alternate" href="https://doi.org/10.5281/zenodo.25461085" />
     <category term="paper" label="W7253157926" />
     <summary type="text">Ivan Antsipau (2026). Source: zenodo. DOI: 10.5281/zenodo.25461085. Autonomous formal verification of collatz_conjecture_up_to_200 in pure Lean v4.35.0 (Init-only, zero external dependencies, 0 sorryAx). SHA-256: 62a8e314fac18c8521d59c1a8c52f5d6c22f006882133ba2a4c0e4c72ca0ef59.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253247133</id>
-    <title>Dinámica de Tiempo Desdoblado, Entropía de Adyacencia y Transiciones de Fase en Mapas Afines por Tramos Generalizados \(an + b\)</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Marx Bauzá</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25460353" />
-    <category term="paper" label="W7253247133" />
-    <summary type="text">Marx Bauzá (2026). Source: zenodo. DOI: 10.5281/zenodo.25460353. Dinámica de Tiempo Desdoblado, Entropía de Adyacencia y Transiciones de Fase en Mapas Afines por Tramos Generalizados an + b (Edición Bilingüe – Español / Inglés). Este registro contiene el cuarto artículo de investigación de la serie sobre dinámica de tiempo desdoblado y entropía de adyacencia (S_adj), junto con su código fuente reproducible y figuras analíticas de alta resolución en ambos...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253311653</id>
-    <title>Genealogical Classification and Multibranch Meeting Certificates for the Collatz Problem</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Steeven Frosio Roncalli</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25445468" />
-    <category term="paper" label="W7253311653" />
-    <summary type="text">Steeven Frosio Roncalli (2026). Source: zenodo. DOI: 10.5281/zenodo.25445468. This sixth manuscript investigates the Collatz problem through a genealogical classification of positive integers into nine families and twenty-seven subfamilies, based on congruence classes modulo 9 and parity conditions. The central objective is to establish simultaneous meeting certificates involving nine distinct witnesses, each strictly smaller than the starting value and belonging to a...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253311939</id>
-    <title>Verificación Formal y Costo Energético de Algoritmos mediante Funciones de Ranking Entrópicas y Dinámica de Tiempo Desdoblado</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Marx Bauzá</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25458397" />
-    <category term="paper" label="W7253311939" />
-    <summary type="text">Marx Bauzá (2026). Source: zenodo. DOI: 10.5281/zenodo.25458397. Resumen (Edición Bilingüe — Español / Inglés): En las ciencias de la computación, la verificación formal de la terminación de programas y la termodinámica física del cómputo han evolucionado como disciplinas separadas: mientras que las funciones de ranking clásicas certifican que un bucle converge en tiempo finito sin considerar el gasto energético del soporte material, el principio de Landauer...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253348300</id>
-    <title>Synchronized rankings of generalized Collatz maps: disjunctively well-founded transition invariants and maps outside the dichotomy</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Hiroyuki Nashida</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25465940" />
-    <category term="paper" label="W7253348300" />
-    <summary type="text">Hiroyuki Nashida (2026). Source: zenodo. DOI: 10.5281/zenodo.25465940. We study termination certificates for Collatz-type maps by k-automatic relations (automata reading base-k digits of two numbers in parallel). That in no base does a transitive well-founded automatic relation let the shortcut Collatz map T descend at every integer above 2 is contained in a Lean theorem of EvanOman, and in base 2 in Mangano's work and an rStation manuscript. We extend it to descent...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253455860</id>
-    <title>Singularities, Black Holes and Prime Numbers: How the Geometry of Brackets Overcomes the Walls of Physics and Mathematics — Saturation, Bits on the Horizon, the Page Curve, Irreducible Brackets, Forgetting Maps and a Fragile Quantum Fingerprint, with Complete Proofs</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Daniele Pietra</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25445290" />
-    <category term="paper" label="W7253455860" />
-    <summary type="text">Daniele Pietra (2026). Source: zenodo. DOI: 10.5281/zenodo.25445290. What is new in this version (20 December 2026). A shared introduction, "The theory in order: from two people in a room to universes within universes", has been added to all six articles of the collection (Sections 0.1–0.20, about 10,800 words). Each of its sections speaks with three voices: the idea in plain words, the exact statement as a definition, theorem or proposition with its proof, and...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253508684</id>
-    <title>Exact totals and moment spectra for Collatz inverse trees</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Anthony Garcia-Labiad</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25466521" />
-    <category term="paper" label="W7253508684" />
-    <summary type="text">Anthony Garcia-Labiad (2026). Source: zenodo. DOI: 10.5281/zenodo.25466521. How many inverse paths of the shortcut Collatz map have exactly k odd steps and total shortcut time t? This paper determines the exponential growth rate of the minimum count over all roots prime to three. Write L(A) = A log A − (A − 1) log(A − 1) and define A∗ by L(A∗) = log 3. Whenever t/k tends to A &gt; A∗, the minimum has the same exponential rate as the mean, L(A) − log 3 per odd step. The...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253517820</id>
-    <title>Multi-Constraint Bootstrap: A Hybrid Diophantine, Thermodynamic, and Spectral Framework for Affine Dynamical Systems, with Application to the 3x + 1 Problem</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Benjamin Parzy</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25458851" />
-    <category term="paper" label="W7253517820" />
-    <summary type="text">Benjamin Parzy (2026). Source: zenodo. DOI: 10.5281/zenodo.25458851. We introduce the Multi-Constraint Bootstrap, a systematic hybrid framework designed to restrict or eliminate exceptional invariant sets in arithmetic dynamical systems by coupling heterogeneous constraints across Diophantine approximation, p-adic valuation theory, Shannon information theory, Landauer thermodynamics, and spectral transfer operators. Starting from a certified computational floor, a...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253596608</id>
-    <title>A rotating-cut method and a new lower bound for the length of Collatz cycles</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>P. Levchenko</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25451873" />
-    <category term="paper" label="W7253596608" />
-    <summary type="text">P. Levchenko (2026). Source: zenodo. DOI: 10.5281/zenodo.25451873. Every nontrivial positive Collatz cycle has at least 11,571,718,688,839 odd terms and 18,340,740,190,704 shortcut steps. Counting each halving after an odd step separately gives at least 29,912,458,879,543 steps. Version 1.4 applies S. R. Bonam's variable stopping rule (v1.1.0, https://doi.org/10.5281/zenodo.25577054) to the shifted coordinate x − 2 in the rotating-cut method. A prefix of at most...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253603272</id>
-    <title>openai.BSD fejer error low by 4000x via sextic B6 spline,lemmer 10.80 optimize O(r*2) to O(r*1.005) via Schur project .,elliptic murmur test and recover cremona curves,collatz null Ctrl assist error down</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Harry Toney</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25455797" />
-    <category term="paper" label="W7253603272" />
-    <summary type="text">Harry Toney (2026). Source: zenodo. DOI: 10.5281/zenodo.25455797. Higher-order kernels and quaternion phase lifts accelerate BSD rank recovery, while Tate–Shafarevich order stays orthogonal to murmurations A full empirical and formal synthesis of the STarAGI v1–v7 research program auditing OpenAI’s December 2026 Birch and Swinnerton-Dyer rank proof across prime cutoffs up to X = 100,000, 211 Cremona elliptic curves, Tesla T4 GPU scaling to rank 16, and 19...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253674851</id>
-    <title>Least Realizers and First Exits in Collatz Multiplier Corridors</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Elias De Jesus</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25460547" />
-    <category term="paper" label="W7253674851" />
-    <summary type="text">Elias De Jesus (2026). Source: zenodo. DOI: 10.5281/zenodo.25460547. This paper is also available on Hexagon Math at https://hexagonmath.org/2612.05015v1. Formal verification and supporting materials A partial Lean 4 formalization of this paper is now publicly available on GitHub at https://github.com/innerlightr-wq/collatz-corridor-lean. The repository contains 31 machine-checked declarations, reproducible build instructions, and a detailed correspondence between...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253731614</id>
-    <title>paper1.pdf</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Kohei Okawa</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25444616" />
-    <category term="paper" label="W7253731614" />
-    <summary type="text">Kohei Okawa (2026). Source: zenodo. DOI: 10.5281/zenodo.25444616. We study a piecewise-affine Collatz-type map TB on F2[x], and its integer counterpart, the accelerated map Fk,b on Z/2k Z. On the polynomial side we prove a complete classification: for B ∈F2[x] with B(0) = 1 the only periodic points of TB are 0 and B if and only if B = (1 + x)m; the cycle count c(d,B) on Vd = {f : deg f ≤d}is independent of d ≥deg B and equals c(d−m,u) for the normalised...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253810274</id>
-    <title>OHSS-17: A Lean-Verified Framework for Structural Obstructions in Collatz Dynamics, Millennium Problem Models, and Relativistic–Quantum Relations</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>MAGED SOLTAN</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25489559" />
-    <category term="paper" label="W7253810274" />
-    <summary type="text">MAGED SOLTAN (2026). Source: zenodo. DOI: 10.5281/zenodo.25489559. What we are trying to do: This work investigates the structural obstructions encountered when moving from finite proofs and bounded models to global conjectures, infinite trajectories, and physical theories, using formal verification in Lean over a developed 17-dimensional algebra (OHSS-17). Rather than presenting only positive identities, we use Lean to draw an explicit boundary between what is...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253812528</id>
-    <title>Joint residue laws for Collatz step counts and the three classes of the third iterate</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Tony Newton</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25461650" />
-    <category term="paper" label="W7253812528" />
-    <summary type="text">Tony Newton (2026). Source: zenodo. DOI: 10.5281/zenodo.25461650. Among integers up to X whose ordinary Collatz trajectory reaches 1, the counts of oddsteps and halvings up to first arrival split into q2 classes of equal size up to o(X) for each fixedq. This absolute error statement is unconditional. Assuming the Collatz conjecture, it yieldsnatural density 1/3 for each class in the third-iterate conjecture of Briscese and Calogero. Theargument compares two...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253816584</id>
-    <title>The Collatz Conjecture: Reverse Parenthood, Expansion Chains, and Exact Contraction Criteria</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>DR. Dhaval Chaudhari</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25487714" />
-    <category term="paper" label="W7253816584" />
-    <summary type="text">DR. Dhaval Chaudhari (2026). Source: zenodo. DOI: 10.5281/zenodo.25487714. We derive exact forward and reverse identities for accelerated Collatz trajectories, includ ing the accumulated additive term, admissibility of reverse reconstruction, and equivalent contraction criteria. These results isolate the universal descent obligation. They do not establish universal convergence.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253817861</id>
-    <title>THE CORRECTED COLLATZ CONJECTURE AND ITS N-K SOLUTION: Restating Collatz as a Phase-Lock Dynamical Problem with Explicit Invariant, 135.5° Attractor, Compressed-Block Drift, and SAQR-V Verification + 3D Quantum Lattice Tests</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Muhammad Usman Malik</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25499383" />
-    <category term="paper" label="W7253817861" />
-    <summary type="text">Muhammad Usman Malik (2026). Source: zenodo. DOI: 10.5281/zenodo.25499383. Title: THE CORRECTED COLLATZ CONJECTURE AND ITS N-K SOLUTION: Restating Collatz as a Phase-Lock Dynamical Problem with Explicit Invariant, 135.5° Attractor, Compressed-Block Drift, and SAQR-V Verification + 3D Quantum Lattice Tests DOI: 10.5281/zenodo.25499384 Author(s): Malik Muhammad Usman (ORCID: 0009-0004-3269-2918) Affiliation: N-K Sciences International, City of Saints, Multan, Punjab...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253820381</id>
-    <title>Núcleo Formalizado de Collatz–Syracuse: Cotas de Ciclos, Dinámica Simbólica y Estructura 2-Ádica</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Noé González L</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25470335" />
-    <category term="paper" label="W7253820381" />
-    <summary type="text">Noé González L (2026). Source: zenodo. DOI: 10.5281/zenodo.25470335. Formalización en Lean 4.16.0 / Mathlib v4.16.0 de cotas de ciclos de Collatz–Syracuse, en un solo archivo autocontenido (`CollatzAutocontenido.lean`, SHA-256 `de8b9f9586d7d01bd56ef31b5f3b4b043060c2f02ec624ab024a624f2e514c69`). No demuestra la conjetura de Collatz. Verificado con `lake build CollatzAutocontenido`, EXIT:0 en 562 s, 31 salidas `#print axioms` solo con axiomas estándar, cero...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253845450</id>
-    <title>Quantitative limit laws for Collatz inverse trees in shortcut and ordinary time</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Anthony Garcia-Labiad</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25507977" />
-    <category term="paper" label="W7253845450" />
-    <summary type="text">Anthony Garcia-Labiad (2026). Source: zenodo. DOI: 10.5281/zenodo.25507977. How many Collatz inverse paths start at a fixed 3-adic root and have length N? We count paths with cycles unfolded. Shortcut time includes the halving after each odd step. Ordinary time counts the two steps separately, and we fix even initial parity. For both clocks, the normalized counts converge along all levels almost everywhere and in L². We identify the limits in terms of the corresponding...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253846154</id>
-    <title>Relative clock residues within Collatz meeting classes</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Omar Javier Said Duran</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25501593" />
-    <category term="paper" label="W7253846154" />
-    <summary type="text">Omar Javier Said Duran (2026). Source: zenodo. DOI: 10.5281/zenodo.25501593. Fix a positive integer z and consider starts whose Collatz orbits meet the orbit of z at possibly different times. The difference of the division and odd-step counts is uniformly distributed in every finite quotient in which returns of z have zero image. The limiting proportions are taken within the meeting class on any fixed arithmetic progression. For a clock charging one per division and c per...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253848100</id>
-    <title>Collatz-Type Maps and the Closeness of 2 L to q A</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Irina Yaroshevskaya</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.13140/rg.2.2.20189.24802" />
-    <category term="paper" label="W7253848100" />
-    <summary type="text">Irina Yaroshevskaya (2026). Source: openalex. DOI: 10.13140/rg.2.2.20189.24802.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253862025</id>
-    <title>Notes on the Odd-Part Reduction of the 3x+1 Map on Negative Integers</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Maryam Oyiza Ibrahim</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25476717" />
-    <category term="paper" label="W7253862025" />
-    <summary type="text">Maryam Oyiza Ibrahim (2026). Source: zenodo. DOI: 10.5281/zenodo.25476717. The 3x+1 (Collatz) map is usually studied on the positive integers, but it is also defined on the negative integers, where three cycles are known, through -1, -5 and -17. These notes record a shortcut: every nonzero integer n can be written as n = 2^k × m with m odd, and n then ends in the same cycle as m. This removes the halving steps from the computation, for negative numbers exactly as for...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253870917</id>
-    <title>THE COLLATZ CONJECTURE IN THE N-K PHASE-LOCK FRAMEWORK (CORRECTED EDITION): 2-Adic N-Density Collapse, the \varphi-Harmonic Drift Criterion, Cycle Balance, and SAQR-V Verification up to n \le 10^6</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Muhammad Usman Malik</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25494521" />
-    <category term="paper" label="W7253870917" />
-    <summary type="text">Muhammad Usman Malik (2026). Source: zenodo. DOI: 10.5281/zenodo.25494521. Title: THE COLLATZ CONJECTURE IN THE N-K PHASE-LOCK FRAMEWORK (CORRECTED EDITION): 2-Adic N-Density Collapse, the \varphi-Harmonic Drift Criterion, Cycle Balance, and SAQR-V Verification up to n \le 10^6 DOI: 10.5281/zenodo.25494522 Author(s): Malik Muhammad Usman (ORCID: 0009-0004-3269-2918) Affiliation: N-K Sciences International, City of Saints, Multan, Punjab, Pakistan Publication Date...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253873308</id>
-    <title>A sharp dichotomy for Collatz meeting times modulo 589824</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Omar Javier Said Duran</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25471306" />
-    <category term="paper" label="W7253873308" />
-    <summary type="text">Omar Javier Said Duran (2026). Source: zenodo. DOI: 10.5281/zenodo.25471306. For the shortcut Collatz map, let H(x) be the first time the orbit of x meets the orbit of a smaller positive integer. The incoming orbit has unrestricted time. We classify every residue class modulo 589824. In 583009 classes every x greater than 1 has H(x) at most 16, with equality attained at 559. In each of the remaining 6815 classes arbitrarily large finite values of H occur. In fifteen of...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253873636</id>
-    <title>Effective bounds for Collatz cycles with five or six rotation mismatches — Lean proof supplement</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Sami Gashi</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25505448" />
-    <category term="paper" label="W7253873636" />
-    <summary type="text">Sami Gashi (2026). Source: zenodo. DOI: 10.5281/zenodo.25505448. This Lean 4 proof supplement accompanies the paper “Effective bounds for Collatz cycles with five or six rotation mismatches” by Sami Gashi. Theorem 1 gives an explicit upper bound on the number of odd inputs in one least period of a nontrivial positive Collatz cycle, provided that some nonidentity rotation of its sequence of halving counts changes exactly five or six entries. The general Collatz...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253876281</id>
-    <title>Sharp deadlines for Collatz preimages with prescribed odd counts</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Omar Javier Said Duran</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25499826" />
-    <category term="paper" label="W7253876281" />
-    <summary type="text">Omar Javier Said Duran (2026). Source: zenodo. DOI: 10.5281/zenodo.25499826. Fix a residue class modulo 2J3K &gt; 1 and a positive target coprime to three. We ask for a positive start in the class reaching that exact target in d shortcut Collatz steps with w odd departures. The counts are chosen before the class and the target. An earlier visit is allowed. We reduce universal reachability to J + 1 finite coverage tests. The least universal weight is J + 1, and at that weight...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253890826</id>
-    <title>PRACTICAL APPLICATIONS OF THE N-K COLLATZ PHASE-LOCK FRAMEWORK: Compressed-Block Drift as a Deterministic Diagnostic in Adaptive Schedulers, Solver Budgeting, Symbolic Proof Auditing, and Discrete-Dynamics Education</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Muhammad Usman Malik</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25497732" />
-    <category term="paper" label="W7253890826" />
-    <summary type="text">Muhammad Usman Malik (2026). Source: zenodo. DOI: 10.5281/zenodo.25497732. Title: PRACTICAL APPLICATIONS OF THE N-K COLLATZ PHASE-LOCK FRAMEWORK: Compressed-Block Drift as a Deterministic Diagnostic in Adaptive Schedulers, Solver Budgeting, Symbolic Proof Auditing, and Discrete-Dynamics Education DOI: 10.5281/zenodo.25497733 Author(s): Malik Muhammad Usman (ORCID: 0009-0004-3269-2918) Affiliation: N-K Sciences International, City of Saints, Multan, Punjab, Pakistan...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253897990</id>
-    <title>Synchronized Collatz blocks near dyadic fractions of a prescribed start</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Omar Javier Said Duran</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25501295" />
-    <category term="paper" label="W7253897990" />
-    <summary type="text">Omar Javier Said Duran (2026). Source: zenodo. DOI: 10.5281/zenodo.25501295. For a prescribed positive start x, we construct blocks of consecutive integers near x/2j with a common shortcut Collatz endpoint and the same odd count as x. The required times are D for x and D-j for the block. The number of scales and D grow as log log x. One exceptional set of finite reciprocal sum works for every fixed block length and alignment. The argument combines an inverse construction...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253898614</id>
-    <title>Empirical and Computational Analysis of the Collatz Conjecture (3x + 1): Windows 1 to 10,000, Modular Funnel (mod 12), and Quintillion-Scale Stress Test</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Roberto Dusik</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25469005" />
-    <category term="paper" label="W7253898614" />
-    <summary type="text">Roberto Dusik (2026). Source: zenodo. DOI: 10.5281/zenodo.25469005. This technical notebook presents a reproducible empirical and computational study of the Collatz conjecture (3x + 1) dynamics. Based on an exhaustive sweep over 1 ≤ n ≤ 10,000 and a stress test on an odd integer in the quintillion range (n = 9,780,657,630,987,654,321), it reports step counts to 1, orbit peaks, digital-root distributions (1–9), prime encounters, and the mod 12 modular funnel. Key...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253901725</id>
-    <title>Collatz XVIII: Research Notes</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Irina Yaroshevskaya</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.13140/rg.2.2.26703.52641" />
-    <category term="paper" label="W7253901725" />
-    <summary type="text">Irina Yaroshevskaya (2026). Source: openalex. DOI: 10.13140/rg.2.2.26703.52641.</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253909302</id>
-    <title>Coherence under a permutation-averaged quantum lift of a many-to-one map, with the truncated Collatz map as an example</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Travis Scheidl</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25480289" />
-    <category term="paper" label="W7253909302" />
-    <summary type="text">Travis Scheidl (2026). Source: zenodo. DOI: 10.5281/zenodo.25480289. This preprint makes no claim about the Collatz conjecture; the truncated Collatz map is a finite worked example with a chosen boundary. Construction, proofs, computations, and text were developed with substantial AI assistance (Muse AI assistants, Meta) under the author's direction; independent re-derivation and numerical verification were carried out by the AI assistants under his direction, and...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253919710</id>
-    <title>The first meeting with a smaller Collatz orbit at each sufficiently large time</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Omar Javier Said Duran</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25501035" />
-    <category term="paper" label="W7253919710" />
-    <summary type="text">Omar Javier Said Duran (2026). Source: zenodo. DOI: 10.5281/zenodo.25501035. For the shortcut Collatz map, H(x) is the first time the orbit of x visits a site on the complete orbit of any smaller positive start. The visitor may arrive at any time. We prove a two-sided estimate for the natural density of H = j at every sufficiently large integer j. The density is comparable to Rj / (2j (1+j)3/2), where R = 2H2(log3 2) and H2 denotes binary entropy in bits. This is the...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253924145</id>
-    <title>The tail constant for maximum gain in the inverse Collatz tree</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Omar Javier Said Duran</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25500470" />
-    <category term="paper" label="W7253924145" />
-    <summary type="text">Omar Javier Said Duran (2026). Source: zenodo. DOI: 10.5281/zenodo.25500470. At a Haar-distributed root in the 3-adic integers, consider every legal inverse path of the shortcut Collatz map. A path of length j with r odd inverse steps has gain 3r/2j. Write G for the supremum over paths, including the empty path. Roots are counted once, even if several paths exceed the threshold. We prove that K2 Pr(G &gt; K) converges to a constant c satisfying 0.3524032414 &lt; c &lt;...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253927786</id>
-    <title>Resonance and instability in divisor-perturbed Collatz maps: cycles, parity statistics and denominator escape</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Russell Beale</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.48550/arxiv.2612.31378" />
-    <category term="paper" label="W7253927786" />
-    <summary type="text">Russell Beale (2026). Source: arxiv. DOI: 10.48550/arxiv.2612.31378. arXiv: 2612.31378. We examine two ways of perturbing the divisor in the shortcut Collatz map. For the integer-valued floor map $F_d(n)=\lfloor(3^{b(n)}n+b(n))/d\rfloor$, with $b(n)=n\bmod2$, we prove that every resonance $d=3^{k/\ell}$, $0\sqrt3$, almost every integer eventually falls below its starting value in natural density. The distinguishing result is that, with multiplier three and additive constant one...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253928049</id>
-    <title>Three is a Magic Number: Minimum-budget coalescence in generalised Collatz maps -the exceptional case of multiplier three</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>Russell Beale</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.48550/arxiv.2612.31375" />
-    <category term="paper" label="W7253928049" />
-    <summary type="text">Russell Beale (2026). Source: arxiv. DOI: 10.48550/arxiv.2612.31375. arXiv: 2612.31375. One way of understanding the Collatz map is to ask how it differs from maps with similar arithmetic rules. We examine this question through coalescence: the point at which two initially distinct integer trajectories meet. We consider first synchronous meetings for which both trajectories have used the same number of odd steps and the same number of even steps, and ask how many odd steps can...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W7253995126</id>
-    <title>The Anchor-Ternary Gap for the Odd Collatz Map: Weighted Geometric Progressions, Extremal Words, and Return Counts</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <author>
-      <name>E. Dyachenko</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.48550/arxiv.2612.33313" />
-    <category term="paper" label="W7253995126" />
-    <summary type="text">E. Dyachenko (2026). Source: arxiv. DOI: 10.48550/arxiv.2612.33313. arXiv: 2612.33313. For the odd Collatz map, let $n_0=N$ be a positive odd integer and write $3n_i+1=2^{m_i}n_{i+1}$ with $n_{i+1}$ odd. Set $λ_0=1$, $λ_{i+1}=2^{m_i}λ_i/3$ and $C_i=\sum_{j1$, let $R(N)$ count crossings from $C&gt;λ$ to $C&lt;λ$ strictly before the first visit to $1$. Without assuming termination, we prove $R(N)&lt;\log_{ρ_*}(N/2)$, where $ρ_*=(2^{19}/3^{10})^{1/4}$, and show that the maximum of $R(N)$ over...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:resembles/W7221673453/n-ec539cc1a2</id>
-    <title>May be related to a project note: On the Collatz Conjecture: Martingales, Momentum and Continued Fractions</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.23331099" />
-    <link rel="related" href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-ec539cc1a2" />
-    <category term="resembles" label="W7221673453" />
-    <summary type="text">May be related to n-ec539cc1a2 by @mali (automatic match)</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:resembles/W7250395030/n-2d7e267995</id>
-    <title>May be related to a project note: Moderate deviations and near-critical ones-ratio counts for convergent Collatz trajectories</title>
-    <published>2026-12-22T00:00:00Z</published>
-    <updated>2026-12-22T00:00:00Z</updated>
-    <link rel="alternate" href="https://doi.org/10.5281/zenodo.25106984" />
-    <link rel="related" href="https://principia-math.com/projects/21101d29c1c16bddbe4be7f9951c8db5/notes?note=n-2d7e267995" />
-    <category term="resembles" label="W7250395030" />
-    <summary type="text">May be related to n-2d7e267995 by @mali (automatic match)</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W1987842232</id>
-    <title>On the linear independence measure of logarithms of rational numbers</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Qiang Wu</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1090/s0025-5718-02-01442-4" />
-    <category term="paper" label="W1987842232" />
-    <summary type="text">Qiang Wu (2002). Source: openalex. DOI: 10.1090/s0025-5718-02-01442-4. In this paper we give a general theorem on the linear independence measure of logarithms of rational numbers and, in particular, the linear independence measure of 1, log ⁡ 2, log ⁡ 3, log ⁡ 5 1,\log 2, \log 3, \log 5 and of 1, log ⁡ 2, log ⁡ 3, log ⁡ 5, log ⁡ 7 1,\log 2, \log 3, \log 5, \log 7. We also give a method to search for polynomials of smallest norm on a real interval [a, b] [a,b] which...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2008102779</id>
-    <title>Powers of a rational number modulo 1 cannot lie in a small interval</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Artūras Dubickas</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.4064/aa137-3-4" />
-    <category term="paper" label="W2008102779" />
-    <summary type="text">Artūras Dubickas (2009). Source: openalex. DOI: 10.4064/aa137-3-4. Powers of a rational number modulo 1 cannot lie in a small interval by Artūras Dubickas (Vilnius)</summary>
   </entry>
 </feed>

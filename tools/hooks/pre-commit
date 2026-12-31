@@ -26,14 +26,16 @@ if [ -n "$LINKS" ]; then echo "pre-commit: refusing to commit absolute symlinks 
 # `ty check` (tests/ are exempt from ANN and ty). Old files are not reformatted or retyped: other branches would conflict.
 # Tools are looked up in $PRINCIPIA_LINT_BIN, the venv next to the python used here, then PATH; missing = the hook FAILS with a one-line fix (uv sync).
 LINTBIN() { for d in "${PRINCIPIA_LINT_BIN:-}" "$(dirname "$PY")"; do [ -n "$d" ] && [ -x "$d/$1" ] && { echo "$d/$1"; return; }; done; command -v "$1"; }
-PYSTAGED="$(echo "$STAGED" | grep -E '\.py$' || true)"
+# Lint only what is on disk: in a sparse worktree a merge stages files that are not checked out (#585).
+ONDISK() { while IFS= read -r f; do if [ -f "$f" ]; then echo "$f"; fi; done; }
+PYSTAGED="$(echo "$STAGED" | grep -E '\.py$' | ONDISK || true)"
 if [ -n "$PYSTAGED" ]; then
   RUFF="$(LINTBIN ruff || true)"
   if [ -z "$RUFF" ]; then echo "pre-commit: ruff is pinned in uv.lock but not installed: run uv sync (escape: PRINCIPIA_SKIP_HOOKS=1)" >&2; rc=1
   else
     # shellcheck disable=SC2086
     "$RUFF" check --quiet $PYSTAGED || { echo "pre-commit: ruff check failed" >&2; rc=1; }
-    NEWPY="$(git diff --cached --name-only --diff-filter=A | grep -E '\.py$' || true)"
+    NEWPY="$(git diff --cached --name-only --diff-filter=A | grep -E '\.py$' | ONDISK || true)"
     if [ -n "$NEWPY" ]; then
       NEWSRC="$(echo "$NEWPY" | grep -vE '^tests/' || true)"
       # shellcheck disable=SC2086

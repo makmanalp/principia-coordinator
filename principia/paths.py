@@ -81,6 +81,7 @@ REGISTRY = {
     "internal_db": ("work/prior-sweep/internal.sqlite", "PRINCIPIA_INTERNAL_DB", "data", "?old prior engine's notes index"),
     "index": ("work/corpus/INDEX.jsonl", "PRINCIPIA_CORPUS_INDEX", "sparse", "prior-art corpus index"),
     "fringe": ("work/corpus/fringe.jsonl", "PRINCIPIA_CORPUS_FRINGE", "data", "?corpus fringe tier store (the file stays local; its records ship in the snapshot, principia/fringe.py)"),
+    "seen": ("work/corpus/seen.jsonl", "PRINCIPIA_SEEN", "data", "?papers seen in live fetches (principia/litsrc/seen.py)"),
     "zenodo_lean": ("work/corpus/zenodo_lean.json", None, "data", "?Lean file/declaration names of Zenodo deposits (principia/zenodo_lean.py)"),
     "lean_attached": ("work/corpus/lean_attached.json", None, "data", "?Lean file/declaration names of GitHub repos and arXiv ancillary files (principia/lean_attached.py)"),
     "viz_ideas": ("work/viz-ideas", None, "sparse", "?local KG ideas-page scripts (untracked; the KG build links Rosetta rows from them)"),

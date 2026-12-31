@@ -15,6 +15,12 @@ session start and after every context summary. Tools: `./p --help`. State files:
 `BACKLOG.md` (`./p backlog`), `log/watch.json` (`./p watchlist`), `log/digest.md` (worker results since
 your last look), `work/cost-analysis/REPORT.md` (where the money goes).
 
+Your standing preferences from the user live in Claude Code's auto-memory (`~/.claude/projects/<slug>/memory/`,
+indexed by its `MEMORY.md`). A cleaned copy is tracked at `work/private/claude-memory/` (never exported); on a
+machine or cloud session without the auto-memory, read `work/private/claude-memory/memory/MEMORY.md` and the
+files it links. After changing a memory, refresh the copy: `rsync -a --delete ~/.claude/projects/<slug>/memory/
+work/private/claude-memory/memory/` (README there).
+
 ## Coordinator judgement calls
 
 - Project priorities first: by default workers take what `collatz_next_step` gives them. Don't let

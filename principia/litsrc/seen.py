@@ -17,11 +17,11 @@ _KNOWN = [None]  # lazily loaded set of keys
 
 
 def path():
-    """The seen.jsonl to append to, or None when PRINCIPIA_SEEN turns it off."""
-    e = flags.get("PRINCIPIA_SEEN")
-    if e is not None:
-        return None if e in ("", "0") else e
-    return str(paths.ROOT / "work" / "corpus" / "seen.jsonl")
+    """The seen.jsonl to append to, or None when PRINCIPIA_SEEN turns it off. Local data: a worktree appends to the main
+    checkout's file (#614), or what its searches found would be deleted with it."""
+    if flags.get("PRINCIPIA_SEEN") in ("", "0"):
+        return None
+    return str(paths.data_path("seen"))
 
 
 def keys_of(h):
