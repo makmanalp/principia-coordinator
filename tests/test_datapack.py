@@ -703,3 +703,9 @@ def test_doctor_notes_refused_release_writes_without_refusing(
     assert datadoctor.HF_ONLY_NOTE in info and not any("release" in p for p in probs)
     _p, info, _ = datadoctor.check(env, tmp_path / "c", ["notes"], tools=ALL_TOOLS)
     assert datadoctor.HF_ONLY_NOTE not in info
+
+
+def test_pack_carries_stacks_cards() -> None:  # 31 Dec: a cloud index built from the pack had no Stacks text
+    from principia import datapack
+
+    assert any(rel == "work/corpus/stacks_cards.jsonl" for rel, _ in datapack.EXTRA.values())

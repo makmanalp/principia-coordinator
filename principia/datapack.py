@@ -96,6 +96,10 @@ EXTRA: dict[str, tuple[str, str]] = {
         "work/corpus/latex_statements.jsonl",
         "statements from arXiv LaTeX",
     ),
+    "stacks_cards": (
+        "work/corpus/stacks_cards.jsonl",
+        "Stacks Project card text for the index (missing from the 31 Dec pack: 14 eval rows missed in Fugue's cloud build)",
+    ),
     "fresh_state": ("work/corpus/fresh_state.json", "nightly search windows"),
     "prior_sweep": ("log/prior_sweep.json", "prior sweep state"),
     "prior_candidates": ("log/prior_sweep_candidates.tsv", "prior sweep candidates"),
