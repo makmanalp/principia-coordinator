@@ -261,3 +261,16 @@ def test_p_front_door_knows_publish() -> None:
         timeout=60,
     )
     assert r.returncode == 0 and "--keep-weekly" in r.stdout
+
+
+def test_next_tag_never_fills_a_gap_below_a_kept_release() -> None:  # 31 Dec: new pack deleted by retention
+    import datetime as _dt
+
+    from principia import datapublish
+
+    d = _dt.date(2026, 12, 31)
+    assert datapublish.next_tag([], d) == "data-2026-12-31"
+    assert datapublish.next_tag([{"tag_name": "data-2026-12-31-2"}], d) == "data-2026-12-31-3"
+    tag = datapublish.next_tag([{"tag_name": "data-2026-12-31-2"}], d)
+    keep, delete = datapublish.retention(["data-2026-12-31-2", tag])
+    assert tag in keep and delete == ["data-2026-12-31-2"]

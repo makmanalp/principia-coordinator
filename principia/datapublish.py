@@ -212,13 +212,11 @@ def retention(
 
 
 def next_tag(rels: Sequence[Release], today: dt.date) -> str:
-    used = {r.get("tag_name") for r in rels}
+    """A tag that sorts after every existing release of the day. Filling a gap (data-D after data-D-2 was kept and
+    data-D deleted) would make the new pack the "older" one, and retention deleted it right after upload (31 Dec)."""
     base = f"data-{today.isoformat()}"
-    tag, n = base, 1
-    while tag in used:
-        n += 1
-        tag = f"{base}-{n}"
-    return tag
+    ns = [k[1] for r in rels if (k := _key(r.get("tag_name", ""))) and k[0] == today]
+    return base if not ns else f"{base}-{max(ns) + 1}"
 
 
 def pack_files(d: Path) -> list[Path]:
