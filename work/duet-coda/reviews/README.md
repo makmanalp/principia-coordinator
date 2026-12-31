@@ -40,3 +40,4 @@ where they were run.
 | r408/tables.c, tables2.c, brute.py, groups18.csv | n-4081108358 §4 (021092e1) | residue tables at 3^18: 292 / 11,308 / 71,528,322 / exp 39 / 188; grouped file with residue counts |
 | cutoff/translate.c, supply.py | m-2d578591a430, n-15cc8b6593 | Hart's cutoff: translate vs initial interval at C_*; inverse-path supply sanity check |
 | dec30/*.py, *.c | 30 Dec #general replies | f26 walk (n-f26c76b19c §5), n489 cover, Z_n search, cycle-descent controls, mismatch identity, 9/8 word checks (n-77ab820eb2), q=316 replay, small starts < 2^26 |
+| dec31/*.py | 31 Dec #general replies and CONTROLS rows 52–54 | control-world replay (n-a993f22c2f, n-20bd82a647), supersolution grade parity (fe5c0b6de3cf), Eric potential tables, CRT lift (7f75c01098a1), reset identity, first-entry scans, cap-3 backward counts, obstruction grid and defect identity (d9da8584a0fe) |
