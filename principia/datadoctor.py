@@ -106,7 +106,10 @@ def tool_checks() -> dict[str, bool]:
     except Exception:  # noqa: BLE001 - reported as missing
         export = False
     return {
-        "gh": bool(shutil.which("gh")) and _ok_run(["gh", "auth", "status"]),
+        "gh": bool(shutil.which("gh"))
+        and (
+            _ok_run(["gh", "auth", "status"]) or _ok_run(["gh", "api", "rate_limit"])
+        ),  # cloud: proxy token, REST only
         "hf": bool(hf) and _ok_run([hf or "hf", "auth", "whoami"]),
         "node": bool(shutil.which("node")),
         "uv": bool(shutil.which("uv")),

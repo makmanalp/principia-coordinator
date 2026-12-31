@@ -179,8 +179,13 @@ def scan(
             done += 1
             lean += bool(store[rid]["files"])
         except Exception as e:  # noqa: BLE001  one deposit must not stop the run
-            store[rid] = {"error": f"{type(e).__name__}: {str(e)[:100]}"}
-            failed += 1
+            if getattr(e, "code", None) in (404, 410):  # deleted: never retry (#618)
+                print(f"SKIPPED zenodo record {rid}: gone (HTTP 404/410)", flush=True)
+                store[rid] = {"checked": today, "files": [], "decls": {}}
+                done += 1
+            else:
+                store[rid] = {"error": f"{type(e).__name__}: {str(e)[:100]}"}
+                failed += 1
         if (done + failed) % 20 == 0:
             save(store, path)
     if done + failed:

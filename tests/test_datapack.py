@@ -639,3 +639,56 @@ def test_pack_base_public_refuses_without_an_export(
     with pytest.raises(datapack.PackError, match="no public export checkout"):
         datapack.resolve_base("public")
     assert datapack.resolve_base("private") is None
+
+
+def test_zstd_ok_false_when_compression_package_missing(monkeypatch) -> None:  # 31 Dec cloud rehearsal: Python 3.13
+    import importlib.util
+
+    from principia import datapack
+
+    def boom(name: str) -> None:
+        raise ModuleNotFoundError("No module named 'compression'")
+
+    monkeypatch.setattr(importlib.util, "find_spec", boom)
+    assert datapack.zstd_ok() is False
+
+
+def test_pack_retries_when_a_file_changes_mid_pack(monkeypatch, tmp_path) -> None:  # 31 Dec: live logs changed
+    from principia import datapack
+
+    calls: list[int] = []
+
+    def once(*a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise datapack.PackChanged("refused: 1 file(s) changed while packing")
+        return tmp_path / "p.tar.gz", {}
+
+    monkeypatch.setattr(datapack, "_pack_once", once)
+    assert datapack.pack(tmp_path, tmp_path)[0].name == "p.tar.gz"
+    assert len(calls) == 2
+
+
+def test_fetch_gh_release_uses_rest_and_retries_short_asset(monkeypatch, tmp_path) -> None:  # cloud: no GraphQL
+    import json as _json
+    import subprocess as _sp
+
+    from principia import datapack
+
+    seen: list[list[str]] = []
+    tries = {"n": 0}
+
+    def run(args, **k):
+        seen.append(args)
+        if args[:2] == ["gh", "api"] and "releases/tags/" in args[-1]:
+            body = {"assets": [{"name": "principia-data-x.tar.gz.part000", "id": 7, "size": 4}]}
+            return _sp.CompletedProcess(args, 0, _json.dumps(body), "")
+        tries["n"] += 1
+        k["stdout"].write(b"abcd" if tries["n"] > 1 else b"ab")  # first try cut off
+        return _sp.CompletedProcess(args, 0, None, b"")
+
+    monkeypatch.setattr(datapack.subprocess, "run", run)
+    got = datapack.fetch("gh-release:o/r@data-1", tmp_path)
+    assert [p.name for p in got] == ["principia-data-x.tar.gz.part000"]
+    assert (tmp_path / "principia-data-x.tar.gz.part000").read_bytes() == b"abcd"
+    assert all(a[:3] != ["gh", "release", "download"] for a in seen)

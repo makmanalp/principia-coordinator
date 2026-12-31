@@ -115,3 +115,15 @@ def test_lit_local_finds_a_paper_by_its_deposit_lemma(tmp_path, monkeypatch):
         unified.local_search("lte_all_levels", filters={"kind": "formal"}, path=db)[0]
         == []
     )
+
+
+def test_a_deleted_deposit_is_not_a_failure_and_not_retried(tmp_path) -> None:
+    """#618: a 410 record was stored as an error and asked for again every run."""
+    import urllib.error
+
+    def gone(url: str):
+        raise urllib.error.HTTPError(url, 410, "GONE", None, None)
+
+    path = tmp_path / "z.json"
+    assert zl.scan(["10.5281/zenodo.25330078"], path, get_json=gone, sleep=lambda s: None) == (1, 0, 0)
+    assert zl.scan(["10.5281/zenodo.25330078"], path, get_json=gone, sleep=lambda s: None) == (0, 0, 0)

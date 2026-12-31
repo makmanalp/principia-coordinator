@@ -27,6 +27,7 @@ def feed(monkeypatch, routes):
                 return json.dumps(v).encode()
         return b""
     monkeypatch.setattr(fresh, "fetch", fake)
+    monkeypatch.setattr(fresh, "fetch_record", lambda src, u, rid: fake(src, u))
     return seen
 
 
@@ -237,3 +238,33 @@ def test_ghdocs_zenodo_links_from_readmes(tmp_path):
     (d / "manifest.json").write_text('{"repo": "smangano/numlogic", "pushed_at": "", "files": []}')
     (d / "files" / "README.md").write_text("[Zenodo](https://doi.org/10.5281/zenodo.25330078) and zenodo.org/records/25399583")
     assert ghdocs.zenodo_links(tmp_path) == [("25330078", "smangano/numlogic"), ("25399583", "smangano/numlogic")]
+
+
+@pytest.mark.parametrize("code", [410, 404])
+def test_a_deleted_zenodo_record_is_skipped_but_a_failing_search_fails(monkeypatch, capsys, code: int) -> None:
+    """#618: one record Zenodo had deleted (410) marked the whole zenodo source failed."""
+    import io
+    import urllib.error
+
+    real_get = fresh.get
+
+    def opener(req, timeout):
+        url = req.full_url
+        if url.endswith("/records/2"):
+            raise urllib.error.HTTPError(url, code, "GONE", None, None)
+        if "?q=" in url:
+            raise urllib.error.HTTPError(url, 500, "Server Error", None, None)
+        rid = url.rsplit("/", 1)[1]
+        rec = {"doi": f"10.5281/zenodo.{rid}", "metadata": {"title": f"T{rid}", "publication_date": "2026-12-17"}}
+        return io.BytesIO(json.dumps(rec).encode())
+
+    monkeypatch.setattr(fresh, "get", lambda u, **kw: real_get(u, opener=opener, sleep=lambda s: None, **kw))
+    monkeypatch.setattr(fresh.PACER, "wait", lambda *a, **k: True)
+    col, s = fresh.Collector(fresh.Known(), 2025, "2026-12-01"), fresh.Src("zenodo")
+    links = [("1", "a/b"), ("2", "a/b"), ("2", "c/d"), ("3", "a/b")]
+    fresh.run_zenodo_linked(col, s, links=links, known=fresh.Known())
+    assert s.status == "ok" and not s.errs and s.calls == 3
+    assert sorted(col.C) == ["doi:10.5281/zenodo.1", "doi:10.5281/zenodo.3"]
+    assert capsys.readouterr().out.count("record 2: gone") == 1
+    fresh.fetch(s, "https://zenodo.org/api/records?q=collatz")
+    assert s.status == "error" and "500" in s.line()

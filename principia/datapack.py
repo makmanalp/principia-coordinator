@@ -137,6 +137,10 @@ class PackError(RuntimeError):
     pass
 
 
+class PackChanged(PackError):
+    """A file changed between hashing and writing it into the pack (a live writer); pack() retries."""
+
+
 def entries() -> dict[str, str]:
     """name -> path relative to the data root, for every input entry (PACK then EXTRA)."""
     out = {n: paths.REGISTRY[n][0] for n in PACK}
@@ -408,7 +412,11 @@ def collect(
 
 
 def zstd_ok() -> bool:
-    return importlib.util.find_spec("compression.zstd") is not None
+    """Python 3.14+ has compression.zstd; on older Pythons find_spec raises for the missing parent package."""
+    try:
+        return importlib.util.find_spec("compression.zstd") is not None
+    except ModuleNotFoundError:
+        return False
 
 
 def build_manifest(
@@ -462,6 +470,28 @@ def pack(
     write_baseline: bool = True,
     split: int | None = None,
     base: Path | None = None,
+    attempts: int = 3,
+) -> tuple[Path, dict[str, Any]]:
+    """_pack_once, retried when a live file changed mid-pack (logs written by watchers or agents)."""
+    for i in range(attempts):
+        try:
+            return _pack_once(
+                root, out_dir, checkout, secrets, write_baseline, split, base
+            )
+        except PackChanged:
+            if i == attempts - 1:
+                raise
+    raise AssertionError("unreachable")
+
+
+def _pack_once(
+    root: Path,
+    out_dir: Path,
+    checkout: Path | None = None,
+    secrets: dict[str, bytes] | None = None,
+    write_baseline: bool = True,
+    split: int | None = None,
+    base: Path | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     """Write <out_dir>/principia-data-<date>-<commit>.tar.{zst,gz} and its .manifest.json; with split=N bytes, numbered
     parts and a .parts.json instead of the whole tar. -> (pack or .parts.json path, manifest)."""
@@ -497,9 +527,30 @@ def pack(
     tf: tarfile.TarFile
     with opener(tmp, mode) as tf:
         _add_bytes(tf, MANIFEST_NAME, mbytes)
+        changed: list[str] = []
         for e in ents:
-            for rel, _, _ in e.files:
-                tf.add(root / rel, arcname=rel, recursive=False, filter=_clean)
+            for rel, size, sha in e.files:
+                # read once and check against the manifest: a file written while we pack (live logs) must not
+                # land with bytes the manifest doesn't describe (found in the 31 Dec cloud rehearsal)
+                data = (root / rel).read_bytes()
+                if len(data) != size or hashlib.sha256(data).hexdigest() != sha:
+                    changed.append(rel)
+                    continue
+                st = (root / rel).stat()
+                ti = _clean(tarfile.TarInfo(rel))
+                ti.size, ti.mode, ti.mtime = (
+                    len(data),
+                    st.st_mode & 0o7777,
+                    int(st.st_mtime),
+                )
+                tf.addfile(ti, io.BytesIO(data))
+    if changed:
+        tmp.unlink(missing_ok=True)
+        raise PackChanged(
+            f"refused: {len(changed)} file(s) changed while packing (live writers?): "
+            + ", ".join(changed[:8])
+            + "; rerun when they are quiet (stop ./p watchd and running jobs)"
+        )
     tmp.replace(dst)
     dst.with_name(dst.name + ".manifest.json").write_bytes(mbytes)
     if write_baseline:
@@ -634,36 +685,64 @@ def join_parts(idx: Path, dst_dir: Path) -> Path:
     return out
 
 
+def _fetch_gh_release(repo: str, tag: str, out_dir: Path, tries: int = 3) -> list[Path]:
+    """Download a release's principia-data-* assets over the REST API (`gh api`): cloud sessions refuse GraphQL, which
+    `gh release download` uses. Each asset is retried until its size matches; unpack checks every part's sha256."""
+    r = subprocess.run(
+        ["gh", "api", f"repos/{repo}/releases/tags/{tag}"],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    if r.returncode != 0:
+        raise PackError(
+            f"gh api releases/tags/{tag} failed: {(r.stderr or r.stdout).strip()[:300]}"
+        )
+    assets = [
+        a
+        for a in json.loads(r.stdout).get("assets", [])
+        if str(a.get("name", "")).startswith("principia-data-")
+    ]
+    if not assets:
+        raise PackError(f"release {tag} on {repo} has no principia-data-* assets")
+    got: list[Path] = []
+    for a in assets:
+        dst = out_dir / a["name"]
+        for i in range(tries):
+            with open(dst, "wb") as w:
+                d = subprocess.run(
+                    [
+                        "gh",
+                        "api",
+                        "-H",
+                        "Accept: application/octet-stream",
+                        f"repos/{repo}/releases/assets/{a['id']}",
+                    ],
+                    stdout=w,
+                    stderr=subprocess.PIPE,
+                    timeout=3600,
+                )
+            if d.returncode == 0 and dst.stat().st_size == a["size"]:
+                break
+            if i == tries - 1:
+                raise PackError(
+                    f"{a['name']}: download failed after {tries} tries "
+                    f"({dst.stat().st_size} of {a['size']} bytes; {d.stderr.decode(errors='replace').strip()[:200]})"
+                )
+        got.append(dst)
+    return sorted(got)
+
+
 def fetch(src: str, out_dir: Path) -> list[Path]:
     """Copy a pack (whole or split, with its manifest) into out_dir from
     a directory, an http(s) URL of a .parts.json / .manifest.json / pack file, or gh-release:OWNER/REPO@TAG
-    (`gh release download`, so a private repo works with your gh login). -> files written. Downloads only."""
+    (REST asset downloads via `gh api`, so a private repo works with your gh login and in cloud sessions). -> files written. Downloads only."""
     out_dir.mkdir(parents=True, exist_ok=True)
     if src.startswith("gh-release:"):
         m = re.fullmatch(r"gh-release:([\w.-]+/[\w.-]+)@(.+)", src)
         if not m:
             raise PackError("expected gh-release:OWNER/REPO@TAG")
-        before = set(out_dir.iterdir())
-        r = subprocess.run(
-            [
-                "gh",
-                "release",
-                "download",
-                m.group(2),
-                "-R",
-                m.group(1),
-                "-D",
-                str(out_dir),
-                "--pattern",
-                "principia-data-*",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=7200,
-        )
-        if r.returncode != 0:
-            raise PackError(f"gh release download failed: {r.stderr.strip()[:300]}")
-        return sorted(set(out_dir.iterdir()) - before)
+        return _fetch_gh_release(m.group(1), m.group(2), out_dir)
     if re.match(r"https?://", src):
         from principia.litkit import net
 
@@ -960,10 +1039,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     p6.add_argument("--repo", help="OWNER/REPO (default makmanalp/principia-handover)")
     p6.add_argument("--tag", help="data-YYYY-MM-DD[-N] (default: today, next free)")
-    p6.add_argument("--dir", dest="pack_dir", help="upload this pack instead of packing now")
-    p6.add_argument("--keep-daily", type=int, default=3, help="days to keep (default 3)")
-    p6.add_argument("--keep-weekly", type=int, default=4, help="ISO weeks to keep (default 4)")
-    p6.add_argument("--dry-run", action="store_true", help="print the plan; write nothing")
+    p6.add_argument(
+        "--dir", dest="pack_dir", help="upload this pack instead of packing now"
+    )
+    p6.add_argument(
+        "--keep-daily", type=int, default=3, help="days to keep (default 3)"
+    )
+    p6.add_argument(
+        "--keep-weekly", type=int, default=4, help="ISO weeks to keep (default 4)"
+    )
+    p6.add_argument(
+        "--dry-run", action="store_true", help="print the plan; write nothing"
+    )
     a = ap.parse_args(sys.argv[1:] if argv is None else argv)
     root = Path(a.root).expanduser() if getattr(a, "root", None) else paths.data_root()
     try:

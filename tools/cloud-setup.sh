@@ -4,13 +4,14 @@
 # log in afterwards (`gh auth login`, `.venv/bin/hf auth login` or HF_TOKEN), copy ~/.config/principia/secrets.env by hand.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-if ! command -v rsync >/dev/null 2>&1; then
+# rsync (site step, ./p pub) and zstd (unpacking a .zst pack on Python < 3.14)
+if ! command -v rsync >/dev/null 2>&1 || ! command -v zstd >/dev/null 2>&1; then
   SUDO=""
   if [ "$(id -u)" -ne 0 ]; then SUDO="sudo"; fi
   if command -v apt-get >/dev/null 2>&1; then
-    $SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync
+    $SUDO apt-get update -qq && $SUDO apt-get install -y -qq rsync zstd
   else
-    echo "cloud-setup: rsync is missing and there is no apt-get: install it by hand (site step, ./p pub)" >&2
+    echo "cloud-setup: rsync or zstd is missing and there is no apt-get: install them by hand" >&2
   fi
 fi
 if ! command -v uv >/dev/null 2>&1; then

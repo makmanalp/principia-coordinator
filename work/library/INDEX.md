@@ -1899,3 +1899,7 @@ Key notes: `burson2019` is actually arXiv:2005.09456 (2020); `monks2006-sufficie
 | oa-w7255251872 | Ahmed Mohamed Hassan Attia (2026) Secrets of the Collatz Conjecture - part 8; doi:10.5281/zenodo.25791828 [corpus snowball, abstract-level only] | yes (osascript) | stub |
 | oa-w7255212728 | 赵九思 (2026) A candidate certificate of Collatz's conjecture (full version); doi:10.5281/zenodo.25790782 [corpus snowball, abstract-level only] | yes (osascript) | stub |
 | oa-w7250741907 | Hannan Shoukat (2026) An exponent of 360 for localized Collatz density. Figshare | yes (osascript) | stub |
+| bernstein1994-nonIterative-2adic | Daniel J. Bernstein (1994) A Non-Iterative 2-Adic Statement of the 3N+1 Conjecture. Proc. AMS 121(2), 405-408. https://doi.org/10.1090/s0002-9939-1994-1186982-9 | yes (osascript) | stub |
+| ren2026-pseudorandom-bits | Wei Ren (2026) Collatz computation sequence for sufficiently large integers is a pseudo-random bit sequence. Mathematics Open. https://doi.org/10.1142/s2811007225500233 | yes (osascript) | stub |
+| hex-2612.08529 | Yakun Wang (2026) Digit Laws for Record Inverse Histories of the Collatz Map. Hexagon 2612.08529v1. https://hexagonmath.org/2612.08529v1 | yes (osascript) | stub |
+| hex-2612.09500 | Yakun Wang (2026) Optimal Inverse Histories and Component Energies. Hexagon 2612.09500v1. https://hexagonmath.org/2612.09500v1 | yes (osascript) | stub |

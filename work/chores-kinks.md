@@ -15,3 +15,7 @@
 ## 11. One deleted Zenodo record fails the whole fresh source (cycle 3, 31 Dec)
 
 `fresh source: zenodo error 0 new hits in 82 calls (error: HTTP Error 410: GONE)`: a single record that Zenodo has deleted (410) marks the source failed, so its last_ok doesn't advance and the papers step reports INCOMPLETE. Zenodo search itself answers 200. Fix: treat 410 (and 404) on a per-record fetch as "record gone, skip it" (log the id), not as a source failure. Same pattern likely in corpus.py:609, corpus_seed.py:228, missing.py:590, zenodo_lean.py.
+
+## 12. Prior sweep: which candidates are this run's (cycle 3, 31 Dec, Simit441)
+
+log/prior_sweep_candidates.tsv is cumulative (1764 rows); "today's 41" were the last 41 rows. The sweep should tag rows with a run id or write a per-run file. Also: parallel judge forks shared one scratch helper (overwritten by a sibling); give each fork its own. False positives worth skip rules / down-weights: Dvir-Liu 2019 circulant rigidity ("3x" inside "3x2m"), md records on pseudoline incidences, the second numerical index of Hilbert spaces, Chow-Robbins; Tao 2022 / Lagarias 1985 boilerplate (figure-colour footnote, map definition, Lemma 5.3 notation, permutation/cycle wording); El Jaouhari on generic words. alfredrossi notes were 38/41 candidates with 2/76 precision.

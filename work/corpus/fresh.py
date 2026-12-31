@@ -107,9 +107,9 @@ class Budget:
             s.left-=1; return True
 BUD=Budget(10**9)
 PACER=pacer.Pacer()
-def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=net.urlopen,headers=None,deadline=None):
+def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=net.urlopen,headers=None,deadline=None,gone=()):
     """-> (bytes, err). err is '' on success, else 'timeout' or 'error: ...' after exhausting retries, or 'budget' (--max-calls
-    spent, or the source's deadline reached). Waits for the host's slot; a 429/503 pushes that slot back for every process."""
+    spent, or the source's deadline reached). An HTTP code in `gone` returns 'gone' at once. Waits for the host's slot; a 429/503 pushes that slot back for every process."""
     err=''; host=pacer.host_of(u)
     for i in range(tries):
         if not PACER.wait(host,deadline=deadline) or not BUD.take(): return b'','budget'
@@ -119,6 +119,7 @@ def get(u,tries=4,base=6,timeout=45,sleep=time.sleep,opener=net.urlopen,headers=
             PACER.ok(host)
             return x,''
         except Exception as e:
+            if getattr(e,'code',None) in gone: return b'','gone'
             s=str(e); err='timeout' if 'timed out' in s or 'timeout' in s.lower() else 'error: '+s[:80]
             print('  retry',i+1,'/',tries,u.split('?')[0][:60],err,file=sys.stderr)
             if deadline is not None and time.time()>=deadline: return b'','budget'
@@ -136,6 +137,12 @@ class Src:
 def fetch(src,u,headers=None):
     src.calls+=1; x,err=get(u,headers=headers,deadline=src.deadline)
     if err: src.fail(err)
+    return x
+def fetch_record(src: Src, url: str, rid: str) -> bytes:
+    """fetch() for one record by id: a deleted one (404/410) is logged and skipped, it does not fail the source (#618)."""
+    src.calls+=1; x,err=get(url,deadline=src.deadline,gone=(404,410))
+    if err=='gone': print(f'SKIPPED {src.name} record {rid}: gone (HTTP 404/410)',flush=True)
+    elif err: src.fail(err)
     return x
 TWIN_REL={'isidenticalto','isalternateidentifier','isversionof','isvariantformof','isoriginalformof','isderivedfrom','issourceof','isnewversionof','ispreviousversionof'}
 def _tid(x):
@@ -222,12 +229,13 @@ def run_zenodo_linked(col,src,links=None,known=None):
     if known is None:
         try: known=load_known(HERE)
         except (OSError,ValueError): known=Known()
-    n=0
+    n=0; seen: set[str]=set()
     for rid,repo in links:
-        if f'10.5281/zenodo.{rid}' in known.doi: continue
+        if f'10.5281/zenodo.{rid}' in known.doi or rid in seen: continue
+        seen.add(rid)
         if n>=LINKED_MAX: break
         n+=1
-        x=fetch(src,'https://zenodo.org/api/records/'+rid)
+        x=fetch_record(src,'https://zenodo.org/api/records/'+rid,rid)
         try: h=json.loads(x)
         except Exception: continue
         m=h.get('metadata') or {}
