@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import io
 import json
 import os
 import re
@@ -310,7 +311,9 @@ def _cmds_notes(ctx: Ctx) -> list[list[str]]:
 
 def _cmds_papers(ctx: Ctx) -> list[list[str]]:
     fringe = [] if ctx.opts.no_fringe else ["--fringe"]
-    return [ctx.p("corpus", "refresh", *fringe, *ctx.extra("papers"))]
+    # the index step of this run builds the unified index, so the refresh must not build it too
+    no_index = ["--no-index"] if getattr(ctx.opts, "index_planned", False) else []
+    return [ctx.p("corpus", "refresh", *fringe, *no_index, *ctx.extra("papers"))]
 
 
 def _cmds_library(ctx: Ctx) -> list[list[str]]:
@@ -333,6 +336,7 @@ def _cmds_github(ctx: Ctx) -> list[list[str]]:
 def _cmds_index(ctx: Ctx) -> list[list[str]]:
     return [
         ctx.p("lit", "index", "--build", *ctx.extra("index")),
+        ctx.p("corpus", "refresh", "--after-index"),  # digests deferred by papers
         ctx.p("lit", "index", "--stats"),
     ]
 
@@ -891,6 +895,8 @@ def run_chores(
     if opts.accept_eval:
         cycle["accept_eval"] = opts.accept_eval
     plan = decide(steps, ctx, opts, cycle)
+    opts.index_planned = any(n == "index" and a == "run" for n, a, _ in plan)
+    plan = decide(steps, ctx, opts, cycle)  # again: the listed commands depend on it
     if opts.dry_run:
         say(
             f"chores plan (cycle {'resumed' if opts.resume else 'new'}; nothing is run or written):"
@@ -925,7 +931,9 @@ def run_chores(
     run = {"id": run_id, "started": now_iso(), "argv": opts.argv, "results": {}}
     try:
         cycle.setdefault("steps", {})
+        cycle["finished"] = False  # stays so if this process dies: --resume continues it
         state["cycle"] = cycle
+        save_state(d, state)
         failed_here: list[str] = []
         stop = False
         for name, act, why in plan:
@@ -991,6 +999,7 @@ def run_chores(
                 failed_here.append(name)
                 if not opts.keep_going:
                     stop = True
+        cycle["finished"] = True
         run["ended"] = now_iso()
         state["runs"] = ([*state.get("runs", []), run])[-KEEP_RUNS:]
         save_state(d, state)
@@ -1011,7 +1020,7 @@ def run_chores(
 
 def _cycle_open(cycle: dict[str, Any]) -> bool:
     steps = cycle.get("steps", {})
-    return any(
+    return cycle.get("finished") is False or any(
         r.get("status") in ("failed", "partial", "blocked") for r in steps.values()
     )
 
@@ -1290,6 +1299,8 @@ def main(argv: list[str] | None = None) -> int:
     opts = build_parser().parse_args(av)
     opts.argv = av
     opts.workers = max(1, min(4, opts.workers))
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(line_buffering=True)  # a job log shows each step as it ends
     if opts.status:
         print(status_text(chores_dir()))
         return 0

@@ -41,7 +41,7 @@ from principia.litkit import snapshot_db
 from principia.credibility import title_notice
 
 SCHEMA_VERSION = "3"  # 3: records.cid (the record's own CURIE) and the xref table (#291); 2: body table detail=full (detail=column made bm25(body) 0 for every row, #296)
-SIGNALS_VERSION = "s5"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
+SIGNALS_VERSION = "s6"   # part of every source's srcsig: bump when signals()/quality()/record text change, so a build re-ingests
 W_TITLE, W_TEXT, W_STMT, W_TAGS = 3.0, 1.0, 1.5, 0.5
 W_BODY, BODY_CAP = 0.1, 8.0  # W_BODY was 0.5 while body bm25 was always 0 (#296); 0.1: neutral on eval v2, 0.5 hurt prior
 QW = 0.6
@@ -367,6 +367,8 @@ TIER_Q = {"A": 1.0, "B": 0.8, "C": 0.55, "D": 0.2}
 TRUST_Q = {"refereed": 0.7, "reviewed": 0.7, "lean-checked": 0.7, "internal": 0.6, "curated": 0.55,
            "lean-claimed": 0.55, "preprint": 0.45, "unreviewed": 0.4, "ai-written": 0.35}
 FLAG_PENALTY = 0.15
+NOMINAL_Q = 0.92  # quality factor for a paper at a 'nominal' venue (one that has published a refereed full-proof claim)
+NOMINAL_FLAG = "nominally peer-reviewed"  # a label, not a penalty: the claim is already tier D
 # a query naming Lean ("... Lean", "Lean statement that ...") asks for a formal artefact: declarations, Lean files
 # and Lean packages get this extra share, so a note or a paper card that merely mentions the same words does not outrank them
 # (0.3 -> 0.5, 19 Dec: erd's Barina 2025 library card, text score 20.2, outranked fc's collatz_conjecture_of_le_two_pow_71, 16.2,
@@ -480,11 +482,14 @@ def paper_signals(key, papers, prmax):
     return s
 
 
-def work_credibility(rec, s):
+def work_credibility(rec, s, nominal=None):
     """Source-independent credibility of a work record (ranking round 2, principia/credibility.py), folded into s:
     claims_full_proof from its own title/abstract (any tier, any source); for corpus papers a venue class ('repository':
     not refereed, whatever OpenAlex says; 'low-bar': a documented no-review publisher) and the tier recomputed from
-    both (D claims, A refereed at a real venue, B machine-checked, C the rest). papers.tsv's tier is kept as tier_build."""
+    both (D claims, A refereed at a real venue, B machine-checked, C the rest). papers.tsv's tier is kept as tier_build.
+    A refereed journal paper (venue class '') that claims a full proof gets nominal_review (red flag "nominally
+    peer-reviewed"); `nominal` ({nominal_key: record ids}, credibility.nominal_venues) marks the venue 'nominal' with the
+    evidence ids for the venue's other papers (a mild quality demotion, NOMINAL_Q; no tier change)."""
     from principia import credibility
     ex = rec.get("extra") or {}
     title = paper_title(rec)
@@ -498,6 +503,12 @@ def work_credibility(rec, s):
         if vc:
             s["venue"] = vc
         refereed = rec.get("trust") == "refereed" and vc == ""
+        nk = credibility.nominal_key(ex.get("doi") or "", credibility.venue_of(rec.get("title") or ""))
+        if refereed and nominal and nk in nominal:
+            s["venue"] = "nominal"
+            s["nominal_evidence"] = nominal[nk][:5]
+        if refereed and s["claims_full_proof"] and s.get("triage") != "claims-proof":
+            s["nominal_review"] = True
         s["tier_build"] = s["tier"]
         s["tier"] = "D" if s["claims_full_proof"] else "A" if refereed else "B" if s.get("machine_checked") else "C"
     return s
@@ -512,6 +523,8 @@ def red_flags(rec, s):
         f.append("retracted")
     if s.get("venue") == "low-bar":
         f.append("venue: low-bar publisher")
+    if s.get("nominal_review"):
+        f.append(NOMINAL_FLAG)
     if s.get("off_sense"):
         f.append("other sense: " + s["off_sense"])
     if s.get("triage") == "offtopic":
@@ -534,7 +547,9 @@ def quality(rec, s):
         q = TRUST_Q["internal"]  # our own notes and memos: neutral-plus, whatever their review state
     else:
         q = TRUST_Q.get((rec.get("trust") or "").split(" ")[0], 0.5)
-    q -= FLAG_PENALTY * len([x for x in s.get("red_flags", []) if not x.startswith(("other sense", "venue:"))])
+    q -= FLAG_PENALTY * len([x for x in s.get("red_flags", []) if not x.startswith(("other sense", "venue:", NOMINAL_FLAG))])
+    if s.get("venue") == "nominal" and not s.get("claims_full_proof"):
+        q *= NOMINAL_Q
     if s.get("triage") == "untriaged":
         q -= TRIAGE_PENALTY
     if s.get("off_sense"):
@@ -863,6 +878,22 @@ class Builder:
             self._triage = corpus_refresh.load_triage()
         return self._triage
 
+    def nominal_venues(self):
+        """Venues (DOI prefix + venue name) with a refereed full-proof claim in the corpus, with the claim ids."""
+        if getattr(self, "_nominal", None) is None:
+            from principia import corpus, credibility
+            rows = []
+            try:
+                with open(corpus.index_path(), encoding="utf-8") as f:
+                    for line in f:
+                        r = json.loads(line) if line.strip() else {}
+                        rows.append(("corpus:" + str(r.get("key")), r.get("citation"), r.get("abstract"),
+                                     (r.get("ids") or {}).get("doi") or "", r.get("refereed") == "y"))
+            except (OSError, ValueError) as e:
+                self.log(f"index: WARNING: nominal venues unavailable ({type(e).__name__}: {e})")
+            self._nominal = credibility.nominal_venues(rows)
+        return self._nominal
+
     def signals(self, rec):
         s = {}
         if rec["source"] == "corpus" and rec["kind"] == "work":
@@ -880,7 +911,7 @@ class Builder:
                 if t == "claims-proof":
                     s["claims_full_proof"] = True
         if rec["kind"] == "work":
-            work_credibility(rec, s)
+            work_credibility(rec, s, self.nominal_venues())
         ex = rec.get("extra") or {}
         if rec["source"] == "stacks" and rec["kind"] == "formal":
             s["review"] = ex.get("core_or_frontier")
@@ -2649,6 +2680,9 @@ def live_credibility(h, credibility):
             flags.append("venue: low-bar publisher")
         if (h.get("trust") or "") in ("", "refereed", "curated"):
             h["trust"] = "unreviewed" if vc == "low-bar" else "preprint"
+    elif (h.get("trust") or "") == "refereed" and h["signals"].get("claims_full_proof"):
+        h["signals"]["nominal_review"] = True
+        flags.append(NOMINAL_FLAG)
     if flags:
         h["red_flags"] = list(dict.fromkeys(flags))
 
@@ -2683,7 +2717,7 @@ def merge_live(q, local_hits, remote, path=None):
                 live_credibility(h, credibility)
             ts = ix.score_text(terms, h.get("title") or "", (h.get("abstract") or "") + " " + (h.get("snippet") or ""))
             qual = TRUST_Q.get((h.get("trust") or "").split(" ")[0], 0.5)
-            qual = max(0.0, qual - FLAG_PENALTY * len([x for x in h.get("red_flags") or [] if not x.startswith(("other sense", "venue:"))]))
+            qual = max(0.0, qual - FLAG_PENALTY * len([x for x in h.get("red_flags") or [] if not x.startswith(("other sense", "venue:", NOMINAL_FLAG))]))
             h["score"] = round(scale * ts * (1 + QW * (qual - 0.5)) * (CLAIM_W if h["signals"].get("claims_full_proof") else 1.0), 3)
             h["live"] = True
     finally:

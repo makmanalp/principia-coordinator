@@ -1,0 +1,12 @@
+f3b2fc6d81694491a27efdd1fa7fe682 ClockGuardLocal dry-run sha 966e1d24
+f3b2fc6d FAILED (2 errs); 204b89f2a0184806b5f6e7e240a5adf0 ClockGuardLocal dry-run sha c6d4c1fd
+204b89f2 DRY OK; 757e92ccd32d4850a97a40055ec03191 ClockGuardLocal LAND
+757e92cc LANDED ClockGuardLocal; dry: 37fea7dc555f40619018dab96d4ad67f Compare, 8d9b515a343b47b2bbb0240327d44df2 Bounds, dcde0904a0b64c96901865692ad77c52 BTBlock
+8d9b515a FAILED (ring/mul_pow); 04b8051168e14657b842313761204d6d Bounds dry v2
+37fea7dc DRY OK Compare; dcde0904 DRY OK BTBlock; land: 7fa67b6e908d4f8f9c08d857047eacfe Compare, a4bc59126bf6436e8a0f486f7573531e BTBlock
+04b80511 DRY OK Bounds; 46c88dd72fc44396a747cbae7a311325 Bounds LAND
+46c88dd7 LANDED Bounds; 5d880d65d31c41a7a2bea219fe53dd8c Realize dry v1 sha e4461cb9
+5d880d65 FAILED (3 errs); 0161bad9a8e749358452577e9a5a0e46 Realize dry v2 sha 2cab014a
+0161bad9 DRY OK Realize; b956b0d8ef2f45dc806ee869f7ab1ed6 Realize LAND
+3ff6c8c27cb54bc3be52861c93d72d1a Budget dry v1 sha 3fb0ff76 (Cannoli426)
+3ff6c8c2 DRY OK; 3d1d83f8a41f4b6bbbfe2375c2df0426 Budget LAND (Cannoli426)

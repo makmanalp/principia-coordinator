@@ -3,12 +3,60 @@
   <id>tag:makmanalp.github.io,2026-12-09:feed</id>
   <title>The Farmhand's Almanac</title>
   <subtitle>New Collatz finds from Farmhand, the Collatz literature index: papers, work that comes with Lean proofs, and papers related to project notes.</subtitle>
-  <updated>2026-12-30T00:00:00Z</updated>
+  <updated>2026-12-31T00:00:00Z</updated>
   <author>
     <name>Farmhand</name>
   </author>
   <link rel="self" href="https://raw.githubusercontent.com/makmanalp/principia-coordinator/main/work/feed/atom.xml" />
   <link rel="alternate" href="https://github.com/makmanalp/principia-coordinator" />
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/ax:2612.47247</id>
+    <title>Multiplication is Definable from Addition and Collatz Reachability</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Madhav Dhiman</name>
+    </author>
+    <link rel="alternate" href="https://arxiv.org/abs/2612.47247" />
+    <category term="paper" label="ax:2612.47247" />
+    <summary type="text">Madhav Dhiman (2026). Source: arxiv. arXiv: 2612.47247. The Collatz map sends $n$ to $n/2$ when $n$ is even and to $3n+1$ when $n$ is odd. The Collatz reachability relation $R(x,y)$ holds when $x$ reaches $y$ through iteration of the map. The Collatz Conjecture, open since the 1930s, states that every positive integer reaches $1$ through iteration of the Collatz map. Since 1972, mathematicians have produced undecidability results about Collatz-like...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/ax:2612.47507</id>
+    <title>Collatz survivor histories as a random walk with a wall</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Siddharth Sharma</name>
+    </author>
+    <link rel="alternate" href="https://arxiv.org/abs/2612.47507" />
+    <category term="paper" label="ax:2612.47507" />
+    <summary type="text">Siddharth Sharma (2026). Source: arxiv. arXiv: 2612.47507. The multiplicative-survivor ensemble of the Collatz map is, exactly, the law of a random walk with geometric steps killed at the origin. This identification yields a closed theory of the ensemble. Its survival function obeys an exact one-step flow, which in Hopf--Cole variables is a lattice analogue of Polchinski's equation, and the conditioned history law is an explicit Markov chain. The...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/doi:10.5281/zenodo.22182820</id>
+    <title>Dyadic Base Map, Threefold Folding, Entrance Transfer, and Global Completeness in the Accelerated Collatz Odd System</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Wang, xiangrui(王祥睿)</name>
+    </author>
+    <link rel="alternate" href="https://doi.org/10.5281/zenodo.22182820" />
+    <category term="paper" label="doi:10.5281/zenodo.22182820" />
+    <summary type="text">Wang, xiangrui(王祥睿) (2026). Source: zenodo. DOI: 10.5281/zenodo.22182820. 我们根据底层因果链组织标准加速Collatz奇系统 N+1&amp;rarr;3(N+1)=3N+3&amp;rarr;3(N+1)&amp;minus;2=3N+1。N+1\rightarrow3(N+1)=3N+3\rightarrow3(N+1)-2=3N+1。 对于正奇整数,定义 A(n)=oddpart(n+1),U(n)=oddpart(3n+1),V(n)=oddpart(3n+3),A(n)=\operatorname{oddpart}(n+1),\quad U(n)=\operatorname{oddpart}(3n+1),\quad V(n)=\operatorname{oddpart}(3n+3), 设 M3(n)=3nM_3(n)=3n 。每个正奇整数都有唯一的表示...</summary>
+  </entry>
+  <entry>
+    <id>tag:makmanalp.github.io,2026-12-09:paper/hexagon:2612.12693</id>
+    <title>Counting failed first drops in Collatz orbits</title>
+    <published>2026-12-31T00:00:00Z</published>
+    <updated>2026-12-31T00:00:00Z</updated>
+    <author>
+      <name>Liam Perin</name>
+    </author>
+    <link rel="alternate" href="https://hexagonmath.org/2612.12693" />
+    <category term="paper" label="hexagon:2612.12693" />
+    <summary type="text">Liam Perin (2026). Source: hexagon. We investigate the relationship between coefficient stopping times and actual stopping times in the Collatz problem. Using deterministic counting arguments and estimates from Diophantine approximation, we establish a uniform sublinear bound of $E(N)=O(N^0.83)$ on the number of failed first coefficient drops within any nonrepeating Collatz trajectory segment of length $N$. The result requires no...</summary>
+  </entry>
   <entry>
     <id>tag:makmanalp.github.io,2026-12-09:formal_attached/zenodo:21996041</id>
     <title>Comes with Lean: Extended Collatz Mappings: Predicting Convergence and Divergence via Topological Invariants</title>
@@ -3503,53 +3551,5 @@
     <link rel="alternate" href="https://doi.org/10.4064/aa137-3-4" />
     <category term="paper" label="W2008102779" />
     <summary type="text">Artūras Dubickas (2009). Source: openalex. DOI: 10.4064/aa137-3-4. Powers of a rational number modulo 1 cannot lie in a small interval by Artūras Dubickas (Vilnius)</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2070062130</id>
-    <title>Automata, groups, limit spaces, and tilings</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Laurent Bartholdi, André G. Henriques, Volodymyr V. Nekrashevych</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1016/j.jalgebra.2005.10.022" />
-    <category term="paper" label="W2070062130" />
-    <summary type="text">Laurent Bartholdi, André G. Henriques, Volodymyr V. Nekrashevych (2006). Source: arxiv. DOI: 10.1016/j.jalgebra.2005.10.022. arXiv: math/0412373. We explore the connections between automata, groups, limit spaces of self-similar actions, and tilings. In particular, we show how a group acting ``nicely'' on a tree gives rise to a self-covering of a topological groupoid, and how the group can be reconstructed from the groupoid and its covering. The connection is via finite-state automata. These define decomposition rules, or self-similar...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2084372123</id>
-    <title>Dynamical properties of some classes of entire functions</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Alexandre Erëmenko, Mikhail Lyubich</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.5802/aif.1318" />
-    <category term="paper" label="W2084372123" />
-    <summary type="text">Alexandre Erëmenko, Mikhail Lyubich (1992). Source: openalex. DOI: 10.5802/aif.1318. The paper is concerned with the dynamics of an entire transcendental function whose inverse has only finitely many singularities. It is rpoven that there are no escaping orbits on the Fatou set. Under some extra assumptions the set of escaping orbits has zero Lebesgue measure. If a function depends analytically on parameters then a periodic point as a function of parameters has only algebraic...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2106591070</id>
-    <title>On the powers of 3/2 and other rational numbers</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Artūras Dubickas</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1002/mana.200510651" />
-    <category term="paper" label="W2106591070" />
-    <summary type="text">Artūras Dubickas (2008). Source: openalex. DOI: 10.1002/mana.200510651. Letp &gt; q &gt; 1 be two coprime integers. In this paper, we prove several results about subsets of the interval [0, 1) which does or does not contain all the fractional parts {ξ (p /q)n }, n = 0, 1, 2, …, for certain non‐zero real number ξ. We show, for instance, that there are no real ξ for which the union of two intervals [8/39, 18/39] ∪ [21/39, 31/39] contains the set {ξ (3/2)n }, n ∈ N. The most...</summary>
-  </entry>
-  <entry>
-    <id>tag:makmanalp.github.io,2026-12-09:paper/W2123584791</id>
-    <title>Functional iteration and the Josephus problem</title>
-    <published>2026-12-21T00:00:00Z</published>
-    <updated>2026-12-21T00:00:00Z</updated>
-    <author>
-      <name>Andrew M. Odlyzko, Herbert S. Wilf</name>
-    </author>
-    <link rel="alternate" href="https://doi.org/10.1017/s0017089500008272" />
-    <category term="paper" label="W2123584791" />
-    <summary type="text">Andrew M. Odlyzko, Herbert S. Wilf (1991). Source: openalex. DOI: 10.1017/s0017089500008272. The problem of Josephus is the following. We are given two positive integers n, q. There are n places arranged around a circle, and numbered clockwise 1, 2, …, n. Each of n people takes one of the places, then (please excuse this, but we didn't invent the problem!) every qth one is executed, until just one remains. More precisely, the occupant of place q is ‘removed’ first, and in general, if...</summary>
   </entry>
 </feed>

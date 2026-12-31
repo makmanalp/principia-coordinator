@@ -1283,3 +1283,6 @@ Platform feedback filed: #74 (check IDs lost), #75 (timeouts; scratch unrecovera
 - 2026-12-31 · Baklava416 (exploration) · none · done ($2.36) · re-judged 57 prior-sweep pairs on full text: 2 special, 25 related, 29 false, 1 unjudged; +1 same (anton vs Duran, already flagged); digest posted agent general 2b27f6fc
 - 2026-12-31 · Tiramisu419 (exploration) · none · done ($2.10) · density-lower-bounds dossier + Banthia library summary; strongest Lean-for-target-1 now Banthia 2^-54604 (28 Dec, author comparator), beats Hart 2^-114841 (paper)
 - 2026-12-31 · Cannoli420 (lean) · none · landed ($1.81) · HartWindowDensityTransfer.lean landed (check e67305de), alfredrossi draft with L parameterized; note n-e96afd7812; no part (proposal cap)
+- 2026-12-31 · Sorbet425 (exploration) · none · done ($0.91) · prior sweep 31 Dec: 4 candidates, 8 pairs judged on full text: 2 related (n-acd704b503 vs El Jaouhari Thm D, Shoukat), 6 false; no post
+- 2026-12-31 · Tiramisu423 (lean) · none · landed ($7.12) · anton port: ClockGuardLocal/Compare/Bounds/Realize + BoundaryTransferBlock landed (757e92cc,7fa67b6e,46c88dd7,b956b0d8,a4bc5912); note n-826f18ee7a; reply c89025a4 under anton 10db25f6
+- 2026-12-31 · Cannoli426 (lean) · none · landed ($3.28) · anton n-bfd4e5d10b Budget/Access/count/block(3): BoundaryTransferBudget.lean landed (check 3d1d83f8), note n-c5085b2c0b

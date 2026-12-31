@@ -266,3 +266,24 @@ def test_refresh_summary_carries_the_slow_line(root, tmp_path, monkeypatch):  # 
     monkeypatch.setattr(cr, "slow_steps", lambda *a, **k: ["slow: unified 61 s (median of last 7 runs 30 s)"])
     s = cr.refresh(root, today="2026-12-17", run=fake(), tmp_base=str(tmp_path), free_gb=lambda: 5.0)
     assert s["slow"] and s["summary"].endswith("slow: unified 61 s (median of last 7 runs 30 s)")
+
+
+def test_no_index_defers_the_index_readers_to_after_index(root, tmp_path, capsys):
+    """31 Dec: the chores index step built the index a second time. `--no-index` leaves it (and what reads it) to the
+    caller; `--after-index` then runs those steps with the run's new keys."""
+    calls: list[list[str]] = []
+    s = cr.refresh(root, today="2026-12-17", free_gb=lambda: 50, tmp_base=str(tmp_path), no_index=True,
+                   run=lambda cmd, cwd, timeout=0: (calls.append([str(x) for x in cmd]), fake()(cmd, cwd, timeout))[1])
+    assert not s["failed"]
+    assert not any("index" in c and "--build" in c for c in calls)
+    assert not set(s["steps"]) & {"unified", "history", "prior_digest", "feed"}
+    pending = json.loads(cr.deferred_path(root).read_text())
+    assert pending["date"] == "2026-12-17" and len(pending["new_keys"]) == 1
+    cr.defer_after_index(root, "2026-12-18", ["another"], False)  # a second run before the index was built
+    assert json.loads(cr.deferred_path(root).read_text())["new_keys"] == [*pending["new_keys"], "another"]
+    capsys.readouterr()
+    assert cr.after_index(root) == 0
+    out = capsys.readouterr().out
+    assert all(f"[{n}]" in out for n in ("history", "prior_digest", "rediscovery", "lts_watch", "tagged", "feed"))
+    assert not cr.deferred_path(root).exists()
+    assert cr.after_index(root) == 0 and "nothing deferred" in capsys.readouterr().out

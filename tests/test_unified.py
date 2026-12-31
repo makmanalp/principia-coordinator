@@ -938,3 +938,49 @@ def test_papers_failure_is_logged(tmp_path, monkeypatch):
     assert b.papers()[0] == {}
     assert any("corpus.papers() failed" in m and "bad index" in m for m in msgs) and b.warnings == ["corpus signals"]
     b.close()
+
+
+# ---------------------------------------------------------------------- nominal peer review (backlog 610)
+def test_nominal_label_and_venue_demotion(tmp_path, monkeypatch):
+    """A journal claim is labelled; the venue's sound paper is only mildly demoted, never below an equal peer, and the
+    evidence ids stay on it. Bruckman's retraction notice is a flag too."""
+    from principia import credibility
+
+    p = tmp_path / "n.sqlite"
+    rows = {k: _row(cbo=5) for k in ("G1", "G2", "P1", "R1")}
+    monkeypatch.setattr(U.Builder, "papers", lambda self: (rows, 1.0))
+    claim = "A. Getachew (2025) Proof of the Collatz Conjecture. Research in Mathematics"
+    sound = "B. Sound (2025) Stopping times of the Collatz map. Research in Mathematics"
+    peer = "C. Peer (2025) Stopping times of the Collatz map. Journal of Number Theory"
+    doi = "10.1080/27684830.2025.2542052"
+    table = credibility.nominal_venues([("corpus:G1", claim, "", doi, True), ("corpus:G2", sound, "", "10.1080/27684830.1", True),
+                                        ("corpus:P1", peer, "", "10.1016/j.jnt.1", True)])
+    assert list(table) == ["10.1080|research in mathematics"] and table["10.1080|research in mathematics"] == ["corpus:G1"]
+    monkeypatch.setattr(U.Builder, "nominal_venues", lambda self: table)
+    b = U.Builder(p, log=lambda m: None)
+    for nid, cit, d in (("G1", claim, doi), ("G2", sound, "10.1080/27684830.1"), ("P1", peer, "10.1016/j.jnt.1")):
+        b.insert(_paper(nid, cit, "", doi=d, extra={"doi": d}))
+    b.insert(_paper("R1", "Paul S. Bruckman (2008) Retracted: A proof of the Collatz conjecture. Int J Math Ed", date="2008"))
+    b.regroup()
+    b.close()
+    ix = U.Index(p)
+    g, s, q, r = (_get(ix, f"corpus:{k}") for k in ("G1", "G2", "P1", "R1"))
+    assert "nominally peer-reviewed" in g["red_flags"] and g["signals"]["nominal_review"] and g["signals"]["tier"] == "D"
+    assert "nominally peer-reviewed" not in s["red_flags"] and s["signals"]["venue"] == "nominal"
+    assert s["signals"]["nominal_evidence"] == ["corpus:G1"] and s["signals"]["tier"] == "A"
+    assert s["quality"] < q["quality"] and s["quality"] > 0.9 * q["quality"] - 1e-6  # mild: no tier change, no cap
+    assert "retracted" in r["red_flags"] and r["signals"]["retracted"]
+    ix.close()
+
+
+def test_retraction_prefixes():
+    for t in ("RETRACTED ARTICLE: A proof of the Collatz conjecture", "Retracted: A proof of the Collatz conjecture"):
+        assert U.title_notice(t) == ("A proof of the Collatz conjecture", "retracted")
+
+
+def test_nominal_not_for_repository_or_low_bar():
+    from principia import credibility
+
+    t = credibility.nominal_venues([("a", "X (2024) Proof of the Collatz Conjecture. Zenodo", "", "10.5281/z.1", True),
+                                    ("b", "X (2024) Proof of the Collatz Conjecture. Advances in Pure Mathematics", "", "10.4236/a", True)])
+    assert t == {}

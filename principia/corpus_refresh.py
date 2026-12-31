@@ -542,12 +542,13 @@ def slow_steps(log_dir: Path, steps: dict, light: bool, run_id: str) -> list[str
 
 
 def refresh(root, today=None, since=None, dry_run=False, run=default_run, free_gb=None, keep_stage=False, tmp_base=None, sources=None,
-            fringe=False, fringe_get=None, hop=True, light=False, now=None, lock_wait=None, zenodo_get=None):
+            fringe=False, fringe_get=None, hop=True, light=False, now=None, lock_wait=None, zenodo_get=None, no_index=False):
     """Run the nightly refresh, or with `light` the in-between one. Returns the summary dict (also written to
     log/corpus_refresh/<today>.json, a light run to <today>-light-<HHMM>.json). One run at a time."""
     root = Path(root)
     kw = dict(today=today, since=since, dry_run=dry_run, run=run, free_gb=free_gb, keep_stage=keep_stage, tmp_base=tmp_base,
-              sources=sources, fringe=fringe, fringe_get=fringe_get, hop=hop, light=light, now=now, zenodo_get=zenodo_get)
+              sources=sources, fringe=fringe, fringe_get=fringe_get, hop=hop, light=light, now=now, zenodo_get=zenodo_get,
+              no_index=no_index)
     if light:
         kw.update(sources=sources or LIGHT_SOURCES, fringe=False)  # the hop is cheap (0-31 s, +0..13 nodes a night): kept
     low = (free_gb() if free_gb else shutil.disk_usage(root).free / 1e9) < MIN_FREE_GB
@@ -572,7 +573,7 @@ def lock_path(root):
 
 
 def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, sources, fringe, fringe_get, hop, light, now,
-             zenodo_get):
+             zenodo_get, no_index=False):
     today = today or datetime.date.today().isoformat()
     free = free_gb() if free_gb else shutil.disk_usage(root).free / 1e9
     summary = {"date": today, "light": light, "dry_run": dry_run, "free_gb": round(free, 2), "steps": {}, "stats": {}}
@@ -667,15 +668,21 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
                       ("lts_watch", s_lts_watch), ("tagged", s_tagged), ("fringe_review", s_fringe_review))
         if light:
             after, on_unified = (("fts", s_fts), ("unified", s_unified)), (("prior_digest", s_prior_digest),)
+        if no_index:  # the caller builds the unified index itself, then runs `--after-index`
+            after = tuple(x for x in after if x[0] != "unified")
         if "index" in okset and "public" in okset:
             built = False
             for name, fn in after:
                 built = step(ctx, name, fn, hard=False)
-            if built:  # unified is last
+            if built and not no_index:  # unified is last
                 for name, fn in on_unified:
                     step(ctx, name, fn, hard=False)
             step(ctx, "zenodo_lean", s_zenodo_lean, hard=False)
-            step(ctx, "feed", s_feed, hard=False)  # after the digest and the Lean names it reports
+            if no_index:
+                defer_after_index(root, today, ctx.new_keys, light)
+                print("[unified] deferred (--no-index): the digests and the feed run with --after-index")
+            else:
+                step(ctx, "feed", s_feed, hard=False)  # after the digest and the Lean names it reports
         else:
             for n, _ in (*after, *on_unified, ("zenodo_lean", None), ("feed", None)):
                 ctx.res[n] = {"status": "skipped", "line": "index/public not installed"}
@@ -712,6 +719,48 @@ def _refresh(root, today, since, dry_run, run, free_gb, keep_stage, tmp_base, so
     return summary
 
 
+def deferred_path(root: Path) -> Path:
+    return Path(root) / "log" / "corpus_refresh" / "deferred.json"
+
+
+def _load_deferred(root: Path) -> dict | None:
+    try:
+        return json.loads(deferred_path(root).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def defer_after_index(root: Path, today: str, new_keys: list, light: bool) -> None:
+    """Remember what the post-index steps need; keys of an earlier run that never got its --after-index are kept."""
+    old = _load_deferred(root) or {}
+    keys = list(dict.fromkeys([*old.get("new_keys", []), *new_keys]))
+    deferred_path(root).parent.mkdir(parents=True, exist_ok=True)
+    fileio.atomic_write(deferred_path(root), json.dumps({"date": today, "new_keys": keys, "light": light and old.get("light", True)}))
+
+
+def after_index(root: Path, lock_wait: float | None = None) -> int:
+    """The steps a `--no-index` refresh left out, now that the unified index is built. Soft: a failing one only warns."""
+    root = Path(root)
+    if _load_deferred(root) is None:
+        print("after-index: nothing deferred")
+        return 0
+    with fileio.locked(lock_path(root), timeout=LOCK_WAIT_S if lock_wait is None else lock_wait):
+        d = _load_deferred(root)
+        if d is None:
+            return 0
+        light = bool(d.get("light"))
+        ctx = Ctx(root, root, d["date"], None, default_run, None)
+        ctx.new_keys, ctx.light = list(d.get("new_keys", [])), light
+        steps = [("history", s_history), ("prior_digest", s_prior_digest), ("rediscovery", s_rediscovery),
+                 ("lts_watch", s_lts_watch), ("tagged", s_tagged), ("fringe_review", s_fringe_review)]
+        if light:
+            steps = [("prior_digest", s_prior_digest)]
+        for name, fn in [*steps, ("feed", s_feed)]:
+            step(ctx, name, fn, hard=False)
+        deferred_path(root).unlink(missing_ok=True)
+    return 0
+
+
 def fringe_dry_run(cdir, get=None):
     """Sizes of the core fringe from the cache only (no network): what the step would admit, and what it cannot judge yet."""
     from principia import fringe
@@ -733,12 +782,16 @@ def refresh_main(argv):
     ap.add_argument("--keep-stage", action="store_true", help="keep the staging dir (debug)")
     ap.add_argument("--no-hop", action="store_true", help="skip the citation hop (backfilling one source)")
     ap.add_argument("--fringe", action="store_true", help="also run the core-fringe step (#260; off by default)")
+    ap.add_argument("--no-index", action="store_true", help="skip the unified index build and the steps that read it (chores)")
+    ap.add_argument("--after-index", action="store_true", help="only run the steps a --no-index run left out")
     a = ap.parse_args(argv)
     root = paths.data_root()
     if not (Path(root) / "work" / "corpus" / "snow.json").is_file():
         root = paths.ROOT
+    if a.after_index:
+        return after_index(Path(root))
     s = refresh(root, since=a.since, dry_run=a.dry_run, keep_stage=a.keep_stage, sources=a.sources, fringe=a.fringe, hop=not a.no_hop,
-                light=a.light)
+                light=a.light, no_index=a.no_index)
     return 1 if s.get("refused") or s.get("failed") else 0
 
 

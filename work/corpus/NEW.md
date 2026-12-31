@@ -1,9 +1,17 @@
 # New in the corpus, by week
 
-Generated 2026-12-30 by `work/corpus/new_digest.py` (3166 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
+Generated 2026-12-31 by `work/corpus/new_digest.py` (3170 papers; no LLM). Dates are when we first saw the paper, not publication dates. Gist = first sentence of the paper's own abstract. Tier: refereed / preprint + machine-checked artifacts / preprint / claims full proof or disproof (a labelled claim, not a verdict). **core** = cites or is cited by a seed paper in graph.tsv. Most 2026 deposits are unrefereed.
 
-## Week of 2026-12-28 (140 papers; 5 more without a Collatz-type term in title or abstract not listed)
+## Week of 2026-12-28 (144 papers; 5 more without a Collatz-type term in title or abstract not listed)
 
+- **Collatz survivor histories as a random walk with a wall** — Siddharth Sharma (2026), added 2026-12-31. [https://arxiv.org/abs/2612.47507](https://arxiv.org/abs/2612.47507)  *preprint + machine-checked artifacts*
+  The multiplicative-survivor ensemble of the Collatz map is, exactly, the law of a random walk with geometric steps killed at the origin.
+- **(2026) Dyadic Base Map, Threefold Folding, Entrance Transfer, and Global Completeness in the Accelerated Collatz Odd System** — Wang, xiangrui(王祥睿) (2026), added 2026-12-31. [https://doi.org/10.5281/zenodo.22182820](https://doi.org/10.5281/zenodo.22182820)  *preprint*
+  我们根据底层因果链组织标准加速Collatz奇系统 N+1&rarr;3(N+1)=3N+3&rarr;3(N+1)&minus;2=3N+1。N+1\rightarrow3(N+1)=3N+3\rightarrow3(N+1)-2=3N+1。 对于正奇整数,定义…
+- **Counting failed first drops in Collatz orbits** — Liam Perin (2026), added 2026-12-31. [https://hexagonmath.org/2612.12693](https://hexagonmath.org/2612.12693)  *preprint*
+  We investigate the relationship between coefficient stopping times and actual stopping times in the Collatz problem.
+- **Multiplication is Definable from Addition and Collatz Reachability** — Madhav Dhiman (2026), added 2026-12-31. [https://arxiv.org/abs/2612.47247](https://arxiv.org/abs/2612.47247)  *preprint*
+  The Collatz map sends $n$ to $n/2$ when $n$ is even and to $3n+1$ when $n$ is odd.
 - **CYCLIC GROUP PRESENTATIONS AND PERIODIC CORE AUTOMORPHISMS OF THE MODULAR COLLATZ MAP** — Esamaldeen Mohamed (2026), added 2026-12-30. [https://doi.org/10.65405/2gw5vc30](https://doi.org/10.65405/2gw5vc30)  *refereed*
   In this paper, we investigate the algebraic and combinatorial group-theoretic structures arising from the restriction of the Collatz map to finite rings of odd integers.
 - **Quantitative Constructivization of Pruned Inverse-Tree Collision Bounds, Proof-Mining Barriers, and Finitary Metastability in Lean 4** — Wangchaohong Ke (2026), added 2026-12-30. [https://doi.org/10.5281/zenodo.25604082](https://doi.org/10.5281/zenodo.25604082)  *preprint + machine-checked artifacts*
@@ -791,16 +799,11 @@ Generated 2026-12-30 by `work/corpus/new_digest.py` (3166 papers; no LLM). Dates
 
 ## New GitHub repos
 
-Polled 2026-12-30 (since 2026-12-29); top 10 of 71 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted.
+Polled 2026-12-31 (since 2026-12-30); top 5 of 5 by a noise score (Lean files, paper links, README length, stars). Mostly noise; unvetted.
 
-- [LeanPool/lean-pool](https://github.com/LeanPool/lean-pool) score 99.0, *166, Lean, Apache-2.0, pushed 2026-12-30, 200+ Lean files, README 7596 chars, links doi:10.5281/zenodo.20513444, doi:10.48550/arxiv.2609.25199
-- [mathdiscoveries/the-ouroboros-conjecture](https://github.com/mathdiscoveries/the-ouroboros-conjecture) score 86.8, *2, Lean, Apache-2.0, pushed 2026-12-30, 130 Lean files, README 19919 chars, links doi:10.4064/aa-30-3-241-252, doi:10.4064/aa-43-2-167-175
-- [IgnatiusPang/collatz-lean4-draft-manuscripts](https://github.com/IgnatiusPang/collatz-lean4-draft-manuscripts) score 85.0, *1, Lean, NOASSERTION, pushed 2026-12-30, 200+ Lean files, README 11732 chars, links doi:10.5281/zenodo.24750297, doi:10.5281/zenodo.24750298
-- [gengyoubo/collatzresearch](https://github.com/gengyoubo/collatzresearch) score 85.0, *1, Lean, none, pushed 2026-12-30, 128 Lean files, README 41604 chars, links doi:10.5281/zenodo.23498095）：, doi:10.1016/j.disc.2025.114812
-- [google-deepmind/formal-conjectures](https://github.com/google-deepmind/formal-conjectures) score 83.0, *1592, Lean, Apache-2.0, pushed 2026-12-30, 200+ Lean files, README 7410 chars, links arxiv:2605.13171
-- [andrewcbeale-crypto/Beale-Collatz-Lean4-Formalization](https://github.com/andrewcbeale-crypto/Beale-Collatz-Lean4-Formalization) score 82.0, *0, Lean, none, pushed 2026-12-30, 85 Lean files, README 7642 chars, links doi:10.5281/zenodo.25213358, doi:10.5281/zenodo.25361111
-- [dnakhoa/collatz-walls](https://github.com/dnakhoa/collatz-walls) score 82.0, *0, Python, MIT, pushed 2026-12-30, 56 Lean files, README 9574 chars, links doi:10.5281/zenodo.25673642, doi:10.5281/zenodo.25523699
-- [hadamrd/collatzAI](https://github.com/hadamrd/collatzAI) score 82.0, *0, Python, none, pushed 2026-12-30, 135 Lean files, README 11588 chars, links arxiv:1608.03600, arxiv:1203.0758
-- [mathdiscoveries/brownian-first-passage-for-collatz-type-maps](https://github.com/mathdiscoveries/brownian-first-passage-for-collatz-type-maps) score 82.0, *0, Lean, Apache-2.0, pushed 2026-12-30, 200+ Lean files, README 41631 chars, links doi:10.1017/9781108231596, doi:10.1070/im2000v064n06abeh000314
-- [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-30, 200+ Lean files, README 39382 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25399583
+- [smangano/numlogic](https://github.com/smangano/numlogic) score 82.0, *0, Lean, CC-BY-4.0, pushed 2026-12-31, 200+ Lean files, README 39787 chars, links doi:10.5281/zenodo.25330077, doi:10.5281/zenodo.25793070
+- [JosephJonathanFernandes/high-performance-collatz-analyzer](https://github.com/JosephJonathanFernandes/high-performance-collatz-analyzer) score 29.0, *1, C++, MIT, pushed 2026-12-31, 0 Lean files, README 14537 chars, links doi:10.5281/zenodo.25160627
+- [brujack/math](https://github.com/brujack/math) score 22.8, *2, Python, MIT, pushed 2026-12-31, 0 Lean files, README 65448 chars
+- [Math-Engine/Find-Collatz-Conjecture-Counterexamples-from-2-to-the-68th-power](https://github.com/Math-Engine/Find-Collatz-Conjecture-Counterexamples-from-2-to-the-68th-power) score 9.2, *0, JavaScript, none, pushed 2026-12-31, 0 Lean files, README 616 chars
+- [Math-Engine/Finding-Collatz-Conjectural-Counterexamples](https://github.com/Math-Engine/Finding-Collatz-Conjectural-Counterexamples) score 8.9, *0, JavaScript, none, pushed 2026-12-31, 0 Lean files, README 442 chars
 

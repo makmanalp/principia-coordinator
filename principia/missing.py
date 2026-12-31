@@ -217,8 +217,10 @@ def _load_records(
     """Corpus records without full text -> candidates keyed by their own id; plus id -> record map and surname-year map."""
     cands: dict[str, Cand] = {}
     idmap: dict[str, str] = {}  # canonical id -> record id (any source)
+    # our own stubs are not a record we hold: counting them would drop every listed paper on the next run
     for sch, val, rid in db.execute(
-        "SELECT scheme, value, rid FROM idmap WHERE scheme IN ('doi','arxiv','zenodo','openalex')"
+        "SELECT scheme, value, rid FROM idmap WHERE scheme IN ('doi','arxiv','zenodo','openalex') AND rid NOT LIKE ?",
+        (f"{STUB_SOURCE}:%",),
     ):
         k = canon(f"{sch}:{val}")
         if k:
@@ -312,6 +314,7 @@ def collect(src: Sources) -> list[Cand]:
             "SELECT src, dst FROM links WHERE rel='mentions' AND src LIKE 'notes:%'"
         ):
             nid = s.split(":", 1)[1]
+            dst = dst.removeprefix(f"{STUB_SOURCE}:")  # the last build linked the note to our stub
             t: Cand | None = None
             if dst in rid_cand:
                 t = rid_cand[dst]

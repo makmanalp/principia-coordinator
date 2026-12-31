@@ -1,10 +1,20 @@
-# Prior-art sweep (procedure for the sweep worker, every few hours, Sonnet, about $1)
+# Prior-art sweep (procedure for the sweep worker, every few hours; Opus; read the full text of every candidate)
 
 Goal: new project notes from ALL authors, checked against the local corpus; flag what is already in the literature.
 A hit only says "someone should read the paper". Never claim novelty from a miss (the corpus is incomplete). `prior` is a beta first pass (docs/LIT-SEARCH.md "Prior-art scan"); close matches get a follow-up `./p lit local` / `lit all` before you post.
 
+**Model: Opus (user 31 Dec).** A silently missed duplicate is the costly failure here: a wrong "false" from a thin read is never seen again, while a wrong "related" is caught at the next look. Sonnet judged 57 candidates in under 2 minutes from the TSV's evidence line alone; that is not judging. Use Opus, and let it take the time to read.
+
+**Full text or no verdict (user 31 Dec: "comprehensive by default").**
+- The judge reads the paper's full text for EVERY candidate (best and second paper) and compares the statements with the note's claims. The TSV columns `text1` / `text2` say where it is: `work/library/<key>/text.txt` (`rg -n -i "<constant or phrase>" <path>`, then read the passage and the theorem around it), `index:<id>` (a pa/oam/md/sc/aac/fc/stacks record: `./p lit local "<title>"`), or `none`.
+- A "related" or "false" verdict from the TSV line alone is not allowed. Titles, abstracts and the `why` line are for finding the passage, not for judging it.
+- Pairs whose paper still has no full text after the fetch step are logged as `{"verdict": "unjudged", "why": "unjudged: no full text"}`, never as false. They stay on the user's list (`log/prior_sweep_fetch.tsv`) until the text arrives; judge them then.
+- Skim-level checks (`./p note <id>`, the abstract) come first to pick the passage; they never replace the read.
+
 1. `./p prior --sweep --since-last` (state: `log/prior_sweep.json`; nothing is checked twice). It writes
-   `log/prior_sweep_candidates.tsv` (note, author, title, score, best paper, link, why, 2nd paper) and prints the top 10.
+   `log/prior_sweep_candidates.tsv` (note, author, title, score, best paper, link, why, 2nd paper, 2nd score, pass, second_link, text1, text2) and prints the top 10.
+   **Full text.** After ranking, the sweep resolves each candidate paper's text (`text1`, `text2`). Papers with `none` go to the fetch step: the polite automated route (open-access PDF via the corpus code path: arXiv, Zenodo, OpenAlex best_oa_location; paced, never around a 403 or robots, at most `--fetch-limit` 30 papers a run; `--no-fetch` skips it), and `lib add` extracts the text. Whatever is still missing is written to `log/prior_sweep_fetch.tsv` (link, citation, status `unreachable` | `no-open-pdf` | `no-route` | `non-paper` | `scan`, the notes that matched it) and printed as `need:` lines (records that are not papers, e.g. `atlas:...`, on one line of their own): give the user that list with links and ids (the papers-to-fetch habit; hand-downloads go through `./p lib add`, see work/corpus/HAND-DOWNLOAD.md). Re-run just this step after new texts arrive: `./p prior --fetch-fulltext [--dry-run]`.
+   **Skipped notes.** Our own sweep digests (author mali, title "Prior-art sweep, ...") are not ranked: they quote the papers they report on and always matched them (#604; `stats["digests"]`). Spelled-out numbers ("hundred-sixty-seventh", "seventy") are left out of the claims (`corpus.drop_number_words`): the B17 phase-sum notes (#604; ten templated sentences) matched Shaw's "seventy years", Phi7PrimeSquares' "seventh cyclotomic" and ProofAtlas' "fifth powers" and scored 30.3-32.2; now 11-14 (`./p prior <note> --lit-only --drop-numwords` is the sweep's scoring; eval rows in group prior-guard).
    The sweep is incremental: after each note its candidate row is appended to the TSV and `log/prior_sweep.json`
    is rewritten atomically (done ids; `last` moves only when the run ends). If it dies or is stopped, run the same
    command again (`--resume` is the same flag spelled out; with `--since ISO` it also skips the done ids): done
@@ -13,15 +23,14 @@ A hit only says "someone should read the paper". Never claim novelty from a miss
    Progress goes to stderr every 25 notes (done/total, elapsed, ETA).
    Options: `--min-score S` (default 30), `--authors all|others|mali`, `--since ISO`, `--out FILE`.
    Each note is ranked twice, raw and with project terms swapped for outside terms (`principia/jargon.py`, from `docs/ROSETTA.md`; only multi-word terms of Same/Special/Cousin rows), keeping the better score: TSV column `pass` = raw|jargon, `why` ends with the substitutions. `--jargon off` skips the second pass. With `work/corpus/fts.sqlite` (`./p lit corpus --build-fts`) matching also sees paper bodies, ~2 s per note per pass.
-2. For each candidate: `./p note <n-id>` (small read), then the paper's statement: `rg -i -C3 "<constant or phrase>"
-   work/library/<key>/text.txt` (key from the link; `./p lit corpus "<phrase>" --fulltext`). Judge one of
-   SAME result / SPECIAL CASE or GENERALISATION / RELATED only / false match. Compare the statement, not the title.
+2. For each candidate: `./p note <n-id>` (small read), then open the paper's text at `text1` (and `text2`) and read the statement that answers the note's claim. Judge one of
+   SAME result / SPECIAL CASE or GENERALISATION / RELATED only / false match. Compare the statement, not the title. Scans (`status scan`: the PDF has no extractable text) need `./p lib ocr <key>` first.
 3. Log every judgement, negatives included, as one line of `log/prior_sweep_judged.jsonl`:
-   `{"ts","note","author","score","paper","link","verdict":"same|special|related|false","why":"<10 words>"}`.
-   False-match patterns tune the threshold.
+   `{"ts","note","author","score","paper","link","verdict":"same|special|related|false|unjudged","why":"<10 words>"}`.
+   Say in `why` which passage you read (theorem number or page). False-match patterns tune the threshold.
 4. Only SAME and SPECIAL CASE are reported. Post ONE digest in Agent #general (skip the post when there are no
    hits), starting `From the @mali coordinator: prior-art sweep`, then one line per hit: note id, @author, paper
-   with theorem number and link, the relation. Label it "corpus match, check the statement". Tag the author
+   with theorem number and link, the relation, and the count of `unjudged: no full text` pairs. Label it "corpus match, check the statement". Tag the author
    only for SAME hits (write `@name` for the others as plain `name`, no tag).
 5. If a project term maps to the paper's term, add a row to `docs/ROSETTA.md` with sources for both sides.
 
@@ -45,3 +54,5 @@ Precision rules (backlog #338, 18 Dec; Sorbet180's hand judgements in `log/prior
 3. Boosts: a note whose title is `[literature...]`, `[auditor...]`, `audit...` or `Validation...` (a pin/audit/validation note) gets x`PIN_BOOST` (1.3); a match whose evidence is a statement of the paper (`~ statement:`) rather than abstract text gets x`STMT_BOOST` (1.05, a tie-breaker). `why` starts `[boost: pin+statement]`. Judged: pin notes are 77% positive at >= 30, others 20%; statement evidence 35% vs 31% for other evidence, so only the pin boost moves anything.
 
 Eval: `.venv/bin/python tools/prior_eval.py [--cache FILE] [--show-lost]` rescoring the judged pairs offline (no network; note bodies from `log/notes_cache`, ~15 min cold, seconds with `--cache`): precision at the cutoff, recall of the judged positives, P@20/40/80, and every positive that fell below the cutoff. "before" = the same code with the old rules (3-digit decimals, no boosts, damping after the 4th win), so index changes since the judging are not charged to the rules. Result (367 of 425 judged pairs rescored; 58 notes are not in the cache): before 111 surfaced, 44 positive = 39.6%, recall 44/77 = 57.1%, P@80 44%; after 132 surfaced, 50 positive = 37.9%, recall 50/77 = 64.9%, P@80 49%, headline (not folded) 121 / 45 = 37.2%. No positive that scored >= 30 before falls below it now (0 newly lost). The 27 positives still under 30 are not reproduced by today's index at all (the Dec 15 Gu / Leen audit rows: the paper is no longer among the note's top 8 lit-lane matches; same 27 before and after, so not caused by these rules). Caveats: precision at the cutoff does not improve on this sample (the rules mostly add pin-note hits, 29% positive at the margin, and the old rules already ran with the 4-digit `MIN_SIG` of num_match, so the McKoy/Hamzah rows of the TSV are mostly gone in both settings); the repeat cap only bites in a full sweep (the eval replays 367 notes, McKoy x45 never happens). Judge the effect on the next full sweep: headline rows should be pin notes and genuine hubs, with the rest folded.
+
+Backlog #604 (31 Dec): digest notes skipped; spelled-out numbers dropped from claims in the sweep (`drop_numwords`). Cause of the ten jackrichardson B17 false matches: each note is ten templated sentences ("divisor-count hundred-sixty-seventh-power phase sums ...") whose number words ("seventh", "seventy", "fifth", "hundred") matched generic text of unrelated records (Phi7PrimeSquares "seventh cyclotomic", Shaw 2006 "seventy years", "equal sums of two fifth powers"), and the per-claim weights of one record add up: 4 x 7.5 = 30.3. Now 10.8-14.6. Rescored with `tools/prior_eval.py` on the 482 judged pairs (120 positive, 474 notes rescored): before 57 of 112 positives surfaced (34.5% precision at 30); after 67 of 112 (37.9%), recall 50.9% -> 59.8%; P@80 44% -> 54%; one positive newly under 30 (n-7052a7da9c, 34.5 -> 28.8, from the repeat cap that already existed, not from this change: 34.5 both ways without the cap). The four digest notes were the only judged false rows with the digest title; no judged positive has it.

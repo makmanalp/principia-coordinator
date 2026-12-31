@@ -52,6 +52,9 @@ def test_violation_checks():
     assert "kind" in le.violation({"all_match": {"kind": "statement"}}, hits, 1)
     assert le.violation({"max_count": {"x:1|crank": 1}}, hits, 1) == ""  # one hit holds either
     assert le.violation({"max_count": {"x:": 1}}, hits, 1)
+    scored = [{"id": "reservoir:q/phi7", "score": 30.3}]
+    assert le.violation({"expect": [], "max_score": {"phi7": 30}}, scored, 0)  # a sweep false match at the threshold
+    assert le.violation({"expect": [], "max_score": {"phi7": 31}}, scored, 0) == ""
     q = dict(query="q", source_scope="local", expect=[], all_match={"kind": "work"}, args=["--kind", "work"])
 
     class R:

@@ -371,3 +371,23 @@ def test_stubs_hidden_from_search_and_exported_as_stubs(
         and s["extra"]["cited_by_corpus"] == 2
     )
     assert X.scan(out) == []
+
+
+def test_indexed_stubs_do_not_hide_their_papers(tmp_path: Path) -> None:
+    """31 Dec: stubs already in the unified index counted as records we hold, so the next run dropped all of them
+    (776 -> 196 rows). The index also repoints a note's mention from arxiv:X to missing:arxiv:X."""
+    src = _src(tmp_path)
+    before = missing.build_stubs(src)
+    assert {"arxiv:2001.00001", "openalex:W9"} <= {d["key"] for d in before}
+    c = sqlite3.connect(src.unified_db)
+    for d in before:
+        rec = missing.stub_record(d)
+        rid = f"missing:{d['key']}"
+        for sch, vals in rec["ids"].items():
+            for v in vals:
+                c.execute("INSERT INTO idmap VALUES(?,?,?)", (sch, v, rid))
+        sch, _, loc = d["key"].partition(":")
+        c.execute("UPDATE links SET dst=? WHERE dst=?", (rid, f"{sch}:{loc}"))
+    c.commit()
+    c.close()
+    assert missing.build_stubs(src) == before

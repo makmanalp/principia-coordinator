@@ -58,9 +58,10 @@ def cached_text(nid, idx):
 def score_notes(texts, ps, corpus, cfg, cache):
     """-> {note: (score, link, why, pin, folded)} after the sweep's per-note ranking, replayed in order with the repeat rule."""
     def prior_fn(t, n=8):
-        k = (hashlib.sha1(t.encode()).hexdigest(), cfg["min_sig"])
+        once = bool(cfg.get("once"))
+        k = (hashlib.sha1(t.encode()).hexdigest(), cfg["min_sig"] + ONCE_OFFSET * once)  # drop_numwords rides in the key
         if k not in cache:
-            cache[k] = corpus.unified_prior(t, 8, lit_only=True, min_sig=cfg["min_sig"])
+            cache[k] = corpus.unified_prior(t, 8, lit_only=True, min_sig=cfg["min_sig"], **({"drop_numwords": True} if once else {}))
         rows, c, cl = cache[k]
         return rows[:n], c, cl
 
@@ -81,8 +82,11 @@ def score_notes(texts, ps, corpus, cfg, cache):
 
 CONFIGS = {
     "before": dict(min_sig=0, boost=False, k=4, fold=False, min_score=30.0),
-    "after": dict(min_sig=None, boost=True, k=None, fold=True, min_score=30.0),
+    "after": dict(min_sig=None, boost=True, k=None, fold=True, min_score=30.0, once=True),
 }
+
+
+ONCE_OFFSET = 100  # key min_sig + 100: the same query scored with corpus.unified_prior(drop_numwords=True)
 
 
 def _key(text, min_sig):
@@ -95,8 +99,8 @@ class _Collect:
     def __init__(self, found):
         self.found = found
 
-    def unified_prior(self, text, n=8, lit_only=False, min_sig=0):
-        self.found.setdefault(_key(text, min_sig), text)
+    def unified_prior(self, text, n=8, lit_only=False, min_sig=0, drop_numwords=False):
+        self.found.setdefault(_key(text, min_sig + ONCE_OFFSET * bool(drop_numwords)), text)
         return [], [], []
 
 
@@ -146,7 +150,9 @@ def fill_cache(found, cache, corpus, out=None, shard=None, progress=10, log=None
     try:
         for i, k in enumerate(todo, 1):
             t1 = clock()
-            v = corpus.unified_prior(found[k], 8, lit_only=True, min_sig=k[1])
+            once = k[1] >= ONCE_OFFSET
+            v = corpus.unified_prior(found[k], 8, lit_only=True, min_sig=k[1] - ONCE_OFFSET * once,
+                                     **({"drop_numwords": True} if once else {}))
             cache[k] = v
             if f:
                 f.write(json.dumps({"k": list(k), "v": v, "secs": round(clock() - t1, 2)}) + "\n")

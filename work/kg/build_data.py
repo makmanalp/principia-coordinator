@@ -488,7 +488,26 @@ def main():
 NAMES = {}
 NAME_FILE = os.path.join(HERE, "cluster_names.json")
 if os.path.exists(NAME_FILE):
-    NAMES = {int(k): v for k, v in json.load(open(NAME_FILE)).items()}
+    with open(NAME_FILE, encoding="utf-8") as _f:
+        NAMES = {int(k): v for k, v in json.load(_f).items()}
+
+
+def carry_names(onm, oc, members):
+    """{new cluster: old name record}. onm: old cluster -> record (named ones), oc: node id -> old cluster, members: new
+    cluster -> node ids. A new cluster (largest first) takes an old name when most of its previously drawn members came from
+    that cluster, or when it holds most of that cluster and those are at least 40% of it (31 Dec: the ATG cluster kept
+    74% of its notes, grew to 48% old-ATG and lost its name, which views.json refers to). Each old name is used once."""
+    size = Counter(oc.values())
+    newn, used = {}, set()
+    for c in sorted(members, key=lambda c: -len(members[c])):
+        cnt = Counter(oc[i] for i in members[c] if i in oc)
+        tot = sum(cnt.values())
+        for b0, k in cnt.most_common(3):
+            if b0 in onm and b0 not in used and k >= 3 and (k * 2 >= tot or (k * 2 >= size[b0] and k * 5 >= tot * 2)):
+                newn[c] = onm[b0]
+                used.add(b0)
+                break
+    return newn
 
 
 def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2path, lean_upd, ext_keep, ec, ros, ros_keep, stats):
@@ -698,15 +717,9 @@ def emit(nodes, com, edges, info, indeg, parts, pn, lean_keep, file_feed, stem2p
             onm = {i: {"name": c["name"], "blurb": c.get("blurb", "")} for i, c in enumerate(od["clusters"]) if not c["name"].startswith("Cluster ")}
         except (ValueError, KeyError):
             oc, onm = {}, {}
-        newn, used = {}, set()
-        for c in sorted(range(ncl), key=lambda c: -sum(1 for r in out if r["c"] == c)):
-            cnt = Counter(oc[r["id"]] for r in out if r["c"] == c and r["id"] in oc)
-            tot_old = sum(cnt.values())
-            for b0, k in cnt.most_common(3):
-                if b0 in onm and b0 not in used and k * 2 >= tot_old and k >= 3:
-                    newn[c] = onm[b0]; used.add(b0)
-                    break
+        newn = carry_names(onm, oc, {c: [r["id"] for r in out if r["c"] == c] for c in range(ncl)})
         if newn:
+            used = {b0 for b0, rec in onm.items() if any(rec is v for v in newn.values())}
             lost = [onm[b0]["name"] for b0 in onm if b0 not in used and b0 < 16]
             if lost:
                 print("cluster names not carried over (check with --words):", lost, file=sys.stderr)

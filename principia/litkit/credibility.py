@@ -13,6 +13,10 @@ to every work record: corpus papers whatever their tier, ccchallenge rows, live 
 - venue_class(doi, venue): "repository" (figshare, Zenodo, OSF, SSRN, ...: OpenAlex calls them sources, but nobody
   referees them) or "low-bar" (publishers widely documented as accepting without real review). A small explicit list,
   judged as a signal, not a ranking of sources: a hit from such a venue is shown, just not counted as refereed.
+- nominal_venues / nominal_key: a third class, 'nominal', derived from our own data (no hand list): a venue (DOI prefix
+  + venue name) that has published a refereed Collatz full-proof claim. Evidence (the claim's record ids) is kept with
+  it. Used only as a mild ranking demotion for that venue's other Collatz papers; the claim itself carries the label
+  "nominally peer-reviewed" (a journal paper, venue class '', that claims an outright proof).
 """
 import re
 from typing import Any
@@ -162,6 +166,32 @@ def venue_class(doi: str = "", venue: str = "") -> str:
     if pre in LOW_BAR_PREFIXES or (venue and LOW_BAR_VENUE.search(venue)):
         return "low-bar"
     return ""
+
+
+NOMINAL_LABEL = "nominally peer-reviewed"
+
+
+def nominal_key(doi: str = "", venue: str = "") -> str:
+    """'<doi prefix>|<venue name>' for a venue with both (the prefix alone is a publisher: Taylor & Francis hosts
+    hundreds of journals), '' otherwise."""
+    pre = (doi or "").lower().split("/", 1)[0]
+    name = " ".join((venue or "").lower().split())
+    return f"{pre}|{name}" if pre and name else ""
+
+
+def nominal_venues(rows: Any) -> dict[str, list[str]]:
+    """{nominal_key: [record ids]} from (record id, citation, abstract, doi, refereed) rows: the venues that published a
+    refereed full-proof claim at a venue of class ''. Built at index time, so the class follows the data."""
+    out: dict[str, list[str]] = {}
+    for rid, citation, abstract, doi, refereed in rows:
+        venue = venue_of(citation)
+        if not refereed or venue_class(doi, venue):
+            continue
+        key = nominal_key(doi, venue)
+        title = re.sub(r"^.*?\(\d{4}\)\s*", "", citation or "")
+        if key and claims_full_proof(title_notice(title)[0], abstract or ""):
+            out.setdefault(key, []).append(rid)
+    return {k: sorted(v) for k, v in sorted(out.items())}
 
 
 # Hosts whose landing pages mark a deposit or a no-review publisher, for live hits that carry a URL but no DOI prefix.

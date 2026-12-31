@@ -563,13 +563,23 @@ def rebuild_targets():
     out = []
     for r in papers().values():
         src = (r.get("access") or "").split(":")[-1] if (r.get("access") or "").startswith(("pdf:", "oa", "arxiv", "zenodo")) else ""
-        if src not in ("oa", "arxiv", "zenodo"):
+        if not src and (r.get("access") or "").startswith("abstract-only") and not r.get("arxiv") and _impan(r):
+            src = "impan"  # IMPAN's free copies are not marked open by OpenAlex (#601)
+        if src not in ("oa", "arxiv", "zenodo", "impan"):
             continue
         rec = {"key": r["key"], "ids": {"arxiv": r.get("arxiv") or ""}}
         lk = lib_key(rec)
         if not (library_dir() / lk / "text.txt").is_file():
             out.append((lk, src, r))
     return out
+
+
+SCAN_BYTES = 1000  # a text.txt below this is a scan (same bar as prior_fulltext.MIN_TEXT_BYTES)
+
+
+def _impan(r):
+    from principia import impan
+    return impan.is_impan(r.get("doi"))
 
 
 def _pdf_url(src, r):
@@ -586,6 +596,47 @@ def _pdf_url(src, r):
     return ((d.get("best_oa_location") or {}).get("pdf_url")) or None
 
 
+def fetch_paper(lk, src, r):
+    """Fetch one paper's open-access PDF (src arxiv|zenodo|oa; r a papers.tsv-like row) into work/library/<lk> through
+    `lib add`, paced via lit.PACE, never around a 403 or a block. -> (ok, message); never raises."""
+    import shutil
+    import tempfile
+    from principia import lit
+    lit.PACE.setdefault("zenodo", 3.0)
+    lit.PACE.setdefault("openalex-oa", 1.0)
+    lit.PACE.setdefault("arxiv", 3.1)
+    tmp = tempfile.mkdtemp(prefix="corpus-pdf-")
+    try:
+        if src in ("oa", "impan") and not r.get("arxiv") and _impan(r):
+            from principia import impan
+            try:
+                data = impan.fetch_pdf(r["doi"])
+            except impan.Unreachable as e:
+                return False, f"impan unreachable: {e}"
+        else:
+            url = _pdf_url(src, r)
+            if not url:
+                return False, "no open pdf link"
+            data = lit.fetch(url, pace={"arxiv": "arxiv", "zenodo": "zenodo"}.get(src, "openalex-oa"),
+                             headers={"Accept": "application/pdf"}, timeout=90)
+            if data[:5] != b"%PDF-":
+                return False, "not a pdf"
+        pdf = Path(tmp) / "paper.pdf"
+        pdf.write_bytes(data)
+        res = subprocess.run([str(paths.ROOT / "p"), "lib", "add", lk, str(pdf), r.get("citation") or lk],
+                             capture_output=True, text=True, timeout=300)
+        if res.returncode:
+            return False, f"lib add failed: {res.stderr.strip()[-120:]}"
+        txt = library_dir() / lk / "text.txt"
+        if not txt.is_file() or txt.stat().st_size < SCAN_BYTES:
+            return True, f"scan: no text layer, needs OCR (./p lib ocr {lk})"
+        return True, ""
+    except Exception as e:  # noqa: BLE001  (a 403/404/timeout skips the paper; no workaround)
+        return False, f"{type(e).__name__}: {str(e)[:80]}"
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def rebuild(dry_run=False, limit=0):
     """Refetch open-access full text for papers.tsv rows (access pdf:oa/arxiv/zenodo) into work/library (local only,
     never committed; paced via lit.PACE), then build the FTS index. Never routes around a block: a 403 is skipped."""
@@ -598,37 +649,19 @@ def rebuild(dry_run=False, limit=0):
         for lk, src, r in todo:
             print(f"  would fetch [{src}] {lk} <- {(r.get('citation') or '')[:90]}")
         return 0
-    import shutil
-    import tempfile
     lit.PACE.setdefault("zenodo", 3.0)
     lit.PACE.setdefault("openalex-oa", 1.0)
     lit.PACE.setdefault("arxiv", 3.1)
     ok = 0
+    need_ocr = []
     for lk, src, r in todo:
-        tmp = tempfile.mkdtemp(prefix="corpus-pdf-")
-        try:
-            url = _pdf_url(src, r)
-            if not url:
-                print(f"  skip {lk}: no open pdf link")
-                continue
-            data = lit.fetch(url, pace={"arxiv": "arxiv", "zenodo": "zenodo"}.get(src, "openalex-oa"),
-                             headers={"Accept": "application/pdf"}, timeout=90)
-            if data[:5] != b"%PDF-":
-                print(f"  skip {lk}: not a pdf")
-                continue
-            pdf = Path(tmp) / "paper.pdf"
-            pdf.write_bytes(data)
-            res = subprocess.run([str(paths.ROOT / "p"), "lib", "add", lk, str(pdf), r.get("citation") or lk],
-                                 capture_output=True, text=True, timeout=300)
-            if res.returncode:
-                print(f"  fail {lk}: {res.stderr.strip()[-120:]}")
-            else:
-                ok += 1
-                print(f"  ok {lk}")
-        except Exception as e:  # noqa: BLE001  (a 403/404/timeout skips the paper; no workaround)
-            print(f"  skip {lk}: {type(e).__name__}: {str(e)[:80]}")
-        finally:
-            shutil.rmtree(tmp, ignore_errors=True)
+        good, msg = fetch_paper(lk, src, r)
+        print(f"  {'ok' if good else 'skip'} {lk}" + ("" if good and not msg else f": {msg}"))
+        ok += good
+        if good and msg.startswith("scan:"):
+            need_ocr.append(lk)
+    if need_ocr:
+        print(f"corpus rebuild: need OCR ({len(need_ocr)}): " + " ".join(need_ocr))
     print(f"corpus rebuild: {ok}/{len(todo)} fetched; building the index ...")
     return build_fts()
 
@@ -1099,7 +1132,22 @@ def quoting_docs(ix, note_id):
     return {r[0].split("#")[0] for r in rows} | {"notes:" + note_id}
 
 
-def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None):
+_UNIT = r"(?:one|two|three|four|five|six|seven|eight|nine|ten|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth)"
+_BIG = (r"(?:eleven|twelve|(?:thir|four|fif|six|seven|eigh|nine)teen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|"
+        r"thousand|million|(?:eleven|twelf|(?:thir|four|fif|six|seven|eigh|nine)teen|twent|thirt|fort|fift|sixt|sevent|eight|ninet)(?:th|ieth)|"
+        r"hundredth|thousandth)s?")
+# a chain of two or more number words ('hundred-sixty-seventh'), or one big one ('seventy'); a lone 'one', 'two', 'first',
+# 'second' or 'seventh' stays (they are content words: 'first meeting', 'seventh cyclotomic polynomial')
+_NUMWORDS = re.compile(rf"\b(?:(?:{_UNIT}|{_BIG})(?:[- ](?:{_UNIT}|{_BIG}))+|{_BIG})\b", re.I)
+
+
+def drop_number_words(text):
+    """Spelled-out numbers ('hundred-sixty-seventh', 'seventy') are not content words: a templated note counting through
+    them matched any paper that says 'seventy years' (#604). Used by the sweep (drop_numwords)."""
+    return _NUMWORDS.sub(" ", text)
+
+
+def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None, drop_numwords=False):
     """prior() over the unified index: constants still match corpus papers (statements, abstracts, constants lists);
     claim sentences are searched in every non-internal local source (corpus, aac, stacks, fc, oam, sc, md, ccc, pa,
     reservoir), so a note can match a Stacks lemma or an aac theorem. An oam statement child counts as its manuscript.
@@ -1107,11 +1155,13 @@ def unified_prior(text, n=8, lit_only=False, min_sig=0, note_id=None):
     a non-corpus record is a dict with citation = title, key = unified id (corpus.link() shows the id).
     lit_only: leave the project lane (atlas, fc, stacks) out, as the sweep does: those are not literature.
     min_sig: decimals with fewer significant digits are not constant evidence (the sweep passes 5).
-    note_id: the note being checked; candidates that quote it are dropped (quoting_docs)."""
+    note_id: the note being checked; candidates that quote it are dropped (quoting_docs).
+    drop_numwords: leave spelled-out numbers ('hundred-sixty-seventh', 'seventy') out of the claims: a templated note counting
+    through them matched any paper saying 'seventy years' or any page with 'seventh' (#604; the sweep sets it)."""
     from principia import unified
     idx = load()
     consts = constants_of(text, min_sig)
-    claims = claims_of(text) or free_claims(text)
+    claims = claims_of(drop_number_words(text) if drop_numwords else text) or free_claims(text)
     agg = {}
 
     def add(k, rec, w, why):
@@ -1235,11 +1285,11 @@ def prior_main(argv):
     if "--internal-sweep" in argv:
         from principia import internal_prior
         return internal_prior.main(argv)
-    if "--sweep" in argv:
+    if "--sweep" in argv or "--fetch-fulltext" in argv:
         from principia import prior_sweep
         return prior_sweep.main(argv)
     n, args, refresh, engine, as_json, lit_only = 8, [], True, None, False, False
-    expand = False
+    expand = drop_numwords = False
     it = iter(argv)
     for a in it:
         if a == "--json":
@@ -1254,6 +1304,8 @@ def prior_main(argv):
             lit_only = True
         elif a == "--expand":
             expand = True
+        elif a == "--drop-numwords":  # as the sweep scores: spelled-out numbers are not claim words
+            drop_numwords = True
         elif a in ("-h", "--help"):
             print(__doc__)
             return 0
@@ -1273,7 +1325,7 @@ def prior_main(argv):
         if engine:
             flags.override("PRINCIPIA_LIT_ENGINE", engine)
         # the unified index (quality weight, claim demotion, every local source) when built; --engine old: corpus FTS
-        rows, consts, claims = (unified_prior(text, n, lit_only=lit_only, note_id=note_id)
+        rows, consts, claims = (unified_prior(text, n, lit_only=lit_only, note_id=note_id, drop_numwords=drop_numwords)
                                 if unified.engine() == "unified" else prior(text, n))
     except Missing as e:
         print(e, file=sys.stderr)

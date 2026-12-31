@@ -1,45 +1,37 @@
 {
- "1": {
+ "2": {
   "name": "Persistent minima, divergent densities and two clocks",
   "blurb": "Persistent minima entered two ways, divergent component densities read from finite tables, and the two clocks in the word table."
  },
- "2": {
+ "3": {
   "name": "Cycle exclusions, ATG tensors and return incidence",
   "blurb": "Cycle notes: incidence determinants against binary-return cycles, the 64-step proof brief, rational-base climbing classes, ATG tensor work and literature pins on cycles."
  },
- "5": {
-  "name": "Literature audits, Baker/Rhin thresholds and flag counts",
-  "blurb": "bradley's audit and thinking notes: Baker and Rhin slack thresholds, the merging-class coefficient limit, minimal-flag counts and literature checks."
- },
- "6": {
+ "8": {
   "name": "Literature pins and S46 cofactor rungs",
   "blurb": "Literature sweeps and exact pins, around the S46 cofactor-minimum notes that the rest cite."
  },
- "11": {
+ "12": {
   "name": "Dimer cycles and macro shifts",
   "blurb": "Campaign notes on long dimer cycles: macro-shift mismatches, retained dimer runs and their small remainder."
  },
- "12": {
+ "13": {
   "name": "Gamma frontier and per-class typing",
   "blurb": "bradley's thinking-g notes: the per-class joint gamma frontier, T28 consumption, min/max inference typing and readout defects."
- },
- "14": {
-  "name": "Side visitors and synchronization cutoffs",
-  "blurb": "Ancestry of smaller side visitors and prime transfer of last-exit cutoffs."
  },
  "16": {
   "name": "Bidder bounds and helper eligibility",
   "blurb": "Iterated bidder bounds, Shield and Eligible marking, and two-helper eligibility."
  },
- "18": {
+ "19": {
   "name": "Gap45 pair exclusions",
   "blurb": "Gap45 pair exclusions: cutoffs by interval search and the extended no-pair range."
  },
- "20": {
+ "21": {
   "name": "Height-one residual maps and unified ternary rows",
   "blurb": "ryansandford's residual J maps on height-one rows, guarded source paths on tiles, and new mod-2187 unified ternary classes."
  },
- "25": {
+ "26": {
   "name": "T24/T28 census, gamma and merging-class limits",
   "blurb": "bradley's compute notes: T16/T20/T24 census and exit rates, gamma and T28 inputs, and the merging-class coefficient limit."
  }

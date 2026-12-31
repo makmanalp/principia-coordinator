@@ -234,7 +234,7 @@ def test_jargon_pass_wins_on_renamed_concept(monkeypatch):
 def test_sweep_pass_column_and_jargon_off(tmp_path, monkeypatch):
     from principia import jargon
     monkeypatch.setattr(jargon, "load", lambda path=None: {"pair": "coalescence of orbits"})
-    assert ps.COLS[-1] == "pass"
+    assert ps.COLS[9] == "pass"  # the text columns follow it
     rows, *_ = run(tmp_path, min_score=20)  # fake_prior has no jargon effect: raw wins
     assert rows[0]["pass"] == "raw"
     rows, *_ = ps.sweep(since_last=False, since="2000-01-01T00:00:00Z", search=search, body_fn=BODY.get,

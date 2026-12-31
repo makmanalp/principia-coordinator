@@ -3,6 +3,8 @@
   principia prior --sweep [--since ISO | --since-last] [--min-score S] [--authors all|others|mali]
                           [--out FILE] [--resume] [--order IDS_FILE [--only-listed]] [--jargon on|off]
                           [--keep-offtopic] [--with-project] [--show-filtered] [--workers 1-4]
+                          [--no-fetch] [--fetch-limit N]
+  principia prior --fetch-fulltext [--out FILE] [--dry-run] [--fetch-limit N]   (text columns + fetch list for an existing TSV)
 
 --jargon off: skip the second (jargon-translated) pass; default on: each note is ranked raw and with project terms swapped for
 outside terms (principia/jargon.py, from docs/ROSETTA.md), the better score kept, column `pass` = raw|jargon.
@@ -38,7 +40,8 @@ MIN_SIG = 5  # a decimal with 4 or fewer significant digits is not constant evid
 PIN_BOOST = 1.3  # a literature pin / audit / validation note: it reports on a paper, so a hit is benign and usually the paper it names (77% of the judged pin hits at >= 30 are positive, 20% of the others)
 STMT_BOOST = 1.05  # the evidence is a statement match, not abstract vocabulary (a tie-breaker: on the judged rows statement evidence is 35% positive, other evidence 31%)
 _PIN_HEAD = re.compile(r"\[\s*(?:literature|lit\b|auditor|audit)|\b(?:validation|audit)\b", re.I)
-COLS = ["note", "author", "title", "score", "best_paper", "link", "why", "second_paper", "second_score", "pass"]
+COLS = ["note", "author", "title", "score", "best_paper", "link", "why", "second_paper", "second_score", "pass",
+        "second_link", "text1", "text2"]  # text1/text2: where each paper's full text is (principia/prior_fulltext.py)
 
 
 def iso(ms):
@@ -210,15 +213,16 @@ TOP_N = 10  # matches per note saved next to the sweep's TSV, so two sweeps can 
 
 
 def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit_only=True, min_sig=0, boost=False,
-              top=None):
+              top=None, drop_numwords=False, recs=None):
     """-> (score, best_paper, link, why, second_paper, second_score, pass).
 
     Two passes: the raw text, and the text with project terms swapped for outside terms (principia/jargon.py,
     from docs/ROSETTA.md); the better top score wins per note. pass is "raw" or "jargon"; when jargon wins, `why`
     ends with the substitutions used. No substitution found: one pass only.
-    top: a list that receives the winning pass's first TOP_N record ids (child ids included)."""
+    top: a list that receives the winning pass's first TOP_N record ids (child ids included).
+    recs: a list that receives the best and second matched records (for the full-text columns)."""
     from principia import corpus, unified
-    base = prior_fn or ((lambda t, n: corpus.unified_prior(t, n, lit_only=lit_only, min_sig=min_sig)) if unified.engine() == "unified"
+    base = prior_fn or ((lambda t, n: corpus.unified_prior(t, n, lit_only=lit_only, min_sig=min_sig, **({"drop_numwords": True} if drop_numwords else {}))) if unified.engine() == "unified"
                         else (lambda t, n: corpus.prior(t, n, min_sig=min_sig)))
     if ontopic:  # ask for more rows, drop off-topic papers (Collatz-Wielandt, tensor spectra), keep the top 2 of the rest
         from principia import ontopic as ot
@@ -247,6 +251,8 @@ def rank_note(text, prior_fn=None, jargon=True, ontopic=False, dropped=None, lit
         top.extend(str(x[0].get("key") or "") for x in rows[:TOP_N])
     r, sc, why = rows[0]
     s2 = rows[1] if len(rows) > 1 else None
+    if recs is not None:
+        recs.extend([r, s2[0] if s2 else None])
     w = why[0] if why else ""
     bf, btags = boosts(text, why) if boost else (1.0, [])
     sc = sc * bf
@@ -306,9 +312,13 @@ def _rank_one(n, body_fn, retry, prior_fn, jargon, ontopic, lit_only=True):  # s
     """Fetch and rank one note (runs in a worker process when --workers > 1). -> result tuple, or the exception."""
     try:
         text = with_retry(body_fn or fetch_body, n["id"], **retry)
-        drop, top = [], []
-        out = rank_note(text, prior_fn, jargon, ontopic, drop, lit_only, min_sig=MIN_SIG, boost=True, top=top)
-        return out + (drop, is_pin(text), top)
+        drop, top, recs = [], [], []
+        out = rank_note(text, prior_fn, jargon, ontopic, drop, lit_only, min_sig=MIN_SIG, boost=True, top=top,
+                        drop_numwords=True, recs=recs)
+        from principia import corpus, prior_fulltext as pf
+        r1, r2 = (recs + [None, None])[:2]
+        where = (pf.locate(r1) if r1 else "none", pf.locate(r2) if r2 else "none", corpus.link(r2) if r2 else "")
+        return out + (drop, is_pin(text), top, where)
     except Exception as e:  # noqa: BLE001
         return e
 
@@ -332,12 +342,17 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
         rank = {nid: i for i, nid in enumerate(order)}
         notes = [n for n in notes if not only_listed or n.get('id') in rank]
         notes.sort(key=lambda n: (rank.get(n.get('id'), len(rank)), n.get('created_at') or 0))
+    from principia import prior_fulltext as pf
+    digests = [n for n in notes if pf.is_digest_note(n.get("author"), n.get("title"))]
+    if digests:  # our own sweep digests quote the papers they report on (#604): never ranked, counted as done
+        notes = [n for n in notes if n not in digests]
     if stats is not None:
         stats["listed"] = len(notes)
+        stats["digests"] = [n["id"] for n in digests]
     if limit and len(notes) > limit:  # a bounded run (the nightly digest): the newest `limit` notes only
         notes = notes[-limit:]
-    rows, scores, skipped, done = [], [], [], set(seen)
-    created = {n["id"]: n.get("created_at") or 0 for n in notes}
+    rows, scores, skipped, done = [], [], [], set(seen) | {n["id"] for n in digests}
+    created = {n["id"]: n.get("created_at") or 0 for n in notes + digests}
     wins = collections.Counter(st.get("wins") or {}) if since_last else collections.Counter()  # best paper -> notes it topped over min_score; kept in the state file until the sweep finishes, so a resumed run keeps damping
     t0, clock = (clock or time.time)(), clock or time.time
     job = functools.partial(_rank_one, body_fn=body_fn, retry=retry, prior_fn=prior_fn, jargon=jargon, ontopic=ontopic,
@@ -357,7 +372,7 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
             try:
                 if isinstance(res, Exception):
                     raise res
-                sc, best, lnk, why, second, sc2, won, drop, pin, top = res
+                sc, best, lnk, why, second, sc2, won, drop, pin, top, where = res
                 if dropped is not None:
                     dropped.extend(drop)
             except Exception as e:  # noqa: BLE001
@@ -374,7 +389,8 @@ def sweep(since=None, since_last=True, min_score=DEFAULT_MIN, authors="all", sta
                 if sc >= min_score:
                     row = dict(note=n["id"], author=n.get("author") or "", title=(n.get("title") or "")[:120],
                                score=round(sc, 1), best_paper=best[:140], link=lnk, why=why[:300],
-                               second_paper=second[:140], second_score=round(sc2, 1), **{"pass": won})
+                               second_paper=second[:140], second_score=round(sc2, 1), second_link=where[2], text1=where[0], text2=where[1],
+                               **{"pass": won})
                     rows.append(row)
                     if tsv_path:
                         append_rows(tsv_path, [row])
@@ -421,7 +437,7 @@ def tsv(rows):
 
 
 def main(argv):
-    o = dict(workers=1, since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None, order=None, only=False, jargon=True, ontopic=True, show=False, lit_only=True)
+    o = dict(workers=1, since=None, since_last=False, min_score=DEFAULT_MIN, authors="all", out=None, order=None, only=False, jargon=True, ontopic=True, show=False, lit_only=True, fetch=True, dry=False, fetch_limit=30)
     it = iter(argv)
     for a in it:
         if a == "--since":
@@ -446,6 +462,14 @@ def main(argv):
             o["ontopic"] = False
         elif a == "--show-filtered":
             o["show"] = True
+        elif a == "--fetch-fulltext":
+            o["only_fetch"] = True
+        elif a == "--dry-run":
+            o["dry"] = True
+        elif a == "--no-fetch":
+            o["fetch"] = False
+        elif a == "--fetch-limit":
+            o["fetch_limit"] = int(next(it, 30))
         elif a == "--only-listed":
             o["only"] = True
         elif a in ("-h", "--help"):
@@ -460,6 +484,14 @@ def main(argv):
     if not o["since"]:
         o["since_last"] = True
     out = o["out"] or str(paths.LOG / "prior_sweep_candidates.tsv")
+    if o.get("only_fetch"):  # no sweep: resolve full text for an existing candidates TSV, fetch what is open, list the rest
+        from principia import prior_fulltext as pf
+        res = pf.fulltext_pass(out, fetch=True, dry_run=o["dry"], limit=o["fetch_limit"])
+        print(f"{len(res['rows'])} candidate row(s); {res['total_missing']} record(s) lacked full text, {res['fetched']} fetched, "
+              f"{sum(pf.is_paper_link(it['link']) for it in res['missing'])} paper(s) left ({pf.fetch_list_path()})")
+        for line in pf.need_lines(res["missing"], shown=len(res["missing"])):
+            print(line)
+        return 0
     dropped, wins = [], {}
     try:
         rows, n, scores, new = sweep(o["since"], o["since_last"], o["min_score"], o["authors"], tsv_path=out, order=o["order"], only_listed=o["only"], jargon=o["jargon"], ontopic=o["ontopic"], dropped=dropped, workers=o["workers"], wins_out=wins, lit_only=o["lit_only"])
@@ -475,6 +507,14 @@ def main(argv):
     for r in shown[:10]:
         print(f"[{r['score']:5.1f}] {r['note']} @{r['author']} {r['title'][:50]} -> {r['best_paper'][:60]} "
               f"| {r['link']} (2nd: {r['second_paper'][:30]} {r['second_score']})")
+    if o["fetch"] and os.path.exists(out):
+        from principia import prior_fulltext as pf
+        res = pf.fulltext_pass(out, fetch=True, dry_run=o["dry"], limit=o["fetch_limit"])
+        print(f"full text: {len(res['rows']) - sum(1 for r in res['rows'] if r['text1'] == 'none')} of {len(res['rows'])} best papers have it locally; "
+              f"{res['total_missing']} record(s) lacked it, {res['fetched']} fetched, "
+              f"{sum(pf.is_paper_link(it['link']) for it in res['missing'])} paper(s) left for you ({pf.fetch_list_path()})")
+        for line in pf.need_lines(res["missing"]):
+            print(line)
     print(repeat_footer(wins))
     fl = folded_lines(wins)
     if fl:

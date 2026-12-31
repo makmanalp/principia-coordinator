@@ -5,7 +5,9 @@ Every step is a stub subprocess (python -c) whose behaviour is read from `modes`
 
 from __future__ import annotations
 
+import io
 import json
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -504,3 +506,62 @@ def test_fetch_step_timeout_is_partial_not_fatal(rig: Rig) -> None:
         cyc["library"]["status"] == "partial" and "timeout" in cyc["library"]["detail"]
     )
     assert cyc["index"]["status"] == "ok" and r.code == chores.PARTIAL_RC
+
+
+def test_resume_after_a_killed_run_continues_the_cycle(rig: Rig) -> None:
+    """31 Dec: the laptop died mid-papers. Only `notes: ok` was in the cycle and the lock named a dead pid, so
+    `--resume` called the cycle finished, opened a new one and re-ran notes."""
+
+    def die(argv: list[str], cwd: Path, logfile: Path, timeout: float = 0) -> int:
+        if "papers" in argv:
+            raise KeyboardInterrupt
+        return chores.run_subprocess(argv, cwd, logfile)
+
+    opts = chores.build_parser().parse_args([])
+    opts.argv = []
+    with pytest.raises(KeyboardInterrupt):
+        chores.run_chores(
+            opts,
+            steps=rig.steps,
+            root=rig.root,
+            runner=die,
+            say=rig.out.append,
+        )
+    cycle = rig.state()["cycle"]
+    assert set(cycle["steps"]) == {"notes"} and cycle["finished"] is False
+    dead = subprocess.Popen([sys.executable, "-c", ""])
+    dead.wait()
+    (rig.dir / "chores.lock").write_text(str(dead.pid))  # a killed process left it
+    rig.order.unlink()
+    r = rig.run("--resume")
+    assert r.code == 0 and rig.ran()[0] == "papers"
+    assert rig.state()["cycle"]["id"] == cycle["id"]
+    assert rig.state()["cycle"]["finished"] is True
+
+
+def test_step_lines_reach_a_redirected_log_at_once(
+    rig: Rig, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """31 Dec: under `./p jobs run` stdout is a file, block-buffered, and the job log stayed empty for 20 minutes."""
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="utf-8"))
+    assert chores.main(["--status"]) == 0
+    assert raw.getvalue()  # no flush by us
+
+
+def test_papers_leaves_the_index_to_the_index_step(rig: Rig) -> None:
+    """31 Dec: `corpus refresh` built the unified index inside papers (599 s) and the index step built it again."""
+
+    def cmds(*argv: str) -> str:
+        rig.out.clear()
+        real = chores.default_steps()
+        opts = chores.build_parser().parse_args([*argv, "--dry-run"])
+        opts.argv = []
+        chores.run_chores(opts, steps=real, root=rig.root, say=rig.out.append)
+        return "\n".join(x for x in rig.out if " run " in x)
+
+    full = cmds()
+    assert "corpus refresh --fringe --no-index" in full
+    assert full.index("lit index --build") < full.index("corpus refresh --after-index")
+    assert "--no-index" not in cmds("--only", "papers")
+    assert "--no-index" not in cmds("--skip", "index")

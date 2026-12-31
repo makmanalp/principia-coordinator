@@ -10,8 +10,8 @@ Each query line: {"query", "source_scope", "expect": [id or title substrings, ca
 fields: "why" (what it guards against), "group" (extra summary row), "args" (more `./p lit` arguments, e.g. ["--kind","statement"]),
 "private" (needs local-only data such as notes and work memos; skipped with --public), "title_copy" (a sanity-floor query copied
 from the title), "all_match" ({hit field: substring}: every hit must match, else a violation; then "expect" may be []),
-"min_score" (number: the first right hit's `score` must reach it; for `prior` rows, the sweep's --min-score), "max_rank" (the first right hit must rank at most this), "no_flag" ({"flag": substring, "top": k}: no hit among the first k carries that red flag, e.g. "claims full proof"), "max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "card" ([concept ids]: the concept card of the answer, `concepts` in the --json, must show every one; "no_card": none may show),
-"avoid" ([substrings]:
+"min_score" (number: the first right hit's `score` must reach it; for `prior` rows, the sweep's --min-score), "max_rank" (the first right hit must rank at most this), "no_flag" ({"flag": substring, "top": k}: no hit among the first k carries that red flag, e.g. "claims full proof"), "has_flag" (substring: the first right hit must carry that red flag, e.g. "nominally peer-reviewed"), "max_count" ({substring: k}: at most k hits whose identity holds it ("a|b": either), e.g. one merged hit per paper), "card" ([concept ids]: the concept card of the answer, `concepts` in the --json, must show every one; "no_card": none may show),
+"max_score" ({substring: ceiling}: no hit whose identity holds the substring may score ceiling or more; for sweep false matches), "avoid" ([substrings]:
 none may rank above the first right hit; with no "expect", none may appear in the first --n). A violated check scores rank 0. A hit is right when any expect
 string occurs in the hit's identity fields (title, id, key, library_key, url, name, tag; never the snippet). Score per query = rank of the
 first right hit (1-based) among the first --n hits; per scope: hit@1 / @5 / @10 and MRR. Offline scopes only unless --live
@@ -55,7 +55,7 @@ def load_queries(path):
         if l and not l.startswith("#"):
             q = json.loads(l)
             assert q.get("query") and q.get("source_scope") and (q.get("expect") or q.get("all_match") or q.get("max_count")
-                                                                or q.get("avoid") or q.get("no_flag") or q.get("card") or q.get("no_card")), f"{path}:{i}: need query, source_scope, expect"
+                                                                or q.get("avoid") or q.get("max_score") or q.get("no_flag") or q.get("card") or q.get("no_card")), f"{path}:{i}: need query, source_scope, expect"
             q.setdefault("expect", [])
             out.append(q)
     seen = {}
@@ -166,6 +166,10 @@ def violation(q, hits, rank, cards=None):
         c = sum(1 for h in hits if any(x in identity(h) for x in alts))
         if c > k:
             return f"{c} hits match {sub!r} (max {k})"
+    for sub, ceil in (q.get("max_score") or {}).items():  # {substring: ceiling}: no hit holding it scores that high (a sweep false match)
+        for h in hits:
+            if sub.lower() in identity(h) and float(h.get("score") or 0) >= float(ceil):
+                return f"hit {str(h.get('title'))[:40]} scores {h.get('score')}, wanted under {ceil}"
     if rank and q.get("max_rank") and rank > q["max_rank"]:
         return f"right hit ranks {rank}, wanted at most {q['max_rank']}"
     if rank and q.get("min_score") is not None:
@@ -177,6 +181,11 @@ def violation(q, hits, rank, cards=None):
         for r, h in enumerate(hits[:int(nf.get("top", 3))], 1):
             if any(nf["flag"].lower() in str(f).lower() for f in h.get("red_flags") or []):
                 return f"hit {r} ({str(h.get('title'))[:40]}) is flagged {nf['flag']!r}"
+    hf = q.get("has_flag")
+    if hf and rank:
+        flags = [str(f).lower() for f in hits[rank - 1].get("red_flags") or []]
+        if not any(hf.lower() in f for f in flags):
+            return f"right hit lacks the flag {hf!r} (has {flags})"
     for sub in q.get("avoid") or []:
         for r, h in enumerate(hits[:(rank - 1) if rank else len(hits)] if q.get("expect") else hits, 1):
             if sub.lower() in identity(h):

@@ -119,7 +119,7 @@ class _FakeCorpus:
     def __init__(self):
         self.calls = []
 
-    def unified_prior(self, text, n=8, lit_only=False, min_sig=0):
+    def unified_prior(self, text, n=8, lit_only=False, min_sig=0, drop_numwords=False):
         self.calls.append((text, min_sig))
         return [({"citation": f"Gu (2026) {len(text) % 3}"}, 60.0 + len(text) % 7, ["claim ~ text: x"])], [], []
 
@@ -137,7 +137,7 @@ def test_prior_eval_dedup_progress_and_resume(tmp_path):
     pe = _load_eval()
     _, cfgs = _scores(pe, {})
     found = pe.discover(_TEXTS, ps, cfgs)
-    assert len(found) == 3 * len({c["min_sig"] for c in cfgs})  # exact duplicates are one query
+    assert len(found) == 3 * len({(c["min_sig"], bool(c.get("once"))) for c in cfgs})  # exact duplicates are one query
     out, fc, logs = tmp_path / "o.jsonl", _FakeCorpus(), []
     assert pe.fill_cache(found, {}, fc, str(out), progress=2, log=logs.append) == len(found)
     assert any("queries" in m and "ETA" in m for m in logs[1:])  # a progress line appears
